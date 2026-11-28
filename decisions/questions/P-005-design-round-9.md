@@ -58,6 +58,15 @@ Asked in chat: "1. A, B or C for a project with no plan? I recommend A, the same
 
 Read by the Chief of Staff as: 1, a project with no plan is option A, the same page as every other project; 2, the four states as drawn (nothing waiting, checking, can't read, the first open); 3, the desk should read the plans inside each project's own repository (for Model-Lab, its P-002 records), a records item for the building session, added to the records request; until then the mockup keeps "No plan yet". The caveat: the branch map drawn for a project with no plan must look like the others: the same BranchMap drawing (lanes, stations, labels, card) as a planned project's map, with main and its recent branches and no phase or milestone lanes. Said in the reply, for the owner to correct.
 
-Shown live: docs/design/mockups/options-r9-states/ (https://claude.ai/artifact/2XTq9U7PYPJ5xyR7csEp1h).
-
 Carried out: the library first (version 65: ProjectStates, new; notes on BranchMap, MapCard, ProjectSummary, PriorityList and DeskHome; the index's change note with it), then mockup v50 (https://claude.ai/artifact/JcbihG5gjpDtvXwNVmYCVD; docs/design/mockups/build-v50/), a layer over v49: operating model, Model-Lab and portfolio open the same page as The timeline, option A, their maps drawn by the mockup's own branch-map renderer from their real merges (no phase lanes, the phase pill "No phases yet", the list oldest first with Now at its end); the four states under More's "Mockup only" (Nothing waiting, Checking, Can't read, First open); the "undefined" state words fixed at their source (v30's `SL` renamed). Left for the owner: Model-Lab's and portfolio's records hold merges only, so each branch rises and drops back at every merge and their maps look busier than The timeline's.
+
+Asked in chat, after v50: whether Model-Lab's busier map is acceptable for now, and whether Plan is one page across all projects or each project's own. Not yet answered. Instead, from a screenshot of v50's home on the owner's phone (the priority list, rows 1 to 3):
+7. "Before we move forward, can you take a look at the descriptions here. I don't exactly know how to describe it, but the commentary, implications etc.... don't really read how I want them to. 
+
+What I want is the broader implications of the steps within the projects.. 
+
+On the first one, yes technically it holds up the design phase but that much is obvious if I don't approve the gate. 
+
+What it doesn't really show or say is what approving it really yields?"
+
+Read by the Chief of Staff as: each row's "why" line (today "Holds up the Design phase · the case and the Critic say proceed"; "Holds up the Discovery phase"; "Holds up 3 milestones") says only what waiting blocks, which is obvious. It should say what the owner's answer brings about: what approving (or each choice) yields for the project and the bigger picture. To be drawn as options, the rows as they are first.

@@ -1,0 +1,9 @@
+# OutlookMark
+
+One small mark that says where the work stands against the idea, and up to three marks beside it. Approved by the owner on 28 November 2026 (decisions/questions/P-005-design-round-9.md, answer 12: “Yes perfect, please record it for the building session and additionally begin building the full mockup”; the card map docs/design/cards/, version 2, after answers 8 to 11; the owner's aim, answer 8: “open the black box that is all of my AI subagents”). Mockup v51.
+
+- **Five outlooks**, about the idea and the deliverable only: **On plan** (the passed tag's soft green), **Plan adjusted** (the waiting tag's soft yellow: same idea, a different way), **Rethinking** (neutral grey fill with ↻: the evidence can't support what was set out to show), **Ended** (a solid outline, the corners squarer), **Can't say yet** (a dashed outline: nothing tested, or the record that would tell is missing). A capsule 20 high, 12 semibold.
+- **Rethinking's colour is the owner's open choice**: drawn neutral everywhere; soft red shown beside it here. Until the owner says otherwise it stays neutral (round 9, answer 12).
+- **Three marks**, separate, about time and process, never the idea: **Late** (waiting tag), **Process fault** (bad tag: a tool, a file or a step of the team's own process went wrong), **Steps waived** (grey). 18 high, 11 semibold.
+- Where: on a full card's Outlook part (with its one line), on home's priority list and the Needs-you tab (ShortCard), on each row of the timeline's list whose kind has a full card, on the open gate's row. Never on a short or rolled-up card. Each carries its meaning as a title for touch and hover.
+- Colour: soft status colours and the ink greys only (new tokens status-ok-tag and status-ok-tag-bg); words 4.5:1 or better in light and dark. Icons: Phosphor (MIT), regular for rows, bold for controls and menus, fill for anything selected; Craft's own are Apple's SF Symbols, which a web page cannot use.

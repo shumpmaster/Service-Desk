@@ -18,8 +18,8 @@
  },
  "lastChange": {
   "by": "Claude",
-  "at": "2026-11-28T04:22:04Z",
+  "at": "2026-11-28T19:49:47Z",
   "via": "Claude Code",
-  "note": "Round 9, v50: ProjectStates (a project with no plan on the same page as every other, its map drawn by BranchMap itself; nothing waiting, checking, can't read, first open); BranchMap, MapCard, ProjectSummary, PriorityList and DeskHome notes. decisions/questions/P-005-design-round-9.md, answer 6."
+  "note": "Round 9, v51: DecodedCard, OutlookMark, ShortCard and RolledUp (every card decoded in plain words: the idea, what is established and not yet, your choices and what each brings, the outlook; from the card map, docs/design/cards/); notes on PriorityList, KindSheet, GateOpen, WaitSheet, NeedsTab, AskSheets, CheckList, ProjectSummary, KindRows, EventWeight and ProjectStates. decisions/questions/P-005-design-round-9.md, answers 7 to 12."
  }
 }

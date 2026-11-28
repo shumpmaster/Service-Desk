@@ -1748,6 +1748,143 @@ V50 = {
 for _k, _v in V50.items():
     _h, _r = C[_k]; C[_k] = (_h, _r.rstrip() + '\n' + _v + '\n')
 
+# round 9, answers 7 to 12 (decisions/questions/P-005-design-round-9.md): every card decoded in plain words, from the approved card map (v51)
+import json as _json
+R9A12 = "“Yes perfect, please record it for the building session and additionally begin building the full mockup”"
+R9A12W = ("Approved by the owner on 28 November 2026 (decisions/questions/P-005-design-round-9.md, answer 12: " + R9A12
+          + "; the card map docs/design/cards/, version 2, after answers 8 to 11; the owner's aim, answer 8: “open the black box that is all of my AI subagents”). Mockup v51.")
+_CJ = _json.load(open(os.path.join(OUT, "..", "cards", "source", "cards.json"), encoding="utf-8"))
+_OL = {o["id"]: o for o in _CJ["outlooks"]}; _MK = {m["id"]: m for m in _CJ["marks"]}
+def _ex(kind_id, i=0):
+    for f in _CJ["families"]:
+        for k in f["kinds"]:
+            if k["id"] == kind_id: return k, k["examples"][i]
+def _e(t): return (t or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+def dcpill(o, red=False):
+    if not o: return ""
+    return f'<span class="dk-dcol {o}{" red" if red else ""}">' + ('<i aria-hidden="true">↻</i>' if o == "re" else "") + _e(_OL[o]["word"]) + "</span>"
+def dcmarks(ms): return "".join(f'<span class="dk-dcmk {m}">{_e(_MK[m]["word"])}</span>' for m in (ms or []))
+def dcul(items, cls): return f'<ul class="dk-dcul {cls}">' + "".join(f"<li>{_e(x)}</li>" for x in items) + "</ul>"
+def dcpart(name, body): return f'<section class="dk-dcpart"><h3>{_e(name)}</h3>{body}</section>'
+def dcfull(ex, form="full"):
+    o = [f'<p class="dk-dcwhen">{_e(ex.get("when", ""))}</p>']
+    if ex.get("note"): o.append(f'<p class="dk-dcnote">{_e(ex["note"])}</p>')
+    if ex.get("idea"): o.append(dcpart("The idea", f"<p>{_e(ex['idea'])}</p>"))
+    if ex.get("established") or ex.get("open"):
+        o.append(dcpart("Established / not yet", ('<p class="sub">Established</p>' + dcul(ex["established"], "yes") if ex.get("established") else "")
+                        + ('<p class="sub">Not yet</p>' + dcul(ex["open"], "no") if ex.get("open") else "")))
+    w = ex.get("wording")
+    if w: o.append(dcpart("Where the wording failed", f'<p class="sub">Failed</p><blockquote class="failed">{_e(w["failed"])}</blockquote><p class="sub">Why</p><p>{_e(w["why"])}</p>'
+                          f'<p class="sub">Proposed</p><blockquote class="proposed">{_e(w["proposed"])}</blockquote><p class="sub">In plain words</p><p>{_e(w["plain"])}</p>'
+                          f'<p class="sub">What it costs you</p><p>{_e(w["cost"])}</p>'))
+    if ex.get("challenged"): o.append(dcpart("What was challenged or tried", dcul(ex["challenged"], "dot")))
+    if ex.get("loose"): o.append(dcpart("Loose ends", dcul(ex["loose"], "dot")))
+    if ex.get("choices"):
+        o.append(dcpart("Your choices, and what each brings", '<div class="dk-dcchs">' + "".join(
+            f'<div class="ch{" rec" if r else ""}"><b>{_e(wd)}' + ('<span class="rc">Recommended</span>' if r else "") + f'</b><p>{_e(y)}</p></div>' for wd, y, r in ex["choices"]) + "</div>"
+            + (f'<p class="dk-dccnote">{_e(ex["choices_note"])}</p>' if ex.get("choices_note") else "")))
+    if ex.get("sure"): o.append(dcpart("How sure, and what would change it", f"<p>{_e(ex['sure'])}</p>"))
+    if ex.get("next"): o.append(dcpart("Next", f"<p>{_e(ex['next'])}</p>"))
+    if ex.get("heading"): o.append(dcpart("Heading", f"<p>{_e(ex['heading'])}</p>"))
+    if form == "full" and (ex.get("outlook") or ex.get("marks")):
+        o.append(dcpart("Outlook", f'<div class="dk-dcoutl"><span class="pl">{dcpill(ex.get("outlook"))}{dcmarks(ex.get("marks"))}</span><p>{_e(ex.get("outlook_line", ""))}</p></div>'))
+    if ex.get("took"): o.append(dcpart("What it took", dcul(ex["took"], "roll")))
+    if ex.get("rollup"): o.append(dcpart("Rolled up", dcul(ex["rollup"], "roll")))
+    if ex.get("codes"): o.append(f'<p class="dk-dccodes">{_e(ex["codes"])}</p>')
+    return "".join(o)
+def dcsheet(kind, ex, label):
+    return (f'<div class="dk-ksheet dk-dcsheet"><div class="grab"></div><span class="x" aria-label="Close">{ic("x", "bold")}</span>'
+            f'<div class="kd">{ic("hand-palm" if kind["id"] == "stop-card" else "archive")}{_e(label)}</div><h2>{_e(ex["title"])}</h2>' + dcfull(ex, kind["form"]) + '</div>')
+_sk, _sx = _ex("stop-card", 0); _ck, _cx = _ex("project-closed", 0)
+comp("DecodedCard", "Desk", 4050, '<div class="dk-stage col" style="max-width:393px">'
+  + '<div class="dk-prl-h">A stop card, one tap in (every part)</div>' + dcsheet(_sk, _sx, "Stop card")
+  + '<div class="dk-prl-h">A project closed in the pipeline, one tap in</div>' + dcsheet(_ck, _cx, "Project closed")
+  + '<p class="dk-note">Each sheet shows only the parts that apply, in this order; codes after the words, in grey. Both examples are real records (decisions/P-005/stop-5-notes.md; decisions/P-003/stop-16.md and its notes), as the card map gives them.</p></div>',
+ f"""# DecodedCard
+
+The full, one-tap form of any card: what an AI step means, in plain words, so the owner judges the idea, the strategy and what is delivered, not the code. {R9A12W}
+
+- **Where**: every sheet that opens from a row or an event (KindSheet, GateOpen, AskSheets, the readiness card, the research sheet, a decision, About this project). The sheet's own header stays: the kind in small caps, the plain title, the code in grey, the state tags. Then the card.
+- **The parts, in the card map's order, each only where it applies** (a part with nothing true to say is left out, never filled for the sake of it): **The idea** (what the project delivers and why, as far as this step serves it); **Established / not yet** (a tick list, then a ring list); **Where the wording failed** (the wording that failed, quoted on the soft bad wash with a bad edge; why, in plain words; the wording proposed, on the soft passed wash; what it means; what it costs you); **What was challenged or tried**; **Loose ends** (each with who settles it); **Your choices, and what each brings** (each choice with what it brings about and what it asks of or risks for the owner; the recommended one edged in the one blue and marked, never picked; a note on choices not offered); **How sure, and what would change it** ("not recorded" where no record says); **Next**; **Heading** (the big picture); **Outlook** (OutlookMark and one line that repeats only what is under Established); **What it took** (sessions, rounds, time, how long it waited on the owner; cost reads "not recorded"); **Rolled up** (RolledUp's lines); the codes last, small and grey.
+- **Part names** in small caps, 11 semibold, with a hairline above; body 15 on 21; sub-labels 13 semibold.
+- **Working controls stay**: the answer buttons, your own words, Read the whole case, the Critic's points, Open on GitHub, the record reader and the named checks sit inside the part they belong to (the choices in Your choices, the checks and the Critic in Rolled up, your quoted words in Established).
+- **Examples**: where the map has no example for an event, the card is written from the event's own data in the same shape and marked EXAMPLE ("wording example" where the points are real and only the wording is new). Cards keep to the clock of what they show: nothing later is brought in.
+- Words from the card map's glossary (spec review, not plan review; the Critic; the user stand-in; strike, re-scope and drop as the glossary says). Colour: the soft status colours, the one blue for the recommended choice, the ground. Text 4.5:1 or better. {SRC}
+""")
+
+_OLB = '<div class="dk-dcleg">' + "".join(f'<div class="r">{dcpill(o["id"])}<span>{_e(o["says"])}</span></div>' for o in _CJ["outlooks"]) + "</div>"
+_MKB = '<div class="dk-dcleg">' + "".join(f'<div class="r">{dcmarks([m["id"]])}<span>{_e(m["says"])}</span></div>' for m in _CJ["marks"]) + "</div>"
+comp("OutlookMark", "Desk", 760, '<div class="dk-stage col" style="max-width:393px">'
+  + '<div class="dk-prl-h">The outlook, about the idea and what is delivered only</div>' + _OLB
+  + '<div class="dk-prl-h">Rethinking: your choice of colour</div><div class="dk-dcleg"><div class="r">' + dcpill("re") + '<span>Neutral, as drawn on every card</span></div><div class="r">' + dcpill("re", True) + '<span>Soft red, the other choice</span></div></div>'
+  + '<div class="dk-prl-h">Marks, separate from the outlook</div>' + _MKB
+  + '<p class="dk-note">Short and rolled-up cards carry no outlook. A mark sits after the outlook, never in its place.</p></div>',
+ f"""# OutlookMark
+
+One small mark that says where the work stands against the idea, and up to three marks beside it. {R9A12W}
+
+- **Five outlooks**, about the idea and the deliverable only: **On plan** (the passed tag's soft green), **Plan adjusted** (the waiting tag's soft yellow: same idea, a different way), **Rethinking** (neutral grey fill with ↻: the evidence can't support what was set out to show), **Ended** (a solid outline, the corners squarer), **Can't say yet** (a dashed outline: nothing tested, or the record that would tell is missing). A capsule 20 high, 12 semibold.
+- **Rethinking's colour is the owner's open choice**: drawn neutral everywhere; soft red shown beside it here. Until the owner says otherwise it stays neutral (round 9, answer 12).
+- **Three marks**, separate, about time and process, never the idea: **Late** (waiting tag), **Process fault** (bad tag: a tool, a file or a step of the team's own process went wrong), **Steps waived** (grey). 18 high, 11 semibold.
+- Where: on a full card's Outlook part (with its one line), on home's priority list and the Needs-you tab (ShortCard), on each row of the timeline's list whose kind has a full card, on the open gate's row. Never on a short or rolled-up card. Each carries its meaning as a title for touch and hover.
+- Colour: soft status colours and the ink greys only (new tokens status-ok-tag and status-ok-tag-bg); words 4.5:1 or better in light and dark. {SRC}
+""")
+
+_gk, _gx = _ex("design-gate", 0); _rk, _rx = _ex("dor-fail", 1); _pk, _px = _ex("stop-card", 0)
+_SCN = [0]
+def scard(chip, ev, q, ex, yld, hold):
+    _SCN[0] += 1
+    return (f'<div class="dk-prl-row"><span class="n">{_SCN[0]}</span><div class="b"><span class="chip">{chip}</span><span class="ev"><b>{_e(ev)}</b></span><span class="q">{_e(q)}</span>'
+            f'<span class="dk-dcsl">{dcpill(ex.get("outlook"))}{dcmarks(ex.get("marks"))}<span>{_e(ex["short"][1])}</span></span>'
+            + (f'<span class="dk-dcy"><b>Your answer brings:</b> {_e(yld)}</span>' if yld else "") + f'<span class="dk-dchold">{_e(hold)}</span></div></div>')
+comp("ShortCard", "Desk", 1000, '<div class="dk-stage col" style="max-width:393px"><div class="dk-prl-h">On home: what it is, the outlook, what your answer brings</div><div class="dk-prl">'
+  + scard("The timeline", "A gate is open for your ruling", "May the timeline work go into Design?", _gx, "Proceed starts Design: scenarios written, E1 and E2 run, a reviewed plan back to you at the Build gate. No new spend.", "Holds up the Design phase · waiting 1 h 12 min")
+  + scard("Home-screen widget", "The widget’s brief failed its readiness check", "Your call: resubmit the widget’s brief, or stop?", _rx, "Resubmit sends the brief back to its readiness check; stop closes the widget. Neither is recommended: why it failed isn’t on main.", "Holds up the Discovery phase · waiting 9 days")
+  + scard("The timeline", "Work stopped", _px["short"][0], _px, "Recommended, criteria wrong: a new spec, rounds reset, no strike.", "Holds up 3 milestones · waiting 1 h 43 min") + '</div>'
+  + '<div class="dk-prl-h">On the list: a short card, its two lines</div><div class="dk-dcrow"><b>The timeline’s spec failed its second review</b> <span class="code">S-011 · round 2</span><span class="dk-dcsl"><span>Its findings became three questions for you</span></span></div>'
+  + '<p class="dk-note">The two-line home form of the card map: what it is, then the outlook mark and its line. A short card has no outlook.</p></div>',
+ f"""# ShortCard
+
+The two-line form of a card, where there is no room for the whole: what it is, then the outlook and one line. {R9A12W}
+
+- **On home's priority list and the Needs-you tab** (PriorityList, NeedsTab), the row's why line becomes: the **outlook mark** (OutlookMark) and any marks, then the card's second line in plain words ("Failed on one rule's wording, not the idea"); then **Your answer brings:** what the recommended choice brings about, or what each does where none is recommended; then, in small grey, what it holds up and how long it has waited. The row's chip, event, question and buttons stay as they are.
+- **On the timeline's list**, each row's title becomes the card's first line in plain words, the code after it in grey; under it the outlook mark (full kinds only) and the second line; a tap on a full kind opens DecodedCard. A short kind (a spec review passed or failed, a gate held, a ruling recorded, a merge) shows its two lines and no outlook. Rolled-up steps are a line under it (RolledUp).
+- Lines written fresh for an event the card map has no example for carry the example mark. The words are from the card map (docs/design/cards/source/cards.json), on the clock of the screen shown. {SRC}
+""")
+
+comp("RolledUp", "Desk", 560, '<div class="dk-stage col" style="max-width:393px">'
+  + '<div class="dk-dcrow"><b>The timeline’s spec failed its third review</b> <span class="code">S-011 · round 3</span><span class="dk-dcsl">' + dcpill("on") + dcmarks(["fault"]) + '<span>Files and one rule’s wording; Triage next</span></span>'
+  + '<span class="dk-dcroll"><span>1 change: six fixes, one still blocked</span><b>Show</b></span></div>'
+  + '<div class="dk-dcrow"><b>The spec-number fix is merged</b> <span class="code">PR #58</span><span class="dk-dcsl"><span>Released as 3.7.3</span></span>'
+  + '<span class="dk-dcroll"><span>1 change: two lessons · the form, the rules, the signal to the desk: passed</span><b>Show</b></span></div>'
+  + '<div class="dk-dcrow"><b>The handoff and the first mockup, merged</b> <span class="code">PR #445</span><span class="dk-dcsl"><span>They feed the check that the design fits together</span></span>'
+  + '<span class="dk-dcroll"><span>1 change: the first timeline mockup · checks passed</span><b>Show</b></span></div>'
+  + '<p class="dk-note">Commits, check runs and helpers have no card of their own: one line on the step they serve. Show brings their rows back; Hide folds them.</p></div>',
+ f"""# RolledUp
+
+Routine steps as one line on the step they serve, never a card of their own. {R9A12W}
+
+- **Commits** roll into the step that checks or carries them (a spec's revision into the review that reads it; a builder's commits into the hand-back; a pull request's commits into its merge); **check runs** into the pull request or merge they ran on; planned **experiment runs** into the experiment's card; the Critic's read of a gate case into the ruling it served.
+- **The line**: a quiet grey capsule under the row's short form: "1 change: six fixes, one still blocked", "2 changes", "checks passed", "the form, the rules, the signal to the desk: passed", the card map's "12 changes · tests passing"; where one change, its plain words. **Show** at its end brings the rolled rows back in place, **Hide** folds them; the choice is kept as the list redraws.
+- The rolled rows leave the list (their stations stay on the branch map as the routine dots they are). On a sheet, the same lines sit in DecodedCard's Rolled up part, with the pull request's named checks (CheckList) and the Critic's view (GateOpen) there too. {SRC}
+""")
+
+V51 = {
+ "PriorityList": "- **v51 (round 9, answers 7 to 12, " + R9A12 + "):** each row's why line is the short form (ShortCard): the outlook mark (On plan for the gate and the stop card, Can't say yet for the widget's readiness card, with Process fault beside the stop card), the card's second line, **Your answer brings:** and then what it holds up and how long it waited in small grey. The stop card's question reads in the glossary's words: \"The timeline's spec failed three reviews: what next?\". Counts and buttons unchanged.",
+ "KindSheet": "- **v51 (round 9, answers 7 to 12, " + R9A12 + "):** every sheet shows the full decoded card for its kind (DecodedCard): the stop card, the readiness card, the research memo, a ruling recorded (a short card: established, next), and cards of their own for events that had none (the brief's readiness fail, a spec's third failed review, the experiments registered). The answer buttons stay, each now saying what it brings in the card map's words; an answered card marks the choice made.",
+ "GateOpen": "- **v51 (round 9, answers 7 to 12, " + R9A12 + "):** the sheet is the Design gate's decoded card (DecodedCard): its title \"Is the timeline worth designing?\", the ask, the idea, established and not yet, what was challenged, the four choices with what each brings, how sure, next, heading, the outlook (On plan), what it took; the Critic's view, the user stand-in and the case's opening with Read the whole case sit in Rolled up. On the list the gate's row carries its outlook mark before its line.",
+ "WaitSheet": "- **v51 (round 9, answers 7 to 12, " + R9A12 + "):** each waiting row adds its short form (ShortCard) and what your answer brings, under its title.",
+ "NeedsTab": "- **v51 (round 9, answers 7 to 12, " + R9A12 + "):** Waiting on you's rows carry home's short form; the other kinds' rows too, from their own examples (a question, a pull request, a deploy: On plan; starting a session: a short card, no outlook). Counts unchanged.",
+ "AskSheets": "- **v51 (round 9, answers 7 to 12, " + R9A12 + "):** each sheet is the decoded card for its kind (DecodedCard), its working controls inside Your choices: the question (idea, established, not yet, choices with your own words, how sure, next, heading, outlook, no default or deadline), the pull request (choices; its named checks in Rolled up), the deploy, and starting the next session (a short card: established, the handover, next). All examples, as before.",
+ "CheckList": "- **v51 (round 9, answers 7 to 12, " + R9A12 + "):** the two named groups sit in the pull request card's Rolled up part (RolledUp); each still opens its run or review record and Back returns to the card. On the list, a merge's checks are one line on it (\"checks passed\").",
+ "ProjectSummary": "- **v51 (round 9, answers 7 to 12, " + R9A12 + "):** About this project shows the project's own decoded card in place of the snapshot: the idea, what is established and not yet, next, heading and the outlook (The timeline: On plan with Process fault; the widget: Can't say yet; the quiet projects: an example each); its phases, what waits on you and the buttons stay.",
+ "KindRows": "- **v51 (round 9, answers 7 to 12, " + R9A12 + "):** each row's title is the card's first line in plain words, codes after in grey; under it the outlook mark where its kind has a full card, and the second line (ShortCard); commits and check runs leave the list for one line on the step they serve (RolledUp); a full kind opens its DecodedCard on a tap.",
+ "EventWeight": "- **v51 (round 9, answers 7 to 12, " + R9A12 + "):** routine commits and check runs no longer take a row: they roll up into the step they serve (RolledUp), with Show to bring them back. The event sheet is KindSheet; EventBubble (Why) is unchanged.",
+ "ProjectStates": "- **v51 (round 9, answers 7 to 12, " + R9A12 + "):** a quiet project's rows show their short form (ShortCard; examples where the map has none), commits and checks rolled into the merge or hand-back they serve (RolledUp), and About this project its decoded card.",
+}
+for _k, _v in V51.items():
+    _h, _r = C[_k]; C[_k] = (_h, _r.rstrip() + '\n' + _v + '\n')
+
 for name, (html, md) in C.items():
     d = os.path.join(OUT, "components", name); os.makedirs(d, exist_ok=True)
     open(os.path.join(d, "preview.html"), "w").write(html)

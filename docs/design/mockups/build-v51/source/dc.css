@@ -1,0 +1,90 @@
+/* ================= v51: every card decoded in plain words (round 9, answers 7 to 12). The outlook marks, the short form on home and on
+   the list, the decoded card on every sheet, the rolled-up line. Colour: the soft status colours (the passed tag for On plan, the waiting tag
+   for Plan adjusted and Late, the bad tag for Process fault), the ink greys for Rethinking (neutral; soft red is the owner's open choice),
+   Ended (solid outline) and Can't say yet (dashed outline), the one blue for the recommended choice, the ground. ================= */
+:root { --dc-ok-tag: #1a6e3e; --dc-ok-tag-bg: #e3f1e8; --dc-edge: var(--text-2, #6b6d71); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --dc-ok-tag: #5cd68e; --dc-ok-tag-bg: #4cd18224; --dc-edge: #98989f; } }
+:root[data-theme="dark"] { --dc-ok-tag: #5cd68e; --dc-ok-tag-bg: #4cd18224; --dc-edge: #98989f; }
+
+/* the outlook mark and the marks beside it */
+.dc-pills { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; flex: none; max-width: 100%; }
+.dc-ol { display: inline-flex; flex: none; align-items: center; height: 20px; padding: 0 7px; border-radius: 9999px; font: 600 12px/16px var(--font-ui); white-space: nowrap; box-sizing: border-box; }
+.dc-ol.on { background: var(--dc-ok-tag-bg); color: var(--dc-ok-tag); }
+.dc-ol.adj { background: var(--status-wait-tag-bg); color: var(--status-wait-tag); }
+.dc-ol.re { background: var(--fill, rgba(120, 120, 128, .12)); color: var(--ink); }
+.dc-ol.re i { font-style: normal; margin-right: 3px; }
+.dc-ol.re.red { background: var(--status-bad-tag-bg); color: var(--status-bad-tag); }
+.dc-ol.ended { background: transparent; color: var(--ink-2); box-shadow: inset 0 0 0 1.5px var(--dc-edge); border-radius: 6px; }
+.dc-ol.cantsay { background: transparent; color: var(--ink-2); border: 1.5px dashed var(--dc-edge); }
+.dc-mk { display: inline-flex; flex: none; align-items: center; height: 18px; padding: 0 5px; border-radius: 4px; font: 600 11px/13px var(--font-ui); letter-spacing: .02em; white-space: nowrap; }
+.dc-mk.late { background: var(--status-wait-tag-bg); color: var(--status-wait-tag); }
+.dc-mk.fault { background: var(--status-bad-tag-bg); color: var(--status-bad-tag); }
+.dc-mk.waived { background: var(--fill, rgba(120, 120, 128, .12)); color: var(--ink-2); }
+
+/* the short form: the marks, then the second line */
+.dc-sl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font: 400 13px/18px var(--font-ui); color: var(--ink-2); white-space: normal; min-width: 0; }
+.dc-sl .dc-l2 { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+.dc-sl .pw-ex { margin-left: 4px; }
+
+/* home's priority list and the Needs-you tab: the why line is the short form, what your answer brings, then holds up and waiting in small grey */
+.pr-why.dc-why { display: flex; flex-direction: column; gap: 3px; white-space: normal; }
+.pr-why.dc-why > span { white-space: normal; }
+.pr-why.dc-why .dc-sl span { white-space: normal; }
+.pr-why.dc-why .dc-sl .dc-ol, .pr-why.dc-why .dc-sl .dc-mk { white-space: nowrap; }
+.dc-yield { display: block; font: 400 13px/18px var(--font-ui); color: var(--ink-2); }
+.dc-yield b { font-weight: 600; color: var(--ink); }
+.dc-hold { display: block; font: 400 12px/16px var(--font-ui); color: var(--text-2); }
+.dc-hold b { font-weight: 400; color: var(--text-2); }
+.dc-hold span { white-space: normal !important; }
+.pp-wl .dc-sl { margin-top: 2px; }
+.pp-wl .dc-yield { margin-top: 2px; }
+
+/* the event list: the short form under the title; full cards open on a tap */
+.dc-rowsl { display: flex; flex-direction: column; gap: 4px; margin-top: 3px; min-width: 0; }
+#v13list .v13ev.dc-full, #v13list .qp-ev[data-dcopen] { cursor: pointer; }
+#v13list .dc-rolled:not(.dc-rshow) { display: none !important; }
+#v13list .dc-rolled.dc-rshow { opacity: .92; }
+.dc-roll { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; max-width: 100%; min-height: 28px; padding: 4px 10px; border-radius: 12px; background: var(--fill, rgba(120, 120, 128, .12)); cursor: pointer; font: 400 13px/17px var(--font-ui); color: var(--ink-2); align-self: flex-start; }
+.dc-roll .dc-rl { min-width: 0; overflow-wrap: anywhere; }
+.dc-roll .dc-rs { flex: none; font-weight: 600; color: var(--ink); }
+.dc-roll:focus-visible { outline: 2px solid var(--you, #0a6cff); outline-offset: 2px; }
+.dc-roll:active { background: var(--press-fill, rgba(120, 120, 128, .12)); }
+#v13list .ph-gate .dc-gpill { display: inline-flex; margin-right: 6px; vertical-align: 1px; }
+
+/* the decoded card on a sheet */
+.dc-card { margin: 4px 0 8px; }
+.dc-card .dc-when { font: 400 13px/18px var(--font-ui); color: var(--text-2); margin: 0 0 4px; }
+.dc-card .dc-note { font: italic 400 13px/18px var(--font-ui); color: var(--text-2); margin: 0 0 4px; }
+.dc-part { border-top: 1px solid var(--rule, rgba(60, 60, 67, .18)); margin-top: 12px; padding-top: 2px; }
+.kn-sheet .dc-part > h3 { margin: 10px 0 6px; text-transform: uppercase; letter-spacing: .06em; font: 600 11px/14px var(--font-ui); color: var(--text-2); }
+.kn-sheet .dc-part > h3 .pw-ex { margin-left: 6px; text-transform: none; }
+.dc-part p { margin: 0 0 6px; }
+.dc-card .dc-sub { font: 600 13px/18px var(--font-ui); color: var(--ink); margin: 10px 0 2px; }
+.dc-card .dc-sub:first-child { margin-top: 0; }
+.dc-ul { margin: 0; padding: 0; list-style: none; }
+.dc-ul li { position: relative; padding-left: 20px; margin: 4px 0; font: 400 15px/21px var(--font-ui); color: var(--ink); }
+.dc-ul li::before { position: absolute; left: 0; top: 0; width: 14px; text-align: center; font-weight: 600; }
+.dc-ul.yes li::before { content: "\2713"; color: var(--status-ok); }
+.dc-ul.no li::before { content: "\25CB"; color: var(--text-2); }
+.dc-ul.dot li::before { content: "\2022"; color: var(--text-2); }
+.dc-ul.roll li::before { content: "\2013"; color: var(--text-2); }
+.dc-q { margin: 2px 0 4px; padding: 8px 10px; border-radius: 12px; font: 400 15px/21px var(--font-ui); color: var(--ink); overflow-wrap: anywhere; }
+.dc-q.failed { background: var(--status-bad-wash); box-shadow: inset 3px 0 0 var(--status-bad-tag); }
+.dc-q.proposed { background: var(--status-ok-wash); box-shadow: inset 3px 0 0 var(--status-ok); }
+.dc-outl { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.dc-outl p { margin: 0; }
+.dc-chs { display: grid; gap: 6px; }
+.dc-ch { border-radius: 12px; background: var(--fill, rgba(120, 120, 128, .08)); padding: 8px 12px; }
+.dc-ch.rec { box-shadow: inset 0 0 0 1.5px var(--blue-fill, #0a6cff); }
+.dc-ch .w { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font: 600 15px/20px var(--font-ui); color: var(--ink); }
+.dc-ch p { margin: 2px 0 0; font: 400 13px/18px var(--font-ui); color: var(--ink-2); }
+.dc-rec { font: 600 11px/14px var(--font-ui); letter-spacing: .04em; text-transform: uppercase; color: var(--blue-text, #0759bd); }
+.dc-chose { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; margin-left: 6px; border-radius: 4px; font: 600 11px/13px var(--font-ui); background: var(--dc-ok-tag-bg); color: var(--dc-ok-tag); vertical-align: 1px; }
+.kn-sheet .dc-card .opt.off { opacity: 1; }
+.kn-sheet .dc-card .opt.off:not(.dc-chosen) b { color: var(--ink-2); }
+.dc-card .dc-cnote { font: 400 13px/18px var(--font-ui); color: var(--text-2); margin: 6px 0 0; }
+.dc-card .dc-dead { font: 400 13px/18px var(--font-ui); color: var(--ink-2); margin: 8px 0 0; padding: 6px 10px; border-radius: 10px; background: var(--fill, rgba(120, 120, 128, .08)); }
+.dc-card .dc-codes { font: 400 12px/16px var(--font-ui); color: var(--text-2); margin: 12px 0 0; overflow-wrap: anywhere; white-space: normal; }
+.dc-card .gr-ev, .dc-card .gr-case { margin-top: 8px; }
+.dc-card [data-dcp="rollup"] > h3 + .pc-c, .dc-card [data-dcp="rollup"] h3 { text-transform: none; letter-spacing: .02em; }
+.dc-card [data-dcp="rollup"] > h3:first-child { text-transform: uppercase; letter-spacing: .06em; }

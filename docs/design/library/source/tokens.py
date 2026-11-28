@@ -72,6 +72,8 @@ C = [
  ("status-ok-track", "#dbece2", "#24392e", "A green gauge's track: status-ok 16% over surface."),
  ("status-ok-arc", "#83bf9d", "#368055", "A green gauge's arc, the part filled by percent: status-ok 55% over surface."),
  ("status-ok-mark", "#cee5d8", "#274434", "The disc of the small check on an event's icon (StatusMark)."),
+ ("status-ok-tag", "#1a6e3e", "#5cd68e", "Words of a passed or On plan tag (v51, round 9 answers 7 to 12: the outlook mark On plan, the Chosen mark); 5.6:1 on status-ok-tag-bg in light, 6.9:1 in dark."),
+ ("status-ok-tag-bg", "#e3f1e8", "#4cd18224", "Behind an On plan or passed tag (v51): status-ok about 12% over surface."),
  ("status-wait", "#c27c00", "#ffc04d", "Status, waiting on you or at risk (soft yellow): gauges, the hourglass mark, the map. Never words on its own."),
  ("status-wait-wash", "#faf5eb", "#2e2922", "Inside a yellow gauge's ring: status-wait 8% over surface."),
  ("status-wait-track", "#f5ead6", "#403626", "A yellow gauge's track: status-wait 16% over surface."),

@@ -122,3 +122,8 @@ Asked in chat, after v51: three small choices: the list's older titles' "check o
 Read by the Chief of Staff as its recommendations: 1, the glossary wins, one name for one thing: "spec review" everywhere the owner reads it; 2, the parts keep the order as drawn (understand, then choose), since home's row already puts the choices first; 3, the taller row stays, since the yield line is what answer 7 asked for.
 
 Carried out (answer 13): the library first (version 67: notes on PlainTitle, Glossary, KindRows and ProjectSummary; the index's change note with it), then mockup v52 (https://claude.ai/artifact/EUdt9L8nyT5o7gRYbQu8A6; docs/design/mockups/build-v52/), a layer over v51: the words on screen say spec review, the reviewer and spec stopped, as the glossary does (the records' keys keep their own words); the parts' order and home's taller first row kept.
+
+Asked in chat, after v52: "should Plan be one page across all your projects, or each project's own plan page?" (the fourth screen of docs/design/audit-2026-11-27-v46-screens.md); and whether Model-Lab's busier map is fine for now.
+14. "Project specific plans"
+
+Read by the Chief of Staff as: the Plan tab shows each project's own plan, not one page across projects. To be drawn as options, the Plan tab as it is first. The map question is not answered and stays open.

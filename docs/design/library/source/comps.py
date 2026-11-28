@@ -1885,6 +1885,10 @@ V51 = {
 for _k, _v in V51.items():
     _h, _r = C[_k]; C[_k] = (_h, _r.rstrip() + '\n' + _v + '\n')
 
+_N52 = "- **v52 (round 9, answer 13: \u201cGo with your reccomendation on those\u201d):** one name per thing, the card map's glossary (docs/design/cards/README.md): what the records call a plan review, or a check of the plan, reads **spec review** wherever the owner reads it, and its role **the reviewer**; a spec that stopped reads \"spec stopped\", never \"plan stopped\" (the plan is the project's own document). The records' keys keep their own words. A card's parts keep the order drawn (understand, then choose), and home's first row stays taller for its yield line."
+for _k in ["PlainTitle", "Glossary", "KindRows", "ProjectSummary"]:
+    _h, _r = C[_k]; C[_k] = (_h, _r.rstrip() + '\n' + _N52 + '\n')
+
 for name, (html, md) in C.items():
     d = os.path.join(OUT, "components", name); os.makedirs(d, exist_ok=True)
     open(os.path.join(d, "preview.html"), "w").write(html)

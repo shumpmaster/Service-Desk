@@ -9,3 +9,4 @@ The rule every title on the desk follows (v44; the owner's round 8, answers 27 a
 - **One clock**: Chicago, am or pm, with a date when it is not today.
 - Why stays a tag that opens its bubble (R5 answer 10, R8 answer 6).
 - The rewritten titles are made from words already on the page; for the real desk, each record needs to carry its plain text (docs/design/requests/2026-11-26-timeline-records.md).
+- **v52 (round 9, answer 13: “Go with your reccomendation on those”):** one name per thing, the card map's glossary (docs/design/cards/README.md): what the records call a plan review, or a check of the plan, reads **spec review** wherever the owner reads it, and its role **the reviewer**; a spec that stopped reads "spec stopped", never "plan stopped" (the plan is the project's own document). The records' keys keep their own words. A card's parts keep the order drawn (understand, then choose), and home's first row stays taller for its yield line.

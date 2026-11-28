@@ -7,3 +7,4 @@ One sheet of what the desk's words mean and who does the work (v44; plain-words 
 - **Words**: spec, plan review and round, stop card, readiness card, strike, freeze, gate, milestone, sprint, checks, branch, pull request, main.
 - **Codes**: M6, S-011, and how a position number reads (2.2.2.10: phase, milestone, sprint, event).
 - A bottom sheet like BottomSheet; closes on its cross, Escape or a tap outside.
+- **v52 (round 9, answer 13: “Go with your reccomendation on those”):** one name per thing, the card map's glossary (docs/design/cards/README.md): what the records call a plan review, or a check of the plan, reads **spec review** wherever the owner reads it, and its role **the reviewer**; a spec that stopped reads "spec stopped", never "plan stopped" (the plan is the project's own document). The records' keys keep their own words. A card's parts keep the order drawn (understand, then choose), and home's first row stays taller for its yield line.

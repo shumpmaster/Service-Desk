@@ -18,8 +18,8 @@
  },
  "lastChange": {
   "by": "Claude",
-  "at": "2026-11-28T19:49:47Z",
+  "at": "2026-11-28T20:48:30Z",
   "via": "Claude Code",
-  "note": "Round 9, v51: DecodedCard, OutlookMark, ShortCard and RolledUp (every card decoded in plain words: the idea, what is established and not yet, your choices and what each brings, the outlook; from the card map, docs/design/cards/); notes on PriorityList, KindSheet, GateOpen, WaitSheet, NeedsTab, AskSheets, CheckList, ProjectSummary, KindRows, EventWeight and ProjectStates. decisions/questions/P-005-design-round-9.md, answers 7 to 12."
+  "note": "Round 9, v52: one name per thing, the card map's glossary: spec review (not plan review or check of the plan), the reviewer, a spec stopped; notes on PlainTitle, Glossary, KindRows and ProjectSummary. decisions/questions/P-005-design-round-9.md, answer 13."
  }
 }

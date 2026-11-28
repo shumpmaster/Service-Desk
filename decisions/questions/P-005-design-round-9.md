@@ -90,3 +90,14 @@ Asked in chat, nothing built: nine more kinds of event walked through the same f
 Other than that, I like it"
 
 Read by the Chief of Staff as: the walk-through and the three-way outlook are accepted; where a step failed on its wording, the owner wants the wording that failed and the wording proposed in its place, in plain words. Answered in chat from reviews/S-011/plan.md, specs/S-011.md and specs/S-012.md (on item/P-005) and decisions/P-005/stop-5-notes.md.
+
+Asked in chat: "Shall I now draw the options page for where this lives, short on home and the full four parts one tap in, with failed and proposed wording side by side wherever a step failed on its words?"
+10. "Yeah I'm not worried about what was previously built, this is an example for me to work off of. 
+
+This is the type of output I'm after across the board. 
+
+Now can you take every event, make a map of what the cards might read like so I can begin to see what everyone would look like? Then have a fable 5.2 model review them, and see if we have any gaps. 
+
+Not every card needs to be the same, if something isn't relevant it doesn't need to be recorded for the sake of recording. I just want to make sure every card has the full version of the "black box decoded" in plain English enough to really understand what's happening across any type of project"
+
+Read by the Chief of Staff as: the stop-card walk-through (failed wording, proposed wording, loose ends, outlook) is the kind of output wanted for every event. Next: a map of every kind of event the desk shows, with what its card would read like, in plain words, each carrying only the parts that apply, across any type of project; then a review of the map for gaps by a separate reviewer on the model the owner named; gaps reported back. The real records behind the example are not the point.

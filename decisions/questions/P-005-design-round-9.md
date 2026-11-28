@@ -134,3 +134,8 @@ Asked in chat: "Which do you want: A, B or C? Is there anything you'd change on 
 15. "I'm torn on this slightly, generally speaking I feel like the plan shouldn't be a completely separate tab. I feel like it should be the intersection of completed, in progress and future work."
 
 Read by the Chief of Staff as: not A, B or C as drawn. The plan is not a place of its own but one continuous view of a project's work: what is done, what is in progress and what is ahead, on the project's own page; the timeline carries on past Now into the planned milestones and gates. Talked through in chat before anything is drawn.
+
+Talked through in chat: the project's page carries on past Now into "Ahead" (the rest of the current milestone, the next gate that is yours, each milestone to come in the owner's order with what it delivers, done when, a rough finish as an expectation and an outlook, the later phases, Not milestones yet), the map carrying on to the right with the planned milestones as v34's dashed rings, the summary line covering done, now and next; the Plan tab then removed (recommended) or turned into a jump to Ahead. Asked: "Is that the intersection you mean?"
+16. "Yeah that's exactly what I mean"
+
+Read by the Chief of Staff as: the plan is the project page's Ahead, below Now, and the map's right-hand side; to be drawn as options, the page as it is first, for The timeline, the widget and a project with no plan. Whether the Plan tab is removed or becomes a jump to Ahead is not answered: both are drawn.

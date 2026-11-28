@@ -1,0 +1,4291 @@
+{
+  "title": "Event cards",
+  "as_of": "28 November 2026",
+  "why": "The owner, round 9, answers 8 to 10 (decisions/questions/P-005-design-round-9.md): “open the black box that is all of my AI subagents … take every event, make a map of what the cards might read like … Not every card needs to be the same, if something isn't relevant it doesn't need to be recorded for the sake of recording.”",
+  "parts": [
+    {
+      "id": "idea",
+      "name": "The idea",
+      "says": "What the project is delivering and why, in its own terms, as far as this step serves it."
+    },
+    {
+      "id": "found",
+      "name": "Established / not yet",
+      "says": "What this step proved or found, and what it left open. For research and experiments, what the evidence actually showed."
+    },
+    {
+      "id": "choices",
+      "name": "Your choices",
+      "says": "Only where you decide: each choice and what it brings about, the recommended one first."
+    },
+    {
+      "id": "wording",
+      "name": "Where the wording failed",
+      "says": "Only where a step failed on its words: the wording that failed, quoted; why, in plain words; the wording proposed; what it means; what it costs you."
+    },
+    {
+      "id": "loose",
+      "name": "Loose ends",
+      "says": "Other things this step left to tidy, each with who settles it."
+    },
+    {
+      "id": "next",
+      "name": "Next",
+      "says": "What happens next, and what your answer or the result leads to."
+    },
+    {
+      "id": "heading",
+      "name": "Heading",
+      "says": "Where the project is going, big picture."
+    },
+    {
+      "id": "outlook",
+      "name": "Outlook",
+      "says": "One line, one of three kinds: on plan, plan adjusted, rethinking."
+    },
+    {
+      "id": "rollup",
+      "name": "Rolled up",
+      "says": "Routine steps (commits, check runs, helpers) as one line each on the step they serve."
+    }
+  ],
+  "outlooks": [
+    {
+      "id": "on",
+      "word": "On plan",
+      "says": "The evidence so far supports going as planned."
+    },
+    {
+      "id": "adj",
+      "word": "Plan adjusted",
+      "says": "Same direction, a different way of getting there."
+    },
+    {
+      "id": "re",
+      "word": "Rethinking",
+      "says": "The evidence can't support what we set out to show, so the idea or the hypothesis is being looked at again."
+    }
+  ],
+  "statuses": [
+    {
+      "id": "model",
+      "word": "In the model",
+      "says": "Named in the operating model or the routing table."
+    },
+    {
+      "id": "records",
+      "word": "In the records",
+      "says": "Happens in these projects' records, but the model does not name it as a step."
+    },
+    {
+      "id": "product",
+      "word": "A product's own",
+      "says": "In a product's own operating notes, not the model."
+    },
+    {
+      "id": "notyet",
+      "word": "Not in the model yet",
+      "says": "No record or rule has it; kept because a project would plainly need it."
+    }
+  ],
+  "forms": [
+    {
+      "id": "full",
+      "word": "Full card",
+      "says": "Its own card on the timeline, with the parts that apply."
+    },
+    {
+      "id": "light",
+      "word": "Short card",
+      "says": "Its own card with fewer parts: a step that matters but asks nothing of you."
+    },
+    {
+      "id": "rollup",
+      "word": "Rolled up",
+      "says": "No card of its own: a line on the card of the step it serves."
+    }
+  ],
+  "families": [
+    {
+      "id": "start",
+      "name": "Starting a project",
+      "intro": "Discovery's first steps: the idea logged, what success means, and an expert's questions answered.",
+      "kinds": [
+        {
+          "id": "project-started",
+          "name": "A project starts",
+          "what": "An idea is logged and you agree to look into it; also new work raised for a product that has already gone live.",
+          "from": [
+            "Operating model §4, stage 1 Capture; §3 Graduation and re-entry",
+            "intake/requests/P-005.toml",
+            "decisions/questions/P-005-route.md"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": true,
+          "parts": [
+            "idea",
+            "found",
+            "next",
+            "heading",
+            "outlook"
+          ],
+          "skip": {
+            "choices": "The choice of route is already made by the time the card shows; it is quoted in Established.",
+            "wording": "Nothing has been checked yet, so nothing can fail on its words."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "New project: the timeline, its own Discovery",
+                "Nothing tested yet; success is defined first"
+              ],
+              "outlook": "on",
+              "title": "The timeline starts as a project of its own",
+              "when": "9 November · your ruling",
+              "idea": "Show every step the AI team takes, across all your projects, on one timeline on your phone, with what needs you first, so you see and clear what waits on you sooner. It is new work on the desk, which is already live.",
+              "established": [
+                "You chose how it starts: its own Discovery with its own plan, judged on that plan alone (“A: Discovery, own plan (Recommended)”).",
+                "Your starting brief, the timeline basis, is locked and changes only on your word."
+              ],
+              "open": [
+                "Nothing about the idea itself is tested: whether the records can carry a timeline, and how long your steps wait today, are both unknown."
+              ],
+              "next": "Discovery: what success means in numbers, an expert's questions for you to answer, research on what is unknown, and a brief the Critic checks before it comes to you at the Design gate.",
+              "heading": "Toward one timeline that replaces the desk's five screens.",
+              "outlook_line": "Just started. The plan is the brief you locked.",
+              "codes": "P-005 · S-035 · intake/requests/P-005.toml"
+            },
+            {
+              "tag": "EXAMPLE",
+              "project": "A business plan for a weekend coffee cart",
+              "ptype": "business plan (not software)",
+              "short": [
+                "New project: the coffee-cart business plan",
+                "Nothing tested yet; success is defined first"
+              ],
+              "outlook": "on",
+              "title": "The coffee-cart plan starts",
+              "when": "EXAMPLE",
+              "idea": "Find out whether a coffee cart at two weekend markets can pay back its £6,000 start-up cost within a year on 12 hours of your time a week.",
+              "established": [
+                "You logged the idea and agreed to look into it."
+              ],
+              "open": [
+                "Whether the markets have room for another cart, what a pitch costs and what people pay are all unknown."
+              ],
+              "next": "Discovery: set what success means (payback, hours), have the Researcher look at market rules and prices, and list what could go wrong before a plan is written.",
+              "heading": "Toward a plan you could take to a bank, or a clear no.",
+              "outlook_line": "Just started. Nothing tested yet.",
+              "codes": "EXAMPLE"
+            }
+          ],
+          "records": {
+            "has": "The request file and your route ruling.",
+            "missing": "The idea log and your agreement to explore sit in the portfolio repository, so the desk can't show “An idea worth exploring” as reached (the model's own table says not recorded)."
+          }
+        },
+        {
+          "id": "value-target",
+          "name": "Success is defined",
+          "what": "The value target: what the project must improve, by how much, by when, and when it would stop.",
+          "from": [
+            "Operating model §4, Discovery-2; §2 (never delegable)",
+            "docs/projects/P-005.md §6"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": false,
+          "parts": [
+            "idea",
+            "found",
+            "next",
+            "heading",
+            "outlook"
+          ],
+          "skip": {
+            "choices": "The targets are drafted here and approved at the Design gate; the choice shows on that card.",
+            "wording": "Not yet checked; a fault would show on the readiness check's card."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "The timeline's three success numbers, drafted",
+                "They come to you at the Design gate"
+              ],
+              "outlook": "on",
+              "title": "What counts as success for the timeline",
+              "when": "Discovery · drafted by the Chief of Staff",
+              "idea": "The timeline is worth building only if your waits get shorter and nothing that needs you slips past.",
+              "established": [
+                "Your typical wait on a step halves, against today's (V7).",
+                "No step that needs you goes unseen for more than 5 minutes (V8).",
+                "No event shown wrongly in a weekly hand check (V9). All three over the first 30 days after launch.",
+                "A stop rule: the work comes back to you if the records can't time your waits, or acting needs spend you haven't approved."
+              ],
+              "open": [
+                "Today's wait, the baseline V7 halves, is unmeasured: experiment E1 measures it in Design.",
+                "Whether halving is in reach at all: named as a risk in the gate case."
+              ],
+              "next": "You approve, change or replace these at the Design gate; they are never set for you by proxy. Every later criterion must trace back to one of them.",
+              "heading": "Every later check is judged against these three numbers.",
+              "outlook_line": "Drafted from your answers; the baseline comes from E1.",
+              "codes": "V7 · V8 · V9 · E1 · P-005 §6"
+            },
+            {
+              "tag": "EXAMPLE",
+              "project": "A non-fiction book proposal",
+              "ptype": "writing",
+              "short": [
+                "The book proposal's success line, drafted",
+                "It comes to you at the Design gate"
+              ],
+              "outlook": "on",
+              "title": "What counts as success for the proposal",
+              "when": "EXAMPLE",
+              "idea": "A proposal for a book on running a small farm shop, good enough that an agent takes it on.",
+              "established": [
+                "Target: two of the ten agents approached ask for the full manuscript within 4 months.",
+                "Stop: if none asks after 10, the idea is re-examined, not the cover letter."
+              ],
+              "open": [
+                "Whether ten fitting agents exist for this subject: research."
+              ],
+              "next": "You approve the line at the Design gate.",
+              "heading": "Toward a sample chapter and a proposal sent in spring.",
+              "outlook_line": "Drafted; the agent list is the first test.",
+              "codes": "EXAMPLE"
+            }
+          ],
+          "records": {
+            "has": "The V lines in section 6 of the plan.",
+            "missing": "No dated event marks the targets drafted or changed; only the gate ruling dates their approval."
+          }
+        },
+        {
+          "id": "groundwork",
+          "name": "An expert's questions, and your answers",
+          "what": "The groundwork map: the questions an expert would ask, a shortlist for you (about ten minutes), and the research questions that follow.",
+          "from": [
+            "Operating model §4 Groundwork research (S-020)",
+            "research/Q-022-memo.md, Q-022-source-check.md",
+            "decisions/questions/P-005-groundwork-shortlist.md"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": true,
+          "parts": [
+            "idea",
+            "found",
+            "next",
+            "heading",
+            "outlook"
+          ],
+          "skip": {
+            "choices": "Your answers are the choices; they are shown as found, in your words.",
+            "wording": "The map passed its source check."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "The expert's map for the timeline: your answers recorded",
+                "Your answers set the scope; research follows"
+              ],
+              "outlook": "on",
+              "title": "An expert's questions on the timeline, answered",
+              "when": "Discovery · map source-checked, your answers recorded",
+              "idea": "Before research, make sure the timeline is aimed at what you actually need.",
+              "established": [
+                "From your answers: one timeline across all projects; what waits on you first, in its context; you act with one tap on GitHub's own page; any single thing that needs you reaches your phone; everything reachable back through the work's life.",
+                "The map named the traps to avoid: guessing at fields no record holds, colour alone carrying state, waiting shown as a fault, a stopped feed read as “nothing waiting”."
+              ],
+              "open": [
+                "What the records hold, how long GitHub keeps them and what access reading needs: these became research questions."
+              ],
+              "next": "Five research questions are filed and answered, each memo checked by the Source checker.",
+              "heading": "Toward a brief you rule on at the Design gate.",
+              "outlook_line": "The idea held up under an expert's questions; the unknowns are named.",
+              "codes": "Q-022 · Discovery-3 · Q-023 to Q-027"
+            }
+          ],
+          "records": {
+            "has": "The memo, its source check and your answers, verbatim.",
+            "missing": "The timeline reads Discovery-3 as not reached although these records exist (gate case 2, appendix): nothing joins the answers to the milestone."
+          }
+        }
+      ]
+    },
+    {
+      "id": "gates",
+      "name": "Phase gates",
+      "intro": "The three gates you rule, and what each ruling does: proceed, hold, recycle or kill. The case and the Critic's view sit inside the gate's card.",
+      "kinds": [
+        {
+          "id": "design-gate",
+          "name": "Design gate: from finding out to designing",
+          "what": "The end of Discovery. You rule on the brief and the case for going on.",
+          "from": [
+            "Operating model §2, §4 Phase gates (S-024)",
+            "governance/ROUTING.toml routes dor-pass, case-ready, gate-view; gates.dor",
+            "docs/gates/P-005/design-gate-2-case.md",
+            "reviews/P-005/_design-gate-2-critic.md (item/P-005)"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": true,
+          "parts": [
+            "idea",
+            "found",
+            "choices",
+            "next",
+            "heading",
+            "outlook"
+          ],
+          "skip": {
+            "wording": "The brief passed; the Critic's remaining points are about the case's form, listed under Not yet."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "note": "As it stood on 13 November, before your ruling.",
+              "short": [
+                "Design gate: move the timeline into Design?",
+                "Research backs it; two tests decide in Design"
+              ],
+              "outlook": "on",
+              "title": "Is the timeline worth designing?",
+              "when": "13 November · case 2 · waits on you",
+              "idea": "One timeline of everything the AI team does, with what needs you first, so you clear it sooner than in sessions with the Chief of Staff today.",
+              "established": [
+                "The brief passed its readiness check, after one fail.",
+                "One job inside each repository can keep check results past GitHub's 90 days, at $0 for public repositories.",
+                "Events can be sorted by a small fixed set of kinds, as six of twelve systems studied do.",
+                "Today's read key can't see check marks on your two private repositories."
+              ],
+              "open": [
+                "Whether the records can carry every kind of event: experiment E2 rebuilds a finished piece of work from records alone.",
+                "How long your steps wait today: experiment E1.",
+                "How alerts reach you from every project: chosen in Design.",
+                "The Critic: the case runs to about 600 words against a 350 cap, and M7's wording still depends on a copying job you haven't approved."
+              ],
+              "choices": [
+                [
+                  "Proceed",
+                  "Design starts: what you'll see is written as scenarios, the joins mapped, E1 and E2 run, and a reviewed plan comes back to you at the Build gate. No new spend.",
+                  true
+                ],
+                [
+                  "Hold",
+                  "The Chief of Staff rewrites the case and the Critic reads it again. Nothing else moves.",
+                  false
+                ],
+                [
+                  "Recycle",
+                  "Back into Discovery to redo research or the brief.",
+                  false
+                ],
+                [
+                  "Kill",
+                  "The timeline stops for good; the desk stays as it is. Can't be undone.",
+                  false
+                ]
+              ],
+              "next": "On proceed, the spec writer drafts the first spec with your answers, and E1 and E2 are set up.",
+              "heading": "Design proves the records can carry it (M6). Build makes the one timeline (M7), puts what needs you first (M8), takes in the related desk work (M9) and replaces the desk's screens (M10).",
+              "outlook_line": "Research showed results can be kept at $0 and events sorted simply; the brief held. Design looks set to go as planned.",
+              "codes": "P-005 · design-gate-2-case · M6–M10 · E1, E2 · Q-023–Q-028"
+            },
+            {
+              "tag": "EXAMPLE",
+              "project": "Which customers are about to leave",
+              "ptype": "data and analysis",
+              "short": [
+                "Design gate: move the leaver forecast into Design?",
+                "Orders only, the tickets were too thin"
+              ],
+              "outlook": "adj",
+              "title": "Is the leaver forecast worth designing?",
+              "when": "EXAMPLE",
+              "idea": "Spot the customers likely to stop ordering, a month ahead, so you can call them first.",
+              "established": [
+                "Three years of orders are clean enough to use.",
+                "“Left” can be defined as no order in 120 days; 14% of customers met it last year."
+              ],
+              "open": [
+                "Whether past orders predict leaving better than chance: the first test in Design.",
+                "Support tickets were meant to help, but only 9% of customers have any."
+              ],
+              "choices": [
+                [
+                  "Proceed",
+                  "Design starts on orders alone; a test predicts last spring's leavers from the winter before.",
+                  true
+                ],
+                [
+                  "Hold",
+                  "Wait for six more months of tickets.",
+                  false
+                ],
+                [
+                  "Recycle",
+                  "Back to Discovery to find other data.",
+                  false
+                ],
+                [
+                  "Kill",
+                  "No forecast; calls stay as they are.",
+                  false
+                ]
+              ],
+              "next": "On proceed, the test is registered before anyone looks at last spring.",
+              "heading": "Toward a weekly list of ten names to call.",
+              "outlook_line": "Same goal; the tickets dropped out because too few customers have any.",
+              "codes": "EXAMPLE"
+            }
+          ],
+          "records": {
+            "has": "The gate case, the Critic's view, the card and your ruling.",
+            "missing": "What each choice brings is only in the case's prose; no record holds it as a field (round 9, answer 7). The Critic's view sits on the item's branch, not main."
+          }
+        },
+        {
+          "id": "build-gate",
+          "name": "Build gate: approve what done means, and build",
+          "what": "The end of Design. You approve the criteria as scenarios; proceeding freezes them and starts Build.",
+          "from": [
+            "Operating model §4 Phase gates; Freeze gate (D-043)",
+            "governance/ROUTING.toml route plan-pass, gates.criteria",
+            "docs/gates/P-003/build-gate-3-case.md",
+            "Model-Lab decisions/questions/P-002-build-gate.md"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": true,
+          "parts": [
+            "idea",
+            "found",
+            "choices",
+            "next",
+            "heading",
+            "outlook"
+          ],
+          "skip": {
+            "wording": "The plan passed its review; any wording fault shows on the plan review's card."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The card fix (P-003)",
+              "ptype": "software",
+              "note": "As it stood before your ruling, case 3.",
+              "short": [
+                "Build gate: freeze the card fix's plan and build it?",
+                "One criterion rewritten, same goal"
+              ],
+              "outlook": "adj",
+              "title": "Is the card fix's plan ready to build?",
+              "when": "Case 3 · waits on you",
+              "idea": "A decision card marks its recommended choice, or after a day says it has none, so you never answer against an unmarked recommendation again (you did twice).",
+              "established": [
+                "The new plan changes only one criterion, as you asked at stop card 12, and its plan review passed.",
+                "Last time you proceeded, the tests written before the build failed review; you kept the criteria."
+              ],
+              "open": [
+                "The build itself, and whether the tests can be written so the builder never sees the hidden ones."
+              ],
+              "choices": [
+                [
+                  "Proceed",
+                  "The criteria freeze; tests are written first, then the build on the preview. Nothing goes live before Launch.",
+                  true
+                ],
+                [
+                  "Hold",
+                  "The case is reworded and read again; nothing moves.",
+                  false
+                ],
+                [
+                  "Recycle",
+                  "The plan goes back to the spec writer in Design.",
+                  false
+                ],
+                [
+                  "Kill",
+                  "The card fix ends; cards stay as they are. Can't be undone.",
+                  false
+                ]
+              ],
+              "next": "On proceed, the test writer writes the locked tests, which the Critic checks before any building.",
+              "heading": "Toward cards that always show which choice is recommended; then the Launch gate.",
+              "outlook_line": "Same goal; one criterion rewritten after the last stop.",
+              "codes": "P-003 · S-007 · AC13 · criteria card 13"
+            },
+            {
+              "tag": "real",
+              "project": "The screening of new agent methods (Model-Lab P-002)",
+              "ptype": "research method",
+              "short": [
+                "Build gate: build the screening of agent methods?",
+                "Plan passed with four small differences"
+              ],
+              "outlook": "on",
+              "title": "Is the screening's plan ready to build?",
+              "when": "22 November · your ruling: “Proceed (Recommended)”",
+              "idea": "A standing screen of leading sources finds ways for the agents to carry more work from start to finish, so fewer pieces need your touch before merging.",
+              "established": [
+                "Twenty-one scenarios say what done means.",
+                "The join-up review found four differences, none blocking."
+              ],
+              "open": [
+                "Whether the share of pieces needing your touch actually halves: checked 12 months after the first trial (V1)."
+              ],
+              "choices": [
+                [
+                  "Proceed",
+                  "Build starts; the plan freezes once the terms card's answers are written in and checked.",
+                  true
+                ],
+                [
+                  "Hold",
+                  "Nothing moves; the case is reworded.",
+                  false
+                ],
+                [
+                  "Recycle",
+                  "Back to Design.",
+                  false
+                ],
+                [
+                  "Kill",
+                  "The screening ends. Can't be undone.",
+                  false
+                ]
+              ],
+              "next": "The plan freezes; tests are written; the screening is built.",
+              "heading": "Toward trials of new methods on real work, measured against the 60 pieces before.",
+              "outlook_line": "The plan held; Build looks set to go as planned.",
+              "codes": "Model-Lab · P-002 · S-002 AC1–AC21 · Design-6"
+            }
+          ],
+          "records": {
+            "has": "Case, Critic's views, card, ruling.",
+            "missing": "“Not needed: you are the user” for the user stand-in is in the ruling's text, not a field the card can read."
+          }
+        },
+        {
+          "id": "launch-gate",
+          "name": "Launch gate: go live, and hand it over",
+          "what": "The last ruling on the desk: proceeding is going live and graduating together. Build to Launch passes no gate of its own, so this case covers both.",
+          "from": [
+            "Operating model §3 Graduation; §4 Phase gates",
+            "governance/ROUTING.toml route launch-pass, gates.launch (no proxy on approve or proceed)",
+            "docs/gates/P-001/launch-gate-1-case.md",
+            "decisions/questions/P-001-graduation.md"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": true,
+          "parts": [
+            "idea",
+            "found",
+            "choices",
+            "next",
+            "heading",
+            "outlook"
+          ],
+          "skip": {
+            "wording": "Both reviews passed at the reviewed commit."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The desk (P-001)",
+              "ptype": "software",
+              "note": "As it stood before your ruling of 1 November.",
+              "short": [
+                "Launch gate: put the desk live at needs-you?",
+                "Built outside the pipeline, by your ruling"
+              ],
+              "outlook": "adj",
+              "title": "Is the desk ready to go live and run on its own?",
+              "when": "1 November · waits on you",
+              "idea": "Everything that needs your ruling, and the answer, on one phone screen, close to real time, instead of an hourly read-only page.",
+              "established": [
+                "The join-up review and the launch review passed; 1,558 tests passed.",
+                "Every monitoring part has a record, or your ruling, in its before-launch form."
+              ],
+              "open": [
+                "Three Build steps weren't done the model's way (no locked tests, frozen plan or hidden tests); you accepted that."
+              ],
+              "choices": [
+                [
+                  "Proceed",
+                  "The desk goes live at needs-you and leaves the desk's pipeline: it runs from its handover package and operating notes, and you still approve every production deploy.",
+                  true
+                ],
+                [
+                  "Hold",
+                  "Stays on the preview; the case is reworded.",
+                  false
+                ],
+                [
+                  "Recycle",
+                  "Back into Build or an earlier phase.",
+                  false
+                ],
+                [
+                  "Kill",
+                  "The desk never goes live. Can't be undone.",
+                  false
+                ]
+              ],
+              "next": "On proceed, the production deploy waits for your approval on GitHub; then the targets are measured over the 14 days after launch.",
+              "heading": "You and the Chief of Staff run the desk; only four routine settings jobs stay with the builder, anything else is new work.",
+              "outlook_line": "Built outside the pipeline from the approved brief, so three Build steps were waived by your ruling.",
+              "codes": "P-001 · S-001 · launch-gate-1-case · V1–V6"
+            }
+          ],
+          "records": {
+            "has": "The case, your ruling, the deploy run and who approved it.",
+            "missing": "No record shows the product live (the model's table: “It's live”, not recorded); it is in the ruling's text only."
+          }
+        },
+        {
+          "id": "gate-proceed",
+          "name": "A gate passed: proceed",
+          "what": "Your proceed at a gate, applied by the scheduler.",
+          "from": [
+            "governance/ROUTING.toml gates.*",
+            "decisions/P-005/dor-3.md"
+          ],
+          "status": "model",
+          "form": "light",
+          "home": false,
+          "parts": [
+            "found",
+            "next",
+            "heading",
+            "outlook"
+          ],
+          "skip": {
+            "idea": "Shown on the gate's card just before.",
+            "choices": "Made."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "Design gate passed: the timeline enters Design",
+                "E1 and E2 run first"
+              ],
+              "outlook": "on",
+              "title": "The timeline enters Design",
+              "when": "13 November · your words: “Proceed (Recommended)”",
+              "established": [
+                "You proceeded on case 2; the Chief of Staff recorded it in your exact words, marked as recorded, not decided, by proxy."
+              ],
+              "next": "The spec writer drafts the first spec (S-010) with your answers; E1 and E2 are set up.",
+              "heading": "Toward a plan the Critic has passed, back to you at the Build gate.",
+              "outlook_line": "On plan.",
+              "codes": "P-005 · decisions/P-005/dor-3.md"
+            }
+          ],
+          "records": {
+            "has": "The decision file and the scheduler's log line.",
+            "missing": "Nothing."
+          }
+        },
+        {
+          "id": "gate-hold",
+          "name": "A gate held",
+          "what": "Hold: the gate stays shut while the case is fixed and read again.",
+          "from": [
+            "governance/ROUTING.toml gates.dor",
+            "decisions/P-005/dor-2.md and -notes.md"
+          ],
+          "status": "model",
+          "form": "light",
+          "home": false,
+          "parts": [
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "heading": "Unchanged by a hold.",
+            "choices": "Made."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "Design gate held: the case is rewritten",
+                "The plan holds; only the case is fixed"
+              ],
+              "outlook": "on",
+              "title": "The timeline's Design gate is held for a better case",
+              "when": "Case 1 · your words: “Hold for case 2 (Recommended)”",
+              "established": [
+                "The plan holds up: $0, read-only, acting finishes on GitHub, every unknown has a fallback.",
+                "The case didn't: it gave no reason for two Discovery steps reading not reached, kept the copying-job risk in its appendix, and had citations that didn't support their lines."
+              ],
+              "next": "The Chief of Staff writes case 2, the Critic reads it, and a fresh gate card follows.",
+              "outlook_line": "The plan holds; only the case is rewritten.",
+              "codes": "P-005 · dor-2"
+            }
+          ],
+          "records": {
+            "has": "Your ruling with its reason.",
+            "missing": "Nothing."
+          }
+        },
+        {
+          "id": "gate-recycle",
+          "name": "A gate recycled",
+          "what": "Recycle: the work goes back into an earlier phase, which opens that phase's next round (an iteration).",
+          "from": [
+            "Operating model §3 Iterations",
+            "decisions/P-003/criteria-8.md and -notes.md"
+          ],
+          "status": "model",
+          "form": "light",
+          "home": false,
+          "parts": [
+            "found",
+            "next",
+            "heading",
+            "outlook"
+          ],
+          "skip": {
+            "choices": "Made."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The card fix (P-003)",
+              "ptype": "software",
+              "short": [
+                "Build gate recycled: the card fix goes back to Design",
+                "Citations fixed before the freeze"
+              ],
+              "outlook": "adj",
+              "title": "The card fix goes back into Design",
+              "when": "Criteria card 8 · your ruling: recycle",
+              "established": [
+                "The plan would have been refused by the desk's evidence check at the freeze: facts lacked citations.",
+                "A hold would only have rewritten the case; a recycle sends the spec back to the spec writer. Not a strike; review rounds restart at one."
+              ],
+              "next": "Design, second time round: the spec writer cites each fact, the plan is reviewed again, and a corrected case and a fresh card come to you.",
+              "heading": "Same goal: cards that mark their recommendation.",
+              "outlook_line": "Same direction; the plan is fixed before it freezes.",
+              "codes": "P-003 · criteria-8 · Design i2"
+            }
+          ],
+          "records": {
+            "has": "Ruling, reason and phase (“Into: Design”); the scheduler logs the iteration.",
+            "missing": "Nothing."
+          }
+        },
+        {
+          "id": "gate-kill",
+          "name": "A project killed at a gate",
+          "what": "Kill: the project ends. Never by proxy; can't be undone.",
+          "from": [
+            "Operating model §2 (kills never delegable), §4",
+            "governance/ROUTING.toml [proxy] refused"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": false,
+          "parts": [
+            "idea",
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "heading": "There is no heading after a kill; its lessons go to the operating model.",
+            "choices": "Made."
+          },
+          "examples": [
+            {
+              "tag": "EXAMPLE",
+              "project": "A business plan for a weekend coffee cart",
+              "ptype": "business plan (not software)",
+              "short": [
+                "Coffee-cart plan killed at the Design gate",
+                "No pitch is free before 2028"
+              ],
+              "outlook": "re",
+              "title": "The coffee-cart plan ends",
+              "when": "EXAMPLE · your ruling: kill",
+              "idea": "A cart at two weekend markets paying back £6,000 in a year.",
+              "established": [
+                "Both markets have waiting lists for pitches into 2028.",
+                "Without a pitch there is nothing to price, so the payback can't be tested."
+              ],
+              "next": "The project closes. The lesson, “check that a pitch can be had before the prices”, goes to the operating model's lessons.",
+              "outlook_line": "The evidence can't support the idea as framed; a different site would be a new project.",
+              "codes": "EXAMPLE"
+            }
+          ],
+          "records": {
+            "has": "A ledger type for kills; the gate's decision file.",
+            "missing": "No kill is recorded in these projects yet; where its lessons go is not recorded."
+          }
+        },
+        {
+          "id": "gate-critic",
+          "name": "The Critic's view of a gate case",
+          "what": "Before you rule, the Critic reads the case cold and says proceed or hold, with what it found.",
+          "from": [
+            "Operating model §4 Phase gates",
+            "governance/ROUTING.toml routes case-ready, gate-view",
+            "reviews/P-005/_design-gate-2-critic.md (item/P-005)"
+          ],
+          "status": "model",
+          "form": "rollup",
+          "home": false,
+          "parts": [
+            "rollup"
+          ],
+          "skip": {
+            "idea": "Lives on the gate's card.",
+            "outlook": "The gate's card carries it."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "The Critic: proceed",
+                "Four faults in the case's form, none a reason to hold"
+              ],
+              "outlook": null,
+              "title": "On the Design gate's card",
+              "rollup": [
+                "The Critic read the case cold: proceed. Four faults remain in its form and citations; none changes whether to proceed.",
+                "It asks you to rule knowing the case runs over its length cap and M7's wording is unchanged."
+              ],
+              "codes": "reviews/P-005/_design-gate-2-critic.md"
+            }
+          ],
+          "records": {
+            "has": "The Critic's view, verbatim.",
+            "missing": "On the item's branch only; the desk reads main."
+          }
+        },
+        {
+          "id": "user-rep",
+          "name": "The user stand-in's verdict",
+          "what": "At each gate, an AI plays the target user and says whether they'd take the work up. A simulation, not real users; it decides nothing.",
+          "from": [
+            "Operating model §4 The user representative (S-025)",
+            "governance/ROUTING.toml routes user-step, user-view",
+            "docs/gates/_USER.md"
+          ],
+          "status": "model",
+          "form": "light",
+          "home": false,
+          "parts": [
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "idea": "On the gate's card.",
+            "heading": "On the gate's card."
+          },
+          "examples": [
+            {
+              "tag": "EXAMPLE",
+              "project": "A booking app for a dog-walking business",
+              "ptype": "software for other users",
+              "short": [
+                "User stand-in: would not use it yet",
+                "Cancelling must take one tap"
+              ],
+              "outlook": "adj",
+              "title": "The user stand-in on the booking app",
+              "when": "EXAMPLE · Build gate",
+              "established": [
+                "Reject, with reasons: a busy owner would book through it, but cancelling takes four screens and they'd phone instead.",
+                "This is a simulation from the target-user profile, not evidence from real users."
+              ],
+              "next": "It informs your ruling; you may proceed over a reject with a one-line reason.",
+              "outlook_line": "Same app; one flow to rework.",
+              "codes": "EXAMPLE · S-025"
+            }
+          ],
+          "records": {
+            "has": "The form for the verdict (docs/gates/_USER.md).",
+            "missing": "Never used here: you are the user on every project so far."
+          }
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "name": "Checking the plan",
+      "intro": "The checks a brief and a spec pass before anything is built. Three failed rounds of any check bring in Triage and the stop rule.",
+      "kinds": [
+        {
+          "id": "dor-pass",
+          "name": "The brief passes its readiness check",
+          "what": "The Critic checks the brief against the definition of ready. A pass leads to the gate case.",
+          "from": [
+            "Operating model §4 Definition of ready (D-052)",
+            "governance/ROUTING.toml route dor-pass"
+          ],
+          "status": "model",
+          "form": "light",
+          "home": false,
+          "parts": [
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "idea": "Shown on the brief's own cards.",
+            "heading": "Unchanged."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "The timeline's brief passed its readiness check",
+                "The gate case is written next"
+              ],
+              "outlook": "on",
+              "title": "The brief is ready to rule on",
+              "when": "13 November · second run",
+              "established": [
+                "The brief passed on the second run, after one fail."
+              ],
+              "next": "The Chief of Staff writes the case for going on; the Critic reads it; then your Design gate.",
+              "outlook_line": "On plan.",
+              "codes": "P-005 · reviews/P-005/_critic-dor.md"
+            }
+          ],
+          "records": {
+            "has": "The scheduler's log line and the Critic's return.",
+            "missing": "The return is on the item's branch."
+          }
+        },
+        {
+          "id": "dor-fail",
+          "name": "The brief fails its readiness check",
+          "what": "A readiness card: resubmit or stop. Resubmit may be given by the Chief of Staff; stop is yours only.",
+          "from": [
+            "governance/ROUTING.toml route dor-fail, gates.dor-fail",
+            "queue/P-005-dor-fail-1.md, decisions/P-005/dor-fail-1-notes.md",
+            "queue/P-004-dor-fail-1.md"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": true,
+          "parts": [
+            "idea",
+            "found",
+            "wording",
+            "choices",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "heading": "Unchanged by a readiness fail; the gate's card carries it."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "The timeline's brief failed its readiness check",
+                "On the wording, not the idea; resubmit"
+              ],
+              "outlook": "on",
+              "title": "The brief failed on a stale line",
+              "when": "13 November · round 1 of 3",
+              "idea": "A brief good enough for you to rule the Design gate on.",
+              "established": [
+                "The milestones, the standard lines, the target-user section and four of your rulings passed."
+              ],
+              "open": [
+                "Citations the Critic couldn't check: some records were in its files but not opened; others sit outside them."
+              ],
+              "wording": {
+                "failed": "The question on the experiments is “to be filed”.",
+                "why": "You had already answered it: “A: Run both (Recommended)”. The brief, written before your answer, contradicted your ruling.",
+                "proposed": "Both experiments stay open into Design by your ruling, “A: Run both (Recommended)”, cited in the header, the experiments list, the open list and the list for the Design gate.",
+                "plain": "The brief now says what you decided.",
+                "cost": "Nothing from you: resubmit may be given by the Chief of Staff."
+              },
+              "choices": [
+                [
+                  "Resubmit",
+                  "Back to the readiness check with the fixed brief; the rounds are kept, so a third fail brings in Triage.",
+                  true
+                ],
+                [
+                  "Stop",
+                  "The timeline closes. Yours only.",
+                  false
+                ]
+              ],
+              "next": "The fixed brief was tried twice against the Critic's real files before resubmitting; both passed.",
+              "outlook_line": "Failed on wording, not the idea; fixed.",
+              "codes": "P-005 · dor-fail-1"
+            },
+            {
+              "tag": "real",
+              "project": "The home-screen widget (P-004)",
+              "ptype": "software",
+              "note": "Shows how a card reads when its record isn't on main.",
+              "short": [
+                "The widget's brief failed its readiness check",
+                "Why: not recorded on main; waiting 9 days"
+              ],
+              "outlook": null,
+              "title": "The widget's brief failed its readiness check",
+              "when": "4 November · round 1 of 3 · waits on you",
+              "idea": "See what's waiting at a glance, on your iPhone home screen (your words).",
+              "established": [
+                "The Critic returned a fail, round 1."
+              ],
+              "open": [
+                "Why it failed: not recorded on main. The check's return is on the item's branch, and no notes file was written."
+              ],
+              "choices": [
+                [
+                  "Resubmit",
+                  "Back to the readiness check; rounds kept.",
+                  false
+                ],
+                [
+                  "Stop",
+                  "The widget closes. Yours only.",
+                  false
+                ]
+              ],
+              "next": "Nothing moves until it is answered; waiting is never counted as stalled.",
+              "outlook_line": "Not recorded: no outlook can be drawn without the check's findings.",
+              "codes": "P-004 · dor-fail-1"
+            }
+          ],
+          "records": {
+            "has": "The card, the Chief of Staff's notes (P-005), the Critic's return (item branch).",
+            "missing": "The failing wording and its fix are only in the notes' prose; for P-004, no notes and no return on main."
+          }
+        },
+        {
+          "id": "spec-drafted",
+          "name": "A spec is drafted",
+          "what": "The spec writer turns the plan into criteria by scenario: what done means, checkably.",
+          "from": [
+            "Operating model §4 stage 3 Define",
+            "governance/ROUTING.toml route define-to-plan-review",
+            "the mockup's 14 November events"
+          ],
+          "status": "model",
+          "form": "light",
+          "home": false,
+          "parts": [
+            "idea",
+            "found",
+            "next",
+            "outlook",
+            "rollup"
+          ],
+          "skip": {
+            "heading": "Unchanged."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "First draft of spec S-011",
+                "With your six answers from stop card 4"
+              ],
+              "outlook": "on",
+              "title": "The timeline's first spec after stop card 4",
+              "when": "14 November, 12:16",
+              "idea": "Write down, checkably, what “the records can carry the timeline” and “what needs you comes first” mean.",
+              "established": [
+                "Your six answers from stop card 4 are written in."
+              ],
+              "next": "The plan reviewer reads it cold.",
+              "rollup": [
+                "2 commits by the spec writer"
+              ],
+              "outlook_line": "On plan.",
+              "codes": "S-011 · M6, M7, M8"
+            }
+          ],
+          "records": {
+            "has": "The spec file and its commits.",
+            "missing": "No plain summary of what the spec promises; the card would need one line per criterion group."
+          }
+        },
+        {
+          "id": "plan-pass",
+          "name": "The plan passes its review",
+          "what": "The plan reviewer passes the spec; the Build gate's case follows.",
+          "from": [
+            "governance/ROUTING.toml route plan-pass",
+            "reviews/S-007/plan.md"
+          ],
+          "status": "model",
+          "form": "light",
+          "home": false,
+          "parts": [
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "idea": "On the spec's card.",
+            "heading": "On the Build gate's card."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The card fix (P-003)",
+              "ptype": "software",
+              "short": [
+                "The card fix's plan passed review",
+                "The Build gate's case is written next"
+              ],
+              "outlook": "on",
+              "title": "The card fix's plan passes",
+              "when": "S-007",
+              "established": [
+                "The new spec changes only AC13, as you asked, and passed."
+              ],
+              "next": "The Chief of Staff writes the Build gate case; the Critic reads it; your Build gate.",
+              "outlook_line": "On plan.",
+              "codes": "P-003 · S-007"
+            }
+          ],
+          "records": {
+            "has": "The verdict, verbatim.",
+            "missing": "Nothing."
+          }
+        },
+        {
+          "id": "plan-fail",
+          "name": "The plan fails its review",
+          "what": "A failed plan review; under three rounds it goes back to the spec writer. A third fail brings in Triage.",
+          "from": [
+            "governance/ROUTING.toml routes plan-fail, third-fail",
+            "reviews/S-012/plan.md (item/P-005)"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": false,
+          "parts": [
+            "idea",
+            "found",
+            "wording",
+            "loose",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "choices": "Not yours: rounds one and two go straight back to the spec writer; a third goes to Triage and then to you as a stop card.",
+            "heading": "Unchanged."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "Plan review of S-012 failed, round 3",
+                "How your waits are timed is rewritten"
+              ],
+              "outlook": "adj",
+              "title": "The measure of your waits can't time a pull request",
+              "when": "Round 3 of 3 · Triage called",
+              "idea": "Measure how long things wait on you (V7), so the timeline can show it gets shorter.",
+              "established": [
+                "The second review's two blocking faults are fixed.",
+                "The milestones and record ids are right."
+              ],
+              "open": [
+                "Three new faults, below and in loose ends."
+              ],
+              "wording": {
+                "failed": "A pull request “that needs the owner” is one the card-making code puts on the waiting list when run on the records as they stood at the window's end.",
+                "why": "A pull request you merge inside the 30 days is no longer waiting at the end, and one still waiting hasn't ended. So no pull-request wait could ever be counted.",
+                "proposed": "The reviewer's fix, in its words: the rule should say which pull requests count as needing the owner at some point in their life, not at the window's end.",
+                "plain": "Your merges inside the 30 days count toward your waits.",
+                "cost": "None to you; the same fault sits in experiment E1's registration, which is fixed with it."
+              },
+              "loose": [
+                "A pull request sent back to draft and made ready again keeps its id, so an old notice could match a new wait: match only lines inside the wait (spec writer).",
+                "When the run a repeat points to left no log, the spec doesn't say what happens (spec writer).",
+                "Four join-up rows wait on the mockups and E2's result: they block the end of Design, not this spec."
+              ],
+              "next": "A third fail: Triage traces the cause, then a stop card comes to you.",
+              "outlook_line": "Same goal; the way your waits are timed is rewritten.",
+              "codes": "S-012 · AC40 · AC41 · E1 line 26"
+            }
+          ],
+          "records": {
+            "has": "The review verbatim, with spec line numbers.",
+            "missing": "The failed and proposed wording as fields; the review lives on the item's branch."
+          }
+        },
+        {
+          "id": "spec-frozen",
+          "name": "A spec is frozen",
+          "what": "After your Build gate proceed and every fact's evidence attached, the criteria freeze. Nothing is built before this.",
+          "from": [
+            "Operating model §4 Freeze gate (D-043)",
+            "governance/ROUTING.toml routes freeze-frozen, freeze-nothing-needed",
+            "decisions/P-003/failure-10-notes.md"
+          ],
+          "status": "model",
+          "form": "light",
+          "home": false,
+          "parts": [
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "idea": "On the Build gate's card.",
+            "heading": "On the Build gate's card."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The card fix (P-003)",
+              "ptype": "software",
+              "short": [
+                "Spec S-005 frozen",
+                "Tests are written next"
+              ],
+              "outlook": "on",
+              "title": "The card fix's criteria are fixed",
+              "when": "After your proceed on criteria card 9",
+              "established": [
+                "The spec writer froze S-005; from here only a new spec changes it."
+              ],
+              "next": "The test writer writes locked tests, which it never shows the builder in full.",
+              "outlook_line": "On plan.",
+              "codes": "P-003 · S-005"
+            }
+          ],
+          "records": {
+            "has": "The spec's status line and the freeze commit.",
+            "missing": "Nothing."
+          }
+        },
+        {
+          "id": "spec-superseded",
+          "name": "A spec is replaced",
+          "what": "A new spec replaces the old one after a stop or failure card; the old one is marked superseded.",
+          "from": [
+            "governance/ROUTING.toml gates.stop (re-specify, criteria-wrong)",
+            "status/P-005.toml (superseded S-010, S-011)"
+          ],
+          "status": "model",
+          "form": "light",
+          "home": false,
+          "parts": [
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "idea": "Unchanged.",
+            "heading": "Unchanged."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "S-011 replaced by S-012",
+                "Rounds reset, not a strike"
+              ],
+              "outlook": "adj",
+              "title": "The timeline's spec starts again as S-012",
+              "when": "After stop card 5 · your ruling: criteria-wrong",
+              "established": [
+                "S-011 failed three reviews; the main fault was the spec writer's missing files. You ruled criteria-wrong: not a strike."
+              ],
+              "next": "S-012 goes to the plan reviewer with your four rulings written in.",
+              "outlook_line": "Same goal, a new spec.",
+              "codes": "S-010, S-011 → S-012"
+            }
+          ],
+          "records": {
+            "has": "The status file and the ledger entry.",
+            "missing": "Nothing."
+          }
+        },
+        {
+          "id": "card-critic",
+          "name": "The Critic reads a card cold",
+          "what": "Every question or card is read by the Critic as a smart non-expert before it reaches you.",
+          "from": [
+            "Operating model §2 Decision cards (D-019)",
+            "reviews/P-004-widget-next-step/critic.md"
+          ],
+          "status": "model",
+          "form": "rollup",
+          "home": false,
+          "parts": [
+            "rollup"
+          ],
+          "skip": {
+            "idea": "On the question's card."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The home-screen widget (P-004)",
+              "ptype": "software",
+              "short": [
+                "Checked by the Critic",
+                "passed at round 3"
+              ],
+              "outlook": null,
+              "title": "On the question's card",
+              "rollup": [
+                "Read cold by the Critic before it reached you: passed at round 3."
+              ],
+              "codes": "reviews/P-004-widget-next-step/"
+            }
+          ],
+          "records": {
+            "has": "Each round, verbatim.",
+            "missing": "Nothing."
+          }
+        },
+        {
+          "id": "join-up",
+          "name": "The pieces fit together",
+          "what": "The join-up review closing Design, and again closing Build.",
+          "from": [
+            "Operating model §4 Design-5, Build-5",
+            "reviews/S-012/plan.md finding 4",
+            "reviews/S-001/_reviewer-build.md"
+          ],
+          "status": "model",
+          "form": "light",
+          "home": false,
+          "parts": [
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "idea": "On the phase's card."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "Join-up review: 4 of 5 rows still open",
+                "They wait on the mockups and E2, as planned"
+              ],
+              "outlook": "on",
+              "title": "Do the timeline's pieces fit together?",
+              "when": "Design",
+              "established": [
+                "One row holds: two screens doing the same job until M10 is carried as a risk."
+              ],
+              "open": [
+                "Four rows wait on the design mockups and E2's result."
+              ],
+              "next": "Closed before Design ends; the model's table says this milestone is not recorded.",
+              "outlook_line": "Open as expected at this point.",
+              "codes": "Design-5 · S-012"
+            }
+          ],
+          "records": {
+            "has": "The rows inside the spec's review.",
+            "missing": "No record marks the join-up review done (the model's table: not recorded)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "build",
+      "name": "Building and reviewing",
+      "intro": "Tests first, then the work, then an independent review. Commits and check runs roll up.",
+      "kinds": [
+        {
+          "id": "locked-checks",
+          "name": "Tests written before the work",
+          "what": "The test writer writes visible locked tests and hidden ones; the Critic checks them before any building.",
+          "from": [
+            "Operating model §4 stage 4; Build-1",
+            "governance/ROUTING.toml routes checks-to-critic, checks-pass, checks-fail",
+            "decisions/P-003/stop-11-notes.md"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": false,
+          "parts": [
+            "idea",
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "wording": "The fault was in the test writer's files, not wording.",
+            "choices": "Not yours unless three rounds fail."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The card fix (P-003)",
+              "ptype": "software",
+              "short": [
+                "The card fix's tests failed three Critic reviews",
+                "Only round 1 was a real try"
+              ],
+              "outlook": "adj",
+              "title": "The tests failed, but not on their merits",
+              "when": "Build · round 3 of 3",
+              "idea": "Tests that prove a card marks its recommendation, written before the builder starts.",
+              "established": [
+                "Only the first round was a real attempt. Rounds two and three were empty: the test writer's files left out the tests it was sent back to revise.",
+                "That fault is fixed."
+              ],
+              "next": "A stop card; recommended “checks wrong”, which gives the test writer fresh rounds with the fix, and counts no strike.",
+              "outlook_line": "The criteria stand; the tests get a fair try.",
+              "codes": "P-003 · stop-11 · L-0039 · #343"
+            }
+          ],
+          "records": {
+            "has": "The Critic's rounds and the notes.",
+            "missing": "Nothing for the card; the hidden tests stay unreadable by design."
+          }
+        },
+        {
+          "id": "build-handback",
+          "name": "The builder hands back the work",
+          "what": "Built to the frozen plan, its own checks passing; the scheduler refuses a hand-back without them.",
+          "from": [
+            "Operating model §5 The Orchestrator (D-045)",
+            "governance/ROUTING.toml route build-to-checks",
+            "the mockup's operating-model events, 14 November"
+          ],
+          "status": "model",
+          "form": "light",
+          "home": false,
+          "parts": [
+            "idea",
+            "found",
+            "next",
+            "outlook",
+            "rollup"
+          ],
+          "skip": {
+            "heading": "On the milestone's card."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The operating model",
+              "ptype": "rules and tools",
+              "short": [
+                "The tools changed: a new spec number counts every spec",
+                "Review next"
+              ],
+              "outlook": "on",
+              "title": "The spec-number fix is built",
+              "when": "14 November, 01:16",
+              "idea": "No two specs in a project ever get the same number.",
+              "established": [
+                "Tests first, then the tools; its own checks passed."
+              ],
+              "open": [
+                "An independent review."
+              ],
+              "next": "The reviewer tries to break it.",
+              "rollup": [
+                "00:56 Tests first: the desk's case gives S-009",
+                "01:07 The tools changed",
+                "01:16 Merged into the working branch"
+              ],
+              "outlook_line": "On plan.",
+              "codes": "build/tools-builder/s038"
+            }
+          ],
+          "records": {
+            "has": "Commits and the merge.",
+            "missing": "A plain line of what the change does; today it comes from the pull request's title."
+          }
+        },
+        {
+          "id": "commit",
+          "name": "A commit",
+          "what": "One saved change. Never a card of its own.",
+          "from": [
+            "docs/projects/P-005.md §1, the key's GitHub kinds"
+          ],
+          "status": "model",
+          "form": "rollup",
+          "home": false,
+          "parts": [
+            "rollup"
+          ],
+          "skip": {
+            "idea": "A single commit serves the step above it."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "2 commits",
+                "by the spec writer"
+              ],
+              "outlook": null,
+              "title": "On the spec's card",
+              "rollup": [
+                "2 commits by the spec writer: first draft, revised after round 1"
+              ],
+              "codes": "item/P-005"
+            }
+          ],
+          "records": {
+            "has": "GitHub's own record: author, time, message, trailers.",
+            "missing": "Nothing."
+          }
+        },
+        {
+          "id": "check-run",
+          "name": "A check run",
+          "what": "The automatic checks on a pull request: each named with its result.",
+          "from": [
+            "docs/projects/P-005.md §1",
+            "round 9, answers 3 and 4 (each check named)",
+            "the mockup's PR #58 checks"
+          ],
+          "status": "model",
+          "form": "rollup",
+          "home": false,
+          "parts": [
+            "rollup"
+          ],
+          "skip": {
+            "idea": "Serves the pull request."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The operating model",
+              "ptype": "rules and tools",
+              "short": [
+                "Checks passed",
+                "3 of 3"
+              ],
+              "outlook": null,
+              "title": "On the pull request's card",
+              "rollup": [
+                "The pull request's form: passed",
+                "The rules (governance): passed",
+                "The signal to the desk: passed"
+              ],
+              "codes": "PR #58 · pr-body · governance · owner-signal"
+            },
+            {
+              "tag": "EXAMPLE",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "Checks: 1 failed",
+                "the rules"
+              ],
+              "outlook": null,
+              "title": "On the pull request's card",
+              "rollup": [
+                "The rules: failed. A ledger entry was edited in place; entries are only ever added. Sent back to the builder."
+              ],
+              "codes": "EXAMPLE"
+            }
+          ],
+          "records": {
+            "has": "GitHub's check runs.",
+            "missing": "GitHub deletes them after 90 days; the copying job (Q-028) waits on your approval."
+          }
+        },
+        {
+          "id": "review-pass",
+          "name": "The build passes independent review",
+          "what": "The reviewer, who didn't build it and never sees the builder's own summary, tries to break it.",
+          "from": [
+            "governance/ROUTING.toml route review-pass",
+            "the mockup's 14 November events"
+          ],
+          "status": "model",
+          "form": "light",
+          "home": false,
+          "parts": [
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "idea": "On the build's card."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The operating model",
+              "ptype": "rules and tools",
+              "short": [
+                "Build review passed",
+                "A pull request for you follows"
+              ],
+              "outlook": "on",
+              "title": "The spec-number fix holds up",
+              "when": "14 November, 01:19",
+              "established": [
+                "The reviewer passed it."
+              ],
+              "next": "A pull request for you to merge.",
+              "outlook_line": "On plan.",
+              "codes": "reviews/ · s038"
+            }
+          ],
+          "records": {
+            "has": "The verdict, verbatim.",
+            "missing": "One line of what the reviewer tried."
+          }
+        },
+        {
+          "id": "review-fail",
+          "name": "The build fails independent review",
+          "what": "Back to the builder; a third fail brings in Triage.",
+          "from": [
+            "governance/ROUTING.toml route review-fail",
+            "experiments/EXP-007-widget-refresh.md, draft 5 notes"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": false,
+          "parts": [
+            "idea",
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "choices": "Not yours under three rounds.",
+            "wording": "A fault in the work, not in words."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The home-screen widget (P-004)",
+              "ptype": "software",
+              "short": [
+                "The test widget failed review",
+                "Its log missed failed reads; fixed"
+              ],
+              "outlook": "on",
+              "title": "The test widget's log couldn't be replayed",
+              "when": "Before EXP-007 ran",
+              "idea": "A throwaway test widget whose log lets someone else judge every refresh exactly as it happened.",
+              "established": [
+                "The log didn't record branch reads that failed, so a replay couldn't serve the same failures."
+              ],
+              "next": "The builder made it log every read, failed ones included; the reviewer checked again.",
+              "outlook_line": "Fixed before the test ran.",
+              "codes": "EXP-007 · 9eeae80 → 491baa7"
+            }
+          ],
+          "records": {
+            "has": "The reviewer's verdict.",
+            "missing": "Nothing."
+          }
+        },
+        {
+          "id": "pr-opened",
+          "name": "A pull request is opened",
+          "what": "Work proposed for main; a draft until it is ready.",
+          "from": [
+            "docs/projects/P-005.md §1",
+            "Operating model §3 Tasks and steps (S-034)"
+          ],
+          "status": "model",
+          "form": "rollup",
+          "home": false,
+          "parts": [
+            "rollup"
+          ],
+          "skip": {
+            "idea": "Its card is the ready one."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "Opened",
+                "PR #446"
+              ],
+              "outlook": null,
+              "title": "On the pull request's card",
+              "rollup": [
+                "Opened as a draft: three questions for you, one each on phone widths, M8's reading and the spec writer's files"
+              ],
+              "codes": "PR #446"
+            }
+          ],
+          "records": {
+            "has": "GitHub's record.",
+            "missing": "Nothing."
+          }
+        },
+        {
+          "id": "pr-ready",
+          "name": "A pull request waits for your merge",
+          "what": "Ready, checked and reviewed; it needs your own merge (a rule change always does).",
+          "from": [
+            "Operating model §2 Approvals; §5 automatic merges (D-067)",
+            "round 9, answers 3 and 4",
+            "the mockup's PR #58"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": true,
+          "parts": [
+            "idea",
+            "found",
+            "choices",
+            "next",
+            "outlook",
+            "rollup"
+          ],
+          "skip": {
+            "heading": "On the project's card.",
+            "wording": "It passed."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The operating model",
+              "ptype": "rules and tools",
+              "short": [
+                "Merge PR #58: a new spec number counts every spec?",
+                "Checks and review passed; yours to merge"
+              ],
+              "outlook": "on",
+              "title": "Merge the spec-number fix?",
+              "when": "14 November · waits on you",
+              "idea": "No two specs in a project share a number.",
+              "established": [
+                "Built, its own checks passing, and the review passed."
+              ],
+              "choices": [
+                [
+                  "Merge",
+                  "The fix lands and is released as 3.7.3; each project picks it up when it next updates.",
+                  true
+                ],
+                [
+                  "Not yet",
+                  "Stays open; a spec number can still repeat.",
+                  false
+                ]
+              ],
+              "next": "You finish the merge on GitHub's own page.",
+              "rollup": [
+                "The pull request's form: passed",
+                "The rules: passed",
+                "The signal to the desk: passed",
+                "Build review: passed"
+              ],
+              "outlook_line": "On plan.",
+              "codes": "PR #58 · 3.7.3"
+            }
+          ],
+          "records": {
+            "has": "GitHub's record, its checks and the review file.",
+            "missing": "The owner's-verdict rule is met only after the merge, so the desk would read it as met by the merge (round 9, records item)."
+          }
+        },
+        {
+          "id": "pr-merged",
+          "name": "A pull request is merged",
+          "what": "The work lands on main, by you or by the automatic merge where no ruling is needed.",
+          "from": [
+            "docs/projects/P-005.md §1",
+            "Operating model §2 delegation (asks-merge, S-033)"
+          ],
+          "status": "model",
+          "form": "light",
+          "home": false,
+          "parts": [
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "idea": "On the pull request's card."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The operating model",
+              "ptype": "rules and tools",
+              "short": [
+                "Merged PR #58",
+                "Released as 3.7.3"
+              ],
+              "outlook": "on",
+              "title": "The spec-number fix is in the model",
+              "when": "14 November, 02:55 · by you",
+              "established": [
+                "Merged and released as 3.7.3."
+              ],
+              "next": "Each project adopts it in its own pull request.",
+              "outlook_line": "On plan.",
+              "codes": "PR #58"
+            }
+          ],
+          "records": {
+            "has": "GitHub's record.",
+            "missing": "Nothing."
+          }
+        },
+        {
+          "id": "stall",
+          "name": "A step stalls",
+          "what": "An agent session runs past its time; the scheduler retries once, then raises a failure card.",
+          "from": [
+            "Operating model §5 The Orchestrator (retries stalled work once)",
+            "governance/ROUTING.toml [limits] stall_grace_minutes 15"
+          ],
+          "status": "model",
+          "form": "light",
+          "home": false,
+          "parts": [
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "idea": "On the step it stalls.",
+            "heading": "Unchanged."
+          },
+          "examples": [
+            {
+              "tag": "EXAMPLE",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "The plan reviewer stalled; retried once",
+                "Running again"
+              ],
+              "outlook": "on",
+              "title": "A plan review ran past its time",
+              "when": "EXAMPLE",
+              "established": [
+                "No return after 30 minutes and 15 of grace. Shown as stalled; waiting on you is never shown this way."
+              ],
+              "next": "One retry; if that stalls too, a failure card comes to you.",
+              "outlook_line": "Nothing changes for the plan.",
+              "codes": "EXAMPLE"
+            }
+          ],
+          "records": {
+            "has": "The scheduler's log.",
+            "missing": "Nothing."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stops",
+      "name": "Stops and failures",
+      "intro": "When a check fails three times, Triage finds the cause and you get one card with fixed choices. When a step can't go on at all, a failure card.",
+      "kinds": [
+        {
+          "id": "triage",
+          "name": "Triage traces why it failed three times",
+          "what": "Triage follows the failure back to its root cause and the stage it came from.",
+          "from": [
+            "Operating model §4 Stop rule (D-044)",
+            "governance/ROUTING.toml routes third-fail, triage-return",
+            "triage/P-005.md (item/P-005)"
+          ],
+          "status": "model",
+          "form": "light",
+          "home": false,
+          "parts": [
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "idea": "On the stop card.",
+            "choices": "On the stop card."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "Triage: the fault came from E1's registration",
+                "Fix the experiment with the spec"
+              ],
+              "outlook": "adj",
+              "title": "Why S-012 failed three times",
+              "when": "Stop card 6 follows",
+              "established": [
+                "Root cause: the rule for timing pull-request waits was copied, faithfully, from experiment E1's registration. The flaw is upstream of the spec.",
+                "The earlier fault, the spec writer's missing files, is fixed and not repeating.",
+                "Triage flags that its own earlier passes didn't check E1's rule."
+              ],
+              "next": "A stop card to you, recommending the spec writer, with E1 re-registered in the same session.",
+              "outlook_line": "Same goal; the experiment's rule is fixed with the spec.",
+              "codes": "triage/P-005.md · S-012 · E1"
+            }
+          ],
+          "records": {
+            "has": "Triage's return, verbatim.",
+            "missing": "On the item's branch only."
+          }
+        },
+        {
+          "id": "stop-card",
+          "name": "The stop rule: your call after three fails",
+          "what": "A stop card with fixed choices. For a project with a spec: re-specify, criteria wrong, checks wrong, rebuild, confirm, re-scope or drop; without a spec yet: resubmit, confirm or drop; for research: re-specify, confirm or drop. Accepting failed work is never a choice.",
+          "from": [
+            "Operating model §4 Stop rule (D-044)",
+            "governance/ROUTING.toml gates.stop",
+            "decisions/P-005/stop-5.md, stop-5-notes.md",
+            "reviews/S-011/plan.md (item/P-005)",
+            "Model-Lab decisions/questions/P-002-q017-memo-stop.md"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": true,
+          "parts": [
+            "idea",
+            "found",
+            "wording",
+            "loose",
+            "choices",
+            "next",
+            "heading",
+            "outlook"
+          ],
+          "skip": {},
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "note": "The owner's own worked example (round 9, answers 9 and 10).",
+              "short": [
+                "S-011 failed three plan reviews: what next?",
+                "Failed on its wording; worded more honestly"
+              ],
+              "outlook": "on",
+              "title": "The plan stopped on one rule's wording",
+              "when": "14 November, 15:42 · stop card 5 · waits on you",
+              "idea": "Each thing that needs you reaches your phone once, and again only when it has really changed or come back.",
+              "established": [
+                "The idea held; three plan reviews failed on fixable things, two of them your own pending rulings."
+              ],
+              "wording": {
+                "failed": "Each entry is sent once, and again only when `changed_at` moves or it leaves the list and comes back.",
+                "why": "The alert system checks every few minutes and only remembers what it sent last, so it can't see something that left and came back between checks.",
+                "proposed": "A return counts as a return only if a run of the route that read the step's project found the step gone. The earlier notice still names the step and opens it.",
+                "plain": "One alert in that case; the first still opens it.",
+                "cost": "Nothing you'd miss: the first alert still takes you to the step."
+              },
+              "loose": [
+                "Experiment files pointed at the old plan: the plan writer was never given them (a process fault, now fixed).",
+                "No screen sizes: you ruled 360 and 414.",
+                "Widget folder unnamed: you ruled src/widget/."
+              ],
+              "choices": [
+                [
+                  "Criteria wrong",
+                  "A new spec replaces S-011 and goes back to the spec writer, rounds reset, no strike: the main fault was the missing files, and two of four blockers were your rulings.",
+                  true
+                ],
+                [
+                  "Re-specify",
+                  "The same new spec and reset, but counted as a strike against the writer.",
+                  false
+                ],
+                [
+                  "Confirm",
+                  "One focused check by the plan reviewer, offered once; it would be spent on a known fail.",
+                  false
+                ],
+                [
+                  "Re-scope",
+                  "The timeline work closes as it stands. Yours only.",
+                  false
+                ],
+                [
+                  "Drop",
+                  "Closes it; nothing in Triage's return argues for that. Yours only.",
+                  false
+                ]
+              ],
+              "choices_note": "Not offered at this stage: checks wrong (only once tests exist) and rebuild (only in Build).",
+              "next": "Your widget-folder answer lands first, so the spec writer starts with it; then S-012.",
+              "heading": "The records are tested to carry the timeline (M6), then the one timeline is built (M7, M8).",
+              "outlook_line": "On plan, worded more honestly.",
+              "codes": "S-011 · J5 · AC23 · AC17 · stop-5"
+            },
+            {
+              "tag": "real",
+              "project": "The screening of new agent methods (Model-Lab P-002)",
+              "ptype": "research",
+              "short": [
+                "Research memo Q-017 failed its third source check",
+                "Every figure held; one sentence overstated"
+              ],
+              "outlook": "on",
+              "title": "The memo stopped on one sentence",
+              "when": "9 November · your words: “Fix sentence, one check (Recommended)”",
+              "idea": "Count how the owner's three repositories are actually worked today, the starting point the screening is measured against.",
+              "established": [
+                "Every figure in the memo matched its script's output, checked three times."
+              ],
+              "wording": {
+                "failed": "one to three pull requests at each count from 5 to 22",
+                "why": "Six of those counts, 12, 13, 17, 19, 20 and 21, have no pull request at all, so “each count” is wrong.",
+                "proposed": "none 137; one 99; two 37; three 8; four 11; then one to three pull requests at each of the counts 5 to 11, 14, 15, 16, 18 and 22 …, and none at 12, 13, 17, 19, 20 or 21; one pull request adds 75.",
+                "plain": "The memo lists the counts that occur instead of a rounded claim.",
+                "cost": "One focused check, which passed."
+              },
+              "choices": [
+                [
+                  "Fix the sentence, one check",
+                  "The one sentence is replaced, and only that is checked again; a fail comes back to you.",
+                  true
+                ],
+                [
+                  "Re-specify",
+                  "The research is asked again from the start.",
+                  false
+                ],
+                [
+                  "Drop",
+                  "The memo is set aside.",
+                  false
+                ]
+              ],
+              "next": "The memo passed and its facts were filed in the library.",
+              "heading": "Feeds the screening's measure of success (Discovery-2).",
+              "outlook_line": "On plan; the evidence held.",
+              "codes": "Model-Lab · Q-017 · Discovery-2"
+            }
+          ],
+          "records": {
+            "has": "The card, the Chief of Staff's notes, the review and Triage (item branch), your ruling.",
+            "missing": "The failed and proposed wording, the plain reading and the cost are only in prose; no field holds them (round 9, answer 9)."
+          }
+        },
+        {
+          "id": "failure-card",
+          "name": "The work could not go on",
+          "what": "A failure card: a session returned nothing usable twice, a return was malformed, or no route fits. Retry, re-specify, rebuild or drop.",
+          "from": [
+            "governance/ROUTING.toml routes malformed-return, no-route, gates.failure",
+            "queue/P-001-failure-5.md",
+            "decisions/P-003/failure-10-notes.md"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": true,
+          "parts": [
+            "idea",
+            "found",
+            "choices",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "wording": "A failure is in the process, not the words.",
+            "heading": "Unchanged."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The card fix (P-003)",
+              "ptype": "software",
+              "short": [
+                "The test writer couldn't finish: retry?",
+                "A tool fix lands first"
+              ],
+              "outlook": "adj",
+              "title": "The test writer's second try ended in an error",
+              "when": "Failure card 10 · waits on you",
+              "idea": "Tests written before the build, for cards that mark their recommendation.",
+              "established": [
+                "Your proceed on card 9 worked: S-005 froze.",
+                "The test writer's second attempt ended in an error; the scope check needs a fix first."
+              ],
+              "choices": [
+                [
+                  "Retry",
+                  "Back to where it stopped, once the scope-check fix is on main; a retry before then fails the same way.",
+                  true
+                ],
+                [
+                  "Re-specify",
+                  "A new spec, counted as a strike.",
+                  false
+                ],
+                [
+                  "Drop",
+                  "The card fix closes. Yours only.",
+                  false
+                ]
+              ],
+              "next": "Answer after the fix lands.",
+              "outlook_line": "Same plan; a tool fix first.",
+              "codes": "P-003 · failure-10"
+            }
+          ],
+          "records": {
+            "has": "The card and notes.",
+            "missing": "Nothing."
+          }
+        },
+        {
+          "id": "project-closed",
+          "name": "A project closes",
+          "what": "Closed by re-scope or drop on a stop card, or stop on a readiness card.",
+          "from": [
+            "governance/ROUTING.toml gates.stop",
+            "decisions/P-003/stop-16.md, -notes.md",
+            "status/P-003.toml (closed)"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": false,
+          "parts": [
+            "idea",
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "heading": "The project has none after closing.",
+            "choices": "Made."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The card fix (P-003)",
+              "ptype": "software",
+              "short": [
+                "The card fix closes: re-scope",
+                "It needs a role the team doesn't have"
+              ],
+              "outlook": "re",
+              "title": "The card fix closes as scoped",
+              "when": "Stop card 16 · your ruling: re-scope",
+              "idea": "Cards that mark their recommendation.",
+              "established": [
+                "The plan needs someone other than the builder to run today's code and keep the record partway through the build.",
+                "No role in the pipeline does that, and none pauses a build for it."
+              ],
+              "next": "The item closes. Where the missing role goes is not recorded.",
+              "outlook_line": "The plan needs a role the team doesn't have.",
+              "codes": "P-003 · stop-16"
+            }
+          ],
+          "records": {
+            "has": "Ruling and status.",
+            "missing": "What happens to the lesson, or to the wish behind the project."
+          }
+        }
+      ]
+    },
+    {
+      "id": "research",
+      "name": "Research",
+      "intro": "A question, a memo back, and a source check. The Researcher never sees the hoped-for answer.",
+      "kinds": [
+        {
+          "id": "rq-filed",
+          "name": "A research question is filed",
+          "what": "A neutral question, checked by the Critic for gaps and slant.",
+          "from": [
+            "Operating model §6 The knowledge method (D-032, D-055)",
+            "intake/requests/Q-028.toml, research/Q-028.md"
+          ],
+          "status": "model",
+          "form": "light",
+          "home": false,
+          "parts": [
+            "idea",
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "heading": "On the plan's card."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "Research question: keeping check results past 90 days",
+                "Asked neutrally; the memo comes back next"
+              ],
+              "outlook": "on",
+              "title": "How can each repository keep its own results?",
+              "when": "Discovery-5",
+              "idea": "The timeline must reach back through the whole life of the work, but GitHub deletes run and check results after 90 days.",
+              "established": [
+                "Asked: which triggers see which results, what credentials it needs, where copies go, what it costs."
+              ],
+              "next": "The Researcher answers at depth 3, a graded memo.",
+              "outlook_line": "On plan.",
+              "codes": "Q-028"
+            }
+          ],
+          "records": {
+            "has": "The question and its request.",
+            "missing": "Which milestone it serves (the Critic noted neither file says)."
+          }
+        },
+        {
+          "id": "memo",
+          "name": "A research memo comes back",
+          "what": "Facts, estimates and opinions, each marked and graded.",
+          "from": [
+            "Operating model §6",
+            "research/Q-028-memo.md"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": false,
+          "parts": [
+            "idea",
+            "found",
+            "next",
+            "heading",
+            "outlook"
+          ],
+          "skip": {
+            "choices": "Nothing to decide yet; a source check comes first."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "Memo back: one job can keep every result",
+                "Research shows it can be done at $0 for public projects"
+              ],
+              "outlook": "on",
+              "title": "Results can be kept, at little or no cost",
+              "when": "13 November · revision 3",
+              "idea": "Keep check results past GitHub's 90 days so the timeline reaches back.",
+              "established": [
+                "One job in each repository, with its own token, can copy all three kinds of result (an opinion built on single-page facts).",
+                "No other credential is needed.",
+                "Public repositories: $0. Private: depends mostly on how often it runs, against $12 a month included.",
+                "Results already past 90 days can't be recovered."
+              ],
+              "open": [
+                "Whether the job can push to a hidden place outside the branch list: not documented."
+              ],
+              "next": "The Source checker re-opens the sources; then the copying job comes to you as its own question.",
+              "heading": "Supports M7's reach back through the whole life of the work.",
+              "outlook_line": "Research showed it can be done; the build looks set to go as planned.",
+              "codes": "Q-028 · grades A–D"
+            },
+            {
+              "tag": "EXAMPLE",
+              "project": "A review of the evidence on four-day weeks",
+              "ptype": "research only",
+              "short": [
+                "Memo back: the studies can't answer the question",
+                "They measured wellbeing, not output"
+              ],
+              "outlook": "re",
+              "title": "The studies measured the wrong thing",
+              "when": "EXAMPLE",
+              "idea": "Advise whether a 30-person firm keeps its output on a four-day week.",
+              "established": [
+                "Eleven trials found; nine measured wellbeing and staff turnover.",
+                "Only two measured output, both in call centres."
+              ],
+              "open": [
+                "Whether output holds in a design office: no study answers it."
+              ],
+              "next": "The question is re-asked: what a firm can measure itself in a three-month trial.",
+              "heading": "Toward a trial plan instead of a yes or no.",
+              "outlook_line": "The data can't support the conclusion we set out to test, so the question is being re-examined.",
+              "codes": "EXAMPLE"
+            }
+          ],
+          "records": {
+            "has": "The memo with its summary.",
+            "missing": "Which statements are load-bearing for the plan; today the plan's section 7 says it."
+          }
+        },
+        {
+          "id": "source-pass",
+          "name": "A source check passes",
+          "what": "The Source checker, on a different model, re-opens the sources and confirms the memo; facts go to the library.",
+          "from": [
+            "governance/ROUTING.toml routes research-to-source, source-pass",
+            "research/Q-028-source-check.md"
+          ],
+          "status": "model",
+          "form": "light",
+          "home": false,
+          "parts": [
+            "found",
+            "next",
+            "outlook",
+            "rollup"
+          ],
+          "skip": {
+            "idea": "On the memo's card."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "Source check passed: Q-028",
+                "Facts filed in the library"
+              ],
+              "outlook": "on",
+              "title": "The memo's sources say what it claims",
+              "when": "13 November, 06:03",
+              "established": [
+                "The checker re-opened the three new sources as raw text; all say what the memo claims."
+              ],
+              "next": "The memo's facts can be relied on by the plan.",
+              "rollup": [
+                "Filed: F-gh-runs-count-cap-01 and the entries it updates"
+              ],
+              "outlook_line": "On plan.",
+              "codes": "Q-028 · PASS"
+            }
+          ],
+          "records": {
+            "has": "The verdict, verbatim.",
+            "missing": "Nothing."
+          }
+        },
+        {
+          "id": "source-fail",
+          "name": "A source check fails",
+          "what": "Back to the Researcher; a third fail brings in Triage and a stop card.",
+          "from": [
+            "governance/ROUTING.toml route source-fail",
+            "Model-Lab research/Q-017-source-check.md, round 2"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": false,
+          "parts": [
+            "found",
+            "wording",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "choices": "Not yours under three rounds.",
+            "idea": "On the memo's card."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The screening of new agent methods (Model-Lab P-002)",
+              "ptype": "research",
+              "short": [
+                "Source check failed: Q-017, round 2",
+                "Three small items; every figure held"
+              ],
+              "outlook": "on",
+              "title": "The memo claimed more than its script showed",
+              "when": "9 November · round 2 of 3",
+              "established": [
+                "Every script figure reproduced.",
+                "Three items remain: one count that doesn't match the memo's rule, an overbroad sentence, and file names left in."
+              ],
+              "wording": {
+                "failed": "A sentence saying “every figure” came from the script (its exact words aren't quoted in the check).",
+                "why": "Some figures are sums of what the script prints, and the label locations come from elsewhere.",
+                "proposed": "printed by the script, or a sum of figures it prints, except the label locations",
+                "plain": "The memo says exactly which figures the script backs.",
+                "cost": "None to you; a third round."
+              },
+              "next": "Round 3 confirmed the fix and found the one sentence on the next card.",
+              "outlook_line": "On plan.",
+              "codes": "Model-Lab · Q-017 · LL-71"
+            }
+          ],
+          "records": {
+            "has": "Every round, verbatim.",
+            "missing": "The earlier sentence itself, quoted."
+          }
+        },
+        {
+          "id": "fact-filed",
+          "name": "A fact is filed in the library",
+          "what": "A checked fact, with its grade, “checked on” date and shelf life.",
+          "from": [
+            "Operating model §6 The library (D-031)",
+            "library/"
+          ],
+          "status": "model",
+          "form": "rollup",
+          "home": false,
+          "parts": [
+            "rollup"
+          ],
+          "skip": {
+            "idea": "Serves the memo."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "3 facts filed",
+                "from Q-023"
+              ],
+              "outlook": null,
+              "title": "On the source check's card",
+              "rollup": [
+                "Filed: GitHub keeps run and check results 90 days by default (F-gh-retention-01), a record names who acted and for whom, and what happened is kept apart from when it was written down"
+              ],
+              "codes": "library/ · F-gh-retention-01 · F-rec-two-times-01"
+            }
+          ],
+          "records": {
+            "has": "The library entries.",
+            "missing": "Shelf lives are still open in the model."
+          }
+        }
+      ]
+    },
+    {
+      "id": "experiments",
+      "name": "Experiments",
+      "intro": "Registered before running, run exactly as registered, judged by someone who didn't run it. A null result is a result.",
+      "kinds": [
+        {
+          "id": "exp-registered",
+          "name": "An experiment is registered",
+          "what": "Hypothesis, method, measure, sample and pass mark, frozen before any run.",
+          "from": [
+            "Operating model §6 The experiment playbook (D-047)",
+            "experiments/_REGISTRATION.md",
+            "experiments/EXP-008-widget-refresh-documents.md"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": false,
+          "parts": [
+            "idea",
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "choices": "The run asks your time, said here; the ruling to run it is its own question."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The home-screen widget (P-004)",
+              "ptype": "software",
+              "short": [
+                "Widget test 2 registered",
+                "The widget's data moves to Documents"
+              ],
+              "outlook": "adj",
+              "title": "Can the widget work if it keeps its data in Documents?",
+              "when": "EXP-008 · draft 3",
+              "idea": "See what's waiting at a glance, on your home screen.",
+              "established": [
+                "Hypothesis: a home-screen widget, run as the widget, can read all your projects and build the desk's summary within the phone's time and memory, when it keeps its copy in Documents.",
+                "Pass and fail are written down before any run; the reviewer judges."
+              ],
+              "open": [
+                "Whether Documents is shared with the widget, the very thing the first test could not see."
+              ],
+              "next": "Your phone: about 15 minutes to set up, a day of normal use, 10 minutes at the end.",
+              "outlook_line": "Same widget; a different place to keep its data.",
+              "codes": "EXP-008 · P-004"
+            }
+          ],
+          "records": {
+            "has": "The registration and its frozen line.",
+            "missing": "A plain one-line hypothesis; today it is drawn from the Hypothesis section."
+          }
+        },
+        {
+          "id": "exp-run",
+          "name": "An experiment runs",
+          "what": "Run exactly as registered; no re-running for a better answer.",
+          "from": [
+            "Operating model §6",
+            "docs/handover/experiments/EXP-007-result.md (run line)"
+          ],
+          "status": "model",
+          "form": "rollup",
+          "home": false,
+          "parts": [
+            "rollup"
+          ],
+          "skip": {
+            "idea": "Serves the experiment's card."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The home-screen widget (P-004)",
+              "ptype": "software",
+              "short": [
+                "Ran on your iPhone",
+                "5 November"
+              ],
+              "outlook": null,
+              "title": "On the experiment's card",
+              "rollup": [
+                "Ran on your iPhone, 5 November, 04:39 to 14:20 UTC; data sent to the private portfolio repository"
+              ],
+              "codes": "EXP-007"
+            }
+          ],
+          "records": {
+            "has": "The result's run line.",
+            "missing": "No event when a run starts; only the result dates it."
+          }
+        },
+        {
+          "id": "exp-pass",
+          "name": "An experiment passes",
+          "what": "The result meets the pass mark set before the run.",
+          "from": [
+            "docs/handover/experiments/EXP-001-result.md",
+            "experiments/EXP-001-o3-cpu-walltime.md"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": false,
+          "parts": [
+            "idea",
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "choices": "Nothing to decide."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The desk (P-001)",
+              "ptype": "software",
+              "short": [
+                "Test passed: the desk fits the free hosting",
+                "Research showed it; the build goes as planned"
+              ],
+              "outlook": "on",
+              "title": "The desk's reads fit the free plan",
+              "when": "7 October",
+              "idea": "Run the desk on Cloudflare's free plan, at no monthly cost.",
+              "established": [
+                "All three kinds of call passed: no limit errors, every call finished, the slowest in 1.9 seconds against a 30-second bar."
+              ],
+              "open": [
+                "CPU percentiles: not available on the dashboard."
+              ],
+              "next": "The desk is built on the free plan.",
+              "outlook_line": "The evidence supports the plan.",
+              "codes": "EXP-001 · H1–H3"
+            }
+          ],
+          "records": {
+            "has": "The result table.",
+            "missing": "No plain verdict line; the pass is per row."
+          }
+        },
+        {
+          "id": "exp-fail",
+          "name": "An experiment fails",
+          "what": "The result misses the pass mark; the registered fallback applies.",
+          "from": [
+            "Operating model §6"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": false,
+          "parts": [
+            "idea",
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "choices": "The fallback was set before the run; if it needs you, it comes as a question."
+          },
+          "examples": [
+            {
+              "tag": "EXAMPLE",
+              "project": "A business plan for a weekend coffee cart",
+              "ptype": "business plan (not software)",
+              "short": [
+                "Price test failed: 38 cups a day, not 60",
+                "Costs re-run at a lower price"
+              ],
+              "outlook": "adj",
+              "title": "The flat white at £3.20 sold too few",
+              "when": "EXAMPLE",
+              "idea": "A cart that pays back in a year.",
+              "established": [
+                "Two trial Saturdays: 38 cups a day against the 60 the plan needed."
+              ],
+              "next": "The registered fallback: the payback is re-run at £2.80 with the measured sales.",
+              "outlook_line": "Same cart; a different price.",
+              "codes": "EXAMPLE"
+            }
+          ],
+          "records": {
+            "has": "The result file form.",
+            "missing": "No experiment here has failed outright yet."
+          }
+        },
+        {
+          "id": "exp-notjudged",
+          "name": "An experiment can't be judged",
+          "what": "Neither pass nor fail: the test couldn't reach what it was meant to check.",
+          "from": [
+            "docs/handover/experiments/EXP-007-result.md"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": true,
+          "parts": [
+            "idea",
+            "found",
+            "next",
+            "heading",
+            "outlook"
+          ],
+          "skip": {
+            "choices": "Your choice follows as a question (next kind)."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The home-screen widget (P-004)",
+              "ptype": "software",
+              "short": [
+                "Widget test 1: not judged",
+                "Where the widget keeps its data"
+              ],
+              "outlook": "re",
+              "title": "The widget test couldn't reach its question",
+              "when": "7 November · the reviewer's verdict",
+              "idea": "See what's waiting at a glance, on your home screen.",
+              "established": [
+                "The phone ran the widget 25 times and stopped every run within seconds.",
+                "In the app, the first full read finished (1,033 requests in about two minutes), and a later one matched the desk exactly.",
+                "The evidence strongly suggests the widget can't see the app's Caches folder, so it never got the kept copy."
+              ],
+              "open": [
+                "Whether the widget works at all with a kept copy it can see."
+              ],
+              "next": "A question to you: a second test with the data in Documents, or a fallback.",
+              "heading": "A widget that shows the desk's own summary, or a lighter fallback.",
+              "outlook_line": "The data can't support the conclusion we set out to test, so the hypothesis is being re-examined.",
+              "codes": "EXP-007 · P-004"
+            }
+          ],
+          "records": {
+            "has": "The result with its plain opening.",
+            "missing": "Nothing."
+          }
+        },
+        {
+          "id": "exp-reframed",
+          "name": "A test is registered again, changed",
+          "what": "A new, genuinely different registration; insights stay “exploratory, unconfirmed” until it confirms them. Reframing again and again goes back to Discovery.",
+          "from": [
+            "Operating model §6",
+            "decisions/questions/P-004-widget-next-step.md",
+            "EXP-007 → EXP-008"
+          ],
+          "status": "model",
+          "form": "light",
+          "home": false,
+          "parts": [
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "idea": "On the experiment's card."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The home-screen widget (P-004)",
+              "ptype": "software",
+              "short": [
+                "EXP-007 becomes EXP-008",
+                "Same question, data in Documents"
+              ],
+              "outlook": "adj",
+              "title": "The widget's test is asked again, differently",
+              "when": "Your ruling A",
+              "established": [
+                "The first result stays not judged.",
+                "What changes: the kept copy and the snapshots move to Documents, the folder the widget is known to share."
+              ],
+              "next": "The Critic and the reviewer check the new test before it runs.",
+              "outlook_line": "Same question; a different place for the data.",
+              "codes": "EXP-007 → EXP-008"
+            }
+          ],
+          "records": {
+            "has": "Both registrations and your ruling.",
+            "missing": "No field links the two; the link is in prose."
+          }
+        }
+      ]
+    },
+    {
+      "id": "milestones",
+      "name": "Milestones",
+      "intro": "A milestone is an achievement within a phase, never a task. Dates are not part of the model.",
+      "kinds": [
+        {
+          "id": "ms-started",
+          "name": "Work starts on a milestone",
+          "what": "The first sprint that serves it begins.",
+          "from": [
+            "Operating model §3 Milestones, sprints and steps"
+          ],
+          "status": "notyet",
+          "form": "light",
+          "home": false,
+          "parts": [
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "idea": "On the milestone's line."
+          },
+          "examples": [
+            {
+              "tag": "EXAMPLE",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "Work starts: the records can carry the timeline (M6)",
+                "With the first spec"
+              ],
+              "outlook": "on",
+              "title": "M6 begins",
+              "when": "EXAMPLE",
+              "established": [
+                "The first spec serving M6 is drafted."
+              ],
+              "next": "E2 rebuilds one finished piece of work from records alone.",
+              "outlook_line": "On plan.",
+              "codes": "EXAMPLE · M6"
+            }
+          ],
+          "records": {
+            "has": "“Taken on” lines and sprints naming their milestone.",
+            "missing": "No record dates a start; the desk would infer it from the first sprint, marked as reconstructed."
+          }
+        },
+        {
+          "id": "ms-reached",
+          "name": "A milestone is reached",
+          "what": "Shown reached by its record, or accepted by you.",
+          "from": [
+            "Operating model §4 Standard milestones (the “shown reached by” column)",
+            "decisions/questions/P-001-m2-accept.md"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": false,
+          "parts": [
+            "idea",
+            "found",
+            "next",
+            "heading",
+            "outlook"
+          ],
+          "skip": {
+            "choices": "Made where acceptance is asked."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The desk (P-001)",
+              "ptype": "software",
+              "short": [
+                "Reached: cards answered straight from the desk (M2)",
+                "Accepted by you"
+              ],
+              "outlook": "on",
+              "title": "You can answer a card from the desk",
+              "when": "18 October · your words: “A. Accept M2 (Recommended)”",
+              "idea": "Answer a card from your phone without writing a file by hand.",
+              "established": [
+                "Built, reviewed and on the preview since 8 October."
+              ],
+              "next": "M3.",
+              "heading": "Toward the desk live at needs-you.",
+              "outlook_line": "On plan.",
+              "codes": "P-001 · M2"
+            }
+          ],
+          "records": {
+            "has": "Your acceptance record.",
+            "missing": "For six standard milestones the model's own table says not recorded."
+          }
+        },
+        {
+          "id": "ms-missed",
+          "name": "A milestone is missed",
+          "what": "Past the date it was expected.",
+          "from": [
+            "decisions/questions/P-001-m3b-launch-date.md (a date P-001 had)"
+          ],
+          "status": "notyet",
+          "form": "light",
+          "home": false,
+          "parts": [
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "idea": "On the milestone's line."
+          },
+          "examples": [
+            {
+              "tag": "EXAMPLE",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "M6 later than hoped",
+                "Two specs replaced"
+              ],
+              "outlook": "adj",
+              "title": "M6 runs late",
+              "when": "EXAMPLE",
+              "established": [
+                "Two specs were replaced after three failed reviews each."
+              ],
+              "next": "No date to miss in the model; this card exists only if milestones get dates.",
+              "outlook_line": "Same goal, later.",
+              "codes": "EXAMPLE"
+            }
+          ],
+          "records": {
+            "has": "Nothing in v3: milestones have no dates.",
+            "missing": "A date per milestone, if you want this card."
+          }
+        },
+        {
+          "id": "ms-reworded",
+          "name": "A milestone is reworded",
+          "what": "A milestone's “done when” or “why” changes; the Critic checks it, no ruling needed.",
+          "from": [
+            "Operating model §3 Why and context (S-032)",
+            "reviews/P-005/_design-gate-2-critic.md (M7)"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": false,
+          "parts": [
+            "idea",
+            "wording",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "choices": "A rewording needs no ruling."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "note": "The point is real; the proposed wording is EXAMPLE.",
+              "short": [
+                "M7's wording: “the whole life of the work”",
+                "Open: depends on a job you haven't approved"
+              ],
+              "outlook": "on",
+              "title": "Can M7 promise the whole life of the work?",
+              "when": "Design gate, case 2",
+              "idea": "Everything the AI team does, on one timeline (M7).",
+              "wording": {
+                "failed": "reaches back through the whole life of the work",
+                "why": "GitHub deletes results after 90 days; reaching back depends on a copying job you haven't approved.",
+                "proposed": "EXAMPLE: reaches back through the whole life of the work, showing a result GitHub no longer keeps as no longer kept.",
+                "plain": "Old results show as “no longer kept” and M7 still counts as done.",
+                "cost": "None."
+              },
+              "next": "Reworded with the Critic's check, or approved as it stands knowing this.",
+              "outlook_line": "On plan; the promise is made honest.",
+              "codes": "M7"
+            }
+          ],
+          "records": {
+            "has": "The plan's milestone lines.",
+            "missing": "No record of a rewording as an event."
+          }
+        }
+      ]
+    },
+    {
+      "id": "asks",
+      "name": "Your asks and rulings",
+      "intro": "Every ask is filed before it is put; every answer is recorded in your exact words.",
+      "kinds": [
+        {
+          "id": "question",
+          "name": "A question for you",
+          "what": "A filed question with options, each with what it brings; the Critic read it cold first.",
+          "from": [
+            "Operating model §2 Every ask is filed (S-033)",
+            "decisions/questions/P-004-widget-next-step.md"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": true,
+          "parts": [
+            "idea",
+            "found",
+            "choices",
+            "next",
+            "heading",
+            "outlook",
+            "rollup"
+          ],
+          "skip": {
+            "wording": "Shown where a step failed on its words; this one didn't."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The home-screen widget (P-004)",
+              "ptype": "software",
+              "short": [
+                "The widget test couldn't reach its question: what next?",
+                "Where the widget keeps its data"
+              ],
+              "outlook": "re",
+              "title": "What next for the widget?",
+              "when": "After EXP-007 · waits on you",
+              "idea": "See what's waiting at a glance, on your home screen.",
+              "established": [
+                "The first test is not judged: the widget likely can't see the app's Caches folder."
+              ],
+              "choices": [
+                [
+                  "Second test, data in Documents",
+                  "A new test, checked before it runs; about a week before your test day; you switch Scriptable off in iCloud Backup for it.",
+                  true
+                ],
+                [
+                  "Sender saves a summary",
+                  "Treat the route as failed; the notification sender also saves a summary the widget reads. Changes the sender.",
+                  false
+                ],
+                [
+                  "Counts-only widget",
+                  "A few counts straight from GitHub; lightest; loses the desk's own summary.",
+                  false
+                ],
+                [
+                  "Repeat as it is",
+                  "The same test once more.",
+                  false
+                ]
+              ],
+              "next": "Your answer is recorded in your words; the builder starts the chosen route.",
+              "heading": "A widget that shows the desk's summary, or a fallback.",
+              "rollup": [
+                "Read cold by the Critic: passed at round 3"
+              ],
+              "outlook_line": "Testing whether the widget's data can live where it can see it.",
+              "codes": "P-004 · questions/P-004-widget-next-step.md"
+            }
+          ],
+          "records": {
+            "has": "The question, options as put, your answer.",
+            "missing": "What each option brings is in long prose; a card needs one line each."
+          }
+        },
+        {
+          "id": "ruling",
+          "name": "Your ruling is recorded",
+          "what": "Your exact words, in the decision file; a proxy line marks only that the Chief of Staff wrote it down.",
+          "from": [
+            "Operating model §2 Approvals (D-066)",
+            "decisions/P-005/stop-5.md"
+          ],
+          "status": "model",
+          "form": "light",
+          "home": false,
+          "parts": [
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "idea": "On the card it answers."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "Recorded: “criteria-wrong (Recommended)”",
+                "S-012 starts, rounds reset"
+              ],
+              "outlook": "on",
+              "title": "Your answer to stop card 5",
+              "when": "14 November, before 22:12 UTC",
+              "established": [
+                "Your words, verbatim; the Chief of Staff recorded them, marked as yours."
+              ],
+              "next": "The scheduler applies it: a new spec, the four rulings it takes written in.",
+              "outlook_line": "On plan.",
+              "codes": "stop-5"
+            }
+          ],
+          "records": {
+            "has": "The decision file.",
+            "missing": "Nothing."
+          }
+        },
+        {
+          "id": "proxy",
+          "name": "Done at your request",
+          "what": "The Chief of Staff acts as your proxy: only on your words in the session, recorded, and listed in the brief. Never for anything irreversible.",
+          "from": [
+            "Operating model §2 Approvals (D-066)",
+            "governance/ROUTING.toml [proxy] refused",
+            "decisions/P-005/dor-fail-1-notes.md"
+          ],
+          "status": "model",
+          "form": "light",
+          "home": false,
+          "parts": [
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "idea": "On the card it answers."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "Resubmitted by the Chief of Staff",
+                "Allowed on this card; listed in the brief"
+              ],
+              "outlook": "on",
+              "title": "The brief is resubmitted for you",
+              "when": "After the fixed brief merged",
+              "established": [
+                "This card's resubmit may be given by the Chief of Staff; a stop could not be."
+              ],
+              "next": "Back to the readiness check.",
+              "outlook_line": "On plan.",
+              "codes": "dor-fail-1"
+            }
+          ],
+          "records": {
+            "has": "The proxy line in the decision file.",
+            "missing": "The brief's list of proxy actions is not read by the desk yet."
+          }
+        },
+        {
+          "id": "delegation",
+          "name": "A standing permission",
+          "what": "A signed, logged grant, normally time-limited, for small things the team may do without asking.",
+          "from": [
+            "Operating model §2 Delegation grants (D-012, D-058, S-033)"
+          ],
+          "status": "model",
+          "form": "light",
+          "home": false,
+          "parts": [
+            "found",
+            "outlook"
+          ],
+          "skip": {
+            "next": "It simply stands until withdrawn or it ends."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "All projects",
+              "ptype": "rules",
+              "short": [
+                "Standing: pull requests that only file or close an ask merge themselves",
+                "Until you withdraw it"
+              ],
+              "outlook": "on",
+              "title": "The asks-merge permission",
+              "when": "S-033",
+              "established": [
+                "Only pull requests that file or close an ask, or add the Chief of Staff's session lines. Merging an answer doesn't make the ruling: you did, in your words."
+              ],
+              "outlook_line": "Unchanged.",
+              "codes": "S-033 · asks-merge"
+            }
+          ],
+          "records": {
+            "has": "The ledger and the workflow.",
+            "missing": "Nothing."
+          }
+        },
+        {
+          "id": "design-round",
+          "name": "Design options put to you",
+          "what": "Options drawn, shown live, and your answer recorded in your words.",
+          "from": [
+            "decisions/questions/P-005-design-round-9.md",
+            "Operating model §8 Design references (L-0130)"
+          ],
+          "status": "records",
+          "form": "full",
+          "home": true,
+          "parts": [
+            "idea",
+            "found",
+            "choices",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "heading": "On the design's card."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software (design)",
+              "short": [
+                "How much lighter should the background be?",
+                "Four options; C recommended"
+              ],
+              "outlook": "on",
+              "title": "A lighter background",
+              "when": "27 November · your words: “C”",
+              "idea": "A desk that is calm to read on your phone.",
+              "established": [
+                "You said v46 looks great, “maybe just lighten the background up a tad”."
+              ],
+              "choices": [
+                [
+                  "C",
+                  "A little of each: the grey one step lighter and the colour softer.",
+                  true
+                ],
+                [
+                  "A",
+                  "Only the grey lighter.",
+                  false
+                ],
+                [
+                  "B",
+                  "Only the colour softer.",
+                  false
+                ],
+                [
+                  "D",
+                  "Lighter still, for range.",
+                  false
+                ]
+              ],
+              "next": "The library first (version 62), then mockup v47.",
+              "outlook_line": "On plan.",
+              "codes": "round 9, answers 1 and 2"
+            }
+          ],
+          "records": {
+            "has": "The round's record with your words.",
+            "missing": "Design answers are recorded in the session, not filed first as questions, and the record says so."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ship",
+      "name": "Going live",
+      "intro": "Deploys you approve, going live, graduating, and what happens if it goes wrong.",
+      "kinds": [
+        {
+          "id": "deploy",
+          "name": "A deploy waits for your approval",
+          "what": "Every deploy job runs in a GitHub environment whose required reviewer is you.",
+          "from": [
+            ".github/workflows/desk-deploy.yml",
+            "decisions/questions/P-001-graduation.md (go-live run)"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": true,
+          "parts": [
+            "idea",
+            "found",
+            "choices",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "heading": "On the Launch gate's card."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The desk (P-001)",
+              "ptype": "software",
+              "short": [
+                "Approve the production deploy of the desk?",
+                "The commit the preview already runs"
+              ],
+              "outlook": "on",
+              "title": "Put the desk live",
+              "when": "1 November · waits on you",
+              "idea": "The desk live at needs-you.",
+              "established": [
+                "Production deploys only a commit the preview already runs.",
+                "About 2 minutes of yours."
+              ],
+              "choices": [
+                [
+                  "Approve",
+                  "The desk goes live at needs-you; it can be rolled back in minutes.",
+                  true
+                ],
+                [
+                  "Reject",
+                  "Nothing changes; the preview stays.",
+                  false
+                ]
+              ],
+              "next": "You approve on GitHub's own page.",
+              "outlook_line": "On plan.",
+              "codes": "desk-deploy run 41310651859 · 8806dba"
+            }
+          ],
+          "records": {
+            "has": "GitHub's deployment and its reviewer.",
+            "missing": "The read key lacks deployment read permission until you add it."
+          }
+        },
+        {
+          "id": "live",
+          "name": "It's live",
+          "what": "The product is live for its users.",
+          "from": [
+            "Operating model §4 Launch-1 (not recorded)",
+            "decisions/questions/P-001-graduation.md"
+          ],
+          "status": "model",
+          "form": "light",
+          "home": false,
+          "parts": [
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "idea": "On the Launch gate's card."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The desk (P-001)",
+              "ptype": "software",
+              "short": [
+                "The desk is live at needs-you",
+                "Targets measured over the next 14 days"
+              ],
+              "outlook": "on",
+              "title": "The desk is live",
+              "when": "1 November",
+              "established": [
+                "Live at needs-you.pages.dev."
+              ],
+              "next": "V1 to V6 over the 14 days after launch.",
+              "outlook_line": "On plan.",
+              "codes": "P-001"
+            }
+          ],
+          "records": {
+            "has": "The ruling's “Go-live” line.",
+            "missing": "No record of its own; the model's table says not recorded."
+          }
+        },
+        {
+          "id": "graduated",
+          "name": "A product graduates",
+          "what": "It leaves the desk and owns its own running, monitoring, feedback and review; it comes back only when you raise new work.",
+          "from": [
+            "Operating model §3 Graduation and re-entry",
+            "docs/handover/service-desk.md"
+          ],
+          "status": "model",
+          "form": "light",
+          "home": false,
+          "parts": [
+            "found",
+            "next",
+            "heading",
+            "outlook"
+          ],
+          "skip": {
+            "idea": "On the Launch gate's card."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The desk (P-001)",
+              "ptype": "software",
+              "short": [
+                "The desk graduates",
+                "It runs from its handover package"
+              ],
+              "outlook": "on",
+              "title": "The desk runs on its own",
+              "when": "1 November",
+              "established": [
+                "Handed over with its operating notes; four routine settings jobs stay with the builder."
+              ],
+              "next": "New work on it comes back as new projects (the timeline, the widget).",
+              "heading": "Shown as Graduated.",
+              "outlook_line": "On plan.",
+              "codes": "P-001 · docs/handover/service-desk.md"
+            }
+          ],
+          "records": {
+            "has": "The ruling and the handover package.",
+            "missing": "The lessons at handover (the model's table: not recorded)."
+          }
+        },
+        {
+          "id": "rollback",
+          "name": "A rollback",
+          "what": "An earlier version put back after a bad deploy.",
+          "from": [
+            "docs/handover/desk-operations.md “Rolling back”"
+          ],
+          "status": "product",
+          "form": "full",
+          "home": true,
+          "parts": [
+            "idea",
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "choices": "The product's own notes set the steps."
+          },
+          "examples": [
+            {
+              "tag": "EXAMPLE",
+              "project": "The desk (P-001)",
+              "ptype": "software",
+              "short": [
+                "The desk was rolled back",
+                "The bad change returns as a fix"
+              ],
+              "outlook": "adj",
+              "title": "An earlier desk is back",
+              "when": "EXAMPLE",
+              "idea": "Keep what needs you visible while a fault is fixed.",
+              "established": [
+                "An earlier version is live again; the rollback takes about 9 minutes in four parts."
+              ],
+              "next": "The fault comes back as new work.",
+              "outlook_line": "Same desk; one change to redo.",
+              "codes": "EXAMPLE"
+            }
+          ],
+          "records": {
+            "has": "The operating notes' steps.",
+            "missing": "No event is written when one happens; GitHub's deployments would show it."
+          }
+        },
+        {
+          "id": "incident",
+          "name": "Something went wrong in use",
+          "what": "An incident, and later its postmortem.",
+          "from": [
+            "docs/LEDGER.md entry types (incident, postmortem)"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": true,
+          "parts": [
+            "idea",
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "choices": "If a ruling is needed it comes as a question."
+          },
+          "examples": [
+            {
+              "tag": "EXAMPLE",
+              "project": "The desk (P-001)",
+              "ptype": "software",
+              "short": [
+                "Alerts stopped for 3 hours",
+                "An outside check on the sender"
+              ],
+              "outlook": "adj",
+              "title": "The phone alerts stopped",
+              "when": "EXAMPLE",
+              "idea": "Anything that needs you reaches your phone.",
+              "established": [
+                "The sender stopped for 3 hours; the desk showed everything when opened.",
+                "Two steps waited unseen."
+              ],
+              "next": "A postmortem in the ledger; a check from outside the sender.",
+              "outlook_line": "Same aim; a guard added.",
+              "codes": "EXAMPLE"
+            }
+          ],
+          "records": {
+            "has": "The ledger's types.",
+            "missing": "No route makes a card for an incident, and none is recorded."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sessions",
+      "name": "Sessions and handovers",
+      "intro": "The Chief of Staff's sessions, its helpers, and the handover to the next session.",
+      "kinds": [
+        {
+          "id": "session-start",
+          "name": "A Chief of Staff session starts",
+          "what": "A start line in the project's session file.",
+          "from": [
+            "Operating model §8 Chief of Staff sessions (S-033)",
+            "sessions/chief-of-staff/"
+          ],
+          "status": "model",
+          "form": "light",
+          "home": false,
+          "parts": [
+            "found",
+            "next"
+          ],
+          "skip": {
+            "outlook": "Routine; nothing about the plan changes.",
+            "idea": "Shown in what it is doing."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "Chief of Staff at work on the timeline",
+                "Following S-012's reviews"
+              ],
+              "outlook": null,
+              "title": "A session starts",
+              "when": "15 November, 23:08",
+              "established": [
+                "Doing: report where S-012 stands, follow its plan reviews up to three, put any stop card or ruling to you."
+              ],
+              "next": "Helpers as needed; an end line when it hands back.",
+              "codes": "session_01QBwHGLS7KNezEJ9vEK469a"
+            }
+          ],
+          "records": {
+            "has": "The start line.",
+            "missing": "Nothing."
+          }
+        },
+        {
+          "id": "helper",
+          "name": "A helper runs",
+          "what": "A helper session started by the Chief of Staff, with its figures.",
+          "from": [
+            "sessions/chief-of-staff/*.jsonl “helper” lines"
+          ],
+          "status": "model",
+          "form": "rollup",
+          "home": false,
+          "parts": [
+            "rollup"
+          ],
+          "skip": {
+            "idea": "Serves the session."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "Service-Desk",
+              "ptype": "software",
+              "short": [
+                "2 helpers",
+                "survey, prototype"
+              ],
+              "outlook": null,
+              "title": "On the session's card",
+              "rollup": [
+                "Survey: 3 minutes, 30 tool uses",
+                "Prototype: 33 minutes, 54 tool uses"
+              ],
+              "codes": "session_01QBwHGJj8xSAqpKWLY9qhk5"
+            }
+          ],
+          "records": {
+            "has": "Helper lines.",
+            "missing": "What each helper was asked, in a line."
+          }
+        },
+        {
+          "id": "handover",
+          "name": "A session hands over",
+          "what": "The end line, the handoff file and a ready-to-paste prompt for the next session.",
+          "from": [
+            "Operating model §5 The Chief of Staff (L-0160)",
+            "docs/handoff/2026-11-27-chief-of-staff-p005-19.md"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": true,
+          "parts": [
+            "idea",
+            "found",
+            "next",
+            "heading",
+            "outlook"
+          ],
+          "skip": {
+            "choices": "Starting the next session is the one action."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "Handover: design rounds to v46",
+                "Every open design item ruled and built"
+              ],
+              "outlook": "on",
+              "title": "The design work so far, handed on",
+              "when": "27 November · part 19",
+              "idea": "Design the timeline screen by screen, with your rulings.",
+              "established": [
+                "Every open design item from part 18 ruled and built; mockup v46 current."
+              ],
+              "open": [
+                "Many plain words, session names and summaries are examples: the agents need to record more."
+              ],
+              "next": "Start the next session with the prompt; it quotes your answers so far.",
+              "heading": "Toward Design-5: all screens checked side by side.",
+              "outlook_line": "On plan.",
+              "codes": "p005-19"
+            }
+          ],
+          "records": {
+            "has": "The handoff and the end line.",
+            "missing": "Usage figures are null: a session can't read its own tokens or cost."
+          }
+        },
+        {
+          "id": "handover-needed",
+          "name": "A session needs a handover",
+          "what": "A flag that a session must pass its work to a fresh one, with why.",
+          "from": [
+            "docs/design/library/components/HandoverFlag/README.md (round 8, answer 28)"
+          ],
+          "status": "records",
+          "form": "light",
+          "home": true,
+          "parts": [
+            "found",
+            "next"
+          ],
+          "skip": {
+            "outlook": "About the session, not the plan."
+          },
+          "examples": [
+            {
+              "tag": "EXAMPLE",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "Handover needed: the session is near its limit",
+                "Start the next one"
+              ],
+              "outlook": null,
+              "title": "Time for a fresh session",
+              "when": "EXAMPLE",
+              "established": [
+                "The session's context is nearly full."
+              ],
+              "next": "It writes its handoff; you start the next session.",
+              "codes": "EXAMPLE"
+            }
+          ],
+          "records": {
+            "has": "The desk's design of the flag.",
+            "missing": "No record holds it; sessions would need to record it."
+          }
+        }
+      ]
+    },
+    {
+      "id": "value",
+      "name": "Value, money and the rules",
+      "intro": "Whether the project is worth it, what it costs, the keys it needs, and the rules it works under.",
+      "kinds": [
+        {
+          "id": "value-weekly",
+          "name": "The weekly value check",
+          "what": "Each target measured, reported the same week.",
+          "from": [
+            "docs/projects/P-005.md §6",
+            "decisions/questions/P-001-m3b-weekly-file.md, -weekly-red.md"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": false,
+          "parts": [
+            "idea",
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "choices": "Nothing to decide unless a target is missed."
+          },
+          "examples": [
+            {
+              "tag": "EXAMPLE",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "Week 2 after launch: all three targets met",
+                "Your waits down 40% so far"
+              ],
+              "outlook": "on",
+              "title": "Week 2 of 30 days",
+              "when": "EXAMPLE",
+              "idea": "Shorter waits, nothing missed, nothing shown wrongly.",
+              "established": [
+                "Typical wait 3 h against a 5 h baseline (V7).",
+                "No step unseen (V8).",
+                "20 events checked by hand, none wrong (V9)."
+              ],
+              "next": "Two more weeks; a bad week stays red, as you ruled for the desk.",
+              "outlook_line": "On track.",
+              "codes": "EXAMPLE · V7–V9"
+            }
+          ],
+          "records": {
+            "has": "The rules for measuring.",
+            "missing": "No weekly report has been filed yet; where it goes is ruled for P-001 only (the portfolio)."
+          }
+        },
+        {
+          "id": "value-miss",
+          "name": "A target is missed",
+          "what": "A miss, reported to you the same week.",
+          "from": [
+            "docs/projects/P-005.md §6 (a miss)"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": true,
+          "parts": [
+            "idea",
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "choices": "Follows as a question if a change is needed."
+          },
+          "examples": [
+            {
+              "tag": "EXAMPLE",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "Missed: one step unseen for 7 minutes",
+                "The alert route is checked"
+              ],
+              "outlook": "adj",
+              "title": "A step reached you late",
+              "when": "EXAMPLE",
+              "idea": "Nothing that needs you goes unseen for more than 5 minutes.",
+              "established": [
+                "One step was neither sent nor shown for 7 minutes; GitHub's schedule ran late."
+              ],
+              "next": "The Chief of Staff reports it; a faster route is weighed.",
+              "outlook_line": "Same aim; the alert route is looked at.",
+              "codes": "EXAMPLE · V8"
+            }
+          ],
+          "records": {
+            "has": "The sender's run logs (90 days).",
+            "missing": "The device log of when the timeline was open."
+          }
+        },
+        {
+          "id": "project-stop-rule",
+          "name": "The project's own stop rule fires",
+          "what": "Work stops and comes back to you, as the project's section 6 says. Different from the three-rounds stop rule.",
+          "from": [
+            "docs/projects/P-005.md §6 Stop rule"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": true,
+          "parts": [
+            "idea",
+            "found",
+            "choices",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "heading": "Depends on your answer."
+          },
+          "examples": [
+            {
+              "tag": "EXAMPLE",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "Stop rule: deploys have no record of who approved",
+                "What the timeline can show"
+              ],
+              "outlook": "re",
+              "title": "The records can't carry one kind",
+              "when": "EXAMPLE · after E2",
+              "idea": "Show only what the records hold.",
+              "established": [
+                "E2 rebuilt a finished piece of work; deploy approvals had no record of who and when."
+              ],
+              "choices": [
+                [
+                  "Show as not recorded",
+                  "Deploys show “not recorded” for who; V7 leaves deploys out.",
+                  true
+                ],
+                [
+                  "Change the records",
+                  "A records change you approve, as its own change.",
+                  false
+                ]
+              ],
+              "next": "Nothing more is done until you answer.",
+              "outlook_line": "The data can't support one kind; what the timeline promises is re-examined.",
+              "codes": "EXAMPLE · E2"
+            }
+          ],
+          "records": {
+            "has": "The rule in the plan.",
+            "missing": "No route makes a card for it; today it would come as a question."
+          }
+        },
+        {
+          "id": "spend",
+          "name": "Spend needs your approval",
+          "what": "Spending is irreversible and always your own click; a project has a ceiling.",
+          "from": [
+            "Operating model §2 Approvals",
+            "docs/projects/P-005.md (paid alarm standards, research R3)"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": true,
+          "parts": [
+            "idea",
+            "found",
+            "choices",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "heading": "Unchanged."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "note": "A real open ask, put at the Design gate.",
+              "short": [
+                "Buy the paid alarm standards for research?",
+                "Answer 2 stands on the free sources if not"
+              ],
+              "outlook": "on",
+              "title": "Read the paid alarm standards?",
+              "when": "At the Design gate",
+              "idea": "Alerts that reach you without flooding you.",
+              "established": [
+                "No free source sets a daily alert limit for one person not watching all the time."
+              ],
+              "choices": [
+                [
+                  "Don't buy",
+                  "Alerts are designed on the sources read; your answer 2 stands.",
+                  false
+                ],
+                [
+                  "Buy",
+                  "The Researcher reads them; the cost is not recorded. Can't be undone.",
+                  false
+                ]
+              ],
+              "next": "Weighed in Design against V8's 5 minutes.",
+              "outlook_line": "On plan either way.",
+              "codes": "R3 · EEMUA 191 · ISA-18.2"
+            }
+          ],
+          "records": {
+            "has": "The open item in the plan.",
+            "missing": "The price, and a recommendation."
+          }
+        },
+        {
+          "id": "credential",
+          "name": "A key or permission is needed",
+          "what": "A credential only you can make or widen.",
+          "from": [
+            "Operating model §2 (credentials are your own click)",
+            "docs/projects/P-005.md §7 (two key permissions)"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": true,
+          "parts": [
+            "idea",
+            "found",
+            "choices",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "heading": "Unchanged."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The timeline (P-005)",
+              "ptype": "software",
+              "short": [
+                "Add two read permissions to the desk's key",
+                "Once; lets the timeline see checks and deploys"
+              ],
+              "outlook": "on",
+              "title": "Let the desk's key read deploys and commit statuses",
+              "when": "Build · your ruling made, the step is yours",
+              "idea": "Show each card's check-status mark.",
+              "established": [
+                "The key reads contents, metadata, pull requests and Actions today.",
+                "Even with both added it can't read check runs: a key of this kind can't."
+              ],
+              "choices": [
+                [
+                  "Add both",
+                  "The timeline can show deploys and commit statuses.",
+                  true
+                ],
+                [
+                  "Not yet",
+                  "They show as not recorded.",
+                  false
+                ]
+              ],
+              "next": "You add them in GitHub's settings, once.",
+              "outlook_line": "On plan.",
+              "codes": "Commit statuses · Deployments"
+            }
+          ],
+          "records": {
+            "has": "Your ruling and the plan.",
+            "missing": "No event when a permission is added."
+          }
+        },
+        {
+          "id": "rule-change",
+          "name": "The operating model changes",
+          "what": "A new version of the rules, released and adopted by each project in its own change.",
+          "from": [
+            "Operating model §10 How rules change (D-025, D-026)",
+            "docs/LEDGER.md adoption entries",
+            "the mockup's PR #58"
+          ],
+          "status": "model",
+          "form": "full",
+          "home": false,
+          "parts": [
+            "idea",
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "choices": "On the pull request that carries it."
+          },
+          "examples": [
+            {
+              "tag": "real",
+              "project": "The operating model",
+              "ptype": "rules and tools",
+              "short": [
+                "Released 3.7.3: spec numbers never repeat",
+                "Projects adopt it next"
+              ],
+              "outlook": "on",
+              "title": "A rule fix reaches every project",
+              "when": "14 November",
+              "idea": "One set of rules for every project.",
+              "established": [
+                "Released as 3.7.3."
+              ],
+              "next": "Each project adopts it in one pull request, copied byte for byte.",
+              "outlook_line": "On plan.",
+              "codes": "3.7.3"
+            }
+          ],
+          "records": {
+            "has": "The release and each adoption's ledger entry.",
+            "missing": "The regular rule review's timing is still open in the model."
+          }
+        },
+        {
+          "id": "brief",
+          "name": "The brief",
+          "what": "A one-page status compiled by machine, with the Chief of Staff's comments labelled.",
+          "from": [
+            "Operating model §2 Four channels (D-039)",
+            "docs/DIGEST.md"
+          ],
+          "status": "model",
+          "form": "rollup",
+          "home": false,
+          "parts": [
+            "rollup"
+          ],
+          "skip": {
+            "idea": "A summary of other cards."
+          },
+          "examples": [
+            {
+              "tag": "EXAMPLE",
+              "project": "All projects",
+              "ptype": "portfolio",
+              "short": [
+                "This week",
+                "3 waiting on you"
+              ],
+              "outlook": null,
+              "title": "On home",
+              "rollup": [
+                "3 waiting on you · 2 merged · 1 proxy action"
+              ],
+              "codes": "EXAMPLE"
+            }
+          ],
+          "records": {
+            "has": "The digest.",
+            "missing": "The desk doesn't read the brief yet."
+          }
+        },
+        {
+          "id": "cap",
+          "name": "Work held back by the cap",
+          "what": "A limit on projects in Build or Launch at once.",
+          "from": [
+            "Operating model §3 The cap (the number is open)"
+          ],
+          "status": "notyet",
+          "form": "light",
+          "home": false,
+          "parts": [
+            "found",
+            "next",
+            "outlook"
+          ],
+          "skip": {
+            "idea": "On the project's card."
+          },
+          "examples": [
+            {
+              "tag": "EXAMPLE",
+              "project": "The home-screen widget (P-004)",
+              "ptype": "software",
+              "short": [
+                "The widget waits for a Build slot",
+                "Two projects are in Build"
+              ],
+              "outlook": "adj",
+              "title": "Held by the cap",
+              "when": "EXAMPLE",
+              "established": [
+                "Two projects are in Build."
+              ],
+              "next": "It starts when one finishes.",
+              "outlook_line": "Later, not changed.",
+              "codes": "EXAMPLE"
+            }
+          ],
+          "records": {
+            "has": "The rule.",
+            "missing": "The number, and any record of a hold."
+          }
+        }
+      ]
+    }
+  ],
+  "asked": [
+    [
+      "Each phase gate (Design, Build, Launch)",
+      [
+        "design-gate",
+        "build-gate",
+        "launch-gate"
+      ]
+    ],
+    [
+      "Gate outcomes: proceed, hold, recycle, kill",
+      [
+        "gate-proceed",
+        "gate-hold",
+        "gate-recycle",
+        "gate-kill"
+      ]
+    ],
+    [
+      "Readiness check pass / fail",
+      [
+        "dor-pass",
+        "dor-fail"
+      ]
+    ],
+    [
+      "Plan review pass / fail",
+      [
+        "plan-pass",
+        "plan-fail"
+      ]
+    ],
+    [
+      "Build review pass / fail",
+      [
+        "review-pass",
+        "review-fail"
+      ]
+    ],
+    [
+      "Critic verdicts",
+      [
+        "gate-critic",
+        "card-critic",
+        "locked-checks",
+        "dor-fail",
+        "plan-fail"
+      ]
+    ],
+    [
+      "Triage return and the stop card, each option",
+      [
+        "triage",
+        "stop-card"
+      ]
+    ],
+    [
+      "A failure card",
+      [
+        "failure-card",
+        "stall"
+      ]
+    ],
+    [
+      "A question to you; a ruling recorded",
+      [
+        "question",
+        "ruling",
+        "proxy",
+        "delegation",
+        "design-round"
+      ]
+    ],
+    [
+      "Research question filed, memo back, source check pass / fail",
+      [
+        "rq-filed",
+        "memo",
+        "source-pass",
+        "source-fail",
+        "fact-filed",
+        "groundwork"
+      ]
+    ],
+    [
+      "Experiment registered, run, result (pass, fail, not judged), re-registered",
+      [
+        "exp-registered",
+        "exp-run",
+        "exp-pass",
+        "exp-fail",
+        "exp-notjudged",
+        "exp-reframed"
+      ]
+    ],
+    [
+      "Milestone started, reached, missed, reworded",
+      [
+        "ms-started",
+        "ms-reached",
+        "ms-missed",
+        "ms-reworded"
+      ]
+    ],
+    [
+      "Spec drafted, frozen, superseded",
+      [
+        "spec-drafted",
+        "spec-frozen",
+        "spec-superseded"
+      ]
+    ],
+    [
+      "Pull request opened, ready, merged; commits; check runs",
+      [
+        "pr-opened",
+        "pr-ready",
+        "pr-merged",
+        "commit",
+        "check-run",
+        "build-handback",
+        "locked-checks",
+        "join-up"
+      ]
+    ],
+    [
+      "Deploy approved, live, graduated; rollback; incident",
+      [
+        "deploy",
+        "live",
+        "graduated",
+        "rollback",
+        "incident"
+      ]
+    ],
+    [
+      "Session start, helpers, handover, handover needed",
+      [
+        "session-start",
+        "helper",
+        "handover",
+        "handover-needed"
+      ]
+    ],
+    [
+      "Value check, a miss, the project's own stop rule",
+      [
+        "value-target",
+        "value-weekly",
+        "value-miss",
+        "project-stop-rule"
+      ]
+    ],
+    [
+      "A project started; closed or killed",
+      [
+        "project-started",
+        "project-closed",
+        "gate-kill"
+      ]
+    ],
+    [
+      "Spend and credential requests",
+      [
+        "spend",
+        "credential"
+      ]
+    ],
+    [
+      "The rules: model changes, the brief, the cap; the user stand-in",
+      [
+        "rule-change",
+        "brief",
+        "cap",
+        "user-rep"
+      ]
+    ]
+  ]
+}

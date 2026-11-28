@@ -83,3 +83,10 @@ What I'm trying to solve with all of this is to open the black box that is all o
 I don't know enough about the technical coding to make the decisions on that, but what I can comment on is what we are actually moving towards delivering - the concept, idea, strategy, mechanics, etc...."
 
 Read by the Chief of Staff as: every step that reaches the owner should say, in plain words, the idea it serves, what has been established and what has not, what happens next, and where the project is heading, with a one-line outlook on the evidence so far ("research showed x, y, z; the build looks set to go as planned", or "the data can't support the conclusion we set out to test, so the hypothesis is being re-examined"). The aim is to open the black box of the AI team: the owner judges the concept, idea, strategy and mechanics, not the code. Walked through in chat before anything is drawn.
+
+Asked in chat, nothing built: nine more kinds of event walked through the same four parts (research back, an experiment that did not settle its question, a plan rejected, a pull request to merge, a deploy, a question, a milestone reached, routine commits rolled up, a session's handover), with a three-way outlook (on plan, plan adjusted, rethinking).
+9. "3 - the third check failed on the wording not the idea - I want to know what that wording that failed, and what we would propose changing it to. 
+
+Other than that, I like it"
+
+Read by the Chief of Staff as: the walk-through and the three-way outlook are accepted; where a step failed on its wording, the owner wants the wording that failed and the wording proposed in its place, in plain words. Answered in chat from reviews/S-011/plan.md, specs/S-011.md and specs/S-012.md (on item/P-005) and decisions/P-005/stop-5-notes.md.

@@ -106,3 +106,5 @@ Shown live: https://claude.ai/artifact/8TzLB8MSo32N172Lnm3ixD (docs/design/cards
 11. "Yes proceed"
 
 Read by the Chief of Staff as: all three approved. The colour of rethinking was not answered: the next version shows both in its legend for the owner to choose.
+
+Carried out (answer 11): the card map revised (docs/design/cards/, version 2 of https://claude.ai/artifact/8TzLB8MSo32N172Lnm3ixD): every gap-review finding checked against the records (none found wrong) and applied; 98 kinds in 13 families, 108 examples (69 real, 1 a real point with example wording, 38 EXAMPLE); the three optional parts filled only from records; five outlooks (On plan, Plan adjusted, Rethinking, Ended, Can't say yet) with Late, Process fault and Steps waived as separate marks; no outlook on short cards; plain words first; a glossary the page's builder enforces. Rethinking drawn neutral, with soft red beside it in the legend for the owner to choose. The map's README lists what changed finding by finding.

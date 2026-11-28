@@ -133,8 +133,25 @@ details.from ul { margin: 4px 0 0; padding-left: 18px; overflow-wrap: anywhere; 
 .ol { display: inline-flex; flex: none; align-items: center; height: 22px; padding: 0 8px; border-radius: 9999px; font: 600 12px/16px var(--font-sans); white-space: nowrap; }
 .ol.on { background: var(--ok-tag-bg); color: var(--ok-tag); }
 .ol.adj { background: var(--wait-tag-bg); color: var(--wait-tag); }
-.ol.re { background: var(--bad-tag-bg); color: var(--bad-tag); }
-.ol.none { background: var(--fill); color: var(--text-1-soft); }
+.ol.re { background: var(--fill); color: var(--text-1); }
+.ol.re::before { content: "\21BB"; margin-right: 4px; font-weight: 600; }
+.ol.re.red { background: var(--bad-tag-bg); color: var(--bad-tag); }
+.ol.ended { background: transparent; color: var(--text-1-soft); box-shadow: inset 0 0 0 1.5px var(--text-2); border-radius: 6px; }
+.ol.cantsay { background: transparent; color: var(--text-1-soft); border: 1.5px dashed var(--text-2); }
+.mk { display: inline-flex; flex: none; align-items: center; height: 20px; padding: 0 6px; border-radius: 4px; font: 600 11px/13px var(--font-sans); letter-spacing: .04em; white-space: nowrap; }
+.mk.late { background: var(--wait-tag-bg); color: var(--wait-tag); }
+.mk.fault { background: var(--bad-tag-bg); color: var(--bad-tag); }
+.mk.waived { background: var(--fill); color: var(--text-1-soft); }
+.home .ref, h4 .ref { font: 400 12px/16px var(--font-sans); color: var(--text-2); margin-left: 6px; white-space: nowrap; }
+.home .l2 { flex-wrap: wrap; }
+.tag.mixed { background: var(--fill); color: var(--text-1-soft); }
+.gloss { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 4px 24px; margin: 0; font: 400 15px/20px var(--font-sans); }
+.gloss div { padding: 6px 0; border-top: 1px solid var(--separator-surface); }
+.gloss b { display: block; }
+.gloss span { color: var(--text-1-soft); }
+.gloss i { display: block; color: var(--text-2); font-size: 13px; line-height: 18px; }
+.colours { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 0; font: 400 13px/18px var(--font-sans); color: var(--text-1-soft); }
+.deadline { font: 400 13px/18px var(--font-sans); color: var(--text-1-soft); margin: 8px 0 0; padding: 6px 10px; border-radius: 10px; background: var(--fill); }
 .full { background: var(--surface); border-radius: 20px; box-shadow: var(--shadow-card); padding: 16px; }
 .full h4 { font: 600 17px/22px var(--font-sans); margin: 0; }
 .full .when { font: 400 13px/18px var(--font-sans); color: var(--text-2); margin: 2px 0 0; }
@@ -188,19 +205,31 @@ JS = r"""
 
 
 # ---------------------------------------------------------------- pieces
-def outlook_pill(k):
+MARKS = {m["id"]: m for m in DATA.get("marks", [])}
+BANNED = ["plan review", "Plan review", "plan writer", "item's branch", "item branch", "Routine", "On track", "depth 3"]
+
+
+def outlook_pill(k, red=False):
     if not k:
-        return '<span class="ol none">Routine</span>'
+        return ""
     o = OUTLOOK[k]
-    return f'<span class="ol {k}">{esc(o["word"])}</span>'
+    return f'<span class="ol {k}{" red" if red else ""}">{esc(o["word"])}</span>'
+
+
+def marks(ex):
+    return "".join(f'<span class="mk {m}">{esc(MARKS[m]["word"])}</span>' for m in ex.get("marks", []))
+
+
+def ref(ex):
+    return f'<span class="ref">{esc(ex["ref"])}</span>' if ex.get("ref") else ""
 
 
 def home_form(kind, ex):
     where = "On home" if kind["home"] else "In the timeline"
     l1, l2 = ex["short"]
     return (f'<div class="home"><p class="caps">{where}</p>'
-            f'<p class="l1">{esc(l1)}</p>'
-            f'<p class="l2">{outlook_pill(ex.get("outlook"))}<span>{esc(l2)}</span></p></div>')
+            f'<p class="l1">{esc(l1)}{ref(ex)}</p>'
+            f'<p class="l2">{outlook_pill(ex.get("outlook"))}{marks(ex)}<span>{esc(l2)}</span></p></div>')
 
 
 def ul(items, cls):
@@ -212,8 +241,7 @@ def part(name, body):
 
 
 def full_form(kind, ex):
-    o = []
-    o.append(f'<div class="full"><p class="caps">One tap in</p><h4>{esc(ex.get("title"))}</h4>')
+    o = [f'<div class="full"><p class="caps">One tap in</p><h4>{esc(ex.get("title"))}</h4>']
     if ex.get("when"):
         o.append(f'<p class="when">{esc(ex["when"])}</p>')
     if ex.get("note"):
@@ -229,12 +257,14 @@ def full_form(kind, ex):
         o.append(part("Established / not yet", body))
     w = ex.get("wording")
     if w:
-        body = (f'<p class="sub">Failed</p><blockquote class="failed">{esc(w["failed"])}</blockquote>'
-                f'<p class="sub">Why</p><p>{esc(w["why"])}</p>'
-                f'<p class="sub">Proposed</p><blockquote class="proposed">{esc(w["proposed"])}</blockquote>'
-                f'<p class="sub">In plain words</p><p>{esc(w["plain"])}</p>'
-                f'<p class="sub">What it costs you</p><p>{esc(w["cost"])}</p>')
-        o.append(part("Where the wording failed", body))
+        o.append(part("Where the wording failed",
+                      f'<p class="sub">Failed</p><blockquote class="failed">{esc(w["failed"])}</blockquote>'
+                      f'<p class="sub">Why</p><p>{esc(w["why"])}</p>'
+                      f'<p class="sub">Proposed</p><blockquote class="proposed">{esc(w["proposed"])}</blockquote>'
+                      f'<p class="sub">In plain words</p><p>{esc(w["plain"])}</p>'
+                      f'<p class="sub">What it costs you</p><p>{esc(w["cost"])}</p>'))
+    if ex.get("challenged"):
+        o.append(part("What was challenged or tried", ul(ex["challenged"], "loose")))
     if ex.get("loose"):
         o.append(part("Loose ends", ul(ex["loose"], "loose")))
     if ex.get("choices"):
@@ -246,14 +276,20 @@ def full_form(kind, ex):
         body = '<div class="choices">' + "".join(rows) + "</div>"
         if ex.get("choices_note"):
             body += f'<p class="cnote">{esc(ex["choices_note"])}</p>'
+        if ex.get("deadline"):
+            body += f'<p class="deadline"><b>Deadline and default:</b> {esc(ex["deadline"])}</p>'
         o.append(part("Your choices, and what each brings", body))
+    if ex.get("sure"):
+        o.append(part("How sure, and what would change it", f"<p>{esc(ex['sure'])}</p>"))
     if ex.get("next"):
         o.append(part("Next", f"<p>{esc(ex['next'])}</p>"))
     if ex.get("heading"):
         o.append(part("Heading", f"<p>{esc(ex['heading'])}</p>"))
-    if ex.get("outlook_line") or ex.get("outlook"):
-        o.append(part("Outlook", f'<div class="outl">{outlook_pill(ex.get("outlook"))}'
+    if ex.get("outlook") or ex.get("marks"):
+        o.append(part("Outlook", f'<div class="outl">{outlook_pill(ex.get("outlook"))}{marks(ex)}'
                                  f'<p>{esc(ex.get("outlook_line", ""))}</p></div>'))
+    if ex.get("took"):
+        o.append(part("What it took", ul(ex["took"], "roll")))
     if ex.get("rollup"):
         o.append(part("Rolled up", ul(ex["rollup"], "roll")))
     if ex.get("codes"):
@@ -267,47 +303,65 @@ def rollup_form(kind, ex):
     return (f'<div class="full"><p class="caps">{esc(ex.get("title", "On its step"))}</p>'
             f'<p class="when">Shown as one line, not a card: {esc(l1)} · {esc(l2)}</p>'
             + part("Rolled up", ul(ex.get("rollup", []), "roll"))
-            + (f'<p class="codes">{esc(ex["codes"])}</p>' if ex.get("codes") else "")
-            + "</div>")
+            + (f'<p class="codes">{esc(ex["codes"])}</p>' if ex.get("codes") else "") + "</div>")
+
+
+TAGS = {"real": '<span class="tag real">Real record</span>',
+        "EXAMPLE": '<span class="tag example">Example</span>',
+        "mixed": '<span class="tag mixed">Real point, wording example</span>'}
 
 
 def kind_block(fam, kind):
     st = STATUS[kind["status"]]
     fm = FORMS[kind["form"]]
-    o = [f'<article class="kind" id="k-{kind["id"]}"><div class="khead">']
-    o.append(f'<h3>{esc(kind["name"])}</h3><p class="what">{esc(kind["what"])}</p>')
-    o.append('<div class="pills">')
+    o = [f'<article class="kind" id="k-{kind["id"]}"><div class="khead">',
+         f'<h3>{esc(kind["name"])}</h3><p class="what">{esc(kind["what"])}</p><div class="pills">']
     if kind["home"]:
         o.append('<span class="pill home">Waits on you · on home</span>')
-    o.append(f'<span class="pill {kind["status"]}">{esc(st["word"])}</span>')
-    o.append(f'<span class="pill">{esc(fm["word"])}</span></div>')
-    names = [PARTS[p]["name"] for p in kind["parts"]]
-    o.append(f'<p class="partsline"><b>Carries:</b> {esc(" · ".join(names))}</p>')
+    o.append(f'<span class="pill {kind["status"]}">{esc(st["word"])}</span><span class="pill">{esc(fm["word"])}</span></div>')
+    o.append(f'<p class="partsline"><b>Carries:</b> {esc(" · ".join(PARTS[p]["name"] for p in kind["parts"]))}</p>')
     if kind.get("skip"):
         o.append('<ul class="skips">' + "".join(
-            f'<li><b>Leaves out {esc(PARTS[p]["name"].lower())}:</b> {esc(why)}</li>'
-            for p, why in kind["skip"].items()) + "</ul>")
+            f'<li><b>Leaves out {esc(PARTS[p]["name"].lower())}:</b> {esc(why)}</li>' for p, why in kind["skip"].items()) + "</ul>")
     o.append('<details class="from"><summary>Where this kind comes from</summary><ul>'
-             + "".join(f"<li>{esc(s)}</li>" for s in kind["from"]) + "</ul></details>")
-    o.append("</div>")
+             + "".join(f"<li>{esc(s)}</li>" for s in kind["from"]) + "</ul></details></div>")
     for ex in kind["examples"]:
-        tag = '<span class="tag real">Real record</span>' if ex["tag"] == "real" else '<span class="tag example">Example</span>'
-        o.append(f'<div class="ex"><div class="exlabel">{tag}<span>{esc(ex["project"])} · {esc(ex["ptype"])}</span></div>')
+        o.append(f'<div class="ex"><div class="exlabel">{TAGS[ex["tag"]]}<span>{esc(ex["project"])} · {esc(ex["ptype"])}</span></div>')
         o.append(home_form(kind, ex))
         o.append(rollup_form(kind, ex) if kind["form"] == "rollup" else full_form(kind, ex))
         o.append("</div>")
     r = kind["records"]
-    o.append(f'<div class="rec-box"><p><b>Record it needs.</b> Exists: {esc(r["has"])}</p>'
-             f'<p>Missing: {esc(r["missing"])}</p></div>')
-    o.append("</article>")
+    o.append(f'<div class="rec-box"><p><b>Record it needs.</b> Exists: {esc(r["has"])}</p><p>Missing: {esc(r["missing"])}</p></div></article>')
     return "".join(o)
 
 
-def page():
+def counts():
     fams = DATA["families"]
     kinds = [k for f in fams for k in f["kinds"]]
     exs = [e for k in kinds for e in k["examples"]]
-    real = sum(1 for e in exs if e["tag"] == "real")
+    return fams, kinds, exs, sum(1 for e in exs if e["tag"] == "real"), sum(1 for e in exs if e["tag"] == "mixed")
+
+
+def check():
+    """The glossary check: no card uses a word the glossary retired; light cards carry no outlook."""
+    errs = []
+    for f in DATA["families"]:
+        for k in f["kinds"]:
+            text = json.dumps(k, ensure_ascii=False)
+            for b in BANNED:
+                if b in text:
+                    errs.append(f"{k['id']}: uses “{b}”")
+            for e in k["examples"]:
+                if k["form"] != "full" and (e.get("outlook") or e.get("outlook_line")):
+                    errs.append(f"{k['id']}: a short card with an outlook")
+                if k["form"] == "full" and not e.get("outlook"):
+                    errs.append(f"{k['id']}: a full card with no outlook")
+    if errs:
+        raise SystemExit("glossary check failed:\n" + "\n".join(errs))
+
+
+def page():
+    fams, kinds, exs, real, mixed = counts()
     o = ["<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">",
          "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">",
          "<title>Event cards</title>",
@@ -317,29 +371,33 @@ def page():
          '<div class="top"><p class="small">The desk · design map · as of ' + esc(DATA["as_of"]) + '</p>',
          f'<h1>{esc(DATA["title"])}</h1>',
          f'<p class="lede">Every kind of event the desk shows or would show, and what its card would read like: '
-         f'{len(kinds)} kinds in {len(fams)} families, {len(exs)} worked examples ({real} from real records, '
-         f'{len(exs) - real} marked Example). Each card carries only the parts that apply; what it leaves out, and why, is said above it. '
-         'The home form is two lines; one tap opens the full card.</p>',
-         f'<p class="small">{esc(DATA["why"])}</p></div>']
-    o.append('<div class="legend">')
-    o.append('<div class="box"><h2>The parts of a card</h2><dl>' + "".join(
+         f'{len(kinds)} kinds in {len(fams)} families, {len(exs)} worked examples ({real} from real records, {mixed} a real point with example wording, '
+         f'{len(exs) - real - mixed} marked Example). Each card carries only the parts that apply; what it leaves out, and why, is said above it. '
+         'The home form is two lines; one tap opens the full card. Revised after an independent gap review: see README.md.</p>',
+         f'<p class="small">{esc(DATA["why"])}</p></div><div class="legend">']
+    o.append('<div class="box" id="legend-parts"><h2>The parts of a card</h2><dl>' + "".join(
         f'<dt>{esc(p["name"])}</dt><dd>{esc(p["says"])}</dd>' for p in DATA["parts"]) + "</dl></div>")
-    o.append('<div class="box"><h2>The outlook, in three kinds</h2><dl>' + "".join(
-        f'<dt>{outlook_pill(x["id"])}</dt><dd>{esc(x["says"])}</dd>' for x in DATA["outlooks"])
-        + '<dt>' + outlook_pill(None) + '</dt><dd>Commits, check runs, helpers and session lines carry no outlook: they roll up into the step they serve.</dd></dl></div>')
-    o.append('<div class="box"><h2>Marks on each kind</h2><dl>'
+    o.append('<div class="box" id="legend-outlook"><h2>The outlook, in five kinds</h2><dl>' + "".join(
+        f'<dt>{outlook_pill(x["id"])}</dt><dd>{esc(x["says"])}</dd>' for x in DATA["outlooks"]) + "</dl>"
+        '<div class="colours"><span>The colour for Rethinking is yours to choose.</span></div>'
+        f'<div class="colours"><span>Neutral, used on the cards:</span>{outlook_pill("re")}<span>Soft red:</span>{outlook_pill("re", red=True)}</div>'
+        '<h2 style="margin-top:14px">Marks, separate from the outlook</h2><dl>'
+        + "".join(f'<dt><span class="mk {m["id"]}">{esc(m["word"])}</span></dt><dd>{esc(m["says"])}</dd>' for m in DATA["marks"])
+        + "</dl><p class=\"cnote\">Short and rolled-up cards carry no outlook.</p></div>")
+    o.append('<div class="box" id="legend-marks"><h2>Marks on each kind</h2><dl>'
              '<dt><span class="pill home">Waits on you</span></dt><dd>Shown on home, first, until you act.</dd>'
              + "".join(f'<dt><span class="pill {s["id"]}">{esc(s["word"])}</span></dt><dd>{esc(s["says"])}</dd>' for s in DATA["statuses"])
              + "".join(f'<dt><span class="pill">{esc(f["word"])}</span></dt><dd>{esc(f["says"])}</dd>' for f in DATA["forms"])
              + '<dt><span class="tag real">Real record</span></dt><dd>Written from these projects\' records.</dd>'
-             '<dt><span class="tag example">Example</span></dt><dd>Written without a record, to show the card.</dd>'
-             "</dl></div></div>")
-    o.append('<nav class="index" aria-label="Families">' + "".join(
+             '<dt><span class="tag mixed">Real point</span></dt><dd>A real record, with wording written as an example.</dd>'
+             '<dt><span class="tag example">Example</span></dt><dd>Written without a record, to show the card.</dd></dl></div></div>')
+    o.append('<div class="box" id="glossary"><h2>Glossary: one word per thing</h2><div class="gloss">' + "".join(
+        f'<div><b>{esc(t)}</b><span>{esc(m)}</span>{f"<i>{esc(n)}</i>" if n else ""}</div>' for t, m, n in DATA["glossary"]) + "</div></div>")
+    o.append('<nav class="index" aria-label="Families" style="margin-top:24px">' + "".join(
         f'<a class="chip" href="#f-{f["id"]}">{esc(f["name"])} <b>{len(f["kinds"])}</b></a>' for f in fams) + "</nav>")
     for f in fams:
         o.append(f'<section class="family" id="f-{f["id"]}"><h2>{esc(f["name"])}</h2><p>{esc(f["intro"])}</p><div class="grid">')
-        for k in f["kinds"]:
-            o.append(kind_block(f, k))
+        o.extend(kind_block(f, k) for k in f["kinds"])
         o.append("</div></section>")
     o.append('<footer>Plain words first; codes after, small and grey. Records only: a field no record holds reads “not recorded”. '
              'Data: docs/design/cards/source/cards.json; this page and README.md are written by source/page.py. '
@@ -348,67 +406,59 @@ def page():
     return "".join(o)
 
 
+def lc(s):
+    return s[0].lower() + s[1:].rstrip(".")
+
+
 def readme():
-    fams = DATA["families"]
-    kinds = [k for f in fams for k in f["kinds"]]
-    exs = [e for k in kinds for e in k["examples"]]
-    real = sum(1 for e in exs if e["tag"] == "real")
+    fams, kinds, exs, real, mixed = counts()
     L = ["# Event cards: a map of every kind of event, and what its card reads like", "",
          "*Written by `source/page.py` from `source/cards.json`; do not edit by hand. "
-         f"As of {DATA['as_of']}. A design map for the owner's round 9, answer 10 (decisions/questions/P-005-design-round-9.md); "
-         "nothing here is built into the desk, and no spec, status, governance or pipeline file is touched.*", "",
-         f"{len(kinds)} kinds in {len(fams)} families; {len(exs)} worked examples, {real} from real records and {len(exs) - real} marked EXAMPLE. "
-         "Open `index.html` to see each card as the desk would show it: the two-line home form above the full one-tap form.", "",
-         "## The shape of a card", ""]
-    for p in DATA["parts"]:
-        L.append(f"- **{p['name']}**: {p['says']}")
-    L += ["", "Outlook kinds: " + "; ".join(f"**{o['word']}**, {o['says'][0].lower() + o['says'][1:].rstrip('.')}" for o in DATA["outlooks"]), "",
-          "Marks: " + "; ".join(f"**{s['word']}**, {s['says'][0].lower() + s['says'][1:].rstrip('.')}" for s in DATA["statuses"]) + "; "
-          + "; ".join(f"**{f['word']}**, {f['says'][0].lower() + f['says'][1:].rstrip('.')}" for f in DATA["forms"]), "",
-          "## What the brief asked for, and where it is", ""]
-    names = {k["id"]: k["name"] for f in fams for k in f["kinds"]}
-    for asked, ids in DATA.get("asked", []):
-        L.append(f"- {asked}: " + "; ".join(names[i] for i in ids))
-    L += ["", "## Index", "",
-          "| Family | Kind | Mark | Form | On home | Carries | Examples | Record exists | Record missing |",
-          "|---|---|---|---|---|---|---|---|---|"]
+         f"As of {DATA['as_of']}. A design map for the owner's round 9, answer 10 (decisions/questions/P-005-design-round-9.md), "
+         "revised after the independent gap review (REVIEW-gaps.md, which this map does not edit). Nothing here is built into the desk, "
+         "and no spec, status, governance or pipeline file is touched.*", "",
+         f"{len(kinds)} kinds in {len(fams)} families; {len(exs)} worked examples: {real} from real records, {mixed} a real point with example wording, "
+         f"{len(exs) - real - mixed} marked EXAMPLE. Open `index.html` to see each card as the desk would show it: the two-line home form above the full one-tap form.", "",
+         "## What changed after the gap review", "",
+         "| Finding | Status | What was done |", "|---|---|---|"]
+    for n, st, what in DATA.get("review_changes", []):
+        L.append(f"| {n} | {st} | {what} |")
+    L += ["", "## The shape of a card", ""]
+    L += [f"- **{p['name']}**: {p['says']}" for p in DATA["parts"]]
+    L += ["", "Outlooks (about the idea and the deliverable only): " + "; ".join(f"**{o['word']}**, {lc(o['says'])}" for o in DATA["outlooks"]) + ". "
+          "Rethinking is drawn neutral on the cards; the legend shows it neutral and soft red side by side for the owner to choose.", "",
+          "Marks, separate from the outlook: " + "; ".join(f"**{m['word']}**, {lc(m['says'])}" for m in DATA["marks"]) + ".", "",
+          "Kind marks: " + "; ".join(f"**{s['word']}**, {lc(s['says'])}" for s in DATA["statuses"]) + "; "
+          + "; ".join(f"**{f['word']}**, {lc(f['says'])}" for f in DATA["forms"]) + ".", "",
+          "## Glossary", ""]
+    L += [f"- **{t}**: {m}" + (f" ({n})" if n else "") for t, m, n in DATA["glossary"]]
+    L += ["", "## What the brief asked for, and where it is", ""]
+    names = {k["id"]: k["name"] for k in kinds}
+    L += [f"- {a}: " + "; ".join(names[i] for i in ids) for a, ids in DATA.get("asked", [])]
+    L += ["", "## Coverage", "",
+          "| Family | Kind | Mark | Form | On home | Carries | Examples | Record exists | Record missing |", "|---|---|---|---|---|---|---|---|---|"]
     for f in fams:
         for k in f["kinds"]:
-            exl = ", ".join(("real: " if e["tag"] == "real" else "EXAMPLE: ") + e["project"] for e in k["examples"])
-            L.append("| " + " | ".join([
-                f["name"], k["name"], STATUS[k["status"]]["word"], FORMS[k["form"]]["word"],
-                "yes" if k["home"] else "no",
-                ", ".join(PARTS[p]["name"] for p in k["parts"]), exl,
-                k["records"]["has"], k["records"]["missing"]]).replace("\n", " ") + " |")
+            exl = ", ".join({"real": "real: ", "EXAMPLE": "EXAMPLE: ", "mixed": "real point, EXAMPLE wording: "}[e["tag"]] + e["project"] for e in k["examples"])
+            cells = [f["name"], k["name"], STATUS[k["status"]]["word"], FORMS[k["form"]]["word"], "yes" if k["home"] else "no",
+                     ", ".join(PARTS[p]["name"] for p in k["parts"]), exl, k["records"]["has"], k["records"]["missing"]]
+            L.append("| " + " | ".join(c.replace("|", "\\|").replace("\n", " ") for c in cells) + " |")
     L += ["", "## Not in the model yet", ""]
-    for f in fams:
-        for k in f["kinds"]:
-            if k["status"] == "notyet":
-                L.append(f"- {k['name']} ({f['name']}): {k['records']['missing']}")
+    L += [f"- {k['name']} ({f['name']}): {k['records']['missing']}" for f in fams for k in f["kinds"] if k["status"] == "notyet"]
     L += ["", "## Kinds outside the model's own steps", ""]
-    for f in fams:
-        for k in f["kinds"]:
-            if k["status"] in ("records", "product"):
-                L.append(f"- {k['name']}: {STATUS[k['status']]['word'].lower()} ({'; '.join(k['from'])})")
-    L += ["", "## Across kinds of project", "",
-          "Examples from projects other than software, to show the same card works anywhere:", ""]
-    for f in fams:
-        for k in f["kinds"]:
-            for e in k["examples"]:
-                if not e["ptype"].startswith("software") and e["ptype"] not in ("rules and tools",):
-                    L.append(f"- {k['name']}: {e['project']} ({e['ptype']}; {'real' if e['tag'] == 'real' else 'EXAMPLE'})")
+    L += [f"- {k['name']}: {STATUS[k['status']]['word'].lower()} ({'; '.join(k['from'])})" for f in fams for k in f["kinds"] if k["status"] in ("records", "product")]
+    L += ["", "## Across kinds of project", "", "Examples from projects other than software:", ""]
+    L += [f"- {k['name']}: {e['project']} ({e['ptype']}; {'real' if e['tag'] == 'real' else 'EXAMPLE'})"
+          for f in fams for k in f["kinds"] for e in k["examples"] if not e["ptype"].startswith("software") and e["ptype"] != "rules and tools"]
     L += ["", "## Where each kind comes from", ""]
     for f in fams:
-        L.append(f"### {f['name']}")
-        L.append("")
-        for k in f["kinds"]:
-            L.append(f"- **{k['name']}**: " + "; ".join(k["from"]))
-        L.append("")
-    L += ["## Rebuild", "", "`python3 docs/design/cards/source/page.py` writes `index.html` and this README.", ""]
+        L += [f"### {f['name']}", ""] + [f"- **{k['name']}**: " + "; ".join(k["from"]) for k in f["kinds"]] + [""]
+    L += ["## Rebuild", "", "`python3 docs/design/cards/source/page.py` checks the cards against the glossary, then writes `index.html` and this README.", ""]
     return "\n".join(L)
 
 
 if __name__ == "__main__":
+    check()
     (OUT / "index.html").write_text(page(), encoding="utf-8")
     (OUT / "README.md").write_text(readme(), encoding="utf-8")
     print("wrote", OUT / "index.html", "and", OUT / "README.md")

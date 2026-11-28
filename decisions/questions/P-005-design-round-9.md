@@ -101,3 +101,8 @@ Now can you take every event, make a map of what the cards might read like so I 
 Not every card needs to be the same, if something isn't relevant it doesn't need to be recorded for the sake of recording. I just want to make sure every card has the full version of the "black box decoded" in plain English enough to really understand what's happening across any type of project"
 
 Read by the Chief of Staff as: the stop-card walk-through (failed wording, proposed wording, loose ends, outlook) is the kind of output wanted for every event. Next: a map of every kind of event the desk shows, with what its card would read like, in plain words, each carrying only the parts that apply, across any type of project; then a review of the map for gaps by a separate reviewer on the model the owner named; gaps reported back. The real records behind the example are not the point.
+
+Shown live: https://claude.ai/artifact/8TzLB8MSo32N172Lnm3ixD (docs/design/cards/): 72 kinds in 12 families, each with its home form and its full form, 61 examples from records and 19 marked EXAMPLE; then the gap review, recorded verbatim in docs/design/cards/REVIEW-gaps.md. Asked in chat: whether to fix everything the review found; add three optional parts (how sure and what would change it, what was challenged or tried, what it took); widen the outlooks to five (on plan, plan adjusted, rethinking, ended, can't say yet) with lateness and process faults as a separate mark and no outlook on small cards; and whether rethinking stays soft red or turns neutral.
+11. "Yes proceed"
+
+Read by the Chief of Staff as: all three approved. The colour of rethinking was not answered: the next version shows both in its legend for the owner to choose.

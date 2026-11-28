@@ -108,3 +108,8 @@ Shown live: https://claude.ai/artifact/8TzLB8MSo32N172Lnm3ixD (docs/design/cards
 Read by the Chief of Staff as: all three approved. The colour of rethinking was not answered: the next version shows both in its legend for the owner to choose.
 
 Carried out (answer 11): the card map revised (docs/design/cards/, version 2 of https://claude.ai/artifact/8TzLB8MSo32N172Lnm3ixD): every gap-review finding checked against the records (none found wrong) and applied; 98 kinds in 13 families, 108 examples (69 real, 1 a real point with example wording, 38 EXAMPLE); the three optional parts filled only from records; five outlooks (On plan, Plan adjusted, Rethinking, Ended, Can't say yet) with Late, Process fault and Steps waived as separate marks; no outlook on short cards; plain words first; a glossary the page's builder enforces. Rethinking drawn neutral, with soft red beside it in the legend for the owner to choose. The map's README lists what changed finding by finding.
+
+Asked in chat, after version 2 of the card map: which colour for Rethinking (neutral grey or soft red), and whether to add the missing records to the request for the building session as items 21 onward.
+12. "Yes perfect, please record it for the building session and additionally begin building the full mockup"
+
+Read by the Chief of Staff as: the card map is approved; its record gaps go to docs/design/requests/2026-11-26-timeline-records.md as items 21 onward; the mockup is now built with these cards throughout (the library first, then the next version as a layer over v50). The colour of Rethinking is not answered; it stays neutral, as drawn, until the owner says otherwise.

@@ -3,7 +3,7 @@
 *Written by the Chief of Staff's design session (session_01QBwHGLabYiZK6jrjfzcfBm) on 26 November 2026, for the session that owns the pipeline, the records and the operating model. The design session changes no spec, status, governance or pipeline file. This note lists what the timeline mockups (v17 to v36) draw from records that do not exist yet, so the building session can decide how, and whether, to keep them. It sits beside docs/design/requests/2026-11-15-agent-action-records.md (each agent's actions in plain English), which still stands.*
 
 ## What this means for the owner
-The timeline you have ruled on draws some things the records do not hold yet. In the mockups they are examples, marked so. For the desk to show them for real, the pipeline has to start keeping ten kinds of record (sixteen with the plain-words and session items added on 27 November). Some need nothing more than a field filled in. Others are new: an answer you give from the desk, the run under way right now, and when you last looked. Each item below says what it is, where the design uses it, what exists today and what is missing. Nothing here is decided until the building session takes it up and puts any ruling it needs to you.
+The timeline you have ruled on draws some things the records do not hold yet. In the mockups they are examples, marked so. For the desk to show them for real, the pipeline has to start keeping ten kinds of record (sixteen with the plain-words and session items added on 27 November; thirty with the round 9 items, 18 to 30, the largest being item 21: every card in plain words). Some need nothing more than a field filled in. Others are new: an answer you give from the desk, the run under way right now, and when you last looked. Each item below says what it is, where the design uses it, what exists today and what is missing. Nothing here is decided until the building session takes it up and puts any ruling it needs to you.
 
 ## The records
 
@@ -89,6 +89,47 @@ The timeline you have ruled on draws some things the records do not hold yet. In
 20. **When the desk last read each project, and why it could not.**
     - Used for: "Checking…" and "Can't read since …" (round 9, answer 6), with Try again.
     - Today: no record keeps a read's time or its failure.
+
+21. **Each step's card in plain words: the idea, what is established, what is next, where it heads, and an outlook.** *(added 28 November, round 9, answers 7 to 12)*
+    - Used for: every card on the desk (docs/design/cards/, the card map the owner approved: "Yes perfect"): the idea the step serves; what it established and what it left open; what happens next; where the project is heading; and one outlook of five (On plan, Plan adjusted, Rethinking, Ended, Can't say yet), with Late, Process fault and Steps waived as separate marks. The owner: "What I'm trying to solve with all of this is to open the black box that is all of my AI subagents."
+    - Today: these exist only as prose, where at all (gate cases, the Chief of Staff's notes, reviews); no record holds them as fields, and no step writes an outlook.
+    - Proposed: the agent that finishes a step writes these lines in its record; the Chief of Staff checks them at each session's end. An outlook may only repeat what the record establishes, with its qualifiers.
+
+22. **The wording that failed, the wording proposed, what it means and what it costs.**
+    - Used for: any card where work failed on its words (a spec review, a source check, a memo, a stop card): the failed wording quoted, why it failed in plain words, the wording proposed, and what the change costs the owner (round 9, answer 9; the card map's stop card and Model-Lab's Q-017 source check).
+    - Today: in review and notes prose only; the reviews of S-011 and S-012 sit on the project's working branch.
+
+23. **What each choice brings, and what it asks of or risks for the owner.** *(extends item 13)*
+    - Used for: every card with choices (round 9, answer 7: "What it doesn't really show or say is what approving it really yields?").
+    - Today: a card's Options give the mechanics only ("back to the Definer (stage 3), rounds reset"); costs and risks to the owner survive only in the notes (the P-004 question's iCloud Backup risk).
+
+24. **How sure the recommender is, and what would change it.**
+    - Used for: any card with a recommendation. The operating model's decision card already asks for it (§2, "with confidence and what would change it").
+    - Today: written on few cards (the P-004 question: "medium"); most carry none.
+
+25. **What was challenged or tried: disagreements between agents, rounds, and routes dropped.**
+    - Used for: cards where agents disagreed or work took several rounds (P-003's close: Triage recommended a fourth round from a partial set of files; the Chief of Staff disagreed).
+    - Today: in notes and Triage returns as prose; critique digests are not read by the desk.
+
+26. **What a step took: sessions, rounds, time, and cost.**
+    - Used for: "What it took" on any card (P-003: 9 days, 71 AI sessions, 16 cards to the owner).
+    - Today: sessions and times can be worked out from dispatch-log/; cost is not recorded anywhere (see items 9 and 10).
+
+27. **The records the desk can't read because they sit on working branches.**
+    - Used for: the Critic's view of a gate, Triage's return, spec reviews, and P-004's reason for failing its readiness check.
+    - Today: these sit on item/P-xxx branches; the desk reads main. P-004's readiness-fail reason (reviews/P-004/_critic-dor.md) is not on main at all.
+
+28. **Steps that happen but have no record of their own.**
+    - Used for: cards in the card map marked "not recorded": a product going live; the join-up review done; a milestone started, moved, added or dropped; a session's handover needed; a standing permission added or ended; a rollback; an incident; a record corrected; work paused at the usage limit; a stop from the session budget; work that traces to no target; a question's deadline, its default and its withdrawal; which route returning work took; the card fix's build outside the pipeline (P-003).
+    - Today: none is recorded as an event; some are rules with no record yet (usage limit, budget stop), some are in prose only.
+
+29. **Records that exist but do not join their step.**
+    - Used for: milestones and research shown against what they serve.
+    - Today: the timeline reads Discovery-3 as not reached although its records exist (gate case 2, appendix); Q-028 names no milestone.
+
+30. **The weekly value report and the log of when the timeline was open.**
+    - Used for: the weekly value check card and a missed target (P-005 §6, V7 to V9).
+    - Today: no weekly value report has been filed, and V8's device log is not kept.
 
 ## Open for the building session to settle
 - Which of these the pipeline should keep, and where each lives so the desk can read it.

@@ -1,0 +1,182 @@
+<title>Desk Workflows</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one reading column; three route cards; a diagram of how work passes between routes; the order as a numbered sequence; the asks last. */
+:root{
+  --ground:#f6f7fa; --surface:#ffffff; --ink:#1b1f27; --ink2:#5a6170; --line:#dfe2ea;
+  --blue:#2f6fe0; --blue-wash:#e8f0fd;
+  --green:#2e8b57; --green-wash:#e6f4ec; --yellow:#a87400; --yellow-wash:#fbf1da; --red:#c2443b; --red-wash:#fbe9e7;
+  --display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif; --text:"Inter",ui-sans-serif,system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ground:#12151b; --surface:#1b1f27; --ink:#e8eaf0; --ink2:#a3a9b7; --line:#2c323d;
+  --blue:#7aa7ff; --blue-wash:#1d2a44; --green:#6cc496; --green-wash:#18302a; --yellow:#e3b552; --yellow-wash:#33291a; --red:#f08a80; --red-wash:#3a1f1d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ground:#12151b; --surface:#1b1f27; --ink:#e8eaf0; --ink2:#a3a9b7; --line:#2c323d;
+  --blue:#7aa7ff; --blue-wash:#1d2a44; --green:#6cc496; --green-wash:#18302a; --yellow:#e3b552; --yellow-wash:#33291a; --red:#f08a80; --red-wash:#3a1f1d; color-scheme:dark}
+body{background:var(--ground);color:var(--ink);font-family:var(--text);font-size:16px;line-height:1.55}
+.wrap{max-width:44rem;margin:0 auto;padding-block:2rem 4rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:2.25rem}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:2rem;font-weight:600}
+h2{font-size:1.35rem;font-weight:600}
+h3{font-size:1.05rem;font-weight:600}
+p{margin:0}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);font-weight:600}
+.lead{font-size:1.06rem}
+section{display:grid;gap:1rem}
+.note{color:var(--ink2);font-size:.92rem}
+.routes{display:grid;gap:.9rem}
+.route{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;display:grid;gap:.6rem}
+.route dl{display:grid;grid-template-columns:7.5rem 1fr;gap:.35rem .8rem;margin:0;font-size:.94rem}
+.route dt{color:var(--ink2)}
+.route dd{margin:0;min-width:0}
+.tag{display:inline-block;font-size:.75rem;font-weight:600;padding:.12rem .5rem;border-radius:999px}
+.t-paused{background:var(--yellow-wash);color:var(--yellow)}
+.t-ok{background:var(--green-wash);color:var(--green)}
+.t-wait{background:var(--blue-wash);color:var(--blue)}
+.diagram{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.75rem}
+.diagram svg{display:block;width:100%;min-width:320px;height:auto}
+.diagram text{font-family:var(--text);fill:var(--ink)}
+.diagram .sub{fill:var(--ink2);font-size:11px}
+.diagram .box{fill:var(--ground);stroke:var(--line);stroke-width:1.5}
+.diagram .box.desk{stroke:var(--blue);stroke-width:2}
+.diagram .arrow{stroke:var(--ink2);stroke-width:1.5;fill:none}
+.diagram .head{fill:var(--ink2)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+.tbl{overflow-x:auto}
+th,td{text-align:left;vertical-align:top;padding:.55rem .6rem;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--ink2);font-size:.8rem;letter-spacing:.04em;text-transform:uppercase}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:.75rem;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:2rem 1fr;gap:.75rem;align-items:start}
+ol.steps li::before{content:counter(s);font-family:var(--display);font-weight:600;width:2rem;height:2rem;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+ol.steps li.now::before{background:var(--blue);color:var(--surface);border-color:var(--blue)}
+ol.steps li > div{display:grid;gap:.25rem;min-width:0}
+.asks{display:grid;gap:.75rem}
+.ask{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.9rem 1.1rem;display:grid;gap:.35rem}
+.ask .rec{color:var(--blue);font-weight:600;font-size:.9rem}
+code{font-size:.85em;background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:0 .3em}
+@media (max-width:420px){.route dl{grid-template-columns:1fr}.route dt{margin-top:.3rem}}
+</style>
+
+<div class="wrap">
+<header style="display:grid;gap:.6rem">
+  <p class="eyebrow">Service-Desk · 29 November 2026 · ruled: "Go with your recommendation"</p>
+  <h1>How the desk's work flows from here</h1>
+  <p class="lead">Nothing has been built or changed by this page. The design work and the building work are now one line, waiting in one pull request for the Reviewer and then for your merge. From here, every change takes one of three routes: <strong>the operating model</strong> (what every AI agent records and how it works), <strong>the desk</strong> (what the desk reads and shows), and <strong>the design</strong> (how it looks and reads). Each route has one place, one writer and one check. The main change from how things ran before: the design's record asks become the timeline's first milestone, so the model changes and the desk build move as one piece of work instead of two in parallel. You have five things to decide at the end. None of them is irreversible.</p>
+</header>
+
+<section>
+  <h2>The three routes</h2>
+  <div class="routes">
+    <article class="route">
+      <h3>1 · The operating model</h3>
+      <p>What every AI agent records, and how the team works, in every project.</p>
+      <dl>
+        <dt>Where</dt><dd>The operating model's own repository (now at version 3.7.4).</dd>
+        <dt>Who writes</dt><dd>Its scheduler writes the model's text and template; its tools builder writes the checks.</dd>
+        <dt>Its check</dt><dd>Your ruling, as a ledger entry, and its Reviewer.</dd>
+        <dt>Ships as</dt><dd>A version, the next being 3.8.</dd>
+        <dt>Reaches the desk</dt><dd>The desk takes the version by a ledger entry of its own, as it took 3.7.3 (L-0052). Model-Lab and portfolio take it after the desk.</dd>
+      </dl>
+    </article>
+    <article class="route">
+      <h3>2 · The desk</h3>
+      <p>What the desk reads from the records and shows you.</p>
+      <dl>
+        <dt>Where</dt><dd>Service-Desk, through its pipeline.</dd>
+        <dt>Who writes</dt><dd>The spec writer, then the test writer, then the builder; the reviewer and the design reviewer check the work; you rule at each gate.</dd>
+        <dt>Vehicle</dt><dd>The timeline project (P-005). <span class="tag t-paused">Paused</span> at your word, just before the Critic's check of its spec, S-013.</dd>
+        <dt>Small faults</dt><dd>The quick route the card fix used (P-003), each by your ruling.</dd>
+      </dl>
+    </article>
+    <article class="route">
+      <h3>3 · The design</h3>
+      <p>How the desk looks and reads, card by card.</p>
+      <dl>
+        <dt>Where</dt><dd>The design folder: the element library first, then a mockup layer over the last.</dd>
+        <dt>Who writes</dt><dd>The Chief of Staff, with helpers who build; you answer each choice from pictures.</dd>
+        <dt>When</dt><dd>Only when you or the build raise something.</dd>
+        <dt>Feeds</dt><dd>The desk (what the page must look like) and the model (what must be recorded).</dd>
+      </dl>
+    </article>
+  </div>
+  <p class="note">One Chief of Staff session line carries all three, by your ruling today. Within it, each piece of work goes to the helper whose part it is.</p>
+</section>
+
+<section>
+  <h2>How work passes between them</h2>
+  <div class="diagram" role="img" aria-label="The design sends the look to the desk and the record asks to the model. The model sends new versions to the desk. The desk sends lessons back to the model.">
+    <svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <rect class="box" x="110" y="12" width="140" height="56" rx="12"/>
+      <text x="180" y="36" text-anchor="middle" font-weight="600" font-size="14">The design</text>
+      <text class="sub" x="180" y="54" text-anchor="middle">library, then mockup</text>
+      <rect class="box" x="12" y="214" width="140" height="62" rx="12"/>
+      <text x="82" y="240" text-anchor="middle" font-weight="600" font-size="14">The operating model</text>
+      <text class="sub" x="82" y="258" text-anchor="middle">versions: 3.8 next</text>
+      <rect class="box desk" x="208" y="214" width="140" height="62" rx="12"/>
+      <text x="278" y="240" text-anchor="middle" font-weight="600" font-size="14">The desk</text>
+      <text class="sub" x="278" y="258" text-anchor="middle">pipeline · P-005</text>
+      <path class="arrow" d="M150,70 L90,210" marker-end="url(#ah)"/>
+      <text class="sub" x="60" y="128">record asks</text>
+      <text class="sub" x="60" y="142">(what to keep)</text>
+      <path class="arrow" d="M210,70 L270,210" marker-end="url(#ah)"/>
+      <text class="sub" x="252" y="128">the look</text>
+      <text class="sub" x="252" y="142">(what to build to)</text>
+      <path class="arrow" d="M156,236 L204,236" marker-end="url(#ah)"/>
+      <text class="sub" x="180" y="226" text-anchor="middle">version</text>
+      <path class="arrow" d="M204,262 L156,262" marker-end="url(#ah)"/>
+      <text class="sub" x="180" y="290" text-anchor="middle">lessons</text>
+    </svg>
+  </div>
+</section>
+
+<section>
+  <h2>Where a change goes</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>When you want</th><th>It goes</th></tr></thead>
+    <tbody>
+      <tr><td>The agents to record something new</td><td>The operating model</td></tr>
+      <tr><td>The desk to show something that is already recorded</td><td>The desk</td></tr>
+      <tr><td>The desk to show something that is not recorded yet</td><td>Both: the model first. Until then the desk shows "not recorded" in its place, which the timeline's spec already requires (S-013, AC1)</td></tr>
+      <tr><td>Something to look or read differently</td><td>The design, then the desk</td></tr>
+      <tr><td>A fault in the desk fixed</td><td>The desk, by the quick route if you rule it small</td></tr>
+      <tr><td>A lesson from any project</td><td>The operating model's lessons file, as the card fix's went (LL-055 to LL-058)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>On the operating model's list</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Item</th><th>Where it stands</th></tr></thead>
+    <tbody>
+      <tr><td>A prefilled link whenever a session asks you to commit a file</td><td><span class="tag t-ok">Merged</span> Version 3.7.5 (L-0161), and in the desk's own rules (L-0060). Your verdict on it is still to be recorded.</td></tr>
+      <tr><td>Fix the sandbox test that fails on GitHub's machines (it checks that a sealed-off run cannot write outside its folder or reach the network)</td><td><span class="tag t-wait">To do</span> It fails on every run of the model's main branch, before and after 3.7.5, and passes when run here, so the check is red on everything. A tooling fix for the model's tools builder, through a spec of its own. You asked for it to be on this list on 29 November.</td></tr>
+      <tr><td>The design's record asks that need the model</td><td><span class="tag t-wait">To do</span> Sorted in step 3 below, then sent in batches as version 3.8.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>The order from here, as you ruled it</h2>
+  <ol class="steps">
+    <li><div><h3>One line, and this session ends</h3><p>The combine (#474) and the commit-link rule (#475, and the model's #62) are merged. The records-only pull request for #62's verdicts (#63) is yours to merge. <span class="tag t-ok">Done but #63</span></p></div></li>
+    <li class="now"><div><h3>The outside review, your phone look, and the sort</h3><p>Next session, first half. A fresh reviewer walks v55 end to end while you look at it on your phone. The design's 44 record asks are sorted into model, desk or both, folding in what the review finds. That sort is the timeline's first milestone (M6). <span class="tag t-wait">Next</span></p></div></li>
+    <li><div><h3>The design frozen as the reference</h3><p>The library at version 70 and mockup v55, plus any blocker the review finds, become what the build follows. After this the design changes only for blockers, not for polish.</p></div></li>
+    <li><div><h3>Two lines side by side</h3><p>In the desk: S-013 is rewritten to the frozen design and the sort, then goes to the Critic. In the operating model: version 3.8, batch 1 only, the records the first milestones need (plain titles and outcomes, sessions and handovers, the plan ahead), with the sandbox-test fix.</p></div></li>
+    <li><div><h3>The build</h3><p>The desk takes 3.8; the timeline builds M7 (everything on one timeline), then M8 (what needs you, first). Later 3.8 batches fill the remaining "not recorded" places.</p></div></li>
+  </ol>
+  <p class="note">To avoid: more design rounds before the sort, and building before 3.8's first batch.</p>
+</section>
+
+<section>
+  <h2>Your five decisions</h2>
+  <div class="asks">
+    <div class="ask"><h3>Ruled: yes to all five, with the order above</h3><p>Your words: "What would you reccomend as the most optimal path?", then "Go with your recommendation, write the handoff". Decision 5 is narrowed: the review happens now, and only its blockers come back into the design.</p></div>
+  </div>
+</section>
+
+<p class="note">Sources: your ruling (decisions/questions/P-005-workflows-plan.md); the combine's ruling (decisions/questions/P-005-combine-design.md, L-0059); the timeline's plan (docs/projects/P-005.md §3); its spec S-013 and status (on the timeline's working branch and status/P-005.toml); the three record asks (docs/design/requests/); the operating model's repository (version 3.7.4, its lessons LL-055 to LL-058); L-0052 for how the desk takes a version.</p>
+</div>

@@ -918,7 +918,6 @@ HOME = f'''<div class="dk-stage phone">
   <div class="dk-status">9:41</div>
   <div class="dk-topbar"><span></span>{capsule(2)}</div>
   <div style="padding:32px 16px 0"><h1 class="dk-title">Timeline</h1></div>
-  <div style="padding:19px 16px 0"><label class="dk-search">{ic("magnifying-glass", "bold")}<input placeholder="Search the desk" aria-label="Search"></label></div>
   <div style="display:flex;gap:8px;padding:16px 0 0 16px;overflow:hidden">''' + "".join(f'<div class="dk-doc"><div class="t">{t}</div><div class="pg">' + '<span></span>' * 9 + '</div></div>' for t in ("Handoff 11", "S-011 spec", "Craft audit")) + f'''</div>
   <div style="padding:12px 16px 0"><div class="dk-list">{row("tray", "Stop card 5 for S-011")}{row("flag", "Answer the colour question")}</div></div>
   <div style="padding:12px 16px 0"><h2 class="dk-head"><span>Projects</span>{ic("caret-right", "bold", "chev")}<span class="grow"></span>{ic("dots-three", "bold", "more")}</h2></div>
@@ -1144,7 +1143,7 @@ Who is at work now, and on what. Chosen on 26 November 2026 (round 8, answers 10
 - Records: the Chief of Staff's session lines (sessions/chief-of-staff/, start and what it set out to do, helpers); dispatch-log/ (the pipeline's last dispatch). Whether a pipeline run is under way right now is not on record: the desk would read GitHub's run status (docs/design/requests/2026-11-26-timeline-records.md).
 """)
 comp("NewMark", "Desk", 150, '<div class="dk-stage col" style="max-width:393px"><div style="font:600 12px/16px var(--font-sans);color:var(--text-2)"><span class="dk-dot"></span>2.2.2.9</div>'
-  + '<div style="font:400 13px/17px var(--font-sans);color:var(--text-2)">Design · 3 of 8 milestones reached · <span style="color:var(--accent-text);font-weight:600">9 new</span></div>'
+  + '<div style="font:400 13px/17px var(--font-sans);color:var(--text-2)">1 of 7 milestones reached · 1 thing waits on you<br><span style="color:var(--accent-text);font-weight:600">7 new since you looked</span></div>'
   + '<p class="dk-note">A blue dot before the number of each row new since you last looked, and the count on the phase heading.</p></div>',
  """# NewMark
 
@@ -1248,14 +1247,14 @@ A quick filter for the branch map, a small glass button in the map card's top co
 - **What is left out** goes faint on the map (14%) and quiet in the list (32%); the pointer, the arrow and the landing carry on.
 - Lane names beside the button step left to keep clear of it; the right gate's caption steps down.
 """, PRESS)
-comp("HomeHeader", "Headings", 300, '<div class="dk-stage col phone" style="height:300px"><div class="dk-hh"><div class="bar"><div class="dk-capsule glass"><button aria-label="Search">' + ic("magnifying-glass", "bold") + '</button><button aria-label="New since you last looked: 8">' + ic("bell", "fill") + '</button><button aria-label="More">' + MORE + '</button></div></div>'
+comp("HomeHeader", "Headings", 300, '<div class="dk-stage col phone" style="height:300px"><div class="dk-hh"><div class="bar"><div class="dk-capsule glass"><button aria-label="New since you last looked: 8">' + ic("bell", "fill") + '</button><button aria-label="More">' + MORE + '</button></div></div>'
   '<div class="lab"><i></i>Live · as of 11:25 am CT</div><h1>Timeline</h1><i class="mk"></i></div>'
-  '<div class="dk-hh-below"><p><b>5 things wait on you</b>, in 2 projects.</p><div class="card"><span class="dk-ev41"><b>Stop 2.2.2.10</b> · Stop card 5 · S-011</span>a project card: glass, rounded, lifted</div></div></div>',
+  '<div class="dk-hh-below"><p><b>2 things need you</b>, in 2 projects.</p><div class="card"><span class="dk-ev41"><b>Stop 2.2.2.10</b> · Stop card 5 · S-011</span>a project card: glass, rounded, lifted</div></div></div>',
  """# HomeHeader
 
 Home's title on a glass band of its own, so it no longer looks like the cards below it. The owner's words (decisions/questions/P-005-design-round-8.md): answer 18, "I like option a here, but I want a better visual segregation of the title. Effectively some accenting or something that is reserved for the title and just condenses when scrolled as shown"; answer 19, "On the titles could we combine A, b and c somehow, my current concern is how the title looks identical to the cards". It combines the accents A, B and C of docs/design/mockups/options-r8-title/.
 
-- **Not a card** (A's glass): a band the full width of the screen, from the top of the screen to a hairline under the title, with no rounded sides and no shadow; the capsule (search, bell, More) sits in it.
+- **Not a card** (A's glass): a band the full width of the screen, from the top of the screen to a hairline under the title, with no rounded sides and no shadow; the capsule (the bell and More) sits in it.
 - **The glow** (B): the ground's blue and lavender gathered behind the band, under the glass.
 - **The label and the mark** (C): the live line as a small-caps label above a heavier title (34, weight 800), and a short blue-to-lavender mark under it.
 - **Condensing**: over the first 64 points of scroll the title lifts and fades, the band and glow fade, and the slim bar takes over with a faint blue-to-lavender tint and the mark beside its small title. Reduced motion: it snaps. Reduced transparency or more contrast: a solid band with its hairline, no glow, no tint.
@@ -1311,7 +1310,7 @@ def prl_row(n, proj, ev, q, why, wait):
 comp("PriorityList", "Desk", 640, '<div class="dk-stage col" style="max-width:393px"><p class="dk-prl-sum"><b>2 things need you</b>, in 2 projects. Start at the top.</p>'
   + '<div class="dk-prl-h">Your actions, most important first<small>2</small></div><div class="dk-prl">'
   + prl_row(1, "Home-screen widget", "<b>Review 1.8.1.2</b> · Readiness check failed · The brief", "The widget failed its readiness check: resubmit or stop?", "Holds up the Discovery phase", "9 days")
-  + prl_row(2, "The timeline", "<b>Stop 2.2.2.10</b> · Stop card 5 · S-011", "S-011 failed three plan reviews: what happens next?", "Holds up 3 milestones (M6, M7, M8)", "1 h 43 min")
+  + prl_row(2, "The timeline", "<b>Stop 2.2.2.10</b> · Stop card 5 · S-011", "The spec for the records work failed its third spec review: what next?", "Holds up 3 milestones (M6, M7, M8)", "1 h 43 min")
   + '</div><div class="dk-prl-h">Projects</div><p class="dk-note">The projects follow, each with its strip and ProjectLine, without their waiting rows.</p></div>',
  """# PriorityList
 
@@ -1334,9 +1333,9 @@ for _k, _v in V43.items():
 
 # round 8, answers 27 and 28 (decisions/questions/P-005-design-round-8.md): plain words, the branch toggle, session names, the handover flag (v44)
 comp("PlainTitle", "Desk", 300, '<div class="dk-stage col" style="max-width:393px"><div class="dk-pt">'
-  + '<div class="no">Stop · 9:42 am · <span class="cd">2.2.2.10</span></div><div class="t">Work stopped: the plan failed its third check. Your call. <span class="cd">Stop card 5</span></div>'
-  + '<div class="s">Three checks failed · holds up the records, one timeline, what needs you first</div></div>'
-  + '<div class="dk-pt"><div class="no">Sprint · <span class="cd">2.2.2 · S-011</span></div><div class="t">Second plan for the records work</div><div class="w">The written plan for changing the records so the timeline can be drawn from them. <i class="ex">example</i></div></div></div>',
+  + '<div class="no">Stop · 9:42 am · <span class="cd">2.2.2.10</span></div><div class="t">Work stopped: the spec failed its third spec review. Your call. <span class="cd">Stop card 5</span></div>'
+  + '<div class="s">Three spec reviews failed · holds up the records, one timeline, what needs you first</div></div>'
+  + '<div class="dk-pt"><div class="no">Sprint · <span class="cd">2.2.2 · S-011</span></div><div class="t">Second spec for the records work</div><div class="w">The written spec for changing the records so the timeline can be drawn from them. <i class="ex">example</i></div></div></div>',
  """# PlainTitle
 
 The rule every title on the desk follows (v44; the owner's round 8, answers 27 and 28, the plain-words test at docs/design/audit-2026-11-27-v43-plain-words.md, approaches A, B and E):
@@ -1349,9 +1348,12 @@ The rule every title on the desk follows (v44; the owner's round 8, answers 27 a
 - Why stays a tag that opens its bubble (R5 answer 10, R8 answer 6).
 - The rewritten titles are made from words already on the page; for the real desk, each record needs to carry its plain text (docs/design/requests/2026-11-26-timeline-records.md).
 """)
-comp("Glossary", "Desk", 600, '<div class="dk-stage col" style="max-width:393px"><div class="dk-gl"><div class="kd">Words and who does the work</div><h4>What the words mean</h4>'
+comp("Glossary", "Desk", 920, '<div class="dk-stage col" style="max-width:393px"><div class="dk-gl"><div class="kd">Words and who does the work</div><h4>What the words mean</h4>'
   + '<dl><div><dt>The workers are AI</dt><dd>Everyone named below is an AI assistant (a Claude session), not a person. You make the calls; they do the rest.</dd></div>'
-  + '<div><dt>Chief of Staff</dt><dd>Your lead AI assistant. It talks with you and runs the projects.</dd></div><div><dt>The reviewer</dt><dd>Checks the spec, in a spec review. Three failed spec reviews stop the work.</dd></div><div><dt>Spec</dt><dd>The checkable statement of what done means for part of the plan.</dd></div><div><dt>New since you looked</dt><dd>The dot on the bell: something happened since you last tapped Mark as seen.</dd></div></dl>'
+  + '<div><dt>Chief of Staff</dt><dd>Your lead AI assistant. It talks with you and runs the projects.</dd></div><div><dt>The reviewer</dt><dd>Checks the spec, in a spec review. Three failed spec reviews stop the work.</dd></div><div><dt>Spec</dt><dd>The checkable statement of what done means for part of the plan.</dd></div><div><dt>New since you looked</dt><dd>The dot on the bell: something happened since you last tapped Mark as seen.</dd></div>'
+  + '<div><dt>Strike</dt><dd>A mark in the team’s track record that the spec writer’s work was at fault. Re-specify gives one; criteria-wrong and checks-wrong don’t. These records show no other consequence.</dd></div>'
+  + '<div><dt>Tests</dt><dd>Written before the work by the test writer: visible locked tests, and hidden ones the builder never sees.</dd></div>'
+  + '<div><dt>Automatic checks</dt><dd>What runs on the builder’s work and on a pull request: the form, the rules, the build and the tests. Not the tests themselves.</dd></div></dl>'
   + '<p class="dk-note">Opened from the <b>?</b> in home’s capsule, or from any word with a dotted underline (that entry is lit).</p></div></div>',
  """# Glossary
 
@@ -1364,7 +1366,7 @@ One sheet of what the desk's words mean and who does the work (v44; plain-words 
 - A bottom sheet like BottomSheet; closes on its cross, Escape or a tap outside.
 """)
 comp("BranchToggle", "Desk", 360, '<div class="dk-stage col" style="max-width:300px"><div class="dk-br"><div class="h">Branches <span>Show all</span></div>'
-  + ''.join(f'<div class="r"><span><b>{n}</b><small>{c}</small></span><i class="sw{" off" if o else ""}"></i></div>' for n, c, o in [("Main", "where merged work lands", 0), ("First plan", "2.2.1 · S-010", 0), ("Second plan", "2.2.2 · S-011", 1), ("First mockup", "2.3.1 · PR #445", 0)])
+  + ''.join(f'<div class="r"><span><b>{n}</b><small>{c}</small></span><i class="sw{" off" if o else ""}"></i></div>' for n, c, o in [("Main", "where merged work lands", 0), ("First spec", "2.2.1 · S-010", 0), ("Second spec", "2.2.2 · S-011", 1), ("First mockup", "2.3.1 · PR #445", 0)])
   + '<p>A branch is a separate line of work; once merged, it joins main. <i class="ex">names are examples</i></p></div></div>',
  """# BranchToggle
 
@@ -1485,23 +1487,24 @@ def ny_wait(n, proj, ev, q, why, wait, a="Decide what’s next", b="Show on time
             f'<span class="q">{q}</span><span class="why"><b>{why}</b> · waiting {wait}</span>'
             f'<span class="acts"><span class="dk-wbtn main">{a}</span>' + (f'<span class="dk-wbtn">{b}</span>' if b else '') + '</span></div></div>')
 NYTAB = tabbar("needs").replace('aria-label="Needs you">', 'aria-label="Needs you, 2 waiting">', 1).replace('</button></nav>', '<span class="dk-nybadge" aria-hidden="true">2</span></button></nav>')
-comp("NeedsTab", "Desk", 1900, '<div class="dk-stage col" style="max-width:393px"><div class="dk-ny">'
+comp("NeedsTab", "Desk", 2120, '<div class="dk-stage col" style="max-width:393px"><div class="dk-ny">'
   + '<div class="lt"><span class="asof"><i></i>Live · as of 11:25 am CT</span><h1>Needs you</h1></div>'
   + '<p class="dk-prl-sum"><b>2 things wait on you.</b> You answered 6 in the last 24 hours.</p>'
   + '<div class="dk-prl-h">Waiting on you<small>2</small></div><div class="dk-prl">'
   + ny_wait(1, "Home-screen widget", "<b>The widget’s brief failed its readiness check</b> <span class=\"code\">Readiness card · 1.8.1.3</span>", "Your call: resubmit the widget’s brief, or stop?", "Holds up the Discovery phase", "9 days")
-  + ny_wait(2, "The timeline", "<b>Work stopped</b> <span class=\"code\">Stop card 5 · 2.2.2.10 · S-011</span>", "S-011 failed three plan reviews: what happens next?", "Holds up 3 milestones (M6, M7, M8)", "1 h 43 min")
+  + ny_wait(2, "The timeline", "<b>Work stopped</b> <span class=\"code\">Stop card 5 · 2.2.2.10 · S-011</span>", "The spec for the records work failed its third spec review: what next?", "Holds up 3 milestones (M6, M7, M8)", "1 h 43 min")
   + '</div><div class="dk-prl-h">Other kinds of ask \u00b7 examples</div><p class="dk-nynote">One example of each other kind, so its sheet can be seen. None waits on you; they count nowhere.</p><div class="dk-prl dk-nykinds">'
+  + '<div class="dk-prl-row"><span class="n"></span><div class="b"><span class="chip">The timeline</span><span class="ev"><b>A gate open for your ruling</b> <span class="code">Design gate · case 2</span> ' + EXM + '</span><span class="q">May the timeline work go into Design?</span><span class="why"><b>Holds up the Design phase</b> · drawn as it stood on 13 Nov, before you said proceed</span><span class="acts"><span class="dk-wbtn main">Read the case and rule</span></span></div></div>'
   + ny_wait("", "operating model", "<b>A pull request to merge</b> <span class=\"code\">Pull request</span> " + EXM, "Merge the session names and the handover flag into the operating model?", "Holds up the desk’s session names", "1 h 5 min", "Merge or not", "")
-  + '<p class="dk-note" style="padding:8px 0">Then a question, a deploy and a handed-over session, one row each, each opening its sheet (AskSheets).</p></div>'
+  + '<p class="dk-note" style="padding:8px 0">The open gate first (its sheet is GateOpen), then a pull request, a question, a deploy and a handed-over session, one row each, each opening its sheet (AskSheets).</p></div>'
   + '<div class="dk-prl-h">Sent, being recorded<small>1</small></div><div class="dk-nycard">'
   + ny_row("wait", "clock", chip("operating model") + EXM, "<b>You chose “Merge”:</b> two new lessons go into the operating model <span class=\"code\">Pull request</span>", "Sent 11:24 am · finished on GitHub; shown as answered once the desk reads the record")
   + '</div><div class="dk-prl-h">Kicked back<small>1</small></div><p class="dk-nynote">Not recorded after about 5 minutes. Nothing changed; it stays here until you try again.</p><div class="dk-nycard">'
   + ny_row("bad", "arrow-counter-clockwise", chip("portfolio") + EXM, "<b>You chose “Merge”:</b> the portfolio’s yearly summary page <span class=\"code\">Pull request</span>", "Sent 11:12 am · not recorded after 5 minutes, so nothing changed", extra='<span class="acts"><span class="dk-wbtn main">Try again</span></span>')
   + '</div><div class="dk-nyquiet"><i></i><span>With the AI team: <b>1</b></span>' + ic("caret-right", "bold", "rc") + '</div>'
   + '<div class="dk-prl-h">Answered<small>last 24 hours · 6</small></div><div class="dk-nycard">'
-  + ny_row("ok", "check", chip("The timeline"), "<b>You chose “360 and 414”:</b> the timeline fits phones 360 and 414 points wide, with no sideways scroll <span class=\"code\">S-011 widths · A</span>", tm="8:47 am")
-  + ny_row("ok", "check", chip("The timeline"), "<b>You chose “criteria-wrong”:</b> a new spec replaces the first plan, its checks start again, and it is not a strike <span class=\"code\">Stop card 4 · S-010</span>", tm="13 Nov, 10:58 pm")
+  + ny_row("ok", "check", chip("The timeline"), "<b>You chose phones 360 and 414 points wide:</b> the timeline fits them, with no sideways scroll <span class=\"code\">“360 and 414” · S-011 widths · A</span>", tm="8:47 am")
+  + ny_row("ok", "check", chip("The timeline"), "<b>You chose to start a fresh spec:</b> a new spec replaces the first one, its spec reviews start again from zero, and it is not a strike <span class=\"code\">criteria-wrong · Stop card 4 · S-010</span>", tm="13 Nov, 10:58 pm")
   + '<div class="dk-nyfold"><span>Earlier</span><small>3</small>' + ic("caret-right", "bold", "rc") + '</div></div>'
   + '<div class="dk-nytabs">' + NYTAB + '</div></div>'
   + '<p class="dk-note">The tab is a view of its own: its icon lit, its badge the waiting count. Desk returns home where it was.</p></div>',
@@ -1616,9 +1619,9 @@ comp("GateOpen", "Desk", 2200, '<div class="dk-stage col" style="max-width:393px
   + '<p class="dk-gask">Should the timeline work go on from Discovery into Design? Proceeding starts Design: scenarios written, joins mapped, today’s waits measured and the records tested, ending with a reviewed plan, at no new cost. The case and the Critic both recommend proceed.</p>'
   + '<h3>The case opens</h3><div class="dk-gcase"><p class="fade">The timeline shows the agents’ work, and your needs, in one view. Its brief passed its readiness check after one fail, resubmitted under your standing proxy. Proceeding starts Design. Two Discovery steps still read not reached, though their records exist…</p>'
   + '<span class="dk-glink">Read the whole case' + ic("caret-right", "bold", "rc") + '</span></div>'
-  + '<h3>What the Critic says</h3><div class="dk-gev"><div class="top">' + ic("magnifying-glass") + '<b>The gate Critic</b><span class="dk-kst ok">Recommends proceed</span></div>'
+  + '<h3>What the Critic says</h3><div class="dk-gev"><div class="top">' + ic("magnifying-glass") + '<b>The Critic</b><span class="dk-kst ok">Recommends proceed</span></div>'
   + '<p>You have the ask, the plan, the risks including the copying job, the costs and the stop rule; none of the faults left is a reason to hold again.</p><span class="dk-glink">Its six points left' + ic("caret-right", "bold", "rc") + '</span></div>'
-  + '<h3>What the user representative says</h3><div class="dk-gev"><div class="top">' + ic("user") + '<b>The user representative</b><span class="dk-kst idle">Not needed</span></div>'
+  + '<h3>What the user stand-in says</h3><div class="dk-gev"><div class="top">' + ic("user") + '<b>The user stand-in</b><span class="dk-kst idle">Not needed</span></div>'
   + '<p>You are the timeline’s own user, so no simulated user is asked. Where one runs, its verdict shows here: approve or reject, with a line why.</p></div>'
   + '<h3>Your ruling</h3><div class="opts">'
   + gopt("Proceed", "Design starts on the plan above. No new spend; each unknown has a test or comes back to you.", "proceed", rec=True)
@@ -1702,7 +1705,8 @@ def np_line(dot, words):
 NP_TOP = ('<div class="dk-tp"><span class="bk" aria-label="All projects">‹</span><span class="pill">operating model<span class="cv">▾</span></span>'
           '<span class="pill dk-npph"><span class="rg0" aria-hidden="true"></span>No phases yet<span class="cv">▾</span></span><span class="sp"></span><span class="ic" aria-label="New since you last looked: 8">•</span><span class="ic" aria-label="More">⋯</span></div>')
 NP_BTNS = ('<div class="dk-npacts"><span class="dk-npbtn main">' + ic("arrow-clockwise", "bold") + 'Try again</span><span class="dk-npbtn">' + ic("arrow-square-out", "bold") + 'Open on GitHub</span></div>')
-comp("ProjectStates", "Desk", 2200, '<div class="dk-stage col" style="max-width:393px">'
+BLBELLF = f'<span class="dk-capsule glass" style="display:inline-flex"><button aria-label="Since you last looked: nothing to compare yet, this is your first look">{ic("bell", "bold")}</button><button aria-label="More">{MORE}</button></span>'
+comp("ProjectStates", "Desk", 2460, '<div class="dk-stage col" style="max-width:393px">'
   + '<div class="dk-prl-h">A project with no plan</div>' + NP_TOP
   + '<div class="dk-mapcard dk-npcard"><div class="mc">' + np_line("np", "No plan yet · 20 merged · nothing for you")
   + branch_map(view=("10:00", "11:04", "11:22"), vw=341, data=OM_SP, vis_sp=0, aria="Branch map of operating model: main and its four recent branches") + '<i class="hd"></i></div></div>'
@@ -1717,6 +1721,8 @@ comp("ProjectStates", "Desk", 2200, '<div class="dk-stage col" style="max-width:
   + '<div class="dk-prl-h">Being read</div>'
   + '<div class="dk-mapcard dk-npcard"><div class="mc short">' + np_line("run", "Checking portfolio…") + '<div class="dk-npshim">the map and the list as last read, greyed, a slow sheen across them</div></div></div>'
   + '<div class="dk-npl"><div class="end"><i class="spin"></i>Checking for anything newer…</div></div>'
+  + '<div class="dk-npquiet"><b>Nothing waits on you in operating model, Model-Lab</b><span><i class="d"></i>Checking portfolio…</span></div>'
+  + '<p class="dk-note">On home, the project being read leaves the quiet line, which says it is being checked (v56).</p>'
   + '<div class="dk-prl-h">The desk can’t read it</div>'
   + '<div class="dk-mapcard dk-npcard"><div class="mc short">' + np_line("bad", "Can’t read since 9:14 am · tap for what to do") + '</div></div>'
   + '<div class="dk-npcant"><p><b>The desk can’t read Model-Lab since 9:14 am.</b> What shows here is from then; anything newer, even something waiting on you, would not show. ' + EXM + '</p>' + NP_BTNS + '</div>'
@@ -1724,7 +1730,8 @@ comp("ProjectStates", "Desk", 2200, '<div class="dk-stage col" style="max-width:
   + '<div class="dk-npcant home"><div class="hr"><b>Model-Lab</b><span class="l"><i class="d"></i>Can’t read since 9:14 am</span> ' + EXM + '</div><p class="s">So nothing from Model-Lab after 9:14 am shows, even something that waits on you.</p>' + NP_BTNS + '</div>'
   + '<div class="dk-prl-h">The first open</div>'
   + '<p class="dk-npwel"><b>Welcome.</b> This is all your projects at once. From your next visit, anything new since this one is marked. ' + EXM + '</p>'
-  + '<p class="dk-note">No “new since you last looked” marks on the first open: there is no last look to count from.</p></div>',
+  + f'<div class="dk-blcaps">{BLBELLF}<span>the bell on the first open: no dot</span></div>'
+  + '<p class="dk-note">No “new since you last looked” marks or counts on the first open, the phase heading’s included: there is no last look to count from. The bell’s sheet says “Nothing to compare yet: this is your first look” (BellSheet).</p></div>',
  f"""# ProjectStates
 
 A project with no plan on the same page as every planned project, and the four states the desk was missing: nothing waiting, being read, can't read, the first open. {R9A6W}
@@ -1732,10 +1739,10 @@ A project with no plan on the same page as every planned project, and the four s
 - **A project with no plan** (operating model, Model-Lab, portfolio: none has a status file with a phase) opens on the planned project's page, not a page of its own (option A). **The top row** (TopPills): back, the project's pill, and the phase pill saying **No phases yet** with a hollow ring (below 400 points wide, no ring; where the project's name leaves too little room, as operating model's at 393 and every quiet project's below 370, it says "No phases", never cut); its menu says none is on record yet and that a plan's phases and gates will show there.
 - **The map card** (MapCard): its first row is ProjectSummary's line, a grey dot and **No plan yet · 20 merged · nothing for you** (below 380: "No plan yet · nothing waits on you"; never cut, so the month's count is said briefly and in full in the sheet), opening About this project (its purpose, where it stands, Its phases: none on record, this month's count, what waits on you: nothing). Inside it, **BranchMap's own drawing** (the owner's caveat): main along the bottom and the project's recent branches as lanes above it, named by the branch alone (a planned project's lanes carry a sprint number; a branch has none), the same grooves, stations and icons, label style, window over the rows in view, card padding, filter button and fold handle. No phase row, no milestone selection, no gate lines. Main's words under each merge as on the timeline (plain word first, the pull request's number under it in grey); where main is crowded (six or seven merges) the rest carry the number alone. A merge into a branch (operating model's build joining the fix's branch) stays on its branch. With nothing waiting on the owner there is no now station on the map; the list ends with Now.
 - **The list**: "What happened lately", top down, oldest first; one line for the month's earlier work; a day heading; each row its kind's icon and mark, kind · time · lane in grey, the plain title in ink and its code in grey, a **real state word** (Done, Merged, Passed, Answered, Failed) and who; it ends with **Now · 11:25 am**, Nothing newer, Read 1 min ago. Each row carries its station, so the window on the map follows the scroll.
-- **Home, nothing waiting**: one calm line in place of the priority list ("Nothing needs you.", what the AI team is at work on and how many are quiet, when the desk last read); the Needs-you badge and the bell's dot go; the projects stay below.
-- **Being read**: the summary line reads **Checking portfolio…** with a pulsing grey dot; the map and the list show what was last read, greyed, with a slow sheen (none with reduced motion); the list ends "Checking for anything newer…". Never "Quiet" while unread (design pack, checklist 4).
-- **Can't read**: the line reads **Can't read since 9:14 am · tap for what to do** with the bad dot; a block above the list says what that means (anything newer, even something waiting on you, would not show) with **Try again** (it shows Checking…, then what happened; the mockup sends nothing) and **Open on GitHub**; the list ends "Can't read". On home the project leaves the quiet group for a line of its own with the same words and the same two buttons. What waits on you reads "Unknown while the desk can't read it", never Nothing.
-- **The first open**: no "new since you last looked" marks (there is no last look), and one line of welcome above the projects.
+- **Home, nothing waiting**: one calm line in place of the priority list ("Nothing needs you.", what the AI team is at work on and how many are quiet, when the desk last read); the Needs-you badge goes, and the tab's sentence ("Nothing waits on you."), its Waiting count (0), the project's pill (no count) and the tab's label for screen readers ("Needs you, nothing waiting") say the same; the projects stay below. The bell keeps its own rule (BellSheet): its dot means new since you looked, so it stays while something is new (v56; v50 took it away, when the dot meant waiting).
+- **Being read**: the summary line reads **Checking portfolio…** with a pulsing grey dot; the map and the list show what was last read, greyed, with a slow sheen (none with reduced motion); the list ends "Checking for anything newer…". Never "Quiet" while unread (design pack, checklist 4): on home the quiet line leaves the project out ("Nothing waits on you in operating model, Model-Lab") and says **Checking portfolio…** under it (v56).
+- **Can't read**: the line reads **Can't read since 9:14 am · tap for what to do** with the bad dot; a block above the list says what that means (anything newer, even something waiting on you, would not show) with **Try again** (it shows Checking…, then what happened; the mockup sends nothing) and **Open on GitHub**; the list ends "Can't read". On home the project leaves the quiet group for a line of its own with the same words and the same two buttons. What waits on you reads "Unknown while the desk can't read it", never Nothing: in About this project's Next too (v56), and the project's own map line reads "Can't read since 9:14 am · tap for what to do", never its quiet line.
+- **The first open**: no "new since you last looked" marks or counts anywhere, the phase heading's included (there is no last look), and one line of welcome above the projects. The bell has no dot, its label says "Since you last looked: nothing to compare yet, this is your first look", and its sheet reads **Nothing to compare yet: this is your first look** (BellSheet, v56).
 - The events, counts and branches are real (each repository's history as of the mockup's 14 Nov, 11:25 am); the purposes, the 9:14 am time, the calm, checking, can't-read and first-open words are examples and say so: no record carries a read failure, a last-looked time or a welcome yet. In the mockup the four states are previews behind More's "Mockup only" menu, each on and off again.
 - Colour: the ground, the soft status colours only (bad for can't read and failed; ok's grey tag for done), the one blue for Now. Text 4.5:1 or better. Milestone and sprint shapes untouched. {SRC}
 """)
@@ -1767,6 +1774,7 @@ def dcpill(o, red=False):
 def dcmarks(ms): return "".join(f'<span class="dk-dcmk {m}">{_e(_MK[m]["word"])}</span>' for m in (ms or []))
 def dcul(items, cls): return f'<ul class="dk-dcul {cls}">' + "".join(f"<li>{_e(x)}</li>" for x in items) + "</ul>"
 def dcpart(name, body): return f'<section class="dk-dcpart"><h3>{_e(name)}</h3>{body}</section>'
+IRRK = ("re-scope", "drop", "kill", "stop", "close")   # v56 (major 3): choices that can't be undone say so on the card
 def dcfull(ex, form="full"):
     o = [f'<p class="dk-dcwhen">{_e(ex.get("when", ""))}</p>']
     if ex.get("note"): o.append(f'<p class="dk-dcnote">{_e(ex["note"])}</p>')
@@ -1782,7 +1790,7 @@ def dcfull(ex, form="full"):
     if ex.get("loose"): o.append(dcpart("Loose ends", dcul(ex["loose"], "dot")))
     if ex.get("choices"):
         o.append(dcpart("Your choices, and what each brings", '<div class="dk-dcchs">' + "".join(
-            f'<div class="ch{" rec" if r else ""}"><b>{_e(wd)}' + ('<span class="rc">Recommended</span>' if r else "") + f'</b><p>{_e(y)}</p></div>' for wd, y, r in ex["choices"]) + "</div>"
+            f'<div class="ch{" rec" if r else ""}"><b>{_e(wd)}' + ('<span class="rc">Recommended</span>' if r else "") + '</b>' + (irr() if wd.split()[0].lower() in IRRK else "") + f'<p>{_e(y)}</p></div>' for wd, y, r in ex["choices"]) + "</div>"
             + (f'<p class="dk-dccnote">{_e(ex["choices_note"])}</p>' if ex.get("choices_note") else "")))
     if ex.get("sure"): o.append(dcpart("How sure, and what would change it", f"<p>{_e(ex['sure'])}</p>"))
     if ex.get("next"): o.append(dcpart("Next", f"<p>{_e(ex['next'])}</p>"))
@@ -2194,7 +2202,7 @@ def blrows(p, cut=()):
 BLBELL = f'<span class="dk-capsule glass" style="display:inline-flex"><button class="bell-on" aria-label="New since you last looked: 8">{ic("bell", "fill")}<span class="dk-dot"></span></button><button aria-label="More">{MORE}</button></span>'
 BLBELL0 = f'<span class="dk-capsule glass" style="display:inline-flex"><button aria-label="Nothing new since you last looked">{ic("bell", "bold")}</button><button aria-label="More">{MORE}</button></span>'
 _BLX = f'<div class="grab"></div><span class="x" aria-label="Close">{ic("x", "bold")}</span>'
-comp("BellSheet", "Sheets", 1810, '<div class="dk-stage col" style="max-width:393px"><div class="dk-prl-h">The bell: its dot means new since you looked</div>'
+comp("BellSheet", "Sheets", 2120, '<div class="dk-stage col" style="max-width:393px"><div class="dk-prl-h">The bell: its dot means new since you looked</div>'
   + f'<div class="dk-blcaps">{BLBELL}<span>8 new since you looked</span></div><div class="dk-blcaps">{BLBELL0}<span>after Mark as seen: no dot</span></div>'
   + '<div class="dk-prl-h" style="margin-top:14px">The bell tapped: since you last looked</div>'
   + f'<div class="dk-ksheet dk-blsheet">{_BLX}<div class="kd">{ic("bell", "bold")}Since you last looked</div><h2>8 things happened while you were away</h2>'
@@ -2209,7 +2217,11 @@ comp("BellSheet", "Sheets", 1810, '<div class="dk-stage col" style="max-width:39
   + f'<div class="dk-ksheet dk-blsheet">{_BLX}<div class="kd">{ic("bell", "bold")}Since you last looked</div><h2>Nothing new</h2>'
   + '<p class="dk-blsince">You looked at 11:25 am. Anything that happens from now shows here, with a dot on the bell.</p>'
   + f'<p class="dk-blnot">What waits on you is in Needs you, not here. <span class="dk-bllink">Needs you{CHEV}</span></p></div>'
-  + '<p class="dk-note">A tap on an entry closes the sheet, opens its project and lands on the event, outlined in blue for a moment. Home’s line for The timeline reads the same count, “7 new since you looked”, and clears with Mark as seen.</p></div>',
+  + '<div class="dk-prl-h" style="margin-top:14px">The first open (v56)</div>'
+  + f'<div class="dk-ksheet dk-blsheet">{_BLX}<div class="kd">{ic("bell", "bold")}Since you last looked</div><h2>Nothing to compare yet: this is your first look</h2>'
+  + f'<p class="dk-blsince">From your next visit, this shows what happened since this one, and the bell gets its dot when something is new. Nothing is marked new until then. {EXM}</p>'
+  + f'<p class="dk-blnot">What waits on you is in Needs you, not here. <span class="dk-bllink">Needs you{CHEV}</span></p></div>'
+  + '<p class="dk-note">A tap on an entry closes the sheet, opens its project and lands on the event, outlined in blue for a moment. Home’s line for The timeline and the phase heading read the same count, “7 new since you looked”, and clear with Mark as seen.</p></div>',
  f"""# BellSheet
 
 What happened while you were away, across projects: what a tap on the bell opens, from home or from any project's page. {R9A20W}
@@ -2281,6 +2293,35 @@ V55 = {
  "AtWork": "- **v55:** the row's small line reads `text-2-on-field` (it was `text-3`, 2.2:1 on the blue wash in light): 4.5:1 or better.",
 }
 for _k, _v in V55.items():
+    _h, _r = C[_k]; C[_k] = (_h, _r.rstrip() + '\n' + _v + '\n')
+
+# the outside review before the freeze (decisions/questions/P-005-freeze.md: "All as reccomended"): its blockers and two card items (v56)
+RFZ = "“All as reccomended”"
+_V56H = "- **v56 (round: the outside review before the freeze, decisions/questions/P-005-freeze.md, " + RFZ + "; docs/design/audit-2026-11-29-v55-outside.md):** "
+V56 = {
+ "HomeHeader": _V56H + "**no search**: the magnifier leaves the capsule (B7: it opened a field that found nothing). The capsule holds the bell and More only.",
+ "TopCapsule": _V56H + "home's capsule holds the bell and More; the magnifier is gone (B7). On the first open the bell has no dot and its label says \"Since you last looked: nothing to compare yet, this is your first look\" (BellSheet).",
+ "TopButton": _V56H + "no magnifier among home's top buttons (B7): nothing on the desk offers search.",
+ "SearchField": _V56H + "not used on the desk: v40's magnifier in home's capsule is taken out (B7, ruled with the freeze); the base renderer's hidden field is gone too. Kept here as Craft's element only.",
+ "DeskHome": _V56H + "no search field or magnifier (B7). Counts: home 2, the Needs-you badge 2, Needs you's Waiting 2, the timeline's pill 1: the open Design gate is an example in Needs you's other kinds of ask, counted nowhere (B1).",
+ "PriorityList": _V56H + "the open Design gate is no longer row 1: it is an example, the first of Needs you's \"Other kinds of ask · examples\", counted nowhere (B1). Home's list is the two things that wait (the widget's readiness card, then stop card 5): \"2 things need you\". Row 2 reads \"The spec for the records work failed its third spec review: what next?\" (B4). Any choice on a row that closes or ends work says **Can't be undone** before any tap (major 3).",
+ "NeedsTab": _V56H + "**Waiting on you 2**, the badge 2, \"2 things wait on you\"; the open gate is the first of the **Other kinds of ask · examples** (\"A gate open for your ruling\", drawn as it stood on 13 Nov, before you said proceed; Read the case and rule opens GateOpen), counted nowhere (B1). **Answered rows lead with the plain answer** (\"You chose to start a fresh spec: a new spec replaces the first one …\"), the option's own key after it in grey (\"criteria-wrong · Stop card 4 · S-010\"), as PlainTitle rules (major 9). **Nothing waiting**: the sentence says \"Nothing waits on you.\", Waiting reads 0 over one line saying so, the badge goes and the tab's label reads \"Needs you, nothing waiting\" (B6).",
+ "AskSheets": _V56H + "the open gate joins the other kinds of ask as an example (its sheet is GateOpen), counted nowhere (B1). A choice that closes or ends work says **Can't be undone** on the sheet before any tap (major 3).",
+ "GateOpen": _V56H + "**an example, counted nowhere** (B1, as ruled): no gate is open on the timeline (you said proceed on 13 Nov, 10:10 am), so home, the list, the map's line, the phase menu, About, the Context view and Answered all read it passed, and this sheet opens only from Needs you's \"Other kinds of ask · examples\" row (\"Read the case and rule\"). Its words keep the card map's roles: **the Critic** (not \"the gate Critic\") and **the user stand-in** (not \"the user representative\"). Home's gate buttons are gone with its row.",
+ "GateRow": _V56H + "the timeline's Design gate row reads passed (you chose Proceed, 13 Nov, 10:10 am), and only the Build gate is \"next\" in the phase menu (B1).",
+ "ProjectStates": _V56H + "Checking: home's quiet line leaves the project being read out and says **Checking portfolio…** (B5). Can't read: Model-Lab's map line reads \"Can't read since 9:14 am · tap for what to do\" and About's Next \"Unknown while the desk can't read it\" (B5). Nothing waiting: the Needs-you tab's sentence, its Waiting count, the badge, the pill and the tab's label all say nothing waits; **the bell keeps its dot**, which means new since you looked (BellSheet), amending v50's note that it went (B6). First open: the bell's sheet reads \"Nothing to compare yet: this is your first look\", and no \"new\" count shows anywhere, the phase heading's included (B6).",
+ "BellSheet": _V56H + "**the first open**: nothing to compare with, so no dot, the label \"Since you last looked: nothing to compare yet, this is your first look\", and the sheet says **Nothing to compare yet: this is your first look** with what happens from the next visit and the line to Needs you (B6). The phase heading's count reads this sheet's count for its project (7) and clears with Mark as seen (B2). In the Nothing-waiting state the dot stays: it means new, not waiting (B6).",
+ "NewMark": _V56H + "the phase heading's count reads **the bell's count for the project** (\"7 new since you looked\"; v34's example counted 9, the stop card and commits among them), clears with Mark as seen, and shows nowhere on the first open (B2, B6). It sits on a line of its own under the heading's line, so the part after \" · \" is never cut mid-word at 360 to 414 points.",
+ "Glossary": _V56H + "copied from the card map's glossary (docs/design/cards/README.md, B3): **Strike** (a mark in the team's track record that the spec writer's work was at fault; re-specify gives one, criteria-wrong and checks-wrong don't), **Tests** (written before the work by the test writer: visible locked tests and hidden ones the builder never sees) and **Automatic checks** (what runs on the builder's work and on a pull request; not the tests themselves) in place of \"Criteria, checks\"; **Stop card** after three failed rounds of a check, or when a stage uses up its session budget; **Who does the work** in the card map's order with the test writer, the builder, the Researcher, the Source checker and the user stand-in added. A milestone's checks are said under Milestone.",
+ "PlainTitle": _V56H + "a spec is a spec everywhere (B4): \"Start a fresh spec · Recommended\" and \"Start a fresh spec, as a strike\"; \"The spec for the records work failed its third spec review\"; \"First spec / Second spec for the records work\"; one session name, \"Following the second spec through its reviews\" (short form \"Spec reviews\"); the card map's role names, **the Critic** (not the readiness reviewer, not the gate Critic or gate reviewer), **the spec writer's pack** (not Definer pack), **the scheduler** (not the orchestrator), **the user stand-in**. Answered rows follow this rule too: the plain answer first, the key after in grey (major 9).",
+ "BranchToggle": _V56H + "the lanes are \"First spec\" and \"Second spec\" (B4).",
+ "DecodedCard": _V56H + "**Can't be undone on the card itself**, before any tap (major 3): every choice that closes or ends work (re-scope, drop, a readiness card's stop, a gate's kill) carries the tag beside its name, in the bad tag's colour. The stop card's second choice reads \"Start a fresh spec, as a strike\" (B3, B4). The card map's own example (docs/design/cards/) does not draw the tag yet.",
+ "MapCard": _V56H + "nothing sits on anything (B8): the filter button's corner is kept clear of the stations (where one would reach into it, the map moves down by the overlap, as The timeline's map already stands clear); a map with one lane keeps main far enough below it (64) that the window's words never sit on main's line, and gives the milestone chip a row of its own, above the fold handle and left of the gate line, whose caption then has room. Checked light and dark.",
+ "MapFilter": _V56H + "**the button's corner is the button's own**: no station reaches into it (B8); the map moves down instead.",
+ "BranchMap": _V56H + "with one lane, main sits 64 below it, so the window's wrapped words (up to three lines) never cross main's line (B8). Lanes, stations and labels otherwise unchanged.",
+ "MilestoneSelect": _V56H + "the chip names the milestone on a row of its own where the map has one lane, clear of the fold handle and the gate flag (B8).",
+}
+for _k, _v in V56.items():
     _h, _r = C[_k]; C[_k] = (_h, _r.rstrip() + '\n' + _v + '\n')
 
 for name, (html, md) in C.items():

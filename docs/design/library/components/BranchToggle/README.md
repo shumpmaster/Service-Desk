@@ -7,3 +7,4 @@ Switches for the map's branches, in MapFilter's panel below its six cuts (v44; t
 - **"Show all"** brings every branch back; the filter button's cross and "Everything" do too.
 - The filter button says what is hidden: "1 branch hidden", or "Your decisions · 2 branches hidden".
 - The pointer, the arrow and the landing carry on. The branch names are examples: no record yet lists each sprint's or pull request's branch (docs/design/requests/2026-11-26-timeline-records.md).
+- **v56 (round: the outside review before the freeze, decisions/questions/P-005-freeze.md, “All as reccomended”; docs/design/audit-2026-11-29-v55-outside.md):** the lanes are "First spec" and "Second spec" (B4).

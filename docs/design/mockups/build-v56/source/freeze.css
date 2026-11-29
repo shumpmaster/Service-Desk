@@ -1,0 +1,22 @@
+/* ================= v56: the outside review's blockers fixed, then the design frozen (decisions/questions/P-005-freeze.md; freeze.js) ================= */
+/* B2: the phase heading's new count on a line of its own, never cut mid-word */
+#v13list .v13phh .l3.fz-l3 { white-space: normal; text-overflow: clip; }
+#v13list .v13phh .l3.fz-l3 .pp-newc { display: block; white-space: nowrap; }
+/* B5: home's quiet line while a project is being read */
+#view [data-sgq] .fz-chk { display: flex; align-items: center; gap: 6px; font: 400 13px/18px var(--font-ui); color: var(--text-2); margin-top: 2px; }
+.fz-run { width: 7px; height: 7px; border-radius: 50%; background: var(--blue-fill, #0a6cff); flex: none; animation: fzRun 1.2s ease-in-out infinite; }
+@keyframes fzRun { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .fz-run { animation: none; } }
+/* B6: Nothing waiting: no count on the project's pill, its menu or chips; the bell keeps its dot (new since you looked, BellSheet) */
+html.qp-s-calm .tp-pill.pj .n, html.qp-s-calm .tp-menu [data-goto] .n, html.qp-s-calm .chips .chip .n { display: none !important; }
+html.qp-s-calm .cbtn.has-dot .bdot { display: block !important; }
+/* the examples stay while nothing waits (v50 hid every .pr-list in that state, the examples' among them) */
+html.qp-s-calm #view .ny-view .pr-list.ny-kinds { display: block !important; }
+/* B1: the open gate's example row: its line wraps */
+.ny-krow[data-fz="gate"] .pr-why span { white-space: normal; }
+/* B7: no search on home */
+.fh-sbtn, .fh-sfield { display: none !important; }
+/* B8: a map with one lane: the milestone chip on a row of its own, above the fold handle and left of the gate line's flag */
+#v13band .v13vp .sl-chip.fz-row { bottom: calc(var(--mc-pad, 12px) + 34px); right: calc(var(--mc-pad, 12px) + 40px); }
+/* major 3: "Can't be undone" on its own line under the choice's name, as the gate's Kill has it */
+.kn-sheet .opt .gr-irr[data-fz="irr"] { display: table; margin: 3px 0 4px; }

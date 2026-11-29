@@ -1265,3 +1265,8 @@ button:focus-visible { outline: 2px solid var(--accent-select); outline-offset: 
 .dk-blask .btns { display: flex; border-top: .5px solid var(--separator); }
 .dk-blask .btns span { flex: 1; min-height: 44px; display: grid; place-items: center; font: 400 16px/20px var(--font-sans); color: var(--accent-text); }
 .dk-blask .btns span + span { border-left: .5px solid var(--separator); font-weight: 600; }
+/* v56 (the outside review before the freeze, decisions/questions/P-005-freeze.md): home's quiet line while a project is read (ProjectStates) */
+.dk-npquiet { display: flex; flex-direction: column; gap: 2px; margin: 8px 16px; padding: 12px 16px; border-radius: 20px; background: var(--surface-floating); box-shadow: inset 0 0 0 1px var(--separator); font: 400 15px/20px var(--font-sans); color: var(--text-1); }
+.dk-npquiet b { font-weight: 600; }
+.dk-npquiet span { display: flex; align-items: center; gap: 6px; font: 400 13px/18px var(--font-sans); color: var(--text-2); }
+.dk-npquiet .d { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-select); }

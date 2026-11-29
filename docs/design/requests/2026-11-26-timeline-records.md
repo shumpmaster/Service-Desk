@@ -3,7 +3,7 @@
 *Written by the Chief of Staff's design session (session_01QBwHGLabYiZK6jrjfzcfBm) on 26 November 2026, for the session that owns the pipeline, the records and the operating model. The design session changes no spec, status, governance or pipeline file. This note lists what the timeline mockups (v17 to v36) draw from records that do not exist yet, so the building session can decide how, and whether, to keep them. It sits beside docs/design/requests/2026-11-15-agent-action-records.md (each agent's actions in plain English), which still stands.*
 
 ## What this means for the owner
-The timeline you have ruled on draws some things the records do not hold yet. In the mockups they are examples, marked so. For the desk to show them for real, the pipeline has to start keeping ten kinds of record (sixteen with the plain-words and session items added on 27 November; thirty-two with the round 9 items, 18 to 32, the largest being item 21: every card in plain words). Some need nothing more than a field filled in. Others are new: an answer you give from the desk, the run under way right now, and when you last looked. Each item below says what it is, where the design uses it, what exists today and what is missing. Nothing here is decided until the building session takes it up and puts any ruling it needs to you.
+The timeline you have ruled on draws some things the records do not hold yet. In the mockups they are examples, marked so. For the desk to show them for real, the pipeline has to start keeping ten kinds of record (sixteen with the plain-words and session items added on 27 November; thirty-four with the round 9 items, 18 to 34, the largest being item 21: every card in plain words). Some need nothing more than a field filled in. Others are new: an answer you give from the desk, the run under way right now, and when you last looked. Each item below says what it is, where the design uses it, what exists today and what is missing. Nothing here is decided until the building session takes it up and puts any ruling it needs to you.
 
 ## The records
 
@@ -139,6 +139,16 @@ The timeline you have ruled on draws some things the records do not hold yet. In
 32. **Which project each session worked on, which handover it started from, and what it handed on.** *(added 29 November, round 9, answers 18 and 19)*
     - Used for: sessions as items on each project's timeline (options-r9-sessions/, option A, the owner: "A"): a session's start, what it set out to do and the handover it started from; its end as a handover card with its parts (got done, your rulings, still open, next starts with, outlook, what it took).
     - Today: a session's lines do not say which repository or project it worked in (one session worked in two, matched by time); which handover a session started from is only in its "doing" line, and only sometimes; a session that hands on part of its work and carries on (part 11) is not marked; one session's helper lines are missing though its handover counts seven; a handover's parts are prose headings, not fields (see items 21 and 26).
+
+33. **The alerts the desk sends to the phone.** *(added 29 November, round 9, answer 20)*
+    - Used for: the bell's sheet "Since you last looked" (options-r9-bell/, option A, the owner: "Go with all of your recommendations"), its line on the alerts sent; More's Notifications part, what sends an alert.
+    - Today: no record of a notification sent was found; when the owner last looked is item 8.
+    - Proposed: one line per alert sent: when, to which device, about which event, and whether it was opened.
+
+34. **What the work costs, per vendor per month.** *(added 29 November, round 9, answer 20)*
+    - Used for: More's Usage part (options-r9-bell/, option A): spend against the ceiling and its 80% alert, shown only once spend is recorded ("Absolutely no fake numbers", P-001-design-lab-1).
+    - Today: cost is recorded nowhere (item 26); AGENTS.md's spend ceiling is still the template's placeholder, which needs a ruling from the owner, not a record; Model-Lab's helper lines miss tokens for 67 of 339 helpers (item 9 counts Service-Desk only). Actions minutes need no record: the desk reads them live from GitHub.
+    - Proposed: a spend line per vendor per month, and item 9 widened to every repository's helper lines.
 
 ## Open for the building session to settle
 - Which of these the pipeline should keep, and where each lives so the desk can read it.

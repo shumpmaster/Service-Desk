@@ -38,6 +38,7 @@
 | L-0053 | governance/PACKS.toml `[roles.critic]` may_read gains experiments/{item}-*.md, and it gains include_feedback = ["reviews/{spec}/plan.md"]; must_read and must_not_see are unchanged. Measured with `session_runner.py pack` for P-005's define-to-plan-review entry: 1,167 … | 2026-11-14 | never |
 | L-0055 | governance/PACKS.toml `[roles.definer]` may_read gains experiments/{item}-*.md and decisions/questions/{item}-*.md; must_read, must_not_see and include_feedback are unchanged. Measured with `session_runner.py pack` for P-005's plan-fail entry (S-011) on the source … | 2026-11-14 | never |
 | L-0058 | Go live (Launch-1) on the owner's approval of the deploy, and pass the fix to the desk's own running (Launch-5), with the Chief of Staff's … | 2026-11-23 | never |
+| L-0060 | AGENTS.md §5 gains "Owner commits": whenever the owner has a file to commit, the Chief of Staff gives a link to GitHub's new-file page, or … | 2026-11-29 | never |
 
 ## Kills
 None.

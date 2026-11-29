@@ -773,3 +773,17 @@ options_considered: A, rewrite those commits' author to chief-of-staff before me
 decided_by: owner ("Go with your recs, and yes", then "A" for the removal, 2026-11-29, asked in session session_01QBwHGLXS412hMNmKSFwwvb; recorded in decisions/questions/P-005-combine-design.md; merges this pull request)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0060 — Whenever the owner has a file to commit, the Chief of Staff gives a prefilled link
+date: 2026-11-29
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: PR #474 needed the owner's R3 verdict as reviews/474/owner.md, a file the owner commits. The owner, unasked: "Can you give me a prefilled commit link, and additionally ensure that is the default anytime a commit is needed?" (decisions/questions/owner-commit-links.md).
+decision: AGENTS.md §5 gains "Owner commits": whenever the owner has a file to commit, the Chief of Staff gives a link to GitHub's new-file page, or its edit page if the file exists, with the branch, path, contents and commit message filled in; a file in the owner's own words is filled in with its fixed form only. The first such link was used for #474's verdict (reviews/474/owner.md, committed by the owner from it, 12c0c11).
+licenses_next: Every later owner commit in this repository comes with such a link; the same rule is raised for the operating model's template, so every project takes it.
+options_considered: none put; the owner gave the ruling unasked.
+decided_by: owner ("Can you give me a prefilled commit link, and additionally ensure that is the default anytime a commit is needed?", 2026-11-29, in session session_01QBwHGLXS412hMNmKSFwwvb; recorded in decisions/questions/owner-commit-links.md; merges this pull request)
+proposed_by: chief-of-staff
+reversibility: reversible

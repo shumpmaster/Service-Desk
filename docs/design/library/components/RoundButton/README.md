@@ -7,3 +7,4 @@ The one separate action beside the tab bar, in a 56-point glass circle. From ref
 - Held for about half a second, it turns the ContextView on or off (round 7, answers 4 and 5); it is filled blue while the ContextView is on.
 - **v33 (round 8):** holding it fills a ring around it in 450 ms, so the press visibly charges before the Context view turns on (M8). It dips and springs back like every control (M1).
 - **v37 (look item 4A):** glass, as the tab bar.
+- **v53 (round 9, answers 14 to 17, “I agree with your recommendations”):** with the Plan tab gone, the bar is Desk and Needs you; the round button still jumps to Now, and Ahead is a short scroll below it (AheadSection).

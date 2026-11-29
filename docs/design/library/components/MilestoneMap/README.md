@@ -13,3 +13,4 @@ The BranchMap fitted to one milestone. Chosen by the owner on 16 November 2026 (
 - **v33 (round 8):** see BranchMap: the map moves instead of being rebuilt (M2); the dashed outline of a selected milestone is 1 point, 3 on 3 off, at 60% (L10).
 - **v34 (round 8, answer 6):** see BranchMap: one scale per phase, and planned milestones as dashed rings where a phase has no events.
 - **v37 (look item 1A):** drawn on the calmer map (BranchMap): thinner, lighter lanes, routine commits outside the window as dots, a quieter window.
+- **v53 (round 9, answers 14 to 17, “I agree with your recommendations”):** the planned milestones' dashed rings carry on past Now in PlanAheadMap, in your order; their names drawn with the edge under the letters (they were faint).

@@ -15,3 +15,4 @@ A project page's top: one row, and every phase kept in the list below it. Chosen
 - **v37 (look items 2A and 4A):** the count on the project pill is ink (ink-button); the pills, Back, the bell and More are glass (surface-floating, glass-edge); the bell's dot is ink.
 - **v42 (round 8, answer 25):** the top row's controls are clearer glass: 38% white (44% grey in dark), blur 30 and saturate 2.4, the sheen and the glass rim; the row starts at safe-top, counted once.
 - **v45:** below 370 points wide the phase pill shows its ring and number alone, so the project pill keeps its name.
+- **v53 (round 9, answers 14 to 17, “I agree with your recommendations”):** in the phase pill's menu, a phase after the current one goes to its heading in Ahead (AheadSection), and the map turns with it.

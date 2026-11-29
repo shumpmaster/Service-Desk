@@ -1026,3 +1026,102 @@ button:focus-visible { outline: 2px solid var(--accent-select); outline-offset: 
 .dk-dccnote, .dk-dccodes { font: 400 12px/16px var(--font-sans) !important; color: var(--text-2) !important; margin: 8px 0 0; }
 .dk-dcoutl { display: flex; flex-direction: column; gap: 6px; }
 .dk-dcoutl .pl { display: flex; gap: 4px; flex-wrap: wrap; }
+
+/* v53 (round 9, answers 14 to 17): AheadSection, PlanAheadMap, AheadSheets. Ahead is quieter than the list above Now: hairline
+   outlines, no glass fill, dashed rings, text-2 for what is planned; the one blue for Now and your next gate only. */
+.dk-ah .code, .dk-ahabove .code, .dk-ahsheet .code { font: 400 13px/18px var(--font-sans); color: var(--text-2); }
+.dk-ahabove { display: flex; gap: 10px; align-items: flex-start; padding: 6px 16px; font: 600 15px/20px var(--font-sans); color: var(--text-1); }
+.dk-ahabove .w { display: block; font: 400 13px/18px var(--font-sans); color: var(--text-2); }
+.dk-ahdiv { display: flex; align-items: center; gap: 10px; margin: 18px 16px 0; }
+.dk-ahdiv span { font: 700 13px/18px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--text-1); }
+.dk-ahdiv i { flex: 1; border-top: 2px dotted var(--icon); }
+.dk-ahintro { margin: 2px 16px 0; font: 400 14px/19px var(--font-sans); color: var(--text-2); }
+.dk-ahph { margin: 18px 16px 0; }
+.dk-ahph .h { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 8px; padding: 4px 2px 6px; }
+.dk-ahph h3 { margin: 0; font: 600 17px/22px var(--font-sans); color: var(--text-1); }
+.dk-ahph .wh { font: 400 13px/18px var(--font-sans); color: var(--text-2); }
+.dk-ahph .h p { grid-column: 1 / -1; margin: 0; font: 400 14px/19px var(--font-sans); color: var(--text-2); }
+.dk-ahlist { border-radius: 16px; box-shadow: inset 0 0 0 1px var(--separator); padding: 0 14px; }
+.dk-ahlist > * + * { border-top: 1px solid var(--separator); }
+.dk-ahring { flex: none; display: inline-block; width: 18px; height: 18px; border-radius: 50%; box-sizing: border-box; margin-top: 1px; border: 2px dashed var(--icon); }
+.dk-ahring.now { border: 2.5px solid var(--status-wait-arc); background: var(--status-wait-wash); }
+.dk-ahring.proposed { border-style: dotted; }
+.dk-ahms { display: flex; gap: 10px; align-items: flex-start; padding: 12px 0; }
+.dk-ahms .bd { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.dk-ahms .t { font: 400 15px/20px var(--font-sans); color: var(--text-1); }
+.dk-ahms .t b { font-weight: 600; }
+.dk-ahms .w, .dk-ahms .dw { font: 400 14px/19px var(--font-sans); color: var(--text-2); }
+.dk-ahms .dw b { font-weight: 600; color: var(--text-1); margin-right: 3px; }
+.dk-ahms .mt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; }
+.dk-ahms .mt .pl { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.dk-ah .cv, .dk-ahms > .cv { flex: none; width: 14px; height: 14px; margin-top: 4px; color: var(--icon); }
+.dk-ahest { font: 400 12px/18px var(--font-sans); color: var(--text-2); }
+.dk-ahsteps { list-style: none; margin: 0; padding: 10px 0; display: flex; flex-direction: column; gap: 10px; }
+.dk-ahsteps li { display: flex; gap: 10px; align-items: flex-start; font: 400 15px/20px var(--font-sans); color: var(--text-1); }
+.dk-ahsteps .dk-ahring { width: 14px; height: 14px; margin-top: 3px; }
+.dk-ahsteps b { font-weight: 600; }
+.dk-ahsteps .w { display: block; font-size: 14px; line-height: 19px; color: var(--text-2); }
+.dk-ahstd { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 0; box-sizing: border-box; font: 400 14px/19px var(--font-sans); color: var(--text-2); }
+.dk-ahstd span { flex: 1; }
+.dk-ahstd .cv { margin-top: 0; }
+.dk-ahgate { display: flex; gap: 10px; align-items: flex-start; margin: 18px 16px 0; padding: 10px 12px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--separator); }
+.dk-ahgate .gi { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 6px; color: var(--text-2); background: var(--press-fill); }
+.dk-ahgate .gi svg { width: 14px; height: 14px; }
+.dk-ahgate .bd { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.dk-ahgate .t { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font: 400 15px/20px var(--font-sans); color: var(--text-1); }
+.dk-ahgate .t b { font-weight: 600; }
+.dk-ahgate .w { font: 400 14px/19px var(--font-sans); color: var(--text-2); }
+.dk-ahgate.mine { box-shadow: inset 0 0 0 1.5px var(--accent); background: var(--map-window); }
+.dk-ahgate.mine .gi { color: var(--accent-text); }
+.dk-ahgate .nx { font: 600 12px/18px var(--font-sans); color: var(--accent-text); }
+.dk-ahcard { margin: 18px 16px 0; padding: 12px 14px; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--separator); }
+.dk-ahcard h4 { margin: 0 0 6px; font: 600 12px/16px var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+.dk-ahcard p { margin: 0 0 8px; font: 400 15px/21px var(--font-sans); color: var(--text-1); }
+.dk-ahcard p.dim, .dk-ahp.dim { color: var(--text-2); font-size: 14px; }
+.dk-ahcard .ny { display: flex; flex-direction: column; gap: 2px; padding: 8px 0 2px; border-top: 1px solid var(--separator); font: 400 15px/20px var(--font-sans); color: var(--text-1); }
+.dk-ahcard .ny b { font-weight: 600; }
+.dk-ahcard .ny .w { font-size: 14px; line-height: 19px; color: var(--text-2); }
+.dk-ahbtn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; box-sizing: border-box; border-radius: 22px; text-align: center; font: 600 15px/20px var(--font-sans); color: var(--ink-button-text); background: var(--ink-button); }
+.dk-ahbtn.ghost { color: var(--text-1); background: var(--press-fill); }
+.dk-ahacts { display: flex; flex-direction: column; gap: 8px; margin: 18px 16px 0; }
+.dk-ahfoot { margin: 12px 18px 0; font: 400 13px/18px var(--font-sans); color: var(--text-2); }
+/* PlanAheadMap: v34's planned drawing carried on past Now, inside MapCard */
+.dk-mapcard .mc.dk-ahmc { height: auto; padding-bottom: 22px; }
+.dk-ahmc .dk-psl { margin-bottom: 4px; }
+.dk-ahmapin { padding-top: 2px; }
+.dk-ahmap { display: block; max-width: 100%; height: auto; }
+.dk-ahmap text { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+.dk-ahmap .win { fill: var(--map-window); stroke: var(--accent); stroke-opacity: .35; stroke-width: 1px; }
+.dk-ahmap .past { stroke: var(--map-main); stroke-width: 3; }
+.dk-ahmap .fut, .dk-ahmap .ln { stroke: var(--map-main); stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; fill: none; }
+.dk-ahmap .ms { fill: var(--surface); stroke: var(--icon); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.dk-ahmap .ms.now { stroke: var(--status-wait-arc); stroke-width: 2.5; stroke-dasharray: none; fill: var(--status-wait-wash); }
+.dk-ahmap .ms.proposed { stroke-dasharray: 1 3; stroke-linecap: round; }
+.dk-ahmap .nowdot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.dk-ahmap text.now { font: 700 11px/1 var(--font-sans); fill: var(--accent-text); }
+.dk-ahmap text.lb { font: 500 10.5px/1 var(--font-sans); fill: var(--map-card-word); }
+.dk-ahmap text.n { font: 600 9.5px/1 var(--font-sans); fill: var(--text-1); }
+.dk-ahmap text.cap { font: 400 10.5px/1 var(--font-sans); fill: var(--map-card-word); }
+.dk-ahmap text.capb { font: 600 12px/1 var(--font-sans); fill: var(--text-1); }
+.dk-ahmap .gl { stroke: var(--icon); stroke-width: 1; stroke-dasharray: 3 3; }
+.dk-ahmap .gl.mine { stroke: var(--accent); stroke-width: 1.5; }
+.dk-ahmap .gd { fill: var(--icon); }
+.dk-ahmap .gd.mine { fill: var(--accent); }
+.dk-ahmap text.gt { font: 600 10px/1 var(--font-sans); fill: var(--map-card-word); }
+.dk-ahmap text.gt.mine { fill: var(--accent-text); }
+/* AheadSheets */
+.dk-ahsheet .dk-ahrow { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
+.dk-ahsheet blockquote { background: var(--fill); }
+.dk-ahsheet .dim { color: var(--text-2); font-size: 14px; margin-top: 6px; }
+.dk-ahp { margin: 4px 0 8px !important; font: 400 15px/21px var(--font-sans); color: var(--text-1); }
+.dk-ahord { list-style: none; margin: 8px 0 12px; padding: 0; }
+.dk-ahord li { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-top: 1px solid var(--separator); }
+.dk-ahord .n { flex: none; width: 22px; font: 700 15px/21px var(--font-sans); color: var(--text-2); }
+.dk-ahord .t { flex: 1; min-width: 0; font: 400 15px/21px var(--font-sans); color: var(--text-1); }
+.dk-ahord .t b { font-weight: 600; }
+.dk-ahord .w { display: block; font-size: 13px; line-height: 18px; color: var(--text-2); }
+.dk-ahord .mv { flex: none; display: flex; gap: 6px; }
+.dk-ahord .mv span { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; font: 600 17px/1 var(--font-sans); color: var(--text-1); background: var(--press-fill); }
+.dk-ahord .mv span.off { opacity: .35; }
+.dk-ahin { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 10px; font: 600 13px/17px var(--font-sans); color: var(--text-2); }
+.dk-ahin .ta { height: 66px; padding: 10px 12px; border-radius: 12px; box-sizing: border-box; box-shadow: inset 0 0 0 1px var(--separator); background: var(--surface); font: 400 16px/21px var(--font-sans); color: var(--text-2); }

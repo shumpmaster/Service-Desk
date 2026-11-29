@@ -27,7 +27,7 @@ def capsule(waiting):
     return f'<div class="dk-capsule glass">{b}<button aria-label="More">{MORE}</button></div>'
 
 def tabbar(sel="desk"):
-    t = [("desk", "Desk", "house"), ("plan", "Plan", "calendar-dots"), ("needs", "Needs you", "tray")]
+    t = [("desk", "Desk", "house"), ("needs", "Needs you", "tray")]   # the Plan tab removed (v53, round 9, answer 17)
     return ('<nav class="dk-tabbar glass" aria-label="Tabs">' + "".join(
         f'<button class="dk-tab" aria-current="{str(k == sel).lower()}" aria-label="{l}">{ic(n, "bold", "i off")}{ic(n, "fill", "i on")}</button>' for k, l, n in t) + '</nav>')
 
@@ -73,7 +73,7 @@ The main sections as icons only, in a floating 62-high glass capsule, with the r
 
 - 20 (`space-20`) from the left, 34 above the bottom edge; glass as TopButton.
 - Icons 27, bold, `text-1`. The selected tab sits in a 74 by 54 `fill-selected` pill and switches to its filled icon in `accent`.
-- Craft has four tabs; the desk has three (Desk, Plan, Needs you), so the bar is narrower. Each tab keeps an accessible name.
+- Craft has four tabs; the desk has two (Desk, Needs you; the Plan tab was removed in v53, see below), so the bar is narrower. Each tab keeps an accessible name.
 - Tap a tab here to try it. {SRC}
 """, script=TABS)
 
@@ -1888,6 +1888,181 @@ for _k, _v in V51.items():
 _N52 = "- **v52 (round 9, answer 13: \u201cGo with your reccomendation on those\u201d):** one name per thing, the card map's glossary (docs/design/cards/README.md): what the records call a plan review, or a check of the plan, reads **spec review** wherever the owner reads it, and its role **the reviewer**; a spec that stopped reads \"spec stopped\", never \"plan stopped\" (the plan is the project's own document). The records' keys keep their own words. A card's parts keep the order drawn (understand, then choose), and home's first row stays taller for its yield line."
 for _k in ["PlainTitle", "Glossary", "KindRows", "ProjectSummary"]:
     _h, _r = C[_k]; C[_k] = (_h, _r.rstrip() + '\n' + _N52 + '\n')
+
+# round 9, answers 14 to 17 (decisions/questions/P-005-design-round-9.md): the plan is the project page's Ahead, and the Plan tab goes (v53)
+R9A14 = "“Project specific plans”"
+R9A15 = "“I’m torn on this slightly, generally speaking I feel like the plan shouldn’t be a completely separate tab. I feel like it should be the intersection of completed, in progress and future work.”"
+R9A16 = "“Yeah that’s exactly what I mean”"
+R9A17 = "“I agree with your recommendations”"
+R9A17W = ("Chosen by the owner on 29 November 2026 (decisions/questions/P-005-design-round-9.md): answer 14, " + R9A14 + "; answer 15, " + R9A15
+          + "; answer 16, " + R9A16 + "; answer 17, to option A of docs/design/mockups/options-r9-ahead/ with the Plan tab removed, " + R9A17 + ". Mockup v53.")
+CHEV = '<svg class="cv" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>'
+GATEI = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 2.5v11M12 2.5v11M4 6h8"/></svg>'
+NOEST = '<span class="dk-ahest">No estimate yet</span>'
+def ahring(st): return f'<span class="dk-ahring {st}" aria-hidden="true"></span>'
+def ahms(code, name, what, done, stw, st="planned", ol=None, marks=None, rest=False):
+    meta = kst("wait" if st == "now" else "idle", stw) + NOEST + (f'<span class="pl">{dcpill(ol)}{dcmarks(marks)}</span>' if ol else "")
+    return (f'<div class="dk-ahms">{ahring(st)}<span class="bd"><span class="t"><b>{_e(name)}</b> <span class="code">{code}</span></span>'
+            f'<span class="w">{_e(what)}</span>' + (f'<span class="dw"><b>Done when</b> {_e(done)}</span>' if done else "") + f'<span class="mt">{meta}</span></span>{CHEV}</div>')
+def ahgate(name, note, mine=False):
+    return (f'<div class="dk-ahgate{" mine" if mine else ""}"><span class="gi">{GATEI}</span><span class="bd"><span class="t"><b>{name}</b>'
+            + ('<span class="nx">Your next gate</span>' if mine else "") + f'</span><span class="w">{_e(note)}</span></span>' + (CHEV if mine else "") + '</div>')
+def ahph(name, when, what, body): return f'<section class="dk-ahph"><div class="h"><h3>{name}</h3><span class="wh">{when}</span><p>{_e(what)}</p></div><div class="dk-ahlist">{body}</div></section>'
+def ahstd(line): return f'<div class="dk-ahstd"><span>{_e(line)}</span>{CHEV}</div>'
+AH_TL = ('<div class="dk-ah"><div class="dk-ahdiv"><span>Ahead</span><i aria-hidden="true"></i></div>'
+  + '<p class="dk-ahintro">What’s planned from here, in your order. No rough finish is estimated yet; when your Chief of Staff makes one, it is an expectation, never a deadline.</p>'
+  + ahph("Design, the rest", "Before the Build gate", "What M6 still needs after your call, then Design’s standard steps not yet started.",
+         ahms("M6 · the rest", "The records can carry the timeline", "After your call on stop card 5. Its next steps below are examples.", None, "In progress · waits on you", "now", "on", ["fault"])
+         + '<ul class="dk-ahsteps">' + "".join(f'<li>{ahring("planned")}<span><b>{a}</b> <span class="code">{c}</span><span class="w">{w} · an example</span></span></li>' for a, w, c in [
+             ("The spec writer revises the spec again", "Planned", "2.2.2.11"), ("Its fourth spec review", "Planned", "2.2.2.12"), ("The spec is frozen, once a review passes", "Your decision · planned", "2.2.2.13")]) + '</ul>'
+         + ahstd("3 of Design’s standard steps not started"))
+  + ahgate("Build gate", "Yours: you approve the plan, and Build’s and Launch’s standard steps with it", True)
+  + ahph("Build", "After the Build gate", "Building the one timeline, then making it the desk.",
+         ahms("M7", "Everything the AI team does, on one timeline", "One timeline across all your projects: every recorded step by kind, state and who, folding by project, reaching back through all the work, each step opening its record.",
+              "On the desk’s preview: every recorded step on one timeline across all your projects, folding by project, reaching back through all the work, each step opening its record.", "Planned")
+         + ahms("M8", "What needs you comes first, one tap from done", "What waits on you leads the timeline beside the work around it; each answer, approval and merge finishes with one tap on GitHub’s own page.",
+              "On the desk’s preview: what waits on you leads, each action finishes with one tap on GitHub’s own page, and each thing that needs you reaches your phone.", "Planned")
+         + ahms("M9", "The related desk work brought in", "The check-status mark, the pull-request briefing page, the desk follow-ups and three later items, each built in or shown covered.",
+              "On the desk’s preview: each of those built in or shown covered, and the deploy-approval question ruled by you.", "Planned · second spec", "planned", "adj")
+         + ahms("M10", "The timeline is the desk", "The timeline serves every one of the desk’s core screens, with nothing you relied on lost.",
+              "On the desk’s preview: every core screen served by the timeline, nothing you relied on lost.", "Planned · second spec", "planned", "adj")
+         + ahstd("5 standard steps, written into the plan before the Build gate"))
+  + ahgate("Launch gate", "Yours: going live")
+  + ahph("Launch", "After the Launch gate", "Going live on the desk.", ahstd("It’s live (Launch-1); Launch’s other steps are written before the Build gate"))
+  + '<section class="dk-ahcard"><h4>Not milestones yet</h4><div class="ny"><b>The desk’s later work, W1 to W3</b><span class="w">an ask-or-jot box, upkeep fixes, the portfolio’s pull requests: taken in by M9</span><span class="code">intake/later-work.md</span></div></section>'
+  + '<div class="dk-ahacts"><span class="dk-ahbtn">Change the order</span><span class="dk-ahbtn ghost">Ask for something to become a milestone</span></div>'
+  + '<p class="dk-ahfoot">In the plan’s own order (docs/projects/P-005.md, section 3). You have not changed it from the desk. No rough finish yet: your Chief of Staff has made no estimate for the timeline’s milestones. Your Chief of Staff makes one rough estimate per milestone, when it is planned and again as work moves (your ruling, 18 Oct).</p></div>')
+AH_ML = ('<div class="dk-ah"><div class="dk-ahdiv"><span>Ahead</span><i aria-hidden="true"></i></div><p class="dk-ahintro">What comes next for Model-Lab.</p>'
+  + '<section class="dk-ahcard"><h4>No plan on record yet</h4><p>Model-Lab keeps its plans in its own records, among them the screening’s (P-002). The desk doesn’t read them: it reads a project’s plan only from the desk’s own status files, so it shows none here rather than guess one.</p>'
+  + '<p class="dim">Once its plan is on record, Ahead shows the rest of what is in progress, your next gate, each milestone to come in your order with what it delivers and when it is done, and a rough finish.</p><span class="dk-ahbtn">Ask for its plan to be shown here</span></section></div>')
+comp("AheadSection", "Desk", 3120, '<div class="dk-stage col" style="max-width:393px"><div class="dk-prl-h">The timeline: the list carries on past Now</div>'
+  + '<div class="dk-ahabove"><span class="dk-ahring now" aria-hidden="true"></span><span><b>Every unknown has a test</b> <span class="code">2.5</span><span class="w">Under way · 0 of 2 experiments answered</span></span></div>' + AH_TL
+  + '<div class="dk-prl-h" style="margin-top:28px">Model-Lab: no plan on record</div>' + AH_ML
+  + '<p class="dk-note">Above the divider, oldest first to Now, nothing changes. What is in progress stays beside Now; what has not started moves below the divider. Every row taps open its card or sheet.</p></div>',
+ f"""# AheadSection
+
+The rest of a project's page, past Now: the plan as what comes next, not a tab of its own. {R9A17W}
+
+- **The divider**: a plain small-caps "Ahead" across the list, with a dotted rule, where the past and the present end; under it one line: "What's planned from here, in your order. No rough finish is estimated yet; when your Chief of Staff makes one, it is an expectation, never a deadline." Above it the list reads top down, oldest first, ending at Now (ReadingOrder); what is in progress stays beside Now.
+- **The rest of the current phase** ("Design, the rest", "Before the Build gate"): the current milestone's own row (the waiting colour's solid ring, "In progress · waits on you", its outlook and marks), the steps planned after Now in its sprint (examples until a record says what the pipeline means to do next), then the phase's standard steps not yet started, **folded** to one line that opens them.
+- **Your next gate** in the one blue (`accent`'s ring and wash, "Your next gate" in `accent-text`), with what you approve there; it opens the gate's own sheet (GateRow, GateOpen). Later gates are a quiet outline, no blue.
+- **Each milestone to come**, in your order: a dashed ring (dotted when proposed), its plain name with the code after it in grey, **what it delivers**, **Done when** in plain words, its state ("Planned", "Planned · second spec"), **"No estimate yet"** (no estimate is on record; a range appears only when the Chief of Staff records one, an expectation, never a deadline), and an **outlook** only where something has happened (Plan adjusted for M9 and M10; On plan and Process fault on the current one). A tap opens its decoded card (AheadSheets). Each phase's standard steps are one folded line.
+- **The later gates and phases**, each heading with when ("After the Build gate") and a line on what it is.
+- **Not milestones yet**: what the records hold that is not yet a milestone, each with its record. Then **Change the order** (an ink button) and **Ask for something to become a milestone** (grey), and a small foot naming the order's source and the estimator (your rulings P-001-m3a-order, -picks, -done-when and -estimator).
+- **A project with no plan on record** (Model-Lab): the divider, one line, and a card "No plan on record yet" saying why, what Ahead will show once there is one, and **Ask for its plan to be shown here** (records request item 18).
+- Quieter than the list above Now: no glass fill on its rows, hairline outlines, `text-2` for what is planned, every word 4.5:1 or better on the ground. The fixed centre's pointer and wash reach its rows, and the map turns to PlanAheadMap as the divider passes the centre. {SRC}
+""")
+
+def ahmap(W=337, H=250, ym=200, none=False):
+    st = [("now", "now", "", "", False)]
+    if not none:
+        st += [("M6", "ms", "now", "The rest", False), ("Build gate", "gate", "", "", True), ("M7", "ms", "planned", "Timeline", False), ("M8", "ms", "planned", "You first", False),
+               ("M9", "ms", "planned", "Desk work", False), ("M10", "ms", "planned", "The desk", False), ("Launch gate", "gate", "", "", False), ("", "ms", "planned", "It’s live", False)]
+    y = round(ym - min(78, max(40, ym * 0.36))); xNow = 34; pad = 22
+    units = sum(0.7 if s[1] == "gate" else 1 for s in st[1:])
+    step = (W - pad - xNow - 10) / max(units, 1) if len(st) > 1 else 0
+    X = []; x = xNow
+    for i, s in enumerate(st):
+        if i: x += step * 0.7 if s[1] == "gate" else step
+        X.append(round(x if i else xNow))
+    last = X[-1] if len(st) > 1 else xNow + 60
+    o = [f'<svg class="dk-ahmap" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="What is ahead of Now">']
+    if not none: o.append(f'<rect class="win" x="{X[2]-16 if False else X[0]-16}" y="{y-40}" width="{X[1]+16-(X[0]-16)}" height="{ym+14-(y-40)}" rx="10"/>')
+    else: o.append(f'<rect class="win" x="{X[0]-16}" y="{y-40}" width="32" height="{ym+14-(y-40)}" rx="10"/>')
+    o.append(f'<line class="past" x1="0" y1="{ym}" x2="{xNow}" y2="{ym}"/><line class="fut" x1="{xNow}" y1="{ym}" x2="{W}" y2="{ym}"/><text class="cap" x="6" y="{ym+18}">done so far</text>')
+    if none:
+        o.append(f'<text class="capb" x="{xNow+26}" y="{ym-30}">No plan on record yet</text><text class="cap" x="{xNow+26}" y="{ym-14}">its plans are in its own records</text>')
+    else:
+        o.append(f'<path class="ln" d="M{xNow} {ym} C{xNow+14} {ym} {xNow+4} {y} {xNow+26} {y} H{last-14}"/><path class="ln" d="M{last-14} {y} C{last} {y} {last+10} {ym-6} {min(W-4, last+12)} {ym}"/>')
+    up = True
+    for (k, t, s, lab, mine), cx in zip(st, X):
+        if t == "now":
+            o.append(f'<circle class="nowdot" cx="{cx}" cy="{ym}" r="6"/><text class="now" x="{cx}" y="{ym-12}" text-anchor="middle">Now</text>'); continue
+        if t == "gate":
+            cap = k + (" · yours" if mine else ""); cw = len(cap) * 5.6; cxx = max(cw / 2 + 4, min(W - 44 - cw / 2, cx))
+            o.append(f'<line class="gl{" mine" if mine else ""}" x1="{cx}" y1="20" x2="{cx}" y2="{ym+8}"/><circle class="gd{" mine" if mine else ""}" cx="{cx}" cy="{y}" r="3"/>'
+                     f'<text class="gt{" mine" if mine else ""}" x="{round(cxx)}" y="13" text-anchor="middle">{cap}</text>'); continue
+        up = not up
+        o.append(f'<circle class="ms {s}" cx="{cx}" cy="{y}" r="12"/>' + (f'<text class="n" x="{cx}" y="{y+3.5}" text-anchor="middle">{k}</text>' if k else "")
+                 + f'<text class="lb" x="{cx}" y="{y-18 if up else y+26}" text-anchor="middle">{lab}</text>')
+    o.append(f'<text class="cap" x="6" y="{H-6}">main</text></svg>')
+    return "".join(o)
+def ahcard(line, svg, dot="bad"):
+    return (f'<div class="dk-mapcard"><div class="mc dk-ahmc"><button type="button" class="dk-psl"><i class="d {dot}"></i><span class="t">{line}</span><span class="c" aria-hidden="true">›</span></button>'
+            f'<div class="dk-ahmapin">{svg}</div><i class="hd"></i></div></div>')
+comp("PlanAheadMap", "Desk", 1050, '<div class="dk-stage col" style="max-width:393px"><div class="dk-prl-h">The timeline, past the divider</div>'
+  + ahcard("Design · spec stopped · next: the Build gate", ahmap())
+  + '<div class="dk-prl-h" style="margin-top:22px">Model-Lab, past the divider</div>' + ahcard("77 merged · nothing for you · no plan yet", ahmap(H=150, ym=118, none=True), "np")
+  + '<p class="dk-note">Below 380 points the line’s short form: “Design · stopped · next: Build gate”; the widget’s “Discovery · brief failed · next: Design gate” (“Discovery · failed · next: Design gate”); Model-Lab’s “77 merged · no plan yet”. Never cut.</p></div>',
+ f"""# PlanAheadMap
+
+The map card's view of what is ahead, shown while Ahead (AheadSection) is at the fixed centre; above the divider the branch map comes back. {R9A17W}
+
+- **One line from the past into the future**: done so far as a solid line in `map-main`'s grey, ending at **Now**, the one blue disc with its word; from Now on, v34's planned drawing (MilestoneMap, BranchMap): a dotted line, each milestone a **dashed ring** with its code inside and a short name (one word or two, above and below in turn), the current one in the waiting colour's solid ring, a proposed one dotted.
+- **Gates** as thin dashed lines across the map with the name level at the top; **your next gate** in the one blue ("Build gate · yours"), the later ones grey. The phase that has no milestones yet is one ring with the phase's end ("It's live").
+- **The window** (`map-window`, as on the branch map) covers the stations whose rows are in the list's window and moves with the scroll; the fixed centre's arrow points at the row's station. Change the order (AheadSheets) reorders the rings.
+- **Words** keep their white edge under the letters (paint order stroke first), so names on the dashed rings read at full strength; the same fix applies to v52's planned map of an empty phase, whose names were faint because the edge was drawn over them.
+- **The line at the head of the card** (ProjectSummary) says done, now and next: "Design · spec stopped · next: the Build gate", short form "Design · stopped · next: Build gate" below 380 points, never cut.
+- **A project with no plan on record**: done so far to Now, then a dotted line and "No plan on record yet · its plans are in its own records". {SRC}
+""")
+
+def ahsheet(kd, title, body):
+    return (f'<div class="dk-ksheet dk-dcsheet dk-ahsheet"><div class="grab"></div><span class="x" aria-label="Close">{ic("x", "bold")}</span>'
+            f'<div class="kd">{ic("flag-pennant")}{_e(kd)}</div><h2>{_e(title)}</h2>' + body + '</div>')
+_M7 = dict(when="", idea="You want the coding work, pull requests, research, sources, approvals and mockups all captured in one timeline, seen with the branches, pull requests and commits around them.",
+           established=["Nothing is built. Its look is being settled with you in these mockups."], open=["Reaching back through all the work: GitHub deletes run and check results after 90 days, and the job that keeps copies waits on your approval."],
+           next="Built after your Build gate, only from a spec you approve there.", heading="Then what needs you comes first (M8), the related desk work comes in (M9), and the timeline becomes the desk (M10).",
+           outlook="cantsay", outlook_line="Can’t say yet: nothing is built or tested.")
+_MS = ('<div class="dk-ahrow">' + kst("idle", "Planned") + '<span class="code">P-005 · M7</span></div>'
+  + dcpart("What it delivers", "<p>One timeline across all your projects: every recorded step by kind, state and who, folding by project, reaching back through all the work, each step opening its code, pull request, research, sources, approval or mockup.</p>")
+  + dcpart("Done when", "<p>On the desk’s preview: every recorded step on one timeline across all your projects, folding by project, reaching back through all the work, each step opening its record.</p>"
+           "<p class=\"sub\">The plan’s own words</p><blockquote>one timeline across all of the owner’s projects shows every recorded event by kind, state and who, … on the desk’s preview</blockquote>")
+  + dcpart("Roughly when", "<p>No estimate yet. Your Chief of Staff makes one when a milestone is planned and again as work moves, each with its date (your ruling, 18 Oct).</p><p class=\"dim\">Needs M6. M8, M9 and M10 need it.</p>")
+  + dcfull(_M7) + '<p class="dk-dccodes">Records: docs/projects/P-005.md §3 (M7’s line), §7 (copies of results)</p>')
+_ORD = ('<p class="dk-ahp">You put the milestones in order; your Chief of Staff orders the work inside each one (your ruling, 18 Oct). A milestone can’t move ahead of one it needs, and M6, in progress, stays first.</p><ol class="dk-ahord">'
+  + "".join(f'<li><span class="n">{i}</span><span class="t"><b>{nm}</b> <span class="code">{c}</span><span class="w">{nd}</span></span><span class="mv"><span class="{"off" if u else ""}">↑</span><span class="{"off" if d else ""}">↓</span></span></li>'
+            for i, nm, c, nd, u, d in [(2, "Everything the AI team does, on one timeline", "M7", "Needs M6. M8, M9 and M10 need it.", 1, 1), (3, "What needs you comes first, one tap from done", "M8", "Needs M7.", 1, 0),
+                                       (4, "The related desk work brought in", "M9", "Needs M7.", 0, 0), (5, "The timeline is the desk", "M10", "Needs M7, M8 and M9.", 1, 1)])
+  + '</ol><span class="dk-ahbtn">Record the order</span><p class="dk-ahp dim">In the desk, Record the order opens GitHub with your order filled in, and your Chief of Staff carries it out. The mockup sends nothing.</p>')
+_ASK = ('<p class="dk-ahp">Say what you want in a line. Your Chief of Staff files it as a question at its next session; once you approve it, it is added to the plan and can be put in order here.</p>'
+  + '<div class="dk-ahin"><span>What should it achieve?</span><div class="ta">In your words</div></div><span class="dk-ahbtn">File the question</span>'
+  + '<p class="dk-ahp dim">A milestone is added only with your approval (the operating model, section 3). The mockup sends nothing.</p>')
+comp("AheadSheets", "Desk", 2800, '<div class="dk-stage col" style="max-width:393px"><div class="dk-prl-h">A milestone ahead, one tap in</div>'
+  + ahsheet("Milestone · Build", "Everything the AI team does, on one timeline", _MS)
+  + '<div class="dk-prl-h" style="margin-top:22px">Change the order</div>' + ahsheet("Ahead · The timeline", "Change the order", _ORD)
+  + '<div class="dk-prl-h" style="margin-top:22px">Ask for something to become a milestone</div>' + ahsheet("Ahead · The timeline", "Ask for something to become a milestone", _ASK)
+  + '<p class="dk-note">The gate’s sheet is its own (GateRow, GateOpen). Order and ask send nothing in the mockup.</p></div>',
+ f"""# AheadSheets
+
+The sheets Ahead's rows open (AheadSection). {R9A17W}
+
+- **A milestone's decoded card** (DecodedCard's sheet): its kind and phase, the plain name, its state and code; **What it delivers**; **Done when** in plain words, then the plan's own words quoted; **Roughly when** ("No estimate yet", with the estimator's rule, and what it needs and what needs it); then the card's own parts: the idea, established and not yet, next, heading and the outlook (Can't say yet where nothing is built); Records.
+- **The gate's sheet** is the gate's own (GateRow; GateOpen when it is open for your ruling).
+- **Change the order**: the milestones to come, numbered after the one in progress (which stays first), each with what it needs; up and down buttons, 44 round, off where a milestone would pass one it needs; **Record the order** (in the desk it opens GitHub with your order filled in). Reordering redraws Ahead and the map on the phone only, "Changed · not recorded" (P-001-m3a-order).
+- **Ask for something to become a milestone**: a line in your words, then **File the question**; added only with your approval (P-001-m3a-picks). For a project with no plan: **Ask for its plan to be shown here** (records request item 18).
+- Examples where no record exists: the mockup sends nothing. {SRC}
+""")
+
+_N53TAB = ("- **v53 (round 9, answers 14 to 17):** **the Plan tab is removed.** The owner: answer 15, " + R9A15 + "; answer 16, " + R9A16
+           + "; answer 17, to option A with the tab removed, " + R9A17 + " (decisions/questions/P-005-design-round-9.md). The plan is now each project page's Ahead (AheadSection), below Now, and the map card's right-hand side (PlanAheadMap), "
+           "so a tab of its own would be a second door to the same place. The bar holds **Desk** and **Needs you**, with the round **Now** button beside it; **Desk** is lit on home and on a project's page "
+           "(Needs you lit while its view shows). Nothing is left that pointed at Plan: its tab, its handlers, the Needs-you view's \"Plan off\" rule.")
+V53 = {
+ "TabBar": _N53TAB,
+ "RoundButton": "- **v53 (round 9, answers 14 to 17, " + R9A17 + "):** with the Plan tab gone, the bar is Desk and Needs you; the round button still jumps to Now, and Ahead is a short scroll below it (AheadSection).",
+ "NeedsTab": "- **v53 (round 9, answers 14 to 17, " + R9A17 + "):** the Plan tab is removed (TabBar), so nothing is turned off while the view shows: Needs you lit, Desk not.",
+ "DeskHome": "- **v53 (round 9, answers 14 to 17, " + R9A17 + "):** the tab bar is Desk and Needs you with the round Now button (TabBar); home's priority list is kept on coming back from any project (PriorityList).",
+ "MapCard": "- **v53 (round 9, answers 14 to 17, " + R9A17 + "; options-r9-ahead/, A):** past the Ahead divider the card shows the plan ahead (PlanAheadMap): done so far to a blue Now, then v34's dotted line and dashed rings, your next gate in blue, following the list; back above the divider, the branch map returns. The filter button, chip and gate marks step aside while it shows.",
+ "ProjectSummary": "- **v53 (round 9, answers 14 to 17, " + R9A17 + "):** the line says done, now and next: \"Design · spec stopped · next: the Build gate\" (short form below 380, \"Design · stopped · next: Build gate\"); the widget \"Discovery · brief failed · next: Design gate\" (\"Discovery · failed · next: Design gate\"); Model-Lab \"77 merged · nothing for you · no plan yet\" (\"77 merged · no plan yet\"). Never cut.",
+ "BranchMap": "- **v53 (round 9, answers 14 to 17, " + R9A17 + "):** above the Ahead divider the branch map is unchanged; past it the card turns to PlanAheadMap. The planned map of an empty phase (v34's dashed rings) draws each name's white edge under its letters, not over them, so the names read at full strength.",
+ "MilestoneMap": "- **v53 (round 9, answers 14 to 17, " + R9A17 + "):** the planned milestones' dashed rings carry on past Now in PlanAheadMap, in your order; their names drawn with the edge under the letters (they were faint).",
+ "PriorityList": "- **v53 (round 9, answers 14 to 17):** **kept on coming back from a project**, by the Desk tab or by Back, from every project: v41 named each waiting row's event from its title, and v52's renamed stop title (\"… spec reviews …\") no longer matched, so the list waited for a line that never came and home fell back to \"2 things wait on you\". The renamed titles are now named too; home shows its 3 rows each time (as v48 had fixed it for the widget's row).",
+ "ReadingOrder": "- **v53 (round 9, answers 14 to 17):** **oldest first again** inside every phase, milestone and sprint, as drawn in v26 for round 6, answer 8: since v44 the sort ran twice (its done mark sat on the list's first child, and v44 put a new first child above it), turning the order newest first. Each level is now marked sorted on itself. The list ends at Now; what follows is Ahead (AheadSection).",
+ "FixedCentre": "- **v53 (round 9, answers 14 to 17, " + R9A17 + "):** the pointer and its wash reach Ahead's rows (AheadSection), and the map's arrow their stations on PlanAheadMap.",
+ "TopPills": "- **v53 (round 9, answers 14 to 17, " + R9A17 + "):** in the phase pill's menu, a phase after the current one goes to its heading in Ahead (AheadSection), and the map turns with it.",
+}
+for _k, _v in V53.items():
+    _h, _r = C[_k]; C[_k] = (_h, _r.rstrip() + '\n' + _v + '\n')
 
 for name, (html, md) in C.items():
     d = os.path.join(OUT, "components", name); os.makedirs(d, exist_ok=True)

@@ -1,0 +1,9 @@
+# AheadSheets
+
+The sheets Ahead's rows open (AheadSection). Chosen by the owner on 29 November 2026 (decisions/questions/P-005-design-round-9.md): answer 14, “Project specific plans”; answer 15, “I’m torn on this slightly, generally speaking I feel like the plan shouldn’t be a completely separate tab. I feel like it should be the intersection of completed, in progress and future work.”; answer 16, “Yeah that’s exactly what I mean”; answer 17, to option A of docs/design/mockups/options-r9-ahead/ with the Plan tab removed, “I agree with your recommendations”. Mockup v53.
+
+- **A milestone's decoded card** (DecodedCard's sheet): its kind and phase, the plain name, its state and code; **What it delivers**; **Done when** in plain words, then the plan's own words quoted; **Roughly when** ("No estimate yet", with the estimator's rule, and what it needs and what needs it); then the card's own parts: the idea, established and not yet, next, heading and the outlook (Can't say yet where nothing is built); Records.
+- **The gate's sheet** is the gate's own (GateRow; GateOpen when it is open for your ruling).
+- **Change the order**: the milestones to come, numbered after the one in progress (which stays first), each with what it needs; up and down buttons, 44 round, off where a milestone would pass one it needs; **Record the order** (in the desk it opens GitHub with your order filled in). Reordering redraws Ahead and the map on the phone only, "Changed · not recorded" (P-001-m3a-order).
+- **Ask for something to become a milestone**: a line in your words, then **File the question**; added only with your approval (P-001-m3a-picks). For a project with no plan: **Ask for its plan to be shown here** (records request item 18).
+- Examples where no record exists: the mockup sends nothing. Icons: Phosphor (MIT), regular for rows, bold for controls and menus, fill for anything selected; Craft's own are Apple's SF Symbols, which a web page cannot use.

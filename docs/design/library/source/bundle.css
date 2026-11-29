@@ -1125,3 +1125,49 @@ button:focus-visible { outline: 2px solid var(--accent-select); outline-offset: 
 .dk-ahord .mv span.off { opacity: .35; }
 .dk-ahin { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 10px; font: 600 13px/17px var(--font-sans); color: var(--text-2); }
 .dk-ahin .ta { height: 66px; padding: 10px 12px; border-radius: 12px; box-sizing: border-box; box-shadow: inset 0 0 0 1px var(--separator); background: var(--surface); font: 400 16px/21px var(--font-sans); color: var(--text-2); }
+/* SessionItem (v54, round 9, answers 18 and 19): a session's start and its handover, items on the project's list */
+.dk-selist { display: flex; flex-direction: column; gap: 4px; padding: 6px 12px; border-radius: 20px; background: var(--surface); box-shadow: 0 0 0 1px var(--separator); }
+.dk-serow { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; }
+.dk-serow .tx { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.dk-seic { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--icon); color: var(--text-1); }
+.dk-seic svg { width: 13px; height: 13px; }
+.dk-serow .m { font: 500 13px/17px var(--font-sans); color: var(--text-2); }
+.dk-serow .t { font: 600 15px/20px var(--font-sans); color: var(--text-1); overflow-wrap: anywhere; }
+.dk-serow .l { margin: 2px 0 0; font: 400 14px/19px var(--font-sans); color: var(--text-1); }
+.dk-serow .l b { font-weight: 600; }
+.dk-serow .sm { margin: 2px 0 0; font: 400 12.5px/17px var(--font-sans); color: var(--text-2); overflow-wrap: anywhere; }
+.dk-serow .sm.code { font-size: 11.5px; }
+.dk-sehocard { margin-top: 2px; padding: 10px 12px; border-radius: 14px; background: var(--fill); display: flex; flex-direction: column; gap: 4px; }
+.dk-sehocard .pl { display: flex; flex-wrap: wrap; gap: 6px; }
+.dk-sehocard .t { font: 600 15px/20px var(--font-sans); color: var(--text-1); }
+.dk-sehocard .code, .dk-sesheet .code { font: 400 12px/16px var(--font-sans); color: var(--text-2); overflow-wrap: anywhere; }
+.dk-sehocard .dl { display: flex; flex-direction: column; gap: 3px; margin-top: 2px; }
+.dk-sehocard .dl p { margin: 0; font: 400 13.5px/18px var(--font-sans); color: var(--text-1); }
+.dk-sehocard .dl b, .dk-sesheet b { font-weight: 600; }
+.dk-sehocard .acts, .dk-sesheet .acts { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; }
+.dk-sebtn { display: inline-flex; align-items: center; gap: 3px; min-height: 30px; font: 600 14px/18px var(--font-sans); color: var(--text-1); }
+.dk-sebtn svg { width: 12px; height: 12px; }
+[data-theme="dark"] .dk-sehocard .dk-dcmk.fault { color: #ff968a; }
+.dk-work.dk-seidle { margin: 6px 0 4px; background: var(--fill); }
+.dk-work.dk-seidle .d { background: transparent; box-shadow: inset 0 0 0 1.5px var(--icon); }
+/* SessionList (v54): the project's sessions, newest first */
+.dk-sesheet .by { margin: 0 0 4px; font: 400 14px/19px var(--font-sans); color: var(--text-2); }
+.dk-sesheet ol { list-style: none; margin: 8px 0 0; padding: 0; }
+.dk-sesheet li { padding: 12px 0; border-top: 1px solid var(--separator); display: flex; flex-direction: column; gap: 2px; }
+.dk-sesheet li:first-child { border-top: 0; }
+.dk-sesheet li.hi { margin: 0 -10px; padding: 12px 10px; border-radius: 14px; background: var(--fill); border-top-color: transparent; }
+.dk-sesheet .st { display: flex; align-items: center; gap: 7px; font: 500 13px/17px var(--font-sans); color: var(--text-2); }
+.dk-sedot { flex: none; width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--icon); }
+.dk-sedot.work { background: var(--status-moving-dot); box-shadow: none; }
+.dk-sesheet .n { font: 600 16px/21px var(--font-sans); color: var(--text-1); }
+.dk-sesheet .r { font: 400 13px/17px var(--font-sans); color: var(--text-2); }
+.dk-sesheet .fl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; font: 400 13px/18px var(--font-sans); color: var(--text-1); }
+.dk-sesheet .fl .ho { display: inline-flex; height: 20px; padding: 0 7px; border-radius: 6px; font: 600 12px/20px var(--font-sans); background: var(--status-wait-tag-bg); color: var(--status-wait-tag); }
+.dk-sesheet li p { margin: 3px 0 0; font: 400 14px/19px var(--font-sans); color: var(--text-1); }
+.dk-sesheet li p.nt { color: var(--text-2); }
+.dk-sesheet li p.code { margin-top: 4px; font-size: 11.5px; }
+.dk-sesheet .more { margin: 10px 0 0; font: 400 13.5px/18px var(--font-sans); color: var(--text-2); }
+.dk-sesheet > p { margin: 0 0 6px; font: 400 14px/19px var(--font-sans); color: var(--text-1); }
+.dk-work.dk-seidle .t small { color: var(--text-2); }
+/* secondary words on the grey fill (the handover card, the highlighted session, the idle row): text-2-on-field keeps 4.5:1 in light (5.5:1) */
+.dk-sehocard .code, .dk-sesheet li.hi .st, .dk-sesheet li.hi .r, .dk-sesheet li.hi p.nt, .dk-sesheet li.hi p.code, .dk-sesheet li.hi .dk-nyex, .dk-sehocard .dk-nyex, .dk-work.dk-seidle .t small { color: var(--text-2-on-field); }

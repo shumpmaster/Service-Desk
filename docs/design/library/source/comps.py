@@ -2064,6 +2064,106 @@ V53 = {
 for _k, _v in V53.items():
     _h, _r = C[_k]; C[_k] = (_h, _r.rstrip() + '\n' + _v + '\n')
 
+# round 9, answers 18 and 19 (decisions/questions/P-005-design-round-9.md): AI sessions and handovers inside each project (v54)
+R9A18 = "“I agree with your recommendations”"
+R9A19 = "“A”"
+R9A19W = ("Chosen by the owner on 29 November 2026 (decisions/questions/P-005-design-round-9.md): answer 18, to the Chief of Staff's recommendation that sessions and handovers "
+          "live inside each project, not a tab and not a Team screen (each session an item on the project's timeline, its start saying what it set out to do and its end a handover card; "
+          "the At-work-now row opening the project's sessions, newest first; Start the next session in Needs you), " + R9A18 + "; answer 19, to option A of "
+          "docs/design/mockups/options-r9-sessions/, " + R9A19 + ". For the timeline design this sets aside P-001-cos-sessions-on-desk (“A. Team screen only (Recommended)”, 17 October): "
+          "the timeline has no Team screen. Mockup v54.")
+SEST = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 3.6v8.8L12.4 8z" fill="currentColor"/></svg>'
+SEHO = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 8h7.5M7.5 4.8 10.7 8l-3.2 3.2M13.5 3v10"/></svg>'
+SEEXT = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M5 3h8v8M13 3 3 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+def sebtn(t): return f'<span class="dk-sebtn">{_e(t)}{CHEV}</span>'
+def seclaude(t="Open in Claude"): return f'<span class="dk-sebtn">{_e(t)}{SEEXT}</span>'
+def sestart(time, name, out, frm, sid, here=None):
+    return (f'<div class="dk-serow"><span class="dk-seic">{SEST}</span><div class="tx"><div class="m">Session starts · {time} · Chief of Staff</div>'
+            f'<div class="t">{_e(name)} {EXM}</div><p class="l"><b>Set out to:</b> {_e(out)}</p>' + (f'<p class="l">{_e(here)}</p>' if here else "")
+            + f'<p class="sm">{_e(frm)} · helpers as needed, a handover when it ends</p><p class="sm code">{sid}</p></div></div>')
+def sehocard(o, marks, title, part, lines, extra=""):
+    return (f'<div class="dk-sehocard"><span class="pl">{dcpill(o)}{dcmarks(marks)}</span><div class="t">{_e(title)} <span class="code">part {part}</span></div>'
+            '<div class="dl">' + "".join(f'<p><b>{k}</b> {_e(v)}</p>' for k, v in lines) + '</div>'
+            f'<div class="acts">{sebtn("Read the handover")}{seclaude()}</div></div>{extra}')
+def seho(time, sname, card):
+    return f'<div class="dk-serow"><span class="dk-seic ho">{SEHO}</span><div class="tx"><div class="m">Handover · {time} · {_e(sname)}</div>{card}</div></div>'
+_P11 = [("Got done", "The spec-number fix merged as 3.7.3; stop card 4 answered and filed; the first mockup"), ("You ruled", "9 answers, each as recommended"),
+        ("Still open", "E1 and E2 not run; the template’s reviewer pack; the copying job"), ("Next starts with", "Check #444 took; follow S-011 through its spec reviews"),
+        ("It took", "12 h 45 min · 7 helpers, about 450k tokens · context not recorded")]
+_C1N = "The spec-number fix and stop card 4"
+comp("SessionItem", "Desk", 1300, '<div class="dk-stage col" style="max-width:393px"><div class="dk-prl-h">The timeline: a session starts, on the list at its time</div>'
+  + '<div class="dk-selist">' + sestart("5:20 pm", _C1N, "Step 2 of your ruling on the doubled spec number: fix the operating model’s rule so a new spec’s number counts every spec (S-038, released as 3.7.3); then stop card 4: bring the desk up to 3.7.3, fix what the spec reviewer is given, and write the card’s notes.",
+                                     "Started 7 min after handover part 10", "session_01QBwHGKbJwQiq23S3G2JJet") + '</div>'
+  + '<div class="dk-prl-h" style="margin-top:18px">…and its handover at its end</div>'
+  + '<div class="dk-selist">' + seho("6:05 am", _C1N, sehocard("on", ["fault"], "The spec-number fix built and taken, the stop card answered, the first mockup", 11, _P11)) + '</div>'
+  + '<div class="dk-prl-h" style="margin-top:18px">The operating model: the same session’s part there, and Now</div>'
+  + '<div class="dk-selist">' + sestart("5:20 pm", _C1N, "Step 2 of your ruling on the doubled spec number, then stop card 4 (on the timeline).", "Started 7 min after handover part 10", "session_01QBwHGKbJwQiq23S3G2JJet",
+                                     "Here: the spec-number fix drafted, reviewed twice, built tests first and merged as 3.7.3 (PR #58); then two lessons (PR #59), 5:36 to 10:56 pm.")
+  + '<div class="dk-work dk-seidle"><span class="d" aria-hidden="true"></span><span class="t"><b>At work now · no AI session here</b><small>The last: “' + _C1N + '”, at work on the timeline’s mockups since handing over at 6:05 am · all sessions here</small></span></div></div>'
+  + '<p class="dk-note">A tap on a start opens the project’s sessions on that session (SessionList); a tap on a handover card, or Read the handover, opens it whole in the record reader.</p></div>',
+ f"""# SessionItem
+
+An AI session as part of its project's story: its start and its handover, each an item on the project's list at its time. {R9A19W}
+
+- **Where**: in the list's own order, oldest first (ReadingOrder), each at its time among the events of the sprint it worked in; on a quiet project (ProjectStates), among its events by day. A session that worked in two projects has its items in each (its part there said on its start item); the tags on events (SessionLink) stay.
+- **The start** (a light card, no fill): a small play mark in a ring; "Session starts · 5:20 pm · Chief of Staff"; its **plain name** (SessionName, an example until the records carry one); **Set out to:** its doing line in plain words, the glossary's (spec, spec review); where it started from ("Started 7 min after handover part 10"); its session id small in grey. A tap (or Enter) opens the project's sessions on that session (SessionList).
+- **The handover** (the card map's full card, so it carries an outlook): an arrow-to-a-bar mark; "Handover · 6:05 am · the session's name"; on a grey fill, its **outlook and marks** (OutlookMark: On plan, Process fault), the handover's **title** with its part in grey, then five lines: **Got done**, **You ruled**, **Still open**, **Next starts with**, **It took** (time, helpers and tokens, context "not recorded" until sessions record it: records request item 9); **Read the handover** opens it whole in the record reader (RecordReader), decoded in the card map's parts; **Open in Claude** opens the session.
+- **The quiet project's Now**: "At work now · no AI session here", its dot an empty ring, and which session was last here; it opens that project's sessions (SessionList).
+- The words in dark on the handover's grey: the Process fault mark's red lightened to keep 4.5:1. Plain names and the handover flag are examples; times, helpers, tokens and handovers are real (sessions/chief-of-staff/*.jsonl, docs/handoff/). {SRC}
+""")
+
+def sesrow(state, dot, name, out, took, acts, code, flag=None, note=None, here=None, hi=False):
+    return (f'<li class="{"hi" if hi else ""}"><div class="st"><span class="dk-sedot {dot}" aria-hidden="true"></span>{_e(state)}</div><div class="n">{_e(name)} {EXM}</div>'
+            '<div class="r">Chief of Staff, your lead AI assistant</div>' + (f'<div class="fl"><span class="ho">Handover needed</span><span>{_e(flag)} {EXM}</span></div>' if flag else "")
+            + (f'<p class="nt">{_e(note)}</p>' if note else "") + f'<p><b>Set out to:</b> {_e(out)}</p>' + (f'<p>{_e(here)}</p>' if here else "")
+            + f'<p><b>What it took:</b> {_e(took)}</p><div class="acts">' + "".join(acts) + f'</div><p class="code">{code}</p></li>')
+_SL = (f'<div class="dk-ksheet dk-sesheet"><div class="grab"></div><span class="x" aria-label="Close">{ic("x", "bold")}</span><div class="kd">At work now · all sessions</div>'
+  '<h2>The timeline’s AI sessions</h2><p class="by">2 at work now · newest first · as of 11:25 am. Each is a Claude conversation; its name is made from what it set out to do.</p><ol>'
+  + sesrow("At work · since 7:52 am", "work", "Following the second spec through its reviews",
+           "Check that your answers to stop card 4 were merged and the pipeline took them up; follow the new spec (S-011) through its spec reviews; file the rulings its second review raises.",
+           "3 h 33 min so far · 4 helpers, all reviewers, 8:59 to 9:31 am: 139,766 tokens · Its own tokens and how much of its context it has used: not recorded",
+           [sebtn("On this page"), seclaude()], "session_01QBwHGL7cLBqyQ4o1BxNuyh", flag="ending with work open: the second spec waits on your stop-card answer")
+  + sesrow("At work · since 13 Nov, 5:20 pm", "work", _C1N, "Step 2 of your ruling on the doubled spec number; then stop card 4.",
+           "12 h 45 min · 7 helpers, about 450k tokens · context not recorded", [sebtn("Read handover part 11"), sebtn("On this page"), seclaude()], "session_01QBwHGKbJwQiq23S3G2JJet",
+           note="Handed the pipeline on at 6:05 am (handover part 11); goes on with the timeline’s design mockups only.", hi=True)
+  + sesrow("Ended 13 Nov, 5:13 pm · began 13 Nov, 11:40 am", "", "Fixing the spec number, part 1",
+           "Step 1 of your ruling on the doubled spec number: the one-line correction to the timeline’s spec (S-010), and the end line the session before it owed.",
+           "5 h 33 min · no helpers · context not recorded", [sebtn("Read handover part 10"), sebtn("On this page"), seclaude()], "session_01QBwHGNJuJKMoanUDTkkWdq")
+  + '</ol><p class="more">Two more below it (Putting the Design gate to you; The brief resubmitted, the gate case written), then 4 earlier sessions on the timeline, 10 to 12 Nov, each with its handover (parts 1 to 6).</p>'
+  '<h3>The pipeline</h3><p><b>Stopped</b> · its last step: Triage traced the third spec-review failure, 9:36 to 9:42 am; then stop card 5. It runs on GitHub on its own: a log, not a conversation.</p>'
+  '<h3>Handover needed</h3><p>No session here has ended with work open: nothing waits on you to start the next one. The tag on the session at work is an example: no record carries the flag yet.</p>'
+  '<h3>Records</h3><p class="code">sessions/chief-of-staff/session_01QBwHGL7cLBqyQ4o1BxNuyh.jsonl · … · docs/handoff/2026-11-14-chief-of-staff-p005-11.md · dispatch-log/2026-11.jsonl</p></div>')
+comp("SessionList", "Desk", 1790, '<div class="dk-stage col" style="max-width:393px"><div class="dk-prl-h">At work now, tapped: the project’s sessions</div>' + _SL
+  + '<p class="dk-note">Opened from a start item, the list is on that session (its row on a grey fill, here the second). On a quiet project the same sheet: “None at work here now”, its sessions’ part there under each.</p></div>',
+ f"""# SessionList
+
+The project's AI sessions, newest first: what the At-work-now row (AtWork) opens, and a start item (SessionItem) opens on its session. {R9A19W}
+
+- **Its head**: "At work now · all sessions", "The timeline's AI sessions", how many are at work, newest first, as of when, and a line on what a session is (Glossary).
+- **Each session**: at work (the moving dot, soft green) or ended (an empty ring) and since when; its **plain name** (SessionName, an example) and **role**; **Handover needed** with why on the one flagged (HandoverFlag, an example); a note where a session handed on part of its work and goes on (part 11); **Set out to:**; on a quiet project, its part there; **What it took** (time, helpers and tokens; its own tokens and context "not recorded", never invented); **Read its handover** (RecordReader), **On this page** (closes the sheet and centres its start item), **Open in Claude**; the session id in grey.
+- **Then** the earlier sessions as one line, **The pipeline** (its state and last step: a log on GitHub, not a conversation), **Handover needed** (whether one waits on you: only once a session has ended with work open, then counted in Needs you as Start the next session), and **Records**.
+- Both at-work sessions are listed (the records show two on The timeline since 7:52 am); the Chief of Staff's sessions are not listed among the pipeline's agents (kept from P-001-cos-sessions-on-desk).
+- A sheet of BottomSheet's shape; close mark, scrim and Escape close it. {SRC}
+""")
+
+_SEX = " For the timeline design this sets aside P-001-cos-sessions-on-desk (“A. Team screen only (Recommended)”, 17 October): the timeline has no Team screen."
+_V54H = "- **v54 (round 9, answer 18, " + R9A18 + "; answer 19, " + R9A19 + "):** "
+V54 = {
+ "AtWork": _V54H + "the row opens the project's sessions, newest first (SessionList), not one session: on The timeline \"The Chief of Staff · since 7:52 am · 2 sessions at work here · all sessions on this project\" (the records show two at work). A quiet project gets its own row at Now, \"At work now · no AI session here\", its dot an empty ring, saying which session was last here. The row is drawn by v44's `snWork` over the first `.pp-work` it finds, so a second row (the quiet project's) carries `data-sn`, or its words are overwritten." + _SEX,
+ "SessionLink": _V54H + "the tags on events and their bubble stay; each session's start and handover are now items on the list at their times (SessionItem), and its bubble's session is the same as the list's (SessionList).",
+ "SessionName": _V54H + "the example names in the glossary's words (spec, spec review; never \"plan\" for the spec): \"Following the second spec through its reviews\" (short \"Spec reviews\"), \"The spec-number fix and stop card 4\", \"Fixing the spec number, part 1\", and the names of the earlier sessions (\"Putting the Design gate to you\", \"The brief resubmitted, the gate case written\"). Shown on each start item (SessionItem), each handover's line and each row of SessionList; still examples (records request item 15).",
+ "HandoverFlag": _V54H + "the flag sits on the session at work in SessionList, with why (\"ending with work open: the second spec waits on your stop-card answer\"), still an example; the sheet's **Handover needed** says whether one waits on you. No session on record has ended with work open and no one after it, so none is counted (home 3, the badge 3, Needs you 3).",
+ "AskSheets": _V54H + "**Start the next session** stays v48's example (Model-Lab), counted nowhere; its decoded card carries the handover's parts: what got done, what you ruled (\"Nothing this session\"), still open, what the next session starts with, what it took (its context nearly full, the figure not recorded), all EXAMPLE.",
+ "MapFilter": _V54H + "**the filter button is hidden while the map card shows the plan ahead** (PlanAheadMap, `html.ah-mapon`): it keeps its place (nothing moves), is taken out of the tab order and hidden from assistive tech, and an open filter panel closes as the map turns; back above the Ahead divider it returns. (Answer 18's ruling, drawn on options-r9-sessions.)",
+ "KindRows": _V54H + "two more items sit among the rows, each at its time: a session's start and its handover (SessionItem). They are the AI team's own account on the list: what each session set out to do, what it did, what you ruled, what it left, and who picked it up how soon.",
+ "RecordReader": _V54H + "a handover opens in the reader decoded in the card map's parts: \"Handover · part 11\", its title, its file, who wrote it (the session's plain name), what it means in larger text, then the idea, what got done, what you ruled, still open, what the next session starts with (and who started it, how soon), heading, outlook, what it took, codes; Open the session in Claude.",
+ "TopPills": _V54H + "**the phase pill keeps the current phase** (Design) while Ahead's later phases are in view: unchanged, as ruled in answer 18.",
+ "MapCard": _V54H + "while the card shows the plan ahead, its filter button is hidden (MapFilter); back above the divider it returns.",
+ "ProjectStates": _V54H + "a quiet project's list holds the session items of the sessions that worked there (SessionItem: the operating model has two sessions, four items), and its Now an \"At work now · no AI session here\" row (AtWork) opening its sessions (SessionList).",
+}
+for _k, _v in V54.items():
+    _h, _r = C[_k]; C[_k] = (_h, _r.rstrip() + '\n' + _v + '\n')
+
 for name, (html, md) in C.items():
     d = os.path.join(OUT, "components", name); os.makedirs(d, exist_ok=True)
     open(os.path.join(d, "preview.html"), "w").write(html)

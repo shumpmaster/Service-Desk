@@ -16,3 +16,4 @@ A project page's top: one row, and every phase kept in the list below it. Chosen
 - **v42 (round 8, answer 25):** the top row's controls are clearer glass: 38% white (44% grey in dark), blur 30 and saturate 2.4, the sheen and the glass rim; the row starts at safe-top, counted once.
 - **v45:** below 370 points wide the phase pill shows its ring and number alone, so the project pill keeps its name.
 - **v53 (round 9, answers 14 to 17, “I agree with your recommendations”):** in the phase pill's menu, a phase after the current one goes to its heading in Ahead (AheadSection), and the map turns with it.
+- **v54 (round 9, answer 18, “I agree with your recommendations”; answer 19, “A”):** **the phase pill keeps the current phase** (Design) while Ahead's later phases are in view: unchanged, as ruled in answer 18.

@@ -781,8 +781,8 @@ supersedes: []
 scope: project
 expires: never
 asked: PR #474 needed the owner's R3 verdict as reviews/474/owner.md, a file the owner commits. The owner, unasked: "Can you give me a prefilled commit link, and additionally ensure that is the default anytime a commit is needed?" (decisions/questions/owner-commit-links.md).
-decision: AGENTS.md §5 gains "Owner commits": whenever the owner has a file to commit, the Chief of Staff gives a link to GitHub's new-file page, or its edit page if the file exists, with the branch, path, contents and commit message filled in; a file in the owner's own words is filled in with its fixed form only. The first such link was used for #474's verdict (reviews/474/owner.md, committed by the owner from it, 12c0c11).
-licenses_next: Every later owner commit in this repository comes with such a link; the same rule is raised for the operating model's template, so every project takes it.
+decision: AGENTS.md §5 gains "Owner commits": whenever a session asks the owner to commit a file, it gives a link to GitHub's new-file page, or its edit page if the file exists, with the branch, path and contents filled in and the commit message to use beside it (GitHub's page does not fill the message: #474's verdict, 12c0c11, committed from such a link, kept GitHub's default "Create owner.md"); a verdict gets one link for each verdict (PASS and FAIL), so the choice stays the owner's; a file in the owner's own words is filled in with its fixed form only.
+licenses_next: Every later owner commit in this repository comes with such a link; the same rule is the operating model's default from 3.7.5 (its L-0161), by the owner's word "I would like it to become an operating model default".
 options_considered: none put; the owner gave the ruling unasked.
 decided_by: owner ("Can you give me a prefilled commit link, and additionally ensure that is the default anytime a commit is needed?", 2026-11-29, in session session_01QBwHGLXS412hMNmKSFwwvb; recorded in decisions/questions/owner-commit-links.md; merges this pull request)
 proposed_by: chief-of-staff

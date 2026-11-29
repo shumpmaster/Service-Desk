@@ -787,3 +787,17 @@ options_considered: none put; the owner gave the ruling unasked.
 decided_by: owner ("Can you give me a prefilled commit link, and additionally ensure that is the default anytime a commit is needed?", 2026-11-29, in session session_01QBwHGLXS412hMNmKSFwwvb; recorded in decisions/questions/owner-commit-links.md; merges this pull request)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0061 — The design is frozen at mockup v56 and library version 71 as the build's reference, and the record asks are sorted (M6)
+date: 2026-11-29
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: By the owner's ruling on the workflows plan (decisions/questions/P-005-workflows-plan.md), an outside review of the whole desk at v55 and the sort of the design's 44 record asks into model, desk or both came first, then the design frozen with only the review's blockers fixed. The Design reviewer's review (docs/design/audit-2026-11-29-v55-outside.md) found eight blockers, nine major and eleven minor findings; the sort (docs/design/requests/2026-11-29-sort.md) put four rulings; both were shown on a page with pictures (https://claude.ai/artifact/DS2Qb7kVP4dvJhwXntEedS). Asked in session, not filed first, as the two records say.
+decision: The sort stands as drafted (25 model, 10 desk, 9 both; 39 distinct), with the four recommendations: the card in plain words (T21 with T13, T23, T24) in version 3.8 batch 1, the handover flag at 85% of a session's context, the kinds of step in T28 that batch 1 does not cover shown "not recorded" for now (the owner's acceptance M6's done-when asks for), and when the owner last looked kept on the phone only (decisions/questions/P-005-sort.md). Mockup v56 (docs/design/mockups/build-v56/, https://claude.ai/artifact/AwNUG9jcAQkEGnAyuft58s) fixes B1 to B8 and majors 3 and 9 (the open gate an uncounted example; search taken out); library version 71 follows. v56 and library 71 are frozen as the build's reference and change only for blockers. The build uses the system font stack, which replaces P-001-redesign-type's typeface (its accent kept). Majors 1 (settled here), 2 and 4 to 8 and the eleven minor findings go into S-013's build notes (decisions/questions/P-005-freeze.md).
+licenses_next: S-013 rewritten to the frozen design and the sort, then to the Critic (the pipeline stays paused until then); the operating model's version 3.8 batch 1 and the sandbox-test fix, side by side; then the desk takes 3.8 and P-005 builds M7, then M8.
+options_considered: For the freeze: B, the open gate kept counted and search results drawn (a design round); C, v55 frozen as it was, the blockers as build notes. For the typeface: B, IBM Plex as ruled on 2026-10-19. For the rest: B, fixed in the design first.
+decided_by: owner ("I agree with your recommendations" on the sort; "All as reccomended" on the freeze, 2026-11-29, asked in session session_01QBwHGJBs25ZroWPVSoXVyx; recorded in decisions/questions/P-005-sort.md and P-005-freeze.md)
+proposed_by: chief-of-staff
+reversibility: reversible

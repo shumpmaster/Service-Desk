@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-11-29: 53 active rulings and 0 kills, from 56 ledger entries.
+As of 2026-11-29: 54 active rulings and 0 kills, from 57 ledger entries.
 
 ## Active rulings
 
@@ -31,6 +31,7 @@ As of 2026-11-29: 53 active rulings and 0 kills, from 56 ledger entries.
 | ID | Decision | Since | Expires |
 | --- | --- | --- | --- |
 | L-0059 | Exempt the 190 commits and the removal below (governance/SURFACES.md exempt block, each line citing this entry; one entry covers all of them, since they share … | 2026-11-29 | never |
+| L-0061 | The sort stands as drafted (25 model, 10 desk, 9 both; 39 distinct), with the four recommendations: the card in plain words (T21 with T13, … | 2026-11-29 | never |
 
 ### project
 | ID | Decision | Since | Expires |

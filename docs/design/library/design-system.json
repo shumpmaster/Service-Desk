@@ -18,8 +18,8 @@
  },
  "lastChange": {
   "by": "Claude",
-  "at": "2026-11-29T14:31:54Z",
+  "at": "2026-11-29T21:00:00Z",
   "via": "Claude Code",
-  "note": "Round 9, v55: BellSheet and MoreSheet (the bell as Since you last looked, More as settings and usage); notes on TopCapsule, TopButton, RoundButton, PopoverMenu, NeedsTab, HomeHeader, DeskHome, ProjectLine, Glossary, SessionName, HandoverFlag and AtWork; every card's words at 4.5:1 or better in light and dark. decisions/questions/P-005-design-round-9.md, answer 20."
+  "note": "The outside review before the freeze, v56 (decisions/questions/P-005-freeze.md): no search (HomeHeader, TopCapsule, TopButton, SearchField, DeskHome); the open gate an uncounted example and answered rows plain first (PriorityList, NeedsTab, AskSheets, GateOpen, GateRow); the four states told truly (ProjectStates, BellSheet); the new count from the bell (NewMark); the card map's words (Glossary, PlainTitle, BranchToggle); Can't be undone on the card (DecodedCard); the map cleared (MapCard, MapFilter, BranchMap, MilestoneSelect). Library version 71."
  }
 }

@@ -1,0 +1,56 @@
+
+/* ================= v54, round 9, answers 18 and 19: AI sessions and handovers inside each project (sessions.css; option A of options-r9-sessions) ================= */
+/* a session's start and its handover as items on the project's list, at their times */
+.se-row { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.se-row .tx { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.se-row:focus-visible { outline: 2px solid var(--blue-fill, #2f6fde); outline-offset: 2px; border-radius: 10px; }
+.v13ico.se-ic { background: var(--ground); box-shadow: inset 0 0 0 1.5px var(--ink-3); color: var(--ink); }
+.v13ico.se-ic > svg { width: 13px; height: 13px; }
+.se-meta { font: 500 13px/17px var(--font-ui); color: var(--text-2); }
+.se-t { font: 600 15px/20px var(--font-ui); color: var(--ink); overflow-wrap: anywhere; }
+.se-l { margin: 2px 0 0; font: 400 14px/19px var(--font-ui); color: var(--ink); overflow-wrap: anywhere; }
+.se-l b { font-weight: 600; }
+.se-sm { margin: 2px 0 0; font: 400 12.5px/17px var(--font-ui); color: var(--text-2); overflow-wrap: anywhere; }
+.se-sm.pw-code { font-size: 11.5px; }
+/* the handover card: a full card (it carries an outlook) on the list */
+.se-hocard { margin-top: 2px; padding: 10px 12px 10px; border-radius: 14px; background: var(--fill); display: flex; flex-direction: column; gap: 4px; }
+.se-hohd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; justify-content: space-between; }
+.se-hohd:empty { display: none; }
+.se-hot { font: 600 15px/20px var(--font-ui); color: var(--ink); overflow-wrap: anywhere; }
+.se-hoby { font: 400 13px/17px var(--font-ui); color: var(--text-2); }
+.se-dl { margin: 2px 0 0; display: flex; flex-direction: column; gap: 3px; }
+.se-dl p { margin: 0; font: 400 13.5px/18px var(--font-ui); color: var(--ink); overflow-wrap: anywhere; }
+.se-dl b { font-weight: 600; color: var(--ink); }
+.se-acts { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-top: 6px; }
+.se-btn { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; min-height: 30px; font: 600 14px/18px var(--font-ui); color: var(--ink); }
+.se-btn:focus-visible, .se-claude:focus-visible { outline: 2px solid var(--blue-fill, #2f6fde); outline-offset: 2px; border-radius: 6px; }
+.se-acts .ss-open { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; font: 600 14px/18px var(--font-ui); color: var(--ink); text-decoration: none; margin: 0; padding: 0; background: none; box-shadow: none; }
+/* the session list (the At-work-now sheet) */
+.se-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; }
+.se-s { padding: 12px 0; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 2px; }
+.se-s:first-child { border-top: 0; }
+.se-s.se-hi { margin: 0 -10px; padding: 12px 10px; border-radius: 14px; background: var(--fill); border-top-color: transparent; }
+.se-st { display: flex; align-items: center; gap: 7px; font: 500 13px/17px var(--font-ui); color: var(--text-2); }
+.se-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+.se-dot.work { background: var(--lk-ok, #2f9e5b); box-shadow: none; }
+.se-n { font: 600 16px/21px var(--font-ui); color: var(--ink); overflow-wrap: anywhere; }
+.se-r { font: 400 13px/17px var(--font-ui); color: var(--text-2); }
+.se-note, .se-out, .se-took, .se-pipe { margin: 3px 0 0; font: 400 14px/19px var(--font-ui); color: var(--ink); overflow-wrap: anywhere; }
+.se-out b, .se-took b, .se-pipe b { font-weight: 600; }
+.se-note { color: var(--text-2); }
+.se-flag { margin-top: 4px; }
+.se-code { margin: 4px 0 0; font-size: 11.5px; color: var(--text-2); overflow-wrap: anywhere; }
+.se-more { margin: 10px 0 0; font: 400 13.5px/18px var(--font-ui); color: var(--text-2); }
+.pp-work.se-idle .d { background: transparent; box-shadow: inset 0 0 0 1.5px var(--ink-3) !important; animation: none !important; }
+.qp-list > .pp-work.se-work { margin: 10px 0 4px; width: 100%; }
+.qp-list > .se-row { padding-left: 0; }
+/* the reader's handover */
+.se-read .se-rby { margin: 0 0 8px; font: 400 13.5px/18px var(--font-ui); color: var(--text-2); }
+.se-read .se-started { color: var(--text-2); }
+.se-racts { margin: 14px 0 4px; }
+.se-whole .dc-part h3 { text-transform: none; }
+/* answer 18, the map's filter button: hidden while the map card shows the plan ahead (v53's PlanAheadMap); back above the divider */
+html.ah-mapon #v13band .fh-fbtn { visibility: hidden; pointer-events: none; }
+/* in dark, the Process fault mark on the handover card's grey fill: its red lightened to keep 4.5:1 (5.1:1) */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .se-hocard .dc-mk.fault { color: #ff968a; } }
+:root[data-theme="dark"] .se-hocard .dc-mk.fault { color: #ff968a; }

@@ -773,3 +773,17 @@ options_considered: A, rewrite those commits' author to chief-of-staff before me
 decided_by: owner ("Go with your recs, and yes", then "A" for the removal, 2026-11-29, asked in session session_01QBwHGLXS412hMNmKSFwwvb; recorded in decisions/questions/P-005-combine-design.md; merges this pull request)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0060 — Whenever a session asks the owner to commit a file, it gives a prefilled link
+date: 2026-11-29
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: PR #474 needed the owner's R3 verdict as reviews/474/owner.md, a file the owner commits. The owner, unasked: "Can you give me a prefilled commit link, and additionally ensure that is the default anytime a commit is needed?" (decisions/questions/owner-commit-links.md).
+decision: AGENTS.md §5 gains "Owner commits": whenever a session asks the owner to commit a file, it gives a link to GitHub's new-file page, or its edit page if the file exists, with the branch, path and contents filled in and the commit message to use beside it (GitHub's page does not fill the message: #474's verdict, 12c0c11, committed from such a link, kept GitHub's default "Create owner.md"); a verdict gets one link for each verdict (PASS and FAIL), each filling in the verdict line only, so the choice and any words stay the owner's; a file in the owner's own words is filled in with its fixed form only.
+licenses_next: Every later owner commit in this repository comes with such a link. The same rule is proposed for the operating model as version 3.7.5 (its L-0161), for the owner's merge there, by the owner's later word "I would like it to become an operating model default" (decisions/questions/owner-commit-links.md); until it merges, it is this repository's rule only.
+options_considered: none put; the owner gave the ruling unasked.
+decided_by: owner ("Can you give me a prefilled commit link, and additionally ensure that is the default anytime a commit is needed?", 2026-11-29, in session session_01QBwHGLXS412hMNmKSFwwvb; recorded in decisions/questions/owner-commit-links.md; merges this pull request)
+proposed_by: chief-of-staff
+reversibility: reversible

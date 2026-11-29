@@ -18,12 +18,17 @@ Asked in chat, with these facts: the design sessions' work (mockups v1 to v55, t
 
 2. "Go with your recs, and yes"
 
+Asked in chat, after hd.png's removal (7efbca2) failed the range guard (the removal touches a path no surface owns) and the session's permission check stopped the Chief of Staff from exempting its own commit unasked: "(a) Exempt the removal commit under the same ruling as the 190. I recommend this. (b) Keep the screenshot and name an owner for it in the ownership map. That's also a governance change."
+3. "A"
+
 ## Read by the Chief of Staff as
-1. (B): the 190 commits keep their history; each is listed in governance/SURFACES.md's exempt block under one ledger entry, L-0059, and the range guard skips them from now on. (The count said in chat, 191, was the guard's violation count; one commit carried two, so there are 190 commits.) hd.png stays where it is: its commit is among the 190, and removing it would be a new commit outside every surface.
+1. (B): the 190 commits keep their history; each is listed in governance/SURFACES.md's exempt block under one ledger entry, L-0059, and the range guard skips them from now on. (The count said in chat, 191, was the guard's violation count; one commit carried two, so there are 190 commits.) hd.png: see answer 3.
 2. Yes: this session works as the Chief of Staff on the building side too, for the combine and what follows.
 3. One Chief of Staff session line for the design and the building of the desk; the design sessions' separate start prompt ends with this session's handoff. From here on the owner's round records under decisions/questions/ are committed as `chief-of-staff`.
+4. Answer 3: hd.png, a round-4 phone screenshot nothing cites, is removed, and the removing commit is exempt under L-0059 too.
 Also, from the owner's first words: the combined line goes to main in one pull request for the owner to merge; then the Chief of Staff drafts the workflows (operating model changes, desk changes, design) as a page for the owner to read before anything is built; then the desk's look is built.
 
 ## Carried out
+- hd.png removed (7efbca2), that commit exempt under L-0059 (answer 3).
 - Main merged into the design branch with a merge commit (b425949), no conflicts.
 - The exempt lines and L-0059, with its improvement-register row, in the same pull request.

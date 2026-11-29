@@ -22,8 +22,9 @@ TH = '<span class="th"><span></span><span></span><span></span><span></span></spa
 SRC = "Icons: Phosphor (MIT), regular for rows, bold for controls and menus, fill for anything selected; Craft's own are Apple's SF Symbols, which a web page cannot use."
 
 def capsule(waiting):
-    b = (f'<button class="bell-on" aria-label="Needs you: {waiting}">{ic("bell", "fill")}<span class="dk-dot"></span></button>' if waiting
-         else f'<button aria-label="Needs you">{ic("bell", "bold")}</button>')
+    # v55 (round 9, answer 20): the bell's dot means new since you looked, and its label says so with the count (8 at the mockup's clock)
+    b = (f'<button class="bell-on" aria-label="New since you last looked: 8">{ic("bell", "fill")}<span class="dk-dot"></span></button>' if waiting
+         else f'<button aria-label="Nothing new since you last looked">{ic("bell", "bold")}</button>')
     return f'<div class="dk-capsule glass">{b}<button aria-label="More">{MORE}</button></div>'
 
 def tabbar(sel="desk"):
@@ -54,7 +55,7 @@ One page action or the way back, in a 44-point glass circle at the top corner. F
 """)
 
 comp("TopCapsule", "Navigation", 140,
- f'<div class="dk-stage">\n  {capsule(0)}\n  {capsule(3)}\n  <p class="dk-note">Nothing waiting, and three things waiting: the bell fills navy and gains a blue dot.</p>\n</div>',
+ f'<div class="dk-stage">\n  {capsule(0)}\n  {capsule(3)}\n  <p class="dk-note">Nothing new, and something new since you last looked: the bell fills and gains its dot (v55).</p>\n</div>',
  f"""# TopCapsule
 
 Two page actions joined in one 105.7 by 44 glass capsule at the top right. From refs 11, 14 and 17.
@@ -949,7 +950,7 @@ comp("FixedCentre", "Desk", 360, '<div class="dk-stage col" style="max-width:393
 comp("MilestoneSelect", "Desk", 200, '<div class="dk-stage col" style="max-width:393px"><div class="dk-msel"><span class="sel" style="left:44%;right:6%"></span><span class="lb" style="left:12px;top:16px">2.2.2 S-011</span><span class="ln" style="left:12px;right:30%;top:32px"></span><span class="d" style="left:8%;top:33px"></span><span class="d" style="left:18%;top:33px"></span><span class="d" style="left:28%;top:33px"></span><span class="d" style="left:38%;top:33px"></span><span class="d" style="left:48%;top:33px"></span><span class="d" style="left:58%;top:33px"></span><span class="lb" style="left:12px;top:50px">2.2.1 S-010</span><span class="ln" style="left:12px;right:70%;top:66px"></span><span class="d" style="left:6%;top:67px"></span><span class="d" style="left:14%;top:67px"></span><span class="d" style="left:22%;top:67px"></span><span class="lb" style="left:50%;top:50px">2.3.1 PR #445 · 2.3.2 Mockups</span><span class="ln" style="left:50%;right:10%;top:66px"></span><span class="d" style="left:54%;top:67px"></span><span class="d" style="left:64%;top:67px"></span><span class="d" style="left:74%;top:67px"></span><span class="d" style="left:84%;top:67px"></span><span class="ln main"></span><span class="chip">2.3 The design fits together ×</span></div><p class="dk-note">The whole phase stays on the map; the selected milestone is outlined, and its chip clears it.</p></div>', '# MilestoneSelect\n\nSelecting a milestone without losing the phase. Chosen by the owner on 25 November 2026 (decisions/questions/P-005-design-round-7.md: answer 18, "I don\'t like how the timeline perspective gets thrown off when you select a milestone"; answer 19, "A is good, but yeah we need the whole phase map").\n\n- **The map never zooms.** It always shows the whole current phase, drawn as MilestoneMap draws a milestone: each sprint on its own lane (a little closer, 40 apart), every event as its icon, the words in the window and on main, the window in the centre.\n- **The selected milestone** (tapped in the list; the one in progress when the page opens) has its stretch of the map outlined with a dashed blue line over a faint tint, and a chip names it; the chip\'s cross clears it.\n- The FixedCentre arrow and the window follow the scroll as before.\n- Replaces MilestoneMap\'s zoom; MilestoneMap\'s drawing stays.\n- Icons: Phosphor (MIT), regular for rows, bold for controls and menus, fill for anything selected; Craft\'s own are Apple\'s SF Symbols, which a web page cannot use.\n')
 
 # round 7, answers 20 to 23 (decisions/questions/P-005-design-round-7.md)
-comp("TopPills", "Desk", 400, '<div class="dk-stage col" style="max-width:393px"><div class="dk-tp"><span class="bk" aria-label="All projects">‹</span><span class="pill">The timeline<span class="n">4</span><span class="cv">▾</span></span><span class="pill"><span class="rg">2</span>Design<span class="cv">▾</span></span><span class="sp"></span><span class="ic" aria-label="Needs you">•</span><span class="ic" aria-label="More">⋯</span></div><div class="dk-tpm" style="margin-left:150px"><div class="cap">Phases</div><div class="mi">Discovery<span class="s">38%</span></div><div class="mi gt">◆ Design gate · you said proceed</div><div class="mi on">Design<span class="s">now · 14%</span><span class="ck">✓</span></div><div class="mi gt">◇ Build gate · yours</div><div class="mi">Build<span class="s">0%</span></div><div class="mi">Launch<span class="s">0%</span></div></div><p class="dk-note">Back, the project, the phase in view, the bell and More, in one row. Each pill opens its list.</p></div>', '# TopPills\n\nA project page\'s top: one row, and every phase kept in the list below it. Chosen by the owner on 25 November 2026 (decisions/questions/P-005-design-round-7.md: answer 20, "I want every phase, milestone combination shown on the table, I just want the ones we aren\'t looking at collapsed"; answer 21, "redesign the phase tiles to add more space for the text timeline ... get rid of the header on this page"; answer 22, "Convert the project Pills and the phase pills into two separate pills, that act as dropdown filters. And place both of them in the top. Then do a final pass on space optimization and readability."; answer 23, "Yes, build it into v31").\n\n- **One row at the top**, floating with the map: Back, the **project pill** (the project\'s name and how many things wait on you), the **phase pill** (the phase in view, its small progress ring and name), then the bell (Needs you) and More. The slim title bar (ProjectHeader on a project\'s page), the row of project pills and the four phase tiles (PhaseRow) are gone; the live line is no longer shown.\n- **The project pill** opens the list of projects with what waits in each; choosing one switches to it.\n- **The phase pill** opens the phases, top down, with the gates between them and each phase\'s percent; choosing one goes to it in the list. As the list scrolls, the pill follows the phase at the FixedCentre, and so does the map (MilestoneSelect).\n- **Every phase stays in the list**, top down, with the gates between them: each phase with all its milestones as rows, folded unless opened. Nothing is swapped out.\n- **The map** gives each sprint a lane of its own, 40 apart; a sprint\'s name steps aside where it would sit on an event\'s words.\n- **Legibility**: the list\'s titles 15.5 and detail lines 12.5, the map\'s words 10.5; an event\'s first line wraps rather than cut its status. The floating top is about 339 high on a 393 by 852 screen.\n- Icons: Phosphor (MIT), regular for rows, bold for controls and menus, fill for anything selected; Craft\'s own are Apple\'s SF Symbols, which a web page cannot use.\n')
+comp("TopPills", "Desk", 400, '<div class="dk-stage col" style="max-width:393px"><div class="dk-tp"><span class="bk" aria-label="All projects">‹</span><span class="pill">The timeline<span class="n">4</span><span class="cv">▾</span></span><span class="pill"><span class="rg">2</span>Design<span class="cv">▾</span></span><span class="sp"></span><span class="ic" aria-label="New since you last looked: 8">•</span><span class="ic" aria-label="More">⋯</span></div><div class="dk-tpm" style="margin-left:150px"><div class="cap">Phases</div><div class="mi">Discovery<span class="s">38%</span></div><div class="mi gt">◆ Design gate · you said proceed</div><div class="mi on">Design<span class="s">now · 14%</span><span class="ck">✓</span></div><div class="mi gt">◇ Build gate · yours</div><div class="mi">Build<span class="s">0%</span></div><div class="mi">Launch<span class="s">0%</span></div></div><p class="dk-note">Back, the project, the phase in view, the bell and More, in one row. Each pill opens its list.</p></div>', '# TopPills\n\nA project page\'s top: one row, and every phase kept in the list below it. Chosen by the owner on 25 November 2026 (decisions/questions/P-005-design-round-7.md: answer 20, "I want every phase, milestone combination shown on the table, I just want the ones we aren\'t looking at collapsed"; answer 21, "redesign the phase tiles to add more space for the text timeline ... get rid of the header on this page"; answer 22, "Convert the project Pills and the phase pills into two separate pills, that act as dropdown filters. And place both of them in the top. Then do a final pass on space optimization and readability."; answer 23, "Yes, build it into v31").\n\n- **One row at the top**, floating with the map: Back, the **project pill** (the project\'s name and how many things wait on you), the **phase pill** (the phase in view, its small progress ring and name), then the bell (Needs you) and More. The slim title bar (ProjectHeader on a project\'s page), the row of project pills and the four phase tiles (PhaseRow) are gone; the live line is no longer shown.\n- **The project pill** opens the list of projects with what waits in each; choosing one switches to it.\n- **The phase pill** opens the phases, top down, with the gates between them and each phase\'s percent; choosing one goes to it in the list. As the list scrolls, the pill follows the phase at the FixedCentre, and so does the map (MilestoneSelect).\n- **Every phase stays in the list**, top down, with the gates between them: each phase with all its milestones as rows, folded unless opened. Nothing is swapped out.\n- **The map** gives each sprint a lane of its own, 40 apart; a sprint\'s name steps aside where it would sit on an event\'s words.\n- **Legibility**: the list\'s titles 15.5 and detail lines 12.5, the map\'s words 10.5; an event\'s first line wraps rather than cut its status. The floating top is about 339 high on a 393 by 852 screen.\n- Icons: Phosphor (MIT), regular for rows, bold for controls and menus, fill for anything selected; Craft\'s own are Apple\'s SF Symbols, which a web page cannot use.\n')
 
 
 # round 8 (decisions/questions/P-005-design-round-8.md; docs/design/audit-2026-11-25-v32-polish.md, section 3)
@@ -1142,7 +1143,7 @@ Who is at work now, and on what. Chosen on 26 November 2026 (round 8, answers 10
 - The one blue: the dot and the row's wash; no new colour.
 - Records: the Chief of Staff's session lines (sessions/chief-of-staff/, start and what it set out to do, helpers); dispatch-log/ (the pipeline's last dispatch). Whether a pipeline run is under way right now is not on record: the desk would read GitHub's run status (docs/design/requests/2026-11-26-timeline-records.md).
 """)
-comp("NewMark", "Desk", 150, '<div class="dk-stage col" style="max-width:393px"><div style="font:600 12px/16px var(--font-sans);color:var(--text-3)"><span class="dk-dot"></span>2.2.2.9</div>'
+comp("NewMark", "Desk", 150, '<div class="dk-stage col" style="max-width:393px"><div style="font:600 12px/16px var(--font-sans);color:var(--text-2)"><span class="dk-dot"></span>2.2.2.9</div>'
   + '<div style="font:400 13px/17px var(--font-sans);color:var(--text-2)">Design · 3 of 8 milestones reached · <span style="color:var(--accent-text);font-weight:600">9 new</span></div>'
   + '<p class="dk-note">A blue dot before the number of each row new since you last looked, and the count on the phase heading.</p></div>',
  """# NewMark
@@ -1247,7 +1248,7 @@ A quick filter for the branch map, a small glass button in the map card's top co
 - **What is left out** goes faint on the map (14%) and quiet in the list (32%); the pointer, the arrow and the landing carry on.
 - Lane names beside the button step left to keep clear of it; the right gate's caption steps down.
 """, PRESS)
-comp("HomeHeader", "Headings", 300, '<div class="dk-stage col phone" style="height:300px"><div class="dk-hh"><div class="bar"><div class="dk-capsule glass"><button aria-label="Search">' + ic("magnifying-glass", "bold") + '</button><button aria-label="Needs you">' + ic("bell", "fill") + '</button><button aria-label="More">' + MORE + '</button></div></div>'
+comp("HomeHeader", "Headings", 300, '<div class="dk-stage col phone" style="height:300px"><div class="dk-hh"><div class="bar"><div class="dk-capsule glass"><button aria-label="Search">' + ic("magnifying-glass", "bold") + '</button><button aria-label="New since you last looked: 8">' + ic("bell", "fill") + '</button><button aria-label="More">' + MORE + '</button></div></div>'
   '<div class="lab"><i></i>Live · as of 11:25 am CT</div><h1>Timeline</h1><i class="mk"></i></div>'
   '<div class="dk-hh-below"><p><b>5 things wait on you</b>, in 2 projects.</p><div class="card"><span class="dk-ev41"><b>Stop 2.2.2.10</b> · Stop card 5 · S-011</span>a project card: glass, rounded, lifted</div></div></div>',
  """# HomeHeader
@@ -1261,7 +1262,7 @@ Home's title on a glass band of its own, so it no longer looks like the cards be
 - **The cards below** keep their own shape: white, rounded, with a soft lift the band does not have.
 - Words: the label 5.8:1 or better, the title 13:1 or better, at their most tinted points (build-v40/README.md).
 """)
-comp("ProjectLine", "Desk", 170, '<div class="dk-stage col" style="max-width:393px"><div class="dk-pline"><span class="d"></span><span><b>Chief of Staff</b> · since 7:52 am</span><span class="new"><i></i>9 new</span></div>'
+comp("ProjectLine", "Desk", 170, '<div class="dk-stage col" style="max-width:393px"><div class="dk-pline"><span class="d"></span><span><b>Chief of Staff</b> · since 7:52 am</span><span class="new"><i></i>7 new</span></div>'
   '<div class="dk-pline"><span class="d idle"></span><span>Nothing at work</span><span class="new">nothing new</span></div>'
   '<p class="dk-note">Examples until the desk records who is at work and when you last looked.</p></div>',
  """# ProjectLine
@@ -1348,9 +1349,9 @@ The rule every title on the desk follows (v44; the owner's round 8, answers 27 a
 - Why stays a tag that opens its bubble (R5 answer 10, R8 answer 6).
 - The rewritten titles are made from words already on the page; for the real desk, each record needs to carry its plain text (docs/design/requests/2026-11-26-timeline-records.md).
 """)
-comp("Glossary", "Desk", 420, '<div class="dk-stage col" style="max-width:393px"><div class="dk-gl"><div class="kd">Words and who does the work</div><h4>What the words mean</h4>'
+comp("Glossary", "Desk", 600, '<div class="dk-stage col" style="max-width:393px"><div class="dk-gl"><div class="kd">Words and who does the work</div><h4>What the words mean</h4>'
   + '<dl><div><dt>The workers are AI</dt><dd>Everyone named below is an AI assistant (a Claude session), not a person. You make the calls; they do the rest.</dd></div>'
-  + '<div><dt>Chief of Staff</dt><dd>Your lead AI assistant. It talks with you and runs the projects.</dd></div><div><dt>Spec</dt><dd>The written plan for a piece of work.</dd></div></dl>'
+  + '<div><dt>Chief of Staff</dt><dd>Your lead AI assistant. It talks with you and runs the projects.</dd></div><div><dt>The reviewer</dt><dd>Checks the spec, in a spec review. Three failed spec reviews stop the work.</dd></div><div><dt>Spec</dt><dd>The checkable statement of what done means for part of the plan.</dd></div><div><dt>New since you looked</dt><dd>The dot on the bell: something happened since you last tapped Mark as seen.</dd></div></dl>'
   + '<p class="dk-note">Opened from the <b>?</b> in home’s capsule, or from any word with a dotted underline (that entry is lit).</p></div></div>',
  """# Glossary
 
@@ -1699,7 +1700,7 @@ def np_row(k, st, meta, title, code, word, who, main=False):
 def np_line(dot, words):
     return f'<button type="button" class="dk-psl"><i class="d {dot}"></i><span class="t">{words}</span><span class="c" aria-hidden="true">›</span></button>'
 NP_TOP = ('<div class="dk-tp"><span class="bk" aria-label="All projects">‹</span><span class="pill">operating model<span class="cv">▾</span></span>'
-          '<span class="pill dk-npph"><span class="rg0" aria-hidden="true"></span>No phases yet<span class="cv">▾</span></span><span class="sp"></span><span class="ic" aria-label="Needs you">•</span><span class="ic" aria-label="More">⋯</span></div>')
+          '<span class="pill dk-npph"><span class="rg0" aria-hidden="true"></span>No phases yet<span class="cv">▾</span></span><span class="sp"></span><span class="ic" aria-label="New since you last looked: 8">•</span><span class="ic" aria-label="More">⋯</span></div>')
 NP_BTNS = ('<div class="dk-npacts"><span class="dk-npbtn main">' + ic("arrow-clockwise", "bold") + 'Try again</span><span class="dk-npbtn">' + ic("arrow-square-out", "bold") + 'Open on GitHub</span></div>')
 comp("ProjectStates", "Desk", 2200, '<div class="dk-stage col" style="max-width:393px">'
   + '<div class="dk-prl-h">A project with no plan</div>' + NP_TOP
@@ -2162,6 +2163,124 @@ V54 = {
  "ProjectStates": _V54H + "a quiet project's list holds the session items of the sessions that worked there (SessionItem: the operating model has two sessions, four items), and its Now an \"At work now · no AI session here\" row (AtWork) opening its sessions (SessionList).",
 }
 for _k, _v in V54.items():
+    _h, _r = C[_k]; C[_k] = (_h, _r.rstrip() + '\n' + _v + '\n')
+
+# round 9, answer 20 (decisions/questions/P-005-design-round-9.md): the bell and More (v55)
+R9A20 = "“Go with all of your recommendations”"
+R9A20W = ("Chosen by the owner on 29 November 2026 (decisions/questions/P-005-design-round-9.md, answer 20), to the options page docs/design/mockups/options-r9-bell/ "
+          "(recommended there: A for the bell, A for More): " + R9A20 + ". The last two dead controls of the v46 screens review (docs/design/audit-2026-11-27-v46-screens.md, "
+          "items 6 and 7). Option B of each (a band at the top of home; a page with Back) is not built. Mockup v55.")
+BLIC = {
+ "ho": SEHO, "start": SEST,
+ "dec": '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.2 8.4l3 3 6.6-6.8"/></svg>',
+ "rev": '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M5.8 5.8l4.4 4.4M10.2 5.8l-4.4 4.4"/></svg>',
+ "merge": '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="4.5" cy="3.8" r="1.6"/><circle cx="4.5" cy="12.2" r="1.6"/><circle cx="11.5" cy="8" r="1.6"/><path d="M4.5 5.4v5.2M4.5 5.6c0 2.2 2.4 2.4 5.4 2.4"/></svg>',
+}
+_BLE = [  # the mockup's own events after the last look (13 Nov, 11:00 pm, an example) and before its clock (14 Nov, 11:25 am), oldest first
+ ("tl", "ho", "A session handed over: the spec-number fix built and taken, stop card 4 answered, the first mockup made", "6:05 am · Handover · part 11 · Chief of Staff"),
+ ("tl", "dec", "Your answer to stop card 4 was applied: a new spec, its reviews counted from zero again, not a strike", "6:07 am · Decision · 2.2.2.1 · S-011"),
+ ("tl", "rev", "The new spec failed its first review, on its first draft with your six answers", "6:29 am · Spec review 1 · 2.2.2.3 · 1 commit rolled up"),
+ ("tl", "start", "A new AI session started, to follow the new spec through its reviews and file the rulings they raise", "7:52 am · Session starts · Chief of Staff · 1 h 47 min after part 11"),
+ ("tl", "merge", "Your answers to three questions were merged: the phone widths, M8’s reading, the spec writer’s files", "8:46 am · Merge · 2.2.2.5 · PR #446"),
+ ("tl", "rev", "The spec failed its second review, after the fixes from its first", "9:14 am · Spec review 2 · 2.2.2.6 · 1 commit rolled up"),
+ ("tl", "rev", "The spec failed its third review, on files and one rule’s wording; Triage then looked for why", "9:36 am · Spec review 3 · 2.2.2.9 · Process fault · 1 commit rolled up"),
+ ("om", "ho", "The session that made the spec-number fix here (released as 3.7.3) and wrote two lessons handed over", "6:05 am · Handover · part 11 · its work here: PRs #58 and #59, before you looked"),
+]
+_BLCUT = ' class="cut"'
+def blrows(p, cut=()):
+    return '<ul class="dk-blrows">' + "".join(
+        f'<li><span class="ic">{BLIC[k]}</span><span class="t"><b{_BLCUT if i in cut else ""}>{_e(t)}</b><small>{_e(c)}</small></span>{CHEV}</li>'
+        for i, (q, k, t, c) in enumerate(_BLE) if q == p) + '</ul>'
+BLBELL = f'<span class="dk-capsule glass" style="display:inline-flex"><button class="bell-on" aria-label="New since you last looked: 8">{ic("bell", "fill")}<span class="dk-dot"></span></button><button aria-label="More">{MORE}</button></span>'
+BLBELL0 = f'<span class="dk-capsule glass" style="display:inline-flex"><button aria-label="Nothing new since you last looked">{ic("bell", "bold")}</button><button aria-label="More">{MORE}</button></span>'
+_BLX = f'<div class="grab"></div><span class="x" aria-label="Close">{ic("x", "bold")}</span>'
+comp("BellSheet", "Sheets", 1810, '<div class="dk-stage col" style="max-width:393px"><div class="dk-prl-h">The bell: its dot means new since you looked</div>'
+  + f'<div class="dk-blcaps">{BLBELL}<span>8 new since you looked</span></div><div class="dk-blcaps">{BLBELL0}<span>after Mark as seen: no dot</span></div>'
+  + '<div class="dk-prl-h" style="margin-top:14px">The bell tapped: since you last looked</div>'
+  + f'<div class="dk-ksheet dk-blsheet">{_BLX}<div class="kd">{ic("bell", "bold")}Since you last looked</div><h2>8 things happened while you were away</h2>'
+  + f'<p class="dk-blsince">Since 13 Nov, 11:00 pm {EXM}, when you last looked, to now, 11:25 am. Oldest first, as the timeline reads.</p>'
+  + '<div class="dk-blgh"><b>The timeline</b><span>7 new</span></div>' + blrows("tl")
+  + '<div class="dk-blgh"><b>operating model</b><span>1 new</span></div>' + blrows("om")
+  + '<p class="dk-blquiet">Nothing new in the Home-screen widget (last 4 Nov), Model-Lab (last 13 Nov, 7:06 pm) or portfolio (last 12 Nov).</p>'
+  + f'<p class="dk-blnot">What waits on you is in Needs you, not here. <span class="dk-bllink">Needs you{CHEV}</span></p>'
+  + '<p class="dk-blquiet">Alerts sent to your phone in that time: not recorded yet.</p>'
+  + '<div class="dk-blacts"><span class="dk-blmain">Mark as seen</span></div></div>'
+  + '<div class="dk-prl-h" style="margin-top:14px">After Mark as seen</div>'
+  + f'<div class="dk-ksheet dk-blsheet">{_BLX}<div class="kd">{ic("bell", "bold")}Since you last looked</div><h2>Nothing new</h2>'
+  + '<p class="dk-blsince">You looked at 11:25 am. Anything that happens from now shows here, with a dot on the bell.</p>'
+  + f'<p class="dk-blnot">What waits on you is in Needs you, not here. <span class="dk-bllink">Needs you{CHEV}</span></p></div>'
+  + '<p class="dk-note">A tap on an entry closes the sheet, opens its project and lands on the event, outlined in blue for a moment. Home’s line for The timeline reads the same count, “7 new since you looked”, and clears with Mark as seen.</p></div>',
+ f"""# BellSheet
+
+What happened while you were away, across projects: what a tap on the bell opens, from home or from any project's page. {R9A20W}
+
+- **The bell** (TopCapsule): its dot means **new since you looked**, nothing else; its label says so with the count ("New since you last looked: 8"; "Nothing new since you last looked" once seen). What waits on you is the Needs-you tab's badge (NeedsTab), never the bell's.
+- **The head**: "Since you last looked" with the bell; how many things happened; **since when**, the last look's time marked EXAMPLE (13 Nov, 11:00 pm: no record keeps when you last looked, records request item 8; Mark as seen is what would write it), to the mockup's clock (11:25 am). Oldest first, as the timeline reads (ReadingOrder).
+- **Groups per project**, each with its count ("The timeline · 7 new"); each entry **two lines**: what happened in plain words (PlainTitle, the glossary's words), cut at two lines with a fade (P-001-glance-since), then its time and codes small in grey (`text-2-on-field` on the fill). A mark for its kind (handover, session start, decision, spec review, merge), never a colour of its own. A tap lands on the event in its project (FixedCentre), outlined in the one blue for a moment.
+- **Commits roll up** into the step they served (RolledUp: "1 commit rolled up"); session starts and handovers are entries (SessionItem).
+- **Not here**: what waits on you (the 9:42 am stop card is in Needs you); **one line points to Needs you** instead, so nothing shows twice. **Projects with nothing new share one line**, with each one's last event.
+- **Alerts** sent to your phone in that time: "not recorded yet" (no record of alerts sent: records request item 33).
+- **Mark as seen** (the sheet's one filled button) clears the dot, the list and home's line (ProjectLine); the sheet then says "Nothing new" and when you looked. It stays cleared on moving between projects.
+- A sheet of BottomSheet's shape; close mark, scrim and Escape close it. Every entry is a real event of the mockup's data (options-r9-bell/README.md, "Where each fact comes from"). {SRC}
+""", script="document.querySelectorAll('.dk-blrows .t b').forEach(function (b) { b.classList.toggle('cut', b.scrollHeight > b.clientHeight + 1); });")
+
+_BLTICK = '<span class="ck">' + ic("check", "bold") + '</span>'
+def blsw(on=False): return f'<i class="sw{"" if on else " off"}" aria-hidden="true"></i>'
+_BLUSE = [("The timeline", "4.1 million tokens", "60 helpers, in 6 of its 9 AI sessions since 10 Nov (4,139,805). The other 3 sessions record no helpers.", False),
+          ("Model-Lab", "29.0 million tokens", "339 helpers, in its 18 AI sessions since 1 Nov (29,048,413); 67 of them report no tokens.", False),
+          ("Home-screen widget", "Not recorded", "No session line names it.", True),
+          ("operating model", "Not recorded", "It keeps no session lines.", True), ("portfolio", "Not recorded", "It keeps no session lines.", True)]
+def blli(n, v, sm, nr): return f'<li><span>{_e(n)}<small>{_e(sm)}</small></span><span class="v{" nr" if nr else ""}">{_e(v)}</span></li>'
+comp("MoreSheet", "Sheets", 2440, '<div class="dk-stage col" style="max-width:393px"><div class="dk-prl-h">More tapped: settings and usage</div>'
+  + f'<div class="dk-ksheet dk-blm">{_BLX}<div class="kd">More</div><h2>Settings and usage</h2>'
+  + '<h3>Notifications</h3><div class="dk-blsw"><span class="t"><b>Phone notifications</b><small>Off. Your phone asks first, after you tap.</small></span>' + blsw() + '</div>'
+  + '<p class="dk-blcap">What sends one</p><ul class="dk-blck">'
+  + '<li><span class="m yes" aria-hidden="true"></span><span>Something starts waiting on you<small>The scheduler’s run on GitHub sends it as it raises the card.</small></span></li>'
+  + '<li><span class="m yes" aria-hidden="true"></span><span>A deploy waits for your approval<small>It counts as waiting on you until you approve it.</small></span></li>'
+  + '<li><span class="m no" aria-hidden="true"></span><span>Not: a pull request the automatic job merges by itself<small>Only one it leaves for you.</small></span></li></ul>'
+  + '<p class="dk-blsm">Only to the desk added to your iPhone’s Home Screen. Alerts sent so far: not recorded yet.</p>'
+  + '<h3>Usage</h3><p class="dk-blcap">Helpers’ tokens, as each helper’s own line reports them, to now (14 Nov, 11:25 am)</p><ul class="dk-blck">'
+  + "".join(blli(*u) for u in _BLUSE) + '</ul><ul class="dk-blck" style="margin-top:10px">'
+  + blli("Each session’s own tokens, and how much of its context it used", "Not recorded yet", "Its end line has the fields; all are blank.", True)
+  + blli("GitHub Actions minutes this month", "Not recorded yet", "The desk you use today reads them from GitHub; the mockup holds no reading.", True)
+  + blli("Spend", "Not recorded yet", "No project records what it spends yet.", True) + '</ul>'
+  + '<p class="dk-blsm">Your spend ceiling, and its alert at 80%, show here once a spend record exists.</p>'
+  + f'<h3>Words</h3><ul class="dk-blmlist"><li><span class="dk-blmrow">{ic("book-open", "bold")}<span>What the words mean</span>{CHEV}</span></li></ul>'
+  + '<h3>Mockup only</h3><p class="dk-blcap">Preview the feed</p><ul class="dk-blmlist">'
+  + "".join(f'<li><span class="dk-blmrow">{ic("eye", "bold")}<span>{w}</span>{_BLTICK if w == "Live feed" else ""}</span></li>' for w in ["Live feed", "Late feed", "Stopped feed"]) + '</ul>'
+  + '<p class="dk-blcap">Preview a state</p><ul class="dk-blmlist">' + "".join(f'<li><span class="dk-blmrow">{ic("eye", "bold")}<span>{w}</span></span></li>' for w in ["Nothing waiting", "Checking", "Can’t read", "First open"]) + '</ul></div>'
+  + '<div class="dk-prl-h" style="margin-top:14px">The switch tapped: your phone asks (a step)</div>'
+  + '<div class="dk-ksheet dk-blm"><div class="dk-blsw"><span class="t"><b>Phone notifications</b><small>Waiting for your phone’s answer.</small></span>' + blsw() + '</div>'
+  + f'<div class="dk-blask"><div class="cap">Your phone asks {EXM}</div><b>“Desk” Would Like to Send You Notifications</b><p>Notifications may include alerts, sounds and icon badges. These can be configured in Settings.</p><div class="btns"><span>Don’t Allow</span><span>Allow</span></div></div>'
+  + '<div class="dk-blsw" style="margin-top:10px"><span class="t"><b>Phone notifications</b><small>On for this iPhone.</small></span>' + blsw(True) + '</div></div>'
+  + '<p class="dk-note">Allow turns it on; Don’t Allow leaves it off: “Not allowed. You can allow it later in your iPhone’s Settings, under Desk.”</p></div>',
+ f"""# MoreSheet
+
+Settings and usage: what a tap on More opens, from home or from any project's page. Four parts, short enough for one sheet. {R9A20W}
+
+- **Notifications**: one switch, **off**. A tap draws your iPhone's own permission ask as a step, marked EXAMPLE (Apple's usual wording with the installed name, "Desk": the mockup cannot ask). **Allow** turns it on; **Don't Allow** leaves it off and says where to change it. Asked only after the tap, never on load (P-001-notifications). Under it, **what sends an alert**, from your rulings: something starts waiting on you (P-001-notifications); a deploy waits for your approval (P-001-notify-deploys); and not a pull request the automatic job merges by itself, only one it leaves for you (P-001-notify-job-merges). Only to the desk on your iPhone's Home Screen. Alerts sent: "not recorded yet" (records request item 33).
+- **Usage**: only numbers the records hold. Helpers' tokens per project where their lines record them (The timeline 4.1 million, Model-Lab 29.0 million, to the mockup's clock), the others "Not recorded" with why; then each session's own tokens and context, GitHub Actions minutes and **spend**, each "Not recorded yet" (P-001-design-lab-1: "Absolutely no fake numbers"). The spend ceiling and its 80% alert are described as coming once a spend record exists (records request item 34); the ceiling's figure is the owner's to rule.
+- **Words**: opens the Glossary sheet, on top.
+- **Mockup only**: the feed preview (Live, Late, Stopped) and the four states (Nothing waiting, Checking, Can't read, First open), moved here unchanged from the old menu (PopoverMenu); the one in use is ticked in the one blue.
+- Section heads in small capitals (CapsLabel's look); rows on the fill, values right; "Not recorded" in `text-2`. A sheet of BottomSheet's shape; close mark, scrim and Escape close it. {SRC}
+""")
+
+_V55H = "- **v55 (round 9, answer 20, " + R9A20 + "):** "
+V55 = {
+ "TopCapsule": _V55H + "the bell's dot means **new since you looked**, not \"something waits\": the Needs-you badge (NeedsTab) says what waits. Its label says the same with the count (\"New since you last looked: 8\"; \"Nothing new since you last looked\"); v54's said \"Needs you: 2\" while home said 3. A tap opens BellSheet; More opens MoreSheet.",
+ "TopButton": _V55H + "the bell and More each open a sheet (BellSheet, MoreSheet), from home and from a project's page alike; the bell on a project's page no longer goes home.",
+ "RoundButton": _V55H + "unchanged; the bell beside the title no longer leads to what waits on you (the Needs-you tab and this button's Now do).",
+ "PopoverMenu": _V55H + "More no longer opens a menu: its rows (Mockup only: the feed preview and the four states, and Close) moved unchanged into MoreSheet's Mockup only part. The project and phase menus keep this card's shape.",
+ "NeedsTab": _V55H + "its badge keeps meaning **waiting on you** (3), and is the only mark that does: the bell's dot now means new since you looked (BellSheet), whose sheet points here with one line and never repeats what waits.",
+ "HomeHeader": _V55H + "the capsule's bell is labelled for what it now means, \"New since you last looked: 8\" (TopCapsule), and opens BellSheet; More opens MoreSheet.",
+ "DeskHome": _V55H + "home's line for The timeline says the bell's own count for that project, \"7 new since you looked\" (v40's fixed \"9\" counted the stop card, which waits on you, and three commits, which roll up), and clears with Mark as seen; the operating model's row in the quiet list names its latest event, handover part 11 at 6:05 am (\"A session handed over (part 11): …\"), with its dot on the strip, not 13 Nov, 10:56 pm. Counts unchanged: home 3, the badge 3, Needs you 3, the timeline's pill 2.",
+ "ProjectLine": _V55H + "**\"7 new since you looked\"** reads BellSheet's count for this project (it was v40's fixed example, 9), and turns to \"nothing new\" after Mark as seen, staying so after visiting a project. Its small words in `text-2-on-field` on the fill (4.5:1 or better).",
+ "Glossary": _V55H + "the sheet speaks the card map's words, as answer 13 ruled (docs/design/cards/README.md, Glossary): **the reviewer** (\"Checks the spec, in a spec review. Three failed spec reviews stop the work.\"), **Spec writer** (writes the spec), **Spec** (the checkable statement of what done means for part of the plan), **Spec review, round**, the stop card after three failed spec reviews, **Freeze** (the spec locked), S-011 a spec's id; and a new word, **New since you looked** (the bell's dot). The dotted words that opened \"Plan review, round\" open \"Spec review, round\". MoreSheet's Words opens it too. Its words in dark now read the library's text tokens.",
+ "SessionName": "- **v55:** in dark the card's words read the library's text tokens (it named the mockup's ink variables, which fell back to their light values, and its dark rule followed prefers-color-scheme while the previews set `data-theme`): 4.5:1 or better.",
+ "HandoverFlag": "- **v55:** in dark the card's words read the library's text tokens and its dark fill follows `data-theme` as well as prefers-color-scheme, as HomeHeader's does: 4.5:1 or better.",
+ "AtWork": "- **v55:** the row's small line reads `text-2-on-field` (it was `text-3`, 2.2:1 on the blue wash in light): 4.5:1 or better.",
+}
+for _k, _v in V55.items():
     _h, _r = C[_k]; C[_k] = (_h, _r.rstrip() + '\n' + _v + '\n')
 
 for name, (html, md) in C.items():

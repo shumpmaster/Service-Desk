@@ -720,11 +720,11 @@ button:focus-visible { outline: 2px solid var(--accent-select); outline-offset: 
 .dk-prl-row .why b { font-weight: 600; color: var(--ink, #1c1d21); }
 .dk-prl-row .acts { display: flex; gap: 8px; margin-top: 6px; }
 .dk-prl-row .acts .dk-wbtn:not(.main) { background: rgba(120,120,128,.16); color: var(--ink, #1c1d21); }
-@media (prefers-color-scheme: dark) {
-  .dk-prl { background: rgba(44,44,46,.44); box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 0 0 .5px rgba(84,84,88,.6); }
-  .dk-prl-row + .dk-prl-row { border-top-color: rgba(84,84,88,.6); }
-  .dk-prl-row .n { background: #f2f2f7; color: #1c1d21; }
-}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dk-prl { background: rgba(44,44,46,.44); box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 0 0 .5px rgba(84,84,88,.6); } :root:not([data-theme="light"]) .dk-prl-row + .dk-prl-row { border-top-color: rgba(84,84,88,.6); } :root:not([data-theme="light"]) .dk-prl-row .n { background: #f2f2f7; color: #1c1d21; } }
+/* v55: the same for a page or preview that sets its theme (data-theme), as .dk-hh does */
+:root[data-theme="dark"] .dk-prl { background: rgba(44,44,46,.44); box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 0 0 .5px rgba(84,84,88,.6); }
+:root[data-theme="dark"] .dk-prl-row + .dk-prl-row { border-top-color: rgba(84,84,88,.6); }
+:root[data-theme="dark"] .dk-prl-row .n { background: #f2f2f7; color: #1c1d21; }
 @media (prefers-reduced-transparency: reduce) { .dk-prl { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface, #fff); } }
 
 /* v44: PlainTitle, Glossary, BranchToggle, SessionName, HandoverFlag (round 8, answers 27 and 28) */
@@ -760,7 +760,10 @@ button:focus-visible { outline: 2px solid var(--accent-select); outline-offset: 
 .dk-sn .k { font: 600 15px/20px var(--font-ui, system-ui); color: var(--ink, #1c1d21); }
 .dk-sn .w { font: 400 13px/18px var(--font-ui, system-ui); color: var(--text-2, #5a5c60); }
 .dk-sn .ho { display: inline-flex; height: 20px; padding: 0 7px; margin-left: 6px; border-radius: 6px; font: 600 12px/20px var(--font-ui, system-ui); color: #6e4806; background: #f5ead6; vertical-align: middle; }
-@media (prefers-color-scheme: dark) { .dk-pt, .dk-gl, .dk-br, .dk-sn { background: rgba(44, 44, 48, .7); } .dk-sn .ho { color: #fcca6f; background: #403626; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dk-pt, :root:not([data-theme="light"]) .dk-gl, :root:not([data-theme="light"]) .dk-br, :root:not([data-theme="light"]) .dk-sn { background: rgba(44, 44, 48, .7); } :root:not([data-theme="light"]) .dk-sn .ho { color: #fcca6f; background: #403626; } }
+/* v55: the same for a page or preview that sets its theme (data-theme), as .dk-hh does */
+:root[data-theme="dark"] .dk-pt, :root[data-theme="dark"] .dk-gl, :root[data-theme="dark"] .dk-br, :root[data-theme="dark"] .dk-sn { background: rgba(44, 44, 48, .7); }
+:root[data-theme="dark"] .dk-sn .ho { color: #fcca6f; background: #403626; }
 /* PhaseSeries (v45) */
 .dk-ps { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
 .dk-ps .bar { display: inline-flex; align-items: center; gap: 3px; }
@@ -773,7 +776,15 @@ button:focus-visible { outline: 2px solid var(--accent-select); outline-offset: 
 .dk-psw svg { display: block; width: 100%; height: auto; overflow: visible; }
 .dk-psw .ln { stroke: #e3e4e8; stroke-width: 3; stroke-linecap: round; } .dk-psw .w { stroke: #d3a147; stroke-width: 5; stroke-linecap: round; }
 .dk-psw .bad { fill: #d56b5e; } .dk-psw .now { fill: #0a6cff; } .dk-psw .ax { font: 600 11px system-ui; fill: #6b6d71; } .dk-psw .wt { font: 600 11px system-ui; fill: #90600a; }
-@media (prefers-color-scheme: dark) { .dk-ps .s { background: #3a3a3e; } .dk-ps .s.cur { box-shadow: 0 0 0 2px #1c1c1e; } .dk-ps .l { color: #a7a7ad; } .dk-ps .l b { color: #f2f2f7; } .dk-psw .ln { stroke: #3a3a3e; } .dk-psw .wt { fill: #fcca6f; } .dk-psw .ax { fill: #a7a7ad; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dk-ps .s { background: #3a3a3e; } :root:not([data-theme="light"]) .dk-ps .s.cur { box-shadow: 0 0 0 2px #1c1c1e; } :root:not([data-theme="light"]) .dk-ps .l { color: #a7a7ad; } :root:not([data-theme="light"]) .dk-ps .l b { color: #f2f2f7; } :root:not([data-theme="light"]) .dk-psw .ln { stroke: #3a3a3e; } :root:not([data-theme="light"]) .dk-psw .wt { fill: #fcca6f; } :root:not([data-theme="light"]) .dk-psw .ax { fill: #a7a7ad; } }
+/* v55: the same for a page or preview that sets its theme (data-theme), as .dk-hh does */
+:root[data-theme="dark"] .dk-ps .s { background: #3a3a3e; }
+:root[data-theme="dark"] .dk-ps .s.cur { box-shadow: 0 0 0 2px #1c1c1e; }
+:root[data-theme="dark"] .dk-ps .l { color: #a7a7ad; }
+:root[data-theme="dark"] .dk-ps .l b { color: #f2f2f7; }
+:root[data-theme="dark"] .dk-psw .ln { stroke: #3a3a3e; }
+:root[data-theme="dark"] .dk-psw .wt { fill: #fcca6f; }
+:root[data-theme="dark"] .dk-psw .ax { fill: #a7a7ad; }
 
 /* ProjectSummary (v46): one line at the head of the map card, and "About this project" */
 .dk-psl { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 0 2px 8px; margin-bottom: 4px; border-bottom: 1px solid var(--map-card-edge); cursor: pointer; }
@@ -1171,3 +1182,86 @@ button:focus-visible { outline: 2px solid var(--accent-select); outline-offset: 
 .dk-work.dk-seidle .t small { color: var(--text-2); }
 /* secondary words on the grey fill (the handover card, the highlighted session, the idle row): text-2-on-field keeps 4.5:1 in light (5.5:1) */
 .dk-sehocard .code, .dk-sesheet li.hi .st, .dk-sesheet li.hi .r, .dk-sesheet li.hi p.nt, .dk-sesheet li.hi p.code, .dk-sesheet li.hi .dk-nyex, .dk-sehocard .dk-nyex, .dk-work.dk-seidle .t small { color: var(--text-2-on-field); }
+
+/* v55 (round 9, answer 20): the older cards that name the mockup's ink variables (--ink, --ink-2, --ink-3; v44's PlainTitle, Glossary,
+   BranchToggle, SessionName, HandoverFlag, PhaseSeries; v41's PriorityList) fell back to their light hex in dark, so their words were dark
+   on dark. In dark they now read the library's own text tokens (light keeps its fallbacks, which equal text-1 and text-2-on-field). */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink: var(--text-1); --ink-2: var(--text-2); --ink-3: var(--text-2); --now-word: var(--now-text); } }
+:root[data-theme="dark"] { --ink: var(--text-1); --ink-2: var(--text-2); --ink-3: var(--text-2); --now-word: var(--now-text); }
+
+/* v55: every card preview's words at 4.5:1 or better, light and dark, with the tokens there are (no new colours). Words that used the
+   tertiary greys (text-3, text-4: counts, idle and done tags, Memo, axis dates, the map's "main", wait times, a waiting row's line, the
+   At-work row's small line) read text-2; small grey words on a fill or a blue wash read text-2-on-field, as v54's handover card does. */
+.dk-row .ct, .dk-wait, .dk-l3 .dk-wait { color: var(--text-2); }
+.dk-deskmap .ax, .dk-strip .ax, .dk-map .lb.main { fill: var(--text-2); }
+.dk-map .lb { fill: var(--text-2-on-field); }
+.dk-kst.idle, .dk-kst.ok, .dk-memo, .dk-wl .s, .dk-work .t small { color: var(--text-2-on-field); }
+.dk-ckr .meta, .dk-ckr .meta .code, .dk-fpanel .chips button span, .dk-grec .rt .code, .dk-ksheet .opt .key, .dk-nyown, .dk-prl-row .chip,
+.dk-pline, .dk-date, .dk-now .c, .dk-ahgate .w, .dk-mf .map { color: var(--text-2-on-field); }
+/* in dark: home's glass card under the header in the dark glass (it kept its light glass); a failed pop's words in text-1 on its red tint;
+   the map card line's chevron in text-1-soft */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dk-hh-below .card { background: var(--surface-floating); box-shadow: var(--shadow-float); }
+  :root:not([data-theme="light"]) .dk-pop.bad { color: var(--text-1); } :root:not([data-theme="light"]) .dk-psl .c { color: var(--text-1-soft); } }
+:root[data-theme="dark"] .dk-hh-below .card { background: var(--surface-floating); box-shadow: var(--shadow-float); }
+:root[data-theme="dark"] .dk-pop.bad { color: var(--text-1); }
+:root[data-theme="dark"] .dk-psl .c { color: var(--text-1-soft); }   /* the map card line's chevron, on the dark glass */
+
+/* v55: BellSheet and MoreSheet (round 9, answer 20). On BottomSheet's sheet (.dk-ksheet); words in the text tokens, grey on a fill in
+   text-2-on-field; the switch as BranchToggle's; no new colours. */
+.dk-blcaps { display: flex; align-items: center; gap: 12px; font: 400 13px/18px var(--font-sans); color: var(--text-2); }
+.dk-blcaps + .dk-blcaps { margin-top: 8px; }
+.dk-blsince { margin: 0 0 4px !important; font: 400 14px/20px var(--font-sans); color: var(--text-1-soft); }
+.dk-blgh { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 14px 0 6px; font: 600 13px/17px var(--font-sans); color: var(--text-2); }
+.dk-blgh b { font-size: 15px; color: var(--text-1); }
+.dk-blrows { list-style: none; margin: 0; padding: 0; border-radius: 12px; background: var(--fill); }
+.dk-blrows li { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; }
+.dk-blrows li + li { border-top: .5px solid var(--separator); }
+.dk-blrows .ic { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--text-2-on-field); }
+.dk-blrows .ic svg { width: 16px; height: 16px; display: block; }
+.dk-blrows .t { flex: 1; min-width: 0; }
+.dk-blrows .t b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font: 400 15px/20px var(--font-sans); color: var(--text-1); }
+.dk-blrows .t b.cut { -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(to right, #000 50%, transparent 100%); mask-image: linear-gradient(#000, #000), linear-gradient(to right, #000 50%, transparent 100%);
+  -webkit-mask-size: 100% calc(100% - 20px), 100% 20px; mask-size: 100% calc(100% - 20px), 100% 20px; -webkit-mask-position: top, bottom; mask-position: top, bottom; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.dk-blrows .t small { display: block; margin-top: 2px; font: 400 12.5px/17px var(--font-sans); color: var(--text-2-on-field); }
+.dk-blrows .cv { flex: none; width: 12px; height: 12px; margin-top: 4px; color: var(--text-2-on-field); }
+.dk-blquiet, .dk-blnot { margin: 10px 0 0 !important; font: 400 14px/20px var(--font-sans); color: var(--text-2); }
+.dk-bllink { display: inline-flex; align-items: center; gap: 2px; font-weight: 600; color: var(--text-1); }
+.dk-bllink .cv { width: 12px; height: 12px; color: var(--text-2); }
+.dk-blacts { margin-top: 14px; }
+.dk-blmain { display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: 20px; background: var(--text-1); color: var(--surface); font: 600 15px/20px var(--font-sans); }
+.dk-blm h3 { margin: 20px 0 8px; font: 600 13px/17px var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+.dk-blm h3:first-of-type { margin-top: 14px; }
+.dk-blcap { margin: 12px 0 6px !important; font: 400 13px/18px var(--font-sans); color: var(--text-2); }
+.dk-blsm { margin: 8px 0 0 !important; font: 400 13px/18px var(--font-sans); color: var(--text-2); }
+.dk-blsw { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--fill); }
+.dk-blsw .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dk-blsw .t b { font: 600 16px/21px var(--font-sans); color: var(--text-1); }
+.dk-blsw .t small { font: 400 13px/18px var(--font-sans); color: var(--text-2-on-field); }
+.dk-blsw .sw { flex: none; position: relative; width: 44px; height: 26px; border-radius: 13px; background: var(--status-moving-dot); }
+.dk-blsw .sw::after { content: ""; position: absolute; top: 2px; left: 20px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+.dk-blsw .sw.off { background: var(--press-fill); box-shadow: inset 0 0 0 1px var(--separator); }
+.dk-blsw .sw.off::after { left: 2px; }
+.dk-blck { list-style: none; margin: 0; padding: 0; border-radius: 12px; background: var(--fill); }
+.dk-blck li { display: flex; gap: 10px; align-items: flex-start; padding: 9px 12px; font: 400 15px/20px var(--font-sans); color: var(--text-1); }
+.dk-blck li + li { border-top: .5px solid var(--separator); }
+.dk-blck li > span:first-child:not(.m), .dk-blck li > .m + span { flex: 1; min-width: 0; }
+.dk-blck li small { display: block; font: 400 13px/18px var(--font-sans); color: var(--text-2-on-field); }
+.dk-blck li .v { flex: none; max-width: 48%; text-align: right; font: 600 15px/20px var(--font-sans); color: var(--text-1); }
+.dk-blck li .v.nr { font-weight: 400; color: var(--text-2-on-field); }
+.dk-blck li .m { flex: none; position: relative; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--icon); }
+.dk-blck li .m.yes::after { content: ""; position: absolute; left: 5px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--text-2); }
+.dk-blck li .m.no::after { content: ""; position: absolute; left: 4px; right: 4px; top: 8px; height: 1.5px; border-radius: 1px; background: var(--text-2); }
+.dk-blmlist { list-style: none; margin: 0; padding: 0; border-radius: 12px; background: var(--fill); }
+.dk-blmlist li + li { border-top: .5px solid var(--separator); }
+.dk-blmrow { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 8px 12px; box-sizing: border-box; font: 400 16px/21px var(--font-sans); color: var(--text-1); }
+.dk-blmrow > .i { width: 22px; height: 22px; flex: none; }
+.dk-blmrow .ck { margin-left: auto; display: inline-flex; color: var(--accent-text); } .dk-blmrow .ck .i { width: 18px; height: 18px; }
+.dk-blmrow > .cv { margin-left: auto; width: 14px; height: 14px; color: var(--text-2); }
+.dk-blask { margin: 10px 0 2px; padding: 12px 0 0; border-radius: 14px; background: var(--ground); box-shadow: 0 0 0 1px var(--separator); text-align: center; overflow: hidden; }
+.dk-blask .cap { margin: 0 12px 8px; font: 600 11px/14px var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+.dk-blask .cap .dk-nyex { text-transform: none; letter-spacing: 0; }
+.dk-blask b { display: block; margin: 0 16px 4px; font: 600 16px/21px var(--font-sans); color: var(--text-1); }
+.dk-blask p { margin: 0 16px 12px !important; font: 400 13px/18px var(--font-sans); color: var(--text-1); }
+.dk-blask .btns { display: flex; border-top: .5px solid var(--separator); }
+.dk-blask .btns span { flex: 1; min-height: 44px; display: grid; place-items: center; font: 400 16px/20px var(--font-sans); color: var(--accent-text); }
+.dk-blask .btns span + span { border-left: .5px solid var(--separator); font-weight: 600; }

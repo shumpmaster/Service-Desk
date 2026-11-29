@@ -759,3 +759,17 @@ options_considered: B, proceed and file the design reviewer's two optional point
 decided_by: owner ("Yes A", 2026-11-23, asked in session session_01QBwHGLJhqD3tRfLqA4zdvm; recorded in decisions/questions/P-003-launch-gate.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0059 — The design sessions' 190 commits of the owner's round records are exempt from the range checks, and the design line joins main
+date: 2026-11-29
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: The design sessions' work for the timeline (mockups v1 to v55, the Desk Element Library's source, the card map, the owner's round records 3 to 9) sat on claude/service-desk-timeline-p005-ixhgbo, split from main at db65bf8 on 2026-11-17, and the owner asked for it and the building line to be combined (decisions/questions/P-005-combine-design.md, answer 1). `surface_guard.py diff --range db65bf8..` failed the design line on 190 commits: each wrote decisions/questions/P-005-design-round-3.md to -9.md, the Chief of Staff's surface, under the identity `orchestrator`, because the design handoffs (docs/handoff/2026-11-2*-chief-of-staff-p005-*.md) said to commit that way; one of them, c51e8b5, also added hd.png at the root, which no surface owns. Rename the authors (rewriting the branch's history) or keep the history and exempt the commits? Asked in session, not filed first, as the record says.
+decision: Exempt the 190 commits (governance/SURFACES.md exempt block, each line citing this entry; one entry covers all of them, since they share one cause and one ruling). Before the exemption: "FAIL: 191 violation(s)" (190 commits, c51e8b5 with two), every one a decisions/questions/P-005-design-round-*.md path written as `orchestrator` or hd.png. No other path or identity failed. From now on the owner's round records are committed as `chief-of-staff`; the next handoff says so. hd.png stays.
+licenses_next: The design line merges into main in one pull request; the Chief of Staff then drafts the workflows for the operating model's changes, the desk's changes and the design, for the owner to read before the desk's look is built (decisions/questions/P-005-combine-design.md).
+options_considered: A, rewrite those commits' author to chief-of-staff before merging, keeping their contents but giving the branch's 441 commits new ids and breaking the commit ids the design records cite.
+decided_by: owner ("Go with your recs, and yes", 2026-11-29, asked in session session_01QBwHGLXS412hMNmKSFwwvb; recorded in decisions/questions/P-005-combine-design.md; merges this pull request)
+proposed_by: chief-of-staff
+reversibility: reversible

@@ -30,7 +30,7 @@ As of 2026-11-29: 52 active rulings and 0 kills, from 55 ledger entries.
 ### P-005
 | ID | Decision | Since | Expires |
 | --- | --- | --- | --- |
-| L-0059 | Exempt the 190 commits (governance/SURFACES.md exempt block, each line citing this entry; one entry covers all of them, since they share one cause and one … | 2026-11-29 | never |
+| L-0059 | Exempt the 190 commits and the removal below (governance/SURFACES.md exempt block, each line citing this entry; one entry covers all of them, since they share … | 2026-11-29 | never |
 
 ### project
 | ID | Decision | Since | Expires |

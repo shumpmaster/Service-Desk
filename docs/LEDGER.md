@@ -720,3 +720,17 @@ supersedes: []
 amends: [S-013]
 decided_by: owner (decisions/questions/P-005-workflows-plan.md on main, decision 2: "bring S-013 up to the design before the Critic checks it"; S-015 is that rewrite, plan review round 2 PASS, reviews/S-015/plan.md)
 proposed_by: orchestrator
+
+## L-0063 — E2's result joins item/P-005 inside S-015's areas, by a ledger entry, its commits unchanged
+date: 2026-11-30
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: P-005-E2's result (docs/handover/experiments/P-005-E2-result.md, on build/builder/P-005-E2, four commits f7c112b3, 78431689, 6d274917, 82711713) was made while S-015's Areas touched did not list it, so v3_checks scope flags each commit; S-015's revision for E2 (2c6d9289) lists it, but the check reads the spec at each commit. Ledger entry, or the Builder's commits remade on the revised spec? Filed first as questions/P-005-e2-result-scope.md (Service-Desk #485), then put in the session.
+decision: This entry widens S-015's areas, for the commits of build/builder/P-005-E2, to the one result file the check flags, and the branch merges as it is. Nothing is rewritten: the commits keep the ids E2's checks and the owner's ruling on its second run cite.
+extends_scope: docs/handover/experiments/P-005-E2-result.md
+licenses_next: the Orchestrator's merge of build/builder/P-005-E2 into item/P-005
+decided_by: owner ("Ledger entry (Recommended)", 2026-11-30, in session session_01QBwHGLg3UL2FrFUkyGxtgH; the answer is filed as decisions/questions/P-005-e2-result-scope.md once its question is on main)
+proposed_by: orchestrator (session_01QBwHGLg3UL2FrFUkyGxtgH; the session's model: claude-opus-5-5)
+reversibility: reversible

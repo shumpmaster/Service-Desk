@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-11-30: 50 active rulings and 0 kills, from 53 ledger entries.
+As of 2026-11-30: 51 active rulings and 0 kills, from 54 ledger entries.
 
 ## Active rulings
 
@@ -68,6 +68,7 @@ As of 2026-11-30: 50 active rulings and 0 kills, from 53 ledger entries.
 | L-0048 | governance/standards/sources.md gains one rule: for what a published specification itself requires, one quoted passage of that specification is enough; where its pages state the requirement … | 2026-11-12 | never |
 | L-0049 | From now until the timeline work (P-005) reaches its first design mockup, or the owner ends it, the Chief of Staff acts as the owner's … | 2026-11-12 | never |
 | L-0050 | governance/standards/sources.md gains four lines: a vendor's changelog on its own site counts as one of its documentation pages for how its product behaves; where a … | 2026-11-12 | never |
+| L-0063 | This entry widens S-015's areas, for the commits of build/builder/P-005-E2, to the one result file the check flags, and the branch merges as it is. … | 2026-11-30 | never |
 
 ## Kills
 None.

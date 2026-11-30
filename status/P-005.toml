@@ -12,5 +12,5 @@ sessions = 0
 card = 6
 next_gate = "criteria"
 gate_n = 1
-spec = "S-013"
-superseded = ["S-010", "S-011", "S-012"]
+spec = "S-015"
+superseded = ["S-010", "S-011", "S-012", "S-013"]

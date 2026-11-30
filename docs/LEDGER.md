@@ -734,3 +734,11 @@ licenses_next: the Orchestrator's merge of build/builder/P-005-E2 into item/P-00
 decided_by: owner ("Ledger entry (Recommended)", 2026-11-30, in session session_01QBwHGLg3UL2FrFUkyGxtgH; the answer is filed as decisions/questions/P-005-e2-result-scope.md once its question is on main)
 proposed_by: orchestrator (session_01QBwHGLg3UL2FrFUkyGxtgH; the session's model: claude-opus-5-5)
 reversibility: reversible
+
+## L-0064 — S-015 superseded
+date: 2026-11-30
+type: ruling
+supersedes: []
+amends: [S-015]
+decided_by: owner (decisions/P-005/stop-7.md, "criteria-wrong (Recommended)": a new spec superseding the current one, rounds reset, not a strike; S-016 is that spec, plan review round 1 PASS, reviews/S-016/plan.md)
+proposed_by: orchestrator (session_01QBwHGHxgG2v4emgUwqqipg; the session's model: claude-opus-5-5)

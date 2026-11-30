@@ -712,3 +712,11 @@ supersedes: []
 amends: [S-012]
 decided_by: owner (decisions/P-005/stop-6.md)
 proposed_by: orchestrator
+
+## L-0062 — S-013 superseded
+date: 2026-11-30
+type: ruling
+supersedes: []
+amends: [S-013]
+decided_by: owner (decisions/questions/P-005-workflows-plan.md on main, decision 2: "bring S-013 up to the design before the Critic checks it"; S-015 is that rewrite, plan review round 2 PASS, reviews/S-015/plan.md)
+proposed_by: orchestrator

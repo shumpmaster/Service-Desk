@@ -1,4 +1,4 @@
-*The Critic's plan review of S-017, round 1 (b7867d39), recorded verbatim by the Orchestrator (session_01QBwHGMfdSfBcgWxEqp5vaC), 1 December 2026. A fresh Critic, read-only, briefed without the writer's brief or return, and asked for a full pass of every card-map row (Triage, triage/P-005-S-016-round5.md, open question 1). S-017's first failed round since stop-8 reset the rounds: plan-fail, back to the Definer. Checked by the Chief of Staff: dispatch-log/2026-10.jsonl:116 (P-001 readiness FAIL), :117 (Q-006's line), :118 (P-001's dor-fail card, trigger `outcome:` plus :116's session), as finding T states; reviews/M3B/_plan-critic-r1-verbatim.md:1, as finding R states. Below the rule, the return as given.*
+*The Critic's plan review of S-017, round 1 (b7867d39), recorded verbatim by the Orchestrator (session_01QBwHGMfdSfBcgWxEqp5vaC), 1 December 2026. A fresh Critic, read-only, briefed without the writer's brief or return, and asked for a full pass of every card-map row (Triage, triage/P-005-S-016-round5.md, open question 1). S-017's first failed round since stop-8 reset the rounds: plan-fail, back to the Definer. Checked by the Chief of Staff: dispatch-log/2026-10.jsonl:116 (P-001 readiness FAIL), :117 (Q-006's line), :118 (P-001's dor-fail card, trigger `outcome:` plus :116's session), as finding T states; reviews/M3B/_plan-critic-r1-verbatim.md:1, as finding R states. Below the rule, the return as given, except that each verdict marker it quoted mid-line is written out as "[verdict marker]", so the record stays readable to `review_check lint`.*
 
 ---
 
@@ -12,9 +12,9 @@ Verdict: FAIL
 
 **R: blocking. Route: the Definer (J1 (vii), (ix)(a), (ix)(c), questions 22 and 23), then the Chief of Staff.** Question 22 holds spec-review and build-review rounds that design rows draw.
 - What the files are:
-  - reviews/M3B/_plan-critic-r1-verbatim.md:1, :7, :9: "M3B plan: the Critic's round 1 (FAIL)", a review of "specs/S-001.md … as criteria and stages". _plan-critic-r3 reads `Verdict: PASS`. Of the _plan-review-r1 to r14 files, six are FAIL and eight PASS.
-  - reviews/S-001-desk-v2/_plan-review-round1-verbatim.md:1, :7: "S-001, desk mockup v2, draft 1: the plan review's round-1 report", `Verdict: FAIL`.
-  - reviews/S-001-desk-v2/_build-1a-review-round1-verbatim.md:1, :7: "the Reviewer's round-1 build review", `Verdict: FAIL`.
+  - reviews/M3B/_plan-critic-r1-verbatim.md:1, :7, :9: "M3B plan: the Critic's round 1 (FAIL)", a review of "specs/S-001.md … as criteria and stages". _plan-critic-r3 reads [verdict marker] PASS. Of the _plan-review-r1 to r14 files, six are FAIL and eight PASS.
+  - reviews/S-001-desk-v2/_plan-review-round1-verbatim.md:1, :7: "S-001, desk mockup v2, draft 1: the plan review's round-1 report", [verdict marker] FAIL.
+  - reviews/S-001-desk-v2/_build-1a-review-round1-verbatim.md:1, :7: "the Reviewer's round-1 build review", [verdict marker] FAIL.
 - What the design says. These are the records of :117 ("The verdict, verbatim"), :118, :131 ("The verdict, verbatim") and :132 ("The reviewer's verdict").
 - Why the spec is inconsistent. J1 (ix)(a) already draws "The spec passes its review" from the same kind of record, a passing round set aside (reviews/S-009/_plan-rounds-1-5.md:394). Question 22 (a) and (b) exclude these files only because they sit "in a directory named for no spec id". That is J1's folder test, not the design's. It is the folder-first cause Triage part 2 traced.
 - What follows:
@@ -117,9 +117,9 @@ Verdict: FAIL
 - /home/user/Service-Desk/docs/design/cards/README.md:80-383; /home/user/Service-Desk/docs/design/JOIN_UP_REVIEW.md
 - /home/user/Service-Desk/dispatch-log/2026-10.jsonl:82-87, :112-119, :155-190; /home/user/Service-Desk/dispatch-log/2026-11.jsonl:113-132, :208-302, :430-445; plus searches for `_critic-dor`, `"gate":"stop"` and S-010 to S-014 plan.md lines
 - /home/user/Service-Desk/triage/P-005-S-016-round5.md; /home/user/Service-Desk/decisions/P-005/stop-8.md; /home/user/wt-records/decisions/questions/P-005-s016-choices.md
-- /home/user/Service-Desk/reviews/M3B/_plan-critic-r1-verbatim.md:1-10, _plan-review-r1-verbatim.md:1-12, and the M3B `Verdict:` lines
+- /home/user/Service-Desk/reviews/M3B/_plan-critic-r1-verbatim.md:1-10, _plan-review-r1-verbatim.md:1-12, and the M3B [verdict marker] lines
 - /home/user/Service-Desk/reviews/S-001-desk-v2/_plan-review-round1-verbatim.md:1-15 and _build-1a-review-round1-verbatim.md:1-12
-- `Verdict`, `## Round` and `# Join-up` lines in /home/user/Service-Desk/reviews/S-001/, S-009/, S-014/ and specs/S-001.md, S-009.md, S-014.md
+- [verdict marker], `## Round` and `# Join-up` lines in /home/user/Service-Desk/reviews/S-001/, S-009/, S-014/ and specs/S-001.md, S-009.md, S-014.md
 - /home/user/Service-Desk/status/P-005.toml; /home/user/Service-Desk/intake/requests/P-005.toml; /home/user/Service-Desk/decisions/questions/P-001-m2-accept.md:1-4; ruling lines of dor-2, dor-3, criteria-8 and P-001-graduation.md
 - /home/user/Service-Desk/docs/gates/P-001/launch-gate-1-case.md (handover lines); /home/user/Service-Desk/docs/LEDGER.md (type lines); /home/user/Service-Desk/governance/ROUTING.toml (limits)
 - Listings of /home/user/Service-Desk/queue/, decisions/P-005/, reviews/, triage/, docs/gates/, experiments/, docs/handover/experiments/ and docs/sprints/; /home/user/Service-Desk/docs/projects/P-005.md (milestone lines)

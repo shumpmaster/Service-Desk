@@ -1,1 +1,2 @@
 {"error":"decisions/P-005/stop-8.md answers a card the item is not waiting on; ignored","item":"P-005","prev":"f90b4d804ebe19bbce635bc6e44ecb993dc9a969775d0480e644d82ba5875455","time":"2026-12-01T03:15:48Z","trigger":"anomaly"}
+{"error":"decisions/P-005/stop-9.md answers a card the item is not waiting on; ignored","item":"P-005","prev":"2fa065debfe20b360347fc12f137e906e59dfc02a9cc1eee0308b3f391d3578e","time":"2026-12-01T13:15:28Z","trigger":"anomaly"}

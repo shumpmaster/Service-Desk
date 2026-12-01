@@ -801,3 +801,17 @@ options_considered: For the freeze: B, the open gate kept counted and search res
 decided_by: owner ("I agree with your recommendations" on the sort; "All as reccomended" on the freeze, 2026-11-29, asked in session session_01QBwHGJBs25ZroWPVSoXVyx; recorded in decisions/questions/P-005-sort.md and P-005-freeze.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0062 — The desk takes the operating model's versions 3.7.4 to 3.9.0: the owner's own answers marked apart from decisions made for the owner, and batch 1's forms
+date: 2026-12-01
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: The desk ran 3.7.3 while the model reached 3.9.0. 3.9 (model S-042, Personal-Org-Operating-Model #69) marks an answer the owner gave, written down by the Chief of Staff, with `Recorded: the owner's own answer` apart from `Proxy:`, which the owner asked for; 3.8 adds batch 1's titles, outcomes, session lines and card blocks the timeline reads (model L-0164 to L-0166), and each project takes them by its own ledger entry. Take them now? Filed first as questions/P-005-model-3.9.md (#490).
+decision: Adopted from the model at its main (3.9.0). The model's tool changes since e116197 (S-040 and S-042) are applied onto the desk's governance/checks copies with no conflict: asks_merge.py, govlib.py, orchestrator.py and record_checks.py then match the model byte for byte; v3_checks.py and orchestrator_git.py keep only the desk's own additions (the ledger composition, decisions/questions/P-003-build-blocked.md; the check author's lane; the harness-check brief, LL-047). 3.9's wording goes into decisions/README.md, docs/gates/_GATE.md and governance/ROUTING.toml; 3.8's into questions/_TEMPLATE.md, docs/projects/_TEMPLATE.md and AGENTS.md (titles, outcomes and purposes). 3.7.4's and 3.7.5's rules were already the desk's (its handoffs; L-0060). OPERATING_MODEL_VERSION reads 3.9.0. With the desk's copies in the model at its main, its full suite ran 2046 tests: 3 failures, all pinning the model's harness-check brief, which the desk replaced on purpose (LL-047); 4 skipped.
+licenses_next: The Chief of Staff records the owner's answers with the `Recorded:` line; S-017's "Who decided" rule (b) applies from this entry; new records may carry batch 1's forms.
+options_considered: Wait, keeping the proxy line on the owner's own answers and leaving S-017's rule (b) unused.
+decided_by: owner ("Take 3.9 now (Recommended)", 2026-12-01, asked in session session_01QBwHGMfdSfBcgWxEqp5vaC; recorded in decisions/questions/P-005-model-3.9.md)
+proposed_by: chief-of-staff
+reversibility: irreversible

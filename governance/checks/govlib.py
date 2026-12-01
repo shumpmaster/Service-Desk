@@ -1244,7 +1244,8 @@ CHECK_NAMES = (
     # model S-033: the Chief of Staff's session lines.
     "v3_checks.sessions",              # sessions: each session file's lines in their form, appended to only
     # model S-013: the Orchestrator's records, on the default branch (v3 only) and inside the merge gate.
-    "record-decisions",                # decisions --base: owner answers by a person, or a proxy with its words
+    "record-decisions",                # decisions --base: owner answers, a person's, or recorded or done by
+                                       # proxy with the owner's words (model S-042)
     "record-merges",                   # merges --base: each merge re-derived from its own tree
     "record-routing",                  # routing: the dispatch log's chain and routes
     "record-build-cap",                # build-cap: the build count against ROUTING.toml's build_cap (reports)

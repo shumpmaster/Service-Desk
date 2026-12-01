@@ -1,6 +1,6 @@
 Verdict: FAIL
 
-*The Critic's plan review of S-016, round 3 (draft 3, e30b841e), recorded verbatim by the Orchestrator (session_01QBwHGMumkGccqsZYqqubbL), 1 December 2026. A fresh Critic, read-only, briefed without the writer's brief or return. Tokens: 163,985 (the harness's count); about 4 minutes. Round 2's passing verdict moved, unchanged, to reviews/S-016/_plan-review-round2.md. A FAIL at round three: the plan stop rule fires (Triage, then a stop card to the owner). Below the rule, the return as given, its first line above.*
+*The Critic's plan review of S-016, round 3 (draft 3, e30b841e), recorded verbatim by the Orchestrator (session_01QBwHGMumkGccqsZYqqubbL), 1 December 2026. A fresh Critic, read-only, briefed without the writer's brief or return. Tokens: 163,985 (the harness's count); about 4 minutes. Round 2's passing verdict moved, unchanged, to reviews/S-016/_plan-review-round2.md. A FAIL at round three: the plan stop rule fires (Triage, then a stop card to the owner). Correction, 1 December 2026: it does not; the desk counts failed rounds, and this is S-016's first (triage/P-005-S-016-round3.md on main, point 4; governance/checks/orchestrator.py:545-546). The route is plan-fail, back to the Definer. Below the rule, the return as given, its first line above.*
 
 ---
 

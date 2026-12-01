@@ -24,8 +24,10 @@ line. Whether a phase gate's case exists is a path test.
                  {item, session, role, record, result, verdict} (AC8), then the stall
                  rule (dispatched longer than the role's limit + the grace = timeout).
               3. decisions: decisions/<item>/<gate>-<card>.md for the card the item
-                 waits on (AC5): `Decision: <word>`, optional `Proxy: done at the
-                 owner's request ...`.
+                 waits on (AC5): `Decision: <word>`, then line 2 empty (a person's
+                 answer), `Recorded: the owner's own answer ...` (the owner's own
+                 answer, written down; model S-042) or `Proxy: done at the owner's
+                 request ...` (done by proxy), with the owner's words.
               4. routing: the first route of governance/ROUTING.toml (or --routing)
                  matching stage, state, role, verdict and round; every dispatch passes
                  the freeze pre-check (stages 4-6) and then the budget check.
@@ -153,6 +155,7 @@ RESUME_RE = re.compile(r"^(\d+)/([a-z-]+)$")
 RECORD_NAME_RE = re.compile(r"^([a-z]+(?:-[a-z]+)*)-(\d+)\.md$")
 DECISION_RE = re.compile(r"^Decision: ([A-Za-z-]+)[ \t]*$")
 PROXY_PREFIX = "Proxy: done at the owner's request"
+RECORDED_PREFIX = "Recorded: the owner's own answer"     # model S-042 AC2
 MONTH_FILE_RE = re.compile(r"^(\d{4}-\d{2})\.jsonl$")
 ROUND_RE = re.compile(r"^(\*|>=\d+|<\d+)$")
 
@@ -845,8 +848,8 @@ WORD_EFFECT = {
     ("dor", "kill"): "the project is closed (kill)",
     ("criteria", "proceed"): "the Build gate is passed: the Definer freezes the spec (stage 3, definer-freeze), as "
                              "`approve` does; with a line `Nothing needed: Build`, on a case holding \"Nothing needed "
-                             "in Build\", the frozen return then passes Build with nothing needed (a `Proxy:` line "
-                             "is refused with it)",
+                             "in Build\", the frozen return then passes Build with nothing needed (a `Proxy:` or "
+                             "`Recorded:` line is refused with it; line 2 stays empty)",
     ("criteria", "hold"): "not yet: nothing moves; the Chief of Staff updates the case under the next number, the "
                           "Critic reads it again, and a fresh card follows (needs a `Reason:` line)",
     ("criteria", "recycle"): "back into Design (`Into: Design`: the Definer, stage 3, same spec) or Discovery "
@@ -925,7 +928,8 @@ def card_text(routing, item, st, action, links, words, milestone=None, spec_path
         if old_words and w not in GATE_WORDS and (i == 0 or words[i - 1] in GATE_WORDS):
             out.append("Also accepted, as before:")
         effect = WORD_EFFECT.get((gate, w)) or WORD_EFFECT_ANY.get(w, "")
-        refused = " A `Proxy:` line is refused on this word." if "%s.%s" % (gate, w) in routing.proxy_refused else ""
+        refused = (" A `Proxy:` or `Recorded:` line is refused on this word."
+                   if "%s.%s" % (gate, w) in routing.proxy_refused else "")
         override = ""
         if user == "ran" and w in FORWARD_WORDS.get(gate, ()) and user_rejected(st):
             override = " After the representative's reject, add a line `User-Override: <your reason>`."
@@ -1433,22 +1437,26 @@ class Step:
             self.anomaly(key, item, "%s: the first line is not `Decision: <word>`; the card stays open" % rel)
             return
         word = m.group(1)
-        proxy = False
+        proxy = recorded = False
+        form = None                     # model S-042: the line 2 form, `Proxy` or `Recorded`, if any
         line2 = second.strip()
         if line2:
-            if not line2.startswith(PROXY_PREFIX):
-                self.anomaly(key, item, "%s: the second line is neither empty nor `%s`; the card stays open"
-                             % (rel, PROXY_PREFIX))
+            if line2.startswith(PROXY_PREFIX):
+                proxy, form = True, "Proxy"
+            elif line2.startswith(RECORDED_PREFIX):
+                recorded, form = True, "Recorded"
+            else:
+                self.anomaly(key, item, "%s: the second line is neither empty nor `%s`, or `%s` and the owner's "
+                                        "words; the card stays open" % (rel, PROXY_PREFIX, RECORDED_PREFIX))
                 return
-            proxy = True
         words = valid_words(self.routing, st, gate)
         if word not in words:
             self.anomaly(key, item, "%s: `%s` is not a valid word for this %s card (valid: %s); the card stays open"
                          % (rel, word, gate, ", ".join(words) or "none"))
             return
-        if proxy and "%s.%s" % (gate, word) in self.routing.proxy_refused:
-            self.anomaly(key, item, "%s: a Proxy: line is refused on `%s` at the %s gate (D-066); the card "
-                                    "stays open" % (rel, word, gate))
+        if form and "%s.%s" % (gate, word) in self.routing.proxy_refused:
+            self.anomaly(key, item, "%s: a %s: line is refused on `%s` at the %s gate (D-066); the card "
+                                    "stays open" % (rel, form, word, gate))
             return
         into = None
         nn_lines = [r for r in later if r.startswith("Nothing needed: ")]
@@ -1464,9 +1472,9 @@ class Step:
                           "(model S-023)" % gate
             elif word != "proceed":
                 problem = "`Nothing needed:` goes only with `proceed`, not `%s` (model S-024)" % word
-            elif proxy:
-                problem = "`Nothing needed:` is the owner's own ruling and is refused under a Proxy: line " \
-                          "(model S-024)"
+            elif form:
+                problem = "`Nothing needed:` is the owner's own ruling and is refused under a %s: line " \
+                          "(model S-024)" % form
             elif len(nn_lines) != 1:
                 problem = "the record holds %d `Nothing needed:` lines; one is allowed (model S-024)" % len(nn_lines)
             elif named != "Build":
@@ -1500,6 +1508,8 @@ class Step:
         self.trigger[item] = "decision:%s" % rel
         fields = dict(trigger="decision", item=item, record=rel, gate=gate, card=st["card"], word=word,
                       proxy=proxy, result="%s/%d/%s" % (st2["state"], st2["stage"], st2["role"]))
+        if recorded:
+            fields["recorded"] = True   # model S-042 AC2: the owner's own answer, written down
         if word in self.routing.strikes:
             fields["strike"] = bool(self.routing.strikes[word])
         if into:

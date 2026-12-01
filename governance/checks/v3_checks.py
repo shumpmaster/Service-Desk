@@ -142,27 +142,31 @@ model S-032 adds (why and context):
 model S-033 adds (every ask filed):
   trace     also reads a project milestone's optional ` · reached: <yyyy-mm-dd>` part, after any ` · sprints:`
             and before any ` · dropped` or ` · why:`; a date that is not a real date is out of form.
-  milestones also, while the project is approved or waits on its Design gate at REF, each commit in REF..HEAD
-            that adds a milestone's reached part, or changes its date, carries an `Owner-Ruling:` trailer naming
-            a decisions/questions/ record whose first line begins `Ruling: accept` and names the id (whole, on
-            that line), or is `Ruling: <letter>` with a `Question: questions/<its own name>.md` line whose
-            option for that letter, in the tree before the record was added, begins (after its indent)
-            `<letter>. accept` and names the id; one that removes it names a record whose first line begins
-            `Ruling: reopen` and names the id. A first line ending `(defaulted)` never counts. A merge is
-            judged only for what differs from all its parents. A date later than the commit's committer date,
-            read in UTC, and a line that is both reached and dropped, are findings. While the project is neither
-            approved nor waiting on its Design gate at REF, any reached part at HEAD is a finding: none can be
-            reached before the milestones are approved.
-  sessions  (AC6) every sessions/chief-of-staff/<session id>.jsonl file (the id of 1 to 100 of A-Z a-z 0-9 _ -,
-            a regular file): each line one JSON object, a start (event, session, time, doing), helper (event,
-            session, role, started, ended, reported: tokens, tool_uses and duration_ms, each a whole number or
-            null) or end line (event, session, time, usage: model S-020's usage object), with no key missing
-            or extra; every time UTC ISO-8601 (`Z` or `+00:00`); a start or end line's time never earlier
-            than the previous start or end line's, a helper's started not after its ended; each line's session
-            the file's name. With --base, a line changed or removed since REF is a finding. With --base and
-            --branch equal to --default-branch (a run of the default branch), each commit in REF..HEAD by
-            `chief-of-staff` after the commit that added the first session file whose Agent-Session: has no
-            start line at HEAD is a NOTE, never a failure.
+  milestones also, while the project is approved or waits on its Design gate at REF, each commit in REF..HEAD that
+            adds a milestone's reached part, or changes its date, carries an `Owner-Ruling:` trailer naming a
+            decisions/questions/ record whose first line begins `Ruling: accept` and names the id (whole, on that
+            line), or is `Ruling: <letter>` with a `Question: questions/<its own name>.md` line whose option for that
+            letter, in the tree before the record was added, begins (after its indent) `<letter>. accept` and names
+            the id, or has the key `accept <ids>` naming it: the text between its first ` (` and the next `)` fully
+            matches `accept M<id>(, M<id>)*` (model S-040); one that removes it names a record whose first line begins
+            `Ruling: reopen` and names the id. A first line ending `(defaulted)` never counts. A merge is judged only
+            for what differs from all its parents. A date later than the commit's committer date, read in UTC, and a
+            line that is both reached and dropped, are findings. While the project is neither approved nor waiting on
+            its Design gate at REF, any reached part at HEAD is a finding: none can be reached before the milestones
+            are approved.
+  sessions  (AC6) every sessions/chief-of-staff/<session id>.jsonl file (the id of 1 to 100 of A-Z a-z 0-9 _ -, a
+            regular file): each line one JSON object, a start (event, session, time, doing), helper (event, session,
+            role, started, ended, reported: tokens, tool_uses and duration_ms, each a whole number or null), checkin
+            (event, session, time, context_used) or end line (event, session, time, usage: model S-020's usage
+            object), with no key missing or extra but model S-040's optional keys, each type-checked on the events
+            that allow it (project on any line; name and from_handover on a start; handover_required on a checkin or
+            an end; context_used, handover, handed_on and snapshot on an end); every time UTC ISO-8601 (`Z` or
+            `+00:00`); a start, checkin or end line's time never earlier than the previous start or end line's (a
+            checkin is not one), a helper's started not after its ended; each line's session the file's name. With
+            --base, a line changed or removed since REF is a finding. With --base and --branch equal to
+            --default-branch (a run of the default branch), each commit in REF..HEAD by `chief-of-staff` after the
+            commit that added the first session file whose Agent-Session: has no start line at HEAD is a NOTE, never a
+            failure.
 
 model S-034 adds (tasks and steps):
   trace     also lists, under each `sprint PR #<n>` line, that pull request's steps. Its merge commit is a
@@ -1557,9 +1561,10 @@ def _profile_problems(root, approved, plan=PROJECT_REL):
                     % (plan, approved)]
     with open(rpath, encoding="utf-8", errors="replace", newline="") as fh:
         rec = [l.rstrip("\r") for l in fh.read().split("\n")]
-    if rec[0] != "Decision: approve" or (len(rec) > 1 and rec[1].strip() and not rec[1].startswith(orch.PROXY_PREFIX)):
-        v.append("%s: lines 1 and 2 must be `Decision: approve` and an empty line or the `Proxy:` line "
-                 "(model S-025)" % approved)
+    if rec[0] != "Decision: approve" or (len(rec) > 1 and rec[1].strip()
+                                          and not rec[1].startswith((orch.PROXY_PREFIX, orch.RECORDED_PREFIX))):
+        v.append("%s: lines 1 and 2 must be `Decision: approve` and an empty line or the `Proxy:` line, "
+                 "or `Recorded: the owner's own answer` and the owner's words (model S-025, model S-042)" % approved)
     shas = [m.group(1) for m in (PROFILE_SHA_RE.match(l) for l in rec) if m]
     if len(shas) != 1 or shas[0] != hashlib.sha256(data).hexdigest():
         v.append("%s: its `Profile-Sha256:` line does not match %s as it stands; the owner approves the changed "
@@ -2495,6 +2500,8 @@ REOPEN_FIRST_RE = re.compile(r"^Ruling: reopen\b")
 LETTER_FIRST_RE = re.compile(r"^Ruling: ([A-Z])[ \t]*$")
 QUESTION_LINE_RE = re.compile(r"^Question: questions/([^/\s]+)\.md[ \t]*$")
 OPTION_LINE_RE = re.compile(r"^[ \t]+([A-Z])\. (.*)$")
+# model S-040 AC4: an option's key, `<a plain action> (accept M<id>, M<id>) — …`.
+ACCEPT_KEY_RE = re.compile(r"accept (M[0-9A-Z]{1,7}(?:, M[0-9A-Z]{1,7})*)")
 _ABSENT = object()
 
 
@@ -2505,6 +2512,18 @@ def _added_before(root, path):
         return None
     c = g.read_commits(root, [out])[0]
     return c.parents[0] if c.parents else None
+
+
+def option_accepts(opt, mid):
+    """Whether an option's text after its `<letter>. ` accepts `mid`: it begins `accept` and names `mid` whole
+    (model S-033 AC7), or the text between its first ` (` and the next `)` fully matches
+    `accept M<id>(, M<id>)*` and one of those ids is `mid` (model S-040 AC4)."""
+    if re.match(r"accept\b", opt) and _whole(mid, opt):
+        return True
+    i = opt.find(" (")
+    j = opt.find(")", i + 2) if i >= 0 else -1
+    m = ACCEPT_KEY_RE.fullmatch(opt[i + 2:j]) if j >= 0 else None
+    return bool(m) and mid in m.group(1).split(", ")
 
 
 def reached_licence(root, path, mid, word, at_head):
@@ -2542,9 +2561,10 @@ def reached_licence(root, path, mid, word, at_head):
         om = OPTION_LINE_RE.match(line)
         if om and om.group(1) == letter:
             opt = om.group(2)
-            if re.match(r"accept\b", opt) and _whole(mid, opt):
+            if option_accepts(opt, mid):
                 return None
-            return "option %s of questions/%s.md does not begin `%s. accept` and name %s" % (letter, own, letter, mid)
+            return ("option %s of questions/%s.md neither begins `%s. accept` nor has the key `accept <ids>` naming %s"
+                    % (letter, own, letter, mid))
     return "questions/%s.md has no option %s" % (own, letter)
 
 
@@ -2612,8 +2632,30 @@ SESSION_ID_RE = re.compile(r"[A-Za-z0-9_-]{1,100}")
 SESSION_FILE_RE = re.compile(r"([A-Za-z0-9_-]{1,100})\.jsonl")
 SESSION_KEYS = {"start": ("event", "session", "time", "doing"),
                 "helper": ("event", "session", "role", "started", "ended", "reported"),
+                "checkin": ("event", "session", "time", "context_used"),
                 "end": ("event", "session", "time", "usage")}
+# model S-040 AC3: the optional keys each event may carry.
+SESSION_OPTIONAL = {"start": ("project", "name", "from_handover"),
+                    "helper": ("project",),
+                    "checkin": ("project", "handover_required"),
+                    "end": ("project", "context_used", "handover_required", "handover", "handed_on", "snapshot")}
 REPORTED_KEYS = ("tokens", "tool_uses", "duration_ms")
+SNAPSHOT_KEYS = ("project", "idea", "established", "left_open", "next", "heading", "outlook", "marks")
+OUTLOOKS = ("On plan", "Plan adjusted", "Rethinking", "Ended", "Can't say yet")
+MARKS = ("Late", "Process fault", "Steps waived")
+SESSION_RULES = {
+    "project": "a non-empty list of distinct strings, each a full match of ^[PQE]-\\d{3,}$",
+    "name": "a non-empty string of at most 80 characters holding no code and no backtick",
+    "from_handover": "null or a non-empty string",
+    "context_used": "null or a number from 0 to 1",
+    "handover_required": "null or an object with exactly the one key reason, a non-empty string",
+    "handover": "null or a non-empty string",
+    "handed_on": "\"all\" or \"part\"",
+    "snapshot": "a list of objects, each with exactly the keys project (a full match of ^[PQE]-\\d{3,}$), idea, "
+                "established, left_open, next, heading (each a string), outlook (On plan, Plan adjusted, "
+                "Rethinking, Ended or Can't say yet) and marks (a list of distinct strings, each Late, Process "
+                "fault or Steps waived), no two sharing a project",
+}
 UTC_RE = re.compile(r"(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,9}))?(?:Z|\+00:00)")
 
 
@@ -2645,6 +2687,50 @@ def _count(v):
     return v is None or (type(v) is int and v >= 0)
 
 
+def _text(v):
+    return isinstance(v, str) and bool(v.strip())
+
+
+def _item_ids(v):
+    return (isinstance(v, list) and bool(v) and len(set(map(repr, v))) == len(v)
+            and all(isinstance(x, str) and ITEM_ID_RE.fullmatch(x) for x in v))
+
+
+def _snapshot(v):
+    if not isinstance(v, list):
+        return False
+    seen = set()
+    for o in v:
+        if not isinstance(o, dict) or sorted(o) != sorted(SNAPSHOT_KEYS):
+            return False
+        if not all(isinstance(o[k], str) for k in SNAPSHOT_KEYS[:7]):
+            return False
+        if not ITEM_ID_RE.fullmatch(o["project"]) or o["project"] in seen:
+            return False
+        seen.add(o["project"])
+        if o["outlook"] not in OUTLOOKS:
+            return False
+        marks = o["marks"]
+        if not (isinstance(marks, list) and all(isinstance(x, str) and x in MARKS for x in marks)
+                and len(set(marks)) == len(marks)):
+            return False
+    return True
+
+
+SESSION_TYPES = {
+    "project": _item_ids,
+    # the milestone-name rule (milestone_lines): no backtick and no code, NAME_ID_RE matched case-sensitively
+    "name": lambda v: (_text(v) and len(v) <= 80 and "`" not in v and not NAME_ID_RE.search(v)),
+    "from_handover": lambda v: v is None or _text(v),
+    "context_used": lambda v: v is None or (type(v) in (int, float) and 0 <= v <= 1),
+    "handover_required": lambda v: v is None or (isinstance(v, dict) and list(v) == ["reason"]
+                                                 and _text(v["reason"])),
+    "handover": lambda v: v is None or _text(v),
+    "handed_on": lambda v: isinstance(v, str) and v in ("all", "part"),
+    "snapshot": _snapshot,
+}
+
+
 def session_line_problems(sid, n, obj, prev):
     """Problems with one parsed line of session `sid`'s file; `prev` holds the last start or end time."""
     import session_runner as sr
@@ -2657,10 +2743,11 @@ def session_line_problems(sid, n, obj, prev):
     if not isinstance(event, str):
         return ["line %d: event has the wrong type (a string)" % n]
     if event not in SESSION_KEYS:
-        return ["line %d: unknown event %r (start, helper or end)" % (n, event)]
+        return ["line %d: unknown event %r (start, helper, checkin or end)" % (n, event)]
     keys = SESSION_KEYS[event]
+    allowed = keys + SESSION_OPTIONAL[event]
     out += ["line %d: missing key %s" % (n, k) for k in keys if k not in obj]
-    out += ["line %d: extra key %s" % (n, k) for k in sorted(obj) if k not in keys]
+    out += ["line %d: extra key %s" % (n, k) for k in sorted(obj) if k not in allowed]
     if "session" in obj:
         if not isinstance(obj["session"], str):
             out.append("line %d: session has the wrong type (a string)" % n)
@@ -2692,10 +2779,14 @@ def session_line_problems(sid, n, obj, prev):
         why = sr.usage_problem(obj["usage"])
         if why:
             out.append("line %d: the usage object is not model S-020's (%s)" % (n, why))
-    if event in ("start", "end") and "time" in times:
+    for k in sorted(SESSION_TYPES):
+        if k in obj and k in allowed and not SESSION_TYPES[k](obj[k]):
+            out.append("line %d: %s has the wrong type (%s)" % (n, k, SESSION_RULES[k]))
+    if event in ("start", "checkin", "end") and "time" in times:
         if prev[0] is not None and times["time"] < prev[0]:
             out.append("line %d: its time is earlier than the time of the previous start or end line" % n)
-        prev[0] = times["time"]
+        if event != "checkin":            # model S-040 AC3: a check-in does not move the mark
+            prev[0] = times["time"]
     return out
 
 
@@ -2716,7 +2807,8 @@ def _has_start(text, sid):
 
 
 def check_sessions(root, base=None, branch=None, default_branch=None):
-    """model S-033 AC6: (findings, notes) for the Chief of Staff's session files."""
+    """model S-033 AC6, model S-040: (findings, notes) for the Chief of Staff's session files: the four line forms
+    (start, helper, checkin, end) and the optional keys each event may carry, each type-checked."""
     if base is not None:
         g.verify_commit(root, base)
     v, notes = [], []

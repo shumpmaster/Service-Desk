@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-11-29: 54 active rulings and 0 kills, from 57 ledger entries.
+As of 2026-12-01: 55 active rulings and 0 kills, from 58 ledger entries.
 
 ## Active rulings
 
@@ -72,6 +72,7 @@ As of 2026-11-29: 54 active rulings and 0 kills, from 57 ledger entries.
 | L-0055 | governance/PACKS.toml `[roles.definer]` may_read gains experiments/{item}-*.md and decisions/questions/{item}-*.md; must_read, must_not_see and include_feedback are unchanged. Measured with `session_runner.py pack` for P-005's plan-fail entry (S-011) on the source … | 2026-11-14 | never |
 | L-0058 | Go live (Launch-1) on the owner's approval of the deploy, and pass the fix to the desk's own running (Launch-5), with the Chief of Staff's … | 2026-11-23 | never |
 | L-0060 | AGENTS.md §5 gains "Owner commits": whenever a session asks the owner to commit a file, it gives a link to GitHub's new-file page, or its … | 2026-11-29 | never |
+| L-0062 | Adopted from the model at its main (3.9.0). The model's tool changes since e116197 (S-040 and S-042) are applied onto the desk's governance/checks copies with … | 2026-12-01 | never |
 
 ## Kills
 None.

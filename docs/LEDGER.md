@@ -742,3 +742,11 @@ supersedes: []
 amends: [S-015]
 decided_by: owner (decisions/P-005/stop-7.md, "criteria-wrong (Recommended)": a new spec superseding the current one, rounds reset, not a strike; S-016 is that spec, plan review round 1 PASS, reviews/S-016/plan.md)
 proposed_by: orchestrator (session_01QBwHGHxgG2v4emgUwqqipg; the session's model: claude-opus-5-5)
+
+## L-0065 — S-016 superseded
+date: 2026-12-01
+type: ruling
+supersedes: []
+amends: [S-016]
+decided_by: owner (decisions/P-005/stop-8.md, "re-specify (Recommended)": a new spec superseding the current one, back to the Definer, rounds reset, a strike; S-017 is that spec, not yet reviewed. S-016 failed plan review rounds 3, 4 and 5, reviews/S-016/; Triage, triage/P-005-S-016-round5.md on #490)
+proposed_by: orchestrator (session_01QBwHGMfdSfBcgWxEqp5vaC; the session's model: claude-opus-5-5)

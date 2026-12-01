@@ -1,154 +1,159 @@
-Verdict: PASS
+Verdict: FAIL
 
-*The Critic's plan review of S-016, round 2 (draft 2, b25c9ea3), recorded verbatim by the Orchestrator (session_01QBwHGMumkGccqsZYqqubbL), 30 November 2026. A fresh Critic, read-only, briefed without the writer's brief or return. Tokens: 136,604 (the harness's count; the Critic estimated about 150,000). Round 1's passing verdict moved, unchanged, to reviews/S-016/_plan-review-round1.md. Below the rule, the return as given.*
+*The Critic's plan review of S-016, round 3 (draft 3, e30b841e), recorded verbatim by the Orchestrator (session_01QBwHGMumkGccqsZYqqubbL), 1 December 2026. A fresh Critic, read-only, briefed without the writer's brief or return. Tokens: 163,985 (the harness's count); about 4 minutes. Round 2's passing verdict moved, unchanged, to reviews/S-016/_plan-review-round2.md. A FAIL at round three: the plan stop rule fires (Triage, then a stop card to the owner). Below the rule, the return as given, its first line above.*
 
 ---
 
-*The Critic's plan review of S-016, round 2 (draft 2, b25c9ea3 on build/definer/S-016-d2, item P-005). I am a fresh Critic and read-only. Rounds were reset by stop-7. Route plan-pass: the criteria gate (the owner's scenario card). I can't give an exact token count. My estimate is about 150,000.*
+*The Critic's plan review of S-016, round 3 (draft 3, e30b841e on build/definer/S-016-d3, item P-005). I am a fresh Critic and read-only. Rounds 1 and 2 passed, so this is the spec's first failed round, not a third. Route: plan-fail, to the Definer. Token use: I can't give an exact count. My estimate is about 180,000.*
 
-**In plain words.** The second draft of the timeline spec fixes all seven small points from the last check. Nothing blocks it going forward, and nothing here is irreversible. The three rulings of yours that the last check could not read are now on main, and the spec quotes them correctly. I found six smaller things to tidy before the spec is frozen:
-- The main one: the spec now says every decision of yours shows the design's "Your ruling is recorded" card. For a gate ruling, the design draws a different card: "A gate passed: proceed", "held", "recycled" or "killed". The spec should limit that line to decisions, stop answers and question answers. My round-1 note asked for the card to be named, so that check helped cause this.
-- The registration of the waiting-time experiment E1 now carries the new "who decided" rule. Its heading still says the old spec uses "the same rule", which is no longer true.
-- One new open question (17) does not say what each choice changes. Another (21) does not say that the design's own example of "Done at your request" is the very kind of answer it asks about.
-- The rest are wording slips in citations and in the list of changes.
+**In plain words.** This review fails, on one point. Your ten answers are written into the spec, each in your record's words, with one exception. The spec uses your answer "an experiment's checks make no event of their own" to drop a wider set of review files from the timeline, and you did not rule on most of them. Some are files the design draws as events. One is the Critic's cold reading of a question, which is the design's own example of "The Critic reads a card cold". Others are reviews of plans for P-001's milestones. The question you were asked named two folders of those milestone reviews as experiment checks, and they are not. I passed that question in my last review, so that miss is partly mine. The fix is small and needs no new choice from you now. The spec should apply your answer to experiment checks only, and put the other files in the new open question. I also found six smaller points. The main ones:
+- How a failed spec review becomes one event is not pinned down. As written, one failure could show twice.
+- One sentence about who decided now contradicts the line fixed after my last review.
+- The waiting-time experiment E1 does not yet list your 45 old session-only questions the way you chose.
 
-The check that the records hold everything the screens need still can't pass. It waits on your answers to open questions 12 to 18 and on a trial of the desk's read key. That holds up closing Design, not this review.
+The check that the records hold everything the screens need now has a place filled for every one of your rulings. It still waits on a trial of the desk's read key and on your acceptance of M6. Nothing here is irreversible.
 
 ## Findings
 
-**(1) Round 1's N1 to N7, checked one by one**
-- **N1: fixed.**
-  - "Who decided" (b) at :75 handles the Chief of Staff's own-lane answers. It quotes S-042:67 exactly ("neither the owner's answer nor a decision on the owner's behalf") and sends the choice to open question 21.
-  - The revision sentence at :79 now names (b) and open question 21.
-  - Facts :337 matches S-042 draft 4 line for line:
-    - :3 status frozen
-    - AC2 :33, AC3 :34 (every refusal applies to both marks), AC6 :37
-    - out of scope :43 (gate refusal dropped; own-lane answers keep `Proxy:`)
-    - open question 1 :67
-  - Join-up "Needed changes" :260 says frozen at draft 4.
-  - I could not check the commit id f04aec9 (no shell). The checked-out file is draft 4, status frozen.
-- **N2: fixed.**
-  - (b) :75 says "on that repository's main branch's first-parent line", and both commits compared are main-line commits as AC40 :165 defines them.
-  - AC40's test (:176) and J1's test (:229) both say "in a form the test names", placed on the first-parent line.
-- **N3: fixed**, but see finding A below. (b) :75 names "Done at your request" (cards/README.md:166, :336, checked) for By proxy and "Your ruling is recorded" (:165, :335, checked). It also says the first is drawn for no record while (a) applies.
-- **N4: fixed.** Open question 16 (:428) says the interim count is answer (iii)'s, and that (i) or (ii) would extend "Who decided" to merges.
-- **N5: fixed.**
-  - Question 15 (:427) names Needs you's Answered rows (AC22, AC58), the card map's "A question for you" (:162, checked) and WaitTime.
-  - Questions 17 and 18 quote plan line 70. I checked the quote against docs/projects/P-005.md:70 on the worktree.
-- **N6: fixed.** Facts :335 cites asks_merge.py:212-213 for question answers (checked: `rc.PROXY_RE` at :212, its message at :213). One slip remains; see finding D.
-- **N7: closed, and now verified by me.** All three rulings are on Service-Desk main:
-  - decisions/P-005/stop-7.md:1-2: "Decision: criteria-wrong" and the owner's verbatim "criteria-wrong (Recommended)". Its lines :10-13 are what the spec says they are.
-  - decisions/questions/P-005-s015-proxy-shown.md:7: the question as put, matching the spec's quote at :408. Its :9 holds "Yours (Recommended)".
-  - decisions/questions/P-005-e2-result-scope.md:7: "Ledger entry (Recommended)".
+**(1) The ten answers, checked against decisions/questions/P-005-s016-choices.md:12 and draft 2's questions (wt-definer-S016-d2/specs/S-016.md:418-433)**
 
-**(2) The lines of "What changed in draft 2", checked against the text**
-- Lines :49-51, :53-56 and :58-63: the text says what each line claims.
-- Spot-checks beyond the change list showed no undeclared change of meaning: AC3, AC40's rule bullets, J1's gate and decision line, AC46's table and the Known limits. I cannot diff against draft 1 (71b23940): its worktree is gone and I have no shell.
-- Two slips: see finding C.
+Each choice is quoted in the record's words in "Owner's rulings" (:442-453). I checked each place the question said its answer would go:
 
-**(3) The two registrations**
-- experiments/P-005-E1.md:3 and P-005-E2.md:3 both read `spec: specs/S-016.md`. Nothing else on either line differs from the form the spec describes.
-- E1:28 states "Who decided" as AC40 :174 does: the proxy's exactly when the rule shows the ending record By proxy, the owner's otherwise. Its other citations name S-016 AC40, J4 and AC59.
-- The question, pass mark and output form are unchanged: E1:7-8, :30-37; E2:7-8, :18-24.
-- One stale line: see finding B.
+- **12(a), choice (ii): written in.**
+  - J1's pull request (:242), check (:243) and merge with no `Merged-By:` (:245) lines, and the closing line (:250).
+  - The re-run awkward case (:253).
+  - AC46 row G (:180), with the `who` cells it reconstructs joined to rows D and E, as the choice put them (d2:421).
+  - One slip; see finding G.
+- **12(b), choice (i): written in.** J1 deploy (:246) and row G.
+- **13, choice (i): written in.** J4 `holds_up` (:263) and row A (:174).
+- **14, choice (i): written in, except E1.** AC40 (:198) and row H (:181) carry it. The question said "AC40 and E1 list them untimed with the reason" (d2:426). E1 is put off to a later change; see finding D.
+- **15, choice (ii): written in.** J4's id rule (:263), AC40 (:198), row I (:182) and "Needed changes" (:291).
+- **16, choice (iii): written in.**
+  - J1 merge (:245), AC40 (:205) and row G.
+  - "Who decided" is left alone, as (iii) said it would be.
+- **17, choice (i): written in.** Row B (:175).
+- **18, choice (i): written in.** Rows D and E (:177-178).
+- **19, choice (ii): written in.** "Needed changes" (:291) and Known limits (:384).
+- **20(b), choice (iii): written in.** J1 (iv) (:238). It has gaps; see finding B.
+- **20(a), choice (i): written wider than the ruling.** See finding A.
+- **21, choice (iii) with (i) meanwhile: written in.**
+  - "Who decided" (b) (:106) and its revision line (:110).
+  - J1 gate and decision line (:247) and AC40 (:205).
 
-**(4) Model S-042 citations:** correct, as listed under N1. The spec also agrees with what S-042 draft 4 leaves alone:
-- S-042 :43 leaves "the desk's own reading of who acted" to this spec.
-- S-042 :43 does not refuse `Proxy:` at gates. Rule (c) rests on GateOpen/README.md:10 (checked), not on S-042.
+**(2) Round 2's notes A to F**
+- **A: fixed.** (a) :105, (b) :106 and J1 :247 now limit "Your ruling is recorded" to decision-card, stop-card and question answers, and name the gate cards (cards/README.md:108-111, checked).
+- **B: fixed.** E1:13 is re-pointed. Its claim is now partly ahead of E1; see finding D.
+- **C: fixed.** :52 and :57.
+- **D: fixed.** Facts :366 cites :16-23, with :16-20 and :21-23. I checked record_checks.py:16-23.
+- **E: fixed in (b)** (:106, "the author of the record's adding commit"). The fix now contradicts two other sentences; see finding C.
+- **F: fixed** in "Owner's rulings" 17 (:449) and 21 (:453).
+
+**(3) "What changed in draft 3", line by line.** I compared draft 3 with draft 2 in the d2 worktree, reading the "Who decided" section, J1 and the open questions in full. Lines :67-93 each match the text. I found no undeclared change of meaning beyond finding A, where the change is declared (:75) but cites a ruling that does not cover all of it.
+
+**(4) experiments/P-005-E1.md line 13** reads "Rule (fixed before the run; S-016 AC40 uses the same rule)". Nothing else on the line differs from what :93 describes. E1:3 still reads "nothing has been run". See finding D on whether "the same rule" is true yet.
+
+**(5) Open question 22 (:462):** it is answerable, names the design's places, says what each answer changes, and carries no recommendation. It has gaps; see finding E.
 
 ---
 
-**A (non-blocking; route: the Definer; fix before freeze; D-050 flag): a gate's ruling would draw the wrong card.**
-- "Who decided" defines a decision record to include "a gate's ruling" (:73). (c) shows every gate ruling Yours (:76). Draft 2's new sentence in (b) then says "a record shown Yours draws 'Your ruling is recorded' (:165, :335)". (a) :74 already tied Yours to that card.
-- The card map draws a gate's outcome with its own cards, from the same decision file:
-  - "A gate passed: proceed" (:108)
-  - "A gate held" (:109)
-  - "A gate recycled" (:110)
-  - "A project killed at a gate" (:111)
-- "Your ruling is recorded" is the card for other rulings. Its real example is decisions/P-005/stop-5.md (:335).
-- Read literally, a locked check could assert "Your ruling is recorded" on a gate ruling, against AC57's "as the card map draws it".
-- Fix: limit the card sentence in (a) and (b) to decision-card, stop-card and question answers. Say that a gate's ruling draws its own gate card (:108-111) and carries the Yours mark.
-- I rate it non-blocking because (c) and AC57 point a careful reader to the gate cards.
-- D-050: round 1's N3 asked the spec to name the card, and round 1 read (a)'s "Your ruling is recorded" as right ("This is 'Your ruling is recorded'"). So this finding implicates the Critic's own earlier check.
+**A (BLOCKING; route: the Definer, with a note to the Chief of Staff; D-050 flag): J1 (iii) applies your answer on experiment checks to files you did not rule on.**
+- J1 (iii) (:238) reads: "any other directory (an experiment's check such as reviews/EXP-007/, or reviews/M3B/ and reviews/HD1/): no event of its own, by the owner's answer to open question 20(a), choice (i)".
+- The ruling says only "an experiment's checks make no event of their own" (P-005-s016-choices.md:12).
+- Most directories that are neither a pull request's number nor a spec id hold no experiment's check:
+  - reviews/M3B/_plan-review-r1-verbatim.md:1 is "M3B plan: the Reviewer's round 1 (FAIL)".
+  - reviews/HD1/_plan-review-r1-verbatim.md:1 is "Bigger headers plan: the Reviewer's round 1".
+  - reviews/P-004-widget-next-step/critic.md is a verdict file (`Verdict: PASS` on line 1), "The Critic's cold reading of the question". It is the card map's real example of "The Critic reads a card cold" (cards/README.md:122, :274), a card the design draws as a rolled-up event.
+  - The same holds for many other reviews/P-00x-<topic>/critic.md files, and for the gate views in reviews/P-001/ and reviews/P-003/ (the card map's "The Critic's view of a gate case", :112, :261).
+- So the spec records a choice the owner did not make, and with it drops events the design draws.
+- Draft 2's question 20(a) (d2:432) already called M3B and HD1 "a check of an experiment's run". The owner answered on those examples.
+- Fix:
+  - Limit (iii) to experiment checks, and say how the reader tells such a directory (for example, one named for a registered experiment in experiments/).
+  - Move every other non-PR, non-spec directory into open question 22, or a new question, with its design places ("The Critic reads a card cold", "The Critic's view of a gate case").
+  - Tell the Chief of Staff that 20(a)'s examples were wrong when put.
+- D-050: my round 2 checked question 20 and listed it as answerable (round 2, open question 2). I did not catch the examples, so this finding implicates my own earlier check.
 
-**B (non-blocking; route: the Definer): E1's rule heading is now false.**
-- experiments/P-005-E1.md:13 reads "Rule (fixed before the run; S-015 AC40 uses the same rule)".
-- Since draft 2, E1:28 counts the proxy by S-016's "Who decided". S-015's AC40 counted a `Proxy:` line as the proxy's (the B1 fault), so it no longer uses the same rule.
-- J11 (:239) cites E1's "Rule" section, lines 13-28, as AC40's.
-- Re-point :13 to S-016 AC40. E1 has not run (E1:3), so this is still before its run. E1:26's "S-015 AC40" is for pull-request spells, which are carried word for word, so it is harmless.
-- The change line :62 and Known limits :349 should then name line 13 too.
+**B (non-blocking; route: the Definer; fix before freeze): J1 (iv), a failed spec review, does not say which entry it reads, and can make two events for one failure.**
+- Each review in the dispatch log has three entries:
+  - the `define-to-plan-review` dispatch;
+  - the outcome line, `"verdict":"FAIL","record":"reviews/<spec>/plan.md"`;
+  - the `plan-fail` dispatch.
+  - Example: dispatch-log/2026-11.jsonl:495-497 for S-012.
+- "The dispatch log's plan-review entry" and "its time the entry's" (:238) do not say which one.
+- The outcome line names plan.md, not a `_` file. So the event is not tied to "the spec's `_` file for that round" by any field.
+- Many failed rounds have no `_` file. S-001's three FAILs each overwrote plan.md (2026-10.jsonl:180, :184, :188).
+- The last failed round's verdict is plan.md itself. One example is S-012's third FAIL, the card map's real "fails its review a third time" (:119, :271). J1 (ii) already makes that file a "The spec fails its review" event, so (iv) would add a second event for the same failure.
+- Not every `_` failed round has an entry. I found no dispatch-log entry for S-015 or S-016 on the checked-out branch, so (iv)'s own example, reviews/S-015/_plan-review-round3.md, has none.
+- Fix:
+  - Name the outcome line and its time.
+  - Make one event per failed outcome line, which is the plan.md event when plan.md still holds that FAIL.
+  - Put in its Records the `_` file for that round where one exists, else plan.md at the commit the line follows.
+  - Say what a `_` failed round with no entry shows.
+  - Add these cases to J1's test (:260).
 
-**C (non-blocking; route: the Definer): two lines of the change list say more than the text.**
-- :52 says "the S-042 line" (:79) states that S-042 "no longer refuses it at the gates". :79 does not say that; Facts :337 does.
-- :57 says "Join-up review, records row: S-042 is frozen". The row (:258) does not name S-042; the "Needed changes" paragraph (:260) does.
-- Neither changes meaning. Point each line at where the words are.
+**C (non-blocking; route: the Definer; D-050 flag): round 2's fix E now contradicts two sentences.**
+- (b) :106 takes `who` from "the author of the record's adding commit".
+- The carried sentence at :108 says "No part of this rule takes `who` from the author of the commit that added the record".
+- J1 :247 says `who` is "never … from the author of the commit that added its answer record".
+- Risks :401 says the rule "never takes who decided from the commit's author".
+- Fix: qualify each with "except under (b)'s `Proxy:` mark", as :108's own closing clause already half-says.
+- This matters only once (b) applies.
+- D-050: my round 2 note E asked for this wording.
 
-**D (non-blocking; route: the Definer): a citation is one line off.**
-- Facts :335 says profile approvals start "from :20" of governance/checks/record_checks.py.
-- Line 20 is still the card rule. The profile approval (model S-025) is :21-23, where line 2 may be "empty or the Proxy: line".
-- Cite :16-23, with the profile approval at :21-23.
+**D (non-blocking; route: the Definer; before E1 runs, and before freeze if J11's test is to hold): E1 does not yet carry answer 14, and line 13 says it does.**
+- Question 14 (i) as put said "AC40 and E1 list them untimed with the reason" (d2:426).
+- E1:21 still times an owner question only from "its file's pull request opened", and says nothing of questions with no file.
+- Known limits :380 says this change is outside this draft. But draft 3 did change E1, at line 13, to say "S-016 AC40 uses the same rule", which is not yet wholly true.
+- J11 :270 ("So the baseline and V7's later counts agree") and its test do not check this line.
+- Fix:
+  - Add the line to E1 now, since E1 has not run.
+  - Add it to J11's test.
+  - If it stays outside this draft, say in J11 that line 13's claim waits on it.
 
-**E (non-blocking; route: the Definer; carried text, not a draft-2 change as far as I can tell): which commit (b)'s `who` comes from.**
-- (b) :75 gives `who` as "the agent that made the record's commit". It does not say whether that is the record's adding commit or its main-line commit (AC40).
-- They differ when an answer lands through the asks-merge workflow: the main-line commit is then a `Merged-By: orchestrator` merge.
-- :77 takes the writer from "its adding commit". Say "its adding commit's author" in (b) too.
-- This only matters once (b) applies.
+**E (non-blocking; route: the Definer): open question 22 does not cover every file it leaves open, and one choice reads records that do not exist.**
+- Its description names only a pull request's earlier rounds and a spec's passing round set aside. Other `_` files are left out:
+  - reviews/S-014/_critic-checks.md, _reviewer-checks.md and _reviewer-adapter.md;
+  - _plan-rounds-1-5.md, which is several rounds in one file;
+  - the gate views;
+  - and, after finding A, the directories (iii) must give back.
+- Choice (iii) gives "a pull request's failed review round" an event from the dispatch log. The log holds no entry for the rounds it names: I searched for reviews/447 and reviews/474 and found none. Under (iii), those rounds would get no event. Say so, so the owner sees what (iii) gives.
+- Say that J1's interim (no event) is choice (i)'s outcome, as question 16 did after round 1's N4.
 
-**F (non-blocking; route: the Definer): open questions 17 and 21 are thin in one place each.**
-- 17 (:429) gives three choices but not what each changes. Question 13's form (:425) would do: "under (i) and (ii)'s acceptances nothing in the criteria changes; under (iii) the record change is a needed change, listed in the join-up review".
-- 21 (:433) cites the card map's sources for "Done at your request", which include decisions/P-005/dor-fail-1-notes.md (:336, checked). It then concludes that "neither settles how the desk is to show it". The design's own real example of "Done at your request" is this exact kind of answer: decisions/P-005/dor-fail-1.md is a `resubmit`, licensed by ROUTING's [gates.dor-fail] (checked).
-- So (i) is what the design draws, and (ii) would draw the card map's own example otherwise. Say that under (ii), so the owner sees what that choice departs from.
+**F (non-blocking; route: the Definer): the records row says "open questions 12 to 18, two of whose choices are record changes … (15; and 19 …)" (:289).** 19 is not in 12 to 18. Say "12 to 18 fill the rows; the record changes are 15's and 19's".
 
-**Did draft 2 choose anything left to the owner?** No. Open question 21 holds the only new choice. The interim count for merges is now declared to equal 16(iii)'s.
+**G (non-blocking; route: the Definer): for a merge with no `Merged-By:` line, "a record of the merge" (:245) is not pinned down.**
+- The question's choice (ii) named "the head commit's author … or the pull request body's session link" (d2:421). For a merge, the head commit's author is the builder, not whoever merged.
+- Say which records count as records of the merge. If none but the merge commit and the session lines, say that, so a locked check cannot take the builder as who merged.
+
+**Did draft 3 make a choice left to the owner?** Yes, in finding A only. Everything else is the owner's or is declared as interim (question 22).
 
 ## Join-up row 5 (records)
-- **State:** blocking for closing Design, unchanged from round 1. It does not fail this plan review, which follows the reading of rounds 2 and 3 of S-015 and round 1 of S-016 (JOIN_UP_REVIEW.md:3-10).
-- **Places for your rulings:** in place. AC46's rows A to I (:141-151) cover E2's result :56 plus the `who` and question fields.
-  - Filled: rows C and F.
-  - Awaiting: A (question 13), B (17), D and E (18), G (12, and 16 for the merge), H (14), I (15).
-  - The row's text (:258) agrees with the table.
-- **Key trial:** named in the Fix column, to run once Commit statuses and Deployments read are added (:258, :350). It has not run.
-- **"Needed changes to the records"** (:260): names E2's items, P-001's status file, the read key's unread items and S-042's mark (now frozen at draft 4). Done.
-- **For row 5 to pass:** your answers on every awaiting row, and the key trial run, with whatever the key cannot read listed as a needed change with its fallback.
-- Rows 1 to 4: unchanged, and I have no new finding on them. Open question 21 does not touch row 5: it changes (b), which is not in force.
+- **State:** blocking for closing Design. It does not fail this plan review; this round fails on finding A.
+- **Places for your rulings:** all filled. Rows C and F come from earlier rulings. Rows A, B, D, E, G, H and I come from P-005-s016-choices.md, each naming its choice (:174-182). The row's text (:289) agrees, apart from the slip in finding F.
+- **Needed changes to the records** (:291) lists your two record changes, each with what reads it and what the desk shows until it is made:
+  - 15: an answer record under the question's own name;
+  - 19: P-001's status file corrected.
+  - It also lists the key trial's items and S-042's mark.
+- **What still blocks it:**
+  - The read key's trial on deployments, run approvals, pull-request timelines and a status's creator. It waits on you adding Commit statuses and Deployments read, and anything the key cannot read becomes a needed change with its fallback (:289, :381).
+  - M6's acceptance under AC46.
+  - Whether this review closes Design (carried open question 1).
 
 ## Open questions
-1. For the Orchestrator (carried from round 1): is this plan review the one that closes Design (JOIN_UP_REVIEW.md:5-6)? If it is, row 5's blocking rating fails it under my charter until the owner's answers land. I followed the earlier rounds in reading it as not closing Design. If that reading is wrong, those rounds and this one are implicated (D-050).
-2. For the owner, through the Chief of Staff: questions 12 to 21 can be answered as written, and none carries a recommendation.
-   - Each names the design's place:
-     - 12: EventWeight :11; AskSheets :8
-     - 13: LevelRails, PriorityList, J4's `holds_up`
-     - 14: the event's time; WaitTime
-     - 15: Needs you's Answered; "A question for you"; WaitTime
-     - 16: YoursMark :6; EventWeight :10-11
-     - 17: KindRows; AC12; AC55's T29 line
-     - 18: AC2's "reconstructed" mark and Records
-     - 19: ProjectSummary; the phase pill
-     - 20: the card map's spec-review and experiment cards
-     - 21: YoursMark :6; "Done at your request"; the readiness card
-   - Each says what its answer changes, except 17 (finding F).
-   - Each answer's ruling record has its place (AC46's rows, J1, "Who decided").
-   - The Chief of Staff adds the recommendations at the scenario card.
+1. For the Orchestrator (carried from rounds 1 and 2): is this the plan review that closes Design (JOIN_UP_REVIEW.md:5-6)? If it is, row 5's blocking rating also fails it until the key trial runs and M6 is accepted.
+2. For the Orchestrator: the ruling record says it was filed in pull request #489, "(open)", and I read it on Service-Desk's checked-out branch. The spec cites it without naming a branch. Freeze should wait until #489 is merged to main.
+3. For the Chief of Staff: once finding A is fixed, open question 22 (widened) goes to the owner. It must say that 20(a)'s examples M3B and HD1 were milestone plan reviews, not experiment checks.
 
 ## Files read
-- /home/user/Service-Desk/AGENTS.md (lines 1-60)
-- /home/user/Service-Desk/.claude/agents/critic.md (as given in my charter)
-- /home/user/wt-definer-S016-d2/specs/S-016.md (whole, 444 lines)
-- /home/user/wt-definer-S016-d2/reviews/S-016/plan.md
-- /home/user/wt-definer-S016-d2/experiments/P-005-E1.md and P-005-E2.md
-- /home/user/wt-definer-S016-d2/docs/projects/P-005.md:66-73
-- /home/user/Personal-Org-Operating-Model/specs/S-042-recorded-apart-from-proxy.md (whole, draft 4)
-- /home/user/Service-Desk/decisions/P-005/stop-7.md
-- /home/user/Service-Desk/decisions/questions/P-005-s015-proxy-shown.md and P-005-e2-result-scope.md
-- /home/user/Service-Desk/decisions/P-005/dor-fail-1.md and /home/user/Service-Desk/decisions/P-001/dor-fail-1.md
-- /home/user/Service-Desk/docs/design/cards/README.md:104-120, :138-143, :160-168, :265-271, :333-337
-- /home/user/Service-Desk/docs/design/library/components/YoursMark/README.md and GateOpen/README.md
-- /home/user/Service-Desk/docs/design/JOIN_UP_REVIEW.md
-- /home/user/Service-Desk/governance/checks/record_checks.py:1-26
-- /home/user/Service-Desk/governance/checks/asks_merge.py (searched for PROXY)
+- /home/user/Service-Desk/AGENTS.md; /home/user/Service-Desk/.claude/agents/critic.md
+- /home/user/wt-definer-S016-d3/specs/S-016.md (whole); /home/user/wt-definer-S016-d3/reviews/S-016/plan.md; /home/user/wt-definer-S016-d3/experiments/P-005-E1.md
+- /home/user/wt-definer-S016-d2/specs/S-016.md:72-87, :205-229, :411-438 (draft 2, for the comparison)
+- /home/user/Service-Desk/decisions/questions/P-005-s016-choices.md
+- /home/user/Service-Desk/docs/design/cards/README.md:104-123, :260-274; /home/user/Service-Desk/docs/design/JOIN_UP_REVIEW.md
+- /home/user/Service-Desk/governance/checks/record_checks.py:14-24
+- /home/user/Service-Desk/dispatch-log/2026-10.jsonl and 2026-11.jsonl (searched for plan reviews, S-012 to S-016, and reviews/447 and 474)
+- /home/user/Service-Desk/reviews/ (listed); reviews/M3B/_plan-review-r1-verbatim.md:1-8; reviews/HD1/_plan-review-r1-verbatim.md:1-6; reviews/P-004-widget-next-step/critic.md:1-3
 
 Not read:
-- Draft 1 of S-016 (71b23940). Its worktree no longer exists and I have no shell, so the change list was checked against the text, not by a diff.
-- Commit f04aec9 (no shell).
-- docs/briefs/ and docs/reports/ (outside my pack).
-- Every -notes.md file.
+- S-042 again: the "Who decided" lines that cite it did not change in meaning, and round 2 checked them.
+- docs/briefs/, docs/reports/ and every -notes.md file (outside my pack).
+- Commit ids, since I have no shell.

@@ -2,3 +2,5 @@
 {"event": "helper", "session": "session_01QBwHGMfdSfBcgWxEqp5vaC", "role": "definer", "started": "2026-12-01T01:27:00Z", "ended": "2026-12-01T01:37:50Z", "reported": {"tokens": 223482, "tool_uses": 64, "duration_ms": 649671}}
 {"event": "helper", "session": "session_01QBwHGMfdSfBcgWxEqp5vaC", "role": "critic", "started": "2026-12-01T01:39:00Z", "ended": "2026-12-01T01:43:31Z", "reported": {"tokens": 158952, "tool_uses": 60, "duration_ms": 271577}}
 {"event": "helper", "session": "session_01QBwHGMfdSfBcgWxEqp5vaC", "role": "critic", "started": "2026-12-01T01:44:30Z", "ended": "2026-12-01T01:47:40Z", "reported": {"tokens": 132308, "tool_uses": 44, "duration_ms": 187504}}
+{"event": "helper", "session": "session_01QBwHGMfdSfBcgWxEqp5vaC", "role": "definer", "started": "2026-12-01T01:54:00Z", "ended": "2026-12-01T02:11:51Z", "reported": {"tokens": null, "tool_uses": null, "duration_ms": null}}
+{"event": "helper", "session": "session_01QBwHGMfdSfBcgWxEqp5vaC", "role": "critic", "started": "2026-12-01T02:20:00Z", "ended": "2026-12-01T02:25:40Z", "reported": {"tokens": 197112, "tool_uses": 63, "duration_ms": 338491}}

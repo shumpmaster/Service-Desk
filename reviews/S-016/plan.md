@@ -62,7 +62,7 @@ Each choice is quoted in the record's words in "Owner's rulings" (:442-453). I c
 - Most directories that are neither a pull request's number nor a spec id hold no experiment's check:
   - reviews/M3B/_plan-review-r1-verbatim.md:1 is "M3B plan: the Reviewer's round 1 (FAIL)".
   - reviews/HD1/_plan-review-r1-verbatim.md:1 is "Bigger headers plan: the Reviewer's round 1".
-  - reviews/P-004-widget-next-step/critic.md is a verdict file (`Verdict: PASS` on line 1), "The Critic's cold reading of the question". It is the card map's real example of "The Critic reads a card cold" (cards/README.md:122, :274), a card the design draws as a rolled-up event.
+  - reviews/P-004-widget-next-step/critic.md is a verdict file (its line 1 the verdict marker with PASS), "The Critic's cold reading of the question". It is the card map's real example of "The Critic reads a card cold" (cards/README.md:122, :274), a card the design draws as a rolled-up event.
   - The same holds for many other reviews/P-00x-<topic>/critic.md files, and for the gate views in reviews/P-001/ and reviews/P-003/ (the card map's "The Critic's view of a gate case", :112, :261).
 - So the spec records a choice the owner did not make, and with it drops events the design draws.
 - Draft 2's question 20(a) (d2:432) already called M3B and HD1 "a check of an experiment's run". The owner answered on those examples.

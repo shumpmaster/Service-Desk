@@ -7,6 +7,8 @@
 | L-0056 | S-011 superseded | 2026-11-15 | never |
 | L-0057 | S-012 superseded | 2026-11-18 | never |
 | L-0062 | S-013 superseded | 2026-11-30 | never |
+| L-0064 | S-015 superseded | 2026-11-30 | never |
+| L-0065 | S-016 superseded | 2026-12-01 | never |
 
 ## Kills
 None.

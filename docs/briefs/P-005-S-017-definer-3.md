@@ -24,3 +24,6 @@ Choose for the owner where a ruling or the design does not settle a point; add r
 
 ## Paths
 S-017, its reviews and the registrations: your worktree. The design, dispatch log, reviews and decisions on main: /home/user/Service-Desk.
+
+## Addition, sent after the Definer's first return (cd3d7017), before any review
+*Added by the Chief of Staff, 1 December 2026, about 04:10.* The Definer's return listed, as an open question, files holding more than one verdict line in two other connected projects (Personal-Org-Operating-Model 11, Model-Lab 33, with two Model-Lab source checks quoting the marker mid-line). J1 reads every connected project's records (S-017's "The records", :91), so these are in scope: a third failed round on them would stop S-017. Extend item 2's sweep to every connected project (/home/user/Model-Lab, /home/user/Personal-Org-Operating-Model, /home/user/portfolio, each at its origin/main), place every verdict in each such file by draft 3's rules, and say where a rule meets a form it was not written for (for example a plan.md holding several rounds under (ii), or a joint review of two specs in one file). Where neither the design nor a ruling settles a case, put it in an open question without choosing. Commit on the same branch; give the new counts per project.

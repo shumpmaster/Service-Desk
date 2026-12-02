@@ -1,0 +1,6 @@
+Decision: one more revision of the census
+Recorded: the owner's own answer (the owner answered in the session by the question tool, verbatim: "One more revision (Recommended)"; the Chief of Staff wrote it down)
+
+Asked in session session_01QBwHGKkV6dkCqU6DEjHngF on 2026-12-02, after the census of record forms (specs/S-018-census.md on orch/P-005-S018) failed its own third review (reviews/S-018/census.md, 3779b9b2). Not filed first as a question file: it was asked in the session as a working choice, and is disclosed here and in the handoff. Put as: "The census (the full list of how your four projects keep their records) has now failed its own review three times. The failures are shrinking: 7 blocking problems the first time, then 2, then 2 narrower ones. This time the problem is review files that hold several rounds under one top verdict, so it counts them as one round, plus two model-lab checks of a spec it missed. The census's rounds don't count toward the timeline spec's stop rule, because I set the census up as its own record, so nothing forces a stop card here. How should I go on?" Options: "One more revision (Recommended)"; "Stop card now"; "Accept it, carry the gaps".
+
+"One more revision (Recommended)"

@@ -1,100 +1,125 @@
 Verdict: FAIL
-Outcome: Failed because the census still counts a review file with only one verdict line as a single round, even when its own round headings, label lines or recorder's note show several rounds, and its new spec-review form misses a Model-Lab check of a spec change; an S-018 written from it would drop failed rounds and one spec review.
+Outcome: Failed because one Personal-Org-Operating-Model review file records three specs' plan reviews and their builds' reviews round by round, eight of those rounds failed, and the census counts the file as one passed build review.
 
-*For the Orchestrator to record verbatim at reviews/S-018/census.md (round 2 kept as _census-round2.md). Brief: docs/briefs/P-005-S-018-census-critic-3.md, Round 3. Reviewed: specs/S-018-census.md, revision 3, in /home/user/wt-orch-S018. This review counts no plan round against S-018.*
+*For the Orchestrator to record verbatim at reviews/S-018/census.md (round 3 kept as _census-round3.md). Brief: docs/briefs/P-005-S-018-census-critic-4.md, Round 4. Reviewed: specs/S-018-census.md, revision 4, in /home/user/wt-orch-S018. This review counts no plan round against S-018.*
 
-*Recorded by the Orchestrator (session_01QBwHGKkV6dkCqU6DEjHngF), 2 December 2026, word for word as returned by a fresh Critic: the census's third review (round 1 at _census-round1.md, round 2 at _census-round2.md). Reviewed: 6648061a. Reported: 157,386 tokens, 39 tool uses, 217,572 ms. Checked by the Chief of Staff: Model-Lab reviews/S-001/_critic-checks.md has one verdict line (:1 FAIL) and `## Round 1` to `## Round 5` at :5, :79, :159, :213, :303; Service-Desk reviews/52/reviewer.md has "Round 1 … FAIL" :5, "Round 2 … FAIL" :7, "Round 3 … PASS" :9; Model-Lab reviews/Q-018-recode-4/critic.md:2 names "Model-Lab #93 for E-RT4 … and specs/S-002.md as changed by brief 311".*
+*Recorded by the Orchestrator (session_01QBwHGKkV6dkCqU6DEjHngF), 2 December 2026, word for word as returned by a fresh Critic: the census's fourth review (rounds 1 to 3 at _census-round1.md to _census-round3.md). Reviewed: 4ea70507. Reported: 280,763 tokens, 93 tool uses, 454,726 ms. Checked by the Chief of Staff: Personal-Org-Operating-Model reviews/20/reviewer.md :1 `Verdict: PASS`, :3 `Reviewed: PR #20 at b5f0dfd: specs S-017, S-018 and S-019 with their builds.`, :4 to :6 the per-spec list lines with "FAIL rounds 1 to 4, PASS round 5" and the rest; the census's line 2147 gives the file "PASS", spec rows "no", build rows "yes".*
 
-For the owner, in plain words: this third version fixes most of what the second review found. It no longer counts the copied verdict at the top of a review file as an extra round in the 52 files the last review named. It adds Model-Lab's later reviews of its spec S-002 to the spec-review rows. It names the new ways of writing a verdict, and its count of "Reviewed:" lines matches mine exactly (177 files). Two problems remain, and both would make the timeline wrong. First, the census defines a round by its heading, but in four kinds of file it still counts rounds by verdict lines. A file that holds five rounds of a check, three of them failed, but writes only one verdict line at the top is counted as one round. The timeline would leave out those failures, including the failures that led to a stop. Second, the new rule for "a check of a spec" only catches files whose "Reviewed:" line starts with the spec's name. So one Model-Lab check that passed a change to S-002, and one that failed a check covering another change to it, are left out of the spec-review rows. One smaller point needs tidying. Nothing here is irreversible.
+For the owner, in plain words: this fourth version fixes the specific problems the last review found. It now counts the rounds inside review files from how each file is laid out. It gives each round its verdict, or says the verdict is only in prose or missing. It also moves the model lab's two missed checks of a spec under "the spec passes or fails its review". When I checked these by reading the files, they hold. One serious gap is left, and it is the same kind of problem as before. In your operating-model project, the review file for pull request #20 lists three specs. For each it gives the plan-review rounds and the build-review rounds with their results: "FAIL rounds 1 to 4, PASS round 5", and so on. The census counts that file as a single passed build review. A timeline built from it would leave out seven failed spec reviews and one failed build review. Four of those failed spec reviews belong to one spec, enough to set off the stop rule. No other fixed record holds them. The model lab's own research had already read this file as several rounds. Several smaller points are untidy: some counts are left over from the last version, and a few labels disagree with each other. Nothing here is irreversible.
 
-How this check was run: I could use only Read, Grep and Glob. I ran no git command and not the census's self-check. I re-took counts with my own searches, not the census's patterns. There is no .git/shallow file in Service-Desk, which fits the census's statement that the clone was deepened, but I could not confirm the 6aa6ef9e merge base. I did not place every file of the 6,454 one by one. I re-took the review, verdict and `Reviewed:` counts below, the Model-Lab floor items, and the rounds of the forms named in DA.
+How this check was run: I had only Read, Grep and Glob. I ran no git command and not the census's self-check, so "every file placed once" rests on spot counts, not a full placement. I read origin/main and origin/item/P-005 from the clone's refs: 821406df and ea30b88d, matching the census. There is no .git/shallow file. I could not compute the 6aa6ef9e merge base. I re-took counts with my own searches, not the census's patterns.
 
 ## New findings
 
-**DA (blocking). Rounds held in files with one verdict line are still counted from verdict lines, not by the round structure the census itself defines.**
+**EA (blocking). A verdict file that keeps plan-review and build-review rounds for three specs in fixed list lines is counted as one passed build review. This is DA's and DB's class, still open in Personal-Org-Operating-Model.**
+- File: Personal-Org-Operating-Model reviews/20/reviewer.md.
+  - :3 `Reviewed: PR #20 at b5f0dfd: specs S-017, S-018 and S-019 with their builds.`
+  - :4 `- S-017 plan review: FAIL rounds 1 to 4, PASS round 5 (frozen fb6d0c8, L-0121). Build review: round 1 FAIL …; round 2 PASS at 5f8e9b1 …`
+  - :5 `- S-018 plan review: FAIL rounds 1 and 2 …, PASS round 3 … Build review: PASS at b5f0dfd …`
+  - :6 `- S-019 plan review: FAIL round 1, PASS round 2 … Build review: PASS at 08fead0 …`
+- That is 14 rounds: 10 plan-review rounds (7 FAIL) and 4 build-review rounds (1 FAIL), with line 1 a copy.
 - Census text affected:
-  - specs/S-018-census.md:80 (the round rule).
-  - The rounds table: :87 SD-F19, :118 ML-F19, :121 ML-F22, :130 PO-F08.
-  - :284-285 (SD-F19), :912-913 (ML-F19), :939-940 (ML-F22), :1179-1180 (PO-F08).
-- Line :80 says a round is told by "a heading naming a round, … confirmation …", and that a verdict line above the first round heading repeating the latest round is a recorder's copy. The table gives these four forms one round per verdict line and 0 copies. Against the files:
-  - **Model-Lab reviews/S-001/_critic-checks.md (ML-F22): five rounds counted as one.**
-    - `## Round 1` to `## Round 5` at :5, :79, :159, :213, :303.
-    - Its own header at :3 says "rounds 1 and 2 were FAIL, round 3 PASS and round 4 FAIL"; :1 FAIL is the copy of round 5.
-    - Three failed reviews of the locked checks (rows :125, :126, the case decisions/questions/P-001-checks-stop.md rules on) would be dropped.
-    - Across ML-F22's three files there are 10 `## Round <k>` headings: 5, plus 2 in _critic-settled.md (:5, :86) and 3 in _reviewer-build.md (:5, :88, :154). The entry's "13 round headings" counts sub-headings such as `### 1. Round-1 findings`.
-  - **ML-F19: 11 files counted as 11 rounds.** My count of round headings in them is about 30. Examples:
-    - reviews/P-001-ac2-research-test/critic.md: :5, :62, :108.
-    - reviews/P-001-k1-briefs/critic.md and P-001-work-brief/critic.md: 5 each.
-    - The entry itself says the earlier rounds' verdicts are "in prose only". These are rounds with a verdict given in prose, not missing rounds, and line 1 is a copy.
-  - **SD-F19: five files hold more than one round.**
-    - reviews/37/reviewer.md: `Round 1 at 8640a0c: FAIL.` :5, round 2 :11; :1 is a copy.
-    - reviews/52/reviewer.md: rounds at :5, `Round 2 at 3c97ddc: FAIL.` :7, `Round 3 … PASS.` :9; :1 is a copy.
-    - reviews/429/reviewer.md: `## Round 1` / `Round 1 verdict: FAIL` :5-6 below round 2's :1.
-    - reviews/220/reviewer.md and reviews/220/design-reviewer.md: `## Round 1` :5 and `## Confirmation (round 2)` (:107 and :126). Round 1 has no verdict in any spelling, so :1 is a copy of round 2.
-  - **PO-F08: five files hold more than one round, and the table is inconsistent with itself.**
-    - Personal-Org-Operating-Model reviews/21/reviewer.md (:5 FAIL, :9 PASS) and 24/reviewer.md (`## Round 1 (a6b4f40): Verdict FAIL` :77).
-    - reviews/26/reviewer.md (`## Round 1: FAIL at f7044c7` :12) and 27/reviewer.md (table row :14).
-    - reviews/5/reviewer.md, whose `Reviewed:` line :3 holds "Round 1 at bf078f7: FAIL … Round 2 at 5434f46: PASS".
-    - The table says "rounds by round headings 1" yet still gives 65 rounds from 65 lines.
-- Open for S-018 item 17 (:1651) names some of these files. But the Rounds lines, the table and the 125-copy total (:80, :1652) count them as one round and no copy.
-- What goes wrong: an S-018 reading rounds from the census would draw one PASS for PR #52 and drop its FAIL rounds. It would draw one FAIL for S-001's locked checks instead of five rounds with four FAILs.
+  - specs/S-018-census.md:2147 gives the file "PASS", spec rows "no", build rows "yes".
+  - :1179-:1180 (PO-F08: 72 rounds, FAIL 9) and :128 count it as one round.
+  - :76's round rule has no structure for these list lines.
+  - Item 17 (:1651) does not name the file.
+  - Rows :117 to :119 (:1493-:1495) do not name PO-F08.
+- Nothing else holds these rounds in a fixed field:
+  - specs/S-017-loop-and-alerts.md has no PASS or FAIL.
+  - docs/LEDGER.md:1737 (L-0121) says only, in prose, "frozen at five rounds of plan review (round 5 PASS)".
+  - No reviews/S-017/ to S-019/ folders exist (PO-F14 covers S-007 to S-016 and PO-F12 starts at S-022).
+- Model-Lab's own records already read this line as rounds: reviews/Q-018/_critic-verbatim.md:27 and reviews/Q-018-rules/_critic-verbatim.md:95 ("One line can report two kinds of check").
+- What goes wrong: an S-018 written from the census would draw one passed build review for PR #20. It would drop S-017's four failed plan reviews (a third failure, row :119, and the stop rule), S-018's two, S-019's one, and S-017's failed build round.
 - Fix:
-  - Count rounds by the :80 rule in SD-F19, ML-F19, ML-F22 and PO-F08, each round with its verdict's spelling, or "prose" or "none" where it has none.
-  - Count line 1 as a copy where a round heading follows it.
-  - Correct the table, the Rounds lines, the copy total and item 17/18. List the files in item 20 where a round has no verdict in any spelling (reviews/220/ round 1).
+  - Add a round structure for list lines `- S-<nnn> plan review: FAIL|PASS round(s) …` and `Build review: round <k> FAIL|PASS …`.
+  - Count this file's rounds per spec and per kind, each with its verdict, and line 1 as a copy.
+  - Put its plan-review rounds under :117 to :119 and in the spec table, and name the file in item 17 and item 16.
+  - Correct PO-F08's totals and the copy total.
+  - While there: reviews/2/reviewer.md:4-:5 gives two parts (`brief 1 … — PASS`, `brief 2 … — PASS`) whose returns are PO-F30. Name them as parts.
 
-**DB (blocking). ML-F45's telling rule misses checks whose `Reviewed:` line names a changed spec after another subject (CB not fully fixed).**
-- Census text affected: :1117 and the self-check :1801 (`has ^Reviewed: specs/`); ML-F20 :921-924; rows :1493-1495.
-- Model-Lab reviews/Q-018-recode-4/critic.md: `Verdict: PASS` :1, `Reviewed: Model-Lab #93 for E-RT4 …, and specs/S-002.md as changed by brief 311 (commit 9eb6077), brief 312` :2. Round 2's CB named this file explicitly.
-- reviews/Q-018-recode-3/critic.md: `Verdict: FAIL` :1, `Reviewed: research/Q-018-memo-4.md … and S-002's step 6 list as changed by brief 309 (commit 19dcd2e)` :2.
-- Both stay in ML-F20, under rows :122, :144, :151-:155 and :165, not :117 to :119. ML-F20's own "What it says it reviewed" line (:923) counts "spec 7" without placing any of them.
-- So a check that passed S-002 as changed by brief 311 is dropped from "The spec passes its review". The census also does not say why recode-3's FAIL is or is not a spec review.
-- Fix:
-  - Tell ML-F45 by a `Reviewed:` line naming `specs/S-<nnn>.md` anywhere in it, or name these two files in ML-F45 (or under :117 to :119 from ML-F20) with their verdicts.
-  - Name their verbatim returns (reviews/Q-018-recode-3/_critic-verbatim.md, -recode-4/_critic-verbatim.md, ML-F23) the same way.
-  - Say in Open for S-018 item 16 that these checks judge a spec change together with a research memo or a pull request.
+**EB (non-blocking). DC is not fixed: ML-F20's and ML-F45's entries still carry revision 3's counts, and two related figures are stale.**
+- ML-F20:
+  - :920 `Count: 14 files`, against 7 at :921 and in the table at :117.
+  - :923 `Reviewed: line in 7 of 14 (commit 3, question 5, research 6, spec 7 …)`, while :921 says the 7 files have no `Reviewed:` line.
+- ML-F45:
+  - :1118 `Count: 10 files` and :1121 `10 of 10`, against 17 at :1119 and :127. I count 17 files with `^Reviewed:.*S-\d{3}` in Model-Lab reviews/*/critic.md.
+  - :1120's file breakdown is garbled ("rounds by heading, line 1 (the latest round 1").
+- :1613 says "ML-F17 to ML-F20 (85 checks)". Those four forms hold 68 (21+29+11+7); 85 includes ML-F45's 17.
+- :1122 says ML-F45 bears on :144, but :144 is not in its row list, and the :144 row (:1520) lacks ML-F45.
+- Fix: re-take these lines from the current groups.
 
-**DC (non-blocking). ML-F20's counts disagree with themselves.**
-- File: specs/S-018-census.md:921 and :923.
-- Line :921 says "a `Reviewed:` line in 6 (Q-018, Q-018-extract-widened, Q-018-recode to -recode-5 …)". That list is 7 files, and :923 says "7 of 14". I count 7.
-- Fix: say 7 at :921, and give per file whether the line names a spec (all 7 name S-002, in different words).
+**EC (non-blocking). Five verdict files whose `Reviewed:` line also gives round 2's verdict are labelled inconsistently.**
+- The files: Service-Desk reviews/10/, 11/, 14/, 27/reviewer.md:3 and Personal-Org-Operating-Model reviews/18/reviewer.md:3. Each says "Round 1 at <sha>: FAIL …. Round 2: PASS".
+- The Rounds lines (:283 "a verdict no round below repeats 4"; :1180, 1 more) say line 1 repeats no round. Yet:
+  - the table (:83, :128) and item 20 (:1654, "6 files") leave them out;
+  - :1664-:1666, :1669 and :1958 count line 1 as round 2 with no copy.
+- Line 1 is the copy of the round 2 the `Reviewed:` line gives. The rule at :76 misses it only because "Round 2" has no commit.
+- Also, :282 says "12 files hold more than one round". The file table gives 11: 10, 11, 14, 27, 220 ×2, 37, 44, 49, 52, 429.
+- Fix: give round 2 from the `Reviewed:` line and count line 1 as a copy (copy total 263), or list the five in item 20. Make :282 say 11.
 
-## Round 2's findings
-- CA: partly fixed. The line-1 copies in SD-F20 (52 files, 148 lines = 96 rounds + 52 copies, which I re-took) and in SD-F21's eight files are now named. The same class remains in SD-F19, ML-F19, ML-F22 and PO-F08 (DA).
-- CB: partly fixed. ML-F45 (10 files, 12 rounds, 8 FAIL) is under :117 to :119. Q-018-recode-4 and -recode-3 are still outside (DB).
-- CC: fixed. Spellings S20 to S23 are in the table, and critic-1 and P-003-standard-lines are in "One file, several things reviewed".
-- CD: fixed. ML-F20 names reviews/E-001/reviewer.md under :152 to :155.
-- CE: fixed in its counts. My `^Reviewed:` count is 54 Service-Desk records, 20 Model-Lab and 36 Personal-Org-Operating-Model, plus 64 test fixtures and 3 READMEs, which makes 177 and matches every form's figure. The row placement of two files is DB.
-- CF: fixed. :1744-:1745 exclude `^Verdict \(` and require `Verdict on this file:`.
+**ED (non-blocking). ML-F22's file breakdown marks two rounds "none" that the file's own header gives in prose.**
+- Model-Lab reviews/S-001/_critic-checks.md:3: "rounds 1 and 2 were FAIL, round 3 PASS and round 4 FAIL".
+- :1943 gives :79 (round 2) and :159 (round 3) as "none".
+- :939 cites that header as the prose for ML-F22's "prose 5".
+- Fix: give rounds 2 and 3 as "prose (header :3)", or say at :76 that a recorder's header above round 1 is not counted, and say so in item 17.
+
+**EE (non-blocking). The 293 spec-naming files include two that are not on origin/main.**
+- reviews/S-015/plan.md (:2000) and reviews/S-015/_plan-review-round1.md (:2003) exist only on item/P-005. Service-Desk's main checkout holds reviews/S-014/ but no S-015/.
+- Against origin/main the figure is 291. My own sweep of fixed `Reviewed:` lines naming a spec gives Service-Desk 16, Model-Lab 18 and Personal-Org-Operating-Model 11, which matches the table.
+- Fix: mark the two rows "(item/P-005)" and give 291 on main plus 2.
+
+**EF (non-blocking). Review files with no fixed verdict are counted as zero rounds, against the rule at :76.**
+- :76 says "otherwise the file itself is one round", with verdict "prose" or "none".
+- The table counts 0 rounds for files with no verdict: SD-F18 2, SD-F37 3 (the picture reviews), SD-F55 11, SD-F73 1, ML-F38 1, PO-F09 1, PO-F20 2, ML-F06 1.
+- ML-F06 (:810) gives "no verdict 1" while :809 gives its label-line PASS. decisions/questions/P-001-milestones-m2-runs-critic.md:3 says it is the M2 part of round 2 of reviews/P-001-brief/critic.md, which makes it a copy, not a missing verdict.
+- Fix: either count each such file as one round with "none", or state the exception at :76. Call ML-F06 a copy of a part.
+
+**EG (non-blocking). SD-F76's line numbers disagree between sections.**
+- :738 and :1408-:1410 give `Verdict:` lines :25, :11 and :10.
+- :1870-:1873 give :24, :9 and :9, which are heading lines.
+- My reads: reviews/M3D/_stage-2-review-r2-verbatim.md has :24 heading and :25 verdict; _stage-4-review-r2-verbatim.md has :9 heading and :11 verdict; _stage-4-review-r3-verbatim.md has :9 heading and :10 verdict.
+- Fix: use one convention.
+
+**EH (non-blocking). A place where round verdicts are written is not named.**
+- 25 Personal-Org-Operating-Model specs (PO-F24) hold a `## Plan review` section listing each round with its verdict.
+  - Example: specs/S-037-short-history.md:68 and :73, `- **Round 1 (e5338ec, FAIL: …)**` and `- **Round 2 (881540b, PASS …)**`.
+  - specs/S-024-phase-gates.md:395 also has "rounds 1 to 6 FAIL, round 7 PASS".
+- In the specs I checked, these repeat rounds kept as `_plan-review…` files, so nothing is dropped. But it is a further way a round's verdict is written (brief item 4), like ML-F43.
+- Fix: name it in PO-F24 and in Open for S-018 beside item 1 or item 19.
+
+## Round 3's findings
+- DA: fixed for the files and forms it named, but the class is not closed (EA).
+  - I re-read Service-Desk reviews/37/, 44/, 49/, 52/, 220/ ×2, 429/; Model-Lab reviews/S-001/_critic-checks.md, -settled, _reviewer-build.md and the ML-F19 files; and Personal-Org-Operating-Model reviews/4/, 5/, 18/, 21/, 24/, 26/, 27/.
+  - Their rounds and copies match :1662-:1964, apart from EC and ED.
+- DB: fixed. Q-018-recode-3 and -recode-4 are in ML-F45 under :117 to :119. Their verbatim returns are ML-F23, with :117 and :118. Item 16 names the checks that judge a spec change together with another subject. EA is the same class in another project.
+- DC: not fixed (EB).
 
 ## Six-part contract
 - **Changed:** nothing. I am read-only.
-- **Why:** brief /home/user/Service-Desk/docs/briefs/P-005-S-018-census-critic-3.md (Round 3), reviewing /home/user/wt-orch-S018/specs/S-018-census.md revision 3, against /home/user/wt-orch-S018/reviews/S-018/census.md (round 2) and _census-round1.md.
+- **Why:** brief /home/user/Service-Desk/docs/briefs/P-005-S-018-census-critic-4.md (items 1 to 10, Round 4), reviewing /home/user/wt-orch-S018/specs/S-018-census.md revision 4. Earlier reviews: /home/user/wt-orch-S018/reviews/S-018/_census-round1.md, _census-round2.md and census.md (round 3).
 - **Verified (Grep, Glob and Read, with results):**
-  - Service-Desk `^Verdict:` in reviews/**/{reviewer,owner,design-reviewer}.md:
-    - 321 lines in 225 files.
-    - The 52 files with several lines hold 148 lines.
-    - Their round, confirmation and return headings match the census's split: 46 files with round headings, 5 with a return heading, 1 (reviews/300/) with a rule line.
-  - `^Reviewed:` in all three record repositories: 119, 21 and 37 files, which make the 177.
-  - Model-Lab `^Reviewed:` in critic.md (17 files) and the ML-F23 listing (24 `_critic*verbatim.md`, minus 3 in ML-F24, leaves 21).
-  - Floor:
-    - 13 stop questions.
+  - Refs: origin/main = 821406df and origin/item/P-005 = ea30b88d, both matching :25 and :29. No .git/shallow.
+  - Model-Lab counts:
+    - decisions/questions/: 68 files = ML-F01 4 + F02 13 + F03 1 + F04 1 + F05 48 + F06 1. The 13 stops are as listed.
+    - 18 intake requests (no Q-008, and no Q-018 request), 18 research questions, 21 source checks (9 + 2 + 10).
+    - 85 subject-folder checks (21 + 29 + 11 + 7 + 17) and 18 pull request verdict files (17 + 1).
     - 6 `Milestone: Design-6` files.
-    - 18 intake requests (no Q-008 or Q-018).
-  - Model-Lab round headings in critic.md: 164 in 59 files. Round sentences: 20 critic.md files.
-  - Reads:
-    - Service-Desk reviews/220/reviewer.md, 429/reviewer.md, the PASS and FAIL lines of 37/ and 52/.
-    - Model-Lab reviews/S-001/_critic-checks.md:1-4, Q-018-recode-3 and -4/critic.md.
-    - Personal-Org-Operating-Model reviews/21/, 24/, 26/, 27/ and 5/reviewer.md (lines found by search).
+  - `^Reviewed:` lines naming a spec: Service-Desk 16 (SD-F19 13, SD-F33 3), Model-Lab 18 (ML-F45 17, ML-F22 1), Personal-Org-Operating-Model 11. All match the spec table.
+  - Round headings checked against the census's rounds for every Model-Lab file holding them (117 files), including S-001/plan.md (10 rounds, FAIL 6) and S-002/plan.md (8, FAIL 4), and for Service-Desk reviews/ (71 files).
+  - Item 9: 20+ files the census had not named before, across three projects (portfolio holds no review form):
+    - Service-Desk: reviews/192/design-reviewer.md, 227/reviewer.md, 257/reviewer.md.
+    - Model-Lab: reviews/P-002-trial-gates/, P-002-value-target/critic.md; research/Q-012-, Q-014-source-check.md.
+    - Personal-Org-Operating-Model: reviews/2/, 20/, 37/, 43/, 44/, 47/, 48/, 49/, 50/, 58/, 60/reviewer.md; 65/_reviewer-round2.md; S-023 rounds 14 and 15; S-026 rounds 1 and 2; S-035's five plan-review files; S-039's four.
+    - All agree with the census but reviews/20/reviewer.md (EA).
+  - No column-0 `Verdict:`, `Ruling:` or `Decision:` line in any not-drawn group I searched (Service-Desk outside the record folders, Model-Lab outside reviews/decisions/research/triage/briefs, and Personal-Org-Operating-Model outside reviews/), except template, example or handoff copies.
 - **Undone:**
-  - I did not run the self-check or any git command (no shell), so "every file placed once" rests on the census's table and my spot counts.
-  - I could not confirm the 6aa6ef9e merge base beyond the missing .git/shallow.
-  - I did not re-take every row of "Row by row" or every Personal-Org and portfolio form count.
+  - I did not run the self-check or any git command, so the placement of all 6,454 files rests on the census's table and my spot counts.
+  - I did not compute the 6aa6ef9e merge base.
+  - I did not re-take every Service-Desk form count or every row of "Row by row".
   - I read no docs/reports/ or -notes.md file.
 - **Needed outside my surface:**
-  - The Orchestrator records this text verbatim at reviews/S-018/census.md, keeping round 2 as _census-round2.md.
-  - The census goes back to the Definer; no plan round counts against S-018.
+  - The Orchestrator records this text verbatim at reviews/S-018/census.md and keeps round 3 as _census-round3.md.
   - The Orchestrator should run the self-check with git.
+  - The census goes back to the Definer; no plan round counts against S-018. This was the last revision the owner allowed (decisions/P-005/census-round3.md), so what happens next is for the owner.
 - **Open questions:**
-  1. DA: where a round's verdict is given only in the recorder's prose (ML-F19, ML-F22, PO-F08), should the census record that verdict as "prose", leaving S-018 to rule whether it is read? This is for Open for S-018, not for the census to decide.
-  2. DB: does a check that judges a research memo and a spec change together (Q-018-recode-3, -4) belong under the spec-review rows? The census should give the facts for either reading.
+  1. EA: should rounds summarised by the recorder in a fixed list line (rather than kept verbatim) count as rounds, or be flagged as "summary"? The census should give the facts. S-018 decides how they are read.

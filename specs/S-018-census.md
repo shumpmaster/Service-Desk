@@ -1,12 +1,33 @@
 # S-018 census: every record form in the four connected projects
 
-status: census (not a spec; reviewed on its own before S-018 is written)   item: P-005   milestones: M6
+status: census, revision 2 (not a spec; reviewed on its own before S-018 is written)   item: P-005   milestones: M6
 spec: S-018 (the census it is written from)   lineage: [S-016, S-017]   brief: docs/briefs/P-005-S-018-census-definer.md
 ruling: decisions/P-005/stop-9.md ("criteria-wrong (Recommended)"; scope "Each project's own ways (Recommended)")
+review: reviews/S-018/census.md (revision 1, FAIL, findings BA to BN)   brief: docs/briefs/P-005-S-018-census-definer-2.md
 
 ## In plain words
 
-One step could not be done as the brief wrote it: this desk's copy of its own history is cut short, so the usual command that lists the files the timeline's working line adds fails. The census found where that line branched off by hand and listed its added files from there; the self-check uses the same point. Everything else was done in full. Every file in the four projects, about six and a half thousand, is placed once: either in one of 153 kinds of record, or in a group that holds no record the timeline's design shows, with the reason. The census adds no rules and makes no choices for you. It shows that your other projects keep many events in their own ways: the model lab puts gates and stop decisions to you as questions, keeps several review rounds in one file with each round's verdict in a set sentence, and also writes each round's verdict at the end of the brief that started it; the operating model's own project keeps your answers inside its review folders and its reviews under older names, with several spellings of the verdict line. It also corrects some figures the last review gave. Nothing here is irreversible. The next spec is written from this census once it passes its own review.
+This is the census's second version. The first failed its review: it said some reviews had no verdict when they did, it missed files holding the reviews of several build steps, and it called some instructions sent to a reviewer reviews. This version fixes each of those, and for each kind of fault it re-checked every file in all four projects, not only the ones the review named. Every file in the four projects, about six and a half thousand, is placed once: either in one of 158 kinds of record, or in a group that holds no record the timeline's design shows, with the reason. The census adds no rules and makes no choices for you. It shows that your other projects keep many events in their own ways: the model lab puts gates and stop decisions to you as questions, keeps several review rounds in one file with each round's verdict in a set sentence, and also writes each round's verdict at the end of the brief that started it; the operating model's own project keeps your answers inside its review folders and its reviews under older names, with several spellings of the verdict line. It also corrects some figures the last spec review gave. Nothing here is irreversible. The next spec is written from this census once it passes its own review.
+
+## What changed from revision 1
+
+- BA: new form SD-F76, the six reviews/M3D/ files that hold several steps' reviews, with each part's heading, verdict line and step; SD-F35 and SD-F37 lose them and their "files hold two" figures are corrected.
+- BB: SD-F32 split into SD-F32 (bold verdict, 13), SD-F77 (verdict in a heading, 6, two of them joint) and SD-F78 (verdict in the opening paragraph, 2); no Service-Desk check round is now said to carry no verdict when it has one.
+- BC, BK: PO-F14 recounted: 20 `VERDICT:` files in reviews/7/ and 1 in reviews/S-022/, 4 `ROUND <k> VERDICT: FAIL`, 2 joint; none without a verdict.
+- BD: PO-F10 is now the Orchestrator's five dispatch briefs to the Reviewer (no verdict, a template line); the two build-review returns move to the new PO-F30 (rows :131, :132).
+- BE: row :119 names every spec-review form holding a round-3 FAIL (SD-F23, SD-F24, SD-F33, SD-F34, PO-F13, PO-F14 added); whether a round-3 FAIL is a third failure is listed open.
+- BF: `Verdict: NOT JUDGED` (SD-F41, :155), `Verdict: not given yet.` (SD-F76), `Verdict: GAP` (PO-F20) and the label line in ML-F06 are named in their forms and in the spelling table.
+- BG: reviews/P-005-E2/_README.md moves from SD-N03 to SD-F41.
+- BH: SD-F13's two files corrected (P-001-m3g-line-critic.md holds two verdict lines; P-001-m3d-line-critic.md one).
+- BI: round and dispatch and return times in headings named in SD-F22, SD-F24, SD-F25, SD-F70, with a sweep of dated headings in "How to read".
+- BJ: SD-N01's src/ count is 127.
+- BL: ML-F11 names P-002-route-card-r3's card (rows :99, :162, :163); status/processed.json moves from SD-N07 to the new form SD-F79.
+- BM: ML-F18 and ML-F23 name their joint parts (E-001 and E-002, P-001-shortlist, P-001-design-gate-asks).
+- BN: each form whose files quote `Verdict:` mid-line says how many; open question 24's list names them (39 files).
+- Brief item 2: a sweep of every tracked file for every way a verdict is written; the spelling table in "How to read" replaces revision 1's two short lists.
+- Brief item 3: a sweep for files holding verdicts on more than one thing, in "One file, several things reviewed".
+- Brief item 4: a check of what each form's and group's files are, in "What each file is"; docs/design/references/README.md moves from SD-N04 to SD-F66.
+- The item listing now uses the three-dot command (the clone is deepened); the self-check uses it too.
 
 ## The listings
 
@@ -20,7 +41,7 @@ Each repository's full listing is `git -C <repo> ls-tree -r --name-only origin/m
 | /home/user/portfolio | 7ca0159ca3a2e7520e2f93973696bba9eb204e54 | 361 |
 | Service-Desk, files item/P-005 adds | origin/item/P-005 = ea30b88d71890180ebc749bbb5164ca24f049081 | 56 added (and 3 changed) |
 
-**The item listing, and why it differs from the brief's command.** `git -C /home/user/Service-Desk diff --name-only origin/main...origin/item/P-005` fails with "fatal: origin/main...origin/item/P-005: no merge base": the clone is shallow (`git rev-parse --is-shallow-repository` prints `true`), and origin/main's history stops at 2026-11-15 (177e493d), after item/P-005 branched. item/P-005's own first-parent history shows its branch point: 6aa6ef9e, "Orchestrator run gha-43360877990-1: status, dispatch log, queue and outcomes" (2026-11-13), the last main commit on its line, after which it holds only item commits and its own merges (`git log --first-parent origin/item/P-005`). So the item listing is `git -C /home/user/Service-Desk diff --name-only --diff-filter=AM 6aa6ef9e origin/item/P-005`: 56 files added and 3 changed (digest/project.md, docs/DIGEST.md, docs/LEDGER.md). The 3 changed files are on main's listing and are placed there once; the 56 added files are placed in their own right (none of them is on main's listing). That the branch point is 6aa6ef9e is read from the item line's history, not computed from a merge base.
+**The item listing.** `git -C /home/user/Service-Desk diff --name-only origin/main...origin/item/P-005` lists 59 files: 56 added and 3 changed (digest/project.md, docs/DIGEST.md, docs/LEDGER.md). The clone has since been deepened: `git merge-base origin/main origin/item/P-005` gives 6aa6ef9e79367030ace5e07f84bac83ab2dcacfa, the branch point revision 1 read from the item line's history while the clone was shallow and the three-dot command failed with "no merge base". The 3 changed files are on main's listing and are placed there once; the 56 added files are placed in their own right. The self-check now uses the three-dot command with `--diff-filter=A`.
 
 In all, 6,454 files are placed: 4,408 + 56 for Service-Desk, 1,017, 612 and 361.
 
@@ -33,9 +54,34 @@ In all, 6,454 files are placed: 4,408 + 56 for Service-Desk, 1,017, 612 and 361.
 - **Carries.** What a row might draw: who decided or acted, date or time, verdict or outcome, round, item, spec or milestone, gate or stop. "No field" means the file says it only in prose, or not at all; the census did not read prose to find who acted or what was decided.
 - **Form.** "current": the operating model or its tools name this form (the record cited); "older": an earlier form the project's own records date; "home-grown": a form named nowhere in the model's files (Personal-Org-Operating-Model's OPERATING_MODEL.md, template-v3/ and tools/ at ee16621), with the project's own record where one says so. The versions: Service-Desk governance/OPERATING_MODEL_VERSION 3.9.0, Model-Lab governance/OPERATING_MODEL_VERSION 3.7.2, Personal-Org-Operating-Model VERSION 3.9.0. Files whose names start with `_` are skipped by the model's verdict checker (Personal-Org-Operating-Model tools/review_check.py:98, :104).
 
-**Verdict lines with words after the verdict word** (files, per form; for example `Verdict: FAIL (4 blocking findings)`, `Verdict: PASS with notes`): SD-F13 1, SD-F21 1, SD-F29 1, SD-F33 3, SD-F34 3, SD-F35 1, SD-F36 3, SD-F38 3; ML-F18 1, ML-F36 4, ML-F43 31; PO-F10 5, PO-F11 2, PO-F12 1, PO-F17 1.
+**Every way a verdict is written** (brief item 2). Swept: every line of every tracked text file of the four repositories, not only review folders, that holds `Verdict`, `VERDICT`, `PASS`, `FAIL`, `pass` or `fail`; each line is counted once, under the first spelling below it matches (in the order S03, S16, S01, S02, S04 to S10, S19, S18, S11 to S15, S17). Cells: lines / files, then the forms and groups holding them (files). Every entry above that says a file carries no verdict was checked against this sweep.
 
-**Files with no verdict line in any spelling, among review forms:** SD-F18 2, SD-F32 8, SD-F37 3; PO-F09 1, PO-F14 4, PO-F17 1, PO-F20 2. (Gate views, SD-F16 and ML-F14, carry none by design.)
+| Spelling | Service-Desk | Model-Lab | Personal-Org-Operating-Model | portfolio |
+|---|---|---|---|---|
+| S01 column-0 `Verdict: PASS\|FAIL` (words may follow) | 973 / 840: SD-F13 11, SD-F17 1, SD-F18 8, SD-F19 169, SD-F20 52, SD-F21 27, SD-F22 9, SD-F23 8, SD-F24 2, SD-F25 3, SD-F26 5, SD-F27 29, SD-F28 2, SD-F29 59, SD-F30 1, SD-F33 80, SD-F34 18, SD-F35 107, SD-F36 24, SD-F37 87, SD-F38 7, SD-F41 9, SD-F44 23, SD-F73 2, SD-F76 6, SD-N01 90, SD-N04 1 | 247 / 160: ML-F15 17, ML-F16 1, ML-F17 21, ML-F18 29, ML-F19 12, ML-F20 23, ML-F21 2, ML-F22 3, ML-F23 21, ML-F28 9, ML-F29 2, ML-F30 10, ML-F31 1, ML-F32 4, ML-F36 4, ML-N04 1 | 206 / 195: PO-F08 65, PO-F09 21, PO-F11 2, PO-F12 43, PO-F13 11, PO-F15 33, PO-F16 14, PO-F17 1, PO-F18 2, PO-F30 2, PO-N03 1 | none |
+| S02 column-0 `Verdict:` with another word (`none`, `GAP`, `NOT JUDGED`, `not given yet`) | 3 / 3: SD-F41 1, SD-F55 1, SD-F76 1 | 4 / 4: ML-F38 4 | 1 / 1: PO-F20 1 | none |
+| S04 `VERDICT: PASS\|FAIL` (upper case) | none | none | 45 / 45: PO-F14 21, PO-F17 8, PO-F18 7, PO-F19 9 | none |
+| S05 `ROUND <k> [RE-REVIEW —] VERDICT: PASS\|FAIL` | none | none | 5 / 5: PO-F14 4, PO-F17 1 | none |
+| S06 joint, `Verdict (<item>): PASS\|FAIL` | 4 / 2: SD-F31 2 | none | 4 / 2: PO-F14 2 | none |
+| S07 bold, `**Verdict: …**` or `**Verdict:** …` | 15 / 15: SD-F32 13, SD-F55 2 | none | 2 / 2: PO-F09 1, PO-F12 1 | none |
+| S08 a heading holding `Verdict: PASS\|FAIL` | 8 / 6: SD-F77 6 | none | none | 1 / 1: PF-F04 1 |
+| S09 a heading giving the verdict in brackets, `(PASS)`, `(FAIL, …)` | 120 / 120: SD-F21 1, SD-F33 28, SD-F35 42, SD-F37 49 | none | 5 / 4: PO-F01 1, PO-F05 2, PO-F26 1 | none |
+| S10 a heading ending in a verdict (`### <question>.md: FAIL (…)`, `## Round 1: FAIL at <sha>`, `## Run 6 — PASS`) | 1 / 1: SD-F04 1 | 7 / 1: ML-F18 1 | 10 / 5: PO-F01 1, PO-F08 2, PO-F19 1, PO-F26 1 | 2 / 2: PF-F04 2 |
+| S11 a label line `<label>: PASS\|FAIL` (`Round 1 at <sha>: FAIL.`, `E-001: FAIL`, `The M2 line, rewording: PASS.`) | 39 / 24: SD-F13 1, SD-F19 7, SD-F27 1, SD-F33 2, SD-F44 1, SD-N01 12 | 53 / 12: ML-F06 1, ML-F14 1, ML-F18 6, ML-F23 2, ML-F27 1, ML-F43 1 | 7 / 6: PO-F08 1, PO-F24 5 | none |
+| S12 `Verdict on this file: PASS\|FAIL` inside a paragraph | 2 / 2: SD-F78 2 | none | none | none |
+| S13 a list item `- Verdict PASS …` | 2 / 2: SD-F12 1, SD-N01 1 | none | none | none |
+| S14 a table cell PASS or FAIL (either case) | 2 / 1: SD-F57 1 | 144 / 13: ML-F12 6, ML-F27 4, ML-F37 2, ML-F41 1 | 23 / 3: PO-F08 1, PO-F26 1, PO-N04 1 | 5 / 2: PF-N01 2 |
+| S15 the LL-68 sentence `The round's verdict was PASS\|FAIL.` | none | 85 / 30: ML-F17 21, ML-F28 9 | none | none |
+| S16 a brief's `## Outcome` line (`Verdict: PASS\|FAIL (<file>, round <k>)` or `PASS\|FAIL (…)`) | none | 40 / 40: ML-F43 40 | none | none |
+| S03 looks like a verdict, is not: the template line `Verdict: PASS \| FAIL …` at column 0 | none | none | 6 / 6: PO-F10 5, PO-N04 1 | none |
+| S17 looks like a verdict, is not: `Verdict: PASS\|FAIL` quoted mid-line in prose | 264 / 144: SD-F11 1, SD-F21 2, SD-F23 1, SD-F26 1, SD-F29 2, SD-F33 5, SD-F35 4, SD-F36 3, SD-F40 82, SD-F41 1, SD-F53 2, SD-F55 3, SD-F56 2, SD-F58 1, SD-F66 2, SD-N01 23, SD-N02 6, SD-N05 1, SD-N06 2 | 281 / 235: ML-F10 1, ML-F22 1, ML-F23 2, ML-F25 1, ML-F26 1, ML-F27 3, ML-F29 1, ML-F30 3, ML-F35 3, ML-F36 155, ML-F39 2, ML-F40 2, ML-F41 1, ML-F43 34, ML-N01 18, ML-N02 4, ML-N05 1, ML-N06 1, ML-N07 1 | 163 / 44: PO-F01 1, PO-F09 3, PO-F12 3, PO-F14 1, PO-F24 3, PO-F30 1, PO-N01 24, PO-N02 1, PO-N03 6, PO-N04 1 | 2 / 2: PF-F04 1, PF-N01 1 |
+| S18 looks like a verdict, is not: a heading naming a verdict with no verdict word (`# … the Reviewer's verdict, round 1 — verbatim`) | 20 / 19: SD-F14 1, SD-F21 4, SD-F37 2, SD-F56 1, SD-F58 1, SD-F74 2, SD-N01 4, SD-N02 4 | 4 / 4: ML-F08 1, ML-F36 1, ML-N02 2 | 41 / 38: PO-F01 1, PO-F09 7, PO-F14 6, PO-F17 6, PO-F18 6, PO-F19 8, PO-F24 1, PO-N01 1, PO-N03 2 | 1 / 1: PF-F04 1 |
+| S19 a verdict word among other heading words (`# Triage: S-016's plan review round 3 FAIL (P-005)`) | 13 / 13: SD-F04 1, SD-F14 1, SD-F21 1, SD-F53 6, SD-F55 3, SD-N02 1 | 16 / 14: ML-F22 1, ML-F27 1, ML-F36 6, ML-F38 4, ML-N01 1, ML-N02 1 | 8 / 7: PO-F01 1, PO-F10 2, PO-F23 2, PO-N02 1, PO-N03 1 | 1 / 1: PF-F04 1 |
+
+**Column-0 verdict lines with words after the verdict word** (files; for example `Verdict: FAIL (4 blocking findings)`, `Verdict: PASS with notes`): ML-F18 1, ML-F36 4, PO-F11 2, PO-F12 1, PO-F17 1, SD-F13 1, SD-F21 1, SD-F29 1, SD-F33 3, SD-F34 3, SD-F35 1, SD-F36 3, SD-F38 3.
+
+**Files in review forms with no verdict in any spelling S01 to S16** (each checked against the sweep): SD-F18 2 (the case-2 dry runs), SD-F37 3 (the picture reviews), SD-F39 1, PO-F09 1 (reviews/12/_reviewer-verbatim.md), PO-F20 2 (the two in reviews/S-035/), ML-F24 3 (coding work); the gate views (SD-F16 6, ML-F14 12, one of which holds the label line `Lines: FAIL`) carry none by design; PO-F10's 5 dispatch briefs hold only the template line.
+
 
 ## Record forms
 
@@ -121,14 +167,14 @@ In all, 6,454 files are placed: 4,408 + 56 for Service-Desk, 1,017, 612 and 361.
 **SD-F12 · Notes beside an answer record**
 - Told apart by: name `decisions/questions/<name>-notes.md` (line 1 not `Ruling:`).
 - Count: 16 files. Examples: decisions/questions/P-001-acting-route-notes.md; decisions/questions/Q-006-vendor-sources-notes.md.
-- Carries: The ruling it serves: name. **No field:** who, date, recommendation.
+- Carries: The ruling it serves: name. A verdict in a list line once (`- Verdict PASS on all nine lines.`, P-001-milestones-adoption-critic-3-notes.md:11). **No field:** who, date, recommendation.
 - Card-map rows: :162, :165. One, P-001-design-discovery-notes.md, is a Researcher's map headed `# Design discovery map …`.
 - Form: home-grown: the model names notes only beside a card (decisions/<item>/<gate>-<n>-notes.md, PO template-v3/queue/README.md:4).
 
 **SD-F13 · Critic's check filed among answer records**
-- Told apart by: name `decisions/questions/<name>-critic[-<n>].md`, line 1 not `Ruling:`; a column-0 `Verdict:` line (10 files at line 1; P-001-m3d-line-critic.md has a heading first and two verdict lines).
+- Told apart by: name `decisions/questions/<name>-critic[-<n>].md`, line 1 not `Ruling:`; a column-0 `Verdict:` line (10 files at line 1; P-001-m3d-line-critic.md has a heading first and one verdict line, :7 FAIL).
 - Count: 11 files. Examples: decisions/questions/P-001-glance-plan-milestones-critic.md; decisions/questions/P-003-build-lines-critic.md.
-- Carries: Verdict: `Verdict:` (12 lines: 10 PASS, 2 FAIL). Outcome: `Outcome:` (1). **No field:** round (in the name), who, date.
+- Carries: Verdict: `Verdict:` (12 lines: 10 PASS, 2 FAIL). P-001-m3g-line-critic.md holds two (:1 PASS and :9 `Verdict: PASS. Both …`); **no field** says which is the verdict of record. Outcome: `Outcome:` (1). **No field:** round (in the name), who, date.
 - Card-map rows: :122, :160, :161.
 - Form: home-grown: the model records a Critic's verdict under reviews/ (PO template-v3/.claude/agents/critic.md:23).
 
@@ -163,56 +209,58 @@ In all, 6,454 files are placed: 4,408 + 56 for Service-Desk, 1,017, 612 and 361.
 **SD-F18 · Critic's dry run**
 - Told apart by: path `reviews/<item>-<…>dry-run/_critic-[case<n>-]dry-run-<k>-verbatim.md`.
 - Count: 10 files. Examples: reviews/P-003-design-gate-dry-run/_critic-case2-dry-run-1-verbatim.md; reviews/P-005-dor-dry-run/_critic-dry-run-2-verbatim.md.
-- Carries: Verdict: `Verdict:` in 8 of 10; 2 (the case-2 dry runs) have none. Round: name. **No field:** which gate or brief (folder name only), date.
+- Carries: Verdict: `Verdict:` in 8 of 10; 2 (the case-2 dry runs) carry no verdict in any spelling (checked against the verdict sweep; each says it is "not a pipeline verdict"). Round: name. **No field:** which gate or brief (folder name only), date.
 - Card-map rows: :112, :114, :115.
 - Form: home-grown: no dry-run record is named in the model.
 
 **SD-F19 · Pull request verdict file, one verdict line**
 - Told apart by: path `reviews/<PR>/<reviewer|owner|design-reviewer>.md` with one column-0 `Verdict:` line; includes reviews/reviews/40/owner.md, one level deeper.
 - Count: 169 files. Examples: reviews/10/owner.md; reviews/reviews/40/owner.md.
-- Carries: Verdict: field (169 PASS). Who: the file name; `Reviewer:` line in 32. Outcome: `Outcome:` (1). **No field:** date, spec, round.
+- Carries: Verdict: field (169 PASS). Who: the file name; `Reviewer:` line in 32. Outcome: `Outcome:` (1). Earlier rounds stated in label lines (`Round 1 at <sha>: FAIL.`, `Round 1 verdict: FAIL`) in 3 files (reviews/37/, 52/, 429/reviewer.md). **No field:** date, spec.
 - Card-map rows: :131, :132, :134, :137.
 - Form: current: AGENTS.md §1 and §4 (reviews/<PR>/<reviewer-id>.md); reviews/reviews/40/owner.md is outside the form.
 
 **SD-F20 · Pull request verdict file, several verdict lines**
 - Told apart by: the same path, with two or more column-0 `Verdict:` lines (earlier rounds kept above the latest).
 - Count: 52 files. Examples: reviews/221/design-reviewer.md; reviews/465/reviewer.md.
-- Carries: 52 files, 148 verdict lines (126 PASS, 22 FAIL). Round: `## Round` headings in 46. **No field:** which line is the verdict of record (the first by the verdict rule), date.
+- Carries: 52 files, 148 verdict lines (126 PASS, 22 FAIL): 17 files hold two, 28 three, 6 four, 1 six. Every part reviews the same pull request (the sweep of "One file, several things reviewed" found none here). Round: `## Round` headings in 46. **No field:** which line is the verdict of record (the first by the verdict rule), date.
 - Card-map rows: :131, :132, :134.
 - Form: home-grown variant of the current form: the model's verdict checker reads the first line only (PO tools/review_check.py:12-17).
 
 **SD-F21 · Pull request rounds kept apart**
 - Told apart by: path `reviews/<PR>/_reviewer[-r<k>|-round<k>][-verbatim].md`.
 - Count: 27 files. Examples: reviews/287/_reviewer-r1-verbatim.md; reviews/490/_reviewer-round2.md.
-- Carries: Verdict: `Verdict:` (37 lines in 27 files: 10 PASS, 27 FAIL; 10 files hold two). Round: name. **No field:** date, spec.
+- Carries: Verdict: `Verdict:` (37 lines in 27 files: 10 PASS, 27 FAIL; 17 files hold one, 10 hold two, each pair rounds of one pull request). Round: name; one title gives it in brackets (reviews/464/_reviewer-r1-verbatim.md:1, `round 1 (FAIL, …)`). **No field:** date, spec.
+- Mid-line `Verdict:`: a later line quotes `Verdict:` mid-line in 2 of its files (for example reviews/316/_reviewer-verbatim.md), which the verdict rule reads as malformed.
 - Card-map rows: :131, :132.
 - Form: home-grown: `_` files are skipped by the verdict checker (PO tools/review_check.py:104).
 
 **SD-F22 · Spec plan-review record**
 - Told apart by: path `reviews/<spec>/plan.md`; one column-0 `Verdict:` line (the latest round).
 - Count: 9 files (2 on main, 7 added by item/P-005). Examples: reviews/S-009/plan.md; reviews/S-017/plan.md (item/P-005).
-- Carries: Verdict: field (4 PASS, 5 FAIL). Spec: path. Outcome: `Outcome:` (1). **No field:** round number, date.
+- Carries: Verdict: field (4 PASS, 5 FAIL). Spec: path. Outcome: `Outcome:` (1). Round and time: in a heading in reviews/S-009/plan.md:5 and reviews/S-014/plan.md:5 (`## Round 6 — … dispatched …Z, returned …Z`); in the item's seven, no round heading. **No field:** date beyond those headings.
 - Card-map rows: :117, :118, :119, :123. Seven of the nine are on item/P-005 only (S-010 to S-013, S-015 to S-017).
 - Form: current: PO tools/review_check.py:15; PO template-v3/README.md:9.
 
 **SD-F23 · Plan-review round kept apart**
 - Told apart by: path `reviews/<spec>/_plan-review-round<k>.md`; one verdict line.
 - Count: 8 files (0 on main, 8 added by item/P-005). Examples: reviews/S-015/_plan-review-round1.md (item/P-005); reviews/S-017/_plan-review-round2.md (item/P-005).
-- Carries: Verdict: field (2 PASS, 6 FAIL). Spec and round: path. Outcome: `Outcome:` (1). **No field:** date.
-- Card-map rows: :117, :118. All eight are on item/P-005 only.
+- Carries: Verdict: field (2 PASS, 6 FAIL). Spec and round: path. Outcome: `Outcome:` (1). Round 3 FAIL in 2 (reviews/S-015/_plan-review-round3.md, reviews/S-016/_plan-review-round3.md). **No field:** date.
+- Mid-line `Verdict:`: a later line quotes `Verdict:` mid-line in 1 of its files (for example reviews/S-015/_plan-review-round3.md), which the verdict rule reads as malformed.
+- Card-map rows: :117, :118, :119. All eight are on item/P-005 only.
 - Form: home-grown: named nowhere in the model (PO OPERATING_MODEL.md, template-v3/, tools/).
 
 **SD-F24 · Plan-review rounds in one file**
 - Told apart by: path `reviews/<spec>/_plan-rounds-<a>-<b>.md`; several verdict lines, each under a round heading.
 - Count: 2 files. Examples: reviews/S-009/_plan-rounds-1-5.md; reviews/S-014/_plan-rounds-1-5.md.
-- Carries: 2 files, 10 verdict lines (4 PASS, 6 FAIL). Round: headings. **No field:** the spec each round reviewed (S-014's file holds rounds run as S-013, by its heading).
-- Card-map rows: :117, :118.
+- Carries: 2 files, 10 verdict lines (4 PASS, 6 FAIL), five each. Round and dispatch and return times: headings (reviews/S-009/_plan-rounds-1-5.md:5). **No field:** the spec each round reviewed: S-014's file holds rounds 1 to 3 on specs/S-013.md and rounds 4 and 5 on specs/S-014.md, told by the headings' words (one spec under two ids).
+- Card-map rows: :117, :118, :119.
 - Form: home-grown.
 
 **SD-F25 · Review of the locked checks**
 - Told apart by: path `reviews/<spec>/_critic-checks.md` or `_reviewer-checks.md`; several verdict lines.
 - Count: 3 files. Examples: reviews/S-009/_critic-checks.md; reviews/S-014/_reviewer-checks.md.
-- Carries: 3 files, 9 verdict lines (8 PASS, 1 FAIL). Round: headings. **No field:** date.
+- Carries: 3 files, 9 verdict lines (8 PASS, 1 FAIL): one file holds two, one three, one four, each a round of the same checks. Round and time: headings (reviews/S-009/_critic-checks.md:5).
 - Card-map rows: :124, :125, :126.
 - Form: current for `_critic-checks.md` (PO template-v3/governance/PACKS.toml, BRIEFS.toml); `_reviewer-checks.md` home-grown.
 
@@ -220,6 +268,7 @@ In all, 6,454 files are placed: 4,408 + 56 for Service-Desk, 1,017, 612 and 361.
 - Told apart by: path `reviews/<spec>/_reviewer-build.md`, `_reviewer-adapter.md` or `reviewer.md`; one verdict line.
 - Count: 5 files. Examples: reviews/S-001/_reviewer-build.md; reviews/S-014/_reviewer-adapter.md.
 - Carries: Verdict: field (5). Spec: path. **No field:** round, date.
+- Mid-line `Verdict:`: a later line quotes `Verdict:` mid-line in 1 of its files (for example reviews/S-001/_reviewer-build.md), which the verdict rule reads as malformed.
 - Card-map rows: :123, :131, :132, :137. reviews/S-001/reviewer.md and reviews/S-009/reviewer.md are launch reviews by their headings.
 - Form: current for `_reviewer-build.md` and `reviewer.md` (PO template-v3/.claude/agents/reviewer.md:19); `_reviewer-adapter.md` home-grown.
 
@@ -241,6 +290,7 @@ In all, 6,454 files are placed: 4,408 + 56 for Service-Desk, 1,017, 612 and 361.
 - Told apart by: path `reviews/<folder>/_critic-r<k>[-confirmation]-verbatim.md`, one column-0 `Verdict:`.
 - Count: 59 files. Examples: reviews/EXP-007/_critic-r1-verbatim.md; reviews/check-run-tree-limit/_critic-r2-verbatim.md.
 - Carries: 59 files (24 PASS, 35 FAIL). Round: name. **No field:** date, spec.
+- Mid-line `Verdict:`: a later line quotes `Verdict:` mid-line in 2 of its files (for example reviews/P-002-groundwork-shortlist/_critic-r1-verbatim.md), which the verdict rule reads as malformed.
 - Card-map rows: :114, :115, :122, :144, :151.
 - Form: home-grown (`_` files).
 
@@ -258,31 +308,34 @@ In all, 6,454 files are placed: 4,408 + 56 for Service-Desk, 1,017, 612 and 361.
 - Card-map rows: :122. reviews/P-002-route-asks/_critic-r1-verbatim.md and -r2-verbatim.md.
 - Form: home-grown.
 
-**SD-F32 · Critic's round kept apart, bold or no verdict line**
-- Told apart by: the same name with no column-0 `Verdict:` and no joint line.
-- Count: 21 files. Examples: reviews/P-004-brief/_critic-r1-verbatim.md; reviews/Q-021/_critic-r3-verbatim.md.
-- Carries: 21 files: 13 carry `**Verdict: …**` (5 PASS, 8 FAIL); 8 carry no verdict line in any form (reviews/P-004-result-spec/ and P-004-widget-next-step/, three each; reviews/Q-017/ and Q-018/ round 2). **No field:** a verdict in the 8.
+**SD-F32 · Critic's round kept apart, bold verdict line**
+- Told apart by: the same name with no column-0 `Verdict:` and a line starting `**Verdict`.
+- Count: 13 files. Examples: reviews/P-004-brief/_critic-r1-verbatim.md; reviews/Q-021/_critic-r3-verbatim.md.
+- Carries: 13 files (reviews/P-004-brief/ 4, P-004-widget-why-and-data/ 3, Q-019/ 2, Q-020/ 2, Q-021/ 2): `**Verdict: …**` or `**Verdict:** …` (5 PASS, 8 FAIL), one each.
 - Card-map rows: :122, :144, :151.
 - Form: home-grown.
 
 **SD-F33 · Plan-review round kept verbatim in an amendment or milestone folder**
 - Told apart by: path `reviews/<folder>/_plan-review-(r|round)<k>[-focused|-recheck]-verbatim.md`, `_plan-critic-r<k>-verbatim.md` or `_confirmation-draft<k>-verbatim.md`, folder not `S-<nnn>` alone (HD1, LA2, M3B to M3G, S-001-…).
 - Count: 80 files. Examples: reviews/HD1/_plan-review-r1-verbatim.md; reviews/S-001-trial-view-2/_plan-review-round3-verbatim.md.
-- Carries: 80 files, one verdict line each (32 PASS, 48 FAIL). Round: name. Outcome: `Outcome:` (2). **No field:** the spec reviewed (folder or heading words only), date.
-- Card-map rows: :117, :118.
+- Carries: 80 files, one verdict line each (32 PASS, 48 FAIL). Round: name; 28 titles also give the round's verdict in brackets (`# M3B plan: the Critic's round 1 (FAIL), verbatim`). Round 3 FAIL in 5. Outcome: `Outcome:` (2). **No field:** the spec reviewed (folder or heading words only), date.
+- Mid-line `Verdict:`: a later line quotes `Verdict:` mid-line in 5 of its files (for example reviews/S-001-desk-v2/_plan-review-round2-verbatim.md), which the verdict rule reads as malformed.
+- Card-map rows: :117, :118, :119.
 - Form: home-grown.
 
 **SD-F34 · Critic's round in an amendment folder**
 - Told apart by: path `reviews/<folder>/_critic-round<k>-verbatim.md`.
 - Count: 18 files. Examples: reviews/S-001-desk-v2/_critic-round1-verbatim.md; reviews/S-001-notifications/_critic-round6-verbatim.md.
-- Carries: 18 files (5 PASS, 13 FAIL); 3 carry words after the verdict word on the verdict line. **No field:** what it reviews beyond heading words.
-- Card-map rows: :117, :118.
+- Carries: 18 files (5 PASS, 13 FAIL); 3 carry words after the verdict word on the verdict line. Round 3 FAIL in 2. **No field:** what it reviews beyond heading words.
+- Mid-line `Verdict:`: a later line quotes `Verdict:` mid-line in 1 of its files (for example reviews/S-001-desk-v2/_critic-round3-verbatim.md), which the verdict rule reads as malformed.
+- Card-map rows: :117, :118, :119.
 - Form: home-grown.
 
 **SD-F35 · Build or stage review round kept verbatim**
 - Told apart by: path `reviews/<folder>/_(build|stage)-…review…-verbatim.md` or `_build-…-confirmation-…-verbatim.md`, without `design` in the name.
-- Count: 110 files. Examples: reviews/HD1/_stage-hd1-review-r1-verbatim.md; reviews/md-sandbox/_build-review-round2-verbatim.md.
-- Carries: 110 files, 114 verdict lines (72 PASS, 42 FAIL); 3 files hold two. Stage and round: name. **No field:** spec, date.
+- Count: 107 files. Examples: reviews/HD1/_stage-hd1-review-r1-verbatim.md; reviews/md-sandbox/_build-review-round2-verbatim.md.
+- Carries: 107 files, one verdict line each (66 PASS, 41 FAIL); 42 titles also give the round's verdict in brackets. The three files that hold several steps' reviews are SD-F76. Stage and round: name. **No field:** spec, date.
+- Mid-line `Verdict:`: a later line quotes `Verdict:` mid-line in 4 of its files (for example reviews/S-001-desk-v2/_build-1b-review-round1-verbatim.md), which the verdict rule reads as malformed.
 - Card-map rows: :131, :132.
 - Form: home-grown.
 
@@ -290,13 +343,14 @@ In all, 6,454 files are placed: 4,408 + 56 for Service-Desk, 1,017, 612 and 361.
 - Told apart by: path `reviews/<folder>/_review-(r|round)<k>-verbatim.md` or `_[review-]confirmation[<n>][-recheck]-verbatim.md` (LA1, cs24, design-reviewer-setup, j18-leak-scan, S-001-…).
 - Count: 24 files. Examples: reviews/LA1/_review-r1-verbatim.md; reviews/j18-leak-scan/_review-round1-verbatim.md.
 - Carries: 24 files (9 PASS, 15 FAIL). **No field:** what it reviews (a setup change, a pull request, a fix: heading words only).
+- Mid-line `Verdict:`: a later line quotes `Verdict:` mid-line in 3 of its files (for example reviews/S-001-model-3.5.0-sync/_review-round6-verbatim.md), which the verdict rule reads as malformed.
 - Card-map rows: :131, :132.
 - Form: home-grown.
 
 **SD-F37 · Design reviewer's round**
-- Told apart by: a name holding `design-` before `verbatim` (`_plan-design-r<k>`, `_stage-…-design-r<k>`, `_build-…-design-…`) or `_picture-design[-r<k>]-verbatim.md`.
-- Count: 93 files. Examples: reviews/HD1/_picture-design-verbatim.md; reviews/S-001-desk-v2/_build-8-design-round2-verbatim.md.
-- Carries: 93 files, 94 verdict lines (64 PASS, 29 FAIL); 3 have no verdict line (the picture reviews). **No field:** spec, date.
+- Told apart by: a name holding `design-` before `verbatim` (`_plan-design-r<k>`, `_stage-…-design-r<k>`, `_build-…-design-…`) or `_picture-design[-r<k>]-verbatim.md`, but the three in SD-F76.
+- Count: 90 files. Examples: reviews/HD1/_picture-design-verbatim.md; reviews/S-001-desk-v2/_build-8-design-round2-verbatim.md.
+- Carries: 90 files: 87 with one verdict line (60 PASS, 27 FAIL); 49 titles also give the verdict in brackets; 3 carry no verdict in any spelling (the picture reviews: reviews/HD1/_picture-design-verbatim.md, reviews/M3B/_picture-design-r1-verbatim.md and -r2-, checked against the verdict sweep). **No field:** spec, date.
 - Card-map rows: none. No card-map row names a Design reviewer's round (S-017 open question 22 (a)).
 - Form: home-grown.
 
@@ -322,10 +376,11 @@ In all, 6,454 files are placed: 4,408 + 56 for Service-Desk, 1,017, 612 and 361.
 - Form: current: PO tools/session_runner.py, tools/orchestrator_git.py.
 
 **SD-F41 · Reviewer's run, result and correction records of an experiment**
-- Told apart by: path `reviews/EXP-<nnn>/_reviewer-widget-<sha>.md` or `_reviewer-result.md`, or `reviews/<item>-E<n>/_reviewer-(run|correction)<n>.md`.
-- Count: 10 files. Examples: reviews/EXP-007/_reviewer-result.md; reviews/P-005-E2/_reviewer-run2.md.
-- Carries: Verdict: `Verdict:` (10, one each). **No field:** run time (prose).
-- Card-map rows: :152, :153, :154, :155.
+- Told apart by: path `reviews/EXP-<nnn>/_reviewer-widget-<sha>.md` or `_reviewer-result.md`, or `reviews/<item>-E<n>/_reviewer-(run|correction)<n>.md`, and that folder's note `reviews/<item>-E<n>/_README.md` (heading `# The Reviewer's checks of <experiment>`).
+- Count: 11 files. Examples: reviews/EXP-007/_reviewer-result.md; reviews/P-005-E2/_reviewer-run2.md.
+- Carries: Verdict: column-0 `Verdict:` in 10 (5 PASS, 4 FAIL, and `Verdict: NOT JUDGED` at reviews/EXP-007/_reviewer-result.md:10, the one field that tells :155). reviews/P-005-E2/_README.md, a folder note, lists each run's result in fixed list lines (``- `_reviewer-run1.md`: run 1, FAIL (one cell)``, :5-:8: run 1 FAIL, run 2 FAIL and accepted by the owner's ruling, correction 1 FAIL, correction 2 PASS). **No field:** run time (prose).
+- Mid-line `Verdict:`: a later line quotes `Verdict:` mid-line in 1 of its files (for example reviews/P-005-E2/_reviewer-run1.md), which the verdict rule reads as malformed.
+- Card-map rows: :152, :153, :154, :155. 11 files; the _README.md was in a not-drawn group in revision 1.
 - Form: home-grown.
 
 **SD-F42 · Research question**
@@ -497,9 +552,9 @@ In all, 6,454 files are placed: 4,408 + 56 for Service-Desk, 1,017, 612 and 361.
 - Form: current: PO template-v3/governance/PACKS.toml names later-work.
 
 **SD-F66 · The owner's words kept as design references**
-- Told apart by: path `docs/design/references/owner-<…>.md` or `comments-<yyyy>-<mm>.md`, headings such as `# The owner's request of …`.
-- Count: 14 files. Examples: docs/design/references/comments-2026-10.md; docs/design/references/owner-workflow-2026-10-19.md.
-- Carries: 14 files. **No field:** the ruling (verbatim prose), date (in the name).
+- Told apart by: path `docs/design/references/owner-<…>.md` or `comments-<yyyy>-<mm>.md`, headings such as `# The owner's request of …`, and docs/design/references/README.md, whose table column `The owner's words (9 Oct 2026, verbatim)` holds the owner's words per screenshot.
+- Count: 15 files. Examples: docs/design/references/README.md; docs/design/references/owner-workflow-2026-10-19.md.
+- Carries: 15 files. **No field:** the ruling (verbatim prose), date (in the name).
 - Card-map rows: :165, :168.
 - Form: home-grown: Operating model §8 Design references (L-0130) names references, not owner's-words files.
 
@@ -527,7 +582,7 @@ In all, 6,454 files are placed: 4,408 + 56 for Service-Desk, 1,017, 612 and 361.
 **SD-F70 · Checkpoint**
 - Told apart by: the file docs/CHECKPOINT.md, heading `# Checkpoint — latest`.
 - Count: 1 file. Examples: docs/CHECKPOINT.md.
-- Carries: The latest session's state only. **No field:** date beyond prose.
+- Carries: The latest session's state only; date in a heading (`# CP-01 — 2026-10-24`, :6).
 - Card-map rows: none. No card-map row names the checkpoint.
 - Form: current: template file filled.
 
@@ -565,6 +620,34 @@ In all, 6,454 files are placed: 4,408 + 56 for Service-Desk, 1,017, 612 and 361.
 - Carries: **No field:** its own date beyond the generating commit.
 - Card-map rows: :185. One of six on item/P-005 only (digest/unscoped.md).
 - Form: current: AGENTS.md §1 (generated).
+
+**SD-F76 · One hand-back, several steps' reviews**
+- Told apart by: six files in reviews/M3D/ whose title names more than one stage (`… stage 2 …, with stage 6a round 2 and stage 6b round 1`, `… stages 3, 4 and 5 …`, `… with stage 7 …`), each part under its own heading or upper-case label, with its own verdict line.
+- Count: 6 files. Examples: reviews/M3D/_stage-2-review-r2-verbatim.md; reviews/M3D/_stage-6a-design-r3-verbatim.md.
+- Carries: Parts, by heading, verdict line and step: _stage-2-review-r2-verbatim.md: `## A. Stage 2 confirmation` :10 PASS (stage 2), `## B. Stage 6a, round 2` :25 PASS (6a round 2), `## C. Stage 6b` :47 PASS (6b round 1); _stage-4-review-r2-verbatim.md: `# A. Stage 4, round 2` :11 PASS (4 round 2), `# B. Stage 5` :42 PASS (5 round 1); _stage-4-review-r3-verbatim.md: `## D. Stage 4, round 2` :10 PASS (4), `## E. Stage 6a confirmation` :45 FAIL (6a round 3); _stage-3-4-5-design-r1-verbatim.md (Design reviewer): `## Stage 3` :22 PASS, `## Stage 4` :62 FAIL, `## Stage 5` :108 PASS; _stage-6a-design-r2-verbatim.md (Design reviewer): `REVIEW 1: STAGE 6a, ROUND 2` :37 FAIL, `REVIEW 2: STAGE 7` :74 `Verdict: not given yet.`; _stage-6a-design-r3-verbatim.md (Design reviewer): `JOB 1: STAGE 6a, ROUND 3` :27 PASS, `JOB 2: STAGE 7` :41 PASS. 15 verdict lines (10 PASS, 4 FAIL, 1 not given yet). The Reviewer's rounds on stage 6a (2 and 3), 6b and 5 are in no other file. **No field:** the step, except in heading words; which line is the file's verdict of record (the first, by the verdict rule, which is a PASS in _stage-4-review-r3).
+- Card-map rows: :131, :132. The Design reviewer's three files bear on no row (as SD-F37).
+- Form: home-grown.
+
+**SD-F77 · Critic's round with the verdict in a heading**
+- Told apart by: path `reviews/<folder>/_critic-r<k>-verbatim.md` with no column-0 or bold verdict line and a heading holding `Verdict: PASS|FAIL` (`# questions/P-004-widget-next-step.md — Verdict: FAIL`, `## Q-017: Verdict: PASS`).
+- Count: 6 files. Examples: reviews/P-004-result-spec/_critic-r1-verbatim.md; reviews/Q-018/_critic-r2-verbatim.md.
+- Carries: 6 files, 8 heading verdicts (4 PASS, 4 FAIL). Joint: reviews/P-004-widget-next-step/_critic-r2-verbatim.md (:15, :56) and _critic-r3-verbatim.md (:16, :50) give one heading verdict to each of two questions (P-004-widget-next-step.md and P-004-result-spec.md). Others: P-004-widget-next-step r1 (:13), P-004-result-spec r1 (:13), Q-017 r2 (:3), Q-018 r2 (:3). **No field:** a column-0 verdict line.
+- Card-map rows: :122, :144. In revision 1 these were counted as carrying no verdict line.
+- Form: home-grown.
+
+**SD-F78 · Critic's round with the verdict in its opening paragraph**
+- Told apart by: the same name with the label `Verdict on this file: PASS|FAIL` inside the opening paragraph (no verdict line).
+- Count: 2 files. Examples: reviews/P-004-result-spec/_critic-r2-verbatim.md; reviews/P-004-result-spec/_critic-r3-verbatim.md.
+- Carries: 2 files: reviews/P-004-result-spec/_critic-r2-verbatim.md:4 FAIL and _critic-r3-verbatim.md:4 PASS.
+- Card-map rows: :122. In revision 1 these were counted as carrying no verdict line.
+- Form: home-grown.
+
+**SD-F79 · The Orchestrator's processed record**
+- Told apart by: the file status/processed.json, keys `anomalies` (a list) and `decisions` (each ruling record's path with its hash).
+- Count: 1 file. Examples: status/processed.json.
+- Carries: Rulings the Orchestrator has read: field. Anomalies: field (`stray:decisions/P-005/stop-7.md` to `stop-9.md`, three outcome ids with their times, one changed decision). **No field:** date of each entry.
+- Card-map rows: none. No card-map row names it; it bears on "Open for S-018" item 7 (rulings without a card).
+- Form: current: written by the Orchestrator (governance/checks/orchestrator.py).
 
 ### Model-Lab
 
@@ -606,7 +689,7 @@ In all, 6,454 files are placed: 4,408 + 56 for Service-Desk, 1,017, 612 and 361.
 **ML-F06 · Critic's check filed among answer records**
 - Told apart by: decisions/questions/P-001-milestones-m2-runs-critic.md, heading `# The Critic's check of the reworded M2 line, verbatim`; no column-0 verdict line.
 - Count: 1 file. Examples: decisions/questions/P-001-milestones-m2-runs-critic.md.
-- Carries: **No field:** verdict, round.
+- Carries: Verdict: a label line, `The M2 line, rewording: PASS.` (:5). **No field:** round.
 - Card-map rows: :160.
 - Form: home-grown.
 
@@ -641,8 +724,8 @@ In all, 6,454 files are placed: 4,408 + 56 for Service-Desk, 1,017, 612 and 361.
 **ML-F11 · Other intake items**
 - Told apart by: path `intake/<item>-<topic>-<date>.md`, topic not `owner-…`.
 - Count: 6 files. Examples: intake/P-001-environment-2026-11-04.md; intake/P-002-value-target-odds-2026-11-10.md.
-- Carries: 6 files. Source: `source: other` (3). Date: name. **No field:** row-relevant fields.
-- Card-map rows: :184. P-002-upgrade-footprint-2026-11-08 sizes the model upgrade (:184) by its name.
+- Carries: 6 files. Source: `source: other` (3). Date: name.
+- Card-map rows: :99, :162, :163, :184. P-002-upgrade-footprint-2026-11-08 sizes the model upgrade (:184) by its name. P-002-route-card-r3-2026-11-08 holds a whole owner card in the question form (`Milestone:`, options, `DEFAULT:` and `TIMEOUT:`, :3-:24), a draft of the route question (:99, :162, :163).
 - Form: current item form (intake/_TEMPLATE.md).
 
 **ML-F12 · Gate case**
@@ -662,7 +745,7 @@ In all, 6,454 files are placed: 4,408 + 56 for Service-Desk, 1,017, 612 and 361.
 **ML-F14 · Gate Critic's view**
 - Told apart by: path `reviews/<item>/_<design|build>-gate-<n>-critic.md`; no verdict line.
 - Count: 12 files. Examples: reviews/P-001/_build-gate-1-critic.md; reviews/P-002/_design-gate-2-critic.md.
-- Carries: 12 views. Item, gate, case: path. **No field:** verdict, the ruling it served.
+- Carries: 12 views. Item, gate, case: path. One label line, `Lines: FAIL` (reviews/P-001/_build-gate-1-critic.md:64), judges the case's lines; no view has a verdict line. **No field:** the ruling it served.
 - Card-map rows: :104, :105, :112.
 - Form: current (PO template-v3/docs/gates/_GATE.md:53).
 
@@ -690,7 +773,7 @@ In all, 6,454 files are placed: 4,408 + 56 for Service-Desk, 1,017, 612 and 361.
 **ML-F18 · Check with a verdict line per round**
 - Told apart by: the same path, no round sentence, two or more column-0 `Verdict:` lines.
 - Count: 29 files. Examples: reviews/E-001/critic.md; reviews/Q-018-extract/critic.md.
-- Carries: 29 files; 94 verdict lines (54 PASS, 40 FAIL). Round: headings in all 29. Subject: folder (13 an answer record's name, 3 readiness: P-001-brief, P-001-ready, P-002-design-gate-brief; 5 research: Q-001, Q-001-diverse, Q-002-to-Q-007, Q-008, Q-018-extract; 2 experiments: E-001, E-002; 6 other: P-001-build-terms, P-001-gate-questions, P-001-milestones, P-001-problem-premortem, P-001-shortlist, P-002-m7-line). **No field:** which line is the verdict of record where line 1 is not the latest round's (P-001-build-gate/critic.md, P-001-build-gate-stop/critic.md, P-001-gate-citation/critic.md).
+- Carries: 29 files; 94 verdict lines (54 PASS, 40 FAIL): 4 files hold two, 16 three, 7 four, 2 five. Round: headings in all 29. Joint parts ("One file, several things reviewed"): reviews/E-001/critic.md and reviews/E-002/critic.md give each round a verdict line and then a label line per experiment (`E-001: FAIL`, `E-002: FAIL`, :7-:8, :79-:80, :120-:121); reviews/P-001-shortlist/critic.md gives round 1's verdict (:6) and then a heading verdict per question (`### P-001-session-records.md: FAIL (blocking)` and six more, :12-:54). Subject: folder (13 an answer record's name, 3 readiness: P-001-brief, P-001-ready, P-002-design-gate-brief; 5 research: Q-001, Q-001-diverse, Q-002-to-Q-007, Q-008, Q-018-extract; 2 experiments: E-001, E-002; 6 other: P-001-build-terms, P-001-gate-questions, P-001-milestones, P-001-problem-premortem, P-001-shortlist, P-002-m7-line). **No field:** which line is the verdict of record where line 1 is not the latest round's (P-001-build-gate/critic.md, P-001-build-gate-stop/critic.md, P-001-gate-citation/critic.md).
 - Card-map rows: :103, :114, :115, :122, :144, :151, :160.
 - Form: home-grown.
 
@@ -719,13 +802,15 @@ In all, 6,454 files are placed: 4,408 + 56 for Service-Desk, 1,017, 612 and 361.
 - Told apart by: reviews/S-001/_critic-checks.md, _critic-settled.md, _reviewer-build.md: one column-0 verdict line, `## Round` headings with none.
 - Count: 3 files. Examples: reviews/S-001/_critic-checks.md; reviews/S-001/_reviewer-build.md.
 - Carries: 3 files, 13 round headings; earlier rounds' verdicts in prose only (for example _critic-checks.md:3).
+- Mid-line `Verdict:`: a later line quotes `Verdict:` mid-line in 1 of its files (for example reviews/S-001/_critic-settled.md), which the verdict rule reads as malformed.
 - Card-map rows: :123, :124, :125, :126, :131, :132.
 - Form: current names (`_critic-checks.md`, `_reviewer-build.md`); `_critic-settled.md` home-grown; rounds without verdict lines home-grown.
 
 **ML-F23 · Critic's round kept apart**
 - Told apart by: path `reviews/<folder>/_critic[-r<k>]-verbatim.md`, one verdict line.
 - Count: 21 files. Examples: reviews/P-001-design-gate-asks/_critic-r1-verbatim.md; reviews/S-002-rulings/_critic-verbatim.md.
-- Carries: 21 files (8 PASS, 13 FAIL). Its folder's `critic.md` (ML-F20) holds the same verdict for the Q-018 and S-002-rulings folders.
+- Carries: 21 files (8 PASS, 13 FAIL). Its folder's `critic.md` (ML-F20) holds the same verdict for the Q-018 and S-002-rulings folders. Joint: reviews/P-001-design-gate-asks/_critic-r1-verbatim.md and -r2- give the round a verdict line (:5) and each of four questions a label line (`P-001-desk-follow-ups: FAIL`, …, :9-:30).
+- Mid-line `Verdict:`: a later line quotes `Verdict:` mid-line in 5 of its files (for example reviews/Q-018-extract-widened/_critic-verbatim.md), which the verdict rule reads as malformed.
 - Card-map rows: :122, :144, :165.
 - Form: home-grown.
 
@@ -767,7 +852,8 @@ In all, 6,454 files are placed: 4,408 + 56 for Service-Desk, 1,017, 612 and 361.
 **ML-F29 · Source check with a verdict line per round**
 - Told apart by: the same name, no round sentence, several verdict lines.
 - Count: 2 files. Examples: research/Q-006-source-check.md; research/Q-008-source-check.md.
-- Carries: 2 files (Q-006, Q-008); 5 verdict lines. Q-006's line 1 is round 1's FAIL; round 2's PASS is at :86.
+- Carries: 2 files (Q-006, Q-008); 5 verdict lines (Q-006 two, Q-008 three). Q-006's line 1 is round 1's FAIL; round 2's PASS is at :86.
+- Mid-line `Verdict:`: a later line quotes `Verdict:` mid-line in 2 of its files (for example research/Q-006-source-check.md), which the verdict rule reads as malformed.
 - Card-map rows: :146, :147.
 - Form: home-grown.
 
@@ -775,6 +861,7 @@ In all, 6,454 files are placed: 4,408 + 56 for Service-Desk, 1,017, 612 and 361.
 - Told apart by: the same name, one verdict line, or `research/Q-<nnn>-to-Q-<nnn>-source-check-<k>.md`.
 - Count: 10 files. Examples: research/Q-001-source-check-2.md; research/Q-007-source-check.md.
 - Carries: 10 files (4 PASS, 6 FAIL).
+- Mid-line `Verdict:`: a later line quotes `Verdict:` mid-line in 3 of its files (for example research/Q-001-source-check-2.md), which the verdict rule reads as malformed.
 - Card-map rows: :146, :147.
 - Form: current.
 
@@ -929,50 +1016,52 @@ In all, 6,454 files are placed: 4,408 + 56 for Service-Desk, 1,017, 612 and 361.
 **PO-F08 · Verdict file, one verdict line**
 - Told apart by: path `reviews/<PR>/<reviewer|owner>.md` or `reviews/S-<nnn>/reviewer.md`, one column-0 `Verdict:`.
 - Count: 65 files. Examples: reviews/1/owner.md; reviews/S-004/reviewer.md.
-- Carries: 65 files (63 PASS, 2 FAIL); `Reviewer:` line in 20.
+- Carries: 65 files (63 PASS, 2 FAIL); `Reviewer:` line in 20. Earlier rounds kept below the verdict line in other spellings: a heading `## Round 1: FAIL at f7044c7` (reviews/26/reviewer.md:12), `## Round 1 (a6b4f40): Verdict FAIL. …` (reviews/24/reviewer.md:77), a label line `Round 1 at 6159677: FAIL.` (reviews/21/reviewer.md:5), a table row `| Verdict | FAIL (B1) | PASS |` (reviews/27/reviewer.md:14).
 - Card-map rows: :131, :132, :134.
 - Form: current.
 
 **PO-F09 · Pull request rounds kept apart**
 - Told apart by: path `reviews/<PR>/_reviewer-(round<k>|r<k>|s<nnn>)[-verbatim].md`, `_reviewer-verbatim.md` or `_review-r<k>-verbatim.md`.
 - Count: 22 files. Examples: reviews/1/_reviewer-round4-verbatim.md; reviews/66/_reviewer-round1.md.
-- Carries: 22 files: 21 with a column-0 `Verdict:` (6 PASS, 15 FAIL), 1 bold PASS; reviews/12/_reviewer-verbatim.md has none.
+- Carries: 22 files: 21 with a column-0 `Verdict:` (6 PASS, 15 FAIL; reviews/1/_reviewer-round4-verbatim.md also has a bold `**Verdict: PASS**`), reviews/12/_reviewer-verbatim.md none in any spelling (its first line says the PASS line is kept in reviews/12/reviewer.md). Titles name "the Reviewer's verdict, round <k>" (7) without a verdict word.
+- Mid-line `Verdict:`: a later line quotes `Verdict:` mid-line in 4 of its files (for example reviews/1/_reviewer-round4-verbatim.md), which the verdict rule reads as malformed.
 - Card-map rows: :131, :132.
 - Form: home-grown (`_` files).
 
-**PO-F10 · Review of a brief**
-- Told apart by: path `reviews/<PR>/_reviewer-brief[-round<k>|<k>-verbatim|-s<nnn>].md`.
-- Count: 7 files. Examples: reviews/2/_reviewer-brief1-verbatim.md; reviews/5/_reviewer-brief.md.
-- Carries: 7 files, one verdict line each.
-- Card-map rows: none. No card-map row draws a review of a dispatch brief.
-- Form: older (reviews/2/ to 5/, before v3).
+**PO-F10 · The Orchestrator's dispatch brief to the Reviewer**
+- Told apart by: path `reviews/<PR>/_reviewer-brief[-round<k>|-s<nnn>].md`, title `# Review — PR <n> …` or `# Review round 2 — PR <n> …`, opening "You did not write this. Your job is to REFUTE it."
+- Count: 5 files. Examples: reviews/3/_reviewer-brief-s004.md; reviews/5/_reviewer-brief.md.
+- Carries: 5 files (reviews/3/_reviewer-brief-s004.md, 4/_reviewer-brief.md, 4/_reviewer-brief-round2.md, 5/_reviewer-brief.md, 5/_reviewer-brief-round2.md). PR and round: title. A template line `Verdict: PASS | FAIL with evidence per item …` (:27, :18, :17, :21, :17), which is no verdict. **No field:** a verdict.
+- Card-map rows: none. No card-map row's record is a dispatch brief; the rounds they start are PO-F08's and PO-F09's. In revision 1 these were told as reviews of a brief.
+- Form: older (reviews/3/ to 5/, before v3).
 
 **PO-F11 · Adoption review**
 - Told apart by: path `reviews/<PR>/_adoption-review-<n>.md`.
 - Count: 2 files. Examples: reviews/8/_adoption-review-1.md; reviews/8/_adoption-review-2.md.
-- Carries: 2 files (reviews/8/), one verdict line each.
+- Carries: 2 files (reviews/8/), one verdict line each (words after the verdict word in both).
 - Card-map rows: :184.
 - Form: older.
 
 **PO-F12 · Plan-review round under the older name, one verdict line**
 - Told apart by: path `reviews/<PR|spec>/_plan-review-s<nnn>[r]-round<k>-verbatim.md`, one column-0 `Verdict:`.
 - Count: 43 files. Examples: reviews/7/_plan-review-s007-round1-verbatim.md; reviews/S-031/_plan-review-s031-round3-verbatim.md.
-- Carries: 43 files (reviews/7/ 2, S-022 2, S-023 10, S-024 7, S-025 3, S-026 5, S-027 1, S-028 3, S-029 4, S-030 3, S-031 3): 17 PASS, 26 FAIL. Spec and round: name. `Reviewer:` in 19.
+- Carries: 43 files (reviews/7/ 2, S-022 2, S-023 10, S-024 7, S-025 3, S-026 5, S-027 1, S-028 3, S-029 4, S-030 3, S-031 3): 17 PASS, 26 FAIL. reviews/S-023/_plan-review-s023-round9-verbatim.md gives its one FAIL twice (bold :3, column-0 :129). Spec and round: name. `Reviewer:` in 19.
+- Mid-line `Verdict:`: a later line quotes `Verdict:` mid-line in 3 of its files (for example reviews/S-023/_plan-review-s023-round10-verbatim.md), which the verdict rule reads as malformed.
 - Card-map rows: :117, :118, :119.
 - Form: older: the spec number in the name, superseded by `_plan-review-round<k>-verbatim.md` from S-032 (PO-F15).
 
 **PO-F13 · Plan-review round under the older name, several verdict lines**
 - Told apart by: the same name with two or more column-0 `Verdict:` lines.
 - Count: 11 files. Examples: reviews/S-022/_plan-review-s022-round3-verbatim.md; reviews/S-024/_plan-review-s024-round6-verbatim.md.
-- Carries: 11 files (S-022 2, S-023 5, S-024 4); 22 verdict lines (4 PASS, 18 FAIL); 10 are joint reviews of two specs, each kept under both specs' folders (S-017 open question 25 (d)).
-- Card-map rows: :117, :118.
+- Carries: 11 files (S-022 2, S-023 5, S-024 4); 22 verdict lines (4 PASS, 18 FAIL), two per file. 10 are joint reviews of two specs, each part under a `# S-<nnn>, round <k>` heading, each file kept under both specs' folders (S-017 open question 25 (d)); reviews/S-022/_plan-review-s022-round5-verbatim.md gives one round's PASS twice (:5, :79). Round 3 FAIL in 2 (S-022 round 3, kept also as S-023 round 3).
+- Card-map rows: :117, :118, :119.
 - Form: older.
 
 **PO-F14 · Plan-review round under the older name, upper-case, joint or no verdict line**
 - Told apart by: the same name with no column-0 `Verdict:`.
 - Count: 27 files. Examples: reviews/7/_plan-review-s009-round1-verbatim.md; reviews/S-024/_plan-review-s024-round7-verbatim.md.
-- Carries: 27 files: 21 with `VERDICT: PASS|FAIL` (reviews/7/; 3 PASS, 18 FAIL); 2 with joint lines `Verdict (S-<nnn> draft <k>): PASS` (S-023 round 8, S-024 round 7); 4 with no verdict line in any form (reviews/7/ S-012 rounds 2 and 3, S-014 rounds 2 and 3).
-- Card-map rows: :117, :118.
+- Carries: 27 files: 21 with `VERDICT: PASS|FAIL` (20 in reviews/7/, 1 in reviews/S-022/; 3 PASS, 18 FAIL); 4 with `ROUND <k> VERDICT: FAIL` (reviews/7/ S-012 rounds 2 and 3, S-014 rounds 2 and 3, :5); 2 with joint lines `Verdict (S-<nnn> draft <k>): PASS`, two per file (S-023 round 8, S-024 round 7). Round 3 FAIL in 6 (reviews/7/ S-012, S-012r, S-013, S-014, S-015, S-016). Titles name the verdict without a verdict word in 6.
+- Card-map rows: :117, :118, :119.
 - Form: older: reviews/7/ holds S-007 to S-016, built under v2.5.1's process (docs/sprints/m1.4-v3-build.md).
 
 **PO-F15 · Plan-review round, current name**
@@ -992,7 +1081,7 @@ In all, 6,454 files are placed: 4,408 + 56 for Service-Desk, 1,017, 612 and 361.
 **PO-F17 · Build review under the older name**
 - Told apart by: path `reviews/<PR>/_build-review-s<nnn>[-round<k>][-verbatim].md`.
 - Count: 10 files. Examples: reviews/7/_build-review-s007-verbatim.md; reviews/7/_build-review-s016.md.
-- Carries: 10 files (reviews/7/): 8 with `VERDICT:` (6 PASS, 2 FAIL), 1 with `Verdict:` PASS, 1 with none.
+- Carries: 10 files (reviews/7/): 8 with `VERDICT:` (6 PASS, 2 FAIL), 1 with `Verdict:` PASS, 1 with `ROUND 2 RE-REVIEW — VERDICT: PASS` (reviews/7/_build-review-s009-round2-verbatim.md:5).
 - Card-map rows: :131, :132.
 - Form: older.
 
@@ -1013,7 +1102,7 @@ In all, 6,454 files are placed: 4,408 + 56 for Service-Desk, 1,017, 612 and 361.
 **PO-F20 · Triage return kept in a spec folder**
 - Told apart by: path `reviews/S-<nnn>/_triage-<topic>-verbatim.md`.
 - Count: 3 files. Examples: reviews/S-029/_triage-plan-stop-rule-verbatim.md; reviews/S-035/_triage-round3-verbatim.md.
-- Carries: 3 files; 1 with a verdict line.
+- Carries: 3 files: reviews/S-029/_triage-plan-stop-rule-verbatim.md:1 `Verdict: GAP`; the two in S-035 carry none in any spelling.
 - Card-map rows: :119, :138.
 - Form: home-grown: the model's place is triage/ (no triage/ folder here).
 
@@ -1079,6 +1168,14 @@ In all, 6,454 files are placed: 4,408 + 56 for Service-Desk, 1,017, 612 and 361.
 - Card-map rows: :185.
 - Form: current.
 
+**PO-F30 · Build-review returns kept under a brief's name**
+- Told apart by: path `reviews/<PR>/_reviewer-brief<k>-verbatim.md`: the Reviewer's return on one part (brief) of a build.
+- Count: 2 files. Examples: reviews/2/_reviewer-brief1-verbatim.md; reviews/2/_reviewer-brief2-verbatim.md.
+- Carries: 2 files (reviews/2/_reviewer-brief1-verbatim.md, -brief2-), one column-0 `Verdict:` each (2 PASS), on parts of S-003's build (:1-:6). **No field:** spec, beyond heading words.
+- Mid-line `Verdict:`: a later line quotes `Verdict:` mid-line in 1 of its files (for example reviews/2/_reviewer-brief2-verbatim.md), which the verdict rule reads as malformed.
+- Card-map rows: :131, :132. In revision 1 these were told as reviews of a brief.
+- Form: older.
+
 ### portfolio
 
 **PF-F01 · Idea log**
@@ -1116,26 +1213,60 @@ In all, 6,454 files are placed: 4,408 + 56 for Service-Desk, 1,017, 612 and 361.
 - Card-map rows: :148.
 - Form: current.
 
+## One file, several things reviewed
+
+Swept: every file in a record form with two or more verdicts in any spelling, each verdict joined to the nearest heading above it that names a step, stage, spec, question or experiment; a file is listed when its verdicts fall under two or more such subjects. Each file found was then read by its headings. Files whose verdicts are rounds of one subject (for example SD-F20's pull request files, ML-F17's and ML-F21's rounds) are not listed.
+
+| File | Form | Parts (heading or label, verdict, line) |
+|---|---|---|
+| reviews/M3D/_stage-2-review-r2-verbatim.md (Service-Desk) | SD-F76 | stage 2 confirmation PASS :10; stage 6a round 2 PASS :25; stage 6b PASS :47 |
+| reviews/M3D/_stage-4-review-r2-verbatim.md | SD-F76 | stage 4 round 2 PASS :11; stage 5 PASS :42 |
+| reviews/M3D/_stage-4-review-r3-verbatim.md | SD-F76 | stage 4 PASS :10; stage 6a confirmation FAIL :45 |
+| reviews/M3D/_stage-3-4-5-design-r1-verbatim.md | SD-F76 | stage 3 PASS :22; stage 4 FAIL :62; stage 5 PASS :108 |
+| reviews/M3D/_stage-6a-design-r2-verbatim.md | SD-F76 | stage 6a round 2 FAIL :37; stage 7 `not given yet` :74 |
+| reviews/M3D/_stage-6a-design-r3-verbatim.md | SD-F76 | stage 6a round 3 PASS :27; stage 7 PASS :41 |
+| reviews/P-002-route-asks/_critic-r1-verbatim.md and -r2- | SD-F31 | `Verdict (P-002-route):` and `Verdict (P-002-follow-ups):`, :1-:2 of each |
+| reviews/P-004-widget-next-step/_critic-r2-verbatim.md | SD-F77 | P-004-widget-next-step.md FAIL :15; P-004-result-spec.md :56 |
+| reviews/P-004-widget-next-step/_critic-r3-verbatim.md | SD-F77 | P-004-widget-next-step.md :16; P-004-result-spec.md :50 |
+| reviews/S-014/_plan-rounds-1-5.md | SD-F24 | rounds 1 to 3 on specs/S-013.md, rounds 4 and 5 on specs/S-014.md (one spec renumbered) |
+| reviews/E-001/critic.md and reviews/E-002/critic.md (Model-Lab) | ML-F18 | per round a verdict line, then `E-001: …` and `E-002: …` (:6-:8, :78-:80, :119-:121) |
+| reviews/P-001-shortlist/critic.md | ML-F18 | round 1 FAIL :6, then seven questions each with a heading verdict `### <question>.md: FAIL (…)` :12-:54 |
+| reviews/P-001-design-gate-asks/_critic-r1-verbatim.md and -r2- | ML-F23 | the round's verdict :5, then four questions each with a label line `<question>: PASS` or `FAIL` :9-:34 |
+| reviews/S-022/_plan-review-s022-round3-verbatim.md, reviews/S-023/_plan-review-s023-round3- to -round7-, reviews/S-024/_plan-review-s024-round3- to -round6- (Personal-Org-Operating-Model, 10 files) | PO-F13 | two parts, `# S-<nnn>, round <k>`, each with its verdict line under a sub-heading; each review kept under both specs' folders |
+| reviews/S-023/_plan-review-s023-round8-verbatim.md and reviews/S-024/_plan-review-s024-round7-verbatim.md | PO-F14 | `Verdict (S-024 draft 7): PASS` and `Verdict (S-023 draft 8): PASS`, twice each |
+
+Corrected "files hold two" figures: SD-F35 none (revision 1 said 3); SD-F37 none (revision 1 said 3); SD-F76 4 hold two and 2 hold three; SD-F21 10 hold two (rounds of one pull request); SD-F13 1; SD-F20 17 two, 28 three, 6 four, 1 six; SD-F25 one each of two, three, four; ML-F18 4 two, 16 three, 7 four, 2 five; ML-F29 1 two, 1 three; PO-F13 11 two; PO-F14 2 two (joint); PO-F12 1 two (one FAIL given twice); PO-F09 1 two (column-0 and bold PASS).
+
+## What each file is
+
+Checked for every form and every not-drawn group, by sweeping the whole listing:
+- **Briefs filed as reviews.** Every file under reviews/ in the four projects was searched in its first 25 lines for a dispatch brief's opening ("You did not write this", "Your job is", "You are the …", "Work only from", a `# Brief` title). Found: the five Personal-Org-Operating-Model files now in PO-F10. Their two neighbours named `_reviewer-brief<k>-verbatim.md` are returns (PO-F30). No other review folder holds a brief; the session-runner control records (SD-F40) hold the brief they dispatched in a `brief` field and are told as control records.
+- **Records in not-drawn groups.** Every file of every not-drawn group was searched for a verdict in any spelling, a `Ruling:` or `Decision:` line, and "the owner's words", "verbatim" or "the owner chose|picked|answered|said|ruled". Moved to forms: reviews/P-005-E2/_README.md (SD-F41), docs/design/references/README.md (SD-F66), status/processed.json (SD-F79). Left, with why: tests/desk/fixtures/ (155 files with a verdict, ruling or decision line: copies of records made as test data, SD-N01); .claude/agents/*.md and governance/ (template verdict lines in charters, SD-N02, ML-N02, PO-N02); the templates (PO-N03) and archived or proposed model texts (PO-N04); docs/design/ pages that quote the owner as the reason for a design choice (SD-N06); portfolio ideas/basis/ (example lines in background pages, PF-N01); Model-Lab's docs/design/references/README.md (the unfilled template, ML-N04).
+- **Templates.** Each file in a template group was checked for filled-in content: none is filled but the README above. docs/sprints/ of Service-Desk and Model-Lab, and Model-Lab's IMPROVEMENT_REGISTER.md and CHECKPOINT.md, hold the template's text only.
+- **Forms.** Each form's members were checked against its name by the sweeps above: the briefs forms (SD-F53, ML-F36, ML-F43, PO-F22) hold template verdict lines in instructions, which the spelling table counts as such, not as verdicts; ML-F43's outcome lines are the only verdict lines in a briefs form. No other form holds files of another kind.
+
+**Dates and times in headings** (the class behind BI), swept over every record form: a heading holding a date (`yyyy-mm-dd`) or a dispatch or return time appears in SD-F04 6, SD-F12 5, SD-F13 1, SD-F20 1, SD-F22 3, SD-F23 1, SD-F24 2, SD-F25 3, SD-F26 2, SD-F29 6, SD-F32 7, SD-F35 2, SD-F43 13, SD-F52 4, SD-F56 3, SD-F61 1, SD-F66 12, SD-F70 1, SD-F71 2, SD-F72 2, SD-F74 2; ML-F08 1, ML-F10 14, ML-F11 6, ML-F17 1, ML-F21 2, ML-F27 17, ML-F28 1, ML-F35 4, ML-F36 6, ML-F37 1; PO-F04 10, PO-F05 15, PO-F06 1, PO-F07 1, PO-F21 2, PO-F24 3, PO-F25 1, PO-F27 1, PO-F28 1; PF-F01 1, PF-F04 9 (files). Where an entry says "no field: date", the date may still sit in such a heading.
+
 ## Not a record the design draws
 
 Each group: its files by pattern, the count, and why no card-map row draws them. The exact patterns are in the self-check's group table.
 
 | Group | What | Files | Why not drawn |
 |---|---|---|---|
-| SD-N01 | src/** and tests/** | 777 | The desk's code (src/, 138) and tests (tests/, 650), including test fixtures that copy record forms (tests/desk/fixtures/); fixtures are test data, not this project's records. |
+| SD-N01 | src/** and tests/** | 777 | The desk's code (src/, 127: 114 text files and 13 fonts and icons) and tests (tests/, 650), including test fixtures that copy record forms (tests/desk/fixtures/); fixtures are test data, not this project's records. |
 | SD-N02 | .claude/, .github/, governance/, .gitignore, AGENTS.md, CLAUDE.md, README.md | 79 | Charters, workflows, scripts and governance configuration; no event. |
-| SD-N03 | templates and unfilled forms (`_<NAME>.md`, docs/sprints/ (3, the template unfilled: `# m1.1 — <name>`), docs/checkpoints/.gitkeep, docs/projects/README.md, docs/users/_PROFILE.md) | 19 | Blank forms; reviews/P-005-E2/_README.md, the folder's note, is one of them. |
-| SD-N04 | README.md of decisions/, queue/, status/, reviews/, intake/requests/, docs/briefs/, docs/reports/, docs/design/references/ | 8 | Folder notes; reviews/README.md holds a sample verdict line and no review. |
+| SD-N03 | templates and unfilled forms (`_<NAME>.md`, docs/sprints/ (3, the template unfilled: `# m1.1 — <name>`), docs/checkpoints/.gitkeep, docs/projects/README.md, docs/users/_PROFILE.md) | 18 | Blank forms. |
+| SD-N04 | README.md of decisions/, queue/, status/, reviews/, intake/requests/, docs/briefs/, docs/reports/ | 7 | Folder notes; reviews/README.md holds a sample verdict line and no review. |
 | SD-N05 | docs/GLOSSARY.md, MISSION.md, SCOPE.md, SETUP.md, docs/audit/CLAIMS_REGISTER.md, docs/playbooks/, docs/workflows/ | 7 | Standing documents; no event. |
-| SD-N06 | docs/design/** but the design audits (SD-F74), the owner's-words references (SD-F66) and the record asks (SD-F67) | 1,530 | The design's own pages: mockups, builds, screens, pictures, the component library, the card map, references, research for the design. |
-| SD-N07 | status/merge-gate.json, plan.json, processed.json | 3 | The Orchestrator's working state, overwritten each run; no dated event. |
+| SD-N06 | docs/design/** but the design audits (SD-F74), the owner's-words references and their README (SD-F66) and the record asks (SD-F67) | 1,530 | The design's own pages: mockups, builds, screens, pictures, the component library, the card map, research for the design. Some quote the owner's words as the reason for a design choice (for example docs/design/mockups/TIMELINE-CURRENT.md); the owner's rulings on the design are SD-F09's and SD-F66's. |
+| SD-N07 | status/merge-gate.json, plan.json | 2 | The Orchestrator's working state, empty on main (`{"attempts": {}}`, `{"entries": []}`). |
 | SD-N08 | checks/S-009/ | 2 | Review rubrics (checks), not results. |
 | SD-N09 | intake/v6/ | 3 | The data and script behind the one value-check line (SD-F64). |
 | SD-N10 | reviews/HD1/_hd1-shots-run-15e8503.log, reviews/P-003-critic-pack-cap/measure.py and measure.txt, reviews/S-009/baseline/ | 5 | A screenshot run's log, a measuring script and its output, a baseline's data. |
 | ML-N01 | src/** and tests/** but src/E-001/RESULT.md, src/E-003/records/built/ and src/E-001/runs_step2.tsv | 92 | Experiment harness code, its briefs and replay outputs, transcripts, tests. |
 | ML-N02 | .claude/, .github/, governance/, .gitignore, AGENTS.md, CLAUDE.md, README.md | 47 | Charters and configuration (governance/OPERATING_MODEL_VERSION is cited as the version, not drawn). |
 | ML-N03 | templates and unfilled forms (`_<NAME>.md`, docs/sprints/ (3, unfilled), docs/checkpoints/.gitkeep, docs/projects/README.md, docs/users/_PROFILE.md) | 18 | Blank forms. |
-| ML-N04 | README.md of decisions/, queue/, status/, reviews/, intake/requests/, docs/briefs/, docs/reports/, docs/design/references/ | 8 | Folder notes. queue/ and status/ hold nothing else: Model-Lab keeps no cards and no status files. |
+| ML-N04 | README.md of decisions/, queue/, status/, reviews/, intake/requests/, docs/briefs/, docs/reports/, docs/design/references/ | 8 | Folder notes; docs/design/references/README.md is the unfilled template (its entries are `<…>` placeholders). queue/ and status/ hold nothing else: Model-Lab keeps no cards and no status files. |
 | ML-N05 | docs/IMPROVEMENT_REGISTER.md, CHECKPOINT.md, GLOSSARY.md, MISSION.md, SCOPE.md, SETUP.md, docs/audit/CLAIMS_REGISTER.md, docs/playbooks/, docs/design/JOIN_UP_REVIEW.md | 9 | Standing documents and two unfilled templates (IMPROVEMENT_REGISTER.md and CHECKPOINT.md hold the template's rows only). |
 | ML-N06 | research/Q-017-extract/, research/Q-018-extract/, research/Q-017-extract-sample.md | 37 | Research data and the scripts that made it. |
 | ML-N07 | experiments/E-003/, experiments/E-004/ | 9 | An experiment's change texts, scripts and their output, frozen with its registration (ML-F40). |
@@ -1145,7 +1276,7 @@ Each group: its files by pattern, the count, and why no card-map row draws them.
 | PO-N04 | docs/archive/, docs/proposals/, docs/briefs/README.md, docs/reports/README.md | 13 | Archived and proposed versions of the model, folder notes. |
 | PF-N01 | ideas/basis/, library/README.md, library/facts/_TEMPLATE.md, library/patterns/_TEMPLATE.md | 13 | Background pages for the timeline idea and blank forms. |
 
-No group holds a record: where a folder held both (docs/design/, src/ of Model-Lab, reviews/ folders with logs or scripts, intake/), the records are split out as forms (SD-F66, SD-F67, SD-F74, ML-F25, ML-F41, SD-F72).
+No group holds a record: where a folder held both (docs/design/, src/ of Model-Lab, reviews/ folders with logs or scripts, intake/, status/), the records are split out as forms (SD-F66, SD-F67, SD-F74, SD-F79, SD-F41, ML-F25, ML-F41, SD-F72). See "What each file is".
 
 ## Row by row
 
@@ -1153,7 +1284,7 @@ One line per card-map row, one column per project: the census forms that bear on
 
 | Line | Kind | Service-Desk | Model-Lab | Personal-Org-Operating-Model | portfolio |
 |---|---|---|---|---|---|
-| :99 | A project starts | SD-F10, SD-F46 | ML-F03, ML-F09 | none: no such record here (no gates, cards, research questions, experiments, dispatch log or session lines) | PF-F01 |
+| :99 | A project starts | SD-F10, SD-F46 | ML-F03, ML-F09, ML-F11 | none: no such record here (no gates, cards, research questions, experiments, dispatch log or session lines) | PF-F01 |
 | :100 | A fix comes back for a live product | SD-F46 | none: no fix has come back; no record | none: no fix has come back; no record | none: no fix has come back; no record |
 | :101 | Success is defined | SD-F11, SD-F15, SD-F68 | ML-F01, ML-F05, ML-F10, ML-F12, ML-F42 | none: no such record here (no gates, cards, research questions, experiments, dispatch log or session lines) | none: the portfolio keeps only the idea log, kickoff notes and the library |
 | :102 | An expert's questions, and your answers | SD-F11, SD-F42, SD-F43, SD-F44 | ML-F05, ML-F26, ML-F27 | none: no such record here (no gates, cards, research questions, experiments, dispatch log or session lines) | none: the portfolio keeps only the idea log, kickoff notes and the library |
@@ -1173,10 +1304,10 @@ One line per card-map row, one column per project: the census forms that bear on
 | :116 | A spec is drafted | SD-F50, SD-F56 | ML-F39 | PO-F01, PO-F24 | none: the portfolio keeps only the idea log, kickoff notes and the library |
 | :117 | The spec passes its review | SD-F22, SD-F23, SD-F24, SD-F33, SD-F34, SD-F48, SD-F50 | ML-F21, ML-F43 | PO-F12, PO-F13, PO-F14, PO-F15, PO-F18 | none: the portfolio keeps only the idea log, kickoff notes and the library |
 | :118 | The spec fails its review | SD-F22, SD-F23, SD-F24, SD-F33, SD-F34, SD-F48, SD-F50 | ML-F21, ML-F43 | PO-F12, PO-F13, PO-F14, PO-F15, PO-F18 | none: the portfolio keeps only the idea log, kickoff notes and the library |
-| :119 | The spec fails its review a third time | SD-F01, SD-F03, SD-F04, SD-F06, SD-F22, SD-F47, SD-F50, SD-F55 | ML-F02, ML-F21, ML-F38 | PO-F12, PO-F15, PO-F20 | none: the portfolio keeps only the idea log, kickoff notes and the library |
+| :119 | The spec fails its review a third time | SD-F01, SD-F03, SD-F04, SD-F06, SD-F22, SD-F23, SD-F24, SD-F33, SD-F34, SD-F47, SD-F50, SD-F55 | ML-F02, ML-F21, ML-F38 | PO-F12, PO-F13, PO-F14, PO-F15, PO-F20 | none: the portfolio keeps only the idea log, kickoff notes and the library |
 | :120 | A spec is frozen | SD-F50, SD-F56 | ML-F39 | PO-F01, PO-F24 | none: the portfolio keeps only the idea log, kickoff notes and the library |
 | :121 | A spec is replaced | SD-F14, SD-F47, SD-F56 | none: no status files, and neither spec names one it replaces | PO-F01, PO-F24 | none: the portfolio keeps only the idea log, kickoff notes and the library |
-| :122 | The Critic reads a card cold | SD-F13, SD-F27, SD-F28, SD-F29, SD-F30, SD-F31, SD-F32 | ML-F17, ML-F18, ML-F19, ML-F20, ML-F23, ML-F43 | none: no such record here (no gates, cards, research questions, experiments, dispatch log or session lines) | none: the portfolio keeps only the idea log, kickoff notes and the library |
+| :122 | The Critic reads a card cold | SD-F13, SD-F27, SD-F28, SD-F29, SD-F30, SD-F31, SD-F32, SD-F77, SD-F78 | ML-F17, ML-F18, ML-F19, ML-F20, ML-F23, ML-F43 | none: no such record here (no gates, cards, research questions, experiments, dispatch log or session lines) | none: the portfolio keeps only the idea log, kickoff notes and the library |
 | :123 | The pieces fit together | SD-F22, SD-F26 | ML-F21, ML-F22 | none: no such record here (no gates, cards, research questions, experiments, dispatch log or session lines) | none: the portfolio keeps only the idea log, kickoff notes and the library |
 | :124 | The tests pass their review | SD-F25, SD-F48, SD-F50 | ML-F22, ML-F37 | none: no such record here (no gates, cards, research questions, experiments, dispatch log or session lines) | none: the portfolio keeps only the idea log, kickoff notes and the library |
 | :125 | The tests fail their review | SD-F25, SD-F48, SD-F50 | ML-F22 | none: no such record here (no gates, cards, research questions, experiments, dispatch log or session lines) | none: the portfolio keeps only the idea log, kickoff notes and the library |
@@ -1185,8 +1316,8 @@ One line per card-map row, one column per project: the census forms that bear on
 | :128 | The automatic checks on the builder's work | SD-F02, SD-F50, SD-F72 | none: no such record here (no cards, dispatch log or status files) | PO-F19, PO-F21 | none: the portfolio keeps only the idea log, kickoff notes and the library |
 | :129 | A commit | none: GitHub's own record, not a tracked file | none: GitHub's own record, not a tracked file | none: GitHub's own record, not a tracked file | none: GitHub's own record, not a tracked file |
 | :130 | A check run | none: GitHub's own record, not a tracked file | none: GitHub's own record, not a tracked file | none: GitHub's own record, not a tracked file | none: GitHub's own record, not a tracked file |
-| :131 | The build passes independent review | SD-F19, SD-F20, SD-F21, SD-F26, SD-F35, SD-F36, SD-F50 | ML-F15, ML-F16, ML-F22 | PO-F08, PO-F09, PO-F16, PO-F17 | none: the portfolio keeps only the idea log, kickoff notes and the library |
-| :132 | The build fails independent review | SD-F19, SD-F20, SD-F21, SD-F26, SD-F35, SD-F36, SD-F50 | ML-F15, ML-F16, ML-F22 | PO-F08, PO-F09, PO-F16, PO-F17 | none: the portfolio keeps only the idea log, kickoff notes and the library |
+| :131 | The build passes independent review | SD-F19, SD-F20, SD-F21, SD-F26, SD-F35, SD-F36, SD-F50, SD-F76 | ML-F15, ML-F16, ML-F22 | PO-F08, PO-F09, PO-F16, PO-F17, PO-F30 | none: the portfolio keeps only the idea log, kickoff notes and the library |
+| :132 | The build fails independent review | SD-F19, SD-F20, SD-F21, SD-F26, SD-F35, SD-F36, SD-F50, SD-F76 | ML-F15, ML-F16, ML-F22 | PO-F08, PO-F09, PO-F16, PO-F17, PO-F30 | none: the portfolio keeps only the idea log, kickoff notes and the library |
 | :133 | A pull request is opened | none: GitHub's own record, not a tracked file | none: GitHub's own record, not a tracked file | none: GitHub's own record, not a tracked file | none: GitHub's own record, not a tracked file |
 | :134 | A pull request waits for your merge | SD-F19, SD-F20 | ML-F15, ML-F16 | PO-F08 | none: the portfolio keeps only the idea log, kickoff notes and the library |
 | :135 | A pull request is merged | SD-F49 | none: GitHub's own record; no merge lines are kept | none: GitHub's own record; no merge lines are kept | none: the portfolio keeps only the idea log, kickoff notes and the library |
@@ -1198,7 +1329,7 @@ One line per card-map row, one column per project: the census forms that bear on
 | :141 | The work could not go on | SD-F01, SD-F03, SD-F04, SD-F50 | none: no such record here (no cards, dispatch log or status files) | none: no such record here (no gates, cards, research questions, experiments, dispatch log or session lines) | none: the portfolio keeps only the idea log, kickoff notes and the library |
 | :142 | The AI account runs out of usage | SD-F50 | none: no such record here (no cards, dispatch log or status files) | none: no such record here (no gates, cards, research questions, experiments, dispatch log or session lines) | none: the portfolio keeps only the idea log, kickoff notes and the library |
 | :143 | A project closes in the pipeline | SD-F01, SD-F03, SD-F04, SD-F47 | none: no such record here (no cards, dispatch log or status files) | none: no such record here (no gates, cards, research questions, experiments, dispatch log or session lines) | none: the portfolio keeps only the idea log, kickoff notes and the library |
-| :144 | A research question is filed | SD-F27, SD-F28, SD-F29, SD-F32, SD-F40, SD-F42, SD-F46 | ML-F09, ML-F17, ML-F18, ML-F19, ML-F20, ML-F23, ML-F26 | none: no such record here (no gates, cards, research questions, experiments, dispatch log or session lines) | none: the portfolio keeps only the idea log, kickoff notes and the library |
+| :144 | A research question is filed | SD-F27, SD-F28, SD-F29, SD-F32, SD-F40, SD-F42, SD-F46, SD-F77 | ML-F09, ML-F17, ML-F18, ML-F19, ML-F20, ML-F23, ML-F26 | none: no such record here (no gates, cards, research questions, experiments, dispatch log or session lines) | none: the portfolio keeps only the idea log, kickoff notes and the library |
 | :145 | A research memo comes back | SD-F40, SD-F43, SD-F45, SD-F48, SD-F50 | ML-F27, ML-F33 | PO-F28 | none: the portfolio keeps only the idea log, kickoff notes and the library |
 | :146 | A source check passes | SD-F40, SD-F44, SD-F48, SD-F50 | ML-F28, ML-F29, ML-F30, ML-F31, ML-F32, ML-F43 | PO-F21 | none: the portfolio keeps only the idea log, kickoff notes and the library |
 | :147 | A source check fails | SD-F40, SD-F44, SD-F48, SD-F50 | ML-F02, ML-F28, ML-F29, ML-F30, ML-F32, ML-F43 | none: no such record here (no gates, cards, research questions, experiments, dispatch log or session lines) | none: the portfolio keeps only the idea log, kickoff notes and the library |
@@ -1216,8 +1347,8 @@ One line per card-map row, one column per project: the census forms that bear on
 | :159 | A milestone is missed | SD-F11, SD-F63, SD-F68 | none: no estimate or date per milestone | none: no estimate or date per milestone | none: the portfolio keeps only the idea log, kickoff notes and the library |
 | :160 | A milestone is reworded | SD-F11, SD-F13, SD-F16, SD-F68 | ML-F05, ML-F06, ML-F18, ML-F42 | none: no such record here (no gates, cards, research questions, experiments, dispatch log or session lines) | none: the portfolio keeps only the idea log, kickoff notes and the library |
 | :161 | A milestone is added, dropped or moved | SD-F11, SD-F13, SD-F65, SD-F68 | ML-F05, ML-F42 | none: no such record here (no gates, cards, research questions, experiments, dispatch log or session lines) | none: the portfolio keeps only the idea log, kickoff notes and the library |
-| :162 | A question for you | SD-F01, SD-F11, SD-F12 | ML-F05, ML-F10 | PO-F03, PO-F04, PO-F05 | none: the portfolio keeps only the idea log, kickoff notes and the library |
-| :163 | A question with a deadline and a default | SD-F11 | none: no such record here (no cards, dispatch log or status files) | PO-F03 | none: the portfolio keeps only the idea log, kickoff notes and the library |
+| :162 | A question for you | SD-F01, SD-F11, SD-F12 | ML-F05, ML-F10, ML-F11 | PO-F03, PO-F04, PO-F05 | none: the portfolio keeps only the idea log, kickoff notes and the library |
+| :163 | A question with a deadline and a default | SD-F11 | ML-F11 | PO-F03 | none: the portfolio keeps only the idea log, kickoff notes and the library |
 | :164 | A question closed without your answer | none: a closed question is deleted; no file remains | none: a closed question is deleted; no file remains | none: a closed question is deleted; no file remains | none: a closed question is deleted; no file remains |
 | :165 | Your ruling is recorded | SD-F03, SD-F05, SD-F06, SD-F07, SD-F08, SD-F09, SD-F10, SD-F11, SD-F12, SD-F14, SD-F66 | ML-F01, ML-F02, ML-F03, ML-F04, ML-F05, ML-F07, ML-F10, ML-F20, ML-F23 | PO-F01, PO-F04, PO-F05, PO-F06, PO-F07 | none: the portfolio keeps only the idea log, kickoff notes and the library |
 | :166 | Done at your request | SD-F03, SD-F04, SD-F05, SD-F06, SD-F08, SD-F11 | ML-F01, ML-F02, ML-F03, ML-F05 | none: no such record here (no gates, cards, research questions, experiments, dispatch log or session lines) | none: the portfolio keeps only the idea log, kickoff notes and the library |
@@ -1256,11 +1387,11 @@ One line per card-map row, one column per project: the census forms that bear on
 
 | Project | Files listed | Files in record forms | Files not drawn | Forms | Current | Older or home-grown |
 |---|---|---|---|---|---|---|
-| Service-Desk | 4464 | 2031 | 2433 | 75 | 46 | 29 |
+| Service-Desk | 4464 | 2034 | 2430 | 79 | 47 | 32 |
 | Model-Lab | 1017 | 797 | 220 | 44 | 28 | 16 |
-| Personal-Org-Operating-Model | 612 | 405 | 207 | 29 | 8 | 21 |
+| Personal-Org-Operating-Model | 612 | 405 | 207 | 30 | 8 | 22 |
 | portfolio | 361 | 348 | 13 | 5 | 3 | 2 |
-| All four | 6454 | 3581 | 2873 | 153 | 85 | 68 |
+| All four | 6454 | 3584 | 2870 | 158 | 86 | 72 |
 
 Service-Desk's files listed are main's 4,408 and the 56 item/P-005 adds; all 56 are in record forms (each form's count gives its share). A form is counted "current" when its entry's form line starts "current", including the 9 forms ML-F13, ML-F20, ML-F21, ML-F22, ML-F33, SD-F16, SD-F25, SD-F26, SD-F27, whose entries add that a variant or placement is home-grown.
 
@@ -1279,7 +1410,7 @@ Each form the floor names, with its census id and the count re-taken here. Where
 | Personal-Org `_plan-review-s<nnn>-round<k>-verbatim.md` | PO-F12, PO-F13, PO-F14 | 81 files (43 + 11 + 27), in reviews/7/ and reviews/S-022/ to S-031/. AJ's "22 files in reviews/S-025/ to S-031/" re-taken: 22. Open question 25 (d)'s 33 for S-022 to S-024 re-taken: 33. |
 | Personal-Org `_build-review-round<k>-verbatim.md` | PO-F16 | 14, as AJ. |
 | Personal-Org `_confirmation-review-verbatim.md` | PO-F18 | 2 (reviews/S-004/, S-035/), as AJ; 7 more under `_confirmation-review-s<nnn>[-<n>].md` in reviews/7/. |
-| Personal-Org reviews/7/ | PO-F12 (2), PO-F14 (24), PO-F17 (10), PO-F18 (7), PO-F19 (9) | 52 files. AJ said 43 plan, build and confirmation rounds; the other 9 are proof-run reviews (PO-F19). |
+| Personal-Org reviews/7/ | PO-F12 (2), PO-F14 (24: 20 `VERDICT:`, 4 `ROUND <k> VERDICT:`), PO-F17 (10), PO-F18 (7), PO-F19 (9) | 52 files. AJ said 43 plan, build and confirmation rounds; the other 9 are proof-run reviews (PO-F19). |
 | Personal-Org current-name plan rounds, reviews/S-032/ to S-042/ | PO-F15 | 33, as AJ. |
 | Service-Desk research questions with no request (Q-014, Q-015) | SD-F42 | 2 of 28. |
 | Model-Lab research questions with no request | ML-F26 | 2 of 18 (Q-008, Q-018). AK said all 18 have none and that Model-Lab has no intake/requests/; it has 18 requests (ML-F09), 16 of them for questions. |
@@ -1290,22 +1421,23 @@ Each form the floor names, with its census id and the count re-taken here. Where
 S-017 draft 3 (specs/S-017.md:561-574 on item/P-005) holds them; Triage part 6 held them until this census. For each: the census forms that bear on it, and the counts it changes. Nothing here answers them.
 
 **22 (review files no card-map row's record names; 354 on main, this repository only).**
-- Bearing forms, by its groups: (a) SD-F37 (93, as 22 says); (b) SD-F38 (7) and two security rounds by heading in SD-F35 (reviews/S-001-desk-v2/_build-1b-review-round1-verbatim.md, -round2-), SD-F36 (cs24 3, design-reviewer-setup 6, j18-leak-scan 1), SD-F39 (1), SD-F72 (the two `_orchestrator-` notes), SD-N10 (the run log): 23, as 22 says; (c) SD-F27, SD-F28, SD-F29, SD-F32 (Q-016 to Q-021, P-003-build-lines, P-003-m4-line, P-004-brief), SD-F31 (P-002-route-asks), SD-F18 (dry runs, 10); (d) SD-F73 (3) and reviews/reviews/40/owner.md in SD-F19: 4, as 22 says; (e) SD-F21 (27), SD-F29 (P-001-home-screen-widget's r6 confirmation), SD-F71 (2), SD-F72, SD-F25 (`_reviewer-checks.md`), SD-F26 (`_reviewer-adapter.md`), SD-N10, SD-F40 (146 control records on main), SD-N04 (reviews/README.md); (f) SD-F41 (4 in reviews/P-005-E2/) and SD-N03 (its `_README.md`).
-- Counts the census changes: 22 leaves out the other projects' files with one verdict line or none. Of the same kinds, the census finds: Model-Lab ML-F14 (12 gate views, which rows :112, :104, :105 name), ML-F17 to ML-F20 (85 checks), ML-F23 (21), ML-F24 (3), ML-F25 (9); Personal-Org PO-F09 (22), PO-F10 (7), PO-F11 (2), PO-F19 (9), PO-F21 (7). On item/P-005, SD-F40 holds 25 more control records.
+- Bearing forms, by its groups: (a) SD-F37 (90) and the Design reviewer's three files in SD-F76 (93 in all, as 22 says); (b) SD-F38 (7) and two security rounds by heading in SD-F35 (reviews/S-001-desk-v2/_build-1b-review-round1-verbatim.md, -round2-), SD-F36 (cs24 3, design-reviewer-setup 6, j18-leak-scan 1), SD-F39 (1), SD-F72 (the two `_orchestrator-` notes), SD-N10 (the run log): 23, as 22 says; (c) SD-F27, SD-F28, SD-F29, SD-F32, SD-F77, SD-F78 (Q-016 to Q-021, P-003-build-lines, P-003-m4-line, P-004-brief and the P-004 question checks), SD-F31 (P-002-route-asks), SD-F18 (dry runs, 10); (d) SD-F73 (3) and reviews/reviews/40/owner.md in SD-F19: 4, as 22 says; (e) SD-F21 (27), SD-F29 (P-001-home-screen-widget's r6 confirmation), SD-F71 (2), SD-F72, SD-F25 (`_reviewer-checks.md`), SD-F26 (`_reviewer-adapter.md`), SD-N10, SD-F40 (146 control records on main), SD-N04 (reviews/README.md); (f) SD-F41 (5 in reviews/P-005-E2/, its _README.md now among them).
+- Counts the census changes: 22 leaves out the other projects' files with one verdict line or none. Of the same kinds, the census finds: Model-Lab ML-F14 (12 gate views, which rows :112, :104, :105 name), ML-F17 to ML-F20 (85 checks), ML-F23 (21), ML-F24 (3), ML-F25 (9); Personal-Org PO-F09 (22), PO-F10 (5 dispatch briefs, no verdict), PO-F30 (2 build-review returns, rows :131, :132), PO-F11 (2), PO-F19 (9), PO-F21 (7). On item/P-005, SD-F40 holds 25 more control records. SD-F76's three Reviewer files hold the Reviewer's rounds on stages 5, 6a and 6b, which 22 does not name.
 
 **23 (failed rounds with no outcome line; 57 here and 10 in other projects).**
 - Bearing forms: SD-F22, SD-F23 (6 FAIL, item/P-005), SD-F24 (6 FAIL lines), SD-F33 (48 FAIL), SD-F34 (13 FAIL), SD-F25 (1 FAIL), SD-F50 (the outcome lines); ML-F21 (10 FAIL lines), ML-F22 (rounds with no verdict line), ML-F17 (39 FAIL round sentences), ML-F43 (25 FAIL outcome lines in briefs); PO-F12 to PO-F15, PO-F18.
-- Counts the census changes: 23's 10 in other projects are ML-F21's 10 FAIL lines. Personal-Org keeps no dispatch log, and its plan-review rounds hold 85 FAIL verdict lines in any spelling (PO-F12 26, PO-F13 18 counting a joint file once per folder it sits in, PO-F14 18, PO-F15 23), and 4 rounds with no verdict line (PO-F14); none is in 23. Model-Lab keeps no dispatch log either; its 39 FAIL round sentences (ML-F17) and 21 (ML-F28) are in no list. Its briefs' outcome lines (ML-F43) name a review file and round for 25 FAILs.
+- Counts the census changes: 23's 10 in other projects are ML-F21's 10 FAIL lines. Personal-Org keeps no dispatch log, and its plan-review rounds hold 89 FAIL verdict lines in any spelling (PO-F12 26, PO-F13 18 counting a joint file once per folder it sits in, PO-F14 22: 18 `VERDICT:` and 4 `ROUND <k> VERDICT:`, PO-F15 23); none is in 23. Revision 1 gave 85 and 4 rounds with no verdict line; those 4 carry `ROUND <k> VERDICT: FAIL` (finding BC). Model-Lab keeps no dispatch log either; its 39 FAIL round sentences (ML-F17) and 21 (ML-F28) are in no list. Its briefs' outcome lines (ML-F43) name a review file and round for 25 FAILs.
 
 **24 (rows whose records hold no field that tells the row's event).**
-- Bearing forms by row: :102 SD-F11, SD-F43, ML-F05, ML-F27 (no field joins answers to the memo); :126 SD-F04, SD-F25, SD-F47 (`plan_round`, `build_round`), ML-F22, ML-F38; :153 to :155 SD-F58, SD-F41, ML-F41 (`status:` line, no verdict line); :156 SD-F57; :157 SD-N03 (sprints unfilled), PO-F25 (no milestone field); :172 SD-F59; :182, :183 SD-F11, ML-F05; :184 SD-F14, ML-F07, PO-F01, PO-F27 (releases, `## <version> — <date>`); the 128 review rounds SD-F33 to SD-F36.
-- Counts and cases the census changes: AF's gates and stops put as questions are forms with name patterns (SD-F05 4, SD-F06 6, ML-F01 4, ML-F02 13), not cases with no field; AG's join of a gate view to the ruling it served has no field in Model-Lab (ML-F01 names the case only in `Asked:` prose; ML-F14 has no ruling field); :187 has records in Model-Lab (2 `type: correction`) and Personal-Org (3), none in Service-Desk; :174 has Model-Lab's 2 and Personal-Org's 1 `type: incident`; :179 has one line in SD-F64, against the card map's "No weekly report has been filed yet".
+- Bearing forms by row: :102 SD-F11, SD-F43, ML-F05, ML-F27 (no field joins answers to the memo); :126 SD-F04, SD-F25, SD-F47 (`plan_round`, `build_round`), ML-F22, ML-F38; :153 to :155 SD-F58, SD-F41, ML-F41 (`status:` line, no verdict line); :156 SD-F57; :157 SD-N03 (sprints unfilled), PO-F25 (no milestone field); :172 SD-F59; :182, :183 SD-F11, ML-F05; :184 SD-F14, ML-F07, PO-F01, PO-F27 (releases, `## <version> — <date>`); the 128 review rounds SD-F33 to SD-F36 and SD-F76.
+- Files the verdict rule cannot read because a later line quotes `Verdict:` mid-line (finding BN; review_check.py:67-87 reads such a file as malformed): 39 in record forms. Service-Desk 20: SD-F21 2, SD-F23 1, SD-F26 1, SD-F29 2, SD-F33 5, SD-F34 1 (reviews/S-001-desk-v2/_critic-round3-verbatim.md :7, :75), SD-F35 4 (including reviews/md-sandbox/_build-review-round1-verbatim.md), SD-F36 3, SD-F41 1. Model-Lab 11: ML-F22 1, ML-F23 5, ML-F29 2, ML-F30 3. Personal-Org-Operating-Model 8: PO-F09 4, PO-F12 3, PO-F30 1. (ML-F43's 31 briefs also quote it, but they are briefs.)
+- Counts and cases the census changes: AF's gates and stops put as questions are forms with name patterns (SD-F05 4, SD-F06 6, ML-F01 4, ML-F02 13), not cases with no field; AG's join of a gate view to the ruling it served has no field in Model-Lab (ML-F01 names the case only in `Asked:` prose; ML-F14 has no ruling field); :155 has one field-told case after all, `Verdict: NOT JUDGED` in SD-F41 (revision 1 said none); :187 has records in Model-Lab (2 `type: correction`) and Personal-Org (3), none in Service-Desk; :174 has Model-Lab's 2 and Personal-Org's 1 `type: incident`; :179 has one line in SD-F64, against the card map's "No weekly report has been filed yet".
 
 **25 (other projects' files in forms J1's sources were not written for).**
 - (a) ML-F21: 2 files, 20 verdict lines (10 PASS, 10 FAIL), as 25 (a) counts (line 1 plus ten and eight rounds).
-- (b) Forms with several verdict lines in one check: ML-F18 (29 files, 94 lines; 25 (b) names 3), ML-F16 (1), SD-F20 (52), SD-F28 (2), SD-F30 (1), PO-F13 (11).
+- (b) Forms with several verdict lines in one check: ML-F18 (29 files, 94 lines; 25 (b) names 3), ML-F16 (1), SD-F20 (52), SD-F28 (2), SD-F30 (1), PO-F13 (11); and files whose verdicts are on several things ("One file, several things reviewed"): SD-F76 (6), ML-F18 (3), ML-F23 (2), SD-F31 (2), SD-F77 (2).
 - (c) ML-F29 (2, as 25 (c)) and ML-F28 (9 more, the LL-68 sentences, 26), with ML-F17's 21 checks in the same form (59 sentences): 25 (c) names neither.
-- (d) PO-F12 to PO-F15: 114 plan-review round files where 25 (d) names 33; with PO-F16 (14), PO-F17 (10), PO-F18 (9) and PO-F19 (9), 156 review rounds kept as `_` files.
+- (d) PO-F12 to PO-F15: 114 plan-review round files where 25 (d) names 33; with PO-F16 (14), PO-F17 (10), PO-F18 (9), PO-F19 (9) and PO-F30 (2), 158 review rounds kept as `_` files.
 - (e) ML-F18 holds reviews/Q-018-extract/critic.md (3 verdict lines).
 
 ## Open for S-018
@@ -1314,20 +1446,21 @@ Cases the census finds that neither the frozen design nor a ruling settles. Each
 
 1. **A round's verdict written in the brief that started it.** ML-F43: 40 Model-Lab briefs end with `## Outcome` and a line `Verdict: PASS|FAIL (<review file>, round <k>)` or `PASS|FAIL (…)`, 15 PASS and 25 FAIL. It names the round and the review file in a fixed shape, outside reviews/.
 2. **The LL-68 sentence.** ML-F17 and ML-F28 give each round's verdict only as `The round's verdict was PASS|FAIL.` (85 sentences in 30 files), under one column-0 verdict line. Whether that sentence is read is unruled (round 3, AI).
-3. **The owner's words kept outside decisions/questions/.** ML-F10 (15 intake items, 9 with `source: owner`), PO-F04 to PO-F07 (31 files in review folders), SD-F66 (14 design references), SD-F71 (2). None has a `Ruling:` line; some may record the same answer as an answer record.
+3. **The owner's words kept outside decisions/questions/.** ML-F10 (15 intake items, 9 with `source: owner`), PO-F04 to PO-F07 (31 files in review folders), SD-F66 (15 design references), SD-F71 (2). None has a `Ruling:` line; some may record the same answer as an answer record.
 4. **A project with no decisions/ folder.** Personal-Org-Operating-Model records rulings as ledger entries (`decided_by:`) and the owner's answers as PO-F04 to PO-F07; it has no `Proxy:` line anywhere, no cards and no gates.
-5. **Verdict-line spellings beyond column-0 `Verdict:`.** `VERDICT:` (45 files: PO-F14 21, PO-F17 8, PO-F18 7, PO-F19 9); bold `**Verdict` (SD-F32 13, SD-F35 1, SD-F55 2, PO-F09 1, PO-F12 1); joint `Verdict (<item>):` (SD-F31 2, PO-F14 2); `Verdict: none` (ML-F38 4, SD-F55 1); words after the verdict word (see "How to read"); no verdict line (see "How to read").
-6. **One review kept under two folders.** PO-F13: 10 joint reviews of two specs, each file kept under both specs' folders.
-7. **Rulings without a card, and a card without a ruling.** SD-F03: decisions/P-005/stop-7.md, stop-8.md, stop-9.md have no card in queue/; SD-F01: queue/P-004-dor-fail-1.md has no ruling.
+5. **Verdicts written other than as column-0 `Verdict: PASS|FAIL`.** The spelling table in "How to read" gives each with its counts and forms: `VERDICT:`; `ROUND <k> VERDICT:`; joint `Verdict (<item>):`; bold; a verdict in a heading; in a title's brackets; at a heading's end; in a label line; inside a paragraph (`Verdict on this file:`); in a list item; in a table cell; the LL-68 sentence; a brief's outcome line. Verdict words other than PASS and FAIL: `none` (ML-F38 4, SD-F55 1), `NOT JUDGED` (SD-F41 1, the one field for :155), `not given yet` (SD-F76 1), `GAP` (PO-F20 1). Template lines that look like verdicts (`Verdict: PASS | FAIL …`) are in PO-F10 and in charters and briefs.
+6. **One file, several things reviewed.** The files in that section (SD-F76, SD-F31, SD-F77, ML-F18, ML-F23, PO-F13, PO-F14): the first verdict line is not each part's verdict, and in SD-F76 a FAIL (stage 6a, _stage-4-review-r3:45) sits under a PASS on line 10.
+7. **Rulings without a card, and a card without a ruling.** SD-F03: decisions/P-005/stop-7.md, stop-8.md, stop-9.md have no card in queue/, and SD-F79 lists each as `stray:`; SD-F01: queue/P-004-dor-fail-1.md has no ruling.
 8. **A gate ruling's case named only in prose.** ML-F01's records name the case ruled on only in `Asked:` prose; ML-F14's views name no ruling (round 3, AG).
 9. **Name forms that differ between projects for one kind.** Gate rulings as questions: `<item>-<step>-launch-gate[-<n>].md` (SD-F05) and `<item>-<gate>-gate.md` (ML-F01); acceptance: `<item>-<milestone>-accept.md` (SD-F08) and `<item>-accept-m<n>.md` (ML-F04).
-10. **Experiment results and run logs outside the model's place.** ML-F41 (src/E-001/RESULT.md) and ML-F25 (run logs in src/ and reviews/).
-11. **A workflow trial's result.** PO-F26 holds `run:` and `conclusion:` lines for workflow trials; no card-map row draws a trial of the pipeline itself.
-12. **Library entries in two spellings, and in the portfolio.** SD-F61 (35 entries, `checked-on:`, `shelf-life:`) beside SD-F60 (`checked_on:`, `shelf_life:`); PF-F04's 308 facts name Model-Lab projects in a `Project:` line (P-001 75, P-002 233), so which project's timeline a filed fact belongs to is told by that line.
+10. **Experiment results and run logs outside the model's place.** ML-F41 (src/E-001/RESULT.md), ML-F25 (run logs in src/ and reviews/), and SD-F41's folder note listing each run's result.
+11. **A workflow trial's result.** PO-F26 holds `run:` and `conclusion:` lines, PASS or FAIL table cells and run headings (`## Run 6 — PASS`) for workflow trials; no card-map row draws a trial of the pipeline itself.
+12. **Library entries in two spellings, and in the portfolio.** SD-F61 (35 entries, `checked-on:`, `shelf-life:`) beside SD-F60 (`checked_on:`, `shelf_life:`); PF-F04's 308 facts name Model-Lab projects in a `Project:` line (P-001 75, P-002 233).
 13. **A value check line where the card map says none exists.** SD-F64 (1 line, 22 November 2026).
-14. **Review kinds no row draws.** SD-F37 (93 Design reviewer rounds), SD-F38 (7 security rounds), SD-F74 (14 design audits), PO-F10 (7 reviews of briefs), SD-F67 (4 record asks); also SD-F70 (the checkpoint), ML-F08 and PO-F02 (lessons logs), PF-F02 and PF-F03 (kickoff and next-session notes).
+14. **Review kinds no row draws.** SD-F37 and SD-F76's three Design reviewer files, SD-F38 (7 security rounds), SD-F74 (14 design audits), PO-F10 (5 dispatch briefs), SD-F67 (4 record asks); also SD-F70 (the checkpoint), SD-F79 (the processed record), ML-F08 and PO-F02 (lessons logs), PF-F02 and PF-F03 (kickoff and next-session notes).
 15. **Session-runner control records name the model.** SD-F40 has a `model` field (171 records); :193 "A checker on the same model as the doer" names "Records that name the model".
-16. **The item listing's base.** The shallow clone gives no merge base for item/P-005; the census and its check use 6aa6ef9e, read from the item line's history ("The listings").
+16. **A round-3 FAIL and a third failure.** Spec-review forms with no outcome line tell a round only by its number in a name or heading (SD-F23 2, SD-F24 1 part, SD-F33 5, SD-F34 2, ML-F21 1 part, PO-F12 1, PO-F13 2, PO-F14 6, PO-F15 3 round-3 FAILs). Whether a round-3 FAIL is a third failure (the plan stop rule counts failed rounds since a reset, which a renumbered or confirmed round can change) is told by no field (round 3, open question 1).
+17. **Earlier rounds kept inside a verdict file in other spellings.** PO-F08 and SD-F19 hold earlier rounds as headings, label lines or table rows below the verdict line (for example reviews/27/reviewer.md:14 in Personal-Org-Operating-Model, reviews/37/reviewer.md:5 in Service-Desk).
 
 ## The self-check
 
@@ -1372,16 +1505,16 @@ SD-F28	SD	^reviews/(P-\d{3}-[A-Za-z0-9-]+|Q-\d{3}|EXP-\d{3}|check-run-tree-limit
 SD-F29	SD	^reviews/[^/]+/_critic-r\d+(-confirmation)?-verbatim\.md$	count ^Verdict: =1
 SD-F30	SD	^reviews/[^/]+/_critic-r\d+(-confirmation)?-verbatim\.md$	count ^Verdict: >1
 SD-F31	SD	^reviews/[^/]+/_critic-r\d+(-confirmation)?-verbatim\.md$	count ^Verdict: =0 && has ^Verdict \(
-SD-F32	SD	^reviews/[^/]+/_critic-r\d+(-confirmation)?-verbatim\.md$	count ^Verdict: =0 && !has ^Verdict \(
+SD-F32	SD	^reviews/[^/]+/_critic-r\d+(-confirmation)?-verbatim\.md$	count ^Verdict: =0 && !has ^Verdict \( && has ^\*\*Verdict
 SD-F33	SD	^reviews/[^/]+/_(plan-review|plan-critic)-(r|round)\d+(-focused|-recheck)?-verbatim\.md$|^reviews/[^/]+/_confirmation-draft\d+-verbatim\.md$	
 SD-F34	SD	^reviews/[^/]+/_critic-round\d+-verbatim\.md$	
-SD-F35	SD	^reviews/[^/]+/_(?![^/]*design)(build|stage)-[a-z0-9-]*-(review|confirmation)-[a-z0-9-]*verbatim\.md$|^reviews/[^/]+/_(build|stage)-[a-z0-9-]*review-(r|round)\d+(-desk)?-verbatim\.md$|^reviews/[^/]+/_build-review-round\d+(-desk)?-verbatim\.md$	
+SD-F35	SD	^reviews/(?!M3D/_stage-(2-review-r2|4-review-r2|4-review-r3|3-4-5-design-r1|6a-design-r2|6a-design-r3)-verbatim\.md$)[^/]+/_(?![^/]*design)(build|stage)-[a-z0-9-]*-(review|confirmation)-[a-z0-9-]*verbatim\.md$|^reviews/(?!M3D/_stage-(2-review-r2|4-review-r2|4-review-r3|3-4-5-design-r1|6a-design-r2|6a-design-r3)-verbatim\.md$)[^/]+/_(build|stage)-[a-z0-9-]*review-(r|round)\d+(-desk)?-verbatim\.md$|^reviews/[^/]+/_build-review-round\d+(-desk)?-verbatim\.md$	
 SD-F36	SD	^reviews/[^/]+/_review-(r|round)\d+-verbatim\.md$|^reviews/[^/]+/_(review-)?confirmation\d*(-recheck)?-verbatim\.md$	
-SD-F37	SD	^reviews/[^/]+/_[a-z0-9-]*design-[a-z0-9-]*verbatim\.md$|^reviews/[^/]+/_picture-design(-r\d+)?-verbatim\.md$	
+SD-F37	SD	^reviews/(?!M3D/_stage-(2-review-r2|4-review-r2|4-review-r3|3-4-5-design-r1|6a-design-r2|6a-design-r3)-verbatim\.md$)[^/]+/_[a-z0-9-]*design-[a-z0-9-]*verbatim\.md$|^reviews/[^/]+/_picture-design(-r\d+)?-verbatim\.md$	
 SD-F38	SD	^reviews/[^/]+/_[a-z0-9-]*security[a-z0-9-]*-verbatim\.md$	
 SD-F39	SD	^reviews/[^/]+/_triage-r\d+-critic-verbatim\.md$	
 SD-F40	SD	^reviews/[^/]+/_control/[^/]+\.json$	
-SD-F41	SD	^reviews/EXP-\d{3}/_reviewer-(widget-[0-9a-f]+|result)\.md$|^reviews/P-\d{3}-[A-Za-z0-9-]+/_reviewer-(run|correction)\d+\.md$	
+SD-F41	SD	^reviews/EXP-\d{3}/_reviewer-(widget-[0-9a-f]+|result)\.md$|^reviews/P-\d{3}-[A-Za-z0-9-]+/_reviewer-(run|correction)\d+\.md$|^reviews/P-\d{3}-E\d+/_README\.md$	
 SD-F42	SD	^research/Q-\d{3}\.md$	
 SD-F43	SD	^research/Q-\d{3}-memo\.md$	
 SD-F44	SD	^research/Q-\d{3}-source-check(-\d+)?\.md$	
@@ -1406,7 +1539,7 @@ SD-F62	SD	^library/patterns/[^/]+\.md$
 SD-F63	SD	^intake/estimates\.jsonl$	
 SD-F64	SD	^intake/value-checks\.jsonl$	
 SD-F65	SD	^intake/later-work\.md$	
-SD-F66	SD	^docs/design/references/(owner-[a-z0-9-]+|comments-\d{4}-\d{2})\.md$	
+SD-F66	SD	^docs/design/references/(owner-[a-z0-9-]+|comments-\d{4}-\d{2}|README)\.md$	
 SD-F67	SD	^docs/design/requests/[^/]+\.md$	
 SD-F68	SD	^docs/PROJECT\.md$|^docs/projects/P-\d{3}\.md$	
 SD-F69	SD	^docs/IMPROVEMENT_REGISTER\.md$	
@@ -1416,13 +1549,17 @@ SD-F72	SD	^reviews/S-001/_launch-evidence\.md$|^reviews/S-\d{3}[^/]*/_orchestrat
 SD-F73	SD	^reviews/dor-fail-2-round3/(owner|reviewer|_void)\.md$	
 SD-F74	SD	^docs/design/(audit[^/]*\.md|audits/[^/]+\.md|cards/REVIEW-gaps\.md)$	
 SD-F75	SD	^digest/|^docs/DIGEST\.md$	
+SD-F76	SD	^reviews/M3D/_stage-(2-review-r2|4-review-r2|4-review-r3|3-4-5-design-r1|6a-design-r2|6a-design-r3)-verbatim\.md$	
+SD-F77	SD	^reviews/[^/]+/_critic-r\d+(-confirmation)?-verbatim\.md$	count ^Verdict: =0 && !has ^\*\*Verdict && has ^#+ .*\bVerdict: (PASS|FAIL)
+SD-F78	SD	^reviews/[^/]+/_critic-r\d+(-confirmation)?-verbatim\.md$	count ^Verdict: =0 && !has ^Verdict \( && !has ^\*\*Verdict && !has ^#+ .*\bVerdict: (PASS|FAIL)
+SD-F79	SD	^status/processed\.json$	
 SD-N01	SD	^(src|tests)/	
 SD-N02	SD	^(\.claude|\.github|governance)/|^(\.gitignore|AGENTS\.md|CLAUDE\.md|README\.md)$	
-SD-N03	SD	^(?!tests/|src/)(.*/)?_[A-Z_]+\.md$|^docs/sprints/|^docs/users/_PROFILE\.md$|^docs/checkpoints/\.gitkeep$|^docs/projects/README\.md$	
-SD-N04	SD	^(decisions|queue|status|reviews|intake/requests|docs/briefs|docs/reports|docs/design/references)/README\.md$	
+SD-N03	SD	^(?!tests/|src/)(?!reviews/P-\d{3}-E\d+/_README\.md$)(.*/)?_[A-Z_]+\.md$|^docs/sprints/|^docs/users/_PROFILE\.md$|^docs/checkpoints/\.gitkeep$|^docs/projects/README\.md$	
+SD-N04	SD	^(decisions|queue|status|reviews|intake/requests|docs/briefs|docs/reports)/README\.md$	
 SD-N05	SD	^docs/(GLOSSARY|MISSION|SCOPE|SETUP)\.md$|^docs/audit/CLAIMS_REGISTER\.md$|^docs/playbooks/|^docs/workflows/	
-SD-N06	SD	^docs/design/(?!audit[^/]*\.md$)(?!audits/[^/]+\.md$)(?!cards/REVIEW-gaps\.md$)(?!references/README\.md$)(?!references/(owner-[a-z0-9-]+|comments-\d{4}-\d{2})\.md$)(?!requests/)	
-SD-N07	SD	^status/(merge-gate|plan|processed)\.json$	
+SD-N06	SD	^docs/design/(?!audit[^/]*\.md$)(?!audits/[^/]+\.md$)(?!cards/REVIEW-gaps\.md$)(?!references/(owner-[a-z0-9-]+|comments-\d{4}-\d{2}|README)\.md$)(?!requests/)	
+SD-N07	SD	^status/(merge-gate|plan)\.json$	
 SD-N08	SD	^checks/S-\d{3}/	
 SD-N09	SD	^intake/v6/	
 SD-N10	SD	^reviews/[^/]+/(measure\.(py|txt)|_hd1-shots-run-[0-9a-f]+\.log)$|^reviews/S-\d{3}/baseline/	
@@ -1486,7 +1623,7 @@ PO-F06	PO	^reviews/[^/]+/_owner-answer-(?!q\d{3}\.md$)[a-z0-9-]+\.md$
 PO-F07	PO	^reviews/[^/]+/_owner-instruction-[0-9-]+\.md$	
 PO-F08	PO	^reviews/(\d+|S-\d{3})/(reviewer|owner)\.md$	count ^Verdict: =1
 PO-F09	PO	^reviews/\d+/_(reviewer-(round\d+|r\d+|s\d{3})(-verbatim)?|reviewer-verbatim|review-r\d+-verbatim)\.md$	
-PO-F10	PO	^reviews/\d+/_reviewer-brief(-round\d+|\d+-verbatim|-s\d{3})?\.md$	
+PO-F10	PO	^reviews/\d+/_reviewer-brief(-round\d+|-s\d{3})?\.md$	
 PO-F11	PO	^reviews/\d+/_adoption-review-\d+\.md$	
 PO-F12	PO	^reviews/[^/]+/_plan-review-s\d{3}r?-round\d+-verbatim\.md$	count ^Verdict: =1
 PO-F13	PO	^reviews/[^/]+/_plan-review-s\d{3}r?-round\d+-verbatim\.md$	count ^Verdict: >1
@@ -1506,6 +1643,7 @@ PO-F26	PO	^docs/trials/[^/]+\.md$
 PO-F27	PO	^CHANGELOG\.md$|^VERSION$	
 PO-F28	PO	^docs/research/\d{3}_[^/]+\.md$	
 PO-F29	PO	^digest/|^docs/DIGEST\.md$	
+PO-F30	PO	^reviews/\d+/_reviewer-brief\d+-verbatim\.md$	
 PO-N01	PO	^(tools|tests|scripts)/|^reviews/S-\d{3}/.*\.py$|^docs/research/[^/]+\.py$	
 PO-N02	PO	^(\.claude|\.github|governance)/|^(\.gitignore|AGENTS\.md|CLAUDE\.md|README\.md|OPERATING_MODEL\.md)$	
 PO-N03	PO	^(template|template-v3|portfolio-template)/	
@@ -1528,7 +1666,6 @@ import re, subprocess
 CENSUS = 'specs/S-018-census.md'
 REPOS = {'SD': '/home/user/Service-Desk', 'ML': '/home/user/Model-Lab',
          'PO': '/home/user/Personal-Org-Operating-Model', 'PF': '/home/user/portfolio'}
-ITEM_BASE = '6aa6ef9e'  # item/P-005's branch point on main (see "The listings")
 def git(repo, *a):
     return subprocess.run(['git', '-C', repo] + list(a), capture_output=True,
                           text=True, check=True).stdout
@@ -1543,8 +1680,8 @@ for line in block.splitlines():
 listing = [(p, 'origin/main', path) for p, repo in REPOS.items()
            for path in git(repo, 'ls-tree', '-r', '--name-only', 'origin/main').splitlines()]
 listing += [('SD', 'origin/item/P-005', path) for path in
-            git(REPOS['SD'], 'diff', '--name-only', '--diff-filter=A', ITEM_BASE,
-                'origin/item/P-005').splitlines()]
+            git(REPOS['SD'], 'diff', '--name-only', '--diff-filter=A',
+                'origin/main...origin/item/P-005').splitlines()]
 cache = {}
 def lines(p, rev, path):
     if (p, rev, path) not in cache:

@@ -1,105 +1,147 @@
-*The Critic's plan review of S-018, round 3 (draft 3, 417c23f4 on orch/P-005-S018), recorded verbatim by the Orchestrator (session_01QBwHGKTEFs33uZUc51nZ5x), 2 December 2026, with the harness's indentation removed, and one change: a verdict line the review quotes mid-line (Model-Lab reviews/S-001/_critic-checks.md line 1) is written out in words, so this file keeps one verdict line. A fresh Critic, read-only, briefed by docs/briefs/P-005-S-018-critic-3.md without the writer's brief or return. Rounds 1 (FAIL) and 2 (PASS) are kept as reviews/S-018/_plan-review-round1.md and _plan-review-round2.md. The Chief of Staff checked IA and IB against the files: Personal-Org-Operating-Model's questions/ on main holds Q-033 to Q-035, each answered (reviews/S-041/_owner-answer-q033.md among them), and Service-Desk src/lib/asked.js:76 drops a question only at decisions/questions/<name>.md; Personal-Org-Operating-Model reviews/1/reviewer.md:7 names no spec or kind, and reviews/20/reviewer.md:5-6 give their build passes no round number, the first at b5f0dfd, the commit its line 3 names as pull request #20's.*
+*The Critic's plan review of S-018, round 4 (draft 4, 2d0e4c2b on orch/P-005-S018), recorded verbatim by the Orchestrator (session_01QBwHGKTEFs33uZUc51nZ5x), 2 December 2026, with the harness's indentation removed. A fresh Critic, read-only, briefed by docs/briefs/P-005-S-018-critic-4.md without the writer's brief or return. Rounds 1 (FAIL), 2 (PASS) and 3 (FAIL) are kept as reviews/S-018/_plan-review-round1.md, _plan-review-round2.md and _plan-review-round3.md. The Chief of Staff checked JB and JD against the files: Personal-Org-Operating-Model reviews/20/reviewer.md:6 gives S-019's build pass no round number, and questions/Q-022-approve-s031.md was answered in reviews/S-031/_owner-answers-2026-10.md.*
 
 ---
 
-*The Critic's plan review of S-018, round 3 (draft 3: the Definer's d66256f5, merged into orch/P-005-S018 at 417c23f4; read in /home/user/wt-orch-S018). I am a fresh Critic working read-only from docs/briefs/P-005-S-018-critic-3.md. I did not see the writer's brief, reasoning or return. Limits: I have no shell, so I could not run `git ls-tree` at origin/main or `git diff` against item/P-005. I counted and tested files in the local checkouts (/home/user/Service-Desk, Model-Lab, Personal-Org-Operating-Model) with Read and Grep, and the claims below rest on those files. I did not repeat the full 98-row pass line by line. I checked the totals (67 drawn + 31 not drawn = 98; 16 + 8 + 7 = 31; 185 = 105 + 80) and every row line draft 3 changes (:108, :117, :118, :119, :122, :124 to :126, :165, :166). On the rows it does not change, I relied on round 2's pass.*
+*The Critic's plan review of S-018, round 4 (draft 4, 2d0e4c2b on orch/P-005-S018, with the Definer's 6bf9cba4 merged in; read in /home/user/wt-orch-S018). I am a fresh Critic. I worked read-only from docs/briefs/P-005-S-018-critic-4.md and did not see the writer's brief, reasoning or return.*
 
-**In plain words.** This review fails, on two points. Both are about how the desk would show your answers, not about the answers themselves.
-- **Answered questions would still show as waiting.** In the operating model's own project, three questions you have already answered (Q-033 to Q-035) would stay on your waiting list and could buzz your phone. Your answer to question 27 said such an answer ends the wait. The spec ends the wait only in the wait count, not on the list you see.
-- **Some summed-up rounds would be found by guesswork.** For question 26, the spec says a summed-up round is told by fixed fields. But one of the lines you were shown, "Earlier rounds 1–3 were FAIL", does not name the spec or say whether those were plan or build reviews. Two other lines give no round number. So the desk could only find those rounds by reading free prose, which every rule in the spec forbids. Otherwise they drop, and among them are the three failed build reviews before that project's stop, which your question named.
+*Limits: I have no shell, so I could not run `git ls-tree` at origin/main or `git diff 6aa6ef9e origin/item/P-005`. I tested the files in the local checkouts (/home/user/Service-Desk, Model-Lab, Personal-Org-Operating-Model) with Read, Grep and Glob. Draft 4 changes the :122 and :131 row lines. I checked those, the totals (67 + 31 = 98; 16 + 8 + 7 = 31), and every line draft 4 changes. For the other rows and the census lines I relied on round 2's full pass and round 3's recount: every row except :122 and :131, and every form line except SD-F11, SD-F56, SD-F83, PO-F03, PO-F04, PO-F08 and PO-F24.*
 
-Everything else holds: each of your six answers is written in with your words quoted, nothing from a choice you did not pick survives, and round 2's three small points are fixed. Neither fix needs a new decision from you. This is S-018's second failed round; a third would stop the spec.
+**In plain words.** This review passes.
+- **Answered questions no longer show as waiting.** There is now one rule for when a question waits, and every screen, the phone and the wait count use it. Your three answered questions in the operating model (Q-033 to Q-035) no longer show as waiting. Nothing waits today in any of the four projects.
+- **Summed-up rounds are found only by fixed fields.** The desk now finds a summed-up round only through four fixed line shapes, never by reading prose. That shows 45 of the 48 rounds you were told about, with all 33 failures, S-002's three failed build reviews among them.
+  - The three left out all passed. One already shows, as pull request #20's own review. One cold read's result still shows, because that question's cold-reading card shows PASS anyway.
+  - One is lost: a passed build review of S-019 whose line gives no round number.
+  - The spec hands that gap to the Chief of Staff to decide whether to put it to you. It does not decide for you.
+- **Your rulings still hold.** All six of your answers stand, quoted word for word, and nothing from a choice you did not pick has crept in.
+- **Five small points remain.** None changes what the desk shows today. One is that early operating-model questions answered in a grouped answer file would count as still waiting in the wait figures; your ruling did not cover those files.
 
-Verdict: FAIL
-Outcome: Failed on IA (an answered question keeps waiting on J4's list, against the owner's ruling 27 (ii) and AC40) and IB (ruling 26 (ii)'s summary test reads prose where draft 3 claims fields, and cannot produce 5 of the 48 rounds it counts); HA to HC are fixed, the other four rulings hold on the files, and IC is non-blocking.
+Verdict: PASS
+Outcome: Passed: round 3's IA and IB are fixed as a class in all four projects, IC is fixed, and the owner's rulings 22 to 27 hold verbatim; JA to JE are non-blocking (JB and JD for the Chief of Staff's decision).
 
 ## Header and milestones
-`milestones: M6, M7, M8` (specs/S-018.md:7) is unchanged. Rounds 1 and 2 found each of these in section 3 of docs/projects/P-005.md. Pass.
+`milestones: M6, M7, M8` (specs/S-018.md:7) is unchanged. Each is a milestone in section 3 of docs/projects/P-005.md (:70, :71, :72). Pass.
 
-## 1. The owner's answers, as given
-The owner's words are quoted verbatim, each with the spec's own lettering (Owner's rulings, :592, against decisions/questions/P-005-s018-open.md:16-24).
-- **22 (i), (a) to (h): holds.** J1 (vii) and (xx)(a) (:244), "Open question 22's files" (:620), and ML-F18's Q-018-extract all say "no event". No form line still holds a file "meanwhile".
-- **23 (ii): holds.** (xx)(b) (:245) is a field test: a FAIL round in no outcome line's Records. `who` follows (xviii) in the spec's own folder and is `not recorded` under (ix)(h). It is never "a third time".
-  - The counts add up: Service-Desk 6 + 6 + 52 + 1 = 65, Model-Lab 10 + 1 = 11, Personal-Org-Operating-Model 26 + 9 + 22 + 23 + 5 = 85, so 161 in all (159 of :118 and 2 of :125).
-  - The 46 + 6 = 52 rounds of "Review rounds J1 (ix)(h) places" (:633, :635) add up, and 17 + 35 holds.
-  - Model-Lab reviews/S-001/_critic-checks.md: line 1 is a verdict line reading FAIL [written out in words by the recorder]. Rounds 1 to 5 have no fixed line in their parts, so by (xi) line 1 is round 5's verdict. That holds as :125.
-  - I checked the double-count risk with Service-Desk's three logged S-001 FAILs (dispatch-log/2026-10.jsonl:180, :184, :188). They name reviews/S-001/plan.md, and the 17 (ix)(h) rounds that name S-001 are amendment rounds in other folders. No overlap was found.
-- **24 (i), with (iii) for (b), (i) and (k): holds.**
-  - (k): the `Ruling:` lines check out. Service-Desk P-003-launch-gate.md and Model-Lab P-001-design-gate.md, P-001-build-gate.md, P-002-build-gate.md and P-002-design-gate.md hold `proceed`. P-001-m3c-launch-gate.md, -2 and -3 read `A`, `B`, `A`. So 5 gates draw :108 and 3 draw no ruling row, as stated.
-  - (b): one event, 2026-11.jsonl:221 then :222.
-  - (i): 93 = 26 + 42 + 25 rounds. The 26 files saying neither a plan nor a build stay undrawn.
-  - Rows: 67 + 31 = 98, with none waiting.
-- **25 (b) (ii) and (e) (i): hold.** (xx)(d) changes only the three Model-Lab cold readings. Pull-request verdict files and plan.md are still read by line 1. Q-018-extract makes no event.
-- **26 (ii): fails, finding IB.** The counts add up: Personal-Org-Operating-Model has 17 events (:118 7, :117 3, :132 4, :131 3), Service-Desk 31 rounds give 8 events, and 33 of the 48 are FAIL. But the summary side of the match is not a field test (see IB).
-- **27 (ii) with (ii-b): mostly holds, with finding IA.**
-  - The ledger has 138 rulings: 109 `owner` and 29 `delegate:orchestrator`, and no other value (Grep `^decided_by: [^od]` finds none).
-  - There are 31 answer files, which I checked by name: 10 `_owner-answer-q0nn`, 16 `_owner-answers*`, 3 under PO-F06 and 2 `_owner-instruction*`.
-  - `orchestrator` comes from Personal-Org-Operating-Model AGENTS.md:15, :18 and :42.
-  - Model-Lab's and Service-Desk's 32 files stay no event.
-  - The wait does not end on the waiting list; see IA.
+## 1. Round 3's findings
+**IA: fixed, as a class.**
+- **The rule.** J4 now holds one "question rule" (:400). A file questions/<name>.md not starting `_` waits only while main holds neither decisions/questions/<name>.md nor, where main has no decisions/ folder, `reviews/<folder>/_owner-answer-q<nnn>.md` for questions/Q-<nnn>-<slug>.md. Both are path tests. Deleting the question file changes nothing.
+- **Every place now cites it:**
+  - AC18 (:161)
+  - J5 (:401: "an answered question is never sent")
+  - AC40 (:206: "These are J4's question rule, so a wait AC40 ends is one J4 no longer lists")
+  - (xii)'s last sentence (:249)
+  - (xx)(f) (:271)
+  - the Owner's rulings line (:614) and ruling 27's line (:620)
+  - SD-F83 (:863), PO-F03 (:817) and PO-F04 (:818)
+- **The test.** J4's test gains the listed, answered and template cases (:400).
+- **Tested on the files:**
+  - Personal-Org-Operating-Model: questions/ holds Q-033, Q-034 and Q-035. Their answer files are reviews/S-041/_owner-answer-q033.md, S-040/_owner-answer-q034.md and S-042/_owner-answer-q035.md. The project has no decisions/ folder. So none of the three is listed.
+  - Model-Lab: questions/ holds only _TEMPLATE.md.
+  - Service-Desk: the local main checkout's questions/ holds only _TEMPLATE.md (P-005-s018-open.md has since been deleted). At 5e79492d, its answer record decisions/questions/P-005-s018-open.md would already have dropped it by the rule.
+- **One gap left, JD:** past questions answered in a grouped answer file.
 
-## 2. Round 2's findings
-- **HA: fixed.** :274 gives the counts by project, and "162" survives only in the change note (:81) and in (xx)(b)'s later-commit sentence.
-- **HB: fixed.** :236 says the exception applies to the word alternative only, and the P-002-q017-stop title case is in J1's test (:375).
-- **HC: fixed.** ML-F21 (:759) and ML-F22 (:760) cite (ix)(d)'s last sentence, and ML-F22 drops its "(ix)(d)" claim.
+**IB: fixed, as a class.** (xx)(e) (:262-:270) tells a summary round only by S1 to S4. Each takes subject, kind and round from a path, a fixed label or named words. I tested each shape on the files:
+- **S3.** Personal-Org-Operating-Model reviews/1/reviewer.md:7 is the only `Earlier rounds` line in any project's reviews/<PR>/reviewer.md. The copy in _reviewer-round4-verbatim.md:6 is outside the shape, correctly. Its spec, S-002, comes from line 2's fixed `Reviewer:` line, and its kind from the file's form. It tells 3 FAIL build rounds of :132. No reviews/S-002/ exists, so none is matched.
+- **S2.** reviews/20/reviewer.md:4-6 are the only `- S-<nnn> plan review:` lines in Personal-Org-Operating-Model. Service-Desk and Model-Lab have none.
+  - The round clauses give 12 rounds: S-017 7, S-018 3, S-019 2.
+  - :5's build `PASS at b5f0dfd` is the commit its `Reviewed:` line (:3) names, so it is the file's own (i) event.
+  - :6's build `PASS at 08fead0` gives no round number, so it makes no event.
+  - No reviews/S-017/ to S-019/ and no `## Plan review` in those specs, so nothing matches and nothing is drawn twice.
+  - The tally is 15 events: :118 7, :117 3, :132 4, :131 1. Correct.
+- **S4.** Nine Service-Desk answer records hold `cold read(s)` on their `How it was answered:` line.
+  - P-003-outside-build-plan.md:11 ("the fifth cold read's fixes") gives no round, so it tells nothing.
+  - The eight P-005 records tell 4 + 6 + 4 + 2 + 4 + 2 + 4 + 4 = 30 rounds, 22 FAIL and 8 PASS, as stated. P-005-experiments.md:13's fifth ("against the plan's draft 4: PASS") has no round number.
+  - None has a reviews/<name>/ folder, so there are 8 unmatched rolled-up :122 events.
+- **S1.** I swept every `## Plan review` section in Personal-Org-Operating-Model's specs/ and in S-015 to S-018 on this branch.
+  - Sub-bullets "Round 2 followed." (S-036:79) and S-031:72 tell nothing, correctly.
+  - S-024:395 "Rounds 1 to 7" tells nothing, as stated.
+  - "Round 1 of draft 5" and "Round 2 of draft 6" (S-035:658-659) match `_draft5-…round1` and `_draft6-…round2`.
+  - S-007:43 round 1 matches reviews/7/_plan-review-s007-round1-verbatim.md.
+- **Counts.** 83 + 45 + 1 + 64 = 193, and 128 + S-018's own round 1 = 129.
+- **Other places.** (xvii) (:254), PO-F08 (:822), the :122 row line (:300) and J1's test (:397) all follow the shapes.
+- **The three dropped rounds are named** (:269-:270, "For the Chief of Staff").
 
-## 3. Row pass, census lines, floor, rounds, items 1 to 21, must-nots
-- **Rows.** The class counts are consistent: draft 2's 66 / 24 / 8 waiting become 67 / 31 / 0. :126 moves to drawn, and :102, :156, :157, :172 and :182 to :184 move to not drawn. :165 and :166 now name Personal-Org-Operating-Model's ledger and answer files.
-- **Census lines.** 185 = 105 + 80. Draft 2 had 100 forms with a rule; SD-F83 adds one, and PO-F04 to PO-F07 move from "not shown" to a rule, giving 105. 84 − 4 = 80 not shown. The PO-F12 to PO-F18 totals give 38 passing and 85 failed spec rounds, and PO-F16 and PO-F17 give 17 passing and 7 failed build rounds, matching (xviii).
-- **Floor from S-017 round 3.** AF, AG's name part, AH and AK hold. Draft 3 changes (xii) only for (k), and (vi) and (xv) not at all.
-- **Rounds.** Rule (xi) is unchanged except that a cold reading now takes its latest round's verdict (25 (b)).
-- **Items 1 to 21.** Unchanged. 19 and 21 hold.
-- **Must-nots.** No recommendation appears, and no design row or word is changed. No `who` comes from prose. But IB's summary side reads prose for subject and kind, which breaks (xx)'s own opening sentence (:243).
+**IC: fixed.** Round 2 is cited as _plan-review-round2.md (:103). The Model-Lab verdict lines are now :362, :170 and :86, which I confirmed by Grep (P-001-gate-citation/critic.md:86 PASS). The same kind of citation problem comes back for round 3, though; see JA.
+
+## 2. J1 (xx) (a) to (f) read fields only
+- (a): paths, and (vii)'s and (xiii)'s title words.
+- (b): rule (xi) rounds, fixed verdict lines, folder path and outcome-line fields.
+- (c): named class words, dispatch-log fields, and `proceed` in line 1 `Ruling:` (I checked P-003-launch-gate.md and the M3C -2 and -3 rulings in round 3's counts).
+- (d): rule (xi) rounds. It needs a rule for the order of rounds; its "newest first" is told by round headings, which are fixed.
+- (e): S1 to S4 only.
+- (f): no decisions/ folder (I confirmed Personal-Org-Operating-Model has none), and `type:` and `decided_by:` read by first word.
+
+None reads prose for who acted, what was reviewed or which round. Pass, with JC on S1's wording.
+
+## 3. The owner's answers 22 to 27
+- **The words.** The record's lines 16-21 match :614 word for word. "What it means for S-018" (:24) matches the lettering in :614-:620.
+- **22 (i), 23 (ii), 24 (i) with (iii) for (b), (i) and (k), 25 (b) (ii) and (e) (i), and 27 (ii-b):** unchanged from draft 3, which round 3 checked on the files. Draft 4 changes only the question rule and the summary shapes.
+- **Choices not picked.** No line keeps a choice the owner did not pick. The "meanwhile" lines all resolve through (xx)'s opening.
+- **26 (ii)** now shows 45 of the 48 rounds the question put. The other three are set out, not hidden, and routed to the Chief of Staff (JB).
+
+## 4. Full pass
+- **Rows.** 67 drawn and 31 not drawn (:273). Draft 4 changes only :122 (30 S4 rounds, 8 events) and :131 (1 reconstructed round). For the other rows I relied on round 2's full pass and round 3's recount (see the header).
+- **Census lines.** 185 = 105 + 80 is unchanged.
+  - SD-F83 now holds 0 files on the local main, because the question file has been deleted. AC61 fails only on an unplaced file, not on an empty form.
+- **Floor from S-017 round 3.**
+  - AF: (xii) still holds every gate ruling Yours.
+  - AG's name part: no number in a name is read as a case.
+  - AH: a cold reading is told by its title.
+  - AK: research is drawn from the question file.
+  - All hold.
+- **Rounds.** :103 is right: two failed, and a failed round 4 would have stopped the spec.
+- **Open for S-018 items 1 to 21:** unchanged. 1 and 21 are now read by (xvii) and (xx)(e).
+- **Must-nots.** No recommendation; (xx)(e) "does not choose it for the owner". No design row or word is changed. No `who` comes from prose.
 
 ## Findings
 
-**IA: blocking. Route: the Definer (J4, :378; PO-F03, :795; SD-F83, :841; Owner's rulings, :592; J1 (xii), :235; J1's test, :375).**
-- **The rule.** The owner's ruling 27 (ii) reads "each answer to a filed question (PO-F04) ends that question's wait" (:606). Draft 3 writes this into AC40 only (:192). J4's `question` kind is still "as the desk lists them today", and PO-F03 says the question "waits on the owner by J4's `question` kind while on main".
-- **The files.** Personal-Org-Operating-Model questions/Q-033-approve-s041.md, Q-034-approve-s040.md and Q-035-approve-s042.md are on main. Each is answered: for example reviews/S-041/_owner-answer-q033.md:5 reads "Approve and build (Recommended)". The project keeps no decisions/questions/, so nothing in J4 takes them off the list. The desk's own listing drops a question only at decisions/questions/<name>.md (src/lib/asked.js:76).
-- **Effect.** Home's priority list, Needs you and the phone (J5) would show three answered questions as waiting on the owner. AC40 would call the same waits ended, though J4 says the two join on one id and agree. That misdraws three waits and contradicts the ruling. SD-F83 and :592 say the same "waits … until it is deleted" of Service-Desk's answered questions/P-005-s018-open.md, which the desk today does not list (asked.js:76).
-- **Fix.**
-  - J4's `question` kind: an entry leaves the list at its answer record of the same name, or, in a project that keeps no answer records (J1 (xx)(f)), at `_owner-answer-q<nnn>.md` for questions/Q-<nnn>-<slug>.md.
-  - Reword PO-F03, SD-F83, :592 and (xii)'s last sentence to match.
-  - Add a J4 test case: a question with its answer file beside it is not listed.
+**JA: non-blocking. Route: the Definer (specs/S-018.md:103, :71).**
+- **The problem.** Round 3 is cited as "reviews/S-018/plan.md (on orch/P-005-S018 at 6d5d1c49)". It is kept as reviews/S-018/_plan-review-round3.md, and plan.md becomes this round. This is IC's class again.
+- **Fix.** Cite _plan-review-round3.md.
 
-**IB: blocking. Route: the Definer (J1 (xx)(e), :248; (xvii), :240; PO-F08, :800; J1's test, :375).**
-- **The rule.** (xx)(e) says a summary round is "told by the census's search", and that "its line's fixed shape gives three fields: its subject …, its kind … and its round". Its opening (:243) says every test in (xx) reads fields, "never a record's free prose".
-- **The files.**
-  1. Personal-Org-Operating-Model reviews/1/reviewer.md:7 reads `Earlier rounds 1–3 were FAIL; see docs/LEDGER.md L-0012 and L-0013.` It names no spec and no kind. "S-002" and "build" are only in the prose of line 2 ("review round 4 of spec S-002") and line 3. The census's subject and kind for it, "S-002 | build" (specs/S-018-census.md:1785), were assigned by hand.
-  2. reviews/20/reviewer.md:5 and :6 read "Build review: PASS at b5f0dfd" and "Build review: PASS at 08fead0", with no round number. The census's search says "A note with no round number … escapes this search" (census :1674), yet (xx)(e) counts "S-018 … build 1 PASS" and "S-019 … build 1 PASS" among its 17 events.
-  3. The census's search is three patterns "then sorted by its form" by hand, with exclusions such as "a line in findings that cites another record's round". As written, no reader can reproduce that sorting.
-- **Effect.** As written, the reader either drops 5 of the 48 rounds it counts or must read prose to draw them. The dropped rounds include S-002's three failed build reviews before its stop, which question 26 named. The two build passes at b5f0dfd and 08fead0 may also be the very reviews reviews/20/reviewer.md records as pull request #20's (i) event ("Reviewed: PR #20 at b5f0dfd"). If so, drawing them again would double them.
-- **Fix.**
-  - State, for each summary form, the fields that give subject, kind and round. For example, a "per-spec list line" `S-<nnn> plan review: …` takes all three from the line. A pull-request verdict file's "Earlier rounds" line takes its spec from the file's fixed `Reviewer:`/`Reviewed:` line's spec id and its kind from the file's form. Say which.
-  - Say what a line with no round number does: no event, or drawn with the round `not recorded`.
-  - Say whether a build summary at the verdict file's own reviewed commit is that file's (i) event.
-  - Give the class again by those rules. If it then differs from the 48 put to the owner, route the difference to the Chief of Staff.
-  - Flag, under D-050: this implicates round 2's "26: ready" (another session's check, not mine). The question's facts already assumed every summary names spec, kind and round.
+**JB: non-blocking. Route: the Chief of Staff (specs/S-018.md:269-:270).**
+- **The gap.** Ruling 26 (ii) was put as 48 rounds. The shapes draw 45.
+  - S-019's build PASS at 08fead0 (Personal-Org-Operating-Model reviews/20/reviewer.md:6) shows nowhere.
+  - The other two are covered: one is #20's own (i) event, and one sits inside a cold reading that already shows PASS.
+- **Why it is not blocking.** No failure is lost. The spec names the gap and routes it, as round 3's fix allowed. The other option is to draw a no-number part with its round `not recorded`; that is safe only where no kept round of that subject and kind exists, which holds here.
+- **D-050.** This repeats round 3's flag on round 2's "26: ready" (another session's check, not mine).
 
-**IC: non-blocking. Route: the Definer (:89; (xx)(d), :247).**
-- **Round 2's file.** :89 says round 2 is "reviews/S-018/plan.md (on item/P-005 at 3a2f80d7)". This round's verdict will become plan.md, and round 2 is kept as reviews/S-018/_plan-review-round2.md. Cite that path.
-- **Line numbers.** (xx)(d) cites the latest round as "PASS at :360 … (:168) … (:84)". In Model-Lab reviews/P-001-gate-citation/critic.md, :84 is the `## Round 2` heading and the verdict line is :86. The question (:604) and ML-F18 cite :362, :170 and :86. Cite the verdict lines.
+**JC: non-blocking. Route: the Definer (S1, :263).**
+- **The problem.** "after an optional bracket, `:` and `*`, by `PASS` or `FAIL`" can be read as making `:` required.
+- **Why it matters.** The class count needs it optional. It tells S-018's own round 1 at item :71, and the same reading tells S-017:92's "Round 1 FAIL (R, S, T)", which matches a kept file.
+- **Effect.** No event changes, since every S1 round matches a kept file.
+- **Fix.** Write "an optional `:` and `*`".
 
-## 4. Open questions that remain
+**JD: non-blocking. Route: the Definer to state it, the Chief of Staff to decide whether it goes to the owner (AC40, :206; PO-F05, :819).**
+- **The problem.** Past Personal-Org-Operating-Model questions answered inside a grouped answer file have no `_owner-answer-q<nnn>.md`. AC40 would count their waits "still open" forever, while J4 no longer lists them because their files are deleted.
+- **Example.** questions/Q-022-approve-s031.md was answered "A" in reviews/S-031/_owner-answers-2026-10.md:3-5.
+- **Why it is not blocking.** Ruling 27 named only PO-F04, so the spec follows the ruling. The effect is on the V7 count, not on any drawn event. But it is unstated.
+- **Fix.** State it, as the spec does for P-001-launch-gate-1's "still open".
+
+**JE: non-blocking. Route: the Definer ((xx)(e)'s match, :268).**
+- **The problem.** The cold-reading match lists only `_critic-r<k>-verbatim.md` in "a folder named for a question". A cold reading's latest round is in critic.md, so an S4 line whose question has a reviews/<name>/ folder would draw its latest round a second time.
+- **Effect today.** None: none of the eight records has such a folder.
+- **Fix.** Match critic.md's rounds too. Name the folder by (xiii)'s title test, not by "named for a question".
+
+## 5. Open questions that remain
 - **6:** ready. Two places for the value record, each named.
-- **7:** ready. Code at the window's end or at each moment, with the effect of each.
-- **8:** ready. Not re-sent unless `changed_at` moves; the alternative is named as a revision.
-- **9:** ready. A missing device log counts as misses with its cause.
-- **11:** ready. Last complete week, the week in progress, or new row words, each with its effect.
-- **New:** none. IB's fix could produce one (a changed count for ruling 26); if so, it goes to the Chief of Staff.
+- **7:** ready. Code at the window's end, or at each moment, with each one's effect.
+- **8:** ready. Not re-sent unless `changed_at` moves; the other choice is a revision.
+- **9:** ready. A missing device log counts as misses, with its cause.
+- **11:** ready. The last complete week, the week in progress, or new row words, each with its effect.
+- **New:** none for the owner from this spec. JB and JD are for the Chief of Staff to decide.
 
 # Join-up review — Design, 2026-12-02
-Screens checked: as the draft lists them (specs/S-018.md:396). S-018 changes no screen; draft 3 changes which records feed them.
+Screens checked: as the draft lists them (specs/S-018.md:418). S-018 changes no screen. Draft 4 changes which records feed the waiting list and the timeline.
 
 | Check | Result | Fix |
 |---|---|---|
-| One meaning per colour or status signal | Non-blocking, as drafted. Amber and blue each have more than one use, and the words beside them keep the uses apart. By proxy now appears for 29 ledger rulings, in YoursMark's existing form. Carried as a risk. | None. |
-| One navigation | Passes on v56. The core screens keep their own navigation until M10. Carried as a risk. | M9 and M10's spec. |
+| One meaning per colour or status signal | Non-blocking, as drafted. Amber and blue each have more than one use, and the words beside them keep the uses apart. By proxy appears for 29 ledger rulings, in YoursMark's existing form. Carried as a risk. | None. |
+| One navigation | Passes on v56. The core screens keep their own navigation until M10. Carried as a risk. | The M9 and M10 spec. |
 | Consistent type, spacing and codes | Passes on v56, with the build notes. | Build notes. |
-| No two screens doing the same job | Non-blocking, as drafted: three ways into the one list (J4). Carried as a risk. | M9 and M10's spec. |
-| Every screen's data available from the records, or listed as a needed change | **Blocking.** As drafted, this is blocking until M6 is accepted (AC46), and no record change was chosen on 22 to 27. In addition, IA: the waiting list's data for Personal-Org-Operating-Model's answered questions disagrees with AC40, so home would show steps that do not wait. | IA's fix to J4. |
+| No two screens doing the same job | Non-blocking, as drafted: three ways into one list. All three now take a question's wait from J4's one question rule, so they cannot disagree. Carried as a risk. | The M9 and M10 spec. |
+| Every screen's data available from the records, or listed as a needed change | Blocking until M6 is accepted (AC46), as drafted. IA is resolved: home, Needs you, the pills, the phone and AC40 agree on Q-033 to Q-035. No record change was chosen on 22 to 27. JD is carried as a risk on V7's count. | AC46; JD's statement. |
 
-Needed changes to the records: as drafted (:406).
+Needed changes to the records: as drafted (:428).
 
 ## Sign-off
 The Build gate's ruling for P-005, named when the owner rules.

@@ -1,0 +1,39 @@
+# Brief: the Definer takes the census of every record form in the four connected projects (P-005, before S-018)
+
+*Written by the Chief of Staff for the Orchestrator's dispatch (session_01QBwHGKkV6dkCqU6DEjHngF), 2 December 2026. The record of what the Definer was told (docs/briefs/README.md). Follows the owner's answer to stop card 9 (decisions/P-005/stop-9.md on main) and Triage's part 2 (triage/P-005-S-017-round3.md on main).*
+
+spec: specs/S-018-census.md (new; the census that S-018 will be written from)   surface owner: definer   budget: one session
+Branch: `build/definer/S-018-census`, already made for you from `orch/P-005-S018` (= item/P-005, ea30b88d), in the worktree /home/user/wt-definer-S018-census. Commit there as `definer <definer@agents.invalid>` (`GIT_COMMITTER_NAME=Claude GIT_COMMITTER_EMAIL=noreply@anthropic.com git -c user.name=definer -c user.email=definer@agents.invalid commit`), with the trailer paragraph `Agent-Session: session_01QBwHGKkV6dkCqU6DEjHngF/definer-S018-census`, `Spec: S-018` and `Outcome:`. No model names anywhere. Do not push, merge or touch another branch.
+Locked checks (read-only): none.   In scope: specs/S-018-census.md only.   Out of scope: everything else, including any spec text (S-018 itself is the next brief).
+Return: the six-part contract, then the totals table of item 5 and the command of item 6 with its output.
+
+## Why
+S-017 failed its plan review three times and stopped. Every failure in S-016 and S-017 was the same fault: the spec read the design's rows against one repository's record forms, and each review found the next form no one had listed. My own brief for S-017 draft 3 searched the other projects for one form only (files with more than one verdict line), which is how round 3 failed (Triage part 3). The owner answered stop card 9 "criteria-wrong (Recommended)" and, on how far the desk reads, "Each project's own ways (Recommended)": the desk reads each connected project's own record forms, older and home-grown ones included, and the frozen design stands unchanged. So the next spec starts from a **census**: a separate record, reviewed on its own, that lists every form in which the four projects keep the records the design's rows draw. A missing form then fails the census, not the spec.
+
+## The word "census"
+A census lists the whole population, not a sample and not a search for named forms. **Do not search for one form, or for the forms earlier reviews named, and stop.** Start from the full listing of each repository and account for every tracked file. The forms earlier reviews found (below) are a floor to check yourself against, never the method.
+
+## What the census must do
+1. **The listings.** For each of /home/user/Service-Desk, /home/user/Model-Lab, /home/user/Personal-Org-Operating-Model and /home/user/portfolio, take the full listing at its origin/main (`git -C <repo> ls-tree -r --name-only origin/main`); for Service-Desk, also the files item/P-005 adds (`git -C /home/user/Service-Desk diff --name-only origin/main...origin/item/P-005`). Record each listing's commit and file count in the census.
+2. **Every file placed.** Put every tracked file in exactly one of:
+   - a **record form** (item 3), or
+   - **not a record the design draws**, grouped by folder or pattern with a count and a one-line reason (for example code, tests, the design's own pages, templates, generated digests). A group here must not hide a record: if a folder holds both, split it.
+3. **Each record form**, one entry per form per project, with:
+   - **id** (for example `ML-F07`), the project, and a plain name;
+   - **how it is told apart**, by path or name pattern, a heading, or a fixed field or line (for example `Decision:`, `Verdict:`, `## Round <k>`, the LL-68 line "The round's verdict was …"), never by free prose;
+   - **count** of files (and, where a file holds several rounds, verdicts or events, the count of those too), with **two example paths** (one if there is one);
+   - **what it carries** that a row might draw: who decided or acted, the date or time, the verdict or outcome, the round, the item, spec or milestone, the gate or stop, and which of these have **no field** (only prose);
+   - **the card-map rows it bears on** (docs/design/cards/README.md, the Coverage table from line 99; name rows by their Kind and line), or "none" with why;
+   - whether **this form is the operating model's current form** in that project or an older or home-grown one, with the record that says so where one exists (the project's VERSION or governance/OPERATING_MODEL_VERSION, LESSONS, a ledger entry).
+   The classes to cover, at least: decision and ruling forms (answer records, stop cards and their notes, gate cases and gate rulings, ledger rulings, rulings by proxy or by default); gates and stops put to the owner as questions; review files by name form and by verdict-line form (one verdict line, several, none; `## Round <k>`; rounds kept apart as `_…-round<k>…` files; verbatim and confirmation forms; joint reviews of more than one spec); research questions with and without an intake request, memos and source checks; intake requests and route rulings; logs present or absent (dispatch log, scheduler lines, session lines); status, queue and outcome files; briefs, reports and handoffs; anything else the listing shows.
+4. **Row by row.** A coverage table with one line for each of the design's card-map rows (all 98) and one column per project: the census form ids that feed the row there, or "none in this project" with the reason (the project keeps no such record, or keeps it only in prose). Do not decide how S-018 draws a row; say only which forms bear on it.
+5. **Totals.** A table per project: files listed, files in record forms, files not drawn, forms (current and older or home-grown).
+6. **The self-check.** Write in the census one command, read-only, that lists each repository's tracked files and every pattern the census assigns, and prints any file assigned to no group or to two. Run it; its output must be empty, or each line it prints explained in the census. Give the command and its output in your return.
+7. **The floor** (check, do not stop at): round 3's findings AF to AK and Triage's part 1 name these forms: Model-Lab gates and stops answered as owner questions (`<item>-<gate>-gate[-<n>].md`, `<item>-*stop*.md`, and the `Milestone: Design-6` files that are not gate rulings); Model-Lab readiness checks and cold readings (`critic.md`); Model-Lab LL-68 rounds (LESSONS.md:505-509, research/Q-017-source-check.md); Personal-Org review rounds under older names (`_plan-review-s<nnn>-round<k>-verbatim.md`, `_build-review-round<k>-verbatim.md`, `_confirmation-review-verbatim.md`, reviews/7/); research questions with no request (Service-Desk Q-014 and Q-015; Model-Lab's questions). Each must appear as a form, with its count re-taken by you.
+8. **The open questions.** S-017 draft 3 (specs/S-017.md in your worktree) holds open questions 22 to 25 for the owner. For each, list the census forms that bear on it and any count in it the census changes. Where the census finds a case neither the design nor a ruling settles, add it to an "Open for S-018" list without choosing.
+
+## Must not
+Write spec rules or J1 text (S-018 is the next brief, written from this census once it is reviewed). Choose for the owner, or add recommendations. Sample, or search for one form and stop. Read a record's free prose to decide who acted or what was decided. Change any file but specs/S-018-census.md.
+
+## Paths
+The design and main's records: /home/user/Service-Desk. S-017 draft 3, its three reviews (reviews/S-017/) and item/P-005's other files: your worktree. The other projects: /home/user/Model-Lab, /home/user/Personal-Org-Operating-Model, /home/user/portfolio, each checked out at its origin/main.

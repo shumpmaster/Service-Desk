@@ -1,0 +1,2 @@
+{"event": "start", "session": "session_01QBwHGKkV6dkCqU6DEjHngF", "time": "2026-12-02T02:55:00Z", "doing": "P-005: the census of every record form in the four connected projects, reviewed by a fresh Critic; S-018 from it, superseding S-017; round 1; questions 22 to 25 to the owner"}
+{"event": "helper", "session": "session_01QBwHGKkV6dkCqU6DEjHngF", "role": "definer", "started": "2026-12-02T03:00:12Z", "ended": "2026-12-02T03:24:54Z", "reported": {"tokens": 437825, "tool_uses": 127, "duration_ms": 1482418}}

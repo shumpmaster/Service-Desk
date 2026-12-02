@@ -9,6 +9,7 @@
 | L-0062 | S-013 superseded | 2026-11-30 | never |
 | L-0064 | S-015 superseded | 2026-11-30 | never |
 | L-0065 | S-016 superseded | 2026-12-01 | never |
+| L-0066 | S-017 superseded | 2026-12-02 | never |
 
 ## Kills
 None.

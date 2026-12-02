@@ -750,3 +750,11 @@ supersedes: []
 amends: [S-016]
 decided_by: owner (decisions/P-005/stop-8.md, "re-specify (Recommended)": a new spec superseding the current one, back to the Definer, rounds reset, a strike; S-017 is that spec, not yet reviewed. S-016 failed plan review rounds 3, 4 and 5, reviews/S-016/; Triage, triage/P-005-S-016-round5.md on #490)
 proposed_by: orchestrator (session_01QBwHGMfdSfBcgWxEqp5vaC; the session's model: claude-opus-5-5)
+
+## L-0066 — S-017 superseded
+date: 2026-12-02
+type: ruling
+supersedes: []
+amends: [S-017]
+decided_by: owner (decisions/P-005/stop-9.md, "criteria-wrong (Recommended)", with "Each project's own ways (Recommended)": a new spec superseding the current one, rounds reset, not a strike; S-018 is that spec, written from the census specs/S-018-census.md (revision 6), not yet reviewed. S-017 failed plan review rounds 1, 2 and 3, reviews/S-017/; Triage, triage/P-005-S-017-round3.md on main)
+proposed_by: orchestrator (session_01QBwHGHq66eAqwctpxeN1mK; the session's model: claude-opus-5-5)

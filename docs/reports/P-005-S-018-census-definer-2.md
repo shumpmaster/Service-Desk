@@ -1,6 +1,6 @@
 # Return: the Definer's census, revision 2 (P-005, before S-018)
 
-*Recorded by the Orchestrator (session_01QBwHGKkV6dkCqU6DEjHngF), 2 December 2026, word for word as returned. Brief: docs/briefs/P-005-S-018-census-definer-2.md (39970c16); the same Definer, resumed. Commits 6446282f and d9445b9e on build/definer/S-018-census, merged into orch/P-005-S018. Reported (the whole helper, both runs): 583,275 tokens, 63 tool uses, 962,139 ms for this run. Checked by the Chief of Staff: the commits' authors and trailers; the self-check re-run prints nothing (exit 0); the diff from the item line touches specs/S-018-census.md only.*
+*Recorded by the Orchestrator (session_01QBwHGKkV6dkCqU6DEjHngF), 2 December 2026, word for word as returned. Brief: docs/briefs/P-005-S-018-census-definer-2.md (39970c16); the same Definer, resumed. Commits 6446282f and d9445b9e on build/definer/S-018-census, merged into orch/P-005-S018. Reported for this resumed run: 583,275 tokens, 63 tool uses, 962,139 ms. Checked by the Chief of Staff: the commits' authors and trailers; the self-check re-run prints nothing (exit 0); the diff from the item line touches specs/S-018-census.md only.*
 
 ---
 

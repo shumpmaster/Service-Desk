@@ -1,0 +1,19 @@
+# Brief: a fresh Critic reviews S-018 draft 3, plan review round 3 (P-005)
+
+*Written by the Chief of Staff (session_01QBwHGKTEFs33uZUc51nZ5x), 2 December 2026, for a fresh Critic (round 3; follows docs/briefs/P-005-S-018-critic.md and -critic-2.md) (.claude/agents/critic.md). Read-only. Return your verdict file's text for the Orchestrator to record verbatim at reviews/S-018/plan.md, then the six-part contract (AGENTS.md §2). Open with a plain-English paragraph for the owner. Never write a verdict marker in the middle of a line; keep exactly one column-0 `Verdict:` line, followed by an `Outcome:` line.*
+
+## What you review
+specs/S-018.md in /home/user/wt-orch-S018 (draft 3; the commit is named in the dispatch message), against the frozen design (docs/design/ on main in /home/user/Service-Desk: the card map and its Coverage table, docs/design/cards/README.md, from line 99; mockup v56; the Desk Element Library), the census it is written from (specs/S-018-census.md, revision 6, in the same worktree), and the owner's rulings (decisions/P-005/ and decisions/questions/ on main). S-018 supersedes S-017 by the owner's answer to stop card 9, "criteria-wrong (Recommended)", with the scope answer "Each project's own ways (Recommended)" (decisions/P-005/stop-9.md): the desk reads each connected project's own record forms.
+
+**This is S-018's plan review round 3.** Round 1 failed (reviews/S-018/_plan-review-round1.md, GA to GI); round 2 passed (reviews/S-018/_plan-review-round2.md, HA to HC non-blocking). The owner then answered open questions 22 to 27, all as recommended (decisions/questions/P-005-s018-open.md on main, with its section "What it means for S-018"); draft 3 writes those answers into the criteria and fixes HA to HC. A FAIL here is S-018's second failed round; a third stops the spec.
+
+## How to review
+1. **The owner's answers, as given.** Check each of 22 to 27 is written in as the answer record says, in the spec's own lettering, with the owner's words quoted verbatim, and that no part of a choice the owner did not pick survives. Check each answer's class sweep across all four projects holds on the files: 23 (ii), every failed spec-review round with no log line, and its `who` by each project's own roster (J1 (xviii)); 24 (i) and the three safe readings of (iii), each a field test; 25 (b) (ii) and (e) (i); 26 (ii), the rule for a summary round matching a kept round, a field test and not a reading of free prose, and the unmatched rounds marked "reconstructed"; 27 (ii-b), the ledger rulings, a delegate's By proxy, with the counts.
+2. **HA to HC fixed.**
+3. **The full row pass, afresh, across every project**, as round 2 was briefed (docs/briefs/P-005-S-018-critic-2.md, "How to review", items 1 to 8): every one of the card map's 98 rows against each project's forms and files at each repository's origin/main (`git -C <repo> ls-tree -r --name-only origin/main`) and what item/P-005 adds (`git -C /home/user/Service-Desk diff --name-status 6aa6ef9e origin/item/P-005`); every census form has a line that truly reads its files; the census's own gaps; the floor from S-017 round 3 (AF, AG's name part, AH, AK); rounds; "Open for S-018" items 1 to 21; must-nots. Count at origin/main; a search over both the worktree and main double-counts.
+4. **Open questions that remain** (6 to 9 and 11, and any new one): readiness, one line each.
+
+A finding is blocking if S-018 as written would misdraw or drop an event the design shows, in any project, or contradicts a ruling (the owner's answers 22 to 27 among them). Otherwise non-blocking. Name each finding with a letter pair from IA onward, with file and line, the route (the Definer, or the Chief of Staff for a question), and the fix.
+
+## Do not read
+docs/reports/, any -notes.md file, any brief other than this one and -critic-2.md, and the Definer's return.

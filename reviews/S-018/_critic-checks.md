@@ -2,6 +2,19 @@
 
 *Recorded by the Chief of Staff (session_01QBwHGLvA3CDc4eWNRUY8GQ) as `orchestrator`. The owner's start prompt for this session: "S-018 is frozen: brief the Check author to write its locked checks, the join tests included, from the frozen spec before any building; have them reviewed". Brief: docs/briefs/P-005-S-018-critic-checks.md (on main by pull request). The checks were written in three parts by three Check author sessions and reviewed in three parts by three fresh Critics side by side, each read-only, with no access to src/, docs/handover/, docs/reports/, docs/briefs/ or tests/desk/. Each Critic's return verbatim under its heading; the latest round first. At most three rounds; a third failed round goes back to the owner. A round passes only when all three parts pass.*
 
+## Round 6's finding confirmed fixed by runs, by the owner's fourth ruling (2026-12-03)
+
+*Recorded by the Chief of Staff as `orchestrator`. The owner ruled (decisions/questions/P-005-s018-checks-stop-4.md): "Confirm by runs, no review (Recommended)". No Critic reviewed this change; the confirmation below is the Chief of Staff's, by runs.*
+
+Verdict: PASS
+Outcome: C2-AR is fixed by one line and confirmed by the stand-in runs, so S-018's locked checks are accepted.
+
+- The change: commit 5191ef90 (brief 2g), tests/acceptance/S-018/d2-j17-not-recorded.test.mjs:176-179, one line out and four in. The drawn project name must be the repository name the desk records, written as `<repo>` or `<owner>/<repo>`; any other name, the plan's id, "not recorded" or null still fails.
+- The whole d2 suite run against the Check author's stand-in desk five ways: the correct desk with full names, with short names (short-project-ok), and with short names recorded and the full name drawn (short-record-long-name-ok), each 118 pass, 0 fail; short names with "not recorded" everywhere (short-project-nr), 1 fail, the T11 test; another name drawn (wrong-project-name), 1 fail, the J17 no-plan test.
+- The full set of earlier deliberate breaks (brief 2f's run, finished): every break fails at least one test; only the correct variants (summary-null-ok, session-project-long-ok, short-project-ok, trailers-git-ok) fail none.
+- With no build: the whole set's every failure says "does not exist yet"; AC46 and AC61 pass on the real records; every join of the frozen spec has a marked test.
+- With part 3's pass in round 3, part 1's in round 5 and part 2's here, every part of S-018's locked checks is accepted.
+
 ## Round 6, a line-only re-check, by the owner's third ruling — FAIL (2026-12-03)
 
 *Recorder's note: after round 5 passed, a consistent stand-in desk writing projects by their short name failed eight part 2 tests, and the owner ruled (decisions/questions/P-005-s018-checks-stop-3.md): "Fix the eight, re-check (Recommended)". One fresh Critic checked only the lines brief 2f changed, at 25a274e7. The verdict follows, the Critic's text unchanged. A failure goes back to the owner.*

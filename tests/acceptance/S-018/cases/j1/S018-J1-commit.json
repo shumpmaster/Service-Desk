@@ -1,0 +1,250 @@
+{
+ "case": "S018-J1-commit",
+ "kind": "read",
+ "now": "2026-12-03T18:00:00Z",
+ "about": "A commit an agent made (chief-of-staff, Agent-Session trailer) and one the owner made with no trailer.",
+ "spec": [
+  "S-018 J1 \"Who acted\" (lines 397-408), commit line 399",
+  "AC3",
+  "AC6",
+  "J1 awkward case, line 412"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/f63fee20f57dda6e5a4377138364c196d803550b",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/1e17757634f889a4e6031c17186d3bfe497f876f",
+   "read": "2026-12-03"
+  }
+ ],
+ "projects": [
+  {
+   "project": "shumpmaster/Service-Desk",
+   "main": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+   "files": {},
+   "commits": [
+    {
+     "sha": "f63fee20f57dda6e5a4377138364c196d803550b",
+     "node_id": "C_kwDOU1zG7toAKGY2M2ZlZTIwZjU3ZGRhNmU1YTQzNzcxMzgzNjRjMTk2ZDgwMzU1MGI",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-10-04T00:51:02Z"
+      },
+      "committer": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-10-04T00:51:02Z"
+      },
+      "message": "P-001: O3 accepted open into Define; resubmit, as the owner's proxy\n\nThe owner accepted O3 (Free-plan per-invocation limits) staying open\ninto Define, closed by a measurement there. Record that in §7 and the\nnotes, and answer the dor-fail-1 card with resubmit.\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY",
+      "tree": {
+       "sha": "dc4f6a33dc299dc3d738d1ec10e54c9a135eee36",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/dc4f6a33dc299dc3d738d1ec10e54c9a135eee36"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/f63fee20f57dda6e5a4377138364c196d803550b",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQJ/nsipb\nZ3IwOp4x9GybYq8mEoQsnJfUCBImJ0J8cGepxweP0pPYUTLSZ8Blly1rE2MLJCVVd4KhkrFZ1jPH\n3gg=\n-----END SSH SIGNATURE-----",
+       "payload": "tree dc4f6a33dc299dc3d738d1ec10e54c9a135eee36\nparent f8a41099e00898c98650a380b357bf85b0d1c464\nauthor chief-of-staff <chief-of-staff@agents.invalid> 1791075062 +0000\ncommitter chief-of-staff <chief-of-staff@agents.invalid> 1791075062 +0000\n\nP-001: O3 accepted open into Define; resubmit, as the owner's proxy\n\nThe owner accepted O3 (Free-plan per-invocation limits) staying open\ninto Define, closed by a measurement there. Record that in §7 and the\nnotes, and answer the dor-fail-1 card with resubmit.\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f63fee20f57dda6e5a4377138364c196d803550b",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/f63fee20f57dda6e5a4377138364c196d803550b",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f63fee20f57dda6e5a4377138364c196d803550b/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "f8a41099e00898c98650a380b357bf85b0d1c464",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f8a41099e00898c98650a380b357bf85b0d1c464",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/f8a41099e00898c98650a380b357bf85b0d1c464"
+      }
+     ],
+     "files": [
+      {
+       "sha": "fc574f40e1fe3714c567652262051817ec9e4f20",
+       "filename": "decisions/P-001/dor-fail-1-notes.md",
+       "status": "modified",
+       "additions": 11,
+       "deletions": 0,
+       "changes": 11,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/f63fee20f57dda6e5a4377138364c196d803550b/decisions%2FP-001%2Fdor-fail-1-notes.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/f63fee20f57dda6e5a4377138364c196d803550b/decisions%2FP-001%2Fdor-fail-1-notes.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/decisions%2FP-001%2Fdor-fail-1-notes.md?ref=f63fee20f57dda6e5a4377138364c196d803550b"
+      },
+      {
+       "sha": "76ac2824a0120e46f59312d3126d6c305d461627",
+       "filename": "decisions/P-001/dor-fail-1.md",
+       "status": "added",
+       "additions": 2,
+       "deletions": 0,
+       "changes": 2,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/f63fee20f57dda6e5a4377138364c196d803550b/decisions%2FP-001%2Fdor-fail-1.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/f63fee20f57dda6e5a4377138364c196d803550b/decisions%2FP-001%2Fdor-fail-1.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/decisions%2FP-001%2Fdor-fail-1.md?ref=f63fee20f57dda6e5a4377138364c196d803550b"
+      },
+      {
+       "sha": "d6f387f78784f1e37472874538977fdea545f5d7",
+       "filename": "docs/PROJECT.md",
+       "status": "modified",
+       "additions": 6,
+       "deletions": 3,
+       "changes": 9,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/f63fee20f57dda6e5a4377138364c196d803550b/docs%2FPROJECT.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/f63fee20f57dda6e5a4377138364c196d803550b/docs%2FPROJECT.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/docs%2FPROJECT.md?ref=f63fee20f57dda6e5a4377138364c196d803550b"
+      }
+     ]
+    },
+    {
+     "sha": "1e17757634f889a4e6031c17186d3bfe497f876f",
+     "node_id": "C_kwDOU1zG7toAKDFlMTc3NTc2MzRmODg5YTRlNjAzMWMxNzE4NmQzYmZlNDk3Zjg3NmY",
+     "commit": {
+      "author": {
+       "name": "shumpmaster",
+       "email": "redacted@invalid",
+       "date": "2026-10-08T14:04:37Z"
+      },
+      "committer": {
+       "name": "GitHub",
+       "email": "noreply@github.com",
+       "date": "2026-10-08T14:04:37Z"
+      },
+      "message": "Create reviewer.md",
+      "tree": {
+       "sha": "cf87c2e1cb7f51c76d68b341f9ee4c05159ac3b3",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/cf87c2e1cb7f51c76d68b341f9ee4c05159ac3b3"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/1e17757634f889a4e6031c17186d3bfe497f876f",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJqx6L2CRC1aQ7uu5UhlAAAqBUQAExzSzRoEBGlXwRy/GPdJ4WO\nTciX1/QTNJN+B5ZfTtOhqQhRMHBgjfEUxeIJswZk8dResJuCdiVoNuCiHD1tq0WS\nQoMqb1cS7jRD/85b4O9Lt2jaRJjmtMDgA3p3HGPS7uhQHFLdk34KFObFzcB1bhsF\njsTZSEOotc+FgI58BU2HSfd9VKk8oUNDsq4/rOFQiqZbEWvtIeyzRHPXCzVXVYFg\nK70y0APqmnk/wCdfDWSXs6J7axgbdzxi3SKr8amAItQ2zXi9T/doWvfSwReRHMzc\n/vYQ7oHdBVc/NRY9Acvh1b4QxgXoD11DLgkbBSgmc1GnyrJTe6ZVvhKgC/kmh0ss\nZncu6rLlGoF3hRQdhySjXnqLbeza2X/HMMKJ2HuaoTcdp9b6p0+lwi1VRZyt48ni\niNzd/aL5M2x2/Kdko9MSxt0JzKKxdwVNqg2z3wY7GGaN0NAn1lctQ+lD3Gzj0jBc\nfoj7Dhi60rJ7zRxjTQDZX3zmwvbNvH4Aza3131UdB+YVtHHBAeS6Dyqc9j8Db8hT\nJdTYpKm/2cl4Q8IxIDwY/xpZTeYe8XfrIPgqnv5n9juJnFv516Pd9ozRhHi/CCv3\n+2Ix9eTnMl6PRMrebw3Ixw6xXYFFzXzEUYgm+e9CtCqYOvKKcKfuWB7XhT3lSWwl\nLR7F/E8D6ZRqFaCHTkwL\n=Oj7D\n-----END PGP SIGNATURE-----\n",
+       "payload": "tree cf87c2e1cb7f51c76d68b341f9ee4c05159ac3b3\nparent 6206ebd91b7a672b51878c9fba9b0889237d8fdc\nauthor shumpmaster <redacted@invalid> 1791468277 +0000\ncommitter GitHub <noreply@github.com> 1791468277 +0000\n\nCreate reviewer.md",
+       "verified_at": "2026-10-08T14:04:39Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/1e17757634f889a4e6031c17186d3bfe497f876f",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/1e17757634f889a4e6031c17186d3bfe497f876f",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/1e17757634f889a4e6031c17186d3bfe497f876f/comments",
+     "author": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "committer": {
+      "login": "web-flow",
+      "id": 19864447,
+      "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/web-flow",
+      "html_url": "https://github.com/web-flow",
+      "followers_url": "https://api.github.com/users/web-flow/followers",
+      "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+      "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+      "organizations_url": "https://api.github.com/users/web-flow/orgs",
+      "repos_url": "https://api.github.com/users/web-flow/repos",
+      "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/web-flow/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "6206ebd91b7a672b51878c9fba9b0889237d8fdc",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/6206ebd91b7a672b51878c9fba9b0889237d8fdc",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/6206ebd91b7a672b51878c9fba9b0889237d8fdc"
+      }
+     ],
+     "files": [
+      {
+       "sha": "6a50b6e0edfec48d5059d8ffeaaf79e59cdbc7f7",
+       "filename": "reviews/44/reviewer.md",
+       "status": "added",
+       "additions": 17,
+       "deletions": 0,
+       "changes": 17,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/1e17757634f889a4e6031c17186d3bfe497f876f/reviews%2F44%2Freviewer.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/1e17757634f889a4e6031c17186d3bfe497f876f/reviews%2F44%2Freviewer.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2F44%2Freviewer.md?ref=1e17757634f889a4e6031c17186d3bfe497f876f"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "expect": [
+  {
+   "match": {
+    "kind": "commit",
+    "source_has": "/commit/f63fee20"
+   },
+   "count": 1,
+   "why": "line 399: `who` its author; `writer` `agent <role>` where it carries an Agent-Session trailer; line 412: a time ending Z has offset_known true",
+   "fields": {
+    "who": {
+     "role": "chief-of-staff"
+    },
+    "writer": "agent chief-of-staff",
+    "offset_known": true,
+    "occurred_at": {
+     "instant": "commit:f63fee20:author"
+    },
+    "reconstructed": false
+   }
+  },
+  {
+   "match": {
+    "kind": "commit",
+    "source_has": "/commit/1e177576"
+   },
+   "count": 1,
+   "why": "line 399: a commit whose author is the owner's login with no trailer is the owner's, writer `not recorded`; AC3",
+   "fields": {
+    "who": "@owner",
+    "writer": "not recorded",
+    "offset_known": true
+   }
+  }
+ ]
+}

@@ -1,0 +1,187 @@
+{
+ "case": "S018-J16-no-end",
+ "kind": "read",
+ "now": "2026-12-03T18:00:00Z",
+ "about": "A session whose lines hold a start line and no end line.",
+ "spec": [
+  "S-018 J16 (line 433)",
+  "AC49",
+  "AC51"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "sessions/chief-of-staff/session_01QBwHGJtoNqbcm5CHZ4r84S.jsonl",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/f4800c2720d87f519b3e7beefd3c4f33db901117",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/885dd9e369bca2f9880c809abf32098b9f5d56d2",
+   "read": "2026-12-03"
+  }
+ ],
+ "projects": [
+  {
+   "project": "shumpmaster/Service-Desk",
+   "main": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+   "files": {
+    "sessions/chief-of-staff/session_01QBwHGJtoNqbcm5CHZ4r84S.jsonl": "{\"event\": \"start\", \"session\": \"session_01QBwHGJtoNqbcm5CHZ4r84S\", \"time\": \"2026-11-03T00:45:00Z\", \"doing\": \"Continuing the desk's new Discovery: watching the research runs and filing the question of where the plan lives, checked by the Critic before it goes to the owner\"}\n{\"event\": \"helper\", \"session\": \"session_01QBwHGJtoNqbcm5CHZ4r84S\", \"role\": \"critic\", \"started\": \"2026-11-03T00:48:00Z\", \"ended\": \"2026-11-03T00:52:00Z\", \"reported\": {\"tokens\": 78546, \"tool_uses\": 53, \"duration_ms\": 233445}}\n{\"event\": \"helper\", \"session\": \"session_01QBwHGJtoNqbcm5CHZ4r84S\", \"role\": \"critic\", \"started\": \"2026-11-03T00:56:00Z\", \"ended\": \"2026-11-03T00:57:00Z\", \"reported\": {\"tokens\": 12915, \"tool_uses\": 4, \"duration_ms\": 55489}}\n{\"event\": \"helper\", \"session\": \"session_01QBwHGJtoNqbcm5CHZ4r84S\", \"role\": \"critic\", \"started\": \"2026-11-03T00:58:00Z\", \"ended\": \"2026-11-03T01:00:00Z\", \"reported\": {\"tokens\": 4971, \"tool_uses\": 5, \"duration_ms\": 112500}}\n{\"event\": \"helper\", \"session\": \"session_01QBwHGJtoNqbcm5CHZ4r84S\", \"role\": \"survey\", \"started\": \"2026-11-03T03:00:00Z\", \"ended\": \"2026-11-03T03:05:00Z\", \"reported\": {\"tokens\": 149100, \"tool_uses\": 37, \"duration_ms\": 275109}}\n"
+   },
+   "commits": [
+    {
+     "sha": "f4800c2720d87f519b3e7beefd3c4f33db901117",
+     "node_id": "C_kwDOU1zG7toAKGY0ODAwYzI3MjBkODdmNTE5YjNlN2JlZWZkM2M0ZjMzZGI5MDExMTc",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-03T00:55:49Z"
+      },
+      "committer": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-03T00:55:49Z"
+      },
+      "message": "File the question of where the briefing work's plan lives, before the Critic's check\n\nAgent-Session: session_01QBwHGJtoNqbcm5CHZ4r84S",
+      "tree": {
+       "sha": "d41ee413b91e9df0c04266deece6facbedce99ad",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/d41ee413b91e9df0c04266deece6facbedce99ad"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/f4800c2720d87f519b3e7beefd3c4f33db901117",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQIAgxAx5\nrqIp67zAWbN0262J/E3egmVe68MgwfgQR6TOtd2cwA+QYV565Y66YUCeKztYuYgNagMgyHZGPc5k\naAU=\n-----END SSH SIGNATURE-----",
+       "payload": "tree d41ee413b91e9df0c04266deece6facbedce99ad\nparent e6dd6b822d64226fc9229fce9cbba7bae57273e2\nauthor chief-of-staff <chief-of-staff@agents.invalid> 1793667349 +0000\ncommitter chief-of-staff <chief-of-staff@agents.invalid> 1793667349 +0000\n\nFile the question of where the briefing work's plan lives, before the Critic's check\n\nAgent-Session: session_01QBwHGJtoNqbcm5CHZ4r84S\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f4800c2720d87f519b3e7beefd3c4f33db901117",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/f4800c2720d87f519b3e7beefd3c4f33db901117",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f4800c2720d87f519b3e7beefd3c4f33db901117/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "e6dd6b822d64226fc9229fce9cbba7bae57273e2",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/e6dd6b822d64226fc9229fce9cbba7bae57273e2",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/e6dd6b822d64226fc9229fce9cbba7bae57273e2"
+      }
+     ],
+     "files": [
+      {
+       "sha": "77a5b35e1660d279103e81aa6d9a45cd6177ce5e",
+       "filename": "questions/P-002-plan-place.md",
+       "status": "added",
+       "additions": 31,
+       "deletions": 0,
+       "changes": 31,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/f4800c2720d87f519b3e7beefd3c4f33db901117/questions%2FP-002-plan-place.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/f4800c2720d87f519b3e7beefd3c4f33db901117/questions%2FP-002-plan-place.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/questions%2FP-002-plan-place.md?ref=f4800c2720d87f519b3e7beefd3c4f33db901117"
+      },
+      {
+       "sha": "a2c0b24867a62f28611fbd5b5e80a26c4f3ea966",
+       "filename": "sessions/chief-of-staff/session_01QBwHGJtoNqbcm5CHZ4r84S.jsonl",
+       "status": "added",
+       "additions": 1,
+       "deletions": 0,
+       "changes": 1,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/f4800c2720d87f519b3e7beefd3c4f33db901117/sessions%2Fchief-of-staff%2Fsession_01QBwHGJtoNqbcm5CHZ4r84S.jsonl",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/f4800c2720d87f519b3e7beefd3c4f33db901117/sessions%2Fchief-of-staff%2Fsession_01QBwHGJtoNqbcm5CHZ4r84S.jsonl",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/sessions%2Fchief-of-staff%2Fsession_01QBwHGJtoNqbcm5CHZ4r84S.jsonl?ref=f4800c2720d87f519b3e7beefd3c4f33db901117"
+      }
+     ]
+    },
+    {
+     "sha": "885dd9e369bca2f9880c809abf32098b9f5d56d2",
+     "node_id": "C_kwDOU1zG7toAKDg4NWRkOWUzNjliY2EyZjk4ODBjODA5YWJmMzIwOThiOWY1ZDU2ZDI",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-03T03:15:44Z"
+      },
+      "committer": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-03T03:15:44Z"
+      },
+      "message": "Session lines: the survey helper for the tools change\n\nAgent-Session: session_01QBwHGJtoNqbcm5CHZ4r84S",
+      "tree": {
+       "sha": "b7dcf98ced0e47744326f6e3d28685ca343e49cb",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/b7dcf98ced0e47744326f6e3d28685ca343e49cb"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/885dd9e369bca2f9880c809abf32098b9f5d56d2",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQIkvn/bG\nh45igHAKFT3mB2vvzQaMMPj6Pj5EptLB0wQSceu3KM1qwYF7PiRC5uZLQRvRIK2+C/ujQOJ8nY6D\nnQk=\n-----END SSH SIGNATURE-----",
+       "payload": "tree b7dcf98ced0e47744326f6e3d28685ca343e49cb\nparent 9da85184f37957dc223c9762c49467f78616eea5\nauthor chief-of-staff <chief-of-staff@agents.invalid> 1793675744 +0000\ncommitter chief-of-staff <chief-of-staff@agents.invalid> 1793675744 +0000\n\nSession lines: the survey helper for the tools change\n\nAgent-Session: session_01QBwHGJtoNqbcm5CHZ4r84S\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/885dd9e369bca2f9880c809abf32098b9f5d56d2",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/885dd9e369bca2f9880c809abf32098b9f5d56d2",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/885dd9e369bca2f9880c809abf32098b9f5d56d2/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "9da85184f37957dc223c9762c49467f78616eea5",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/9da85184f37957dc223c9762c49467f78616eea5",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/9da85184f37957dc223c9762c49467f78616eea5"
+      }
+     ],
+     "files": [
+      {
+       "sha": "6e5d17b798e8b0e4ab3968b82ac724be21bb5e95",
+       "filename": "sessions/chief-of-staff/session_01QBwHGJtoNqbcm5CHZ4r84S.jsonl",
+       "status": "modified",
+       "additions": 1,
+       "deletions": 0,
+       "changes": 1,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/885dd9e369bca2f9880c809abf32098b9f5d56d2/sessions%2Fchief-of-staff%2Fsession_01QBwHGJtoNqbcm5CHZ4r84S.jsonl",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/885dd9e369bca2f9880c809abf32098b9f5d56d2/sessions%2Fchief-of-staff%2Fsession_01QBwHGJtoNqbcm5CHZ4r84S.jsonl",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/sessions%2Fchief-of-staff%2Fsession_01QBwHGJtoNqbcm5CHZ4r84S.jsonl?ref=885dd9e369bca2f9880c809abf32098b9f5d56d2"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "expect": [],
+ "expect_sessions": [
+  {
+   "match": {
+    "session": "session_01QBwHGJtoNqbcm5CHZ4r84S"
+   },
+   "why": "S-018 J16 (line 433)",
+   "fields": {
+    "started_at": {
+     "instant": "2026-11-03T00:45:00Z"
+    },
+    "ended_at": null
+   },
+   "note": "J16 / J1 awkward case: a session start line with no end line: the session is at work (AC49); `ended_at` null"
+  }
+ ]
+}

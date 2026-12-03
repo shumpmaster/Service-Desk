@@ -1,0 +1,177 @@
+// AC1 to AC8 — the event record (specs/S-018.md lines 141-149; D1; M6, M7), on the code.
+// Run on every "read" case of part 1 (cases/j1, cases/j2, cases/j16, cases/ac8: real records, each
+// naming its source). What a screen draws (icons, StatusMark's tags, PlainTitle's clock, RolledUp,
+// the key, RecordReader) is judged by the Design reviewer and the Reviewer from
+// checks/S-018/review-rubric.md (R1 to R8), not here.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { loadCases, readEvents, expectErrors, sourceOk, sourcePath, NR, ELEVEN, KINDS, STATES, KEPT, isOwner } from './s018-lib.mjs';
+
+const all = ['j1', 'j2', 'j16', 'ac8'].flatMap((s) => loadCases(s));
+const byId = new Map(all.map((c) => [c.data.case, c.data]));
+const eventsOf = (c) => readEvents(c);
+function each(fn) {
+  const errs = [];
+  for (const { file, data } of all) {
+    const ev = eventsOf(data);
+    for (const e of ev) { const m = fn(e, data, ev); if (m) errs.push(`${file} ${e.id}: ${m}`); }
+  }
+  return errs;
+}
+
+// AC1 (line 142): every field comes from a record, the event names that record, and a field no record
+// holds reads "not recorded", never a guess.
+test('AC1: each event names a record of its read (a GitHub URL of its project, or a path@sha of a file it was handed)', () => {
+  const errs = each((e, c) => {
+    if (!sourceOk(e.source)) return `source ${JSON.stringify(e.source)} is neither a GitHub URL nor path@sha`;
+    const proj = c.projects.find((p) => p.project === e.project || p.project.endsWith('/' + e.project) || e.project.endsWith('/' + p.project.split('/').pop()));
+    if (!proj) return `project ${JSON.stringify(e.project)} is none of the case's (${c.projects.map((p) => p.project)})`;
+    const sp = sourcePath(e.source);
+    if (sp !== null && !(sp in proj.files)) return `source ${e.source} names a path the read did not get`;
+    if (sp === null && !e.source.toLowerCase().includes(proj.project.split('/').pop().toLowerCase())) return `source ${e.source} is not a URL in ${proj.project}`;
+    return null;
+  });
+  assert.deepEqual(errs, []);
+});
+
+test('AC1: no field is filled with a guess: plain_title and outcome are "not recorded" while no batch 1 record for T11 exists (none in any case)', () => {
+  const errs = each((e) => (e.plain_title !== NR || e.outcome !== NR) ? `plain_title ${JSON.stringify(e.plain_title)}, outcome ${JSON.stringify(e.outcome)}` : null);
+  assert.deepEqual(errs, []);
+});
+
+test('AC1: kind, state, who, time, project and piece of work are each a value or the words "not recorded", never empty', () => {
+  const errs = each((e) => {
+    for (const f of ['kind', 'state', 'who', 'project', 'piece', 'occurred_at', 'recorded_at']) {
+      if (typeof e[f] !== 'string' || e[f].trim() === '' || /^(unknown|none|n\/a|null|undefined|-)$/i.test(e[f]) && !(f === 'state' && e[f] === 'unknown')) return `${f} is ${JSON.stringify(e[f])}`;
+    }
+    return null;
+  });
+  assert.deepEqual(errs, []);
+});
+
+// AC2 (line 143): reconstructed only with the records that support it.
+test('AC2: an event marked reconstructed lists the records that support it; each is a record\'s address', () => {
+  const errs = each((e) => {
+    if (e.reconstructed && e.supported_by.length === 0) return 'reconstructed with no supporting record';
+    const bad = e.supported_by.filter((s) => !sourceOk(s));
+    return bad.length ? `supported_by holds ${JSON.stringify(bad)}, not GitHub URLs or path@sha` : null;
+  });
+  assert.deepEqual(errs, []);
+});
+
+test('AC2: a step no record states but others support is shown only as reconstructed (a branch seen through its commits; a pull request\'s, check\'s or merge\'s agent named only by a commit)', () => {
+  const pick = (id, match) => {
+    const c = byId.get(id);
+    assert.ok(c, `case ${id} missing`);
+    return expectErrors({ ...c, expect: c.expect.filter((x) => x.fields && x.fields.reconstructed === true && (!match || JSON.stringify(x.match).includes(match))) }, eventsOf(c));
+  };
+  const errs = ['S018-J1-branch', 'S018-J1-pull-agent', 'S018-J1-check', 'S018-J1-merge-agent-commit'].flatMap((id) => pick(id));
+  assert.deepEqual(errs, []);
+});
+
+// AC3 (line 144): who wrote the record, beside who acted.
+test('AC3: who wrote each record is one of the three writers or "not recorded", and an owner\'s commit shows the owner as who acted and "not recorded" as its writer', () => {
+  const c = byId.get('S018-J1-commit');
+  const owner = eventsOf(c).filter((e) => e.kind === 'commit' && e.source.includes('1e177576'));
+  assert.equal(owner.length, 1, 'the owner\'s commit 1e177576 is not one commit event');
+  assert.ok(isOwner(owner[0].who), `who ${owner[0].who}`);
+  assert.equal(owner[0].writer, NR);
+  const agent = eventsOf(c).filter((e) => e.kind === 'commit' && e.source.includes('f63fee20'));
+  assert.equal(agent.length, 1);
+  assert.equal(agent[0].writer, 'agent chief-of-staff', 'an agent\'s own record is shown as the agent\'s, never in GitHub\'s or the scheduler\'s style');
+});
+
+test('AC3: on a decision record, who acted is who decided (today the owner, Yours), its writer the Chief of Staff where it committed it; a gate is never By proxy', () => {
+  for (const id of ['S018-J1-decision-dor-fail', 'S018-J1-gate-view', 'S018-J1-ml-gate-question']) {
+    const c = byId.get(id);
+    const ev = eventsOf(c).filter((e) => e.kind === 'gate' || e.kind === 'decision');
+    assert.ok(ev.length >= 1, `${id}: no gate or decision event`);
+    for (const e of ev) {
+      assert.ok(isOwner(e.who), `${id} ${e.id}: who ${e.who}`);
+      assert.equal(e.on_behalf_of, null, `${id} ${e.id}: on_behalf_of ${e.on_behalf_of}`);
+    }
+  }
+  const d = eventsOf(byId.get('S018-J1-decision-dor-fail')).find((e) => e.kind === 'decision');
+  assert.equal(d.writer, 'agent chief-of-staff');
+});
+
+// AC4 (line 145): the key's eleven kinds, the two session items, and `other` with its own name.
+test('AC4: every kind is one of the eleven, the two session items or `other` (with the record\'s own name); the cases draw each of the eleven and both session items', () => {
+  const seen = new Set();
+  const errs = each((e) => { seen.add(e.kind); return KINDS.includes(e.kind) ? null : `kind ${e.kind}`; });
+  assert.deepEqual(errs, []);
+  const missing = [...ELEVEN, 'session start', 'handover'].filter((k) => !seen.has(k));
+  assert.deepEqual(missing, [], `kinds no case drew: ${missing.join(', ')}`);
+});
+
+// AC5 (line 146): state from J2's closed set; `other` with the record's word; `unknown` for none.
+test('AC5: each state is in J2\'s closed set and carries its word; `other` keeps the record\'s own word', () => {
+  const errs = each((e) => {
+    if (!STATES.includes(e.state)) return `state ${e.state}`;
+    if (!e.state_word) return 'no state_word';
+    return null;
+  });
+  assert.deepEqual(errs, []);
+  const c = byId.get('S018-J2-run-skipped');
+  const ev = eventsOf(c).filter((e) => e.kind === 'check');
+  assert.equal(ev.length, 1);
+  assert.equal(ev[0].state, 'other');
+  assert.match(ev[0].state_word, /skipped/i, 'other shows the record\'s own word');
+});
+
+test('AC5: a record that holds no state shows `unknown` (a gate view, which holds no Verdict line)', () => {
+  const ev = eventsOf(byId.get('S018-J1-gate-view')).filter((e) => e.source.startsWith('reviews/P-003/_launch-gate-1-critic.md'));
+  assert.equal(ev.length, 1);
+  assert.equal(ev[0].state, 'unknown');
+});
+
+// AC6 (line 147): when it happened, else when recorded; a time's offset never assumed.
+test('AC6: offset_known is false exactly for a time written -00:00; a time ending Z (as GitHub gives every commit time) has a known offset', () => {
+  const errs = each((e) => {
+    const ts = [e.occurred_at, e.recorded_at].filter((t) => t !== NR);
+    if (!ts.length) return null;
+    const unknown = ts.some((t) => t.endsWith('-00:00'));
+    return e.offset_known === !unknown ? null : `offset_known ${e.offset_known} for ${ts.join(', ')}`;
+  });
+  assert.deepEqual(errs, []);
+});
+
+test('AC6: a commit shows when it happened (its author time), not when it was recorded', () => {
+  const c = byId.get('S018-J1-commit');
+  const errs = expectErrors({ ...c, expect: c.expect.filter((x) => x.fields && x.fields.occurred_at) }, eventsOf(c));
+  assert.deepEqual(errs, []);
+});
+
+test('AC6: an event that has only a recorded time leaves occurred_at "not recorded" rather than copying it (a pull request\'s verdict file: "recorded at")', () => {
+  const ev = eventsOf(byId.get('S018-J1-review-pr')).filter((e) => e.kind === 'review');
+  assert.ok(ev.length >= 2);
+  for (const e of ev) {
+    assert.notEqual(e.recorded_at, NR, `${e.id}: an agent's verdict's time is its adding commit's, recorded_at (J1 line 267)`);
+    assert.equal(e.occurred_at, NR, `${e.id}: occurred_at ${e.occurred_at}: for an agent's verdict the commit time is when it was recorded, not when it was given`);
+  }
+});
+
+// AC7 (line 148): kept, no longer kept, from a kept copy.
+test('AC7: until the owner approves the records change that writes copies, no event is "from a kept copy"; objects the read got are "kept"', () => {
+  const errs = each((e) => {
+    if (!KEPT.includes(e.kept)) return `kept ${e.kept}`;
+    if (e.kept === 'from a kept copy') return 'from a kept copy, though no case holds a copy';
+    if (e.kept !== 'kept') return `kept ${e.kept}, though every case\'s object was got`;
+    return null;
+  });
+  assert.deepEqual(errs, []);
+});
+
+// AC8 (line 149): waiting on the owner never failed or stalled; stalled after more than 2 hours.
+test('AC8: a step that waits on the owner is never failed, stalled or late', () => {
+  const errs = each((e) => (e.waits_on_owner && (['failed', 'stalled'].includes(e.state) || /fail|stall|late/i.test(e.state_word)))
+    ? `waits on the owner but shows ${e.state} / ${e.state_word}` : null);
+  assert.deepEqual(errs, []);
+});
+
+for (const { file, data } of loadCases('ac8')) {
+  test(`AC8 ${data.case}: ${data.about}`, () => {
+    const errs = expectErrors(data, eventsOf(data));
+    assert.deepEqual(errs, [], `${file}:\n  ${errs.join('\n  ')}`);
+  });
+}

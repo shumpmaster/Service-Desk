@@ -1,0 +1,689 @@
+{
+ "case": "S018-J1-ruling-names",
+ "kind": "read",
+ "now": "2026-12-03T18:00:00Z",
+ "about": "Answer records told by their names: plural `gates` (both projects), a third-fail and a memo stop, a second question on one launch gate, and a gate's terms with `Milestone: Design-6`.",
+ "spec": [
+  "J1 (xii), line 270",
+  "J1 (xix), line 277",
+  "Who decided (c)"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "decisions/questions/P-001-glance-waits-gates.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/0442765a30c264bea359a860ee946aa2f680905f",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "decisions/questions/P-003-S-009-third-fail.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/8060dd5c1dba8529ffa974a3889063e2151e7f93",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "decisions/questions/P-001-m3c-launch-gate-2.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/f814f36b22fd790a18fe7b777251ac58bb774c82",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Model-Lab",
+   "path": "decisions/questions/P-002-trial-gates.md",
+   "commit": "32f1010910ca0bc3cf60c6689f8770c50a0ae2b6"
+  },
+  {
+   "repo": "shumpmaster/Model-Lab",
+   "object": "GET /repos/shumpmaster/Model-Lab/commits/752cd77d1d2d1c2b4b5f47cc3f4f834e7d7b60a9",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Model-Lab",
+   "path": "decisions/questions/P-002-q017-memo-stop.md",
+   "commit": "32f1010910ca0bc3cf60c6689f8770c50a0ae2b6"
+  },
+  {
+   "repo": "shumpmaster/Model-Lab",
+   "object": "GET /repos/shumpmaster/Model-Lab/commits/fe18ab4559b1589aecfe1ec820bc2ce06139781e",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Model-Lab",
+   "path": "decisions/questions/P-001-build-gate-terms.md",
+   "commit": "32f1010910ca0bc3cf60c6689f8770c50a0ae2b6"
+  },
+  {
+   "repo": "shumpmaster/Model-Lab",
+   "object": "GET /repos/shumpmaster/Model-Lab/commits/a28690ca0583819351bdf8c47c73950d29c9b54f",
+   "read": "2026-12-03"
+  }
+ ],
+ "projects": [
+  {
+   "project": "shumpmaster/Service-Desk",
+   "main": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+   "files": {
+    "decisions/questions/P-001-glance-waits-gates.md": "Ruling: B\n\nQuestion: questions/P-001-glance-waits-gates.md\nMilestone: M3E\n\nQuestion, as put: How should a project page list two gate cards waiting at the same gate?\nOptions, as put:\n  A. As built — each card keeps its own name, in board order, with the cut unchanged; the second card's distinguishing part is often only visible after a tap.\n  B. Name a gate's cards once — the gate's name once, then each item or case: \"the Launch gate for P-004 and P-005\", or \"the Launch gate for P-004, cases 1 and 2\", in the place of the first card; the line gets shorter, so both usually show and earlier items stay visible; the cut, order and count are unchanged, though the line then holds fewer names than its count. Built in G5.\n  C. Gate cards first — both are more likely to show, but the line no longer follows the board's order and other items move further past the cut. Built in G5.\n  D. Cut at three lines instead of two — more shows, but the line takes another line on every page with many waits. Built in G5.\n",
+    "decisions/questions/P-003-S-009-third-fail.md": "Ruling: A — one more round: the Definer fixes the third plan review's findings, a fresh Critic reads S-009 cold; on a PASS the criteria question follows, and a fourth failure comes back to the owner with no further round\nProxy: done at the owner's request (the owner answered the Chief of Staff in session session_01QBwHGJGmgrBkfU9PjLST43 on 2026-11-13, verbatim: \"A: one more round (Recommended)\")\n\nQuestion: questions/P-003-S-009-third-fail.md (filed in #416, removed here)\nMilestone: M4\n\nQuestion, as put: The card fix's new spec failed its third review; may it have one more short round?\nOptions, as put: A: one more round; B: re-plan first; C: stop the card fix for now.\nRecommendation, as put: A.\n\nHow it was answered: in the Chief of Staff's session (session_01QBwHGJGmgrBkfU9PjLST43), on 2026-11-13 at about 14:08 UTC, by the question tool, after that session's worker restarted and while #416 was open. #416 was merged by the owner at 14:09:19Z, so the question reached the default branch then. The answer is recorded here, as docs/handoff/2026-11-13-chief-of-staff-p002-46.md quotes it, by the next Chief of Staff session (session_01QBwHGJGYoFwkxVunu5XDbF), at the owner's instruction in its start prompt. An R3 question never defaults, so this is an answer.\n\n## The owner's words, verbatim\n\"A: one more round (Recommended)\"\n\n## How it is carried out\n- The Definer revises S-009 once, on build/definer/S-009, for the third plan review's findings B1 and B2 and its notes N1 to N3, and updates the code reading's citations to reviews/S-009/_src-reading.md.\n- A fresh Critic reads the revised spec cold, as plan review round 4.\n- On a PASS, the criteria question (questions/P-003-S-009-criteria.md, plan step 4) is filed in a pull request of its own.\n- On a FAIL, the build comes back to the owner with no further round.\n- No code changes before the owner approves S-009's criteria.\n",
+    "decisions/questions/P-001-m3c-launch-gate-2.md": "Ruling: B\n\nQuestion: questions/P-001-m3c-launch-gate-2.md\nMilestone: M3C\nSupersedes: decisions/questions/P-001-m3c-launch-gate.md (answered A on a question that was not fairly put)\n\nQuestion, as put: Go live on needs-you before the Launch gate, or hold the gate first? (asked again, corrected)\nOptions, as put:\n  A. Go live now, the gate later — the desk goes live at M3C as the spec has planned since 6 October. This departs from the model, so the Chief of Staff records it as a ledger exception, like the one for building outside the pipeline. Service-Desk stays on its own desk until its Launch gate.\n  B. Hold the Launch gate first — the Chief of Staff completes the handover package, the launch review runs and the Critic checks the gate's case, then you rule the gate; proceeding is the go-live and the graduation together, and launch day follows. About a day more (an estimate). Service-Desk then shows as Graduated; M3F comes back as new work either way.\n\nHow it was answered: the question was filed on the push branch (7048f5f) and put to the owner as a prompt in the Chief of Staff's session (session_017seyaGqUxAff6E8dKWHDCR) on 2026-10-30, worded for the chat as \"Launch gate, asked again because my first version was wrong. M3F (sprint pieces counted) isn't affected either way: you already ruled it's separate work that can't hold up launch. And option A departs from your operating model, where going live and graduating happen together at the Launch gate. Go live before the gate, or hold the gate first?\"; the owner chose \"Hold the gate first (Recommended)\", which maps to option B. Recorded by the Chief of Staff, word for word, as AGENTS.md §5 has a ruling asked in a session recorded.\n"
+   },
+   "commits": [
+    {
+     "sha": "0442765a30c264bea359a860ee946aa2f680905f",
+     "node_id": "C_kwDOU1zG7toAKDA0NDI3NjVhMzBjMjY0YmVhMzU5YTg2MGVlOTQ2YWEyZjY4MDkwNWY",
+     "commit": {
+      "author": {
+       "name": "shumpmaster",
+       "email": "redacted@invalid",
+       "date": "2026-10-25T03:22:18Z"
+      },
+      "committer": {
+       "name": "GitHub",
+       "email": "noreply@github.com",
+       "date": "2026-10-25T03:22:18Z"
+      },
+      "message": "Create P-001-glance-waits-gates.md",
+      "tree": {
+       "sha": "d4ce5d4c853203f7b4c8c2e796965531b2580c26",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/d4ce5d4c853203f7b4c8c2e796965531b2580c26"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/0442765a30c264bea359a860ee946aa2f680905f",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJq3XXqCRC1aQ7uu5UhlAAAzqsQAB2F39NY/8MJyigsTfEvO9+q\nxQKIl8P/IdWG8rD+srgQfW5NitYJnHtpPMqYUW6gHl0zuOKbD/byqH8yohYmNf20\nLdM6WEEnHrRlSchV8Wwoqv7TciMBammI1I5C0iwMLGn9yv9JLj75pf0plFP9nINI\nwN5W6v4ChjVW3YG9kS0fZaueqN8hrkOf51zUqRSP0o6l+rmmhT645A3QWyH0tcen\ni+bNZ8+sFNhEp3SxCs1yDaDVALzOYcrWlvv+EBxlSdkPkHXfkbo+8ebyTTrDBgXz\n7PWf1OjXq524b9sbiYWJ8J4CRq3q++Cf05xA5aPoyEoQSMa4hx7G153SKZqHzMGT\nCpGqhrMYLDOMAb/TLUueeLqRA3+rPu4mH59JL//308Fqni+d2uXVMnvSdNGa7m+f\nny5ym3ZETe9kDRyRyUYFL6TefOLeWJkzHWjrMrvsJBqWmQgHWO3LOxLiJgMiWsoC\nkZNu0CtHNbHcSGCRcdtLnMlhu/YvDQClbz/e6rgb3OPSIsakh9cKZ4RDNpOwhvyw\nmhWDSu9g4+ClpMALsIejtEalD1N851GiABfE6F/6uWFY+fci9B7XmjtFGUCB0/qF\n7mjMeERCav5upW8j3itQ1ft1YdcAyrbscIk1GGayCNbc+In+FVXLfA8ZrPymiQup\nkdPbQe4BIRrjEDTGs+ak\n=dkQR\n-----END PGP SIGNATURE-----\n",
+       "payload": "tree d4ce5d4c853203f7b4c8c2e796965531b2580c26\nparent 2caf508570d853954db02ee4dd02977569120ce0\nauthor shumpmaster <redacted@invalid> 1792898538 -0500\ncommitter GitHub <noreply@github.com> 1792898538 -0500\n\nCreate P-001-glance-waits-gates.md",
+       "verified_at": "2026-10-25T03:22:19Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/0442765a30c264bea359a860ee946aa2f680905f",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/0442765a30c264bea359a860ee946aa2f680905f",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/0442765a30c264bea359a860ee946aa2f680905f/comments",
+     "author": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "committer": {
+      "login": "web-flow",
+      "id": 19864447,
+      "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/web-flow",
+      "html_url": "https://github.com/web-flow",
+      "followers_url": "https://api.github.com/users/web-flow/followers",
+      "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+      "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+      "organizations_url": "https://api.github.com/users/web-flow/orgs",
+      "repos_url": "https://api.github.com/users/web-flow/repos",
+      "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/web-flow/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "2caf508570d853954db02ee4dd02977569120ce0",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/2caf508570d853954db02ee4dd02977569120ce0",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/2caf508570d853954db02ee4dd02977569120ce0"
+      }
+     ],
+     "files": [
+      {
+       "sha": "7f02d018d07ba685bd0bea7676d97568960bc990",
+       "filename": "decisions/questions/P-001-glance-waits-gates.md",
+       "status": "added",
+       "additions": 11,
+       "deletions": 0,
+       "changes": 11,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/0442765a30c264bea359a860ee946aa2f680905f/decisions%2Fquestions%2FP-001-glance-waits-gates.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/0442765a30c264bea359a860ee946aa2f680905f/decisions%2Fquestions%2FP-001-glance-waits-gates.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/decisions%2Fquestions%2FP-001-glance-waits-gates.md?ref=0442765a30c264bea359a860ee946aa2f680905f"
+      }
+     ]
+    },
+    {
+     "sha": "8060dd5c1dba8529ffa974a3889063e2151e7f93",
+     "node_id": "C_kwDOU1zG7toAKDgwNjBkZDVjMWRiYTg1MjlmZmE5NzRhMzg4OTA2M2UyMTUxZTdmOTM",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-13T14:14:48Z"
+      },
+      "committer": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-13T14:14:48Z"
+      },
+      "message": "Your answer on the card fix's third failure: A, one more round; the question removed, and this session's start line\n\nAgent-Session: session_01QBwHGJGYoFwkxVunu5XDbF",
+      "tree": {
+       "sha": "9f618779ceaa50ef8fd564ee954edd9a0491847f",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/9f618779ceaa50ef8fd564ee954edd9a0491847f"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/8060dd5c1dba8529ffa974a3889063e2151e7f93",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQOmfP6Mc\ngioq4nrVTupB1lEJiQqJLuEGoA/utbBVy0OUj/u7CF0yWBgnFha00fyCi5alaQWEHg21ncA/x0CM\n2Qg=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 9f618779ceaa50ef8fd564ee954edd9a0491847f\nparent 763f2a6f51302c122f25af17cd4ebe1fb2f496fe\nauthor chief-of-staff <chief-of-staff@agents.invalid> 1794579288 +0000\ncommitter chief-of-staff <chief-of-staff@agents.invalid> 1794579288 +0000\n\nYour answer on the card fix's third failure: A, one more round; the question removed, and this session's start line\n\nAgent-Session: session_01QBwHGJGYoFwkxVunu5XDbF\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/8060dd5c1dba8529ffa974a3889063e2151e7f93",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/8060dd5c1dba8529ffa974a3889063e2151e7f93",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/8060dd5c1dba8529ffa974a3889063e2151e7f93/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "763f2a6f51302c122f25af17cd4ebe1fb2f496fe",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/763f2a6f51302c122f25af17cd4ebe1fb2f496fe",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/763f2a6f51302c122f25af17cd4ebe1fb2f496fe"
+      }
+     ],
+     "files": [
+      {
+       "sha": "cbf9f7bf13da0631cf42bdf536f3c3b70dbe9747",
+       "filename": "decisions/questions/P-003-S-009-third-fail.md",
+       "status": "added",
+       "additions": 21,
+       "deletions": 0,
+       "changes": 21,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/8060dd5c1dba8529ffa974a3889063e2151e7f93/decisions%2Fquestions%2FP-003-S-009-third-fail.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/8060dd5c1dba8529ffa974a3889063e2151e7f93/decisions%2Fquestions%2FP-003-S-009-third-fail.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/decisions%2Fquestions%2FP-003-S-009-third-fail.md?ref=8060dd5c1dba8529ffa974a3889063e2151e7f93"
+      },
+      {
+       "sha": "52e00b6950d420b736b403469ecf777b16c78d0b",
+       "filename": "questions/P-003-S-009-third-fail.md",
+       "status": "removed",
+       "additions": 0,
+       "deletions": 20,
+       "changes": 20,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/763f2a6f51302c122f25af17cd4ebe1fb2f496fe/questions%2FP-003-S-009-third-fail.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/763f2a6f51302c122f25af17cd4ebe1fb2f496fe/questions%2FP-003-S-009-third-fail.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/questions%2FP-003-S-009-third-fail.md?ref=763f2a6f51302c122f25af17cd4ebe1fb2f496fe"
+      },
+      {
+       "sha": "e1cdc820909768225493e6a526d7993cec104f51",
+       "filename": "sessions/chief-of-staff/session_01QBwHGJGYoFwkxVunu5XDbF.jsonl",
+       "status": "added",
+       "additions": 1,
+       "deletions": 0,
+       "changes": 1,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/8060dd5c1dba8529ffa974a3889063e2151e7f93/sessions%2Fchief-of-staff%2Fsession_01QBwHGJGYoFwkxVunu5XDbF.jsonl",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/8060dd5c1dba8529ffa974a3889063e2151e7f93/sessions%2Fchief-of-staff%2Fsession_01QBwHGJGYoFwkxVunu5XDbF.jsonl",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/sessions%2Fchief-of-staff%2Fsession_01QBwHGJGYoFwkxVunu5XDbF.jsonl?ref=8060dd5c1dba8529ffa974a3889063e2151e7f93"
+      }
+     ]
+    },
+    {
+     "sha": "f814f36b22fd790a18fe7b777251ac58bb774c82",
+     "node_id": "C_kwDOU1zG7toAKGY4MTRmMzZiMjJmZDc5MGExOGZlN2I3NzcyNTFhYzU4YmI3NzRjODI",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-10-30T15:55:12Z"
+      },
+      "committer": {
+       "name": "Claude",
+       "email": "noreply@anthropic.com",
+       "date": "2026-10-30T15:55:12Z"
+      },
+      "message": "Record the owner's answer, asked again: hold the Launch gate first, going live with graduation (B)\n\nAgent-Session: session_017seyaGqUxAff6E8dKWHDCR",
+      "tree": {
+       "sha": "517e3d15ef294e8cbd313ebb079790f1e33f07b3",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/517e3d15ef294e8cbd313ebb079790f1e33f07b3"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/f814f36b22fd790a18fe7b777251ac58bb774c82",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQH1e4VtE\nroyT30SrywvvuEtm5i2mZMC/9VDXCa94J03uwev7YgxD/gi0iUYtXIzxoGBKPTf2cE4BmiWkLFzL\nCAo=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 517e3d15ef294e8cbd313ebb079790f1e33f07b3\nparent 7048f5f56e9ba0d1f4212914e75c6713a04259ad\nauthor chief-of-staff <chief-of-staff@agents.invalid> 1793375712 +0000\ncommitter Claude <noreply@anthropic.com> 1793375712 +0000\n\nRecord the owner's answer, asked again: hold the Launch gate first, going live with graduation (B)\n\nAgent-Session: session_017seyaGqUxAff6E8dKWHDCR\n",
+       "verified_at": "2026-10-30T15:55:22Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f814f36b22fd790a18fe7b777251ac58bb774c82",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/f814f36b22fd790a18fe7b777251ac58bb774c82",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f814f36b22fd790a18fe7b777251ac58bb774c82/comments",
+     "author": null,
+     "committer": {
+      "login": "claude",
+      "id": 81847,
+      "node_id": "MDQ6VXNlcjgxODQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/claude",
+      "html_url": "https://github.com/claude",
+      "followers_url": "https://api.github.com/users/claude/followers",
+      "following_url": "https://api.github.com/users/claude/following{/other_user}",
+      "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+      "organizations_url": "https://api.github.com/users/claude/orgs",
+      "repos_url": "https://api.github.com/users/claude/repos",
+      "events_url": "https://api.github.com/users/claude/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/claude/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "7048f5f56e9ba0d1f4212914e75c6713a04259ad",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/7048f5f56e9ba0d1f4212914e75c6713a04259ad",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/7048f5f56e9ba0d1f4212914e75c6713a04259ad"
+      }
+     ],
+     "files": [
+      {
+       "sha": "2898df7f2e2930122407848efaeb4fcb2bfac58e",
+       "filename": "decisions/questions/P-001-m3c-launch-gate-2.md",
+       "status": "added",
+       "additions": 12,
+       "deletions": 0,
+       "changes": 12,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/f814f36b22fd790a18fe7b777251ac58bb774c82/decisions%2Fquestions%2FP-001-m3c-launch-gate-2.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/f814f36b22fd790a18fe7b777251ac58bb774c82/decisions%2Fquestions%2FP-001-m3c-launch-gate-2.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/decisions%2Fquestions%2FP-001-m3c-launch-gate-2.md?ref=f814f36b22fd790a18fe7b777251ac58bb774c82"
+      },
+      {
+       "sha": "76fd32c448206c599a0148c3bb1a6b3f50974fa0",
+       "filename": "questions/P-001-m3c-launch-gate-2.md",
+       "status": "removed",
+       "additions": 0,
+       "deletions": 19,
+       "changes": 19,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/7048f5f56e9ba0d1f4212914e75c6713a04259ad/questions%2FP-001-m3c-launch-gate-2.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/7048f5f56e9ba0d1f4212914e75c6713a04259ad/questions%2FP-001-m3c-launch-gate-2.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/questions%2FP-001-m3c-launch-gate-2.md?ref=7048f5f56e9ba0d1f4212914e75c6713a04259ad"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  },
+  {
+   "project": "shumpmaster/Model-Lab",
+   "main": "32f1010910ca0bc3cf60c6689f8770c50a0ae2b6",
+   "files": {
+    "decisions/questions/P-002-trial-gates.md": "Ruling: A — every screened method comes to the owner first on a plain-English entry card, and nothing is tried without their approval; after its trial, a results card comes to them, and they approve or reject putting the method into the operating model on any result, passed or not; nothing is dropped automatically; two looks planned per trial\nProxy: done at the owner's request: the owner answered in session_01QBwHGKirN166RhxQTHuAt9 on 2026-11-11, and the Chief of Staff records the answer in their exact words (D-066)\nQuestion: questions/P-002-trial-gates.md\nMilestone: Discovery-2\n\nAsked: 2026-11-11, in the Chief of Staff's session session_01QBwHGKirN166RhxQTHuAt9, by the session's question tool, from questions/P-002-trial-gates.md (filed in PR #91; Critic: reviews/P-002-trial-gates/critic.md, PASS at round 3). Part of a value target: the owner's own answer, never a default. Reversible: a method comes out of the model by a model change, which the owner rules.\n\n## The owner's words, verbatim\n\"I decide every result (Recommended)\"\n\n## What was put\nThe question as put in the session, verbatim, with its three options, is in intake/P-002-owner-trial-gates-answer-2026-11-11.md.\n\n## How it is carried out\n- The design is written into docs/projects/P-002.md section 6, with V1.\n- Adopting a method whose trial did not pass goes against \"Killed, not tuned\" (Personal-Org-Operating-Model docs/archive/OPERATING_MODEL_v2.5.1.md, principle 4); it is recorded for the operating model as a proposal at the end of the cycle, with the lighter evidence standard of decisions/questions/P-002-value-target.md, part 4.\n- Every results card says plainly when a method was not passed and why, including when its work did worse, with the Critic's view, so the owner rules with that in front of them.\n- A method the owner approves enters the operating model through the model's own change process, which the owner also rules.\n",
+    "decisions/questions/P-002-q017-memo-stop.md": "Ruling: A — replace the Q-017 memo's one failing sentence with the counts that occur, and let one focused check confirm that change and nothing else; a failure comes back to the owner\nProxy: done at the owner's request: the owner answered in session_01QBwHGNSLmSrYQgS6BPjV8p on 2026-11-09, and the Chief of Staff records the answer in their exact words (D-066)\nQuestion: questions/P-002-q017-memo-stop.md\nMilestone: Discovery-2\n\nAsked: 2026-11-09, in the Chief of Staff's session session_01QBwHGNSLmSrYQgS6BPjV8p, by the session's question tool, from questions/P-002-q017-memo-stop.md (filed in PR #86; Critic: reviews/P-002-q017-memo-stop/critic.md, PASS at round 2). No default. Reversible.\n\n## The owner's words, verbatim\n\"Fix sentence, one check (Recommended)\"\n\n## How it is carried out\n- The Orchestrator replaces the one sentence in research/Q-017-memo.md with the counts the source check's round 3 listed, and notes the edit in the memo's recording line; nothing else in the memo changes.\n- One focused check by the Source checker confirms that change and nothing else. If it fails, it comes back to the owner.\n\n## Context\n- The memo's third source check failed on that one sentence and confirmed every figure (source: research/Q-017-source-check.md, round 3)\n",
+    "decisions/questions/P-001-build-gate-terms.md": "Ruling: as recommended — A for each of terms 1 to 7, and the plan's proposed answer for terms 8 to 11\nQuestion: questions/P-001-build-gate-terms.md\nMilestone: Design-6\n\nAsked: 2026-11-04, in the Chief of Staff's session session_01QBwHGKFFgmANWaCNGxCLZd, by the session's question tool, from questions/P-001-build-gate-terms.md (Critic: reviews/P-001-build-gate/critic.md, the cut-down card PASS at its round 2). Touches the value target (term 1) and a rule change (term 4): the owner's own ruling, never a default or a proxy. Recorded by session_01QBwHGJ9ZMyT9fK17HjfmCc from the owner's restatement in that session (\"All as recommended (A for terms 1 to 7, the plan's answer for 8 to 11)\"), which matches the asking session's handoff (docs/handoff/2026-11-04-chief-of-staff-8.md, \"Where it stands\").\n\n## The owner's words, verbatim\nThe owner chose: \"All as recommended\".\n\n## How it is carried out\n- Term 1, A: the Chief of Staff rewords V1 and M2's \"done when\" in docs/PROJECT.md to the plan's proposed texts (specs/S-001.md, \"Open questions for the owner\", 1 and 2), and restates the project document's other \"past tasks\" lines and its \"about 300 runs\" line to match; the reworded milestone line stands only once the Critic has checked it.\n- Term 2, A: the kinds are tested one kind after another (built work, then plans, then research), the plan's default.\n- Term 3, A: research is tested, last.\n- Term 4, A: the secret side's reading lists were approved by the owner's verdict and merge on pull request #44 (reviews/44/owner.md).\n- Term 5, A: the judges stay within the owner's AI plan.\n- Term 6, A: one judging session per kind, each judge a helper inside it.\n- Term 7, A: only pieces from public repositories enter, today the Service Desk and Model-Lab.\n- Term 8: no fixed time limit; each kind has review points 16 weeks after it opens and at each token checkpoint, where the owner may stop it on counts alone.\n- Term 9: the Service Desk and Model-Lab take part; the Chief of Staff records each plan's and built piece's brief, starting point and model when it is handed out, and the source check of research started in a conversation, until the brief-and-model record (M3) is built; Model-Lab's brief records gain a starting-point field.\n- Term 10: research's false-pass tolerance is the unchanged check's false passes plus one (experiments/E-003.md, \"Kept\").\n- Term 11: the owner's part per kind and the fallbacks the plan's first checks name are accepted as the plan gives them (specs/S-001.md, \"The owner's actions per option\" and \"First-use checks\").\n- The Definer settles the plan's open questions as ruled and freezes S-001 through the freeze gate's check.\n"
+   },
+   "commits": [
+    {
+     "sha": "752cd77d1d2d1c2b4b5f47cc3f4f834e7d7b60a9",
+     "node_id": "C_kwDOVfO5w9oAKDc1MmNkNzdkMWQyZDFjMmI0YjVmNDdjYzNmNGY4MzRlN2Q3YjYwYTk",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-11T02:26:06Z"
+      },
+      "committer": {
+       "name": "Claude",
+       "email": "noreply@anthropic.com",
+       "date": "2026-11-11T02:32:58Z"
+      },
+      "message": "Answer: the owner's two approvals on every screened method (A)\n\nAgent-Session: session_01QBwHGKirN166RhxQTHuAt9",
+      "tree": {
+       "sha": "75e23e68a37b8f87ff9dc3247d5cfc188630b372",
+       "url": "https://api.github.com/repos/shumpmaster/Model-Lab/git/trees/75e23e68a37b8f87ff9dc3247d5cfc188630b372"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Model-Lab/git/commits/752cd77d1d2d1c2b4b5f47cc3f4f834e7d7b60a9",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQJLt4ibU\nYwThIl2xrGXcWBtysKTQe0W/G7snQxKB2y9b5r4PjBCoLZZB0D6fVxNuUysP1en354OAdEpLyaD9\nIgI=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 75e23e68a37b8f87ff9dc3247d5cfc188630b372\nparent 3ae126873dfe814d9e74990608e76818eca7edbc\nauthor chief-of-staff <chief-of-staff@agents.invalid> 1794363966 +0000\ncommitter Claude <noreply@anthropic.com> 1794364378 +0000\n\nAnswer: the owner's two approvals on every screened method (A)\n\nAgent-Session: session_01QBwHGKirN166RhxQTHuAt9\n",
+       "verified_at": "2026-11-11T02:33:13Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Model-Lab/commits/752cd77d1d2d1c2b4b5f47cc3f4f834e7d7b60a9",
+     "html_url": "https://github.com/shumpmaster/Model-Lab/commit/752cd77d1d2d1c2b4b5f47cc3f4f834e7d7b60a9",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Model-Lab/commits/752cd77d1d2d1c2b4b5f47cc3f4f834e7d7b60a9/comments",
+     "author": null,
+     "committer": {
+      "login": "claude",
+      "id": 81847,
+      "node_id": "MDQ6VXNlcjgxODQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/claude",
+      "html_url": "https://github.com/claude",
+      "followers_url": "https://api.github.com/users/claude/followers",
+      "following_url": "https://api.github.com/users/claude/following{/other_user}",
+      "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+      "organizations_url": "https://api.github.com/users/claude/orgs",
+      "repos_url": "https://api.github.com/users/claude/repos",
+      "events_url": "https://api.github.com/users/claude/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/claude/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "3ae126873dfe814d9e74990608e76818eca7edbc",
+       "url": "https://api.github.com/repos/shumpmaster/Model-Lab/commits/3ae126873dfe814d9e74990608e76818eca7edbc",
+       "html_url": "https://github.com/shumpmaster/Model-Lab/commit/3ae126873dfe814d9e74990608e76818eca7edbc"
+      }
+     ],
+     "files": [
+      {
+       "sha": "bb06af92c6a3f9fd493c16a07c4d119f34095418",
+       "filename": "decisions/questions/P-002-trial-gates.md",
+       "status": "added",
+       "additions": 18,
+       "deletions": 0,
+       "changes": 18,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/752cd77d1d2d1c2b4b5f47cc3f4f834e7d7b60a9/decisions%2Fquestions%2FP-002-trial-gates.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/752cd77d1d2d1c2b4b5f47cc3f4f834e7d7b60a9/decisions%2Fquestions%2FP-002-trial-gates.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/decisions%2Fquestions%2FP-002-trial-gates.md?ref=752cd77d1d2d1c2b4b5f47cc3f4f834e7d7b60a9"
+      },
+      {
+       "sha": "5e7e7fa5fca2546db9ee612fb0825b609f236d96",
+       "filename": "questions/P-002-trial-gates.md",
+       "status": "removed",
+       "additions": 0,
+       "deletions": 52,
+       "changes": 52,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/3ae126873dfe814d9e74990608e76818eca7edbc/questions%2FP-002-trial-gates.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/3ae126873dfe814d9e74990608e76818eca7edbc/questions%2FP-002-trial-gates.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/questions%2FP-002-trial-gates.md?ref=3ae126873dfe814d9e74990608e76818eca7edbc"
+      }
+     ]
+    },
+    {
+     "sha": "fe18ab4559b1589aecfe1ec820bc2ce06139781e",
+     "node_id": "C_kwDOVfO5w9oAKGZlMThhYjQ1NTliMTU4OWFlY2ZlMWVjODIwYmMyY2UwNjEzOTc4MWU",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-10T03:29:36Z"
+      },
+      "committer": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-10T03:29:36Z"
+      },
+      "message": "Answer: fix the Q-017 memo's one sentence, then one focused check (A)\n\nAgent-Session: session_01QBwHGNSLmSrYQgS6BPjV8p",
+      "tree": {
+       "sha": "46a596f5fb820783a5ae536f00381c3dca0ffea4",
+       "url": "https://api.github.com/repos/shumpmaster/Model-Lab/git/trees/46a596f5fb820783a5ae536f00381c3dca0ffea4"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Model-Lab/git/commits/fe18ab4559b1589aecfe1ec820bc2ce06139781e",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQHJRRQZ2\nVDNV8Sfgiym6Odi1UCr83WCSVl3DpOBr53LxSHgA1Tx5vIMbUrh2J0IknHFBcB7wCTHv6ekjjU6L\nug4=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 46a596f5fb820783a5ae536f00381c3dca0ffea4\nparent 3c4093342419695324de2711cf427b7d3665d6fa\nauthor chief-of-staff <chief-of-staff@agents.invalid> 1794281376 +0000\ncommitter chief-of-staff <chief-of-staff@agents.invalid> 1794281376 +0000\n\nAnswer: fix the Q-017 memo's one sentence, then one focused check (A)\n\nAgent-Session: session_01QBwHGNSLmSrYQgS6BPjV8p\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Model-Lab/commits/fe18ab4559b1589aecfe1ec820bc2ce06139781e",
+     "html_url": "https://github.com/shumpmaster/Model-Lab/commit/fe18ab4559b1589aecfe1ec820bc2ce06139781e",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Model-Lab/commits/fe18ab4559b1589aecfe1ec820bc2ce06139781e/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "3c4093342419695324de2711cf427b7d3665d6fa",
+       "url": "https://api.github.com/repos/shumpmaster/Model-Lab/commits/3c4093342419695324de2711cf427b7d3665d6fa",
+       "html_url": "https://github.com/shumpmaster/Model-Lab/commit/3c4093342419695324de2711cf427b7d3665d6fa"
+      }
+     ],
+     "files": [
+      {
+       "sha": "6597c1a70905fee2dedaf7a2d9dddc249206c012",
+       "filename": "decisions/questions/P-002-q017-memo-stop.md",
+       "status": "added",
+       "additions": 16,
+       "deletions": 0,
+       "changes": 16,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/fe18ab4559b1589aecfe1ec820bc2ce06139781e/decisions%2Fquestions%2FP-002-q017-memo-stop.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/fe18ab4559b1589aecfe1ec820bc2ce06139781e/decisions%2Fquestions%2FP-002-q017-memo-stop.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/decisions%2Fquestions%2FP-002-q017-memo-stop.md?ref=fe18ab4559b1589aecfe1ec820bc2ce06139781e"
+      },
+      {
+       "sha": "a2672856d6dc948d5d909ea606fc25cf9cb2d8ba",
+       "filename": "questions/P-002-q017-memo-stop.md",
+       "status": "removed",
+       "additions": 0,
+       "deletions": 30,
+       "changes": 30,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/3c4093342419695324de2711cf427b7d3665d6fa/questions%2FP-002-q017-memo-stop.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/3c4093342419695324de2711cf427b7d3665d6fa/questions%2FP-002-q017-memo-stop.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/questions%2FP-002-q017-memo-stop.md?ref=3c4093342419695324de2711cf427b7d3665d6fa"
+      }
+     ]
+    },
+    {
+     "sha": "a28690ca0583819351bdf8c47c73950d29c9b54f",
+     "node_id": "C_kwDOVfO5w9oAKGEyODY5MGNhMDU4MzgxOTM1MWJkZjhjNDdjNzM5NTBkMjljOWI1NGY",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-04T22:20:34Z"
+      },
+      "committer": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-04T22:20:34Z"
+      },
+      "message": "The owner's Build-gate answers, verbatim: proceed at size A, and the terms as recommended; the two questions tidied away\n\nAgent-Session: session_01QBwHGJ9ZMyT9fK17HjfmCc",
+      "tree": {
+       "sha": "21fdcd977f20bbb4f104c596eafb5f2302263905",
+       "url": "https://api.github.com/repos/shumpmaster/Model-Lab/git/trees/21fdcd977f20bbb4f104c596eafb5f2302263905"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Model-Lab/git/commits/a28690ca0583819351bdf8c47c73950d29c9b54f",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQJFk7yeL\n7a9Hlq2J2HEnI977IvgTJYXoOC8hgGTAcluWGS+2wFwk1NNQnpdMdwca5ZoWzDSpdQZoZ9xmDE7G\nAww=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 21fdcd977f20bbb4f104c596eafb5f2302263905\nparent 23501308cb0220702b473d867e44a0b974e180c0\nauthor chief-of-staff <chief-of-staff@agents.invalid> 1793830834 +0000\ncommitter chief-of-staff <chief-of-staff@agents.invalid> 1793830834 +0000\n\nThe owner's Build-gate answers, verbatim: proceed at size A, and the terms as recommended; the two questions tidied away\n\nAgent-Session: session_01QBwHGJ9ZMyT9fK17HjfmCc\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Model-Lab/commits/a28690ca0583819351bdf8c47c73950d29c9b54f",
+     "html_url": "https://github.com/shumpmaster/Model-Lab/commit/a28690ca0583819351bdf8c47c73950d29c9b54f",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Model-Lab/commits/a28690ca0583819351bdf8c47c73950d29c9b54f/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "23501308cb0220702b473d867e44a0b974e180c0",
+       "url": "https://api.github.com/repos/shumpmaster/Model-Lab/commits/23501308cb0220702b473d867e44a0b974e180c0",
+       "html_url": "https://github.com/shumpmaster/Model-Lab/commit/23501308cb0220702b473d867e44a0b974e180c0"
+      }
+     ],
+     "files": [
+      {
+       "sha": "b21468154c0a6f3f1353781b314d8ceacde6bd24",
+       "filename": "decisions/questions/P-001-build-gate-terms.md",
+       "status": "added",
+       "additions": 22,
+       "deletions": 0,
+       "changes": 22,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/a28690ca0583819351bdf8c47c73950d29c9b54f/decisions%2Fquestions%2FP-001-build-gate-terms.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/a28690ca0583819351bdf8c47c73950d29c9b54f/decisions%2Fquestions%2FP-001-build-gate-terms.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/decisions%2Fquestions%2FP-001-build-gate-terms.md?ref=a28690ca0583819351bdf8c47c73950d29c9b54f"
+      },
+      {
+       "sha": "f2e7548e94d1d62721aff4f5ff7e73ae884eac6c",
+       "filename": "decisions/questions/P-001-build-gate.md",
+       "status": "added",
+       "additions": 13,
+       "deletions": 0,
+       "changes": 13,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/a28690ca0583819351bdf8c47c73950d29c9b54f/decisions%2Fquestions%2FP-001-build-gate.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/a28690ca0583819351bdf8c47c73950d29c9b54f/decisions%2Fquestions%2FP-001-build-gate.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/decisions%2Fquestions%2FP-001-build-gate.md?ref=a28690ca0583819351bdf8c47c73950d29c9b54f"
+      },
+      {
+       "sha": "ba2ec1b73dabc98cb08fa9d041d8fa13b4c17c8e",
+       "filename": "questions/P-001-build-gate-terms.md",
+       "status": "removed",
+       "additions": 0,
+       "deletions": 32,
+       "changes": 32,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/23501308cb0220702b473d867e44a0b974e180c0/questions%2FP-001-build-gate-terms.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/23501308cb0220702b473d867e44a0b974e180c0/questions%2FP-001-build-gate-terms.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/questions%2FP-001-build-gate-terms.md?ref=23501308cb0220702b473d867e44a0b974e180c0"
+      },
+      {
+       "sha": "fe5bd832c631df89e9ecefaddd7d356acc0b3105",
+       "filename": "questions/P-001-build-gate.md",
+       "status": "removed",
+       "additions": 0,
+       "deletions": 25,
+       "changes": 25,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/23501308cb0220702b473d867e44a0b974e180c0/questions%2FP-001-build-gate.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/23501308cb0220702b473d867e44a0b974e180c0/questions%2FP-001-build-gate.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/questions%2FP-001-build-gate.md?ref=23501308cb0220702b473d867e44a0b974e180c0"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "expect": [
+  {
+   "match": {
+    "source_path": "decisions/questions/P-001-glance-waits-gates.md",
+    "project": "shumpmaster/Service-Desk"
+   },
+   "count": 1,
+   "why": "J1 (xix): `-gate` must end the name; the plural is not matched: a decision event",
+   "fields": {
+    "kind": "decision"
+   }
+  },
+  {
+   "match": {
+    "source_path": "decisions/questions/P-002-trial-gates.md",
+    "project": "shumpmaster/Model-Lab"
+   },
+   "count": 1,
+   "why": "J1 (xix): `<item>-trial-gates.md` is a decision, never a gate",
+   "fields": {
+    "kind": "decision"
+   }
+  },
+  {
+   "match": {
+    "source_path": "decisions/questions/P-003-S-009-third-fail.md",
+    "project": "shumpmaster/Service-Desk"
+   },
+   "count": 1,
+   "why": "J1 (xii): a name ending `-third-fail.md` is a stop event (:139)",
+   "fields": {
+    "kind": "stop",
+    "who": "@owner"
+   }
+  },
+  {
+   "match": {
+    "source_path": "decisions/questions/P-002-q017-memo-stop.md",
+    "project": "shumpmaster/Model-Lab"
+   },
+   "count": 1,
+   "why": "J1 (xii): `stop` a whole part of the name: a stop event (:139's own example)",
+   "fields": {
+    "kind": "stop"
+   }
+  },
+  {
+   "match": {
+    "source_path": "decisions/questions/P-001-m3c-launch-gate-2.md",
+    "project": "shumpmaster/Service-Desk"
+   },
+   "count": 1,
+   "why": "J1 (xii): `<item>-<step>-launch-gate-<n>.md` is a gate event, Yours by \"Who decided\" (c), its `-2` never a case number",
+   "fields": {
+    "kind": "gate",
+    "who": "@owner",
+    "on_behalf_of": null,
+    "piece": "P-001"
+   }
+  },
+  {
+   "match": {
+    "source_path": "decisions/questions/P-001-build-gate-terms.md",
+    "project": "shumpmaster/Model-Lab"
+   },
+   "count": 1,
+   "why": "J1 (xii): `Milestone: Design-6` is never read to tell a gate; the name does not end `-gate`: a decision",
+   "fields": {
+    "kind": "decision"
+   }
+  }
+ ]
+}

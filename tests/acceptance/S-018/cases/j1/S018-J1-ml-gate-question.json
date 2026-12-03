@@ -1,0 +1,146 @@
+{
+ "case": "S018-J1-ml-gate-question",
+ "kind": "read",
+ "now": "2026-12-03T18:00:00Z",
+ "about": "Model-Lab's Build gate ruled as an owner question, with a `Proxy:` line 2.",
+ "spec": [
+  "J1 (xii)",
+  "Who decided (c)"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Model-Lab",
+   "path": "decisions/questions/P-002-build-gate.md",
+   "commit": "32f1010910ca0bc3cf60c6689f8770c50a0ae2b6"
+  },
+  {
+   "repo": "shumpmaster/Model-Lab",
+   "object": "GET /repos/shumpmaster/Model-Lab/commits/12d7141ad769004279b822d8f03f40a2f93873cf",
+   "read": "2026-12-03"
+  }
+ ],
+ "projects": [
+  {
+   "project": "shumpmaster/Model-Lab",
+   "main": "32f1010910ca0bc3cf60c6689f8770c50a0ae2b6",
+   "files": {
+    "decisions/questions/P-002-build-gate.md": "Ruling: A — proceed: the screening moves into Build; the plan's criteria are approved as its scenarios give them (specs/S-002.md AC1 to AC21), with the plan's own design for confirming each look's touches, its stated limits and the join-up review's four non-blocking differences, and Build's and Launch's standard lines all taken on; the plan freezing once the terms card's answers are written in and checked\nProxy: done at the owner's request: the owner answered in session_01QBwHGLMjQEZefR9gzXbPS8 on 2026-11-22, and the Chief of Staff records the answer in their exact words (D-066)\nQuestion: questions/P-002-build-gate.md\nMilestone: Design-6\n\nAsked: 2026-11-22, in the Chief of Staff's session session_01QBwHGLMjQEZefR9gzXbPS8, by the session's question tool, from questions/P-002-build-gate.md (filed in PR #125, merged before this record; the card as put is at commit 2157e1f; case: docs/gates/P-002/build-gate-3-case.md, with the gate Critic's views reviews/P-002/_build-gate-1-critic.md to _build-gate-3-critic.md; card Critic: reviews/P-002-build-gate/critic.md, PASS at round 2). A phase gate: the owner's own ruling, never a default. Irreversible only in its kill option, which was not chosen.\n\n## The owner's words, verbatim\n\"Proceed (Recommended)\"\n\n## What was put\nWhether to move the screening into Build, approving S-002's twenty-one scenarios as written, the parts of the plan that are its own design rather than earlier rulings, the limits it states, and Build's and Launch's standard lines (docs/projects/P-002.md :131 to :135, :142 to :146). The answer was saved on receipt in intake/P-002-owner-build-gate-answers-2026-11-22.md. The card in full is questions/P-002-build-gate.md at 2157e1f, kept in history once this record deletes it.\n\n## How it is carried out\n- The terms card's answers are written into specs/S-002.md and experiments/E-004.md by the Definer first (decisions/questions/P-002-build-gate-terms.md); the Critic checks the changed lines; the Definer then freezes S-002 and E-004 through the freeze gate's check. M8 to M10 are reached at the freeze.\n- No trial runs before the freeze, the starting count over 60 pieces, and the Service Desk's record of the owner's confirmations (E-004, Step 0), which is filed there as new work for the owner to approve.\n- Build starts with the Check author's locked checks (Build-1), then the Builder's count and draw.\n- Recorded in the ledger as L-0010.\n\n## Context\n- The plan passed its review after four failed rounds and two plan-stop rulings, and the check of its last changes passed (source: reviews/S-002/plan.md)\n- The gate Critic recommended proceed on each of the three cases (source: reviews/P-002/_build-gate-1-critic.md; reviews/P-002/_build-gate-2-critic.md; reviews/P-002/_build-gate-3-critic.md)\n"
+   },
+   "commits": [
+    {
+     "sha": "12d7141ad769004279b822d8f03f40a2f93873cf",
+     "node_id": "C_kwDOVfO5w9oAKDEyZDcxNDFhZDc2OTAwNDI3OWI4MjJkOGYwM2Y0MGEyZjkzODczY2Y",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-23T15:10:28Z"
+      },
+      "committer": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-23T15:10:28Z"
+      },
+      "message": "Answer: the screening's Build gate (proceed) and its eleven terms (as recommended), the owner's words verbatim; both question files deleted\n\nAgent-Session: session_01QBwHGLMjQEZefR9gzXbPS8",
+      "tree": {
+       "sha": "df6831096ae2a8ef78c1cad5b2d34773857b22ae",
+       "url": "https://api.github.com/repos/shumpmaster/Model-Lab/git/trees/df6831096ae2a8ef78c1cad5b2d34773857b22ae"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Model-Lab/git/commits/12d7141ad769004279b822d8f03f40a2f93873cf",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQA37L2jQ\nhVwDQtrV1Ouyz9YBjIBcsCq02s5NGyNf4kLTu63g4IWRx70S/do5yyphcNOUSh7+6asU7WpRgANw\nZQA=\n-----END SSH SIGNATURE-----",
+       "payload": "tree df6831096ae2a8ef78c1cad5b2d34773857b22ae\nparent 9675241ca3c7f6f3eebcd19029a2261cb15b3069\nauthor chief-of-staff <chief-of-staff@agents.invalid> 1795446628 +0000\ncommitter chief-of-staff <chief-of-staff@agents.invalid> 1795446628 +0000\n\nAnswer: the screening's Build gate (proceed) and its eleven terms (as recommended), the owner's words verbatim; both question files deleted\n\nAgent-Session: session_01QBwHGLMjQEZefR9gzXbPS8\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Model-Lab/commits/12d7141ad769004279b822d8f03f40a2f93873cf",
+     "html_url": "https://github.com/shumpmaster/Model-Lab/commit/12d7141ad769004279b822d8f03f40a2f93873cf",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Model-Lab/commits/12d7141ad769004279b822d8f03f40a2f93873cf/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "9675241ca3c7f6f3eebcd19029a2261cb15b3069",
+       "url": "https://api.github.com/repos/shumpmaster/Model-Lab/commits/9675241ca3c7f6f3eebcd19029a2261cb15b3069",
+       "html_url": "https://github.com/shumpmaster/Model-Lab/commit/9675241ca3c7f6f3eebcd19029a2261cb15b3069"
+      }
+     ],
+     "files": [
+      {
+       "sha": "a5fb88fa01cafa3f9e06bc0fbc2beca6b43671af",
+       "filename": "decisions/questions/P-002-build-gate-terms.md",
+       "status": "added",
+       "additions": 35,
+       "deletions": 0,
+       "changes": 35,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/12d7141ad769004279b822d8f03f40a2f93873cf/decisions%2Fquestions%2FP-002-build-gate-terms.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/12d7141ad769004279b822d8f03f40a2f93873cf/decisions%2Fquestions%2FP-002-build-gate-terms.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/decisions%2Fquestions%2FP-002-build-gate-terms.md?ref=12d7141ad769004279b822d8f03f40a2f93873cf"
+      },
+      {
+       "sha": "b7d6ffde009ca21acc93a8f8fbc8258a55c79442",
+       "filename": "decisions/questions/P-002-build-gate.md",
+       "status": "added",
+       "additions": 22,
+       "deletions": 0,
+       "changes": 22,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/12d7141ad769004279b822d8f03f40a2f93873cf/decisions%2Fquestions%2FP-002-build-gate.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/12d7141ad769004279b822d8f03f40a2f93873cf/decisions%2Fquestions%2FP-002-build-gate.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/decisions%2Fquestions%2FP-002-build-gate.md?ref=12d7141ad769004279b822d8f03f40a2f93873cf"
+      },
+      {
+       "sha": "6e225709cb51e23226782db9fb4bf6c2bd79a969",
+       "filename": "questions/P-002-build-gate-terms.md",
+       "status": "removed",
+       "additions": 0,
+       "deletions": 35,
+       "changes": 35,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/9675241ca3c7f6f3eebcd19029a2261cb15b3069/questions%2FP-002-build-gate-terms.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/9675241ca3c7f6f3eebcd19029a2261cb15b3069/questions%2FP-002-build-gate-terms.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/questions%2FP-002-build-gate-terms.md?ref=9675241ca3c7f6f3eebcd19029a2261cb15b3069"
+      },
+      {
+       "sha": "2e6ae7d56a55dbc51393abdccecb3e1eb75b2147",
+       "filename": "questions/P-002-build-gate.md",
+       "status": "removed",
+       "additions": 0,
+       "deletions": 49,
+       "changes": 49,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/9675241ca3c7f6f3eebcd19029a2261cb15b3069/questions%2FP-002-build-gate.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/9675241ca3c7f6f3eebcd19029a2261cb15b3069/questions%2FP-002-build-gate.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/questions%2FP-002-build-gate.md?ref=9675241ca3c7f6f3eebcd19029a2261cb15b3069"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "expect": [
+  {
+   "match": {
+    "source_path": "decisions/questions/P-002-build-gate.md"
+   },
+   "count": 1,
+   "why": "J1 (xii): P-002-build-gate.md is a gate event, Yours with a Proxy: line; \"Who decided\" (c)",
+   "fields": {
+    "kind": "gate",
+    "who": "@owner",
+    "on_behalf_of": null
+   }
+  }
+ ]
+}

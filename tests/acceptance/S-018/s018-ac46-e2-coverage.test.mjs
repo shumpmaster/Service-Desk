@@ -1,0 +1,124 @@
+// AC46 (specs/S-018.md lines 197-209; D1; M6): when M6 is offered for acceptance, E2's result file
+// holds one row for each of the key's eleven kinds and each of J4's six waiting kinds, each row marking
+// kind, state, who and time as carried, reconstructed or not recorded and naming the record read; and
+// every field marked reconstructed or not recorded has the owner's ruling beside it, in the rows A to I
+// of AC46's table, none of them "awaiting".
+//
+// Written from the spec alone: the Check author did not open the result file. It is read here, at check
+// time, by the rows and lines the criterion's table cites (E2 result lines :34 to :50, a row per kind, and
+// its column per J1 field, experiments/P-005-E2.md line 19). If its form differs from what those lines
+// say, this check fails and says where: README open point 7.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { ROOT, readRecord, specText } from './s018-lib.mjs';
+
+const RESULT = 'docs/handover/experiments/P-005-E2-result.md';
+// AC46's table cites these result lines for these rows (rows A to I; J1 "Who acted" lines 397-405).
+const ROWS = { 34: 'branch', 35: 'commit', 36: 'pull request', 37: 'check', 38: 'review', 39: 'merge', 40: 'deploy',
+  41: 'gate', 42: 'decision', 43: 'research', 44: 'stop', 45: 'card', 46: 'question', 47: 'gate', 48: 'pull request',
+  49: 'deploy', 50: 'handover' };
+// Where AC46's table puts a ruling beside a kind, state, who or time cell marked reconstructed or not recorded:
+// row D (:34 state, who, time; :35 state; :48 who; :49 state), row E (:34 kind) and row C (:50, all seven cells).
+const RULED = { 34: ['kind', 'state', 'who', 'time'], 35: ['state'], 48: ['who'], 49: ['state'], 50: ['kind', 'state', 'who', 'time'] };
+const FOUR = ['kind', 'state', 'who', 'time'];
+
+function ac46Table() {
+  const L = specText().split('\n');
+  const i = L.findIndex((l) => l.startsWith('- **AC46**'));
+  assert.ok(i >= 0, 'AC46 not found');
+  const rows = [];
+  for (let k = i + 1; k < L.length && !L[k].startsWith('- **AC'); k++) {
+    const m = /^\s*\| ([A-I]) \| (.*) \| (.*) \| (.*) \|\s*$/.exec(L[k]);
+    if (m) rows.push({ row: m[1], fields: m[2], mark: m[3], ruling: m[4] });
+  }
+  return rows;
+}
+
+test('AC46: the table has rows A to I, none awaiting, each naming a ruling record that is on the main branch', () => {
+  const rows = ac46Table();
+  assert.deepEqual(rows.map((r) => r.row), ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I']);
+  const errs = [];
+  for (const r of rows) {
+    if (/awaiting/i.test(r.ruling)) errs.push(`row ${r.row} awaits a ruling: M6 is not offered while any row awaits`);
+    const recs = [...r.ruling.matchAll(/decisions\/questions\/[A-Za-z0-9._-]+\.md/g)].map((m) => m[0]);
+    if (!recs.length) errs.push(`row ${r.row} names no ruling record`);
+    for (const p of recs) if (!readRecord(p)) errs.push(`row ${r.row}: ${p} is neither in the checkout nor on origin/main`);
+  }
+  assert.deepEqual(errs, []);
+});
+
+function resultLines() {
+  const abs = path.join(ROOT, RESULT);
+  assert.ok(fs.existsSync(abs), `does not exist yet: ${RESULT} is not in this checkout (it is on item/P-005 since 6fdd48c3; this check reads it where M6 is offered)`);
+  return fs.readFileSync(abs, 'utf8').split('\n');
+}
+const cellsOf = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+function columns(L) {
+  // The header row of the table that holds line 34: the nearest line above it that starts with "|" and
+  // is followed by a separator row.
+  for (let i = 33; i > 0; i--) {
+    if (L[i - 1].trim().startsWith('|') && /^\s*\|[\s:|-]+\|\s*$/.test(L[i] || '')) {
+      const h = cellsOf(L[i - 1]).map((c) => c.toLowerCase().replace(/[`*]/g, ''));
+      const col = {};
+      for (const f of FOUR) col[f] = h.findIndex((c) => c === f || c.startsWith(f + ' ') || c.startsWith(f + ' (') || c === `${f}s`);
+      return { header: i, col };
+    }
+  }
+  return null;
+}
+const MARK = /^(carried|reconstructed|not recorded)\b/i;
+
+test('AC46: E2\'s result holds a row for each of the eleven kinds and the six waiting kinds, each marking kind, state, who and time and naming the record read', () => {
+  const L = resultLines();
+  const t = columns(L);
+  assert.ok(t, `${RESULT}: no table header found above line 34`);
+  const miss = FOUR.filter((f) => t.col[f] < 0);
+  assert.deepEqual(miss, [], `${RESULT}:${t.header}: no column for ${miss.join(', ')}`);
+  const errs = [];
+  for (const [n, kind] of Object.entries(ROWS)) {
+    const line = L[Number(n) - 1] || '';
+    if (!line.trim().startsWith('|')) { errs.push(`:${n} (${kind}) is not a table row`); continue; }
+    const c = cellsOf(line);
+    if (!c[0].toLowerCase().includes(kind)) errs.push(`:${n}: its first cell ${JSON.stringify(c[0])} does not name ${kind}`);
+    for (const f of FOUR) {
+      const v = (c[t.col[f]] || '').replace(/[`*]/g, '');
+      if (!MARK.test(v)) errs.push(`:${n} (${kind}) ${f}: ${JSON.stringify(v.slice(0, 80))} is not marked carried, reconstructed or not recorded`);
+      else if (/^(carried|reconstructed)\s*:?\s*$/i.test(v)) errs.push(`:${n} (${kind}) ${f}: marked ${v.trim()} but names no record`);
+    }
+  }
+  assert.deepEqual(errs, []);
+});
+
+test('AC46: every kind, state, who or time cell marked reconstructed or not recorded has the owner\'s ruling beside it (a row of AC46\'s table)', () => {
+  const L = resultLines();
+  const t = columns(L);
+  assert.ok(t, `${RESULT}: no table header found above line 34`);
+  const errs = [];
+  for (const n of Object.keys(ROWS)) {
+    const c = cellsOf(L[Number(n) - 1] || '');
+    for (const f of FOUR) {
+      const v = (c[t.col[f]] || '').replace(/[`*]/g, '').toLowerCase();
+      if ((v.includes('reconstructed') || v.includes('not recorded')) && !(RULED[n] || []).includes(f)) {
+        errs.push(`:${n} (${ROWS[n]}) ${f} is marked ${v.includes('reconstructed') ? 'reconstructed' : 'not recorded'}, and no row of AC46's table rules on it`);
+      }
+    }
+  }
+  assert.deepEqual(errs, []);
+});
+
+test('AC46: no waiting kind, and none of the eleven, lacks a record of its time and who (the handover kind excepted by ruling 4A)', () => {
+  const L = resultLines();
+  const t = columns(L);
+  assert.ok(t);
+  const errs = [];
+  for (const n of Object.keys(ROWS).filter((k) => k !== '50')) {
+    const c = cellsOf(L[Number(n) - 1] || '');
+    for (const f of ['who', 'time']) {
+      const v = (c[t.col[f]] || '').replace(/[`*]/g, '').trim().toLowerCase();
+      if (v === 'not recorded' || v.startsWith('not recorded') && !/carried|reconstructed/.test(v)) errs.push(`:${n} (${ROWS[n]}) has no record of its ${f}: M6 is not offered and the stop rule applies`);
+    }
+  }
+  assert.deepEqual(errs, []);
+});

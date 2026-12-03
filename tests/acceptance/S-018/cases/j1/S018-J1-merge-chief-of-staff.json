@@ -1,0 +1,309 @@
+{
+ "case": "S018-J1-merge-chief-of-staff",
+ "kind": "read",
+ "now": "2026-12-03T18:00:00Z",
+ "about": "Pull request #407 merged by the Chief of Staff under a delegation: merge commit f22a17d2 (author shumpmaster) with `Merged-By: chief-of-staff`.",
+ "spec": [
+  "S-018 J1 \"Who acted\" (lines 397-408), merge line 403"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/pulls/407",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/f22a17d2e6eaa50bdc01a818fe5942e72ed08d80",
+   "read": "2026-12-03"
+  }
+ ],
+ "projects": [
+  {
+   "project": "shumpmaster/Service-Desk",
+   "main": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+   "files": {},
+   "commits": [
+    {
+     "sha": "f22a17d2e6eaa50bdc01a818fe5942e72ed08d80",
+     "node_id": "C_kwDOU1zG7toAKGYyMmExN2QyZTZlYWE1MGJkYzAxYTgxOGZlNTk0MmU3MmVkMDhkODA",
+     "commit": {
+      "author": {
+       "name": "shumpmaster",
+       "email": "redacted@invalid",
+       "date": "2026-11-13T03:34:02Z"
+      },
+      "committer": {
+       "name": "GitHub",
+       "email": "noreply@github.com",
+       "date": "2026-11-13T03:34:02Z"
+      },
+      "message": "P-005: the timeline's project request, and the question on running its two record-reading experiments during Design (#407)\n\n## What this means for you\nNothing failed. This starts the timeline as a project on the desk, so its plan gets the Critic's formal readiness check, and it files one question for you: whether the two record-reading experiments run during Design. The plan cannot pass that check until you answer, since it leaves two unknowns for those experiments to settle. The question does not default. Nothing is built or changed by filing these.\n\nMilestone: Discovery-8\n\n## Context\n- The plan, draft 5, reads in all five research memos and the owner's rulings on acting, reading and lasting copies (source: docs/projects/P-005.md)\n- The plan says both experiments stay open into Design only by the owner's ruling, and that this question is filed with the project request (source: docs/projects/P-005.md, section 7)\n- Filing a project request starts its item with the Critic's readiness check of its plan (source: docs/handoff/2026-11-11-chief-of-staff-p005-1.md, \"Why the project request is not filed yet\")\n- The Critic read the experiments question cold: FAIL, FAIL, FAIL, PASS in the earlier session, and PASS again in this one against draft 4, with two non-blocking notes applied (source: docs/handoff/2026-11-12-chief-of-staff-p005-4.md; this session's helper runs)\n\n## Why\nThe previous handoff's step 2: \"file it with intake/requests/P-005.toml (kind = \"project\", no `enters`) for the formal readiness check.\" The owner's proxy names \"the question on taking experiments E1 and E2 into Design, and the project request P-005 with its readiness check\" (docs/LEDGER.md L-0049).\n\n## Tasks\n- [x] The project request and the experiments question filed\n\nMerged by the Chief of Staff as the owner's proxy: done at the owner's request (\"Honestly you can run autonomously as you did overnight. You stoppage point is our first design mock up\", 2026-11-12, session_01QBwHGJzc87ezrCJjztgrMp; continued in session_01QBwHGL64KjMdsZ4DVaQDkL). A records-only change with every check green; the owner's licence names this request and question (L-0049, licenses_next).\n\nMerged-By: chief-of-staff\nDelegation: L-0049\nMerged-Head: b7197d227bb25ea631c95350ee294b8f10be9318",
+      "tree": {
+       "sha": "70a9b01c004c8e34d24d41fc98377a6dafc0f8bd",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/70a9b01c004c8e34d24d41fc98377a6dafc0f8bd"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/f22a17d2e6eaa50bdc01a818fe5942e72ed08d80",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJq9oUqCRC1aQ7uu5UhlAAAW9kQACJ1kqOIa+Jp5qXepBKTLToK\ngvg8VkfIzplwbyFdiJeDHuye2XVAHW0OGpQb+6NX0CeiAjaQ2d/KijR7zCHwXID1\nbV/vRgzR9wLpCpXUPyCrlRwNVDcb2pr+5NrH5zN8VdDX8aGgtFzchgSC8EWnccGa\nFyyClqveHWcNDcaCriK/Jza6Obf94ntwnQz1mbZCpnUkMgiOAwqlnnzTM+BJ2vku\ni4DxapJeCtjtIwmbdhiIWOskJ5x802Ra9/VFiDcwlhxM0KvtRwWcaVdW5bCqdbS0\nJ3w1nBUTpKTtWxzsLKl5B4f0slESdVZyDrXXNQrNbCeoZl+YU4iT8lAC9u+AKB0u\n+lf7chn9gL0qJk6Ek0nSCFjt6KoFYYHBoW5WWp7SIHmWhp5rNvsshQYeZKrt9eAp\nfeirdyNneN4gGa1jj95WDCzMH0eI7elqcawcTW7xx6Eq5QlvONuCAyUCztI3TDFO\nyV4VxMFTn7WDrP3nMdMm2klxjVkk63+5jS+T91LnO7vxW5+NsioKLv1dWnornVyu\nzC5CtN8XbT5LL6e1oCPqs/gOmIbkba8+3+nB0VEsGMBjmcT0uh9IrfPR6B87NOLv\n2x/C3N1lynGz78nN2nsC5FhPM2VAJ2pztNWGEjntSNKSowNhMYPmUQ/QUL67ETBl\naecd+v1FqgKqxyVrDPNN\n=b5hH\n-----END PGP SIGNATURE-----\n",
+       "payload": "tree 70a9b01c004c8e34d24d41fc98377a6dafc0f8bd\nparent a8a60115ff8b5fe79f6d46ea08ca56bb2e1513f9\nparent b7197d227bb25ea631c95350ee294b8f10be9318\nauthor shumpmaster <redacted@invalid> 1794540842 -0600\ncommitter GitHub <noreply@github.com> 1794540842 -0600\n\nP-005: the timeline's project request, and the question on running its two record-reading experiments during Design (#407)\n\n## What this means for you\nNothing failed. This starts the timeline as a project on the desk, so its plan gets the Critic's formal readiness check, and it files one question for you: whether the two record-reading experiments run during Design. The plan cannot pass that check until you answer, since it leaves two unknowns for those experiments to settle. The question does not default. Nothing is built or changed by filing these.\n\nMilestone: Discovery-8\n\n## Context\n- The plan, draft 5, reads in all five research memos and the owner's rulings on acting, reading and lasting copies (source: docs/projects/P-005.md)\n- The plan says both experiments stay open into Design only by the owner's ruling, and that this question is filed with the project request (source: docs/projects/P-005.md, section 7)\n- Filing a project request starts its item with the Critic's readiness check of its plan (source: docs/handoff/2026-11-11-chief-of-staff-p005-1.md, \"Why the project request is not filed yet\")\n- The Critic read the experiments question cold: FAIL, FAIL, FAIL, PASS in the earlier session, and PASS again in this one against draft 4, with two non-blocking notes applied (source: docs/handoff/2026-11-12-chief-of-staff-p005-4.md; this session's helper runs)\n\n## Why\nThe previous handoff's step 2: \"file it with intake/requests/P-005.toml (kind = \"project\", no `enters`) for the formal readiness check.\" The owner's proxy names \"the question on taking experiments E1 and E2 into Design, and the project request P-005 with its readiness check\" (docs/LEDGER.md L-0049).\n\n## Tasks\n- [x] The project request and the experiments question filed\n\nMerged by the Chief of Staff as the owner's proxy: done at the owner's request (\"Honestly you can run autonomously as you did overnight. You stoppage point is our first design mock up\", 2026-11-12, session_01QBwHGJzc87ezrCJjztgrMp; continued in session_01QBwHGL64KjMdsZ4DVaQDkL). A records-only change with every check green; the owner's licence names this request and question (L-0049, licenses_next).\n\nMerged-By: chief-of-staff\nDelegation: L-0049\nMerged-Head: b7197d227bb25ea631c95350ee294b8f10be9318",
+       "verified_at": "2026-11-13T03:34:02Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f22a17d2e6eaa50bdc01a818fe5942e72ed08d80",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/f22a17d2e6eaa50bdc01a818fe5942e72ed08d80",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f22a17d2e6eaa50bdc01a818fe5942e72ed08d80/comments",
+     "author": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "committer": {
+      "login": "web-flow",
+      "id": 19864447,
+      "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/web-flow",
+      "html_url": "https://github.com/web-flow",
+      "followers_url": "https://api.github.com/users/web-flow/followers",
+      "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+      "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+      "organizations_url": "https://api.github.com/users/web-flow/orgs",
+      "repos_url": "https://api.github.com/users/web-flow/repos",
+      "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/web-flow/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "a8a60115ff8b5fe79f6d46ea08ca56bb2e1513f9",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/a8a60115ff8b5fe79f6d46ea08ca56bb2e1513f9",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/a8a60115ff8b5fe79f6d46ea08ca56bb2e1513f9"
+      },
+      {
+       "sha": "b7197d227bb25ea631c95350ee294b8f10be9318",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/b7197d227bb25ea631c95350ee294b8f10be9318",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/b7197d227bb25ea631c95350ee294b8f10be9318"
+      }
+     ],
+     "files": [
+      {
+       "sha": "cf30d087c2d7f70c9744395909ce312a8d8abc31",
+       "filename": "intake/requests/P-005.toml",
+       "status": "added",
+       "additions": 8,
+       "deletions": 0,
+       "changes": 8,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/f22a17d2e6eaa50bdc01a818fe5942e72ed08d80/intake%2Frequests%2FP-005.toml",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/f22a17d2e6eaa50bdc01a818fe5942e72ed08d80/intake%2Frequests%2FP-005.toml",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/intake%2Frequests%2FP-005.toml?ref=f22a17d2e6eaa50bdc01a818fe5942e72ed08d80"
+      },
+      {
+       "sha": "87406af62f4ff6811c9cc3cf6517b7ab0780e332",
+       "filename": "questions/P-005-experiments.md",
+       "status": "added",
+       "additions": 31,
+       "deletions": 0,
+       "changes": 31,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/f22a17d2e6eaa50bdc01a818fe5942e72ed08d80/questions%2FP-005-experiments.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/f22a17d2e6eaa50bdc01a818fe5942e72ed08d80/questions%2FP-005-experiments.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/questions%2FP-005-experiments.md?ref=f22a17d2e6eaa50bdc01a818fe5942e72ed08d80"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [
+    {
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/pulls/407",
+     "id": 5289424178,
+     "node_id": "PR_kwDOU1zG7s8AAAABO0Y1Mg",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/pull/407",
+     "diff_url": "https://github.com/shumpmaster/Service-Desk/pull/407.diff",
+     "patch_url": "https://github.com/shumpmaster/Service-Desk/pull/407.patch",
+     "issue_url": "https://api.github.com/repos/shumpmaster/Service-Desk/issues/407",
+     "commits_url": "https://api.github.com/repos/shumpmaster/Service-Desk/pulls/407/commits",
+     "review_comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/pulls/407/comments",
+     "review_comment_url": "https://api.github.com/repos/shumpmaster/Service-Desk/pulls/comments{/number}",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/issues/407/comments",
+     "statuses_url": "https://api.github.com/repos/shumpmaster/Service-Desk/statuses/b7197d227bb25ea631c95350ee294b8f10be9318",
+     "number": 407,
+     "state": "closed",
+     "locked": false,
+     "title": "P-005: the timeline's project request, and a question for you: should its two record-reading experiments run during Design",
+     "user": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "body": "## What this means for you\nNothing failed. This starts the timeline as a project on the desk, so its plan gets the Critic's formal readiness check, and it files one question for you: whether the two record-reading experiments run during Design. The plan cannot pass that check until you answer, since it leaves two unknowns for those experiments to settle. The question does not default. Nothing is built or changed by filing these.\n\nMilestone: Discovery-8\n\n## Context\n- The plan, draft 5, reads in all five research memos and the owner's rulings on acting, reading and lasting copies (source: docs/projects/P-005.md)\n- The plan says both experiments stay open into Design only by the owner's ruling, and that this question is filed with the project request (source: docs/projects/P-005.md, section 7)\n- Filing a project request starts its item with the Critic's readiness check of its plan (source: docs/handoff/2026-11-11-chief-of-staff-p005-1.md, \"Why the project request is not filed yet\")\n- The Critic read the experiments question cold: FAIL, FAIL, FAIL, PASS in the earlier session, and PASS again in this one against draft 4, with two non-blocking notes applied (source: docs/handoff/2026-11-12-chief-of-staff-p005-4.md; this session's helper runs)\n\n## Why\nThe previous handoff's step 2: \"file it with intake/requests/P-005.toml (kind = \"project\", no `enters`) for the formal readiness check.\" The owner's proxy names \"the question on taking experiments E1 and E2 into Design, and the project request P-005 with its readiness check\" (docs/LEDGER.md L-0049).\n\n## Tasks\n- [x] The project request and the experiments question filed\n\n---\n_Generated by [Claude Code](https://claude.ai/code/session_01QBwHGL64KjMdsZ4DVaQDkL)_",
+     "labels": [],
+     "milestone": null,
+     "active_lock_reason": null,
+     "created_at": "2026-11-13T03:27:06Z",
+     "updated_at": "2026-11-13T03:34:05Z",
+     "closed_at": "2026-11-13T03:34:03Z",
+     "merged_at": "2026-11-13T03:34:03Z",
+     "merge_commit_sha": "f22a17d2e6eaa50bdc01a818fe5942e72ed08d80",
+     "assignee": null,
+     "assignees": [],
+     "requested_reviewers": [],
+     "requested_teams": [],
+     "head": {
+      "label": "shumpmaster:claude/chief-of-staff-timeline-c4lhv8",
+      "ref": "claude/chief-of-staff-timeline-c4lhv8",
+      "sha": "b7197d227bb25ea631c95350ee294b8f10be9318",
+      "user": {
+       "login": "shumpmaster",
+       "id": 221758738,
+       "node_id": "U_kgDODTfFEg",
+       "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+       "gravatar_id": "",
+       "url": "https://api.github.com/users/shumpmaster",
+       "html_url": "https://github.com/shumpmaster",
+       "followers_url": "https://api.github.com/users/shumpmaster/followers",
+       "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+       "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+       "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+       "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+       "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+       "repos_url": "https://api.github.com/users/shumpmaster/repos",
+       "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+       "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+       "type": "User",
+       "user_view_type": "public",
+       "site_admin": false
+      }
+     },
+     "base": {
+      "label": "shumpmaster:main",
+      "ref": "main",
+      "sha": "815ae58b4332e2e4b64a520a92e9d2bad0850cc8",
+      "user": {
+       "login": "shumpmaster",
+       "id": 221758738,
+       "node_id": "U_kgDODTfFEg",
+       "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+       "gravatar_id": "",
+       "url": "https://api.github.com/users/shumpmaster",
+       "html_url": "https://github.com/shumpmaster",
+       "followers_url": "https://api.github.com/users/shumpmaster/followers",
+       "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+       "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+       "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+       "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+       "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+       "repos_url": "https://api.github.com/users/shumpmaster/repos",
+       "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+       "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+       "type": "User",
+       "user_view_type": "public",
+       "site_admin": false
+      }
+     },
+     "author_association": "OWNER",
+     "auto_merge": null,
+     "draft": false,
+     "merged": true,
+     "mergeable": null,
+     "rebaseable": null,
+     "mergeable_state": "unknown",
+     "merged_by": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "comments": 0,
+     "review_comments": 0,
+     "maintainer_can_modify": false,
+     "commits": 1,
+     "additions": 39,
+     "deletions": 0,
+     "changed_files": 2
+    }
+   ],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "expect": [
+  {
+   "match": {
+    "kind": "merge",
+    "source_has": "f22a17d2"
+   },
+   "count": 1,
+   "why": "line 403: `chief-of-staff` on the Chief of Staff's proxy merges, which show the owner's login; on_behalf_of null (open question 16, choice (iii))",
+   "fields": {
+    "who": {
+     "role": "chief-of-staff"
+    },
+    "on_behalf_of": null,
+    "writer": "agent chief-of-staff"
+   }
+  }
+ ]
+}

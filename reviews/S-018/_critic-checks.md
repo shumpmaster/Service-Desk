@@ -2,12 +2,12 @@
 
 *Recorded by the Chief of Staff (session_01QBwHGLvA3CDc4eWNRUY8GQ) as `orchestrator`. The owner's start prompt for this session: "S-018 is frozen: brief the Check author to write its locked checks, the join tests included, from the frozen spec before any building; have them reviewed". Brief: docs/briefs/P-005-S-018-critic-checks.md (on main by pull request). The checks were written in three parts by three Check author sessions and reviewed in three parts by three fresh Critics side by side, each read-only, with no access to src/, docs/handover/, docs/reports/, docs/briefs/ or tests/desk/. Each Critic's return verbatim under its heading; the latest round first. At most three rounds; a third failed round goes back to the owner. A round passes only when all three parts pass.*
 
-## Round 3, the last — FAIL in parts 1 and 2; part 3 not yet reviewed in this round (2026-12-03)
+## Round 3, the last — FAIL in parts 1 and 2, PASS in part 3 (2026-12-03)
 
-*Recorder's note: two verdicts follow, each the Critic's text unchanged, at f7c16753 (parts 1 and 2's answers to round 2 merged, part 1's brief 1g included). Part 3's round 3 will be recorded under this heading when it runs. A third failed round goes to the owner with a stop card. A round 3 Critic for part 1 dispatched at 03:36Z against a4e93f8f was stopped before it returned, when a conflict between parts 1 and 2 was found (brief 1g); that run left no verdict and does not count.*
+*Recorder's note: three verdicts follow, each the Critic's text unchanged. Parts 1 and 2 were reviewed at f7c16753 (their answers to round 2 merged, part 1's brief 1g included); part 3 at 7f80f8be (its answers to round 2 merged, brief 3d). A third failed round goes to the owner with a stop card. A round 3 Critic for part 1 dispatched at 03:36Z against a4e93f8f was stopped before it returned, when a conflict between parts 1 and 2 was found (brief 1g); that run left no verdict and does not count.*
 
 Verdict: FAIL
-Outcome: Parts 1 and 2 failed the last round (C1-R; C2-AE to C2-AG blocking), so the locked checks go to the owner with a stop card.
+Outcome: Parts 1 and 2 failed the last round (C1-R; C2-AE to C2-AG blocking) and part 3 passed, so the locked checks go to the owner with a stop card.
 
 ### Part 1 — at f7c16753, dispatched 2026-12-03T03:45Z
 
@@ -312,6 +312,170 @@ Files:
 - /home/user/wt-review-S018-r3/tests/acceptance/S-018/d2-README.md
 - /home/user/wt-review-S018-r3/tests/acceptance/S-018/s018-ac1-8-event-record.test.mjs
 - /home/user/wt-review-S018-r3/checks/S-018/review-rubric-d2.md
+
+### Part 3 — at 7f80f8be, dispatched 2026-12-03T03:53Z
+
+**For the owner, in plain words.** I checked part 3 of the tests written before any building. Part 3 covers what waits on you, the phone alerts, the action buttons, the device log, the wait and missed-alert counts, the value view, the widget's copy, the limits and the operating notes. This was round 3, the last. Round 2 found five problems, and all five are now properly fixed:
+- **The proxy rule** ("Who decided" (b)) is now decided by the records themselves. Both runs of the sample hold real-form records, and only the second holds the desk's model 3.9 uptake, in the same form part 1 uses.
+- **Pull requests in the wait count** are now required, not optional. That includes one that goes back to draft and returns, and one merged by an agent.
+- **A pull request back from draft** now has a sample record, and its new start time is required.
+- **A handover waiting** is now required in the wait count: listed apart, untimed, and kept out of the medians.
+- **The desk's existing Waiting screen** must now list the same steps, deploys and handovers included.
+
+No blocking problem is left. I found a few small things (stale wording, a check that could be tighter), and none of them would let a broken desk pass or fail a correct one. Some spec questions are still open; the Chief of Staff routes them. The main one: no case yet holds a ready pull request that the desk's own list would leave off.
+
+Verdict: PASS
+Outcome: Round 2's five blocking findings (C3-V to C3-Z) are fixed as a class, the full pass finds no check that would pass a broken build or fail a correct one, and part 3 reads the uptake record exactly as part 1 does.
+
+**Round 2's findings, checked one by one**
+- **C3-V: fixed.**
+  - S018-D3-AC40B-sd-samples.json:22-25: the first run's version file reads 3.7.3, with no ledger entry.
+  - S018-D3-AC40B-sd-samples-uptake.json:53-61 adds, in one commit (2026-12-01T03:11:41Z), governance/OPERATING_MODEL_VERSION 3.9.0 and docs/LEDGER.md holding the L-0062 text. That text names model S-042, and I checked it against Service-Desk's ledger. This is part 1's form (README.md open point 12).
+  - d3-ac40b-wait-count.test.mjs:249 runs the second sample with `uptake: undefined`, so the count has to find the uptake in the clone. :251 requires every wait to be the owner's in the first run. :254-256 require exactly `question:P-005-s018-open` to become the proxy's.
+  - The stop-9 `Recorded:` answer and the criteria-10 gate's `Proxy:` ruling stay the owner's. That matches "Who decided" (b) and (c), spec lines 132-133.
+  - The real wide window (sd-16nov-3dec, main ffbefc49) is now one run under (b). Its `Proxy:` records were committed before d4b8f1bd, so they are the owner's ("at or before that commit … still shows Yours", line 132).
+  - d3-README.md:31 records that the `uptake` field now only describes the record.
+- **C3-W: fixed.**
+  - pr:473 is in sd-16nov-3dec's `expect_waits` as "still open", and in `require_listed`.
+  - d3-ac40b:188-189 fails if the desk's own list holds pr:473 at none of the moments tried. :192-193 then hold the count to that list.
+  - Two altered copies make the other scenarios required:
+    - sd-pr473-draft: two waits with the id pr:473, and #498 a draft its whole life;
+    - sd-pr473-agent-merge: a scratch `--no-ff` merge carrying `Merged-By: orchestrator` at 01:50Z on Service-Desk's real history to ffbefc49, counted as the owner's.
+  - The check log shows the scratch was built without a "does not exist here" error.
+- **C3-X: fixed.** S018-D3-J4-sd-pr473-back-at-ready.json:613-623 adds `convert_to_draft` on 26 November and `ready_for_review` on 27 November at 12:00Z. :1382-1395 requires pr:473 with `changed_at` exactly 27 November 12:00Z, and the README marks the case `altered`.
+- **C3-Y: fixed.**
+  - The sd-samples scratch commits the batch 1 session lines and handover part 21.
+  - `handover:session_01QBwHGLXS412hMNmKSFwwvb` is required with `timed` false, `start` null and a reason containing "batch 1" (d3-ac40b:127-129).
+  - The median test counts only timed waits.
+- **C3-Z: fixed.**
+  - d3-j4-waiting.test.mjs:159 requires `views.core.Waiting`. :161-163 hold every core screen to the list in J4's `order`. :168 requires a deploy and a handover to reach the comparison.
+  - Rubric D3-R3 names Waiting (Service-Desk docs/PROJECT.md:116, M3G, which I checked).
+- **Non-blocking C3-AA to C3-AF: settled.**
+  - AA: the taken case now uses session_01QBwHGJBs25ZroWPVSoXVyx. Its start line, 2026-11-29T18:51:06Z, matches Service-Desk's sessions file.
+  - AB: `holds_up_phase: "Design"`.
+  - AC: AC42 now compares values with the list.
+  - AD: sd-session-at-work and sd-session-done are added, each with `listed: []`.
+  - AE: j6b's comment is corrected, and the trap allows a local `git remote -v`.
+  - AF: the README's J4 table points to part 2 for the as-of awkward case.
+
+**Full pass (items 1-7)**
+- **Coverage:**
+  - Every criterion from AC18 to AC26, AC57 to AC60, AC37, AC38 and AC39 to AC45 has a test, a rubric line or both (d3-README table).
+  - J4, J5, J6, J9, J10 and J12 each have a `join-test:` file.
+  - AC19 and AC39 are rubric-only (screen and package judgements). AC38 is partly rubric, since keys, Cloudflare and spend are not code-observable.
+- **J5's ten-run chain:** I re-worked it by hand against expected():
+  - r4b's `read: false` line;
+  - r5 taking r4's set;
+  - r6 stopping before logging;
+  - r9 overlapping r8.
+
+  Every expectation follows J5's rule.
+- **Vacuity guards:** I found no loop that can be empty without an assertion.
+  - `tried > 0`;
+  - the UTC test asserts that a marked case exists;
+  - the (b) pair asserts `becomes_proxy` is non-empty;
+  - AC59 asserts a case that lists a handover;
+  - AC20 asserts a deploy and a handover are both held;
+  - AC25 asserts both branches carried notices.
+- **Joins with real records on both sides:** I sampled one in five of the new or changed cases (below).
+- **Contract:** brief 3d adds to the contract and changes nothing. Naming `Waiting` follows the spec plainly (lines 13, 184).
+- **Rubric:** each line names its component and what fails it.
+- **Privacy:** below.
+
+**Blocking findings:** none.
+
+**Non-blocking findings**
+- **C3-AG. Part 2's copies of part 3's cases have drifted.**
+  - Two places say the copies are unchanged: d2-README.md:61 and d2-ac12-13-53-56-words.test.mjs:4 ("copied unchanged").
+  - But cases/d2/from-d3/S018-D3-J4-sd-2026-11-13.json:1118 has `holds_up_phase: true` where part 3 now has `"Design"`.
+  - The records are the same: I compared sd-main-pulls' pull requests and sd-2026-11-13's records. Part 2 reads only the records, so no result changes.
+  - Fix: re-copy, or drop "unchanged".
+- **C3-AH. Stale wording.**
+  - S018-D3-J4-deploy-no-reviewer.json:141 names a "runs[2] (37686411421 attempt 2)" that the case does not hold.
+  - sd-16nov-3dec's `why` texts (:1685, :1708, :1772) still say "in both runs".
+  - d3-ac40-wait-count.test.mjs:81's title says "(a), which holds today". Its windows end before d4b8f1bd, so the assertion is right, but the wording is wrong.
+  - The README's AC22 row cites :171; the test is at :174.
+- **C3-AI.** d3-ac42-hand-check.test.mjs:65-68 takes the first list that shows a step. For the cards that is the 17 November 06:00 list, but the comment (:62) says "the export's own records". Matching any list that showed the step, or using `base` for the cards, would remove a small risk of failing a correct export if a card's `changed_at` moved between the two moments.
+- **C3-AJ.** d3-trap.mjs:49 refuses `git clone` and `submodule` even on a local path. runD3 already sets `GIT_ALLOW_PROTOCOL=file` and a dead proxy, so a local clone cannot reach the network. That is stricter than "no network", though it is harmless if the adapter reads the clones it is handed.
+- **C3-AK.** d3-ac40-wait-count.test.mjs:87 does not drop `offset_known: false` waits from the owner's median, as d3-ac40b:216 does. No d3-ac40 case has one, so nothing fails today. Align the two for safety.
+
+**Open points (step 6)**
+- **Faithful, and no fault of the checks:** d3-1, d3-2 (now resolved for AC40), d3-5, d3-8, d3-10, d3-11, d3-12, d3-13, d3-15 (altered, and it says so), d3-18 (dropped), d3-20 (resolved by C3-Z).
+- **Faithful interim readings that stay spec gaps for the Chief of Staff:**
+  - d3-3 (due time against AC40's start);
+  - d3-4's remainder;
+  - d3-6 (protection rules);
+  - d3-7's remainder;
+  - d3-9;
+  - d3-14;
+  - d3-16;
+  - d3-17;
+  - d3-19 (the "record showed up late" cause);
+  - d3-21 (S-009's flags have no field on J4's entry).
+- **About d3-7's remainder:** "a pull request the code would not have listed" is held by #498 being a draft. The spell rule excludes a draft whatever the list does, so the listing rule itself is tested only for consistency between list and count. That is not a check fault: the rule lives in src/. It stays the owner's question.
+
+**Agreement with parts 1 and 2**
+- **Uptake form:** identical. Part 1's README open point 12 and d3-README.md:31 match, and the sample's ledger text is the real L-0062 text.
+- **`Proxy:` at the uptake commit:** part 1 shows it as Yours (README:113). Part 3 quotes the same rule (sd-16nov-3dec :1708), and spec line 132 agrees.
+- **Kind names and ids:** part 2's use of `waiting-list` and its handover name, "Start the next session", match J4_NAMES and the id rule.
+- **T11 dispute:** the plain-title dispute between parts 1 and 2 (C1-R, C2-AE) does not reach part 3. Part 3 reads no `plain_title` or `outcome`.
+
+**Sampling and privacy**
+- **Session times:**
+  - session_01QBwHGJBs25ZroWPVSoXVyx starts at 2026-11-29T18:51:06Z (Service-Desk sessions file, line 1), as the taken case says.
+  - session_01QBwHGLXS412hMNmKSFwwvb ends at 17:38:37Z, as the sample's end line says.
+- **Uptake text:** L-0062's text in the -uptake twin matches docs/LEDGER.md, including "S-017's 'Who decided' rule (b) applies from this entry".
+- **Stop-6:** dispatch-log/2026-11.jsonl:507-508 has the card at 2026-11-16T02:54:43Z and its decision on 18 November, as used.
+- **Waiting screen:** docs/PROJECT.md:116 (M3G) reads as quoted.
+- **Pull request #495:** its body and `created_at` (16:22:18Z) appear unchanged in sd-samples.
+- **Not checked:** I could not re-read #473's GitHub object or check pinned commits by `git show` (no shell).
+- **Privacy:** every address in cases/d3* is `@agents.invalid`, noreply@github.com or `redacted@invalid`. None is personal.
+- **Check log (check-log-r3p3.txt):**
+  - 395 tests: 22 pass, 371 fail, 2 skipped.
+  - All 371 errors say "does not exist", none "does not exist here", so every clone and scratch was found.
+  - J10/AC37 and AC57's coverage test pass.
+
+---
+
+**Six-part contract**
+1. **Changed:** nothing; I hold no write tool.
+2. **Why:** round 3, the last, of the locked-checks review of S-018, part 3 (governance/BRIEFS.toml `checks-to-critic`; brief /tmp/claude-0/-home-user/d609095c-d569-58cb-9221-922966e7c591/scratchpad/critic-brief-r3.md, "Round 3, the last").
+3. **Verified:**
+   - In /home/user/wt-review-S018-r3p3 (7f80f8be) I read:
+     - specs/S-018.md: 130-137, 174, 180-194, 214-262 and J4 to J12 (421-429);
+     - d3-README.md, d3-lib.mjs and d3-trap.mjs;
+     - d3-j4, d3-j5, d3-j6, d3-j6b, d3-j9 (link and count side), d3-j10, d3-j12, d3-ac38, d3-ac40, d3-ac40b, d3-ac41, d3-ac42, d3-ac57 and d3-ac57b;
+     - review-rubric-d3.md;
+     - README open point 12 and lines 109-133;
+     - rounds 2 and 3 in reviews/S-018/_critic-checks.md.
+   - Cases read: sd-samples and its -uptake twin, sd-16nov-3dec, sd-pr473-draft, sd-pr473-agent-merge, sd-pr473-back-at-ready, deploy-no-reviewer, the session samples' expectations and every d3-j6 expectation.
+   - Sources: Service-Desk's working tree (sessions file, LEDGER, dispatch log, PROJECT.md).
+   - The check log's totals and error lines.
+4. **Undone:**
+   - No shell, so no `git show` at pinned commits and no GitHub objects re-read (#473, #498, runs).
+   - I did not re-work AC41's case by hand (round 1 did).
+   - I did not read d3-ac45 or the J9 frame tests (:1-74) line by line.
+   - The from-d3 copies were compared only on the fields named.
+5. **Needed outside my surface:**
+   - The Orchestrator records this verdict under round 3.
+   - The Check author fixes C3-AG to C3-AK at will.
+   - Parts 1 and 2 failed round 3 (C1-R, C2-AE to C2-AG), so the round as a whole still goes to the owner with a stop card.
+6. **Open questions (for the Chief of Staff):**
+   1. d3-7: may the Check author be given the desk's current pull-request listing rule, so a case can hold a ready pull request the list leaves off?
+   2. Still open: d3-3, d3-4's remainder, d3-6, d3-9, d3-14, d3-16, d3-17, d3-19 and d3-21.
+
+Files:
+- /home/user/wt-review-S018-r3p3/tests/acceptance/S-018/d3-README.md
+- /home/user/wt-review-S018-r3p3/tests/acceptance/S-018/d3-ac40b-wait-count.test.mjs
+- /home/user/wt-review-S018-r3p3/tests/acceptance/S-018/cases/d3-ac40b/S018-D3-AC40B-sd-samples.json
+- /home/user/wt-review-S018-r3p3/tests/acceptance/S-018/cases/d3-ac40b/S018-D3-AC40B-sd-samples-uptake.json
+- /home/user/wt-review-S018-r3p3/tests/acceptance/S-018/d3-j4-waiting.test.mjs
+- /home/user/wt-review-S018-r3p3/tests/acceptance/S-018/d3-ac42-hand-check.test.mjs
+- /home/user/wt-review-S018-r3p3/tests/acceptance/S-018/d3-ac40-wait-count.test.mjs
+- /home/user/wt-review-S018-r3p3/tests/acceptance/S-018/d3-trap.mjs
+- /home/user/wt-review-S018-r3p3/tests/acceptance/S-018/cases/d3-j4/S018-D3-J4-deploy-no-reviewer.json
+- /home/user/wt-review-S018-r3p3/tests/acceptance/S-018/cases/d2/from-d3/S018-D3-J4-sd-2026-11-13.json
+- /home/user/wt-review-S018-r3p3/checks/S-018/review-rubric-d3.md
 
 ## Round 2 — FAIL in all three parts (2026-12-03)
 

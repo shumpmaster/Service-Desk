@@ -71,20 +71,23 @@ function columns(L) {
   }
   return null;
 }
-const MARK = /^(carried|reconstructed|not recorded)\b/i;
 // A cell's marks, by the fixed form (experiments/P-005-E2.md:19): `carried: <record>`,
 // `reconstructed: <records>` or `not recorded`. A cell holding more than one event (AC46 row E) gives
 // each its own mark, its parts split at ";" or "<br>", a part optionally led by its event's name and ":".
 // Text in brackets is a note, and words in a note are never a mark (brief 1c).
-function marksOf(cell) {
+// Each marked part: its mark and the text after it (the record it names) (brief 1d).
+function markedParts(cell) {
   let v = String(cell).replace(/[`*]/g, '');
   for (let k = 0; k < 5; k++) v = v.replace(/\([^()]*\)|\[[^\[\]]*\]/g, ' ');
-  const marks = [];
+  const parts = [];
   for (const part of v.split(/;|<br\s*\/?>/i)) {
-    const m = /^\s*(?:[^:]{1,60}?:\s+)??(carried\s*:|reconstructed\s*:|not recorded)/i.exec(part);
-    if (m) marks.push(m[1].toLowerCase().replace(/\s*:$/, ''));
+    const m = /^\s*(?:[^:]{1,60}?:\s+)??(carried\s*:|reconstructed\s*:|not recorded)(.*)$/i.exec(part);
+    if (m) parts.push({ mark: m[1].toLowerCase().replace(/\s*:$/, ''), rest: m[2].trim() });
   }
-  return marks;
+  return parts;
+}
+function marksOf(cell) {
+  return markedParts(cell).map((p) => p.mark);
 }
 
 test('AC46: E2\'s result holds a row for each of the eleven kinds and the six waiting kinds, each marking kind, state, who and time and naming the record read', () => {
@@ -101,8 +104,10 @@ test('AC46: E2\'s result holds a row for each of the eleven kinds and the six wa
     if (!c[0].toLowerCase().includes(kind)) errs.push(`:${n}: its first cell ${JSON.stringify(c[0])} does not name ${kind}`);
     for (const f of FOUR) {
       const v = (c[t.col[f]] || '').replace(/[`*]/g, '');
-      if (!MARK.test(v)) errs.push(`:${n} (${kind}) ${f}: ${JSON.stringify(v.slice(0, 80))} is not marked carried, reconstructed or not recorded`);
-      else if (/^(carried|reconstructed)\s*:?\s*$/i.test(v)) errs.push(`:${n} (${kind}) ${f}: marked ${v.trim()} but names no record`);
+      // Every mark the cell holds is read, one per event (AC46 row E: a cell may hold two events).
+      const parts = markedParts(v);
+      if (!parts.length) errs.push(`:${n} (${kind}) ${f}: ${JSON.stringify(v.slice(0, 80))} is not marked carried, reconstructed or not recorded`);
+      for (const q of parts) if (q.mark !== 'not recorded' && !q.rest) errs.push(`:${n} (${kind}) ${f}: a part marked ${q.mark} names no record`);
     }
   }
   assert.deepEqual(errs, []);

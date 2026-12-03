@@ -195,10 +195,36 @@
     "kept": "no longer kept"
    },
    "count": 1,
-   "why": "line 413: an object GitHub has deleted under its retention setting shows `kept` `no longer kept` when another record (a commit status) shows it existed; AC7",
+   "why": "line 413: an object GitHub has deleted under its retention setting shows `kept` `no longer kept` when another record (a commit status) shows it existed; AC7. AC7 (line 148): such an event is never shown \"as missing work, a failure or 'not recorded'\", so its state is none of failed, stalled or waiting on you, and its word says none of these (J2: with no value read, `unknown`; round 2's finding C1-K).",
    "fields": {
-    "kind": "check"
+    "kind": "check",
+    "state": {
+     "not_in": [
+      "failed",
+      "stalled",
+      "waiting on you",
+      "not recorded"
+     ]
+    },
+    "state_word": {
+     "lacks_ci": [
+      "fail",
+      "not recorded",
+      "missing"
+     ]
+    }
    }
+  },
+  {
+   "match": {
+    "kind": "check",
+    "kept": "kept"
+   },
+   "count": 2,
+   "fields": {
+    "state": "passed"
+   },
+   "why": "The two commit statuses on 5b65a23c (owner-questions, owner-verdict), which the read got: each a check event, `kept`, state `passed` (J2: a commit status success → `passed`), though each names the gone run in its `target_url` (AC7; round 2's finding C1-K)."
   }
  ],
  "altered": {

@@ -26,24 +26,28 @@ const ROWS = { 34: 'branch', 35: 'commit', 36: 'pull request', 37: 'check', 38: 
 // milestones of :35, :41, :42, :44, :45 and :47; row B on :43's; row D on the 20 reconstructed cells it
 // lists; row E on :34's kind and the milestones of :35, :36 and :41; row C on :50's seven.
 const SEVEN = ['kind', 'state', 'who', 'time', 'piece', 'milestones', 'project'];
-const RULED = {
-  34: ['kind', 'state', 'who', 'time', 'piece', 'milestones'],
-  35: ['state', 'piece', 'milestones'],
-  36: ['piece', 'milestones'],
-  37: ['piece', 'milestones'],
-  38: ['piece', 'milestones'],
-  39: ['piece'],
-  40: ['piece', 'milestones'],
-  41: ['milestones'],
-  42: ['milestones'],
-  43: ['milestones'],
-  44: ['milestones'],
-  45: ['milestones'],
-  47: ['milestones'],
-  48: ['who', 'piece'],
-  49: ['state', 'piece', 'milestones'],
-  50: SEVEN,
-};
+// Each ruled cell is held to its row's mark (round 2's finding C1-P): rows A, B and C accept
+// `not recorded`, rows D and E `reconstructed` (AC46's table, its "Mark" column).
+const RULINGS = [
+  ['A', 'not recorded', { 41: ['milestones'], 47: ['milestones'], 42: ['milestones'], 44: ['milestones'], 45: ['milestones'], 35: ['milestones'] }],
+  ['B', 'not recorded', { 43: ['milestones'] }],
+  ['C', 'not recorded', { 50: SEVEN }],
+  ['D', 'reconstructed', { 34: ['state', 'who', 'time', 'piece', 'milestones'], 35: ['state', 'piece'], 36: ['piece'], 37: ['piece', 'milestones'],
+    38: ['piece', 'milestones'], 39: ['piece'], 40: ['piece', 'milestones'], 48: ['who', 'piece'], 49: ['state', 'piece', 'milestones'] }],
+  ['E', 'reconstructed', { 34: ['kind'], 35: ['milestones'], 36: ['milestones'], 41: ['milestones'] }],
+];
+// RULED[line][field] = the marks the rows that rule on that cell accept, with the rows' letters.
+const RULED = {};
+for (const [row, mark, cells] of RULINGS) {
+  for (const [n, fs] of Object.entries(cells)) {
+    for (const f of fs) {
+      RULED[n] = RULED[n] || {};
+      RULED[n][f] = RULED[n][f] || { marks: [], rows: [] };
+      if (!RULED[n][f].marks.includes(mark)) RULED[n][f].marks.push(mark);
+      RULED[n][f].rows.push(row);
+    }
+  }
+}
 const FOUR = ['kind', 'state', 'who', 'time'];
 // A J1 field's column heading: the field's name, or for the piece of work its words.
 const HEAD = { piece: ['piece of work', 'piece'], milestones: ['milestones', 'milestone'] };
@@ -148,8 +152,13 @@ test('AC46: every field cell (kind, state, who, time, piece of work, milestones,
     const c = cellsOf(L[Number(n) - 1] || '');
     for (const f of SEVEN) {
       const marks = marksOf(c[t.col[f]] || '').filter((m) => m !== 'carried');
-      if (marks.length && !(RULED[n] || []).includes(f)) {
+      const rule = (RULED[n] || {})[f];
+      if (marks.length && !rule) {
         errs.push(`:${n} (${ROWS[n]}) ${f} is marked ${marks[0]}, and no row of AC46's table rules on it`);
+        continue;
+      }
+      for (const m of new Set(marks)) {
+        if (!rule.marks.includes(m)) errs.push(`:${n} (${ROWS[n]}) ${f} is marked ${m}, but AC46's row ${rule.rows.join(' and ')} accepts it ${rule.marks.join(' or ')} only`);
       }
     }
   }

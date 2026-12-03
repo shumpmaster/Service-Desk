@@ -2,6 +2,219 @@
 
 *Recorded by the Chief of Staff (session_01QBwHGLvA3CDc4eWNRUY8GQ) as `orchestrator`. The owner's start prompt for this session: "S-018 is frozen: brief the Check author to write its locked checks, the join tests included, from the frozen spec before any building; have them reviewed". Brief: docs/briefs/P-005-S-018-critic-checks.md (on main by pull request). The checks were written in three parts by three Check author sessions and reviewed in three parts by three fresh Critics side by side, each read-only, with no access to src/, docs/handover/, docs/reports/, docs/briefs/ or tests/desk/. Each Critic's return verbatim under its heading; the latest round first. At most three rounds; a third failed round goes back to the owner. A round passes only when all three parts pass.*
 
+## Round 4, focused, by the owner's ruling — FAIL in parts 1 and 2 (2026-12-03)
+
+*Recorder's note: the owner allowed one focused round beyond the three (decisions/questions/P-005-s018-checks-stop.md): "Fix, one focused review (Recommended)". Two verdicts follow, each the Critic's text unchanged, both at d23036c1 (parts 1 and 2's answers to round 3 merged, briefs 1h and 2d). Part 3 stands as passed in round 3. A failure here goes back to the owner.*
+
+Verdict: FAIL
+Outcome: Parts 1 and 2 failed the focused round on small faults in part 2's fixes (C1-V; C2-AL to C2-AN), so the checks go back to the owner.
+
+### Part 1 — at d23036c1, dispatched 2026-12-03T04:28Z
+
+**For the owner, in plain words.** I checked whether part 1's last blocking gap is closed. That gap was plain titles and outcomes for pull requests and review verdicts. Part 1 now requires your reading: a commit's subject and its Outcome line, a pull request's title and outcome sentence once it has a Purpose section, and a verdict file's Outcome line. All three count only on Service-Desk records made after the desk took the form. The real records behind it are right: pull request #497's title and sentence, and the #490 verdict's Outcome line. The old pull requests #44, #407 and #483 correctly show "not recorded". Parts 1 and 2 now agree on every record in the cases, with one exception that still blocks. Part 2's new code recognises Service-Desk only when the desk writes the project as "shumpmaster/Service-Desk". The spec writes the project as just the repository name, and part 1 accepts either. So if a correctly built desk writes "Service-Desk", part 1 passes it and part 2 fails it on every record that has the form. The fix is one line in part 2's new file. This was the focused round you allowed, so the call comes back to you.
+
+Verdict: FAIL
+Outcome: C1-R and C1-T are fixed as a class in part 1, but part 2's new T11 code recognises Service-Desk only by its full "owner/repo" name, so the two parts give different values on the same records for a build that writes the project as the spec's "<repo>" (C1-V).
+
+**Round 3's findings, checked**
+- **C1-R: fixed in part 1, as a class.** s018-ac1-8-event-record.test.mjs:51-121.
+  - **Commits:** `Agent-Session:` and `Outcome:` must both be in the last paragraph.
+  - **Pull requests:** need their own `## Purpose` and a `created_at` at or after 2026-12-01T02:20:43Z.
+  - **Verdict files:** need `Outcome:` on the line straight after `Verdict:`, and an adding commit at or after that time. `plain_title` is NR.
+  - **Everything else:** NR. The test requires the value, not just allows it (line 112: NR exactly where no record exists; line 114: the value where one does).
+  - **Not vacuous:** lines 119-121 fail if no case yields one of the three forms.
+  - **Cases:**
+    - S018-J1-merge-none:493-504 pins #497's title and the "The merge brings …" sentence exactly. The J1 expectation test checks it with exact equality (s018-lib checkValue :216).
+    - S018-J1-review-pr:480-503 adds reviews/490/reviewer.md with its adding commit ff94249b. It pins the verdict's outcome with `plain_title` NR, and the commit's subject and Outcome.
+    - #44, #407 and #483 each now expect NR.
+- **The laxness noted under C1-R: closed on every part-1 record.**
+  - Pull requests from before batch 1 now give NR in both directions.
+  - For pull requests with the form, AC1 still accepts any one sentence of the paragraph. But the only such record in part 1's cases (#497) is pinned word for word by its case. See C1-X.
+- **C1-T: fixed.** Lines 55-64 read `Outcome:` only from the last paragraph, as part 2 (d2-t11.mjs:48-58) does.
+
+**Blocking finding**
+- **C1-V. Part 2's T11 code recognises Service-Desk by exact "owner/repo" only; part 1 by the repository name.**
+  - **Where:**
+    - d2-t11.mjs:22 and :98, `FORM_PROJECTS = ['shumpmaster/Service-Desk']` and `if (!FORM_PROJECTS.includes(e.project)) return NR/NR`;
+    - against s018-ac1-8-event-record.test.mjs:51-54 (`repoOf(project)`, keyed `'Service-Desk'`).
+  - **What fixes the form:**
+    - J1 (specs/S-018.md:266) gives the event's `"project": "<repo>"`.
+    - Part 1 accepts either form explicitly: AC1 :27 and s018-lib `matches` :169.
+    - d2-README row 11 accepts `<repo>` or `<owner>/<repo>`, and d2-README:64 builds addresses "from the events the reader gives".
+  - **A correct build** writes `project: "Service-Desk"` and gives reviews/490/reviewer.md its Outcome sentence, #497 its title and sentence, and ff94249b its subject and Outcome:
+    - it passes part 1's AC1 and J1 tests;
+    - it fails d2-j17-not-recorded.test.mjs:88-89, because part 2 expects NR on every record;
+    - it also fails its own non-vacuity checks at :106-111.
+  - **A broken build** writes `"Service-Desk"` and shows NR everywhere. Part 1 fails it. Part 2's lines 88-89 accept it on part 1's cases, and only :106-111 catch it.
+  - **Result:** on the same records, the two parts expect different values, and no build that writes the spec's `<repo>` can pass part 2.
+  - **Fix (one line, for part 2's Check author):** compare by repository name, e.g. `FORM_PROJECTS.some((p) => p.split('/').pop() === String(e.project).split('/').pop())`, as part 1 does.
+  - **Context, not a finding (untouched lines):** part 2's no-plan test (:160-162) builds project addresses from the case's own "owner/repo" rather than the event's `project`. That may also need part 2's Critic's eye.
+
+**Non-blocking**
+- **C1-W. Verdict form scope differs in code, not on any record.**
+  - Part 2 (d2-t11.mjs:101, :71-83) reads any event with a path source. It looks for the file in any project, and for its adding commit in any commit list, branch or pull-request commits included.
+  - Part 1 (:93-103) reads only `review` events, in the event's own project's `commits`.
+  - Only reviews/490/reviewer.md holds the form in part 1's cases, and its case pins `kind: review` and one event, so no build that passes J1 tells them apart. Align when next touched.
+- **C1-X. Pull requests not pinned by a case.**
+  - AC1 accepts any one sentence of the paragraph, including the failure sentence §4 skips.
+  - Part 2's `outcomeMeets` (:105-111) accepts any run of whole sentences from a sentence start, so even the whole paragraph passes.
+  - Neither holds "the first sentence after what failed". No part-1 record is affected: #497 is pinned in both (case; PR_OUTCOMES).
+- **C1-Y.** README open point 17 still lists C1-S (the length of the sha in a commit's id) as open. The settling ("a sha of 7 characters or more") and both parts' prefix match now close it. The note is stale.
+
+**Sampling**
+- **reviews/490/reviewer.md:** lines 1-2 in /home/user/Service-Desk match the case's text and the expected `outcome` exactly.
+- **#497:** the case's body (merge-none:367) holds "One check fails …" and then "The merge brings … start prompt." The expected value is that second sentence, word for word. The title, `## Purpose` and created_at 2026-12-03T00:52:23Z are as the case holds them.
+- **ff94249b** (review-pr:346-418): committer time 2026-12-01T02:31:55Z, last paragraph `Outcome: … / Agent-Session: …`, and it adds reviews/490/reviewer.md. The expected subject and Outcome match the message.
+- **#407:** created 2026-11-13, no `## Purpose`. **#483:** created 2026-11-30T04:07:07Z, no `## Purpose`. **#44:** created 2026-10-08, no `## Purpose`. All three expect NR, and both parts give NR.
+- **Check log** (check-log-r4.txt): 395 tests; 22 pass, 371 fail, 2 skipped. The AC1 T11 test (289), J17 T11 (96), J1 merge-none (328) and review-pr (340) fail only on "does not exist yet".
+
+---
+
+**Six-part contract**
+1. **Changed:** nothing; I hold no write tool.
+2. **Why:** round 4, focused, of S-018's locked checks, part 1, by the owner's ruling (ruling-checks-stop.md; critic-brief-r4.md "Round 4, focused").
+3. **Verified:**
+   - Read in /home/user/wt-review-S018-r4:
+     - s018-ac1-8-event-record.test.mjs:1-130;
+     - d2-t11.mjs (whole);
+     - d2-j17-not-recorded.test.mjs (whole);
+     - s018-lib.mjs:120-238 and s018-j1-events.test.mjs;
+     - README:20-64 and open point 17;
+     - d2-README:58-73;
+     - J1 line 266's `project` form in specs/S-018.md;
+     - reviews/S-018/_critic-checks.md, round 3, part 1;
+     - these cases: S018-J1-review-pr, -merge-none, -pull-owner-head, -pull-agent, -merge-chief-of-staff, and S018-J2-run-cancelled.
+   - Searched every case for `Verdict:`…`Outcome:` pairs (only review-pr and part 2's t11-forms hold one), for `## Purpose`, and for pull requests created after the took time.
+   - Checked /home/user/Service-Desk/reviews/490/reviewer.md:1-4.
+   - Read the check log's totals and the relevant failures.
+4. **Undone:**
+   - I have no shell, so I could not run `git show` at ffbefc49 or ff94249b, and could not re-fetch #497, #44, #407 or #483 from GitHub. The values were checked against the case copies and Service-Desk's working tree.
+   - The check log ran in /home/user/wt-orch-S018-checks; I did not confirm that it was at d23036c1.
+   - I did no full pass, as the brief asks.
+5. **Needed outside my surface:**
+   - Part 2's Check author applies C1-V's one-line fix in d2-t11.mjs.
+   - The Chief of Staff routes C1-W to C1-Y, and takes the FAIL to the owner.
+6. **Open questions:**
+   - (Chief of Staff) Should the contract fix the event's `project` as "owner/repo"? That would make C1-V's fix a contract line instead, and would also settle part 2's address building at :160-162.
+
+Files:
+- /home/user/wt-review-S018-r4/tests/acceptance/S-018/d2-t11.mjs
+- /home/user/wt-review-S018-r4/tests/acceptance/S-018/s018-ac1-8-event-record.test.mjs
+- /home/user/wt-review-S018-r4/tests/acceptance/S-018/d2-j17-not-recorded.test.mjs
+- /home/user/wt-review-S018-r4/tests/acceptance/S-018/cases/j1/S018-J1-review-pr.json
+- /home/user/wt-review-S018-r4/tests/acceptance/S-018/cases/j1/S018-J1-merge-none.json
+- /home/user/wt-review-S018-r4/tests/acceptance/S-018/README.md
+- /home/user/Service-Desk/reviews/490/reviewer.md
+
+### Part 2 — at d23036c1, dispatched 2026-12-03T04:28Z
+
+**For the owner, in plain words.** This round only checks whether the three part 2 problems from round 3 were fixed. Two are fixed properly. The project summary line now accepts "Nothing waits on you" and still rejects "not recorded" and counts. The two made-up milestone-order cases you allowed now exist, and each says what was changed. The plain-title problem is fixed in substance: parts 1 and 2 now follow your reading and expect the same title and outcome on every record they both read today. Three small faults are left, and each lets the checks fail a correct desk or pass a wrong one:
+- Part 2 recognises the desk's project only by its full name, "shumpmaster/Service-Desk". The spec and part 2's own notes also allow the short name, "Service-Desk". A desk that uses the short name gets the right answer from part 1 but fails part 2 whatever it shows.
+- In one of the made-up milestone cases, the added "Spec:" line sits on the commit's title line, not in the closing block where git looks for these tags. A desk that reads tags the way git does fails that case.
+- The check that other projects show "not recorded" runs on a Model-Lab pull request that does not have the required form. A desk that wrongly shows titles for other projects would pass, even though real records exist that would catch it.
+
+Each fix is a line or two.
+
+Verdict: FAIL
+Outcome: C2-AE, C2-AF and C2-AG are mostly fixed, but three of the fixes still fail a correct desk or pass a broken one: an exact project-name match in d2-t11.mjs, a `Spec:` line that is not a git trailer in the first-record case, and an "another project" check that cannot fail.
+
+## Round 3's findings, checked
+- **C2-AG: fixed.** d2-j17-not-recorded.test.mjs:170-175 accepts null and "Nothing waits on you". It rejects "not recorded", any `\d+ things? waits? on you`, and any other "waits on you". README row 12 matches. The waiting-world test (:194-199) is unchanged and still requires the count.
+- **C2-AE: fixed in substance, with one fault (C2-AL).**
+  - d2-t11.mjs `t11Of` is the owner's reading: commit (last paragraph with both `Agent-Session:` and `Outcome:`), pull request (`## Purpose`), verdict file (Outcome after Verdict, plain title "not recorded"), otherwise both "not recorded". It counts the form only from 2026-12-01T02:20:43Z (committer time, `created_at`, or the time of the commit that added the file) and matches commits on a prefix of 7 or more characters.
+  - It runs on every part 1 case (j1, j2, j16, ac8) and on S018-D2-t11-forms.
+  - I compared it with part 1's `t11Of` (s018-ac1-8:51-106) on every record both read. Both say "not recorded" for #44, #407, #483 and #490. Both give #497 its title and "The merge brings …" (part 1's case pins the same sentence, merge-none:501-502). Both give reviews/490/reviewer.md its line 2. Both give each trailer commit its first line and `Outcome:`.
+  - All `Outcome:` commits in part 1's cases and S018-D2-history are dated 2 to 3 December, after the cutoff.
+  - D2-23 has been corrected (C2-AH).
+- **C2-AF: fixed in design, with one fault in a case (C2-AM).**
+  - ac47:169-229 adds S018-D2-levels-plan-order-altered and S018-D2-first-record-altered. Each must compare at least one sibling pair the way it says, and must number M10 before M9 inside one phase.
+  - Plan-order case: its only change is the swap of M9 and M10. The section 3 lines match levels', and its counts of shas, filenames and list lines match levels' (315 = 315). On Service-Desk's main P-005.md:75-76 has M9 first, as its `altered` note says.
+  - First-record case: its `altered` note is truthful about S-009 and S-014 (both `milestones: M4` on main) and about the real messages.
+  - D2-25 says no real record exists, which agrees with what round 3 found.
+- **C2-AH: fixed.** D2-23 is rewritten. D2-16 points to the session-batch1 handover.
+- **C2-AJ: fixed** (j17:415-416, "includes P-005 or the plan's name").
+- **C2-AI: fixed for the T11 rows** (60 taps at :115).
+- **C2-AK:** changed to the nearest open row (ac47:136-139). See C2-AQ.
+- **C3-AG: fixed.** from-d3/S018-D3-J4-sd-2026-11-13.json:1118 now reads `"Design"`, as part 3's does. d2-README:155 names the source commit.
+
+## Blocking findings
+
+**C2-AL. Part 2 recognises the desk's project only by its full name.**
+- **Where:** d2-t11.mjs:22 and :98. `FORM_PROJECTS = ['shumpmaster/Service-Desk']`, and `if (!FORM_PROJECTS.includes(e.project)) return NR, NR`.
+- **What allows the short name:**
+  - J1 (spec line 266) gives `"project": "<repo>"`.
+  - Part 2's own D2-2 (d2-README:196) says J1's `project` is `<repo>`, and row 11 accepts "`<repo>` or `<owner>/<repo>`".
+  - Part 1 compares by repository name (s018-ac1-8:51-54, `repoOf`), and so does s018-lib `matches`.
+- **What builds do:**
+  - A correct build that sets `project: "Service-Desk"` and gives #497, ff94249b and reviews/490/reviewer.md their recorded values passes part 1. It fails part 2: j17:88-89 expects "not recorded", and :106-111 flag those records as not holding the form.
+  - If that build gives "not recorded" instead, it fails part 1.
+  - So no build using the short name can pass both parts.
+- **Fix (small):** compare `String(e.project).split('/').pop() === 'Service-Desk'`, as part 1 does.
+
+**C2-AM. In the first-record case, the `Spec:` line on ffbefc49 is not a trailer.**
+- **Where:** cases/d2/S018-D2-first-record-altered.json:194, `"P-005: … (#497)\nSpec: S-014\n"`. The line comes straight after the subject, with no blank line.
+- **Spec:** J1 (line 267) reads a commit's "`Agent-Session:` and `Spec:` trailers". Git never takes trailers from a message's first paragraph (the title), and its subject (`%s`) for this message is both lines joined.
+- **What builds do:**
+  - A correct build that reads trailers as git does finds no `Spec:` on ffbefc49. M9 then has no first record, so no pair is compared "by first record", and ac47:226 fails.
+  - A loose build that takes any `^Spec:` line passes.
+- **Fix (small):** use `"…(#497)\n\nSpec: S-014\n"`, and say in `altered` that a trailer paragraph was added. (a5bf98b8's `Spec:` is correctly in its trailer paragraph.)
+
+**C2-AN. The "another project gives not recorded" check cannot fail.**
+- **Where:** j17:110, cases/d2/S018-D2-t11-forms.json:5 and :595, d2-README:146, and D2-24 (:218).
+- **The problem:**
+  - All four places say Model-Lab's #69 has a `## Purpose` section. The body the case holds (:595) has none: its sections are What this means for you, Context, Why and Tasks. So #69 gives "not recorded" under any reading, and the leg tests nothing.
+  - D2-24 says #69 is "the only other project's record with the form". That is not so. Personal-Org-Operating-Model's #65 and #66 each have their own `## Purpose` section (part 3's cases/d3-ac40/S018-D3-AC40-po-29nov-1dec.json:55 and :194, created 2026-11-30T00:08:47Z and 13:07:56Z).
+- **What builds do:**
+  - A broken build that applies the form in every project from that project's own uptake (for example, the model's own batch 1 PR #65) gives #66 its title. It passes part 2, because no T11-checked case holds such a record.
+  - A correct build passes too.
+- **Fix (small):** add Personal-Org-Operating-Model #66 (and #65) to S018-D2-t11-forms with `plain_title` and `outcome` "not recorded". Correct #69's description, or drop it. Correct D2-24.
+- Part 1's open point 17 has the same gap ("no … record in the cases carries it"); the Chief of Staff may route it.
+
+## Non-blocking findings
+- **C2-AO. Where verdict files are read differs between the parts, though no record differs today.**
+  - Part 2 (d2-t11.mjs:101, :71-84) reads a verdict file for any event kind other than commit and pull request. It looks for the path in any project, and takes the first adding commit, pull and branch commits included.
+  - Part 1 (:93-104) reads it for `review` events only, in the event's own project, and takes the earliest adding commit on main.
+  - Only reviews/490/reviewer.md has the Verdict-then-Outcome pair, so nothing differs today. Align the two.
+- **C2-AP.** d2-t11.mjs `pullOf` (:85-93) takes the first project holding that pull request number. Part 1 limits the search to the event's own project. No numbers collide in the cases today.
+- **C2-AQ (question for the Chief of Staff).** The C2-AK fix assumes rows have no "end of group" marker. So an event that belongs only to a phase, drawn after a milestone's rows in that phase, is taken to sit inside the milestone. A correct build that draws such events in time order after a begun milestone would fail ac47:139. Either the row form needs a parent field, or this reading needs confirming.
+- In the first-record case, `verification.payload` (:137, :205) still holds the original messages. This is harmless, but `altered` could say so.
+
+## Fixes break nothing else
+- **Check log (check-log-r4.txt):** 395 tests; 22 pass, 371 fail, 2 skipped. All 371 errors say "does not exist yet". No syntax or load errors.
+- **Privacy:** the new and changed cases hold only `@agents.invalid`, `noreply@anthropic.com`, `noreply@github.com` and `redacted@invalid` addresses.
+
+## Six-part contract
+1. **Changed:** nothing. I hold no write tool.
+2. **Why:** round 4 (focused) of S-018's locked-checks review, part 2. Brief: /tmp/claude-0/-home-user/d609095c-d569-58cb-9221-922966e7c591/scratchpad/critic-brief-r4.md. Owner's ruling: /tmp/claude-0/-home-user/d609095c-d569-58cb-9221-922966e7c591/scratchpad/ruling-checks-stop.md.
+3. **Verified:**
+   - I read, in /home/user/wt-review-S018-r4: d2-t11.mjs; d2-j17-not-recorded.test.mjs; d2-ac47-numbers.test.mjs; d2-README (cases, open points D2-23 to D2-25, rows 9 and 12); part 1's T11 code (s018-ac1-8-event-record.test.mjs:37-122), its README open point 17 and s018-lib (`commitIn`, `sourcePath`, `eventFormErrors`, contract lines 20-58); round 3's findings in reviews/S-018/_critic-checks.md; spec J1 lines 266-267.
+   - Cases: S018-D2-t11-forms (all records), both altered cases (headers, `altered` notes, plan lines, commit messages), the j1 T11 expectations, and part 3's po-29nov-1dec pull requests.
+   - Against Service-Desk's main: reviews/490/reviewer.md:1-2, P-005.md:75-76, and S-009 and S-014 `milestones:` lines.
+   - Check log totals and error lines.
+4. **Undone:**
+   - I had no shell, so no `git show` or GitHub re-read. In particular I did not re-fetch Model-Lab #69's body; I relied on the case's copy.
+   - No byte diff of the altered cases against levels (I compared counts, headers and the changed lines instead).
+   - No full pass, as the brief says.
+5. **Needed outside my surface:**
+   - The Check author fixes C2-AL, C2-AM and C2-AN (and C2-AO and C2-AP at will).
+   - The Chief of Staff routes C2-AQ, and part 1's matching gap under C2-AN.
+   - This is the owner's focused round, so the FAIL goes back to the owner.
+6. **Open questions (for the Chief of Staff):**
+   1. Should J1's `project` be fixed as `<owner>/<repo>` in the contract, or should both parts compare by repository name (C2-AL)?
+   2. Is a phase-only event drawn after a begun milestone's rows a reading the row form must carry (C2-AQ)?
+   3. Should the "another project" rule be tested on Personal-Org-Operating-Model #66 in both parts (C2-AN)?
+
+Files:
+- /home/user/wt-review-S018-r4/tests/acceptance/S-018/d2-t11.mjs
+- /home/user/wt-review-S018-r4/tests/acceptance/S-018/d2-j17-not-recorded.test.mjs
+- /home/user/wt-review-S018-r4/tests/acceptance/S-018/d2-ac47-numbers.test.mjs
+- /home/user/wt-review-S018-r4/tests/acceptance/S-018/d2-README.md
+- /home/user/wt-review-S018-r4/tests/acceptance/S-018/cases/d2/S018-D2-t11-forms.json
+- /home/user/wt-review-S018-r4/tests/acceptance/S-018/cases/d2/S018-D2-first-record-altered.json
+- /home/user/wt-review-S018-r4/tests/acceptance/S-018/cases/d2/S018-D2-levels-plan-order-altered.json
+- /home/user/wt-review-S018-r4/tests/acceptance/S-018/cases/d3-ac40/S018-D3-AC40-po-29nov-1dec.json
+- /home/user/wt-review-S018-r4/tests/acceptance/S-018/s018-ac1-8-event-record.test.mjs
+
 ## Round 3, the last — FAIL in parts 1 and 2, PASS in part 3 (2026-12-03)
 
 *Recorder's note: three verdicts follow, each the Critic's text unchanged. Parts 1 and 2 were reviewed at f7c16753 (their answers to round 2 merged, part 1's brief 1g included); part 3 at 7f80f8be (its answers to round 2 merged, brief 3d). A third failed round goes to the owner with a stop card. A round 3 Critic for part 1 dispatched at 03:36Z against a4e93f8f was stopped before it returned, when a conflict between parts 1 and 2 was found (brief 1g); that run left no verdict and does not count.*

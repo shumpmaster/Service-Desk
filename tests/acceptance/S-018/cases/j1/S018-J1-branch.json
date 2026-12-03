@@ -1,0 +1,2946 @@
+{
+ "case": "S018-J1-branch",
+ "kind": "read",
+ "now": "2026-12-03T18:00:00Z",
+ "about": "The branch build/builder/P-005-E2 and its commits by builder with Agent-Session trailers.",
+ "spec": [
+  "S-018 J1 \"Who acted\" (lines 397-408), branch line 398",
+  "AC2"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/branches/build/builder/P-005-E2",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/compare/main...build/builder/P-005-E2 (its `commits`)",
+   "read": "2026-12-03"
+  }
+ ],
+ "projects": [
+  {
+   "project": "shumpmaster/Service-Desk",
+   "main": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+   "files": {},
+   "commits": [],
+   "branches": [
+    {
+     "name": "build/builder/P-005-E2",
+     "commit": {
+      "sha": "82711713c089e2af1fc79238f264ba78bada27d3",
+      "node_id": "C_kwDOU1zG7toAKDgyNzExNzEzYzA4OWUyYWYxZmM3OTIzOGYyNjRiYTc4YmFkYTI3ZDM",
+      "commit": {
+       "author": {
+        "name": "builder",
+        "email": "builder@agents.invalid",
+        "date": "2026-11-30T13:07:19Z"
+       },
+       "committer": {
+        "name": "Claude",
+        "email": "noreply@anthropic.com",
+        "date": "2026-11-30T13:07:19Z"
+       },
+       "message": "P-005-E2: correct the merge-row note, pass 2, by the owner's ruling\n\nLimit the asks-merge statement to its 109 Merged-By: orchestrator merges,\ndescribe the 10 Merged-By: chief-of-staff merges as the Chief of Staff's\nproxy merges (L-0047, L-0049), put merged_by back among the who-fields\nnaming the owner's login, cite P-001.toml lines 3-4 in step 4, and update\nthe provenance and checked-by lines. No mark or count changes.\n\nAgent-Session: session_01QBwHGMCJ91mJezvW6zAsTf/builder-E2-correction-2\nSpec: S-015",
+       "tree": {
+        "sha": "8fd2aa985a0151b03ce20fbc629e5a64f0425a1e",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/8fd2aa985a0151b03ce20fbc629e5a64f0425a1e"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/82711713c089e2af1fc79238f264ba78bada27d3",
+       "comment_count": 0,
+       "verification": {
+        "verified": true,
+        "reason": "valid",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQBKxW6/R\nAeS+RQ/dm3xfbUenMGOIgmYGcPyxGsMB1qwr9CK7joiR03i34sHD8kdyEYbhchTdo4uSjR0iPCHI\nKw8=\n-----END SSH SIGNATURE-----",
+        "payload": "tree 8fd2aa985a0151b03ce20fbc629e5a64f0425a1e\nparent 6d2749178e34dce96e4ef8b656c1db6cce3c0292\nauthor builder <builder@agents.invalid> 1796044039 +0000\ncommitter Claude <noreply@anthropic.com> 1796044039 +0000\n\nP-005-E2: correct the merge-row note, pass 2, by the owner's ruling\n\nLimit the asks-merge statement to its 109 Merged-By: orchestrator merges,\ndescribe the 10 Merged-By: chief-of-staff merges as the Chief of Staff's\nproxy merges (L-0047, L-0049), put merged_by back among the who-fields\nnaming the owner's login, cite P-001.toml lines 3-4 in step 4, and update\nthe provenance and checked-by lines. No mark or count changes.\n\nAgent-Session: session_01QBwHGMCJ91mJezvW6zAsTf/builder-E2-correction-2\nSpec: S-015\n",
+        "verified_at": "2026-11-30T13:08:06Z"
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/82711713c089e2af1fc79238f264ba78bada27d3",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/82711713c089e2af1fc79238f264ba78bada27d3",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/82711713c089e2af1fc79238f264ba78bada27d3/comments",
+      "author": null,
+      "committer": {
+       "login": "claude",
+       "id": 81847,
+       "node_id": "MDQ6VXNlcjgxODQ3",
+       "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+       "gravatar_id": "",
+       "url": "https://api.github.com/users/claude",
+       "html_url": "https://github.com/claude",
+       "followers_url": "https://api.github.com/users/claude/followers",
+       "following_url": "https://api.github.com/users/claude/following{/other_user}",
+       "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+       "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+       "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+       "organizations_url": "https://api.github.com/users/claude/orgs",
+       "repos_url": "https://api.github.com/users/claude/repos",
+       "events_url": "https://api.github.com/users/claude/events{/privacy}",
+       "received_events_url": "https://api.github.com/users/claude/received_events",
+       "type": "User",
+       "user_view_type": "public",
+       "site_admin": false
+      },
+      "parents": [
+       {
+        "sha": "6d2749178e34dce96e4ef8b656c1db6cce3c0292",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/6d2749178e34dce96e4ef8b656c1db6cce3c0292",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/6d2749178e34dce96e4ef8b656c1db6cce3c0292"
+       }
+      ]
+     },
+     "protected": false,
+     "protection": {
+      "enabled": false,
+      "required_status_checks": {
+       "enforcement_level": "off",
+       "contexts": [],
+       "checks": []
+      }
+     },
+     "protection_url": "https://api.github.com/repos/shumpmaster/Service-Desk/branches/build/builder/P-005-E2/protection"
+    }
+   ],
+   "branch_commits": {
+    "build/builder/P-005-E2": [
+     {
+      "sha": "71f3814fbbe5afcbc4bd01b83d7b542aedb42867",
+      "node_id": "C_kwDOU1zG7toAKDcxZjM4MTRmYmJlNWFmY2JjNGJkMDFiODNkN2I1NDJhZWRiNDI4Njc",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-13T03:46:25Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-13T03:46:25Z"
+       },
+       "message": "Records of run gha-43360877990-1 for P-005\n\n- reviews/P-005/_critic-dor.md\n- reviews/P-005/_control/0-7545c60ef87c.json\n\nAgent-Session: gha-43360877990-1",
+       "tree": {
+        "sha": "0ab280480f60eec2e9448e8b87b0ef5ad3c39161",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/0ab280480f60eec2e9448e8b87b0ef5ad3c39161"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/71f3814fbbe5afcbc4bd01b83d7b542aedb42867",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/71f3814fbbe5afcbc4bd01b83d7b542aedb42867",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/71f3814fbbe5afcbc4bd01b83d7b542aedb42867",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/71f3814fbbe5afcbc4bd01b83d7b542aedb42867/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "6aa6ef9e79367030ace5e07f84bac83ab2dcacfa",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/6aa6ef9e79367030ace5e07f84bac83ab2dcacfa",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/6aa6ef9e79367030ace5e07f84bac83ab2dcacfa"
+       }
+      ]
+     },
+     {
+      "sha": "364812d783b0565281cec055ce3dc61f59eca41c",
+      "node_id": "C_kwDOU1zG7toAKDM2NDgxMmQ3ODNiMDU2NTI4MWNlYzA1NWNlM2RjNjFmNTllY2E0MWM",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-13T04:56:29Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-13T04:56:29Z"
+       },
+       "message": "Records of run gha-43367481045-1 for P-005\n\n- reviews/P-005/_critic-dor.md\n- reviews/P-005/_control/0-e7714217e3f2.json\n\nAgent-Session: gha-43367481045-1",
+       "tree": {
+        "sha": "c8e479fa130ada18536876e5ca4c3e2f905c50a0",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/c8e479fa130ada18536876e5ca4c3e2f905c50a0"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/364812d783b0565281cec055ce3dc61f59eca41c",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/364812d783b0565281cec055ce3dc61f59eca41c",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/364812d783b0565281cec055ce3dc61f59eca41c",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/364812d783b0565281cec055ce3dc61f59eca41c/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "71f3814fbbe5afcbc4bd01b83d7b542aedb42867",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/71f3814fbbe5afcbc4bd01b83d7b542aedb42867",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/71f3814fbbe5afcbc4bd01b83d7b542aedb42867"
+       }
+      ]
+     },
+     {
+      "sha": "4d1eb4dc5e52685b06331bfdf971029295c28142",
+      "node_id": "C_kwDOU1zG7toAKDRkMWViNGRjNWU1MjY4NWIwNjMzMWJmZGY5NzEwMjkyOTVjMjgxNDI",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-13T05:31:20Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-13T05:31:20Z"
+       },
+       "message": "Records of run gha-43371584790-1 for P-005\n\n- reviews/P-005/_design-gate-1-critic.md\n- reviews/P-005/_control/0-55bceebe0957.json\n\nAgent-Session: gha-43371584790-1",
+       "tree": {
+        "sha": "9d802587ece23e1dca35c2b8593e0b48e1fef88c",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/9d802587ece23e1dca35c2b8593e0b48e1fef88c"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/4d1eb4dc5e52685b06331bfdf971029295c28142",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/4d1eb4dc5e52685b06331bfdf971029295c28142",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/4d1eb4dc5e52685b06331bfdf971029295c28142",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/4d1eb4dc5e52685b06331bfdf971029295c28142/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "364812d783b0565281cec055ce3dc61f59eca41c",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/364812d783b0565281cec055ce3dc61f59eca41c",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/364812d783b0565281cec055ce3dc61f59eca41c"
+       }
+      ]
+     },
+     {
+      "sha": "5a0eb6ade7f267d4821eb0df84fd8c111375a86f",
+      "node_id": "C_kwDOU1zG7toAKDVhMGViNmFkZTdmMjY3ZDQ4MjFlYjBkZjg0ZmQ4YzExMTM3NWE4NmY",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-13T14:45:19Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-13T14:45:19Z"
+       },
+       "message": "Records of run gha-43445179904-1 for P-005\n\n- reviews/P-005/_design-gate-2-critic.md\n- reviews/P-005/_control/0-79c2c425d9a7.json\n\nAgent-Session: gha-43445179904-1",
+       "tree": {
+        "sha": "f90af16a49af75d7f79da270df1e3a2c078b3537",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/f90af16a49af75d7f79da270df1e3a2c078b3537"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/5a0eb6ade7f267d4821eb0df84fd8c111375a86f",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/5a0eb6ade7f267d4821eb0df84fd8c111375a86f",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/5a0eb6ade7f267d4821eb0df84fd8c111375a86f",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/5a0eb6ade7f267d4821eb0df84fd8c111375a86f/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "4d1eb4dc5e52685b06331bfdf971029295c28142",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/4d1eb4dc5e52685b06331bfdf971029295c28142",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/4d1eb4dc5e52685b06331bfdf971029295c28142"
+       }
+      ]
+     },
+     {
+      "sha": "c03ee472c81ef5a08cdffe358acba15eecced57a",
+      "node_id": "C_kwDOU1zG7toAKGMwM2VlNDcyYzgxZWY1YTA4Y2RmZmUzNThhY2JhMTVlZWNjZWQ1N2E",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-13T21:27:55Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-13T21:27:55Z"
+       },
+       "message": "Records of run gha-43509671104-1 for P-005\n\n- docs/reports/P-005-definer.md\n- reviews/S-010/_control/0-dbbd34a4120d.json\n\nAgent-Session: gha-43509671104-1",
+       "tree": {
+        "sha": "69897f0fe4c5bafb3286dae5c8368c47e644c00b",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/69897f0fe4c5bafb3286dae5c8368c47e644c00b"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/c03ee472c81ef5a08cdffe358acba15eecced57a",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/c03ee472c81ef5a08cdffe358acba15eecced57a",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/c03ee472c81ef5a08cdffe358acba15eecced57a",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/c03ee472c81ef5a08cdffe358acba15eecced57a/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "5a0eb6ade7f267d4821eb0df84fd8c111375a86f",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/5a0eb6ade7f267d4821eb0df84fd8c111375a86f",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/5a0eb6ade7f267d4821eb0df84fd8c111375a86f"
+       }
+      ]
+     },
+     {
+      "sha": "0cd53ae726be6ab3f50778abd2ab796ce465e75a",
+      "node_id": "C_kwDOU1zG7toAKDBjZDUzYWU3MjZiZTZhYjNmNTA3NzhhYmQyYWI3OTZjZTQ2NWU3NWE",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-13T21:27:55Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-13T21:27:55Z"
+       },
+       "message": "Merge build/definer/S-010 into item/P-005\n\nAgent-Session: gha-43509671104-1",
+       "tree": {
+        "sha": "7b8af3167b1a04d350a514fcec95fe3a43b778f5",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/7b8af3167b1a04d350a514fcec95fe3a43b778f5"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/0cd53ae726be6ab3f50778abd2ab796ce465e75a",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/0cd53ae726be6ab3f50778abd2ab796ce465e75a",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/0cd53ae726be6ab3f50778abd2ab796ce465e75a",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/0cd53ae726be6ab3f50778abd2ab796ce465e75a/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "c03ee472c81ef5a08cdffe358acba15eecced57a",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/c03ee472c81ef5a08cdffe358acba15eecced57a",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/c03ee472c81ef5a08cdffe358acba15eecced57a"
+       },
+       {
+        "sha": "fe40bcf07161ec980fd6b4d644c6f356f02e4a11",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/fe40bcf07161ec980fd6b4d644c6f356f02e4a11",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/fe40bcf07161ec980fd6b4d644c6f356f02e4a11"
+       }
+      ]
+     },
+     {
+      "sha": "fe40bcf07161ec980fd6b4d644c6f356f02e4a11",
+      "node_id": "C_kwDOU1zG7toAKGZlNDBiY2YwNzE2MWVjOTgwZmQ2YjRkNjQ0YzZmMzU2ZjAyZTRhMTE",
+      "commit": {
+       "author": {
+        "name": "definer",
+        "email": "definer@agents.invalid",
+        "date": "2026-11-13T21:27:55Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-13T21:27:55Z"
+       },
+       "message": "definer change set for P-005\n\ndefiner's work for P-005 (S-010), session P-005:ready-dispatch:2026-11-13T21:19:58Z.\n\nAgent-Session: P-005:ready-dispatch:2026-11-13T21:19:58Z\nSpec: S-010",
+       "tree": {
+        "sha": "b4f045edbdccb875aa39b852b5532df9d373a76f",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/b4f045edbdccb875aa39b852b5532df9d373a76f"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/fe40bcf07161ec980fd6b4d644c6f356f02e4a11",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/fe40bcf07161ec980fd6b4d644c6f356f02e4a11",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/fe40bcf07161ec980fd6b4d644c6f356f02e4a11",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/fe40bcf07161ec980fd6b4d644c6f356f02e4a11/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "5a0eb6ade7f267d4821eb0df84fd8c111375a86f",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/5a0eb6ade7f267d4821eb0df84fd8c111375a86f",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/5a0eb6ade7f267d4821eb0df84fd8c111375a86f"
+       }
+      ]
+     },
+     {
+      "sha": "a7f5d80d41595d0bd4c8b07ff9ce066dcef62f42",
+      "node_id": "C_kwDOU1zG7toAKGE3ZjVkODBkNDE1OTVkMGJkNGM4YjA3ZmY5Y2UwNjZkY2VmNjJmNDI",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-13T21:39:51Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-13T21:39:51Z"
+       },
+       "message": "Records of run gha-43511700129-1 for P-005\n\n- reviews/S-010/plan.md\n- reviews/S-010/_control/0-67883f3f4d34.json\n\nAgent-Session: gha-43511700129-1",
+       "tree": {
+        "sha": "3bf5866e8df95a85e2c5932bde5893e7ef446441",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/3bf5866e8df95a85e2c5932bde5893e7ef446441"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/a7f5d80d41595d0bd4c8b07ff9ce066dcef62f42",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/a7f5d80d41595d0bd4c8b07ff9ce066dcef62f42",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/a7f5d80d41595d0bd4c8b07ff9ce066dcef62f42",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/a7f5d80d41595d0bd4c8b07ff9ce066dcef62f42/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "0cd53ae726be6ab3f50778abd2ab796ce465e75a",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/0cd53ae726be6ab3f50778abd2ab796ce465e75a",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/0cd53ae726be6ab3f50778abd2ab796ce465e75a"
+       }
+      ]
+     },
+     {
+      "sha": "3823a60378f568db68cc7b9d97fe2d8085ca98f4",
+      "node_id": "C_kwDOU1zG7toAKDM4MjNhNjAzNzhmNTY4ZGI2OGNjN2I5ZDk3ZmUyZDgwODVjYTk4ZjQ",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-13T23:41:12Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-13T23:41:12Z"
+       },
+       "message": "Merge item/P-005 into build/definer/S-010\n\nAgent-Session: gha-43527693393-1",
+       "tree": {
+        "sha": "3bf5866e8df95a85e2c5932bde5893e7ef446441",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/3bf5866e8df95a85e2c5932bde5893e7ef446441"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/3823a60378f568db68cc7b9d97fe2d8085ca98f4",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/3823a60378f568db68cc7b9d97fe2d8085ca98f4",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/3823a60378f568db68cc7b9d97fe2d8085ca98f4",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/3823a60378f568db68cc7b9d97fe2d8085ca98f4/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "fe40bcf07161ec980fd6b4d644c6f356f02e4a11",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/fe40bcf07161ec980fd6b4d644c6f356f02e4a11",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/fe40bcf07161ec980fd6b4d644c6f356f02e4a11"
+       },
+       {
+        "sha": "a7f5d80d41595d0bd4c8b07ff9ce066dcef62f42",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/a7f5d80d41595d0bd4c8b07ff9ce066dcef62f42",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/a7f5d80d41595d0bd4c8b07ff9ce066dcef62f42"
+       }
+      ]
+     },
+     {
+      "sha": "4d5d572465f50104cda1c340c22d50eb584ffbee",
+      "node_id": "C_kwDOU1zG7toAKDRkNWQ1NzI0NjVmNTAxMDRjZGExYzM0MGMyMmQ1MGViNTg0ZmZiZWU",
+      "commit": {
+       "author": {
+        "name": "definer",
+        "email": "definer@agents.invalid",
+        "date": "2026-11-13T23:41:12Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-13T23:41:12Z"
+       },
+       "message": "definer change set for P-005\n\ndefiner's work for P-005 (S-010), session P-005:plan-fail:2026-11-13T23:34:20Z.\n\nAgent-Session: P-005:plan-fail:2026-11-13T23:34:20Z\nSpec: S-010",
+       "tree": {
+        "sha": "fc3a923a87755d75569f04c1e5d395396e0f752c",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/fc3a923a87755d75569f04c1e5d395396e0f752c"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/4d5d572465f50104cda1c340c22d50eb584ffbee",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/4d5d572465f50104cda1c340c22d50eb584ffbee",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/4d5d572465f50104cda1c340c22d50eb584ffbee",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/4d5d572465f50104cda1c340c22d50eb584ffbee/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "3823a60378f568db68cc7b9d97fe2d8085ca98f4",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/3823a60378f568db68cc7b9d97fe2d8085ca98f4",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/3823a60378f568db68cc7b9d97fe2d8085ca98f4"
+       }
+      ]
+     },
+     {
+      "sha": "bbbdd22472bd0c340db0479925d3189ba95dc654",
+      "node_id": "C_kwDOU1zG7toAKGJiYmRkMjI0NzJiZDBjMzQwZGIwNDc5OTI1ZDMxODliYTk1ZGM2NTQ",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-13T23:41:12Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-13T23:41:12Z"
+       },
+       "message": "Records of run gha-43527693393-1 for P-005\n\n- docs/reports/P-005-definer.md\n- reviews/S-010/_control/0-052eb42fba0c.json\n\nAgent-Session: gha-43527693393-1",
+       "tree": {
+        "sha": "c7cd0f43c319df3c85b915d9a2e9d557d32740ca",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/c7cd0f43c319df3c85b915d9a2e9d557d32740ca"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/bbbdd22472bd0c340db0479925d3189ba95dc654",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/bbbdd22472bd0c340db0479925d3189ba95dc654",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/bbbdd22472bd0c340db0479925d3189ba95dc654",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/bbbdd22472bd0c340db0479925d3189ba95dc654/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "a7f5d80d41595d0bd4c8b07ff9ce066dcef62f42",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/a7f5d80d41595d0bd4c8b07ff9ce066dcef62f42",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/a7f5d80d41595d0bd4c8b07ff9ce066dcef62f42"
+       }
+      ]
+     },
+     {
+      "sha": "04a0975b84bbbb49468870195f49c9dfc7dd1a17",
+      "node_id": "C_kwDOU1zG7toAKDA0YTA5NzViODRiYmJiNDk0Njg4NzAxOTVmNDljOWRmYzdkZDFhMTc",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-13T23:41:12Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-13T23:41:12Z"
+       },
+       "message": "Merge build/definer/S-010 into item/P-005\n\nAgent-Session: gha-43527693393-1",
+       "tree": {
+        "sha": "837909b2bfddc0d3215d03000b63c1d11ffd3460",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/837909b2bfddc0d3215d03000b63c1d11ffd3460"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/04a0975b84bbbb49468870195f49c9dfc7dd1a17",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/04a0975b84bbbb49468870195f49c9dfc7dd1a17",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/04a0975b84bbbb49468870195f49c9dfc7dd1a17",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/04a0975b84bbbb49468870195f49c9dfc7dd1a17/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "bbbdd22472bd0c340db0479925d3189ba95dc654",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/bbbdd22472bd0c340db0479925d3189ba95dc654",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/bbbdd22472bd0c340db0479925d3189ba95dc654"
+       },
+       {
+        "sha": "4d5d572465f50104cda1c340c22d50eb584ffbee",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/4d5d572465f50104cda1c340c22d50eb584ffbee",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/4d5d572465f50104cda1c340c22d50eb584ffbee"
+       }
+      ]
+     },
+     {
+      "sha": "b14e37a4799ee87a2d2d46ff3850d9a35500ac83",
+      "node_id": "C_kwDOU1zG7toAKGIxNGUzN2E0Nzk5ZWU4N2EyZDJkNDZmZjM4NTBkOWEzNTUwMGFjODM",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-13T23:47:19Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-13T23:47:19Z"
+       },
+       "message": "Records of run gha-43528959929-1 for P-005\n\n- reviews/S-010/plan.md\n- reviews/S-010/_control/0-a5c0dc6f6815.json\n\nAgent-Session: gha-43528959929-1",
+       "tree": {
+        "sha": "c06bad2ca52924a2090089507a7614619d750d18",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/c06bad2ca52924a2090089507a7614619d750d18"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/b14e37a4799ee87a2d2d46ff3850d9a35500ac83",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/b14e37a4799ee87a2d2d46ff3850d9a35500ac83",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/b14e37a4799ee87a2d2d46ff3850d9a35500ac83",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/b14e37a4799ee87a2d2d46ff3850d9a35500ac83/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "04a0975b84bbbb49468870195f49c9dfc7dd1a17",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/04a0975b84bbbb49468870195f49c9dfc7dd1a17",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/04a0975b84bbbb49468870195f49c9dfc7dd1a17"
+       }
+      ]
+     },
+     {
+      "sha": "ccea19c45031544ec91c902e47ab519474cc28ab",
+      "node_id": "C_kwDOU1zG7toAKGNjZWExOWM0NTAzMTU0NGVjOTFjOTAyZTQ3YWI1MTk0NzRjYzI4YWI",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-13T23:59:35Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-13T23:59:35Z"
+       },
+       "message": "Records of run gha-43530835312-1 for P-005\n\n- triage/P-005.md\n- reviews/S-010/_control/0-2afcfb0a5884.json\n\nAgent-Session: gha-43530835312-1",
+       "tree": {
+        "sha": "6edbb853147085796a2cba1f7f86842bd7224eca",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/6edbb853147085796a2cba1f7f86842bd7224eca"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/ccea19c45031544ec91c902e47ab519474cc28ab",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/ccea19c45031544ec91c902e47ab519474cc28ab",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/ccea19c45031544ec91c902e47ab519474cc28ab",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/ccea19c45031544ec91c902e47ab519474cc28ab/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "b14e37a4799ee87a2d2d46ff3850d9a35500ac83",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/b14e37a4799ee87a2d2d46ff3850d9a35500ac83",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/b14e37a4799ee87a2d2d46ff3850d9a35500ac83"
+       }
+      ]
+     },
+     {
+      "sha": "b2f6043177e187d611a661dfa3fe793024453018",
+      "node_id": "C_kwDOU1zG7toAKGIyZjYwNDMxNzdlMTg3ZDYxMWE2NjFkZmEzZmU3OTMwMjQ0NTMwMTg",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T12:12:27Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T12:12:27Z"
+       },
+       "message": "Records of run gha-43592987967-1 for P-005\n\n- docs/reports/P-005-definer.md\n- reviews/S-011/_control/0-fa10c0bcbacc.json\n\nAgent-Session: gha-43592987967-1",
+       "tree": {
+        "sha": "754a15b1b64666ed1f10cf6befd249f84d65eccd",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/754a15b1b64666ed1f10cf6befd249f84d65eccd"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/b2f6043177e187d611a661dfa3fe793024453018",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/b2f6043177e187d611a661dfa3fe793024453018",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/b2f6043177e187d611a661dfa3fe793024453018",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/b2f6043177e187d611a661dfa3fe793024453018/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "ccea19c45031544ec91c902e47ab519474cc28ab",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/ccea19c45031544ec91c902e47ab519474cc28ab",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/ccea19c45031544ec91c902e47ab519474cc28ab"
+       }
+      ]
+     },
+     {
+      "sha": "8087f89e6c773aa0a7cab3fd915bbb4b909fad70",
+      "node_id": "C_kwDOU1zG7toAKDgwODdmODllNmM3NzNhYTBhN2NhYjNmZDkxNWJiYjRiOTA5ZmFkNzA",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T12:12:27Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T12:12:27Z"
+       },
+       "message": "Record S-010 superseded (L-0054)\n\nThe owner's answer decisions/P-005/stop-4.md replaced it; its Definer marked it superseded (model S-013 AC7).\n\nAgent-Session: gha-43592987967-1",
+       "tree": {
+        "sha": "eabf986b4780ad01cef0cdc55e0a8a62c26024b9",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/eabf986b4780ad01cef0cdc55e0a8a62c26024b9"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/8087f89e6c773aa0a7cab3fd915bbb4b909fad70",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/8087f89e6c773aa0a7cab3fd915bbb4b909fad70",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/8087f89e6c773aa0a7cab3fd915bbb4b909fad70",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/8087f89e6c773aa0a7cab3fd915bbb4b909fad70/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "b2f6043177e187d611a661dfa3fe793024453018",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/b2f6043177e187d611a661dfa3fe793024453018",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/b2f6043177e187d611a661dfa3fe793024453018"
+       }
+      ]
+     },
+     {
+      "sha": "04337014a6c9bdc69472f8ee4bc3d4a419a31c55",
+      "node_id": "C_kwDOU1zG7toAKDA0MzM3MDE0YTZjOWJkYzY5NDcyZjhlZTRiYzNkNGE0MTlhMzFjNTU",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T12:12:27Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T12:12:27Z"
+       },
+       "message": "Merge build/definer/S-011 into item/P-005\n\nAgent-Session: gha-43592987967-1",
+       "tree": {
+        "sha": "fd04a31b92133257e0d395a371fe4b53f7fdbd21",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/fd04a31b92133257e0d395a371fe4b53f7fdbd21"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/04337014a6c9bdc69472f8ee4bc3d4a419a31c55",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/04337014a6c9bdc69472f8ee4bc3d4a419a31c55",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/04337014a6c9bdc69472f8ee4bc3d4a419a31c55",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/04337014a6c9bdc69472f8ee4bc3d4a419a31c55/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "8087f89e6c773aa0a7cab3fd915bbb4b909fad70",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/8087f89e6c773aa0a7cab3fd915bbb4b909fad70",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/8087f89e6c773aa0a7cab3fd915bbb4b909fad70"
+       },
+       {
+        "sha": "25a499b2d9d473a13ab0232923f2f364a0c118f6",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/25a499b2d9d473a13ab0232923f2f364a0c118f6",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/25a499b2d9d473a13ab0232923f2f364a0c118f6"
+       }
+      ]
+     },
+     {
+      "sha": "25a499b2d9d473a13ab0232923f2f364a0c118f6",
+      "node_id": "C_kwDOU1zG7toAKDI1YTQ5OWIyZDlkNDczYTEzYWIwMjMyOTIzZjJmMzY0YTBjMTE4ZjY",
+      "commit": {
+       "author": {
+        "name": "definer",
+        "email": "definer@agents.invalid",
+        "date": "2026-11-14T12:12:27Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T12:12:27Z"
+       },
+       "message": "definer change set for P-005\n\ndefiner's work for P-005 (S-011), session P-005:ready-dispatch:2026-11-14T12:07:52Z.\n\nAgent-Session: P-005:ready-dispatch:2026-11-14T12:07:52Z\nSpec: S-011",
+       "tree": {
+        "sha": "c3d92872f66fd286d8296dded50bfbe915f4ec41",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/c3d92872f66fd286d8296dded50bfbe915f4ec41"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/25a499b2d9d473a13ab0232923f2f364a0c118f6",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/25a499b2d9d473a13ab0232923f2f364a0c118f6",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/25a499b2d9d473a13ab0232923f2f364a0c118f6",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/25a499b2d9d473a13ab0232923f2f364a0c118f6/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "ccea19c45031544ec91c902e47ab519474cc28ab",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/ccea19c45031544ec91c902e47ab519474cc28ab",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/ccea19c45031544ec91c902e47ab519474cc28ab"
+       }
+      ]
+     },
+     {
+      "sha": "c484026653627b1700e214b15e6bfed566309e36",
+      "node_id": "C_kwDOU1zG7toAKGM0ODQwMjY2NTM2MjdiMTcwMGUyMTRiMTVlNmJmZWQ1NjYzMDllMzY",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T12:25:28Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T12:25:28Z"
+       },
+       "message": "Records of run gha-43594517770-1 for P-005\n\n- reviews/S-011/plan.md\n- reviews/S-011/_control/0-99fcdb343f32.json\n\nAgent-Session: gha-43594517770-1",
+       "tree": {
+        "sha": "f5286ac404e5293decc4d08e95916469c61ff616",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/f5286ac404e5293decc4d08e95916469c61ff616"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/c484026653627b1700e214b15e6bfed566309e36",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/c484026653627b1700e214b15e6bfed566309e36",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/c484026653627b1700e214b15e6bfed566309e36",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/c484026653627b1700e214b15e6bfed566309e36/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "04337014a6c9bdc69472f8ee4bc3d4a419a31c55",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/04337014a6c9bdc69472f8ee4bc3d4a419a31c55",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/04337014a6c9bdc69472f8ee4bc3d4a419a31c55"
+       }
+      ]
+     },
+     {
+      "sha": "d7f13395a08cff10519c177856fffee414604b89",
+      "node_id": "C_kwDOU1zG7toAKGQ3ZjEzMzk1YTA4Y2ZmMTA1MTljMTc3ODU2ZmZmZWU0MTQ2MDRiODk",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T12:33:53Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T12:33:53Z"
+       },
+       "message": "Records of run gha-43594764477-1 for P-005\n\n- docs/reports/P-005-definer.md\n- reviews/S-011/_control/0-391d52e4bf54.json\n\nAgent-Session: gha-43594764477-1",
+       "tree": {
+        "sha": "016c46199f76e4919fcef973e506ed267e4428c4",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/016c46199f76e4919fcef973e506ed267e4428c4"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/d7f13395a08cff10519c177856fffee414604b89",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/d7f13395a08cff10519c177856fffee414604b89",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/d7f13395a08cff10519c177856fffee414604b89",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/d7f13395a08cff10519c177856fffee414604b89/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "c484026653627b1700e214b15e6bfed566309e36",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/c484026653627b1700e214b15e6bfed566309e36",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/c484026653627b1700e214b15e6bfed566309e36"
+       }
+      ]
+     },
+     {
+      "sha": "2f8eac6fbbca65481b45ea459c495421caa09eb5",
+      "node_id": "C_kwDOU1zG7toAKDJmOGVhYzZmYmJjYTY1NDgxYjQ1ZWE0NTljNDk1NDIxY2FhMDllYjU",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T12:33:53Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T12:33:53Z"
+       },
+       "message": "Merge item/P-005 into build/definer/S-011\n\nAgent-Session: gha-43594764477-1",
+       "tree": {
+        "sha": "f5286ac404e5293decc4d08e95916469c61ff616",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/f5286ac404e5293decc4d08e95916469c61ff616"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/2f8eac6fbbca65481b45ea459c495421caa09eb5",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/2f8eac6fbbca65481b45ea459c495421caa09eb5",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/2f8eac6fbbca65481b45ea459c495421caa09eb5",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/2f8eac6fbbca65481b45ea459c495421caa09eb5/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "25a499b2d9d473a13ab0232923f2f364a0c118f6",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/25a499b2d9d473a13ab0232923f2f364a0c118f6",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/25a499b2d9d473a13ab0232923f2f364a0c118f6"
+       },
+       {
+        "sha": "c484026653627b1700e214b15e6bfed566309e36",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/c484026653627b1700e214b15e6bfed566309e36",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/c484026653627b1700e214b15e6bfed566309e36"
+       }
+      ]
+     },
+     {
+      "sha": "ad315efdeacae14ac6fc9c1e53474acc7c0866bc",
+      "node_id": "C_kwDOU1zG7toAKGFkMzE1ZWZkZWFjYWUxNGFjNmZjOWMxZTUzNDc0YWNjN2MwODY2YmM",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T12:33:53Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T12:33:53Z"
+       },
+       "message": "Merge build/definer/S-011 into item/P-005\n\nAgent-Session: gha-43594764477-1",
+       "tree": {
+        "sha": "8b60bda7892ebc98dcab8482ebdc6dd2e1a82b95",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/8b60bda7892ebc98dcab8482ebdc6dd2e1a82b95"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/ad315efdeacae14ac6fc9c1e53474acc7c0866bc",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/ad315efdeacae14ac6fc9c1e53474acc7c0866bc",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/ad315efdeacae14ac6fc9c1e53474acc7c0866bc",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/ad315efdeacae14ac6fc9c1e53474acc7c0866bc/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "d7f13395a08cff10519c177856fffee414604b89",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/d7f13395a08cff10519c177856fffee414604b89",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/d7f13395a08cff10519c177856fffee414604b89"
+       },
+       {
+        "sha": "39bd0c1e75b616a542755bcaf118a8d0c037ecc5",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/39bd0c1e75b616a542755bcaf118a8d0c037ecc5",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/39bd0c1e75b616a542755bcaf118a8d0c037ecc5"
+       }
+      ]
+     },
+     {
+      "sha": "39bd0c1e75b616a542755bcaf118a8d0c037ecc5",
+      "node_id": "C_kwDOU1zG7toAKDM5YmQwYzFlNzViNjE2YTU0Mjc1NWJjYWYxMThhOGQwYzAzN2VjYzU",
+      "commit": {
+       "author": {
+        "name": "definer",
+        "email": "definer@agents.invalid",
+        "date": "2026-11-14T12:33:53Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T12:33:53Z"
+       },
+       "message": "definer change set for P-005\n\ndefiner's work for P-005 (S-011), session P-005:plan-fail:2026-11-14T12:29:20Z.\n\nAgent-Session: P-005:plan-fail:2026-11-14T12:29:20Z\nSpec: S-011",
+       "tree": {
+        "sha": "fa3ef5b40e11634a59b11fd9866adf25d9d25724",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/fa3ef5b40e11634a59b11fd9866adf25d9d25724"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/39bd0c1e75b616a542755bcaf118a8d0c037ecc5",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/39bd0c1e75b616a542755bcaf118a8d0c037ecc5",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/39bd0c1e75b616a542755bcaf118a8d0c037ecc5",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/39bd0c1e75b616a542755bcaf118a8d0c037ecc5/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "2f8eac6fbbca65481b45ea459c495421caa09eb5",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/2f8eac6fbbca65481b45ea459c495421caa09eb5",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/2f8eac6fbbca65481b45ea459c495421caa09eb5"
+       }
+      ]
+     },
+     {
+      "sha": "a8e92740a98ff017f1c775c76802b9aaed1c8904",
+      "node_id": "C_kwDOU1zG7toAKGE4ZTkyNzQwYTk4ZmYwMTdmMWM3NzVjNzY4MDJiOWFhZWQxYzg5MDQ",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T12:40:19Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T12:40:19Z"
+       },
+       "message": "Records of run gha-43595460260-1 for P-005\n\n- reviews/S-011/plan.md\n- reviews/S-011/_control/0-4e45643d1537.json\n\nAgent-Session: gha-43595460260-1",
+       "tree": {
+        "sha": "94ebc3efed522914d3ad62e3dc76740c6100868e",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/94ebc3efed522914d3ad62e3dc76740c6100868e"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/a8e92740a98ff017f1c775c76802b9aaed1c8904",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/a8e92740a98ff017f1c775c76802b9aaed1c8904",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/a8e92740a98ff017f1c775c76802b9aaed1c8904",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/a8e92740a98ff017f1c775c76802b9aaed1c8904/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "ad315efdeacae14ac6fc9c1e53474acc7c0866bc",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/ad315efdeacae14ac6fc9c1e53474acc7c0866bc",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/ad315efdeacae14ac6fc9c1e53474acc7c0866bc"
+       }
+      ]
+     },
+     {
+      "sha": "e644779666eb552d2679bcc7a5baa6bfbc73478b",
+      "node_id": "C_kwDOU1zG7toAKGU2NDQ3Nzk2NjZlYjU1MmQyNjc5YmNjN2E1YmFhNmJmYmM3MzQ3OGI",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T15:18:48Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T15:18:48Z"
+       },
+       "message": "Merge item/P-005 into build/definer/S-011\n\nAgent-Session: gha-43609057956-1",
+       "tree": {
+        "sha": "94ebc3efed522914d3ad62e3dc76740c6100868e",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/94ebc3efed522914d3ad62e3dc76740c6100868e"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/e644779666eb552d2679bcc7a5baa6bfbc73478b",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/e644779666eb552d2679bcc7a5baa6bfbc73478b",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/e644779666eb552d2679bcc7a5baa6bfbc73478b",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/e644779666eb552d2679bcc7a5baa6bfbc73478b/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "39bd0c1e75b616a542755bcaf118a8d0c037ecc5",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/39bd0c1e75b616a542755bcaf118a8d0c037ecc5",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/39bd0c1e75b616a542755bcaf118a8d0c037ecc5"
+       },
+       {
+        "sha": "a8e92740a98ff017f1c775c76802b9aaed1c8904",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/a8e92740a98ff017f1c775c76802b9aaed1c8904",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/a8e92740a98ff017f1c775c76802b9aaed1c8904"
+       }
+      ]
+     },
+     {
+      "sha": "98c717a176b9f7993e6e0d11f9f53d1465d8798b",
+      "node_id": "C_kwDOU1zG7toAKDk4YzcxN2ExNzZiOWY3OTkzZTZlMGQxMWY5ZjUzZDE0NjVkODc5OGI",
+      "commit": {
+       "author": {
+        "name": "definer",
+        "email": "definer@agents.invalid",
+        "date": "2026-11-14T15:18:48Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T15:18:48Z"
+       },
+       "message": "definer change set for P-005\n\ndefiner's work for P-005 (S-011), session P-005:plan-fail:2026-11-14T15:14:15Z.\n\nAgent-Session: P-005:plan-fail:2026-11-14T15:14:15Z\nSpec: S-011",
+       "tree": {
+        "sha": "8bf0352100c3c0ad3ac571798dfceb16a5f13221",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/8bf0352100c3c0ad3ac571798dfceb16a5f13221"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/98c717a176b9f7993e6e0d11f9f53d1465d8798b",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/98c717a176b9f7993e6e0d11f9f53d1465d8798b",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/98c717a176b9f7993e6e0d11f9f53d1465d8798b",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/98c717a176b9f7993e6e0d11f9f53d1465d8798b/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "e644779666eb552d2679bcc7a5baa6bfbc73478b",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/e644779666eb552d2679bcc7a5baa6bfbc73478b",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/e644779666eb552d2679bcc7a5baa6bfbc73478b"
+       }
+      ]
+     },
+     {
+      "sha": "6f8f380a01c89f76964e31a7aea8f525542ae0fb",
+      "node_id": "C_kwDOU1zG7toAKDZmOGYzODBhMDFjODlmNzY5NjRlMzFhN2FlYThmNTI1NTQyYWUwZmI",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T15:18:48Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T15:18:48Z"
+       },
+       "message": "Records of run gha-43609057956-1 for P-005\n\n- docs/reports/P-005-definer.md\n- reviews/S-011/_control/0-8c1125ef5f92.json\n\nAgent-Session: gha-43609057956-1",
+       "tree": {
+        "sha": "3b624deef45443e754bf2a18cc85f5007f6b3ba4",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/3b624deef45443e754bf2a18cc85f5007f6b3ba4"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/6f8f380a01c89f76964e31a7aea8f525542ae0fb",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/6f8f380a01c89f76964e31a7aea8f525542ae0fb",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/6f8f380a01c89f76964e31a7aea8f525542ae0fb",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/6f8f380a01c89f76964e31a7aea8f525542ae0fb/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "a8e92740a98ff017f1c775c76802b9aaed1c8904",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/a8e92740a98ff017f1c775c76802b9aaed1c8904",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/a8e92740a98ff017f1c775c76802b9aaed1c8904"
+       }
+      ]
+     },
+     {
+      "sha": "a40055bc6af3cfee5821eda594e0bcce67f36f09",
+      "node_id": "C_kwDOU1zG7toAKGE0MDA1NWJjNmFmM2NmZWU1ODIxZWRhNTk0ZTBiY2NlNjdmMzZmMDk",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T15:18:48Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T15:18:48Z"
+       },
+       "message": "Merge build/definer/S-011 into item/P-005\n\nAgent-Session: gha-43609057956-1",
+       "tree": {
+        "sha": "c181d6071c2384cd57a51aeb5edd7055ddf631ad",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/c181d6071c2384cd57a51aeb5edd7055ddf631ad"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/a40055bc6af3cfee5821eda594e0bcce67f36f09",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/a40055bc6af3cfee5821eda594e0bcce67f36f09",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/a40055bc6af3cfee5821eda594e0bcce67f36f09",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/a40055bc6af3cfee5821eda594e0bcce67f36f09/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "6f8f380a01c89f76964e31a7aea8f525542ae0fb",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/6f8f380a01c89f76964e31a7aea8f525542ae0fb",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/6f8f380a01c89f76964e31a7aea8f525542ae0fb"
+       },
+       {
+        "sha": "98c717a176b9f7993e6e0d11f9f53d1465d8798b",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/98c717a176b9f7993e6e0d11f9f53d1465d8798b",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/98c717a176b9f7993e6e0d11f9f53d1465d8798b"
+       }
+      ]
+     },
+     {
+      "sha": "19baf8134be5ef6e848639ddb5aa34d63bb7e796",
+      "node_id": "C_kwDOU1zG7toAKDE5YmFmODEzNGJlNWVmNmU4NDg2MzlkZGI1YWEzNGQ2M2JiN2U3OTY",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T15:32:10Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T15:32:10Z"
+       },
+       "message": "Records of run gha-43610412101-1 for P-005\n\n- reviews/S-011/plan.md\n- reviews/S-011/_control/0-7ae1fe8ad173.json\n\nAgent-Session: gha-43610412101-1",
+       "tree": {
+        "sha": "00d4254dff5cd8e2d87e964c18da26ff383893f8",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/00d4254dff5cd8e2d87e964c18da26ff383893f8"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/19baf8134be5ef6e848639ddb5aa34d63bb7e796",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/19baf8134be5ef6e848639ddb5aa34d63bb7e796",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/19baf8134be5ef6e848639ddb5aa34d63bb7e796",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/19baf8134be5ef6e848639ddb5aa34d63bb7e796/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "a40055bc6af3cfee5821eda594e0bcce67f36f09",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/a40055bc6af3cfee5821eda594e0bcce67f36f09",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/a40055bc6af3cfee5821eda594e0bcce67f36f09"
+       }
+      ]
+     },
+     {
+      "sha": "d3e95a3a600db201e4b0e376bd9c3c84a2a83309",
+      "node_id": "C_kwDOU1zG7toAKGQzZTk1YTNhNjAwZGIyMDFlNGIwZTM3NmJkOWMzYzg0YTJhODMzMDk",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T15:38:07Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-14T15:38:07Z"
+       },
+       "message": "Records of run gha-43610713171-1 for P-005\n\n- triage/P-005.md\n- reviews/S-011/_control/0-10915a2222c4.json\n\nAgent-Session: gha-43610713171-1",
+       "tree": {
+        "sha": "c6f1ecef2def2e500aa28418f12633013f3ec9be",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/c6f1ecef2def2e500aa28418f12633013f3ec9be"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/d3e95a3a600db201e4b0e376bd9c3c84a2a83309",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/d3e95a3a600db201e4b0e376bd9c3c84a2a83309",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/d3e95a3a600db201e4b0e376bd9c3c84a2a83309",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/d3e95a3a600db201e4b0e376bd9c3c84a2a83309/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "19baf8134be5ef6e848639ddb5aa34d63bb7e796",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/19baf8134be5ef6e848639ddb5aa34d63bb7e796",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/19baf8134be5ef6e848639ddb5aa34d63bb7e796"
+       }
+      ]
+     },
+     {
+      "sha": "a05929dedacb7abbeee2ef37b7a1786e0a536202",
+      "node_id": "C_kwDOU1zG7toAKGEwNTkyOWRlZGFjYjdhYmJlZWUyZWYzN2I3YTE3ODZlMGE1MzYyMDI",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T19:48:35Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T19:48:35Z"
+       },
+       "message": "Records of run gha-43753640939-1 for P-005\n\n- docs/reports/P-005-definer.md\n- reviews/S-012/_control/0-5f06a02faeef.json\n\nAgent-Session: gha-43753640939-1",
+       "tree": {
+        "sha": "02e09f2956021cff50d2b106911a221a609bd8fa",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/02e09f2956021cff50d2b106911a221a609bd8fa"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/a05929dedacb7abbeee2ef37b7a1786e0a536202",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/a05929dedacb7abbeee2ef37b7a1786e0a536202",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/a05929dedacb7abbeee2ef37b7a1786e0a536202",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/a05929dedacb7abbeee2ef37b7a1786e0a536202/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "d3e95a3a600db201e4b0e376bd9c3c84a2a83309",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/d3e95a3a600db201e4b0e376bd9c3c84a2a83309",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/d3e95a3a600db201e4b0e376bd9c3c84a2a83309"
+       }
+      ]
+     },
+     {
+      "sha": "0e91c10baece60c7c1db0b5ed19b1918b5a1f0bc",
+      "node_id": "C_kwDOU1zG7toAKDBlOTFjMTBiYWVjZTYwYzdjMWRiMGI1ZWQxOWIxOTE4YjVhMWYwYmM",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T19:48:35Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T19:48:35Z"
+       },
+       "message": "Record S-011 superseded (L-0056)\n\nThe owner's answer decisions/P-005/stop-5.md replaced it; its Definer marked it superseded (model S-013 AC7).\n\nAgent-Session: gha-43753640939-1",
+       "tree": {
+        "sha": "4b82a0f01d54ba15b1b953d5b68b2c22a9422a62",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/4b82a0f01d54ba15b1b953d5b68b2c22a9422a62"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/0e91c10baece60c7c1db0b5ed19b1918b5a1f0bc",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/0e91c10baece60c7c1db0b5ed19b1918b5a1f0bc",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/0e91c10baece60c7c1db0b5ed19b1918b5a1f0bc",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/0e91c10baece60c7c1db0b5ed19b1918b5a1f0bc/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "a05929dedacb7abbeee2ef37b7a1786e0a536202",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/a05929dedacb7abbeee2ef37b7a1786e0a536202",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/a05929dedacb7abbeee2ef37b7a1786e0a536202"
+       }
+      ]
+     },
+     {
+      "sha": "fa68cdd3379a22518c2cc7446c7a3ca4e4547316",
+      "node_id": "C_kwDOU1zG7toAKGZhNjhjZGQzMzc5YTIyNTE4YzJjYzc0NDZjN2EzY2E0ZTQ1NDczMTY",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T19:48:35Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T19:48:35Z"
+       },
+       "message": "Merge build/definer/S-012 into item/P-005\n\nAgent-Session: gha-43753640939-1",
+       "tree": {
+        "sha": "ac66465583b6bf89ff0127fb6ff94ecd59aae8c2",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/ac66465583b6bf89ff0127fb6ff94ecd59aae8c2"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/fa68cdd3379a22518c2cc7446c7a3ca4e4547316",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/fa68cdd3379a22518c2cc7446c7a3ca4e4547316",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/fa68cdd3379a22518c2cc7446c7a3ca4e4547316",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/fa68cdd3379a22518c2cc7446c7a3ca4e4547316/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "0e91c10baece60c7c1db0b5ed19b1918b5a1f0bc",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/0e91c10baece60c7c1db0b5ed19b1918b5a1f0bc",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/0e91c10baece60c7c1db0b5ed19b1918b5a1f0bc"
+       },
+       {
+        "sha": "1367e9ca8ad3fbbfb745a7a6406d35fda0107055",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/1367e9ca8ad3fbbfb745a7a6406d35fda0107055",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/1367e9ca8ad3fbbfb745a7a6406d35fda0107055"
+       }
+      ]
+     },
+     {
+      "sha": "1367e9ca8ad3fbbfb745a7a6406d35fda0107055",
+      "node_id": "C_kwDOU1zG7toAKDEzNjdlOWNhOGFkM2ZiYmZiNzQ1YTdhNjQwNmQzNWZkYTAxMDcwNTU",
+      "commit": {
+       "author": {
+        "name": "definer",
+        "email": "definer@agents.invalid",
+        "date": "2026-11-15T19:48:35Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T19:48:35Z"
+       },
+       "message": "definer change set for P-005\n\ndefiner's work for P-005 (S-012), session P-005:ready-dispatch:2026-11-15T19:43:13Z.\n\nAgent-Session: P-005:ready-dispatch:2026-11-15T19:43:13Z\nSpec: S-012",
+       "tree": {
+        "sha": "34ea7425551b9dc7e077908ffe70fac9e6c876dd",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/34ea7425551b9dc7e077908ffe70fac9e6c876dd"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/1367e9ca8ad3fbbfb745a7a6406d35fda0107055",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/1367e9ca8ad3fbbfb745a7a6406d35fda0107055",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/1367e9ca8ad3fbbfb745a7a6406d35fda0107055",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/1367e9ca8ad3fbbfb745a7a6406d35fda0107055/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "d3e95a3a600db201e4b0e376bd9c3c84a2a83309",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/d3e95a3a600db201e4b0e376bd9c3c84a2a83309",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/d3e95a3a600db201e4b0e376bd9c3c84a2a83309"
+       }
+      ]
+     },
+     {
+      "sha": "8f90ab1ac0c4c11f41d18b4b701e3f0961c1dc4e",
+      "node_id": "C_kwDOU1zG7toAKDhmOTBhYjFhYzBjNGMxMWY0MWQxOGI0YjcwMWUzZjA5NjFjMWRjNGU",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T20:02:09Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T20:02:09Z"
+       },
+       "message": "Records of run gha-43755404644-1 for P-005\n\n- reviews/S-012/plan.md\n- reviews/S-012/_control/0-6f34155fe310.json\n\nAgent-Session: gha-43755404644-1",
+       "tree": {
+        "sha": "d7d7ae36f14eecfad7699fa4d00f4569c61ceb83",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/d7d7ae36f14eecfad7699fa4d00f4569c61ceb83"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/8f90ab1ac0c4c11f41d18b4b701e3f0961c1dc4e",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/8f90ab1ac0c4c11f41d18b4b701e3f0961c1dc4e",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/8f90ab1ac0c4c11f41d18b4b701e3f0961c1dc4e",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/8f90ab1ac0c4c11f41d18b4b701e3f0961c1dc4e/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "fa68cdd3379a22518c2cc7446c7a3ca4e4547316",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/fa68cdd3379a22518c2cc7446c7a3ca4e4547316",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/fa68cdd3379a22518c2cc7446c7a3ca4e4547316"
+       }
+      ]
+     },
+     {
+      "sha": "40490123db6d4e3e9595e9bc8211d7ff174c127e",
+      "node_id": "C_kwDOU1zG7toAKDQwNDkwMTIzZGI2ZDRlM2U5NTk1ZTliYzgyMTFkN2ZmMTc0YzEyN2U",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T20:17:58Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T20:17:58Z"
+       },
+       "message": "Records of run gha-43756264443-1 for P-005\n\n- docs/reports/P-005-definer.md\n- reviews/S-012/_control/0-98e57e4373db.json\n\nAgent-Session: gha-43756264443-1",
+       "tree": {
+        "sha": "bc70ce130776e24ae074eee6292704902cc3b0cb",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/bc70ce130776e24ae074eee6292704902cc3b0cb"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/40490123db6d4e3e9595e9bc8211d7ff174c127e",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/40490123db6d4e3e9595e9bc8211d7ff174c127e",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/40490123db6d4e3e9595e9bc8211d7ff174c127e",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/40490123db6d4e3e9595e9bc8211d7ff174c127e/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "8f90ab1ac0c4c11f41d18b4b701e3f0961c1dc4e",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/8f90ab1ac0c4c11f41d18b4b701e3f0961c1dc4e",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/8f90ab1ac0c4c11f41d18b4b701e3f0961c1dc4e"
+       }
+      ]
+     },
+     {
+      "sha": "dd754fd360049c480f9d7b8abbe56c603d167ead",
+      "node_id": "C_kwDOU1zG7toAKGRkNzU0ZmQzNjAwNDljNDgwZjlkN2I4YWJiZTU2YzYwM2QxNjdlYWQ",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T20:17:58Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T20:17:58Z"
+       },
+       "message": "Merge item/P-005 into build/definer/S-012\n\nAgent-Session: gha-43756264443-1",
+       "tree": {
+        "sha": "d7d7ae36f14eecfad7699fa4d00f4569c61ceb83",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/d7d7ae36f14eecfad7699fa4d00f4569c61ceb83"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/dd754fd360049c480f9d7b8abbe56c603d167ead",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/dd754fd360049c480f9d7b8abbe56c603d167ead",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/dd754fd360049c480f9d7b8abbe56c603d167ead",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/dd754fd360049c480f9d7b8abbe56c603d167ead/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "1367e9ca8ad3fbbfb745a7a6406d35fda0107055",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/1367e9ca8ad3fbbfb745a7a6406d35fda0107055",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/1367e9ca8ad3fbbfb745a7a6406d35fda0107055"
+       },
+       {
+        "sha": "8f90ab1ac0c4c11f41d18b4b701e3f0961c1dc4e",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/8f90ab1ac0c4c11f41d18b4b701e3f0961c1dc4e",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/8f90ab1ac0c4c11f41d18b4b701e3f0961c1dc4e"
+       }
+      ]
+     },
+     {
+      "sha": "eb6165381a2073efa6085345254946020406b33d",
+      "node_id": "C_kwDOU1zG7toAKGViNjE2NTM4MWEyMDczZWZhNjA4NTM0NTI1NDk0NjAyMDQwNmIzM2Q",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T20:17:58Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T20:17:58Z"
+       },
+       "message": "Merge build/definer/S-012 into item/P-005\n\nAgent-Session: gha-43756264443-1",
+       "tree": {
+        "sha": "2d974cdd6e07a501f34d8631071b04504075e1b8",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/2d974cdd6e07a501f34d8631071b04504075e1b8"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/eb6165381a2073efa6085345254946020406b33d",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/eb6165381a2073efa6085345254946020406b33d",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/eb6165381a2073efa6085345254946020406b33d",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/eb6165381a2073efa6085345254946020406b33d/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "40490123db6d4e3e9595e9bc8211d7ff174c127e",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/40490123db6d4e3e9595e9bc8211d7ff174c127e",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/40490123db6d4e3e9595e9bc8211d7ff174c127e"
+       },
+       {
+        "sha": "24e338206302d834c191ccd2d28e4b83736caacc",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/24e338206302d834c191ccd2d28e4b83736caacc",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/24e338206302d834c191ccd2d28e4b83736caacc"
+       }
+      ]
+     },
+     {
+      "sha": "24e338206302d834c191ccd2d28e4b83736caacc",
+      "node_id": "C_kwDOU1zG7toAKDI0ZTMzODIwNjMwMmQ4MzRjMTkxY2NkMmQyOGU0YjgzNzM2Y2FhY2M",
+      "commit": {
+       "author": {
+        "name": "definer",
+        "email": "definer@agents.invalid",
+        "date": "2026-11-15T20:17:58Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T20:17:58Z"
+       },
+       "message": "definer change set for P-005\n\ndefiner's work for P-005 (S-012), session P-005:plan-fail:2026-11-15T20:11:22Z.\n\nAgent-Session: P-005:plan-fail:2026-11-15T20:11:22Z\nSpec: S-012",
+       "tree": {
+        "sha": "8269f88deff6c80cd2fac556c3def596ed4a5538",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/8269f88deff6c80cd2fac556c3def596ed4a5538"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/24e338206302d834c191ccd2d28e4b83736caacc",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/24e338206302d834c191ccd2d28e4b83736caacc",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/24e338206302d834c191ccd2d28e4b83736caacc",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/24e338206302d834c191ccd2d28e4b83736caacc/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "dd754fd360049c480f9d7b8abbe56c603d167ead",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/dd754fd360049c480f9d7b8abbe56c603d167ead",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/dd754fd360049c480f9d7b8abbe56c603d167ead"
+       }
+      ]
+     },
+     {
+      "sha": "84709f013c42f097af396f1b2e2946de719d94e3",
+      "node_id": "C_kwDOU1zG7toAKDg0NzA5ZjAxM2M0MmYwOTdhZjM5NmYxYjJlMjk0NmRlNzE5ZDk0ZTM",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T23:05:04Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T23:05:04Z"
+       },
+       "message": "Records of run gha-43772543596-1 for P-005\n\n- reviews/S-012/plan.md\n- reviews/S-012/_control/0-33d90998c97b.json\n\nAgent-Session: gha-43772543596-1",
+       "tree": {
+        "sha": "e8dfb0c09872784a98929853607295a7e05d94ec",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/e8dfb0c09872784a98929853607295a7e05d94ec"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/84709f013c42f097af396f1b2e2946de719d94e3",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/84709f013c42f097af396f1b2e2946de719d94e3",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/84709f013c42f097af396f1b2e2946de719d94e3",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/84709f013c42f097af396f1b2e2946de719d94e3/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "eb6165381a2073efa6085345254946020406b33d",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/eb6165381a2073efa6085345254946020406b33d",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/eb6165381a2073efa6085345254946020406b33d"
+       }
+      ]
+     },
+     {
+      "sha": "f7ab7cebcb5d5f0129830088e1de5efba8e14b4d",
+      "node_id": "C_kwDOU1zG7toAKGY3YWI3Y2ViY2I1ZDVmMDEyOTgzMDA4OGUxZGU1ZWZiYThlMTRiNGQ",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T23:13:00Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T23:13:00Z"
+       },
+       "message": "Merge item/P-005 into build/definer/S-012\n\nAgent-Session: gha-43772855291-1",
+       "tree": {
+        "sha": "e8dfb0c09872784a98929853607295a7e05d94ec",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/e8dfb0c09872784a98929853607295a7e05d94ec"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/f7ab7cebcb5d5f0129830088e1de5efba8e14b4d",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f7ab7cebcb5d5f0129830088e1de5efba8e14b4d",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/f7ab7cebcb5d5f0129830088e1de5efba8e14b4d",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f7ab7cebcb5d5f0129830088e1de5efba8e14b4d/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "24e338206302d834c191ccd2d28e4b83736caacc",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/24e338206302d834c191ccd2d28e4b83736caacc",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/24e338206302d834c191ccd2d28e4b83736caacc"
+       },
+       {
+        "sha": "84709f013c42f097af396f1b2e2946de719d94e3",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/84709f013c42f097af396f1b2e2946de719d94e3",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/84709f013c42f097af396f1b2e2946de719d94e3"
+       }
+      ]
+     },
+     {
+      "sha": "e07268de034814f58feeb25cc3f924d821c9ec0c",
+      "node_id": "C_kwDOU1zG7toAKGUwNzI2OGRlMDM0ODE0ZjU4ZmVlYjI1Y2MzZjkyNGQ4MjFjOWVjMGM",
+      "commit": {
+       "author": {
+        "name": "definer",
+        "email": "definer@agents.invalid",
+        "date": "2026-11-15T23:13:00Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T23:13:00Z"
+       },
+       "message": "definer change set for P-005\n\ndefiner's work for P-005 (S-012), session P-005:plan-fail:2026-11-15T23:09:04Z.\n\nAgent-Session: P-005:plan-fail:2026-11-15T23:09:04Z\nSpec: S-012",
+       "tree": {
+        "sha": "9abee4d797aa4b30609bcd28c79e709c62dd04ee",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/9abee4d797aa4b30609bcd28c79e709c62dd04ee"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/e07268de034814f58feeb25cc3f924d821c9ec0c",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/e07268de034814f58feeb25cc3f924d821c9ec0c",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/e07268de034814f58feeb25cc3f924d821c9ec0c",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/e07268de034814f58feeb25cc3f924d821c9ec0c/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "f7ab7cebcb5d5f0129830088e1de5efba8e14b4d",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f7ab7cebcb5d5f0129830088e1de5efba8e14b4d",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/f7ab7cebcb5d5f0129830088e1de5efba8e14b4d"
+       }
+      ]
+     },
+     {
+      "sha": "9e052178536de7cdadf7662f92b964d561032efe",
+      "node_id": "C_kwDOU1zG7toAKDllMDUyMTc4NTM2ZGU3Y2RhZGY3NjYyZjkyYjk2NGQ1NjEwMzJlZmU",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T23:13:00Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T23:13:00Z"
+       },
+       "message": "Records of run gha-43772855291-1 for P-005\n\n- docs/reports/P-005-definer.md\n- reviews/S-012/_control/0-16920ddad75c.json\n\nAgent-Session: gha-43772855291-1",
+       "tree": {
+        "sha": "09ba012727206be88f49fdfe2c119a20455fb7dc",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/09ba012727206be88f49fdfe2c119a20455fb7dc"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/9e052178536de7cdadf7662f92b964d561032efe",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/9e052178536de7cdadf7662f92b964d561032efe",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/9e052178536de7cdadf7662f92b964d561032efe",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/9e052178536de7cdadf7662f92b964d561032efe/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "84709f013c42f097af396f1b2e2946de719d94e3",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/84709f013c42f097af396f1b2e2946de719d94e3",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/84709f013c42f097af396f1b2e2946de719d94e3"
+       }
+      ]
+     },
+     {
+      "sha": "a15565333cc0cb17e176a7e5d82aaeb4150fc9c7",
+      "node_id": "C_kwDOU1zG7toAKGExNTU2NTMzM2NjMGNiMTdlMTc2YTdlNWQ4MmFhZWI0MTUwZmM5Yzc",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T23:13:00Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T23:13:00Z"
+       },
+       "message": "Merge build/definer/S-012 into item/P-005\n\nAgent-Session: gha-43772855291-1",
+       "tree": {
+        "sha": "169949844e5065031ebc16cfb1fb53d0310d71ef",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/169949844e5065031ebc16cfb1fb53d0310d71ef"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/a15565333cc0cb17e176a7e5d82aaeb4150fc9c7",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/a15565333cc0cb17e176a7e5d82aaeb4150fc9c7",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/a15565333cc0cb17e176a7e5d82aaeb4150fc9c7",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/a15565333cc0cb17e176a7e5d82aaeb4150fc9c7/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "9e052178536de7cdadf7662f92b964d561032efe",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/9e052178536de7cdadf7662f92b964d561032efe",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/9e052178536de7cdadf7662f92b964d561032efe"
+       },
+       {
+        "sha": "e07268de034814f58feeb25cc3f924d821c9ec0c",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/e07268de034814f58feeb25cc3f924d821c9ec0c",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/e07268de034814f58feeb25cc3f924d821c9ec0c"
+       }
+      ]
+     },
+     {
+      "sha": "15ee289a236fea4d8884d48c95ade208003a61c4",
+      "node_id": "C_kwDOU1zG7toAKDE1ZWUyODlhMjM2ZmVhNGQ4ODg0ZDQ4Yzk1YWRlMjA4MDAzYTYxYzQ",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T23:26:21Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T23:26:21Z"
+       },
+       "message": "Records of run gha-43774515793-1 for P-005\n\n- reviews/S-012/plan.md\n- reviews/S-012/_control/0-de6a1a74bd64.json\n\nAgent-Session: gha-43774515793-1",
+       "tree": {
+        "sha": "52c7476d88913540e7ae22ad6602806a70bb1be6",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/52c7476d88913540e7ae22ad6602806a70bb1be6"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/15ee289a236fea4d8884d48c95ade208003a61c4",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/15ee289a236fea4d8884d48c95ade208003a61c4",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/15ee289a236fea4d8884d48c95ade208003a61c4",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/15ee289a236fea4d8884d48c95ade208003a61c4/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "a15565333cc0cb17e176a7e5d82aaeb4150fc9c7",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/a15565333cc0cb17e176a7e5d82aaeb4150fc9c7",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/a15565333cc0cb17e176a7e5d82aaeb4150fc9c7"
+       }
+      ]
+     },
+     {
+      "sha": "7ed746b52984ae3381bf1b20827e88d647366939",
+      "node_id": "C_kwDOU1zG7toAKDdlZDc0NmI1Mjk4NGFlMzM4MWJmMWIyMDgyN2U4OGQ2NDczNjY5Mzk",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T23:31:44Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-15T23:31:44Z"
+       },
+       "message": "Records of run gha-43774816421-1 for P-005\n\n- triage/P-005.md\n- reviews/S-012/_control/0-1a54f0f9f9cc.json\n\nAgent-Session: gha-43774816421-1",
+       "tree": {
+        "sha": "df02b6e2b20bc069e68be5e6c2ee1eac49204922",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/df02b6e2b20bc069e68be5e6c2ee1eac49204922"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/7ed746b52984ae3381bf1b20827e88d647366939",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/7ed746b52984ae3381bf1b20827e88d647366939",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/7ed746b52984ae3381bf1b20827e88d647366939",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/7ed746b52984ae3381bf1b20827e88d647366939/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "15ee289a236fea4d8884d48c95ade208003a61c4",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/15ee289a236fea4d8884d48c95ade208003a61c4",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/15ee289a236fea4d8884d48c95ade208003a61c4"
+       }
+      ]
+     },
+     {
+      "sha": "a2d384c75a3860c979045f3797a6b527d3876200",
+      "node_id": "C_kwDOU1zG7toAKGEyZDM4NGM3NWEzODYwYzk3OTA0NWYzNzk3YTZiNTI3ZDM4NzYyMDA",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-18T13:46:22Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-18T13:46:22Z"
+       },
+       "message": "Records of run gha-44315843103-1 for P-005\n\n- docs/reports/P-005-definer.md\n- reviews/S-013/_control/0-a2c0a509f08c.json\n\nAgent-Session: gha-44315843103-1",
+       "tree": {
+        "sha": "1e5055da160d6f78bcf8c0d8daecaf93f65e19cd",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/1e5055da160d6f78bcf8c0d8daecaf93f65e19cd"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/a2d384c75a3860c979045f3797a6b527d3876200",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/a2d384c75a3860c979045f3797a6b527d3876200",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/a2d384c75a3860c979045f3797a6b527d3876200",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/a2d384c75a3860c979045f3797a6b527d3876200/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "7ed746b52984ae3381bf1b20827e88d647366939",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/7ed746b52984ae3381bf1b20827e88d647366939",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/7ed746b52984ae3381bf1b20827e88d647366939"
+       }
+      ]
+     },
+     {
+      "sha": "9e8e70a53ef00698fbb49a2fa54f224608a4e9f8",
+      "node_id": "C_kwDOU1zG7toAKDllOGU3MGE1M2VmMDA2OThmYmI0OWEyZmE1NGYyMjQ2MDhhNGU5Zjg",
+      "commit": {
+       "author": {
+        "name": "definer",
+        "email": "definer@agents.invalid",
+        "date": "2026-11-18T13:46:22Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-18T13:46:22Z"
+       },
+       "message": "definer change set for P-005\n\ndefiner's work for P-005 (S-013), session P-005:ready-dispatch:2026-11-18T13:39:14Z.\n\nAgent-Session: P-005:ready-dispatch:2026-11-18T13:39:14Z\nSpec: S-013",
+       "tree": {
+        "sha": "39f669d9b01abcfbbaf5d3d525494afa6d47ebe6",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/39f669d9b01abcfbbaf5d3d525494afa6d47ebe6"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/9e8e70a53ef00698fbb49a2fa54f224608a4e9f8",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/9e8e70a53ef00698fbb49a2fa54f224608a4e9f8",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/9e8e70a53ef00698fbb49a2fa54f224608a4e9f8",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/9e8e70a53ef00698fbb49a2fa54f224608a4e9f8/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "7ed746b52984ae3381bf1b20827e88d647366939",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/7ed746b52984ae3381bf1b20827e88d647366939",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/7ed746b52984ae3381bf1b20827e88d647366939"
+       }
+      ]
+     },
+     {
+      "sha": "43ecf558ea31d74373264fdbb9cdac171b3d528e",
+      "node_id": "C_kwDOU1zG7toAKDQzZWNmNTU4ZWEzMWQ3NDM3MzI2NGZkYmI5Y2RhYzE3MWIzZDUyOGU",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-18T13:46:22Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-18T13:46:22Z"
+       },
+       "message": "Record S-012 superseded (L-0057)\n\nThe owner's answer decisions/P-005/stop-6.md replaced it; its Definer marked it superseded (model S-013 AC7).\n\nAgent-Session: gha-44315843103-1",
+       "tree": {
+        "sha": "31ec3d74cc7476dd48561cbe8df5f830ac065439",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/31ec3d74cc7476dd48561cbe8df5f830ac065439"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/43ecf558ea31d74373264fdbb9cdac171b3d528e",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/43ecf558ea31d74373264fdbb9cdac171b3d528e",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/43ecf558ea31d74373264fdbb9cdac171b3d528e",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/43ecf558ea31d74373264fdbb9cdac171b3d528e/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "a2d384c75a3860c979045f3797a6b527d3876200",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/a2d384c75a3860c979045f3797a6b527d3876200",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/a2d384c75a3860c979045f3797a6b527d3876200"
+       }
+      ]
+     },
+     {
+      "sha": "b1e01587734c3f5214b88bd04656414024a011f4",
+      "node_id": "C_kwDOU1zG7toAKGIxZTAxNTg3NzM0YzNmNTIxNGI4OGJkMDQ2NTY0MTQwMjRhMDExZjQ",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-18T13:46:22Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-18T13:46:22Z"
+       },
+       "message": "Merge build/definer/S-013 into item/P-005\n\nAgent-Session: gha-44315843103-1",
+       "tree": {
+        "sha": "103c48313de8d58299defac011bee98948589ff4",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/103c48313de8d58299defac011bee98948589ff4"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/b1e01587734c3f5214b88bd04656414024a011f4",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/b1e01587734c3f5214b88bd04656414024a011f4",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/b1e01587734c3f5214b88bd04656414024a011f4",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/b1e01587734c3f5214b88bd04656414024a011f4/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "43ecf558ea31d74373264fdbb9cdac171b3d528e",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/43ecf558ea31d74373264fdbb9cdac171b3d528e",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/43ecf558ea31d74373264fdbb9cdac171b3d528e"
+       },
+       {
+        "sha": "9e8e70a53ef00698fbb49a2fa54f224608a4e9f8",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/9e8e70a53ef00698fbb49a2fa54f224608a4e9f8",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/9e8e70a53ef00698fbb49a2fa54f224608a4e9f8"
+       }
+      ]
+     },
+     {
+      "sha": "b5381997de19e53b981bf99f1339ee2774c35631",
+      "node_id": "C_kwDOU1zG7toAKGI1MzgxOTk3ZGUxOWU1M2I5ODFiZjk5ZjEzMzllZTI3NzRjMzU2MzE",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-18T13:58:17Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-18T13:58:17Z"
+       },
+       "message": "Records of run gha-44318032935-1 for P-005\n\n- reviews/S-013/plan.md\n- reviews/S-013/_control/0-f0d8baa3f4bf.json\n\nAgent-Session: gha-44318032935-1",
+       "tree": {
+        "sha": "45fe519a2d269e0aece93751ef37b325ce095f20",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/45fe519a2d269e0aece93751ef37b325ce095f20"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/b5381997de19e53b981bf99f1339ee2774c35631",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/b5381997de19e53b981bf99f1339ee2774c35631",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/b5381997de19e53b981bf99f1339ee2774c35631",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/b5381997de19e53b981bf99f1339ee2774c35631/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "b1e01587734c3f5214b88bd04656414024a011f4",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/b1e01587734c3f5214b88bd04656414024a011f4",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/b1e01587734c3f5214b88bd04656414024a011f4"
+       }
+      ]
+     },
+     {
+      "sha": "927555c6fb6ec4be99bd6a0733483edcffefb8bb",
+      "node_id": "C_kwDOU1zG7toAKDkyNzU1NWM2ZmI2ZWM0YmU5OWJkNmEwNzMzNDgzZWRjZmZlZmI4YmI",
+      "commit": {
+       "author": {
+        "name": "definer",
+        "email": "definer@agents.invalid",
+        "date": "2026-11-29T21:25:34Z"
+       },
+       "committer": {
+        "name": "definer",
+        "email": "definer@agents.invalid",
+        "date": "2026-11-29T21:25:34Z"
+       },
+       "message": "S-015: the desk's timeline to the frozen design and the sort (draft, supersedes S-013)\n\nA new draft spec for P-005 (M6, M7, M8), written to mockup v56 and the\nDesk Element Library version 71 and to the sort of the design's record\nasks, by the owner's rulings on the workflows plan, the sort and the\nfreeze. S-013 is kept as it is. The two registrations are re-pointed to\nS-015; E2's table gains the handover kind and E1 says it is left out.\n\nAgent-Session: session_01QBwHGLXXkhRcVUApAfRHXs/definer-S015\nSpec: S-015",
+       "tree": {
+        "sha": "6790cec5ff8d94ce47e9ae3311b3d34499b7f8b8",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/6790cec5ff8d94ce47e9ae3311b3d34499b7f8b8"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/927555c6fb6ec4be99bd6a0733483edcffefb8bb",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "no_user",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQPWRYP2v\nFYtsAseWd5SpqL0aVVNvG2XRZroBjzV41aImwD4nobND6NPh8GcmRl/4FtaqUiwypl7qPni0tb68\nOw8=\n-----END SSH SIGNATURE-----",
+        "payload": "tree 6790cec5ff8d94ce47e9ae3311b3d34499b7f8b8\nparent b5381997de19e53b981bf99f1339ee2774c35631\nauthor definer <definer@agents.invalid> 1795987534 +0000\ncommitter definer <definer@agents.invalid> 1795987534 +0000\n\nS-015: the desk's timeline to the frozen design and the sort (draft, supersedes S-013)\n\nA new draft spec for P-005 (M6, M7, M8), written to mockup v56 and the\nDesk Element Library version 71 and to the sort of the design's record\nasks, by the owner's rulings on the workflows plan, the sort and the\nfreeze. S-013 is kept as it is. The two registrations are re-pointed to\nS-015; E2's table gains the handover kind and E1 says it is left out.\n\nAgent-Session: session_01QBwHGLXXkhRcVUApAfRHXs/definer-S015\nSpec: S-015\n",
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/927555c6fb6ec4be99bd6a0733483edcffefb8bb",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/927555c6fb6ec4be99bd6a0733483edcffefb8bb",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/927555c6fb6ec4be99bd6a0733483edcffefb8bb/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "b5381997de19e53b981bf99f1339ee2774c35631",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/b5381997de19e53b981bf99f1339ee2774c35631",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/b5381997de19e53b981bf99f1339ee2774c35631"
+       }
+      ]
+     },
+     {
+      "sha": "9ade9abf56f37ab0e766583589980270f8add46d",
+      "node_id": "C_kwDOU1zG7toAKDlhZGU5YWJmNTZmMzdhYjBlNzY2NTgzNTg5OTgwMjcwZjhhZGQ0NmQ",
+      "commit": {
+       "author": {
+        "name": "definer",
+        "email": "definer@agents.invalid",
+        "date": "2026-11-29T22:37:23Z"
+       },
+       "committer": {
+        "name": "definer",
+        "email": "definer@agents.invalid",
+        "date": "2026-11-29T22:37:23Z"
+       },
+       "message": "S-015: fold in the owner's rulings on its open questions 1 to 5 and 10\n\nThe owner answered six of the draft's open questions, all as\nrecommended (decisions/questions/P-005-s015-rulings.md): library 71's\ncolours replace the vermilion accent; the missing marks, the stalled\nevent and the no-outside-check line in StatusMark's grey tag, and M7's\nsecond key row back in AC4; M7's one timeline as home plus a page per\nproject; the handover kind not recorded until batch 1; the start prompt\ncopied if a link cannot fill it in; two orders until M10. Questions 6 to\n9 stay open for the scenario card. Still a draft before plan review.\n\nAgent-Session: session_01QBwHGLXXkhRcVUApAfRHXs/definer-S015\nSpec: S-015",
+       "tree": {
+        "sha": "555d73a34f103c3b8ccdb266df5261207c72063e",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/555d73a34f103c3b8ccdb266df5261207c72063e"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/9ade9abf56f37ab0e766583589980270f8add46d",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "no_user",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQB1J3QqW\nR5UEi0wsKii/hKMc1v7a6E7NmCCctzwAZ8L9JKG0H25QeZA3Kp+xEv6u+I7FlFOLprOHvMrxameK\nSAQ=\n-----END SSH SIGNATURE-----",
+        "payload": "tree 555d73a34f103c3b8ccdb266df5261207c72063e\nparent 927555c6fb6ec4be99bd6a0733483edcffefb8bb\nauthor definer <definer@agents.invalid> 1795991843 +0000\ncommitter definer <definer@agents.invalid> 1795991843 +0000\n\nS-015: fold in the owner's rulings on its open questions 1 to 5 and 10\n\nThe owner answered six of the draft's open questions, all as\nrecommended (decisions/questions/P-005-s015-rulings.md): library 71's\ncolours replace the vermilion accent; the missing marks, the stalled\nevent and the no-outside-check line in StatusMark's grey tag, and M7's\nsecond key row back in AC4; M7's one timeline as home plus a page per\nproject; the handover kind not recorded until batch 1; the start prompt\ncopied if a link cannot fill it in; two orders until M10. Questions 6 to\n9 stay open for the scenario card. Still a draft before plan review.\n\nAgent-Session: session_01QBwHGLXXkhRcVUApAfRHXs/definer-S015\nSpec: S-015\n",
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/9ade9abf56f37ab0e766583589980270f8add46d",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/9ade9abf56f37ab0e766583589980270f8add46d",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/9ade9abf56f37ab0e766583589980270f8add46d/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "927555c6fb6ec4be99bd6a0733483edcffefb8bb",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/927555c6fb6ec4be99bd6a0733483edcffefb8bb",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/927555c6fb6ec4be99bd6a0733483edcffefb8bb"
+       }
+      ]
+     },
+     {
+      "sha": "4eefb0a0913639b8460514d9d6407afa6a8a586b",
+      "node_id": "C_kwDOU1zG7toAKDRlZWZiMGEwOTEzNjM5Yjg0NjA1MTRkOWQ2NDA3YWZhNmE4YTU4NmI",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-29T22:44:57Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-29T22:44:57Z"
+       },
+       "message": "S-015 plan review round 1 (FAIL), the Critic's return verbatim: back to the Definer\n\nAgent-Session: session_01QBwHGLXXkhRcVUApAfRHXs",
+       "tree": {
+        "sha": "2df41d439ffe56d78cdffe68ccf669015ee92033",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/2df41d439ffe56d78cdffe68ccf669015ee92033"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/4eefb0a0913639b8460514d9d6407afa6a8a586b",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "no_user",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQHnCizUH\numZjLrqJCySq1ijWfsksz6I5vH/DsQnS6NiVcKYccW2as0R6Tnt4iuyz9QNY4Ym4/8CMvLZ0sfuw\n/AI=\n-----END SSH SIGNATURE-----",
+        "payload": "tree 2df41d439ffe56d78cdffe68ccf669015ee92033\nparent b5381997de19e53b981bf99f1339ee2774c35631\nauthor orchestrator <orchestrator@agents.invalid> 1795992297 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1795992297 +0000\n\nS-015 plan review round 1 (FAIL), the Critic's return verbatim: back to the Definer\n\nAgent-Session: session_01QBwHGLXXkhRcVUApAfRHXs\n",
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/4eefb0a0913639b8460514d9d6407afa6a8a586b",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/4eefb0a0913639b8460514d9d6407afa6a8a586b",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/4eefb0a0913639b8460514d9d6407afa6a8a586b/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "b5381997de19e53b981bf99f1339ee2774c35631",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/b5381997de19e53b981bf99f1339ee2774c35631",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/b5381997de19e53b981bf99f1339ee2774c35631"
+       }
+      ]
+     },
+     {
+      "sha": "757b4747aedf1cd5203e8a43a87f5754250c00d4",
+      "node_id": "C_kwDOU1zG7toAKDc1N2I0NzQ3YWVkZjFjZDUyMDNlOGE0M2E4N2Y1NzU0MjUwYzAwZDQ",
+      "commit": {
+       "author": {
+        "name": "definer",
+        "email": "definer@agents.invalid",
+        "date": "2026-11-29T22:54:40Z"
+       },
+       "committer": {
+        "name": "definer",
+        "email": "definer@agents.invalid",
+        "date": "2026-11-29T22:54:40Z"
+       },
+       "message": "S-015: revise after plan review round 1 (FAIL)\n\nB1: the workflows ruling quoted as it reads; Build of M7 and M8 starts\nonce version 3.8 batch 1 is in force and the desk has taken it. B2, B3\nand findings 7 and 8: the owner's rulings on what v56 never drew\n(decisions/questions/P-005-s015-undrawn.md); More has four parts. The\nnon-blocking findings 1 to 6 and 9 to 11 fixed, E2's line 24 carrying\nruling 4A without moving a line. A Plan review section records round 1.\n\nAgent-Session: session_01QBwHGLXXkhRcVUApAfRHXs/definer-S015\nSpec: S-015",
+       "tree": {
+        "sha": "6f0045f582af82c926ecfc279d183a553d2c0862",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/6f0045f582af82c926ecfc279d183a553d2c0862"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/757b4747aedf1cd5203e8a43a87f5754250c00d4",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "no_user",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQOO6gScL\nokyjIMfM9cyemazJeviDLbbF8iNoE/1nCzwyGYArdOMhJA4kYqoVZuMbPdsprwUh1bXBZf8hnxCU\nPg0=\n-----END SSH SIGNATURE-----",
+        "payload": "tree 6f0045f582af82c926ecfc279d183a553d2c0862\nparent 9ade9abf56f37ab0e766583589980270f8add46d\nauthor definer <definer@agents.invalid> 1795992880 +0000\ncommitter definer <definer@agents.invalid> 1795992880 +0000\n\nS-015: revise after plan review round 1 (FAIL)\n\nB1: the workflows ruling quoted as it reads; Build of M7 and M8 starts\nonce version 3.8 batch 1 is in force and the desk has taken it. B2, B3\nand findings 7 and 8: the owner's rulings on what v56 never drew\n(decisions/questions/P-005-s015-undrawn.md); More has four parts. The\nnon-blocking findings 1 to 6 and 9 to 11 fixed, E2's line 24 carrying\nruling 4A without moving a line. A Plan review section records round 1.\n\nAgent-Session: session_01QBwHGLXXkhRcVUApAfRHXs/definer-S015\nSpec: S-015\n",
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/757b4747aedf1cd5203e8a43a87f5754250c00d4",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/757b4747aedf1cd5203e8a43a87f5754250c00d4",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/757b4747aedf1cd5203e8a43a87f5754250c00d4/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "9ade9abf56f37ab0e766583589980270f8add46d",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/9ade9abf56f37ab0e766583589980270f8add46d",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/9ade9abf56f37ab0e766583589980270f8add46d"
+       }
+      ]
+     },
+     {
+      "sha": "eb0594e043db82ea121b69adff90fc20a02a63dd",
+      "node_id": "C_kwDOU1zG7toAKGViMDU5NGUwNDNkYjgyZWExMjFiNjlhZGZmOTBmYzIwYTAyYTYzZGQ",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-29T22:59:09Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-29T22:59:09Z"
+       },
+       "message": "S-015 plan review round 2 (PASS), the Critic's return verbatim: route plan-pass, to the criteria gate\n\nAgent-Session: session_01QBwHGLXXkhRcVUApAfRHXs",
+       "tree": {
+        "sha": "90b9669d006115ee0497f85a6ec1b58249ebbf39",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/90b9669d006115ee0497f85a6ec1b58249ebbf39"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/eb0594e043db82ea121b69adff90fc20a02a63dd",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "no_user",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQEf3lkTL\nPTR2AKNg5IMHcilt1ctsrPKtNgwiy/PEgEuK/ER/sTGqjZtOKeBiv1Jw29g6cwA+xr/TcmAPydwZ\nvAw=\n-----END SSH SIGNATURE-----",
+        "payload": "tree 90b9669d006115ee0497f85a6ec1b58249ebbf39\nparent 4eefb0a0913639b8460514d9d6407afa6a8a586b\nauthor orchestrator <orchestrator@agents.invalid> 1795993149 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1795993149 +0000\n\nS-015 plan review round 2 (PASS), the Critic's return verbatim: route plan-pass, to the criteria gate\n\nAgent-Session: session_01QBwHGLXXkhRcVUApAfRHXs\n",
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/eb0594e043db82ea121b69adff90fc20a02a63dd",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/eb0594e043db82ea121b69adff90fc20a02a63dd",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/eb0594e043db82ea121b69adff90fc20a02a63dd/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "4eefb0a0913639b8460514d9d6407afa6a8a586b",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/4eefb0a0913639b8460514d9d6407afa6a8a586b",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/4eefb0a0913639b8460514d9d6407afa6a8a586b"
+       }
+      ]
+     },
+     {
+      "sha": "e17fcd230bf0de453b27680b1647b338e6463025",
+      "node_id": "C_kwDOU1zG7toAKGUxN2ZjZDIzMGJmMGRlNDUzYjI3NjgwYjE2NDdiMzM4ZTY0NjMwMjU",
+      "commit": {
+       "author": {
+        "name": "definer",
+        "email": "definer@agents.invalid",
+        "date": "2026-11-29T23:58:54Z"
+       },
+       "committer": {
+        "name": "definer",
+        "email": "definer@agents.invalid",
+        "date": "2026-11-29T23:58:54Z"
+       },
+       "message": "S-015: fix plan review round 2's findings N1 to N8; mark S-013 superseded\n\nThe Critic passed S-015's plan at round 2 with eight non-blocking findings\n(reviews/S-015/plan.md on orch/S-015-plan-review); fixed per\ndocs/briefs/P-005-S-015-definer-2.md. N1 join-up draft rows 1 and 3; N2 E1\nand E2 cite item/P-005's plan copy, renumbered; N3 the handover's start\nprompt defined; N4 the weekly log row's week, with open question 11; N5\nevery ruling letter names its record; N6 AC5's design citations and amber's\ntoken; N7 AC20's check is the Design reviewer's, in Build; N8 nothing to\nchange. S-013's status line only: superseded.\n\nAgent-Session: session_01QBwHGMLWzp7jH53Evoj2Tk/definer-S015-2\nSpec: S-015",
+       "tree": {
+        "sha": "20980b2f15d32a18d0fd22c47e01faea9aa868c2",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/20980b2f15d32a18d0fd22c47e01faea9aa868c2"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/e17fcd230bf0de453b27680b1647b338e6463025",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "no_user",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQI5KYTzS\nlEDzT3P+ZBsau/hUX/Sqjw1W+O/Zp/SlvnhZIfBz5BWCxQpTeJTnlqBSRdcGauGayANw+mcxSx8N\nzQk=\n-----END SSH SIGNATURE-----",
+        "payload": "tree 20980b2f15d32a18d0fd22c47e01faea9aa868c2\nparent 757b4747aedf1cd5203e8a43a87f5754250c00d4\nauthor definer <definer@agents.invalid> 1795996734 +0000\ncommitter definer <definer@agents.invalid> 1795996734 +0000\n\nS-015: fix plan review round 2's findings N1 to N8; mark S-013 superseded\n\nThe Critic passed S-015's plan at round 2 with eight non-blocking findings\n(reviews/S-015/plan.md on orch/S-015-plan-review); fixed per\ndocs/briefs/P-005-S-015-definer-2.md. N1 join-up draft rows 1 and 3; N2 E1\nand E2 cite item/P-005's plan copy, renumbered; N3 the handover's start\nprompt defined; N4 the weekly log row's week, with open question 11; N5\nevery ruling letter names its record; N6 AC5's design citations and amber's\ntoken; N7 AC20's check is the Design reviewer's, in Build; N8 nothing to\nchange. S-013's status line only: superseded.\n\nAgent-Session: session_01QBwHGMLWzp7jH53Evoj2Tk/definer-S015-2\nSpec: S-015\n",
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/e17fcd230bf0de453b27680b1647b338e6463025",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/e17fcd230bf0de453b27680b1647b338e6463025",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/e17fcd230bf0de453b27680b1647b338e6463025/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "757b4747aedf1cd5203e8a43a87f5754250c00d4",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/757b4747aedf1cd5203e8a43a87f5754250c00d4",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/757b4747aedf1cd5203e8a43a87f5754250c00d4"
+       }
+      ]
+     },
+     {
+      "sha": "40937991b262676fc27295d04cd4c433684592cc",
+      "node_id": "C_kwDOU1zG7toAKDQwOTM3OTkxYjI2MjY3NmZjMjcyOTVkMDRjZDRjNDMzNjg0NTkyY2M",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-30T00:07:20Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-30T00:07:20Z"
+       },
+       "message": "Merge build/definer/S-015 into item/P-005\n\nAgent-Session: session_01QBwHGMLWzp7jH53Evoj2Tk",
+       "tree": {
+        "sha": "20980b2f15d32a18d0fd22c47e01faea9aa868c2",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/20980b2f15d32a18d0fd22c47e01faea9aa868c2"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/40937991b262676fc27295d04cd4c433684592cc",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "no_user",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQPyue8X8\nmyW8SOM6I5QB1lbXzZpF2l4D453SVnOQt9fRH89N2Gf7THqRmqtvaMQDazzjZ7nklmBPiAhDfB8m\nsAI=\n-----END SSH SIGNATURE-----",
+        "payload": "tree 20980b2f15d32a18d0fd22c47e01faea9aa868c2\nparent b5381997de19e53b981bf99f1339ee2774c35631\nparent e17fcd230bf0de453b27680b1647b338e6463025\nauthor orchestrator <orchestrator@agents.invalid> 1795997240 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1795997240 +0000\n\nMerge build/definer/S-015 into item/P-005\n\nAgent-Session: session_01QBwHGMLWzp7jH53Evoj2Tk\n",
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/40937991b262676fc27295d04cd4c433684592cc",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/40937991b262676fc27295d04cd4c433684592cc",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/40937991b262676fc27295d04cd4c433684592cc/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "b5381997de19e53b981bf99f1339ee2774c35631",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/b5381997de19e53b981bf99f1339ee2774c35631",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/b5381997de19e53b981bf99f1339ee2774c35631"
+       },
+       {
+        "sha": "e17fcd230bf0de453b27680b1647b338e6463025",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/e17fcd230bf0de453b27680b1647b338e6463025",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/e17fcd230bf0de453b27680b1647b338e6463025"
+       }
+      ]
+     },
+     {
+      "sha": "f0e636b31a761b3942532ca0d6ac70c69d5c1505",
+      "node_id": "C_kwDOU1zG7toAKGYwZTYzNmIzMWE3NjFiMzk0MjUzMmNhMGQ2YWM3MGM2OWQ1YzE1MDU",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-30T00:07:20Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-30T00:07:20Z"
+       },
+       "message": "Merge orch/S-015-plan-review into item/P-005\n\nAgent-Session: session_01QBwHGMLWzp7jH53Evoj2Tk",
+       "tree": {
+        "sha": "52dc9b0fde7532e9b5fb222d4898862c59f4aa19",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/52dc9b0fde7532e9b5fb222d4898862c59f4aa19"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/f0e636b31a761b3942532ca0d6ac70c69d5c1505",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "no_user",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQEDHp7Sn\nlePChj2Ee8Aajd01K8kL4qyX4CFuCBTkI22BLXrA4s8RhbXUZAWMZFzlGPsXIoZhPyPyInHAsAxv\ngAA=\n-----END SSH SIGNATURE-----",
+        "payload": "tree 52dc9b0fde7532e9b5fb222d4898862c59f4aa19\nparent 40937991b262676fc27295d04cd4c433684592cc\nparent eb0594e043db82ea121b69adff90fc20a02a63dd\nauthor orchestrator <orchestrator@agents.invalid> 1795997240 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1795997240 +0000\n\nMerge orch/S-015-plan-review into item/P-005\n\nAgent-Session: session_01QBwHGMLWzp7jH53Evoj2Tk\n",
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f0e636b31a761b3942532ca0d6ac70c69d5c1505",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/f0e636b31a761b3942532ca0d6ac70c69d5c1505",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f0e636b31a761b3942532ca0d6ac70c69d5c1505/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "40937991b262676fc27295d04cd4c433684592cc",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/40937991b262676fc27295d04cd4c433684592cc",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/40937991b262676fc27295d04cd4c433684592cc"
+       },
+       {
+        "sha": "eb0594e043db82ea121b69adff90fc20a02a63dd",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/eb0594e043db82ea121b69adff90fc20a02a63dd",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/eb0594e043db82ea121b69adff90fc20a02a63dd"
+       }
+      ]
+     },
+     {
+      "sha": "3a9431d14193a034e5371494264ed1470edcb138",
+      "node_id": "C_kwDOU1zG7toAKDNhOTQzMWQxNDE5M2EwMzRlNTM3MTQ5NDI2NGVkMTQ3MGVkY2IxMzg",
+      "commit": {
+       "author": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-30T00:07:33Z"
+       },
+       "committer": {
+        "name": "orchestrator",
+        "email": "orchestrator@agents.invalid",
+        "date": "2026-11-30T00:07:33Z"
+       },
+       "message": "Record S-013 superseded (L-0062)\n\nS-015 rewrites it to the frozen design and the sort, by the owner's ruling (decisions/questions/P-005-workflows-plan.md, decision 2); its Definer marked it superseded.\n\nAgent-Session: session_01QBwHGMLWzp7jH53Evoj2Tk",
+       "tree": {
+        "sha": "b826fc2663b4ea2e4a5e35158c2266448c67c8d5",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/b826fc2663b4ea2e4a5e35158c2266448c67c8d5"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/3a9431d14193a034e5371494264ed1470edcb138",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "no_user",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQMqZngUX\nCQSuI+fPiLL9b7ziCj7r8CBzLVqgV8091WZGuVDulImaExWElFMM917+DVFLHr/QgX0Bp9nr9VFO\nPAg=\n-----END SSH SIGNATURE-----",
+        "payload": "tree b826fc2663b4ea2e4a5e35158c2266448c67c8d5\nparent f0e636b31a761b3942532ca0d6ac70c69d5c1505\nauthor orchestrator <orchestrator@agents.invalid> 1795997253 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1795997253 +0000\n\nRecord S-013 superseded (L-0062)\n\nS-015 rewrites it to the frozen design and the sort, by the owner's ruling (decisions/questions/P-005-workflows-plan.md, decision 2); its Definer marked it superseded.\n\nAgent-Session: session_01QBwHGMLWzp7jH53Evoj2Tk\n",
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/3a9431d14193a034e5371494264ed1470edcb138",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/3a9431d14193a034e5371494264ed1470edcb138",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/3a9431d14193a034e5371494264ed1470edcb138/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "f0e636b31a761b3942532ca0d6ac70c69d5c1505",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f0e636b31a761b3942532ca0d6ac70c69d5c1505",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/f0e636b31a761b3942532ca0d6ac70c69d5c1505"
+       }
+      ]
+     },
+     {
+      "sha": "f7c112b32497ba912573099b3951e835857748b9",
+      "node_id": "C_kwDOU1zG7toAKGY3YzExMmIzMjQ5N2JhOTEyNTczMDk5YjM5NTFlODM1ODU3NzQ4Yjk",
+      "commit": {
+       "author": {
+        "name": "builder",
+        "email": "builder@agents.invalid",
+        "date": "2026-11-30T03:53:17Z"
+       },
+       "committer": {
+        "name": "builder",
+        "email": "builder@agents.invalid",
+        "date": "2026-11-30T03:53:17Z"
+       },
+       "message": "P-005-E2: the records-coverage result, run as registered (M6)\n\nThe item picked by the registration's rule is P-001, the Service Desk:\nP-003, finished later, has no research item. 119 cells: 84 carried,\n24 reconstructed, 11 not recorded (7 of them the handover row, ruled\n4A). No kind meets the stop rule; deploy approvals, deployments and\npull-request timelines were not read here and are listed for the key.\n\nAgent-Session: session_01QBwHGMCJ91mJezvW6zAsTf/builder-E2\nSpec: S-015",
+       "tree": {
+        "sha": "b8128ffc21dc6b326900138720e958292f4e5ccc",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/b8128ffc21dc6b326900138720e958292f4e5ccc"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/f7c112b32497ba912573099b3951e835857748b9",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "no_user",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQCty/dT7\nekfTfDPRMUfp0ABbkk+2CPfxMgsLStkrXPo7GJSDRqmjmYbOZXAn6TNzQEGtgRQbPuxlWHutfPlU\n3Q0=\n-----END SSH SIGNATURE-----",
+        "payload": "tree b8128ffc21dc6b326900138720e958292f4e5ccc\nparent 3a9431d14193a034e5371494264ed1470edcb138\nauthor builder <builder@agents.invalid> 1796010797 +0000\ncommitter builder <builder@agents.invalid> 1796010797 +0000\n\nP-005-E2: the records-coverage result, run as registered (M6)\n\nThe item picked by the registration's rule is P-001, the Service Desk:\nP-003, finished later, has no research item. 119 cells: 84 carried,\n24 reconstructed, 11 not recorded (7 of them the handover row, ruled\n4A). No kind meets the stop rule; deploy approvals, deployments and\npull-request timelines were not read here and are listed for the key.\n\nAgent-Session: session_01QBwHGMCJ91mJezvW6zAsTf/builder-E2\nSpec: S-015\n",
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f7c112b32497ba912573099b3951e835857748b9",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/f7c112b32497ba912573099b3951e835857748b9",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f7c112b32497ba912573099b3951e835857748b9/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "3a9431d14193a034e5371494264ed1470edcb138",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/3a9431d14193a034e5371494264ed1470edcb138",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/3a9431d14193a034e5371494264ed1470edcb138"
+       }
+      ]
+     },
+     {
+      "sha": "7843168952242bea9e9fb694a3e4aa25aabce2ff",
+      "node_id": "C_kwDOU1zG7toAKDc4NDMxNjg5NTIyNDJiZWE5ZTlmYjY5NGEzZTRhYTI1YWFiY2UyZmY",
+      "commit": {
+       "author": {
+        "name": "builder",
+        "email": "builder@agents.invalid",
+        "date": "2026-11-30T04:01:37Z"
+       },
+       "committer": {
+        "name": "builder",
+        "email": "builder@agents.invalid",
+        "date": "2026-11-30T04:01:37Z"
+       },
+       "message": "P-005-E2: run 2 of the records-coverage result, after the Reviewer's check failed run 1\n\nAgent-Session: session_01QBwHGMCJ91mJezvW6zAsTf/builder-E2-rerun\nSpec: S-015",
+       "tree": {
+        "sha": "6060e16169ded299803e81ac3a6766a075b75b8f",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/6060e16169ded299803e81ac3a6766a075b75b8f"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/7843168952242bea9e9fb694a3e4aa25aabce2ff",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "no_user",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQMpAosey\nodCBpisdAZCBI65jRtMWX9/cmhKQeXFzFeUcphothSYUx3sVWQf83EIGnxWYn0MXVDy2DuduTThT\n1wA=\n-----END SSH SIGNATURE-----",
+        "payload": "tree 6060e16169ded299803e81ac3a6766a075b75b8f\nparent f7c112b32497ba912573099b3951e835857748b9\nauthor builder <builder@agents.invalid> 1796011297 +0000\ncommitter builder <builder@agents.invalid> 1796011297 +0000\n\nP-005-E2: run 2 of the records-coverage result, after the Reviewer's check failed run 1\n\nAgent-Session: session_01QBwHGMCJ91mJezvW6zAsTf/builder-E2-rerun\nSpec: S-015\n",
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/7843168952242bea9e9fb694a3e4aa25aabce2ff",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/7843168952242bea9e9fb694a3e4aa25aabce2ff",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/7843168952242bea9e9fb694a3e4aa25aabce2ff/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "f7c112b32497ba912573099b3951e835857748b9",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f7c112b32497ba912573099b3951e835857748b9",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/f7c112b32497ba912573099b3951e835857748b9"
+       }
+      ]
+     },
+     {
+      "sha": "6d2749178e34dce96e4ef8b656c1db6cce3c0292",
+      "node_id": "C_kwDOU1zG7toAKDZkMjc0OTE3OGUzNGRjZTk2ZTRlZjhiNjU2YzFkYjZjY2UzYzAyOTI",
+      "commit": {
+       "author": {
+        "name": "builder",
+        "email": "builder@agents.invalid",
+        "date": "2026-11-30T13:03:16Z"
+       },
+       "committer": {
+        "name": "Claude",
+        "email": "noreply@anthropic.com",
+        "date": "2026-11-30T13:03:29Z"
+       },
+       "message": "P-005-E2: correct run 2's merge-row note by the owner's ruling\n\nThe merge row's Who note and disagreement 2 now say asks-merge merges\nshow github-actions[bot] as merged_by and author (reviewer-run2 finding 1);\nthe research row cites P-001.toml lines 3-4 (note 3). Marks and counts\nunchanged.\n\nAgent-Session: session_01QBwHGMCJ91mJezvW6zAsTf/builder-E2-correction\nSpec: S-015",
+       "tree": {
+        "sha": "70d235ffd0f0d17dbbe5531f58c838c3409f353e",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/70d235ffd0f0d17dbbe5531f58c838c3409f353e"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/6d2749178e34dce96e4ef8b656c1db6cce3c0292",
+       "comment_count": 0,
+       "verification": {
+        "verified": true,
+        "reason": "valid",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQKMyZNRU\ndjjEqeY7p+aEuvFu+NEV4dOsM8RyLWJyZ6OQ9M3Nqqqrao84WJL258iaoKHSwEqtjz4qXQAa+ph5\n1gw=\n-----END SSH SIGNATURE-----",
+        "payload": "tree 70d235ffd0f0d17dbbe5531f58c838c3409f353e\nparent 7843168952242bea9e9fb694a3e4aa25aabce2ff\nauthor builder <builder@agents.invalid> 1796043796 +0000\ncommitter Claude <noreply@anthropic.com> 1796043809 +0000\n\nP-005-E2: correct run 2's merge-row note by the owner's ruling\n\nThe merge row's Who note and disagreement 2 now say asks-merge merges\nshow github-actions[bot] as merged_by and author (reviewer-run2 finding 1);\nthe research row cites P-001.toml lines 3-4 (note 3). Marks and counts\nunchanged.\n\nAgent-Session: session_01QBwHGMCJ91mJezvW6zAsTf/builder-E2-correction\nSpec: S-015\n",
+        "verified_at": "2026-11-30T13:05:31Z"
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/6d2749178e34dce96e4ef8b656c1db6cce3c0292",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/6d2749178e34dce96e4ef8b656c1db6cce3c0292",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/6d2749178e34dce96e4ef8b656c1db6cce3c0292/comments",
+      "author": null,
+      "committer": {
+       "login": "claude",
+       "id": 81847,
+       "node_id": "MDQ6VXNlcjgxODQ3",
+       "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+       "gravatar_id": "",
+       "url": "https://api.github.com/users/claude",
+       "html_url": "https://github.com/claude",
+       "followers_url": "https://api.github.com/users/claude/followers",
+       "following_url": "https://api.github.com/users/claude/following{/other_user}",
+       "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+       "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+       "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+       "organizations_url": "https://api.github.com/users/claude/orgs",
+       "repos_url": "https://api.github.com/users/claude/repos",
+       "events_url": "https://api.github.com/users/claude/events{/privacy}",
+       "received_events_url": "https://api.github.com/users/claude/received_events",
+       "type": "User",
+       "user_view_type": "public",
+       "site_admin": false
+      },
+      "parents": [
+       {
+        "sha": "7843168952242bea9e9fb694a3e4aa25aabce2ff",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/7843168952242bea9e9fb694a3e4aa25aabce2ff",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/7843168952242bea9e9fb694a3e4aa25aabce2ff"
+       }
+      ]
+     },
+     {
+      "sha": "82711713c089e2af1fc79238f264ba78bada27d3",
+      "node_id": "C_kwDOU1zG7toAKDgyNzExNzEzYzA4OWUyYWYxZmM3OTIzOGYyNjRiYTc4YmFkYTI3ZDM",
+      "commit": {
+       "author": {
+        "name": "builder",
+        "email": "builder@agents.invalid",
+        "date": "2026-11-30T13:07:19Z"
+       },
+       "committer": {
+        "name": "Claude",
+        "email": "noreply@anthropic.com",
+        "date": "2026-11-30T13:07:19Z"
+       },
+       "message": "P-005-E2: correct the merge-row note, pass 2, by the owner's ruling\n\nLimit the asks-merge statement to its 109 Merged-By: orchestrator merges,\ndescribe the 10 Merged-By: chief-of-staff merges as the Chief of Staff's\nproxy merges (L-0047, L-0049), put merged_by back among the who-fields\nnaming the owner's login, cite P-001.toml lines 3-4 in step 4, and update\nthe provenance and checked-by lines. No mark or count changes.\n\nAgent-Session: session_01QBwHGMCJ91mJezvW6zAsTf/builder-E2-correction-2\nSpec: S-015",
+       "tree": {
+        "sha": "8fd2aa985a0151b03ce20fbc629e5a64f0425a1e",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/8fd2aa985a0151b03ce20fbc629e5a64f0425a1e"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/82711713c089e2af1fc79238f264ba78bada27d3",
+       "comment_count": 0,
+       "verification": {
+        "verified": true,
+        "reason": "valid",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQBKxW6/R\nAeS+RQ/dm3xfbUenMGOIgmYGcPyxGsMB1qwr9CK7joiR03i34sHD8kdyEYbhchTdo4uSjR0iPCHI\nKw8=\n-----END SSH SIGNATURE-----",
+        "payload": "tree 8fd2aa985a0151b03ce20fbc629e5a64f0425a1e\nparent 6d2749178e34dce96e4ef8b656c1db6cce3c0292\nauthor builder <builder@agents.invalid> 1796044039 +0000\ncommitter Claude <noreply@anthropic.com> 1796044039 +0000\n\nP-005-E2: correct the merge-row note, pass 2, by the owner's ruling\n\nLimit the asks-merge statement to its 109 Merged-By: orchestrator merges,\ndescribe the 10 Merged-By: chief-of-staff merges as the Chief of Staff's\nproxy merges (L-0047, L-0049), put merged_by back among the who-fields\nnaming the owner's login, cite P-001.toml lines 3-4 in step 4, and update\nthe provenance and checked-by lines. No mark or count changes.\n\nAgent-Session: session_01QBwHGMCJ91mJezvW6zAsTf/builder-E2-correction-2\nSpec: S-015\n",
+        "verified_at": "2026-11-30T13:08:06Z"
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/82711713c089e2af1fc79238f264ba78bada27d3",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/82711713c089e2af1fc79238f264ba78bada27d3",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/82711713c089e2af1fc79238f264ba78bada27d3/comments",
+      "author": null,
+      "committer": {
+       "login": "claude",
+       "id": 81847,
+       "node_id": "MDQ6VXNlcjgxODQ3",
+       "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+       "gravatar_id": "",
+       "url": "https://api.github.com/users/claude",
+       "html_url": "https://github.com/claude",
+       "followers_url": "https://api.github.com/users/claude/followers",
+       "following_url": "https://api.github.com/users/claude/following{/other_user}",
+       "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+       "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+       "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+       "organizations_url": "https://api.github.com/users/claude/orgs",
+       "repos_url": "https://api.github.com/users/claude/repos",
+       "events_url": "https://api.github.com/users/claude/events{/privacy}",
+       "received_events_url": "https://api.github.com/users/claude/received_events",
+       "type": "User",
+       "user_view_type": "public",
+       "site_admin": false
+      },
+      "parents": [
+       {
+        "sha": "6d2749178e34dce96e4ef8b656c1db6cce3c0292",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/6d2749178e34dce96e4ef8b656c1db6cce3c0292",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/6d2749178e34dce96e4ef8b656c1db6cce3c0292"
+       }
+      ]
+     }
+    ]
+   },
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "expect": [
+  {
+   "match": {
+    "kind": "branch",
+    "source_has": "build/builder/P-005-E2"
+   },
+   "count": 1,
+   "why": "line 398: `who` the author of its commits that carry Agent-Session trailers, with the build/<id>/ of its name, marked reconstructed; `writer` `agent <role>`",
+   "fields": {
+    "who": {
+     "role": "builder"
+    },
+    "reconstructed": true,
+    "writer": "agent builder",
+    "supported_by": "nonempty"
+   }
+  }
+ ]
+}

@@ -1,0 +1,345 @@
+{
+ "case": "S018-J1-pull-agent",
+ "kind": "read",
+ "now": "2026-12-03T18:00:00Z",
+ "about": "Pull request #483, opened through the owner's account (`user` shumpmaster), its head commit f8b9834f by chief-of-staff with an Agent-Session trailer.",
+ "spec": [
+  "S-018 J1 \"Who acted\" (lines 397-408), pull request line 400",
+  "AC2"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/pulls/483",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/pulls/483/commits",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/f8b9834f1f153eb57f36c07c35b30b7134d7644b",
+   "read": "2026-12-03"
+  }
+ ],
+ "projects": [
+  {
+   "project": "shumpmaster/Service-Desk",
+   "main": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+   "files": {},
+   "commits": [
+    {
+     "sha": "f8b9834f1f153eb57f36c07c35b30b7134d7644b",
+     "node_id": "C_kwDOU1zG7toAKGY4Yjk4MzRmMWYxNTNlYjU3ZjM2YzA3YzM1YjMwYjcxMzRkNzY0NGI",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-30T04:06:51Z"
+      },
+      "committer": {
+       "name": "Claude",
+       "email": "noreply@anthropic.com",
+       "date": "2026-11-30T04:06:51Z"
+      },
+      "message": "P-005: the ruling on E2's second run, filed before it is put\n\nAgent-Session: session_01QBwHGMCJ91mJezvW6zAsTf",
+      "tree": {
+       "sha": "cc576310922b2f0a001c1c6a44f39c1d5761c2be",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/cc576310922b2f0a001c1c6a44f39c1d5761c2be"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/f8b9834f1f153eb57f36c07c35b30b7134d7644b",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQMoBcgnq\njJFvMdSI+MMUGFGGpx0e9K2xq/CbG6u3Pno98NObuEJcJrETL1ZNSLz6W53uaiu+V2T3hVGIQ3MP\nBQw=\n-----END SSH SIGNATURE-----",
+       "payload": "tree cc576310922b2f0a001c1c6a44f39c1d5761c2be\nparent 789a3fa66d1e4e0987e756800fa41da97c4ebdd8\nauthor chief-of-staff <chief-of-staff@agents.invalid> 1796011611 +0000\ncommitter Claude <noreply@anthropic.com> 1796011611 +0000\n\nP-005: the ruling on E2's second run, filed before it is put\n\nAgent-Session: session_01QBwHGMCJ91mJezvW6zAsTf\n",
+       "verified_at": "2026-11-30T04:06:58Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f8b9834f1f153eb57f36c07c35b30b7134d7644b",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/f8b9834f1f153eb57f36c07c35b30b7134d7644b",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f8b9834f1f153eb57f36c07c35b30b7134d7644b/comments",
+     "author": null,
+     "committer": {
+      "login": "claude",
+      "id": 81847,
+      "node_id": "MDQ6VXNlcjgxODQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/claude",
+      "html_url": "https://github.com/claude",
+      "followers_url": "https://api.github.com/users/claude/followers",
+      "following_url": "https://api.github.com/users/claude/following{/other_user}",
+      "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+      "organizations_url": "https://api.github.com/users/claude/orgs",
+      "repos_url": "https://api.github.com/users/claude/repos",
+      "events_url": "https://api.github.com/users/claude/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/claude/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "789a3fa66d1e4e0987e756800fa41da97c4ebdd8",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/789a3fa66d1e4e0987e756800fa41da97c4ebdd8",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/789a3fa66d1e4e0987e756800fa41da97c4ebdd8"
+      }
+     ],
+     "files": [
+      {
+       "sha": "777dd1384d85a073739a6dc698abc541ee298fce",
+       "filename": "questions/P-005-e2-run2.md",
+       "status": "added",
+       "additions": 18,
+       "deletions": 0,
+       "changes": 18,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/f8b9834f1f153eb57f36c07c35b30b7134d7644b/questions%2FP-005-e2-run2.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/f8b9834f1f153eb57f36c07c35b30b7134d7644b/questions%2FP-005-e2-run2.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/questions%2FP-005-e2-run2.md?ref=f8b9834f1f153eb57f36c07c35b30b7134d7644b"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [
+    {
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/pulls/483",
+     "id": 5558790320,
+     "node_id": "PR_kwDOU1zG7s8AAAABS1RosA",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/pull/483",
+     "diff_url": "https://github.com/shumpmaster/Service-Desk/pull/483.diff",
+     "patch_url": "https://github.com/shumpmaster/Service-Desk/pull/483.patch",
+     "issue_url": "https://api.github.com/repos/shumpmaster/Service-Desk/issues/483",
+     "commits_url": "https://api.github.com/repos/shumpmaster/Service-Desk/pulls/483/commits",
+     "review_comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/pulls/483/comments",
+     "review_comment_url": "https://api.github.com/repos/shumpmaster/Service-Desk/pulls/comments{/number}",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/issues/483/comments",
+     "statuses_url": "https://api.github.com/repos/shumpmaster/Service-Desk/statuses/f8b9834f1f153eb57f36c07c35b30b7134d7644b",
+     "number": 483,
+     "state": "closed",
+     "locked": false,
+     "title": "P-005: the ruling on the records check's second run, filed before it is put to you",
+     "user": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "body": "## What this means for you\nThe records check (E2) failed its check twice: the first time on one cell, which was then fixed, and the second time on one wrong side-note in a cell whose mark is right. This files the question you will be asked in the session: take the second run with that note corrected, run the check a third time outside its rules, or count it as failed. It changes nothing else. It is a question only, so the asks-merge workflow merges it once its checks pass. Nothing here is irreversible.\n\nMilestone: M6\n\n## Context\n- Run 2's check failed on one side-note, not on a mark (source: reviews/P-005-E2/reviewer-run2.md on the local branch orch/P-005-E2-brief)\n\n## Why\nThe owner asked this session to run E2 and take S-015 toward its Build gate; every ruling put to the owner is filed first (AGENTS.md §5).\n\n## Tasks\n- [x] The question filed\n\n---\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+     "labels": [],
+     "milestone": null,
+     "active_lock_reason": null,
+     "created_at": "2026-11-30T04:07:07Z",
+     "updated_at": "2026-11-30T04:11:18Z",
+     "closed_at": "2026-11-30T04:11:18Z",
+     "merged_at": "2026-11-30T04:11:18Z",
+     "merge_commit_sha": "1ff7837fcefa62fa2b8531d2d867affaaff13f9e",
+     "assignee": null,
+     "assignees": [],
+     "requested_reviewers": [],
+     "requested_teams": [],
+     "head": {
+      "label": "shumpmaster:claude/chief-of-staff-p005-yykvsd",
+      "ref": "claude/chief-of-staff-p005-yykvsd",
+      "sha": "f8b9834f1f153eb57f36c07c35b30b7134d7644b",
+      "user": {
+       "login": "shumpmaster",
+       "id": 221758738,
+       "node_id": "U_kgDODTfFEg",
+       "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+       "gravatar_id": "",
+       "url": "https://api.github.com/users/shumpmaster",
+       "html_url": "https://github.com/shumpmaster",
+       "followers_url": "https://api.github.com/users/shumpmaster/followers",
+       "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+       "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+       "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+       "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+       "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+       "repos_url": "https://api.github.com/users/shumpmaster/repos",
+       "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+       "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+       "type": "User",
+       "user_view_type": "public",
+       "site_admin": false
+      }
+     },
+     "base": {
+      "label": "shumpmaster:main",
+      "ref": "main",
+      "sha": "789a3fa66d1e4e0987e756800fa41da97c4ebdd8",
+      "user": {
+       "login": "shumpmaster",
+       "id": 221758738,
+       "node_id": "U_kgDODTfFEg",
+       "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+       "gravatar_id": "",
+       "url": "https://api.github.com/users/shumpmaster",
+       "html_url": "https://github.com/shumpmaster",
+       "followers_url": "https://api.github.com/users/shumpmaster/followers",
+       "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+       "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+       "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+       "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+       "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+       "repos_url": "https://api.github.com/users/shumpmaster/repos",
+       "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+       "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+       "type": "User",
+       "user_view_type": "public",
+       "site_admin": false
+      }
+     },
+     "author_association": "OWNER",
+     "auto_merge": null,
+     "draft": false,
+     "merged": true,
+     "mergeable": null,
+     "rebaseable": null,
+     "mergeable_state": "unknown",
+     "merged_by": {
+      "login": "github-actions[bot]",
+      "id": 41898282,
+      "node_id": "MDM6Qm90NDE4OTgyODI=",
+      "avatar_url": "https://avatars.githubusercontent.com/in/15368?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/github-actions%5Bbot%5D",
+      "html_url": "https://github.com/apps/github-actions",
+      "followers_url": "https://api.github.com/users/github-actions%5Bbot%5D/followers",
+      "following_url": "https://api.github.com/users/github-actions%5Bbot%5D/following{/other_user}",
+      "gists_url": "https://api.github.com/users/github-actions%5Bbot%5D/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/github-actions%5Bbot%5D/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/github-actions%5Bbot%5D/subscriptions",
+      "organizations_url": "https://api.github.com/users/github-actions%5Bbot%5D/orgs",
+      "repos_url": "https://api.github.com/users/github-actions%5Bbot%5D/repos",
+      "events_url": "https://api.github.com/users/github-actions%5Bbot%5D/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/github-actions%5Bbot%5D/received_events",
+      "type": "Bot",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "comments": 0,
+     "review_comments": 0,
+     "maintainer_can_modify": false,
+     "commits": 1,
+     "additions": 18,
+     "deletions": 0,
+     "changed_files": 1
+    }
+   ],
+   "pull_commits": {
+    "483": [
+     {
+      "sha": "f8b9834f1f153eb57f36c07c35b30b7134d7644b",
+      "node_id": "C_kwDOU1zG7toAKGY4Yjk4MzRmMWYxNTNlYjU3ZjM2YzA3YzM1YjMwYjcxMzRkNzY0NGI",
+      "commit": {
+       "author": {
+        "name": "chief-of-staff",
+        "email": "chief-of-staff@agents.invalid",
+        "date": "2026-11-30T04:06:51Z"
+       },
+       "committer": {
+        "name": "Claude",
+        "email": "noreply@anthropic.com",
+        "date": "2026-11-30T04:06:51Z"
+       },
+       "message": "P-005: the ruling on E2's second run, filed before it is put\n\nAgent-Session: session_01QBwHGMCJ91mJezvW6zAsTf",
+       "tree": {
+        "sha": "cc576310922b2f0a001c1c6a44f39c1d5761c2be",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/cc576310922b2f0a001c1c6a44f39c1d5761c2be"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/f8b9834f1f153eb57f36c07c35b30b7134d7644b",
+       "comment_count": 0,
+       "verification": {
+        "verified": true,
+        "reason": "valid",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQMoBcgnq\njJFvMdSI+MMUGFGGpx0e9K2xq/CbG6u3Pno98NObuEJcJrETL1ZNSLz6W53uaiu+V2T3hVGIQ3MP\nBQw=\n-----END SSH SIGNATURE-----",
+        "payload": "tree cc576310922b2f0a001c1c6a44f39c1d5761c2be\nparent 789a3fa66d1e4e0987e756800fa41da97c4ebdd8\nauthor chief-of-staff <chief-of-staff@agents.invalid> 1796011611 +0000\ncommitter Claude <noreply@anthropic.com> 1796011611 +0000\n\nP-005: the ruling on E2's second run, filed before it is put\n\nAgent-Session: session_01QBwHGMCJ91mJezvW6zAsTf\n",
+        "verified_at": "2026-11-30T04:06:58Z"
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f8b9834f1f153eb57f36c07c35b30b7134d7644b",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/f8b9834f1f153eb57f36c07c35b30b7134d7644b",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f8b9834f1f153eb57f36c07c35b30b7134d7644b/comments",
+      "author": null,
+      "committer": {
+       "login": "claude",
+       "id": 81847,
+       "node_id": "MDQ6VXNlcjgxODQ3",
+       "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+       "gravatar_id": "",
+       "url": "https://api.github.com/users/claude",
+       "html_url": "https://github.com/claude",
+       "followers_url": "https://api.github.com/users/claude/followers",
+       "following_url": "https://api.github.com/users/claude/following{/other_user}",
+       "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+       "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+       "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+       "organizations_url": "https://api.github.com/users/claude/orgs",
+       "repos_url": "https://api.github.com/users/claude/repos",
+       "events_url": "https://api.github.com/users/claude/events{/privacy}",
+       "received_events_url": "https://api.github.com/users/claude/received_events",
+       "type": "User",
+       "user_view_type": "public",
+       "site_admin": false
+      },
+      "parents": [
+       {
+        "sha": "789a3fa66d1e4e0987e756800fa41da97c4ebdd8",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/789a3fa66d1e4e0987e756800fa41da97c4ebdd8",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/789a3fa66d1e4e0987e756800fa41da97c4ebdd8"
+       }
+      ]
+     }
+    ]
+   },
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "expect": [
+  {
+   "match": {
+    "kind": "pull request",
+    "source_has": "/pull/483"
+   },
+   "count": 1,
+   "why": "line 400: `who` the agent its head commit's author names with an Agent-Session trailer, marked reconstructed; `writer` GitHub; the PR's `user` (the owner's login) is never `who`",
+   "fields": {
+    "who": {
+     "role": "chief-of-staff"
+    },
+    "reconstructed": true,
+    "writer": "GitHub",
+    "supported_by": "nonempty"
+   }
+  }
+ ]
+}

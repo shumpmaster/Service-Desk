@@ -1,0 +1,716 @@
+{
+ "case": "S018-J1-pull-owner-head",
+ "kind": "read",
+ "now": "2026-12-03T18:00:00Z",
+ "about": "Pull request #44: `user` shumpmaster, head commit 2681cce0 by shumpmaster with no trailer, body with a session link.",
+ "spec": [
+  "S-018 J1 \"Who acted\" (lines 397-408), pull request line 400 and line 408"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/pulls/44",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/pulls/44/commits",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/2681cce058cb302f2970d41e59d438b8536a23e4",
+   "read": "2026-12-03"
+  }
+ ],
+ "projects": [
+  {
+   "project": "shumpmaster/Service-Desk",
+   "main": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+   "files": {},
+   "commits": [
+    {
+     "sha": "2681cce058cb302f2970d41e59d438b8536a23e4",
+     "node_id": "C_kwDOU1zG7toAKDI2ODFjY2UwNThjYjMwMmYyOTcwZDQxZTU5ZDQzOGI4NTM2YTIzZTQ",
+     "commit": {
+      "author": {
+       "name": "shumpmaster",
+       "email": "redacted@invalid",
+       "date": "2026-10-08T14:07:42Z"
+      },
+      "committer": {
+       "name": "GitHub",
+       "email": "noreply@github.com",
+       "date": "2026-10-08T14:07:42Z"
+      },
+      "message": "Create owner.md",
+      "tree": {
+       "sha": "bbc9d6288e3c873eb68863d574f445cf730b6897",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/bbc9d6288e3c873eb68863d574f445cf730b6897"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/2681cce058cb302f2970d41e59d438b8536a23e4",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJqx6OuCRC1aQ7uu5UhlAAA81AQAJyp5/dRfWIlJ6Zf/GeZd9GJ\nnc+n5kVOLzdkW/cUdQYduI5FWHl3/YdXFNyeyxuZ5pTcd2EMp++lusesJ0J7wZ35\nrD6hS7Upgtn2Es7GWhEOegCHNYScHRHTXBbMI0bkbzBOE6GIjRrMYx7uwyGvNet8\nZ7124e9tykHSJtC+VueWeLNDqeqbNrb5eaFkJrXX5trH8XGhzIcqraJbbCFEuCB4\n1i88WgJArRidKGzzL0YKsiZxwDoNvOC6smyh7aTia3pGy6gUQRTob/u2+vQ7I023\nluEeiGqmZOBPMF9u9a3fElIXfylvD5swq1VgPTFUpDgJ1oXC9AtuZ+8GwRooP7RS\nh2W93rXzS6+h/qIktWd+AFNFeNEUJxG16IzXT+p1MnNjjagCtUKxkxWX3mPYIzCE\nFEKkd+O6i+AtmlZH4+nNMJwa6HI9ATeeP6e+0eJ2+PfPGc7/VW+MvTd9Kog2Oy9R\nxDpb4vikQk4y+WrmAlythukqpQXULT3Uf6eaQzDHf8E2bqvs5DC2VHDrxKQw8ihf\nDu66Xetx8FVRb4bBSXCWXSl5MKdnfe69spFmq+DwDN39NAqt5xemuOOcovboGGGp\n8dUqS1AWzIf6kAfVXjABa9nv12CPjKrfAJGFdxpqmjGarniHHXqw0yDoxPk4AcLp\nr7CK2LgCT7bLbhSJkcbE\n=7ZW5\n-----END PGP SIGNATURE-----\n",
+       "payload": "tree bbc9d6288e3c873eb68863d574f445cf730b6897\nparent 1e17757634f889a4e6031c17186d3bfe497f876f\nauthor shumpmaster <redacted@invalid> 1791468462 -0500\ncommitter GitHub <noreply@github.com> 1791468462 -0500\n\nCreate owner.md",
+       "verified_at": "2026-10-08T14:07:43Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/2681cce058cb302f2970d41e59d438b8536a23e4",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/2681cce058cb302f2970d41e59d438b8536a23e4",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/2681cce058cb302f2970d41e59d438b8536a23e4/comments",
+     "author": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "committer": {
+      "login": "web-flow",
+      "id": 19864447,
+      "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/web-flow",
+      "html_url": "https://github.com/web-flow",
+      "followers_url": "https://api.github.com/users/web-flow/followers",
+      "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+      "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+      "organizations_url": "https://api.github.com/users/web-flow/orgs",
+      "repos_url": "https://api.github.com/users/web-flow/repos",
+      "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/web-flow/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "1e17757634f889a4e6031c17186d3bfe497f876f",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/1e17757634f889a4e6031c17186d3bfe497f876f",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/1e17757634f889a4e6031c17186d3bfe497f876f"
+      }
+     ],
+     "files": [
+      {
+       "sha": "f61220340832c9ba8fdfbfe68fe545fc038e02af",
+       "filename": "reviews/44/owner.md",
+       "status": "added",
+       "additions": 3,
+       "deletions": 0,
+       "changes": 3,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/2681cce058cb302f2970d41e59d438b8536a23e4/reviews%2F44%2Fowner.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/2681cce058cb302f2970d41e59d438b8536a23e4/reviews%2F44%2Fowner.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2F44%2Fowner.md?ref=2681cce058cb302f2970d41e59d438b8536a23e4"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [
+    {
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/pulls/44",
+     "id": 4786889578,
+     "node_id": "PR_kwDOU1zG7s8AAAABHVIjag",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/pull/44",
+     "diff_url": "https://github.com/shumpmaster/Service-Desk/pull/44.diff",
+     "patch_url": "https://github.com/shumpmaster/Service-Desk/pull/44.patch",
+     "issue_url": "https://api.github.com/repos/shumpmaster/Service-Desk/issues/44",
+     "commits_url": "https://api.github.com/repos/shumpmaster/Service-Desk/pulls/44/commits",
+     "review_comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/pulls/44/comments",
+     "review_comment_url": "https://api.github.com/repos/shumpmaster/Service-Desk/pulls/comments{/number}",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/issues/44/comments",
+     "statuses_url": "https://api.github.com/repos/shumpmaster/Service-Desk/statuses/2681cce058cb302f2970d41e59d438b8536a23e4",
+     "number": 44,
+     "state": "closed",
+     "locked": false,
+     "title": "M2: answering from the desk, agents and usage, CI from workflow runs, hold and merge cards",
+     "user": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "body": "**What this means for you:** once this is merged and deployed, you can answer cards and questions from the desk. Each answer opens GitHub with your answer already filled in, and you tap Commit. The desk also gains:\n- a **\"Time asked of you\"** view, and your response-time figure (V5) in the footer;\n- an **\"Agents\"** view: sessions, a timeline per item, and usage, which shows \"not recorded\" until the operating model starts recording usage;\n- a working **CI line for the older private project**;\n- **hold and merge cards** flagged as waiting on you;\n- **one bad record can no longer blank the whole desk.**\n\nThis is milestone M2 of spec S-001: AC16–AC23, AC29–AC34, AC46 and AC47. It is 5 Builder commits (`Spec: S-001`), touching only `src/**`, `tests/desk/**` and `docs/handover/**`. The risk class is R1 (`src/package.json`, the lockfile and `wrangler.toml` are unchanged), so it needs the Reviewer's record only.\n\n**Checked by the orchestrator on c514b51:**\n- the config check passes;\n- build PASS, with 158 of 158 tests passing (up from 102);\n- `surface_guard` passes;\n- `check_all.sh . origin/main` passes on a simulated merge.\n\ngitleaks flagged 2 matches, both the localStorage key name `COMPARE_CACHE_KEY = 'desk-compare-v1'` in `scheduler.js` and its copy, so they are false positives.\n\n**The Builder's deviations, for the Reviewer:**\n- **Compare:** the answer is returned reduced to `{status, ahead_by, behind_by, total_commits}` (N1). J6 still says \"raw body\", which is for the Definer to amend.\n- **Rejected deploys:** a deploy run that concluded `failure` reads \"failed or rejected\". No rejected deploy has been seen yet to tell them apart.\n- **AC20:** for an answered question, the proxy column comes from the ruling file's `Proxy:` line.\n- **AC14:** a Service-Desk cold load now takes about 5 blob calls (rulings and their histories), against A3's estimate of 3. That is about 5,150 calls a day against the 10,000 limit.\n- **J10:** names to align with EXP-003's real fields, for the Definer.\n\n**Also:** the EXP-002, EXP-003 and EXP-004 result files are recorded. EXP-003 found token totals, turns, duration, per-turn usage, the context window size and the auto-compact threshold. The context peak is derived from per-turn usage.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nhttps://claude.ai/code/session_012RJPVKAoLga2RkqLYRDcBY\n\n---\n_Generated by [Claude Code](https://claude.ai/code/session_012RJPVKAoLga2RkqLYRDcBY)_",
+     "labels": [],
+     "milestone": null,
+     "active_lock_reason": null,
+     "created_at": "2026-10-08T12:36:38Z",
+     "updated_at": "2026-10-08T14:08:29Z",
+     "closed_at": "2026-10-08T14:08:25Z",
+     "merged_at": "2026-10-08T14:08:25Z",
+     "merge_commit_sha": "0f5c1e9f6d2a7815e0cdd1db08093c25b31a08e1",
+     "assignee": null,
+     "assignees": [],
+     "requested_reviewers": [],
+     "requested_teams": [],
+     "head": {
+      "label": "shumpmaster:build/builder/m2-answering",
+      "ref": "build/builder/m2-answering",
+      "sha": "2681cce058cb302f2970d41e59d438b8536a23e4",
+      "user": {
+       "login": "shumpmaster",
+       "id": 221758738,
+       "node_id": "U_kgDODTfFEg",
+       "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+       "gravatar_id": "",
+       "url": "https://api.github.com/users/shumpmaster",
+       "html_url": "https://github.com/shumpmaster",
+       "followers_url": "https://api.github.com/users/shumpmaster/followers",
+       "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+       "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+       "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+       "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+       "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+       "repos_url": "https://api.github.com/users/shumpmaster/repos",
+       "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+       "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+       "type": "User",
+       "user_view_type": "public",
+       "site_admin": false
+      }
+     },
+     "base": {
+      "label": "shumpmaster:main",
+      "ref": "main",
+      "sha": "501563aed9cf3146edcddba0063213282589141c",
+      "user": {
+       "login": "shumpmaster",
+       "id": 221758738,
+       "node_id": "U_kgDODTfFEg",
+       "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+       "gravatar_id": "",
+       "url": "https://api.github.com/users/shumpmaster",
+       "html_url": "https://github.com/shumpmaster",
+       "followers_url": "https://api.github.com/users/shumpmaster/followers",
+       "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+       "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+       "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+       "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+       "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+       "repos_url": "https://api.github.com/users/shumpmaster/repos",
+       "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+       "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+       "type": "User",
+       "user_view_type": "public",
+       "site_admin": false
+      }
+     },
+     "author_association": "OWNER",
+     "auto_merge": null,
+     "draft": false,
+     "merged": true,
+     "mergeable": null,
+     "rebaseable": null,
+     "mergeable_state": "unknown",
+     "merged_by": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "comments": 0,
+     "review_comments": 0,
+     "maintainer_can_modify": false,
+     "commits": 8,
+     "additions": 5217,
+     "deletions": 528,
+     "changed_files": 63
+    }
+   ],
+   "pull_commits": {
+    "44": [
+     {
+      "sha": "b20eb5609e80c6c28a3af588138fdb1cb596a583",
+      "node_id": "C_kwDOU1zG7toAKGIyMGViNTYwOWU4MGM2YzI4YTNhZjU4ODEzOGZkYjFjYjU5NmE1ODM",
+      "commit": {
+       "author": {
+        "name": "builder",
+        "email": "builder@agents.invalid",
+        "date": "2026-10-08T12:14:42Z"
+       },
+       "committer": {
+        "name": "builder",
+        "email": "builder@agents.invalid",
+        "date": "2026-10-08T12:14:42Z"
+       },
+       "message": "S-001 M2: read CI from workflow runs (AC29)\n\nThe poll call reads J1's 3a (push) and 3b (workflow_dispatch) workflow-run lists for the\ndefault-branch head instead of check runs, for every project, paging each up to 3. A token-kind\n403 on either list leaves the project readable and CI says \"can't read CI (the read token needs\nActions: read)\". The page takes the latest run per workflow path; desk-deploy and Orchestrator\nruns are activity. J6's ETag limit is now 10 entries under 3 KB. Recorded workflow-run\nresponses from 2026-10-08 back the join test.\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY\nSpec: S-001",
+       "tree": {
+        "sha": "cc754859f2dda70b0629ac5aad9216d9c10a0b14",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/cc754859f2dda70b0629ac5aad9216d9c10a0b14"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/b20eb5609e80c6c28a3af588138fdb1cb596a583",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "no_user",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQD43Edl7\nYNqy9HgQosQ8wKIRbjmHeoEgTRXY6k9U/H4DXQytduk21blJYPlOC35MHhISNcpbcAnSUSB5Kw8J\nGAs=\n-----END SSH SIGNATURE-----",
+        "payload": "tree cc754859f2dda70b0629ac5aad9216d9c10a0b14\nparent dd71b14da1c7cf8ee2e009ea9a08b19ba8c341a6\nauthor builder <builder@agents.invalid> 1791461682 +0000\ncommitter builder <builder@agents.invalid> 1791461682 +0000\n\nS-001 M2: read CI from workflow runs (AC29)\n\nThe poll call reads J1's 3a (push) and 3b (workflow_dispatch) workflow-run lists for the\ndefault-branch head instead of check runs, for every project, paging each up to 3. A token-kind\n403 on either list leaves the project readable and CI says \"can't read CI (the read token needs\nActions: read)\". The page takes the latest run per workflow path; desk-deploy and Orchestrator\nruns are activity. J6's ETag limit is now 10 entries under 3 KB. Recorded workflow-run\nresponses from 2026-10-08 back the join test.\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY\nSpec: S-001\n",
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/b20eb5609e80c6c28a3af588138fdb1cb596a583",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/b20eb5609e80c6c28a3af588138fdb1cb596a583",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/b20eb5609e80c6c28a3af588138fdb1cb596a583/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "dd71b14da1c7cf8ee2e009ea9a08b19ba8c341a6",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/dd71b14da1c7cf8ee2e009ea9a08b19ba8c341a6",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/dd71b14da1c7cf8ee2e009ea9a08b19ba8c341a6"
+       }
+      ]
+     },
+     {
+      "sha": "ce172bcb2f30d239b3b9acdd829d5de0b4f93ca7",
+      "node_id": "C_kwDOU1zG7toAKGNlMTcyYmNiMmYzMGQyMzliM2I5YWNkZDgyOWQ1ZGUwYjRmOTNjYTc",
+      "commit": {
+       "author": {
+        "name": "builder",
+        "email": "builder@agents.invalid",
+        "date": "2026-10-08T12:19:10Z"
+       },
+       "committer": {
+        "name": "builder",
+        "email": "builder@agents.invalid",
+        "date": "2026-10-08T12:19:10Z"
+       },
+       "message": "S-001 M2: per-project guards, field types, signed-out line, iss case, error words (AC30-AC34)\n\n- AC30: each project's box is built on its own; one that throws says \"Can't show this project:\n  <error>\", ranks with can't-read boxes and keeps the screen from \"Quiet\"; other boxes and the\n  footer are drawn as normal.\n- AC31: status fields and dispatch-log keys are checked against J9's types; a wrong-typed value is\n  named in the project's notes (file, line, field) and skipped. A waiting-owner status whose gate\n  or card is skipped stays flagged through its card file or the safety net.\n- AC32: the signed-out line is set before the boxes, and a render error never replaces it.\n- AC33: ACCESS_TEAM_DOMAIN is trimmed and lowercased before the iss compare and the key fetch.\n- AC34: a run of failures keeps its first \"since\" and shows the latest failure's words.\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY\nSpec: S-001",
+       "tree": {
+        "sha": "7d194c9288aa4f7ea99f57f563ff37e99e9bace7",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/7d194c9288aa4f7ea99f57f563ff37e99e9bace7"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/ce172bcb2f30d239b3b9acdd829d5de0b4f93ca7",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "no_user",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQMznX67X\n2a1iiMXpobpbFIW941w4iWBz2N6zC2b+jgKRfvHKwePvzujt3RGaSZrUbnOWa1zjHriO+f/weehX\n1Qo=\n-----END SSH SIGNATURE-----",
+        "payload": "tree 7d194c9288aa4f7ea99f57f563ff37e99e9bace7\nparent b20eb5609e80c6c28a3af588138fdb1cb596a583\nauthor builder <builder@agents.invalid> 1791461950 +0000\ncommitter builder <builder@agents.invalid> 1791461950 +0000\n\nS-001 M2: per-project guards, field types, signed-out line, iss case, error words (AC30-AC34)\n\n- AC30: each project's box is built on its own; one that throws says \"Can't show this project:\n  <error>\", ranks with can't-read boxes and keeps the screen from \"Quiet\"; other boxes and the\n  footer are drawn as normal.\n- AC31: status fields and dispatch-log keys are checked against J9's types; a wrong-typed value is\n  named in the project's notes (file, line, field) and skipped. A waiting-owner status whose gate\n  or card is skipped stays flagged through its card file or the safety net.\n- AC32: the signed-out line is set before the boxes, and a render error never replaces it.\n- AC33: ACCESS_TEAM_DOMAIN is trimmed and lowercased before the iss compare and the key fetch.\n- AC34: a run of failures keeps its first \"since\" and shows the latest failure's words.\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY\nSpec: S-001\n",
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/ce172bcb2f30d239b3b9acdd829d5de0b4f93ca7",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/ce172bcb2f30d239b3b9acdd829d5de0b4f93ca7",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/ce172bcb2f30d239b3b9acdd829d5de0b4f93ca7/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "b20eb5609e80c6c28a3af588138fdb1cb596a583",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/b20eb5609e80c6c28a3af588138fdb1cb596a583",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/b20eb5609e80c6c28a3af588138fdb1cb596a583"
+       }
+      ]
+     },
+     {
+      "sha": "2bf15434bdd29f0ddca9488bb926c5e648ff0192",
+      "node_id": "C_kwDOU1zG7toAKDJiZjE1NDM0YmRkMjlmMGRkY2E5NDg4YmI5MjZjNWU2NDhmZjAxOTI",
+      "commit": {
+       "author": {
+        "name": "builder",
+        "email": "builder@agents.invalid",
+        "date": "2026-10-08T12:32:57Z"
+       },
+       "committer": {
+        "name": "builder",
+        "email": "builder@agents.invalid",
+        "date": "2026-10-08T12:32:57Z"
+       },
+       "message": "S-001 M2: answering, time asked, V5, agents and usage, hold and merge cards (AC16-AC23, AC46, AC47)\n\n- AC16-AC19: the card and question views offer the item's options and a note, and open GitHub's\n  new-file page with J3's content (the desk writes nothing). Over linkCap or with contentPrefill\n  false, the answer is shown to copy and only the file name is filled (AC17); with\n  webCommitsToDefault false the new-branch message comes first (AC18); a v2.5 question gives the\n  ruling to copy, with no link (AC19). An existing answer shows \"already answered: <verdict>\".\n- AC20: \"Time asked of you\" lists cards and owner questions of the last 30 days with raised,\n  answered, wait and proxy, and a 14-day count and median; v2.5 says what isn't recorded.\n- AC21: the footer shows V5's median counted wait over every v3 project, by v5Clock in\n  ownerTimeZone.\n- AC22, AC23: the Agents view lists the last 14 days' sessions joined from the dispatch log and\n  status/outcomes.jsonl, with a per-item timeline; usage in J10's proposed form shows tokens,\n  turns and the context peak, and \"not available\" or \"not recorded\" where the record lacks them.\n- AC46: the newest hold card is flagged until the head's latest governance run passes; older ones\n  are activity, and only the newest blob is read.\n- AC47: merge cards are flagged until the item is closed, merges.jsonl records the tip, or a\n  compare answer of ahead or identical shows a by-hand merge; asked once per head.\nHold and merge cards offer no answer link and never count in time asked or V5.\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY\nSpec: S-001",
+       "tree": {
+        "sha": "ed8ab7fe4a6aaae136d60ed1c872a3223c5a5894",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/ed8ab7fe4a6aaae136d60ed1c872a3223c5a5894"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/2bf15434bdd29f0ddca9488bb926c5e648ff0192",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "no_user",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQMVb2vAa\npwx+xUOb0nsFJVJ5enG2e14PCtsBV0d2B96s/f4zr3rYlfSksihcc+T6sbNT42sVN5FRU3iUnUJ1\nhQI=\n-----END SSH SIGNATURE-----",
+        "payload": "tree ed8ab7fe4a6aaae136d60ed1c872a3223c5a5894\nparent ce172bcb2f30d239b3b9acdd829d5de0b4f93ca7\nauthor builder <builder@agents.invalid> 1791462777 +0000\ncommitter builder <builder@agents.invalid> 1791462777 +0000\n\nS-001 M2: answering, time asked, V5, agents and usage, hold and merge cards (AC16-AC23, AC46, AC47)\n\n- AC16-AC19: the card and question views offer the item's options and a note, and open GitHub's\n  new-file page with J3's content (the desk writes nothing). Over linkCap or with contentPrefill\n  false, the answer is shown to copy and only the file name is filled (AC17); with\n  webCommitsToDefault false the new-branch message comes first (AC18); a v2.5 question gives the\n  ruling to copy, with no link (AC19). An existing answer shows \"already answered: <verdict>\".\n- AC20: \"Time asked of you\" lists cards and owner questions of the last 30 days with raised,\n  answered, wait and proxy, and a 14-day count and median; v2.5 says what isn't recorded.\n- AC21: the footer shows V5's median counted wait over every v3 project, by v5Clock in\n  ownerTimeZone.\n- AC22, AC23: the Agents view lists the last 14 days' sessions joined from the dispatch log and\n  status/outcomes.jsonl, with a per-item timeline; usage in J10's proposed form shows tokens,\n  turns and the context peak, and \"not available\" or \"not recorded\" where the record lacks them.\n- AC46: the newest hold card is flagged until the head's latest governance run passes; older ones\n  are activity, and only the newest blob is read.\n- AC47: merge cards are flagged until the item is closed, merges.jsonl records the tip, or a\n  compare answer of ahead or identical shows a by-hand merge; asked once per head.\nHold and merge cards offer no answer link and never count in time asked or V5.\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY\nSpec: S-001\n",
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/2bf15434bdd29f0ddca9488bb926c5e648ff0192",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/2bf15434bdd29f0ddca9488bb926c5e648ff0192",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/2bf15434bdd29f0ddca9488bb926c5e648ff0192/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "ce172bcb2f30d239b3b9acdd829d5de0b4f93ca7",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/ce172bcb2f30d239b3b9acdd829d5de0b4f93ca7",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/ce172bcb2f30d239b3b9acdd829d5de0b4f93ca7"
+       }
+      ]
+     },
+     {
+      "sha": "675211613a74da640d14f4939e222be8504ab7a9",
+      "node_id": "C_kwDOU1zG7toAKDY3NTIxMTYxM2E3NGRhNjQwZDE0ZjQ5MzllMjIyYmU4NTA0YWI3YTk",
+      "commit": {
+       "author": {
+        "name": "builder",
+        "email": "builder@agents.invalid",
+        "date": "2026-10-08T12:33:58Z"
+       },
+       "committer": {
+        "name": "builder",
+        "email": "builder@agents.invalid",
+        "date": "2026-10-08T12:33:58Z"
+       },
+       "message": "S-001 M2: record the EXP-002, EXP-003 and EXP-004 results\n\nFrom the Chief of Staff's hand-over (Setup CS5 and CS6), against each registration's measures:\nEXP-002 found needs-you is direct upload, so AC28 stands; EXP-003 names the path of every usage\nfigure, with the context peak derived from per-turn usage; EXP-004 found every tested link length\nup to 8,000 prefilled, so the J7 link values stand. What a run did not observe is said so.\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY\nSpec: S-001",
+       "tree": {
+        "sha": "51a24e3480c4df1509192e461226e076b699e5c3",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/51a24e3480c4df1509192e461226e076b699e5c3"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/675211613a74da640d14f4939e222be8504ab7a9",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "no_user",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQGhQt3on\nZt8RPLOrFo2rrR1wIRM8sjYj99tLFEZl26RvUyP4te5jeXSzOywpJ4GBQL6ylDLTNHZbJQbPZu0c\nXw4=\n-----END SSH SIGNATURE-----",
+        "payload": "tree 51a24e3480c4df1509192e461226e076b699e5c3\nparent 2bf15434bdd29f0ddca9488bb926c5e648ff0192\nauthor builder <builder@agents.invalid> 1791462838 +0000\ncommitter builder <builder@agents.invalid> 1791462838 +0000\n\nS-001 M2: record the EXP-002, EXP-003 and EXP-004 results\n\nFrom the Chief of Staff's hand-over (Setup CS5 and CS6), against each registration's measures:\nEXP-002 found needs-you is direct upload, so AC28 stands; EXP-003 names the path of every usage\nfigure, with the context peak derived from per-turn usage; EXP-004 found every tested link length\nup to 8,000 prefilled, so the J7 link values stand. What a run did not observe is said so.\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY\nSpec: S-001\n",
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/675211613a74da640d14f4939e222be8504ab7a9",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/675211613a74da640d14f4939e222be8504ab7a9",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/675211613a74da640d14f4939e222be8504ab7a9/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "2bf15434bdd29f0ddca9488bb926c5e648ff0192",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/2bf15434bdd29f0ddca9488bb926c5e648ff0192",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/2bf15434bdd29f0ddca9488bb926c5e648ff0192"
+       }
+      ]
+     },
+     {
+      "sha": "c514b512903a773e903ce5891f4a7d120e8281b9",
+      "node_id": "C_kwDOU1zG7toAKGM1MTRiNTEyOTAzYTc3M2U5MDNjZTU4OTFmNGE3ZDEyMGU4MjgxYjk",
+      "commit": {
+       "author": {
+        "name": "builder",
+        "email": "builder@agents.invalid",
+        "date": "2026-10-08T12:34:28Z"
+       },
+       "committer": {
+        "name": "builder",
+        "email": "builder@agents.invalid",
+        "date": "2026-10-08T12:34:28Z"
+       },
+       "message": "S-001 M2: test the \"Time asked of you\" view on the page (AC20)\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY\nSpec: S-001",
+       "tree": {
+        "sha": "832c1f738b3c1860daceffc694e04ff8eef1dd1f",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/832c1f738b3c1860daceffc694e04ff8eef1dd1f"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/c514b512903a773e903ce5891f4a7d120e8281b9",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "no_user",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQKkQEasM\nsAPs/HO4rFhkA1+bXNl365wwHCgEvAdQCy/ZlGy8F4LhYrRHAM4+483hG7anNCnm1J6fDC5Dd90M\nlQE=\n-----END SSH SIGNATURE-----",
+        "payload": "tree 832c1f738b3c1860daceffc694e04ff8eef1dd1f\nparent 675211613a74da640d14f4939e222be8504ab7a9\nauthor builder <builder@agents.invalid> 1791462868 +0000\ncommitter builder <builder@agents.invalid> 1791462868 +0000\n\nS-001 M2: test the \"Time asked of you\" view on the page (AC20)\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY\nSpec: S-001\n",
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/c514b512903a773e903ce5891f4a7d120e8281b9",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/c514b512903a773e903ce5891f4a7d120e8281b9",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/c514b512903a773e903ce5891f4a7d120e8281b9/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "675211613a74da640d14f4939e222be8504ab7a9",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/675211613a74da640d14f4939e222be8504ab7a9",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/675211613a74da640d14f4939e222be8504ab7a9"
+       }
+      ]
+     },
+     {
+      "sha": "6206ebd91b7a672b51878c9fba9b0889237d8fdc",
+      "node_id": "C_kwDOU1zG7toAKDYyMDZlYmQ5MWI3YTY3MmI1MTg3OGM5ZmJhOWIwODg5MjM3ZDhmZGM",
+      "commit": {
+       "author": {
+        "name": "builder",
+        "email": "builder@agents.invalid",
+        "date": "2026-10-08T13:00:59Z"
+       },
+       "committer": {
+        "name": "builder",
+        "email": "builder@agents.invalid",
+        "date": "2026-10-08T13:00:59Z"
+       },
+       "message": "S-001 M2: fix the Reviewer's PR #44 findings (B1, N1-N6)\n\n- B1: the V5 footer and \"Time asked of you\" never count an unread project as none. Until every\n  v3 project has been read, with its log months loaded, they say \"not available until <project>\n  has been read\".\n- N1: AC20's ruling reads are optional: a project is read without them, and they use what is left\n  of a cycle's call budget. Needed reads past the cap leave the project \"Checking…\" and carry on\n  next cycle; only a call that fails or brings nothing back is a failure.\n- N2: the context line says \"Context peak: not available\" when the figure is missing, and\n  \"derived from per-turn usage\" only with a real peak.\n- N3: tests for the surviving mutants: the 30- and 14-day windows, answered questions, merges.jsonl\n  by item and tip, a tipless merge card, hold cards of unknown age, 8 to 10 ETags, the AC18\n  message on the page, and the footer's real median.\n- N4: a compare answer is read only up to its top-level counts (at most 64 KB, cut at\n  \"commits\"); the rest of the download is cancelled.\n- N5: while a note is typed the view isn't rebuilt, but the answer box follows the records.\n- N6: a question whose history hasn't returned shows \"loading…\", not \"not recorded\".\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY\nSpec: S-001",
+       "tree": {
+        "sha": "f52c2c15beee91bfc1c563fbcfe841dab467908c",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/f52c2c15beee91bfc1c563fbcfe841dab467908c"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/6206ebd91b7a672b51878c9fba9b0889237d8fdc",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "no_user",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQJrDOecN\nXgnTZpGv0r3RbujQm3YTFJpYjhVrkRofmIhxrXU47omJ9p6du6VsJhn8zNx6ylsKDxpmrE917P/S\n/AE=\n-----END SSH SIGNATURE-----",
+        "payload": "tree f52c2c15beee91bfc1c563fbcfe841dab467908c\nparent c514b512903a773e903ce5891f4a7d120e8281b9\nauthor builder <builder@agents.invalid> 1791464459 +0000\ncommitter builder <builder@agents.invalid> 1791464459 +0000\n\nS-001 M2: fix the Reviewer's PR #44 findings (B1, N1-N6)\n\n- B1: the V5 footer and \"Time asked of you\" never count an unread project as none. Until every\n  v3 project has been read, with its log months loaded, they say \"not available until <project>\n  has been read\".\n- N1: AC20's ruling reads are optional: a project is read without them, and they use what is left\n  of a cycle's call budget. Needed reads past the cap leave the project \"Checking…\" and carry on\n  next cycle; only a call that fails or brings nothing back is a failure.\n- N2: the context line says \"Context peak: not available\" when the figure is missing, and\n  \"derived from per-turn usage\" only with a real peak.\n- N3: tests for the surviving mutants: the 30- and 14-day windows, answered questions, merges.jsonl\n  by item and tip, a tipless merge card, hold cards of unknown age, 8 to 10 ETags, the AC18\n  message on the page, and the footer's real median.\n- N4: a compare answer is read only up to its top-level counts (at most 64 KB, cut at\n  \"commits\"); the rest of the download is cancelled.\n- N5: while a note is typed the view isn't rebuilt, but the answer box follows the records.\n- N6: a question whose history hasn't returned shows \"loading…\", not \"not recorded\".\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY\nSpec: S-001\n",
+        "verified_at": null
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/6206ebd91b7a672b51878c9fba9b0889237d8fdc",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/6206ebd91b7a672b51878c9fba9b0889237d8fdc",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/6206ebd91b7a672b51878c9fba9b0889237d8fdc/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "c514b512903a773e903ce5891f4a7d120e8281b9",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/c514b512903a773e903ce5891f4a7d120e8281b9",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/c514b512903a773e903ce5891f4a7d120e8281b9"
+       }
+      ]
+     },
+     {
+      "sha": "1e17757634f889a4e6031c17186d3bfe497f876f",
+      "node_id": "C_kwDOU1zG7toAKDFlMTc3NTc2MzRmODg5YTRlNjAzMWMxNzE4NmQzYmZlNDk3Zjg3NmY",
+      "commit": {
+       "author": {
+        "name": "shumpmaster",
+        "email": "redacted@invalid",
+        "date": "2026-10-08T14:04:37Z"
+       },
+       "committer": {
+        "name": "GitHub",
+        "email": "noreply@github.com",
+        "date": "2026-10-08T14:04:37Z"
+       },
+       "message": "Create reviewer.md",
+       "tree": {
+        "sha": "cf87c2e1cb7f51c76d68b341f9ee4c05159ac3b3",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/cf87c2e1cb7f51c76d68b341f9ee4c05159ac3b3"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/1e17757634f889a4e6031c17186d3bfe497f876f",
+       "comment_count": 0,
+       "verification": {
+        "verified": true,
+        "reason": "valid",
+        "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJqx6L2CRC1aQ7uu5UhlAAAqBUQAExzSzRoEBGlXwRy/GPdJ4WO\nTciX1/QTNJN+B5ZfTtOhqQhRMHBgjfEUxeIJswZk8dResJuCdiVoNuCiHD1tq0WS\nQoMqb1cS7jRD/85b4O9Lt2jaRJjmtMDgA3p3HGPS7uhQHFLdk34KFObFzcB1bhsF\njsTZSEOotc+FgI58BU2HSfd9VKk8oUNDsq4/rOFQiqZbEWvtIeyzRHPXCzVXVYFg\nK70y0APqmnk/wCdfDWSXs6J7axgbdzxi3SKr8amAItQ2zXi9T/doWvfSwReRHMzc\n/vYQ7oHdBVc/NRY9Acvh1b4QxgXoD11DLgkbBSgmc1GnyrJTe6ZVvhKgC/kmh0ss\nZncu6rLlGoF3hRQdhySjXnqLbeza2X/HMMKJ2HuaoTcdp9b6p0+lwi1VRZyt48ni\niNzd/aL5M2x2/Kdko9MSxt0JzKKxdwVNqg2z3wY7GGaN0NAn1lctQ+lD3Gzj0jBc\nfoj7Dhi60rJ7zRxjTQDZX3zmwvbNvH4Aza3131UdB+YVtHHBAeS6Dyqc9j8Db8hT\nJdTYpKm/2cl4Q8IxIDwY/xpZTeYe8XfrIPgqnv5n9juJnFv516Pd9ozRhHi/CCv3\n+2Ix9eTnMl6PRMrebw3Ixw6xXYFFzXzEUYgm+e9CtCqYOvKKcKfuWB7XhT3lSWwl\nLR7F/E8D6ZRqFaCHTkwL\n=Oj7D\n-----END PGP SIGNATURE-----\n",
+        "payload": "tree cf87c2e1cb7f51c76d68b341f9ee4c05159ac3b3\nparent 6206ebd91b7a672b51878c9fba9b0889237d8fdc\nauthor shumpmaster <redacted@invalid> 1791468277 +0000\ncommitter GitHub <noreply@github.com> 1791468277 +0000\n\nCreate reviewer.md",
+        "verified_at": "2026-10-08T14:04:39Z"
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/1e17757634f889a4e6031c17186d3bfe497f876f",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/1e17757634f889a4e6031c17186d3bfe497f876f",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/1e17757634f889a4e6031c17186d3bfe497f876f/comments",
+      "author": {
+       "login": "shumpmaster",
+       "id": 221758738,
+       "node_id": "U_kgDODTfFEg",
+       "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+       "gravatar_id": "",
+       "url": "https://api.github.com/users/shumpmaster",
+       "html_url": "https://github.com/shumpmaster",
+       "followers_url": "https://api.github.com/users/shumpmaster/followers",
+       "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+       "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+       "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+       "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+       "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+       "repos_url": "https://api.github.com/users/shumpmaster/repos",
+       "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+       "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+       "type": "User",
+       "user_view_type": "public",
+       "site_admin": false
+      },
+      "committer": {
+       "login": "web-flow",
+       "id": 19864447,
+       "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+       "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+       "gravatar_id": "",
+       "url": "https://api.github.com/users/web-flow",
+       "html_url": "https://github.com/web-flow",
+       "followers_url": "https://api.github.com/users/web-flow/followers",
+       "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+       "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+       "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+       "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+       "organizations_url": "https://api.github.com/users/web-flow/orgs",
+       "repos_url": "https://api.github.com/users/web-flow/repos",
+       "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+       "received_events_url": "https://api.github.com/users/web-flow/received_events",
+       "type": "User",
+       "user_view_type": "public",
+       "site_admin": false
+      },
+      "parents": [
+       {
+        "sha": "6206ebd91b7a672b51878c9fba9b0889237d8fdc",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/6206ebd91b7a672b51878c9fba9b0889237d8fdc",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/6206ebd91b7a672b51878c9fba9b0889237d8fdc"
+       }
+      ]
+     },
+     {
+      "sha": "2681cce058cb302f2970d41e59d438b8536a23e4",
+      "node_id": "C_kwDOU1zG7toAKDI2ODFjY2UwNThjYjMwMmYyOTcwZDQxZTU5ZDQzOGI4NTM2YTIzZTQ",
+      "commit": {
+       "author": {
+        "name": "shumpmaster",
+        "email": "redacted@invalid",
+        "date": "2026-10-08T14:07:42Z"
+       },
+       "committer": {
+        "name": "GitHub",
+        "email": "noreply@github.com",
+        "date": "2026-10-08T14:07:42Z"
+       },
+       "message": "Create owner.md",
+       "tree": {
+        "sha": "bbc9d6288e3c873eb68863d574f445cf730b6897",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/bbc9d6288e3c873eb68863d574f445cf730b6897"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/2681cce058cb302f2970d41e59d438b8536a23e4",
+       "comment_count": 0,
+       "verification": {
+        "verified": true,
+        "reason": "valid",
+        "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJqx6OuCRC1aQ7uu5UhlAAA81AQAJyp5/dRfWIlJ6Zf/GeZd9GJ\nnc+n5kVOLzdkW/cUdQYduI5FWHl3/YdXFNyeyxuZ5pTcd2EMp++lusesJ0J7wZ35\nrD6hS7Upgtn2Es7GWhEOegCHNYScHRHTXBbMI0bkbzBOE6GIjRrMYx7uwyGvNet8\nZ7124e9tykHSJtC+VueWeLNDqeqbNrb5eaFkJrXX5trH8XGhzIcqraJbbCFEuCB4\n1i88WgJArRidKGzzL0YKsiZxwDoNvOC6smyh7aTia3pGy6gUQRTob/u2+vQ7I023\nluEeiGqmZOBPMF9u9a3fElIXfylvD5swq1VgPTFUpDgJ1oXC9AtuZ+8GwRooP7RS\nh2W93rXzS6+h/qIktWd+AFNFeNEUJxG16IzXT+p1MnNjjagCtUKxkxWX3mPYIzCE\nFEKkd+O6i+AtmlZH4+nNMJwa6HI9ATeeP6e+0eJ2+PfPGc7/VW+MvTd9Kog2Oy9R\nxDpb4vikQk4y+WrmAlythukqpQXULT3Uf6eaQzDHf8E2bqvs5DC2VHDrxKQw8ihf\nDu66Xetx8FVRb4bBSXCWXSl5MKdnfe69spFmq+DwDN39NAqt5xemuOOcovboGGGp\n8dUqS1AWzIf6kAfVXjABa9nv12CPjKrfAJGFdxpqmjGarniHHXqw0yDoxPk4AcLp\nr7CK2LgCT7bLbhSJkcbE\n=7ZW5\n-----END PGP SIGNATURE-----\n",
+        "payload": "tree bbc9d6288e3c873eb68863d574f445cf730b6897\nparent 1e17757634f889a4e6031c17186d3bfe497f876f\nauthor shumpmaster <redacted@invalid> 1791468462 -0500\ncommitter GitHub <noreply@github.com> 1791468462 -0500\n\nCreate owner.md",
+        "verified_at": "2026-10-08T14:07:43Z"
+       }
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/2681cce058cb302f2970d41e59d438b8536a23e4",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/2681cce058cb302f2970d41e59d438b8536a23e4",
+      "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/2681cce058cb302f2970d41e59d438b8536a23e4/comments",
+      "author": {
+       "login": "shumpmaster",
+       "id": 221758738,
+       "node_id": "U_kgDODTfFEg",
+       "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+       "gravatar_id": "",
+       "url": "https://api.github.com/users/shumpmaster",
+       "html_url": "https://github.com/shumpmaster",
+       "followers_url": "https://api.github.com/users/shumpmaster/followers",
+       "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+       "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+       "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+       "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+       "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+       "repos_url": "https://api.github.com/users/shumpmaster/repos",
+       "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+       "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+       "type": "User",
+       "user_view_type": "public",
+       "site_admin": false
+      },
+      "committer": {
+       "login": "web-flow",
+       "id": 19864447,
+       "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+       "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+       "gravatar_id": "",
+       "url": "https://api.github.com/users/web-flow",
+       "html_url": "https://github.com/web-flow",
+       "followers_url": "https://api.github.com/users/web-flow/followers",
+       "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+       "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+       "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+       "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+       "organizations_url": "https://api.github.com/users/web-flow/orgs",
+       "repos_url": "https://api.github.com/users/web-flow/repos",
+       "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+       "received_events_url": "https://api.github.com/users/web-flow/received_events",
+       "type": "User",
+       "user_view_type": "public",
+       "site_admin": false
+      },
+      "parents": [
+       {
+        "sha": "1e17757634f889a4e6031c17186d3bfe497f876f",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/1e17757634f889a4e6031c17186d3bfe497f876f",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/1e17757634f889a4e6031c17186d3bfe497f876f"
+       }
+      ]
+     }
+    ]
+   },
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "expect": [
+  {
+   "match": {
+    "kind": "pull request",
+    "source_has": "/pull/44"
+   },
+   "count": 1,
+   "why": "line 408: the GitHub who field (`user`) is never `who`; `who` is an agent named by a commit's author with a trailer or a session line, marked reconstructed, or `not recorded`",
+   "fields": {
+    "who": {
+     "not_owner_unless_reconstructed": true
+    },
+    "writer": "GitHub"
+   }
+  }
+ ]
+}

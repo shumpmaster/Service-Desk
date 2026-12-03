@@ -1,0 +1,275 @@
+{
+ "case": "S018-J1-gate-view",
+ "kind": "read",
+ "now": "2026-12-03T18:00:00Z",
+ "about": "The Critic's view of P-003's launch gate case with its two earlier rounds, beside the answer record decisions/questions/P-003-launch-gate.md (no question file, no launch card, no launch case on main).",
+ "spec": [
+  "J1 (vi), line 267",
+  "J1 (xii), line 270",
+  "J2 (no value -> unknown)"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "reviews/P-003/_launch-gate-1-critic.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/82997f1b55237b6d671d4c51cd1f1e43769ae824",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "reviews/P-003/_launch-gate-1-critic-r1.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "reviews/P-003/_launch-gate-1-critic-r2.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "decisions/questions/P-003-launch-gate.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/ed6e76e1203be4ac9a5fb2de189bcafc44029db8",
+   "read": "2026-12-03"
+  }
+ ],
+ "projects": [
+  {
+   "project": "shumpmaster/Service-Desk",
+   "main": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+   "files": {
+    "reviews/P-003/_launch-gate-1-critic.md": "*The gate Critic's independent view of the Launch gate's case 1 (P-003), round 3 of 3, 2026-11-22, verbatim. A fresh Critic (role critic-gate), read-only, dispatched by the Chief of Staff, session_01QBwHGLJhqD3tRfLqA4zdvm, on the case inside questions/P-003-launch-gate.md as it stood at that round. Recorded as `orchestrator` (L-0051). The case was left unchanged after this round; this view is also below the case in the question file.*\n\n## The Critic's independent view\n\n**The Critic's recommendation:** proceed. Nothing blocks going live. Both reviews passed with nothing blocking (reviews/S-009/_reviewer-build.md:7, reviews/S-009/reviewer.md:3). You accepted M4 on the preview (decisions/questions/P-003-preview-acceptance.md:1). The fix can be rolled back (docs/handover/P-003/operating-notes.md:135-143). Before you rule, you should know four things the case leaves weaker than its records:\n- **The weekly check sees only half of target V6.** It can catch a card held too long. It cannot catch a card shown with no mark, which only the tests guard (operating-notes.md:131-133). Section 4 line 53 suggests it checks both.\n- **\"Both should be fixed first\" is unclear.** In section 5 line 61, \"first\" should mean before the first weekly count, not before going live. The review asks the first point as a question and says the second matters only if the script is reused unchanged (reviewer.md:91, :103).\n- **The lessons for the operating model are late.** The plan says they are recorded at handover (docs/projects/P-003.md:76, :85). The handover has passed and they are not filed. The record the case cites for filing them later does not say that.\n- **Several open differences between views are not in the risks.** Details are below.\n\n**Citation check:**\n- **§1 line 30:** \"Skipped, as ruled\" fits hidden tests (decisions/questions/P-003-hidden-tests.md:1). For experiments it cites only the plan's own Build-4 line (docs/projects/P-003.md:70), not a ruling. The ruling that settled Build's lines is the Build gate answer, decisions/questions/P-003-S-009-criteria.md:11, which the case does not cite.\n- **§1 line 31:** \"miss reports\" has no cited line. The handover's line for them is :100, not :94, :107 or :114.\n- **§1, plain words:** the section does lead with what was skipped and what has not run. It never says outright that you are asked to approve the go-live and the graduation together; line 35 only implies it.\n- **§3, form:** at the Launch gate the form puts the lessons for the operating model in this section. The case puts them only in the appendix (line 92).\n- **§4 line 53:** \"(no card unmarked or held over a day)\" overstates the weekly check. The count cannot find a card shown with neither mark (docs/handover/P-003/operating-notes.md:131-133; handover.md:92-93). The case's own §1 line 34 says this.\n- **§5 line 59 (N1):** carried, with what to do. It does not say where the risk stands.\n- **§5 line 60 (N2):** roughly carried. \"a broken copy did report them\" is unclear to a non-expert; the record means a deliberately altered scratch copy, the negative control (reviewer.md:47). It gives no consequence or action.\n- **§5 line 61 (N3, N5):** \"both should be fixed first\" is not what the records say. reviewer.md:103 is an open question about N3 alone, before the first weekly run. For N5, reviewer.md:91 says only that it matters if count.mjs is reused unchanged. The line names no owner and no timing. N5's wording point (\"has left queue/\", operating-notes.md:120) is not carried.\n- **§5 line 62 (N6):** carried, but \"against its rule\" means nothing to the owner. It gives no consequence, action or status.\n- **§5, form:** most lines lack what would happen, what we would do, and where it stands now.\n- **§5, join-up differences not fixed and not carried:**\n  - Build review N5: during a first read still arriving, decision cards are hidden with no line saying so (reviews/S-009/_reviewer-build.md:84). This is close to the plan's \"a card silently missing from the queue\" (docs/projects/P-003.md:151).\n  - Build review N4: the portfolio card sheet still shows a section-5 \"Recommended\" line (_reviewer-build.md:83).\n  - The sheet's \"Recommended The Chief of Staff recommends <word>\" wording (_reviewer-build.md:89; reviews/465/design-reviewer.md:67).\n  - The live desk running different code from the main branch, which the weekly count reads (handover.md:61-62).\n  - Launch review N4 (handover.md:149, reviewer.md:85-87) and N7 (reviewer.md:93) are also unfixed. They are package defects, not join-ups.\n  - Open question 1 is answered in §1 line 32 and the appendix (line 90), which is enough.\n- **Appendix line 91:** the claim that \"the outside-build plan you approved files them with the launch records after this ruling\" is not in decisions/questions/P-003-outside-build-plan.md:1, which says only that the plan is approved as written. \"They do not bear on going live\" cites nothing. Both P-003.md:76 and :85 put the lessons \"at handover\".\n- **Appendix line 92:** the third lesson cites reviewer.md:60, which holds only the old and new first lines. The rule that a record must start \"Ruling: accept\" is at :61.\n- **Appendix line 95:** the cited P-001 Critic line (reviews/P-001/_launch-gate-1-critic.md:20) supports \"only where they help\". It does not support \"the case sits inside a question, read as text\", which cites nothing. _GATE.md names a standard visual for sections 1 to 4, 6 and the appendix, so leaving them all out is a departure from the form. The case gives its reason for it.\n- Every other claim cites a record that supports it.\n\n**Milestones:**\n- **The empty milestone block:** consistent with the brief's statement that the timeline holds no Launch gate run for P-003. I could not run `v3_checks gates` to confirm it.\n- **M4:** its reached date of 2026-11-22 and its sprint, PR #465, match docs/projects/P-003.md:46 and decisions/questions/P-003-preview-acceptance.md:1. The name and \"done when\" read as an achievement. Not a finding.\n- **Build-1, Build-3, Build-4:** skipped by the owner's ruling, through the hidden-tests answer and the Build gate answer (P-003-S-009-criteria.md:11). Not a finding. As noted above, the case cites only the plan line for Build-4.\n- **Build-2 and Build-5:** the case says only \"taken on\". It never says whether they were reached, and cites no evidence for them. The records show both met: built to the frozen spec with its checks passing (_reviewer-build.md:7-9, :24-27), and the views checked as one list (:37-38). This is a gap in the case, not in the work.\n- **Launch-1:** comes with this ruling. Not a finding.\n- **Launch-2 and Launch-3:** backed by the launch review's pass of the handover package (reviewer.md:11). The \"Who does what\" table's Reviewer row is still unsupported (N4, handover.md:149).\n- **Launch-4:** stands in part, by the plan's own line (P-003.md:75, \"set out beside it for after launch\"), as the launch review asked (reviewer.md:34, :101). It is not claimed reached. Not a finding.\n- **Launch-5: finding.** It is not reached: the lessons, due \"at handover\" (P-003.md:76, :85), are not filed. The case gives a reason to proceed without them, but that reason rests on a citation that does not say it (appendix line 91). The graduation itself comes with this ruling.\n\nFiles relied on:\n- /home/user/Service-Desk/questions/P-003-launch-gate.md (the case only)\n- /home/user/Service-Desk/docs/gates/_GATE.md\n- /home/user/Service-Desk/docs/projects/P-003.md\n- /home/user/Service-Desk/docs/handover/P-003/handover.md\n- /home/user/Service-Desk/docs/handover/P-003/operating-notes.md\n- /home/user/Service-Desk/reviews/S-009/reviewer.md\n- /home/user/Service-Desk/reviews/S-009/_reviewer-build.md\n- /home/user/Service-Desk/reviews/465/design-reviewer.md\n- /home/user/Service-Desk/reviews/464/reviewer.md\n- /home/user/Service-Desk/reviews/P-001/_launch-gate-1-critic.md\n- /home/user/Service-Desk/decisions/questions/P-003-hidden-tests.md\n- /home/user/Service-Desk/decisions/questions/P-003-preview-acceptance.md\n- /home/user/Service-Desk/decisions/questions/P-003-outside-build-plan.md\n- /home/user/Service-Desk/decisions/questions/P-003-S-009-criteria.md\n- /home/user/Service-Desk/decisions/questions/P-003-S-014-criteria.md\n- /home/user/Service-Desk/decisions/questions/P-003-launch-lines.md\n- /home/user/Service-Desk/status/P-003.toml\n",
+    "reviews/P-003/_launch-gate-1-critic-r1.md": "*The gate Critic's independent view of the Launch gate's case 1 (P-003), round 1 of 3, 2026-11-22, verbatim. A fresh Critic (role critic-gate), read-only, dispatched by the Chief of Staff, session_01QBwHGLJhqD3tRfLqA4zdvm, on the case inside questions/P-003-launch-gate.md as it stood at that round. Recorded as `orchestrator` (L-0051). The case was corrected after this round and read cold again.*\n\n## The Critic's independent view\n\n**The Critic's recommendation:** proceed — The build review and the launch review both passed with nothing blocking (reviews/S-009/_reviewer-build.md:7, reviews/S-009/reviewer.md:3-5). The owner accepted M4 on the preview by a record whose first line has the right form and names M4 (decisions/questions/P-003-preview-acceptance.md:1-3). The past-records count was reproduced byte for byte and passed a negative control (reviewer.md:38, :47). Nothing found changes the picture. Before the case goes to the owner, though, it needs these corrections:\n- Section 3 claims everything is joined up, but one join is not.\n- One risk misstates the negative control.\n- Several citations point at the wrong line.\n- Section 1 leaves out two of the three things the handover package leads with.\n- Section 3 has nothing showing that Launch-5's lessons were recorded.\n\n**Citation check:**\n- **Section 1, line 30:**\n  - [docs/handover/P-003/handover.md:100] supports only (b), the report of each miss. The feedback route is :107 and the year-end review is :114, and neither is cited.\n  - \"as you ruled\" cites a plan line, docs/projects/P-003.md:75, not the owner's ruling record. The form says \"for later work, cite the owner's ruling record\". Here that is decisions/questions/P-003-launch-lines.md (A) and decisions/P-003/stop-5.md, with the Build gate's answer in decisions/questions/P-003-S-009-criteria.md:11.\n  - The line does answer the launch review's open question 1 (reviewer.md:101): it names Launch-4's \"set out beside it for after launch\".\n- **Section 1, what has not run:** the section leads with what has not run, but it leaves out two of the three things the handover package leads with (handover.md:5):\n  - The hidden tests were skipped by the owner's ruling. That is mentioned only in the appendix.\n  - The weekly count cannot see a card shown with neither mark, so that half of V6 has no check after launch (docs/handover/P-003/operating-notes.md:131-133). This is not in section 1 or in section 5.\n- **Section 3, line 42, \"The parts work together\":** [reviews/S-009/_reviewer-build.md:9] does not say this. It says there are no blockers and the build matches its record; the one-list join is at :37-38. The claim also contradicts the launch review's join-up note: \"The count's record to the desk's value-check reader (J25): not joined (N1)\" (reviewer.md:98). Section 5 carries N1, but section 3 states the opposite without qualification.\n- **Section 3, line 43:** [reviews/S-009/reviewer.md:79] says \"Only 5 were ever judged\". The case's words, \"5 still open at their due time; none held\", are at :81, and \"none held\" is supported by :38.\n- **Section 3, line 44:** the `process.exit(` lesson cites reviews/M3E/_stage-g1-review-r1-verbatim.md:96. That is an earlier item's review, not a record of this phase. It supports the fact, but nothing cited shows it was learned in P-003. Nor does the section cite any record that the lessons were recorded in the operating model's lessons file (see Milestones).\n- **Section 4, line 49:**\n  - The form requires section 4 to cite the handover package's \"Its own monitoring and feedback\" section (handover.md:67-114). It cites :146 instead, the \"Who does what once live\" table.\n  - \"from launch\" is supported by :94, not by :146 or reviewer.md:29.\n  - Section 4 does not say how the fix takes feedback or reviews its own value; those appear only in section 1.\n- **Section 5, line 55, \"a test copy caught one\":** [reviews/S-009/reviewer.md:47] says something different. A scratch copy, with the second figure's due time set to one minute after arrival, \"reports 39 of 39 held\".\n- **Section 5, line 56, \"widen it before the first weekly run\":** :82 does not say this. It is the launch review's open question 3 (reviewer.md:103), put as a question and not decided. The finding's detail is at :83.\n- **Section 5, lines 57-59:** these risks give no \"what would happen\" or \"what we would do\", as the form asks. Line 57 (N6) gives neither.\n- **Section 5, carried items:** N1 (with the join-up note's J25 gap), N2, N3, N6, and the design review's Q1 and Q2 are all carried. Apart from the line 55 and 56 problems above, each is supported.\n- **Section 6, line 65:** [docs/projects/P-003.md:89] is the row on the notification sender's files. The owner's gates, the acceptance of M4 and the live deploy are at :88.\n- **Section 7:** the form asks for \"the project's stop rule and value targets\". The stop rule (docs/projects/P-003.md:113) is missing.\n- **Section 8:**\n  - Line 73: \"on your approval of the deploy\" is not in :72, which says \"by the owner's ruling at the Launch gate\". The deploy approval is :88.\n  - Line 75: \"at $0\" is supported by neither :103 nor :98; it is :96.\n- **Appendix, line 82:** [docs/projects/P-003.md:66] is a blank line. The Build and Launch standard lines are at :67-76. The content is right.\n- **Appendix, line 83:** \"the closed S-008\" cites no record that says it. Neither the outside-build plan's ruling nor _reviewer-build.md:1 names S-008; status/P-003.toml does.\n- **Form:** the case carries none of the standard visuals the form names (for example the six phases with this gate marked, S-024). Sections 1 to 8 come to about 345 counted words, within the 350 limit. The case does not report anything the user representative said. P-003's user is the owner, so the proposal check does not apply.\n\n**Milestones:**\n- **The block:** the milestone block is empty. That matches what `v3_checks gates` prints when the timeline holds no Launch gate run for P-003, so it is not a finding. No standard milestone is claimed reached.\n- **M4:** handled correctly:\n  - It is shown reached on 2026-11-22, in its own phase (Build), with ` · sprints: PR #465` (docs/projects/P-003.md:46).\n  - The acceptance record's first line is \"Ruling: accept M4 (A)\" and its third is \"Milestone: M4\".\n  - Its name and \"done when\" read as an achievement, not a task, and its why is plain.\n  - P-003 has no project milestone of its own in Launch, so there is nothing else to find.\n- **Launch-1 to Launch-5:**\n  - Launch-1 (the go-live) and Launch-5 (the graduation) are what this ruling decides.\n  - Launch-2 and Launch-3 are met by the handover package and operating notes, which the launch review passed (reviewer.md:11-26).\n  - Launch-4 is only partly met: the count is shown working, while the report of each miss, the feedback route and the year-end review are set out for after launch. Section 1 says why the owner is asked to proceed on that basis, so this is not a finding.\n- **Finding, Launch-5:** its why requires \"the lessons for the operating model are recorded at handover\" in the operating model's lessons file (docs/projects/P-003.md:76, :85; handover.md:146). The launch review says they are not on the branch (reviewer.md:104, open question 4). Section 3 lists three lessons but cites no record that they were recorded, and the case does not say why the owner is asked to proceed without that.\n\n---\n\nI wrote no files. The case is in /home/user/Service-Desk/questions/P-003-launch-gate.md, lines 26 to 89. The records I checked it against are:\n- /home/user/Service-Desk/docs/projects/P-003.md\n- /home/user/Service-Desk/reviews/S-009/reviewer.md\n- /home/user/Service-Desk/reviews/S-009/_reviewer-build.md\n- /home/user/Service-Desk/reviews/465/design-reviewer.md\n- /home/user/Service-Desk/reviews/M3E/_stage-g1-review-r1-verbatim.md\n- /home/user/Service-Desk/docs/handover/P-003/handover.md\n- /home/user/Service-Desk/docs/handover/P-003/operating-notes.md\n- /home/user/Service-Desk/decisions/questions/P-003-preview-acceptance.md\n- /home/user/Service-Desk/decisions/questions/P-003-outside-build-plan.md\n- /home/user/Service-Desk/decisions/questions/P-003-launch-lines.md\n- /home/user/Service-Desk/decisions/questions/P-003-build-lines-critic.md\n- /home/user/Service-Desk/decisions/questions/P-003-S-009-criteria.md\n- /home/user/Service-Desk/decisions/P-003/stop-5.md\n- /home/user/Service-Desk/status/P-003.toml\n",
+    "reviews/P-003/_launch-gate-1-critic-r2.md": "*The gate Critic's independent view of the Launch gate's case 1 (P-003), round 2 of 3, 2026-11-22, verbatim. A fresh Critic (role critic-gate), read-only, dispatched by the Chief of Staff, session_01QBwHGLJhqD3tRfLqA4zdvm, on the case inside questions/P-003-launch-gate.md as it stood at that round. Recorded as `orchestrator` (L-0051). The case was corrected after this round and read cold again.*\n\n## The Critic's independent view\n\n**The Critic's recommendation:** proceed. Both reviews passed: the build review (reviews/S-009/_reviewer-build.md:7) and the launch review (reviews/S-009/reviewer.md:3, :5, \"nothing blocking\"). The owner accepted the preview (decisions/questions/P-003-preview-acceptance.md:1). The fix can be rolled back (docs/handover/P-003/operating-notes.md:137-143). Nothing in the records makes going live wrong under the stop rule or V6 (docs/projects/P-003.md:107, :113). The owner should still not rule on this case as written. It fails to cite support for two claims, it leaves out the launch review's open question 1, and it changes when Launch-5's lessons are recorded without any record behind the change. Those points, listed below, should be fixed first. Two things should also be set before the owner merges: the merge must be done with a merge commit (reviews/S-009/reviewer.md:69), and the owner should know that the desk will show an unexplained note about V6 every week after launch (N1).\n\n**Citation check:**\n- §1 line 30, \"which start at launch\". The year-end review does not start at launch. The cited line says \"it is due only after 2026-12-31\" (docs/handover/P-003/handover.md:114).\n- §1 line 30, \"as you ruled\", cited to decisions/P-003/stop-5.md:3. That ruling moves the work \"out to the plan and the Launch gate\". It does not say that (b) to (d) may stay not running at the gate. The launch review says the ruling that excuses them is Launch-4's \"set out beside it for after launch\" (docs/projects/P-003.md:75). It says \"the gate case should name it\" (reviews/S-009/reviewer.md:34) and asks the same in open question 1 (:101). The case never names it, and §5 does not carry open question 1 as the brief requires.\n- §1, leading with what failed, was skipped or has not run. The section does not mention the one failing check, `record_checks merges` (reviews/S-009/reviewer.md:5, :68). The reviewer judged it a local artefact, but only on condition that the owner merges with a merge commit, not a squash or rebase (:69). That condition is a risk the owner controls, and the case leaves it out. Section 1 also leaves out three things that are skipped or not done: the weekly runs (\"Weekly runs: none yet\", handover.md:94), the Launch-5 lessons (reviews/S-009/reviewer.md:104), and Build-4, which is skipped.\n- §1 line 34. Supported.\n- §2 line 38, \"unread recommendations\". The cited record (docs/projects/P-003.md:34) says the desk never read the notes and never showed their recommendation. \"Unread\" can be taken to mean the owner did not read them. \"Not shown on the card\" is what the record says.\n- §3 line 46. The cited records report the three points as review observations. None of them calls them \"lessons for the operating model\" (reviews/464/reviewer.md:32; reviews/S-009/reviewer.md:7, :60). Calling them that is the case's own claim. \"a check misreads `process.exit(`\" and \"acceptance records start 'Ruling: accept'\" are also not plain for the owner.\n- §3 line 47, \"They go to the model's lessons file after your ruling\", cited to reviews/S-009/reviewer.md:104. That line is a question (\"Are they due at the gate?\"), not a record that they go after the ruling. The plan says the lessons \"are recorded at handover\" (docs/projects/P-003.md:76, :85). No record supports this claim.\n- §4. The form asks this section to cite the launch review, reviews/S-009/reviewer.md, and it cites none. Line 52 cites a section heading (handover.md:67) and the weekly-runs line (:94). The reports, feedback and review card are at :96-114. \"reviews V6 after 31 December\" is also wrong: the record has the Chief of Staff file a review card that puts V6's result to the owner (handover.md:110-111). The owner does the reviewing.\n- §5 line 57. Supported by reviews/S-009/reviewer.md:73. It leaves out half of N1: the desk ignores every weekly V6 line, not just this first record (:76).\n- §5 line 58. Supported (:78-79, :47), but \"a one-minute-day copy held all\" is not plain for the owner, and the line has no \"what we would do\".\n- §5 line 59. Supported (:83, :103). It has no \"what we would do\".\n- §5 line 60, \"later ones will\". This promise has no record. N6 says only that the landing rule was not followed (reviews/S-009/reviewer.md:92). \"Its record did not land alone\" will also not be clear to the owner.\n- §5, what is not carried. Open question 1 (reviews/S-009/reviewer.md:101) is missing, as above. N5 is also missing. N5 says count.mjs, reused unchanged for the weekly runs, would miss some cards. That \"does matter if count.mjs is reused weekly\" (:90-91), and it bears directly on the plan in §4.\n- §5 lines 61-63. Supported (handover.md:57, :59, :124; reviews/465/design-reviewer.md:78, :82).\n- §6, §7, §8. Every claim is supported (docs/projects/P-003.md:72, :76, :88, :96, :98, :103, :107, :111, :113).\n- Appendix line 86 cites only docs/projects/P-003.md:67. The ten lines it summarises are :67-76.\n- Plain words, across the whole case. \"V6\" is used from §4 on and never explained. Phrases such as \"One join is open\", \"The desk will note it knows no target V6\" and \"Its record did not land alone\" are too short for a smart non-expert to follow.\n- Form. The form lists standard visuals for sections 1 to 4 and 6 (docs/gates/_GATE.md:4, :9, :12, :15, :21), and the case has none. The case does not say why they are left out.\n\n**Milestones:**\n- The milestone block is empty because the timeline holds no Launch gate run. That is consistent with the brief.\n- M4: claimed reached on 2026-11-22, with sprint PR #465. Supported (docs/projects/P-003.md:46; decisions/questions/P-003-preview-acceptance.md:1, :20). No finding.\n- Build-1, Build-3 and Build-4: skipped, each with its reason (docs/projects/P-003.md:67-70). The owner ruled Build-1 and Build-3 with the Build gate (decisions/questions/P-003-hidden-tests.md:1). That gate was the S-009 criteria answer (decisions/questions/P-003-S-009-criteria.md:11). No finding. Build-2 and Build-5 have supporting records (reviews/S-009/_reviewer-build.md:7, :38).\n- The case claims no standard milestone reached, so none is wrongly claimed.\n- Launch-1 and Launch-5: these are the go-live and the graduation this ruling decides.\n- Launch-5: finding. Its line says the lessons for the operating model are recorded at handover (docs/projects/P-003.md:76). They are not recorded (reviews/S-009/reviewer.md:104). The case moves them to \"after your ruling\" without any record. It never says the owner is being asked to proceed without this part of the milestone, or why.\n- Launch-4: finding. Only its first part is met: the count's one run on past records. The feedback route and the year-end card are only set out. The launch review (reviews/S-009/reviewer.md:32-34, :101) and the build-lines Critic (decisions/questions/P-003-build-lines-critic.md:58, \"a matter for the gate's case\") both asked the case to say this. The case does not state Launch-4's standing and does not name the ruling that excuses the rest.\n- Launch-2 and Launch-3 have supporting records (handover.md:140-149; reviews/S-009/reviewer.md:11-26). The case does not list them, but it claims nothing about them either, so there is no finding.\n- No milestone named in the case reads as an action or a task.\n",
+    "decisions/questions/P-003-launch-gate.md": "Ruling: A — proceed: the card fix goes live on the owner's approval of the deploy, and passes to the desk's own running with the Chief of Staff's weekly check\nProxy: done at the owner's request (the owner answered the Chief of Staff in session session_01QBwHGLJhqD3tRfLqA4zdvm on 2026-11-23, in chat; the words are quoted verbatim below)\nMilestone: Launch-1, M4\n\nQuestion: questions/P-003-launch-gate.md (filed in #470, removed here)\n\nQuestion, as put: \"do you approve putting the card fix on the live desk, and passing it to the desk's own running?\" The case and the gate Critic's round-3 view sat inside the question file (#470, main 24664c2).\n\nOptions, as put (in the question file, and summed up in the session):\n- A. Proceed: the fix goes live on your approval of the deploy, and passes to the desk's own running with the Chief of Staff's weekly check; the four risks are carried as written; the count's watched code and script are fixed before its first weekly run, and the lessons are filed straight after your ruling.\n- B. Proceed as A, and also file the design reviewer's two optional points (Home's new lines' red cross, and naming their project) as later work.\n- C. Hold: name what must change first; the case is rewritten as the gate's second case.\n- D. Kill: the fix stays on the preview only and is rolled back there.\nRecommendation, as put: A.\n\nHow it was answered: in the Chief of Staff's session (session_01QBwHGLJhqD3tRfLqA4zdvm), on 2026-11-23 at about 15:11 UTC, after #470 had filed the question (merged by the asks-merge job at about 22:54 UTC on 2026-11-22). The owner asked \"Okay so what do I need to do?\"; the Chief of Staff summed up the question, recommended A, described B to D, said going live can be undone, and offered to put the question as a tap-to-answer prompt. The owner replied in chat, choosing A.\n\n## The owner's words, verbatim\n\"Yes A\"\n\n## How it is to be carried out\n- Launch-1 is ruled: the card fix goes live. The live deploy runs from main on the owner's separate approval (L-0004; the outside-build plan's step 17). Rollback: redeploy the previous production deployment, then revert the M4 merge (docs/handover/P-003/operating-notes.md, \"Rolling back\").\n- Launch-5 is ruled: the fix passes to the desk's own running, with the Chief of Staff's weekly V6 count from the week it goes live.\n- The ledger entry L-0058 and an improvement-register row land with this record (the plan's pull request 8). The lessons for the operating model are filed in the operating model's repository next (the plan's pull request 9).\n- Before the first weekly count: widen its watched code to src/lib/ (reviews/S-009/reviewer.md, N3) and fix count.mjs for weekly reuse (N5).\n- The design reviewer's two optional points (reviews/465/design-reviewer.md, Q1 and Q2) are not filed as later work by this answer.\n"
+   },
+   "commits": [
+    {
+     "sha": "82997f1b55237b6d671d4c51cd1f1e43769ae824",
+     "node_id": "C_kwDOU1zG7toAKDgyOTk3ZjFiNTUyMzdiNmQ2NzFkNGM1MWNkMWYxZTQzNzY5YWU4MjQ",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-11-22T22:51:42Z"
+      },
+      "committer": {
+       "name": "Claude",
+       "email": "noreply@anthropic.com",
+       "date": "2026-11-22T22:58:40Z"
+      },
+      "message": "P-003: the gate Critic's three cold reads of the Launch gate's case 1, verbatim\n\nAgent-Session: session_01QBwHGLJhqD3tRfLqA4zdvm",
+      "tree": {
+       "sha": "7fcef22fdbc20460e6debeb46f710cfc136a917e",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/7fcef22fdbc20460e6debeb46f710cfc136a917e"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/82997f1b55237b6d671d4c51cd1f1e43769ae824",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQDQbgXXx\nu7aWfEVVyFTbRmG+wZG3f8oEdtxp/gHnjpi1Y3Wa2ONsOFcNDf8zjbLvRwE3QhBt1Ok+avLixCIw\n/wo=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 7fcef22fdbc20460e6debeb46f710cfc136a917e\nparent 24664c2d70bf10b97af98f0141b4e17ae9e7c705\nauthor orchestrator <orchestrator@agents.invalid> 1795387902 +0000\ncommitter Claude <noreply@anthropic.com> 1795388320 +0000\n\nP-003: the gate Critic's three cold reads of the Launch gate's case 1, verbatim\n\nAgent-Session: session_01QBwHGLJhqD3tRfLqA4zdvm\n",
+       "verified_at": "2026-11-22T22:58:56Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/82997f1b55237b6d671d4c51cd1f1e43769ae824",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/82997f1b55237b6d671d4c51cd1f1e43769ae824",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/82997f1b55237b6d671d4c51cd1f1e43769ae824/comments",
+     "author": null,
+     "committer": {
+      "login": "claude",
+      "id": 81847,
+      "node_id": "MDQ6VXNlcjgxODQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/claude",
+      "html_url": "https://github.com/claude",
+      "followers_url": "https://api.github.com/users/claude/followers",
+      "following_url": "https://api.github.com/users/claude/following{/other_user}",
+      "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+      "organizations_url": "https://api.github.com/users/claude/orgs",
+      "repos_url": "https://api.github.com/users/claude/repos",
+      "events_url": "https://api.github.com/users/claude/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/claude/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "24664c2d70bf10b97af98f0141b4e17ae9e7c705",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/24664c2d70bf10b97af98f0141b4e17ae9e7c705",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/24664c2d70bf10b97af98f0141b4e17ae9e7c705"
+      }
+     ],
+     "files": [
+      {
+       "sha": "482e43800b6a065bcfdae888deb94b1534efc786",
+       "filename": "reviews/P-003/_launch-gate-1-critic-r1.md",
+       "status": "added",
+       "additions": 69,
+       "deletions": 0,
+       "changes": 69,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/82997f1b55237b6d671d4c51cd1f1e43769ae824/reviews%2FP-003%2F_launch-gate-1-critic-r1.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/82997f1b55237b6d671d4c51cd1f1e43769ae824/reviews%2FP-003%2F_launch-gate-1-critic-r1.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2FP-003%2F_launch-gate-1-critic-r1.md?ref=82997f1b55237b6d671d4c51cd1f1e43769ae824"
+      },
+      {
+       "sha": "24f2574f026e7239d1e81dd3666f3a5e5b2e62af",
+       "filename": "reviews/P-003/_launch-gate-1-critic-r2.md",
+       "status": "added",
+       "additions": 36,
+       "deletions": 0,
+       "changes": 36,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/82997f1b55237b6d671d4c51cd1f1e43769ae824/reviews%2FP-003%2F_launch-gate-1-critic-r2.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/82997f1b55237b6d671d4c51cd1f1e43769ae824/reviews%2FP-003%2F_launch-gate-1-critic-r2.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2FP-003%2F_launch-gate-1-critic-r2.md?ref=82997f1b55237b6d671d4c51cd1f1e43769ae824"
+      },
+      {
+       "sha": "66dced53ce0d7e9fbb115a89866046f186dc20e0",
+       "filename": "reviews/P-003/_launch-gate-1-critic.md",
+       "status": "added",
+       "additions": 61,
+       "deletions": 0,
+       "changes": 61,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/82997f1b55237b6d671d4c51cd1f1e43769ae824/reviews%2FP-003%2F_launch-gate-1-critic.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/82997f1b55237b6d671d4c51cd1f1e43769ae824/reviews%2FP-003%2F_launch-gate-1-critic.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2FP-003%2F_launch-gate-1-critic.md?ref=82997f1b55237b6d671d4c51cd1f1e43769ae824"
+      }
+     ]
+    },
+    {
+     "sha": "ed6e76e1203be4ac9a5fb2de189bcafc44029db8",
+     "node_id": "C_kwDOU1zG7toAKGVkNmU3NmUxMjAzYmU0YWM5YTVmYjJkZTE4OWJjYWZjNDQwMjlkYjg",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-23T15:11:52Z"
+      },
+      "committer": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-23T15:11:52Z"
+      },
+      "message": "P-003: your Launch gate answer, verbatim: Yes A; the question file removed\n\nAgent-Session: session_01QBwHGLJhqD3tRfLqA4zdvm",
+      "tree": {
+       "sha": "cdf7abab14caf8815e3d514ff9381aa0b353e517",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/cdf7abab14caf8815e3d514ff9381aa0b353e517"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/ed6e76e1203be4ac9a5fb2de189bcafc44029db8",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQMpA7iii\nsPwBqp1QHUSprnqhy1E25O0STZKdmEHB+jH8Kso5fhWkvsPzTdyWDRPvZ8h7dyC5xRnScIHC0Lw1\nNQ8=\n-----END SSH SIGNATURE-----",
+       "payload": "tree cdf7abab14caf8815e3d514ff9381aa0b353e517\nparent deb9070b9544c9573bff429296ce708c4159b254\nauthor chief-of-staff <chief-of-staff@agents.invalid> 1795446712 +0000\ncommitter chief-of-staff <chief-of-staff@agents.invalid> 1795446712 +0000\n\nP-003: your Launch gate answer, verbatim: Yes A; the question file removed\n\nAgent-Session: session_01QBwHGLJhqD3tRfLqA4zdvm\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/ed6e76e1203be4ac9a5fb2de189bcafc44029db8",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/ed6e76e1203be4ac9a5fb2de189bcafc44029db8",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/ed6e76e1203be4ac9a5fb2de189bcafc44029db8/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "deb9070b9544c9573bff429296ce708c4159b254",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/deb9070b9544c9573bff429296ce708c4159b254",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/deb9070b9544c9573bff429296ce708c4159b254"
+      }
+     ],
+     "files": [
+      {
+       "sha": "052fc4efb755648d79fed8b1f0addc86f2332029",
+       "filename": "decisions/questions/P-003-launch-gate.md",
+       "status": "added",
+       "additions": 26,
+       "deletions": 0,
+       "changes": 26,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/ed6e76e1203be4ac9a5fb2de189bcafc44029db8/decisions%2Fquestions%2FP-003-launch-gate.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/ed6e76e1203be4ac9a5fb2de189bcafc44029db8/decisions%2Fquestions%2FP-003-launch-gate.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/decisions%2Fquestions%2FP-003-launch-gate.md?ref=ed6e76e1203be4ac9a5fb2de189bcafc44029db8"
+      },
+      {
+       "sha": "96932d13199cd5cd6a7fba9bfcfc7384313ed322",
+       "filename": "questions/P-003-launch-gate.md",
+       "status": "removed",
+       "additions": 0,
+       "deletions": 163,
+       "changes": 163,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/deb9070b9544c9573bff429296ce708c4159b254/questions%2FP-003-launch-gate.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/deb9070b9544c9573bff429296ce708c4159b254/questions%2FP-003-launch-gate.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/questions%2FP-003-launch-gate.md?ref=deb9070b9544c9573bff429296ce708c4159b254"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "expect": [
+  {
+   "match": {
+    "source_path": "reviews/P-003/_launch-gate-1-critic.md"
+   },
+   "count": 1,
+   "why": "line 267 (vi): a view holds no Verdict line, so `unknown`; reviews/P-003/_launch-gate-1-critic.md has `rolls_into` null, its own row (no name joins a view to an answer record)",
+   "fields": {
+    "kind": "review",
+    "state": "unknown",
+    "rolls_into": null,
+    "who": {
+     "role": "critic"
+    }
+   }
+  },
+  {
+   "match": {
+    "source_path": "reviews/P-003/_launch-gate-1-critic-r1.md"
+   },
+   "count": 0,
+   "why": "line 267 (vi): an earlier round is in its Records, no event of its own"
+  },
+  {
+   "match": {
+    "source_path": "reviews/P-003/_launch-gate-1-critic-r2.md"
+   },
+   "count": 0,
+   "why": "line 267 (vi)"
+  },
+  {
+   "match": {
+    "source_path": "decisions/questions/P-003-launch-gate.md"
+   },
+   "count": 1,
+   "why": "J1 (xii): an answer record named `<item>-<gate>-gate.md` is a gate event; \"Who decided\" (c): Yours whatever its line 2 holds (it carries the Proxy: mark); writer its adding commit's (ed6e76e1, chief-of-staff)",
+   "fields": {
+    "kind": "gate",
+    "who": "@owner",
+    "on_behalf_of": null,
+    "writer": "agent chief-of-staff"
+   }
+  }
+ ]
+}

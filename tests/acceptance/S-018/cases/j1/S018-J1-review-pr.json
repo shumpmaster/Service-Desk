@@ -1,0 +1,395 @@
+{
+ "case": "S018-J1-review-pr",
+ "kind": "read",
+ "now": "2026-12-03T18:00:00Z",
+ "about": "Pull-request verdict files: reviews/469/reviewer.md (verdict on line 3), reviews/63/reviewer.md (verdict on line 101), and reviews/447/ with a `_`-prefixed earlier round.",
+ "spec": [
+  "J1 review source, line 267",
+  "J1 test, line 418"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "reviews/469/reviewer.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/02c4c84e20c00230d9a97d0f575b53fcf52a9a75",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "reviews/63/reviewer.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/e4ca1d0fc691e577e2b006a256554af2b0f3eb44",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "reviews/447/_reviewer-round1-verbatim.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/5277670eaeea9b0759eb92aaea99043fda2324f5",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/dede4ce0098da965e6023bd8bac4b4efe5b4261d",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "reviews/447/reviewer.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  }
+ ],
+ "projects": [
+  {
+   "project": "shumpmaster/Service-Desk",
+   "main": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+   "files": {
+    "reviews/469/reviewer.md": "*The Reviewer's stage-6 launch review, copied verbatim from reviews/S-009/reviewer.md for PR #469, where CI looks (the outside-build plan's step 11 practice). Recorded by the Chief of Staff, session_01QBwHGKtgD8HDSTUVrwvdSi.*\n\nVerdict: PASS\n\nThe launch review of the card fix passes. I found nothing blocking. The cited count reproduces byte for byte, all 1,583 tests pass, and every governance check passes except `record_checks merges`, which I agree is a local artefact (item 5). There are seven non-blocking findings. Four of them should be carried into the Launch gate's case as risks or fixed before it: N1, N2, N3 and N6. No pull request is open for this branch yet, so the rule that a PR body opens with \"What this means for you\" has nothing to judge. Whoever opens it must follow AGENTS.md §4: that heading and paragraph, then `Milestone:`, `## Context`, `## Why` and `## Tasks`.\n\n**What I reviewed and what I used.** I worked at HEAD 642e8ba8. While I was reviewing, the branch moved to 1866199c (21:09:54Z). That commit adds one line to the session-lines file and nothing else, and I ran the checks and tests at 1866199c. The checklist file docs/archive/OPERATING_MODEL_v2.5.1.md is not in Service-Desk, and the ledger has no L-0112; reviews/341, /346, /429, /464 and /465 hit the same gap. I used /home/user/Personal-Org-Operating-Model/docs/archive/OPERATING_MODEL_v2.5.1.md:857-876 (\"Reviewer brief\", items 1-7), together with the reviewer charter, AGENTS.md §1, §4 and §5, and your brief. I did not see the Builder's summary. Scratch outputs are in /tmp/claude-0/-home-user/7e2f5734-2e20-5f7e-b673-48b25a876048/scratchpad/reviewer/. I wrote no repository files.\n\n## Evidence per item\n\n**1. The handover package (/home/user/Service-Desk/docs/handover/P-003/handover.md): PASS.**\n- **Form:**\n  - It opens, after the title, with `## What this means for you` and one plain paragraph (:3-5) of 146 words, within the 15-150 the form allows. The paragraph has no paths, code or ids.\n  - It leads with what was skipped or has not run: the hidden tests, the parts that start at launch, and the half of V6 the count cannot see.\n  - It covers what changes for the owner and says nothing is irreversible.\n  - Every section of /home/user/Service-Desk/docs/handover/_TEMPLATE.md is present, in order, plus a \"Who does what\" table at the end.\n- **Claims checked against the records they cite:** all support what is claimed, except N4.\n  - The S-014 title, mechanism, risks, AC14, AC19, and open questions 1 and 4.\n  - Plan §6 lines 103, 107, 109 and 111, and §4.\n  - The design review's Q1 and Q2 (reviews/465/design-reviewer.md:78,82), and that the owner's acceptance did not file them as later work (decisions/questions/P-003-preview-acceptance.md, last bullet).\n  - The named sections of service-desk.md (:42) and desk-operations.md (:210, :296).\n  - The V6 quote (handover :134) is byte-equal to docs/projects/P-003.md:103.\n  - The V6 line's fields as quoted at :79-82.\n  - Main at 3a6613a, committed 2026-11-22T20:32:08Z.\n  - The first card arriving 2026-10-01T02:22Z (Q-003-failure-1).\n- **The operating notes against AC18:** /home/user/Service-Desk/docs/handover/P-003/operating-notes.md opens with the paragraph and covers all six of AC18's bullets (:15-143). Exceptions are N3 and N5.\n\n**2. \"Its own monitoring and feedback\" (handover :67-114): PASS, by the owner's plan ruling.**\n- **(a) The weekly count is shown running.** The past-records run is the record that shows it: the V6 line in intake/value-checks.jsonl, with intake/v6/. I reproduced it (item 3). The monitoring reads main's records, not the preview, which is right under decisions/P-003/stop-5.md (\"move my weekly value check, my reports and the end-of-year card out to the plan and the Launch gate\").\n- **(b) Report of each miss, (c) feedback route, (d) review card after 2026-12-31: not running, and the package says so plainly** (\"Has not run\", :100, :107, :114, each with its reason).\n  - Read literally, my charter fails a launch review when a named part is not running.\n  - I do not fail it, because the owner ruled Launch-4 with the plan (docs/projects/P-003.md:75): the count is \"shown working ... by its one run on past records, with the feedback route and the end-of-year card set out beside it for after launch\".\n  - (b) cannot run without a miss, and its record is the count's own line.\n  - P-001's launch Critic treated parts in this position as counting \"only by your waiver\" (reviews/P-001/_launch-gate-1-critic.md:26). This package does not cite Launch-4's \"set out beside it for after launch\" as the ruling that excuses (b) to (d). It cites only plan §6. That is non-blocking, but the gate case should name it.\n- **(a)'s record does not join the desk:** see N1.\n\n**3. The cited count: PASS.**\n- **Re-run:** `node intake/v6/count.mjs 3a6613a 2026-11-22T21:02:52Z` took 14 s, exited 0, and its output is byte-identical (`cmp`) to intake/v6/2026-11-22-past-records.json: 39 cards, v6Misses 0, secondReported 0, failed reads 0.\n- **Independent checks:**\n  - **Card selection:** I listed queue/ in every one of main's 937 first-parent trees. That gives exactly 39 `dor-fail`/`stop`/`failure` files and no other names besides README.md and the ci-hold card.\n  - **Arrivals:** the first first-parent tree holding each card matches the script's arrival for all 39.\n  - **Watched commits:** a diff-tree of each commit against its first parent, over queue/, dispatch-log/, src/lib/model.js and `decisions/*/*-notes.md`, gives the same 472 commits as count.mjs:31.\n  - **Main-line committer times** are monotonic, so `currentAt`'s early `break` (count.mjs:33) matches \"latest commit at or before\".\n  - **Reading a past commit without a worktree:** openCheckout reads HEAD only through `rev-parse --verify HEAD^{commit}` (src/notify/checkout.mjs:32), and collect.mjs reads no HEAD itself, so swapping in the commit's sha equals the detached-worktree recipe.\n  - **The README's two spot moments:** at 2026-11-12T06:00Z, ff87ad8 gives P-003-failure-15 `held`; at 2026-11-04T21:00Z, 6f8a490 gives P-003-dor-fail-2 and P-004-dor-fail-1 `held`.\n  - **The code used:** the last src/lib/ change on main is the M4 merge 2783b48, and src/ is unchanged on the branch, so M4's code at every moment is right for this run.\n  - **Negative control:** with the second figure's due time set to one minute after arrival instead of a day, a scratch copy reports 39 of 39 held. The count can report a hold.\n- **Semantics:**\n  - Raise time is the rule's `raised` at the arrival commit and moment.\n  - Due times are raise time or arrival, plus 24 hours.\n  - Check moments are the due time, then each later watched commit up to the end moment.\n  - The count stops at the first current commit without the card file.\n  - Moments before arrival are skipped (count.mjs:67). That is equivalent to J6, because the rule gives `not listed` there, and the arrival commit is itself a moment.\n- **The V6 line against J25 (specs/S-001.md:17568-17613):** exact keys; `time` ends in Z; `from` 2026-09-30 is the first arrival's date in America/Chicago, and `to` is 2026-11-22; `figure` is 47 characters with no \" · \"; `value` is null with state `not measured`, which is allowed; `source` is paths; `session` matches the session lines.\n- **Caveats:** see N2 and N5.\n\n**4. The rest of the diff: PASS.**\n- **The M4 line** (docs/projects/P-003.md:46): only ` · sprints: PR #465 · reached: 2026-11-22` is added, in the right place. The Critic's round 5 passed it (reviews/P-003-m4-line/_critic-r5-verbatim.md), and commit c38747a1 carries `Owner-Ruling: decisions/questions/P-003-preview-acceptance.md`.\n- **The acceptance record's first line:** the change is to its form only, not to the owner's ruling.\n  - Old: `Ruling: A — accept the card fix on the preview; …`. New: `Ruling: accept M4 (A) — the card fix on the preview; …`.\n  - It keeps the letter, keeps the owner's verbatim \"Accept (Recommended)\" and the whole body, and now matches `ACCEPT_FIRST_RE = r\"^Ruling: accept\\b\"` (governance/checks/v3_checks.py:2493) and names M4 (:2524-2525), as decisions/questions/P-001-m3b-accept.md:1 does.\n  - Small staleness: the Critic's round 5 quotes the old line 1, because the change (e54af3dc) came after it.\n- **The session lines** (sessions/chief-of-staff/session_01QBwHGKtgD8HDSTUVrwvdSi.jsonl): a start line and the Critic and Builder helper lines; the Builder line landed in 1866199c.\n- **Commit identities and trailers** follow the Service-Desk CLAUDE.md. The Builder's commit 0f9c4bd4 carries `Spec: S-014` and is merged `--no-ff` by 642e8ba8.\n\n**5. Checks and tests.**\n- `npm --prefix src test`: 1,583 pass, 0 fail.\n- `bash governance/checks/check_all.sh . origin/main`: every check passes except `record_checks merges`. It flags 2c6e46bd (reviews/P-003-m4-line/*) and 642e8ba8 (the handover merge) as orchestrator first-parent commits outside status/, dispatch-log/ and queue/.\n  - **I agree this is a local artefact.** On a pull_request, .github/workflows/governance.yml:91-107 runs on GitHub's merge ref. Its one first-parent commit is that merge, not an orchestrator commit, so these commits sit under its second parent and are not judged. They also stay off main's first-parent line if the owner merges with a merge commit, which a squash or rebase merge would not.\n\n## Findings (all non-blocking)\n\n- **N1. The desk will flag the V6 line as an unknown target, and the package does not say so.**\n  - The desk reads targets only from docs/PROJECT.md section 6 (src/lib/j11.js:9; src/public/sandbox.js:1539-1543), which holds V1 to V5. V6 lives in docs/projects/P-003.md.\n  - Reproducing case: readValueChecks on the branch's intake/value-checks.jsonl, with Service-Desk's targets V1 to V5, gives the note `value checks line 1: Service-Desk's section 6 has no target V6` and no check.\n  - So once this merges, and with every weekly V6 line after, the owner's desk shows an unexplained notes line, and the record that shows the monitoring running is ignored by the desk.\n  - The plan asks for exactly this record, so this is a join gap, not the Builder's error. It belongs in \"What to watch\" and in the gate case as a risk.\n- **N2. \"0 of 39\" overstates what the run exercised.**\n  - With states tallied per card, 34 of the 39 cards were `not listed` (answered within hours) at every one of their check moments. Only 5 were ever judged: P-001-dor-fail-1, P-001-dor-fail-2, P-004-dor-fail-1, P-005-stop-5 and P-005-stop-6.\n  - For example, Q-002-stop-1 arrived 12:29Z on 2026-10-01, and its answer was already on main (09:38 CDT).\n  - The figure is true by definition, and the README and handover :90 honestly say 0 was expected. But \"found none held too long\" (handover :5) would read truer as \"5 still open at their due time; none held\".\n- **N3. Build review N3 is still open and not carried as a risk.**\n  - The operating notes' check moments name only src/lib/model.js (operating-notes.md:108). J6 says \"the rule's code in src/lib/\" (specs/S-014.md J6), and the rule imports about ten other src/lib modules (src/lib/model.js:5-23).\n  - It has no effect on this run, but a weekly run after a change to another src/lib file would miss that moment.\n- **N4. The handover's \"Who does what\" Reviewer row (:149) is not fully supported.**\n  - It says the Reviewer \"and the design reviewer\" review \"this package\", citing governance/risk-paths.toml.\n  - risk-paths requires nothing for docs/** (R0 = []), and the acceptance record names only the Reviewer at stage 6. Plan §4 gives the design reviewer the build's review only.\n- **N5. Two imprecisions about reusing the count weekly.**\n  - **Wording:** operating-notes.md:120 says an answered card \"has left queue/\". Card files stay in queue/; the card leaves the open set (src/lib/model.js:141-147). The result is the same.\n  - **count.mjs as a weekly script:** it fixes the raise time at arrival, so a card whose entry landed after its file would get no V6 check (count.mjs:84-85). Its file pattern takes one-letter item prefixes only (:51), and it always uses the working tree's code (:3).\n  - None of this affected this run: every card had a raise time at arrival, and all 39 names matched. It does matter if count.mjs is reused weekly after M4 without change. The README presents it as this run's script, which is fair.\n- **N6. J25's landing rule is not followed.** The rule says a value-check line lands \"in a pull request in its lane ... changing only this file\" (specs/S-001.md, J25, \"Who writes it, and how it lands\"). Here commit 7bcd7c4d also adds intake/v6/*, and the pull request will carry the handover, the decision record and other files.\n- **N7. The monitoring section has no pointer to how the owner raises new work.** The template asks for it (_TEMPLATE.md:11). The desk's own package covers it (docs/handover/service-desk.md:114-117), and the P-003 package says it sits beside that package, but its monitoring section does not point there.\n\n## Join-up note\nThe build's join-up review is reviews/S-009/_reviewer-build.md (reviewer.md PASS, N1-N5). For stage 6, two joins:\n- **The rule (D1) to the Chief of Staff's count (J6):** joined. I reproduced the run, checked its inputs independently and ran a negative control.\n- **The count's record to the desk's value-check reader (J25):** not joined (N1). Rated non-blocking, to be carried into the Launch gate's case as a risk.\n\n## Open questions\n1. Should the gate case say explicitly that (b) to (d) count as not running by Launch-4's \"set out beside it for after launch\" (plan :75), as P-001's did by waiver?\n2. Should V6 lines go somewhere the desk reads, or should the desk read the targets in plan documents? Or should the owner be told to expect the \"has no target V6\" note?\n3. Should the operating notes widen J6's watched code to src/lib/ (and src/notify/collect.mjs, whose reader the count uses) before the first weekly run?\n4. Launch-5's lessons for the operating model \"at handover\" are not on this branch. Are they due at the gate?\n5. Should the reviewer instructions stop pointing at docs/archive/OPERATING_MODEL_v2.5.1.md and L-0112, which Service-Desk does not hold?\n",
+    "reviews/63/reviewer.md": "Recorded for PR #63. This review was run on PR #62, which held the same commit (633bb56) before it was replaced by #63.\n\nReview of Service-Desk PR #62 (branch build/chief-of-staff/adopt-s022, HEAD 633bb569771bad18a233b5c1611d883cf7ae4764, worktree /home/user/sd-s022). It adopts operating-model S-022. I changed nothing. The only new files are an extracted copy of the model file in my scratchpad and an ignored `governance/checks/__pycache__/`, which Python wrote when the checks ran.\n\nEvery check you asked for passes.\n\n**1. The file is byte-identical to the model's tools/digest.py at d0dfdf9**\n```\n$ git -C /home/user/Personal-Org-Operating-Model show d0dfdf9:tools/digest.py > <scratch>/om_digest.py\n$ cmp <scratch>/om_digest.py governance/checks/digest.py && echo CMP_IDENTICAL\nCMP_IDENTICAL\nd0307fb8f735b666b580b2425a504e825c8c38afe8ed6cd8d7fcc87a464e9c9e  <scratch>/om_digest.py\nd0307fb8f735b666b580b2425a504e825c8c38afe8ed6cd8d7fcc87a464e9c9e  governance/checks/digest.py\n```\n\n**2. Nothing else changed**\n```\n$ git diff --stat origin/main..HEAD\n governance/checks/digest.py | 18 ++++++++++++++++--\n 1 file changed, 16 insertions(+), 2 deletions(-)\n$ git log --oneline origin/main..HEAD\n633bb56 Adopt model S-022: the digest's pack budget is 1,600 words, with a note at 90%\n```\norigin/main is a20351923003d25a5731e61e4e2177fb3b633d65. The diff has three parts:\n- a new `budget_notes()`, which prints a NOTE when a pack is over 90% of the budget and at most 100% of it;\n- the `--max-words` default moves from 1100 to 1600;\n- the notes are printed in `build` and passed as the `notes` argument of `g.report` in `check`. That fits Service-Desk's `govlib.report(root, findings, notes, ok_msg, ...)` at governance/checks/govlib.py:1360.\n\nNo other file in the repo passes `--max-words` or mentions 1100. I searched everything except .git, reviews/, `__pycache__` and the test fixtures, and the only hit was digest.py itself.\n\n**3. The packs are within budget and `digest.py check` passes**\n```\n$ python3 governance/checks/digest.py check\nOK: docs/DIGEST.md and 2 scope pack(s) match docs/LEDGER.md\nexit=0\n```\nThe packs are well under 1,600 words:\n- digest/project.md: 229 words as the tool counts them (223 by `wc -w`)\n- digest/p-001-specs-s-001-md.md: 66 words by `wc -w`\n\nI also checked how the new code behaves with lower budgets:\n```\n$ python3 governance/checks/digest.py check --max-words 240\nNOTE: digest/project.md: 229 of 240 words, over 90% of the pack budget — plan a consolidation before the next ruling needs the room\nOK: docs/DIGEST.md and 2 scope pack(s) match docs/LEDGER.md\nexit=0\n$ python3 governance/checks/digest.py check --max-words 100\ndigest/project.md: 229 words, over the 100-word pack budget — consolidate with a superseding ledger entry\nFAIL: 1 violation(s)\nexit=1\n```\nSo a note leaves the exit code at 0, and a pack over budget still fails.\n\n**4. `bash governance/checks/check_all.sh . origin/main` passes**\n```\n== Summary\nPASS  surface_guard check\nPASS  surface_guard diff --range origin/main..HEAD\nPASS  ledger_check check (append-only against the base ref)\nPASS  digest check\nPASS  governance_checks all\nPASS  review_check lint\nPASS  spec_check status\nPASS  spec_check frozen --base origin/main\nPASS  spec_check predates --base origin/main\nPASS  spec_check facts --base origin/main\nPASS  v3_checks scope --base origin/main\nPASS  v3_checks freeze --base origin/main\nPASS  v3_checks holdouts --base origin/main\nPASS  record_checks decisions --base origin/main\nPASS  record_checks merges --base origin/main\nPASS  v3_checks ready\nPASS  v3_checks trace\nPASS  v3_checks joins\nPASS  record_checks routing\nPASS  record_checks build-cap\nPASS  record_checks grants\nPASS  surface_guard charters --check\nOK: all governance checks passed.\nexit=0\n```\n\n**5. Tests that touch the digest**\nService-Desk has none. Nothing under tests/ or governance/ imports digest.py or calls `budget_violations`. The only caller is the `digest check` step at governance/checks/check_all.sh:104, which passed above. The one test file that matches \"digest\", tests/desk/fake-desk.mjs, uses it for crypto `.digest('hex')`, which is unrelated. As a regression check I ran the whole desk suite anyway:\n```\n$ node --test tests/desk/\n# tests 186\n# pass 186\n# fail 0\n```\n\nBLOCKING: none.\n\nNON-BLOCKING:\n- **N1. The commit has no `Spec:` trailer.** It is authored by `chief-of-staff <chief-of-staff@agents.invalid>`, but its trailer paragraph holds only `Agent-Session: session_012RJPVKAoLga2RkqLYRDcBY`. /home/user/Service-Desk/CLAUDE.md requires both `Agent-Session:` and `Spec:`. No check in check_all.sh enforces this, and it doesn't affect whether the code is correct. The fix is to name the spec (e.g. `Spec: S-022` for the model) when the branch is amended or merged.\n- **N2. `.claude/agents/chief-of-staff.md` is missing.** check_all prints `NOTE: builder 'chief-of-staff' has no .claude/agents/chief-of-staff.md; nothing to check`. This was already true before the PR; I noted it only because it came up in the run.\n\nOpen questions:\n- Should an adoption that copies a model file carry the model spec id (S-022) in its `Spec:` trailer, or a Service-Desk spec id?\n\nVerdict: PASS\n",
+    "reviews/447/_reviewer-round1-verbatim.md": "Verdict: FAIL\n\nThe Reviewer's first-round verdict on PR #447 (R3: the Definer's pack, L-0055; the owner's three answers on S-011's second plan review), on d0dd7067, verbatim below. Recorded by the orchestrator, session session_01QBwHGL7cLBqyQ4o1BxNuyh, 2026-11-14. B1 was addressed in the pull request's body; N1 by the owner's confirmation in decisions/questions/P-005-s011-m8-reading.md; N3 in L-0055 and the register row. N2 and the two open questions are for the operating model.\n\n## The Reviewer's return\n\nVerdict: FAIL\n\nThe fail is for one cheap thing: the opening paragraph of the PR body. Everything else checks out. The pack change does what it claims and nothing more, the 224 to 240 figure reproduces exactly, and the full check suite passes against main. Changing the paragraph alone would turn this into a PASS.\n\n**Blocking**\n\nB1. The opening paragraph uses ids, which AGENTS.md §4 forbids. PR #447 does open with `## What this means for you` and a paragraph, as required. But AGENTS.md §4 says that paragraph holds \"No file paths, code or ids… record numbers go after the words they support, as cross-references.\" This one uses the milestone id as a noun: \"the spec's reading of M8 is enough\". It also says \"the work reaches stop card 5\". A stranger cannot tell what M8 is. #444's paragraph, which the Reviewer passed, had no ids. Since a body without a plain opening paragraph is a FAIL finding, this one is too.\n- Fix (body only): for example, \"the spec's reading of your phone-alert milestone is enough (M8)\", and \"the work stops for your ruling (stop card 5)\".\n\n**Non-blocking**\n\nN1. The M8 answer covers slightly less than the reading it is recorded as accepting.\n- The question file and the session's first ask listed five parts of the reading: no promised minutes, misses before a fallback window counted rather than prevented, the normal alert level if Time Sensitive is not available, and no daily cap.\n- The owner replied with a clarifying question. The question was then put again in shorter form (\"sent to your phone by name, aiming at 5 minutes and counting every late or missed alert, without a guaranteed time\"), and the owner answered that form. It leaves out the Time Sensitive fallback and the no-cap part.\n- decisions/questions/P-005-s011-m8-reading.md, \"How it is carried out\", says S-011's whole reading \"stands as the owner's\".\n- The record quotes both asks honestly, and the ruling is reversible (R0). Still, a stranger could argue that parts (3) and (4) were never answered. Either say in the record that the second ask stood for the full reading the owner saw first, or confirm it at the Design gate.\n\nN2. .claude/agents/definer.md still says the Definer may read only \"Past specs; the pattern library.\" The charter card now says less than the pack allows. The same was left alone for the Critic after L-0053, and the cards come from the model. L-0055 says the gap goes to the model.\n\nN3. The figures are true as measured, but they will not match a rerun after merge.\n- 224 and 240 were measured on the tree before this PR, and they include BRIEF.md and the agent file.\n- Once merged, the pack gains this PR's three answers too, so 17 answer records rather than 14.\n- decisions/questions/P-005-definer-pack.md says so. L-0055 and the register row do not.\n\nN4. `check_all.sh . origin/main 447` fails only on review_check. The missing verdicts are reviews/447/reviewer.md and reviews/447/owner.md, which R3 requires. That is expected: both are unticked tasks with an \"(added: …)\" note, and the PR is not a draft.\n\n**What I verified**\n\n1. Answer records (`git diff origin/main..origin/claude/chief-of-staff-timeline-7bfp34`, compared with decisions/questions/P-005-critic-pack.md and P-005-model-3.7.3.md):\n   - All three follow the earlier form: Ruling line, Question, Milestone, the question and options \"as put\", the recommendation, how it was answered, the owner's words verbatim, and how it is carried out.\n   - The milestones match the question files: M7 for widths, M8 for the M8 reading, and M6, M7, M8 for the pack.\n   - As in the earlier records, the options are quoted as the session tool's labels, such as \"Fix the pack (Recommended)\". The A/B wording in the files is not quoted.\n   - Each ruling is option A of the file it closes. The risk and reversibility match: widths and M8 are R0 and reversible, the pack is R3 and irreversible.\n   - The three files under questions/ are deleted and match `git show origin/main:questions/<name>`.\n   - The session id appears in sessions/chief-of-staff/session_01QBwHGL7cLBqyQ4o1BxNuyh.jsonl. I cannot check the owner's exact words beyond the session record.\n   - S-011 on item/P-005 is consistent: its open questions 1 to 3, AC17's proposed 360 and 414, and its M8 note with the four narrowings.\n\n2. Pack change: the diff touches only `[roles.definer]` may_read, adding \"experiments/{item}-*.md\" and \"decisions/questions/{item}-*.md\". must_read, must_not_see and include_feedback are unchanged.\n\n3. Ledger:\n   - L-0055 is appended after L-0053.\n   - item/P-005's ledger holds L-0054 (\"S-010 superseded\", line 692).\n   - No other origin ref holds an L-0055 (I scanned every remote ref).\n   - The register row and digest lines are present. `ledger_check` and `digest check` pass.\n\n4. Measurement, re-run in a scratch folder:\n   - `orchestrator_git.py tree --item P-005 --default-ref origin/main --overlay <empty> --out …/tree` returned OK. main is at 4ae7d08 and item/P-005 at a8e9274, matching the records.\n   - `MODEL_DEFINER=x session_runner.py pack` with the given entry gave 224 files on main's config and 240 with `--config` set to the branch's governance/.\n   - The 16 added are experiments/P-005-E1.md, experiments/P-005-E2.md and the 14 decisions/questions/P-005-*.md (acting, copying-job, critic-pack, experiments, groundwork-shortlist, lasting-copies, model-3.7.3, reading, route, spec-id-author, spec-id-clash, spec-id-fix, spec-sources, vendor-pages).\n\n5. Exposure:\n   - govlib.glob_to_regex: `*` never crosses `/`. The pattern needs the hyphen after the item id, so \"P-0050-x.md\" does not match.\n   - session_runner cmd_pack drops `decisions/**/*-notes.md` by name, and holdouts are always excluded.\n   - Seeded test: I added decisions/questions/P-005-seed-notes.md, decisions/questions/P-0050-other.md and experiments/P-0051-E1.md to a copy of the tree. The pack stayed at 240 and none of the three entered it.\n   - The existing decisions/questions/P-001-trial-view-notes-*.md files (another item) stay out. EXP-*.md registrations stay out.\n\n6. `bash governance/checks/check_all.sh . origin/main` on HEAD d0dd7067 (working tree clean before and after): rc=0, \"OK: all governance checks passed\". This includes surface_guard diff, ledger_check, the v3 holdouts check, record_checks decisions and charters.\n\n7. Commits:\n   - 5403442a is by chief-of-staff (answers and PACKS.toml).\n   - a281fd72 is by orchestrator (ledger, register, digest).\n   - d0dd7067 is a merge commit (two parents, not squashed) by chief-of-staff.\n   - Each uses `<id>@agents.invalid`, carries `Agent-Session: session_01QBwHGL7cLBqyQ4o1BxNuyh`, and has no model names or co-author lines.\n   - None carries `Spec:`, which is correct: these are not builder commits for a spec.\n\n8. PR body (`gh api repos/{owner}/{repo}/pulls/447`; GraphQL is blocked): head sha d0dd7067, not a draft. It has the heading and paragraph (see B1), the Milestone line, Context, Why with the owner's words verbatim and matching the records, and Tasks. Ticked tasks 1 to 3 are done in the diff. Tasks 4 and 5 are unticked with \"(added: …)\". The body does not end in `Word: value` lines.\n\n**Open questions**\n- My standing instruction points to a reviewer checklist in docs/archive/OPERATING_MODEL_v2.5.1.md §12 and cites L-0112. That file is not in Service-Desk, and the ledger has no L-0112 (it ends at L-0055). The model repository was not looked at this time. The #444 Reviewer raised the same pointer. I reviewed against AGENTS.md §1, §4 and §5 and .claude/agents/reviewer.md instead. Should that instruction be corrected?\n- AGENTS.md §1 calls the orchestrator \"the sole merger\", but merge commit d0dd7067 is by chief-of-staff. The same pattern went through in #444 (e5d1bc7b) and its Reviewer accepted it. Is that a permitted exception, and if so, where is it recorded?\n\nMy scratch work, including the check_all output, is in /tmp/claude-0/-home-user/d558f184-3384-55df-a587-f3c887fcf8f3/scratchpad/r447/ (the output file is /tmp/claude-0/-home-user/d558f184-3384-55df-a587-f3c887fcf8f3/scratchpad/r447/checkall.txt). Nothing in /home/user/Service-Desk was changed.\n",
+    "reviews/447/reviewer.md": "Verdict: PASS\n\nThe Reviewer's verdict on the change of PR #447 (R3: governance/PACKS.toml, the Definer's pack gains the item's experiment registrations and the owner's answers filed under the item's name, L-0055; the owner's three answers on S-011's second plan review), on 8762e565, round 5, verbatim below. Recorded by the orchestrator, session session_01QBwHGL7cLBqyQ4o1BxNuyh, 2026-11-14. Rounds 1 to 4 failed and are recorded verbatim in reviews/447/_reviewer-round1-verbatim.md to _reviewer-round4-verbatim.md. Its N9 is addressed in the commit that adds this file: the round-1 record gains its missing last paragraph. N10 and N11 are noted. Its open questions are for the operating model.\n\n## The Reviewer's return\n\nVerdict: PASS\n\nBoth round-4 blockers are fixed. Nothing else changed on the branch, and every check you named gives the expected result at tip 8762e565. I found one older, non-blocking defect (N9 below) and one error in the brief.\n\n**Checklist caveat.** `docs/archive/OPERATING_MODEL_v2.5.1.md` and L-0112 are still not in Service-Desk. It runs model 3.7.3 and has no `docs/archive/`. As in earlier rounds, I reviewed against the brief, AGENTS.md, the CLAUDE.md landing steps and the repository's own checks. The required opening paragraph is present (item 5 below).\n\n**Where I worked.** Everything ran in a scratch clone at /tmp/claude-0/-home-user/d558f184-3384-55df-a587-f3c887fcf8f3/scratchpad/sd, detached at 8762e565. The only thing I did in /home/user/Service-Desk was the `git fetch origin` the brief asked for, which updated remote-tracking refs only. Its `git status --short` is empty, HEAD is 8762e565, and `git worktree list` shows only the main checkout.\n\n## Blocking\n\nNone.\n\n## Not blocking\n\n- **N9. The round-1 file is not fully verbatim, and has not been since 5277670e.** My round-1 return ended with one more paragraph than the file holds: \"My scratch work, including the check_all output, is in …/scratchpad/r447/ (the output file is …/r447/checkall.txt). Nothing in /home/user/Service-Desk was changed.\" That paragraph is missing from reviews/447/_reviewer-round1-verbatim.md. It contains no finding, but the header says \"verbatim below\". Fix it by appending the paragraph in a new commit, or by changing the header to say the paragraph was left out. Rounds 2 to 4 did not compare this file against the original return.\n- **N10. The brief's commit hash is wrong.** No commit starting \"1ccd\" exists (`git rev-parse --verify -q 1ccd^{commit}` gives rc=1; no match in `git log --all`). The orchestrator commit is **42655fca** (`orchestrator <orchestrator@agents.invalid>`, parent 6221fce2). The merge **8762e565** is by `chief-of-staff`, with parents 6221fce2 and 42655fca, so it is `--no-ff`. Chief-of-staff authoring the merge is the open merger-identity question (N8), not a new problem.\n- **N11. origin/main moved during this round, from 4ae7d08a to 837fe267.** Two orchestrator run commits touch only dispatch-log/ and status/ files. None of the PR's files overlap, and `git merge-tree --write-tree HEAD origin/main` reports a clean merge.\n\n## Verified\n\n1. **B4 and B5 are fixed.**\n   - I no longer had my earlier returns in memory, but the original SubagentHandback messages are in this session's transcripts. I extracted them with a script kept outside the clone and diffed each file's text below \"## The Reviewer's return\" against them:\n     - round 2: identical\n     - round 3: identical\n     - round 4: identical\n     - round 1: identical except the missing last paragraph (N9)\n   - The headers match their files. Round 3's says it was first described in c138b6c2 and is added now. Round 4's says B4 and B5 were addressed in the commit that adds it, and gives the cause.\n   - The round-1 header now reads \"B1 was addressed in the pull request's body\". The phrase \"fixed in\" is gone from it.\n2. **Only those files changed.** `git diff 6221fce2 origin/claude/chief-of-staff-timeline-7bfp34 --stat` gives three files: _reviewer-round1-verbatim.md (+1/−1), _reviewer-round3-verbatim.md (+80) and _reviewer-round4-verbatim.md (+47). `git show --stat 42655fca` lists the same three. The same diff restricted to decisions, docs, governance and questions is empty.\n3. **Every Context source exists.** I fetched the live body with `gh api repos/shumpmaster/Service-Desk/pulls/447`: open, not a draft, head 8762e565, base main, updated 15:23:27Z.\n   - `git cat-file -e` is OK at the tip for governance/PACKS.toml, docs/LEDGER.md (which has `## L-0055` at line 734) and all four reviews/447 round files.\n   - reviews/S-011/plan.md exists on origin/item/P-005 (now at a40055bc).\n   - #446 is closed and merged.\n   - \"this session\" cannot be checked.\n4. **`pr-body` gives only the two expected failures.** `governance_checks.py pr-body --event <the live PR JSON wrapped as pull_request> --root .` gives exactly two FAILs, for the unticked reviewer.md and owner.md tasks, then \"PR-body check FAILED (model S-020 AC7).\" EXIT=1.\n5. **The body opens correctly.** It starts with \"## What this means for you\" and a plain paragraph of 131 words (`sed -n 2p | wc -w`), which is within 15 to 150. Both smaller parts are still named.\n6. **`bash governance/checks/check_all.sh . origin/main` passes at 8762e565.** EXIT=0, 25 PASS lines, ending \"OK: all governance checks passed.\" The ledger has 53 well-formed entries, append-only since the base ref, and the digest and 3 scope packs match. The only lines containing \"fail\" are NOTE lines.\n7. **Tests.** `node --test tests/desk/*.test.mjs` gives 1569 tests, 1569 pass, 0 fail.\n8. **The pack change still holds.** `git diff origin/main...HEAD -- governance/` shows only the two additions to `[roles.definer]` may_read: `experiments/{item}-*.md` and `decisions/questions/{item}-*.md`, both citing L-0055. must_read, must_not_see and include_feedback are unchanged.\n9. **The answer records still hold.** Each quoted answer in the body's Why section appears word for word in decisions/questions/P-005-s011-widths.md, P-005-s011-m8-reading.md and P-005-definer-pack.md. None of these files changed since round 4.\n10. **Identities still hold.** All 15 commits in origin/main..HEAD are `chief-of-staff` or `orchestrator` at `@agents.invalid`, each with `Agent-Session: session_01QBwHGL7cLBqyQ4o1BxNuyh`. Grepping the messages finds no co-author lines or model names. Every merge has two parents.\n\n## Open questions\n\n1. Should N9 be fixed before landing, or only noted? It is a gap in an earlier round's record, not in the PR's content.\n2. These are still open from earlier rounds:\n   - Should `pr-body` check that each Context source exists?\n   - Who corrects the checklist pointer to v2.5.1 and L-0112?\n   - Should merges be authored by chief-of-staff or by the orchestrator?\n   - Is it acceptable that 6249ca95 was committed directly on the push branch?\n3. This verdict is to be recorded verbatim at /home/user/Service-Desk/reviews/447/reviewer.md. I cannot write it.\n"
+   },
+   "commits": [
+    {
+     "sha": "02c4c84e20c00230d9a97d0f575b53fcf52a9a75",
+     "node_id": "C_kwDOU1zG7toAKDAyYzRjODRlMjBjMDAyMzBkOWE5N2QwZjU3NWI1M2ZjZjUyYTlhNzU",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-11-22T21:22:36Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-11-22T21:22:36Z"
+      },
+      "message": "P-003: the Reviewer's launch review copied to reviews/469/\n\nAgent-Session: session_01QBwHGKtgD8HDSTUVrwvdSi",
+      "tree": {
+       "sha": "941bbcc143872959e2fcb4669d1f255a29020cff",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/941bbcc143872959e2fcb4669d1f255a29020cff"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/02c4c84e20c00230d9a97d0f575b53fcf52a9a75",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQE/mTiLt\nw5y8guZnWOA2l++NshxNdcFLguh79jVCMQx9SZMQWzuyp2Fb/ucv5r931VuQSu+lu9c3t96HaPGz\nqAo=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 941bbcc143872959e2fcb4669d1f255a29020cff\nparent 3ad02a55f72cf6e343d7316986d537dd2158e181\nauthor orchestrator <orchestrator@agents.invalid> 1795382556 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1795382556 +0000\n\nP-003: the Reviewer's launch review copied to reviews/469/\n\nAgent-Session: session_01QBwHGKtgD8HDSTUVrwvdSi\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/02c4c84e20c00230d9a97d0f575b53fcf52a9a75",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/02c4c84e20c00230d9a97d0f575b53fcf52a9a75",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/02c4c84e20c00230d9a97d0f575b53fcf52a9a75/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "3ad02a55f72cf6e343d7316986d537dd2158e181",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/3ad02a55f72cf6e343d7316986d537dd2158e181",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/3ad02a55f72cf6e343d7316986d537dd2158e181"
+      }
+     ],
+     "files": [
+      {
+       "sha": "70297854a09ac4f355423b5095a3f6f891136127",
+       "filename": "reviews/469/reviewer.md",
+       "status": "added",
+       "additions": 105,
+       "deletions": 0,
+       "changes": 105,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/02c4c84e20c00230d9a97d0f575b53fcf52a9a75/reviews%2F469%2Freviewer.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/02c4c84e20c00230d9a97d0f575b53fcf52a9a75/reviews%2F469%2Freviewer.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2F469%2Freviewer.md?ref=02c4c84e20c00230d9a97d0f575b53fcf52a9a75"
+      }
+     ]
+    },
+    {
+     "sha": "e4ca1d0fc691e577e2b006a256554af2b0f3eb44",
+     "node_id": "C_kwDOU1zG7toAKGU0Y2ExZDBmYzY5MWU1NzdlMmIwMDZhMjU2NTU0YWYyYjBmM2ViNDQ",
+     "commit": {
+      "author": {
+       "name": "shumpmaster",
+       "email": "redacted@invalid",
+       "date": "2026-10-12T14:53:08Z"
+      },
+      "committer": {
+       "name": "GitHub",
+       "email": "noreply@github.com",
+       "date": "2026-10-12T14:53:08Z"
+      },
+      "message": "Create reviewer.md",
+      "tree": {
+       "sha": "8601b842a24da467a5e2b2c6822281d93656c0b8",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/8601b842a24da467a5e2b2c6822281d93656c0b8"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/e4ca1d0fc691e577e2b006a256554af2b0f3eb44",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJqzPRUCRC1aQ7uu5UhlAAALGAQAIBZn0muttpKCRGHQg8Z88Tb\nkaWkorO4awwr8nVvAxfQxO9FRLmuxDQEN1JZWJeqX0EBmL+18AoWlkxDJ5MLac48\nhpSJTgKhN0WlbF5HhS7HCZZjesFP5RwMgQjy2SjJVqQiuRMmPVRA/ZsksuhRjteb\nIwyyfpQeNrcR44xVBeIm9kckGk+AUpFzin+oxmaZHaOAvAQYuiGlPJm3Ds0Dj2pk\nBE5z6yIqZF8JY3BROZ4v1rfLEUmffkszYWnq99KpDBPCpCsUF58WeNc8y5yyLqEF\nqnbYhjWfAaLmEf3A5cjkRo7X7dWwdAyIpdJ5rCNmENsyzw4VCjwe+UTQ0S/q3fUN\nc//6CN3RvlgEMs4W3oif5jTMk3E46cDGy7WDwQL/AKRQbpDBtt4IPXZeRSZd6tkw\niLzT13ntQPGX9sv8mKLwdZfaGCMyJAKQBIeja+Mdhn6bga/Gj3HqJkKt+MTMmQYZ\nU7Fg4jA72tJYgjF1Vr785AJZL2pjCGMHDJEX0IcF1GcZOFxej5ml3f4hjGg7T8w7\nNXvGyXsVUkHbcNFgGPB883TQpOtHnKqot8YdbNUVUDA5zm1jUB8TiflaMIpSQS6r\nM69wlXQg5rj//3whmk3cUHXO/nZrdam/dUkM0Cgfl+h32y/GRP56LAK1I7hFX4gU\naDHSYSH13CCqdb2k9zlg\n=IqKr\n-----END PGP SIGNATURE-----\n",
+       "payload": "tree 8601b842a24da467a5e2b2c6822281d93656c0b8\nparent 633bb569771bad18a233b5c1611d883cf7ae4764\nauthor shumpmaster <redacted@invalid> 1791816788 +0000\ncommitter GitHub <noreply@github.com> 1791816788 +0000\n\nCreate reviewer.md",
+       "verified_at": "2026-10-12T14:53:09Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/e4ca1d0fc691e577e2b006a256554af2b0f3eb44",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/e4ca1d0fc691e577e2b006a256554af2b0f3eb44",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/e4ca1d0fc691e577e2b006a256554af2b0f3eb44/comments",
+     "author": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "committer": {
+      "login": "web-flow",
+      "id": 19864447,
+      "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/web-flow",
+      "html_url": "https://github.com/web-flow",
+      "followers_url": "https://api.github.com/users/web-flow/followers",
+      "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+      "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+      "organizations_url": "https://api.github.com/users/web-flow/orgs",
+      "repos_url": "https://api.github.com/users/web-flow/repos",
+      "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/web-flow/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "633bb569771bad18a233b5c1611d883cf7ae4764",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/633bb569771bad18a233b5c1611d883cf7ae4764",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/633bb569771bad18a233b5c1611d883cf7ae4764"
+      }
+     ],
+     "files": [
+      {
+       "sha": "408153f7414a51537199d9e9d4044eeaf0685e9b",
+       "filename": "reviews/63/reviewer.md",
+       "status": "added",
+       "additions": 101,
+       "deletions": 0,
+       "changes": 101,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/e4ca1d0fc691e577e2b006a256554af2b0f3eb44/reviews%2F63%2Freviewer.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/e4ca1d0fc691e577e2b006a256554af2b0f3eb44/reviews%2F63%2Freviewer.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2F63%2Freviewer.md?ref=e4ca1d0fc691e577e2b006a256554af2b0f3eb44"
+      }
+     ]
+    },
+    {
+     "sha": "5277670eaeea9b0759eb92aaea99043fda2324f5",
+     "node_id": "C_kwDOU1zG7toAKDUyNzc2NzBlYWVlYTliMDc1OWViOTJhYWVhOTkwNDNmZGEyMzI0ZjU",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-11-14T15:08:15Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-11-14T15:08:15Z"
+      },
+      "message": "PR #447: the Reviewer's first-round verdict (FAIL), verbatim\n\nAgent-Session: session_01QBwHGL7cLBqyQ4o1BxNuyh",
+      "tree": {
+       "sha": "01e010d9971cc3fb90854e1b49d7600fd0462be7",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/01e010d9971cc3fb90854e1b49d7600fd0462be7"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/5277670eaeea9b0759eb92aaea99043fda2324f5",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQG/OBx56\n2GbovqGZqd4tGZKXUyixNpJO1fR83TjXuZanjU4xaoA7USVFuJ2QWmWiHB3ZgT5wRoFhJlxQQ8W/\nzwg=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 01e010d9971cc3fb90854e1b49d7600fd0462be7\nparent 2dba26865829c8c01219b4bc7529f56c7dcc6252\nauthor orchestrator <orchestrator@agents.invalid> 1794668895 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1794668895 +0000\n\nPR #447: the Reviewer's first-round verdict (FAIL), verbatim\n\nAgent-Session: session_01QBwHGL7cLBqyQ4o1BxNuyh\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/5277670eaeea9b0759eb92aaea99043fda2324f5",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/5277670eaeea9b0759eb92aaea99043fda2324f5",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/5277670eaeea9b0759eb92aaea99043fda2324f5/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "2dba26865829c8c01219b4bc7529f56c7dcc6252",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/2dba26865829c8c01219b4bc7529f56c7dcc6252",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/2dba26865829c8c01219b4bc7529f56c7dcc6252"
+      }
+     ],
+     "files": [
+      {
+       "sha": "cf6fdf78831ad1ac9d18744cc2f607b29482d5d4",
+       "filename": "reviews/447/_reviewer-round1-verbatim.md",
+       "status": "added",
+       "additions": 76,
+       "deletions": 0,
+       "changes": 76,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/5277670eaeea9b0759eb92aaea99043fda2324f5/reviews%2F447%2F_reviewer-round1-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/5277670eaeea9b0759eb92aaea99043fda2324f5/reviews%2F447%2F_reviewer-round1-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2F447%2F_reviewer-round1-verbatim.md?ref=5277670eaeea9b0759eb92aaea99043fda2324f5"
+      }
+     ]
+    },
+    {
+     "sha": "dede4ce0098da965e6023bd8bac4b4efe5b4261d",
+     "node_id": "C_kwDOU1zG7toAKGRlZGU0Y2UwMDk4ZGE5NjVlNjAyM2JkOGJhYzRiNGVmZTViNDI2MWQ",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-11-14T15:31:01Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-11-14T15:31:01Z"
+      },
+      "message": "PR #447: the Reviewer's verdict (PASS), verbatim; the round-1 record gains its missing last paragraph\n\nAgent-Session: session_01QBwHGL7cLBqyQ4o1BxNuyh",
+      "tree": {
+       "sha": "91da323363a5e8099d1946493c27bf6eb0d72ba6",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/91da323363a5e8099d1946493c27bf6eb0d72ba6"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/dede4ce0098da965e6023bd8bac4b4efe5b4261d",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQBwycsgs\nDj9z0lxrUl5pm3s69t7TIIlg3QITC1qlB7DbrVXTY1V3hiOlwY+NEFPIF745TJ5vmHFNjhBjK73I\nZww=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 91da323363a5e8099d1946493c27bf6eb0d72ba6\nparent 8762e56592d399d856401478a42e4ab561410af2\nauthor orchestrator <orchestrator@agents.invalid> 1794670261 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1794670261 +0000\n\nPR #447: the Reviewer's verdict (PASS), verbatim; the round-1 record gains its missing last paragraph\n\nAgent-Session: session_01QBwHGL7cLBqyQ4o1BxNuyh\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/dede4ce0098da965e6023bd8bac4b4efe5b4261d",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/dede4ce0098da965e6023bd8bac4b4efe5b4261d",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/dede4ce0098da965e6023bd8bac4b4efe5b4261d/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "8762e56592d399d856401478a42e4ab561410af2",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/8762e56592d399d856401478a42e4ab561410af2",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/8762e56592d399d856401478a42e4ab561410af2"
+      }
+     ],
+     "files": [
+      {
+       "sha": "5a25bb7a22b7bcc2bfdc89036113a30c815113fb",
+       "filename": "reviews/447/_reviewer-round1-verbatim.md",
+       "status": "modified",
+       "additions": 2,
+       "deletions": 0,
+       "changes": 2,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/dede4ce0098da965e6023bd8bac4b4efe5b4261d/reviews%2F447%2F_reviewer-round1-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/dede4ce0098da965e6023bd8bac4b4efe5b4261d/reviews%2F447%2F_reviewer-round1-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2F447%2F_reviewer-round1-verbatim.md?ref=dede4ce0098da965e6023bd8bac4b4efe5b4261d"
+      },
+      {
+       "sha": "514101b5eab897ac5bc25f277dcbc62c9e743e96",
+       "filename": "reviews/447/reviewer.md",
+       "status": "added",
+       "additions": 57,
+       "deletions": 0,
+       "changes": 57,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/dede4ce0098da965e6023bd8bac4b4efe5b4261d/reviews%2F447%2Freviewer.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/dede4ce0098da965e6023bd8bac4b4efe5b4261d/reviews%2F447%2Freviewer.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2F447%2Freviewer.md?ref=dede4ce0098da965e6023bd8bac4b4efe5b4261d"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "expect": [
+  {
+   "match": {
+    "source_path": "reviews/469/reviewer.md"
+   },
+   "count": 1,
+   "why": "line 267: the deciding line is the first that starts `Verdict:` (here line 3); `who` the reviewer id in the file name",
+   "fields": {
+    "kind": "review",
+    "state": "passed",
+    "who": {
+     "role": "reviewer"
+    }
+   }
+  },
+  {
+   "match": {
+    "source_path": "reviews/63/reviewer.md"
+   },
+   "count": 1,
+   "why": "line 267: \"the verdict need not be on the first line ... reviews/63/reviewer.md has it at line 101\"",
+   "fields": {
+    "kind": "review",
+    "state": "passed",
+    "who": {
+     "role": "reviewer"
+    }
+   }
+  },
+  {
+   "match": {
+    "source_path": "reviews/447/reviewer.md"
+   },
+   "count": 1,
+   "why": "line 267: (i) a pull request's verdict file is one event",
+   "fields": {
+    "kind": "review"
+   }
+  },
+  {
+   "match": {
+    "source_path": "reviews/447/_reviewer-round1-verbatim.md"
+   },
+   "count": 0,
+   "why": "line 267: a `_`-prefixed file makes no event (open question 22, choice (i))"
+  }
+ ]
+}

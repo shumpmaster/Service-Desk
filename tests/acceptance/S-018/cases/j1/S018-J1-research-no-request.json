@@ -1,0 +1,322 @@
+{
+ "case": "S018-J1-research-no-request",
+ "kind": "read",
+ "now": "2026-12-03T18:00:00Z",
+ "about": "Research questions with no intake request: Service-Desk research/Q-014.md and Model-Lab research/Q-008.md.",
+ "spec": [
+  "J1 (xv), line 273"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "research/Q-014.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/42d6c5168730bb7455146ccf52bf7d9c3b94cf69",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Model-Lab",
+   "path": "research/Q-008.md",
+   "commit": "32f1010910ca0bc3cf60c6689f8770c50a0ae2b6"
+  },
+  {
+   "repo": "shumpmaster/Model-Lab",
+   "object": "GET /repos/shumpmaster/Model-Lab/commits/de0fa965cdf0d661137f6d393497042b08fc02ad",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Model-Lab",
+   "object": "GET /repos/shumpmaster/Model-Lab/commits/3dc42505c6f20a322575cb19591a305e3d2be11f",
+   "read": "2026-12-03"
+  }
+ ],
+ "projects": [
+  {
+   "project": "shumpmaster/Service-Desk",
+   "main": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+   "files": {
+    "research/Q-014.md": "# Research question — Q-014\n\n*Asked by the Orchestrator on 2026-10-18, for the notifications amendment (Critic round 2, B3: \"A load-bearing GitHub behaviour has no source and no fallback\").*\n\n## The question\n\nFor a workflow started by `on: workflow_run` in a public repository, whose job uses an Environment limited to `main`:\n1. what are `github.ref`, `github.ref_name` and the run's own `head_branch`, and which code runs;\n2. does a main-only deployment-branch rule admit the job when the triggering run was on another branch or a fork, and has that changed;\n3. under which branch does the runs list file such runs;\n4. do fork-triggered runs reach repository and Environment secrets, and what does GitHub say about the risk;\n5. are `schedule` and `workflow_dispatch` on main admitted;\n6. what pattern does GitHub recommend.\n\nAnswer from GitHub's own documentation, changelog and staff answers, dated and graded.\n"
+   },
+   "commits": [
+    {
+     "sha": "42d6c5168730bb7455146ccf52bf7d9c3b94cf69",
+     "node_id": "C_kwDOU1zG7toAKDQyZDZjNTE2ODczMGJiNzQ1NTE0NmNjZjUyYmY3ZDljM2I5NGNmNjk",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-10-18T14:20:54Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-10-18T14:20:54Z"
+      },
+      "message": "Research Q-014: how workflow_run runs meet a main-only Environment (memo verbatim, not yet source-checked)\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY",
+      "tree": {
+       "sha": "e3a7fe4399d705d64680667147544844722e611d",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/e3a7fe4399d705d64680667147544844722e611d"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/42d6c5168730bb7455146ccf52bf7d9c3b94cf69",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQPrUPo3x\nV/Enu7x7HfA7sCVXRSWvMNl/6IGFeD8vg9KYjIYFbfDS3/UMrsjJ4BPG4qSF3FQt8YG5GLI499Ci\nCgk=\n-----END SSH SIGNATURE-----",
+       "payload": "tree e3a7fe4399d705d64680667147544844722e611d\nparent d7a103cb6c476c1baef70113366b0f350c8cea66\nauthor orchestrator <orchestrator@agents.invalid> 1792333254 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1792333254 +0000\n\nResearch Q-014: how workflow_run runs meet a main-only Environment (memo verbatim, not yet source-checked)\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/42d6c5168730bb7455146ccf52bf7d9c3b94cf69",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/42d6c5168730bb7455146ccf52bf7d9c3b94cf69",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/42d6c5168730bb7455146ccf52bf7d9c3b94cf69/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "d7a103cb6c476c1baef70113366b0f350c8cea66",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/d7a103cb6c476c1baef70113366b0f350c8cea66",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/d7a103cb6c476c1baef70113366b0f350c8cea66"
+      }
+     ],
+     "files": [
+      {
+       "sha": "5ab0a290a88ffd0f4aa3adac918d86cd728b2c45",
+       "filename": "research/Q-014-memo.md",
+       "status": "added",
+       "additions": 210,
+       "deletions": 0,
+       "changes": 210,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/42d6c5168730bb7455146ccf52bf7d9c3b94cf69/research%2FQ-014-memo.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/42d6c5168730bb7455146ccf52bf7d9c3b94cf69/research%2FQ-014-memo.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/research%2FQ-014-memo.md?ref=42d6c5168730bb7455146ccf52bf7d9c3b94cf69"
+      },
+      {
+       "sha": "7797cdcd5401a15258d26d4d5cd6c369b731211e",
+       "filename": "research/Q-014.md",
+       "status": "added",
+       "additions": 15,
+       "deletions": 0,
+       "changes": 15,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/42d6c5168730bb7455146ccf52bf7d9c3b94cf69/research%2FQ-014.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/42d6c5168730bb7455146ccf52bf7d9c3b94cf69/research%2FQ-014.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/research%2FQ-014.md?ref=42d6c5168730bb7455146ccf52bf7d9c3b94cf69"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  },
+  {
+   "project": "shumpmaster/Model-Lab",
+   "main": "32f1010910ca0bc3cf60c6689f8770c50a0ae2b6",
+   "files": {
+    "research/Q-008.md": "# Research question — Q-008\n\n*Drafted by the Chief of Staff; checked by the Critic for gaps and neutral phrasing (D-032, D-055).\nNever state or hint at the hoped-for answer.*\n\n## The question\n\nIn the records of work done under the operating model, how often was each kind of checked work sent back by its check, and for what reasons, as far as the records allow?\n\n1. **Counts.** For each kind of work that goes to an independent check (plans to their review, research to its source check, built work to its reviewer, and any other kind the records show, such as owner questions to the Critic or gate cases), give the number of pieces, how many passed at the first try, and how many rounds each took. Define \"passed at the first try\" before counting (for example, how a later-added check, a change of checker, or a piece with no recorded verdict is treated), and list per kind the pieces left out and why, including dropped work and gaps in the records.\n2. **Every return.** Classify every return in the records, not a sample. If that is not feasible for a kind, draw a sample by a rule stated before looking at the returns (for example, every n-th return in date order), and give the sample's size and the total it was drawn from, per kind.\n3. **Was it avoidable?** For each return, mark whether the record shows that it caught a real fault the work should not have had in it given what the worker was handed (avoidable), or that it was something the worker could not have avoided, or that the record cannot say. State the test you used.\n4. **Cause.** For each return whose record shows a cause, name every contributing cause the record supports from this list, each judged on the same terms: the material handed over (missing, wrong or too much); the written instructions (the role file or the task's brief); how the work was split between agents or steps; the capability of the agent or its AI model; the check itself (wrong, inconsistent or changed); or something else, named. Then name one primary cause by a rule you state before classifying (for example, the cause whose correction alone would have prevented the return), and say how ties are handled. Where a brief failed to pass on material, say so under both causes and state which you made primary and why.\n5. **What the records cannot show.** Say per kind how many returns have no recorded cause, and how many pieces have no check record at all.\n\nReport every figure per kind and every cause on equal terms; whether any cause is large or small is not for this memo to judge.\n\nRecords to read: shumpmaster/Service-Desk (its dispatch log, reviews/, research/ and session records), shumpmaster/Model-Lab (its reviews/, research/ and the briefs in docs/briefs/), and shumpmaster/Personal-Org-Operating-Model's own reviews/. Earlier counts are in Model-Lab's research/Q-006-memo.md; re-derive every figure you use, and where yours differs, say which record decides it.\n\nOut of scope: outside literature, and any recommendation of what to change.\n\n## The decision it serves\n\nThe Discovery of P-001: the starting figure for each kind of work against which the owner's value target is measured (docs/PROJECT.md section 6), whether the records can show causes at all (section 7, U5), and which causes account for the avoidable returns in each kind of work (section 7, U1), which the owner uses under the project's stop rule.\n\n## What each answer would change\n\nThe counts per kind replace the provisional starting figures in section 6. Where the records show causes, the causes found, whichever they are, decide where candidate changes are looked for: in the material handed over, the instructions, the split of work, the choice of model or the checks. Where the records cannot show causes, causes are measured from new work first. The owner decides, from the counts, whether the project goes on as aimed, is re-aimed at other causes, or closes.\n\ntopics: records, baseline, reviews, rework, agents\ndepth: 3 graded memo\n"
+   },
+   "commits": [
+    {
+     "sha": "de0fa965cdf0d661137f6d393497042b08fc02ad",
+     "node_id": "C_kwDOVfO5w9oAKGRlMGZhOTY1Y2RmMGQ2NjExMzdmNmQzOTM0OTcwNDJiMDhmYzAyYWQ",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-11-01T19:59:00Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-11-01T19:59:00Z"
+      },
+      "message": "Record the Critic's round 2 on the brief verbatim (PASS), research question Q-008 as drafted, and brief 10 at dispatch\n\nAgent-Session: session_01QBwHGHrHnEvMNYgKDoaH8w",
+      "tree": {
+       "sha": "720f10cb7ac2a2afc44f26cb7ca2c86f15b1f015",
+       "url": "https://api.github.com/repos/shumpmaster/Model-Lab/git/trees/720f10cb7ac2a2afc44f26cb7ca2c86f15b1f015"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Model-Lab/git/commits/de0fa965cdf0d661137f6d393497042b08fc02ad",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQGnIO4nr\nKwqCWYfrXM94PIdV1UpnbYgCZLw2aRp2ADaCh4gs2hRyzwy7WyXoqcyPJeERAudV6tjOJMpEa3PJ\n+A0=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 720f10cb7ac2a2afc44f26cb7ca2c86f15b1f015\nparent 3bde0a87f95f7a17c0485054762f0d5e4be5ac3f\nauthor orchestrator <orchestrator@agents.invalid> 1793563140 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1793563140 +0000\n\nRecord the Critic's round 2 on the brief verbatim (PASS), research question Q-008 as drafted, and brief 10 at dispatch\n\nAgent-Session: session_01QBwHGHrHnEvMNYgKDoaH8w\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Model-Lab/commits/de0fa965cdf0d661137f6d393497042b08fc02ad",
+     "html_url": "https://github.com/shumpmaster/Model-Lab/commit/de0fa965cdf0d661137f6d393497042b08fc02ad",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Model-Lab/commits/de0fa965cdf0d661137f6d393497042b08fc02ad/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "3bde0a87f95f7a17c0485054762f0d5e4be5ac3f",
+       "url": "https://api.github.com/repos/shumpmaster/Model-Lab/commits/3bde0a87f95f7a17c0485054762f0d5e4be5ac3f",
+       "html_url": "https://github.com/shumpmaster/Model-Lab/commit/3bde0a87f95f7a17c0485054762f0d5e4be5ac3f"
+      }
+     ],
+     "files": [
+      {
+       "sha": "25efa08381f65aab2db6268595e064decab423cc",
+       "filename": "docs/briefs/10-critic.md",
+       "status": "added",
+       "additions": 13,
+       "deletions": 0,
+       "changes": 13,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/de0fa965cdf0d661137f6d393497042b08fc02ad/docs%2Fbriefs%2F10-critic.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/de0fa965cdf0d661137f6d393497042b08fc02ad/docs%2Fbriefs%2F10-critic.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/docs%2Fbriefs%2F10-critic.md?ref=de0fa965cdf0d661137f6d393497042b08fc02ad"
+      },
+      {
+       "sha": "c340158505184f218e09800e5daeed6d9e26f2c0",
+       "filename": "research/Q-008.md",
+       "status": "added",
+       "additions": 23,
+       "deletions": 0,
+       "changes": 23,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/de0fa965cdf0d661137f6d393497042b08fc02ad/research%2FQ-008.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/de0fa965cdf0d661137f6d393497042b08fc02ad/research%2FQ-008.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/research%2FQ-008.md?ref=de0fa965cdf0d661137f6d393497042b08fc02ad"
+      },
+      {
+       "sha": "a9d82e4e14d2ca3f65c5a5153d7bf1620aa969ed",
+       "filename": "reviews/P-001-brief/critic.md",
+       "status": "modified",
+       "additions": 46,
+       "deletions": 2,
+       "changes": 48,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/de0fa965cdf0d661137f6d393497042b08fc02ad/reviews%2FP-001-brief%2Fcritic.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/de0fa965cdf0d661137f6d393497042b08fc02ad/reviews%2FP-001-brief%2Fcritic.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/reviews%2FP-001-brief%2Fcritic.md?ref=de0fa965cdf0d661137f6d393497042b08fc02ad"
+      }
+     ]
+    },
+    {
+     "sha": "3dc42505c6f20a322575cb19591a305e3d2be11f",
+     "node_id": "C_kwDOVfO5w9oAKDNkYzQyNTA1YzZmMjBhMzIyNTc1Y2IxOTU5MWEzMDVlM2QyYmUxMWY",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-11-01T20:00:56Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-11-01T20:00:56Z"
+      },
+      "message": "Record the Critic's rounds on Q-008 verbatim (PASS at round 2), Q-008 as passed, and the handoff updated\n\nAgent-Session: session_01QBwHGHrHnEvMNYgKDoaH8w",
+      "tree": {
+       "sha": "e699e3ac55e5b0fb4b4333d3c18f413aaa3ab072",
+       "url": "https://api.github.com/repos/shumpmaster/Model-Lab/git/trees/e699e3ac55e5b0fb4b4333d3c18f413aaa3ab072"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Model-Lab/git/commits/3dc42505c6f20a322575cb19591a305e3d2be11f",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQN0UJc2N\nUpySExowCB6ib/wCUqcUXMQUvj5Xqy94nnD2nzciKxzN+cLwVc652dDbQwbcz12O/FLNK/HWO/Mf\nGwE=\n-----END SSH SIGNATURE-----",
+       "payload": "tree e699e3ac55e5b0fb4b4333d3c18f413aaa3ab072\nparent 27a7428703f29f05cb199a59ae184a9150c6a739\nauthor orchestrator <orchestrator@agents.invalid> 1793563256 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1793563256 +0000\n\nRecord the Critic's rounds on Q-008 verbatim (PASS at round 2), Q-008 as passed, and the handoff updated\n\nAgent-Session: session_01QBwHGHrHnEvMNYgKDoaH8w\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Model-Lab/commits/3dc42505c6f20a322575cb19591a305e3d2be11f",
+     "html_url": "https://github.com/shumpmaster/Model-Lab/commit/3dc42505c6f20a322575cb19591a305e3d2be11f",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Model-Lab/commits/3dc42505c6f20a322575cb19591a305e3d2be11f/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "27a7428703f29f05cb199a59ae184a9150c6a739",
+       "url": "https://api.github.com/repos/shumpmaster/Model-Lab/commits/27a7428703f29f05cb199a59ae184a9150c6a739",
+       "html_url": "https://github.com/shumpmaster/Model-Lab/commit/27a7428703f29f05cb199a59ae184a9150c6a739"
+      }
+     ],
+     "files": [
+      {
+       "sha": "78e5509539f4222ddc8314e88f106e61eeecfa7a",
+       "filename": "docs/handoff/2026-11-01-chief-of-staff-2.md",
+       "status": "modified",
+       "additions": 3,
+       "deletions": 4,
+       "changes": 7,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/3dc42505c6f20a322575cb19591a305e3d2be11f/docs%2Fhandoff%2F2026-11-01-chief-of-staff-2.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/3dc42505c6f20a322575cb19591a305e3d2be11f/docs%2Fhandoff%2F2026-11-01-chief-of-staff-2.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/docs%2Fhandoff%2F2026-11-01-chief-of-staff-2.md?ref=3dc42505c6f20a322575cb19591a305e3d2be11f"
+      },
+      {
+       "sha": "659ea10b0c2cf9802202e90eb79598d4ffc8fc13",
+       "filename": "research/Q-008.md",
+       "status": "modified",
+       "additions": 12,
+       "deletions": 4,
+       "changes": 16,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/3dc42505c6f20a322575cb19591a305e3d2be11f/research%2FQ-008.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/3dc42505c6f20a322575cb19591a305e3d2be11f/research%2FQ-008.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/research%2FQ-008.md?ref=3dc42505c6f20a322575cb19591a305e3d2be11f"
+      },
+      {
+       "sha": "f29d4f90fd70ea8506043b6d5fb37882c3bbc16f",
+       "filename": "reviews/Q-008/critic.md",
+       "status": "added",
+       "additions": 51,
+       "deletions": 0,
+       "changes": 51,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/3dc42505c6f20a322575cb19591a305e3d2be11f/reviews%2FQ-008%2Fcritic.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/3dc42505c6f20a322575cb19591a305e3d2be11f/reviews%2FQ-008%2Fcritic.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/reviews%2FQ-008%2Fcritic.md?ref=3dc42505c6f20a322575cb19591a305e3d2be11f"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "expect": [
+  {
+   "match": {
+    "source_path": "research/Q-014.md",
+    "project": "shumpmaster/Service-Desk"
+   },
+   "count": 1,
+   "why": "J1 (xv): :144 is drawn from the question file",
+   "fields": {
+    "kind": "research"
+   }
+  },
+  {
+   "match": {
+    "source_path": "research/Q-008.md",
+    "project": "shumpmaster/Model-Lab"
+   },
+   "count": 1,
+   "why": "J1 (xv): Model-Lab Q-008 is drawn",
+   "fields": {
+    "kind": "research"
+   }
+  }
+ ]
+}

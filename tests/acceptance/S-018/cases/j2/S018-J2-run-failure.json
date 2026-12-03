@@ -1,0 +1,232 @@
+{
+ "case": "S018-J2-run-failure",
+ "kind": "read",
+ "now": "2026-12-03T18:00:00Z",
+ "about": "Workflow run 47012751568, conclusion `failure` as GitHub gives it.",
+ "spec": [
+  "S-018 J2 (line 419)"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/actions/runs/47012751568",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/5b65a23cebbfc74a2864b36654bdb4edb89ea797",
+   "read": "2026-12-03"
+  }
+ ],
+ "projects": [
+  {
+   "project": "shumpmaster/Service-Desk",
+   "main": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+   "files": {},
+   "commits": [
+    {
+     "sha": "5b65a23cebbfc74a2864b36654bdb4edb89ea797",
+     "node_id": "C_kwDOU1zG7toAKDViNjVhMjNjZWJiZmM3NGEyODY0YjM2NjU0YmRiNGVkYjg5ZWE3OTc",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-12-03T01:34:45Z"
+      },
+      "committer": {
+       "name": "Claude",
+       "email": "noreply@anthropic.com",
+       "date": "2026-12-03T01:34:45Z"
+      },
+      "message": "P-005: the leftover question on freezing S-018 tidied away, answered in #497\n\nAgent-Session: session_01QBwHGLvA3CDc4eWNRUY8GQ\nOutcome: The answered freeze question no longer shows as open.",
+      "tree": {
+       "sha": "5b2ab8c066c3c0096ffc6ee5bad78affc8de7caf",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/5b2ab8c066c3c0096ffc6ee5bad78affc8de7caf"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/5b65a23cebbfc74a2864b36654bdb4edb89ea797",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQLr7wRtr\nk146IqdNIEsizcjoQ7m4Pga9YlWipU4fB1uoxBkqt3lJd0JTh2pCtmWT2PUrHtTmSc5nXEtyzjSQ\n0AM=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 5b2ab8c066c3c0096ffc6ee5bad78affc8de7caf\nparent ffbefc4978d77b7b160d8c95e68adfa8824e22a5\nauthor chief-of-staff <chief-of-staff@agents.invalid> 1796261685 +0000\ncommitter Claude <noreply@anthropic.com> 1796261685 +0000\n\nP-005: the leftover question on freezing S-018 tidied away, answered in #497\n\nAgent-Session: session_01QBwHGLvA3CDc4eWNRUY8GQ\nOutcome: The answered freeze question no longer shows as open.\n",
+       "verified_at": "2026-12-03T01:34:47Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/5b65a23cebbfc74a2864b36654bdb4edb89ea797",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/5b65a23cebbfc74a2864b36654bdb4edb89ea797",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/5b65a23cebbfc74a2864b36654bdb4edb89ea797/comments",
+     "author": null,
+     "committer": {
+      "login": "claude",
+      "id": 81847,
+      "node_id": "MDQ6VXNlcjgxODQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/claude",
+      "html_url": "https://github.com/claude",
+      "followers_url": "https://api.github.com/users/claude/followers",
+      "following_url": "https://api.github.com/users/claude/following{/other_user}",
+      "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+      "organizations_url": "https://api.github.com/users/claude/orgs",
+      "repos_url": "https://api.github.com/users/claude/repos",
+      "events_url": "https://api.github.com/users/claude/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/claude/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+      }
+     ],
+     "files": [
+      {
+       "sha": "27beaa5bd766cb2b1c14bec651336457541b459f",
+       "filename": "questions/P-005-s018-freeze.md",
+       "status": "removed",
+       "additions": 0,
+       "deletions": 36,
+       "changes": 36,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/questions%2FP-005-s018-freeze.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/questions%2FP-005-s018-freeze.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/questions%2FP-005-s018-freeze.md?ref=ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [
+    {
+     "id": 47012751568,
+     "name": "governance",
+     "node_id": "WFR_kwLOU1zG7s8AAAAK8i2o0A",
+     "head_branch": "claude/chief-of-staff-p005-po2bma",
+     "head_sha": "5b65a23cebbfc74a2864b36654bdb4edb89ea797",
+     "path": ".github/workflows/governance.yml",
+     "display_title": "P-005: the answered question on freezing the timeline spec tidied away",
+     "run_number": 2054,
+     "event": "pull_request",
+     "status": "completed",
+     "conclusion": "failure",
+     "workflow_id": 371490006,
+     "check_suite_id": 127151266517,
+     "check_suite_node_id": "CS_kwDOU1zG7s8AAAAdms5a1Q",
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/47012751568",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/actions/runs/47012751568",
+     "pull_requests": [
+      {
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/pulls/498",
+       "id": 5618032137,
+       "number": 498,
+       "head": {
+        "ref": "claude/chief-of-staff-p005-po2bma",
+        "sha": "5b65a23cebbfc74a2864b36654bdb4edb89ea797"
+       },
+       "base": {
+        "ref": "main",
+        "sha": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+       }
+      }
+     ],
+     "created_at": "2026-12-03T01:34:59Z",
+     "updated_at": "2026-12-03T01:38:51Z",
+     "actor": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "run_attempt": 1,
+     "referenced_workflows": [],
+     "run_started_at": "2026-12-03T01:34:59Z",
+     "triggering_actor": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "jobs_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/47012751568/jobs",
+     "logs_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/47012751568/logs",
+     "check_suite_url": "https://api.github.com/repos/shumpmaster/Service-Desk/check-suites/127151266517",
+     "artifacts_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/47012751568/artifacts",
+     "cancel_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/47012751568/cancel",
+     "rerun_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/47012751568/rerun",
+     "previous_attempt_url": null,
+     "workflow_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/workflows/371490006",
+     "head_commit": {
+      "id": "5b65a23cebbfc74a2864b36654bdb4edb89ea797",
+      "tree_id": "5b2ab8c066c3c0096ffc6ee5bad78affc8de7caf",
+      "message": "P-005: the leftover question on freezing S-018 tidied away, answered in #497\n\nAgent-Session: session_01QBwHGLvA3CDc4eWNRUY8GQ\nOutcome: The answered freeze question no longer shows as open.",
+      "timestamp": "2026-12-03T01:34:45Z",
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid"
+      },
+      "committer": {
+       "name": "Claude",
+       "email": "noreply@anthropic.com"
+      }
+     }
+    }
+   ],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "expect": [
+  {
+   "match": {
+    "kind": "check",
+    "source_has": "47012751568"
+   },
+   "count": 1,
+   "why": "J2: failure -> `failed`",
+   "fields": {
+    "state": "failed"
+   }
+  }
+ ]
+}

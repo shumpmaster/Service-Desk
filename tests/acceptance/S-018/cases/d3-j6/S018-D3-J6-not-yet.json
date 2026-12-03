@@ -1,0 +1,20 @@
+{
+ "case": "S018-D3-J6-not-yet",
+ "kind": "action-page",
+ "button": "Not yet",
+ "project": "shumpmaster/Personal-Org-Operating-Model",
+ "now": "2026-12-03T18:00:00Z",
+ "target": {
+  "pull": 66
+ },
+ "files": {},
+ "about": "Not yet on pull request #66.",
+ "spec": [
+  "J6 line 423",
+  "AC21 line 185"
+ ],
+ "sources": [],
+ "expect": {
+  "nothing": true
+ }
+}

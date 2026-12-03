@@ -1,0 +1,35 @@
+{
+ "records_from": "S018-D3-J4-sd-2026-11-17",
+ "case": "S018-D3-AC22-lanes-before",
+ "kind": "action-lanes",
+ "now": "2026-11-17T06:00:00Z",
+ "begun": [
+  {
+   "project": "shumpmaster/Service-Desk",
+   "id": "P-005-stop-6",
+   "at": "2026-11-17T05:59:00Z",
+   "answer": "criteria-wrong"
+  },
+  {
+   "project": "shumpmaster/Service-Desk",
+   "id": "question:P-005-s012-pr-return",
+   "at": "2026-11-17T05:50:00Z",
+   "answer": "A"
+  }
+ ],
+ "about": "The owner began answering stop card P-005-stop-6 a minute ago and question P-005-s012-pr-return ten minutes ago; neither record is on main.",
+ "spec": [
+  "AC22 line 186",
+  "AC58 line 192"
+ ],
+ "expect_lanes": {
+  "sent": [
+   "P-005-stop-6"
+  ],
+  "kicked_back": [
+   "question:P-005-s012-pr-return"
+  ],
+  "answered": []
+ },
+ "note": "The records (`projects`) are those of S018-D3-J4-sd-2026-11-17 in cases/d3-j4, which the test puts into this case before running it; `begun` is the device's own state, which no repository holds."
+}

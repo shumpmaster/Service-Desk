@@ -179,3 +179,14 @@ export function lastCompleteWeek(ms) {
   // the week before the one holding ms: step back 7 days
   return isoWeekChicago(ms - 7 * 86400000);
 }
+
+// ---------- AC41's count, on the one AC41 case (also J9's reading side) ----------
+export function unseen() {
+  const c = loadCases('d3-ac41')[0];
+  if (!c) throw new Error('cases/d3-ac41 holds no case');
+  const r = runD3(c.data);
+  for (const f of ['misses', 'banner', 'handovers', 'covered', 'missing_weeks', 'repeats']) {
+    if (!Array.isArray(r[f])) throw new Error(`case ${c.data.case}: result.${f} is not a list (d3-README.md, kind unseen-count)`);
+  }
+  return r;
+}

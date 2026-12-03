@@ -1,0 +1,201 @@
+{
+ "case": "S018-D3-steps",
+ "kind": "steps (not an adapter case)",
+ "about": "J4 entries for real waiting steps, one or more of each of J4's six kinds, written from their records as J4 forms them, for the checks that hand the alert route, the device lanes and the counts a list (J5, AC22, AC23, AC41, J9). `order` and `rank` are not read by those checks. `open_key` is in the sender's form today (`<project>|<kind>|<path or id>`, tests/acceptance/S-009/README.md open point 7); J4 does not fix its form.",
+ "spec": [
+  "J4 line 421",
+  "J5 line 422",
+  "AC41 line 237",
+  "J9 line 426"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "record": "queue/P-004-dor-fail-1.md@2a09981a; its `card` entry 2026-11-04T20:53:44Z in dispatch-log/2026-11.jsonl@02e5c964, plus 24 hours (no notes)",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "record": "questions/P-005-s012-pr-counted.md@99560d9e (main-line commit 2026-11-16T00:38:17Z; pull request #452 opened 00:33:58Z)",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "record": "questions/P-005-s012-pr-return.md@99560d9e",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "record": "queue/P-005-stop-6.md@02e5c964; `card` entry 2026-11-16T02:54:43Z, plus 24 hours",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "record": "queue/P-005-dor-3.md@04b722ec (main-line commit 2026-11-13T14:50:17Z); ruled at c047f764",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "record": "questions/Q-033-approve-s041.md@2981b9d; reached main at 8e459fd",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "record": "GET /repos/shumpmaster/Personal-Org-Operating-Model/pulls/66 (opened as a draft 13:07:56Z, ready_for_review 15:29:24Z, merged 16:35:23Z)",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "record": "GET /repos/shumpmaster/Service-Desk/actions/runs/45202613953 (created_at 2026-11-23T15:12:29Z; approved by the owner, environment production)",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "record": "sessions/chief-of-staff/session_01QBwHGNazv3PGnrNErBEZfX.jsonl@ffbefc49 and docs/handoff/2026-11-09-chief-of-staff-p002-27.md@ffbefc49; due_at is a sample (no batch 1 record for S3 or T32 exists, so no real handover entry does: open point d3-2)",
+   "read": "2026-12-03"
+  }
+ ],
+ "steps": {
+  "A": {
+   "id": "P-004-dor-fail-1",
+   "project": "shumpmaster/Service-Desk",
+   "kind": "card",
+   "name": "Readiness card",
+   "title": "Decision card — P-004 dor-fail-1",
+   "due_at": "2026-11-05T20:53:44Z",
+   "changed_at": "2026-11-05T20:53:44Z",
+   "open_key": "shumpmaster/Service-Desk|card|queue/P-004-dor-fail-1.md",
+   "holds_up": "not recorded",
+   "order": 0,
+   "rank": 0
+  },
+  "Q1": {
+   "id": "question:P-005-s012-pr-counted",
+   "project": "shumpmaster/Service-Desk",
+   "kind": "question",
+   "name": "Question",
+   "title": "P-005-s012-pr-counted",
+   "due_at": "2026-11-16T00:38:17Z",
+   "changed_at": "2026-11-16T00:38:17Z",
+   "open_key": "shumpmaster/Service-Desk|question|questions/P-005-s012-pr-counted.md",
+   "holds_up": {
+    "phase": null,
+    "milestones": [
+     "M6",
+     "M7",
+     "M8"
+    ]
+   },
+   "order": 0,
+   "rank": 0
+  },
+  "Q2": {
+   "id": "question:P-005-s012-pr-return",
+   "project": "shumpmaster/Service-Desk",
+   "kind": "question",
+   "name": "Question",
+   "title": "P-005-s012-pr-return",
+   "due_at": "2026-11-16T00:38:17Z",
+   "changed_at": "2026-11-16T00:38:17Z",
+   "open_key": "shumpmaster/Service-Desk|question|questions/P-005-s012-pr-return.md",
+   "holds_up": {
+    "phase": null,
+    "milestones": [
+     "M6",
+     "M7",
+     "M8"
+    ]
+   },
+   "order": 0,
+   "rank": 0
+  },
+  "S6": {
+   "id": "P-005-stop-6",
+   "project": "shumpmaster/Service-Desk",
+   "kind": "card",
+   "name": "Stop card",
+   "title": "Decision card — P-005 stop-6",
+   "due_at": "2026-11-17T02:54:43Z",
+   "changed_at": "2026-11-17T02:54:43Z",
+   "open_key": "shumpmaster/Service-Desk|card|queue/P-005-stop-6.md",
+   "holds_up": {
+    "phase": null,
+    "milestones": [
+     "M6",
+     "M7",
+     "M8"
+    ]
+   },
+   "order": 0,
+   "rank": 0
+  },
+  "G3": {
+   "id": "P-005-dor-3",
+   "project": "shumpmaster/Service-Desk",
+   "kind": "gate",
+   "name": "Design gate",
+   "title": "Decision card — P-005 dor-3",
+   "due_at": "2026-11-13T14:50:17Z",
+   "changed_at": "2026-11-13T14:50:17Z",
+   "open_key": "shumpmaster/Service-Desk|gate|queue/P-005-dor-3.md",
+   "holds_up": {
+    "phase": "Design",
+    "milestones": []
+   },
+   "order": 0,
+   "rank": 0
+  },
+  "Q33": {
+   "id": "question:Q-033-approve-s041",
+   "project": "shumpmaster/Personal-Org-Operating-Model",
+   "kind": "question",
+   "name": "Question",
+   "title": "Q-033-approve-s041",
+   "due_at": "2026-11-30T16:35:23Z",
+   "changed_at": "2026-11-30T16:35:23Z",
+   "open_key": "shumpmaster/Personal-Org-Operating-Model|question|questions/Q-033-approve-s041.md",
+   "holds_up": "not recorded",
+   "order": 0,
+   "rank": 0
+  },
+  "PR66": {
+   "id": "pr:66",
+   "project": "shumpmaster/Personal-Org-Operating-Model",
+   "kind": "pull request",
+   "name": "Pull request",
+   "title": "The timeline's records, batch 1 (3.8.0), with its pinned forms (S-040, 3.8.2) and the sandbox test's fix (S-041, 3.8.1); carries #65 on",
+   "due_at": "2026-11-30T15:29:24Z",
+   "changed_at": "2026-11-30T15:29:24Z",
+   "open_key": "shumpmaster/Personal-Org-Operating-Model|pull request|66",
+   "holds_up": "not recorded",
+   "order": 0,
+   "rank": 0
+  },
+  "D1": {
+   "id": "deploy:45202613953/1",
+   "project": "shumpmaster/Service-Desk",
+   "kind": "deploy",
+   "name": "Deploy",
+   "title": "deploy — PR #465, the card fix (P-003, M4), live by the Launch gate ruling",
+   "due_at": "2026-11-23T15:12:29Z",
+   "changed_at": "2026-11-23T15:12:29Z",
+   "open_key": "shumpmaster/Service-Desk|deploy|45202613953/1",
+   "holds_up": "not recorded",
+   "order": 0,
+   "rank": 0
+  },
+  "H": {
+   "id": "handover:session_01QBwHGNazv3PGnrNErBEZfX",
+   "project": "shumpmaster/Service-Desk",
+   "kind": "handover",
+   "name": "Start the next session",
+   "title": "docs/handoff/2026-11-09-chief-of-staff-p002-27.md",
+   "due_at": "2026-11-09T12:00:00Z",
+   "changed_at": "2026-11-09T12:00:00Z",
+   "open_key": "shumpmaster/Service-Desk|handover|session_01QBwHGNazv3PGnrNErBEZfX",
+   "holds_up": "not recorded",
+   "order": 0,
+   "rank": 0
+  }
+ }
+}

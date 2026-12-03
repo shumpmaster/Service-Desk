@@ -1,0 +1,23 @@
+{
+ "case": "S018-D3-AC57-deploy",
+ "kind": "decoded-card",
+ "records_from": "S018-D3-J4-deploy-waiting",
+ "open": {
+  "id": "deploy:45202613953/1"
+ },
+ "about": "The decoded card of deploy:45202613953/1, on the records of S018-D3-J4-deploy-waiting (cases/d3-j4), which hold none of the batch 1 records.",
+ "spec": [
+  "AC57 line 191",
+  "AC55 line 174 (\"Every card in plain words (batch 1)\")",
+  "docs/design/cards/README.md:24-43, :62"
+ ],
+ "sources": [
+  {
+   "record": "run 45202613953 (altered to waiting; see that case); the records of S018-D3-J4-deploy-waiting, named in that case"
+  }
+ ],
+ "expect": {
+  "choices": null,
+  "closing": []
+ }
+}

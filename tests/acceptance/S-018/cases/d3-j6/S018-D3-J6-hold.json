@@ -1,0 +1,21 @@
+{
+ "case": "S018-D3-J6-hold",
+ "kind": "action-page",
+ "button": "Hold",
+ "project": "shumpmaster/Service-Desk",
+ "now": "2026-12-03T18:00:00Z",
+ "target": {
+  "run": 45202613953,
+  "attempt": 1
+ },
+ "files": {},
+ "about": "Hold on the deploy run 45202613953.",
+ "spec": [
+  "J6 line 423",
+  "AC21 line 185"
+ ],
+ "sources": [],
+ "expect": {
+  "nothing": true
+ }
+}

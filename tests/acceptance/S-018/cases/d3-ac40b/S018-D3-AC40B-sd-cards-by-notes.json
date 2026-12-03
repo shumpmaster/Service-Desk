@@ -1,0 +1,82 @@
+{
+ "case": "S018-D3-AC40B-sd-cards-by-notes",
+ "kind": "wait-count",
+ "window": {
+  "start": "2026-11-12T00:00:00Z",
+  "end": "2026-11-13T00:00:00Z"
+ },
+ "clones": {
+  "shumpmaster/Service-Desk": "Service-Desk"
+ },
+ "mains": {
+  "shumpmaster/Service-Desk": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+ },
+ "github": {
+  "shumpmaster/Service-Desk": {
+   "pulls": [],
+   "pull_events": {},
+   "runs": [],
+   "approvals": {},
+   "deployments": [],
+   "deployment_statuses": {}
+  }
+ },
+ "about": "Service-Desk, 12 November 2026 (UTC): three decision cards shown by their notes before their 24 hours were up, a failure card among them.",
+ "spec": [
+  "AC40 line 224-236",
+  "J4 line 421 (the id rule)",
+  "\"Who decided\" lines 130-137"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "clone": "full history of shumpmaster/Service-Desk, main at ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+   "read": "2026-12-03"
+  }
+ ],
+ "expect_waits": [
+  {
+   "id": "Q-026-stop-1",
+   "kind": "card",
+   "project": "shumpmaster/Service-Desk",
+   "start": [
+    "2026-11-12T08:18:34Z"
+   ],
+   "end": [
+    "2026-11-12T15:53:30Z"
+   ],
+   "actor": "owner",
+   "why": "AC40: a decision card waits from when S-009's rule first shows it: its notes with a recommended word (`re-specify`) reached main at 2e68a77e (08:18:34Z), earlier than its `card` entry (07:50:57Z) plus 24 hours; it ends at ffa2f57a (15:53:30Z), the main-line commit holding decisions/Q-026/stop-1.md, whose line 2 is `Proxy:`, the owner's under \"Who decided\" (a)"
+  },
+  {
+   "id": "P-003-failure-15",
+   "kind": "card",
+   "project": "shumpmaster/Service-Desk",
+   "start": [
+    "2026-11-12T14:29:35Z"
+   ],
+   "end": [
+    "2026-11-12T16:08:55Z"
+   ],
+   "actor": "owner",
+   "why": "AC40: a failure card is a decision card; shown by its notes (8b6f2cdf, 14:29:35Z; raised 05:20:19Z), ended by 52d1a9f0 (16:08:55Z), `Proxy:` line, the owner's under (a)"
+  },
+  {
+   "id": "Q-026-stop-2",
+   "kind": "card",
+   "project": "shumpmaster/Service-Desk",
+   "start": [
+    "2026-11-12T18:31:29Z"
+   ],
+   "end": [
+    "2026-11-12T20:05:31Z"
+   ],
+   "actor": "owner",
+   "why": "AC40: raised 18:11:34Z, shown by its notes (538b1822, 18:31:29Z, `re-specify`), ended by f7c9c4c2 (20:05:31Z)"
+  }
+ ],
+ "expect_if_listed": [],
+ "expect_absent": [
+  "P-003-stop-14"
+ ]
+}

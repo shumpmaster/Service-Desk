@@ -1,0 +1,56 @@
+{
+ "case": "S018-D3-J12-sample-record",
+ "kind": "value-targets",
+ "now": "2026-12-03T18:00:00Z",
+ "projects": [
+  {
+   "project": "shumpmaster/portfolio",
+   "main": "7ca0159ca3a2e7520e2f93973696bba9eb204e54",
+   "files": {
+    "value/P-005/checks.jsonl": "{\"target\": \"V7\", \"window_start\": \"2026-11-02T06:00:00Z\", \"window_end\": \"2026-11-30T06:00:00Z\", \"figure\": 3.5, \"unit\": \"hours\", \"state\": \"met\", \"source\": \"value/P-005/counts/2026-W48-ac40.json\", \"by\": \"chief-of-staff\"}\n{\"target\": \"V8\", \"window_start\": \"2026-11-16T06:00:00Z\", \"window_end\": \"2026-11-23T06:00:00Z\", \"figure\": 0, \"unit\": \"steps\", \"state\": \"met\", \"source\": \"value/P-005/counts/2026-W47-ac41.json\", \"by\": \"chief-of-staff\"}\n{\"target\": \"V8\", \"window_start\": \"2026-11-23T06:00:00Z\", \"window_end\": \"2026-11-30T06:00:00Z\", \"figure\": 2, \"unit\": \"steps\", \"state\": \"missed\", \"source\": \"value/P-005/counts/2026-W48-ac41.json\", \"by\": \"chief-of-staff\"}\n{\"target\": \"V9\", \"window_start\": \"2026-11-23T06:00:00Z\", \"figure\": \n"
+   },
+   "commits": [],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "about": "AC43's test: a met entry for V7; an older met and a newer missed entry for V8; none for V9 but a line the desk cannot parse.",
+ "spec": [
+  "J12 line 429",
+  "AC43 line 260 (\"A test hands the view a sample record holding ...\")"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/portfolio",
+   "commit": "7ca0159ca3a2e7520e2f93973696bba9eb204e54",
+   "record": "value/P-005/checks.jsonl is a sample in J12's form, put on the portfolio's real main: the record does not exist yet (J12: \"The file's place is this spec's proposal\"; open point d3-10)."
+  }
+ ],
+ "expect_targets": {
+  "V7": {
+   "state": "met",
+   "figure": 3.5,
+   "window_start": "2026-11-02T06:00:00Z",
+   "window_end": "2026-11-30T06:00:00Z"
+  },
+  "V8": {
+   "state": "missed",
+   "figure": 2,
+   "window_start": "2026-11-23T06:00:00Z",
+   "window_end": "2026-11-30T06:00:00Z"
+  },
+  "V9": {
+   "state": "not yet measured",
+   "figure": null
+  }
+ }
+}

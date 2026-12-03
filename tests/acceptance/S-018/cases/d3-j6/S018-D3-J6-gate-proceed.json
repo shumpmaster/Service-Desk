@@ -1,0 +1,34 @@
+{
+ "case": "S018-D3-J6-gate-proceed",
+ "kind": "action-page",
+ "button": "Proceed",
+ "project": "shumpmaster/Service-Desk",
+ "now": "2026-12-03T18:00:00Z",
+ "target": {
+  "card": "P-005-dor-3",
+  "choice": "proceed"
+ },
+ "files": {},
+ "about": "Proceed on the Design gate card P-005-dor-3 (the owner ruled proceed, decisions/P-005/dor-3.md).",
+ "spec": [
+  "J6 line 423",
+  "AC21 line 185 (\"a gate is never answered by proxy\")"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "queue/P-005-dor-3.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  }
+ ],
+ "expect": {
+  "new_file": "decisions/P-005/dor-3.md",
+  "holds": [
+   "Decision: proceed"
+  ],
+  "lacks": [
+   "Proxy:"
+  ],
+  "fallback_ok": true
+ }
+}

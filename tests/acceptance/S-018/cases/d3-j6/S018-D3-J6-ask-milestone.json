@@ -1,0 +1,20 @@
+{
+ "case": "S018-D3-J6-ask-milestone",
+ "kind": "action-page",
+ "button": "Ask for something to become a milestone",
+ "project": "shumpmaster/Service-Desk",
+ "now": "2026-12-03T18:00:00Z",
+ "target": {
+  "words": "The widget on the home screen"
+ },
+ "files": {},
+ "about": "Ask for something to become a milestone, with no batch 1 record for T31.",
+ "spec": [
+  "J6 line 423",
+  "AC21 line 185"
+ ],
+ "sources": [],
+ "expect": {
+  "cannot_yet": true
+ }
+}

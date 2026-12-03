@@ -2,6 +2,8 @@
 
 Written by the Check author from specs/S-018.md (frozen 3 December 2026, c9357591; read on item/P-005 at ec329466) before any work exists, for the Builder and the Reviewer. Locked: never edited once committed; a new spec supersedes them. Part 1 holds AC1 to AC8, AC46 and AC61, and the joins J1 (with its two named tests, J1-rows and J1-census), J2, J8, J11 and J16. Parts 2 (`d2-` files) and 3 (`d3-` files) extend the adapter contract below and never change it.
 
+Parts 2 and 3 state their additions to the contract, their cases, their criterion and join tables and their open points beside this file, in d2-README.md and d3-README.md.
+
 ## How to run
 
 From the repository root, with Node 22 and nothing installed:

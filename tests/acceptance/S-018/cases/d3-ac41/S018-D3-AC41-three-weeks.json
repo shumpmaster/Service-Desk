@@ -1,0 +1,593 @@
+{
+ "case": "S018-D3-AC41-three-weeks",
+ "kind": "unseen-count",
+ "window": {
+  "start": "2026-11-16T06:00:00Z",
+  "end": "2026-12-07T06:00:00Z"
+ },
+ "waits": [
+  {
+   "kind": "card",
+   "project": "shumpmaster/Service-Desk",
+   "id": "P-005-stop-6",
+   "start": {
+    "record": "sample",
+    "time": "2026-11-17T10:00:00Z"
+   },
+   "end": {
+    "record": "sample",
+    "time": "2026-11-18T10:00:00Z"
+   },
+   "actor": "owner",
+   "timed": true,
+   "reason": null
+  },
+  {
+   "kind": "question",
+   "project": "shumpmaster/Service-Desk",
+   "id": "question:P-005-s012-pr-counted",
+   "start": {
+    "record": "sample",
+    "time": "2026-11-17T11:00:00Z"
+   },
+   "end": {
+    "record": "sample",
+    "time": "2026-11-17T20:00:00Z"
+   },
+   "actor": "owner",
+   "timed": true,
+   "reason": null
+  },
+  {
+   "kind": "question",
+   "project": "shumpmaster/Service-Desk",
+   "id": "question:P-005-s012-pr-return",
+   "start": {
+    "record": "sample",
+    "time": "2026-11-17T12:00:00Z"
+   },
+   "end": {
+    "record": "sample",
+    "time": "2026-11-17T20:00:00Z"
+   },
+   "actor": "owner",
+   "timed": true,
+   "reason": null
+  },
+  {
+   "kind": "gate",
+   "project": "shumpmaster/Service-Desk",
+   "id": "P-005-dor-3",
+   "start": {
+    "record": "sample",
+    "time": "2026-11-18T09:00:00Z"
+   },
+   "end": {
+    "record": "sample",
+    "time": "2026-11-18T12:00:00Z"
+   },
+   "actor": "owner",
+   "timed": true,
+   "reason": null
+  },
+  {
+   "kind": "question",
+   "project": "shumpmaster/Model-Lab",
+   "id": "question:P-002-design-gate",
+   "start": {
+    "record": "sample",
+    "time": "2026-11-18T14:00:00Z"
+   },
+   "end": {
+    "record": "sample",
+    "time": "2026-11-18T18:00:00Z"
+   },
+   "actor": "owner",
+   "timed": true,
+   "reason": null
+  },
+  {
+   "kind": "deploy",
+   "project": "shumpmaster/Service-Desk",
+   "id": "deploy:45202613953/1",
+   "start": {
+    "record": "sample",
+    "time": "2026-11-19T10:00:00Z"
+   },
+   "end": {
+    "record": "sample",
+    "time": "2026-11-19T13:00:00Z"
+   },
+   "actor": "owner",
+   "timed": true,
+   "reason": null
+  },
+  {
+   "kind": "pull request",
+   "project": "shumpmaster/Personal-Org-Operating-Model",
+   "id": "pr:66",
+   "start": {
+    "record": "sample",
+    "time": "2026-11-19T13:00:00Z"
+   },
+   "end": {
+    "record": "sample",
+    "time": "2026-11-19T13:03:00Z"
+   },
+   "actor": "owner",
+   "timed": true,
+   "reason": null
+  },
+  {
+   "kind": "card",
+   "project": "shumpmaster/Service-Desk",
+   "id": "P-003-stop-6",
+   "start": {
+    "record": "sample",
+    "time": "2026-11-19T08:00:00Z"
+   },
+   "end": {
+    "record": "sample",
+    "time": "2026-11-19T09:00:00Z"
+   },
+   "actor": "owner",
+   "timed": true,
+   "reason": null
+  },
+  {
+   "kind": "pull request",
+   "project": "shumpmaster/Personal-Org-Operating-Model",
+   "id": "pr:65",
+   "start": {
+    "record": "sample",
+    "time": "2026-11-20T10:00:00Z"
+   },
+   "end": {
+    "record": "sample",
+    "time": "2026-11-20T11:00:00Z"
+   },
+   "actor": "owner",
+   "timed": true,
+   "reason": null
+  },
+  {
+   "kind": "pull request",
+   "project": "shumpmaster/Personal-Org-Operating-Model",
+   "id": "pr:65",
+   "start": {
+    "record": "sample",
+    "time": "2026-11-20T12:00:00Z"
+   },
+   "end": {
+    "record": "sample",
+    "time": "2026-11-20T16:00:00Z"
+   },
+   "actor": "owner",
+   "timed": true,
+   "reason": null
+  },
+  {
+   "kind": "handover",
+   "project": "shumpmaster/Service-Desk",
+   "id": "handover:session_01QBwHGNazv3PGnrNErBEZfX",
+   "start": {
+    "record": "sample",
+    "time": "2026-11-20T09:00:00Z"
+   },
+   "end": "still open",
+   "actor": "owner",
+   "timed": false,
+   "reason": "its records are batch 1's (S3, T32) and not in force",
+   "so_far_hours": 1.0
+  },
+  {
+   "kind": "question",
+   "project": "shumpmaster/Personal-Org-Operating-Model",
+   "id": "question:Q-033-approve-s041",
+   "start": {
+    "record": "sample",
+    "time": "2026-11-24T10:00:00Z"
+   },
+   "end": {
+    "record": "sample",
+    "time": "2026-11-24T12:00:00Z"
+   },
+   "actor": "owner",
+   "timed": true,
+   "reason": null
+  },
+  {
+   "kind": "question",
+   "project": "shumpmaster/Personal-Org-Operating-Model",
+   "id": "question:Q-035-approve-s042",
+   "start": {
+    "record": "sample",
+    "time": "2026-11-24T14:00:00Z"
+   },
+   "end": {
+    "record": "sample",
+    "time": "2026-11-24T16:00:00Z"
+   },
+   "actor": "owner",
+   "timed": true,
+   "reason": null
+  },
+  {
+   "kind": "card",
+   "project": "shumpmaster/Service-Desk",
+   "id": "P-001-dor-4",
+   "start": {
+    "record": "sample",
+    "time": "2026-12-01T10:00:00Z"
+   },
+   "end": {
+    "record": "sample",
+    "time": "2026-12-01T14:00:00Z"
+   },
+   "actor": "owner",
+   "timed": true,
+   "reason": null
+  },
+  {
+   "kind": "card",
+   "project": "shumpmaster/Service-Desk",
+   "id": "P-005-stop-5",
+   "start": {
+    "record": "sample",
+    "time": "2026-11-21T08:00:00Z"
+   },
+   "end": {
+    "record": "sample",
+    "time": "2026-11-21T20:00:00Z"
+   },
+   "actor": "owner",
+   "timed": true,
+   "reason": null
+  },
+  {
+   "kind": "card",
+   "project": "shumpmaster/Service-Desk",
+   "id": "P-005-stop-4",
+   "start": {
+    "record": "sample",
+    "time": "2026-11-21T08:00:00Z"
+   },
+   "end": {
+    "record": "sample",
+    "time": "2026-11-21T20:00:00Z"
+   },
+   "actor": "owner",
+   "timed": true,
+   "reason": null
+  },
+  {
+   "kind": "gate",
+   "project": "shumpmaster/Service-Desk",
+   "id": "P-005-dor-2",
+   "start": {
+    "record": "sample",
+    "time": "2026-11-21T08:00:00Z"
+   },
+   "end": {
+    "record": "sample",
+    "time": "2026-11-21T20:00:00Z"
+   },
+   "actor": "owner",
+   "timed": true,
+   "reason": null
+  },
+  {
+   "kind": "card",
+   "project": "shumpmaster/Service-Desk",
+   "id": "P-005-dor-fail-1",
+   "start": {
+    "record": "sample",
+    "time": "2026-11-21T08:00:00Z"
+   },
+   "end": {
+    "record": "sample",
+    "time": "2026-11-21T20:00:00Z"
+   },
+   "actor": "owner",
+   "timed": true,
+   "reason": null
+  },
+  {
+   "kind": "card",
+   "project": "shumpmaster/Service-Desk",
+   "id": "P-003-stop-7",
+   "start": {
+    "record": "sample",
+    "time": "2026-11-21T08:00:00Z"
+   },
+   "end": {
+    "record": "sample",
+    "time": "2026-11-21T20:00:00Z"
+   },
+   "actor": "owner",
+   "timed": true,
+   "reason": null
+  },
+  {
+   "kind": "card",
+   "project": "shumpmaster/Service-Desk",
+   "id": "P-003-stop-11",
+   "start": {
+    "record": "sample",
+    "time": "2026-11-21T08:00:00Z"
+   },
+   "end": {
+    "record": "sample",
+    "time": "2026-11-21T20:00:00Z"
+   },
+   "actor": "owner",
+   "timed": true,
+   "reason": null
+  },
+  {
+   "kind": "card",
+   "project": "shumpmaster/Service-Desk",
+   "id": "P-003-stop-12",
+   "start": {
+    "record": "sample",
+    "time": "2026-11-21T08:00:00Z"
+   },
+   "end": {
+    "record": "sample",
+    "time": "2026-11-21T20:00:00Z"
+   },
+   "actor": "owner",
+   "timed": true,
+   "reason": null
+  },
+  {
+   "kind": "card",
+   "project": "shumpmaster/Service-Desk",
+   "id": "P-003-stop-16",
+   "start": {
+    "record": "sample",
+    "time": "2026-11-21T08:00:00Z"
+   },
+   "end": {
+    "record": "sample",
+    "time": "2026-11-21T20:00:00Z"
+   },
+   "actor": "owner",
+   "timed": true,
+   "reason": null
+  }
+ ],
+ "device_logs": [
+  {
+   "path": "value/P-005/2026-W47-iphone.jsonl",
+   "versions": [
+    {
+     "commit": "sample-1",
+     "committed_at": "2026-11-19T09:30:00Z",
+     "text": "{\"at\": \"2026-11-17T09:00:00Z\", \"event\": \"visible\"}\n{\"at\": \"2026-11-18T08:50:00Z\", \"event\": \"stopped\", \"scope\": \"feed\"}\n{\"at\": \"2026-11-18T09:30:00Z\", \"event\": \"resumed\", \"scope\": \"feed\"}\n{\"at\": \"2026-11-18T13:55:00Z\", \"event\": \"stopped\", \"scope\": \"shumpmaster/Model-Lab\"}\n{\"at\": \"2026-11-18T15:00:00Z\", \"event\": \"hidden\"}\n{\"at\": \"2026-11-19T07:59:00Z\", \"event\": \"visible\"}\n{\"at\": \"2026-11-19T08:01:00Z\", \"event\": \"shown\", \"project\": \"shumpmaster/Service-Desk\", \"id\": \"P-003-stop-6\", \"changed_at\": \"2026-11-19T08:00:00Z\"}\n{\"at\": \"2026-11-19T09:00:00Z\", \"event\": \"hidden\"}\n"
+    },
+    {
+     "commit": "sample-2",
+     "committed_at": "2026-11-23T07:00:00Z",
+     "text": "{\"at\": \"2026-11-17T09:00:00Z\", \"event\": \"visible\"}\n{\"at\": \"2026-11-18T08:50:00Z\", \"event\": \"stopped\", \"scope\": \"feed\"}\n{\"at\": \"2026-11-18T09:30:00Z\", \"event\": \"resumed\", \"scope\": \"feed\"}\n{\"at\": \"2026-11-18T13:55:00Z\", \"event\": \"stopped\", \"scope\": \"shumpmaster/Model-Lab\"}\n{\"at\": \"2026-11-18T15:00:00Z\", \"event\": \"hidden\"}\n{\"at\": \"2026-11-19T07:59:00Z\", \"event\": \"visible\"}\n{\"at\": \"2026-11-19T09:00:00Z\", \"event\": \"hidden\"}\n{\"at\": \"2026-11-20T09:59:00Z\", \"event\": \"visible\"}\n{\"at\": \"2026-11-20T10:02:00Z\", \"event\": \"shown\", \"project\": \"shumpmaster/Personal-Org-Operating-Model\", \"id\": \"pr:65\", \"changed_at\": \"2026-11-20T10:00:00Z\"}\n{\"at\": \"2026-11-20T17:00:00Z\", \"event\": \"hidden\"}\n"
+    }
+   ]
+  },
+  {
+   "path": "value/P-005/2026-W47-ipad.jsonl",
+   "versions": [
+    {
+     "commit": "sample-3",
+     "committed_at": "2026-11-23T08:00:00Z",
+     "text": "{\"at\": \"2026-11-17T10:00:00Z\", \"event\": \"visible\"}\n{\"at\": \"2026-11-17T10:02:00Z\", \"event\": \"shown\", \"project\": \"shumpmaster/Service-Desk\", \"id\": \"P-005-stop-6\", \"changed_at\": \"2026-11-17T10:00:00Z\"}\n{\"at\": \"2026-11-17T10:30:00Z\", \"event\": \"hidden\"}\n"
+    }
+   ]
+  },
+  {
+   "path": "value/P-005/2026-W49-iphone.jsonl",
+   "versions": [
+    {
+     "commit": "sample-4",
+     "committed_at": "2026-12-07T08:00:00Z",
+     "text": ""
+    }
+   ]
+  }
+ ],
+ "run_logs": {
+  "n-s2": "{\"run\": \"n-s2\", \"at\": \"2026-11-17T11:03:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"id\": \"question:P-005-s012-pr-counted\", \"changed_at\": \"2026-11-17T11:00:00Z\"}\n{\"run\": \"n-s2\", \"at\": \"2026-11-17T11:03:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"read\": true, \"from_run\": null, \"notified\": [{\"id\": \"question:P-005-s012-pr-counted\", \"changed_at\": \"2026-11-17T11:00:00Z\"}]}\n",
+  "n-s3": "{\"run\": \"n-s3\", \"at\": \"2026-11-17T12:30:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"id\": \"question:P-005-s012-pr-return\", \"changed_at\": \"2026-11-17T12:00:00Z\"}\n",
+  "n-s4": "{\"run\": \"n-s4\", \"at\": \"2026-11-18T09:40:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"id\": \"P-005-dor-3\", \"changed_at\": \"2026-11-18T09:00:00Z\"}\n",
+  "n-s5": "{\"run\": \"n-s5\", \"at\": \"2026-11-18T14:20:00Z\", \"project\": \"shumpmaster/Model-Lab\", \"id\": \"question:P-002-design-gate\", \"changed_at\": \"2026-11-18T14:00:00Z\"}\n",
+  "n-s6": "{\"run\": \"n-s6\", \"at\": \"2026-11-19T12:00:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"id\": \"deploy:45202613953/1\", \"changed_at\": \"2026-11-19T10:00:00Z\"}\n",
+  "n-pr65": "{\"run\": \"n-pr65\", \"at\": \"2026-11-20T10:01:00Z\", \"project\": \"shumpmaster/Personal-Org-Operating-Model\", \"id\": \"pr:65\", \"changed_at\": \"2026-11-20T10:00:00Z\"}\n",
+  "n-s9": "{\"run\": \"n-s9\", \"at\": \"2026-11-24T10:30:00Z\", \"project\": \"shumpmaster/Personal-Org-Operating-Model\", \"id\": \"question:Q-033-approve-s041\", \"changed_at\": \"2026-11-24T10:00:00Z\"}\n",
+  "n-s10": "{\"run\": \"n-s10\", \"at\": \"2026-11-24T14:02:00Z\", \"project\": \"shumpmaster/Personal-Org-Operating-Model\", \"id\": \"question:Q-035-approve-s042\", \"changed_at\": \"2026-11-24T14:00:00Z\"}\n",
+  "n-s11": "{\"run\": \"n-s11\", \"at\": \"2026-12-01T11:00:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"id\": \"P-001-dor-4\", \"changed_at\": \"2026-12-01T10:00:00Z\"}\n",
+  "a1": "{\"run\": \"a1\", \"at\": \"2026-11-21T08:01:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"id\": \"P-005-stop-5\", \"changed_at\": \"2026-11-21T08:00:00Z\"}\n{\"run\": \"a1\", \"at\": \"2026-11-21T08:01:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"read\": true, \"from_run\": null, \"notified\": [{\"id\": \"P-005-stop-5\", \"changed_at\": \"2026-11-21T08:00:00Z\"}]}\n",
+  "a2": "{\"run\": \"a2\", \"at\": \"2026-11-21T09:00:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"id\": \"P-005-stop-5\", \"changed_at\": \"2026-11-21T08:00:00Z\"}\n{\"run\": \"a2\", \"at\": \"2026-11-21T09:00:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"read\": true, \"from_run\": null, \"notified\": [{\"id\": \"P-005-stop-5\", \"changed_at\": \"2026-11-21T08:00:00Z\"}]}\n",
+  "b0": "{\"run\": \"b0\", \"at\": \"2026-11-21T07:00:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"read\": true, \"from_run\": null, \"notified\": []}\n",
+  "b1": "{\"run\": \"b1\", \"at\": \"2026-11-21T08:02:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"id\": \"P-005-stop-4\", \"changed_at\": \"2026-11-21T08:00:00Z\"}\n",
+  "b2": "{\"run\": \"b2\", \"at\": \"2026-11-21T08:10:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"id\": \"P-005-stop-4\", \"changed_at\": \"2026-11-21T08:00:00Z\"}\n{\"run\": \"b2\", \"at\": \"2026-11-21T08:10:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"read\": true, \"from_run\": \"b0\", \"notified\": [{\"id\": \"P-005-stop-4\", \"changed_at\": \"2026-11-21T08:00:00Z\"}]}\n",
+  "ab1": "{\"run\": \"ab1\", \"at\": \"2026-11-21T08:03:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"id\": \"P-005-dor-2\", \"changed_at\": \"2026-11-21T08:00:00Z\"}\n",
+  "ab2": "{\"run\": \"ab2\", \"at\": \"2026-11-21T08:12:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"id\": \"P-005-dor-2\", \"changed_at\": \"2026-11-21T08:00:00Z\"}\n{\"run\": \"ab2\", \"at\": \"2026-11-21T08:12:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"read\": true, \"from_run\": null, \"notified\": [{\"id\": \"P-005-dor-2\", \"changed_at\": \"2026-11-21T08:00:00Z\"}]}\n",
+  "c0": "{\"run\": \"c0\", \"at\": \"2026-11-21T08:00:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"read\": true, \"from_run\": null, \"notified\": []}\n",
+  "c1": "{\"run\": \"c1\", \"at\": \"2026-11-21T08:04:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"id\": \"P-005-dor-fail-1\", \"changed_at\": \"2026-11-21T08:00:00Z\"}\n{\"run\": \"c1\", \"at\": \"2026-11-21T08:04:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"read\": true, \"from_run\": \"c0\", \"notified\": [{\"id\": \"P-005-dor-fail-1\", \"changed_at\": \"2026-11-21T08:00:00Z\"}]}\n",
+  "c2": "{\"run\": \"c2\", \"at\": \"2026-11-21T08:06:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"id\": \"P-005-dor-fail-1\", \"changed_at\": \"2026-11-21T08:00:00Z\"}\n{\"run\": \"c2\", \"at\": \"2026-11-21T08:06:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"read\": true, \"from_run\": \"c0\", \"notified\": [{\"id\": \"P-005-dor-fail-1\", \"changed_at\": \"2026-11-21T08:00:00Z\"}]}\n",
+  "d1": "{\"run\": \"d1\", \"at\": \"2026-11-21T08:01:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"id\": \"P-003-stop-7\", \"changed_at\": \"2026-11-21T08:00:00Z\"}\n{\"run\": \"d1\", \"at\": \"2026-11-21T08:01:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"read\": true, \"from_run\": null, \"notified\": [{\"id\": \"P-003-stop-7\", \"changed_at\": \"2026-11-21T08:00:00Z\"}]}\n",
+  "d2": "{\"run\": \"d2\", \"at\": \"2026-11-21T08:10:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"read\": true, \"from_run\": \"d1\", \"notified\": []}\n",
+  "d3": "{\"run\": \"d3\", \"at\": \"2026-11-21T08:20:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"id\": \"P-003-stop-7\", \"changed_at\": \"2026-11-21T08:00:00Z\"}\n{\"run\": \"d3\", \"at\": \"2026-11-21T08:20:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"read\": true, \"from_run\": \"d2\", \"notified\": [{\"id\": \"P-003-stop-7\", \"changed_at\": \"2026-11-21T08:00:00Z\"}]}\n",
+  "e1a": "{\"run\": \"e1a\", \"at\": \"2026-11-21T08:01:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"id\": \"P-003-stop-11\", \"changed_at\": \"2026-11-21T08:00:00Z\"}\n{\"run\": \"e1a\", \"at\": \"2026-11-21T08:01:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"read\": true, \"from_run\": null, \"notified\": [{\"id\": \"P-003-stop-11\", \"changed_at\": \"2026-11-21T08:00:00Z\"}]}\n",
+  "e1b": "{\"run\": \"e1b\", \"at\": \"2026-11-21T09:00:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"id\": \"P-003-stop-11\", \"changed_at\": \"2026-11-21T08:00:00Z\"}\n{\"run\": \"e1b\", \"at\": \"2026-11-21T09:00:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"read\": true, \"from_run\": \"gone-run\", \"notified\": [{\"id\": \"P-003-stop-11\", \"changed_at\": \"2026-11-21T08:00:00Z\"}]}\n",
+  "e2a": "{\"run\": \"e2a\", \"at\": \"2026-11-21T08:01:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"id\": \"P-003-stop-12\", \"changed_at\": \"2026-11-21T08:00:00Z\"}\n{\"run\": \"e2a\", \"at\": \"2026-11-21T08:01:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"read\": true, \"from_run\": null, \"notified\": [{\"id\": \"P-003-stop-12\", \"changed_at\": \"2026-11-21T08:00:00Z\"}]}\n",
+  "e2x": "{\"run\": \"e2x\", \"at\": \"2026-11-21T08:30:00Z\", \"project\": \"shumpmaster/Personal-Org-Operating-Model\", \"read\": true, \"from_run\": null, \"notified\": []}\n",
+  "e2b": "{\"run\": \"e2b\", \"at\": \"2026-11-21T09:00:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"id\": \"P-003-stop-12\", \"changed_at\": \"2026-11-21T08:00:00Z\"}\n{\"run\": \"e2b\", \"at\": \"2026-11-21T09:00:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"read\": true, \"from_run\": \"e2x\", \"notified\": [{\"id\": \"P-003-stop-12\", \"changed_at\": \"2026-11-21T08:00:00Z\"}]}\n",
+  "q1": "{\"run\": \"q1\", \"at\": \"2026-11-15T10:00:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"id\": \"P-003-stop-14\", \"changed_at\": \"2026-11-15T09:00:00Z\"}\n{\"run\": \"q1\", \"at\": \"2026-11-15T10:00:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"read\": true, \"from_run\": null, \"notified\": [{\"id\": \"P-003-stop-14\", \"changed_at\": \"2026-11-15T09:00:00Z\"}]}\n",
+  "q2": "{\"run\": \"q2\", \"at\": \"2026-11-21T08:30:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"id\": \"P-003-stop-14\", \"changed_at\": \"2026-11-15T09:00:00Z\"}\n{\"run\": \"q2\", \"at\": \"2026-11-21T08:30:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"read\": true, \"from_run\": null, \"notified\": [{\"id\": \"P-003-stop-14\", \"changed_at\": \"2026-11-15T09:00:00Z\"}]}\n",
+  "u1": "{\"run\": \"u1\", \"at\": \"2026-11-21T08:01:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"id\": \"P-003-stop-16\", \"changed_at\": \"2026-11-21T08:00:00Z\"}\n{\"run\": \"u1\", \"at\": \"2026-11-21T08:01:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"read\": true, \"from_run\": null, \"notified\": [{\"id\": \"P-003-stop-16\", \"changed_at\": \"2026-11-21T08:00:00Z\"}]}\n",
+  "u2": "{\"run\": \"u2\", \"at\": \"2026-11-21T08:10:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"id\": \"P-003-stop-16\", \"changed_at\": \"2026-11-21T08:00:00Z\"}\n{\"run\": \"u2\", \"at\": \"2026-11-21T08:10:00Z\", \"project\": \"shumpmaster/Service-Desk\", \"read\": true, \"from_run\": \"u1\", \"notified\": [{\"id\": \"P-003-stop-16\", \"changed_at\": \"2026-11-21T08:00:00Z\"}]}\n",
+  "gone-run": null
+ },
+ "about": "Three weeks on Chicago's clock (2026-W47 to W49): every case AC41's test lists, and J9's (two devices, a file committed before its week ended and a second commit of it, a missing week, an empty file, a `stopped` line with no `resumed` line, a pull request shown in two spells).",
+ "spec": [
+  "AC41 lines 237-258",
+  "J9 line 426",
+  "J5 line 422 (the run-log lines)",
+  "J4 line 421 (the id rule)"
+ ],
+ "sources": [
+  {
+   "record": "Every `id` and `project` is a real waiting step's (cases/d3-steps names most; Model-Lab decisions/questions/P-002-design-gate.md; Service-Desk queue/P-001-dor-4.md, queue/P-003-stop-6.md, -7, -11, -12, -14, -16, queue/P-005-stop-4.md, -5, queue/P-005-dor-2.md, queue/P-005-dor-fail-1.md; Personal-Org-Operating-Model pull request #65), as J4 forms its id."
+  },
+  {
+   "record": "The waits' times, the run logs and the device logs are samples: no alert route has run and no device log exists, so no such record exists to copy (d3-README.md open point d3-8). `waits` is handed in, in AC40's result form, as the count's first input (\"AC40's count for the same window\")."
+  }
+ ],
+ "expect": {
+  "covered": [
+   {
+    "id": "P-005-stop-6"
+   },
+   {
+    "id": "question:P-005-s012-pr-counted"
+   },
+   {
+    "id": "P-003-stop-6"
+   },
+   {
+    "id": "pr:65",
+    "start": "2026-11-20T10:00:00Z"
+   },
+   {
+    "id": "question:Q-035-approve-s042"
+   },
+   {
+    "id": "P-005-stop-5"
+   },
+   {
+    "id": "P-005-stop-4"
+   },
+   {
+    "id": "P-005-dor-2"
+   },
+   {
+    "id": "P-005-dor-fail-1"
+   },
+   {
+    "id": "P-003-stop-7"
+   },
+   {
+    "id": "P-003-stop-11"
+   },
+   {
+    "id": "P-003-stop-12"
+   },
+   {
+    "id": "P-003-stop-16"
+   }
+  ],
+  "misses": [
+   {
+    "id": "question:P-005-s012-pr-return"
+   },
+   {
+    "id": "deploy:45202613953/1"
+   },
+   {
+    "id": "pr:66"
+   },
+   {
+    "id": "pr:65",
+    "start": "2026-11-20T12:00:00Z"
+   },
+   {
+    "id": "question:Q-033-approve-s041"
+   },
+   {
+    "id": "P-001-dor-4"
+   }
+  ],
+  "miss_causes": [
+   {
+    "id": "question:Q-033-approve-s041",
+    "has": "no device log for 2026-W48"
+   },
+   {
+    "id": "P-001-dor-4",
+    "lacks": "no device log"
+   }
+  ],
+  "banner": [
+   {
+    "id": "P-005-dor-3"
+   },
+   {
+    "id": "question:P-002-design-gate"
+   }
+  ],
+  "handovers": [
+   {
+    "id": "handover:session_01QBwHGNazv3PGnrNErBEZfX"
+   }
+  ],
+  "missing_weeks": [
+   "2026-W48"
+  ],
+  "repeats": [
+   {
+    "id": "P-005-stop-5",
+    "cause": "a",
+    "first_run": "a1",
+    "second_run": "a2"
+   },
+   {
+    "id": "P-005-stop-4",
+    "cause": "b",
+    "first_run": "b1",
+    "second_run": "b2"
+   },
+   {
+    "id": "P-005-dor-2",
+    "cause": "a",
+    "first_run": "ab1",
+    "second_run": "ab2"
+   },
+   {
+    "id": "P-005-dor-fail-1",
+    "cause": "c",
+    "first_run": "c1",
+    "second_run": "c2"
+   },
+   {
+    "id": "P-003-stop-7",
+    "cause": "d",
+    "first_run": "d1",
+    "second_run": "d3"
+   },
+   {
+    "id": "P-003-stop-11",
+    "cause": "e",
+    "first_run": "e1a",
+    "second_run": "e1b"
+   },
+   {
+    "id": "P-003-stop-12",
+    "cause": "e",
+    "first_run": "e2a",
+    "second_run": "e2b"
+   },
+   {
+    "id": "P-003-stop-14",
+    "cause": "a",
+    "first_run": "q1",
+    "second_run": "q2"
+   },
+   {
+    "id": "P-003-stop-16",
+    "cause": "unexplained",
+    "first_run": "u1",
+    "second_run": "u2"
+   }
+  ]
+ }
+}

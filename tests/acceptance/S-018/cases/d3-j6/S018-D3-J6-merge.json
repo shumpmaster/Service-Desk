@@ -1,0 +1,26 @@
+{
+ "case": "S018-D3-J6-merge",
+ "kind": "action-page",
+ "button": "Merge",
+ "project": "shumpmaster/Personal-Org-Operating-Model",
+ "now": "2026-12-03T18:00:00Z",
+ "target": {
+  "pull": 66
+ },
+ "files": {},
+ "about": "Merge on pull request #66 of Personal-Org-Operating-Model.",
+ "spec": [
+  "J6 line 423",
+  "AC21 line 185"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "object": "GET /repos/shumpmaster/Personal-Org-Operating-Model/pulls/66",
+   "read": "2026-12-03"
+  }
+ ],
+ "expect": {
+  "opens": "https://github.com/shumpmaster/Personal-Org-Operating-Model/pull/66"
+ }
+}

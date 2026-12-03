@@ -1,0 +1,27 @@
+{
+ "records_from": "S018-D3-J4-sd-2026-11-17-answered",
+ "case": "S018-D3-AC22-lanes-after",
+ "kind": "action-lanes",
+ "now": "2026-11-17T14:00:00Z",
+ "begun": [
+  {
+   "project": "shumpmaster/Service-Desk",
+   "id": "question:P-005-s012-pr-return",
+   "at": "2026-11-17T13:20:00Z",
+   "answer": "A"
+  }
+ ],
+ "about": "The owner began answering P-005-s012-pr-return at 13:20; its answer record reached main at 13:37 (db65bf82).",
+ "spec": [
+  "AC22 line 186",
+  "AC58 line 192"
+ ],
+ "expect_lanes": {
+  "sent": [],
+  "kicked_back": [],
+  "answered": [
+   "question:P-005-s012-pr-return"
+  ]
+ },
+ "note": "The records (`projects`) are those of S018-D3-J4-sd-2026-11-17-answered in cases/d3-j4, which the test puts into this case before running it; `begun` is the device's own state, which no repository holds."
+}

@@ -1,0 +1,648 @@
+{
+ "case": "S018-J1-other-review-dirs",
+ "kind": "read",
+ "now": "2026-12-03T18:00:00Z",
+ "about": "Review files in directories named for no pull request, spec, item, registration, question or card: setup and fix reviews, a P-00x brief check, a Design reviewer's several-part file and a plan round naming no spec.",
+ "spec": [
+  "J1 (vii), line 267",
+  "J1 (ix)(h)",
+  "J1 (xix)",
+  "J1 (xx)(a), (c)"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "reviews/cs24/_review-round1-verbatim.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/cd613bfa994b834727ef256e316efde2bc076e90",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "reviews/j18-leak-scan/_review-round1-verbatim.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/5089a9f3eeafda1a92a46ee9d0d7c259451a615d",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "reviews/P-004-brief/_critic-r1-verbatim.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/34fbc937e815611977374408eb3474ea9018d93c",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "reviews/M3D/_stage-3-4-5-design-r1-verbatim.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/41ed2abc82a0e4064c5e9fb5612b2cd90e02aa74",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "reviews/M3B/_plan-critic-r3-verbatim.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308",
+   "read": "2026-12-03"
+  }
+ ],
+ "projects": [
+  {
+   "project": "shumpmaster/Service-Desk",
+   "main": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+   "files": {
+    "reviews/cs24/_review-round1-verbatim.md": "# Setup CS24 (risk-paths: src/lib/j22.js R3): the Reviewer's round-1 report, verbatim\n\nDispatched by the orchestrator on 2026-10-21 against origin/build/chief-of-staff/cs24-rule0-r3 at f654125 (pull request #174, closed and re-opened from this branch).\n\n---\n\nVerdict: FAIL\n\nThe one-line change is correct, and leaving out the imports is acceptable. The FAIL rests only on the owner-facing \"What this means for you\" paragraph: it promises the owner more coverage than the change gives. Changing the wording of the PR body is enough to fix it. The diff itself needs no change.\n\n**Finding 1 (blocking): two sentences in the PR body (#174) are inaccurate.**\n- \"any future change to the code that decides whether a pull request is 'with the agents' needs your verdict\". Not quite true. Rule 0's part (ii) turns on `verdictWord`, which reads each verdict through `verdictOf` from src/lib/j11.js. src/lib/records.js `classifyPull` picks which heads get an owner check, through `ownerCheckHeads`. Both files stay R1 (`review_check.py classify src/lib/j11.js` → R1, `src/lib/records.js` → R1). So a change to j11.js can change what rule 0 decides without the owner's verdict.\n- \"as the other code your phone's notification sender runs already does\". False. The sender already imports R1 modules directly: src/notify/collect.mjs:6-10 imports model.js, cos.js, waiting.js, asking.js and prfiles.js; grant.mjs:8 imports pulls.js; costs.mjs:6 and sender.mjs:16 import usage.js. The spec says this outright in Risks (\"the limit, stated plainly\", S-001 on orch/desk-v2, around line 13681): \"`src/lib/**` is not R3 … a routine change there reaches Service-Desk's sender on its next run with the Reviewer's review only\".\n- The PR's \"Why\" section does say the imports stay ordinary paths. But the owner approves an R3 change on the plain paragraph, and that paragraph claims the opposite.\n- Suggested fix: say the change makes j22.js itself need the owner's verdict, as src/notify/ and the two CS23 modules already do. Then add one plain sentence: the smaller files it uses (j11.js, records.js, prfiles.js), like the rest of src/lib/ the sender runs, still need only the Reviewer.\n\nThe rest of the paragraph checks out:\n- \"Nothing failed or was skipped\": true. check_all exited 0, every line read PASS, and there were no FAIL or SKIP lines.\n- \"Stage 1b can't open until this lands\": true. CS24 says \"Before stage 1b's pull request\", and the stage table at line 1813 lists Setup CS24 as a precondition for 1b.\n- \"needs your verdict\": true. governance/** is R3, and `classify governance/risk-paths.toml` → R3.\n- \"reversible\": true. It is a one-line revert, which itself would be R3.\n\n**Does the change do what CS24 asks?** Yes. CS24 (S-001 on orch/desk-v2, line 12476) asks for \"the path of J22's rule 0 module under `src/lib/`\" to go on the R3 list, as CS23 did. The diff (f654125) adds exactly `\"src/lib/j22.js\"` to `[classes] R3`, with a comment citing CS24. Nothing else changes. `ruleZero` (line 444) and `ownerCheckHeads` (line 471) are both in src/lib/j22.js on orch/desk-v2. The sender imports from `../lib/`, so src/lib/ (not src/public/lib/) is the copy it will run.\n\n**Is leaving the imports out a real gap?** It is a real gap, but a known and accepted one. It should not block this PR.\n- **The real part:** j22.js pulls in j11.js directly and, through records.js and prfiles.js, pulls.js as well; pulls.js also imports j11.js. That is 4 R1 files. If `verdictOf` started reading PASS as FAIL, rule 0 would keep a pull request \"with the agents\" and the phone would not alert: a missed notification. And any module the sender loads runs in the same process as the secrets.\n- **Why it is acceptable:**\n  - The spec's Risks section deliberately keeps `src/lib/**` off R3 because it is most of the desk's code, and the stated mitigation is that the Reviewer's brief says the sender runs src/lib/ code with the secrets.\n  - CS23's reviewer (reviews/130/reviewer.md) passed the same weak spot (ledgergrant.js uses `pyStrip` from pulls.js), within that accepted limit.\n  - Listing j22's imports alone would not close the gap. The sender already runs other R1 modules today (model.js, waiting.js, prfiles.js, pulls.js and others). Closing it properly means making the whole set of src/lib/ files the sender loads R3, which is the decision the spec turned down.\n- So it is acceptable by precedent and by the spec. If the owner wants it closed, that is a new question for the spec (an amendment to Risks), not a fix to this PR.\n\n**Does the glob match?** Yes, it is an exact path.\n- `classify src/lib/j22.js` → R3.\n- `src/lib/j22.jsx` → R1 and `src/lib/sub/j22.js` → R1, so it catches nothing else.\n- `src/public/lib/j22.js` → R1, but the sender never loads it, it is byte-identical on orch/desk-v2, and src/tools/build.mjs fails stale copies. This is the same as under CS23.\n- j22.js isn't on main yet (stage 1a lives on orch/desk-v2). Adding the R3 line ahead of the file is harmless, and review_check lint passes.\n\n**Checks** (worktree at origin/build/chief-of-staff/cs24-rule0-r3, since removed):\n- `GOV_BRANCH=build/chief-of-staff/cs24-rule0-r3 GOV_DEFAULT_BRANCH=main bash governance/checks/check_all.sh . origin/main` → exit 0, \"OK: all governance checks passed\". All 25 summary lines are PASS, including the surface_guard diff and review_check lint.\n- `python3 governance/checks/review_check.py classify src/lib/j22.js` → `src/lib/j22.js: R3`.\n\n**Note (non-blocking):** commit f654125 has an `Agent-Session:` trailer but no `Spec: S-001` trailer, which CLAUDE.md asks for. CS23's commit 2462c1f has the same gap, and no check catches it.\n\n**Open questions**\n1. Does the owner want the spec's \"src/lib/** is not R3\" limit looked at again, now that a decision affecting notifications (rule 0) rests on `verdictOf` in an R1 file? That would be a spec amendment, not part of this PR.\n2. If stage 1a's pull request renames the module before it merges, this line has to follow it.\n",
+    "reviews/j18-leak-scan/_review-round1-verbatim.md": "# The J18 leak-scan fix: the Reviewer's review, verbatim\n\nDispatched by the orchestrator on 2026-10-21 against build/builder/j18-leak-scan at 32b2e29, after CI job 119419439413 on main at 5326d07 failed one test by chance.\n\n---\n\nVerdict: PASS\n\n**What this means for you.** Nothing failed and nothing was skipped. The change makes the leak checks on the notification sender's saved state give the same answer every run. Before, a check could fail by chance when random encrypted text happened to contain a short word it was looking for. That chance is gone, and I found no case where the new checks miss a leak the old ones caught in a way that matters. I have two small notes, neither blocking: one check could prove its encrypted parts more firmly, and one comment gives the wrong odds. Nothing here is irreversible: the change touches only tests.\n\nReviewed: commit 32b2e29 on build/builder/j18-leak-scan, on top of origin/main 5a7e55a. I worked read-only in a detached scratch worktree and a separate copy for mutations. Both are now removed, and the branch is unchanged at 32b2e29.\n\n## 1. The chance false positive is gone from every changed scan\n- **The flaky test, run 3000 times in one process** (same set-up as notify-j18-state.test.mjs:156):\n  - The old scan (`JSON.stringify(state)`) matched a needle 19 times, about 0.63%.\n  - The new scan (`clearView(s).text`) matched 0 times.\n  - The clear view was the same text in all 3000 runs: `{\"form\":1,\"at\":…,\"sub\":\"<hash>\",…,\"jwt\":\"<sealed jwt>\",…,\"keys\":[{\"sent\":…},{\"sent\":…}],…,\"rule0\":\"<sealed rule0>\"}`. It holds no random output, so the scan cannot match by chance.\n- **The other two changed scans have no random output either.**\n  - AC78 (notify-ac78-j21.test.mjs:233): I dumped its clear view, logs and issue body. All fixed text.\n  - The rule 0 test (notify-j18-rule0.test.mjs:26): its clear view is fixed, plus one hash taken out.\n- **The whole-file scans still in place are safe.** They now run only for needles that hold a character outside base64url, or are 16 characters or longer. Chance matches in random text are then impossible or about 1e-26.\n- **The new test's search loops** (j18-state.test.mjs:208–221) give up only with odds of about e^-143.\n- **The rest of tests/desk/ has no other scan of this kind.** I looked at every `assert.ok(!… .includes(` and every `doesNotMatch` there. They read fixed text: payloads, issue bodies, logs, the page.\n  - The one log line with hash output is `new keys: <12 hex>` (sender.mjs:319). It never appears in the AC78 runs, and no other short-needle scan reads logs.\n  - AC76's `noItemIn` reads issue bodies, which are fixed text.\n  - AC77's `'\"n\"'` check (notify-ac77.test.mjs:380) cannot match by chance.\n\n## 2. The scans are no weaker\n**Mutations.** I applied each one to a copy of src and ran the new and the old (origin/main) test files side by side:\n\n| Mutation | New tests | Old tests |\n| --- | --- | --- |\n| M1: every item's key (with its path) put in a clear top-level state field | j18-state fails | j18-state fails |\n| M3: item keys not hashed (sender.mjs:240, `h = item.key`) | 7 j18-state tests fail | 7 fail |\n| M4: JWT base64url-encoded, not sealed (sender.mjs:311) | j18-state fails, **and rule0 fails** | j18-state fails; rule0 passes |\n| M5: rule 0's part base64url-encoded, not sealed | j18-state, rule0 and ac78 fail | same |\n| M8: usage stored in clear as 'step5' | 6 ac78 tests fail | same |\n\nThe new tests caught everything the old ones caught, and one more (M4 in the rule 0 test).\n\n**clearView (notify-helpers.mjs:434–461).**\n- It takes out only a sealed field whose value is base64url, and only `sub`/`gone` when they are exactly 32 hex characters.\n- It turns a hash-keyed map into a list only when every key is 32 hex. Its values stay in the scanned text.\n- Anything malformed stays in the text and is scanned. The new test's nine \"leaky\" states (j18-state.test.mjs:236–247) prove this, and I agree with each one.\n- It works on a `structuredClone`, so it never changes the state it reads.\n\n**Wrong-key checks.** Every sealed part gets one: j18-state:180–183, rule0:44–47, ac78:246. In j18-state and rule0, each part must also open under the right key and must not be its clear value merely encoded. Both tests also pin the exact list of sealed parts (`['jwt','rule0']`), so no unexpected part can slip by.\n\n## 3. Nothing skipped, deleted or weakened\n- `python3 governance/checks/review_check.py pr 999 --base origin/main` → Risk class R1. Required reviews: reviewer. `missing verdict: reviews/999/reviewer.md`. FAIL: 1 violation. That is the expected one.\n- Assertion counts (old → new):\n  - j18-state: 65 → 81 asserts, tests 10 → 11. The one new test is \"the leak scan reads the clear fields…\". No test name was removed.\n  - rule0: 26 → 33 asserts, 3 → 3 tests.\n  - ac78-j21: 83 → 85 asserts, 12 → 12 tests.\n- No skip, todo or only in any of them. Each changed file loses one scan line, and each is replaced by a stronger set.\n\n## 4. Repeated and full runs\n- The three changed files run together 60 times (6 at a time): 60 of 60 exited 0, each with `# pass 26`, `# fail 0`.\n- Full suite once (`cd src && node --test ../tests/desk/*.test.mjs`, node v22.22.0): `# tests 867`, `# pass 867`, `# fail 0`, `# skipped 0`, `# todo 0`.\n\n## 5. Surface guard\n- `python3 governance/checks/surface_guard.py diff --range origin/main..32b2e29 --branch build/builder/j18-leak-scan` → `OK: 1 commit(s) in origin/main..32b2e29 checked (0 merge(s) skipped, 0 exempt, 0 human)`.\n- The author is `builder <builder@agents.invalid>`, with `Agent-Session:` and `Spec: S-001` trailers.\n\n## Blocking findings\nNone.\n\n## Non-blocking notes (carry as risks)\n1. **AC78 checks some sealed parts with a wrong key only** (notify-ac78-j21.test.mjs:246). For jwt, rule0 and recorded-pr it never opens them with the right key. A wrong key also fails to open a short clear string, so if a sender wrote a base64url-shaped clear value there (for example `rule0 = 'step5'`), clearView would take it out and this check alone would not notice. The old AC78 scan read rule0 and recorded-pr in clear, so this one assertion is narrower than before.\n   - In practice it is still caught. My M9 mutant (rule0 set to 'step5') failed 7 AC78 tests, the leak test among them, because the next run cannot read the state. Usage is opened with the right key at line 247.\n   - Suggested fix: the right-key open that j18-state and rule0 already do. This routes to stage 5 Build (builder) if the orchestrator wants it.\n2. **Hashes are now checked only for their form** (32 hex) in the rule0 and AC78 tests. A clear number written in hex form in a hash slot would no longer be found by '800'. Today the only clear hash in either test is the subscription's, which comes from the subscription and not from a pull request, so the risk is theoretical. j18-state still checks every item key against `keyHash` and against wrong keys (lines 196–200).\n   - A firm check would be: every hash changes under another state key.\n   - Mutations M6 (job-candidate key = the commit sha cut to 32) and M7 (recorded number in clear) were caught by none of these three files, old or new. That is not a regression: these tests have no such entries. AC77 covers M7.\n3. **A comment gives the wrong odds.** The j18-state comment says 'N-a' matches about one run in 385 (0.26%). In this test's whole state I measured 19 in 3000, about 0.63%, likely because the JWT, rule 0's part and the hashes are all scanned. Only the comment is off.\n4. **One old needle can never match.** `'W/\"'` (rule0 test) is searched in JSON text, where a quote is written `\\\"`. So it could not match before this change either. This is not new.\n\n## Open questions\nNone.",
+    "reviews/P-004-brief/_critic-r1-verbatim.md": "# Critic, round 1, verbatim — docs/PROJECT.md \"Later work: the home-screen widget (P-004)\" and intake/requests/P-004.toml (2026-11-04)\n\n**Verdict: FAIL** (4 blocking findings, 7 non-blocking)\n\nThe plan does follow the ruling's route. The M5 line has the right form, the ruling's fallback is there, and these citations are true and say what is claimed: src/lib/access.js:1-4, src/lib/model.js:1-3, src/notify/collect.mjs:1-6 (line 6 imports `buildModel`), and src/config/projects.json (three projects plus the portfolio). The request file agrees with the plan and has no `enters`. What fails it is three things the ruling or Part 1 needs that the plan leaves out or gets wrong, and a why that gives no reason. The worst is the measurement plan for the main unknown.\n\n## Blocking\n\n1. **Discovery, first bullet: \"a throwaway Scriptable script on the owner's phone, run cold and then warm, that makes the reads the desk makes for one project…\"**\n   - **What is wrong:** this does not measure what the ruling asks, which is whether *a Scriptable widget* can make the reads and run the read model \"within its time and memory\". There are two gaps:\n     - A script run inside the Scriptable app works under the app's limits. A widget refresh works under the much tighter home-screen widget limits. A pass in the app proves nothing about the widget. The test must run as a widget refresh.\n     - It measures one project. But each refresh covers three projects plus the portfolio. The ruling's \"a few dozen after\" is per project (S-001:14620-14621: 23 for a steady poll, 30 at most), and the question's Critic had already said the figures \"per project\" must be multiplied by three. A one-project pass could hide a full-refresh failure.\n   - The bullet also leaves out the steady-refresh figure and gives no pass mark: what time, memory and request count counts as \"can work\".\n   - **Stage:** Discovery planning (stage 2, Shape): the plan for the main unknown.\n\n2. **\"What it covers\", third bullet, and the Done-when section, against the ruling's \"rebuilt after each desk change that affects the cards\".**\n   - **What is wrong:** the plan says nothing about keeping the packed copy in step with the desk. It doesn't say who rebuilds it, what triggers a rebuild, or how the new file reaches the phone (the owner reinstalling it by hand?).\n   - The success test (\"the widget's summary matches the desk's for the same records\") holds only at build time. After the next desk change, the widget can quietly drift from the desk, which is the very thing option A was chosen to avoid.\n   - This is part of the ruling's scope, so leaving it out does less than the ruling says. It also hides a recurring cost to the owner's time.\n   - **Stage:** brief drafting (scope against the ruling).\n\n3. **\"Owners and limits\": \"As Part 1 sections 4 and 5 … No new spend or service; Scriptable is free.\"**\n   - **What is wrong:** Part 1 §5's data boundary says the desk may send its projects' content \"only to GitHub and Cloudflare\". This plan puts a GitHub key and record content in a third-party app (Scriptable), and keeps a cache of what it read \"on the phone\".\n   - The plan doesn't say where that cache and the key live. Scriptable can store files in iCloud as well as on the phone itself, and an iCloud copy would send the content to a new outside service. The key could sit in the phone's keychain or in a file.\n   - So \"as Part 1 section 5\" and \"no new service\" are not shown to be true. The plan should state the boundary: the key in the keychain, the cache on the phone only, nothing synced. Or it should ask the owner to widen §5.\n   - **Stage:** brief drafting (limits / data boundaries, definition of ready (5)).\n\n4. **M5's why: \"the owner chose the desk's own summary on the home screen, made by the widget running the desk's code\".**\n   - **What is wrong:** the first half repeats the milestone's name as a choice. The second half is a how (the route), not a reason. Neither says, in plain words, why the project needs it.\n   - The precedent M4's why names the problem being solved; M3A's names what the owner wants to do and to know. The records hold no reason from the owner (the handoff file says only that the owner \"asked whether the desk could become an iPhone widget\"). So either use a reason the owner has given, or ask for one. Don't invent one.\n   - **Stage:** milestone drafting (the why, model S-032).\n\n## Non-blocking\n\n5. **\"What it does not cover\": \"No change to … any page the live desk serves\", against Done-when's \"and by the design reviewer if it writes into the page's served files\".**\n   - The two contradict each other.\n   - The page's modules in src/lib/ are served as byte-identical copies in src/public/lib/ (governance/risk-paths.toml:43-49). If Discovery's second bullet finds a module that \"assumes a browser\" and it is changed, the served page changes too.\n   - Say which way it goes, or say that such a finding comes back to the owner.\n   - **Stage:** brief drafting.\n\n6. **\"Owners and limits\": \"under src/ (outside the sender's files)\".**\n   - src/ also holds files outside the sender's folder whose changes need the owner's approval: src/config/projects.json, src/lib/jobcand.js, ledgergrant.js and j22.js (risk-paths.toml:21-24).\n   - Done-when names owner review only \"if it changes the package file\". Say \"outside the files whose changes need your approval\", or list them.\n   - **Stage:** brief drafting.\n\n7. **Discovery: \"hundreds of GitHub requests per project on a first read (specs/S-001.md, J1, lines 14609-14621; lines 4954-4955)\".**\n   - True only after doing the sum: at most 25 per blob call (:14611) times at most 16 blob calls a cycle (:4954-4955), roughly 400.\n   - The cited lines describe the server's limit per call. They never say \"hundreds\". Say how the figure is worked out, as the question card did.\n   - **Stage:** brief drafting (citation).\n\n8. **\"Its milestone, proposed\": \"goes into section 3, after M4's line\".**\n   - M4 is not in section 3 yet. It is still a proposal awaiting P-003's Design gate, and section 3 ends at M3C (PROJECT.md:117).\n   - Say \"after M4's line, or after M3C's if M4 is not yet in\".\n   - **Stage:** brief drafting.\n\n9. **Plain English (AGENTS.md §4).**\n   - Jargon a non-technical owner meets unexplained:\n     - \"read model\", including in M5's done-when, which the owner sees;\n     - \"packs\";\n     - \"build step\";\n     - \"run cold and then warm\";\n     - \"modules\";\n     - \"assume a browser\".\n   - M5's done-when also leans on how it is made (\"worked out by a copy of the desk's own read model that the desk's repository builds and tests\") where it should say what is achieved.\n   - The Why section's first paragraph carries three file paths. The precedent did the same, so this is not blocking.\n   - **Stage:** brief drafting (plainness).\n\n10. **The owner's time is not stated.**\n    - The owner runs the measurement, makes the key, installs the widget, and (by finding 2) reinstalls it after each rebuild.\n    - Part 1 §6 counts the owner's time as a cost. Give a rough figure.\n    - **Stage:** brief drafting (value and cost).\n\n11. **Smaller points.**\n    - \"with when it last read\" goes slightly past the ruling's scope. It is sensible, and the owner approves it with the plan.\n    - \"A widget cannot load the desk\" cites nothing. It is very likely true.\n    - The italic header's reliance on the owner's earlier acceptance \"for small additions\" assumes P-004 is small. That is not yet known; Discovery's sizing decides it.\n    - **Stage:** brief drafting.\n\n**Checked and sound:**\n- **M5's form:** name, (M5), done when, phase: Build, ` · for: P-004`, then ` · why:` last. There is no \" · \" inside a part, and M5 is unused elsewhere in the project document.\n- **M5's name:** an achievement, with no codes.\n- **M5's done-when:** testable on the phone and by the matching test.\n- **Re-entry:** a short Discovery for an addition matches OPERATING_MODEL §3 \"Graduation and re-entry\".\n- **Fallback:** \"comes back to the owner, with B or C\" matches the ruling.\n- **Exclusions:** sign-in, server and notification sender unchanged, which matches the ruling.\n- **The key:** the owner holds it and no agent does, which matches Part 1 §4.\n\nSelf-implication flag (D-050): none.\n",
+    "reviews/M3D/_stage-3-4-5-design-r1-verbatim.md": "# M3D stages 3, 4 and 5 (S-001 after MD3): the Design reviewer's round 1, verbatim\n\nDispatched by the orchestrator on 2026-10-23 as one hand-back of three reviews: stage 3 at 7f01fd5 against a57ad0e; stage 4 at c4b66e9 against 7f01fd5; stage 5 at db1474e against 657b85e.\n\n---\n\nOne of the three stages fails, on one small point. Stage 4 (the Team screen and the lanes) fails: on a Chief of Staff log with several pieces of work under way at once, each row now names its piece, but on a phone 360 px wide that name is cut to one line, and tapping the row opens the sheet of a different piece. So the whole name is not one tap away, as the plan promises. Stage 3 (each \"not yet\" reason said once per group) and stage 5 (a Copy inside each choice, plus the answering fixes) pass. Two spec wordings pull against each other. They need the plan's author or the owner, not a fix: they are under stage 3, N2, and stage 5, N1. Nothing here is irreversible. I fixed nothing.\n\nAll crops are in /tmp/claude-0/-home-user/b8bda87f-bf52-5ebb-979f-577e73df7a89/scratchpad/dr-m3d-b/crops/ (called CROPS below). The compare and check logs are in /tmp/claude-0/-home-user/b8bda87f-bf52-5ebb-979f-577e73df7a89/scratchpad/dr-m3d-b/s3/log/, …/s4/log/ and …/s5/log/ (cmp2-*.txt are the diffs, qa-*.txt the overflow, contrast and target checks).\n\n**How I checked.** I made detached worktrees of a57ad0e, 7f01fd5, c4b66e9, 657b85e and db1474e, and removed them when done. Chromium rendered at 360×740 and 414×896, light and dark. Fixtures came from tests/desk/fake-desk.mjs, always taken from the head, so only the page differed between base and head. The setups were main, md-extremes, sdq, unread25, letters, long, pick, the lanes-fixtures (cosLanes, ownerStubs), and copy setups with `contentPrefill: false` or `linkCap: 60`. \"Nothing else moved\" was checked by diffing, capture by capture, the visible elements' computed styles, their sizes and the rendered text. PNGs were deleted after cropping.\n\nLocked page tests (ac80-board, ac81-bar-type, ac48-62-63-look), ac88-dark and each stage's new tests:\n- 7f01fd5: 57 of 57 pass.\n- c4b66e9: 69 of 69 pass.\n- db1474e: 101 of 101 pass.\n\n---\n\n## Stage 3: build/builder/m3d-3 at 7f01fd5, against a57ad0e\n\nVerdict: PASS\n\n**Evidence**\n- **Plan (AC90 Plan part; ruling P-001-audit-repeat A; part A items 1 and 2).**\n  - Each group's head says the shared reason once: \"6 milestones · no estimates yet\" and \"6 rough finishes not available: MD1 has no estimate yet\". Other projects read \"… Service-Desk's MD1 has no estimate yet\"; Alpha reads \"9 milestones · …\". md-extremes reads \"9 milestones · estimate not available\".\n  - The rows drop those lines. Plan at 360 px shrinks from 2966 to 2041 px.\n  - A row's own sheet is unchanged: 24 of 24 Plan sheet captures have identical sheet text.\n  - Crops: CROPS/s3-plan-groups-360-light.png and CROPS/s3-plan-groups-414-dark.png.\n- **Timeline (AC90 Timeline part; frame 7b).**\n  - Each band has one \"Why not recorded yet for <k> of <n> milestones · for the agents to add\" line, and its milestones drop their own Why line.\n  - A milestone alone in its run keeps its own line (M3C under Launch).\n  - Crop: CROPS/crop-s3-tl-top-dark.png.\n- **Home (AC90 Home part).**\n  - main reads \"3 projects · why their run went back: not recorded\"; md-extremes reads \"6 of 7 projects · …\" (the seventh can't be read).\n  - Each tile's Now line becomes \"Now: Design, run 2\". No fixture record gives a went-back date, so there is no date to keep.\n  - Crops: CROPS/s3-home-grouphead-360-light.png and CROPS/s3-home-grouphead-extremes-414-dark.png.\n- **New lines (items 8, 10, 14, 27).** 12 px, weight 400, IBM Plex Sans. Contrast 6.4:1 in light and 7.72:1 in dark. Grey only; no vermilion added. Sizes on screen are 11, 12, 13, 15 and 24 px.\n- **Width (items 6, 12, 25).** No sideways scroll in any capture, on any fixture, in either theme.\n- **Nothing else moved.**\n  - main: 692 captures, 616 identical. Every difference is on Plan, the Timeline, Home, or Plan behind its sheets.\n  - md-extremes: 1104 of 1204 identical, with the same pattern.\n  - sdq and unread25: only the same three screens. letters: 176 of 176 identical. long: 187 of 188 (one clock tick).\n- **Part B.** Matches frame 6's \"one line, not one on each row\" pattern, and frames 7b, 11 and H5 as far as they draw it. No key added (item 35).\n\n**Non-blocking findings**\n- **N1 (item 32 \"opened at Now\"; AC90 \"under its band\").** The current run's shared line sits right under its band, above the planned rows and the Now line. When the Timeline opens at Now, MD2 and MD1 show no Why line, and the line that explains why is off screen above. It follows the spec's words. Crop: CROPS/s3-timeline-at-now-360-light.png.\n- **N2 (AC90's rule against its own Timeline bullet).** When the line covers every milestone, the Timeline says \"for 2 of 2\", \"3 of 3\" or \"6 of 6 milestones\". Plan, Home and Team say \"<n> milestones\" as AC90's rule asks. But AC90's Timeline bullet itself writes \"<k> of <n>\". This is a tension inside the spec.\n\n**Follow-ups (already there before the change)**\n- Home tile names are 17 px tall targets in the full-page captures. The audit already closed this.\n- One base capture (unread25, 414 light) had a failed fake pull-request read. That was a capture flake, not the page.\n\n**Open questions**\n- N1: should the current run's shared line be visible when the Timeline opens at Now?\n- N2: should the Timeline say \"<n> milestones\" when the line covers them all?\n\n---\n\n## Stage 4: build/builder/m3d-4 at c4b66e9, against 7f01fd5\n\nVerdict: FAIL\n\n**Blocking**\n- **B1 (item 2; AC49 as changed: each helper and end row adds \" · <the piece's doing>\", \"cut at one line with the fade, the whole one tap away in the row's summary sheet\").**\n  - **Where:** the stage's own fixture with four pieces open together (`cosLanes()`, Lanes-four), at 360 px, light and dark.\n  - **What renders:** all four helper rows are ringed \"now\". Each piece line is cut: 16 px box against a 34 px scroll height, class `over`, fading to `--surf`.\n  - **What a tap does:** a row ringed \"now\" links to …/chief-of-staff/now, not to a summary sheet. That sheet names only the newest piece: \"Chief of Staff: Made-up piece D, open with three others\".\n  - **The result:** on the rows for pieces A, B and C the name is cut, its whole is not one tap away, and the tap opens another piece's sheet.\n  - **Scope:** at 414 px the names fit. Rows that are not ringed \"now\" pass: an end row's sheet reads \"Handed back · 10 min 0 s · 04:00 · Made-up piece D\". The four \"now\" rows were already there at 7f01fd5. What is new is the cut name.\n  - Crop: CROPS/s4-cos-four-open-360-light.png.\n\n**Evidence that passes**\n- **AC67 (ruling P-001-audit-team B).**\n  - The key is gone: its five words and `span.sb-keye` are missing from every Team capture.\n  - Idle members fold into one line: \"10 idle ›\" (Service-Desk), \"9 idle ›\" (Alpha), \"2 idle ›\" (Letters), and \"1 idle ›\" in the singular (Zeta).\n  - The fold is closed by default; opened, its cards show as built. The line is a 44 px control, 12 px, weight 400, in ink (16.99:1 light, 15.15:1 dark).\n  - The owner's tile, the Chief of Staff (not idle) and the working Builder stay as cards, in AC49's order.\n  - Crops: CROPS/s4-team-folded-360-dark.png and CROPS/s4-team-opened-360-light.png.\n- **AC90 Team part.** \"5 of 10 members · last work not recorded in what the desk reads\" sits once at the head of the opened idle list, and the cards it covers drop that line. Contrast 6.4:1 light, 7.72:1 dark.\n- **AC49 lane looks (rulings P-001-desk-v2-lanes A and P-001-lanes-alike A).** Read from the page:\n  - Four open together take four looks (shades 0 to 3).\n  - When a fifth lane on the log opens while the first is open, E takes look 2, not A's look 0. C also has look 2, but C and E are never open together.\n  - With five open together, E shares look 0 with A, as ruled.\n  - On the owner's log, Q-901 to Q-903 take looks 0, 1 and 2, with stubs on the dashed and dotted lanes.\n  - Every helper and end row names its piece; each \"Started:\" row already names it.\n  - Descenders are not clipped: the box is 16.2 px against a 16.8 px line. Crop: CROPS/crop-s4-cos-fifth-360-dark.png.\n- **Pipeline logs.** Only the lane looks changed. No text changed on any member log in main or md-extremes.\n- **Nothing else moved.**\n  - main: 516 of 692 captures identical. Every difference is on Team screens and member logs.\n  - md-extremes: 1060 of 1204 identical. sdq, unread25 and letters: only their Team screens.\n- **Part A items 10, 11, 12 and 25 pass.** Part B: mockup v2 draws no Team screen (conflict 8 is still open), so part A applies. Item 35: the key is removed.\n\n**Non-blocking findings**\n- **N1 (item 1, the screens as built).** \"10 idle ›\" keeps its \"›\" when open. Home's group heads switch chevrons to show open or closed. `aria-expanded` is correct.\n- **N2.** One sheet capture read 2.65:1. It was caught during the sheet's fade-in; it is the same colour that measures 6.4:1 everywhere else. Not a finding.\n\n**Follow-up (already there before the change)**\n- A \"From the record\" link on a member's summary sheet is 87×15 at 414 dark. It is the same at 7f01fd5; possibly the inline exception.\n\n**Open question**\n- On a log with several pieces under way, which sheet should a \"now\" row for an older piece open?\n\n---\n\n## Stage 5: build/builder/m3d-5 at db1474e, against 657b85e\n\nVerdict: PASS\n\n**Evidence**\n- **AC17 (ruling P-001-audit-copy A; item 17).** Checked with `contentPrefill: false` and with `linkCap: 60` on:\n  - Letters: the lettered, numbered, gate, mixed, unlettered, no-default, overdue and long-title sheets;\n  - Alpha's decision card and gate;\n  - Service-Desk's questions.\n\n  On every one of them:\n  - each choice's box holds one \"Copy\" (aria-label \"Copy: Answer A\" and so on);\n  - nothing sits above the choices: no Copy, and no visible answer text;\n  - the cause's words sit under the choices;\n  - every answer link holds the file name only (no `value=`);\n  - the numbered question has one Copy beside its one \"Answer ↗\";\n  - each Copy's text equals its file in the fold, character for character, with and without the owner's words typed (probe pressed each Copy);\n  - Copy buttons are 36 px tall, 12 px, weight 500.\n\n  Crops: CROPS/s5-copy-in-choice-360-light.png, CROPS/s5-copy-gate-414-dark.png and CROPS/s5-decision-fold-360-light.png.\n- **AC89 (j), past settle times.**\n  - Sheet: \"Was due to settle itself as B on 19 Oct, 10:00 (per the question file: 24 hours); not settled yet\".\n  - Card: \"Was due to settle as B · 19 Oct, 10:00\".\n  - Briefing: \"one question was due to settle itself 19 Oct, 10:00 · 3 questions settle themselves, the first Tue 14:59\".\n  - The older fixtures change the same way (15 Oct, 8 Oct, 16 Oct). The base read \"Settles as B · Mon 10:00\", a weekday for a past time.\n  - The 1 Nov clock change was checked by the passing test only; I did not render it.\n  - Crop: CROPS/s5-board-cut-due-360-dark.png.\n- **AC89 (j), the default line.** It reads \"Default, per the question file:\", then the file's own words set apart as quoted record text (13 px, `v2-quote`). \"Default: not given\" shows where the file has none. Crop: CROPS/crop-s5-default-360-dark.png.\n- **AC89 (j), other answering points.**\n  - Split messages are true: \"a line between its options is neither lettered nor numbered\". The real design-pick file reads \"one of its lines …\", and its last line is in fact the unlettered one.\n  - A v2.5 question's copy text is now AC19's form, \"Ruling: A\" (Delta-1 in md-extremes).\n- **AC89 (j), three-line cuts.**\n  - Board card titles: 47.88 px = 3 × 15.96 px.\n  - Plan's gate row: 3 × 17.55 px.\n  - The gate sheet's title: 3 × 23.4 px, with \"Read it all\" under it.\n  - The fade is a mask, drawn only when the text is cut: across 7,602 faded titles, none fades without a cut and no cut lacks a fade.\n  - Crop: CROPS/crop-s5-gate-title-360-light.png.\n- **Nothing else moved.** In board-and-sheets mode, every difference is one of the points above: main 48 of 136 captures identical; md-extremes 48 of 440, plus letters, long, pick and sdq.\n- **Part A items 9 to 12, 25, 27 and 34 pass.**\n  - No sideways scroll, no contrast failures.\n  - Sizes on screen are 11, 12, 13, 15, 18 and 24 px.\n  - \"Was due\" keeps the clock icon and its words, so it stays told apart from the lock.\n\n**Non-blocking findings**\n- **N1 (AC89 (j) \"the whole one tap away\"; item 16).** For a gate card on the board, and for Plan's gate row, a tap opens a gate sheet whose title is cut again. The whole title is a second tap away. This is a spec tension: the spec also asks for the sheet's title to be cut.\n- **N2 (item 19).** The decision card's fold is still labelled \"The whole record\". The question and gate folds say \"· and the file each answer writes\". The Copy-failed text points to \"the fold below\".\n- **N3 (follow-up, already there before the change).** A choice's \"Copied\" label stays after the owner types new words, though pressing it again would copy different text.\n\n**Coverage notes**\n- Stage 5 was rendered in board-and-sheets mode: Team and member pages were not re-rendered, since stage 5 changes none of their code.\n- For stages 3 and 4, I stopped the pf-x-cards runs (md-extremes plus the portfolio). md-extremes itself was fully covered.\n\n**Open questions**\n- N1: should a gate's title be cut on both the board and its sheet, given that this puts the whole title two taps away?\n- N2: should the decision card's fold say it holds the answer files?",
+    "reviews/M3B/_plan-critic-r3-verbatim.md": "# M3B plan: the Critic's round 3 (PASS), verbatim\n\nDispatched by the orchestrator on 2026-10-26 against build/definer/m3b-plan at cc2d826 (the plan, draft 3).\n\n---\n\nVerdict: PASS\n\nDraft 3 (cc2d826) closes all three of round 2's blocking findings and all six of its notes, and I found nothing new that blocks. Two small notes remain for the Definer. I have no shell, so I read the working tree in /home/user/sd-m3bdef as checked out and took it to be cc2d826. Line numbers below are specs/S-001.md unless named.\n\n**Round 2, checked**\n- **B1, question 1's readings: closed.**\n  - Q1 now offers A, 12–25 Nov (recommended); B, 11–24 Nov; and C, 11–25 Nov, 15 days. Each says what it does to launch-day cards and to the sheet's words (:19569-19578).\n  - The quotes match the project document: \"V4's date plus 14 days\" (docs/PROJECT.md:188-189), and V3's own words (:182).\n  - AC97 gives each reading's words, \"of 14\" or \"of 15\" (:13049-13067), and VT1's row tests all three (:3346).\n  - `DEFAULT: A` matches its \"Left unruled\" line.\n- **B2, question 2's rule: closed.**\n  - The amendment, Q2's WHY, its Context and CS33 now cite docs/PROJECT.md:69 correctly: \"a rewording needs no owner ruling\" (:3270-3274, :19602-19604, :19623-19624, :17398-17400).\n  - The question is asked anyway, because the same answer settles the scope.\n  - R1, reversible, `DEFAULT: A`, `TIMEOUT: 168` agree with AGENTS.md:76.\n  - Its Context gives both lines word for word, matching :3281-3295.\n- **B3, the row's icon: closed.**\n  - One rule at every time (:13090-13095): a red cross if any target is `missed`; the green check only if every target is `met`; the half circle if any is on track or met; otherwise the ring.\n  - The row's parts count every target, a + b + c + d + e being the number of targets (:13072-13075).\n  - VT1's row tests the green check's absence with 3 met and 2 on track, and after the window with no checks (:3346).\n  - The plain paragraph and reading (h) say the same (:3151, :19778-19781).\n- **Notes 1 to 6: settled.**\n  - J25's public figures are named in the plain paragraph (:3160-3162), in Q3 (:19669-19671, its BLAST RADIUS :19675) and in Risks (:18936).\n  - Q1 quotes V3 in its own words.\n  - Q4's WHY names V4's date (:19700-19701). Its quote ends at \"re-aim or stop.\", which matches docs/PROJECT.md:191-194, and AC97 :13159-13165 agrees.\n  - \"Value targets this spec traces to\" now gives docs/PROJECT.md:184 (:3599).\n  - Reading (a) is put to the owner in Q6, and the \"settled\" wording is gone (:3215-3216, :19553).\n  - CS36's ledger clause waits for nothing in the build (:17435-17437, :3339-3340).\n- **Also checked:** `sheetFoot` exists (sandbox.js:3083), and the lineage carries a draft-3 entry.\n\n**Non-blocking notes (Definer)**\n1. **Under Q1's recommended A, the row and the sheet name different start days.**\n   - The row's launch-week words are \"Measured since <launch date>\" (:13080), drawn in CS32 as \"Measured since 11 Nov\" (:17373-17374).\n   - Under A the window starts on 12 Nov, and the sheet says \"Measured from 12 Nov\" (:13056).\n   - Use the window's first day on the row, or say that launch day isn't counted.\n2. **Under Q1's C, the row's words read awkwardly.** \"<window words>\" goes into the row as \"<n> targets · Launch day and the 14 days over · …\" (:13064, :13085), with a capital mid-line and odd grammar. Give C its own row words.\n\n**Self-implication (D-050):** none new. Round 2's flag on B2 stands as recorded.\n\n**CS33: the Critic's check of question 2's lines (draft 3)**\n\nOutcome: PASS for both lines. I checked them against docs/PROJECT.md:69 and the form of the M3G check (P-001-m3g-line-critic.md).\n\nThe lines checked:\n- A: \"The desk's value targets shown (M3B) · done when the desk's preview shows each value target (V1 to V5) from the project document against its measure, the figure where one is recorded or worked out from the records and the measure's state in words where none is yet, and the desk notes on each device what the missed-decision and false-alarm counts need and offers each week's figures for the owner to commit, each with its tests · phase: Build · why: the owner wants to see on the desk whether it is meeting its targets, its response time among them\"\n- B: \"The desk's value targets shown (M3B) · done when the desk's preview shows each value target (V1 to V5) from the project document against its measure, the figure where one is recorded or worked out from the records and the measure's state in words where none is yet, each with its tests · phase: Build · why: the owner wants to see on the desk whether it is meeting its targets, its response time among them\"\n\nFindings:\n- **Text:** both lines match :3281-3295 and Q2's Context (:19625-19637) word for word.\n- **Name:** unchanged, plain English, an achievement, with no code but the id in its place.\n- **\"Done when\":**\n  - Both read as states reached on the preview, with tests, not tasks.\n  - Each matches its scope: A needs all three steps, so M3B can't be reached with any of them unbuilt; B needs the first step alone.\n  - Both hold under every answer to Q1, Q3, Q4 and Q5.\n- **Phase:** Build fits, and each is needed before the Build gate.\n- **Why:**\n  - Present, with no \" · \" inside, and plain words that say why the project needs the milestone.\n  - It is true to the records: V5's \"tracked and shown on the desk\", a target the owner added (:3583-3592), and the owner's pick \"criteria for M3B\" (P-001-trial-view-notes-2.md:168).\n  - The draft-2 why was changed, which counts as a rewording, so this check covers the lines as they now stand.\n- **For the Chief of Staff:**\n  - By docs/PROJECT.md:69, this check is all a rewording needs before it is committed.\n  - Commit line A or B as the owner answers, or line A if Q2 defaults at its timeout. With C, commit nothing.\n  - Name this check and the answer record in the milestones' heading (CS33 :17394-17404).\n\nFiles:\n- /home/user/sd-m3bdef/specs/S-001.md\n- /home/user/sd-m3bdef/docs/PROJECT.md\n- /home/user/sd-m3bdef/AGENTS.md\n- /home/user/sd-m3bdef/src/public/sandbox.js\n- /home/user/sd-m3bdef/decisions/questions/P-001-m3g-line-critic.md\n"
+   },
+   "commits": [
+    {
+     "sha": "cd613bfa994b834727ef256e316efde2bc076e90",
+     "node_id": "C_kwDOU1zG7toAKGNkNjEzYmZhOTk0YjgzNDcyN2VmMjU2ZTMxNmVmZGUyYmMwNzZlOTA",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-10-21T00:29:47Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-10-21T00:29:47Z"
+      },
+      "message": "Record the Reviewer's round-1 report on Setup CS24, verbatim\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY",
+      "tree": {
+       "sha": "5fee33d0d55868e55329e5b6a46103321c635077",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/5fee33d0d55868e55329e5b6a46103321c635077"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/cd613bfa994b834727ef256e316efde2bc076e90",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQOSzwBCe\n5lCVTVPMHHdvzKDfXwFDSl5wcfaKR9Wn3GE24VtPMYdBz/6drdXEN2IX9cyeZxVIcpTSrY1MIjdA\nTQU=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 5fee33d0d55868e55329e5b6a46103321c635077\nparent f654125077d449b267596b1c289b0f8719584c1c\nauthor orchestrator <orchestrator@agents.invalid> 1792542587 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1792542587 +0000\n\nRecord the Reviewer's round-1 report on Setup CS24, verbatim\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/cd613bfa994b834727ef256e316efde2bc076e90",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/cd613bfa994b834727ef256e316efde2bc076e90",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/cd613bfa994b834727ef256e316efde2bc076e90/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "f654125077d449b267596b1c289b0f8719584c1c",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f654125077d449b267596b1c289b0f8719584c1c",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/f654125077d449b267596b1c289b0f8719584c1c"
+      }
+     ],
+     "files": [
+      {
+       "sha": "d7b7cb60bd06a00de8fb7aed7d1fbfd113b4fe8b",
+       "filename": "reviews/cs24/_review-round1-verbatim.md",
+       "status": "added",
+       "additions": 47,
+       "deletions": 0,
+       "changes": 47,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/cd613bfa994b834727ef256e316efde2bc076e90/reviews%2Fcs24%2F_review-round1-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/cd613bfa994b834727ef256e316efde2bc076e90/reviews%2Fcs24%2F_review-round1-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2Fcs24%2F_review-round1-verbatim.md?ref=cd613bfa994b834727ef256e316efde2bc076e90"
+      }
+     ]
+    },
+    {
+     "sha": "5089a9f3eeafda1a92a46ee9d0d7c259451a615d",
+     "node_id": "C_kwDOU1zG7toAKDUwODlhOWYzZWVhZmRhMWE5MmE0NmVlOWQwZDdjMjU5NDUxYTYxNWQ",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-10-21T20:03:40Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-10-21T20:03:40Z"
+      },
+      "message": "Record the Reviewer's review of the J18 leak-scan fix, verbatim\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY\nSpec: S-001",
+      "tree": {
+       "sha": "ea3dba9350b7c5e6163f9347b3b33a6cd7718666",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/ea3dba9350b7c5e6163f9347b3b33a6cd7718666"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/5089a9f3eeafda1a92a46ee9d0d7c259451a615d",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQLD2szZM\nxqGxyPu0DzbE5axdHSeJDrSsNy4nhy6s1w3oEjUPvyatikGoAK9NtkN8RiTAZkkzkSEx47utk9Ej\nHAg=\n-----END SSH SIGNATURE-----",
+       "payload": "tree ea3dba9350b7c5e6163f9347b3b33a6cd7718666\nparent 0d174f76522d348985ddfa9feb72ad01619f1d55\nauthor orchestrator <orchestrator@agents.invalid> 1792613020 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1792613020 +0000\n\nRecord the Reviewer's review of the J18 leak-scan fix, verbatim\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY\nSpec: S-001\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/5089a9f3eeafda1a92a46ee9d0d7c259451a615d",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/5089a9f3eeafda1a92a46ee9d0d7c259451a615d",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/5089a9f3eeafda1a92a46ee9d0d7c259451a615d/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "0d174f76522d348985ddfa9feb72ad01619f1d55",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/0d174f76522d348985ddfa9feb72ad01619f1d55",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/0d174f76522d348985ddfa9feb72ad01619f1d55"
+      }
+     ],
+     "files": [
+      {
+       "sha": "bc0902787e8739988f7e7ccc20a1f4348a7c233e",
+       "filename": "reviews/j18-leak-scan/_review-round1-verbatim.md",
+       "status": "added",
+       "additions": 79,
+       "deletions": 0,
+       "changes": 79,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/5089a9f3eeafda1a92a46ee9d0d7c259451a615d/reviews%2Fj18-leak-scan%2F_review-round1-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/5089a9f3eeafda1a92a46ee9d0d7c259451a615d/reviews%2Fj18-leak-scan%2F_review-round1-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2Fj18-leak-scan%2F_review-round1-verbatim.md?ref=5089a9f3eeafda1a92a46ee9d0d7c259451a615d"
+      }
+     ]
+    },
+    {
+     "sha": "34fbc937e815611977374408eb3474ea9018d93c",
+     "node_id": "C_kwDOU1zG7toAKDM0ZmJjOTM3ZTgxNTYxMTk3NzM3NDQwOGViMzQ3NGVhOTAxOGQ5M2M",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-11-04T17:26:37Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-11-04T17:26:37Z"
+      },
+      "message": "P-004's plan: the Critic's round 1 return, verbatim (FAIL), and the owner's two answers in the handoff\n\nAgent-Session: session_01QBwHGKYRJzkU6QvrF8X1wc",
+      "tree": {
+       "sha": "2468c8704a42e34b0a7aa3a46c9aced93da1ecb5",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/2468c8704a42e34b0a7aa3a46c9aced93da1ecb5"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/34fbc937e815611977374408eb3474ea9018d93c",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQCTSShz+\no394KN60mFG60fJfq1xk6o8ryZdY/ba1D85oJLvwa9IFRpAGBe0sM3FOBgwdFAr3tj7lKOjQ3NEJ\nOQk=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 2468c8704a42e34b0a7aa3a46c9aced93da1ecb5\nparent b59a1a798c09ca9981d0ca01de975ba7d546fbda\nauthor orchestrator <orchestrator@agents.invalid> 1793813197 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1793813197 +0000\n\nP-004's plan: the Critic's round 1 return, verbatim (FAIL), and the owner's two answers in the handoff\n\nAgent-Session: session_01QBwHGKYRJzkU6QvrF8X1wc\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/34fbc937e815611977374408eb3474ea9018d93c",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/34fbc937e815611977374408eb3474ea9018d93c",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/34fbc937e815611977374408eb3474ea9018d93c/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "b59a1a798c09ca9981d0ca01de975ba7d546fbda",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/b59a1a798c09ca9981d0ca01de975ba7d546fbda",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/b59a1a798c09ca9981d0ca01de975ba7d546fbda"
+      }
+     ],
+     "files": [
+      {
+       "sha": "ca9ee9bcbc2c296e0b579006432768e1bc32aa74",
+       "filename": "docs/handoff/2026-11-04-chief-of-staff-widget.md",
+       "status": "modified",
+       "additions": 10,
+       "deletions": 0,
+       "changes": 10,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/34fbc937e815611977374408eb3474ea9018d93c/docs%2Fhandoff%2F2026-11-04-chief-of-staff-widget.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/34fbc937e815611977374408eb3474ea9018d93c/docs%2Fhandoff%2F2026-11-04-chief-of-staff-widget.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/docs%2Fhandoff%2F2026-11-04-chief-of-staff-widget.md?ref=34fbc937e815611977374408eb3474ea9018d93c"
+      },
+      {
+       "sha": "3e6fe99fb225715d7d9fb9af7594ca02b1a4177d",
+       "filename": "reviews/P-004-brief/_critic-r1-verbatim.md",
+       "status": "added",
+       "additions": 88,
+       "deletions": 0,
+       "changes": 88,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/34fbc937e815611977374408eb3474ea9018d93c/reviews%2FP-004-brief%2F_critic-r1-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/34fbc937e815611977374408eb3474ea9018d93c/reviews%2FP-004-brief%2F_critic-r1-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2FP-004-brief%2F_critic-r1-verbatim.md?ref=34fbc937e815611977374408eb3474ea9018d93c"
+      }
+     ]
+    },
+    {
+     "sha": "41ed2abc82a0e4064c5e9fb5612b2cd90e02aa74",
+     "node_id": "C_kwDOU1zG7toAKDQxZWQyYWJjODJhMGU0MDY0YzVlOWZiNTYxMmIyY2Q5MGUwMmFhNzQ",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-10-23T23:49:25Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-10-23T23:49:25Z"
+      },
+      "message": "Record M3D stage 3's reviews verbatim and its captures\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY",
+      "tree": {
+       "sha": "2f9371037f59a1b70a0020260e49d64bb3090438",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/2f9371037f59a1b70a0020260e49d64bb3090438"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/41ed2abc82a0e4064c5e9fb5612b2cd90e02aa74",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQPinZLTH\nhxBWwFC0kygeRJFSAYafiCoVKtgQPCzfqvlMF8ghOIs0ribHeacHhyKFFJcoPWvua1jflQjS7nTP\nVgo=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 2f9371037f59a1b70a0020260e49d64bb3090438\nparent f111eb4fd1cc3c42d2d66563c74fa6f4caafa66c\nauthor orchestrator <orchestrator@agents.invalid> 1792799365 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1792799365 +0000\n\nRecord M3D stage 3's reviews verbatim and its captures\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/41ed2abc82a0e4064c5e9fb5612b2cd90e02aa74",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/41ed2abc82a0e4064c5e9fb5612b2cd90e02aa74",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/41ed2abc82a0e4064c5e9fb5612b2cd90e02aa74/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "f111eb4fd1cc3c42d2d66563c74fa6f4caafa66c",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f111eb4fd1cc3c42d2d66563c74fa6f4caafa66c",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/f111eb4fd1cc3c42d2d66563c74fa6f4caafa66c"
+      }
+     ],
+     "files": [
+      {
+       "sha": "bb0b3b55e3af9f79bbc824cd874fc18c12054c28",
+       "filename": "docs/design/builds/m3d-3/after-s3-home-grouphead-360-light.png",
+       "status": "added",
+       "additions": 0,
+       "deletions": 0,
+       "changes": 0,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/41ed2abc82a0e4064c5e9fb5612b2cd90e02aa74/docs%2Fdesign%2Fbuilds%2Fm3d-3%2Fafter-s3-home-grouphead-360-light.png",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/41ed2abc82a0e4064c5e9fb5612b2cd90e02aa74/docs%2Fdesign%2Fbuilds%2Fm3d-3%2Fafter-s3-home-grouphead-360-light.png",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/docs%2Fdesign%2Fbuilds%2Fm3d-3%2Fafter-s3-home-grouphead-360-light.png?ref=41ed2abc82a0e4064c5e9fb5612b2cd90e02aa74"
+      },
+      {
+       "sha": "243b2fd21053c71042d90384b36eb92104c8166d",
+       "filename": "docs/design/builds/m3d-3/after-s3-plan-groups-360-light.png",
+       "status": "added",
+       "additions": 0,
+       "deletions": 0,
+       "changes": 0,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/41ed2abc82a0e4064c5e9fb5612b2cd90e02aa74/docs%2Fdesign%2Fbuilds%2Fm3d-3%2Fafter-s3-plan-groups-360-light.png",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/41ed2abc82a0e4064c5e9fb5612b2cd90e02aa74/docs%2Fdesign%2Fbuilds%2Fm3d-3%2Fafter-s3-plan-groups-360-light.png",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/docs%2Fdesign%2Fbuilds%2Fm3d-3%2Fafter-s3-plan-groups-360-light.png?ref=41ed2abc82a0e4064c5e9fb5612b2cd90e02aa74"
+      },
+      {
+       "sha": "84a5c560bde16c04c0f0542dabe14160b8175265",
+       "filename": "docs/design/builds/m3d-3/after-s3-plan-groups-414-dark.png",
+       "status": "added",
+       "additions": 0,
+       "deletions": 0,
+       "changes": 0,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/41ed2abc82a0e4064c5e9fb5612b2cd90e02aa74/docs%2Fdesign%2Fbuilds%2Fm3d-3%2Fafter-s3-plan-groups-414-dark.png",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/41ed2abc82a0e4064c5e9fb5612b2cd90e02aa74/docs%2Fdesign%2Fbuilds%2Fm3d-3%2Fafter-s3-plan-groups-414-dark.png",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/docs%2Fdesign%2Fbuilds%2Fm3d-3%2Fafter-s3-plan-groups-414-dark.png?ref=41ed2abc82a0e4064c5e9fb5612b2cd90e02aa74"
+      },
+      {
+       "sha": "04a4cafec20fdfbba8386519ff44c74dfbe52966",
+       "filename": "docs/design/builds/m3d-3/after-s3-tl-top-dark.png",
+       "status": "added",
+       "additions": 0,
+       "deletions": 0,
+       "changes": 0,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/41ed2abc82a0e4064c5e9fb5612b2cd90e02aa74/docs%2Fdesign%2Fbuilds%2Fm3d-3%2Fafter-s3-tl-top-dark.png",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/41ed2abc82a0e4064c5e9fb5612b2cd90e02aa74/docs%2Fdesign%2Fbuilds%2Fm3d-3%2Fafter-s3-tl-top-dark.png",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/docs%2Fdesign%2Fbuilds%2Fm3d-3%2Fafter-s3-tl-top-dark.png?ref=41ed2abc82a0e4064c5e9fb5612b2cd90e02aa74"
+      },
+      {
+       "sha": "38b112074663545dd433f16011e9a6785f561a55",
+       "filename": "reviews/M3D/_stage-3-4-5-design-r1-verbatim.md",
+       "status": "added",
+       "additions": 160,
+       "deletions": 0,
+       "changes": 160,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/41ed2abc82a0e4064c5e9fb5612b2cd90e02aa74/reviews%2FM3D%2F_stage-3-4-5-design-r1-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/41ed2abc82a0e4064c5e9fb5612b2cd90e02aa74/reviews%2FM3D%2F_stage-3-4-5-design-r1-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2FM3D%2F_stage-3-4-5-design-r1-verbatim.md?ref=41ed2abc82a0e4064c5e9fb5612b2cd90e02aa74"
+      },
+      {
+       "sha": "b42c310d12daf6f6a995d03052fda9eb5f82c353",
+       "filename": "reviews/M3D/_stage-3-review-r1-verbatim.md",
+       "status": "added",
+       "additions": 74,
+       "deletions": 0,
+       "changes": 74,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/41ed2abc82a0e4064c5e9fb5612b2cd90e02aa74/reviews%2FM3D%2F_stage-3-review-r1-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/41ed2abc82a0e4064c5e9fb5612b2cd90e02aa74/reviews%2FM3D%2F_stage-3-review-r1-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2FM3D%2F_stage-3-review-r1-verbatim.md?ref=41ed2abc82a0e4064c5e9fb5612b2cd90e02aa74"
+      }
+     ]
+    },
+    {
+     "sha": "f8d6fc7f8ecc075cff0e9cd92145a54d645b5308",
+     "node_id": "C_kwDOU1zG7toAKGY4ZDZmYzdmOGVjYzA3NWNmZjBlOWNkOTIxNDVhNTRkNjQ1YjUzMDg",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-10-26T13:37:46Z"
+      },
+      "committer": {
+       "name": "Claude",
+       "email": "noreply@anthropic.com",
+       "date": "2026-10-26T13:37:46Z"
+      },
+      "message": "Record the M3B plan's reviews verbatim: six rounds, the Reviewer's and Design reviewer's PASS on draft 6\n\nAgent-Session: session_017seyaGqUxAff6E8dKWHDCR",
+      "tree": {
+       "sha": "280d84949c3750f26db5b6b08b1baea569ade883",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/280d84949c3750f26db5b6b08b1baea569ade883"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQFAQHpbX\nhErrV/ftO8FYA6cznouvTTFulvWncFhuEe4ZozTtNxZEP0s3CUz43JP/DPp5EnGIFibQk6bFlVZx\n5Ao=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 280d84949c3750f26db5b6b08b1baea569ade883\nparent bbedc38d71ce1459f55e9ec4a3ea736ecd7b6021\nauthor orchestrator <orchestrator@agents.invalid> 1793021866 +0000\ncommitter Claude <noreply@anthropic.com> 1793021866 +0000\n\nRecord the M3B plan's reviews verbatim: six rounds, the Reviewer's and Design reviewer's PASS on draft 6\n\nAgent-Session: session_017seyaGqUxAff6E8dKWHDCR\n",
+       "verified_at": "2026-10-26T13:38:43Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/comments",
+     "author": null,
+     "committer": {
+      "login": "claude",
+      "id": 81847,
+      "node_id": "MDQ6VXNlcjgxODQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/claude",
+      "html_url": "https://github.com/claude",
+      "followers_url": "https://api.github.com/users/claude/followers",
+      "following_url": "https://api.github.com/users/claude/following{/other_user}",
+      "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+      "organizations_url": "https://api.github.com/users/claude/orgs",
+      "repos_url": "https://api.github.com/users/claude/repos",
+      "events_url": "https://api.github.com/users/claude/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/claude/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "bbedc38d71ce1459f55e9ec4a3ea736ecd7b6021",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/bbedc38d71ce1459f55e9ec4a3ea736ecd7b6021",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/bbedc38d71ce1459f55e9ec4a3ea736ecd7b6021"
+      }
+     ],
+     "files": [
+      {
+       "sha": "fe549ece6f8ae99b95b434ef487fe5e02126b251",
+       "filename": "reviews/M3B/_plan-critic-r1-verbatim.md",
+       "status": "added",
+       "additions": 114,
+       "deletions": 0,
+       "changes": 114,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-critic-r1-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-critic-r1-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2FM3B%2F_plan-critic-r1-verbatim.md?ref=f8d6fc7f8ecc075cff0e9cd92145a54d645b5308"
+      },
+      {
+       "sha": "40b717622e368586176e2dcbafe484c39049baff",
+       "filename": "reviews/M3B/_plan-critic-r2-verbatim.md",
+       "status": "added",
+       "additions": 100,
+       "deletions": 0,
+       "changes": 100,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-critic-r2-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-critic-r2-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2FM3B%2F_plan-critic-r2-verbatim.md?ref=f8d6fc7f8ecc075cff0e9cd92145a54d645b5308"
+      },
+      {
+       "sha": "22e1533f536574978f153cd7a302b734b0d30bfc",
+       "filename": "reviews/M3B/_plan-critic-r3-verbatim.md",
+       "status": "added",
+       "additions": 75,
+       "deletions": 0,
+       "changes": 75,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-critic-r3-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-critic-r3-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2FM3B%2F_plan-critic-r3-verbatim.md?ref=f8d6fc7f8ecc075cff0e9cd92145a54d645b5308"
+      },
+      {
+       "sha": "126122cf649b1b0c879ecc1d94cb8f09471976f8",
+       "filename": "reviews/M3B/_plan-design-r1-verbatim.md",
+       "status": "added",
+       "additions": 128,
+       "deletions": 0,
+       "changes": 128,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-design-r1-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-design-r1-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2FM3B%2F_plan-design-r1-verbatim.md?ref=f8d6fc7f8ecc075cff0e9cd92145a54d645b5308"
+      },
+      {
+       "sha": "14a6396886468e07ff86386794c79e16db73ea93",
+       "filename": "reviews/M3B/_plan-design-r2-verbatim.md",
+       "status": "added",
+       "additions": 105,
+       "deletions": 0,
+       "changes": 105,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-design-r2-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-design-r2-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2FM3B%2F_plan-design-r2-verbatim.md?ref=f8d6fc7f8ecc075cff0e9cd92145a54d645b5308"
+      },
+      {
+       "sha": "c47c6e7de72398e1f62a4e59cff4376f96df7720",
+       "filename": "reviews/M3B/_plan-design-r3-verbatim.md",
+       "status": "added",
+       "additions": 85,
+       "deletions": 0,
+       "changes": 85,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-design-r3-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-design-r3-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2FM3B%2F_plan-design-r3-verbatim.md?ref=f8d6fc7f8ecc075cff0e9cd92145a54d645b5308"
+      },
+      {
+       "sha": "6484df4715f71b334ce92179307326bd493081a2",
+       "filename": "reviews/M3B/_plan-design-r4-verbatim.md",
+       "status": "added",
+       "additions": 77,
+       "deletions": 0,
+       "changes": 77,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-design-r4-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-design-r4-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2FM3B%2F_plan-design-r4-verbatim.md?ref=f8d6fc7f8ecc075cff0e9cd92145a54d645b5308"
+      },
+      {
+       "sha": "22b099fe58b3b1e5889dfa74a5fe0860eef1f19c",
+       "filename": "reviews/M3B/_plan-design-r5-verbatim.md",
+       "status": "added",
+       "additions": 59,
+       "deletions": 0,
+       "changes": 59,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-design-r5-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-design-r5-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2FM3B%2F_plan-design-r5-verbatim.md?ref=f8d6fc7f8ecc075cff0e9cd92145a54d645b5308"
+      },
+      {
+       "sha": "a25190950dced7ed2d710bea24f4dadaf65a9ad0",
+       "filename": "reviews/M3B/_plan-design-r6-verbatim.md",
+       "status": "added",
+       "additions": 89,
+       "deletions": 0,
+       "changes": 89,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-design-r6-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-design-r6-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2FM3B%2F_plan-design-r6-verbatim.md?ref=f8d6fc7f8ecc075cff0e9cd92145a54d645b5308"
+      },
+      {
+       "sha": "a8e76608bbd9646a745b9a22bfd39a3120cc7b92",
+       "filename": "reviews/M3B/_plan-review-r1-verbatim.md",
+       "status": "added",
+       "additions": 103,
+       "deletions": 0,
+       "changes": 103,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-review-r1-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-review-r1-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2FM3B%2F_plan-review-r1-verbatim.md?ref=f8d6fc7f8ecc075cff0e9cd92145a54d645b5308"
+      },
+      {
+       "sha": "57ae945b4f7f6b1054e22abd005205882c3acd97",
+       "filename": "reviews/M3B/_plan-review-r2-verbatim.md",
+       "status": "added",
+       "additions": 60,
+       "deletions": 0,
+       "changes": 60,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-review-r2-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-review-r2-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2FM3B%2F_plan-review-r2-verbatim.md?ref=f8d6fc7f8ecc075cff0e9cd92145a54d645b5308"
+      },
+      {
+       "sha": "e917113090b9feef88d46dc1cf57eef59b74b909",
+       "filename": "reviews/M3B/_plan-review-r3-verbatim.md",
+       "status": "added",
+       "additions": 45,
+       "deletions": 0,
+       "changes": 45,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-review-r3-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-review-r3-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2FM3B%2F_plan-review-r3-verbatim.md?ref=f8d6fc7f8ecc075cff0e9cd92145a54d645b5308"
+      },
+      {
+       "sha": "69b9b48218d6eb490ec543e6979760b160b6a568",
+       "filename": "reviews/M3B/_plan-review-r4-verbatim.md",
+       "status": "added",
+       "additions": 45,
+       "deletions": 0,
+       "changes": 45,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-review-r4-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-review-r4-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2FM3B%2F_plan-review-r4-verbatim.md?ref=f8d6fc7f8ecc075cff0e9cd92145a54d645b5308"
+      },
+      {
+       "sha": "741ef1f892220434dfb57b4fde663970c36b94ae",
+       "filename": "reviews/M3B/_plan-review-r5-verbatim.md",
+       "status": "added",
+       "additions": 37,
+       "deletions": 0,
+       "changes": 37,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-review-r5-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-review-r5-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2FM3B%2F_plan-review-r5-verbatim.md?ref=f8d6fc7f8ecc075cff0e9cd92145a54d645b5308"
+      },
+      {
+       "sha": "b0d707f5f5081160045a363ce4bc31c68fe682db",
+       "filename": "reviews/M3B/_plan-review-r6-verbatim.md",
+       "status": "added",
+       "additions": 57,
+       "deletions": 0,
+       "changes": 57,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-review-r6-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/f8d6fc7f8ecc075cff0e9cd92145a54d645b5308/reviews%2FM3B%2F_plan-review-r6-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2FM3B%2F_plan-review-r6-verbatim.md?ref=f8d6fc7f8ecc075cff0e9cd92145a54d645b5308"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "expect": [
+  {
+   "match": {
+    "source_path": "reviews/cs24/_review-round1-verbatim.md"
+   },
+   "count": 0,
+   "why": "J1 (ix)(h) and (vii): \"Setup CS24 …: the Reviewer's round-1 report\" names no stage, build, plan, draft, amendment or spec id: (vii)'s, no event"
+  },
+  {
+   "match": {
+    "source_path": "reviews/j18-leak-scan/_review-round1-verbatim.md"
+   },
+   "count": 0,
+   "why": "J1 (ix)(h) and (vii): \"The J18 leak-scan fix: the Reviewer's review\" is neither a spec's nor a build's round: no event"
+  },
+  {
+   "match": {
+    "source_path": "reviews/P-004-brief/_critic-r1-verbatim.md"
+   },
+   "count": 0,
+   "why": "J1 (v), (vii): P-004-brief/ names no question or card; \"Critic, round 1, verbatim — docs/PROJECT.md …\" is (vii)'s, no event"
+  },
+  {
+   "match": {
+    "source_path": "reviews/M3D/_stage-3-4-5-design-r1-verbatim.md"
+   },
+   "count": 0,
+   "why": "J1 (ix)(h): a Design reviewer's file holding parts under stage headings stays (vii)'s whole: no event"
+  },
+  {
+   "match": {
+    "source_path": "reviews/M3B/_plan-critic-r3-verbatim.md"
+   },
+   "count": 1,
+   "why": "J1 (ix)(h) and (xx)(c) for (i): \"M3B plan: the Critic's round 3 (PASS)\" names no spec (S-001 only in its prose): drawn under :117 by its verdict, spec and piece `not recorded`",
+   "fields": {
+    "kind": "review",
+    "who": "not recorded",
+    "piece": "not recorded",
+    "state": "passed"
+   }
+  }
+ ]
+}

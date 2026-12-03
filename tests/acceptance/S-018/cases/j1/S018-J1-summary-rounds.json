@@ -1,0 +1,728 @@
+{
+ "case": "S018-J1-summary-rounds",
+ "kind": "read",
+ "now": "2026-12-03T18:00:00Z",
+ "about": "Rounds stated in recorders' lines with no kept round: Personal-Org-Operating-Model reviews/20/reviewer.md's per-spec lines (S2), reviews/1/reviewer.md's `Earlier rounds 1–3 were FAIL` (S3), and Service-Desk decisions/questions/P-005-experiments.md's `How it was answered:` line (S4).",
+ "spec": [
+  "J1 (xvii), line 275",
+  "J1 (xx)(e), line 283-288",
+  "AC2"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/20/reviewer.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "object": "GET /repos/shumpmaster/Personal-Org-Operating-Model/commits/d8e2f28600d7dcb107579a859939aa6e82f8cdc5",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/1/reviewer.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "object": "GET /repos/shumpmaster/Personal-Org-Operating-Model/commits/260be04f39c4691c8b17d021d9ed3e4f79faf3aa",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "object": "GET /repos/shumpmaster/Personal-Org-Operating-Model/commits/e8e4837eb6a7b27bb1f029ec48ff4a33c2ddc682",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "specs/S-017-loop-and-alerts.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "specs/S-018-quiet-branch-runs.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "specs/S-019-definer-own-lane.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "specs/S-002-v2.3-tools.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "decisions/questions/P-005-experiments.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/6f103d113322aab2bf129fdbe82c8a7cb47cc645",
+   "read": "2026-12-03"
+  }
+ ],
+ "projects": [
+  {
+   "project": "shumpmaster/Personal-Org-Operating-Model",
+   "main": "ee166218b0eba63224bc3a36420006f2f002a5f1",
+   "files": {
+    "reviews/20/reviewer.md": "Verdict: PASS\nReviewer: reviewer (read-only subagents, fresh context per review)\nReviewed: PR #20 at b5f0dfd: specs S-017, S-018 and S-019 with their builds.\n- S-017 plan review: FAIL rounds 1 to 4, PASS round 5 (frozen fb6d0c8, L-0121). Build review: round 1 FAIL (two locked token pins outside the supersession table: tests/test_s015_workflows.py test_secrets_and_tokens, tests/test_s015_loop.py:369-376), covered by owner ruling L-0124; round 2 PASS at 5f8e9b1 (build unchanged since round 1; full suite 1122 OK).\n- S-018 plan review: FAIL rounds 1 and 2 (round 1: the first draft skipped scheduled runs), PASS round 3 (frozen 17fa3cd, L-0122). Build review: PASS at b5f0dfd (full suite 1147 OK; new tests fail without the `if:`).\n- S-019 plan review: FAIL round 1, PASS round 2 (frozen 29f566a, L-0123). Build review: PASS at 08fead0 (full suite 1136 OK; 8 of 14 new tests fail on the old code).\nOpen non-blocking follow-ups: S-017 build round 1 findings 2 to 5 (a timed-out issue create can duplicate an issue; alerts has no overall time budget; an unparsable status file reads as a withdrawn card; the 180-second early stop sleeps first); S-018 test name still says \"refused_at_once\"; S-018 AC3's live check after adoption.\nReturns: the reviewer hand-backs in the Chief of Staff's session of 2026-10-05.\n",
+    "reviews/1/reviewer.md": "Verdict: PASS\nReviewer: reviewer (read-only subagent, fresh context), review round 4 of spec S-002\nReviewed: build/tools-builder/s-002 at 71a2407 (a89f11c..71a2407), merged as 82af673\nRecorded by: orchestrator. The reviewer's full return is kept verbatim in\nreviews/1/_reviewer-round4-verbatim.md (moved there by L-0029, because S-003's verdict rule\nallows the verdict keyword only at the start of a line, and the verbatim text quotes it mid-line).\nEarlier rounds 1–3 were FAIL; see docs/LEDGER.md L-0012 and L-0013.\n",
+    "specs/S-017-loop-and-alerts.md": "# Spec S-017 — the loop never stalls on a running check; the owner is alerted on every card\n\nstatus: frozen   frozen_at: the commit that sets this line (before any build)   workstream: main\nwork-type: fix   design_id: loop-alerts-v5   lineage: [S-013, S-015, S-016]\nmechanism: the decide job's existing governance read waits, against one wall-clock deadline, for the tip's governance run to finish before the decide step reads it; a run that still holds while it would have dispatched work starts the next run itself, at most two retries after a hold; a new commit-job step keeps one GitHub issue, assigned to the owner, open for each card that waits on the owner (decision cards, the governance-hold card and the merge cards), and closes it when the card is no longer waiting.\nproblem: every owner commit to decisions/** starts the Orchestrator and, through its push, a governance run. When the decide job reads the tip's governance run as `running` or `absent` it holds (S-013 AC6). The run that applies the owner's answer self-dispatches (its decision counts as applied, `dispatch_gate`), but that next run starts on the Orchestrator's own new tip, whose governance run it has just started: it reads `running`, holds, applies nothing and records no `ok`, so `dispatch_gate` starts no further run. Only the `*/30` schedule recovers, and GitHub fires it best-effort (docs/LESSONS.md LL-022, measured 2026-10-02: about five runs a day). Service-Desk evidence, 2026-10-05: run 37309633189 (self-dispatched) logged \"HOLD: the latest governance run on 3d97c15151ad is running; decisions apply, nothing is dispatched\", its \"Start the next run\" step was skipped, and P-001 waited until a manual start at 12:50 UTC; the same happened after the owner's merges at 13:44 and 15:50, recovered by hand at 16:03. Separately, the owner learns of a new card only by being told in a session.\n\n## What this spec supersedes (owner-visible)\n| Frozen criterion | Changed by | How |\n|---|---|---|\n| S-013 AC6 (one read of the governance runs; an immediate hold on `running` or `absent`) | AC1 | the read waits up to a deadline first; the hold rule itself is unchanged |\n| S-013 AC10's AC6 workflow tests (tests/test_s013_gate.py:727-757) | AC1, AC3, AC5 | the simulator replaces the wait's clock, so they still finish at once; the GH_TOKEN allow-list gains the alerts step |\n| S-015 AC10 (self-dispatch only on an `ok` outcome or an applied decision) | AC2 | also on a hold that left work undispatched, at most two retries after a hold |\n| S-015 AC11 (the workflow's one dispatch input, `chain`) | AC2 | a second input, `held` |\n| S-015 AC6 and AC11 (the commit job's permissions are exactly `contents: write, actions: write`) | AC3 | plus `issues: write` |\n| S-015 AC14's workflow-exactness tests (tests/test_s015_workflows.py: permissions, decide outputs, dispatch inputs, step order) | AC1 to AC3 | the new decide outputs, the `held` input, the new commit permission and step |\n\n## Acceptance criteria (scenarios; for owner approval)\n- **AC1 — Wait, then decide.** `ci-runs` gains `--wait-seconds N` (the workflow passes 240; a Service-Desk governance run takes 20 to 60 seconds, runs 241 to 264; no workflow input or variable can change it). It reads the tip's governance runs as today; while the latest run on the tip is not completed, or there is none, it reads again every 30 seconds until a completed run is seen or a monotonic deadline of N seconds from its start passes. Each `gh api` call's timeout is the smaller of 60 seconds and the time left, so the whole step ends by the deadline plus one second of slack. If no run on the tip has appeared after 180 seconds, it stops waiting early (a run that never starts is not waited for). It writes the last answer read, exactly as today, and the decide step is unchanged in what it reads, so `now` is taken after the wait. A read that fails (`gh` exit not 0, or an answer that is not JSON) is retried on the same schedule until the deadline; the answer written is the last good one read, or the error if none was. The decide job's `timeout-minutes` stays 15 (a four-minute wait fits). The wait's clock and sleep are module-level functions that unit tests replace; the simulated workflow (tests/_gha.py) sets the environment variable `ORCH_SIMULATED_CLOCK=1` (tests/_gha.py), which `ci-runs` alone reads: its sleep then returns at once and adds the slept seconds to a virtual offset that its own clock adds, so the deadline passes in virtual time (the `gh api` cut-off uses the same clock); no global `time` function is patched, so other steps' timeouts are unchanged, and its `running` and `absent` cases finish at once. A test asserts no template workflow sets that variable, and that a simulated `running` case makes 8 reads (at virtual 0, 30, ..., 210 seconds; no read starts once the time left is 0) and ends in under five seconds, and a simulated `absent` case makes 6 reads (at 0 to 150 seconds) before stopping at 180. Tests: green after three reads stops waiting; still running at the deadline writes the running answer and holds; a reader that hangs is cut off at the time left; `absent` for 180 seconds stops early; `failed` stops at once; an error read then a green read writes the green answer; errors only to the deadline write the error.\n- **AC2 — No dead end on a hold.** The decide step also reports, as job outputs, its CI state `ci` and `held_work`: the number of dispatch entries its `step` would have planned without `--hold` (0 when it did not hold), computed by running `step` a second time on a temporary copy of the tree, so what it hands on is byte-identical to a run without the count (a test). The workflow gains a second dispatch input, `held` (default `\"0\"`: how many self-dispatches after a hold, in a row, led to this run). The commit job passes `--ci-state`, `--held-work` and `--held` to `commit`. `dispatch_gate` keeps today's reasons (an `ok` outcome or an applied decision, which dispatch with `held` 0), and also dispatches, with `held` + 1, when this run held with `ci` `running` or `absent`, `held_work` is above 0 and `held` is below 2. The chain cap of 5 still applies to every dispatch. `commit` outputs `next_held` beside `next_chain`; \"Start the next run\" passes it, and `dispatch` gains `--held N` and sends `-f held=N`. `held` is read as `chain` is: empty (a push or schedule run) is 0; digits 0 to 2 are taken; anything else never self-dispatches on a hold (a test). A hold with `failed` or `unreadable` never self-dispatches (the 60-minute hold card covers it). Tests: a hold at chain 3 that follows an `ok` dispatches with held 1; held 1 dispatches with held 2; held 2 does not; held-failed does not; no held work does not; usage-limit still blocks; the decided tar is identical with and without the count.\n- **AC3 — One issue per waiting card, assigned to the owner.** A new subcommand `alerts` runs in the commit job on every run, after both start steps, with `if: ${{ !cancelled() && steps.commit.outcome == 'success' }}`, `GH_TOKEN: ${{ github.token }}`, `OWNER_LOGIN: ${{ vars.OWNER_LOGIN }}`, and it always exits 0 (every failure is printed and skipped).\n  - *What waits:* `alerts` fetches and reads `origin/<default>` after this run's push (the checkout stays at the base). Three kinds of card wait: (1) each `status/<item>.toml` with `state = \"waiting-owner\"` gives the card `<item> <gate>-<card>` (its queue file names the words); (2) the newest `queue/ci-hold-<sha12>.md` (by its commit time on the default branch) gives the card `ci-hold <sha12>`, waiting until a governance run whose head is that card's commit or a descendant of it concludes `success`; an older ci-hold card never waits; (3) each `queue/<item>-merge-conflict.md` and `queue/<item>-merge-by-hand.md` gives the card `<item> merge-<conflict|by-hand> <tip12>`, where `<tip12>` is the item tip the card names, waiting until that tip is an ancestor of the default branch's tip (a merge by the gate or by hand) or status/merges.jsonl records it; a rewritten card with a new tip is a new card. Any open issue whose card no longer exists in that form (the queue file is gone or names another tip, or the item's status is `closed`) is closed too.\n  - *Assignee:* every issue is assigned to `OWNER_LOGIN`, including `dor-fail` cards, which the Chief of Staff may also answer (ROUTING.toml `answered_by`); the body says who may answer.\n  - *Governance runs:* the ci-hold rule reads the governance runs on the default branch through the same REST endpoint as `ci-runs` (filtered by branch), and tests ancestry with `git merge-base --is-ancestor` after the fetch.\n  - *Matching:* every issue it manages carries the label `needs-you` and a hidden first body line `<!-- needs-you:<card id> -->`, matched exactly. It lists issues through the REST list endpoint (`labels=needs-you&state=all`, paginated), never through search.\n  - *Opening:* a waiting card with no issue carrying its marker gets one: title `Needs you: <card id>`; body (at most 4,000 characters, quoting only Orchestrator-generated card text) the card's sections 1 and 4, a link to the queue file, and, for each word the card lists, a prefilled new-file link that commits `Decision: <word>` to its answer path, or an edit link to that path if an answer file already exists (one `step` rejected). Assignee `OWNER_LOGIN` if it matches GitHub's login pattern; if it is unset, malformed, or the create fails on the assignee, the issue is created unassigned with a body note. If the label does not exist, `alerts` creates it first.\n  - *Closing:* an open issue whose card no longer waits (its item left `waiting-owner` on that gate and card; a governance run on the ci-hold card's commit or a descendant of it concluded `success`, or a newer ci-hold card exists; the merge tip is an ancestor of the default tip or recorded) gets a comment naming why and is closed: `No longer waiting: answered (<status state>)`, `No longer waiting: governance green`, `No longer waiting: merged`, or `No longer waiting: card withdrawn` (the card is gone, names another tip, or its item is closed). A closed issue is never reopened and never duplicated (the owner may dismiss one).\n  - Tests with a fake `gh`: open once per card across two runs; exact matching (`dor-1` is not `dor-10`); a closed-unanswered issue is not reopened or duplicated; an answer file that `step` rejects keeps the card waiting and the issue open; label created when missing; malformed and failing assignee fall back to unassigned; ci-hold opens on a held run's own push and closes after a green run; an old ci-hold card plus a just-started governance run opens nothing; a second hold opens a second issue; a merge card closes after a merge by hand (ancestor test) and after a recorded merge; a second failure on a new tip opens a new issue; reads the pushed tip, not the checkout; an edit link for an existing answer; body cap; an `alerts` failure never stops \"Start the next run\" (which runs before it) or the job.\n- **AC4 — Setup and adoption.** template-v3's SETUP.md tells the owner to set the repository variable `OWNER_LOGIN` and to turn on push for \"Assigned\" in the GitHub mobile app. The template's orchestrator.yml carries AC1 to AC3; a project adopts by copying it and tools/orchestrator_git.py to `governance/checks/orchestrator_git.py`, as for S-016.\n- **AC5 — Tested offline.** `python3 -m unittest discover -s tests` and `tools/check_all.sh` pass; the new tests are in tests/test_s017_loop_alerts.py, and the superseded pins in tests/test_s015_workflows.py and tests/test_s013_gate.py change only as the table above says.\n\n## Facts relied on\n- tools/orchestrator_git.py: `cmd_ci_runs` (one `gh api` read, timeout 120, lines 1248-1273), `ci_state` (1180-1203), `hold_card` (1206-1220), `dispatch_gate` (2799-2818); template-v3/.github/workflows/orchestrator.yml: decide timeout 15 (42), \"Read the governance runs\" holds the only decide-job GH_TOKEN (64-67), commit permissions (410-412), \"Start the next run\" (448-454).\n- Service-Desk answers committed by the owner on GitHub's web page pass `record-decisions` today (decisions/Q-009/stop-1.md, 2026-10-05, applied by the Orchestrator with `proxy: false`), and its default branch accepts the owner's direct web commits.\n\n## Known limits\n- GitHub's delivery of the push is outside the repository; AC4 only tells the owner how to enable it.\n- A governance run slower than four minutes still ends in a hold; AC2 retries at most twice after a hold, then the schedule.\n- A tip whose governance run never starts (a failed `dispatch-governance`) is waited on for 180 seconds per run and retried twice; starting the governance run again is left to a later change.\n- A schedule run that replaces a pending self-dispatched one starts with `held` 0 (S-016 AC7), so the two-hold bound is per sequence of runs, not per tip.\n- The green read is for the tip at checkout; an owner push during the wait lands on a tip the merge gate does not re-read before merging (as today, over a longer window).\n\n## Areas touched\ntools/orchestrator_git.py, template-v3/.github/workflows/orchestrator.yml, template-v3/docs/SETUP.md, tests/test_s017_loop_alerts.py, tests/test_s015_workflows.py, tests/test_s013_gate.py, tests/_gha.py.\n",
+    "specs/S-018-quiet-branch-runs.md": "# Spec S-018 — a push to another branch skips the Orchestrator quietly\n\nstatus: frozen   frozen_at: the commit that sets this line (before any build)   workstream: main\nwork-type: fix   design_id: quiet-branch-runs-v3   lineage: [S-015, S-016, S-017]\nmechanism: the orchestrator workflow's first job runs only on the default branch, so a push to any other branch ends as a skipped run, not a failed one; the decide job's own refusal stays as a second guard.\nproblem: the workflow's push trigger has no branch filter (S-016 AC7), so every agent push to a working branch that touches decisions/** or intake/** starts the Orchestrator. Its decide job refuses any ref but the default branch (orchestrator_git.py:1297-1306) by failing, and GitHub sends a \"workflow run failed\" notification to the account that pushed. In Service-Desk on 2026-10-05 that is the owner's account: runs #152, #158, #160 and #170, each \"decide: failed after 10s\" on a build/ branch. The owner reads them as real failures.\n\n## What this spec supersedes (owner-visible)\n| Frozen criterion | Changed by | How |\n|---|---|---|\n| S-016 AC7 (a run from another branch is refused at once by the decide job; the workflow comments at orchestrator.yml:10 and 26-28 say so) | AC1 | it is skipped before the decide job starts and the comments say so; the refusal remains for a run that reaches it |\n| S-015 AC14's workflow-exactness tests | AC1 | the decide job gains one `if:` |\n| S-016's `test_a_run_from_another_branch_is_refused_at_once` (tests/test_s016_hardening.py:1270-1285) | AC1, AC2 | its first half now asserts `decide` is `skipped` and no job failed; its second half (`default_branch=\"feature\"`, decide succeeds) is unchanged. The refusal itself stays locked by tests/test_s015_orchestrator_git.py:415 (`decide --ref refs/heads/feature`), unchanged |\n\n## Acceptance criteria (scenarios; for owner approval)\n- **AC1 — Skip, don't fail.** The orchestrator workflow's `decide` job gains `if: github.event_name == 'schedule' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)` (a schedule payload carries no `repository`, and GitHub runs a schedule only on the default branch, as orchestrator_git.py:1301-1302 already assumes; without the first clause every scheduled run would be skipped). Every later job already needs decide's success, so on any other ref the whole run ends with every job skipped and the run's conclusion is not `failure`. Nothing else changes: the push trigger keeps no branch filter and its path filter (S-016 AC7), and `decide` still refuses any other ref if it is reached. The concurrency group `orchestrator-${{ github.ref }}` is unchanged, so a skipped run on another ref still cannot replace a pending default-branch run (S-016 AC7's test still applies). A manual start from another branch, and a tag push (GitHub applies no `paths` filter to tags), are skipped the same way.\n- **AC2 — Tested offline.** The simulated workflow (tests/_gha.py, which already evaluates job-level `if:` with `format()` and the event payload) shows: a push to `build/x/y` that touches decisions/** ends with every job skipped and no failed job; a manual start from `build/x/y` is skipped; a tag push is skipped; a default-branch push, a default-branch manual start and a `schedule` run (the simulator's default event) each run `decide` as today; a direct `decide --ref refs/heads/feature` still exits 1 with \"the loop runs only on the default branch\"; tests/test_s015_workflows.py pins the new `if:`. `python3 -m unittest discover -s tests` and `tools/check_all.sh` pass.\n- **AC3 — Order and adoption.** S-018 is built on top of S-017's merged workflow and its test pins (the same files), after S-017's build review. Projects adopt by copying the template's orchestrator.yml, with S-017. **Proved live:** after adoption in Service-Desk, one push to a `build/` branch that touches decisions/** is checked: the run's conclusion is not `failure`, and the owner reports no failure notification.\n\n## Facts relied on\n- tools/orchestrator_git.py:1297-1306 (the refusal); template-v3/.github/workflows/orchestrator.yml (decide is the first job; prepare, record and commit need it).\n- GitHub notifies the triggering account of a failed run (owner's report, 2026-10-05: two \"failed\" notifications for runs on build/ branches). That a run with every job skipped neither concludes `failure` nor notifies is expected but unconfirmed here; AC3's live check confirms it.\n\n## Known limits\n- A branch copy of the workflow can remove the `if:`; the decide job's refusal still stops it, as today.\n- The schedule clause trusts the event name alone (GitHub runs a schedule only on the default branch), so for schedule runs the decide job's refusal is the only ref check, as today.\n\n## Areas touched\ntemplate-v3/.github/workflows/orchestrator.yml, tests/test_s015_workflows.py, tests/test_s016_hardening.py, tests/test_s018_quiet_branch_runs.py.\n",
+    "specs/S-019-definer-own-lane.md": "# Spec S-019 — the Definer's own spec and experiment files are not judged against the spec's Areas touched\n\nstatus: frozen   frozen_at: the commit that sets this line (before any build)   workstream: main\nwork-type: fix   design_id: definer-own-lane-v2   lineage: [S-009, S-013, S-015]\nmechanism: in `v3_checks.py scope`, a path that a commit by roster id `definer` changes inside the Definer's own surface (the `definer` block of the surface map `check_scope` already loads, the same one the surface guard reads: specs/**, experiments/**) is bounded by the surface map, as the Chief of Staff's writes are, and not by the Areas touched of the spec it names; every other path of such a commit, and every path of any other role's spec-scoped commit, is judged as today.\nproblem: Service-Desk's first Define session (P-001, run 37347719171, 2026-10-05 17:21 UTC) wrote specs/S-001.md and four experiment registrations (experiments/E-001 to E-004) in one commit carrying `Spec: S-001`, as its role requires. The commit job's `v3_checks.py scope` judged every path against S-001's \"Areas touched\", which describe the build, not the spec, and refused all five (\"outside the Areas touched of S-001\"); nothing was pushed and the session became an `error`. The design expected the Definer to list its own files in Areas touched (tests/test_s009_v3_checks.py:1023; the loop fixtures' Areas touched include `specs/**`, tests/_s015.py:60), but nothing tells it to: the template's hint (template-v3/specs/_TEMPLATE.md:17-18) and the Definer's card (template-v3/.claude/agents/definer.md:11) both describe Areas touched as where the work goes. A brief or template fix would depend on the model complying and would also put spec and experiment paths \"In scope\" for the Builder (_TEMPLATE.md:35); this spec chooses a check-level rule instead, which needs no compliance and keeps Areas touched about the build. Until it lands, the retry fails the same way and then raises a failure card (tools/orchestrator.py apply_outcome: two errors in a row).\n\n## What this spec supersedes (owner-visible)\n| Frozen criterion | Changed by | How |\n|---|---|---|\n| S-009 AC3 / D-048 (every path of a commit with a `Spec:` trailer must match that spec's Areas touched) | AC1 | except a Definer commit's paths inside the Definer's own surface, which the surface map bounds |\n| S-013 AC7 (the Definer marks the old spec superseded under the new spec's trailer) | AC1 | passes without the old spec's path in the new spec's Areas touched |\n\n## Acceptance criteria (scenarios; for owner approval)\n- **AC1 — The Definer's lane.** In `check_scope`, for a non-merge commit whose author is the roster id `definer` and which carries one `Spec:` trailer naming a spec file present at that commit, each path that the `definer` block of the map `check_scope` loads (`g.load_surfaces(root)`, as `surface_guard` does) includes, matched with `glob_list_includes` so `!` lines are honoured, is skipped (counted, not judged against Areas touched); its other paths are judged as today. The surface guard (surface_guard.py diff) still rejects any path outside the Definer's surface, so the Definer gains no reach. The `Spec:` trailer is still required (a Definer commit without one still fails as a builder-class commit without a trailer).\n- **AC2 — Notes.** A separate NOTE line, `NOTE: N definer-lane path(s) bounded by the surface map, not Areas touched`, is printed when N > 0; the existing summary NOTE line is unchanged (tests/test_s009_v3_checks.py:396 and tests/test_s010_v3_team.py:428 pin it).\n- **AC3 — Tested offline.** Tests in tests/test_s019_definer_own_lane.py: a Definer commit with `Spec: S-001` adding specs/S-001.md and experiments/E-001.md passes; the same commit also touching a build path outside Areas touched fails on that path only; a builder commit touching specs/S-001.md with `Spec: S-001` still fails; a Definer commit with no Spec: trailer still fails; a spec whose Areas touched already list `specs/**` behaves as today; with an `!experiments/E-9.md` line in the definer block, that path is judged against Areas touched again; a Definer commit with `Spec: S-001` changing frozen specs/S-000.md passes scope, and `spec_check.py frozen --base <base>` run on the same range fails it; a non-Definer commit touching experiments/** with a `Spec:` trailer is judged as today. `python3 -m unittest discover -s tests` and `tools/check_all.sh` pass.\n- **AC4 — Adoption.** template-v3 carries the fix (its governance checks are copied from tools/); Service-Desk adopts by copying tools/v3_checks.py to governance/checks/v3_checks.py, before or with S-017.\n\n## Facts relied on\n- tools/v3_checks.py:332-392 (`check_scope`: every path of a spec-scoped commit must match Areas touched, bookkeeping or an extension); Service-Desk governance/checks/v3_checks.py is identical in that range (`diff`, 2026-10-05).\n- Service-Desk run 37347719171, commit job log: \"REFUSED: P-001: v3_checks.py scope on d6a02f32bcda..ab84375635f4 (build/definer/S-001) failed\", with specs/S-001.md and experiments/E-001 to E-004 each \"outside the Areas touched of S-001\".\n- tests/test_s009_v3_checks.py:1023 (\"The definer's own commit of the spec is scoped by it, so the spec file is in its areas\") and tests/_s015.py:60 (fixtures' Areas touched include `specs/**`): the mechanism this replaces.\n- Service-Desk governance/SURFACES.md: the `definer` surface is `specs/**`, `experiments/**`; the roster lists `definer` as class builder.\n\n## Known limits\n- A Definer commit may change any spec or experiment file under its surface while naming one spec; the surface map bounds it, and `spec_check frozen` (S-013 AC7's gate) protects frozen specs. The commit job does not run that check, so such an edit can land on the item branch and is stopped at the merge gate's `check_all.sh` or the default branch's governance run; drafts are protected by review.\n\n## Areas touched\ntools/v3_checks.py, tests/test_s019_definer_own_lane.py.\n",
+    "specs/S-002-v2.3-tools.md": "# Spec S-002 — Governance tools for model v2.3\n\nstatus: frozen   frozen_at: the commit that adds this file (before any build)   workstream: tooling\nwork-type: feature   design_id: gov-tools-v2   lineage: [gov-tools-v1 (S-001), extended, not killed]\nmechanism: The stdlib-only checkers gain a commit-range walk and a risk-path/verdict reader. CI can then prove who wrote each commit, where they wrote, and which reviews a PR still needs, all from files in the repository.\nproblem: v2.3 (L-0009) makes authorship, required reviews, reader/researcher tool limits, test-author independence and one active builder per surface into CI rules. The S-001 tools check none of these.\n\nS-001 still governs everything this spec doesn't change. Where they conflict, this spec wins.\n\n## Constraints (all tools)\n\n- **Python 3.11+**, standard library only (L-0005). `tomllib` is the only new module. On an\n  older Python, `review_check.py` prints `ERROR: Python 3.11+ is required (tomllib)` and exits 2.\n- The S-001 conventions still hold: `--root` defaults to `.`; exit 0 = pass, 1 = rule violated,\n  2 = usage or parse error; one violation per line, naming the file or commit and the rule;\n  notes start `NOTE:`; deterministic output, in stable order. Commit hashes may appear in\n  messages from the range walk, since they identify the violation.\n- Anything that reads git must also accept an explicit input, so most tests can run without\n  git: `--files-from` for file lists, and `--commits-from` (below) for commit walks. At least one\n  test per git-reading mode must use a real temporary repository.\n- Shared parsing goes in `tools/govlib.py`, which new-project.sh copies with the other tools.\n\n## Format changes\n\n### `governance/SURFACES.md` (amends S-001)\n\n1. **Roster classes** (L-0006): `class` ∈ {`builder`, `reviewer`, `reader`, `researcher`}.\n   *Reviewer-class* means `reviewer`, `reader` or `researcher`. Every S-001 rule about\n   \"reviewer-class\" now applies to all three: no globs in the surface block, and no changes in\n   `diff AGENT`.\n2. **`humans` block** (L-0007): an optional fenced block with info string `humans`. Each\n   non-comment, non-blank line is `Name <email>`, matching `^(.+?)\\s*<([^<>\\s]+@[^<>\\s]+)>$`.\n   Emails match case-insensitively. A malformed line, a duplicate email, an email ending in\n   `@agents.invalid`, or a second `humans` block is a map problem, reported by `check`.\n3. **`exempt` block**: an optional fenced block with info string `exempt`. Each non-comment,\n   non-blank line is `<40-hex commit sha> <ledger id>`, whitespace-separated. `check` fails on a\n   short or non-hex sha, a duplicate sha, a second `exempt` block, or a ledger id that isn't an\n   entry heading in `docs/LEDGER.md`. It reads the ledger with `govlib.parse_ledger`, and if the\n   ledger is missing, every exemption fails. Exempt commits are skipped by the range walk with a\n   note. The block exists for commits that predate the identity rules, such as a founding import.\n4. Unknown fenced blocks are still ignored.\n\n### Commit identity and trailers (L-0008)\n\n- An **agent commit** has an author email of the form `<id>@agents.invalid`, compared\n  case-sensitively, where `<id>` is a roster id or `orchestrator`. Its author name must equal\n  `<id>` exactly.\n- A **human commit** has an author email listed in the `humans` block.\n- Only the author is checked, never the committer.\n- Trailers are read from the commit message's trailer block, as `git interpret-trailers --parse`\n  sees it. The tools may get them with `git log --format=%(trailers:key=...,valueonly)` or by\n  parsing `%B`. The one rule is that a `Key: value` line only counts inside the final trailer\n  paragraph.\n  - `Agent-Session: <id>`: required, exactly once, non-empty, on every agent commit.\n  - `Spec: <spec id>`: optional. At most one per commit. Builder commits that implement a spec\n    carry it.\n\n### `governance/risk-paths.toml` (new; replaces `risk-paths.yaml`, L-0005)\n\n```toml\nunmatched = \"R1\"          # optional; class for a path no rule matches; default \"R1\"\n\n[classes]                 # optional table; each key R0..R3 → list of globs (surface-map syntax)\nR3 = [\"governance/**\", \".github/**\"]\nR2 = []\nR1 = [\"tools/**\"]\nR0 = [\"docs/**\"]\n\n[reviews]                 # required; must define all four keys R0..R3 → list of reviewer ids\nR0 = []\nR1 = [\"reviewer\"]\nR2 = [\"reviewer\"]\nR3 = [\"reviewer\", \"owner\"]\n\n[paths.\"src/auth/**\"]     # optional domain tables; the key is one glob\nrisk = \"R3\"               # optional; raises matching paths to at least this class\nreviews = [\"security-reviewer\"]   # optional; added to the defaults, never replacing them\nchecks = [\"protocol-verifier\"]    # optional; reported as notes, not verified, at T1\n```\n\n- A path's class is the **highest** class among every `[classes]` glob and every domain `risk`\n  that matches it, or `unmatched` if nothing matches. A change's class is the highest class of\n  its changed paths. It is R0 when nothing changed.\n- Required reviewers = `reviews[<change class>]` ∪ the `reviews` of every domain whose glob\n  matches at least one changed path. `owner` is a reserved reviewer id meaning the human owner.\n  Every other id must be a reviewer-class roster id.\n- Globs use `govlib.glob_match`. A leading `!` isn't supported here and fails lint.\n- Lint fails on: invalid TOML (report tomllib's message); unknown top-level keys (allowed:\n  `unmatched`, `classes`, `reviews`, `paths`); keys other than R0–R3 in `classes` or `reviews`;\n  a missing key in `reviews`; a value that isn't a list of non-empty strings; an unknown\n  `unmatched` or `risk` value; unknown keys in a domain table; a reviewer id that is neither\n  `owner` nor a reviewer-class roster id; a glob starting with `!`.\n\n### Review verdicts: `reviews/<PR>/<reviewer-id>.md` (new)\n\n- `<PR>` is a directory name matching `[A-Za-z0-9._-]+`, normally the PR number. `<reviewer-id>`\n  is the file stem.\n- The verdict is the first column-0 line matching `^Verdict:\\s*(PASS|FAIL)\\b`. Anything else on\n  a `Verdict:` line, or no `Verdict:` line at all, makes the file malformed.\n- Files directly under `reviews/` (e.g. `reviews/README.md`), and names starting with `_`, are\n  not verdicts and are ignored.\n- Lint fails on a malformed verdict file, or on a stem that is neither `owner` nor a\n  reviewer-class roster id.\n\n### `AGENTS.md` tier line\n\nThe tier is the first column-0 line `tier: <T0|T1|T2|T3>`, with any `#` comment dropped. When\nthe line is absent, the tier is T1 and a note says so. An invalid value is a usage error (exit 2).\n\n## Tools to change or build\n\n### 1. `tools/surface_guard.py`\n\n- `check`: implements the SURFACES.md format changes above (classes, `humans`, `exempt`).\n- `diff AGENT`: unchanged, except that reviewer-class now includes reader and researcher.\n- **New: `diff --range BASE..HEAD [--branch NAME] [--root DIR] [--commits-from FILE]`.**\n  Exactly one of `AGENT` and `--range` is given; otherwise exit 2. The range must contain `..`.\n  Walk `git rev-list --reverse BASE..HEAD`. For each commit:\n  1. **Merge commits** (2+ parents) are skipped. Report one note with their count.\n  2. **Exempt commits** (full sha in the `exempt` block) are skipped, each with a note naming\n     its ledger id.\n  3. Otherwise, the changed paths are\n     `git diff-tree --no-commit-id --name-only -r --no-renames -z --root <sha>`. Deletions count,\n     and a rename counts as both the old and the new path.\n  4. **Human commit:** one note per commit (`<short sha>: human commit by <email> — any path\n     allowed`). No path checks.\n  5. **Agent commit:** fail if the author name ≠ id; if the id is reviewer-class (\"reviewers\n     never commit\"); if the `Agent-Session` trailer is missing, empty or repeated; if there are\n     2+ `Spec` trailers. Also fail for each path not owned by that id alone, with the same\n     wording as `diff AGENT`. `orchestrator` is checked against `surface:orchestrator`.\n  6. **Unknown author** (neither of the above): fail (`unknown author <name> <email> — not an\n     agent identity and not in the humans block`). An `@agents.invalid` email whose id isn't in\n     the roster also fails, as an unknown agent.\n  7. **Branch rule:** when the branch is `build/<id>/<rest>`, with `<rest>` non-empty, every\n     non-merge, non-exempt commit must be by agent `<id>` or by a human. `<id>` must be a\n     builder-class roster id, or the run fails once (`branch build/<id>/… names no builder`).\n     `--branch` defaults to `git rev-parse --abbrev-ref HEAD`. `HEAD` (detached) or any branch\n     not starting with `build/` has no branch rule.\n  8. **Test-author independence:** test-author ids are builder-class roster ids equal to\n     `test-author` or starting with `test-author-`. For every spec id S carried by a `Spec`\n     trailer on a checked commit in the range, collect the `Agent-Session` values of every\n     non-merge agent commit reachable from HEAD (`git rev-list --no-merges HEAD`) that carries\n     `Spec: S`. Fail if any session appears both on a test-author commit and on a commit by a\n     different builder (`spec S: session X wrote both tests (test-author) and code (<id>)`).\n     Orchestrator commits don't count as builder commits here.\n  - The surface map is always the one at `--root` (the working tree). A commit is judged\n    against today's map.\n  - Success line: `OK: <n> commit(s) in BASE..HEAD checked (<m> merge(s) skipped, <e> exempt,\n    <h> human)`.\n  - `--commits-from FILE` replaces git for tests. It's a JSON list of objects: `sha`,\n    `parents` (list), `author_name`, `author_email`, `message`, `paths` (list). Optionally, a\n    top-level object `{\"commits\": [...], \"history\": [...]}`, where `history` stands in for the\n    commits reachable from HEAD in step 8 (it defaults to `commits`). This is the only JSON\n    input; use `json` from the standard library.\n- `whois`: unchanged.\n\n### 2. `tools/review_check.py` (new)\n\n- `lint [--root DIR]`: checks `governance/risk-paths.toml` and every verdict file under\n  `reviews/`. A missing `risk-paths.toml` fails (`required reviews are not configured`). A\n  missing `reviews/` directory passes, with a note.\n- `pr PR --base REF [--root DIR] [--files-from FILE]`: runs `lint`, then computes the changed\n  files (`git diff --name-only --no-renames -z BASE...HEAD`, or FILE), the change's class and\n  the required reviewers. It prints:\n  - `Risk class: Rn`, plus one line per changed path that set the class (the highest-class\n    paths only, capped at 10, then `… and k more`);\n  - `Required reviews: a, b` (sorted, or `none`);\n  - a note per required domain check.\n\n  It fails for each required reviewer whose `reviews/PR/<id>.md` is missing\n  (`missing verdict: reviews/PR/<id>.md (required by Rn|domain <glob>)`) or says FAIL. A\n  verdict file for a reviewer that isn't required is noted, not failed.\n- `classify PATH... [--root DIR]`: prints `<path>: Rn` per path. It's a debugging aid, exit 0.\n\n### 3. `tools/governance_checks.py`\n\n- `reviewers`: every reviewer-class roster id (reviewer, reader, researcher) is checked as in\n  S-001/L-0004. For `reader` and `researcher`, the allowed tools are Read, Grep, Glob, LS,\n  WebSearch and WebFetch (no Bash), and a Bash entry fails with `holds a shell`.\n- **New: `builders [--root DIR] [--base REF]`** (one active builder per surface, a T2 rule).\n  Read the tier from AGENTS.md. At T0 or T1, print\n  `NOTE: one-active-builder check skipped at T1 (a T2 rule)` and pass. At T2 or T3, list the\n  refs under `refs/heads/build/` and `refs/remotes/*/build/`, and reduce each to its branch name\n  (`build/<id>/<rest>`, so a local and a remote copy of one branch count once). Keep the\n  branches that are not ancestors of `--base`. The default base is `origin/main` if that exists,\n  else `main`, else a usage error. Group them by `<id>`, and fail for each id with 2+ unmerged\n  branches, listing them. Open PRs can't be seen without the host's API; say so in the module\n  docstring.\n- `all`: sprints, questions, reviewers and builders.\n\n### 4. `tools/check_all.sh`\n\n`check_all.sh [ROOT] [BASE_REF] [PR]`. The optional `GOV_BRANCH` environment variable is\npassed as `--branch`. It runs, in order, always running every step:\n\n1. `surface_guard check`\n2. `surface_guard diff --range BASE..HEAD [--branch \"$GOV_BRANCH\"]`, only when BASE_REF is given\n3. `ledger_check check` (with `--base` when given)\n4. `digest check`\n5. `governance_checks all`\n6. `review_check lint`, or `review_check pr PR --base BASE_REF` when both BASE_REF and PR are\n   given\n\nIt keeps the S-001 summary format and exit behavior.\n\n### 5. CI\n\n- `.github/workflows/ci.yml` and `template/.github/workflows/governance.yml`:\n  - pass `PR` = `${{ github.event.pull_request.number }}`;\n  - pass `GOV_BRANCH` = `${{ github.head_ref || github.ref_name }}`;\n  - keep the existing BASE logic (empty, all-zero or missing base → no BASE, and then no range\n    walk and no `pr` check);\n  - fetch the branch refs the `builders` check reads (`fetch-depth: 0` already fetches them).\n\n  A PR whose required verdicts are missing fails CI. That is intended: at T1 the orchestrator\n  records verdicts, the owner's included, verbatim in `reviews/<PR>/`.\n- The template smoke test in `ci.yml` stays as is.\n\n### 6. `scripts/new-project.sh`\n\nIt needs no change beyond still copying every `tools/*.py` (`review_check.py` included). It\nshould warn, without failing, when `python3` is older than 3.11.\n\n## Tests (`tests/`, unittest, stdlib only)\n\nCover at minimum:\n\n- **SURFACES format:** the reader/researcher classes are accepted and are reviewer-class (a glob\n  in their block fails); malformed, duplicate and `@agents.invalid` humans lines; exempt lines\n  with a short sha, a duplicate sha, or an unknown ledger id; a second humans or exempt block.\n- **Range walk** (`--commits-from` plus at least two real-git tests):\n  - an agent commit inside its surface passes;\n  - an agent commit outside its surface fails;\n  - the orchestrator touching `tools/` fails;\n  - a name/email mismatch fails;\n  - a missing, empty or doubled `Agent-Session` trailer fails, and a trailer outside the final\n    paragraph doesn't count;\n  - an unknown author fails;\n  - an `@agents.invalid` email for an id not in the roster fails;\n  - a reviewer, reader or researcher commit fails;\n  - a human commit on any path passes with a note;\n  - a merge commit is skipped even when it touches everything;\n  - an exempt commit is skipped;\n  - the build-branch rule: another agent's commit on `build/x/…` fails, a human's passes, and\n    `build/<unknown>/…` fails;\n  - a rename out of another surface fails, for both paths;\n  - test-author independence: same session, same spec fails; different sessions pass; the\n    same session on different specs passes; history outside the range counts;\n  - the real-git tests cover the author identity, trailers, a merge skip, and a root commit in\n    the range.\n- **review_check:**\n  - lint: each lint failure above, and a valid file passes;\n  - class computation: highest wins, a domain `risk` raises, `unmatched` applies, the default\n    is R1, and no changes means R0;\n  - required reviewers: defaults ∪ domains, with `owner` handled;\n  - `pr`: missing, FAIL and PASS verdicts; a malformed verdict; extra verdicts noted; one\n    real-git test of BASE...HEAD;\n  - `classify`.\n- **governance_checks:** a reader or researcher with Bash fails; a researcher with WebSearch\n  passes; `builders` skips at T1, passes with one branch per builder at T2, fails with two\n  unmerged branches at T2, and counts a merged branch as inactive (real git); an invalid tier\n  exits 2.\n- **check_all.sh:** runs the range step only with BASE and the `pr` step only with PR; every\n  step still runs after a failure.\n- **new-project.sh end-to-end:** still passes. It depends on the orchestrator's template files,\n  including `template/governance/risk-paths.toml`.\n\n## Coder scope\n\n- **Builder:** `tools-builder`, on branch `build/tools-builder/s-002`, committing as\n  `tools-builder <tools-builder@agents.invalid>` with `Agent-Session: <its session id>` and\n  `Spec: S-002` trailers. No model names.\n- **May write:** `tools/**`, `tests/**`, `scripts/**`, `.github/**`, `template/.github/**`.\n- **Must not write:** anything else. That includes this spec, `OPERATING_MODEL.md`, `docs/**`,\n  `governance/**`, `template/**` outside `template/.github/**`, `reviews/**` and `.claude/**`.\n- **Must not merge, push or switch the orchestrator's branch.**\n- **Done when:** `python3 -m unittest discover -s tests -v` passes; `bash -n` passes on every\n  shell script; `tools/check_all.sh .` passes; and\n  `python3 tools/surface_guard.py diff --range <start>..HEAD --branch build/tools-builder/s-002`\n  passes on the builder's own commits.\n\n## Stop rule, budget, rollback\n\n- Stop rule (feature, OPERATING_MODEL §5): 3 build iterations without a PASS review → stop and\n  re-spec.\n- Rollback: revert the merge commit. Every S-001 behavior is kept, so projects on 2.2.0 aren't\n  affected until they upgrade.\n\n## Known limits (accepted)\n\n- At T1, identities and verdict files are honor-based (OPERATING_MODEL §14).\n- Merge commits aren't checked, so a conflict resolution could carry out-of-surface edits.\n- Commits are judged against the current surface map, so a map change in the same PR changes\n  the verdict. Map changes are R3 and need the owner's verdict.\n- A verdict file doesn't pin the commit it reviewed, so a later push isn't re-reviewed\n  automatically.\n- `builders` sees branches, not open PRs.\n\n## Return contract\n\n1. What changed, by file. 2. Why. 3. What was verified, with command output. 4. Anything left\nundone. 5. Any change needed outside the coder scope, including any format ambiguity in this\nspec. 6. Open questions.\n"
+   },
+   "commits": [
+    {
+     "sha": "d8e2f28600d7dcb107579a859939aa6e82f8cdc5",
+     "node_id": "C_kwDOUpi1tdoAKGQ4ZTJmMjg2MDBkN2RjYjEwNzU3OWE4NTk5MzlhYTZlODJmOGNkYzU",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-10-05T20:19:55Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-10-05T20:19:55Z"
+      },
+      "message": "PR 20: record the reviewer verdicts for S-017, S-018 and S-019\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY",
+      "tree": {
+       "sha": "7dd2420625835576dcfb11285284f229c7c7096b",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/trees/7dd2420625835576dcfb11285284f229c7c7096b"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/commits/d8e2f28600d7dcb107579a859939aa6e82f8cdc5",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQB3gQhY/\nlG9l3kElt38xi3myiT9dIA7vpd9HsuzEzd/p78bHQMorRVvL5LCMwHa2/zHY62oaTJmiWylZJqnt\njgg=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 7dd2420625835576dcfb11285284f229c7c7096b\nparent b5f0dfdc8309b95b4ecd6effed5f7151a56fa0f0\nauthor orchestrator <orchestrator@agents.invalid> 1791231595 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1791231595 +0000\n\nPR 20: record the reviewer verdicts for S-017, S-018 and S-019\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/d8e2f28600d7dcb107579a859939aa6e82f8cdc5",
+     "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/d8e2f28600d7dcb107579a859939aa6e82f8cdc5",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/d8e2f28600d7dcb107579a859939aa6e82f8cdc5/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "b5f0dfdc8309b95b4ecd6effed5f7151a56fa0f0",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/b5f0dfdc8309b95b4ecd6effed5f7151a56fa0f0",
+       "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/b5f0dfdc8309b95b4ecd6effed5f7151a56fa0f0"
+      }
+     ],
+     "files": [
+      {
+       "sha": "2ed635375403573f8fb4c74aae244b095bf8a0c8",
+       "filename": "reviews/20/reviewer.md",
+       "status": "added",
+       "additions": 8,
+       "deletions": 0,
+       "changes": 8,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/d8e2f28600d7dcb107579a859939aa6e82f8cdc5/reviews%2F20%2Freviewer.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/d8e2f28600d7dcb107579a859939aa6e82f8cdc5/reviews%2F20%2Freviewer.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/reviews%2F20%2Freviewer.md?ref=d8e2f28600d7dcb107579a859939aa6e82f8cdc5"
+      }
+     ]
+    },
+    {
+     "sha": "260be04f39c4691c8b17d021d9ed3e4f79faf3aa",
+     "node_id": "C_kwDOUpi1tdoAKDI2MGJlMDRmMzljNDY5MWM4YjE3ZDAyMWQ5ZWQzZTRmNzlmYWYzYWE",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-09-24T16:11:34Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-09-24T16:11:34Z"
+      },
+      "message": "Update template for v2.3; record S-002 acceptance and review (L-0014, L-0015)\n\nTemplate: reader, researcher and example security-reviewer agents (with the\ngovernance/domains/security pack), reviews/, humans and exempt blocks,\nrisk-paths.toml reviewers, build/<id>/ branch and identity mechanics in\nAGENTS.md, CLAUDE.md and the builder charters, a README note to turn off squash\nmerges. Template digest regenerated (unchanged).\n\nRecords: reviews/1/reviewer.md (round 4 PASS, verbatim), L-0014 (build\naccepted), L-0015 (template), CHANGELOG, and questions/Q-005 for the owner (the\nhidden line-separator class the reviewer flagged).\n\nAgent-Session: session_011tvToAWfZipx6KbXywbK3k\nClaude-Session: https://claude.ai/code/session_011tvToAWfZipx6KbXywbK3k",
+      "tree": {
+       "sha": "eef7e5e6ba218f8527144735b71cdcc758204349",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/trees/eef7e5e6ba218f8527144735b71cdcc758204349"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/commits/260be04f39c4691c8b17d021d9ed3e4f79faf3aa",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQPS1uwJL\nun3G4MYwZrsmccR0O32VtwIgYYpL25wxi4+f79jh0ELgtEMkn3kHIW/rWZg4IJeHlCdctvOkpMJm\nKQ8=\n-----END SSH SIGNATURE-----",
+       "payload": "tree eef7e5e6ba218f8527144735b71cdcc758204349\nparent 82af6733f166f73c522a39a521f26105ab792ca4\nauthor orchestrator <orchestrator@agents.invalid> 1790266294 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1790266294 +0000\n\nUpdate template for v2.3; record S-002 acceptance and review (L-0014, L-0015)\n\nTemplate: reader, researcher and example security-reviewer agents (with the\ngovernance/domains/security pack), reviews/, humans and exempt blocks,\nrisk-paths.toml reviewers, build/<id>/ branch and identity mechanics in\nAGENTS.md, CLAUDE.md and the builder charters, a README note to turn off squash\nmerges. Template digest regenerated (unchanged).\n\nRecords: reviews/1/reviewer.md (round 4 PASS, verbatim), L-0014 (build\naccepted), L-0015 (template), CHANGELOG, and questions/Q-005 for the owner (the\nhidden line-separator class the reviewer flagged).\n\nAgent-Session: session_011tvToAWfZipx6KbXywbK3k\nClaude-Session: https://claude.ai/code/session_011tvToAWfZipx6KbXywbK3k\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/260be04f39c4691c8b17d021d9ed3e4f79faf3aa",
+     "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/260be04f39c4691c8b17d021d9ed3e4f79faf3aa",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "82af6733f166f73c522a39a521f26105ab792ca4",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/82af6733f166f73c522a39a521f26105ab792ca4",
+       "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/82af6733f166f73c522a39a521f26105ab792ca4"
+      }
+     ],
+     "files": [
+      {
+       "sha": "163ad2aa726ac2439202faf62554ecefbdce0329",
+       "filename": "CHANGELOG.md",
+       "status": "modified",
+       "additions": 10,
+       "deletions": 0,
+       "changes": 10,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/CHANGELOG.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/CHANGELOG.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/CHANGELOG.md?ref=260be04f39c4691c8b17d021d9ed3e4f79faf3aa"
+      },
+      {
+       "sha": "2378bb4b0fdc38c4ccabf7eab64ded4c5434be7b",
+       "filename": "digest/model.md",
+       "status": "modified",
+       "additions": 1,
+       "deletions": 0,
+       "changes": 1,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/digest%2Fmodel.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/digest%2Fmodel.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/digest%2Fmodel.md?ref=260be04f39c4691c8b17d021d9ed3e4f79faf3aa"
+      },
+      {
+       "sha": "36ee86abc8664875979ad872e4b93828b2f01e35",
+       "filename": "docs/DIGEST.md",
+       "status": "modified",
+       "additions": 2,
+       "deletions": 1,
+       "changes": 3,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/docs%2FDIGEST.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/docs%2FDIGEST.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/docs%2FDIGEST.md?ref=260be04f39c4691c8b17d021d9ed3e4f79faf3aa"
+      },
+      {
+       "sha": "4509a03bcec83a5d427ddf3dfad4103908ebf1da",
+       "filename": "docs/LEDGER.md",
+       "status": "modified",
+       "additions": 26,
+       "deletions": 0,
+       "changes": 26,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/docs%2FLEDGER.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/docs%2FLEDGER.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/docs%2FLEDGER.md?ref=260be04f39c4691c8b17d021d9ed3e4f79faf3aa"
+      },
+      {
+       "sha": "354d32059a5d46fe6848a94155f4f500f83cedaf",
+       "filename": "governance/SURFACES.md",
+       "status": "modified",
+       "additions": 1,
+       "deletions": 0,
+       "changes": 1,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/governance%2FSURFACES.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/governance%2FSURFACES.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/governance%2FSURFACES.md?ref=260be04f39c4691c8b17d021d9ed3e4f79faf3aa"
+      },
+      {
+       "sha": "9046fba5a47c5daef6e6921a90a51defe8ebed0f",
+       "filename": "questions/Q-005-hidden-line-separators.md",
+       "status": "added",
+       "additions": 22,
+       "deletions": 0,
+       "changes": 22,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/questions%2FQ-005-hidden-line-separators.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/questions%2FQ-005-hidden-line-separators.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/questions%2FQ-005-hidden-line-separators.md?ref=260be04f39c4691c8b17d021d9ed3e4f79faf3aa"
+      },
+      {
+       "sha": "a0564ee25a99d4a84a792289d825c56d4be1cbde",
+       "filename": "reviews/1/reviewer.md",
+       "status": "added",
+       "additions": 116,
+       "deletions": 0,
+       "changes": 116,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/reviews%2F1%2Freviewer.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/reviews%2F1%2Freviewer.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/reviews%2F1%2Freviewer.md?ref=260be04f39c4691c8b17d021d9ed3e4f79faf3aa"
+      },
+      {
+       "sha": "3e378095e117faa4df72f644582c9c808e840f12",
+       "filename": "template/.claude/agents/app-builder.md",
+       "status": "modified",
+       "additions": 5,
+       "deletions": 2,
+       "changes": 7,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/template%2F.claude%2Fagents%2Fapp-builder.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/template%2F.claude%2Fagents%2Fapp-builder.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/template%2F.claude%2Fagents%2Fapp-builder.md?ref=260be04f39c4691c8b17d021d9ed3e4f79faf3aa"
+      },
+      {
+       "sha": "6f56ad334427f1f1c66f6d5c415b2de4cc8bee16",
+       "filename": "template/.claude/agents/reader.md",
+       "status": "added",
+       "additions": 18,
+       "deletions": 0,
+       "changes": 18,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/template%2F.claude%2Fagents%2Freader.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/template%2F.claude%2Fagents%2Freader.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/template%2F.claude%2Fagents%2Freader.md?ref=260be04f39c4691c8b17d021d9ed3e4f79faf3aa"
+      },
+      {
+       "sha": "f843089abb2a43b6c957e24ae168f48c3a615e20",
+       "filename": "template/.claude/agents/researcher.md",
+       "status": "added",
+       "additions": 21,
+       "deletions": 0,
+       "changes": 21,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/template%2F.claude%2Fagents%2Fresearcher.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/template%2F.claude%2Fagents%2Fresearcher.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/template%2F.claude%2Fagents%2Fresearcher.md?ref=260be04f39c4691c8b17d021d9ed3e4f79faf3aa"
+      },
+      {
+       "sha": "17df4353b01f21b5e4553fe360cb9de0d88385c9",
+       "filename": "template/.claude/agents/reviewer.md",
+       "status": "modified",
+       "additions": 3,
+       "deletions": 2,
+       "changes": 5,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/template%2F.claude%2Fagents%2Freviewer.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/template%2F.claude%2Fagents%2Freviewer.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/template%2F.claude%2Fagents%2Freviewer.md?ref=260be04f39c4691c8b17d021d9ed3e4f79faf3aa"
+      },
+      {
+       "sha": "a78d6b5a52e001992e573f94eb94fac716825947",
+       "filename": "template/.claude/agents/security-reviewer.md",
+       "status": "added",
+       "additions": 22,
+       "deletions": 0,
+       "changes": 22,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/template%2F.claude%2Fagents%2Fsecurity-reviewer.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/template%2F.claude%2Fagents%2Fsecurity-reviewer.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/template%2F.claude%2Fagents%2Fsecurity-reviewer.md?ref=260be04f39c4691c8b17d021d9ed3e4f79faf3aa"
+      },
+      {
+       "sha": "7333085b8cb334a0084091b9726d6ce688febeee",
+       "filename": "template/.claude/agents/test-author.md",
+       "status": "modified",
+       "additions": 6,
+       "deletions": 3,
+       "changes": 9,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/template%2F.claude%2Fagents%2Ftest-author.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/template%2F.claude%2Fagents%2Ftest-author.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/template%2F.claude%2Fagents%2Ftest-author.md?ref=260be04f39c4691c8b17d021d9ed3e4f79faf3aa"
+      },
+      {
+       "sha": "629be3c783f6bb29c5d46d681e69c4bbfed23a6a",
+       "filename": "template/.claude/agents/tooling-builder.md",
+       "status": "modified",
+       "additions": 5,
+       "deletions": 2,
+       "changes": 7,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/template%2F.claude%2Fagents%2Ftooling-builder.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/template%2F.claude%2Fagents%2Ftooling-builder.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/template%2F.claude%2Fagents%2Ftooling-builder.md?ref=260be04f39c4691c8b17d021d9ed3e4f79faf3aa"
+      },
+      {
+       "sha": "b26f943abee686ae04354aad85c89fc7023066a7",
+       "filename": "template/AGENTS.md",
+       "status": "modified",
+       "additions": 21,
+       "deletions": 11,
+       "changes": 32,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/template%2FAGENTS.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/template%2FAGENTS.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/template%2FAGENTS.md?ref=260be04f39c4691c8b17d021d9ed3e4f79faf3aa"
+      },
+      {
+       "sha": "43206bc92afddb386060a810084ca5887c396b55",
+       "filename": "template/CLAUDE.md",
+       "status": "modified",
+       "additions": 16,
+       "deletions": 5,
+       "changes": 21,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/template%2FCLAUDE.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/template%2FCLAUDE.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/template%2FCLAUDE.md?ref=260be04f39c4691c8b17d021d9ed3e4f79faf3aa"
+      },
+      {
+       "sha": "ea15524d3b1b2751e3e43f8f31337c32ddf4bf7e",
+       "filename": "template/README.md",
+       "status": "modified",
+       "additions": 9,
+       "deletions": 2,
+       "changes": 11,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/template%2FREADME.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/template%2FREADME.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/template%2FREADME.md?ref=260be04f39c4691c8b17d021d9ed3e4f79faf3aa"
+      },
+      {
+       "sha": "5342a959e9c516231273a64cfe0cc485bf764210",
+       "filename": "template/governance/SOURCES-OF-TRUTH.md",
+       "status": "modified",
+       "additions": 3,
+       "deletions": 1,
+       "changes": 4,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/template%2Fgovernance%2FSOURCES-OF-TRUTH.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/template%2Fgovernance%2FSOURCES-OF-TRUTH.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/template%2Fgovernance%2FSOURCES-OF-TRUTH.md?ref=260be04f39c4691c8b17d021d9ed3e4f79faf3aa"
+      },
+      {
+       "sha": "dcdfb0db42569c1b69a79f91aa34a0c130a7284c",
+       "filename": "template/governance/SURFACES.md",
+       "status": "modified",
+       "additions": 38,
+       "deletions": 9,
+       "changes": 47,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/template%2Fgovernance%2FSURFACES.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/template%2Fgovernance%2FSURFACES.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/template%2Fgovernance%2FSURFACES.md?ref=260be04f39c4691c8b17d021d9ed3e4f79faf3aa"
+      },
+      {
+       "sha": "5b0cdee6ba35bf93ae30c8426d1aca8e2e1d4e4b",
+       "filename": "template/governance/domains/security/README.md",
+       "status": "added",
+       "additions": 27,
+       "deletions": 0,
+       "changes": 27,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/template%2Fgovernance%2Fdomains%2Fsecurity%2FREADME.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/template%2Fgovernance%2Fdomains%2Fsecurity%2FREADME.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/template%2Fgovernance%2Fdomains%2Fsecurity%2FREADME.md?ref=260be04f39c4691c8b17d021d9ed3e4f79faf3aa"
+      },
+      {
+       "sha": "2511cfae8ce03f47a5c32c14eaaff921148472e2",
+       "filename": "template/reviews/README.md",
+       "status": "added",
+       "additions": 18,
+       "deletions": 0,
+       "changes": 18,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/template%2Freviews%2FREADME.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/260be04f39c4691c8b17d021d9ed3e4f79faf3aa/template%2Freviews%2FREADME.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/template%2Freviews%2FREADME.md?ref=260be04f39c4691c8b17d021d9ed3e4f79faf3aa"
+      }
+     ]
+    },
+    {
+     "sha": "e8e4837eb6a7b27bb1f029ec48ff4a33c2ddc682",
+     "node_id": "C_kwDOUpi1tdoAKGU4ZTQ4MzdlYjZhN2IyN2JiMWYwMjllYzQ4ZmY0YTMzYzJkZGM2ODI",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-09-24T18:08:45Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-09-24T18:08:45Z"
+      },
+      "message": "Split PR #1's verdict record for the S-003 verdict rule; adopt two never-warn gates (L-0029)\n\nAgent-Session: session_011tvToAWfZipx6KbXywbK3k\nClaude-Session: https://claude.ai/code/session_011tvToAWfZipx6KbXywbK3k",
+      "tree": {
+       "sha": "76a42f04f48fbfb908b898e1392b8a3583fd16b3",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/trees/76a42f04f48fbfb908b898e1392b8a3583fd16b3"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/commits/e8e4837eb6a7b27bb1f029ec48ff4a33c2ddc682",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQBRKLe2u\n+MWQpyARAoxj8OoEc3u/q4TqzYm/EfJgPj9iIIO7ejiTA3Rcfph3X4l6j6tuw6Li6zHMQbJt4iJM\nUAE=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 76a42f04f48fbfb908b898e1392b8a3583fd16b3\nparent 9e3066b66bf27c1bb307b87a301f86363f0d5757\nauthor orchestrator <orchestrator@agents.invalid> 1790273325 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1790273325 +0000\n\nSplit PR #1's verdict record for the S-003 verdict rule; adopt two never-warn gates (L-0029)\n\nAgent-Session: session_011tvToAWfZipx6KbXywbK3k\nClaude-Session: https://claude.ai/code/session_011tvToAWfZipx6KbXywbK3k\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/e8e4837eb6a7b27bb1f029ec48ff4a33c2ddc682",
+     "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/e8e4837eb6a7b27bb1f029ec48ff4a33c2ddc682",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/e8e4837eb6a7b27bb1f029ec48ff4a33c2ddc682/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "9e3066b66bf27c1bb307b87a301f86363f0d5757",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/9e3066b66bf27c1bb307b87a301f86363f0d5757",
+       "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/9e3066b66bf27c1bb307b87a301f86363f0d5757"
+      }
+     ],
+     "files": [
+      {
+       "sha": "7bb2e6e69ede98de2f6ced86e1caf15d2ed0b64d",
+       "filename": "OPERATING_MODEL.md",
+       "status": "modified",
+       "additions": 1,
+       "deletions": 1,
+       "changes": 2,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/e8e4837eb6a7b27bb1f029ec48ff4a33c2ddc682/OPERATING_MODEL.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/e8e4837eb6a7b27bb1f029ec48ff4a33c2ddc682/OPERATING_MODEL.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/OPERATING_MODEL.md?ref=e8e4837eb6a7b27bb1f029ec48ff4a33c2ddc682"
+      },
+      {
+       "sha": "8cb31edbbe670e832cb90f967b8d3317f14d42d3",
+       "filename": "digest/tooling.md",
+       "status": "modified",
+       "additions": 1,
+       "deletions": 0,
+       "changes": 1,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/e8e4837eb6a7b27bb1f029ec48ff4a33c2ddc682/digest%2Ftooling.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/e8e4837eb6a7b27bb1f029ec48ff4a33c2ddc682/digest%2Ftooling.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/digest%2Ftooling.md?ref=e8e4837eb6a7b27bb1f029ec48ff4a33c2ddc682"
+      },
+      {
+       "sha": "00fd13277249f25e82e543c8d5b3a859ed7eb2fd",
+       "filename": "docs/DIGEST.md",
+       "status": "modified",
+       "additions": 2,
+       "deletions": 1,
+       "changes": 3,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/e8e4837eb6a7b27bb1f029ec48ff4a33c2ddc682/docs%2FDIGEST.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/e8e4837eb6a7b27bb1f029ec48ff4a33c2ddc682/docs%2FDIGEST.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/docs%2FDIGEST.md?ref=e8e4837eb6a7b27bb1f029ec48ff4a33c2ddc682"
+      },
+      {
+       "sha": "e3aec840be8ccc2d55c34c4b6b3def6a63ac22e8",
+       "filename": "docs/LEDGER.md",
+       "status": "modified",
+       "additions": 13,
+       "deletions": 0,
+       "changes": 13,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/e8e4837eb6a7b27bb1f029ec48ff4a33c2ddc682/docs%2FLEDGER.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/e8e4837eb6a7b27bb1f029ec48ff4a33c2ddc682/docs%2FLEDGER.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/docs%2FLEDGER.md?ref=e8e4837eb6a7b27bb1f029ec48ff4a33c2ddc682"
+      },
+      {
+       "sha": "a0564ee25a99d4a84a792289d825c56d4be1cbde",
+       "filename": "reviews/1/_reviewer-round4-verbatim.md",
+       "status": "added",
+       "additions": 116,
+       "deletions": 0,
+       "changes": 116,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/e8e4837eb6a7b27bb1f029ec48ff4a33c2ddc682/reviews%2F1%2F_reviewer-round4-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/e8e4837eb6a7b27bb1f029ec48ff4a33c2ddc682/reviews%2F1%2F_reviewer-round4-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/reviews%2F1%2F_reviewer-round4-verbatim.md?ref=e8e4837eb6a7b27bb1f029ec48ff4a33c2ddc682"
+      },
+      {
+       "sha": "e571d6aba484e67ad1f08061e135c2f5f7a30840",
+       "filename": "reviews/1/reviewer.md",
+       "status": "modified",
+       "additions": 3,
+       "deletions": 112,
+       "changes": 115,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/e8e4837eb6a7b27bb1f029ec48ff4a33c2ddc682/reviews%2F1%2Freviewer.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/e8e4837eb6a7b27bb1f029ec48ff4a33c2ddc682/reviews%2F1%2Freviewer.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/reviews%2F1%2Freviewer.md?ref=e8e4837eb6a7b27bb1f029ec48ff4a33c2ddc682"
+      },
+      {
+       "sha": "72fae02317ae41f287251a812e7b1612c63eb754",
+       "filename": "template/reviews/README.md",
+       "status": "modified",
+       "additions": 5,
+       "deletions": 0,
+       "changes": 5,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/e8e4837eb6a7b27bb1f029ec48ff4a33c2ddc682/template%2Freviews%2FREADME.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/e8e4837eb6a7b27bb1f029ec48ff4a33c2ddc682/template%2Freviews%2FREADME.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/template%2Freviews%2FREADME.md?ref=e8e4837eb6a7b27bb1f029ec48ff4a33c2ddc682"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  },
+  {
+   "project": "shumpmaster/Service-Desk",
+   "main": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+   "files": {
+    "decisions/questions/P-005-experiments.md": "Ruling: A — experiments E1 and E2 both run during Design, each registered at Design's experiment step with the fallback the plan gives\nProxy: done at the owner's request (the owner answered in the session by the question tool, verbatim: \"A: Run both (Recommended)\"; the answer is the owner's own, and this line marks only that the Chief of Staff recorded it)\n\nQuestion: questions/P-005-experiments.md\nMilestone: Design-3, M6\n\nQuestion, as put: Should the timeline's two record-reading experiments run during Design?\nOptions, as put:\n  A. Run both during Design: they are registered at Design's experiment step, each with the fallback the plan gives.\n  B. Run only the records experiment (E2) during Design: the waiting target comes back to the owner at the Design gate as a fixed number with no baseline.\n  C. Run neither: Design goes ahead on the research alone; the waiting target changes as in B, and the first Design milestone is reworded.\n\nHow it was answered: the question was filed in PR #407 with the project request, after the Critic's cold reads (in session_01QBwHGJzc87ezrCJjztgrMp: rounds 1 to 3 FAIL, round 4 PASS; in this session, against the plan's draft 4: PASS), and put to the owner in the Chief of Staff's session (session_01QBwHGL64KjMdsZ4DVaQDkL) on 2026-11-13 by the session's question tool, once PR #407 was open, with the options worded for the chat as \"A: Run both (Recommended)\", \"B: Records experiment only\" and \"C: Neither\", each with its consequences. The owner chose \"A: Run both (Recommended)\", which maps to option A. A reversible ruling; answered by the owner, not by proxy and not by default. Recorded by the Chief of Staff, word for word, as AGENTS.md §5 has a ruling asked in a session recorded.\n\n## The owner's words, verbatim\n\"A: Run both (Recommended)\"\n\n## How it is carried out\n- This record is the owner's ruling that the definition of ready asks for to leave the plan's two unknowns open into Design: whether this setup's records hold what an event record must (E2), and how long the owner's steps wait today (E1), each with the test and fallback docs/projects/P-005.md, section 7, gives.\n- E1 and E2 are registered at Design-3, frozen before they run, run by a read-only helper and analysed by the Reviewer.\n- The stop rule's clauses on E1 and E2, the gap approvals before M6 is reached, and the request to extend record changes into Design stand as the plan drafts them, for the owner at the Design gate.\n"
+   },
+   "commits": [
+    {
+     "sha": "6f103d113322aab2bf129fdbe82c8a7cb47cc645",
+     "node_id": "C_kwDOU1zG7toAKDZmMTAzZDExMzMyMmFhYjJiZjEyOWZkYmU4MmM4YTdjYjQ3Y2M2NDU",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-13T03:34:20Z"
+      },
+      "committer": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-13T03:34:20Z"
+      },
+      "message": "The owner's answer on the timeline's experiments: A, run both during Design; session lines\n\nAgent-Session: session_01QBwHGL64KjMdsZ4DVaQDkL",
+      "tree": {
+       "sha": "c422dec3e67d2f0da12357a839223a9fc914a1a7",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/c422dec3e67d2f0da12357a839223a9fc914a1a7"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/6f103d113322aab2bf129fdbe82c8a7cb47cc645",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQF+jiHH+\n2DWJ4dkbaHiIb0Pq0fXyFXJXgsYKJGhOhS1mkAJRZgawCM4Y1S1kM98GMkIAKFNM6J5HMCWeqr2H\nqgw=\n-----END SSH SIGNATURE-----",
+       "payload": "tree c422dec3e67d2f0da12357a839223a9fc914a1a7\nparent f22a17d2e6eaa50bdc01a818fe5942e72ed08d80\nauthor chief-of-staff <chief-of-staff@agents.invalid> 1794540860 +0000\ncommitter chief-of-staff <chief-of-staff@agents.invalid> 1794540860 +0000\n\nThe owner's answer on the timeline's experiments: A, run both during Design; session lines\n\nAgent-Session: session_01QBwHGL64KjMdsZ4DVaQDkL\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/6f103d113322aab2bf129fdbe82c8a7cb47cc645",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/6f103d113322aab2bf129fdbe82c8a7cb47cc645",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/6f103d113322aab2bf129fdbe82c8a7cb47cc645/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "f22a17d2e6eaa50bdc01a818fe5942e72ed08d80",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f22a17d2e6eaa50bdc01a818fe5942e72ed08d80",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/f22a17d2e6eaa50bdc01a818fe5942e72ed08d80"
+      }
+     ],
+     "files": [
+      {
+       "sha": "2992754eb7875a57a8c14bab4f716cee3b397aeb",
+       "filename": "decisions/questions/P-005-experiments.md",
+       "status": "added",
+       "additions": 21,
+       "deletions": 0,
+       "changes": 21,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/6f103d113322aab2bf129fdbe82c8a7cb47cc645/decisions%2Fquestions%2FP-005-experiments.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/6f103d113322aab2bf129fdbe82c8a7cb47cc645/decisions%2Fquestions%2FP-005-experiments.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/decisions%2Fquestions%2FP-005-experiments.md?ref=6f103d113322aab2bf129fdbe82c8a7cb47cc645"
+      },
+      {
+       "sha": "87406af62f4ff6811c9cc3cf6517b7ab0780e332",
+       "filename": "questions/P-005-experiments.md",
+       "status": "removed",
+       "additions": 0,
+       "deletions": 31,
+       "changes": 31,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/f22a17d2e6eaa50bdc01a818fe5942e72ed08d80/questions%2FP-005-experiments.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/f22a17d2e6eaa50bdc01a818fe5942e72ed08d80/questions%2FP-005-experiments.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/questions%2FP-005-experiments.md?ref=f22a17d2e6eaa50bdc01a818fe5942e72ed08d80"
+      },
+      {
+       "sha": "86dc69e16759ccbf446cec03e8d88a9700e02b32",
+       "filename": "sessions/chief-of-staff/session_01QBwHGL64KjMdsZ4DVaQDkL.jsonl",
+       "status": "modified",
+       "additions": 2,
+       "deletions": 0,
+       "changes": 2,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/6f103d113322aab2bf129fdbe82c8a7cb47cc645/sessions%2Fchief-of-staff%2Fsession_01QBwHGL64KjMdsZ4DVaQDkL.jsonl",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/6f103d113322aab2bf129fdbe82c8a7cb47cc645/sessions%2Fchief-of-staff%2Fsession_01QBwHGL64KjMdsZ4DVaQDkL.jsonl",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/sessions%2Fchief-of-staff%2Fsession_01QBwHGL64KjMdsZ4DVaQDkL.jsonl?ref=6f103d113322aab2bf129fdbe82c8a7cb47cc645"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "expect": [
+  {
+   "match": {
+    "kind": "review",
+    "project": "shumpmaster/Personal-Org-Operating-Model",
+    "piece": "loop-alerts-v5"
+   },
+   "count": 7,
+   "why": "J1 (xx)(e) S2: `- S-017 plan review: FAIL rounds 1 to 4, PASS round 5 … Build review: round 1 FAIL …; round 2 PASS …`, no kept round: four :118, one :117, one :132, one :131, each reconstructed, its line its support, `who` the Reviewer",
+   "fields": {
+    "reconstructed": true,
+    "supported_by": "nonempty",
+    "who": {
+     "role": "reviewer"
+    }
+   }
+  },
+  {
+   "match": {
+    "kind": "review",
+    "project": "shumpmaster/Personal-Org-Operating-Model",
+    "piece": "quiet-branch-runs-v3"
+   },
+   "count": 3,
+   "why": "J1 (xx)(e) S2: S-018 plan rounds 1 and 2 FAIL, 3 PASS; its `Build review: PASS at b5f0dfd` is the file's own review (the commit its `Reviewed:` line names), J1 (i)'s event, drawing nothing more",
+   "fields": {
+    "reconstructed": true
+   }
+  },
+  {
+   "match": {
+    "kind": "review",
+    "project": "shumpmaster/Personal-Org-Operating-Model",
+    "piece": "definer-own-lane-v2"
+   },
+   "count": 2,
+   "why": "J1 (xx)(e) S2: S-019 plan round 1 FAIL, round 2 PASS; `Build review: PASS at 08fead0` gives no round number and is not the reviewed commit: no event",
+   "fields": {
+    "reconstructed": true
+   }
+  },
+  {
+   "match": {
+    "kind": "review",
+    "project": "shumpmaster/Personal-Org-Operating-Model",
+    "piece": "gov-tools-v2"
+   },
+   "count": 3,
+   "why": "J1 (xx)(e) S3: `Earlier rounds 1–3 were FAIL` with the `Reviewer:` line naming spec S-002: three :132, reconstructed",
+   "fields": {
+    "reconstructed": true,
+    "state": "failed"
+   }
+  },
+  {
+   "match": {
+    "source_path": "decisions/questions/P-005-experiments.md",
+    "kind": "decision"
+   },
+   "count": 1,
+   "why": "the answer record"
+  },
+  {
+   "match": {
+    "kind": "review",
+    "project": "shumpmaster/Service-Desk",
+    "piece": "P-005"
+   },
+   "count": 1,
+   "why": "J1 (xx)(e) S4: the `How it was answered:` line holds `cold reads` (rounds 1 to 3 FAIL, round 4 PASS; the fifth PASS has no round number) and no folder reviews/P-005-experiments/ keeps them: one rolled-up :122, its state its latest told round's, PASS, reconstructed, rolled into the answer record",
+   "fields": {
+    "reconstructed": true,
+    "state": "passed",
+    "who": {
+     "role": "critic"
+    },
+    "rolls_into": {
+     "has_event": {
+      "source_path": "decisions/questions/P-005-experiments.md",
+      "kind": "decision"
+     }
+    }
+   }
+  }
+ ]
+}

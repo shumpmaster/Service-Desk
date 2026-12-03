@@ -200,7 +200,9 @@ export function checkValue(field, want, got, e, events, caseData) {
     }
     if ('has_event' in want) {
       const target = events.filter((x) => matches(x, want.has_event));
-      return Array.isArray(got) && target.some((t) => got.includes(t.id)) ? null : `${field} ${show(got)} names no event matching ${show(want.has_event)}`;
+      // a list of event ids (follows) or one event id (rolls_into)
+      const ids = Array.isArray(got) ? got : (typeof got === 'string' ? [got] : []);
+      return target.some((t) => ids.includes(t.id)) ? null : `${field} ${show(got)} names no event matching ${show(want.has_event)}`;
     }
     if ('not_owner_unless_reconstructed' in want) {
       if (isOwner(got)) return `${field} ${show(got)} is the GitHub who field (the owner's login), which is never \`who\` (J1 line 408)`;

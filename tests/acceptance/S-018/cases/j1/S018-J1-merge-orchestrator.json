@@ -294,6 +294,18 @@
     "on_behalf_of": null,
     "writer": "the Orchestrator"
    }
+  },
+  {
+   "match": {
+    "kind": "pull request",
+    "source_has": "/pull/483"
+   },
+   "count": 1,
+   "why": "AC1, spec line 170 and J1 line 266: the batch 1 record for T11 as the owner ruled it for both parts (decisions/questions/P-005-s018-checks-stop.md; README open point 17): pull request #483 has no `## Purpose` section of its own, so it holds no batch 1 record for T11: `plain_title` and `outcome` \"not recorded\" (never its title or a sentence of its body).",
+   "fields": {
+    "plain_title": "not recorded",
+    "outcome": "not recorded"
+   }
   }
  ]
 }

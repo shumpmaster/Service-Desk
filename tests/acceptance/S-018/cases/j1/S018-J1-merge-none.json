@@ -489,6 +489,18 @@
     "on_behalf_of": null,
     "writer": "GitHub"
    }
+  },
+  {
+   "match": {
+    "kind": "pull request",
+    "source_has": "/pull/497"
+   },
+   "count": 1,
+   "why": "AC1, spec line 170 and J1 line 266: the batch 1 record for T11 as the owner ruled it for both parts (decisions/questions/P-005-s018-checks-stop.md; README open point 17): pull request #497 (opened 3 December 2026, after the desk took the form) carries its own `## Purpose` section, so its title is its plain title and its outcome is the first sentence after the one on what failed (\"One check fails on this pull request, …\") in its \"What this means for you\" paragraph, word for word.",
+   "fields": {
+    "plain_title": "P-005: the timeline spec S-018 passed its review in round 4 after failing round 3; its freeze filed for you",
+    "outcome": "The merge brings this session's records of the timeline spec's last two reviews, the freeze question with your three answers word for word, how the spec was frozen, and the handoff with the next session's start prompt."
+   }
   }
  ]
 }

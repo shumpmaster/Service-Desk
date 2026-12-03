@@ -1,0 +1,1090 @@
+{
+ "case": "S018-D2-four-projects",
+ "kind": "view",
+ "now": "2026-12-03T18:00:00Z",
+ "about": "The four connected projects, each read with its main branch's head commit only (Service-Desk ffbefc49, Model-Lab 32f1010, Personal-Org-Operating-Model ee16621, portfolio 7ca0159): nothing in them waits on the owner.",
+ "spec": [
+  "AC9",
+  "AC14",
+  "AC15",
+  "AC16",
+  "AC54",
+  "J7 (line 424)",
+  "J13 (line 430)"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Model-Lab",
+   "object": "GET /repos/shumpmaster/Model-Lab/commits/32f1010910ca0bc3cf60c6689f8770c50a0ae2b6",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "object": "GET /repos/shumpmaster/Personal-Org-Operating-Model/commits/ee166218b0eba63224bc3a36420006f2f002a5f1",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/portfolio",
+   "object": "GET /repos/shumpmaster/portfolio/commits/7ca0159ca3a2e7520e2f93973696bba9eb204e54",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/actions/runs/47013351241",
+   "read": "2026-12-03",
+   "note": "feed_since: the created_at of the alert route's (desk-notify's) last run read, taken as the time of the feed's last heartbeat for J7's `since`; no outside check exists yet (d2-README open point D2-3)"
+  }
+ ],
+ "projects": [
+  {
+   "project": "shumpmaster/Service-Desk",
+   "main": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+   "files": {},
+   "commits": [
+    {
+     "sha": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+     "node_id": "C_kwDOU1zG7toAKGZmYmVmYzQ5NzhkNzdiN2IxNjBkOGM5NWU2OGFkZmE4ODI0ZTIyYTU",
+     "commit": {
+      "author": {
+       "name": "shumpmaster",
+       "email": "redacted@invalid",
+       "date": "2026-12-03T01:33:41Z"
+      },
+      "committer": {
+       "name": "GitHub",
+       "email": "noreply@github.com",
+       "date": "2026-12-03T01:33:41Z"
+      },
+      "message": "P-005: the timeline spec S-018 passed its review in round 4 after failing round 3; its freeze filed for you (#497)",
+      "tree": {
+       "sha": "34dc68b30bbf1ac2f704271cb869c15d10d5c629",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/34dc68b30bbf1ac2f704271cb869c15d10d5c629"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrEMb1CRC1aQ7uu5UhlAAAcTwQAJYjnLTX7mubZBA6EJGT4b7v\nlNomPSOClSHENdvfJ7xotphCwol4JnMUsQI7PE8b6tkxKMeDzZTSaMokhc0T8jPB\nwpWKRzu4RmhgGf0e+W7rH/UyTS5RtDcQ6qVfabsxyMijolO2eSOKZQI2PX2lAEO2\nNhHIr7Zr8BJdmS2VZtWWkgvSFOhBO1OkqRxpeiFnByM9is7DLiyC4+WtBSvPbH+m\nZw684F6Oqv3HFqiJp700ck+2qK3U0ATqx6vPJvGoBe6sZThWRCWk1GW8m9UW2SRa\nQYa/pwWt6ILUe+zvLoyEUF7WrPiwdIqLU1v4HqFoXXcTDnLftPi6WhPcFgTcWPab\nb+X9ZyIpISR3sDy3xiRD8KqGelJq4t+c4z8PvKR3ShNR2R0kCF0ZtKEMG61DyvjR\nAO4Fs7y3Ndt+aMChh9f3MNX8whKSZTJpEqh92ocXIuhFeELLeEmkdvkDS+EqZeUo\n+AeLGmf8Ux10OJrswVedne4loJCiDwLRbn59Iieg3/427GSqmBR6F4Qo6OI3NDkl\nI6DcVdSh7/rD+vNyGObwEdveIiGMVuHQh6z1mHWb0vpLlxBiuWPdJ+LUw7YqZkef\nlaHy1CgzeeaDRshPkH2rqaGELIGW5DP41uVf7ETybneASGmjreG9saZmyoe5LNXq\n/HA/Dju3VPhmjd6RwmZX\n=IZ7v\n-----END PGP SIGNATURE-----\n",
+       "payload": "tree 34dc68b30bbf1ac2f704271cb869c15d10d5c629\nparent 1c0c6fdd0b06768ca6b060665c069c15a6e1f4d5\nparent 790ebc0e728c3398104107a0477423d1c9332c80\nauthor shumpmaster <redacted@invalid> 1796261621 -0600\ncommitter GitHub <noreply@github.com> 1796261621 -0600\n\nP-005: the timeline spec S-018 passed its review in round 4 after failing round 3; its freeze filed for you (#497)",
+       "verified_at": "2026-12-03T01:33:42Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/comments",
+     "author": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "committer": {
+      "login": "web-flow",
+      "id": 19864447,
+      "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/web-flow",
+      "html_url": "https://github.com/web-flow",
+      "followers_url": "https://api.github.com/users/web-flow/followers",
+      "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+      "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+      "organizations_url": "https://api.github.com/users/web-flow/orgs",
+      "repos_url": "https://api.github.com/users/web-flow/repos",
+      "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/web-flow/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "1c0c6fdd0b06768ca6b060665c069c15a6e1f4d5",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/1c0c6fdd0b06768ca6b060665c069c15a6e1f4d5",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/1c0c6fdd0b06768ca6b060665c069c15a6e1f4d5"
+      },
+      {
+       "sha": "790ebc0e728c3398104107a0477423d1c9332c80",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/790ebc0e728c3398104107a0477423d1c9332c80",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/790ebc0e728c3398104107a0477423d1c9332c80"
+      }
+     ],
+     "files": [
+      {
+       "sha": "a68411ad228444ab913119553b2a4036d885f466",
+       "filename": "decisions/questions/P-005-s018-freeze.md",
+       "status": "added",
+       "additions": 18,
+       "deletions": 0,
+       "changes": 18,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/decisions%2Fquestions%2FP-005-s018-freeze.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/decisions%2Fquestions%2FP-005-s018-freeze.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/decisions%2Fquestions%2FP-005-s018-freeze.md?ref=ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+      },
+      {
+       "sha": "206abc60d7e96be00d6637ab0d09dc01e3c9bfcd",
+       "filename": "docs/briefs/P-005-S-018-critic-3.md",
+       "status": "added",
+       "additions": 19,
+       "deletions": 0,
+       "changes": 19,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Fbriefs%2FP-005-S-018-critic-3.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Fbriefs%2FP-005-S-018-critic-3.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/docs%2Fbriefs%2FP-005-S-018-critic-3.md?ref=ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+      },
+      {
+       "sha": "7509bb9ece50b3cfbcdce15aaf5771d16ee84f6d",
+       "filename": "docs/briefs/P-005-S-018-critic-4.md",
+       "status": "added",
+       "additions": 20,
+       "deletions": 0,
+       "changes": 20,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Fbriefs%2FP-005-S-018-critic-4.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Fbriefs%2FP-005-S-018-critic-4.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/docs%2Fbriefs%2FP-005-S-018-critic-4.md?ref=ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+      },
+      {
+       "sha": "aa99289bdce1ad441e2756f1a494430ccb5cca1a",
+       "filename": "docs/briefs/P-005-S-018-definer-3.md",
+       "status": "added",
+       "additions": 23,
+       "deletions": 0,
+       "changes": 23,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Fbriefs%2FP-005-S-018-definer-3.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Fbriefs%2FP-005-S-018-definer-3.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/docs%2Fbriefs%2FP-005-S-018-definer-3.md?ref=ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+      },
+      {
+       "sha": "750075ee49032c05f0426e1efb335bbd4ab6676f",
+       "filename": "docs/briefs/P-005-S-018-definer-4.md",
+       "status": "added",
+       "additions": 20,
+       "deletions": 0,
+       "changes": 20,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Fbriefs%2FP-005-S-018-definer-4.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Fbriefs%2FP-005-S-018-definer-4.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/docs%2Fbriefs%2FP-005-S-018-definer-4.md?ref=ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+      },
+      {
+       "sha": "0c4683de18a14cb0b9ec2ee7ed08538142e42040",
+       "filename": "docs/briefs/P-005-S-018-definer-5.md",
+       "status": "added",
+       "additions": 21,
+       "deletions": 0,
+       "changes": 21,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Fbriefs%2FP-005-S-018-definer-5.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Fbriefs%2FP-005-S-018-definer-5.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/docs%2Fbriefs%2FP-005-S-018-definer-5.md?ref=ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+      },
+      {
+       "sha": "5d7232813d0e8c9bd94b10b7116f181f11032cfa",
+       "filename": "docs/briefs/P-005-S-018-definer-freeze-2.md",
+       "status": "added",
+       "additions": 23,
+       "deletions": 0,
+       "changes": 23,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Fbriefs%2FP-005-S-018-definer-freeze-2.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Fbriefs%2FP-005-S-018-definer-freeze-2.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/docs%2Fbriefs%2FP-005-S-018-definer-freeze-2.md?ref=ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+      },
+      {
+       "sha": "199191e6c1dbb81bfdcd0994b6cc66d096fde43b",
+       "filename": "docs/briefs/P-005-S-018-definer-freeze.md",
+       "status": "added",
+       "additions": 22,
+       "deletions": 0,
+       "changes": 22,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Fbriefs%2FP-005-S-018-definer-freeze.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Fbriefs%2FP-005-S-018-definer-freeze.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/docs%2Fbriefs%2FP-005-S-018-definer-freeze.md?ref=ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+      },
+      {
+       "sha": "3ec674bb2c876ea08b963b7eaedd32e81b352df3",
+       "filename": "docs/briefs/P-005-S-018-definer-registrations-2.md",
+       "status": "added",
+       "additions": 16,
+       "deletions": 0,
+       "changes": 16,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Fbriefs%2FP-005-S-018-definer-registrations-2.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Fbriefs%2FP-005-S-018-definer-registrations-2.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/docs%2Fbriefs%2FP-005-S-018-definer-registrations-2.md?ref=ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+      },
+      {
+       "sha": "61bbfe6b0b593434d4e0a314adf03d327c1a9d14",
+       "filename": "docs/briefs/P-005-S-018-definer-registrations.md",
+       "status": "added",
+       "additions": 18,
+       "deletions": 0,
+       "changes": 18,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Fbriefs%2FP-005-S-018-definer-registrations.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Fbriefs%2FP-005-S-018-definer-registrations.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/docs%2Fbriefs%2FP-005-S-018-definer-registrations.md?ref=ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+      },
+      {
+       "sha": "df6c3d874ac1a2e07dc8d099257da73bbaa3b8d6",
+       "filename": "docs/handoff/2026-12-03-chief-of-staff-p005-35.md",
+       "status": "added",
+       "additions": 90,
+       "deletions": 0,
+       "changes": 90,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Fhandoff%2F2026-12-03-chief-of-staff-p005-35.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Fhandoff%2F2026-12-03-chief-of-staff-p005-35.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/docs%2Fhandoff%2F2026-12-03-chief-of-staff-p005-35.md?ref=ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+      },
+      {
+       "sha": "ae2dde64c7a540fb5dda8cbe014623327dec8aab",
+       "filename": "docs/reports/P-005-S-018-definer-3.md",
+       "status": "added",
+       "additions": 93,
+       "deletions": 0,
+       "changes": 93,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Freports%2FP-005-S-018-definer-3.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Freports%2FP-005-S-018-definer-3.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/docs%2Freports%2FP-005-S-018-definer-3.md?ref=ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+      },
+      {
+       "sha": "a32b5fa63cf07dcfd03a301e0bba38dc94a386f0",
+       "filename": "docs/reports/P-005-S-018-definer-4.md",
+       "status": "added",
+       "additions": 100,
+       "deletions": 0,
+       "changes": 100,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Freports%2FP-005-S-018-definer-4.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Freports%2FP-005-S-018-definer-4.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/docs%2Freports%2FP-005-S-018-definer-4.md?ref=ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+      },
+      {
+       "sha": "233167665ba2709d457ae5f3e793776206d51af8",
+       "filename": "docs/reports/P-005-S-018-definer-5.md",
+       "status": "added",
+       "additions": 81,
+       "deletions": 0,
+       "changes": 81,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Freports%2FP-005-S-018-definer-5.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Freports%2FP-005-S-018-definer-5.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/docs%2Freports%2FP-005-S-018-definer-5.md?ref=ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+      },
+      {
+       "sha": "1e23d0d41c6ca4fefeea3a597745e68842eab6f2",
+       "filename": "docs/reports/P-005-S-018-definer-freeze-2.md",
+       "status": "added",
+       "additions": 49,
+       "deletions": 0,
+       "changes": 49,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Freports%2FP-005-S-018-definer-freeze-2.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Freports%2FP-005-S-018-definer-freeze-2.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/docs%2Freports%2FP-005-S-018-definer-freeze-2.md?ref=ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+      },
+      {
+       "sha": "6e1d881a917d5f6de5a176c58bc4dfb253eb9672",
+       "filename": "docs/reports/P-005-S-018-definer-freeze.md",
+       "status": "added",
+       "additions": 41,
+       "deletions": 0,
+       "changes": 41,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Freports%2FP-005-S-018-definer-freeze.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Freports%2FP-005-S-018-definer-freeze.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/docs%2Freports%2FP-005-S-018-definer-freeze.md?ref=ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+      },
+      {
+       "sha": "321e1b947f571d8fc7bb8eb3a9fc597f3944baf6",
+       "filename": "docs/reports/P-005-S-018-definer-registrations-2.md",
+       "status": "added",
+       "additions": 35,
+       "deletions": 0,
+       "changes": 35,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Freports%2FP-005-S-018-definer-registrations-2.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/docs%2Freports%2FP-005-S-018-definer-registrations-2.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/docs%2Freports%2FP-005-S-018-definer-registrations-2.md?ref=ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+      },
+      {
+       "sha": "27beaa5bd766cb2b1c14bec651336457541b459f",
+       "filename": "questions/P-005-s018-freeze.md",
+       "status": "added",
+       "additions": 36,
+       "deletions": 0,
+       "changes": 36,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/questions%2FP-005-s018-freeze.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/questions%2FP-005-s018-freeze.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/questions%2FP-005-s018-freeze.md?ref=ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+      },
+      {
+       "sha": "60b6dcaaf42169724861b7786131d6938a087646",
+       "filename": "sessions/chief-of-staff/session_01QBwHGKTEFs33uZUc51nZ5x.jsonl",
+       "status": "added",
+       "additions": 10,
+       "deletions": 0,
+       "changes": 10,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/sessions%2Fchief-of-staff%2Fsession_01QBwHGKTEFs33uZUc51nZ5x.jsonl",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/ffbefc4978d77b7b160d8c95e68adfa8824e22a5/sessions%2Fchief-of-staff%2Fsession_01QBwHGKTEFs33uZUc51nZ5x.jsonl",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/sessions%2Fchief-of-staff%2Fsession_01QBwHGKTEFs33uZUc51nZ5x.jsonl?ref=ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  },
+  {
+   "project": "shumpmaster/Model-Lab",
+   "main": "32f1010910ca0bc3cf60c6689f8770c50a0ae2b6",
+   "files": {},
+   "commits": [
+    {
+     "sha": "32f1010910ca0bc3cf60c6689f8770c50a0ae2b6",
+     "node_id": "C_kwDOVfO5w9oAKDMyZjEwMTA5MTBjYTBiYzNjZjYwYzY2ODlmODc3MGM1MGEwYWUyYjY",
+     "commit": {
+      "author": {
+       "name": "shumpmaster",
+       "email": "redacted@invalid",
+       "date": "2026-11-23T15:13:53Z"
+      },
+      "committer": {
+       "name": "GitHub",
+       "email": "noreply@github.com",
+       "date": "2026-11-23T15:13:53Z"
+      },
+      "message": "Merge pull request #126 from shumpmaster/claude/epic-fermi-f3ehsf\n\nAnswer: the screening's Build gate (proceed) and its eleven terms (as recommended), recorded; ledger L-0010",
+      "tree": {
+       "sha": "3bbb4c21ac1c8e5db6f27ec8944612eea8062c92",
+       "url": "https://api.github.com/repos/shumpmaster/Model-Lab/git/trees/3bbb4c21ac1c8e5db6f27ec8944612eea8062c92"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Model-Lab/git/commits/32f1010910ca0bc3cf60c6689f8770c50a0ae2b6",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrBFgxCRC1aQ7uu5UhlAAA9JgQAIdDwzw8sy5g1gEdoljfE6wU\nK7Q5NSD8u2aop38lUBbUAqZ4v6Dmd6N19ChyRII0tpI4Fs7NGqpaLo1udlSVoOdd\n8QRCeN4dNLWa6tNOPUslMMCk/qGlgsJQ690sGsRag2JXc9UvuFFGFL7mydvmUQGF\n7ZlvsKzAORf+EJaraiJSwriKA9qtJX0BP+dLj0/cJ9NXSvzYB7TCqE+a5mPkuU8B\nBta1uZefPeYHlTR7Xm8uyf2/XmYUqKWEm1mspEf8PMqumE65n4+X/QrvdxFPXmcf\nQmjqegqkbiKuM1spE6xZBIHp9LN5DZzZW5LgBxUuMBKEnIEKTyAbPyPC5H9/TsYB\niUnC7FUMYGS/EJaiBbXy5VvdDwqYQdbgOnh/O7s077ykOdVKdzlIZWcCJ/pmNKw+\nnYUS4ZdnQG/Wq5AB60KquFCNP9Rc1jCs7WHIeePApkW218/ZEZ9jGU/fN0iqPTGY\nPZ5SV/vX5bAwyCNM2m5yOOxjoDz3xB2J2mDBeJ/o2S6NO3OKq18eYnishdAMityW\nqvWaE7nkpAtVgwZwjCmroHaSwkgbCBXQkJZTR7J1JcyY3cauAbtDiJsE/ercSJrd\njY49N2NPjP2nd2UaqP9X4JPHRaRvDL0yUzmmW0Z1jEzRp47g6PBdC0OU2jHypZUY\n7BPmLHdv9KxLp4getfHc\n=ZWxc\n-----END PGP SIGNATURE-----\n",
+       "payload": "tree 3bbb4c21ac1c8e5db6f27ec8944612eea8062c92\nparent 9675241ca3c7f6f3eebcd19029a2261cb15b3069\nparent 5e37ae0b598d5eaa18b5187f751357ce87ed62f2\nauthor shumpmaster <redacted@invalid> 1795446833 -0600\ncommitter GitHub <noreply@github.com> 1795446833 -0600\n\nMerge pull request #126 from shumpmaster/claude/epic-fermi-f3ehsf\n\nAnswer: the screening's Build gate (proceed) and its eleven terms (as recommended), recorded; ledger L-0010",
+       "verified_at": "2026-11-23T15:13:54Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Model-Lab/commits/32f1010910ca0bc3cf60c6689f8770c50a0ae2b6",
+     "html_url": "https://github.com/shumpmaster/Model-Lab/commit/32f1010910ca0bc3cf60c6689f8770c50a0ae2b6",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Model-Lab/commits/32f1010910ca0bc3cf60c6689f8770c50a0ae2b6/comments",
+     "author": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "committer": {
+      "login": "web-flow",
+      "id": 19864447,
+      "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/web-flow",
+      "html_url": "https://github.com/web-flow",
+      "followers_url": "https://api.github.com/users/web-flow/followers",
+      "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+      "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+      "organizations_url": "https://api.github.com/users/web-flow/orgs",
+      "repos_url": "https://api.github.com/users/web-flow/repos",
+      "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/web-flow/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "9675241ca3c7f6f3eebcd19029a2261cb15b3069",
+       "url": "https://api.github.com/repos/shumpmaster/Model-Lab/commits/9675241ca3c7f6f3eebcd19029a2261cb15b3069",
+       "html_url": "https://github.com/shumpmaster/Model-Lab/commit/9675241ca3c7f6f3eebcd19029a2261cb15b3069"
+      },
+      {
+       "sha": "5e37ae0b598d5eaa18b5187f751357ce87ed62f2",
+       "url": "https://api.github.com/repos/shumpmaster/Model-Lab/commits/5e37ae0b598d5eaa18b5187f751357ce87ed62f2",
+       "html_url": "https://github.com/shumpmaster/Model-Lab/commit/5e37ae0b598d5eaa18b5187f751357ce87ed62f2"
+      }
+     ],
+     "files": [
+      {
+       "sha": "a5fb88fa01cafa3f9e06bc0fbc2beca6b43671af",
+       "filename": "decisions/questions/P-002-build-gate-terms.md",
+       "status": "added",
+       "additions": 35,
+       "deletions": 0,
+       "changes": 35,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/32f1010910ca0bc3cf60c6689f8770c50a0ae2b6/decisions%2Fquestions%2FP-002-build-gate-terms.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/32f1010910ca0bc3cf60c6689f8770c50a0ae2b6/decisions%2Fquestions%2FP-002-build-gate-terms.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/decisions%2Fquestions%2FP-002-build-gate-terms.md?ref=32f1010910ca0bc3cf60c6689f8770c50a0ae2b6"
+      },
+      {
+       "sha": "b7d6ffde009ca21acc93a8f8fbc8258a55c79442",
+       "filename": "decisions/questions/P-002-build-gate.md",
+       "status": "added",
+       "additions": 22,
+       "deletions": 0,
+       "changes": 22,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/32f1010910ca0bc3cf60c6689f8770c50a0ae2b6/decisions%2Fquestions%2FP-002-build-gate.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/32f1010910ca0bc3cf60c6689f8770c50a0ae2b6/decisions%2Fquestions%2FP-002-build-gate.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/decisions%2Fquestions%2FP-002-build-gate.md?ref=32f1010910ca0bc3cf60c6689f8770c50a0ae2b6"
+      },
+      {
+       "sha": "51acfc30de88328e47cf4e08687b338726b48643",
+       "filename": "digest/p-002.md",
+       "status": "added",
+       "additions": 9,
+       "deletions": 0,
+       "changes": 9,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/32f1010910ca0bc3cf60c6689f8770c50a0ae2b6/digest%2Fp-002.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/32f1010910ca0bc3cf60c6689f8770c50a0ae2b6/digest%2Fp-002.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/digest%2Fp-002.md?ref=32f1010910ca0bc3cf60c6689f8770c50a0ae2b6"
+      },
+      {
+       "sha": "b3313eead32b2ed8e17b81a48ce2d0e9cab4d4d6",
+       "filename": "docs/DIGEST.md",
+       "status": "modified",
+       "additions": 6,
+       "deletions": 1,
+       "changes": 7,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/32f1010910ca0bc3cf60c6689f8770c50a0ae2b6/docs%2FDIGEST.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/32f1010910ca0bc3cf60c6689f8770c50a0ae2b6/docs%2FDIGEST.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/docs%2FDIGEST.md?ref=32f1010910ca0bc3cf60c6689f8770c50a0ae2b6"
+      },
+      {
+       "sha": "961488e72da846983ce032dc38990943a82f7c7c",
+       "filename": "docs/LEDGER.md",
+       "status": "modified",
+       "additions": 14,
+       "deletions": 0,
+       "changes": 14,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/32f1010910ca0bc3cf60c6689f8770c50a0ae2b6/docs%2FLEDGER.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/32f1010910ca0bc3cf60c6689f8770c50a0ae2b6/docs%2FLEDGER.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/docs%2FLEDGER.md?ref=32f1010910ca0bc3cf60c6689f8770c50a0ae2b6"
+      },
+      {
+       "sha": "1aa0483b7c2896b17bd607c52c07190043f70506",
+       "filename": "docs/briefs/346-critic.md",
+       "status": "modified",
+       "additions": 1,
+       "deletions": 1,
+       "changes": 2,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/32f1010910ca0bc3cf60c6689f8770c50a0ae2b6/docs%2Fbriefs%2F346-critic.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/32f1010910ca0bc3cf60c6689f8770c50a0ae2b6/docs%2Fbriefs%2F346-critic.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/docs%2Fbriefs%2F346-critic.md?ref=32f1010910ca0bc3cf60c6689f8770c50a0ae2b6"
+      },
+      {
+       "sha": "7efbe2000d58f929011d6ddab597a746df26cdba",
+       "filename": "docs/briefs/347-critic.md",
+       "status": "modified",
+       "additions": 1,
+       "deletions": 1,
+       "changes": 2,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/32f1010910ca0bc3cf60c6689f8770c50a0ae2b6/docs%2Fbriefs%2F347-critic.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/32f1010910ca0bc3cf60c6689f8770c50a0ae2b6/docs%2Fbriefs%2F347-critic.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/docs%2Fbriefs%2F347-critic.md?ref=32f1010910ca0bc3cf60c6689f8770c50a0ae2b6"
+      },
+      {
+       "sha": "236ed8b418aa977e5ee24c278c49c34116ce5a19",
+       "filename": "docs/briefs/348-critic.md",
+       "status": "modified",
+       "additions": 1,
+       "deletions": 1,
+       "changes": 2,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/32f1010910ca0bc3cf60c6689f8770c50a0ae2b6/docs%2Fbriefs%2F348-critic.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/32f1010910ca0bc3cf60c6689f8770c50a0ae2b6/docs%2Fbriefs%2F348-critic.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/docs%2Fbriefs%2F348-critic.md?ref=32f1010910ca0bc3cf60c6689f8770c50a0ae2b6"
+      },
+      {
+       "sha": "112294b2ac8685f76abf884ed0a070a2dab1e69b",
+       "filename": "docs/briefs/349-critic-gate.md",
+       "status": "modified",
+       "additions": 1,
+       "deletions": 1,
+       "changes": 2,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/32f1010910ca0bc3cf60c6689f8770c50a0ae2b6/docs%2Fbriefs%2F349-critic-gate.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/32f1010910ca0bc3cf60c6689f8770c50a0ae2b6/docs%2Fbriefs%2F349-critic-gate.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/docs%2Fbriefs%2F349-critic-gate.md?ref=32f1010910ca0bc3cf60c6689f8770c50a0ae2b6"
+      },
+      {
+       "sha": "cec55bd130ef3b5359b71261f4feb390f3d865b6",
+       "filename": "docs/briefs/350-critic-gate.md",
+       "status": "modified",
+       "additions": 1,
+       "deletions": 1,
+       "changes": 2,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/32f1010910ca0bc3cf60c6689f8770c50a0ae2b6/docs%2Fbriefs%2F350-critic-gate.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/32f1010910ca0bc3cf60c6689f8770c50a0ae2b6/docs%2Fbriefs%2F350-critic-gate.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/docs%2Fbriefs%2F350-critic-gate.md?ref=32f1010910ca0bc3cf60c6689f8770c50a0ae2b6"
+      },
+      {
+       "sha": "15a096230fe8195c8e0615106ac887fbec542d5c",
+       "filename": "docs/briefs/351-critic-gate.md",
+       "status": "modified",
+       "additions": 1,
+       "deletions": 1,
+       "changes": 2,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/32f1010910ca0bc3cf60c6689f8770c50a0ae2b6/docs%2Fbriefs%2F351-critic-gate.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/32f1010910ca0bc3cf60c6689f8770c50a0ae2b6/docs%2Fbriefs%2F351-critic-gate.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/docs%2Fbriefs%2F351-critic-gate.md?ref=32f1010910ca0bc3cf60c6689f8770c50a0ae2b6"
+      },
+      {
+       "sha": "6e225709cb51e23226782db9fb4bf6c2bd79a969",
+       "filename": "questions/P-002-build-gate-terms.md",
+       "status": "removed",
+       "additions": 0,
+       "deletions": 35,
+       "changes": 35,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/9675241ca3c7f6f3eebcd19029a2261cb15b3069/questions%2FP-002-build-gate-terms.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/9675241ca3c7f6f3eebcd19029a2261cb15b3069/questions%2FP-002-build-gate-terms.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/questions%2FP-002-build-gate-terms.md?ref=9675241ca3c7f6f3eebcd19029a2261cb15b3069"
+      },
+      {
+       "sha": "2e6ae7d56a55dbc51393abdccecb3e1eb75b2147",
+       "filename": "questions/P-002-build-gate.md",
+       "status": "removed",
+       "additions": 0,
+       "deletions": 49,
+       "changes": 49,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/9675241ca3c7f6f3eebcd19029a2261cb15b3069/questions%2FP-002-build-gate.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/9675241ca3c7f6f3eebcd19029a2261cb15b3069/questions%2FP-002-build-gate.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/questions%2FP-002-build-gate.md?ref=9675241ca3c7f6f3eebcd19029a2261cb15b3069"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  },
+  {
+   "project": "shumpmaster/Personal-Org-Operating-Model",
+   "main": "ee166218b0eba63224bc3a36420006f2f002a5f1",
+   "files": {},
+   "commits": [
+    {
+     "sha": "ee166218b0eba63224bc3a36420006f2f002a5f1",
+     "node_id": "C_kwDOUpi1tdoAKGVlMTY2MjE4YjBlYmE2MzIyNGJjM2EzNjQyMDAwNmYyZjAwMmE1ZjE",
+     "commit": {
+      "author": {
+       "name": "shumpmaster",
+       "email": "redacted@invalid",
+       "date": "2026-12-01T01:22:30Z"
+      },
+      "committer": {
+       "name": "GitHub",
+       "email": "noreply@github.com",
+       "date": "2026-12-01T01:22:30Z"
+      },
+      "message": "3.9.0: your own answers are marked apart from decisions made for you (S-042) (#69)",
+      "tree": {
+       "sha": "d3e3eb143c18ed5d1e36608dc792438ae3445846",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/trees/d3e3eb143c18ed5d1e36608dc792438ae3445846"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/commits/ee166218b0eba63224bc3a36420006f2f002a5f1",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrDiFWCRC1aQ7uu5UhlAAAEP4QADMYBiR74NVZiB4jeouGAakG\nJOtLsYx3hMh2RmM4BEngxH9EGyAsku0LZ1+81Bluwwf/q3Ik3jQHSNS3d5coyKFh\nqHExOCYl5OY8Djl/2nciCe28xHa1rUgckkfq1R1a7EcDxA36EKwp6BIcwV8XM1Iz\nK24IkNDENMgH7ikEGIg/q5GiY9QJPWg8YKuO/JFwesH/FSMhPqizE7CEeImJi1iD\nZW4K5y9oX/doRPVlmJj9JkwJnsfasUdD229tgVfGneEKTsPDZDTbHyuzixlCWhSb\nAyBr0sKmhRfdtc0yhDItG1IGBh4q9XIK0BNTVtBUsnviVLQf0hfKw6Ng1ZQ7dHCy\nY8he+Wqs5GucOLmm046dWASO+da9piocJ5JxlVuSGQLmeE9Qbw2DKbagb5OdTjQr\nqnxN7wxNG9JpDEDhAy56xS2nwVEjpFkOjguQzhBc6PHWc1zOMXGF6Rxj4PCxdFP8\n8TF9vtCru7qfMkBKYvvys5ChdtIRyqdvOeuEnpdTK8ZktNQepZ+X4EqSOrbzIt6p\nzx78gvjQrJuhkJJcu0vElgE2tkBqYx8+Obf9RXSFw5qQs14dc2McIBziBdnFNZ7c\n1nFbmp2pyxd0S+pjBkUSgM39IDdnZdder6Q5ZbOkUnPPd01QUTd2DbrHQ341N17m\nL8rtoqvWJrLrwobXXNGM\n=PwXJ\n-----END PGP SIGNATURE-----\n",
+       "payload": "tree d3e3eb143c18ed5d1e36608dc792438ae3445846\nparent f04aec943b6c199be98ba8d16453abb009afffec\nparent 1379609ddc87d79a9b4f1866db03a2ccb41fc90d\nauthor shumpmaster <redacted@invalid> 1796088150 -0600\ncommitter GitHub <noreply@github.com> 1796088150 -0600\n\n3.9.0: your own answers are marked apart from decisions made for you (S-042) (#69)",
+       "verified_at": "2026-12-01T01:22:30Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/ee166218b0eba63224bc3a36420006f2f002a5f1",
+     "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/ee166218b0eba63224bc3a36420006f2f002a5f1",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/ee166218b0eba63224bc3a36420006f2f002a5f1/comments",
+     "author": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "committer": {
+      "login": "web-flow",
+      "id": 19864447,
+      "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/web-flow",
+      "html_url": "https://github.com/web-flow",
+      "followers_url": "https://api.github.com/users/web-flow/followers",
+      "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+      "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+      "organizations_url": "https://api.github.com/users/web-flow/orgs",
+      "repos_url": "https://api.github.com/users/web-flow/repos",
+      "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/web-flow/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "f04aec943b6c199be98ba8d16453abb009afffec",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/f04aec943b6c199be98ba8d16453abb009afffec",
+       "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/f04aec943b6c199be98ba8d16453abb009afffec"
+      },
+      {
+       "sha": "1379609ddc87d79a9b4f1866db03a2ccb41fc90d",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/1379609ddc87d79a9b4f1866db03a2ccb41fc90d",
+       "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/1379609ddc87d79a9b4f1866db03a2ccb41fc90d"
+      }
+     ],
+     "files": [
+      {
+       "sha": "cde55ae3324ab2acefaf7e1f0abce82f153be332",
+       "filename": "CHANGELOG.md",
+       "status": "modified",
+       "additions": 4,
+       "deletions": 0,
+       "changes": 4,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/ee166218b0eba63224bc3a36420006f2f002a5f1/CHANGELOG.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/ee166218b0eba63224bc3a36420006f2f002a5f1/CHANGELOG.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/CHANGELOG.md?ref=ee166218b0eba63224bc3a36420006f2f002a5f1"
+      },
+      {
+       "sha": "b2bb90977866a51327d42fd21d9ad9b6124f24d6",
+       "filename": "OPERATING_MODEL.md",
+       "status": "modified",
+       "additions": 8,
+       "deletions": 4,
+       "changes": 12,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/ee166218b0eba63224bc3a36420006f2f002a5f1/OPERATING_MODEL.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/ee166218b0eba63224bc3a36420006f2f002a5f1/OPERATING_MODEL.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/OPERATING_MODEL.md?ref=ee166218b0eba63224bc3a36420006f2f002a5f1"
+      },
+      {
+       "sha": "a5c4c763394f2d3796e7145b038054d03d66861a",
+       "filename": "VERSION",
+       "status": "modified",
+       "additions": 1,
+       "deletions": 1,
+       "changes": 2,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/ee166218b0eba63224bc3a36420006f2f002a5f1/VERSION",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/ee166218b0eba63224bc3a36420006f2f002a5f1/VERSION",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/VERSION?ref=ee166218b0eba63224bc3a36420006f2f002a5f1"
+      },
+      {
+       "sha": "39f45e58e6038ee2fec2f5330154beda04eb1ac1",
+       "filename": "digest/model.md",
+       "status": "modified",
+       "additions": 1,
+       "deletions": 0,
+       "changes": 1,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/ee166218b0eba63224bc3a36420006f2f002a5f1/digest%2Fmodel.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/ee166218b0eba63224bc3a36420006f2f002a5f1/digest%2Fmodel.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/digest%2Fmodel.md?ref=ee166218b0eba63224bc3a36420006f2f002a5f1"
+      },
+      {
+       "sha": "c3dfee967a881cf35e819e2db8cf27222556e1de",
+       "filename": "docs/DIGEST.md",
+       "status": "modified",
+       "additions": 2,
+       "deletions": 1,
+       "changes": 3,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/ee166218b0eba63224bc3a36420006f2f002a5f1/docs%2FDIGEST.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/ee166218b0eba63224bc3a36420006f2f002a5f1/docs%2FDIGEST.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/docs%2FDIGEST.md?ref=ee166218b0eba63224bc3a36420006f2f002a5f1"
+      },
+      {
+       "sha": "ee35fd03615fed0276c75a2d2b30c0477103d2a7",
+       "filename": "docs/LEDGER.md",
+       "status": "modified",
+       "additions": 15,
+       "deletions": 0,
+       "changes": 15,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/ee166218b0eba63224bc3a36420006f2f002a5f1/docs%2FLEDGER.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/ee166218b0eba63224bc3a36420006f2f002a5f1/docs%2FLEDGER.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/docs%2FLEDGER.md?ref=ee166218b0eba63224bc3a36420006f2f002a5f1"
+      },
+      {
+       "sha": "984410da2771d42ee12d7d8b38c1b61b5bed8b8b",
+       "filename": "docs/briefs/s-042.md",
+       "status": "added",
+       "additions": 20,
+       "deletions": 0,
+       "changes": 20,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/ee166218b0eba63224bc3a36420006f2f002a5f1/docs%2Fbriefs%2Fs-042.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/ee166218b0eba63224bc3a36420006f2f002a5f1/docs%2Fbriefs%2Fs-042.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/docs%2Fbriefs%2Fs-042.md?ref=ee166218b0eba63224bc3a36420006f2f002a5f1"
+      },
+      {
+       "sha": "aaff96768b744a60d1eae251cfd6e808aceed62e",
+       "filename": "docs/reports/s-042.md",
+       "status": "added",
+       "additions": 111,
+       "deletions": 0,
+       "changes": 111,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/ee166218b0eba63224bc3a36420006f2f002a5f1/docs%2Freports%2Fs-042.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/ee166218b0eba63224bc3a36420006f2f002a5f1/docs%2Freports%2Fs-042.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/docs%2Freports%2Fs-042.md?ref=ee166218b0eba63224bc3a36420006f2f002a5f1"
+      },
+      {
+       "sha": "79b99b31133b35b05debe8c5855633abac54c52c",
+       "filename": "portfolio-template/CLAUDE.md",
+       "status": "modified",
+       "additions": 3,
+       "deletions": 2,
+       "changes": 5,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/ee166218b0eba63224bc3a36420006f2f002a5f1/portfolio-template%2FCLAUDE.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/ee166218b0eba63224bc3a36420006f2f002a5f1/portfolio-template%2FCLAUDE.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/portfolio-template%2FCLAUDE.md?ref=ee166218b0eba63224bc3a36420006f2f002a5f1"
+      },
+      {
+       "sha": "e0377934e809f7d47a26c8a56c1f55f4baead4cd",
+       "filename": "portfolio-template/rulings/README.md",
+       "status": "modified",
+       "additions": 2,
+       "deletions": 1,
+       "changes": 3,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/ee166218b0eba63224bc3a36420006f2f002a5f1/portfolio-template%2Frulings%2FREADME.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/ee166218b0eba63224bc3a36420006f2f002a5f1/portfolio-template%2Frulings%2FREADME.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/portfolio-template%2Frulings%2FREADME.md?ref=ee166218b0eba63224bc3a36420006f2f002a5f1"
+      },
+      {
+       "sha": "d0189e12c53ac46ddbcf1c115f33eda3a9b54c48",
+       "filename": "reviews/69/owner.md",
+       "status": "added",
+       "additions": 1,
+       "deletions": 0,
+       "changes": 1,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/ee166218b0eba63224bc3a36420006f2f002a5f1/reviews%2F69%2Fowner.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/ee166218b0eba63224bc3a36420006f2f002a5f1/reviews%2F69%2Fowner.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/reviews%2F69%2Fowner.md?ref=ee166218b0eba63224bc3a36420006f2f002a5f1"
+      },
+      {
+       "sha": "43cc019d59b61de5102bd37381f3175f71a29102",
+       "filename": "reviews/69/reviewer.md",
+       "status": "added",
+       "additions": 84,
+       "deletions": 0,
+       "changes": 84,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/ee166218b0eba63224bc3a36420006f2f002a5f1/reviews%2F69%2Freviewer.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/ee166218b0eba63224bc3a36420006f2f002a5f1/reviews%2F69%2Freviewer.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/reviews%2F69%2Freviewer.md?ref=ee166218b0eba63224bc3a36420006f2f002a5f1"
+      },
+      {
+       "sha": "64420f93fa7000998ad96e31a861d2430dd3a581",
+       "filename": "reviews/S-042/_build-review-round1-verbatim.md",
+       "status": "added",
+       "additions": 133,
+       "deletions": 0,
+       "changes": 133,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/ee166218b0eba63224bc3a36420006f2f002a5f1/reviews%2FS-042%2F_build-review-round1-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/ee166218b0eba63224bc3a36420006f2f002a5f1/reviews%2FS-042%2F_build-review-round1-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/reviews%2FS-042%2F_build-review-round1-verbatim.md?ref=ee166218b0eba63224bc3a36420006f2f002a5f1"
+      },
+      {
+       "sha": "29630efbf6c8f28436750b285af40c07cb7454dd",
+       "filename": "reviews/S-042/_orchestrator-full-suite.md",
+       "status": "added",
+       "additions": 11,
+       "deletions": 0,
+       "changes": 11,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/ee166218b0eba63224bc3a36420006f2f002a5f1/reviews%2FS-042%2F_orchestrator-full-suite.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/ee166218b0eba63224bc3a36420006f2f002a5f1/reviews%2FS-042%2F_orchestrator-full-suite.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/reviews%2FS-042%2F_orchestrator-full-suite.md?ref=ee166218b0eba63224bc3a36420006f2f002a5f1"
+      },
+      {
+       "sha": "e75f1eabb7e19d58e43e3b9044872de76ea09a93",
+       "filename": "template-v3/decisions/README.md",
+       "status": "modified",
+       "additions": 11,
+       "deletions": 11,
+       "changes": 22,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/ee166218b0eba63224bc3a36420006f2f002a5f1/template-v3%2Fdecisions%2FREADME.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/ee166218b0eba63224bc3a36420006f2f002a5f1/template-v3%2Fdecisions%2FREADME.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/template-v3%2Fdecisions%2FREADME.md?ref=ee166218b0eba63224bc3a36420006f2f002a5f1"
+      },
+      {
+       "sha": "323a7c66f97c37051719fad0418fe7f5a02eed6f",
+       "filename": "template-v3/docs/gates/_GATE.md",
+       "status": "modified",
+       "additions": 1,
+       "deletions": 1,
+       "changes": 2,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/ee166218b0eba63224bc3a36420006f2f002a5f1/template-v3%2Fdocs%2Fgates%2F_GATE.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/ee166218b0eba63224bc3a36420006f2f002a5f1/template-v3%2Fdocs%2Fgates%2F_GATE.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/template-v3%2Fdocs%2Fgates%2F_GATE.md?ref=ee166218b0eba63224bc3a36420006f2f002a5f1"
+      },
+      {
+       "sha": "fd51a90669d3841ea500e46f9891e8607cd09106",
+       "filename": "template-v3/governance/ROUTING.toml",
+       "status": "modified",
+       "additions": 1,
+       "deletions": 1,
+       "changes": 2,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/ee166218b0eba63224bc3a36420006f2f002a5f1/template-v3%2Fgovernance%2FROUTING.toml",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/ee166218b0eba63224bc3a36420006f2f002a5f1/template-v3%2Fgovernance%2FROUTING.toml",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/template-v3%2Fgovernance%2FROUTING.toml?ref=ee166218b0eba63224bc3a36420006f2f002a5f1"
+      },
+      {
+       "sha": "1b21fad590a35eba0b756af5e405aa246f70665a",
+       "filename": "tests/test_s042_recorded.py",
+       "status": "added",
+       "additions": 336,
+       "deletions": 0,
+       "changes": 336,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/ee166218b0eba63224bc3a36420006f2f002a5f1/tests%2Ftest_s042_recorded.py",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/ee166218b0eba63224bc3a36420006f2f002a5f1/tests%2Ftest_s042_recorded.py",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/tests%2Ftest_s042_recorded.py?ref=ee166218b0eba63224bc3a36420006f2f002a5f1"
+      },
+      {
+       "sha": "42578f08073e23e980863a9478e633b3acbaa8d0",
+       "filename": "tools/asks_merge.py",
+       "status": "modified",
+       "additions": 5,
+       "deletions": 3,
+       "changes": 8,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/ee166218b0eba63224bc3a36420006f2f002a5f1/tools%2Fasks_merge.py",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/ee166218b0eba63224bc3a36420006f2f002a5f1/tools%2Fasks_merge.py",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/tools%2Fasks_merge.py?ref=ee166218b0eba63224bc3a36420006f2f002a5f1"
+      },
+      {
+       "sha": "389018f1ce12bd20bcaf74f0b18b9bc6e62d26ad",
+       "filename": "tools/govlib.py",
+       "status": "modified",
+       "additions": 2,
+       "deletions": 1,
+       "changes": 3,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/ee166218b0eba63224bc3a36420006f2f002a5f1/tools%2Fgovlib.py",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/ee166218b0eba63224bc3a36420006f2f002a5f1/tools%2Fgovlib.py",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/tools%2Fgovlib.py?ref=ee166218b0eba63224bc3a36420006f2f002a5f1"
+      },
+      {
+       "sha": "3d0742e175faa743f399ad393eb2c32291f7b6a8",
+       "filename": "tools/orchestrator.py",
+       "status": "modified",
+       "additions": 26,
+       "deletions": 16,
+       "changes": 42,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/ee166218b0eba63224bc3a36420006f2f002a5f1/tools%2Forchestrator.py",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/ee166218b0eba63224bc3a36420006f2f002a5f1/tools%2Forchestrator.py",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/tools%2Forchestrator.py?ref=ee166218b0eba63224bc3a36420006f2f002a5f1"
+      },
+      {
+       "sha": "47c6afb9820777ab7b80b2d609775f568f44590d",
+       "filename": "tools/record_checks.py",
+       "status": "modified",
+       "additions": 35,
+       "deletions": 17,
+       "changes": 52,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/ee166218b0eba63224bc3a36420006f2f002a5f1/tools%2Frecord_checks.py",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/ee166218b0eba63224bc3a36420006f2f002a5f1/tools%2Frecord_checks.py",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/tools%2Frecord_checks.py?ref=ee166218b0eba63224bc3a36420006f2f002a5f1"
+      },
+      {
+       "sha": "400989c263f7dc652ff4a5a0fe9c8f9bdb0824eb",
+       "filename": "tools/v3_checks.py",
+       "status": "modified",
+       "additions": 4,
+       "deletions": 3,
+       "changes": 7,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/ee166218b0eba63224bc3a36420006f2f002a5f1/tools%2Fv3_checks.py",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/ee166218b0eba63224bc3a36420006f2f002a5f1/tools%2Fv3_checks.py",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/tools%2Fv3_checks.py?ref=ee166218b0eba63224bc3a36420006f2f002a5f1"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  },
+  {
+   "project": "shumpmaster/portfolio",
+   "main": "7ca0159ca3a2e7520e2f93973696bba9eb204e54",
+   "files": {},
+   "commits": [
+    {
+     "sha": "7ca0159ca3a2e7520e2f93973696bba9eb204e54",
+     "node_id": "C_kwDOUwHBM9oAKDdjYTAxNTljYTNhMmU3NTIwZTJmOTM5NzM2OTZiYmE5ZWIyMDRlNTQ",
+     "commit": {
+      "author": {
+       "name": "shumpmaster",
+       "email": "redacted@invalid",
+       "date": "2026-11-18T13:27:10Z"
+      },
+      "committer": {
+       "name": "GitHub",
+       "email": "noreply@github.com",
+       "date": "2026-11-18T13:27:10Z"
+      },
+      "message": "Merge pull request #14 from shumpmaster/claude/practical-archimedes-0e6lmz\n\nLog the owner's idea: a catch-up briefing across all Chief of Staff sessions (replaces #6)",
+      "tree": {
+       "sha": "c78f3e0307c4d61783f822a5521073de35b97f8b",
+       "url": "https://api.github.com/repos/shumpmaster/portfolio/git/trees/c78f3e0307c4d61783f822a5521073de35b97f8b"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/portfolio/git/commits/7ca0159ca3a2e7520e2f93973696bba9eb204e54",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJq/aeuCRC1aQ7uu5UhlAAAUuEQAIsg/+JlTwOZds6isjEY0m0h\nhmNHDRw9+gvd1w21iJtkyrvIPr+WPaP1IXSyVIbCCaThBhAmEwWR+1/oiKOcY+b4\nliLKyIZKPkb6HBLc0d+F82NI5ePK7ltqv4QE9EE3+0UKEjlzfMZBUMEpXa7qkvX9\nK1adgsvATtWwy1ePXofUCeRfDUxubNMOfWu4oAZHnlHEI2pZIMgRawgca7YzkTrN\nwhFFdYX2ToGWzplgCkob6dJ3WHxq8fI1hjYs98I2VBJYQB9a+YUqwWeIhTVyAL0k\n1HFRFCvcVlmjlvJL3ibIzh7k+VeGHsQBXnNuZxVwDr4m6SRF4h9f1/AbuX5XOvCd\nsllC3feF+enf2PrMSRvz+gLYJV0UoUtqFzxlh/USEWF78wooNcHR2gmJwuRP2TbZ\nwxPxn/y8JmfpE6rs2qy4csUZLkwH+pUeJZ2VIBx1CANlpHn6LGVr3UbI8IOaG2Q5\n6YZMr9vsko/kxwMmIA4DJ583ZK51Z6DQNuZTvscYpIJ/axNVM+VHa15HRNhYSZcg\nBMsP+2bP6rho+uVnmFicjDkRxUQL1fQjb3TndNSxLXD3anPibrHJJSoq9HFXlQl9\ndLvQ7pvq0TJn8V4SA1aMMXb/UYkwomCe5ccCqd7jwxhhlBw4fetCucy4+LSTEoGp\n2OiSdhojVE4qlpU2+yKs\n=0Y82\n-----END PGP SIGNATURE-----\n",
+       "payload": "tree c78f3e0307c4d61783f822a5521073de35b97f8b\nparent f4f3811c8edc409590f85deaa57fc8fca481920c\nparent 651abfea7a58f6c6d28f93f4e85397e182a6334b\nauthor shumpmaster <redacted@invalid> 1795008430 -0600\ncommitter GitHub <noreply@github.com> 1795008430 -0600\n\nMerge pull request #14 from shumpmaster/claude/practical-archimedes-0e6lmz\n\nLog the owner's idea: a catch-up briefing across all Chief of Staff sessions (replaces #6)",
+       "verified_at": "2026-11-18T13:27:10Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/portfolio/commits/7ca0159ca3a2e7520e2f93973696bba9eb204e54",
+     "html_url": "https://github.com/shumpmaster/portfolio/commit/7ca0159ca3a2e7520e2f93973696bba9eb204e54",
+     "comments_url": "https://api.github.com/repos/shumpmaster/portfolio/commits/7ca0159ca3a2e7520e2f93973696bba9eb204e54/comments",
+     "author": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "committer": {
+      "login": "web-flow",
+      "id": 19864447,
+      "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/web-flow",
+      "html_url": "https://github.com/web-flow",
+      "followers_url": "https://api.github.com/users/web-flow/followers",
+      "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+      "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+      "organizations_url": "https://api.github.com/users/web-flow/orgs",
+      "repos_url": "https://api.github.com/users/web-flow/repos",
+      "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/web-flow/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "f4f3811c8edc409590f85deaa57fc8fca481920c",
+       "url": "https://api.github.com/repos/shumpmaster/portfolio/commits/f4f3811c8edc409590f85deaa57fc8fca481920c",
+       "html_url": "https://github.com/shumpmaster/portfolio/commit/f4f3811c8edc409590f85deaa57fc8fca481920c"
+      },
+      {
+       "sha": "651abfea7a58f6c6d28f93f4e85397e182a6334b",
+       "url": "https://api.github.com/repos/shumpmaster/portfolio/commits/651abfea7a58f6c6d28f93f4e85397e182a6334b",
+       "html_url": "https://github.com/shumpmaster/portfolio/commit/651abfea7a58f6c6d28f93f4e85397e182a6334b"
+      }
+     ],
+     "files": [
+      {
+       "sha": "f795c5dc17fa24afedd6c617b86f4d36d1e519d5",
+       "filename": "ideas/IDEAS.md",
+       "status": "modified",
+       "additions": 14,
+       "deletions": 0,
+       "changes": 14,
+       "blob_url": "https://github.com/shumpmaster/portfolio/blob/7ca0159ca3a2e7520e2f93973696bba9eb204e54/ideas%2FIDEAS.md",
+       "raw_url": "https://github.com/shumpmaster/portfolio/raw/7ca0159ca3a2e7520e2f93973696bba9eb204e54/ideas%2FIDEAS.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/portfolio/contents/ideas%2FIDEAS.md?ref=7ca0159ca3a2e7520e2f93973696bba9eb204e54"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "feed_since": "2026-12-03T01:39:18Z"
+}

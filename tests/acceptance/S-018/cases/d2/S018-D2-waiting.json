@@ -1,0 +1,141 @@
+{
+ "case": "S018-D2-waiting",
+ "kind": "view",
+ "now": "2026-12-03T18:00:00Z",
+ "about": "An owner question on Personal-Org-Operating-Model's main with no answer: questions/Q-035-approve-s042.md (the ruling to approve S-042).",
+ "spec": [
+  "AC53",
+  "AC54"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "questions/Q-035-approve-s042.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "object": "GET /repos/shumpmaster/Personal-Org-Operating-Model/commits/ec7245cd168ee457a44086c3e851eca88030d877",
+   "read": "2026-12-03"
+  }
+ ],
+ "projects": [
+  {
+   "project": "shumpmaster/Personal-Org-Operating-Model",
+   "main": "ee166218b0eba63224bc3a36420006f2f002a5f1",
+   "files": {
+    "questions/Q-035-approve-s042.md": "# Ruling needed: approve S-042, the tag that marks your own answers apart from decisions made for you\n\n**What this means for you.** This plan failed its first two reviews and passed its third. The first failure was a part that went against an earlier rule about gates, now removed. The second was three places that state a rule and had not been updated, now added. The third passed it with six wording notes, all applied. One thing to weigh: for the third review I told the reviewer to block only what could not be built or would come out wrong, and it says a stricter reading of its rules could have failed the plan, because the plan claimed a check of fixed test wording that had missed some passages. Those passages are now listed and left untouched. If you approve, an answer you give that the assistant writes down gets its own tag, \"Recorded: the owner's own answer\"; the proxy tag stays for decisions taken on your behalf; nothing the assistant may not write for you today becomes allowed; and old records stay as they are. Nothing here is irreversible.\n\nMilestone: none (the operating model's own records; it serves the desk's timeline work, P-005's M7, by letting the desk tell your decisions from the assistant's)\n\n## Context\n- Every answer record the Chief of Staff commits must carry the proxy tag, so the owner's own answers and decisions made for the owner share one mark (source: Service-Desk triage/P-005-S-015-round3.md, part 3)\n- S-042's plan review failed at rounds 1 and 2 and passed at round 3 with six notes, applied in draft 4 (source: reviews/S-042/)\n- The round 3 brief set the blocking test as \"could not be built or would come out wrong\"; the Reviewer's open question 1 says a strict reading could make its note 1 a FAIL (source: reviews/S-042/_plan-review-round3-verbatim.md)\n- The owner asked for this change: \"Okay all merged, I would like that change made.\" (source: Service-Desk docs/handoff/2026-11-30-chief-of-staff-p005-28.md at commit f720d66c)\n\nWHY: You approve a spec before it is frozen; this one changes the model's approval rule and frozen criteria of S-012, S-013, S-020, S-024, S-025 and S-033.\nOPTIONS:\n  A. Approve and build — the spec is frozen as draft 4; the tools builder changes the checks and adds tests; the Orchestrator changes the rulebook and templates; the Reviewer checks the build; you merge it.\n  B. Treat round 3 as a failure first — the plan stop rule applies: Triage traces the cause, and you choose re-specify, re-scope, drop, or one focused confirmation review of draft 4.\n  C. Change it first — say what; it goes back to plan review as a new draft.\n  D. Drop it — your answers keep the proxy tag, and the desk shows them as yours by your earlier ruling.\nRECOMMENDATION: A. Round 3's notes were wording, each now applied, and the full test run before the build is merged would catch a missed pin.\nRISK CLASS: R2 (the spec and the model text; tools and tests R1)   REVERSIBILITY: reversible   BLAST RADIUS: the operating model's record checks, its pipeline's log and its rulebook and templates; every existing record stays valid\nDEFAULT: none — a freeze is yours to approve and never defaults   TIMEOUT: none\n\nAlso, the spec's own open question 1, for later: an answer that is the assistant's own job (resubmitting a readiness case the Critic failed) keeps the proxy tag for now; recommended to leave it until a later spec.\n\nThe plan: specs/S-042-recorded-apart-from-proxy.md on branch claude/awesome-dijkstra-ohhijh.\n"
+   },
+   "commits": [
+    {
+     "sha": "ec7245cd168ee457a44086c3e851eca88030d877",
+     "node_id": "C_kwDOUpi1tdoAKGVjNzI0NWNkMTY4ZWU0NTdhNDQwODZjM2U4NTFlY2E4ODAzMGQ4Nzc",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-11-30T20:41:52Z"
+      },
+      "committer": {
+       "name": "Claude",
+       "email": "noreply@anthropic.com",
+       "date": "2026-11-30T20:57:00Z"
+      },
+      "message": "S-042: plan review round 3 (PASS, notes 1-6) verbatim; draft 4 applies the notes; Q-035 asks the owner to approve the freeze\n\nAgent-Session: session_01QBwHGHxgG2v4emgUwqqipg",
+      "tree": {
+       "sha": "ed2548527f664c72ceaddb9cf8a5b69d4051bb8a",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/trees/ed2548527f664c72ceaddb9cf8a5b69d4051bb8a"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/commits/ec7245cd168ee457a44086c3e851eca88030d877",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQMj9vbbs\nYe+bOX2aqMZzk620B8/vJu7vhTlFZgXuVWRZfMRrafpSJ8veQIsHmSotXraB18HUqGQSu2+2wYEf\nJw8=\n-----END SSH SIGNATURE-----",
+       "payload": "tree ed2548527f664c72ceaddb9cf8a5b69d4051bb8a\nparent 180f7f1a31c6089b2561220126d5b60785e76bb1\nauthor orchestrator <orchestrator@agents.invalid> 1796071312 +0000\ncommitter Claude <noreply@anthropic.com> 1796072220 +0000\n\nS-042: plan review round 3 (PASS, notes 1-6) verbatim; draft 4 applies the notes; Q-035 asks the owner to approve the freeze\n\nAgent-Session: session_01QBwHGHxgG2v4emgUwqqipg\n",
+       "verified_at": "2026-11-30T20:58:48Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/ec7245cd168ee457a44086c3e851eca88030d877",
+     "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/ec7245cd168ee457a44086c3e851eca88030d877",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/ec7245cd168ee457a44086c3e851eca88030d877/comments",
+     "author": null,
+     "committer": {
+      "login": "claude",
+      "id": 81847,
+      "node_id": "MDQ6VXNlcjgxODQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/claude",
+      "html_url": "https://github.com/claude",
+      "followers_url": "https://api.github.com/users/claude/followers",
+      "following_url": "https://api.github.com/users/claude/following{/other_user}",
+      "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+      "organizations_url": "https://api.github.com/users/claude/orgs",
+      "repos_url": "https://api.github.com/users/claude/repos",
+      "events_url": "https://api.github.com/users/claude/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/claude/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "180f7f1a31c6089b2561220126d5b60785e76bb1",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/180f7f1a31c6089b2561220126d5b60785e76bb1",
+       "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/180f7f1a31c6089b2561220126d5b60785e76bb1"
+      }
+     ],
+     "files": [
+      {
+       "sha": "8981633fbcbde31ad72eaf176c2754b70d7dc310",
+       "filename": "questions/Q-035-approve-s042.md",
+       "status": "added",
+       "additions": 25,
+       "deletions": 0,
+       "changes": 25,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/ec7245cd168ee457a44086c3e851eca88030d877/questions%2FQ-035-approve-s042.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/ec7245cd168ee457a44086c3e851eca88030d877/questions%2FQ-035-approve-s042.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/questions%2FQ-035-approve-s042.md?ref=ec7245cd168ee457a44086c3e851eca88030d877"
+      },
+      {
+       "sha": "b19d0f936727da1f249fed5806173c8ce2e53a41",
+       "filename": "reviews/S-042/_plan-review-round3-verbatim.md",
+       "status": "added",
+       "additions": 99,
+       "deletions": 0,
+       "changes": 99,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/ec7245cd168ee457a44086c3e851eca88030d877/reviews%2FS-042%2F_plan-review-round3-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/ec7245cd168ee457a44086c3e851eca88030d877/reviews%2FS-042%2F_plan-review-round3-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/reviews%2FS-042%2F_plan-review-round3-verbatim.md?ref=ec7245cd168ee457a44086c3e851eca88030d877"
+      },
+      {
+       "sha": "d23eabaf0837ee1c1c7d77867ead66eebcbc7067",
+       "filename": "specs/S-042-recorded-apart-from-proxy.md",
+       "status": "modified",
+       "additions": 11,
+       "deletions": 8,
+       "changes": 19,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/ec7245cd168ee457a44086c3e851eca88030d877/specs%2FS-042-recorded-apart-from-proxy.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/ec7245cd168ee457a44086c3e851eca88030d877/specs%2FS-042-recorded-apart-from-proxy.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/specs%2FS-042-recorded-apart-from-proxy.md?ref=ec7245cd168ee457a44086c3e851eca88030d877"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ]
+}

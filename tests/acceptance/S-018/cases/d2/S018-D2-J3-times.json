@@ -1,0 +1,243 @@
+{
+ "case": "S018-D2-J3-times",
+ "kind": "view",
+ "now": "2026-12-03T18:00:00Z",
+ "about": "Event records handed straight to the screens (J3's input): a commit and the agent verdict file it added (reviews/89/reviewer.md, occurred_at not recorded, J1 line 267), and two copies of that verdict with their times taken away, one following it and one following nothing.",
+ "spec": [
+  "J3 (line 420), awkward cases"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "reviews/89/reviewer.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/cb5c81dccaac1af251866dddd8b978e9f94333ad",
+   "read": "2026-12-03"
+  }
+ ],
+ "projects": [
+  {
+   "project": "shumpmaster/Service-Desk",
+   "main": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+   "files": {
+    "reviews/89/reviewer.md": "Verdict: PASS\n\nThe Reviewer passed this pull request's build in its third round, a recheck of the fixes for rounds 1 and 2. All three reports, word for word, are in reviews/S-001-model-3.5.0-records/: _build-review-round1-verbatim.md (FAIL), _build-review-round2-verbatim.md (FAIL) and _build-review-round3-verbatim.md (PASS), beside the plan reviews and the Critic's checks.\n"
+   },
+   "commits": [
+    {
+     "sha": "cb5c81dccaac1af251866dddd8b978e9f94333ad",
+     "node_id": "C_kwDOU1zG7toAKGNiNWM4MWRjY2FhYzFhZjI1MTg2NmRkZGQ4Yjk3OGU5Zjk0MzMzYWQ",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-10-18T01:21:06Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-10-18T01:21:06Z"
+      },
+      "message": "PR #89: the Reviewer's build review verdict (PASS, round 3)\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY",
+      "tree": {
+       "sha": "3af6ec719eda093525f1b9f1d34e5fdda6e7123a",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/3af6ec719eda093525f1b9f1d34e5fdda6e7123a"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/cb5c81dccaac1af251866dddd8b978e9f94333ad",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQGB2uRg+\nepvga/Y/9FHpd1Z7nmu67ASydsU35gBlbnKI67vr0i0Xa6Ei84GR1/DTmPAjIpUfgQBJuXZNuPZ6\n8AQ=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 3af6ec719eda093525f1b9f1d34e5fdda6e7123a\nparent 67c295c236005e92f69ac47e09ebc6d25cc6529e\nauthor orchestrator <orchestrator@agents.invalid> 1792286466 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1792286466 +0000\n\nPR #89: the Reviewer's build review verdict (PASS, round 3)\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/cb5c81dccaac1af251866dddd8b978e9f94333ad",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/cb5c81dccaac1af251866dddd8b978e9f94333ad",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/cb5c81dccaac1af251866dddd8b978e9f94333ad/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "67c295c236005e92f69ac47e09ebc6d25cc6529e",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/67c295c236005e92f69ac47e09ebc6d25cc6529e",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/67c295c236005e92f69ac47e09ebc6d25cc6529e"
+      }
+     ],
+     "files": [
+      {
+       "sha": "9b82f7684ecb94d9db19547422d979b3d3f2c552",
+       "filename": "reviews/89/reviewer.md",
+       "status": "added",
+       "additions": 3,
+       "deletions": 0,
+       "changes": 3,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/cb5c81dccaac1af251866dddd8b978e9f94333ad/reviews%2F89%2Freviewer.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/cb5c81dccaac1af251866dddd8b978e9f94333ad/reviews%2F89%2Freviewer.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2F89%2Freviewer.md?ref=cb5c81dccaac1af251866dddd8b978e9f94333ad"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "events": [
+  {
+   "project": "shumpmaster/Service-Desk",
+   "kind_name": null,
+   "plain_title": "not recorded",
+   "outcome": "not recorded",
+   "state": "done",
+   "state_word": "Done",
+   "on_behalf_of": null,
+   "offset_known": true,
+   "piece": "not recorded",
+   "milestones": "not recorded",
+   "session": "not recorded",
+   "number": "1.1.1.4",
+   "links": [],
+   "reconstructed": false,
+   "supported_by": [],
+   "kept": "kept",
+   "waits_on_owner": false,
+   "follows": [],
+   "rolls_into": null,
+   "id": "shumpmaster/Service-Desk/review/reviews/89/reviewer.md#none",
+   "kind": "review",
+   "title": "Verdict: PASS",
+   "who": "reviewer",
+   "writer": "agent orchestrator",
+   "occurred_at": "not recorded",
+   "recorded_at": "not recorded",
+   "source": "reviews/89/reviewer.md#none@cb5c81dccaac1af251866dddd8b978e9f94333ad"
+  },
+  {
+   "project": "shumpmaster/Service-Desk",
+   "kind_name": null,
+   "plain_title": "not recorded",
+   "outcome": "not recorded",
+   "state": "done",
+   "state_word": "Done",
+   "on_behalf_of": null,
+   "offset_known": true,
+   "piece": "not recorded",
+   "milestones": "not recorded",
+   "session": "not recorded",
+   "number": "1.1.1.3",
+   "links": [],
+   "reconstructed": false,
+   "supported_by": [],
+   "kept": "kept",
+   "waits_on_owner": false,
+   "follows": [
+    "shumpmaster/Service-Desk/review/reviews/89/reviewer.md"
+   ],
+   "rolls_into": null,
+   "id": "shumpmaster/Service-Desk/review/reviews/89/reviewer.md#follow",
+   "kind": "review",
+   "title": "Verdict: PASS",
+   "who": "reviewer",
+   "writer": "agent orchestrator",
+   "occurred_at": "not recorded",
+   "recorded_at": "not recorded",
+   "source": "reviews/89/reviewer.md#follow@cb5c81dccaac1af251866dddd8b978e9f94333ad"
+  },
+  {
+   "project": "shumpmaster/Service-Desk",
+   "kind_name": null,
+   "plain_title": "not recorded",
+   "outcome": "not recorded",
+   "state": "done",
+   "state_word": "Done",
+   "on_behalf_of": null,
+   "offset_known": true,
+   "piece": "not recorded",
+   "milestones": "not recorded",
+   "session": "not recorded",
+   "number": "1.1.1.2",
+   "links": [],
+   "reconstructed": false,
+   "supported_by": [],
+   "kept": "kept",
+   "waits_on_owner": false,
+   "follows": [
+    "shumpmaster/Service-Desk/commit/cb5c81dccaac1af251866dddd8b978e9f94333ad"
+   ],
+   "rolls_into": null,
+   "id": "shumpmaster/Service-Desk/review/reviews/89/reviewer.md",
+   "kind": "review",
+   "title": "Verdict: PASS",
+   "who": "reviewer",
+   "writer": "agent orchestrator",
+   "occurred_at": "not recorded",
+   "recorded_at": "2026-10-18T01:21:06Z",
+   "source": "reviews/89/reviewer.md@cb5c81dccaac1af251866dddd8b978e9f94333ad"
+  },
+  {
+   "project": "shumpmaster/Service-Desk",
+   "kind_name": null,
+   "plain_title": "not recorded",
+   "outcome": "not recorded",
+   "state": "done",
+   "state_word": "Done",
+   "on_behalf_of": null,
+   "offset_known": true,
+   "piece": "not recorded",
+   "milestones": "not recorded",
+   "session": "not recorded",
+   "number": "1.1.1.1",
+   "links": [],
+   "reconstructed": false,
+   "supported_by": [],
+   "kept": "kept",
+   "waits_on_owner": false,
+   "follows": [],
+   "rolls_into": null,
+   "id": "shumpmaster/Service-Desk/commit/cb5c81dccaac1af251866dddd8b978e9f94333ad",
+   "kind": "commit",
+   "title": "PR #89: the Reviewer's build review verdict (PASS, round 3)",
+   "who": "orchestrator",
+   "writer": "agent orchestrator",
+   "occurred_at": "2026-10-18T01:21:06Z",
+   "recorded_at": "2026-10-18T01:21:06Z",
+   "source": "https://github.com/shumpmaster/Service-Desk/commit/cb5c81dccaac1af251866dddd8b978e9f94333ad"
+  }
+ ],
+ "altered": [
+  {
+   "event": "shumpmaster/Service-Desk/review/reviews/89/reviewer.md#follow",
+   "field": "recorded_at",
+   "was": "2026-10-18T01:21:06Z",
+   "now": "not recorded",
+   "and": {
+    "follows": [
+     "shumpmaster/Service-Desk/review/reviews/89/reviewer.md"
+    ]
+   }
+  },
+  {
+   "event": "shumpmaster/Service-Desk/review/reviews/89/reviewer.md#none",
+   "field": "recorded_at",
+   "was": "2026-10-18T01:21:06Z",
+   "now": "not recorded",
+   "and": {
+    "follows": []
+   }
+  }
+ ],
+ "events_from": "each field read by hand from the records named in sources, as J1 (line 266, 267) gives it; ids and numbers are the case's own (the screens draw them as handed)"
+}

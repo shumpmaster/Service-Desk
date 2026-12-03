@@ -152,14 +152,21 @@ test('AC6: an event that has only a recorded time leaves occurred_at "not record
 });
 
 // AC7 (line 148): kept, no longer kept, from a kept copy.
-test('AC7: until the owner approves the records change that writes copies, no event is "from a kept copy"; objects the read got are "kept"', () => {
-  const errs = each((e) => {
+test('AC7: until the owner approves the records change that writes copies, no event is "from a kept copy"; objects the read got are "kept", and one it did not get is "no longer kept"', () => {
+  // A case's `not_got` lists the objects the read asked for and did not get; an event is of such an
+  // object when its source or id holds that object's id (the last part of the key's path).
+  const gone = (c) => c.projects.flatMap((p) => (p.not_got || []).map((g) => String(g.key).split('/').pop()));
+  const errs = each((e, c) => {
     if (!KEPT.includes(e.kept)) return `kept ${e.kept}`;
     if (e.kept === 'from a kept copy') return 'from a kept copy, though no case holds a copy';
-    if (e.kept !== 'kept') return `kept ${e.kept}, though every case\'s object was got`;
+    const ofGone = gone(c).some((id) => String(e.source).includes(id) || e.id.includes(id));
+    if (ofGone && e.kept !== 'no longer kept') return `kept ${e.kept}, though the read did not get its object (AC7: "no longer kept")`;
+    if (!ofGone && e.kept !== 'kept') return `kept ${e.kept}, though the read got its object`;
     return null;
   });
   assert.deepEqual(errs, []);
+  // Not vacuous: the cases hold an object GitHub no longer gives (cases/j1/S018-J1-not-kept, altered).
+  assert.ok(all.some(({ data }) => readEvents(data).some((e) => e.kept === 'no longer kept')), 'no case yields a "no longer kept" event');
 });
 
 // AC8 (line 149): waiting on the owner never failed or stalled; stalled after more than 2 hours.
@@ -167,6 +174,10 @@ test('AC8: a step that waits on the owner is never failed, stalled or late', () 
   const errs = each((e) => (e.waits_on_owner && (['failed', 'stalled'].includes(e.state) || /fail|stall|late/i.test(e.state_word)))
     ? `waits on the owner but shows ${e.state} / ${e.state_word}` : null);
   assert.deepEqual(errs, []);
+  // Not vacuous: an open card waits on the owner (cases/j2/S018-J2-model-step, queue/P-004-dor-fail-1.md).
+  const waiting = all.flatMap(({ data }) => readEvents(data).filter((e) => e.waits_on_owner));
+  assert.ok(waiting.length > 0, 'no case yields an event that waits on the owner');
+  assert.deepEqual(waiting.filter((e) => e.state !== 'waiting on you').map((e) => `${e.id}: ${e.state}`), [], 'J2: a step waiting on the owner is `waiting on you`');
 });
 
 for (const { file, data } of loadCases('ac8')) {

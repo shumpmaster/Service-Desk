@@ -21,8 +21,32 @@ const ROWS = { 34: 'branch', 35: 'commit', 36: 'pull request', 37: 'check', 38: 
   49: 'deploy', 50: 'handover' };
 // Where AC46's table puts a ruling beside a kind, state, who or time cell marked reconstructed or not recorded:
 // row D (:34 state, who, time; :35 state; :48 who; :49 state), row E (:34 kind) and row C (:50, all seven cells).
-const RULED = { 34: ['kind', 'state', 'who', 'time'], 35: ['state'], 48: ['who'], 49: ['state'], 50: ['kind', 'state', 'who', 'time'] };
+// Round 1's finding C1-C: every J1 field column of E2's table, the seven of the handover row (row C:
+// "all seven cells"): kind, state, who, time, piece of work, milestones and project. Row A rules on the
+// milestones of :35, :41, :42, :44, :45 and :47; row B on :43's; row D on the 20 reconstructed cells it
+// lists; row E on :34's kind and the milestones of :35, :36 and :41; row C on :50's seven.
+const SEVEN = ['kind', 'state', 'who', 'time', 'piece', 'milestones', 'project'];
+const RULED = {
+  34: ['kind', 'state', 'who', 'time', 'piece', 'milestones'],
+  35: ['state', 'piece', 'milestones'],
+  36: ['piece', 'milestones'],
+  37: ['piece', 'milestones'],
+  38: ['piece', 'milestones'],
+  39: ['piece'],
+  40: ['piece', 'milestones'],
+  41: ['milestones'],
+  42: ['milestones'],
+  43: ['milestones'],
+  44: ['milestones'],
+  45: ['milestones'],
+  47: ['milestones'],
+  48: ['who', 'piece'],
+  49: ['state', 'piece', 'milestones'],
+  50: SEVEN,
+};
 const FOUR = ['kind', 'state', 'who', 'time'];
+// A J1 field's column heading: the field's name, or for the piece of work its words.
+const HEAD = { piece: ['piece of work', 'piece'], milestones: ['milestones', 'milestone'] };
 
 function ac46Table() {
   const L = specText().split('\n');
@@ -65,7 +89,7 @@ function columns(L) {
       // The first column is the row label (the row's kind name); each J1 field's column is found among
       // the columns after it, so the J1 `kind` field's column is never the row label (brief 1c).
       const named = (c, f) => c === f || c.startsWith(f + ' ') || c.startsWith(f + ' (') || c === `${f}s`;
-      for (const f of FOUR) col[f] = h.findIndex((c, k) => k > 0 && named(c, f));
+      for (const f of SEVEN) col[f] = h.findIndex((c, k) => k > 0 && (HEAD[f] || [f]).some((w) => named(c, w)));
       return { header: i, col };
     }
   }
@@ -113,14 +137,16 @@ test('AC46: E2\'s result holds a row for each of the eleven kinds and the six wa
   assert.deepEqual(errs, []);
 });
 
-test('AC46: every kind, state, who or time cell marked reconstructed or not recorded has the owner\'s ruling beside it (a row of AC46\'s table)', () => {
+test('AC46: every field cell (kind, state, who, time, piece of work, milestones, project) marked reconstructed or not recorded has the owner\'s ruling beside it (a row of AC46\'s table)', () => {
   const L = resultLines();
   const t = columns(L);
   assert.ok(t, `${RESULT}: no table header found above line 34`);
+  const miss = SEVEN.filter((f) => t.col[f] < 0);
+  assert.deepEqual(miss, [], `${RESULT}:${t.header}: no column for ${miss.join(', ')} (AC46 row C names seven field cells per row)`);
   const errs = [];
   for (const n of Object.keys(ROWS)) {
     const c = cellsOf(L[Number(n) - 1] || '');
-    for (const f of FOUR) {
+    for (const f of SEVEN) {
       const marks = marksOf(c[t.col[f]] || '').filter((m) => m !== 'carried');
       if (marks.length && !(RULED[n] || []).includes(f)) {
         errs.push(`:${n} (${ROWS[n]}) ${f} is marked ${marks[0]}, and no row of AC46's table rules on it`);

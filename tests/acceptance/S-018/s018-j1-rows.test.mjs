@@ -51,6 +51,9 @@ function specRows() {
 test('J1-rows: every card-map row has its line in the spec\'s table, and every line names a card-map row', () => {
   const { from, rows } = cardRows();
   const spec = specRows();
+  // Not vacuous: both tables must be found and read (round 1's finding C1-I).
+  assert.ok(rows.length > 0, `${from}: no row read from the Coverage table`);
+  assert.ok(spec.length > 0, 'specs/S-018.md: no line read from "The card map, row by row"');
   const errs = [];
   for (const r of rows) {
     const fk = `${r.family} · ${r.kind}`;
@@ -65,9 +68,12 @@ test('J1-rows: every card-map row has its line in the spec\'s table, and every l
 });
 
 test('J1-rows: no line\'s source cell is empty, and each "not drawn from records" line quotes its row\'s "Record missing" cell word for word', () => {
-  const { rows } = cardRows();
+  const { from, rows } = cardRows();
+  const spec = specRows();
+  assert.ok(rows.length > 0, `${from}: no row read from the Coverage table`);
+  assert.ok(spec.length > 0, 'specs/S-018.md: no line read from "The card map, row by row"');
   const errs = [];
-  for (const s of specRows()) {
+  for (const s of spec) {
     if (!s.source) { errs.push(`specs/S-018.md:${s.specLine} :${s.row}: empty source cell`); continue; }
     if (s.source.includes('not drawn from records')) {
       const r = rows.find((x) => x.line === s.row);

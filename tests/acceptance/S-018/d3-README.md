@@ -1,0 +1,94 @@
+# S-018 locked checks, part 3: what needs the owner, the widget, limits and after graduation
+
+Written by the Check author from specs/S-018.md (frozen 3 December 2026, c9357591; read on item/P-005 at ec329466) before any work exists, for the Builder and the Reviewer. Locked: never edited once committed; a new spec supersedes them. Part 3 holds AC18 to AC26 and AC57 to AC60 (What needs the owner, D3; M8), AC37 (the widget's copy), AC38 (Limits), AC39 to AC45 (After graduation), and the joins J4, J5, J6, J9, J10 and J12. It extends part 1's adapter contract (README.md, "The adapter contract") and changes none of it: part 1's `read` and `colours` kinds, its case form and its result fields stand as written there. Its files are the `d3-` files, the `cases/d3-*` folders and checks/S-018/review-rubric-d3.md.
+
+## How to run
+
+As part 1: `node --test tests/acceptance/S-018/` from the repository root, Node 22, nothing installed. Until the Builder's adapter exists every part 3 check that runs code fails with `does not exist yet: the S-018 adapter tests/desk/S-018/adapter.mjs is not there yet`, and AC45's with `does not exist yet: docs/handover/P-005/ ... is not in this checkout`. J10's check passes while src/widget/ holds no file (AC37). AC40's checks also need full clones of the four repositories under `S018_CLONES` (default /home/user, as part 1's AC61); without them they fail saying so.
+
+## The adapter contract, part 3's additions
+
+The same adapter, run the same way (`node tests/desk/S-018/adapter.mjs <case file> <output file>`, from the repository root; output `{ "case", "result" }`). Part 3 adds one rule for every kind, an optional field to part 1's project entry, and eleven kinds.
+
+**Every part 3 case runs with the network refused and may run at another clock time.** d3-lib.mjs's `runD3` starts the adapter as `node --import tests/acceptance/S-018/d3-trap.mjs tests/desk/S-018/adapter.mjs <case> <output>`. The trap refuses every socket, name lookup and `fetch`, and a case that reaches for any fails, even if the adapter catches the error (README: "with no network"; AC21: "the desk writes nothing to any repository"; AC38). For AC40, and J4's own check, it may set `S018_D3_CLOCK_SHIFT_MS`, which moves `Date.now()` and `new Date()`; the result must not change.
+
+**An optional field of a project entry** (part 1's `read` case `projects[]`): `"pending_deployments": { "<run id>": [ <GET /actions/runs/{id}/pending_deployments> ] }`, the reviews a waiting run asks for (J4 line 421, deploys awaiting the owner's review; AC21's "Review deployments"); and, read by the J4 pull-request check, `"pull_events": { "<n>": [ <GET /issues/{n}/events> ] }` (a pull request's moves to draft and to ready, J4's spells). Both optional, so part 1's cases stay valid.
+
+The kinds, each with the join or criterion that fixes it:
+
+- **`waiting-list`** (J4 line 421; AC18, AC20, AC22, AC44, AC58, AC59). The case is a `read` case (`now`, `projects`, as part 1). The result: `{ "waiting": [ <J4 entry> … ], "views": { "home": [ { "project", "id" } … ], "needs": [ … ], "pills": { "<project>": <count> }, "badge": <count>, "sentence": "<home's sentence>", "core": { "<core screen>": [ { "project", "id" } … ] } } }`. A J4 entry is J4's object exactly: `id`, `project`, `kind` (`card|question|gate|pull request|deploy|handover`), `name`, `title`, `due_at`, `changed_at`, `open_key`, `holds_up` (`{ "phase", "milestones" }` or `"not recorded"`), `order`, `rank`. `views` is what each place would draw from the same list: home's priority list and Needs you's Waiting on you in their order, each project's pill count, the tab's badge, home's sentence, and each core screen not yet replaced that lists waiting steps, in its order (`{}` if none lists them).
+- **`widget-list`** (J10 line 427; AC37). As `waiting-list`, run through the widget's copy in src/widget/ instead of the desk's code; result `{ "waiting": [ … ] }`. Needed only once a copy is there.
+- **`alert-run`** (J5 line 422; AC23, AC25). One run of the alert route: `{ "kind": "alert-run", "run": "<id>", "at": "<its start>", "interruption": "allowed" | "not allowed", "logs": [ <every line earlier runs wrote that this run can find> ], "projects": { "<repo>": { "read": true, "waiting": [ <J4 entry> … ] } | { "read": false } } }`. `waiting` is the list the card-making code made for that project in this run (J5: "it takes this list from the card-making code"); `interruption` is the Design test's result on the owner's phone (AC25). The result: `{ "lines": [ <J5's notice lines and read lines> ], "notices": [ { "steps": [ { "project", "id" } … ], "level": "time-sensitive" | "active", "opens": "<open_key>" } ] }`.
+- **`action-page`** (J6 line 423; AC21). `{ "kind": "action-page", "button": "<the button's words>", "project": "<owner/repo>", "now", "target": { … }, "files": { "<path>": "<text>" } }`. `target` by button: Answer `{ "question", "choice" }` or `{ "card": "<item>-<gate>-<n>", "choice" }`; Send your words `{ "question", "words" }`; Proceed, Hold, Recycle, Kill `{ "card", "choice" }`; Merge, Not yet `{ "pull" }`; Approve, Hold `{ "run", "attempt" }`; Start the next session `{ "handover": "<path in files>", "session" }`; Record the order `{ "order" }`; Ask for something to become a milestone `{ "words" }`; Open in Claude `{ "session" }`; Open on GitHub `{ "record", "commit" }`. The result: `{ "opens": "<URL>" | null, "copy": "<text to copy>" | null, "says": "<what the sheet says>" | null }`.
+- **`notice-open`** (AC24; J13 line 430). `{ "kind": "notice-open", "open_key", "now", "projects" }` → `{ "address": "#/p/<repo>/s/<kind>/<id>", "waiting": true | false, "says": "<text>" | null }`.
+- **`action-lanes`** (AC22). A `waiting-list` case with `"begun": [ { "project", "id", "at", "answer" } ]`, the actions this device began → `{ "waiting_on_you", "sent", "kicked_back", "answered": [ { "project", "id" } … ], "waiting": [ <the J4 list, unchanged> ] }`.
+- **`decoded-card`** (AC57; AC55 line 174). A `waiting-list` case with `"open": { "id" }` → `{ "card": { "parts": { "idea", "established", "not_yet", "sure", "next", "heading", "outlook", "marks": [ … ], "choices": [ { "key", "brings", "asks", "picked", "cant_be_undone" } … ] } } }`, each part its value or `"not recorded"`.
+- **`wait-count`** (AC40). `{ "kind": "wait-count", "window": { "start", "end" }, "clones": { "<owner/repo>": "<absolute path of a full clone>" }, "mains": { "<owner/repo>": "<sha>" }, "github": { "<owner/repo>": { "pulls", "pull_events", "runs", "approvals" } } }`. The count reads the clones' main branches (their first-parent line) and the GitHub objects handed. The result: `{ "waits": [ { "kind", "project", "id", "start": { "record", "time" } | null, "end": { "record", "time" } | "still open", "so_far_hours" (still open only), "actor": "owner" | "proxy", "timed", "reason" } … ], "medians": { "owner": <hours> | null, "proxy": <hours> | null } }`.
+- **`unseen-count`** (AC41; J9). `{ "kind": "unseen-count", "window", "waits": [ <AC40's waits> ], "device_logs": [ { "path", "versions": [ { "commit", "committed_at", "text" } … ] } ], "run_logs": { "<run id>": "<JSON lines>" | null } }` (null: past its keeping) → `{ "misses": [ { "project", "id", "start", "cause" } ], "banner", "handovers", "covered": [ { "project", "id", "start" } ], "missing_weeks": [ "<yyyy>-W<ww>" ], "repeats": [ { "project", "id", "changed_at", "first_run", "second_run", "cause": "a|b|c|d|e|unexplained" } ] }`.
+- **`device-log`** (J9 line 426; AC26). `{ "kind": "device-log", "device", "frames": [ { "at", "visible", "lists": [ { "project", "id", "changed_at" } ], "signs": [ "feed" | "<repo>" ] } ] }`, what the desk showed on each screen that lists what waits and which "Stopped since" or "Can't read since" signs it showed → `{ "lines": [ <J9 lines> ] }`. **`device-log-link`**: `{ "now", "device", "lines" }` → `{ "path": "value/P-005/<yyyy>-W<ww>-<device>.jsonl", "url": "<the prefilled new-file link>" }`.
+- **`value-targets`** (J12 line 429; AC43). A `read` case → `{ "targets": { "V7" | "V8" | "V9": { "figure", "unit", "window_start", "window_end", "state" } } }`.
+- **`hand-check`** (AC42). A `read` case with `"week": "<yyyy>-W<ww>"` → `{ "events": [ <J1 event> … ], "steps": [ <J4 entry> … ] }`.
+
+## The case files
+
+- `cases/d3-j4/`: Service-Desk's main at five moments (8180f406 on 13 November, 15:30 UTC: a Design gate card, a readiness card and two questions waiting; 02e5c964 on 17 November, 06:00 UTC: a stop card holding up M6, M7 and M8, the readiness card, two questions; db65bf82 at 14:00 the same day, the questions answered; 5a29e1ec on 18 November, the stop card answered; ffbefc49, today's main, a question file with its answer beside it), with queue/, the cards' answers and notes, questions/ and their answers, the dispatch log, specs/ (but S-001, 2 MB, named in each case's `note`) and docs/projects/; Personal-Org-Operating-Model at 2981b9d (Q-033 with no answer file) and at main (three questions with their answer files); Model-Lab's and the portfolio's main; and two real deploy runs given their waiting state, marked `altered` (open point d3-6). Every file is named in `sources` with the commit it was copied at; commits are GitHub's objects, read 3 December 2026, for the files whose times the list reads.
+- `cases/d3-steps/`: J4 entries for real steps of all six kinds, each naming its records, used by J5, AC22, AC41 and J9.
+- `cases/d3-j6/`: one case per button, on real questions, cards, a pull request, a run, a session and two handovers. `cases/d3-ac22/` and `cases/d3-ac57/` name the J4 case whose records they use (`records_from`), and the tests put those records in before running.
+- `cases/d3-ac40/`: windows over real waits, each expected value worked out by hand from the clones and GitHub's objects (each `why` says how).
+- `cases/d3-ac41/`: one case for AC41's whole test list and J9's awkward cases; ids real, times and logs samples (open point d3-8).
+- `cases/d3-j12/`: the portfolio's real main (no value/ folder), and AC43's sample record on it.
+
+Personal e-mail addresses read `redacted@invalid`, as part 1.
+
+## Every criterion and join of part 3, and its check
+
+| Criterion or join (spec line) | Check (file:line), or rubric line |
+|---|---|
+| AC18 (182) | d3-j4-waiting.test.mjs:21, :46, :101; rubric D3-R1 |
+| AC19 (183) | rubric D3-R2 (open point d3-11) |
+| AC20 (184) | d3-j4-waiting.test.mjs:129; rubric D3-R3 |
+| AC21 (185) | d3-j6-actions.test.mjs:45, :97; d3-ac38-limits.test.mjs:20; rubric D3-R4 |
+| AC22 (186) | d3-j4-waiting.test.mjs:21 (case sd-2026-11-17-answered), :146; d3-j6-actions.test.mjs:127; rubric D3-R5 |
+| AC23 (187) | d3-j5-alerts.test.mjs:75, :100, :121; rubric D3-R13 |
+| AC24 (188) | d3-j6-actions.test.mjs:108; d3-j5-alerts.test.mjs:137; rubric D3-R14 |
+| AC25 (189) | d3-j5-alerts.test.mjs:149; rubric D3-R13 |
+| AC26 (190) | d3-j9-device-log.test.mjs:35, :46, :55, :67; rubric D3-R15, D3-R11 |
+| AC57 (191) | d3-ac57-card.test.mjs:25, :40; rubric D3-R6 |
+| AC58 (192) | d3-j4-waiting.test.mjs:101; rubric D3-R7 |
+| AC59 (193) | d3-j4-waiting.test.mjs:176; d3-j6-actions.test.mjs:45 (Start the next session cases); rubric D3-R8 |
+| AC60 (194) | d3-j9-device-log.test.mjs:67 (This week's log's link); rubric D3-R11 |
+| AC37 (216) | d3-j10-widget.test.mjs:17; rubric D3-R16 |
+| AC38 (219) | d3-ac38-limits.test.mjs:20; every part 3 case through runD3's network trap; rubric D3-R9 |
+| AC39 (223) | rubric D3-R10 |
+| AC40 (224-236) | d3-ac40-wait-count.test.mjs:57, :80, :93, :99 |
+| AC41 (237-258) | d3-ac41-unseen-count.test.mjs:22, :36, :42, :51, :56, :60, :68 |
+| AC42 (259) | d3-ac42-hand-check.test.mjs:23, :39; rubric D3-R17 |
+| AC43 (260) | d3-j12-value.test.mjs:14; rubric D3-R18 |
+| AC44 (261) | d3-j4-waiting.test.mjs:166; rubric D3-R19 |
+| AC45 (262) | d3-ac45-notes.test.mjs:22, :27; rubric D3-R12 |
+| J4 (421), `join-test: S-018/J4` | d3-j4-waiting.test.mjs:21 (10 cases), :46, :72, :82, :183 |
+| J5 (422), `join-test: S-018/J5` | d3-j5-alerts.test.mjs:75, :100, :121, :137 |
+| J6 (423), `join-test: S-018/J6` | d3-j6-actions.test.mjs:45 (15 cases), :97 |
+| J9 (426), `join-test: S-018/J9` | d3-j9-device-log.test.mjs:35, :46, :55, :67, :86, :91, :96, :99 |
+| J10 (427), `join-test: S-018/J10` | d3-j10-widget.test.mjs:17 |
+| J12 (429), `join-test: S-018/J12` | d3-j12-value.test.mjs:14 (3 cases) |
+
+## Where this departs from part 1's form, and why
+- Part 3's cases go through `runD3` (d3-lib.mjs), not part 1's `runCase`: the same spawn, plus the network trap and the clock shift, which AC21, AC38 and AC40 need. Part 1's `runCase` is still used, unchanged, where a part 3 check reads part 1's `read` kind (AC22, AC42).
+- Some cases name another case's records (`records_from`) to keep the folder small; the test copies them in, so the adapter always gets a whole case.
+
+## Open points (for the Critic, the Reviewer and the Orchestrator; not resolved here)
+
+- **d3-1. Entry points.** As part 1's open point 1: the spec fixes no entry point for the waiting list, the screens' lists, the alert route's run, an action's page, the device's lanes and log, the counts, the value view or the export. The kinds above are the narrowest the join sheets allow. Their names were chosen not to collide with part 2's, which was written at the same time; the Orchestrator should check the two parts' kind names against each other before both are locked.
+- **d3-2. Records that do not exist (handovers, T31).** No batch 1 record for S3, T32 or T31 exists on any main branch, and the spec does not know their field names. So no case holds a waiting handover: J4's handover id, AC20's "holding ... one handover", AC57's handover card, AC59's sheet and AC40's handover listed apart are checked only as "none is listed" (AC59's own rule until then), and as sample entries in J5, AC41 and J9 (`handover:<session id>` from a real Chief of Staff session). Record the order and Ask for something to become a milestone are checked only on their "cannot be recorded yet" branch. For the Definer or a later spec, once batch 1 is in force.
+- **d3-3. A question's due time.** "Due" is when the desk's rules first put a step on the waiting list (Words used throughout), which for a question file is the main-line commit that brings it to main; AC41 makes a wait's start (an owner question's: its file's pull request's `created_at`, AC40) the step's due time. The two differ (#452 opened 00:33:58Z; merged 99560d9e 00:38:17Z). J4's check accepts either for `due_at`; AC40's uses the pull request's.
+- **d3-4. `holds_up` and `rank`.** J4 takes a decision card's or question's milestones from "the `milestones:` line of its piece's spec ... or of its plan's milestone lines", but the cards and questions carry their own `Milestone:` line (AGENTS.md §4), and a card's piece's spec (P-005's S-012) is not on main. The checks therefore hold `rank` to J4's keys on whatever `holds_up` the list itself gives, check that the gate holds up a phase and leads, and check stop card P-005-stop-6's milestones only if the list names some (then M6, M7, M8). An entry whose `holds_up` is `not recorded` is ranked as holding up no phase and no milestone. Whether "ranked by the later keys alone" means that is the Definer's to say.
+- **d3-5. A question waiting in a project with no answer records.** No main tree of Personal-Org-Operating-Model ever held a question file without its answer file: each pair reached main in one merge. J4's "the same question file with no answer file is listed" is checked on 2981b9d's tree, the side-branch commit that added Q-033 before its answer, handed as `main`.
+- **d3-6. A deploy awaiting the owner.** Read on 3 December 2026, no run of any project waited on a reviewer, so GitHub gave no `pending_deployments`. J4's deploy case takes two real runs and gives them the waiting state (`altered`, as part 1's open point 4). Whether a deploy on a private repository whose plan has no required reviewers waits (J4 awkward case) needs the environment's protection rules, which no case holds. J6's "a run past 30 days unapproved is shown failed" has no case and no check: no such run exists.
+- **d3-7. Pull requests on the list.** J4 lists pull requests "as the desk lists them today", a rule in src/, which the Check author may not read; no record found states it. So no case asserts which pull requests are listed. J4's spell check applies to every pull-request entry a list holds; no pull request on the four repositories was ever turned back to draft (every issue event read, 3 December 2026), so the draft-and-ready-again case is checked in J5 (sample entries) and AC41, not on a J4 list. AC40's pull-request waits, its PR spells, its agent-merge case and its deploy wait are therefore not checked (undone).
+- **d3-8. Logs that do not exist.** No alert route has run and no desk has written a device log, so J5's run sequence, AC41's run and device logs and J9's frames are samples, built on real step ids. They are the route's and the desk's own records, not records the join reads from another party; the J4 side of each is real.
+- **d3-9. "Its file's pull request."** Q-033 was filed in Personal-Org-Operating-Model #65 and reached main through #66, which merged first. AC40's check accepts either's `created_at` as the wait's start.
+- **d3-10. J12's file.** value/P-005/checks.jsonl does not exist and its place is the spec's proposal (open question 6). AC43's own test hands a sample record; the real case is the portfolio's main with no value/ folder.
+- **d3-11. AC19 has no code check.** "Show on timeline" opens a place (J13's address, part 2's) with the step at the pointer among its neighbours; what is drawn there is the rubric's (D3-R2). Part 2's J13 checks the address.
+- **d3-12. AC40's test list, not all written.** Locked here: a decision card shown by its 24 hours, an answer record merged from a side branch (timed by the merge, twice), a wait still open at the window's end, a wait starting before the window (absent), a question answered under another name ("still open"), a project with no answer records, every timed wait the owner's under "Who decided" (a) with the `Proxy:` line on the ending records, the medians, and the rerun at another clock time. Not written (undone; for a further pass or the Reviewer): a card shown by its notes, a gate, a pull request the code would not list, one merged before the window's end, a draft-and-ready-again pair, a deploy, the second run with model S-042's uptake (the `Recorded:` line and a gate's `Proxy:` line), an agent's merge, a question with no question file, a `-00:00` time and a `Z` time.
+- **d3-13. Shared README.** The brief asks for one README; part 3 may write only `d3-` files, so this file holds part 3's contract and table. A pointer to it from README.md is a change for the Orchestrator to make.

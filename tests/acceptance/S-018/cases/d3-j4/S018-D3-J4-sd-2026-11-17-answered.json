@@ -7,6 +7,8 @@
    "project": "shumpmaster/Service-Desk",
    "main": "db65bf823e37b9c35e2e050663f94b9a10fb9b6f",
    "files": {
+    "decisions/questions/P-005-s012-pr-counted.md": "Ruling: A — a pull request counts as waiting on the owner if the desk's rules would have listed it as waiting on the owner at any moment while it was open, judged on the records as they stood at that time\nProxy: done at the owner's request (the owner picked an option in the session, answered before 12:29Z on 2026-11-17; the question, the options as put and the owner's answer are quoted verbatim below)\n\nQuestion: questions/P-005-s012-pr-counted.md (filed in #452, removed here)\nMilestone: M6, M7, M8\n\nQuestion, as put: \"Which pull requests should the timeline's wait count treat as waiting on you? As the spec stands, it counts only pull requests still waiting when the counting period ends, so a finished pull request is never counted. (questions/P-005-s012-pr-counted.md, reversible)\"\nOptions, as put: \"Any moment while open (Recommended)\"; \"When it became ready\".\nRecommendation, as put: A.\n\nHow it was answered: put to the owner in the Chief of Staff's session (session_01QBwHGLS7KNezEJ9vEK469a) after #452 put the question file on the default branch, the clock reading 00:39Z on 2026-11-16 just before the ask. The answer was received after the session's worker restarted, and before 12:29Z on 2026-11-17 (the clock read when this record was written; the answer itself was not timed). The owner chose the option by the session's question tool.\n\n## The owner's words, verbatim\n\"Any moment while open (Recommended)\"\n\n## How it is carried out\n- The next spec's AC40 and experiments/P-005-E1.md's pull-request row state the rule the same way, in place of \"the records at the window's end\". The Definer reads this record by L-0055.\n- E1 has not run, so changing its registration loses no result.\n- Reversible (R0).\n",
+    "decisions/questions/P-005-s012-pr-return.md": "Ruling: A — a pull request that goes back to draft and returns to ready is two waits: each spell of waiting has its own start and its own 5 minutes, and an alert or a showing counts for a spell only if it is dated inside that spell\nProxy: done at the owner's request (the owner picked an option in the session, answered before 12:29Z on 2026-11-17; the question, the options as put and the owner's answer are quoted verbatim below)\n\nQuestion: questions/P-005-s012-pr-return.md (filed in #452, removed here)\nMilestone: M6, M7, M8\n\nQuestion, as put: \"A pull request that goes back to draft and then returns to ready: is that one wait or two, for your wait times and the missed-alert count? (questions/P-005-s012-pr-return.md, reversible)\"\nOptions, as put: \"Two waits (Recommended)\"; \"One wait\".\nRecommendation, as put: A.\n\nHow it was answered: put to the owner in the Chief of Staff's session (session_01QBwHGLS7KNezEJ9vEK469a) together with questions/P-005-s012-pr-counted.md, after #452 put the question file on the default branch, the clock reading 00:39Z on 2026-11-16 just before the ask. The answer was received after the session's worker restarted, and before 12:29Z on 2026-11-17 (the clock read when this record was written; the answer itself was not timed). The owner chose the option by the session's question tool.\n\n## The owner's words, verbatim\n\"Two waits (Recommended)\"\n\n## How it is carried out\n- The next spec's AC40 times each spell as its own wait, and AC41 matches `shown` and notice lines to a wait only if they are dated at or after its start and before its end. E1's pull-request row follows. The Definer reads this record by L-0055.\n- Reversible (R0).\n",
     "queue/P-001-dor-4.md": "# Decision card — P-001 dor-4\n\nitem: P-001   kind: project   gate: dor   card: 4   route: dor-pass\nanswer: write `decisions/P-001/dor-4.md`, first line `Decision: <word>` (one of the words below).\n\n## 1. The decision\nThe project passed the definition-of-ready check. Build it, re-aim it, or stop?\n\n## 2. Why it's yours\nRoute `dor-pass` of governance/ROUTING.toml (model S-012) sends this card to the owner. The project passed the definition-of-ready check.\n\n## 3. Background\n- stage 2, role critic, last verdict PASS\n- plan round 0, build round 0, confirm used: no\n- sessions this stage: 1 of 12\n\n## 4. Options\n- `build` — a new spec id is allocated and the project goes to Define (stage 3, the Definer).\n- `re-aim` — a dor-fail card for the Chief of Staff to revise the project document.\n- `stop` — closed (stop). A `Proxy:` line is refused on this word.\n\n## 5. Recommendation\nThe Chief of Staff's part: `decisions/P-001/dor-4-notes.md`.\n\n## 6. If you don't decide\nNothing moves: the item waits on this card. Waiting never counts as stalled and never uses the budget (model S-012 AC6).\n\n## 7. Who has checked it\n- the recorded return: `reviews/P-001/_critic-dor.md`\n- the status file: `status/P-001.toml`\n",
     "decisions/P-001/dor-4.md": "Decision: build\n",
     "queue/P-001-dor-fail-1.md": "# Decision card — P-001 dor-fail-1\n\nitem: P-001   kind: project   gate: dor-fail   card: 1   route: dor-fail\nanswer: write `decisions/P-001/dor-fail-1.md`, first line `Decision: <word>` (one of the words below).\n\n## 1. The decision\nThe project failed the definition-of-ready check. Resubmit a revised project document, or stop?\n\n## 2. Why it's yours\nRoute `dor-fail` of governance/ROUTING.toml (model S-012) sends this card to the chief-of-staff or owner. The project failed the definition-of-ready check.\n\n## 3. Background\n- stage 2, role critic, last verdict FAIL\n- plan round 1, build round 0, confirm used: no\n- sessions this stage: 1 of 12\n\n## 4. Options\n- `resubmit` — back to the definition-of-ready check (stage 2, the Critic); the plan rounds are kept, so a third FAIL still leads to Triage and a stop card.\n- `stop` — closed (stop). A `Proxy:` line is refused on this word.\n\n## 5. Recommendation\nThe Chief of Staff's part: `decisions/P-001/dor-fail-1-notes.md`.\n\n## 6. If you don't decide\nNothing moves: the item waits on this card. Waiting never counts as stalled and never uses the budget (model S-012 AC6).\n\n## 7. Who has checked it\n- the recorded return: `reviews/P-001/_critic-dor.md`\n- the status file: `status/P-001.toml`\n",
@@ -503,7 +505,7 @@
    "not_got": []
   }
  ],
- "about": "Service-Desk's main at db65bf82 (pull request #454 merged 17 November 13:37 UTC), read at 14:00 UTC: the two s012 questions now have their answer records decisions/questions/P-005-s012-pr-counted.md and -pr-return.md on main (their question files are still there); stop card P-005-stop-6 still waits.",
+ "about": "Service-Desk's main at db65bf82 (pull request #454 merged 17 November 13:37 UTC), read at 14:00 UTC: the two s012 questions now have their answer records decisions/questions/P-005-s012-pr-counted.md and -pr-return.md on main, and the same pull request removed their question files; stop card P-005-stop-6 still waits.",
  "spec": [
   "J4 line 421",
   "AC18 line 182",
@@ -912,6 +914,16 @@
   },
   {
    "repo": "shumpmaster/Service-Desk",
+   "path": "decisions/questions/P-005-s012-pr-counted.md",
+   "commit": "db65bf823e37b9c35e2e050663f94b9a10fb9b6f"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "decisions/questions/P-005-s012-pr-return.md",
+   "commit": "db65bf823e37b9c35e2e050663f94b9a10fb9b6f"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
    "path": "dispatch-log/2026-10.jsonl",
    "commit": "db65bf823e37b9c35e2e050663f94b9a10fb9b6f"
   },
@@ -1227,7 +1239,7 @@
     "id": "question:P-005-s012-pr-counted"
    },
    "present": false,
-   "why": "J4's question rule: its answer record of the same name is on main, though its question file is still there (AC18 last sentence; AC22: on the next read the step leaves the waiting list)"
+   "why": "J4's question rule: its answer record of the same name is on main (AC18 last sentence; AC22: on the next read the step leaves the waiting list)"
   },
   {
    "match": {

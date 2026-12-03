@@ -34,3 +34,14 @@ Part 2 now uses part 3's `waiting-list` kind and copies of part 3's cases (cases
 
 ## Round 3, the last (added by the Chief of Staff, 3 December 2026)
 This is **round 3**, the last the review allows, by a fresh Critic. Rounds 1 and 2 are recorded verbatim in reviews/S-018/_critic-checks.md in your checkout. Do as round 2 asks: check every earlier finding for your part is fixed as a class, then the full pass afresh. Hold blocking to the bar above, neither softer nor harder. A FAIL here goes to the owner with a stop card, so say plainly for each blocking finding what a broken or correct build would do, and whether its fix is small.
+
+## Round 4, focused, by the owner's ruling (added by the Chief of Staff, 3 December 2026)
+Round 3 failed parts 1 and 2 and passed part 3. The owner ruled (decisions/questions/P-005-s018-checks-stop.md; in your checkout if present, else as quoted here): "Fix, one focused review (Recommended)"; "Required in both parts (Recommended)"; "Allow altered cases (Recommended)". This round 4 is **focused**: a fresh Critic per part checks only that round 3's blocking findings for its part are fixed as a class, and that the fixes break nothing they touch. Part 1: C1-R (and C1-T if changed). Part 2: C2-AE, C2-AF, C2-AG (and any of C2-AH to C2-AK and C3-AG changed). Do not do the full pass again, and do not raise findings on lines the fixes did not touch.
+
+**The owner's T11 reading, which both parts must hold, required, not just allowed:**
+- a commit: its subject as `plain_title` and its `Outcome:` sentence as `outcome`, where its last paragraph carries both `Agent-Session:` and `Outcome:`;
+- a pull request: its title as `plain_title` and its outcome sentence (AGENTS.md §4) as `outcome`, where its body carries its own `## Purpose` section;
+- a verdict file: its `Outcome:` line after `Verdict:` as its review event's `outcome`; `plain_title` "not recorded";
+- anything else: both "not recorded".
+- The Chief of Staff's settlings: the form counts only on records made after the desk took it (L-0062, d4b8f1bd); a commit is matched by a sha of 7 characters or more.
+Check that parts 1 and 2 give the same value on every record both read. A blocking finding here means a check that, after the fix, still passes a build that breaks the reading above or the finding's criterion, or fails one that meets it. A FAIL goes back to the owner.

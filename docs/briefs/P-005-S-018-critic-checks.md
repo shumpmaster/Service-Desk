@@ -31,3 +31,6 @@ This is **round 2** of the locked checks' review, by a fresh Critic per part. Ro
 1. **Round 1's findings for your part**: check each blocking and non-blocking finding is fixed, and that each fix holds as a class across your part, not only where the finding pointed.
 2. **The full pass again** (items 1 to 7 above), afresh, on the whole of your part as it now stands, including what was added.
 Part 2 now uses part 3's `waiting-list` kind and copies of part 3's cases (cases/d2/from-d3/); judge part 2's use of them, not part 3's own checks, which are still being fixed. A FAIL here is round 2; a third failed round goes back to the owner.
+
+## Round 3, the last (added by the Chief of Staff, 3 December 2026)
+This is **round 3**, the last the review allows, by a fresh Critic. Rounds 1 and 2 are recorded verbatim in reviews/S-018/_critic-checks.md in your checkout. Do as round 2 asks: check every earlier finding for your part is fixed as a class, then the full pass afresh. Hold blocking to the bar above, neither softer nor harder. A FAIL here goes to the owner with a stop card, so say plainly for each blocking finding what a broken or correct build would do, and whether its fix is small.

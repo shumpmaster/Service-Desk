@@ -6,7 +6,7 @@
 // portfolio's main head commits). Each project's read history (`read_at`, d2-README) is the case's own.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadD2, readOf, view, j4Of, waitingWorld, has, flat, holdsClock, projectAddress, iso, instant } from './d2-lib.mjs';
+import { loadD2, readOf, view, j4Of, waitingWorld, has, flat, holdsClock, projectAddress, iso, instant, sameRepo } from './d2-lib.mjs';
 
 const { file, data } = loadD2('S018-D2-four-projects');
 const NOW = data.now;
@@ -114,7 +114,7 @@ test('AC16: a failed read keeps the project\'s waiting steps on the list as last
   assert.ok(j4.length >= 1, 'J4 lists nothing waiting in these records');
   const bad = j4[0].project;
   const okAt = iso(instant(w.now) - 40 * 60000);
-  w.projects.forEach((p) => { p.read_at = p.project === bad ? { ok: okAt, failed: iso(instant(w.now) - 60000) } : { ok: iso(instant(w.now) - 60000), failed: null }; });
+  w.projects.forEach((p) => { p.read_at = sameRepo(p.project, bad) ? { ok: okAt, failed: iso(instant(w.now) - 60000) } : { ok: iso(instant(w.now) - 60000), failed: null }; });
   for (const address of ['#/', '#/needs']) {
     const r = view(w, { address });
     for (const e of j4.filter((x) => x.project === bad)) {

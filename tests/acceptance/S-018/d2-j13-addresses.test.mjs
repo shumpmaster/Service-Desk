@@ -6,7 +6,7 @@
 // reader gives for them (J1's `id` and `project`), each percent-encoded as J13 says.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadD2, part1Cases, readOf, view, j4Of, waitingWorld, enc, projectAddress, eventAddress, sheetAddress } from './d2-lib.mjs';
+import { loadD2, part1Cases, readOf, view, j4Of, waitingWorld, enc, projectAddress, eventAddress, sheetAddress, deskProject } from './d2-lib.mjs';
 
 const four = loadD2('S018-D2-four-projects').data;
 const commitCase = part1Cases('j1').find((x) => x.data.case === 'S018-J1-commit').data;
@@ -133,7 +133,7 @@ test('AC10: across each read the place and the words typed there are kept (the s
 // open point D2-2); the waiting kinds J4's id; `event` and `handover` J1's.
 test('J13: #/p/<repo>/s/about/<repo>, …/s/sessions/<session id>, …/s/milestone/<M id> and …/s/handover/<event id> each open their sheet on the project', () => {
   const levels = loadD2('S018-D2-levels').data;
-  const lp = levels.projects[0].project;
+  const lp = deskProject(levels, levels.projects[0].project);
   opens(levels, `${projectAddress(lp)}/s/about/${enc(lp)}`, { screen: 'project', project: lp, sheet: { kind: 'about', id: lp } });
   for (const m of ['M4', 'M6', 'M7']) opens(levels, `${projectAddress(lp)}/s/milestone/${enc(m)}`, { screen: 'project', project: lp, sheet: { kind: 'milestone', id: m } });
   const b1 = loadD2('S018-D2-session-batch1').data;
@@ -151,7 +151,7 @@ test('J13 awkward: a step no longer waiting opens its sheet, says it is done or 
   const { data } = loadD2('from-d3/S018-D3-J4-sd-2026-11-17-answered');
   const gone = data.expect_waiting.filter((x) => x.present === false).map((x) => x.match.id);
   assert.ok(gone.length >= 2, 'the case lists no step that left the waiting list');
-  const project = data.projects[0].project;
+  const project = deskProject(data, data.projects[0].project);
   const j4 = j4Of(data);
   const errs = [];
   for (const id of gone) {

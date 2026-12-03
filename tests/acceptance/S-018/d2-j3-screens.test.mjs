@@ -8,7 +8,7 @@
 // verdict file and its commit; two copies with their times taken away, marked "altered").
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadD2, part1Cases, readOf, view, projectAddress, when, NR } from './d2-lib.mjs';
+import { loadD2, part1Cases, readOf, view, projectAddress, when, NR, deskProject } from './d2-lib.mjs';
 
 const history = loadD2('S018-D2-history');
 
@@ -105,7 +105,7 @@ for (const { file, data } of part1Cases('j1')) {
 
 test('J3 awkward cases: no occurred_at -> placed by recorded_at, marked "recorded at"; neither -> after the event it follows, "time not recorded"; none of these -> at the end of its piece, "time not recorded"', () => {
   const { file, data } = loadD2('S018-D2-J3-times');
-  const project = data.projects[0].project;
+  const project = deskProject(data, data.projects[0].project);
   const r = view(data, { address: projectAddress(project) });
   const rows = r.rows.filter((x) => x.item === 'event');
   const at = (id) => rows.findIndex((x) => x.event === id);

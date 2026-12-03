@@ -9,7 +9,7 @@
 // - a verdict file: its `Outcome:` line straight after its `Verdict:` line is its review event's
 //   `outcome`, and `plain_title` is "not recorded";
 // - anything else: both "not recorded";
-// - the form counts only on Service-Desk's records made at or after 2026-12-01T02:20:43Z, when ledger
+// - the form counts only on Service-Desk's records (its repository name, whatever owner prefix) made at or after 2026-12-01T02:20:43Z, when ledger
 //   entry L-0062 was written (commit 6fa6c955, in pull request #490, brought to main by d4b8f1bd; the
 //   Chief of Staff's settling, addendum to brief 2d): "made" is a commit's committer time, a pull
 //   request's `created_at`, or the committer time of the commit that added a verdict file; a record whose
@@ -19,7 +19,11 @@
 import { NR, sourcePath, instant } from './s018-lib.mjs';
 
 export const DESK_TOOK = Date.parse('2026-12-01T02:20:43Z'); // L-0062 written, 6fa6c955
-export const FORM_PROJECTS = ['shumpmaster/Service-Desk'];
+// Projects compared by repository name (the part after any "/"), since J1 gives `project` as `<repo>`
+// and part 1 compares so (`repoOf`); brief 2e, C2-AL / C1-V.
+export const FORM_REPOS = ['Service-Desk'];
+export const repoOf = (project) => String(project).split('/').pop();
+const sameProject = (p, e) => repoOf(p.project) === repoOf(e.project);
 const after = (t) => { const ms = typeof t === 'string' ? (Number.isNaN(instant(t)) ? Date.parse(t) : instant(t)) : NaN; return !Number.isNaN(ms) && ms >= DESK_TOOK; };
 
 // Each pull request's outcome sentence, read by the check author from its "What this means for you"
@@ -27,8 +31,8 @@ const after = (t) => { const ms = typeof t === 'string' ? (Number.isNaN(instant(
 // #490 was opened at 01:49:06Z, before L-0062 was written, so it gives "not recorded".
 // A pull request with the form that is not listed here must draw one whole sentence of that paragraph.
 export const PR_OUTCOMES = {
-  'shumpmaster/Service-Desk#494': "Merging this brings onto main the records of what did happen: the full list of every way your four projects keep the records the timeline draws, finished after five reviews that each failed on a narrower gap.",
-  'shumpmaster/Service-Desk#497': "The merge brings this session's records of the timeline spec's last two reviews, the freeze question with your three answers word for word, how the spec was frozen, and the handoff with the next session's start prompt.",
+  'Service-Desk#494': "Merging this brings onto main the records of what did happen: the full list of every way your four projects keep the records the timeline draws, finished after five reviews that each failed on a narrower gap.",
+  'Service-Desk#497': "The merge brings this session's records of the timeline spec's last two reviews, the freeze question with your three answers word for word, how the spec was frozen, and the handoff with the next session's start prompt.",
 };
 
 function allCommits(data) {
@@ -64,28 +68,29 @@ export function meansParagraph(body) {
 export function pullT11(pr, project) {
   if (!pr || !/^##\s*Purpose\s*$/m.test(String(pr.body || '')) || !after(pr.created_at)) return null;
   const para = meansParagraph(pr.body);
-  const exact = PR_OUTCOMES[`${project}#${pr.number}`];
+  const exact = PR_OUTCOMES[`${repoOf(project)}#${pr.number}`];
   return { plain_title: pr.title, outcome: exact !== undefined ? exact : { sentenceOf: para } };
 }
-// A verdict file's Outcome line (straight after its Verdict line) and the time of the commit that added it.
-export function verdictT11(path, data) {
-  for (const p of data.projects || []) {
-    const text = (p.files || {})[path];
-    if (typeof text !== 'string') continue;
-    const L = text.split('\n');
-    const i = L.findIndex((l) => /^\s*Verdict:/.test(l));
-    const o = i >= 0 && /^Outcome:[ \t]*(.+?)\s*$/.exec(L[i + 1] || '');
-    if (!o) return null;
-    const add = allCommits(data).find((c) => (c.files || []).some((f) => f.filename === path && f.status === 'added'));
-    if (!add || !after(add.commit.committer.date)) return null;
-    return { plain_title: NR, outcome: o[1] };
-  }
-  return null;
+// A verdict file's Outcome line (straight after its Verdict line), read for a `review` event in its own
+// project, made when the earliest commit on that project's main (`commits`) that adds it was made
+// (as part 1 reads it; brief 2e, C2-AO).
+export function verdictT11(path, e, data) {
+  const proj = (data.projects || []).find((p) => sameProject(p, e) && typeof (p.files || {})[path] === 'string');
+  if (!proj) return null;
+  const L = proj.files[path].replace(/^\uFEFF/, '').split('\n');
+  const i = L.findIndex((l) => /^[\s\u200B-\u200F\uFEFF]*Verdict:/.test(l));
+  const o = i >= 0 && /^Outcome:[ \t]*(.+?)\s*$/.exec(L[i + 1] || '');
+  if (!o) return null;
+  const adds = (proj.commits || []).filter((k) => (k.files || []).some((f) => f.filename === path && f.status === 'added'))
+    .map((k) => k.commit.committer.date).sort((x, y) => Date.parse(x) - Date.parse(y));
+  if (!adds.length || !after(adds[0])) return null;
+  return { plain_title: NR, outcome: o[1] };
 }
+// The pull request an event names, in the event's own project only (brief 2e, C2-AP).
 export function pullOf(e, data) {
   const n = (/\/pull\/(\d+)/.exec(String(e.source)) || /pull request\/(\d+)$/.exec(String(e.id)) || [])[1];
   if (!n) return null;
-  for (const p of data.projects || []) {
+  for (const p of (data.projects || []).filter((x) => sameProject(x, e))) {
     const pr = (p.pulls || []).find((x) => String(x.number) === n);
     if (pr) return { pr, project: p.project };
   }
@@ -95,18 +100,18 @@ export function pullOf(e, data) {
 // or both "not recorded".
 export function t11Of(e, data) {
   let t = null;
-  if (!FORM_PROJECTS.includes(e.project)) return { plain_title: NR, outcome: NR };
+  if (!FORM_REPOS.includes(repoOf(e.project))) return { plain_title: NR, outcome: NR };
   if (e.kind === 'commit') t = commitT11(commitOf(e, data));
   else if (e.kind === 'pull request') { const x = pullOf(e, data); t = x && pullT11(x.pr, x.project); }
-  else if (sourcePath(e.source)) t = verdictT11(sourcePath(e.source), data);
+  else if (e.kind === 'review' && sourcePath(e.source)) t = verdictT11(sourcePath(e.source), e, data);
   return t || { plain_title: NR, outcome: NR };
 }
-// Does a drawn outcome meet T11's record?
+// The sentences of a paragraph, split as part 1 splits them.
+export const sentences = (t) => String(t).replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+(?=[A-Z"“(])/).map((x) => x.trim()).filter(Boolean);
+// Does a drawn outcome meet T11's record? A pull request not written out in PR_OUTCOMES must draw exactly
+// one sentence of its paragraph (C1-X: never several).
 export function outcomeMeets(got, want) {
   if (typeof want === 'string') return got === want;
   if (typeof got !== 'string' || !want.sentenceOf) return false;
-  const g = got.replace(/\s+/g, ' ').trim();
-  const para = want.sentenceOf;
-  const i = para.indexOf(g);
-  return g.length > 0 && i >= 0 && /[.!?]$/.test(g) && (i === 0 || /[.!?]\s$/.test(para.slice(0, i)));
+  return sentences(want.sentenceOf).includes(got.replace(/\s+/g, ' ').trim());
 }

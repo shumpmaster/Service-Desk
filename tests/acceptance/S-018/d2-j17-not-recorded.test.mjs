@@ -107,7 +107,13 @@ test('J17, AC55 (T11): each event\'s plain title and outcome are T11\'s record a
   by((e) => e.kind === 'pull request' && /\/pull\/490\b|\/490$/.test(`${e.source} ${e.id}`), 'pull request #490 (`## Purpose`, opened at 01:49:06Z, before L-0062)', false);
   by((e) => e.kind === 'pull request' && /\/pull\/494\b|\/494$/.test(`${e.source} ${e.id}`), 'pull request #494 (`## Purpose`, opened after L-0062)', true);
   by((e) => e.kind === 'pull request' && /\/pull\/497\b|\/497$/.test(`${e.source} ${e.id}`), 'pull request #497 (`## Purpose`, opened after L-0062)', true);
-  by((e) => e.kind === 'pull request' && /Model-Lab/.test(e.project) && /\/pull\/69\b|\/69$/.test(`${e.source} ${e.id}`), 'Model-Lab\'s pull request #69 (`## Purpose`, in a project that has not taken the form)', false);
+  // Another project's records with the form give "not recorded" (C2-AN): Personal-Org-Operating-Model's
+  // #65 and #66 (the model's own batch 1 uptake) and #69, each with its own `## Purpose`.
+  for (const n of [65, 66, 69]) {
+    const pr = t11forms.projects.flatMap((p) => /Personal-Org-Operating-Model$/.test(p.project) ? p.pulls || [] : []).find((x) => x.number === n);
+    if (!pr || !/^##\s*Purpose\s*$/m.test(String(pr.body || ''))) errs.push(`S018-D2-t11-forms: Personal-Org-Operating-Model #${n} with its own \`## Purpose\` is not in the case`);
+    by((e) => e.kind === 'pull request' && /Personal-Org-Operating-Model$/.test(e.project) && new RegExp(`/pull/${n}\\b|/${n}$`).test(`${e.source} ${e.id}`), `Personal-Org-Operating-Model's pull request #${n} (\`## Purpose\`, in a project the desk has not taken the form for)`, false);
+  }
   by((e) => /^reviews\/490\/reviewer\.md/.test(String(e.source)), 'the verdict file reviews/490/reviewer.md (added by ff94249b, after L-0062)', true);
   // row 1-2: the list's rows (60 taps reach the first record of the 60)
   const rowsOf = (data, list) => {
@@ -123,7 +129,7 @@ test('J17, AC55 (T11): each event\'s plain title and outcome are T11\'s record a
     }
   };
   rowsOf(history, ev);
-  rowsOf(t11forms, fev);
+  for (const p of new Set(fev.map((e) => e.project))) rowsOf(t11forms, fev.filter((e) => e.project === p));
   // rows 3-6: ShortCard and the sheet, on three events with the record and every one without, and every event of S018-D2-t11-forms
   const cards = (data, list) => {
     const w = outcomes(data);

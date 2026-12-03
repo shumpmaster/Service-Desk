@@ -19,7 +19,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { t11Of, outcomeMeets } from './d2-t11.mjs';
-import { loadD2, part1Cases, readOf, runRead, view, place, has, flat, j4Of, waitingWorld, projectAddress, eventAddress, sheetAddress, when, instant, NR, enc } from './d2-lib.mjs';
+import { loadD2, part1Cases, readOf, runRead, view, place, has, flat, j4Of, waitingWorld, projectAddress, eventAddress, sheetAddress, when, instant, NR, enc, deskProject } from './d2-lib.mjs';
 
 const four = loadD2('S018-D2-four-projects').data;
 const history = loadD2('S018-D2-history').data;
@@ -163,7 +163,8 @@ test('J17, AC55 (T11): each event\'s plain title and outcome are T11\'s record a
 // ---------- T12, T17, T18, T34, A1-A4, T2, S3: a project with no plan (table rows 10-24) ----------
 test('J17, AC55, AC52 (T12, T17, T18, T34, A1-A4, T2, S3): a project with no plan, status or session record draws the design\'s words or "not recorded" on its page, About, home and More, and draws no meter, flag, outlook mark, tag or action plan (S018-D2-four-projects)', () => {
   const errs = [];
-  for (const p of four.projects.map((x) => x.project)) {
+  const deskNames = four.projects.map((x) => deskProject(four, x.project)); // the desk's own names for the four
+  for (const p of deskNames) {
     const short = p.split('/').pop();
     const r = view(four, { address: projectAddress(p) });
     check(r, 'phase pill', 'No phases yet', errs, p);
@@ -199,7 +200,8 @@ test('J17, AC55, AC52 (T12, T17, T18, T34, A1-A4, T2, S3): a project with no pla
   // ProjectSummary with something waiting (AC52: the phase and what waits; no status file here)
   const w = waitingWorld();
   const n = j4Of(w).filter((e) => /Personal-Org-Operating-Model$/.test(e.project)).length;
-  const q = view(w, { address: projectAddress('shumpmaster/Personal-Org-Operating-Model') });
+  const qp = (j4Of(w).find((e) => /Personal-Org-Operating-Model$/.test(e.project)) || { project: deskProject(w, 'Personal-Org-Operating-Model') }).project;
+  const q = view(w, { address: projectAddress(qp) });
   let s;
   try { s = place(q, 'project summary'); } catch (e) { errs.push(e.message); }
   if (s !== undefined && !(typeof s === 'string' && new RegExp(`\\b${n} things? waits? on you`).test(flat(s)))) errs.push(`Personal-Org-Operating-Model (Q-033 waiting): place "project summary" draws ${JSON.stringify(s)}, not what waits ("${n} thing waits on you")`);
@@ -216,7 +218,7 @@ function planMilestones(text) {
 test('J17, AC55, AC52 (T4, T31, T12, T16): each milestone of a real plan shows its plan\'s own Done when, "not recorded" for what it delivers and needs, "No estimate yet", the dashed empty ring; Not milestones yet from intake/later-work.md; a sprint\'s line "not recorded" and its branch GitHub\'s or "not recorded" (S018-D2-levels, S018-D2-sprint)', () => {
   const errs = [];
   const files = levels.projects[0].files;
-  const project = levels.projects[0].project;
+  const project = deskProject(levels, levels.projects[0].project);
   const ms = [...planMilestones(files['docs/projects/P-003.md']), ...planMilestones(files['docs/projects/P-005.md'])];
   if (ms.length < 6) errs.push(`the plans give ${ms.length} milestone lines, not M4 and M6 to M10`);
   for (const [id, done] of ms) {

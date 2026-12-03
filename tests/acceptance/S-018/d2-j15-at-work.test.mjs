@@ -7,7 +7,7 @@
 // open point D2-4), and a real finished governance run.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadD2, readOf, view, j4Of, has, flat, projectAddress, instant, iso } from './d2-lib.mjs';
+import { loadD2, readOf, view, j4Of, has, flat, projectAddress, instant, iso, sameRepo, deskProject } from './d2-lib.mjs';
 
 const { file, data } = loadD2('S018-D2-at-work');
 const active = data.projects[0].runs_active;
@@ -102,9 +102,9 @@ test('J15 awkward: a run waiting for the owner\'s deploy review is at work and i
   p.runs_active = p.runs.filter((x) => ['queued', 'in_progress', 'waiting'].includes(x.status));
   const waitingRuns = p.runs_active.filter((x) => x.status === 'waiting');
   assert.ok(waitingRuns.length > 0, 'no run waiting in the case');
-  const deploys = j4Of(d).filter((e) => e.kind === 'deploy' && e.project === p.project);
+  const deploys = j4Of(d).filter((e) => e.kind === 'deploy' && sameRepo(e.project, p.project));
   assert.ok(deploys.length > 0, 'J4 lists no deploy entry');
-  const r = view(d, { address: projectAddress(p.project) });
+  const r = view(d, { address: projectAddress(deskProject(d, p.project)) });
   const errs = [];
   for (const run of waitingRuns) {
     const got = (r.at_work ? r.at_work.runs : []).filter((x) => x.html_url === run.html_url);

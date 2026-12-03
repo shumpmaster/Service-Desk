@@ -7,7 +7,7 @@
 // steps left out, an event whose time is "not recorded" not counted (d2-README open point D2-5).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadD2, readOf, view, has, flat, when, iso, projectAddress, instant } from './d2-lib.mjs';
+import { loadD2, readOf, view, has, flat, when, iso, projectAddress, instant, deskKey } from './d2-lib.mjs';
 
 const { file, data } = loadD2('S018-D2-history');
 const FIRST_LABEL = 'Since you last looked: nothing to compare yet, this is your first look';
@@ -86,7 +86,7 @@ test('J14: storage that cannot be written -> the first-open state each time, and
 test('J14: an event whose time is "not recorded" is never counted as new', () => {
   const c = loadD2('S018-D2-J3-times').data;
   const r = view(c, { address: '#/bell', device: { last_look: '2000-01-01T00:00:00Z' } });
-  const p = c.events[0].project;
-  const want = expected(c.events, '2000-01-01T00:00:00Z')[p] || 0;
+  const want = expected(c.events, '2000-01-01T00:00:00Z')[c.events[0].project] || 0;
+  const p = deskKey(r.bell.counts, c.events[0].project); // the desk's own key for the project
   assert.equal(r.bell.counts[p], want, `the bell counts ${r.bell.counts[p]}; the two events with no time are not new, so ${want}`);
 });

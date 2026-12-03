@@ -29,6 +29,21 @@ export function readOf(caseData, tag = 'read') {
   return readEvents(c);
 }
 
+// A project as the desk writes it (brief 2f): J1 gives `project` as `<repo>`, and a desk may write
+// "Service-Desk" or "shumpmaster/Service-Desk" (d2-README D2-2). The checks never hold a case file's
+// project name against the desk's output: they take the desk's own name for it (from its events, or for
+// a case that hands events to the screens, from the view's events), matched by repository name.
+export const repoName = (p) => String(p).split('/').pop();
+export const sameRepo = (a, b) => repoName(a) === repoName(b);
+export function deskProject(caseData, project) {
+  const evs = Array.isArray(caseData.events) ? view(caseData, { address: '#/' }).events || [] : readOf(caseData, 'project');
+  const e = evs.find((x) => x && sameRepo(x.project, project));
+  if (!e) throw new Error(`case ${caseData.case}: the desk gave no event for the project ${repoName(project)}, so its own name for it is not known`);
+  return e.project;
+}
+// The desk's own key for a project in a map it returns (the bell's counts), matched by repository name.
+export const deskKey = (map, project) => Object.keys(map || {}).find((k) => sameRepo(k, project));
+
 // The whole result of part 1's "read" kind (events and J16's sessions), events checked for form.
 export function runRead(caseData, tag = 'read') {
   readOf(caseData, tag);

@@ -46,7 +46,9 @@ if (dns.promises) { dns.promises.lookup = blocked('dns.promises.lookup'); dns.pr
 globalThis.fetch = async (u) => { throw refuse('fetch', u && (u.url || u)); };
 if (globalThis.WebSocket) globalThis.WebSocket = function () { throw refuse('WebSocket', ''); };
 const NET_TOOLS = /^(curl|wget|gh|ssh|nc|ncat|telnet|scp|rsync)(\.exe)?$/;
-const GIT_NET = new Set(['fetch', 'pull', 'push', 'clone', 'ls-remote', 'remote', 'submodule']);
+const GIT_NET = new Set(['fetch', 'pull', 'push', 'clone', 'ls-remote', 'submodule']);
+// `git remote` only reaches the network with these (round 2's C3-AE: a local `git remote -v` is not refused)
+const REMOTE_NET = new Set(['update', 'show', 'prune', 'set-head']);
 function netChild(cmd, args) {
   let file = String(cmd || '');
   let argv = Array.isArray(args) ? args.map(String) : [];
@@ -56,6 +58,7 @@ function netChild(cmd, args) {
   if (/^git(\.exe)?$/.test(base)) {
     const sub = argv.find((a, i) => !a.startsWith('-') && !(i > 0 && ['-C', '-c', '--git-dir', '--work-tree'].includes(argv[i - 1])));
     if (sub && GIT_NET.has(sub)) return `git ${argv.join(' ')}`;
+    if (sub === 'remote' && argv.slice(argv.indexOf('remote') + 1).some((x) => REMOTE_NET.has(x))) return `git ${argv.join(' ')}`;
   }
   if (/(^|[\s;&|(])(curl|wget|gh|ssh|nc|ncat|telnet|scp|rsync)\s/.test(String(cmd)) || /\bgit\b[^;&|]*\s(fetch|pull|push|clone|ls-remote)\b/.test(String(cmd))) return String(cmd).slice(0, 200);
   return null;

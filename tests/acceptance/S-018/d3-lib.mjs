@@ -224,7 +224,13 @@ export function unseen() {
 // and each pull request as it then stood), for the adapter's `waiting-list` kind.
 export function prSpells(pr, events) {
   const evs = (events || []).filter((e) => ['ready_for_review', 'convert_to_draft', 'merged', 'closed', 'reopened'].includes(e.event))
-    .map((e) => ({ e: e.event, t: instant(e.created_at) })).sort((a, b) => a.t - b.t);
+    .map((e) => ({ e: e.event, t: instant(e.created_at) }));
+  // A pull request's own merged_at or closed_at ends its spell when no event says so.
+  if (!evs.some((x) => x.e === 'merged' || x.e === 'closed')) {
+    if (pr.merged_at) evs.push({ e: 'merged', t: instant(pr.merged_at) });
+    else if (pr.closed_at) evs.push({ e: 'closed', t: instant(pr.closed_at) });
+  }
+  evs.sort((a, b) => a.t - b.t);
   const firstDraftEv = evs.find((x) => x.e === 'ready_for_review' || x.e === 'convert_to_draft');
   let draft = firstDraftEv ? firstDraftEv.e === 'ready_for_review' : !!pr.draft;
   const spells = [];

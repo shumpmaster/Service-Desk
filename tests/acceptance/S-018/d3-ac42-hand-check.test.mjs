@@ -6,7 +6,7 @@
 // script "reads nothing but the records and the desk's own code": it runs with the network refused.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { runD3, caseByName, clone, instant, entryFormErrors } from './d3-lib.mjs';
+import { runD3, caseByName, clone, instant, entryFormErrors, waitingOf } from './d3-lib.mjs';
 import { readEvents, eventFormErrors, sourceOk } from './s018-lib.mjs';
 
 const base = caseByName('d3-j4', 'S018-D3-J4-sd-2026-11-17-answered');
@@ -57,6 +57,17 @@ test('AC42: the export holds every step that waited on the owner that week, the 
     if (s.length !== 1) { errs.push(`${id}: ${s.length} in the export, not 1: ${show(steps.map((x) => x.id))}`); continue; }
     for (const m of entryFormErrors(s[0])) errs.push(`${id}: ${m}`);
     if (typeof s[0].record !== 'string' || !s[0].record.includes(rec)) errs.push(`${id}: record ${show(s[0].record)} does not name ${rec}`);
+  }
+  // each step's values are the ones the waiting list showed (round 2's C3-AC): the s012 questions as listed on
+  // 17 November at 06:00 UTC (case sd-2026-11-17), the cards as listed on the export's own records
+  const FIELDS = ['id', 'project', 'kind', 'name', 'title', 'due_at', 'changed_at', 'open_key', 'holds_up'];
+  const pick = (e) => Object.fromEntries(FIELDS.map((f) => [f, f.endsWith('_at') ? instant(e[f]) : e[f]]));
+  const shown = [...waitingOf(caseByName('d3-j4', 'S018-D3-J4-sd-2026-11-17')).waiting, ...waitingOf(base).waiting];
+  for (const id of Object.keys(RECORD)) {
+    const s = steps.find((x) => x.id === id);
+    const e = shown.find((x) => x.id === id);
+    if (s && !e) errs.push(`${id}: no list shows it (case fault)`);
+    else if (s && canon(pick(s)) !== canon(pick(e))) errs.push(`${id}: exported ${canon(pick(s))}, but the list showed ${canon(pick(e))} ("with every field it showed")`);
   }
   for (const s of steps) if (!RECORD[s.id]) {
     for (const m of entryFormErrors(s)) errs.push(`${s.id}: ${m}`);

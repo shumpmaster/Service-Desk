@@ -1115,8 +1115,8 @@
     "name": "Design gate",
     "project": "shumpmaster/Service-Desk"
    },
-   "holds_up_phase": true,
-   "why": "J4 line 421: a gate card is `<item>-<gate>-<n>`, kind gate, `dor` named the Design gate; a gate holds up its phase"
+   "holds_up_phase": "Design",
+   "why": "J4 line 421: a gate card is `<item>-<gate>-<n>`, kind gate, `dor` named the Design gate; a gate holds up its phase; P-005-dor-3 is the Design gate (`dor`), so the phase it holds up is Design (round 2's C3-AB)"
   },
   {
    "match": {

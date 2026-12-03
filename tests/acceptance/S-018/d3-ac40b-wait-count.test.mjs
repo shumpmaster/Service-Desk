@@ -1,11 +1,12 @@
 // AC40 — Monitoring V7: the wait count (specs/S-018.md lines 224-236), the scenarios d3-ac40-wait-count.test.mjs
 // does not hold (brief P-005-S-018-check-author-3b.md, item 1). Kind `wait-count` (d3-README.md), as there,
-// with two optional case fields: `uptake` (the record of the recorded mark's uptake, model S-042, in the form
-// this test names: a repository's governance/OPERATING_MODEL_VERSION reading 3.9.0 or later, first on its
-// main's first-parent line at the commit that put the mark in force) and the deploy objects `deployments` and
-// `deployment_statuses` beside `runs` and `approvals`. Real-on-real: cases/d3-ac40b hold real waits of
-// Service-Desk and Model-Lab, each worked out by hand from the clones and GitHub's objects (each `why` says
-// how). Scenarios no record holds are open points in d3-README.md (d3-12), with the searches run.
+// with the deploy objects `deployments` and `deployment_statuses` beside `runs` and `approvals`. The record of
+// the recorded mark's uptake (model S-042) is in the form part 1 names (README.md open point 12; round 2's C3-V):
+// a docs/LEDGER.md entry naming model S-042 with governance/OPERATING_MODEL_VERSION at 3.9.0 or later, both added
+// by one commit on the main branch's first-parent line. The count finds it in the records; a case's `uptake`
+// field only describes it. Real-on-real: cases/d3-ac40b hold real waits of Service-Desk and Model-Lab, each worked
+// out by hand from the clones and GitHub's objects (each `why` says how); samples and altered copies are marked
+// so in their cases. Every scenario of AC40 line 236 and where it is checked: d3-README.md, "AC40's scenarios".
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -21,7 +22,9 @@ const HOUR = 3600000;
 
 // A case may give `scratch` (round 1's C3-C): samples on real ids that no real record holds, as a list of commits
 // ({ at, by: { name, email }, message, files: { path: text } }) the test commits in order into a new repository,
-// handed to the adapter as that project's full-history clone, with its last commit as main.
+// handed to the adapter as that project's full-history clone, with its last commit as main. Round 2's C3-W adds:
+// a first entry `{ base: { clone, commit } }` starts from a real clone's full history at that commit; an entry with
+// `branch` commits on that side branch; an entry with `merge` merges that branch into main with `--no-ff`.
 const SCRATCH = new Map();
 function scratchRepo(name, repo, commits) {
   const k = `${name}|${repo}`;
@@ -32,12 +35,23 @@ function scratchRepo(name, repo, commits) {
     if (r.status !== 0) throw new Error(`scratch repository for ${name}: git ${args.join(' ')}: ${r.stderr}`);
     return r.stdout.trim();
   };
-  git(['init', '-q', '-b', 'main']);
+  if (commits[0] && commits[0].base) {
+    const src = path.join(CLONES, commits[0].base.clone);
+    fs.rmSync(dir, { recursive: true, force: true });
+    const r = spawnSync('git', ['clone', '-q', '--shared', '--no-checkout', src, dir], { encoding: 'utf8' });
+    if (r.status !== 0) throw new Error(`does not exist here: the scratch for ${name} needs a full clone at ${src} (${r.stderr})`);
+    git(['checkout', '-q', '-B', 'main', commits[0].base.commit]);
+    commits = commits.slice(1);
+  } else git(['init', '-q', '-b', 'main']);
   for (const c of commits) {
-    for (const [f, text] of Object.entries(c.files)) { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), text); }
+    const env = { GIT_AUTHOR_DATE: c.at, GIT_COMMITTER_DATE: c.at, GIT_AUTHOR_NAME: c.by.name, GIT_AUTHOR_EMAIL: c.by.email, GIT_COMMITTER_NAME: c.by.name, GIT_COMMITTER_EMAIL: c.by.email };
+    const id = ['-c', `user.name=${c.by.name}`, '-c', `user.email=${c.by.email}`];
+    if (c.merge) { git([...id, 'merge', '-q', '--no-ff', '-m', c.message, c.merge], env); continue; }
+    if (c.branch) git(['checkout', '-q', '-B', c.branch]);
+    for (const [f, text] of Object.entries(c.files || {})) { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), text); }
     git(['add', '-A']);
-    git(['-c', `user.name=${c.by.name}`, '-c', `user.email=${c.by.email}`, 'commit', '-q', '--allow-empty', '-m', c.message],
-      { GIT_AUTHOR_DATE: c.at, GIT_COMMITTER_DATE: c.at, GIT_AUTHOR_NAME: c.by.name, GIT_AUTHOR_EMAIL: c.by.email, GIT_COMMITTER_NAME: c.by.name, GIT_COMMITTER_EMAIL: c.by.email });
+    git([...id, 'commit', '-q', '--allow-empty', '-m', c.message], env);
+    if (c.branch) git(['checkout', '-q', 'main']);
   }
   const out = { dir, head: git(['rev-parse', 'HEAD']) };
   SCRATCH.set(k, out);
@@ -49,6 +63,9 @@ function withClones(data) {
     if (c.scratch && c.scratch[repo]) {
       const s = scratchRepo(c.case, repo, c.scratch[repo]);
       c.clones[repo] = s.dir; c.mains[repo] = s.head;
+      // an altered pull request merged by the scratch's merge commit (round 2's C3-W)
+      const n = (c.merge_commit_from_scratch || {})[repo];
+      if (n) for (const pr of c.github[repo].pulls) if (pr.number === n) pr.merge_commit_sha = s.head;
       continue;
     }
     const abs = path.join(CLONES, dir);
@@ -58,6 +75,9 @@ function withClones(data) {
     c.clones[repo] = abs;
   }
   delete c.scratch;
+  delete c.merge_commit_from_scratch;
+  delete c.require_listed;
+  delete c.becomes_proxy;
   return c;
 }
 function count(data, opts) {
@@ -94,8 +114,11 @@ for (const { file, data } of cases) {
     const errs = [];
     r.waits.forEach((w, i) => waitFormErrors(w).forEach((m) => errs.push(`waits[${i}] (${w.id}): ${m}`)));
     for (const x of data.expect_waits) {
-      const h = r.waits.filter((w) => w.id === x.id && sameProject(w.project, x.project));
-      if (h.length !== 1) { errs.push(`${x.id}: ${h.length} waits, not 1 — ${x.why}\n    waits: ${show(r.waits.map((w) => w.id))}`); continue; }
+      // two spells of one pull request share an id and are told apart by their start (AC40)
+      const twins = data.expect_waits.filter((y) => y.id === x.id && sameProject(y.project, x.project)).length;
+      const h = r.waits.filter((w) => w.id === x.id && sameProject(w.project, x.project) && (twins === 1 || (w.start && at(x.start, w.start.time))));
+      if (h.length !== 1) { errs.push(`${x.id}${twins > 1 ? ' from ' + x.start[0] : ''}: ${h.length} waits, not 1 — ${x.why}\n    waits: ${show(r.waits.map((w) => w.id))}`); continue; }
+      if (twins > 1 && r.waits.filter((w) => w.id === x.id && sameProject(w.project, x.project)).length !== twins) errs.push(`${x.id}: ${r.waits.filter((w) => w.id === x.id).length} waits, not its ${twins} spells`);
       const w = h[0];
       if (w.kind !== x.kind) errs.push(`${x.id}: kind ${w.kind}, not ${x.kind}`);
       if (w.actor !== x.actor) errs.push(`${x.id}: actor ${w.actor}, not ${x.actor} — ${x.why}`);
@@ -103,11 +126,14 @@ for (const { file, data } of cases) {
       if (w.timed !== timed) errs.push(`${x.id}: timed ${w.timed}, not ${timed} — ${x.why}`);
       if (!timed) {
         if (w.start !== null) errs.push(`${x.id}: start ${show(w.start)}; it has no start record (AC40)`);
-        if (x.reason_has && !String(w.reason).toLowerCase().includes(x.reason_has)) errs.push(`${x.id}: reason ${show(w.reason)} does not say "${x.reason_has}" (AC40: "asked only in a session; no question file")`);
+        if (x.reason_has && !String(w.reason).toLowerCase().includes(x.reason_has)) errs.push(`${x.id}: reason ${show(w.reason)} does not say "${x.reason_has}" (AC40: "asked only in a session; no question file"; a handover's "its records are batch 1's (S3, T32) and not in force")`);
         continue;
       }
       if (!w.start || !at(x.start, w.start.time)) errs.push(`${x.id}: starts ${show(w.start)}, not ${x.start.join(' or ')} — ${x.why}`);
-      if (!w.end || w.end === 'still open' || !at(x.end, w.end.time)) errs.push(`${x.id}: ends ${show(w.end)}, not at ${x.end.join(' or ')} — ${x.why}`);
+      if (x.end === 'still open') {
+        if (w.end !== 'still open') errs.push(`${x.id}: ends ${show(w.end)}, not "still open" — ${x.why}`);
+        else if (!(Math.abs(w.so_far_hours - x.so_far_hours) < 0.01)) errs.push(`${x.id}: so far ${w.so_far_hours} h, not ${x.so_far_hours} h (to the window's end)`);
+      } else if (!w.end || w.end === 'still open' || !at(x.end, w.end.time)) errs.push(`${x.id}: ends ${show(w.end)}, not at ${x.end.join(' or ')} — ${x.why}`);
       errs.push(...recordErrors(w, x));
       const known = x.offset_known !== false;
       if ((w.offset_known !== false) !== known) errs.push(`${x.id}: offset_known ${show(w.offset_known)}, not ${known} — ${x.why}`);
@@ -159,6 +185,8 @@ test('AC40: the pull-request waits are exactly the spells the desk\'s own waitin
             if (!Array.isArray(w.waiting)) throw new Error(`${data.case}: waiting-list at ${iso} gave no waiting list`);
             if (w.waiting.some((e) => e.id === `pr:${pr.number}` && sameProject(e.project, repo))) listedAt.push(iso);
           }
+          const req = (data.require_listed || []).find((q) => q.number === pr.number);
+          if (req && !listedAt.length) errs.push(`${file}: pr:${pr.number}'s spell from ${new Date(sp.start).toISOString()} is on the desk's own list at none of the moments tried, but these records make it wait on the owner (J4 requires pr:473 on the same main; round 2's C3-W)`);
           const waits = r.waits.filter((x) => x.id === `pr:${pr.number}` && sameProject(x.project, repo) && x.start && instant(x.start.time) === sp.start);
           const span = `pr:${pr.number}'s spell from ${new Date(sp.start).toISOString()}`;
           if (listedAt.length && waits.length !== 1) errs.push(`${file}: ${span} is on the desk's own list at ${listedAt[0]}, but the count has ${waits.length} waits for it, not 1 (AC40: counted)`);
@@ -210,21 +238,24 @@ test('AC40: a commit time read in UTC (+00:00, a known offset) is timed and coun
   assert.deepEqual(errs, []);
 });
 
-test('AC40 with "Who decided" (b): naming the recorded mark\'s uptake makes exactly the waits ended by a `Proxy:` line committed after it the proxy\'s; `Recorded:` lines, earlier `Proxy:` lines and gates stay the owner\'s', () => {
-  const pairs = cases.filter(({ data }) => data.uptake).map(({ data }) => [cases.find((c) => c.data.case === data.case.replace(/-uptake$/, '')).data, data]);
-  assert.ok(pairs.length >= 2 && pairs.some(([, b]) => b.becomes_proxy.length), 'a real pair and a pair with a proxy wait name the uptake record (case fault)');
+// "Who decided" (b) by the records (round 2's C3-V): each `-uptake` case differs from its twin only by a commit that
+// adds the uptake in part 1's named form (README.md open point 12). The case's `uptake` field describes it and
+// is never needed: the count must find it in the clone.
+test('AC40 with "Who decided" (b): when the records hold the recorded mark\'s uptake, exactly the waits ended by a `Proxy:` line committed after it become the proxy\'s; `Recorded:` lines and gates stay the owner\'s', () => {
+  const pairs = cases.filter(({ data }) => /-uptake$/.test(data.case)).map(({ data }) => [cases.find((c) => c.data.case === data.case.replace(/-uptake$/, '')).data, data]);
+  assert.ok(pairs.length && pairs.every(([, b]) => b.becomes_proxy.length), 'a pair whose second run holds the uptake and a proxy wait (case fault)');
   for (const [a, b] of pairs) {
     const ra = count(a);
-    const rb = count(b);
-    const key = (w) => `${w.project}|${w.id}|${w.start ? instant(w.start.time) : 'none'}`;
+    const rb = count({ ...b, uptake: undefined }); // the field is descriptive only: the result must not depend on it
     const errs = [];
-    for (const w of ra.waits) if (w.actor !== 'owner') errs.push(`${a.case} ${w.id}: ${w.actor} with no uptake record named ("Who decided" (a): everything is the owner's)`);
+    for (const w of ra.waits) if (w.actor !== 'owner') errs.push(`${a.case} ${w.id}: ${w.actor}, though its records hold no uptake record ("Who decided" (a): everything is the owner's)`);
+    const key = (w) => `${w.project}|${w.id}|${w.start ? instant(w.start.time) : 'none'}`;
     const actA = new Map(ra.waits.map((w) => [key(w), w.actor]));
     const changed = [...new Set(rb.waits.filter((w) => actA.has(key(w)) && actA.get(key(w)) !== w.actor).map((w) => w.id))].sort();
-    if (show(changed) !== show([...b.becomes_proxy].sort())) errs.push(`naming the uptake changed ${show(changed)}, not exactly ${show(b.becomes_proxy)}`);
+    if (show(changed) !== show([...b.becomes_proxy].sort())) errs.push(`the uptake in the records changed ${show(changed)}, not exactly ${show(b.becomes_proxy)}`);
     for (const w of rb.waits) if (changed.includes(w.id) && w.actor !== 'proxy') errs.push(`${w.id}: ${w.actor}, not proxy`);
     const pm = median(rb.waits.filter((w) => w.timed && w.actor === 'proxy' && w.start && w.offset_known !== false).map((w) => hours(w)));
-    if (b.becomes_proxy.length ? !(typeof rb.medians.proxy === 'number' && Math.abs(rb.medians.proxy - pm) < 0.01) : rb.medians.proxy !== null) errs.push(`the proxy's median is ${show(rb.medians.proxy)}, not ${show(pm)}`);
+    if (!(typeof rb.medians.proxy === 'number' && Math.abs(rb.medians.proxy - pm) < 0.01)) errs.push(`the proxy's median is ${show(rb.medians.proxy)}, not ${show(pm)}`);
     assert.deepEqual(errs, [], `${b.case}`);
   }
 });

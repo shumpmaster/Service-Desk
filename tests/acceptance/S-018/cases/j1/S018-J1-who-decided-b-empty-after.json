@@ -2121,6 +2121,30 @@
     "who": "@owner",
     "on_behalf_of": null
    }
+  },
+  {
+   "match": {
+    "kind": "commit",
+    "source_has": "aeb4cfef"
+   },
+   "count": 1,
+   "fields": {
+    "plain_title": "P-005: your answer on the census's focused check, word for word: fix these, summaries to you; the focused check's helper line",
+    "outcome": "The census is fixed once more and the summary notes become a question for the owner, by the owner's choice."
+   },
+   "why": "AC1, spec line 170 and J1 line 266: the batch 1 record for T11 holds this commit's plain title and outcome: an agent commit's subject and its `Outcome:` trailer (Service-Desk AGENTS.md §4, model 3.8 batch 1, L-0164; README open point 17; brief 1g)"
+  },
+  {
+   "match": {
+    "kind": "commit",
+    "source_has": "e99ccb10"
+   },
+   "count": 1,
+   "fields": {
+    "plain_title": "P-005: your answer on the census's fourth failed review, word for word: fix, then a focused check; the fourth census Critic's helper line",
+    "outcome": "The census gets a fix and a focused check, by the owner's choice."
+   },
+   "why": "AC1, spec line 170 and J1 line 266: the batch 1 record for T11 holds this commit's plain title and outcome: an agent commit's subject and its `Outcome:` trailer (Service-Desk AGENTS.md §4, model 3.8 batch 1, L-0164; README open point 17; brief 1g)"
   }
  ],
  "altered": {

@@ -127,3 +127,43 @@ test('AC10: across each read the place and the words typed there are kept (the s
   assert.equal(r.typed, 'half a sentence', 'a read lost the words typed at the place');
   assert.deepEqual(r.sheet, { kind: 'event', id: e.id }, 'a read closed the open sheet');
 });
+
+// C2-Y: every sheet kind J13 lists, opened at its own address and asserted as that place. The ids:
+// `about` the project, `sessions` the session id, `milestone` the milestone's model id (d2-README
+// open point D2-2); the waiting kinds J4's id; `event` and `handover` J1's.
+test('J13: #/p/<repo>/s/about/<repo>, …/s/sessions/<session id>, …/s/milestone/<M id> and …/s/handover/<event id> each open their sheet on the project', () => {
+  const levels = loadD2('S018-D2-levels').data;
+  const lp = levels.projects[0].project;
+  opens(levels, `${projectAddress(lp)}/s/about/${enc(lp)}`, { screen: 'project', project: lp, sheet: { kind: 'about', id: lp } });
+  for (const m of ['M4', 'M6', 'M7']) opens(levels, `${projectAddress(lp)}/s/milestone/${enc(m)}`, { screen: 'project', project: lp, sheet: { kind: 'milestone', id: m } });
+  const b1 = loadD2('S018-D2-session-batch1').data;
+  const ev = readOf(b1);
+  const s = ev.find((e) => e.kind === 'session start');
+  const sid = 'session_01QBwHGKTEFs33uZUc51nZ5x';
+  opens(b1, `${projectAddress(s.project)}/s/sessions/${enc(sid)}`, { screen: 'project', project: s.project, sheet: { kind: 'sessions', id: sid } });
+  const h = ev.find((e) => e.kind === 'handover');
+  opens(b1, sheetAddress(h, 'handover'), { screen: 'project', project: h.project, sheet: { kind: 'handover', id: h.id } });
+});
+
+// C2-Y: "a step no longer waiting → its sheet as done (AC24)": part 3's S018-D3-J4-sd-2026-11-17-answered
+// (copied unchanged), where the two s012 questions have their answer records on main and left the list.
+test('J13 awkward: a step no longer waiting opens its sheet, says it is done or no longer waiting, with its record (AC24; part 3\'s sd-2026-11-17-answered)', () => {
+  const { data } = loadD2('from-d3/S018-D3-J4-sd-2026-11-17-answered');
+  const gone = data.expect_waiting.filter((x) => x.present === false).map((x) => x.match.id);
+  assert.ok(gone.length >= 2, 'the case lists no step that left the waiting list');
+  const project = data.projects[0].project;
+  const j4 = j4Of(data);
+  const errs = [];
+  for (const id of gone) {
+    if (j4.some((e) => e.id === id)) errs.push(`J4 still lists ${id}`);
+    const address = `${projectAddress(project)}/s/question/${enc(id)}`;
+    const r = view(data, { address });
+    if (r.address !== address) errs.push(`${address}: opened ${r.address}, not the step's own sheet`);
+    if (JSON.stringify(r.sheet) !== JSON.stringify({ kind: 'question', id })) errs.push(`${address}: sheet ${JSON.stringify(r.sheet)}`);
+    if (!/\b(done|answered|no longer (waiting|on the list))\b/i.test(r.text)) errs.push(`${address}: does not say the step is done or no longer waiting`);
+    const answer = `decisions/questions/${id.replace(/^question:/, '')}.md`;
+    if (!(r.text.includes(answer) || r.codes.includes(answer) || (r.records || []).some((x) => x.file === answer))) errs.push(`${address}: does not show its record ${answer}`);
+    if (r.waiting.some((x) => x.id === id)) errs.push(`${address}: draws ${id} as waiting`);
+  }
+  assert.deepEqual(errs, [], errs.join('\n'));
+});

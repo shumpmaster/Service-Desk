@@ -113,8 +113,9 @@ export function j4Of(caseData) {
   return r.waiting;
 }
 
-// A world with something waiting (C2-B, C2-D): Personal-Org-Operating-Model at 2981b9d with Q-033 and no
-// answer file (part 3's S018-D3-J4-po-q033-open), beside Model-Lab's and the portfolio's main head
+// A world with something waiting (C2-B, C2-D): Personal-Org-Operating-Model's tree at 2981b9d, a side-branch
+// commit that was never a main tree (part 3's own note, open point d3-5), with Q-033 and no answer file
+// (part 3's S018-D3-J4-po-q033-open), beside Model-Lab's and the portfolio's main head
 // commits (S018-D2-four-projects; both older than the moment). Records real; only put side by side.
 export function waitingWorld() {
   const q = loadD2('from-d3/S018-D3-J4-po-q033-open').data;

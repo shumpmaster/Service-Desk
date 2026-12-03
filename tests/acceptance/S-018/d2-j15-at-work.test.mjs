@@ -7,7 +7,7 @@
 // open point D2-4), and a real finished governance run.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadD2, readOf, view, has, flat, projectAddress, instant, iso } from './d2-lib.mjs';
+import { loadD2, readOf, view, j4Of, has, flat, projectAddress, instant, iso } from './d2-lib.mjs';
 
 const { file, data } = loadD2('S018-D2-at-work');
 const active = data.projects[0].runs_active;
@@ -90,4 +90,28 @@ test('J15: nothing is stored; the next read replaces it (opened with three runs 
   assert.equal(r.at_work.runs.length, 0, `runs from the earlier read are still shown at work: ${JSON.stringify(r.at_work.runs.map((x) => x.workflow))}`);
   const back = view(data, { address: at(), do: ['read'], next_reads: [JSON.parse(JSON.stringify(data.projects))] });
   assert.equal(back.at_work.runs.length, data.projects[0].runs_active.length, 'a read reporting the runs again does not show them');
+});
+
+// C2-Z: J15's awkward case, "a run waiting for the owner's deploy review → also a J4 `deploy` entry".
+// Part 3's S018-D3-J4-deploy-waiting holds runs GitHub reports as waiting on a deployment review
+// (altered there, part 3's open point d3-6), which J4 lists as `deploy`; handed as this read's
+// `runs_active` (the runs GitHub gave with status waiting), each is both at work and waiting.
+test('J15 awkward: a run waiting for the owner\'s deploy review is at work and is also a J4 deploy entry on the same page (part 3\'s S018-D3-J4-deploy-waiting)', () => {
+  const d = JSON.parse(JSON.stringify(loadD2('from-d3/S018-D3-J4-deploy-waiting').data));
+  const p = d.projects[0];
+  p.runs_active = p.runs.filter((x) => ['queued', 'in_progress', 'waiting'].includes(x.status));
+  const waitingRuns = p.runs_active.filter((x) => x.status === 'waiting');
+  assert.ok(waitingRuns.length > 0, 'no run waiting in the case');
+  const deploys = j4Of(d).filter((e) => e.kind === 'deploy' && e.project === p.project);
+  assert.ok(deploys.length > 0, 'J4 lists no deploy entry');
+  const r = view(d, { address: projectAddress(p.project) });
+  const errs = [];
+  for (const run of waitingRuns) {
+    const got = (r.at_work ? r.at_work.runs : []).filter((x) => x.html_url === run.html_url);
+    if (got.length !== 1 || got[0].status !== 'waiting') errs.push(`run ${run.id}: ${JSON.stringify(got)} in At work now, not once with status waiting`);
+    const e = deploys.find((x) => x.id.startsWith(`deploy:${run.id}/`));
+    if (!e) errs.push(`run ${run.id}: J4 lists no deploy entry for it`);
+    else if (r.waiting.filter((x) => x.id === e.id).length !== 1) errs.push(`run ${run.id}: its deploy entry ${e.id} is not drawn once among what waits on the page`);
+  }
+  assert.deepEqual(errs, [], errs.join('\n'));
 });

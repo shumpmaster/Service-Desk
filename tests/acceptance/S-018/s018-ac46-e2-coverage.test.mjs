@@ -62,13 +62,30 @@ function columns(L) {
     if (L[i - 1].trim().startsWith('|') && /^\s*\|[\s:|-]+\|\s*$/.test(L[i] || '')) {
       const h = cellsOf(L[i - 1]).map((c) => c.toLowerCase().replace(/[`*]/g, ''));
       const col = {};
-      for (const f of FOUR) col[f] = h.findIndex((c) => c === f || c.startsWith(f + ' ') || c.startsWith(f + ' (') || c === `${f}s`);
+      // The first column is the row label (the row's kind name); each J1 field's column is found among
+      // the columns after it, so the J1 `kind` field's column is never the row label (brief 1c).
+      const named = (c, f) => c === f || c.startsWith(f + ' ') || c.startsWith(f + ' (') || c === `${f}s`;
+      for (const f of FOUR) col[f] = h.findIndex((c, k) => k > 0 && named(c, f));
       return { header: i, col };
     }
   }
   return null;
 }
 const MARK = /^(carried|reconstructed|not recorded)\b/i;
+// A cell's marks, by the fixed form (experiments/P-005-E2.md:19): `carried: <record>`,
+// `reconstructed: <records>` or `not recorded`. A cell holding more than one event (AC46 row E) gives
+// each its own mark, its parts split at ";" or "<br>", a part optionally led by its event's name and ":".
+// Text in brackets is a note, and words in a note are never a mark (brief 1c).
+function marksOf(cell) {
+  let v = String(cell).replace(/[`*]/g, '');
+  for (let k = 0; k < 5; k++) v = v.replace(/\([^()]*\)|\[[^\[\]]*\]/g, ' ');
+  const marks = [];
+  for (const part of v.split(/;|<br\s*\/?>/i)) {
+    const m = /^\s*(?:[^:]{1,60}?:\s+)??(carried\s*:|reconstructed\s*:|not recorded)/i.exec(part);
+    if (m) marks.push(m[1].toLowerCase().replace(/\s*:$/, ''));
+  }
+  return marks;
+}
 
 test('AC46: E2\'s result holds a row for each of the eleven kinds and the six waiting kinds, each marking kind, state, who and time and naming the record read', () => {
   const L = resultLines();
@@ -99,9 +116,9 @@ test('AC46: every kind, state, who or time cell marked reconstructed or not reco
   for (const n of Object.keys(ROWS)) {
     const c = cellsOf(L[Number(n) - 1] || '');
     for (const f of FOUR) {
-      const v = (c[t.col[f]] || '').replace(/[`*]/g, '').toLowerCase();
-      if ((v.includes('reconstructed') || v.includes('not recorded')) && !(RULED[n] || []).includes(f)) {
-        errs.push(`:${n} (${ROWS[n]}) ${f} is marked ${v.includes('reconstructed') ? 'reconstructed' : 'not recorded'}, and no row of AC46's table rules on it`);
+      const marks = marksOf(c[t.col[f]] || '').filter((m) => m !== 'carried');
+      if (marks.length && !(RULED[n] || []).includes(f)) {
+        errs.push(`:${n} (${ROWS[n]}) ${f} is marked ${marks[0]}, and no row of AC46's table rules on it`);
       }
     }
   }

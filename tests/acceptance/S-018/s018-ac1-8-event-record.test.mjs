@@ -5,7 +5,7 @@
 // checks/S-018/review-rubric.md (R1 to R8), not here.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadCases, readEvents, expectErrors, sourceOk, sourcePath, NR, ELEVEN, KINDS, STATES, KEPT, isOwner } from './s018-lib.mjs';
+import { loadCases, readEvents, expectErrors, sourceOk, sourcePath, commitIn, NR, ELEVEN, KINDS, STATES, KEPT, isOwner } from './s018-lib.mjs';
 
 const all = ['j1', 'j2', 'j16', 'ac8'].flatMap((s) => loadCases(s));
 const byId = new Map(all.map((c) => [c.data.case, c.data]));
@@ -34,9 +34,64 @@ test('AC1: each event names a record of its read (a GitHub URL of its project, o
   assert.deepEqual(errs, []);
 });
 
-test('AC1: no field is filled with a guess: plain_title and outcome are "not recorded" while no batch 1 record for T11 exists (none in any case)', () => {
-  const errs = each((e) => (e.plain_title !== NR || e.outcome !== NR) ? `plain_title ${JSON.stringify(e.plain_title)}, outcome ${JSON.stringify(e.outcome)}` : null);
+// The batch 1 record for T11 (spec line 170; J1 line 266), as Service-Desk's AGENTS.md §4 defines it
+// ("Titles, outcomes and purposes", model 3.8 batch 1, ledger L-0164; taken by the desk with 3.9 by
+// L-0062): an agent commit's subject is its plain title, and its trailer paragraph's `Outcome:` line its
+// outcome. A commit holds that record when it carries an `Agent-Session:` trailer and an `Outcome:`
+// line (README open point 17). Brief 1g: this replaces "not recorded in every case".
+function t11OfCommit(c) {
+  const msg = c && c.commit && c.commit.message;
+  if (typeof msg !== 'string' || !/^Agent-Session:/m.test(msg)) return null;
+  const o = /^Outcome:[ \t]*(.+?)\s*$/m.exec(msg);
+  if (!o) return null;
+  return { plain_title: msg.split('\n')[0].trim(), outcome: o[1] };
+}
+function commitOfEvent(e, c) {
+  for (const h of `${e.source} ${e.id}`.match(/\b[0-9a-f]{7,40}\b/g) || []) {
+    const k = commitIn(c, h);
+    if (k) return k;
+  }
+  return null;
+}
+// AGENTS.md §4's other forms, which this test does not require but never forbids (README open point 17):
+// a pull request's title (plain title) and a sentence of its body (outcome); a verdict file's
+// `Outcome:` line after its `Verdict:` line (outcome).
+function otherT11(e, c) {
+  if (e.kind === 'pull request') {
+    const n = (/\/pull\/(\d+)/.exec(e.source) || [])[1];
+    const pr = n && c.projects.flatMap((p) => p.pulls || []).find((x) => String(x.number) === n);
+    if (pr) return { plain_title: [pr.title], outcome: { within: String(pr.body || '').replace(/\s+/g, ' ') } };
+  }
+  const sp = sourcePath(e.source);
+  if (e.kind === 'review' && sp) {
+    const text = c.projects.map((p) => p.files[sp]).find((t) => typeof t === 'string');
+    if (text) {
+      const L = text.split('\n');
+      const i = L.findIndex((l) => /^\s*Verdict:/.test(l));
+      const o = i >= 0 && /^Outcome:[ \t]*(.+?)\s*$/.exec(L[i + 1] || '');
+      if (o) return { plain_title: [], outcome: { within: o[1] } };
+    }
+  }
+  return null;
+}
+
+test('AC1: no field is filled with a guess: plain_title and outcome are the batch 1 record for T11 where the event\'s record holds it (an agent commit\'s subject and its `Outcome:` trailer), and "not recorded" where it holds none', () => {
+  const show = (e) => `plain_title ${JSON.stringify(e.plain_title)}, outcome ${JSON.stringify(e.outcome)}`;
+  const errs = each((e, c) => {
+    const t11 = e.kind === 'commit' ? t11OfCommit(commitOfEvent(e, c)) : null;
+    if (t11) {
+      return (e.plain_title === t11.plain_title && e.outcome === t11.outcome) ? null
+        : `${show(e)}; its commit holds T11's record: plain_title ${JSON.stringify(t11.plain_title)}, outcome ${JSON.stringify(t11.outcome)} (AGENTS.md §4)`;
+    }
+    const other = otherT11(e, c);
+    const titleOk = e.plain_title === NR || (other && other.plain_title.includes(e.plain_title));
+    const outcomeOk = e.outcome === NR || (other && typeof e.outcome === 'string' && e.outcome.length > 0
+      && other.outcome.within.includes(e.outcome.replace(/\s+/g, ' ').trim()));
+    return titleOk && outcomeOk ? null : `${show(e)}, though its record holds no batch 1 record for T11 giving it (a guess: AC1)`;
+  });
   assert.deepEqual(errs, []);
+  // Not vacuous: the cases hold agent commits with an `Outcome:` trailer (S018-J1-check's 790ebc0e, the J2 run cases' 5b65a23c).
+  assert.ok(all.some(({ data }) => readEvents(data).some((e) => e.kind === 'commit' && t11OfCommit(commitOfEvent(e, data)))), 'no case yields a commit event whose commit holds T11\'s record');
 });
 
 test('AC1: kind, state, who, time, project and piece of work are each a value or the words "not recorded", never empty', () => {

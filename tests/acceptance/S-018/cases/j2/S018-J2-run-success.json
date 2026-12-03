@@ -227,6 +227,18 @@
    "fields": {
     "state": "passed"
    }
+  },
+  {
+   "match": {
+    "kind": "commit",
+    "source_has": "5b65a23c"
+   },
+   "count": 1,
+   "fields": {
+    "plain_title": "P-005: the leftover question on freezing S-018 tidied away, answered in #497",
+    "outcome": "The answered freeze question no longer shows as open."
+   },
+   "why": "AC1, spec line 170 and J1 line 266: the batch 1 record for T11 holds this commit's plain title and outcome: an agent commit's subject and its `Outcome:` trailer (Service-Desk AGENTS.md §4, model 3.8 batch 1, L-0164; README open point 17; brief 1g)"
   }
  ]
 }

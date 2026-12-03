@@ -2466,10 +2466,10 @@ Every review file in the four repositories with a fixed line naming a spec (`spe
 
 ## The self-check
 
-One read-only command, run from the root of a Service-Desk checkout (this file at specs/S-018-census.md). It lists each repository's tracked files at origin/main and the files item/P-005 adds, applies every group below (path pattern, then line test), and prints each file assigned to no group or to two. It writes nothing and needs no network.
+One read-only command, run from the root of a Service-Desk checkout (this file at specs/_S-018-census.md). It lists each repository's tracked files at origin/main and the files item/P-005 adds, applies every group below (path pattern, then line test), and prints each file assigned to no group or to two. It writes nothing and needs no network.
 
 ```
-python3 -c 'import re; s = open("specs/S-018-census.md").read(); exec(re.search(r"<!-- census-check:begin -->\n\x60{3}python\n(.*?)\x60{3}", s, re.S).group(1))'
+python3 -c 'import re; s = open("specs/_S-018-census.md").read(); exec(re.search(r"<!-- census-check:begin -->\n\x60{3}python\n(.*?)\x60{3}", s, re.S).group(1))'
 ```
 
 The group table: one line per group, tab-separated: id, project, path pattern (Python regular expression, searched in the path), line test (empty, or clauses joined by ` && `: `l1 <re>` the first line matches, `has <re>` some line matches, `count <re> <op><n>` the number of matching lines, each negated by a leading `!`).
@@ -2666,7 +2666,7 @@ PF-N01	PF	^ideas/basis/|^library/README\.md$|^library/(facts|patterns)/_TEMPLATE
 # at origin/main, and the files item/P-005 adds, then prints each file that no group
 # or two groups claim. Empty output means every file is placed exactly once.
 import re, subprocess
-CENSUS = 'specs/S-018-census.md'
+CENSUS = 'specs/_S-018-census.md'
 REPOS = {'SD': '/home/user/Service-Desk', 'ML': '/home/user/Model-Lab',
          'PO': '/home/user/Personal-Org-Operating-Model', 'PF': '/home/user/portfolio'}
 def git(repo, *a):

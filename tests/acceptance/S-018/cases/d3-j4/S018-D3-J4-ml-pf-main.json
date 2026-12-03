@@ -1,0 +1,68 @@
+{
+ "case": "S018-D3-J4-ml-pf-main",
+ "kind": "waiting-list",
+ "now": "2026-12-03T18:00:00Z",
+ "projects": [
+  {
+   "project": "shumpmaster/Model-Lab",
+   "main": "32f1010910ca0bc3cf60c6689f8770c50a0ae2b6",
+   "files": {
+    "questions/_TEMPLATE.md": "# Ruling needed: <plain-English title>\n\nMilestone: <M<id>, a standard milestone's place, several joined by \", \", or none (<why it serves none>)>\n\nWHY: <what this unblocks or protects; the cost of leaving it unruled>\nOPTIONS:\n  A. <choice> — <what happens, cost, what it rules out>\n  B. <choice> — <…>\nRECOMMENDATION: <letter + one-line reason>\nRISK CLASS: <computed>   REVERSIBILITY: <computed from risk class>   BLAST RADIUS: <who or what is affected>\nDEFAULT: <letter>   TIMEOUT: <hours>\n\n## Context\n- <a fact that was true or existed and led to this question> (source: <record>)\n"
+   },
+   "commits": [],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  },
+  {
+   "project": "shumpmaster/portfolio",
+   "main": "7ca0159ca3a2e7520e2f93973696bba9eb204e54",
+   "files": {},
+   "commits": [],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "about": "Model-Lab's main (questions/ holds only _TEMPLATE.md) and the portfolio's (no questions/).",
+ "spec": [
+  "J4 line 421"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Model-Lab",
+   "path": "questions/_TEMPLATE.md",
+   "commit": "32f1010910ca0bc3cf60c6689f8770c50a0ae2b6"
+  },
+  {
+   "repo": "shumpmaster/portfolio",
+   "path": "(no questions/ on main)",
+   "commit": "7ca0159ca3a2e7520e2f93973696bba9eb204e54"
+  }
+ ],
+ "expect_waiting": [
+  {
+   "match": {
+    "kind": "question"
+   },
+   "present": false,
+   "why": "J4: questions/_TEMPLATE.md is a template; the portfolio holds no questions/"
+  }
+ ]
+}

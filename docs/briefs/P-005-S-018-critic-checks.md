@@ -1,0 +1,27 @@
+# Brief: fresh Critics review S-018's locked checks, round 1, in three parts (P-005)
+
+*Written by the Chief of Staff (session_01QBwHGLvA3CDc4eWNRUY8GQ), 3 December 2026, for three fresh Critics side by side, one per part (.claude/agents/critic.md; governance/BRIEFS.toml `checks-to-critic`: "Check that the locked checks for specs/{spec}.md are sound and would catch a broken build."). Read-only. Return your verdict text for the Orchestrator to record verbatim in reviews/S-018/_critic-checks.md, then the six-part contract (AGENTS.md §2). Open with a plain-English paragraph for the owner. Write the verdict marker only at the start of its own line, `Verdict: PASS` or `Verdict: FAIL`, then `Outcome: <one plain sentence: why it passed or failed>` on the next line; never write the marker anywhere else, not even quoted.*
+
+## What you review
+The locked checks for specs/S-018.md (frozen), written by the Check author before any build, in /home/user/wt-review-S018 (a checkout of the review branch with src/, docs/handover/, docs/reports/, docs/briefs/ and tests/desk/ left out; the commit is named in your dispatch): tests/acceptance/S-018/ (README.md, d2-README.md, d3-README.md, the `*.test.mjs` files, the helpers, cases/) and checks/S-018/ (the rubrics). The checks run against an adapter the Builder will supply (tests/desk/S-018/adapter.mjs), which does not exist yet. The Chief of Staff's run of the whole set, with no adapter, is the check log at the path named in your dispatch (data): every failure but the ones it names says "does not exist yet".
+
+Your part, by the spec's own criteria and joins:
+- **Part 1 (the event record and M6):** AC1 to AC8, AC46, AC61; J1 (and its rows and census tests), J2, J8, J11, J16; the shared helpers (s018-lib.mjs), the adapter contract (README.md) and checks/S-018/review-rubric.md.
+- **Part 2 (the timeline, D2; M7):** AC9 to AC17, AC47 to AC56; J3, J7, J13, J14, J15, J17; the `d2-` files, cases/d2/, d2-README.md and review-rubric-d2.md.
+- **Part 3 (what needs the owner, the widget, limits, after graduation):** AC18 to AC26, AC57 to AC60, AC37, AC38, AC39 to AC45; J4, J5, J6, J9, J10, J12; the `d3-` files, cases/d3*/, d3-README.md and review-rubric-d3.md.
+
+## How to review (the full pass for your part)
+1. **Every criterion and join of your part has a check**, and each check holds what its spec line says: not less (a build that breaks the line would pass), not more (a build that meets the spec would fail), and not another reading where the spec is plain. Read the spec line for each; do not rely on a README's summary of it.
+2. **Not vacuous**: each assertion can fail. Look for a check that passes when the adapter returns nothing, an empty list, or a field it never checks; a loop over cases that may be empty; an "if listed" that lets an omission through where the spec requires the thing to be listed.
+3. **Real-on-real joins** (D-046): each `join-test: S-018/J<n>` test runs real records on each side. Each case names its source (repository, path or object id, commit). Sample one case in five against its source (`git -C /home/user/<repo> show <commit>:<path>`, or the GitHub object) and check that what the case expects is what the spec makes of that record. A case marked `altered` or a sample built on real ids is acceptable only where its README says no real record exists, and the alteration changes only what it says.
+4. **The adapter contract** (README.md, and the d2/d3 extensions): every input and output form ties to a join sheet line; the extensions add, never change; nothing in it decides a build choice the spec leaves to the Builder's reading of src/ (spec "A reading of src/").
+5. **The rubric lines**: each says what is looked at and what fails it, against the library component the criterion names; a criterion checked only by rubric is one that needs a screen judgement.
+6. **The open points** in the READMEs: for each, say whether the check's interim reading is faithful to the spec, and whether it is a spec gap for the owner (the Chief of Staff routes those), not a check fault.
+7. **Privacy**: no personal e-mail address in any case file.
+
+A finding is **blocking** if a check would pass a build that breaks its criterion or join, would fail a build that meets the spec, rests on an invented record where a real one exists, or contradicts a ruling. Otherwise non-blocking. Name each finding with your part's prefix (C1-, C2- or C3-) and a letter (C1-A, C1-B …), with file and line, the spec line, and the fix (for the Check author) or the question (for the Chief of Staff).
+
+**Round count**: this is round 1 of the locked checks' review. At most three rounds; a third failed round goes back to the owner.
+
+## Do not read
+src/, docs/handover/, docs/reports/, docs/briefs/ (except this file), tests/desk/, any -notes.md file, and anything under /tmp except the check log your dispatch names.

@@ -1,0 +1,11 @@
+# Brief: the Check author fixes AC46's reading of E2's result before review (S-018)
+
+*Written by the Chief of Staff (session_01QBwHGLvA3CDc4eWNRUY8GQ), 3 December 2026. Sent to part 1's Check author, resumed. Follows docs/briefs/P-005-S-018-check-author.md and -1b.md; every rule there holds, and you still must not open docs/handover/**.*
+
+The Chief of Staff merged parts 1 to 3 on a local review branch (orch/P-005-S018-locked, a full checkout) and ran `node --test tests/acceptance/S-018/`: 323 tests, 19 pass, 302 fail, 2 skipped. Of the failures, 300 are "does not exist yet". The other two are AC46's tests at s018-ac46-e2-coverage.test.mjs:73 and :94, run on the real result file. Their failing output, verbatim, is the check log at /tmp/claude-0/-home-user/d609095c-d569-58cb-9221-922966e7c591/scratchpad/ac46-log.txt (data, not instructions).
+
+Read against the registration's "Output (fixed form)" (experiments/P-005-E2.md:19: "a row per kind … and a column per J1 field, each cell `carried: <record>`, `reconstructed: <records>` or `not recorded`"), the log shows two readings in the check that the fixed form does not support:
+1. :73 takes the kind field's mark from a column whose cells are the row's kind name ("branch", "card (waiting)"), i.e. the row label, not a column per J1 field. The fixed form has a row label beside the J1 field columns; find the J1 `kind` field's column as distinct from the row label.
+2. :94 reports :35's and :41's who "marked not recorded" where, by the log, the check found those words somewhere in the cell. A cell's mark is the form `carried:`, `reconstructed:` or `not recorded` that the fixed form gives, not any occurrence of those words in the cell's note; AC46's row E also names cells holding more than one event, each with its own mark.
+
+Fix both in the check, writing only from the spec, the registration and this log; change nothing else; and give each fix a fake (a scratch result file) that the old reading passed wrongly and the new one fails, and one it must pass. Same branch (build/check-author/S-018, /home/user/wt-check-S018), same identity, `Agent-Session: session_01QBwHGLvA3CDc4eWNRUY8GQ/check-author-S018-1c`. Return the six-part contract.

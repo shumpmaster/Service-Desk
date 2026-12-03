@@ -2,6 +2,317 @@
 
 *Recorded by the Chief of Staff (session_01QBwHGLvA3CDc4eWNRUY8GQ) as `orchestrator`. The owner's start prompt for this session: "S-018 is frozen: brief the Check author to write its locked checks, the join tests included, from the frozen spec before any building; have them reviewed". Brief: docs/briefs/P-005-S-018-critic-checks.md (on main by pull request). The checks were written in three parts by three Check author sessions and reviewed in three parts by three fresh Critics side by side, each read-only, with no access to src/, docs/handover/, docs/reports/, docs/briefs/ or tests/desk/. Each Critic's return verbatim under its heading; the latest round first. At most three rounds; a third failed round goes back to the owner. A round passes only when all three parts pass.*
 
+## Round 3, the last — FAIL in parts 1 and 2; part 3 not yet reviewed in this round (2026-12-03)
+
+*Recorder's note: two verdicts follow, each the Critic's text unchanged, at f7c16753 (parts 1 and 2's answers to round 2 merged, part 1's brief 1g included). Part 3's round 3 will be recorded under this heading when it runs. A third failed round goes to the owner with a stop card. A round 3 Critic for part 1 dispatched at 03:36Z against a4e93f8f was stopped before it returned, when a conflict between parts 1 and 2 was found (brief 1g); that run left no verdict and does not count.*
+
+Verdict: FAIL
+Outcome: Parts 1 and 2 failed the last round (C1-R; C2-AE to C2-AG blocking), so the locked checks go to the owner with a stop card.
+
+### Part 1 — at f7c16753, dispatched 2026-12-03T03:45Z
+
+**For the owner, in plain words.** Part 1 of the locked checks covers the event record (what each event shows, who wrote it, when it happened, its state and colour), the census check and the check of E2's coverage table. Round 2 left three gaps, and all three are now properly fixed:
+- the check of a run GitHub has deleted;
+- "who decided" when a decision record's second line is blank after the model update;
+- the two awkward session cases.
+
+One new gap stops part 1 from passing, and it sits where part 1 meets part 2: plain titles and outcomes. The operating model now says that a pull request's title is its plain title, its opening paragraph gives its outcome, and a review verdict file carries its own outcome line. Part 1 allows the desk to show these but never requires it, so a desk that shows "not recorded" for them passes. Part 2's check goes further and forbids them, so a desk that follows the operating model fails. The real records for both already exist: pull request #497 and the review verdict on #490. Fixing it is small: a few expected values in two case files, plus a matching change in part 2. But part 1 and part 2 have to agree on one reading first. This is round 3, the last, so this comes back to you with a stop card.
+
+Verdict: FAIL
+Outcome: Round 2's three blocking findings are fixed as a class, but AC1's check of plain titles and outcomes covers only the commit form of the operating model's "Titles, outcomes and purposes". It passes a build that shows "not recorded" for a pull request's or a verdict file's own record. Part 2's J17 check forbids those same values, so the two parts disagree (C1-R).
+
+**Round 2's findings, checked one by one**
+- **C1-K: fixed.**
+  - AC7 (s018-ac1-8-event-record.test.mjs:210-235) now takes the gone run's events from each case's own expectations (`match.kept`), not from a substring of the source. The count of `no longer kept` events must match the case.
+  - A case whose read got every object must have none.
+  - Every `no longer kept` event's state must be none of failed, stalled or waiting on you, and its word must hold none of "fail", "not recorded" or "missing".
+  - S018-J1-not-kept:191-240 expects the two commit statuses `kept` and `passed`, although their `target_url` names run 47012751568. So the first fault (failing a correct build) and the second (never testing that the run isn't shown as failed) are both closed.
+  - -not-kept-unnamed expects no such event (J1 line 413).
+- **C1-L: fixed.** Every cell J1 line 418 asks for has a case (README:109-118):
+  - empty line 2 before the uptake (failure-5, real; I checked line 2 is empty on main);
+  - empty line 2 at the uptake commit (P-005-model-3.9.md, real; line 2 is empty on main);
+  - empty line 2 after the uptake (census-round5, altered: only line 2 emptied, as `altered` says; the original `Recorded:` line matches main);
+  - `Recorded:` before the uptake (altered dor-fail-1).
+
+  Each expects the owner, `on_behalf_of` null. A build that shows every non-`Recorded:` record as By proxy after the uptake now fails -b-empty-after:2101-2112.
+- **C1-M: fixed.**
+  - S018-J16-handover-at-work is real. sessions/chief-of-staff/session_01QBwHGLTq16QWmY6X4bJYoG.jsonl on Service-Desk has a start line, five helper lines and no end line, and docs/handoff/2026-11-02-chief-of-staff-p002-2.md:3 names it as its writer. s018-j16-sessions.test.mjs:42-52 requires `ended_at` null, `handover` that path and one handover event.
+  - :54-62 requires an empty `helpers` list on S018-J16-start-end.
+  - Rubric R9 covers the screens (both at once; "What it took" says none are recorded).
+  - README:105-108 points to the right places.
+- **Non-blocking C1-N to C1-Q: settled.**
+  - C1-N is open point 15, routed to the Chief of Staff, with a sound reason why an altered (ix)(h) copy would not be faithful.
+  - C1-O: open point 6 now states Ruling A truthfully, and the J8 skip reason follows it.
+  - C1-P: AC46's ruled cells are held to their row's mark (open point 16). The check log passes all four AC46 tests on the real result.
+  - C1-Q: R7 now points at S018-J1-not-kept and rules out "not seen".
+
+**Blocking finding**
+
+- **C1-R. AC1's T11 check holds only one of the three forms AGENTS.md §4 defines, and part 1 and part 2 disagree on the other two.**
+  - **Where:**
+    - s018-ac1-8-event-record.test.mjs:56-91 (`otherT11`, `titleOk`, `outcomeOk`);
+    - README open point 17;
+    - against d2-j17-not-recorded.test.mjs:54-64 and :83-90, which run on every part-1 case in cases/j1.
+  - **What §4 says.** Service-Desk AGENTS.md:74, "Titles, outcomes and purposes (model 3.8 batch 1, L-0164)", defines three records for T11:
+    - an agent commit's subject and its `Outcome:` trailer;
+    - a pull request's title as its plain title, and as its outcome the first sentence after anything that failed or was skipped in its "What this means for you" paragraph;
+    - a verdict file's `Outcome:` line after its `Verdict:` line.
+
+    The desk took these forms by L-0062 at d4b8f1bd (docs/LEDGER.md:813, "new records may carry batch 1's forms").
+  - **What the spec says.**
+    - J1 line 266: `plain_title` and `outcome` are "<from the batch 1 record for T11>" | "not recorded".
+    - AC55 line 170: once the record exists, the place shows "the record's value".
+  - **The records.**
+    - Pull request #497, in part 1's own case S018-J1-merge-none:328-367, was opened after the uptake. It has the full batch 1 form: a plain title, a `## Purpose` section, and the outcome sentence "The merge brings this session's records of the timeline spec's last two reviews, …".
+    - reviews/490/reviewer.md on Service-Desk's main has `Verdict: PASS` on line 1 and `Outcome: Both earlier blocking findings are fixed, …` on line 2. No case holds it.
+  - **The commit form agrees across the parts.** Every part-1 commit with an `Outcome:` line also has `Agent-Session:` in its last paragraph, and every one is dated after the uptake (2 to 3 December). So part 1 (Outcome line anywhere, with `Agent-Session:` required) and part 2 (last paragraph only) give the same value on every part-1 case.
+  - **What a broken build does.** It shows `plain_title` and `outcome` "not recorded" for #497, and `outcome` "not recorded" for #490's verdict once read. It passes part 1, because `titleOk` and `outcomeOk` accept NR, and it passes part 2.
+  - **What a correct build does.** It gives #497 its title and its "The merge brings …" sentence, as §4 says. It passes part 1 but fails part 2's J17 test: J17's `outcomes()` gives NR for every event that is not a commit, so line 87 or 88 errs.
+  - **Why it blocks.** The suite passes a build that breaks J1 on a real record and fails one that meets it. Part 1's own check would pass the broken build.
+  - Part 1's laxness also cuts the other way:
+    - It accepts a pull request's title as `plain_title` on pull requests that predate batch 1 (#44, #407, #483 have no `## Purpose`), where the spec says "until it is in force no such record exists".
+    - It accepts any substring of the body as `outcome`, including the failure sentence §4 says to skip ("One check fails on this pull request …").
+  - **Fix (small; for the Check author, once the Chief of Staff fixes one reading for both parts):**
+    1. In `otherT11`, tell a pull request's batch 1 record by a mark in the record, as the commit's is told by `Outcome:`. The PR form's own new section, `## Purpose`, is the natural mark. Name the chosen mark in open point 17. With the mark: `plain_title` is the pull request's title and `outcome` is the sentence the case names. Without it: NR.
+    2. In S018-J1-merge-none, expect #497's `pull request` event with `plain_title` "P-005: the timeline spec S-018 passed its review in round 4 after failing round 3; its freeze filed for you" and `outcome` the "The merge brings …" sentence word for word.
+    3. Copy reviews/490/reviewer.md from Service-Desk's main into a review case (S018-J1-review-pr fits, with its adding commit). Expect `outcome` to be its line 2's sentence and `plain_title` NR, since §4 gives a verdict file no plain title.
+    4. Part 2's J17 `outcomes()` must give the same values, so the Chief of Staff routes the matching change to part 2's Check author. Changing part 1 alone would leave no build able to pass.
+
+**Non-blocking findings**
+- **C1-S. How a commit event is found differs between the parts.**
+  - Part 1 finds the commit by any 7 to 40 hex characters in `source` or `id`.
+  - Part 2 (d2-j17:60-61) needs the `id`'s last segment to be the full sha. Otherwise it expects `outcome` NR, where part 1 expects the trailer's sentence.
+  - So a build whose commit ids carry a short sha fails part 2 and passes part 1. J1's `<source id>` does not fix the length.
+  - Question for the Chief of Staff: part 2 should match by prefix, or the contract should fix the full sha.
+- **C1-T. Where the `Outcome:` line is read.**
+  - s018-ac1-8-event-record.test.mjs:45 reads `^Outcome:` anywhere in the message. §4 places it in the trailer paragraph, which is what part 2 reads.
+  - No case differs today. Read the last paragraph only, so that both parts read the same line.
+- **C1-U. From when T11 applies (a spec gap for the Chief of Staff).**
+  - Open point 17 reads the commit form "whatever its date". The spec (line 128) says no such record exists until it is in force, and L-0062 (d4b8f1bd) is where the desk took it. Part 2's code comment (d2-j17-not-recorded.test.mjs:12) says §4's text has been on main since cb03ee60.
+  - Every part-1 case with an `Outcome:` trailer is dated after d4b8f1bd, so part 1 decides nothing here, but S018-D2-history may.
+  - Both parts also show an agent commit without `Outcome:` as `plain_title` NR, though §4 says an agent commit's subject is its plain title. That is a faithful interim reading, but the owner or the Chief of Staff should confirm it.
+
+**Open points (step 6)**
+- **Faithful, and no fault of the checks:** 1, 2, 8, 9, 10, 13, 14, 16. 12 (one uptake form; part 3's C3-V is part 3's to align).
+- **Faithful interim readings that stay the Chief of Staff's questions:**
+  - 4 (deployment `waiting`);
+  - 5 (preview run 41310057067's approval);
+  - 6 (whether Ruling A is J8's approval);
+  - 11 (`p002` naming P-002);
+  - 15 (the two (xi) shapes seen only inside pull-request verdict files).
+- **3:** faithful. The unwritten items each list their searches.
+- **7:** faithful.
+- **17:** the commit part is faithful; the rest is C1-R, C1-T and C1-U.
+
+**Sampling and privacy**
+- **J16 handover-at-work:** the session lines (:1-6) and the handover's line 3 match Service-Desk's main.
+- **who-decided-b:** failure-5.md has a blank line 2; P-005-model-3.9.md:2 is blank.
+- **-b-empty-after:** census-round5.md:2's real `Recorded:` line matches the case's `altered` note.
+- **d4b8f1bd** dates 2026-12-01T03:11:41Z. The `Outcome:` commits ff5b590d, aeb4cfef and e99ccb10 date 2 December. 790ebc0e and 5b65a23c are later still.
+- **#497's** title, `## Purpose` and "What this means for you" paragraph are as the case holds them. reviews/490/reviewer.md:1-2 is on main.
+- **Check log** (check-log-r3.txt): 390 tests; 22 pass, 366 fail, 2 skipped. These pass on the real records: AC46 (4), AC61 (2), J1-rows (2), J11 (9), J1's case-set test, the J2 coverage test and the J8 field list. Part 1's failures I read all say "does not exist yet".
+- **Privacy:** every `email` in cases/j1, j2, j16 and ac8 is `@agents.invalid`, `redacted@invalid`, noreply@github.com, noreply@anthropic.com or the GitHub Actions bot's noreply address. None is personal.
+
+---
+
+**Six-part contract**
+1. **Changed:** nothing; I hold no write tool.
+2. **Why:** round 3, the last, of the locked-checks review of S-018, part 1 (governance/BRIEFS.toml `checks-to-critic`; brief /tmp/claude-0/-home-user/d609095c-d569-58cb-9221-922966e7c591/scratchpad/critic-brief-r3.md, "Round 3, the last").
+3. **Verified:**
+   - In /home/user/wt-review-S018-r3 (f7c16753) I read:
+     - specs/S-018.md: lines 126-149, 169-177, J1 265-272 and AGENTS.md;
+     - tests/acceptance/S-018/README.md, s018-lib.mjs, s018-ac1-8-event-record.test.mjs and s018-j16-sessions.test.mjs;
+     - checks/S-018/review-rubric.md;
+     - reviews/S-018/_critic-checks.md (round 2);
+     - d2-j17-not-recorded.test.mjs:1-110 and d2-README row 9;
+     - these cases' expectations: not-kept, who-decided-b, -b-empty-after, merge-none (#497), other-review-dirs.
+   - Searched every case for `Outcome:`, `## Purpose`, PR URLs and e-mail addresses.
+   - Checked sources in /home/user/Service-Desk's working tree: AGENTS.md:74, docs/LEDGER.md:805-813, reviews/490/reviewer.md, the decision files sampled, the session lines and the handover.
+   - Read the check log's results.
+4. **Undone:**
+   - No shell, so no `git show` at the pinned commits and no GitHub objects re-read.
+   - I did not re-sample the J1 cases rounds 1 and 2 had already sampled.
+   - Parts 2 and 3 were not reviewed, apart from J17's T11 test where it meets AC1.
+5. **Needed outside my surface:**
+   - The Chief of Staff fixes one reading of §4's pull-request and verdict-file forms for both parts. Then part 1's Check author fixes C1-R (and C1-T at will), and part 2's Check author changes J17's `outcomes()` to match.
+   - The Chief of Staff routes C1-S and C1-U.
+   - As round 3 has failed, the stop card goes to the owner.
+6. **Open questions (for the Chief of Staff):**
+   1. Is a pull request's batch 1 record told by its `## Purpose` section (or by its date against d4b8f1bd)? Is a verdict file's `Outcome:` line T11's outcome for its review event? If so, both parts must require them (C1-R).
+   2. Does T11 apply to a record from the moment it carries the form, or only from the uptake commit? And does an agent commit with no `Outcome:` still have its subject as its plain title (C1-U)?
+   3. Should J1's commit `id` carry the full sha (C1-S)?
+   4. Still open from earlier rounds: open points 4, 5, 6, 11 and 15.
+
+Files:
+- /home/user/wt-review-S018-r3/tests/acceptance/S-018/s018-ac1-8-event-record.test.mjs
+- /home/user/wt-review-S018-r3/tests/acceptance/S-018/README.md
+- /home/user/wt-review-S018-r3/tests/acceptance/S-018/cases/j1/S018-J1-merge-none.json
+- /home/user/wt-review-S018-r3/tests/acceptance/S-018/d2-j17-not-recorded.test.mjs
+- /home/user/Service-Desk/AGENTS.md
+- /home/user/Service-Desk/reviews/490/reviewer.md
+
+### Part 2 — at f7c16753, dispatched 2026-12-03T03:45Z
+
+**For the owner, in plain words.** I checked part 2 of the tests that were written before any building starts. Part 2 covers the timeline, home, addresses, "new since you looked", At work now and the "not recorded" places. This is round 3, the last one. Most of round 2's problems are fixed, and the work is careful:
+- every "not recorded" place now has a row and a named check;
+- the handover is now among the waiting kinds compared across screens;
+- event numbering is no longer too strict;
+- every sample I checked matches its real record, and no case file holds a personal e-mail address.
+
+Three problems are left. Each one either lets a wrong desk pass or fails a right one:
+- **Plain titles.** Part 2 and part 1 disagree about plain titles on pull requests. A desk that part 1 accepts would fail part 2.
+- **Milestone order.** The check that milestones are listed in the order they started cannot fail on the records it uses. A desk that just sorts milestones by their code (M4, M6, M7…) would pass.
+- **Project summary line.** The check on a project's summary line rejects "Nothing waits on you", which the spec allows. Another test in part 2 accepts those same words.
+
+Each fix is small, and none needs a decision from you except as noted under C2-AF. Because this is the last round, this verdict comes back to you with a stop card.
+
+Verdict: FAIL
+Outcome: Three checks still pass a broken build or fail a correct one: (C2-AE) part 2 forbids the pull-request plain title that part 1 and the batch 1 record allow, (C2-AF) milestone order by first record or plan order cannot fail on these records, and (C2-AG) the summary-line check rejects "Nothing waits on you".
+
+## Round 2's findings for part 2, checked one by one
+- **C2-Q (AC55's places): fixed, apart from one row.**
+  - d2-README.md:66-139 now has one row per place in spec lines 170-176. Each row names its `places` key, its case and its exact words.
+  - The places are checked on cases that hold what they describe: S018-D2-levels and S018-D2-sprint for the gauge, "No estimate yet", delivers, needs, Done when, Not milestones yet and the sprint's line and branch; S018-J1-check for Run, tokens and the CheckList row. See d2-j17-not-recorded.test.mjs:176-237.
+  - `sprint branch` and `gauge` are off the four-projects case.
+  - T26, T27 and T28 are open points with stated reasons (D2-20 to D2-22).
+  - Row 12 is the fault in C2-AG.
+- **C2-R (a handover sample for AC53): fixed.** S018-D2-session-batch1 is in `J4_CASES` (d2-ac12-13-53-56-words.test.mjs:153-166). It must give exactly one `handover` named "Start the next session", and `handover` is a required kind (:193).
+- **C2-S (order): partly fixed.**
+  - Phases are now held to the model's order (d2-ac47-numbers.test.mjs:199-202).
+  - The milestone part cannot fail on these records (C2-AF).
+- **C2-T (too strict): fixed.** An event row may be numbered inside any open phase, milestone or sprint row (:136-139). D2-17 stays a spec gap.
+- **C2-U: fixed.**
+  - A gate's line must name its phase (words test :64-67).
+  - The stop card's M6, M7, M8 come from the case's own record (:57-62).
+- **C2-V: fixed** (home test :131-134 accepts can't, cannot, unable to, and the short or full name).
+- **C2-W: mostly fixed.**
+  - `ahead` uses includes.
+  - `project line` is defined as T12's line (README row 10).
+  - `session project` (j17:381) still takes only 'P-005' or "the desk's timeline". This is non-blocking; see C2-AJ.
+- **C2-X: fixed** (d2-README:152; d2-lib.mjs:116-119).
+- **C2-Y: fixed.**
+  - j13:134 opens and asserts the about, milestone, sessions and handover sheets.
+  - j13:150 opens two answered questions from part 3's sd-2026-11-17-answered. It requires them to be done, shown with their record, and not drawn as waiting.
+- **C2-Z: fixed** (j15:99-117: each waiting run appears once in `at_work.runs` with status waiting, and its `deploy:<run id>/` entry appears once in `waiting`).
+- **C2-AA: fixed** (paging :24 opens the folds first).
+- **C2-AB: fixed** (rubric D2-1).
+- **C2-AC: fixed.**
+  - The handover card is required (j17:323).
+  - The "present" test requires the flag and the meter to be drawn (:385-386, :401).
+- **C2-AD:** still waits on part 3's d3-7. Rubric D2-16 holds it meanwhile.
+
+## Blocking findings
+
+**C2-AE. Part 2 contradicts part 1 on T11 for pull requests (plain title and outcome).**
+- **Where:**
+  - d2-j17-not-recorded.test.mjs:54-64. `outcomes` gives "not recorded" for every event that is not a commit.
+  - :83-90 then runs this over part 1's cases/j1, so a non-commit event must have `outcome` and `plain_title` "not recorded".
+- **Part 1, which reads the same J1 fields:**
+  - s018-ac1-8-event-record.test.mjs:56-90 and README.md open point 17 allow a pull request's title as its `plain_title` and a sentence of its body as its `outcome`. These are the forms of Service-Desk AGENTS.md:74, "Titles, outcomes and purposes (model 3.8 batch 1, L-0164)": "A pull request's title is its plain title …".
+- **Spec:**
+  - AC55 line 170: an event's plain title and outcome are "the batch 1 record for T11".
+  - line 169: "once the record exists, it shows the record's value".
+- **What a broken and a correct build do:**
+  - A correct build that reads AGENTS.md §4 for pull requests gives S018-J1-pull-agent's pull request (and those of -pull-owner-head, -merge-*, -rerun and others) its title as `plain_title`. Part 1 passes it; part 2 fails it with "plain_title … with no batch 1 record for T11".
+  - So one of the two parts is bound to fail a build the other accepts.
+  - On commits the two parts agree on every case. I checked all 60 S018-D2-history messages and every `Outcome:` commit in cases/j1: each has `Agent-Session:` with `Outcome:` in the last paragraph, or neither.
+- **Fix (small), for the Check author:** in that loop, check J1's `plain_title` and `outcome` only on commit events and leave other kinds to part 1. Or accept part 1's `otherT11` forms. Also correct open point D2-23, which still says part 1 holds "not recorded" everywhere; part 1 changed that in brief 1g.
+- **Question for the Chief of Staff:** whether a pull request's title is *required* as T11 (part 1 neither requires nor forbids it) is a spec gap.
+
+**C2-AF. Milestone order (C2-S as a class) cannot fail on these records.**
+- **Where:**
+  - d2-ac47-numbers.test.mjs:203-217, on S018-D2-levels and S018-D2-sprint.
+- **Why the order checks never fire:**
+  - **First-record order** is compared only between sibling milestones that both hold a dated event. S018-D2-levels' 60 commits carry no `Spec:` trailer (searched), and its P-005 commits feed all of M6 to M10 through the plan, so at most one P-005 milestone can be dated. S018-D2-sprint dates only M4. The loop at :208 therefore has at most one dated sibling, and the guard at :217 asks for only one dated milestone.
+  - **Plan order** (:212-213) equals id order. P-003's section 3 holds only M4 (Service-Desk docs/projects/P-003.md:46); P-005's runs M6, M7, M8, M9, M10 (:72-76).
+- **Spec:** line 161: "a milestone by when its work began (its first record …) … and in its plan's section 3 order where neither is recorded".
+- **What a broken and a correct build do:**
+  - A broken build that orders and numbers milestones by their model id, or by file order, passes every d2 check.
+  - A correct build also passes. The check does not separate the two.
+- **Real records:** I found none on the four mains that would separate them. Service-Desk specs give M4 (S-009, S-014) or S-001's list. Model-Lab's S-001 (M2, M4) and S-002 (M8-M10) began in id order, as far as I can tell. So an `altered` case is acceptable here, if the README says no real record exists.
+- **Fix (small to moderate):**
+  - Add an altered copy of S018-D2-levels with two of P-005's section 3 lines swapped (say M7 before M6), so plan order differs from id order. Say so in the README.
+  - Add an altered pair of `Spec:`-trailed commits whose earlier one feeds the higher id, so first-record order differs from id order.
+  - Assert that at least two sibling milestones are compared in each test.
+
+**C2-AG. The ProjectSummary check fails a correct desk (AC55 row 12).**
+- **Where:**
+  - d2-j17-not-recorded.test.mjs:141: `check(r, 'project summary', { not: [NR, 'waits on you', 'wait on you'] })` on every S018-D2-four-projects project.
+  - Through `check` (:37), a null place also fails.
+- **Spec:**
+  - AC52 line 166: until T17 exists, the line "gives only the project's phase from its status file and what waits on the owner from the waiting list".
+  - AC54 line 168: when nothing waits, "every list of what waits says the same, each project's own list included".
+  - Part 2's own home test (d2-ac9-14-16-54-home.test.mjs:95) accepts "Nothing waits on you" on the same project pages.
+- **What a broken and a correct build do:**
+  - A correct build whose summary reads "Nothing waits on you" (nothing waits, and no status file gives a phase) fails, because the string holds "waits on you".
+  - A correct build that draws no summary at all in that state (null) also fails.
+  - The check's real target, a count or "not recorded", is narrower than what it forbids.
+- **Fix (small):** forbid "not recorded" and any count (`/\b\d+ things? waits? on you/`), and accept null. README row 12 already says "no count of what waits and no NR".
+
+## Non-blocking findings
+- **C2-AH. Two stale texts.**
+  - d2-README open point D2-23 (see C2-AE).
+  - Rubric D2-16 still says no real record shows a handover waiting, but S018-D2-session-batch1 now does.
+- **C2-AI. Two places where a check can skip what it means to cover.**
+  - d2-j17-not-recorded.test.mjs:99-102 uses only 10 'load earlier' taps on 60 events, and `if (!row) continue` skips any event not drawn. With a small page size, some rows' outcome places go unchecked. Use 60 taps, as J3 does.
+  - :406 does the same for the session-batch1 list.
+- **C2-AJ.** `session project` (j17:381) is still an exact list. A build drawing "the desk's timeline (P-005)" fails. Use includes of 'P-005' or the plan's name.
+- **C2-AK.** d2-ac47-numbers.test.mjs:137-138 accepts an event drawn under an open milestone row but numbered inside its phase (2.7 under milestone 2.2). D2-17's two readings need only "inside the row that holds it". Take the nearest open row as the parent.
+
+## Open points (step 6)
+- **Faithful, and no fault of the checks:** D2-2, D2-3, D2-4, D2-5, D2-6, D2-8, D2-9, D2-11, D2-12, D2-13, D2-14, D2-18, D2-20, D2-21, D2-22. D2-4's alteration is acceptable.
+- **Faithful interim reading; a spec gap for the Chief of Staff:** D2-1 (the pipeline fields, T19, batch 2), D2-10, D2-15, D2-16, D2-17 (an unsprinted event's number), D2-19.
+- **D2-7:** resolved for handovers. Pull requests wait on d3-7.
+- **D2-23:** stale (C2-AE).
+
+## Sampling and privacy
+- **S018-D2-sprint (new):**
+  - P-003.md:46 reads "sprints: PR #465 · reached: 2026-11-22".
+  - The case's PR title, head ref `claude/card-fix-notices-p003-hitnmi` and commits by session_01QBwHGJWF4ev8Y9sdGjavWE match docs/handoff/2026-11-22-chief-of-staff-p002-60.md:1-3 and :54 ("The owner merges #465").
+  - #465's body holds no `## Purpose`, so "not recorded" for the sprint's line is right.
+- **S018-D2-levels, intake/later-work.md:** its four items (W1-W4) match the expected words.
+- **S018-D2-history:** all 60 messages read. 55 carry `Agent-Session:` + `Outcome:`. The 5 without are 336, 2277, 2438, 3459 (squash merges #497, #496, #495, #494) and 3772 (the Orchestrator run commit, which has no Outcome). This matches the case's claim.
+- **from-d3:** the case names are unchanged from part 3's. I did not re-diff them byte for byte (no shell).
+- **Privacy:** the only addresses in cases/d2 are `@agents.invalid`, `@github.com` and `@anthropic.com`. None is personal.
+- **Check log (check-log-r3.txt):**
+  - 390 tests: 22 pass, 366 fail, 2 skipped;
+  - all 366 failures say "does not exist yet".
+
+---
+
+**Six-part contract**
+1. **Changed:** nothing. I hold no write tool.
+2. **Why:** round 3, the last, of the locked-checks review of S-018, part 2 (brief critic-brief-r3.md, "Round 3, the last"; governance/BRIEFS.toml `checks-to-critic`).
+3. **Verified:**
+   - In /home/user/wt-review-S018-r3 (f7c16753) I read:
+     - specs/S-018.md lines 151-178 and 420-434;
+     - d2-README.md, d2-lib.mjs and every d2-*.test.mjs;
+     - checks/S-018/review-rubric-d2.md;
+     - part 1's s018-ac1-8-event-record.test.mjs and README open points 9-17;
+     - d3-README's `waiting-list` contract;
+     - round 2's verdicts in reviews/S-018/_critic-checks.md.
+   - Searched cases/d2 and cases/j1 for messages, `Outcome:`, `Spec:`, `## Purpose`, verdict-Outcome lines and e-mail addresses.
+   - Checked sources in the Service-Desk working tree: AGENTS.md:74, docs/projects/P-003.md and P-005.md, specs' `milestones:` lines, intake/later-work.md and the part 60 handoff. Also Model-Lab's and Personal-Org-Operating-Model's specs' `milestones:` lines.
+   - Read the check log's totals and error lines.
+4. **Undone:**
+   - No shell, so no `git show` at pinned commits and no GitHub object re-read.
+   - from-d3 not byte-compared with cases/d3-j4.
+   - Part 3's own checks not reviewed (by the brief).
+5. **Needed outside my surface:**
+   - The Check author fixes C2-AE, C2-AF and C2-AG (and C2-AH to C2-AK at will).
+   - Since this is the third failed round, the Chief of Staff takes it to the owner with a stop card.
+6. **Open questions (for the Chief of Staff):**
+   1. Is a pull request's title its plain title under T11 now (AGENTS.md §4)? If so, should parts 1 and 2 *require* it rather than allow it? (C2-AE)
+   2. May C2-AF be closed with altered cases? No real record on the four mains orders milestones differently from their ids.
+   3. Still open: D2-1, D2-16, D2-17, and C2-AD with part 3's d3-7.
+
+Files:
+- /home/user/wt-review-S018-r3/tests/acceptance/S-018/d2-j17-not-recorded.test.mjs
+- /home/user/wt-review-S018-r3/tests/acceptance/S-018/d2-ac47-numbers.test.mjs
+- /home/user/wt-review-S018-r3/tests/acceptance/S-018/d2-README.md
+- /home/user/wt-review-S018-r3/tests/acceptance/S-018/s018-ac1-8-event-record.test.mjs
+- /home/user/wt-review-S018-r3/checks/S-018/review-rubric-d2.md
+
 ## Round 2 — FAIL in all three parts (2026-12-03)
 
 *Recorder's note: three verdicts follow, each the Critic's text unchanged. Parts 1 and 2 were reviewed at 00b4abea (their answers to round 1 merged); part 3 at c08ef29d (its answers merged). The round's verdict is the first line below.*

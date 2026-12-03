@@ -1,16 +1,19 @@
-// AC12 (milestones a piece of work feeds, line 146), AC13 (an event's sheet, line 147), AC53 (the
+// AC12 (milestones a piece of work feeds, line 155), AC13 (an event's sheet, line 156), AC53 (the
 // card map's words, one name per waiting thing, line 167) and AC56 (no example shipped, no search,
-// line 178), through the adapter's "read" and "view" kinds, on real records: cases/d2 and part 1's
-// cases/j1. AC53's comparison with J4's own `kind` and `name` needs part 3's J4 output (d2-README open
-// point D2-7); here the names each place draws are compared with each other.
+// line 178), through the adapter's "read" and "view" kinds and part 3's "waiting-list" kind (J4's own
+// entries), on real records: cases/d2, cases/d2/from-d3 (part 3's J4 cases, copied unchanged) and part
+// 1's cases/j1.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadD2, part1Cases, readOf, view, has, flat, plainWords, deskWords, projectAddress, sheetAddress, NR, enc } from './d2-lib.mjs';
+import { loadD2, part1Cases, readOf, view, j4Of, waitingWorld, has, flat, plainWords, deskWords, projectAddress, sheetAddress, NR, enc } from './d2-lib.mjs';
 
 const j1 = (id) => part1Cases('j1').find((x) => x.data.case === id).data;
 
 // ---------- AC12 ----------
-test('AC12: a piece of work shows the milestones its spec header names (`Spec: S-014` -> specs/S-014.md `milestones: M4`), and "not recorded" where nothing names one', () => {
+// Its two places: the milestone's row (LevelRails: the milestone's own id after its name, in grey; the
+// row's `code`) above the piece's events, and the "Holds up …" line of a waiting row on home and in
+// Needs you (the `holds_up` words of each `waiting` entry).
+test('AC12: a commit naming `Spec: S-014` sits under the M4 milestone row, its id in grey (specs/S-014.md `milestones: M4`); the owner\'s commit naming no spec is under no milestone of a spec', () => {
   const { file, data } = loadD2('S018-D2-milestones');
   const ev = readOf(data);
   const spec = ev.filter((e) => e.kind === 'commit' && String(e.source).includes('c67094e4'));
@@ -19,8 +22,42 @@ test('AC12: a piece of work shows the milestones its spec header names (`Spec: S
   assert.deepEqual(spec[0].milestones, ['M4'], `c67094e4 (Spec: S-014): milestones ${JSON.stringify(spec[0].milestones)}`);
   assert.equal(owner.length, 1, `${file}: no commit event for 1e177576`);
   assert.equal(owner[0].milestones, NR, `1e177576 names no spec or plan line: milestones ${JSON.stringify(owner[0].milestones)}`);
-  const r = view(data, { address: sheetAddress(spec[0]) });
-  assert.ok(/M4/.test(r.text), 'the event\'s sheet does not show M4');
+  const r = view(data, { address: projectAddress(spec[0].project), do: ['open folds', ...Array(10).fill('load earlier')] });
+  const enclosing = (id) => {
+    const i = r.rows.findIndex((x) => x.event === id || x.rolled_up.includes(id));
+    if (i < 0) return undefined;
+    for (let k = i - 1; k >= 0; k -= 1) if (r.rows[k].item === 'milestone') return r.rows[k];
+    return null;
+  };
+  const m = enclosing(spec[0].id);
+  assert.ok(m !== undefined, `c67094e4's event is not drawn in the list`);
+  assert.ok(m, 'c67094e4\'s event is under no milestone row');
+  assert.ok(typeof m.code === 'string' && /(^|[^0-9A-Z])M4([^0-9A-Z]|$)/.test(m.code), `its milestone row's code is ${JSON.stringify(m && m.code)}, not M4 (LevelRails: the milestone's own id after its name in grey)`);
+  assert.ok(r.codes.includes(m.code), 'the milestone\'s id is not drawn in grey (a code)');
+  const o = enclosing(owner[0].id);
+  if (o) assert.ok(!/(^|[^0-9A-Z])M4([^0-9A-Z]|$)/.test(o.code || ''), 'the owner\'s commit, naming no spec, is drawn under M4');
+});
+
+test('AC12: on home and in Needs you, a waiting row\'s line on what it holds up names its milestones ("Holds up 3 milestones (M6, M7, M8)"), or "not recorded" (part 3\'s S018-D3-J4-sd-2026-11-17)', () => {
+  const { data } = loadD2('from-d3/S018-D3-J4-sd-2026-11-17');
+  const j4 = j4Of(data);
+  const errs = [];
+  for (const address of ['#/', '#/needs']) {
+    const r = view(data, { address });
+    for (const e of j4) {
+      const w = r.waiting.find((x) => x.id === e.id);
+      if (!w) { errs.push(`${address}: ${e.id} is not drawn`); continue; }
+      if (typeof w.holds_up !== 'string') { errs.push(`${address}: ${e.id} has no line on what it holds up`); continue; }
+      const ms = e.holds_up !== NR && Array.isArray(e.holds_up.milestones) ? e.holds_up.milestones : null;
+      if (ms && ms.length) {
+        const want = `Holds up ${ms.length} milestone${ms.length === 1 ? '' : 's'} (${ms.join(', ')})`;
+        if (!flat(w.holds_up).includes(want)) errs.push(`${address}: ${e.id}: ${JSON.stringify(w.holds_up)} does not read "${want}"`);
+      } else if (!flat(w.holds_up).includes(NR)) errs.push(`${address}: ${e.id} names no milestone in J4 (${JSON.stringify(e.holds_up)}), yet its line reads ${JSON.stringify(w.holds_up)}, not "not recorded"`);
+    }
+  }
+  const stop = j4.find((e) => e.id === 'P-005-stop-6');
+  assert.ok(stop, 'J4 does not list P-005-stop-6 at 17 November, 06:00 UTC');
+  assert.deepEqual(errs, [], errs.join('\n'));
 });
 
 // ---------- AC13 ----------
@@ -62,7 +99,7 @@ const places = (data) => {
 };
 test('AC53: no place calls a role or a spec by another name than the card map\'s (spec review, the spec writer, the test writer, the Critic, the user stand-in…), in its own words (a record\'s own title is shown as it holds it, AC55)', () => {
   const errs = [];
-  for (const data of [j1('S018-J1-review-spec'), j1('S018-J1-gate-view'), loadD2('S018-D2-waiting').data, j1('S018-J1-pull-agent')]) {
+  for (const data of [j1('S018-J1-review-spec'), j1('S018-J1-gate-view'), waitingWorld(), j1('S018-J1-pull-agent')]) {
     for (const address of places(data)) {
       const r = view(data, { address });
       const w = deskWords(r);
@@ -89,24 +126,48 @@ test('AC53: the Words sheet says the workers are AI sessions and carries strike,
   }
 });
 
-test('AC53: each thing that waits has one kind and one name, the same on home, in Needs you, on its project\'s page and in its own sheet', () => {
-  const data = loadD2('S018-D2-waiting').data;
-  const ev = readOf(data).filter((e) => e.waits_on_owner);
-  assert.ok(ev.length >= 1, 'the reader gives no waiting event for an owner question with no answer');
-  const seen = new Map();
+// One sample of each waiting kind J4 lists (spec line 167; J4 line 421), from part 3's real cases:
+// gate and readiness cards and questions (13 Nov), a stop card (17 Nov), a failure card (12 Nov), the
+// pull requests open on 3 December, two deploys awaiting review (altered there, open point d3-6), and a
+// question with no answer in Personal-Org-Operating-Model. No handover waits in any record (part 3's
+// open point d3-2), so that kind has no sample here.
+const J4_CASES = ['S018-D3-J4-sd-2026-11-13', 'S018-D3-J4-sd-2026-11-17', 'S018-D3-J4-sd-2026-11-12-failure', 'S018-D3-J4-sd-main-pulls',
+  'S018-D3-J4-deploy-waiting', 'S018-D3-J4-po-q033-open'];
+test('AC53: each thing that waits has one kind and one name, J4\'s own, on home, in Needs you, on its project\'s page, in the bell\'s sheet, on its wait sheet and its own sheet, and in the Words sheet', () => {
   const errs = [];
-  for (const address of ['#/', '#/needs', projectAddress(ev[0].project)]) {
-    const r = view(data, { address });
-    if (!r.waiting.length) errs.push(`${address}: draws nothing waiting`);
-    for (const w of r.waiting) {
-      const s = JSON.stringify([w.kind, w.name]);
-      if (seen.has(w.id) && seen.get(w.id)[1] !== s) errs.push(`${w.id}: ${s} at ${address}, ${seen.get(w.id)[1]} at ${seen.get(w.id)[0]}`);
-      if (!seen.has(w.id)) seen.set(w.id, [address, s]);
-      const sheet = view(data, { address: `${projectAddress(ev[0].project)}/s/wait/${enc(w.id)}` });
-      if (!has(sheet, w.name)) errs.push(`${w.id}: its wait sheet does not carry the name ${JSON.stringify(w.name)}`);
+  const kinds = new Set();
+  for (const name of J4_CASES) {
+    const { data } = loadD2(`from-d3/${name}`);
+    const j4 = j4Of(data);
+    for (const e of j4) kinds.add(e.kind);
+    const words = flat(view(data, { address: '#/words' }).text);
+    const drawn = {};
+    for (const p of [...new Set(j4.map((e) => e.project))]) drawn[projectAddress(p)] = view(data, { address: projectAddress(p) });
+    drawn['#/'] = view(data, { address: '#/' });
+    drawn['#/needs'] = view(data, { address: '#/needs' });
+    const bell = view(data, { address: '#/bell', device: { last_look: '2000-01-01T00:00:00Z' } });
+    for (const e of j4) {
+      const want = JSON.stringify([e.kind, e.name]);
+      for (const [address, r] of Object.entries(drawn)) {
+        if (address.startsWith('#/p/') && address !== projectAddress(e.project)) continue;
+        const w = r.waiting.filter((x) => x.id === e.id);
+        if (w.length !== 1) { errs.push(`${name} ${address}: ${e.id} drawn ${w.length} times, not once`); continue; }
+        const got = JSON.stringify([w[0].kind, w[0].name]);
+        if (got !== want) errs.push(`${name} ${address}: ${e.id} drawn as ${got}; J4 gives ${want}`);
+      }
+      for (const w of bell.waiting.filter((x) => x.id === e.id)) {
+        if (JSON.stringify([w.kind, w.name]) !== want) errs.push(`${name} #/bell: ${e.id} drawn as ${JSON.stringify([w.kind, w.name])}; J4 gives ${want}`);
+      }
+      for (const kind of ['wait', e.kind]) {
+        const sheet = view(data, { address: `${projectAddress(e.project)}/s/${enc(kind)}/${enc(e.id)}` });
+        if (sheet.not_found) errs.push(`${name}: ${e.id}'s ${kind} sheet is not found`);
+        else if (!has(sheet, e.name)) errs.push(`${name}: ${e.id}'s ${kind} sheet does not carry its name ${JSON.stringify(e.name)}`);
+      }
+      if (!words.includes(flat(e.name))) errs.push(`${name}: the Words sheet has no entry for ${JSON.stringify(e.name)}`);
     }
   }
-  assert.deepEqual(errs, [], errs.join('\n'));
+  for (const k of ['card', 'question', 'gate', 'deploy']) if (!kinds.has(k)) errs.push(`no sample of the waiting kind ${k} was listed by J4 on these records`);
+  assert.deepEqual(errs, [], errs.slice(0, 40).join('\n'));
 });
 
 // ---------- AC56 ----------
@@ -119,11 +180,18 @@ const EXAMPLES = [
   ['Where the ideas for new projects, and the facts behind them, are kept.', 9996], ['Mockup only', 3584],
   ['Other kinds of ask', 9309], ['A gate open for your ruling', 11951], ['as of 11:25 am', 9318], ['PR #212', 10412],
   ['139,766', 7894], ['Requirements are an example', 5481], ['An example: no agent records its actions yet.', 4730],
-  ['an example', 5387], ['EXAMPLE', 10412],
+  ['EXAMPLE', 10412], ['Fixing the plan numbering, part 1', 8969],
+  ['Every merge as a phone alert, or only what needs you?', 10400], ['Merge the session names into the operating model?', 10406],
+  ['Put the desk’s new version live?', 10413], ['Model-Lab’s Chief of Staff needs a fresh session', 10418],
+  ['The timeline’s spec, frozen', 10436], ['What needs you comes first, one tap from done (M8).', 10405],
+  ['Built, checked and reviewed; one check is still running.', 10412],
 ];
+// The list is a sample of the strings the mockup marks or draws as examples (d2-README open point D2-13:
+// the mockup carries no machine-readable mark on all of them); the lower-case "an example" is left out,
+// since real records hold it (part 1's cases/j1/S018-J1-ledger-rulings.json).
 test('AC56: no place drawn from real records shows any of the mockup\'s example strings, and none has a search control', () => {
   const errs = [];
-  for (const data of [loadD2('S018-D2-four-projects').data, loadD2('S018-D2-waiting').data, j1('S018-J1-session'), j1('S018-J1-gate-card')]) {
+  for (const data of [loadD2('S018-D2-four-projects').data, waitingWorld(), loadD2('from-d3/S018-D3-J4-sd-2026-11-17').data, j1('S018-J1-session'), j1('S018-J1-gate-card')]) {
     for (const address of [...places(data), '#/words']) {
       const r = view(data, { address });
       const t = flat(deskWords(r));

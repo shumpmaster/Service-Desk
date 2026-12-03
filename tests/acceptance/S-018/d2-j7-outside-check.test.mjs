@@ -7,7 +7,7 @@
 // is J7's form with that real time; each state is handed in turn, as J7's test is to cover each state.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadD2, view, readOf, projectAddress, has, flat, holdsClock, minutes, iso, instant } from './d2-lib.mjs';
+import { loadD2, view, readOf, j4Of, waitingWorld, projectAddress, has, flat, holdsClock, minutes, iso, instant } from './d2-lib.mjs';
 
 const { file, data } = loadD2('S018-D2-four-projects');
 const since = data.feed_since;
@@ -32,8 +32,24 @@ test('J7 stopped: every page shows "Stopped since <time>. The outside check has 
     assert.ok(m, `${address}: no "The outside check has not heard from the desk for <n> minutes." in: ${banner.slice(0, 200)}`);
     assert.ok([Math.floor(n), Math.round(n)].includes(Number(m[1])), `${address}: <n> is ${m[1]}, the minutes since \`since\` are ${n}`);
     assert.ok(banner.includes(STOPPED_TAIL), `${address}: the banner does not end "${STOPPED_TAIL}"`);
-    const firstWait = r.waiting.length ? t.indexOf(flat(r.waiting[0].name)) : -1;
-    if (firstWait >= 0) assert.ok(t.indexOf('Stopped since ') < firstWait, `${address}: the banner is not above what waits on the owner`);
+  }
+});
+
+test('J7 stopped, with something waiting: the banner is drawn above what waits on the owner (AC15), on home and in Needs you', () => {
+  const w = waitingWorld();
+  const j4 = j4Of(w);
+  assert.ok(j4.length >= 1, 'J4 lists nothing waiting in the waiting world');
+  const wnow = iso(instant(w.now));
+  const f = { feed: 'desk-notify', state: 'stopped', since: iso(instant(wnow) - 9 * 60000) };
+  w.projects.forEach((p) => { p.read_at = { ok: iso(instant(wnow) - 60000), failed: null }; });
+  for (const address of ['#/', '#/needs']) {
+    const r = view(w, { address, feed: f });
+    const t = flat(r.text);
+    const banner = t.indexOf('Stopped since ');
+    assert.ok(banner >= 0, `${address}: no stopped banner`);
+    const first = Math.min(...r.waiting.map((x) => t.indexOf(flat(x.name))).filter((i) => i >= 0));
+    assert.ok(Number.isFinite(first), `${address}: no waiting name found in the place's words`);
+    assert.ok(banner < first, `${address}: the banner (at ${banner}) is not above the first thing that waits (at ${first})`);
   }
 });
 
@@ -46,6 +62,7 @@ test('J7 unknown (no outside check approved): the fallback line beside the as-of
   if (i >= 0) {
     const read = c.projects[0].read_at.ok;
     assert.ok(/as of/i.test(t) && holdsClock(t, read), `"Nothing needs you" shown without the as-of time (${read} in Chicago time)`);
+    assert.ok(/\b1 min(ute)? ago\b/.test(t), '"Nothing needs you" shown without the age of the last read (it was a minute ago)');
   }
 });
 

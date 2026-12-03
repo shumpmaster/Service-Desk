@@ -64,6 +64,14 @@ test('J15, AC49: with no run and no open session, the row reads "At work now · 
   assert.equal(r.at_work.runs.length, 0);
   assert.equal(r.at_work.sessions.length, 0);
   assert.ok(flat(r.text).includes('At work now · no AI session here'), 'the row does not read "At work now · no AI session here"');
+  // it names which session was last there: with no plain name recorded (S1), by its role and the day its
+  // start line gives, in Chicago time (AC55: "the session's tag shows its role and the day it began")
+  const t = flat(r.text);
+  const day = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric' }).formatToParts(new Date(start.time));
+  const mon = day.find((x) => x.type === 'month').value;
+  const d = day.find((x) => x.type === 'day').value;
+  assert.ok(/Chief of Staff/i.test(t) && (new RegExp(`\\b${d} ${mon}`).test(t) || new RegExp(`${mon}\\w* ${d}\\b`).test(t)),
+    `the row does not name the session last there (the Chief of Staff, ${d} ${mon}): ${t.slice(0, 300)}`);
 });
 
 test('J15 awkward: the read fails -> the project\'s Can\'t read state and the pipeline "unknown", never "no AI session here"', () => {
@@ -75,9 +83,11 @@ test('J15 awkward: the read fails -> the project\'s Can\'t read state and the pi
   assert.ok(/can(no|')t read since/i.test(flat(r.text)), 'the project\'s Can\'t read state is not shown (AC16)');
 });
 
-test('J15: nothing is stored; the next read replaces it (a read with no run at work shows none of the earlier runs)', () => {
-  const later = JSON.parse(JSON.stringify(data));
-  later.projects[0].runs_active = [];
-  const r = view(later, { address: at() });
-  assert.equal(r.at_work.runs.length, 0, 'runs from an earlier read are still shown at work');
+test('J15: nothing is stored; the next read replaces it (opened with three runs at work, then a read where GitHub reports none)', () => {
+  const next = JSON.parse(JSON.stringify(data.projects));
+  next[0].runs_active = [];
+  const r = view(data, { address: at(), do: ['read'], next_reads: [next] });
+  assert.equal(r.at_work.runs.length, 0, `runs from the earlier read are still shown at work: ${JSON.stringify(r.at_work.runs.map((x) => x.workflow))}`);
+  const back = view(data, { address: at(), do: ['read'], next_reads: [JSON.parse(JSON.stringify(data.projects))] });
+  assert.equal(back.at_work.runs.length, data.projects[0].runs_active.length, 'a read reporting the runs again does not show them');
 });

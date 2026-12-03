@@ -27,9 +27,10 @@ function rowErrors(row, e) {
   return v;
 }
 
-// Opens a case's project page with every earlier page loaded, so the whole list is drawn.
+// Opens a case's project page with every fold open and every earlier page loaded, so the whole list is
+// drawn (AC11 folds phases unless opened; d2-README's "open folds" tap).
 function wholeList(c, project) {
-  return view(c, { address: projectAddress(project), do: Array(60).fill('load earlier') });
+  return view(c, { address: projectAddress(project), do: ['open folds', ...Array(60).fill('load earlier')] });
 }
 
 function checkList(file, c) {
@@ -127,10 +128,33 @@ test('J3 awkward cases: no occurred_at -> placed by recorded_at, marked "recorde
   assert.deepEqual(errs, [], `${file}:\n  ${errs.join('\n  ')}`);
 });
 
-test('AC51: a session whose commits touch no project\'s piece of work is in no project\'s list (part 1\'s S018-J16-start-end)', () => {
+// AC51 (line 165): until a session's own record names its project, it is placed in a project's list only
+// where its own commits (by their Agent-Session: trailer) touch that project's piece of work, marked
+// "reconstructed" with those commits as its support, and is otherwise in no project's list.
+test('AC51: a session whose own commit touches a piece of work is a row of that project\'s list, marked reconstructed, supported by that commit (S018-D2-at-work: f4800c27 adds questions/P-002-plan-place.md)', () => {
+  const { file, data } = loadD2('S018-D2-at-work');
+  const SID = 'session_01QBwHGJtoNqbcm5CHZ4r84S';
+  const ev = readOf(data).filter((e) => e.kind === 'session start' && (e.session !== NR && e.session.id === SID || e.id.includes(SID)));
+  assert.equal(ev.length, 1, `${file}: the reader gives ${ev.length} session start events for ${SID}`);
+  const e = ev[0];
+  assert.equal(e.reconstructed, true, `${e.id}: placed by its commits, so marked reconstructed (AC2, AC51)`);
+  assert.ok(e.supported_by.some((x) => x.includes('f4800c27')), `${e.id}: supported_by ${JSON.stringify(e.supported_by)} does not name f4800c27, the session's commit that touches P-002`);
+  const r = wholeList(data, e.project);
+  const row = r.rows.find((x) => x.item === 'session start' && (x.event === e.id));
+  assert.ok(row, `${e.id}: not a row of ${e.project}'s list`);
+  assert.ok(row.marks.includes('reconstructed'), `${e.id}: its row lacks the "reconstructed" mark`);
+});
+
+test('AC51: a session whose commits touch no piece of work (only its own session lines) has no start in any project\'s list (part 1\'s S018-J16-start-end)', () => {
   const c = part1Cases('j16').find((x) => x.data.case === 'S018-J16-start-end');
   assert.ok(c, 'part 1\'s case S018-J16-start-end is missing');
-  const r = view(c.data, { address: projectAddress(c.data.projects[0].project), do: Array(10).fill('load earlier') });
-  const items = r.rows.filter((x) => ['session start', 'handover'].includes(x.item) && !x.marks.includes('reconstructed'));
-  assert.deepEqual(items.map((x) => x.title), [], 'AC51: until the batch 1 record for T32 exists, a session is placed in a project only where its own commits touch that project\'s piece of work, marked "reconstructed"; otherwise it is in no project\'s list');
+  const sid = 'session_01QBwHGNazv3PGnrNErBEZfX';
+  const ev = readOf(c.data);
+  const starts = ev.filter((e) => e.kind === 'session start' && ((e.session !== NR && e.session.id === sid) || e.id.includes(sid))).map((e) => e.id);
+  assert.equal(starts.length, 1, `the reader gives ${starts.length} session start events for ${sid}`);
+  for (const p of [...new Set(ev.map((e) => e.project))]) {
+    const r = wholeList(c.data, p);
+    const items = r.rows.filter((x) => x.item === 'session start' && starts.includes(x.event));
+    assert.deepEqual(items.map((x) => x.event), [], `${p}: the session ${sid}, whose only commit (bd690d09) touches its own lines, is in the list`);
+  }
 });

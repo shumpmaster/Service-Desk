@@ -5,7 +5,8 @@
 // button reads again now, and `offered`, the button the sheet offers for the target. Real-on-real
 // (cases/d3-j6b): Service-Desk, and the event of commit 04b722ec, an Orchestrator run's commit whose
 // `Agent-Session:` trailer names the headless run gha-43445775558-1. J6's third awkward case, a run past 30
-// days unapproved, has no record on any of the four projects and no case (d3-README.md, open point d3-15).
+// days unapproved, has no real record on the four projects; its case is an altered copy in cases/d3-j6
+// (S018-D3-J6-approve-past-30-days, d3-README.md open point d3-15).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCases, runD3, sameProject } from './d3-lib.mjs';

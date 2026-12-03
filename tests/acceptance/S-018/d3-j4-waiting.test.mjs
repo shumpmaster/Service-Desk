@@ -33,7 +33,7 @@ for (const { file, data } of cases) {
         else if (show(e[f]) !== show(w)) errs.push(`${e.id}: ${f} ${show(e[f])} is not ${show(w)} — ${x.why}`);
       }
       if (x.due_choice && !x.due_choice.some((t) => instant(t) === instant(e.due_at))) errs.push(`${e.id}: due_at ${e.due_at} is none of ${x.due_choice} — ${x.why}`);
-      if (x.holds_up_phase && !(e.holds_up !== NR && e.holds_up.phase)) errs.push(`${e.id}: holds_up ${show(e.holds_up)} names no phase — ${x.why}`);
+      if (x.holds_up_phase && !(e.holds_up !== NR && e.holds_up && (typeof x.holds_up_phase === 'string' ? e.holds_up.phase === x.holds_up_phase : e.holds_up.phase))) errs.push(`${e.id}: holds_up ${show(e.holds_up)} does not name the phase ${typeof x.holds_up_phase === 'string' ? x.holds_up_phase : ''} — ${x.why}`);
     }
     // one entry per (project, id): "an id is unique within its project"
     const seen = new Set();
@@ -154,6 +154,9 @@ test('AC20: every core screen not yet replaced lists the same waiting steps as t
     for (const e of r.waiting) if (e.kind === 'deploy' || e.kind === 'handover') held.add(e.kind);
     const core = r.views && r.views.core;
     if (!core || typeof core !== 'object' || Array.isArray(core)) { errs.push(`${file}: result.views.core is not { "<core screen>": [ { project, id } ] } (d3-README.md)`); continue; }
+    // Waiting (docs/PROJECT.md:116, M3G) is a core screen that lists waiting steps and stays until M10 (spec line 13):
+    // it must be among them (round 2's C3-Z).
+    if (!Array.isArray(core.Waiting)) errs.push(`${file}: result.views.core has no "Waiting", the core screen that lists every card waiting on the owner (docs/PROJECT.md:116; AC20)`);
     const want = [...r.waiting].sort((a, b) => a.order - b.order).map((e) => `${e.project}|${e.id}`);
     for (const [screen, rows] of Object.entries(core)) {
       const got = (rows || []).map((x) => `${x.project}|${x.id}`);

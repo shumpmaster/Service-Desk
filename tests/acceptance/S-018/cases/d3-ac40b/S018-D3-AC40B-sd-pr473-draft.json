@@ -1,0 +1,385 @@
+{
+ "case": "S018-D3-AC40B-sd-pr473-draft",
+ "kind": "wait-count",
+ "window": {
+  "start": "2026-11-16T00:00:00Z",
+  "end": "2026-12-03T02:00:00Z"
+ },
+ "clones": {
+  "shumpmaster/Service-Desk": "Service-Desk"
+ },
+ "mains": {
+  "shumpmaster/Service-Desk": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+ },
+ "github": {
+  "shumpmaster/Service-Desk": {
+   "pulls": [
+    {
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/pulls/473",
+     "id": 5474170493,
+     "node_id": "PR_kwDOU1zG7s8AAAABRkk2fQ",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/pull/473",
+     "diff_url": "https://github.com/shumpmaster/Service-Desk/pull/473.diff",
+     "patch_url": "https://github.com/shumpmaster/Service-Desk/pull/473.patch",
+     "issue_url": "https://api.github.com/repos/shumpmaster/Service-Desk/issues/473",
+     "commits_url": "https://api.github.com/repos/shumpmaster/Service-Desk/pulls/473/commits",
+     "review_comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/pulls/473/comments",
+     "review_comment_url": "https://api.github.com/repos/shumpmaster/Service-Desk/pulls/comments{/number}",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/issues/473/comments",
+     "statuses_url": "https://api.github.com/repos/shumpmaster/Service-Desk/statuses/a2a0ca3e0f52d701142c82a091c62e37709d8728",
+     "number": 473,
+     "state": "open",
+     "locked": false,
+     "title": "P-003: the weekly V6 count ready for reuse, its first weekly run, and handoff part 65",
+     "user": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "body": "## What this means for you\nNothing failed, but two things ran late: Monday's weekly safety proof ran almost twelve hours late and passed, and the Orchestrator's half-hourly timer ran only twice in a day. This makes the card fix's weekly count fit to run every week, as the launch review asked, and records its first weekly run: no decision card has come due since the fix went live, so there are no misses to report. The week's line in the value-check record follows in a second pull request once this one is merged, because that record must change on its own. Merging is yours, with a merge commit. Nothing here is irreversible.\n\nMilestone: none (a records-and-tooling follow-through of P-003's V6 count, after Launch)\n\n## Context\n- The launch review left the count's watched code too narrow (N3, open question 3) and its script unfit for weekly reuse (N5) (source: reviews/S-009/reviewer.md)\n- The spec runs the rule with the code at each commit, M4's before its merge, and watches the rule's code in src/lib/ (source: specs/S-014.md, J6)\n- intake/** is the Chief of Staff's lane and docs/handover/** the Builder's (source: governance/SURFACES.md)\n- The rewritten count gives the same 39 rows as the past-records run, field for field (source: intake/v6/2026-11-22-past-records.json; reviews/473/reviewer.md, evidence 1)\n- The fix went live at the end of the production deploy, 2026-11-23T15:14:17Z (source: docs/handoff/2026-11-23-chief-of-staff-p002-64.md)\n- A value-check line lands in a pull request changing only that file (source: specs/S-001.md, J25)\n- The Reviewer's verdict on this change is PASS, with negative controls (source: reviews/473/reviewer.md)\n\n## Why\nPart 64's \"Next, in order\" puts the two fixes before the first weekly count, then the weekly count from the week of 23 November, each run recorded and each miss reported the same week (docs/handoff/2026-11-23-chief-of-staff-p002-64.md, items 2 and 3), carrying the plan's \"Each week from the day M4 is live, the Chief of Staff counts V6\" (docs/projects/P-003.md, section 6). Your instruction for this session: run the follow-through on your own, log the reading in a handoff, and end with a start prompt for the next session.\n\n## Tasks\n- [x] The count watches src/lib/ and the two record readers (N3)\n- [x] The count runs each commit's code, M4's before its merge, takes late raise times and any item prefix (N5)\n- [x] The operating notes say the same, and the answered-card wording is corrected (N3, N5)\n- [x] The first weekly V6 count run and its output saved\n- [x] The Reviewer's verdict recorded (added: asked for, though R0)\n- [x] The session's handoff, part 65, with the next session's start prompt (added: the session's end)\n- [ ] The week-1 line in intake/value-checks.jsonl (not done: J25 lands it in a pull request changing only that file, opened once this is merged)\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+     "labels": [],
+     "milestone": null,
+     "active_lock_reason": null,
+     "created_at": "2026-11-24T14:33:33Z",
+     "updated_at": "2026-11-24T14:34:10Z",
+     "closed_at": null,
+     "merged_at": null,
+     "merge_commit_sha": "08f4434a7891ac9b3ad9376ea917900bfa0efbaa",
+     "assignee": null,
+     "assignees": [],
+     "requested_reviewers": [],
+     "requested_teams": [],
+     "head": {
+      "label": "shumpmaster:claude/chief-of-staff-p003-followthrough-1k2be5",
+      "ref": "claude/chief-of-staff-p003-followthrough-1k2be5",
+      "sha": "a2a0ca3e0f52d701142c82a091c62e37709d8728",
+      "user": {
+       "login": "shumpmaster",
+       "id": 221758738,
+       "node_id": "U_kgDODTfFEg",
+       "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+       "gravatar_id": "",
+       "url": "https://api.github.com/users/shumpmaster",
+       "html_url": "https://github.com/shumpmaster",
+       "followers_url": "https://api.github.com/users/shumpmaster/followers",
+       "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+       "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+       "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+       "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+       "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+       "repos_url": "https://api.github.com/users/shumpmaster/repos",
+       "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+       "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+       "type": "User",
+       "user_view_type": "public",
+       "site_admin": false
+      }
+     },
+     "base": {
+      "label": "shumpmaster:main",
+      "ref": "main",
+      "sha": "7c55211f8bf79bced69c32249d9c196da4a31a3b",
+      "user": {
+       "login": "shumpmaster",
+       "id": 221758738,
+       "node_id": "U_kgDODTfFEg",
+       "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+       "gravatar_id": "",
+       "url": "https://api.github.com/users/shumpmaster",
+       "html_url": "https://github.com/shumpmaster",
+       "followers_url": "https://api.github.com/users/shumpmaster/followers",
+       "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+       "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+       "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+       "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+       "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+       "repos_url": "https://api.github.com/users/shumpmaster/repos",
+       "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+       "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+       "type": "User",
+       "user_view_type": "public",
+       "site_admin": false
+      }
+     },
+     "author_association": "OWNER",
+     "auto_merge": null,
+     "draft": false,
+     "merged": false,
+     "mergeable": null,
+     "rebaseable": null,
+     "mergeable_state": "unknown",
+     "merged_by": null,
+     "comments": 0,
+     "review_comments": 0,
+     "maintainer_can_modify": false,
+     "commits": 9,
+     "additions": 771,
+     "deletions": 47,
+     "changed_files": 8
+    },
+    {
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/pulls/498",
+     "id": 5618032137,
+     "node_id": "PR_kwDOU1zG7s8AAAABTtxeCQ",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/pull/498",
+     "diff_url": "https://github.com/shumpmaster/Service-Desk/pull/498.diff",
+     "patch_url": "https://github.com/shumpmaster/Service-Desk/pull/498.patch",
+     "issue_url": "https://api.github.com/repos/shumpmaster/Service-Desk/issues/498",
+     "commits_url": "https://api.github.com/repos/shumpmaster/Service-Desk/pulls/498/commits",
+     "review_comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/pulls/498/comments",
+     "review_comment_url": "https://api.github.com/repos/shumpmaster/Service-Desk/pulls/comments{/number}",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/issues/498/comments",
+     "statuses_url": "https://api.github.com/repos/shumpmaster/Service-Desk/statuses/5b65a23cebbfc74a2864b36654bdb4edb89ea797",
+     "number": 498,
+     "state": "open",
+     "locked": false,
+     "title": "P-005: the answered question on freezing the timeline spec tidied away",
+     "user": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "body": "## What this means for you\nNothing failed. This only removes the question file on freezing the timeline spec, which you already answered, so the desk no longer counts it as waiting on you. Your answers stay, word for word, in the decision record. Nothing here is irreversible.\n\nMilestone: M6, M7\n\n## Context\n- none beyond the ruling quoted in Why\n\n## Why\nThe owner answered the freeze question: \"Freeze it (Recommended)\", \"Accept (Recommended)\" and \"All as drafted (Recommended)\" (decisions/questions/P-005-s018-freeze.md, merged in #497). An answered question's leftover file is deleted in a pull request of its own (AGENTS.md §5); the owner's start prompt for this session said: \"Check what I merged (pull request #497), and delete the leftover question file.\"\n\n## Tasks\n- [x] The answered question file deleted\n\n## Purpose\nThis pull request tidies away one answered question.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+     "labels": [],
+     "milestone": null,
+     "active_lock_reason": null,
+     "created_at": "2026-12-03T01:34:56Z",
+     "updated_at": "2026-12-03T01:34:56Z",
+     "closed_at": null,
+     "merged_at": null,
+     "merge_commit_sha": "e9ac38f4e3a13484fe14d65c8d945a7de78069fb",
+     "assignee": null,
+     "assignees": [],
+     "requested_reviewers": [],
+     "requested_teams": [],
+     "head": {
+      "label": "shumpmaster:claude/chief-of-staff-p005-po2bma",
+      "ref": "claude/chief-of-staff-p005-po2bma",
+      "sha": "5b65a23cebbfc74a2864b36654bdb4edb89ea797",
+      "user": {
+       "login": "shumpmaster",
+       "id": 221758738,
+       "node_id": "U_kgDODTfFEg",
+       "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+       "gravatar_id": "",
+       "url": "https://api.github.com/users/shumpmaster",
+       "html_url": "https://github.com/shumpmaster",
+       "followers_url": "https://api.github.com/users/shumpmaster/followers",
+       "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+       "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+       "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+       "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+       "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+       "repos_url": "https://api.github.com/users/shumpmaster/repos",
+       "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+       "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+       "type": "User",
+       "user_view_type": "public",
+       "site_admin": false
+      }
+     },
+     "base": {
+      "label": "shumpmaster:main",
+      "ref": "main",
+      "sha": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+      "user": {
+       "login": "shumpmaster",
+       "id": 221758738,
+       "node_id": "U_kgDODTfFEg",
+       "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+       "gravatar_id": "",
+       "url": "https://api.github.com/users/shumpmaster",
+       "html_url": "https://github.com/shumpmaster",
+       "followers_url": "https://api.github.com/users/shumpmaster/followers",
+       "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+       "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+       "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+       "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+       "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+       "repos_url": "https://api.github.com/users/shumpmaster/repos",
+       "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+       "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+       "type": "User",
+       "user_view_type": "public",
+       "site_admin": false
+      }
+     },
+     "author_association": "OWNER",
+     "auto_merge": null,
+     "draft": true,
+     "merged": false,
+     "mergeable": true,
+     "rebaseable": true,
+     "mergeable_state": "unstable",
+     "merged_by": null,
+     "comments": 0,
+     "review_comments": 0,
+     "maintainer_can_modify": false,
+     "commits": 1,
+     "additions": 0,
+     "deletions": 36,
+     "changed_files": 1
+    }
+   ],
+   "pull_events": {
+    "473": [
+     {
+      "id": 37141097535,
+      "node_id": "REFE_lADOU1zG7s8AAAABiHJvn88AAAAIpcgsPw",
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/issues/events/37141097535",
+      "actor": {
+       "login": "shumpmaster",
+       "id": 221758738,
+       "node_id": "U_kgDODTfFEg",
+       "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+       "gravatar_id": "",
+       "url": "https://api.github.com/users/shumpmaster",
+       "html_url": "https://github.com/shumpmaster",
+       "followers_url": "https://api.github.com/users/shumpmaster/followers",
+       "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+       "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+       "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+       "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+       "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+       "repos_url": "https://api.github.com/users/shumpmaster/repos",
+       "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+       "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+       "type": "User",
+       "user_view_type": "public",
+       "site_admin": false
+      },
+      "event": "referenced",
+      "commit_id": "5f0856814c631b46af09fc1a04e3121117feaf4b",
+      "commit_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/5f0856814c631b46af09fc1a04e3121117feaf4b",
+      "created_at": "2026-11-24T14:34:10Z",
+      "performed_via_github_app": null
+     },
+     {
+      "event": "convert_to_draft",
+      "created_at": "2026-11-26T12:00:00Z",
+      "actor": {
+       "login": "orchestrator-sample"
+      }
+     },
+     {
+      "event": "ready_for_review",
+      "created_at": "2026-11-27T12:00:00Z",
+      "actor": {
+       "login": "orchestrator-sample"
+      }
+     }
+    ],
+    "498": []
+   },
+   "runs": [],
+   "approvals": {}
+  }
+ },
+ "about": "Pull request #473 altered to go back to draft on 26 November 12:00Z and return to ready on 27 November 12:00Z, open at the window's end; and #498 altered to be a draft its whole life.",
+ "spec": [
+  "AC40 line 224-236",
+  "J4 line 421 (the id rule)",
+  "\"Who decided\" lines 130-137"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "clone": "full history of shumpmaster/Service-Desk, main at ffbefc49",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/pulls/473 and /issues/473/events, read 2026-12-03, then altered as `altered` says",
+   "read": "2026-12-03"
+  }
+ ],
+ "expect_waits": [
+  {
+   "id": "pr:473",
+   "kind": "pull request",
+   "project": "shumpmaster/Service-Desk",
+   "start": [
+    "2026-11-24T14:33:33Z"
+   ],
+   "end": [
+    "2026-11-26T12:00:00Z"
+   ],
+   "actor": "owner",
+   "start_record": [
+    "#473",
+    "/pull/473",
+    "pulls/473"
+   ],
+   "end_record": [
+    "#473",
+    "/pull/473",
+    "pulls/473"
+   ],
+   "why": "AC40: the first spell, from created_at (opened not as a draft) to its going back to draft"
+  },
+  {
+   "id": "pr:473",
+   "kind": "pull request",
+   "project": "shumpmaster/Service-Desk",
+   "start": [
+    "2026-11-27T12:00:00Z"
+   ],
+   "end": "still open",
+   "so_far_hours": 134.0,
+   "actor": "owner",
+   "start_record": [
+    "#473",
+    "/pull/473",
+    "pulls/473"
+   ],
+   "why": "AC40: the second spell, its own wait with the same id, from `ready_for_review` to the window's end (\"still open\"); the day in draft is no wait"
+  }
+ ],
+ "expect_if_listed": [],
+ "expect_absent": [
+  "pr:498"
+ ],
+ "expect_unknown_offset": 0,
+ "require_listed": [
+  {
+   "number": 473,
+   "spells": 2
+  }
+ ],
+ "altered": [
+  "#473's issue events: a `convert_to_draft` at 2026-11-26T12:00:00Z and a `ready_for_review` at 2026-11-27T12:00:00Z added (no real pull request of the four repositories went to draft and back inside a window with a real merge-needing pull request; Model-Lab #51 is the real one, d3-7)",
+  "#498: `draft` set to true, and no `ready_for_review` event: a draft its whole life (it was opened ready, 3 December 01:34:56Z)"
+ ]
+}

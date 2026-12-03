@@ -1622,7 +1622,7 @@
    "deployment_statuses": {}
   }
  },
- "about": "Service-Desk, 16 November to 3 December 2026 02:00 UTC: the s012 question and stop card 6 (`Proxy:` answers), the questions filed by the Orchestrator's merges #480 and #483, the two S-018 questions answered with `Recorded:` lines after the desk took model 3.9 at d4b8f1bd (1 December 03:11:41Z), and the workflows-plan ruling, asked with no question file. First run: no uptake record named, so \"Who decided\" (a) applies. Pull request #473 (P-003, opened 24 November 14:33:33Z, open at the window's end) is handed too: counted, still open, if the desk's own list holds it while open (round 1's C3-D).",
+ "about": "Service-Desk, 16 November to 3 December 2026 02:00 UTC, one run (round 2's C3-V): main at ffbefc49 holds the uptake d4b8f1bd (L-0062 naming model S-042 with the version file at 3.9.0, one commit), so \"Who decided\" (b) applies from it: the s012 question and stop card 6 end with `Proxy:` lines committed before it (the owner's), the S-018 questions with `Recorded:` lines after it (the owner's), the questions filed by the Orchestrator's merges #480 and #483, the workflows-plan ruling asked with no question file, and pull request #473, opened 24 November, open at the window's end: required, still open.",
  "spec": [
   "AC40 line 224-236",
   "J4 line 421 (the id rule)",
@@ -1812,6 +1812,23 @@
    "timed": false,
    "reason_has": "no question file",
    "why": "AC40: decisions/questions/P-005-workflows-plan.md (339f2c98, 29 November 18:49:50Z) says \"Question: none filed\"; no questions/P-005-workflows-plan.md was ever in any commit of any branch: \"asked only in a session; no question file\", listed untimed, out of the medians"
+  },
+  {
+   "id": "pr:473",
+   "kind": "pull request",
+   "project": "shumpmaster/Service-Desk",
+   "start": [
+    "2026-11-24T14:33:33Z"
+   ],
+   "end": "still open",
+   "so_far_hours": 203.440833,
+   "actor": "owner",
+   "start_record": [
+    "#473",
+    "/pull/473",
+    "pulls/473"
+   ],
+   "why": "AC40 (round 2's C3-W): #473 waits on the owner's merge on these records (J4 requires pr:473 on the same main, S018-D3-J4-sd-main-pulls); opened not as a draft at 14:33:33Z, open at the window's end, so \"still open\" at its wait so far"
   }
  ],
  "expect_if_listed": [
@@ -1861,6 +1878,11 @@
   }
  ],
  "expect_absent": [],
- "becomes_proxy": [],
- "expect_unknown_offset": 0
+ "expect_unknown_offset": 0,
+ "require_listed": [
+  {
+   "number": 473,
+   "spells": 1
+  }
+ ]
 }

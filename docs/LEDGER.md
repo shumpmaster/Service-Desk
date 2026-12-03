@@ -758,3 +758,17 @@ supersedes: []
 amends: [S-017]
 decided_by: owner (decisions/P-005/stop-9.md, "criteria-wrong (Recommended)", with "Each project's own ways (Recommended)": a new spec superseding the current one, rounds reset, not a strike; S-018 is that spec, written from the census specs/S-018-census.md (revision 6), not yet reviewed. S-017 failed plan review rounds 1, 2 and 3, reviews/S-017/; Triage, triage/P-005-S-017-round3.md on main)
 proposed_by: orchestrator (session_01QBwHGHq66eAqwctpxeN1mK; the session's model: claude-opus-5-5)
+
+## L-0067 — S-018 frozen
+date: 2026-12-03
+type: ruling
+supersedes: []
+spec: S-018
+scope: project
+expires: never
+asked: S-018 (the desk's timeline, M6 to M8) passed its plan review in round 4 (reviews/S-018/plan.md; rounds 1 and 3 FAIL, 2 PASS, kept as _plan-review-round1.md to -round3.md), with the owner's answers to its open questions 22 to 27 written in (decisions/questions/P-005-s018-open.md) and the experiment registrations E1 and E2 re-pointed to it. Freeze it as reviewed? Filed first as questions/P-005-s018-freeze.md (Service-Desk #497), then put in the session with the scenario card (version 5).
+decision: S-018 is frozen at draft 5 (frozen_at: 2026-12-03; the Definer's c9357591), changing no criterion. Before the freezing commit, the repository's freeze checks were cleared with no change of meaning (f09fcedd): the census moved to specs/_S-018-census.md so the id S-018 names one file, three facts gained their evidence, and one bullet stopped reading as a criterion. J1 (xx)(e)'s summary rounds stand as written: 45 of the 48 the owner was shown are drawn, and S-019's build pass at 08fead0 makes no event. Open questions 6, 7, 8, 9 and 11 are settled as drafted. Next: the locked checks (the join tests among them), written from the frozen spec before any building.
+licenses_next: the Check author's locked checks for S-018, then the build of M6
+decided_by: owner ("Freeze it (Recommended)"; "Accept (Recommended)"; "All as drafted (Recommended)"; 3 December 2026, in session session_01QBwHGKTEFs33uZUc51nZ5x; decisions/questions/P-005-s018-freeze.md, in Service-Desk #497)
+proposed_by: orchestrator (session_01QBwHGKTEFs33uZUc51nZ5x; the session's model: claude-opus-5-5)
+reversibility: reversible

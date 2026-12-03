@@ -34,6 +34,7 @@
 | L-0049 | From now until the timeline work (P-005) reaches its first design mockup, or the owner ends it, the Chief of Staff acts as the owner's … | 2026-11-12 | never |
 | L-0050 | governance/standards/sources.md gains four lines: a vendor's changelog on its own site counts as one of its documentation pages for how its product behaves; where a … | 2026-11-12 | never |
 | L-0063 | This entry widens S-015's areas, for the commits of build/builder/P-005-E2, to the one result file the check flags, and the branch merges as it is. … | 2026-11-30 | never |
+| L-0067 | S-018 is frozen at draft 5 (frozen_at: 2026-12-03; the Definer's c9357591), changing no criterion. Before the freezing commit, the repository's freeze checks were cleared with … | 2026-12-03 | never |
 
 ## Kills
 None.

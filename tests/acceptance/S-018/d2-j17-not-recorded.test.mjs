@@ -173,7 +173,10 @@ test('J17, AC55, AC52 (T12, T17, T18, T34, A1-A4, T2, S3): a project with no pla
     try { ps = place(r, 'phase series'); } catch (e) { errs.push(`${p}: ${e.message}`); }
     if (ps !== undefined && ps !== null && !flat(ps).includes('No phases yet')) errs.push(`${p}: place "phase series" draws ${JSON.stringify(ps)}, neither nothing nor "No phases yet"`);
     check(r, 'project line', NR, errs, p);
-    check(r, 'project name', { anyOf: [short, p] }, errs, p);
+    // `<repo>` or `<owner>/<repo>` (spec line 170; README row 11), whichever name the desk records (C2-AR)
+    let nm;
+    try { nm = place(r, 'project name'); } catch (e) { errs.push(`${p}: ${e.message}`); }
+    if (nm !== undefined && !(typeof nm === 'string' && (flat(nm) === short || new RegExp(`^[^/\\s]+/${short.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`).test(flat(nm))))) errs.push(`${p}: place "project name" draws ${JSON.stringify(nm)}, not "${short}" or "<owner>/${short}"`);
     // Nothing waits in these projects: the summary is "Nothing waits on you" or draws nothing; never
     // "not recorded" and never a count of what waits (AC52; C2-AG).
     let sum;

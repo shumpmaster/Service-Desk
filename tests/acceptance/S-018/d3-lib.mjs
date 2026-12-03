@@ -5,6 +5,7 @@
 // same adapter, tests/desk/S-018/adapter.mjs, run the same way, on new case kinds that d3-README.md
 // fixes. Part 1's s018-lib.mjs is used unchanged; this file only adds to it.
 import { spawnSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -24,10 +25,12 @@ const cache = new Map();
 // Runs one case through the adapter, as part 1's runCase does, with two additions: the network is refused
 // (d3-trap.mjs), and any attempt fails the case (AC21, AC38); `shiftMs` runs it at another clock time
 // (AC40). Throws NotYet while the adapter is absent.
-export function runD3(caseData, { shiftMs = 0, root = ROOT, adapter = ADAPTER } = {}) {
+export function runD3(caseData, { shiftMs = 0, root = ROOT, adapter = ADAPTER, fresh = false } = {}) {
   const body = JSON.stringify(caseData);
-  const key = `${root}|${adapter}|${shiftMs}|${body.length}|${body.slice(0, 200)}|${body.slice(-200)}`;
-  if (cache.has(key)) return cache.get(key);
+  // The whole body is hashed, so two different cases never share a cached result; `fresh` reruns the
+  // adapter even for the same body (a second run on the same records, round 1's C3-L).
+  const key = `${root}|${adapter}|${shiftMs}|${crypto.createHash('sha256').update(body).digest('hex')}`;
+  if (!fresh && cache.has(key)) return cache.get(key);
   const abs = path.isAbsolute(adapter) ? adapter : path.join(root, adapter);
   if (!fs.existsSync(abs)) {
     throw new NotYet(`does not exist yet: the S-018 adapter ${adapter} is not there yet (README, "The adapter contract"; d3-README.md)`);
@@ -37,7 +40,10 @@ export function runD3(caseData, { shiftMs = 0, root = ROOT, adapter = ADAPTER } 
   const of = path.join(dir, 'out.json');
   const nl = path.join(dir, 'net.log');
   fs.writeFileSync(cf, body);
-  const env = { ...process.env, S018_D3_NETLOG: nl, S018_D3_CLOCK_SHIFT_MS: String(shiftMs) };
+  const dead = 'http://127.0.0.1:9';
+  const env = { ...process.env, S018_D3_NETLOG: nl, S018_D3_CLOCK_SHIFT_MS: String(shiftMs),
+    HTTPS_PROXY: dead, HTTP_PROXY: dead, ALL_PROXY: dead, https_proxy: dead, http_proxy: dead, all_proxy: dead, NO_PROXY: '', no_proxy: '',
+    GIT_ALLOW_PROTOCOL: 'file', GIT_TERMINAL_PROMPT: '0' };
   const p = spawnSync(process.execPath, ['--import', TRAP, abs, cf, of], { cwd: root, env, encoding: 'utf8', timeout: 300000, maxBuffer: 1 << 26 });
   const diag = `exit ${p.status}${p.signal ? ' signal ' + p.signal : ''}${p.error ? ' ' + p.error.message : ''}\n${(p.stderr || '').slice(-1500)}`;
   const net = fs.existsSync(nl) ? fs.readFileSync(nl, 'utf8').trim() : '';
@@ -48,7 +54,7 @@ export function runD3(caseData, { shiftMs = 0, root = ROOT, adapter = ADAPTER } 
   try { out = JSON.parse(fs.readFileSync(of, 'utf8')); } catch (e) { throw new Error(`case ${caseData.case}: output is not JSON: ${e.message}`); }
   if (!out || out.case !== caseData.case) throw new Error(`case ${caseData.case}: output's "case" is ${JSON.stringify(out && out.case)}`);
   if (!out.result || typeof out.result !== 'object') throw new Error(`case ${caseData.case}: output has no "result" object`);
-  cache.set(key, out.result);
+  if (!fresh) cache.set(key, out.result);
   return out.result;
 }
 
@@ -124,12 +130,30 @@ export function byRankKeys(a, b) {
   return a.project < b.project ? -1 : a.project > b.project ? 1 : 0;
 }
 
-export function waitingOf(caseData) {
-  const r = runD3(caseData);
+export function waitingOf(caseData, opts = {}) {
+  const r = runD3(caseData, opts);
   if (!Array.isArray(r.waiting)) throw new Error(`case ${caseData.case}: result.waiting is not a list (J4: "One list")`);
   const errs = r.waiting.flatMap((e, i) => entryFormErrors(e).map((m) => `waiting[${i}] (${e && e.id}): ${m}`));
   if (errs.length) throw new Error(`case ${caseData.case}: entries out of J4's form (line 421):\n  ${errs.slice(0, 40).join('\n  ')}`);
   return r;
+}
+// AC40 "checks every field" (line 236; round 1's C3-K): a wait's `start.record` and `end.record` must name the
+// record its time comes from. A case gives, per wait, the forms that record may take (`start_record`,
+// `end_record`: a path with its short sha, a pull request's number, a deployment's id); the record must hold one.
+export function recordErrors(w, x) {
+  const v = [];
+  const has = (rec, alts) => typeof rec === 'string' && alts.some((a) => rec.toLowerCase().includes(String(a).toLowerCase()));
+  if (!x.start_record) v.push(`${x.id}: the case gives no start_record (case fault)`);
+  else if (w.start && !has(w.start.record, x.start_record)) v.push(`${x.id}: start.record ${JSON.stringify(w.start.record)} names none of ${x.start_record.join(', ')}`);
+  if (x.end_record && w.end && w.end !== 'still open' && !has(w.end.record, x.end_record)) v.push(`${x.id}: end.record ${JSON.stringify(w.end.record)} names none of ${x.end_record.join(', ')}`);
+  return v;
+}
+
+// J4 `holds_up` compared as a value: the phase, and the milestones as a set.
+export function holdsUpEqual(got, want) {
+  if (want === NR || got === NR) return got === want;
+  if (!got || typeof got !== 'object' || !Array.isArray(got.milestones)) return false;
+  return (got.phase ?? null) === (want.phase ?? null) && JSON.stringify([...got.milestones].sort()) === JSON.stringify([...want.milestones].sort());
 }
 export function sameProject(a, b) {
   return a === b || String(a).split('/').pop() === String(b).split('/').pop();
@@ -189,4 +213,65 @@ export function unseen() {
     if (!Array.isArray(r[f])) throw new Error(`case ${c.data.case}: result.${f} is not a list (d3-README.md, kind unseen-count)`);
   }
   return r;
+}
+
+// ---- AC40's pull-request rule by the desk's own list (round 1's C3-D) ----
+// AC40 (line 229): "A pull request that needs the owner is one that the desk's card-making code would have put on
+// its waiting list (J4) at any moment while it was open, judged on the records as they stood at that moment".
+// The rule the code uses is in src/ (open point d3-7), so the check asks the code itself: `prSpells` gives a
+// pull request's spells from GitHub's objects, `prMoments` the moments tried in each, and `projectAt` the
+// project's records as they stood at a moment (main's files at the last first-parent commit at or before it,
+// and each pull request as it then stood), for the adapter's `waiting-list` kind.
+export function prSpells(pr, events) {
+  const evs = (events || []).filter((e) => ['ready_for_review', 'convert_to_draft', 'merged', 'closed', 'reopened'].includes(e.event))
+    .map((e) => ({ e: e.event, t: instant(e.created_at) })).sort((a, b) => a.t - b.t);
+  const firstDraftEv = evs.find((x) => x.e === 'ready_for_review' || x.e === 'convert_to_draft');
+  let draft = firstDraftEv ? firstDraftEv.e === 'ready_for_review' : !!pr.draft;
+  const spells = [];
+  let cur = draft ? null : { start: instant(pr.created_at), events: [] };
+  for (const x of evs) {
+    if (x.e === 'ready_for_review' && !cur) cur = { start: x.t, events: [] };
+    else if ((x.e === 'convert_to_draft' || x.e === 'merged' || x.e === 'closed') && cur) { cur.end = x.t; spells.push(cur); cur = null; }
+    else if (cur) cur.events.push(x.t);
+  }
+  if (cur) { cur.end = null; spells.push(cur); }
+  return spells;
+}
+export function prMoments(spell, windowEnd) {
+  const end = spell.end === null ? instant(windowEnd) : spell.end;
+  const ms = new Set([spell.start, ...spell.events.filter((t) => t > spell.start && t < end), end - 1000, Math.floor((spell.start + end) / 2)]);
+  return [...ms].filter((t) => t >= spell.start && t < end).sort((a, b) => a - b);
+}
+const DIRS = ['queue', 'questions', 'decisions', 'dispatch-log', 'specs', 'docs/projects', 'docs/gates', 'sessions'];
+const AT = new Map();
+export function projectAt(cloneDir, repo, tip, t, gh) {
+  const iso = new Date(t).toISOString().replace('.000Z', 'Z');
+  const git = (args, input) => {
+    const r = spawnSync('git', ['-C', cloneDir, ...args], { encoding: 'utf8', input, maxBuffer: 1 << 28 });
+    if (r.status !== 0) throw new Error(`git ${args.join(' ')} in ${cloneDir}: ${r.stderr}`);
+    return r.stdout;
+  };
+  const main = git(['rev-list', '--first-parent', '-1', `--before=${iso}`, tip]).trim();
+  if (!main) throw new Error(`${repo}: no main-line commit at or before ${iso}`);
+  let files = AT.get(`${cloneDir}|${main}`);
+  if (!files) {
+    const names = git(['ls-tree', '-r', '--name-only', main, '--', ...DIRS]).split('\n').filter((f) => f && f !== 'specs/S-001.md');
+    files = {};
+    for (const f of names) files[f] = git(['show', `${main}:${f}`]);
+    AT.set(`${cloneDir}|${main}`, files);
+  }
+  const pulls = [];
+  const pull_events = {};
+  for (const pr of gh.pulls || []) {
+    if (instant(pr.created_at) > t) continue;
+    const evs = ((gh.pull_events || {})[String(pr.number)] || []).filter((e) => instant(e.created_at) <= t);
+    const sp = prSpells(pr, (gh.pull_events || {})[String(pr.number)]);
+    const inSpell = sp.some((s) => s.start <= t && (s.end === null || t < s.end));
+    const merged = pr.merged_at && instant(pr.merged_at) <= t;
+    const closed = pr.closed_at && instant(pr.closed_at) <= t;
+    pulls.push({ ...pr, state: closed || merged ? 'closed' : 'open', draft: !inSpell && !(closed || merged), merged: !!merged,
+      merged_at: merged ? pr.merged_at : null, closed_at: closed ? pr.closed_at : null, updated_at: iso });
+    pull_events[String(pr.number)] = evs;
+  }
+  return { project: repo, main, files, commits: [], branches: [], branch_commits: {}, pulls, pull_commits: {}, reviews: {}, runs: [], approvals: {}, statuses: {}, deployments: [], deployment_statuses: {}, not_got: ['commits (the list is asked only which pull requests it holds)'], pull_events };
 }

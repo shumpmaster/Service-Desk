@@ -831,7 +831,15 @@
     "2026-10-07T21:04:30Z"
    ],
    "actor": "owner",
-   "why": "AC40: a deploy waits from the deployment's review request (deployment 6920800485 to `preview`, its `waiting` status at 21:01:31Z; the job queued 21:01:30Z) to the review's approval (the status `queued` at 21:04:27Z; the job started 21:04:29Z); the approval is shumpmaster's, the owner's; `deploy:<run id>/<run attempt>`"
+   "why": "AC40: a deploy waits from the deployment's review request (deployment 6920800485 to `preview`, its `waiting` status at 21:01:31Z; the job queued 21:01:30Z) to the review's approval (the status `queued` at 21:04:27Z; the job started 21:04:29Z); the approval is shumpmaster's, the owner's; `deploy:<run id>/<run attempt>`",
+   "start_record": [
+    "6920800485",
+    "37686411421"
+   ],
+   "end_record": [
+    "6920800485",
+    "37686411421"
+   ]
   },
   {
    "id": "deploy:37686411421/2",
@@ -847,7 +855,15 @@
     "2026-10-07T21:18:56Z"
    ],
    "actor": "owner",
-   "why": "AC40 and J4: a re-run raises the attempt and is a new wait: deployment 6921141774, `waiting` 21:18:47Z, `queued` 21:18:54Z"
+   "why": "AC40 and J4: a re-run raises the attempt and is a new wait: deployment 6921141774, `waiting` 21:18:47Z, `queued` 21:18:54Z",
+   "start_record": [
+    "6921141774",
+    "37686411421"
+   ],
+   "end_record": [
+    "6921141774",
+    "37686411421"
+   ]
   }
  ],
  "expect_if_listed": [],

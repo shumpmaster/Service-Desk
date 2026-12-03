@@ -19,14 +19,19 @@ const WORDS = ['not recorded', 'reconstructed', 'no longer kept', 'from a kept c
   'on plan', 'plan adjusted', 'rethinking', 'ended', "can't say yet", 'process fault', 'steps waived', 'new since you looked',
   'first look', 'record writer|who wrote', 'as of|as-of', 'last look'];
 
+// Whole words only (round 1's C3-M): "late" is not found in "later", "ended" not in "recommended", "export" not
+// in "exported".
+const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const has = (t, x) => new RegExp(`(^|[^a-z0-9'])${esc(x)}($|[^a-z0-9'])`).test(t);
+
 test('AC45: the operating notes name every state, mark and word the desk shows', () => {
   const t = notes();
-  const missing = WORDS.filter((w) => !w.split('|').some((x) => t.includes(x)));
+  const missing = WORDS.filter((w) => !w.split('|').some((x) => has(t, x)));
   assert.deepEqual(missing, [], 'words the operating notes never mention');
 });
 test('AC45: the notes say how to run the wait count, the unseen count and the export, how to add a connected project, and how to roll back (redeploy the previous production deployment, then revert the merge)', () => {
   const t = notes();
   const need = [['wait count', 'ac40'], ['unseen count', 'ac41'], ['export', 'hand check', 'ac42'], ['connected project'], ['redeploy'], ['revert']];
-  const missing = need.filter((alts) => !alts.some((a) => t.includes(a))).map((a) => a[0]);
+  const missing = need.filter((alts) => !alts.some((a) => has(t, a))).map((a) => a[0]);
   assert.deepEqual(missing, []);
 });

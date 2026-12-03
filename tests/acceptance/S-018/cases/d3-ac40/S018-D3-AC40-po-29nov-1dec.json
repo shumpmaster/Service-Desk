@@ -733,7 +733,19 @@
    ],
    "end": "2026-11-30T16:35:23Z",
    "actor": "owner",
-   "why": "AC40, J4's question rule in a project with no answer records: Q-033 waits to the main-line commit holding reviews/S-041/_owner-answer-q033.md (8e459fd, 16:35:23Z); it was filed in #65 and reached main by #66 (open point d3-9: either pull request's created_at)"
+   "why": "AC40, J4's question rule in a project with no answer records: Q-033 waits to the main-line commit holding reviews/S-041/_owner-answer-q033.md (8e459fd, 16:35:23Z); it was filed in #65 and reached main by #66 (open point d3-9: either pull request's created_at)",
+   "start_record": [
+    "#65",
+    "/pull/65",
+    "pulls/65",
+    "#66",
+    "/pull/66",
+    "pulls/66"
+   ],
+   "end_record": [
+    "reviews/S-041/_owner-answer-q033.md",
+    "8e459fd"
+   ]
   },
   {
    "id": "question:Q-035-approve-s042",
@@ -744,7 +756,16 @@
    ],
    "end": "2026-11-30T23:34:36Z",
    "actor": "owner",
-   "why": "AC40: Q-035, filed in #68 (20:59:09Z), to f04aec9 holding reviews/S-042/_owner-answer-q035.md (23:34:36Z)"
+   "why": "AC40: Q-035, filed in #68 (20:59:09Z), to f04aec9 holding reviews/S-042/_owner-answer-q035.md (23:34:36Z)",
+   "start_record": [
+    "#68",
+    "/pull/68",
+    "pulls/68"
+   ],
+   "end_record": [
+    "reviews/S-042/_owner-answer-q035.md",
+    "f04aec9"
+   ]
   }
  ],
  "expect_absent": []

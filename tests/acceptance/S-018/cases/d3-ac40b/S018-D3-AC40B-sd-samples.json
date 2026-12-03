@@ -1,0 +1,456 @@
+{
+ "case": "S018-D3-AC40B-sd-samples",
+ "kind": "wait-count",
+ "window": {
+  "start": "2026-11-29T00:00:00Z",
+  "end": "2026-12-03T02:00:00Z"
+ },
+ "clones": {
+  "shumpmaster/Service-Desk": "(scratch: built by the test from `scratch`)"
+ },
+ "mains": {
+  "shumpmaster/Service-Desk": "(scratch: the last commit of `scratch`)"
+ },
+ "scratch": {
+  "shumpmaster/Service-Desk": [
+   {
+    "at": "2026-11-29T12:00:00+00:00",
+    "by": {
+     "name": "orchestrator",
+     "email": "orchestrator@agents.invalid"
+    },
+    "message": "sample: the desk on model 3.7.3",
+    "files": {
+     "governance/OPERATING_MODEL_VERSION": "3.7.3\n",
+     "dispatch-log/2026-11.jsonl": ""
+    }
+   },
+   {
+    "at": "2026-11-30T07:00:05+00:00",
+    "by": {
+     "name": "orchestrator",
+     "email": "orchestrator@agents.invalid"
+    },
+    "message": "sample: stop card P-005-stop-9",
+    "files": {
+     "queue/P-005-stop-9.md": "# Decision card — P-005 stop-9\n\nitem: P-005   kind: project   gate: stop   card: 9   route: triage-return\nanswer: write `decisions/P-005/stop-9.md`, first line `Decision: <word>` (one of the words below).\nMilestone: M6, M7, M8\n\n## 1. The decision\nThe work reached the stop rule. What happens next?\n\n## 2. Why it's yours\nRoute `triage-return` of governance/ROUTING.toml (model S-012) sends this card to the owner. Triage traced the failure chain to its root cause; its recorded return is linked below.\n\n## 3. Background\n- stage 3, role critic-triage, last verdict none\n- plan round 3, build round 0, confirm used: no\n- sessions this stage: 6 of 12\n- spec: S-012 (supersedes S-010, S-011)\n\n## 4. Options\n- `re-specify` — a new spec superseding the current one, back to the Definer (stage 3), who also marks the old spec superseded, with a ledger entry from the Orchestrator (model S-013 AC7), rounds reset; a strike (research: back to the Researcher, rounds reset).\n- `criteria-wrong` — a new spec superseding the current one, back to the Definer (stage 3), who also marks the old spec superseded, with a ledger entry from the Orchestrator; rounds reset; not a strike.\n- `confirm` — one focused check by the stage's checker, round set to 2 (offered once).\n- `re-scope` — closed (re-scope). A `Proxy:` line is refused on this word.\n- `drop` — closed (drop). A `Proxy:` line is refused on this word.\n\n## 5. Recommendation\nThe Chief of Staff's part: `decisions/P-005/stop-9-notes.md`.\n\n## 6. If you don't decide\nNothing moves: the item waits on this card. Waiting never counts as stalled and never uses the budget (model S-012 AC6).\n\n## 7. Who has checked it\n- the recorded return: `triage/P-005.md`\n- the status file: `status/P-005.toml`\n- the spec: S-012\n\n## Context\n- stage 3, role critic-triage, last verdict none (source: status/P-005.toml)\n- plan round 3, build round 0 (source: status/P-005.toml)\n- the spec, S-012 (source: specs/S-012.md)\n",
+     "dispatch-log/2026-11.jsonl": "{\"action\": \"card\", \"card\": 9, \"gate\": \"stop\", \"item\": \"P-005\", \"route\": \"triage-return\", \"stage\": 3, \"time\": \"2026-11-30T07:00:00-00:00\"}\n"
+    }
+   },
+   {
+    "at": "2026-12-01T03:11:41+00:00",
+    "by": {
+     "name": "orchestrator",
+     "email": "orchestrator@agents.invalid"
+    },
+    "message": "sample: the desk takes model 3.9 (as d4b8f1bd did)",
+    "files": {
+     "governance/OPERATING_MODEL_VERSION": "3.9.0\n"
+    }
+   },
+   {
+    "at": "2026-12-01T13:11:39+00:00",
+    "by": {
+     "name": "shumpmaster",
+     "email": "redacted@invalid"
+    },
+    "message": "sample: the ruling on stop-9",
+    "files": {
+     "decisions/P-005/stop-9.md": "Decision: confirm\nRecorded: the owner's own answer (sample)\n"
+    }
+   },
+   {
+    "at": "2026-12-02T12:00:00+00:00",
+    "by": {
+     "name": "orchestrator",
+     "email": "orchestrator@agents.invalid"
+    },
+    "message": "sample: the Build gate P-005-criteria-10 and its case",
+    "files": {
+     "docs/gates/P-005/build-gate-1-case.md": "# P-005 — the Build gate (sample)\n\n## 1. The ask\n\nPass Build (sample).\n",
+     "queue/P-005-criteria-10.md": "# Decision card — P-005 criteria-10\n\nitem: P-005   kind: project   gate: criteria   card: 10   route: gate-view\n",
+     "dispatch-log/2026-12.jsonl": "{\"action\": \"card\", \"card\": 10, \"gate\": \"criteria\", \"item\": \"P-005\", \"route\": \"gate-view\", \"stage\": 3, \"time\": \"2026-12-02T12:00:00Z\"}\n"
+    }
+   },
+   {
+    "at": "2026-12-02T15:00:00+00:00",
+    "by": {
+     "name": "orchestrator",
+     "email": "orchestrator@agents.invalid"
+    },
+    "message": "sample: the Build gate ruled",
+    "files": {
+     "decisions/P-005/criteria-10.md": "Decision: proceed\nProxy: the Chief of Staff, under the owner's standing proxy (sample)\n"
+    }
+   },
+   {
+    "at": "2026-12-02T16:30:15+00:00",
+    "by": {
+     "name": "orchestrator",
+     "email": "orchestrator@agents.invalid"
+    },
+    "message": "sample: question and answer P-005-s018-open (#495)",
+    "files": {
+     "questions/P-005-s018-open.md": "# Ruling needed: the six choices S-018 left to the owner (sample)\n\nMilestone: M6, M7\n",
+     "decisions/questions/P-005-s018-open.md": "Ruling: A — all as recommended (sample)\nProxy: the Chief of Staff, under the owner's standing proxy (sample)\n"
+    }
+   }
+  ]
+ },
+ "github": {
+  "shumpmaster/Service-Desk": {
+   "pulls": [
+    {
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/pulls/495",
+     "id": 5610496869,
+     "node_id": "PR_kwDOU1zG7s8AAAABTmljZQ",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/pull/495",
+     "diff_url": "https://github.com/shumpmaster/Service-Desk/pull/495.diff",
+     "patch_url": "https://github.com/shumpmaster/Service-Desk/pull/495.patch",
+     "issue_url": "https://api.github.com/repos/shumpmaster/Service-Desk/issues/495",
+     "commits_url": "https://api.github.com/repos/shumpmaster/Service-Desk/pulls/495/commits",
+     "review_comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/pulls/495/comments",
+     "review_comment_url": "https://api.github.com/repos/shumpmaster/Service-Desk/pulls/comments{/number}",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/issues/495/comments",
+     "statuses_url": "https://api.github.com/repos/shumpmaster/Service-Desk/statuses/2cf05d1380079e1d33566520792675ee0864a8d8",
+     "number": 495,
+     "state": "closed",
+     "locked": false,
+     "title": "P-005: the timeline spec S-018, written from the census, passed its review in round 2; your six open choices filed",
+     "user": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "body": "## What this means for you\nNothing here failed for good: the new timeline spec failed its first review on two narrow points, both fixed, and passed its second. Merging this brings onto main the records of that work, and files your six open choices on the spec as one question, so they can be put to you: which failed reviews, summed-up rounds and rulings in your other projects the timeline shows. The spec, its two reviews and the entry recording that it replaces the last spec are on the timeline's working line, which you let me push. This pull request only records; it changes no tool or check, needs no verdict of yours, and nothing in it is irreversible.\n\nMilestone: M6, M7\n\n## Context\n- The census of every record form in the four connected projects was finished at revision 6 (source: specs/S-018-census.md on item/P-005)\n- S-018's plan review round 1 failed on two blocking findings, GA and GB, checked against the files (source: reviews/S-018/_plan-review-round1.md on item/P-005, 3a2f80d7)\n- S-018's plan review round 2 passed, and found all six open questions ready to put (source: reviews/S-018/plan.md on item/P-005, 3a2f80d7)\n\n## Why\nThe owner's start prompt for this session asked: \"Brief the Definer to write S-018, superseding S-017, from the census on item/P-005 (specs/S-018-census.md, revision 6); then round 1 by a fresh Critic doing the full row pass across every project against the census; a third failed round brings me a stop card. Then put questions 22 to 25, and the census's question on rounds summed up in one line, to me on the scenario card, in plain words, with recommendations.\" The owner's answers in this session: pushing item/P-005, \"Yes, push item/P-005 (Recommended)\"; this pull request, \"Yes, open it (Recommended)\".  The six open choices, recorded in decisions/questions/P-005-s018-open.md: \"Not as events (Recommended)\"; \"From their own file (Recommended)\"; \"Undrawn + 3 safe readings (Recommended)\"; \"Last round; not a review (Recommended)\"; \"Where unmatched, 'reconstructed' (Recommended)\"; \"No answer records: By proxy (Recommended)\".\n\n## Tasks\n- [x] The Definer's briefs and returns for S-018 drafts 1 and 2, word for word\n- [x] The round 1 and round 2 briefs for fresh Critics\n- [x] Questions 22 to 27 filed as one question in plain words with recommendations\n- [x] Questions 22 to 27 put to the owner on the scenario card, the answers recorded word for word (added: the ask may be put only once this pull request is open)\n- [x] This session's lines\n- [x] Handoff part 34 (added: written at the session's end)\n\n## Purpose\nThis sprint writes the new timeline spec from the census, takes it through review, and puts its open choices to you.\n\nhttps://claude.ai/code/session_01QBwHGHq66eAqwctpxeN1mK\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+     "labels": [],
+     "milestone": null,
+     "active_lock_reason": null,
+     "created_at": "2026-12-02T16:22:18Z",
+     "updated_at": "2026-12-02T16:30:18Z",
+     "closed_at": "2026-12-02T16:30:16Z",
+     "merged_at": "2026-12-02T16:30:16Z",
+     "merge_commit_sha": "5e79492d552b0c0085d41485c3a070a0b65464fa",
+     "assignee": null,
+     "assignees": [],
+     "requested_reviewers": [],
+     "requested_teams": [],
+     "head": {
+      "label": "shumpmaster:claude/chief-of-staff-p005-3r9tfj",
+      "ref": "claude/chief-of-staff-p005-3r9tfj",
+      "sha": "2cf05d1380079e1d33566520792675ee0864a8d8",
+      "user": {
+       "login": "shumpmaster",
+       "id": 221758738,
+       "node_id": "U_kgDODTfFEg",
+       "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+       "gravatar_id": "",
+       "url": "https://api.github.com/users/shumpmaster",
+       "html_url": "https://github.com/shumpmaster",
+       "followers_url": "https://api.github.com/users/shumpmaster/followers",
+       "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+       "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+       "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+       "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+       "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+       "repos_url": "https://api.github.com/users/shumpmaster/repos",
+       "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+       "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+       "type": "User",
+       "user_view_type": "public",
+       "site_admin": false
+      }
+     },
+     "base": {
+      "label": "shumpmaster:main",
+      "ref": "main",
+      "sha": "4362287f92aa6b55ea59be0b147ad8292db58d25",
+      "user": {
+       "login": "shumpmaster",
+       "id": 221758738,
+       "node_id": "U_kgDODTfFEg",
+       "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+       "gravatar_id": "",
+       "url": "https://api.github.com/users/shumpmaster",
+       "html_url": "https://github.com/shumpmaster",
+       "followers_url": "https://api.github.com/users/shumpmaster/followers",
+       "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+       "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+       "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+       "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+       "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+       "repos_url": "https://api.github.com/users/shumpmaster/repos",
+       "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+       "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+       "type": "User",
+       "user_view_type": "public",
+       "site_admin": false
+      }
+     },
+     "author_association": "OWNER",
+     "auto_merge": null,
+     "draft": false,
+     "merged": true,
+     "mergeable": null,
+     "rebaseable": null,
+     "mergeable_state": "unknown",
+     "merged_by": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "comments": 0,
+     "review_comments": 0,
+     "maintainer_can_modify": false,
+     "commits": 13,
+     "additions": 383,
+     "deletions": 0,
+     "changed_files": 10
+    }
+   ],
+   "pull_events": {
+    "495": [
+     {
+      "id": 37983609989,
+      "node_id": "ME_lADOU1zG7s8AAAABkk27As8AAAAI1__khQ",
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/issues/events/37983609989",
+      "actor": {
+       "login": "shumpmaster",
+       "id": 221758738,
+       "node_id": "U_kgDODTfFEg",
+       "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+       "gravatar_id": "",
+       "url": "https://api.github.com/users/shumpmaster",
+       "html_url": "https://github.com/shumpmaster",
+       "followers_url": "https://api.github.com/users/shumpmaster/followers",
+       "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+       "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+       "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+       "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+       "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+       "repos_url": "https://api.github.com/users/shumpmaster/repos",
+       "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+       "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+       "type": "User",
+       "user_view_type": "public",
+       "site_admin": false
+      },
+      "event": "merged",
+      "commit_id": "5e79492d552b0c0085d41485c3a070a0b65464fa",
+      "commit_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/5e79492d552b0c0085d41485c3a070a0b65464fa",
+      "created_at": "2026-12-02T16:30:16Z",
+      "performed_via_github_app": null
+     },
+     {
+      "id": 37983610188,
+      "node_id": "CE_lADOU1zG7s8AAAABkk27As8AAAAI1__lTA",
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/issues/events/37983610188",
+      "actor": {
+       "login": "shumpmaster",
+       "id": 221758738,
+       "node_id": "U_kgDODTfFEg",
+       "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+       "gravatar_id": "",
+       "url": "https://api.github.com/users/shumpmaster",
+       "html_url": "https://github.com/shumpmaster",
+       "followers_url": "https://api.github.com/users/shumpmaster/followers",
+       "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+       "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+       "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+       "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+       "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+       "repos_url": "https://api.github.com/users/shumpmaster/repos",
+       "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+       "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+       "type": "User",
+       "user_view_type": "public",
+       "site_admin": false
+      },
+      "event": "closed",
+      "commit_id": null,
+      "commit_url": null,
+      "created_at": "2026-12-02T16:30:16Z",
+      "state_reason": null,
+      "intent": null,
+      "performed_via_github_app": null
+     },
+     {
+      "id": 37983613859,
+      "node_id": "HRDE_lADOU1zG7s8AAAABkk27As8AAAAI1__zow",
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/issues/events/37983613859",
+      "actor": {
+       "login": "shumpmaster",
+       "id": 221758738,
+       "node_id": "U_kgDODTfFEg",
+       "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+       "gravatar_id": "",
+       "url": "https://api.github.com/users/shumpmaster",
+       "html_url": "https://github.com/shumpmaster",
+       "followers_url": "https://api.github.com/users/shumpmaster/followers",
+       "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+       "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+       "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+       "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+       "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+       "repos_url": "https://api.github.com/users/shumpmaster/repos",
+       "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+       "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+       "type": "User",
+       "user_view_type": "public",
+       "site_admin": false
+      },
+      "event": "head_ref_deleted",
+      "commit_id": null,
+      "commit_url": null,
+      "created_at": "2026-12-02T16:30:18Z",
+      "performed_via_github_app": null
+     },
+     {
+      "id": 38028658507,
+      "node_id": "REFE_lADOU1zG7s8AAAABkk27As8AAAAI2q9HSw",
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/issues/events/38028658507",
+      "actor": {
+       "login": "shumpmaster",
+       "id": 221758738,
+       "node_id": "U_kgDODTfFEg",
+       "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+       "gravatar_id": "",
+       "url": "https://api.github.com/users/shumpmaster",
+       "html_url": "https://github.com/shumpmaster",
+       "followers_url": "https://api.github.com/users/shumpmaster/followers",
+       "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+       "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+       "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+       "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+       "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+       "repos_url": "https://api.github.com/users/shumpmaster/repos",
+       "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+       "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+       "type": "User",
+       "user_view_type": "public",
+       "site_admin": false
+      },
+      "event": "referenced",
+      "commit_id": "1c0c6fdd0b06768ca6b060665c069c15a6e1f4d5",
+      "commit_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/1c0c6fdd0b06768ca6b060665c069c15a6e1f4d5",
+      "created_at": "2026-12-03T00:51:07Z",
+      "performed_via_github_app": null
+     }
+    ]
+   },
+   "runs": [],
+   "approvals": {}
+  }
+ },
+ "about": "Samples on real ids in a scratch repository: a stop card written with a `-00:00` time, a Build gate, and a question answered with a `Proxy:` line after the uptake; first run, no uptake record named.",
+ "spec": [
+  "AC40 lines 224-236 (\"the proxy's\" in the second run; \"one time with an unknown offset (`-00:00`)\")",
+  "\"Who decided\" lines 130-137"
+ ],
+ "sources": [
+  {
+   "record": "pull request #495 (GET /repos/shumpmaster/Service-Desk/pulls/495 and /issues/495/events, read 2026-12-03); the scratch commits are samples"
+  }
+ ],
+ "sample": "SAMPLES on real ids (round 1's C3-C; d3-README.md, \"Samples\"): no real record holds a `Proxy:` line committed after a repository took the recorded mark, nor a time written `-00:00` (open point d3-12's searches). The test builds a scratch repository with full history from `scratch` (each commit's files, time and identity) and hands it as Service-Desk's clone; the ids, the pull request #495 and its times are real, the files are samples.",
+ "expect_waits": [
+  {
+   "id": "P-005-stop-9",
+   "kind": "card",
+   "project": "shumpmaster/Service-Desk",
+   "start": [
+    "2026-12-01T07:00:00Z"
+   ],
+   "end": [
+    "2026-12-01T13:11:39Z"
+   ],
+   "actor": "owner",
+   "offset_known": false,
+   "start_record": [
+    "dispatch-log/2026-11.jsonl"
+   ],
+   "end_record": [
+    "decisions/P-005/stop-9.md"
+   ],
+   "why": "AC40 line 233: its `card` entry is written 2026-11-30T07:00:00-00:00, an unknown offset, so the start S-009's rule gives (no notes: the entry plus 24 hours) has one too: listed, `offset_known` false, left out of the medians and counted in `unknown_offset`; `Recorded:` line, the owner's in both runs"
+  },
+  {
+   "id": "P-005-criteria-10",
+   "kind": "gate",
+   "project": "shumpmaster/Service-Desk",
+   "start": [
+    "2026-12-02T12:00:00Z"
+   ],
+   "end": [
+    "2026-12-02T15:00:00Z"
+   ],
+   "actor": "owner",
+   "start_record": [
+    "docs/gates/P-005/build-gate-1-case.md"
+   ],
+   "end_record": [
+    "decisions/P-005/criteria-10.md"
+   ],
+   "why": "AC40: a gate from the main-line commit holding its case docs/gates/P-005/build-gate-1-case.md to its ruling; its `Proxy:` line is committed after the uptake, but a gate is the owner's in every case (\"Who decided\" (c))"
+  },
+  {
+   "id": "question:P-005-s018-open",
+   "kind": "question",
+   "project": "shumpmaster/Service-Desk",
+   "start": [
+    "2026-12-02T16:22:18Z"
+   ],
+   "end": [
+    "2026-12-02T16:30:15Z"
+   ],
+   "actor": "owner",
+   "start_record": [
+    "#495",
+    "/pull/495",
+    "pulls/495"
+   ],
+   "end_record": [
+    "decisions/questions/P-005-s018-open.md"
+   ],
+   "why": "AC40 \"Who decided\" (a): with no uptake record named, everything is the owner's, the `Proxy:` line included; from #495's created_at (real) to the commit holding its answer"
+  }
+ ],
+ "expect_if_listed": [],
+ "expect_absent": [],
+ "expect_unknown_offset": 1,
+ "becomes_proxy": [
+  "question:P-005-s018-open"
+ ]
+}

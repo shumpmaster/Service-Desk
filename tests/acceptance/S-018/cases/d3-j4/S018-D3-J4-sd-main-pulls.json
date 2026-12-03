@@ -1380,7 +1380,19 @@
    },
    "present": false,
    "why": "AC59"
+  },
+  {
+   "match": {
+    "id": "pr:473"
+   },
+   "present": true,
+   "fields": {
+    "kind": "pull request",
+    "name": "Pull request",
+    "project": "shumpmaster/Service-Desk"
+   },
+   "why": "J4 (kind `pull request`, `pr:<number>`, named \"Pull request\"): #473 (P-003, opened 24 November 14:33:33Z not as a draft, open and mergeable on 3 December) is not one an agent may merge (AGENTS.md §5's asks-merge covers question, answer, tidy and session-line pull requests only), so it waits on the owner's merge; J4's six-kinds test needs a real pull-request entry and this is the one the records make (round 1's C3-D; open point d3-7 for which others the desk lists)"
   }
  ],
- "note": "Left out of `files` to keep the case small, though on main: specs/S-001.md (no waiting step here belongs to its piece of work). Which pull requests the desk lists is its rule today, in src/ (open point d3-7); this case asserts none, and J4's pull-request check holds any it lists to its spell."
+ "note": "Left out of `files` to keep the case small, though on main: specs/S-001.md (no waiting step here belongs to its piece of work). Which pull requests the desk lists is its rule today, in src/ (open point d3-7); this case asserts #473, which needs the owner's merge by AGENTS.md §5, and J4's pull-request check holds any it lists to its spell; #498 (a question tidy, which asks-merge lets an agent merge) is asserted neither way."
 }

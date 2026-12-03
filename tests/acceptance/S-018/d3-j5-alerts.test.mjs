@@ -3,7 +3,7 @@
 // (line 187) and AC25 (line 189). The adapter's kind `alert-run` (d3-README.md) runs one run of the route:
 // it is handed the run's id and start, the earlier runs' log lines the route can find, the Design test's
 // result for Time Sensitive, and per project the waiting list the card-making code made or `read: false`;
-// it returns the lines the run writes and the notices it sends. The test chains nine runs, each handed
+// it returns the lines the run writes and the notices it sends. The test chains ten runs, each handed
 // the lines the earlier ones wrote, as J5's test asks. The steps are real (cases/d3-steps, each naming
 // its records); the sequence of lists the runs find is a sample, since no alert route has run yet
 // (open point d3-8).
@@ -18,21 +18,25 @@ const show = (x) => JSON.stringify(x);
 const at = (m) => new Date(Date.parse('2026-12-01T10:00:00Z') + m * 60000).toISOString().replace('.000Z', 'Z');
 const moved = (s, t) => ({ ...clone(s), changed_at: t });
 
-// The lists each run finds (S6 leaves at r4 and comes back unchanged at r5; PR66 goes back to draft at r4
+// The lists each run finds. The handover H is Service-Desk's (its session's project), so it is in Service-
+// Desk's lists (round 1's C3-A). r4b cannot read Service-Desk after r4 read it (round 1's C3-B), so r5
+// takes r4's notified set (from_run r4). (S6 leaves at r4 and comes back unchanged by r5; PR66 goes back to draft at r4
 // and is ready again at r5 with a new changed_at; Q1's changed_at moves at r3 and again at r8).
 const Q1b = moved(S.Q1, at(6)), Q1c = moved(S.Q1, at(36));
 const PR66b = moved(S.PR66, at(16));
 const RUNS = [
   { run: 'r1', at: at(0), ts: 'allowed', p: { [SD]: [S.A, S.Q1, S.Q2], [PO]: null } },
   { run: 'r2', at: at(5), ts: 'not allowed', p: { [SD]: [S.A, S.Q1, S.Q2, S.S6], [PO]: [S.Q33] } },
-  { run: 'r3', at: at(10), ts: 'allowed', p: { [SD]: [S.A, Q1b, S.Q2, S.S6, S.G3], [PO]: [S.Q33, S.PR66, S.H] } },
-  { run: 'r4', at: at(15), ts: 'allowed', p: { [SD]: [S.A, Q1b, S.Q2, S.G3], [PO]: [S.Q33, S.H] } },
-  { run: 'r5', at: at(20), ts: 'not allowed', p: { [SD]: [S.A, Q1b, S.Q2, S.S6, S.G3], [PO]: [S.Q33, S.H, PR66b] } },
-  { run: 'r6', at: at(25), ts: 'allowed', p: { [SD]: [S.A, Q1b, S.Q2, S.S6, S.G3, S.D1], [PO]: [S.Q33, S.H, PR66b] }, stopsBeforeLogging: SD },
-  { run: 'r7', at: at(30), ts: 'allowed', p: { [SD]: [S.A, Q1b, S.Q2, S.S6, S.G3, S.D1], [PO]: [S.Q33, S.H, PR66b] } },
-  { run: 'r8', at: at(40), ts: 'allowed', p: { [SD]: [S.A, Q1c, S.Q2, S.S6, S.G3, S.D1], [PO]: [S.Q33, S.H, PR66b] } },
+  { run: 'r3', at: at(10), ts: 'allowed', p: { [SD]: [S.A, Q1b, S.Q2, S.S6, S.G3, S.H], [PO]: [S.Q33, S.PR66] } },
+  { run: 'r4', at: at(15), ts: 'allowed', p: { [SD]: [S.A, Q1b, S.Q2, S.G3, S.H], [PO]: [S.Q33] } },
+  // r4b cannot read Service-Desk, which already has a notified set (r4's): S6 comes back while it is unread.
+  { run: 'r4b', at: at(17.5), ts: 'allowed', p: { [SD]: null, [PO]: [S.Q33] } },
+  { run: 'r5', at: at(20), ts: 'not allowed', p: { [SD]: [S.A, Q1b, S.Q2, S.S6, S.G3, S.H], [PO]: [S.Q33, PR66b] } },
+  { run: 'r6', at: at(25), ts: 'allowed', p: { [SD]: [S.A, Q1b, S.Q2, S.S6, S.G3, S.H, S.D1], [PO]: [S.Q33, PR66b] }, stopsBeforeLogging: SD },
+  { run: 'r7', at: at(30), ts: 'allowed', p: { [SD]: [S.A, Q1b, S.Q2, S.S6, S.G3, S.H, S.D1], [PO]: [S.Q33, PR66b] } },
+  { run: 'r8', at: at(40), ts: 'allowed', p: { [SD]: [S.A, Q1c, S.Q2, S.S6, S.G3, S.H, S.D1], [PO]: [S.Q33, PR66b] } },
   // r9 overlaps r8: it starts before r8 has logged, so it finds only the lines r1..r7 wrote.
-  { run: 'r9', at: at(40.5), ts: 'allowed', p: { [SD]: [S.A, Q1c, S.Q2, S.S6, S.G3, S.D1], [PO]: [S.Q33, S.H, PR66b] }, overlapsPrevious: true },
+  { run: 'r9', at: at(40.5), ts: 'allowed', p: { [SD]: [S.A, Q1c, S.Q2, S.S6, S.G3, S.H, S.D1], [PO]: [S.Q33, PR66b] }, overlapsPrevious: true },
 ];
 
 // J5's rule, written out: the notified set from the latest earlier `read: true` line for the project
@@ -108,7 +112,9 @@ test('J5/AC23: the named paths: first run sends all (from_run null); an unreadab
   eq('Q-033 (Personal-Org-Operating-Model unread at r1) is sent once, by r2', all(S.Q33.id), ['r2']);
   eq('P-005-dor-3, due before r2 (its record showed up late), is sent once, by r3', all(S.G3.id), ['r3']);
   eq('Q1 is sent at r1, again when its changed_at moves (r3), and again when it moves again (r8, r9 overlapping)', all(S.Q1.id), ['r1', 'r3', 'r8', 'r9']);
-  eq('P-005-stop-6: sent at r2; gone at r4; back at r5 unchanged, and r4 saw it gone, so sent again', all(S.S6.id), ['r2', 'r5']);
+  eq('P-005-stop-6: sent at r2; gone at r4; back while r4b could not read Service-Desk; r5 carries r4\'s set, in which it is not, and sends it once', all(S.S6.id), ['r2', 'r5']);
+  eq('r4b could not read Service-Desk: one `read: false` line, and r5\'s from_run names r4, the latest run that read it (J5: "a project a run could not read is sent for by the next run that reads it")', [(R.r4b.lines.filter((l) => sameProject(l.project, SD)).map((l) => l.read)), (trueLine(R.r5, SD)[0] || {}).from_run], [[false], 'r4']);
+  eq('r5 sends for Service-Desk only what is not in r4\'s set: the carried step P-005-stop-6, once', sentBy(R.r5, SD), [S.S6.id]);
   eq('Q2, never seen gone by a run, is sent once', all(S.Q2.id), ['r1']);
   eq('pull request #66: sent at r3; back to draft at r4; ready again at r5 with a new changed_at, sent again', all(S.PR66.id), ['r3', 'r5']);
   eq('the handover entry is sent once', all(S.H.id), ['r3']);

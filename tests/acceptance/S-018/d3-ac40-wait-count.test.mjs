@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { loadCases, runD3, clone, instant, sameProject } from './d3-lib.mjs';
+import { loadCases, runD3, clone, instant, sameProject, recordErrors } from './d3-lib.mjs';
 
 const cases = loadCases('d3-ac40');
 const CLONES = process.env.S018_CLONES || '/home/user';
@@ -69,6 +69,7 @@ for (const { file, data } of cases) {
         else if (Math.abs(w.so_far_hours - x.so_far_hours) > 0.01) errs.push(`${x.id}: so far ${w.so_far_hours} h, not ${x.so_far_hours.toFixed(3)} h (to the window's end)`);
       } else if (!w.end || w.end === 'still open' || instant(w.end.time) !== instant(x.end)) errs.push(`${x.id}: ends ${show(w.end)}, not at ${x.end} — ${x.why}`);
       if (w.actor !== x.actor) errs.push(`${x.id}: actor ${w.actor}, not ${x.actor} — "Who decided" (a)`);
+      errs.push(...recordErrors(w, x));
       if (w.timed !== true) errs.push(`${x.id}: not timed`);
     }
     for (const id of data.expect_absent || []) if (r.waits.some((w) => w.id === id)) errs.push(`${id} is listed, but it did not start in the window (AC40: "A wait counts if it started in the window")`);

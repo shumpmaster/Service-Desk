@@ -213,7 +213,7 @@
    "reason": null
   },
   {
-   "kind": "card",
+   "kind": "gate",
    "project": "shumpmaster/Service-Desk",
    "id": "P-001-dor-4",
    "start": {

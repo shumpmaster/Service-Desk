@@ -9,7 +9,7 @@
 // (d3-README.md) runs the desk's card-making code on them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadCases, runD3, waitingOf, byRankKeys, sameProject, instant, NR, J4_KINDS } from './d3-lib.mjs';
+import { loadCases, runD3, waitingOf, byRankKeys, sameProject, instant, NR, J4_KINDS, ID_RULE, J4_NAMES, holdsUpEqual } from './d3-lib.mjs';
 import { readEvents, isOwner } from './s018-lib.mjs';
 
 const cases = loadCases('d3-j4');
@@ -27,7 +27,8 @@ for (const { file, data } of cases) {
       if (h.length !== 1) { errs.push(`${show(x.match)}: ${h.length} entries, not 1 — ${x.why}\n    list: ${show(waiting.map((e) => e.id))}`); continue; }
       const e = h[0];
       for (const [f, w] of Object.entries(x.fields || {})) {
-        if (w && typeof w === 'object' && 'instant' in w) { if (instant(e[f]) !== instant(w.instant)) errs.push(`${e.id}: ${f} ${e[f]} is not ${w.instant} — ${x.why}`); }
+        if (f === 'holds_up') { if (!holdsUpEqual(e.holds_up, w)) errs.push(`${e.id}: holds_up ${show(e.holds_up)} is not ${show(w)} — ${x.why}`); }
+        else if (w && typeof w === 'object' && 'instant' in w) { if (instant(e[f]) !== instant(w.instant)) errs.push(`${e.id}: ${f} ${e[f]} is not ${w.instant} — ${x.why}`); }
         else if (f === 'project') { if (!sameProject(e.project, w)) errs.push(`${e.id}: project ${e.project} is not ${w}`); }
         else if (show(e[f]) !== show(w)) errs.push(`${e.id}: ${f} ${show(e[f])} is not ${show(w)} — ${x.why}`);
       }
@@ -58,12 +59,31 @@ test('J4/AC18: rank follows J4\'s keys on every list, ranks are distinct, and th
     }
     if (data.holds_up_three) {
       const e = waiting.find((x) => x.id === data.holds_up_three.id);
-      if (e && e.holds_up !== NR && e.holds_up.milestones.length && show([...e.holds_up.milestones].sort()) !== show(data.holds_up_three.milestones)) {
-        errs.push(`${file}: ${e.id} holds up ${show(e.holds_up.milestones)}, not ${show(data.holds_up_three.milestones)} — ${data.holds_up_three.why}`);
+      if (!e) errs.push(`${file}: ${data.holds_up_three.id} is not on the list`);
+      else if (!holdsUpEqual(e.holds_up, { phase: null, milestones: data.holds_up_three.milestones })) {
+        errs.push(`${file}: ${e.id} holds up ${show(e.holds_up)}, not ${show(data.holds_up_three.milestones)} with no phase — ${data.holds_up_three.why}`);
       }
     }
-    const again = waitingOf(JSON.parse(JSON.stringify(data)));
+    const again = waitingOf(JSON.parse(JSON.stringify(data)), { fresh: true }); // the adapter runs again (round 1's C3-L)
     if (show(again.waiting) !== show(waiting)) errs.push(`${file}: a second run on the same records gave another list`);
+  }
+  assert.deepEqual(errs, []);
+});
+
+// J4's test "checks one entry's `id` and `name` of each of the six kinds": across the cases, each kind has
+// an entry in its id form and name, each where the records make one by J4's words (the handover from the
+// batch 1 sample session lines, d3-README open point d3-2; the pull request #473, open and outside the
+// asks-merge delegation, d3-7).
+test('J4: one entry of each of the six kinds, each with its id form and its name', () => {
+  const want = { card: 'P-005-stop-6', gate: 'P-005-dor-3', question: 'question:P-003-S-009-pre-freeze', 'pull request': 'pr:473', deploy: 'deploy:37686411421/2', handover: 'handover:session_01QBwHGLXS412hMNmKSFwwvb' };
+  const errs = [];
+  const all = cases.flatMap(({ data }) => waitingOf(data).waiting);
+  for (const [kind, id] of Object.entries(want)) {
+    const e = all.find((x) => x.id === id);
+    if (!e) { errs.push(`no ${kind} entry ${id} on any list`); continue; }
+    if (e.kind !== kind) errs.push(`${id}: kind ${e.kind}, not ${kind}`);
+    if (!ID_RULE[kind].test(e.id)) errs.push(`${id}: not J4's id form for ${kind}`);
+    if (!J4_NAMES[kind].includes(e.name)) errs.push(`${id}: name ${show(e.name)}, not ${J4_NAMES[kind].join(' or ')}`);
   }
   assert.deepEqual(errs, []);
 });
@@ -126,10 +146,12 @@ test('AC18/AC58: home\'s rows, Needs you\'s Waiting on you, the pills, the badge
   assert.deepEqual(errs, []);
 });
 
-test('AC20: every core screen not yet replaced lists the same waiting steps as the timeline\'s screens, deploys included, in the published order', () => {
+test('AC20: every core screen not yet replaced lists the same waiting steps as the timeline\'s screens, deploys and handovers included, in the published order', () => {
   const errs = [];
+  const held = new Set();
   for (const { file, data } of cases) {
     const r = waitingOf(data);
+    for (const e of r.waiting) if (e.kind === 'deploy' || e.kind === 'handover') held.add(e.kind);
     const core = r.views && r.views.core;
     if (!core || typeof core !== 'object' || Array.isArray(core)) { errs.push(`${file}: result.views.core is not { "<core screen>": [ { project, id } ] } (d3-README.md)`); continue; }
     const want = [...r.waiting].sort((a, b) => a.order - b.order).map((e) => `${e.project}|${e.id}`);
@@ -138,6 +160,9 @@ test('AC20: every core screen not yet replaced lists the same waiting steps as t
       if (show(got) !== show(want)) errs.push(`${file}: core screen ${screen} lists ${show(got)}, not the list in J4's \`order\` ${show(want)}`);
     }
   }
+  // AC20: "A test hands both the same sample records holding … one handover": the deploy cases and the batch 1
+  // handover sample must reach the comparison above, or the check never saw them (round 1's C3-G).
+  for (const k of ['deploy', 'handover']) if (!held.has(k)) errs.push(`no case's list holds a ${k}, so AC20 compared none`);
   assert.deepEqual(errs, []);
 });
 
@@ -172,10 +197,19 @@ test('AC44: every entry on every list is one of J4\'s six kinds; questions and g
   assert.ok(w.some((e) => e.kind === 'question') && w.some((e) => e.kind === 'gate'), 'a question and a gate card are listed by the rules for their kinds');
 });
 
-// AC59: until both batch 1 records (S3, T32) exist, no handover is listed. No case holds them.
-test('AC59: with no batch 1 records for S3 and T32, no handover is on any list', () => {
+// AC59: until both batch 1 records (S3, T32) exist, no handover is listed; with them (the sample session
+// lines in batch 1's form, cases marked `batch1_sample`), a session that ended with work open and wrote
+// its handover is listed as "Start the next session" until a later session names that handover.
+test('AC59: with no batch 1 session lines, no handover is on any list; with them, the handover is listed until a later session names it', () => {
   const errs = [];
-  for (const { file, data } of cases) for (const e of waitingOf(data).waiting) if (e.kind === 'handover') errs.push(`${file}: ${e.id}`);
+  for (const { file, data } of cases) {
+    const hs = waitingOf(data).waiting.filter((e) => e.kind === 'handover');
+    if (!data.batch1_sample) { for (const e of hs) errs.push(`${file}: ${e.id} is listed with no batch 1 session line`); continue; }
+    const want = data.batch1_sample.listed;
+    const got = hs.map((e) => e.id).sort();
+    if (show(got) !== show([...want].sort())) errs.push(`${file}: handovers ${show(got)}, not ${show(want)} — ${data.batch1_sample.why}`);
+  }
+  assert.ok(cases.some(({ data }) => data.batch1_sample && data.batch1_sample.listed.length), 'a case lists a handover (case fault)');
   assert.deepEqual(errs, []);
 });
 

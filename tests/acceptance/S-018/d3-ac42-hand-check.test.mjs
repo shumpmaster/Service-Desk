@@ -6,12 +6,16 @@
 // script "reads nothing but the records and the desk's own code": it runs with the network refused.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { runD3, caseByName, clone, instant } from './d3-lib.mjs';
+import { runD3, caseByName, clone, instant, entryFormErrors } from './d3-lib.mjs';
 import { readEvents, eventFormErrors, sourceOk } from './s018-lib.mjs';
 
 const base = caseByName('d3-j4', 'S018-D3-J4-sd-2026-11-17-answered');
 const WEEK = { name: '2026-W47', start: '2026-11-16T06:00:00Z', end: '2026-11-23T06:00:00Z' };
 const show = (x) => JSON.stringify(x);
+// Canonical JSON (round 1's C3-U): keys sorted at every depth, so two objects with the same fields compare equal
+// whatever order the export writes them in.
+const canon = (x) => (Array.isArray(x) ? `[${x.map(canon).join(',')}]` : x && typeof x === 'object'
+  ? `{${Object.keys(x).sort().map((k) => `${JSON.stringify(k)}:${canon(x[k])}`).join(',')}}` : JSON.stringify(x));
 function exportWeek() {
   const r = runD3({ ...clone(base), case: 'S018-D3-AC42-2026-W47', kind: 'hand-check', week: WEEK.name,
     about: 'the hand check\'s export for 2026-W47 on Service-Desk\'s main at db65bf82', spec: ['AC42 line 259'] });
@@ -31,12 +35,32 @@ test('AC42: the export holds a sample of 20 events of the week (or all, if fewer
     if (!inWeek(e)) errs.push(`${e.id}: not in ${WEEK.name}`);
     const twin = all.find((x) => x.id === e.id);
     if (!twin) errs.push(`${e.id}: not an event the reader gives for these records`);
-    else if (show(twin) !== show(e)) errs.push(`${e.id}: its fields differ from the reader's (every field it showed)`);
+    else if (canon(twin) !== canon(e)) errs.push(`${e.id}: its fields differ from the reader's (every field it showed)`);
   }
   assert.deepEqual(errs, []);
 });
 
-test('AC42: the export holds every step that waited on the owner that week: the two s012 questions (answered on 17 November) and the stop and readiness cards', () => {
-  const ids = exportWeek().steps.map((s) => s.id);
-  for (const id of ['question:P-005-s012-pr-counted', 'question:P-005-s012-pr-return', 'P-005-stop-6', 'P-004-dor-fail-1']) assert.ok(ids.includes(id), `${id} is not in the export: ${show(ids)}`);
+// AC42: "every step that waited on the owner that week, each with every field it showed and the record it names"
+// (round 1's C3-K): each exported step is a J4 entry in J4's form, with `record` naming the file it waits on
+// (a queue/<id>.md card, a questions/<name>.md question; d3-README.md, additions of brief 3c).
+const RECORD = {
+  'question:P-005-s012-pr-counted': 'questions/P-005-s012-pr-counted.md',
+  'question:P-005-s012-pr-return': 'questions/P-005-s012-pr-return.md',
+  'P-005-stop-6': 'queue/P-005-stop-6.md',
+  'P-004-dor-fail-1': 'queue/P-004-dor-fail-1.md',
+};
+test('AC42: the export holds every step that waited on the owner that week, the two s012 questions (answered on 17 November) and the stop and readiness cards, each in J4\'s form naming its record', () => {
+  const steps = exportWeek().steps;
+  const errs = [];
+  for (const [id, rec] of Object.entries(RECORD)) {
+    const s = steps.filter((x) => x.id === id);
+    if (s.length !== 1) { errs.push(`${id}: ${s.length} in the export, not 1: ${show(steps.map((x) => x.id))}`); continue; }
+    for (const m of entryFormErrors(s[0])) errs.push(`${id}: ${m}`);
+    if (typeof s[0].record !== 'string' || !s[0].record.includes(rec)) errs.push(`${id}: record ${show(s[0].record)} does not name ${rec}`);
+  }
+  for (const s of steps) if (!RECORD[s.id]) {
+    for (const m of entryFormErrors(s)) errs.push(`${s.id}: ${m}`);
+    if (typeof s.record !== 'string' || !s.record) errs.push(`${s.id}: names no record`);
+  }
+  assert.deepEqual(errs, []);
 });

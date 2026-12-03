@@ -65,6 +65,7 @@ for (const { file, data } of cases) {
       }
     }
     if (x.opens && r.opens !== x.opens) errs.push(`opens ${show(r.opens)}, not ${x.opens}`);
+    for (const h of x.says_has || []) if (!(typeof r.says === 'string' && r.says.toLowerCase().includes(h.toLowerCase()))) errs.push(`the sheet says ${show(r.says)}, which does not say "${h}" (J6: shown \`failed\` with that reason)`);
     if (x.nothing) {
       if (r.opens !== null || r.copy !== null) errs.push(`${data.button} opens ${show(r.opens)} / copies ${show(r.copy)}; J6: "no page; the sheet closes"`);
     }

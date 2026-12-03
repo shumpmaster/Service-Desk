@@ -21,7 +21,7 @@
    "deployment_statuses": {}
   }
  },
- "about": "Service-Desk, 13 November 2026 (UTC): the timeline's Design gate cards P-005-dor-2 and P-005-dor-3 and the readiness card before them.",
+ "about": "Service-Desk, 13 November 2026 (UTC): the timeline's Design gates P-005-dor-2 and P-005-dor-3, each timed from the main-line commit holding its gate case (docs/gates/P-005/design-gate-1-case.md and design-gate-2-case.md), and the readiness card before them.",
  "spec": [
   "AC40 line 224-236",
   "J4 line 421 (the id rule)",
@@ -40,27 +40,42 @@
    "kind": "gate",
    "project": "shumpmaster/Service-Desk",
    "start": [
-    "2026-11-13T05:36:25Z"
+    "2026-11-13T05:22:15Z"
    ],
    "end": [
     "2026-11-13T14:14:25Z"
    ],
    "actor": "owner",
-   "why": "AC40: a gate waits from the main-line commit holding its gate case (queue/P-005-dor-2.md, 984f4bc7, 05:36:25+00:00) to the one holding its ruling (decisions/P-005/dor-2.md, 5ceb3a58, 08:14:25-06:00); the ruling's line 2 is `Proxy:`, and a gate's ruling is the owner's in every case (\"Who decided\" (c))"
+   "why": "AC40: a gate waits from the main-line commit holding its gate case docs/gates/<item>/<phase>-gate-<n>-case.md (docs/gates/P-005/design-gate-1-case.md, ba691710, 2026-11-12T23:22:15-06:00, first on the first-parent line; round 1's C3-E: not the queue card) to the one holding its ruling (decisions/P-005/dor-2.md, 5ceb3a58, 08:14:25-06:00); the ruling's line 2 is `Proxy:`, and a gate's ruling is the owner's in every case (\"Who decided\" (c))",
+   "start_record": [
+    "docs/gates/P-005/design-gate-1-case.md",
+    "ba69171"
+   ],
+   "end_record": [
+    "decisions/P-005/dor-2.md",
+    "5ceb3a5"
+   ]
   },
   {
    "id": "P-005-dor-3",
    "kind": "gate",
    "project": "shumpmaster/Service-Desk",
    "start": [
-    "2026-11-13T14:50:17Z"
+    "2026-11-13T14:36:52Z"
    ],
    "end": [
     "2026-11-13T16:06:11Z"
    ],
    "actor": "owner",
-   "utc_start": true,
-   "why": "AC40: gate case 04b722ec, committed at 14:50:17+00:00 (a time read in UTC, a known offset: in the medians), to its ruling c047f764 (10:06:11-06:00), `Proxy:` line, the owner's by (c)"
+   "why": "AC40: from its gate case docs/gates/P-005/design-gate-2-case.md (f50d7eea, 08:36:52-06:00, first on the first-parent line) to its ruling c047f764 (10:06:11-06:00), `Proxy:` line, the owner's by (c)",
+   "start_record": [
+    "docs/gates/P-005/design-gate-2-case.md",
+    "f50d7ee"
+   ],
+   "end_record": [
+    "decisions/P-005/dor-3.md",
+    "c047f76"
+   ]
   },
   {
    "id": "P-005-dor-fail-1",
@@ -73,7 +88,15 @@
     "2026-11-13T04:44:37Z"
    ],
    "actor": "owner",
-   "why": "AC40: a readiness card (`dor-fail`) raised 03:50:45Z, shown by its notes (c64eb63a, 04:38:17Z), ended by 21009243 (04:44:37Z)"
+   "why": "AC40: a readiness card (`dor-fail`) raised 03:50:45Z, shown by its notes (c64eb63a, 04:38:17Z), ended by 21009243 (04:44:37Z)",
+   "start_record": [
+    "decisions/P-005/dor-fail-1-notes.md",
+    "c64eb63"
+   ],
+   "end_record": [
+    "decisions/P-005/dor-fail-1.md",
+    "2100924"
+   ]
   }
  ],
  "expect_if_listed": [],

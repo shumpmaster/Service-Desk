@@ -7,10 +7,11 @@
 // d2-j3-screens.test.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadD2, part1Cases, readOf, view, projectAddress, when } from './d2-lib.mjs';
+import { loadD2, part1Cases, readOf, view, projectAddress, when, NR } from './d2-lib.mjs';
 
 const history = loadD2('S018-D2-history');
 const levels = loadD2('S018-D2-levels');
+const sprint = loadD2('S018-D2-sprint');
 const all = [levels, history, ...part1Cases('j1')];
 const FORM = /^\d+(\.\d+){0,3}$/;
 
@@ -97,52 +98,131 @@ test('AC47: a record that shows up with an earlier time moves only the numbers a
   assert.deepEqual(errs, []);
 });
 
-// ---------- the levels (C2-A) ----------
-const DEPTH = { phase: 1, milestone: 2, sprint: 3, event: 4 };
-test('AC47: on a project\'s whole list, phase n, milestone n.m, sprint n.m.s and event n.m.s.e, each counted from 1 inside the one above, in order (S018-D2-levels)', () => {
-  const ev = readOf(levels.data);
+// ---------- the levels (C2-A, C2-S, C2-T) ----------
+// A phase, milestone or sprint row has 1, 2 or 3 parts, inside the row above it. An event row's number
+// is the number of the row that holds it plus one part (AC47: "each level counted inside the one
+// above"): inside its sprint (2.2.2.10), or, for an event no sprint holds, inside its milestone (2.2.5)
+// or phase (2.5); both readings pass (d2-README open point D2-17). Inside each row, its children (rows
+// and events, rolled-up events included) are counted 1, 2, 3 … without gaps, in row order.
+const DEPTH = { phase: 1, milestone: 2, sprint: 3 };
+const PHASES = ['Discovery', 'Design', 'Build', 'Launch'];
+
+function wholeLevels(project, data = levels.data) {
+  return view(data, { address: projectAddress(project), do: ['open folds', ...Array(60).fill('load earlier')] });
+}
+// Where the records hold a sprint: S018-D2-sprint, milestone M4's sprint PR #465 as P-003's plan names it
+// (` · sprints: PR #465`). S018-D2-levels' sprint files are the template's, unfilled, so no record there
+// ties an event to a sprint, and a sprint row is required only on S018-D2-sprint (d2-README D2-17).
+const LEVEL_CASES = [[levels, ['phase', 'milestone', 'event']], [sprint, ['phase', 'milestone', 'sprint', 'event']]];
+
+test('AC47: on a project\'s whole list, phase n, milestone n.m, sprint n.m.s and each event inside the row that holds it, each counted from 1 inside the one above, in order (S018-D2-levels, S018-D2-sprint)', () => {
   const errs = [];
+  for (const [{ data }, needed] of LEVEL_CASES) {
+  const ev = readOf(data);
   for (const project of [...new Set(ev.map((e) => e.project))]) {
-    const r = view(levels.data, { address: projectAddress(project), do: ['open folds', ...Array(60).fill('load earlier')] });
+    const r = wholeLevels(project, data);
     const byId = new Map(r.events.map((e) => [e.id, e]));
-    const stack = {}; // depth -> the number of the last row seen at that depth
-    const children = new Map(); // parent number -> [last parts in row order]
-    const kids = (parent, n) => { if (!children.has(parent)) children.set(parent, []); children.get(parent).push(n); };
-    const seq = new Map(); // parent number -> last parts of its rows, in row order
-    let counted = { phase: 0, milestone: 0, sprint: 0, event: 0 };
+    const stack = {}; // depth -> the number of the open row at that depth
+    const seq = new Map(); // parent number -> its children's last parts, in row order
+    const kid = (parent, n) => { if (!seq.has(parent)) seq.set(parent, []); seq.get(parent).push(n); };
+    const counted = { phase: 0, milestone: 0, sprint: 0, event: 0 };
     for (const x of r.rows) {
-      if (!(x.item in DEPTH)) continue;
-      const d = DEPTH[x.item];
+      if (!(x.item in DEPTH) && x.item !== 'event') continue;
       counted[x.item] += 1;
       const label = `${x.item} row ${JSON.stringify(x.title)}`;
       if (x.number === null || !FORM.test(x.number)) { errs.push(`${project}: ${label} carries no number (${JSON.stringify(x.number)})`); continue; }
       const parts = x.number.split('.');
-      if (parts.length !== d) { errs.push(`${project}: ${label} is numbered ${x.number}, not a ${x.item}'s ${d}-part number`); continue; }
       const parent = parts.slice(0, -1).join('.');
+      if (x.item === 'event') {
+        const open = [1, 2, 3].map((d) => stack[d]).filter(Boolean);
+        if (!open.includes(parent)) { errs.push(`${project}: ${label} is numbered ${x.number}, not the number of a phase, milestone or sprint row holding it plus one part (open: ${open.join(', ') || 'none'})`); continue; }
+        kid(parent, Number(parts[parts.length - 1]));
+        for (const id of x.rolled_up) {
+          const e = byId.get(id);
+          if (e && e.number !== null) {
+            const ep = e.number.split('.');
+            if (ep.slice(0, -1).join('.') !== parent) errs.push(`${project}: ${id}, rolled into ${x.number}, is numbered ${e.number}, outside ${parent}`);
+            else kid(parent, Number(ep[ep.length - 1]));
+          }
+        }
+        continue;
+      }
+      const d = DEPTH[x.item];
+      if (parts.length !== d) { errs.push(`${project}: ${label} is numbered ${x.number}, not a ${x.item}'s ${d}-part number`); continue; }
       if (d > 1 && stack[d - 1] !== parent) errs.push(`${project}: ${label} ${x.number} is not inside the ${Object.keys(DEPTH)[d - 2]} row above it (${stack[d - 1] || 'none'})`);
       stack[d] = x.number;
-      for (let k = d + 1; k <= 4; k += 1) delete stack[k];
-      kids(parent, Number(parts[d - 1]));
-      if (!seq.has(parent)) seq.set(parent, []);
-      seq.get(parent).push(Number(parts[d - 1]));
-      // an event's rolled-up events count inside the same sprint
-      for (const id of x.rolled_up) {
-        const e = byId.get(id);
-        if (e && e.number !== null) {
-          const ep = e.number.split('.');
-          if (ep.slice(0, -1).join('.') !== parent) errs.push(`${project}: ${id}, rolled into ${x.number}, is numbered ${e.number}, outside sprint ${parent}`);
-          else kids(parent, Number(ep[ep.length - 1]));
-        }
-      }
+      for (let k = d + 1; k <= 3; k += 1) delete stack[k];
+      kid(parent, Number(parts[d - 1]));
     }
-    for (const lvl of ['phase', 'milestone', 'sprint', 'event']) if (!counted[lvl]) errs.push(`${project}: no ${lvl} row on the whole list of these records (plans, sprint files and specs on main)`);
-    for (const [parent, ns] of children) {
+    for (const lvl of needed) if (!counted[lvl]) errs.push(`${data.case} ${project}: no ${lvl} row on the whole list of these records`);
+    for (const [parent, ns] of seq) {
       const sorted = [...ns].sort((a, b) => a - b);
       if (sorted.some((n, i) => n !== i + 1)) errs.push(`${project}: inside ${parent || 'the project'}, the numbers are ${JSON.stringify(ns)}, not 1, 2, 3 … counted without gaps`);
+      else if (ns.some((n, i) => i > 0 && !(n > ns[i - 1]))) errs.push(`${project}: inside ${parent || 'the project'}, rows read ${JSON.stringify(ns)}: each level is counted in the order things started, top down`);
     }
-    for (const [parent, ns] of seq) {
-      if (ns.some((n, i) => i > 0 && !(n > ns[i - 1]))) errs.push(`${project}: inside ${parent || 'the project'}, rows read ${JSON.stringify(ns)}: each level is counted in the order things started, top down`);
-    }
+  }
   }
   assert.deepEqual(errs, [], errs.slice(0, 40).join('\n'));
 });
+
+// C2-S: "in the order things started" (spec line 161): a phase by the operating model's order of
+// phases; a milestone by its first record, else its plan's section 3 order; a sprint by its first record.
+// A row's first record is the earliest time among the event rows under it (rolled-up events included).
+test('AC47: phases follow the model\'s order, and milestones and sprints are counted in the order their first records came, or a milestone with none in its plan\'s section 3 order (S018-D2-levels, S018-D2-sprint)', () => {
+  const errs = [];
+  for (const [{ data }] of LEVEL_CASES) {
+  const files = data.projects[0].files;
+  const planOrder = []; // milestone ids in section 3 order, plan by plan (P-003, then P-005, as each plan names its own)
+  for (const f of ['docs/projects/P-003.md', 'docs/projects/P-005.md']) if (files[f]) planOrder.push(...milestoneIds(files[f]));
+  for (const project of [...new Set(readOf(data).map((e) => e.project))]) {
+    const r = wholeLevels(project, data);
+    const byId = new Map(r.events.map((e) => [e.id, e]));
+    // each level row with the earliest time under it
+    const rows = [];
+    const open = {};
+    for (const x of r.rows) {
+      if (x.item in DEPTH) {
+        const d = DEPTH[x.item];
+        const row = { ...x, depth: d, first: Infinity, parent: d > 1 ? open[d - 1] : null };
+        rows.push(row);
+        open[d] = row;
+        for (let k = d + 1; k <= 3; k += 1) delete open[k];
+      } else if (x.item === 'event') {
+        for (const id of [x.event, ...x.rolled_up]) {
+          const e = byId.get(id);
+          const t = e ? when(e) : NaN;
+          if (Number.isNaN(t)) continue;
+          for (const d of [1, 2, 3]) if (open[d] && t < open[d].first) open[d].first = t;
+        }
+      }
+    }
+    const phases = rows.filter((x) => x.depth === 1);
+    const idx = phases.map((x) => PHASES.findIndex((p) => new RegExp(`\\b${p}\\b`).test(x.title)));
+    phases.forEach((x, i) => { if (idx[i] < 0) errs.push(`${project}: phase row ${JSON.stringify(x.title)} names none of the model's phases (${PHASES.join(', ')})`); });
+    for (let i = 1; i < idx.length; i += 1) if (idx[i] >= 0 && idx[i - 1] >= 0 && !(idx[i] > idx[i - 1])) errs.push(`${project}: phase ${JSON.stringify(phases[i].title)} comes after ${JSON.stringify(phases[i - 1].title)}, against the model's order of phases`);
+    for (const d of [2, 3]) {
+      const groups = new Map();
+      for (const x of rows.filter((y) => y.depth === d)) { if (!groups.has(x.parent)) groups.set(x.parent, []); groups.get(x.parent).push(x); }
+      for (const sibs of groups.values()) {
+        const dated = sibs.filter((x) => x.first !== Infinity);
+        for (let i = 1; i < dated.length; i += 1) {
+          if (dated[i].first < dated[i - 1].first) errs.push(`${project}: ${dated[i].item} ${dated[i].number} ${JSON.stringify(dated[i].title)} began ${new Date(dated[i].first).toISOString()}, before ${dated[i - 1].number} ${JSON.stringify(dated[i - 1].title)} (${new Date(dated[i - 1].first).toISOString()}), yet comes after it`);
+        }
+        if (d === 2) {
+          const undated = sibs.filter((x) => x.first === Infinity && x.code).map((x) => planOrder.indexOf(x.code)).filter((n) => n >= 0);
+          for (let i = 1; i < undated.length; i += 1) if (undated[i] < undated[i - 1]) errs.push(`${project}: milestones with no record yet are not in their plan's section 3 order (${sibs.filter((x) => x.first === Infinity).map((x) => x.code).join(', ')})`);
+        }
+      }
+    }
+    if (data === sprint.data && !rows.some((x) => x.depth === 2 && x.first !== Infinity)) errs.push(`${data.case} ${project}: no milestone row holds an event with a time, so the order of milestones is not shown`);
+  }
+  }
+  assert.deepEqual(errs, [], errs.slice(0, 40).join('\n'));
+});
+
+// A plan's own milestone ids in its section 3 order (the line form `<name> (M<id>) · done when …`).
+function milestoneIds(text) {
+  const a = text.indexOf('## 3.');
+  const b = text.indexOf('## 4.');
+  return [...text.slice(a, b).matchAll(/^- .*?\((M[0-9A-Z]+)\) · /gm)].map((m) => m[1]);
+}

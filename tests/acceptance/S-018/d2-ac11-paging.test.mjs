@@ -20,9 +20,10 @@ function drawn(r) {
 
 test('AC11: opening a project with 60 events does not draw them all at once, and offers earlier events', () => {
   const ev = readOf(data);
-  const r = view(data, { address: projectAddress(ev[0].project) });
+  // C2-AA: with every fold open, so that "not all at once" is the paging's, not the folding's
+  const r = view(data, { address: projectAddress(ev[0].project), do: ['open folds'] });
   const d = drawn(r);
-  assert.ok(d.size < ev.length, `${file}: all ${ev.length} events drawn on opening`);
+  assert.ok(d.size < ev.length, `${file}: all ${ev.length} events drawn on opening (folds opened)`);
   assert.ok(d.size > 0, 'no event drawn on opening');
   assert.ok(r.rows.some((x) => x.item === 'earlier'), 'no row to load earlier events');
   // what is drawn first is the newest part, ending at Now

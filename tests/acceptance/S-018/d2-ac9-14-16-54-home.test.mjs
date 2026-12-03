@@ -126,9 +126,12 @@ test('AC16: a failed read keeps the project\'s waiting steps on the list as last
   }
   const home = view(w, { address: '#/' });
   const t = flat(home.text);
-  const sentence = t.split(/(?<=[.!?])\s+|\n/).find((x) => x.includes(short(bad)) && /can(no|')t be read/i.test(x));
+  // AC16: the sentence "says that the project cannot be read and may hold more" (C2-V: its words are
+  // the Builder's; it names the project, by its short or full name, and says it cannot be read and more)
+  const names = [short(bad), bad];
+  const sentence = t.split(/(?<=[.!?])\s+|\n/).find((x) => names.some((n) => x.includes(n)) && /(can(no|')t|could ?n't|unable to) (be )?read/i.test(x));
   assert.ok(sentence && /\bmore\b/i.test(sentence),
-    `home's sentence of how many things need the owner does not say ${short(bad)} cannot be read and may hold more: ${JSON.stringify(sentence)}`);
+    `home has no sentence saying ${short(bad)} cannot be read and may hold more: ${JSON.stringify(sentence)}`);
   const quiet = t.match(/Nothing waits on you in ([^\n.]*)/);
   if (quiet) assert.ok(!quiet[1].includes(short(bad)), `the quiet line names the unreadable project: ${quiet[0]}`);
   assert.ok(/Can't read since/.test(t) && t.includes(short(bad)), `home has no line of its own for ${short(bad)}`);

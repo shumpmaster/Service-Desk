@@ -35,14 +35,33 @@ test('AC1: each event names a record of its read (a GitHub URL of its project, o
 });
 
 // The batch 1 record for T11 (spec line 170; J1 line 266), as Service-Desk's AGENTS.md §4 defines it
-// ("Titles, outcomes and purposes", model 3.8 batch 1, ledger L-0164; taken by the desk with 3.9 by
-// L-0062): an agent commit's subject is its plain title, and its trailer paragraph's `Outcome:` line its
-// outcome. A commit holds that record when it carries an `Agent-Session:` trailer and an `Outcome:`
-// line (README open point 17). Brief 1g: this replaces "not recorded in every case".
+// ("Titles, outcomes and purposes", model 3.8 batch 1, ledger L-0164), read as the owner ruled for both
+// parts (decisions/questions/P-005-s018-checks-stop.md; brief 1h; README open point 17):
+// - a commit whose last paragraph carries both `Agent-Session:` and `Outcome:`: its subject as
+//   `plain_title`, its `Outcome:` sentence as `outcome`;
+// - a pull request whose body carries its own `## Purpose` section: its title as `plain_title`, and as
+//   `outcome` the first sentence after anything that failed or was skipped in its "What this means for
+//   you" paragraph (here: one of that paragraph's sentences; each case names the sentence);
+// - a verdict file whose line after its `Verdict:` line is `Outcome: …`: that sentence as its review
+//   event's `outcome`, `plain_title` "not recorded";
+// - anything else: both "not recorded". Required, not only allowed.
+// The form counts only on a record made after the desk took it: in Service-Desk, ledger entry L-0062,
+// written at 6fa6c955 (2026-12-01T02:20:43Z) in pull request #490 and brought to main by d4b8f1bd. No other
+// project has taken it, so its records hold none. A commit is matched by a sha of 7 characters or more.
+const TOOK = { 'Service-Desk': Date.parse('2026-12-01T02:20:43Z') };
+const repoOf = (project) => String(project).split('/').pop();
+const sameProject = (p, e) => repoOf(p.project) === repoOf(e.project);
+const madeAfter = (c, project, when) => TOOK[repoOf(project)] !== undefined && Number.isFinite(Date.parse(when)) && Date.parse(when) >= TOOK[repoOf(project)];
+function lastParagraph(msg) {
+  const parts = String(msg).replace(/\s+$/, '').split(/\n[ \t]*\n/);
+  return parts[parts.length - 1];
+}
 function t11OfCommit(c) {
   const msg = c && c.commit && c.commit.message;
-  if (typeof msg !== 'string' || !/^Agent-Session:/m.test(msg)) return null;
-  const o = /^Outcome:[ \t]*(.+?)\s*$/m.exec(msg);
+  if (typeof msg !== 'string') return null;
+  const last = lastParagraph(msg);
+  if (!/^Agent-Session:/m.test(last)) return null;
+  const o = /^Outcome:[ \t]*(.+?)\s*$/m.exec(last);
   if (!o) return null;
   return { plain_title: msg.split('\n')[0].trim(), outcome: o[1] };
 }
@@ -53,45 +72,53 @@ function commitOfEvent(e, c) {
   }
   return null;
 }
-// AGENTS.md §4's other forms, which this test does not require but never forbids (README open point 17):
-// a pull request's title (plain title) and a sentence of its body (outcome); a verdict file's
-// `Outcome:` line after its `Verdict:` line (outcome).
-function otherT11(e, c) {
+const sentences = (t) => String(t).replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+(?=[A-Z"“(])/).map((x) => x.trim()).filter(Boolean);
+// What T11's record gives this event: { plain_title, outcome } with `outcome` either a value or
+// { oneOf: [sentences] } (a pull request's), or null where the event's record holds none.
+function t11Of(e, c) {
+  if (e.kind === 'commit') {
+    const k = commitOfEvent(e, c);
+    const t = t11OfCommit(k);
+    return t && madeAfter(c, e.project, k.commit.committer && k.commit.committer.date) ? t : null;
+  }
   if (e.kind === 'pull request') {
-    const n = (/\/pull\/(\d+)/.exec(e.source) || [])[1];
-    const pr = n && c.projects.flatMap((p) => p.pulls || []).find((x) => String(x.number) === n);
-    if (pr) return { plain_title: [pr.title], outcome: { within: String(pr.body || '').replace(/\s+/g, ' ') } };
+    const n = (/\/pull\/(\d+)/.exec(`${e.source} ${e.id}`) || [])[1];
+    const pr = n && c.projects.filter((p) => sameProject(p, e)).flatMap((p) => p.pulls || []).find((x) => String(x.number) === n);
+    const body = pr ? String(pr.body || '').replace(/\r\n?/g, '\n') : '';
+    if (!pr || !/^## Purpose[ \t]*$/m.test(body) || !madeAfter(c, e.project, pr.created_at)) return null;
+    const m = /^## What this means for you[ \t]*\n+([\s\S]*?)(?:\n[ \t]*\n|$)/m.exec(body);
+    return { plain_title: pr.title, outcome: { oneOf: m ? sentences(m[1]) : [] } };
   }
   const sp = sourcePath(e.source);
   if (e.kind === 'review' && sp) {
-    const text = c.projects.map((p) => p.files[sp]).find((t) => typeof t === 'string');
-    if (text) {
-      const L = text.split('\n');
-      const i = L.findIndex((l) => /^\s*Verdict:/.test(l));
-      const o = i >= 0 && /^Outcome:[ \t]*(.+?)\s*$/.exec(L[i + 1] || '');
-      if (o) return { plain_title: [], outcome: { within: o[1] } };
-    }
+    const proj = c.projects.find((p) => sameProject(p, e) && typeof p.files[sp] === 'string');
+    if (!proj) return null;
+    const L = proj.files[sp].replace(/^\uFEFF/, '').split('\n');
+    const i = L.findIndex((l) => /^[\s\u200B-\u200F\uFEFF]*Verdict:/.test(l));
+    const o = i >= 0 && /^Outcome:[ \t]*(.+?)\s*$/.exec(L[i + 1] || '');
+    if (!o) return null;
+    // Made when its adding commit was made (the earliest commit of the case that adds the file).
+    const adds = (proj.commits || []).filter((k) => (k.files || []).some((f) => f.filename === sp && f.status === 'added'))
+      .map((k) => k.commit.committer.date).sort((a, b) => Date.parse(a) - Date.parse(b));
+    return adds.length && madeAfter(c, e.project, adds[0]) ? { plain_title: NR, outcome: o[1] } : null;
   }
   return null;
 }
 
-test('AC1: no field is filled with a guess: plain_title and outcome are the batch 1 record for T11 where the event\'s record holds it (an agent commit\'s subject and its `Outcome:` trailer), and "not recorded" where it holds none', () => {
+test('AC1: no field is filled with a guess: plain_title and outcome are the batch 1 record for T11 where the event\'s record holds it (an agent commit\'s subject and `Outcome:` trailer, a pull request\'s title and outcome sentence under its `## Purpose`, a verdict file\'s `Outcome:` line), and "not recorded" where it holds none', () => {
   const show = (e) => `plain_title ${JSON.stringify(e.plain_title)}, outcome ${JSON.stringify(e.outcome)}`;
   const errs = each((e, c) => {
-    const t11 = e.kind === 'commit' ? t11OfCommit(commitOfEvent(e, c)) : null;
-    if (t11) {
-      return (e.plain_title === t11.plain_title && e.outcome === t11.outcome) ? null
-        : `${show(e)}; its commit holds T11's record: plain_title ${JSON.stringify(t11.plain_title)}, outcome ${JSON.stringify(t11.outcome)} (AGENTS.md §4)`;
-    }
-    const other = otherT11(e, c);
-    const titleOk = e.plain_title === NR || (other && other.plain_title.includes(e.plain_title));
-    const outcomeOk = e.outcome === NR || (other && typeof e.outcome === 'string' && e.outcome.length > 0
-      && other.outcome.within.includes(e.outcome.replace(/\s+/g, ' ').trim()));
-    return titleOk && outcomeOk ? null : `${show(e)}, though its record holds no batch 1 record for T11 giving it (a guess: AC1)`;
+    const t = t11Of(e, c);
+    if (!t) return (e.plain_title === NR && e.outcome === NR) ? null : `${show(e)}, though its record holds no batch 1 record for T11 (a guess: AC1)`;
+    const outOk = t.outcome && typeof t.outcome === 'object' ? t.outcome.oneOf.includes(String(e.outcome).replace(/\s+/g, ' ').trim()) : e.outcome === t.outcome;
+    if (e.plain_title === t.plain_title && outOk) return null;
+    return `${show(e)}; its record holds T11's: plain_title ${JSON.stringify(t.plain_title)}, outcome ${JSON.stringify(t.outcome.oneOf ? 'one sentence of its "What this means for you" paragraph' : t.outcome)} (AGENTS.md §4)`;
   });
   assert.deepEqual(errs, []);
-  // Not vacuous: the cases hold agent commits with an `Outcome:` trailer (S018-J1-check's 790ebc0e, the J2 run cases' 5b65a23c).
-  assert.ok(all.some(({ data }) => readEvents(data).some((e) => e.kind === 'commit' && t11OfCommit(commitOfEvent(e, data)))), 'no case yields a commit event whose commit holds T11\'s record');
+  // Not vacuous: each of the three forms is held by some case (790ebc0e, 5b65a23c; #497; reviews/490/reviewer.md).
+  for (const k of ['commit', 'pull request', 'review']) {
+    assert.ok(all.some(({ data }) => readEvents(data).some((e) => e.kind === k && t11Of(e, data))), `no case yields a ${k} event whose record holds T11's`);
+  }
 });
 
 test('AC1: kind, state, who, time, project and piece of work are each a value or the words "not recorded", never empty', () => {

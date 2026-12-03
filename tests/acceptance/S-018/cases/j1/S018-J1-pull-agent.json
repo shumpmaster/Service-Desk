@@ -331,14 +331,16 @@
     "source_has": "/pull/483"
    },
    "count": 1,
-   "why": "line 400: `who` the agent its head commit's author names with an Agent-Session trailer, marked reconstructed; `writer` GitHub; the PR's `user` (the owner's login) is never `who`",
+   "why": "line 400: `who` the agent its head commit's author names with an Agent-Session trailer, marked reconstructed; `writer` GitHub; the PR's `user` (the owner's login) is never `who` AC1, spec line 170 and J1 line 266: the batch 1 record for T11 as the owner ruled it for both parts (decisions/questions/P-005-s018-checks-stop.md; README open point 17): pull request #483 has no `## Purpose` section of its own, so it holds no batch 1 record for T11: `plain_title` and `outcome` \"not recorded\" (never its title or a sentence of its body).",
    "fields": {
     "who": {
      "role": "chief-of-staff"
     },
     "reconstructed": true,
     "writer": "GitHub",
-    "supported_by": "nonempty"
+    "supported_by": "nonempty",
+    "plain_title": "not recorded",
+    "outcome": "not recorded"
    }
   }
  ]

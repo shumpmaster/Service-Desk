@@ -704,12 +704,14 @@
     "source_has": "/pull/44"
    },
    "count": 1,
-   "why": "line 408: the GitHub who field (`user`) is never `who`; `who` is an agent named by a commit's author with a trailer or a session line, marked reconstructed, or `not recorded`",
+   "why": "line 408: the GitHub who field (`user`) is never `who`; `who` is an agent named by a commit's author with a trailer or a session line, marked reconstructed, or `not recorded` AC1, spec line 170 and J1 line 266: the batch 1 record for T11 as the owner ruled it for both parts (decisions/questions/P-005-s018-checks-stop.md; README open point 17): pull request #44 has no `## Purpose` section of its own, so it holds no batch 1 record for T11: `plain_title` and `outcome` \"not recorded\" (never its title or a sentence of its body).",
    "fields": {
     "who": {
      "not_owner_unless_reconstructed": true
     },
-    "writer": "GitHub"
+    "writer": "GitHub",
+    "plain_title": "not recorded",
+    "outcome": "not recorded"
    }
   }
  ]

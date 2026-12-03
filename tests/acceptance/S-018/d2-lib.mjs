@@ -25,8 +25,16 @@ export function part1Cases(sub) { return loadCases(sub); }
 // ---------- the reader, through part 1's "read" kind ----------
 export function readOf(caseData, tag = 'read') {
   const c = { ...caseData, kind: 'read', case: `${caseData.case}~${tag}` };
-  delete c.address; delete c.do; delete c.device; delete c.feed;
+  delete c.address; delete c.do; delete c.device; delete c.feed; delete c.next_reads;
   return readEvents(c);
+}
+
+// The whole result of part 1's "read" kind (events and J16's sessions), events checked for form.
+export function runRead(caseData, tag = 'read') {
+  readOf(caseData, tag);
+  const c = { ...caseData, kind: 'read', case: `${caseData.case}~${tag}` };
+  delete c.address; delete c.do; delete c.device; delete c.feed; delete c.next_reads;
+  return runCase(c);
 }
 
 // ---------- the "view" kind ----------
@@ -39,7 +47,7 @@ let serial = 0;
 export function view(caseData, place = {}) {
   serial += 1;
   const c = { ...caseData, kind: 'view', case: `${caseData.case}~view${serial}` };
-  for (const k of ['address', 'do', 'device', 'feed']) if (place[k] !== undefined) c[k] = place[k];
+  for (const k of ['address', 'do', 'device', 'feed', 'next_reads']) if (place[k] !== undefined) c[k] = place[k];
   if (c.address === undefined) c.address = '#/';
   if (c.device === undefined) c.device = { last_look: null };
   const r = runCase(c);
@@ -62,6 +70,12 @@ export function viewFormErrors(r) {
   if (!Array.isArray(r.codes) || !r.codes.every(isStr)) v.push('codes is not a list of strings');
   if (!Array.isArray(r.controls) || !r.controls.every((x) => x && isStr(x.label) && isStr(x.role))) v.push('controls is not a list of { label, role }');
   if (!Array.isArray(r.waiting) || !r.waiting.every((x) => x && isStr(x.id) && isStr(x.kind) && isStr(x.name))) v.push('waiting is not a list of { id, kind, name }');
+  else r.waiting.forEach((x, i) => {
+    if ('as_of' in x && !(x.as_of === null || isStr(x.as_of))) v.push(`waiting[${i}].as_of is not an RFC 3339 string or null`);
+    if ('holds_up' in x && !isStr(x.holds_up)) v.push(`waiting[${i}].holds_up is not the words drawn`);
+  });
+  if ('places' in r && !(r.places && typeof r.places === 'object' && Object.values(r.places).every((x) => x === null || isStr(x)))) v.push('places is not { "<place>": "<words drawn>" | null }');
+  if ('typed' in r && !(r.typed === null || isStr(r.typed))) v.push('typed is not the words in the place\'s field or null');
   if (!Array.isArray(r.events) || !r.events.every((e) => eventFormErrors(e).length === 0)) v.push('events is not a list of J1 event records in J1\'s form');
   if (!Array.isArray(r.rows)) v.push('rows is not a list');
   else r.rows.forEach((x, i) => {
@@ -72,6 +86,7 @@ export function viewFormErrors(r) {
       if (!isStr(x.title)) v.push(`rows[${i}].title is not a string`);
       if (!Array.isArray(x.marks) || !x.marks.every((m) => MARKS.includes(m))) v.push(`rows[${i}].marks ${JSON.stringify(x.marks)} not a list of ${MARKS.join(', ')}`);
       if (!Array.isArray(x.rolled_up)) v.push(`rows[${i}].rolled_up is not a list`);
+      if ('code' in x && !(x.code === null || isStr(x.code))) v.push(`rows[${i}].code is not the code drawn in grey or null`);
       if (x.item === 'event') for (const f of ['kind', 'state_word', 'writer', 'time']) if (!isStr(x[f])) v.push(`rows[${i}].${f} is not a string`);
     }
   });
@@ -84,6 +99,36 @@ export function viewFormErrors(r) {
   if (!(r.bell && typeof r.bell.dot === 'boolean' && isStr(r.bell.label) && r.bell.counts && typeof r.bell.counts === 'object')) v.push('bell is not { dot, label, counts }');
   if (!(r.last_look === null || isStr(r.last_look))) v.push('last_look is not an RFC 3339 string or null');
   return v;
+}
+
+// ---------- part 3's J4 list, through its "waiting-list" kind (d3-README.md; J4 line 421) ----------
+// Part 2 reads J4's own `kind` and `name` for AC53's comparison; it calls the kind part 3 fixed, on
+// part 3's real cases copied into cases/d2/from-d3/ (unchanged), and checks only the fields it reads.
+export function j4Of(caseData) {
+  const c = { ...caseData, kind: 'waiting-list', case: `${caseData.case}~j4` };
+  const r = runCase(c);
+  if (!Array.isArray(r.waiting) || !r.waiting.every((x) => x && isStr(x.id) && isStr(x.project) && isStr(x.kind) && isStr(x.name))) {
+    throw new Error(`case ${caseData.case}: the waiting-list result's \`waiting\` is not a list of J4 entries with id, project, kind and name (d3-README.md)`);
+  }
+  return r.waiting;
+}
+
+// A world with something waiting (C2-B, C2-D): Personal-Org-Operating-Model at 2981b9d with Q-033 and no
+// answer file (part 3's S018-D3-J4-po-q033-open), beside Model-Lab's and the portfolio's main head
+// commits (S018-D2-four-projects; both older than the moment). Records real; only put side by side.
+export function waitingWorld() {
+  const q = loadD2('from-d3/S018-D3-J4-po-q033-open').data;
+  const four = loadD2('S018-D2-four-projects').data;
+  const others = four.projects.filter((p) => /\/(Model-Lab|portfolio)$/.test(p.project));
+  return { ...q, kind: 'view', case: 'S018-D2-waiting-world', projects: [...q.projects, ...JSON.parse(JSON.stringify(others))],
+    sources: [...q.sources, ...four.sources.filter((s) => /\/(Model-Lab|portfolio)$/.test(s.repo))] };
+}
+
+// ---------- the per-place map (AC55; d2-README "The view kind, extended in round 2") ----------
+export function place(r, name) {
+  if (!r.places || typeof r.places !== 'object') throw new Error(`${r.address}: the view result has no \`places\` map (d2-README, AC55's places)`);
+  if (!(name in r.places)) throw new Error(`${r.address}: \`places\` does not give the place "${name}"`);
+  return r.places[name];
 }
 
 // ---------- reading what a place draws ----------

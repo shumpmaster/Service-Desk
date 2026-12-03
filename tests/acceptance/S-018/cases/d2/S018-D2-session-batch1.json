@@ -1,0 +1,313 @@
+{
+ "case": "S018-D2-session-batch1",
+ "kind": "view",
+ "now": "2026-12-03T18:00:00Z",
+ "about": "A real Chief of Staff session (session_01QBwHGKTEFs33uZUc51nZ5x, its start, eight helper and end lines as on main) with SAMPLE values of batch 1's session-line keys added on its real id: name, project and from_handover on the start line; a checkin line; context_used, handover_required, handover, handed_on and snapshot on the end line; beside the real handoff it ended with (part 35, headings Got done, You ruled, Still open, Next starts with) and the one before it.",
+ "spec": [
+  "J17 (line 434)",
+  "AC55",
+  "AC51",
+  "J16 (line 433)"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "sessions/chief-of-staff/session_01QBwHGKTEFs33uZUc51nZ5x.jsonl",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/e63ebbdccf31162f2c4bb149f81b9db37a6a73f6",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/790ebc0e728c3398104107a0477423d1c9332c80",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "docs/handoff/2026-12-03-chief-of-staff-p005-35.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/b2ea4818829cc88a836e5dc3ec483afd4ff0d39d",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "docs/handoff/2026-12-02-chief-of-staff-p005-34.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  }
+ ],
+ "projects": [
+  {
+   "project": "shumpmaster/Service-Desk",
+   "main": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+   "files": {
+    "sessions/chief-of-staff/session_01QBwHGKTEFs33uZUc51nZ5x.jsonl": "{\"event\": \"start\", \"session\": \"session_01QBwHGKTEFs33uZUc51nZ5x\", \"time\": \"2026-12-02T16:32:15Z\", \"doing\": \"P-005: the leftover question file deleted; S-018 draft 3 with the owner's six answers and HA to HC; round 3 by a fresh Critic; on a pass, the freeze steps\", \"project\": [\"P-005\"], \"name\": \"Freezing the timeline spec\", \"from_handover\": \"docs/handoff/2026-12-02-chief-of-staff-p005-34.md\"}\n{\"event\": \"helper\", \"session\": \"session_01QBwHGKTEFs33uZUc51nZ5x\", \"role\": \"definer\", \"started\": \"2026-12-02T16:33:16Z\", \"ended\": \"2026-12-02T16:48:53Z\", \"reported\": {\"tokens\": 351748, \"tool_uses\": 90, \"duration_ms\": 937289}}\n{\"event\": \"helper\", \"session\": \"session_01QBwHGKTEFs33uZUc51nZ5x\", \"role\": \"critic\", \"started\": \"2026-12-02T16:49:30Z\", \"ended\": \"2026-12-02T16:54:19Z\", \"reported\": {\"tokens\": 183321, \"tool_uses\": 55, \"duration_ms\": 288891}}\n{\"event\": \"helper\", \"session\": \"session_01QBwHGKTEFs33uZUc51nZ5x\", \"role\": \"definer\", \"started\": \"2026-12-02T16:55:30Z\", \"ended\": \"2026-12-02T17:02:20Z\", \"reported\": {\"tokens\": 433800, \"tool_uses\": 34, \"duration_ms\": 412863}}\n{\"event\": \"checkin\", \"session\": \"session_01QBwHGKTEFs33uZUc51nZ5x\", \"time\": \"2026-12-02T17:08:30Z\", \"context_used\": 0.62, \"project\": [\"P-005\"], \"handover_required\": null}\n{\"event\": \"helper\", \"session\": \"session_01QBwHGKTEFs33uZUc51nZ5x\", \"role\": \"critic\", \"started\": \"2026-12-02T17:03:00Z\", \"ended\": \"2026-12-02T17:08:05Z\", \"reported\": {\"tokens\": 180498, \"tool_uses\": 78, \"duration_ms\": 305047}}\n{\"event\": \"helper\", \"session\": \"session_01QBwHGKTEFs33uZUc51nZ5x\", \"role\": \"definer\", \"started\": \"2026-12-02T17:09:20Z\", \"ended\": \"2026-12-02T17:12:07Z\", \"reported\": {\"tokens\": 463766, \"tool_uses\": 23, \"duration_ms\": 167479}}\n{\"event\": \"helper\", \"session\": \"session_01QBwHGKTEFs33uZUc51nZ5x\", \"role\": \"definer\", \"started\": \"2026-12-02T17:14:10Z\", \"ended\": \"2026-12-02T17:18:06Z\", \"reported\": {\"tokens\": 470522, \"tool_uses\": 30, \"duration_ms\": 236572}}\n{\"event\": \"helper\", \"session\": \"session_01QBwHGKTEFs33uZUc51nZ5x\", \"role\": \"definer\", \"started\": \"2026-12-03T00:56:40Z\", \"ended\": \"2026-12-03T00:58:55Z\", \"reported\": {\"tokens\": 102669, \"tool_uses\": 15, \"duration_ms\": 137138}}\n{\"event\": \"helper\", \"session\": \"session_01QBwHGKTEFs33uZUc51nZ5x\", \"role\": \"definer\", \"started\": \"2026-12-03T01:00:25Z\", \"ended\": \"2026-12-03T01:03:33Z\", \"reported\": {\"tokens\": 142956, \"tool_uses\": 24, \"duration_ms\": 187761}}\n{\"event\": \"end\", \"session\": \"session_01QBwHGKTEFs33uZUc51nZ5x\", \"time\": \"2026-12-03T01:09:20Z\", \"usage\": {\"input_tokens\": null, \"output_tokens\": null, \"cache_read_input_tokens\": null, \"cache_creation_input_tokens\": null, \"num_turns\": null, \"duration_ms\": null, \"context_window\": null, \"autocompact_threshold\": null, \"context_peak\": null, \"compactions\": 1, \"derived\": [\"context_peak\"], \"would_have_stopped\": null, \"cost_usd_estimate\": null}, \"project\": [\"P-005\"], \"context_used\": 0.91, \"handover_required\": {\"reason\": \"Context reached 91% of the window with work open.\"}, \"handover\": \"docs/handoff/2026-12-03-chief-of-staff-p005-35.md\", \"handed_on\": \"all\", \"snapshot\": [{\"project\": \"P-005\", \"idea\": \"One timeline of the AI team’s work across the owner’s projects, read from their own records.\", \"established\": \"S-018 passed its review in round 4 and is filed for freezing.\", \"left_open\": \"The owner’s freeze ruling on S-018.\", \"next\": \"Brief the Check author to write the locked checks.\", \"heading\": \"The desk’s timeline, built to the frozen design.\", \"outlook\": \"On plan\", \"marks\": [\"Late\"]}]}\n",
+    "docs/handoff/2026-12-03-chief-of-staff-p005-35.md": "# Handoff: the desk's timeline work (P-005), 3 December 2026, part 35: the new timeline spec S-018 is frozen\n\n*Written by the Chief of Staff (session_01QBwHGKTEFs33uZUc51nZ5x). Follows part 34, whose \"How the work is done\" holds where this part does not change it.*\n\n*Helpers, each recorded in sessions/chief-of-staff/session_01QBwHGKTEFs33uZUc51nZ5x.jsonl:*\n- *the Definer seven times: drafts 3 to 5, the registrations twice, and the freeze twice;*\n- *the Critic twice, each fresh: rounds 3 and 4.*\n\n## What this means for you\nThe timeline spec, S-018, is now the contract for the build.\n\n- It failed its third review on two points:\n  - answered questions would still have shown as waiting on you;\n  - some summed-up review rounds could only be found by guessing.\n- Both were fixed in all four projects, and it passed its fourth review.\n- You froze it. You accepted that one passed review of the operating model's (S-019's build review) shows nowhere. You kept the five carried choices as drafted.\n- The frozen spec is on item/P-005, pushed with your leave.\n\nNext, the Check author writes the locked checks from the spec, before any building starts. Then the records milestone (M6) is built.\n\nTo change the spec now, a new spec has to supersede it.\n\n## Got done\n- **Watched:** mockup v56, the library and the scenario card. No comments.\n- **Merged by you:**\n  - #495, part 34's records.\n  - #496, which deleted the leftover questions/P-005-s018-open.md.\n- **S-018 draft 3** (the Definer; brief and return: docs/briefs/ and docs/reports/P-005-S-018-definer-3.md): writes in your answers 22 to 27, and round 2's HA to HC.\n- **Round 3 failed** (reviews/S-018/_plan-review-round3.md) on two points:\n  - IA: answered questions counted as still waiting;\n  - IB: summed-up rounds found from free text.\n  This was S-018's second failed round.\n- **Draft 4** (-definer-4): fixes IA and IB as a class across every project. Summed-up rounds are now read from fixed fields only.\n- **Round 4 passed** (reviews/S-018/plan.md), with JA to JE non-blocking.\n- **Draft 5** (-definer-5): fixes JA, JC, JD and JE, with no change of meaning.\n- **The experiment registrations E1 and E2** (-registrations, -registrations-2): re-pointed to S-018, d8e222cc.\n- **The scenario card, version 5:** 51 scenarios brought up to S-018, with the freeze question.\n- **The freeze question:** filed as questions/P-005-s018-freeze.md in pull request #497. Put to you and answered. Recorded at decisions/questions/P-005-s018-freeze.md in the same pull request (one pushable branch).\n- **The freeze:**\n  - The first freezing commit failed four freeze checks: status, predates, facts and trace. It was discarded, not merged.\n  - The Definer then fixed them (f09fcedd, brief -definer-freeze-2): the census renamed to specs/_S-018-census.md, three facts given evidence, and one bullet reworded.\n  - The Definer froze S-018 (c9357591).\n  - Ledger L-0067 records \"S-018 frozen\".\n  - item/P-005 is at ec329466, pushed with your leave after the surface guard (OK).\n- **check_all on item/P-005:** every freeze check passes. Three known failures remain:\n  - `review_check lint` on reviews/S-018/census.md, part 33's record;\n  - `record_checks merges`, which passes with `--branch item/P-005`;\n  - `v3_checks joins`, which fails until the Check author's `join-test:` tests exist.\n\n## You ruled (verbatim, by the question tool, in this session)\n- Opening the tidy-up pull request: \"Yes, open it (Recommended)\".\n- \"I'll merge #496 now (Recommended)\". Pushing item/P-005 (draft 5 and round 4): \"Yes, push item/P-005 (Recommended)\".\n- \"Merged #496\"\n- F: \"Freeze it (Recommended)\". 26: \"Accept (Recommended)\". 6 to 11: \"All as drafted (Recommended)\". All three are in decisions/questions/P-005-s018-freeze.md.\n- Pushing the frozen S-018 to item/P-005: \"Yes, push it (Recommended)\".\n\n## Still open\n1. **You:** merge pull request #497 (\"Create a merge commit\"). Every file in it is R0.\n2. **After #497 merges:** delete the leftover questions/P-005-s018-freeze.md in a pull request of its own.\n3. **The Check author** writes S-018's locked checks from the frozen spec, including the `join-test:` tests J1 to J11. These must come before any building. Then the build of M6.\n4. **Part 30's two `\"ended\": null` session lines** fail `v3_checks sessions`. The append-only rule refuses an edit, so the fix needs a model rule change.\n5. **reviews/S-018/census.md** fails `review_check lint`. Part 33's record; it predates this session.\n6. **JD (noted, not asked):** Q-005, Q-022 and Q-025 count as still open in the wait count. None falls inside E1's window.\n7. **Records still citing the old census path** specs/S-018-census.md, left as written: briefs and reviews.\n8. **Carried from part 34, item 5.**\n\n## Next starts with\n1. Check that #497 is merged, then delete the leftover question file.\n2. Brief the Check author on S-018's locked checks: specs/S-018.md, every criterion and join, blind to any work.\n3. Once the checks are locked and reviewed: brief the Builder on M6.\n\n## How the work is done (for the next session)\nParts 21 to 34 hold. This part adds the following.\n\n**Run every freeze check before the freezing commit is merged:**\n- spec_check status, predates and facts;\n- v3_checks trace and freeze, with `--base origin/item/P-005`.\n\nA failure goes back to the Definer, and the commit is reset rather than fixed on top.\n\n**A census or other helper file beside a spec:**\n- name it `_`-prefixed, so spec_check status sees one file per spec;\n- write a fact's evidence as `path:line` or as a command.\n\n**Branch:** this session worked on `claude/chief-of-staff-p005-uiyi1g` in Service-Desk, restarted from main after #496 merged. It pushed item/P-005 twice, each time with your leave.\n\n**Local and throwaway:** orch/P-005-S018 (= item/P-005, ec329466), build/definer/S-018, and their worktrees.\n\n## Start prompt for the next session\n> You are my Chief of Staff for the desk, design and building together (P-005, the timeline). Read Service-Desk AGENTS.md and Personal-Org-Operating-Model AGENTS.md, then docs/handoff/2026-12-03-chief-of-staff-p005-35.md and part 34; work on the branch you are given, starting from main, in both repositories. Follow the handoffs' \"How the work is done\". First, watch mockup v56 (https://claude.ai/artifact/AwNUG9jcAQkEGnAyuft58s), the Desk Element Library (https://claude.ai/artifact/UqdAH5E4nwtSJdxcATBp3W) and the scenario card (https://claude.ai/artifact/EqvhDNRRqpYHEwgBgoAmmu); read any comments. Check what I merged (pull request #497), and delete the leftover question file. Ask me before pushing item/P-005. S-018 is frozen: brief the Check author to write its locked checks, the join tests included, from the frozen spec before any building; have them reviewed; then bring me what M6's build needs. My answers already given: freeze S-018 \"Freeze it (Recommended)\", 26 \"Accept (Recommended)\", 6 to 11 \"All as drafted (Recommended)\". The design is frozen. Every card keeps the black box decoded in plain English. Give me prefilled links for any file I commit. Record my answers word for word. End with a handoff and a start prompt.\n",
+    "docs/handoff/2026-12-02-chief-of-staff-p005-34.md": "# Handoff: the desk's timeline work (P-005), 2 December 2026, part 34: the new timeline spec passed its review in round 2, and you answered its six open choices\n\n*Written by the Chief of Staff (session_01QBwHGHq66eAqwctpxeN1mK). Follows part 33, whose \"How the work is done\" holds where this part does not change it. Helpers: the Definer once, resumed twice (draft 1, S-017's status line, draft 2); the Critic twice, each fresh (rounds 1 and 2). One worker restart, after round 2 was committed; nothing was lost.*\n\n## What this means for you\nThe new timeline spec failed its first review on two narrow points: the operating model's spec reviews were credited to a Critic it doesn't have, and a word rule took three checks of research questions for checks of your questions. Both were fixed, each searched as a class across all four projects, and the spec passed its second review. You then answered its six open choices, each as recommended: review files no card of the design is drawn from stay out of the line; failed spec reviews show from their own files in every project; steps whose records don't say what they were stay undrawn, with three safe readings; a check shows its last round's verdict; rounds summed up in one line show once, marked \"reconstructed\"; and the operating model's rulings show, a delegate's marked By proxy. Five of those answers change the spec's text, so it needs one more draft and a review before it can be frozen. Nothing here is irreversible.\n\n## Got done\n- **Watched**: mockup v56, library 71, the scenario card; durable watches registered; no comments.\n- **Merged by the owner before this session**: Service-Desk #494 (part 33's records).\n- **S-018 draft 1** (Definer, 7eee181c to 73bd95f5, and d15917d7 marking S-017 superseded; brief docs/briefs/P-005-S-018-definer.md, return docs/reports/P-005-S-018-definer.md): written from the census, with \"The census, form by form\" (184 lines: 100 forms with a rule, 62 forms and 22 groups not shown) and AC61, a check that fails on a form with no line; the floor (AF, AG's name part, AH, AK) fixed; census items 1 to 21 settled or routed; open questions 26 (summary rounds) and 27 (the owner's words outside answer records) new.\n- **Ledger L-0066** (9b568a4d, digest 90c84158): S-017 superseded by S-018, by stop-9's criteria-wrong; rounds reset, no strike.\n- **Round 1: FAIL** (reviews/S-018/_plan-review-round1.md): GA (a cold-reading word test catching \"research questions\"), GB (the operating model's reviews named as the Critic's), GC to GI non-blocking. I checked GA and GB against the files.\n- **S-018 draft 2** (Definer, 0e5e2720; brief -definer-2.md, return -definer-2.md): GA to GI, with rule (xviii) (every role from the project's own roster) and (xix) (every word test stated and swept). I re-ran AC61's check (184 lines, every file placed once) and re-counted the operating model's ledger (138 rulings, 109 the owner's, 29 a delegate's).\n- **Round 2: PASS** (reviews/S-018/plan.md, 3a2f80d7): HA to HC non-blocking; all six open questions ready.\n- **Questions 22 to 27** filed as questions/P-005-s018-open.md in pull request #495, put on the scenario card (version 4) and by the question tool, answered, and recorded at decisions/questions/P-005-s018-open.md in the same pull request, as the S-015 rulings were (one pushable branch).\n- item/P-005 pushed with your leave (3a2f80d7).\n\n## You ruled (verbatim, by the question tool, in this session)\n- Pushing item/P-005: \"Yes, push item/P-005 (Recommended)\".\n- Opening this session's records pull request: \"Yes, open it (Recommended)\".\n- 22: \"Not as events (Recommended)\". 23: \"From their own file (Recommended)\". 24: \"Undrawn + 3 safe readings (Recommended)\". 25: \"Last round; not a review (Recommended)\". 26: \"Where unmatched, 'reconstructed' (Recommended)\". 27: \"No answer records: By proxy (Recommended)\" (decisions/questions/P-005-s018-open.md).\n\n## Still open\n1. **The owner**: merge pull request #495 (\"Create a merge commit\"). Every file is R0. Two checks fail on it, as on #489, #490 and #494: `record_checks merges` (orchestrator commits on the branch) and `v3_checks sessions` (part 30's two `\"ended\": null` lines).\n2. **S-018 draft 3**: the Definer writes your answers in: 23 (ii) for every project; 24 (i) with (iii) for (b), (i) and (k); 25 (b) (ii) and (e) (i); 26 (ii); 27 (ii-b); and round 2's HA to HC. Then **round 3** by a fresh Critic. A changed criterion needs a review; S-018 has one failed round, so a FAIL here is its second, not its third.\n3. **Before freeze**: experiments/P-005-E1.md and P-005-E2.md re-pointed from S-017 to S-018 (J11; its test fails until then; experiments/** is not the Definer's surface).\n4. **After #495 merges**: delete the leftover questions/P-005-s018-open.md in a pull request of its own.\n5. Carried from part 33: `record_checks merges` on item/P-005; answer records' `Recorded:` line; docs/PROJECT.md section 3 and 3.8.2's text; the proxy line check's colon; the model digest near its word limit; hand-run rounds absent from the dispatch log; status/P-005.toml stale; the record changes for answers 15 and 19; the read-key trial; join-up row 5; whether a plan review closes Design; the open sprint file (docs/sprints/m1.1-first-sprint.md) is still the template's placeholder.\n6. The scenario card's 50 scenarios are S-017's; AC61 is not on it yet, and draft 3's changed criteria should be shown there once written.\n\n## Next starts with\n1. Check pull request #495 is merged; delete the leftover question file.\n2. Brief the Definer on draft 3 (your six answers and HA to HC), then round 3 by a fresh Critic doing the full pass.\n3. On a PASS, the freeze steps: re-point E1 and E2, the scenario card's scenarios, and the freeze ruling.\n\n## How the work is done (for the next session)\nParts 21 to 33 hold, with these additions:\n- **Sweep a finding's class before the next round**: brief every review finding's fix as a class across all four projects (here: every role by each project's own roster; every word test with its plurals). Round 2 passed on that.\n- **A role is never carried across projects**: the operating model has no Critic; its reviews are the Reviewer's (S-018 J1 (xviii)).\n- **Answer in the same pull request when only one branch can be pushed**, saying so in the answer record (as decisions/questions/P-005-s015-rulings.md and -s018-open.md do), and delete the question file later.\n- **Branch**: this session worked on `claude/chief-of-staff-p005-3r9tfj` in Service-Desk (created from main in Model-Lab, Personal-Org-Operating-Model and portfolio, with no commits), and pushed item/P-005 once with the owner's leave. Local only and throwaway: orch/P-005-S018 (= item/P-005), build/definer/S-018, their worktrees (/home/user/wt-orch-S018, /home/user/wt-definer-S018).\n\n## Start prompt for the next session\n> You are my Chief of Staff for the desk, design and building together (P-005, the timeline). Read Service-Desk AGENTS.md and Personal-Org-Operating-Model AGENTS.md, then docs/handoff/2026-12-02-chief-of-staff-p005-34.md and part 33; work on the branch you are given, starting from main, in both repositories. Follow the handoffs' \"How the work is done\". First, watch mockup v56 (https://claude.ai/artifact/AwNUG9jcAQkEGnAyuft58s), the Desk Element Library (https://claude.ai/artifact/UqdAH5E4nwtSJdxcATBp3W) and the scenario card (https://claude.ai/artifact/EqvhDNRRqpYHEwgBgoAmmu); read any comments. Check what I merged (pull request #495), and delete the leftover question file. Ask me before pushing item/P-005. Brief the Definer to write S-018 draft 3 with my six answers (decisions/questions/P-005-s018-open.md) and round 2's HA to HC; then round 3 by a fresh Critic doing the full pass across every project; a third failed round brings me a stop card. On a pass, take S-018 to its freeze: re-point the experiment registrations, bring the scenario card's scenarios up to S-018, and put the freeze to me. My answers already given: stop card 9 \"criteria-wrong (Recommended)\" with \"Each project's own ways (Recommended)\"; questions 22 to 27 all as recommended. The design is frozen. Every card keeps the black box decoded in plain English. Give me prefilled links for any file I commit. Record my answers word for word. End with a handoff and a start prompt.\n"
+   },
+   "commits": [
+    {
+     "sha": "e63ebbdccf31162f2c4bb149f81b9db37a6a73f6",
+     "node_id": "C_kwDOU1zG7toAKGU2M2ViYmRjY2YzMTE2MmYyYzRiYjE0OWY4MWI5ZGIzN2E2YTczZjY",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-12-02T16:38:25Z"
+      },
+      "committer": {
+       "name": "Claude",
+       "email": "noreply@anthropic.com",
+       "date": "2026-12-03T00:51:23Z"
+      },
+      "message": "P-005: this session's start line\n\nAgent-Session: session_01QBwHGKTEFs33uZUc51nZ5x\nOutcome: The session's start is on record.",
+      "tree": {
+       "sha": "cb6eebaea9ef5c5e7221281e4bcf61f090b2f778",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/cb6eebaea9ef5c5e7221281e4bcf61f090b2f778"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/e63ebbdccf31162f2c4bb149f81b9db37a6a73f6",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQMhcsAHS\nwHRL/3yaUNmWP3uzQBWFN178sB+izkeQEScUvezmd1Ps4R2PTQ1hej5tyHNhEmJfcSFqK5bpB0Gn\ncgE=\n-----END SSH SIGNATURE-----",
+       "payload": "tree cb6eebaea9ef5c5e7221281e4bcf61f090b2f778\nparent 1c0c6fdd0b06768ca6b060665c069c15a6e1f4d5\nauthor chief-of-staff <chief-of-staff@agents.invalid> 1796229505 +0000\ncommitter Claude <noreply@anthropic.com> 1796259083 +0000\n\nP-005: this session's start line\n\nAgent-Session: session_01QBwHGKTEFs33uZUc51nZ5x\nOutcome: The session's start is on record.\n",
+       "verified_at": "2026-12-03T00:52:05Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/e63ebbdccf31162f2c4bb149f81b9db37a6a73f6",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/e63ebbdccf31162f2c4bb149f81b9db37a6a73f6",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/e63ebbdccf31162f2c4bb149f81b9db37a6a73f6/comments",
+     "author": null,
+     "committer": {
+      "login": "claude",
+      "id": 81847,
+      "node_id": "MDQ6VXNlcjgxODQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/claude",
+      "html_url": "https://github.com/claude",
+      "followers_url": "https://api.github.com/users/claude/followers",
+      "following_url": "https://api.github.com/users/claude/following{/other_user}",
+      "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+      "organizations_url": "https://api.github.com/users/claude/orgs",
+      "repos_url": "https://api.github.com/users/claude/repos",
+      "events_url": "https://api.github.com/users/claude/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/claude/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "1c0c6fdd0b06768ca6b060665c069c15a6e1f4d5",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/1c0c6fdd0b06768ca6b060665c069c15a6e1f4d5",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/1c0c6fdd0b06768ca6b060665c069c15a6e1f4d5"
+      }
+     ],
+     "files": [
+      {
+       "sha": "27467ee8d11635f77f76aa6032ca2506ef0dd0f9",
+       "filename": "sessions/chief-of-staff/session_01QBwHGKTEFs33uZUc51nZ5x.jsonl",
+       "status": "added",
+       "additions": 1,
+       "deletions": 0,
+       "changes": 1,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/e63ebbdccf31162f2c4bb149f81b9db37a6a73f6/sessions%2Fchief-of-staff%2Fsession_01QBwHGKTEFs33uZUc51nZ5x.jsonl",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/e63ebbdccf31162f2c4bb149f81b9db37a6a73f6/sessions%2Fchief-of-staff%2Fsession_01QBwHGKTEFs33uZUc51nZ5x.jsonl",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/sessions%2Fchief-of-staff%2Fsession_01QBwHGKTEFs33uZUc51nZ5x.jsonl?ref=e63ebbdccf31162f2c4bb149f81b9db37a6a73f6"
+      }
+     ]
+    },
+    {
+     "sha": "790ebc0e728c3398104107a0477423d1c9332c80",
+     "node_id": "C_kwDOU1zG7toAKDc5MGViYzBlNzI4YzMzOTgxMDQxMDdhMDQ3NzQyM2QxYzkzMzJjODA",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-12-03T01:09:20Z"
+      },
+      "committer": {
+       "name": "Claude",
+       "email": "noreply@anthropic.com",
+       "date": "2026-12-03T01:09:20Z"
+      },
+      "message": "P-005: the Chief of Staff's session end line\n\nAgent-Session: session_01QBwHGKTEFs33uZUc51nZ5x\nOutcome: The session is closed on record.",
+      "tree": {
+       "sha": "34dc68b30bbf1ac2f704271cb869c15d10d5c629",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/34dc68b30bbf1ac2f704271cb869c15d10d5c629"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/790ebc0e728c3398104107a0477423d1c9332c80",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQJz+ubLG\npHhwMo5DQ8P6vM9AIWydQLMaTn8xHCPUvvC3KETJLMe/zpCaPZ4epD6il4XJmYE62/se9QPMMbw7\nuwM=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 34dc68b30bbf1ac2f704271cb869c15d10d5c629\nparent b2ea4818829cc88a836e5dc3ec483afd4ff0d39d\nauthor chief-of-staff <chief-of-staff@agents.invalid> 1796260160 +0000\ncommitter Claude <noreply@anthropic.com> 1796260160 +0000\n\nP-005: the Chief of Staff's session end line\n\nAgent-Session: session_01QBwHGKTEFs33uZUc51nZ5x\nOutcome: The session is closed on record.\n",
+       "verified_at": "2026-12-03T01:09:22Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/790ebc0e728c3398104107a0477423d1c9332c80",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/790ebc0e728c3398104107a0477423d1c9332c80",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/790ebc0e728c3398104107a0477423d1c9332c80/comments",
+     "author": null,
+     "committer": {
+      "login": "claude",
+      "id": 81847,
+      "node_id": "MDQ6VXNlcjgxODQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/claude",
+      "html_url": "https://github.com/claude",
+      "followers_url": "https://api.github.com/users/claude/followers",
+      "following_url": "https://api.github.com/users/claude/following{/other_user}",
+      "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+      "organizations_url": "https://api.github.com/users/claude/orgs",
+      "repos_url": "https://api.github.com/users/claude/repos",
+      "events_url": "https://api.github.com/users/claude/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/claude/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "b2ea4818829cc88a836e5dc3ec483afd4ff0d39d",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/b2ea4818829cc88a836e5dc3ec483afd4ff0d39d",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/b2ea4818829cc88a836e5dc3ec483afd4ff0d39d"
+      }
+     ],
+     "files": [
+      {
+       "sha": "60b6dcaaf42169724861b7786131d6938a087646",
+       "filename": "sessions/chief-of-staff/session_01QBwHGKTEFs33uZUc51nZ5x.jsonl",
+       "status": "modified",
+       "additions": 1,
+       "deletions": 0,
+       "changes": 1,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/790ebc0e728c3398104107a0477423d1c9332c80/sessions%2Fchief-of-staff%2Fsession_01QBwHGKTEFs33uZUc51nZ5x.jsonl",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/790ebc0e728c3398104107a0477423d1c9332c80/sessions%2Fchief-of-staff%2Fsession_01QBwHGKTEFs33uZUc51nZ5x.jsonl",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/sessions%2Fchief-of-staff%2Fsession_01QBwHGKTEFs33uZUc51nZ5x.jsonl?ref=790ebc0e728c3398104107a0477423d1c9332c80"
+      }
+     ]
+    },
+    {
+     "sha": "b2ea4818829cc88a836e5dc3ec483afd4ff0d39d",
+     "node_id": "C_kwDOU1zG7toAKGIyZWE0ODE4ODI5Y2M4OGE4MzZlNWRjM2VjNDgzYWZkNGZmMGQzOWQ",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-12-03T01:09:20Z"
+      },
+      "committer": {
+       "name": "Claude",
+       "email": "noreply@anthropic.com",
+       "date": "2026-12-03T01:09:20Z"
+      },
+      "message": "P-005: handoff part 35, S-018 frozen, with the start prompt\n\nAgent-Session: session_01QBwHGKTEFs33uZUc51nZ5x\nOutcome: The next session can start the Check author on S-018's locked checks.",
+      "tree": {
+       "sha": "a0c15802e3b0dc73854981c55ebbea8d27062c93",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/a0c15802e3b0dc73854981c55ebbea8d27062c93"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/b2ea4818829cc88a836e5dc3ec483afd4ff0d39d",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQBXe68wa\nFtNFtp19d0RkGMQI++haeFDp0hXx1d3nxvUk2za7Qj8+HL+kVBvjU/ChwmYGUJvBA69mKopDji6G\nZQk=\n-----END SSH SIGNATURE-----",
+       "payload": "tree a0c15802e3b0dc73854981c55ebbea8d27062c93\nparent 148bd0c0999534923e7c4f72e6397a5583ace310\nauthor orchestrator <orchestrator@agents.invalid> 1796260160 +0000\ncommitter Claude <noreply@anthropic.com> 1796260160 +0000\n\nP-005: handoff part 35, S-018 frozen, with the start prompt\n\nAgent-Session: session_01QBwHGKTEFs33uZUc51nZ5x\nOutcome: The next session can start the Check author on S-018's locked checks.\n",
+       "verified_at": "2026-12-03T01:09:22Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/b2ea4818829cc88a836e5dc3ec483afd4ff0d39d",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/b2ea4818829cc88a836e5dc3ec483afd4ff0d39d",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/b2ea4818829cc88a836e5dc3ec483afd4ff0d39d/comments",
+     "author": null,
+     "committer": {
+      "login": "claude",
+      "id": 81847,
+      "node_id": "MDQ6VXNlcjgxODQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/claude",
+      "html_url": "https://github.com/claude",
+      "followers_url": "https://api.github.com/users/claude/followers",
+      "following_url": "https://api.github.com/users/claude/following{/other_user}",
+      "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+      "organizations_url": "https://api.github.com/users/claude/orgs",
+      "repos_url": "https://api.github.com/users/claude/repos",
+      "events_url": "https://api.github.com/users/claude/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/claude/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "148bd0c0999534923e7c4f72e6397a5583ace310",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/148bd0c0999534923e7c4f72e6397a5583ace310",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/148bd0c0999534923e7c4f72e6397a5583ace310"
+      }
+     ],
+     "files": [
+      {
+       "sha": "df6c3d874ac1a2e07dc8d099257da73bbaa3b8d6",
+       "filename": "docs/handoff/2026-12-03-chief-of-staff-p005-35.md",
+       "status": "added",
+       "additions": 90,
+       "deletions": 0,
+       "changes": 90,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/b2ea4818829cc88a836e5dc3ec483afd4ff0d39d/docs%2Fhandoff%2F2026-12-03-chief-of-staff-p005-35.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/b2ea4818829cc88a836e5dc3ec483afd4ff0d39d/docs%2Fhandoff%2F2026-12-03-chief-of-staff-p005-35.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/docs%2Fhandoff%2F2026-12-03-chief-of-staff-p005-35.md?ref=b2ea4818829cc88a836e5dc3ec483afd4ff0d39d"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "sample": {
+  "what": "the keys of batch 1 (model S-040 AC3; Service-Desk governance/checks/v3_checks.py SESSION_KEYS, SESSION_OPTIONAL, SNAPSHOT_KEYS at cb03ee60) added to the real lines with sample values; no session on any main writes them yet",
+  "added": {
+   "start": [
+    "project",
+    "name",
+    "from_handover"
+   ],
+   "checkin": "the whole line (after the third helper line)",
+   "end": [
+    "project",
+    "context_used",
+    "handover_required",
+    "handover",
+    "handed_on",
+    "snapshot"
+   ]
+  },
+  "snapshot_words": "written for the sample from handoff part 35's sections"
+ }
+}

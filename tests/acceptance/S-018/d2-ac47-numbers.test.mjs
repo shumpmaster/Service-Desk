@@ -1,28 +1,39 @@
 // AC47 — numbers (specs/S-018.md line 161; J1's `number`, line 266; J3, line 420): each level counted
 // inside the one above, never reused within one read; the same records always give the same numbers;
 // a record that shows up later with an earlier time can move the numbers after it, and nothing else does.
-// Real records: cases/d2/S018-D2-history.json (60 commits on Service-Desk's main) and part 1's cases.
-// The rows' numbers are checked against the events' in d2-j3-screens.test.mjs.
+// Real records: cases/d2/S018-D2-levels.json (60 commits on Service-Desk's main with its plans, sprint
+// files, status files and specs, so that there are phases, milestones and sprints to count inside),
+// S018-D2-history.json and part 1's cases. The rows' numbers are checked against the events' in
+// d2-j3-screens.test.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadD2, part1Cases, readOf, when } from './d2-lib.mjs';
+import { loadD2, part1Cases, readOf, view, projectAddress, when } from './d2-lib.mjs';
 
 const history = loadD2('S018-D2-history');
-const all = [history, ...part1Cases('j1')];
+const levels = loadD2('S018-D2-levels');
+const all = [levels, history, ...part1Cases('j1')];
 const FORM = /^\d+(\.\d+){0,3}$/;
 
-function numbered(events) { return events.filter((e) => e.number !== null); }
+// Every event a project's list draws as its own row carries a number (AC47); J1 allows null only for
+// an action between events, which no record here is. A session's items are placed by AC51's rule.
+function numbered(events) {
+  const missing = events.filter((e) => e.number === null && e.rolls_into === null && !['session start', 'handover'].includes(e.kind));
+  if (missing.length) throw new Error(`events with no number: ${missing.slice(0, 10).map((e) => e.id).join(', ')}`);
+  return events.filter((e) => e.number !== null);
+}
 
 for (const { file, data } of all) {
-  test(`AC47 ${data.case}: numbers are "<phase>[.<milestone>[.<sprint>[.<event>]]]" and never reused within one read`, () => {
+  test(`AC47 ${data.case}: numbers are "<phase>[.<milestone>[.<sprint>[.<event>]]]" and never reused within one project's list in one read`, () => {
     const ev = numbered(readOf(data));
     const errs = [];
     const seen = new Map();
     for (const e of ev) {
       if (!FORM.test(e.number)) errs.push(`${e.id}: number ${JSON.stringify(e.number)} is not phase 2, milestone 2.2, sprint 2.2.2, event 2.2.2.10`);
       if (e.number.split('.').some((n) => Number(n) < 1)) errs.push(`${e.id}: number ${e.number} counts from 0`);
-      if (seen.has(e.number)) errs.push(`${e.id} and ${seen.get(e.number)} share the number ${e.number}`);
-      seen.set(e.number, e.id);
+      // AC47 numbers the events "in a project's list": each project counts its own phases from 1.
+      const key = `${e.project} ${e.number}`;
+      if (seen.has(key)) errs.push(`${e.id} and ${seen.get(key)} share the number ${e.number} in ${e.project}`);
+      seen.set(key, e.id);
     }
     assert.deepEqual(errs, [], `${file}:\n  ${errs.join('\n  ')}`);
   });
@@ -84,4 +95,54 @@ test('AC47: a record that shows up with an earlier time moves only the numbers a
     if (m.get(e.id) !== e.number) errs.push(`${e.id} (before ${mid.sha.slice(0, 8)}): ${e.number} with that commit, ${m.get(e.id)} without it`);
   }
   assert.deepEqual(errs, []);
+});
+
+// ---------- the levels (C2-A) ----------
+const DEPTH = { phase: 1, milestone: 2, sprint: 3, event: 4 };
+test('AC47: on a project\'s whole list, phase n, milestone n.m, sprint n.m.s and event n.m.s.e, each counted from 1 inside the one above, in order (S018-D2-levels)', () => {
+  const ev = readOf(levels.data);
+  const errs = [];
+  for (const project of [...new Set(ev.map((e) => e.project))]) {
+    const r = view(levels.data, { address: projectAddress(project), do: ['open folds', ...Array(60).fill('load earlier')] });
+    const byId = new Map(r.events.map((e) => [e.id, e]));
+    const stack = {}; // depth -> the number of the last row seen at that depth
+    const children = new Map(); // parent number -> [last parts in row order]
+    const kids = (parent, n) => { if (!children.has(parent)) children.set(parent, []); children.get(parent).push(n); };
+    const seq = new Map(); // parent number -> last parts of its rows, in row order
+    let counted = { phase: 0, milestone: 0, sprint: 0, event: 0 };
+    for (const x of r.rows) {
+      if (!(x.item in DEPTH)) continue;
+      const d = DEPTH[x.item];
+      counted[x.item] += 1;
+      const label = `${x.item} row ${JSON.stringify(x.title)}`;
+      if (x.number === null || !FORM.test(x.number)) { errs.push(`${project}: ${label} carries no number (${JSON.stringify(x.number)})`); continue; }
+      const parts = x.number.split('.');
+      if (parts.length !== d) { errs.push(`${project}: ${label} is numbered ${x.number}, not a ${x.item}'s ${d}-part number`); continue; }
+      const parent = parts.slice(0, -1).join('.');
+      if (d > 1 && stack[d - 1] !== parent) errs.push(`${project}: ${label} ${x.number} is not inside the ${Object.keys(DEPTH)[d - 2]} row above it (${stack[d - 1] || 'none'})`);
+      stack[d] = x.number;
+      for (let k = d + 1; k <= 4; k += 1) delete stack[k];
+      kids(parent, Number(parts[d - 1]));
+      if (!seq.has(parent)) seq.set(parent, []);
+      seq.get(parent).push(Number(parts[d - 1]));
+      // an event's rolled-up events count inside the same sprint
+      for (const id of x.rolled_up) {
+        const e = byId.get(id);
+        if (e && e.number !== null) {
+          const ep = e.number.split('.');
+          if (ep.slice(0, -1).join('.') !== parent) errs.push(`${project}: ${id}, rolled into ${x.number}, is numbered ${e.number}, outside sprint ${parent}`);
+          else kids(parent, Number(ep[ep.length - 1]));
+        }
+      }
+    }
+    for (const lvl of ['phase', 'milestone', 'sprint', 'event']) if (!counted[lvl]) errs.push(`${project}: no ${lvl} row on the whole list of these records (plans, sprint files and specs on main)`);
+    for (const [parent, ns] of children) {
+      const sorted = [...ns].sort((a, b) => a - b);
+      if (sorted.some((n, i) => n !== i + 1)) errs.push(`${project}: inside ${parent || 'the project'}, the numbers are ${JSON.stringify(ns)}, not 1, 2, 3 … counted without gaps`);
+    }
+    for (const [parent, ns] of seq) {
+      if (ns.some((n, i) => i > 0 && !(n > ns[i - 1]))) errs.push(`${project}: inside ${parent || 'the project'}, rows read ${JSON.stringify(ns)}: each level is counted in the order things started, top down`);
+    }
+  }
+  assert.deepEqual(errs, [], errs.slice(0, 40).join('\n'));
 });

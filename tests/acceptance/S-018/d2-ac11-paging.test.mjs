@@ -1,4 +1,4 @@
-// AC11 — going back through a project's history (specs/S-018.md line 145): earlier events load in
+// AC11 — going back through a project's history (specs/S-018.md line 154): earlier events load in
 // pages, back to the project's first record, never all at once on opening. Real records:
 // cases/d2/S018-D2-history.json (60 commits on Service-Desk's main). The page size is the Builder's;
 // the spec gives none (d2-README open point D2-9), so this check holds only that 60 events are not all
@@ -33,12 +33,12 @@ test('AC11: opening a project with 60 events does not draw them all at once, and
 test('AC11: loading earlier events, page by page, reaches the project\'s first record, each page adding to the last', () => {
   const ev = readOf(data);
   const address = projectAddress(ev[0].project);
-  let before = drawn(view(data, { address })).size;
+  let before = drawn(view(data, { address, do: ['open folds'] })).size;
   let k = 0;
   let r;
   do {
     k += 1;
-    r = view(data, { address, do: Array(k).fill('load earlier') });
+    r = view(data, { address, do: ['open folds', ...Array(k).fill('load earlier')] });
     const now = drawn(r).size;
     assert.ok(now >= before, `page ${k}: fewer events drawn (${now}) than before (${before})`);
     if (now === before) break;

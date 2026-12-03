@@ -1,11 +1,12 @@
 // AC9 (home shows every connected project, line 152), AC14 (as-of, Checking, Late, line 157), AC16
 // (a failed read, line 159) and AC54 (nothing waits, line 168), through the adapter's "view" kind.
 // Real records: cases/d2/S018-D2-four-projects.json (the four projects' main head commits; nothing in
-// them waits) and cases/d2/S018-D2-waiting.json (an owner question with no answer). Each project's
-// read history (`read_at`, d2-README) is the case's own: when its last good and failed reads were.
+// them waits) and a world where something waits (d2-lib `waitingWorld`: part 3's real
+// Personal-Org-Operating-Model at 2981b9d, Q-033 with no answer file, beside Model-Lab's and the
+// portfolio's main head commits). Each project's read history (`read_at`, d2-README) is the case's own.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadD2, readOf, view, has, flat, holdsClock, projectAddress, iso, instant } from './d2-lib.mjs';
+import { loadD2, readOf, view, j4Of, waitingWorld, has, flat, holdsClock, projectAddress, iso, instant } from './d2-lib.mjs';
 
 const { file, data } = loadD2('S018-D2-four-projects');
 const NOW = data.now;
@@ -83,15 +84,52 @@ test('AC54: nothing waits and every project read -> "Nothing needs you." on home
   const needs = view(c, { address: '#/needs' });
   assert.ok(has(needs, 'Nothing waits on you.'), 'Needs you does not say "Nothing waits on you."');
   assert.ok(needs.controls.some((x) => /Needs you, nothing waiting/.test(x.label)), 'the tab\'s label for screen readers does not read "Needs you, nothing waiting"');
+  assert.equal(needs.waiting.length, 0);
+  assert.ok(/Waiting on you\W{0,3}0\b/.test(flat(needs.text)), 'Needs you\'s Waiting on you does not read 0');
+  // no badge on the tab (its label carries no count), no count on any project pill, no waiting part in a phase heading
+  assert.ok(!needs.controls.concat(home.controls).some((x) => /Needs you,? \d/.test(x.label)), 'the tab carries a badge count');
+  for (const p of names()) {
+    const page = view(c, { address: projectAddress(p) });
+    assert.equal(page.waiting.length, 0, `${p}: its pill or list counts something waiting`);
+    assert.ok(!/\b\d+ things? waits? on you/.test(flat(page.text)), `${p}: the phase heading keeps its waiting part`);
+    assert.ok(has(page, 'Nothing waits on you') || !/waits? on you/.test(flat(page.text)), `${p}: its own list of what waits says other than nothing waits`);
+  }
 });
 
 test('AC54: while something waits, "Nothing needs you" is never shown (an open owner question)', () => {
-  const w = loadD2('S018-D2-waiting').data;
-  const waiting = readOf(w).filter((e) => e.waits_on_owner);
-  assert.ok(waiting.length >= 1, 'the reader gives no waiting event for an owner question with no answer');
+  const w = waitingWorld();
+  const j4 = j4Of(w);
+  assert.ok(j4.length >= 1, 'J4 lists nothing waiting for Q-033 with no answer file');
   for (const address of ['#/', '#/needs']) {
     const r = view(w, { address });
     assert.ok(!has(r, 'Nothing needs you') && !has(r, 'Nothing waits on you.'), `${address}: says nothing waits`);
-    assert.ok(r.waiting.length >= 1, `${address}: draws nothing waiting`);
+    for (const e of j4) assert.ok(r.waiting.some((x) => x.id === e.id), `${address}: ${e.id} is not drawn`);
   }
+});
+
+// C2-D: AC16's waiting steps, on records where something waits (the waiting world, its Q-033 project failing).
+test('AC16: a failed read keeps the project\'s waiting steps on the list as last read, with their as-of mark; home says the project cannot be read and may hold more; it leaves the quiet group', () => {
+  const w = waitingWorld();
+  const j4 = j4Of(w);
+  assert.ok(j4.length >= 1, 'J4 lists nothing waiting in these records');
+  const bad = j4[0].project;
+  const okAt = iso(instant(w.now) - 40 * 60000);
+  w.projects.forEach((p) => { p.read_at = p.project === bad ? { ok: okAt, failed: iso(instant(w.now) - 60000) } : { ok: iso(instant(w.now) - 60000), failed: null }; });
+  for (const address of ['#/', '#/needs']) {
+    const r = view(w, { address });
+    for (const e of j4.filter((x) => x.project === bad)) {
+      const x = r.waiting.find((y) => y.id === e.id);
+      assert.ok(x, `${address}: ${e.id} left the waiting list when its project's read failed`);
+      assert.ok(typeof x.as_of === 'string' && instant(x.as_of) === instant(okAt), `${address}: ${e.id} is not marked with the as-of time of its last read (${okAt}); as_of ${JSON.stringify(x.as_of)}`);
+    }
+    assert.ok(!has(r, 'Nothing needs you'), `${address}: "Nothing needs you" while a project cannot be read`);
+  }
+  const home = view(w, { address: '#/' });
+  const t = flat(home.text);
+  const sentence = t.split(/(?<=[.!?])\s+|\n/).find((x) => x.includes(short(bad)) && /can(no|')t be read/i.test(x));
+  assert.ok(sentence && /\bmore\b/i.test(sentence),
+    `home's sentence of how many things need the owner does not say ${short(bad)} cannot be read and may hold more: ${JSON.stringify(sentence)}`);
+  const quiet = t.match(/Nothing waits on you in ([^\n.]*)/);
+  if (quiet) assert.ok(!quiet[1].includes(short(bad)), `the quiet line names the unreadable project: ${quiet[0]}`);
+  assert.ok(/Can't read since/.test(t) && t.includes(short(bad)), `home has no line of its own for ${short(bad)}`);
 });

@@ -1,12 +1,12 @@
 // join-test: S-018/J13
 // J13 — a place on the desk -> its address (specs/S-018.md line 430), with AC48 (line 162) and AC10's
-// "kept across a reload" (line 144). Each form of address is opened, then each awkward case.
+// "kept on the device across a reload and across each read" (line 153). Each form of address is opened, then each awkward case.
 // Real-on-real: cases/d2/S018-D2-four-projects.json (the four projects' main head commits) and part 1's
 // S018-J1-commit (an agent's commit and the owner's); the addresses are built from the events the
 // reader gives for them (J1's `id` and `project`), each percent-encoded as J13 says.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadD2, part1Cases, readOf, view, enc, projectAddress, eventAddress, sheetAddress } from './d2-lib.mjs';
+import { loadD2, part1Cases, readOf, view, j4Of, waitingWorld, enc, projectAddress, eventAddress, sheetAddress } from './d2-lib.mjs';
 
 const four = loadD2('S018-D2-four-projects').data;
 const commitCase = part1Cases('j1').find((x) => x.data.case === 'S018-J1-commit').data;
@@ -95,11 +95,35 @@ test('J13 awkward: an address written before an id\'s form changed is treated as
   assert.ok(r.not_found, 'the old form is opened as found');
 });
 
-test('J13 awkward: an address opened on another device opens the place, without the first device\'s last look', () => {
+test('J13 awkward: an address opened on another device opens the place, without the first device\'s last look or typed words', () => {
   const [e] = readOf(commitCase);
-  const first = view(commitCase, { address: eventAddress(e), device: { last_look: '2026-01-01T00:00:00Z' } });
-  const other = view(commitCase, { address: eventAddress(e), device: { last_look: null } });
+  const address = sheetAddress(e);
+  const first = view(commitCase, { address, device: { last_look: '2026-01-01T00:00:00Z', typed: { [address]: 'words typed on the first device' } } });
+  assert.equal(first.typed, 'words typed on the first device', 'the first device does not keep its typed words at the place (AC10)');
+  const other = view(commitCase, { address, device: { last_look: null } });
   assert.equal(first.address, other.address);
   assert.equal(other.last_look, null, 'the other device holds no last look');
   assert.equal(other.bell.dot, false, 'the other device shows the first-open state');
+  assert.ok(other.typed === null || other.typed === '', `the other device shows the first device's typed words: ${JSON.stringify(other.typed)}`);
+});
+
+test('J13: a waiting step\'s sheets, #/p/<repo>/s/wait/<J4 id> and #/p/<repo>/s/<J4 kind>/<J4 id>, open on its project (the waiting world: Q-033)', () => {
+  const w = waitingWorld();
+  const j4 = j4Of(w);
+  assert.ok(j4.length >= 1, 'J4 lists nothing waiting');
+  for (const e of j4) {
+    for (const kind of ['wait', e.kind]) {
+      opens(w, `${projectAddress(e.project)}/s/${enc(kind)}/${enc(e.id)}`, { screen: 'project', project: e.project, sheet: { kind, id: e.id } });
+    }
+  }
+});
+
+test('AC10: across each read the place and the words typed there are kept (the same records read again)', () => {
+  const [e] = readOf(commitCase);
+  const address = sheetAddress(e);
+  const r = view(commitCase, { address, device: { last_look: null, typed: { [address]: 'half a sentence' } }, do: ['read', 'read'],
+    next_reads: [commitCase.projects, commitCase.projects] });
+  assert.equal(r.address, address, `a read moved the owner to ${r.address}`);
+  assert.equal(r.typed, 'half a sentence', 'a read lost the words typed at the place');
+  assert.deepEqual(r.sheet, { kind: 'event', id: e.id }, 'a read closed the open sheet');
 });

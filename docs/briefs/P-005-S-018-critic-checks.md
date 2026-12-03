@@ -25,3 +25,9 @@ A finding is **blocking** if a check would pass a build that breaks its criterio
 
 ## Do not read
 src/, docs/handover/, docs/reports/, docs/briefs/ (except this file), tests/desk/, any -notes.md file, and anything under /tmp except the check log your dispatch names.
+
+## Round 2 (added by the Chief of Staff, 3 December 2026)
+This is **round 2** of the locked checks' review, by a fresh Critic per part. Round 1 failed all three parts; its verdicts are recorded verbatim in reviews/S-018/_critic-checks.md in your checkout (your pack's feedback file). Do both:
+1. **Round 1's findings for your part**: check each blocking and non-blocking finding is fixed, and that each fix holds as a class across your part, not only where the finding pointed.
+2. **The full pass again** (items 1 to 7 above), afresh, on the whole of your part as it now stands, including what was added.
+Part 2 now uses part 3's `waiting-list` kind and copies of part 3's cases (cases/d2/from-d3/); judge part 2's use of them, not part 3's own checks, which are still being fixed. A FAIL here is round 2; a third failed round goes back to the owner.

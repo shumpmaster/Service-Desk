@@ -1,0 +1,81 @@
+{
+ "case": "S018-D3-AC40B-sd-gates",
+ "kind": "wait-count",
+ "window": {
+  "start": "2026-11-13T00:00:00Z",
+  "end": "2026-11-14T00:00:00Z"
+ },
+ "clones": {
+  "shumpmaster/Service-Desk": "Service-Desk"
+ },
+ "mains": {
+  "shumpmaster/Service-Desk": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+ },
+ "github": {
+  "shumpmaster/Service-Desk": {
+   "pulls": [],
+   "pull_events": {},
+   "runs": [],
+   "approvals": {},
+   "deployments": [],
+   "deployment_statuses": {}
+  }
+ },
+ "about": "Service-Desk, 13 November 2026 (UTC): the timeline's Design gate cards P-005-dor-2 and P-005-dor-3 and the readiness card before them.",
+ "spec": [
+  "AC40 line 224-236",
+  "J4 line 421 (the id rule)",
+  "\"Who decided\" lines 130-137"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "clone": "full history of shumpmaster/Service-Desk, main at ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+   "read": "2026-12-03"
+  }
+ ],
+ "expect_waits": [
+  {
+   "id": "P-005-dor-2",
+   "kind": "gate",
+   "project": "shumpmaster/Service-Desk",
+   "start": [
+    "2026-11-13T05:36:25Z"
+   ],
+   "end": [
+    "2026-11-13T14:14:25Z"
+   ],
+   "actor": "owner",
+   "why": "AC40: a gate waits from the main-line commit holding its gate case (queue/P-005-dor-2.md, 984f4bc7, 05:36:25+00:00) to the one holding its ruling (decisions/P-005/dor-2.md, 5ceb3a58, 08:14:25-06:00); the ruling's line 2 is `Proxy:`, and a gate's ruling is the owner's in every case (\"Who decided\" (c))"
+  },
+  {
+   "id": "P-005-dor-3",
+   "kind": "gate",
+   "project": "shumpmaster/Service-Desk",
+   "start": [
+    "2026-11-13T14:50:17Z"
+   ],
+   "end": [
+    "2026-11-13T16:06:11Z"
+   ],
+   "actor": "owner",
+   "utc_start": true,
+   "why": "AC40: gate case 04b722ec, committed at 14:50:17+00:00 (a time read in UTC, a known offset: in the medians), to its ruling c047f764 (10:06:11-06:00), `Proxy:` line, the owner's by (c)"
+  },
+  {
+   "id": "P-005-dor-fail-1",
+   "kind": "card",
+   "project": "shumpmaster/Service-Desk",
+   "start": [
+    "2026-11-13T04:38:17Z"
+   ],
+   "end": [
+    "2026-11-13T04:44:37Z"
+   ],
+   "actor": "owner",
+   "why": "AC40: a readiness card (`dor-fail`) raised 03:50:45Z, shown by its notes (c64eb63a, 04:38:17Z), ended by 21009243 (04:44:37Z)"
+  }
+ ],
+ "expect_if_listed": [],
+ "expect_absent": []
+}

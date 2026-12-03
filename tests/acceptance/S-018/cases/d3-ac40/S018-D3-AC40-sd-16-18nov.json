@@ -1101,7 +1101,16 @@
    "end": "2026-11-17T13:37:02Z",
    "actor": "owner",
    "id": "question:P-005-s012-pr-counted",
-   "why": "ended inside the window"
+   "why": "ended inside the window",
+   "start_record": [
+    "#452",
+    "/pull/452",
+    "pulls/452"
+   ],
+   "end_record": [
+    "decisions/questions/P-005-s012-pr-counted.md",
+    "db65bf8"
+   ]
   },
   {
    "id": "P-005-stop-6",
@@ -1113,7 +1122,14 @@
    "actor": "owner",
    "end": "still open",
    "so_far_hours": 21.088055555555556,
-   "why": "AC40: a wait that ended after the window's end is \"still open\", at its wait so far, measured to the window's end (records dated after it are not read)"
+   "why": "AC40: a wait that ended after the window's end is \"still open\", at its wait so far, measured to the window's end (records dated after it are not read)",
+   "start_record": [
+    "dispatch-log/2026-11.jsonl"
+   ],
+   "end_record": [
+    "decisions/P-005/stop-6.md",
+    "5a29e1e"
+   ]
   }
  ],
  "expect_absent": []

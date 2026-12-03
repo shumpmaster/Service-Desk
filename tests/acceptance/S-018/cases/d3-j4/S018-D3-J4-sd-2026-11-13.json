@@ -1150,9 +1150,15 @@
    "present": true,
    "fields": {
     "kind": "question",
-    "name": "Question"
+    "name": "Question",
+    "holds_up": {
+     "phase": null,
+     "milestones": [
+      "M4"
+     ]
+    }
    },
-   "why": "J4's question rule, as above"
+   "why": "J4's question rule, as above; `holds_up`: its piece's spec, specs/S-009.md, on main at 8180f406 with `milestones: M4` (line 7), and its own `Milestone: M4` agree, so one milestone, M4, and no phase (round 1's C3-F)"
   },
   {
    "match": {

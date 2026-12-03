@@ -1,0 +1,45 @@
+{
+ "case": "S018-D3-AC57B-stop",
+ "kind": "decoded-card",
+ "records_from": "S018-D3-J4-sd-2026-11-17",
+ "overlay": {
+  "queue/P-005-stop-6.md": "# Decision card — P-005 stop-6\n\nitem: P-005   kind: project   gate: stop   card: 6   route: triage-return\nanswer: write `decisions/P-005/stop-6.md`, first line `Decision: <word>` (one of the words below).\nMilestone: M6, M7, M8\n\n## 1. The decision\nThe work reached the stop rule. What happens next?\n\n## 2. Why it's yours\nRoute `triage-return` of governance/ROUTING.toml (model S-012) sends this card to the owner. Triage traced the failure chain to its root cause; its recorded return is linked below.\n\n## 3. Background\n- stage 3, role critic-triage, last verdict none\n- plan round 3, build round 0, confirm used: no\n- sessions this stage: 6 of 12\n- spec: S-012 (supersedes S-010, S-011)\n\n## In plain words\n- The idea: The timeline work reached the stop rule and needs a way forward.\n- Established: Triage traced the failure to the pull-request rule in the spec.\n- Left open: Which rule the new spec takes.\n- Next: The Definer writes a new spec, or the stage checker checks once more.\n- Heading: A spec the plan review passes.\n- Outlook: Plan adjusted, Process fault\n\n## 4. Options\n- Write a new spec (`re-specify`) — Brings: a fresh spec from the Definer. Asks of you: one more plan review. Costs: a strike.\n- `criteria-wrong` — a new spec superseding the current one, back to the Definer (stage 3), who also marks the old spec superseded, with a ledger entry from the Orchestrator; rounds reset; not a strike.\n- `confirm` — one focused check by the stage's checker, round set to 2 (offered once).\n- `re-scope` — closed (re-scope). A `Proxy:` line is refused on this word.\n- Close the work (`drop`) — Brings: an end to the spend. Asks of you: giving up the timeline. Costs: none. Can't be undone.\n\n## 5. Recommendation\nThe Chief of Staff's part: `decisions/P-005/stop-6-notes.md`.\n\n## 6. If you don't decide\nNothing moves: the item waits on this card. Waiting never counts as stalled and never uses the budget (model S-012 AC6).\n\n## 7. Who has checked it\n- the recorded return: `triage/P-005.md`\n- the status file: `status/P-005.toml`\n- the spec: S-012\n\n## Context\n- stage 3, role critic-triage, last verdict none (source: status/P-005.toml)\n- plan round 3, build round 0 (source: status/P-005.toml)\n- the spec, S-012 (source: specs/S-012.md)\n"
+ },
+ "open": {
+  "id": "P-005-stop-6"
+ },
+ "about": "Stop card P-005-stop-6 with the batch 1 block and two options in its form.",
+ "sample": "A SAMPLE on a real card (round 1's C3-G, AC57's second half): no real card carries the batch 1 block yet; the record below is the real file with the block and option parts added in the form OPERATING_MODEL.md:73 and template-v3/questions/_TEMPLATE.md fix (Personal-Org-Operating-Model main); the words are this case's own. d3-README.md, \"Samples\".",
+ "spec": [
+  "AC57 line 191 (\"then with them and checks each part's value\")",
+  "AC55 line 174"
+ ],
+ "sources": [
+  {
+   "record": "queue/P-005-stop-6.md at 02e5c964, with the sample block and option parts"
+  }
+ ],
+ "expect": {
+  "idea": "The timeline work reached the stop rule and needs a way forward.",
+  "established": "Triage traced the failure to the pull-request rule in the spec.",
+  "not_yet": "Which rule the new spec takes.",
+  "next": "The Definer writes a new spec, or the stage checker checks once more.",
+  "heading": "A spec the plan review passes.",
+  "outlook": "Plan adjusted",
+  "marks": [
+   "Process fault"
+  ],
+  "choices": {
+   "re-specify": {
+    "brings": "a fresh spec from the Definer.",
+    "asks": "one more plan review.",
+    "cant_be_undone": false
+   },
+   "drop": {
+    "brings": "an end to the spend.",
+    "asks": "giving up the timeline.",
+    "cant_be_undone": true
+   }
+  }
+ }
+}

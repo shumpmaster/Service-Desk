@@ -9,7 +9,7 @@
   "choice": "A"
  },
  "files": {},
- "about": "Answer choice A on the real question P-005-s012-pr-return (as the owner did).",
+ "about": "Answer choice A on the real question P-005-s012-pr-return (as the owner did). The filled answer holds the choice in the answer record's own form, its first line `Ruling: A — …` (decisions/questions/P-005-s012-pr-return.md on main), and not `Ruling: B` (round 1's C3-J).",
  "spec": [
   "J6 line 423",
   "AC21 line 185"
@@ -19,13 +19,26 @@
    "repo": "shumpmaster/Service-Desk",
    "path": "questions/P-005-s012-pr-return.md",
    "commit": "02e5c964475b3ccc0c7fa0e46e5eaf7ef6229a0a"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "decisions/questions/P-005-s012-pr-return.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "decisions/questions/P-005-s012-pr-return.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
   }
  ],
  "expect": {
   "new_file": "decisions/questions/P-005-s012-pr-return.md",
   "holds": [
-   "A"
+   "Ruling: A"
   ],
-  "fallback_ok": true
+  "fallback_ok": true,
+  "lacks": [
+   "Ruling: B"
+  ]
  }
 }

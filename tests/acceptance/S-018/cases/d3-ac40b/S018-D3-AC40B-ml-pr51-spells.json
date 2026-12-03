@@ -611,7 +611,17 @@
      "end": "2026-11-05T13:25:09Z"
     }
    ],
-   "why": "AC40: each spell is its own wait, from `ready_for_review` (or `created_at`, opened not as a draft) to the first of its going back to draft, `merged_at` and `closed_at`; time as a draft is no wait; both spells have the id pr:51 and are told apart by their start; merged before the window's end, it counts as one still open does. Whether the desk lists it is its rule today (open point d3-7), so each listed wait is held to a spell"
+   "why": "AC40: each spell is its own wait, from `ready_for_review` (or `created_at`, opened not as a draft) to the first of its going back to draft, `merged_at` and `closed_at`; time as a draft is no wait; both spells have the id pr:51 and are told apart by their start; merged before the window's end, it counts as one still open does. Whether the desk lists it is its rule today (open point d3-7), so each listed wait is held to a spell",
+   "start_record": [
+    "#51",
+    "/pull/51",
+    "pulls/51"
+   ],
+   "end_record": [
+    "#51",
+    "/pull/51",
+    "pulls/51"
+   ]
   }
  ],
  "expect_absent": []

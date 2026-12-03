@@ -317,7 +317,12 @@
    "end": "still open",
    "so_far_hours": 30.785833333333333,
    "actor": "owner",
-   "why": "AC40: a question answered under another name (decisions/questions/P-001-graduation.md, 5c77b8e5, for questions/P-001-launch-gate-1.md, filed in #258) is not joined to its answer until a record under its own name exists: \"still open\""
+   "why": "AC40: a question answered under another name (decisions/questions/P-001-graduation.md, 5c77b8e5, for questions/P-001-launch-gate-1.md, filed in #258) is not joined to its answer until a record under its own name exists: \"still open\"",
+   "start_record": [
+    "#258",
+    "/pull/258",
+    "pulls/258"
+   ]
   }
  ],
  "expect_absent": []

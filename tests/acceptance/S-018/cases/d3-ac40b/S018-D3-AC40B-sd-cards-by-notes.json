@@ -46,7 +46,15 @@
     "2026-11-12T15:53:30Z"
    ],
    "actor": "owner",
-   "why": "AC40: a decision card waits from when S-009's rule first shows it: its notes with a recommended word (`re-specify`) reached main at 2e68a77e (08:18:34Z), earlier than its `card` entry (07:50:57Z) plus 24 hours; it ends at ffa2f57a (15:53:30Z), the main-line commit holding decisions/Q-026/stop-1.md, whose line 2 is `Proxy:`, the owner's under \"Who decided\" (a)"
+   "why": "AC40: a decision card waits from when S-009's rule first shows it: its notes with a recommended word (`re-specify`) reached main at 2e68a77e (08:18:34Z), earlier than its `card` entry (07:50:57Z) plus 24 hours; it ends at ffa2f57a (15:53:30Z), the main-line commit holding decisions/Q-026/stop-1.md, whose line 2 is `Proxy:`, the owner's under \"Who decided\" (a)",
+   "start_record": [
+    "decisions/Q-026/stop-1-notes.md",
+    "2e68a77"
+   ],
+   "end_record": [
+    "decisions/Q-026/stop-1.md",
+    "ffa2f57"
+   ]
   },
   {
    "id": "P-003-failure-15",
@@ -59,7 +67,15 @@
     "2026-11-12T16:08:55Z"
    ],
    "actor": "owner",
-   "why": "AC40: a failure card is a decision card; shown by its notes (8b6f2cdf, 14:29:35Z; raised 05:20:19Z), ended by 52d1a9f0 (16:08:55Z), `Proxy:` line, the owner's under (a)"
+   "why": "AC40: a failure card is a decision card; shown by its notes (8b6f2cdf, 14:29:35Z; raised 05:20:19Z), ended by 52d1a9f0 (16:08:55Z), `Proxy:` line, the owner's under (a)",
+   "start_record": [
+    "decisions/P-003/failure-15-notes.md",
+    "8b6f2cd"
+   ],
+   "end_record": [
+    "decisions/P-003/failure-15.md",
+    "52d1a9f"
+   ]
   },
   {
    "id": "Q-026-stop-2",
@@ -72,7 +88,15 @@
     "2026-11-12T20:05:31Z"
    ],
    "actor": "owner",
-   "why": "AC40: raised 18:11:34Z, shown by its notes (538b1822, 18:31:29Z, `re-specify`), ended by f7c9c4c2 (20:05:31Z)"
+   "why": "AC40: raised 18:11:34Z, shown by its notes (538b1822, 18:31:29Z, `re-specify`), ended by f7c9c4c2 (20:05:31Z)",
+   "start_record": [
+    "decisions/Q-026/stop-2-notes.md",
+    "538b182"
+   ],
+   "end_record": [
+    "decisions/Q-026/stop-2.md",
+    "f7c9c4c"
+   ]
   }
  ],
  "expect_if_listed": [],

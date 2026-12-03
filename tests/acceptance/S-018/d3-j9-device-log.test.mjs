@@ -64,21 +64,45 @@ test('J9/AC26: `stopped` when the "Stopped since" banner (scope feed) or a proje
 
 // The weekly link (J9; AC26; AC60's This week's log): the last complete ISO week on Chicago's clock, never
 // the week in progress, to the portfolio at value/P-005/<yyyy>-W<ww>-<device>.jsonl, the same on every day.
-test('J9/AC26: the prefilled link commits the last complete week (Chicago time) to the portfolio at value/P-005/<yyyy>-W<ww>-<device>.jsonl, never the week in progress', () => {
-  const moments = ['2026-11-23T05:30:00Z', '2026-11-23T06:30:00Z', '2026-11-25T18:00:00Z', '2026-11-29T23:00:00Z', '2027-01-01T12:00:00Z'];
+// Round 1's C3-H: the device's log spans weeks 47, 48 and 49 (lines at each week's edges on Chicago's clock);
+// the link's file contents (GitHub's new-file `value`) must be exactly the last complete week's lines, and the
+// link is the same on 25 and 29 November (both in week 48, so both commit week 47).
+const LOG = [
+  { at: '2026-11-16T05:59:59Z', event: 'visible' }, // Sunday 15 November 23:59:59 in Chicago: week 46
+  { at: '2026-11-16T06:00:00Z', event: 'visible' }, // Monday 16 November 00:00 in Chicago: week 47
+  { at: '2026-11-18T14:00:00Z', event: 'shown', project: 'shumpmaster/Service-Desk', id: 'P-005-stop-6', changed_at: '2026-11-17T02:54:43Z' },
+  { at: '2026-11-18T14:05:00Z', event: 'hidden' },
+  { at: '2026-11-23T05:59:59Z', event: 'hidden' }, // Sunday 22 November 23:59:59 in Chicago: week 47
+  { at: '2026-11-23T06:00:00Z', event: 'visible' }, // week 48
+  { at: '2026-11-25T15:00:00Z', event: 'hidden' },
+  { at: '2026-11-30T06:00:00Z', event: 'visible' }, // week 49
+];
+const lineKey = (l) => `${instant(l.at)}|${l.event}|${l.id || ''}`;
+test('J9/AC26: the prefilled link commits the last complete week (Chicago time) to the portfolio at value/P-005/<yyyy>-W<ww>-<device>.jsonl, holding exactly that week\'s lines, never the week in progress', () => {
+  const moments = ['2026-11-23T05:30:00Z', '2026-11-23T06:30:00Z', '2026-11-25T18:00:00Z', '2026-11-29T23:00:00Z', '2026-12-01T12:00:00Z', '2027-01-01T12:00:00Z'];
   const errs = [];
+  const urls = {};
   for (const now of moments) {
-    const r = runD3({ case: `S018-D3-J9-link-${now}`, kind: 'device-log-link', now, device: 'iphone', lines: [],
-      about: 'the weekly link', spec: ['J9 line 426', 'AC26 line 190', 'AC60 line 194'] });
+    const lines = LOG.filter((l) => instant(l.at) <= Date.parse(now));
+    const r = runD3({ case: `S018-D3-J9-link-${now}`, kind: 'device-log-link', now, device: 'iphone', lines,
+      about: 'the weekly link, the device log spanning weeks 46 to 49', spec: ['J9 line 426', 'AC26 line 190', 'AC60 line 194'] });
     const week = lastCompleteWeek(Date.parse(now));
     const path = `value/P-005/${week}-iphone.jsonl`;
+    urls[now] = r.url;
     if (r.path !== path) errs.push(`${now}: path ${show(r.path)}, not ${path} (the week in progress is ${isoWeekChicago(Date.parse(now))})`);
     let u = null;
     try { u = new URL(r.url); } catch { /* not a URL */ }
     const ok = u && u.origin === 'https://github.com' && /^\/shumpmaster\/portfolio\/new\//.test(u.pathname)
       && (decodeURIComponent(u.pathname).endsWith('/' + path) || [decodeURIComponent(u.pathname.replace(/^\/shumpmaster\/portfolio\/new\/[^/]+\/?/, '')), u.searchParams.get('filename')].filter(Boolean).join('/') === path);
-    if (!ok) errs.push(`${now}: url ${show(r.url)} is not GitHub's new-file page in the portfolio for ${path}`);
+    if (!ok) { errs.push(`${now}: url ${show(r.url)} is not GitHub's new-file page in the portfolio for ${path}`); continue; }
+    const value = u.searchParams.get('value');
+    if (value === null) { errs.push(`${now}: the link fills no file contents (\`value\`)`); continue; }
+    let got;
+    try { got = value.split('\n').filter((x) => x.trim()).map((x) => JSON.parse(x)); } catch (e) { errs.push(`${now}: the link's contents are not JSON lines: ${e.message}`); continue; }
+    const want = lines.filter((l) => isoWeekChicago(instant(l.at)) === week).map(lineKey).sort();
+    if (show(got.map(lineKey).sort()) !== show(want)) errs.push(`${now}: the link holds ${show(got.map(lineKey))}, not exactly week ${week}'s lines ${show(want)}`);
   }
+  if (urls['2026-11-25T18:00:00Z'] !== urls['2026-11-29T23:00:00Z']) errs.push('the link on 25 November and on 29 November (both in week 48) differ: J9 "the same on every day" of a week');
   assert.deepEqual(errs, []);
 });
 

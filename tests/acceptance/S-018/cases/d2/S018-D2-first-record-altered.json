@@ -191,7 +191,7 @@
        "email": "noreply@github.com",
        "date": "2026-12-03T01:33:41Z"
       },
-      "message": "P-005: the timeline spec S-018 passed its review in round 4 after failing round 3; its freeze filed for you (#497)\nSpec: S-014\n",
+      "message": "P-005: the timeline spec S-018 passed its review in round 4 after failing round 3; its freeze filed for you (#497)\n\nSpec: S-014\n",
       "tree": {
        "sha": "34dc68b30bbf1ac2f704271cb869c15d10d5c629",
        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/34dc68b30bbf1ac2f704271cb869c15d10d5c629"
@@ -356,5 +356,5 @@
    "not_got": []
   }
  ],
- "altered": "ALTERED, not a real record: the `Spec:` trailers on a5bf98b8 and ffbefc49 (the real commits carry none) and the `milestones:` lines of specs/S-009.md and specs/S-014.md (both read `milestones: M4` on main at ffbefc49) are written for this case. No real record on the four main branches shows a higher milestone id begun before a lower one of the same phase (round 3's Critic, C2-AF), so no real record exists for this; the commits are otherwise as GitHub gives them, and the other files are S018-D2-levels' as they are."
+ "altered": "ALTERED, not a real record: the `Spec:` trailers on a5bf98b8 and ffbefc49 (the real commits carry none; ffbefc49's message is its subject alone, so a trailer paragraph holding only `Spec:` is added after a blank line; each commit's `verification.payload`, if any, still holds its real message) and the `milestones:` lines of specs/S-009.md and specs/S-014.md (both read `milestones: M4` on main at ffbefc49) are written for this case. No real record on the four main branches shows a higher milestone id begun before a lower one of the same phase (round 3's Critic, C2-AF), so no real record exists for this; the commits are otherwise as GitHub gives them, and the other files are S018-D2-levels' as they are."
 }

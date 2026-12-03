@@ -2,7 +2,7 @@
  "case": "S018-J1-who-decided-b",
  "kind": "read",
  "now": "2026-12-03T18:00:00Z",
- "about": "Service-Desk decision records around the desk's uptake of model 3.9 (ledger L-0062 and the version file, first-parent commit d4b8f1bd): a `Proxy:` record before it (dor-fail-1, 2026-10-04), a `Proxy:` record brought in by that very commit (stop-8), and a `Recorded:` record after it (census-round3, main-line 4362287f). Condition tested, from the records as they stand: Service-Desk's record of taking up the model version that carries the recorded mark is its ledger entry L-0062 (docs/LEDGER.md, \"The desk takes the operating model's versions 3.7.4 to 3.9.0\", naming model S-042), with governance/OPERATING_MODEL_VERSION reading 3.9.0, both added by the first-parent commit d4b8f1bd (#490) on main; Personal-Org-Operating-Model CHANGELOG.md:3-5 names 3.9.0 as the release carrying S-042 and says \"Each project takes 3.9 by its own ledger entry\". If the desk reads that record, (b) is in force from d4b8f1bd; if it reads none, (a) applies. Under both, every record here shows Yours, so this case holds either way; no record on main tests (b)'s By-proxy branch (a `Proxy:` line committed after d4b8f1bd on the first-parent line): README open point 4. The altered cases S018-J1-who-decided-b-after and S018-J1-who-decided-b-no-uptake test that branch, under the uptake form README open point 12 names.",
+ "about": "Service-Desk decision records around the desk's uptake of model 3.9 (ledger L-0062 and the version file, first-parent commit d4b8f1bd): a `Proxy:` record before it (dor-fail-1, 2026-10-04), a `Proxy:` record brought in by that very commit (stop-8), and a `Recorded:` record after it (census-round3, main-line 4362287f). Condition tested, from the records as they stand: Service-Desk's record of taking up the model version that carries the recorded mark is its ledger entry L-0062 (docs/LEDGER.md, \"The desk takes the operating model's versions 3.7.4 to 3.9.0\", naming model S-042), with governance/OPERATING_MODEL_VERSION reading 3.9.0, both added by the first-parent commit d4b8f1bd (#490) on main; Personal-Org-Operating-Model CHANGELOG.md:3-5 names 3.9.0 as the release carrying S-042 and says \"Each project takes 3.9 by its own ledger entry\". If the desk reads that record, (b) is in force from d4b8f1bd; if it reads none, (a) applies. Under both, every record here shows Yours, so this case holds either way; no record on main tests (b)'s By-proxy branch (a `Proxy:` line committed after d4b8f1bd on the first-parent line): README open point 4. The altered cases S018-J1-who-decided-b-after and S018-J1-who-decided-b-no-uptake test that branch, under the uptake form README open point 12 names. Brief 1f adds two records with an empty line 2: failure-5 (before the uptake, owner's commit d7b3f96c) and decisions/questions/P-005-model-3.9.md (brought in by d4b8f1bd).",
  "spec": [
   "Who decided (a), (b), line 131-132",
   "J1 test, line 418",
@@ -123,6 +123,26 @@
    "repo": "shumpmaster/Service-Desk",
    "object": "GET /repos/shumpmaster/Service-Desk/commits/d4b8f1bde98b80f3e1abf59921a6694cce9274ae",
    "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "decisions/P-001/failure-5.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/d7b3f96c47572c33cd0318d1cd557bd6e65a5071",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "queue/P-001-failure-5.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "decisions/questions/P-005-model-3.9.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
   }
  ],
  "projects": [
@@ -135,7 +155,10 @@
     "decisions/P-005/stop-8.md": "Decision: re-specify\nProxy: done at the owner's request (the owner answered in the session by the question tool, verbatim: \"re-specify (Recommended)\"; the answer is the owner's own, and this line marks only that the Chief of Staff recorded it)\n\nAsked in session session_01QBwHGMfdSfBcgWxEqp5vaC on 2026-12-01, once the card's notes (decisions/P-005/stop-8-notes.md) and Triage's return (triage/P-005-S-016-round5.md) were filed in #490, together with the push of item/P-005 (answered in the same prompt \"Yes, push item/P-005 (Recommended)\"). Recorded on #490's branch, which this session can push alone; the desk takes model 3.9's `Recorded:` line only once its own question (questions/P-005-model-3.9.md) is answered.\n\n## The owner's rulings the new spec takes (all readable by the Definer, L-0055)\n- Everything stop-7.md lists, and every decisions/questions/P-005-*.md since, including P-005-s016-choices.md (questions 12 to 21).\n\n## What the new spec should fix (triage/P-005-S-016-round5.md; reviews/S-016/plan.md on item/P-005)\n- First, the row-by-row pass (Triage part 2): one line in J1 for every card-map row (docs/design/cards/README.md:99 onward) whose record exists, naming the rule that makes its event, or \"not drawn from records\" with the row's own \"Record missing\" text; a test that fails when a row lacks a line; open question 22 holding only files no row names.\n- N (the readiness and checks outcome lines), the checks-run lines Triage names (dispatch-log/2026-11.jsonl:264, :270, :282, :298) and the reviewer line :300 as a candidate, inside that pass; O to Q as round 5 states them.\n- Open question 23 restated with today's facts (ten rounds; checks rounds named or excluded).\n",
     "decisions/P-005/census-round3.md": "Decision: one more revision of the census\nRecorded: the owner's own answer (the owner answered in the session by the question tool, verbatim: \"One more revision (Recommended)\"; the Chief of Staff wrote it down)\n\nAsked in session session_01QBwHGKkV6dkCqU6DEjHngF on 2026-12-02, after the census of record forms (specs/S-018-census.md on orch/P-005-S018) failed its own third review (reviews/S-018/census.md, 3779b9b2). Not filed first as a question file: it was asked in the session as a working choice, and is disclosed here and in the handoff. Put as: \"The census (the full list of how your four projects keep their records) has now failed its own review three times. The failures are shrinking: 7 blocking problems the first time, then 2, then 2 narrower ones. This time the problem is review files that hold several rounds under one top verdict, so it counts them as one round, plus two model-lab checks of a spec it missed. The census's rounds don't count toward the timeline spec's stop rule, because I set the census up as its own record, so nothing forces a stop card here. How should I go on?\" Options: \"One more revision (Recommended)\"; \"Stop card now\"; \"Accept it, carry the gaps\".\n\n\"One more revision (Recommended)\"\n",
     "queue/P-001-dor-fail-1.md": "# Decision card — P-001 dor-fail-1\n\nitem: P-001   kind: project   gate: dor-fail   card: 1   route: dor-fail\nanswer: write `decisions/P-001/dor-fail-1.md`, first line `Decision: <word>` (one of the words below).\n\n## 1. The decision\nThe project failed the definition-of-ready check. Resubmit a revised project document, or stop?\n\n## 2. Why it's yours\nRoute `dor-fail` of governance/ROUTING.toml (model S-012) sends this card to the chief-of-staff or owner. The project failed the definition-of-ready check.\n\n## 3. Background\n- stage 2, role critic, last verdict FAIL\n- plan round 1, build round 0, confirm used: no\n- sessions this stage: 1 of 12\n\n## 4. Options\n- `resubmit` — back to the definition-of-ready check (stage 2, the Critic); the plan rounds are kept, so a third FAIL still leads to Triage and a stop card.\n- `stop` — closed (stop). A `Proxy:` line is refused on this word.\n\n## 5. Recommendation\nThe Chief of Staff's part: `decisions/P-001/dor-fail-1-notes.md`.\n\n## 6. If you don't decide\nNothing moves: the item waits on this card. Waiting never counts as stalled and never uses the budget (model S-012 AC6).\n\n## 7. Who has checked it\n- the recorded return: `reviews/P-001/_critic-dor.md`\n- the status file: `status/P-001.toml`\n",
-    "decisions/P-001/dor-fail-1.md": "Decision: resubmit\nProxy: done at the owner's request (the owner replied in the session, verbatim: \"You can be my proxy there.\")\n"
+    "decisions/P-001/dor-fail-1.md": "Decision: resubmit\nProxy: done at the owner's request (the owner replied in the session, verbatim: \"You can be my proxy there.\")\n",
+    "decisions/P-001/failure-5.md": "Decision: retry\n",
+    "queue/P-001-failure-5.md": "# Decision card — P-001 failure-5\n\nitem: P-001   kind: project   gate: failure   card: 5   route: attempts\nanswer: write `decisions/P-001/failure-5.md`, first line `Decision: <word>` (one of the words below).\n\n## 1. The decision\nThe work could not go on. What happens next?\n\n## 2. Why it's yours\nRoute `attempts` of governance/ROUTING.toml (model S-012) sends this card to the owner. Two attempts in a row ended without a return (the last: error).\n\n## 3. Background\n- stage 3, role definer, last verdict none\n- plan round 0, build round 0, confirm used: no\n- sessions this stage: 2 of 12\n- spec: S-001\n- `retry` returns to stage 3, role definer\n\n## 4. Options\n- `retry` — back to where the work stopped.\n- `re-specify` — a new spec superseding the current one, back to the Definer (stage 3), who also marks the old spec superseded, with a ledger entry from the Orchestrator (model S-013 AC7), rounds reset; a strike (research: back to the Researcher, rounds reset).\n- `drop` — closed (drop). A `Proxy:` line is refused on this word.\n\n## 5. Recommendation\nThe Chief of Staff's part: `decisions/P-001/failure-5-notes.md`.\n\n## 6. If you don't decide\nNothing moves: the item waits on this card. Waiting never counts as stalled and never uses the budget (model S-012 AC6).\n\n## 7. Who has checked it\n- the status file: `status/P-001.toml`\n- the spec: S-001\n",
+    "decisions/questions/P-005-model-3.9.md": "Ruling: A — take 3.9 now: the operating model's versions 3.7.4 to 3.9.0 are taken into the desk together, the desk's own additions kept\n\nQuestion: questions/P-005-model-3.9.md, filed in pull request #490 (open) before it was put, and put to the owner in the Chief of Staff's session session_01QBwHGMfdSfBcgWxEqp5vaC on 1 December 2026, in chat, by the question tool. Recorded in the same pull request as its question, not in a later one once the question is on main (AGENTS.md §5), because this session can push one branch only; the question file is deleted here.\nMilestone: M6, M7, M8\n\n## The owner's words, verbatim\nPut as: \"Should the desk move to the operating model's version 3.9 now? It's on 3.7.3. 3.9 is the change you asked for: when I write down an answer of yours, it's marked as your own answer, not as something done on your behalf. 3.9 builds on 3.8, which adds the plain titles, outcomes and fuller session records the timeline reads. The model's changes apply onto the desk's own tools with no conflicts. Against the model's full test suite, 2,043 of 2,046 tests pass; the 3 that fail check a change the desk already made on purpose and keeps. No existing record changes. It's a governance change, so your ruling can't default, and undoing it later takes another ruling. (Question file: Service-Desk #490, questions/P-005-model-3.9.md)\" Options: \"Take 3.9 now (Recommended)\"; \"Wait\".\n\n\"Take 3.9 now (Recommended)\"\n\n## How it is carried out\nIn its own pull request, with the Reviewer's verdict and the owner's (R3): the model's tool changes from e116197 to its main (S-040, S-042) applied onto the desk's governance/checks copies; the version file 3.9.0; 3.9's wording in the desk's decisions README, gate template and routing comment; one ledger entry taking 3.8 and 3.9.\n"
    },
    "commits": [
     {
@@ -3446,6 +3469,101 @@
        "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/triage%2FP-005-S-016-round5.md?ref=d4b8f1bde98b80f3e1abf59921a6694cce9274ae"
       }
      ]
+    },
+    {
+     "sha": "d7b3f96c47572c33cd0318d1cd557bd6e65a5071",
+     "node_id": "C_kwDOU1zG7toAKGQ3YjNmOTZjNDc1NzJjMzNjZDAzMThkMWNkNTU3YmQ2ZTY1YTUwNzE",
+     "commit": {
+      "author": {
+       "name": "shumpmaster",
+       "email": "redacted@invalid",
+       "date": "2026-10-06T16:15:30Z"
+      },
+      "committer": {
+       "name": "GitHub",
+       "email": "noreply@github.com",
+       "date": "2026-10-06T16:15:30Z"
+      },
+      "message": "Create failure-5.md",
+      "tree": {
+       "sha": "2decc5fd82258b036b161b9cee978ddecdfd650c",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/2decc5fd82258b036b161b9cee978ddecdfd650c"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/d7b3f96c47572c33cd0318d1cd557bd6e65a5071",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJqxR6iCRC1aQ7uu5UhlAAAVSYQAI+FjDVUaUtM01+9FDzv3L5S\nlXlaXLaMCMckJCafvyGxnkOMKZ5ksjqQ8pSxf0LUX90am9jsYNM68jGadkag/eNy\n6l8NGblTDFkrH5SDU6zuqBEHIq4KUClvYL+Qh3E8hsKeYwvVaZBLxlcZATtIZxP/\n0YWo8Shhmlb/h5nurq+5cWKeUNDh4AY2huXXwFehOwRUqhiZKuDIp1/jaDCWRwBZ\nYuvt1AY0/kDDf0/vMa0Vb8KsIG66UtSMQkVLiEQJ2lgwbn+5lC86JSxxTdUx+ULn\nWw8Qxsn1dPjT/VRfmgWm8x63gaLcBha5RVFV6F5S0hRQ/XUPZJwyOC8q/YMoiKoX\nmOiRxca3wIfSXInExYCzMlR5NkznZyZW8cpA+Kqz8fV4QdhG+q3qf8MEFOcjWVuu\n792mcvT4vfJrkydv4GPR02d+ufS+uRM3xk0TxOWjR1ynBOrc4AAutS8kXJB+fVlW\nYzB22AK6xyKRGOP/fguXJ6qt8ex259D4kN0QU4dqcucBIlXKLJMtMvC3cflPU967\n+FdsKtZxa0Qn8U8+2NtSFd1pZIX1m9apiGBVA0mERZcn8Z7V13sWeBRXsEZztTWc\nI8Tb8W6gcTM2Z0InmryHR5/Bt8rqElAKLHuwmnMiCf9fQ1tO+1vSoGFjkKla992T\nJ302KKwPmXlwR8MyVOdM\n=v2oz\n-----END PGP SIGNATURE-----\n",
+       "payload": "tree 2decc5fd82258b036b161b9cee978ddecdfd650c\nparent 36ea48f6c3ea93b554f4bac8e68f982d00c53741\nauthor shumpmaster <redacted@invalid> 1791303330 -0500\ncommitter GitHub <noreply@github.com> 1791303330 -0500\n\nCreate failure-5.md",
+       "verified_at": "2026-10-06T16:15:31Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/d7b3f96c47572c33cd0318d1cd557bd6e65a5071",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/d7b3f96c47572c33cd0318d1cd557bd6e65a5071",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/d7b3f96c47572c33cd0318d1cd557bd6e65a5071/comments",
+     "author": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "committer": {
+      "login": "web-flow",
+      "id": 19864447,
+      "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/web-flow",
+      "html_url": "https://github.com/web-flow",
+      "followers_url": "https://api.github.com/users/web-flow/followers",
+      "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+      "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+      "organizations_url": "https://api.github.com/users/web-flow/orgs",
+      "repos_url": "https://api.github.com/users/web-flow/repos",
+      "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/web-flow/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "36ea48f6c3ea93b554f4bac8e68f982d00c53741",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/36ea48f6c3ea93b554f4bac8e68f982d00c53741",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/36ea48f6c3ea93b554f4bac8e68f982d00c53741"
+      }
+     ],
+     "files": [
+      {
+       "sha": "132c89ca577657b72475b6ac6bc9584489a16d30",
+       "filename": "decisions/P-001/failure-5.md",
+       "status": "added",
+       "additions": 1,
+       "deletions": 0,
+       "changes": 1,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/d7b3f96c47572c33cd0318d1cd557bd6e65a5071/decisions%2FP-001%2Ffailure-5.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/d7b3f96c47572c33cd0318d1cd557bd6e65a5071/decisions%2FP-001%2Ffailure-5.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/decisions%2FP-001%2Ffailure-5.md?ref=d7b3f96c47572c33cd0318d1cd557bd6e65a5071"
+      }
+     ]
     }
    ],
    "branches": [],
@@ -3489,11 +3607,36 @@
   {
    "match": {
     "kind": "decision",
-    "piece": "P-001"
+    "piece": "P-001",
+    "source_has": "dor-fail-1"
    },
    "count": 1,
    "why": "Who decided (a)/(b): dor-fail-1's `Proxy:` line (f63fee20, 2026-10-04) is before any uptake: Yours. Condition tested, from the records as they stand: Service-Desk's record of taking up the model version that carries the recorded mark is its ledger entry L-0062 (docs/LEDGER.md, \"The desk takes the operating model's versions 3.7.4 to 3.9.0\", naming model S-042), with governance/OPERATING_MODEL_VERSION reading 3.9.0, both added by the first-parent commit d4b8f1bd (#490) on main; Personal-Org-Operating-Model CHANGELOG.md:3-5 names 3.9.0 as the release carrying S-042 and says \"Each project takes 3.9 by its own ledger entry\". If the desk reads that record, (b) is in force from d4b8f1bd; if it reads none, (a) applies. Under both, every record here shows Yours, so this case holds either way; no record on main tests (b)'s By-proxy branch (a `Proxy:` line committed after d4b8f1bd on the first-parent line): README open point 4. The altered cases S018-J1-who-decided-b-after and S018-J1-who-decided-b-no-uptake test that branch, under the uptake form README open point 12 names.",
    "fields": {
+    "who": "@owner",
+    "on_behalf_of": null
+   }
+  },
+  {
+   "match": {
+    "source_path": "decisions/P-001/failure-5.md"
+   },
+   "count": 1,
+   "why": "Who decided (a)/(b): line 2 empty, main-line commit d7b3f96c (the owner's, 6 October 2026) before the uptake: Yours (line 134: \"Any other line 2 (empty, …) shows Yours\"). The uptake record this test names (J1 line 418): in the record's own repository, a docs/LEDGER.md entry that names model S-042 (the version that carries the `Recorded:` mark, Personal-Org-Operating-Model CHANGELOG.md:3-5, 3.9.0), together with governance/OPERATING_MODEL_VERSION reading 3.9.0 or later, both added by one commit on the main branch's first-parent line; that commit puts the mark in force. In Service-Desk: L-0062 and the version file, added by d4b8f1bd (#490). A record's main-line commit is the first commit on that first-parent line whose tree holds it.",
+   "fields": {
+    "kind": "decision",
+    "who": "@owner",
+    "on_behalf_of": null
+   }
+  },
+  {
+   "match": {
+    "source_path": "decisions/questions/P-005-model-3.9.md"
+   },
+   "count": 1,
+   "why": "Who decided (b): line 2 empty, brought in by the uptake commit d4b8f1bd itself (not after it): Yours. The uptake record this test names (J1 line 418): in the record's own repository, a docs/LEDGER.md entry that names model S-042 (the version that carries the `Recorded:` mark, Personal-Org-Operating-Model CHANGELOG.md:3-5, 3.9.0), together with governance/OPERATING_MODEL_VERSION reading 3.9.0 or later, both added by one commit on the main branch's first-parent line; that commit puts the mark in force. In Service-Desk: L-0062 and the version file, added by d4b8f1bd (#490). A record's main-line commit is the first commit on that first-parent line whose tree holds it.",
+   "fields": {
+    "kind": "decision",
     "who": "@owner",
     "on_behalf_of": null
    }

@@ -153,17 +153,27 @@ test('AC6: an event that has only a recorded time leaves occurred_at "not record
 
 // AC7 (line 148): kept, no longer kept, from a kept copy.
 test('AC7: until the owner approves the records change that writes copies, no event is "from a kept copy"; objects the read got are "kept", and one it did not get is "no longer kept"', () => {
-  // A case's `not_got` lists the objects the read asked for and did not get; an event is of such an
-  // object when its source or id holds that object's id (the last part of the key's path).
-  const gone = (c) => c.projects.flatMap((p) => (p.not_got || []).map((g) => String(g.key).split('/').pop()));
-  const errs = each((e, c) => {
+  // Which events are of an object the read did not get is told by the case's own expectations (a
+  // `match` with `kept: "no longer kept"`), never by a substring of an event's source: another record
+  // can name the gone object (a commit status's `target_url`) and is itself kept (round 2's C1-K).
+  const goneWant = (c) => (c.expect || []).filter((x) => x.match && x.match.kept === 'no longer kept')
+    .reduce((n, x) => n + (x.count === undefined ? 1 : x.count), 0);
+  const errs = each((e) => {
     if (!KEPT.includes(e.kept)) return `kept ${e.kept}`;
     if (e.kept === 'from a kept copy') return 'from a kept copy, though no case holds a copy';
-    const ofGone = gone(c).some((id) => String(e.source).includes(id) || e.id.includes(id));
-    if (ofGone && e.kept !== 'no longer kept') return `kept ${e.kept}, though the read did not get its object (AC7: "no longer kept")`;
-    if (!ofGone && e.kept !== 'kept') return `kept ${e.kept}, though the read got its object`;
+    if (e.kept === 'no longer kept') {
+      // AC7: never shown "as missing work, a failure or 'not recorded'".
+      if (['failed', 'stalled', 'waiting on you'].includes(e.state)) return `no longer kept, but its state is ${e.state} (AC7: never shown as a failure or missing work)`;
+      if (/fail|not recorded|missing/i.test(String(e.state_word))) return `no longer kept, but its word is "${e.state_word}" (AC7)`;
+    }
     return null;
   });
+  for (const { file, data } of all) {
+    const got = (data.projects || []).some((p) => (p.not_got || []).length);
+    const n = readEvents(data).filter((e) => e.kept === 'no longer kept').length;
+    const want = got ? goneWant(data) : 0;
+    if (n !== want) errs.push(`${file}: ${n} event(s) "no longer kept", not ${want} (${got ? 'the case\'s expectations name the events of the objects it did not get' : 'the read got every object it asked for, so every event is "kept"'})`);
+  }
   assert.deepEqual(errs, []);
   // Not vacuous: the cases hold an object GitHub no longer gives (cases/j1/S018-J1-not-kept, altered).
   assert.ok(all.some(({ data }) => readEvents(data).some((e) => e.kept === 'no longer kept')), 'no case yields a "no longer kept" event');

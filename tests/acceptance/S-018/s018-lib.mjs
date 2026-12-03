@@ -189,6 +189,8 @@ export function checkValue(field, want, got, e, events, caseData) {
       if (cm) { const c = commitIn(caseData, cm[1]); t = c && c.commit[cm[2]].date; }
       return instant(got) === instant(t) ? null : `${field} ${show(got)} is not the moment ${show(t)}`;
     }
+    if ('not_in' in want) return want.not_in.includes(got) ? `${field} ${show(got)} is one of ${show(want.not_in)}` : null;
+    if ('lacks_ci' in want) { const hit = want.lacks_ci.find((w) => String(got).toLowerCase().includes(w.toLowerCase())); return hit ? `${field} ${show(got)} holds ${show(hit)}` : null; }
     if ('contains_ci' in want) return typeof got === 'string' && got.toLowerCase().includes(want.contains_ci.toLowerCase()) ? null : `${field} ${show(got)} does not hold ${show(want.contains_ci)}`;
     if ('length' in want) {
       if (!Array.isArray(got)) return `${field} ${show(got)} is not a list`;

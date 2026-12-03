@@ -26,4 +26,4 @@ test('J8: the frozen field list of a lasting copy is the one this check holds', 
   assert.deepEqual(got, FIELDS, 'J8\'s fields changed: J8 was revised; the copy test is to be written from the revision');
 });
 
-test('J8: an event read from a lasting copy is marked "from a kept copy"', { skip: 'not yet: the owner has approved no records change that writes lasting copies (plan line 180; J8 line 425). Until then AC7\'s first sentence applies alone, held in s018-ac1-8-event-record.test.mjs.' }, () => {});
+test('J8: an event read from a lasting copy is marked "from a kept copy"', { skip: 'not yet: no lasting copy exists and its path is unset. The owner approved the daily copying job (decisions/questions/P-005-copying-job.md, Ruling A, 13 November 2026), to be adopted through the operating model; until that records change sets the path and writes a copy, there is nothing to read (J8 line 425; plan line 180), and AC7\'s first sentence applies alone, held in s018-ac1-8-event-record.test.mjs. Whether Ruling A is J8\'s approval is the owner\'s question (README open point 6).' }, () => {});

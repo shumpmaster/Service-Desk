@@ -2,6 +2,75 @@
 
 *Recorded by the Chief of Staff (session_01QBwHGLvA3CDc4eWNRUY8GQ) as `orchestrator`. The owner's start prompt for this session: "S-018 is frozen: brief the Check author to write its locked checks, the join tests included, from the frozen spec before any building; have them reviewed". Brief: docs/briefs/P-005-S-018-critic-checks.md (on main by pull request). The checks were written in three parts by three Check author sessions and reviewed in three parts by three fresh Critics side by side, each read-only, with no access to src/, docs/handover/, docs/reports/, docs/briefs/ or tests/desk/. Each Critic's return verbatim under its heading; the latest round first. At most three rounds; a third failed round goes back to the owner. A round passes only when all three parts pass.*
 
+## Round 6, a line-only re-check, by the owner's third ruling — FAIL (2026-12-03)
+
+*Recorder's note: after round 5 passed, a consistent stand-in desk writing projects by their short name failed eight part 2 tests, and the owner ruled (decisions/questions/P-005-s018-checks-stop-3.md): "Fix the eight, re-check (Recommended)". One fresh Critic checked only the lines brief 2f changed, at 25a274e7. The verdict follows, the Critic's text unchanged. A failure goes back to the owner.*
+
+Verdict: FAIL
+Outcome: The eight tests are fixed, but one changed line of the J17 no-plan test is now too strict on a project's drawn name (C2-AR), so it goes back to the owner.
+
+### Part 2, changed lines — at 25a274e7, dispatched 2026-12-03T13:15Z
+
+For the owner: this round checked only the lines changed so the timeline checks accept a desk that writes a project as "Service-Desk" or as "shumpmaster/Service-Desk". Almost all of the fix is right. The new helpers find the desk's own name for a project and compare names by the repository part. Each of the eight tests now uses them, and each still fails a desk that gets its criterion wrong. No other part 2 test compares a test-data project name with what the desk returns. One changed line went too far the other way. In the "project with no plan" test, the check on the project's drawn name now accepts only the exact name the desk uses inside its own records. So a desk that keeps "Service-Desk" in its records but shows "shumpmaster/Service-Desk" on the page fails. The checks' own table (d2-README row 11) and the spec allow that desk. The fix is one line.
+
+Verdict: FAIL
+Outcome: The eight tests now accept either form of a project's name and still catch broken desks, but the changed J17 no-plan test now rejects a correct desk that writes "Service-Desk" in its records and shows "shumpmaster/Service-Desk" as the project's name.
+
+## What was checked (round 6, changed lines only)
+I read the files in /home/user/wt-review-S018-r6 at 25a274e7. I had no shell, so I could not run the diff against 69210cbd. I worked out which lines changed from where the new helpers are used, from the brief and from the ruling's list of eight tests.
+
+**The new helpers** in /home/user/wt-review-S018-r6/tests/acceptance/S-018/d2-lib.mjs:36-45:
+- `repoName` and `sameRepo` compare the last part of the path, so both forms match.
+- `deskProject` takes the desk's own name from its events: the "read" kind, or the view's events when a case hands events in. If the desk gives no event for the project, it fails loudly ("throw"); it never passes quietly.
+- `deskKey` finds the bell's key by repository name. If there is no key it returns undefined, and the count check then fails. Nothing here can pass a desk that gives nothing.
+
+**The eight tests:**
+- **AC16**, d2-ac9-14-16-54-home.test.mjs:65, :71, :74, :117, :120, :131, :137. The broken project is now the desk's own name: from `names()`, and in the waiting world from J4's `project`. Test data is matched with `sameRepo`, and the step-by-step comparison at :120 compares desk output with desk output. It still fails a desk that drops the waiting steps, leaves out the as-of mark, shows "Nothing needs you", or has no sentence saying the project cannot be read. Sound.
+- **J13 tests 62 and 63**, d2-j13-addresses.test.mjs:136-138 and :154-159. Addresses and the `about` id are built from `deskProject`. They still assert the screen, the project, the sheet's kind and id, the "done" wording and the record. Sound.
+- **J14 "not recorded" test**, d2-j14-last-look.test.mjs:89-91. `deskKey` finds the desk's key. The expected count of 2 comes from the case's two timed events, and a missing key fails as undefined ≠ 2. Sound.
+- **J15 awkward**, d2-j15-at-work.test.mjs:105-107. J4's deploy entries are matched with `sameRepo`, and the page is opened at the desk's own address. Sound.
+- **J17 no-plan**, d2-j17-not-recorded.test.mjs:166-207, and **J17 plans**, :221-234. All addresses come from `deskProject`. The Personal-Org-Operating-Model lookups use a regex anchored at the end of the name, which accepts both forms. Sound, apart from C2-AR below.
+- **J3 awkward**, d2-j3-screens.test.mjs:108-109. The page is opened at the desk's own address. The row-order and mark assertions are unchanged. Sound.
+- **d2-README D2-2** (:196) says the contract keeps `<repo>` and accepts both forms, in line with the ruling.
+
+**No other d2 test compares a case's project name with the desk's output.** I searched every d2-*.mjs file for `projects[n].project`, `.repo`, `shumpmaster`, `=== …project`, `counts[` and regex tests on `.project`:
+- d2-ac9:40 compares by short name only.
+- d2-j13:73 uses a project that is not connected, so it is not found in either form.
+- d2-j17:113/:115/:202/:203 use regexes anchored at the end of the name.
+- d2-j17:414 is J16's P-005, not a repository.
+- d2-lib:138-140 compares test data with test data.
+- d2-t11.mjs compares by `repoOf`.
+- ac11, ac12, ac47 and j7 build everything from the desk's own events.
+
+Nothing is left.
+
+**Check log** (/tmp/claude-0/-home-user/d609095c-d569-58cb-9221-922966e7c591/scratchpad/check-log-r6.txt): 398 tests, 22 pass, 374 fail, 2 skipped. All 374 failures are "does not exist yet".
+
+## Findings
+**C2-AR (blocking; the fix is small).** d2-j17-not-recorded.test.mjs:166-168 and :176: `check(r, 'project name', { anyOf: [short, p] }, …)`, where `p` is now `deskProject(...)`.
+- **The spec:** specs/S-018.md:170 says the plain name is "the repository's or the plan's" until T12 exists. The checks' own d2-README row 11 says the words are "the repository's name (`<repo>` or `<owner>/<repo>`)". The owner's third ruling lets a desk write a project's `<repo>` either way.
+- **What goes wrong:** `anyOf` must match exactly (:41). When the desk writes its records with the short name, both options become "Service-Desk".
+- **A correct build that now fails:** a desk whose records say "Service-Desk" and whose page shows "shumpmaster/Service-Desk" as the name. That meets both the spec and row 11, but fails at :176. Before brief 2f, `p` was most likely the test data's full name, so both forms were accepted. I could not run the diff to confirm.
+- **A broken build:** one that shows another name, the plan's id, or "not recorded" must still fail.
+- **Fix for the Check author:** accept the repository name with or without an owner prefix, for example `anyOf: [short, p, x.project]`, keeping the test data's real `<owner>/<repo>` as an accepted drawn value. Or check that `repoName(got) === short` and that `got` is either `short` or `<something>/short`. Both keep the failure for any other name.
+
+No non-blocking findings. I raised nothing on lines this change did not touch.
+
+## Six-part contract
+1. **Verdict:** FAIL. One blocking finding, C2-AR, small.
+2. **What was reviewed:**
+   - The d2-lib.mjs helpers at :32-45 and their use in d2-ac9-14-16-54-home, d2-j13-addresses, d2-j14-last-look, d2-j15-at-work, d2-j17-not-recorded and d2-j3-screens.
+   - d2-README D2-2 and row 11.
+   - A search for leftover comparisons between test-data names and desk output across every d2-*.mjs file.
+   - The r6 check log.
+3. **Evidence:** the file:line references above; specs/S-018.md:170; d2-README.md:82 (row 11) and :196 (D2-2); d2-j17:41, which defines `anyOf` as an exact match; the check log summary (374 failures, all "does not exist yet").
+4. **Limits:**
+   - I had no shell, so I did not run the 69210cbd..25a274e7 diff. I found the changed lines from where the helpers are used and from the brief's list, and judged C2-AR on the line as it stands now.
+   - I did not run the stand-in desks.
+   - I did not read src/, docs/handover/, docs/reports/, docs/briefs/ or tests/desk/.
+5. **Who acts next:** the Check author fixes C2-AR, a one-line change to d2-j17-not-recorded.test.mjs:176. By the brief, a FAIL goes back to the owner. The Chief of Staff can show that the fault is a single line that is too strict, not a gap in the fix as a whole.
+6. **Self-implication flag:** none. I did no earlier check on these lines.
+
 ## Round 5, a line-only re-check, by the owner's second ruling — PASS (2026-12-03)
 
 *Recorder's note: the owner ruled (decisions/questions/P-005-s018-checks-stop-2.md): "Fix, re-check those lines (Recommended)". One fresh Critic checked only the lines changed by briefs 2e and 1i, at 69210cbd. The verdict follows, the Critic's text unchanged. With part 3's round 3 pass, every part of the locked checks has now passed review.*

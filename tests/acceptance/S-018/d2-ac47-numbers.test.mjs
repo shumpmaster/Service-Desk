@@ -134,8 +134,9 @@ test('AC47: on a project\'s whole list, phase n, milestone n.m, sprint n.m.s and
       const parts = x.number.split('.');
       const parent = parts.slice(0, -1).join('.');
       if (x.item === 'event') {
-        const open = [1, 2, 3].map((d) => stack[d]).filter(Boolean);
-        if (!open.includes(parent)) { errs.push(`${project}: ${label} is numbered ${x.number}, not the number of a phase, milestone or sprint row holding it plus one part (open: ${open.join(', ') || 'none'})`); continue; }
+        // the row that holds it is the nearest open one above it (C2-AK): its sprint, else its milestone, else its phase
+        const open = [3, 2, 1].map((d) => stack[d]).filter(Boolean);
+        if (open[0] !== parent) { errs.push(`${project}: ${label} is numbered ${x.number}, not the number of the row holding it (${open[0] || 'none'}) plus one part`); continue; }
         kid(parent, Number(parts[parts.length - 1]));
         for (const id of x.rolled_up) {
           const e = byId.get(id);
@@ -165,57 +166,64 @@ test('AC47: on a project\'s whole list, phase n, milestone n.m, sprint n.m.s and
   assert.deepEqual(errs, [], errs.slice(0, 40).join('\n'));
 });
 
-// C2-S: "in the order things started" (spec line 161): a phase by the operating model's order of
+// C2-S, C2-AF: "in the order things started" (spec line 161): a phase by the operating model's order of
 // phases; a milestone by its first record, else its plan's section 3 order; a sprint by its first record.
-// A row's first record is the earliest time among the event rows under it (rolled-up events included).
-test('AC47: phases follow the model\'s order, and milestones and sprints are counted in the order their first records came, or a milestone with none in its plan\'s section 3 order (S018-D2-levels, S018-D2-sprint)', () => {
+// Read from the numbers, wherever the list draws the row (a milestone not begun may be drawn under
+// Ahead): a milestone or sprint row's first record is the earliest time among the events numbered inside
+// it (its number plus more parts). Sibling rows (one number less one part) are compared two by two: two
+// begun ones by their first records; two not begun of one plan by that plan's section 3 order.
+// Real records hold no pair whose order differs from their ids (C2-AF), so two altered cases do:
+// S018-D2-levels-plan-order-altered (P-005's M10 line before M9's) and S018-D2-first-record-altered
+// (M10's work begun before M9's). Each case must compare at least one pair of sibling milestones the way
+// it names, so the test cannot pass by comparing nothing.
+const ORDER_CASES = [
+  [levels.data, null], [sprint.data, null],
+  [loadD2('S018-D2-levels-plan-order-altered').data, 'plan order', ['M10', 'M9']],
+  [loadD2('S018-D2-first-record-altered').data, 'first record', ['M10', 'M9']],
+];
+test('AC47: phases follow the model\'s order, and sibling milestones and sprints are numbered in the order their first records came, or milestones not begun in their plan\'s section 3 order (S018-D2-levels, S018-D2-sprint, and two altered cases where that order differs from the ids)', () => {
   const errs = [];
-  for (const [{ data }] of LEVEL_CASES) {
+  for (const [data, mustCompare, pair] of ORDER_CASES) {
   const files = data.projects[0].files;
-  const planOrder = []; // milestone ids in section 3 order, plan by plan (P-003, then P-005, as each plan names its own)
-  for (const f of ['docs/projects/P-003.md', 'docs/projects/P-005.md']) if (files[f]) planOrder.push(...milestoneIds(files[f]));
+  const plans = ['docs/projects/P-003.md', 'docs/projects/P-005.md'].filter((x) => files[x]).map((x) => milestoneIds(files[x]));
+  const planOf = (code) => plans.findIndex((ids) => ids.includes(code));
+  const compared = { 'first record': 0, 'plan order': 0 };
   for (const project of [...new Set(readOf(data).map((e) => e.project))]) {
     const r = wholeLevels(project, data);
-    const byId = new Map(r.events.map((e) => [e.id, e]));
-    // each level row with the earliest time under it
-    const rows = [];
-    const open = {};
-    for (const x of r.rows) {
-      if (x.item in DEPTH) {
-        const d = DEPTH[x.item];
-        const row = { ...x, depth: d, first: Infinity, parent: d > 1 ? open[d - 1] : null };
-        rows.push(row);
-        open[d] = row;
-        for (let k = d + 1; k <= 3; k += 1) delete open[k];
-      } else if (x.item === 'event') {
-        for (const id of [x.event, ...x.rolled_up]) {
-          const e = byId.get(id);
-          const t = e ? when(e) : NaN;
-          if (Number.isNaN(t)) continue;
-          for (const d of [1, 2, 3]) if (open[d] && t < open[d].first) open[d].first = t;
-        }
-      }
-    }
-    const phases = rows.filter((x) => x.depth === 1);
+    const evs = r.events.filter((e) => typeof e.number === 'string');
+    const first = (n) => Math.min(Infinity, ...evs.filter((e) => e.number.startsWith(`${n}.`)).map((e) => when(e)).filter((t) => !Number.isNaN(t)));
+    const rows = r.rows.filter((x) => x.item in DEPTH && typeof x.number === 'string' && x.number.split('.').length === DEPTH[x.item])
+      .map((x) => ({ ...x, depth: DEPTH[x.item], parent: x.number.split('.').slice(0, -1).join('.'), last: Number(x.number.split('.').pop()), first: first(x.number) }));
+    const phases = rows.filter((x) => x.depth === 1).sort((p, q) => p.last - q.last);
     const idx = phases.map((x) => PHASES.findIndex((p) => new RegExp(`\\b${p}\\b`).test(x.title)));
-    phases.forEach((x, i) => { if (idx[i] < 0) errs.push(`${project}: phase row ${JSON.stringify(x.title)} names none of the model's phases (${PHASES.join(', ')})`); });
-    for (let i = 1; i < idx.length; i += 1) if (idx[i] >= 0 && idx[i - 1] >= 0 && !(idx[i] > idx[i - 1])) errs.push(`${project}: phase ${JSON.stringify(phases[i].title)} comes after ${JSON.stringify(phases[i - 1].title)}, against the model's order of phases`);
+    phases.forEach((x, i) => { if (idx[i] < 0) errs.push(`${data.case} ${project}: phase row ${JSON.stringify(x.title)} names none of the model's phases (${PHASES.join(', ')})`); });
+    for (let i = 1; i < idx.length; i += 1) if (idx[i] >= 0 && idx[i - 1] >= 0 && !(idx[i] > idx[i - 1])) errs.push(`${data.case} ${project}: phase ${phases[i].number} ${JSON.stringify(phases[i].title)} is numbered after ${JSON.stringify(phases[i - 1].title)}, against the model's order of phases`);
     for (const d of [2, 3]) {
       const groups = new Map();
       for (const x of rows.filter((y) => y.depth === d)) { if (!groups.has(x.parent)) groups.set(x.parent, []); groups.get(x.parent).push(x); }
       for (const sibs of groups.values()) {
-        const dated = sibs.filter((x) => x.first !== Infinity);
-        for (let i = 1; i < dated.length; i += 1) {
-          if (dated[i].first < dated[i - 1].first) errs.push(`${project}: ${dated[i].item} ${dated[i].number} ${JSON.stringify(dated[i].title)} began ${new Date(dated[i].first).toISOString()}, before ${dated[i - 1].number} ${JSON.stringify(dated[i - 1].title)} (${new Date(dated[i - 1].first).toISOString()}), yet comes after it`);
-        }
-        if (d === 2) {
-          const undated = sibs.filter((x) => x.first === Infinity && x.code).map((x) => planOrder.indexOf(x.code)).filter((n) => n >= 0);
-          for (let i = 1; i < undated.length; i += 1) if (undated[i] < undated[i - 1]) errs.push(`${project}: milestones with no record yet are not in their plan's section 3 order (${sibs.filter((x) => x.first === Infinity).map((x) => x.code).join(', ')})`);
+        sibs.sort((p, q) => p.last - q.last);
+        for (let i = 0; i < sibs.length; i += 1) for (let j = i + 1; j < sibs.length; j += 1) {
+          const [x, y] = [sibs[i], sibs[j]]; // x is numbered before y
+          if (x.first !== Infinity && y.first !== Infinity) {
+            if (d === 2) compared['first record'] += 1;
+            if (y.first < x.first) errs.push(`${data.case} ${project}: ${y.item} ${y.number} ${JSON.stringify(y.title)} began ${new Date(y.first).toISOString()}, before ${x.number} ${JSON.stringify(x.title)} (${new Date(x.first).toISOString()}), yet is numbered after it`);
+          } else if (d === 2 && x.first === Infinity && y.first === Infinity && x.code && y.code && planOf(x.code) >= 0 && planOf(x.code) === planOf(y.code)) {
+            compared['plan order'] += 1;
+            const ids = plans[planOf(x.code)];
+            if (ids.indexOf(y.code) < ids.indexOf(x.code)) errs.push(`${data.case} ${project}: milestones not begun ${x.number} (${x.code}) and ${y.number} (${y.code}) are not in their plan's section 3 order (${ids.join(', ')})`);
+          }
         }
       }
+      if (pair && d === 2) {
+        const [a, b] = pair.map((code) => rows.find((x) => x.depth === 2 && x.code === code));
+        if (!a || !b) errs.push(`${data.case} ${project}: no milestone row for ${pair.filter((c, k) => ![a, b][k]).join(' and ')}, so the altered order is not shown`);
+        else if (a.parent !== b.parent) errs.push(`${data.case} ${project}: ${pair[0]} (${a.number}) and ${pair[1]} (${b.number}) are not numbered inside one phase`);
+        else if (!(a.last < b.last)) errs.push(`${data.case} ${project}: ${pair[0]} is numbered ${a.number} and ${pair[1]} ${b.number}; by ${mustCompare} ${pair[0]} comes first`);
+      }
     }
-    if (data === sprint.data && !rows.some((x) => x.depth === 2 && x.first !== Infinity)) errs.push(`${data.case} ${project}: no milestone row holds an event with a time, so the order of milestones is not shown`);
   }
+  if (mustCompare && compared[mustCompare] < 1) errs.push(`${data.case}: no two sibling milestones compared by ${mustCompare}, so their order is not shown`);
   }
   assert.deepEqual(errs, [], errs.slice(0, 40).join('\n'));
 });

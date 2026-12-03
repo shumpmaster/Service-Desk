@@ -1,7 +1,7 @@
 // AC12 (milestones a piece of work feeds, line 155), AC13 (an event's sheet, line 156), AC53 (the
 // card map's words, one name per waiting thing, line 167) and AC56 (no example shipped, no search,
 // line 178), through the adapter's "read" and "view" kinds and part 3's "waiting-list" kind (J4's own
-// entries), on real records: cases/d2, cases/d2/from-d3 (part 3's J4 cases, copied unchanged) and part
+// entries), on real records: cases/d2, cases/d2/from-d3 (part 3's J4 cases, byte for byte as at 918fa757) and part
 // 1's cases/j1.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -22,7 +22,7 @@ test('AC12: a commit naming `Spec: S-014` sits under the M4 milestone row, its i
   assert.deepEqual(spec[0].milestones, ['M4'], `c67094e4 (Spec: S-014): milestones ${JSON.stringify(spec[0].milestones)}`);
   assert.equal(owner.length, 1, `${file}: no commit event for 1e177576`);
   assert.equal(owner[0].milestones, NR, `1e177576 names no spec or plan line: milestones ${JSON.stringify(owner[0].milestones)}`);
-  const r = view(data, { address: projectAddress(spec[0].project), do: ['open folds', ...Array(10).fill('load earlier')] });
+  const r = view(data, { address: projectAddress(spec[0].project), do: ['open folds', ...Array(60).fill('load earlier')] });
   const enclosing = (id) => {
     const i = r.rows.findIndex((x) => x.event === id || x.rolled_up.includes(id));
     if (i < 0) return undefined;

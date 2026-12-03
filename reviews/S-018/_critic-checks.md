@@ -2,6 +2,300 @@
 
 *Recorded by the Chief of Staff (session_01QBwHGLvA3CDc4eWNRUY8GQ) as `orchestrator`. The owner's start prompt for this session: "S-018 is frozen: brief the Check author to write its locked checks, the join tests included, from the frozen spec before any building; have them reviewed". Brief: docs/briefs/P-005-S-018-critic-checks.md (on main by pull request). The checks were written in three parts by three Check author sessions and reviewed in three parts by three fresh Critics side by side, each read-only, with no access to src/, docs/handover/, docs/reports/, docs/briefs/ or tests/desk/. Each Critic's return verbatim under its heading; the latest round first. At most three rounds; a third failed round goes back to the owner. A round passes only when all three parts pass.*
 
+## Round 2 — FAIL in parts 1 and 2; part 3 not yet reviewed in this round (2026-12-03)
+
+*Recorder's note: two verdicts follow, each the Critic's text unchanged, at 00b4abea (parts 1 and 2's answers to round 1 merged; part 3's not yet). Part 3's round 2 will be recorded under this heading when it runs. The round's verdict is the first line below.*
+
+Verdict: FAIL
+Outcome: Parts 1 and 2 failed round 2 (C1-K to C1-M, C2-Q to C2-T blocking); each went back to its Check author before the last round.
+
+### Part 1 — at 00b4abea, dispatched 2026-12-03T03:13Z
+
+**For the owner, in plain words.** Part 1 of the locked checks covers the event record (what each event on the timeline shows, who wrote it, when it happened, its state and colour), the census check, and the check of E2's coverage table for M6. Round 1 found ten problems. Seven are now fully fixed, and the E2 coverage check now reads all seven fields. Three gaps are left, and each one would let a broken build pass:
+- **A run GitHub has deleted.** The new check of a run GitHub no longer keeps has two flaws. It could fail a correct build, because two commit statuses in the same case point at that run. It also never checks that the deleted run isn't shown as failed.
+- **"Who decided" after the model update.** No check covers a decision record whose second line is blank once the desk has taken up model 3.9. A build that shows every such record as "done at your request" would pass.
+- **Two awkward cases in session tracking have no check anywhere**: a session that hands on part of its work and keeps going, and a session with no helper lines. The README says other checks cover them; they don't.
+
+All three can be fixed with a case or a few lines of test, and none needs your decision. I also have three questions for the Chief of Staff, including one about your approval of the job that copies GitHub's run results. This is round 2. If round 3 also fails, it comes back to you.
+
+Verdict: FAIL
+Outcome: Three checks would still pass a broken build: (C1-K) the deleted-run check never tests that the run isn't shown as failed, and it would also fail a correct build; (C1-L) no decision record with a blank second line is tested after the model 3.9 uptake; (C1-M) two of J16's awkward cases have no check, and the README points to a rubric line that doesn't cover them.
+
+**Round 1's findings, checked one by one**
+- **C1-A: partly fixed.**
+  - The `-00:00` time (S018-J1-offset-unknown: `offset_known` false, moment kept) and the doubled `card` line (S018-J1-two-card-lines: the earliest kept, the later one makes no event) hold.
+  - The deleted-run cases exist (S018-J1-not-kept, -not-kept-unnamed), but their check has the faults in C1-K.
+- **C1-B: fixed.**
+  - S018-J2-model-step: P-004's open card is `waits_on_owner` true and `waiting on you`; P-003's answered card is `done`. P-004's card is still open on main (queue/P-004-dor-fail-1.md, with no ruling under decisions/P-004/).
+  - S018-J2-run-unlisted: `expired` gives `other`.
+  - The AC8 test (s018-ac1-8-event-record.test.mjs:173-181) fails if no case has an event waiting on the owner, and requires each such event to be `waiting on you`.
+- **C1-C: fixed.** s018-ac46-e2-coverage.test.mjs:28-46 reads all seven columns. `RULED` matches rows A to E of the AC46 table line by line: A covers the milestones of :35, :41, :42, :44, :45 and :47; B covers :43; C covers :50's seven cells; D covers its 20 cells; E covers :34's kind and the milestones of :35, :36 and :41. The check log shows all four tests passing on the real result.
+- **C1-D: partly fixed.**
+  - The form of the uptake record is named (README open point 12), and it matches what L-0062 itself says ("S-017's 'Who decided' rule (b) applies from this entry").
+  - `Proxy:` after the uptake shows By proxy, with `who` the chief-of-staff author of f50a5b50 and `on_behalf_of` the owner.
+  - The no-uptake case shows Yours, and a gate's ruling with `Proxy:` after the uptake shows Yours.
+  - The blank-line-2 cells are still missing (C1-L).
+- **C1-E: fixed in substance.** S018-J1-verdict-shapes holds the real shapes. I sampled them against Personal-Org-Operating-Model: reviews/7/_plan-review-s012-round2-verbatim.md:5, reviews/26/reviewer.md:12 and reviews/21/reviewer.md:5 and :9, plus the design ids orchestrator-rules-v3 and session-runner-v2. All match. One caveat is in C1-N.
+- **C1-F: fixed for the session case.** README open point 11 is written, and S018-J16-start-end now checks `handover`, `started_from` and `handover_needed`. I confirmed the source: p002-27.md:3 names session_01QBwHGN37HCacjWVWzYVhq5. J16's awkward cases are still unchecked (C1-M).
+- **C1-G: fixed** (README:49).
+- **C1-H: fixed** (cases/ac8, `altered`).
+- **C1-I: fixed** (s018-j1-rows.test.mjs:55-56, :73-74).
+- **C1-J: fixed** (README:31-36).
+
+**Blocking findings**
+
+- **C1-K. The deleted-run check could fail a correct build, and it never tests that the run isn't shown as failed.**
+  - Where: s018-ac1-8-event-record.test.mjs:158-164; cases/j1/S018-J1-not-kept.json:111-179 and :193-201.
+  - First fault: the test treats any event whose `source` or `id` contains the run id 47012751568 as an event of the deleted run, and requires `no longer kept`.
+    - The case's two real commit statuses carry that run's URL as their `target_url` (:120, :153).
+    - The only github.com address a status holds is that `target_url`; its `url` is api.github.com.
+    - So a build that names each status event by its `target_url` fails, though the read got both statuses and they are rightly `kept`. README open point 2 leaves the choice of URL to the build, so this fails a build that meets the spec.
+  - Second fault: the case's expectation checks only `kind: check` and `kept`.
+    - Spec: AC7 (line 148) says such an event never shows "as missing work, a failure or 'not recorded'".
+    - So a build that gives the deleted run the state `failed` passes. Round 1's C1-A named this failure mode.
+  - Fix for the Check author:
+    - Decide which event belongs to the deleted run from the case's own expectation, or from the source-id part of the event `id`, not from a substring of `source`.
+    - Add a state check to S018-J1-not-kept: at least "not `failed`". J2 says a record with no value is `unknown`, which suggests `state: "unknown"`.
+
+- **C1-L. "Who decided" (b) is untested for a blank line 2.**
+  - Where: cases/j1/S018-J1-who-decided-b.json:3467-3498 and S018-J1-who-decided-b-after.json:2377-2440.
+    - The real case checks stop-8 (`Proxy:` at the uptake), census-round3 (`Recorded:` after) and dor-fail-1 (`Proxy:` before).
+    - The altered case adds copying-job (`Proxy:` after) and two gate rulings (dor-4 with a blank line 2, P-003-launch-gate with `Proxy:`). Rule (c) already makes every gate ruling Yours, so neither tests rule (b).
+  - Spec: J1 line 418 asks for "each line 2 (empty, the `Proxy:` mark, the `Recorded:` mark) before and after a recorded uptake". Line 134 says "Any other line 2 (empty, …) shows Yours".
+  - Why it blocks: a build that, after the uptake, shows every non-gate record without `Recorded:` as By proxy passes every check.
+  - Fix:
+    - Add a non-gate decision record with a blank line 2 to the altered merge 5e79492d, expecting Yours, `who` the owner and `on_behalf_of` null. decisions/questions/P-005-model-3.9.md fits: its line 2 is blank, and it was filed in #490.
+    - In S018-J1-who-decided-b, which hands the reader the uptake record, add a real record from before d4b8f1bd with a blank line 2. failure-5 (owner's commit d7b3f96c, spec line 405) fits.
+    - For `Recorded:` before the uptake: search for a real record, and alter one if none exists, as open point 4 does for others.
+
+- **C1-M. Two of J16's awkward cases have no check, and the README points to the wrong place.**
+  - Where: README.md:96 says J16's awkward cases "are judged on the screens (rubric R8 and AC49/AC51's checks in parts 2 and 3)".
+    - Rubric R8 (checks/S-018/review-rubric.md:21) is AC8's line about waiting and stalled steps.
+    - Part 2 checks only "no projects recorded" (d2-j3-screens.test.mjs:134, :148).
+    - No test or rubric line in any part covers a session that "handed on part of its work and carried on", or "helper lines missing → What it took says so". I searched every `*.mjs`, every README and checks/S-018/; d2's `SESSION_PLACES` has no "What it took".
+  - Spec: J16 (line 433) lists both awkward cases, and "A test marked `join-test: S-018/J16` covers it".
+  - Why it blocks: a build that hides the handover of a session still at work, or shows nothing when there are no helper lines, passes every check.
+  - Fix:
+    - Add a J16 case (altered if no real record exists, saying so): a session that writes a handover file and carries on, expecting a handover event, `handover` set and `ended_at` null, with its at-work row in part 2's view.
+    - Add a rubric line, or a part-2 view test, for "What it took" on S018-J16-start-end, which has no helper lines.
+    - Correct README:96.
+
+**Non-blocking findings**
+
+- **C1-N. Two (xi) shapes can't be observed through the event record.** `## Round 1: FAIL at <sha>` and `Round <k> at <sha>:` exist on the four main branches only in pull-request verdict files (searched: Personal-Org-Operating-Model reviews/26/reviewer.md:12, reviews/21/reviewer.md:5, :9). In those files rule (i) makes one event from line 1, and the rounds sit only in that event's Records, which J1's event form has no field for. So S018-J1-verdict-shapes:1068-1095 also passes a reader that ignores those lines. Question for the Chief of Staff below.
+- **C1-O. The J8 skip reason misstates a fact.** README open point 6 and s018-j8-copies.test.mjs:29 say "the owner has approved no records change that writes lasting copies". But decisions/questions/P-005-copying-job.md (Ruling A, 13 November 2026) approves the daily copying job, to be adopted through the operating model. Skipping is still right in effect: no copy exists and its path is unset. The reason should say that. Whether that ruling counts as J8's approval goes to the Chief of Staff (question 2).
+- **C1-P. AC46's ruling test checks the column, not the kind of mark.**
+  - s018-ac46-e2-coverage.test.mjs:147-153 accepts any non-carried mark in a ruled cell.
+  - But rows A to C accept `not recorded`, and rows D and E accept `reconstructed`. A `reconstructed` mark in :43's milestones would pass under row B.
+  - Fix: hold each ruled cell to its row's mark. It passes on the real file today.
+- **C1-Q. Rubric R7 still lets the reviewer write "not seen".** The code side is now covered by S018-J1-not-kept. Pointing the Design reviewer at that case (or at preview data built from it) would cover the grey "no longer kept" tag on screen.
+
+**Open points (step 6)**
+- Faithful to the spec and correctly no fault of the checks:
+  - 1, 2, 8, 9, 10 and 13.
+  - 12 (the uptake record's form: J1 line 418 asks the test to name it, and L-0062:813 agrees).
+  - 11 (reading `p002` as P-002 is a reasonable interim reading; it stays the Chief of Staff's question 3 from round 1).
+- 3: faithful, except the J16 pointer (C1-M) and the blank-line-2 cells (C1-L). The remaining unwritten (xi), (iv) and (viii)(d) items list their searches.
+- 4: deployment `waiting` is still a spec gap (round 1's question 2, unanswered as far as these files show). The new searches (stop card routes, bold verdict lines, template lines) are stated.
+- 5: still the Chief of Staff's fact to route (round 1's question 1).
+- 6: see C1-O.
+- 7: faithful (C1-C fixed); C1-P is a refinement.
+
+**Real-on-real sampling and privacy** (6 of the round's new or changed cases, plus spot checks)
+- offset-unknown: commit 1e177576's form, altered only in its two dates.
+- not-kept: the statuses' `target_url` (the GitHub objects themselves could not be re-read).
+- model-step: queue/P-004-dor-fail-1.md is open on main; decisions/P-003/dor-fail-2.md:2 is `Proxy:`.
+- who-decided-b-after: copying-job.md:2 is `Proxy:`; f50a5b50's author is chief-of-staff; L-0062:805-813.
+- verdict-shapes: four Personal-Org-Operating-Model files and two spec design ids.
+- J16 start-end: the session lines (:1-2) and the handover (:3).
+- Every case matches what the spec makes of its record.
+- Privacy: no personal e-mail address in cases/j1, j2, j16 or ac8. Only `redacted@invalid`, `<id>@agents.invalid`, noreply@github.com and noreply@anthropic.com appear.
+
+---
+
+**Six-part contract**
+1. **Changed:** nothing; I hold no write tool.
+2. **Why:** round 2 of the locked-checks review of S-018, part 1 (governance/BRIEFS.toml `checks-to-critic`; brief /tmp/claude-0/-home-user/d609095c-d569-58cb-9221-922966e7c591/scratchpad/critic-brief-r2.md, "Round 2").
+3. **Verified:**
+   - In /home/user/wt-review-S018-r2 (00b4abea) I read:
+     - specs/S-018.md: "Words used throughout" and "Who decided", AC1 to AC8, AC46 and AC61; J1 :265-267 and :396-418; J2, J8, J11 and J16.
+     - tests/acceptance/S-018/README.md, s018-lib.mjs and every `s018-*.test.mjs`.
+     - checks/S-018/review-rubric.md and reviews/S-018/_critic-checks.md (round 1).
+     - experiments/P-005-E2.md:19.
+     - These cases: not-kept, not-kept-unnamed, offset-unknown, two-card-lines, who-decided-b, -b-after, -b-no-uptake, verdict-shapes, J2-model-step and the run-unlisted, requested, skipped and stale cases, the ac8 cases and the j16 cases.
+   - Searched the d2 and d3 tests, READMEs and rubrics for J16's awkward cases.
+   - Check log merged-run-5.txt: AC46 (4), AC61 (2), J11 (9), J1-rows (2), the J2 coverage test and the J8 field list pass; J8's copy test is skipped.
+   - Sources checked by read and search in the working trees of /home/user/Service-Desk and /home/user/Personal-Org-Operating-Model.
+4. **Undone:**
+   - No `git show` at the pinned commits (I had no shell), and no GitHub object re-read.
+   - The other 35 J1 cases were not re-sampled this round.
+   - Parts 2 and 3 were not reviewed.
+5. **Needed outside my surface:** the Check author fixes C1-K, C1-L and C1-M (and C1-N to C1-Q at will). The Chief of Staff routes the questions below.
+6. **Open questions (for the Chief of Staff):**
+   1. J1 line 418 asks that `## Round 1: FAIL at <sha>` and `Round <k> at <sha>:` be "each read". Their only real examples are in pull-request verdict files, where J1's event form can't show them being read. Is that a spec gap? Or should the check place an altered copy of one under (ix)(h)? (C1-N)
+   2. Does decisions/questions/P-005-copying-job.md (Ruling A, 13 November 2026) count as the approval of "the records change that writes copies" in AC7 and J8? If it does, the J8 test is due once the copy path is set. (C1-O)
+   3. From round 1, still open: question 1 (preview run 41310057067's approval record), question 2 (deployment `waiting` needs protection rules J1 does not list), and question 3 (does `p002` in a handover path name P-002?).
+
+### Part 2 — at 00b4abea, dispatched 2026-12-03T03:13Z
+
+**For the owner, in plain words.** I checked part 2 of the tests that were written before any building starts: the timeline, home, addresses, "new since you looked", At work now and the "not recorded" places. Round 1 failed this part on seven points, and most of the work since is sound.
+- **Fixed:** the levels check now walks phases, milestones and sprints. The made-up waiting question is gone. A failed read is now tested with something waiting. Milestones are looked for on their own rows. Sessions are checked for being placed correctly. Every case I sampled matches its real record, and no case holds a personal e-mail address.
+
+Part 2 still fails, for four reasons:
+- **"Not recorded" places:** many of the places the spec lists are still never checked. Examples: "No estimate yet", the empty gauge, "It took" and a failed check never reading "Passed". A desk that invents values there would still pass.
+- **A waiting handover:** its name is never compared across screens, although part 2's own sample records now hold a handover that waits.
+- **Order:** the numbering check never looks at whether milestones and sprints are in the order they started.
+- **Too strict:** the numbering check fails a desk that numbers a stray event inside its milestone, which the spec seems to allow.
+
+None of these needs your decision. Two spec gaps go to the Chief of Staff.
+
+Verdict: FAIL
+Outcome: Three checks would still pass a build that breaks its criterion (AC55's places, AC53's handover kind, AC47's order), and one would fail a build that meets AC47, so the Check author must fix them in round 3.
+
+## Round 1's findings for part 2
+- **C2-A** (levels): mostly fixed. The new test at d2-ac47-numbers.test.mjs:102 runs on real plans, sprints and specs. It requires a number on every phase, milestone, sprint and event row, nesting inside the row above, and 1, 2, 3 counted without gaps. What is left over is in C2-S (order is never checked) and C2-T (too strict).
+- **C2-B** (Q-035): fixed. The case is removed. Its replacement, Q-033 at 2981b9d, says in its own `note` that it is a side-branch tree. d2-README misdescribes it (C2-X).
+- **C2-C** (AC53 against J4): partly fixed. d2-ac12-13-53-56-words.test.mjs:136 now compares J4's kind and name at home, Needs you, the project page, the bell, the wait sheet, the own sheet and the Words sheet. But the handover kind, which round 1 named, is still missing even though a sample exists (C2-R).
+- **C2-D** (AC16 and AC15 with something waiting): fixed. See d2-ac9-14-16-54-home.test.mjs:111 and d2-j7-outside-check.test.mjs:38.
+- **C2-E** (AC55 and J17 "missing"): partly fixed. Places are now compared exactly through `places`. Most of AC55's places are still absent (C2-Q).
+- **C2-F** (AC12): fixed (words test :16, the milestone row's `code`; :41, the Holds up line). Its weak spot is C2-U.
+- **C2-G** (AC51): fixed (d2-j3-screens.test.mjs:134 and :148).
+- **Non-blocking:**
+  - C2-H, C2-I, C2-J, C2-N and C2-O are fixed.
+  - C2-L: the AC54 part is fixed.
+  - C2-M and C2-P: accepted as open points D2-13 and D2-14.
+  - C2-K: the typed words and AC10's "across each read" are fixed. What remains is in C2-Y.
+
+## Blocking findings
+
+**C2-Q. AC55's place list is still mostly unchecked, and some places are checked where they cannot exist** (C2-E as a class).
+- **Where:**
+  - d2-README.md:60, where the `places` names leave these places out.
+  - d2-j17-not-recorded.test.mjs:48-65, where the plan and sprint places are checked only on S018-D2-four-projects. That case has `"files": {}` for all four projects, so it holds no plan, milestone or sprint.
+- **Spec:** line 177, "checks every place above for its words", over lines 170-176. Nothing checks these places:
+  - the outcome line on the row, ShortCard and the bell's entries (T11);
+  - SessionItem's "It took", SessionList's "What it took", SessionLink's bubble and More's Usage (T9, S2);
+  - "No estimate yet" (T31);
+  - "not recorded" for what a milestone delivers and what it needs;
+  - Done when in the plan's own words;
+  - Not milestones yet;
+  - the Gauge's dashed empty ring on a real milestone. `gauge number` null on a project with no plan is vacuous.
+  - CheckList's rules row never "Passed" for a failed run (T19);
+  - T26's cost, T10's run tokens, T22, and a T28 step's fields.
+- **Why it blocks:** a build that shows an invented estimate, a gauge number or "It took 2 h" passes. In the other direction, `sprint branch` must read "not recorded" on projects that have no sprint at all. The contract says null where "the place draws nothing", so a correct build that reports null fails.
+- **Fix:** name these places in d2-README's `places`. Check them on records that hold the things they describe:
+  - S018-D2-levels, which has plans P-003 and P-005, sprint files and specs: the gauge, "No estimate yet", delivers and needs, Done when, Not milestones yet (intake/later-work.md or "not recorded"), the sprint's branch;
+  - S018-D2-at-work and part 1's S018-J1-check: runs and tokens, and the CheckList row of a failed check.
+
+  Move `sprint branch` and `gauge number` off the four-projects case. Where no real record exists for a place (T19's rules-PR row, say), say so in an open point.
+
+**C2-R. AC53 has no handover sample, although part 2's own case holds one that waits.**
+- **Where:**
+  - d2-ac12-13-53-56-words.test.mjs:129-135 and :169, which require only card, question, gate and deploy;
+  - d2-README open point D2-7.
+- **Spec:**
+  - line 167: "for one sample of each waiting kind";
+  - AC59, line 193: a session that ended with work open and wrote its handover, which no later session names as where it started, is listed as `handover` "Start the next session".
+- **Evidence:** cases/d2/S018-D2-session-batch1.json:49. Its end line holds `handover_required` with a reason, `handover`: docs/handoff/2026-12-03-chief-of-staff-p005-35.md and `handed_on`: "all", in the batch 1 form that v3_checks.py:2638-2651 fixes. No other session in the case names that handover in `from_handover`. So by AC59 it waits.
+- **Why it blocks:** a build that calls a handover "Handover" on home and "Start the next session" in Needs you passes.
+- **Fix:** add S018-D2-session-batch1, run as `waiting-list`, to `J4_CASES`, and require `handover` among the kinds. Pull requests stay open (C2-AD).
+
+**C2-S. AC47's "in the order things started" is never checked for phases, milestones or sprints.**
+- **Where:**
+  - d2-ac47-numbers.test.mjs:143-145, which checks only that numbers rise in row order;
+  - d2-j3-screens.test.mjs:73-83, which resets its oldest-first check at every phase, milestone and sprint row, so the order of the rows themselves is never compared.
+- **Spec:** line 161 orders:
+  - a phase by the model's order of phases;
+  - a milestone by its first record, else its planned begin, else its plan's section 3 order;
+  - a sprint by its first record.
+- **Why it blocks:** a build that orders and numbers milestones or sprints by their ids (M1, M4 …) or by file name passes.
+- **Fix:** on S018-D2-levels' whole list:
+  - for sibling milestone or sprint rows, take each row's earliest event time from the event rows under it, and assert that the times do not decrease in row and number order where both are recorded;
+  - for a milestone with no event, assert its plan's section 3 order;
+  - assert that phases follow Discovery, Design, Build, Launch.
+
+**C2-T. Four-part event numbers fail a build that numbers an unsprinted event inside its milestone or phase** (open point D2-17).
+- **Where:** d2-ac47-numbers.test.mjs:120 and :122. `parts.length !== d` requires every event to have four parts, under a sprint row.
+- **Spec:** line 161 says "each level counted inside the one above". For an event with no sprint, a number counted inside its milestone (2.2.5) or phase is a faithful reading. The spec does not say that such an event sits in a sprint of its own.
+- **Why it blocks:** a build that meets that reading fails on real records, since most of the 60 commits name no spec.
+- **Fix:** number an event row as its enclosing row's number plus `.k`, at whatever depth that row is, so both readings pass. Keep D2-17 as a spec gap for the Chief of Staff.
+
+## Non-blocking findings
+- **C2-U. AC12's "Holds up" line is only as good as J4.**
+  - d2-ac12-13-53-56-words.test.mjs:41-61 compares the screen with J4's `holds_up`. If J4 gives "not recorded" everywhere, the test passes, although the case carries `holds_up_three` (P-005-stop-6: M6, M7, M8) at from-d3/S018-D3-J4-sd-2026-11-17.json:1216.
+  - :51-55 also expects "not recorded" for a gate, whose `holds_up` is a phase. That bug is latent here, but would bite on sd-2026-11-13 (P-005-dor-3).
+  - Fix: assert the stop card's line once part 3's d3-4 and C3-F settle it. Treat a phase separately.
+- **C2-V. The AC16 home sentence is pinned to particular words.** d2-ac9-14-16-54-home.test.mjs:129-131 requires "can't be read" or "cannot be read", the project's short name, and "more", all in one sentence. The spec only says that the sentence "says that the project cannot be read and may hold more". Accept "can't read" too, or drop the name requirement.
+- **C2-W. Contract precision.**
+  - `project line` in d2-README:60 could mean T12's line or ProjectSummary and ProjectLine. AC52 gives ProjectSummary its own words, "Design · 1 thing waits on you".
+  - The exact `ahead` value "No plan on record yet" fails a build whose place words include "Ask for its plan to be shown here".
+  - The exact `session project` value 'P-005' (d2-j17-not-recorded.test.mjs:155) fails a build that draws the plan's name.
+  - Fix: define each place's value as its status words only, or compare with includes.
+- **C2-X.** d2-README.md:77 says Q-033 is "taken from a past main". The case's own note (from-d3/S018-D3-J4-po-q033-open.json:261) and d3-5 say 2981b9d was never a main tree. Say so in d2-README and at d2-lib.mjs:116.
+- **C2-Y. J13 coverage.**
+  - The awkward case "a step no longer waiting → its sheet as done (AC24)" is never opened through `view`.
+  - The `milestone`, `about` and `sessions` sheet addresses are used but never asserted as places.
+  - Fix: use part 3's answered cases (d3-j4 sd-2026-11-17-answered) and assert the address and sheet for each kind.
+- **C2-Z.** J15's awkward case, a waiting deploy run that is also a J4 `deploy` entry, is not checked (D2-4). from-d3/S018-D3-J4-deploy-waiting allows it: assert the run both in `at_work.runs` and in `waiting`.
+- **C2-AA.** In AC11's first test (d2-ac11-paging.test.mjs:21-31), "not all at once" can pass by folding. Open the folds first, as the second test does.
+- **C2-AB.** Rubric D2-1 fails "anything comes above the priority list". But AC14's Late banner and AC15's Stopped banner must be drawn there. Say "anything but HomeHeader's band and the AC14 to AC16 banners".
+- **C2-AC.** Two small gaps in the J17 tests:
+  - d2-j17-not-recorded.test.mjs:199 checks the handover card only `if (card)`. Require the card.
+  - The "present" test never checks that the HandoverFlag is shown as recorded.
+- **C2-AD (question for the Chief of Staff).** AC53's pull-request sample waits on part 3's d3-7 (the listing rule lives in src/). Rubric D2-16 holds it meanwhile.
+
+## Open points (step 6)
+- **D2-1:** faithful. Batch 1 forms are now checked present and unreadable. Still a spec gap for the owner on the pipeline fields, T19 and batch 2. The "missing" side is incomplete (C2-Q).
+- **D2-2:** faithful; a minor spec gap on encoding.
+- **D2-3, D2-4, D2-5, D2-6, D2-8, D2-9, D2-11, D2-12, D2-13, D2-14, D2-18:** faithful. D2-4's alteration is acceptable.
+- **D2-7:** not resolved for handovers (C2-R). For pull requests it is a spec gap (d3-7).
+- **D2-10:** the interim "touches a piece of work" reading is faithful; a minor spec gap.
+- **D2-15:** acceptable for the "present" samples, but not a reason to leave the "missing" words unchecked (C2-Q).
+- **D2-16:** faithful interim; a spec gap.
+- **D2-17:** a spec gap, and the check is too strict (C2-T).
+
+## Sampling and privacy
+- **S018-D2-session-batch1:** the real lines match sessions/chief-of-staff/session_01QBwHGKTEFs33uZUc51nZ5x.jsonl on Service-Desk, apart from the declared `sample` keys and the checkin line.
+- **S018-D2-at-work:** session_01QBwHGJtoNqbcm5CHZ4r84S has one start and no end on main. f4800c27's message carries its trailer and adds questions/P-002-plan-place.md.
+- **S018-D2-J3-times:** reviews/89/reviewer.md:1 is "Verdict: PASS", which matches state passed.
+- **S018-D2-levels:** docs/projects/P-003.md section 3 holds M4, matching the case.
+- **from-d3:** the copies match cases/d3-j4 by `about` line.
+- **Check log** (merged-run-5.txt):
+  - 356 tests: 21 pass, 333 fail, 2 skipped;
+  - all 333 failures say "does not exist yet";
+  - the J17 skip is D2-1's.
+- **Privacy:** the only addresses in cases/d2 are agents.invalid, noreply@anthropic.com, noreply@github.com and redacted@invalid.
+
+---
+
+**Six-part contract**
+1. **Changed:** nothing; I am read-only.
+2. **Why:** round 2 of the locked-checks review of S-018, part 2 (brief critic-brief-r2.md, governance/BRIEFS.toml `checks-to-critic`).
+3. **Verified:**
+   - Read specs/S-018.md lines 151-178 and 420-434.
+   - Read every d2- test, d2-lib.mjs, d2-README.md and checks/S-018/review-rubric-d2.md.
+   - Read cases/d2 (session-batch1 in full; the others by field), the from-d3 copies' expectations, d3-README.md for the `waiting-list` contract, and round 1's verdicts in reviews/S-018/_critic-checks.md.
+   - Checked v3_checks.py:2633-2726, the sampled sources in /home/user/Service-Desk and the check log.
+   - No shell, so no `git show` at pinned commits.
+4. **Undone:**
+   - GitHub-object and commit-level sampling (no network, no git);
+   - part 3's own checks, by the brief.
+5. **Needed outside my surface:**
+   - The Check author fixes C2-Q to C2-T, and C2-U to C2-AC at will.
+   - The Chief of Staff routes D2-1, D2-16 and D2-17 (C2-T) as spec gaps, and C2-AD with part 3's d3-7.
+6. **Open questions:**
+   - Should an event outside any sprint carry a four-part number, or be counted inside its milestone or phase (D2-17)?
+   - May part 2 lean on part 3's AC59 reading to list S018-D2-session-batch1's handover as waiting (C2-R)?
+
+Files:
+- /home/user/wt-review-S018-r2/tests/acceptance/S-018/d2-README.md
+- /home/user/wt-review-S018-r2/tests/acceptance/S-018/d2-j17-not-recorded.test.mjs
+- /home/user/wt-review-S018-r2/tests/acceptance/S-018/d2-ac47-numbers.test.mjs
+- /home/user/wt-review-S018-r2/tests/acceptance/S-018/d2-ac12-13-53-56-words.test.mjs
+- /home/user/wt-review-S018-r2/tests/acceptance/S-018/d2-ac9-14-16-54-home.test.mjs
+- /home/user/wt-review-S018-r2/tests/acceptance/S-018/cases/d2/S018-D2-session-batch1.json
+- /home/user/wt-review-S018-r2/checks/S-018/review-rubric-d2.md
+
 ## Round 1 — FAIL in all three parts (2026-12-03)
 
 *Recorder's note: three verdicts follow, one per part, each the Critic's text unchanged; the round's verdict is the first line below.*

@@ -7,9 +7,10 @@
 // is read from the view result's `places` map (d2-lib.mjs `place`), never by finding words somewhere on
 // the page; a place that draws nothing is null, never "not recorded".
 // - Missing: real records that hold none of the batch's records.
-// - Present: real records in a form fixed today. T11's commit trailer `Outcome:` (the model's 3.8 text,
-//   OPERATING_MODEL.md "Plain titles and outcomes"; Service-Desk AGENTS.md "Titles, outcomes and
-//   purposes", on its main since cb03ee60) is on 55 of S018-D2-history's 60 real commits; batch 1's
+// - Present: real records in a form fixed today. T11's record as the owner read it (d2-t11.mjs; the
+//   model's 3.8 text and Service-Desk AGENTS.md "Titles, outcomes and purposes"): 55 of
+//   S018-D2-history's 60 real commits, and S018-D2-t11-forms's commit, verdict file and pull requests on
+//   both sides of the time Service-Desk took the form (2026-12-01T02:20:43Z, L-0062); batch 1's
 //   session-line keys (model S-040 AC3; v3_checks.py SESSION_OPTIONAL, SNAPSHOT_KEYS) are sample values
 //   on a real session (cases/d2/S018-D2-session-batch1, marked `sample`), beside its real handoff.
 // - Unreadable: the session keys broken against the desk's own check, built below and marked `altered`.
@@ -17,6 +18,7 @@
 //   question's sample forms (D2-15): a skipped test.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { t11Of, outcomeMeets } from './d2-t11.mjs';
 import { loadD2, part1Cases, readOf, runRead, view, place, has, flat, j4Of, waitingWorld, projectAddress, eventAddress, sheetAddress, when, instant, NR, enc } from './d2-lib.mjs';
 
 const four = loadD2('S018-D2-four-projects').data;
@@ -40,27 +42,24 @@ function check(r, name, want, errs, where) {
   if (want.not && want.not.some((w) => flat(got).includes(flat(w)))) say(`words without ${JSON.stringify(want.not)}`);
 }
 
-// T11's record on a commit: the trailer paragraph's `Outcome: <one plain sentence>`.
-function outcomeOf(message) {
-  const paras = String(message).trim().split(/\n\s*\n/);
-  const m = /^Outcome:\s*(.+)$/m.exec(paras[paras.length - 1]);
-  return m ? m[1].trim() : NR;
-}
-function commitsOf(data) {
-  const all = new Map();
-  for (const p of data.projects) for (const c of [...(p.commits || []), ...Object.values(p.branch_commits || {}).flat(), ...Object.values(p.pull_commits || {}).flat()]) all.set(c.sha, c);
-  return all;
-}
-// The outcome J17 hands each event: a commit's trailer, else "not recorded" (no verdict file in these
-// cases has an `Outcome:` line; no other record holds one).
+// T11's record for each event, as the owner read it for both parts (d2-t11.mjs: a commit's subject and
+// `Outcome:` sentence where its last paragraph carries `Agent-Session:` and `Outcome:`; a pull request's
+// title and outcome sentence where its body has its own `## Purpose`; a verdict file's `Outcome:` after
+// `Verdict:` with plain_title "not recorded"; anything else "not recorded"; each only on a Service-Desk
+// record made at or after 2026-12-01T02:20:43Z, when L-0062 was written; a commit matched by a sha
+// prefix of 7 or more).
 function outcomes(data) {
-  const cs = commitsOf(data);
   const m = new Map();
-  for (const e of readOf(data)) {
-    const sha = e.kind === 'commit' ? e.id.split('/').pop() : null;
-    m.set(e.id, sha && cs.has(sha) ? outcomeOf(cs.get(sha).commit.message) : NR);
-  }
+  for (const e of readOf(data)) m.set(e.id, t11Of(e, data));
   return m;
+}
+const showT = (t) => typeof t === 'string' ? JSON.stringify(t) : `one whole sentence of the "What this means for you" paragraph ${JSON.stringify(t.sentenceOf)}`;
+// A place that must draw T11's outcome: exactly, or (a pull request not in PR_OUTCOMES) one sentence of its paragraph.
+function checkOutcome(r, name, want, errs, where) {
+  if (typeof want === 'string') { check(r, name, want, errs, where); return; }
+  let got;
+  try { got = place(r, name); } catch (e) { errs.push(`${where}: ${e.message}`); return; }
+  if (!outcomeMeets(got, want)) errs.push(`${where}: place "${name}" draws ${JSON.stringify(got)}, not ${showT(want)}`);
 }
 // A day as the session's tag may give it (AC55: "its role and the day it began").
 function dayForms(t) {
@@ -77,41 +76,70 @@ const anyDay = (r, name, t, errs, where) => {
 };
 
 // ---------- T11: plain titles and outcomes (table rows 1-9) ----------
-test('J17, AC55 (T11): each event\'s title is its record\'s own subject, and its outcome the commit\'s `Outcome:` trailer where it has one, else "not recorded": in J1, on its row, its ShortCard, its sheet and the bell\'s entries (S018-D2-history, part 1\'s cases)', () => {
+const t11forms = loadD2('S018-D2-t11-forms').data;
+test('J17, AC55 (T11): each event\'s plain title and outcome are T11\'s record as the owner read it (a commit\'s subject and `Outcome:`, a pull request\'s title and outcome sentence, a verdict file\'s `Outcome:`, each only on Service-Desk records made at or after L-0062 was written, 6fa6c955), else "not recorded": in J1, on its row, its ShortCard, its sheet and the bell\'s entries (S018-D2-history, S018-D2-t11-forms, part 1\'s cases)', () => {
   const errs = [];
-  // J1's fields
-  for (const data of [history, four, ...part1Cases('j1').map((x) => x.data)]) {
+  // J1's fields, on every kind and on every record part 1's cases hold
+  const P1 = ['j1', 'j2', 'j16', 'ac8'].flatMap((sub) => part1Cases(sub).map((x) => x.data));
+  for (const data of [history, four, t11forms, ...P1]) {
     const want = outcomes(data);
     for (const e of readOf(data)) {
-      const o = want.get(e.id);
-      if (e.outcome !== o) errs.push(`${data.case} ${e.id}: J1 outcome ${JSON.stringify(e.outcome)}, the record gives ${JSON.stringify(o)}`);
-      if (o === NR && e.plain_title !== NR) errs.push(`${data.case} ${e.id}: plain_title ${JSON.stringify(e.plain_title)} with no batch 1 record for T11`);
-      if (o !== NR && ![NR, e.title].includes(e.plain_title)) errs.push(`${data.case} ${e.id}: plain_title ${JSON.stringify(e.plain_title)}, though an agent commit's plain title is its subject ${JSON.stringify(e.title)}`);
+      const t = want.get(e.id);
+      if (!outcomeMeets(e.outcome, t.outcome)) errs.push(`${data.case} ${e.id} (${e.kind}): J1 outcome ${JSON.stringify(e.outcome)}, T11's record gives ${showT(t.outcome)}`);
+      if (e.plain_title !== t.plain_title) errs.push(`${data.case} ${e.id} (${e.kind}): J1 plain_title ${JSON.stringify(e.plain_title)}, T11's record gives ${JSON.stringify(t.plain_title)}`);
     }
   }
+  // Not vacuous: S018-D2-history's 55 trailer commits (all made after L-0062 was written) and 5 without;
+  // and S018-D2-t11-forms's records on both sides of it (2026-12-01T02:20:43Z).
   const want = outcomes(history);
   const ev = readOf(history);
-  const with_ = ev.filter((e) => want.get(e.id) !== NR);
-  const without = ev.filter((e) => want.get(e.id) === NR);
-  if (with_.length < 50 || without.length < 5) errs.push(`S018-D2-history: ${with_.length} events with an Outcome trailer and ${without.length} without, not 55 and 5`);
-  // row 1-2: the list's rows
-  const project = ev[0].project;
-  const page = view(history, { address: projectAddress(project), do: ['open folds', ...Array(10).fill('load earlier')] });
-  for (const e of ev) {
-    const row = page.rows.find((x) => x.event === e.id);
-    if (!row) continue; // rolled up: its row is its step's
-    if (flat(row.title) !== flat(e.title)) errs.push(`row of ${e.id}: title ${JSON.stringify(row.title)}, not its record's subject`);
-    check(page, `row outcome ${e.id}`, want.get(e.id), errs, `row of ${e.id}`);
-  }
-  // rows 3-6: ShortCard and the sheet, on three events with the trailer and every one without
-  for (const e of [...with_.slice(0, 3), ...without]) {
-    const c = view(history, { address: eventAddress(e) });
-    check(c, 'short card title', e.title, errs, `${e.id} at the pointer`);
-    check(c, 'short card outcome', want.get(e.id), errs, `${e.id} at the pointer`);
-    const s = view(history, { address: sheetAddress(e) });
-    check(s, 'title', e.title, errs, `${e.id}'s sheet`);
-    check(s, 'outcome', want.get(e.id), errs, `${e.id}'s sheet`);
-  }
+  const with_ = ev.filter((e) => want.get(e.id).outcome !== NR);
+  const without = ev.filter((e) => want.get(e.id).outcome === NR);
+  if (with_.length < 50 || without.length < 5) errs.push(`S018-D2-history: ${with_.length} events with T11's record and ${without.length} without, not 55 and 5`);
+  const fev = readOf(t11forms);
+  const fw = outcomes(t11forms);
+  const by = (pred, what, outcomeWanted) => {
+    const hit = fev.filter(pred);
+    if (!hit.length) errs.push(`S018-D2-t11-forms: J1 drew no event for ${what}`);
+    for (const e of hit) if ((fw.get(e.id).outcome === NR) === outcomeWanted) errs.push(`S018-D2-t11-forms: ${what} (${e.id}) ${outcomeWanted ? 'should' : 'should not'} hold T11's record`);
+  };
+  by((e) => e.kind === 'commit' && /ff94249b/.test(`${e.id} ${e.source}`), 'commit ff94249b (its trailer, made at 02:31:55Z, after L-0062)', true);
+  by((e) => e.kind === 'pull request' && /\/pull\/490\b|\/490$/.test(`${e.source} ${e.id}`), 'pull request #490 (`## Purpose`, opened at 01:49:06Z, before L-0062)', false);
+  by((e) => e.kind === 'pull request' && /\/pull\/494\b|\/494$/.test(`${e.source} ${e.id}`), 'pull request #494 (`## Purpose`, opened after L-0062)', true);
+  by((e) => e.kind === 'pull request' && /\/pull\/497\b|\/497$/.test(`${e.source} ${e.id}`), 'pull request #497 (`## Purpose`, opened after L-0062)', true);
+  by((e) => e.kind === 'pull request' && /Model-Lab/.test(e.project) && /\/pull\/69\b|\/69$/.test(`${e.source} ${e.id}`), 'Model-Lab\'s pull request #69 (`## Purpose`, in a project that has not taken the form)', false);
+  by((e) => /^reviews\/490\/reviewer\.md/.test(String(e.source)), 'the verdict file reviews/490/reviewer.md (added by ff94249b, after L-0062)', true);
+  // row 1-2: the list's rows (60 taps reach the first record of the 60)
+  const rowsOf = (data, list) => {
+    const w = outcomes(data);
+    const page = view(data, { address: projectAddress(list[0].project), do: ['open folds', ...Array(60).fill('load earlier')] });
+    for (const e of list) {
+      const row = page.rows.find((x) => x.event === e.id);
+      if (!row) continue; // rolled up: its row is its step's
+      const t = w.get(e.id);
+      const title = t.plain_title !== NR ? t.plain_title : e.title;
+      if (flat(row.title) !== flat(title)) errs.push(`row of ${e.id}: title ${JSON.stringify(row.title)}, not ${JSON.stringify(title)}`);
+      checkOutcome(page, `row outcome ${e.id}`, t.outcome, errs, `row of ${e.id}`);
+    }
+  };
+  rowsOf(history, ev);
+  rowsOf(t11forms, fev);
+  // rows 3-6: ShortCard and the sheet, on three events with the record and every one without, and every event of S018-D2-t11-forms
+  const cards = (data, list) => {
+    const w = outcomes(data);
+    for (const e of list) {
+      const t = w.get(e.id);
+      const title = t.plain_title !== NR ? t.plain_title : e.title;
+      const c = view(data, { address: eventAddress(e) });
+      check(c, 'short card title', title, errs, `${e.id} at the pointer`);
+      checkOutcome(c, 'short card outcome', t.outcome, errs, `${e.id} at the pointer`);
+      const s = view(data, { address: sheetAddress(e) });
+      check(s, 'title', title, errs, `${e.id}'s sheet`);
+      checkOutcome(s, 'outcome', t.outcome, errs, `${e.id}'s sheet`);
+    }
+  };
+  cards(history, [...with_.slice(0, 3), ...without]);
+  cards(t11forms, fev);
   // rows 7-8: the bell's entries, after a last look before the ten newest events
   const times = ev.map((e) => when(e)).filter((t) => !Number.isNaN(t)).sort((a, b) => a - b);
   const look = new Date(times[times.length - 10] - 1000).toISOString();
@@ -119,8 +147,9 @@ test('J17, AC55 (T11): each event\'s title is its record\'s own subject, and its
   const fresh = ev.filter((e) => when(e) > instant(look) && !e.waits_on_owner && e.rolls_into === null);
   if (!fresh.length) errs.push('no event after the last look');
   for (const e of fresh) {
-    check(bell, `bell title ${e.id}`, e.title, errs, '#/bell');
-    check(bell, `bell outcome ${e.id}`, want.get(e.id), errs, '#/bell');
+    const t = want.get(e.id);
+    check(bell, `bell title ${e.id}`, t.plain_title !== NR ? t.plain_title : e.title, errs, '#/bell');
+    checkOutcome(bell, `bell outcome ${e.id}`, t.outcome, errs, '#/bell');
   }
   assert.deepEqual(errs, [], errs.slice(0, 40).join('\n'));
 });
@@ -138,7 +167,12 @@ test('J17, AC55, AC52 (T12, T17, T18, T34, A1-A4, T2, S3): a project with no pla
     if (ps !== undefined && ps !== null && !flat(ps).includes('No phases yet')) errs.push(`${p}: place "phase series" draws ${JSON.stringify(ps)}, neither nothing nor "No phases yet"`);
     check(r, 'project line', NR, errs, p);
     check(r, 'project name', { anyOf: [short, p] }, errs, p);
-    check(r, 'project summary', { not: [NR, 'waits on you', 'wait on you'] }, errs, p);
+    // Nothing waits in these projects: the summary is "Nothing waits on you" or draws nothing; never
+    // "not recorded" and never a count of what waits (AC52; C2-AG).
+    let sum;
+    try { sum = place(r, 'project summary'); } catch (e) { errs.push(`${p}: ${e.message}`); }
+    if (sum !== undefined && sum !== null && (typeof sum !== 'string' || flat(sum).includes(NR) || /\b\d+ things? waits? on you/i.test(flat(sum)) || (/waits? on you/i.test(flat(sum)) && !/Nothing waits on you/i.test(flat(sum)))))
+      errs.push(`${p}: place "project summary" draws ${JSON.stringify(sum)}, not "Nothing waits on you" or nothing (with nothing waiting, never "not recorded" or a count of what waits)`);
     check(r, 'not milestones yet', NR, errs, p);
     for (const none of ['context meter', 'handover flag', 'outlook mark', 'action plan']) check(r, none, NONE, errs, p);
     const about = view(four, { address: `${projectAddress(p)}/s/about/${enc(p)}` });
@@ -198,7 +232,7 @@ test('J17, AC55, AC52 (T4, T31, T12, T16): each milestone of a real plan shows i
   // record is batch 2), and the pull request's sheet gives GitHub's branch.
   const sp = loadD2('S018-D2-sprint').data;
   const pr = sp.projects[0].pulls[0];
-  const spage = view(sp, { address: projectAddress(project), do: ['open folds', ...Array(10).fill('load earlier')] });
+  const spage = view(sp, { address: projectAddress(project), do: ['open folds', ...Array(60).fill('load earlier')] });
   const sprints = spage.rows.filter((x) => x.item === 'sprint');
   if (!sprints.length) errs.push('S018-D2-sprint: no sprint row on the whole list');
   for (const x of sprints) {
@@ -378,7 +412,8 @@ test('J17, AC55, AC51, J16 (present): batch 1\'s session keys and the handoff\'s
   check(list, 'session name', start.name, errs, 'SessionList');
   check(list, 'started from', start.from_handover, errs, 'SessionList');
   check(list, 'handover needed', { includes: [end.handover_required.reason] }, errs, 'SessionList');
-  check(list, 'session project', { anyOf: ['P-005', 'the desk\'s timeline', 'The desk\'s timeline'] }, errs, 'SessionList');
+  // The project by its id or its plan's name ("the desk's timeline", docs/projects/P-005.md's heading), in any words around it (C2-AJ).
+  try { const sp = place(list, 'session project'); if (!(typeof sp === 'string' && (flat(sp).includes('P-005') || /the desk's timeline/i.test(flat(sp))))) errs.push(`SessionList: place "session project" draws ${JSON.stringify(sp)}, holding neither P-005 nor its plan's name`); } catch (e) { errs.push(e.message); }
   check(list, 'session part', NR, errs, 'SessionList');
   check(list, 'context', { includes: [pct] }, errs, 'SessionList');
   check(list, 'what it took', { includes: [pct] }, errs, 'SessionList');
@@ -403,7 +438,7 @@ test('J17, AC55, AC51, J16 (present): batch 1\'s session keys and the handoff\'s
     check(card, 'read the handover', readerOf(ho.project, HO), errs, 'the handover card');
   }
   // the project's list: the start among its rows, by its own record
-  const page = view(data, { address: projectAddress(ev.project), do: ['open folds', ...Array(10).fill('load earlier')] });
+  const page = view(data, { address: projectAddress(ev.project), do: ['open folds', ...Array(60).fill('load earlier')] });
   const row = page.rows.find((x) => x.item === 'session start' && x.event === ev.id);
   if (!row) errs.push(`${ev.id}: not in ${ev.project}'s list, though its start line names P-005`);
   else if (row.marks.includes('reconstructed')) errs.push(`${ev.id}: marked reconstructed, though placed by its own record`);

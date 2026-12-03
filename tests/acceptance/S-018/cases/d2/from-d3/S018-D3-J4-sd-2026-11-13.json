@@ -1115,8 +1115,8 @@
     "name": "Design gate",
     "project": "shumpmaster/Service-Desk"
    },
-   "holds_up_phase": true,
-   "why": "J4 line 421: a gate card is `<item>-<gate>-<n>`, kind gate, `dor` named the Design gate; a gate holds up its phase"
+   "holds_up_phase": "Design",
+   "why": "J4 line 421: a gate card is `<item>-<gate>-<n>`, kind gate, `dor` named the Design gate; a gate holds up its phase; P-005-dor-3 is the Design gate (`dor`), so the phase it holds up is Design (round 2's C3-AB)"
   },
   {
    "match": {
@@ -1150,9 +1150,15 @@
    "present": true,
    "fields": {
     "kind": "question",
-    "name": "Question"
+    "name": "Question",
+    "holds_up": {
+     "phase": null,
+     "milestones": [
+      "M4"
+     ]
+    }
    },
-   "why": "J4's question rule, as above"
+   "why": "J4's question rule, as above; `holds_up`: its piece's spec, specs/S-009.md, on main at 8180f406 with `milestones: M4` (line 7), and its own `Milestone: M4` agree, so one milestone, M4, and no phase (round 1's C3-F)"
   },
   {
    "match": {

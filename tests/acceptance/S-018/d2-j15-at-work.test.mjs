@@ -43,7 +43,7 @@ test('J15, AC49: the session lines\' open session is beside the runs, with its "
 
 test('J15: a run started and finished between two reads is not at work, but is shown as its event', () => {
   const done = data.projects[0].runs[0];
-  const r = view(data, { address: at(), do: Array(10).fill('load earlier') });
+  const r = view(data, { address: at(), do: Array(60).fill('load earlier') });
   assert.ok(!r.at_work.runs.some((x) => x.html_url === done.html_url), `the finished run ${done.id} is shown at work`);
   const ev = r.events.filter((e) => String(e.source).includes(String(done.id)) || e.id.includes(String(done.id)));
   assert.ok(ev.length >= 1, `the finished run ${done.id} is not an event`);

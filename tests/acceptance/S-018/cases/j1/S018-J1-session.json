@@ -2,7 +2,7 @@
  "case": "S018-J1-session",
  "kind": "read",
  "now": "2026-12-03T18:00:00Z",
- "about": "A Chief of Staff session's lines (start and end) and a handover file of the same day.",
+ "about": "Chief of Staff session session_01QBwHGNazv3PGnrNErBEZfX's lines (start and end, 9 November 2026), and the handover file docs/handoff/2026-11-09-chief-of-staff-p002-27.md of the same day. That handover was written by another session, session_01QBwHGN37HCacjWVWzYVhq5 (its line 3), whose lines are not in this case; NazV3's own handover is p002-26.md, also not in this case. So no session's lines in the case name the handover file (round 1's finding C1-F).",
  "spec": [
   "J1 session start and handover, line 267",
   "J16"
@@ -279,9 +279,10 @@
     "source_path": "docs/handoff/2026-11-09-chief-of-staff-p002-27.md"
    },
    "count": 1,
-   "why": "line 267: handover: a handover file in docs/handoff/ on main, `writer` `agent chief-of-staff`",
+   "why": "line 267: handover: a handover file in docs/handoff/ on main, `writer` `agent chief-of-staff`; J16's awkward case (line 433): a handover file no session's lines name is a handover event in its repository's project only where its path names the item. Reading (README open point 11, for the Chief of Staff): the path's `p002` names item P-002, so the event is drawn, its piece of work P-002.",
    "fields": {
-    "writer": "agent chief-of-staff"
+    "writer": "agent chief-of-staff",
+    "piece": "P-002"
    }
   }
  ]

@@ -2,7 +2,7 @@
  "case": "S018-J16-start-end",
  "kind": "read",
  "now": "2026-12-03T18:00:00Z",
- "about": "A session whose lines hold a start line and an end line with every usage field blank.",
+ "about": "Chief of Staff session session_01QBwHGNazv3PGnrNErBEZfX's lines (start and end, 9 November 2026), and the handover file docs/handoff/2026-11-09-chief-of-staff-p002-27.md of the same day. That handover was written by another session, session_01QBwHGN37HCacjWVWzYVhq5 (its line 3), whose lines are not in this case; NazV3's own handover is p002-26.md, also not in this case. So no session's lines in the case name the handover file (round 1's finding C1-F).",
  "spec": [
   "S-018 J16 (line 433)",
   "AC49",
@@ -277,9 +277,12 @@
     "context_share": "not recorded",
     "helpers": {
      "length": 0
-    }
+    },
+    "handover": null,
+    "started_from": "not recorded",
+    "handover_needed": "not recorded"
    },
-   "note": "J16: start line (session, time, doing) and end line (time, usage with its fields blank); `name` is from the batch 1 record for S1, which does not exist yet, so `not recorded`; usage fields blank, so tokens and context share are not recorded (AC1)"
+   "note": "J16: start line (session, time, doing) and end line (time, usage with its fields blank); `name` is from the batch 1 record for S1, which does not exist yet, so `not recorded`; usage fields blank, so tokens and context share are not recorded (AC1); `handover` null: no handover file in the case is this session's (p002-27.md is session_01QBwHGN37HCacjWVWzYVhq5's, its line 3); `started_from` and `handover_needed` `not recorded`: no record in the case holds them (AC1)"
   }
  ]
 }

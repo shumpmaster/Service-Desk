@@ -1,0 +1,1127 @@
+{
+ "case": "S018-J1-verdict-shapes",
+ "kind": "read",
+ "now": "2026-12-03T18:00:00Z",
+ "about": "Verdict lines in Personal-Org-Operating-Model's own spellings: `ROUND 2 VERDICT: FAIL` and `ROUND 3 VERDICT: FAIL` (S-012, S-014 plan rounds), a pull request's verdict file with `## Round 1: FAIL at f7044c7` (#26) and one with label lines `Round 1 at 6159677: FAIL.` (#21); a brief holding the template line `Verdict: PASS | FAIL …`; spec S-031's `## Plan review` lines (S1) beside their kept rounds, and its \"Round 3 is the last before the stop rule\" line; and a Model-Lab brief's `## Outcome` line.",
+ "spec": [
+  "J1 (xi), line 269",
+  "J1 (xvii), (xx)(e), line 275, 283-288",
+  "J1 test, line 418"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/7/_plan-review-s012-round2-verbatim.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "object": "GET /repos/shumpmaster/Personal-Org-Operating-Model/commits/3bd7b5e4f1c813b331e1688c920be6a3c07f8fee",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/7/_plan-review-s012-round3-verbatim.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "object": "GET /repos/shumpmaster/Personal-Org-Operating-Model/commits/e7b6af56b580c5d904bcdc6cd96b3fb90a9a8da0",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/7/_plan-review-s014-round2-verbatim.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "object": "GET /repos/shumpmaster/Personal-Org-Operating-Model/commits/7ca3cdf24b76a62fed8703571d978f84cb130102",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/7/_plan-review-s014-round3-verbatim.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "object": "GET /repos/shumpmaster/Personal-Org-Operating-Model/commits/ca30e50809457ee379b3c94f97bba1fc1b4475c9",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/26/reviewer.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "object": "GET /repos/shumpmaster/Personal-Org-Operating-Model/commits/b4b20e29575ce5a67ed3ab7c12b61d55823f268c",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/21/reviewer.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "object": "GET /repos/shumpmaster/Personal-Org-Operating-Model/commits/1a8f9a9692b57dad2835fa7e9ec75f78b2d69114",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/3/_reviewer-brief-s004.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "object": "GET /repos/shumpmaster/Personal-Org-Operating-Model/commits/f5091d430aa4fe2a1ccc7131bdd70fcfe7bd0807",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-031/_plan-review-s031-round1-verbatim.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "object": "GET /repos/shumpmaster/Personal-Org-Operating-Model/commits/b1a7507b3b9d4786fc7727b2e968434ee2451b45",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-031/_plan-review-s031-round2-verbatim.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "object": "GET /repos/shumpmaster/Personal-Org-Operating-Model/commits/8d155bcd69cebb08d5c8df0492c2451251d68ca8",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-031/_plan-review-s031-round3-verbatim.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "object": "GET /repos/shumpmaster/Personal-Org-Operating-Model/commits/4a6151bce9b642f128fdffb32eaf298795a24110",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "specs/S-012-orchestrator-core.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "specs/S-014-session-runner.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "specs/S-031-push-runs.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Model-Lab",
+   "path": "docs/briefs/129-critic.md",
+   "commit": "32f1010910ca0bc3cf60c6689f8770c50a0ae2b6"
+  },
+  {
+   "repo": "shumpmaster/Model-Lab",
+   "object": "GET /repos/shumpmaster/Model-Lab/commits/94890f405a709ede96032ee0a79d404525f0e035",
+   "read": "2026-12-03"
+  }
+ ],
+ "projects": [
+  {
+   "project": "shumpmaster/Personal-Org-Operating-Model",
+   "main": "ee166218b0eba63224bc3a36420006f2f002a5f1",
+   "files": {
+    "reviews/7/_plan-review-s012-round2-verbatim.md": "# S-012 plan review, round 2 — verbatim (blocking findings verbatim; the rest condensed)\n\nreviewer: independent read-only reviewer (same session as round 1)   reviewed: a1bc70c   date: 2026-09-28\n\nROUND 2 VERDICT: FAIL (4 blocking, 7 non-blocking).\n\nRound 1 fixes re-verified: B1 fixed (surface_guard.py:319 keys on the author's agent_id, govlib.py:760; the committer is never read; AC8 should state the committer is orchestrator); B2, B3, B4, B5 fixed; B6 partly fixed. F6 cites the wrong line: tools/v3_checks.py:349, not 346.\n\nBLOCKING\n\nB-A. The route list has gaps that the closed-key test hides (AC2). Stage 8 has no route; stage 2 outside the research path has no route (the Critic's definition-of-ready check, D-052, needs one); no route for a Source checker or Researcher FAIL or malformed return; no launch-fail route, and review-pass has no stated follow-on; AC10's failed check-run has no route id (a check_all failure produces no checker verdict, so it needs checks-fail-to-builder). The test as written contradicts its own design: \"each combination matches exactly one route before the catch-all\" cannot hold with `*` under first-match, and a catch-all makes \"every pair resolves\" trivially true. Fix: (a) every shipped route is the first match for at least one combination (no shadowed routes); (b) a golden table of expected route per legal combination; (c) compute the reachable set from the routes' following statuses and assert none lands on no-route; (d) add the missing routes; state whether dispatch changes `role` on return.\n\nB-B. The source and target ref for packs, builder branches and the check run is undefined (AC5, AC8, AC10). Each role has its own branch; no branch holds the combined work; S-012 merges nothing; AC9 reads the spec's status on the default branch, where a definer's spec does not exist until merged. Freeze-gate deadlock: v3_checks.check_freeze (v3_checks.py:395-416) needs reviews/<spec>/plan.md in the freezing commit or an ancestor, but plan.md goes only to the default branch and nothing brings it into build/definer/<item>. Fix: a refs section — the source ref for each role's pack, an integration branch the Orchestrator merges role branches into with --no-ff (the guard skips merges) or owner merges, which branch check_all runs on with what base, and a test that the freeze commit passes v3_checks freeze.\n\nB-C. AC10 executes builder-written code in the job that holds the secrets and a write token. check_all.sh runs the project's tests, so builder src/ and tests/ run with CLAUDE_CODE_OAUTH_TOKEN and contents: write. Fix: run the checks in a separate job with contents: read and no secrets, hand the output over as an artifact, and record it in the write job; at minimum scrub subprocess environments. The dispatch subprocess environment is not addressed in AC6 either.\n\nB-D. D-045 mismatch. D-045 says the agent runs the checks in-session before handback; AC10 replaces this with an Orchestrator-run check, and the builder's pack holds no governance/checks/, so an in-session run is impossible. Either add the check tools to the builder's may_read, or record that D-045's in-session step is superseded (an owner-visible deviation, not a silent one).\n\nNON-BLOCKING (condensed)\nN1. chmod 000 does not stop root; use a patched open or an audit hook for AC3's test; say step reads the file listing.\nN2. queue/** is not in risk-paths R0 (template-v3/governance/risk-paths.toml:24); add it.\nN3. A new spec's Areas must list specs/** and experiments/** (not bookkeeping, governance_checks.py:59); BUILD_BRANCH_RE (surface_guard.py:159) accepts build/<role>/<item>; source-checker and chief-of-staff never get builder branches.\nN4. Say how the usage limit is recognised; the stand-in must emit the real message.\nN5. AC12: state the transitions; the card references Triage's return rather than summarising it.\nN6. F6 is line 349; list \"an orchestrator-committed, builder-authored commit seen by the range guard\" as unproven live.\nN7. Confirm owner items' states are consistent with blocked-to-owner.\n",
+    "reviews/7/_plan-review-s012-round3-verbatim.md": "# S-012 plan review, round 3 — verbatim (blocking findings verbatim; the rest condensed)\n\nreviewer: independent read-only reviewer (same session as rounds 1–2)   reviewed: 3bd7b5e   date: 2026-09-28\n\nROUND 3 VERDICT: FAIL. Four of the round 2 fixes hold (the route table is complete, D-045 is kept, the branch model removes the freeze-gate deadlock, secrets are split across jobs), but the new design has 6 BLOCKING findings, all fixable inside the spec. F8: the merge skip is at surface_guard.py:258-259, not 159.\n\nBLOCKING\n\nB1. The owner gate is not a working state machine (AC2, AC3, AC14). One file, reviews/<item>/owner.md, carries every owner decision, so a stage-3 PASS still reads PASS at stage 6 and satisfies launch-pass-to-owner instantly. Nothing moves an item from `dispatched, owner` to `returned, owner`; `waiting` matches first. The stall rule (AC12) escalates an item waiting on the owner after 45 minutes. The Chief of Staff proxy path (D-066) is not permitted by the surface map (reviews/** is the orchestrator lane). Where the file lives is not stated. Per-gate files named owner-<gate>.md fail review_check.lint (review_check.py:130-136); use reviews/<item>/owner/<gate>.md or one appended file. Fix: per-gate owner records, an explicit returned-from-owner rule reading the gate's own file, stalls exempt for owner, a lane for the proxy, a stated location.\n\nB2. No way into or out of the loop. Nothing creates status/<item>.toml (how an idea or question becomes an item; how stage 8 starts). Every escalation ends in `blocked, owner`, and blocked-to-owner is `none` forever; nothing turns the owner's answer to a stop-rule card into a status change. Fix: a decision record (resume / re-specify / re-scope / drop, with the target stage) read by a blocked-resume route that resets attempts and round; an item-creation route triggered by a request file.\n\nB3. Range guard on role branches fails on the loop's own merges (AC9, Branches). The guard walks base..HEAD without first-parent (surface_guard.py:224; rev_list at govlib.py:806). Merging the item branch into build/<role>/<item> brings other identities' commits into the role branch's range, and F5's rule (surface_guard.py:319) fails each of them. The spec's own AC9/AC16 test would fail. Fix: state the bases — on a role branch, the item branch tip at merge time; on item/<item>, item versus default with --branch item/<item> — and test both.\n\nB4. The checks job trusts unfiltered builder output (AC7, AC9, AC11). Lane filtering happens only in the record job, after the checks job has applied the builder's files and run governance/checks/check_all.sh. A builder (or injected text) can edit governance/checks/**, checks/**, tests/acceptance/** or .github/** and have its own version run and PASS. Fix: filter by lane before the checks job; take governance/checks/** and the locked checks only from the item branch; validate artifacts (no symlinks, no `..`, a size cap).\n\nB5. The session job's pack isolation is cwd-only (AC6, AC7). The session job checks out the repository to build the pack, so the full checkout (with .git and every must_not_see path) sits on the runner beside the pack, and the agent's Read, Grep and Glob are not confined to the working folder. This defeats D-006. Fix: build the pack in the decide job (no secrets), upload only the pack, and have the session job download that alone without checking out the repository.\n\nB6. The feedback loop cannot reach the agents that need it. The failing checks.txt, the Reviewer's FAIL, the Critic's plan review and the checks critique are under reviews/, which no doer's pack includes; all three rounds of a stage would run blind. Fix: extend PACKS.toml with the relevant review records for the builder, definer and check-author, each checked against the D-055 and card must_not_see lists.\n\nNON-BLOCKING (condensed)\nN1. Put triage-to-owner before third-fail-to-triage, or Triage can be re-dispatched until the budget; define a Triage answer's verdict.\nN2. Non-checker returns set last_verdict none, not malformed; add reachability starts at stages 4 and 5.\nN3. Round bookkeeping: which round kind each FAIL counts in, when round and attempts reset, and the order of writes.\nN4. The id of a stage-2 item before any spec exists; refresh the item branch from the default branch.\nN5. A new spec's Areas must cover every lane that will commit for it, not only specs/** and experiments/**.\nN6. Say how several items run in one session job (sequence or matrix) and the time limits; validate session artifacts in the record job.\nN7. The stage-5 owner step for R3 work: say S-013's merge gate covers it.\nN8. checks.txt is not linted (fine); plan.md applies only to spec-id items (fine).\n\nAnything left BLOCKING after these six: no other blocker found.\n",
+    "reviews/7/_plan-review-s014-round2-verbatim.md": "# S-014 plan review, round 2 — blocking findings verbatim in substance; the rest condensed\n\nreviewer: the same reviewer as round 1   reviewed: 6f167d7   date: 2026-09-28\n\nROUND 2 VERDICT: FAIL. Three blocking findings remain, each with a small fix. All five round-1 blockers and the nine non-blockers were addressed apart from these. F5 checked: the scrub and bubblewrap text is in the 2.1.284 binary, as are --max-turns, --disallowedTools, --permission-mode and --agent.\n\nBLOCKING\n1. AC10's critic record names (critic-dor.md, critic-checks.md, critic-evidence.md, critic-confirm.md) fail `review_check lint` (tools/review_check.py:151-155: stems must be `owner` or a reviewer-class roster id; only plan.md in a spec dir is exempt), which runs in check_all.sh. Use names the lint skips (a leading `_`, skipped at review_check.py:104) or extend the lint with tests.\n2. `--permission-mode acceptEdits` does nothing once scrubbing is on: in 2.1.284, with CLAUDE_CODE_SUBPROCESS_ENV_SCRUB set, the permission mode is forced to default (\"Permission mode forced to default — CLAUDE_CODE_SUBPROCESS_ENV_SCRUB is set … Declare allowedTools explicitly\"), so under -p the builder's Edit and Write are denied. Give builder-class roles an explicit --allowedTools list; note it in F5; include an edit in the live proof trial; test the flags per mode.\n3. The session id uses \"the plan's time\", which the plan does not have (tools/orchestrator.py:1041); step ignores a repeated id (orchestrator.py:911-918), so a retry would be dropped and the item stall. Give pack a required --now recorded in the control file; id = item:route:<time>; test two dispatches give two ids.\n\nNON-BLOCKING (condensed)\n4. Give the reviewer reviews/{spec}/checks.txt as feedback.\n5. A self-hash is not a seal: pass pack's hash to later steps separately (an S-015 must).\n6. Restore the source's conftest.py etc. rather than delete a legitimate edit, and list it; add pytest.ini, tox.ini, setup.cfg, .coveragerc, pyproject.toml anywhere to the restore list; say the residual is the Reviewer's.\n7. Say where Triage's records come from (the plan entry has none); the critic pack reads no reviews/**.\n8. Name the model source (RUNNER.toml [models]); say what happens to proxy and CA variables when commands are on; list the command-running tools.\n9. Path length: 255 bytes per component and a whole-path cap.\n10. Add the proof trial and --allowedTools to \"S-015 must\"; facts otherwise check out.\n11. Tests: distinct session ids; flags per mode; a builder tests/pytest.ini and a legitimate conftest edit; lint over every record name.\n",
+    "reviews/7/_plan-review-s014-round3-verbatim.md": "# S-014 plan review, round 3 — blocking findings verbatim in substance; the rest condensed\n\nreviewer: the same reviewer as rounds 1–2   reviewed: 7ca3cdf   date: 2026-09-28\n\nROUND 3 VERDICT: FAIL. Two blocking findings remain, both small spec fixes. All 3 blocking and 8 non-blocking round-2 fixes are verified as applied.\n\nBLOCKING\n1. The check run has no control file, but AC2 needs one. J1 says a run-checks entry has \"no pack: goes to checks\", yet checks takes a control file and hash, and the session id, time, role, item, spec and outcome line come from it. Fix: pack on a run-checks entry writes only a control file (no pack folder) with that entry, plus a reference to the builder's control file (its hash also passed separately) for lane and manifest; test that the checks outcome has role checks and a unique session id.\n2. The source checker cannot do its job under AC7's tool lists: builder class is allowed only Read, Grep, Glob, Edit, Write, but its duty is to open every cited source (WebFetch, WebSearch). Fix: build each role's list from a per-role table in RUNNER.toml (or the agent file's tools line intersected with class rules), taken from the control file; give the source checker the web tools; test each role's exact list.\n\nNON-BLOCKING (condensed)\n3. The S-010 PACKS test asserts the entries equal the agent files and the keys are exactly must_read/may_read/must_not_see; amend it for critic-triage and include_feedback.\n4. One hash per control file, since record takes several.\n5. Use --tools for the exact tool set and keep --disallowedTools for command_tools; bare Edit/Write may reach outside the pack — scope them or state that the seal turns tampering into a refusal.\n6. The researcher gets no feedback after source-fail; add research/{item}-source-check.md to its include_feedback (check D-055).\n7. Triage's dispatch-log lines require reading content; copy whole log files or state that pack writes a derived extract listed in the manifest.\n8. collect must use surface_guard/govlib's lane matcher (with ! and later-lines-win); test a case variant of !tests/acceptance/**.\n9. List RUNNER.toml's keys in one place, including --max-turns and credential files; RUNNER.toml and BRIEFS.toml ship in template-v3 (Chief of Staff lane).\n10. The reviewer's brief should say checks.txt is data (D-064).\n11. F6 sits before F5 (cosmetic).\nConsistency checks passed: record names, command_tools, the hash, restore rules, outcome keys, item ids, duplicate-session handling.\n",
+    "reviews/26/reviewer.md": "Verdict: PASS\n\n# Build review of the joint S-023 and S-024 build, rounds 1 and 2\n\nBoth round-1 blockers are fixed and pass my probes; the full suite and check_all pass on the combined tree. Four small non-blocking points remain (N9 to N12 below).\n\n**What was reviewed.** The frozen specs are specs/S-023-six-phases.md (frozen at 00ce162, ledger L-0134) and specs/S-024-phase-gates.md (frozen at 90cba1f, ledger L-0135). Neither has changed since its freeze.\n- Tools-builder lane: origin/build/tools-builder/s023-s024, f7044c7 in round 1 and 88f72fe in round 2. Round 2 added c0e0e96 and 88f72fe.\n- Orchestrator lane: origin/orch/s023-s024-build, 4a9c3eb in round 1 and be8f3d6 in round 2. Round 2 added be8f3d6.\n- Round 2 ran on a detached worktree, /home/user/rev-build-s023-s024-r2, at 88f72fe. I merged be8f3d6 into it locally as d21e85e; nothing was pushed and no tracked file was edited.\n\n## Round 1: FAIL at f7044c7\n\nThe round-1 checks themselves all held:\n- Every acceptance criterion I traced had a test.\n- Every edit to a locked test was named, function by function, in a supersedes row. No edit lacked a row and no row was skipped.\n- The pinned texts were byte-identical to the specs.\n- The suite ran 1461 tests, OK (skipped=4).\n- check_all's range step failed only under `GOV_BRANCH=build/tools-builder/s023-s024`: all 71 violations were orchestrator commits judged by the build branch's name. It passed under `orch/s023-s024-build`.\n\nThere were two blocking findings:\n- **B1.** A fix spec could freeze new requirements without a plan review. An extra bullet without an AC id, or a paragraph after a blank line, in its Acceptance criteria was never compared with the spec it copies.\n- **B2.** An old Design-gate hold record licensed milestone changes after approval forever. It needed no Owner-Ruling: trailer, and it bypassed the rule that the licence for an added milestone must name the Critic's check.\n\nThe non-blocking findings were N1 to N8:\n- **N1.** A fix spec could name itself in its `fixes:` line.\n- **N2.** A citation one line past a file's end was accepted.\n- **N3.** The check for numbers in a text alternative could read files outside the case's tree.\n- **N4.** The `untagged` line in the timeline output is a form the spec does not define.\n- **N5.** The over-64 KiB refusal was keyed on only part of the record.\n- **N6.** Some text was stale: ROLE-CARDS.md:90, decisions/README.md, status/README.md and critic.md's Write lane.\n- **N7.** The pinned texts still call the owner \"his\".\n- **N8.** A new helper, tests/_phases.py.\n\n## Round 2: what changed and how it was checked\n\n**B1 and N1 are fixed (c0e0e96, tools/v3_checks.py).**\n- `criteria_strays` now fails any non-blank line of the Acceptance criteria section that is outside a copied bullet.\n- `fix_spec_problems` now refuses a `fixes:` line that names the spec itself.\n- I re-ran my round-1 probes (scratchpad/probe/r2_probe_fix.py). The extra bullet, the paragraph after a blank line and the self-referencing fix are now each refused (`freeze` exits 1). A correct copy still passes: `test_a_copied_fix_spec_needs_no_plan_review` is in the suite.\n\n**B2 is fixed (c0e0e96).** `hold_licence` now applies only when the project waits on its Design gate at REF, and only to a hold record added in REF..HEAD. For an added milestone, the hold record must also name the Critic-Check: record.\n- Probe r2_probe_hold.py: dropping M2 after approval on the strength of an old hold now fails with rc=1, \"M2 marked dropped after approval: needs an Owner-Ruling: trailer…\". Adding M4 the same way also fails with rc=1.\n- The existing `test_waiting_on_the_design_gate` still passes.\n\n**N2, N3 and N5 are fixed (88f72fe).**\n- A cited line past the file's last line now fails.\n- A citation path with a `.` or `..` part fails before any file is read.\n- The number check opens only records the Critic's pack can hold, and never symlinks.\n- The whole decision record is read, and a refusal is keyed on the hash of all of it.\n- New tests cover each of these: `test_a_cited_line_must_exist`, `test_a_citation_never_leaves_the_tree`, and the extended `test_a_record_over_64_kib_is_refused`.\n\n**N6 is fixed (be8f3d6).** I checked each new text against the frozen specs:\n- **decisions/README.md:** the proxy refusals match ROUTING.toml's `[proxy] refused` and S-024 AC4: every closing word including the three `kill`s, `launch approve` and `launch proceed`, and any `Nothing needed:` record. The `Into:` phases per gate match \"Where recycle may go\". The `Nothing needed:` conditions match AC4, and so do the anomaly rule and the 64 KiB rule. All accurate.\n- **status/README.md:** `next_gate`, `gate_n` and `gate_recommendation` match S-024 AC2 and AC3 and the code. One small omission: `next_gate` is also set again on a `hold`.\n- **critic.md Write lane:** `reviews/<item>/_<phase>-gate-<n>-critic.md` on the item branch matches S-024 AC7 and `record_path`.\n- **ROLE-CARDS.md:90:** the stage 8 duty is replaced by the gate duty.\n\n**Locked tests.** The round-2 commits change only this build's own test files (tests/test_s023_phases.py and tests/test_s024_gates.py). No locked test is touched.\n\n## Real output of the runs (combined tree)\n\n- **Full suite.** `python3 -m unittest discover -s tests`: \"Ran 1467 tests in 1193.131s\", \"OK (skipped=4)\", exit 0. That is 1461 plus 6 new tests.\n- **check_all.** `GOV_BRANCH=orch/s023-s024-build tools/check_all.sh . origin/main`: every step PASS except one warning, `WARN spec_check facts` (2 findings at S-023 lines 385 and 397, warn-only per L-0052). It ends \"OK: all governance checks passed.\"\n- **surface_guard, tools-builder range.** `surface_guard diff --range 4a9c3eb..88f72fe --branch build/tools-builder/s023-s024`: \"OK: 8 commit(s) … checked (1 merge(s) skipped, 0 exempt, 0 human)\".\n- **surface_guard, orchestrator range.** `surface_guard diff --range 4a9c3eb..be8f3d6 --branch orch/s023-s024-build`: \"OK: 1 commit(s) … checked\".\n- **Commit messages.** The new builder commits carry the Agent-Session: and Spec: trailers, with no model names and no co-author lines.\n\n## Blocking findings\n\nNone.\n\n## Non-blocking findings\n\n- **N4 (open, as agreed).** The `untagged` line form, `NOTE:   untagged` followed by sprint lines (tools/v3_checks.py:972), is documented by the builder and is for the orchestrator to record. S-024's gate milestone block must match these lines exactly.\n- **N7 (deferred).** \"His answers\" remains at OPERATING_MODEL.md:186 and \"Record his answers\" at portfolio-template/CLAUDE.md:52. Both are pinned older text and are left for a later wording change with a supersedes row.\n- **N9 (new).** tools/orchestrator.py:1281 now reads a decision record with no size limit before refusing it as over 64 KiB. A huge file under decisions/ would be loaded whole into memory. Hashing it in chunks while counting its bytes would keep the whole-record key with a bounded read. The risk is low: only the owner and the Chief of Staff write decisions/.\n- **N10 (new).** tools/v3_checks.py:1893 counts lines with `str.splitlines()`. That also breaks on characters such as `\\x0c` and U+2028, so a file holding them gets a higher line count than its \"\\n\" lines. The text-alternative lookup at :1966 still splits on \"\\n\", so the two counts can differ. Splitting on \"\\n\" and dropping one trailing empty element would agree with both.\n- **N11 (new, fails safe).** A frozen criterion whose indented continuation follows a blank line, for example one holding a fenced block, would have its later lines flagged as strays. A fix copying it exactly would then need a plan review. This is safe but stricter than the spec.\n- **N12 (new, wording).** decisions/README.md says a `Reason:` line is \"needed once\". The code accepts one or more, and the spec says \"one `Reason:` line with text\". This is harmless.\n\n## Open questions\n\n- The pull request's body must open with \"What this means for you\" (AGENTS.md). Check it when the PR is written.\n- Round 2 was reviewed on a local merge of the two lanes. The landed merge should be the same two tips, 88f72fe and be8f3d6.",
+    "reviews/21/reviewer.md": "Verdict: PASS\nReviewer: reviewer (read-only subagent, fresh context)\nReviewed: PR #21 at 988bd3a (round 2), against specs/S-020-usage-safe-stop-discovery.md (L-0125).\n\nRound 1 at 6159677: FAIL.\n- B1: a JSON integer cost of hundreds of digits made cost_figure raise OverflowError, crashing the commit job (the whole bundle), record (the session lost its outcome) and the stream reader thread (the answer was lost).\n- Non-blocking N1 to N8: a peak above 10^12 dropped the whole usage set; untested top-level key set, word bounds and answer_bytes; the lead-paragraph reading and consequential pins not recorded; template paragraph breaks; two equivalent mutants.\n\nRound 2 at 988bd3a: PASS, no blocking findings.\n- B1 fixed: ints compared as ints; StreamFold.line and usage_problem never raise; the reader stops cleanly. The probes now pass: a huge cost refuses only its own bundle entry; run keeps the answer; record drops the forged cost with a NOTE.\n- N1 fixed. N2 to N4 fixed by tests. N5 and N6 recorded in L-0126. N7 fixed.\n- Runs: S-020 tests 85 OK; S-014 and S-015 tests 231 OK; full suite 1232 OK (4 skipped); check_all OK (4 warn-only facts, L-0052); surface_guard OK. Identities and trailers are correct; landed with --no-ff.\n- Mutation: 42 mutants; every behavioural mutant is killed; the survivors are equivalent defence in depth, plus N10.\n\nNon-blocking:\n- N9: L-0126 item 4 was inaccurate (corrected in L-0127).\n- N10: cost_usd_estimate's float upper bound is untested; the code is correct.\n- N11: stream_lines_skipped also counts lines the fold could not process; Service-Desk should name this when it adopts the field.\n",
+    "reviews/3/_reviewer-brief-s004.md": "# Review — PR 3 (S-004 build)\nYou did not build this and have not seen the builder's reasoning. Your job is to REFUTE it.\nInputs: the diff 4d582ad..25d25f9 on local branch build/tools-builder/s-004 (worktree\n/home/user/wt-s004), the frozen spec specs/S-004-owner-signal.md, docs/research/003 (verified\nplatform facts F6–F13), and the test output you produce yourself. Nothing else.\nProject tier: T1. Accepted at this tier: authorship and verdicts are honor-based; CI\nself-protection is a T3 rule; the owner signal is honor-based and AC6 is only a tripwire (L-0042).\nA finding that only matters above this tier is NON-BLOCKING, marked \"above tier\", and recorded as a\nknown limit. Never drop it silently. Exception: any path by which a secret could leave its store\nis BLOCKING at every tier.\n1. Does the diff implement the spec's mechanism (AC1–AC6), or something that merely passes the\n   tests? (special-cased inputs, hard-coded outputs, disabled checks, swallowed errors; in\n   particular, can any error path yield a \"not needed\" or \"no questions\" status instead of error?)\n2. Every test-file change: strengthened / neutral / weakened. (Existing tests must be unchanged.)\n3. The three likeliest production failures on real GitHub Actions — is each covered? Check the\n   workflow YAML against facts F6–F13 and against GitHub Actions expression/permission rules.\n4. New dependencies, permissions, network calls, data flows — in scope? Any `${{ }}` inside `run:`?\n5. Any active ruling violated? (L-0042, L-0044, L-0045; OPERATING_MODEL §12 facts rule L-0039)\n6. Where the spec left room, judge each implementation choice against the spec's text:\n   tripwire vs missing-summary precedence; missing default-branch risk-paths.toml → default globs;\n   `signal_code = []` accepted; `--no-renames` in the tripwire diff; the fixed `<reason>` wording;\n   the review/steps summary mismatch rule; the summary schemas; non-PR events treated as push;\n   setup-python given `if`/`id`.\n7. Did the diff stay inside the builder's surface? Run\n   `python3 tools/surface_guard.py diff --range 4d582ad..25d25f9 --branch build/tools-builder/s-004`.\nWork only in `mktemp -d` copies; change nothing in the repository or the worktree.\nVerdict: PASS | FAIL with evidence per item. Unverifiable claim → FAIL. \"Looks good\" → FAIL.\n",
+    "reviews/S-031/_plan-review-s031-round1-verbatim.md": "Verdict: FAIL\n\nS-031 plan review, round 1. Spec read: /home/user/poom-s031/specs/S-031-push-runs.md at 78310c1.\n\nThe problem is real, and the spec explains how it happens correctly. Adding `branches: [main]` is a sound core fix. The plan still fails for four reasons: AC1's required comment text breaks a locked test, one of the spec's own facts is wrong and hides a rule that would lose its CI check, AC3 leaves model text that the change makes untrue, and the ledger line would fail `check_all`.\n\n## Blocking findings\n\n**B1. AC1's required comment text breaks a locked test (the spec says no locked test changes).**\n- AC1 requires the comment \"a pull request's run checks every other branch against its base (S-031)\" in all three files.\n- tests/test_s005_followups.py:493-513 (`ModelPrefixTests.test_spec_ids_carry_the_model_prefix`, S-005 AC7) scans every file under template/.github. Any `S-nnn` not preceded by \"model \" fails it.\n- Reproduced: I cloned 78310c1 into scratch and added AC1's three edits with that comment. Running `python3 -m unittest test_s013_gate test_scripts test_owner_signal test_s005_followups test_s015_workflows test_s010_v3_team test_s029_review_followups` from tests/ gave 302 tests, 1 failure: `template/.github/workflows/governance.yml:4: # a pull request's run checks every other branch against its base (S-031)`.\n- The template-v3 workflow follows the same convention (\"model S-013 AC6\", \"model S-004\").\n- So AC1 and AC3 cannot both hold as written. The template comments must cite \"model S-031\". ci.yml may keep \"S-031\".\n- The 108-test prototype missed this because it did not run test_s005_followups.\n\n**B2. A stated fact is false, and a CI-enforced rule loses its CI check without the spec saying so.**\n- The spec says: \"Builders' branches here are local and land through the orchestrator branch's pull request, so nothing that merges goes unchecked.\"\n- `git branch -r` shows pushed builder branches: origin/build/tools-builder/s-017, s-018, s-019, s023-s024, s025, s026.\n- `git log origin/main --merges` shows they land by local `git merge` (\"Merge build/tools-builder/s026: …\", \"Merge build/tools-builder/s-018: …\"), not by a pull request from the build branch.\n- The build-branch rule lives at tools/surface_guard.py:292-303 and 356-358. It reads \"on build/<id>/… only <id> or a human may commit\" and runs only when `--branch` starts with `build/`. check_all passes that flag from GOV_BRANCH (tools/check_all.sh:94-95). The workflows set GOV_BRANCH to `head_ref || ref_name`.\n- So the push run of a build/ branch was the only CI run that ever applied this rule. A pull request from orch/… walks the same builder commits with `--branch orch/…`, which skips the rule.\n- AGENTS.md lists \"Builders commit only to `build/<id>/<task>` under their own identity\" under \"Rules (CI-enforced)\". After the change, only the orchestrator's manual `surface_guard diff --range … --branch` and the opt-in pre-push hook remain, and neither is CI.\n- The Risks section (\"A check that only a push run would catch … every pull request run checks the same tree\") misses this.\n- The plan should either keep build/ pushes, e.g. `branches: [main, 'build/**']`, or record the loss and get the owner's ruling on it.\n- `branches: [main, 'build/**']` would still fix both reported failures:\n  - `record_checks merges` already skips build/ and item/ branches (tools/record_checks.py:508-510).\n  - tools-builder never writes docs/LEDGER.md, so a build branch's previous ledger stays a prefix of the merged one.\n\n**B3. AC3 (\"no … model text … changes\") leaves model text that becomes false.**\n- docs/archive/OPERATING_MODEL_v2.5.1.md:527, the model governing this repository (AGENTS.md:6), says of `diff --range`: \"CI runs it on every push and PR.\"\n- template-v3/docs/playbooks/software.md:197 says the same.\n- template-v3/docs/SETUP.md:46 says governance.yml \"runs the governance checks on every push and pull request\". SETUP.md:42 says \"a governance run re-checks every push\".\n- After AC1, all of these are wrong for branch pushes. The spec plans a `scope: model` ruling, so it treats this as a model change, yet forbids correcting the text.\n- These files are in the orchestrator's lane (`surface_guard whois`: SETUP.md and software.md are orchestrator). They belong in Areas touched, or the spec must say why they stay stale.\n\n**B4. The ledger line has no `extends_scope`, so AC3's `tools/check_all.sh . origin/main` would fail.**\n- governance/v3.toml is absent, so the sprint scope check runs (tools/governance_checks.py:222-243).\n- The open sprint, docs/sprints/m1.4-v3-build.md:5, has `scope: specs/**, docs/**, questions/**, reviews/**, digest/**`.\n- The bookkeeping globs (governance_checks.py:84-85) do not cover .github/workflows/ci.yml, template/.github/**, template-v3/.github/**, tests/test_s031_push_runs.py, VERSION or CHANGELOG.md.\n- Every earlier freeze entry carries `extends_scope` (L-0140 for S-029: `tools/**, tests/**, …, VERSION, CHANGELOG.md`; L-0142 for S-030), and `licenses_next`.\n- The S-031 Ledger bullet names neither.\n\n## Non-blocking notes\n\n**N1. Hard-coded \"main\" in the templates.**\n- The checks are written to work under any default-branch name: S-005 AC3 passes GOV_DEFAULT_BRANCH, test_s005_followups tests \"trunk\", and orchestrator.yml's decide `if:` uses `format('refs/heads/{0}', github.event.repository.default_branch)` (S-018).\n- Branch filters cannot take expressions, so `[main]` is a fair simple choice, and scripts/new-project.sh:62 runs `git init -b main`.\n- The risk: in a v3 project whose default branch is not main, a pull-request merge to it would start no governance run. The decide hold (latest run on the default tip \"absent\") would then stop the loop until a dispatched run appears.\n- The spec's \"a project that renames it edits the line\" appears only in Out of scope. Put it in the template line's comment and in SETUP.md (this ties to B3).\n- A job-level `if:` would avoid naming the branch but is not simpler: the owner-signal job has `if: always()` and would still run on skipped governance jobs. So the filter is the right shape.\n\n**N2. A feature that goes unused in CI.** S-005 AC3 counted scope extensions since the merge base, which mattered only for branch push runs whose base was the previous push. It becomes unreachable in CI. No harm, but worth one line in Facts.\n\n**N3. Line citation off by one.** tests/test_s013_gate.py:680-687: the test is at 681-688, and line 686 (`assertIn(\"push\", on)`) is cited correctly. tests/test_scripts.py:271-273 is exact. Both still pass unedited, confirmed in the run below.\n\n**N4. Tag pushes.** With only `branches:` set, tag pushes also stop starting runs. This is harmless, but the \"Given … then\" scenario in AC1 could say so.\n\n**N5. AC2's test reader.** In ci.yml, `load_yaml` returns the trigger key as the string \"on\", so the test must read `doc.get(True) or doc.get(\"on\")`, as test_s013_gate does. The test does fail before the change (`on.push` is None today) and passes after. Flow lists such as `branches: [main]` parse correctly (checked).\n\n**N6. Things I checked that are fine.**\n- Mechanism and evidence, checked in code, since I can't fetch the runs on GitHub:\n  - Push base = `github.event.before` (ci.yml:69; same in both templates).\n  - `prefix_violations` requires the base ledger to be a byte prefix (tools/ledger_check.py:54-65). After main is merged into a branch holding its own entries, the branch's previous ledger is no longer a prefix.\n  - `check_merges` walks first-parent `base..HEAD` (tools/record_checks.py:506-536). On an orch/ second push it walks the orchestrator's own commits. On a pull request, HEAD^1 is the base, so they are not walked.\n- Readers of runs: `ci-runs` filters by `head_sha`, and `governance_runs` uses `runs?branch=<default>` (tools/orchestrator_git.py:1223, 1351, 3139). Dropping branch runs only removes runs that could wrongly match a sha.\n- Other workflows and hooks: owner_signal posts on whatever run exists. The pre-push hook is local. launch-trial.yml has its own trigger. The orchestrator's pushes use workflow_dispatch, which is unchanged.\n- Lanes are right: the three workflows and the test are tools-builder; LEDGER, VERSION and CHANGELOG are orchestrator.\n- Risk R3 is right via .github/**. Side note: template-v3/** is not listed in governance/risk-paths.toml at all.\n- Version 3.3.3 as a fix is right.\n- Plain English: the \"What changes for the owner\" paragraph is plain and has no paths. The spec never names the owner or uses \"you\" or \"he\"/\"she\".\n\n## What I ran\n- Read AGENTS.md, the spec, S-018 and S-030, the three workflows, tools/check_all.sh, ledger_check.py, record_checks.py (`check_merges`), governance_checks.py (scope), surface_guard.py (`range_violations`), and the relevant parts of orchestrator_git.py, the locked tests, risk-paths.toml, SURFACES.md (via `whois`), docs/LEDGER.md and the open sprint.\n- `git branch -r`, and `git log origin/main --merges` filtered for build/.\n- In a scratch clone of 78310c1 (/tmp/claude-0/-home-user/b8bda87f-bf52-5ebb-979f-577e73df7a89/scratchpad/clone), with AC1's lines added:\n  - the 7-module subset above: 302 tests, 1 failure (B1);\n  - after changing the template comments to \"model S-031\", the full `python3 -m unittest discover -s .` from tests/: 1624 tests, OK (4 skipped).\n- I did not run `check_all.sh` against origin/main in the scratch clone; B4 is from reading the scope check's code.\n- No files in the repository were changed.\n",
+    "reviews/S-031/_plan-review-s031-round2-verbatim.md": "Verdict: FAIL\n\nS-031 plan review, round 2 (draft 2, b1a7507). One finding blocks: AC2 edits the archived v2.5.1 rulebook, which this repository keeps word for word. Part of that is my doing: my round-1 B3 asked for the text to be corrected and did not exclude the archive. Draft 2 resolves every other round-1 finding. The prototype of draft 2 passes the full suite.\n\n## Blocking finding\n\n**B1. AC2 edits docs/archive/OPERATING_MODEL_v2.5.1.md, which is kept word for word. The spec neither declares nor justifies the edit.**\n- docs/archive/README.md:3-4 says: \"Earlier rulebooks, kept word for word. `OPERATING_MODEL_v2.5.1.md` is the v2.5.1 rulebook as it stood when v3.0.0 was adopted (L-0112).\" Since 24ca15b (\"Archive the v2.5.1 rulebook word for word\"), only 012e6f7 has touched the archive directory. That commit pointed v2.5.1 references at the archive. Neither edited the rulebook's text.\n- The precedent for changing a v2.5.1 rule here is S-022. specs/S-022-digest-budget.md:35 says \"archived word for word, so not edited\". S-022 AC4 (:45) adds a CHANGELOG line (\"the archived rulebook keeps its original figure\"), and the change is carried by the ledger ruling L-0133 (docs/LEDGER.md:1907: \"the archived rulebook keeps its original figure, and CHANGELOG.md records the change\").\n- Draft 2 does the opposite and does not list it. The \"What this spec supersedes\" table has no row for the word-for-word rule. AC4 still says \"no … other model text … changes\", and the README would become false.\n- The edit to template-v3/docs/playbooks/software.md:197 follows from this. tests/test_s010_v3_team.py:689-695 keeps the playbook's carried sections byte-identical to the archive, so the playbook can only change if the archive does.\n- The smallest fix follows S-022:\n  - Leave the archive and software.md:197 unedited.\n  - Let the scope-`model` ledger ruling state the narrowed sentence (\"CI runs it on every pull request, and on every push to the default branch or a `build/` branch\").\n  - Add a CHANGELOG line saying the archived rulebook keeps its original wording.\n  - Keep the two SETUP.md edits: that file is not a carried section and not archived.\n  - If the playbook should still tell v3 readers, put one line in its \"v3 changes\" list near the top (software.md:26 is in that list). That list is outside the carried sections the test compares.\n  - Then update AC2, AC3's sentence list, Areas touched and `extends_scope` (drop docs/archive/…).\n- The other way would be to edit the archive anyway. That needs its own row in the \"What this spec supersedes\" table, a change to docs/archive/README.md, and the owner's ruling against the S-022 precedent. That is more work for no gain.\n\n## Non-blocking notes\n\n**N1. AC3's sentence test must ignore line breaks.**\n- In template-v3/docs/SETUP.md, \"a governance run re-checks every push\" is split across lines 41 and 42 (\"…before merging, a\" / \"governance run re-checks every push,\").\n- AC2's line-46 replacement is much longer and will have to wrap.\n- An exact `assertIn` on the raw file will miss the text, unless the builder re-wraps lines, which \"nothing else in those files changes\" forbids.\n- Say the test collapses whitespace before matching. Note that the line-42 phrase starts at the end of line 41.\n\n**N2. The claim \"a build branch's earlier ledger stays a prefix\" is stronger than the code guarantees.**\n- It holds only if whatever the builder merges in, usually the orch/ branch, keeps that earlier ledger as a prefix. An orch/ branch that has merged main with main's new entries ahead of its own (the exact pattern behind runs 879/881/884) can break it on the build branch's next push.\n- In practice it held: across every merge commit on origin/build/* branches, the first parent's ledger was a prefix of the merge's. The one exception, 20d5518, is an orchestrator merge on an orch branch that the build branches inherit from main, not a build-branch push.\n- Suggest changing \"so a build branch's earlier ledger stays a prefix\" to \"so in practice …\", plus a Known limit.\n\n**N3. SETUP.md:42's new text says \"every push to the default branch\", while line 46 adds \"or a `build/` branch\".** Both are true in their context (line 42 is about the Orchestrator's merges), so this is fine.\n\n**N4. Round-1 findings checked against draft 2.**\n- B1 (comments must cite \"model S-031\"): fixed. The template comments cite \"model S-031\", and ModelPrefixTests passes.\n- B2 (false fact; build-branch rule losing its CI check): fixed. `build/**` keeps the builder-identity run, and the false fact is replaced with correct evidence.\n- B3 (stale \"every push\" text): fixed for SETUP.md. For the archive, see B1 above.\n- B4 (missing `extends_scope`): fixed. `extends_scope` and `licenses_next` are present, and every touched path outside the sprint scope is covered. docs/archive/… sits under the sprint's docs/** anyway.\n- N1–N6: handled as the spec's Plan review section says. The citation tests/test_s013_gate.py:681-688 is now exact.\n- No new problems in the plain-English paragraph or in how the owner is named. Risk R3, the lanes and version 3.3.3 are still right.\n\n## What I ran\n- `git diff 78310c1..b1a7507 -- specs/S-031-push-runs.md`, and read draft 2 in full.\n- Read docs/archive/README.md, the archive's git log, specs/S-022-digest-budget.md:35/:45, the L-0133 entry in docs/LEDGER.md, the playbook test (tests/test_s010_v3_team.py:684-695) and template-v3/docs/SETUP.md:38-47.\n- Checked ledger-prefix safety for every merge commit on the origin/build/* branches.\n- Prototype: a scratch clone of b1a7507 at /tmp/claude-0/-home-user/b8bda87f-bf52-5ebb-979f-577e73df7a89/scratchpad/c2.\n  - Applied AC1's trigger lines and exact comments to the three workflows. `load_yaml` reads `on.push` as `{'branches': ['main', 'build/**']}` and `pull_request` is still a trigger in all three.\n  - Applied AC2's exact sentence changes to the archive, software.md and SETUP.md (lines 42 and 46).\n  - `python3 -m unittest test_s005_followups test_s010_v3_team test_s013_gate test_scripts test_owner_signal test_s007_v3_templates test_s015_workflows` from tests/: 286 tests, OK (1 skipped).\n  - Full suite, `python3 -m unittest discover -s .` from tests/: 1624 tests, OK (4 skipped).\n- I did not write the AC3 test or run `tools/check_all.sh`.\n- Nothing was changed in /home/user/poom-s031.\n",
+    "reviews/S-031/_plan-review-s031-round3-verbatim.md": "Verdict: PASS\n\nS-031 plan review, round 3 (draft 3, 8d155bc). Nothing blocks a correct build. Draft 3 fixes the one round-2 blocker and handles the round-2 notes. A prototype of draft 3 built exactly as the spec words it passes the full suite with no existing test edited.\n\n## Round-2 findings, checked against draft 3\n\n**B1 (the archive was being edited): fixed.**\n- AC2 no longer touches docs/archive/OPERATING_MODEL_v2.5.1.md, docs/archive/README.md or the playbook's carried sections.\n- The narrower rule now goes where S-022 put its change (specs/S-022-digest-budget.md:35, :45; L-0133): the freeze's ledger `decision:` and a CHANGELOG line.\n- The \"supersedes\" table has rows for the archive sentence and for the SETUP.md sentences. AC4 now names the archived rulebook. Areas touched and `extends_scope` drop docs/archive/.\n- AC3 also asserts the archive still says \"CI runs it on every push and PR.\"\n- In the prototype, that sentence appears exactly once each in the archive and in software.md, and tests/test_s010_v3_team.py's byte-identity test passes.\n- The new bullet sits under \"## The v3 changes\", above \"Where the carried text below conflicts with these changes, these changes win.\" So it overrides the carried sentence, as the playbook already intends.\n\n**N1 (line breaks in the sentence test): fixed.** AC3 collapses all whitespace before matching, and AC2 notes that the first SETUP.md phrase starts at the end of line 41.\n\n**N2 (the build-branch ledger claim): fixed.** The claim now reads \"in practice\", and the build-branch ledger case is listed in Known limits.\n\n**N3 and N4: unchanged, still fine.**\n\n## Non-blocking notes\n\n**N1. \"§9 below\" in the new bullet is defensible.** The narrowed sentence itself lives in §8 (playbook line 130, \"## 8. Write surfaces and parallel work\"). But §9's CI-checks table lists `surface_guard.py diff --range` as a CI check, so the reference is not wrong. Leave it, or write \"§8–§9\".\n\n**N2. Line wrapping is left to the builder.** After the edits, SETUP.md lines 42 and 46 run to about 115 and 170 characters. AC2 allows re-wrapping only where the new words make a line too long, and gives no limit. The test ignores wrapping either way, so this only touches how the file reads.\n\n**N3. Citation style differs inside the list.** The new bullet cites \"(model S-031)\", while the existing bullets cite \"S-013\", \"S-023\" and \"S-024\" without the prefix. No test checks template-v3 docs for this. It is cosmetic.\n\n**N4. The CHANGELOG wording is only partly fixed.** AC2 fixes one clause of the 3.3.3 entry and leaves the rest to the orchestrator. Fine for a fix release.\n\n## What I ran\n- `git diff b1a7507..8d155bc -- specs/S-031-push-runs.md`, and read draft 3.\n- Read the structure of template-v3/docs/playbooks/software.md (the end of \"The v3 changes\" list, \"# Carried forward from v2.5.1\", which carried section sits where, and §9's table).\n- Read tests/test_s010_v3_team.py:684-713 (`test_carried_sections_byte_identical`, `test_changes_first_then_sections_in_order`).\n- Prototype: a scratch clone of 8d155bc at /tmp/claude-0/-home-user/b8bda87f-bf52-5ebb-979f-577e73df7a89/scratchpad/c3.\n  - AC1: `branches: [main, 'build/**']` with AC1's exact comment lines, in ci.yml and both template workflows.\n  - AC2: the two SETUP.md sentence changes, exactly as written, without re-wrapping. The playbook bullet, exactly as written, added as the last item of \"The v3 changes\" list.\n  - Archive and carried section untouched. Diff stat: 5 files, 9 insertions, 2 deletions.\n- `python3 -m unittest discover -s .` from tests/: 1624 tests, OK (4 skipped).\n- Not run: AC3's new test, which is not yet written, and `tools/check_all.sh . origin/main`, which needs the freeze's ledger entry with `extends_scope`. Both are for the build review.\n- Nothing was changed in /home/user/poom-s031.\n",
+    "specs/S-012-orchestrator-core.md": "# Spec S-012 — the Orchestrator's decision rules (S-008, part 1 of 4)\n\nstatus: frozen   frozen_at: the commit that sets this line (before any build)   workstream: main\nwork-type: feature   design_id: orchestrator-rules-v3   lineage: [S-010, S-011]\nmechanism: a pure decision engine. Given the status files, the routing table, the owner's decision records, requests for new work, the outcomes of finished sessions, the current time and a folder of specs, `orchestrator.py step` works out, for each work item, the one next action, updates the status files, appends to the dispatch log, writes owner card stubs, and writes a plan of actions for the session runner (S-014) to carry out in the same run. It runs no sessions, touches no git branch and reads no work product's content.\nproblem: v3's team (S-010) needs a rule-following dispatcher (D-041, D-042). A first attempt bundling rules, sessions, branches and commits failed three plan rounds; the owner re-scoped it (L-0081). This spec is the rules alone, testable offline. Its routing table and owner words were prototyped and checked by machine before this draft (F6).\n\n## Where the Orchestrator's parts live\n| Part | Spec |\n|---|---|\n| Decision rules: status, routing, owner gates, entry and exit, stop rule, the log, the plan | S-012 (this spec) |\n| Running sessions safely: packs (including feedback records), the jobs, filtering and checking builder output, recording returns | S-014 |\n| Branches and commits: which branch holds what, merges, identities, and the spec folder `step` reads | S-015 |\n| The §9 CI checks (each dispatch matches this table, read from the log; who wrote each decision record; the Build cap; grants), the stage-5 owner step for R3 work, and merging | S-013 |\n\n## Acceptance criteria (owner-approved as scenarios: \"A\", L-0084)\n- **AC1 — Items and status files.** Each work item has `status/<item>.toml`, keyed by an id the Chief of Staff chooses in the request and never renamed: `P-nnn` (a project, from Shape to launch), `Q-nnn` (a research question), `E-nnn` (an evidence review of a delivered project). A project's current spec is the field `spec`: `step` allocates it (the next `S-nnn` above every spec id in the spec folder and in `status/`) when the owner answers `build`, and allocates a new one, superseding the old, on `re-specify`, `criteria-wrong` and `checks-wrong`. Fields, each from a fixed set: `kind` (`project`, `research`, `evidence`); `stage` (2, 3, 4, 5, 6, 8); `state` (`ready`, `dispatched`, `returned`, `waiting-owner`, `done` for delivered, `closed` for stopped or dropped); `role` (`critic`, `researcher`, `source-checker`, `definer`, `definer-freeze`, `check-author`, `builder`, `reviewer`, `checks`, `critic-triage`); `last_verdict` (`PASS`, `FAIL`, `malformed`, `none`); `plan_round` and `build_round` (0 to start; +1 for each FAIL at stages 2, 3, 4, 8 and at stages 5, 6 respectively; they accumulate across stages 2–4 and 5–6, which is intended: D-044 allows three plan and three build rounds, not three per stage; only owner words reset them); `confirm_used`; `attempts` (0–2); `sessions` (per stage); `dispatched_at` (RFC 3339, UTC); `usage_limit_since` (RFC 3339, UTC: when the current run of consecutive usage-limit outcomes began, cleared by any other outcome); `gate` and `card` (when waiting on the owner); `resume` (the stage and role a `failure` card's `retry` returns to, or none); `spec`, `superseded` (earlier spec ids), `project` (for evidence), `outcome` (for `closed`: the owner's word). Only the Orchestrator writes them.\n- **AC2 — New work comes in by request.** A request file `intake/requests/<item>.toml` (Chief of Staff lane) gives the item's id and kind: `project` starts at 2, `ready`, `critic` (the definition-of-ready check, D-052); `research` starts at 2, `ready`, `researcher`, and holds the question, which `step` copies to `research/<item>.md`; `evidence` starts at 8, `ready`, `critic`, and names a project item in state `done`. `step` creates the status file and records the request as processed (AC11). A request with an existing id, an unknown kind, or an evidence request naming a project that is not `done`, is refused and logged once.\n- **AC3 — The routing table.** `governance/ROUTING.toml` holds exactly these routes in this order. Before routing, `step` applies any new outcome (AC8) or decision (AC5); then, for each item, the first route matching `stage`, `state`, `role`, `last_verdict` and the round condition (the item's round for its stage's kind: `plan_round` at 2, 3, 4, 8; `build_round` at 5, 6) wins. `*` matches anything.\n\n  | # | Route id | stage | state | role | verdict | round | Action | Then |\n  |---|---|---|---|---|---|---|---|---|\n  | 1 | triage-return | * | returned | critic-triage | * | * | card stop | waiting-owner |\n  | 2 | third-fail | * | returned | any but critic-triage | FAIL | ≥ 3 | dispatch critic-triage | dispatched |\n  | 3 | malformed-return | * | returned | * | malformed | * | card failure, `resume` = this stage and role | waiting-owner |\n  | 4 | dor-pass | 2 | returned | critic | PASS | * | card dor | waiting-owner |\n  | 5 | dor-fail | 2 | returned | critic | FAIL | < 3 | card dor-fail | waiting-owner |\n  | 6 | research-to-source | 2 | returned | researcher | * | * | dispatch source-checker | dispatched |\n  | 7 | source-pass | 2 | returned | source-checker | PASS | * | none | done |\n  | 8 | source-fail | 2 | returned | source-checker | FAIL | < 3 | dispatch researcher | dispatched |\n  | 9 | define-to-plan-review | 3 | returned | definer | * | * | dispatch critic | dispatched |\n  | 10 | plan-pass | 3 | returned | critic | PASS | * | card criteria | waiting-owner |\n  | 11 | plan-fail | 3 | returned | critic | FAIL | < 3 | dispatch definer | dispatched |\n  | 12 | freeze-frozen | 3 | returned | definer-freeze | * | * | (spec is frozen) dispatch check-author | 4, dispatched |\n  | 13 | freeze-not-frozen | 3 | returned | definer-freeze | * | * | (spec is not frozen) card failure, `resume` = 3, definer-freeze | waiting-owner |\n  | 14 | checks-to-critic | 4 | returned | check-author | * | * | dispatch critic | dispatched |\n  | 15 | checks-pass | 4 | returned | critic | PASS | * | dispatch builder | 5, dispatched |\n  | 16 | checks-fail | 4 | returned | critic | FAIL | < 3 | dispatch check-author | dispatched |\n  | 17 | build-to-checks | 5 | returned | builder | * | * | run-checks | dispatched, checks |\n  | 18 | checks-run-pass | 5 | returned | checks | PASS | * | dispatch reviewer | dispatched |\n  | 19 | checks-run-fail | 5 | returned | checks | FAIL | < 3 | dispatch builder | dispatched |\n  | 20 | review-pass | 5 | returned | reviewer | PASS | * | dispatch builder (launch) | 6, dispatched |\n  | 21 | review-fail | 5 | returned | reviewer | FAIL | < 3 | dispatch builder | dispatched |\n  | 22 | launch-to-review | 6 | returned | builder | * | * | dispatch reviewer | dispatched |\n  | 23 | launch-pass | 6 | returned | reviewer | PASS | * | card launch | waiting-owner |\n  | 24 | launch-fail | 6 | returned | reviewer | FAIL | < 3 | dispatch builder | dispatched |\n  | 25 | evidence-return | 8 | returned | critic | * | * | card evidence | waiting-owner |\n  | 26 | ready-checks | * | ready | checks | * | * | run-checks | dispatched |\n  | 27 | ready-dispatch | * | ready | * | * | * | dispatch the item's role | dispatched |\n  | 28 | waiting | * | dispatched | * | * | * | none | unchanged |\n  | 29 | waiting-owner | * | waiting-owner | * | * | * | none | unchanged |\n  | 30 | finished | * | done or closed | * | * | * | none | unchanged |\n  | 31 | no-route | * | * | * | * | * | card failure, no `resume` | waiting-owner |\n\n  Every dispatch (routes 2, 6, 8, 9, 11, 12, 14–16, 18–22, 24, 27) is checked first, in this order: if the dispatch is at stage 4, 5 or 6 and the item's spec is not frozen, it takes card `failure` with no `resume` (D-043, D-046), whose words send the item back through the Definer (`re-specify`) or close it; `rebuild` would meet the same check again, and each such loop needs an owner decision; if `sessions` for the target stage (after any stage change resets it) has reached the budget (in `ROUTING.toml`, default 12), it takes card `stop`. A check run and a Triage dispatch are exempt from the budget check and do not count, but a Triage dispatch still passes the freeze pre-check. A stage change resets `sessions` and `attempts`. An item already waiting on the owner never gets a second card. `ROUTING.toml` also holds each role's time limit (default 30 minutes).\n- **AC4 — Tests of the table, with the table as data.** Tests prove: every route except `no-route` is the first match for at least one legal status (none is shadowed); a golden table gives the route for every legal combination of stage, role (the roles each stage can hold), state, verdict, round (0 to 3) and frozen or not, and none of them is `no-route`; and a walk from each starting point (a project request, a research request, an evidence request, and a project at 3, 4, 5 and 6 at `ready`), branching on every session result (PASS, FAIL, malformed, none; error, timeout, usage-limit) and every valid owner word (AC5), shows that no status reached has no route, no dispatch at stages 4–6 happens with an unfrozen spec, and every cycle includes a decision by the owner (a Chief of Staff `resubmit` does not count; a usage-limit wait is time-bound by AC8, not a cycle). The tests load the shipped `ROUTING.toml` itself, not a copy, so the table and the tests cannot drift. The orchestrator's prototype (F6) does this walk and explores 269,704 statuses with no failure.\n- **AC5 — Owner gates: one record per card, fixed words by item kind.** `card <gate>` writes a stub `queue/<item>-<gate>-<card>.md` in the decision-card form (S-007) with what the Orchestrator knows mechanically (item, gate, route, reason, links to records, the valid words); the Chief of Staff adds its part in `decisions/<item>/<gate>-<card>-notes.md`. The answer is `decisions/<item>/<gate>-<card>.md`: first line `Decision: <word>`, optional second line `Proxy: done at the owner's request` followed by his exact words. `step` reads only the record for the card the item waits on, so an old answer can never answer a new card. Every decision resets `sessions`. Only the owner's words reset rounds; the Chief of Staff's `resubmit` never does.\n\n  | Gate | Answered by | Words (by item kind) → result |\n  |---|---|---|\n  | dor | owner | project: `build` → allocate the spec, 3, ready, definer · `re-aim` → a `dor-fail` card for the Chief of Staff to revise the project document · `stop` → closed |\n  | dor-fail | Chief of Staff (its own lane, no proxy) or owner | project: `resubmit` → 2, ready, critic; `plan_round` and `confirm_used` are kept, so a third FAIL still leads to Triage and a `stop` card for the owner · `stop` (owner only) → closed |\n  | criteria | owner | project: `approve` → 3, ready, definer-freeze · `revise` → 3, ready, definer · `stop` → closed |\n  | launch | owner | project: `approve` → done · `revise` → 6, ready, builder · `stop` → closed |\n  | evidence | owner | evidence: `continue` → done · `re-aim` → closed, outcome re-aim (the Chief of Staff files new requests) · `stop` → closed, outcome stop. The project item itself is unchanged. |\n  | stop | owner | project with a spec: `re-specify` (a strike), `criteria-wrong`, `checks-wrong` (not strikes, D-034; `checks-wrong` only at stages 4–6) → new spec superseding the old, 3, ready, definer, rounds 0. `checks-wrong` also needs a new spec because a locked check is never edited, only superseded with its spec (D-046); the log records which was wrong · `rebuild` (at stages 5–6 only) → 5, ready, builder, rounds 0 · `confirm` → one focused check · `re-scope`, `drop` → closed. Project in Shape: `resubmit` → 2, ready, critic, rounds 0 · `confirm` · `drop`. Research: `re-specify` → 2, ready, researcher, rounds 0 · `confirm` · `drop`. Evidence: `retry` → 8, ready, critic, rounds 0 · `confirm` · `drop`. |\n  | failure | owner | `retry` (only when `resume` is set) → `resume`'s stage and role, ready, `attempts` 0 · project with a spec: `re-specify`, and `rebuild` at stages 5–6, as at `stop` · research: `re-specify` as at `stop` · `drop` → closed |\n\n  `confirm` is offered only while `confirm_used` is false. It sets `confirm_used`, sets the kind's round to 2, and sends the item to that stage's checker at `ready`: the Critic at stages 2 (project), 3, 4 and 8; the Source checker for research; the check run at stage 5 (so the Reviewer only follows a passing check run); the Reviewer at stage 6. A FAIL then makes the round 3, which leads to Triage and a `stop` card without `confirm`. Any word that resets the rounds also resets `confirm_used`. A strike or not is recorded in the log line for the decision (`strike: true` for `re-specify`, `false` for `criteria-wrong` and `checks-wrong`), for the track record (D-038) and S-013. \"Accept despite a failed check\" is never a word; a test checks every card's word list. A `Proxy:` line is refused (card left open, logged once) on every word that closes an item and on `launch approve` (D-066). Who wrote each record is checked in CI by S-013; `decisions/**` is R0, so until S-013 exists the owner's GitHub history is the only check.\n- **AC6 — Waiting is not stalling.** An item in `waiting-owner` never counts as stalled and never uses its budget.\n- **AC7 — Triage.** Route `third-fail` dispatches the Critic as Triage (`critic-triage`) to trace the failure chain to its root cause and originating stage; its return, whatever its verdict line, takes `triage-return` to a `stop` card that links Triage's recorded return, using the `record` path the outcome reports (AC8); the Orchestrator adds no summary. A `stop` card raised by the session budget links the item's dispatch-log lines instead. The owner chooses the target by word (AC5).\n- **AC8 — Session outcomes, retries, stalls, usage limits.** `step --outcomes <file>` applies finished sessions and check runs reported by the session runner (S-014): item, session id, role, `record` (the path where S-014 recorded the return), result (`ok`, `error`, `timeout`, `usage-limit`), verdict (`PASS`, `FAIL` or `malformed` for checkers and check runs; `none` for doers and Triage; any other value is `malformed`). `ok` sets `returned`, the verdict, and `attempts` 0, and a FAIL adds 1 to the kind's round. `error` and `timeout` add 1 to `attempts` and set `ready` (the item is dispatched again by route 26 or 27); at 2 the item takes card `failure` with `resume` set to its stage and role. `usage-limit` sets `ready` without counting an attempt, and the re-dispatch that follows does not count against `sessions` (the account is exhausted, not the work); the first usage-limit in a row sets `usage_limit_since`, and when it is 24 hours old the item takes card `failure` with `resume` set, so the owner learns the account is exhausted. Any other outcome clears it. An item `dispatched` for longer than its role's limit plus 15 minutes with no outcome is treated as a `timeout`.\n- **AC9 — No Build before the freeze gate.** No dispatch at stages 4, 5 or 6 happens for an item whose current spec's `status:` line is not `frozen` (AC3's pre-check); route 12 moves to stage 4 only when it is. `step` reads spec files from the folder given by `--spec-dir` (S-015 decides which branch it comes from). The rest of D-043 (a passed plan review and evidence for every fact) is enforced by S-009's CI checks on the freezing commit.\n- **AC10 — What `step` reads.** `step` parses only: status files, request files, `ROUTING.toml`, the dispatch log, the outcomes file, `status/processed.json`, the first two lines of the decision record it is waiting on, and the `status:` line of a spec; it may list file names. A test replaces file reading with a guard that fails on any other path, and `step` still succeeds. `--now <RFC 3339 time>` sets the clock.\n- **AC11 — One action per item per run; the plan; nothing done twice.** `step` takes at most one routed action per item per run and writes the following status. It writes `status/plan.json` (one entry per planned session or check run: item, route id, action, role, spec, gate), which S-014 carries out in the same workflow run; an entry not carried out leaves the item `dispatched`, and the stall rule (AC8) retries it. `status/processed.json` records every request id, outcome session id and decision record (path and content hash) already applied, and every anomaly already logged, so running `step` again on unchanged inputs writes no new status, card, plan entry or log line. A status file with a value outside AC1's sets is skipped with an error logged once; other items still run.\n- **AC12 — The dispatch log.** `dispatch-log/<yyyy-mm>.jsonl` gets one line per routed action (time, trigger, item, route id, action, role, gate) and one per applied outcome or decision (session id or record path, result). Lines are only added; each carries the hash of the line before, and a month's first line carries the hash of the previous month's last line. `orchestrator.py verify-log` detects an edited, deleted or reordered line or a missing month.\n- **AC13 — Surfaces, packs and risk.** The v3 surface map gives `status/**`, `dispatch-log/**` and `queue/**` to the orchestrator lane (which already holds `research/**`), and `decisions/**` to the Chief of Staff's (which already holds `intake/**` and `governance/**`, so changing `ROUTING.toml` is a rule change the owner approves, R3). The v3 `risk-paths.toml` puts `status/**`, `dispatch-log/**`, `queue/**`, `decisions/**` and `intake/**` in R0. `governance/PACKS.toml` adds `decisions/**` to the `must_not_see` of the Input reader, Researcher and Source checker (the Chief of Staff's recommendation, D-055). `tools/orchestrator.py` ships like every tool, into `governance/checks/` of a generated project. A generated v3 project still passes `governance/checks/check_all.sh` with and without a base.\n- **AC14 — Tested offline.** Every test runs `step` and `verify-log` on files in a temporary folder with `--now` and `--spec-dir`, with no git, no network and no sessions. v2.5.1 projects and every existing test are unchanged.\n\nacceptance tests: tests/ (author: tools-builder, tests first)   holdout: no\n\n## Join sheets\n- **J1 — request → status file.** `intake/requests/<item>.toml` (`kind`; `question` for research; `project` for evidence) → a status file at the kind's start. Awkward cases: an existing id, an unknown kind, an evidence request for a project not `done` (each refused, logged once).\n- **J2 — status file → routing table → plan.** (`stage`, `state`, `role`, `last_verdict`, round) → one route → at most one plan entry and the following status. Awkward cases: a value outside AC1's sets (that item skipped, logged once); `no-route` (card `failure`, no `resume`).\n- **J3 — outcomes file → status.** One JSON line per finished session or check run → AC8. Awkward cases: an outcome for an item not `dispatched`, or a session already processed (ignored, logged once).\n- **J4 — decision record → status.** `Decision: <word>` and an optional `Proxy:` line → AC5's result. Awkward cases: a word not valid for this gate and item kind; a proxy on a word that closes the item or on `launch approve`; a record for a card the item is not waiting on (each ignored, card left open, logged once).\n\n## Areas touched\ntools/**, tests/**, template-v3/**, specs/**, docs/**, reviews/**\n\n## Facts relied on (each with evidence)\n- **F1:** the roles and where their returns are recorded are defined. Evidence: specs/S-010-v3-agent-files-and-packs.md:10 (AC2) and template-v3/governance/SURFACES.md:19 (the roster).\n- **F2:** a checker's verdict is exactly `Verdict: PASS` or `Verdict: FAIL`; anything else is malformed. Evidence: tools/review_check.py:54 (`VERDICT_RE`) and tools/review_check.py:67 (`parse_verdict`).\n- **F3:** the owner's decision-card form exists. Evidence: portfolio-template/queue/_DECISION_CARD.md:1.\n- **F4:** the owner's choices by stage and the stop rule's options. Evidence: docs/proposals/v3/OPERATING_MODEL_v3.md:132 (Shape: build, re-aim or stop), docs/proposals/v3/OPERATING_MODEL_v3.md:138 (evidence: continue, re-aim or stop), docs/proposals/v3/OPERATING_MODEL_v3.md:160 (the stop rule).\n- **F5:** the Chief of Staff never acts for the owner on anything irreversible. Evidence: portfolio-template/CLAUDE.md:25.\n- **F6:** the routing table and owner words above, run as data, cover every legal status with no shadowed route, never dispatch at stages 4–6 with an unfrozen spec, and have no cycle without an owner decision. Evidence: command `python3 docs/research/s-012-routing-sim.py` printed \"states explored: 269704\", \"problems: [] 0\", \"routes never used: []\", \"cycles without an owner decision: 0\" (2026-09-28, after the confirmation review's two small fixes).\n- **F7:** a builder commit against a superseded spec is rejected, so work on a changed spec needs the new spec's id. Evidence: tools/surface_guard.py:316.\n- **Known limits:** S-012 alone runs nothing: until S-014 and S-015 are built, its plan is carried out by hand. The stage-5 owner step for R3 work is S-013's merge gate, not a route here. None of its criteria rest on unverified platform behaviour.\n\n## Risks and mitigations\n- Rules that route work nowhere, or loop → the table-as-data tests (AC4), already prototyped (F6).\n- A stale owner approval answering a new card → one record per card (AC5).\n- The engine judging work → the read allow-list and its guarded-reader test (AC10).\n\n## Stop rule, rollback, cost\nstop rule: plan rounds and build rounds, three each (this is the re-scoped spec's plan round 3)   rollback: revert the merge; no project runs it yet   cost: one builder session and one review\n\n## Coder scope\n- orchestrator: template-v3/governance/ROUTING.toml (exactly AC3's table and defaults), the notes for `intake/requests/`, `decisions/`, `status/` and `queue/`, and the surface map, risk-paths and PACKS.toml changes (AC13), landed first.\n- tools-builder: tools/orchestrator.py (`step`, `verify-log`) and tests, tests first, on build/tools-builder/s-012. docs/research/s-012-routing-sim.py is a reference prototype, not the implementation.\n\n## Plan review\nThe first design of S-012 failed three plan rounds; the owner re-scoped it (L-0081). Re-scoped round 1: FAIL (seven blocking), fixed in round 2. Round 2: FAIL on eight blocking findings, all fixed in this draft: the round condition is a table column (no route shadows another), `≥ 3` with `confirm` resetting to 2 and a stage-5 confirmation going through the check run, generic `ready` routes for retries and waits, word lists by item kind, superseding specs on `re-specify`, `criteria-wrong` and `checks-wrong`, a budget of 12 that excludes check runs and Triage, a processed-inputs record so nothing is logged twice, and who answers each gate. The table and words were then run as data (F6) before review. Round 3: FAIL on one blocking finding (a Chief-of-Staff `resubmit` resets the rounds, so a Shape loop never reaches Triage or the owner); the table and words matched the simulator exactly. At the stop rule the owner chose one focused confirmation review (L-0083). Fixed: `resubmit` keeps the rounds; only owner words reset them; the simulator now treats Chief-of-Staff answers as not the owner's and models timeouts and usage limits (no failures); all eleven non-blocking findings applied. The focused confirmation review passed (reviews/7/_confirmation-review-s012.md); its two small points are applied: a re-dispatch after a usage-limit does not count against the budget, with a `usage_limit_since` field for the 24-hour rule; and the simulator now runs the freeze check before the budget check, as the spec says. Verbatim: reviews/7/_plan-review-s012r-round1-verbatim.md, reviews/7/_plan-review-s012r-round2-verbatim.md, reviews/7/_plan-review-s012r-round3-verbatim.md.\n\n## Open questions for the owner\n- None for this spec.\n",
+    "specs/S-014-session-runner.md": "# Spec S-014 — running sessions safely (S-008, part 2 of 4)\n\nstatus: frozen   frozen_at: the commit that sets this line (before any build)   workstream: main\nwork-type: feature   design_id: session-runner-v2   lineage: [S-010, S-011, S-012]\nmechanism: a session runner, `tools/session_runner.py`, carries out each entry of S-012's plan in five separate steps, each working only on folders and files it is handed: build the session's pack and, beside it (never inside it), a sealed control file; run the session in the pack with the owner's token, with every command the session starts stripped of that token by Claude Code's own subprocess scrubbing, or with no commands at all until that protection is proven live (D-074); collect a builder's changes and keep only safe ones inside its lane; run the project's checks on a cleaned copy with no secrets; and record every return verbatim and report outcomes to S-012. Which branch files come from and go to, and the jobs that run the steps, are S-015's, which must meet the guarantees listed below.\nproblem: S-012 decides but runs nothing. The first S-012 design's reviews (reviews/7/_plan-review-s012-round2-verbatim.md, round3) and this spec's round 1 (reviews/7/_plan-review-s014-round1-verbatim.md) showed where running sessions goes wrong: code a session runs can read the owner's token; control data travelling inside the pack can be rewritten; builder files can tamper with the checks that judge them or read hidden holdouts; feedback never reaches the next round.\n\n## Where the parts live\n| Part | Spec |\n|---|---|\n| The decision rules and the plan | S-012 (built) |\n| Packs, control files, sessions, collecting and filtering, the check run, recording, outcomes (this spec) | S-014 |\n| Branches, the source tree, commits and pushes, and the jobs that run S-014's steps, meeting \"S-015 must\" below | S-015 |\n| CI checks of the records (including pack manifests against PACKS.toml), and merging | S-013 |\n\n## Acceptance criteria (owner-approved as scenarios: \"A\", L-0087)\n- **AC1 — Five steps, each on handed files.** `session_runner.py` has five commands, each reading only the paths on its command line: `pack` (a plan entry, the source tree, the configuration → a pack folder and a separate sealed control file); `run` (a pack folder and its control file → the answer, error output and result, written outside the pack); `collect` (a finished pack folder and its control file → a change set and a discard list); `checks` (a source tree, a change set, the check run's own control file and the builder's control file → a check log and verdict); `record` (answers, logs, change sets, discard lists, control files → record files in a destination folder and `outcomes.jsonl`). Only `run` starts a program other than the runner (the command line), and only `checks` runs project code; tests prove the others use no git and open no network connection.\n- **AC2 — The sealed control file.** `pack --now <RFC 3339 time>` writes, outside the pack folder, a control file holding everything later steps rely on: the plan entry, the dispatch time, the role and its class, the lane globs from `governance/SURFACES.md`, the time and size limits, the command-line version, the usage-limit patterns, whether sessions may run commands (AC6), and the pack manifest (every file's path and hash). `pack` prints the control file's hash; S-015 passes that hash to `run`, `collect`, `checks` and `record` as a separate argument (never inside the pack or the control file), and each refuses a control file whose hash does not match it. None of them reads control data from inside the pack. Each control file has its own hash, passed separately; a step given several control files is given one hash for each. On a `run-checks` plan entry, `pack` writes only a control file (no pack folder) holding that entry, its dispatch time, the role `checks`, and the hash of the builder's control file whose change set it checks; `checks` takes both control files and both hashes, and its outcome uses its own. A test edits the manifest and the lane after `pack` and every later step refuses.\n- **AC3 — The pack holds only what the role may see.** `pack` copies from the source tree only regular files matching the role's `must_read` and `may_read` in `governance/PACKS.toml`, minus anything its `must_not_see` matches (which always wins), plus the role's agent file and the brief (AC5). Paths are compared after filling placeholders, normalising to Unicode NFC and folding case; `**` matches zero or more folders; the walk never follows links. It never copies `.git`, links, non-regular files, files over the size limit, or `governance/HOLDOUTS.md` and `holdouts/**` (D-054). It reads file bytes only to copy and hash them. The pack's placeholders are `{spec}`, `{item}` and `{question}`; this spec adds `{item}` (the S-012 item id) to S-010's list and amends the v3 PACKS test to match; `{question}` is the item id for research items. A pattern whose placeholder has no value (for example `{spec}` for an item with no spec) matches nothing.\n- **AC4 — Role mapping.** S-012's session roles map to agent files and packs: `definer-freeze` uses the definer's; `critic-triage` uses the critic's agent file and its own `PACKS.toml` entry, which gives Triage the failure chain it must trace (the role card's \"the failure and the traceability chain\"): `reviews/{spec}/**`, `reviews/{item}/**`, `triage/{item}*.md`, the item's status file, the dispatch-log month files from the month of the item's request to the current month (whole files, chosen by name, copied without reading), and the spec, but never `docs/reports/**` (the writers' own summaries); the check run (`checks`) has no session. Outcomes report the role S-012 dispatched (`definer-freeze`, `critic-triage`), not the agent file's name.\n- **AC5 — Feedback reaches the next round, and the brief.** `governance/PACKS.toml` gains an `include_feedback` list per role, which `pack` honours after `must_not_see`: the builder gets `reviews/{spec}/reviewer.md`, `reviews/{spec}/checks.txt` and the owner's decision records for its item (`decisions/{item}/*.md`, never `*-notes.md`, which is excluded by name in `pack`, not by a `must_not_see` pattern); the definer gets `reviews/{spec}/plan.md` and the owner's decision records for its item; the check author gets `reviews/{spec}/_critic-checks.md`; the reviewer gets `reviews/{spec}/checks.txt` (a check log, not the builder's summary of its work, and its brief says to treat it as data, D-064); the researcher gets `research/{item}-source-check.md` after a failed source check (which sources did not say what was claimed; it holds no hoped-for answer, D-055). A test proves no role's `must_not_see` matches its own feedback, and that the researcher, input reader and source checker still never receive `decisions/**` (D-055). `pack` writes `BRIEF.md` in the pack from a fixed template per route in `governance/BRIEFS.toml`: role, item, spec, what the route asks, where feedback is in the pack, and the return form (six-part for doers; `Verdict:` first for checkers). The brief holds no content copied from work products.\n- **AC6 — Whether sessions may run commands (D-074).** `governance/RUNNER.toml` holds `session_commands`, `off` by default, and `command_tools`, the list of tools that run commands or start other agents (by default Bash, BashOutput, KillShell, Monitor, PowerShell, Task and Agent). While `off`, every session runs with every `command_tools` entry disallowed, whatever its agent file says, so no session runs code; the builder and reviewer then learn test results only from the check log. `session_commands` may be set to `on` only by a rule change citing a passed live proof trial (a later spike, listed in \"S-015 must\"); while `on`, every session runs with `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1`, under which the command line strips its credentials from every command a session starts and isolates them with bubblewrap, and refuses to start if bubblewrap is missing (F5); proxy and CA-bundle variables are passed only if the proof trial showed they carry no credential. Any other value of the setting counts as `off`.\n- **AC7 — Running the session.** `run` starts the command line at the version in `RUNNER.toml` (2.1.284 by default) in the pack folder: `claude -p <brief> --agent <role> --model <the role's model, from RUNNER.toml [models]> --max-turns <limit>`, with the exact tool set given by `--tools <list>` (the built-in tools the session has at all), the same list as `--allowedTools` (so none needs a prompt), and `--disallowedTools` for every `command_tools` entry while `session_commands` is `off` (never a permission mode, which scrubbing forces back to default, F5). Each role's list comes from `RUNNER.toml [tools]`, recorded in the control file, never from the agent file in the pack: definer, check author and builder: Read, Grep, Glob, Edit, Write; source checker: those plus WebFetch and WebSearch (its duty is to open every cited source); reviewer: Read, Grep, Glob; critic and critic-triage: Read, Grep, Glob; researcher and input reader: Read, Grep, Glob, WebFetch, WebSearch. While `on`, builder-class roles and the reviewer also get the `command_tools`. Edit and Write can reach only the session's job, which holds nothing but the pack, its control file and its private `HOME` (S-015), and any change to the control file is refused by its hash. Its environment holds only `CLAUDE_CODE_OAUTH_TOKEN`, `PATH`, `HOME` and `TMPDIR` (both fresh folders beside the pack, not in it), `LANG`, the proxy and CA-bundle variables named in `RUNNER.toml`, and `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` per AC6. It is stopped at the role's time limit by killing its whole process group. The result is `ok`, `error`, `timeout`, or `usage-limit` when the error output matches a pattern in `RUNNER.toml`. The answer and error output are written outside the pack, each capped at the size limit with a marker when cut. The token is never written anywhere.\n- **AC8 — Collecting builder output: only the lane, nothing dangerous.** For a builder-class role, `collect` compares the finished pack with the control file's manifest and keeps an added, changed or deleted regular file only if its path, normalised as in AC3, is inside the role's lane from the control file, judged by the same matcher `surface_guard` uses (one glob per line, `!` excludes, later lines win), so for example `tests/Acceptance/x.py` is outside a builder's lane like `tests/acceptance/x.py`. It discards, and lists with a reason: links, hard links, non-regular files, set-uid or set-gid files, paths that are absolute, contain `..`, control characters or a trailing dot or space, paths over 255 bytes, files over the per-file limit, anything under `.git`, `.github`, `governance`, `.claude` or a check-author lane (unless the role is the check author), a file that replaces a folder or the reverse, and an added file whose path already exists in the source tree but was not in the pack. A change set over the total size or file-count limit is rejected whole and listed. Paths may be at most 255 bytes per folder or file name and 1,024 bytes in all. Kept files get mode 0644, or 0755 if they were executable. A rename is a delete plus an add, each judged on its own. Read-only roles produce no change set, so nothing a checker writes in its pack is ever used.\n- **AC9 — The check run: a cleaned tree, the real checks, no secrets.** `checks` copies the source tree without `.git`, `governance/HOLDOUTS.md`, `holdouts/**` or any file the configuration lists as a credential; applies the change set; then makes `governance/checks/**`, `tests/acceptance/**`, `checks/**` and `.github/**` exactly match the source (restoring changed files and deleting any added under them); and, for every `conftest.py`, `sitecustomize.py`, `usercustomize.py`, `*.pth`, `pytest.ini`, `tox.ini`, `setup.cfg`, `.coveragerc` and `pyproject.toml` the builder added or changed anywhere, restores the source's version or deletes the file if the source had none, listing each in the check log. The builder may still influence its own tests in other ways (for example a module that shadows a library name); that residual is the Reviewer's to catch, which is why a check PASS is not the gate. It runs `governance/checks/check_all.sh` there with an environment holding only `PATH`, `HOME`, `TMPDIR` and `LANG` (no token of any kind), a time limit, and the process group killed at the limit. The log is capped, and the verdict is `PASS` for exit 0, `FAIL` otherwise. `PASS` means the locked checks and the builder's own tests pass on this tree; the Reviewer remains the gate on the work itself. The run has no base ref, so the range, freeze, holdout and scope checks do not run here; they run in CI (S-009, S-013).\n- **AC10 — Recording, verbatim and bounded.** `record` builds every path from the control file's validated ids (`P-`, `Q-`, `E-`, `S-` and digits only) and refuses to write outside the destination. It writes each answer byte for byte to its role's record: at stage 2 a project's definition-of-ready check → `reviews/{item}/_critic-dor.md`; stage 3 plan review → `reviews/{spec}/plan.md`; stage 4 checks review → `reviews/{spec}/_critic-checks.md`; stage 8 → `reviews/{item}/_critic-evidence.md`; a confirmation → `reviews/{spec or item}/_critic-confirm.md`; Triage → `triage/{item}.md`; reviewer → `reviews/{spec}/reviewer.md`; research memo → `research/{item}-memo.md`; source check → `research/{item}-source-check.md` (the source checker's library filings are its change set, committed by S-015 to the portfolio); doers → `docs/reports/{item}-{role}.md`. The critic's records other than `plan.md` start with `_`, which `review_check` does not treat as verdict files (F6), so they never fail its lint; `reviews/{spec}/reviewer.md` and `reviews/{spec}/plan.md` keep `review_check`'s verdict form. The check log, followed by the discard list from `collect`, goes to `reviews/{spec}/checks.txt` (not linted, as it is not `.md`), so the builder learns what was dropped and why. `outcomes.jsonl` gets one line per session or check run with exactly the keys S-012 reads: `item`, `session`, `role`, `record`, `result`, `verdict` (a checker's verdict read as `review_check` reads it; `none` for doers and Triage; the source checker is a checker). The session id is `<item>:<route>:<dispatch time>` from the control file, so two dispatches of one route (a retry, a usage-limit re-dispatch) always have different ids.\n- **AC10a — The configuration files.** `governance/RUNNER.toml` holds: `version` (2.1.284), `session_commands`, `command_tools`, `[tools]` per role, `[models]` per role, `max_turns` (default 50), `usage_limit_patterns`, `pass_env` (the proxy and CA-bundle variable names), `credential_files` (removed from the check tree), each role's session time limit (taken from `ROUTING.toml [time_limits]`, S-012, and recorded in the control file), and the limits (1 MB per file, 20 MB and 500 files per change set, 255 bytes per path part and 1,024 in all, 1 MB per recorded answer or log, check run 20 minutes). `governance/BRIEFS.toml` holds the brief templates. Both ship in template-v3 in the Chief of Staff's `governance/**` lane, so changing them is a rule change (R3).\n- **AC11 — S-015 must.** S-015 must: run `pack`, `collect`, `checks` and `record` in jobs holding no secret; run `run` in a job that receives only the pack folder and the control file, never checks out the repository, holds only the OAuth token, and installs the pinned command line and bubblewrap; run `checks` in a job with read-only repository access, no secrets and, where GitHub allows, no network; pass the control file beside the pack, never inside, and pass `pack`'s printed hash to every later step as a separate argument; commit the change set and records; and, before `session_commands` may be `on`, run a live proof trial in which a builder session with `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1` and S-014's `--allowedTools` edits a file (the edit lands) and runs a command that prints its environment and tries to read the token (the token, and any proxy credential, is absent). Each is a criterion S-015 tests.\n- **AC12 — Tested offline, including hostile sessions.** Tests use a stand-in `claude` and cover: every role's pack (must-not-see beats every pattern, including feedback; holdouts, `.git`, links absent; the agent file and brief present; placeholders without values match nothing); the control file refused after tampering; the session environment (a stand-in that prints its environment and arguments: no GitHub token, no decoy variable, `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` set only when `on`, the exact `--tools`, `--allowedTools` and `--disallowedTools` lists for every role in both modes, including the source checker's web tools, and no permission-mode flag); the check run's outcome with role `checks` and its own session id; two dispatches of one route giving two session ids; every result, including a usage-limit message and a timeout that kills child processes; a builder that edits `governance/checks/**`, `tests/acceptance/**` or `.github/**`, writes outside its lane (including a case variant such as `tests/Acceptance/x.py`), adds a link or hard link, writes through `..`, writes an oversized file or set, or overwrites a source file absent from its pack (each discarded and listed); a builder whose added `tests/conftest.py` or `tests/pytest.ini` would turn a failing acceptance test into a pass (the check run fails); a builder's legitimate change to an existing `tests/conftest.py` (restored to the source's version and listed); `review_check lint` run over a folder holding every AC10 record name (no finding); a builder test that tries to read the holdout record, `.git` or a decoy secret in the check run (finds nothing); verbatim and capped records; every record path; outcomes read correctly by S-012's `step` for every role, including `definer-freeze`, `critic-triage` and `checks`. v2.5.1 projects and every existing test are unchanged.\n\nacceptance tests: tests/ (author: tools-builder, tests first)   holdout: no\n\n## Join sheets\n- **J1 — S-012 plan entry → `pack`.** Entry keys: item, route, action, role, stage, spec, gate → one pack and one control file. Awkward cases: `run-checks` (a control file only, referring to the builder's; goes to `checks`); an unknown role (refused, reported as `error`).\n- **J2 — `pack` → `run`.** The pack folder (brief, agent file, copied files) and, beside it, the control file. Awkward case: a pack with only the brief and agent file (allowed).\n- **J3 — `run` → `collect` → `checks`.** The finished pack plus the control file → the change set and discard list → the check log. Awkward cases: no changes (empty set; the check run still runs); every change discarded (listed; the check run runs on the unchanged tree).\n- **J4 — everything → `record` → S-012 and S-015.** Answers, logs, discard lists, control files → record files and `outcomes.jsonl`; change sets → S-015 to commit. Awkward cases: a checker answer with no verdict line (`malformed`); an empty answer (`error`).\n\n## Areas touched\ntools/**, tests/**, template-v3/**, specs/**, docs/**, reviews/**\n\n## Facts relied on (each with evidence)\n- **F1:** a session started with `--agent <role>` loads that role's agent file and is limited by `--disallowedTools`. Evidence: docs/trials/launch-result.md:10 (read-only; writing and shell use are not yet shown, see Known limits).\n- **F2:** each role's reading lists and each lane are defined. Evidence: template-v3/governance/PACKS.toml:53 (the builder's entry) and template-v3/governance/SURFACES.md:19 (the roster).\n- **F3:** S-012's plan entries and outcome keys. Evidence: specs/S-012-orchestrator-core.md:72 (AC8) and tools/orchestrator.py:1041 (plan entry keys).\n- **F4:** verdicts are read as `review_check` reads them. Evidence: tools/review_check.py:67.\n- **F5:** the command line strips credentials from commands a session starts when `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` is set, isolates them with bubblewrap, and refuses to start without bubblewrap. Evidence: command `strings /opt/claude-code/bin/claude | grep \"bubblewrap is required for subprocess env scrubbing\"` on version 2.1.284 printed \"bubblewrap is required for subprocess env scrubbing and isolation … or set CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=0 to disable (loses subprocess isolation)\" (2026-09-28). With the setting on, the same binary forces the permission mode back to default (\"Permission mode forced to default — CLAUDE_CODE_SUBPROCESS_ENV_SCRUB is set … Declare allowedTools explicitly\", reviews/7/_plan-review-s014-round2-verbatim.md:9), so tools are granted by an explicit list. This is the program's own text, not its documentation, and is unproven in use.\n- **F6:** `review_check` skips files whose names start with `_`. Evidence: tools/review_check.py:104.\n- **Known limits:** not yet seen live: the scrubbing in use (hence `session_commands` stays `off` until S-015's proof trial passes); a session that writes files; the command line with fresh `HOME` and `TMPDIR` in a pack folder; the exact usage-limit message (a configurable pattern; an unmatched message counts as an error, which escalates safely). Whether a session can read outside its folder on the runner is prevented by S-015's job layout.\n\n## Risks and mitigations\n- A session's commands reading the token → no commands until proven (AC6); then scrubbed and isolated by the command line, which refuses to start without isolation.\n- Control data rewritten by a session → sealed control file outside the pack (AC2).\n- A builder tampering with or reading the checks, holdouts or credentials → AC8 discards, AC9 cleans the tree and restores the checks.\n\n## Stop rule, rollback, cost\nstop rule: plan rounds and build rounds, three each (this spec is on plan round 3)   rollback: revert the merge; no project runs it yet   cost: one or two builder sessions and one review\n\n## Coder scope\n- orchestrator: template-v3/governance/PACKS.toml (`include_feedback`, the `{item}` placeholder), RUNNER.toml and BRIEFS.toml, landed first.\n- tools-builder: tools/session_runner.py, the S-010 PACKS test amendment (the `critic-triage` entry, the `include_feedback` key and the `{item}` placeholder), and tests, tests first, on build/tools-builder/s-014.\n\n## Plan review\nRound 1 (independent reviewer, 2026-09-28): FAIL on five blocking findings, all addressed: commands a session runs could read the token (now none until proven, then scrubbed, D-074); control data travelled in the pack (now a sealed control file); the check tree held holdouts and `.git` (now removed); the check environment was a denylist (now an allowlist); builder helper files could sway locked checks (now removed and the checks restored exactly). All nine non-blocking findings applied. Round 2: FAIL on three blocking findings, all fixed: critic records renamed with a leading `_` so the review lint skips them; tools granted by explicit `--allowedTools` lists, because scrubbing forces the permission mode to default; session ids built from a dispatch time recorded by `pack`. All eight non-blocking findings applied. Round 3: FAIL on two small blocking findings (the check run needs its own control file; the source checker needs its web tools). At the stop rule the owner chose one focused confirmation review (L-0086). Fixed: the check run's own control file referring to the builder's; per-role tool lists in RUNNER.toml, with the source checker's web tools; and the nine non-blocking points (the S-010 test amendment, one hash per control file, `--tools`, the researcher's feedback, whole dispatch-log files for Triage, the surface_guard matcher, RUNNER.toml's keys, the reviewer's data rule, fact order). The focused confirmation review passed (reviews/7/_confirmation-review-s014.md); its four small points are applied. Verbatim: reviews/7/_plan-review-s014-round1-verbatim.md, round2, round3.\n\n## Open questions for the owner\n- None for this spec (D-074 decided whether sessions may run commands).\n",
+    "specs/S-031-push-runs.md": "# Spec S-031 — push runs check main and builder branches only; pull requests check every other branch\n\nstatus: frozen   frozen_at: the commit that sets this line (before any build)   workstream: main\nwork-type: fix   design_id: push-runs-default-branch   lineage: [S-004, S-005, S-013]\nmechanism: the push trigger of the three governance workflows (this repository's .github/workflows/ci.yml, template/.github/workflows/governance.yml and template-v3/.github/workflows/governance.yml) gains `branches: [main, 'build/**']`, so a push to any other branch starts no run. Pushes to main are checked as today; pushes to a builder's `build/<id>/<task>` branch are checked as today, so the CI-enforced builder-identity rule keeps its CI run; every other branch is checked by its pull request's run, which compares against the base it merges onto. The v3 project setup guide's two \"every push\" sentences are corrected, the v3 playbook's list of v3 changes gains one line, and the archived v2.5.1 rulebook keeps its words, the change recorded by the ledger ruling and CHANGELOG.md, as S-022 did.\nproblem: A push run compares a branch with the branch's own previous push (`github.event.before`), not with the base it will merge onto. Two checks then fail on branches whose pull request passes. Here, after main is merged into a branch that holds its own ledger entries, `ledger_check check` reads main's new entries as an edit: runs 879, 881 and 884 (orch/s029-review-followups and orch/s030-plan-stop-rule, 2026-10-14, \"FAIL ledger_check check (append-only against the base ref)\"), each on a commit whose pull request run passed. In Service-Desk, a second push to an Orchestrator branch makes `record_checks merges` read the Orchestrator's own commits as default-branch commits outside status/**: governance runs 475 and 477 (orch/design-records-3, 2026-10-13), whose pull request, #66, passed. Each red run has needed a note on the pull request saying it is not real, and a red mark that is usually wrong teaches everyone to ignore red.\n\n## What changes for the owner\nNothing failed or was skipped in drafting this. The red cross that sometimes shows on a working branch even though its pull request is fine goes away. Changes on a working branch are still checked, by the pull request's own run, which is the one that decides whether it can merge; everything that lands on main is still checked when it lands; and a builder's own branch is still checked on every push, so the rule that builders commit only under their own name keeps its automatic check. A working branch pushed with no pull request open gets no check until one is opened. Nothing is irreversible: it is one line in each of three files, and a few lines of guidance brought up to date.\n\n## What this spec supersedes (owner-visible)\n| Frozen criterion, ruling or locked test | Changed by | How |\n|---|---|---|\n| The workflows' bare `push:` trigger (S-004's ci.yml and template governance workflow; S-013 AC6's template-v3 governance workflow, \"the v2.5.1 workflow's push and pull-request triggers\") | AC1 | push runs start only for pushes to main or to a `build/` branch. The pull_request and workflow_dispatch triggers, the base handling and every step are unchanged. The locked tests that read the trigger (tests/test_s013_gate.py:681-688, `assertIn(\"push\", on)` at :686; tests/test_scripts.py:271-273, the push branch of the base logic) still hold unedited. |\n| \"CI runs it on every push and PR\" for `surface_guard diff --range` (docs/archive/OPERATING_MODEL_v2.5.1.md:527, the rulebook this repository is governed by, kept word for word, docs/archive/README.md:3-4; carried unchanged into template-v3/docs/playbooks/software.md:197, tests/test_s010_v3_team.py:689-695) | AC2 | narrowed by the freeze's ledger ruling to \"CI runs it on every pull request, and on every push to the default branch or a `build/` branch\"; the archive and the playbook's carried section keep their words, and CHANGELOG.md says so, as S-022 did for the digest budget (specs/S-022-digest-budget.md:35, :45; L-0133). The playbook's \"The v3 changes\" list gains one line. |\n| template-v3/docs/SETUP.md's \"a governance run re-checks every push\" (:41-42) and \"on every push and pull request\" (:46) | AC2 | the same sentences say which pushes; nothing else in that file changes. |\n\nNo other frozen criterion or locked test changes (AC4).\n\n## Acceptance criteria\nThis repository's specs carry no `[trace: V<n> → AC<m>]` tags: it is governed by v2.5.1 (AGENTS.md:6-7). Each criterion is a scenario.\n- **AC1 — Push runs only on main and builder branches.** In each of .github/workflows/ci.yml, template/.github/workflows/governance.yml and template-v3/.github/workflows/governance.yml, the `push:` key under `on:` holds exactly `branches: [main, 'build/**']`, and nothing else in the file changes but one comment line directly above `push:`. In ci.yml it reads `# S-031: push runs on main and build/ branches; a pull request's run checks every other branch against its base.` In the two templates it reads `# model S-031: push runs on main and build/ branches; a pull request's run checks every other branch against its base. If your default branch is not main, rename it here.` (the templates cite \"model S-nnn\", tests/test_s005_followups.py:493-513). Given a push to main or to a branch whose name starts `build/`, then a run starts as today; given a push to any other branch, or of a tag, then no run of that workflow starts; given any pull request event or a dispatch, then a run starts as today.\n- **AC2 — The guidance says which pushes.**\n  - template-v3/docs/SETUP.md: \"a governance run re-checks every push\" (it starts at the end of line 41) becomes \"a governance run re-checks every push to the default branch\"; \"on every push and pull request,\" (:46) becomes \"on every pull request and every push to the default branch or a `build/` branch (if your default branch is not main, rename it in the push trigger),\". Lines may be re-wrapped only where the new words make a line too long; nothing else in that file changes.\n  - template-v3/docs/playbooks/software.md: its \"The v3 changes\" list (the bullets under \"## The v3 changes\", before \"# Carried forward from v2.5.1\") gains, as its last bullet, \"- Push runs check only the default branch and `build/` branches; every other branch is checked by its pull request's run, so `surface_guard diff --range` (§9 below) runs in CI on every pull request and on those pushes (model S-031).\" Its carried sections, the archive (docs/archive/OPERATING_MODEL_v2.5.1.md) and docs/archive/README.md do not change.\n  - CHANGELOG.md's 3.3.3 entry says, among its lines: \"the archived rulebook and the playbook's carried section keep their original wording.\"\n- **AC3 — A test pins it.** A new test file tests/test_s031_push_runs.py loads each of the three workflows with the suite's YAML reader (tests/_gha.py `load_yaml`, reading the trigger as `doc.get(True) or doc.get(\"on\")`, as tests/test_s013_gate.py does) and asserts that `on.push` is exactly `{\"branches\": [\"main\", \"build/**\"]}`, that `pull_request` is still a trigger, and, for template-v3's, that `workflow_dispatch` still takes `base`. It also asserts AC2's two SETUP.md sentences and the playbook's new bullet are present, matching after collapsing every run of whitespace (line breaks included) to one space, and that docs/archive/OPERATING_MODEL_v2.5.1.md still holds \"CI runs it on every push and PR.\" The test fails on main today (the trigger is bare) and passes after AC1 and AC2.\n- **AC4 — Nothing else changes.** No tool, other workflow, other template file, other model text, archived rulebook or charter changes. The full suite (`python3 -m unittest discover -s tests`) passes with no existing test edited, and `tools/check_all.sh . origin/main` passes.\n\nacceptance tests: AC3's test (a reproducing test: it fails before the change and passes after, as the v2.5.1 bug-fix gate asks); AC1, AC2 and AC4 by the build review   holdout: no\n\n## Stop rule, budget, scope\nstop rule: plan rounds as AGENTS.md's plan stop rule (S-030); build rounds as v2.5.1 sets for a fix   budget: one small build\nout of scope: the checks themselves (`ledger_check`, `record_checks merges`): they are right for the base they are given, and the pull request's run gives them the right one; the orchestrator workflow (template-v3 orchestrator.yml), which reads governance runs on the default branch only; projects' own copies (Service-Desk takes AC1's template-v3 line and AC2's SETUP.md lines in its next model sync); a default branch not named main, which a project renames in the line (AC1's comment says so)\nrollback plan: revert the merge\n\n## Facts relied on (each with evidence)\n- The failing push runs, and that their pull request runs passed — evidence: this repository's ci runs 879, 881 and 884 (`FAIL ledger_check check (append-only against the base ref)`, run 38488129178's log), against PR #30's and #31's passing pull request runs; Service-Desk's governance runs 475 and 477 on orch/design-records-3, against PR #66's passing runs.\n- A push run's base is the branch's previous push — evidence: .github/workflows/ci.yml `BASE=\"${PR_BASE:-$PUSH_BEFORE}\"`, with `PUSH_BEFORE: ${{ github.event.before }}` (ci.yml:69); the same lines in both template workflows. ledger_check's prefix rule (tools/ledger_check.py:54-65) and record_checks' first-parent walk (tools/record_checks.py:506-536) then misread a branch with main merged in, or an orch/ branch's own commits.\n- Builder branches are pushed here and land by a local merge, and the builder-identity rule runs only on a `build/` branch's push run — evidence: `git branch -r` (origin/build/tools-builder/s-017 to s026); `git log origin/main --merges` (\"Merge build/tools-builder/s026: …\"); tools/surface_guard.py:292-303 and 356-358 apply \"on build/<id>/… only <id> or a human may commit\" only when `--branch` starts `build/`, which check_all passes from GOV_BRANCH (tools/check_all.sh:94-95). Keeping `build/**` keeps that run. It does not bring the failures back: `record_checks merges` skips build/ and item/ branches (tools/record_checks.py:508-510), and the tools-builder never writes docs/LEDGER.md, so in practice a build branch's earlier ledger stays a prefix (true of every merge on origin/build/* so far; round-2 review, N2).\n- Nothing reads a governance run on another branch — evidence: tools/orchestrator_git.py `ci-runs` (runs on HEAD's commit, :1223, :1351, run by orchestrator.yml on the default branch) and `governance_runs` (`runs?branch=<default>`, :3139); the orchestrator's own pushes start runs by workflow_dispatch, which is unchanged.\n- The locked tests still pass — evidence: the prototype (2026-10-14, a scratch clone of main): with `branches: [main]` in the three files, `python3 -m unittest discover -s tests` ran 1624 tests, OK (4 skipped); the round-1 reviewer's run with the comment lines citing \"model S-031\" in the templates: 1624 tests, OK. Draft 2 prototyped by the round-2 reviewer (both triggers' `build/**`, AC1's comments, the sentence edits): 1624 tests, OK (4 skipped). Draft 3's narrower AC2 is re-run at the build.\n- Known limits: a build branch that merges in an orch/ branch whose ledger had main's new entries put ahead of its own could still trip `ledger_check` on its next push; none has. An orch/ or other working branch with no pull request is not checked until one is opened. S-005 AC3's count of scope extensions since the merge base mattered only for branch push runs; it stays in the tools but no CI run of an orch/ branch reaches it.\n\n## Risks and mitigations\n- A check that only a push run would catch. Mitigation: every pull request run checks the same tree merged onto its base, with the PR number (so it also checks verdicts), which a push run never does; main's push run checks what landed; a builder branch keeps its push run, the only run that applies the builder-identity rule.\n- A project whose default branch is not main would get no push run on it, and its Orchestrator's hold would wait for a dispatched run. Mitigation: AC1's template comment and AC2's SETUP.md line say to rename it; every project made from the template starts on main (scripts/new-project.sh:62).\n\n## Areas touched\n.github/workflows/ci.yml, template/.github/workflows/governance.yml, template-v3/.github/workflows/governance.yml, tests/test_s031_push_runs.py, template-v3/docs/playbooks/software.md, template-v3/docs/SETUP.md, docs/LEDGER.md, docs/DIGEST.md, digest/ (regenerated), specs/S-031-push-runs.md, reviews/S-031/, VERSION, CHANGELOG.md.\n- **Risk:** R3 (.github/**: the reviewer and the owner).\n- **Lane:** tools-builder for the three workflows and the test; orchestrator for AC2's two text files and the CHANGELOG line, the spec, ledger, version and reviews (`surface_guard whois`).\n- **Version:** 3.3.3, a fix.\n- **Ledger.** Freezing this spec is one commit; the next commit adds one entry: type `ruling`, scope `model`, `spec: S-031`, `extends_scope: .github/workflows/ci.yml, template/.github/**, template-v3/.github/**, template-v3/docs/**, tests/**, VERSION, CHANGELOG.md` (the open sprint's scope, docs/sprints/m1.4-v3-build.md:5, covers none of them), its `decision:` stating the narrowed sentence for `diff --range` and that the archived rulebook keeps its words, `licenses_next: the S-031 build (the test first, then the three lines; AC2's sentences, VERSION and CHANGELOG by the orchestrator), its independent review and its pull request`, and `decided_by` citing the owner's answer (reviews/S-031/_owner-answers-2026-10.md).\n\n## Open questions for the owner\nNone.\n\n## Owner's rulings\n- None yet. The owner listed this fix as next after the Service-Desk sync (2026-10-14), and it waits for the owner's approval at the freeze.\n\n## Plan review\n- **Round 1 (78310c1, FAIL: B1-B4), verbatim at reviews/S-031/_plan-review-s031-round1-verbatim.md.** Draft 2:\n  - B1: the template comments cite \"model S-031\".\n  - B2: the trigger keeps `build/**`, so the builder-identity rule keeps its CI run; the false fact (\"builders' branches here are local\") is replaced with the evidence.\n  - B3: AC2 corrects the four sentences, and they are in Areas touched.\n  - B4: the ledger bullet names `extends_scope` and `licenses_next`.\n  - N1: the template comment and SETUP.md say to rename main, with a risk line. N2: one line in Known limits. N3: the line citation is fixed. N4: tag pushes are in AC1's scenario. N5: AC3 names the reader. N6: no change.\n- **Round 2 (b1a7507, FAIL: B1), verbatim at reviews/S-031/_plan-review-s031-round2-verbatim.md.** Draft 3:\n  - B1: the archive and the playbook's carried section are not edited; the narrowed rule is stated in the ledger ruling and CHANGELOG.md, as S-022 did; the playbook's \"The v3 changes\" list gains one line; AC2, AC3, AC4, the supersedes table, Areas touched and `extends_scope` follow.\n  - N1: AC3 matches after collapsing whitespace. N2: \"in practice\", with a Known limit. N3 and N4: no change.\n  - Round 3 is the last before the stop rule: a FAIL there goes to the owner's card.\n- **Round 3 (8d155bc, PASS), verbatim at reviews/S-031/_plan-review-s031-round3-verbatim.md.** Its prototype of draft 3 ran 1624 tests, OK (4 skipped). Its notes N1 to N4 are cosmetic and left for the build. The spec waits for the owner's approval before the freeze.\n"
+   },
+   "commits": [
+    {
+     "sha": "3bd7b5e4f1c813b331e1688c920be6a3c07f8fee",
+     "node_id": "C_kwDOUpi1tdoAKDNiZDdiNWU0ZjFjODEzYjMzMWUxNjg4YzkyMGJlNmEzYzA3ZjhmZWU",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-09-28T19:09:36Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-09-28T19:09:36Z"
+      },
+      "message": "Revise S-012 after plan review round 2 (FAIL, four blocking findings fixed)\n\nAgent-Session: session_01WCHx4g5c4iCpjTAw4vwDaP\nSpec: S-012",
+      "tree": {
+       "sha": "6aebe5f297d0c6aa1718f78f17f472db3204306d",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/trees/6aebe5f297d0c6aa1718f78f17f472db3204306d"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/commits/3bd7b5e4f1c813b331e1688c920be6a3c07f8fee",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQD4MmXg9\nU7hHJswbGcpChsCMzBhYKWEY1FFWCLs0iRkn9yu5N/CHuTWA/jBii7KRyRInK7bY+OxuAmETjXlh\nwgk=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 6aebe5f297d0c6aa1718f78f17f472db3204306d\nparent a1bc70c30e7987d3a7a81da17f0c4aaeb5086af9\nauthor orchestrator <orchestrator@agents.invalid> 1790622576 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1790622576 +0000\n\nRevise S-012 after plan review round 2 (FAIL, four blocking findings fixed)\n\nAgent-Session: session_01WCHx4g5c4iCpjTAw4vwDaP\nSpec: S-012\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/3bd7b5e4f1c813b331e1688c920be6a3c07f8fee",
+     "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/3bd7b5e4f1c813b331e1688c920be6a3c07f8fee",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/3bd7b5e4f1c813b331e1688c920be6a3c07f8fee/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "a1bc70c30e7987d3a7a81da17f0c4aaeb5086af9",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/a1bc70c30e7987d3a7a81da17f0c4aaeb5086af9",
+       "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/a1bc70c30e7987d3a7a81da17f0c4aaeb5086af9"
+      }
+     ],
+     "files": [
+      {
+       "sha": "2cb2532773086105617d5140e477bdd6ecbe3b44",
+       "filename": "reviews/7/_plan-review-s012-round2-verbatim.md",
+       "status": "added",
+       "additions": 26,
+       "deletions": 0,
+       "changes": 26,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/3bd7b5e4f1c813b331e1688c920be6a3c07f8fee/reviews%2F7%2F_plan-review-s012-round2-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/3bd7b5e4f1c813b331e1688c920be6a3c07f8fee/reviews%2F7%2F_plan-review-s012-round2-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/reviews%2F7%2F_plan-review-s012-round2-verbatim.md?ref=3bd7b5e4f1c813b331e1688c920be6a3c07f8fee"
+      },
+      {
+       "sha": "050b453f0a3e2e77f4b41c01a82f7f49352086e0",
+       "filename": "specs/S-012-orchestrator-core.md",
+       "status": "modified",
+       "additions": 90,
+       "deletions": 37,
+       "changes": 127,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/3bd7b5e4f1c813b331e1688c920be6a3c07f8fee/specs%2FS-012-orchestrator-core.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/3bd7b5e4f1c813b331e1688c920be6a3c07f8fee/specs%2FS-012-orchestrator-core.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/specs%2FS-012-orchestrator-core.md?ref=3bd7b5e4f1c813b331e1688c920be6a3c07f8fee"
+      }
+     ]
+    },
+    {
+     "sha": "e7b6af56b580c5d904bcdc6cd96b3fb90a9a8da0",
+     "node_id": "C_kwDOUpi1tdoAKGU3YjZhZjU2YjU4MGM1ZDkwNGJjZGM2Y2Q5NmIzZmI5MGE5YThkYTA",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-09-28T19:12:13Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-09-28T19:12:13Z"
+      },
+      "message": "Record S-012 plan review round 3 (FAIL); the plan stop rule is reached\n\nAgent-Session: session_01WCHx4g5c4iCpjTAw4vwDaP\nSpec: S-012",
+      "tree": {
+       "sha": "49a31e462713c8af09a2437e6eb75b5e36dbf6a9",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/trees/49a31e462713c8af09a2437e6eb75b5e36dbf6a9"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/commits/e7b6af56b580c5d904bcdc6cd96b3fb90a9a8da0",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQBfWSIr2\nLtu/akAnhhQhD0+f5Xuna/JoIRaiUAP8wnbuUdh4+0N0XbwsdDkQTUlaGQEqXuTdobwFC52gQ3UN\nAQU=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 49a31e462713c8af09a2437e6eb75b5e36dbf6a9\nparent db1636efcc900b025cae958aa4f406a329e2d0c2\nauthor orchestrator <orchestrator@agents.invalid> 1790622733 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1790622733 +0000\n\nRecord S-012 plan review round 3 (FAIL); the plan stop rule is reached\n\nAgent-Session: session_01WCHx4g5c4iCpjTAw4vwDaP\nSpec: S-012\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/e7b6af56b580c5d904bcdc6cd96b3fb90a9a8da0",
+     "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/e7b6af56b580c5d904bcdc6cd96b3fb90a9a8da0",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/e7b6af56b580c5d904bcdc6cd96b3fb90a9a8da0/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "db1636efcc900b025cae958aa4f406a329e2d0c2",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/db1636efcc900b025cae958aa4f406a329e2d0c2",
+       "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/db1636efcc900b025cae958aa4f406a329e2d0c2"
+      }
+     ],
+     "files": [
+      {
+       "sha": "48ca6e3c4c978084e635c23f44c19f0768dedf2b",
+       "filename": "reviews/7/_plan-review-s012-round3-verbatim.md",
+       "status": "added",
+       "additions": 31,
+       "deletions": 0,
+       "changes": 31,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/e7b6af56b580c5d904bcdc6cd96b3fb90a9a8da0/reviews%2F7%2F_plan-review-s012-round3-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/e7b6af56b580c5d904bcdc6cd96b3fb90a9a8da0/reviews%2F7%2F_plan-review-s012-round3-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/reviews%2F7%2F_plan-review-s012-round3-verbatim.md?ref=e7b6af56b580c5d904bcdc6cd96b3fb90a9a8da0"
+      },
+      {
+       "sha": "9f2bfdfca7ba285328e487a58fd9349452253893",
+       "filename": "specs/S-012-orchestrator-core.md",
+       "status": "modified",
+       "additions": 1,
+       "deletions": 1,
+       "changes": 2,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/e7b6af56b580c5d904bcdc6cd96b3fb90a9a8da0/specs%2FS-012-orchestrator-core.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/e7b6af56b580c5d904bcdc6cd96b3fb90a9a8da0/specs%2FS-012-orchestrator-core.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/specs%2FS-012-orchestrator-core.md?ref=e7b6af56b580c5d904bcdc6cd96b3fb90a9a8da0"
+      }
+     ]
+    },
+    {
+     "sha": "7ca3cdf24b76a62fed8703571d978f84cb130102",
+     "node_id": "C_kwDOUpi1tdoAKDdjYTNjZGYyNGI3NmE2MmZlZDg3MDM1NzFkOTc4Zjg0Y2IxMzAxMDI",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-09-28T23:59:05Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-09-28T23:59:05Z"
+      },
+      "message": "Revise S-014 after plan review round 2 (FAIL, three blocking findings fixed)\n\nAgent-Session: session_01WCHx4g5c4iCpjTAw4vwDaP\nSpec: S-014",
+      "tree": {
+       "sha": "6ad4ec7f51eddc898372ae2cfb07184906ae9f60",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/trees/6ad4ec7f51eddc898372ae2cfb07184906ae9f60"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/commits/7ca3cdf24b76a62fed8703571d978f84cb130102",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQGg05ncE\ng/Qj4pG2npNUZRo471FaXnT4xcCpR+BxLtuYmzBhV0CLuiH0Vmop+RyHMQlH5aYzMF2A6Rr1owVo\njAA=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 6ad4ec7f51eddc898372ae2cfb07184906ae9f60\nparent 6f167d74c9ba5e4e16201979274b018e014bdb51\nauthor orchestrator <orchestrator@agents.invalid> 1790639945 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1790639945 +0000\n\nRevise S-014 after plan review round 2 (FAIL, three blocking findings fixed)\n\nAgent-Session: session_01WCHx4g5c4iCpjTAw4vwDaP\nSpec: S-014\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/7ca3cdf24b76a62fed8703571d978f84cb130102",
+     "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/7ca3cdf24b76a62fed8703571d978f84cb130102",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/7ca3cdf24b76a62fed8703571d978f84cb130102/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "6f167d74c9ba5e4e16201979274b018e014bdb51",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/6f167d74c9ba5e4e16201979274b018e014bdb51",
+       "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/6f167d74c9ba5e4e16201979274b018e014bdb51"
+      }
+     ],
+     "files": [
+      {
+       "sha": "35494eeff73833a31124b68c5888cfe5382c22a2",
+       "filename": "reviews/7/_plan-review-s014-round2-verbatim.md",
+       "status": "added",
+       "additions": 20,
+       "deletions": 0,
+       "changes": 20,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/7ca3cdf24b76a62fed8703571d978f84cb130102/reviews%2F7%2F_plan-review-s014-round2-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/7ca3cdf24b76a62fed8703571d978f84cb130102/reviews%2F7%2F_plan-review-s014-round2-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/reviews%2F7%2F_plan-review-s014-round2-verbatim.md?ref=7ca3cdf24b76a62fed8703571d978f84cb130102"
+      },
+      {
+       "sha": "1852db2984c293f5a14f70a63c381645709014d3",
+       "filename": "specs/S-014-session-runner.md",
+       "status": "modified",
+       "additions": 14,
+       "deletions": 13,
+       "changes": 27,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/7ca3cdf24b76a62fed8703571d978f84cb130102/specs%2FS-014-session-runner.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/7ca3cdf24b76a62fed8703571d978f84cb130102/specs%2FS-014-session-runner.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/specs%2FS-014-session-runner.md?ref=7ca3cdf24b76a62fed8703571d978f84cb130102"
+      }
+     ]
+    },
+    {
+     "sha": "ca30e50809457ee379b3c94f97bba1fc1b4475c9",
+     "node_id": "C_kwDOUpi1tdoAKGNhMzBlNTA4MDk0NTdlZTM3OWIzYzk0Zjk3YmJhMWZjMWI0NDc1Yzk",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-09-29T00:01:00Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-09-29T00:01:00Z"
+      },
+      "message": "Record S-014 plan review round 3 (FAIL, two small blocking findings); stop rule reached\n\nAgent-Session: session_01WCHx4g5c4iCpjTAw4vwDaP\nSpec: S-014",
+      "tree": {
+       "sha": "4daeea4eaf2b424750787aed9ce52bc220b16edf",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/trees/4daeea4eaf2b424750787aed9ce52bc220b16edf"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/commits/ca30e50809457ee379b3c94f97bba1fc1b4475c9",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQMPArb3Y\nyrdHI+i/Zu8SSo60dN66pBjXooGlpamLA6TCef3q3C5LW+MGkVPqRH49XXm6KQS2ubCQGCq0+I3w\nJwU=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 4daeea4eaf2b424750787aed9ce52bc220b16edf\nparent c4ab9774a882b22452427b2bfa7723b65874d6cd\nauthor orchestrator <orchestrator@agents.invalid> 1790640060 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1790640060 +0000\n\nRecord S-014 plan review round 3 (FAIL, two small blocking findings); stop rule reached\n\nAgent-Session: session_01WCHx4g5c4iCpjTAw4vwDaP\nSpec: S-014\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/ca30e50809457ee379b3c94f97bba1fc1b4475c9",
+     "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/ca30e50809457ee379b3c94f97bba1fc1b4475c9",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/ca30e50809457ee379b3c94f97bba1fc1b4475c9/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "c4ab9774a882b22452427b2bfa7723b65874d6cd",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/c4ab9774a882b22452427b2bfa7723b65874d6cd",
+       "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/c4ab9774a882b22452427b2bfa7723b65874d6cd"
+      }
+     ],
+     "files": [
+      {
+       "sha": "db8705112c9654859f12cf515a90f5bef5018054",
+       "filename": "reviews/7/_plan-review-s014-round3-verbatim.md",
+       "status": "added",
+       "additions": 21,
+       "deletions": 0,
+       "changes": 21,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/ca30e50809457ee379b3c94f97bba1fc1b4475c9/reviews%2F7%2F_plan-review-s014-round3-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/ca30e50809457ee379b3c94f97bba1fc1b4475c9/reviews%2F7%2F_plan-review-s014-round3-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/reviews%2F7%2F_plan-review-s014-round3-verbatim.md?ref=ca30e50809457ee379b3c94f97bba1fc1b4475c9"
+      },
+      {
+       "sha": "cd48625212a0d9a32abb63633862eaff6e0a3ffd",
+       "filename": "specs/S-014-session-runner.md",
+       "status": "modified",
+       "additions": 1,
+       "deletions": 1,
+       "changes": 2,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/ca30e50809457ee379b3c94f97bba1fc1b4475c9/specs%2FS-014-session-runner.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/ca30e50809457ee379b3c94f97bba1fc1b4475c9/specs%2FS-014-session-runner.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/specs%2FS-014-session-runner.md?ref=ca30e50809457ee379b3c94f97bba1fc1b4475c9"
+      }
+     ]
+    },
+    {
+     "sha": "b4b20e29575ce5a67ed3ab7c12b61d55823f268c",
+     "node_id": "C_kwDOUpi1tdoAKGI0YjIwZTI5NTc1Y2U1YTY3ZWQzYWI3YzEyYjYxZDU1ODIzZjI2OGM",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-10-13T04:10:30Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-10-13T04:10:30Z"
+      },
+      "message": "Reviews: the S-023 and S-024 build review (rounds 1 and 2, PASS) is PR #26's reviewer record\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY",
+      "tree": {
+       "sha": "c822fe2ef119f33232b4ef4acc68b1d6d45e4456",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/trees/c822fe2ef119f33232b4ef4acc68b1d6d45e4456"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/commits/b4b20e29575ce5a67ed3ab7c12b61d55823f268c",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQE6DvFr8\nCgFuoBV049izmvBKMhMuH9ruz13V+lK3pDA5zGztfzs2IturV0vqjnhMSM4fvYjnVIx5YFRdd/Fx\n3gE=\n-----END SSH SIGNATURE-----",
+       "payload": "tree c822fe2ef119f33232b4ef4acc68b1d6d45e4456\nparent fc47ad4c7512a4424ec170ad95f96fde99a13460\nauthor orchestrator <orchestrator@agents.invalid> 1791864630 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1791864630 +0000\n\nReviews: the S-023 and S-024 build review (rounds 1 and 2, PASS) is PR #26's reviewer record\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/b4b20e29575ce5a67ed3ab7c12b61d55823f268c",
+     "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/b4b20e29575ce5a67ed3ab7c12b61d55823f268c",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/b4b20e29575ce5a67ed3ab7c12b61d55823f268c/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "fc47ad4c7512a4424ec170ad95f96fde99a13460",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/fc47ad4c7512a4424ec170ad95f96fde99a13460",
+       "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/fc47ad4c7512a4424ec170ad95f96fde99a13460"
+      }
+     ],
+     "files": [
+      {
+       "sha": "0ca9b5240fa74a9d12c30581fcd5015be64e6dd3",
+       "filename": "reviews/26/reviewer.md",
+       "status": "added",
+       "additions": 85,
+       "deletions": 0,
+       "changes": 85,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/b4b20e29575ce5a67ed3ab7c12b61d55823f268c/reviews%2F26%2Freviewer.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/b4b20e29575ce5a67ed3ab7c12b61d55823f268c/reviews%2F26%2Freviewer.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/reviews%2F26%2Freviewer.md?ref=b4b20e29575ce5a67ed3ab7c12b61d55823f268c"
+      }
+     ]
+    },
+    {
+     "sha": "1a8f9a9692b57dad2835fa7e9ec75f78b2d69114",
+     "node_id": "C_kwDOUpi1tdoAKDFhOGY5YTk2OTJiNTdkYWQyODM1ZmE3ZTllYzc1Zjc4YjJkNjkxMTQ",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-10-08T15:53:44Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-10-08T15:53:44Z"
+      },
+      "message": "PR 21: the reviewer's verdict (round 2 PASS); ledger L-0127 corrects L-0126 item 4\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY",
+      "tree": {
+       "sha": "a0c476d50179784e8d93cac9f6dbf47546633710",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/trees/a0c476d50179784e8d93cac9f6dbf47546633710"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/commits/1a8f9a9692b57dad2835fa7e9ec75f78b2d69114",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQBAL0FcH\nWmljQnPWRscILaHfwLKohxjf32a40Pl77dTA28RybZsxhgzxUARKLBjIBb8NVyZIO62mFgu/xZ8W\nmg0=\n-----END SSH SIGNATURE-----",
+       "payload": "tree a0c476d50179784e8d93cac9f6dbf47546633710\nparent 988bd3a897c4e4619ece09101a928c603f26fe44\nauthor orchestrator <orchestrator@agents.invalid> 1791474824 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1791474824 +0000\n\nPR 21: the reviewer's verdict (round 2 PASS); ledger L-0127 corrects L-0126 item 4\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/1a8f9a9692b57dad2835fa7e9ec75f78b2d69114",
+     "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/1a8f9a9692b57dad2835fa7e9ec75f78b2d69114",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/1a8f9a9692b57dad2835fa7e9ec75f78b2d69114/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "988bd3a897c4e4619ece09101a928c603f26fe44",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/988bd3a897c4e4619ece09101a928c603f26fe44",
+       "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/988bd3a897c4e4619ece09101a928c603f26fe44"
+      }
+     ],
+     "files": [
+      {
+       "sha": "7eab61623572eba842ae77c54870d789513da816",
+       "filename": "docs/DIGEST.md",
+       "status": "modified",
+       "additions": 1,
+       "deletions": 1,
+       "changes": 2,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/1a8f9a9692b57dad2835fa7e9ec75f78b2d69114/docs%2FDIGEST.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/1a8f9a9692b57dad2835fa7e9ec75f78b2d69114/docs%2FDIGEST.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/docs%2FDIGEST.md?ref=1a8f9a9692b57dad2835fa7e9ec75f78b2d69114"
+      },
+      {
+       "sha": "7aec6eff1a0a3b821cf30eb879ffcc8353bd8312",
+       "filename": "docs/LEDGER.md",
+       "status": "modified",
+       "additions": 13,
+       "deletions": 0,
+       "changes": 13,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/1a8f9a9692b57dad2835fa7e9ec75f78b2d69114/docs%2FLEDGER.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/1a8f9a9692b57dad2835fa7e9ec75f78b2d69114/docs%2FLEDGER.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/docs%2FLEDGER.md?ref=1a8f9a9692b57dad2835fa7e9ec75f78b2d69114"
+      },
+      {
+       "sha": "e1e6304fb821afb6e6917bd1fd39af9d69a9b87c",
+       "filename": "reviews/21/reviewer.md",
+       "status": "added",
+       "additions": 18,
+       "deletions": 0,
+       "changes": 18,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/1a8f9a9692b57dad2835fa7e9ec75f78b2d69114/reviews%2F21%2Freviewer.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/1a8f9a9692b57dad2835fa7e9ec75f78b2d69114/reviews%2F21%2Freviewer.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/reviews%2F21%2Freviewer.md?ref=1a8f9a9692b57dad2835fa7e9ec75f78b2d69114"
+      }
+     ]
+    },
+    {
+     "sha": "f5091d430aa4fe2a1ccc7131bdd70fcfe7bd0807",
+     "node_id": "C_kwDOUpi1tdoAKGY1MDkxZDQzMGFhNGZlMmExY2NjNzEzMWJkZDcwZmNmZTdiZDA4MDc",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-09-25T11:59:09Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-09-25T11:59:09Z"
+      },
+      "message": "Reviewer brief for PR 3 (S-004 build)\n\nAgent-Session: session_011tvToAWfZipx6KbXywbK3k\nClaude-Session: https://claude.ai/code/session_011tvToAWfZipx6KbXywbK3k",
+      "tree": {
+       "sha": "b83604017fc40fdfae08b50026cc4e8028a3e826",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/trees/b83604017fc40fdfae08b50026cc4e8028a3e826"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/commits/f5091d430aa4fe2a1ccc7131bdd70fcfe7bd0807",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQBS0a2xT\n3FzO/k/RrGJnOgw6BzBYRk4Nmd8N5Rq5QFmutBkeNbZD7m0QFd5tnOOOJl0v+QOkaQyIlusHatb/\n4g0=\n-----END SSH SIGNATURE-----",
+       "payload": "tree b83604017fc40fdfae08b50026cc4e8028a3e826\nparent 5defdb2744c2af3c1b81e70d59d026613fc94591\nauthor orchestrator <orchestrator@agents.invalid> 1790337549 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1790337549 +0000\n\nReviewer brief for PR 3 (S-004 build)\n\nAgent-Session: session_011tvToAWfZipx6KbXywbK3k\nClaude-Session: https://claude.ai/code/session_011tvToAWfZipx6KbXywbK3k\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/f5091d430aa4fe2a1ccc7131bdd70fcfe7bd0807",
+     "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/f5091d430aa4fe2a1ccc7131bdd70fcfe7bd0807",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/f5091d430aa4fe2a1ccc7131bdd70fcfe7bd0807/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "5defdb2744c2af3c1b81e70d59d026613fc94591",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/5defdb2744c2af3c1b81e70d59d026613fc94591",
+       "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/5defdb2744c2af3c1b81e70d59d026613fc94591"
+      }
+     ],
+     "files": [
+      {
+       "sha": "c146236b2db7221572b431d259e84feec6c54d67",
+       "filename": "reviews/3/_reviewer-brief-s004.md",
+       "status": "added",
+       "additions": 27,
+       "deletions": 0,
+       "changes": 27,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/f5091d430aa4fe2a1ccc7131bdd70fcfe7bd0807/reviews%2F3%2F_reviewer-brief-s004.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/f5091d430aa4fe2a1ccc7131bdd70fcfe7bd0807/reviews%2F3%2F_reviewer-brief-s004.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/reviews%2F3%2F_reviewer-brief-s004.md?ref=f5091d430aa4fe2a1ccc7131bdd70fcfe7bd0807"
+      }
+     ]
+    },
+    {
+     "sha": "b1a7507b3b9d4786fc7727b2e968434ee2451b45",
+     "node_id": "C_kwDOUpi1tdoAKGIxYTc1MDdiM2I5ZDQ3ODZmYzc3MjdiMmU5Njg0MzRlZTI0NTFiNDU",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-10-14T05:07:17Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-10-14T05:07:17Z"
+      },
+      "message": "S-031: plan review round 1 verbatim (FAIL: B1-B4), and draft 2\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY",
+      "tree": {
+       "sha": "75b563c104eb94c539077c751be23ee2733aef60",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/trees/75b563c104eb94c539077c751be23ee2733aef60"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/commits/b1a7507b3b9d4786fc7727b2e968434ee2451b45",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQB2LbELr\nc8ei3jDjH0L4LizubV4c4C6+YOV65m45aJRtO5xcTSysNp+KmXQ5RqWewqhpPVrbLnUvgKHsmj5h\nbQE=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 75b563c104eb94c539077c751be23ee2733aef60\nparent 78310c171e8224b0c9abaf3c9dae121b15948995\nauthor orchestrator <orchestrator@agents.invalid> 1791954437 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1791954437 +0000\n\nS-031: plan review round 1 verbatim (FAIL: B1-B4), and draft 2\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/b1a7507b3b9d4786fc7727b2e968434ee2451b45",
+     "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/b1a7507b3b9d4786fc7727b2e968434ee2451b45",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/b1a7507b3b9d4786fc7727b2e968434ee2451b45/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "78310c171e8224b0c9abaf3c9dae121b15948995",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/78310c171e8224b0c9abaf3c9dae121b15948995",
+       "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/78310c171e8224b0c9abaf3c9dae121b15948995"
+      }
+     ],
+     "files": [
+      {
+       "sha": "c33df9f269f7889a07da4fd26d44139d1d974394",
+       "filename": "reviews/S-031/_plan-review-s031-round1-verbatim.md",
+       "status": "added",
+       "additions": 80,
+       "deletions": 0,
+       "changes": 80,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/b1a7507b3b9d4786fc7727b2e968434ee2451b45/reviews%2FS-031%2F_plan-review-s031-round1-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/b1a7507b3b9d4786fc7727b2e968434ee2451b45/reviews%2FS-031%2F_plan-review-s031-round1-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/reviews%2FS-031%2F_plan-review-s031-round1-verbatim.md?ref=b1a7507b3b9d4786fc7727b2e968434ee2451b45"
+      },
+      {
+       "sha": "7c64d92955bbe8b5263368160e672e911b73390f",
+       "filename": "specs/S-031-push-runs.md",
+       "status": "modified",
+       "additions": 29,
+       "deletions": 20,
+       "changes": 49,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/b1a7507b3b9d4786fc7727b2e968434ee2451b45/specs%2FS-031-push-runs.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/b1a7507b3b9d4786fc7727b2e968434ee2451b45/specs%2FS-031-push-runs.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/specs%2FS-031-push-runs.md?ref=b1a7507b3b9d4786fc7727b2e968434ee2451b45"
+      }
+     ]
+    },
+    {
+     "sha": "8d155bcd69cebb08d5c8df0492c2451251d68ca8",
+     "node_id": "C_kwDOUpi1tdoAKDhkMTU1YmNkNjljZWJiMDhkNWM4ZGYwNDkyYzI0NTEyNTFkNjhjYTg",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-10-14T05:32:45Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-10-14T05:32:45Z"
+      },
+      "message": "S-031: plan review round 2 verbatim (FAIL: B1), and draft 3\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY",
+      "tree": {
+       "sha": "e7060e6c5b2460a8c8a789527d9786edd96ba9f0",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/trees/e7060e6c5b2460a8c8a789527d9786edd96ba9f0"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/commits/8d155bcd69cebb08d5c8df0492c2451251d68ca8",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQG7+FVnT\nl4IvSHRQ4UDPR4Gf6bLR+9QT8XsK7jt1/4RXT14AmUB74jluNyih03iKL6btWzob54v2HFXGWXJA\nawg=\n-----END SSH SIGNATURE-----",
+       "payload": "tree e7060e6c5b2460a8c8a789527d9786edd96ba9f0\nparent b1a7507b3b9d4786fc7727b2e968434ee2451b45\nauthor orchestrator <orchestrator@agents.invalid> 1791955965 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1791955965 +0000\n\nS-031: plan review round 2 verbatim (FAIL: B1), and draft 3\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/8d155bcd69cebb08d5c8df0492c2451251d68ca8",
+     "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/8d155bcd69cebb08d5c8df0492c2451251d68ca8",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/8d155bcd69cebb08d5c8df0492c2451251d68ca8/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "b1a7507b3b9d4786fc7727b2e968434ee2451b45",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/b1a7507b3b9d4786fc7727b2e968434ee2451b45",
+       "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/b1a7507b3b9d4786fc7727b2e968434ee2451b45"
+      }
+     ],
+     "files": [
+      {
+       "sha": "34c813d41d7741708112bd3ff56898390691d5f0",
+       "filename": "reviews/S-031/_plan-review-s031-round2-verbatim.md",
+       "status": "added",
+       "additions": 54,
+       "deletions": 0,
+       "changes": 54,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/8d155bcd69cebb08d5c8df0492c2451251d68ca8/reviews%2FS-031%2F_plan-review-s031-round2-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/8d155bcd69cebb08d5c8df0492c2451251d68ca8/reviews%2FS-031%2F_plan-review-s031-round2-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/reviews%2FS-031%2F_plan-review-s031-round2-verbatim.md?ref=8d155bcd69cebb08d5c8df0492c2451251d68ca8"
+      },
+      {
+       "sha": "d5e2e95250e460511a1244570badfe2205f4d1f5",
+       "filename": "specs/S-031-push-runs.md",
+       "status": "modified",
+       "additions": 20,
+       "deletions": 12,
+       "changes": 32,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/8d155bcd69cebb08d5c8df0492c2451251d68ca8/specs%2FS-031-push-runs.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/8d155bcd69cebb08d5c8df0492c2451251d68ca8/specs%2FS-031-push-runs.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/specs%2FS-031-push-runs.md?ref=8d155bcd69cebb08d5c8df0492c2451251d68ca8"
+      }
+     ]
+    },
+    {
+     "sha": "4a6151bce9b642f128fdffb32eaf298795a24110",
+     "node_id": "C_kwDOUpi1tdoAKDRhNjE1MWJjZTliNjQyZjEyOGZkZmZiMzJlYWYyOTg3OTVhMjQxMTA",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-10-14T05:51:50Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-10-14T05:51:50Z"
+      },
+      "message": "S-031: plan review round 3 verbatim (PASS)\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY",
+      "tree": {
+       "sha": "78a0315ed959e8aa7761ad81a5ac8a430bea30a3",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/trees/78a0315ed959e8aa7761ad81a5ac8a430bea30a3"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/commits/4a6151bce9b642f128fdffb32eaf298795a24110",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQJJTmXMK\nf6cjqfoWqaTOFQYuE4VS5pU+vzw+ed/PPpvH+asH5FT+P4AB0duc+YS5urrdVp46gQTCwb9rUV9W\n0Ag=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 78a0315ed959e8aa7761ad81a5ac8a430bea30a3\nparent 8d155bcd69cebb08d5c8df0492c2451251d68ca8\nauthor orchestrator <orchestrator@agents.invalid> 1791957110 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1791957110 +0000\n\nS-031: plan review round 3 verbatim (PASS)\n\nAgent-Session: session_012RJPVKAoLga2RkqLYRDcBY\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/4a6151bce9b642f128fdffb32eaf298795a24110",
+     "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/4a6151bce9b642f128fdffb32eaf298795a24110",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/4a6151bce9b642f128fdffb32eaf298795a24110/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "8d155bcd69cebb08d5c8df0492c2451251d68ca8",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/8d155bcd69cebb08d5c8df0492c2451251d68ca8",
+       "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/8d155bcd69cebb08d5c8df0492c2451251d68ca8"
+      }
+     ],
+     "files": [
+      {
+       "sha": "ec6d9062dd7ca2cd2de71fd06c2f7cdcdf5b41ea",
+       "filename": "reviews/S-031/_plan-review-s031-round3-verbatim.md",
+       "status": "added",
+       "additions": 41,
+       "deletions": 0,
+       "changes": 41,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/4a6151bce9b642f128fdffb32eaf298795a24110/reviews%2FS-031%2F_plan-review-s031-round3-verbatim.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/4a6151bce9b642f128fdffb32eaf298795a24110/reviews%2FS-031%2F_plan-review-s031-round3-verbatim.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/reviews%2FS-031%2F_plan-review-s031-round3-verbatim.md?ref=4a6151bce9b642f128fdffb32eaf298795a24110"
+      },
+      {
+       "sha": "216fe29d47d6d060579b0c8939abe271d1ce961d",
+       "filename": "specs/S-031-push-runs.md",
+       "status": "modified",
+       "additions": 1,
+       "deletions": 0,
+       "changes": 1,
+       "blob_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/blob/4a6151bce9b642f128fdffb32eaf298795a24110/specs%2FS-031-push-runs.md",
+       "raw_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/raw/4a6151bce9b642f128fdffb32eaf298795a24110/specs%2FS-031-push-runs.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/contents/specs%2FS-031-push-runs.md?ref=4a6151bce9b642f128fdffb32eaf298795a24110"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  },
+  {
+   "project": "shumpmaster/Model-Lab",
+   "main": "32f1010910ca0bc3cf60c6689f8770c50a0ae2b6",
+   "files": {
+    "docs/briefs/129-critic.md": "# Brief 129 — critic — round 1 on the first route card (questions/P-002-route.md)\n\nsession: session_01QBwHGNSLmSrYQgS6BPjV8p\nmodel: the Critic ran on a different model from the card's writer, the Chief of Staff's session (D-056; the dispatch asked for a different model family). Model names are kept out of this record by this session's own standing instructions, which bar model identifiers in anything pushed to a repository; they are in the session's transcript (LL-70).\nstart: Model-Lab@a30fdc031eeb76aff87ec3a46587cd425ad9dbdc plus the uncommitted card in the live checkout /home/user/Model-Lab; read live, not from a fixed copy\nmanifest: none\nrecorded: after hand-out, 2026-11-08, backfilled from the exact text the session sent, because no record was written at hand-out (LL-70)\n\n## Brief\nYou are the Critic under the AI Build Operating Model. Check one owner question card, cold, as a smart non-expert would read it, before it is put to the owner. You see only the card and the records; you get no drafts or reasoning from its writer.\n\nThe card: /home/user/Model-Lab/questions/P-002-route.md\n\nThe standard it must meet:\n- Personal-Org-Operating-Model/OPERATING_MODEL.md §2: decision cards (D-019: the decision; why it's the owner's; background ≤5 lines, no jargon; 2–3 options with gain, cost and reversibility; a recommendation with confidence and what would change it; what happens if the owner doesn't decide; who has checked it), \"Plain English first\" (S-026), and \"Every ask is filed\" (S-033).\n- Model-Lab/AGENTS.md §5 and Model-Lab/questions/_TEMPLATE.md (form: Milestone line, the template fields, a ## Context section of `- <fact> (source: <record>)`).\n- The options must be fairly put: no option weakened or strengthened by wording; the recommendation must not be presented as the only reasonable choice.\n\nAlso open every Context source (repositories are under /home/user/: Model-Lab, Personal-Org-Operating-Model, Service-Desk, portfolio) and confirm it says what is claimed; and check every factual claim in the opening paragraph and options against the records (for example, whether the model's CHANGELOG really says a one-project repository sees no change in check output, whether governance/** is R3 here, whether the groundwork map touches nothing the checks read). A claim about the GitHub pull-request list cannot be opened by you; say so and do not fail it on that alone.\n\nReturn: PASS or FAIL; then numbered findings, each with the line it concerns, what is wrong, and why it matters to the owner; mark each blocking or non-blocking. Do not fix the card or propose rewrites beyond naming the problem. Report your total tokens used if you can see them.\n\n## Outcome\nFAIL (reviews/P-002-route/critic.md, round 1)\n"
+   },
+   "commits": [
+    {
+     "sha": "94890f405a709ede96032ee0a79d404525f0e035",
+     "node_id": "C_kwDOVfO5w9oAKDk0ODkwZjQwNWE3MDllZGU5NjAzMmVlMGE3OWQ0MDQ1MjVmMGUwMzU",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-11-08T19:31:02Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-11-08T19:31:02Z"
+      },
+      "message": "Briefs 129 to 137 backfilled (LL-70), and briefs 138 and 139: the Input reader for Q-009\n\nAgent-Session: session_01QBwHGNSLmSrYQgS6BPjV8p",
+      "tree": {
+       "sha": "d20403645df7b2de88637ac592f18804f03dd9dd",
+       "url": "https://api.github.com/repos/shumpmaster/Model-Lab/git/trees/d20403645df7b2de88637ac592f18804f03dd9dd"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Model-Lab/git/commits/94890f405a709ede96032ee0a79d404525f0e035",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQE6CvdR8\nLB0ayapb/dOZxhE/e1Er4NQoOQnKcGw8hJL3HTT82ZaDa+5aM+23Vu2nyPyDLvRpHacQjrDoIPv0\nuQ0=\n-----END SSH SIGNATURE-----",
+       "payload": "tree d20403645df7b2de88637ac592f18804f03dd9dd\nparent d90b4acbc22badaa5e52023236b0cc52c1eb5780\nauthor orchestrator <orchestrator@agents.invalid> 1794166262 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1794166262 +0000\n\nBriefs 129 to 137 backfilled (LL-70), and briefs 138 and 139: the Input reader for Q-009\n\nAgent-Session: session_01QBwHGNSLmSrYQgS6BPjV8p\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Model-Lab/commits/94890f405a709ede96032ee0a79d404525f0e035",
+     "html_url": "https://github.com/shumpmaster/Model-Lab/commit/94890f405a709ede96032ee0a79d404525f0e035",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Model-Lab/commits/94890f405a709ede96032ee0a79d404525f0e035/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "d90b4acbc22badaa5e52023236b0cc52c1eb5780",
+       "url": "https://api.github.com/repos/shumpmaster/Model-Lab/commits/d90b4acbc22badaa5e52023236b0cc52c1eb5780",
+       "html_url": "https://github.com/shumpmaster/Model-Lab/commit/d90b4acbc22badaa5e52023236b0cc52c1eb5780"
+      }
+     ],
+     "files": [
+      {
+       "sha": "28242aecffa6e2143fef3ec0b32b0f14081b67d9",
+       "filename": "docs/LESSONS.md",
+       "status": "modified",
+       "additions": 7,
+       "deletions": 0,
+       "changes": 7,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/94890f405a709ede96032ee0a79d404525f0e035/docs%2FLESSONS.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/94890f405a709ede96032ee0a79d404525f0e035/docs%2FLESSONS.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/docs%2FLESSONS.md?ref=94890f405a709ede96032ee0a79d404525f0e035"
+      },
+      {
+       "sha": "b52ffb3e4ee4c6c91234ac8c11c22146fe091ec0",
+       "filename": "docs/briefs/129-critic.md",
+       "status": "added",
+       "additions": 24,
+       "deletions": 0,
+       "changes": 24,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/94890f405a709ede96032ee0a79d404525f0e035/docs%2Fbriefs%2F129-critic.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/94890f405a709ede96032ee0a79d404525f0e035/docs%2Fbriefs%2F129-critic.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/docs%2Fbriefs%2F129-critic.md?ref=94890f405a709ede96032ee0a79d404525f0e035"
+      },
+      {
+       "sha": "d135491c1ff446ba5d432c57ff02e9175235e62d",
+       "filename": "docs/briefs/130-critic.md",
+       "status": "added",
+       "additions": 24,
+       "deletions": 0,
+       "changes": 24,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/94890f405a709ede96032ee0a79d404525f0e035/docs%2Fbriefs%2F130-critic.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/94890f405a709ede96032ee0a79d404525f0e035/docs%2Fbriefs%2F130-critic.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/docs%2Fbriefs%2F130-critic.md?ref=94890f405a709ede96032ee0a79d404525f0e035"
+      },
+      {
+       "sha": "8a74fa04179a47abfc5e22f09af78906d3f338be",
+       "filename": "docs/briefs/131-critic.md",
+       "status": "added",
+       "additions": 21,
+       "deletions": 0,
+       "changes": 21,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/94890f405a709ede96032ee0a79d404525f0e035/docs%2Fbriefs%2F131-critic.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/94890f405a709ede96032ee0a79d404525f0e035/docs%2Fbriefs%2F131-critic.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/docs%2Fbriefs%2F131-critic.md?ref=94890f405a709ede96032ee0a79d404525f0e035"
+      },
+      {
+       "sha": "bf801926ca9c67494b8f46a60d74217769574f5d",
+       "filename": "docs/briefs/132-critic.md",
+       "status": "added",
+       "additions": 22,
+       "deletions": 0,
+       "changes": 22,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/94890f405a709ede96032ee0a79d404525f0e035/docs%2Fbriefs%2F132-critic.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/94890f405a709ede96032ee0a79d404525f0e035/docs%2Fbriefs%2F132-critic.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/docs%2Fbriefs%2F132-critic.md?ref=94890f405a709ede96032ee0a79d404525f0e035"
+      },
+      {
+       "sha": "ccb03bcde64312969a3dbb51461877631f48980f",
+       "filename": "docs/briefs/133-critic.md",
+       "status": "added",
+       "additions": 22,
+       "deletions": 0,
+       "changes": 22,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/94890f405a709ede96032ee0a79d404525f0e035/docs%2Fbriefs%2F133-critic.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/94890f405a709ede96032ee0a79d404525f0e035/docs%2Fbriefs%2F133-critic.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/docs%2Fbriefs%2F133-critic.md?ref=94890f405a709ede96032ee0a79d404525f0e035"
+      },
+      {
+       "sha": "c753f79ed88e34b813660fa7f92634533125f8c9",
+       "filename": "docs/briefs/134-critic.md",
+       "status": "added",
+       "additions": 23,
+       "deletions": 0,
+       "changes": 23,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/94890f405a709ede96032ee0a79d404525f0e035/docs%2Fbriefs%2F134-critic.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/94890f405a709ede96032ee0a79d404525f0e035/docs%2Fbriefs%2F134-critic.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/docs%2Fbriefs%2F134-critic.md?ref=94890f405a709ede96032ee0a79d404525f0e035"
+      },
+      {
+       "sha": "961003011ee58ef1bfa1474f667e7c3a5b8180b4",
+       "filename": "docs/briefs/135-reviewer.md",
+       "status": "added",
+       "additions": 27,
+       "deletions": 0,
+       "changes": 27,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/94890f405a709ede96032ee0a79d404525f0e035/docs%2Fbriefs%2F135-reviewer.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/94890f405a709ede96032ee0a79d404525f0e035/docs%2Fbriefs%2F135-reviewer.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/docs%2Fbriefs%2F135-reviewer.md?ref=94890f405a709ede96032ee0a79d404525f0e035"
+      },
+      {
+       "sha": "d9c954133fb9b18663ff5eaf07fbd32573ef71b3",
+       "filename": "docs/briefs/136-critic.md",
+       "status": "added",
+       "additions": 19,
+       "deletions": 0,
+       "changes": 19,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/94890f405a709ede96032ee0a79d404525f0e035/docs%2Fbriefs%2F136-critic.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/94890f405a709ede96032ee0a79d404525f0e035/docs%2Fbriefs%2F136-critic.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/docs%2Fbriefs%2F136-critic.md?ref=94890f405a709ede96032ee0a79d404525f0e035"
+      },
+      {
+       "sha": "5912d0271fc68e4d9319118630c60e4256093967",
+       "filename": "docs/briefs/137-critic.md",
+       "status": "added",
+       "additions": 19,
+       "deletions": 0,
+       "changes": 19,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/94890f405a709ede96032ee0a79d404525f0e035/docs%2Fbriefs%2F137-critic.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/94890f405a709ede96032ee0a79d404525f0e035/docs%2Fbriefs%2F137-critic.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/docs%2Fbriefs%2F137-critic.md?ref=94890f405a709ede96032ee0a79d404525f0e035"
+      },
+      {
+       "sha": "8a6af6a17560f20ddcbfe304b2b202a580927685",
+       "filename": "docs/briefs/138-input-reader.md",
+       "status": "added",
+       "additions": 23,
+       "deletions": 0,
+       "changes": 23,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/94890f405a709ede96032ee0a79d404525f0e035/docs%2Fbriefs%2F138-input-reader.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/94890f405a709ede96032ee0a79d404525f0e035/docs%2Fbriefs%2F138-input-reader.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/docs%2Fbriefs%2F138-input-reader.md?ref=94890f405a709ede96032ee0a79d404525f0e035"
+      },
+      {
+       "sha": "5f6717aa0671bf93028d820c822d94791f3cb0cc",
+       "filename": "docs/briefs/139-input-reader.md",
+       "status": "added",
+       "additions": 23,
+       "deletions": 0,
+       "changes": 23,
+       "blob_url": "https://github.com/shumpmaster/Model-Lab/blob/94890f405a709ede96032ee0a79d404525f0e035/docs%2Fbriefs%2F139-input-reader.md",
+       "raw_url": "https://github.com/shumpmaster/Model-Lab/raw/94890f405a709ede96032ee0a79d404525f0e035/docs%2Fbriefs%2F139-input-reader.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Model-Lab/contents/docs%2Fbriefs%2F139-input-reader.md?ref=94890f405a709ede96032ee0a79d404525f0e035"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "expect": [
+  {
+   "match": {
+    "source_path": "reviews/7/_plan-review-s012-round2-verbatim.md"
+   },
+   "count": 1,
+   "why": "J1 (xi): `ROUND 2 VERDICT: FAIL (…)` (:5) is read as the round's verdict; J1 (xiv): :118, `who` the Reviewer",
+   "fields": {
+    "kind": "review",
+    "state": "failed",
+    "who": {
+     "role": "reviewer"
+    },
+    "piece": "orchestrator-rules-v3"
+   }
+  },
+  {
+   "match": {
+    "source_path": "reviews/7/_plan-review-s012-round3-verbatim.md"
+   },
+   "count": 1,
+   "why": "J1 (xi): `ROUND 3 VERDICT: FAIL.` (:5)",
+   "fields": {
+    "kind": "review",
+    "state": "failed",
+    "piece": "orchestrator-rules-v3"
+   }
+  },
+  {
+   "match": {
+    "source_path": "reviews/7/_plan-review-s014-round2-verbatim.md"
+   },
+   "count": 1,
+   "why": "J1 (xi): `ROUND 2 VERDICT: FAIL.` (:5)",
+   "fields": {
+    "kind": "review",
+    "state": "failed",
+    "piece": "session-runner-v2"
+   }
+  },
+  {
+   "match": {
+    "source_path": "reviews/7/_plan-review-s014-round3-verbatim.md"
+   },
+   "count": 1,
+   "why": "J1 (xi), (xiv): its own round, one event",
+   "fields": {
+    "kind": "review",
+    "piece": "session-runner-v2"
+   }
+  },
+  {
+   "match": {
+    "source_path": "reviews/26/reviewer.md"
+   },
+   "count": 1,
+   "why": "J1 (i), (xi), (xx)(d): a pull request's verdict file is one event by its line 1 (PASS); its `## Round 1: FAIL at f7044c7` heading (:12) is read as a round and makes no event of its own",
+   "fields": {
+    "kind": "review",
+    "state": "passed",
+    "who": {
+     "role": "reviewer"
+    }
+   }
+  },
+  {
+   "match": {
+    "source_path": "reviews/21/reviewer.md"
+   },
+   "count": 1,
+   "why": "J1 (i), (xi): its label lines `Round 1 at 6159677: FAIL.` (:5) and `Round 2 at 988bd3a: PASS` (:9) are rounds in its Records; one event by line 1",
+   "fields": {
+    "kind": "review",
+    "state": "passed",
+    "who": {
+     "role": "reviewer"
+    }
+   }
+  },
+  {
+   "match": {
+    "source_path": "reviews/3/_reviewer-brief-s004.md"
+   },
+   "count": 0,
+   "why": "J1 (xi): the template line `Verdict: PASS | FAIL with evidence …` (:27) is never a verdict; the file, a `_` file in a pull request's folder, makes no event"
+  },
+  {
+   "match": {
+    "kind": "review",
+    "project": "shumpmaster/Personal-Org-Operating-Model",
+    "piece": "push-runs-default-branch"
+   },
+   "count": 3,
+   "why": "J1 (xx)(e) S1: specs/S-031-push-runs.md's `## Plan review` lines for rounds 1 to 3 (:63, :69, :73) each match their kept round (reviews/S-031/_plan-review-s031-round<k>-verbatim.md), so make no event of their own: the three events are the kept rounds', none reconstructed; and \"Round 3 is the last before the stop rule: a FAIL there …\" (:72) names a round without its result: no summary round",
+   "fields": {
+    "reconstructed": false,
+    "who": {
+     "role": "reviewer"
+    }
+   }
+  },
+  {
+   "match": {
+    "source_path": "docs/briefs/129-critic.md",
+    "project": "shumpmaster/Model-Lab"
+   },
+   "count": 0,
+   "why": "J1 (xvii): a brief's `## Outcome` line (`FAIL (reviews/P-002-route/critic.md, round 1)`) makes no event of its own"
+  }
+ ]
+}

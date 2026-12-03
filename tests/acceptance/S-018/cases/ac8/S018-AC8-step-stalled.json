@@ -153,5 +153,12 @@
     "state": "stalled"
    }
   }
- ]
+ ],
+ "altered": {
+  "object": "47620865c27dc3f4bd6dfbb3dfa59c0ff77a6086",
+  "fields": {
+   "now": "2026-11-15T22:10:00Z",
+   "(read)": "main frozen at 47620865, whose last line (495) is the dispatch; on the real main the outcome line came at 20:06:36Z in a later commit, so this read at 2026-11-15T22:10:00Z is a counterfactual (round 1's finding C1-H)"
+  }
+ }
 }

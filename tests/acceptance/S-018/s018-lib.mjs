@@ -172,6 +172,7 @@ export function matches(e, m) {
   if (m.title_has !== undefined && !String(e.title).includes(m.title_has)) return false;
   if (m.piece !== undefined && e.piece !== m.piece) return false;
   if (m.time !== undefined && !times(e).some((t) => instant(t) === instant(m.time))) return false;
+  if (m.kept !== undefined && e.kept !== m.kept) return false;
   return true;
 }
 

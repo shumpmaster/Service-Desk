@@ -21,5 +21,5 @@ DEFAULT: none (asked in the session)   TIMEOUT: none
 
 ## Context
 - Round 5 passed the changed lines (source: reviews/S-018/_critic-checks.md on orch/P-005-S018-locked, 2508cac5).
-- The stand-in run: with every project written short, 8 part 2 tests fail, each at a line that takes the project from the case file (AC16, J13 two, J14, J15, J17 two, J3); with "not recorded" everywhere as well, the title test also fails, as it should (source: the Check author's report, docs/reports/P-005-S-018-check-author-2e-shortname.md).
-- Earlier rulings: decisions/questions/P-005-s018-checks-stop.md and -stop-2.md.
+- The stand-in run: with every project written short, 8 part 2 tests fail, each at a line that takes the project from the case file (AC16, J13 two, J14, J15, J17 two, J3); with no titles or outcomes drawn as well, the title test also fails, as it should (source: the Check author's report, docs/reports/P-005-S-018-check-author-2e-shortname.md).
+- The owner's earlier rulings on the checks (source: decisions/questions/P-005-s018-checks-stop.md and -stop-2.md)

@@ -24,5 +24,5 @@ DEFAULT: none (asked in the session)   TIMEOUT: none
 
 ## Context
 - Round 6 verdict: FAIL on C2-AR, d2-j17-not-recorded.test.mjs:176 (source: reviews/S-018/_critic-checks.md on orch/P-005-S018-locked, 678d54de).
-- Earlier rulings: decisions/questions/P-005-s018-checks-stop.md, -stop-2.md, -stop-3.md.
-- The records branch (orch/P-005-S018-checks) waits on pull request #498, still open; it will be brought onto the session's push branch for a records pull request.
+- The owner's earlier rulings on the checks (source: decisions/questions/P-005-s018-checks-stop.md, -stop-2.md and -stop-3.md)
+- Pull request #498 was open when this was filed, and the session's records wait on it (source: pull request #498)

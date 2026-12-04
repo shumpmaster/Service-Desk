@@ -21,6 +21,6 @@ DEFAULT: none (asked in the session)   TIMEOUT: none
 
 ## Context
 - Round 4 verdicts: part 1 FAIL (C1-V, in part 2's code), part 2 FAIL (C2-AL, C2-AM, C2-AN) (source: reviews/S-018/_critic-checks.md on orch/P-005-S018-locked).
-- The Chief of Staff settles C2-AL unless you say otherwise: both parts compare a project by its repository name, as the spec's "<repo>" and part 1 already do.
+- The Chief of Staff settles C2-AL unless you say otherwise: both parts compare a project by its repository name, as the spec's "<repo>" and part 1 already do (source: specs/S-018.md, J1 line 266; tests/acceptance/S-018/s018-ac1-8-event-record.test.mjs:51-54 on item/P-005)
 - With no build: 395 tests; 22 pass, 371 fail, all "does not exist yet", 2 skipped (source: the Chief of Staff's run at d23036c1).
-- Earlier ruling: decisions/questions/P-005-s018-checks-stop.md.
+- The owner's earlier ruling on the checks (source: decisions/questions/P-005-s018-checks-stop.md)

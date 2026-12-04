@@ -40,6 +40,7 @@
 | L-0058 | Go live (Launch-1) on the owner's approval of the deploy, and pass the fix to the desk's own running (Launch-5), with the Chief of Staff's … | 2026-11-23 | never |
 | L-0060 | AGENTS.md §5 gains "Owner commits": whenever a session asks the owner to commit a file, it gives a link to GitHub's new-file page, or its … | 2026-11-29 | never |
 | L-0062 | Adopted from the model at its main (3.9.0). The model's tool changes since e116197 (S-040 and S-042) are applied onto the desk's governance/checks copies with … | 2026-12-01 | never |
+| L-0070 | The owner approves direction and critical decisions, not every action: scope and direction, a frozen spec's meaning and its freeze, milestone acceptance and the phase … | 2026-12-04 | never |
 
 ## Kills
 None.

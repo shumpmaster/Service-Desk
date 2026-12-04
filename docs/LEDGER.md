@@ -815,3 +815,17 @@ options_considered: Wait, keeping the proxy line on the owner's own answers and 
 decided_by: owner ("Take 3.9 now (Recommended)", 2026-12-01, asked in session session_01QBwHGMfdSfBcgWxEqp5vaC; recorded in decisions/questions/P-005-model-3.9.md)
 proposed_by: chief-of-staff
 reversibility: irreversible
+
+## L-0070 — The owner rules on direction and critical decisions only; the timeline's pace levers 2 to 6 are adopted
+date: 2026-12-04
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: unasked, after the Chief of Staff's list of six ways to move the timeline faster (session session_01QBwHGL5kDnagwPsJbcZjoK). Numbered past item/P-005's L-0069 (L-0069 there; main's last was L-0062).
+decision: The owner approves direction and critical decisions, not every action: scope and direction, a frozen spec's meaning and its freeze, milestone acceptance and the phase gates, spend, credentials and new services, anything irreversible, stop cards, and the owner verdicts CI requires. Adopted: four of the Builder's five contradictions take the proposed defaults in the superseding spec, the phone alerts put to the owner; the session-lines fix by the model's route; small faults at round two or later confirmed by runs, not another round; standing leave to push reviewed work to item/P-005 and open records pull requests; pieces no contradiction touches may be built before the Build gate, counting against its ceiling. Not adopted: a smaller first build ("I want to build the full thing").
+licenses_next: The Chief of Staff acts without asking on everything outside the listed decisions, and reports it in the closing message and handoff.
+options_considered: A smaller first version of the timeline (lever 1), declined.
+decided_by: owner ("I want all of them but 1. I want to build the full thing, but I am fine with everything else you said." and "I want to approve on direction and critical decisions but not on every single action.", 2026-12-04, in session session_01QBwHGL5kDnagwPsJbcZjoK; recorded in decisions/questions/P-005-pace.md)
+proposed_by: chief-of-staff
+reversibility: reversible

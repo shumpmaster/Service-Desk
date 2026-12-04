@@ -16,7 +16,7 @@ OPTIONS:
   B. Build it as the frozen spec says (in-clear logs). Brings: a simpler job whose record anyone, the desk included, can read back. Asks of you: step names from your private projects appear in a public repository's run logs. Can't be undone once a log is published and copied.
   C. Keep today's alert job as it is (as-is). Brings: no alert work in this build. Costs: grouped notices, one project, one urgency; M8's "each single thing reaches your phone" is not met as written and would be narrowed.
 RECOMMENDATION: A. It delivers what you asked for without publishing your private projects' work. Sure: high. Would change it: moving the alert job to a private repository, where clear logs would be safe.
-RISK CLASS: R3   REVERSIBILITY: A and C reversible; B irreversible once a log is public   BLAST RADIUS: the alert job (src/notify), your phone, and what the desk's public logs show
+RISK CLASS: R3   REVERSIBILITY: costly (A and C can be undone; B cannot once a log is public)   BLAST RADIUS: the alert job (src/notify), your phone, and what the desk's public logs show
 DEFAULT: none (asked in the session)   TIMEOUT: none
 
 ## Context

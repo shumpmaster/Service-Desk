@@ -1,0 +1,6 @@
+Decision: fix, then a focused check of the census
+Recorded: the owner's own answer (the owner answered in the session by the question tool, verbatim: "Fix, then a focused check (Recommended)"; the Chief of Staff wrote it down)
+
+Asked in session session_01QBwHGKkV6dkCqU6DEjHngF on 2026-12-02, after the census of record forms failed its fourth review (reviews/S-018/census.md, ff4d7e09 on orch/P-005-S018), the one more revision allowed in decisions/P-005/census-round3.md having been used. Not filed first as a question file: asked in the session as a working choice, disclosed here and in the handoff. Put as: "The census failed its fourth review, after the one more revision you allowed. What's left is one blocking problem in one file. In your operating-model project, a single review file sums up three specs' review rounds on one line each (\"FAIL rounds 1 to 4, PASS round 5\"), and the census counts the whole file as one passed review. That would hide 8 failures. There are also seven small tidying points. Each review has found a narrower gap: 7 blocking problems, then 2, 2, and now 1. How should I go on?" Options: "Fix, then a focused check (Recommended)"; "Another full revision"; "Stop card now"; "Carry it into the spec".
+
+"Fix, then a focused check (Recommended)"

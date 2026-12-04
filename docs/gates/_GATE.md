@@ -27,7 +27,7 @@
 *Every commitment the ruling carries: value targets, tier, spend ceiling, dates; at the Build gate, the frozen criteria; at the Launch gate, the go-live and the graduation.*
 
 ## Nothing needed in Build
-*Build gate only, and only when you propose passing Build with nothing needed; delete this section otherwise. Each line cites its records; section 1 asks the owner to pass Build on this record, which only the owner rules, in the owner's own words. Not counted in the 350 words.*
+*Build gate only, and only when you propose passing Build with nothing needed; delete this section otherwise. Each line cites its records; section 1 asks the owner to pass Build on this record, which only the owner rules, in the owner's own words, in a record the owner commits with line 2 empty. Not counted in the 350 words.*
 
 ### What was checked
 *Each frozen criterion, and the work or record that already meets it.*

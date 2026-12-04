@@ -30,7 +30,8 @@ once: its head sha H, its title and its description. Everything is then judged a
       (b) closing: questions/<name>.md deleted and decisions/questions/<name>.md added, where the question
           on D holds one `REVERSIBILITY:` label, on its `RISK CLASS:` line, reading `reversible`
           (governance_checks.reversibility and reversibility_labels), the answer's first line
-          begins `Ruling:` and does not end `(defaulted)`, its second line matches record_checks' PROXY_RE,
+          begins `Ruling:` and does not end `(defaulted)`, its second line matches record_checks' PROXY_RE
+          or RECORDED_RE (model S-042),
           its first column-0 `Milestone:` line after line 1 holds the question's value exactly, and its
           name neither ends `-notes.md` nor holds `-critic`;
       (c) session lines: sessions/chief-of-staff/<session id>.jsonl added, or lines added to its end (read
@@ -209,8 +210,9 @@ def closing_problem(name, question, answer):
         return "its first line does not begin `Ruling:`"
     if first.endswith("(defaulted)"):
         return "a defaulted ruling, which waits for the owner"
-    if len(lines) < 2 or not rc.PROXY_RE.match(lines[1]):
-        return "its second line is not `Proxy: done at the owner's request` with the owner's words"
+    if len(lines) < 2 or not (rc.PROXY_RE.match(lines[1]) or rc.RECORDED_RE.match(lines[1])):
+        return "its second line is not `Proxy: done at the owner's request` with the owner's words, " \
+               "or `Recorded: the owner's own answer` and the owner's words"
     want, got = _value(gc.question_milestone(question)), _value(_answer_milestone(answer))
     if want is None:
         return "its question has no `Milestone:` line"

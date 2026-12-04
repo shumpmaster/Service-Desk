@@ -16,13 +16,15 @@ branch's checkout) and fails closed on a record it cannot parse, naming the file
   decisions  (record-decisions; D-011, D-066) every decisions/<item>/<gate>-<card>.md added or
              changed in REF..HEAD (a merge counts only for what differs from all its parents) is
              authored by a person in the surface map's humans block, or by `chief-of-staff` with a
-             second line `Proxy: done at the owner's request` and at least one more word; a proxy on
-             a gate.word ROUTING.toml's [proxy] refused list names fails. Its first line is
-             `Decision: <word>`. model S-025: each decisions/questions/<P-id>-user-profile-<n>.md
-             added or changed is checked the same way, with line 1 `Decision: approve` and line 2
-             empty or the Proxy: line. Other files under decisions/ are left to surface_guard. Known
-             limit: a git author name can be forged by anyone holding a push credential; the proxy's
-             words are checked for presence, not truth.
+             second line `Proxy: done at the owner's request` (a decision done by proxy) or
+             `Recorded: the owner's own answer` (the owner's own answer, written down; model S-042)
+             and at least one more word; a proxy or recorded answer on a gate.word ROUTING.toml's
+             [proxy] refused list names fails. Its first line is `Decision: <word>`. model S-025:
+             each decisions/questions/<P-id>-user-profile-<n>.md added or changed is checked the same
+             way, with line 1 `Decision: approve` and line 2 empty, the Proxy: line or the Recorded:
+             line. Other files under decisions/ are left to surface_guard. Known limit: a git author
+             name can be forged by anyone holding a push credential; the owner's words after either
+             line are checked for presence, not truth.
   merges     (record-merges; D-067) each commit on HEAD's first-parent line in REF..HEAD with an
              `Item:` trailer has two parents, its tree is the merge of them, its second parent is its
              `Item-Tip:` commit or a gate merge whose first parent is that commit, and, read from its
@@ -81,6 +83,8 @@ DECISION_PATH_RE = re.compile(r"decisions/([PQE]-[0-9]+)/([a-z]+(?:-[a-z]+)*)-([
 # model S-025: the owner's approval of the target-user profile, a ruling record outside any card.
 PROFILE_APPROVAL_RE = re.compile(r"decisions/questions/P-[0-9]{3,}-user-profile-[1-9][0-9]*\.md")
 PROXY_RE = re.compile(r"Proxy: done at the owner's request[ \t]+\S")
+# model S-042 AC1: the owner's own answer, written down by the Chief of Staff; a word must follow.
+RECORDED_RE = re.compile(r"Recorded: the owner's own answer[ \t,:]+[^\s,:]")
 ITEM_TIP_RE = re.compile(r"^Item-Tip: ([0-9a-f]{40})[ \t]*$", re.M)
 SHA_RE = re.compile(r"[0-9a-f]{40}")
 HASH_RE = re.compile(r"[0-9a-f]{64}")
@@ -468,15 +472,27 @@ def check_decisions(root, base):
                                  % (path, c.short, c.author_name, c.author_email)))
                 continue
             second = lines[1].rstrip("\r") if len(lines) > 1 else ""
-            if not PROXY_RE.match(second):
+            form = line2_form(second)
+            if form is None:
                 findings.append(("record-decisions", "%s line 2 (commit %s): chief-of-staff's answer needs "
                                                      "`Proxy: done at the owner's request` and at least one word "
-                                                     "more (D-066)" % (path, c.short)))
+                                                     "more, or `Recorded: the owner's own answer` and the owner's "
+                                                     "words (D-066, model S-042)" % (path, c.short)))
             elif "%s.%s" % (gate, word) in refused:
-                findings.append(("record-decisions", "%s (commit %s): a proxy is refused on %s.%s (ROUTING.toml "
-                                                     "[proxy] refused, D-066)" % (path, c.short, gate, word)))
+                findings.append(("record-decisions", "%s (commit %s): a proxy or recorded answer (a `%s:` line) is "
+                                                     "refused on %s.%s (ROUTING.toml [proxy] refused, D-066)"
+                                 % (path, c.short, form, gate, word)))
     notes.append("NOTE: %d owner answer version(s) in %s..HEAD checked" % (seen, base))
     return findings, notes
+
+
+def line2_form(second):
+    """model S-042 AC1: `Proxy` or `Recorded` when a chief-of-staff record's line 2 is that form, else None."""
+    if PROXY_RE.match(second):
+        return "Proxy"
+    if RECORDED_RE.match(second):
+        return "Recorded"
+    return None
 
 
 def profile_approval_problems(path, text, c, humans):
@@ -487,9 +503,10 @@ def profile_approval_problems(path, text, c, humans):
     if lines[0].rstrip("\r") != "Decision: approve":
         out.append(("record-decisions", "%s line 1 (commit %s): a profile approval starts `Decision: approve` "
                                         "(model S-025)" % (path, c.short)))
-    if second.strip() and not PROXY_RE.match(second):
+    if second.strip() and line2_form(second) is None:
         out.append(("record-decisions", "%s line 2 (commit %s): neither empty nor `Proxy: done at the owner's "
-                                        "request` with the owner's words (model S-025, D-066)" % (path, c.short)))
+                                        "request` with the owner's words, or `Recorded: the owner's own answer` "
+                                        "and the owner's words (model S-025, D-066, model S-042)" % (path, c.short)))
     agent = c.agent_id()
     if agent is None and c.author_email.lower() in humans:
         return out
@@ -497,10 +514,11 @@ def profile_approval_problems(path, text, c, humans):
         out.append(("record-decisions", "%s (commit %s): written by %s <%s>, neither a person in the humans block "
                                         "nor chief-of-staff (D-011, model S-025)"
                     % (path, c.short, c.author_name, c.author_email)))
-    elif not PROXY_RE.match(second):
+    elif line2_form(second) is None:
         out.append(("record-decisions", "%s line 2 (commit %s): chief-of-staff's record of the owner's approval "
-                                        "needs `Proxy: done at the owner's request` and the owner's words "
-                                        "(model S-025, D-066)" % (path, c.short)))
+                                        "needs `Proxy: done at the owner's request` and the owner's words, "
+                                        "or `Recorded: the owner's own answer` and the owner's words "
+                                        "(model S-025, D-066, model S-042)" % (path, c.short)))
     return out
 
 
@@ -765,7 +783,7 @@ def main(argv=None):
             raise g.UsageError("root directory %r does not exist" % root)
         if args.cmd == "decisions":
             f, n = check_decisions(root, args.base)
-            ok = "every owner answer in the range is a person's or a proxy with its words"
+            ok = "every owner answer in the range is a person's, or recorded or done by proxy with the owner's words"
         elif args.cmd == "merges":
             f, n = check_merges(root, args.base, args.branch)
             ok = "every merge and Orchestrator commit on the first-parent line holds"

@@ -1,0 +1,25 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-11-14T23:03:43Z"
+ },
+ "title": "Desk Element Library",
+ "namespace": "DeskElements",
+ "libraries": [],
+ "sections": {},
+ "groups": [],
+ "assetGroups": {},
+ "blobs": {},
+ "docs": {
+  "readme": "project/README.md",
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Claude",
+  "at": "2026-11-29T21:00:00Z",
+  "via": "Claude Code",
+  "note": "The outside review before the freeze, v56 (decisions/questions/P-005-freeze.md): no search (HomeHeader, TopCapsule, TopButton, SearchField, DeskHome); the open gate an uncounted example and answered rows plain first (PriorityList, NeedsTab, AskSheets, GateOpen, GateRow); the four states told truly (ProjectStates, BellSheet); the new count from the bell (NewMark); the card map's words (Glossary, PlainTitle, BranchToggle); Can't be undone on the card (DecodedCard); the map cleared (MapCard, MapFilter, BranchMap, MilestoneSelect). Library version 71."
+ }
+}

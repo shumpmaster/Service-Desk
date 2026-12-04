@@ -1,0 +1,31 @@
+/* ================= round 9, answer 7: what your answer yields (yl.css). Options over v50.
+   Dressed by v50's own row (.pr-why), sheet (.kn-sheet .opts .opt) and wait sheet (.pp-wl). Colour: ink and grey on the ground,
+   the one blue for the recommended word only. No new shapes. ================= */
+.pr-why.yl-why { display: block; }
+.pr-why.yl-why span, .pr-why.yl-why li, .pp-wl .yl-why span { white-space: normal; }
+.yl-y { display: block; font: 400 14px/19px var(--font-ui); color: var(--ink-2); white-space: normal; }
+.yl-y b { font-weight: 600; color: var(--ink); }
+.pr-why .yl-h, .pp-wl .yl-h { display: block; margin-top: 3px; font: 400 12px/16px var(--font-ui); color: var(--ink-3); white-space: normal; }
+.pr-why .yl-h .pw-ex { margin-left: 2px; }
+/* B: each choice with its outcome */
+.yl-ch { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.pr-why .yl-ch { margin-top: 2px; }
+.yl-ch li { font: 400 13px/18px var(--font-ui); color: var(--ink-2); white-space: normal; }
+.yl-ch li b { font-weight: 600; color: var(--ink); margin-right: 5px; }
+.yl-ch li .yl-o::before { content: '— '; color: var(--ink-3); }
+.yl-ch li .yl-rec { font: 600 11px/1 var(--font-ui); color: var(--you-t); letter-spacing: .02em; margin-right: 5px; }
+.yl-ch li .yl-rec + .yl-o::before { content: ''; }
+.yl-ch li .yl-rec::after { content: ' ·'; color: var(--ink-3); font-weight: 400; }
+.gr-prrow .yl-ch { padding: 0 2px; }
+/* C: the bigger picture, two labelled lines */
+.yl-bp { display: flex; flex-direction: column; gap: 4px; white-space: normal; }
+.yl-l { display: block; font: 400 13px/18px var(--font-ui); color: var(--ink-2); }
+.yl-l .k { display: block; font: 600 11px/15px var(--font-ui); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
+.yl-l:first-child { color: var(--ink); }
+.yl-sbp .yl-bp { margin: 0 0 4px; padding: 10px 12px; border-radius: 14px; background: rgba(120,120,128,.08); gap: 8px; }
+.yl-sbp .yl-l { font-size: 14px; line-height: 20px; }
+/* sheets: the choice's words, as v50's */
+.kn-sheet .opt .yl-opt { display: block; }
+.gr-gsheet .opt .yl-opt { display: block; }
+.pp-wl .s.yl-why { display: block; }
+.pp-wl .yl-y { font-size: 13px; line-height: 18px; }

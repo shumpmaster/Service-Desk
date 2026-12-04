@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-03: 55 active rulings and 0 kills, from 58 ledger entries.
+As of 2026-12-04: 65 active rulings and 0 kills, from 68 ledger entries.
 
 ## Active rulings
 
@@ -9,10 +9,10 @@ As of 2026-12-03: 55 active rulings and 0 kills, from 58 ledger entries.
 | L-0054 | S-010 superseded | 2026-11-14 | never |
 | L-0056 | S-011 superseded | 2026-11-15 | never |
 | L-0057 | S-012 superseded | 2026-11-18 | never |
-| L-0062 | S-013 superseded | 2026-11-30 | never |
 | L-0064 | S-015 superseded | 2026-11-30 | never |
 | L-0065 | S-016 superseded | 2026-12-01 | never |
 | L-0066 | S-017 superseded | 2026-12-02 | never |
+| L-0068 | S-013 superseded | 2026-11-30 | never |
 
 ### P-001 (specs/S-001.md)
 | ID | Decision | Since | Expires |
@@ -37,6 +37,12 @@ As of 2026-12-03: 55 active rulings and 0 kills, from 58 ledger entries.
 | L-0034 | Exempt 712c951f164f5b5344106acb9f2ec237afb94436 (governance/SURFACES.md exempt block). It changes only experiments/EXP-008-widget-refresh-documents.md, in the Definer's own lane, carries no Spec: trailer on purpose, and passed surface_guard diff before … | 2026-11-07 | never |
 | L-0035 | Exempt cd98e5f08cdfce990360dd0b3cc5958ccb3bc6ca (governance/SURFACES.md exempt block). It changes only experiments/EXP-008-widget-refresh-documents.md, in the Definer's own lane, carries no Spec: trailer on purpose, and passed surface_guard diff before … | 2026-11-07 | never |
 | L-0036 | Exempt 9328cfc05dcd76898f9869693386c52f99dc0521 (governance/SURFACES.md exempt block). It changes only experiments/EXP-008-widget-refresh-documents.md, in the Definer's own lane, carries no Spec: trailer on purpose, and passed surface_guard diff before … | 2026-11-07 | never |
+
+### P-005
+| ID | Decision | Since | Expires |
+| --- | --- | --- | --- |
+| L-0059 | Exempt the 190 commits and the removal below (governance/SURFACES.md exempt block, each line citing this entry; one entry covers all of them, since they share … | 2026-11-29 | never |
+| L-0061 | The sort stands as drafted (25 model, 10 desk, 9 both; 39 distinct), with the four recommendations: the card in plain words (T21 with T13, … | 2026-11-29 | never |
 
 ### project
 | ID | Decision | Since | Expires |
@@ -71,8 +77,16 @@ As of 2026-12-03: 55 active rulings and 0 kills, from 58 ledger entries.
 | L-0048 | governance/standards/sources.md gains one rule: for what a published specification itself requires, one quoted passage of that specification is enough; where its pages state the requirement … | 2026-11-12 | never |
 | L-0049 | From now until the timeline work (P-005) reaches its first design mockup, or the owner ends it, the Chief of Staff acts as the owner's … | 2026-11-12 | never |
 | L-0050 | governance/standards/sources.md gains four lines: a vendor's changelog on its own site counts as one of its documentation pages for how its product behaves; where a … | 2026-11-12 | never |
+| L-0051 | The card fix is built outside the pipeline, in working sessions, by the plan as written; the departures below end with the build's launch records … | 2026-11-13 | never |
+| L-0052 | Adopted from the model at 8ed88f7. governance/checks/orchestrator.py is copied byte for byte. governance/checks/orchestrator_git.py takes only the model's S-038 change (b55addc to 8ed88f7), applied onto the … | 2026-11-14 | never |
+| L-0053 | governance/PACKS.toml `[roles.critic]` may_read gains experiments/{item}-*.md, and it gains include_feedback = ["reviews/{spec}/plan.md"]; must_read and must_not_see are unchanged. Measured with `session_runner.py pack` for P-005's define-to-plan-review entry: 1,167 … | 2026-11-14 | never |
+| L-0055 | governance/PACKS.toml `[roles.definer]` may_read gains experiments/{item}-*.md and decisions/questions/{item}-*.md; must_read, must_not_see and include_feedback are unchanged. Measured with `session_runner.py pack` for P-005's plan-fail entry (S-011) on the source … | 2026-11-14 | never |
+| L-0058 | Go live (Launch-1) on the owner's approval of the deploy, and pass the fix to the desk's own running (Launch-5), with the Chief of Staff's … | 2026-11-23 | never |
+| L-0060 | AGENTS.md §5 gains "Owner commits": whenever a session asks the owner to commit a file, it gives a link to GitHub's new-file page, or its … | 2026-11-29 | never |
+| L-0062 | Adopted from the model at its main (3.9.0). The model's tool changes since e116197 (S-040 and S-042) are applied onto the desk's governance/checks copies with … | 2026-12-01 | never |
 | L-0063 | This entry widens S-015's areas, for the commits of build/builder/P-005-E2, to the one result file the check flags, and the branch merges as it is. … | 2026-11-30 | never |
 | L-0067 | S-018 is frozen at draft 5 (frozen_at: 2026-12-03; the Definer's c9357591), changing no criterion. Before the freezing commit, the repository's freeze checks were cleared with … | 2026-12-03 | never |
+| L-0069 | origin/main (27eb371f) is merged into item/P-005 with a merge commit. The ledger is main's, byte for byte, followed by the item branch's own entries in … | 2026-12-04 | never |
 
 ## Kills
 None.

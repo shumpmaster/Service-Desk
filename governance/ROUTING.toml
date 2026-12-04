@@ -385,7 +385,7 @@ round = "*"
 action = "card failure"
 
 # Owner gates: who answers, and the valid words by item kind (S-012 AC5).
-# "closes" words and "launch approve" refuse a Proxy: line (D-066).
+# 'closes' words and 'launch approve' refuse a Proxy: or Recorded: line (D-066)
 
 [gates.dor]
 answered_by = "owner"

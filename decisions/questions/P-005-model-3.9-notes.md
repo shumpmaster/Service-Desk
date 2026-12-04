@@ -1,0 +1,3 @@
+# Chief of Staff's notes — P-005, the desk takes model 3.9
+
+**A figure put to the owner was wrong.** The question as put in the session said "Against the model's full test suite, 2,043 of 2,046 tests pass". The suite's log reads "Ran 2046 tests … FAILED (failures=3, skipped=4)": 2,039 passed, 3 failed, 4 skipped. The filed question's Context and ledger L-0062 state it correctly; the chat question counted the four skipped tests as passes. The three failures were described correctly (all pin the desk's own harness-check brief, LL-047). Found by the Reviewer on #490 (reviews/490/_reviewer-round1.md); told to the owner in the session's closing message, with the offer to put the question again.

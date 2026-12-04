@@ -1,0 +1,21 @@
+# Brief: a fresh Critic reviews S-018 draft 1, plan review round 1 (P-005)
+
+*Written by the Chief of Staff (session_01QBwHGHq66eAqwctpxeN1mK), 2 December 2026, for a fresh Critic (.claude/agents/critic.md). Read-only. Return your verdict file's text for the Orchestrator to record verbatim at reviews/S-018/plan.md, then the six-part contract (AGENTS.md §2). Open with a plain-English paragraph for the owner. Never write a verdict marker in the middle of a line; keep exactly one column-0 `Verdict:` line, followed by an `Outcome:` line.*
+
+## What you review
+specs/S-018.md in /home/user/wt-orch-S018 (draft 1; the commit is named in the dispatch message), against the frozen design (docs/design/ on main in /home/user/Service-Desk: the card map and its Coverage table, docs/design/cards/README.md, from line 99; mockup v56; the Desk Element Library), the census it is written from (specs/S-018-census.md, revision 6, in the same worktree), and the owner's rulings (decisions/P-005/ and decisions/questions/ on main). S-018 supersedes S-017 by the owner's answer to stop card 9, "criteria-wrong (Recommended)", with the scope answer "Each project's own ways (Recommended)" (decisions/P-005/stop-9.md): the desk reads each connected project's own record forms. **This is S-018's plan review round 1.** A third failed round stops the spec.
+
+## How to review: the full row pass across every project
+1. **Every row, every project.** For each of the card map's 98 rows, take the forms that bear on it in each of the four projects (Service-Desk, Model-Lab, Personal-Org-Operating-Model, portfolio; the census's "Row by row" is a guide, not proof), and check S-018 reads each form's events into the row as the design draws it, or names it "not shown" with a reason from the design, a ruling or an open question. Check against the files themselves at each repository's origin/main (`git -C <repo> ls-tree -r --name-only origin/main`), and what item/P-005 adds (`git -C /home/user/Service-Desk diff --name-status 6aa6ef9e origin/item/P-005`). Count at origin/main; a search over both the worktree and main double-counts.
+2. **Every census form has a line.** Check S-018's "The census, form by form" holds a line for each census form id, and that each line's rule truly reads that form's files (test it on files), or that "not shown" is justified. Check the acceptance criterion that fails on a form with no line would fail as stated.
+3. **The census's own gaps.** The census was reviewed five times; it is a guide. Search each repository yourself for every way a verdict, round, ruling, gate, stop, research request and log line is written, and check each is a census form that S-018 places. A record the design draws that S-018 drops or misdraws is blocking, wherever the census stands.
+4. **The floor from S-017 round 3** (reviews/S-017/plan.md in the worktree; Triage, triage/P-005-S-017-round3.md on main): AF, AG's name part, AH and AK must be fixed. Check each.
+5. **Rounds.** Rounds read by each file's structure; a recorder's copy not counted twice; several things reviewed in one file each given its verdict; the LL-68 sentence and briefs' outcome lines read or routed; summary rounds routed to open question 26 and not read until the owner answers.
+6. **"Open for S-018" items 1 to 21.** Each settled by a cited line of the design or a ruling, or routed to an open question; none settled by a choice the spec makes for the owner.
+7. **Open questions 22 to 26: readiness.** For each, say whether the owner could answer it from its text alone: choices stated, each choice's effect in counts, no other file needed. Give a readiness line per question.
+8. **Must-nots.** No choice for the owner, no recommendations, no change to the frozen design's rows or words, no reading of free prose to decide who acted.
+
+A finding is blocking if S-018 as written would misdraw or drop an event the design shows, in any project, or contradicts a ruling. Otherwise non-blocking. Name each finding with a letter pair from GA onward, with file and line, the route (the Definer, or the Chief of Staff for a question), and the fix.
+
+## Do not read
+docs/reports/, any -notes.md file, any brief other than this one, and the Definer's return.

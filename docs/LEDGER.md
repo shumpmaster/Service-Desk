@@ -689,6 +689,133 @@ decided_by: owner ("A: file all three (Recommended)", 2026-11-12, asked in sessi
 proposed_by: chief-of-staff
 reversibility: irreversible
 
+## L-0051 — The card fix is built outside the pipeline by the approved plan, from a new spec S-009, with the plan's departures for this build only
+date: 2026-11-13
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: The pipeline's attempt at the card fix (P-003, milestone M4) failed its spec's plan review three times, the owner chose to build it outside the pipeline (decisions/questions/P-003-baseline-runner.md, "C") and closed the item with `re-scope` (decisions/P-003/stop-16.md). The Chief of Staff planned the build (docs/handoff/2026-11-13-P-003-outside-build-plan.md) and asked whether it may be built that way (questions/P-003-outside-build-plan.md, #411).
+decision: The card fix is built outside the pipeline, in working sessions, by the plan as written; the departures below end with the build's launch records (the plan's step 18). It is built from a new spec, S-009, whose lineage names S-008 at 23c31dd2 on item/P-003; S-007 and S-008 are superseded by it. Each departure the plan lists under "Where this differs from the pipeline" is allowed for this build only: the Chief of Staff's session commits as `orchestrator` for the ledger, the improvement register and every record under reviews/ for S-009 and its pull request, including the baseline record it makes itself by running today's code; it merges builder branches into its push branch with merge commits (the merges to main stay the owner's); the Reviewer reads today's code to inform the spec (step 2), confirms the adapter before any build (step 7), re-runs today's code and checks commit order at stage 5 (step 11), and is given the V6 count record at stage 6 (step 15); the Definer is dispatched on this approval, and its brief adds S-008 and S-008's plan review from item/P-003, and the step-2 reading; the Critic's plan-review brief adds the same three records; the Builder's first dispatch hands back with no passing check record, its second dispatch's brief adds the record and its note, and its step-15 brief adds the V6 count record; the Build gate is the owner's criteria question, with no gate case or gate Critic, and the Launch gate's case sits inside its question, neither being a card in queue/. Nothing else changes: the Check author's pack and duties, every must-not-see list, the surface guard, the required reviews, the owner's merges to main, and the plan's stop rules.
+licenses_next: The plan's session 1: the Reviewer's reading of today's code, the Definer's S-009 on build/definer/S-009 and the Critic's plan reviews, then the criteria question. No change under src/ or tests/ before the owner approves S-009's criteria.
+options_considered: B, build from the pipeline's last spec left as a draft, as the desk was (L-0003), with no locked checks and no record of today's desk; C, not now.
+decided_by: owner ("A: approve as written (Recommended)", 2026-11-13, asked in session session_01QBwHGJGmgrBkfU9PjLST43; recorded in decisions/questions/P-003-outside-build-plan.md)
+proposed_by: chief-of-staff
+reversibility: irreversible
+
+## L-0052 — The desk takes the operating model's spec-number fix (3.7.3) before any new spec number is drawn
+date: 2026-11-14
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: The Orchestrator gave P-005 a spec number another spec already held, because it counted only the specs a status file names (decisions/questions/P-005-spec-id-clash.md). The operating model fixed the rule in S-038, merged as 3.7.3 (Personal-Org-Operating-Model #58). Take it into the desk now, before the timeline's and the card fix's next specs draw numbers? Filed first as questions/P-005-model-3.7.3.md (#443).
+decision: Adopted from the model at 8ed88f7. governance/checks/orchestrator.py is copied byte for byte. governance/checks/orchestrator_git.py takes only the model's S-038 change (b55addc to 8ed88f7), applied onto the desk's copy with no conflict, keeping its own ledger-composition lines (decisions/questions/P-003-build-blocked.md). OPERATING_MODEL_VERSION reads 3.7.3. No workflow file changes. With both copies, the model's S-038 and loop tests pass (70 tests).
+licenses_next: The next new spec number on the desk is drawn by the new rule: P-005's spec after stop card 4, and the card fix's notices spec.
+options_considered: Wait for a full model sync, checking every new spec number by hand until then.
+decided_by: owner ("Take 3.7.3 now (Recommended)", 2026-11-14, asked in session session_01QBwHGKbJwQiq23S3G2JJet; recorded in decisions/questions/P-005-model-3.7.3.md)
+proposed_by: chief-of-staff
+reversibility: irreversible
+
+## L-0053 — The plan reviewer may read the item's experiment registrations and gets its own earlier plan review
+date: 2026-11-14
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: S-010 failed three plan reviews and reached stop card 4; Triage traced the main cause to the Critic's pack, which never held experiments/P-005-E1.md, -E2.md or reviews/S-010/plan.md, so the Critic failed the criteria resting on them as unverifiable (triage/P-005.md on item/P-005). Approve a fix? Filed first as questions/P-005-critic-pack.md (#443).
+decision: governance/PACKS.toml `[roles.critic]` may_read gains experiments/{item}-*.md, and it gains include_feedback = ["reviews/{spec}/plan.md"]; must_read and must_not_see are unchanged. Measured with `session_runner.py pack` for P-005's define-to-plan-review entry: 1,167 files before, 1,170 after, the three added being experiments/P-005-E1.md, experiments/P-005-E2.md and reviews/S-010/plan.md.
+licenses_next: The plan review of P-005's next spec sees the experiments it cites and its earlier review. The same gap in the operating model's template is logged there (Personal-Org-Operating-Model docs/LESSONS.md, LL-054).
+options_considered: No fix, so the next plan review fails the same way.
+decided_by: owner ("Fix the pack (Recommended)", 2026-11-14, asked in session session_01QBwHGKbJwQiq23S3G2JJet; recorded in decisions/questions/P-005-critic-pack.md)
+proposed_by: chief-of-staff
+reversibility: irreversible
+
+## L-0055 — The Definer may read the item's experiment registrations and the owner's answers filed under the item's name
+date: 2026-11-14
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: S-011's second plan review failed in part because the registrations experiments/P-005-E1.md and -E2.md still name the superseded S-010, and only the Definer may change them, but its pack held neither; and the owner's answers on a spec's open questions, filed under decisions/questions/, never reach the Definer outside a stop card (reviews/S-011/plan.md and specs/S-011.md, open question 3, on item/P-005). Approve a fix? Filed first as questions/P-005-definer-pack.md (#446).
+decision: governance/PACKS.toml `[roles.definer]` may_read gains experiments/{item}-*.md and decisions/questions/{item}-*.md; must_read, must_not_see and include_feedback are unchanged. Measured with `session_runner.py pack` for P-005's plan-fail entry (S-011) on the source tree built from main at 4ae7d08 and item/P-005 at a8e9274: 224 files before, 240 after, the 16 added being experiments/P-005-E1.md, -E2.md and the 14 records decisions/questions/P-005-*.md then on main; once merged, this ruling's three answer records add three more (17).
+licenses_next: The Definer's third round on S-011 can re-point the two registrations to S-011 and write in the owner's answers on AC17's widths and M8's reading (decisions/questions/P-005-s011-widths.md, P-005-s011-m8-reading.md). The same gap in the operating model's template is to be raised there.
+options_considered: No fix, so the registrations keep naming S-010, the answers reach the Definer only through a stop card, and the third round very likely fails into stop card 5.
+decided_by: owner ("Fix the pack (Recommended)", 2026-11-14, asked in session session_01QBwHGL7cLBqyQ4o1BxNuyh; recorded in decisions/questions/P-005-definer-pack.md)
+proposed_by: chief-of-staff
+reversibility: irreversible
+
+## L-0058 — The card fix goes live and passes to the desk's own running, by the owner's Launch gate ruling
+date: 2026-11-23
+type: ruling
+supersedes: []
+amends: [S-009]
+scope: project
+expires: never
+asked: The card fix (P-003, M4) was built outside the pipeline by the approved plan (L-0051), from S-009 and S-014, accepted on the preview (decisions/questions/P-003-preview-acceptance.md), and its handover package passed the stage-6 launch review (reviews/S-009/reviewer.md). Its Launch gate asked whether it goes live and passes to the desk's own running (questions/P-003-launch-gate.md, filed in #470, with its case and the gate Critic's view inside it; the Critic's three reads in reviews/P-003/).
+decision: Go live (Launch-1) on the owner's approval of the deploy, and pass the fix to the desk's own running (Launch-5), with the Chief of Staff's weekly V6 count from the week it goes live. The risks are carried as the case gives them: the desk notes it knows no target V6 and ignores the V6 lines (launch review N1); the count's watched code and count.mjs are fixed before the first weekly count (N3, N5). This entry also notes the build review's N1 (reviews/S-009/_reviewer-build.md, reviewer-4): S-014 narrows S-001's frozen wording for decision cards on a failed read (S-001 AC89 (a) state 5 and AC91 (c)), and formally supersedes only S-009; S-014 extends S-001 through its lineage, so the two do not conflict. The departures L-0051 allowed end with these launch records, as L-0051 says.
+licenses_next: The live deploy of main on the owner's approval (L-0004); the lessons for the operating model in its repository (Launch-5); the weekly V6 count in intake/value-checks.jsonl from launch to 2026-12-31, and the review card after it (docs/projects/P-003.md section 6).
+options_considered: B, proceed and file the design reviewer's two optional points as later work; C, hold and rewrite the case; D, kill, keeping the fix on the preview only and rolling it back there.
+decided_by: owner ("Yes A", 2026-11-23, asked in session session_01QBwHGLJhqD3tRfLqA4zdvm; recorded in decisions/questions/P-003-launch-gate.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0059 — The design sessions' 190 commits of the owner's round records are exempt from the range checks, and the design line joins main
+date: 2026-11-29
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: The design sessions' work for the timeline (mockups v1 to v55, the Desk Element Library's source, the card map, the owner's round records 3 to 9) sat on claude/service-desk-timeline-p005-ixhgbo, split from main at db65bf8 on 2026-11-17, and the owner asked for it and the building line to be combined (decisions/questions/P-005-combine-design.md, answer 1). `surface_guard.py diff --range db65bf8..` failed the design line on 190 commits: each wrote decisions/questions/P-005-design-round-3.md to -9.md, the Chief of Staff's surface, under the identity `orchestrator`, because the design handoffs (docs/handoff/2026-11-2*-chief-of-staff-p005-*.md) said to commit that way; one of them, c51e8b5, also added hd.png at the root, which no surface owns. Rename the authors (rewriting the branch's history) or keep the history and exempt the commits? Asked in session, not filed first, as the record says.
+decision: Exempt the 190 commits and the removal below (governance/SURFACES.md exempt block, each line citing this entry; one entry covers all of them, since they share one cause and one ruling). This departs from two written rules, by the owner's ruling (B), which asked for one ruling accepting the misnaming: "Each needs its own ledger entry" (governance/SURFACES.md; docs/playbooks/software.md says the same: one entry here covers every exempt commit), and docs/playbooks/software.md's "Use this only for commits that predate the identity rules" (these commits postdate them; their identity was wrong by the design handoffs' instruction). Neither rule is changed; the next exemption keeps to them unless a ruling says otherwise. Before the exemption: "FAIL: 191 violation(s)" (190 commits, c51e8b5 with two), every one a decisions/questions/P-005-design-round-*.md path written as `orchestrator` or hd.png. No other path or identity failed. Also exempt, by the owner's answer 3 ("A"): 7efbca20c0bc7db715cf458678b1a91d9003480f, which removes hd.png (a round-4 phone screenshot nothing cites), since the removal touches the unowned path too. From now on the owner's round records are committed as `chief-of-staff`; the next handoff says so.
+licenses_next: The design line merges into main in one pull request; the Chief of Staff then drafts the workflows for the operating model's changes, the desk's changes and the design, for the owner to read before the desk's look is built (decisions/questions/P-005-combine-design.md).
+options_considered: A, rewrite those commits' author to chief-of-staff before merging, keeping their contents but giving the branch's 441 commits new ids and breaking the commit ids the design records cite.
+decided_by: owner ("Go with your recs, and yes", then "A" for the removal, 2026-11-29, asked in session session_01QBwHGLXS412hMNmKSFwwvb; recorded in decisions/questions/P-005-combine-design.md; merges this pull request)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0060 — Whenever a session asks the owner to commit a file, it gives a prefilled link
+date: 2026-11-29
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: PR #474 needed the owner's R3 verdict as reviews/474/owner.md, a file the owner commits. The owner, unasked: "Can you give me a prefilled commit link, and additionally ensure that is the default anytime a commit is needed?" (decisions/questions/owner-commit-links.md).
+decision: AGENTS.md §5 gains "Owner commits": whenever a session asks the owner to commit a file, it gives a link to GitHub's new-file page, or its edit page if the file exists, with the branch, path and contents filled in and the commit message to use beside it (GitHub's page does not fill the message: #474's verdict, 12c0c11, committed from such a link, kept GitHub's default "Create owner.md"); a verdict gets one link for each verdict (PASS and FAIL), each filling in the verdict line only, so the choice and any words stay the owner's; a file in the owner's own words is filled in with its fixed form only.
+licenses_next: Every later owner commit in this repository comes with such a link. The same rule is proposed for the operating model as version 3.7.5 (its L-0161), for the owner's merge there, by the owner's later word "I would like it to become an operating model default" (decisions/questions/owner-commit-links.md); until it merges, it is this repository's rule only.
+options_considered: none put; the owner gave the ruling unasked.
+decided_by: owner ("Can you give me a prefilled commit link, and additionally ensure that is the default anytime a commit is needed?", 2026-11-29, in session session_01QBwHGLXS412hMNmKSFwwvb; recorded in decisions/questions/owner-commit-links.md; merges this pull request)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0061 — The design is frozen at mockup v56 and library version 71 as the build's reference, and the record asks are sorted (M6)
+date: 2026-11-29
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: By the owner's ruling on the workflows plan (decisions/questions/P-005-workflows-plan.md), an outside review of the whole desk at v55 and the sort of the design's 44 record asks into model, desk or both came first, then the design frozen with only the review's blockers fixed. The Design reviewer's review (docs/design/audit-2026-11-29-v55-outside.md) found eight blockers, nine major and eleven minor findings; the sort (docs/design/requests/2026-11-29-sort.md) put four rulings; both were shown on a page with pictures (https://claude.ai/artifact/DS2Qb7kVP4dvJhwXntEedS). Asked in session, not filed first, as the two records say.
+decision: The sort stands as drafted (25 model, 10 desk, 9 both; 39 distinct), with the four recommendations: the card in plain words (T21 with T13, T23, T24) in version 3.8 batch 1, the handover flag at 85% of a session's context, the kinds of step in T28 that batch 1 does not cover shown "not recorded" for now (the owner's acceptance M6's done-when asks for), and when the owner last looked kept on the phone only (decisions/questions/P-005-sort.md). Mockup v56 (docs/design/mockups/build-v56/, https://claude.ai/artifact/AwNUG9jcAQkEGnAyuft58s) fixes B1 to B8 and majors 3 and 9 (the open gate an uncounted example; search taken out); library version 71 follows. v56 and library 71 are frozen as the build's reference and change only for blockers. The build uses the system font stack, which replaces P-001-redesign-type's typeface (its accent kept). Majors 1 (settled here), 2 and 4 to 8 and the eleven minor findings go into S-013's build notes (decisions/questions/P-005-freeze.md).
+licenses_next: S-013 rewritten to the frozen design and the sort, then to the Critic (the pipeline stays paused until then); the operating model's version 3.8 batch 1 and the sandbox-test fix, side by side; then the desk takes 3.8 and P-005 builds M7, then M8.
+options_considered: For the freeze: B, the open gate kept counted and search results drawn (a design round); C, v55 frozen as it was, the blockers as build notes. For the typeface: B, IBM Plex as ruled on 2026-10-19. For the rest: B, fixed in the design first.
+decided_by: owner ("I agree with your recommendations" on the sort; "All as reccomended" on the freeze, 2026-11-29, asked in session session_01QBwHGJBs25ZroWPVSoXVyx; recorded in decisions/questions/P-005-sort.md and P-005-freeze.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0062 — The desk takes the operating model's versions 3.7.4 to 3.9.0: the owner's own answers marked apart from decisions made for the owner, and batch 1's forms
+date: 2026-12-01
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: The desk ran 3.7.3 while the model reached 3.9.0. 3.9 (model S-042, Personal-Org-Operating-Model #69) marks an answer the owner gave, written down by the Chief of Staff, with `Recorded: the owner's own answer` apart from `Proxy:`, which the owner asked for; 3.8 adds batch 1's titles, outcomes, session lines and card blocks the timeline reads (model L-0164 to L-0166), and each project takes them by its own ledger entry. Take them now? Filed first as questions/P-005-model-3.9.md (#490).
+decision: Adopted from the model at its main (3.9.0). The model's tool changes since e116197 (S-040 and S-042) are applied onto the desk's governance/checks copies with no conflict: asks_merge.py, govlib.py, orchestrator.py and record_checks.py then match the model byte for byte; v3_checks.py and orchestrator_git.py keep only the desk's own additions (the ledger composition, decisions/questions/P-003-build-blocked.md; the check author's lane; the harness-check brief, LL-047). 3.9's wording goes into decisions/README.md, docs/gates/_GATE.md and governance/ROUTING.toml; 3.8's into questions/_TEMPLATE.md, docs/projects/_TEMPLATE.md and AGENTS.md (titles, outcomes and purposes). 3.7.4's and 3.7.5's rules were already the desk's (its handoffs; L-0060). OPERATING_MODEL_VERSION reads 3.9.0. With the desk's copies in the model at its main, its full suite ran 2046 tests: 3 failures, all pinning the model's harness-check brief, which the desk replaced on purpose (LL-047); 4 skipped.
+licenses_next: The Chief of Staff records the owner's answers with the `Recorded:` line; S-017's "Who decided" rule (b) applies from this entry; new records may carry batch 1's forms.
+options_considered: Wait, keeping the proxy line on the owner's own answers and leaving S-017's rule (b) unused.
+decided_by: owner ("Take 3.9 now (Recommended)", 2026-12-01, asked in session session_01QBwHGMfdSfBcgWxEqp5vaC; recorded in decisions/questions/P-005-model-3.9.md)
+proposed_by: chief-of-staff
+reversibility: irreversible
+
 ## L-0054 — S-010 superseded
 date: 2026-11-14
 type: ruling
@@ -713,7 +840,7 @@ amends: [S-012]
 decided_by: owner (decisions/P-005/stop-6.md)
 proposed_by: orchestrator
 
-## L-0062 — S-013 superseded
+## L-0068 — S-013 superseded
 date: 2026-11-30
 type: ruling
 supersedes: []
@@ -771,4 +898,18 @@ decision: S-018 is frozen at draft 5 (frozen_at: 2026-12-03; the Definer's c9357
 licenses_next: the Check author's locked checks for S-018, then the build of M6
 decided_by: owner ("Freeze it (Recommended)"; "Accept (Recommended)"; "All as drafted (Recommended)"; 3 December 2026, in session session_01QBwHGKTEFs33uZUc51nZ5x; decisions/questions/P-005-s018-freeze.md, in Service-Desk #497)
 proposed_by: orchestrator (session_01QBwHGKTEFs33uZUc51nZ5x; the session's model: claude-opus-5-5)
+reversibility: reversible
+
+## L-0069 — The main line joins item/P-005, its ledger first and the item's own entries after; the item's "S-013 superseded" moves from L-0062 to L-0068
+date: 2026-12-04
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: item/P-005 ran model 3.7.2 while main took 3.7.4 to 3.9.0 by its L-0062; S-018's stop rule starts building M7 and M8 only once 3.8's first batch is in force and taken by the desk's own ledger entry. Both lines used L-0062 for different entries. Filed first as questions/P-005-m6-build-needs.md (#501).
+decision: origin/main (27eb371f) is merged into item/P-005 with a merge commit. The ledger is main's, byte for byte, followed by the item branch's own entries in their order, the one whose id main already used, "S-013 superseded", renumbered L-0062 to L-0068 (compose_ledger, governance/checks/orchestrator_git.py, the rule of decisions/questions/P-003-build-blocked.md); the digest is rebuilt. This is a one-time exception to the append-only rule, on item/P-005 only: against item/P-005's previous tip the ledger check fails once, here; against main it passes. No record cites the item's old L-0062. S-018's 398 locked tests give the same results before and after (22 pass, 374 "does not exist yet").
+licenses_next: The Builder's reading of src/ for M7 and M8 (the owner's answer R); the Build gate. The main line numbers its next ledger entries past this one.
+options_considered: Hold the item branch on 3.7.2, which holds the build by the owner's own order.
+decided_by: owner ("Merge it in and push (Recommended)", 2026-12-04, asked in session session_01QBwHGL5kDnagwPsJbcZjoK; recorded in decisions/questions/P-005-m6-build-needs.md)
+proposed_by: chief-of-staff
 reversibility: reversible

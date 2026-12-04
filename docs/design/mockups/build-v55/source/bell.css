@@ -1,0 +1,72 @@
+
+/* ================= v55 (round 9, answer 20): the bell and More, option A of both (bell.css, from options-r9-bell/source/bl.css). Reuses v54's sheet (.kn-sheet),
+   record rows (.gr-recs, .gr-rrow), check lists (ul.ck) and switch (.br-sw); only what they lack is added here. ================= */
+/* an entry: plain words cut at two lines with a fade (P-001-glance-since), codes after in small grey */
+.bl-rows { list-style: none; margin: 0; padding: 0; border-radius: var(--r-inner, 12px); background: var(--fill, rgba(120,120,128,.08)); }
+.bl-rows li + li { border-top: var(--hair, 1px) solid var(--sep); }
+.bl-rows .gr-rrow { padding: 10px 12px; }
+.bl-rows .gr-rt b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font: 400 15px/20px var(--font-ui); color: var(--ink); }
+.bl-rows .gr-rt b.bl-cut { -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(to right, #000 50%, transparent 100%); mask-image: linear-gradient(#000, #000), linear-gradient(to right, #000 50%, transparent 100%);
+  -webkit-mask-size: 100% calc(100% - 20px), 100% 20px; mask-size: 100% calc(100% - 20px), 100% 20px; -webkit-mask-position: top, bottom; mask-position: top, bottom; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.bl-rows .gr-rt small { font: 400 12.5px/17px var(--font-ui); color: var(--text-2); }
+.bl-rows .gr-ri { color: var(--ink-3); }
+.bl-gh { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font: 600 13px/17px var(--font-ui); letter-spacing: .02em; color: var(--text-2); margin: 16px 0 6px; }
+.bl-gh b { font-weight: 600; color: var(--ink); font-size: 15px; letter-spacing: 0; }
+p.bl-since, .bl-since { font: 400 14px/20px var(--font-ui); color: var(--ink-2, var(--ink)); margin: 0 0 4px; }
+.bl-since .pw-ex { margin-left: 4px; }
+p.bl-quiet, .bl-quiet { font: 400 14px/20px var(--font-ui); color: var(--text-2); margin: 10px 0 0; }
+p.bl-not, .bl-not { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font: 400 14px/20px var(--font-ui); color: var(--text-2); margin: 8px 0 0; }
+.bl-link { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; min-height: 36px; font: 600 14px/18px var(--font-ui); color: var(--ink); }
+.bl-link svg { width: 12px; height: 12px; color: var(--ink-3); }
+.bl-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px; }
+.bl-main { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 18px; border-radius: 20px;
+  background: var(--lk-inkbtn, #1c1d21); color: var(--lk-inkbtn-t, #fff); font: 600 15px/20px var(--font-ui); }
+.bl-main:focus-visible, .bl-link:focus-visible, .bl-mrow:focus-visible, .bl-ask button:focus-visible { outline: 2px solid var(--blue-fill, #0a6cff); outline-offset: 2px; }
+.bl-done { margin-top: 12px; padding: 10px 12px; border-radius: var(--r-inner, 12px); background: var(--fill, rgba(120,120,128,.08)); font: 400 14px/20px var(--font-ui); color: var(--ink); }
+.bl-hit { border-radius: 12px; box-shadow: 0 0 0 2px var(--blue-fill, #0a6cff); background: var(--blue-wash, #eaf2fe) !important; transition: box-shadow .3s; }
+/* More: sections */
+.bl-m h3 { font: 600 13px/17px var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); margin: 22px 0 8px; }
+.bl-m h3:first-of-type { margin-top: 14px; }
+.bl-m p { font: 400 15px/21px var(--font-ui); color: var(--ink); margin: 0 0 6px; }
+.bl-m p.ex, .bl-m .bl-sm { font: 400 13px/18px var(--font-ui); color: var(--text-2); margin: 8px 0 0; }
+.bl-m ul.ck { list-style: none; margin: 0; padding: 0; border-radius: var(--r-inner, 12px); background: var(--fill, rgba(120,120,128,.08)); }
+.bl-m ul.ck li { display: flex; gap: 10px; align-items: flex-start; padding: 9px 12px; font: 400 15px/20px var(--font-ui); color: var(--ink); border-top: var(--hair, 1px) solid var(--sep); }
+.bl-m ul.ck li:first-child { border-top: 0; }
+.bl-m ul.ck li > span { min-width: 0; flex: 1; }
+.bl-m ul.ck li small { display: block; font: 400 13px/18px var(--font-ui); color: var(--text-2); overflow-wrap: anywhere; }
+.bl-m ul.ck li .v { flex: none; font: 600 15px/20px var(--font-ui); color: var(--ink); text-align: right; max-width: 48%; }
+.bl-m ul.ck li .v.nr { font-weight: 400; color: var(--text-2); }
+.bl-m ul.ck li .m { flex: none; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink-5); }
+.bl-m ul.ck li .m.yes { box-shadow: none; position: relative; }
+.bl-m ul.ck li .m.yes::after { content: ""; position: absolute; left: 5px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); }
+.bl-m ul.ck li .m.no { background: none; box-shadow: inset 0 0 0 1.5px var(--ink-5); position: relative; }
+.bl-m ul.ck li .m.no::after { content: ""; position: absolute; left: 4px; right: 4px; top: 8px; height: 1.5px; background: var(--ink-3); border-radius: 1px; }
+.bl-sw { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--r-inner, 12px); background: var(--fill, rgba(120,120,128,.08)); }
+.bl-sw .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.bl-sw .t b { font: 600 16px/21px var(--font-ui); color: var(--ink); }
+.bl-sw .t small { font: 400 13px/18px var(--font-ui); color: var(--text-2); }
+/* the phone's own permission ask, drawn as a step (an example) */
+.bl-ask { margin: 10px 0 2px; padding: 12px 0 0; border-radius: 14px; background: var(--ground); box-shadow: 0 0 0 1px var(--sep); text-align: center; overflow: hidden; }
+.bl-ask .cap { font: 600 11px/14px var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); margin: 0 12px 8px; }
+.bl-ask .cap .pw-ex { text-transform: none; letter-spacing: 0; }
+.bl-ask b { display: block; font: 600 16px/21px var(--font-ui); color: var(--ink); margin: 0 16px 4px; }
+.bl-ask p { font: 400 13px/18px var(--font-ui) !important; color: var(--ink) !important; margin: 0 16px 12px !important; }
+.bl-ask .btns { display: flex; border-top: var(--hair, 1px) solid var(--sep); }
+.bl-ask button { all: unset; box-sizing: border-box; cursor: pointer; flex: 1; min-height: 44px; display: grid; place-items: center; font: 400 16px/20px var(--font-ui); color: var(--blue-text, #0759bd); }
+.bl-ask button + button { border-left: var(--hair, 1px) solid var(--sep); font-weight: 600; }
+/* rows that open something (Words, Mockup only) */
+.bl-mlist { list-style: none; margin: 0; padding: 0; border-radius: var(--r-inner, 12px); background: var(--fill, rgba(120,120,128,.08)); }
+.bl-mlist li + li { border-top: var(--hair, 1px) solid var(--sep); }
+.bl-mrow { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 8px 12px; font: 400 16px/21px var(--font-ui); color: var(--ink); }
+.bl-mrow > svg { width: 22px; height: 22px; flex: none; color: var(--ink); }
+.bl-mrow .ck { margin-left: auto; color: var(--blue-text, #0759bd); display: inline-flex; }
+.bl-mrow .ck svg { width: 18px; height: 18px; }
+.bl-mrow .kn-chev, .bl-mrow > .chev { margin-left: auto; width: 14px; height: 14px; color: var(--ink-3); }
+.bl-m p.bl-mcap, p.bl-mcap { font: 400 13px/18px var(--font-ui); color: var(--text-2); margin: 12px 0 6px; }
+@media (prefers-reduced-motion: reduce) { .bl-hit { transition: none; } }
+
+/* the operating model's handover dot on home's strip (v55Om) */
+#view .sg-strip circle.ev.ho { fill: var(--ink-3, #6b6b70); }
+.bl-gh span b { font: inherit; color: inherit; letter-spacing: inherit; }
+/* the quiet list's strips (opened from home's "Nothing waits on you in …" row): their date labels were v45's ink-4 (3.0:1 in light); text-2 as the rows' own grey */
+#view .sg-strip .ax { fill: var(--text-2); }

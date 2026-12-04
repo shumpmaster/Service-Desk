@@ -3,12 +3,13 @@
 
 Usage:
   orchestrator.py step --root DIR --now RFC3339 --spec-dir DIR [--outcomes FILE] [--routing PATH]
-                       [--item-tips FILE] [--hold]
+                       [--item-tips FILE] [--spec-ids FILE] [--hold]
   orchestrator.py verify-log [--root DIR]
 
 A pure decision engine. It runs no sessions, touches no git branch and reads no
 work product's content (AC10: it parses only status files, request files,
 ROUTING.toml, the dispatch log, the outcomes file, status/processed.json, the
+--spec-ids file (a list of spec ids only; model S-038), the
 one decision record an item waits on (whole, up to 64 KiB; model S-024 AC4), and a
 spec's header up to its `status:` line; it may list file names and test paths). Two
 reads more (model S-023, model S-024): a later-work request's `ruling` record, only for
@@ -23,8 +24,10 @@ line. Whether a phase gate's case exists is a path test.
                  {item, session, role, record, result, verdict} (AC8), then the stall
                  rule (dispatched longer than the role's limit + the grace = timeout).
               3. decisions: decisions/<item>/<gate>-<card>.md for the card the item
-                 waits on (AC5): `Decision: <word>`, optional `Proxy: done at the
-                 owner's request ...`.
+                 waits on (AC5): `Decision: <word>`, then line 2 empty (a person's
+                 answer), `Recorded: the owner's own answer ...` (the owner's own
+                 answer, written down; model S-042) or `Proxy: done at the owner's
+                 request ...` (done by proxy), with the owner's words.
               4. routing: the first route of governance/ROUTING.toml (or --routing)
                  matching stage, state, role, verdict and round; every dispatch passes
                  the freeze pre-check (stages 4-6) and then the budget check.
@@ -41,6 +44,12 @@ line. Whether a phase gate's case exists is a path test.
               is refused with a fresh launch card (route `launch-pass`, or `gate-view` for an item whose
               card the gate Critic's view raised, model S-024), and `approve` or `proceed` on a card with
               no `Item-Tip:` is refused (the card stays open). The commit job stamps the tip.
+  --spec-ids  (model S-038) a JSON array of the spec ids already in use (the decide job's: every spec
+              file on the default branch and on every item branch). Each string matching `S-nnn` is
+              counted before any status file is read, so a new spec id is one past the highest of
+              these, the --spec-dir names and every status file's `spec` and `superseded`; any other
+              element is ignored. A file that cannot be read, is not JSON or is not an array is a
+              usage error; an empty array counts nothing.
   --hold      (model S-013 AC6) CI is not green on the default tip: requests, outcomes and the owner's
               decisions are applied and cards raised, but no session or check run is dispatched
               (an item a route would dispatch keeps its status) and the plan is empty.
@@ -146,6 +155,7 @@ RESUME_RE = re.compile(r"^(\d+)/([a-z-]+)$")
 RECORD_NAME_RE = re.compile(r"^([a-z]+(?:-[a-z]+)*)-(\d+)\.md$")
 DECISION_RE = re.compile(r"^Decision: ([A-Za-z-]+)[ \t]*$")
 PROXY_PREFIX = "Proxy: done at the owner's request"
+RECORDED_PREFIX = "Recorded: the owner's own answer"     # model S-042 AC2
 MONTH_FILE_RE = re.compile(r"^(\d{4}-\d{2})\.jsonl$")
 ROUND_RE = re.compile(r"^(\*|>=\d+|<\d+)$")
 
@@ -838,8 +848,8 @@ WORD_EFFECT = {
     ("dor", "kill"): "the project is closed (kill)",
     ("criteria", "proceed"): "the Build gate is passed: the Definer freezes the spec (stage 3, definer-freeze), as "
                              "`approve` does; with a line `Nothing needed: Build`, on a case holding \"Nothing needed "
-                             "in Build\", the frozen return then passes Build with nothing needed (a `Proxy:` line "
-                             "is refused with it)",
+                             "in Build\", the frozen return then passes Build with nothing needed (a `Proxy:` or "
+                             "`Recorded:` line is refused with it; line 2 stays empty)",
     ("criteria", "hold"): "not yet: nothing moves; the Chief of Staff updates the case under the next number, the "
                           "Critic reads it again, and a fresh card follows (needs a `Reason:` line)",
     ("criteria", "recycle"): "back into Design (`Into: Design`: the Definer, stage 3, same spec) or Discovery "
@@ -918,7 +928,8 @@ def card_text(routing, item, st, action, links, words, milestone=None, spec_path
         if old_words and w not in GATE_WORDS and (i == 0 or words[i - 1] in GATE_WORDS):
             out.append("Also accepted, as before:")
         effect = WORD_EFFECT.get((gate, w)) or WORD_EFFECT_ANY.get(w, "")
-        refused = " A `Proxy:` line is refused on this word." if "%s.%s" % (gate, w) in routing.proxy_refused else ""
+        refused = (" A `Proxy:` or `Recorded:` line is refused on this word."
+                   if "%s.%s" % (gate, w) in routing.proxy_refused else "")
         override = ""
         if user == "ran" and w in FORWARD_WORDS.get(gate, ()) and user_rejected(st):
             override = " After the representative's reject, add a line `User-Override: <your reason>`."
@@ -969,8 +980,9 @@ ITEM_TIP_RE = re.compile(r"^Item-Tip: ([0-9a-f]{40})[ \t]*$", re.M)
 
 
 class Step:
-    def __init__(self, root, now, spec_dir, outcomes, routing_path, item_tips=None, hold=False):
+    def __init__(self, root, now, spec_dir, outcomes, routing_path, item_tips=None, hold=False, spec_ids=None):
         self.root = root
+        self.spec_ids = spec_ids or []
         self.item_tips = item_tips
         self.hold = hold
         self.now = now
@@ -1171,6 +1183,9 @@ class Step:
 
     # -- phase 0: status files
     def load_statuses(self):
+        for sid in self.spec_ids:              # model S-038 AC1: before the status files
+            if isinstance(sid, str) and SPEC_ID_RE.fullmatch(sid):
+                self.note_spec(sid)
         for sid in self.spec_names():
             self.note_spec(sid)
         for name in self.listdir(STATUS_DIR):
@@ -1422,22 +1437,26 @@ class Step:
             self.anomaly(key, item, "%s: the first line is not `Decision: <word>`; the card stays open" % rel)
             return
         word = m.group(1)
-        proxy = False
+        proxy = recorded = False
+        form = None                     # model S-042: the line 2 form, `Proxy` or `Recorded`, if any
         line2 = second.strip()
         if line2:
-            if not line2.startswith(PROXY_PREFIX):
-                self.anomaly(key, item, "%s: the second line is neither empty nor `%s`; the card stays open"
-                             % (rel, PROXY_PREFIX))
+            if line2.startswith(PROXY_PREFIX):
+                proxy, form = True, "Proxy"
+            elif line2.startswith(RECORDED_PREFIX):
+                recorded, form = True, "Recorded"
+            else:
+                self.anomaly(key, item, "%s: the second line is neither empty nor `%s`, or `%s` and the owner's "
+                                        "words; the card stays open" % (rel, PROXY_PREFIX, RECORDED_PREFIX))
                 return
-            proxy = True
         words = valid_words(self.routing, st, gate)
         if word not in words:
             self.anomaly(key, item, "%s: `%s` is not a valid word for this %s card (valid: %s); the card stays open"
                          % (rel, word, gate, ", ".join(words) or "none"))
             return
-        if proxy and "%s.%s" % (gate, word) in self.routing.proxy_refused:
-            self.anomaly(key, item, "%s: a Proxy: line is refused on `%s` at the %s gate (D-066); the card "
-                                    "stays open" % (rel, word, gate))
+        if form and "%s.%s" % (gate, word) in self.routing.proxy_refused:
+            self.anomaly(key, item, "%s: a %s: line is refused on `%s` at the %s gate (D-066); the card "
+                                    "stays open" % (rel, form, word, gate))
             return
         into = None
         nn_lines = [r for r in later if r.startswith("Nothing needed: ")]
@@ -1453,9 +1472,9 @@ class Step:
                           "(model S-023)" % gate
             elif word != "proceed":
                 problem = "`Nothing needed:` goes only with `proceed`, not `%s` (model S-024)" % word
-            elif proxy:
-                problem = "`Nothing needed:` is the owner's own ruling and is refused under a Proxy: line " \
-                          "(model S-024)"
+            elif form:
+                problem = "`Nothing needed:` is the owner's own ruling and is refused under a %s: line " \
+                          "(model S-024)" % form
             elif len(nn_lines) != 1:
                 problem = "the record holds %d `Nothing needed:` lines; one is allowed (model S-024)" % len(nn_lines)
             elif named != "Build":
@@ -1489,6 +1508,8 @@ class Step:
         self.trigger[item] = "decision:%s" % rel
         fields = dict(trigger="decision", item=item, record=rel, gate=gate, card=st["card"], word=word,
                       proxy=proxy, result="%s/%d/%s" % (st2["state"], st2["stage"], st2["role"]))
+        if recorded:
+            fields["recorded"] = True   # model S-042 AC2: the owner's own answer, written down
         if word in self.routing.strikes:
             fields["strike"] = bool(self.routing.strikes[word])
         if into:
@@ -1719,7 +1740,16 @@ def cmd_step(args):
             raise UsageError("--item-tips: %s" % exc)
         if not isinstance(tips, dict):
             raise UsageError("--item-tips holds a JSON object {item: {tip, fresh}}")
-    return Step(root, now, args.spec_dir, args.outcomes, routing, tips, args.hold).run()
+    spec_ids = None
+    if args.spec_ids is not None:              # model S-038 AC2
+        try:
+            with open(args.spec_ids, encoding="utf-8") as fh:
+                spec_ids = json.load(fh)
+        except (OSError, ValueError, RecursionError) as exc:
+            raise UsageError("--spec-ids: %s" % exc)
+        if not isinstance(spec_ids, list):
+            raise UsageError("--spec-ids holds a JSON array of spec ids")
+    return Step(root, now, args.spec_dir, args.outcomes, routing, tips, args.hold, spec_ids).run()
 
 
 # --------------------------------------------------------------------------
@@ -1790,6 +1820,7 @@ def main(argv=None):
     p.add_argument("--outcomes")
     p.add_argument("--routing")
     p.add_argument("--item-tips")
+    p.add_argument("--spec-ids")
     p.add_argument("--hold", action="store_true")
     v = sub.add_parser("verify-log", allow_abbrev=False)
     v.add_argument("--root", default=".")

@@ -136,7 +136,7 @@ function readProject(p, options) {
   const cInfo = (c) => {
     const k = (c && c.commit) || {};
     const tr = trailers(k.message);
-    const name = first(k.author && k.author.name, c && c.author && c.author.login);
+    const name = first(k.author && k.author.name); // the git author name only, never GitHub's matched account
     return {
       sha: c.sha,
       name,
@@ -222,9 +222,9 @@ function readProject(p, options) {
     if (mergedBy) {
       who = roleOf(mergedBy); writer = writerOfRole(mergedBy);
     } else if (i && i.agent) {
-      // An agent's own merge commit: its author, marked reconstructed. `merged_by` and the author of a
-      // merge commit with no trailer are GitHub who fields, never `who`.
-      who = i.agent; reconstructed = true; supported = [commitUrl(sha)];
+      // An agent's own merge commit: its author, marked reconstructed, and the agent writes it (AC3).
+      // `merged_by` and the author of a merge commit with no trailer are GitHub who fields, never `who`.
+      who = i.agent; writer = writerOfRole(i.agent); reconstructed = true; supported = [commitUrl(sha)];
     }
     out.push(make({
       kind: 'merge', sourceId: sha, source: commitUrl(sha),
@@ -251,9 +251,7 @@ function readProject(p, options) {
     }
     let st; let word;
     if (pr.merged_at) { st = 'done'; word = 'Merged'; }
-    else if (pr.state === 'closed') { st = 'cancelled'; word = 'Closed'; }
-    else if (pr.draft) { st = 'running'; word = 'Draft'; }
-    else { st = 'queued'; word = 'Awaiting merge'; }
+    else { st = 'other'; word = first(pr.state, NR); } // open, draft or closed unmerged: outside J2's mapping (AC5), GitHub's own value
     const body = String(pr.body || '').replace(/\r\n?/g, '\n');
     const t11 = /^## Purpose[ \t]*$/m.test(body) && takenBy(slug, pr.created_at);
     out.push(make({
@@ -280,10 +278,10 @@ function readProject(p, options) {
     const lastAgent = cs.length ? cs[cs.length - 1] : null;
     const role = mine ? mine[1] : (lastAgent ? lastAgent.agent : null);
     const support = cs.filter((i) => !mine || i.agent === mine[1]).map((i) => commitUrl(i.sha));
-    const st = pr ? (pr.merged_at ? 'done' : pr.state === 'closed' ? 'cancelled' : 'running') : 'unknown';
+    const st = pr ? (pr.merged_at ? 'done' : pr.state === 'closed' ? 'other' : 'running') : 'unknown';
     out.push(make({
       kind: 'branch', sourceId: b.name, source: `${base}/tree/${b.name}`,
-      title: b.name, state: st, word: stateWord(st, st === 'cancelled' ? 'Closed' : undefined),
+      title: b.name, state: st, word: stateWord(st, st === 'other' ? first(pr && pr.state, NR) : undefined),
       who: role || NR, writer: role ? writerOfRole(role) : 'GitHub',
       reconstructed: Boolean(role), supported_by: role ? (support.length ? support : [`${base}/tree/${b.name}`]) : [],
       recorded_at: first(b.commit && b.commit.commit && b.commit.commit.committer && b.commit.commit.committer.date),
@@ -299,10 +297,10 @@ function readProject(p, options) {
     const hs = list(map(p.pull_commits)[pr.number]).map(cInfo).filter((i) => i.agent);
     const mine = /^build\/([^/]+)\//.exec(ref);
     const role = mine ? mine[1] : (hs.length ? hs[hs.length - 1].agent : null);
-    const st = pr.merged_at ? 'done' : pr.state === 'closed' ? 'cancelled' : 'running';
+    const st = pr.merged_at ? 'done' : pr.state === 'closed' ? 'other' : 'running';
     out.push(make({
       kind: 'branch', sourceId: ref, source: `${base}/tree/${ref}`,
-      title: ref, state: st, word: stateWord(st, st === 'cancelled' ? 'Closed' : undefined),
+      title: ref, state: st, word: stateWord(st, st === 'other' ? first(pr && pr.state, NR) : undefined),
       who: role || NR, writer: role ? writerOfRole(role) : 'GitHub',
       reconstructed: true, supported_by: [pullUrl(pr.number), ...hs.map((i) => commitUrl(i.sha))],
       recorded_at: pr.created_at,
@@ -375,7 +373,7 @@ function readProject(p, options) {
     out.push(make({
       kind: 'deploy', sourceId: `deployment-${d.id}`,
       source: /^https:\/\/github\.com\//.test(target || '') ? target : `${base}/deployments/${encodeURIComponent(d.environment || '')}`,
-      title: first(d.description, `Deployment to ${d.environment || 'an environment'}`),
+      title: first(d.description, NR),
       state: st.state, word: st.word,
       who: approver || via.who, writer: 'GitHub',
       reconstructed: approver ? false : via.reconstructed, supported_by: approver ? [] : via.supported_by,
@@ -394,7 +392,7 @@ function readProject(p, options) {
       const via = viaCommit(byPrefix(sha));
       const source = `${commitUrl(sha)}#status-${s.id}`;
       const m = /\/actions\/runs\/(\d+)/.exec(String(s.target_url || ''));
-      if (m) statusSources.push({ runId: m[1], source, at: s.created_at });
+      if (m) statusSources.push({ runId: m[1], source, at: s.created_at, sha });
       out.push(make({
         kind: 'check', sourceId: `status-${s.id}`, source,
         title: [s.context, s.description].filter(Boolean).join(': '),
@@ -415,10 +413,13 @@ function readProject(p, options) {
     if (!named.length) continue;
     have.add(m[1]);
     const at = named.map((x) => x.at).filter(Boolean).sort((a, b) => ms(a) - ms(b))[0];
+    // Who: the commit the status names (J1 'Who acted'), reconstructed; the run itself is gone.
+    const via = viaCommit(byPrefix(named[0].sha));
     out.push(make({
       kind: 'check', sourceId: m[1], source: `${base}/actions/runs/${m[1]}`,
-      title: `Workflow run ${m[1]}`, state: 'unknown', word: stateWord('unknown'),
-      who: NR, writer: NR, reconstructed: true, supported_by: named.map((x) => x.source),
+      title: NR, state: 'unknown', word: stateWord('unknown'),
+      who: via.who, writer: via.who === NR ? NR : 'GitHub', reconstructed: true,
+      supported_by: [...named.map((x) => x.source), ...via.supported_by], session: via.session,
       recorded_at: at, kept: 'no longer kept',
       links: named.map((x) => x.source),
     }));

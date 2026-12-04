@@ -73,7 +73,7 @@ test('J1 pull request: who is the agent its head commit names, marked reconstruc
   const head = commit('f'.repeat(40), 'builder', '2026-12-01T10:00:00Z', 'x\n\nAgent-Session: s1');
   const pull = { number: 3, title: 'T', state: 'open', draft: false, created_at: '2026-12-01T10:05:00Z', user: { login: 'owner1' }, head: { sha: head.sha, ref: 'feature' }, base: { ref: 'main' }, body: '' };
   const pr = one(read({ pulls: [pull], pull_commits: { 3: [head] } }), 'pull request', '/pull/3');
-  assert.deepEqual([pr.who, pr.writer, pr.reconstructed, pr.state, pr.state_word], ['builder', 'GitHub', true, 'queued', 'Awaiting merge']);
+  assert.deepEqual([pr.who, pr.writer, pr.reconstructed, pr.state, pr.state_word], ['builder', 'GitHub', true, 'other', 'open']);
   const none = one(read({ pulls: [{ ...pull, head: { sha: 'z', ref: 'feature' } }], pull_commits: {} }), 'pull request', '/pull/3');
   assert.equal(none.who, NR);
   assert.equal(none.reconstructed, false);
@@ -139,4 +139,47 @@ test('a read with nothing in it, or with fields missing, gives no event and no t
   assert.deepEqual(readGithubEvents({ projects: [] }), []);
   assert.deepEqual(readGithubEvents({}), []);
   assert.deepEqual(read({}), []);
+});
+
+test('AC3: a merge commit carrying an agent\'s Agent-Session trailer is written by that agent, never GitHub (S018-J1-merge-agent-commit\'s shape)', () => {
+  const sha = '6'.repeat(40);
+  const evs = read({
+    commits: [commit(sha, 'orchestrator', '2026-12-01T10:00:00Z', 'Merge pull request #7\n\nAgent-Session: session_X', 2)],
+    pulls: [{ number: 7, title: 'T', merged_at: '2026-12-01T10:00:00Z', merge_commit_sha: sha, merged_by: { login: 'owner1' }, user: { login: 'owner1' }, state: 'closed' }],
+  });
+  const m = one(evs, 'merge', sha);
+  assert.deepEqual([m.who, m.writer, m.reconstructed], ['orchestrator', 'the Orchestrator', true]);
+  const other = one(read({ commits: [commit(sha, 'builder', '2026-12-01T10:00:00Z', 'Merge\n\nAgent-Session: s1', 2)] }), 'merge', sha);
+  assert.equal(other.writer, 'agent builder');
+});
+
+test('AC5: a pull request that is open, draft or closed unmerged is outside J2 and shows other with GitHub\'s own value; merged stays Merged', () => {
+  const pr = (number, extra) => ({ number, title: `T${number}`, user: { login: 'o' }, head: { ref: `b${number}` }, base: { ref: 'main' }, created_at: '2026-12-01T10:00:00Z', ...extra });
+  const evs = read({ pulls: [pr(1, { state: 'open' }), pr(2, { state: 'open', draft: true }), pr(3, { state: 'closed', merged_at: null }), pr(4, { state: 'closed', merged_at: '2026-12-01T11:00:00Z' })] });
+  const got = (n) => one(evs, 'pull request', `/pull/${n}`);
+  assert.deepEqual([got(1).state, got(1).state_word], ['other', 'open']);
+  assert.deepEqual([got(2).state, got(2).state_word], ['other', 'open']);
+  assert.deepEqual([got(3).state, got(3).state_word], ['other', 'closed']);
+  assert.deepEqual([got(4).state, got(4).state_word], ['done', 'Merged']);
+  assert.deepEqual([one(evs, 'branch', 'b3').state, one(evs, 'branch', 'b3').state_word], ['other', 'closed']);
+  for (const e of evs) assert.ok(!['Awaiting merge', 'Draft', 'Closed', 'Cancelled'].includes(e.state_word), e.state_word);
+});
+
+test('J1 commit: who is the git author name; with none it is not recorded, never GitHub\'s matched account', () => {
+  const c = { sha: '8'.repeat(40), parents: [], author: { login: 'owner1' }, commit: { author: { date: '2026-12-01T10:00:00Z' }, committer: { date: '2026-12-01T10:00:00Z' }, message: 'x' } };
+  assert.equal(one(read({ commits: [c] }), 'commit', c.sha).who, NR);
+});
+
+test('AC7: a run GitHub no longer gives takes who from the commit its status names, reconstructed, with no made-up title; a deployment with no title shows not recorded', () => {
+  const sha = '9'.repeat(40);
+  const st = { id: 5, state: 'success', context: 'c', target_url: `https://github.com/${P}/actions/runs/321`, created_at: '2026-12-01T10:00:00Z' };
+  const evs = read({
+    commits: [commit(sha, 'builder', '2026-12-01T09:00:00Z', 'x\n\nAgent-Session: s1')],
+    statuses: { [sha]: [st] }, not_got: [{ key: `GET /repos/${P}/actions/runs/321`, status: 410 }],
+    deployments: [{ id: 3, environment: 'production', sha, created_at: '2026-12-01T10:00:00Z' }], deployment_statuses: { 3: [{ id: 1, state: 'success', created_at: '2026-12-01T10:01:00Z' }] },
+  });
+  const k = one(evs, 'check', 'runs/321');
+  assert.deepEqual([k.who, k.reconstructed, k.kept, k.title], ['builder', true, 'no longer kept', NR]);
+  assert.ok(k.supported_by.some((u) => u.includes(sha)));
+  assert.equal(one(evs, 'deploy', 'deployment-3').title, NR);
 });

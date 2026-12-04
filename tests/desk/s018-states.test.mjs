@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { STATES, STATE_TOKEN, stateToken, stateWord, runState, commitStatusState, deploymentState } from '../../src/lib/states.js';
+import { STATES, STATE_TOKEN, STATE_PARTS, stateToken, stateWord, runState, commitStatusState, deploymentState } from '../../src/lib/states.js';
 
 const tokens = JSON.parse(readFileSync(new URL('../../docs/design/library/tokens.json', import.meta.url), 'utf8')).color.tokens.map((t) => t.name);
 
@@ -63,4 +63,16 @@ test('J2 statuses: pending running, success passed, failure and error failed', (
   assert.equal(commitStatusState('error').state, 'failed');
   assert.equal(commitStatusState(undefined).state, 'unknown');
   assert.equal(commitStatusState('weird').state, 'other');
+});
+
+test('S-018 states: done and passed keep the green disc and a plain grey word; running and queued take the grey hourglass', () => {
+  for (const s of ['done', 'passed']) {
+    assert.equal(STATE_PARTS[s].mark, 'status-ok-mark');
+    assert.equal(STATE_PARTS[s].tag, 'text-2');
+    assert.equal(STATE_PARTS[s].tagBg, undefined);
+  }
+  for (const s of ['running', 'queued']) {
+    assert.equal(STATE_PARTS[s].mark, 'surface');
+    assert.equal(STATE_PARTS[s].markGlyph, 'text-2');
+  }
 });

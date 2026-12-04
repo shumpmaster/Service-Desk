@@ -24,11 +24,16 @@ export const STATE_TOKEN = Object.freeze({
 });
 
 // The tokens of a state's other parts, where the library has them (StatusMark's disc and text tag).
-// Grey states have only the text token.
+// Only the waiting and failed tags are tinted; done and passed keep the green disc and take their word
+// in `text-2` with no tag background, as StatusMark draws them. Work under way that waits on no one
+// (running, queued) takes StatusMark's grey hourglass, `text-2` on `surface`. Other grey states have only
+// the text token.
 export const STATE_PARTS = Object.freeze({
+  queued: { mark: 'surface', markGlyph: 'text-2', tag: 'text-2' },
+  running: { mark: 'surface', markGlyph: 'text-2', tag: 'text-2' },
   'waiting on you': { mark: 'status-wait-mark', tag: 'status-wait-tag', tagBg: 'status-wait-tag-bg' },
-  passed: { mark: 'status-ok-mark', tag: 'status-ok-tag', tagBg: 'status-ok-tag-bg' },
-  done: { mark: 'status-ok-mark', tag: 'status-ok-tag', tagBg: 'status-ok-tag-bg' },
+  passed: { mark: 'status-ok-mark', tag: 'text-2' },
+  done: { mark: 'status-ok-mark', tag: 'text-2' },
   failed: { mark: 'status-bad-mark', tag: 'status-bad-tag', tagBg: 'status-bad-tag-bg' },
 });
 

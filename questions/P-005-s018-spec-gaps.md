@@ -61,7 +61,7 @@ DEFAULT: none (asked in the session)   TIMEOUT: none
 ## Context
 - The tests' open points, with the reading each took (source: tests/acceptance/S-018/README.md, d2-README.md and d3-README.md, "Open points", on item/P-005).
 - C2-AQ, C1-U and C5-A were raised by the reviewer in rounds 3 to 5 (source: reviews/S-018/_critic-checks.md on item/P-005).
-- The checks pin "not recorded" for anything that is not one of the three titled forms (source: tests/acceptance/S-018/README.md, open point 17, on item/P-005).
+- The checks pin the empty mark for anything that is not one of the three titled forms (source: tests/acceptance/S-018/README.md, open point 17, on item/P-005).
 - Ruling A approved a daily copying job in all four repositories (source: decisions/questions/P-005-copying-job.md).
 - The lasting copies are used only once the owner approves the records change that writes them (source: specs/S-018.md, J8, on item/P-005).
 - The spec is frozen; a change of meaning needs a superseding spec (source: AGENTS.md §1).

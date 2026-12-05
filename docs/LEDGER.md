@@ -858,3 +858,17 @@ decided_by: owner ("Keep 35 days, count on log (Recommended)" and "Freeze once i
 proposed_by: chief-of-staff
 reversibility: reversible
 
+## L-0073 — S-019's weekly alert count moves to a spec of its own; S-019 frozen once it is taken out
+date: 2026-12-05
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: S-019's focused review of draft 5 (L-0072) failed it again on the weekly alert count: a late log could recount a week whose first records had expired, the count kept no lasting memory of weeks counted, and reading about 2,000 run records within the job's 10 minutes was in doubt (reviews/S-019/_plan-review-draft5-critic.md). How to go on, and how does the freeze follow? Filed first as questions/P-005-s019-count-stop.md (#507).
+decision: Re-scope: the weekly count that measures V8 (AC41's count, and what reads its totals) leaves S-019 for a spec of its own, designed around one running sealed record; the rulings on open question 29 and L-0072 carry to it, and V8 is unmeasured until it is built. The Definer writes S-019 draft 6, taking only the count out; the Chief of Staff confirms by the diff and the checks that it adds no criterion; S-019 is then frozen with no further question.
+licenses_next: S-019 draft 6 and its freeze; the Check author's tests for what S-019 changes; the weekly count's own spec, drafted by the Definer.
+options_considered: Try once more in S-019 with one running record and one age limit; re-specify; drop the timeline.
+decided_by: owner ("Count to its own spec (Recommended)" and "Freeze once it's out (Recommended)", 2026-12-05, asked in session session_01QBwHGMvQCRMb5u8iJENsG6; recorded in decisions/questions/P-005-s019-count-stop.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+

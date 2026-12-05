@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-05: 59 active rulings and 0 kills, from 62 ledger entries.
+As of 2026-12-05: 60 active rulings and 0 kills, from 63 ledger entries.
 
 ## Active rulings
 
@@ -77,6 +77,7 @@ As of 2026-12-05: 59 active rulings and 0 kills, from 62 ledger entries.
 | L-0071 | The plan stop rule's fourth option: the Definer fixes the three faults and writes the owner's answers into draft 4, and one focused confirmation review … | 2026-12-05 | never |
 | L-0072 | The alert job keeps its sealed record 35 days instead of 7, and AC41's count runs when the week's device log lands; the Definer writes … | 2026-12-05 | never |
 | L-0073 | Re-scope: the weekly count that measures V8 (AC41's count, and what reads its totals) leaves S-019 for a spec of its own, designed around one … | 2026-12-05 | never |
+| L-0074 | A fresh Critic reviews draft 6 (a7de3350); on a PASS its return is recorded as reviews/S-019/plan.md and S-019 is frozen at draft 6 with no … | 2026-12-05 | never |
 
 ## Kills
 None.

@@ -872,3 +872,17 @@ decided_by: owner ("Count to its own spec (Recommended)" and "Freeze once it's o
 proposed_by: chief-of-staff
 reversibility: reversible
 
+## L-0074 — S-019 freezes after one focused review of draft 6, since the freeze gate needs a reviewer's pass
+date: 2026-12-05
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: L-0073 froze S-019 once the weekly count was out, confirmed by the Chief of Staff's diff with no further review; the freeze gate (D-043, `v3_checks freeze`) refuses a freeze without reviews/S-019/plan.md holding a PASS, and every S-019 review failed (docs/reports/P-005-S-019-definer-freeze.md). How should it freeze? Filed as questions/P-005-s019-freeze-gate.md (#507), after it was put (a process fault, recorded there).
+decision: A fresh Critic reviews draft 6 (a7de3350); on a PASS its return is recorded as reviews/S-019/plan.md and S-019 is frozen at draft 6 with no question to the owner; a FAIL goes back to the owner. This replaces L-0073's "with no further review round"; the rest of L-0073 stands.
+licenses_next: the focused review of S-019 draft 6, then its freeze on a PASS
+options_considered: Hold the freeze for the owner.
+decided_by: owner ("One focused review, then freeze (Recommended)", 2026-12-05, asked in session session_01QBwHGMvQCRMb5u8iJENsG6; recorded in decisions/questions/P-005-s019-freeze-gate.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+

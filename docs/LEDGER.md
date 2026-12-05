@@ -844,3 +844,17 @@ decided_by: owner ("Fix, one focused review (Recommended)" and the answers in de
 proposed_by: chief-of-staff
 reversibility: reversible
 
+## L-0072 — S-019's weekly alert count: the sealed record kept 35 days, the count run when the week's device log lands; one more focused review, then the freeze
+date: 2026-12-05
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: S-019's one confirmation review (L-0071) failed draft 4 on one blocking finding: AC41's weekly count ran as soon as the week ended, before that week's device log could land, and the sealed record is kept 7 days (reviews/S-019/_plan-review-confirm-critic.md). How to go on, and does the freeze still follow a pass? Filed first as questions/P-005-s019-confirm-stop.md (#507).
+decision: The alert job keeps its sealed record 35 days instead of 7, and AC41's count runs when the week's device log lands; the Definer writes this as draft 5 and one more focused review checks only it. S-019 is frozen once that review passes, with no further question; a FAIL goes back to the owner. The confirmation review's note that its earlier round-3 check missed this clash (D-050) is recorded as a process fault in the Critic's checks.
+licenses_next: S-019 draft 5 and its one focused review; on a PASS, S-019's freeze and the Check author's tests for what S-019 changes.
+options_considered: Re-scope (the weekly count to a later spec); re-specify; drop the timeline.
+decided_by: owner ("Keep 35 days, count on log (Recommended)" and "Freeze once it passes (Recommended)", 2026-12-05, asked in session session_01QBwHGMvQCRMb5u8iJENsG6; recorded in decisions/questions/P-005-s019-confirm-stop.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+

@@ -81,3 +81,17 @@ The rounds rule (decisions/questions/P-005-pace.md, lever 4) applies:
 - A third failed round goes to the owner.
 
 Say for each finding whether it is small or of meaning. Name your findings R2-A, R2-B …
+
+## Round 3, focused, the last (added by the Chief of Staff, 5 December 2026)
+Round 2 passed every round 1 fix and both settlings. It failed on R2-A, a fault of meaning: AC20's state comparison compared drawn words, not J2's state value. It also found two small points, R2-B and R2-C. The Check author's commit 279a6fbb fixes all three, and your checkout is at it. The Chief of Staff confirmed R2-B and R2-C by the diff and the run, as the rounds rule allows for small faults. The run's log is /tmp/claude-0/s/792818640184/scratchpad/s019-checks-log-r3.txt (505 tests, the same counts as round 2).
+
+One fresh Critic checks **only R2-A**:
+- README.md:27's definition of `state`;
+- s019-j4-waiting.test.mjs:161-188.
+
+Check three things:
+- AC20's "the same states" is now held as J2's state value;
+- a correct build whose core row form prints no state word passes;
+- a build that gives a step a different J2 state on the core screen and the timeline fails.
+
+Raise no findings on other lines. This is the last round: a FAIL goes to the owner with a stop card, so for a blocking finding say plainly what a correct or a broken build would do.

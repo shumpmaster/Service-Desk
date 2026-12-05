@@ -1,0 +1,46 @@
+// The S-018 adapter (the locked checks' contract: tests/acceptance/S-018/README.md, "The adapter contract").
+//
+//   node tests/desk/S-018/adapter.mjs <case file> <output file>        (from the repository root)
+//
+// Reads the case file (UTF-8 JSON) and nothing else but the desk's own code in src/lib/; no network.
+// Writes { "case": <the case's id>, "result": { … } } and exits 0. Each case has a `kind`; the kinds
+// not built yet answer { "not_built": true, "kind": …, "reason": … }, so a check that needs them fails
+// with a plain message and never with a crash.
+//
+// Built: `read` (GitHub's own kinds only: src/lib/events.js; `sessions` is empty until the session
+// lines are read) and `colours` (J2: src/lib/states.js).
+
+import { readFileSync, writeFileSync } from 'node:fs';
+import { readGithubEvents } from '../../../src/lib/events.js';
+import { STATES, stateToken } from '../../../src/lib/states.js';
+
+// The sixteen kinds of the three parts' contract (part 1: read, colours; part 2: view; part 3: the rest).
+export const KINDS = ['read', 'colours', 'view', 'waiting-list', 'widget-list', 'alert-run', 'action-page', 'notice-open',
+  'action-lanes', 'decoded-card', 'wait-count', 'unseen-count', 'device-log', 'device-log-link', 'value-targets', 'hand-check'];
+
+export function run(caseData) {
+  switch (caseData.kind) {
+    case 'read':
+      return { events: readGithubEvents(caseData), sessions: [] };
+    case 'colours': {
+      const states = Array.isArray(caseData.states) ? caseData.states : STATES;
+      const colours = {};
+      for (const s of states) colours[s] = stateToken(s);
+      return { colours };
+    }
+    default:
+      return {
+        not_built: true,
+        kind: caseData.kind === undefined ? null : caseData.kind,
+        reason: KINDS.includes(caseData.kind)
+          ? `not built: the S-018 adapter does not answer the kind "${caseData.kind}" yet`
+          : `not built: "${caseData.kind}" is none of the sixteen kinds the checks' contract names`,
+      };
+  }
+}
+
+const [caseFile, outFile] = process.argv.slice(2);
+if (caseFile && outFile) {
+  const caseData = JSON.parse(readFileSync(caseFile, 'utf8'));
+  writeFileSync(outFile, JSON.stringify({ case: caseData.case, result: run(caseData) }, null, 2));
+}

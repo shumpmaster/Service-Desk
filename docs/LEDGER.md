@@ -928,3 +928,17 @@ options_considered: none
 decided_by: owner ("Once #70 is merged, take 3.10.0 into the desk and add part 30's two correction lines.", 2026-12-05, the start prompt of session session_01QBwHGLxL1Y4CMTUWrrEXuK)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0078 — S-019's draft 8 review failed on one rubric line outside the sweep: named as moving, the search widened to every locked file, one focused confirmation, then the freeze
+date: 2026-12-05
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: S-019's focused review of draft 8 (L-0076) found the sweep complete inside its scope but failed it on one locked check outside it: checks/S-018/review-rubric-d3.md:29 (D3-R12) still requires the operating notes to say how to run AC41's count, and the spec never names that file (reviews/S-019/_plan-review-draft8-critic.md). How to go on? Filed first as questions/P-005-s019-draft8-stop.md.
+decision: The Definer writes draft 9, naming D3-R12's AC41 part as moving with the weekly count and moving d3-README.md:27 with :41 and :80, after a search for every name of the count over tests/acceptance/S-018/ and checks/S-018/, adding nothing; a fresh Critic checks only that change and the wider search; on a PASS, recorded as reviews/S-019/plan.md, S-019 freezes at draft 9 with no question to the owner; a FAIL goes back to the owner.
+licenses_next: S-019 draft 9, its focused confirmation, and its freeze on a PASS; then the Check author's tests for what S-019 changes and the Build gate's case
+options_considered: Hold for now.
+decided_by: owner ("Name it, confirm, freeze (Recommended)", 2026-12-05, asked in session session_01QBwHGLxL1Y4CMTUWrrEXuK; recorded in decisions/questions/P-005-s019-draft8-stop.md)
+proposed_by: chief-of-staff
+reversibility: reversible

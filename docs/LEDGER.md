@@ -913,3 +913,17 @@ options_considered: Hold the item branch on 3.7.2, which holds the build by the 
 decided_by: owner ("Merge it in and push (Recommended)", 2026-12-04, asked in session session_01QBwHGL5kDnagwPsJbcZjoK; recorded in decisions/questions/P-005-m6-build-needs.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0079 — S-019 frozen
+date: 2026-12-05
+type: ruling
+supersedes: []
+spec: S-019
+scope: project
+expires: never
+asked: S-019 (the desk's timeline, M7 and M8, superseding S-018 for them) passed its focused confirmation at draft 9 (reviews/S-019/plan.md), after its plan reviews failed at rounds 1 to 3 and at the focused reviews of drafts 4 to 8 (their verdicts on main in reviews/S-019/), with the owner's answers to its open questions 28 to 37 written in and the weekly alert count moved to a spec of its own. Numbered past main's L-0078. Freeze it?
+decision: S-019 is frozen at draft 9 (frozen_at: 2026-12-05; the Definer's 5631ec2f, on draft 9's 502a278d with the plan review merged in before it), changing no criterion, as the owner's rulings say: L-0071 and L-0072 ("Freeze once it passes (Recommended)"), L-0074 to L-0076, and L-0078, "on a PASS, recorded as reviews/S-019/plan.md, S-019 freezes at draft 9 with no question to the owner". `v3_checks freeze` and `spec_check facts` pass; the confirmation's three notes are non-blocking and go to the Check author and the record. Next: the Check author writes only the locked checks S-019 changes, then the Build gate's case.
+licenses_next: the Check author's checks for what S-019 changes; the Build gate's case for P-005
+decided_by: owner ("Name it, confirm, freeze (Recommended)", 2026-12-05, asked in session session_01QBwHGLxL1Y4CMTUWrrEXuK; recorded in decisions/questions/P-005-s019-draft8-stop.md on the Chief of Staff's records branch; with L-0071 to L-0076)
+proposed_by: orchestrator (session_01QBwHGLxL1Y4CMTUWrrEXuK)
+reversibility: reversible

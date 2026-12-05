@@ -43,6 +43,7 @@
 | L-0063 | This entry widens S-015's areas, for the commits of build/builder/P-005-E2, to the one result file the check flags, and the branch merges as it is. … | 2026-11-30 | never |
 | L-0067 | S-018 is frozen at draft 5 (frozen_at: 2026-12-03; the Definer's c9357591), changing no criterion. Before the freezing commit, the repository's freeze checks were cleared with … | 2026-12-03 | never |
 | L-0069 | origin/main (27eb371f) is merged into item/P-005 with a merge commit. The ledger is main's, byte for byte, followed by the item branch's own entries in … | 2026-12-04 | never |
+| L-0079 | S-019 is frozen at draft 9 (frozen_at: 2026-12-05; the Definer's 5631ec2f, on draft 9's 502a278d with the plan review merged in before it), changing no … | 2026-12-05 | never |
 
 ## Kills
 None.

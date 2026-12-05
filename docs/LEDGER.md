@@ -900,3 +900,17 @@ decided_by: owner ("Move leftovers, review, freeze (Recommended)", 2026-12-05, a
 proposed_by: chief-of-staff
 reversibility: reversible
 
+## L-0076 — S-019's count leftovers swept by search in one pass, next session; one focused review, then the freeze
+date: 2026-12-05
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: S-019's focused review of draft 7 (L-0075) failed it on a kept test that imports the moved `unseen` (reviews/S-019/_plan-review-draft7-critic.md), the third review in a row to find a leftover of the count's removal. How to go on? Filed first as questions/P-005-s019-draft7-stop.md (#507).
+decision: Next session, the Definer finds every trace of the weekly count in specs/S-019.md and tests/acceptance/S-018/ by search, lists what the search found, and moves or notes each in draft 8, adding nothing; one focused review; on a PASS, recorded as reviews/S-019/plan.md, S-019 freezes at draft 8 with no question to the owner; a FAIL goes back to the owner.
+licenses_next: S-019 draft 8, its focused review, and its freeze on a PASS
+options_considered: Hold for now.
+decided_by: owner ("Full sweep next session (Recommended)", 2026-12-05, asked in session session_01QBwHGMvQCRMb5u8iJENsG6; recorded in decisions/questions/P-005-s019-draft7-stop.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+

@@ -19,3 +19,6 @@ Each check cites the spec line it holds; every join test is real-on-real with it
 
 ## Return (the six-part contract)
 changed (by file) · why · verified (the commands and outputs above, and each fake's failing line) · undone · needed outside your surface · open questions. Add a table: every item of the spec's section → its check file:line, or "moved", or "stands (S-018 file)". A contradiction or gap in the spec is an open point, never resolved by choice.
+
+## Added after the freeze (5 December 2026)
+S-019 froze at draft 9 (5631ec2f; item/P-005 at aeaf4bef; L-0079). Your branch starts there. The freeze's confirmation (reviews/S-019/plan.md) left three non-blocking notes; one is yours: d3-README.md:11's "eleven kinds" counts the `unseen-count` kind, which moves, so S-019's README says which kinds S-019's checks use. The spec's lines are draft 9's; cite them as they stand at the freeze.

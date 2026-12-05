@@ -914,3 +914,31 @@ decided_by: owner ("Full sweep next session (Recommended)", 2026-12-05, asked in
 proposed_by: chief-of-staff
 reversibility: reversible
 
+
+## L-0077 — The desk takes the operating model's version 3.10.0: a helper's lost end time put right by a correction line, and part 30's two lines corrected
+date: 2026-12-05
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: unasked; the owner's start prompt for session session_01QBwHGLxL1Y4CMTUWrrEXuK. The desk ran 3.9.0, and its session-lines check failed on every pull request on two helper lines of session_01QBwHGMumkGccqsZYqqubbL whose end times were lost to a restart. The model's 3.10.0 (S-043, Personal-Org-Operating-Model #70, merged 2026-12-05 with the owner's PASS) adds a `correction` line that puts a lost end right without editing the old line; each project takes it by its own ledger entry.
+decision: Adopted from the model at its main (0dcfbad). The model's change to tools/v3_checks.py in #70 is applied onto governance/checks/v3_checks.py with no conflict; the desk's own additions there are unchanged (the same 24 differing lines before and after). OPERATING_MODEL_VERSION reads 3.10.0. Two correction lines are added at the end of sessions/chief-of-staff/session_01QBwHGMumkGccqsZYqqubbL.jsonl, `by` session_01QBwHGLxL1Y4CMTUWrrEXuK: line 2 (tools-builder) ended 2026-11-30T23:50:07Z, the time of its last commits 761809f and 76e3bf5 in Personal-Org-Operating-Model, checked; line 8 (critic-triage) ended 2026-12-01T00:32:00Z, its start plus the about 4 minutes in triage/P-005-S-016-round3.md:3, checked. `v3_checks sessions --base origin/main` then passes on all 74 files. The desk's timeline reading the corrected time is P-005's (model S-043, out of scope); the desk skips a line form it does not know, with a note.
+licenses_next: Session-lines checks pass again, so records pull requests the asks-merge delegation can merge no longer wait for the owner on this finding; a later lost end time is put right the same way.
+options_considered: none
+decided_by: owner ("Once #70 is merged, take 3.10.0 into the desk and add part 30's two correction lines.", 2026-12-05, the start prompt of session session_01QBwHGLxL1Y4CMTUWrrEXuK)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0078 — S-019's draft 8 review failed on one rubric line outside the sweep: named as moving, the search widened to every locked file, one focused confirmation, then the freeze
+date: 2026-12-05
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: S-019's focused review of draft 8 (L-0076) found the sweep complete inside its scope but failed it on one locked check outside it: checks/S-018/review-rubric-d3.md:29 (D3-R12) still requires the operating notes to say how to run AC41's count, and the spec never names that file (reviews/S-019/_plan-review-draft8-critic.md). How to go on? Filed first as questions/P-005-s019-draft8-stop.md.
+decision: The Definer writes draft 9, naming D3-R12's AC41 part as moving with the weekly count and moving d3-README.md:27 with :41 and :80, after a search for every name of the count over tests/acceptance/S-018/ and checks/S-018/, adding nothing; a fresh Critic checks only that change and the wider search; on a PASS, recorded as reviews/S-019/plan.md, S-019 freezes at draft 9 with no question to the owner; a FAIL goes back to the owner.
+licenses_next: S-019 draft 9, its focused confirmation, and its freeze on a PASS; then the Check author's tests for what S-019 changes and the Build gate's case
+options_considered: Hold for now.
+decided_by: owner ("Name it, confirm, freeze (Recommended)", 2026-12-05, asked in session session_01QBwHGLxL1Y4CMTUWrrEXuK; recorded in decisions/questions/P-005-s019-draft8-stop.md)
+proposed_by: chief-of-staff
+reversibility: reversible

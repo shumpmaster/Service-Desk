@@ -50,7 +50,8 @@ export const SUPERSEDED = {
   'd3-j5-alerts.test.mjs': [{ at: 127, by: 's019-j5-alerts.test.mjs', spec: S(736) }],
   'd3-j6-actions.test.mjs': [{ at: 109, by: 's019-j6-actions.test.mjs', spec: S(724) }],
   'd3-j9-device-log.test.mjs': [110, 115, 120, 123].map((at) => ({ at, moved: true, spec: S(730) })),
-  'd3-ac38-limits.test.mjs': [{ at: 20, name: /kind unseen-count\b/, moved: true, spec: S(730) }],
+  // the test is made in a loop from :20 over KINDS; its `unseen-count` case is the cited data line :16
+  'd3-ac38-limits.test.mjs': [{ at: 20, name: /kind unseen-count\b/, moved: true, spec: S(730), via: [16] }],
   'd3-ac45-notes.test.mjs': [{ at: 32, by: 's019-d3-ac45-notes.test.mjs', spec: S(730) }],
   'd3-ac57-card.test.mjs': [25, 40].map((at) => ({ at, by: 's019-ac57-card.test.mjs', spec: S(733) })),
   'd3-ac57b-card.test.mjs': [{ at: 52, by: 's019-ac57-card.test.mjs', spec: S(733) }],

@@ -2,7 +2,7 @@
 // at aeaf4bef) before any work exists. Stdlib only. It supersedes, for S-019, the tests of
 // tests/acceptance/S-018/d3-ac45-notes.test.mjs that the spec's section "Locked checks whose meaning S-019 changes" changes
 // (specs/S-019.md:730): AC45's second test (:32-37) without :32-34's `unseen count` entry, which moves with AC41's count to the weekly count's own spec (L-0073): `['unseen count', 'ac41']` and its words in the title.
-// It is not address-only: s019-ledger.test.mjs allows exactly :33 and :34 to differ.
+// It is not address-only: s019-ledger.test.mjs allows exactly S-018's :32 (the test's title) and :34 (its list) to differ.
 // Below the marker line is S-018's file with only those tests kept, each address written out moved under `#/t/`
 // (and `#\/` in a pattern under `#\/t\/`), and its imports of S-018's standing helpers naming S-018's files;
 // nothing else differs (s019-ledger.test.mjs holds that). Its import of ./d2-lib.mjs or ./d3-lib.mjs is S-019's copy.

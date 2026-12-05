@@ -23,6 +23,9 @@ const NEW = loadCases19('ac57');
 const BATCH1 = ['idea', 'established', 'not_yet', 'sure', 'next', 'heading', 'outlook'];
 const PLAIN = ['idea', 'established', 'not_yet', 'next', 'heading', 'outlook'];
 const norm = (s) => (typeof s === 'string' ? s.trim().replace(/\s+/g, ' ') : s);
+// AC57 quotes the desk's words for the one line ("a held loop", ...) but fixes neither case nor a closing full stop
+// (specs/S-019.md:425): "A held loop." meets it. Compared without regard to case and to one trailing full stop.
+const kindWords = (s) => (typeof s === 'string' ? norm(s).toLowerCase().replace(/\.$/, '') : s);
 
 function open(data) {
   const base = clone(data.records_from19 ? case19('j4', data.records_from19) : caseByName('d3-j4', data.records_from));
@@ -53,7 +56,7 @@ for (const { file, data } of [...OLD, ...NEW.filter((x) => !x.data.overlay)]) {
       if (data.kind_of && keys.length) errs.push(`choices ${show(keys)}: the ${data.kind_of} card offers no choice, Open on GitHub its one action (AC57; J6)`);
     }
     if (data.kind_of) {
-      if (norm(p.kind_line) !== data.expect.kind_line) errs.push(`its one line on what it is reads ${show(p.kind_line)}, not the desk's words ${show(data.expect.kind_line)}`);
+      if (kindWords(p.kind_line) !== kindWords(data.expect.kind_line)) errs.push(`its one line on what it is reads ${show(p.kind_line)}, not the desk's words ${show(data.expect.kind_line)}`);
       if (show(card.actions) !== show(data.expect.actions)) errs.push(`its actions are ${show(card.actions)}, not Open on GitHub alone`);
     }
     assert.deepEqual(errs, [], `${file}:\n  ${errs.join('\n  ')}`);

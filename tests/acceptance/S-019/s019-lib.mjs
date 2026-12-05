@@ -94,7 +94,9 @@ export function ac62Reads(c) {
   base.pulls = src.pulls.filter((x) => x.number === n);
   for (const k of ['pull_events', 'pull_commits', 'reviews']) {
     const v = src[k];
-    if (Array.isArray(v)) base[k] = v.filter((x) => JSON.stringify(x).slice(0, 400).includes(String(n)));
+    // an array item is the pull request's only by its number field, matched exactly: `number` or `pull_number`, or
+    // the pull request its `pull_request_url` names (GitHub's review objects)
+    if (Array.isArray(v)) base[k] = v.filter((x) => x && (x.number === n || x.pull_number === n || (/\/pulls\/(\d+)$/.exec(String(x.pull_request_url || '')) || [])[1] === String(n)));
     else if (v && typeof v === 'object') base[k] = Object.fromEntries(Object.entries(v).filter(([kk]) => kk === String(n)));
   }
   const [from, to] = f.rename;

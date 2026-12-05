@@ -9,7 +9,8 @@
 //    under `#/t/` and nothing else, but for the lines the section names in it (:730, :732).
 // 3. Every line the section cites lies in a test s019-supersede.mjs supersedes or moves, or in a line it names as
 //    no test's, or (for the d2 files whose addresses come from d2-lib.mjs) in a test S-019's d2-lib.mjs changes.
-// 4. Every superseded or moved `at` is a real `test(` line of its S-018 file, and d3-ac41 is not run.
+// 4. Every superseded or moved test holds a cited line or reads one through `via`, so none is superseded without
+//    cause; every superseded or moved `at` is a real `test(` line of its S-018 file, and d3-ac41 is not run.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -87,7 +88,10 @@ test('ledger: each S-019 copy is its S-018 file with only the superseded tests k
     const ops = diff(want, back).map((o) => ({ ...o, at: wantNums[o.at - 1] ?? (wantNums[wantNums.length - 1] + 1) }));
     const last = wantNums[wantNums.length - 1];
     for (const s of strayOps(ops.filter((o) => !(o.op === 'del' && o.text === '' && o.at === last)), new Set(HAND[c.from] || []))) errs.push(`${c.file} (from ${c.from}): ${s}`);
-    for (const [i, l] of body.entries()) if (/#\/(?!t\/)/.test(l) && !/#\/['`]|'#\/'|`#\/`/.test(l)) errs.push(`${c.file}:${i + 1}: an address not under #/t/: ${l.trim().slice(0, 100)}`);
+    // Above the own-checks marker, only a comment line may name an address outside #/t/ (round 1's K1-C): a core
+    // address such as '#/' written in code there is an address the copy left unmoved. S-019's own checks below the
+    // marker are not S-018's text and are not held to this.
+    for (const [i, l] of body.entries()) if (/#\/(?!t\/)/.test(l) && !/^\s*\/\//.test(l)) errs.push(`${c.file}:${i + 1}: an address not under #/t/: ${l.trim().slice(0, 100)}`);
   }
   assert.deepEqual(errs, []);
 });
@@ -108,6 +112,24 @@ test('ledger: every line the section cites lies in a superseded or moved test, a
       // a d2 helper line outside any test that writes out no address of its own: its address is d2-lib.mjs's
       if (!sp && f.startsWith('d2-') && !/#\//.test(src.split('\n')[n - 1])) continue;
       errs.push(`${f}:${n} is cited by specs/S-019.md:717-744 but lies in no test S-019 supersedes or moves (${sp ? `the test at :${sp.start}` : 'no test'})`);
+    }
+  }
+  assert.deepEqual(errs, []);
+});
+
+// The other way (round 1's K1-C): no test is superseded or moved without cause. Each superseded or moved test's span
+// holds a line the section cites, or reads one through its `via` lines.
+test('ledger: every superseded or moved test holds a line the section cites, or reads one through `via`', () => {
+  const errs = [];
+  for (const [f, list] of Object.entries(SUPERSEDED)) {
+    const spans = testSpans(read18(f));
+    const cited = CITED[f] || [];
+    for (const x of list) {
+      const sp = spans.find((s) => s.start === x.at);
+      if (!sp) continue; // the next test reports it
+      const inside = cited.some((n) => n >= sp.start && n <= sp.end);
+      const via = (x.via || []).length > 0 && x.via.every((n) => cited.includes(n));
+      if (!inside && !via) errs.push(`${f}:${x.at} (the test at :${sp.start}-${sp.end}) is ${x.moved ? 'moved' : 'superseded'} but holds no line specs/S-019.md:717-744 cites, and reads none through \`via\``);
     }
   }
   assert.deepEqual(errs, []);

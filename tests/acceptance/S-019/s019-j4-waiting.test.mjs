@@ -112,8 +112,11 @@ test('J4/AC18: the three kinds take holds_up, order and rank by J4\'s rules; ran
     const again = waitingOf(JSON.parse(JSON.stringify(data)), { fresh: true });
     if (show(again.waiting) !== show(waiting)) errs.push(`${file}: a second run on the same records gave another list`);
   }
+  // Both entries must be there (round 1's K2-F): a list missing either fails here, not only in its own case's test.
   const miss = waitingOf(case19('j4', 'S019-J4-sd-missing-card')).waiting.find((e) => e.id === 'status:P-004');
   const card = waitingOf(case19('j4', 'S019-J4-sd-missing-card-found')).waiting.find((e) => e.id === 'P-004-dor-fail-1');
+  if (!miss) errs.push('S019-J4-sd-missing-card: no entry status:P-004, so a missing card\'s holds_up is compared with nothing');
+  if (!card) errs.push('S019-J4-sd-missing-card-found: no entry P-004-dor-fail-1, P-004\'s decision card, so a missing card\'s holds_up is compared with nothing');
   if (miss && card && !holdsUpEqual(miss.holds_up, card.holds_up)) errs.push(`status:P-004 holds up ${show(miss.holds_up)}, but P-004's decision card on the same records holds up ${show(card.holds_up)} (J4: "a merge card and a missing card hold up what a decision card of their item would")`);
   assert.deepEqual(errs, []);
 });
@@ -153,9 +156,10 @@ test('AC18/AC58: home\'s rows, Needs you\'s Waiting on you, the pills, the badge
 });
 
 // Supersedes d3-j4-waiting.test.mjs:149-172 (AC20; specs/S-019.md:418, :728): the core Waiting screen and the
-// timeline's screens take the one list; the core screens in J4's `order`, each row with J4's kind and name; and
+// timeline's screens take the one list; the core screens in J4's `order`, each row with J4's kind and name and the
+// state the timeline's row gives the same step; and
 // the comparison reached a deploy, a handover, a hold card, a merge card and a card that went missing.
-test('AC20: every core screen not yet replaced lists the same waiting steps as the timeline\'s screens, deploys, handovers, hold, merge and missing cards included, in the published order', () => {
+test('AC20: every core screen not yet replaced lists the same waiting steps, with the same states, as the timeline\'s screens, deploys, handovers, hold, merge and missing cards included, in the published order', () => {
   const errs = [];
   const held = new Set();
   for (const { file, data } of ALL) {
@@ -171,8 +175,14 @@ test('AC20: every core screen not yet replaced lists the same waiting steps as t
       for (const row of rows || []) {
         const e = r.waiting.find((x) => k(x) === k(row));
         if (e && (row.kind !== e.kind || row.name !== e.name)) errs.push(`${file}: core screen ${screen} draws ${e.id} as ${show([row.kind, row.name])}, not J4's ${show([e.kind, e.name])} (AC20, AC53: "the same on J4, on the core Waiting screen")`);
+        // AC20: "the same steps, states and count" (round 1's K2-G): each row's `state` is the one the timeline's row
+        // for the same step gives (README.md, S-019's additions to waiting-list).
+        const t = ((r.views && r.views.home) || []).find((x) => k(x) === k(row));
+        if (row.state === undefined || row.state === null || row.state === '') errs.push(`${file}: core screen ${screen}'s row for ${row.id} has no \`state\` (AC20: the same states)`);
+        else if (t && show(t.state) !== show(row.state)) errs.push(`${file}: core screen ${screen} gives ${row.id} the state ${show(row.state)}, the timeline's home ${show(t.state)} (AC20: the same states)`);
       }
     }
+    for (const row of (r.views && r.views.home) || []) if (row.state === undefined || row.state === null || row.state === '') errs.push(`${file}: the timeline's home row for ${row.id} has no \`state\` (AC20: the same states)`);
     const tl = (r.views && r.views.home) || [];
     if (tl.length !== r.waiting.length || (core.Waiting || []).length !== tl.length) errs.push(`${file}: the core Waiting screen lists ${(core.Waiting || []).length} and the timeline's home ${tl.length}, not the same count ${r.waiting.length} (AC20)`);
   }

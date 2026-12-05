@@ -15,14 +15,30 @@ const CLOSURE = new Set(JSON.parse(process.env.S019_AC63_CLOSURE || '[]'));
 const real = { appendFileSync: fs.appendFileSync };
 const write = (o) => { try { if (LOG) real.appendFileSync.call(fs, LOG, JSON.stringify(o) + '\n'); } catch { /* best effort */ } };
 
-// The file of the frame that called the patched function (frame 0 is this file's wrapper).
+// Whose read it is, from the stack (round 1's K2-H): with no limit on its frames, so a read made through Node's
+// internal frames keeps the frame of the file that made it. Walking out from the patched call (frame 0 is this
+// file's wrapper), Node's own frames (`node:…`) are passed over and the first file frame is the caller. A read whose
+// stack passes through Node's module loader (`node:internal/modules/`) before that frame is the loader's (a
+// `require()` or `import` of a file, which Node itself reads), not the code's, and is not counted.
+Error.stackTraceLimit = Infinity;
+function frameOf(l) {
+  const m = /\((.*)\)\s*$/.exec(l) || /^\s*at\s+(.*?)\s*$/.exec(l);
+  if (!m) return null;
+  const loc = m[1].replace(/:\d+:\d+$/, '').replace(/:\d+$/, '');
+  const line = Number((/:(\d+):\d+$/.exec(m[1]) || [])[1]);
+  if (loc.startsWith('node:')) return { node: loc };
+  if (loc.startsWith('file://')) return { file: fileURLToPath(loc), line };
+  if (loc.startsWith('/')) return { file: loc, line };
+  return null;
+}
 function callerFile() {
-  const st = String(new Error().stack).split('\n').slice(1).map((l) => (/\(?((?:file:\/\/)?\/[^():]+):(\d+):\d+\)?\s*$/.exec(l) || [])).filter((m) => m[1]);
   const mine = fileURLToPath(import.meta.url);
-  for (const m of st) {
-    const f = m[1].startsWith('file://') ? fileURLToPath(m[1]) : m[1];
-    if (f === mine) continue;
-    return { file: f, line: Number(m[2]) };
+  const frames = String(new Error().stack).split('\n').slice(1).map(frameOf).filter(Boolean);
+  let loader = false;
+  for (const f of frames) {
+    if (f.node) { if (f.node.startsWith('node:internal/modules/')) loader = true; continue; }
+    if (f.file === mine) continue;
+    return loader ? null : f;
   }
   return null;
 }

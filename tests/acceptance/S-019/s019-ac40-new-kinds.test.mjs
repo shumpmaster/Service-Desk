@@ -5,9 +5,10 @@
 // and start, with the reason "a kind S-019 adds to the waiting list; E1's rule, fixed before it, does not time it",
 // and are never timed or put in a median". d3-ac40-wait-count.test.mjs and d3-ac40b-wait-count.test.mjs stand and
 // run from S-018 (spec :742: "a case is added"); this is the case added.
-// Kind `wait-count` (d3-README.md, with brief 3c's and 3d's `scratch`). Where the three are listed is open (README.md,
-// open point S19-6): S-018's standing AC40 tests accept no kind outside six in `waits`, so the result may list them
-// in `waits` (untimed) or in an `apart` list of the same form; either is read here.
+// Kind `wait-count` (d3-README.md, with brief 3c's and 3d's `scratch`). The three are listed in the result's list
+// `apart`, never in `waits` (settled by the Chief of Staff under the owner's ruling on pace, L-0070; README.md, open
+// point S19-6): AC40 says "listed apart" (:469), and :742 and :744 keep d3-ac40 and d3-ac40b standing, which reject a
+// kind outside the six in `waits` (d3-ac40-wait-count.test.mjs:39).
 // Real-on-real: cases/ac40/S019-AC40-new-kinds.json: Service-Desk's full history to 821406df with three SAMPLE
 // commits after it, each named in the case (no main has held a merge card or a missing card), and the real
 // governance run 46654567598, altered to stand on the scratch head.
@@ -68,14 +69,16 @@ function result() {
   for (const k of ['scratch', 'run_on_head', 'expect_apart', 'reason']) delete c[k];
   const r = runD3(c);
   if (!Array.isArray(r.waits) || !r.medians) throw new Error(`case ${c.case}: result is not { waits, medians } (d3-README.md, kind wait-count)`);
+  if (!Array.isArray(r.apart)) throw new Error(`case ${c.case}: result has no list \`apart\`, where AC40 lists the three kinds S-019 adds (README.md, S-019's additions to wait-count)`);
   R = { data, r };
   return R;
 }
-const listed = (r) => [...r.waits, ...(Array.isArray(r.apart) ? r.apart : [])];
+const listed = (r) => (Array.isArray(r.apart) ? r.apart : []);
 
-test('AC40: a hold card, a merge card and a card that went missing are each listed apart with J4\'s id, its start and the reason, untimed', () => {
+test('AC40: a hold card, a merge card and a card that went missing are each listed apart, in `apart` and not in `waits`, with J4\'s id, its start and the reason, untimed', () => {
   const { data, r } = result();
   const errs = [];
+  for (const w of r.waits) if (NEW3.includes(w.kind)) errs.push(`${w.kind} ${w.id} is in \`waits\`, not listed apart (AC40 :469; d3-ac40-wait-count.test.mjs:39, which stands)`);
   for (const x of data.expect_apart) {
     const h = listed(r).filter((w) => w.kind === x.kind && w.id === x.id);
     if (h.length !== 1) { errs.push(`${x.kind} ${x.id}: listed ${h.length} times, not once`); continue; }
@@ -108,6 +111,7 @@ test('AC40: a second run of the same records and window at another clock time li
   }
   for (const k of ['scratch', 'run_on_head', 'expect_apart', 'reason']) delete c[k];
   const again = runD3(c, { shiftMs: 400 * 86400000 });
+  if (!Array.isArray(again.apart)) throw new Error('the second run has no list `apart`');
   const second = listed(again).filter((w) => NEW3.includes(w.kind)).map((w) => `${w.kind}|${w.id}|${instant(w.start && w.start.time)}`).sort();
   assert.deepEqual(second, first);
 });

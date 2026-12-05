@@ -1507,6 +1507,17 @@
    },
    "present": false,
    "why": "J4: a missing card leaves the list once its card file is on main"
+  },
+  {
+   "match": {
+    "id": "P-004-dor-fail-1"
+   },
+   "present": true,
+   "fields": {
+    "kind": "card",
+    "name": "Readiness card"
+   },
+   "why": "P-004's readiness card queue/P-004-dor-fail-1.md, on main at 821406df as it is: the decision card of the item whose missing card S019-J4-sd-missing-card lists; J4 (specs/S-019.md:659): a missing card holds up what a decision card of its item would (s019-j4-waiting.test.mjs compares the two)"
   }
  ]
 }

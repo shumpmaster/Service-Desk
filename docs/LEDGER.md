@@ -886,3 +886,17 @@ decided_by: owner ("One focused review, then freeze (Recommended)", 2026-12-05, 
 proposed_by: chief-of-staff
 reversibility: reversible
 
+## L-0075 — S-019's leftover count tests move to the count's own spec; one focused review, then the freeze
+date: 2026-12-05
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: S-019's focused review of draft 6 (L-0074) failed it: three locked tests listed as standing still run or need the weekly count, and J9's text still joins it (reviews/S-019/_plan-review-draft6-critic.md). How to go on? Filed first as questions/P-005-s019-draft6-stop.md (#507).
+decision: The Definer writes draft 7, moving those tests' count parts and J9's count line to the weekly count's own spec and fixing the review's two notes, adding nothing; one focused review by a fresh Critic; on a PASS, recorded as reviews/S-019/plan.md, S-019 freezes at draft 7 with no question to the owner; a FAIL goes back to the owner.
+licenses_next: S-019 draft 7, its focused review, and its freeze on a PASS
+options_considered: Hold until the next session.
+decided_by: owner ("Move leftovers, review, freeze (Recommended)", 2026-12-05, asked in session session_01QBwHGMvQCRMb5u8iJENsG6; recorded in decisions/questions/P-005-s019-draft6-stop.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+

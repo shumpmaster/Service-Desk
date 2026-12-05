@@ -18,6 +18,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCases, waitingOf, byRankKeys, sameProject, instant, NR, J4_KINDS, ID_RULE, J4_NAMES, holdsUpEqual, runD3 } from './d3-lib.mjs';
 import { loadCases19, case19, NEW3, show } from './s019-lib.mjs';
+import { STATES } from '../S-018/s018-lib.mjs';
 
 const OLD = loadCases('d3-j4');
 const NEW = loadCases19('j4');
@@ -157,7 +158,7 @@ test('AC18/AC58: home\'s rows, Needs you\'s Waiting on you, the pills, the badge
 
 // Supersedes d3-j4-waiting.test.mjs:149-172 (AC20; specs/S-019.md:418, :728): the core Waiting screen and the
 // timeline's screens take the one list; the core screens in J4's `order`, each row with J4's kind and name and the
-// state the timeline's row gives the same step; and
+// state the timeline's row gives the same step (J2's state value, not the words a row draws: round 2's R2-A); and
 // the comparison reached a deploy, a handover, a hold card, a merge card and a card that went missing.
 test('AC20: every core screen not yet replaced lists the same waiting steps, with the same states, as the timeline\'s screens, deploys, handovers, hold, merge and missing cards included, in the published order', () => {
   const errs = [];
@@ -175,14 +176,16 @@ test('AC20: every core screen not yet replaced lists the same waiting steps, wit
       for (const row of rows || []) {
         const e = r.waiting.find((x) => k(x) === k(row));
         if (e && (row.kind !== e.kind || row.name !== e.name)) errs.push(`${file}: core screen ${screen} draws ${e.id} as ${show([row.kind, row.name])}, not J4's ${show([e.kind, e.name])} (AC20, AC53: "the same on J4, on the core Waiting screen")`);
-        // AC20: "the same steps, states and count" (round 1's K2-G): each row's `state` is the one the timeline's row
-        // for the same step gives (README.md, S-019's additions to waiting-list).
+        // AC20: "the same steps, states and count" (round 1's K2-G; round 2's R2-A): each row's `state` is J2's state
+        // value (specs/S-019.md:657, the closed set), the one the timeline's row for the same step gives; never the
+        // words a row draws, so a core row form that prints no state word, or words it differently, still passes
+        // (README.md, S-019's additions to waiting-list).
         const t = ((r.views && r.views.home) || []).find((x) => k(x) === k(row));
-        if (row.state === undefined || row.state === null || row.state === '') errs.push(`${file}: core screen ${screen}'s row for ${row.id} has no \`state\` (AC20: the same states)`);
-        else if (t && show(t.state) !== show(row.state)) errs.push(`${file}: core screen ${screen} gives ${row.id} the state ${show(row.state)}, the timeline's home ${show(t.state)} (AC20: the same states)`);
+        if (!STATES.includes(row.state)) errs.push(`${file}: core screen ${screen}'s row for ${row.id} has \`state\` ${show(row.state)}, not a J2 state value (${STATES.join(', ')}; AC20: the same states)`);
+        else if (t && t.state !== row.state) errs.push(`${file}: core screen ${screen} gives ${row.id} the J2 state ${show(row.state)}, the timeline's home ${show(t.state)} (AC20: the same states)`);
       }
     }
-    for (const row of (r.views && r.views.home) || []) if (row.state === undefined || row.state === null || row.state === '') errs.push(`${file}: the timeline's home row for ${row.id} has no \`state\` (AC20: the same states)`);
+    for (const row of (r.views && r.views.home) || []) if (!STATES.includes(row.state)) errs.push(`${file}: the timeline's home row for ${row.id} has \`state\` ${show(row.state)}, not a J2 state value (AC20: the same states)`);
     const tl = (r.views && r.views.home) || [];
     if (tl.length !== r.waiting.length || (core.Waiting || []).length !== tl.length) errs.push(`${file}: the core Waiting screen lists ${(core.Waiting || []).length} and the timeline's home ${tl.length}, not the same count ${r.waiting.length} (AC20)`);
   }

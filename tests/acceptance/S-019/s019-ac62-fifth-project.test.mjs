@@ -15,9 +15,10 @@
 // -> alert-run's result. The responses are part 1's project entry or `{ "status": 404 }`, GitHub's answer to every
 // read of that project made with that credential: the job's own read-only key (J5; the owner's answer to open
 // question 33) or the workflow's own token. The adapter answers each read the code makes by the credential it makes
-// it with. The fifth project's responses are handed to the job's key only (AC62: "through the key's read path,
-// handed sample responses"), so a build that still reads it with the workflow's token reads a 404 (Chief of Staff,
-// round 1's K2-I). The same adapter, so the same code, runs every run here.
+// it with. Every project's responses, Service-Desk's own included, are handed to the job's key only (AC62: "through
+// the key's read path, handed sample responses"; J5 :660: "one run in Service-Desk reads every connected project
+// with it"), so a build that still reads any project with the workflow's token reads a 404 (Chief of Staff, round
+// 1's K2-I; round 2's R2-B). The same adapter, so the same code, runs every run here.
 // The fifth project's expected steps are not copied (round 1's K2-A): they are the same adapter's `waiting-list` run
 // on the fifth project's records at the case's `now`, with J4's alert route's filter applied (specs/S-019.md:659): the
 // fifth project is not marked `deploysNeedOwner`, so its deploy entries are left out; no question of it is held in a
@@ -29,7 +30,7 @@
 // connected today).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { runD3, waitingOf, lineFormErrors, sameProject, clone, J4_NAMES } from './d3-lib.mjs';
+import { runD3, waitingOf, lineFormErrors, sameProject, clone } from './d3-lib.mjs';
 import { case19, ac62Reads, show } from './s019-lib.mjs';
 
 const KEY = 's019-ac62-test-state-key-not-a-secret-01';
@@ -40,14 +41,15 @@ const config = (repos, marks = {}) => ({ projects: repos.map((repo) => ({ repo, 
 const MARKS = { [SD]: true };
 const NOT_READ = { status: 404 };
 
-// What GitHub answers each credential: Service-Desk's own token reads Service-Desk only (the workflow runs there);
-// the job's key reads every connected project within its reach. `over`: a project's responses replaced.
+// What GitHub answers each credential: the job's key reads every connected project within its reach (J5 :660); the
+// workflow's token is handed a 404 for every project, Service-Desk's own included, so each read must use the key
+// (round 2's R2-B). `over`: a project's responses replaced.
 function credentialed(repos, over = {}) {
   const { reads } = base();
   const r = {};
   for (const p of repos) {
     if (over[p]) { r[p] = over[p]; continue; }
-    r[p] = { job_key: clone(reads[p]), workflow_token: sameProject(p, SD) ? clone(reads[p]) : NOT_READ };
+    r[p] = { job_key: clone(reads[p]), workflow_token: NOT_READ };
   }
   return r;
 }
@@ -99,7 +101,7 @@ test('AC62: a fifth project added to the configuration: the next run sends each 
   const F = fifthList();
   const a = job('a1', '2026-12-03T18:05:00Z', four, []);
   const errs = [];
-  for (const p of four) if (!trueOf(a, p)) errs.push(`a1: no \`read: true\` line for ${p} (each read with the job's key; a read with the workflow's token reads GitHub's 404 outside Service-Desk)`);
+  for (const p of four) if (!trueOf(a, p)) errs.push(`a1: no \`read: true\` line for ${p} (each read with the job's key; a read with the workflow's token reads GitHub's 404 for every project)`);
   if (!sent(a, SD).length) errs.push('a1 sent nothing for Service-Desk, whose records hold steps waiting (case fault or a miss)');
   const b = job('a2', '2026-12-03T18:10:00Z', all, [{ run: 'a1', artifact: a.sealed }]);
   if (show(sent(b, c.fifth)) !== show(F.want)) errs.push(`a2 sent ${show(sent(b, c.fifth))} for the fifth project, not each step of its waiting list that J4's filter hands on ${show(F.want)} (the same adapter's waiting-list at the case's now)`);
@@ -119,15 +121,14 @@ test('AC62: a fifth project added to the configuration: the next run sends each 
   // AC62's case: a question, a decision card and a pull request among the fifth project's steps sent
   for (const k of [/^question:/, /^P-\d+-(stop|dor-fail)-\d+$/, /^pr:\d+$/]) if (!sent(b, c.fifth).some((i) => k.test(i))) errs.push(`a2 sent no step matching ${k} for the fifth project`);
   // its clear log: none of the fifth project's step ids, titles or paths, nor its name (round 1's K2-D: titles and
-  // paths from its waiting list, not from the notices' words)
+  // paths from its waiting list, not from the notices' words). Round 2's R2-C: no piece of a notice's words is added,
+  // so a generic phrase that names no step ("Waiting for your decision") is not taken for a leak; the list's ids,
+  // titles and paths and the project's name are AC62's "step ids, titles or name" (:429).
   const bad = new Set([c.fifth, c.fifth.split('/').pop()]);
   for (const e of F.all) {
     bad.add(e.id); if (e.title) bad.add(e.title);
     const path = String(e.open_key).split('|').pop(); if (path.includes('/')) bad.add(path);
   }
-  // and the pieces of its notices' words, but a kind's name ("Pull request", "Readiness card"), which names no step
-  const kindNames = new Set(Object.values(J4_NAMES).flat().map((x) => x.toLowerCase()));
-  for (const n of b.notices) for (const s of n.steps || []) if (sameProject(s.project, c.fifth) && n.words) for (const x of String(n.words).split(/\s+[—:-]\s+|\n/)) if (x.length >= 12 && !kindNames.has(x.trim().toLowerCase())) bad.add(x);
   for (const x of bad) if (x && String(x).length >= 4 && b.clear_log.toLowerCase().includes(String(x).toLowerCase())) errs.push(`a2's clear log holds ${show(x)}`);
   assert.deepEqual(errs, []);
 });

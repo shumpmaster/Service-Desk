@@ -1,0 +1,5 @@
+# Brief: the Definer commits S-019's freeze at draft 9
+
+*Written by the Chief of Staff (session_01QBwHGLxL1Y4CMTUWrrEXuK), 5 December 2026. The focused confirmation of draft 9 passed (reviews/S-019/plan.md on orch/P-005-S019-freeze, f5bf2563; L-0078: "on a PASS, recorded as reviews/S-019/plan.md, S-019 freezes at draft 9 with no question to the owner").*
+
+Worktree /tmp/claude-0/s/177609107540/scratchpad/wt-definer, branch build/definer/S-019, tip 502a278d. One commit changing only specs/S-019.md line 3: `status: draft` → `status: frozen   frozen_at: 2026-12-05`, the rest of the line kept. If the repository's freeze checks need anything else (run `python3 governance/checks/spec_check.py status` and `python3 governance/checks/spec_check.py facts --base 502a278d`), change nothing of meaning: stop and report. Identity `definer`, committer `GIT_COMMITTER_NAME=Claude GIT_COMMITTER_EMAIL=noreply@anthropic.com`, subject "S-019 frozen at draft 9", trailers `Agent-Session: session_01QBwHGLxL1Y4CMTUWrrEXuK/definer-S019-freeze`, `Spec: S-019`, `Outcome: <one plain sentence>`. Do not push or merge. Return the six-part contract with the commands and their output.

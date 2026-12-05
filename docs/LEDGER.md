@@ -829,3 +829,18 @@ options_considered: A smaller first version of the timeline (lever 1), declined.
 decided_by: owner ("I want all of them but 1. I want to build the full thing, but I am fine with everything else you said." and "I want to approve on direction and critical decisions but not on every single action.", 2026-12-04, in session session_01QBwHGL5kDnagwPsJbcZjoK; recorded in decisions/questions/P-005-pace.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0071 — S-019 after its third failed plan review: fixed and confirmed once; its ten open questions answered; frozen when the confirmation passes
+date: 2026-12-05
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: The superseding spec S-019 failed plan review round 3, the last before the plan stop rule, on three small blocking faults (reviews/S-019/_plan-review-round3-critic.md). How to go on, its open questions 28 to 37, and its freeze? Filed first as questions/P-005-s019-stop-and-open.md (#507).
+decision: The plan stop rule's fourth option: the Definer fixes the three faults and writes the owner's answers into draft 4, and one focused confirmation review checks only those changes; a FAIL in it goes back to the owner. Open questions 28 to 37 as recommended (28 ii, 29 i, 30 i, 31 i, 32 i, 33 i, 34 i, 36 ii, 37 i), except 35, where the owner chose (ii): opening the desk lands on the timeline's home. 33 (i) approves a new read-only key, held by the alert job as a Service-Desk secret, separate from the desk's read key. S-019 is frozen once the confirmation review passes, with no further question.
+licenses_next: S-019 draft 4 and its one confirmation review; on a PASS, S-019's freeze and the Check author's tests for what S-019 changes; E1 re-pointed to S-019 before the freeze.
+options_considered: Re-specify; re-scope (the phone alerts later); drop the timeline; for each open question, the choices on the card.
+decided_by: owner ("Fix, one focused review (Recommended)" and the answers in decisions/questions/P-005-s019-stop-and-open.md, 2026-12-05, asked in session session_01QBwHGMvQCRMb5u8iJENsG6)
+proposed_by: chief-of-staff
+reversibility: reversible
+

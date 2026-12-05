@@ -47,6 +47,7 @@
 | L-0074 | A fresh Critic reviews draft 6 (a7de3350); on a PASS its return is recorded as reviews/S-019/plan.md and S-019 is frozen at draft 6 with no … | 2026-12-05 | never |
 | L-0075 | The Definer writes draft 7, moving those tests' count parts and J9's count line to the weekly count's own spec and fixing the review's two … | 2026-12-05 | never |
 | L-0076 | Next session, the Definer finds every trace of the weekly count in specs/S-019.md and tests/acceptance/S-018/ by search, lists what the search found, and moves or … | 2026-12-05 | never |
+| L-0077 | Adopted from the model at its main (0dcfbad). The model's change to tools/v3_checks.py in #70 is applied onto governance/checks/v3_checks.py with no conflict; the desk's own … | 2026-12-05 | never |
 
 ## Kills
 None.

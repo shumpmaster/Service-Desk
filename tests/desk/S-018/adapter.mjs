@@ -7,10 +7,11 @@
 // not built yet answer { "not_built": true, "kind": …, "reason": … }, so a check that needs them fails
 // with a plain message and never with a crash.
 //
-// Built: `colours` (J2: src/lib/states.js). Every other kind, `read` included, answers "not built" until
-// its piece lands (the reader of GitHub's own kinds is the next piece).
+// Built: `read` (GitHub's own kinds only: src/lib/events.js; `sessions` is empty until the session
+// lines are read) and `colours` (J2: src/lib/states.js).
 
 import { readFileSync, writeFileSync } from 'node:fs';
+import { readGithubEvents } from '../../../src/lib/events.js';
 import { STATES, stateToken } from '../../../src/lib/states.js';
 
 // The sixteen kinds of the three parts' contract (part 1: read, colours; part 2: view; part 3: the rest).
@@ -19,6 +20,8 @@ export const KINDS = ['read', 'colours', 'view', 'waiting-list', 'widget-list', 
 
 export function run(caseData) {
   switch (caseData.kind) {
+    case 'read':
+      return { events: readGithubEvents(caseData), sessions: [] };
     case 'colours': {
       const states = Array.isArray(caseData.states) ? caseData.states : STATES;
       const colours = {};

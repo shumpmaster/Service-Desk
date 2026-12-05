@@ -16,13 +16,18 @@ function run(caseData) {
   return JSON.parse(readFileSync(join(dir, 'out.json'), 'utf8'));
 }
 
+test('read: writes { case, result: { events, sessions } } and exits 0', () => {
+  const out = run({ case: 'c1', kind: 'read', now: '2026-12-04T00:00:00Z', projects: [] });
+  assert.deepEqual(out, { case: 'c1', result: { events: [], sessions: [] } });
+});
+
 test('colours: the library token each state is drawn in', () => {
   const out = run({ case: 'c2', kind: 'colours', states: ['passed', 'waiting on you', 'failed', 'stalled'] });
   assert.deepEqual(out.result.colours, { passed: 'status-ok', 'waiting on you': 'status-wait', failed: 'status-bad', stalled: 'text-2' });
 });
 
 test('every other kind of the contract answers a clear "not built" result, and exits 0', () => {
-  for (const kind of ['read', 'view', 'waiting-list', 'widget-list', 'alert-run', 'action-page', 'notice-open', 'action-lanes', 'decoded-card',
+  for (const kind of ['view', 'waiting-list', 'widget-list', 'alert-run', 'action-page', 'notice-open', 'action-lanes', 'decoded-card',
     'wait-count', 'unseen-count', 'device-log', 'device-log-link', 'value-targets', 'hand-check']) {
     const { result } = run({ case: `k-${kind}`, kind });
     assert.equal(result.not_built, true, kind);

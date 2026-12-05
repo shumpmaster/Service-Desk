@@ -278,7 +278,7 @@ function readProject(p, options) {
     const lastAgent = cs.length ? cs[cs.length - 1] : null;
     const role = mine ? mine[1] : (lastAgent ? lastAgent.agent : null);
     const support = cs.filter((i) => !mine || i.agent === mine[1]).map((i) => commitUrl(i.sha));
-    const st = pr ? (pr.merged_at ? 'done' : pr.state === 'closed' ? 'other' : 'running') : 'unknown';
+    const st = pr ? (pr.merged_at ? 'done' : 'other') : 'unknown'; // open, draft or closed unmerged: GitHub's own word, as its pull request shows (AC5)
     out.push(make({
       kind: 'branch', sourceId: b.name, source: `${base}/tree/${b.name}`,
       title: b.name, state: st, word: stateWord(st, st === 'other' ? first(pr && pr.state, NR) : undefined),
@@ -297,7 +297,7 @@ function readProject(p, options) {
     const hs = list(map(p.pull_commits)[pr.number]).map(cInfo).filter((i) => i.agent);
     const mine = /^build\/([^/]+)\//.exec(ref);
     const role = mine ? mine[1] : (hs.length ? hs[hs.length - 1].agent : null);
-    const st = pr.merged_at ? 'done' : pr.state === 'closed' ? 'other' : 'running';
+    const st = pr.merged_at ? 'done' : 'other'; // open, draft or closed unmerged: GitHub's own word, as its pull request shows (AC5)
     out.push(make({
       kind: 'branch', sourceId: ref, source: `${base}/tree/${ref}`,
       title: ref, state: st, word: stateWord(st, st === 'other' ? first(pr && pr.state, NR) : undefined),

@@ -165,6 +165,21 @@ test('AC5: a pull request that is open, draft or closed unmerged is outside J2 a
   for (const e of evs) assert.ok(!['Awaiting merge', 'Draft', 'Closed', 'Cancelled'].includes(e.state_word), e.state_word);
 });
 
+test('AC5: a branch whose pull request is open or a draft shows other with GitHub\'s word "open", as its pull request does, never running', () => {
+  const pr = (number, extra) => ({ number, title: `T${number}`, user: { login: 'o' }, head: { ref: `build/builder/t${number}` }, base: { ref: 'main' }, created_at: '2026-12-01T10:00:00Z', ...extra });
+  const pulls = [pr(1, { state: 'open' }), pr(2, { state: 'open', draft: true })];
+  // Seen only through its pull request, and read as a ref of its own.
+  for (const evs of [read({ pulls }), read({ pulls, branches: pulls.map((x) => ({ name: x.head.ref, commit: null })) })]) {
+    for (const n of [1, 2]) {
+      const b = one(evs, 'branch', `build/builder/t${n}`);
+      assert.deepEqual([b.state, b.state_word], ['other', 'open']);
+      const p = one(evs, 'pull request', `/pull/${n}`);
+      assert.deepEqual([p.state, p.state_word], [b.state, b.state_word]);
+    }
+    for (const e of evs) assert.notEqual(e.state, 'running');
+  }
+});
+
 test('J1 commit: who is the git author name; with none it is not recorded, never GitHub\'s matched account', () => {
   const c = { sha: '8'.repeat(40), parents: [], author: { login: 'owner1' }, commit: { author: { date: '2026-12-01T10:00:00Z' }, committer: { date: '2026-12-01T10:00:00Z' }, message: 'x' } };
   assert.equal(one(read({ commits: [c] }), 'commit', c.sha).who, NR);

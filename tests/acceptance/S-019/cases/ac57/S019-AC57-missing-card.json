@@ -1,0 +1,29 @@
+{
+ "kind": "decoded-card",
+ "records_from19": "S019-J4-sd-missing-card",
+ "open": {
+  "id": "status:P-004"
+ },
+ "kind_of": "missing card",
+ "spec": [
+  "AC57 specs/S-019.md:425 (\"The three kinds S-019 adds\")",
+  "AC55",
+  "J6 :661 (Open on GitHub, its one action)",
+  "specs/S-019.md:733"
+ ],
+ "expect": {
+  "kind_line": "a card that went missing",
+  "actions": [
+   "Open on GitHub"
+  ],
+  "choices": [],
+  "closing": []
+ },
+ "case": "S019-AC57-missing-card",
+ "about": "The missing card entry status:P-004 on S-019's J4 case S019-J4-sd-missing-card, with no batch 1 record: each part \"not recorded\", its one line \"a card that went missing\", Open on GitHub its one action, no closing choice.",
+ "sources": [
+  {
+   "record": "tests/acceptance/S-019/cases/j4/S019-J4-sd-missing-card.json"
+  }
+ ]
+}

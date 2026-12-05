@@ -1,0 +1,164 @@
+{
+ "case": "S019-J4-pf-card",
+ "kind": "waiting-list",
+ "now": "2026-12-03T18:00:00Z",
+ "projects": [
+  {
+   "project": "shumpmaster/portfolio",
+   "main": "7ca0159ca3a2e7520e2f93973696bba9eb204e54",
+   "files": {
+    "queue/Q-026-stop-1.md": "# Decision card — Q-026 stop-1\n\nitem: Q-026   kind: research   gate: stop   card: 1   route: triage-return\nanswer: write `decisions/Q-026/stop-1.md`, first line `Decision: <word>` (one of the words below).\nMilestone: Discovery-5\n\n## 1. The decision\nThe work reached the stop rule. What happens next?\n\n## 2. Why it's yours\nRoute `triage-return` of governance/ROUTING.toml (model S-012) sends this card to the owner. Triage traced the failure chain to its root cause; its recorded return is linked below.\n\n## 3. Background\n- stage 2, role critic-triage, last verdict none\n- plan round 3, build round 0, confirm used: no\n- sessions this stage: 6 of 12\n\n## 4. Options\n- `re-specify` — a new spec superseding the current one, back to the Definer (stage 3), who also marks the old spec superseded, with a ledger entry from the Orchestrator (model S-013 AC7), rounds reset; a strike (research: back to the Researcher, rounds reset).\n- `confirm` — one focused check by the stage's checker, round set to 2 (offered once).\n- `drop` — closed (drop). A `Proxy:` line is refused on this word.\n\n## 5. Recommendation\nThe Chief of Staff's part: `decisions/Q-026/stop-1-notes.md`.\n\n## 6. If you don't decide\nNothing moves: the item waits on this card. Waiting never counts as stalled and never uses the budget (model S-012 AC6).\n\n## 7. Who has checked it\n- the recorded return: `triage/Q-026.md`\n- the status file: `status/Q-026.toml`\n\n## Context\n- stage 2, role critic-triage, last verdict none (source: status/Q-026.toml)\n- plan round 3, build round 0 (source: status/Q-026.toml)\n"
+   },
+   "commits": [
+    {
+     "sha": "7ca0159ca3a2e7520e2f93973696bba9eb204e54",
+     "node_id": "C_kwDOUwHBM9oAKDdjYTAxNTljYTNhMmU3NTIwZTJmOTM5NzM2OTZiYmE5ZWIyMDRlNTQ",
+     "commit": {
+      "author": {
+       "name": "shumpmaster",
+       "email": "redacted@invalid",
+       "date": "2026-11-18T13:27:10Z"
+      },
+      "committer": {
+       "name": "GitHub",
+       "email": "noreply@github.com",
+       "date": "2026-11-18T13:27:10Z"
+      },
+      "message": "Merge pull request #14 from shumpmaster/claude/practical-archimedes-0e6lmz\n\nLog the owner's idea: a catch-up briefing across all Chief of Staff sessions (replaces #6)",
+      "tree": {
+       "sha": "c78f3e0307c4d61783f822a5521073de35b97f8b",
+       "url": "https://api.github.com/repos/shumpmaster/portfolio/git/trees/c78f3e0307c4d61783f822a5521073de35b97f8b"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/portfolio/git/commits/7ca0159ca3a2e7520e2f93973696bba9eb204e54",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJq/aeuCRC1aQ7uu5UhlAAAUuEQAIsg/+JlTwOZds6isjEY0m0h\nhmNHDRw9+gvd1w21iJtkyrvIPr+WPaP1IXSyVIbCCaThBhAmEwWR+1/oiKOcY+b4\nliLKyIZKPkb6HBLc0d+F82NI5ePK7ltqv4QE9EE3+0UKEjlzfMZBUMEpXa7qkvX9\nK1adgsvATtWwy1ePXofUCeRfDUxubNMOfWu4oAZHnlHEI2pZIMgRawgca7YzkTrN\nwhFFdYX2ToGWzplgCkob6dJ3WHxq8fI1hjYs98I2VBJYQB9a+YUqwWeIhTVyAL0k\n1HFRFCvcVlmjlvJL3ibIzh7k+VeGHsQBXnNuZxVwDr4m6SRF4h9f1/AbuX5XOvCd\nsllC3feF+enf2PrMSRvz+gLYJV0UoUtqFzxlh/USEWF78wooNcHR2gmJwuRP2TbZ\nwxPxn/y8JmfpE6rs2qy4csUZLkwH+pUeJZ2VIBx1CANlpHn6LGVr3UbI8IOaG2Q5\n6YZMr9vsko/kxwMmIA4DJ583ZK51Z6DQNuZTvscYpIJ/axNVM+VHa15HRNhYSZcg\nBMsP+2bP6rho+uVnmFicjDkRxUQL1fQjb3TndNSxLXD3anPibrHJJSoq9HFXlQl9\ndLvQ7pvq0TJn8V4SA1aMMXb/UYkwomCe5ccCqd7jwxhhlBw4fetCucy4+LSTEoGp\n2OiSdhojVE4qlpU2+yKs\n=0Y82\n-----END PGP SIGNATURE-----\n",
+       "payload": "tree c78f3e0307c4d61783f822a5521073de35b97f8b\nparent f4f3811c8edc409590f85deaa57fc8fca481920c\nparent 651abfea7a58f6c6d28f93f4e85397e182a6334b\nauthor shumpmaster <redacted@invalid> 1795008430 -0600\ncommitter GitHub <noreply@github.com> 1795008430 -0600\n\nMerge pull request #14 from shumpmaster/claude/practical-archimedes-0e6lmz\n\nLog the owner's idea: a catch-up briefing across all Chief of Staff sessions (replaces #6)",
+       "verified_at": "2026-11-18T13:27:10Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/portfolio/commits/7ca0159ca3a2e7520e2f93973696bba9eb204e54",
+     "html_url": "https://github.com/shumpmaster/portfolio/commit/7ca0159ca3a2e7520e2f93973696bba9eb204e54",
+     "comments_url": "https://api.github.com/repos/shumpmaster/portfolio/commits/7ca0159ca3a2e7520e2f93973696bba9eb204e54/comments",
+     "author": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "committer": {
+      "login": "web-flow",
+      "id": 19864447,
+      "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/web-flow",
+      "html_url": "https://github.com/web-flow",
+      "followers_url": "https://api.github.com/users/web-flow/followers",
+      "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+      "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+      "organizations_url": "https://api.github.com/users/web-flow/orgs",
+      "repos_url": "https://api.github.com/users/web-flow/repos",
+      "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/web-flow/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "f4f3811c8edc409590f85deaa57fc8fca481920c",
+       "url": "https://api.github.com/repos/shumpmaster/portfolio/commits/f4f3811c8edc409590f85deaa57fc8fca481920c",
+       "html_url": "https://github.com/shumpmaster/portfolio/commit/f4f3811c8edc409590f85deaa57fc8fca481920c"
+      },
+      {
+       "sha": "651abfea7a58f6c6d28f93f4e85397e182a6334b",
+       "url": "https://api.github.com/repos/shumpmaster/portfolio/commits/651abfea7a58f6c6d28f93f4e85397e182a6334b",
+       "html_url": "https://github.com/shumpmaster/portfolio/commit/651abfea7a58f6c6d28f93f4e85397e182a6334b"
+      }
+     ],
+     "stats": {
+      "total": 14,
+      "additions": 14,
+      "deletions": 0
+     },
+     "files": [
+      {
+       "filename": "ideas/IDEAS.md",
+       "status": "modified"
+      },
+      {
+       "filename": "queue/Q-026-stop-1.md",
+       "status": "added"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "about": "The portfolio's main at 7ca0159c, ALTERED: a card in its queue/, queue/Q-026-stop-1.md (Service-Desk's real stop card, its text as at 6d7bc3d9), in S-009's form `queue/<item>-stop-<n>.md`, so J4 lists it as a decision card under the portfolio's name, named \"Stop card\", while its file is in queue/.",
+ "spec": [
+  "J4 specs/S-019.md:659",
+  "Words used throughout, the portfolio's queue cards, specs/S-019.md:360"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "queue/Q-026-stop-1.md",
+   "commit": "6d7bc3d9e709a8b4478dcbc09d4f18dce778b0e7"
+  },
+  {
+   "repo": "shumpmaster/portfolio",
+   "object": "commit",
+   "sha": "7ca0159ca3a2e7520e2f93973696bba9eb204e54"
+  }
+ ],
+ "altered": "the portfolio's main branch holds no queue/ (7ca0159c; S-019 \"Words used throughout\"), so Service-Desk's real card file is placed in it and the head commit's `files` list it as added; nothing else of the portfolio's records is handed (its main holds only ideas/ and library/, PF-F01 to PF-F05)",
+ "expect_waiting": [
+  {
+   "match": {
+    "id": "Q-026-stop-1"
+   },
+   "present": true,
+   "fields": {
+    "kind": "card",
+    "name": "Stop card",
+    "project": "shumpmaster/portfolio",
+    "due_at": {
+     "instant": "2026-11-18T13:27:10Z"
+    }
+   },
+   "why": "S-019: a card in a connected project's queue/, the portfolio's included, is J4's `card` kind, its id its file's name, its name its gate's in S-009's form; due at the main-line commit that holds it (7ca0159c's committer time)"
+  }
+ ]
+}

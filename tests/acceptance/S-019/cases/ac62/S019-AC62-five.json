@@ -1,0 +1,67 @@
+{
+ "case": "S019-AC62-five",
+ "kind": "alert-job-records",
+ "now": "2026-12-03T18:00:00Z",
+ "about": "AC62's records: the four connected projects as S-018's J4 cases hold them, and a fifth project, shumpmaster/Fifth-Sample, ALTERED: Service-Desk's main at 02e5c964 (17 November: a stop card, a readiness card and two questions waiting) with pull request #473 as GitHub gave it on 3 December, every 'Service-Desk' in them renamed 'Fifth-Sample'. No fifth project is connected today.",
+ "spec": [
+  "AC62 specs/S-019.md:429",
+  "J5 :660"
+ ],
+ "sources": {
+  "shumpmaster/Service-Desk": "tests/acceptance/S-018/cases/d3-j4/S018-D3-J4-sd-2026-11-13.json",
+  "shumpmaster/Personal-Org-Operating-Model": "tests/acceptance/S-018/cases/d3-j4/S018-D3-J4-po-q033-open.json",
+  "shumpmaster/Model-Lab": "tests/acceptance/S-018/cases/d3-j4/S018-D3-J4-ml-pf-main.json",
+  "shumpmaster/portfolio": "tests/acceptance/S-018/cases/d3-j4/S018-D3-J4-ml-pf-main.json",
+  "shumpmaster/Fifth-Sample": "tests/acceptance/S-018/cases/d3-j4/S018-D3-J4-sd-2026-11-17.json (records) and S018-D3-J4-sd-main-pulls.json (#473), renamed: altered"
+ },
+ "four": [
+  "shumpmaster/Service-Desk",
+  "shumpmaster/Personal-Org-Operating-Model",
+  "shumpmaster/Model-Lab",
+  "shumpmaster/portfolio"
+ ],
+ "fifth": "shumpmaster/Fifth-Sample",
+ "expect_fifth": [
+  "P-005-stop-6",
+  "question:P-005-s012-pr-counted",
+  "question:P-005-s012-pr-return",
+  "P-004-dor-fail-1",
+  "pr:473"
+ ],
+ "note": "The fifth project's expected steps are those S-018's J4 case S018-D3-J4-sd-2026-11-17 expects present, and #473, which S018-D3-J4-sd-main-pulls expects present. Read responses are part 1's project entries (README.md, the alert-job kind). The test builds `reads` from these S-018 case files when it runs (s019-lib.mjs, ac62Reads), so no record is copied twice.",
+ "reads_from": {
+  "shumpmaster/Service-Desk": [
+   "d3-j4",
+   "S018-D3-J4-sd-2026-11-13"
+  ],
+  "shumpmaster/Personal-Org-Operating-Model": [
+   "d3-j4",
+   "S018-D3-J4-po-q033-open"
+  ],
+  "shumpmaster/Model-Lab": [
+   "d3-j4",
+   "S018-D3-J4-ml-pf-main"
+  ],
+  "shumpmaster/portfolio": [
+   "d3-j4",
+   "S018-D3-J4-ml-pf-main"
+  ]
+ },
+ "fifth_from": {
+  "records": [
+   "d3-j4",
+   "S018-D3-J4-sd-2026-11-17",
+   "shumpmaster/Service-Desk"
+  ],
+  "pull": [
+   "d3-j4",
+   "S018-D3-J4-sd-main-pulls",
+   "shumpmaster/Service-Desk",
+   473
+  ],
+  "rename": [
+   "Service-Desk",
+   "Fifth-Sample"
+  ]
+ }
+}

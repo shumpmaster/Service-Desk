@@ -1,0 +1,40 @@
+{
+ "kind": "decoded-card",
+ "records_from19": "S019-J4-sd-hold-open",
+ "open": {
+  "id": "ci-hold-36132341d06c"
+ },
+ "kind_of": "hold",
+ "spec": [
+  "AC57 specs/S-019.md:425 (\"The three kinds S-019 adds\")",
+  "AC55",
+  "J6 :661 (Open on GitHub, its one action)",
+  "specs/S-019.md:733"
+ ],
+ "expect": {
+  "kind_line": "a held loop",
+  "actions": [
+   "Open on GitHub"
+  ],
+  "choices": [],
+  "closing": [],
+  "idea": "The loop waits for the owner before it goes on.",
+  "established": "The latest governance run on the head failed.",
+  "not_yet": "Why the run failed is not yet read.",
+  "next": "Open the run and fix or re-run it.",
+  "heading": "A green run on the head, then the loop goes on.",
+  "outlook": "Can't say yet",
+  "marks": []
+ },
+ "case": "S019-AC57B-hold",
+ "about": "The hold card ci-hold-36132341d06c with the batch 1 block added: each plain part reads its value.",
+ "sample": "A SAMPLE on a real or sample card, as S-018's cases/d3-ac57b: no card carries the batch 1 block yet; the block is in the form S-018's d3-ac57b cases use (OPERATING_MODEL.md:73, template-v3/questions/_TEMPLATE.md); the words are this case's own.",
+ "overlay": {
+  "queue/ci-hold-36132341d06c.md": "# Hold card \u2014 the default branch's governance run is not green\n\n\n## In plain words\n- The idea: The loop waits for the owner before it goes on.\n- Established: The latest governance run on the head failed.\n- Left open: Why the run failed is not yet read.\n- Next: Open the run and fix or re-run it.\n- Heading: A green run on the head, then the loop goes on.\n- Outlook: Can't say yet\n\ntip: 36132341d06cfa05a591ae6a505defc2cc8114d4   state: failed   held for: 88 minutes\n\n## 1. The decision\nThe loop has held for over 60 minutes on this tip: the latest governance run on it is failed. It still applies your decisions and raises cards, but starts no session and merges nothing (model S-013 AC6).\n\n## 2. What to do\nOpen the governance run for this commit in the Actions tab: fix what fails, or re-run it. The loop reads no answer from this card.\n"
+ },
+ "sources": [
+  {
+   "record": "queue/ci-hold-36132341d06c.md as in tests/acceptance/S-019/cases/j4/S019-J4-sd-hold-open.json, with the sample block"
+  }
+ ]
+}

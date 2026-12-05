@@ -61,3 +61,23 @@ Every other finding is non-blocking. Name each finding with your part's prefix (
 ## Do not read
 - src/, docs/handover/, docs/reports/, docs/briefs/ (except this file), tests/desk/ and any -notes.md file, in either checkout;
 - anything under /tmp except your checkout and the log named above.
+
+## Round 2 (added by the Chief of Staff, 5 December 2026)
+Round 1 failed both parts. Its verdicts are recorded verbatim in reviews/S-019/_critic-checks.md, which is in your checkout. The Check author's fixes are commit 8864deb5, and your checkout is now at that commit. The round 2 run's log is /tmp/claude-0/s/792818640184/scratchpad/s019-checks-log-r2.txt: 505 tests, 24 pass, 402 fail, 79 skipped. Every failure is "does not exist yet", except S-018's standing AC40 tests (the clones) and its AC61 census.
+
+One fresh Critic covers both parts, and does two things:
+1. **Every round 1 finding is fixed as a class**, K1-A to K1-E and K2-A to K2-J, and the fixes break nothing they touch. Read the diff 5ec656f9..8864deb5 file by file against the files themselves.
+2. **The Chief of Staff's settlings** in docs/briefs/P-005-S-019-check-author-2.md hold the spec:
+   - `apart` for AC40's three kinds;
+   - the credentialed reads for AC62.
+   
+   Also judge the Check author's reading in s019-j5-alerts.test.mjs:232-234: an outside author's pull-request notice must leave out its title, from J4's :659 "The sender's leaving out an outside author's pull-request title".
+
+Do not redo the full pass on lines the fixes did not touch.
+
+The rounds rule (decisions/questions/P-005-pace.md, lever 4) applies:
+- A FAIL at this round on small faults only (faults in lines just written, with no change of meaning) is fixed by the Check author and confirmed by runs and the diff, with no further round.
+- A fault of meaning goes to a fresh reviewer.
+- A third failed round goes to the owner.
+
+Say for each finding whether it is small or of meaning. Name your findings R2-A, R2-B …

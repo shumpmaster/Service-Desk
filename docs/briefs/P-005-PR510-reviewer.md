@@ -1,0 +1,11 @@
+# Brief: a fresh Reviewer on pull request #510 (the desk on model 3.10, S-019's freeze records, part 41)
+
+*Written by the Chief of Staff (session_01QBwHGLxL1Y4CMTUWrrEXuK), 5 December 2026. #510 changes governance/checks/v3_checks.py, a risk path (R3: the Reviewer and the owner; governance/risk-paths.toml).*
+
+Read-only. Review the diff `git diff origin/main...origin/claude/chief-of-staff-p005-816qgy` in /home/user/Service-Desk, and the pull request's body (`gh api repos/shumpmaster/Service-Desk/pulls/510 --jq .body`). Check:
+1. **The tool copy:** the change to governance/checks/v3_checks.py is exactly the model's change in Personal-Org-Operating-Model #70 (`git -C /home/user/Personal-Org-Operating-Model diff 0dcfbad^1 0dcfbad -- tools/v3_checks.py`), the desk's own additions untouched; OPERATING_MODEL_VERSION reads 3.10.0; ledger L-0077 says so truly.
+2. **The two correction lines** (sessions/chief-of-staff/session_01QBwHGMumkGccqsZYqqubbL.jsonl, last two lines): their form (model S-043), and their times against their evidence (`git -C /home/user/Personal-Org-Operating-Model log -1 --format=%cI 76e3bf5`; triage/P-005-S-016-round3.md:3 with the helper's start on line 8). Run `python3 governance/checks/v3_checks.py sessions --base origin/main`.
+3. **The records are faithful:** each verbatim review and return matches its claim; the owner's answer in decisions/questions/P-005-s019-draft8-stop.md matches the card questions/P-005-s019-draft8-stop.md; ledger L-0078 quotes it; reviews/S-019/plan.md holds a PASS and matches item/P-005's copy (`git show origin/item/P-005:reviews/S-019/plan.md`).
+4. **The body:** every ticked task is in the diff; the one unticked task says why; Context and Why hold.
+5. **Checks:** `bash governance/checks/check_all.sh . origin/main`. `record_checks merges` fails locally on every orchestrator commit of a records branch and passes on GitHub's merge ref (the handoff, docs/handoff/2026-12-05-chief-of-staff-p005-41.md, says how to see it); `review_check pr 510` fails only for the verdicts this review and the owner's give.
+Do not read docs/reports/ except as a record a claim cites. Return `Verdict: PASS` or `Verdict: FAIL` as the first line, then `Outcome: <one plain sentence>`, then findings, each blocking or not, with file and line. Do not write "Verdict:" anywhere else.

@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-04: 56 active rulings and 0 kills, from 59 ledger entries.
+As of 2026-12-05: 62 active rulings and 0 kills, from 65 ledger entries.
 
 ## Active rulings
 
@@ -74,6 +74,12 @@ As of 2026-12-04: 56 active rulings and 0 kills, from 59 ledger entries.
 | L-0060 | AGENTS.md §5 gains "Owner commits": whenever a session asks the owner to commit a file, it gives a link to GitHub's new-file page, or its … | 2026-11-29 | never |
 | L-0062 | Adopted from the model at its main (3.9.0). The model's tool changes since e116197 (S-040 and S-042) are applied onto the desk's governance/checks copies with … | 2026-12-01 | never |
 | L-0070 | The owner approves direction and critical decisions, not every action: scope and direction, a frozen spec's meaning and its freeze, milestone acceptance and the phase … | 2026-12-04 | never |
+| L-0071 | The plan stop rule's fourth option: the Definer fixes the three faults and writes the owner's answers into draft 4, and one focused confirmation review … | 2026-12-05 | never |
+| L-0072 | The alert job keeps its sealed record 35 days instead of 7, and AC41's count runs when the week's device log lands; the Definer writes … | 2026-12-05 | never |
+| L-0073 | Re-scope: the weekly count that measures V8 (AC41's count, and what reads its totals) leaves S-019 for a spec of its own, designed around one … | 2026-12-05 | never |
+| L-0074 | A fresh Critic reviews draft 6 (a7de3350); on a PASS its return is recorded as reviews/S-019/plan.md and S-019 is frozen at draft 6 with no … | 2026-12-05 | never |
+| L-0075 | The Definer writes draft 7, moving those tests' count parts and J9's count line to the weekly count's own spec and fixing the review's two … | 2026-12-05 | never |
+| L-0076 | Next session, the Definer finds every trace of the weekly count in specs/S-019.md and tests/acceptance/S-018/ by search, lists what the search found, and moves or … | 2026-12-05 | never |
 
 ## Kills
 None.

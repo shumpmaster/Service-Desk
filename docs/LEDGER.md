@@ -942,3 +942,16 @@ options_considered: Hold for now.
 decided_by: owner ("Name it, confirm, freeze (Recommended)", 2026-12-05, asked in session session_01QBwHGLxL1Y4CMTUWrrEXuK; recorded in decisions/questions/P-005-s019-draft8-stop.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0080 — Consolidation: S-019's completed review-route rulings
+date: 2026-12-05
+type: ruling
+supersedes: [L-0071, L-0074, L-0075, L-0076, L-0078]
+scope: P-005
+expires: never
+asked: The project pack stands at 1,589 of its 1,600 words, so the next ruling would overflow it. L-0071, L-0074, L-0075, L-0076 and L-0078 each set S-019's next draft and review on the way to its freeze, and S-019 was frozen at draft 9 (item/P-005, L-0079; reviews/S-019/plan.md).
+decision: Superseded as complete. The owner's answers in them stand where they were written: in S-019 as frozen and in their decision records (decisions/questions/P-005-s019-*.md). No rule changes; L-0072 and L-0073 stay active.
+licenses_next: Nothing.
+decided_by: delegate:orchestrator (housekeeping that keeps meaning, as the operating model's L-0074 did)
+proposed_by: orchestrator (session_01QBwHGHsN2Jf15LUEhKnRUj)
+reversibility: reversible

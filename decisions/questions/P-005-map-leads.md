@@ -1,4 +1,5 @@
 Ruling: B — the timeline is built to the frozen design first; letting the branch map lead the list (a tap on an event, a sideways drag) comes after the first build, as the timeline's first extension
+Recorded: the owner's own answer, typed in chat in the Chief of Staff's session on 6 December 2026, quoted verbatim below
 
 Question: questions/P-005-map-leads.md, filed in pull request #515 and put to the owner in the Chief of Staff's session session_01QBwHGNAn8wAK93LPD4yrVV on 6 December 2026, in chat.
 Milestone: M7

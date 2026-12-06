@@ -21,6 +21,7 @@ import {
   specPiece, specMilestones, roleOf, OWNER, isOwnerName,
 } from './eventbase.js';
 import { stateWord } from './states.js';
+import { rounds } from './reviewrounds.js';
 import { T11_TAKEN } from './events.js';
 
 /** AC8: an agent step with no ending record for more than this long shows `stalled` (decisions/P-005/stop-4.md, answer 2). */
@@ -436,26 +437,43 @@ function prSpec(p, idx, n) {
 // ---------- research (xv) ----------
 function researchEvents(p, idx, files, paths, log, make, src) {
   const out = [];
+  const keepsLog = paths.some((k) => /^dispatch-log\//.test(k));
   for (const path of paths) {
-    const m = /^research\/(Q-\d{3})(?:-(memo|source-check))?\.md$/.exec(path);
+    const m = /^research\/(Q-\d{3})(?:-to-Q-\d{3})?(?:-(memo|source-check)(?:-\d+)?)?\.md$/.exec(path);
     if (!m) continue;
+    if (!m[2] && /-to-Q-/.test(path)) continue;
     const text = files[path];
     const part = m[2] || 'question';
     const added = idx.addedBy(path);
     const w = writtenBy(added);
     const roleLine = log.find((l) => l.trigger === 'outcome' && l.record === path);
-    const who = roleLine ? roleLine.role : part === 'source-check' ? 'source-checker' : part === 'memo' ? 'researcher' : NR;
+    // (xv): `who` the role the dispatch log's line names where the project keeps one, else not recorded.
+    const who = roleLine ? roleLine.role : !keepsLog ? NR : part === 'source-check' ? 'source-checker' : part === 'memo' ? 'researcher' : NR;
+    const titles = { question: 'A research question is filed', memo: 'A research memo comes back', 'source-check': 'A source check' };
+    const base = {
+      kind: 'research', who, writer: w.writer, occurred_at: w.occurred_at, recorded_at: w.recorded_at,
+      piece: m[1], milestones: milestonesLine(text), session: w.session,
+    };
+    if (part === 'source-check') {
+      // (xv), (xi): one event per round; a file with one round makes one event.
+      const rs = rounds(text).filter((r) => !r.whole && r.verdict && /^(PASS|FAIL)$/.test(r.verdict));
+      if (rs.length > 1) {
+        for (const r of rs) {
+          const st = verdictState(r.verdict);
+          out.push(make({
+            ...base, sourceId: `${path}#round-${r.line}`, source: src(path, r.line),
+            title: r.verdict === 'PASS' ? 'A source check passes' : 'A source check fails', state: st, word: stateWord(st),
+          }));
+        }
+        continue;
+      }
+    }
     let st = 'done';
     if (part === 'source-check') {
       const v = deciding(text);
       st = v.verdict ? verdictState(v.verdict) : 'unknown';
     }
-    const titles = { question: 'A research question is filed', memo: 'A research memo comes back', 'source-check': 'A source check' };
-    out.push(make({
-      kind: 'research', sourceId: path, source: src(path), title: firstHeading(text) || titles[part],
-      state: st, word: stateWord(st), who, writer: w.writer === NR && added && commitInfo(added).agent ? w.writer : w.writer,
-      occurred_at: w.occurred_at, recorded_at: w.recorded_at, piece: m[1], milestones: milestonesLine(text), session: w.session,
-    }));
+    out.push(make({ ...base, sourceId: path, source: src(path), title: firstHeading(text) || titles[part], state: st, word: stateWord(st) }));
   }
   return out;
 }

@@ -1,0 +1,459 @@
+// Review rounds and the review files read by their own words (spec S-020, J1 (v), (ix), (xi), (xiii),
+// (xviii); specs/S-020.md:554-563). Pure: it reads only the files and commits a read got.
+//
+// Rule (xi), rounds and their verdicts (:556): a review file is read in rounds, told by its structure: a
+// part under a step heading (`## A. Stage 2 …`); a part under a heading of level 1 or 2, not the file's
+// first line, that starts `Round <k>` (not `Round <k> findings`), ends a phrase with `, round <k>`, or
+// starts `Confirmation`, `Focused confirmation`, `Earlier round`, `First`, `Second` or `Third check`,
+// `Deciding check`, `Review <k>`, `New draft`, `Re-check`, `Re-run`, `Check of the lines` or `The … return`;
+// with no such heading, a label line `Round <k> …: PASS|FAIL`, each a round; otherwise the file itself is
+// one round. A round's verdict is the first fixed verdict line in its part, in the census's spellings
+// (specs/_S-018-census.md, "Every way a verdict is written": S01, S02, S04 to S07, S15; a verdict in the
+// round's heading, S08 to S10), never the template line (S03), a mid-line quotation (S17), a heading
+// naming a verdict with no verdict word (S18) or a check tool's pasted output (S20). A verdict line above
+// the first round is a recorder's copy where rounds follow; where the latest round has no fixed verdict
+// it is that round's.
+//
+// Read here:
+//  - (v) and (xiii): a Critic's `critic.md` in a folder named for no pull request and no spec, told by its
+//    own title: a cold reading (one rolled-up event, its latest round's verdict, rolled into the event of
+//    the question or card its folder is named for); a readiness check in a project with no dispatch log
+//    and no cards (one event per round); a problem pre-mortem (one event, (ix)(f)); anything else none;
+//  - (ix)(a) a spec review's rounds set aside (`_plan-review-round<k>.md`, `_plan-rounds-<a>-<b>.md`);
+//    (ix)(b) the Critic's review of the locked tests (`_critic-checks.md`) where no outcome line names it;
+//    (ix)(c) the Reviewer's build review (`_reviewer-build.md`) and (ix)(d) a join-up review beside it;
+//    (ix)(e) Triage's return (triage/<name>.md); (ix)(g) the launch review (reviews/<spec>/reviewer.md);
+//    (ix)(h) a spec's or a build's round kept in any other directory, told by its heading.
+
+import { NR, list, map, makeEvent, commitIndex, writtenBy, fileSource, specPiece } from './eventbase.js';
+import { stateWord } from './states.js';
+
+const lines = (t) => String(t || '').replace(/^﻿/, '').replace(/\r\n?/g, '\n').split('\n');
+const word = (re) => new RegExp(`(?<![A-Za-z0-9])(?:${re})(?![A-Za-z0-9])`, 'i');
+
+/** A fixed verdict line's word (PASS, FAIL or the record's own word), or null (the census's spellings). */
+export function verdictLine(l) {
+  const s = String(l).replace(/^[\s\p{Cf}]+/u, '');
+  if (/^Verdict: PASS \| FAIL/.test(s)) return null; // S03, the template line
+  let m = /^Verdict(?: \([^)]*\))?:\s*(PASS|FAIL)\b/.exec(s); // S01, S06
+  if (m) return m[1];
+  m = /^\*\*Verdict:?\*\*:?\s*\**\s*(PASS|FAIL)\b/.exec(s) || /^\*\*Verdict:\s*(PASS|FAIL)\b/.exec(s); // S07
+  if (m) return m[1];
+  m = /^(?:ROUND \d+ (?:RE-REVIEW — )?)?VERDICT:\s*(PASS|FAIL)\b/.exec(s); // S04, S05
+  if (m) return m[1];
+  m = /^The round's verdict was (PASS|FAIL)\./.exec(s); // S15, the LL-68 sentence
+  if (m) return m[1];
+  m = /^\**Verdict:\**\s*([^*\n]+?)\**\s*$/.exec(s); // S02, another word (none, GAP, NOT JUDGED)
+  if (m && !/PASS|FAIL/.test(m[1])) return m[1].trim().replace(/[.:]$/, '') || null;
+  return null;
+}
+
+/** A verdict a heading gives: `Verdict: PASS` in it (S08), `(PASS)` or `(FAIL, …)` (S09), or ending in one (S10). */
+export function headingVerdict(h) {
+  const s = String(h).replace(/^#+\s*/, '');
+  let m = /Verdict:\s*(PASS|FAIL)\b/.exec(s);
+  if (m) return m[1];
+  m = /\((PASS|FAIL)\b[^)]*\)/.exec(s);
+  if (m) return m[1];
+  m = /(?::|—|-)\s*(PASS|FAIL)\b(?:\s+at\s+\S+)?\s*(?:\([^)]*\))?\s*$/.exec(s);
+  if (m) return m[1];
+  return null;
+}
+
+const ROUND_HEAD = /^#{1,2}\s+(?:Round \d+(?!\s+findings)\b|Confirmation|Focused confirmation|Earlier round|First\b|Second\b|Third check|Deciding check|Review \d+|New draft|Re-check|Re-run|Check of the lines|The .+ return)/i;
+const STEP_HEAD = /^#{1,2}\s+[A-Z]\.\s+\S/;
+const PHRASE_ROUND = /,\s*round \d+\b(?![^(]*\))/i;
+
+/** The round a heading starts, if it is a round's heading (not the file's first line). */
+function isRoundHeading(l, i) {
+  if (i === 0 || !/^#{1,2}\s/.test(l)) return false;
+  return STEP_HEAD.test(l) || ROUND_HEAD.test(l) || PHRASE_ROUND.test(l.replace(/^#+\s*/, ''));
+}
+
+/**
+ * The rounds of a review file by rule (xi): [{ k, heading, line, verdict, verdictLine }], in file order.
+ * `opts.labels` reads label lines `Round <k> …: PASS|FAIL` where no round heading is found.
+ */
+export function rounds(text, opts = {}) {
+  const L = lines(text);
+  const starts = [];
+  L.forEach((l, i) => {
+    if (!isRoundHeading(l, i)) return;
+    const prev = starts[starts.length - 1];
+    // A heading within four lines of the one before with no verdict between is the same round.
+    if (prev && i - prev <= 4 && !L.slice(prev + 1, i).some((x) => verdictLine(x))) return;
+    starts.push(i);
+  });
+  const out = [];
+  if (starts.length) {
+    starts.forEach((s, j) => {
+      const end = j + 1 < starts.length ? starts[j + 1] : L.length;
+      let v = null; let at = null;
+      for (let i = s + 1; i < end; i += 1) { const w = verdictLine(L[i]); if (w) { v = w; at = i + 1; break; } }
+      if (!v) { const hv = headingVerdict(L[s]); if (hv) { v = hv; at = s + 1; } }
+      const k = (/round (\d+)/i.exec(L[s]) || [])[1];
+      out.push({ k: k ? Number(k) : j + 1, heading: L[s].replace(/^#+\s*/, ''), line: s + 1, verdict: v, verdictLine: at, end });
+    });
+    // A verdict line above the first round, where the latest round has no fixed verdict, is that round's.
+    const above = L.slice(0, starts[0]).map((x, i) => [verdictLine(x), i + 1]).find(([w]) => w);
+    const latest = latestRound(out);
+    if (above && latest && !latest.verdict) { latest.verdict = above[0]; latest.verdictLine = above[1]; }
+    return out;
+  }
+  if (opts.labels) {
+    const labelled = [];
+    L.forEach((l, i) => {
+      const m = /^(?:\*\*)?Round (\d+)\b[^:\n]*:\s*\**\s*(PASS|FAIL)\b/.exec(l.replace(/^[-*]\s+/, ''));
+      if (m) labelled.push({ k: Number(m[1]), heading: l, line: i + 1, verdict: m[2], verdictLine: i + 1, end: i + 1 });
+    });
+    if (labelled.length > 1) return labelled;
+  }
+  let v = null; let at = null;
+  for (let i = 0; i < L.length; i += 1) { const w = verdictLine(L[i]); if (w) { v = w; at = i + 1; break; } }
+  return [{ k: 1, heading: firstHeading(text), line: 1, verdict: v, verdictLine: at, end: L.length, whole: true }];
+}
+
+/** The latest round: the last in the file, or the first where the file lists its rounds newest first. */
+export function latestRound(rs) {
+  if (!rs.length) return null;
+  const ks = rs.map((r) => r.k);
+  const newestFirst = ks.length > 1 && ks.every((k, i) => i === 0 || k < ks[i - 1]);
+  return newestFirst ? rs[0] : rs[rs.length - 1];
+}
+
+export const stateOfVerdict = (v) => (v === 'PASS' ? 'passed' : v === 'FAIL' ? 'failed' : 'unknown');
+const wordOf = (v) => {
+  const st = stateOfVerdict(v);
+  return st === 'unknown' && v ? stateWord('unknown') : stateWord(st);
+};
+
+export function firstHeading(text) {
+  const l = lines(text).find((x) => /^#\s/.test(x));
+  return l ? l.replace(/^#+\s*/, '') : '';
+}
+
+/** (xiii)'s title: the first `# ` line in the first ten, else the first line that is no verdict, cut at `: ` or `. `. */
+export function checkTitle(text) {
+  const L = lines(text);
+  const h = L.slice(0, 10).find((x) => /^#\s/.test(x));
+  let t = h ? h.replace(/^#\s+/, '') : L.find((x) => x.trim() && !verdictLine(x) && !/^(Reviewed|Outcome|Reviewer|Verdict):/.test(x.replace(/^[*_]+/, ''))) || '';
+  t = t.replace(/^[*_]+/, '');
+  const cut = /: |\. /.exec(t);
+  return cut ? t.slice(0, cut.index) : t;
+}
+
+/** The spec ids a heading names. */
+const specIds = (s) => [...new Set((String(s).match(/\bS-\d{3}\b/g) || []))];
+
+/** Every review event of the review files read by their own words, for every project of a read. */
+export function readReviewRounds(input, context = {}) {
+  const out = [];
+  for (const p of (input && input.projects) || []) out.push(...readProject(p, context.eventsOf ? context.eventsOf(p.project) : []));
+  return out;
+}
+
+function readProject(p, sofar) {
+  const repo = p.project;
+  const files = map(p.files);
+  const paths = Object.keys(files).sort();
+  const idx = commitIndex(p);
+  const out = [];
+  const logNames = (rec) => paths.some((k) => /^dispatch-log\//.test(k) && String(files[k]).includes(`"record":"${rec}"`));
+  const keepsLog = paths.some((k) => /^dispatch-log\//.test(k));
+  const seenText = new Set();
+  const keepsLogOrCards = paths.some((k) => /^dispatch-log\//.test(k) || (/^queue\//.test(k) && !/README\.md$/.test(k)));
+  const registrations = new Set(paths.filter((k) => /^experiments\/[^/_][^/]*\.md$/.test(k)).map((k) => {
+    const l1 = lines(files[k])[0] || '';
+    const m = /^# Experiment registration — (\S+)/.exec(l1) || /^# Experiment (\S+) —/.exec(l1);
+    return m ? m[1] : null;
+  }).filter(Boolean));
+  const add = (o) => { const e = makeEvent(repo, o); out.push(e); return e; };
+  const byWriter = (path) => writtenBy(idx.addedBy(path));
+  const roundSource = (path, r) => fileSource(p, path, r && !r.whole ? r.line : null);
+  const roundId = (path, r) => (r && !r.whole ? `${path}#round-${r.line}` : path);
+  const pieceOf = (spec) => specPiece(p, spec) || NR;
+
+  const roundEvent = (path, r, o) => {
+    const w = byWriter(path);
+    const st = stateOfVerdict(r.verdict);
+    return add({
+      kind: 'review', sourceId: roundId(path, r) + (o.idSuffix || ''), source: roundSource(path, r), title: o.title,
+      state: st, word: wordOf(r.verdict), who: o.who, writer: w.writer, recorded_at: w.recorded_at,
+      piece: o.piece, session: w.session, rolls_into: o.rolls_into === undefined ? null : o.rolls_into, links: o.links || [],
+    });
+  };
+
+  for (const path of paths) {
+    const text = files[path];
+    let m;
+
+    // (ix)(e) Triage's return.
+    if ((m = /^triage\/([^/]+)\.md$/.exec(path))) {
+      const item = (/^([PQ]-\d{3})/.exec(m[1]) || [])[1] || NR;
+      const r = rounds(text)[0];
+      roundEvent(path, { ...r, whole: true }, { title: firstHeading(text) || 'Triage traces why it failed three times', who: 'triage', piece: item });
+      continue;
+    }
+    m = /^reviews\/([^/]+)\/([^/]+)\.md$/.exec(path);
+    if (!m) continue;
+    const [, dir, name] = m;
+    // (xiv) spec and build review rounds kept in a project's own names, in a project with no dispatch log.
+    if (!keepsLog && xivFile(name)) {
+      if (seenText.has(text)) continue; // a file byte for byte another's is read once (rule (xi))
+      seenText.add(text);
+      const folderSpec = /^S-\d{3}$/.test(dir) ? dir : null;
+      const nameSpec = (/(?:^|[-_])s(\d{3})(?=r?-|$)/.exec(name) || [])[1];
+      const cls = xivFile(name);
+      if (cls === 'triage') {
+        const r = { ...rounds(text)[0], whole: true };
+        roundEvent(path, r, { title: 'Triage traces why it failed three times', who: rosterRole(repo, 'triage'), piece: pieceOf(folderSpec || (nameSpec && `S-${nameSpec}`)) });
+        continue;
+      }
+      for (const r of specParts(text)) {
+        if (!r.verdict || !/^(PASS|FAIL)$/.test(r.verdict)) continue;
+        const ids = specIds(r.heading);
+        if (ids.length > 1) continue;
+        const s = ids[0] || (nameSpec && `S-${nameSpec}`) || folderSpec;
+        const title = cls === 'build' ? (r.verdict === 'PASS' ? 'The build passes independent review' : 'The build fails independent review')
+          : (r.verdict === 'PASS' ? 'The spec passes its review' : 'The spec fails its review');
+        roundEvent(path, r, { title, who: rosterRole(repo, cls === 'build' ? 'reviewer' : 'plan'), piece: s ? pieceOf(s) : NR });
+      }
+      continue;
+    }
+    // (xiv) Model-Lab's plan.md: every round before the latest is an event of its own ((ii) draws the latest).
+    if (!keepsLog && /^S-\d{3}$/.test(dir) && name === 'plan') {
+      const rs = rounds(text).filter((r) => !r.whole);
+      const latest = latestRound(rs);
+      for (const r of rs) {
+        if (r === latest || !r.verdict || !/^(PASS|FAIL)$/.test(r.verdict)) continue;
+        roundEvent(path, r, { title: r.verdict === 'PASS' ? 'The spec passes its review' : 'The spec fails its review', who: rosterRole(repo, 'plan'), piece: pieceOf(dir) });
+      }
+      continue;
+    }
+    if (/^\d+$/.test(dir)) continue; // (i), read with the pull request's verdict files
+    if (registrations.has(dir)) continue; // (iii): an experiment's check makes no event of its own
+
+    if (/^S-\d{3}$/.test(dir)) {
+      const spec = dir;
+      // (ix)(a) a spec review's rounds set aside.
+      if (/^_plan-review-round\d+$/.test(name) || /^_plan-rounds-\d+-\d+$/.test(name)) {
+        for (const r of rounds(text)) {
+          if (!r.verdict || !/^(PASS|FAIL)$/.test(r.verdict)) continue; // (xx)(c), (j): a round with no fixed verdict makes no event
+          const ids = specIds(r.whole ? firstHeading(text) : r.heading);
+          if (ids.length > 1) continue; // open question 24's
+          const s = ids[0] || spec;
+          roundEvent(path, r, { title: r.verdict === 'PASS' ? 'The spec passes its review' : 'The spec fails its review', who: 'critic', piece: pieceOf(s) });
+        }
+        continue;
+      }
+      // (ix)(b) the Critic's review of the locked tests, where no outcome line names it.
+      if (name === '_critic-checks') {
+        if (logNames(path)) continue; // (viii)(b)'s lines make the events
+        for (const r of rounds(text)) {
+          if (!r.verdict || !/^(PASS|FAIL)$/.test(r.verdict)) continue;
+          roundEvent(path, r, { title: r.verdict === 'PASS' ? 'The tests pass their review' : 'The tests fail their review', who: 'critic', piece: pieceOf(spec) });
+        }
+        continue;
+      }
+      // (ix)(c) the Reviewer's build review, and (ix)(d) the join-up review beside it.
+      if (name === '_reviewer-build') {
+        const ids = specIds(firstHeading(text));
+        if (ids.length > 1) continue;
+        const s = ids[0] || spec;
+        const r = { ...rounds(text)[0], whole: true };
+        if (!r.verdict) { const v = lines(text).map(verdictLine).find(Boolean); r.verdict = v || null; }
+        roundEvent(path, r, { title: r.verdict === 'FAIL' ? 'The build fails independent review' : 'The build passes independent review', who: 'reviewer', piece: pieceOf(s) });
+        const ju = lines(text).findIndex((l) => /^# Join-up review — /.test(l));
+        if (ju >= 0) {
+          const w = byWriter(path);
+          const st = stateOfVerdict(r.verdict);
+          add({
+            kind: 'review', sourceId: `${path}#join-up`, source: fileSource(p, path, ju + 1), title: 'The pieces fit together',
+            state: st, word: wordOf(r.verdict), who: 'reviewer', writer: w.writer, recorded_at: w.recorded_at, piece: pieceOf(s), session: w.session,
+          });
+        }
+        continue;
+      }
+      // (ix)(g) the launch review: reviews/<spec id>/reviewer.md whose title names `launch`.
+      if (name === 'reviewer' && word('launch').test(checkTitle(text) + ' ' + firstHeading(text))) {
+        const r = { ...rounds(text)[0], whole: true };
+        if (!r.verdict) r.verdict = lines(text).map(verdictLine).find(Boolean) || null;
+        roundEvent(path, r, { title: 'The launch review', who: 'reviewer', piece: pieceOf(spec) });
+      }
+      continue;
+    }
+
+    // (v), (xiii): a Critic's check told by its own title.
+    if (name === 'critic') {
+      if (paths.some((k) => k.startsWith(`reviews/${dir}/`) && /Reviewed:.*\bS-\d{3}\b/.test(files[k]) && k === path)) continue; // (xx)(c), (l)
+      const title = checkTitle(text);
+      const kind = criticCheckKind(title);
+      if (!kind) continue;
+      const rs = rounds(text);
+      const real = rs.filter((r) => r.verdict);
+      if (kind === 'readiness' && !keepsLogOrCards) {
+        const item = (/^([PQ]-\d{3})/.exec(dir) || [])[1] || NR;
+        for (const r of rs.filter((x) => /^(PASS|FAIL)$/.test(x.verdict || ''))) {
+          roundEvent(path, r, { title: r.verdict === 'PASS' ? 'The brief passes its readiness check' : 'The brief fails its readiness check', who: 'critic', piece: item });
+        }
+        continue;
+      }
+      if (kind === 'readiness') continue; // in this repository readiness checks stay (viii)(a)'s
+      const latest = latestRound(rs);
+      const v = latest && latest.verdict ? latest.verdict : (real.length ? real[real.length - 1].verdict : null);
+      let rolls = null; let piece = (/^([PQ]-\d{3})/.exec(dir) || [])[1] || NR;
+      if (kind === 'cold') {
+        const target = [`decisions/questions/${dir}.md`, `queue/${dir}.md`, `questions/${dir}.md`].find((k) => k in files);
+        const ev = target && sofar.find((e) => e.id === `${repo}/${e.kind}/${target}` || (e.source && e.source.startsWith(`${target}@`)));
+        if (ev) { rolls = ev.id; piece = ev.piece; }
+      }
+      const kept = paths.filter((k) => k.startsWith(`reviews/${dir}/_critic-r`)).map((k) => fileSource(p, k));
+      roundEvent(path, { verdict: v, whole: true }, {
+        title: kind === 'cold' ? 'The Critic reads a card cold' : 'The right problem, and its risks',
+        who: 'critic', piece, rolls_into: rolls, links: kept,
+      });
+      continue;
+    }
+
+    // (ix)(h): a spec's or a build's round kept in any other directory, told by its own words.
+    if (/^[PQ]-\d{3}$/.test(dir)) continue; // an item's own directory: (vi) and (vii)
+    if (dir.startsWith('_')) continue;
+    if (/^_(design|build|launch)-gate-\d+-critic/.test(name)) continue;
+    if (paths.some((k) => k === `reviews/${dir}/critic.md`) && /^_critic-r\d+/.test(name)) continue; // a check's kept rounds
+    otherDirRounds(p, path, name, text, add, byWriter, pieceOf);
+  }
+  return out;
+}
+
+/** (xiv)'s file names: 'plan' for a spec's review round, 'build' for a build's, 'triage' for a Triage return, else null. */
+export function xivFile(name) {
+  if (/^_plan-review-s\d{3}r?-round\d+-verbatim$/.test(name)) return 'plan';
+  if (/^_(?:draft\d+-)?plan-review-(?:round\d+|confirm)-verbatim$/.test(name)) return 'plan';
+  if (/^_confirmation-review/.test(name)) return 'plan';
+  if (/^_build-review-round\d+-verbatim$/.test(name) || /^_build-review-s\d{3}(?:-round\d+)?(?:-verbatim)?$/.test(name)) return 'build';
+  if (/^_triage-[\w-]+-verbatim$/.test(name)) return 'triage';
+  return null;
+}
+
+/** A (xiv) file's rounds: its parts under headings naming a spec and a round where two or more, else rule (xi)'s. */
+function specParts(text) {
+  const L = lines(text);
+  const heads = [];
+  L.forEach((l, i) => { if (/^#{1,2}\s/.test(l) && specIds(l).length === 1 && /round \d+/i.test(l)) heads.push(i); });
+  if (heads.length < 2) {
+    const rs = rounds(text);
+    if (rs.length === 1 && rs[0].whole) {
+      const h = L.find((l) => /^#{1,2}\s/.test(l)) || '';
+      rs[0].heading = h.replace(/^#+\s*/, '');
+    }
+    return rs;
+  }
+  return heads.map((h, j) => {
+    const end = j + 1 < heads.length ? heads[j + 1] : L.length;
+    let v = null; let at = null;
+    for (let i = h + 1; i < end; i += 1) { const w = verdictLine(L[i]); if (w) { v = w; at = i + 1; break; } }
+    return { k: Number((/round (\d+)/i.exec(L[h]) || [])[1]) || j + 1, heading: L[h].replace(/^#+\s*/, ''), line: h + 1, verdict: v, verdictLine: at, end };
+  });
+}
+
+// Each project's roster, as rule (xviii) names it (the rosters are read from the projects' main branches,
+// which a read does not hand in): Personal-Org-Operating-Model has no Critic, so its plan reviews are the
+// Reviewer's; the portfolio names no role.
+const NO_CRITIC = new Set(['Personal-Org-Operating-Model']);
+const NO_ROSTER = new Set(['portfolio']);
+function rosterRole(repo, what) {
+  const name = String(repo).split('/').pop();
+  if (NO_ROSTER.has(name)) return NR;
+  if (what === 'plan') return NO_CRITIC.has(name) ? 'reviewer' : 'critic';
+  return what;
+}
+
+/** (xiii)'s six tests on a Critic's check's title: 'cold', 'readiness', 'premortem', or null (no event). */
+export function criticCheckKind(title) {
+  const t = String(title);
+  const pathQ = /(?<![/\w-])(?:questions|queue)\/[\w.-]+\.md/.test(t.replace(/decisions\/questions\//g, ''));
+  const wordQ = /(?<![A-Za-z0-9/-])(questions?|cards?)(?![A-Za-z0-9/-])/i.test(t) && !/research question/i.test(t);
+  if (pathQ || wordQ) return 'cold';
+  if (/definition-of-ready/i.test(t) || word('readiness').test(t) || briefOfProjectDocument(t)) return 'readiness';
+  if (word('pre-mortems?|premortems?').test(t) && word('problems?').test(t)) return 'premortem';
+  if (word('lines?|neutral|neutrality|neutral-phrasing|research|experiments?|registrations?|dry runs?').test(t) || /docs\/PROJECT\.md/.test(t)) return null;
+  if (word('cold read|cold reading|cold readings|read cold').test(t)) return 'cold';
+  return null;
+}
+
+/** Test (2)'s third form: `brief` or `briefs` whose next path is the project document. */
+function briefOfProjectDocument(t) {
+  const re = /(?<![A-Za-z0-9])briefs?(?![A-Za-z0-9])/gi;
+  let m;
+  while ((m = re.exec(t))) {
+    const next = /[\w.-]*\/[\w./-]+/.exec(t.slice(m.index + m[0].length));
+    if (next && /^docs\/(PROJECT|projects\/[\w-]+)\.md/.test(next[0])) return true;
+  }
+  return false;
+}
+
+const EXCLUDE = word('Design reviewers?|pictures?|security|dry runs?|lines?|experiments?|checks');
+const BUILD_WHO = word('Reviewers?|build reviews?');
+const BUILD_WHAT = word('stages?|builds?');
+const SPEC_WHO = word('Critics?|Reviewers?|plan reviews?');
+const SPEC_WHAT = word('plans?|drafts?|amendments?');
+
+/** (ix)(h)'s class of a heading: 'build', 'spec' or null. */
+function roundClass(h) {
+  if (EXCLUDE.test(h)) return null;
+  if (BUILD_WHO.test(h) && BUILD_WHAT.test(h)) return 'build';
+  if (SPEC_WHO.test(h) && !BUILD_WHAT.test(h) && (specIds(h).length || SPEC_WHAT.test(h))) return 'spec';
+  return null;
+}
+
+function otherDirRounds(p, path, name, text, add, byWriter, pieceOf) {
+  const L = lines(text);
+  const top = firstHeading(text);
+  const vls = L.map((l, i) => [verdictLine(l), i]).filter(([v]) => v && /^(PASS|FAIL)$/.test(v));
+  const out = [];
+  const make = (cls, verdict, heading, line, suffix) => {
+    const ids = specIds(heading).length ? specIds(heading) : specIds(top);
+    if (ids.length > 1) return; // open question 24's
+    const w = byWriter(path);
+    const st = stateOfVerdict(verdict);
+    const title = cls === 'build' ? (verdict === 'PASS' ? 'The build passes independent review' : 'The build fails independent review')
+      : (verdict === 'PASS' ? 'The spec passes its review' : 'The spec fails its review');
+    add({
+      kind: 'review', sourceId: path + suffix, source: fileSource(p, path, suffix ? line : null), title,
+      state: st, word: stateWord(st), who: NR, writer: w.writer, recorded_at: w.recorded_at,
+      piece: ids.length ? pieceOf(ids[0]) : NR, session: w.session,
+    });
+  };
+  if (!top) {
+    // A file with no heading is told by its name alone.
+    let cls = null;
+    if (/^_plan-review-|^_plan-critic-/.test(name)) cls = 'spec';
+    else if (/^_build-review-/.test(name) && !/security/.test(name)) cls = 'build';
+    if (!cls || !vls.length) return out;
+    make(cls, vls[0][0], '', 1, '');
+    return out;
+  }
+  if (vls.length <= 1) {
+    const cls = roundClass(top);
+    const v = vls.length ? vls[0][0] : headingVerdict(top);
+    if (cls && v && /^(PASS|FAIL)$/.test(v)) make(cls, v, top, 1, '');
+    return out;
+  }
+  // Several verdict lines: each its own part, under the nearest heading above it below the previous one.
+  if (EXCLUDE.test(top)) return out;
+  let prev = -1;
+  const parts = [];
+  for (const [v, i] of vls) {
+    let h = -1;
+    for (let j = i - 1; j > prev; j -= 1) if (/^#/.test(L[j])) { h = j; break; }
+    if (h < 0) return out; // a verdict line with no heading of its own: open question 24's
+    parts.push({ v, h });
+    prev = i;
+  }
+  for (const part of parts) {
+    const heading = L[part.h].replace(/^#+\s*/, '');
+    const cls = roundClass(`${top} ${heading}`);
+    if (cls) make(cls, part.v, heading, part.h + 1, `#part-${part.h + 1}`);
+  }
+  return out;
+}

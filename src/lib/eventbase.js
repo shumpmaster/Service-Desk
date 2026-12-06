@@ -217,7 +217,7 @@ export function specPiece(p, specId) {
   const path = Object.keys(files).find((k) => k === `specs/${specId}.md` || k.startsWith(`specs/${specId}-`));
   if (!path) return null;
   const v = headerField(files[path], 'design_id');
-  return v && /^[A-Z]-\d+/.test(v) ? v : null;
+  return v && /^[A-Za-z0-9][\w.-]*$/.test(v) && !/^(none|n\/a|tbd)$/i.test(v) ? v : null; // an id, never the template's `<id>`
 }
 
 /** A spec's milestones, from the `milestones:` line of its header (AC12), or null. */

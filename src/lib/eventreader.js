@@ -9,6 +9,7 @@
 import { readGithubEvents } from './events.js';
 import { readRecordEvents } from './recordevents.js';
 import { readSessions } from './sessionevents.js';
+import { readReviewRounds } from './reviewrounds.js';
 import { numberEvents } from './eventnumbers.js';
 
 /** `{ events, sessions }` for a read: `input` is `{ now, projects: [ … ] }` as J1's read hands it. */
@@ -16,7 +17,9 @@ export function readTimeline(input, options = {}) {
   const github = readGithubEvents(input, options);
   const records = readRecordEvents(input, options);
   const { events: sessionEvents, sessions } = readSessions(input, options);
-  const events = [...github, ...records, ...sessionEvents];
+  const sofar = [...github, ...records];
+  const reviews = readReviewRounds(input, { eventsOf: (project) => sofar.filter((e) => e.project === project) });
+  const events = [...sofar, ...reviews, ...sessionEvents];
   const filesByRepo = new Map(((input && input.projects) || []).map((p) => [p.project, p.files || {}]));
   numberEvents(events, (project) => filesByRepo.get(project) || {});
   return { events, sessions };

@@ -157,16 +157,21 @@ model S-033 adds (every ask filed):
   sessions  (AC6) every sessions/chief-of-staff/<session id>.jsonl file (the id of 1 to 100 of A-Z a-z 0-9 _ -, a
             regular file): each line one JSON object, a start (event, session, time, doing), helper (event, session,
             role, started, ended, reported: tokens, tool_uses and duration_ms, each a whole number or null), checkin
-            (event, session, time, context_used) or end line (event, session, time, usage: model S-020's usage
-            object), with no key missing or extra but model S-040's optional keys, each type-checked on the events
-            that allow it (project on any line; name and from_handover on a start; handover_required on a checkin or
-            an end; context_used, handover, handed_on and snapshot on an end); every time UTC ISO-8601 (`Z` or
-            `+00:00`); a start, checkin or end line's time never earlier than the previous start or end line's (a
-            checkin is not one), a helper's started not after its ended; each line's session the file's name. With
-            --base, a line changed or removed since REF is a finding. With --base and --branch equal to
-            --default-branch (a run of the default branch), each commit in REF..HEAD by `chief-of-staff` after the
-            commit that added the first session file whose Agent-Session: has no start line at HEAD is a NOTE, never a
-            failure.
+            (event, session, time, context_used), end (event, session, time, usage: model S-020's usage object) or
+            correction line (model S-043: event, session, time, line, ended, why, by; line a whole number of at
+            least 1, why a non-empty string, by a session id), with no key missing or extra but model S-040's
+            optional keys, each type-checked on the events that allow it (project on any line; name and
+            from_handover on a start; handover_required on a checkin or an end; context_used, handover, handed_on
+            and snapshot on an end); every time UTC ISO-8601 (`Z` or `+00:00`); a start, checkin or end line's time
+            never earlier than the previous start or end line's (a checkin or correction is not one), a helper's
+            started not after its ended; each line's session the file's name. Then each correction without a
+            finding of its own, in file order: the line it names is an earlier helper line whose only finding is
+            its ended being null, else a finding; a later correction of a line already validly corrected is a
+            NOTE; its ended not before that helper's started nor after its own time, else a finding; with none,
+            that helper's null-ended finding is dropped (model S-043). With --base, a line changed or removed since
+            REF is a finding. With --base and --branch equal to --default-branch (a run of the default branch), each
+            commit in REF..HEAD by `chief-of-staff` after the commit that added the first session file whose
+            Agent-Session: has no start line at HEAD is a NOTE, never a failure.
 
 model S-034 adds (tasks and steps):
   trace     also lists, under each `sprint PR #<n>` line, that pull request's steps. Its merge commit is a
@@ -2633,12 +2638,15 @@ SESSION_FILE_RE = re.compile(r"([A-Za-z0-9_-]{1,100})\.jsonl")
 SESSION_KEYS = {"start": ("event", "session", "time", "doing"),
                 "helper": ("event", "session", "role", "started", "ended", "reported"),
                 "checkin": ("event", "session", "time", "context_used"),
-                "end": ("event", "session", "time", "usage")}
+                "end": ("event", "session", "time", "usage"),
+                # model S-043 AC1: a helper line's lost end time, put right by a line added to the end of the file
+                "correction": ("event", "session", "time", "line", "ended", "why", "by")}
 # model S-040 AC3: the optional keys each event may carry.
 SESSION_OPTIONAL = {"start": ("project", "name", "from_handover"),
                     "helper": ("project",),
                     "checkin": ("project", "handover_required"),
-                    "end": ("project", "context_used", "handover_required", "handover", "handed_on", "snapshot")}
+                    "end": ("project", "context_used", "handover_required", "handover", "handed_on", "snapshot"),
+                    "correction": ("project",)}
 REPORTED_KEYS = ("tokens", "tool_uses", "duration_ms")
 SNAPSHOT_KEYS = ("project", "idea", "established", "left_open", "next", "heading", "outlook", "marks")
 OUTLOOKS = ("On plan", "Plan adjusted", "Rethinking", "Ended", "Can't say yet")
@@ -2655,6 +2663,10 @@ SESSION_RULES = {
                 "established, left_open, next, heading (each a string), outlook (On plan, Plan adjusted, "
                 "Rethinking, Ended or Can't say yet) and marks (a list of distinct strings, each Late, Process "
                 "fault or Steps waived), no two sharing a project",
+    # model S-043 AC1: a correction line's own keys
+    "line": "a whole number of at least 1",
+    "why": "a non-empty string",
+    "by": "a session id of 1 to 100 of A-Z a-z 0-9 _ -",
 }
 UTC_RE = re.compile(r"(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,9}))?(?:Z|\+00:00)")
 
@@ -2728,6 +2740,9 @@ SESSION_TYPES = {
     "handover": lambda v: v is None or _text(v),
     "handed_on": lambda v: isinstance(v, str) and v in ("all", "part"),
     "snapshot": _snapshot,
+    "line": lambda v: type(v) is int and v >= 1,
+    "why": _text,
+    "by": lambda v: isinstance(v, str) and bool(SESSION_ID_RE.fullmatch(v)),
 }
 
 
@@ -2743,7 +2758,7 @@ def session_line_problems(sid, n, obj, prev):
     if not isinstance(event, str):
         return ["line %d: event has the wrong type (a string)" % n]
     if event not in SESSION_KEYS:
-        return ["line %d: unknown event %r (start, helper, checkin or end)" % (n, event)]
+        return ["line %d: unknown event %r (start, helper, checkin, end or correction)" % (n, event)]
     keys = SESSION_KEYS[event]
     allowed = keys + SESSION_OPTIONAL[event]
     out += ["line %d: missing key %s" % (n, k) for k in keys if k not in obj]
@@ -2782,12 +2797,50 @@ def session_line_problems(sid, n, obj, prev):
     for k in sorted(SESSION_TYPES):
         if k in obj and k in allowed and not SESSION_TYPES[k](obj[k]):
             out.append("line %d: %s has the wrong type (%s)" % (n, k, SESSION_RULES[k]))
+    # A correction's time, like a check-in's, is neither compared with the mark nor moves it (model S-043 AC1).
     if event in ("start", "checkin", "end") and "time" in times:
         if prev[0] is not None and times["time"] < prev[0]:
             out.append("line %d: its time is earlier than the time of the previous start or end line" % n)
         if event != "checkin":            # model S-040 AC3: a check-in does not move the mark
             prev[0] = times["time"]
     return out
+
+
+def _null_ended(n):
+    return "line %d: ended None is not UTC ISO-8601 (yyyy-mm-ddThh:mm:ssZ)" % n
+
+
+def correction_problems(objs, found):
+    """model S-043 AC2, pass two: each correction line, in file order, against pass one's findings `found` (one
+    list per line of `objs`). Returns (dropped, later, ignored): the (line number, finding) pairs of pass one that
+    valid corrections drop, pass two's own findings in line order, and the (line number, named line) of each later
+    correction of a line already validly corrected."""
+    dropped, later, ignored, corrected = set(), [], [], set()
+    for n, obj in enumerate(objs, 1):
+        if not (isinstance(obj, dict) and obj.get("event") == "correction") or found[n - 1]:
+            continue                                  # step 1: a correction with a finding of its own corrects nothing
+        target = obj["line"]
+        named = objs[target - 1] if target < n else None
+        if not (isinstance(named, dict) and named.get("event") == "helper" and named.get("ended") is None
+                and found[target - 1] == [_null_ended(target)]):
+            later.append("line %d: correction of line %d: not an earlier helper line whose only finding is a null "
+                         "ended" % (n, target))      # step 2: judged on pass one's findings alone
+            continue
+        if target in corrected:                       # step 3: the first valid correction stands
+            ignored.append((n, target))
+            continue
+        ended = utc_time(obj["ended"])                # step 4: strictly before or after; equal passes
+        bad = False
+        if ended < utc_time(named["started"]):
+            later.append("line %d: correction of line %d: its ended is before that helper's started" % (n, target))
+            bad = True
+        if ended > utc_time(obj["time"]):
+            later.append("line %d: correction of line %d: its ended is after its own time" % (n, target))
+            bad = True
+        if not bad:
+            corrected.add(target)
+            dropped.add((target, _null_ended(target)))
+    return dropped, later, ignored
 
 
 def _session_lines(text):
@@ -2807,8 +2860,9 @@ def _has_start(text, sid):
 
 
 def check_sessions(root, base=None, branch=None, default_branch=None):
-    """model S-033 AC6, model S-040: (findings, notes) for the Chief of Staff's session files: the four line forms
-    (start, helper, checkin, end) and the optional keys each event may carry, each type-checked."""
+    """model S-033 AC6, model S-040, model S-043: (findings, notes) for the Chief of Staff's session files: the five
+    line forms (start, helper, checkin, end, correction) and the optional keys each event may carry, each
+    type-checked; then each correction line against the lines before it (correction_problems)."""
     if base is not None:
         g.verify_commit(root, base)
     v, notes = [], []
@@ -2831,12 +2885,20 @@ def check_sessions(root, base=None, branch=None, default_branch=None):
                 continue
             files[rel] = text
             prev = [None]
+            objs, found = [], []
             for n, line in enumerate(_session_lines(text), 1):
                 try:
                     obj = _one_object(line)
                 except (ValueError, RecursionError):
                     obj = None
-                v += ["%s %s (model S-033 AC6)" % (rel, p) for p in session_line_problems(m.group(1), n, obj, prev)]
+                objs.append(obj)
+                found.append(session_line_problems(m.group(1), n, obj, prev))
+            dropped, later, ignored = correction_problems(objs, found)
+            for n, problems in enumerate(found, 1):
+                v += ["%s %s (model S-033 AC6)" % (rel, p) for p in problems if (n, p) not in dropped]
+            v += ["%s %s (model S-033 AC6)" % (rel, p) for p in later]
+            notes += ["NOTE: %s line %d: a later correction of line %d is ignored; the first valid one stands "
+                      "(model S-043)" % (rel, n, target) for n, target in ignored]
     if base is not None:
         for rel in sorted(_ls(root, base, SESSIONS_REL)):
             old = g.git_blob(root, base, rel)

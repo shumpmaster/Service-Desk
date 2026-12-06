@@ -1,7 +1,7 @@
 # Written only by the Orchestrator (model S-012 AC1).
 kind = "project"
 stage = 3
-state = "waiting-owner"
+state = "ready"
 role = "critic-gate"
 last_verdict = "none"
 plan_round = 0
@@ -9,9 +9,8 @@ build_round = 0
 confirm_used = false
 attempts = 0
 sessions = 0
-gate = "criteria"
 card = 8
-gate_n = 1
-gate_recommendation = "**The Critic's recommendation:** proceed. The plan passed review and the locked checks passed at round 3 [reviews/S-019/_critic-checks.md]. The spec carries a stop rule and a proposed 33,000-line ceiling [specs/S-019.md:872]. I read the case's other citations and found no claim the records do not support. The case should be corrected before the owner rules, as the findings below say."
+next_gate = "criteria"
+gate_n = 2
 spec = "S-019"
 superseded = ["S-010", "S-011", "S-012", "S-013", "S-015", "S-016", "S-017", "S-018"]

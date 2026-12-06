@@ -683,8 +683,11 @@ def _any(patterns, n):
 
 
 def superseded_spec(source, entry):
-    """The spec a Definer's session supersedes (model S-013 AC7): the last spec the item's status file
-    lists as superseded whose file in the source tree is not yet marked `superseded`; else None."""
+    """The spec a Definer's session supersedes (model S-013 AC7): the old spec the owner's latest
+    answer replaced, which is the last spec on the item's status file's superseded list that has a
+    file in the source tree (one listed after it with no file never got written), if that file is not
+    yet marked `superseded`; else None. Specs earlier on the list are not briefed: one superseded only
+    in part (a milestone it still records) stays as it is."""
     data = read_regular(os.path.join(source, "status", "%s.toml" % entry["item"]))
     try:
         st = tomllib.loads(data.decode("utf-8")) if data is not None else {}
@@ -700,8 +703,7 @@ def superseded_spec(source, entry):
             if g.is_spec_name(n) and g.spec_id(n) == sid:
                 text = read_regular(os.path.join(specs, n))
                 status = g.spec_status(text.decode("utf-8", "replace"))[0] if text is not None else None
-                if status != "superseded":
-                    return sid
+                return sid if status != "superseded" else None
     return None
 
 

@@ -54,3 +54,19 @@ spec: specs/S-019.md (frozen at draft 9)   surface owner: check-author
 - Run `python3 governance/checks/v3_checks.py joins --root .`, as before.
 - Each fixed blocking check must fail on a deliberately broken fake, with its failing line; keep the fakes in scratch, not committed. For K2-A and K2-C, also show that a correct fake now passes.
 - Return the six-part contract, with a table: each finding → the file:line that fixes it.
+
+## Round 2's findings (added by the Chief of Staff, 5 December 2026)
+Round 2 (reviews/S-019/_critic-checks.md, "Round 2") passed every round 1 fix and both settlings. It failed on one fault of meaning and two small points. The verdict has been copied into your worktree. Fix all three in one commit, with the signature `Agent-Session: session_01QBwHGHsN2Jf15LUEhKnRUj/check-author-3`.
+- **R2-A (of meaning):** AC20's "the same states" means J2's state value, not the words a row prints.
+  - Define `state` in README.md:27 as J2's state value the row shows, from J2's closed set.
+  - Compare that value at s019-j4-waiting.test.mjs:182.
+  - Keep the presence checks for the value.
+  - A core row form that prints no state word must still pass, since the adapter reports the value.
+- **R2-B (small):** hand Service-Desk's `workflow_token` a 404 too, so that every project is read with the job's key (J5 :660). Keep the test title true.
+- **R2-C (small):** drop the words-split pieces from AC62's `bad` set. The ids, titles and paths from the fifth project's waiting list cover AC62's "step ids, titles or name".
+
+Verify as before:
+- the full suite's counts;
+- R2-A: a correct fake whose core rows print no state word passes, and a fake with a wrong state value fails;
+- R2-B: a fake reading Service-Desk with the workflow's token fails;
+- R2-C: a correct fake whose clear log holds "Waiting for your decision" passes.

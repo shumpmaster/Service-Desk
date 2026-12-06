@@ -99,7 +99,11 @@ must_not_see = ["docs/reports/**", "docs/briefs/**"]
 # independent view, never the Chief of Staff's notes (kept out by name, S-014).
 must_read = ["docs/gates/{item}/**", "docs/gates/_GATE.md", "docs/PROJECT.md", "docs/projects/{item}.md", "specs/{spec}.md", "reviews/{spec}/**", "reviews/{item}/**", "decisions/{item}/*.md", "status/{item}.toml", "dispatch-log/*.jsonl", "{ruling}"]
 # S-023's sprints: a merged item's line and a pull request's reviews/<n>/reviewer.md.
-may_read = ["research/**", "docs/design/**", "docs/handover/**", "status/merges.jsonl", "reviews/**", "decisions/questions/**",
+may_read = ["research/**", "docs/handover/**", "status/merges.jsonl", "reviews/**", "decisions/questions/**",
+            # The design folder's text records only, not its mockup versions, build screenshots or reference
+            # pictures: the whole folder outgrew the 128 MiB pack cap (decisions/questions/P-005-gate-critic-pack.md, A).
+            "docs/design/*", "docs/design/library/**", "docs/design/cards/**", "docs/design/screens/**",
+            "docs/design/audits/**", "docs/design/requests/**",
             "docs/users/**"]  # the target-user profile a case may cite (S-025 AC5)
 # The User representative's records, reviews/<item>/_<phase>-gate-<n>-user.md, are left out of this
 # pack by name by the session runner, as the Chief of Staff's notes are, and gate-packs names one in

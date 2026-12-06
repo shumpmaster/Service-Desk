@@ -42,7 +42,12 @@ may_read = ["specs/**",  # the specs a new spec supersedes, to check what it car
             "docs/playbooks/**", "library/**", "tests/acceptance/**", "checks/**",  # the checks it reviews (S-016 AC6); holdouts are always excluded
             "governance/standards/definition-of-ready.md",  # the card's "The definition of ready" (D-052), as a file
             "decisions/**",  # the owner's ruling records (model L-0119); the Chief of Staff's -notes.md never enter a pack
-            "docs/design/**",  # Design's join-up review (S-024 AC7)
+            # Design's join-up review (S-024 AC7): the design folder's records and mockup v56's build notes and source (its page is over [limits] file_bytes),
+            # not the other mockup versions, build screenshots or reference pictures: the whole folder outgrew the 128 MiB
+            # pack cap (decisions/questions/P-005-build-packs.md, A; as for critic-gate)
+            "docs/design/*", "docs/design/library/**", "docs/design/cards/**", "docs/design/screens/**",
+            "docs/design/audits/**", "docs/design/requests/**", "docs/design/references/*.md",
+            "docs/design/mockups/TIMELINE-CURRENT.md", "docs/design/mockups/build-v56/**",
             "docs/users/**", "research/**",  # the definition of ready's section 9: the profile and the research it cites (S-025 AC5)
             "experiments/{item}-*.md"]  # the item's experiment registrations a spec cites (L-0053; triage/P-005.md on item/P-005)
 # "The writer's drafts and reasoning; the writer's own summary of its work."
@@ -79,7 +84,15 @@ include_feedback = ["research/{item}-source-check.md"]
 [roles.builder]
 # "The frozen spec, join sheets, the project intent, the locked checks (D-054)."
 must_read = ["specs/{spec}.md", "docs/PROJECT.md", "docs/projects/{item}.md", "tests/acceptance/**", "checks/**"]
-may_read = ["src/**", "tests/**", "docs/**", "library/**", "{ruling}"]
+# Every folder of docs/, and of the design folder its records and mockup v56's build notes and source (its page is over [limits] file_bytes), not the other
+# mockup versions, build screenshots or reference pictures: docs/** outgrew the 128 MiB pack cap (decisions/questions/P-005-build-packs.md, A)
+may_read = ["src/**", "tests/**",
+            "docs/*", "docs/audit/**", "docs/briefs/**", "docs/checkpoints/**", "docs/gates/**", "docs/handoff/**", "docs/handover/**",
+            "docs/playbooks/**", "docs/projects/**", "docs/reports/**", "docs/research/**", "docs/sprints/**", "docs/users/**", "docs/workflows/**",
+            "docs/design/*", "docs/design/library/**", "docs/design/cards/**", "docs/design/screens/**",
+            "docs/design/audits/**", "docs/design/requests/**", "docs/design/references/*.md",
+            "docs/design/mockups/TIMELINE-CURRENT.md", "docs/design/mockups/build-v56/**",
+            "library/**", "{ruling}"]
 # "The hidden holdout checks" — the sets live outside the repo; their record is kept out too.
 must_not_see = ["governance/HOLDOUTS.md", "holdouts/**"]
 include_feedback = ["reviews/{spec}/_reviewer-build.md", "reviews/{spec}/reviewer.md", "reviews/{spec}/checks.txt", "decisions/{item}/*.md"]
@@ -99,7 +112,11 @@ must_not_see = ["docs/reports/**", "docs/briefs/**"]
 # independent view, never the Chief of Staff's notes (kept out by name, S-014).
 must_read = ["docs/gates/{item}/**", "docs/gates/_GATE.md", "docs/PROJECT.md", "docs/projects/{item}.md", "specs/{spec}.md", "reviews/{spec}/**", "reviews/{item}/**", "decisions/{item}/*.md", "status/{item}.toml", "dispatch-log/*.jsonl", "{ruling}"]
 # S-023's sprints: a merged item's line and a pull request's reviews/<n>/reviewer.md.
-may_read = ["research/**", "docs/design/**", "docs/handover/**", "status/merges.jsonl", "reviews/**", "decisions/questions/**",
+may_read = ["research/**", "docs/handover/**", "status/merges.jsonl", "reviews/**", "decisions/questions/**",
+            # The design folder's records, not its mockup versions, build screenshots or reference pictures:
+            # the whole folder outgrew the 128 MiB pack cap (decisions/questions/P-005-gate-critic-pack.md, A).
+            "docs/design/*", "docs/design/library/**", "docs/design/cards/**", "docs/design/screens/**",
+            "docs/design/audits/**", "docs/design/requests/**", "docs/design/references/*.md",
             "docs/users/**"]  # the target-user profile a case may cite (S-025 AC5)
 # The User representative's records, reviews/<item>/_<phase>-gate-<n>-user.md, are left out of this
 # pack by name by the session runner, as the Chief of Staff's notes are, and gate-packs names one in
@@ -120,7 +137,13 @@ must_not_see = ["docs/PROJECT.md", "docs/projects/**", "docs/gates/**/*-case.md"
 # The design domain's reviewer (governance/domains/design/README.md; .claude/agents/design-reviewer.md):
 # "The domain pack; the diff; the page as it renders; the owner's design rulings the pack lists."
 must_read = ["governance/domains/design/README.md", "src/public/**", "{ruling}"]
-may_read = ["specs/{spec}.md", "docs/PROJECT.md", "docs/projects/{item}.md", "docs/design/**", "src/**", "tests/**",
+# The design folder's records and mockup v56's build notes and source (its page is over [limits] file_bytes), not the other mockup versions, build
+# screenshots or reference pictures: the whole folder outgrew the 128 MiB pack cap (decisions/questions/P-005-build-packs.md, A)
+may_read = ["specs/{spec}.md", "docs/PROJECT.md", "docs/projects/{item}.md",
+            "docs/design/*", "docs/design/library/**", "docs/design/cards/**", "docs/design/screens/**",
+            "docs/design/audits/**", "docs/design/requests/**", "docs/design/references/*.md",
+            "docs/design/mockups/TIMELINE-CURRENT.md", "docs/design/mockups/build-v56/**",
+            "src/**", "tests/**",
             "decisions/**",  # the owner's ruling records; the Chief of Staff's -notes.md never enter a pack
             "questions/**",  # the open questions, so an open one is never taken as ruled
             "library/**", "docs/playbooks/**"]

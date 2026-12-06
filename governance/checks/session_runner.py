@@ -684,7 +684,9 @@ def _any(patterns, n):
 
 def superseded_spec(source, entry):
     """The spec a Definer's session supersedes (model S-013 AC7): the last spec the item's status file
-    lists as superseded whose file in the source tree is not yet marked `superseded`; else None."""
+    lists as superseded, the one the owner's latest answer replaced, if its file in the source tree is
+    not yet marked `superseded`; else None. Earlier specs on the list were their own successors' to
+    mark, and one superseded only in part (a milestone it still records) stays as it is."""
     data = read_regular(os.path.join(source, "status", "%s.toml" % entry["item"]))
     try:
         st = tomllib.loads(data.decode("utf-8")) if data is not None else {}
@@ -693,7 +695,7 @@ def superseded_spec(source, entry):
     old = st.get("superseded") if isinstance(st.get("superseded"), list) else []
     specs = os.path.join(source, "specs")
     names = sorted(os.listdir(specs)) if os.path.isdir(specs) else []
-    for sid in reversed(old):
+    for sid in old[-1:]:
         if not id_ok(SPEC_RE, sid) or sid == entry["spec"]:
             continue
         for n in names:

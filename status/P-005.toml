@@ -1,17 +1,15 @@
 # Written only by the Orchestrator (model S-012 AC1).
 kind = "project"
 stage = 4
-state = "waiting-owner"
-role = "critic"
+state = "returned"
+role = "check-author"
 last_verdict = "none"
-plan_round = 0
+plan_round = 1
 build_round = 0
 confirm_used = false
-attempts = 2
-sessions = 3
-gate = "failure"
+attempts = 0
+sessions = 2
 card = 10
 gate_n = 2
-resume = "4/critic"
 spec = "S-019"
 superseded = ["S-010", "S-011", "S-012", "S-013", "S-015", "S-016", "S-017", "S-018"]

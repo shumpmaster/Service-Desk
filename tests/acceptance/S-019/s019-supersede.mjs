@@ -118,6 +118,52 @@ export function testSpans(src) {
 export const toT = (s) => s.replace(/#\/(?!t\/)/g, '#/t/').replace(/#\\\/(?!t\\\/)/g, '#\\/t\\/');
 export const fromT = (s) => s.replace(/#\/t\//g, '#/').replace(/#\\\/t\\\//g, '#\\/');
 
+// Standing S-018 tests that may fail for S-018's own reasons, which no build can fix (the critic's review of these
+// checks, finding 1). These are the only tests that may be red once the build is in, each only with the failure
+// named here. s019-node-test.mjs runs each one unchanged. A failure whose message matches `allow`, under `when`, is
+// reported as TODO ("known red: …"), so it shows in the run and does not fail it. Any other failure of that test
+// stays a failure, and so does every failure of every test not listed here. s019-ledger.test.mjs holds this list:
+// each entry names a real `test(` line of a standing file, no superseded or moved test is in it, the loop entries
+// are exactly the cases that need a clone, and README.md gives the same count.
+//  - `clones`: the test needs full clones under S018_CLONES ("does not exist here", d3-ac40-wait-count.test.mjs:26,
+//    d3-ac40b-wait-count.test.mjs:42, :74). It is tolerated only while S018_CLONES is not set. Once it is set, the
+//    run claims the clones are there, so a missing clone is a failure (README.md, "Which tests may be red").
+//  - `always`: AC61's census reads the four projects' records as they stand today (s018-ac61-census.test.mjs:7-9).
+//    S-019 says the first merge card or portfolio queue card on a main branch "will fail AC61's check, as expected"
+//    (specs/S-019.md:62). Its census finding, or the census's repositories not being there, is tolerated. The
+//    census crashing, or the spec losing its command, is not.
+const CLONE_MSG = /^does not exist here: /;
+const CENSUS_MSG = /^(the census check reads these repositories, which are not there: |the census check found:)/;
+const clones = (at, name) => ({ at, ...(name ? { name } : {}), when: 'clones', allow: CLONE_MSG, why: 'needs full clones under S018_CLONES (Service-Desk, Personal-Org-Operating-Model, Model-Lab)' });
+const loopCase = (c) => new RegExp(`^AC40 ${c.replace(/[-]/g, '\\-')}: `);
+export const KNOWN_RED = {
+  'd3-ac40-wait-count.test.mjs': [
+    ...['S018-D3-AC40-po-29nov-1dec', 'S018-D3-AC40-sd-16-18nov', 'S018-D3-AC40-sd-16-19nov', 'S018-D3-AC40-sd-17nov-late', 'S018-D3-AC40-sd-graduation'].map((c) => ({ ...clones(57, loopCase(c)), case: c })),
+    clones(81), clones(94), clones(100),
+  ],
+  'd3-ac40b-wait-count.test.mjs': [
+    ...['S018-D3-AC40B-ml-pr51-spells', 'S018-D3-AC40B-sd-16nov-3dec', 'S018-D3-AC40B-sd-cards-by-notes', 'S018-D3-AC40B-sd-deploy', 'S018-D3-AC40B-sd-gates', 'S018-D3-AC40B-sd-pr473-agent-merge', 'S018-D3-AC40B-sd-pr473-draft'].map((c) => ({ ...clones(112, loopCase(c)), case: c })),
+    // each reads every case, so the first case that needs a clone stops it; :244 reads only the two sample cases
+    // built from `git init` (cases/d3-ac40b/*-samples*.json) and needs no clone, so it is not here
+    clones(170), clones(211), clones(224), clones(263),
+  ],
+  's018-ac61-census.test.mjs': [{ at: 27, when: 'always', allow: CENSUS_MSG, why: 'the census reads the four projects as they stand today; specs/S-019.md:62: the first merge card or portfolio queue card on a main branch "will fail AC61\'s check, as expected"' }],
+};
+export const KNOWN_RED_COUNT = 20;
+// The loops the list names by case: the case directory each reads (its `loadCases` call).
+export const KNOWN_RED_LOOPS = { 'd3-ac40-wait-count.test.mjs': { at: 57, dir: 'd3-ac40' }, 'd3-ac40b-wait-count.test.mjs': { at: 112, dir: 'd3-ac40b' } };
+
+export function knownRedAt(file, line, name) {
+  for (const x of KNOWN_RED[file] || []) if (x.at === line && (!x.name || x.name.test(name))) return x;
+  return null;
+}
+// Whether a failure of a known-red test is the one it may have.
+export function tolerated(x, message, env = process.env) {
+  if (!x || !x.allow.test(String(message))) return false;
+  if (x.when === 'clones') return !env.S018_CLONES;
+  return x.when === 'always';
+}
+
 export function supersededAt(file, line, name) {
   for (const x of SUPERSEDED[file] || []) if (x.at === line && (!x.name || x.name.test(name))) return x;
   return null;

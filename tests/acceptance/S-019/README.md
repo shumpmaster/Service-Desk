@@ -11,7 +11,27 @@
 
 `node --test tests/acceptance/S-018/` still runs S-018's checks as S-018 locked them; it is not S-019's suite.
 
-Until the Builder's adapter exists every check that runs code fails with `does not exist yet: the S-018 adapter tests/desk/S-018/adapter.mjs is not there yet`, AC63's static check with `does not exist yet: src/notify is not in this checkout` where src/ is absent, and AC45's and AC46's with S-018's "does not exist yet" messages. S-018's standing checks fail here for S-018's own reasons, unchanged by S-019, in 19 tests: 18 of d3-ac40-wait-count.test.mjs's and d3-ac40b-wait-count.test.mjs's, whose cases need full clones under `S018_CLONES` (Service-Desk holding ffbefc49, Personal-Org-Operating-Model holding ee166218, Model-Lab holding 32f1010: "does not exist here"), and AC61's census, which reads the records as they stand today. No other failure is not "does not exist yet". J11 (S-019's, and S-018's :32 and :68, which stand) and s019-ledger pass now.
+Until the Builder's adapter exists every check that runs code fails with `does not exist yet: the S-018 adapter tests/desk/S-018/adapter.mjs is not there yet`, AC63's static check with `does not exist yet: src/notify is not in this checkout` where src/ is absent, and AC45's and AC46's with S-018's "does not exist yet" messages. J11 (S-019's, and S-018's :32 and :68, which stand) and s019-ledger pass now. A test file that throws while it loads is reported as a failing test of its own, `loads: <file>`, and the files after it still run (run.cjs).
+
+## Which tests may be red
+
+Once the build is in, the run passes only if every test passes, except the ones listed here, each with only the failure named. This is the critic's review of these checks, finding 1.
+
+**S-018's standing tests: in 20 tests that may be red** for S-018's own reasons, which no build can fix. s019-supersede.mjs `KNOWN_RED` lists them by file, `test(` line and, in a loop, case. s019-node-test.mjs runs each one unchanged and reports an allowed failure as TODO, `known red, not the build's: …`, so it shows in the run and does not fail it. Any other failure of these tests stays a failure, and so does every failure of any test not listed. s019-ledger.test.mjs holds the list: each entry is a real standing `test(` line, none is superseded or moved, each loop's entries are exactly its cases that need a clone, and this paragraph gives the same count.
+- 19 tests of d3-ac40-wait-count.test.mjs and d3-ac40b-wait-count.test.mjs need full clones under `S018_CLONES` (Service-Desk holding ffbefc49, Personal-Org-Operating-Model holding ee166218, Model-Lab holding 32f1010). They are:
+  - d3-ac40 :57, its five cases, and :81, :94 and :100;
+  - d3-ac40b :112, its seven cases that read a clone (all but the two `-samples` cases built from `git init`), and :170, :211, :224 and :263.
+  - :244 reads only the sample cases and is not listed. An earlier draft of this README said 18; the run shows 19.
+- The allowed failure for these 19 is `does not exist here: …`, and only while `S018_CLONES` is not set. A run that sets `S018_CLONES` claims the clones are there, so there a missing clone is a failure, and so is any other failure of these tests.
+- One test, s018-ac61-census.test.mjs :27, AC61's census. It reads the four projects' records as they stand today, from /home/user, and S-019 says the first merge card or portfolio queue card on a main branch "will fail AC61's check, as expected" (specs/S-019.md:62). Its allowed failures are the census's own finding (`the census check found: …`) and its repositories not being there. A census that does not run to its end, or a spec with no census command (:21), stays a failure.
+
+**S-019's own AC40 case** (s019-ac40-new-kinds.test.mjs) needs a full clone of Service-Desk holding 821406df under `S018_CLONES`, and it has no machine-local default:
+- With `S018_CLONES` not set, its three tests are reported as TODO, `not run: S018_CLONES is not set`. That passes nothing and claims nothing for AC40.
+- With `S018_CLONES` set and the clone missing, they fail `does not exist here`.
+- With the clone there, every failure is the build's.
+- While the adapter is absent, they fail `does not exist yet` first, like every check that runs code.
+
+**So AC40 is checked for this build only if its gate runs the suite with `S018_CLONES` set to a directory holding the three full clones.** Without it, the run can be green while every AC40 case shows TODO. The TODO lines say so, and the run cannot be read as an AC40 pass. Whoever runs the gate provides `S018_CLONES` (see open point S19-12).
 
 S-019's checks reach the Builder's code only through S-018's one adapter, tests/desk/S-018/adapter.mjs, run as S-018's README fixes it (open point S19-5).
 
@@ -36,7 +56,7 @@ The same adapter, run the same way. Every addition is optional for a case, so S-
 Every case names its sources; samples and altered copies say so in their `about`, `sample` or `note`.
 
 - `cases/j4/` (J4, AC18, AC20, AC44, AC53, J6, J13, AC57's records): Service-Desk's main at 40d198f0 (30 November: its newest hold card queue/ci-hold-36132341d06c.md, run 46428537474 failed on the head) and 6bcce6e4 (run 46538063921 succeeded: the hold leaves); at 821406df, ALTERED (queue/P-004-dor-fail-1.md taken out: status/P-004.toml waits on a card whose file is not on main) and as it is; at 2730c0ce with a SAMPLE merge card queue/Q-028-merge-by-hand.md or -merge-conflict.md in the model's own form (Personal-Org-Operating-Model tools/orchestrator_git.py:3003-3013 at 0dcfbad7) on Q-028's real tip 5765c857, and at 6d7bc3d9 after Q-028's real merge c587bcd5; the portfolio's main at 7ca0159c, ALTERED, with Service-Desk's real stop card placed as queue/Q-026-stop-1.md. Files are main's queue/, questions/, dispatch-log/, specs/ (but S-001), docs/projects/, status/*.toml and, of decisions/, the answer and notes files of queue cards and the answers of questions; commits and runs are GitHub's objects, read 5 December 2026, personal e-mail addresses redacted.
-- `cases/ac62/` (AC62, AC63): a recipe, built by s019-lib.mjs `ac62Reads` when the test runs: the four connected projects as S-018's J4 cases hold them, and a fifth project, `shumpmaster/Fifth-Sample`, ALTERED: Service-Desk's main at 02e5c964 (with its hold card queue/ci-hold-36132341d06c.md) with pull request #473 (author_association OWNER), renamed (no fifth project is connected today). Its expected steps are the same adapter's `waiting-list` on those records at the case's `now`, with J4's alert route's filter applied, never copied.
+- `cases/ac62/` (AC62, AC63): a recipe, built by s019-lib.mjs `ac62Reads` when the test runs: the four connected projects as S-018's J4 cases hold them, and a fifth project, `shumpmaster/Fifth-Sample`, ALTERED: Service-Desk's main at 02e5c964 (with its hold card queue/ci-hold-36132341d06c.md) with pull request #473 (author_association OWNER), renamed (no fifth project is connected today). Its expected steps are listed by hand in the case's `expect_sent`: P-005-stop-6, P-004-dor-fail-1, question:P-005-s012-pr-counted, question:P-005-s012-pr-return, ci-hold-36132341d06c and pr:473, each with its `why` from the records. Each run must send exactly these for the fifth project (the critic's review of these checks, finding 3). The same adapter's `waiting-list` on those records at the case's `now`, with J4's alert route's filter applied, is kept as a cross-check. It must equal the hand list, and it gives each step's title and open_key for the notice's words.
 - J5's chain (s019-j5-alerts.test.mjs; d3-README.md:38 as :727 changes it): S-018's cases/d3-steps, read in place, with the real hold card ci-hold-36132341d06c, the SAMPLE merge card Q-028-merge-by-hand and the portfolio's card as J4 lists them on `cases/j4/`; Personal-Org-Operating-Model's real pull request #66 (GitHub's object from S-018's cases/d3-ac40/S018-D3-AC40-po-29nov-1dec.json, author_association OWNER, ALTERED to stand open) and a SAMPLE copy of it by an outside author, pr:9066.
 - `cases/ac40/` (AC40): Service-Desk's full history to 821406df and three SAMPLE commits after it (a hold card, a merge card on an unmerged sample branch, P-004's card taken out), with run 46654567598 set on the scratch head (altered).
 - `cases/ac57/` (AC57): the hold, merge and missing card of `cases/j4/`, with no batch 1 record; and the hold and merge cards with a SAMPLE batch 1 block in the form S-018's cases/d3-ac57b use.
@@ -73,6 +93,15 @@ Superseded S-018 tests are skipped by line when S-019's runner runs S-018's file
 
 **Stand, run from S-018 as they are (:744):** every other test of every S-018 file, d3-README.md's other lines read with S-019's additions above, and checks/S-018/'s three rubrics but D3-R12.
 
+## What AC63's checks do not see
+
+AC63's static check (s019-ac63-shared-code.test.mjs) follows the `import`, `export … from`, `import('…')` and `require('…')` statements whose specifier is a string literal. It follows those starting `.` that land under src/lib/, from every file under src/notify/, then onward through src/lib/. It checks only those src/lib/ files, as the spec words it: "every src/lib/ file src/notify/** imports" (specs/S-019.md:742). It does not see the following (the critic's review of these checks, finding 4):
+- **src/notify/**'s own files.** They are not checked for the forbidden imports. Whether they should be is the spec's ruling, not the Check author's (open point S19-13).
+- **Computed imports.** An `import(x)` or `require(x)` whose specifier is not a string literal is neither followed nor checked.
+- **JSON imports.** A JSON import is followed only like any relative import. Its contents are not code and are not checked.
+
+The run-time check (s019-ac63-probe.mjs with d3-trap.mjs) records a variable read, file read or global `fetch` only when its immediate caller is a file in that closure. It sees only the code paths that the chosen runs reach: J4's list on records holding all nine kinds, and AC62's alert job. Sockets are refused and logged whoever opens them.
+
 ## Open points (never resolved by choice)
 
 - **S19-1.** specs/S-019.md:661 heads J6 "**J7 —**", so `v3_checks.py joins` reads two joins J7 (:661, :662) and none J6; S-019's J6 test is marked `join-test: S-019/J6`, as :742 names it, and the joins check still asks for `S-019/J7` at :661.
@@ -86,3 +115,6 @@ Superseded S-018 tests are skipped by line when S-019's runner runs S-018's file
 - **S19-9.** J5's `notified` keeps "the pairs already in the notified set it took whose entries are still on the waiting list" (:660); whether an entry whose `changed_at` moved keeps its old pair is not said. The check neither requires nor forbids the old pair.
 - **S19-10.** "Words used throughout" lists a portfolio queue card apart in AC40 with its own reason (:360), but the section names no check for it; none is written.
 - **S19-11.** d3-lib.mjs's changes go beyond the cited lines by inserted lines: the three names after :76, the three id rules after :86 and a merge card's name-by-step check after :96 (s019-ledger allows insertions within the cited ranges only).
+- **S19-12.** Whether `S018_CLONES`, with full clones of Service-Desk, Personal-Org-Operating-Model and Model-Lab, is provided to whoever runs the Build gate's suite is not this lane's to settle. Without it, AC40's 19 standing tests and S-019's AC40 case are TODO, not run, and AC40 is not checked for the build ("Which tests may be red").
+- **S19-13.** Whether AC63's static check should also scan src/notify/**'s own files, beyond "every src/lib/ file src/notify/** imports" (:742), is for the spec ("What AC63's checks do not see").
+- **S19-14.** Round 1's K2-A asked that AC62's expected steps not be copied. The critic's review of these checks, finding 3, asked for a hand-listed set. Both are kept: the hand list in `expect_sent` decides, and the same adapter's `waiting-list` must agree with it.

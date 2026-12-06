@@ -197,3 +197,182 @@ I sampled about one case in five.
 4. **Undone:** the shas, run ids and pull-request objects listed under "Real records sampled" (I could not open them).
 5. **Needed outside my surface:** the Check author fixes K2-A, K2-B and K2-C, and should fix K2-D to K2-H and K2-J. The Chief of Staff routes K2-I and K2-K and the spec gaps S19-5, S19-8, S19-9 and S19-10.
 6. **Open questions:** K2-I (does a 404 handed to the adapter count as reading through the alert job's key?) and K2-K (should the owner confirm the `apart` list, or should d3-ac40:39 be among the tests S-019 changes?).
+
+## Round 2 (round 1's fixes, both parts, at 8864deb5)
+
+*Recorded by the Chief of Staff (session_01QBwHGHsN2Jf15LUEhKnRUj), 5 December 2026: one fresh Critic's return, verbatim.*
+
+**Critic: S-019 locked checks, round 2 (round 1's fixes, both parts)**
+
+For the owner, in plain terms: the Check author fixed all fifteen of round 1's findings, and the fixes hold. The alert checks now feed in a real hold card and confirm it is sent once and remembered. The fifth-project check now takes its expected steps from the desk's own waiting list instead of a hand-copied list. Pull-request alerts must now carry their title, unless the pull request comes from an outside author. The card check no longer cares about capital letters or a closing full stop. The two choices the Chief of Staff settled also hold the spec:
+- the three new kinds are kept out of the timed waits (listed "apart");
+- the fifth project must be read with the alert job's own key.
+
+One fix went too far. To make the old core screens and the new timeline show "the same states", the check now compares the exact words each screen prints for a step's state. The spec asks for the same state, not the same wording. It also says the old core screens keep drawing their rows the way they do today. So a correct desk whose old screen words a state differently, or prints no state word on a list that is all "waiting" anyway, would fail. That changes what the check means, so the fix goes to a fresh reviewer. Two other points are small and need no further round.
+
+Verdict: FAIL
+Outcome: Every round 1 finding is fixed as a class and both settlings hold the spec, but K2-G's fix compares the words each screen draws for a state where AC20 asks only for the same state, so it would fail a correct build; that is a fault of meaning.
+
+### Findings
+
+**R2-A (blocking; of meaning: fails a build that meets the spec).**
+- **Where:**
+  - tests/acceptance/S-019/README.md:27: "`state` is the state the place draws for that step (its words as drawn)".
+  - s019-j4-waiting.test.mjs:181-182: every core row must have a non-empty `state` equal to the timeline home row's.
+  - s019-j4-waiting.test.mjs:185: every home row must have a non-empty `state`.
+- **The spec:** AC20 (specs/S-019.md:418) asks for "the same waiting steps, with the same states and the same count". It also says each unreplaced core screen draws them "as each core screen already draws its waiting rows, in its existing row form", and that the three new kinds "stay on the core Waiting screen as it draws them today". J2 (:657) puts the timeline's state in v56's words since S-019 ("Waiting on you").
+- **The fault:** "the same states" means the same J2 state. It does not mean the same printed words. The check fails a correct build in either of these cases:
+  - the core Waiting screen's existing row form words that state differently from the timeline;
+  - the core row draws no state word at all, since every row on a Waiting screen is waiting. The adapter then has no "words as drawn" to report, and :181 fails.
+- **Fix (Check author):**
+  - Define `state` in README.md:27 as J2's state value the row shows (from the closed set: `waiting on you`, …), not its words.
+  - Compare that value at :182.
+  - Keep the presence checks (:181, :185) for the value. They then cannot fail because a row form has no word.
+
+**R2-B (non-blocking; small).**
+- **Where:** s019-ac62-fifth-project.test.mjs:50 and the test title at :135 ("each project is read with the job's own key").
+- **The fault:** Service-Desk's `workflow_token` is handed real responses. A build that still reads Service-Desk with the workflow's token therefore passes. J5 (:660) says the run reads every connected project with the key ("one run in Service-Desk reads every connected project with it").
+- **Why it does not block:** AC62's own words (:429) ask only about the fifth project's read, and that read is held.
+- **Fix:** either narrow the title to the projects the key alone can read, or hand Service-Desk's `workflow_token` a 404 too, so that every read must use the key.
+
+**R2-C (non-blocking; small).**
+- **Where:** s019-ac62-fifth-project.test.mjs:129-130.
+- **The fault:** besides the fifth project's ids, titles and paths, which now come from its waiting list as K2-D asked, the check adds to `bad` any piece of 12 or more characters of a notice's `words`. Only the J4 kind names are exempt. A generic phrase that names no step therefore counts as a leak. Examples are an urgency or state phrase such as "Waiting for your decision". A correct clear log that uses the same phrase as a reason would fail.
+- **The second point:** the split `/\s+[—:-]\s+/` also does not split "name: title", which has no space before the colon. That was K2-D's own example. No leak is missed, because the titles are now in `bad` from the list.
+- **Fix:** drop the words-split pieces, since the list-derived ids, titles and paths now cover AC62's "step ids, titles or name". Or keep only pieces that equal a field of the fifth project's entries.
+
+### Each round 1 finding against 8864deb5
+- **K1-A: fixed.**
+  - The J5 chain adds J4's real hold entry ci-hold-36132341d06c, taken from cases/j4/S019-J4-sd-hold-open. Entries are taken through `fromJ4`, s019-j5-alerts.test.mjs:58-68, :97, :100.
+  - s019-j5-alerts.test.mjs:194-197 asserts it is sent at s2 alone, once before s4's fallback, and is in s2's and s3's `notified` with its `changed_at`.
+  - :204 asserts it is sent again under the fallback.
+  - The sample merge card is put in too (:198), marked SAMPLE.
+  - README.md:62 records d3-README.md:38.
+- **K1-B and K2-K: fixed, as settled.** See "The settlings" below.
+- **K1-C: fixed.**
+  - s019-ledger.test.mjs:94 flags any `#/` not followed by `t/` on a non-comment line above the own-checks marker.
+  - :122-136 asserts that each superseded or moved span holds a cited line, or that all its `via` lines are cited.
+  - Log r2 ok 502 and ok 504.
+- **K1-D: fixed.** README.md:61 names d3-README.md:19, :85 and :124 against s019-j4-waiting.test.mjs:56.
+- **K1-E: fixed.**
+  - s019-d3-ac45-notes.test.mjs:5 now says :32 and :34.
+  - The rubric preamble (checks/S-019/review-rubric-d3.md:3) states both changes and which file names words and which names steps. That matches the copy's test (:37-42).
+  - README.md:14 gives 19 standing failures: 18 AC40 tests that need the clones, plus AC61. The r2 log bears this out: 18 "does not exist here" errors (log :2810 onward) and AC61 at log :5188.
+  - Round 1's K1-E, its fix brief (docs/briefs/P-005-S-019-check-author-2.md:35) and both briefs' "five" were miscounts. The Chief of Staff should not carry "five" into the gate case.
+- **K2-A: fixed.**
+  - The expected set is the same adapter's `waiting-list` on the fifth project's records at the case's `now`, less unmarked deploys (s019-ac62-fifth-project.test.mjs:69-79). The hold card is now expected wherever the build lists it.
+  - It is not vacuous: :120 still requires a question, a decision card and a pull request among the steps sent.
+- **K2-B: fixed as a class.**
+  - The title is required on every notice but an outside author's pull request (s019-j5-alerts.test.mjs:232-234).
+  - The real OWNER pull request #66 is sent at s2 and again at s4. pr:9066 is a SAMPLE by an author with `author_association` NONE.
+  - The `pulls` input was added (README.md:28).
+  - AC62's notices get the same check, and #473 is OWNER (s019-ac62-fifth-project.test.mjs:82-93).
+- **K2-C: fixed.** s019-ac57-card.test.mjs:28 and :59 compare ignoring case, spacing and one trailing full stop.
+- **K2-D: fixed.** The fifth project's ids, titles and paths come from its waiting list (:123-127), and its notices get J5's `words` check (:117, :147). See R2-C for the remaining extra.
+- **K2-E: fixed.**
+  - s4 runs under KEY2 (s019-j5-alerts.test.mjs:51, :102).
+  - `found` keeps only records under the run's own key (:137).
+  - s5's from_run is s3 (:206).
+  - The contract line is at README.md:28.
+- **K2-F: fixed.**
+  - cases/j4/S019-J4-sd-missing-card-found.json:1511-1521 asserts P-004-dor-fail-1 is present.
+  - s019-j4-waiting.test.mjs:116-120 fails when either entry is missing.
+- **K2-G: fixed in intent, but it overreaches.** See R2-A.
+- **K2-H: fixed.**
+  - s019-ac63-probe.mjs:23 sets `Error.stackTraceLimit = Infinity`.
+  - :34-44 takes the first file frame and drops a read whose stack crosses `node:internal/modules/` before it.
+  - A read made at a shared file's top level still counts, because its own frame comes before the loader's.
+- **K2-I: fixed, as settled.** See below.
+- **K2-J: fixed.** s019-lib.mjs:97-100 matches `number`, `pull_number` or the `pull_request_url`'s number exactly.
+
+### The settlings, and the J5 reading
+- **`apart` for AC40's three kinds holds the spec.**
+  - AC40 (:469) says the three kinds are "listed apart … never timed or put in a median".
+  - :742 and :744 keep d3-ac40-wait-count.test.mjs standing, and its :39 rejects any kind outside the six in a wait.
+  - So `apart` is the only reading both locked statements allow.
+  - README.md:32, S19-6 (:83) and s019-ac40-new-kinds.test.mjs:72 and :81 are pinned to it.
+- **The credentialed reads for AC62 hold the spec.**
+  - `reads` hands responses per credential (README.md:29).
+  - The fifth project answers the job's key only (s019-ac62-fifth-project.test.mjs:45-53).
+  - A project both credentials 404 is outside the key's reach and gets a `read: false` line (:139-143), then is sent for by the first run that reads it (:145-146).
+  - That is AC62's "through the key's read path, handed sample responses". It adds to the contract and changes nothing. The Builder still chooses how the adapter tells which credential a read uses. See R2-B for the Service-Desk side.
+- **The outside author's title (s019-j5-alerts.test.mjs:232-234): faithful.**
+  - J5 (:660) keeps "today's sender's own differences from the desk's list (src/lib/waiting.js:96-114)".
+  - J4 (:659) and open question 28's text (:966) state that the sender leaves out an outside author's pull-request title, citing waiting.js:105-106, inside that kept range. Specific wording over J5's general "its `name` and `title`" is the right reading.
+  - The spec does not define "outside author". The check's sample (`author_association` NONE, a login not the owner's) is outside under any plausible definition, and #66 and #473 (OWNER) are inside under any.
+  - I did not open src/lib/waiting.js:105-106 (my brief bars src/), so that the code agrees is unchecked. It is a spec gap the Chief of Staff may note, not a check fault.
+
+### Six-part contract
+1. **changed:** nothing; the review was read-only.
+2. **why:** /home/user/Service-Desk/docs/briefs/P-005-S-019-critic-checks.md, "Round 2": check that each round 1 finding is fixed as a class, and judge the settlings in /home/user/Service-Desk/docs/briefs/P-005-S-019-check-author-2.md and the J5 reading at s019-j5-alerts.test.mjs:232-234.
+3. **verified (by reading only; no shell, so no diff was run):**
+   - **Files read**, all in /tmp/claude-0/s/792818640184/scratchpad/wt-review at 8864deb5:
+     - reviews/S-019/_critic-checks.md;
+     - tests/acceptance/S-019/README.md;
+     - s019-j5-alerts, s019-ac62-fifth-project, s019-ac57-card, s019-j4-waiting, s019-ac40-new-kinds, s019-ledger and s019-d3-ac45-notes (each .test.mjs);
+     - s019-ac63-probe.mjs and s019-lib.mjs;
+     - cases/ac62/S019-AC62-five.json and cases/j4/S019-J4-sd-missing-card-found.json (expectations);
+     - checks/S-019/review-rubric-d3.md;
+     - S-018's d3-ac40-wait-count.test.mjs:30-44 and cases/d3-steps (PR66);
+     - specs/S-019.md :418, :425-429, :469, :655-662, :717-744 and :966.
+   - **The log**, /tmp/claude-0/s/792818640184/scratchpad/s019-checks-log-r2.txt: tests 505, pass 24, fail 402, skipped 79; ledger ok 500-505; 18 "does not exist here" (the AC40 clones) plus AC61 (log :5188).
+4. **undone:**
+   - I compared against round 1's line citations, not a true 5ec656f9..8864deb5 diff.
+   - Files no finding named (s019-supersede.mjs beyond its `via` entries, the d2 copies, s019-j6, s019-j13) were not re-read.
+   - src/lib/waiting.js:105-106 is unchecked (barred).
+5. **needed outside its surface:**
+   - The Check author fixes R2-A (of meaning, so a fresh reviewer confirms it in round 3), and R2-B and R2-C (small, confirmed by runs and the diff).
+   - The Chief of Staff corrects "five" to 19 standing failures wherever it is recorded, and may note "outside author" as undefined in the spec.
+6. **open questions:** none for the owner. R2-A is a check fault, not a spec gap: AC20 is plain that it asks for the same states.
+
+## Round 3, focused, the last (R2-A, at 279a6fbb)
+
+*Recorded by the Chief of Staff (session_01QBwHGHsN2Jf15LUEhKnRUj), 6 December 2026: one fresh Critic's return, verbatim. R2-B and R2-C were confirmed by the Chief of Staff by the diff 8864deb5..279a6fbb and the run (505 tests, the same counts), under the rounds rule (decisions/questions/P-005-pace.md, lever 4). The checks were merged into item/P-005 at f3f51e69.*
+
+For the owner, in plain terms: round 2 failed on one point. The check for "the same states" (AC20) compared the words each screen printed, so a correct desk whose older Waiting screen words a state differently, or prints no state word at all, would have failed. The fix now compares the state itself, one of the timeline's ten fixed states (such as "waiting on you"). It ignores the wording. A correct desk passes whatever its older screen prints. A desk that shows a step in one state on the older Waiting screen and in another on the timeline fails. The fix holds, and there is nothing left for the owner to decide.
+
+Verdict: PASS
+Outcome: R2-A is fixed: AC20's "the same states" is now checked as J2's state value rather than printed words, so a correct build whose core row prints no state word passes and a build that gives one step two different states fails.
+
+### What I checked
+I read only README.md:27 and s019-j4-waiting.test.mjs:161-188, at 279a6fbb in /tmp/claude-0/s/792818640184/scratchpad/wt-review. I checked them against AC20 (specs/S-019.md:418), J2's closed set (:657) and S-018's `STATES` (tests/acceptance/S-018/s018-lib.mjs:26-27).
+
+1. **AC20's "the same states" is now checked as J2's state value: holds.**
+   - README.md:27 now defines `state` as "J2's state value the row shows for that step, one of J2's closed set". It lists all ten values, and they are the same as :657's set and as `STATES` (queued, running, waiting on you, passed, failed, stalled, cancelled, done, unknown, other). It also says this is "not the words the row draws".
+   - Test :184 requires each core row's `state` to be in `STATES`. Test :185 compares it with the `state` of the timeline home row for the same step (matched by project and id, :183). Test :188 requires each home row's `state` to be in `STATES`.
+   - Nothing reads a drawn word any more. This fits AC20's "drawn as each core screen already draws its waiting rows, in its existing row form" and "stay on the core Waiting screen as it draws them today".
+
+2. **A correct build whose core row prints no state word passes: holds.**
+   - The contract (README.md:27) has the adapter report the value "even where a row form draws no state word". It also says "a core screen keeps its existing row form and words".
+   - A correct build therefore reports `waiting on you` (or whatever J2 state it shows) for both rows. Test :184 is met, :185 finds the values equal, and nothing else in :161-188 reads a word.
+   - The remaining checks in :172-190 (steps in J4's `order`, kind and name, count) were unchanged by the fix and are not affected.
+
+3. **A build that gives a step a different J2 state on the core screen and the timeline fails: holds.**
+   - Such a build fails at :185, or at :184 if it reports a value outside the set. A build that leaves out `state` fails at :184 or :188.
+   - The comparison runs only where the matching home row exists (`t &&`). This leaves no gap:
+     - test :175 requires every core screen to list exactly the waiting list;
+     - test :190 requires the core Waiting screen and home to have the same count;
+     - the AC18 test (:136) requires home's rows to be exactly the list.
+   - So every core row has a home row it is compared with, or the suite fails.
+   - It cannot pass on empty data: :192 requires the cases to hold a deploy, a handover and the three new kinds, and :175 requires the core screens to list them, so their states are compared.
+
+**Run:** the round 3 log (/tmp/claude-0/s/792818640184/scratchpad/s019-checks-log-r3.txt:8628-8635) shows the test at :163 failing only with "does not exist yet: the S-018 adapter … is not there yet", as expected with no adapter.
+
+**One observation (not a finding):** the error text at :170 still gives a core row's form as `{ project, id, kind, name }`, without `state`. It is message wording only and changes no assertion.
+
+### Findings
+None. There are no R3 findings.
+
+### Six-part contract
+1. **What was done:** a focused round 3 check of R2-A only, read-only. I read:
+   - /tmp/claude-0/s/792818640184/scratchpad/wt-review/tests/acceptance/S-019/README.md:27
+   - /tmp/claude-0/s/792818640184/scratchpad/wt-review/tests/acceptance/S-019/s019-j4-waiting.test.mjs:161-188
+   - /tmp/claude-0/s/792818640184/scratchpad/wt-review/specs/S-019.md:418 and :657
+   - /tmp/claude-0/s/792818640184/scratchpad/wt-review/tests/acceptance/S-018/s018-lib.mjs:26-27
+   - /tmp/claude-0/s/792818640184/scratchpad/wt-review/reviews/S-019/_critic-checks.md (the R2-A text)
+   - the round 3 log
+2. **Result:** PASS. All three points the brief named hold.
+3. **Evidence:** the line references in the three numbered points above. `STATES` is the same as J2's closed set at :657.
+4. **Not done / limits:** by the brief, no other lines were reviewed. I had no shell, so I ran nothing; I relied on the Chief of Staff's round 3 log. R2-B and R2-C were not re-checked; the Chief of Staff confirmed them under the rounds rule.
+5. **Open questions:** none for the owner. R2-A was a check fault and it is fixed.
+6. **Next:** the Orchestrator records this verdict verbatim in reviews/S-019/_critic-checks.md under round 3. The locked checks for S-019 stand and Build can proceed against them.

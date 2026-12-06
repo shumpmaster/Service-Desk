@@ -324,3 +324,55 @@ Outcome: Every round 1 finding is fixed as a class and both settlings hold the s
    - The Check author fixes R2-A (of meaning, so a fresh reviewer confirms it in round 3), and R2-B and R2-C (small, confirmed by runs and the diff).
    - The Chief of Staff corrects "five" to 19 standing failures wherever it is recorded, and may note "outside author" as undefined in the spec.
 6. **open questions:** none for the owner. R2-A is a check fault, not a spec gap: AC20 is plain that it asks for the same states.
+
+## Round 3, focused, the last (R2-A, at 279a6fbb)
+
+*Recorded by the Chief of Staff (session_01QBwHGHsN2Jf15LUEhKnRUj), 6 December 2026: one fresh Critic's return, verbatim. R2-B and R2-C were confirmed by the Chief of Staff by the diff 8864deb5..279a6fbb and the run (505 tests, the same counts), under the rounds rule (decisions/questions/P-005-pace.md, lever 4). The checks were merged into item/P-005 at f3f51e69.*
+
+For the owner, in plain terms: round 2 failed on one point. The check for "the same states" (AC20) compared the words each screen printed, so a correct desk whose older Waiting screen words a state differently, or prints no state word at all, would have failed. The fix now compares the state itself, one of the timeline's ten fixed states (such as "waiting on you"). It ignores the wording. A correct desk passes whatever its older screen prints. A desk that shows a step in one state on the older Waiting screen and in another on the timeline fails. The fix holds, and there is nothing left for the owner to decide.
+
+Verdict: PASS
+Outcome: R2-A is fixed: AC20's "the same states" is now checked as J2's state value rather than printed words, so a correct build whose core row prints no state word passes and a build that gives one step two different states fails.
+
+### What I checked
+I read only README.md:27 and s019-j4-waiting.test.mjs:161-188, at 279a6fbb in /tmp/claude-0/s/792818640184/scratchpad/wt-review. I checked them against AC20 (specs/S-019.md:418), J2's closed set (:657) and S-018's `STATES` (tests/acceptance/S-018/s018-lib.mjs:26-27).
+
+1. **AC20's "the same states" is now checked as J2's state value: holds.**
+   - README.md:27 now defines `state` as "J2's state value the row shows for that step, one of J2's closed set". It lists all ten values, and they are the same as :657's set and as `STATES` (queued, running, waiting on you, passed, failed, stalled, cancelled, done, unknown, other). It also says this is "not the words the row draws".
+   - Test :184 requires each core row's `state` to be in `STATES`. Test :185 compares it with the `state` of the timeline home row for the same step (matched by project and id, :183). Test :188 requires each home row's `state` to be in `STATES`.
+   - Nothing reads a drawn word any more. This fits AC20's "drawn as each core screen already draws its waiting rows, in its existing row form" and "stay on the core Waiting screen as it draws them today".
+
+2. **A correct build whose core row prints no state word passes: holds.**
+   - The contract (README.md:27) has the adapter report the value "even where a row form draws no state word". It also says "a core screen keeps its existing row form and words".
+   - A correct build therefore reports `waiting on you` (or whatever J2 state it shows) for both rows. Test :184 is met, :185 finds the values equal, and nothing else in :161-188 reads a word.
+   - The remaining checks in :172-190 (steps in J4's `order`, kind and name, count) were unchanged by the fix and are not affected.
+
+3. **A build that gives a step a different J2 state on the core screen and the timeline fails: holds.**
+   - Such a build fails at :185, or at :184 if it reports a value outside the set. A build that leaves out `state` fails at :184 or :188.
+   - The comparison runs only where the matching home row exists (`t &&`). This leaves no gap:
+     - test :175 requires every core screen to list exactly the waiting list;
+     - test :190 requires the core Waiting screen and home to have the same count;
+     - the AC18 test (:136) requires home's rows to be exactly the list.
+   - So every core row has a home row it is compared with, or the suite fails.
+   - It cannot pass on empty data: :192 requires the cases to hold a deploy, a handover and the three new kinds, and :175 requires the core screens to list them, so their states are compared.
+
+**Run:** the round 3 log (/tmp/claude-0/s/792818640184/scratchpad/s019-checks-log-r3.txt:8628-8635) shows the test at :163 failing only with "does not exist yet: the S-018 adapter … is not there yet", as expected with no adapter.
+
+**One observation (not a finding):** the error text at :170 still gives a core row's form as `{ project, id, kind, name }`, without `state`. It is message wording only and changes no assertion.
+
+### Findings
+None. There are no R3 findings.
+
+### Six-part contract
+1. **What was done:** a focused round 3 check of R2-A only, read-only. I read:
+   - /tmp/claude-0/s/792818640184/scratchpad/wt-review/tests/acceptance/S-019/README.md:27
+   - /tmp/claude-0/s/792818640184/scratchpad/wt-review/tests/acceptance/S-019/s019-j4-waiting.test.mjs:161-188
+   - /tmp/claude-0/s/792818640184/scratchpad/wt-review/specs/S-019.md:418 and :657
+   - /tmp/claude-0/s/792818640184/scratchpad/wt-review/tests/acceptance/S-018/s018-lib.mjs:26-27
+   - /tmp/claude-0/s/792818640184/scratchpad/wt-review/reviews/S-019/_critic-checks.md (the R2-A text)
+   - the round 3 log
+2. **Result:** PASS. All three points the brief named hold.
+3. **Evidence:** the line references in the three numbered points above. `STATES` is the same as J2's closed set at :657.
+4. **Not done / limits:** by the brief, no other lines were reviewed. I had no shell, so I ran nothing; I relied on the Chief of Staff's round 3 log. R2-B and R2-C were not re-checked; the Chief of Staff confirmed them under the rounds rule.
+5. **Open questions:** none for the owner. R2-A was a check fault and it is fixed.
+6. **Next:** the Orchestrator records this verdict verbatim in reviews/S-019/_critic-checks.md under round 3. The locked checks for S-019 stand and Build can proceed against them.

@@ -1,7 +1,7 @@
 # Written only by the Orchestrator (model S-012 AC1).
 kind = "project"
 stage = 3
-state = "dispatched"
+state = "waiting-owner"
 role = "critic-gate"
 last_verdict = "none"
 plan_round = 2
@@ -9,9 +9,9 @@ build_round = 0
 confirm_used = false
 attempts = 0
 sessions = 0
-dispatched_at = "2026-12-06T19:27:44Z"
-card = 11
-next_gate = "criteria"
+gate = "criteria"
+card = 12
 gate_n = 3
+gate_recommendation = "**The Critic's recommendation:** hold. The case should be corrected and brought back; I don't see grounds to recycle or kill."
 spec = "S-020"
 superseded = ["S-010", "S-011", "S-012", "S-013", "S-015", "S-016", "S-017", "S-018", "S-019"]

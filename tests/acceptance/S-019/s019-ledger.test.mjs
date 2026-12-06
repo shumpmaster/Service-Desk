@@ -11,11 +11,14 @@
 //    no test's, or (for the d2 files whose addresses come from d2-lib.mjs) in a test S-019's d2-lib.mjs changes.
 // 4. Every superseded or moved test holds a cited line or reads one through `via`, so none is superseded without
 //    cause; every superseded or moved `at` is a real `test(` line of its S-018 file, and d3-ac41 is not run.
+// 5. The tests that may be red for S-018's own reasons (KNOWN_RED, the critic's finding 1) are exactly the ones
+//    listed: each names a real `test(` line of a standing file, none is superseded or moved, a loop's entries are
+//    exactly its cases that need a clone, and README.md gives the same count.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { HERE18, HERE19, SUPERSEDED, MOVED_FILES, CITED, CITED_NOT_TESTS, testSpans, toT, fromT, read18, read19 } from './s019-supersede.mjs';
+import { HERE18, HERE19, SUPERSEDED, MOVED_FILES, CITED, CITED_NOT_TESTS, KNOWN_RED, KNOWN_RED_COUNT, KNOWN_RED_LOOPS, testSpans, toT, fromT, read18, read19, tolerated } from './s019-supersede.mjs';
 
 // Lines in a: [i, j] pairs of an LCS alignment; the ops between them are changes.
 function diff(a, b) {
@@ -148,5 +151,46 @@ test('ledger: every superseded or moved test names a real `test(` line of its S-
   for (const f of Object.keys(MOVED_FILES)) if (!fs.existsSync(path.join(HERE18, f))) errs.push(`moved file ${f} is not in S-018`);
   const run = fs.readFileSync(path.join(HERE19, 'run.cjs'), 'utf8');
   if (!/d3-ac41-unseen-count/.test(run) && !/MOVED_FILES/.test(run)) errs.push('run.cjs does not leave out d3-ac41-unseen-count.test.mjs');
+  assert.deepEqual(errs, []);
+});
+
+test('ledger: the tests that may be red for S-018\'s own reasons are exactly KNOWN_RED, each a real standing test, the loops\' entries exactly their cases that need a clone, and README.md gives the count', () => {
+  const errs = [];
+  let n = 0;
+  for (const [f, list] of Object.entries(KNOWN_RED)) {
+    if (MOVED_FILES[f]) errs.push(`${f} is moved, so none of its tests runs`);
+    const starts = new Set(testSpans(read18(f)).map((s) => s.start));
+    for (const x of list) {
+      n++;
+      if (!starts.has(x.at)) errs.push(`${f}:${x.at} is not a test( line`);
+      if ((SUPERSEDED[f] || []).some((y) => y.at === x.at)) errs.push(`${f}:${x.at} is superseded or moved, not standing`);
+      if (!['clones', 'always'].includes(x.when)) errs.push(`${f}:${x.at}: when ${JSON.stringify(x.when)}`);
+      if (!x.name && (KNOWN_RED_LOOPS[f] || {}).at === x.at) errs.push(`${f}:${x.at} is a loop: name each case`);
+    }
+  }
+  if (n !== KNOWN_RED_COUNT) errs.push(`KNOWN_RED lists ${n} tests, not ${KNOWN_RED_COUNT}`);
+  // A loop's entries are exactly its cases that need a full clone: no `scratch`, or a scratch begun from a clone.
+  for (const [f, { at, dir }] of Object.entries(KNOWN_RED_LOOPS)) {
+    const d = path.join(HERE18, 'cases', dir);
+    const need = fs.readdirSync(d).filter((x) => x.endsWith('.json')).map((x) => JSON.parse(fs.readFileSync(path.join(d, x), 'utf8')))
+      .filter((c) => !c.scratch || Object.values(c.scratch).some((l) => l[0] && l[0].base)).map((c) => c.case).sort();
+    const listed = KNOWN_RED[f].filter((x) => x.at === at).map((x) => x.case).sort();
+    if (JSON.stringify(listed) !== JSON.stringify(need)) errs.push(`${f}:${at} lists ${JSON.stringify(listed)}, but the cases needing a clone are ${JSON.stringify(need)}`);
+    for (const x of KNOWN_RED[f].filter((y) => y.at === at)) {
+      const c = JSON.parse(fs.readFileSync(path.join(d, `${x.case}.json`), 'utf8'));
+      if (!x.name.test(`AC40 ${c.case}: ${c.about}`)) errs.push(`${f}:${at}: the name pattern for ${x.case} does not match its test's name`);
+    }
+  }
+  // The rule on S018_CLONES: a missing clone is tolerated only while it is not set; nothing else is.
+  const k = KNOWN_RED['d3-ac40-wait-count.test.mjs'].find((x) => x.at === 81);
+  if (!tolerated(k, 'does not exist here: x', {})) errs.push('a missing clone is not tolerated with S018_CLONES unset');
+  if (tolerated(k, 'does not exist here: x', { S018_CLONES: '/x' })) errs.push('a missing clone is tolerated with S018_CLONES set');
+  if (tolerated(k, 'AC40 x: 2 waits, not 1', {})) errs.push('an AC40 assertion failure is tolerated');
+  if (tolerated(k, 'does not exist yet: the S-018 adapter', {})) errs.push('the adapter\'s absence is tolerated');
+  const census = KNOWN_RED['s018-ac61-census.test.mjs'][0];
+  if (tolerated(census, 'the census check did not run to its end (exit 1)', {})) errs.push('a census crash is tolerated');
+  const readme = read19('README.md');
+  const m = /in (\d+) tests? that may be red/.exec(readme);
+  if (!m || Number(m[1]) !== KNOWN_RED_COUNT) errs.push(`README.md does not say "in ${KNOWN_RED_COUNT} tests that may be red" (${m ? m[0] : 'not found'})`);
   assert.deepEqual(errs, []);
 });

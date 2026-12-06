@@ -4,8 +4,8 @@
       "action": "dispatch",
       "gate": null,
       "item": "P-005",
-      "role": "critic",
-      "route": "checks-to-critic",
+      "role": "check-author",
+      "route": "checks-fail",
       "spec": "S-019",
       "stage": 4
     }

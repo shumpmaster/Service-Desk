@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-05: 71 active rulings and 0 kills, from 79 ledger entries.
+As of 2026-12-06: 72 active rulings and 0 kills, from 80 ledger entries.
 
 ## Active rulings
 
@@ -13,6 +13,7 @@ As of 2026-12-05: 71 active rulings and 0 kills, from 79 ledger entries.
 | L-0065 | S-016 superseded | 2026-12-01 | never |
 | L-0066 | S-017 superseded | 2026-12-02 | never |
 | L-0068 | S-013 superseded | 2026-11-30 | never |
+| L-0082 | S-019 superseded | 2026-12-06 | never |
 
 ### P-001 (specs/S-001.md)
 | ID | Decision | Since | Expires |

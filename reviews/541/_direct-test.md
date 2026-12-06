@@ -30,3 +30,9 @@ Output, origin/main's code:
 ```
 CapError: the folder is over the total cap of 134217728 bytes
 ```
+
+Re-run after round 1's wording fix (the left-out reason now "a mockup file"), same script and tree:
+```
+tar bytes 96952320 omitted Counter({'a mockup file': 733, 'a design image': 600})
+untar ok: True files: 3725
+```

@@ -1,0 +1,29 @@
+{
+ "kind": "decoded-card",
+ "records_from19": "S019-J4-sd-merge-by-hand",
+ "open": {
+  "id": "Q-028-merge-by-hand"
+ },
+ "kind_of": "merge",
+ "spec": [
+  "AC57 specs/S-019.md:425 (\"The three kinds S-019 adds\")",
+  "AC55",
+  "J6 :661 (Open on GitHub, its one action)",
+  "specs/S-019.md:733"
+ ],
+ "expect": {
+  "kind_line": "a merge to do by hand",
+  "actions": [
+   "Open on GitHub"
+  ],
+  "choices": [],
+  "closing": []
+ },
+ "case": "S019-AC57-merge",
+ "about": "The merge entry Q-028-merge-by-hand on S-019's J4 case S019-J4-sd-merge-by-hand, with no batch 1 record: each part \"not recorded\", its one line \"a merge to do by hand\", Open on GitHub its one action, no closing choice.",
+ "sources": [
+  {
+   "record": "tests/acceptance/S-019/cases/j4/S019-J4-sd-merge-by-hand.json"
+  }
+ ]
+}

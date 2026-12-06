@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-04: 65 active rulings and 0 kills, from 68 ledger entries.
+As of 2026-12-05: 71 active rulings and 0 kills, from 79 ledger entries.
 
 ## Active rulings
 
@@ -43,6 +43,7 @@ As of 2026-12-04: 65 active rulings and 0 kills, from 68 ledger entries.
 | --- | --- | --- | --- |
 | L-0059 | Exempt the 190 commits and the removal below (governance/SURFACES.md exempt block, each line citing this entry; one entry covers all of them, since they share … | 2026-11-29 | never |
 | L-0061 | The sort stands as drafted (25 model, 10 desk, 9 both; 39 distinct), with the four recommendations: the card in plain words (T21 with T13, … | 2026-11-29 | never |
+| L-0080 | Superseded as complete. The owner's answers in them stand where they were written: in S-019 as frozen and in their decision records (decisions/questions/P-005-s019-*.md). No rule … | 2026-12-05 | never |
 
 ### project
 | ID | Decision | Since | Expires |
@@ -87,6 +88,11 @@ As of 2026-12-04: 65 active rulings and 0 kills, from 68 ledger entries.
 | L-0063 | This entry widens S-015's areas, for the commits of build/builder/P-005-E2, to the one result file the check flags, and the branch merges as it is. … | 2026-11-30 | never |
 | L-0067 | S-018 is frozen at draft 5 (frozen_at: 2026-12-03; the Definer's c9357591), changing no criterion. Before the freezing commit, the repository's freeze checks were cleared with … | 2026-12-03 | never |
 | L-0069 | origin/main (27eb371f) is merged into item/P-005 with a merge commit. The ledger is main's, byte for byte, followed by the item branch's own entries in … | 2026-12-04 | never |
+| L-0070 | The owner approves direction and critical decisions, not every action: scope and direction, a frozen spec's meaning and its freeze, milestone acceptance and the phase … | 2026-12-04 | never |
+| L-0072 | The alert job keeps its sealed record 35 days instead of 7, and AC41's count runs when the week's device log lands; the Definer writes … | 2026-12-05 | never |
+| L-0073 | Re-scope: the weekly count that measures V8 (AC41's count, and what reads its totals) leaves S-019 for a spec of its own, designed around one … | 2026-12-05 | never |
+| L-0077 | Adopted from the model at its main (0dcfbad). The model's change to tools/v3_checks.py in #70 is applied onto governance/checks/v3_checks.py with no conflict; the desk's own … | 2026-12-05 | never |
+| L-0079 | S-019 is frozen at draft 9 (frozen_at: 2026-12-05; the Definer's 5631ec2f, on draft 9's 502a278d with the plan review merged in before it), changing no … | 2026-12-05 | never |
 
 ## Kills
 None.

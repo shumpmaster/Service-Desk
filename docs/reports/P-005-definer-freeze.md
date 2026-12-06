@@ -1,36 +1,46 @@
-I've recorded the freeze of S-019 at draft 9 in the spec. I couldn't commit it, because this folder isn't a git repository (its `.git` folder is empty).
+I've frozen S-020 at draft 4 (`status: frozen   frozen_at: 2026-12-06`), but nothing is committed: this folder is not a git repository, so the freezing commit still has to be made.
 
-**1. What I changed**
-Only `specs/S-019.md`, and only four lines that record the freeze:
-- **Line 9 (header note):** it said "The status stays `draft`". It now says the status stayed draft until the freeze, that the draft 9 review passed (reviews/S-019/plan.md, at 502a278d), and that S-019 is frozen at draft 9 with nothing else changed for the freeze.
-- **Line 352 ("Plan review"):** it now starts "Draft 9, frozen." and records the draft 9 round. That round passed with three notes, none blocking:
-  - d3-README.md:11 still says "eleven kinds".
-  - The list of the other places checks/S-018/ uses "count" is only partial.
-  - "Four other files" can be read two ways.
+## 1 What I changed
+Only `specs/S-020.md`:
+- **Status line:** now `status: frozen   frozen_at: 2026-12-06`, in the same form S-018 and S-019 use.
+- **Citations (review note 1):** in "The three checks stop card 11 found wrong", item 1, the three citations that pointed at line numbers of `reviews/S-020/plan.md` now cite the records themselves:
+  - `tests/acceptance/S-019/README.md:118`
+  - the `cases/d3-ac40` files
+  - `tests/acceptance/S-018/d3-ac40-wait-count.test.mjs:16` and `:26`
+- **Stale wording (review note 2):** removed "the README is not in the Definer's pack" from item 1.
+- **Open question 38:** added that the spec freezes without deciding the notes' item 4. The notes are still not in my pack; those points change no criterion, and routing them is the Chief of Staff's.
+- **"Plan review":** records round 3's PASS and the freeze. The note on S-018 now says "draft 4, frozen", and the brief for the surface owner names the frozen spec.
+- **New section "What changed from S-020's draft 3":** one line for each of the four review notes, the review's two open questions, open question 38 and the freeze.
 
-  It says the notes go to the Check author and the record, and that the spec does not change for them. It then records the freeze under the owner's answer "Name it, confirm, freeze (Recommended)" (L-0078).
-- **Line 983 (ruling F):** adds that the draft 9 review passed and S-019 is frozen at draft 9.
-- **Line 1322 ("Brief for the surface owner"):** "frozen @ the freeze commit named in the header, once frozen" now reads "frozen at draft 9, @ the freeze commit, its date in the header".
+No criterion, join, area, fact, risk or owner's ruling changed.
 
-**2. Why**
-The owner ruled that a pass on the draft 9 review freezes S-019 with no further question (decisions/questions/P-005-s019-draft8-stop.md), and reviews/S-019/plan.md records that pass. The status line already read `status: frozen   frozen_at: 2026-12-05`, but the header note, "Plan review", ruling F and the surface-owner brief still described the spec as waiting to freeze. I did not apply the reviewer's three notes. Changing text after the pass would freeze words nobody reviewed, and the review sends the notes to the Check author.
+## 2 Why
+- Round 3 of the plan review passed (`reviews/S-020/plan.md`), so the freeze gate (D-043) has the reviewer's PASS it needs.
+- Under stop card 11 ("checks-wrong"), the criteria are S-019's, unchanged.
+- The owner's ruling on S-021 (`decisions/questions/P-005-s021-freeze.md`) expects S-020 to be frozen before S-021's citations are re-pinned to its lines.
+- Notes 1 and 2 were wording fixes with no change of meaning. Notes 3 and 4 needed no change: note 3 is for the review of the checks, and note 4's paragraphs are S-019's text, kept word for word.
 
-**3. What I verified**
-- I compared the file with a copy taken before editing. Only lines 9, 352, 983 and 1322 changed.
-- The criteria section (lines 358–500) and the join sheets (lines 501–688) are untouched. I also confirmed that every criterion and join heading line is the same before and after.
-- Each replacement matched exactly one place in the file before it was applied.
-- `git rev-parse` gives "fatal: not a git repository", so nothing is committed.
+## 3 What I verified
+- **S-019 comparison:** the review said it had not compared the criteria and join text with S-019. I extracted four sections from both specs and diffed them. All four are identical: Acceptance criteria (143 lines), Join sheets (188), Areas touched (15) and Facts relied on (83). This is recorded in the freeze line.
+- **No line citations of the review file left:** `grep -c 'reviews/S-020/plan.md:[0-9]'` → 0.
+- **Only the intended lines changed:** a diff against my backup shows changes at lines 3, 19, 31–40 (the new section), 399, 794, 1056 and 1387.
+- **E1:** `experiments/P-005-E1.md` already names `specs/S-020.md` (line 3, and its amendment of 6 December).
 
-**4. What is undone**
-- There is no commit on `build/definer/<task>` (author `definer <definer@agents.invalid>`, with the `Agent-Session` trailer).
-- There is no freeze commit hash to write into the spec.
-- I did not create or check the ledger entry that ruling F asks for.
+## 4 What is undone
+- **No commit.** Committing to `build/definer/S-020` as `definer <definer@agents.invalid>`, with the `Agent-Session:` and `Spec: S-020` trailers, still has to happen.
+- **Line numbers:** the new 11-line section moves every line after line 30, including the criteria. Nothing inside S-020 or the registrations cites S-020 by line number, but S-021 does.
+- **Item 4 of stop card 11's notes** is still not decided.
 
-**5. What is needed outside my lane**
-- Someone with the repository should commit this change, with the `Agent-Session` trailer, then record the freeze in the ledger and add the passing review to the freeze check (D-043).
-- The Check author takes the three review notes, starting with d3-README.md:11's "eleven kinds".
-- The weekly count (AC41's) still needs its own spec, so V8 stays unmeasured until that spec is built.
+## 5 Needed outside my lane
+- **Orchestrator / Chief of Staff:**
+  - make the freezing commit, merge it into `item/P-005` with a ledger entry, and run `v3_checks freeze`
+  - re-pin S-021's eleven citations of S-020 to the frozen lines
+  - route the non-blocking points in item 4 of stop card 11's notes (`decisions/P-005/stop-11-notes.md`, not in my pack), for example into the Check author's brief
+- **Check author / review of the checks:**
+  - state one form for `S018_CLONES` in the tests
+  - confirm the pattern `^PF origin/main queue/[^/]+: no group$` hides no stray non-card file
+  - confirm `src/lib/records.js:21` (this one is the Builder's)
 
-**6. Open questions**
-- The status line already said `frozen_at: 2026-12-05` before I started, and I don't know who set it. The template asks for a commit there, while S-018 uses a date. If the freeze commit is today's, it should read 2026-12-06. I left it as it was.
-- Should the d3-README.md:11 note also be named at spec line 730 when the weekly count's own spec is written? The review says it need not block the freeze.
+## 6 Open questions
+- No owner record specifically authorises freezing S-020. I froze it on the plan review's PASS, the criteria being unchanged from S-019 (whose freeze needed no further question), and on the S-021 ruling's expectation. If the Chief of Staff wants an explicit owner ruling first, the status line goes back to `draft`.
+- Nothing in `tests/` is in my pack, so the README, cases and test lines now cited directly are the Critic's reading, not mine.

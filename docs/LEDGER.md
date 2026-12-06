@@ -1088,3 +1088,17 @@ options_considered: Leave the record as it is; make a hidden set of tests first.
 decided_by: owner ("Approve the change (Recommended)" and "Go without, as for the card fix (Recommended)", 2026-12-05, asked in session session_01QBwHGHsN2Jf15LUEhKnRUj; recorded in decisions/questions/P-005-build-gate-prep.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0083 — S-021 frozen: the branch map leads the list (M11)
+date: 2026-12-06
+type: ruling
+supersedes: []
+spec: S-021
+scope: P-005
+expires: never
+asked: S-021 (the branch map leading the list, M11, extending S-020) passed plan review at round 2 (reviews/S-021/plan.md), its draft 3 taking that round's seven notes. Approve its criteria and freeze it?
+decision: S-021 is frozen at draft 4 (frozen_at: 2026-12-06; the Definer's 56d100de, on draft 3 with item/P-005 merged in after S-020's freeze), changing no criterion: draft 4 re-pins its eleven citations of specs/S-020.md to S-020 as frozen and brings its records' places up to date, confirmed by the diff. `v3_checks freeze` passes. It is built only after M7's first build is accepted (decisions/questions/P-005-map-leads.md).
+licenses_next: the Check author's checks for S-021; S-021's build after M7's acceptance, within 1,000 lines of code
+decided_by: owner ("Approve and freeze (Recommended)", 2026-12-06, asked in session session_01QBwHGMJyUcbt3451YLzV8g; recorded in decisions/questions/P-005-s021-freeze.md)
+proposed_by: orchestrator (session_01QBwHGMJyUcbt3451YLzV8g)
+reversibility: reversible

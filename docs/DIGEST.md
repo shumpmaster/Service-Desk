@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-06: 73 active rulings and 0 kills, from 81 ledger entries.
+As of 2026-12-06: 74 active rulings and 0 kills, from 82 ledger entries.
 
 ## Active rulings
 
@@ -46,6 +46,7 @@ As of 2026-12-06: 73 active rulings and 0 kills, from 81 ledger entries.
 | L-0061 | The sort stands as drafted (25 model, 10 desk, 9 both; 39 distinct), with the four recommendations: the card in plain words (T21 with T13, … | 2026-11-29 | never |
 | L-0080 | Superseded as complete. The owner's answers in them stand where they were written: in S-019 as frozen and in their decision records (decisions/questions/P-005-s019-*.md). No rule … | 2026-12-05 | never |
 | L-0081 | status/P-005.toml names S-019, its superseded list gaining S-015 to S-018 (S-018 stays M6's record), nothing else changed; Build-1 and Build-3 go to the Build gate … | 2026-12-05 | never |
+| L-0083 | S-021 is frozen at draft 4 (frozen_at: 2026-12-06; the Definer's 56d100de, on draft 3 with item/P-005 merged in after S-020's freeze), changing no criterion: draft … | 2026-12-06 | never |
 
 ### project
 | ID | Decision | Since | Expires |

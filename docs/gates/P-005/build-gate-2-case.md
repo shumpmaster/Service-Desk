@@ -121,7 +121,44 @@ Research and check outcomes [reviews/S-019/plan.md:1] [reviews/S-019/_critic-che
 The milestone block is `v3_checks gates`' own, copied as it prints it. It lists only the milestones the pipeline's runs have touched: M7, M8 and Build's steps start after this gate, so they are not in it yet, and they are listed in section 8 and the plan instead [docs/projects/P-005.md:73] [docs/projects/P-005.md:74] [docs/projects/P-005.md:96]. M6 shows pending because its runs stopped and it was then delivered and accepted under S-018 by your rulings, outside the pipeline [specs/S-019.md:15]. Design-3, Design-5 and Design-6 show "not recorded" because no run records them; the plan's review passed and it is frozen [reviews/S-019/plan.md:1] [specs/S-019.md:3].
 
 ```milestones
-PLACEHOLDER
+Design i1
+  Design-1 "Done defined in real scenarios": reached
+  Design-2 "How the pieces connect is mapped": reached
+  Design-3 "Every unknown has a test": not recorded
+  Design-4 "Every fact is backed by evidence": reached
+  Design-5 "The design fits together": not recorded
+  Design-6 "A plan that passed review": not recorded
+  M6 "The records can carry the timeline"
+    sprint pending: P-005
+    step 2026-11-13T21:19:58Z definer stage 3
+    step 2026-11-13T21:36:59Z critic stage 3
+    step 2026-11-13T23:34:20Z definer stage 3
+    step 2026-11-13T23:45:06Z critic stage 3
+    step 2026-11-13T23:57:48Z critic-triage stage 3
+    decision 2026-11-14T12:07:52Z stop criteria-wrong
+    step 2026-11-14T12:07:52Z definer stage 3
+    step 2026-11-14T12:22:57Z critic stage 3
+    step 2026-11-14T12:29:20Z definer stage 3
+    step 2026-11-14T12:37:45Z critic stage 3
+    step 2026-11-14T15:14:15Z definer stage 3
+    step 2026-11-14T15:29:47Z critic stage 3
+    step 2026-11-14T15:36:04Z critic-triage stage 3
+    decision 2026-11-15T19:43:13Z stop criteria-wrong
+    step 2026-11-15T19:43:13Z definer stage 3
+    step 2026-11-15T19:59:08Z critic stage 3
+    step 2026-11-15T20:11:22Z definer stage 3
+    step 2026-11-15T23:02:11Z critic stage 3
+    step 2026-11-15T23:09:04Z definer stage 3
+    step 2026-11-15T23:23:28Z critic stage 3
+    step 2026-11-15T23:30:14Z critic-triage stage 3
+    decision 2026-11-18T13:33:06Z stop criteria-wrong
+    step 2026-11-18T13:39:14Z definer stage 3
+    step 2026-11-18T13:55:25Z critic stage 3
+    step 2026-12-06T00:26:48Z critic-gate stage 3
+    step 2026-12-06T01:23:58Z critic-gate stage 3
+    decision 2026-12-06T04:09:05Z failure retry
+    step 2026-12-06T04:09:05Z critic-gate stage 3
+    decision 2026-12-06T04:36:33Z criteria hold
 ```
 
 </details>

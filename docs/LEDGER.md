@@ -1066,3 +1066,11 @@ licenses_next: Nothing.
 decided_by: delegate:orchestrator (housekeeping that keeps meaning, as the operating model's L-0074 did)
 proposed_by: orchestrator (session_01QBwHGHsN2Jf15LUEhKnRUj)
 reversibility: reversible
+
+## L-0082 — S-019 superseded
+date: 2026-12-06
+type: ruling
+supersedes: []
+amends: [S-019]
+decided_by: owner (decisions/P-005/stop-11.md)
+proposed_by: orchestrator

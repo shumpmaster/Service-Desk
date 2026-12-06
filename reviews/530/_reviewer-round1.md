@@ -1,4 +1,4 @@
-*Recorded by the Chief of Staff (session_01QBwHGLdzSj8fxqDRpSFrkZ), 6 December 2026: the Reviewer's return on #530 at 59b7 (the first commit), round 1, verbatim.*
+*Recorded by the Chief of Staff (session_01QBwHGLdzSj8fxqDRpSFrkZ), 6 December 2026: the Reviewer's return on #530 at a000c0d2 (the first commit), round 1, verbatim.*
 
 Verdict: FAIL
 Outcome: The one-line change fixes the S-018 refusal, but it opens a reachable case where a replaced frozen spec is never marked `superseded`, which breaks AC7.

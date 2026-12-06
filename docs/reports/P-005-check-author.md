@@ -1,30 +1,34 @@
-I made no changes. The S-019 checks went through three review rounds, passed the last one, and are already merged into item/P-005 at f3f51e69. My role can't edit a check once it is locked, and nothing in this folder asks for new checks.
+I changed nothing. None of the four findings in `reviews/S-019/_critic-checks.md` is about a check. They are all about the spec and the record of its freeze, which my lane (`tests/acceptance/**`, `checks/**`) can't fix. Editing locked checks to answer spec findings would break the rule against editing a check once it's locked.
 
 **1. What I changed**
-Nothing. No files edited and no commits. The folder isn't a git repository, so there is no build branch to commit to anyway.
+Nothing. No file under `tests/acceptance/S-019/` or `checks/S-019/` was edited, and there was nothing to commit.
 
 **2. Why**
-- **The checks are finished.** The feedback file holds four reviews. Rounds 1 and 2 failed; round 2's fixes cleared every round 1 finding. Round 3 checked the one remaining point (the "same states" check was comparing screen wording instead of the state itself) and passed it with no findings. The Chief of Staff confirmed the round 2 small findings (R2-B, R2-C) by diff and run.
-- **The spec hasn't changed.** S-019 is still frozen at draft 9 and has no `fixes:` header, so there's no fix spec needing a new check.
-- **Editing now would break the rules.** My role may never edit a locked check. A change would need a new spec that supersedes these checks.
+The review opens "I could not verify the spec" and fails on gaps in the spec and its review trail, not on any test or rubric line:
+- **Finding 1** (header milestones M7, M8): the Critic confirmed these are correct. Nothing to fix.
+- **Finding 2** (the plan review that passed covered draft 9 at 502a278d, not proven to match the frozen file): this is about the spec's freeze. Only a diff of the spec against that commit can settle it, and that is not my job.
+- **Finding 3** (the join-up review at `specs/S-019.md:674-687` is still headed "draft for the Critic", and its fifth row says it blocks until M6 is accepted): this is a spec and Critic record. Closing the row is not a check change.
+- **Finding 4** (three non-blocking notes from the plan review): these ask for spec edits. The one that touches the checks, note 1 on "eleven kinds" in `d3-README.md:11`, is already handled in `tests/acceptance/S-019/README.md:20`. That line says no check S-019 runs uses `unseen-count`.
+
+The file may simply have been named for the wrong review. It reads as a plan or freeze review of the spec, not a review of the checks.
 
 **3. What I verified**
-- **The feedback file:** read all four reviews in `reviews/S-019/_critic-checks.md`.
-- **The spec:** searched `specs/S-019.md` (1,325 lines) for a `fixes:` header or any later change; it is still `status: frozen frozen_at: 2026-12-05`.
-- **The test suite:** read `tests/acceptance/S-019/README.md`. `src/` and `docs/handover/` are not in the folder, so I saw no work product.
-- **The run:** `node --test tests/acceptance/S-019/` on Node 22.23.5 exited 1 with 349 tests: 2 passed, 276 failed, 71 skipped.
-  - Most failures say "does not exist yet", which is expected because the Builder's adapter hasn't been written.
-  - The skips are the S-018 tests that S-019 replaces, and each names the S-019 file that replaces it.
-  - The run then stopped early: the J11 test found `experiments/P-005-E1.md` missing from this partial folder. So S-019's own tests, including the ledger, did not run here. Round 3 recorded 505 tests on a full checkout.
+- I searched the S-019 checks for terms from the findings ("join-up", "502a278d", "eleven kinds", "four other files"). The only real hit is README:20, which already covers note 1. The other hits are quoted text inside the J4 case data.
+- `node --check` on every `.mjs` and `.cjs` in `tests/acceptance/S-019/`: no syntax errors.
+- Every case JSON file under `tests/acceptance/S-019/cases/` parses.
+- The join-test markers present are S-019/J4, J5, J6, J11 and J13.
+- I did not run the suite, because there's no work product in my pack for it to run against. It would only fail for that reason.
 
 **4. What is undone**
-- The ledger and S-019's other own tests have not been re-run here; that needs a full checkout with `experiments/`.
-- One wording point stays as it is: in `s019-j4-waiting.test.mjs:170`, an error message still lists a row's fields without `state`. Round 3's reviewer noted it as message wording only, not a finding; it changes no assertion. It is locked, so I left it.
+- Nothing is committed. This folder is not a git repository, so the branch `build/check-author/P-005` can't be made from here.
+- I didn't re-check that every join S-019 changes has its own `join-test: S-019/J<n>` marker. The findings didn't ask for it.
 
 **5. What is needed outside my lane**
-- The Builder writes the adapter, `tests/desk/S-018/adapter.mjs`, and builds against the locked checks.
-- The Chief of Staff still has to route the spec gaps listed in the README (S19-1, S19-2, S19-5, S19-8, S19-9, S19-10) and change "five" to 19 standing failures wherever it is recorded.
-- If anyone wants one of the points above changed, it needs a new spec that supersedes these checks.
+- **Critic or Chief of Staff:** record whether the join-up review's fifth row is cleared for S-019, and where.
+- **Chief of Staff:** diff the frozen `specs/S-019.md` against 502a278d to show it matches the draft that was reviewed.
+- **Definer:** decide whether to apply notes 2 and 3 of the plan review (the incomplete list of "count" uses, and the ambiguous "four other files").
+- **Whoever routed this:** give me a review of the checks, rather than the spec, if a revision of the checks is wanted.
 
 **6. Open questions**
-- Was this run meant to do new work, such as a fix spec or a change to the frozen spec? If so, it isn't in this folder; please supply it.
+- Was `_critic-checks.md` meant to review the checks? If a review of the checks exists, I need it in my pack.
+- M7's `why` at `docs/projects/P-005.md:73` is not in my pack, so I can't answer the Critic's third question.

@@ -2,7 +2,7 @@ Ruling: In pieces, here — the timeline's first build (M7, spec S-020) is built
 Recorded: the owner's own answer, given in the Chief of Staff's session by the question tool on 6 December 2026, quoted verbatim below
 
 Recorded by: the Chief of Staff (session_01QBwHGNEWNnDQPk2bek2tcZ)
-
+Milestone: M7
 
 Question, as put: "The timeline's first build (M7) did not start. The pipeline's Builder ran for 8 minutes and changed nothing, on purpose: the job is far bigger than one session, and its working copy lacked what the tests need (the other three repositories, the older plan and the experiment record). The check run after it never ran either, because its working copy is about 180 MB, over the 128 MB limit, mostly the mockup pages. The pipeline has stopped. None of this is a fault in the plan or the tests. How should M7 be built? (Card: questions/P-005-m7-build-route.md, #539)"
 

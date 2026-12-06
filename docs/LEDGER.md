@@ -1074,3 +1074,17 @@ supersedes: []
 amends: [S-019]
 decided_by: owner (decisions/P-005/stop-11.md)
 proposed_by: orchestrator
+
+## L-0081 — The timeline's pipeline record names S-019; its build goes without hidden tests
+date: 2026-12-05
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: status/P-005.toml still named S-015, though S-016 to S-019 superseded it by the owner's rulings, outside the pipeline's re-specify route; the gate Critic's pack reads the spec the record names. The desk has no hidden tests, which Build-1 and Build-3 expect. Filed first as questions/P-005-build-gate-prep.md (#513).
+decision: status/P-005.toml names S-019, its superseded list gaining S-015 to S-018 (S-018 stays M6's record), nothing else changed; Build-1 and Build-3 go to the Build gate as skipped with their reasons, as for the card fix.
+licenses_next: The Build gate's case for P-005 (docs/gates/P-005/build-gate-1-case.md)
+options_considered: Leave the record as it is; make a hidden set of tests first.
+decided_by: owner ("Approve the change (Recommended)" and "Go without, as for the card fix (Recommended)", 2026-12-05, asked in session session_01QBwHGHsN2Jf15LUEhKnRUj; recorded in decisions/questions/P-005-build-gate-prep.md)
+proposed_by: chief-of-staff
+reversibility: reversible

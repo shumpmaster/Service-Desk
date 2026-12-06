@@ -960,7 +960,6 @@ reversibility: reversible
 date: 2026-12-05
 type: ruling
 supersedes: []
-spec: S-019
 scope: P-005
 expires: never
 asked: status/P-005.toml still named S-015, though S-016 to S-019 superseded it by the owner's rulings, outside the pipeline's re-specify route; the gate Critic's pack reads the spec the record names. The desk has no hidden tests, which Build-1 and Build-3 expect. Filed first as questions/P-005-build-gate-prep.md (#513).

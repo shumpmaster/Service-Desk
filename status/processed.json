@@ -64,7 +64,7 @@
     "decisions/Q-026/stop-2.md": "625d9a5ce7da3d57fe871c98057deb65b047af13b31f03f2bd359627f0b16ac9",
     "decisions/Q-027/stop-1.md": "cfd180565ca6cd7164a6bfea071d73074352b8f4989de1d6b5aba2a492ffae19"
   },
-  "log_head": "53bb7b02edbdf3e311905432a3f18aede231dad1e935079be0d198921a5056af",
+  "log_head": "cc17f973af627f5d4cc79f6cd2efcab10ff33ae50e19616e28cd39fe0a66b12e",
   "outcomes": {
     "P-001:define-to-plan-review:2026-10-06T16:23:48Z": "ac8bc768c70dabe235e2f375c6bbba63a932a35f366cff849bc45aa101c61d3c",
     "P-001:define-to-plan-review:2026-10-06T16:32:21Z": "2bb97686ce3bbec96b45fce95e37ac65e19623dd33ef8e2ba519c2fd7663018a",
@@ -166,6 +166,7 @@
     "P-005:case-ready:2026-12-06T19:27:44Z": "fe65ebe25bdd4a043d354793a472ea32c7d5a07ca38f6ff96f7b076d25738247",
     "P-005:checks-fail:2026-12-06T14:58:35Z": "759806c075e2f5bd6cbebbfd24f97047c732934c0e1255678eb31c9aca80ac25",
     "P-005:checks-fail:2026-12-06T15:43:06Z": "3cd2a52fae9982a10180ecae69820dceeb4f6ca962bb8522506d9d64b92c1ca1",
+    "P-005:checks-pass:2026-12-06T22:11:26Z": "2601d59cfcb7101cb89f0babd61f46e7c662295e82f42acc25f5f7fd6767a80c",
     "P-005:checks-to-critic:2026-12-06T13:44:28Z": "b2b4dffaea8e3ddbdfb4411b785d81db99b50fea35c63b4a42f5743aedfd88cf",
     "P-005:checks-to-critic:2026-12-06T15:36:26Z": "c1f3ef910d4243cf53d26bf201bcf89fb8ddd28bed4cbc31bb8bbf55b8c9a774",
     "P-005:checks-to-critic:2026-12-06T16:03:41Z": "cd85332adb9bbcfd52d505223aa9155f2d9805f308931531354bf4abe0404cf7",
@@ -409,7 +410,7 @@
     "Q-028:source-fail:2026-11-13T05:14:06Z": "d7f13d68be28ef700a8b0ed4becb9eb461b68e5b0430f5eebbeb8e3c0c23a8da",
     "Q-028:source-fail:2026-11-13T05:40:17Z": "f140a2941b7afdc8b8d0643938277bac2b0d1a959c72606fe64330109678bdd8"
   },
-  "plan_hash": "23955038a19cd3f2c28b82892378bc51dacdc113af190afccf96ed144f52dc9f",
+  "plan_hash": "37c8844a857a31847fe7d7ebebd554a1bca0c985f753ec636b644082142688ae",
   "requests": [
     "P-001",
     "P-003",

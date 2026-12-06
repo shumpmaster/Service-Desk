@@ -1,11 +1,11 @@
 {
   "entries": [
     {
-      "action": "dispatch",
+      "action": "run-checks",
       "gate": null,
       "item": "P-005",
-      "role": "builder",
-      "route": "checks-pass",
+      "role": "checks",
+      "route": "build-to-checks",
       "spec": "S-020",
       "stage": 5
     }

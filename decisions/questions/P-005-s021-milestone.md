@@ -14,5 +14,5 @@ Milestone: M11
    "1,000 lines (Recommended)"
 
 ## Read by the Chief of Staff as
-- The plan (docs/projects/P-005.md, section 3) gains M11 as S-021's open question 1 words it: "The branch map leads the list (M11) · done when a tap, a slide or a key on a project's branch map lands the list on the event the map names, on the desk's preview · phase: Build · why: the owner asked to pick events from the map and have the list follow", with the Critic's line check. M7's done-when is unchanged.
+- The plan (docs/projects/P-005.md, section 3) gains M11 as S-021's open question 1 words it: "The branch map leads the list (M11) · done when a tap, a slide or a key on a project's branch map lands the list on the event the map names, on the desk's preview · phase: Build · why: the owner asked to pick events from the map and have the list follow", with the Critic's line check, which passed (decisions/questions/P-005-m11-line-critic.md). M7's done-when is unchanged.
 - S-021's header names `milestones: M11`, and its stop rule's ceiling is 1,000 lines of code, tests apart.

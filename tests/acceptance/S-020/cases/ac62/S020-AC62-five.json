@@ -1,0 +1,126 @@
+{
+ "case": "S020-AC62-five",
+ "kind": "alert-job-records",
+ "now": "2026-12-03T18:00:00Z",
+ "about": "AC62's records: the four connected projects as S-018's J4 cases hold them, and a fifth project, shumpmaster/Fifth-Sample, ALTERED: Service-Desk's main at 02e5c964 (17 November: a stop card, a readiness card and two questions waiting) with pull request #473 as GitHub gave it on 3 December, every 'Service-Desk' in them renamed 'Fifth-Sample'. No fifth project is connected today.",
+ "spec": [
+  "AC62 specs/S-020.md:478",
+  "J5 :660"
+ ],
+ "sources": {
+  "shumpmaster/Service-Desk": "tests/acceptance/S-018/cases/d3-j4/S018-D3-J4-sd-2026-11-13.json",
+  "shumpmaster/Personal-Org-Operating-Model": "tests/acceptance/S-018/cases/d3-j4/S018-D3-J4-po-q033-open.json",
+  "shumpmaster/Model-Lab": "tests/acceptance/S-018/cases/d3-j4/S018-D3-J4-ml-pf-main.json",
+  "shumpmaster/portfolio": "tests/acceptance/S-018/cases/d3-j4/S018-D3-J4-ml-pf-main.json",
+  "shumpmaster/Fifth-Sample": "tests/acceptance/S-018/cases/d3-j4/S018-D3-J4-sd-2026-11-17.json (records) and S018-D3-J4-sd-main-pulls.json (#473), renamed: altered"
+ },
+ "four": [
+  "shumpmaster/Service-Desk",
+  "shumpmaster/Personal-Org-Operating-Model",
+  "shumpmaster/Model-Lab",
+  "shumpmaster/portfolio"
+ ],
+ "fifth": "shumpmaster/Fifth-Sample",
+ "note": "The fifth project's expected steps are listed by hand in `expect_sent` (the critic's review of these checks, finding 3), each from the records with its `why`, so a build whose waiting list drops a kind or a project cannot drop it from what is expected too. The test also takes the same adapter's `waiting-list` on the fifth project's records at this case's `now`, with J4's alert route's filter applied (round 1's K2-A). That list must equal the hand list, and it gives each step's name, title and open_key for the notice's words. A mismatch between the two names whether the list or the job is at fault. Read responses are part 1's project entries, handed per credential: the job's read key reads all five, and the workflow's token reads none, Service-Desk's own included, so every read must use the key (J5 :660; round 2's R2-B; README.md, the alert-job kind). The test builds `reads` from these S-018 case files when it runs (s019-lib.mjs, ac62Reads), so no record is copied twice.",
+ "reads_from": {
+  "shumpmaster/Service-Desk": [
+   "d3-j4",
+   "S018-D3-J4-sd-2026-11-13"
+  ],
+  "shumpmaster/Personal-Org-Operating-Model": [
+   "d3-j4",
+   "S018-D3-J4-po-q033-open"
+  ],
+  "shumpmaster/Model-Lab": [
+   "d3-j4",
+   "S018-D3-J4-ml-pf-main"
+  ],
+  "shumpmaster/portfolio": [
+   "d3-j4",
+   "S018-D3-J4-ml-pf-main"
+  ]
+ },
+ "fifth_from": {
+  "records": [
+   "d3-j4",
+   "S018-D3-J4-sd-2026-11-17",
+   "shumpmaster/Service-Desk"
+  ],
+  "pull": [
+   "d3-j4",
+   "S018-D3-J4-sd-main-pulls",
+   "shumpmaster/Service-Desk",
+   473
+  ],
+  "rename": [
+   "Service-Desk",
+   "Fifth-Sample"
+  ]
+ },
+ "expect_sent": [
+  {
+   "id": "P-005-stop-6",
+   "kind": "card",
+   "name": "Stop card",
+   "record": "queue/P-005-stop-6.md",
+   "why": "queue/P-005-stop-6.md is on main at 02e5c964 and decisions/P-005/stop-6.md is not; S-018's S018-D3-J4-sd-2026-11-17 expects it present (due 2026-11-17T02:54:43Z, before this case's now)"
+  },
+  {
+   "id": "P-004-dor-fail-1",
+   "kind": "card",
+   "name": "Readiness card",
+   "record": "queue/P-004-dor-fail-1.md",
+   "why": "queue/P-004-dor-fail-1.md is on main and decisions/P-004/dor-fail-1.md is not (no decisions/P-004/ file at all); S018-D3-J4-sd-2026-11-17: \"still unanswered\""
+  },
+  {
+   "id": "question:P-005-s012-pr-counted",
+   "kind": "question",
+   "name": "Question",
+   "record": "questions/P-005-s012-pr-counted.md",
+   "why": "the question rule (J4 :659): the file is on main and decisions/questions/P-005-s012-pr-counted.md is not; S018-D3-J4-sd-2026-11-17 expects it present"
+  },
+  {
+   "id": "question:P-005-s012-pr-return",
+   "kind": "question",
+   "name": "Question",
+   "record": "questions/P-005-s012-pr-return.md",
+   "why": "as above"
+  },
+  {
+   "id": "ci-hold-36132341d06c",
+   "kind": "hold",
+   "name": "Hold card",
+   "record": "queue/ci-hold-36132341d06c.md",
+   "why": "J4 :659: the newest (only) hold card on main, open until the latest governance run on the head concluded success; the case hands no run (`runs` is empty), so none has"
+  },
+  {
+   "id": "pr:473",
+   "kind": "pull request",
+   "name": "Pull request",
+   "record": "pulls/473",
+   "why": "open, not a draft (created 2026-11-24T14:33:33Z, not merged), author_association OWNER; not one the automatic job may merge (P-003's work, AGENTS.md section 5's asks-merge; S-018's open point d3-7), so J4's filter (b) hands it on"
+  }
+ ],
+ "expect_sent_not": [
+  {
+   "kind": "deploy",
+   "why": "the case hands no run and no deployment, and the fifth project is not marked deploysNeedOwner"
+  },
+  {
+   "kind": "handover",
+   "why": "AC59; S018-D3-J4-sd-2026-11-17 expects none"
+  },
+  {
+   "kind": "missing card",
+   "why": "no status/*.toml on this main"
+  },
+  {
+   "kind": "merge",
+   "why": "no queue/*-merge-*.md on this main"
+  },
+  {
+   "id": "P-005-stop-5",
+   "why": "decisions/P-005/stop-5.md is on main"
+  }
+ ]
+}

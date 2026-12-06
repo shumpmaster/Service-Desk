@@ -1,14 +1,15 @@
 # Written only by the Orchestrator (model S-012 AC1).
 kind = "project"
-stage = 3
-state = "returned"
-role = "definer-freeze"
+stage = 4
+state = "dispatched"
+role = "check-author"
 last_verdict = "none"
 plan_round = 2
 build_round = 0
 confirm_used = false
 attempts = 0
 sessions = 1
+dispatched_at = "2026-12-06T20:03:21Z"
 card = 12
 gate_n = 3
 spec = "S-020"

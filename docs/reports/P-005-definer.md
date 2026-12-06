@@ -1,47 +1,41 @@
-I've written S-020 as a draft and changed S-019's status word to `superseded`. But I couldn't do the main thing the ruling asks for: stop card 11 says "checks-wrong" and nothing else. Its notes, which would say which checks were wrong and why, aren't in my folder. So S-020 makes only the check fixes the records here support, and asks which checks were meant.
+Draft 2 of S-020 is written but not committed: this folder is not a git repository, so there was no `build/definer/<task>` branch to commit to.
 
 **1. What I changed**
-- **`specs/S-019.md`**: only `status: frozen` → `status: superseded`. Nothing else.
-- **`specs/S-020.md`** (new, draft 1): S-019 copied word for word. The changes:
-  - **Header:** new title, `status: draft`, not frozen, lineage adds S-019, `milestones: M7, M8`.
-  - **Supersession note:** S-020 replaces S-019 under stop card 11 and changes no criterion. Wherever S-019's text names itself as the home of a criterion, join, test or registration, read S-020. Tests tagged `join-test: S-019/…` are written as `join-test: S-020/…`. The checks written for S-019 stand for nothing here.
-  - **New section "What changed from S-019":** one line per change.
-  - **"Plan review":** starts again at round one; S-019's record is kept.
-  - **"Locked checks whose meaning S-019 changes":** a short lead paragraph for S-020, plus the three notes the review that passed S-019's draft 9 left for the check writer:
-    - "four other files" is replaced by the five files, named;
-    - the count of kinds at `d3-README.md:11` is named beside `:27`;
-    - the check writer searches all of `checks/S-018/` for "count" and places each hit by the rule S-019 already set.
-    - The `s018-j11` line now expects E1 to name S-020.
-  - **Open question 38:** which checks did stop card 11 find wrong?
-  - **"Brief for the surface owner":** points to S-020 and to the new checks written for it.
-- **`experiments/P-005-E1.md`**: re-pointed from S-019 to S-020 on lines 3, 13, 21, 26, 28, 30 and 36, with a dated amendment note. The rule itself is unchanged. E2 stays with S-018.
+- **`specs/S-020.md`, draft 2:**
+  - **Three checks written in.** These are the owner's answer to open question 38 (`decisions/questions/P-005-s020-q38.md`, "Yes, those three"). They sit under a new heading, "The three checks stop card 11 found wrong", in "Locked checks whose meaning S-019 changes". Each one says why no criterion changes:
+    1. **AC40's tests.** A test that needs the three repository copies fails, with a message, when `S018_CLONES` is unset, points at nothing, or points at a copy without full history. It never skips. The spec now says who provides the copies: the Orchestrator, which starts every gate and Build run. It fetches the three repositories with full history, sets `S018_CLONES`, and logs the three commits. If it has no read access to one of them, the run stops under the existing stop rule. This answers S-019's open point S19-12.
+    2. **AC61's census check.** The only allowed finding is the one S-019 already expected: the `no group` lines for merge cards and portfolio queue cards. Any other line fails, and so do a script error, empty output or an unreadable repository. The S-018 test itself stays as it is.
+    3. **AC63's watcher.** It must catch three planted stubs (one reads an environment variable, one reads a file, one calls `fetch`). If any of the three goes unreported, the case fails.
+  - **The case for a new spec.** The header note now says why S-019 can't simply stay frozen while its checks are redone, what that costs, and the other route if the owner prefers it.
+  - **Records updated.** A new section, "What changed from S-020's draft 1", and new lines under "What changed from S-019". The owner's answer is recorded as Q38 under "Owner's rulings", and question 38 is marked answered. "Plan review" now records round 1 as FAIL. The brief says draft 2 and holds the checks to the three requirements.
+  - **Two new risks:** E1 pointing at a spec still in draft, and a check run without the copies.
+  - **Wording fixes:** inline notes where text kept from S-019 said "draft 9", "checks for S-019" or "E1 re-pointed to S-019".
+- **`experiments/P-005-E1.md`:** the 6 December amendment now says E1 does not run under S-020's name until S-020 is frozen, and that E1 goes back to S-019 if S-020 is withdrawn. The rule itself is unchanged.
 
 **2. Why**
-- A "checks-wrong" ruling means the criteria are right, so none may change. Any wider change would have to come from the card's notes, which I don't have.
-- The draft 9 review's notes are the only recorded findings about the checks in my folder.
-- The previous supersessions also re-pointed E1 before it runs, and a locked test checks that E1 names the current spec.
+The plan review (`reviews/S-020/plan.md`) failed draft 1 on two blocking points: the spec didn't know which checks were wrong, and it gave no reason for being a new spec. The owner's answer to question 38 settles the first; the header note now answers the second. The two non-blocking points (E1 and the confusing wording) are fixed as above.
 
 **3. What I verified**
-- I diffed S-019 against itself with the status word put back: only line 3 differs, and the lengths match.
-- I diffed S-020 against the original S-019: ten hunks, all of them the edits listed above. There are none in the acceptance criteria, the join sheets, the areas touched, the facts or the owner's rulings.
-- Every replacement checked that its target text appears exactly once before editing.
-- The E1 diff shows only the seven re-pointed lines and the new note.
-- The header has every field the template asks for.
+I compared draft 2 with a copy of draft 1 taken before editing:
+- Every acceptance criterion and join line is identical.
+- These sections are byte-identical: everything from "Acceptance criteria" through the join sheets to the join-up review, "Areas touched" and "Facts relied on", and "The census, form by form" with its script.
+- The diff is 41 lines. `status: draft` and `milestones: M7, M8` are unchanged.
+
+The edit script checked that each replaced passage occurred exactly once.
 
 **4. What is undone**
-- **The real fix for stop card 11:** I don't know which checks it found wrong.
-- **The `:11` change:** I couldn't open `d3-README.md` to confirm the "eleven kinds" figure. The spec leaves that to the check writer.
-- **The full "count" list in `checks/S-018/`:** I couldn't run that search either, since `tests/` and `checks/` aren't in my folder.
-- **Commit:** none made, because this folder isn't a git repository. It should go on `build/definer/P-005-S-020` as `definer <definer@agents.invalid>` with an `Agent-Session:` line.
-- **Review and freeze:** S-020 isn't reviewed or frozen. That needs a Critic's review and then the freeze gate.
+- No commit: there is no git repository here.
+- The notes' item 4 (three non-blocking points the owner left to me) is not decided. Stop card 11's notes are not in my pack, and the spec says so.
+- No freeze. Draft 2 needs plan review round 2.
+- The reviewer's last open point is still open: the criteria and joins have not been compared with S-019 line by line, because S-019's text wasn't diffed.
 
-**5. What is needed outside my lane**
-- Stop card 11's notes, sent to me or to whoever writes the next draft.
-- The check writer runs the `checks/S-018/` search, confirms the `:11` figure and writes the checks tagged `S-020/…`.
-- A Critic's review of S-020, then the freeze gate.
-- Possibly a status-record update from S-019 to S-020 by the Orchestrator, as was done before for S-015 to S-019.
+**5. Needed outside my lane**
+- **Stop card 11's notes** (`decisions/P-005/stop-11-notes.md`) added to my pack, so I can decide item 4.
+- **S-019's open point S19-12**, to confirm which three repositories `S018_CLONES` names. I read them as Model-Lab, Personal-Org-Operating-Model and portfolio.
+- **Orchestrator read access:** confirmation that it already holds read access to those three repositories. If it doesn't, providing the copies needs a credential, which is a stop for the owner.
+- **A commit** of draft 2 and the E1 change to `build/definer/<task>`, then a fresh Critic for round 2.
 
 **6. Open questions**
-- **Which checks did stop card 11 find wrong, and why?** This is question 38 in the spec, to go to the Chief of Staff through the channel. If fixing them needs a criterion changed, that's a "criteria were wrong" revision, not another draft of S-020.
-- Does a "checks-wrong" ruling start the plan review count again at round one? S-020 assumes so, as with the earlier stop cards, but no routing record I could see confirms it.
-- These feedback files have no context I could use: criteria-8 ("hold"), criteria-9 ("proceed"), failure-7 and failure-10 ("retry"). Nothing in S-020 rests on them.
+- The provider of the copies is my decision (the Orchestrator). Does the Chief of Staff agree, or should it be someone else?
+- Should item 4's points wait for the notes, or go to the Check author?
+- The other route (S-019 stays frozen, the three checks go into the Check author's brief only) is in the spec as the alternative. It needs the owner only if they prefer it.

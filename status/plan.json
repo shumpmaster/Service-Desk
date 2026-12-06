@@ -5,7 +5,7 @@
       "gate": null,
       "item": "P-005",
       "role": "critic",
-      "route": "checks-to-critic",
+      "route": "ready-dispatch",
       "spec": "S-019",
       "stage": 4
     }

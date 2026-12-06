@@ -1,13 +1,3 @@
 {
-  "entries": [
-    {
-      "action": "dispatch",
-      "gate": null,
-      "item": "P-005",
-      "role": "check-author",
-      "route": "checks-fail",
-      "spec": "S-019",
-      "stage": 4
-    }
-  ]
+  "entries": []
 }

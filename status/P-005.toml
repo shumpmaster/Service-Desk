@@ -1,14 +1,15 @@
 # Written only by the Orchestrator (model S-012 AC1).
 kind = "project"
-stage = 4
-state = "returned"
-role = "critic"
-last_verdict = "PASS"
+stage = 5
+state = "dispatched"
+role = "builder"
+last_verdict = "none"
 plan_round = 2
 build_round = 0
 confirm_used = false
 attempts = 0
-sessions = 2
+sessions = 1
+dispatched_at = "2026-12-06T22:11:26Z"
 card = 13
 gate_n = 3
 spec = "S-020"

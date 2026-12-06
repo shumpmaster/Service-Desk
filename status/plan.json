@@ -4,8 +4,8 @@
       "action": "dispatch",
       "gate": null,
       "item": "P-005",
-      "role": "definer",
-      "route": "ready-dispatch",
+      "role": "critic",
+      "route": "define-to-plan-review",
       "spec": "S-020",
       "stage": 3
     }

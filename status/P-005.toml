@@ -2,14 +2,14 @@
 kind = "project"
 stage = 3
 state = "dispatched"
-role = "definer"
+role = "critic"
 last_verdict = "none"
 plan_round = 0
 build_round = 0
 confirm_used = false
 attempts = 0
-sessions = 1
-dispatched_at = "2026-12-06T16:43:06Z"
+sessions = 2
+dispatched_at = "2026-12-06T16:52:39Z"
 card = 11
 gate_n = 2
 spec = "S-020"

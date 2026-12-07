@@ -161,8 +161,8 @@ function readProject(p, options) {
     const occurred = first(o.occurred_at, NR);
     const recorded = first(o.recorded_at, NR);
     return {
-      id: `${repo}/${o.kind}/${o.sourceId}`,
-      project: repo,
+      id: `${slug}/${o.kind}/${o.sourceId}`,
+      project: slug,
       kind: o.kind,
       kind_name: null,
       title: o.title || '',
@@ -355,7 +355,7 @@ function readProject(p, options) {
         reconstructed: approver ? false : via.reconstructed, supported_by: approver ? [] : via.supported_by,
         session: approver ? NR : via.session,
         occurred_at: first(r.run_started_at, r.created_at), recorded_at: first(r.updated_at, r.created_at),
-        follows: idx > 0 ? [`${repo}/${deploy ? 'deploy' : 'check'}/${runEventId(rs[idx - 1])}`] : [],
+        follows: idx > 0 ? [`${slug}/${deploy ? 'deploy' : 'check'}/${runEventId(rs[idx - 1])}`] : [],
         links: r.head_sha ? [commitUrl(r.head_sha)] : [],
       }));
     });

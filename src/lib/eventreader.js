@@ -1,0 +1,47 @@
+// The event reader (spec S-020, J1 :551-705, J16 :720; AC1 to AC8, AC47). Pure: it is handed, per
+// connected project, the records a read got and which it did not get, and hands on J1's list of events
+// and J16's list of sessions. It fetches nothing and reads no clock: the moment of the read is handed in
+// (`now`), and the same records always give the same list.
+//
+// Its parts: GitHub's own kinds (events.js), each project's own record files (recordevents.js), the
+// session lines and handovers (sessionevents.js), and the numbers (eventnumbers.js).
+
+import { readGithubEvents } from './events.js';
+import { readRecordEvents } from './recordevents.js';
+import { readSessions } from './sessionevents.js';
+import { readReviewRounds } from './reviewrounds.js';
+import { numberEvents, planSprints } from './eventnumbers.js';
+
+/** `{ events, sessions }` for a read: `input` is `{ now, projects: [ … ] }` as J1's read hands it. */
+export function readTimeline(input, options = {}) {
+  const github = readGithubEvents(input, options);
+  const records = readRecordEvents(input, options);
+  const { events: sessionEvents, sessions } = readSessions(input, options);
+  const sofar = [...github, ...records];
+  const reviews = readReviewRounds(input, { eventsOf: (project) => sofar.filter((e) => e.project === project) });
+  const events = [...sofar, ...reviews, ...sessionEvents];
+  const filesByRepo = new Map(((input && input.projects) || []).map((p) => [p.project, p.files || {}]));
+  const sprintsByRepo = new Map(((input && input.projects) || []).map((p) => [p.project, sprintsOf(p)]));
+  numberEvents(events, (project) => filesByRepo.get(project) || {}, (project) => sprintsByRepo.get(project) || []);
+  return { events, sessions };
+}
+
+/**
+ * The sprints a project's plans name (AC47), each with the test of which events it holds: the pull
+ * request's own events (its page, its verdict files reviews/<n>/), its commits as the read got them and
+ * its merge commit.
+ */
+function sprintsOf(p) {
+  const pulls = Array.isArray(p.pulls) ? p.pulls : [];
+  return planSprints(p.files || {}).map((s) => {
+    const pr = pulls.find((x) => String(x && x.number) === s.pull);
+    const shas = new Set([
+      ...((p.pull_commits && p.pull_commits[s.pull]) || []).map((c) => c && c.sha).filter(Boolean),
+      ...(pr && pr.merge_commit_sha ? [pr.merge_commit_sha] : []),
+    ]);
+    const pullRe = new RegExp(`/pull/${s.pull}(?![0-9])|(?:^|/)reviews/${s.pull}/`);
+    const holds = (e) => [e.id, e.source, ...(e.links || [])].some((x) => typeof x === 'string'
+      && (pullRe.test(x) || [...shas].some((sha) => x.includes(sha))));
+    return { ...s, holds };
+  });
+}

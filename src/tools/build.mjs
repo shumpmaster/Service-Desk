@@ -21,9 +21,10 @@ const SRC = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const WRITE = process.argv.includes('--write');
 
 // The modules the page loads; each is copied to public/lib/ unchanged.
-export const PAGE_LIB = ['asked.js', 'asking.js', 'board.js', 'config.js', 'cos.js', 'events.js', 'exp001.js', 'feed.js', 'home.js', 'j11.js', 'j22.js', 'jobcand.js', 'jobwatch.js',
-  'ledgergrant.js', 'links.js', 'markdown.js', 'metrics.js', 'model.js', 'notifyview.js', 'page.js', 'portfolio.js', 'prfiles.js', 'pulls.js', 'records.js',
-  'projectpage.js', 'sandbox.js', 'scheduler.js', 'seen.js', 'sheets.js', 'states.js', 'store.js', 'timefmt.js', 'timeline.js', 'universe.js', 'usage.js', 'waiting.js',
+export const PAGE_LIB = ['asked.js', 'asking.js', 'board.js', 'config.js', 'cos.js', 'eventbase.js', 'eventnumbers.js', 'eventreader.js', 'events.js', 'exp001.js', 'feed.js', 'home.js', 'j11.js', 'j22.js', 'jobcand.js', 'jobwatch.js',
+  'ledgergrant.js', 'links.js', 'markdown.js', 'metrics.js', 'model.js', 'notifyview.js', 'page.js', 'portfolio.js', 'prfiles.js', 'pulls.js', 'recordevents.js',
+  'reviewrounds.js', 'records.js',
+  'projectpage.js', 'sandbox.js', 'scheduler.js', 'seen.js', 'sessionevents.js', 'sheets.js', 'states.js', 'store.js', 'timefmt.js', 'timeline.js', 'universe.js', 'usage.js', 'waiting.js',
   'values.js', 'versions.js', 'weekly.js', 'workahead.js', 'workview.js'];
 const DEPENDENCY_BLOCKS = ['dependencies', 'optionalDependencies', 'peerDependencies', 'bundleDependencies',
   'bundledDependencies'];

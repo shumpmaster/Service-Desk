@@ -118,6 +118,8 @@ button:focus-visible { outline: 2px solid var(--accent-select); outline-offset: 
 .dk-tab .i { width: 27px; height: 27px; }
 .dk-tab .on { display: none; }
 .dk-tab[aria-current="true"] { background: var(--fill-selected); color: var(--accent); width: 74px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dk-tab[aria-current="true"] { color: var(--accent-text); } }
+:root[data-theme="dark"] .dk-tab[aria-current="true"] { color: var(--accent-text); }
 .dk-tab[aria-current="true"] .on { display: block; }
 .dk-tab[aria-current="true"] .off { display: none; }
 .dk-round { width: var(--size-round); height: var(--size-round); border-radius: var(--radius-full); display: grid; place-items: center; color: var(--text-1); }

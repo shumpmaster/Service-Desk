@@ -237,6 +237,7 @@ export function homeModel(input) {
     const state = readStateOf(p.read, p.cantShow === true);
     const events = state === 'checking' ? [] : list(p.events).filter((e) => e && e.project === p.project);
     return { project: p.project, name: repoName(p.project), state, ok: p.read ? p.read.ok : null, failed: p.read ? p.read.failed : null,
+      keptAt: typeof p.keptAt === 'string' ? p.keptAt : null,
       events, newest: newestOf(events) ?? (state !== 'checking' && Number.isFinite(p.newest) ? p.newest : null),
       phase: p.phase || null, url: p.url || `https://github.com/${p.project}` };
   });
@@ -246,7 +247,10 @@ export function homeModel(input) {
     return p && p.state !== 'checking';
   }).map((e) => {
     const p = byRepo.get(e.project);
-    return { ...e, as_of: p.state === 'cant' || p.state === 'error' ? (p.ok || null) : null, holds: holdsUpWords(e.holds_up) };
+    // a row kept from an earlier read is as of that read: the kept read's own time where the page gives it, else the
+    // last good read; on a project the desk can't show, the words say so (not that it can't read it)
+    const asOf = p.state === 'cant' || p.state === 'error' ? (p.keptAt || p.ok || null) : null;
+    return { ...e, as_of: asOf, as_of_why: p.state === 'error' ? 'show' : 'read', holds: holdsUpWords(e.holds_up) };
   }).sort((a, b) => (a.rank || 0) - (b.rank || 0));
   for (const p of projects) {
     p.waiting = rows.filter((r) => r.project === p.project);
@@ -328,7 +332,7 @@ function rowNode(e, i, m) {
       n('span', { class: 'ev' }, n('b', {}, e.name), ' ', n('span', { class: 'code' }, e.id)),
       n('span', { class: 'q' }, e.title || e.name),
       n('span', { class: 'why' }, n('b', {}, e.holds), ' · ', waitNode(e, m.now)),
-      e.as_of ? n('span', { class: 'tl-asof' }, `As last read, at ${clockWords(e.as_of, m.now, m.tz)}: the desk can’t read ${repoName(e.project)} now`) : null,
+      e.as_of ? n('span', { class: 'tl-asof' }, `As last read, at ${clockWords(e.as_of, m.now, m.tz)}: the desk can’t ${e.as_of_why === 'show' ? 'show' : 'read'} ${repoName(e.project)} now`) : null,
       can ? n('span', { class: 'tl-irr' }, HOME_WORDS.cantUndo) : null,
       n('span', { class: 'acts' },
         n('a', { class: 'tl-wbtn main', href: sheetHref(e) }, e.kind === 'question' ? HOME_WORDS.answer : HOME_WORDS.decide),
@@ -411,7 +415,10 @@ function cantNode(p, m) {
   const at = p.ok || p.failed;
   const since = at ? clockWords(at, m.now, m.tz) : null;
   const label = shown ? HOME_WORDS.cantShow : since ? `Can’t read since ${since}` : 'Can’t read';
-  const words = shown ? `What waits on you there: ${HOME_WORDS.unknownShow}.`
+  const keptAt = shown ? p.keptAt : null;
+  const keptWords = keptAt ? clockWords(keptAt, m.now, m.tz) : null;
+  const words = shown ? (keptWords ? `So nothing from ${p.name} after ${keptWords} shows, even something that waits on you. What waits on you there: ${HOME_WORDS.unknownShow}.`
+    : `So nothing from ${p.name} shows, even something that waits on you. What waits on you there: ${HOME_WORDS.unknownShow}.`)
     : p.ok ? `So nothing from ${p.name} after ${since} shows, even something that waits on you. What waits on you there: ${HOME_WORDS.unknown}.`
       : `So nothing from ${p.name} shows yet, even something that waits on you. What waits on you there: ${HOME_WORDS.unknown}.`;
   return n('section', { class: 'tl-npcant home', 'aria-label': `${p.name}: ${shown ? 'can’t show' : 'can’t read'}`, 'data-k': `tl-cant-${p.project}` },
@@ -438,7 +445,7 @@ function quietNode(m) {
   const checking = m.checking.map((p) => n('span', { class: 'tl-checking', 'data-k': `tl-checking-${p.project}` }, n('i', { class: 'd', 'aria-hidden': 'true' }), `Checking ${p.name}…`));
   if (!names.length) return checking.length ? n('div', { class: 'tl-npquiet' }, checking) : null;
   return n('details', { class: 'tl-quiet', 'data-k': 'tl-quiet' },
-    n('summary', { class: 'tl-npquiet' }, n('b', {}, `Nothing waits on you in ${names.join(', ')}`), checking),
+    n('summary', { class: 'tl-npquiet' }, n('b', {}, `Nothing waits on you in ${names.join(', ')}.`), checking),
     n('div', { class: 'tl-quiet-list' }, m.quiet.map((p) => projectRowNode(p, m, true))));
 }
 

@@ -121,7 +121,8 @@ export function deskWorld(built, desk, nowMs) {
     if (st.lastSuccessAt == null && !failing) continue;
     if (failing || cantShow) {
       const k = kept.get(repo);
-      if (k) waiting.push(...k.entries);
+      // the kept entries are as of the read they came from, not the newest read (which may be the one not drawn)
+      if (k) { waiting.push(...k.entries); projects[projects.length - 1].keptAt = isoOf(k.at); }
       continue;
     }
     const ctx = { records, history, tree, runs: runsOf(snap.checkPages) };
@@ -138,7 +139,7 @@ export function deskWorld(built, desk, nowMs) {
     const paths = pf.tree instanceof Map ? [...pf.tree.keys()] : Array.isArray(pf.tree) ? pf.tree.map((x) => (x && x.path) || x) : [];
     if (pfFailing) {
       const k = kept.get(pf.repo);
-      if (k) waiting.push(...k.entries);
+      if (k) { waiting.push(...k.entries); projects[projects.length - 1].keptAt = isoOf(k.at); }
     } else if (pf.lastSuccessAt != null) {
       const entries = [...portfolioEntries(pf.repo, paths, {}), ...questionEntries(pf.repo, paths, {})];
       kept.set(pf.repo, { entries, at: pf.lastSuccessAt });

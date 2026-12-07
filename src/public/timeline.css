@@ -227,6 +227,7 @@ html.tl-page .tl a.tl-prow { width: 100%; display: flex; align-items: center; ga
 .tl-ps .l { font: 500 13px/16px var(--font-sans); color: #5a5c60; }
 .tl-ps .l b { font-weight: 600; color: var(--text-1); }
 @media (prefers-color-scheme: dark) {
+  .tl-tbadge { color: #1c1c1e; background: #e5e5ea; box-shadow: 0 0 0 2px #2c2c2e; } /* the library's dark ink disc (.dk-nybadge) */
   .tl-ps .s { background: #3a3a3e; }
   .tl-ps .l { color: #a7a7ad; }
 }

@@ -144,8 +144,7 @@ test('AC14, AC54: a project not yet read is "Checking …", left out of the quie
   ps[2].read = { ok: null, failed: null };
   const m = homeModel({ now: NOW, projects: ps, waiting: [entry({ project: PF, id: 'x', rank: 1 })] });
   const t = textOf(drawHome(m));
-  assert.match(t, /Nothing waits on you in Service-Desk, Model-Lab Checking portfolio…/);
-  assert.doesNotMatch(t, /Nothing waits on you in [^…]*\./, 'the quiet line has no period (AC54, Design round 1, finding 6)');
+  assert.match(t, /Nothing waits on you in Service-Desk, Model-Lab\. Checking portfolio…/, 'the period ends the quiet line before "Checking …" (Design round 2, finding 3)');
   assert.doesNotMatch(t, /Nothing needs you/);
   assert.equal(m.rows.length, 0, 'a project not read yet holds no entries');
   assert.deepEqual(badgeOf(m), { count: 0, label: 'Needs you, not known yet' }, 'no badge, and no "nothing waiting" while a project is being read');
@@ -159,7 +158,7 @@ test('AC16: a project that can\'t be read leaves the quiet group for a line of i
   const t = textOf(tree);
   assert.match(t, /2 things need you ?, in 2 projects\. Start at the top\. Model-Lab can’t be read right now, so it may hold more\./);
   assert.match(t, /Model-Lab Can’t read since 10:55 am So nothing from Model-Lab after 10:55 am shows, even something that waits on you\. What waits on you there: Unknown while the desk can’t read it\. Try again Open on GitHub/);
-  assert.match(t, /Nothing waits on you in portfolio portfolio/);
+  assert.match(t, /Nothing waits on you in portfolio\./);
   assert.doesNotMatch(t, /Nothing waits on you in [^.]*Model-Lab/);
   const w = drawnWaiting(m);
   assert.deepEqual(w.map((x) => [x.id, x.as_of]), [['question:Q-1', ago(30)], ['question:Q-2', null]]);
@@ -342,7 +341,7 @@ test('Reviewer 2: a project the page could not draw is "Can\'t show this project
   assert.deepEqual(m.quiet, []);
   const t = textOf(drawHome(m));
   assert.match(t, /Service-Desk can’t be shown right now, so it may hold more\./);
-  assert.match(t, /Service-Desk Can’t show this project What waits on you there: Unknown while the desk can’t show it\./);
+  assert.match(t, /Service-Desk Can’t show this project So nothing from Service-Desk shows, even something that waits on you\. What waits on you there: Unknown while the desk can’t show it\./);
   assert.doesNotMatch(t, /Nothing needs you|Nothing waits on you in/);
   assert.deepEqual(badgeOf(m), { count: 0, label: 'Needs you, not known yet' });
 });
@@ -447,4 +446,33 @@ test('Design 4b: the strip\'s wait label ends 30 before now where centring would
   assert.deepEqual([wt.attrs['text-anchor'], wt.attrs.x], ['end', String((260 - 8 - 30).toFixed(1))]);
   assert.equal(strip.attrs.role, 'img');
   assert.match(strip.attrs['aria-label'], /^From \d+ \w+ to now; waiting 1 day since /);
+});
+
+test('Design round 2, 1: a row kept on a project the desk can\'t show is as of the read it came from, says "can\'t show", and the block squares with it', () => {
+  const states = { 'Service-Desk': { lastSuccessAt: NOWMS - 20 * 60000, failure: null } };
+  const desk = deskOf(states);
+  deskWorld([{ project: project('Service-Desk'), model: { flagged: [stopFlag] }, snap: snapOf() }], desk, NOWMS - 20 * 60000);
+  states['Service-Desk'].lastSuccessAt = NOWMS - 60000; // a newer read, which the page could not draw
+  const m = homeModel(deskWorld([{ project: project('Service-Desk'), box: {}, error: new Error('boom') }], desk, NOWMS).home);
+  assert.deepEqual(m.rows.map((r) => [r.id, r.as_of]), [['P-005-stop-6', new Date(NOWMS - 20 * 60000).toISOString()]]);
+  const t = textOf(drawHome(m));
+  assert.match(t, /As last read, at 11:05 am: the desk can’t show Service-Desk now/);
+  assert.match(t, /Can’t show this project So nothing from Service-Desk after 11:05 am shows, even something that waits on you\./);
+  assert.doesNotMatch(t, /can’t read Service-Desk/);
+  assert.deepEqual(badgeOf(m), { count: 1, label: 'Needs you, 1 waiting' });
+});
+
+test('Reviewer round 2, 1: changed_at is due_at when no record in the read changed the entry, a later commit when one did, not recorded only with due_at', () => {
+  const [card] = entriesOfModel(SD, { flagged: [stopFlag] }, {});
+  assert.equal(card.changed_at, card.due_at);
+  const h = new Map([['queue/P-005-stop-6.md', { oldest: ago(48 * 60), newest: ago(5) }]]);
+  assert.equal(Date.parse(entriesOfModel(SD, { flagged: [stopFlag] }, { history: h })[0].changed_at), Date.parse(ago(5)));
+  const q = questionEntries(SD, ['questions/P-005-colour.md'], {});
+  assert.deepEqual([q[0].due_at, q[0].changed_at], [NR, NR]);
+});
+
+test('Design round 2, 2: the dark Needs-you badge is the library\'s (bundle.css:846)', async () => {
+  const { readFileSync: rf } = await import('node:fs');
+  const css = rf(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
+  assert.match(css, /@media \(prefers-color-scheme: dark\) \{\n  \.tl-tbadge \{ color: #1c1c1e; background: #e5e5ea; box-shadow: 0 0 0 2px #2c2c2e; \}/);
 });

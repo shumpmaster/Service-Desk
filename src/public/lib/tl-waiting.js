@@ -181,18 +181,15 @@ function shownAt(c, raisedAt, history) {
 }
 
 /**
- * `changed_at`: the latest record that changed the entry (its file, and a decision card's notes, which carry S-009's
- * flags), read from each file's latest commit; the due time when none is later. Not recorded when the due time is not,
- * or when the read holds no commit history for a file the entry is made from.
+ * `changed_at` (J4): the latest record in the read that changed the entry (a later commit to its file, and to a decision
+ * card's notes, which carry S-009's flags); `due_at` when none in the read has. Not recorded only when `due_at` is not.
  */
-function changedAt(due, history, paths, tree) {
+function changedAt(due, history, paths) {
   if (!due || due === NR) return NR;
   let at = ms(due);
   for (const path of paths) {
-    if (tree && !tree.has(path)) continue;
     const n = newestOf(hOf(history, path));
-    if (!n) return NR;
-    if (ms(n) > at) at = ms(n);
+    if (n && ms(n) > at) at = ms(n);
   }
   return iso(new Date(at));
 }
@@ -218,7 +215,7 @@ export function entriesOfModel(repo, model, ctx = {}) {
       const gateCase = kind === 'gate' ? `docs/gates/${c.item}/${GATE_PHASE[c.gate]}-gate-${c.n}-case.md` : null;
       const due = orNR(kind === 'gate' ? addedAt(history, gateCase) : shownAt(c, f.raisedAt, history));
       out.push({ id, project: repo, kind, name: GATE_NAMES[c.gate] || NR, title: (c.parsed && c.parsed.title) || f.title,
-        due_at: due, changed_at: changedAt(due, history, [c.path, ...(has(notes) && kind === 'card' ? [notes] : [])], null),
+        due_at: due, changed_at: changedAt(due, history, [c.path, ...(has(notes) && kind === 'card' ? [notes] : [])]),
         open_key: waitKey(repo, 'card', c.path), holds_up: holdsUpOf({ gate: c.gate, item: c.item }, c2) });
     } else if (f.kind === 'hold') {
       const id = f.hold.path.replace(/^queue\//, '').replace(/\.md$/, '');

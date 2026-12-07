@@ -1,0 +1,126 @@
+// The adapter's `view` kind (tests/acceptance/S-018/d2-README.md, "The view kind"; tests/acceptance/S-020/README.md,
+// "The adapter contract, S-020's additions"), as far as S-020's piece C builds it: the addresses (J13), the kept place
+// (AC10, AC48), the shell (the frame, the tab bar and Now, Back, AC48's line, AC9's link to the core home) and S-020's
+// `surface`. It answers from the desk's own code: src/lib/eventreader.js (what was read), src/lib/tl-address.js (the
+// place an address opens), src/lib/tl-place.js (what the device keeps), src/lib/tl-shell.js (what the shell draws) and,
+// for a core address, the page's own parser, src/public/sandbox.js parseRoute.
+//
+// Not built yet, so given in the contract's form with nothing drawn: the screens inside the frame (home's lists, a
+// project's rows and centre, the sheets and their records, the reader, the bell and the last look, More, Words: M7's
+// pieces 9 to 14). Those fields are named in the result's `not_built`, and each check that reads them fails on what
+// they hold, never on the form. The core screens are not drawn here either: of a core place the checks read only its
+// address, surface, screen and project.
+
+import { readTimeline } from '../../../src/lib/eventreader.js';
+import { resolvePlace, isTimelineAddress, isBareOpen, TL_HOME, repoName } from '../../../src/lib/tl-address.js';
+import { shellTree, toHtml, textOf, controlsOf } from '../../../src/lib/tl-shell.js';
+import { PLACE_KEY, memoryStore, readKept, keptAt } from '../../../src/lib/tl-place.js';
+import { parseRoute } from '../../../src/public/sandbox.js';
+
+const NOT_BUILT = ['rows', 'waiting', 'codes', 'records', 'session_tag', 'session', 'at_work', 'bell', 'places',
+  'the words and controls of the screens inside the frame', 'the core screens\' words'];
+
+function readOf(c) {
+  if (Array.isArray(c.events)) return { events: c.events, sessions: [] };
+  const r = readTimeline({ ...c, kind: 'read' });
+  return { events: r.events || [], sessions: r.sessions || [] };
+}
+
+function worldOf(c, read) {
+  const own = new Set(read.events.map((e) => e.project));
+  for (const p of c.projects || []) if (p && typeof p.project === 'string' && ![...own].some((x) => repoName(x) === repoName(p.project))) own.add(p.project);
+  const hasEvent = (project, id) => read.events.some((e) => e.id === id && e.project === project);
+  return {
+    projects: [...own],
+    hasEvent,
+    hasSheet(project, kind, id) {
+      if (kind === 'event' || kind === 'handover') return hasEvent(project, id);
+      if (kind === 'sessions') return read.sessions.some((s) => s && s.session === id);
+      return null; // milestones and J4's steps: the sheets' piece and J4's list tell (not built yet)
+    },
+  };
+}
+
+function corePlace(address, c) {
+  const r = parseRoute(address);
+  const screen = r.kind === 'home' ? 'home' : r.name ? 'project' : r.kind;
+  let project = null;
+  if (r.name) {
+    const p = (c.projects || []).find((x) => x && repoName(x.project) === repoName(r.name));
+    project = p ? p.project : r.name;
+  }
+  return { surface: 'core', address, screen, project, sheet: null, reader: null, not_found: null, centre: null, tree: null };
+}
+
+function timelinePlace(address, world) {
+  const r = resolvePlace(address, world);
+  const tree = shellTree({ place: r.place, notFound: r.notFoundParts });
+  return { surface: 'timeline', address: r.address, screen: r.place.screen, project: r.place.project, sheet: r.place.sheet,
+    reader: r.place.reader, not_found: r.notFound, centre: r.place.event, tree };
+}
+
+function find(node, key) {
+  if (!node || typeof node === 'string') return null;
+  if (node.attrs && node.attrs['data-k'] === key) return node;
+  for (const ch of node.children || []) {
+    const f = find(ch, key);
+    if (f) return f;
+  }
+  return null;
+}
+
+export function viewOf(caseData) {
+  let c = caseData;
+  let read = readOf(c);
+  let world = worldOf(c, read);
+  const device = c.device && typeof c.device === 'object' ? c.device : { last_look: null };
+  const store = memoryStore({ [PLACE_KEY]: { address: null, at: {}, typed: device.typed && typeof device.typed === 'object' ? device.typed : {} } });
+  const open = (a) => {
+    const address = a == null || isBareOpen(a) ? TL_HOME : String(a);
+    return isTimelineAddress(address) ? timelinePlace(address, world) : corePlace(address, c);
+  };
+  let at = open(c.address);
+  const unbuiltTaps = [];
+  const nextReads = Array.isArray(c.next_reads) ? [...c.next_reads] : [];
+  for (const tap of Array.isArray(c.do) ? c.do : []) {
+    const t = String(tap);
+    if (t.startsWith('open ') && t !== 'open folds' && t !== 'open the core home') at = open(t.slice(5));
+    else if (t === 'reload') at = open(at.address); // the address stays; what the device keeps is read again
+    else if (t === 'read') {
+      // The desk's next timed read: the records change, the place does not; only the owner closes what they opened.
+      c = { ...c, projects: nextReads.length ? nextReads.shift() : c.projects };
+      read = readOf(c);
+      world = worldOf(c, read);
+    } else if (t === 'open the core home') {
+      const link = at.tree ? find(at.tree, 'tl-core-home') : null;
+      if (link) at = open(link.attrs.href);
+      else unbuiltTaps.push(t);
+    } else unbuiltTaps.push(t);
+  }
+  const typed = keptAt(readKept(store), at.address).typed;
+  return {
+    address: at.address,
+    surface: at.surface,
+    screen: at.screen,
+    project: at.project,
+    sheet: at.sheet,
+    reader: at.reader,
+    not_found: at.not_found,
+    text: at.tree ? textOf(at.tree) : '',
+    html: at.tree ? toHtml(at.tree) : '',
+    codes: [],
+    controls: at.tree ? controlsOf(at.tree).map(({ label, role }) => ({ label, role })) : [],
+    waiting: [],
+    events: read.events,
+    rows: [],
+    centre: at.centre,
+    records: null,
+    session_tag: null,
+    session: null,
+    at_work: null,
+    bell: { dot: false, label: '', counts: {} },
+    last_look: device.last_look === 'unwritable' || device.last_look === undefined ? null : device.last_look,
+    typed: typed || null,
+    not_built: unbuiltTaps.length ? [...NOT_BUILT, ...unbuiltTaps.map((t) => `the tap "${t}"`)] : NOT_BUILT,
+  };
+}

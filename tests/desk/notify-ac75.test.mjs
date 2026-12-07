@@ -132,7 +132,8 @@ test('AC75, J7: on the desk at / with J7 as committed (the owner\'s key, Setup N
   assert.ok(decodeVapidKey(CONFIG.push.vapidPublicKey), 'J7\'s push holds the owner\'s public key (Setup N1, CS18)');
   for (const [standalone, words] of [[true, NOTIFY_WORDS.ask], [false, NOTIFY_WORDS['not-standalone']]]) {
     const b = browser({ standalone });
-    const app = await loadSandbox({ config: CONFIG, repos: repos(), hash: '', search: '', win: b.win, globals: { Notification: b.Notification, navigator: b.navigator } });
+    // S-020 (J13, AC9): the core home keeps `#/` (a bare open lands on the timeline's home).
+    const app = await loadSandbox({ config: CONFIG, repos: repos(), hash: '#/', search: '', win: b.win, globals: { Notification: b.Notification, navigator: b.navigator } });
     try {
       await app.advance(1000);
       const more = sbFindAll(app.view, (e) => e.dataset && e.dataset.k === 'home-more-detail')[0];
@@ -365,7 +366,9 @@ test('AC75: pushsubscriptionchange shows "Desk notifications need turning on aga
 // `?open=actions-usage` at `/` opens the project's More detail at the line (AC78; the notification view amendment,
 // specs/S-001.md:1139-1142: the tap addresses at `/`).
 test('AC75 (draft 8; from stage 8): the desk\'s Home "More detail" fold: at the bottom, closed at load, its notifications and usage lines and the V5 line only; ?open=actions-usage at / opening More detail at the line', async () => {
-  let app = await loadSandbox({ config: CONFIG, repos: repos(), hash: '', search: '' });
+  // S-020 (J13, AC9): the core home keeps `#/` (a bare open lands on the timeline's home); a tap's `?open=` at `/` is
+  // still the core's own, below.
+  let app = await loadSandbox({ config: CONFIG, repos: repos(), hash: '#/', search: '' });
   try {
     await app.advance(1000);
     const folds = sbFindAll(app.view, (e) => e.dataset && e.dataset.k === 'home-more-detail');

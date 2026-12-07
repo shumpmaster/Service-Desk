@@ -8,12 +8,14 @@
 // with a plain message and never with a crash.
 //
 // Built: `read` (J1 and J16: src/lib/eventreader.js, which reads GitHub's own kinds, each project's own
-// record files, the session lines and handovers, and numbers the events, AC47) and `colours` (J2:
-// src/lib/states.js).
+// record files, the session lines and handovers, and numbers the events, AC47), `colours` (J2:
+// src/lib/states.js), and, from S-020's piece C, `view` as far as the addresses, the kept place and the shell go
+// (J13, AC48, AC10, AC9's link; S-020's `surface`): see view.mjs beside this file.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { readTimeline } from '../../../src/lib/eventreader.js';
 import { STATES, stateToken } from '../../../src/lib/states.js';
+import { viewOf } from './view.mjs';
 
 // The sixteen kinds of the three parts' contract (part 1: read, colours; part 2: view; part 3: the rest).
 export const KINDS = ['read', 'colours', 'view', 'waiting-list', 'widget-list', 'alert-run', 'action-page', 'notice-open',
@@ -29,6 +31,8 @@ export function run(caseData) {
       for (const s of states) colours[s] = stateToken(s);
       return { colours };
     }
+    case 'view':
+      return viewOf(caseData);
     default:
       return {
         not_built: true,

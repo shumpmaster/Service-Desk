@@ -207,11 +207,22 @@ test('AC74 (from stage 8): an old /?sandbox&open=<key> address is put right in p
   }
 });
 
-test('AC74 (from stage 8): plain / is the desk\'s Home, with nothing to put right; the accepted view\'s Home is gone (AC44, step 4)', async () => {
-  const app = await loadSandbox({ config: CONFIG, repos: repos(), hash: '', search: '', now: NOW, entry: true });
+// S-020 (J13, AC9; the owner's answer to open question 35): plain `/` now lands on the timeline's home, `#/t/`; the
+// desk's core Home keeps `#/`, where it is read here with nothing to put right.
+test('AC74 (from stage 8; S-020): plain / lands on the timeline\'s home; #/ is the desk\'s Home, with nothing to put right; the accepted view\'s Home is gone (AC44, step 4)', async () => {
+  const bare = await loadSandbox({ config: CONFIG, repos: repos(), hash: '', search: '', now: NOW, entry: true });
+  try {
+    await bare.advance(1000);
+    assert.equal(bare.loc.hash, '#/t/', 'plain /: the timeline\'s home');
+    assert.ok(byClass(bare.view, 'tl').length, 'the timeline\'s shell');
+    assert.equal(byClass(bare.view, 'v2-home').length, 0, 'not the core home');
+  } finally {
+    bare.restore();
+  }
+  const app = await loadSandbox({ config: CONFIG, repos: repos(), hash: '#/', search: '', now: NOW, entry: true });
   try {
     await app.advance(1000);
-    assert.deepEqual(app.addresses, [], 'plain /: nothing to put right');
+    assert.deepEqual(app.addresses, [], '#/: nothing to put right');
     assert.ok(app.server.calls.some((c) => c.path === '/api/poll'), 'the desk reads');
     assert.ok(byClass(app.view, 'v2-home').length, 'the desk\'s Home');
     assert.equal(sbFindAll(app.view, (e) => e.attrs && e.attrs.id === 'more-detail').length, 0, 'none of the accepted view\'s Home');

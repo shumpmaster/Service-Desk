@@ -1,0 +1,137 @@
+/* The timeline's base stylesheet (S-020: AC17; M7). Every value is the frozen design's: the colour, shadow, space,
+   radius and size tokens are docs/design/library/tokens.json's, light and dark, copied as they are; the shapes of the
+   tab bar, the round button, the top button, the text button and the can't-read block are the library's
+   (docs/design/library/components/bundle.css: .dk-tabbar, .dk-tab, .dk-round, .dk-circ, TextButton, .dk-npcant) and
+   their places the v56 mockup's (docs/design/mockups/timeline-v56-craft.html). The text is the phone's own font, the
+   system font stack (the owner's ruling 2A, decisions/questions/P-005-freeze.md). Everything here is under .tl (and
+   html.tl-page while a timeline place shows), so no core screen changes; timeline.js adds this sheet to the page the
+   first time a timeline place is drawn, so index.html is unchanged. Nothing is wider than the screen at 360 and
+   414 CSS pixels; every control is at least 44 by 44. */
+
+html.tl-page, .tl {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; --space-2: 2px; --space-4: 4px;
+  --space-6: 6px; --space-8: 8px; --space-12: 12px;
+  --space-16: 16px; --space-20: 20px; --space-24: 24px;
+  --space-32: 32px; --safe-top: min(env(safe-area-inset-top), 100px); --map-card-pad: 12px;
+  --radius-4: 4px; --radius-6: 6px; --radius-10: 10px;
+  --radius-12: 12px; --radius-16: 16px; --radius-20: 20px;
+  --radius-28: 28px; --radius-full: 9999px; --size-hit: 44px;
+  --size-chip: 40px; --size-row: 48px; --size-row-menu: 42px;
+  --size-tabbar: 62px; --size-round: 56px; --size-capsule: 36px;
+  --ground: #f6f7fa; --ground-document: #fefefe; --surface: #ffffff; --surface-floating: #ffffff61;
+  --glass-edge: #fffffff2; --glass-edge-low: #ffffff40; --surface-sheet: #fafafda8; --surface-popover: #fcfcfde6;
+  --fill: #eae9ee; --chip-icon: #4e4f53; --checkbox-fill: #f0eff4; --segment-on: #0a6cff1a;
+  --fill-sheet: #e5e7eb; --fill-selected: #e7e9ed; --separator: #3c3c432e; --separator-surface: #efefef;
+  --separator-sheet: #e1dee2; --edge: #e6e6e6; --control-border: #d5d4d9; --close: #c9c9cd;
+  --grabber: #d9d8db; --text-1: #1c1d21; --text-1-soft: #36383c; --text-2: #6b6d71;
+  --icon: #7e8084; --text-3: #a4a5a9; --text-4: #caccd0; --button-black: #202226;
+  --on-black: #ffffff; --button-grey: #e3e3e3; --on-grey: #4b4e4d; --accent: #0a6cff;
+  --on-accent: #ffffff; --accent-select: #0a6cff; --accent-text: #0759bd; --accent-tint: #eaf2fe;
+  --accent-tint-edge: #d4dae2; --accent-on-tint: #0759bd; --now-block: #0a6cff1a; --now-halo: #eaf2fe;
+  --now-text: #0759bd; --bell-filled: #1c1d21; --selection-frame: #a0d0e8; --groove: #e3e3e8;
+  --map-lane: #e3e3e8; --map-main: #cfcfd5; --map-dot: #b9b9c0; --ink-button: #1c1d21;
+  --ink-button-text: #ffffff; --ink-dot: #3a3b40; --ground-field-a: #0a6cff2e; --ground-field-b: #8c6eff2b;
+  --ground-field-c: #1eb4961f; --text-2-on-field: #5a5c60; --map-card: #ffffff57; --map-card-edge: #3c3c4324;
+  --map-card-word: #46484d; --status-moving-dot: #34a853; --groove-edge: #ffffffe6; --groove-main: #c9c9ce;
+  --main-mark: #3a3b40; --on-main-mark: #ffffff; --problem: #c4321f; --problem-wash: #c4321f14;
+  --status-ok: #1e8a4c; --status-ok-wash: #edf6f1; --status-ok-track: #dbece2; --status-ok-arc: #83bf9d;
+  --status-ok-mark: #cee5d8; --status-ok-tag: #1a6e3e; --status-ok-tag-bg: #e3f1e8; --status-wait: #c27c00;
+  --status-wait-wash: #faf5eb; --status-wait-track: #f5ead6; --status-wait-arc: #ddb773; --status-wait-mark: #efddbd;
+  --status-wait-dot: #d3a147; --status-wait-tag: #90600a; --status-wait-tag-bg: #f6eddb; --status-bad: #c4321f;
+  --status-bad-wash: #faefed; --status-bad-track: #f6dedb; --status-bad-arc: #df8e84; --status-bad-mark: #f4dad7;
+  --status-bad-dot: #d56b5e; --status-bad-tag: #c4321f; --status-bad-tag-bg: #f9eae9; --map-window: #0a6cff1a;
+  --groove-fill: #b4b4ba; --scrim: #1c1d2126; --surface-band: #f2f3f7; --press-fill: #7878801f;
+  --shadow-float: 0 6px 20px #1c1d2112, 0 1px 3px #1c1d210d, inset 0 0 0 1px #ffffffb3; --shadow-card: 0 1px 3px #1c1d2112; --shadow-chip: inset 0 1px 0 #ffffffb3, inset 0 -1px 0 #1c1d2114, 0 1px 2px #1c1d2114; --shadow-chip-selected: inset 0 1px 0 #ffffffcc, inset 0 -1px 0 #7d93a826, 0 2px 6px #1c3a5a1f, 0 1px 2px #1c1d2112;
+  --shadow-groove: inset 0 1px 2px #1c1d2129, 0 1px 0 #ffffffe6; --shadow-map-card: 0 1px 2px #141e3c0f, 0 12px 30px -8px #141e4633; --shadow-sheet: 0 10px 40px #1c1d211f, 0 1px 3px #1c1d210d, inset 0 0 0 1px #ffffffcc;
+}
+@media (prefers-color-scheme: dark) {
+html.tl-page, .tl {
+  --ground: #000000; --ground-document: #0b0b0c; --surface: #1c1c1e; --surface-floating: #2c2c3270;
+  --glass-edge: #ffffff47; --glass-edge-low: #ffffff0f; --surface-sheet: #222228b3; --surface-popover: #2c2c2ee6;
+  --fill: #2c2c2e; --chip-icon: #d1d1d6; --checkbox-fill: #2c2c2e; --segment-on: #0a84ff2e;
+  --fill-sheet: #3a3a3c; --fill-selected: #3a3a3c; --separator: #5454589a; --separator-surface: #2c2c2e;
+  --separator-sheet: #3a3a3c; --edge: #3a3a3c; --control-border: #545458; --close: #5a5a5e;
+  --grabber: #5a5a5e; --text-1: #f2f2f7; --text-1-soft: #d1d1d6; --text-2: #98989f;
+  --icon: #8e8e93; --text-3: #636366; --text-4: #48484a; --button-black: #f2f2f7;
+  --on-black: #000000; --button-grey: #3a3a3c; --on-grey: #f2f2f7; --accent: #0a6cff;
+  --on-accent: #ffffff; --accent-select: #0a6cff; --accent-text: #6cb4ff; --accent-tint: #0a84ff24;
+  --accent-tint-edge: #24435f; --accent-on-tint: #6cb4ff; --now-block: #0a84ff2e; --now-halo: #0a84ff24;
+  --now-text: #6cb4ff; --bell-filled: #ffffff; --selection-frame: #2a5f7d; --groove: #2c2c2e;
+  --map-lane: #252528; --map-main: #38383c; --map-dot: #4a4a4f; --ink-button: #f2f2f7;
+  --ink-button-text: #000000; --ink-dot: #d1d1d6; --ground-field-a: #0a84ff3d; --ground-field-b: #8c6eff36;
+  --ground-field-c: #1eb49624; --text-2-on-field: #98989f; --map-card: #282e2e6b; --map-card-edge: #ffffff1f;
+  --map-card-word: #bdbdc3; --status-moving-dot: #30d158; --groove-edge: #ffffff12; --groove-main: #48484a;
+  --main-mark: #636366; --on-main-mark: #ffffff; --problem: #ff6b5a; --problem-wash: #ff6b5a1f;
+  --status-ok: #4cd182; --status-ok-wash: #202a26; --status-ok-track: #24392e; --status-ok-arc: #368055;
+  --status-ok-mark: #274434; --status-ok-tag: #5cd68e; --status-ok-tag-bg: #4cd18224; --status-wait: #ffc04d;
+  --status-wait-wash: #2e2922; --status-wait-track: #403626; --status-wait-arc: #997638; --status-wait-mark: #57472a;
+  --status-wait-dot: #bf9240; --status-wait-tag: #fcca6f; --status-wait-tag-bg: #ffc04d2e; --status-bad: #ff6b5a;
+  --status-bad-wash: #2e2223; --status-bad-track: #402928; --status-bad-arc: #99473f; --status-bad-mark: #452a29;
+  --status-bad-dot: #bf5549; --status-bad-tag: #ff6b5a; --status-bad-tag-bg: #ff6b5a2e; --map-window: #0a84ff1f;
+  --groove-fill: #636366; --scrim: #00000066; --surface-band: #0f0f11; --press-fill: #7878801f;
+  --shadow-float: 0 6px 20px #00000066, inset 0 0 0 1px #ffffff1a; --shadow-card: 0 1px 3px #00000059; --shadow-chip: inset 0 1px 0 #ffffff14, inset 0 -1px 0 #00000059, 0 1px 2px #00000066; --shadow-chip-selected: inset 0 1px 0 #ffffff1f, inset 0 -1px 0 #00000066, 0 2px 6px #00000080;
+  --shadow-groove: inset 0 1px 2px #000000b3, 0 1px 0 #ffffff12; --shadow-map-card: 0 1px 2px #00000080, 0 14px 32px -8px #000000bf; --shadow-sheet: 0 10px 40px #00000099, inset 0 0 0 1px #ffffff1f;
+}
+}
+
+html.tl-page, html.tl-page body { background: var(--ground); }
+/* The page's body keeps no gutter or bottom room of its own while a timeline place shows: the frame is the screen's
+   width, each part inside it sits 16 from the edge (space-16, "the screen margin"), and only .tl keeps the tab bar's room. */
+html.tl-page body { padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); }
+.tl { position: relative; box-sizing: border-box; min-height: 100vh; margin: 0; padding: 0 0 calc(var(--size-tabbar) + 20px + var(--space-16) + env(safe-area-inset-bottom, 0px));
+  background: var(--ground); color: var(--text-1); font: 400 17px/22px var(--font-sans); -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; }
+.tl *, .tl *::before, .tl *::after { box-sizing: border-box; min-width: 0; }
+.tl p, .tl a, .tl div { overflow-wrap: anywhere; }
+.tl .i { display: block; flex: none; width: 22px; height: 22px; }
+.tl a { color: inherit; text-decoration: none; }
+.tl button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
+.tl a:focus-visible, .tl button:focus-visible { outline: 2px solid var(--accent-select); outline-offset: 2px; }
+
+/* the top: the safe inset counted once (space token safe-top), then the top buttons (TopButton) */
+.tl-top { display: flex; align-items: center; gap: var(--space-8); padding: calc(var(--safe-top) + 6px) var(--space-16) 0; min-height: 50px; }
+.tl-circ { width: var(--size-hit); height: var(--size-hit); border-radius: var(--radius-full); display: grid; place-items: center; color: var(--text-1);
+  background: var(--surface-floating); box-shadow: var(--shadow-float); -webkit-backdrop-filter: blur(30px) saturate(2.4); backdrop-filter: blur(30px) saturate(2.4); }
+.tl-circ .i { width: 24px; height: 24px; }
+
+/* the frame each place is drawn in; a screen not built yet is an empty frame */
+.tl-frame { display: block; padding: calc(var(--safe-top) + 6px) 0 0; }
+.tl-top + .tl-frame { padding-top: 0; }
+.tl-empty { min-height: 1px; }
+
+/* AC9: the one link from the timeline's home to the core home, at the foot of home's frame, as a TextButton (17
+   regular, accent-text, no underline); html.tl-page .tl a… outweighs the page's own link resets, on the timeline only */
+.tl-core { margin: 0; padding: 0 var(--space-16); }
+html.tl-page .tl a.tl-textbtn { display: inline-flex; align-items: center; min-height: var(--size-hit); min-width: var(--size-hit); color: var(--accent-text); font: 400 17px/22px var(--font-sans); }
+
+/* AC48: what could not be found, one line in ProjectStates' can't-read block (.dk-npcant) */
+.tl-cant { margin: 12px var(--space-16) 4px; padding: 12px 14px; border-radius: var(--radius-12); background: var(--status-bad-wash); }
+.tl-cant p { margin: 0; font: 400 15px/21px var(--font-sans); color: var(--text-1); }
+/* an id after the words, in grey (PlainTitle's code; the library's .code, 13/18 text-2) */
+.tl-cant .code { font: 400 13px/18px var(--font-sans); color: var(--text-2); overflow-wrap: anywhere; }
+
+/* the tab bar (TabBar: Desk and Needs you) and the round Now button (RoundButton), floating glass */
+.tl-tabbar { position: fixed; z-index: 40; left: max(var(--space-20), env(safe-area-inset-left, 0px)); bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  height: var(--size-tabbar); border-radius: var(--radius-full); display: inline-flex; align-items: center; padding: 0 4px;
+  background: var(--surface-floating); box-shadow: var(--shadow-float); -webkit-backdrop-filter: blur(30px) saturate(2.4); backdrop-filter: blur(30px) saturate(2.4); }
+.tl-tab { width: 68px; height: 54px; border-radius: var(--radius-full); display: grid; place-items: center; color: var(--text-1); }
+.tl-tab .i { width: 27px; height: 27px; }
+.tl-tab .on { display: none; }
+.tl-tab[aria-current="page"] { width: 74px; background: var(--fill-selected); color: var(--accent); }
+.tl-tab[aria-current="page"] .on { display: block; }
+.tl-tab[aria-current="page"] .off { display: none; }
+.tl-round { position: fixed; z-index: 40; right: max(var(--space-16), env(safe-area-inset-right, 0px)); bottom: calc(23px + env(safe-area-inset-bottom, 0px));
+  width: var(--size-round); height: var(--size-round); border-radius: var(--radius-full); display: grid; place-items: center; color: var(--text-1);
+  background: var(--surface-floating); box-shadow: var(--shadow-float); -webkit-backdrop-filter: blur(30px) saturate(2.4); backdrop-filter: blur(30px) saturate(2.4); }
+.tl-round .i { width: 26px; height: 26px; }
+.tl-round:disabled { opacity: .35; cursor: default; }
+
+/* presses: controls dip to .96 (duration-press, ease); with reduced motion, none */
+@media (prefers-reduced-motion: no-preference) {
+  .tl-tab:active, .tl-round:not(:disabled):active, .tl-circ:active { transform: scale(.96); transition: transform 100ms cubic-bezier(.2,.8,.2,1); }
+}
+
+/* glass is solid with reduced transparency or more contrast (token surface-floating's usage) */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .tl-tabbar, .tl-round, .tl-circ { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface); }
+}

@@ -155,9 +155,11 @@ test('AC24 (from stage 2, AC82; from stage 5, AC86): Home has no "Work ahead" co
 
 // AC43 kept Work ahead out of the accepted views until stage 8; from stage 8 (AC44, step 4, specs/S-001.md:2918-2921) they
 // are gone and `/` is the desk, so the counterpart is: the page's own entry, at `/` with no flag, reaches Plan.
+// S-020 (J13, AC9; the owner's answer to open question 35): a bare open now lands on the timeline's home, `#/t/`; the
+// core home this test reads keeps `#/`, so it is opened there.
 test('AC24 (from stage 8): `/`, through the page\'s own entry with no flag, is the desk: its bar\'s Plan and the Work ahead screen; the accepted views are gone', async () => {
   const setup = waSetup({ extra: { 'intake/estimates.jsonl': WORKED() } });
-  for (const hash of ['', '#/work']) {
+  for (const hash of ['#/', '#/work']) {
     const app = await loadSandbox({ ...setup, hash, now: NOW, store: memStore(), search: '', entry: true });
     try {
       await app.advance(62_000);

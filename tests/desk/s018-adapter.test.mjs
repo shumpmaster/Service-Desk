@@ -27,7 +27,7 @@ test('colours: the library token each state is drawn in', () => {
 });
 
 test('every other kind of the contract answers a clear "not built" result, and exits 0', () => {
-  for (const kind of ['view', 'waiting-list', 'widget-list', 'alert-run', 'action-page', 'notice-open', 'action-lanes', 'decoded-card',
+  for (const kind of ['waiting-list', 'widget-list', 'alert-run', 'action-page', 'notice-open', 'action-lanes', 'decoded-card',
     'wait-count', 'unseen-count', 'device-log', 'device-log-link', 'value-targets', 'hand-check']) {
     const { result } = run({ case: `k-${kind}`, kind });
     assert.equal(result.not_built, true, kind);

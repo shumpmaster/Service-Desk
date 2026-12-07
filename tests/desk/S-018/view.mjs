@@ -5,19 +5,25 @@
 // place an address opens), src/lib/tl-place.js (what the device keeps), src/lib/tl-shell.js (what the shell draws) and,
 // for a core address, the page's own parser, src/public/sandbox.js parseRoute.
 //
-// Not built yet, so given in the contract's form with nothing drawn: the screens inside the frame (home's lists, a
-// project's rows and centre, the sheets and their records, the reader, the bell and the last look, More, Words: M7's
-// pieces 9 to 14). Those fields are named in the result's `not_built`, and each check that reads them fails on what
+// S-020's piece D adds home (AC9's home, AC14, AC15, AC16, AC18's rows and count, AC54; J7's banners on every page):
+// src/lib/tl-home.js draws it from what was read, each project's read (`read_at`), J4's list as home needs it
+// (src/lib/tl-waiting.js) and the outside check's record (`feed`); `waiting` is the rows home draws.
+//
+// Not built yet, so given in the contract's form with nothing drawn: the other screens inside the frame (a project's
+// rows and centre, Needs you, the sheets and their records, the reader, the bell and the last look, More, Words: M7's
+// pieces 10 to 14). Those fields are named in the result's `not_built`, and each check that reads them fails on what
 // they hold, never on the form. The core screens are not drawn here either: of a core place the checks read only its
 // address, surface, screen and project.
 
 import { readTimeline } from '../../../src/lib/eventreader.js';
 import { resolvePlace, isTimelineAddress, isBareOpen, TL_HOME, repoName } from '../../../src/lib/tl-address.js';
 import { shellTree, toHtml, textOf, controlsOf } from '../../../src/lib/tl-shell.js';
+import { homeModel, homeNode, bannerNodes, badgeOf, drawnWaiting, phaseOfFiles } from '../../../src/lib/tl-home.js';
+import { waitingRead } from '../../../src/lib/tl-waiting.js';
 import { PLACE_KEY, memoryStore, readKept, keptAt } from '../../../src/lib/tl-place.js';
 import { parseRoute } from '../../../src/public/sandbox.js';
 
-const NOT_BUILT = ['rows', 'waiting', 'codes', 'records', 'session_tag', 'session', 'at_work', 'bell', 'places',
+const NOT_BUILT = ['rows', 'waiting outside home', 'codes', 'records', 'session_tag', 'session', 'at_work', 'bell', 'places',
   'the words and controls of the screens inside the frame', 'the core screens\' words'];
 
 function readOf(c) {
@@ -52,11 +58,28 @@ function corePlace(address, c) {
   return { surface: 'core', address, screen, project, sheet: null, reader: null, not_found: null, centre: null, tree: null };
 }
 
-function timelinePlace(address, world) {
+/** Home's model for a case: each project's read (`read_at`; absent, read successfully at `now`), its events, J4's list, the feed. */
+function homeOf(c, read) {
+  // J4's list as the desk makes it; a project whose list could not be made is "Can't show this project", never quiet.
+  // Any other failure is not caught: it fails the case rather than draw as nothing waiting.
+  const { waiting, cantShow } = waitingRead({ now: c.now, projects: c.projects || [] });
+  const failedDraw = new Set(cantShow.map((x) => x.project));
+  const projects = (c.projects || []).filter((p) => p && typeof p.project === 'string').map((p) => ({
+    project: p.project,
+    read: p.read_at && typeof p.read_at === 'object' ? { ok: p.read_at.ok ?? null, failed: p.read_at.failed ?? null } : { ok: c.now, failed: null },
+    cantShow: failedDraw.has(p.project),
+    events: read.events.filter((e) => e.project === p.project),
+    phase: phaseOfFiles(p.files),
+  }));
+  return homeModel({ now: c.now, projects, waiting, feed: c.feed });
+}
+
+function timelinePlace(address, world, home) {
   const r = resolvePlace(address, world);
-  const tree = shellTree({ place: r.place, notFound: r.notFoundParts });
+  const desk = { banners: bannerNodes(home.status), badge: badgeOf(home) };
+  const tree = shellTree({ place: r.place, notFound: r.notFoundParts, desk }, { home: (pl, banners) => homeNode(home, banners) });
   return { surface: 'timeline', address: r.address, screen: r.place.screen, project: r.place.project, sheet: r.place.sheet,
-    reader: r.place.reader, not_found: r.notFound, centre: r.place.event, tree };
+    reader: r.place.reader, not_found: r.notFound, centre: r.place.event, tree, waiting: r.place.screen === 'home' ? drawnWaiting(home) : [] };
 }
 
 function find(node, key) {
@@ -73,11 +96,12 @@ export function viewOf(caseData) {
   let c = caseData;
   let read = readOf(c);
   let world = worldOf(c, read);
+  let home = homeOf(c, read);
   const device = c.device && typeof c.device === 'object' ? c.device : { last_look: null };
   const store = memoryStore({ [PLACE_KEY]: { address: null, at: {}, typed: device.typed && typeof device.typed === 'object' ? device.typed : {} } });
   const open = (a) => {
     const address = a == null || isBareOpen(a) ? TL_HOME : String(a);
-    return isTimelineAddress(address) ? timelinePlace(address, world) : corePlace(address, c);
+    return isTimelineAddress(address) ? timelinePlace(address, world, home) : corePlace(address, c);
   };
   let at = open(c.address);
   const unbuiltTaps = [];
@@ -91,6 +115,7 @@ export function viewOf(caseData) {
       c = { ...c, projects: nextReads.length ? nextReads.shift() : c.projects };
       read = readOf(c);
       world = worldOf(c, read);
+      home = homeOf(c, read);
     } else if (t === 'open the core home') {
       const link = at.tree ? find(at.tree, 'tl-core-home') : null;
       if (link) at = open(link.attrs.href);
@@ -110,7 +135,7 @@ export function viewOf(caseData) {
     html: at.tree ? toHtml(at.tree) : '',
     codes: [],
     controls: at.tree ? controlsOf(at.tree).map(({ label, role }) => ({ label, role })) : [],
-    waiting: [],
+    waiting: at.waiting || [],
     events: read.events,
     rows: [],
     centre: at.centre,

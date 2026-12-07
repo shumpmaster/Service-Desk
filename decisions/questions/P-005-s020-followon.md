@@ -1,5 +1,5 @@
 Ruling: Write the follow-on — a small plan, S-022, extending S-020, fixes the three disagreeing locked tests and writes in the clarifications that keep meaning; a phase with no events is not drawn, the drawn phases keep their fixed numbers and events with no milestone follow as 5, 6 and on; any later record restarts a step's two hours, and the automatic checks can show stalled too
-Recorded: the owner's own answers, given in the Chief of Staff's session by the question tool on 7 December 2026, quoted verbatim below
+Recorded: the owner's own answer, given in the Chief of Staff's session by the question tool on 7 December 2026, quoted verbatim below
 
 Recorded by: the Chief of Staff (session_01QBwHGMqJcjZ5yHMTcjdg5Y)
 Milestone: M7

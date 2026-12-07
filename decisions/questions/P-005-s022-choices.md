@@ -1,5 +1,5 @@
 Ruling: Where it is shown, and by item, role and route — a line folded into another event's row is numbered inside the row that holds it, its own milestone field unchanged; a step's ending record is the first result line after it for the same item, role and route, whatever the time in its session
-Recorded: the owner's own answers, given in the Chief of Staff's session by the question tool on 7 December 2026, quoted verbatim below
+Recorded: the owner's own answer, given in the Chief of Staff's session by the question tool on 7 December 2026, quoted verbatim below
 
 Recorded by: the Chief of Staff (session_01QBwHGMqJcjZ5yHMTcjdg5Y)
 Milestone: M7

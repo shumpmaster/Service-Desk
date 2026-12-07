@@ -9,6 +9,8 @@
 //    main branch's first-parent line whose tree holds it; "Who decided" (b), :415);
 //  - a file's address, `<path>[:<line>|#<part>]@<sha of the main read>` (J1's `source`).
 
+import config from './config.js';
+
 export const NR = 'not recorded';
 
 export const ms = (t) => (typeof t === 'string' ? Date.parse(t.replace(/-00:00$/, 'Z')) : NaN);
@@ -105,23 +107,33 @@ export function commitInfo(c) {
   };
 }
 
-/** The owner's login as the records write it (README, "The adapter contract"). */
-export const OWNER_LOGIN = 'shumpmaster';
+/** The owner's login as the records write it: the desk's configuration's `ownerLogin` (src/config/projects.json). */
+export const OWNER_LOGIN = String(config.ownerLogin || '');
 export const OWNER = 'owner';
-export const isOwnerName = (v) => typeof v === 'string' && /^(shumpmaster|(the )?owner)$/i.test(v.trim());
+export const isOwnerName = (v) => typeof v === 'string'
+  && ((OWNER_LOGIN && v.trim().toLowerCase() === OWNER_LOGIN.toLowerCase()) || /^(the )?owner$/i.test(v.trim()));
+
+/** The agent id a commit's author is, by the agents' identity `<id> <<id>@agents.invalid>` (AGENTS.md §1), or null. */
+export function agentAuthor(c) {
+  const a = (c && c.commit && c.commit.author) || {};
+  const m = /^([a-z][a-z0-9-]*)@agents\.invalid$/i.exec(String(a.email || '').trim());
+  return m && String(a.name || '').trim().toLowerCase() === m[1].toLowerCase() ? m[1].toLowerCase() : null;
+}
 
 /**
- * Who wrote a file, and when, from the commit that added it ("the record writer", :684-692; AC3, AC6):
- * an agent's commit (an `Agent-Session:` trailer) is that agent's record, made when it was committed
- * (`recorded_at`; "for an agent's verdict this is when it was recorded, not when it was given");
- * a commit the owner makes is the owner's own act, `occurred_at` its author time, writer `not recorded`;
- * any other commit is not read for who wrote it.
+ * Who wrote a file, and when, from the commit that added it ("the record writer", specs/S-020.md:409;
+ * AC3, AC6), decided by the commit's author: an agent's commit (an `Agent-Session:` trailer, or an author
+ * that is an agent id, `<id>@agents.invalid`) is that agent's record (`the Orchestrator` for
+ * `orchestrator`, else `agent <role>`), made when it was committed (`recorded_at`); a commit the owner
+ * makes is the owner's own act, `occurred_at` its author time, writer `not recorded`; any other commit's
+ * writer is `not recorded`. No writer is filled in by default (AC1).
  */
 export function writtenBy(c) {
   if (!c) return { writer: NR, occurred_at: NR, recorded_at: NR, author: null, agent: null, session: NR, sha: null };
   const i = commitInfo(c);
-  if (i.agent) {
-    return { writer: writerOfRole(i.agent), occurred_at: NR, recorded_at: i.committerDate, author: i.name, agent: i.agent, session: sessionOf(i.tr['Agent-Session']), sha: i.sha };
+  const id = i.agent || agentAuthor(c);
+  if (id) {
+    return { writer: writerOfRole(id), occurred_at: NR, recorded_at: i.committerDate, author: i.name, agent: id, session: sessionOf(i.tr['Agent-Session']), sha: i.sha };
   }
   const owner = isOwnerName(i.name);
   return {
@@ -230,4 +242,27 @@ export function specMilestones(p, specId) {
   if (!v) return null;
   const ms2 = v.replace(/[[\]]/g, '').split(/[,\s]+/).map((x) => x.trim()).filter((x) => /^(M[0-9A-Z]+|[A-Z][a-z]+-\d+)$/.test(x));
   return ms2.length ? ms2 : null;
+}
+
+// Each project's roster, as J1 (xviii) lists them (specs/S-020.md:563): a read hands in no .claude/agents/
+// or governance/SURFACES.md, so the rosters the spec names are kept here, by repository name. Service-Desk's
+// and Model-Lab's Critic is "Critic and Triage (Critic)"; Personal-Org-Operating-Model's AGENTS.md:38
+// names Triage. A project not named here names no role: `not recorded` (never another project's roster).
+const SD_ROSTER = ['definer', 'check-author', 'builder', 'source-checker', 'chief-of-staff', 'input-reader', 'researcher', 'critic', 'triage', 'reviewer', 'user-rep', 'design-reviewer'];
+export const ROSTERS = Object.freeze({
+  'Service-Desk': SD_ROSTER,
+  'Model-Lab': SD_ROSTER.filter((r) => r !== 'design-reviewer'),
+  'Personal-Org-Operating-Model': ['tools-builder', 'reviewer', 'triage'],
+  portfolio: [],
+});
+
+/**
+ * The role rule (xviii) gives in a project: `what` a role id, or 'plan' for a plan-review round (the Critic,
+ * or the Reviewer where the roster has no Critic). `not recorded` where the project's roster names none.
+ */
+export function rosterRole(repo, what) {
+  const roster = ROSTERS[repoName(repo)];
+  if (!roster) return NR;
+  if (what === 'plan') return roster.includes('critic') ? 'critic' : roster.includes('reviewer') ? 'reviewer' : NR;
+  return roster.includes(what) ? what : NR;
 }

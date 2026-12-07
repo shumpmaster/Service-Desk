@@ -13,12 +13,12 @@
 //    for 2 hours and stalled after (AC8);
 //  - verdict files: a pull request's (i), a spec's plan.md (ii), a Critic's view of a gate case (vi);
 //  - research (xv): a question file, its memo and its source check.
-// Not yet read here (the S-020 reader brief's item 2; returned as undone): the other review rounds of
-// (iii), (v), (ix), (xi), (xiii), (xiv), (xvii) and (xx)(e), and table rule (x)'s main-line commits.
+// The review rounds read by their own words ((iii), (v), (ix), (xi), (xiii), (xiv)) are reviewrounds.js's.
+// Not read yet (returned as undone): table rule (x)'s main-line commits and (xvii), (xx)(e)'s stated rounds.
 
 import {
   NR, ms, repoName, first, list, map, makeEvent, commitIndex, commitInfo, writtenBy, fileSource, itemOfPath,
-  specPiece, specMilestones, roleOf, OWNER, isOwnerName,
+  specPiece, specMilestones, roleOf, OWNER, isOwnerName, rosterRole,
 } from './eventbase.js';
 import { stateWord } from './states.js';
 import { rounds } from './reviewrounds.js';
@@ -26,6 +26,9 @@ import { T11_TAKEN } from './events.js';
 
 /** AC8: an agent step with no ending record for more than this long shows `stalled` (decisions/P-005/stop-4.md, answer 2). */
 export const STALL_MS = 2 * 60 * 60 * 1000;
+
+/** Roles in a dispatch line that are no agent: their steps never stall (AC8). */
+const NOT_AGENTS = new Set(['checks', 'owner']);
 
 const GATE_KINDS = { dor: 'gate', criteria: 'gate', launch: 'gate', 'dor-fail': 'decision', failure: 'decision', stop: 'stop' };
 const GATE_WORDS = { proceed: 'A gate passed: proceed', build: 'A gate passed: proceed', hold: 'A gate held', recycle: 'A gate recycled', kill: 'A gate killed' };
@@ -79,7 +82,19 @@ function readLog(files) {
   return out;
 }
 
-/** The uptake of the recorded mark ("Who decided" (b); README open point 12): its index on the first-parent line, or null. */
+/**
+ * The uptake of the recorded mark ("Who decided" (b), specs/S-020.md:415; tests/acceptance/S-018/README.md:144,
+ * open point 12): the one main-line commit that adds a docs/LEDGER.md entry naming model S-042 together with
+ * governance/OPERATING_MODEL_VERSION reading 3.9.0 or later at that commit. Its index on the first-parent
+ * line (oldest first), or null while the desk cannot read such a record there ((a) applies).
+ *
+ * A read holds a commit's changed paths but not its diff (README:46), and the files only as main holds
+ * them. So the version at a commit is known only from the last main-line commit that changed the version
+ * file (main's version is what it set); that commit is the uptake when the version reads 3.9.0 or later,
+ * it also changed docs/LEDGER.md, and main's ledger holds an entry naming S-042. Any other commit touching
+ * both files (an earlier model sync) is never the uptake; where the last version change did not touch the
+ * ledger, the uptake cannot be read and (a) applies.
+ */
 function uptakeIndex(p, idx) {
   const files = map(p.files);
   const ledger = files['docs/LEDGER.md'];
@@ -87,10 +102,27 @@ function uptakeIndex(p, idx) {
   if (typeof ledger !== 'string' || typeof version !== 'string') return null;
   const v = /^(\d+)\.(\d+)\.(\d+)/.exec(version.trim());
   if (!v || Number(v[1]) * 1000 + Number(v[2]) < 3009) return null;
-  if (!/\bS-042\b/.test(ledger)) return null;
-  const both = (c) => ['docs/LEDGER.md', 'governance/OPERATING_MODEL_VERSION'].every((f) => list(c.files).some((x) => x && x.filename === f));
-  const i = idx.mainLine.findIndex(both);
-  return i >= 0 ? i : null;
+  if (!ledgerEntries(ledger).some((e) => /\bS-042\b/.test(e.text))) return null;
+  const touches = (c, f) => list(c.files).some((x) => x && x.filename === f);
+  let last = -1;
+  idx.mainLine.forEach((c, i) => { if (touches(c, 'governance/OPERATING_MODEL_VERSION')) last = i; });
+  if (last < 0 || !touches(idx.mainLine[last], 'docs/LEDGER.md')) return null;
+  return last;
+}
+
+/** A ledger's entries: { id, title, line, text, fields }. */
+function ledgerEntries(text) {
+  const out = [];
+  let cur = null;
+  lines(text).forEach((line, i) => {
+    const h = /^##\s+(L-\d+)\b/.exec(line);
+    if (h) { cur = { id: h[1], title: line.replace(/^##\s+/, ''), line: i + 1, text: line, fields: {} }; out.push(cur); return; }
+    if (!cur) return;
+    cur.text += `\n${line}`;
+    const f = /^([a-z_]+):\s*(.*)$/.exec(line);
+    if (f && !(f[1] in cur.fields)) cur.fields[f[1]] = f[2];
+  });
+  return out;
 }
 
 /** "Who decided" (:413-421) for a decision record at `path`: { who, on_behalf_of, mark }. */
@@ -171,7 +203,7 @@ function readProjectRecords(p, input, options) {
       out.push(make({
         kind, sourceId: path, source: src(path), title,
         state: 'waiting on you', word: stateWord('waiting on you'), waits_on_owner: true,
-        who: NR, writer: cardAdded.writer === NR && line ? 'the Orchestrator' : cardAdded.writer,
+        who: NR, writer: cardAdded.writer,
         recorded_at: first(line && line.time, cardAdded.recorded_at),
         piece: item,
         links: line ? [logSrc(line)] : [],
@@ -228,6 +260,7 @@ function readProjectRecords(p, input, options) {
   if (typeof files['docs/LEDGER.md'] === 'string' && !paths.some((k) => k.startsWith('decisions/'))) {
     out.push(...ledgerRulings(p, idx, files['docs/LEDGER.md'], make, src));
   }
+  if (!paths.some((k) => k.startsWith('decisions/'))) out.push(...ownerWordsEvents(p, idx, files, paths, make, src, uptake));
 
   // ---------- the dispatch log (iv), (viii), AC8 ----------
   out.push(...logEvents(p, idx, log, files, now, make, logSrc, src));
@@ -241,6 +274,40 @@ function readProjectRecords(p, input, options) {
   return out;
 }
 
+/**
+ * J1 (xx)(f), specs/S-020.md:579, and "Who decided" (:413): in a project that keeps no answer records (no
+ * decisions/ folder), each file holding the owner's words in a review folder is a decision record and a
+ * `decision` event of :165, "Your ruling is recorded": the owner's answer to a filed question
+ * (`_owner-answer-q<nnn>.md`, PO-F04), the owner's answers collected (`_owner-answers[-<date>].md`,
+ * PO-F05), the owner's choice at a stop (`_owner-answer-<topic>.md`, PO-F06) and the owner's instruction
+ * (`_owner-instruction-<date>.md`, PO-F07). `who` by "Who decided" (its line 2 read only for the marks);
+ * writer and time its adding commit's; two files byte for byte the same are one record (J1 (xi)).
+ */
+function ownerWordsEvents(p, idx, files, paths, make, src, uptake) {
+  const out = [];
+  const seen = new Set();
+  for (const path of paths) {
+    const m = /^reviews\/([^/]+)\/_owner-(answer-[\w-]+|answers(?:-[\w-]+)?|instruction-[\w-]+)\.md$/.exec(path);
+    if (!m) continue;
+    const text = files[path];
+    if (seen.has(text)) continue;
+    seen.add(text);
+    const w = writtenBy(idx.addedBy(path));
+    const d = whoDecided(p, idx, path, { uptake });
+    const spec = /^S-\d{3}$/.test(m[1]) ? m[1] : null;
+    const q = /^answer-q(\d{3})$/.exec(m[2]);
+    out.push(make({
+      kind: 'decision', sourceId: path, source: src(path), title: firstHeading(text) || NR,
+      state: 'done', word: stateWord('done'),
+      who: d.who, on_behalf_of: d.on_behalf_of, writer: w.writer,
+      occurred_at: w.occurred_at, recorded_at: w.recorded_at, session: w.session,
+      piece: (spec && specPiece(p, spec)) || NR,
+      links: q ? paths.filter((k) => new RegExp(`^questions/Q-${q[1]}-[^/]+\\.md$`).test(k)).map((k) => src(k)) : [],
+    }));
+  }
+  return out;
+}
+
 function milestonesLine(text) {
   const m = /^Milestone:[ \t]*(.+?)\s*$/m.exec(String(text || ''));
   if (!m) return NR;
@@ -249,36 +316,54 @@ function milestonesLine(text) {
 }
 
 // ---------- the ledger ----------
+const dayOf = (t) => (typeof t === 'string' && /^\d{4}-\d{2}-\d{2}/.test(t) ? t.slice(0, 10) : null);
+
+/**
+ * The main-line commit that added a ledger entry (J1 (xx)(f), specs/S-020.md:579), as far as a read can
+ * tell it: a read holds each commit's changed paths but not its diff (tests/acceptance/S-018/README.md:46).
+ * The entry's adding commit is (1) the one main-line commit changing docs/LEDGER.md on the entry's `date:`
+ * whose message names the entry's id; else (2) the commit that added docs/LEDGER.md itself, where the
+ * entry's date is on or before that commit's day and no other main-line commit changed the ledger by then
+ * (the entry was in the file's first form). Otherwise none: its writer and time are `not recorded` (AC1),
+ * never the ledger's latest change.
+ */
+function ledgerAdder(idx, entry) {
+  const touching = idx.mainLine.filter((c) => list(c.files).some((x) => x && x.filename === 'docs/LEDGER.md'));
+  const date = dayOf(entry.fields.date);
+  if (!date) return null;
+  const re = new RegExp(`(?<![A-Za-z0-9-])${entry.id}(?![0-9])`);
+  const named = touching.filter((c) => dayOf(commitInfo(c).committerDate) === date && re.test(commitInfo(c).message));
+  if (named.length === 1) return named[0];
+  const first = idx.addedBy('docs/LEDGER.md');
+  if (!first || !touching.includes(first)) return null;
+  const firstDay = dayOf(commitInfo(first).committerDate);
+  if (!firstDay || date > firstDay) return null;
+  if (touching.some((c) => c !== first && dayOf(commitInfo(c).committerDate) <= firstDay)) return null;
+  return first;
+}
+
 function ledgerRulings(p, idx, text, make, src) {
   const out = [];
-  const L = lines(text);
-  const w = writtenBy(idx.lastChange('docs/LEDGER.md'));
-  let cur = null;
-  const flush = () => {
-    if (!cur || !/^ruling\b/i.test(cur.type || '')) return;
-    const by = String(cur.decided_by || '').trim();
+  for (const e of ledgerEntries(text)) {
+    if (!/^ruling\b/i.test(e.fields.type || '')) continue;
+    const by = String(e.fields.decided_by || '').trim();
     let who = NR; let onBehalf = null;
     if (/^owner\b/i.test(by)) who = OWNER;
     else {
       const d = /^delegate:\s*([A-Za-z][\w-]*)/i.exec(by);
-      if (d) { who = d[1]; onBehalf = OWNER; }
+      // "Who decided" (d), :419: `who` the role J1 (xviii) gives for <role>; `orchestrator`, the Orchestrator.
+      if (d) { who = d[1].toLowerCase() === 'orchestrator' ? 'the Orchestrator' : rosterRole(p.project, d[1].toLowerCase()); onBehalf = OWNER; }
     }
+    const added = ledgerAdder(idx, e);
+    const w = writtenBy(added);
     out.push(make({
-      kind: 'decision', sourceId: `docs/LEDGER.md#${cur.id}`, source: src('docs/LEDGER.md', cur.line), title: cur.title,
+      kind: 'decision', sourceId: `docs/LEDGER.md#${e.id}`,
+      source: added ? `docs/LEDGER.md:${e.line}@${added.sha}` : src('docs/LEDGER.md', e.line), title: e.title,
       state: 'done', word: stateWord('done'), who, on_behalf_of: onBehalf,
-      writer: w.writer, recorded_at: first(cur.date, NR),
+      // the commit's time, shown "recorded at" (:579): never `occurred_at`, even for the owner's commit
+      writer: w.writer, recorded_at: added ? w.recorded_at : NR, session: w.session,
     }));
-  };
-  L.forEach((line, i) => {
-    const h = /^##\s+(L-\d+)\b\s*(.*)$/.exec(line);
-    if (h) { flush(); cur = { id: h[1], title: line.replace(/^##\s+/, ''), line: i + 1 }; return; }
-    if (!cur) return;
-    const f = /^([a-z_]+):\s*(.*)$/.exec(line);
-    if (f && !(f[1] in cur)) cur[f[1]] = f[2];
-  });
-  flush();
-  // A ledger entry's date line is a day, not a moment; only an RFC 3339 time is kept (AC6).
-  for (const e of out) if (e.recorded_at !== NR && !/T\d{2}:\d{2}/.test(e.recorded_at)) { e.recorded_at = NR; }
+  }
   return out;
 }
 
@@ -328,21 +413,41 @@ function logEvents(p, idx, log, files, now, make, logSrc, src) {
     }));
   }
 
-  // AC8: a step started (a dispatch line) with no ending record and no later record for its piece of work.
+  // AC8 (specs/S-020.md:432): an agent step started (its dispatch-log entry) with no ending record shows
+  // `stalled` when no later record for the same piece of work (any record the read holds for it: a later
+  // log line naming the item, or a file whose path names it, at its adding commit's time) falls within 2
+  // hours of the dispatch, once those 2 hours have passed; `running` before. A later record within the 2
+  // hours means the work went on: no event of its own. Only an agent's step stalls; the automatic checks
+  // (`checks`) are no agent, so their step shows `running` until a record ends it.
   const nowMs = ms(now);
+  const fileTimes = [];
+  for (const path of Object.keys(files)) {
+    if (/^dispatch-log\//.test(path)) continue;
+    const item = itemOfPath(path);
+    if (!item) continue;
+    const c = idx.addedBy(path);
+    const t = c ? ms(commitInfo(c).committerDate) : NaN;
+    if (Number.isFinite(t)) fileTimes.push({ item, t });
+  }
   for (const l of log.filter((x) => x.action === 'dispatch' && x.role && x.item)) {
     const session = `${l.item}:${l.route}:${l.time}`;
     const ended = log.some((x) => isOutcome(x) && x.session === session);
     if (ended) continue;
+    const t0 = ms(l.time);
+    if (!Number.isFinite(nowMs) || !Number.isFinite(t0)) continue;
     const i = log.indexOf(l);
-    const later = log.slice(i + 1).some((x) => x.item === l.item);
-    if (later) continue;
-    if (!Number.isFinite(nowMs) || !Number.isFinite(ms(l.time))) continue;
-    const st = nowMs - ms(l.time) > STALL_MS ? 'stalled' : 'running';
+    const laterTimes = [
+      ...log.slice(i + 1).filter((x) => x.item === l.item).map((x) => ms(x.time)),
+      ...fileTimes.filter((f) => f.item === l.item).map((f) => f.t),
+    ].filter((t) => Number.isFinite(t) && t > t0);
+    const agent = !NOT_AGENTS.has(String(l.role));
+    if (laterTimes.some((t) => t - t0 <= STALL_MS)) continue;
+    const st = agent && nowMs - t0 > STALL_MS ? 'stalled' : 'running';
+    if (st === 'running' && laterTimes.length) continue; // a later record, after the 2 hours, for a step that cannot stall
     const kind = /^critic|^reviewer/.test(l.role) ? 'review' : l.role === 'checks' ? 'check' : /^(researcher|source-checker)$/.test(l.role) ? 'research' : 'other';
     out.push(make({
-      kind, kind_name: kind === 'other' ? `${l.role} step` : null, sourceId: `${l._path}:${l._line}`, source: logSrc(l),
-      title: st === 'stalled' ? 'A step stalls' : `${l.role} at work`,
+      kind, kind_name: kind === 'other' ? NR : null, sourceId: `${l._path}:${l._line}`, source: logSrc(l), // the log names no kind for the step (AC1)
+      title: st === 'stalled' ? 'A step stalls' : NR,
       state: st, word: stateWord(st), who: roleWords[l.role] || l.role, writer: 'the Orchestrator',
       recorded_at: l.time, piece: l.item,
     }));
@@ -366,10 +471,10 @@ function verdictFileEvents(p, idx, files, paths, make, src, caseRuledOn, sofar) 
       const spec = prSpec(p, idx, m[1]);
       const piece = spec ? specPiece(p, spec) : null;
       out.push(make({
-        kind: 'review', sourceId: path, source: src(path), title: firstHeading(text) || `Review of pull request #${m[1]}`,
+        kind: 'review', sourceId: path, source: src(path), title: firstHeading(text) || NR,
         outcome: verdictOutcome(p, text, v.line, added),
         state: st, word: stateWord(st),
-        who: owner ? OWNER : m[2], writer: owner ? NR : (w.writer === NR && added ? 'the Orchestrator' : w.writer),
+        who: owner ? OWNER : m[2], writer: owner ? NR : w.writer,
         occurred_at: owner ? first(w.occurred_at, added && commitInfo(added).authorDate) : NR, recorded_at: w.recorded_at,
         piece: piece || NR, reconstructed: Boolean(piece), supported_by: piece ? [`https://github.com/${p.project}/pull/${m[1]}`] : [],
         session: w.session,
@@ -386,10 +491,10 @@ function verdictFileEvents(p, idx, files, paths, make, src, caseRuledOn, sofar) 
       const w = writtenBy(added);
       const st = verdictState(v.verdict);
       out.push(make({
-        kind: 'review', sourceId: path, source: src(path), title: firstHeading(text) || `${m[1]} plan review`,
+        kind: 'review', sourceId: path, source: src(path), title: firstHeading(text) || NR,
         outcome: verdictOutcome(p, text, v.line, added),
         state: st, word: stateWord(st),
-        who: 'critic', writer: w.writer === NR && added ? 'the Orchestrator' : w.writer,
+        who: rosterRole(p.project, 'plan'), writer: w.writer,
         recorded_at: w.recorded_at, piece: specPiece(p, m[1]) || NR, milestones: specMilestones(p, m[1]) || NR, session: w.session,
       }));
       continue;
@@ -409,8 +514,8 @@ function verdictFileEvents(p, idx, files, paths, make, src, caseRuledOn, sofar) 
       const rolls = cardEvent ? cardEvent.id : (caseRuledOn.get(casePath) || null);
       const rounds = paths.filter((k) => k.startsWith(path.replace(/\.md$/, '-r')));
       out.push(make({
-        kind: 'review', sourceId: path, source: src(path), title: firstHeading(text) || "The Critic's view of a gate case",
-        state: st, word: stateWord(st), who: 'critic', writer: w.writer === NR && added ? 'the Orchestrator' : w.writer,
+        kind: 'review', sourceId: path, source: src(path), title: firstHeading(text) || NR,
+        state: st, word: stateWord(st), who: rosterRole(p.project, 'critic'), writer: w.writer,
         recorded_at: w.recorded_at, piece: m[1], session: w.session, rolls_into: rolls,
         links: [...(casePath in files ? [src(casePath)] : []), ...rounds.map((k) => src(k))],
       }));
@@ -448,8 +553,9 @@ function researchEvents(p, idx, files, paths, log, make, src) {
     const w = writtenBy(added);
     const roleLine = log.find((l) => l.trigger === 'outcome' && l.record === path);
     // (xv): `who` the role the dispatch log's line names where the project keeps one, else not recorded.
-    const who = roleLine ? roleLine.role : !keepsLog ? NR : part === 'source-check' ? 'source-checker' : part === 'memo' ? 'researcher' : NR;
-    const titles = { question: 'A research question is filed', memo: 'A research memo comes back', 'source-check': 'A source check' };
+    const who = roleLine ? roleLine.role : !keepsLog ? NR : rosterRole(p.project, part === 'source-check' ? 'source-checker' : part === 'memo' ? 'researcher' : '');
+    // :144 and :145 name the question's and the memo's rows; a source check's title is its verdict's row (:146, :147) or not recorded.
+    const titles = { question: 'A research question is filed', memo: 'A research memo comes back' };
     const base = {
       kind: 'research', who, writer: w.writer, occurred_at: w.occurred_at, recorded_at: w.recorded_at,
       piece: m[1], milestones: milestonesLine(text), session: w.session,
@@ -473,7 +579,10 @@ function researchEvents(p, idx, files, paths, log, make, src) {
       const v = deciding(text);
       st = v.verdict ? verdictState(v.verdict) : 'unknown';
     }
-    out.push(make({ ...base, sourceId: path, source: src(path), title: firstHeading(text) || titles[part], state: st, word: stateWord(st) }));
+    const title = part === 'source-check'
+      ? (st === 'passed' ? 'A source check passes' : st === 'failed' ? 'A source check fails' : (firstHeading(text) || NR))
+      : (firstHeading(text) || titles[part]);
+    out.push(make({ ...base, sourceId: path, source: src(path), title, state: st, word: stateWord(st) }));
   }
   return out;
 }

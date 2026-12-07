@@ -13,7 +13,7 @@
 //    of work that item (README open point 11: `p002` names P-002).
 //  - `helpers` are the session's `helper` lines as they record them; none recorded is an empty list.
 
-import { NR, map, makeEvent, commitIndex, writtenBy, fileSource } from './eventbase.js';
+import { NR, map, list, makeEvent, commitIndex, commitInfo, writtenBy, fileSource, itemOfPath } from './eventbase.js';
 import { stateWord } from './states.js';
 
 export const SESSION_ROLE = 'Chief of Staff';
@@ -43,6 +43,9 @@ export function handoverItem(path) {
   const m = /-([pq])(\d{3})(?:-\d+)?\.md$/i.exec(String(path));
   return m ? `${m[1].toUpperCase()}-${m[2]}` : null;
 }
+
+/** The piece of work a changed path belongs to, if it is one (never the session lines or a handover). */
+const workItem = (path) => (/^(sessions|docs\/handoff)\//.test(String(path)) ? null : itemOfPath(path));
 
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
@@ -96,7 +99,7 @@ function readProjectSessions(p) {
       ended_at: end ? (end.time || NR) : null,
       doing: typeof start.doing === 'string' ? start.doing : NR,
       name: NR, // the batch 1 record for S1, which does not exist yet (J17)
-      projects: NR, // no `projects` recorded: AC51's placement by the session's own commits is the screens'
+      projects: NR, // the batch 1 record for T32, which does not exist yet; the start event carries AC51's placement
       started_from: NR,
       handover: mine.length ? mine[mine.length - 1].path : null,
       handover_needed: NR,
@@ -105,6 +108,16 @@ function readProjectSessions(p) {
       helpers,
     });
     const w = writtenBy(idx.addedBy(path));
+    // AC51 (specs/S-020.md:448), AC2: until a session's own record names its project, it is placed in a
+    // project only where its own commits (by their `Agent-Session:` trailer) touch that project's piece of
+    // work, marked reconstructed with those commits as its support; its own session lines and handovers
+    // are no piece of work.
+    const own = idx.all().filter((c) => {
+      const i = commitInfo(c);
+      return String(i.tr['Agent-Session'] || '').trim().split('/')[0] === id
+        && list(c.files).some((f) => f && workItem(f.filename));
+    });
+    const items = [...new Set(own.flatMap((c) => list(c.files).map((f) => f && workItem(f.filename)).filter(Boolean)))].sort();
     events.push(makeEvent(repo, {
       kind: 'session start', sourceId: id, source: fileSource(p, path, start._line),
       title: typeof start.doing === 'string' ? start.doing : '',
@@ -112,6 +125,9 @@ function readProjectSessions(p) {
       who: ROLE_ID, writer: `agent ${ROLE_ID}`,
       occurred_at: start.time || NR, recorded_at: w.recorded_at,
       session: { id, from: 'session lines' },
+      piece: items.length === 1 ? items[0] : NR,
+      reconstructed: own.length > 0,
+      supported_by: own.map((c) => `https://github.com/${repo}/commit/${c.sha}`),
       links: mine.map((h) => fileSource(p, h.path)),
     }));
   }

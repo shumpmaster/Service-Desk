@@ -25,7 +25,7 @@
 //    (ix)(e) Triage's return (triage/<name>.md); (ix)(g) the launch review (reviews/<spec>/reviewer.md);
 //    (ix)(h) a spec's or a build's round kept in any other directory, told by its heading.
 
-import { NR, list, map, makeEvent, commitIndex, writtenBy, fileSource, specPiece } from './eventbase.js';
+import { NR, list, map, makeEvent, commitIndex, writtenBy, fileSource, specPiece, rosterRole } from './eventbase.js';
 import { stateWord } from './states.js';
 
 const lines = (t) => String(t || '').replace(/^﻿/, '').replace(/\r\n?/g, '\n').split('\n');
@@ -191,7 +191,7 @@ function readProject(p, sofar) {
     if ((m = /^triage\/([^/]+)\.md$/.exec(path))) {
       const item = (/^([PQ]-\d{3})/.exec(m[1]) || [])[1] || NR;
       const r = rounds(text)[0];
-      roundEvent(path, { ...r, whole: true }, { title: firstHeading(text) || 'Triage traces why it failed three times', who: 'triage', piece: item });
+      roundEvent(path, { ...r, whole: true }, { title: firstHeading(text) || 'Triage traces why it failed three times', who: rosterRole(repo, 'triage'), piece: item });
       continue;
     }
     m = /^reviews\/([^/]+)\/([^/]+)\.md$/.exec(path);
@@ -242,7 +242,7 @@ function readProject(p, sofar) {
           const ids = specIds(r.whole ? firstHeading(text) : r.heading);
           if (ids.length > 1) continue; // open question 24's
           const s = ids[0] || spec;
-          roundEvent(path, r, { title: r.verdict === 'PASS' ? 'The spec passes its review' : 'The spec fails its review', who: 'critic', piece: pieceOf(s) });
+          roundEvent(path, r, { title: r.verdict === 'PASS' ? 'The spec passes its review' : 'The spec fails its review', who: rosterRole(repo, 'plan'), piece: pieceOf(s) });
         }
         continue;
       }
@@ -251,7 +251,7 @@ function readProject(p, sofar) {
         if (logNames(path)) continue; // (viii)(b)'s lines make the events
         for (const r of rounds(text)) {
           if (!r.verdict || !/^(PASS|FAIL)$/.test(r.verdict)) continue;
-          roundEvent(path, r, { title: r.verdict === 'PASS' ? 'The tests pass their review' : 'The tests fail their review', who: 'critic', piece: pieceOf(spec) });
+          roundEvent(path, r, { title: r.verdict === 'PASS' ? 'The tests pass their review' : 'The tests fail their review', who: rosterRole(repo, 'critic'), piece: pieceOf(spec) });
         }
         continue;
       }
@@ -262,14 +262,14 @@ function readProject(p, sofar) {
         const s = ids[0] || spec;
         const r = { ...rounds(text)[0], whole: true };
         if (!r.verdict) { const v = lines(text).map(verdictLine).find(Boolean); r.verdict = v || null; }
-        roundEvent(path, r, { title: r.verdict === 'FAIL' ? 'The build fails independent review' : 'The build passes independent review', who: 'reviewer', piece: pieceOf(s) });
+        roundEvent(path, r, { title: r.verdict === 'FAIL' ? 'The build fails independent review' : 'The build passes independent review', who: rosterRole(repo, 'reviewer'), piece: pieceOf(s) });
         const ju = lines(text).findIndex((l) => /^# Join-up review — /.test(l));
         if (ju >= 0) {
           const w = byWriter(path);
           const st = stateOfVerdict(r.verdict);
           add({
             kind: 'review', sourceId: `${path}#join-up`, source: fileSource(p, path, ju + 1), title: 'The pieces fit together',
-            state: st, word: wordOf(r.verdict), who: 'reviewer', writer: w.writer, recorded_at: w.recorded_at, piece: pieceOf(s), session: w.session,
+            state: st, word: wordOf(r.verdict), who: rosterRole(repo, 'reviewer'), writer: w.writer, recorded_at: w.recorded_at, piece: pieceOf(s), session: w.session,
           });
         }
         continue;
@@ -278,7 +278,7 @@ function readProject(p, sofar) {
       if (name === 'reviewer' && word('launch').test(checkTitle(text) + ' ' + firstHeading(text))) {
         const r = { ...rounds(text)[0], whole: true };
         if (!r.verdict) r.verdict = lines(text).map(verdictLine).find(Boolean) || null;
-        roundEvent(path, r, { title: 'The launch review', who: 'reviewer', piece: pieceOf(spec) });
+        roundEvent(path, r, { title: 'The launch review', who: rosterRole(repo, 'reviewer'), piece: pieceOf(spec) });
       }
       continue;
     }
@@ -294,7 +294,7 @@ function readProject(p, sofar) {
       if (kind === 'readiness' && !keepsLogOrCards) {
         const item = (/^([PQ]-\d{3})/.exec(dir) || [])[1] || NR;
         for (const r of rs.filter((x) => /^(PASS|FAIL)$/.test(x.verdict || ''))) {
-          roundEvent(path, r, { title: r.verdict === 'PASS' ? 'The brief passes its readiness check' : 'The brief fails its readiness check', who: 'critic', piece: item });
+          roundEvent(path, r, { title: r.verdict === 'PASS' ? 'The brief passes its readiness check' : 'The brief fails its readiness check', who: rosterRole(repo, 'critic'), piece: item });
         }
         continue;
       }
@@ -310,7 +310,7 @@ function readProject(p, sofar) {
       const kept = paths.filter((k) => k.startsWith(`reviews/${dir}/_critic-r`)).map((k) => fileSource(p, k));
       roundEvent(path, { verdict: v, whole: true }, {
         title: kind === 'cold' ? 'The Critic reads a card cold' : 'The right problem, and its risks',
-        who: 'critic', piece, rolls_into: rolls, links: kept,
+        who: rosterRole(repo, 'critic'), piece, rolls_into: rolls, links: kept,
       });
       continue;
     }
@@ -356,17 +356,6 @@ function specParts(text) {
   });
 }
 
-// Each project's roster, as rule (xviii) names it (the rosters are read from the projects' main branches,
-// which a read does not hand in): Personal-Org-Operating-Model has no Critic, so its plan reviews are the
-// Reviewer's; the portfolio names no role.
-const NO_CRITIC = new Set(['Personal-Org-Operating-Model']);
-const NO_ROSTER = new Set(['portfolio']);
-function rosterRole(repo, what) {
-  const name = String(repo).split('/').pop();
-  if (NO_ROSTER.has(name)) return NR;
-  if (what === 'plan') return NO_CRITIC.has(name) ? 'reviewer' : 'critic';
-  return what;
-}
 
 /** (xiii)'s six tests on a Critic's check's title: 'cold', 'readiness', 'premortem', or null (no event). */
 export function criticCheckKind(title) {

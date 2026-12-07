@@ -10,7 +10,7 @@ import { readGithubEvents } from './events.js';
 import { readRecordEvents } from './recordevents.js';
 import { readSessions } from './sessionevents.js';
 import { readReviewRounds } from './reviewrounds.js';
-import { numberEvents } from './eventnumbers.js';
+import { numberEvents, planSprints } from './eventnumbers.js';
 
 /** `{ events, sessions }` for a read: `input` is `{ now, projects: [ … ] }` as J1's read hands it. */
 export function readTimeline(input, options = {}) {
@@ -21,6 +21,27 @@ export function readTimeline(input, options = {}) {
   const reviews = readReviewRounds(input, { eventsOf: (project) => sofar.filter((e) => e.project === project) });
   const events = [...sofar, ...reviews, ...sessionEvents];
   const filesByRepo = new Map(((input && input.projects) || []).map((p) => [p.project, p.files || {}]));
-  numberEvents(events, (project) => filesByRepo.get(project) || {});
+  const sprintsByRepo = new Map(((input && input.projects) || []).map((p) => [p.project, sprintsOf(p)]));
+  numberEvents(events, (project) => filesByRepo.get(project) || {}, (project) => sprintsByRepo.get(project) || []);
   return { events, sessions };
+}
+
+/**
+ * The sprints a project's plans name (AC47), each with the test of which events it holds: the pull
+ * request's own events (its page, its verdict files reviews/<n>/), its commits as the read got them and
+ * its merge commit.
+ */
+function sprintsOf(p) {
+  const pulls = Array.isArray(p.pulls) ? p.pulls : [];
+  return planSprints(p.files || {}).map((s) => {
+    const pr = pulls.find((x) => String(x && x.number) === s.pull);
+    const shas = new Set([
+      ...((p.pull_commits && p.pull_commits[s.pull]) || []).map((c) => c && c.sha).filter(Boolean),
+      ...(pr && pr.merge_commit_sha ? [pr.merge_commit_sha] : []),
+    ]);
+    const pullRe = new RegExp(`/pull/${s.pull}(?![0-9])|(?:^|/)reviews/${s.pull}/`);
+    const holds = (e) => [e.id, e.source, ...(e.links || [])].some((x) => typeof x === 'string'
+      && (pullRe.test(x) || [...shas].some((sha) => x.includes(sha))));
+    return { ...s, holds };
+  });
 }

@@ -13,7 +13,7 @@ const commit = (sha, files, date, name = 'builder', parents = []) => ({
   message: `Records\n\nAgent-Session: session_01X\n`, files: files.map((f) => ({ filename: f, status: 'added' })),
 });
 const project = (files, extra = {}) => ({
-  project: 'owner/Desk', main: SHA, files,
+  project: 'owner/Service-Desk', main: SHA, files,
   commits: [commit(SHA, Object.keys(files), '2026-11-01T10:00:00Z')], ...extra,
 });
 
@@ -63,7 +63,7 @@ test('J1 (ix)(a): a set-aside plan round per round with a fixed verdict, a headi
   const { events } = readTimeline({ now: '2026-11-02T00:00:00Z', projects: [project(files)] });
   const rv = events.filter((e) => e.kind === 'review');
   assert.deepEqual(rv.map((e) => [e.state, e.who]), [['failed', 'critic'], ['passed', 'critic']]);
-  assert.ok(rv.every((e) => e.project === 'owner/Desk' && /^reviews\/S-009\/_plan-rounds-1-3\.md:\d+@/.test(e.source)));
+  assert.ok(rv.every((e) => e.project === 'owner/Service-Desk' && /^reviews\/S-009\/_plan-rounds-1-3\.md:\d+@/.test(e.source)));
 });
 
 test('J1 (ix)(c), (d): a build review and its join-up review are two events, `who` the Reviewer', () => {

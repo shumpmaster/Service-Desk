@@ -5,7 +5,7 @@
       "gate": null,
       "item": "P-005",
       "role": "checks",
-      "route": "build-to-checks",
+      "route": "ready-checks",
       "spec": "S-020",
       "stage": 5
     }

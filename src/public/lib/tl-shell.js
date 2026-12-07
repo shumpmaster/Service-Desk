@@ -31,7 +31,7 @@ export const SHELL_WORDS = {
   back: 'Back',
 };
 
-const n = (tag, attrs, ...children) => ({ tag, attrs: attrs || {}, children: children.flat().filter((c) => c != null && c !== false) });
+const n = (tag, attrs, ...children) => ({ tag, attrs: attrs || {}, children: children.flat(Infinity).filter((c) => c != null && c !== false) });
 
 function icon(name, cls = 'i') {
   return n('svg', { class: cls, 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 256 256', fill: 'currentColor' }, n('path', { d: ICONS[name] }));
@@ -47,10 +47,17 @@ export function notFoundNode(line) {
   return n('div', { class: 'tl-cant', role: 'status', 'data-k': 'tl-not-found' }, n('p', {}, words, code ? [' ', n('span', { class: 'code' }, code)] : null));
 }
 
-/** The tab bar (TabBar: Desk and Needs you) and the round Now button (RoundButton). */
-export function tabBarNodes(pl) {
-  const tabs = tabsOf(pl).map((t) => n('a', { class: 'tl-tab', href: t.href, 'aria-label': t.label, 'aria-current': t.current ? 'page' : 'false', 'data-k': `tl-tab-${t.id}` },
-    icon(`${t.id}-off`, 'i off'), icon(`${t.id}-on`, 'i on')));
+/**
+ * The tab bar (TabBar: Desk and Needs you) and the round Now button (RoundButton). `badge` is home's count of what waits
+ * (tl-home.js badgeOf: { count, label }): Needs you carries it as its badge and in its label for screen readers (AC18,
+ * AC54: "Needs you, nothing waiting" once nothing waits and every project is read; no badge then).
+ */
+export function tabBarNodes(pl, badge = null) {
+  const tabs = tabsOf(pl).map((t) => {
+    const b = t.id === 'needs' && badge ? badge : null;
+    return n('a', { class: 'tl-tab', href: t.href, 'aria-label': b ? b.label : t.label, 'aria-current': t.current ? 'page' : 'false', 'data-k': `tl-tab-${t.id}` },
+      icon(`${t.id}-off`, 'i off'), icon(`${t.id}-on`, 'i on'), b && b.count ? n('span', { class: 'tl-tbadge', 'aria-hidden': 'true' }, String(b.count)) : null);
+  });
   // Now centres a project's list on the current step (RoundButton); the list comes with a project's page (M7's piece
   // 10), so until then it is drawn and takes no tap.
   const now = n('button', { class: 'tl-round', type: 'button', 'aria-label': SHELL_WORDS.now, disabled: true, 'data-k': 'tl-now' }, icon('now'));
@@ -58,17 +65,22 @@ export function tabBarNodes(pl) {
 }
 
 /**
- * The shell for a place: { place, notFound }, notFound as resolvePlace's notFoundParts (or plain words). Returns the tree's root, a `section.tl`.
- * `built` names the screens whose own drawing exists (none in this piece); the others are drawn as empty frames.
+ * The shell for a place: { place, notFound, desk }, notFound as resolvePlace's notFoundParts (or plain words), desk what
+ * every page shows of the desk's own state: { banners (tl-home.js bannerNodes: Late, Stopped), badge (badgeOf) }.
+ * Returns the tree's root, a `section.tl`. `built` names the screens whose own drawing exists, each a function of
+ * (place, banners) that draws the banners itself under its own header (home, S-020 piece D); the others are drawn as
+ * empty frames with the banners at their top, above anything that waits (AC14, AC15: "every page shows").
  */
-export function shellTree({ place, notFound }, built = {}) {
+export function shellTree({ place, notFound, desk = null }, built = {}) {
+  const banners = desk && Array.isArray(desk.banners) ? desk.banners : [];
   const screen = place.screen;
   const top = [];
   // Back, on a project's page, returns to the timeline's home (AC10); TopPills draws it with the rest of the row (piece 10).
   if (screen === 'project') top.push(n('a', { class: 'tl-circ', href: TL_HOME, 'aria-label': SHELL_WORDS.back, 'data-k': 'tl-back' }, icon('back')));
   const body = [];
   if (notFound) body.push(notFoundNode(notFound));
-  const drawn = typeof built[screen] === 'function' ? built[screen](place) : null;
+  const drawn = typeof built[screen] === 'function' ? built[screen](place, banners) : null;
+  if (!drawn) body.push(banners);
   body.push(drawn || n('div', { class: 'tl-empty', 'data-screen': screen, 'aria-hidden': 'true' }));
   // AC9's one link to the core home sits at the foot of home's frame, after the drawn screen, never above where HomeHeader
   // goes (the Chief of Staff's ruling on the Design reviewer's round 1, finding 2).
@@ -76,7 +88,7 @@ export function shellTree({ place, notFound }, built = {}) {
   return n('section', { class: 'tl', 'data-screen': screen },
     top.length ? n('header', { class: 'tl-top' }, top) : null,
     n('div', { class: 'tl-frame' }, body),
-    tabBarNodes(place));
+    tabBarNodes(place, desk ? desk.badge : null));
 }
 
 // ---------- reading a tree (the adapter; tests) ----------

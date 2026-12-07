@@ -131,9 +131,9 @@ let loads = 0;
  * imports the desk itself with J7's committed config (src/config/projects.json): the fake desk function then answers
  * through `fetch`, and `desk` is null.
  */
-export async function loadSandbox({ config, repos, hash = '#/', search = '', now: start = Date.parse('2026-10-14T15:00:00Z'), store = null, win = {}, globals = {}, entry = false, breakView = false, visibility = 'visible', serverConfig = null }) {
+export async function loadSandbox({ config, repos, hash = '#/', search = '', now: start = Date.parse('2026-10-14T15:00:00Z'), store = null, win = {}, globals = {}, entry = false, breakView = false, visibility = 'visible', serverConfig = null, navigation = null }) {
   const { fakeServer } = await import('./fake-desk.mjs');
-  const names = ['document', 'window', 'location', 'Node', 'setTimeout', 'clearTimeout', 'setInterval', 'navigator', 'localStorage', 'Notification', 'history', 'fetch'];
+  const names = ['document', 'window', 'location', 'Node', 'setTimeout', 'clearTimeout', 'setInterval', 'navigator', 'localStorage', 'Notification', 'history', 'fetch', 'performance'];
   const saved = Object.fromEntries(names.map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
   let now = start;
   const realNow = Date.now;
@@ -169,6 +169,8 @@ export async function loadSandbox({ config, repos, hash = '#/', search = '', now
   set('navigator', { clipboard: { writeText: async () => {} }, ...(globals.navigator || {}) });
   set('localStorage', store);
   set('Notification', globals.Notification); // AC75's control (from 2026-10-18); none by default
+  // S-020 piece D: how the page was opened, as the browser's navigation entry gives it ('navigate' or 'reload'); none by default.
+  if (navigation) set('performance', { now: () => now, getEntriesByType: (t) => (t === 'navigation' ? [{ type: navigation }] : []) });
   Date.now = () => now;
   // `serverConfig` (from VT3's round 2): the desk function's own J7 where a test gives the page keys the function's check
   // would refuse (J7's `portfolio` takes `repo` and `defaultBranch` alone), so the page's drawing of them can be tested.

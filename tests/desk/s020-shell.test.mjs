@@ -152,8 +152,11 @@ test('The page: a bare open draws the timeline\'s shell at #/t/; #/ the core hom
     const tl = byClass(bare.view, 'tl');
     assert.equal(tl.length, 1, 'the shell');
     assert.equal(byClass(bare.view, 'v2-home').length + byClass(bare.view, 'v2-bar').length, 0, 'no core screen, no core bar');
+    // From piece D home is drawn in the frame; the core home's one link stays at its foot, after the drawn screen, then the tabs.
     const links = findAll(bare.view, (e) => e.tag === 'a').map((a) => [a.attrs['aria-label'] || a.textContent, a.attrs.href]);
-    assert.deepEqual(links, [[SHELL_WORDS.coreHome, '#/'], ['Desk', '#/t/'], ['Needs you', '#/t/needs']]);
+    assert.deepEqual(links.slice(-3), [[SHELL_WORDS.coreHome, '#/'], ['Desk', '#/t/'], [links[links.length - 1][0], '#/t/needs']]);
+    assert.match(links[links.length - 1][0], /^Needs you\b/);
+    assert.equal(links.filter((l) => l[1] === '#/').length, 1, 'one link to the core home');
     assert.equal(findAll(bare.view, (e) => e.tag === 'button' && e.attrs['aria-label'] === 'Now').length, 1, 'the round Now button');
     await bare.go('#/');
     assert.ok(byClass(bare.view, 'v2-home').length, '#/: the core home');
@@ -241,11 +244,17 @@ test('AC17: the system font stack (ruling 2A) and every colour and shadow token 
     assert.equal(dark[t.name], t.value.dark, `${t.name} dark`);
   }
   for (const g of ['spacing', 'radius', 'size']) for (const t of TOKENS[g].tokens) assert.equal(light[t.name], t.value, t.name);
-  // Every hex colour used outside the token blocks is none: the rules use the tokens.
+  // Every hex colour used outside the token blocks is none: the rules use the tokens. From piece D, but for the literal
+  // values the library itself writes in HomeHeader's band and mark (bundle.css .dk-hh) and PhaseSeries (.dk-ps), which no
+  // token holds; each is listed here, light and dark.
+  const LIBRARY_LITERALS = ['#4f5156', '#3d73f5', '#8b6cf2', '#b4b4ba', '#6ea2ff', '#b09cff', '#e3e4e8', '#83bf9d', '#d3a147', '#d56b5e', '#c7c7cc', '#5a5c60', '#3a3a3e', '#a7a7ad'];
   const rules = CSS.slice(CSS.indexOf('html.tl-page, html.tl-page body'));
-  assert.doesNotMatch(rules.replace(/@media \(prefers-color-scheme: dark\) \{[\s\S]*?\n\}\n\}/, ''), /#[0-9a-f]{3,8}\b/i);
-  // Only the timeline's own rules: everything under .tl or html.tl-page, so no core screen changes.
-  for (const m of rules.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(^|\})\s*([^{}@]+)\{/g)) {
+  let hexes = rules.replace(/@media \(prefers-color-scheme: dark\) \{[\s\S]*?\n\}\n\}/, '');
+  for (const lit of LIBRARY_LITERALS) hexes = hexes.split(lit).join('');
+  assert.doesNotMatch(hexes, /#[0-9a-f]{3,8}\b/i);
+  // Only the timeline's own rules: everything under .tl or html.tl-page, so no core screen changes (a @keyframes block's
+  // own steps are not selectors).
+  for (const m of rules.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@keyframes [\w-]+ \{[^{}]*\{[^{}]*\}\s*\}/g, '').matchAll(/(^|\})\s*([^{}@]+)\{/g)) {
     for (const sel of m[2].split(',').map((s) => s.trim()).filter(Boolean)) assert.match(sel, /^(\.tl\b|html\.tl-page\b)/, `selector ${sel}`);
   }
   // Motion only where reduced motion is not asked for.
@@ -388,7 +397,7 @@ test('AC48, AC10: the line is kept across a reload until the owner moves on, and
   } finally {
     app.restore();
   }
-  app = await loadSandbox({ config: CONFIG, repos: repos(), hash: TL_HOME, store: device });
+  app = await loadSandbox({ config: CONFIG, repos: repos(), hash: TL_HOME, store: device, navigation: 'reload' });
   try {
     await app.advance(1000);
     assert.equal(cant(app).length, 1, 'a reload keeps the line');
@@ -398,7 +407,7 @@ test('AC48, AC10: the line is kept across a reload until the owner moves on, and
   } finally {
     app.restore();
   }
-  app = await loadSandbox({ config: CONFIG, repos: repos(), hash: TL_HOME, store: device });
+  app = await loadSandbox({ config: CONFIG, repos: repos(), hash: TL_HOME, store: device, navigation: 'reload' });
   try {
     await app.advance(1000);
     assert.equal(cant(app).length, 0, 'nor after a later reload');

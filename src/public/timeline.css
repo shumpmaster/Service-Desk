@@ -135,3 +135,139 @@ html.tl-page .tl a.tl-textbtn { display: inline-flex; align-items: center; min-h
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .tl-tabbar, .tl-round, .tl-circ { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface); }
 }
+
+/* ---------- home (S-020 piece D: AC9, AC14, AC15, AC16, AC18, AC54), as the library draws it: HomeHeader (.dk-hh),
+   PriorityList (.dk-prl), WaitGroup (.dk-wgroup, .dk-prow, .dk-strip, .dk-badge), PhaseSeries (.dk-ps, .dk-psw),
+   WaitTime (.dk-wait), ProjectStates (.dk-npcalm, .dk-npquiet, .dk-npcant.home, .dk-npbtn) and the banners
+   (the v56 mockup's .banner), each under .tl ---------- */
+.tl-home { display: block; }
+/* HomeHeader: a full-width glass band from the top of the screen to a hairline under the title, the glow behind it */
+.tl-hh { position: relative; margin: calc(-1 * (var(--safe-top) + 6px)) 0 0; padding: calc(var(--safe-top) + 20px) 20px 18px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(255,255,255,.30), rgba(255,255,255,.46)), radial-gradient(60% 80% at 16% 62%, rgba(10,108,255,.26), transparent 72%), radial-gradient(55% 78% at 84% 38%, rgba(140,110,255,.28), transparent 74%), var(--ground);
+  box-shadow: inset 0 -1px 0 rgba(60,60,67,.14); }
+.tl-hh .lab { margin: 0; display: flex; align-items: center; gap: 6px; font: 600 12px/16px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: #4f5156; }
+.tl-hh .lab i { width: 7px; height: 7px; border-radius: 50%; background: var(--status-moving-dot); flex: none; }
+.tl-hh.off .lab i { background: var(--text-3); }
+.tl-hh h1 { margin: 4px 0 0; font: 800 34px/1.12 var(--font-sans); letter-spacing: -.01em; color: var(--text-1); }
+.tl-hh .mk { display: block; width: 36px; height: 4px; border-radius: 2px; margin-top: 10px; background: linear-gradient(90deg, #3d73f5, #8b6cf2); }
+/* AC15's fallback beside the as-of time, in StatusMark's grey text tag */
+.tl-nocheck { margin: 4px 0 0; }
+.tl-ktag { display: inline-block; padding: 0 7px; border-radius: var(--radius-6); font: 400 13px/18px var(--font-sans); color: var(--text-2); background: var(--fill); }
+@media (prefers-color-scheme: dark) {
+  .tl-hh { background: linear-gradient(180deg, rgba(36,36,44,.28), rgba(36,36,44,.5)), radial-gradient(60% 80% at 16% 62%, rgba(10,132,255,.34), transparent 72%), radial-gradient(55% 78% at 84% 38%, rgba(140,110,255,.34), transparent 74%), var(--ground); box-shadow: inset 0 -1px 0 rgba(255,255,255,.12); }
+  .tl-hh .lab { color: #b4b4ba; }
+  .tl-hh .mk { background: linear-gradient(90deg, #6ea2ff, #b09cff); }
+}
+
+/* the Late and Stopped banners (v56): every page, above what waits */
+.tl-banner { margin: 12px var(--space-16) 4px; padding: 14px 16px; border-radius: var(--radius-12); background: var(--surface); color: var(--text-1);
+  font: 400 15px/21px var(--font-sans); box-shadow: inset 0 0 0 1px var(--separator); }
+.tl-banner b { font-weight: 600; }
+.tl-banner span { color: var(--text-2); }
+.tl-banner.stopped b { color: var(--status-bad-tag); }
+.tl-banner.late b { color: var(--status-wait-tag); }
+
+.tl-hb { padding: 14px var(--space-16) 8px; }
+/* PriorityList */
+.tl-prl-sum { margin: 4px 4px 2px; font: 400 17px/23px var(--font-sans); color: var(--text-1); }
+.tl-prl-sum b { font-weight: 600; }
+.tl-prl-h { margin: 14px 6px 4px; font: 600 13px/18px var(--font-sans); letter-spacing: .04em; text-transform: uppercase; color: var(--text-2-on-field); display: flex; justify-content: space-between; }
+.tl-prl-h small { font: 400 13px/18px var(--font-sans); letter-spacing: 0; text-transform: none; }
+.tl-prl { list-style: none; margin: 0; padding: 4px 14px; border-radius: var(--radius-20); background: var(--surface); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 0 0 .5px var(--separator), 0 8px 24px rgba(30,40,80,.08); }
+.tl-prl-row { display: flex; gap: 12px; padding: 12px 0; }
+.tl-prl-row + .tl-prl-row { border-top: 1px solid var(--separator); }
+.tl-prl-row .n { flex: none; width: 26px; height: 26px; border-radius: 13px; display: grid; place-items: center; font: 700 14px/1 var(--font-sans); background: var(--ink-button); color: var(--ink-button-text); }
+.tl-prl-row .b { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.tl-prl-row .chip { align-self: flex-start; font: 600 12px/20px var(--font-sans); padding: 0 8px; border-radius: 10px; background: var(--press-fill); color: var(--text-2); }
+.tl-prl-row .ev { font: 400 13px/18px var(--font-sans); color: var(--text-2); }
+.tl-prl-row .ev b { color: var(--text-1); font-weight: 600; }
+.tl-prl-row .code { font: 400 12px/16px var(--font-sans); color: var(--text-2); }
+.tl-prl-row .q { font: 500 16px/21px var(--font-sans); color: var(--text-1); }
+.tl-prl-row .why { font: 400 13px/18px var(--font-sans); color: var(--text-2); }
+.tl-prl-row .why b { font-weight: 600; color: var(--text-1); }
+.tl-prl-row .tl-asof { font: 400 13px/18px var(--font-sans); color: var(--text-2); }
+.tl-prl-row .tl-irr { align-self: flex-start; padding: 0 7px; border-radius: var(--radius-6); font: 600 13px/18px var(--font-sans); color: var(--status-bad-tag); background: var(--status-bad-tag-bg); }
+.tl-prl-row .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+/* WaitTime */
+.tl-wait { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; color: var(--text-3); }
+.tl-wait.live { color: var(--status-wait-tag); }
+.tl-wait .i { width: 12px; height: 12px; }
+/* the row's buttons: 14 points, 10 of padding (v45), 44 high to tap */
+html.tl-page .tl a.tl-wbtn { min-height: var(--size-hit); padding: 0 12px; display: inline-flex; align-items: center; border-radius: 22px; font: 600 14px/16px var(--font-sans); color: var(--text-1); background: var(--press-fill); }
+html.tl-page .tl a.tl-wbtn.main { color: var(--ink-button-text); background: var(--ink-button); }
+
+/* WaitGroup: a glass card for each project with something waiting; the quiet rows */
+.tl-wgroup { margin: 0 0 10px; padding: 4px 12px; border-radius: 18px; display: flex; flex-direction: column;
+  background: linear-gradient(165deg, rgba(255,255,255,.62), rgba(255,255,255,.08) 38%, rgba(255,255,255,0) 60%, rgba(255,255,255,.22)), var(--map-card);
+  -webkit-backdrop-filter: blur(28px) saturate(2.2); backdrop-filter: blur(28px) saturate(2.2);
+  box-shadow: inset 0 0 0 1px var(--map-card-edge), inset 0 1px 0 rgba(255,255,255,.95), var(--shadow-map-card); }
+html.tl-page .tl a.tl-prow { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 0; min-height: var(--size-hit); color: var(--text-1); }
+.tl-prow .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; align-items: flex-start; }
+.tl-prow .l1 { width: 100%; display: flex; align-items: baseline; gap: 8px; font: 600 16px/21px var(--font-sans); color: var(--text-1); }
+.tl-prow.quiet .l1 { font-weight: 400; color: var(--text-2); }
+.tl-prow .tm { margin-left: auto; font: 400 13px var(--font-sans); color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tl-prow .rc { width: 14px; height: 14px; color: var(--text-3); flex: none; }
+.tl-badge, .tl-tbadge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent-select); color: var(--on-accent); font: 700 11px/18px var(--font-sans); text-align: center; }
+.tl-tab { position: relative; }
+.tl-tbadge { position: absolute; top: 6px; right: 12px; }
+/* PhaseSeries */
+.tl-ps { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+.tl-ps .bar { display: inline-flex; align-items: center; gap: 3px; }
+.tl-ps .s { display: block; width: 22px; height: 6px; border-radius: 3px; background: #e3e4e8; }
+.tl-ps .s.ok { background: #83bf9d; }
+.tl-ps .s.wait { background: #d3a147; }
+.tl-ps .s.bad { background: #d56b5e; }
+.tl-ps .s.cur { width: 34px; height: 8px; border-radius: 4px; box-shadow: 0 0 0 2px var(--surface); }
+.tl-ps .g { display: block; width: 2px; height: 10px; border-radius: 1px; background: #c7c7cc; }
+.tl-ps .g.ok { background: #83bf9d; }
+.tl-ps.none .s { background: transparent; outline: 1px dashed #c7c7cc; outline-offset: -1px; }
+.tl-ps .l { font: 500 13px/16px var(--font-sans); color: #5a5c60; }
+.tl-ps .l b { font-weight: 600; color: var(--text-1); }
+@media (prefers-color-scheme: dark) {
+  .tl-ps .s { background: #3a3a3e; }
+  .tl-ps .l { color: #a7a7ad; }
+}
+/* the strip, with the wait as a stretch on it */
+.tl-strip { display: block; margin-top: 4px; max-width: 100%; }
+.tl-strip svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+.tl-strip .ln { stroke: var(--groove); stroke-width: 3; stroke-linecap: round; }
+.tl-strip .w { stroke: var(--status-wait-dot); stroke-width: 5; stroke-linecap: round; }
+.tl-strip .ax { font: 500 9.5px var(--font-sans); fill: var(--text-3); }
+.tl-strip .wt { font: 600 11px var(--font-sans); fill: var(--status-wait-tag); }
+.tl-strip .ev { fill: var(--text-3); }
+.tl-strip .ev.merge { fill: var(--main-mark); }
+.tl-strip .ev.bad { fill: var(--status-bad-dot); }
+.tl-strip .ev.wait { fill: var(--status-wait-dot); }
+.tl-strip .now { fill: var(--accent-select); stroke: var(--now-block); stroke-width: 2.5; }
+
+/* ProjectStates on home: the calm line, the quiet line and Checking…, a project that can't be read */
+.tl-npcalm { display: flex; gap: 12px; align-items: flex-start; margin: 6px 0 8px; padding: 16px; border-radius: var(--radius-20); background: var(--surface-floating); box-shadow: inset 0 0 0 1px var(--separator); }
+.tl-npcalm .d { flex: none; width: 10px; height: 10px; margin-top: 8px; border-radius: 50%; background: var(--status-ok-mark); }
+.tl-npcalm .a { margin: 0; font: 600 20px/26px var(--font-sans); color: var(--text-1); }
+.tl-npcalm .b { margin: 4px 0 0; font: 400 15px/21px var(--font-sans); color: var(--text-2); }
+.tl-quiet { display: block; }
+.tl-quiet > summary { list-style: none; cursor: pointer; }
+.tl-quiet > summary::-webkit-details-marker { display: none; }
+.tl-npquiet { display: flex; flex-direction: column; gap: 2px; margin: 8px 0; padding: 12px 16px; min-height: var(--size-hit); border-radius: var(--radius-20); background: var(--surface-floating); box-shadow: inset 0 0 0 1px var(--separator); font: 400 15px/20px var(--font-sans); color: var(--text-1); }
+.tl-npquiet b { font-weight: 600; }
+.tl-checking { display: flex; align-items: center; gap: 6px; font: 400 13px/18px var(--font-sans); color: var(--text-2); }
+.tl-checking .d { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); }
+@media (prefers-reduced-motion: no-preference) {
+  .tl-checking .d { animation: tl-pulse 1.2s ease-in-out infinite; }
+}
+@keyframes tl-pulse { 50% { opacity: .35; } }
+.tl-quiet-list { padding: 0 12px; border-radius: 18px; background: var(--map-card); box-shadow: inset 0 0 0 1px var(--map-card-edge); }
+.tl-npcant { margin: 12px 0 4px; padding: 12px 14px; border-radius: var(--radius-12); background: var(--status-bad-wash); }
+.tl-npcant .hr { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; font: 600 16px/22px var(--font-sans); color: var(--text-1); }
+.tl-npcant .hr .l { font: 600 14px/19px var(--font-sans); color: var(--status-bad-tag); }
+.tl-npcant .hr .l .d { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--status-bad-dot); margin-right: 6px; }
+.tl-npcant .s { margin: 2px 0 0; font: 400 14px/19px var(--font-sans); color: var(--text-2); }
+.tl-npacts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+html.tl-page .tl .tl-npbtn { display: inline-flex; align-items: center; gap: 6px; min-height: var(--size-hit); padding: 0 16px; border-radius: 22px; font: 600 15px/20px var(--font-sans); color: var(--text-1); background: var(--fill); }
+html.tl-page .tl .tl-npbtn.main { color: var(--ink-button-text); background: var(--ink-button); }
+.tl-npbtn .i { width: 16px; height: 16px; }
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .tl-wgroup { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface); }
+  .tl-hh { background: var(--surface-band); }
+}

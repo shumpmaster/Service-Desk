@@ -55,7 +55,7 @@ import {
 } from './lib/notifyview.js';
 // S-020 (M7): the timeline's places under `#/t/` (J13, AC48, AC10); the core screens keep every address they use today.
 import { isTimelineAddress, isBareOpen, TL_HOME } from './lib/tl-address.js';
-import { createTimeline } from './timeline.js';
+import { createTimeline, deskWorld } from './timeline.js';
 
 let CONFIG = DEFAULT_CONFIG; // J7; the tests pass their own (AC42's five projects)
 
@@ -5513,7 +5513,7 @@ export function startSandbox(opts = {}) {
     // S-020 (J13, AC48, AC10): a timeline place draws the timeline's shell, never a core screen or the core's bar.
     if (r.kind === 'tl') {
       boardState.drawn = null;
-      const tl = timeline.view(location.hash, { projects: built.map((b) => b.project.repo) });
+      const tl = timeline.view(location.hash, deskWorld(built, desk, now.getTime())); // S-020 piece D: home from the desk's reads
       if (tl.address !== location.hash) {
         nav.replace(tl.address);
         return;

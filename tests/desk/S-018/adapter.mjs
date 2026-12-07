@@ -10,12 +10,14 @@
 // Built: `read` (J1 and J16: src/lib/eventreader.js, which reads GitHub's own kinds, each project's own
 // record files, the session lines and handovers, and numbers the events, AC47), `colours` (J2:
 // src/lib/states.js), and, from S-020's piece C, `view` as far as the addresses, the kept place and the shell go
-// (J13, AC48, AC10, AC9's link; S-020's `surface`): see view.mjs beside this file.
+// (J13, AC48, AC10, AC9's link; S-020's `surface`): see view.mjs beside this file. From piece D, `view` draws home, and
+// `waiting-list` answers J4's list as home needs it (src/lib/tl-waiting.js; AC20's `views` not yet).
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { readTimeline } from '../../../src/lib/eventreader.js';
 import { STATES, stateToken } from '../../../src/lib/states.js';
 import { viewOf } from './view.mjs';
+import { waitingList } from '../../../src/lib/tl-waiting.js';
 
 // The sixteen kinds of the three parts' contract (part 1: read, colours; part 2: view; part 3: the rest).
 export const KINDS = ['read', 'colours', 'view', 'waiting-list', 'widget-list', 'alert-run', 'action-page', 'notice-open',
@@ -33,6 +35,9 @@ export function run(caseData) {
     }
     case 'view':
       return viewOf(caseData);
+    case 'waiting-list':
+      // J4's list as S-020's piece D builds it for home (src/lib/tl-waiting.js); AC20's `views` are not built yet.
+      return { waiting: waitingList(caseData), not_built: ['views (AC20: the core screens\' and home\'s rows, J2 states)'] };
     default:
       return {
         not_built: true,

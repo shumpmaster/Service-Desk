@@ -2,11 +2,15 @@
 // The page's address parser (sandbox.js parseRoute) sends a first part `t` here before its fallback; every core
 // address is the core screens' as before. This module draws the shell from src/lib/tl-shell.js's tree, opens the
 // address against what the desk knows (src/lib/tl-address.js resolvePlace), and keeps the place on the device
-// (src/lib/tl-place.js). The screens inside the frame come in M7's later pieces; until then their frames are empty.
+// (src/lib/tl-place.js). From S-020's piece D it draws home (src/lib/tl-home.js) from what the desk has read, with J4's
+// list as home needs it (src/lib/tl-waiting.js), and the Late banner on every page. The other screens inside the frame
+// come in M7's later pieces; until then their frames are empty.
 
 import { resolvePlace, isTimelineAddress } from './lib/tl-address.js';
 import { shellTree } from './lib/tl-shell.js';
 import { keepAt, keptAt, readKept } from './lib/tl-place.js';
+import { homeModel, homeNode, bannerNodes, badgeOf, phaseOf } from './lib/tl-home.js';
+import { entriesOfModel, questionEntries, portfolioEntries, ranked } from './lib/tl-waiting.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -41,6 +45,65 @@ export function domOf(node, inSvg = false) {
 // a core screen among them.
 export const SAID_KEY = 'desk-tl-said-v1';
 
+/** A kept line, checked for shape: { words, code } with `words` a string and `code` a string or null; anything else is null (dropped, never drawn). */
+export function saidLine(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v) || typeof v.words !== 'string' || !v.words.trim()) return null;
+  if (Object.keys(v).some((k) => k !== 'words' && k !== 'code')) return null;
+  if (!(v.code === undefined || v.code === null || typeof v.code === 'string')) return null;
+  return { words: v.words, code: typeof v.code === 'string' ? v.code : null };
+}
+
+/** Whether this opening of the page is a fresh open, not a reload (the browser's navigation entry; unknown counts as fresh). */
+export function freshOpen() {
+  try {
+    const nav = typeof performance !== 'undefined' && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+    return !(nav && nav.type === 'reload');
+  } catch {
+    return true;
+  }
+}
+
+const isoOf = (t) => (t == null || !Number.isFinite(t) ? null : new Date(t).toISOString());
+
+/**
+ * What the timeline needs of the desk's reads, at `nowMs`: { projects (the desk's own names, resolvePlace's), home
+ * (tl-home.js homeModel's input) }. `built` is the page's per-project drawing (each { project, model, snap }), `desk` the
+ * desk (its read states, and the portfolio as last read). A project read successfully in this opening has its time; a
+ * project whose last read failed is marked so (AC16); one not read yet is being read (AC14).
+ */
+export function deskWorld(built, desk, nowMs) {
+  const projects = [];
+  const waiting = [];
+  const stateOf = (name) => (desk && desk.states && desk.states.get ? desk.states.get(name) : null);
+  for (const b of built || []) {
+    const repo = b.project.repo;
+    const st = stateOf(b.project.name) || {};
+    const snap = b.snap || {};
+    const tree = snap.tree instanceof Map ? snap.tree : new Map();
+    const records = snap.records instanceof Map ? snap.records : new Map();
+    const history = snap.history instanceof Map ? snap.history : new Map();
+    const paths = [...tree.keys()];
+    const statusOf = (path) => { const r = records.get(path); return r && r.ok ? r.fields : null; };
+    const decisionOf = (path) => { const r = records.get(path); return r && typeof r.verdict === 'string' ? r.verdict : null; };
+    projects.push({ project: repo, url: `https://github.com/${repo}`,
+      read: { ok: isoOf(st.lastSuccessAt), failed: st.failure ? isoOf(nowMs) : null },
+      events: [], newest: Number.isFinite(Date.parse(snap.headAt)) ? Date.parse(snap.headAt) : null,
+      phase: b.project.model === 'v3' ? phaseOf(paths, statusOf, decisionOf) : null });
+    if (st.lastSuccessAt == null && !st.failure) continue;
+    const ctx = { records, history };
+    waiting.push(...entriesOfModel(repo, b.model, { ...ctx, deploys: true }), ...questionEntries(repo, paths, ctx));
+  }
+  const pf = desk && typeof desk.portfolio === 'function' ? desk.portfolio() : null;
+  if (pf && pf.repo) {
+    projects.push({ project: pf.repo, url: `https://github.com/${pf.repo}`,
+      read: { ok: isoOf(pf.lastSuccessAt), failed: pf.failure && pf.failure.reason !== 'pending' ? isoOf(nowMs) : null },
+      events: [], newest: Number.isFinite(Date.parse(pf.headAt)) ? Date.parse(pf.headAt) : null, phase: null });
+    const paths = pf.tree instanceof Map ? [...pf.tree.keys()] : Array.isArray(pf.tree) ? pf.tree.map((x) => (x && x.path) || x) : [];
+    if (pf.lastSuccessAt != null) waiting.push(...portfolioEntries(pf.repo, paths, {}), ...questionEntries(pf.repo, paths, {}));
+  }
+  return { projects: projects.map((p) => p.project), home: { now: isoOf(nowMs), projects, waiting: ranked(waiting), feed: null } };
+}
+
 /** Whether the page shows a timeline place for this address. */
 export const isTimeline = isTimelineAddress;
 
@@ -49,11 +112,14 @@ export const isTimeline = isTimelineAddress;
  * the page, so each opening starts from what the device kept. Returns { view, forgetSaid, keepPlace, restorePlace,
  * leftPlace }.
  */
-export function createTimeline(store) {
+export function createTimeline(store, { fresh = freshOpen() } = {}) {
   const said = { address: null, line: null };
   try {
     const v = store ? store.getJSON(SAID_KEY, null) : null;
-    if (v && typeof v.address === 'string' && v.line && typeof v.line.words === 'string') Object.assign(said, { address: v.address, line: v.line });
+    const line = v && typeof v.address === 'string' ? saidLine(v.line) : null;
+    // A fresh open of the desk (not a reload) is moving on (AC48): the kept line is dropped, and its record with it.
+    if (line && !fresh) Object.assign(said, { address: v.address, line });
+    else if (v != null && store) store.remove(SAID_KEY);
   } catch {
     // nothing kept: no line
   }
@@ -66,7 +132,19 @@ export function createTimeline(store) {
       // the line stays for this opening only
     }
   };
-  const restored = new Set();
+  const restored = new Map(); // address -> tries, while its place is being put back; true once it is
+  let ready = false; // every project has been read once (home's content is drawn as tall as it gets)
+  try {
+    // Try again on a project the desk can't read (AC16): the page opens again, so every project is read now.
+    if (typeof document !== 'undefined' && document.addEventListener) {
+      document.addEventListener('click', (e) => {
+        const b = e.target && e.target.closest ? e.target.closest('[data-again]') : null;
+        if (b && typeof location !== 'undefined') location.reload();
+      });
+    }
+  } catch {
+    // no page: nothing to listen to
+  }
   const api = {
     /** The owner moved on (to any other place, or to a core screen): the line goes. */
     forgetSaid() {
@@ -86,7 +164,11 @@ export function createTimeline(store) {
       } else if (said.address !== r.address) api.forgetSaid();
       const notFound = said.address === r.address ? said.line : null;
       ensureStyles();
-      return { ...r, notFound, node: domOf(shellTree({ place: r.place, notFound })) };
+      const home = homeModel(world && world.home ? world.home : { now: null, projects: [], waiting: [] });
+      ready = home.projects.length > 0 && home.checking.length === 0;
+      const desk = { banners: bannerNodes(home.status), badge: badgeOf(home) };
+      const tree = shellTree({ place: r.place, notFound, desk }, { home: (pl, banners) => homeNode(home, banners) });
+      return { ...r, notFound, home, node: domOf(tree) };
     },
     /** Keep where the owner is on this place (its scroll), on this device only (AC10). */
     keepPlace(address) {
@@ -96,15 +178,25 @@ export function createTimeline(store) {
         // the device's storage can't be written: the place is still the address
       }
     },
-    /** Once per address opened, put the owner back where they were on it (the scroll kept on this device). */
+    /**
+     * Put the owner back where they were on an address opened (the scroll kept on this device). It tries again at each
+     * drawing until the place is there, or a few drawings after every project was first read (the screen is then as tall
+     * as it gets; a shorter one keeps the browser's nearest place), as the core's restoreScroll does.
+     */
     restorePlace(address) {
-      if (restored.has(address)) return;
-      restored.add(address);
+      const tries = restored.get(address);
+      if (tries === true) return;
       try {
         const k = keptAt(readKept(store), address);
-        if (k.y && typeof window !== 'undefined' && typeof window.scrollTo === 'function') window.scrollTo(0, k.y);
+        if (!k.y || typeof window === 'undefined' || typeof window.scrollTo !== 'function') {
+          restored.set(address, true);
+          return;
+        }
+        window.scrollTo(0, k.y);
+        const n = (tries || 0) + (ready ? 1 : 0);
+        restored.set(address, Math.abs((window.scrollY || 0) - k.y) <= 1 || n > 5 ? true : n);
       } catch {
-        // nothing kept, or storage unreadable: the place opens at its top
+        restored.set(address, true); // nothing kept, or storage unreadable: the place opens at its top
       }
     },
     /** Forget which addresses were put back, so an address opened again restores its place again. */

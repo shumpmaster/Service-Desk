@@ -332,7 +332,7 @@ function registrationId(path, text) {
 /**
  * Table rule (x) (:581): a row marked (x) is an event of `kind` `other`, its `kind_name` the card map's
  * name for the row, made from the main-line commit the row names: `who`, `writer` and time that commit's,
- * as J1's commit line gives them; `source` the file at that commit; its Records the file and the commit;
+ * as J1's line for it gives them (the merge line where it is a merge); `source` the file at that commit; its Records the file and the commit;
  * the commit's own event rolls into it (eventreader.js); its state `unknown`, no line of these records
  * giving one (J2, AC5). Read here: "A spec is drafted" (:116), "A spec is frozen" (:120), "A fact is filed
  * in the library" (:148, rolled up, `rolls_into` null where no record names the step it serves) and "An
@@ -342,14 +342,35 @@ function tableRuleXEvents(p, idx, files, paths, make) {
   const out = [];
   const main = mainCommits(p, idx);
   const addedOnMain = (path) => main.find((c) => touchesPath(c, path, ['added', 'renamed', 'copied'])) || null;
-  const push = (row, kindName, path, c, extra = {}) => {
+  const mergePulls = new Map(list(p.pulls).filter((x) => x && x.merged_at && x.merge_commit_sha).map((x) => [x.merge_commit_sha, x]));
+  /**
+   * Who acted and when, as J1's line for that commit gives them: the commit line for a commit, the merge
+   * line for a merge (a commit with two parents, or a pull request's merge commit; events.js), where a
+   * merge commit's author is a GitHub who field, never `who` ("Who acted", :684): `Merged-By:`, else an
+   * agent author with an `Agent-Session:` trailer (reconstructed), else `not recorded`.
+   */
+  const actedBy = (c) => {
     const i = commitInfo(c);
+    const pr = mergePulls.get(c.sha);
+    const session = sessionOf(i.tr['Agent-Session']);
+    if (!(list(c.parents).length > 1 || pr)) {
+      return { who: i.name, writer: i.agent ? writerOfRole(i.agent) : NR, occurred_at: i.authorDate, recorded_at: i.committerDate, session };
+    }
+    const base = { occurred_at: first(pr && pr.merged_at, i.authorDate), recorded_at: first(i.committerDate, pr && pr.merged_at), session };
+    const mergedBy = i.tr['Merged-By'];
+    if (mergedBy) return { ...base, who: roleOf(mergedBy), writer: writerOfRole(mergedBy) };
+    if (i.agent) return { ...base, who: i.agent, writer: writerOfRole(i.agent), reconstructed: true, supported_by: [`https://github.com/${p.project}/commit/${c.sha}`] };
+    return { ...base, who: NR, writer: 'GitHub' };
+  };
+  const push = (row, kindName, path, c, extra = {}) => {
+    // `title` is the record's own heading, or `not recorded` (AC1, J1 :552), never the row's name, which is
+    // `kind_name`. A read holds each file only as main has it (tests/acceptance/S-018/README.md:31), which is
+    // the file at the event's commit where that commit is the file's last change; no other version is read.
     out.push(make({
       kind: 'other', sourceId: `${path}@${c.sha}#${row}`, kind_name: kindName,
-      source: `${path}@${c.sha}`, title: firstHeading(files[path]) || kindName,
+      source: `${path}@${c.sha}`, title: firstHeading(files[path]) || NR,
       state: 'unknown', word: stateWord('unknown'),
-      who: i.name, writer: i.agent ? writerOfRole(i.agent) : NR,
-      occurred_at: i.authorDate, recorded_at: i.committerDate, session: sessionOf(i.tr['Agent-Session']),
+      ...actedBy(c),
       links: [fileSource(p, path), `https://github.com/${p.project}/commit/${c.sha}`],
       ...extra,
     }));
@@ -657,7 +678,8 @@ function researchEvents(p, idx, files, paths, log, make, src) {
     const roleLine = log.find((l) => l.trigger === 'outcome' && l.record === path);
     // (xv): `who` the role the dispatch log's line names where the project keeps one, else not recorded.
     const who = roleLine ? roleLine.role : !keepsLog ? NR : rosterRole(p.project, part === 'source-check' ? 'source-checker' : part === 'memo' ? 'researcher' : '');
-    // :144 and :145 name the question's and the memo's rows; a source check's title is its verdict's row (:146, :147) or not recorded.
+    // A question or memo with no heading of its own is titled by the row the table names for it (:144,
+    // specs/S-020.md:630; :145, :631); a source check's title is its verdict's row (:146, :632; :147, :633) or not recorded.
     const titles = { question: 'A research question is filed', memo: 'A research memo comes back' };
     const base = {
       kind: 'research', who, writer: w.writer, occurred_at: w.occurred_at, recorded_at: w.recorded_at,

@@ -219,3 +219,42 @@ test('(xx)(e) S4: an answer record\'s cold reads are one rolled-up reconstructed
   assert.equal(cold[0].title, 'The Critic reads a card cold');
   assert.equal(events.filter((e) => String(e.source).includes('P-009-a.md@')).length, 1, 'the answer record keeps one event of its own');
 });
+
+// ---------- round 2: a merge on the main line (Reviewer's finding 1; "Who acted", specs/S-020.md:684) ----------
+
+test('table rule (x): where the main-line commit is the owner\'s merge with no trailer, `who` is never the owner\'s login, and the merge event rolls into the (x) event', () => {
+  const base = 'b'.repeat(40);
+  const work = commit('definer', '2026-11-12T10:00:00Z', { 'specs/S-040.md': 'added' });
+  work.parents = [{ sha: base }];
+  const merge = commit('shumpmaster', '2026-11-12T11:00:00Z', { 'specs/S-040.md': 'added' }, 'Merge pull request #7 from o/build/definer/s040');
+  merge.parents = [{ sha: base }, { sha: work.sha }];
+  const { events } = readTimeline({ now: '2026-12-07T00:00:00Z', projects: [{
+    project: REPO, main: merge.sha, files: { 'specs/S-040.md': '# Spec S-040 — x\n\nstatus: draft\n' }, commits: [merge, work],
+  }] });
+  const x = events.filter((e) => e.kind === 'other');
+  assert.equal(x.length, 1);
+  assert.equal(x[0].kind_name, 'A spec is drafted');
+  assert.equal(x[0].source, `specs/S-040.md@${merge.sha}`);
+  assert.notEqual(x[0].who, 'shumpmaster');
+  assert.equal(x[0].who, NR);
+  assert.equal(x[0].writer, 'GitHub');
+  assert.equal(x[0].title, 'Spec S-040 — x');
+  const m = events.find((e) => e.kind === 'merge' && e.source.endsWith(merge.sha));
+  assert.equal(m.who, x[0].who, 'the same who as the merge line');
+  assert.equal(m.rolls_into, x[0].id);
+});
+
+test('table rule (x): a merge naming `Merged-By:` gives that agent as `who`; a file with no heading of its own is titled `not recorded`', () => {
+  const base = 'c'.repeat(40);
+  const work = commit('source-checker', '2026-11-12T10:00:00Z', { 'library/facts/F-z-01.md': 'added' });
+  work.parents = [{ sha: base }];
+  const merge = commit('shumpmaster', '2026-11-12T11:00:00Z', { 'library/facts/F-z-01.md': 'added' }, 'Merge pull request #8\n\nMerged-By: orchestrator');
+  merge.parents = [{ sha: base }, { sha: work.sha }];
+  const { events } = readTimeline({ now: '2026-12-07T00:00:00Z', projects: [{
+    project: REPO, main: merge.sha, files: { 'library/facts/F-z-01.md': '---\nid: F-z-01\n---\n' }, commits: [merge, work],
+  }] });
+  const x = events.find((e) => e.kind === 'other');
+  assert.equal(x.who, 'orchestrator');
+  assert.equal(x.writer, 'the Orchestrator');
+  assert.equal(x.title, NR);
+});

@@ -48,11 +48,11 @@ function sprintsOf(p) {
 }
 
 /**
- * Table rule (x) (specs/S-020.md:581): "the commit's own event rolls into it". A commit whose files make
+ * Table rule (x) (specs/S-020.md:581): "the commit's own event rolls into it", a commit's or a merge's. A commit whose files make
  * several (x) events rolls into the first of them (by the order the reader made them, which is by path).
  */
 function rollCommitsIntoRowX(events) {
-  const commits = new Map(events.filter((e) => e.kind === 'commit').map((e) => [`${e.project} ${e.source}`, e]));
+  const commits = new Map(events.filter((e) => e.kind === 'commit' || e.kind === 'merge').map((e) => [`${e.project} ${e.source}`, e]));
   for (const x of events) {
     if (x.kind !== 'other') continue;
     for (const link of x.links) {

@@ -97,7 +97,7 @@ function readProjectSessions(p) {
       role: SESSION_ROLE,
       started_at: start.time || NR,
       ended_at: end ? (end.time || NR) : null,
-      doing: typeof start.doing === 'string' ? start.doing : NR,
+      doing: typeof start.doing === 'string' && start.doing.trim() ? start.doing : NR, // a blank `doing` is not recorded (AC1)
       name: NR, // the batch 1 record for S1, which does not exist yet (J17)
       projects: NR, // the batch 1 record for T32, which does not exist yet; the start event carries AC51's placement
       started_from: NR,

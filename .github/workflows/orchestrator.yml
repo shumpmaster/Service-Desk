@@ -43,7 +43,7 @@ jobs:
   # Environment); its only secret reference is that boolean. Model S-013 AC6: it reads the governance
   # runs on the default branch's tip (actions: read) and, unless the latest passed, holds: it applies
   # the owner's decisions and raises cards, but dispatches nothing, and the commit job runs no gate.
-  # Model S-017 AC1: the read first waits, up to 240 seconds, for the tip's governance run to finish; AC2:
+  # Model S-017 AC1: the read first waits, up to 420 seconds, for the tip's governance run to finish; AC2:
   # it reports the CI state and how many dispatches a hold kept back (held_work).
   # Model S-018 AC1: it runs only on a schedule (GitHub runs one only on the default branch) or on the
   # default branch, so a run on any other ref ends with every job skipped, not failed; the refusal
@@ -78,7 +78,7 @@ jobs:
       - name: Read the governance runs
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 governance/checks/orchestrator_git.py ci-runs --out "$RUNNER_TEMP/ci/runs.json" --wait-seconds 240
+        run: python3 governance/checks/orchestrator_git.py ci-runs --out "$RUNNER_TEMP/ci/runs.json" --wait-seconds 420
       - name: Decide (model S-012 step)
         id: decide
         env:

@@ -106,6 +106,8 @@ must_read = ["specs/{spec}.md", "reviews/{spec}/**", "reviews/{item}/**", "triag
              "intake/requests/{item}.toml", "research/{item}.md", "research/{item}-source-check.md"]
 may_read = ["docs/playbooks/**", "library/**", "tests/acceptance/**", "checks/**"]  # S-016 AC6
 must_not_see = ["docs/reports/**", "docs/briefs/**"]
+# S-044 AC2: the review records a third failure is traced from, named in the brief as feedback.
+include_feedback = ["reviews/{spec}/plan.md", "reviews/{spec}/_critic-checks.md", "reviews/{spec}/_reviewer-build.md", "reviews/{spec}/reviewer.md", "reviews/{spec}/checks.txt", "reviews/{spec}/_critic-confirm.md", "reviews/{item}/_critic-dor.md", "reviews/{item}/_critic-confirm.md", "research/{item}-source-check.md"]
 
 [roles.critic-gate]
 # S-024 AC7: the gate Critic reads the case and every record it may cite; a Critic's

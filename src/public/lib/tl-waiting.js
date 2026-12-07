@@ -16,7 +16,7 @@ import config from './config.js';
 import { buildModel, recordKind, parseRecord } from './model.js';
 import { flaggedWait, waitKey } from './waiting.js';
 import { parseCardPath, questionName, parseQuestion } from './records.js';
-import { specMilestones as specMs } from './j11.js';
+import { specMilestones as specMs, GATE_PHASE } from './j11.js';
 
 export const NR = 'not recorded';
 
@@ -214,8 +214,9 @@ export function entriesOfModel(repo, model, ctx = {}) {
       const kind = GATE_KINDS.includes(c.gate) ? 'gate' : 'card';
       const id = c.path.replace(/^queue\//, '').replace(/\.md$/, '');
       const notes = `decisions/${c.item}/${c.gate}-${c.n}-notes.md`;
-      // a gate waits from the main-line commit holding its card (AC40); a decision card from when S-009's rule shows it
-      const due = orNR(kind === 'gate' ? addedAt(history, c.path) : shownAt(c, f.raisedAt, history));
+      // a gate waits from the main-line commit holding its gate case (AC40); a decision card from when S-009's rule shows it
+      const gateCase = kind === 'gate' ? `docs/gates/${c.item}/${GATE_PHASE[c.gate]}-gate-${c.n}-case.md` : null;
+      const due = orNR(kind === 'gate' ? addedAt(history, gateCase) : shownAt(c, f.raisedAt, history));
       out.push({ id, project: repo, kind, name: GATE_NAMES[c.gate] || NR, title: (c.parsed && c.parsed.title) || f.title,
         due_at: due, changed_at: changedAt(due, history, [c.path, ...(has(notes) && kind === 'card' ? [notes] : [])], null),
         open_key: waitKey(repo, 'card', c.path), holds_up: holdsUpOf({ gate: c.gate, item: c.item }, c2) });

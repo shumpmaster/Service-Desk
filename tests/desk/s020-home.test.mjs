@@ -409,7 +409,7 @@ test('Reviewer 3: J4 fields come from the read or read "not recorded": no head-c
   assert.deepEqual(hr.map((e) => [e.id, e.due_at]), [['ci-hold-aaaaaaaaaaaa', NR], ['ci-hold-bbbbbbbbbbbb', NR]]);
 });
 
-test('Reviewer 3: a pull request holds up its Spec: trailer\'s milestones; a page entry reads a spec record\'s milestones; a gate is due at its card\'s commit', () => {
+test('Reviewer 3: a pull request holds up its Spec: trailer\'s milestones; a page entry reads a spec record\'s milestones; a gate is due at its gate case\'s commit (AC40)', () => {
   const spec = 'id: S-031\nmilestones: M6, M7\n\n## Intent\n';
   const prFlag = { kind: 'pr', title: 'A pull request', raisedAt: new Date(ago(60)), pr: { number: 9, body: 'Does a thing.\n\nSpec: S-031\n' } };
   const [pr] = entriesOfModel(SD, { flagged: [prFlag] }, { files: { 'specs/S-031-x.md': spec } });
@@ -424,7 +424,7 @@ test('Reviewer 3: a pull request holds up its Spec: trailer\'s milestones; a pag
   assert.equal(card.due_at, new Date(Date.parse(ago(48 * 60)) + 86400000).toISOString().replace('.000Z', 'Z'), 'no word: its card entry plus a day');
   const gate = { ...stopFlag, card: { ...stopFlag.card, path: 'queue/P-005-dor-3.md', gate: 'dor', n: 3 } };
   assert.equal(entriesOfModel(SD, { flagged: [gate] }, {})[0].due_at, NR, 'a gate whose card commit is not in the read');
-  const h = new Map([['queue/P-005-dor-3.md', { oldest: ago(70), newest: ago(70) }]]);
+  const h = new Map([['docs/gates/P-005/design-gate-3-case.md', { oldest: ago(70), newest: ago(70) }]]);
   assert.deepEqual([entriesOfModel(SD, { flagged: [gate] }, { history: h })[0].due_at], [ago(70)]);
 });
 

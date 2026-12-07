@@ -63,18 +63,44 @@ export function freshOpen() {
   }
 }
 
-const isoOf = (t) => (t == null || !Number.isFinite(t) ? null : new Date(t).toISOString());
+const isoOf = (t) => {
+  const v = t instanceof Date ? t.getTime() : t;
+  return v == null || !Number.isFinite(v) ? null : new Date(v).toISOString();
+};
+
+/** Each run's attempt, as the page's run list gives it (J4's `deploy:<run id>/<run attempt>`). */
+function runsOf(pages) {
+  const out = [];
+  for (const raw of Array.isArray(pages) ? pages : []) {
+    try {
+      const v = JSON.parse(raw);
+      for (const r of (v && Array.isArray(v.workflow_runs) ? v.workflow_runs : [])) if (r && Number.isInteger(r.id)) out.push({ id: r.id, run_attempt: r.run_attempt });
+    } catch {
+      // a page that can't be parsed gives no attempts; its runs' ids read "not recorded" attempts
+    }
+  }
+  return out;
+}
+
+// The waiting entries of each project's last good read, per desk: a read that fails keeps them, as last read (AC16:
+// "a failed read never empties the waiting list"), and a project the page could not draw keeps them too.
+const lastGood = new WeakMap();
 
 /**
  * What the timeline needs of the desk's reads, at `nowMs`: { projects (the desk's own names, resolvePlace's), home
- * (tl-home.js homeModel's input) }. `built` is the page's per-project drawing (each { project, model, snap }), `desk` the
- * desk (its read states, and the portfolio as last read). A project read successfully in this opening has its time; a
- * project whose last read failed is marked so (AC16); one not read yet is being read (AC14).
+ * (tl-home.js homeModel's input) }. `built` is the page's per-project drawing (each { project, model, snap }, or
+ * { project, error } where its drawing failed), `desk` the desk (its read states, its opening, and the portfolio as last
+ * read). A project read successfully in this opening has its time; one whose reads fail has the time they began to fail
+ * (the scheduler's `failure.since`, AC16); one not read yet is being read (AC14); one the page could not draw is
+ * "Can't show this project" and keeps its last good read's entries.
  */
 export function deskWorld(built, desk, nowMs) {
   const projects = [];
   const waiting = [];
   const stateOf = (name) => (desk && desk.states && desk.states.get ? desk.states.get(name) : null);
+  let kept = desk && typeof desk === 'object' ? lastGood.get(desk) : null;
+  if (!kept && desk && typeof desk === 'object') lastGood.set(desk, (kept = new Map()));
+  kept = kept || new Map();
   for (const b of built || []) {
     const repo = b.project.repo;
     const st = stateOf(b.project.name) || {};
@@ -85,23 +111,42 @@ export function deskWorld(built, desk, nowMs) {
     const paths = [...tree.keys()];
     const statusOf = (path) => { const r = records.get(path); return r && r.ok ? r.fields : null; };
     const decisionOf = (path) => { const r = records.get(path); return r && typeof r.verdict === 'string' ? r.verdict : null; };
+    const failing = Boolean(st.failure);
+    const cantShow = Boolean(b.error) || !b.model;
     projects.push({ project: repo, url: `https://github.com/${repo}`,
-      read: { ok: isoOf(st.lastSuccessAt), failed: st.failure ? isoOf(nowMs) : null },
+      read: { ok: isoOf(st.lastSuccessAt), failed: failing ? isoOf(st.failure.since) : null, failing },
+      cantShow: cantShow && (st.lastSuccessAt != null || failing),
       events: [], newest: Number.isFinite(Date.parse(snap.headAt)) ? Date.parse(snap.headAt) : null,
-      phase: b.project.model === 'v3' ? phaseOf(paths, statusOf, decisionOf) : null });
-    if (st.lastSuccessAt == null && !st.failure) continue;
-    const ctx = { records, history, headAt: Number.isFinite(Date.parse(snap.headAt)) ? new Date(snap.headAt).toISOString() : null };
-    waiting.push(...entriesOfModel(repo, b.model, { ...ctx, deploys: true }), ...questionEntries(repo, paths, ctx));
+      phase: b.project.model === 'v3' && !cantShow ? phaseOf(paths, statusOf, decisionOf) : null });
+    if (st.lastSuccessAt == null && !failing) continue;
+    if (failing || cantShow) {
+      const k = kept.get(repo);
+      if (k) waiting.push(...k.entries);
+      continue;
+    }
+    const ctx = { records, history, tree, runs: runsOf(snap.checkPages) };
+    const entries = [...entriesOfModel(repo, b.model, { ...ctx, deploys: true }), ...questionEntries(repo, paths, ctx)];
+    kept.set(repo, { entries, at: st.lastSuccessAt });
+    waiting.push(...entries);
   }
   const pf = desk && typeof desk.portfolio === 'function' ? desk.portfolio() : null;
   if (pf && pf.repo) {
+    const pfFailing = Boolean(pf.failure && pf.failure.reason !== 'pending');
     projects.push({ project: pf.repo, url: `https://github.com/${pf.repo}`,
-      read: { ok: isoOf(pf.lastSuccessAt), failed: pf.failure && pf.failure.reason !== 'pending' ? isoOf(nowMs) : null },
+      read: { ok: isoOf(pf.lastSuccessAt), failed: pfFailing ? isoOf(pf.failure.since) : null, failing: pfFailing },
       events: [], newest: Number.isFinite(Date.parse(pf.headAt)) ? Date.parse(pf.headAt) : null, phase: null });
     const paths = pf.tree instanceof Map ? [...pf.tree.keys()] : Array.isArray(pf.tree) ? pf.tree.map((x) => (x && x.path) || x) : [];
-    if (pf.lastSuccessAt != null) waiting.push(...portfolioEntries(pf.repo, paths, {}), ...questionEntries(pf.repo, paths, {}));
+    if (pfFailing) {
+      const k = kept.get(pf.repo);
+      if (k) waiting.push(...k.entries);
+    } else if (pf.lastSuccessAt != null) {
+      const entries = [...portfolioEntries(pf.repo, paths, {}), ...questionEntries(pf.repo, paths, {})];
+      kept.set(pf.repo, { entries, at: pf.lastSuccessAt });
+      waiting.push(...entries);
+    }
   }
-  return { projects: projects.map((p) => p.project), home: { now: isoOf(nowMs), projects, waiting: ranked(waiting), feed: null } };
+  return { projects: projects.map((p) => p.project),
+    home: { now: isoOf(nowMs), openedAt: isoOf(desk && desk.openedAt), projects, waiting: ranked(waiting), feed: null } };
 }
 
 /** Whether the page shows a timeline place for this address. */

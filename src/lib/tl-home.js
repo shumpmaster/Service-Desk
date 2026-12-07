@@ -40,6 +40,9 @@ export const HOME_WORDS = {
   answer: 'Answer',
   cantUndo: 'Can’t be undone',
   unknown: 'Unknown while the desk can’t read it',
+  cantShow: 'Can’t show this project',
+  unknownShow: 'Unknown while the desk can’t show it',
+  badgeUnknown: 'Needs you, not known yet',
   noPhases: 'No phases yet',
   ageUnknown: 'age unknown',
 };
@@ -98,11 +101,16 @@ export function agoWords(t, now) {
 }
 
 // ---------- the read states (AC14, AC16) ----------
-/** A project's read: `checking` (no good read yet since the desk opened), `cant` (its last read failed) or `ok`. */
-export function readStateOf(read) {
+/**
+ * A project's read: `checking` (no good read yet since the desk opened), `cant` (its reads are failing: `failing`, or a
+ * failure later than its last good read) or `ok`; `error` when the desk read it but could not draw it ("Can't show this
+ * project", `cantShow`), which is never quiet.
+ */
+export function readStateOf(read, cantShow = false) {
   const ok = read ? ms(read.ok) : NaN;
   const failed = read ? ms(read.failed) : NaN;
-  if (Number.isFinite(failed) && (!Number.isFinite(ok) || failed > ok)) return 'cant';
+  if ((read && read.failing === true) || (Number.isFinite(failed) && (!Number.isFinite(ok) || failed > ok))) return 'cant';
+  if (cantShow) return 'error';
   if (!Number.isFinite(ok)) return 'checking';
   return 'ok';
 }
@@ -113,13 +121,16 @@ export function readStateOf(read) {
  * than 4 minutes (AC14); `stopped` once the outside check hands the feed as stopped (J7, AC15); `noCheck` while no
  * outside check is approved (J7's `unknown`, or none handed: AC15's fallback).
  */
-export function deskStatus({ now, projects, feed }) {
+export function deskStatus({ now, projects, feed, openedAt = null }) {
   const oks = list(projects).map((p) => ms(p.read && p.read.ok)).filter(Number.isFinite);
   const newestOk = oks.length ? Math.max(...oks) : null;
   const asOf = oks.length ? Math.min(...oks) : null;
   const nowMs = ms(now);
-  const late = newestOk != null && Number.isFinite(nowMs) && nowMs - newestOk > LATE_AFTER_MS
-    ? { minutes: Math.floor((nowMs - newestOk) / 60_000), at: newestOk } : null;
+  // no project read successfully for more than 4 minutes: since the newest good read, or, with none in this opening,
+  // since the desk opened (AC14)
+  const from = newestOk != null ? newestOk : Number.isFinite(ms(openedAt)) ? ms(openedAt) : null;
+  const late = from != null && Number.isFinite(nowMs) && nowMs - from > LATE_AFTER_MS
+    ? { minutes: Math.floor((nowMs - from) / 60_000), at: newestOk } : null;
   const f = feed && typeof feed === 'object' ? feed : null;
   const stopped = f && f.state === 'stopped' && Number.isFinite(ms(f.since)) && Number.isFinite(nowMs)
     ? { since: ms(f.since), minutes: Math.floor((nowMs - ms(f.since)) / 60_000) } : null;
@@ -135,10 +146,14 @@ export function bannerNodes(status, tz = TZ) {
       n('b', {}, `Stopped since ${clockWords(status.stopped.since, status.now, tz)}.`), ' ',
       n('span', {}, `The outside check has not heard from the desk for ${plural(status.stopped.minutes, 'minute', 'minutes')}. Nothing here is new, and waiting items may already be done.`)));
   }
-  if (status.late) {
+  if (status.late && status.late.at != null) {
     out.push(n('div', { class: 'tl-banner late', role: 'status', 'data-k': 'tl-late' },
       n('b', {}, `Late: the last read was ${plural(status.late.minutes, 'minute', 'minutes')} ago.`), ' ',
       n('span', {}, `The desk reads every ${READ_EVERY_MIN} minutes, so this is from ${clockWords(status.late.at, status.now, tz)} and may have changed.`)));
+  } else if (status.late) {
+    out.push(n('div', { class: 'tl-banner late', role: 'status', 'data-k': 'tl-late' },
+      n('b', {}, `Late: no read has worked in the ${plural(status.late.minutes, 'minute', 'minutes')} since the desk opened.`), ' ',
+      n('span', {}, `The desk reads every ${READ_EVERY_MIN} minutes, so nothing here is known yet.`)));
   }
   return out;
 }
@@ -219,7 +234,7 @@ export function homeModel(input) {
   const tz = input.tz || TZ;
   const status = deskStatus(input);
   const projects = list(input.projects).map((p) => {
-    const state = readStateOf(p.read);
+    const state = readStateOf(p.read, p.cantShow === true);
     const events = state === 'checking' ? [] : list(p.events).filter((e) => e && e.project === p.project);
     return { project: p.project, name: repoName(p.project), state, ok: p.read ? p.read.ok : null, failed: p.read ? p.read.failed : null,
       events, newest: newestOf(events) ?? (state !== 'checking' && Number.isFinite(p.newest) ? p.newest : null),
@@ -231,7 +246,7 @@ export function homeModel(input) {
     return p && p.state !== 'checking';
   }).map((e) => {
     const p = byRepo.get(e.project);
-    return { ...e, as_of: p.state === 'cant' ? (p.ok || null) : null, holds: holdsUpWords(e.holds_up) };
+    return { ...e, as_of: p.state === 'cant' || p.state === 'error' ? (p.ok || null) : null, holds: holdsUpWords(e.holds_up) };
   }).sort((a, b) => (a.rank || 0) - (b.rank || 0));
   for (const p of projects) {
     p.waiting = rows.filter((r) => r.project === p.project);
@@ -240,8 +255,8 @@ export function homeModel(input) {
   }
   const read = projects.filter((p) => p.state === 'ok');
   const checking = projects.filter((p) => p.state === 'checking');
-  const cant = projects.filter((p) => p.state === 'cant');
-  const waitingProjects = projects.filter((p) => p.waiting.length && p.state !== 'cant')
+  const cant = projects.filter((p) => p.state === 'cant' || p.state === 'error');
+  const waitingProjects = projects.filter((p) => p.waiting.length && p.state === 'ok')
     .sort((a, b) => (a.waitSince ?? Infinity) - (b.waitSince ?? Infinity));
   const quiet = read.filter((p) => !p.waiting.length);
   const calm = rows.length === 0 && checking.length === 0 && cant.length === 0 && projects.length > 0;
@@ -254,14 +269,21 @@ export function sentenceParts(m) {
   if (!m.count) return null;
   const lead = plural(m.count, 'thing needs you', 'things need you');
   const rest = [`, in ${plural(m.inProjects, 'project', 'projects')}. Start at the top.`];
-  for (const p of m.cant) rest.push(` ${p.name} can’t be read right now, so it may hold more.`);
+  for (const p of m.cant) rest.push(` ${cantSentence(p)}`);
   return { lead, rest: rest.join('') };
 }
 
-/** The tab bar's count (the Needs-you badge, AC18, AC54): { count, label }. */
+const cantSentence = (p) => (p.state === 'error' ? `${p.name} can’t be shown right now, so it may hold more.` : `${p.name} can’t be read right now, so it may hold more.`);
+
+/**
+ * The tab bar's count (the Needs-you badge, AC18, AC54): { count, label }. No badge with nothing known to wait; its label
+ * says "nothing waiting" only with every project read and quiet, and "not known yet" while a project is being read, can't
+ * be read or can't be shown (the design draws no badge for an unknown).
+ */
 export function badgeOf(m) {
   if (m.count) return { count: m.count, label: `Needs you, ${m.count} waiting` };
   if (m.calm) return { count: 0, label: 'Needs you, nothing waiting' };
+  if (m.checking.length || m.cant.length) return { count: 0, label: HOME_WORDS.badgeUnknown };
   return { count: 0, label: 'Needs you' };
 }
 
@@ -350,12 +372,20 @@ function stripNode(p, m) {
   if (p.waitSince != null) {
     const a = x(Math.max(from, p.waitSince));
     parts.push(n('line', { class: 'w', x1: a.toFixed(1), x2: String(W - 8), y1: '14', y2: '14' }));
-    parts.push(n('text', { class: 'wt', x: ((a + W - 8) / 2).toFixed(1), y: '4', 'text-anchor': 'middle' }, `waiting ${spanWords(nowMs - p.waitSince)}`));
+    const txt = `waiting ${spanWords(nowMs - p.waitSince)}`;
+    // centred on the stretch where it clears the axis words, else ending 30 before now (v56's rule)
+    const w = txt.length * 5.9;
+    const mid = (a + W - 8) / 2;
+    const fits = mid - w / 2 >= 48 && mid + w / 2 <= W - 8 - 30;
+    parts.push(n('text', { class: 'wt', x: (fits ? mid : W - 8 - 30).toFixed(1), y: '4', 'text-anchor': fits ? 'middle' : 'end' }, txt));
   }
   parts.push(...dots, n('circle', { class: 'now', cx: String(W - 8), cy: '14', r: '3' }),
     n('text', { class: 'ax', x: '4', y: '4' }, clockWords(from, m.now, m.tz).replace(/, .*$/, '')),
     n('text', { class: 'ax', x: String(W - 8), y: '4', 'text-anchor': 'end' }, 'now'));
-  return n('span', { class: 'tl-strip', 'aria-hidden': 'true' }, n('svg', { viewBox: `0 0 ${W} 20`, width: String(W), height: '20' }, parts));
+  const label = p.waitSince != null
+    ? { role: 'img', 'aria-label': `From ${clockWords(from, m.now, m.tz).replace(/, .*$/, '')} to now; waiting ${spanWords(nowMs - p.waitSince)} since ${clockWords(p.waitSince, m.now, m.tz)}` }
+    : { 'aria-hidden': 'true' };
+  return n('span', { class: 'tl-strip', ...label }, n('svg', { 'aria-hidden': 'true', viewBox: `0 0 ${W} 20`, width: String(W), height: '20' }, parts));
 }
 
 /** A project's row (WaitGroup's head, or a quiet row): name, its waiting count, the age of its newest record, PhaseSeries, its strip. */
@@ -371,14 +401,23 @@ function projectRowNode(p, m, quiet) {
     icon('chev', 'rc'));
 }
 
-/** ProjectStates' can't-read line of its own on home (AC16): the bad dot, "Can't read since <time>", what that means, Try again and Open on GitHub. */
+/**
+ * ProjectStates' can't-read line of its own on home (AC16): the bad dot, "Can't read since <time>" (its last good read,
+ * or, with none in this opening, when its reads began to fail), what that means, Try again and Open on GitHub; the whole
+ * head row opens the project. A project the desk read but could not draw: "Can't show this project", the same way.
+ */
 function cantNode(p, m) {
-  const since = clockWords(p.ok || p.failed, m.now, m.tz);
-  return n('section', { class: 'tl-npcant home', 'aria-label': `${p.name}: can’t read`, 'data-k': `tl-cant-${p.project}` },
-    n('div', { class: 'hr' }, n('a', { href: projectHref(p.project) }, n('b', {}, p.name)),
-      n('span', { class: 'l' }, n('i', { class: 'd', 'aria-hidden': 'true' }), `Can’t read since ${since}`)),
-    n('p', { class: 's' }, p.ok ? `So nothing from ${p.name} after ${since} shows, even something that waits on you. What waits on you there: ${HOME_WORDS.unknown}.`
-      : `So nothing from ${p.name} shows yet, even something that waits on you. What waits on you there: ${HOME_WORDS.unknown}.`),
+  const shown = p.state === 'error';
+  const at = p.ok || p.failed;
+  const since = at ? clockWords(at, m.now, m.tz) : null;
+  const label = shown ? HOME_WORDS.cantShow : since ? `Can’t read since ${since}` : 'Can’t read';
+  const words = shown ? `What waits on you there: ${HOME_WORDS.unknownShow}.`
+    : p.ok ? `So nothing from ${p.name} after ${since} shows, even something that waits on you. What waits on you there: ${HOME_WORDS.unknown}.`
+      : `So nothing from ${p.name} shows yet, even something that waits on you. What waits on you there: ${HOME_WORDS.unknown}.`;
+  return n('section', { class: 'tl-npcant home', 'aria-label': `${p.name}: ${shown ? 'can’t show' : 'can’t read'}`, 'data-k': `tl-cant-${p.project}` },
+    n('a', { class: 'hr', href: projectHref(p.project) }, n('b', {}, p.name),
+      n('span', { class: 'l' }, n('i', { class: 'd', 'aria-hidden': 'true' }), label)),
+    n('p', { class: 's' }, words),
     n('div', { class: 'tl-npacts' },
       n('button', { type: 'button', class: 'tl-npbtn main', 'data-k': `tl-again-${p.project}`, 'data-again': p.project }, icon('again'), HOME_WORDS.tryAgain),
       n('a', { class: 'tl-npbtn', href: p.url, target: '_blank', rel: 'noopener' }, icon('ext'), HOME_WORDS.github)));
@@ -399,7 +438,7 @@ function quietNode(m) {
   const checking = m.checking.map((p) => n('span', { class: 'tl-checking', 'data-k': `tl-checking-${p.project}` }, n('i', { class: 'd', 'aria-hidden': 'true' }), `Checking ${p.name}…`));
   if (!names.length) return checking.length ? n('div', { class: 'tl-npquiet' }, checking) : null;
   return n('details', { class: 'tl-quiet', 'data-k': 'tl-quiet' },
-    n('summary', { class: 'tl-npquiet' }, n('b', {}, `Nothing waits on you in ${names.join(', ')}.`), checking),
+    n('summary', { class: 'tl-npquiet' }, n('b', {}, `Nothing waits on you in ${names.join(', ')}`), checking),
     n('div', { class: 'tl-quiet-list' }, m.quiet.map((p) => projectRowNode(p, m, true))));
 }
 
@@ -413,7 +452,7 @@ export function homeNode(m, banners = []) {
     body.push(n('h2', { class: 'tl-prl-h' }, HOME_WORDS.heading, n('small', {}, String(m.count))));
     body.push(n('ol', { class: 'tl-prl', 'data-k': 'tl-priority' }, m.rows.map((e, i) => rowNode(e, i, m))));
   } else if (m.cant.length) {
-    body.push(n('p', { class: 'tl-prl-sum', 'data-k': 'tl-sentence' }, m.cant.map((p) => `${p.name} can’t be read right now, so it may hold more.`).join(' ')));
+    body.push(n('p', { class: 'tl-prl-sum', 'data-k': 'tl-sentence' }, m.cant.map(cantSentence).join(' ')));
   }
   body.push(m.cant.map((p) => cantNode(p, m)));
   body.push(n('h2', { class: 'tl-prl-h' }, HOME_WORDS.projects));

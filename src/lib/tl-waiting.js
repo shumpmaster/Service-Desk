@@ -6,15 +6,17 @@
 // lists today: the read model's waiting items (src/lib/model.js buildModel's `flagged`, S-009's one rule for decision
 // cards, gate and pull-request cards as the desk lists them, the hold, merge and missing cards), with owner questions
 // taken by J4's question rule instead of the read model's (the rule's path tests, below), and the portfolio's queue/
-// cards listed while their file is in queue/. What is not built of J4 here is named in the brief's return (M8's
-// piece): AC59's handovers (no batch 1 record exists yet, so J4 has none today), `changed_at`'s pull-request spell,
-// the merge card's leaving on a tip merged by hand (it needs GitHub's compare, which a read hands in as `compare`
-// only on the page), and the alert route's filter (J5's, not home's).
+// cards listed while their file is in queue/. Every field is read from a record the read holds, or reads "not recorded"
+// (AC1): a due time with no adding commit, pull request or deployment in the read is never filled from another moment.
+// Not built of J4 here (M8's piece): AC59's handovers, the merge card's leaving on a tip merged by hand (it needs
+// GitHub's compare, which a read hands in as `compare` only on the page), the alert route's filter (J5's), and the
+// `views` of AC20.
 
 import config from './config.js';
 import { buildModel, recordKind, parseRecord } from './model.js';
 import { flaggedWait, waitKey } from './waiting.js';
 import { parseCardPath, questionName, parseQuestion } from './records.js';
+import { specMilestones as specMs } from './j11.js';
 
 export const NR = 'not recorded';
 
@@ -43,19 +45,36 @@ export function projectConfigOf(repo) {
   return { name: repoName(repo), repo, defaultBranch: (portfolio && config.portfolio.defaultBranch) || 'main', model: 'v3', portfolio };
 }
 
-/** Each file's first and last commit in the read (J1's commits), as the read model's `history` holds them. */
+/**
+ * Each file's commits among the read's (J1's commits): `added` the committer time of the commit that added it, when the
+ * read holds that commit, else null; `touches` every committer time of a commit that touched it, oldest first; `oldest`
+ * the adding time again (the read model's own field: null leaves the model unsure, as it is while the page reads a
+ * file's history); `newest` the latest touch. `pr` the pull request number the adding commit names, if it names one.
+ */
 function historyOf(p) {
   const h = new Map();
+  const at = (c) => c && c.commit && c.commit.committer && c.commit.committer.date;
   for (const c of list(p.commits)) {
-    const at = c && c.commit && c.commit.committer && c.commit.committer.date;
-    if (!Number.isFinite(ms(at))) continue;
+    const t = at(c);
+    if (!Number.isFinite(ms(t))) continue;
     for (const f of list(c.files)) {
       if (!f || typeof f.filename !== 'string') continue;
-      const cur = h.get(f.filename) || { oldest: at, newest: at };
-      if (ms(at) < ms(cur.oldest)) cur.oldest = at;
-      if (ms(at) > ms(cur.newest)) cur.newest = at;
+      const cur = h.get(f.filename) || { oldest: null, newest: null, added: null, touches: [], pr: null };
+      cur.touches.push(t);
+      if (!cur.newest || ms(t) > ms(cur.newest)) cur.newest = t;
+      if (f.status === 'added' || (f.status === 'renamed' && f.previous_filename !== f.filename)) {
+        if (!cur.added || ms(t) < ms(cur.added)) {
+          cur.added = t;
+          const m = /\(#(\d+)\)\s*$/m.exec(String((c.commit && c.commit.message) || '').split('\n')[0]) || /^Merge pull request #(\d+)/.exec(String((c.commit && c.commit.message) || ''));
+          cur.pr = m ? Number(m[1]) : null;
+        }
+      }
       h.set(f.filename, cur);
     }
+  }
+  for (const v of h.values()) {
+    v.touches.sort((a, b) => ms(a) - ms(b));
+    v.oldest = v.added;
   }
   return h;
 }
@@ -76,16 +95,17 @@ export function modelInputOf(p, now) {
       // a record that can't be parsed is left unread, as the page leaves it
     }
   }
+  const history = historyOf(p);
+  // The newest hold card is known only when the read holds every hold card's adding commit; otherwise the read model's
+  // own rule for a newest it cannot tell applies (each hold card flagged), so none is chosen by a guess.
+  const holds = [...tree.keys()].filter((x) => /^queue\/ci-hold-[0-9a-f]{12}\.md$/.test(x));
+  if (holds.length > 1 && holds.some((x) => !(history.get(x) && history.get(x).added))) for (const x of holds) history.delete(x);
   const pulls = list(p.pulls).filter((x) => x && (x.state === undefined || x.state === 'open'));
   const runs = list(p.runs).filter((r) => r && (!p.main || !r.head_sha || r.head_sha === p.main));
-  const history = historyOf(p);
-  // A hold card whose adding commit is not among the read's commits was added before every commit read, so it is older
-  // than any hold card the read saw added (the model's newestHold otherwise leaves the newest undecided).
-  const holds = [...tree.keys()].filter((x) => /^queue\/ci-hold-[0-9a-f]{12}\.md$/.test(x));
-  if (holds.some((x) => history.has(x))) for (const x of holds) if (!history.has(x)) history.set(x, { oldest: '1970-01-01T00:00:00Z', newest: '1970-01-01T00:00:00Z', beforeRead: true });
   return { project, config, tree, records, history, pullPages: [JSON.stringify(pulls)],
     checkPages: list(p.runs).length ? [JSON.stringify({ workflow_runs: runs })] : null, checksState: 'ok', now: new Date(now) };
 }
+
 
 /** J4's question rule (specs/S-020.md:708): the open owner questions of a project's main branch, by path tests alone. */
 export function openQuestionNames(paths) {
@@ -110,144 +130,215 @@ export function openQuestionNames(paths) {
   return out;
 }
 
-/** The milestones of a spec's `milestones:` line, from the files read, or null. */
-function specMilestones(files, spec) {
-  if (!spec) return null;
-  const path = Object.keys(files).find((x) => x === `specs/${spec}.md` || x.startsWith(`specs/${spec}-`));
-  const m = path ? /^milestones:\s*(.+)$/m.exec(files[path]) : null;
-  if (!m) return null;
-  const ids = m[1].split(/[,\s]+/).map((x) => x.trim()).filter((x) => /^M[0-9A-Z]+$/.test(x));
-  return ids.length ? ids : null;
+/** The path of a spec's file among the paths read, or null. */
+const specPathOf = (paths, spec) => (spec ? [...paths].find((x) => x === `specs/${spec}.md` || x.startsWith(`specs/${spec}-`)) || null : null);
+
+/** The milestones of a spec's `milestones:` line, from its text when read, else from its parsed record (the page's). */
+function specIds(spec, { files = {}, records = new Map() }) {
+  const path = specPathOf([...Object.keys(files), ...records.keys()], spec);
+  if (!path) return null;
+  const got = typeof files[path] === 'string' ? specMs(files[path]) : records.get(path) && records.get(path).milestones;
+  return got && got.state === 'ok' && got.ids.length ? got.ids : null;
 }
 
 /** What a step holds up (J4 `holds_up`): a gate its phase; a step of an item the milestones of that item's spec; else not recorded. */
-function holdsUpOf({ gate, item }, files, records) {
+function holdsUpOf({ gate, item, spec = null }, ctx) {
   if (gate && GATE_HOLDS[gate]) return { phase: GATE_HOLDS[gate], milestones: [] };
-  if (!item) return NR;
-  const st = records.get(`status/${item}.toml`);
-  const spec = st && st.ok && st.fields ? st.fields.spec : null;
-  const ids = specMilestones(files, spec);
+  let named = spec;
+  if (!named && item) {
+    const st = ctx.records.get(`status/${item}.toml`);
+    named = st && st.ok && st.fields ? st.fields.spec : null;
+  }
+  const ids = named ? specIds(named, ctx) : null;
   return ids ? { phase: null, milestones: ids } : NR;
 }
 
 const DAY_MS = 24 * 3600 * 1000;
+const hOf = (history, path) => (path && history.get(path)) || null;
+/** When the read shows a file reached main: its adding commit's time (J1's read), or its path history's first (the page's). */
+function addedAt(history, path) {
+  const h = hOf(history, path);
+  if (!h) return null;
+  if ('added' in h) return h.added || null;
+  return typeof h.oldest === 'string' ? h.oldest : iso(h.oldest);
+}
+const newestOf = (h) => (h ? (typeof h.newest === 'string' ? h.newest : iso(h.newest)) : null);
+
 /**
- * When S-009's rule shows a card: a gate card at its `card` entry; a decision card at the first of its `card` entry plus
- * 24 hours and the commit that brought notes with a recommended word to main (that commit's time when the read holds it;
- * when it does not, the `card` entry's time, the earliest the notes could have shown it). Null when no entry is recorded.
+ * When S-009's rule first shows a decision card (AC40): the earlier of its `card` entry plus 24 hours and its notes with
+ * a recommended word reaching main. The notes' moment is known only when the read holds the notes file's adding commit
+ * and no later commit touched it (its words now are its words then). Null (not recorded) when a moment is not in the read.
  */
 function shownAt(c, raisedAt, history) {
   const raised = raisedAt instanceof Date && !Number.isNaN(raisedAt.getTime()) ? raisedAt.getTime() : null;
   if (raised == null) return null;
-  if (GATE_KINDS.includes(c.gate)) return iso(new Date(raised));
   const word = c.cos && c.cos.word;
   if (!word) return iso(new Date(raised + DAY_MS));
-  const h = history.get(`decisions/${c.item}/${c.gate}-${c.n}-notes.md`);
-  const notesAt = h && !h.beforeRead ? ms(h.newest) : NaN;
-  if (!Number.isFinite(notesAt)) return iso(new Date(raised));
-  return iso(new Date(Math.min(raised + DAY_MS, Math.max(raised, notesAt))));
+  const h = hOf(history, `decisions/${c.item}/${c.gate}-${c.n}-notes.md`);
+  const added = addedAt(history, `decisions/${c.item}/${c.gate}-${c.n}-notes.md`);
+  if (!added || !h || ms(newestOf(h)) !== ms(added)) return null;
+  return iso(new Date(Math.min(raised + DAY_MS, ms(added))));
 }
 
+/**
+ * `changed_at`: the latest record that changed the entry (its file, and a decision card's notes, which carry S-009's
+ * flags), read from each file's latest commit; the due time when none is later. Not recorded when the due time is not,
+ * or when the read holds no commit history for a file the entry is made from.
+ */
+function changedAt(due, history, paths, tree) {
+  if (!due || due === NR) return NR;
+  let at = ms(due);
+  for (const path of paths) {
+    if (tree && !tree.has(path)) continue;
+    const n = newestOf(hOf(history, path));
+    if (!n) return NR;
+    if (ms(n) > at) at = ms(n);
+  }
+  return iso(new Date(at));
+}
+const orNR = (v) => v || NR;
+
 /** A read model's waiting items as J4 entries, for one project (questions left to J4's question rule). */
-export function entriesOfModel(repo, model, { files = {}, records = new Map(), history = new Map(), deploys = false, headAt = null } = {}) {
+export function entriesOfModel(repo, model, ctx = {}) {
+  const { history = new Map(), deploys = false, runs = [], tree = null } = ctx;
+  const c2 = { files: ctx.files || {}, records: ctx.records || new Map() };
   const out = [];
-  const firstAt = (path) => {
-    const h = path && history.get(path);
-    return h && h.oldest && !h.beforeRead ? h.oldest : headAt || NR;
-  };
+  const has = (path) => !tree || tree.has(path);
   for (const f of (model && model.flagged) || []) {
-    // Questions are J4's question rule's (questionEntries); deploys are every run awaiting review (deployEntries).
-    // On the page, where J1's runs are not at hand, `deploys` takes the read model's own (its run's attempt not read: 1).
+    // Questions are J4's question rule's (questionEntries); deploys from J1's runs are deployEntries'. On the page the
+    // read model's own deploys are taken, with each run's attempt as the page's run list gives it.
     if (f.kind === 'question' || f.kind === 'pr-recording' || (f.kind === 'deploy' && !deploys)) continue;
     const w = flaggedWait(repo, f);
     if (f.kind === 'card') {
       const c = f.card;
       const kind = GATE_KINDS.includes(c.gate) ? 'gate' : 'card';
       const id = c.path.replace(/^queue\//, '').replace(/\.md$/, '');
-      const due = shownAt(c, f.raisedAt, history) || firstAt(c.path);
-      out.push({ id, project: repo, kind, name: GATE_NAMES[c.gate] || c.gate, title: (c.parsed && c.parsed.title) || f.title,
-        due_at: due, changed_at: due, open_key: waitKey(repo, 'card', c.path), holds_up: holdsUpOf({ gate: c.gate, item: c.item }, files, records) });
+      const notes = `decisions/${c.item}/${c.gate}-${c.n}-notes.md`;
+      // a gate waits from the main-line commit holding its card (AC40); a decision card from when S-009's rule shows it
+      const due = orNR(kind === 'gate' ? addedAt(history, c.path) : shownAt(c, f.raisedAt, history));
+      out.push({ id, project: repo, kind, name: GATE_NAMES[c.gate] || NR, title: (c.parsed && c.parsed.title) || f.title,
+        due_at: due, changed_at: changedAt(due, history, [c.path, ...(has(notes) && kind === 'card' ? [notes] : [])], null),
+        open_key: waitKey(repo, 'card', c.path), holds_up: holdsUpOf({ gate: c.gate, item: c.item }, c2) });
     } else if (f.kind === 'hold') {
       const id = f.hold.path.replace(/^queue\//, '').replace(/\.md$/, '');
-      const due = firstAt(f.hold.path);
-      out.push({ id, project: repo, kind: 'hold', name: 'Hold card', title: f.title, due_at: due, changed_at: due,
+      const due = orNR(addedAt(history, f.hold.path));
+      out.push({ id, project: repo, kind: 'hold', name: 'Hold card', title: f.title, due_at: due, changed_at: changedAt(due, history, [f.hold.path]),
         open_key: w ? w.key : waitKey(repo, 'hold', f.hold.path), holds_up: NR });
     } else if (f.kind === 'merge') {
       const id = f.merge.path.replace(/^queue\//, '').replace(/\.md$/, '');
-      const due = firstAt(f.merge.path);
+      const due = orNR(addedAt(history, f.merge.path));
       out.push({ id, project: repo, kind: 'merge', name: f.merge.step === 'conflict' ? 'Merge conflict' : 'Merge by hand', title: f.title,
-        due_at: due, changed_at: due, open_key: w ? w.key : waitKey(repo, 'merge', f.merge.path), holds_up: holdsUpOf({ item: f.merge.item }, files, records) });
+        due_at: due, changed_at: changedAt(due, history, [f.merge.path]), open_key: w ? w.key : waitKey(repo, 'merge', f.merge.path),
+        holds_up: holdsUpOf({ item: f.merge.item }, c2) });
     } else if (f.kind === 'status-card') {
       const item = String(f.key).replace(/^status:/, '');
-      const due = firstAt(`status/${item}.toml`);
+      const path = `status/${item}.toml`;
+      // due at the main-line commit whose status file first shows it waiting on that card: known when the read holds
+      // the status file's adding commit and no later commit touched it (its lines now are its lines then)
+      const h = hOf(history, path);
+      const added = addedAt(history, path);
+      const due = orNR(added && h && ms(newestOf(h)) === ms(added) ? added : null);
       out.push({ id: `status:${item}`, project: repo, kind: 'missing card', name: 'Card file not found', title: f.title,
-        due_at: due, changed_at: due, open_key: waitKey(repo, 'missing-card', `status/${item}.toml`), holds_up: holdsUpOf({ item }, files, records) });
+        due_at: due, changed_at: changedAt(due, history, [path]), open_key: waitKey(repo, 'missing-card', path), holds_up: holdsUpOf({ item }, c2) });
     } else if (f.kind === 'deploy' && f.deploy && f.deploy.id != null) {
-      out.push({ id: `deploy:${f.deploy.id}/1`, project: repo, kind: 'deploy', name: 'Deploy', title: f.title,
-        due_at: headAt || NR, changed_at: headAt || NR, open_key: waitKey(repo, 'deploy', f.deploy.id), holds_up: NR });
+      const r = list(runs).find((x) => x && x.id === f.deploy.id);
+      const attempt = r && Number.isInteger(r.run_attempt) ? r.run_attempt : NR;
+      out.push({ id: `deploy:${f.deploy.id}/${attempt}`, project: repo, kind: 'deploy', name: 'Deploy', title: f.title,
+        due_at: NR, changed_at: NR, open_key: waitKey(repo, 'deploy', f.deploy.id), holds_up: NR });
     } else if (f.kind === 'pr') {
-      const due = iso(f.raisedAt) || headAt || NR;
+      const due = orNR(iso(f.raisedAt));
       out.push({ id: `pr:${f.pr.number}`, project: repo, kind: 'pull request', name: 'Pull request', title: f.title,
-        due_at: due, changed_at: due, open_key: waitKey(repo, 'pr', f.pr.number), holds_up: NR });
+        due_at: due, changed_at: prChangedAt(f.pr, due, ctx.pullEvents), open_key: waitKey(repo, 'pr', f.pr.number),
+        holds_up: holdsUpOf({ spec: specTrailer(f.pr, ctx.pullCommits) }, c2) });
     }
   }
   return out;
 }
 
+/** A pull request's `Spec:` trailer, from its body or its commits' messages as the read holds them. */
+function specTrailer(pr, pullCommits) {
+  const texts = [pr && pr.body, ...list(pullCommits && pullCommits[String(pr && pr.number)]).map((c) => c && c.commit && c.commit.message)];
+  for (const t of texts) {
+    const m = /^Spec:\s*(S-\d{3,})\b/m.exec(String(t || ''));
+    if (m) return m[1];
+  }
+  return null;
+}
+
 /**
- * J4's deploys: in a project marked `deploysNeedOwner`, every run awaiting the owner's review, each run and attempt an
- * entry of its own (`deploy:<run id>/<run attempt>`, a re-run raising its attempt is a new wait), from J1's runs.
+ * A pull request's `changed_at` (J4): never before its current spell's start, its latest move to ready for review, or
+ * `created_at` when its events show it never was a draft. Not recorded when the read holds none of its events.
  */
-export function deployEntries(repo, runs) {
+function prChangedAt(pr, due, pullEvents) {
+  const ev = pullEvents && pullEvents[String(pr && pr.number)];
+  if (!Array.isArray(ev) || due === NR) return NR;
+  const ready = ev.filter((e) => e && e.event === 'ready_for_review' && Number.isFinite(ms(e.created_at))).map((e) => ms(e.created_at));
+  const start = ready.length ? Math.max(...ready) : ev.some((e) => e && e.event === 'convert_to_draft') ? NaN : ms(due);
+  return Number.isFinite(start) ? iso(new Date(Math.max(start, ms(due)))) : NR;
+}
+
+/**
+ * J4's deploys: in a project marked `deploysNeedOwner`, every run whose pending deployments name an environment
+ * awaiting review, each run and attempt an entry of its own (`deploy:<run id>/<run attempt>`). Due at the deployment's
+ * review request (AC40): the deployment for the run's commit and that environment, when the read holds it.
+ */
+export function deployEntries(repo, p) {
   if (projectConfigOf(repo).deploysNeedOwner !== true) return [];
   const out = [];
   const seen = new Set();
-  for (const r of list(runs)) {
-    if (!r || r.status !== 'waiting' || !Number.isInteger(r.id)) continue;
-    const id = `deploy:${r.id}/${Number.isInteger(r.run_attempt) ? r.run_attempt : 1}`;
+  const pending = map(p.pending_deployments);
+  for (const r of list(p.runs)) {
+    if (!r || r.status !== 'waiting' || !Number.isInteger(r.id) || !Number.isInteger(r.run_attempt)) continue;
+    const envs = list(pending[String(r.id)]).map((d) => d && d.environment && d.environment.name).filter((x) => typeof x === 'string');
+    if (!envs.length) continue;
+    const id = `deploy:${r.id}/${r.run_attempt}`;
     if (seen.has(id)) continue;
     seen.add(id);
-    const due = typeof r.created_at === 'string' ? r.created_at : NR;
+    const dep = list(p.deployments).filter((d) => d && d.sha === r.head_sha && envs.includes(d.environment)
+      && Number.isFinite(ms(d.created_at)) && (!r.run_started_at || ms(d.created_at) >= ms(r.run_started_at)))
+      .sort((a, b) => ms(a.created_at) - ms(b.created_at))[0];
+    const due = dep ? dep.created_at : NR;
     out.push({ id, project: repo, kind: 'deploy', name: 'Deploy', title: `${r.display_title || r.name || 'A deploy'}: waiting for your approval`,
-      due_at: due, changed_at: due, open_key: waitKey(repo, 'deploy', r.id), holds_up: NR });
+      due_at: due, changed_at: due === NR ? NR : due, open_key: waitKey(repo, 'deploy', r.id), holds_up: NR });
   }
   return out;
 }
 
-/** J4's question entries for one project: its open questions by the question rule. */
-export function questionEntries(repo, paths, { files = {}, records = new Map(), history = new Map(), headAt = null } = {}) {
+/** J4's question entries for one project: its open questions by the question rule. Due at its file's pull request's `created_at` (AC40). */
+export function questionEntries(repo, paths, ctx = {}) {
+  const { files = {}, records = new Map(), history = new Map(), pulls = [] } = ctx;
   return openQuestionNames(paths).map(({ name, path }) => {
     const rec = records.get(path);
     const text = files[path];
     const title = rec && rec.title ? rec.title : typeof text === 'string' ? parseQuestion(text, name).title : name;
-    const h = history.get(path);
-    const due = h && h.oldest ? h.oldest : headAt || NR;
+    const h = hOf(history, path);
+    const pr = h && Number.isInteger(h.pr) ? list(pulls).find((x) => x && x.number === h.pr) : null;
+    const due = pr && Number.isFinite(ms(pr.created_at)) ? pr.created_at : NR;
     const item = (/^([PQ]-\d{3})-/.exec(name) || [])[1] || null;
-    // its piece's spec: the one its name names (`…-S-009-…`), else its item's
-    const named = (/(?:^|-)(S-\d{3})(?:-|$)/.exec(name) || [])[1];
-    const ids = named ? specMilestones(files, named) : null;
-    return { id: `question:${name}`, project: repo, kind: 'question', name: 'Question', title, due_at: due, changed_at: due,
-      open_key: waitKey(repo, 'question', path), holds_up: ids ? { phase: null, milestones: ids } : holdsUpOf({ item }, files, records) };
+    return { id: `question:${name}`, project: repo, kind: 'question', name: 'Question', title, due_at: due,
+      changed_at: changedAt(due, history, [path]), open_key: waitKey(repo, 'question', path), holds_up: holdsUpOf({ item }, { files, records }) };
   });
 }
 
 /** The portfolio's cards: each file in its queue/, listed while it is there (src/lib/portfolio.js QUEUE_FILE_RE's rule). */
-export function portfolioEntries(repo, paths, { files = {}, history = new Map(), headAt = null } = {}) {
+export function portfolioEntries(repo, paths, { files = {}, history = new Map() } = {}) {
   const out = [];
   for (const path of [...paths].sort()) {
     const m = /^queue\/((?!README\.md$)[^/_][^/]*)\.md$/.exec(path);
     if (!m) continue;
     const c = parseCardPath(path);
     const gate = c ? c.gate : null;
-    const h = history.get(path);
-    const due = h && h.oldest ? h.oldest : headAt || NR;
+    const due = orNR(addedAt(history, path));
     const text = files[path];
     const title = typeof text === 'string' ? (text.replace(/\r\n?/g, '\n').split('\n')[0] || '').replace(/^#\s*/, '') || m[1] : m[1];
-    out.push({ id: m[1], project: repo, kind: gate && GATE_KINDS.includes(gate) ? 'gate' : 'card', name: (gate && GATE_NAMES[gate]) || gate || 'Card',
-      title, due_at: due, changed_at: due, open_key: waitKey(repo, 'card', path), holds_up: gate && GATE_HOLDS[gate] ? { phase: GATE_HOLDS[gate], milestones: [] } : NR });
+    // its `name` by S-009's form, or not recorded ("Words used throughout")
+    out.push({ id: m[1], project: repo, kind: gate && GATE_KINDS.includes(gate) ? 'gate' : 'card', name: (gate && GATE_NAMES[gate]) || NR,
+      title, due_at: due, changed_at: changedAt(due, history, [path]), open_key: waitKey(repo, 'card', path),
+      holds_up: gate && GATE_HOLDS[gate] ? { phase: GATE_HOLDS[gate], milestones: [] } : NR });
   }
   return out;
 }
+
 
 const phaseOf = (e) => (e.holds_up !== NR && e.holds_up && e.holds_up.phase ? 1 : 0);
 const msOf = (e) => (e.holds_up !== NR && e.holds_up ? list(e.holds_up.milestones).length : 0);
@@ -268,29 +359,41 @@ export function ranked(entries) {
   return byRank;
 }
 
-/** J4's list for one project of J1's read form. */
+/** J4's list for one project of J1's read form. A read model that cannot be made from the read throws (never an empty list). */
 export function projectWaiting(p, now) {
   const cfg = projectConfigOf(p.project);
   const files = map(p.files);
   const paths = Object.keys(files);
   const input = modelInputOf(p, now);
-  const head = list(p.commits).find((c) => c && c.sha === p.main);
-  const headAt = head && head.commit && head.commit.committer && typeof head.commit.committer.date === 'string' ? head.commit.committer.date : null;
-  const ctx = { files, records: input.records, history: input.history, headAt: headAt || iso(new Date(now)) };
+  const ctx = { files, records: input.records, history: input.history, pulls: list(p.pulls), tree: input.tree,
+    pullEvents: map(p.pull_events), pullCommits: map(p.pull_commits) };
   if (cfg.portfolio) return [...portfolioEntries(p.project, paths, ctx), ...questionEntries(p.project, paths, ctx)];
-  let model = null;
-  try {
-    model = buildModel(input);
-  } catch {
-    model = null; // the read model could not be made from this read: its cards are not listed, its questions still are
-  }
-  return [...entriesOfModel(p.project, model, ctx), ...questionEntries(p.project, paths, ctx), ...deployEntries(p.project, p.runs)];
+  const model = buildModel(input);
+  return [...entriesOfModel(p.project, model, ctx), ...questionEntries(p.project, paths, ctx), ...deployEntries(p.project, p)];
 }
 
-/** J4's list for a read (`{ now, projects }`), in `rank` order. */
-export function waitingList(input) {
+/**
+ * J4's list for a read (`{ now, projects }`), in `rank` order, with the projects whose list could not be made
+ * (`cantShow`: the desk's "Can't show this project"), so a taker never reads a failed project as one with nothing waiting.
+ */
+export function waitingRead(input) {
   const now = input && input.now;
   const all = [];
-  for (const p of list(input && input.projects)) if (p && typeof p.project === 'string') all.push(...projectWaiting(p, now));
-  return ranked(all);
+  const cantShow = [];
+  for (const p of list(input && input.projects)) {
+    if (!p || typeof p.project !== 'string') continue;
+    try {
+      all.push(...projectWaiting(p, now));
+    } catch (e) {
+      cantShow.push({ project: p.project, error: String((e && e.message) || e) });
+    }
+  }
+  return { waiting: ranked(all), cantShow };
+}
+
+/** J4's list for a read: it throws when a project's list could not be made, so no list is short by a failed project. */
+export function waitingList(input) {
+  const r = waitingRead(input);
+  if (r.cantShow.length) throw new Error(`J4: the list could not be made for ${r.cantShow.map((x) => `${x.project} (${x.error})`).join(', ')}`);
+  return r.waiting;
 }

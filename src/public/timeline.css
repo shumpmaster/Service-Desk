@@ -152,7 +152,7 @@ html.tl-page .tl a.tl-textbtn { display: inline-flex; align-items: center; min-h
 .tl-hh .mk { display: block; width: 36px; height: 4px; border-radius: 2px; margin-top: 10px; background: linear-gradient(90deg, #3d73f5, #8b6cf2); }
 /* AC15's fallback beside the as-of time, in StatusMark's grey text tag */
 .tl-nocheck { margin: 4px 0 0; }
-.tl-ktag { display: inline-block; padding: 0 7px; border-radius: var(--radius-6); font: 400 13px/18px var(--font-sans); color: var(--text-2); background: var(--fill); }
+.tl-ktag { display: inline-block; padding: 0 7px; border-radius: var(--radius-6); font: 400 13px/18px var(--font-sans); color: var(--text-2-on-field); background: var(--fill); }
 @media (prefers-color-scheme: dark) {
   .tl-hh { background: linear-gradient(180deg, rgba(36,36,44,.28), rgba(36,36,44,.5)), radial-gradient(60% 80% at 16% 62%, rgba(10,132,255,.34), transparent 72%), radial-gradient(55% 78% at 84% 38%, rgba(140,110,255,.34), transparent 74%), var(--ground); box-shadow: inset 0 -1px 0 rgba(255,255,255,.12); }
   .tl-hh .lab { color: #b4b4ba; }
@@ -189,7 +189,7 @@ html.tl-page .tl a.tl-textbtn { display: inline-flex; align-items: center; min-h
 .tl-prl-row .tl-irr { align-self: flex-start; padding: 0 7px; border-radius: var(--radius-6); font: 600 13px/18px var(--font-sans); color: var(--status-bad-tag); background: var(--status-bad-tag-bg); }
 .tl-prl-row .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 /* WaitTime */
-.tl-wait { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; color: var(--text-3); }
+.tl-wait { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; color: var(--text-2); }
 .tl-wait.live { color: var(--status-wait-tag); }
 .tl-wait .i { width: 12px; height: 12px; }
 /* the row's buttons: 14 points, 10 of padding (v45), 44 high to tap */
@@ -208,11 +208,14 @@ html.tl-page .tl a.tl-prow { width: 100%; display: flex; align-items: center; ga
 .tl-prow .tm { margin-left: auto; font: 400 13px var(--font-sans); color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tl-prow .rc { width: 14px; height: 14px; color: var(--text-3); flex: none; }
 .tl-badge, .tl-tbadge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent-select); color: var(--on-accent); font: 700 11px/18px var(--font-sans); text-align: center; }
+/* TabBar: the Needs-you count is a small ink disc ringed in the bar's colour (library .dk-nybadge) */
+.tl-tbadge { box-sizing: border-box; font-variant-numeric: tabular-nums; color: var(--ink-button-text); background: var(--ink-dot); box-shadow: 0 0 0 2px var(--surface); }
 .tl-tab { position: relative; }
-.tl-tbadge { position: absolute; top: 6px; right: 12px; }
+.tl-tbadge { position: absolute; top: 3px; right: 9px; }
+.tl-tab[aria-current="page"] .tl-tbadge { right: 17px; }
 /* PhaseSeries */
 .tl-ps { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
-.tl-ps .bar { display: inline-flex; align-items: center; gap: 3px; }
+.tl-ps .bar { display: inline-flex; align-items: center; gap: 3px; height: auto; min-width: 0; background: none; }
 .tl-ps .s { display: block; width: 22px; height: 6px; border-radius: 3px; background: #e3e4e8; }
 .tl-ps .s.ok { background: #83bf9d; }
 .tl-ps .s.wait { background: #d3a147; }
@@ -232,7 +235,7 @@ html.tl-page .tl a.tl-prow { width: 100%; display: flex; align-items: center; ga
 .tl-strip svg { display: block; max-width: 100%; height: auto; overflow: visible; }
 .tl-strip .ln { stroke: var(--groove); stroke-width: 3; stroke-linecap: round; }
 .tl-strip .w { stroke: var(--status-wait-dot); stroke-width: 5; stroke-linecap: round; }
-.tl-strip .ax { font: 500 9.5px var(--font-sans); fill: var(--text-3); }
+.tl-strip .ax { font: 600 11px var(--font-sans); fill: var(--text-2); }
 .tl-strip .wt { font: 600 11px var(--font-sans); fill: var(--status-wait-tag); }
 .tl-strip .ev { fill: var(--text-3); }
 .tl-strip .ev.merge { fill: var(--main-mark); }
@@ -258,7 +261,8 @@ html.tl-page .tl a.tl-prow { width: 100%; display: flex; align-items: center; ga
 @keyframes tl-pulse { 50% { opacity: .35; } }
 .tl-quiet-list { padding: 0 12px; border-radius: 18px; background: var(--map-card); box-shadow: inset 0 0 0 1px var(--map-card-edge); }
 .tl-npcant { margin: 12px 0 4px; padding: 12px 14px; border-radius: var(--radius-12); background: var(--status-bad-wash); }
-.tl-npcant .hr { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; font: 600 16px/22px var(--font-sans); color: var(--text-1); }
+.tl-npcant .hr { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 44px; font: 600 16px/22px var(--font-sans); color: var(--text-1); }
+.tl-npcant a.hr { color: inherit; text-decoration: none; }
 .tl-npcant .hr .l { font: 600 14px/19px var(--font-sans); color: var(--status-bad-tag); }
 .tl-npcant .hr .l .d { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--status-bad-dot); margin-right: 6px; }
 .tl-npcant .s { margin: 2px 0 0; font: 400 14px/19px var(--font-sans); color: var(--text-2); }

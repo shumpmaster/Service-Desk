@@ -40,9 +40,13 @@ test('J4\'s question rule: an open question is listed; one answered on main, a t
   assert.deepEqual(openQuestionNames([...noDecisions, 'decisions/P-001/dor-1.md']).map((q) => q.name), ['Q-033-approve-s041', 'Q-034-x']);
 });
 
-// Two due times the cases give from commits their reads do not hold (the notes' commits 8b6f2cdf and 2e68a77e are not in
-// the case's `commits`), so no list made from the read can give them; reported, not built around.
-const UNREADABLE = new Set(['S018-D3-J4-sd-2026-11-12-failure.json P-003-failure-15 due_at', 'S018-D3-J4-sd-2026-11-12-failure.json Q-026-stop-1 due_at']);
+// Fields the cases give from records their reads do not hold, which J4 therefore gives as "not recorded" (AC1, the Chief of
+// Staff's ruling 3 in round 2): two notes' commits (8b6f2cdf, 2e68a77e) not in the case's `commits`; a question's piece
+// of work, which no record of the question names (its name's "S-009" is not a record); and the commit that first showed
+// status/P-004.toml waiting on its card, which a status file's touching commit alone does not show. Each must read
+// "not recorded", never a guess.
+const UNREADABLE = new Set(['S018-D3-J4-sd-2026-11-12-failure.json P-003-failure-15 due_at', 'S018-D3-J4-sd-2026-11-12-failure.json Q-026-stop-1 due_at',
+  'S018-D3-J4-sd-2026-11-13.json question:P-003-S-009-pre-freeze holds_up', 'S020-J4-sd-missing-card.json status:P-004 due_at']);
 test('J4 on the checks\' real cases: every step each case expects is listed, and none it says is not', () => {
   const dirs = [CASES + 'from-d3/', new URL('../acceptance/S-020/cases/j4/', import.meta.url).pathname];
   for (const [dir, f] of dirs.flatMap((d) => readdirSync(d).map((x) => [d, x]))) {
@@ -55,7 +59,7 @@ test('J4 on the checks\' real cases: every step each case expects is listed, and
       if (x.present && x.fields) {
         const e = list.find((y) => Object.entries(x.match).every(([k, v]) => y[k] === v));
         for (const [k, v] of Object.entries(x.fields)) {
-          if (UNREADABLE.has(`${f} ${x.match.id} ${k}`)) continue;
+          if (UNREADABLE.has(`${f} ${x.match.id} ${k}`)) { assert.equal(e[k], NR, `${f}: ${x.match.id} ${k} is not in the read`); continue; }
           if (v && typeof v === 'object' && 'instant' in v) assert.equal(Date.parse(e[k]), Date.parse(v.instant), `${f}: ${x.match.id} ${k}`);
           else assert.deepEqual(e[k], v, `${f}: ${x.match.id} ${k}`);
         }
@@ -80,9 +84,19 @@ test('J4\'s rank: a phase first, then the most milestones, then gates and stop c
 });
 
 test('J4\'s deploys: each run awaiting review and attempt is its own entry, only in a project marked deploysNeedOwner', () => {
-  const runs = [{ id: 5, status: 'waiting', run_attempt: 2 }, { id: 5, status: 'completed', run_attempt: 1 }, { id: 6, status: 'waiting' }];
-  assert.deepEqual(deployEntries(SD, runs).map((e) => e.id), ['deploy:5/2', 'deploy:6/1']);
-  assert.deepEqual(deployEntries(ML, runs), []);
+  const env = (name) => [{ environment: { name }, reviewers: [{ type: 'User' }] }];
+  const read = {
+    runs: [{ id: 5, status: 'waiting', run_attempt: 2, head_sha: 'abc', run_started_at: ago(30) }, { id: 5, status: 'completed', run_attempt: 1 },
+      { id: 6, status: 'waiting', run_attempt: 1 }, { id: 7, status: 'waiting' }],
+    pending_deployments: { 5: env('production'), 6: [], 7: env('production') },
+    deployments: [{ sha: 'abc', environment: 'production', created_at: ago(20) }, { sha: 'abc', environment: 'production', created_at: ago(60) }],
+  };
+  const got = deployEntries(SD, read);
+  // run 6 awaits no review (no environment pending); run 7's attempt is not in the read, so no id can be made from it
+  assert.deepEqual(got.map((e) => e.id), ['deploy:5/2']);
+  assert.equal(got[0].due_at, ago(20), 'due at the review request: the deployment made for this attempt');
+  assert.deepEqual(deployEntries(SD, { ...read, deployments: [] }).map((e) => e.due_at), [NR], 'not recorded without its deployment');
+  assert.deepEqual(deployEntries(ML, read), []);
 });
 
 // ---------- home's model and words ----------
@@ -130,10 +144,11 @@ test('AC14, AC54: a project not yet read is "Checking …", left out of the quie
   ps[2].read = { ok: null, failed: null };
   const m = homeModel({ now: NOW, projects: ps, waiting: [entry({ project: PF, id: 'x', rank: 1 })] });
   const t = textOf(drawHome(m));
-  assert.match(t, /Nothing waits on you in Service-Desk, Model-Lab\. Checking portfolio…/);
+  assert.match(t, /Nothing waits on you in Service-Desk, Model-Lab Checking portfolio…/);
+  assert.doesNotMatch(t, /Nothing waits on you in [^…]*\./, 'the quiet line has no period (AC54, Design round 1, finding 6)');
   assert.doesNotMatch(t, /Nothing needs you/);
   assert.equal(m.rows.length, 0, 'a project not read yet holds no entries');
-  assert.equal(badgeOf(m).label, 'Needs you', 'no "nothing waiting" while a project is being read');
+  assert.deepEqual(badgeOf(m), { count: 0, label: 'Needs you, not known yet' }, 'no badge, and no "nothing waiting" while a project is being read');
 });
 
 test('AC16: a project that can\'t be read leaves the quiet group for a line of its own; its steps stay as last read, marked; the sentence says it may hold more', () => {
@@ -144,7 +159,7 @@ test('AC16: a project that can\'t be read leaves the quiet group for a line of i
   const t = textOf(tree);
   assert.match(t, /2 things need you ?, in 2 projects\. Start at the top\. Model-Lab can’t be read right now, so it may hold more\./);
   assert.match(t, /Model-Lab Can’t read since 10:55 am So nothing from Model-Lab after 10:55 am shows, even something that waits on you\. What waits on you there: Unknown while the desk can’t read it\. Try again Open on GitHub/);
-  assert.match(t, /Nothing waits on you in portfolio\./);
+  assert.match(t, /Nothing waits on you in portfolio portfolio/);
   assert.doesNotMatch(t, /Nothing waits on you in [^.]*Model-Lab/);
   const w = drawnWaiting(m);
   assert.deepEqual(w.map((x) => [x.id, x.as_of]), [['question:Q-1', ago(30)], ['question:Q-2', null]]);
@@ -171,7 +186,7 @@ test('AC18: the priority list, in rank, each row numbered with its chip, its nam
   assert.equal(byTag(tree, (x) => x.attrs.class === 'tl-tbadge')[0].children[0], '2');
   assert.equal(byTag(tree, (x) => x.attrs.class === 'tl-badge')[0].children[0], '2', 'the project\'s card counts its own');
   // the project with something waiting has its own card, before the quiet group
-  assert.ok(t.indexOf('Projects Service-Desk') > 0 && t.indexOf('Service-Desk') < t.indexOf('Nothing waits on you in Model-Lab, portfolio.'));
+  assert.ok(t.indexOf('Projects Service-Desk') > 0 && t.indexOf('Service-Desk') < t.indexOf('Nothing waits on you in Model-Lab, portfolio'));
 });
 
 test('AC14, AC15: the banners on every page, under home\'s band and above what waits; the no-check line beside the as-of time', () => {
@@ -307,3 +322,129 @@ function byTag(node, pred, out = []) {
   return out;
 }
 
+
+// ---------- round 2 (both reviews of round 1) ----------
+import { deskWorld } from '../../src/public/timeline.js';
+import { waitingRead, projectWaiting, entriesOfModel, portfolioEntries, questionEntries } from '../../src/lib/tl-waiting.js';
+
+const NOWMS = Date.parse(NOW);
+const project = (name, repo = `shumpmaster/${name}`) => ({ name, repo, model: 'v3' });
+const stopFlag = { kind: 'card', key: 'card:queue/P-005-stop-6.md', title: 'P-005 stop-6: What next?', raisedAt: new Date(ago(48 * 60)),
+  card: { path: 'queue/P-005-stop-6.md', item: 'P-005', gate: 'stop', n: 6, parsed: { title: 'What next?' }, cos: { word: null } } };
+const snapOf = () => ({ tree: new Map([['queue/P-005-stop-6.md', {}]]), records: new Map(), history: new Map(), headAt: ago(10) });
+const deskOf = (states, extra = {}) => ({ states: new Map(Object.entries(states)), openedAt: NOWMS - 30 * 60000, portfolio: () => null, ...extra });
+
+test('Reviewer 2: a project the page could not draw is "Can\'t show this project", never quiet, never calm, and the badge never says nothing waits', () => {
+  const desk = deskOf({ 'Service-Desk': { lastSuccessAt: NOWMS - 60000, failure: null } });
+  const built = [{ project: project('Service-Desk'), box: {}, error: new Error('boom') }];
+  const m = homeModel(deskWorld(built, desk, NOWMS).home);
+  assert.equal(m.calm, false);
+  assert.deepEqual(m.quiet, []);
+  const t = textOf(drawHome(m));
+  assert.match(t, /Service-Desk can’t be shown right now, so it may hold more\./);
+  assert.match(t, /Service-Desk Can’t show this project What waits on you there: Unknown while the desk can’t show it\./);
+  assert.doesNotMatch(t, /Nothing needs you|Nothing waits on you in/);
+  assert.deepEqual(badgeOf(m), { count: 0, label: 'Needs you, not known yet' });
+});
+
+test('Design 1: a read that fails keeps its project\'s waiting steps as last read, marked with their as-of time, and the badge keeps its count', () => {
+  const states = { 'Service-Desk': { lastSuccessAt: NOWMS - 5 * 60000, failure: null } };
+  const desk = deskOf(states);
+  const good = [{ project: project('Service-Desk'), model: { flagged: [stopFlag] }, snap: snapOf() }];
+  assert.deepEqual(homeModel(deskWorld(good, desk, NOWMS).home).rows.map((r) => r.id), ['P-005-stop-6']);
+  states['Service-Desk'].failure = { reason: 'network', since: NOWMS - 3 * 60000 };
+  const failed = [{ project: project('Service-Desk'), model: { flagged: [] }, snap: snapOf() }]; // the core empties its model
+  const m = homeModel(deskWorld(failed, desk, NOWMS).home);
+  assert.deepEqual(m.rows.map((r) => [r.id, r.as_of]), [['P-005-stop-6', new Date(NOWMS - 5 * 60000).toISOString()]]);
+  assert.deepEqual(badgeOf(m), { count: 1, label: 'Needs you, 1 waiting' });
+  assert.match(textOf(drawHome(m)), /As last read, at 11:20 am: the desk can’t read Service-Desk now/);
+});
+
+test('Reviewer 5 / Design 2: "Can\'t read since" is when the reads began to fail (the scheduler\'s failure.since), not the moment drawn', () => {
+  const desk = deskOf({ 'Service-Desk': { lastSuccessAt: null, failure: { reason: 'network', since: NOWMS - 12 * 60000 } } });
+  const built = [{ project: project('Service-Desk'), model: { flagged: [] }, snap: snapOf() }];
+  for (const later of [0, 4 * 60000]) {
+    const t = textOf(drawHome(homeModel(deskWorld(built, desk, NOWMS + later).home)));
+    assert.match(t, /Can’t read since 11:13 am/, `at +${later / 60000} min`);
+  }
+});
+
+test('Reviewer 7: with no project read in this opening, the Late banner shows once the desk has been open more than 4 minutes', () => {
+  const ps = projects([{ ok: null }, { ok: null }, { ok: null }]);
+  assert.equal(deskStatus({ now: NOW, projects: ps, openedAt: ago(4) }).late, null);
+  const s = deskStatus({ now: NOW, projects: ps, openedAt: ago(5) });
+  assert.deepEqual(s.late, { minutes: 5, at: null });
+  assert.match(textOf({ tag: 'div', attrs: {}, children: bannerNodes(s) }), /^Late: no read has worked in the 5 minutes since the desk opened\./);
+});
+
+test('Reviewer 8: J1\'s read lets a read model failure show: projectWaiting throws, waitingRead names the project, waitingList refuses a short list', () => {
+  const broken = { project: SD, main: 'x', files: { 'status/P-001.toml': 'kind = "project"\n' }, commits: [] };
+  const real = load('from-d3/S018-D3-J4-po-q033-open.json');
+  let threw = false;
+  try { projectWaiting({ ...broken, files: { get x() { throw new Error('unreadable'); } } }, NOW); } catch { threw = true; }
+  assert.ok(threw);
+  const r = waitingRead({ now: NOW, projects: [real.projects[0], { project: SD, files: { get 'queue/x.md'() { throw new Error('unreadable'); } } }] });
+  assert.deepEqual(r.cantShow.map((x) => x.project), [SD]);
+  assert.ok(r.waiting.length > 0, 'the other project\'s list is still made');
+  assert.throws(() => waitingList({ now: NOW, projects: [{ project: SD, files: { get 'queue/x.md'() { throw new Error('unreadable'); } } }] }), /could not be made for shumpmaster\/Service-Desk/);
+});
+
+test('Reviewer 3: J4 fields come from the read or read "not recorded": no head-commit time, no read moment, no name guess', () => {
+  // a question whose adding commit and pull request are not in the read
+  const q = questionEntries(SD, ['questions/P-005-colour.md'], { files: { 'questions/P-005-colour.md': '# Which colour?\n' } });
+  assert.deepEqual([q[0].due_at, q[0].changed_at], [NR, NR]);
+  // a question added by a commit naming its pull request, which the read holds
+  const read = { project: SD, main: 'h', files: { 'questions/P-005-colour.md': '# Which colour?\n' },
+    commits: [{ sha: 'h', commit: { message: 'Ask the colour (#12)', committer: { date: ago(30) } }, files: [{ filename: 'questions/P-005-colour.md', status: 'added' }] }],
+    pulls: [{ number: 12, state: 'closed', created_at: ago(90) }] };
+  const got = projectWaiting(read, NOW).find((e) => e.id === 'question:P-005-colour');
+  assert.deepEqual([got.due_at, got.changed_at].map(Date.parse), [ago(90), ago(30)].map(Date.parse));
+  // a portfolio card whose file name is not in S-009's form
+  const pf = portfolioEntries(PF, ['queue/some-idea.md'], {});
+  assert.deepEqual([pf[0].kind, pf[0].name, pf[0].due_at], ['card', NR, NR]);
+  // three hold cards, none added in the read: each is listed (the desk's rule while the newest is unknown), none dated
+  const holds = ['queue/ci-hold-aaaaaaaaaaaa.md', 'queue/ci-hold-bbbbbbbbbbbb.md'];
+  const hr = projectWaiting({ project: SD, main: 'h', files: Object.fromEntries(holds.map((x) => [x, '# Hold\n'])), commits: [], runs: [] }, NOW)
+    .filter((e) => e.kind === 'hold');
+  assert.deepEqual(hr.map((e) => [e.id, e.due_at]), [['ci-hold-aaaaaaaaaaaa', NR], ['ci-hold-bbbbbbbbbbbb', NR]]);
+});
+
+test('Reviewer 3: a pull request holds up its Spec: trailer\'s milestones; a page entry reads a spec record\'s milestones; a gate is due at its card\'s commit', () => {
+  const spec = 'id: S-031\nmilestones: M6, M7\n\n## Intent\n';
+  const prFlag = { kind: 'pr', title: 'A pull request', raisedAt: new Date(ago(60)), pr: { number: 9, body: 'Does a thing.\n\nSpec: S-031\n' } };
+  const [pr] = entriesOfModel(SD, { flagged: [prFlag] }, { files: { 'specs/S-031-x.md': spec } });
+  assert.deepEqual(pr.holds_up, { phase: null, milestones: ['M6', 'M7'] });
+  assert.equal(pr.changed_at, NR, 'its spell\'s start is not in a read without its events');
+  const [pr2] = entriesOfModel(SD, { flagged: [prFlag] }, { pullEvents: { 9: [{ event: 'ready_for_review', created_at: ago(20) }] } });
+  assert.equal(Date.parse(pr2.changed_at), Date.parse(ago(20)));
+  // on the page: no file text, the spec's parsed record
+  const records = new Map([['status/P-005.toml', { ok: true, fields: { spec: 'S-031' } }], ['specs/S-031-x.md', { milestones: { state: 'ok', ids: ['M6', 'M7'] } }]]);
+  const [card] = entriesOfModel(SD, { flagged: [stopFlag] }, { records });
+  assert.deepEqual(card.holds_up, { phase: null, milestones: ['M6', 'M7'] });
+  assert.equal(card.due_at, new Date(Date.parse(ago(48 * 60)) + 86400000).toISOString().replace('.000Z', 'Z'), 'no word: its card entry plus a day');
+  const gate = { ...stopFlag, card: { ...stopFlag.card, path: 'queue/P-005-dor-3.md', gate: 'dor', n: 3 } };
+  assert.equal(entriesOfModel(SD, { flagged: [gate] }, {})[0].due_at, NR, 'a gate whose card commit is not in the read');
+  const h = new Map([['queue/P-005-dor-3.md', { oldest: ago(70), newest: ago(70) }]]);
+  assert.deepEqual([entriesOfModel(SD, { flagged: [gate] }, { history: h })[0].due_at], [ago(70)]);
+});
+
+test('Design 3, 4, 5: the PhaseSeries bar has no fill of its own, the tab badge is the ink disc, the strip\'s axis words and a wait with no time read text-2', async () => {
+  const { readFileSync: rf } = await import('node:fs');
+  const css = rf(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
+  assert.match(css, /\.tl-ps \.bar \{[^}]*background: none;/);
+  assert.match(css, /\.tl-tbadge \{[^}]*color: var\(--ink-button-text\); background: var\(--ink-dot\); box-shadow: 0 0 0 2px var\(--surface\);/);
+  assert.match(css, /\.tl-strip \.ax \{ font: 600 11px var\(--font-sans\); fill: var\(--text-2\); \}/);
+  assert.match(css, /\.tl-wait \{[^}]*color: var\(--text-2\); \}/);
+  assert.match(css, /\.tl-ktag \{[^}]*color: var\(--text-2-on-field\);/);
+  assert.match(css, /\.tl-npcant \.hr \{[^}]*min-height: 44px;/);
+});
+
+test('Design 4b: the strip\'s wait label ends 30 before now where centring would reach the axis words, and the strip says what it shows', () => {
+  const ps = okAll();
+  const m = homeModel({ now: NOW, projects: ps, waiting: ranked([entry({ id: 'question:q', due_at: ago(1440) })]) });
+  const strip = byTag(drawHome(m), (x) => x.attrs.class === 'tl-strip')[0];
+  const wt = byTag(strip, (x) => x.attrs.class === 'wt')[0];
+  assert.deepEqual([wt.attrs['text-anchor'], wt.attrs.x], ['end', String((260 - 8 - 30).toFixed(1))]);
+  assert.equal(strip.attrs.role, 'img');
+  assert.match(strip.attrs['aria-label'], /^From \d+ \w+ to now; waiting 1 day since /);
+});

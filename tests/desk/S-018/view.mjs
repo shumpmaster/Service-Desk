@@ -19,7 +19,7 @@ import { readTimeline } from '../../../src/lib/eventreader.js';
 import { resolvePlace, isTimelineAddress, isBareOpen, TL_HOME, repoName } from '../../../src/lib/tl-address.js';
 import { shellTree, toHtml, textOf, controlsOf } from '../../../src/lib/tl-shell.js';
 import { homeModel, homeNode, bannerNodes, badgeOf, drawnWaiting, phaseOfFiles } from '../../../src/lib/tl-home.js';
-import { waitingList } from '../../../src/lib/tl-waiting.js';
+import { waitingRead } from '../../../src/lib/tl-waiting.js';
 import { PLACE_KEY, memoryStore, readKept, keptAt } from '../../../src/lib/tl-place.js';
 import { parseRoute } from '../../../src/public/sandbox.js';
 
@@ -60,18 +60,17 @@ function corePlace(address, c) {
 
 /** Home's model for a case: each project's read (`read_at`; absent, read successfully at `now`), its events, J4's list, the feed. */
 function homeOf(c, read) {
+  // J4's list as the desk makes it; a project whose list could not be made is "Can't show this project", never quiet.
+  // Any other failure is not caught: it fails the case rather than draw as nothing waiting.
+  const { waiting, cantShow } = waitingRead({ now: c.now, projects: c.projects || [] });
+  const failedDraw = new Set(cantShow.map((x) => x.project));
   const projects = (c.projects || []).filter((p) => p && typeof p.project === 'string').map((p) => ({
     project: p.project,
     read: p.read_at && typeof p.read_at === 'object' ? { ok: p.read_at.ok ?? null, failed: p.read_at.failed ?? null } : { ok: c.now, failed: null },
+    cantShow: failedDraw.has(p.project),
     events: read.events.filter((e) => e.project === p.project),
     phase: phaseOfFiles(p.files),
   }));
-  let waiting = [];
-  try {
-    waiting = waitingList({ now: c.now, projects: c.projects || [] });
-  } catch {
-    waiting = [];
-  }
   return homeModel({ now: c.now, projects, waiting, feed: c.feed });
 }
 

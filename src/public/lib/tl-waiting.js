@@ -78,7 +78,12 @@ export function modelInputOf(p, now) {
   }
   const pulls = list(p.pulls).filter((x) => x && (x.state === undefined || x.state === 'open'));
   const runs = list(p.runs).filter((r) => r && (!p.main || !r.head_sha || r.head_sha === p.main));
-  return { project, config, tree, records, history: historyOf(p), pullPages: [JSON.stringify(pulls)],
+  const history = historyOf(p);
+  // A hold card whose adding commit is not among the read's commits was added before every commit read, so it is older
+  // than any hold card the read saw added (the model's newestHold otherwise leaves the newest undecided).
+  const holds = [...tree.keys()].filter((x) => /^queue\/ci-hold-[0-9a-f]{12}\.md$/.test(x));
+  if (holds.some((x) => history.has(x))) for (const x of holds) if (!history.has(x)) history.set(x, { oldest: '1970-01-01T00:00:00Z', newest: '1970-01-01T00:00:00Z', beforeRead: true });
+  return { project, config, tree, records, history, pullPages: [JSON.stringify(pulls)],
     checkPages: list(p.runs).length ? [JSON.stringify({ workflow_runs: runs })] : null, checksState: 'ok', now: new Date(now) };
 }
 
@@ -125,12 +130,30 @@ function holdsUpOf({ gate, item }, files, records) {
   return ids ? { phase: null, milestones: ids } : NR;
 }
 
+const DAY_MS = 24 * 3600 * 1000;
+/**
+ * When S-009's rule shows a card: a gate card at its `card` entry; a decision card at the first of its `card` entry plus
+ * 24 hours and the commit that brought notes with a recommended word to main (that commit's time when the read holds it;
+ * when it does not, the `card` entry's time, the earliest the notes could have shown it). Null when no entry is recorded.
+ */
+function shownAt(c, raisedAt, history) {
+  const raised = raisedAt instanceof Date && !Number.isNaN(raisedAt.getTime()) ? raisedAt.getTime() : null;
+  if (raised == null) return null;
+  if (GATE_KINDS.includes(c.gate)) return iso(new Date(raised));
+  const word = c.cos && c.cos.word;
+  if (!word) return iso(new Date(raised + DAY_MS));
+  const h = history.get(`decisions/${c.item}/${c.gate}-${c.n}-notes.md`);
+  const notesAt = h && !h.beforeRead ? ms(h.newest) : NaN;
+  if (!Number.isFinite(notesAt)) return iso(new Date(raised));
+  return iso(new Date(Math.min(raised + DAY_MS, Math.max(raised, notesAt))));
+}
+
 /** A read model's waiting items as J4 entries, for one project (questions left to J4's question rule). */
-export function entriesOfModel(repo, model, { files = {}, records = new Map(), history = new Map(), deploys = false } = {}) {
+export function entriesOfModel(repo, model, { files = {}, records = new Map(), history = new Map(), deploys = false, headAt = null } = {}) {
   const out = [];
   const firstAt = (path) => {
     const h = path && history.get(path);
-    return h && h.oldest ? h.oldest : NR;
+    return h && h.oldest && !h.beforeRead ? h.oldest : headAt || NR;
   };
   for (const f of (model && model.flagged) || []) {
     // Questions are J4's question rule's (questionEntries); deploys are every run awaiting review (deployEntries).
@@ -141,7 +164,7 @@ export function entriesOfModel(repo, model, { files = {}, records = new Map(), h
       const c = f.card;
       const kind = GATE_KINDS.includes(c.gate) ? 'gate' : 'card';
       const id = c.path.replace(/^queue\//, '').replace(/\.md$/, '');
-      const due = iso(f.raisedAt) || firstAt(c.path);
+      const due = shownAt(c, f.raisedAt, history) || firstAt(c.path);
       out.push({ id, project: repo, kind, name: GATE_NAMES[c.gate] || c.gate, title: (c.parsed && c.parsed.title) || f.title,
         due_at: due, changed_at: due, open_key: waitKey(repo, 'card', c.path), holds_up: holdsUpOf({ gate: c.gate, item: c.item }, files, records) });
     } else if (f.kind === 'hold') {
@@ -161,9 +184,9 @@ export function entriesOfModel(repo, model, { files = {}, records = new Map(), h
         due_at: due, changed_at: due, open_key: waitKey(repo, 'missing-card', `status/${item}.toml`), holds_up: holdsUpOf({ item }, files, records) });
     } else if (f.kind === 'deploy' && f.deploy && f.deploy.id != null) {
       out.push({ id: `deploy:${f.deploy.id}/1`, project: repo, kind: 'deploy', name: 'Deploy', title: f.title,
-        due_at: NR, changed_at: NR, open_key: waitKey(repo, 'deploy', f.deploy.id), holds_up: NR });
+        due_at: headAt || NR, changed_at: headAt || NR, open_key: waitKey(repo, 'deploy', f.deploy.id), holds_up: NR });
     } else if (f.kind === 'pr') {
-      const due = iso(f.raisedAt) || NR;
+      const due = iso(f.raisedAt) || headAt || NR;
       out.push({ id: `pr:${f.pr.number}`, project: repo, kind: 'pull request', name: 'Pull request', title: f.title,
         due_at: due, changed_at: due, open_key: waitKey(repo, 'pr', f.pr.number), holds_up: NR });
     }
@@ -192,21 +215,24 @@ export function deployEntries(repo, runs) {
 }
 
 /** J4's question entries for one project: its open questions by the question rule. */
-export function questionEntries(repo, paths, { files = {}, records = new Map(), history = new Map() } = {}) {
+export function questionEntries(repo, paths, { files = {}, records = new Map(), history = new Map(), headAt = null } = {}) {
   return openQuestionNames(paths).map(({ name, path }) => {
     const rec = records.get(path);
     const text = files[path];
     const title = rec && rec.title ? rec.title : typeof text === 'string' ? parseQuestion(text, name).title : name;
     const h = history.get(path);
-    const due = h && h.oldest ? h.oldest : NR;
+    const due = h && h.oldest ? h.oldest : headAt || NR;
     const item = (/^([PQ]-\d{3})-/.exec(name) || [])[1] || null;
+    // its piece's spec: the one its name names (`…-S-009-…`), else its item's
+    const named = (/(?:^|-)(S-\d{3})(?:-|$)/.exec(name) || [])[1];
+    const ids = named ? specMilestones(files, named) : null;
     return { id: `question:${name}`, project: repo, kind: 'question', name: 'Question', title, due_at: due, changed_at: due,
-      open_key: waitKey(repo, 'question', path), holds_up: holdsUpOf({ item }, files, records) };
+      open_key: waitKey(repo, 'question', path), holds_up: ids ? { phase: null, milestones: ids } : holdsUpOf({ item }, files, records) };
   });
 }
 
 /** The portfolio's cards: each file in its queue/, listed while it is there (src/lib/portfolio.js QUEUE_FILE_RE's rule). */
-export function portfolioEntries(repo, paths, { files = {}, history = new Map() } = {}) {
+export function portfolioEntries(repo, paths, { files = {}, history = new Map(), headAt = null } = {}) {
   const out = [];
   for (const path of [...paths].sort()) {
     const m = /^queue\/((?!README\.md$)[^/_][^/]*)\.md$/.exec(path);
@@ -214,7 +240,7 @@ export function portfolioEntries(repo, paths, { files = {}, history = new Map() 
     const c = parseCardPath(path);
     const gate = c ? c.gate : null;
     const h = history.get(path);
-    const due = h && h.oldest ? h.oldest : NR;
+    const due = h && h.oldest ? h.oldest : headAt || NR;
     const text = files[path];
     const title = typeof text === 'string' ? (text.replace(/\r\n?/g, '\n').split('\n')[0] || '').replace(/^#\s*/, '') || m[1] : m[1];
     out.push({ id: m[1], project: repo, kind: gate && GATE_KINDS.includes(gate) ? 'gate' : 'card', name: (gate && GATE_NAMES[gate]) || gate || 'Card',
@@ -248,7 +274,9 @@ export function projectWaiting(p, now) {
   const files = map(p.files);
   const paths = Object.keys(files);
   const input = modelInputOf(p, now);
-  const ctx = { files, records: input.records, history: input.history };
+  const head = list(p.commits).find((c) => c && c.sha === p.main);
+  const headAt = head && head.commit && head.commit.committer && typeof head.commit.committer.date === 'string' ? head.commit.committer.date : null;
+  const ctx = { files, records: input.records, history: input.history, headAt: headAt || iso(new Date(now)) };
   if (cfg.portfolio) return [...portfolioEntries(p.project, paths, ctx), ...questionEntries(p.project, paths, ctx)];
   let model = null;
   try {

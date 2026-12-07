@@ -90,7 +90,7 @@ export function deskWorld(built, desk, nowMs) {
       events: [], newest: Number.isFinite(Date.parse(snap.headAt)) ? Date.parse(snap.headAt) : null,
       phase: b.project.model === 'v3' ? phaseOf(paths, statusOf, decisionOf) : null });
     if (st.lastSuccessAt == null && !st.failure) continue;
-    const ctx = { records, history };
+    const ctx = { records, history, headAt: Number.isFinite(Date.parse(snap.headAt)) ? new Date(snap.headAt).toISOString() : null };
     waiting.push(...entriesOfModel(repo, b.model, { ...ctx, deploys: true }), ...questionEntries(repo, paths, ctx));
   }
   const pf = desk && typeof desk.portfolio === 'function' ? desk.portfolio() : null;

@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CONFIG } from './helpers.mjs';
 import { repo } from './fake-desk.mjs';
+import { loadOpened } from './opened-helpers.mjs';
 import { loadSandbox, byClass, findAll } from './sandbox-helpers.mjs';
 import { TL_HOME, CORE_HOME, SHEET_KINDS, isBareOpen, isTimelineAddress, startAddress, parseTimeline, addressOf, resolvePlace,
   notFoundLine, backOf, tabsOf, place } from '../../src/lib/tl-address.js';
@@ -397,7 +398,7 @@ test('AC48, AC10: the line is kept across a reload until the owner moves on, and
   } finally {
     app.restore();
   }
-  app = await loadSandbox({ config: CONFIG, repos: repos(), hash: TL_HOME, store: device, navigation: 'reload' });
+  app = await loadOpened({ config: CONFIG, repos: repos(), hash: TL_HOME, store: device, navigation: 'reload' });
   try {
     await app.advance(1000);
     assert.equal(cant(app).length, 1, 'a reload keeps the line');
@@ -407,7 +408,7 @@ test('AC48, AC10: the line is kept across a reload until the owner moves on, and
   } finally {
     app.restore();
   }
-  app = await loadSandbox({ config: CONFIG, repos: repos(), hash: TL_HOME, store: device, navigation: 'reload' });
+  app = await loadOpened({ config: CONFIG, repos: repos(), hash: TL_HOME, store: device, navigation: 'reload' });
   try {
     await app.advance(1000);
     assert.equal(cant(app).length, 0, 'nor after a later reload');

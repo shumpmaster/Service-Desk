@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { CONFIG } from './helpers.mjs';
 import { repo } from './fake-desk.mjs';
+import { loadOpened } from './opened-helpers.mjs';
 import { loadSandbox, byClass, findAll } from './sandbox-helpers.mjs';
 import { memStore } from './wa-fixtures.mjs';
 import { openQuestionNames, waitingList, ranked, rankCompare, deployEntries, NR } from '../../src/lib/tl-waiting.js';
@@ -260,7 +261,7 @@ test('carried from piece C: the kept line is checked for shape, and a fresh open
   } finally {
     app.restore();
   }
-  app = await loadSandbox({ config: CONFIG, repos: repos(), hash: '', store: device, navigation: 'navigate' });
+  app = await loadOpened({ config: CONFIG, repos: repos(), hash: '', store: device, navigation: 'navigate' });
   try {
     await app.advance(1000);
     assert.equal(app.loc.hash, '#/t/');
@@ -271,7 +272,7 @@ test('carried from piece C: the kept line is checked for shape, and a fresh open
   }
   const bad = memStore();
   bad.setItem(SAID_KEY, JSON.stringify({ address: '#/t/', line: { words: 'x', html: '<img>' } }));
-  app = await loadSandbox({ config: CONFIG, repos: repos(), hash: '#/t/', store: bad, navigation: 'reload' });
+  app = await loadOpened({ config: CONFIG, repos: repos(), hash: '#/t/', store: bad, navigation: 'reload' });
   try {
     await app.advance(1000);
     assert.equal(cant(app), 0, 'a kept line of another shape is never drawn');
@@ -284,7 +285,7 @@ test('carried from piece C: the kept place\'s scroll is put back at each drawing
   const repos = () => ({ 'Service-Desk': repo({}) });
   const device = memStore();
   device.setItem(PLACE_KEY, JSON.stringify({ address: '#/t/', at: { '#/t/': { y: 640 } }, typed: {} }));
-  const app = await loadSandbox({ config: CONFIG, repos: repos(), hash: '#/t/', store: device, navigation: 'reload' });
+  const app = await loadOpened({ config: CONFIG, repos: repos(), hash: '#/t/', store: device, navigation: 'reload' });
   try {
     await app.advance(1000);
     const tries = app.scrolls.filter(([, y]) => y === 640).length;

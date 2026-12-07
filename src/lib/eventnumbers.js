@@ -15,8 +15,10 @@
 //    P-003's M4; tests/acceptance/S-018/d2-README.md:211, D2-17): the pull request's own events, its
 //    commits and its merge are that sprint's, inside that milestone; an event no sprint holds is counted
 //    inside its milestone, beside its sprints, in the order things started;
-//  - an event whose record names no milestone has no phase recorded, and is counted in the project's own
-//    list beside its phases, in the order things started (a phase at its first record).
+//  - a phase keeps the operating model's fixed number (Discovery 1, Design 2, Build 3, Launch 4); an event
+//    whose record names no milestone, or whose milestone has no phase, is numbered 5, 6 and on after the
+//    phases, in time order (the owner's ruling "After the phases (Recommended)",
+//    decisions/questions/P-005-ac47-unplaced-events.md).
 // Inside each level, rows and events are ordered by when they started (an event by `occurred_at`, else
 // `recorded_at`; a row by its earliest event), ties by id, so the order of the records handed in never
 // changes a number. An event with neither time comes after the event it follows, else at the end of its
@@ -105,9 +107,13 @@ export function numberEvents(events, filesOf = () => ({}), sprintsOf = () => [])
     const sprintOf = new Map(); // event -> its sprint's code
     const phases = new Map(); // phase -> Map(milestone -> events)
     const unplaced = [];
+    const byId = new Map(evs.map((e) => [e.id, e]));
     for (const e of evs) {
-      let code = Array.isArray(e.milestones) && e.milestones.length ? e.milestones[0] : null;
-      const sp = sprints.find((x) => (!code || code === x.milestone) && x.holds(e));
+      // An event rolled into another is counted inside the row that holds its host (J3: its line sits in
+      // that row), so it is placed by its host's record.
+      const basis = (e.rolls_into && byId.get(e.rolls_into)) || e;
+      let code = Array.isArray(basis.milestones) && basis.milestones.length ? basis.milestones[0] : null;
+      const sp = sprints.find((x) => (!code || code === x.milestone) && x.holds(basis));
       if (sp) { code = sp.milestone; sprintOf.set(e, sp.code); }
       const phase = code ? phaseOf(code, plan) : null;
       if (!phase) { unplaced.push(e); continue; }
@@ -116,33 +122,16 @@ export function numberEvents(events, filesOf = () => ({}), sprintsOf = () => [])
       if (!ms2.has(code)) ms2.set(code, []);
       ms2.get(code).push(e);
     }
-    // The project's own level: its phases and the events no phase holds, in the order they started (a
-    // phase at its first record), so a record can move only what started after it; phases keep the
-    // model's order among themselves.
-    const phaseRows = PHASES.filter((x) => phases.has(x)).map((phase) => {
-      const ts = [...phases.get(phase).values()].flat().map(timeOf).filter((t) => t !== null);
-      return { phase, start: ts.length ? Math.min(...ts) : null };
-    });
-    for (let i = 1; i < phaseRows.length; i += 1) {
-      const prev = phaseRows[i - 1].start;
-      if (prev !== null && (phaseRows[i].start === null || phaseRows[i].start < prev)) phaseRows[i].start = prev;
-    }
-    const looseEvents = byTime(unplaced);
+    // The project's own level (AC47; the owner's ruling "After the phases (Recommended)",
+    // decisions/questions/P-005-ac47-unplaced-events.md): each phase keeps the operating model's fixed
+    // number (Discovery 1, Design 2, Build 3, Launch 4), whether or not the read holds events in it, and
+    // the events no phase holds are numbered 5, 6 and on after them, in the order of their time.
     const tops = [
-      ...phaseRows.map((r, i) => ({ kind: 'phase', phase: r.phase, start: r.start, rank: i, key: `0 ${r.phase}` })),
-      ...looseEvents.map((e, i) => ({ kind: 'event', event: e, start: timeOf(e), rank: i, key: `1 ${e.id}` })),
+      ...PHASES.filter((x) => phases.has(x)).map((phase) => ({ kind: 'phase', phase, top: PHASES.indexOf(phase) + 1 })),
+      ...byTime(unplaced).map((e, i) => ({ kind: 'event', event: e, top: PHASES.length + i + 1 })),
     ];
-    // An item with no start keeps its place after what it follows: events no time places go last.
-    tops.sort((a, b) => {
-      if (a.start !== null && b.start !== null && a.start !== b.start) return a.start - b.start;
-      if (a.start === null && b.start !== null) return 1;
-      if (b.start === null && a.start !== null) return -1;
-      if (a.kind !== b.kind) return a.kind === 'phase' ? -1 : 1;
-      return a.rank - b.rank;
-    });
-    let top = 0;
     for (const t of tops) {
-      top += 1;
+      const { top } = t;
       if (t.kind === 'event') { t.event.number = String(top); continue; }
       const phase = t.phase;
       const rows = [...phases.get(phase)].map(([code, list]) => {

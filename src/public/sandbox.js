@@ -53,6 +53,9 @@ import {
   isStandalone, permissionOf, currentSubscription, subscriptionValue, turnOn, USAGE_TITLE, usageView, RECHECK_WORDS, recheckOutcome,
   openTarget, tapDecision, deskAddress, OPENED_WORDS, GONE_WORDS, CANT_READ_WORDS,
 } from './lib/notifyview.js';
+// S-020 (M7): the timeline's places under `#/t/` (J13, AC48, AC10); the core screens keep every address they use today.
+import { isTimelineAddress, isBareOpen, TL_HOME } from './lib/tl-address.js';
+import { timelineView, keepPlace, restorePlace, leftPlace } from './timeline.js';
 
 let CONFIG = DEFAULT_CONFIG; // J7; the tests pass their own (AC42's five projects)
 
@@ -4784,6 +4787,9 @@ function renderWorkAhead(built, nowMs) {
  * member, sheet }.
  */
 export function parseRoute(hash) {
+  // S-020 (J13): a first part `t` is the timeline's, sent to its screens before the fallback below; the place under it is
+  // read by timeline.js. Every core address keeps its route, and no core address begins `#/t`.
+  if (isTimelineAddress(hash)) return { key: `t:${hash}`, screen: String(hash), kind: 'tl', name: null, sheet: null };
   const [r0, name, kind, ...rest] = routeParts(hash);
   // AC24 (from 2026-10-18): Work ahead, across projects, a screen of its own: from stage 1a the Plan tab (AC81).
   // From stage 5 (AC86): a milestone's sheet over Plan at `work/ms/<project>/<id>` (a sheet is not a screen: no history step).
@@ -5332,6 +5338,7 @@ const homeGroups = {
 // Start
 
 let render = () => {};
+let tlShown = null; // S-020: the timeline address last drawn, so its kept place is put back once per opening (AC10)
 
 /** The boxes as the trial view counts them: a pull request with the agents is not flagged (Terms; AC80, J22's rule 0). */
 function sandboxBoxes(built) {
@@ -5420,6 +5427,10 @@ export function startSandbox(opts = {}) {
   } catch {
     // the address keeps its ?open=; a reload follows it again
   }
+  // S-020 (J13, AC9; the owner's answer to open question 35): the start address and a bare open land on the timeline's
+  // home; `#/` itself still opens the core home. A core notification's tap (`?open=…`, AC74 to AC78) is the core's own
+  // address and keeps the screen it opens today.
+  if (isBareOpen(location.hash) && !opening.target) replaceHash(TL_HOME);
   nav.start();
   /** Every redraw patches the screen in place (AC56), so a refresh keeps it as the owner left it. */
   const show = (nodes) => {
@@ -5497,6 +5508,28 @@ export function startSandbox(opts = {}) {
     document.title = `Service Desk — ${desk.signedOut ? SIGNED_OUT_STATE.text : s.text}`; // the desk's name, then its state line (from stage 8; "Sandbox — " before)
     const r = nav.route;
     let node;
+    // S-020 (J13, AC48, AC10): a timeline place draws the timeline's shell, never a core screen or the core's bar.
+    if (r.kind === 'tl') {
+      boardState.drawn = null;
+      const tl = timelineView(location.hash, { projects: built.map((b) => b.project.repo) });
+      if (tl.address !== location.hash) {
+        nav.replace(tl.address);
+        return;
+      }
+      if (tlShown && tlShown !== tl.address) leftPlace(tlShown);
+      tlShown = tl.address;
+      try {
+        document.documentElement.classList.add('tl-page');
+        document.documentElement.classList.remove('v2-page', 'v2-home-page');
+      } catch {
+        // the shell still draws
+      }
+      show([tl.node]);
+      restorePlace(store, tl.address);
+      return;
+    }
+    if (tlShown) leftPlace(tlShown);
+    tlShown = null;
     if (r.kind === 'waiting') {
       // A sheet's address for a key no card on the board has (it waits no longer): Waiting, with no sheet.
       if (r.sheet != null && !sheetCards.has(String(r.sheet)) && !sheetFound(r.sheet, r.only) && settledFor(built, r.sheet, r.only)) {
@@ -5568,6 +5601,7 @@ export function startSandbox(opts = {}) {
       // The Waiting screen is drawn on mockup v2's ground (sandbox.css, html.v2-page); from stage 3 the
       // project's page and its Timeline too (AC83, AC84); from stage 5 Plan (AC86); and from stage 7
       // every trial-view screen, the ones no frame redraws among them, in both themes (AC88).
+      document.documentElement.classList.remove('tl-page');
       document.documentElement.classList.add('v2-page');
       // AC82: Home's column widens to two tiles a row from 720 px (sandbox.css). The root's class is its
       // own: Home's section is `.v2-home`, a grid, which the root must not become (the Design reviewer's
@@ -5617,6 +5651,14 @@ export function startSandbox(opts = {}) {
     }
   }
   window.addEventListener('hashchange', () => nav.changed());
+  // S-020 (AC10): where the owner is on a timeline place is kept on this device as they scroll.
+  let tlKeep = null;
+  window.addEventListener('scroll', () => {
+    if (!isTimelineAddress(location.hash)) return;
+    clearTimeout(tlKeep);
+    const at = location.hash;
+    tlKeep = setTimeout(() => keepPlace(store, at), 200);
+  }, { passive: true });
   // AC74, AC77: a tap reaching this window already open (sw.js hands the sandbox its address): the
   // closed read runs again before the item shows, and a cost tap reads the usage again (AC78). The
   // reply tells the service worker the page took it, so it need not navigate.

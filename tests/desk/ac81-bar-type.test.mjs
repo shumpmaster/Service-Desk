@@ -38,7 +38,8 @@ const current = (app) => tabs(app).filter((t) => t.attrs['aria-current'] === 'pa
 // rewritten in stage 3's pull request): no top row, `p/<name>` opening the page's Overview, and
 // `p/<name>/queue` still opening Waiting so filtered", :6559-6561): the cases below are stage 1a's, rewritten so.
 test('AC81: the trial view opens on Home; every screen carries the one bar Home · Waiting · Plan at its foot, its current tab named so (a project\'s page and its screens as Home\'s); no Projects or Portfolio tab; from stage 3 no top row on any screen', async () => {
-  const app = await opened('');
+  // S-020 (J13, AC9): a bare open lands on the timeline's home; the core home keeps `#/`, where this test opens it.
+  const app = await opened('#/');
   try {
     assert.ok(byClass(app.view, 'v2-home').length && byClass(app.view, 'v2-tile').length, 'Home, with its tiles (AC82)');
     for (const [hash, want, row] of [

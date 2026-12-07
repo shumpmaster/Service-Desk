@@ -15,7 +15,8 @@
 // it is that round's.
 //
 // Read here:
-//  - (v) and (xiii): a Critic's `critic.md` in a folder named for no pull request and no spec, told by its
+//  - (v) and (xiii): a Critic's `critic.md` in a folder named for no pull request and no spec, or a
+//    Critic's check filed among answer records (decisions/questions/<name>-critic[-<n>].md), told by its
 //    own title: a cold reading (one rolled-up event, its latest round's verdict, rolled into the event of
 //    the question or card its folder is named for); a readiness check in a project with no dispatch log
 //    and no cards (one event per round); a problem pre-mortem (one event, (ix)(f)); anything else none;
@@ -27,6 +28,7 @@
 
 import { NR, list, map, makeEvent, commitIndex, writtenBy, fileSource, specPiece, rosterRole } from './eventbase.js';
 import { stateWord } from './states.js';
+import { summaryRoundEvents } from './summaryrounds.js';
 
 const lines = (t) => String(t || '').replace(/^﻿/, '').replace(/\r\n?/g, '\n').split('\n');
 const word = (re) => new RegExp(`(?<![A-Za-z0-9])(?:${re})(?![A-Za-z0-9])`, 'i');
@@ -183,9 +185,48 @@ function readProject(p, sofar) {
     });
   };
 
+  /**
+   * (xiii) (specs/S-020.md:558): a Critic's check, `critic.md` in a folder under reviews/ or filed among
+   * answer records as decisions/questions/<name>-critic[-<n>].md, told by its own title; `name` is its
+   * folder's name, or the answer record's <name>, which a cold reading rolls into by a path.
+   */
+  const criticCheck = (path, text, name, keptPaths) => {
+    if (/Reviewed:.*\bS-\d{3}\b/.test(text)) return; // (xx)(c), (l): numbered by its folder and brief, no event
+    const kind = criticCheckKind(checkTitle(text));
+    if (!kind) return;
+    const rs = rounds(text);
+    const real = rs.filter((r) => r.verdict);
+    if (kind === 'readiness' && !keepsLogOrCards) {
+      const item = (/^([PQ]-\d{3})/.exec(name) || [])[1] || NR;
+      for (const r of rs.filter((x) => /^(PASS|FAIL)$/.test(x.verdict || ''))) {
+        roundEvent(path, r, { title: r.verdict === 'PASS' ? 'The brief passes its readiness check' : 'The brief fails its readiness check', who: rosterRole(repo, 'critic'), piece: item });
+      }
+      return;
+    }
+    if (kind === 'readiness') return; // in this repository readiness checks stay (viii)(a)'s
+    const latest = latestRound(rs);
+    const v = latest && latest.verdict ? latest.verdict : (real.length ? real[real.length - 1].verdict : null);
+    let rolls = null; let piece = (/^([PQ]-\d{3})/.exec(name) || [])[1] || NR;
+    if (kind === 'cold') {
+      const target = [`decisions/questions/${name}.md`, `queue/${name}.md`, `questions/${name}.md`].find((k) => k in files);
+      const ev = target && sofar.find((e) => e.id === `${repo}/${e.kind}/${target}` || (e.source && e.source.startsWith(`${target}@`)));
+      if (ev) { rolls = ev.id; piece = ev.piece; }
+    }
+    roundEvent(path, { verdict: v, whole: true }, {
+      title: kind === 'cold' ? 'The Critic reads a card cold' : 'The right problem, and its risks',
+      who: rosterRole(repo, 'critic'), piece, rolls_into: rolls, links: keptPaths.map((k) => fileSource(p, k)),
+    });
+  };
+
   for (const path of paths) {
     const text = files[path];
     let m;
+
+    // (xiii): a Critic's check filed among answer records, told by its title as a critic.md is.
+    if ((m = /^decisions\/questions\/([^/]+)-critic(?:-\d+)?\.md$/.exec(path))) {
+      criticCheck(path, text, m[1], []);
+      continue;
+    }
 
     // (ix)(e) Triage's return.
     if ((m = /^triage\/([^/]+)\.md$/.exec(path))) {
@@ -285,33 +326,7 @@ function readProject(p, sofar) {
 
     // (v), (xiii): a Critic's check told by its own title.
     if (name === 'critic') {
-      if (paths.some((k) => k.startsWith(`reviews/${dir}/`) && /Reviewed:.*\bS-\d{3}\b/.test(files[k]) && k === path)) continue; // (xx)(c), (l)
-      const title = checkTitle(text);
-      const kind = criticCheckKind(title);
-      if (!kind) continue;
-      const rs = rounds(text);
-      const real = rs.filter((r) => r.verdict);
-      if (kind === 'readiness' && !keepsLogOrCards) {
-        const item = (/^([PQ]-\d{3})/.exec(dir) || [])[1] || NR;
-        for (const r of rs.filter((x) => /^(PASS|FAIL)$/.test(x.verdict || ''))) {
-          roundEvent(path, r, { title: r.verdict === 'PASS' ? 'The brief passes its readiness check' : 'The brief fails its readiness check', who: rosterRole(repo, 'critic'), piece: item });
-        }
-        continue;
-      }
-      if (kind === 'readiness') continue; // in this repository readiness checks stay (viii)(a)'s
-      const latest = latestRound(rs);
-      const v = latest && latest.verdict ? latest.verdict : (real.length ? real[real.length - 1].verdict : null);
-      let rolls = null; let piece = (/^([PQ]-\d{3})/.exec(dir) || [])[1] || NR;
-      if (kind === 'cold') {
-        const target = [`decisions/questions/${dir}.md`, `queue/${dir}.md`, `questions/${dir}.md`].find((k) => k in files);
-        const ev = target && sofar.find((e) => e.id === `${repo}/${e.kind}/${target}` || (e.source && e.source.startsWith(`${target}@`)));
-        if (ev) { rolls = ev.id; piece = ev.piece; }
-      }
-      const kept = paths.filter((k) => k.startsWith(`reviews/${dir}/_critic-r`)).map((k) => fileSource(p, k));
-      roundEvent(path, { verdict: v, whole: true }, {
-        title: kind === 'cold' ? 'The Critic reads a card cold' : 'The right problem, and its risks',
-        who: rosterRole(repo, 'critic'), piece, rolls_into: rolls, links: kept,
-      });
+      criticCheck(path, text, dir, paths.filter((k) => k.startsWith(`reviews/${dir}/_critic-r`)));
       continue;
     }
 
@@ -322,6 +337,9 @@ function readProject(p, sofar) {
     if (paths.some((k) => k === `reviews/${dir}/critic.md`) && /^_critic-r\d+/.test(name)) continue; // a check's kept rounds
     otherDirRounds(p, path, name, text, add, byWriter, pieceOf);
   }
+  // (xvii), (xx)(e): the summary rounds recorders state in one line, where they match no kept round.
+  const isCold = (t) => !/Reviewed:.*\bS-\d{3}\b/.test(t) && criticCheckKind(checkTitle(t)) === 'cold';
+  out.push(...summaryRoundEvents(p, [...sofar, ...out], { rounds, isCold }));
   return out;
 }
 

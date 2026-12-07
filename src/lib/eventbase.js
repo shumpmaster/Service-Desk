@@ -113,18 +113,22 @@ export const OWNER = 'owner';
 export const isOwnerName = (v) => typeof v === 'string'
   && ((OWNER_LOGIN && v.trim().toLowerCase() === OWNER_LOGIN.toLowerCase()) || /^(the )?owner$/i.test(v.trim()));
 
-/** The agent id a commit's author is, by the agents' identity `<id> <<id>@agents.invalid>` (AGENTS.md §1), or null. */
+/**
+ * The Orchestrator by its commit identity, `orchestrator <orchestrator@agents.invalid>` (AGENTS.md §1): the
+ * one author whose commits are its records with no trailer (:409). Any other agent id with no trailer, off
+ * its build branch, is "anything else": null here, so `not recorded`.
+ */
 export function agentAuthor(c) {
   const a = (c && c.commit && c.commit.author) || {};
-  const m = /^([a-z][a-z0-9-]*)@agents\.invalid$/i.exec(String(a.email || '').trim());
-  return m && String(a.name || '').trim().toLowerCase() === m[1].toLowerCase() ? m[1].toLowerCase() : null;
+  return /^orchestrator@agents\.invalid$/i.test(String(a.email || '').trim()) && /^orchestrator$/i.test(String(a.name || '').trim())
+    ? 'orchestrator' : null;
 }
 
 /**
  * Who wrote a file, and when, from the commit that added it ("the record writer", specs/S-020.md:409;
- * AC3, AC6), decided by the commit's author: an agent's commit (an `Agent-Session:` trailer, or an author
- * that is an agent id, `<id>@agents.invalid`) is that agent's record (`the Orchestrator` for
- * `orchestrator`, else `agent <role>`), made when it was committed (`recorded_at`); a commit the owner
+ * AC3, AC6), decided by the commit's author: an agent's commit (an `Agent-Session:` trailer, or the
+ * Orchestrator's own identity) is that agent's record (`the Orchestrator` for `orchestrator`, else
+ * `agent <role>`), made when it was committed (`recorded_at`); a commit the owner
  * makes is the owner's own act, `occurred_at` its author time, writer `not recorded`; any other commit's
  * writer is `not recorded`. No writer is filled in by default (AC1).
  */

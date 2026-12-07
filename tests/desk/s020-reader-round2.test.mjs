@@ -57,7 +57,8 @@ test('The record writer, specs/S-020.md:409: an owner-committed verdict file is 
   assert.equal(e.title, NR, 'no heading: the title is not recorded, never "Review of pull request #63" (AC1)');
   // An agent id's commit with no trailer is that agent's record.
   assert.equal(writtenBy(commit({ name: 'orchestrator', date: '2026-11-01T00:00:00Z' })).writer, 'the Orchestrator');
-  assert.equal(writtenBy(commit({ name: 'builder', date: '2026-11-01T00:00:00Z' })).writer, 'agent builder');
+  assert.equal(writtenBy(commit({ name: 'builder', date: '2026-11-01T00:00:00Z' })).writer, NR, 'another agent id with no trailer, off its build branch, is not recorded (round 3)');
+  assert.equal(writtenBy(commit({ name: 'builder', date: '2026-11-01T00:00:00Z', message: 'Work\n\nAgent-Session: session_01Z' })).writer, 'agent builder');
   assert.equal(writtenBy(commit({ name: 'someone', email: 'someone@example.com', date: '2026-11-01T00:00:00Z' })).writer, NR);
 });
 

@@ -120,7 +120,7 @@ function readProjectSessions(p) {
     const items = [...new Set(own.flatMap((c) => list(c.files).map((f) => f && workItem(f.filename)).filter(Boolean)))].sort();
     events.push(makeEvent(repo, {
       kind: 'session start', sourceId: id, source: fileSource(p, path, start._line),
-      title: typeof start.doing === 'string' ? start.doing : '',
+      title: typeof start.doing === 'string' && start.doing.trim() ? start.doing : NR,
       state: end ? 'done' : 'running', word: stateWord(end ? 'done' : 'running'),
       who: ROLE_ID, writer: `agent ${ROLE_ID}`,
       occurred_at: start.time || NR, recorded_at: w.recorded_at,

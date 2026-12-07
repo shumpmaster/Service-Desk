@@ -66,6 +66,8 @@ export function deciding(text) {
   return { verdict: m ? m[1] : null, line: found + 1 };
 }
 
+const dayOf = (t) => (typeof t === 'string' && /^\d{4}-\d{2}-\d{2}/.test(t) ? t.slice(0, 10) : null);
+
 const verdictState = (v) => (v === 'PASS' ? 'passed' : v === 'FAIL' ? 'failed' : 'unknown');
 
 /** The dispatch log's lines, each with its file and line number, in log order. */
@@ -84,16 +86,15 @@ function readLog(files) {
 
 /**
  * The uptake of the recorded mark ("Who decided" (b), specs/S-020.md:415; tests/acceptance/S-018/README.md:144,
- * open point 12): the one main-line commit that adds a docs/LEDGER.md entry naming model S-042 together with
- * governance/OPERATING_MODEL_VERSION reading 3.9.0 or later at that commit. Its index on the first-parent
- * line (oldest first), or null while the desk cannot read such a record there ((a) applies).
+ * open point 12): the main-line commit that adds the docs/LEDGER.md entry naming model S-042 together with
+ * governance/OPERATING_MODEL_VERSION at 3.9.0 or later. Its index on the first-parent line (oldest first),
+ * or null while the desk cannot read such a record there ((a) applies).
  *
- * A read holds a commit's changed paths but not its diff (README:46), and the files only as main holds
- * them. So the version at a commit is known only from the last main-line commit that changed the version
- * file (main's version is what it set); that commit is the uptake when the version reads 3.9.0 or later,
- * it also changed docs/LEDGER.md, and main's ledger holds an entry naming S-042. Any other commit touching
- * both files (an earlier model sync) is never the uptake; where the last version change did not touch the
- * ledger, the uptake cannot be read and (a) applies.
+ * A read holds a commit's changed paths but not its diff (README:46), so the adding commit is told by the
+ * entry's own `date:`: the first main-line commit, on or after that day, that changed both files. A later
+ * model sync touching both files (Service-Desk's 3.10 sync, 9c50e328) never moves it, and a sync touching
+ * only the version file never switches (b) off. The version is read where the read can tell it: main's
+ * version file must read 3.9.0 or later.
  */
 function uptakeIndex(p, idx) {
   const files = map(p.files);
@@ -102,12 +103,13 @@ function uptakeIndex(p, idx) {
   if (typeof ledger !== 'string' || typeof version !== 'string') return null;
   const v = /^(\d+)\.(\d+)\.(\d+)/.exec(version.trim());
   if (!v || Number(v[1]) * 1000 + Number(v[2]) < 3009) return null;
-  if (!ledgerEntries(ledger).some((e) => /\bS-042\b/.test(e.text))) return null;
+  const entry = ledgerEntries(ledger).find((e) => /\bS-042\b/.test(e.text) && dayOf(e.fields.date));
+  if (!entry) return null;
+  const date = dayOf(entry.fields.date);
   const touches = (c, f) => list(c.files).some((x) => x && x.filename === f);
-  let last = -1;
-  idx.mainLine.forEach((c, i) => { if (touches(c, 'governance/OPERATING_MODEL_VERSION')) last = i; });
-  if (last < 0 || !touches(idx.mainLine[last], 'docs/LEDGER.md')) return null;
-  return last;
+  const i = idx.mainLine.findIndex((c) => touches(c, 'docs/LEDGER.md') && touches(c, 'governance/OPERATING_MODEL_VERSION')
+    && (dayOf(commitInfo(c).committerDate) || '') >= date);
+  return i >= 0 ? i : null;
 }
 
 /** A ledger's entries: { id, title, line, text, fields }. */
@@ -316,7 +318,6 @@ function milestonesLine(text) {
 }
 
 // ---------- the ledger ----------
-const dayOf = (t) => (typeof t === 'string' && /^\d{4}-\d{2}-\d{2}/.test(t) ? t.slice(0, 10) : null);
 
 /**
  * The main-line commit that added a ledger entry (J1 (xx)(f), specs/S-020.md:579), as far as a read can

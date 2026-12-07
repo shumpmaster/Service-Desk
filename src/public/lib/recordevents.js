@@ -12,13 +12,15 @@
 //  - the dispatch log's outcome lines (iv) and (viii), and a step started with no ending record, running
 //    for 2 hours and stalled after (AC8);
 //  - verdict files: a pull request's (i), a spec's plan.md (ii), a Critic's view of a gate case (vi);
-//  - research (xv): a question file, its memo and its source check.
-// The review rounds read by their own words ((iii), (v), (ix), (xi), (xiii), (xiv)) are reviewrounds.js's.
-// Not read yet (returned as undone): table rule (x)'s main-line commits and (xvii), (xx)(e)'s stated rounds.
+//  - research (xv): a question file, its memo and its source check;
+//  - table rule (x)'s main-line commits (:581): a spec drafted and frozen (:116, :120), a library entry
+//    filed (:148) and an experiment registered (:151), each an `other` event.
+// The review rounds read by their own words ((iii), (v), (ix), (xi), (xiii), (xiv)) and the summary
+// rounds of (xvii) and (xx)(e) are reviewrounds.js's.
 
 import {
   NR, ms, repoName, first, list, map, makeEvent, commitIndex, commitInfo, writtenBy, fileSource, itemOfPath,
-  specPiece, specMilestones, roleOf, OWNER, isOwnerName, rosterRole,
+  specPiece, specMilestones, roleOf, OWNER, isOwnerName, rosterRole, writerOfRole, sessionOf,
 } from './eventbase.js';
 import { stateWord } from './states.js';
 import { rounds } from './reviewrounds.js';
@@ -66,7 +68,12 @@ export function deciding(text) {
   return { verdict: m ? m[1] : null, line: found + 1 };
 }
 
-const dayOf = (t) => (typeof t === 'string' && /^\d{4}-\d{2}-\d{2}/.test(t) ? t.slice(0, 10) : null);
+/** The UTC day of an instant (or of a bare date), never the day its string is written in (round 3, finding 2). */
+const dayOf = (t) => {
+  if (typeof t !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(t)) return null;
+  const n = ms(t);
+  return Number.isFinite(n) ? new Date(n).toISOString().slice(0, 10) : null;
+};
 
 const verdictState = (v) => (v === 'PASS' ? 'passed' : v === 'FAIL' ? 'failed' : 'unknown');
 
@@ -273,6 +280,101 @@ function readProjectRecords(p, input, options) {
   // ---------- research (xv) ----------
   out.push(...researchEvents(p, idx, files, paths, log, make, src));
 
+  // ---------- table rule (x): the main-line commits a card-map row names ----------
+  out.push(...tableRuleXEvents(p, idx, files, paths, make));
+
+  return out;
+}
+
+// ---------- table rule (x) (specs/S-020.md:581, rows :116, :120, :148, :151) ----------
+
+/**
+ * The main branch's commits as the read holds them, oldest first: its first-parent line where the read
+ * reaches the main branch's tip, else the commits the read got from the main branch (`commits`).
+ */
+function mainCommits(p, idx) {
+  const cs = idx.mainLine.length ? idx.mainLine : list(p.commits).filter((c) => c && c.commit && c.commit.committer);
+  return [...cs].sort((a, b) => (ms(a.commit.committer.date) - ms(b.commit.committer.date)) || (a.sha < b.sha ? -1 : 1));
+}
+
+const touchesPath = (c, path, statuses) => list(c && c.files).some((f) => f && f.filename === path && (!statuses || statuses.includes(f.status)));
+
+/**
+ * The main-line commit after which a spec's line 3 starts `status: frozen` (:120). A read holds each
+ * commit's changed paths but not its diff (tests/acceptance/S-018/README.md:46), so the commit is told by
+ * the line itself: where its `frozen_at:` names a commit, that commit; where it names a day, the last
+ * main-line commit to change the spec on or before that day (UTC); otherwise, where only one main-line
+ * commit ever changed the spec, that one (it came in frozen). Else none: no event (AC1, never a guess).
+ */
+function frozenBy(main, path, text) {
+  const l3 = lines(text)[2] || '';
+  if (!/^status:\s*frozen\b/.test(l3)) return null;
+  const touching = main.filter((c) => touchesPath(c, path));
+  if (!touching.length) return null;
+  const at = (/\bfrozen_at:\s*(\S+)/.exec(l3) || [])[1] || '';
+  if (/^[0-9a-f]{7,40}$/.test(at)) return touching.find((c) => c.sha.startsWith(at)) || null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(at)) {
+    const by = touching.filter((c) => (dayOf(commitInfo(c).committerDate) || '9999') <= at);
+    return by.length ? by[by.length - 1] : null;
+  }
+  return touching.length === 1 ? touching[0] : null;
+}
+
+/** An experiment registration's id (J1 (iii)): the id its line 1 names, where the file is `<id>.md` or `<id>-<slug>.md`. */
+function registrationId(path, text) {
+  const m = /^experiments\/([^/_][^/]*)\.md$/.exec(path);
+  if (!m) return null;
+  const l1 = lines(text)[0] || '';
+  const id = (/^# Experiment registration — (\S+)/.exec(l1) || /^# Experiment (\S+) —/.exec(l1) || [])[1];
+  return id && (m[1] === id || m[1].startsWith(`${id}-`)) ? id : null;
+}
+
+/**
+ * Table rule (x) (:581): a row marked (x) is an event of `kind` `other`, its `kind_name` the card map's
+ * name for the row, made from the main-line commit the row names: `who`, `writer` and time that commit's,
+ * as J1's commit line gives them; `source` the file at that commit; its Records the file and the commit;
+ * the commit's own event rolls into it (eventreader.js); its state `unknown`, no line of these records
+ * giving one (J2, AC5). Read here: "A spec is drafted" (:116), "A spec is frozen" (:120), "A fact is filed
+ * in the library" (:148, rolled up, `rolls_into` null where no record names the step it serves) and "An
+ * experiment is registered" (:151).
+ */
+function tableRuleXEvents(p, idx, files, paths, make) {
+  const out = [];
+  const main = mainCommits(p, idx);
+  const addedOnMain = (path) => main.find((c) => touchesPath(c, path, ['added', 'renamed', 'copied'])) || null;
+  const push = (row, kindName, path, c, extra = {}) => {
+    const i = commitInfo(c);
+    out.push(make({
+      kind: 'other', sourceId: `${path}@${c.sha}#${row}`, kind_name: kindName,
+      source: `${path}@${c.sha}`, title: firstHeading(files[path]) || kindName,
+      state: 'unknown', word: stateWord('unknown'),
+      who: i.name, writer: i.agent ? writerOfRole(i.agent) : NR,
+      occurred_at: i.authorDate, recorded_at: i.committerDate, session: sessionOf(i.tr['Agent-Session']),
+      links: [fileSource(p, path), `https://github.com/${p.project}/commit/${c.sha}`],
+      ...extra,
+    }));
+  };
+  for (const path of paths) {
+    const text = files[path];
+    let m;
+    if ((m = /^specs\/(S-\d+)(?:-[^/]*)?\.md$/.exec(path))) {
+      const extra = { piece: specPiece(p, m[1]) || NR, milestones: specMilestones(p, m[1]) || NR };
+      const added = addedOnMain(path);
+      if (added) push(':116', 'A spec is drafted', path, added, extra);
+      const frozen = frozenBy(main, path, text);
+      if (frozen) push(':120', 'A spec is frozen', path, frozen, extra);
+      continue;
+    }
+    if (/^library\//.test(path)) {
+      const added = addedOnMain(path);
+      if (added) push(':148', 'A fact is filed in the library', path, added, { rolls_into: null });
+      continue;
+    }
+    if (registrationId(path, text)) {
+      const added = addedOnMain(path);
+      if (added) push(':151', 'An experiment is registered', path, added, { piece: itemOfPath(path) || NR, milestones: milestonesLine(text) });
+    }
+  }
   return out;
 }
 

@@ -20,6 +20,7 @@ export function readTimeline(input, options = {}) {
   const sofar = [...github, ...records];
   const reviews = readReviewRounds(input, { eventsOf: (project) => sofar.filter((e) => e.project === project) });
   const events = [...sofar, ...reviews, ...sessionEvents];
+  rollCommitsIntoRowX(events);
   const filesByRepo = new Map(((input && input.projects) || []).map((p) => [p.project, p.files || {}]));
   const sprintsByRepo = new Map(((input && input.projects) || []).map((p) => [p.project, sprintsOf(p)]));
   numberEvents(events, (project) => filesByRepo.get(project) || {}, (project) => sprintsByRepo.get(project) || []);
@@ -44,4 +45,19 @@ function sprintsOf(p) {
       && (pullRe.test(x) || [...shas].some((sha) => x.includes(sha))));
     return { ...s, holds };
   });
+}
+
+/**
+ * Table rule (x) (specs/S-020.md:581): "the commit's own event rolls into it". A commit whose files make
+ * several (x) events rolls into the first of them (by the order the reader made them, which is by path).
+ */
+function rollCommitsIntoRowX(events) {
+  const commits = new Map(events.filter((e) => e.kind === 'commit').map((e) => [`${e.project} ${e.source}`, e]));
+  for (const x of events) {
+    if (x.kind !== 'other') continue;
+    for (const link of x.links) {
+      const c = commits.get(`${x.project} ${link}`);
+      if (c && c.rolls_into === null) c.rolls_into = x.id;
+    }
+  }
 }

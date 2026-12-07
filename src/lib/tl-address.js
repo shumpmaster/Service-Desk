@@ -61,26 +61,27 @@ export function place(screen, extra = {}) {
 
 /**
  * Read a timeline address. Returns { place, unread } where `place` is the place the address names as far as it could
- * be read, and `unread` null or what could not be read in it (a part no form has, or a part that is not
+ * be read, and `unread` null or what could not be read in it: { missing: 'project' | 'event' | 'sheet' | 'record' }
+ * for a part the address leaves out, or { part } for a part no form has (or one that is not
  * percent-encoded properly), so the nearest readable place opens with one line saying so (AC48). Whether the
  * project, event or step exists in the records read is `resolvePlace`'s, below.
  */
-export function parseTimeline(hash) {
-  if (!isTimelineAddress(hash)) return { place: place('home'), unread: 'that address' };
+export function parseTimeline(hash, { joinRepo = true } = {}) {
+  if (!isTimelineAddress(hash)) return { place: place('home'), unread: { part: String(hash) } };
   const parts = fragmentOf(hash).replace(/^\/t\/?/, '').split('/').filter((s) => s !== '');
   if (parts.length === 0) return { place: place('home'), unread: null };
   const [p0, ...rest] = parts;
-  if (TOP.includes(p0)) return { place: place(p0), unread: rest.length ? rest.join('/') : null };
-  if (p0 !== 'p') return { place: place('home'), unread: p0 };
-  if (rest.length === 0) return { place: place('home'), unread: 'a project' };
+  if (TOP.includes(p0)) return { place: place(p0), unread: rest.length ? { part: rest.join('/') } : null };
+  if (p0 !== 'p') return { place: place('home'), unread: { part: p0 } };
+  if (rest.length === 0) return { place: place('home'), unread: { missing: 'project' } };
   let [rp, ...tail] = rest;
   const r = decode(rp);
-  if (!r.ok) return { place: place('home'), unread: rp };
+  if (!r.ok) return { place: place('home'), unread: { part: rp } };
   let project = r.value;
   // `<repo>` written as owner/repo without encoding its "/": the next part is the repository, not a form letter.
-  if (!project.includes('/') && tail.length && !['e', 's', 'r'].includes(tail[0])) {
+  if (joinRepo && !project.includes('/') && tail.length && !['e', 's', 'r'].includes(tail[0])) {
     const r2 = decode(tail[0]);
-    if (!r2.ok) return { place: place('home'), unread: tail[0] };
+    if (!r2.ok) return { place: place('home'), unread: { part: tail[0] } };
     project = `${project}/${r2.value}`;
     tail = tail.slice(1);
   }
@@ -88,26 +89,26 @@ export function parseTimeline(hash) {
   if (tail.length === 0) return { place: page, unread: null };
   const [form, ...more] = tail;
   if (form === 'e') {
-    if (more.length === 0) return { place: page, unread: 'an event' };
+    if (more.length === 0) return { place: page, unread: { missing: 'event' } };
     const d = decode(more.join('/'));
-    if (!d.ok) return { place: page, unread: more.join('/') };
+    if (!d.ok) return { place: page, unread: { part: more.join('/') } };
     return { place: { ...page, event: d.value }, unread: null };
   }
   if (form === 's') {
-    if (more.length < 2) return { place: page, unread: more.length ? more[0] : 'a sheet' };
+    if (more.length < 2) return { place: page, unread: more.length ? { part: more[0] } : { missing: 'sheet' } };
     const k = decode(more[0]);
     const id = decode(more.slice(1).join('/'));
-    if (!k.ok || !SHEET_KINDS.includes(k.value)) return { place: page, unread: k.value };
-    if (!id.ok) return { place: page, unread: more.slice(1).join('/') };
+    if (!k.ok || !SHEET_KINDS.includes(k.value)) return { place: page, unread: { part: k.value } };
+    if (!id.ok) return { place: page, unread: { part: more.slice(1).join('/') } };
     return { place: { ...page, sheet: { kind: k.value, id: id.value } }, unread: null };
   }
   if (form === 'r') {
-    if (more.length === 0) return { place: page, unread: 'a record' };
+    if (more.length === 0) return { place: page, unread: { missing: 'record' } };
     const d = decode(more.join('/'));
-    if (!d.ok) return { place: page, unread: more.join('/') };
+    if (!d.ok) return { place: page, unread: { part: more.join('/') } };
     return { place: { ...page, reader: d.value }, unread: null };
   }
-  return { place: page, unread: form };
+  return { place: page, unread: { part: form } };
 }
 
 /** The one address of a place (J13), each id percent-encoded. */
@@ -122,18 +123,24 @@ export function addressOf(pl) {
 }
 
 /**
- * The one line saying what could not be found (AC48), drawn in ProjectStates' can't-read style. The words are the
- * desk's own: v56 draws the line's place and style, not its words (decisions/questions/P-005-s015-undrawn.md, 3A).
+ * The one line saying what could not be found (AC48), drawn in ProjectStates' can't-read style: { words, code }, its plain
+ * words first and any id after them in grey (PlainTitle's "code in grey"), or null for none. The words are the desk's
+ * own: v56 draws the line's place and style, not its words (decisions/questions/P-005-s015-undrawn.md, 3A).
  */
-export function notFoundLine(what) {
+export function notFoundParts(what) {
   switch (what.kind) {
-    case 'unread': return `Can't open ${what.part === 'that address' ? 'that address' : `“${what.part}”`}: the desk has no such place`;
-    case 'project': return `Can't find ${repoName(what.project)}: it is not a project the desk reads`;
-    case 'event': return `Can't find that event in what the desk has read: ${what.id}`;
-    case 'sheet': return `Can't find that ${what.sheet} in what the desk has read: ${what.id}`;
-    default: return 'Can\'t find that place';
+    case 'missing': return { words: `Can’t open that address: it names no ${what.missing}`, code: null };
+    case 'unread': return { words: 'Can’t open that address: the desk has no such place', code: what.part };
+    case 'project': return { words: `Can’t find ${repoName(what.project)}: it is not a project the desk reads`, code: null };
+    case 'event': return { words: 'Can’t find that event in what the desk has read', code: what.id };
+    case 'sheet': return { words: `Can’t find that ${what.sheet} in what the desk has read`, code: what.id };
+    default: return { words: 'Can’t find that place', code: null };
   }
 }
+
+/** The line as one string: its words, then its id after a space (the adapter's `not_found`; the page's screen reader). */
+export const lineText = (parts) => (parts ? (parts.code ? `${parts.words} ${parts.code}` : parts.words) : null);
+export const notFoundLine = (what) => lineText(notFoundParts(what));
 
 /**
  * Open an address against what the desk has read: the place itself where it exists, else the nearest place that does
@@ -141,24 +148,32 @@ export function notFoundLine(what) {
  *
  * `world` is { projects: [<the desk's own project names>], hasEvent(project, id), hasSheet(project, kind, id) }, the
  * last two answering true, false, or null where this build cannot yet tell (that place opens as asked; its own screen
- * says what it holds). Returns { address, place, notFound }.
+ * says what it holds). Returns { address, place, notFound, notFoundParts }: the line as one string and as { words, code }.
  */
 export function resolvePlace(hash, world) {
-  const { place: pl, unread } = parseTimeline(hash);
-  const done = (p, line) => ({ address: addressOf(p), place: p, notFound: line || null });
-  let line = unread ? notFoundLine({ kind: 'unread', part: unread }) : null;
+  const parsed = parseTimeline(hash);
+  const { place: pl, unread } = parsed;
+  const done = (p, parts) => ({ address: addressOf(p), place: p, notFound: lineText(parts || null), notFoundParts: parts || null });
+  const line = !unread ? null : unread.missing ? notFoundParts({ kind: 'missing', missing: unread.missing }) : notFoundParts({ kind: 'unread', part: unread.part });
   if (pl.screen !== 'project') return done(pl, line);
-  const own = (world.projects || []).find((x) => x === pl.project) || (world.projects || []).find((x) => repoName(x) === repoName(pl.project));
-  if (!own) return done(place('home'), notFoundLine({ kind: 'project', project: pl.project }));
+  const ownOf = (name) => (world.projects || []).find((x) => x === name) || (world.projects || []).find((x) => repoName(x) === repoName(name));
+  const own = ownOf(pl.project);
+  if (!own) {
+    // `<repo>/<part>` with no form letter: the project, with its unknown part, is nearer than home (J13; AC48).
+    const alone = parseTimeline(hash, { joinRepo: false });
+    const near = alone.place.project !== pl.project ? ownOf(alone.place.project) : null;
+    if (near && alone.unread && alone.unread.part) return done(place('project', { project: near }), notFoundParts({ kind: 'unread', part: alone.unread.part }));
+    return done(place('home'), notFoundParts({ kind: 'project', project: pl.project }));
+  }
   const page = place('project', { project: own });
   if (pl.event != null) {
-    if (world.hasEvent && world.hasEvent(own, pl.event) === false) return done(page, notFoundLine({ kind: 'event', id: pl.event }));
+    if (world.hasEvent && world.hasEvent(own, pl.event) === false) return done(page, notFoundParts({ kind: 'event', id: pl.event }));
     return done({ ...page, event: pl.event }, line);
   }
   if (pl.sheet) {
     const { kind, id } = pl.sheet;
     const known = kind === 'about' ? repoName(id) === repoName(own) : world.hasSheet ? world.hasSheet(own, kind, id) : null;
-    if (known === false) return done(page, notFoundLine({ kind: kind === 'event' || kind === 'handover' ? 'event' : 'sheet', sheet: kind, id }));
+    if (known === false) return done(page, notFoundParts({ kind: kind === 'event' || kind === 'handover' ? 'event' : 'sheet', sheet: kind, id }));
     return done({ ...page, sheet: { kind, id: kind === 'about' ? own : id } }, line);
   }
   if (pl.reader) return done({ ...page, reader: pl.reader }, line);

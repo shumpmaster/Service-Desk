@@ -36,50 +36,81 @@ export function domOf(node, inSvg = false) {
   return el;
 }
 
-// The line saying what could not be found stays on the place it opened until the owner moves on (AC48).
-const said = { address: null, line: null };
-
-/**
- * The timeline's place for an address, as the page draws it: { address, place, notFound, node }. `world` is what the
- * desk knows (resolvePlace's): the connected projects, and whether an event or a step is in the records read.
- */
-export function timelineView(hash, world) {
-  const r = resolvePlace(hash, world);
-  if (r.notFound) Object.assign(said, { address: r.address, line: r.notFound });
-  else if (said.address !== r.address) Object.assign(said, { address: null, line: null });
-  const notFound = said.address === r.address ? said.line : null;
-  ensureStyles();
-  return { ...r, notFound, node: domOf(shellTree({ place: r.place, notFound })) };
-}
+// The line saying what could not be found stays on the place it opened until the owner moves on (AC48), across a reload
+// too (AC10): it is kept on the device with the address it was said on, and goes once the owner opens any other place,
+// a core screen among them.
+export const SAID_KEY = 'desk-tl-said-v1';
 
 /** Whether the page shows a timeline place for this address. */
 export const isTimeline = isTimelineAddress;
 
-// ---------- the kept place on the page (AC10) ----------
-const restored = new Set();
-
-/** Keep where the owner is on this place (its scroll), on this device only. */
-export function keepPlace(store, address) {
+/**
+ * The timeline on one opening of the page, over the device's store (src/lib/store.js): what it holds lasts as long as
+ * the page, so each opening starts from what the device kept. Returns { view, forgetSaid, keepPlace, restorePlace,
+ * leftPlace }.
+ */
+export function createTimeline(store) {
+  const said = { address: null, line: null };
   try {
-    keepAt(store, address, { y: typeof window !== 'undefined' ? window.scrollY || 0 : 0 });
+    const v = store ? store.getJSON(SAID_KEY, null) : null;
+    if (v && typeof v.address === 'string' && v.line && typeof v.line.words === 'string') Object.assign(said, { address: v.address, line: v.line });
   } catch {
-    // the device's storage can't be written: the place is still the address
+    // nothing kept: no line
   }
-}
-
-/** Once per address opened, put the owner back where they were on it (the scroll kept on this device). */
-export function restorePlace(store, address) {
-  if (restored.has(address)) return;
-  restored.add(address);
-  try {
-    const k = keptAt(readKept(store), address);
-    if (k.y && typeof window !== 'undefined' && typeof window.scrollTo === 'function') window.scrollTo(0, k.y);
-  } catch {
-    // nothing kept, or storage unreadable: the place opens at its top
-  }
-}
-
-/** Forget which addresses were put back, so an address opened again restores its place again. */
-export function leftPlace(address) {
-  restored.delete(address);
+  const saveSaid = () => {
+    try {
+      if (!store) return;
+      if (said.address) store.setJSON(SAID_KEY, { address: said.address, line: said.line });
+      else store.remove(SAID_KEY);
+    } catch {
+      // the line stays for this opening only
+    }
+  };
+  const restored = new Set();
+  const api = {
+    /** The owner moved on (to any other place, or to a core screen): the line goes. */
+    forgetSaid() {
+      if (!said.address) return;
+      Object.assign(said, { address: null, line: null });
+      saveSaid();
+    },
+    /**
+     * The timeline's place for an address, as the page draws it: { address, place, notFound, node }. `world` is what the
+     * desk knows (resolvePlace's): the connected projects, and whether an event or a step is in the records read.
+     */
+    view(hash, world) {
+      const r = resolvePlace(hash, world);
+      if (r.notFoundParts) {
+        Object.assign(said, { address: r.address, line: r.notFoundParts });
+        saveSaid();
+      } else if (said.address !== r.address) api.forgetSaid();
+      const notFound = said.address === r.address ? said.line : null;
+      ensureStyles();
+      return { ...r, notFound, node: domOf(shellTree({ place: r.place, notFound })) };
+    },
+    /** Keep where the owner is on this place (its scroll), on this device only (AC10). */
+    keepPlace(address) {
+      try {
+        keepAt(store, address, { y: typeof window !== 'undefined' ? window.scrollY || 0 : 0 });
+      } catch {
+        // the device's storage can't be written: the place is still the address
+      }
+    },
+    /** Once per address opened, put the owner back where they were on it (the scroll kept on this device). */
+    restorePlace(address) {
+      if (restored.has(address)) return;
+      restored.add(address);
+      try {
+        const k = keptAt(readKept(store), address);
+        if (k.y && typeof window !== 'undefined' && typeof window.scrollTo === 'function') window.scrollTo(0, k.y);
+      } catch {
+        // nothing kept, or storage unreadable: the place opens at its top
+      }
+    },
+    /** Forget which addresses were put back, so an address opened again restores its place again. */
+    leftPlace(address) {
+      restored.delete(address);
+    },
+  };
+  return api;
 }

@@ -37,9 +37,14 @@ function icon(name, cls = 'i') {
   return n('svg', { class: cls, 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 256 256', fill: 'currentColor' }, n('path', { d: ICONS[name] }));
 }
 
-/** AC48's one line, in ProjectStates' can't-read block (dk-npcant), as a status the screen reader says. */
+/**
+ * AC48's one line, in ProjectStates' can't-read block (dk-npcant), as a status the screen reader says: its plain words,
+ * then any id after them in grey (PlainTitle). `line` is { words, code } (tl-address.js notFoundParts) or plain words.
+ */
 export function notFoundNode(line) {
-  return line ? n('div', { class: 'tl-cant', role: 'status', 'data-k': 'tl-not-found' }, n('p', {}, line)) : null;
+  if (!line) return null;
+  const { words, code } = typeof line === 'string' ? { words: line, code: null } : line;
+  return n('div', { class: 'tl-cant', role: 'status', 'data-k': 'tl-not-found' }, n('p', {}, words, code ? [' ', n('span', { class: 'code' }, code)] : null));
 }
 
 /** The tab bar (TabBar: Desk and Needs you) and the round Now button (RoundButton). */
@@ -53,7 +58,7 @@ export function tabBarNodes(pl) {
 }
 
 /**
- * The shell for a place: { place, notFound } as resolvePlace gives it. Returns the tree's root, a `section.tl`.
+ * The shell for a place: { place, notFound }, notFound as resolvePlace's notFoundParts (or plain words). Returns the tree's root, a `section.tl`.
  * `built` names the screens whose own drawing exists (none in this piece); the others are drawn as empty frames.
  */
 export function shellTree({ place, notFound }, built = {}) {
@@ -63,9 +68,11 @@ export function shellTree({ place, notFound }, built = {}) {
   if (screen === 'project') top.push(n('a', { class: 'tl-circ', href: TL_HOME, 'aria-label': SHELL_WORDS.back, 'data-k': 'tl-back' }, icon('back')));
   const body = [];
   if (notFound) body.push(notFoundNode(notFound));
-  if (screen === 'home') body.push(n('p', { class: 'tl-core' }, n('a', { class: 'tl-textbtn', href: CORE_HOME, 'data-k': 'tl-core-home' }, SHELL_WORDS.coreHome)));
   const drawn = typeof built[screen] === 'function' ? built[screen](place) : null;
   body.push(drawn || n('div', { class: 'tl-empty', 'data-screen': screen, 'aria-hidden': 'true' }));
+  // AC9's one link to the core home sits at the foot of home's frame, after the drawn screen, never above where HomeHeader
+  // goes (the Chief of Staff's ruling on the Design reviewer's round 1, finding 2).
+  if (screen === 'home') body.push(n('p', { class: 'tl-core' }, n('a', { class: 'tl-textbtn', href: CORE_HOME, 'data-k': 'tl-core-home' }, SHELL_WORDS.coreHome)));
   return n('section', { class: 'tl', 'data-screen': screen },
     top.length ? n('header', { class: 'tl-top' }, top) : null,
     n('div', { class: 'tl-frame' }, body),
@@ -92,7 +99,7 @@ export function textOf(node) {
   if (node == null) return '';
   if (typeof node === 'string') return node;
   if (node.tag === 'svg' || node.attrs['aria-hidden'] === 'true') return '';
-  return node.children.map(textOf).filter((s) => s !== '').join(' ');
+  return node.children.map((c) => textOf(c).trim()).filter((s) => s !== '').join(' ');
 }
 
 const ROLE = { a: 'link', button: 'button', nav: null };

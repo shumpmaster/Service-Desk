@@ -55,7 +55,7 @@ import {
 } from './lib/notifyview.js';
 // S-020 (M7): the timeline's places under `#/t/` (J13, AC48, AC10); the core screens keep every address they use today.
 import { isTimelineAddress, isBareOpen, TL_HOME } from './lib/tl-address.js';
-import { timelineView, keepPlace, restorePlace, leftPlace } from './timeline.js';
+import { createTimeline } from './timeline.js';
 
 let CONFIG = DEFAULT_CONFIG; // J7; the tests pass their own (AC42's five projects)
 
@@ -5432,6 +5432,8 @@ export function startSandbox(opts = {}) {
   // address and keeps the screen it opens today.
   if (isBareOpen(location.hash) && !opening.target) replaceHash(TL_HOME);
   nav.start();
+  // S-020: the timeline on this opening, over the device's store (its kept place and AC48's line).
+  const timeline = createTimeline(store);
   /** Every redraw patches the screen in place (AC56), so a refresh keeps it as the owner left it. */
   const show = (nodes) => {
     const fresh = document.createElement('main');
@@ -5511,12 +5513,12 @@ export function startSandbox(opts = {}) {
     // S-020 (J13, AC48, AC10): a timeline place draws the timeline's shell, never a core screen or the core's bar.
     if (r.kind === 'tl') {
       boardState.drawn = null;
-      const tl = timelineView(location.hash, { projects: built.map((b) => b.project.repo) });
+      const tl = timeline.view(location.hash, { projects: built.map((b) => b.project.repo) });
       if (tl.address !== location.hash) {
         nav.replace(tl.address);
         return;
       }
-      if (tlShown && tlShown !== tl.address) leftPlace(tlShown);
+      if (tlShown && tlShown !== tl.address) timeline.leftPlace(tlShown);
       tlShown = tl.address;
       try {
         document.documentElement.classList.add('tl-page');
@@ -5525,10 +5527,11 @@ export function startSandbox(opts = {}) {
         // the shell still draws
       }
       show([tl.node]);
-      restorePlace(store, tl.address);
+      timeline.restorePlace(tl.address);
       return;
     }
-    if (tlShown) leftPlace(tlShown);
+    if (tlShown) timeline.leftPlace(tlShown);
+    timeline.forgetSaid(); // AC48: on a core screen the owner has moved on, so the line does not come back
     tlShown = null;
     if (r.kind === 'waiting') {
       // A sheet's address for a key no card on the board has (it waits no longer): Waiting, with no sheet.
@@ -5657,7 +5660,7 @@ export function startSandbox(opts = {}) {
     if (!isTimelineAddress(location.hash)) return;
     clearTimeout(tlKeep);
     const at = location.hash;
-    tlKeep = setTimeout(() => keepPlace(store, at), 200);
+    tlKeep = setTimeout(() => timeline.keepPlace(at), 200);
   }, { passive: true });
   // AC74, AC77: a tap reaching this window already open (sw.js hands the sandbox its address): the
   // closed read runs again before the item shows, and a cost tap reads the usage again (AC78). The

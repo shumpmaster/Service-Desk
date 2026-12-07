@@ -312,3 +312,97 @@ test('AC17: text 4.5:1 and marks 3:1 on what the shell draws, light and dark', (
     }
   }
 });
+
+// ---------- round 1's findings (the Design reviewer's 1, 2, 4, 5, 7, 8, 9, 11; the Reviewer's 2 and 8) ----------
+import { notFoundParts } from '../../src/lib/tl-address.js';
+import { memStore } from './wa-fixtures.mjs';
+
+test('AC48: a part the address leaves out is said in plain words, never quoted; ids follow the words, in grey; one apostrophe', () => {
+  const world = { projects: [LONG] };
+  for (const [a, words] of [['#/t/p', 'Can’t open that address: it names no project'], [`#/t/p/${enc(LONG)}/e`, 'Can’t open that address: it names no event'],
+    [`#/t/p/${enc(LONG)}/s`, 'Can’t open that address: it names no sheet'], [`#/t/p/${enc(LONG)}/r`, 'Can’t open that address: it names no record']]) {
+    const r = resolvePlace(a, world);
+    assert.deepEqual(r.notFoundParts, { words, code: null }, a);
+    assert.equal(r.notFound, words);
+  }
+  for (const what of [{ kind: 'missing', missing: 'project' }, { kind: 'unread', part: 'zzz' }, { kind: 'project', project: 'x/y' },
+    { kind: 'event', id: 'e1' }, { kind: 'sheet', sheet: 'question', id: 'q1' }]) {
+    const { words } = notFoundParts(what);
+    assert.doesNotMatch(words, /[“”"']/, `${words}: no quotation marks, one apostrophe (’)`);
+  }
+  assert.deepEqual(notFoundParts({ kind: 'unread', part: 'zzz' }), { words: 'Can’t open that address: the desk has no such place', code: 'zzz' });
+  const html = toHtml(shellTree({ place: place('project', { project: LONG }), notFound: notFoundParts({ kind: 'event', id: 'e1' }) }));
+  assert.match(html, /<p>Can’t find that event in what the desk has read <span class="code">e1<\/span><\/p>/);
+  assert.equal(textOf(shellTree({ place: place('project', { project: LONG }), notFound: notFoundParts({ kind: 'event', id: 'e1' }) })), 'Can’t find that event in what the desk has read e1');
+  assert.equal(SHELL_WORDS.coreHome, 'Today’s home');
+});
+
+test('J13, AC48: <repo>/<a part no form has> opens the project with the line, not home (the Reviewer\'s round 1, finding 2)', () => {
+  for (const a of ['#/t/p/Service-Desk/Extra', `#/t/p/${LONG}/Extra`, `#/t/p/${enc(LONG)}/Extra`]) {
+    const r = resolvePlace(a, { projects: [LONG] });
+    assert.equal(r.place.screen, 'project', a);
+    assert.equal(r.place.project, LONG, a);
+    assert.deepEqual(r.notFoundParts, { words: 'Can’t open that address: the desk has no such place', code: 'Extra' }, a);
+  }
+  assert.equal(resolvePlace('#/t/p/Not-Here/Extra', { projects: [LONG] }).place.screen, 'home', 'a project not connected still opens home');
+});
+
+test('AC9: the core home link sits at the foot of home\'s frame, after the drawn screen; a TextButton on the timeline only', () => {
+  const frame = shellTree({ place: place('home'), notFound: null }, { home: () => ({ tag: 'div', attrs: { class: 'drawn' }, children: [] }) }).children.find((c) => c.attrs.class === 'tl-frame');
+  assert.deepEqual(frame.children.map((c) => c.attrs.class), ['drawn', 'tl-core'], 'the drawn screen, then the link');
+  assert.match(CSS, /\nhtml\.tl-page \.tl a\.tl-textbtn \{[^}]*color: var\(--accent-text\);/);
+  // The page's link resets (sandbox.css `html.sb a:where(…)`, 0,1,2; timeline.css `.tl a`, 0,1,1) weigh less than it (0,3,2).
+  assert.match(readFileSync(`${SRC}public/sandbox.css`, 'utf8'), /html\.sb a:where\(:not\(\.v2 \*\)\) \{ color: inherit;/);
+});
+
+test('The frame: the page\'s body keeps no gutter or bottom room on a timeline place, so the parts sit 16 from the edge and nothing scrolls on an empty page', () => {
+  assert.match(CSS, /\nhtml\.tl-page body \{ padding: 0 env\(safe-area-inset-right, 0px\) 0 env\(safe-area-inset-left, 0px\); \}/);
+  assert.match(/\n\.tl \{ position[^}]*\}/.exec(CSS)[0], /margin: 0;/);
+  for (const sel of ['.tl-top', '.tl-core']) assert.match(block(sel), /var\(--space-16\)/, sel);
+  assert.match(block('.tl-cant'), /margin: 12px var\(--space-16\) 4px/);
+  assert.match(block('.tl-cant .code'), /color: var\(--text-2\)/);
+});
+
+test('AC17: the grey id in AC48\'s line has 4.5:1 on its block, light and dark', () => {
+  const tok = Object.fromEntries(TOKENS.color.tokens.map((x) => [x.name, x.value]));
+  for (const theme of ['light', 'dark']) {
+    const c = (nm) => rgba(tok[nm][theme]);
+    const bg = over(c('status-bad-wash'), c('ground'));
+    const r = ratio(over(c('text-2'), bg), bg);
+    assert.ok(r >= 4.5, `${theme}: ${r.toFixed(2)}`);
+    const link = ratio(c('accent-text'), c('ground'));
+    assert.ok(link >= 4.5, `${theme}: the link ${link.toFixed(2)}`);
+  }
+});
+
+test('AC48, AC10: the line is kept across a reload until the owner moves on, and does not come back after a core screen', async () => {
+  const repos = () => ({ 'Service-Desk': repo({}) });
+  const device = memStore();
+  const gone = `#/t/p/${enc('shumpmaster/not-connected')}`;
+  const cant = (app) => byClass(app.view, 'tl-cant').map((x) => x.textContent);
+  let app = await loadSandbox({ config: CONFIG, repos: repos(), hash: gone, store: device });
+  try {
+    await app.advance(1000);
+    assert.equal(app.loc.hash, TL_HOME);
+    assert.equal(cant(app).length, 1);
+  } finally {
+    app.restore();
+  }
+  app = await loadSandbox({ config: CONFIG, repos: repos(), hash: TL_HOME, store: device });
+  try {
+    await app.advance(1000);
+    assert.equal(cant(app).length, 1, 'a reload keeps the line');
+    await app.go('#/');
+    await app.go(TL_HOME);
+    assert.equal(cant(app).length, 0, 'after a core screen the line does not come back');
+  } finally {
+    app.restore();
+  }
+  app = await loadSandbox({ config: CONFIG, repos: repos(), hash: TL_HOME, store: device });
+  try {
+    await app.advance(1000);
+    assert.equal(cant(app).length, 0, 'nor after a later reload');
+  } finally {
+    app.restore();
+  }
+});

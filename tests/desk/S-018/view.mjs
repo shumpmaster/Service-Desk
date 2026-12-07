@@ -54,7 +54,7 @@ function corePlace(address, c) {
 
 function timelinePlace(address, world) {
   const r = resolvePlace(address, world);
-  const tree = shellTree({ place: r.place, notFound: r.notFound });
+  const tree = shellTree({ place: r.place, notFound: r.notFoundParts });
   return { surface: 'timeline', address: r.address, screen: r.place.screen, project: r.place.project, sheet: r.place.sheet,
     reader: r.place.reader, not_found: r.notFound, centre: r.place.event, tree };
 }

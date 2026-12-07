@@ -969,3 +969,17 @@ options_considered: Leave the record as it is; make a hidden set of tests first.
 decided_by: owner ("Approve the change (Recommended)" and "Go without, as for the card fix (Recommended)", 2026-12-05, asked in session session_01QBwHGHsN2Jf15LUEhKnRUj; recorded in decisions/questions/P-005-build-gate-prep.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0084 — The desk takes the operating model's version 3.10.1: a cut-short dispatch resumes on its own route, Triage is named its feedback, and the pipeline waits 420 seconds for checks
+date: 2026-12-07
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: unasked; the owner's start prompt for session session_01QBwHGMqJcjZ5yHMTcjdg5Y. The desk ran 3.10.0. The model's 3.10.1 (S-044, Personal-Org-Operating-Model #71, merged 2026-12-07 with the owner's PASS) fixes four pipeline faults the timeline's work met: a retry ran on the generic brief, Triage's brief did not name the review records it traces, the decide job's 240-second wait for checks ran out, and a redraft could brief an older spec; each project takes it by its own ledger entry.
+decision: Adopted from the model at its main (811d01f). governance/checks/orchestrator.py and governance/checks/session_runner.py are now byte-identical to the model's tools/ copies: the desk's orchestrator.py matched the model's before #71 exactly, and its session_runner.py differed only by S-044 AC4's walk, which the desk already carried, so the change here is AC1's `interrupted_route`, AC2's `is_fb` and AC4's docstring. governance/PACKS.toml's critic-triage role gains the model's include_feedback line; .github/workflows/orchestrator.yml waits 420 seconds. OPERATING_MODEL_VERSION reads 3.10.1. The pipeline stays paused (decisions/questions/P-005-pipeline-pause.md); its next run uses this version.
+licenses_next: Turning the pipeline back on, with the owner's yes, once M7's pieces are done.
+options_considered: none
+decided_by: owner ("Take model 3.10.1 into the desk.", 2026-12-07, the start prompt of session session_01QBwHGMqJcjZ5yHMTcjdg5Y)
+proposed_by: chief-of-staff
+reversibility: reversible

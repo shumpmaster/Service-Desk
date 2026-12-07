@@ -44,6 +44,7 @@
 | L-0072 | The alert job keeps its sealed record 35 days instead of 7, and AC41's count runs when the week's device log lands; the Definer writes … | 2026-12-05 | never |
 | L-0073 | Re-scope: the weekly count that measures V8 (AC41's count, and what reads its totals) leaves S-019 for a spec of its own, designed around one … | 2026-12-05 | never |
 | L-0077 | Adopted from the model at its main (0dcfbad). The model's change to tools/v3_checks.py in #70 is applied onto governance/checks/v3_checks.py with no conflict; the desk's own … | 2026-12-05 | never |
+| L-0084 | Adopted from the model at its main (811d01f). governance/checks/orchestrator.py and governance/checks/session_runner.py are now byte-identical to the model's tools/ copies: the desk's orchestrator.py matched the model's … | 2026-12-07 | never |
 
 ## Kills
 None.

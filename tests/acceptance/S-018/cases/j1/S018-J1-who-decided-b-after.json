@@ -2377,6 +2377,7 @@
  "expect": [
   {
    "match": {
+    "kind": "decision",
     "source_path": "decisions/questions/P-005-copying-job.md"
    },
    "count": 1,

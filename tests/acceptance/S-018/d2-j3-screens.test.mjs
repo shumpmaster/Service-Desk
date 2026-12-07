@@ -70,9 +70,9 @@ function checkList(file, c) {
     }
     // each level reads oldest first (ReadingOrder): within a level, rows with a time never go back in time
     // (within one level: a phase, milestone or sprint heading starts a new run of events)
-    let last = -Infinity;
+    let last = -Infinity; let projectLevel = false; // S-022 item 5 (AC2): the project-level rows are a level after the phases
     for (const x of r.rows) {
-      if (['phase', 'milestone', 'sprint', 'earlier'].includes(x.item)) { last = -Infinity; continue; }
+      if (['phase', 'milestone', 'sprint', 'earlier'].includes(x.item)) { last = -Infinity; continue; } else if (x.item === 'event' && !projectLevel && typeof x.number === 'string' && /^\d+$/.test(x.number)) { projectLevel = true; last = -Infinity; }
       if (x.item !== 'event') continue;
       const e = byId.get(x.event);
       if (!e) continue;

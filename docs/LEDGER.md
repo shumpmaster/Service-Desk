@@ -1102,3 +1102,17 @@ licenses_next: the Check author's checks for S-021; S-021's build after M7's acc
 decided_by: owner ("Approve and freeze (Recommended)", 2026-12-06, asked in session session_01QBwHGMJyUcbt3451YLzV8g; recorded in decisions/questions/P-005-s021-freeze.md)
 proposed_by: orchestrator (session_01QBwHGMJyUcbt3451YLzV8g)
 reversibility: reversible
+
+## L-0085 — S-022 frozen: the timeline's locked tests made true to S-020, with the owner's answers on phases, stalls, numbering and the dark tab
+date: 2026-12-07
+type: ruling
+supersedes: []
+spec: S-022
+scope: P-005
+expires: never
+asked: S-022 (extending S-020 for M7: three locked cases narrowed, the numbering tests fitted to fixed phase numbers, six new stall cases, six readings that keep S-020's meaning, and the owner's six answers of 7 December 2026) passed plan review at round 3 after FAILs at rounds 1 and 2 (reviews/S-022/plan.md). Approve its criteria and freeze it?
+decision: S-022 is frozen at draft 4 (frozen_at: 2026-12-07; the Definer's e2242037), changing no criterion: the freezing commit corrects only the citation slip round 3 named, confirmed by the word diff. `v3_checks freeze` passes. Its one change to the frozen design is the dark selected tab in accent-text (design library version 72), by the owner's answer "Lighter link blue (Recommended)".
+licenses_next: the Check author's changes to S-018's locked files as S-022 lists them, with a Critic's check; the design library's version 72; the Builder's reader and shell fixes to S-020 and S-022
+decided_by: owner ("Approve and freeze (Recommended)", 2026-12-07, asked in session session_01QBwHGMqJcjZ5yHMTcjdg5Y; recorded in decisions/questions/P-005-s022-freeze.md)
+proposed_by: orchestrator (session_01QBwHGMqJcjZ5yHMTcjdg5Y)
+reversibility: reversible

@@ -134,9 +134,14 @@ test('AC47: on a project\'s whole list, phase n, milestone n.m, sprint n.m.s and
       const parts = x.number.split('.');
       const parent = parts.slice(0, -1).join('.');
       if (x.item === 'event') {
-        // the row that holds it is the nearest open one above it (C2-AK): its sprint, else its milestone, else its phase
+        // the row that holds it is the nearest open one above it (C2-AK): its sprint, else its milestone, else its phase;
+        // or, by S-022 (item 3, AC2), the project itself: an unplaced event's row, numbered with one part, 5 or more
+        // (parent ''), after which no phase, milestone, sprint or phase-level event row may follow
         const open = [3, 2, 1].map((d) => stack[d]).filter(Boolean);
-        if (open[0] !== parent) { errs.push(`${project}: ${label} is numbered ${x.number}, not the number of the row holding it (${open[0] || 'none'}) plus one part`); continue; }
+        if (parts.length === 1 && Number(parts[0]) >= 5) {
+          const after = r.rows.slice(r.rows.indexOf(x) + 1).find((y) => y.item in DEPTH || (y.item === 'event' && typeof y.number === 'string' && y.number.includes('.')));
+          if (after) errs.push(`${project}: ${label} is numbered ${x.number} at project level, yet ${after.item} row ${JSON.stringify(after.title)} (${JSON.stringify(after.number)}) follows it: the project-level rows come after the last phase row and everything inside it (S-022 AC2)`);
+        } else if (open[0] !== parent) { errs.push(`${project}: ${label} is numbered ${x.number}, not the number of the row holding it (${open[0] || 'none'}) plus one part`); continue; }
         kid(parent, Number(parts[parts.length - 1]));
         for (const id of x.rolled_up) {
           const e = byId.get(id);
@@ -158,7 +163,21 @@ test('AC47: on a project\'s whole list, phase n, milestone n.m, sprint n.m.s and
     for (const lvl of needed) if (!counted[lvl]) errs.push(`${data.case} ${project}: no ${lvl} row on the whole list of these records`);
     for (const [parent, ns] of seq) {
       const sorted = [...ns].sort((a, b) => a - b);
-      if (sorted.some((n, i) => n !== i + 1)) errs.push(`${project}: inside ${parent || 'the project'}, the numbers are ${JSON.stringify(ns)}, not 1, 2, 3 … counted without gaps`);
+      // By S-022 (item 4; AC1, AC2, AC3), inside the project (parent ''): each phase row's number is its place in PHASES plus
+      // one, so gaps are allowed among 1 to 4 only; the children numbered 5 or more (AC2's project-level rows, with the
+      // events rolled into them, counted inside parent '' above) run 5, 6 … with no gap. Every other parent: 1, 2, 3 ….
+      const gaps = [];
+      if (parent === '') {
+        for (const x of r.rows.filter((y) => y.item === 'phase' && typeof y.number === 'string' && /^\d+$/.test(y.number))) {
+          const place = PHASES.findIndex((p) => new RegExp(`\\b${p}\\b`).test(x.title));
+          if (Number(x.number) !== place + 1) gaps.push(`${project}: phase row ${JSON.stringify(x.title)} is numbered ${x.number}, not its fixed number (its place among ${PHASES.join(', ')}, counted from 1; S-022 AC1)`);
+        }
+        const low = sorted.filter((n) => n <= 4);
+        const high = sorted.filter((n) => n >= 5);
+        if (low.some((n, i) => n < 1 || (i > 0 && n === low[i - 1]))) gaps.push(`${project}: inside the project, the numbers 1 to 4 are ${JSON.stringify(low)}, not each phase's fixed number once (S-022 AC1)`);
+        if (high.some((n, i) => n !== i + 5)) gaps.push(`${project}: inside the project, the project-level numbers are ${JSON.stringify(high)}, not 5, 6, 7 … counted without gaps (S-022 AC2, AC3)`);
+      } else if (sorted.some((n, i) => n !== i + 1)) gaps.push(`${project}: inside ${parent || 'the project'}, the numbers are ${JSON.stringify(ns)}, not 1, 2, 3 … counted without gaps`);
+      if (gaps.length) errs.push(...gaps);
       else if (ns.some((n, i) => i > 0 && !(n > ns[i - 1]))) errs.push(`${project}: inside ${parent || 'the project'}, rows read ${JSON.stringify(ns)}: each level is counted in the order things started, top down`);
     }
   }

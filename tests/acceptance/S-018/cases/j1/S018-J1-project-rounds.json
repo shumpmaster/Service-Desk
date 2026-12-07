@@ -1173,6 +1173,7 @@
    "match": {
     "kind": "review",
     "project": "shumpmaster/Personal-Org-Operating-Model",
+    "source_has": "round3-verbatim",
     "piece": "six-phases-v2"
    },
    "count": 1,

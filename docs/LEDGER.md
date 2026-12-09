@@ -1116,3 +1116,17 @@ licenses_next: the Check author's changes to S-018's locked files as S-022 lists
 decided_by: owner ("Approve and freeze (Recommended)", 2026-12-07, asked in session session_01QBwHGMqJcjZ5yHMTcjdg5Y; recorded in decisions/questions/P-005-s022-freeze.md)
 proposed_by: orchestrator (session_01QBwHGMqJcjZ5yHMTcjdg5Y)
 reversibility: reversible
+
+## L-0086 — S-023 frozen: every waiting time on the timeline from a record, with the owner's answers on due times, the first-open Late banner and when gates and questions are due
+date: 2026-12-09
+type: ruling
+supersedes: []
+spec: S-023
+scope: P-005
+expires: never
+asked: S-023 (extending S-020 and S-022 for M7: every J4 due_at from a record the read holds, an unread record keeps "Checking <project>…", a missing card dated from its status file's history, the owner's first-open Late words as AC14a, and the J4 cases completed as copies under tests/acceptance/S-023/) passed plan review at round 2 after a FAIL at round 1 (reviews/S-023/plan.md). Approve its criteria and freeze it?
+decision: S-023 is frozen at draft 2 (frozen_at: 2026-12-09; the Definer's 3ecdbcf8), changing no criterion's meaning: the freezing commit makes only the wording edits round 2 routed to it (M1-M4), confirmed by the word diff. A gate is due from the commit adding its card and a question from the commit bringing its file to main, by the owner's answer "When first listed (Recommended)"; V8's measure keeps AC41's start. Its one added string is AC14a's, by the owner's answer "Add the words (Recommended)".
+licenses_next: the Check author's completed cases, supersede table and hooks under tests/acceptance/S-023/, with a Critic's check; the Builder's due-time changes to S-023
+decided_by: owner ("Approve and freeze (Recommended)", 2026-12-09, asked in session session_01QBwHGMqJcjZ5yHMTcjdg5Y; recorded in decisions/questions/P-005-s023-freeze.md)
+proposed_by: orchestrator (session_01QBwHGMqJcjZ5yHMTcjdg5Y)
+reversibility: reversible

@@ -1144,3 +1144,18 @@ licenses_next: the Check author's copies, d3-lib copy, supersede table, runner a
 decided_by: owner ("Approve and freeze (Recommended)", 2026-12-12, asked in session session_01QBwHGLFjVFY4zZy6vCTMw2; recorded in decisions/questions/P-005-s024-freeze.md)
 proposed_by: orchestrator (session_01QBwHGLFjVFY4zZy6vCTMw2)
 reversibility: reversible
+
+## L-0088 — S-023's src/lib area read as written: the Builder's due-time round joins item/P-005, its commits unchanged
+date: 2026-12-12
+type: ruling
+supersedes: []
+spec: S-023
+scope: P-005
+expires: never
+asked: The Builder's S-023 and S-022 round (build/builder/S-020-due: 7ff7881e, 256d1c5f, 1375dfa8; Reviewer FAIL then PASS, Design reviewer PASS) changes src/lib files that S-023's Areas touched names as "src/lib/** (src/lib/github.js, src/lib/api.js and src/lib/tl-waiting.js among them)". v3_checks scope reads that line's bracketed list as part of the path and flags the commits Spec: S-023 as outside S-023's areas. Widen by a ledger entry, or remake the commits under S-020? Filed as questions/P-005-s023-scope.md (#548), then put in the session.
+decision: This entry widens S-023's areas, for those commits, to the src/lib files the check flags, which S-023's own words already cover (src/lib/**). Nothing is rewritten and no meaning changes. The check's reading of a bracketed list after a glob is a tooling fault for the governance checks' owner.
+extends_scope: src/lib/github.js, src/lib/model.js, src/lib/tl-home.js, src/lib/tl-waiting.js, src/lib/recordevents.js
+licenses_next: the Orchestrator's merge of build/builder/S-020-due into item/P-005
+decided_by: owner ("Ledger entry (Recommended)", 2026-12-12, asked in session session_01QBwHGLFjVFY4zZy6vCTMw2; recorded in decisions/questions/P-005-s023-scope.md)
+proposed_by: orchestrator (session_01QBwHGLFjVFY4zZy6vCTMw2)
+reversibility: reversible

@@ -84,6 +84,35 @@ export const PULLS_QUERY = `query($owner: String!, $name: String!, $base: String
   }
 }`;
 
+// S-020 piece 10 (S-020:553's "branches and their commits"; Reviewer B2): a project's page reads the main line's commits,
+// newest first, 100 to a page (`commits?sha=<head>`), each page 1 of the blob call's 25, at most MAX_MAIN_PAGES a call;
+// its branches by the one fixed GraphQL query below, 100 to a page with each branch's head commit, each page 1, at
+// most BRANCH_PAGES; and J15's runs at work, one conditional request for each of GitHub's three statuses, in the poll
+// call after AC79's `jobs` part, answered `null` when they would take it past J1's 30.
+export const MAIN_PAGE = 100;
+export const MAX_MAIN_PAGES = 5;
+export const BRANCH_PAGES = 3;
+export const ACTIVE_STATUSES = ['queued', 'in_progress', 'waiting'];
+export const BRANCHES_CURSOR_RE = PULLS_CURSOR_RE;
+export const BRANCHES_QUERY = `query($owner: String!, $name: String!, $after: String) {
+  repository(owner: $owner, name: $name) {
+    refs(refPrefix: "refs/heads/", first: 100, after: $after) {
+      pageInfo { hasNextPage endCursor }
+      nodes { name target { ... on Commit { oid message committedDate author { name date } parents(first: 2) { nodes { oid } } } } }
+    }
+  }
+}`;
+
+/** A commit (REST's list form) cut to what J1's reader uses: its sha, parents, message, author's name and times. */
+export function keptCommit(c) {
+  if (!c || typeof c !== 'object' || typeof c.sha !== 'string') return null;
+  const k = c.commit && typeof c.commit === 'object' ? c.commit : {};
+  const str = (v) => (typeof v === 'string' ? v : null);
+  return { sha: c.sha, parents: Array.isArray(c.parents) ? c.parents.filter((x) => x && typeof x.sha === 'string').map((x) => ({ sha: x.sha })) : [],
+    commit: { message: str(k.message) || '', author: { name: str(k.author && k.author.name), date: str(k.author && k.author.date) },
+      committer: { date: str(k.committer && k.committer.date) } } };
+}
+
 /** J12's variables for a project (J7) and a cursor: the repository's owner and name, its default branch, and `after`. */
 export function pullsVariables(project, after) {
   const [owner, name] = String(project.repo).split('/');
@@ -125,6 +154,9 @@ export function urlsFor(project) {
     // S-023 J1 (S-020:553's "deployments and their statuses"): a run's commit's deployments, and one deployment's statuses.
     deployments: (sha) => `${base}/deployments?sha=${sha}&per_page=100`,
     deploymentStatuses: (id) => `${base}/deployments/${id}/statuses?per_page=100`,
+    // S-020 piece 10: the main line's commits at a head, and J15's runs at work by status.
+    mainCommits: (sha) => `${base}/commits?sha=${sha}&per_page=${MAIN_PAGE}`,
+    activeRuns: (status) => `${base}/actions/runs?status=${status}&per_page=100`,
   };
 }
 
@@ -380,7 +412,33 @@ export async function pollProject(req, deps) {
   }
   // 6. AC79's `jobs` part, read last; optional, so nothing in it touches the state above.
   if (req.jobs !== undefined) out.jobs = await readJobs(get, u, req.jobs, counter);
+  // 7. S-020 piece 10 (J15): the runs at work, read last; optional, `null` when it would take the call past 30.
+  if (req.active !== undefined) out.active = await readActive(get, u, req.active, counter);
   out.githubRequests = counter.n;
+  return out;
+}
+
+/**
+ * J15's part of the poll call: { etags: { queued, in_progress, waiting } } (already validated). One conditional
+ * request for each status, first page only: `"<raw page>"` (200), `null` (304: the page keeps its last answer) or
+ * `false` (failed); with each list's new ETag. The whole part is `null` when it would take the call past J1's 30.
+ */
+async function readActive(get, u, part, counter) {
+  if (part == null || counter.n + ACTIVE_STATUSES.length > J1_REQUEST_LIMIT) return null;
+  const out = { runs: {}, etags: {} };
+  await pool(ACTIVE_STATUSES.map((status) => async () => {
+    const etag = part.etags[status] || null;
+    const res = await get(u.activeRuns(status), { etag, redirect: 'manual' });
+    if (res && res.status === 304) { out.runs[status] = null; out.etags[status] = res.headers.get('ETag') || etag; return; }
+    if (!res || res.status !== 200) { out.runs[status] = false; out.etags[status] = null; return; }
+    try {
+      out.runs[status] = await res.text();
+      out.etags[status] = res.headers.get('ETag') || null;
+    } catch {
+      out.runs[status] = false;
+      out.etags[status] = null;
+    }
+  }), MAX_PARALLEL);
   return out;
 }
 
@@ -862,6 +920,53 @@ export async function readBlobs(req, deps) {
         const res = await get(url(k));
         if (!res || !res.ok) return optionalFail(res);
         out[key][k] = await res.text();
+      });
+    }
+  }
+  // S-020 piece 10: the main line's commits at a head, one page each (1 of the budget), cut to keptCommit's fields;
+  // and the branches, the fixed GraphQL query's pages, one cursor each (1 of the budget). A failed read is a null
+  // answer (the page stays "Checking" for it and asks again); only a rate limit or a 401 stops the call.
+  if (req.mainLine) {
+    out.mainLine = { sha: req.mainLine.sha, pages: {} };
+    for (const n of req.mainLine.pages) {
+      out.mainLine.pages[n] = null;
+      tasks.push(async () => {
+        if (failure) return;
+        const res = await get(pageUrl(u.mainCommits(req.mainLine.sha), n));
+        if (!res || !res.ok) return optionalFail(res);
+        try {
+          const v = JSON.parse(await res.text());
+          if (Array.isArray(v)) out.mainLine.pages[n] = v.map(keptCommit).filter(Boolean);
+        } catch {
+          // not JSON: a null answer
+        }
+      });
+    }
+  }
+  if (req.branches) {
+    out.branches = {};
+    for (const after of req.branches) {
+      const key = after == null ? '' : after;
+      out.branches[key] = null;
+      tasks.push(async () => {
+        if (failure) return;
+        const [owner, name] = String(project.repo).split('/');
+        const res = await post(GRAPHQL_URL, { query: BRANCHES_QUERY, variables: { owner, name, after } });
+        if (!res || !res.ok) return optionalFail(res);
+        try {
+          const v = JSON.parse(await res.text());
+          const refs = v && v.data && v.data.repository && v.data.repository.refs;
+          if (!refs || !Array.isArray(refs.nodes)) return;
+          out.branches[key] = { next: refs.pageInfo && refs.pageInfo.hasNextPage ? refs.pageInfo.endCursor : null,
+            list: refs.nodes.filter((b) => b && typeof b.name === 'string').map((b) => {
+              const t = b.target && typeof b.target.oid === 'string' ? b.target : null;
+              return { name: b.name, commit: t ? { sha: t.oid, parents: ((t.parents && t.parents.nodes) || []).filter((x) => x && x.oid).map((x) => ({ sha: x.oid })),
+                commit: { message: typeof t.message === 'string' ? t.message : '', author: { name: (t.author && t.author.name) || null, date: (t.author && t.author.date) || null },
+                  committer: { date: t.committedDate || null } } } : null };
+            }) };
+        } catch {
+          // not JSON: a null answer
+        }
       });
     }
   }

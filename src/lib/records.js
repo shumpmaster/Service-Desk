@@ -412,10 +412,13 @@ export function parseHistory(pages) {
     return d ? new Date(d) : null;
   };
   const tail = last && last.length ? last : p1;
+  const o = tail.length ? tail[tail.length - 1] : null;
   return {
     ok: true,
     newest: p1.length ? dateOf(p1[0]) : null,
-    oldest: tail.length ? dateOf(tail[tail.length - 1]) : null,
+    oldest: o ? dateOf(o) : null,
+    // S-020 piece 10: the oldest commit's sha, so the page can tell whether it is on the main line (Reviewer N4)
+    ...(o && typeof o.sha === 'string' ? { oldestSha: o.sha } : {}),
   };
 }
 

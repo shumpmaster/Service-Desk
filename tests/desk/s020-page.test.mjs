@@ -179,7 +179,7 @@ test('AC14: Now carries the page\'s as-of time; the sessions sheet lists the pro
   const older = { ...SESSION, session: 'session_B', started_at: '2026-12-09T15:00:00Z', ended_at: '2026-12-09T18:00:00Z', doing: 'An earlier day' };
   const m = model([startOf(SESSION), startOf(older)], { sessions: [older, SESSION], read: { ok: '2026-12-10T17:59:00Z', failed: null }, sheet: { kind: 'sessions', id: 'session_A' } });
   const t = textOf(pageNode(m));
-  assert.ok(t.includes('Now · as of 11:59 am'));
+  assert.ok(t.includes('Now · 11:59 am'), 'Now: the as-of time in blue, then the read line (Design 5)');
   const sheet = textOf(sessionsNode(m));
   assert.ok(sheet.indexOf('Building the page') < sheet.indexOf('An earlier day'), 'newest first');
   assert.ok(t.includes('At work now · all sessions'));

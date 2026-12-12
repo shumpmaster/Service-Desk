@@ -266,13 +266,18 @@ function readProject(p, options) {
     else { st = 'other'; word = first(pr.state, NR); } // open, draft or closed unmerged: outside J2's mapping (AC5), GitHub's own value
     const body = String(pr.body || '').replace(/\r\n?/g, '\n');
     const t11 = /^## Purpose[ \t]*$/m.test(body) && takenBy(slug, pr.created_at);
+    // AC12: a merged pull request with no `Milestone:` line feeds the milestones of the spec its merge commit's `Spec:`
+    // trailer names (that spec's `milestones:` line, as the read holds it) (Reviewer N6)
+    const mc = pr.merged_at && pr.merge_commit_sha ? byPrefix(pr.merge_commit_sha) : null;
+    const specOfMerge = mc ? /^(S-\d+)\b/.exec(String(cInfo(mc).tr.Spec || '').trim()) : null;
+    const prMilestones = milestonesOf(body) !== NR ? milestonesOf(body) : (specOfMerge && specMilestones(p, specOfMerge[1])) || NR;
     out.push(make({
       kind: 'pull request', sourceId: String(n), source: first(pr.html_url, pullUrl(n)),
       title: pr.title, plain_title: t11 ? pr.title : NR, outcome: t11 ? prOutcome(body) : NR,
       state: st, word,
       who: v.who, writer: 'GitHub', reconstructed: v.reconstructed, supported_by: v.supported_by, session: v.session,
       occurred_at: pr.created_at, recorded_at: pr.created_at,
-      milestones: milestonesOf(body),
+      milestones: prMilestones,
       links: head ? [commitUrl(head.sha)] : [],
     }));
   }

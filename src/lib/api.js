@@ -7,7 +7,7 @@ import { checkAccess } from './access.js';
 import { pollProject, readBlobs, BLOB_BATCH, SHA_RE, HISTORY_PATH_RE, PULLS_COST, PULLS_CURSOR_RE, USAGE_COST, CLOSED_COST, MAX_FILES_PRS, PR_COST, MAX_PRS,
   COMMITS_COST, MAX_COMMITS_PRS,
   JOBS_MAX_HEADS, JOB_LISTS, OWNER_CHECK_MAX, COMMIT_TIME_COST, JOB_LOG_COST, MAX_COMMIT_TIMES, MAX_JOB_LOGS,
-  PORTFOLIO_TARGET, portfolioUrls, pollPortfolio, readPortfolioBlobs } from './github.js';
+  PORTFOLIO_TARGET, portfolioUrls, pollPortfolio, readPortfolioBlobs, MAX_MAIN_PAGES, BRANCH_PAGES, BRANCHES_CURSOR_RE, ACTIVE_STATUSES } from './github.js';
 import { portfolioProblems } from './configcheck.js';
 import CONFIG from './config.js';
 import { usageEntry } from './usage.js';
@@ -53,6 +53,14 @@ function validatePoll(body, config) {
   if (body.jobs !== undefined) req.jobs = jobsPart(body.jobs, project);
   // AC80, J22 (J6): the optional `ownerChecks` part, never refused: malformed, it reads nothing.
   if (body.ownerChecks !== undefined) req.ownerChecks = ownerChecksPart(body.ownerChecks, project);
+  // S-020 piece 10 (J15): the optional `active` part, { etags: { queued, in_progress, waiting } }, never refused: a
+  // malformed one reads nothing (answered `null`).
+  if (body.active !== undefined) {
+    const a = body.active;
+    const et = plain(a) && Object.keys(a).every((k) => k === 'etags') ? (a.etags == null ? {} : a.etags) : null;
+    req.active = plain(et) && Object.keys(et).every((k) => ACTIVE_STATUSES.includes(k)) && Object.values(et).every(ETAG_OK)
+      ? { etags: Object.fromEntries(ACTIVE_STATUSES.map((k) => [k, et[k] || null])) } : null;
+  }
   return { req };
 }
 
@@ -234,18 +242,36 @@ function validateBlobs(body, config) {
   const deploymentStatuses = body.deploymentStatuses == null ? null : ids(body.deploymentStatuses, /^[0-9]{1,20}$/);
   if ((body.deployments != null && !deployments) || (body.deploymentStatuses != null && !deploymentStatuses)) return { error: 'bad deployments' };
   if ((deployments && deployments.length > 8) || (deploymentStatuses && deploymentStatuses.length > 8)) return { error: 'too many deployments' };
+  // S-020 piece 10: the optional `mainLine` ({ sha, pages: [n] }, the main line's commits at a head, each page 1, at most
+  // 5 a call) and `branches` ([null | "<cursor>"], the branches query's pages, each 1, at most 3).
+  let mainLine = null;
+  if (body.mainLine != null) {
+    const m = body.mainLine;
+    if (!plain(m) || Object.keys(m).some((k) => k !== 'sha' && k !== 'pages') || typeof m.sha !== 'string' || !SHA_RE.test(m.sha)
+      || !Array.isArray(m.pages) || !m.pages.length || m.pages.some((n) => !Number.isInteger(n) || n < 1 || n > 1000)) return { error: 'bad mainLine' };
+    mainLine = { sha: m.sha, pages: [...new Set(m.pages)] };
+    if (mainLine.pages.length > MAX_MAIN_PAGES) return { error: 'too many mainLine pages' };
+  }
+  let branches = null;
+  if (body.branches != null) {
+    if (!Array.isArray(body.branches) || !body.branches.length || body.branches.some((x) => !(x === null || (typeof x === 'string' && BRANCHES_CURSOR_RE.test(x))))) return { error: 'bad branches' };
+    branches = [...new Set(body.branches)];
+    if (branches.length > BRANCH_PAGES) return { error: 'too many branches' };
+  }
   // J21 (2026-10-18, draft 4): the optional `usage` field, the account's Actions use, counting 5.
   if (body.usage != null && body.usage !== true) return { error: 'bad usage' };
   const usage = body.usage === true;
   const budget = new Set(blobs).size + 2 * new Set(history).size + pairs.length + (pulls ? PULLS_COST : 0)
     + (files ? files.length : 0) + (commits ? commits.length * COMMITS_COST : 0) + (closed ? CLOSED_COST : 0) + (prs ? prs.length * PR_COST : 0) + (usage ? USAGE_COST : 0)
     + (commitTime ? commitTime.length * COMMIT_TIME_COST : 0) + (jobLog ? jobLog.length * JOB_LOG_COST : 0)
-    + (deployments ? deployments.length : 0) + (deploymentStatuses ? deploymentStatuses.length : 0);
+    + (deployments ? deployments.length : 0) + (deploymentStatuses ? deploymentStatuses.length : 0)
+    + (mainLine ? mainLine.pages.length : 0) + (branches ? branches.length : 0);
   if (budget > BLOB_BATCH) return { error: `budget ${budget} is over ${BLOB_BATCH}` };
   return { req: { project, blobs: [...new Set(blobs)], history: [...new Set(history)], compare: pairs, ...(pulls ? { pulls } : {}),
     ...(files ? { files } : {}), ...(commits ? { commits } : {}), ...(closed ? { closed } : {}), ...(prs ? { prs } : {}), ...(usage ? { usage: { config: usageEntry(config) ? usageEntry(config).cfg : null } } : {}),
     ...(commitTime ? { commitTime, commitTimeNull } : {}), ...(jobLog ? { jobLog, jobLogNull } : {}),
     ...(deployments ? { deployments } : {}), ...(deploymentStatuses ? { deploymentStatuses } : {}),
+    ...(mainLine ? { mainLine } : {}), ...(branches ? { branches } : {}),
     spare: BLOB_BATCH - budget } };
 }
 

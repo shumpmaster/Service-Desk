@@ -30,7 +30,14 @@ const MAX_BLOB_CALLS_PER_CYCLE = 6;
 // docs/PROJECT.md, AC97), and list the old keys here so their entries are dropped, not left to fill storage.
 export const BLOB_CACHE_KEY = 'desk-blobs-v8';
 export const OLD_BLOB_CACHE_KEYS = ['desk-blobs-v1', 'desk-blobs-v2', 'desk-blobs-v3', 'desk-blobs-v4', 'desk-blobs-v5', 'desk-blobs-v6', 'desk-blobs-v7'];
-const HISTORY_CACHE_KEY = 'desk-history-v1';
+// v2 (S-020 piece 10): a history entry keeps its oldest commit's sha, so the page can tell it is on the main line.
+const HISTORY_CACHE_KEY = 'desk-history-v2';
+const OLD_HISTORY_CACHE_KEYS = ['desk-history-v1'];
+// S-020 piece 10 (Reviewer B2): a project's page reads the main line's commits as far as it shows (pages of 100), at most
+// this many pages an opening; the branches, again after FILES_RETRY_MS; and J15's runs at work at each poll.
+export const MAX_MAIN_WANT = 50;
+export const MAIN_PAGES_PER_CALL = 2;
+const BRANCH_PAGES_MAX = 3;
 // AC77 (2026-10-18; draft 7): what this device keeps of questions asked in a session, per project:
 // `recorded`, each question whose answer's pull request it saw recording, with that pull request's
 // number; `ended`, those it found closed unmerged; `here`, those the owner chose to answer here
@@ -202,7 +209,7 @@ export function createDesk(opts) {
   // A store that reads but refuses writes (a full quota, some private modes) can't keep the counts
   // either: a write at the opening finds out before any waited read is decided (round 2, N3).
   saveWaits();
-  if (store && store.remove) for (const k of OLD_BLOB_CACHE_KEYS) store.remove(k);
+  if (store && store.remove) for (const k of [...OLD_BLOB_CACHE_KEYS, ...OLD_HISTORY_CACHE_KEYS]) store.remove(k);
   const blobCache = new Map(Object.entries((store && store.getJSON(BLOB_CACHE_KEY, {})) || {}));
   const historyCache = new Map(Object.entries((store && store.getJSON(HISTORY_CACHE_KEY, {})) || {}));
   // AC47: compare answers. `<project>:<tip>` → 'merged' is final (the tip is an ancestor of the
@@ -610,7 +617,172 @@ export function createDesk(opts) {
     const st = states.get(name);
     const d = (st && st.deploys) || { shas: new Map(), statuses: new Map() };
     return { deployments: [...d.shas.values()].flatMap((x) => x.list),
-      deploymentStatuses: Object.fromEntries([...d.statuses].map(([k, v]) => [k, v.list])) };
+      deploymentStatuses: Object.fromEntries([...d.statuses].map(([k, v]) => [k, v.list])),
+      more: new Set([...d.shas, ...d.statuses].filter(([, v]) => v.more).map(([k]) => k)) };
+  };
+
+  /** S-020 piece 10: what the page reads beside the desk's own reads, per project (see MAX_MAIN_WANT). */
+  const pageState = (st) => (st.pageRead = st.pageRead || { at: null, pages: new Map(), want: 1, tried: new Map(),
+    branches: null, branchRun: null, branchAt: -Infinity, active: {}, activeEtags: {}, activeAt: null });
+  /** The main line's commits read at the head, page by page from the newest, as far as they are contiguous. */
+  function mainRead(st) {
+    const pr = pageState(st);
+    if (pr.at !== st.head) return { list: null, pages: 0, more: true };
+    const list = [];
+    let k = 0;
+    for (; pr.pages.has(k + 1); k += 1) list.push(...pr.pages.get(k + 1));
+    const last = k ? pr.pages.get(k) : null;
+    return { list: k ? list : null, pages: k, more: !k || last.length >= 100 };
+  }
+  /**
+   * The page reads due in a blob call with `room` of its 25 left: the main line's next pages (at most 2 a call), and the
+   * branches' next page (1). A missing card's status file whose one commit is older than the main line read asks for
+   * the page before (S-023 AC2; Reviewer N4), as the owner's "Earlier" does (desk.wantEarlier).
+   */
+  function pageDue(st, room) {
+    const pr = pageState(st);
+    const out = { mainLine: null, branches: null, cost: 0 };
+    // read only for a project whose page has been shown in this opening (desk.wantPage), or one whose missing card's
+    // status file needs the main line to be dated
+    if (!st.head || room <= 0 || !(st.pageWanted || cardsNeedMain(st))) return out;
+    if (pr.at !== st.head) Object.assign(pr, { at: st.head, pages: new Map(), tried: new Map() });
+    const m = mainRead(st);
+    if (m.list && m.more && pr.want <= m.pages) {
+      const oldest = Date.parse((m.list[m.list.length - 1].commit || {}).committer ? m.list[m.list.length - 1].commit.committer.date : '');
+      const shas = new Set(m.list.map((c) => c.sha));
+      const older = [...historyFor(st)].some(([path, h]) => /^status\//.test(path) && h && h.oldestSha && h.oldest === h.newest
+        && !shas.has(h.oldestSha) && Date.parse(h.oldest) < oldest);
+      if (older) pr.want = Math.min(MAX_MAIN_WANT, m.pages + 1);
+    }
+    if (m.more) {
+      const pages = [];
+      for (let n = m.pages + 1; n <= Math.max(pr.want, 1) && pages.length < Math.min(MAIN_PAGES_PER_CALL, room); n += 1) {
+        const t = pr.tried.get(n);
+        if (t != null && t === st.polls) continue; // failed in this poll: asked again at the next
+        pages.push(n);
+      }
+      if (pages.length) out.mainLine = { sha: st.head, pages };
+      out.cost += pages.length;
+    }
+    // the branches: a read under way takes its next page; a new one starts FILES_RETRY_MS after the last began
+    if (out.cost < room) {
+      if (!pr.branchRun && clock.now() - pr.branchAt >= FILES_RETRY_MS) pr.branchRun = { pages: [], next: null, started: clock.now() };
+      const run = pr.branchRun;
+      if (run && run.tried !== st.polls && run.pages.length < BRANCH_PAGES_MAX) {
+        out.branches = [run.pages.length ? run.next : null];
+        out.cost += 1;
+      }
+    }
+    return out;
+  }
+  /** A status file one commit ever touched, its oldest commit's sha read and its place on the main line not yet read. */
+  function cardsNeedMain(st) {
+    const m = mainRead(st);
+    const shas = m.list ? new Set(m.list.map((c) => c.sha)) : new Set();
+    return [...historyFor(st)].some(([path, h]) => /^status\//.test(path) && h && h.oldestSha && h.oldest === h.newest && !shas.has(h.oldestSha) && m.more);
+  }
+  /** S-020 piece 10: one page read's answers kept; whether anything asked arrived. */
+  function applyPageReads(st, batch, r0) {
+    const pr = pageState(st);
+    let got = false;
+    if (batch.mainLine) {
+      for (const n of batch.mainLine.pages) {
+        const v = r0 && r0.mainLine && r0.mainLine.sha === batch.mainLine.sha && r0.mainLine.pages ? r0.mainLine.pages[n] : null;
+        if (Array.isArray(v) && pr.at === batch.mainLine.sha) { pr.pages.set(n, v); pr.tried.delete(n); got = true; } else pr.tried.set(n, st.polls);
+      }
+    }
+    if (batch.branches && pr.branchRun) {
+      const run = pr.branchRun;
+      const v = r0 && r0.branches ? r0.branches[batch.branches[0] == null ? '' : batch.branches[0]] : null;
+      if (v && Array.isArray(v.list)) {
+        run.pages.push(v.list);
+        run.next = v.next;
+        got = true;
+        if (!v.next || run.pages.length >= BRANCH_PAGES_MAX) {
+          // a list longer than the pages read is kept as needing more, never as all there is
+          pr.branches = { list: run.pages.flat(), more: Boolean(v.next), at: clock.now() };
+          pr.branchAt = run.started;
+          pr.branchRun = null;
+        }
+      } else run.tried = st.polls;
+    }
+    return got;
+  }
+  /** J15: the poll's `active` part, the ETags of the last answers kept. */
+  const activePart = (st) => ({ etags: { ...pageState(st).activeEtags } });
+  function applyActive(st, part) {
+    const pr = pageState(st);
+    if (!part || typeof part !== 'object' || !part.runs) return;
+    for (const status of ['queued', 'in_progress', 'waiting']) {
+      const raw = part.runs[status];
+      if (typeof raw === 'string') {
+        try {
+          const v = JSON.parse(raw);
+          if (v && Array.isArray(v.workflow_runs)) { pr.active[status] = v.workflow_runs; pr.activeEtags[status] = (part.etags && part.etags[status]) || null; continue; }
+        } catch {
+          // not JSON: unread
+        }
+        delete pr.active[status];
+        delete pr.activeEtags[status];
+      } else if (raw === null && pr.active[status]) {
+        // 304: the list as last read stands
+      } else {
+        delete pr.active[status];
+        delete pr.activeEtags[status];
+      }
+    }
+    pr.activeAt = clock.now();
+  }
+  /**
+   * S-020 piece 10: a project's page reads, as read in this opening: { mainLine (the main line's commits at the head,
+   * newest first, or null until its newest page is read), more (whether the line reaches further back than read),
+   * branches ({ list, more } or null), active (J15's runs at work, or null until all three statuses are read) }.
+   */
+  desk.pageReads = (name) => {
+    const st = states.get(name);
+    if (!st) return null;
+    const pr = pageState(st);
+    const m = mainRead(st);
+    const act = ['queued', 'in_progress', 'waiting'].every((k) => Array.isArray(pr.active[k])) ? ['queued', 'in_progress', 'waiting'].flatMap((k) => pr.active[k]) : null;
+    return { head: st.head, mainLine: m.list, more: m.more, branches: pr.branches, active: act };
+  };
+  /**
+   * S-020 piece 10: a project's page is shown. From now on in this opening its cycles read the page's parts (the main
+   * line, the branches, J15's runs at work); the first time, a cycle is made at once unless one is under way or a rate
+   * limit holds.
+   */
+  desk.wantPage = (name) => {
+    const st = states.get(name);
+    if (!st || st.pageWanted) return;
+    st.pageWanted = true;
+    if (desk.running && isVisible() && !st.pending && clock.now() >= st.retryUntil) {
+      if (st.timer != null) clock.clearTimeout(st.timer);
+      st.timer = null;
+      cycle(st);
+    }
+  };
+  /** AC11: the owner asked for earlier events than the main line read holds: read its next page now (one blob call). */
+  desk.wantEarlier = async (name) => {
+    const st = states.get(name);
+    if (!st || !st.head || st.pending) return false;
+    const pr = pageState(st);
+    const m = mainRead(st);
+    if (!m.more) return false;
+    pr.want = Math.min(MAX_MAIN_WANT, Math.max(pr.want, m.pages + 1));
+    const due = pageDue(st, BLOB_BATCH);
+    if (!due.mainLine) return false;
+    st.pending = true;
+    try {
+      const b = { blobs: [], history: [], compare: [], mainLine: due.mainLine };
+      const res = await blobCall(st, { byPath: new Map() }, b);
+      return Boolean(res && res.pageGot);
+    } catch {
+      return false;
+    } finally {
+      st.pending = false;
+      try { onChange(); } catch { /* as in cycle */ }
+      schedule(st);
+    }
   };
 
   function extrasDue(st) {
@@ -1011,8 +1183,11 @@ export function createDesk(opts) {
     for (const c of st.closed.pulls) if (!heads.has(c.number)) heads.set(c.number, c.headSha);
     if (batch.deployments) body.deployments = batch.deployments;
     if (batch.deploymentStatuses) body.deploymentStatuses = batch.deploymentStatuses;
+    if (batch.mainLine) body.mainLine = batch.mainLine;
+    if (batch.branches) body.branches = batch.branches;
     const res = await call('/api/blobs', body);
     const r0 = res.ok ? res.json : null;
+    const pageGot = batch.mainLine || batch.branches ? applyPageReads(st, batch, r0 && r0.state === 'ok' ? r0 : null) : false;
     // S-023 J1: each deployments read kept by its commit (when read, at which poll), each statuses read by its
     // deployment; a failed one (null) is asked again.
     const listOf = (raw) => { try { const v = JSON.parse(raw); return Array.isArray(v) ? v : null; } catch { return null; } };
@@ -1020,7 +1195,8 @@ export function createDesk(opts) {
     for (const [key, into] of [['deployments', d.shas], ['deploymentStatuses', d.statuses]]) {
       for (const k of batch[key] || []) {
         const v = r0 && r0[key] && typeof r0[key][k] === 'string' ? listOf(r0[key][k]) : null;
-        if (v) into.set(k, { list: v, at: clock.now(), poll: st.polls });
+        // a full page may not be the whole list: it is kept as needing more, never as all there is (Reviewer N5)
+        if (v) into.set(k, { list: v, at: clock.now(), poll: st.polls, more: v.length >= 100 });
       }
     }
     // J25 (VT1): a blob asked for and not answered (a call that failed, a state other than ok, as a blob the function
@@ -1076,7 +1252,7 @@ export function createDesk(opts) {
     if (extras) noteAsking(st);
     if (!res.ok) {
       if (batch.pulls) applyPulls(st, batch.pulls, null);
-      return { res, progress: false, extras };
+      return { res, progress: false, extras, pageGot };
     }
     const r = res.json;
     let progress = false;
@@ -1096,7 +1272,7 @@ export function createDesk(opts) {
       const h = parseHistory(pages);
       if (h.ok) {
         historyCache.set(`${st.project.name}:${path}`, {
-          oldest: h.oldest ? h.oldest.toISOString() : null, newest: h.newest ? h.newest.toISOString() : null });
+          oldest: h.oldest ? h.oldest.toISOString() : null, newest: h.newest ? h.newest.toISOString() : null, ...(h.oldestSha ? { oldestSha: h.oldestSha } : {}) });
         progress = true;
       }
     }
@@ -1109,7 +1285,7 @@ export function createDesk(opts) {
       progress = true;
     }
     persist();
-    return { res, progress, pulled: Boolean(batch.pulls), extras };
+    return { res, progress, pulled: Boolean(batch.pulls), extras, pageGot };
   }
 
   /**
@@ -1331,13 +1507,21 @@ export function createDesk(opts) {
       const pl = pullsDue(st);
       const ex = extrasDue(st);
       const cd = commitsDue(st);
-      const dp = deploysDue(st);
+      const dp0 = deploysDue(st);
+      // The deployments reads take only the room left in the call's 25 after the reads before them (Reviewer N5);
+      // what does not fit is asked for in the next call. Then the page's reads (S-020 piece 10), in what is left.
+      let left = BLOB_BATCH - (pl ? PULLS_COST : 0) - ex.files.length - (ex.closed ? CLOSED_COST : 0) - ex.prs.length * PR_COST - (ex.usage ? USAGE_COST : 0);
+      const dp = { deployments: dp0.deployments.slice(0, Math.max(0, left)) };
+      left -= dp.deployments.length;
+      dp.deploymentStatuses = dp0.deploymentStatuses.slice(0, Math.max(0, left));
+      left -= dp.deploymentStatuses.length;
+      const pg = pageDue(st, left);
+      left -= pg.cost;
       // J24: a first commits read rides with J20's read of the same head (a call's overflow going into the
       // next); one with no such read to ride, and a retry, never make a call of their own.
       if (!need.optional.shas.length && !need.optional.history.length && !pl && !ex.any && !cd.first.length
-        && !dp.deployments.length && !dp.deploymentStatuses.length) break;
-      const fixed = BLOB_BATCH - (pl ? PULLS_COST : 0) - ex.files.length - (ex.closed ? CLOSED_COST : 0) - ex.prs.length * PR_COST
-        - (ex.usage ? USAGE_COST : 0) - dp.deployments.length - dp.deploymentStatuses.length;
+        && !dp.deployments.length && !dp.deploymentStatuses.length && !pg.mainLine && !pg.branches) break;
+      const fixed = left;
       const firsts = cd.first.slice(0, Math.min(COMMITS_PER_CALL, Math.max(0, Math.floor(fixed / COMMITS_COST))));
       const budget = fixed - firsts.length * COMMITS_COST;
       // The MD sandbox (opts.j11) asks for its optional blobs before the rulings' history reads, so
@@ -1354,12 +1538,14 @@ export function createDesk(opts) {
       if (ex.usage) b.usage = true;
       if (dp.deployments.length) b.deployments = dp.deployments;
       if (dp.deploymentStatuses.length) b.deploymentStatuses = dp.deploymentStatuses;
+      if (pg.mainLine) b.mainLine = pg.mainLine;
+      if (pg.branches) b.branches = pg.branches;
       // The retries take what room is left in this call, which is made anyway.
       const used = b.blobs.length + 2 * b.history.length;
       const room = Math.max(0, budget - used);
       const retries = [...cd.wait, ...cd.retry].slice(0, Math.max(0, Math.min(COMMITS_PER_CALL - firsts.length, Math.floor(room / COMMITS_COST))));
       if (firsts.length || retries.length) b.commits = [...firsts, ...retries];
-      const { res, progress, pulled, extras } = await blobCall(st, need, b);
+      const { res, progress, pulled, extras, pageGot } = await blobCall(st, need, b);
       // An optional read that fails is tried again on a later cycle (a J12 read after its backoff);
       // it never fails the project, except a rate limit, which every read must respect.
       if (!res.ok || res.json.state !== 'ok') {
@@ -1368,7 +1554,7 @@ export function createDesk(opts) {
       }
       const dpGot = dp.deployments.some((k) => (st.deploys.shas.get(k) || {}).poll === st.polls)
         || dp.deploymentStatuses.some((k) => (st.deploys.statuses.get(k) || {}).poll === st.polls);
-      if (!progress && !pulled && !extras && !dpGot) break;
+      if (!progress && !pulled && !extras && !dpGot && !pageGot) break;
     }
     return { ok: true };
   }
@@ -1391,6 +1577,8 @@ export function createDesk(opts) {
       // J22 (AC80): the owner check for at most 3 heads, read after the core reads and before `jobs` (J1, J6).
       const owner = ownerChecksDue(st);
       if (owner) pollBody.ownerChecks = owner;
+      // S-020 piece 10 (J15): the runs at work, read last, at each poll.
+      if (st.pageWanted) pollBody.active = activePart(st);
       res = await call('/api/poll', pollBody);
       if (!res.ok || res.json.state === 'cant-read') st.treeGot = false;
       if (!res.ok) {
@@ -1402,6 +1590,7 @@ export function createDesk(opts) {
         outcome = applyPoll(st, res.json);
         if (outcome.ok) pruneWaits(st);
         if (pollBody.ownerChecks) applyOwnerChecks(st, pollBody.ownerChecks, res.json.ownerChecks, res.json.ownerCheckEtags);
+        applyActive(st, res.json.active);
         if (st.tree) {
           st.j22.lastSolo = 0;
           const blobs = await blobPhase(st);

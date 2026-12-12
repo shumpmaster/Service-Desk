@@ -49,7 +49,8 @@ export const PAGE_WORDS = {
   pipeline: 'The pipeline',
   handover: 'Handover needed',
   ahead: 'Ahead',
-  aheadLine: 'What’s planned from here, in your order.',
+  aheadLine: 'What’s planned from here, in your order. No rough finish is estimated yet; when your Chief of Staff makes one, it is an expectation, never a deadline.',
+  noPhasesShort: 'No phases',
   sessionsHead: 'At work now · all sessions',
   waits: 'Waits on you here',
 };
@@ -277,9 +278,12 @@ export function pageModel(input) {
   const project = input.project;
   const plans = planNames(input.files);
   const state0 = readStateOf(input.read, input.cantShow === true);
-  // a part the page needs and has not read (its events, the runs at work: null) leaves the project being read, never
-  // quiet or "no AI session here" (S-020:553); so does an entry whose due record is not read yet (S-023 AC3)
-  const unread = input.events == null || input.runsActive == null;
+  // a part the page needs and has not read (its events, the runs at work, the session lines: null) leaves the project
+  // being read, never quiet or "no AI session here" (S-020:553); so does an entry whose due record is not read yet (S-023
+  // AC3). Each place that draws a part says "Checking <project>…" for it while it is unread (Reviewer B1).
+  // the sessions placed here depend on the events (AC51): unread events leave them unread too
+  const parts = { events: input.events != null, runs: input.runsActive != null, sessions: input.sessions != null && input.events != null };
+  const unread = !parts.events || !parts.runs || !parts.sessions;
   const state = state0 === 'ok' && (input.unfinished === true || unread) ? 'checking' : state0;
   const events = list(input.events).filter((e) => e && e.project === project);
   const tree = listTree({ events, levels: list(input.levels).filter((l) => !l.project || l.project === project), plans, sessions: input.sessions });
@@ -300,12 +304,16 @@ export function pageModel(input) {
   const runs = state === 'cant' ? [] : list(input.runsActive).filter((r) => r && ACTIVE.includes(r.status)).map((r) => ({
     workflow: r.name || NR, status: r.status, since: r.run_started_at || r.created_at || NR, html_url: r.html_url || NR }));
   const mine = sessionsHere(input.sessions, events);
-  const open_ = state === 'cant' || input.runsActive == null ? [] : mine.filter((s) => s.ended_at == null);
-  const atWork = { project, runs, sessions: open_.map((s) => s.session), pipeline: state === 'cant' || state === 'error' ? 'unknown' : null };
-  return { now, tz, project, name: repoName(project), url: input.url || `https://github.com/${project}`, state,
+  const open_ = state === 'cant' ? [] : mine.filter((s) => s.ended_at == null);
+  const atWork = { project, runs, sessions: open_.map((s) => s.session), pipeline: state === 'cant' || state === 'error' ? 'unknown' : !parts.runs ? 'checking' : null };
+  // The phase pill takes the page's own phase, the latest phase its list draws, so pill and list agree (Design 7); with
+  // no phase in the list, none
+  const phases = tree.filter((r) => r.item === 'phase' && PHASES.includes(r.title));
+  const phase = phases.length ? { current: phases[phases.length - 1].title, number: Number(phases[phases.length - 1].number) } : null;
+  return { now, tz, project, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts,
     read: input.read || null, keptAt: input.keptAt || null, tree, window: win, isOpen, inWindow, target: target ? target.row.event.id : null,
     waiting, quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
-    projects: list(input.projects), phase: input.phase || null, sheet: input.sheet || null,
+    projects: list(input.projects), phase, sheet: input.sheet || null, more: input.more === true,
     hasPlan: plans.size > 0 };
 }
 
@@ -332,7 +340,7 @@ export function sessionsHere(sessions, events) {
 export function drawnRows(m) {
   const out = [];
   const row = (x) => out.push({ event: null, number: null, title: '', marks: [], rolled_up: [], code: null, ...x });
-  if (m.window.hidden.length) row({ item: 'earlier', title: earlierWords(m) });
+  if (m.window.hidden.length || m.more) row({ item: 'earlier', title: earlierWords(m) });
   const walk = (nodes, shown) => {
     for (const r of nodes) {
       if (r.children) {
@@ -377,6 +385,8 @@ function dayOf(t, tz) {
 
 /** The earlier line (AC11; ProjectStates: on a quiet project, the month's earlier work as one line that opens it). */
 export function earlierWords(m) {
+  // none hidden, and the desk's read of the main line reaches further back: the row loads it (AC11)
+  if (!m.window.hidden.length) return PAGE_WORDS.earlier;
   const h = m.window.hidden.map((x) => x.row.time);
   const k = m.window.hidden.reduce((a, x) => a + 1 + x.row.rolled.length, 0);
   const a = dayOf(Math.min(...h), m.tz);
@@ -389,12 +399,16 @@ export function earlierWords(m) {
   return `${lead}: ${plural(k, 'more event', 'more events')}, ${span}`;
 }
 
-/** Now, with the page's as-of time (AC14): what the list is as of, and what is known past it. */
+/**
+ * Now, with the page's as-of time (AC14): "Now · <the last good read's time>" and the read line (how long since it was
+ * read), or the being-read and can't-read lines (timeline-v56-craft.html:10078-10080).
+ */
 function nowWords(m) {
   const at = m.read && m.read.ok ? m.read.ok : null;
-  const title = at ? `${PAGE_WORDS.now} · as of ${clockWords(at, m.now, m.tz)}` : PAGE_WORDS.now;
+  const title = at ? `${PAGE_WORDS.now} · ${clockWords(at, m.now, m.tz)}` : PAGE_WORDS.now;
+  const ago = agoWords(at, m.now);
   const sub = m.state === 'checking' ? PAGE_WORDS.checkingNewer : m.state === 'cant' ? PAGE_WORDS.cantRead
-    : m.state === 'error' ? HOME_WORDS.cantShow : `${PAGE_WORDS.nothingNewer} · read ${agoWords(at, m.now)}`;
+    : m.state === 'error' ? HOME_WORDS.cantShow : `${PAGE_WORDS.nothingNewer}. Read ${ago}.`;
   return { title, sub };
 }
 
@@ -411,8 +425,15 @@ const runWords = { queued: 'queued', in_progress: 'in progress', waiting: 'waiti
 /** The At-work-now row's words (AC49, J15). */
 function atWorkWords(m) {
   const w = m.atWork;
-  if (m.state === 'checking' && !w.runs.length && !m.openSessions.length) return { title: PAGE_WORDS.atWork, sub: `Checking ${m.name}…`, idle: false };
+  const checking = `Checking ${m.name}…`;
   if (w.pipeline === 'unknown') return { title: PAGE_WORDS.atWork, sub: `The pipeline: unknown while the desk can’t read ${m.name}`, idle: false };
+  // a part unread (the runs at work, the session lines) is being read: never "no AI session here" (Reviewer B1)
+  if (!m.parts.runs || !m.parts.sessions) {
+    const k = m.openSessions.length;
+    const sub = k ? `${plural(k, 'session', 'sessions')} at work here · the pipeline: ${checking}`
+      : w.runs.length ? `The pipeline: ${plural(w.runs.length, 'run', 'runs')} on GitHub · sessions: ${checking}` : checking;
+    return { title: PAGE_WORDS.atWork, sub, idle: false };
+  }
   if (!w.runs.length && !m.openSessions.length) {
     const last = m.sessions[0];
     return { title: PAGE_WORDS.noSession, sub: last ? `The last: “${sessionName(last, m)}”, ${last.ended_at ? `ended ${clockWords(last.ended_at, m.now, m.tz)}` : `began ${clockWords(last.started_at, m.now, m.tz)}`}` : 'No AI session has worked here in the records read', idle: true };
@@ -442,6 +463,13 @@ const pageHref = (project, extra = {}) => addressOf(place('project', { project, 
 function pillsNode(m) {
   const count = m.waiting.length;
   const ph = m.phase && PHASES.includes(m.phase.current) ? m.phase.current : null;
+  const phNum = ph ? String(PHASES.indexOf(ph) + 1) : null;
+  // the phase pill's menu: the list's phases; while the list is unread, it is being read (Reviewer B1)
+  const phaseRows = m.tree.filter((r) => r.item === 'phase');
+  const menu = phaseRows.length ? phaseRows.map((r) => n('button', { type: 'button', class: 'tl-menu-row', role: 'menuitem', 'data-goto': `row-${r.number}` },
+    n('span', { class: 'code' }, r.number), n('span', {}, r.title)))
+    : !m.parts.events ? n('p', { class: 'tl-menu-none' }, `Checking ${m.name}…`)
+      : n('p', { class: 'tl-menu-none' }, 'None is on record yet. A plan’s phases and gates will show here.');
   const others = m.projects.filter((p) => p.project !== m.project);
   return n('div', { class: 'tl-pills', 'data-k': 'tl-pills' },
     n('details', { class: 'tl-pill proj' },
@@ -449,13 +477,13 @@ function pillsNode(m) {
         n('span', { class: 'nm' }, m.name), count ? n('span', { class: 'tl-badge' }, String(count)) : null, icon('down', 'cv')),
       n('div', { class: 'tl-menu', role: 'menu' }, others.length ? others.map((p) => n('a', { class: 'tl-menu-row', role: 'menuitem', href: pageHref(p.project) },
         n('span', {}, p.name), p.count ? n('span', { class: 'tl-badge' }, String(p.count)) : null)) : n('p', { class: 'tl-menu-none' }, 'No other project is connected.'))),
-    n('details', { class: 'tl-pill phase' },
-      n('summary', { 'aria-label': ph ? `Phase ${PHASES.indexOf(ph) + 1}, ${ph}: go to a phase` : `${PAGE_WORDS.noPhases}: the phases` },
-        n('i', { class: `ring${ph ? '' : ' hollow'}`, 'aria-hidden': 'true' }), n('span', { class: 'nm' }, ph || PAGE_WORDS.noPhases), icon('down', 'cv')),
-      n('div', { class: 'tl-menu', role: 'menu' }, m.tree.some((r) => r.item === 'phase')
-        ? m.tree.filter((r) => r.item === 'phase').map((r) => n('button', { type: 'button', class: 'tl-menu-row', role: 'menuitem', 'data-goto': `row-${r.number}` },
-          n('span', { class: 'code' }, r.number), n('span', {}, r.title)))
-        : n('p', { class: 'tl-menu-none' }, 'None is on record yet. A plan’s phases and gates will show here.'))));
+    // below 370 points wide the phase pill shows its ring and number alone (v45), or "No phases", never cut
+    n('details', { class: `tl-pill phase${ph ? '' : ' none'}` },
+      n('summary', { 'aria-label': ph ? `Phase ${phNum}, ${ph}: go to a phase` : `${PAGE_WORDS.noPhases}: the phases` },
+        n('i', { class: `ring${ph ? '' : ' hollow'}`, 'aria-hidden': 'true' }, ph ? n('span', { class: 'pn' }, phNum) : null),
+        ph ? n('span', { class: 'nm' }, ph) : n('span', { class: 'nm' }, PAGE_WORDS.noPhasesShort, n('span', { class: 'yet' }, PAGE_WORDS.noPhases.slice(PAGE_WORDS.noPhasesShort.length))),
+        icon('down', 'cv')),
+      n('div', { class: 'tl-menu', role: 'menu' }, menu)));
 }
 
 /** A level's heading row (LevelRails): PHASE, MILESTONE or SPRINT with its number, its name and its code in grey. */
@@ -552,6 +580,7 @@ function atWorkNode(m) {
 /** SessionList: the project's sessions, newest first, the pipeline's state and last step, and Handover needed (AC49, AC51). */
 export function sessionsNode(m) {
   const k = m.openSessions.length;
+  const checking = `Checking ${m.name}…`;
   const rows = m.sessions.map((s) => {
     const at = s.ended_at == null && m.state !== 'cant';
     return n('li', { class: 'tl-ses', 'data-session': s.session },
@@ -564,18 +593,19 @@ export function sessionsNode(m) {
   });
   const runs = m.atWork.runs;
   const pipe = m.atWork.pipeline === 'unknown' ? `Unknown while the desk can’t read ${m.name}.`
+    : !m.parts.runs ? checking
     : runs.length ? runs.map((r) => `${r.workflow}: ${runWords[r.status] || r.status} since ${clockWords(r.since, m.now, m.tz)}`).join('; ') + '. It runs on GitHub on its own: a log, not a conversation.'
       : 'No run is queued, in progress or waiting on GitHub. It runs on GitHub on its own: a log, not a conversation.';
   const ended = m.sessions.filter((s) => s.ended_at != null && s.handover_needed === true);
-  const hand = ended.length ? `${plural(ended.length, 'session here has', 'sessions here have')} ended with work open: starting the next one waits on you.`
+  const hand = !m.parts.sessions ? checking : ended.length ? `${plural(ended.length, 'session here has', 'sessions here have')} ended with work open: starting the next one waits on you.`
     : 'No session here has ended with work open on record.';
   const asOf = m.read && m.read.ok ? clockWords(m.read.ok, m.now, m.tz) : null;
   return n('section', { class: 'tl-sheet', role: 'dialog', 'aria-label': PAGE_WORDS.sessionsHead, 'data-k': 'tl-sessions' },
     n('a', { class: 'tl-sheet-close', href: pageHref(m.project), 'aria-label': 'Close' }, icon('close')),
     n('p', { class: 'kd' }, PAGE_WORDS.sessionsHead),
     n('h2', {}, `${m.name}’s AI sessions`),
-    n('p', { class: 'by' }, `${k ? `${k} at work now` : 'None at work here now'} · newest first${asOf ? ` · as of ${asOf}` : ''}. Each is a Claude conversation.`),
-    rows.length ? n('ol', { class: 'tl-ses-list' }, rows) : n('p', { class: 'by' }, 'No AI session has worked here in the records read.'),
+    n('p', { class: 'by' }, !m.parts.sessions ? checking : `${k ? `${k} at work now` : 'None at work here now'} · newest first${asOf ? ` · as of ${asOf}` : ''}. Each is a Claude conversation.`),
+    rows.length ? n('ol', { class: 'tl-ses-list' }, rows) : n('p', { class: 'by' }, !m.parts.sessions ? checking : 'No AI session has worked here in the records read.'),
     n('h3', {}, PAGE_WORDS.pipeline), n('p', { class: 'pipe' }, pipe),
     n('h3', {}, PAGE_WORDS.handover), n('p', { class: 'pipe' }, hand));
 }
@@ -585,12 +615,15 @@ export function pageNode(m, banners = []) {
   const nowW = nowWords(m);
   const hidden = m.window.hidden.length;
   const items = [];
-  if (hidden) {
-    items.push(n('button', { type: 'button', class: 'tl-earlier', 'data-earlier': m.project, 'data-k': 'tl-earlier', 'aria-label': `${earlierWords(m)}: ${PAGE_WORDS.earlier}` },
+  if (hidden || m.more) {
+    items.push(n('button', { type: 'button', class: 'tl-earlier', 'data-earlier': m.project, 'data-hidden': hidden ? 'yes' : 'no', 'data-k': 'tl-earlier', 'aria-label': hidden ? `${earlierWords(m)}: ${PAGE_WORDS.earlier}` : PAGE_WORDS.earlier },
       icon('up'), n('span', {}, earlierWords(m))));
   }
   for (const r of m.tree) items.push(r.children ? levelNode(r, m) : eventNode(r, m));
-  items.push(n('div', { class: 'tl-now', 'data-row': 'now', 'data-k': 'tl-now' }, n('b', {}, nowW.title), n('small', {}, nowW.sub)));
+  // Now: a hairline line, the blue dot and "Now · <time>" in blue, then the read line (timeline-v56-craft.html:3183-3185)
+  items.push(n('div', { class: `tl-now${m.state === 'cant' ? ' bad' : ''}`, 'data-row': 'now', 'data-k': 'tl-now' },
+    m.state === 'checking' ? n('i', { class: 'spin', 'aria-hidden': 'true' }) : n('i', { class: 'dot', 'aria-hidden': 'true' }),
+    n('b', {}, nowW.title), n('span', { class: 's' }, nowW.sub)));
   items.push(atWorkNode(m));
   items.push(n('div', { class: 'tl-ahead', 'data-row': 'ahead' }, n('p', { class: 'dv' }, PAGE_WORDS.ahead), n('p', { class: 'l' }, PAGE_WORDS.aheadLine)));
   const sheet = m.sheet && m.sheet.kind === 'sessions' ? sessionsNode(m) : null;

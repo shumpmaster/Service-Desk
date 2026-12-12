@@ -184,7 +184,7 @@ html.tl-page .tl a.tl-textbtn { display: inline-flex; align-items: center; min-h
 .tl-prl-row .ev { font: 400 13px/18px var(--font-sans); color: var(--text-2); }
 .tl-prl-row .ev b { color: var(--text-1); font-weight: 600; }
 .tl-prl-row .code { font: 400 12px/16px var(--font-sans); color: var(--text-2); }
-.tl-prl-row .q { font: 500 16px/21px var(--font-sans); color: var(--text-1); }
+.tl-prl-row .q { font: 600 16px/21px var(--font-sans); color: var(--text-1); }
 .tl-prl-row .why { font: 400 13px/18px var(--font-sans); color: var(--text-2); }
 .tl-prl-row .why b { font-weight: 600; color: var(--text-1); }
 .tl-prl-row .tl-asof { font: 400 13px/18px var(--font-sans); color: var(--text-2); }
@@ -226,7 +226,7 @@ html.tl-page .tl a.tl-prow { width: 100%; display: flex; align-items: center; ga
 .tl-ps .g { display: block; width: 2px; height: 10px; border-radius: 1px; background: #c7c7cc; }
 .tl-ps .g.ok { background: #83bf9d; }
 .tl-ps.none .s { background: transparent; outline: 1px dashed #c7c7cc; outline-offset: -1px; }
-.tl-ps .l { font: 500 13px/16px var(--font-sans); color: #5a5c60; }
+.tl-ps .l { font: 600 13px/16px var(--font-sans); color: #5a5c60; }
 .tl-ps .l b { font-weight: 600; color: var(--text-1); }
 @media (prefers-color-scheme: dark) {
   .tl-tbadge { color: #1c1c1e; background: #e5e5ea; box-shadow: 0 0 0 2px #2c2c2e; } /* the library's dark ink disc (.dk-nybadge) */
@@ -294,10 +294,17 @@ html.tl-page .tl .tl-npbtn.main { color: var(--ink-button-text); background: var
   border-radius: var(--radius-full); background: var(--surface-floating); box-shadow: var(--shadow-float); -webkit-backdrop-filter: blur(30px) saturate(2.4); backdrop-filter: blur(30px) saturate(2.4);
   font: 600 15px/20px var(--font-sans); color: var(--text-1); }
 .tl-pill > summary::-webkit-details-marker { display: none; }
-.tl-pill .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl-pill .nm { white-space: nowrap; }
+/* the project's name is never cut: the phase pill gives way (v45) */
+.tl-pill.proj > summary .nm { flex: 0 1 auto; }
+.tl-pill.phase { flex: none; }
 .tl-pill .cv { width: 12px; height: 12px; flex: none; color: var(--text-2); }
-.tl-pill .ring { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 2.5px solid var(--status-ok-arc); }
-.tl-pill .ring.hollow { border: 1.5px solid var(--text-3); }
+.tl-pill .ring { flex: none; display: grid; place-items: center; width: 18px; height: 18px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--status-ok-arc);
+  font: 600 11px/1 var(--font-sans); font-style: normal; color: var(--text-1); }
+.tl-pill .ring.hollow { width: 14px; height: 14px; border: 1.5px solid var(--text-3); }
+/* below 400 points wide "No phases yet" has no ring; below 370 the phase pill is its ring and number alone, or "No phases" */
+@media (max-width: 399px) { .tl-pill.phase.none .ring { display: none; } }
+@media (max-width: 369px) { .tl-pill.phase:not(.none) .nm { display: none; } .tl-pill.phase .yet { display: none; } }
 .tl-pill .tl-badge { background: var(--ink-button); color: var(--ink-button-text); }
 .tl-menu { position: absolute; z-index: 30; top: 46px; left: 0; min-width: 220px; max-width: calc(100vw - 32px); padding: 6px; border-radius: var(--radius-28);
   background: var(--surface-popover); box-shadow: var(--shadow-sheet); -webkit-backdrop-filter: blur(30px) saturate(2); backdrop-filter: blur(30px) saturate(2); }
@@ -309,11 +316,15 @@ html.tl-page .tl .tl-menu-row { width: 100%; display: flex; align-items: center;
 .tl-pwait { margin: 0 0 var(--space-8); }
 /* ProjectStates: being read greys what was last read, with a slow sheen; can't read is a block above the list */
 .tl-pp > .tl-checking { margin: 4px 4px 8px; }
-.tl-pp.reading .tl-list { opacity: .55; }
+/* being read: only icons and tags fade, to .55; every text goes to text-2, 4.5:1 or better (v56 craft :3191-3192) */
+.tl-pp.reading .tl-list .ic, .tl-pp.reading .tl-list .i, .tl-pp.reading .tl-list .tl-state, .tl-pp.reading .tl-list .tl-mark,
+.tl-pp.reading .tl-list .tl-flag, .tl-pp.reading .tl-list .tl-ktag { opacity: .55; }
+.tl-pp.reading .tl-list .t, .tl-pp.reading .tl-list .tl-lv .hd .t, .tl-pp.reading .tl-list a.t, .tl-pp.reading .tl-list .sl b,
+.tl-pp.reading .tl-list .tl-rolled ul { color: var(--text-2); }
 /* the list */
 .tl-list { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 4px 0 0 14px; }
 html.tl-page .tl .tl-earlier { display: flex; align-items: center; gap: 8px; min-height: var(--size-hit); padding: 0 12px; margin: 0 0 6px; border-radius: var(--radius-12);
-  font: 400 14px/19px var(--font-sans); color: var(--text-2); background: var(--fill); text-align: left; }
+  font: 400 14px/19px var(--font-sans); color: var(--text-2-on-field); background: var(--fill); text-align: left; }
 .tl-earlier .i { width: 14px; height: 14px; }
 .tl-lv { display: block; }
 .tl-lv > summary { list-style: none; cursor: pointer; }
@@ -341,7 +352,7 @@ html.tl-page .tl .tl-ev a.t { font: 400 15px/20px var(--font-sans); color: var(-
 .tl-ev .sl { margin: 0; font: 400 13px/18px var(--font-sans); color: var(--text-2); }
 .tl-ev .sl b { font-weight: 600; color: var(--text-1); }
 .tl-ev .st { display: flex; flex-wrap: wrap; gap: 6px; }
-.tl-state, .tl-mark, .tl-flag { display: inline-block; padding: 0 7px; border-radius: var(--radius-6); font: 500 12px/20px var(--font-sans); }
+.tl-state, .tl-mark, .tl-flag { display: inline-block; padding: 0 7px; border-radius: var(--radius-6); font: 600 12px/20px var(--font-sans); }
 .tl-state.ok { color: var(--status-ok-tag); background: var(--status-ok-tag-bg); }
 .tl-state.bad { color: var(--status-bad-tag); background: var(--status-bad-tag-bg); }
 .tl-state.wait, .tl-flag { color: var(--status-wait-tag); background: var(--status-wait-tag-bg); }
@@ -349,13 +360,18 @@ html.tl-page .tl .tl-ev a.t { font: 400 15px/20px var(--font-sans); color: var(-
 .tl-mark.q { font-style: italic; }
 .tl-rolled { margin-top: 2px; }
 .tl-rolled > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: var(--size-hit); padding: 0 10px; border-radius: var(--radius-full);
-  font: 400 13px/18px var(--font-sans); color: var(--text-2); background: var(--fill); }
+  font: 400 13px/18px var(--font-sans); color: var(--text-2-on-field); background: var(--fill); }
 .tl-rolled > summary::-webkit-details-marker { display: none; }
 .tl-rolled ul { list-style: none; margin: 4px 0 0; padding: 0 0 0 10px; display: flex; flex-direction: column; gap: 4px; font: 400 13px/18px var(--font-sans); color: var(--text-1); }
-/* Now with the page's as-of time; At work now; Ahead's divider */
-.tl-now { display: flex; flex-direction: column; gap: 2px; margin: 10px 0 4px; padding: 10px 12px; border-radius: var(--radius-12); background: var(--now-block); color: var(--now-text); }
-.tl-now b { font: 600 15px/20px var(--font-sans); }
-.tl-now small { font: 400 13px/18px var(--font-sans); color: var(--text-2-on-field); }
+/* Now: a hairline line (v56 craft :3183-3185), the blue dot and "Now · <time>" in blue, then the read line; At work
+   now; Ahead's divider */
+.tl-now { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; padding: 12px 0 0; border-top: 1px solid var(--separator);
+  font: 400 14px/19px var(--font-sans); color: var(--text-2); }
+.tl-now b { color: var(--accent-text); font-weight: 600; }
+.tl-now .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.tl-now .spin { flex: none; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--fill); border-top-color: var(--text-2); }
+@media (prefers-reduced-motion: no-preference) { .tl-now .spin { animation: tl-rot 1s linear infinite; } }
+@keyframes tl-rot { to { transform: rotate(360deg); } }
 .tl-work { display: flex; gap: 10px; align-items: flex-start; min-height: var(--size-hit); padding: 10px 12px; border-radius: var(--radius-12); background: var(--fill); }
 html.tl-page .tl a.tl-work { color: var(--text-1); }
 .tl-work .d { flex: none; width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; background: var(--status-moving-dot); }

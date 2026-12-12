@@ -59,7 +59,8 @@ test('B1: while the session lines are unread, every session section says "Checki
   const m = pageModel(base([ev(1)], { sessions: null, sheet: { kind: 'sessions', id: 'x' } }));
   const sheet = textOf(sessionsNode(m));
   for (const w of ['None at work here now', 'No AI session has worked here', 'No session here has ended']) assert.ok(!sheet.includes(w), w);
-  assert.ok((sheet.match(/Checking Desk…/g) || []).length >= 3, sheet);
+  // round 3 (Reviewer 11): the sheet says it once, in its line, not again for the list and the handovers
+  assert.equal((sheet.match(/Checking Desk…/g) || []).length, 1, sheet);
   const t = textOf(pageNode(m));
   assert.ok(t.includes('At work now') && t.includes('Checking Desk…') && !t.includes('no AI session here'));
   // with a run at work, the run is named and only the sessions are being read
@@ -83,7 +84,8 @@ test('Design 7: the phase pill takes the page\'s own phase (the list\'s), its ri
   const html = toHtml(pageNode(m));
   assert.match(html, /<i class="ring" aria-hidden="true"><span class="pn">3<\/span><\/i><span class="nm">Build<\/span>/);
   assert.ok(textOf(pageNode(m)).includes('What’s planned from here, in your order. No rough finish is estimated yet; when your Chief of Staff makes one, it is an expectation, never a deadline.'));
-  const none = pageModel(base([ev(1)]));
+  // round 3 (Design B6): "No phases yet" only where the read shows no plan
+  const none = pageModel(base([ev(1)], { files: {} }));
   assert.equal(none.phase, null);
   assert.ok(textOf(pageNode(none)).includes('No phases yet'));
   assert.match(toHtml(pageNode(none)), /<span class="nm">No phases<span class="yet"> yet<\/span><\/span>/);

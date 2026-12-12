@@ -110,7 +110,7 @@ export function reachedMainOf(p) {
     // A commit older than the main line the read holds is taken at its own time, as the file's history on main gives it.
     // Ruling 8 would report it as needed; the locked case S020-J4-sd-missing-card (S-023's copy, expect_waiting) dates
     // it at its own time, so this reading stays as built and the conflict is reported.
-    if (ms(first.commit.committer.date) >= ms(t)) return t;
+    if (ms(first.commit.committer.date) > ms(t)) return t; // strictly older than the whole main line (round 3, 8)
     for (const m of ix.mainLine) {
       const p2 = m.parents && m.parents[1] && m.parents[1].sha;
       if (!p2 || ms(m.commit.committer.date) < ms(t)) continue;
@@ -436,9 +436,12 @@ export function deployDue(r, deployments, statuses, more = null) {
     .sort((a, b) => ms(a.created_at) - ms(b.created_at));
   // The earliest deployment naming the run is its own only once every earlier one is read: an earlier deployment
   // whose statuses are unread may be the run's own, so the read needs those statuses first, never a later time.
-  const unread = cands.find((d) => !(String(d.id) in st));
+  // An earlier deployment whose statuses are one full page is not read whole: it needs the rest (round 3, 10).
+  const unread = cands.find((d) => !(String(d.id) in st) || (full(d.id) && !ofRun(d)));
   const dep = cands.find(ofRun);
-  if (unread && (!dep || ms(unread.created_at) <= ms(dep.created_at))) return needing(`deployment ${unread.id}'s statuses`);
+  if (unread && (!dep || ms(unread.created_at) <= ms(dep.created_at))) {
+    return needing(String(unread.id) in st ? `deployment ${unread.id}'s statuses past the first 100` : `deployment ${unread.id}'s statuses`);
+  }
   if (!dep) return needing(made);
   const waiting = list(st[String(dep.id)]).filter((s) => s && s.state === 'waiting' && Number.isFinite(ms(s.created_at)))
     .sort((a, b) => ms(a.created_at) - ms(b.created_at))[0];

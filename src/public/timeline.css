@@ -316,11 +316,15 @@ html.tl-page .tl .tl-menu-row { width: 100%; display: flex; align-items: center;
 .tl-pwait { margin: 0 0 var(--space-8); }
 /* ProjectStates: being read greys what was last read, with a slow sheen; can't read is a block above the list */
 .tl-pp > .tl-checking { margin: 4px 4px 8px; }
-/* being read: only icons and tags fade, to .55; every text goes to text-2, 4.5:1 or better (v56 craft :3191-3192) */
-.tl-pp.reading .tl-list .ic, .tl-pp.reading .tl-list .i, .tl-pp.reading .tl-list .tl-state, .tl-pp.reading .tl-list .tl-mark,
-.tl-pp.reading .tl-list .tl-flag, .tl-pp.reading .tl-list .tl-ktag { opacity: .55; }
-.tl-pp.reading .tl-list .t, .tl-pp.reading .tl-list .tl-lv .hd .t, .tl-pp.reading .tl-list a.t, .tl-pp.reading .tl-list .sl b,
-.tl-pp.reading .tl-list .tl-rolled ul { color: var(--text-2); }
+.tl-list .tl-list-checking { margin: 0 0 6px; min-height: var(--size-hit); }
+/* being read: only icons fade, to .55; tags hold words, so they keep their colours (the round-3 ruling, after library
+   72's ProjectStates contrast rule over v56 craft :3191). Every text goes to text-2, and words on the fill to
+   text-2-on-field, 4.5:1 or better in both themes; the reading rule wins over the rows' own colours (Design B5). */
+html.tl-page .tl .tl-pp.reading .tl-list .ic, html.tl-page .tl .tl-pp.reading .tl-list .i, html.tl-page .tl .tl-pp.reading .tl-work .d { opacity: .55; }
+html.tl-page .tl .tl-pp.reading .tl-list .tl-lv .hd .t, html.tl-page .tl .tl-pp.reading .tl-list .tl-ev a.t, html.tl-page .tl .tl-pp.reading .tl-list .tl-ev .sl b,
+html.tl-page .tl .tl-pp.reading .tl-list .tl-rolled ul { color: var(--text-2); }
+html.tl-page .tl .tl-pp.reading .tl-list a.tl-work, html.tl-page .tl .tl-pp.reading .tl-list .tl-work .t, html.tl-page .tl .tl-pp.reading .tl-list .tl-work .t > b,
+html.tl-page .tl .tl-pp.reading .tl-list .tl-work p b { color: var(--text-2-on-field); }
 /* the list */
 .tl-list { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 4px 0 0 14px; }
 html.tl-page .tl .tl-earlier { display: flex; align-items: center; gap: 8px; min-height: var(--size-hit); padding: 0 12px; margin: 0 0 6px; border-radius: var(--radius-12);

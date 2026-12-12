@@ -126,15 +126,32 @@ test('S-023 Risks, S-020:553: the first-open request count for Service-Desk, wit
   const { deskWorld } = await import('../../src/public/timeline.js');
   deskWorld([{ project: SD, model: desk.model(SD.name), snap: desk.snapshot(SD.name) }], desk, clock.now()).shown(SD.repo);
   await settle();
-  for (let k = 0; k < 4; k += 1) { await clock.runUntil(clock.now() + 60_000); await settle(); }
+  // round 3: then the minutes until the page's record files are all read (the plans and spec headers first)
+  let pageMinutes = 0;
+  let planAt = null;
+  for (; pageMinutes < 60; pageMinutes += 1) {
+    const q = desk.pageReads(SD.name);
+    if (planAt == null && q.planUnread === 0) planAt = pageMinutes;
+    if (pageMinutes >= 4 && q.filesUnread === 0 && q.branches) break;
+    await clock.runUntil(clock.now() + 60_000);
+    await settle();
+  }
   const pr = desk.pageReads(SD.name);
+  // the page drawn from them: the reader's time over every page file, then a redraw from the kept answer
+  const t0 = Date.now();
+  const w = deskWorld([{ project: SD, model: desk.model(SD.name), snap: desk.snapshot(SD.name) }], desk, clock.now());
+  const t1 = Date.now();
+  deskWorld([{ project: SD, model: desk.model(SD.name), snap: desk.snapshot(SD.name) }], desk, clock.now());
+  t.diagnostic(`the page's events: ${w.pages[SD.repo].events ? w.pages[SD.repo].events.length : null} (unread ${JSON.stringify(w.pages[SD.repo].unread)}); read in ${t1 - t0} ms, redrawn in ${Date.now() - t1} ms`);
   desk.stop();
   const page = { calls: calls - desk1.calls, github: gh.counts.github - desk1.github,
     byKind: Object.fromEntries(Object.entries(gh.counts.byKind).map(([k, v]) => [k, v - (desk1.byKind[k] || 0)]).filter(([, v]) => v)) };
   t.diagnostic(`desk's first read: ${desk1.calls} function calls, ${desk1.github} GitHub requests ${JSON.stringify(desk1.byKind)} over ${minutes} min`);
-  t.diagnostic(`page shown, 4 more minutes: ${page.calls} function calls, ${page.github} GitHub requests ${JSON.stringify(page.byKind)}`);
-  t.diagnostic(`page reads held: main line ${pr.mainLine ? pr.mainLine.length : null} commits (more: ${pr.more}), branches ${pr.branches ? pr.branches.list.length : null}, runs at work ${pr.active ? pr.active.length : null}`);
-  assert.ok(pr.mainLine && pr.mainLine.length === 100, 'the main line\'s newest page is read');
+  t.diagnostic(`page shown, ${pageMinutes} more minutes: ${page.calls} function calls, ${page.github} GitHub requests ${JSON.stringify(page.byKind)}`);
+  t.diagnostic(`page reads held: main line ${pr.mainLine ? pr.mainLine.length : null} commits (more: ${pr.more}), branches ${pr.branches ? pr.branches.list.length : null}, runs at work ${pr.active ? pr.active.length : null}, page files ${Object.keys(pr.files).length} read (${pr.filesUnread} unread; plans and specs read by minute ${planAt})`);
+  assert.equal(pr.filesUnread, 0, 'every page file is read');
+  assert.ok(pr.mainLine && pr.mainLine.length >= 100, 'the main line\'s newest page is read, and further back while a branch head is unplaced');
+  assert.deepEqual(w.pages[SD.repo].unread, { plan: false, records: false, branches: false }, 'every part of the page is read');
   assert.ok(pr.branches && pr.branches.list.length > 0, 'the branches are read');
   assert.ok(Array.isArray(pr.active), 'the runs at work are read');
 });

@@ -51,6 +51,7 @@ export const PAGE_WORDS = {
   ahead: 'Ahead',
   aheadLine: 'What’s planned from here, in your order. No rough finish is estimated yet; when your Chief of Staff makes one, it is an expectation, never a deadline.',
   noPhasesShort: 'No phases',
+  checking: 'Checking',
   sessionsHead: 'At work now · all sessions',
   waits: 'Waits on you here',
 };
@@ -282,21 +283,34 @@ export function pageModel(input) {
   // being read, never quiet or "no AI session here" (S-020:553); so does an entry whose due record is not read yet (S-023
   // AC3). Each place that draws a part says "Checking <project>…" for it while it is unread (Reviewer B1).
   // the sessions placed here depend on the events (AC51): unread events leave them unread too
-  const parts = { events: input.events != null, runs: input.runsActive != null, sessions: input.sessions != null && input.events != null };
+  // Round 3 (Reviewer B3, Design B1, B2): the plans and spec headers (`plan`), the record files (`records`) and the
+  // branches the read cannot yet place (`branches`) are parts of the events: any of them unread leaves the list, the
+  // phase pill and its menu being read. `unreadParts` null: every part is read (a read handed in whole).
+  const up = input.unreadParts && typeof input.unreadParts === 'object' ? input.unreadParts : {};
+  const main = input.events != null;
+  const parts = { main, plan: main && up.plan !== true, records: up.records !== true, branches: up.branches !== true,
+    runs: input.runsActive != null, sessions: input.sessions != null && main };
+  parts.events = parts.main && parts.plan && parts.records && parts.branches;
   const unread = !parts.events || !parts.runs || !parts.sessions;
   const state = state0 === 'ok' && (input.unfinished === true || unread) ? 'checking' : state0;
   const events = list(input.events).filter((e) => e && e.project === project);
   const tree = listTree({ events, levels: list(input.levels).filter((l) => !l.project || l.project === project), plans, sessions: input.sessions });
   const rows = eventRows(tree);
   const view = input.view || {};
-  const win = windowOf(rows, view.pages || 1, view.reach);
-  const inWindow = (r) => r.time == null || r.time >= win.from;
-  // the folds open: every one ("open folds"), the ones the owner opened, and the one holding the newest event drawn
+  // the folds open: every one ("open folds"), the ones the owner opened, and the one holding the newest event, unless
+  // the owner closed it (`view.closed`)
   const newest = rows.filter((x) => x.row.time != null).sort((a, b) => b.row.time - a.row.time)[0];
-  const open = view.open === 'all' ? 'all' : new Set([...(view.open instanceof Set ? view.open : []), ...(newest ? newest.holders : [])]);
+  const closed = view.closed instanceof Set ? view.closed : new Set();
+  const auto = new Set((newest ? newest.holders : []).filter((h) => !closed.has(h)));
+  const open = view.open === 'all' ? 'all' : new Set([...(view.open instanceof Set ? view.open : []), ...auto]);
   const isOpen = (num) => open === 'all' || open.has(num);
   const target = typeof input.event === 'string' ? rows.find((x) => x.row.event.id === input.event || x.row.rolled.some((y) => y.id === input.event)) : null;
   if (target && open !== 'all') for (const h of target.holders) open.add(h);
+  // AC11, Design B3: the window counts the rows the owner can see (those in open folds), so each tap on "Earlier", or
+  // scroll up past it, shows more rows than before, from the first tap
+  const visible = rows.filter((x) => x.holders.every(isOpen));
+  const win = windowOf(visible, view.pages || 1, view.reach);
+  const inWindow = (r) => r.time == null || r.time >= win.from;
   // what waits on the owner here (J4's rows, as home ranks and words them)
   const waiting = list(input.waiting).filter((e) => e.project === project).map((e) => ({ ...e, holds: e.holds || holdsUpWords(e.holds_up) }));
   const quiet = waiting.length === 0 && state === 'ok';
@@ -305,16 +319,23 @@ export function pageModel(input) {
     workflow: r.name || NR, status: r.status, since: r.run_started_at || r.created_at || NR, html_url: r.html_url || NR }));
   const mine = sessionsHere(input.sessions, events);
   const open_ = state === 'cant' ? [] : mine.filter((s) => s.ended_at == null);
-  const atWork = { project, runs, sessions: open_.map((s) => s.session), pipeline: state === 'cant' || state === 'error' ? 'unknown' : !parts.runs ? 'checking' : null };
-  // The phase pill takes the page's own phase, the latest phase its list draws, so pill and list agree (Design 7); with
-  // no phase in the list, none
-  const phases = tree.filter((r) => r.item === 'phase' && PHASES.includes(r.title));
-  const phase = phases.length ? { current: phases[phases.length - 1].title, number: Number(phases[phases.length - 1].number) } : null;
+  // J15: a failed read of the runs at work is "unknown", never "no run" nor the list of an earlier read
+  const pipeline = state === 'cant' || state === 'error' || input.runsFailed === true ? 'unknown' : !parts.runs ? 'checking' : null;
+  const atWork = { project, runs: pipeline === 'unknown' ? [] : runs, sessions: open_.map((s) => s.session), pipeline };
+  // The phase pill names the current phase (Design B6): the phase holding the newest event (the fold opened at load),
+  // else the newest event placed in a phase; with a plan and no event in a phase yet, the plan's first phase. None only
+  // when the read shows there is no plan.
+  const phaseOfRow = (x) => { const p = partsOf(x.row.number); return p && p[0] >= 1 && p[0] <= PHASES.length ? p[0] : null; };
+  const placed = rows.filter((x) => x.row.time != null && phaseOfRow(x)).sort((a, b) => b.row.time - a.row.time)[0];
+  const pn = placed ? phaseOfRow(placed) : null;
+  const firstPlanned = [...plans.values()].filter((p) => PHASES.includes(p.phase)).sort((a, b) => a.order - b.order)[0];
+  const phase = pn ? { current: (tree.find((r) => r.item === 'phase' && r.number === String(pn)) || {}).title || PHASES[pn - 1], number: pn }
+    : firstPlanned ? { current: firstPlanned.phase, number: PHASES.indexOf(firstPlanned.phase) + 1 } : null;
   return { now, tz, project, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts,
-    read: input.read || null, keptAt: input.keptAt || null, tree, window: win, isOpen, inWindow, target: target ? target.row.event.id : null,
+    read: input.read || null, keptAt: input.keptAt || null, tree, window: win, isOpen, auto, inWindow, target: target ? target.row.event.id : null,
     waiting, quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
-    projects: list(input.projects), phase, sheet: input.sheet || null, more: input.more === true,
-    hasPlan: plans.size > 0 };
+    projects: list(input.projects), phase, sheet: input.sheet || null, more: input.more === true && parts.main,
+    hasPlan: plans.size > 0, shown: visible.filter((x) => x.row.time != null && x.row.time >= win.from).length };
 }
 
 const sessionOf = (e) => (e && e.session && e.session !== NR ? e.session.id : null);
@@ -462,14 +483,18 @@ const pageHref = (project, extra = {}) => addressOf(place('project', { project, 
 /** TopPills: the project's pill (its name and what waits there) and the phase pill. */
 function pillsNode(m) {
   const count = m.waiting.length;
-  const ph = m.phase && PHASES.includes(m.phase.current) ? m.phase.current : null;
+  // while the events are unread (the main line, the plans, the record files, the branches) the pill is being read: it
+  // says "Checking", never "No phases" (Design B6)
+  const reading = !m.parts.events;
+  const ph = !reading && m.phase && PHASES.includes(m.phase.current) ? m.phase.current : null;
   const phNum = ph ? String(PHASES.indexOf(ph) + 1) : null;
-  // the phase pill's menu: the list's phases; while the list is unread, it is being read (Reviewer B1)
+  // the phase pill's menu: the list's phases; while the plans or the list are unread, it is being read (Reviewer B3)
   const phaseRows = m.tree.filter((r) => r.item === 'phase');
-  const menu = phaseRows.length ? phaseRows.map((r) => n('button', { type: 'button', class: 'tl-menu-row', role: 'menuitem', 'data-goto': `row-${r.number}` },
-    n('span', { class: 'code' }, r.number), n('span', {}, r.title)))
-    : !m.parts.events ? n('p', { class: 'tl-menu-none' }, `Checking ${m.name}…`)
-      : n('p', { class: 'tl-menu-none' }, 'None is on record yet. A plan’s phases and gates will show here.');
+  const menu = !m.parts.main || !m.parts.plan ? n('p', { class: 'tl-menu-none' }, `Checking ${m.name}…`)
+    : phaseRows.length ? [...phaseRows.map((r) => n('button', { type: 'button', class: 'tl-menu-row', role: 'menuitem', 'data-goto': `row-${r.number}` },
+      n('span', { class: 'code' }, r.number), n('span', {}, r.title))), reading ? n('p', { class: 'tl-menu-none' }, `Checking ${m.name}…`) : null]
+      : reading ? n('p', { class: 'tl-menu-none' }, `Checking ${m.name}…`)
+        : n('p', { class: 'tl-menu-none' }, 'None is on record yet. A plan’s phases and gates will show here.');
   const others = m.projects.filter((p) => p.project !== m.project);
   return n('div', { class: 'tl-pills', 'data-k': 'tl-pills' },
     n('details', { class: 'tl-pill proj' },
@@ -478,10 +503,11 @@ function pillsNode(m) {
       n('div', { class: 'tl-menu', role: 'menu' }, others.length ? others.map((p) => n('a', { class: 'tl-menu-row', role: 'menuitem', href: pageHref(p.project) },
         n('span', {}, p.name), p.count ? n('span', { class: 'tl-badge' }, String(p.count)) : null)) : n('p', { class: 'tl-menu-none' }, 'No other project is connected.'))),
     // below 370 points wide the phase pill shows its ring and number alone (v45), or "No phases", never cut
-    n('details', { class: `tl-pill phase${ph ? '' : ' none'}` },
-      n('summary', { 'aria-label': ph ? `Phase ${phNum}, ${ph}: go to a phase` : `${PAGE_WORDS.noPhases}: the phases` },
+    n('details', { class: `tl-pill phase${ph ? '' : reading ? ' none reading' : ' none'}` },
+      n('summary', { 'aria-label': ph ? `Phase ${phNum}, ${ph}: go to a phase` : reading ? `Checking ${m.name}: the phases` : `${PAGE_WORDS.noPhases}: the phases` },
         n('i', { class: `ring${ph ? '' : ' hollow'}`, 'aria-hidden': 'true' }, ph ? n('span', { class: 'pn' }, phNum) : null),
-        ph ? n('span', { class: 'nm' }, ph) : n('span', { class: 'nm' }, PAGE_WORDS.noPhasesShort, n('span', { class: 'yet' }, PAGE_WORDS.noPhases.slice(PAGE_WORDS.noPhasesShort.length))),
+        ph ? n('span', { class: 'nm' }, ph) : reading ? n('span', { class: 'nm' }, PAGE_WORDS.checking)
+          : n('span', { class: 'nm' }, PAGE_WORDS.noPhasesShort, n('span', { class: 'yet' }, PAGE_WORDS.noPhases.slice(PAGE_WORDS.noPhasesShort.length))),
         icon('down', 'cv')),
       n('div', { class: 'tl-menu', role: 'menu' }, menu)));
 }
@@ -498,7 +524,9 @@ function levelNode(r, m) {
   const evs = countEvents(r);
   const open = m.isOpen(r.number);
   // a folded row holds nothing until it is opened: opening it draws its rows (and loads the page its newest events need)
-  return n('details', { class: `tl-lv ${r.item}`, 'data-row': r.number, id: `row-${r.number}`, 'data-fold': `${m.project} ${r.number}`, open, 'data-reach': reachOf(r) },
+  // a fold the page opened itself (the newest event's) says so, so opening it at load is not taken as the owner's tap
+  return n('details', { class: `tl-lv ${r.item}`, 'data-row': r.number, id: `row-${r.number}`, 'data-fold': `${m.project} ${r.number}`, open, 'data-reach': reachOf(r),
+    'data-auto': m.auto && m.auto.has(r.number) ? 'yes' : null },
     n('summary', { class: 'hd' }, head, n('span', { class: 'cnt' }, evs ? plural(evs, 'event', 'events') : 'No events yet'), icon('down', 'cv')),
     open ? n('div', { class: 'kids' }, r.children.map((c) => (c.children ? levelNode(c, m) : eventNode(c, m)))) : null);
 }
@@ -605,9 +633,10 @@ export function sessionsNode(m) {
     n('p', { class: 'kd' }, PAGE_WORDS.sessionsHead),
     n('h2', {}, `${m.name}’s AI sessions`),
     n('p', { class: 'by' }, !m.parts.sessions ? checking : `${k ? `${k} at work now` : 'None at work here now'} · newest first${asOf ? ` · as of ${asOf}` : ''}. Each is a Claude conversation.`),
-    rows.length ? n('ol', { class: 'tl-ses-list' }, rows) : n('p', { class: 'by' }, !m.parts.sessions ? checking : 'No AI session has worked here in the records read.'),
+    // the sessions unread: said once, in the line above (Reviewer 11), not again for the list or the handovers
+    rows.length ? n('ol', { class: 'tl-ses-list' }, rows) : m.parts.sessions ? n('p', { class: 'by' }, 'No AI session has worked here in the records read.') : null,
     n('h3', {}, PAGE_WORDS.pipeline), n('p', { class: 'pipe' }, pipe),
-    n('h3', {}, PAGE_WORDS.handover), n('p', { class: 'pipe' }, hand));
+    m.parts.sessions ? [n('h3', {}, PAGE_WORDS.handover), n('p', { class: 'pipe' }, hand)] : null);
 }
 
 /** A project's page inside the shell's frame. `banners` are the shell's (every page's), drawn under the top row. */
@@ -616,9 +645,13 @@ export function pageNode(m, banners = []) {
   const hidden = m.window.hidden.length;
   const items = [];
   if (hidden || m.more) {
-    items.push(n('button', { type: 'button', class: 'tl-earlier', 'data-earlier': m.project, 'data-hidden': hidden ? 'yes' : 'no', 'data-k': 'tl-earlier', 'aria-label': hidden ? `${earlierWords(m)}: ${PAGE_WORDS.earlier}` : PAGE_WORDS.earlier },
+    items.push(n('button', { type: 'button', class: 'tl-earlier', 'data-earlier': m.project, 'data-hidden': hidden ? 'yes' : 'no', 'data-shown': String(m.shown),
+      'data-k': 'tl-earlier', 'aria-label': hidden ? `${earlierWords(m)}: ${PAGE_WORDS.earlier}` : PAGE_WORDS.earlier },
       icon('up'), n('span', {}, earlierWords(m))));
   }
+  // a part of the list still unread (the main line, the plans, the record files, the branches): the list says so where
+  // its rows begin (Reviewer B3), as the list's own line, never silence
+  if (!m.parts.events) items.push(n('p', { class: 'tl-checking tl-list-checking', 'data-k': 'tl-list-checking' }, n('i', { class: 'd', 'aria-hidden': 'true' }), `Checking ${m.name}…`));
   for (const r of m.tree) items.push(r.children ? levelNode(r, m) : eventNode(r, m));
   // Now: a hairline line, the blue dot and "Now · <time>" in blue, then the read line (timeline-v56-craft.html:3183-3185)
   items.push(n('div', { class: `tl-now${m.state === 'cant' ? ' bad' : ''}`, 'data-row': 'now', 'data-k': 'tl-now' },

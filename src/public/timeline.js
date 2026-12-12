@@ -14,7 +14,7 @@ import { shellTree } from './lib/tl-shell.js';
 import { keepAt, keptAt, readKept } from './lib/tl-place.js';
 import { homeModel, homeNode, bannerNodes, badgeOf, phaseOf } from './lib/tl-home.js';
 import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting } from './lib/tl-waiting.js';
-import { pageModel, pageNode } from './lib/tl-page.js';
+import { pageModel, pageNode, PAGE_SIZE } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
 import { commitIndex } from './lib/eventbase.js';
 
@@ -94,16 +94,18 @@ const SESSION_FILE = /^sessions\/chief-of-staff\/[^/]+\.jsonl$/;
 
 /**
  * A project's page reads (Reviewer B2) as J1's read form for the event reader (src/lib/eventreader.js): the main line's
- * commits at the head as read so far (newest first, as far as the page shows), the branches GitHub lists with each head
- * commit, the pull requests J12 keeps, and the session lines as read (each parsed file keeps its lines as written). The
- * page draws the events of GitHub's kinds and the sessions from them; a record file's own events need the file's text,
- * which the desk does not keep. Returns { form, sessionsRead } or null while the main line's newest page is unread.
+ * commits at the head as read so far (newest first, as far as the page shows), the open branches with each head commit
+ * (its title and time from the same GraphQL query), the pull requests J12 keeps, the record files read for the page
+ * (round 3: the plans, the specs' headers, the cards, rulings, logs and verdict files), and the session lines as read
+ * (each parsed file keeps its lines as written). Returns { form, sessionsRead, branchesUnread } or null while the main
+ * line's newest page is unread. `branchesUnread` is true while the branches are unread, or any branch's head is one the
+ * read cannot yet place (older than the main line read, which reaches further back): an unread part, never a row.
  */
 export function pageForm(repo, pr, snap) {
   if (!pr || !Array.isArray(pr.mainLine) || !pr.head) return null;
   const tree = snap.tree instanceof Map ? snap.tree : new Map();
   const records = snap.records instanceof Map ? snap.records : new Map();
-  const files = {};
+  const files = { ...(pr.files && typeof pr.files === 'object' ? pr.files : {}) };
   let sessionsRead = true;
   for (const path of tree.keys()) {
     if (!SESSION_FILE.test(path)) continue;
@@ -111,16 +113,45 @@ export function pageForm(repo, pr, snap) {
     if (r && Array.isArray(r.lines)) files[path] = `${r.lines.map((l) => l.raw).join('\n')}\n`;
     else sessionsRead = false;
   }
-  const onMain = new Set(pr.mainLine.map((c) => c.sha));
-  // an open branch: one whose head the main line read does not hold (a branch merged before the read reaches is
-  // taken as open until the read reaches it)
-  const branches = pr.branches && Array.isArray(pr.branches.list)
-    ? pr.branches.list.filter((b) => b && b.name && b.commit && !onMain.has(b.commit.sha)) : [];
+  const { branches, unplaced } = openBranches(pr);
   const kept = snap.pulls && Array.isArray(snap.pulls.list) ? snap.pulls.list : [];
   const pulls = kept.filter((x) => x && Number.isInteger(x.number)).map((x) => ({ number: x.number, title: x.title || '', body: '',
     state: typeof x.state === 'string' ? x.state.toLowerCase() : null, created_at: x.createdAt || null, merged_at: x.mergedAt || null,
     merge_commit_sha: x.mergeCommit || null, head: { ref: x.head || null }, html_url: `https://github.com/${repo}/pull/${x.number}` }));
-  return { form: { project: repo, main: pr.head, commits: pr.mainLine, branches, branch_commits: {}, pulls, pull_commits: {}, files, runs: [] }, sessionsRead };
+  const branch_commits = Object.fromEntries(branches.map((b) => [b.name, [b.commit]]));
+  return { form: { project: repo, main: pr.head, commits: pr.mainLine, branches, branch_commits, pulls, pull_commits: {}, files, runs: [] },
+    sessionsRead, branchesUnread: !pr.branches || pr.branches.more === true || unplaced > 0 };
+}
+
+const timeMs = (c) => {
+  const k = c && c.commit ? c.commit : {};
+  const t = Date.parse((k.committer && k.committer.date) || (k.author && k.author.date) || '');
+  return Number.isFinite(t) ? t : null;
+};
+
+/**
+ * The open branches of a page read (Design B2): a branch is open only when its head is not on the main line the read
+ * holds and is not a parent of any main-line commit the read holds (a merged branch's head is a merge's second parent).
+ * A head with no commit or no time, or one older than the oldest main-line commit read while the line reaches further
+ * back (it may have been merged before what the read holds), cannot be placed yet: counted in `unplaced`, never a row.
+ */
+export function openBranches(pr) {
+  const line = pr && Array.isArray(pr.mainLine) ? pr.mainLine : [];
+  const onMain = new Set(line.map((c) => c.sha));
+  const parents = new Set(line.flatMap((c) => (Array.isArray(c.parents) ? c.parents : []).map((x) => x && x.sha)).filter(Boolean));
+  const oldest = line.length ? timeMs(line[line.length - 1]) : null;
+  const all = pr && pr.branches && Array.isArray(pr.branches.list) ? pr.branches.list : [];
+  const branches = [];
+  let unplaced = 0;
+  for (const b of all) {
+    if (!b || !b.name) continue;
+    const c = b.commit && typeof b.commit.sha === 'string' ? b.commit : null;
+    if (c && (onMain.has(c.sha) || parents.has(c.sha))) continue; // on the main line, or merged into it
+    const t = timeMs(c);
+    if (!c || t == null || (pr.more !== false && (oldest == null || t < oldest))) { unplaced += 1; continue; }
+    branches.push(b);
+  }
+  return { branches, unplaced };
 }
 
 /**
@@ -134,6 +165,29 @@ export function withOldestMain(history, form) {
   for (const [path, h] of history) out.set(path, h && h.oldestSha && line.has(h.oldestSha) ? { ...h, oldestMain: true } : h);
   return out;
 }
+
+// The reader's answer for a page, kept per desk until its reads change (or the minute does: AC8's stalls read `now`), so
+// a redraw (a tap, a scroll) does not read every record file again.
+const pageReadCache = new WeakMap();
+function readPage(desk, repo, pf_, pr, nowMs, unreadAny = false) {
+  const sessionsKey = Object.keys(pf_.form.files).filter((k) => SESSION_FILE.test(k)).map((k) => pf_.form.files[k].length).join(',');
+  const pullsKey = pf_.form.pulls.map((x) => `${x.number}:${x.state}:${x.merged_at}`).join(',');
+  const key = [pr.version, pullsKey, pf_.sessionsRead, sessionsKey, Math.floor(nowMs / 60000)].join('|');
+  let byRepo = desk && typeof desk === 'object' ? pageReadCache.get(desk) : null;
+  if (!byRepo && desk && typeof desk === 'object') pageReadCache.set(desk, (byRepo = new Map()));
+  const hit = byRepo && pr.version != null ? byRepo.get(repo) : null;
+  if (hit && hit.key === key) return hit.value;
+  // while a part is still being read the page says "Checking" for it, and its reads change at every call: the list is
+  // read again at most every READ_AGAIN_MS of the page's own time then, so a long first read does not hold the page
+  const wall = Date.now();
+  if (hit && hit.reading && unreadAny && wall - hit.wall < READ_AGAIN_MS) return hit.value;
+  const levels = [];
+  const r = readTimeline({ now: isoOf(nowMs), projects: [pf_.form] }, { levels });
+  const value = { events: r.events, sessions: r.sessions, levels };
+  if (byRepo) byRepo.set(repo, { key, value, reading: unreadAny, wall });
+  return value;
+}
+const READ_AGAIN_MS = 10_000;
 
 // The waiting entries of each project's last good read, per desk: a read that fails keeps them, as last read (AC16:
 // "a failed read never empties the waiting list"), and a project the page could not draw keeps them too.
@@ -177,12 +231,17 @@ export function deskWorld(built, desk, nowMs) {
       cantShow: cantShow && (st.lastSuccessAt != null || failing),
       events: [], newest: Number.isFinite(Date.parse(snap.headAt)) ? Date.parse(snap.headAt) : null,
       phase: b.project.model === 'v3' && !cantShow ? phaseOf(paths, statusOf, decisionOf) : null });
-    pages[repo] = { events: null, levels: [], files: {}, sessions: null, runsActive: pr && Array.isArray(pr.active) ? pr.active : null, more: Boolean(pr && pr.more) };
+    // round 3: the parts of the page still unread (Reviewer B3, Design B1, B2): the plans and spec headers, the record
+    // files, the branches. Each leaves the page "Checking <project>…" for it, never "No phases" or "None…".
+    const unread = { plan: !pr || pr.planUnread == null || pr.planUnread > 0, records: !pr || pr.filesUnread == null || pr.filesUnread > 0,
+      branches: !pf_ || pf_.branchesUnread };
+    pages[repo] = { events: null, levels: [], files: (pr && pr.files) || {}, sessions: null, unread,
+      runsActive: pr && Array.isArray(pr.active) ? pr.active : null, runsFailed: Boolean(pr && pr.activeFailed),
+      more: Boolean(pf_ && pr.more) };
     if (pf_) {
       try {
-        const levels = [];
-        const r = readTimeline({ now: isoOf(nowMs), projects: [pf_.form] }, { levels });
-        Object.assign(pages[repo], { events: r.events, levels, sessions: pf_.sessionsRead ? r.sessions : null });
+        const r = readPage(desk, repo, pf_, pr, nowMs, unread.plan || unread.records || unread.branches);
+        Object.assign(pages[repo], { events: r.events, levels: r.levels, sessions: pf_.sessionsRead ? r.sessions : null });
       } catch (err) {
         // the page stays being read for its events; the error is said, never swallowed
         if (typeof console !== 'undefined') console.error('timeline: a project page\'s events', err);
@@ -243,7 +302,7 @@ export function pageOf(pl, world, home, view) {
   const hp = home.projects.find((p) => p.project === pl.project) || {};
   const pg = (world && world.pages && world.pages[pl.project]) || { events: null, runsActive: null };
   return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, levels: pg.levels, files: pg.files, sessions: pg.sessions,
-    runsActive: pg.runsActive, more: pg.more === true, read: { ok: hp.ok ?? null, failed: hp.failed ?? null, failing: hp.state === 'cant' },
+    runsActive: pg.runsActive, runsFailed: pg.runsFailed === true, more: pg.more === true, unreadParts: pg.unread || null, read: { ok: hp.ok ?? null, failed: hp.failed ?? null, failing: hp.state === 'cant' },
     unfinished: hp.state === 'checking', cantShow: hp.state === 'error', keptAt: hp.keptAt,
     waiting: home.rows.filter((e) => e.project === pl.project), status: home.status,
     projects: home.projects.map((p) => ({ project: p.project, name: p.name, count: p.waiting.length })),
@@ -284,7 +343,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   // and how far back an opened fold needs the list to reach. Not kept on the device: a new opening starts at the newest page.
   const pageViews = new Map();
   const pageView = (repo) => {
-    if (!pageViews.has(repo)) pageViews.set(repo, { open: new Set(), pages: 1, reach: null });
+    if (!pageViews.has(repo)) pageViews.set(repo, { open: new Set(), closed: new Set(), pages: 1, reach: null });
     return pageViews.get(repo);
   };
   let lastWorld = null;
@@ -320,14 +379,17 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     const first = document.querySelector('.tl-list [data-event]');
     const anchor = first ? first.getAttribute('data-row') : null;
     const v = pageView(repo);
-    // the rows hidden before the window are drawn first; once none is, the desk reads the main line's next page
-    const hiddenNow = Boolean(document.querySelector('[data-earlier]') && document.querySelector('[data-earlier]').getAttribute('data-hidden') === 'yes');
+    // the rows hidden before the window are drawn first; once none is, the desk reads the main line's next page. Each
+    // tap shows more rows than the page shows now (Design B3): the window grows past the rows drawn, whatever an open
+    // fold's reach had already drawn.
+    const btn = document.querySelector('[data-earlier]');
+    const hiddenNow = Boolean(btn && btn.getAttribute('data-hidden') === 'yes');
+    const shown = btn ? Number(btn.getAttribute('data-shown')) : NaN;
+    v.pages = Math.max(v.pages + 1, Number.isFinite(shown) ? Math.floor(shown / PAGE_SIZE) + 1 : 0);
     if (hiddenNow || !lastWorld || typeof lastWorld.earlier !== 'function') {
-      v.pages += 1;
       redrawHere(anchor);
       return;
     }
-    v.pages += 1;
     Promise.resolve(lastWorld.earlier(repo)).catch((err) => {
       if (typeof console !== 'undefined') console.error('timeline: reading earlier events', err);
     }).finally(() => redrawHere(anchor));
@@ -378,12 +440,19 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         if (!key) return;
         const [repo, num] = [key.slice(0, key.lastIndexOf(' ')), key.slice(key.lastIndexOf(' ') + 1)];
         const v = pageView(repo);
-        const was = v.open.has(num);
-        if (d.open) v.open.add(num);
+        // a fold the page opened itself (the newest event's): drawn open, it is not the owner's tap, and it sets no
+        // reach (Design B3); closed by the owner, it stays closed
+        const auto = d.getAttribute('data-auto') === 'yes';
+        const was = auto ? !v.closed.has(num) : v.open.has(num);
+        if (was === d.open) return;
+        if (auto) {
+          if (d.open) v.closed.delete(num);
+          else v.closed.add(num);
+        } else if (d.open) v.open.add(num);
         else v.open.delete(num);
         const reach = Number(d.getAttribute('data-reach'));
-        if (d.open && Number.isFinite(reach) && (v.reach == null || reach < v.reach)) v.reach = reach;
-        if (was !== d.open) redrawHere(num);
+        if (!auto && d.open && Number.isFinite(reach) && (v.reach == null || reach < v.reach)) v.reach = reach;
+        redrawHere(num);
       }, true);
       // AC11: scrolling up past the earliest event shown loads the page before it; FixedCentre marks the row at the centre
       let lastY = window.scrollY || 0;

@@ -29,8 +29,8 @@ import { T11_TAKEN } from './events.js';
 /** AC8: an agent step with no ending record for more than this long shows `stalled` (decisions/P-005/stop-4.md, answer 2). */
 export const STALL_MS = 2 * 60 * 60 * 1000;
 
-/** Roles in a dispatch line that are no agent: their steps never stall (AC8). */
-const NOT_AGENTS = new Set(['checks', 'owner']);
+/** A step that waits on the owner never stalls (AC8); the automatic checks' step does (S-022 AC5). */
+const NOT_AGENTS_STALL = new Set(['owner']);
 
 const GATE_KINDS = { dor: 'gate', criteria: 'gate', launch: 'gate', 'dor-fail': 'decision', failure: 'decision', stop: 'stop' };
 const GATE_WORDS = { proceed: 'A gate passed: proceed', build: 'A gate passed: proceed', hold: 'A gate held', recycle: 'A gate recycled', kill: 'A gate killed' };
@@ -103,13 +103,26 @@ function readLog(files) {
  * only the version file never switches (b) off. The version is read where the read can tell it: main's
  * version file must read 3.9.0 or later.
  */
-function uptakeIndex(p, idx) {
+export function uptakeIndex(p, idx) {
   const files = map(p.files);
   const ledger = files['docs/LEDGER.md'];
   const version = files['governance/OPERATING_MODEL_VERSION'];
   if (typeof ledger !== 'string' || typeof version !== 'string') return null;
   const v = /^(\d+)\.(\d+)\.(\d+)/.exec(version.trim());
   if (!v || Number(v[1]) * 1000 + Number(v[2]) < 3009) return null;
+  const names = (t) => typeof t === 'string' && ledgerEntries(t).some((e) => /\bS-042\b/.test(e.text));
+  const at = (sha, f) => map(map(p.files_at)[sha])[f];
+  // S-022 AC11, where the read holds the files at the commits (S-023's `files_at`): the first main-line commit whose
+  // ledger holds the entry naming model S-042 while its first parent's does not, with the version at 3.9.0 or later; the
+  // root commit included, which has no parent (round 2, finding 6)
+  const exact = idx.mainLine.findIndex((c) => {
+    const root = Array.isArray(c.parents) && c.parents.length === 0;
+    const parent = list(c.parents)[0] && list(c.parents)[0].sha;
+    const v3 = /^(\d+)\.(\d+)\./.exec(String(at(c.sha, 'governance/OPERATING_MODEL_VERSION') || '').trim());
+    return names(at(c.sha, 'docs/LEDGER.md')) && (root || (parent && typeof at(parent, 'docs/LEDGER.md') === 'string' && !names(at(parent, 'docs/LEDGER.md'))))
+      && v3 && Number(v3[1]) * 1000 + Number(v3[2]) >= 3009;
+  });
+  if (exact >= 0) return exact;
   const entry = ledgerEntries(ledger).find((e) => /\bS-042\b/.test(e.text) && dayOf(e.fields.date));
   if (!entry) return null;
   const date = dayOf(entry.fields.date);
@@ -537,12 +550,15 @@ function logEvents(p, idx, log, files, now, make, logSrc, src) {
     }));
   }
 
-  // AC8 (specs/S-020.md:432): an agent step started (its dispatch-log entry) with no ending record shows
-  // `stalled` when no later record for the same piece of work (any record the read holds for it: a later
-  // log line naming the item, or a file whose path names it, at its adding commit's time) falls within 2
-  // hours of the dispatch, once those 2 hours have passed; `running` before. A later record within the 2
-  // hours means the work went on: no event of its own. Only an agent's step stalls; the automatic checks
-  // (`checks`) are no agent, so their step shows `running` until a record ends it.
+  // AC8 (specs/S-020.md:432), as S-022 AC4 and AC5 settle it (the owner's "Restart, checks too" and "Item, role and
+  // route"): a step is a log line with a `role` and the `action` `dispatch` or `run-checks`. Its ending record is the
+  // first outcome line after it whose `role` is the step's and whose `session` names the step's `item` and `route`
+  // (`<item>:<route>:<time>`, the time need not be the step's), with no other step line for that item, role and route
+  // between them; an ended step makes no event of its own. A step with no ending record is an event: its clock starts
+  // at its dispatch and restarts at each later record for the same piece of work (a later log line naming the item, or
+  // a file whose path names it, at its adding commit's time) up to the read; `stalled` once more than 2 hours have
+  // passed since the last of those, `running` at 2 hours or less. A step of the automatic checks is such an event too,
+  // the row "The automatic checks on the builder's work" (AC5). A step that waits on the owner never stalls.
   const nowMs = ms(now);
   const fileTimes = [];
   for (const path of Object.keys(files)) {
@@ -553,25 +569,29 @@ function logEvents(p, idx, log, files, now, make, logSrc, src) {
     const t = c ? ms(commitInfo(c).committerDate) : NaN;
     if (Number.isFinite(t)) fileTimes.push({ item, t });
   }
-  for (const l of log.filter((x) => x.action === 'dispatch' && x.role && x.item)) {
-    const session = `${l.item}:${l.route}:${l.time}`;
-    const ended = log.some((x) => isOutcome(x) && x.session === session);
+  const isStep = (x) => x && x.role && x.item && (x.action === 'dispatch' || x.action === 'run-checks');
+  const endsStep = (x, l) => isOutcome(x) && x.role === l.role && typeof x.session === 'string' && x.session.startsWith(`${l.item}:${l.route}:`);
+  for (const l of log.filter(isStep)) {
+    const i = log.indexOf(l);
+    let ended = false;
+    for (const x of log.slice(i + 1)) {
+      if (isStep(x) && x.item === l.item && x.role === l.role && x.route === l.route) break;
+      if (endsStep(x, l)) { ended = true; break; }
+    }
     if (ended) continue;
     const t0 = ms(l.time);
     if (!Number.isFinite(nowMs) || !Number.isFinite(t0)) continue;
-    const i = log.indexOf(l);
-    const laterTimes = [
+    const later = [
       ...log.slice(i + 1).filter((x) => x.item === l.item).map((x) => ms(x.time)),
       ...fileTimes.filter((f) => f.item === l.item).map((f) => f.t),
-    ].filter((t) => Number.isFinite(t) && t > t0);
-    const agent = !NOT_AGENTS.has(String(l.role));
-    if (laterTimes.some((t) => t - t0 <= STALL_MS)) continue;
-    const st = agent && nowMs - t0 > STALL_MS ? 'stalled' : 'running';
-    if (st === 'running' && laterTimes.length) continue; // a later record, after the 2 hours, for a step that cannot stall
-    const kind = /^critic|^reviewer/.test(l.role) ? 'review' : l.role === 'checks' ? 'check' : /^(researcher|source-checker)$/.test(l.role) ? 'research' : 'other';
+    ].filter((t) => Number.isFinite(t) && t > t0 && t <= nowMs);
+    const last = Math.max(t0, ...later);
+    const st = !NOT_AGENTS_STALL.has(String(l.role)) && nowMs - last > STALL_MS ? 'stalled' : 'running';
+    const checks = l.role === 'checks';
+    const kind = /^critic|^reviewer/.test(l.role) ? 'review' : checks ? 'check' : /^(researcher|source-checker)$/.test(l.role) ? 'research' : 'other';
     out.push(make({
       kind, kind_name: kind === 'other' ? NR : null, sourceId: `${l._path}:${l._line}`, source: logSrc(l), // the log names no kind for the step (AC1)
-      title: st === 'stalled' ? 'A step stalls' : NR,
+      title: checks ? "The automatic checks on the builder's work" : st === 'stalled' ? 'A step stalls' : NR,
       state: st, word: stateWord(st), who: roleWords[l.role] || l.role, writer: 'the Orchestrator',
       recorded_at: l.time, piece: l.item,
     }));
@@ -678,9 +698,9 @@ function researchEvents(p, idx, files, paths, log, make, src) {
     const roleLine = log.find((l) => l.trigger === 'outcome' && l.record === path);
     // (xv): `who` the role the dispatch log's line names where the project keeps one, else not recorded.
     const who = roleLine ? roleLine.role : !keepsLog ? NR : rosterRole(p.project, part === 'source-check' ? 'source-checker' : part === 'memo' ? 'researcher' : '');
-    // A question or memo with no heading of its own is titled by the row the table names for it (:144,
-    // specs/S-020.md:630; :145, :631); a source check's title is its verdict's row (:146, :632; :147, :633) or not recorded.
-    const titles = { question: 'A research question is filed', memo: 'A research memo comes back' };
+    // S-022 AC6: a research event's `title` is the file's first line starting `# `, and with none, not recorded (S-020
+    // AC1); never the row's name (:144 to :147, a `kind_name`, which J1 gives only an `other` event), nor a `MEMO:` line.
+    const title = firstHeading(text) || NR;
     const base = {
       kind: 'research', who, writer: w.writer, occurred_at: w.occurred_at, recorded_at: w.recorded_at,
       piece: m[1], milestones: milestonesLine(text), session: w.session,
@@ -693,7 +713,7 @@ function researchEvents(p, idx, files, paths, log, make, src) {
           const st = verdictState(r.verdict);
           out.push(make({
             ...base, sourceId: `${path}#round-${r.line}`, source: src(path, r.line),
-            title: r.verdict === 'PASS' ? 'A source check passes' : 'A source check fails', state: st, word: stateWord(st),
+            title, state: st, word: stateWord(st),
           }));
         }
         continue;
@@ -704,9 +724,6 @@ function researchEvents(p, idx, files, paths, log, make, src) {
       const v = deciding(text);
       st = v.verdict ? verdictState(v.verdict) : 'unknown';
     }
-    const title = part === 'source-check'
-      ? (st === 'passed' ? 'A source check passes' : st === 'failed' ? 'A source check fails' : (firstHeading(text) || NR))
-      : (firstHeading(text) || titles[part]);
     out.push(make({ ...base, sourceId: path, source: src(path), title, state: st, word: stateWord(st) }));
   }
   return out;

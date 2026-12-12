@@ -118,6 +118,8 @@ html.tl-page .tl a.tl-textbtn { display: inline-flex; align-items: center; min-h
 .tl-tab .i { width: 27px; height: 27px; }
 .tl-tab .on { display: none; }
 .tl-tab[aria-current="page"] { width: 74px; background: var(--fill-selected); color: var(--accent); }
+/* S-022 AC14 (library 72, TabBar): in dark the selected tab takes the accent-text token on fill-selected; light unchanged */
+@media (prefers-color-scheme: dark) { .tl-tab[aria-current="page"] { color: var(--accent-text); } }
 .tl-tab[aria-current="page"] .on { display: block; }
 .tl-tab[aria-current="page"] .off { display: none; }
 .tl-round { position: fixed; z-index: 40; right: max(var(--space-16), env(safe-area-inset-right, 0px)); bottom: calc(23px + env(safe-area-inset-bottom, 0px));

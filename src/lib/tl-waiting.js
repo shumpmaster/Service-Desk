@@ -6,8 +6,10 @@
 // lists today: the read model's waiting items (src/lib/model.js buildModel's `flagged`, S-009's one rule for decision
 // cards, gate and pull-request cards as the desk lists them, the hold, merge and missing cards), with owner questions
 // taken by J4's question rule instead of the read model's (the rule's path tests, below), and the portfolio's queue/
-// cards listed while their file is in queue/. Every field is read from a record the read holds, or reads "not recorded"
-// (AC1): a due time with no adding commit, pull request or deployment in the read is never filled from another moment.
+// cards listed while their file is in queue/. Every field is read from a record the read holds (AC1). `due_at` is
+// always a time from a record, by S-023 AC1 and AC2 for its kind: an entry whose record the read does not hold yet is
+// not an entry (S-023 AC3): it is kept aside with the record it needs (`needs`), its project stays being read
+// ("Checking <project>…"), and it is never shown, ranked, sent or counted with a due time "not recorded".
 // Not built of J4 here (M8's piece): AC59's handovers, the merge card's leaving on a tip merged by hand (it needs
 // GitHub's compare, which a read hands in as `compare` only on the page), the alert route's filter (J5's), and the
 // `views` of AC20.
@@ -77,6 +79,15 @@ function historyOf(p) {
     v.oldest = v.added;
   }
   return h;
+}
+
+/**
+ * A file's history on main as J1's read gives it (S-023's `file_history`: GET commits?sha=<main>&path=<path>, newest
+ * first), or null where the read holds none for that path.
+ */
+function fileHistoryOf(p, path) {
+  const fh = map(p && p.file_history)[path];
+  return Array.isArray(fh) ? fh.filter((c) => c && c.commit && c.commit.committer && Number.isFinite(ms(c.commit.committer.date))) : null;
 }
 
 /** The read model's input for one project of J1's read form (`{ project, main, files, commits, pulls, runs, … }`). */
@@ -163,26 +174,94 @@ function addedAt(history, path) {
   return typeof h.oldest === 'string' ? h.oldest : iso(h.oldest);
 }
 const newestOf = (h) => (h ? (typeof h.newest === 'string' ? h.newest : iso(h.newest)) : null);
+const short = (sha) => String(sha || '').slice(0, 8);
+
+// A due time worked out (S-023 AC1, AC2): `due` a time from a record, or `needs`, the records the read must still hold
+// before the entry can be dated (S-023 AC3). Never both.
+const dated = (t) => (t ? { due: t, needs: null } : null);
+const needing = (...needs) => ({ due: null, needs });
+const addingCommit = (path) => `the main-line commit adding ${path}`;
+/** The commit adding a file, as a due time, or what the read needs to find it. */
+const byAdding = (history, path) => dated(addedAt(history, path)) || needing(addingCommit(path));
+
+/** The dispatch log's months on main (S-023 AC3: to find that no month holds a `card` entry, every one is read). */
+export const LOG_MONTH_RE = /^dispatch-log\/\d{4}-\d{2}\.jsonl$/;
 
 /**
- * When S-009's rule first shows a decision card (AC40): the earlier of its `card` entry plus 24 hours and its notes with
- * a recommended word reaching main. The notes' moment is known only when the read holds the notes file's adding commit
- * and no later commit touched it (its words now are its words then). Null (not recorded) when a moment is not in the read.
+ * Every dispatch-log month on main among `paths`, and the earliest `card` entry each decision card has in them
+ * (`<item>/<gate>-<n>` → ms). `unread` names each month the read does not hold yet: until it holds every one, no card
+ * is known to have no entry, nor its earliest one.
  */
-function shownAt(c, raisedAt, history) {
-  const raised = raisedAt instanceof Date && !Number.isNaN(raisedAt.getTime()) ? raisedAt.getTime() : null;
-  if (raised == null) return null;
-  const word = c.cos && c.cos.word;
-  if (!word) return iso(new Date(raised + DAY_MS));
-  const h = hOf(history, `decisions/${c.item}/${c.gate}-${c.n}-notes.md`);
-  const added = addedAt(history, `decisions/${c.item}/${c.gate}-${c.n}-notes.md`);
-  if (!added || !h || ms(newestOf(h)) !== ms(added)) return null;
-  return iso(new Date(Math.min(raised + DAY_MS, ms(added))));
+export function logCards(paths, records = new Map()) {
+  const unread = [];
+  const cards = new Map();
+  for (const path of [...paths].filter((x) => LOG_MONTH_RE.test(x)).sort()) {
+    const rec = records.get(path);
+    if (!rec || !Array.isArray(rec.entries)) { unread.push(path); continue; }
+    for (const e of rec.entries) {
+      if (!e || e.shape !== 'card') continue;
+      const k = `${e.item}/${e.gate}-${e.card}`;
+      const t = ms(e.time);
+      if (Number.isFinite(t) && (!cards.has(k) || t < cards.get(k))) cards.set(k, t);
+    }
+  }
+  return { unread, cards };
+}
+
+/**
+ * When S-009's rule first shows a decision card (S-023 AC1, by AC40's working): the earlier of its `card` entry plus 24
+ * hours (the earliest entry, in whichever month holds it) and the main-line commit holding its notes with a recommended
+ * word, where such notes exist; with no `card` entry in any month on main, at once: the main-line commit holding its
+ * card file (S-009 AC7). The notes' moment is known when the read holds their adding commit and no later commit touched
+ * them (their word now is their word then).
+ */
+function decisionCardDue(c, { history, logs, has }) {
+  if (logs.unread.length) return needing(...logs.unread);
+  const raised = logs.cards.get(`${c.item}/${c.gate}-${c.n}`);
+  if (raised == null) return byAdding(history, c.path);
+  const plus = raised + DAY_MS;
+  const notes = `decisions/${c.item}/${c.gate}-${c.n}-notes.md`;
+  if (!(c.cos && c.cos.word) || !has(notes)) return dated(iso(new Date(plus)));
+  const added = addedAt(history, notes);
+  if (!added) return needing(addingCommit(notes));
+  if (ms(newestOf(hOf(history, notes))) !== ms(added)) return needing(`${notes} as it stood when it reached main`);
+  return dated(iso(new Date(Math.min(plus, ms(added)))));
+}
+
+/** Whether a status file's text shows its item waiting on the owner on that card (`gate`, `card`). */
+export function waitsOnCard(text, gate, card) {
+  if (typeof text !== 'string') return false;
+  const v = (k) => (new RegExp(`^${k}\\s*=\\s*(?:"([^"]*)"|(\\d+))\\s*$`, 'm').exec(text) || []).slice(1).find((x) => x !== undefined);
+  return v('state') === 'waiting-owner' && v('gate') === String(gate) && String(v('card')) === String(card);
+}
+
+/**
+ * A missing card's due time (S-023 AC2): the earliest main-line commit from which every later version of its status
+ * file, to main's head, shows the item waiting on that card. Read from the status file's history on main (newest first)
+ * and its version at each commit's first parent: the first commit, going back, whose parent's version does not show
+ * the wait; the file's first commit when every version does. On the page, whose history read keeps only a path's oldest
+ * and newest commits, a file one commit ever touched was added waiting, at that commit; any other needs its history.
+ */
+function missingCardDue(path, gate, card, { fileHistory, filesAt, history }) {
+  const fh = fileHistory ? fileHistory(path) : null;
+  if (fh && fh.length) {
+    for (let i = 0; i < fh.length; i += 1) {
+      const c = fh[i];
+      if (i === fh.length - 1) return dated(c.commit.committer.date); // the file's first commit: before it, no file
+      const parent = c.parents && c.parents[0] && c.parents[0].sha;
+      const at = parent && map(map(filesAt)[parent]);
+      if (!at || !(path in at)) return needing(`${path} as it stood at ${parent ? short(parent) : `the first parent of ${short(c.sha)}`}`);
+      if (!waitsOnCard(at[path], gate, card)) return dated(c.commit.committer.date);
+    }
+  }
+  const h = hOf(history, path);
+  if (!fileHistory && h && !('added' in h) && h.oldest && newestOf(h) && ms(h.oldest) === ms(newestOf(h))) return dated(addedAt(history, path));
+  return needing(`the history of ${path} on main`);
 }
 
 /**
  * `changed_at` (J4): the latest record in the read that changed the entry (a later commit to its file, and to a decision
- * card's notes, which carry S-009's flags); `due_at` when none in the read has. Not recorded only when `due_at` is not.
+ * card's notes, which carry S-009's flags); `due_at` when none in the read has.
  */
 function changedAt(due, history, paths) {
   if (!due || due === NR) return NR;
@@ -193,17 +272,26 @@ function changedAt(due, history, paths) {
   }
   return iso(new Date(at));
 }
-const orNR = (v) => v || NR;
 
-/** A read model's waiting items as J4 entries, for one project (questions left to J4's question rule). */
+/** An entry whose due time is worked out, or one kept aside with the records it needs (S-023 AC3). */
+function withDue(e, d, changedPaths, history) {
+  if (d.needs) return { ...e, due_at: null, changed_at: null, needs: d.needs };
+  return { ...e, due_at: d.due, changed_at: changedAt(d.due, history, changedPaths) };
+}
+
+/**
+ * A read model's waiting items as J4 entries, for one project (questions left to J4's question rule). An entry the read
+ * cannot date yet carries `needs` and no due time: `splitWaiting` keeps it off the list (S-023 AC3).
+ */
 export function entriesOfModel(repo, model, ctx = {}) {
   const { history = new Map(), deploys = false, runs = [], tree = null } = ctx;
   const c2 = { files: ctx.files || {}, records: ctx.records || new Map() };
   const out = [];
   const has = (path) => !tree || tree.has(path);
+  const logs = logCards(tree ? [...tree.keys()] : Object.keys(c2.files), c2.records);
   for (const f of (model && model.flagged) || []) {
     // Questions are J4's question rule's (questionEntries); deploys from J1's runs are deployEntries'. On the page the
-    // read model's own deploys are taken, with each run's attempt as the page's run list gives it.
+    // read model's own deploys are taken, dated by the deployments the page reads (`ctx.deployments`).
     if (f.kind === 'question' || f.kind === 'pr-recording' || (f.kind === 'deploy' && !deploys)) continue;
     const w = flaggedWait(repo, f);
     if (f.kind === 'card') {
@@ -211,43 +299,45 @@ export function entriesOfModel(repo, model, ctx = {}) {
       const kind = GATE_KINDS.includes(c.gate) ? 'gate' : 'card';
       const id = c.path.replace(/^queue\//, '').replace(/\.md$/, '');
       const notes = `decisions/${c.item}/${c.gate}-${c.n}-notes.md`;
-      // a gate waits from the main-line commit holding its gate case (AC40); a decision card from when S-009's rule shows it
-      const gateCase = kind === 'gate' ? `docs/gates/${c.item}/${GATE_PHASE[c.gate]}-gate-${c.n}-case.md` : null;
-      const due = orNR(kind === 'gate' ? addedAt(history, gateCase) : shownAt(c, f.raisedAt, history));
-      out.push({ id, project: repo, kind, name: GATE_NAMES[c.gate] || NR, title: (c.parsed && c.parsed.title) || f.title,
-        due_at: due, changed_at: changedAt(due, history, [c.path, ...(has(notes) && kind === 'card' ? [notes] : [])]),
-        open_key: waitKey(repo, 'card', c.path), holds_up: holdsUpOf({ gate: c.gate, item: c.item }, c2) });
+      // a gate is due at the main-line commit holding its card in queue/ (the owner's "When first listed"); a decision
+      // card when S-009's rule first shows it (S-023 AC1)
+      const d = kind === 'gate' ? byAdding(history, c.path) : decisionCardDue(c, { history, logs, has });
+      out.push(withDue({ id, project: repo, kind, name: GATE_NAMES[c.gate] || NR, title: (c.parsed && c.parsed.title) || f.title,
+        open_key: waitKey(repo, 'card', c.path), holds_up: holdsUpOf({ gate: c.gate, item: c.item }, c2) },
+      d, [c.path, ...(has(notes) && kind === 'card' ? [notes] : [])], history));
     } else if (f.kind === 'hold') {
+      // of several hold cards, the newest is told only once every one's adding commit is read; until then none is
+      // dated (S-023 AC3): the read model flags each whose time it lacks, and each needs its adding commit
       const id = f.hold.path.replace(/^queue\//, '').replace(/\.md$/, '');
-      const due = orNR(addedAt(history, f.hold.path));
-      out.push({ id, project: repo, kind: 'hold', name: 'Hold card', title: f.title, due_at: due, changed_at: changedAt(due, history, [f.hold.path]),
-        open_key: w ? w.key : waitKey(repo, 'hold', f.hold.path), holds_up: NR });
+      out.push(withDue({ id, project: repo, kind: 'hold', name: 'Hold card', title: f.title,
+        open_key: w ? w.key : waitKey(repo, 'hold', f.hold.path), holds_up: NR }, byAdding(history, f.hold.path), [f.hold.path], history));
     } else if (f.kind === 'merge') {
       const id = f.merge.path.replace(/^queue\//, '').replace(/\.md$/, '');
-      const due = orNR(addedAt(history, f.merge.path));
-      out.push({ id, project: repo, kind: 'merge', name: f.merge.step === 'conflict' ? 'Merge conflict' : 'Merge by hand', title: f.title,
-        due_at: due, changed_at: changedAt(due, history, [f.merge.path]), open_key: w ? w.key : waitKey(repo, 'merge', f.merge.path),
-        holds_up: holdsUpOf({ item: f.merge.item }, c2) });
+      out.push(withDue({ id, project: repo, kind: 'merge', name: f.merge.step === 'conflict' ? 'Merge conflict' : 'Merge by hand', title: f.title,
+        open_key: w ? w.key : waitKey(repo, 'merge', f.merge.path), holds_up: holdsUpOf({ item: f.merge.item }, c2) },
+      byAdding(history, f.merge.path), [f.merge.path], history));
     } else if (f.kind === 'status-card') {
       const item = String(f.key).replace(/^status:/, '');
       const path = `status/${item}.toml`;
-      // due at the main-line commit whose status file first shows it waiting on that card: known when the read holds
-      // the status file's adding commit and no later commit touched it (its lines now are its lines then)
-      const h = hOf(history, path);
-      const added = addedAt(history, path);
-      const due = orNR(added && h && ms(newestOf(h)) === ms(added) ? added : null);
-      out.push({ id: `status:${item}`, project: repo, kind: 'missing card', name: 'Card file not found', title: f.title,
-        due_at: due, changed_at: changedAt(due, history, [path]), open_key: waitKey(repo, 'missing-card', path), holds_up: holdsUpOf({ item }, c2) });
+      const st = c2.records.get(path);
+      const fields = st && st.ok && st.fields ? st.fields : {};
+      const d = missingCardDue(path, fields.gate, fields.card, { fileHistory: ctx.fileHistory, filesAt: ctx.filesAt, history });
+      out.push(withDue({ id: `status:${item}`, project: repo, kind: 'missing card', name: 'Card file not found', title: f.title,
+        open_key: waitKey(repo, 'missing-card', path), holds_up: holdsUpOf({ item }, c2) }, d, [path], history));
     } else if (f.kind === 'deploy' && f.deploy && f.deploy.id != null) {
       const r = list(runs).find((x) => x && x.id === f.deploy.id);
-      const attempt = r && Number.isInteger(r.run_attempt) ? r.run_attempt : NR;
-      out.push({ id: `deploy:${f.deploy.id}/${attempt}`, project: repo, kind: 'deploy', name: 'Deploy', title: f.title,
-        due_at: NR, changed_at: NR, open_key: waitKey(repo, 'deploy', f.deploy.id), holds_up: NR });
+      const attempt = r && Number.isInteger(r.run_attempt) ? r.run_attempt : null;
+      const d = attempt == null ? needing(`run ${f.deploy.id}'s attempt`)
+        : deployDue({ ...r, id: f.deploy.id, run_attempt: attempt }, ctx.deployments, ctx.deploymentStatuses);
+      out.push(withDue({ id: `deploy:${f.deploy.id}/${attempt == null ? NR : attempt}`, project: repo, kind: 'deploy', name: 'Deploy', title: f.title,
+        open_key: waitKey(repo, 'deploy', f.deploy.id), holds_up: NR }, d, [], history));
     } else if (f.kind === 'pr') {
-      const due = orNR(iso(f.raisedAt));
-      out.push({ id: `pr:${f.pr.number}`, project: repo, kind: 'pull request', name: 'Pull request', title: f.title,
-        due_at: due, changed_at: prChangedAt(f.pr, due, ctx.pullEvents), open_key: waitKey(repo, 'pr', f.pr.number),
-        holds_up: holdsUpOf({ spec: specTrailer(f.pr, ctx.pullCommits) }, c2) });
+      const due = iso(f.raisedAt);
+      const d = due ? dated(due) : needing(`pull request #${f.pr.number}'s opening`);
+      const e = withDue({ id: `pr:${f.pr.number}`, project: repo, kind: 'pull request', name: 'Pull request', title: f.title,
+        open_key: waitKey(repo, 'pr', f.pr.number), holds_up: holdsUpOf({ spec: specTrailer(f.pr, ctx.pullCommits) }, c2) }, d, [], history);
+      if (!e.needs) e.changed_at = prChangedAt(f.pr, e.due_at, ctx.pullEvents);
+      out.push(e);
     }
   }
   return out;
@@ -276,9 +366,35 @@ function prChangedAt(pr, due, pullEvents) {
 }
 
 /**
+ * The deployment a run attempt made and its review request (S-023 AC1; AC40, d3-6): of the deployments for the run's
+ * commit made since the attempt started, the earliest whose statuses name the run (their `target_url`); due at its first
+ * deployment status `waiting` (two at the same second give the same time). A deployment whose statuses name another run,
+ * or name none, is never the run's own, and a run with no `head_sha` has no deployment the read can tell: until the run's
+ * own deployment and its statuses are read, the entry needs them, never another run's time (round 2, finding 1). The
+ * deployment's own record governs, whichever environment the run's pending deployments name (S-023 J1).
+ */
+export function deployDue(r, deployments, statuses) {
+  const made = `the deployment run ${r.id} attempt ${r.run_attempt} made`;
+  if (!r.head_sha) return needing(`${made} (the run's commit)`);
+  const st = map(statuses);
+  const ofRun = (d) => list(st[String(d.id)]).some((s) => s && typeof s.target_url === 'string' && s.target_url.includes(`/actions/runs/${r.id}/`));
+  const cands = list(deployments).filter((d) => d && d.id != null && d.sha === r.head_sha && Number.isFinite(ms(d.created_at))
+    && (!r.run_started_at || ms(d.created_at) >= ms(r.run_started_at)))
+    .sort((a, b) => ms(a.created_at) - ms(b.created_at));
+  const dep = cands.find(ofRun);
+  if (!dep) {
+    const unread = cands.find((d) => !(String(d.id) in st));
+    return needing(unread ? `deployment ${unread.id}'s statuses` : made);
+  }
+  const waiting = list(st[String(dep.id)]).filter((s) => s && s.state === 'waiting' && Number.isFinite(ms(s.created_at)))
+    .sort((a, b) => ms(a.created_at) - ms(b.created_at))[0];
+  return waiting ? dated(waiting.created_at) : needing(`deployment ${dep.id}'s review request (its \`waiting\` status)`);
+}
+
+/**
  * J4's deploys: in a project marked `deploysNeedOwner`, every run whose pending deployments name an environment
- * awaiting review, each run and attempt an entry of its own (`deploy:<run id>/<run attempt>`). Due at the deployment's
- * review request (AC40): the deployment for the run's commit and that environment, when the read holds it.
+ * awaiting review, each run and attempt an entry of its own (`deploy:<run id>/<run attempt>`), due at its deployment's
+ * first `waiting` status (deployDue).
  */
 export function deployEntries(repo, p) {
   if (projectConfigOf(repo).deploysNeedOwner !== true) return [];
@@ -292,33 +408,29 @@ export function deployEntries(repo, p) {
     const id = `deploy:${r.id}/${r.run_attempt}`;
     if (seen.has(id)) continue;
     seen.add(id);
-    const dep = list(p.deployments).filter((d) => d && d.sha === r.head_sha && envs.includes(d.environment)
-      && Number.isFinite(ms(d.created_at)) && (!r.run_started_at || ms(d.created_at) >= ms(r.run_started_at)))
-      .sort((a, b) => ms(a.created_at) - ms(b.created_at))[0];
-    const due = dep ? dep.created_at : NR;
-    out.push({ id, project: repo, kind: 'deploy', name: 'Deploy', title: `${r.display_title || r.name || 'A deploy'}: waiting for your approval`,
-      due_at: due, changed_at: due === NR ? NR : due, open_key: waitKey(repo, 'deploy', r.id), holds_up: NR });
+    out.push(withDue({ id, project: repo, kind: 'deploy', name: 'Deploy', title: `${r.display_title || r.name || 'A deploy'}: waiting for your approval`,
+      open_key: waitKey(repo, 'deploy', r.id), holds_up: NR }, deployDue(r, p.deployments, p.deployment_statuses), [], new Map()));
   }
   return out;
 }
 
-/** J4's question entries for one project: its open questions by the question rule. Due at its file's pull request's `created_at` (AC40). */
+/**
+ * J4's question entries for one project: its open questions by the question rule, each due at the main-line commit
+ * holding its file, whether or not a pull request carried it (S-023 AC1, the owner's "When first listed").
+ */
 export function questionEntries(repo, paths, ctx = {}) {
-  const { files = {}, records = new Map(), history = new Map(), pulls = [] } = ctx;
+  const { files = {}, records = new Map(), history = new Map() } = ctx;
   return openQuestionNames(paths).map(({ name, path }) => {
     const rec = records.get(path);
     const text = files[path];
     const title = rec && rec.title ? rec.title : typeof text === 'string' ? parseQuestion(text, name).title : name;
-    const h = hOf(history, path);
-    const pr = h && Number.isInteger(h.pr) ? list(pulls).find((x) => x && x.number === h.pr) : null;
-    const due = pr && Number.isFinite(ms(pr.created_at)) ? pr.created_at : NR;
     const item = (/^([PQ]-\d{3})-/.exec(name) || [])[1] || null;
-    return { id: `question:${name}`, project: repo, kind: 'question', name: 'Question', title, due_at: due,
-      changed_at: changedAt(due, history, [path]), open_key: waitKey(repo, 'question', path), holds_up: holdsUpOf({ item }, { files, records }) };
+    return withDue({ id: `question:${name}`, project: repo, kind: 'question', name: 'Question', title,
+      open_key: waitKey(repo, 'question', path), holds_up: holdsUpOf({ item }, { files, records }) }, byAdding(history, path), [path], history);
   });
 }
 
-/** The portfolio's cards: each file in its queue/, listed while it is there (src/lib/portfolio.js QUEUE_FILE_RE's rule). */
+/** The portfolio's cards: each file in its queue/, listed while it is there (src/lib/portfolio.js QUEUE_FILE_RE's rule), due at its adding commit. */
 export function portfolioEntries(repo, paths, { files = {}, history = new Map() } = {}) {
   const out = [];
   for (const path of [...paths].sort()) {
@@ -326,15 +438,29 @@ export function portfolioEntries(repo, paths, { files = {}, history = new Map() 
     if (!m) continue;
     const c = parseCardPath(path);
     const gate = c ? c.gate : null;
-    const due = orNR(addedAt(history, path));
     const text = files[path];
     const title = typeof text === 'string' ? (text.replace(/\r\n?/g, '\n').split('\n')[0] || '').replace(/^#\s*/, '') || m[1] : m[1];
     // its `name` by S-009's form, or not recorded ("Words used throughout")
-    out.push({ id: m[1], project: repo, kind: gate && GATE_KINDS.includes(gate) ? 'gate' : 'card', name: (gate && GATE_NAMES[gate]) || NR,
-      title, due_at: due, changed_at: changedAt(due, history, [path]), open_key: waitKey(repo, 'card', path),
-      holds_up: gate && GATE_HOLDS[gate] ? { phase: GATE_HOLDS[gate], milestones: [] } : NR });
+    out.push(withDue({ id: m[1], project: repo, kind: gate && GATE_KINDS.includes(gate) ? 'gate' : 'card', name: (gate && GATE_NAMES[gate]) || NR,
+      title, open_key: waitKey(repo, 'card', path),
+      holds_up: gate && GATE_HOLDS[gate] ? { phase: GATE_HOLDS[gate], milestones: [] } : NR }, byAdding(history, path), [path], history));
   }
   return out;
+}
+
+/**
+ * A project's entries split by S-023 AC3: `dated`, each with its due time from a record; `needs`, what the read must
+ * still hold ({ id, needs }) before the others can be dated. While `needs` is not empty the project's read is not
+ * finished: none of the kept-aside entries is shown, ranked, sent or counted.
+ */
+export function splitWaiting(entries) {
+  const dated_ = [];
+  const needs = [];
+  for (const e of entries) {
+    if (e && Array.isArray(e.needs) && e.needs.length) needs.push({ id: e.id, kind: e.kind, needs: e.needs });
+    else if (e) dated_.push(e);
+  }
+  return { dated: dated_, needs };
 }
 
 
@@ -357,39 +483,50 @@ export function ranked(entries) {
   return byRank;
 }
 
-/** J4's list for one project of J1's read form. A read model that cannot be made from the read throws (never an empty list). */
+/**
+ * J4's entries for one project of J1's read form, each dated or kept aside with what it needs (splitWaiting). A read
+ * model that cannot be made from the read throws (never an empty list).
+ */
 export function projectWaiting(p, now) {
   const cfg = projectConfigOf(p.project);
   const files = map(p.files);
   const paths = Object.keys(files);
   const input = modelInputOf(p, now);
   const ctx = { files, records: input.records, history: input.history, pulls: list(p.pulls), tree: input.tree,
-    pullEvents: map(p.pull_events), pullCommits: map(p.pull_commits) };
+    pullEvents: map(p.pull_events), pullCommits: map(p.pull_commits), fileHistory: (path) => fileHistoryOf(p, path), filesAt: map(p.files_at) };
   if (cfg.portfolio) return [...portfolioEntries(p.project, paths, ctx), ...questionEntries(p.project, paths, ctx)];
   const model = buildModel(input);
   return [...entriesOfModel(p.project, model, ctx), ...questionEntries(p.project, paths, ctx), ...deployEntries(p.project, p)];
 }
 
 /**
- * J4's list for a read (`{ now, projects }`), in `rank` order, with the projects whose list could not be made
- * (`cantShow`: the desk's "Can't show this project"), so a taker never reads a failed project as one with nothing waiting.
+ * J4's list for a read (`{ now, projects }`), in `rank` order: only entries dated from a record (S-023 AC1). With it,
+ * the projects whose list could not be made (`cantShow`: the desk's "Can't show this project"), so a taker never reads
+ * a failed project as one with nothing waiting, and the projects whose read is not finished (`checking`: each with the
+ * records it still needs, S-023 AC3), which stay "Checking <project>…".
  */
 export function waitingRead(input) {
   const now = input && input.now;
   const all = [];
   const cantShow = [];
+  const checking = [];
   for (const p of list(input && input.projects)) {
     if (!p || typeof p.project !== 'string') continue;
     try {
-      all.push(...projectWaiting(p, now));
+      const { dated: d, needs } = splitWaiting(projectWaiting(p, now));
+      all.push(...d);
+      if (needs.length) checking.push({ project: p.project, needs });
     } catch (e) {
       cantShow.push({ project: p.project, error: String((e && e.message) || e) });
     }
   }
-  return { waiting: ranked(all), cantShow };
+  return { waiting: ranked(all), cantShow, checking };
 }
 
-/** J4's list for a read: it throws when a project's list could not be made, so no list is short by a failed project. */
+/**
+ * J4's list for a read: it throws when a project's list could not be made, so no list is short by a failed project. An
+ * entry the read cannot date yet is not on it (S-023 AC3): `waitingRead` names it under `checking`.
+ */
 export function waitingList(input) {
   const r = waitingRead(input);
   if (r.cantShow.length) throw new Error(`J4: the list could not be made for ${r.cantShow.map((x) => `${x.project} (${x.error})`).join(', ')}`);

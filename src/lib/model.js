@@ -332,6 +332,28 @@ export function neededReads(project, tree, records, now, ctx = {}) {
       }
     }
 
+    // S-023 (J1, AC1 to AC3): the timeline's due times. The commit adding each open card and merge card (its history in
+    // queue/), the history of a status file waiting on a card whose file is not on main, and, while a decision card is
+    // open, every month of the dispatch log on main (to find its `card` entry, or that none holds one). Optional, so
+    // they never hold a read back or make it fail; each history is read once per device, each blob once per sha, and
+    // the timeline shows the project being read until they are in.
+    {
+      const open = openCards(tree);
+      for (const card of open) if (!history.has(card.path)) optHist.push(card.path);
+      // a decision card's notes: the commit adding them may come before its card entry + 24h (round 2, finding 2)
+      for (const card of open) {
+        const notes = `decisions/${card.item}/${card.gate}-${card.n}-notes.md`;
+        if (DECISION_GATES.includes(card.gate) && tree.has(notes) && !history.has(notes)) optHist.push(notes);
+      }
+      for (const path of tree.keys()) if (parseMergeCardPath(path) && !history.has(path)) optHist.push(path);
+      for (const path of tree.keys()) {
+        const st = STATUS_RE.exec(path) && records.get(path);
+        if (!st || !st.ok || st.fields.state !== 'waiting-owner' || st.fields.gate == null || st.fields.card == null || history.has(path)) continue;
+        if (!tree.has(`queue/${STATUS_RE.exec(path)[1]}-${st.fields.gate}-${st.fields.card}.md`)) optHist.push(path);
+      }
+      if (open.some((c) => DECISION_GATES.includes(c.gate))) for (const path of [...tree.keys()].sort()) if (LOG_RE.test(path)) addTo(optBlobs, path);
+    }
+
     // Rulings (AC20): each ruling's answered time; for those inside the 30 days, its question's
     // raised time; for those whose question has a history, the ruling's `Ruling:` line. These feed
     // only the "Time asked" view, never a flag, so they are optional reads (review N1): a project
@@ -415,6 +437,8 @@ export function neededReads(project, tree, records, now, ctx = {}) {
     add(LEDGER_PATH);
     for (const path of tree.keys()) if (isSprintPath(path)) add(path);
   }
+  // S-023 (AC1, AC3): the commit adding each hold card, one alone too, in a project of either model (round 2, finding 3).
+  for (const p of holdPaths(tree)) if (!history.has(p) && !hist.includes(p) && !optHist.includes(p)) optHist.push(p);
   // AC54 (the MD sandbox only): README.md's first paragraph, for every project, a v2.5 one too.
   // Optional like J11's other reads: it never holds a read back or makes it fail.
   if (ctx.j11) addTo(optBlobs, README_PATH);

@@ -18,6 +18,7 @@
 //    `no longer kept` event; with no other record naming it, there is no event.
 
 import { runState, commitStatusState, deploymentState, stateWord } from './states.js';
+import { specMilestones } from './eventbase.js';
 
 export const NR = 'not recorded';
 
@@ -158,6 +159,13 @@ function readProject(p, options) {
     return { who: i.agent, writer: 'GitHub', reconstructed: true, supported_by: [commitUrl(c.sha)], session: sessionOf(i.tr['Agent-Session']) };
   };
 
+  const commitMilestones = (i) => {
+    const own = milestonesOf(i.message);
+    if (own !== NR) return own;
+    const spec = /^(S-\d+)\b/.exec(String(i.tr.Spec || '').trim());
+    return (spec && specMilestones(p, spec[1])) || NR;
+  };
+
   const make = (o) => {
     const occurred = first(o.occurred_at, NR);
     const recorded = first(o.recorded_at, NR);
@@ -208,6 +216,9 @@ function readProject(p, options) {
       who: i.name, writer: i.agent ? writerOfRole(i.agent) : NR,
       occurred_at: i.authorDate, recorded_at: i.committerDate,
       session: sessionOf(i.tr['Agent-Session']),
+      // AC12: the milestones a commit feeds, from its own `Milestone:` line, else the `milestones:` line of the spec its
+      // `Spec:` trailer names (that spec's header, as the read holds it)
+      milestones: commitMilestones(i),
       links: pulls.filter((x) => list(map(p.pull_commits)[x.number]).some((k) => k.sha === c.sha)).map((x) => pullUrl(x.number)),
     }));
   }
@@ -233,7 +244,7 @@ function readProject(p, options) {
       state: 'done', word: 'Merged',
       who, writer, reconstructed, supported_by: supported,
       occurred_at: first(pr && pr.merged_at, i && i.authorDate), recorded_at: first(i && i.committerDate, pr && pr.merged_at),
-      milestones: milestonesOf(first(pr && pr.body, i && i.message)),
+      milestones: pr && pr.body ? milestonesOf(pr.body) : i ? commitMilestones(i) : NR,
       session: i ? sessionOf(i.tr['Agent-Session']) : NR,
       links: pr ? [pullUrl(pr.number)] : [],
     }));

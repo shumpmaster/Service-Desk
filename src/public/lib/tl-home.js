@@ -328,8 +328,8 @@ function waitNode(e, now) {
   return n('span', { class: 'tl-wait live' }, icon('wait'), `waiting ${spanWords(ms(now) - t)}`);
 }
 
-/** One PriorityList row (AC18): its number, its project's chip, the event it is, what is asked, what it holds up and how long it waited, and its two buttons. */
-function rowNode(e, i, m) {
+/** One PriorityList row (AC18; a project's page draws its own the same way): its number, its project's chip, the event it is, what is asked, what it holds up and how long it waited, and its two buttons. */
+export function waitRowNode(e, i, m) {
   const can = e.kind === 'gate' || e.name === 'Stop card';
   return n('li', { class: 'tl-prl-row', 'data-k': `tl-wait-${e.project}|${e.id}`, 'data-wait': e.id },
     n('span', { class: 'n', 'aria-hidden': 'true' }, String(i + 1)),
@@ -465,7 +465,7 @@ export function homeNode(m, banners = []) {
   else if (s) {
     body.push(n('p', { class: 'tl-prl-sum', 'data-k': 'tl-sentence' }, n('b', {}, s.lead), s.rest));
     body.push(n('h2', { class: 'tl-prl-h' }, HOME_WORDS.heading, n('small', {}, String(m.count))));
-    body.push(n('ol', { class: 'tl-prl', 'data-k': 'tl-priority' }, m.rows.map((e, i) => rowNode(e, i, m))));
+    body.push(n('ol', { class: 'tl-prl', 'data-k': 'tl-priority' }, m.rows.map((e, i) => waitRowNode(e, i, m))));
   } else if (m.cant.length) {
     body.push(n('p', { class: 'tl-prl-sum', 'data-k': 'tl-sentence' }, m.cant.map(cantSentence).join(' ')));
   }

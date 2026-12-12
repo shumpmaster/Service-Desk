@@ -94,7 +94,11 @@ function byTime(events) {
  * Gives each event of a read its `number` (AC47), in place, and returns the events. `filesOf(project)`
  * gives the files a project's read got (its plans are read for their milestones' phases and order).
  */
-export function numberEvents(events, filesOf = () => ({}), sprintsOf = () => []) {
+export function numberEvents(events, filesOf = () => ({}), sprintsOf = () => [], levels = null) {
+  // `levels`, when handed a list, is given each phase, milestone and sprint row the numbers make, as { project, item,
+  // number, phase, code } (the code: a milestone's id, a sprint's `PR #<n>`), so the screens draw the rows the events
+  // are counted in without working them out again (S-020 J3: "They work out no field").
+  const level = (row) => { if (Array.isArray(levels)) levels.push(row); };
   const byProject = new Map();
   for (const e of events) {
     if (UNNUMBERED.has(e.kind)) { e.number = null; continue; }
@@ -134,6 +138,7 @@ export function numberEvents(events, filesOf = () => ({}), sprintsOf = () => [])
       const { top } = t;
       if (t.kind === 'event') { t.event.number = String(top); continue; }
       const phase = t.phase;
+      level({ project, item: 'phase', number: String(top), phase, code: null });
       const rows = [...phases.get(phase)].map(([code, list]) => {
         const sorted = byTime(list);
         const firsts = sorted.map(timeOf).filter((t) => t !== null);
@@ -146,6 +151,7 @@ export function numberEvents(events, filesOf = () => ({}), sprintsOf = () => [])
         return a.code < b.code ? -1 : a.code > b.code ? 1 : 0;
       });
       rows.forEach((row, mi) => {
+        level({ project, item: 'milestone', number: `${top}.${mi + 1}`, phase, code: row.code });
         // Inside a milestone: its sprints (each at its first record) and the events no sprint holds, in
         // the order they started; a sprint's events counted inside it.
         const groups = new Map();
@@ -170,6 +176,7 @@ export function numberEvents(events, filesOf = () => ({}), sprintsOf = () => [])
         });
         kids.forEach((k, ci) => {
           if (k.event) { k.event.number = `${top}.${mi + 1}.${ci + 1}`; return; }
+          level({ project, item: 'sprint', number: `${top}.${mi + 1}.${ci + 1}`, phase, code: k.sprint, milestone: row.code });
           byTime(k.events).forEach((e, ei) => { e.number = `${top}.${mi + 1}.${ci + 1}.${ei + 1}`; });
         });
       });

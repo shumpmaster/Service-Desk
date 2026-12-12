@@ -3,14 +3,16 @@
 // address is the core screens' as before. This module draws the shell from src/lib/tl-shell.js's tree, opens the
 // address against what the desk knows (src/lib/tl-address.js resolvePlace), and keeps the place on the device
 // (src/lib/tl-place.js). From S-020's piece D it draws home (src/lib/tl-home.js) from what the desk has read, with J4's
-// list as home needs it (src/lib/tl-waiting.js), and the Late banner on every page. The other screens inside the frame
-// come in M7's later pieces; until then their frames are empty.
+// list as home needs it (src/lib/tl-waiting.js), and the Late banner on every page. From piece 10 it draws a project's
+// page (src/lib/tl-page.js): its list, folded and in pages, Now, At work now and its sessions, and keeps the owner's folds
+// and pages for this opening. The other screens inside the frame come in M7's later pieces; until then they are empty.
 
 import { resolvePlace, isTimelineAddress } from './lib/tl-address.js';
 import { shellTree } from './lib/tl-shell.js';
 import { keepAt, keptAt, readKept } from './lib/tl-place.js';
 import { homeModel, homeNode, bannerNodes, badgeOf, phaseOf } from './lib/tl-home.js';
 import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting } from './lib/tl-waiting.js';
+import { pageModel, pageNode } from './lib/tl-page.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -103,6 +105,10 @@ export function deskWorld(built, desk, nowMs) {
   let kept = desk && typeof desk === 'object' ? lastGood.get(desk) : null;
   if (!kept && desk && typeof desk === 'object') lastGood.set(desk, (kept = new Map()));
   kept = kept || new Map();
+  // What a project's page needs of each read (tl-page.js pageModel). The desk's reads do not yet hold the main line's
+  // commits, the branches or the runs at work (J1, J15), so a page's events and runs are unread (null): the page says
+  // "Checking <project>…", never quiet or "no AI session here" (S-020:553, AC14).
+  const pages = {};
   for (const b of built || []) {
     const repo = b.project.repo;
     const st = stateOf(b.project.name) || {};
@@ -120,6 +126,7 @@ export function deskWorld(built, desk, nowMs) {
       cantShow: cantShow && (st.lastSuccessAt != null || failing),
       events: [], newest: Number.isFinite(Date.parse(snap.headAt)) ? Date.parse(snap.headAt) : null,
       phase: b.project.model === 'v3' && !cantShow ? phaseOf(paths, statusOf, decisionOf) : null });
+    pages[repo] = { events: null, levels: [], files: {}, sessions: [], runsActive: null };
     if (st.lastSuccessAt == null && !failing) continue;
     if (failing || cantShow) {
       const k = kept.get(repo);
@@ -142,6 +149,7 @@ export function deskWorld(built, desk, nowMs) {
     projects.push({ project: pf.repo, url: `https://github.com/${pf.repo}`,
       read: { ok: isoOf(pf.lastSuccessAt), failed: pfFailing ? isoOf(pf.failure.since) : null, failing: pfFailing },
       events: [], newest: Number.isFinite(Date.parse(pf.headAt)) ? Date.parse(pf.headAt) : null, phase: null });
+    pages[pf.repo] = { events: null, levels: [], files: {}, sessions: [], runsActive: null };
     const paths = pf.tree instanceof Map ? [...pf.tree.keys()] : Array.isArray(pf.tree) ? pf.tree.map((x) => (x && x.path) || x) : [];
     if (pfFailing) {
       const k = kept.get(pf.repo);
@@ -156,8 +164,23 @@ export function deskWorld(built, desk, nowMs) {
       }
     }
   }
-  return { projects: projects.map((p) => p.project),
+  return { projects: projects.map((p) => p.project), pages,
     home: { now: isoOf(nowMs), openedAt: isoOf(desk && desk.openedAt), projects, waiting: ranked(waiting), feed: null } };
+}
+
+/**
+ * A project's page model (tl-page.js) from what the desk knows: the page's reads (`world.pages`), home's read state and
+ * J4's rows for the project, and the owner's folds and pages in this opening.
+ */
+export function pageOf(pl, world, home, view) {
+  const hp = home.projects.find((p) => p.project === pl.project) || {};
+  const pg = (world && world.pages && world.pages[pl.project]) || { events: null, runsActive: null };
+  return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, levels: pg.levels, files: pg.files, sessions: pg.sessions,
+    runsActive: pg.runsActive, read: { ok: hp.ok ?? null, failed: hp.failed ?? null, failing: hp.state === 'cant' },
+    unfinished: hp.state === 'checking', cantShow: hp.state === 'error', keptAt: hp.keptAt,
+    waiting: home.rows.filter((e) => e.project === pl.project), status: home.status, phase: hp.phase,
+    projects: home.projects.map((p) => ({ project: p.project, name: p.name, count: p.waiting.length })),
+    view, event: pl.event, sheet: pl.sheet });
 }
 
 /** Whether the page shows a timeline place for this address. */
@@ -190,13 +213,99 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   };
   const restored = new Map(); // address -> tries, while its place is being put back; true once it is
   let ready = false; // every project has been read once (home's content is drawn as tall as it gets)
+  // A project's page as the owner left it in this opening (AC11): the folds opened, the pages of earlier events loaded,
+  // and how far back an opened fold needs the list to reach. Not kept on the device: a new opening starts at the newest page.
+  const pageViews = new Map();
+  const pageView = (repo) => {
+    if (!pageViews.has(repo)) pageViews.set(repo, { open: new Set(), pages: 1, reach: null });
+    return pageViews.get(repo);
+  };
+  let lastWorld = null;
+  let loadingEarlier = false;
+  /** Draws the place shown again at once (a fold opened, a page loaded), keeping `anchor` where it was on the screen. */
+  const redrawHere = (anchorKey) => {
+    try {
+      if (!lastWorld || typeof document === 'undefined') return;
+      const old = document.querySelector('section.tl');
+      if (!old) return;
+      const find = (k) => (k ? document.querySelector(`[data-row="${CSS.escape(k)}"]`) : null);
+      const before = find(anchorKey);
+      const top = before ? before.getBoundingClientRect().top : null;
+      old.replaceWith(domOf(api.view(location.hash, lastWorld).node));
+      const after = find(anchorKey);
+      if (after && top != null) window.scrollBy(0, after.getBoundingClientRect().top - top);
+    } catch {
+      // the next drawing of the page shows it
+    } finally {
+      loadingEarlier = false;
+    }
+  };
+  const projectShown = () => {
+    const el = typeof document !== 'undefined' ? document.querySelector('[data-k="tl-page"]') : null;
+    return el ? el.getAttribute('data-project') : null;
+  };
+  const loadEarlier = () => {
+    const repo = projectShown();
+    if (!repo || loadingEarlier) return;
+    loadingEarlier = true;
+    const first = document.querySelector('.tl-list [data-event]');
+    pageView(repo).pages += 1;
+    redrawHere(first ? first.getAttribute('data-row') : null);
+  };
+  /** FixedCentre: the smallest row the centre line crosses takes the light wash. */
+  const markCentre = () => {
+    const list = document.querySelector('.tl-list');
+    if (!list) return;
+    const y = window.innerHeight / 2;
+    let best = null;
+    for (const el of list.querySelectorAll('[data-row]')) {
+      const r = el.getBoundingClientRect();
+      if (r.top <= y && r.bottom >= y && (!best || r.height < best.h)) best = { el, h: r.height };
+    }
+    for (const el of list.querySelectorAll('.is-centre')) if (!best || el !== best.el) el.classList.remove('is-centre');
+    if (best) best.el.classList.add('is-centre');
+  };
   try {
     // Try again on a project the desk can't read (AC16): the page opens again, so every project is read now.
     if (typeof document !== 'undefined' && document.addEventListener) {
       document.addEventListener('click', (e) => {
         const b = e.target && e.target.closest ? e.target.closest('[data-again]') : null;
         if (b && typeof location !== 'undefined') location.reload();
+        // AC11: the row that loads the page of earlier events before the ones shown
+        if (e.target && e.target.closest && e.target.closest('[data-earlier]')) loadEarlier();
+        // TopPills: the phase pill's menu goes to a phase's row, at the centre (FixedCentre)
+        const g = e.target && e.target.closest ? e.target.closest('[data-goto]') : null;
+        const to = g ? document.getElementById(g.getAttribute('data-goto')) : null;
+        if (to) {
+          const menu = g.closest('details');
+          if (menu) menu.open = false;
+          window.scrollBy(0, to.getBoundingClientRect().top - window.innerHeight / 2);
+        }
       });
+      // AC11: opening a fold draws its rows, and loads the earlier page its newest events need; closing it folds them
+      document.addEventListener('toggle', (e) => {
+        const d = e.target;
+        const key = d && d.getAttribute ? d.getAttribute('data-fold') : null;
+        if (!key) return;
+        const [repo, num] = [key.slice(0, key.lastIndexOf(' ')), key.slice(key.lastIndexOf(' ') + 1)];
+        const v = pageView(repo);
+        const was = v.open.has(num);
+        if (d.open) v.open.add(num);
+        else v.open.delete(num);
+        const reach = Number(d.getAttribute('data-reach'));
+        if (d.open && Number.isFinite(reach) && (v.reach == null || reach < v.reach)) v.reach = reach;
+        if (was !== d.open) redrawHere(num);
+      }, true);
+      // AC11: scrolling up past the earliest event shown loads the page before it; FixedCentre marks the row at the centre
+      let lastY = window.scrollY || 0;
+      window.addEventListener('scroll', () => {
+        const y = window.scrollY || 0;
+        const up = y < lastY;
+        lastY = y;
+        const btn = document.querySelector('[data-earlier]');
+        if (up && btn && btn.getBoundingClientRect().bottom > 0 && btn.getBoundingClientRect().top < window.innerHeight / 3) loadEarlier();
+        markCentre();
+      }, { passive: true });
     }
   } catch {
     // no page: nothing to listen to
@@ -222,9 +331,12 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       ensureStyles();
       const home = homeModel(world && world.home ? world.home : { now: null, projects: [], waiting: [] });
       ready = home.projects.length > 0 && home.checking.length === 0;
+      lastWorld = world;
       const desk = { banners: bannerNodes(home.status), badge: badgeOf(home) };
-      const tree = shellTree({ place: r.place, notFound, desk }, { home: (pl, banners) => homeNode(home, banners) });
-      return { ...r, notFound, home, node: domOf(tree) };
+      const page = r.place.screen === 'project' ? pageOf(r.place, world, home, pageView(r.place.project)) : null;
+      const tree = shellTree({ place: r.place, notFound, desk }, { home: (pl, banners) => homeNode(home, banners),
+        project: page ? (pl, banners) => pageNode(page, banners) : undefined });
+      return { ...r, notFound, home, page, node: domOf(tree) };
     },
     /** Keep where the owner is on this place (its scroll), on this device only (AC10). */
     keepPlace(address) {

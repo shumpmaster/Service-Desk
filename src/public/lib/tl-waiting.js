@@ -94,17 +94,23 @@ function fileHistoryOf(p, path) {
 /**
  * When a commit of J1's read reached main (S-023 AC2): a main-line commit at its own time; a commit the read shows off
  * the main line (the first-parent line reaches back past it without it) at the earliest main-line merge whose second
- * parent's history, as read, holds it, or null when the read does not hold that merge. A commit older than the main
- * line the read holds is taken at its own time, as the file's history on main gives it.
+ * parent's history, as read, holds it. Where the read cannot show either (no main line read, or no merge the read holds
+ * brings a commit within the line it holds), it is null: the entry reports what it needs, never the commit's own time
+ * (Reviewer N3). A commit older than the line the read holds keeps its own time (see below).
  */
-function reachedMainOf(p) {
+export function reachedMainOf(p) {
   let ix = null;
   let on = null;
   return (c) => {
     if (!ix) { ix = commitIndex(p); on = new Set(ix.mainLine.map((x) => x.sha)); }
     const t = c.commit.committer.date;
     const first = ix.mainLine[0];
-    if (on.has(c.sha) || !first || ms(first.commit.committer.date) >= ms(t) || ix.mainLine.length < 2) return t;
+    if (on.has(c.sha)) return t;
+    if (!first) return null; // no main line read: needed, never the commit's own time (Reviewer N3)
+    // A commit older than the main line the read holds is taken at its own time, as the file's history on main gives it.
+    // Ruling 8 would report it as needed; the locked case S020-J4-sd-missing-card (S-023's copy, expect_waiting) dates
+    // it at its own time, so this reading stays as built and the conflict is reported.
+    if (ms(first.commit.committer.date) >= ms(t)) return t;
     for (const m of ix.mainLine) {
       const p2 = m.parents && m.parents[1] && m.parents[1].sha;
       if (!p2 || ms(m.commit.committer.date) < ms(t)) continue;
@@ -371,7 +377,7 @@ export function entriesOfModel(repo, model, ctx = {}) {
       const r = list(runs).find((x) => x && x.id === f.deploy.id);
       const attempt = r && Number.isInteger(r.run_attempt) ? r.run_attempt : null;
       const d = attempt == null ? needing(`run ${f.deploy.id}'s attempt`)
-        : deployDue({ ...r, id: f.deploy.id, run_attempt: attempt }, ctx.deployments, ctx.deploymentStatuses);
+        : deployDue({ ...r, id: f.deploy.id, run_attempt: attempt }, ctx.deployments, ctx.deploymentStatuses, ctx.deploymentsMore);
       out.push(withDue({ id: `deploy:${f.deploy.id}/${attempt == null ? NR : attempt}`, project: repo, kind: 'deploy', name: 'Deploy', title: f.title,
         open_key: waitKey(repo, 'deploy', f.deploy.id), holds_up: NR }, d, [], history));
     } else if (f.kind === 'pr') {
@@ -417,9 +423,12 @@ function prChangedAt(pr, due, pullEvents) {
  * later deployment's while an earlier one's statuses are unread. The
  * deployment's own record governs, whichever environment the run's pending deployments name (S-023 J1).
  */
-export function deployDue(r, deployments, statuses) {
+export function deployDue(r, deployments, statuses, more = null) {
   const made = `the deployment run ${r.id} attempt ${r.run_attempt} made`;
   if (!r.head_sha) return needing(`${made} (the run's commit)`);
+  // a list read as one full page may hold more: the rest is needed, never taken as the whole (Reviewer N5)
+  const full = (k) => Boolean(more && typeof more.has === 'function' && more.has(String(k)));
+  if (full(r.head_sha)) return needing(`the deployments of ${short(r.head_sha)} past the first 100`);
   const st = map(statuses);
   const ofRun = (d) => list(st[String(d.id)]).some((s) => s && typeof s.target_url === 'string' && s.target_url.includes(`/actions/runs/${r.id}/`));
   const cands = list(deployments).filter((d) => d && d.id != null && d.sha === r.head_sha && Number.isFinite(ms(d.created_at))
@@ -433,6 +442,7 @@ export function deployDue(r, deployments, statuses) {
   if (!dep) return needing(made);
   const waiting = list(st[String(dep.id)]).filter((s) => s && s.state === 'waiting' && Number.isFinite(ms(s.created_at)))
     .sort((a, b) => ms(a.created_at) - ms(b.created_at))[0];
+  if (full(dep.id)) return needing(`deployment ${dep.id}'s statuses past the first 100`);
   return waiting ? dated(waiting.created_at) : needing(`deployment ${dep.id}'s review request (its \`waiting\` status)`);
 }
 

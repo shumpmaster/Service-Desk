@@ -137,7 +137,8 @@ export function deskWorld(built, desk, nowMs) {
     // S-023: every due time from a record the page holds (the deployments the page has read among them); an entry
     // whose record is not read yet leaves its project being read (AC3), and the entries kept stay those of the last
     // read that dated them all
-    const ctx = { records, history, tree, runs: runsOf(snap.checkPages), deployments: snap.deployments, deploymentStatuses: snap.deploymentStatuses };
+    const dp = desk && typeof desk.deploymentsOf === 'function' ? desk.deploymentsOf(b.project.name) : snap;
+    const ctx = { records, history, tree, runs: runsOf(snap.checkPages), deployments: dp.deployments, deploymentStatuses: dp.deploymentStatuses };
     const { dated, needs } = splitWaiting([...entriesOfModel(repo, b.model, { ...ctx, deploys: true }), ...questionEntries(repo, paths, ctx)]);
     if (needs.length) { projects[projects.length - 1].unfinished = true; continue; }
     kept.set(repo, { entries: dated, at: st.lastSuccessAt });

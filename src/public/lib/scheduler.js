@@ -572,6 +572,47 @@ export function createDesk(opts) {
    * successfully". The closed read is made only once every held question's raised time has arrived,
    * with the earliest as its limit (draft 7, finding 2a); while one is unread it waits.
    */
+  /**
+   * S-023 J1: the deployments reads a project's waiting runs need (deployDue's records): each waiting run's commit's
+   * deployments, read again for a later attempt or, with none made since the attempt began, later; and the
+   * statuses of each of those deployments made since the attempt began, read again later until one is
+   * `waiting`, each such read again at most every 5 minutes (J20's retry wait). Only in a project whose deploys wait on
+   * the owner (J4's deploys). At most 8 of each a call (api.js).
+   */
+  function deploysDue(st) {
+    const d = (st.deploys = st.deploys || { shas: new Map(), statuses: new Map() });
+    const deployments = [];
+    const deploymentStatuses = [];
+    const stale = (x) => clock.now() - x.at >= FILES_RETRY_MS;
+    for (const raw of st.project.deploysNeedOwner === true ? st.checkRaws || [] : []) {
+      let runs = [];
+      try { runs = (JSON.parse(raw) || {}).workflow_runs || []; } catch { runs = []; }
+      for (const r of runs) {
+        if (!r || r.status !== 'waiting' || typeof r.head_sha !== 'string' || !/^[0-9a-f]{40}$/.test(r.head_sha)) continue;
+        const since = Date.parse(r.run_started_at || r.created_at) || 0;
+        const got = d.shas.get(r.head_sha);
+        const made = got ? got.list.filter((x) => x && x.id != null && Date.parse(x.created_at) >= since) : [];
+        if (!got || got.at < since || (!made.length && stale(got))) {
+          if (!deployments.includes(r.head_sha)) deployments.push(r.head_sha);
+          continue;
+        }
+        for (const x of made) {
+          const s_ = d.statuses.get(String(x.id));
+          if (s_ && (!stale(s_) || s_.list.some((y) => y && y.state === 'waiting'))) continue;
+          if (!deploymentStatuses.includes(String(x.id))) deploymentStatuses.push(String(x.id));
+        }
+      }
+    }
+    return { deployments: deployments.slice(0, 8), deploymentStatuses: deploymentStatuses.slice(0, 8) };
+  }
+  /** S-023 J1: a project's deployments and their statuses as read in this opening (tl-waiting.js deployDue's input). */
+  desk.deploymentsOf = (name) => {
+    const st = states.get(name);
+    const d = (st && st.deploys) || { shas: new Map(), statuses: new Map() };
+    return { deployments: [...d.shas.values()].flatMap((x) => x.list),
+      deploymentStatuses: Object.fromEntries([...d.statuses].map(([k, v]) => [k, v.list])) };
+  };
+
   function extrasDue(st) {
     const now = clock.now();
     const files = [];
@@ -968,8 +1009,20 @@ export function createDesk(opts) {
     const heads = new Map();
     for (const pr of pullsOf(st)) heads.set(pr.number, pr.headSha);
     for (const c of st.closed.pulls) if (!heads.has(c.number)) heads.set(c.number, c.headSha);
+    if (batch.deployments) body.deployments = batch.deployments;
+    if (batch.deploymentStatuses) body.deploymentStatuses = batch.deploymentStatuses;
     const res = await call('/api/blobs', body);
     const r0 = res.ok ? res.json : null;
+    // S-023 J1: each deployments read kept by its commit (when read, at which poll), each statuses read by its
+    // deployment; a failed one (null) is asked again.
+    const listOf = (raw) => { try { const v = JSON.parse(raw); return Array.isArray(v) ? v : null; } catch { return null; } };
+    const d = (st.deploys = st.deploys || { shas: new Map(), statuses: new Map() });
+    for (const [key, into] of [['deployments', d.shas], ['deploymentStatuses', d.statuses]]) {
+      for (const k of batch[key] || []) {
+        const v = r0 && r0[key] && typeof r0[key][k] === 'string' ? listOf(r0[key][k]) : null;
+        if (v) into.set(k, { list: v, at: clock.now(), poll: st.polls });
+      }
+    }
     // J25 (VT1): a blob asked for and not answered (a call that failed, a state other than ok, as a blob the function
     // could not read gives, or a null answer, as J14's failed read has it) is marked; a blob answered takes its mark off.
     for (const sha of batch.blobs) {
@@ -1278,11 +1331,13 @@ export function createDesk(opts) {
       const pl = pullsDue(st);
       const ex = extrasDue(st);
       const cd = commitsDue(st);
+      const dp = deploysDue(st);
       // J24: a first commits read rides with J20's read of the same head (a call's overflow going into the
       // next); one with no such read to ride, and a retry, never make a call of their own.
-      if (!need.optional.shas.length && !need.optional.history.length && !pl && !ex.any && !cd.first.length) break;
+      if (!need.optional.shas.length && !need.optional.history.length && !pl && !ex.any && !cd.first.length
+        && !dp.deployments.length && !dp.deploymentStatuses.length) break;
       const fixed = BLOB_BATCH - (pl ? PULLS_COST : 0) - ex.files.length - (ex.closed ? CLOSED_COST : 0) - ex.prs.length * PR_COST
-        - (ex.usage ? USAGE_COST : 0);
+        - (ex.usage ? USAGE_COST : 0) - dp.deployments.length - dp.deploymentStatuses.length;
       const firsts = cd.first.slice(0, Math.min(COMMITS_PER_CALL, Math.max(0, Math.floor(fixed / COMMITS_COST))));
       const budget = fixed - firsts.length * COMMITS_COST;
       // The MD sandbox (opts.j11) asks for its optional blobs before the rulings' history reads, so
@@ -1297,6 +1352,8 @@ export function createDesk(opts) {
       if (ex.closed) b.closed = ex.closed;
       if (ex.prs.length) b.prs = ex.prs;
       if (ex.usage) b.usage = true;
+      if (dp.deployments.length) b.deployments = dp.deployments;
+      if (dp.deploymentStatuses.length) b.deploymentStatuses = dp.deploymentStatuses;
       // The retries take what room is left in this call, which is made anyway.
       const used = b.blobs.length + 2 * b.history.length;
       const room = Math.max(0, budget - used);
@@ -1309,7 +1366,9 @@ export function createDesk(opts) {
         if (res.ok && res.json.reason === 'rate-limit') return { ok: false, reason: 'rate-limit', retryAfter: res.json.retryAfter };
         break;
       }
-      if (!progress && !pulled && !extras) break;
+      const dpGot = dp.deployments.some((k) => (st.deploys.shas.get(k) || {}).poll === st.polls)
+        || dp.deploymentStatuses.some((k) => (st.deploys.statuses.get(k) || {}).poll === st.polls);
+      if (!progress && !pulled && !extras && !dpGot) break;
     }
     return { ok: true };
   }

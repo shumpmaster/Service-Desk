@@ -18,7 +18,7 @@ export const SHA_RE = /^[0-9a-f]{40}$/;
 // J6: owner questions and their rulings (J2), and from M2 the Orchestrator's hold cards (AC46). From S-023 (J1, the
 // timeline's due times): every card in queue/ (the commit adding it) and an item's status file (when it began waiting
 // on a card whose file is not on main), and a decision card's notes (the commit adding them), file-history reads of the
-// kind S-020:553 allows.
+// kind S-020:553 allows; and a waiting run's deployments and their statuses (readBlobs' `deployments`).
 export const HISTORY_PATH_RE = /^((decisions\/)?questions\/[^/]+\.md|queue\/ci-hold-[0-9a-f]{12}\.md|queue\/(?!README\.md$|ci-hold-)[^/_.][^/]*\.md|status\/[A-Z]+-[0-9]+\.toml|decisions\/[A-Z]+-[0-9]+\/[a-z][a-z-]*-[0-9]+-notes\.md)$/;
 // J20 (2026-10-18): open pull requests' files, one page counting 1 of the blob call's budget.
 export const FILES_PAGES = 3;
@@ -122,6 +122,9 @@ export function urlsFor(project) {
     commit: (sha) => `${base}/commits/${sha}`,
     runJobs: (id) => `${base}/actions/runs/${id}/jobs?per_page=30`,
     jobLogs: (id) => `${base}/actions/jobs/${id}/logs`,
+    // S-023 J1 (S-020:553's "deployments and their statuses"): a run's commit's deployments, and one deployment's statuses.
+    deployments: (sha) => `${base}/deployments?sha=${sha}&per_page=100`,
+    deploymentStatuses: (id) => `${base}/deployments/${id}/statuses?per_page=100`,
   };
 }
 
@@ -847,6 +850,20 @@ export async function readBlobs(req, deps) {
       }
       out.files[n] = pages;
     });
+  }
+  // S-023 J1: a run commit's deployments and a deployment's statuses, each one page (1 of the budget), raw. A failed
+  // read is a null answer (the entry stays "Checking"); only a rate limit or a 401 stops the call.
+  for (const [key, list_, url] of [['deployments', req.deployments, u.deployments], ['deploymentStatuses', req.deploymentStatuses, u.deploymentStatuses]]) {
+    for (const k of list_ || []) {
+      out[key] = out[key] || {};
+      out[key][k] = null;
+      tasks.push(async () => {
+        if (failure) return;
+        const res = await get(url(k));
+        if (!res || !res.ok) return optionalFail(res);
+        out[key][k] = await res.text();
+      });
+    }
   }
   // J24: each pull request's commits, raw pages (the page takes the fields it reads), the next page only
   // while GitHub says there is one, at most 3. A failed read is a null answer (that pull request's

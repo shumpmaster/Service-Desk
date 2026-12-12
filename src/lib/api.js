@@ -227,16 +227,25 @@ function validateBlobs(body, config) {
     jobLog = ok.slice(0, MAX_JOB_LOGS);
     jobLogNull = [...new Set(body.jobLog.map(entryKey))].filter((k) => !jobLog.includes(k));
   }
+  // S-023 J1: the optional `deployments` (a waiting run's commit, 40 hex) and `deploymentStatuses` (a deployment's id,
+  // digits) fields, each read one page counting 1, at most 8 of each.
+  const ids = (v, re) => (Array.isArray(v) && v.every((x) => typeof x === 'string' && re.test(x)) ? [...new Set(v)] : null);
+  const deployments = body.deployments == null ? null : ids(body.deployments, SHA_RE);
+  const deploymentStatuses = body.deploymentStatuses == null ? null : ids(body.deploymentStatuses, /^[0-9]{1,20}$/);
+  if ((body.deployments != null && !deployments) || (body.deploymentStatuses != null && !deploymentStatuses)) return { error: 'bad deployments' };
+  if ((deployments && deployments.length > 8) || (deploymentStatuses && deploymentStatuses.length > 8)) return { error: 'too many deployments' };
   // J21 (2026-10-18, draft 4): the optional `usage` field, the account's Actions use, counting 5.
   if (body.usage != null && body.usage !== true) return { error: 'bad usage' };
   const usage = body.usage === true;
   const budget = new Set(blobs).size + 2 * new Set(history).size + pairs.length + (pulls ? PULLS_COST : 0)
     + (files ? files.length : 0) + (commits ? commits.length * COMMITS_COST : 0) + (closed ? CLOSED_COST : 0) + (prs ? prs.length * PR_COST : 0) + (usage ? USAGE_COST : 0)
-    + (commitTime ? commitTime.length * COMMIT_TIME_COST : 0) + (jobLog ? jobLog.length * JOB_LOG_COST : 0);
+    + (commitTime ? commitTime.length * COMMIT_TIME_COST : 0) + (jobLog ? jobLog.length * JOB_LOG_COST : 0)
+    + (deployments ? deployments.length : 0) + (deploymentStatuses ? deploymentStatuses.length : 0);
   if (budget > BLOB_BATCH) return { error: `budget ${budget} is over ${BLOB_BATCH}` };
   return { req: { project, blobs: [...new Set(blobs)], history: [...new Set(history)], compare: pairs, ...(pulls ? { pulls } : {}),
     ...(files ? { files } : {}), ...(commits ? { commits } : {}), ...(closed ? { closed } : {}), ...(prs ? { prs } : {}), ...(usage ? { usage: { config: usageEntry(config) ? usageEntry(config).cfg : null } } : {}),
     ...(commitTime ? { commitTime, commitTimeNull } : {}), ...(jobLog ? { jobLog, jobLogNull } : {}),
+    ...(deployments ? { deployments } : {}), ...(deploymentStatuses ? { deploymentStatuses } : {}),
     spare: BLOB_BATCH - budget } };
 }
 

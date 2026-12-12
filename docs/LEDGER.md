@@ -1130,3 +1130,17 @@ licenses_next: the Check author's completed cases, supersede table and hooks und
 decided_by: owner ("Approve and freeze (Recommended)", 2026-12-09, asked in session session_01QBwHGMqJcjZ5yHMTcjdg5Y; recorded in decisions/questions/P-005-s023-freeze.md)
 proposed_by: orchestrator (session_01QBwHGMqJcjZ5yHMTcjdg5Y)
 reversibility: reversible
+
+## L-0087 — S-024 frozen: the timeline's remaining short test cases completed with their real records, the November cases with their real governance runs
+date: 2026-12-12
+type: ruling
+supersedes: []
+spec: S-024
+scope: P-005
+expires: never
+asked: S-024 (extending S-020, S-022 and S-023 for M7: 26 locked case files completed as copies under tests/acceptance/S-024/ from an audit of every case, the four November cases given their head's real governance run by the owner's answer "S-024, real runs (Recommended)", a d3-lib copy, and a ledger test that audits every case against main's first-parent line in the full clones) passed plan review at round 3 after FAILs at rounds 1 and 2 (reviews/S-024/plan.md). Approve its changes to locked expectations and freeze it?
+decision: S-024 is frozen at draft 3 (frozen_at: 2026-12-12; the Definer's f57141b5), changing no criterion: the freezing commit sets its status and cites the review and the owner's answer only. Its changes to locked expectations are exactly those its "What changes in the locked checks" lists by kind (entries added in 10 files, one tightened, one moved from AC62's expect_sent, one why and one about corrected). S-024's runner becomes the run the Build gate reads.
+licenses_next: the Check author's copies, d3-lib copy, supersede table, runner and ledger under tests/acceptance/S-024/, with a Critic's check
+decided_by: owner ("Approve and freeze (Recommended)", 2026-12-12, asked in session session_01QBwHGLFjVFY4zZy6vCTMw2; recorded in decisions/questions/P-005-s024-freeze.md)
+proposed_by: orchestrator (session_01QBwHGLFjVFY4zZy6vCTMw2)
+reversibility: reversible

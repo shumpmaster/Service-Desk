@@ -10,7 +10,7 @@ import { resolvePlace, isTimelineAddress } from './lib/tl-address.js';
 import { shellTree } from './lib/tl-shell.js';
 import { keepAt, keptAt, readKept } from './lib/tl-place.js';
 import { homeModel, homeNode, bannerNodes, badgeOf, phaseOf } from './lib/tl-home.js';
-import { entriesOfModel, questionEntries, portfolioEntries, ranked } from './lib/tl-waiting.js';
+import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting } from './lib/tl-waiting.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -68,13 +68,15 @@ const isoOf = (t) => {
   return v == null || !Number.isFinite(v) ? null : new Date(v).toISOString();
 };
 
-/** Each run's attempt, as the page's run list gives it (J4's `deploy:<run id>/<run attempt>`). */
+/** Each run's attempt, commit and start, as the page's run list gives it (J4's `deploy:<run id>/<run attempt>`, S-023 AC1's deploy rule). */
 function runsOf(pages) {
   const out = [];
   for (const raw of Array.isArray(pages) ? pages : []) {
     try {
       const v = JSON.parse(raw);
-      for (const r of (v && Array.isArray(v.workflow_runs) ? v.workflow_runs : [])) if (r && Number.isInteger(r.id)) out.push({ id: r.id, run_attempt: r.run_attempt });
+      for (const r of (v && Array.isArray(v.workflow_runs) ? v.workflow_runs : [])) {
+        if (r && Number.isInteger(r.id)) out.push({ id: r.id, run_attempt: r.run_attempt, head_sha: r.head_sha, run_started_at: r.run_started_at });
+      }
     } catch {
       // a page that can't be parsed gives no attempts; its runs' ids read "not recorded" attempts
     }
@@ -125,10 +127,14 @@ export function deskWorld(built, desk, nowMs) {
       if (k) { waiting.push(...k.entries); projects[projects.length - 1].keptAt = isoOf(k.at); }
       continue;
     }
-    const ctx = { records, history, tree, runs: runsOf(snap.checkPages) };
-    const entries = [...entriesOfModel(repo, b.model, { ...ctx, deploys: true }), ...questionEntries(repo, paths, ctx)];
-    kept.set(repo, { entries, at: st.lastSuccessAt });
-    waiting.push(...entries);
+    // S-023: every due time from a record the page holds (the deployments the page has read among them); an entry
+    // whose record is not read yet leaves its project being read (AC3), and the entries kept stay those of the last
+    // read that dated them all
+    const ctx = { records, history, tree, runs: runsOf(snap.checkPages), deployments: snap.deployments, deploymentStatuses: snap.deploymentStatuses };
+    const { dated, needs } = splitWaiting([...entriesOfModel(repo, b.model, { ...ctx, deploys: true }), ...questionEntries(repo, paths, ctx)]);
+    if (needs.length) { projects[projects.length - 1].unfinished = true; continue; }
+    kept.set(repo, { entries: dated, at: st.lastSuccessAt });
+    waiting.push(...dated);
   }
   const pf = desk && typeof desk.portfolio === 'function' ? desk.portfolio() : null;
   if (pf && pf.repo) {
@@ -141,9 +147,13 @@ export function deskWorld(built, desk, nowMs) {
       const k = kept.get(pf.repo);
       if (k) { waiting.push(...k.entries); projects[projects.length - 1].keptAt = isoOf(k.at); }
     } else if (pf.lastSuccessAt != null) {
-      const entries = [...portfolioEntries(pf.repo, paths, {}), ...questionEntries(pf.repo, paths, {})];
-      kept.set(pf.repo, { entries, at: pf.lastSuccessAt });
-      waiting.push(...entries);
+      const pfHistory = pf.history instanceof Map ? pf.history : new Map();
+      const { dated, needs } = splitWaiting([...portfolioEntries(pf.repo, paths, { history: pfHistory }), ...questionEntries(pf.repo, paths, { history: pfHistory })]);
+      if (needs.length) projects[projects.length - 1].unfinished = true;
+      else {
+        kept.set(pf.repo, { entries: dated, at: pf.lastSuccessAt });
+        waiting.push(...dated);
+      }
     }
   }
   return { projects: projects.map((p) => p.project),

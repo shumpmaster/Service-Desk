@@ -332,6 +332,23 @@ export function neededReads(project, tree, records, now, ctx = {}) {
       }
     }
 
+    // S-023 (J1, AC1 to AC3): the timeline's due times. The commit adding each open card and merge card (its history in
+    // queue/), the history of a status file waiting on a card whose file is not on main, and, while a decision card is
+    // open, every month of the dispatch log on main (to find its `card` entry, or that none holds one). Optional, so
+    // they never hold a read back or make it fail; each history is read once per device, each blob once per sha, and
+    // the timeline shows the project being read until they are in.
+    {
+      const open = openCards(tree);
+      for (const card of open) if (!history.has(card.path)) optHist.push(card.path);
+      for (const path of tree.keys()) if (parseMergeCardPath(path) && !history.has(path)) optHist.push(path);
+      for (const path of tree.keys()) {
+        const st = STATUS_RE.exec(path) && records.get(path);
+        if (!st || !st.ok || st.fields.state !== 'waiting-owner' || st.fields.gate == null || st.fields.card == null || history.has(path)) continue;
+        if (!tree.has(`queue/${STATUS_RE.exec(path)[1]}-${st.fields.gate}-${st.fields.card}.md`)) optHist.push(path);
+      }
+      if (open.some((c) => DECISION_GATES.includes(c.gate))) for (const path of [...tree.keys()].sort()) if (LOG_RE.test(path)) addTo(optBlobs, path);
+    }
+
     // Rulings (AC20): each ruling's answered time; for those inside the 30 days, its question's
     // raised time; for those whose question has a history, the ruling's `Ruling:` line. These feed
     // only the "Time asked" view, never a flag, so they are optional reads (review N1): a project

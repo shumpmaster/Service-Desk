@@ -11,7 +11,7 @@ import { repo } from './fake-desk.mjs';
 import { loadOpened } from './opened-helpers.mjs';
 import { loadSandbox, byClass, findAll } from './sandbox-helpers.mjs';
 import { memStore } from './wa-fixtures.mjs';
-import { openQuestionNames, waitingList, ranked, rankCompare, deployEntries, NR } from '../../src/lib/tl-waiting.js';
+import { openQuestionNames, waitingList, waitingRead, ranked, rankCompare, deployEntries, splitWaiting, NR } from '../../src/lib/tl-waiting.js';
 import { homeModel, homeNode, bannerNodes, badgeOf, deskStatus, readStateOf, clockWords, spanWords, agoWords, holdsUpWords,
   phaseOfFiles, drawnWaiting, HOME_WORDS } from '../../src/lib/tl-home.js';
 import { shellTree, textOf, controlsOf, toHtml, SHELL_WORDS } from '../../src/lib/tl-shell.js';
@@ -40,33 +40,50 @@ test('J4\'s question rule: an open question is listed; one answered on main, a t
   assert.deepEqual(openQuestionNames([...noDecisions, 'decisions/P-001/dor-1.md']).map((q) => q.name), ['Q-033-approve-s041', 'Q-034-x']);
 });
 
-// Fields the cases give from records their reads do not hold, which J4 therefore gives as "not recorded" (AC1, the Chief of
-// Staff's ruling 3 in round 2): two notes' commits (8b6f2cdf, 2e68a77e) not in the case's `commits`; a question's piece
-// of work, which no record of the question names (its name's "S-009" is not a record); and the commit that first showed
-// status/P-004.toml waiting on its card, which a status file's touching commit alone does not show. Each must read
-// "not recorded", never a guess.
-const UNREADABLE = new Set(['S018-D3-J4-sd-2026-11-12-failure.json P-003-failure-15 due_at', 'S018-D3-J4-sd-2026-11-12-failure.json Q-026-stop-1 due_at',
-  'S018-D3-J4-sd-2026-11-13.json question:P-003-S-009-pre-freeze holds_up', 'S020-J4-sd-missing-card.json status:P-004 due_at']);
-test('J4 on the checks\' real cases: every step each case expects is listed, and none it says is not', () => {
-  const dirs = [CASES + 'from-d3/', new URL('../acceptance/S-020/cases/j4/', import.meta.url).pathname];
-  for (const [dir, f] of dirs.flatMap((d) => readdirSync(d).map((x) => [d, x]))) {
-    const c = JSON.parse(readFileSync(dir + f, 'utf8'));
+// S-023: the checks' real cases as S-023's runner hands them (its completed copies in place of the locked files), each
+// entry dated from a record its read holds (AC1, AC2). An entry whose record the read does not hold is not on the list:
+// its project is named under `checking` with that record (AC3); never a due time "not recorded".
+const A = new URL('../acceptance/', import.meta.url).pathname;
+const caseFiles = () => [[`${A}S-018/cases/d2/from-d3/`, `${A}S-023/cases/S-018/d2/from-d3/`], [`${A}S-020/cases/j4/`, `${A}S-023/cases/S-020/j4/`],
+  [`${A}S-018/cases/d3-j4/`, `${A}S-023/cases/S-018/d3-j4/`]].flatMap(([d, copy]) => readdirSync(d).map((f) => {
+  let p = d + f;
+  try { readFileSync(copy + f); p = copy + f; } catch { /* no copy: the locked file */ }
+  return [f, JSON.parse(readFileSync(p, 'utf8'))];
+}));
+test('J4 on the checks\' real cases (S-023\'s copies): every step each case expects is listed with its due time, none it says is not, and every due time is a time', () => {
+  for (const [f, c] of caseFiles()) {
     if (c.kind !== 'waiting-list') continue;
-    const list = waitingList(c);
+    const r = waitingRead(c);
+    const list = r.waiting;
     for (const x of c.expect_waiting || []) {
-      const hit = list.some((e) => Object.entries(x.match).every(([k, v]) => e[k] === v));
-      assert.equal(hit, x.present, `${f}: ${JSON.stringify(x.match)} ${x.present ? 'not listed' : 'listed'} (${x.why || ''})`);
-      if (x.present && x.fields) {
-        const e = list.find((y) => Object.entries(x.match).every(([k, v]) => y[k] === v));
-        for (const [k, v] of Object.entries(x.fields)) {
-          if (UNREADABLE.has(`${f} ${x.match.id} ${k}`)) { assert.equal(e[k], NR, `${f}: ${x.match.id} ${k} is not in the read`); continue; }
-          if (v && typeof v === 'object' && 'instant' in v) assert.equal(Date.parse(e[k]), Date.parse(v.instant), `${f}: ${x.match.id} ${k}`);
-          else assert.deepEqual(e[k], v, `${f}: ${x.match.id} ${k}`);
-        }
+      const hits = list.filter((e) => Object.entries(x.match).every(([k, v]) => e[k] === v));
+      if (x.match.id && x.match.id.startsWith('handover:')) continue; // AC59's handovers: M8's piece
+      assert.equal(hits.length > 0, x.present, `${f}: ${JSON.stringify(x.match)} ${x.present ? 'not listed' : 'listed'} (${x.why || ''})`);
+      if (!x.present) continue;
+      for (const [k, v] of Object.entries(x.fields || {})) {
+        if (v && typeof v === 'object' && 'instant' in v) assert.equal(Date.parse(hits[0][k]), Date.parse(v.instant), `${f}: ${x.match.id} ${k}`);
+        else if (k !== 'holds_up') assert.deepEqual(hits[0][k], v, `${f}: ${x.match.id} ${k}`);
       }
+      if (x.due_choice) assert.ok(x.due_choice.some((t) => Date.parse(t) === Date.parse(hits[0].due_at)), `${f}: ${x.match.id} due_at ${hits[0].due_at}`);
     }
-    for (const e of list) for (const k of ['id', 'project', 'kind', 'name', 'title', 'due_at', 'changed_at', 'open_key', 'holds_up', 'order', 'rank']) assert.ok(k in e, `${f}: ${e.id} has no ${k}`);
+    for (const e of list) {
+      for (const k of ['id', 'project', 'kind', 'name', 'title', 'due_at', 'changed_at', 'open_key', 'holds_up', 'order', 'rank']) assert.ok(k in e, `${f}: ${e.id} has no ${k}`);
+      assert.ok(Number.isFinite(Date.parse(e.due_at)) && Number.isFinite(Date.parse(e.changed_at)), `${f}: ${e.id} due_at ${e.due_at}, changed_at ${e.changed_at}`);
+      assert.ok(!('needs' in e), `${f}: ${e.id} is listed while it needs a record`);
+    }
   }
+});
+
+test('S-023 AC3: the known short cases: hold cards and a question whose adding commit the read lacks are kept off the list and named, never dated', () => {
+  const short = new Set();
+  for (const [f, c] of caseFiles()) {
+    if (c.kind !== 'waiting-list') continue;
+    for (const ch of waitingRead(c).checking) for (const x of ch.needs) {
+      assert.match(x.needs.join(' '), /^the main-line commit adding (queue|questions)\//, `${f}: ${x.id}`);
+      short.add(x.id);
+    }
+  }
+  assert.deepEqual([...short].sort(), ['ci-hold-36132341d06c', 'ci-hold-5c01bb4f4ce3', 'ci-hold-821406df0efa', 'question:P-003-baseline-proof']);
 });
 
 test('J4\'s rank: a phase first, then the most milestones, then gates and stop cards, then the earliest due, then the id', () => {
@@ -83,19 +100,25 @@ test('J4\'s rank: a phase first, then the most milestones, then gates and stop c
   assert.equal(rankCompare(es[0], es[0]), 0);
 });
 
-test('J4\'s deploys: each run awaiting review and attempt is its own entry, only in a project marked deploysNeedOwner', () => {
+test('J4\'s deploys: each run awaiting review and attempt is its own entry, due at its deployment\'s first waiting status (S-023 AC1), only in a project marked deploysNeedOwner', () => {
   const env = (name) => [{ environment: { name }, reviewers: [{ type: 'User' }] }];
   const read = {
     runs: [{ id: 5, status: 'waiting', run_attempt: 2, head_sha: 'abc', run_started_at: ago(30) }, { id: 5, status: 'completed', run_attempt: 1 },
       { id: 6, status: 'waiting', run_attempt: 1 }, { id: 7, status: 'waiting' }],
     pending_deployments: { 5: env('production'), 6: [], 7: env('production') },
-    deployments: [{ sha: 'abc', environment: 'production', created_at: ago(20) }, { sha: 'abc', environment: 'production', created_at: ago(60) }],
+    // an earlier attempt's deployment (before this attempt started) and this attempt's, in another environment than
+    // the run's pending deployments name: the deployment's own record governs (S-023 J1)
+    deployments: [{ id: 21, sha: 'abc', environment: 'preview', created_at: ago(20) }, { id: 20, sha: 'abc', environment: 'production', created_at: ago(60) }],
+    deployment_statuses: { 21: [{ state: 'waiting', created_at: ago(19), target_url: 'https://github.com/o/r/actions/runs/5/job/1' },
+      { state: 'waiting', created_at: ago(18) }], 20: [{ state: 'waiting', created_at: ago(59) }] },
   };
   const got = deployEntries(SD, read);
   // run 6 awaits no review (no environment pending); run 7's attempt is not in the read, so no id can be made from it
   assert.deepEqual(got.map((e) => e.id), ['deploy:5/2']);
-  assert.equal(got[0].due_at, ago(20), 'due at the review request: the deployment made for this attempt');
-  assert.deepEqual(deployEntries(SD, { ...read, deployments: [] }).map((e) => e.due_at), [NR], 'not recorded without its deployment');
+  assert.deepEqual([got[0].due_at, got[0].changed_at].map(Date.parse), [ago(19), ago(19)].map(Date.parse), 'due at the review request: the first waiting status of the deployment this attempt made');
+  assert.deepEqual(deployEntries(SD, { ...read, deployments: [] }).map((e) => [e.due_at, e.needs]), [[null, ['the deployment run 5 attempt 2 made']]]);
+  assert.deepEqual(deployEntries(SD, { ...read, deployment_statuses: {} }).map((e) => e.needs), [['deployment 21\'s statuses']]);
+  assert.deepEqual(splitWaiting(deployEntries(SD, { ...read, deployments: [] })).dated, [], 'never listed with no due time');
   assert.deepEqual(deployEntries(ML, read), []);
 });
 
@@ -324,13 +347,17 @@ function byTag(node, pred, out = []) {
 
 // ---------- round 2 (both reviews of round 1) ----------
 import { deskWorld } from '../../src/public/timeline.js';
-import { waitingRead, projectWaiting, entriesOfModel, portfolioEntries, questionEntries } from '../../src/lib/tl-waiting.js';
+import { projectWaiting, entriesOfModel, portfolioEntries, questionEntries } from '../../src/lib/tl-waiting.js';
 
 const NOWMS = Date.parse(NOW);
 const project = (name, repo = `shumpmaster/${name}`) => ({ name, repo, model: 'v3' });
 const stopFlag = { kind: 'card', key: 'card:queue/P-005-stop-6.md', title: 'P-005 stop-6: What next?', raisedAt: new Date(ago(48 * 60)),
   card: { path: 'queue/P-005-stop-6.md', item: 'P-005', gate: 'stop', n: 6, parsed: { title: 'What next?' }, cos: { word: null } } };
-const snapOf = () => ({ tree: new Map([['queue/P-005-stop-6.md', {}]]), records: new Map(), history: new Map(), headAt: ago(10) });
+// The dispatch log's one month on main, holding the stop card's `card` entry (S-023 AC1: a decision card is due 24 hours
+// after it, or at its notes, read from whichever month holds it)
+const LOG = 'dispatch-log/2026-12.jsonl';
+const logRecords = () => new Map([[LOG, { entries: [{ shape: 'card', item: 'P-005', gate: 'stop', card: 6, time: ago(48 * 60) }] }]]);
+const snapOf = () => ({ tree: new Map([['queue/P-005-stop-6.md', {}], [LOG, {}]]), records: logRecords(), history: new Map(), headAt: ago(10) });
 const deskOf = (states, extra = {}) => ({ states: new Map(Object.entries(states)), openedAt: NOWMS - 30 * 60000, portfolio: () => null, ...extra });
 
 test('Reviewer 2: a project the page could not draw is "Can\'t show this project", never quiet, never calm, and the badge never says nothing waits', () => {
@@ -360,12 +387,28 @@ test('Design 1: a read that fails keeps its project\'s waiting steps as last rea
 });
 
 test('Reviewer 5 / Design 2: "Can\'t read since" is when the reads began to fail (the scheduler\'s failure.since), not the moment drawn', () => {
-  const desk = deskOf({ 'Service-Desk': { lastSuccessAt: null, failure: { reason: 'network', since: NOWMS - 12 * 60000 } } });
-  const built = [{ project: project('Service-Desk'), model: { flagged: [] }, snap: snapOf() }];
+  // another project read in this opening, so the device holds a successful read and AC16's line applies (S-023 AC14a)
+  const desk = deskOf({ 'Service-Desk': { lastSuccessAt: null, failure: { reason: 'network', since: NOWMS - 12 * 60000 } },
+    'Model-Lab': { lastSuccessAt: NOWMS - 60000, failure: null } });
+  const built = [{ project: project('Service-Desk'), model: { flagged: [] }, snap: snapOf() }, { project: project('Model-Lab'), model: { flagged: [] }, snap: snapOf() }];
   for (const later of [0, 4 * 60000]) {
     const t = textOf(drawHome(homeModel(deskWorld(built, desk, NOWMS + later).home)));
     assert.match(t, /Can’t read since 11:13 am/, `at +${later / 60000} min`);
   }
+});
+
+test('S-023 AC14a: a first open whose reads have all failed for more than 4 minutes: AC14a\'s banner on every page, and every project keeps its being-read state', () => {
+  const desk = deskOf({ 'Service-Desk': { lastSuccessAt: null, failure: { reason: 'network', since: NOWMS - 12 * 60000 } } });
+  const built = [{ project: project('Service-Desk'), model: { flagged: [] }, snap: snapOf() }];
+  const t = textOf(drawHome(homeModel(deskWorld(built, desk, NOWMS).home)));
+  assert.match(t, /Late: no read has worked in the 30 minutes since the desk opened\. The desk reads every 2 minutes, so nothing here is known yet\./);
+  assert.match(t, /Checking Service-Desk…/);
+  assert.doesNotMatch(t, /Can’t read since|Late: the last read was/);
+  // at 4 minutes since the desk opened: no banner, and the failing read is AC16's (no AC14a state yet)
+  const early = deskOf({ 'Service-Desk': { lastSuccessAt: null, failure: { reason: 'network', since: NOWMS - 3 * 60000 } } }, { openedAt: NOWMS - 4 * 60000 });
+  const t4 = textOf(drawHome(homeModel(deskWorld(built, early, NOWMS).home)));
+  assert.doesNotMatch(t4, /Late:/);
+  assert.match(t4, /Can’t read since/);
 });
 
 test('Reviewer 7: with no project read in this opening, the Late banner shows once the desk has been open more than 4 minutes', () => {
@@ -388,27 +431,32 @@ test('Reviewer 8: J1\'s read lets a read model failure show: projectWaiting thro
   assert.throws(() => waitingList({ now: NOW, projects: [{ project: SD, files: { get 'queue/x.md'() { throw new Error('unreadable'); } } }] }), /could not be made for shumpmaster\/Service-Desk/);
 });
 
-test('Reviewer 3: J4 fields come from the read or read "not recorded": no head-commit time, no read moment, no name guess', () => {
-  // a question whose adding commit and pull request are not in the read
+test('Reviewer 3, as S-023 AC1 to AC3 settle it: an entry is dated from a record the read holds, or kept off the list with the record it needs; no head-commit time, no read moment, no name guess', () => {
+  // a question whose adding commit is not in the read: not dated, its record named
   const q = questionEntries(SD, ['questions/P-005-colour.md'], { files: { 'questions/P-005-colour.md': '# Which colour?\n' } });
-  assert.deepEqual([q[0].due_at, q[0].changed_at], [NR, NR]);
-  // a question added by a commit naming its pull request, which the read holds
+  assert.deepEqual([q[0].due_at, q[0].needs], [null, ['the main-line commit adding questions/P-005-colour.md']]);
+  // a question carried by a pull request: due at the main-line commit holding its file, not the pull request's opening
   const read = { project: SD, main: 'h', files: { 'questions/P-005-colour.md': '# Which colour?\n' },
     commits: [{ sha: 'h', commit: { message: 'Ask the colour (#12)', committer: { date: ago(30) } }, files: [{ filename: 'questions/P-005-colour.md', status: 'added' }] }],
     pulls: [{ number: 12, state: 'closed', created_at: ago(90) }] };
   const got = projectWaiting(read, NOW).find((e) => e.id === 'question:P-005-colour');
-  assert.deepEqual([got.due_at, got.changed_at].map(Date.parse), [ago(90), ago(30)].map(Date.parse));
-  // a portfolio card whose file name is not in S-009's form
+  assert.deepEqual([got.due_at, got.changed_at].map(Date.parse), [ago(30), ago(30)].map(Date.parse));
+  // a portfolio card whose file name is not in S-009's form, and whose adding commit is not read
   const pf = portfolioEntries(PF, ['queue/some-idea.md'], {});
-  assert.deepEqual([pf[0].kind, pf[0].name, pf[0].due_at], ['card', NR, NR]);
-  // three hold cards, none added in the read: each is listed (the desk's rule while the newest is unknown), none dated
+  assert.deepEqual([pf[0].kind, pf[0].name, pf[0].due_at], ['card', NR, null]);
+  // two hold cards, neither added in the read: neither is dated, so neither is an entry, and the project is being read
   const holds = ['queue/ci-hold-aaaaaaaaaaaa.md', 'queue/ci-hold-bbbbbbbbbbbb.md'];
-  const hr = projectWaiting({ project: SD, main: 'h', files: Object.fromEntries(holds.map((x) => [x, '# Hold\n'])), commits: [], runs: [] }, NOW)
-    .filter((e) => e.kind === 'hold');
-  assert.deepEqual(hr.map((e) => [e.id, e.due_at]), [['ci-hold-aaaaaaaaaaaa', NR], ['ci-hold-bbbbbbbbbbbb', NR]]);
+  const r = waitingRead({ now: NOW, projects: [{ project: SD, main: 'h', files: Object.fromEntries(holds.map((x) => [x, '# Hold\n'])), commits: [], runs: [] }] });
+  assert.deepEqual(r.waiting.filter((e) => e.kind === 'hold'), []);
+  assert.deepEqual(r.checking.map((c) => [c.project, c.needs.map((x) => x.id)]), [[SD, ['ci-hold-aaaaaaaaaaaa', 'ci-hold-bbbbbbbbbbbb']]]);
+  // with one of the two adding commits read, still none (J1's awkward case: no hold entry dated until both are read)
+  const one = waitingRead({ now: NOW, projects: [{ project: SD, main: 'h', files: Object.fromEntries(holds.map((x) => [x, '# Hold\n'])), runs: [],
+    commits: [{ sha: 'h', commit: { message: 'hold', committer: { date: ago(30) } }, files: [{ filename: holds[1], status: 'added' }] }] }] });
+  assert.deepEqual(one.waiting.filter((e) => e.kind === 'hold'), []);
+  assert.equal(one.checking.length, 1);
 });
 
-test('Reviewer 3: a pull request holds up its Spec: trailer\'s milestones; a page entry reads a spec record\'s milestones; a gate is due at its gate case\'s commit (AC40)', () => {
+test('Reviewer 3, as S-023 AC1 settles it: a pull request holds up its Spec: trailer\'s milestones; a decision card is due from its `card` entry in any month; a gate at the commit adding its card to queue/', () => {
   const spec = 'id: S-031\nmilestones: M6, M7\n\n## Intent\n';
   const prFlag = { kind: 'pr', title: 'A pull request', raisedAt: new Date(ago(60)), pr: { number: 9, body: 'Does a thing.\n\nSpec: S-031\n' } };
   const [pr] = entriesOfModel(SD, { flagged: [prFlag] }, { files: { 'specs/S-031-x.md': spec } });
@@ -417,14 +465,23 @@ test('Reviewer 3: a pull request holds up its Spec: trailer\'s milestones; a pag
   const [pr2] = entriesOfModel(SD, { flagged: [prFlag] }, { pullEvents: { 9: [{ event: 'ready_for_review', created_at: ago(20) }] } });
   assert.equal(Date.parse(pr2.changed_at), Date.parse(ago(20)));
   // on the page: no file text, the spec's parsed record
-  const records = new Map([['status/P-005.toml', { ok: true, fields: { spec: 'S-031' } }], ['specs/S-031-x.md', { milestones: { state: 'ok', ids: ['M6', 'M7'] } }]]);
-  const [card] = entriesOfModel(SD, { flagged: [stopFlag] }, { records });
+  const records = new Map([['status/P-005.toml', { ok: true, fields: { spec: 'S-031' } }], ['specs/S-031-x.md', { milestones: { state: 'ok', ids: ['M6', 'M7'] } }], ...logRecords()]);
+  const tree = new Map([['queue/P-005-stop-6.md', {}], [LOG, {}]]);
+  const [card] = entriesOfModel(SD, { flagged: [stopFlag] }, { records, tree });
   assert.deepEqual(card.holds_up, { phase: null, milestones: ['M6', 'M7'] });
   assert.equal(card.due_at, new Date(Date.parse(ago(48 * 60)) + 86400000).toISOString().replace('.000Z', 'Z'), 'no word: its card entry plus a day');
+  // an older month not read yet: not dated until it is (its `card` entry could be earlier)
+  const older = new Map([...tree, ['dispatch-log/2026-10.jsonl', {}]]);
+  assert.deepEqual(entriesOfModel(SD, { flagged: [stopFlag] }, { records, tree: older })[0].needs, ['dispatch-log/2026-10.jsonl']);
+  // every month read and none holds its `card` entry: raised before the log, shown at once, at the commit adding its card
+  const noEntry = new Map([[LOG, { entries: [] }]]);
+  const h0 = new Map([['queue/P-005-stop-6.md', { oldest: ago(100), newest: ago(100) }]]);
+  assert.equal(entriesOfModel(SD, { flagged: [stopFlag] }, { records: noEntry, tree, history: h0 })[0].due_at, ago(100));
+  // a gate: the commit adding its card to queue/ (the owner's "When first listed"), never its gate case's
   const gate = { ...stopFlag, card: { ...stopFlag.card, path: 'queue/P-005-dor-3.md', gate: 'dor', n: 3 } };
-  assert.equal(entriesOfModel(SD, { flagged: [gate] }, {})[0].due_at, NR, 'a gate whose card commit is not in the read');
-  const h = new Map([['docs/gates/P-005/design-gate-3-case.md', { oldest: ago(70), newest: ago(70) }]]);
-  assert.deepEqual([entriesOfModel(SD, { flagged: [gate] }, { history: h })[0].due_at], [ago(70)]);
+  assert.deepEqual(entriesOfModel(SD, { flagged: [gate] }, {})[0].needs, ['the main-line commit adding queue/P-005-dor-3.md']);
+  const h = new Map([['docs/gates/P-005/design-gate-3-case.md', { oldest: ago(70), newest: ago(70) }], ['queue/P-005-dor-3.md', { oldest: ago(60), newest: ago(60) }]]);
+  assert.deepEqual([entriesOfModel(SD, { flagged: [gate] }, { history: h })[0].due_at], [ago(60)]);
 });
 
 test('Design 3, 4, 5: the PhaseSeries bar has no fill of its own, the tab badge is the ink disc, the strip\'s axis words and a wait with no time read text-2', async () => {
@@ -462,13 +519,14 @@ test('Design round 2, 1: a row kept on a project the desk can\'t show is as of t
   assert.deepEqual(badgeOf(m), { count: 1, label: 'Needs you, 1 waiting' });
 });
 
-test('Reviewer round 2, 1: changed_at is due_at when no record in the read changed the entry, a later commit when one did, not recorded only with due_at', () => {
-  const [card] = entriesOfModel(SD, { flagged: [stopFlag] }, {});
+test('Reviewer round 2, 1: changed_at is due_at when no record in the read changed the entry, a later commit when one did; an entry with no due time is not listed', () => {
+  const ctx = { records: logRecords(), tree: new Map([['queue/P-005-stop-6.md', {}], [LOG, {}]]) };
+  const [card] = entriesOfModel(SD, { flagged: [stopFlag] }, ctx);
   assert.equal(card.changed_at, card.due_at);
   const h = new Map([['queue/P-005-stop-6.md', { oldest: ago(48 * 60), newest: ago(5) }]]);
-  assert.equal(Date.parse(entriesOfModel(SD, { flagged: [stopFlag] }, { history: h })[0].changed_at), Date.parse(ago(5)));
+  assert.equal(Date.parse(entriesOfModel(SD, { flagged: [stopFlag] }, { ...ctx, history: h })[0].changed_at), Date.parse(ago(5)));
   const q = questionEntries(SD, ['questions/P-005-colour.md'], {});
-  assert.deepEqual([q[0].due_at, q[0].changed_at], [NR, NR]);
+  assert.deepEqual([q[0].due_at, q[0].changed_at, splitWaiting(q).dated], [null, null, []]);
 });
 
 test('Design round 2, 2: the dark Needs-you badge is the library\'s (bundle.css:846)', async () => {

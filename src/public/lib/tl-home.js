@@ -151,6 +151,8 @@ export function bannerNodes(status, tz = TZ) {
       n('b', {}, `Late: the last read was ${plural(status.late.minutes, 'minute', 'minutes')} ago.`), ' ',
       n('span', {}, `The desk reads every ${READ_EVERY_MIN} minutes, so this is from ${clockWords(status.late.at, status.now, tz)} and may have changed.`)));
   } else if (status.late) {
+    // S-023 AC14a, the owner's "Add the words (Recommended)": the device holds no successful read of any project, kept
+    // or made since the desk opened, and none has worked in the more than 4 minutes since it opened
     out.push(n('div', { class: 'tl-banner late', role: 'status', 'data-k': 'tl-late' },
       n('b', {}, `Late: no read has worked in the ${plural(status.late.minutes, 'minute', 'minutes')} since the desk opened.`), ' ',
       n('span', {}, `The desk reads every ${READ_EVERY_MIN} minutes, so nothing here is known yet.`)));
@@ -234,7 +236,11 @@ export function homeModel(input) {
   const tz = input.tz || TZ;
   const status = deskStatus(input);
   const projects = list(input.projects).map((p) => {
-    const state = readStateOf(p.read, p.cantShow === true);
+    // a read that does not yet hold a record a due time needs is not finished: the project is still being read (S-023 AC3)
+    const read = readStateOf(p.read, p.cantShow === true);
+    // on a first open with no read ever worked and AC14a's banner up, every project keeps its being-read state (S-023 AC14a)
+    const firstOpen = status.late && status.late.at == null && read === 'cant' && !Number.isFinite(ms(p.read && p.read.ok));
+    const state = (read === 'ok' && p.unfinished === true) || firstOpen ? 'checking' : read;
     const events = state === 'checking' ? [] : list(p.events).filter((e) => e && e.project === p.project);
     return { project: p.project, name: repoName(p.project), state, ok: p.read ? p.read.ok : null, failed: p.read ? p.read.failed : null,
       keptAt: typeof p.keptAt === 'string' ? p.keptAt : null,
@@ -412,14 +418,16 @@ function projectRowNode(p, m, quiet) {
  */
 function cantNode(p, m) {
   const shown = p.state === 'error';
-  const at = p.ok || p.failed;
+  // where rows are kept from an earlier read (a project first not shown, then not read), the block names that read's
+  // time, as the rows do, so the two agree
+  const at = (!shown && p.keptAt) || p.ok || p.failed;
   const since = at ? clockWords(at, m.now, m.tz) : null;
   const label = shown ? HOME_WORDS.cantShow : since ? `Can’t read since ${since}` : 'Can’t read';
   const keptAt = shown ? p.keptAt : null;
   const keptWords = keptAt ? clockWords(keptAt, m.now, m.tz) : null;
   const words = shown ? (keptWords ? `So nothing from ${p.name} after ${keptWords} shows, even something that waits on you. What waits on you there: ${HOME_WORDS.unknownShow}.`
     : `So nothing from ${p.name} shows, even something that waits on you. What waits on you there: ${HOME_WORDS.unknownShow}.`)
-    : p.ok ? `So nothing from ${p.name} after ${since} shows, even something that waits on you. What waits on you there: ${HOME_WORDS.unknown}.`
+    : p.keptAt || p.ok ? `So nothing from ${p.name} after ${since} shows, even something that waits on you. What waits on you there: ${HOME_WORDS.unknown}.`
       : `So nothing from ${p.name} shows yet, even something that waits on you. What waits on you there: ${HOME_WORDS.unknown}.`;
   return n('section', { class: 'tl-npcant home', 'aria-label': `${p.name}: ${shown ? 'can’t show' : 'can’t read'}`, 'data-k': `tl-cant-${p.project}` },
     n('a', { class: 'hr', href: projectHref(p.project) }, n('b', {}, p.name),

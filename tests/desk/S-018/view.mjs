@@ -58,20 +58,28 @@ function corePlace(address, c) {
   return { surface: 'core', address, screen, project, sheet: null, reader: null, not_found: null, centre: null, tree: null };
 }
 
-/** Home's model for a case: each project's read (`read_at`; absent, read successfully at `now`), its events, J4's list, the feed. */
+/**
+ * Home's model for a case: each project's read (`read_at`; absent, read successfully at `now`; S-023's `kept`, a read
+ * kept on the device from an earlier open), its events, J4's list, the feed, and S-023's `opened_at` (the moment the
+ * desk opened on this device, AC14a).
+ */
 function homeOf(c, read) {
-  // J4's list as the desk makes it; a project whose list could not be made is "Can't show this project", never quiet.
-  // Any other failure is not caught: it fails the case rather than draw as nothing waiting.
-  const { waiting, cantShow } = waitingRead({ now: c.now, projects: c.projects || [] });
+  // J4's list as the desk makes it; a project whose list could not be made is "Can't show this project", never quiet,
+  // and one whose read does not yet hold a record a due time needs is still being read (S-023 AC3). Any other failure is
+  // not caught: it fails the case rather than draw as nothing waiting.
+  const { waiting, cantShow, checking } = waitingRead({ now: c.now, projects: c.projects || [] });
   const failedDraw = new Set(cantShow.map((x) => x.project));
+  const unfinished = new Set(checking.map((x) => x.project));
   const projects = (c.projects || []).filter((p) => p && typeof p.project === 'string').map((p) => ({
     project: p.project,
     read: p.read_at && typeof p.read_at === 'object' ? { ok: p.read_at.ok ?? null, failed: p.read_at.failed ?? null } : { ok: c.now, failed: null },
     cantShow: failedDraw.has(p.project),
+    unfinished: unfinished.has(p.project),
+    kept: p.kept === true,
     events: read.events.filter((e) => e.project === p.project),
     phase: phaseOfFiles(p.files),
   }));
-  return homeModel({ now: c.now, projects, waiting, feed: c.feed });
+  return homeModel({ now: c.now, openedAt: typeof c.opened_at === 'string' ? c.opened_at : null, projects, waiting, feed: c.feed });
 }
 
 function timelinePlace(address, world, home) {

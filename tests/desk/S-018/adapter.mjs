@@ -11,13 +11,14 @@
 // record files, the session lines and handovers, and numbers the events, AC47), `colours` (J2:
 // src/lib/states.js), and, from S-020's piece C, `view` as far as the addresses, the kept place and the shell go
 // (J13, AC48, AC10, AC9's link; S-020's `surface`): see view.mjs beside this file. From piece D, `view` draws home, and
-// `waiting-list` answers J4's list as home needs it (src/lib/tl-waiting.js; AC20's `views` not yet).
+// `waiting-list` answers J4's list as home needs it (src/lib/tl-waiting.js; AC20's `views` not yet). From S-023: every
+// due time from a record, and the case's `file_history` and `files_at` read (a missing card's status file, AC2).
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { readTimeline } from '../../../src/lib/eventreader.js';
 import { STATES, stateToken } from '../../../src/lib/states.js';
 import { viewOf } from './view.mjs';
-import { waitingList } from '../../../src/lib/tl-waiting.js';
+import { waitingRead } from '../../../src/lib/tl-waiting.js';
 
 // The sixteen kinds of the three parts' contract (part 1: read, colours; part 2: view; part 3: the rest).
 export const KINDS = ['read', 'colours', 'view', 'waiting-list', 'widget-list', 'alert-run', 'action-page', 'notice-open',
@@ -36,8 +37,14 @@ export function run(caseData) {
     case 'view':
       return viewOf(caseData);
     case 'waiting-list':
-      // J4's list as S-020's piece D builds it for home (src/lib/tl-waiting.js); AC20's `views` are not built yet.
-      return { waiting: waitingList(caseData), not_built: ['views (AC20: the core screens\' and home\'s rows, J2 states)'] };
+    {
+      // J4's list as S-020's piece D builds it for home (src/lib/tl-waiting.js), each entry dated from a record (S-023
+      // AC1, AC2); an entry the read cannot date yet is not on it, and its project is named under `checking` with the
+      // records it still needs (S-023 AC3). AC20's `views` are not built yet.
+      const r = waitingRead(caseData);
+      if (r.cantShow.length) throw new Error(`J4: the list could not be made for ${r.cantShow.map((x) => `${x.project} (${x.error})`).join(', ')}`);
+      return { waiting: r.waiting, checking: r.checking, not_built: ['views (AC20: the core screens\' and home\'s rows, J2 states)'] };
+    }
     default:
       return {
         not_built: true,

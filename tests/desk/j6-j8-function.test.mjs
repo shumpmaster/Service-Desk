@@ -193,7 +193,9 @@ test('J6: refusals (400): unknown project, bad sha, bad history path, budget ove
     ['blobs', { project: 'Nope', blobs: [sha], history: [] }],
     ['blobs', { project: 'Service-Desk', blobs: ['abc'], history: [] }],
     ['blobs', { project: 'Service-Desk', blobs: ['A'.repeat(40)], history: [] }],
-    ['blobs', { project: 'Service-Desk', blobs: [], history: ['status/P-001.toml'] }],
+    // From S-023 (J1) an item's status file's history is read (status/P-001.toml): a path of another form is not
+    ['blobs', { project: 'Service-Desk', blobs: [], history: ['status/p-001.toml'] }],
+    ['blobs', { project: 'Service-Desk', blobs: [], history: ['status/routing.toml'] }],
     ['blobs', { project: 'Service-Desk', blobs: [], history: ['questions/../x.md'] }],
     ['blobs', { project: 'Service-Desk', blobs: Array.from({ length: 26 }, (_, i) => i.toString(16).padStart(40, 'b')), history: [] }],
     ['blobs', { project: 'Service-Desk', blobs: Array.from({ length: 22 }, (_, i) => i.toString(16).padStart(40, 'b')), history: ['questions/a.md', 'questions/b.md'] }],
@@ -204,7 +206,10 @@ test('J6: refusals (400): unknown project, bad sha, bad history path, budget ove
     // From M2 (AC46, AC47): history paths for hold cards only; compare pairs of 40 lowercase hex.
     ['blobs', { project: 'Service-Desk', blobs: [], history: ['queue/ci-hold-ABCDEF123456.md'] }],
     ['blobs', { project: 'Service-Desk', blobs: [], history: ['queue/ci-hold-abc.md'] }],
-    ['blobs', { project: 'Service-Desk', blobs: [], history: ['queue/P-001-merge-conflict.md'] }],
+    // From S-023 (J1) every card in queue/ has its history read (queue/P-001-merge-conflict.md): not a folder in it, its README or a dot file
+    ['blobs', { project: 'Service-Desk', blobs: [], history: ['queue/sub/P-001-merge-conflict.md'] }],
+    ['blobs', { project: 'Service-Desk', blobs: [], history: ['queue/README.md'] }],
+    ['blobs', { project: 'Service-Desk', blobs: [], history: ['queue/../x.md'] }],
     ['blobs', { project: 'Service-Desk', blobs: [], history: [], compare: [{ base: sha, head: 'B'.repeat(40) }] }],
     ['blobs', { project: 'Service-Desk', blobs: [], history: [], compare: [{ base: 'main', head: sha }] }],
     ['blobs', { project: 'Service-Desk', blobs: [], history: [], compare: [{ base: sha }] }],

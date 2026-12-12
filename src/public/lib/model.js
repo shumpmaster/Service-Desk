@@ -340,6 +340,11 @@ export function neededReads(project, tree, records, now, ctx = {}) {
     {
       const open = openCards(tree);
       for (const card of open) if (!history.has(card.path)) optHist.push(card.path);
+      // a decision card's notes: the commit adding them may come before its card entry + 24h (round 2, finding 2)
+      for (const card of open) {
+        const notes = `decisions/${card.item}/${card.gate}-${card.n}-notes.md`;
+        if (DECISION_GATES.includes(card.gate) && tree.has(notes) && !history.has(notes)) optHist.push(notes);
+      }
       for (const path of tree.keys()) if (parseMergeCardPath(path) && !history.has(path)) optHist.push(path);
       for (const path of tree.keys()) {
         const st = STATUS_RE.exec(path) && records.get(path);
@@ -432,6 +437,8 @@ export function neededReads(project, tree, records, now, ctx = {}) {
     add(LEDGER_PATH);
     for (const path of tree.keys()) if (isSprintPath(path)) add(path);
   }
+  // S-023 (AC1, AC3): the commit adding each hold card, one alone too, in a project of either model (round 2, finding 3).
+  for (const p of holdPaths(tree)) if (!history.has(p) && !hist.includes(p) && !optHist.includes(p)) optHist.push(p);
   // AC54 (the MD sandbox only): README.md's first paragraph, for every project, a v2.5 one too.
   // Optional like J11's other reads: it never holds a read back or makes it fail.
   if (ctx.j11) addTo(optBlobs, README_PATH);

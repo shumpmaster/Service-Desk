@@ -84,7 +84,7 @@ test('S-023 AC1: a deploy is due at its deployment\'s first `waiting` status; tw
   assert.deepEqual(w.map((e) => [e.id, e.due_at]).sort(), [['deploy:37686411421/2', '2026-10-07T21:18:47Z'], ['deploy:45202613953/1', '2026-11-23T15:12:33Z']]);
   // never the deployment's own created_at (the build reading S-023 AC4 changes)
   const r = { id: 1, run_attempt: 1, head_sha: 's', run_started_at: '2026-01-01T00:00:00Z' };
-  const d = deployDue(r, [{ id: 9, sha: 's', created_at: '2026-01-01T00:00:01Z' }], { 9: [{ state: 'queued', created_at: '2026-01-01T00:00:03Z' }] });
+  const d = deployDue(r, [{ id: 9, sha: 's', created_at: '2026-01-01T00:00:01Z' }], { 9: [{ state: 'queued', created_at: '2026-01-01T00:00:03Z', target_url: 'https://github.com/o/r/actions/runs/1/job/2' }] });
   assert.deepEqual(d, { due: null, needs: ['deployment 9\'s review request (its `waiting` status)'] });
 });
 
@@ -145,6 +145,65 @@ test('S-023 J1: the page asks for the reads the due times need: each open card\'
   const again = neededReads({ name: 'Service-Desk', repo: SD, model: 'v3', defaultBranch: 'main' }, tree, records, new Date(NOW),
     { history: new Map([['queue/P-005-dor-3.md', { oldest: ago(9), newest: ago(9) }]]) });
   assert.ok(!again.optional.history.includes('queue/P-005-dor-3.md'));
+});
+
+// ---------- round 2 (rulings-2, the Reviewer's findings 1, 2, 3 and 6, with the Reviewer's probes as cases) ----------
+test('Round 2, finding 1: a deploy is never dated from another run\'s deployment, nor from any deployment when the run has no commit (probe rev1/dep.mjs)', () => {
+  const runA = { id: 111, run_attempt: 1, head_sha: 'abc', run_started_at: '2026-12-01T10:00:00Z' };
+  const B = { id: 2, sha: 'abc', environment: 'production', created_at: '2026-12-01T11:00:00Z' };
+  const bStatus = { 2: [{ state: 'waiting', created_at: '2026-12-01T11:00:02Z', target_url: 'https://github.com/o/r/actions/runs/222/job/9' }] };
+  assert.deepEqual(deployDue(runA, [B], bStatus), { due: null, needs: ['the deployment run 111 attempt 1 made'] });
+  const z = deployDue({ ...runA, head_sha: undefined }, [{ id: 3, sha: 'zzz', created_at: '2026-12-01T12:00:00Z' }], { 3: [{ state: 'waiting', created_at: '2026-12-01T12:00:01Z' }] });
+  assert.equal(z.due, null);
+  // a candidate whose statuses are not read yet is asked for, never passed over for a later one
+  const own = { id: 4, sha: 'abc', created_at: '2026-12-01T10:30:00Z' };
+  assert.deepEqual(deployDue(runA, [own, B], bStatus).needs, ['deployment 4\'s statuses']);
+  // a status naming no run is not the run's own
+  assert.equal(deployDue(runA, [own], { 4: [{ state: 'waiting', created_at: '2026-12-01T10:30:02Z' }] }).due, null);
+  // with its own deployment read beside B's, the run's own waiting status gives the time
+  const ownStatus = { ...bStatus, 4: [{ state: 'waiting', created_at: '2026-12-01T10:30:02Z', target_url: 'https://github.com/o/r/actions/runs/111/job/7' }] };
+  assert.deepEqual(deployDue(runA, [B, own], ownStatus), { due: '2026-12-01T10:30:02Z', needs: null });
+});
+
+const stopCard = (cosWord) => ({ kind: 'card', key: 'card:queue/P-001-stop-3.md', title: 'P-001 stop-3: What next?', raisedAt: null,
+  card: { path: 'queue/P-001-stop-3.md', item: 'P-001', gate: 'stop', n: 3, parsed: { title: 'What next?' }, cos: { word: cosWord } } });
+test('Round 2, finding 2: the page asks for a decision card\'s notes history, the function accepts its path, and the notes\' adding commit dates the card (probe rev1/notes.mjs)', () => {
+  const sha = 'a'.repeat(40);
+  const tree = new Map([['queue/P-001-stop-3.md', { sha }], ['decisions/P-001/stop-3-notes.md', { sha }], ['dispatch-log/2026-12.jsonl', { sha }]]);
+  const r = neededReads({ repo: 'o/r', model: 'v3' }, tree, new Map(), new Date('2026-12-10T00:00:00Z'), {});
+  assert.ok(r.optional.history.includes('decisions/P-001/stop-3-notes.md'));
+  assert.ok(HISTORY_PATH_RE.test('decisions/P-001/stop-3-notes.md'));
+  assert.ok(!HISTORY_PATH_RE.test('decisions/P-001/../x-3-notes.md') && !HISTORY_PATH_RE.test('decisions/p-001/stop-3-notes.md'));
+  // read once: a held history is not asked again
+  const again = neededReads({ repo: 'o/r', model: 'v3' }, tree, new Map(), new Date('2026-12-10T00:00:00Z'),
+    { history: new Map([['decisions/P-001/stop-3-notes.md', { oldest: ago(9), newest: ago(9) }]]) });
+  assert.ok(!again.optional.history.includes('decisions/P-001/stop-3-notes.md'));
+  // on the page: card entry 48 h ago (due 24 h ago); notes with a recommended word added 30 h ago, untouched since
+  const LOG = 'dispatch-log/2026-12.jsonl';
+  const desk = { states: new Map([['Service-Desk', { lastSuccessAt: NOWMS - 60000, failure: null }]]), openedAt: NOWMS - 30 * 60000, portfolio: () => null };
+  const snap = (history) => ({ tree: new Map([['queue/P-001-stop-3.md', {}], ['decisions/P-001/stop-3-notes.md', {}], [LOG, {}]]), headAt: ago(10), history,
+    records: new Map([[LOG, { entries: [{ shape: 'card', item: 'P-001', gate: 'stop', card: 3, time: ago(48 * 60) }] }]]) });
+  const world = (history) => deskWorld([{ project: { name: 'Service-Desk', repo: SD, model: 'v3' }, model: { flagged: [stopCard('Approve')] }, snap: snap(history) }], desk, NOWMS).home;
+  const unread = world(new Map());
+  assert.equal(unread.projects[0].unfinished, true, 'until the notes\' adding commit is read, the project is being read');
+  const read = world(new Map([['decisions/P-001/stop-3-notes.md', { oldest: ago(30 * 60), newest: ago(30 * 60) }]]));
+  assert.deepEqual(read.waiting.map((e) => [e.id, e.due_at]), [['P-001-stop-3', ago(30 * 60)]]);
+  // notes changed after they reached main: their earlier version is no read S-020:553 allows, so the entry stays undated (a stop)
+  const changed = world(new Map([['decisions/P-001/stop-3-notes.md', { oldest: ago(30 * 60), newest: ago(60) }]]));
+  assert.equal(changed.projects[0].unfinished, true);
+  assert.deepEqual(changed.waiting, []);
+});
+
+test('Round 2, finding 3: a single hold card\'s adding commit is asked for, as for several, in a project of either model (probe rev1/hold.mjs)', () => {
+  const sha = 'a'.repeat(40);
+  const tree = new Map([['queue/ci-hold-0123456789ab.md', { sha }], ['status/P-001.toml', { sha }]]);
+  for (const model of ['v3', 'v2']) {
+    const r = neededReads({ repo: 'o/r', model }, tree, new Map(), new Date('2026-12-01T00:00:00Z'), {});
+    assert.ok([...r.history, ...r.optional.history].includes('queue/ci-hold-0123456789ab.md'), model);
+    const held = neededReads({ repo: 'o/r', model }, tree, new Map(), new Date('2026-12-01T00:00:00Z'),
+      { history: new Map([['queue/ci-hold-0123456789ab.md', { oldest: ago(9), newest: ago(9) }]]) });
+    assert.ok(![...held.history, ...held.optional.history].includes('queue/ci-hold-0123456789ab.md'), `${model}: read once`);
+  }
 });
 
 // ---------- S-023 AC14a and the view ----------
@@ -255,6 +314,20 @@ test('S-022 AC11: with the files at each commit in the read, the uptake is the c
   const idx = commitIndex(p);
   // the entry's date (4 November) would point at u1; the files show u2 first holds the entry
   assert.equal(idx.mainLine[uptakeIndex(p, idx)].sha, 'u2');
+});
+
+test('Round 2, finding 6: S-022 AC11 includes the root commit: a root whose ledger names model S-042 at 3.9.0 or later is the uptake', () => {
+  const ledger = '# Ledger\n\n## L-0001 — take model S-042\ntype: ruling\ndate: 2026-12-01\ndecided_by: owner\n';
+  const both = [{ filename: 'docs/LEDGER.md', status: 'added' }, { filename: 'governance/OPERATING_MODEL_VERSION', status: 'added' }];
+  const cs = [commit('r0', '2026-11-01T00:00:00Z', both), commit('r1', '2026-11-05T00:00:00Z', [{ filename: 'README.md', status: 'added' }], ['r0'])];
+  const p = { project: SD, main: 'r1', files: { 'docs/LEDGER.md': ledger, 'governance/OPERATING_MODEL_VERSION': '3.9.0\n' }, commits: cs,
+    files_at: { r0: { 'docs/LEDGER.md': ledger, 'governance/OPERATING_MODEL_VERSION': '3.9.0\n' } } };
+  const idx = commitIndex(p);
+  // the entry's date (1 December) names no commit on or after it: the old reading finds none
+  assert.equal(idx.mainLine[uptakeIndex(p, idx)].sha, 'r0');
+  // a root at 3.8.0 is not the uptake
+  const old = { ...p, files_at: { r0: { 'docs/LEDGER.md': ledger, 'governance/OPERATING_MODEL_VERSION': '3.8.0\n' } } };
+  assert.equal(uptakeIndex(old, commitIndex(old)), null);
 });
 
 // ---------- S-022 AC14 ----------

@@ -367,19 +367,25 @@ function prChangedAt(pr, due, pullEvents) {
 
 /**
  * The deployment a run attempt made and its review request (S-023 AC1; AC40, d3-6): of the deployments for the run's
- * commit made since the attempt started, the one whose statuses name the run (their `target_url`), else the first; due
- * at its first deployment status `waiting` (two at the same second give the same time). The deployment's own record
- * governs, whichever environment the run's pending deployments name (S-023 J1).
+ * commit made since the attempt started, the earliest whose statuses name the run (their `target_url`); due at its first
+ * deployment status `waiting` (two at the same second give the same time). A deployment whose statuses name another run,
+ * or name none, is never the run's own, and a run with no `head_sha` has no deployment the read can tell: until the run's
+ * own deployment and its statuses are read, the entry needs them, never another run's time (round 2, finding 1). The
+ * deployment's own record governs, whichever environment the run's pending deployments name (S-023 J1).
  */
 export function deployDue(r, deployments, statuses) {
+  const made = `the deployment run ${r.id} attempt ${r.run_attempt} made`;
+  if (!r.head_sha) return needing(`${made} (the run's commit)`);
   const st = map(statuses);
   const ofRun = (d) => list(st[String(d.id)]).some((s) => s && typeof s.target_url === 'string' && s.target_url.includes(`/actions/runs/${r.id}/`));
-  const cands = list(deployments).filter((d) => d && d.id != null && (!r.head_sha || d.sha === r.head_sha) && Number.isFinite(ms(d.created_at))
+  const cands = list(deployments).filter((d) => d && d.id != null && d.sha === r.head_sha && Number.isFinite(ms(d.created_at))
     && (!r.run_started_at || ms(d.created_at) >= ms(r.run_started_at)))
-    .sort((a, b) => (Number(ofRun(b)) - Number(ofRun(a))) || (ms(a.created_at) - ms(b.created_at)));
-  const dep = cands[0];
-  if (!dep) return needing(`the deployment run ${r.id} attempt ${r.run_attempt} made`);
-  if (!(String(dep.id) in st)) return needing(`deployment ${dep.id}'s statuses`);
+    .sort((a, b) => ms(a.created_at) - ms(b.created_at));
+  const dep = cands.find(ofRun);
+  if (!dep) {
+    const unread = cands.find((d) => !(String(d.id) in st));
+    return needing(unread ? `deployment ${unread.id}'s statuses` : made);
+  }
   const waiting = list(st[String(dep.id)]).filter((s) => s && s.state === 'waiting' && Number.isFinite(ms(s.created_at)))
     .sort((a, b) => ms(a.created_at) - ms(b.created_at))[0];
   return waiting ? dated(waiting.created_at) : needing(`deployment ${dep.id}'s review request (its \`waiting\` status)`);

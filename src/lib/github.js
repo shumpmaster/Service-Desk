@@ -17,8 +17,9 @@ export const MAX_PARALLEL = 6;
 export const SHA_RE = /^[0-9a-f]{40}$/;
 // J6: owner questions and their rulings (J2), and from M2 the Orchestrator's hold cards (AC46). From S-023 (J1, the
 // timeline's due times): every card in queue/ (the commit adding it) and an item's status file (when it began waiting
-// on a card whose file is not on main), file-history reads of the kind S-020:553 allows.
-export const HISTORY_PATH_RE = /^((decisions\/)?questions\/[^/]+\.md|queue\/ci-hold-[0-9a-f]{12}\.md|queue\/(?!README\.md$|ci-hold-)[^/_.][^/]*\.md|status\/[A-Z]+-[0-9]+\.toml)$/;
+// on a card whose file is not on main), and a decision card's notes (the commit adding them), file-history reads of the
+// kind S-020:553 allows.
+export const HISTORY_PATH_RE = /^((decisions\/)?questions\/[^/]+\.md|queue\/ci-hold-[0-9a-f]{12}\.md|queue\/(?!README\.md$|ci-hold-)[^/_.][^/]*\.md|status\/[A-Z]+-[0-9]+\.toml|decisions\/[A-Z]+-[0-9]+\/[a-z][a-z-]*-[0-9]+-notes\.md)$/;
 // J20 (2026-10-18): open pull requests' files, one page counting 1 of the blob call's budget.
 export const FILES_PAGES = 3;
 export const MAX_FILES_PRS = 25;

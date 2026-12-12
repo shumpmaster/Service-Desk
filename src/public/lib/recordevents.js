@@ -113,11 +113,13 @@ export function uptakeIndex(p, idx) {
   const names = (t) => typeof t === 'string' && ledgerEntries(t).some((e) => /\bS-042\b/.test(e.text));
   const at = (sha, f) => map(map(p.files_at)[sha])[f];
   // S-022 AC11, where the read holds the files at the commits (S-023's `files_at`): the first main-line commit whose
-  // ledger holds the entry naming model S-042 while its first parent's does not, with the version at 3.9.0 or later
+  // ledger holds the entry naming model S-042 while its first parent's does not, with the version at 3.9.0 or later; the
+  // root commit included, which has no parent (round 2, finding 6)
   const exact = idx.mainLine.findIndex((c) => {
+    const root = Array.isArray(c.parents) && c.parents.length === 0;
     const parent = list(c.parents)[0] && list(c.parents)[0].sha;
     const v3 = /^(\d+)\.(\d+)\./.exec(String(at(c.sha, 'governance/OPERATING_MODEL_VERSION') || '').trim());
-    return names(at(c.sha, 'docs/LEDGER.md')) && parent && typeof at(parent, 'docs/LEDGER.md') === 'string' && !names(at(parent, 'docs/LEDGER.md'))
+    return names(at(c.sha, 'docs/LEDGER.md')) && (root || (parent && typeof at(parent, 'docs/LEDGER.md') === 'string' && !names(at(parent, 'docs/LEDGER.md'))))
       && v3 && Number(v3[1]) * 1000 + Number(v3[2]) >= 3009;
   });
   if (exact >= 0) return exact;

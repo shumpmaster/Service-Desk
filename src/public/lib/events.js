@@ -82,7 +82,8 @@ function offsetKnown(...times) {
 
 function sessionOf(trailerValue) {
   if (!trailerValue) return NR;
-  const id = String(trailerValue).trim();
+  // S-022 AC7: `<session id>/<role>-<brief>` (Model-Lab's helper form) names the session before the first `/`
+  const id = String(trailerValue).trim().split('/')[0];
   // A headless run's id (`gha-<run>`) names no session until the batch 1 record for T3 does (J1).
   if (!id || /^gha-/.test(id)) return NR;
   return { id, from: 'trailer' };

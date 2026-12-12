@@ -99,6 +99,17 @@ export function keptRounds(files, paths, { rounds, isCold }) {
         const s = ids.length === 1 ? ids[0] : folder;
         if (s) add(s, 'plan', String(r.k), path, r.line);
       }
+      // S-022 AC8: for the match, a heading of any level naming `, round <k>` gives round <k>, inside brackets too (the
+      // bracket limit of rule (xi) is for telling the file's rounds); it makes no event, and a line it matches sits in
+      // the Records of the file's PASS event (join, below)
+      lines(files[path]).forEach((l, i) => {
+        if (!/^#{1,6}\s/.test(l)) return;
+        const ids = specIds(l);
+        const s = ids.length === 1 ? ids[0] : folder;
+        for (const m of l.matchAll(/,\s*round (\d+)\b/gi)) {
+          if (s && !out.some((o) => o.key === `${s} plan ${Number(m[1])}` && o.path === path)) add(s, 'plan', String(Number(m[1])), path, null);
+        }
+      });
       continue;
     }
     let kind = null;
@@ -182,7 +193,8 @@ export function summaryRoundEvents(p, sofar, helpers) {
   // A matched line joins the Records of its kept round's event, where that round makes one.
   const join = (key, path, line) => {
     for (const k of keptBy.get(key) || []) {
-      const host = sofar.find((e) => sourcePath(e.source) === k.path && (k.line === null || String(e.source).startsWith(`${k.path}:${k.line}@`)));
+      const at = sofar.filter((e) => sourcePath(e.source) === k.path && (k.line === null || String(e.source).startsWith(`${k.path}:${k.line}@`)));
+      const host = (k.line === null && at.find((e) => e.state === 'passed')) || at[0];
       const src = lineSource(path, line);
       if (host && !host.links.includes(src)) host.links.push(src);
     }

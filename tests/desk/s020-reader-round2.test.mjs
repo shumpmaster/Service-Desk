@@ -85,7 +85,7 @@ test('J1 (xx)(f), specs/S-020.md:579, and (d) :419: a ledger ruling\'s writer an
   assert.equal(by('L-0005').writer, NR);
 });
 
-test('AC8, specs/S-020.md:432: stalled only when no later record for the piece falls within 2 hours; checks never stall', () => {
+test('AC8, specs/S-020.md:432, as S-022 AC4 and AC5 change it: the clock restarts at each later record; the checks stall like any step', () => {
   const log = [
     { action: 'dispatch', role: 'critic', item: 'P-007', route: 'plan-review', time: '2026-11-15T10:00:00Z' },
     { action: 'dispatch', role: 'builder', item: 'P-008', route: 'build', time: '2026-11-15T10:00:00Z' },
@@ -101,8 +101,9 @@ test('AC8, specs/S-020.md:432: stalled only when no later record for the piece f
   const ev = read({ project: 'o/Service-Desk', main: cs[2].sha, files, commits: cs }, '2026-11-15T18:00:00Z');
   const step = (item) => ev.filter((e) => e.source.startsWith('dispatch-log/') && e.piece === item);
   assert.equal(step('P-007')[0].state, 'stalled');
-  assert.equal(step('P-008').length, 0, 'a later record within 2 hours: the work went on');
-  assert.equal(step('P-009')[0].state, 'running', 'the checks are no agent: never stalled');
+  assert.equal(step('P-008')[0].state, 'stalled', 'S-022 AC4: its clock restarted at the 11:00 record, and 7 hours passed since');
+  assert.equal(step('P-009')[0].state, 'stalled', 'S-022 AC5: a step of the checks shows running, then stalled, as an agent\'s step does');
+  assert.equal(read({ project: 'o/Service-Desk', main: cs[2].sha, files, commits: cs }, '2026-11-15T12:30:00Z').find((e) => e.source.startsWith('dispatch-log/') && e.piece === 'P-008').state, 'running', 'S-022 AC4: 1 h 30 min after the later record');
   assert.equal(step('P-010')[0].state, 'stalled', 'its only later record came after the 2 hours');
   const early = read({ project: 'o/Service-Desk', main: cs[2].sha, files, commits: cs }, '2026-11-15T11:30:00Z');
   const p7 = early.find((e) => e.source.startsWith('dispatch-log/') && e.piece === 'P-007');
@@ -179,10 +180,10 @@ test('AC47, specs/S-020.md:444: a sprint a plan names (` · sprints: PR #n`) is 
   if (c) assert.equal(c.number.split('.').slice(0, 3).join('.'), pr.number.split('.').slice(0, 3).join('.'));
 });
 
-test('J1 (xv), specs/S-020.md:560: a source check with one round is titled by its verdict; with none, not recorded', () => {
-  const files = { 'research/Q-030-source-check.md': 'Verdict: FAIL\n\nfindings\n', 'research/Q-031-source-check.md': 'notes, no verdict\n' };
+test('J1 (xv), specs/S-020.md:560, as S-022 AC6 clarifies it: a source check is titled by its first `# ` line; with none, not recorded, never its verdict', () => {
+  const files = { 'research/Q-030-source-check.md': '# Source check of Q-030\n\nVerdict: FAIL\n\nfindings\n', 'research/Q-031-source-check.md': 'Verdict: FAIL\nnotes, no heading\n' };
   const cs = mainLine([{ name: 'source-checker', date: '2026-11-01T00:00:00Z', message: 'Check\n\nAgent-Session: session_01F', files: Object.keys(files) }]);
   const ev = read({ project: 'o/Service-Desk', main: cs[0].sha, files, commits: cs });
-  assert.equal(ev.find((e) => e.id.includes('Q-030')).title, 'A source check fails');
+  assert.equal(ev.find((e) => e.id.includes('Q-030')).title, 'Source check of Q-030');
   assert.equal(ev.find((e) => e.id.includes('Q-031')).title, NR);
 });

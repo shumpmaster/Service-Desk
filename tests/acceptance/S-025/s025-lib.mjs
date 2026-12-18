@@ -65,6 +65,9 @@ export function runReads(spec, { root = ROOT, adapter = ADAPTER } = {}) {
   let out;
   try { out = JSON.parse(fs.readFileSync(of, 'utf8')); } catch (e) { throw new Error(`${caseData.case}: no output, or not JSON: ${e.message} (${diag})`); }
   if (!out || out.case !== caseData.case || !out.result) throw new Error(`${caseData.case}: output has no "result" for this case`);
+  if (out.result.not_built) throw new NotYet(`does not exist yet: the adapter's \`reads\` kind (S-025's J2) is not built: ${out.result.reason || 'not_built'}`);
+  const form = resultFormErrors(out.result);
+  if (form.length) throw new Error(`${caseData.case}: the result is not J2's form (README.md, "J2"):\n  ${form.slice(0, 8).join('\n  ')}`);
   const fake = fs.existsSync(logFile) ? fs.readFileSync(logFile, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];
   const r = { result: out.result, fake, input: caseData, spec: { ...spec, clone, start_ms: start } };
   fs.rmSync(path.join(dir, 'case.json'), { force: true });

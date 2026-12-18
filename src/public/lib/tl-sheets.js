@@ -13,7 +13,8 @@
 //    GitHub object, on GitHub;
 //  - a waiting step's sheet (its own kind's sheet, and the wait sheet): DecodedCard's parts, each from its record (the
 //    card's `## In plain words` block, its options, its recommendation) or "not recorded", every closing choice with
-//    "Can't be undone"; for the three kinds S-019 adds, one line in the desk's own words and Open on GitHub its one action;
+//    "Can't be undone", and a question's, a card's and a gate's choices with Needs you's answer buttons (AC21); for the
+//    three kinds S-019 adds, one line in the desk's own words and Open on GitHub its one action;
 //  - the handover card (SessionItem's handover): its outlook and marks, its title, Got done, You ruled, Still open,
 //    Next starts with and It took, Read the handover and Open in Claude;
 //  - the record reader: the kind in small caps, the plain title, the file; the opening paragraph first, then sections;
@@ -24,7 +25,11 @@
 import { addressOf, place, repoName } from './tl-address.js';
 import { clockWords, TZ } from './tl-home.js';
 import { snapshotOk } from './sessionevents.js';
-import { parsePulls, parseWorkflowRuns } from './records.js';
+import { parsePulls, parseWorkflowRuns, parseCardPath } from './records.js';
+import { runState } from './states.js';
+import { answerPlan } from './links.js';
+import { projectConfigOf } from './tl-waiting.js';
+import config from './config.js';
 
 export const NR = 'not recorded';
 const n = (tag, attrs, ...children) => ({ tag, attrs: attrs || {}, children: children.flat(Infinity).filter((c) => c != null && c !== false && c !== '') });
@@ -95,13 +100,16 @@ export const KIND_WORDS = { commit: 'Commit', merge: 'Merge', 'pull request': 'P
 export const KIND_LINES = { hold: 'A held loop', merge: 'A merge to do by hand', 'missing card': 'A card that went missing' };
 const THREE = Object.keys(KIND_LINES);
 // The one line on what each kind is, at the top of its sheet (KindSheet v44, "a line on what each kind is at the top").
-// v56's own words where it draws them (the sheets' .pw-what, :8807-8821, :9380-9401, :9571, :10297-10321); for the kinds
-// it draws none for, the Words sheet's words for the thing (GLOSSARY, below), or for an event of the list one plain line.
+// Only words the design supplies: v56's own where it draws them (the sheets' .pw-what, :8807-8821, :9380-9401, :9571,
+// :10297-10321), else the Words sheet's for the thing (GLOSSARY, below; Glossary), else the card map's (a failure card:
+// "The work could not go on", docs/design/cards/README.md:80), and for the three kinds S-019 adds its words
+// (src/lib/waiting.js:9-11, KIND_LINES). A kind the design names only (a commit, a decision, an answer, any other
+// record) has no line: its sheet draws none.
 export const KIND_WHAT = {
   gate: 'A gate is your decision whether a project moves into its next phase.',
   'Stop card': 'What a stop card is: after three failed rounds of a check, work stops and asks you what to do.',
   'Readiness card': 'What a readiness card is: a brief failed its readiness check, so work waits for you to send it back or stop.',
-  'Failure card': 'What a failure card is: the work could not go on, so it waits for you to say what happens next.',
+  'Failure card': 'What a failure card is: the work could not go on.',
   question: 'A question: the AI team needs your call before it goes on. Each question has its own answer.',
   deploy: 'A deploy puts a new version live. The desk’s deploys wait for your approval.',
   'pull request': 'A pull request is a set of changes waiting to be merged into a project.',
@@ -110,18 +118,17 @@ export const KIND_WHAT = {
   stop: 'What a stop card is: after three failed rounds of a check, work stops and asks you what to do.',
   check: 'What runs on the builder’s work and on a pull request: the form, the rules, the build and the tests.',
   review: 'One check of the spec by the reviewer. Each try is a round.',
-  research: 'A research question answered in a memo, with its sources.',
-  merge: 'A branch joined the main line: its work is now part of the project.',
-  commit: 'A change saved to the project’s files.',
-  decision: 'Your answer to a card, as recorded: what you chose and what it changed.',
-  answer: 'Your answer to a question, as recorded.',
+  research: 'Answers a research question, in a memo with its sources.',
+  merge: 'A separate line of work; once merged, it joins the main line.',
   ruling: 'Your ruling on a question, as recorded.',
-  other: 'A record the AI team keeps in the project.',
-  hold: 'A held loop: a loop that stopped and waits for you before it goes on.',
-  'missing card': 'A card that went missing: the status says a card waits on you, but its file is not there.',
+  hold: KIND_LINES.hold,
+  'missing card': KIND_LINES['missing card'],
 };
-/** The line on what a thing is, by its J4 `name` first (a stop card, a readiness card), then its kind. */
-export const kindWhat = (kind, name = null) => (name && KIND_WHAT[name]) || KIND_WHAT[kind] || (kind === 'merge' && name ? 'A merge to do by hand: the item is done, but the gate cannot merge it.' : KIND_WHAT.other);
+/**
+ * The line on what a thing is, by its J4 `name` first (a stop card, a readiness card), then its kind; a merge to do by
+ * hand (a merge with a J4 name) S-019's words. null where the design gives the kind no line.
+ */
+export const kindWhat = (kind, name = null) => (name && KIND_WHAT[name]) || (kind === 'merge' && name ? KIND_LINES.merge : KIND_WHAT[kind]) || null;
 
 /** The key's word for an event's kind (its own `kind_name` first). */
 export function kindWord(e) {
@@ -311,8 +318,10 @@ export function sessionPlaces(s, tz = TZ) {
 // The plain headings records open with (AGENTS.md §4, "Plain English first"): "What this means for you" and "for the
 // owner", "What it means for …", "In plain words", a gate case's "1. The ask", "Plain summary for the owner" and the like.
 const OPENING = /^(?:\d+\.\s+)?(?:What (?:this|it) means\b|In plain (?:words|English)\b|Plain (?:English|summary)\b|Summary for the owner\b|For the owner\b|The ask\b)/i;
-// A record's preamble line on who wrote it ("*Written by the Chief of Staff (session_…). Follows part 20 …*").
-const WRITTEN = /^Written by\b/;
+// A record's preamble line on who wrote it ("*Written by the Chief of Staff (session_…). Follows part 20 …*"), its date
+// before "by" or not ("*Written 2026-11-04 by the Chief of Staff (session_…).*", docs/handoff/P-002-brief-notes.md:3).
+const WRITTEN_BY = '^Written (?:on )?(?:[\\w,-]+ ){0,4}?by ';
+const WRITTEN = new RegExp(WRITTEN_BY);
 
 /**
  * A record file read into the reader's parts: { title, opening, openingIsSummary, preamble, writer, sections }.
@@ -339,7 +348,7 @@ export function readRecord(text) {
   // the preamble: the lines before the first section, where they open "Written by …"
   let preamble = null;
   if (sections.length && sections[0].heading == null && sections[0].lines.length && WRITTEN.test(sections[0].lines[0])) preamble = sections.shift().lines;
-  const writer = preamble ? ((/^Written by (.+?)(?:\s*\(|[.;,]|$)/.exec(preamble[0]) || [])[1] || null) : null;
+  const writer = preamble ? ((new RegExp(`${WRITTEN_BY}(.+?)(?:\\s*\\(|[.;,]|$)`).exec(preamble[0]) || [])[1] || null) : null;
   const i = sections.findIndex((x) => x.heading && OPENING.test(x.heading) && x.lines.length);
   let opening = null;
   let openingIsSummary = false;
@@ -468,7 +477,7 @@ export function eventSheet(e, ctx) {
   const node = sheetFrame(`${kindWord(e)}: ${titleOf(e)}`, ctx.closeHref, [
     // KindSheet's top: the kind's icon and word, then the one line on what the kind is
     n('p', { class: 'kd' }, kindIcon(e.kind), kindWord(e)),
-    n('p', { class: 'kl' }, kindWhat(e.kind)),
+    kindWhat(e.kind) ? n('p', { class: 'kl' }, kindWhat(e.kind)) : null,
     n('h2', {}, titleOf(e), e.number ? [' ', code(e.number)] : null),
     n('p', { class: 'by' }, [e.state_word || NR, Number.isFinite(t) ? clockWords(t, ctx.now, tz) : null].filter(Boolean).join(' · ')),
     e.outcome && e.outcome !== NR ? n('p', { class: 'oc' }, e.outcome) : null,
@@ -620,16 +629,17 @@ function handoverWordsOf(entry, text, item = null) {
 }
 
 // v56's plain words for a choice, by its key (PWANS, timeline-v56-craft.html:8645-8653: "[plain label, plain consequence];
-// the system's key beneath"; a gate's, PWGATE :8654). A consequence v56 writes for one card only (its example's) is left
-// out: the record's own words stand there.
+// the system's key beneath"; a gate's, PWGATE :8654). A consequence v56 writes for one card only (its example's) is not
+// taken: re-scope's and stop's are the card map glossary's instead (docs/design/cards/README.md, "Re-scope" and "Stop",
+// as DecodedCard adopts them), and confirm keeps the record's own words.
 export const CHOICE_WORDS = {
   'criteria-wrong': ['Start a fresh spec', 'The count of failed spec reviews goes back to zero, and it is not a strike.'],
   're-specify': ['Start a fresh spec, as a strike', 'A strike: a mark in the team’s track record that the spec writer’s work was at fault. These records show no other consequence.'],
   confirm: ['Run one more check', null],
-  're-scope': ['Close this work as it stands, to be redefined', null],
+  're-scope': ['Close this work as it stands, to be redefined', 'On a stop card: closes the work in the pipeline. In these records the aim then carried on another way (the desk, the card fix); the rules don’t define it further.'],
   drop: ['Close this work', 'The work ends.'],
   resubmit: ['Send the brief back to be fixed', 'It is fixed and goes to its readiness check again.'],
-  stop: ['Stop this project', null],
+  stop: ['Stop this project', 'Ends a project on a readiness card.'],
 };
 export const GATE_WORDS = { proceed: 'Go on into the next phase', hold: 'Wait: the case is updated and read again', recycle: 'Send it back to an earlier phase', kill: 'End the project' };
 const plainOf = (s) => String(s || '').replace(/`/g, '').trim();
@@ -710,14 +720,62 @@ export function decodedCard(entry, text, files = null) {
   };
 }
 
+// ---------- the answer buttons (AC21; KindSheet v51: Needs you's) ----------
+const capWord = (w) => String(w).charAt(0).toUpperCase() + String(w).slice(1);
 /**
- * A waiting step's sheet (its own kind's, and the wait sheet): `entry` J4's, `ctx` { now, tz, closeHref, files, url }.
- * Returns { node, places, card }. Its answer buttons are Needs you's (AC21; KindSheet v51), which is not built yet:
- * none is drawn here.
+ * What a waiting step's choices answer, as Needs you answers it (src/lib/links.js answerPlan's target): a question's
+ * (its name), a card's or a gate's (its answer file, src/lib/records.js parseCardPath); null for any other kind.
+ */
+export function answerTarget(entry, choices) {
+  const options = list(choices).map((c) => c.key);
+  if (!options.length) return null;
+  if (entry.kind === 'question') return { kind: 'question', name: String(entry.id).replace(/^question:/, ''), options, answered: null };
+  if (entry.kind !== 'card' && entry.kind !== 'gate') return null;
+  const c = parseCardPath(`queue/${entry.id}.md`);
+  return c ? { kind: 'card', answerPath: c.answerPath, options, answered: null } : null;
+}
+/**
+ * Each choice's answer, as Needs you's buttons give it (AC21, AC17-AC19): { key → { label, plan } } with answerPlan's
+ * plan (the filled-in new-file link, its copy text where the link can't carry it, or a v2.5 question's text to copy),
+ * and each button's label as Needs you's (src/lib/board.js answerButtons): "Answer: <word> ↗" on a card, the ruling's
+ * word on a gate, "Answer <letter> ↗" on a question. `project` the desk's entry for the repository (J7), `linkCap` J7's.
+ */
+export function answersOf(entry, choices, project = projectConfigOf(entry.project), linkCap = config.linkCap) {
+  const target = answerTarget(entry, choices);
+  const out = new Map();
+  if (!target || !project) return out;
+  for (const c of choices) {
+    const plan = answerPlan(project, linkCap, target, c.key, '');
+    if (plan.offer !== 'link' && plan.offer !== 'copy') continue;
+    const label = plan.offer === 'copy' ? 'Answer' : entry.kind === 'gate' ? capWord(c.key) : entry.kind === 'question' ? `Answer ${c.key} ↗` : `Answer: ${c.key} ↗`;
+    out.set(c.key, { label, plan });
+  }
+  return out;
+}
+/** A choice's buttons: its answer link and, where the link can't carry the answer, its own Copy (sandbox.js choiceCopy). */
+function answerButtonsNode(a) {
+  if (!a) return null;
+  const { label, plan } = a;
+  // the text a Copy copies, shown should the copy fail ("Copy failed: select the text above", sandbox.js copyButton)
+  const text = plan.copy ? n('pre', { class: 'tl-cptext', hidden: 'hidden' }, plan.copy) : null;
+  const copy = plan.copy ? n('button', { type: 'button', class: 'tl-copy', 'data-copy': plan.copy, 'aria-label': `Copy: ${label.replace(/ ↗$/, '')}`, 'data-k': 'tl-copy' }, 'Copy') : null;
+  const link = plan.offer === 'link' ? n('a', { class: 'tl-ink tl-ans', href: plan.url, target: '_blank', rel: 'noopener noreferrer', 'data-copy': plan.copy || null, 'data-k': 'tl-answer' }, label) : null;
+  return [text, n('p', { class: 'ab' }, link, copy)];
+}
+
+/**
+ * A waiting step's sheet (its own kind's, and the wait sheet): `entry` J4's, `ctx` { now, tz, closeHref, files, url,
+ * project, linkCap }. Returns { node, places, card }. A question's, a card's (stop, readiness, failure) and a gate's
+ * choices carry Needs you's answer buttons (AC21; answersOf): each opens GitHub's new-file page with the answer filled
+ * in, with Copy where the link can't carry it; the desk writes nothing.
  */
 export function waitSheet(entry, ctx) {
   const card = decodedCard(entry, null, ctx.files || {});
   const p = card.parts;
+  const answers = answersOf(entry, p.choices, ctx.project || projectConfigOf(entry.project), ctx.linkCap || config.linkCap);
+  const plans = [...answers.values()].map((a) => a.plan);
+  const warning = (plans.find((x) => x.warning) || {}).warning || null;
+  const cause = (plans.find((x) => x.copy && x.words) || {}).words || null;
   const places = { idea: p.idea, established: p.established, 'left open': p.not_yet, next: p.next, heading: p.heading, outlook: p.outlook,
     marks: p.marks.length ? p.marks.join(', ') : NR, 'outlook mark': p.outlook !== NR ? p.outlook : null, 'step cost': NR, challenged: null,
     sure: p.sure, 'would change it': p.would_change, 'your answer brings': NR };
@@ -741,18 +799,20 @@ export function waitSheet(entry, ctx) {
       c.cant_be_undone ? n('span', { class: 'tl-irr' }, SHEET_WORDS.cantUndo) : null),
     c.words && c.words !== c.label ? n('p', { class: 'cw' }, c.words) : null,
     c.designed ? n('p', { class: 'ck' }, code(c.key)) : null,
-    line('Brings', c.brings), line('Asks of you', c.asks));
+    line('Brings', c.brings), line('Asks of you', c.asks),
+    answerButtonsNode(answers.get(c.key)));
   const rows = card.records.map((f) => ({ title: fileWords(f), file: f, opens: readerAddress(entry.project, f), note: null }));
   const node = sheetFrame(`${name}: ${entry.title || name}`, ctx.closeHref, [
     // KindSheet's top: the kind's icon and its one name (J4's), dotted where the Words sheet explains it (Glossary)
     n('p', { class: 'kd' }, kindIcon(entry.kind, entry.name), GLOSSED.has(name)
       ? n('a', { class: 'tl-dot', href: '#/t/words', 'data-words-entry': name }, name) : name, ' ', code(entry.id)),
-    n('p', { class: 'kl' }, p.kind_line || kindWhat(entry.kind, entry.name)),
+    p.kind_line || kindWhat(entry.kind, entry.name) ? n('p', { class: 'kl' }, p.kind_line || kindWhat(entry.kind, entry.name)) : null,
     n('h2', {}, entry.title || name),
     p.outlook !== NR ? n('p', { class: 'om' }, n('span', { class: 'tl-om' }, p.outlook), p.marks.map((x) => n('span', { class: `tl-omk${x === 'Process fault' ? ' bad' : x === 'Late' ? ' wait' : ''}` }, x))) : null,
     n('div', { class: 'tl-dc', 'data-k': 'tl-decoded' },
       line('The idea', p.idea), line('Established', p.established), line('Not yet', p.not_yet),
-      p.choices.length ? [n('h3', {}, 'Your choices'), n('ul', { class: 'tl-choices', 'data-k': 'tl-choices' }, p.choices.map(choiceNode))] : null,
+      p.choices.length ? [n('h3', {}, 'Your choices'), warning ? n('p', { class: 'by', role: 'note' }, warning) : null,
+        n('ul', { class: 'tl-choices', 'data-k': 'tl-choices' }, p.choices.map(choiceNode)), cause ? n('p', { class: 'by' }, cause) : null] : null,
       p.choices.length ? [line('How sure', p.sure), line('Would change it', p.would_change)] : null,
       line('Next', p.next), line('Heading', p.heading), line('What it took', NR)),
     n('p', { class: 'acts' }, n('a', { class: 'tl-ink', href: gh, target: '_blank', rel: 'noopener', 'data-k': 'tl-open-github' }, icon('ext'), SHEET_WORDS.openGitHub)),
@@ -818,13 +878,14 @@ export function wordsNode({ closeHref, entry = null } = {}) {
 }
 
 // ---------- what the page hands the sheets (src/public/timeline.js deskWorld) ----------
-/** A workflow run as CheckList draws it: { id, name, word, tone }, its own word (never "Passed" for a failed run). */
+/**
+ * A workflow run as CheckList draws it: { id, name, word, tone }, its state and word J2's (src/lib/states.js runState,
+ * stateWord): timed out is failed, "Failed"; queued and pending are "Queued"; anything J2 does not list is other, with
+ * GitHub's own word. Never "Passed" for a failed run.
+ */
 export function runRow(r) {
-  const done = r.status === 'completed';
-  const c = String(r.conclusion || '');
-  const word = !done ? (r.status === 'in_progress' ? 'Running' : 'Waiting') : c === 'success' ? 'Passed' : c === 'failure' ? 'Failed'
-    : c === 'cancelled' ? 'Cancelled' : c === 'skipped' ? 'Skipped' : c === 'timed_out' ? 'Timed out' : c === 'action_required' ? 'Waiting for approval' : c ? c[0].toUpperCase() + c.slice(1).replace(/_/g, ' ') : NR;
-  return { id: r.id, name: str(r.name) || 'The workflow run', word, tone: !done ? 'wait' : c === 'success' ? 'ok' : c === 'failure' || c === 'timed_out' ? 'bad' : 'wait' };
+  const { state, word } = runState(r);
+  return { id: r.id, name: str(r.name) || 'The workflow run', word, tone: state === 'passed' || state === 'done' ? 'ok' : state === 'failed' ? 'bad' : 'wait' };
 }
 
 /**

@@ -209,7 +209,7 @@ test('RecordReader (12): the top line says who wrote it and when; Open on GitHub
 });
 
 // ---------- 11, 14: the key ----------
-test('The key (11, 14): "Check", never "Check run"; decisions/ files are "Decision"; every kind\'s sheet carries its icon, its word and one line on what it is', () => {
+test('The key (11, 14): "Check", never "Check run"; decisions/ files are "Decision"; every kind\'s sheet carries its icon, its word and, where the design gives one, its line', () => {
   assert.equal(KIND_WORDS.check, 'Check');
   assert.equal(fileWords('decisions/P-005/stop-6.md'), 'Decision');
   assert.equal(fileWords('decisions/questions/x.md'), 'Your ruling');
@@ -218,7 +218,8 @@ test('The key (11, 14): "Check", never "Check run"; decisions/ files are "Decisi
     const kd = toHtml(r.node);
     assert.ok(/<p class="kd"><svg class="ki"/.test(kd), `${kind}: its icon first`);
     assert.ok(textOf(r.node).includes(kindWord({ kind })), `${kind}: its word`);
-    assert.ok(kd.includes('<p class="kl">'), `${kind}: its line`);
+    // round 3: a kind the design names only (a commit, a decision, an answer, any other record) draws no line
+    assert.equal(kd.includes('<p class="kl">'), !['commit', 'decision', 'answer', 'other'].includes(kind), `${kind}: its line, or none`);
   }
   for (const [kind, name] of [['card', 'Stop card'], ['card', 'Readiness card'], ['card', 'Failure card'], ['gate', 'Design gate'], ['question', 'Question'], ['pull request', 'Pull request'], ['deploy', 'Deploy'], ['handover', 'Start the next session']]) {
     const t = textOf(waitSheet({ id: 'x', project: REPO, kind, name, title: 't' }, ctx()).node);
@@ -226,11 +227,15 @@ test('The key (11, 14): "Check", never "Check run"; decisions/ files are "Decisi
   }
 });
 
-// ---------- 15: no answer buttons where Needs you draws none ----------
-test('AC21 (15): a wait sheet draws no answer button of its own: Needs you, whose buttons it would reuse, is not built', () => {
+// ---------- 15: Needs you's answer buttons (round 3: AC21 is in S-020's M7; tests/desk/s020-sheets-3.test.mjs) ----------
+test('AC21 (15): a stop card\'s wait sheet carries Needs you\'s answer buttons, one per choice, each a filled-in new-file link', () => {
   const { files } = cardFiles('S018-D3-AC57B-stop');
-  const h = toHtml(waitSheet({ id: 'P-005-stop-6', project: REPO, kind: 'card', name: 'Stop card', title: 't' }, ctx({ files })).node);
-  assert.ok(!/<button/.test(h));
+  const r = waitSheet({ id: 'P-005-stop-6', project: REPO, kind: 'card', name: 'Stop card', title: 't' }, ctx({ files }));
+  const h = toHtml(r.node);
+  const keys = r.card.parts.choices.map((c) => c.key);
+  assert.ok(keys.length > 0);
+  for (const k of keys) assert.ok(h.includes(`Answer: ${k} ↗`), `${k}: its button`);
+  assert.ok(h.includes(`https://github.com/${REPO}/new/main?filename=decisions%2FP-005%2Fstop-6.md`));
 });
 
 // ---------- 8: home's ? ----------

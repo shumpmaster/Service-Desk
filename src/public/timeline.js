@@ -423,6 +423,23 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         }
         const b = e.target && e.target.closest ? e.target.closest('[data-again]') : null;
         if (b && typeof location !== 'undefined') location.reload();
+        // AC21: a choice's Copy, and its answer link where the link can't carry the answer, copies the answer's text as
+        // Needs you's does (sandbox.js copyButton, answerLink); should the copy fail, the text shows, to select by hand
+        const cp = e.target && e.target.closest ? e.target.closest('[data-copy]') : null;
+        if (cp) {
+          const isBtn = cp.tagName === 'BUTTON';
+          const said = (w) => { if (isBtn) cp.textContent = w; };
+          const failed = () => {
+            said('Copy failed: select the text above');
+            const pre = cp.closest('li') && cp.closest('li').querySelector('.tl-cptext');
+            if (pre) pre.hidden = false;
+          };
+          try {
+            navigator.clipboard.writeText(cp.getAttribute('data-copy')).then(() => said('Copied'), failed);
+          } catch {
+            failed();
+          }
+        }
         // AC11: the row that loads the page of earlier events before the ones shown
         if (e.target && e.target.closest && e.target.closest('[data-earlier]')) loadEarlier();
         // TopPills: the phase pill's menu goes to a phase's row, at the centre (FixedCentre)

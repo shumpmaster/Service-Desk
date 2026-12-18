@@ -395,10 +395,15 @@ html.tl-page .tl a.tl-work { color: var(--text-1); }
 /* SessionList: a sheet of BottomSheet's shape over a scrim; its close mark, 44 to tap */
 html.tl-page .tl a.tl-scrim { position: fixed; inset: 0; z-index: 45; background: var(--scrim); }
 .tl-sheet { position: fixed; z-index: 46; left: 0; right: 0; bottom: 0; max-height: 86vh; overflow-y: auto; padding: 18px var(--space-20) calc(24px + env(safe-area-inset-bottom, 0px));
-  border-radius: var(--radius-28) var(--radius-28) 0 0; background: var(--surface-sheet); box-shadow: var(--shadow-sheet); -webkit-backdrop-filter: blur(30px) saturate(2); backdrop-filter: blur(30px) saturate(2); }
+  border-radius: var(--radius-28) var(--radius-28) 0 0; background: var(--surface); box-shadow: var(--shadow-sheet); }
 html.tl-page .tl a.tl-sheet-close { position: absolute; top: 10px; right: 12px; width: var(--size-hit); height: var(--size-hit); display: grid; place-items: center; color: var(--text-2-on-field); }
-/* a sheet's grey words: text-2-on-field, 4.5:1 or better on the glass over any ground, the field's colours too, in both themes */
+/* Every sheet (KindSheet, the event and card sheets, the wait sheets, SessionList, Words) is drawn on a solid ground,
+   surface, white in light and near black in dark, with no glass: nothing behind it shows through (the owner's answer,
+   decisions/questions/P-005-sheet-contrast.md); the reader is on the ground, also solid. A sheet's grey words are
+   text-2-on-field: 6.70:1 on surface and 5.55:1 on fill in light, 5.94:1 and 4.86:1 in dark. */
 .tl-sheet .kd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-right: 48px; font: 600 12px/16px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--text-2-on-field); }
+/* a code is shown as written; only the kind's word is in capitals */
+.tl-sheet .kd .code { letter-spacing: normal; text-transform: none; }
 .tl-sheet h2 { margin: 4px 48px 4px 0; font: 700 22px/28px var(--font-sans); }
 .tl-sheet h3 { margin: 18px 0 4px; font: 600 15px/20px var(--font-sans); }
 .tl-sheet .by, .tl-sheet .pipe { margin: 0; font: 400 14px/19px var(--font-sans); color: var(--text-2-on-field); }
@@ -415,9 +420,10 @@ html.tl-page .tl a.tl-sheet-close { position: absolute; top: 10px; right: 12px; 
 }
 /* Piece 12 (S-020: AC13, AC51, AC53, AC57): the sheets (KindSheet, DecodedCard, CheckList, SessionLink), the handover
    card (SessionItem), the record reader (RecordReader), the Words sheet (Glossary) and home's ? (v56: .pw-qbtn, .pw-gl).
-   Tokens only; every word on its ground at 4.5:1 or better in both themes: text-1 for words, and for every grey word on
-   a sheet or the reader text-2-on-field, which holds on the glass over any ground (the field's colours included), never
-   text-2, which does not; the tags' words on their washes; accent-text on the ground. Every control 44 by 44. */
+   Tokens only; every word on its ground at 4.5:1 or better in both themes, the grounds solid (the sheet's surface, the
+   reader's ground, and fill, fill-selected and the tags' washes on them): text-1 for words, and for every grey word on
+   a sheet or the reader text-2-on-field, never text-2, which is under 4.5:1 on fill in light (4.29:1); the tags' words
+   on their washes; accent-text on the ground. Every control 44 by 44. */
 .tl-sheet .grab { display: block; width: 36px; height: 5px; margin: -8px auto 10px; border-radius: 3px; background: var(--grabber); }
 .tl-sheet .code, .tl-reader .code { font: 400 13px/18px var(--font-sans); color: var(--text-2-on-field); overflow-wrap: anywhere; }
 /* KindSheet's top: the kind's icon and word, then the one line on what the kind is */
@@ -461,12 +467,18 @@ html.tl-page .tl .tl-recs a { display: grid; grid-template-columns: 1fr auto; co
 .tl-choices .cl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; font: 400 16px/22px var(--font-sans); }
 .tl-choices .ck { margin: 0; }
 .tl-choices .cw { margin: 2px 0 0; font: 400 15px/21px var(--font-sans); color: var(--text-1); }
+/* a choice's answer buttons (AC21, Needs you's): the answer link, and Copy where the link can't carry the answer */
+.tl-choices .ab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 0; }
+.tl-sheet .tl-copy { min-height: var(--size-hit); min-width: var(--size-hit); padding: 0 16px; border: 0; border-radius: var(--radius-full); background: var(--fill); color: var(--text-1); font: 600 15px/20px var(--font-sans); cursor: pointer; }
+.tl-sheet .tl-cptext { margin: 8px 0 0; padding: 8px 10px; border-radius: var(--radius-10); background: var(--fill); color: var(--text-1); font: 400 13px/18px var(--font-sans); white-space: pre-wrap; overflow-wrap: anywhere; }
 .tl-sheet .tl-irr { display: inline-block; padding: 0 7px; border-radius: var(--radius-6); font: 600 13px/18px var(--font-sans); color: var(--status-bad-tag); background: var(--status-bad-tag-bg); }
 .tl-sheet .om { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
 .tl-om { display: inline-block; height: 20px; padding: 0 8px; border-radius: var(--radius-full); font: 600 12px/20px var(--font-sans); color: var(--text-1); box-shadow: inset 0 0 0 1px var(--control-border); }
 .tl-omk { display: inline-block; height: 18px; padding: 0 7px; border-radius: var(--radius-6); font: 600 11px/18px var(--font-sans); color: var(--on-grey); background: var(--button-grey); }
 .tl-omk.wait { color: var(--status-wait-tag); background: var(--status-wait-tag-bg); }
-.tl-omk.bad { color: var(--status-bad-tag); background: var(--status-bad-tag-bg); }
+/* Process fault: status-bad-tag on status-bad-tag-bg laid on the sheet's surface wherever the mark sits (the handover
+   card's fill included), 4.70:1 light and 4.63:1 dark; on fill, without the surface under it, dark would be 3.82:1 */
+.tl-omk.bad { color: var(--status-bad-tag); background: linear-gradient(var(--status-bad-tag-bg), var(--status-bad-tag-bg)), var(--surface); }
 .tl-ho { margin: 8px 0 0; padding: 12px; border-radius: var(--radius-16); background: var(--fill); }
 .tl-ho h2 { margin-right: 0; }
 .tl-ev .sid { margin: 2px 0 0; }

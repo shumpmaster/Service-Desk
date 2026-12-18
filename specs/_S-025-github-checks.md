@@ -318,9 +318,19 @@ So a history over 100 commits takes two requests for its oldest commit, the firs
 - **Over 250 commits, no `per_page`:** `compare/23a7b214...131984fa` (131984fa~100; `git rev-list --count` 307, `git diff --name-only` 244 files) answered `ahead`, `total_commits` 307, 250 commits, 244 files, and no `Link` header.
 - **Over 250 commits, with `per_page=100`:** page 1 gave `Link: <…page=4>; rel="last", <…page=2>; rel="next", …`, 100 commits, 244 files; page 4 gave 7 commits and 0 files. `per_page=250&page=1` and `&page=2` gave 250 and 57 commits, the second with 0 files. Their 307 shas are the set `git rev-list 23a7b214..131984fa` gives, oldest first, the last 131984fa.
 - **Over 300 files:** `compare/818df643...131984fa` (131984fa~400; 1,862 commits, 1,995 files changed by git) answered `ahead`, `total_commits` 1,862, 250 commits and 300 files.
+- **Over 300 files, with `per_page=100`** (read at 02:03 UTC): `gh api -i 'repos/shumpmaster/Service-Desk/compare/818df643...131984fab8baaef92b16d210cb91fad2e85a4868?per_page=100'` answered `HTTP/1.1 200 OK`, `Link: <…page=19>; rel="last", <…page=2>; rel="next", <…page=1>; rel="first"`, `ahead`, `total_commits` 1,862, 100 commits and 300 files. The 300-file cap holds as AC4 asks.
 
 ## 4. A 304 and the hour's count
 `gh api -i repos/shumpmaster/Service-Desk/commits/main` gave an ETag; the same request with `If-None-Match: <it>` answered `HTTP/1.1 304 Not Modified` with `X-Ratelimit-Used: 321`, and `gh api rate_limit` then gave core used 321, as before it: the 304 did not count.
 
 ## 5. Not checked: GraphQL
 `gh api -i graphql -f query='…refs(refPrefix:"refs/heads/",first:100)…rateLimit{…}'` was refused in this session ("GitHub GraphQL is not available from Claude Code sessions", HTTP 403), so whether the branches query's answer reports its own limit apart from REST's was not seen. It is registered as experiments/P-005-E3.md.
+
+## 6. Main's commit list: GitHub's `commits?sha=` against `git rev-list`
+Read at 02:01 to 02:03 UTC on 18 December 2026, main at 131984fa on GitHub then (`git ls-remote origin refs/heads/main`, 02:01 UTC). Requests:
+- `gh api -i 'repos/shumpmaster/Service-Desk/commits?sha=131984fab8baaef92b16d210cb91fad2e85a4868&per_page=100'`: its `Link` header gave `<…&page=2>; rel="next", <…&page=47>; rel="last"`.
+- `gh api --paginate 'repos/shumpmaster/Service-Desk/commits?sha=131984fab8baaef92b16d210cb91fad2e85a4868&per_page=100' --jq '.[].sha'`: 47 pages.
+
+Git: `git rev-list 131984fa`.
+
+Result: GitHub gave 4,680 shas, 4,680 of them distinct; git gives 4,680. As sets, `comm -23` and `comm -13` of the two sorted lists each give 0: no sha on one side only. The two lists are also the same in order (`cmp`), newest first, GitHub's first 131984fa and its last 0bd8c3d0, the root (`git rev-list --max-parents=0`). Neither `git rev-list --date-order` nor `--topo-order` gives that order. The key's core count (`gh api rate_limit`) went from 323 to 371 across these: 48 requests, one `-i` and 47 pages. Section 3's `per_page=100` compare at 818df643, asked next, took it to 372.

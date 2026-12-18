@@ -318,7 +318,9 @@ function headerNode(m) {
     n('p', { class: 'lab' }, n('i', { 'aria-hidden': 'true' }), asOf ? `${word} · as of ${asOf}` : `${word} · not read yet`),
     s.noCheck ? n('p', { class: 'tl-nocheck' }, n('span', { class: 'tl-ktag' }, HOME_WORDS.noCheck)) : null,
     n('h1', {}, HOME_WORDS.title),
-    n('i', { class: 'mk', 'aria-hidden': 'true' }));
+    n('i', { class: 'mk', 'aria-hidden': 'true' }),
+    // Glossary: the ? in home's capsule opens the Words sheet (AC53; v56 .pw-qbtn)
+    n('a', { class: 'tl-qbtn', href: '#/t/words', 'aria-label': 'What the words mean', 'data-k': 'tl-words-open' }, n('span', { 'aria-hidden': 'true' }, '?')));
 }
 
 /** WaitTime: how long a step has waited, in the waiting tag's colour while it waits. */

@@ -17,6 +17,7 @@ import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting
 import { pageModel, pageNode, PAGE_SIZE } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
 import { commitIndex } from './lib/eventbase.js';
+import { wordsNode, pageExtras } from './lib/tl-sheets.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -237,7 +238,7 @@ export function deskWorld(built, desk, nowMs) {
       branches: !pf_ || pf_.branchesUnread };
     pages[repo] = { events: null, levels: [], files: (pr && pr.files) || {}, sessions: null, unread,
       runsActive: pr && Array.isArray(pr.active) ? pr.active : null, runsFailed: Boolean(pr && pr.activeFailed),
-      more: Boolean(pf_ && pr.more) };
+      more: Boolean(pf_ && pr.more), ...pageExtras(repo, snap, pr) };
     if (pf_) {
       try {
         const r = readPage(desk, repo, pf_, pr, nowMs, unread.plan || unread.records || unread.branches);
@@ -303,6 +304,7 @@ export function pageOf(pl, world, home, view) {
   const pg = (world && world.pages && world.pages[pl.project]) || { events: null, runsActive: null };
   return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, levels: pg.levels, files: pg.files, sessions: pg.sessions,
     runsActive: pg.runsActive, runsFailed: pg.runsFailed === true, more: pg.more === true, unreadParts: pg.unread || null, read: { ok: hp.ok ?? null, failed: hp.failed ?? null, failing: hp.state === 'cant' },
+    reader: pl.reader, runName: pg.runName, pullHead: pg.pullHead, version: pg.version,
     unfinished: hp.state === 'checking', cantShow: hp.state === 'error', keptAt: hp.keptAt,
     waiting: home.rows.filter((e) => e.project === pl.project), status: home.status,
     projects: home.projects.map((p) => ({ project: p.project, name: p.name, count: p.waiting.length })),
@@ -494,7 +496,9 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       const page = r.place.screen === 'project' ? pageOf(r.place, world, home, pageView(r.place.project)) : null;
       if (page && world && typeof world.shown === 'function') world.shown(r.place.project);
       const tree = shellTree({ place: r.place, notFound, desk }, { home: (pl, banners) => homeNode(home, banners),
-        project: page ? (pl, banners) => pageNode(page, banners) : undefined });
+        project: page ? (pl, banners) => pageNode(page, banners) : undefined,
+        // the Words sheet (Glossary, AC53), over the frame; its close mark returns home, where its ? is
+        words: (pl, banners) => [banners, wordsNode({ closeHref: '#/t/' })] });
       return { ...r, notFound, home, page, node: domOf(tree) };
     },
     /** Keep where the owner is on this place (its scroll), on this device only (AC10). */

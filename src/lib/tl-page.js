@@ -20,14 +20,18 @@
 //    record, never all at once; on a quiet project that row is ProjectStates' one line for the month's earlier work;
 //  - Now with the page's as-of time (AC14), "At work now" (AC49, J15) and the Ahead divider (AheadSection);
 //  - the project's sessions, newest first, when the At-work-now row is opened (SessionList: the parts AC49 names).
-// Not drawn here, each the work of a later piece: the branch map (MapCard, BranchMap) and its arrow, the sheets of
-// events and steps, the reader, Ahead's milestones and gates (AC52), the new-since-you-looked marks (J14) and the
-// project's summary line (ProjectSummary). Nothing is drawn for them, rather than an example.
+//  - from piece 12 (src/lib/tl-sheets.js): an event's sheet with its Records, links, CheckList and SessionLink (AC13), a
+//    waiting step's own sheet and wait sheet (DecodedCard, AC57), the handover card (AC51) and the record reader, each
+//    over the page; a session's start item opens SessionList on that session.
+// Not drawn here, each the work of a later piece: the branch map (MapCard, BranchMap) and its arrow, Ahead's milestones
+// and gates (AC52), the new-since-you-looked marks (J14) and the project's summary line (ProjectSummary). Nothing is
+// drawn for them, rather than an example.
 
 import { addressOf, place, repoName } from './tl-address.js';
 import { clockWords, agoWords, holdsUpWords, readStateOf, waitRowNode, TZ, HOME_WORDS } from './tl-home.js';
 import { STANDARD_MILESTONES } from './timeline.js';
 import { planMilestones } from './eventnumbers.js';
+import { eventSheet, handoverCard, waitSheet, readerNode, sessionPlaces, sessionNameOf, sessionTagOf, tookOf, kindWord, NR as SNR } from './tl-sheets.js';
 
 export const NR = 'not recorded';
 /** How many events a page of the list draws (AC11: the spec gives none; d2-README open point D2-9). */
@@ -124,10 +128,8 @@ export function writerWords(w) {
   return s;
 }
 
-const KIND_WORDS = { commit: 'Commit', merge: 'Merge', 'pull request': 'Pull request', check: 'Check', deploy: 'Deploy',
-  'session start': 'Session starts', handover: 'Handover', question: 'Question', answer: 'Answer', gate: 'Gate',
-  stop: 'Stop card', decision: 'Decision', review: 'Spec review', other: 'Record' };
-const kindWords = (e) => (e.kind_name && e.kind_name !== NR ? e.kind_name : KIND_WORDS[e.kind] || (e.kind ? e.kind[0].toUpperCase() + e.kind.slice(1) : 'Record'));
+// the key's one word for each kind (AC53: one name per thing, the same on the row and its sheet)
+const kindWords = kindWord;
 const titleOf = (e) => (e.plain_title && e.plain_title !== NR ? e.plain_title : e.title);
 
 // ---------- the list's rows ----------
@@ -334,8 +336,65 @@ export function pageModel(input) {
   return { now, tz, project, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts,
     read: input.read || null, keptAt: input.keptAt || null, tree, window: win, isOpen, auto, inWindow, target: target ? target.row.event.id : null,
     waiting, quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
-    projects: list(input.projects), phase, sheet: input.sheet || null, more: input.more === true && parts.main,
+    projects: list(input.projects), phase, sheet: input.sheet || null, reader: typeof input.reader === 'string' ? input.reader : null,
+    more: input.more === true && parts.main, events, allSessions: list(input.sessions), files: input.files && typeof input.files === 'object' ? input.files : {},
+    runName: typeof input.runName === 'function' ? input.runName : null, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null,
+    version: typeof input.version === 'string' ? input.version : null,
     hasPlan: plans.size > 0, shown: visible.filter((x) => x.row.time != null && x.row.time >= win.from).length };
+}
+
+/**
+ * What the page draws over itself (piece 12): the sheet or reader its address opens, as { kind, node, places, records,
+ * tag, session } or null. An event's sheet (AC13), the handover card (AC51), a waiting step's own sheet and its wait
+ * sheet (AC57; J4's entry by its id), the project's sessions (SessionList, AC49, AC51) and the reader.
+ */
+export function overlayOf(m) {
+  const closeHref = pageHref(m.project);
+  const ctx = { now: m.now, tz: m.tz, closeHref, sessions: m.allSessions, files: m.files, url: m.url,
+    runName: m.runName, pullHead: m.pullHead };
+  if (m.reader) {
+    return { kind: 'reader', node: readerNode({ project: m.project, path: m.reader, text: typeof m.files[m.reader] === 'string' ? m.files[m.reader] : null,
+      version: m.version, back: { href: closeHref, label: m.name } }), places: {} };
+  }
+  const sh = m.sheet;
+  if (!sh) return null;
+  if (sh.kind === 'sessions') {
+    const s = m.allSessions.find((x) => x && x.session === sh.id) || null;
+    return { kind: 'sessions', node: sessionsNode(m, sh.id), places: sessionPlaces(s, m.tz) };
+  }
+  if (sh.kind === 'event' || sh.kind === 'handover') {
+    const e = m.events.find((x) => x.id === sh.id);
+    if (!e) return null;
+    if (sh.kind === 'handover' || e.kind === 'handover') {
+      const r = handoverCard(e, ctx);
+      return { kind: 'handover', node: r.node, places: r.places };
+    }
+    const r = eventSheet(e, ctx);
+    return { kind: 'event', node: r.node, places: r.places, records: r.records, tag: r.tag, session: r.session };
+  }
+  const entry = m.waiting.find((x) => x.id === sh.id && (sh.kind === 'wait' || x.kind === sh.kind));
+  if (!entry) return null;
+  const r = waitSheet(entry, ctx);
+  return { kind: 'wait', node: r.node, places: r.places, card: r.card };
+}
+
+/**
+ * The places the page draws (d2-README's "AC55's places") outside its sheets: At work now's session, the context meter
+ * and the handover flag, and at the pointer on a session's start, its SessionItem's name and what it took.
+ */
+export function pagePlaces(m) {
+  const open = m.openSessions[0] || null;
+  const flagged = m.openSessions.find((s) => s.handover_needed && typeof s.handover_needed === 'object' && s.handover_needed.reason) || null;
+  const out = { 'at work session name': open ? sessionNameOf(open) : null, 'context meter': null, 'handover flag': flagged ? 'Handover needed' : null };
+  const metered = m.openSessions.find((s) => typeof s.context_share === 'number');
+  if (metered) out['context meter'] = sessionPlaces(metered, m.tz)['context meter'];
+  const at = m.target ? m.events.find((e) => e.id === m.target) : null;
+  if (at && at.kind === 'session start') {
+    const s = m.allSessions.find((x) => x && x.session === sessionOf(at)) || null;
+    out['session item name'] = s ? sessionNameOf(s) : SNR;
+    out['it took'] = s ? tookOf(s) : SNR;
+  }
+  return out;
 }
 
 const sessionOf = (e) => (e && e.session && e.session !== NR ? e.session.id : null);
@@ -554,12 +613,27 @@ function eventNode(r, m) {
     n('div', { class: 'tx' },
       e.number ? n('span', { class: 'num code' }, e.number) : null,
       n('span', { class: 'meta' }, meta),
-      n('a', { class: 't', href: pageHref(m.project, { sheet: { kind: r.item === 'handover' ? 'handover' : 'event', id: e.id } }) }, titleOf(e)),
-      r.item === 'session start' && e.title && e.title !== NR ? n('p', { class: 'sl' }, n('b', {}, PAGE_WORDS.setOut), ' ', e.title) : null,
+      r.item === 'session start' ? sessionItemNode(e, m) : n('a', { class: 't', href: pageHref(m.project, { sheet: { kind: r.item === 'handover' ? 'handover' : 'event', id: e.id } }) }, titleOf(e)),
       n('span', { class: 'st' }, n('span', { class: `tl-state ${STATE_CLASS[st] || 'q'}` }, e.state_word || NR), marks),
       r.rolled.length ? n('details', { class: 'tl-rolled' },
         n('summary', {}, r.rolled.length === 1 ? `1 more step: ${titleOf(r.rolled[0])}` : `${r.rolled.length} more steps`),
         n('ul', {}, r.rolled.map((y) => n('li', { 'data-event': y.id }, code(y.number), ' ', titleOf(y), ' ', n('span', { class: `tl-state ${STATE_CLASS[String(y.state || '').toLowerCase()] || 'q'}` }, y.state_word || NR))))) : null));
+}
+
+/**
+ * SessionItem's start (AC51): its plain name (SessionName), "Set out to:" its doing line, where it started from, its session
+ * id small in grey; a tap opens the project's sessions on that session (SessionList).
+ */
+function sessionItemNode(e, m) {
+  const sid = sessionOf(e);
+  const s = sid ? m.allSessions.find((x) => x && x.session === sid) : null;
+  const doing = s && s.doing && s.doing !== NR ? s.doing : e.title && e.title !== NR ? e.title : NR;
+  const from = s && typeof s.started_from === 'string' && s.started_from !== NR ? s.started_from : null;
+  return [n('a', { class: 't', href: sid ? pageHref(m.project, { sheet: { kind: 'sessions', id: sid } }) : pageHref(m.project, { sheet: { kind: 'event', id: e.id } }) },
+    s ? (sessionNameOf(s) !== NR ? s.name : sessionTagOf(s, m.tz)) : titleOf(e)),
+  n('p', { class: 'sl' }, n('b', {}, PAGE_WORDS.setOut), ' ', doing),
+  from ? n('p', { class: 'sl' }, `Started from ${from}`) : null,
+  sid ? n('p', { class: 'sid' }, code(sid)) : null];
 }
 
 /** What waits on the owner in this project, where the page opens (FixedCentre v34): J4's rows as home draws them. */
@@ -606,12 +680,12 @@ function atWorkNode(m) {
 }
 
 /** SessionList: the project's sessions, newest first, the pipeline's state and last step, and Handover needed (AC49, AC51). */
-export function sessionsNode(m) {
+export function sessionsNode(m, on = null) {
   const k = m.openSessions.length;
   const checking = `Checking ${m.name}…`;
   const rows = m.sessions.map((s) => {
     const at = s.ended_at == null && m.state !== 'cant';
-    return n('li', { class: 'tl-ses', 'data-session': s.session },
+    return n('li', { class: `tl-ses${s.session === on ? ' on' : ''}`, 'data-session': s.session, 'aria-current': s.session === on ? 'true' : null },
       n('p', { class: 'st' }, n('i', { class: `d${at ? '' : ' idle'}`, 'aria-hidden': 'true' }),
         at ? `At work since ${clockWords(s.started_at, m.now, m.tz)}` : s.ended_at ? `Ended ${clockWords(s.ended_at, m.now, m.tz)}` : `Began ${clockWords(s.started_at, m.now, m.tz)}`),
       n('p', { class: 'nm' }, n('b', {}, sessionName(s, m)), ' · ', s.role && s.role !== NR ? s.role : NR,
@@ -659,7 +733,8 @@ export function pageNode(m, banners = []) {
     n('b', {}, nowW.title), n('span', { class: 's' }, nowW.sub)));
   items.push(atWorkNode(m));
   items.push(n('div', { class: 'tl-ahead', 'data-row': 'ahead' }, n('p', { class: 'dv' }, PAGE_WORDS.ahead), n('p', { class: 'l' }, PAGE_WORDS.aheadLine)));
-  const sheet = m.sheet && m.sheet.kind === 'sessions' ? sessionsNode(m) : null;
+  const ov = overlayOf(m);
+  const sheet = ov ? ov.node : null;
   return n('div', { class: `tl-pp${m.state === 'checking' ? ' reading' : ''}`, 'data-k': 'tl-page', 'data-project': m.project },
     pillsNode(m), banners, stateNode(m), waitingNode(m),
     n('div', { class: 'tl-list', 'data-k': 'tl-list' }, items),

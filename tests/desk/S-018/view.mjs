@@ -14,8 +14,13 @@
 // `at_work` and the page's `waiting` are what it draws. Taps "open folds" and "load earlier" open every fold and the
 // next page of earlier rows.
 //
-// Not built yet, so given in the contract's form with nothing drawn: Needs you, the sheets and their records, the
-// reader, the bell and the last look, More, Words (M7's pieces 11 to 14). Those fields are named in the result's
+// S-020's piece 12 adds the sheets (src/lib/tl-sheets.js, through tl-page.js overlayOf): an event's sheet with its
+// `records`, `session_tag` and `session` (AC13), a waiting step's own sheet and its wait sheet (DecodedCard, AC57), the
+// handover card and SessionList (AC51), the reader, and the Words sheet (AC53); `places` gives the words each named
+// place draws (d2-README, "AC55's places") as far as these screens draw them.
+//
+// Not built yet, so given in the contract's form with nothing drawn: Needs you, the bell and the last look, More (M7's
+// pieces 11, 13 and 14). Those fields are named in the result's
 // `not_built`, and each check that reads them fails on what they hold, never on the form. The core screens are not
 // drawn here either: of a core place the checks read only its address, surface, screen and project.
 
@@ -24,12 +29,13 @@ import { resolvePlace, isTimelineAddress, isBareOpen, TL_HOME, repoName } from '
 import { shellTree, toHtml, textOf, controlsOf } from '../../../src/lib/tl-shell.js';
 import { homeModel, homeNode, bannerNodes, badgeOf, drawnWaiting, phaseOfFiles } from '../../../src/lib/tl-home.js';
 import { waitingRead } from '../../../src/lib/tl-waiting.js';
-import { pageModel, pageNode, drawnRows, pageWaiting } from '../../../src/lib/tl-page.js';
+import { pageModel, pageNode, drawnRows, pageWaiting, overlayOf, pagePlaces } from '../../../src/lib/tl-page.js';
+import { wordsNode } from '../../../src/lib/tl-sheets.js';
 import { PLACE_KEY, memoryStore, readKept, keptAt } from '../../../src/lib/tl-place.js';
 import { parseRoute } from '../../../src/public/sandbox.js';
 
-const NOT_BUILT = ['waiting outside home and a project\'s page', 'codes outside a project\'s page', 'records', 'session_tag', 'session', 'bell', 'places',
-  'the words and controls of the screens inside the frame', 'the core screens\' words'];
+const NOT_BUILT = ['waiting outside home and a project\'s page', 'codes outside a project\'s page', 'bell', 'places outside the sheets, SessionList and a page\'s At work',
+  'the words and controls of Needs you, the bell and More', 'the core screens\' words'];
 
 function readOf(c) {
   if (Array.isArray(c.events)) return { events: c.events, sessions: [], levels: [] };
@@ -101,7 +107,9 @@ function pageOf(c, read, home, pl, view) {
     unfinished: hp.state === 'checking', cantShow: hp.state === 'error', keptAt: hp.keptAt,
     runsActive: Array.isArray(p.runs_active) ? p.runs_active : [], waiting: home.rows.filter((e) => e.project === pl.project), status: home.status,
     projects: home.projects.map((x) => ({ project: x.project, name: x.name, count: x.waiting.length })), phase: phaseOfFiles(p.files),
-    view, event: pl.event, sheet: pl.sheet });
+    view, event: pl.event, sheet: pl.sheet, reader: pl.reader, version: typeof p.main === 'string' ? p.main : null,
+    runName: (id) => { const r = (Array.isArray(p.runs) ? p.runs : []).find((x) => x && String(x.id) === String(id)); return r && r.name ? r.name : null; },
+    pullHead: (k) => { const x = (Array.isArray(p.pulls) ? p.pulls : []).find((y) => y && y.number === k); return x && x.head && x.head.ref ? x.head.ref : null; } });
 }
 
 function timelinePlace(address, world, home, c, read, view) {
@@ -109,11 +117,15 @@ function timelinePlace(address, world, home, c, read, view) {
   const desk = { banners: bannerNodes(home.status), badge: badgeOf(home) };
   const page = r.place.screen === 'project' ? pageOf(c, read, home, r.place, view) : null;
   const tree = shellTree({ place: r.place, notFound: r.notFoundParts, desk }, { home: (pl, banners) => homeNode(home, banners),
-    project: page ? (pl, banners) => pageNode(page, banners) : undefined });
+    project: page ? (pl, banners) => pageNode(page, banners) : undefined, words: (pl, banners) => [banners, wordsNode({ closeHref: TL_HOME })] });
+  const ov = page ? overlayOf(page) : null;
   return { surface: 'timeline', address: r.address, screen: r.place.screen, project: r.place.project, sheet: r.place.sheet,
     reader: r.place.reader, not_found: r.notFound, centre: r.place.event, tree,
     waiting: r.place.screen === 'home' ? drawnWaiting(home) : page ? pageWaiting(page) : [],
-    rows: page ? drawnRows(page) : [], at_work: page ? page.atWork : null, codes: page ? codesOf(tree) : [] };
+    rows: page ? drawnRows(page) : [], at_work: page ? page.atWork : null, codes: page ? codesOf(tree) : [],
+    records: ov && ov.records ? ov.records.map((x) => ({ title: x.title, file: x.file, opens: x.opens })) : null,
+    session_tag: ov && ov.kind === 'event' ? ov.tag : null, session: ov && ov.kind === 'event' ? ov.session : null,
+    places: page ? { ...pagePlaces(page), ...(ov ? ov.places : {}) } : {} };
 }
 
 /** The strings a place draws as codes, in grey (PlainTitle): every element of the class `code`. */
@@ -197,9 +209,10 @@ export function viewOf(caseData) {
     events: read.events,
     rows: at.rows || [],
     centre: at.centre,
-    records: null,
-    session_tag: null,
-    session: null,
+    records: at.records || null,
+    session_tag: at.session_tag || null,
+    session: at.session || null,
+    places: at.places || {},
     at_work: at.at_work || null,
     bell: { dot: false, label: '', counts: {} },
     last_look: device.last_look === 'unwritable' || device.last_look === undefined ? null : device.last_look,

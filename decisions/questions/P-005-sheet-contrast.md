@@ -4,7 +4,7 @@ Recorded: the owner's own answer, given in the Chief of Staff's session by the q
 Recorded by: the Chief of Staff (session_01QBwHGLFjVFY4zZy6vCTMw2)
 Milestone: M7
 
-Question, as put: "The see-through sheets fail the 4.5:1 rule over dark ground: solid sheets, or darker small words?" (card: questions/P-005-sheet-contrast.md, filed in commit 36be524e)
+Question, as put: "The see-through sheets fail the 4.5:1 rule over dark ground: solid sheets, or darker small words?" (card: questions/P-005-sheet-contrast.md, filed in #551)
 
 Options, as put:
   1. "Solid sheets (Recommended)": every word passes over any ground; the sheet no longer shows what is behind it.

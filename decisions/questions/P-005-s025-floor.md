@@ -11,7 +11,7 @@ Options, as put:
   2. "Allow refusals": "Either order stays allowed. On a new device's first open, Needs you and the runs at work may stop updating for up to about 40 minutes until GitHub's hourly reset."
   3. "Stop S-025": "Nothing changes. Piece 10 and every piece after it wait."
 
-How it was answered: put to the owner in the Chief of Staff's session on 2026-12-18 by the session's question tool, after the card was filed on the records branch (questions/P-005-s025-floor.md, commit 4a6d8574).
+How it was answered: put to the owner in the Chief of Staff's session on 2026-12-18 by the session's question tool, after the card was filed on the records branch (questions/P-005-s025-floor.md, merged to main in #551).
 
 ## The owner's words, verbatim
 "Desk's reads first (Recommended)"

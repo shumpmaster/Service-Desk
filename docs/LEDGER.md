@@ -1159,3 +1159,17 @@ licenses_next: the Orchestrator's merge of build/builder/S-020-due into item/P-0
 decided_by: owner ("Ledger entry (Recommended)", 2026-12-12, asked in session session_01QBwHGLFjVFY4zZy6vCTMw2; recorded in decisions/questions/P-005-s023-scope.md)
 proposed_by: orchestrator (session_01QBwHGLFjVFY4zZy6vCTMw2)
 reversibility: reversible
+
+## L-0089 — S-025 frozen: a project's page reads what it draws, every record file dated, branches placed without a cap, its reads kept on the device
+date: 2026-12-18
+type: ruling
+supersedes: []
+spec: S-025
+scope: P-005
+expires: never
+asked: S-025 (extending S-020, and S-023 where its reads are concerned, for M7, after piece 10 failed its third build review: record files dated by their path history on main, branches placed by main's whole commit list, the page's reads kept in IndexedDB and brought up to date by one compare, reads pinned to the head the page was first shown at, only the rows in view drawn) failed plan review at rounds 1 to 4; by the owner's answers "Add it, review once more (Recommended)" and "Add it, freeze, check at locking (Recommended)", draft 5 added the last clause, and a round limited to draft 5's changes passed for the freeze gate (reviews/S-025/plan.md). Approve its six named points and eleven readings of S-020 and S-023, and freeze it?
+decision: S-025 is frozen at draft 5 (frozen_at: 2026-12-18; the Definer's 3f3dd6a0, after 9c5205a7 gave two Facts bullets their evidence), changing no criterion. The owner accepts its six points (a first open of about 40 minutes on a new device, growing past an hour in one and a half to two weeks of work; open sessions not placed in a project not shown at work; a plan's first phase named in the pill before any event; two "Checking" drawings removed; Build waiting on experiment P-005-E3; a kept adding commit winning after a push) and the eleven readings in its "How S-020:553 reads". The Check author must show both push cases hold for any order of the desk's and the page's calls before locking, or stop.
+licenses_next: the Check author's locked checks under tests/acceptance/S-025/, with a Critic's check; experiment P-005-E3 before Build; then the Builder's last round of piece 10
+decided_by: owner ("Approve and freeze (Recommended)", 2026-12-18, asked in session session_01QBwHGLFjVFY4zZy6vCTMw2; recorded in decisions/questions/P-005-s025-freeze.md)
+proposed_by: orchestrator (session_01QBwHGLFjVFY4zZy6vCTMw2)
+reversibility: reversible

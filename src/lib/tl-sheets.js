@@ -23,6 +23,8 @@
 
 import { addressOf, place, repoName } from './tl-address.js';
 import { clockWords, TZ } from './tl-home.js';
+import { snapshotOk } from './sessionevents.js';
+import { parsePulls, parseWorkflowRuns } from './records.js';
 
 export const NR = 'not recorded';
 const n = (tag, attrs, ...children) => ({ tag, attrs: attrs || {}, children: children.flat(Infinity).filter((c) => c != null && c !== false && c !== '') });
@@ -37,8 +39,33 @@ const ICONS = {
   back: 'M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z',
   doc: 'M216.49,79.52l-56-56A12,12,0,0,0,152,20H56A20,20,0,0,0,36,40V216a20,20,0,0,0,20,20H200a20,20,0,0,0,20-20V88A12,12,0,0,0,216.49,79.52ZM160,57l23,23H160ZM60,212V44h76V92a12,12,0,0,0,12,12h48V212Z',
   ext: 'M228,104a12,12,0,0,1-24,0V69l-59.51,59.51a12,12,0,0,1-17-17L187,52H152a12,12,0,0,1,0-24h64a12,12,0,0,1,12,12Zm-44,24a12,12,0,0,0-12,12v64H52V84h64a12,12,0,0,0,0-24H48A20,20,0,0,0,28,80V208a20,20,0,0,0,20,20H176a20,20,0,0,0,20-20V140A12,12,0,0,0,184,128Z',
+  session: 'M128,20A108,108,0,1,0,236,128,108.12,108.12,0,0,0,128,20Zm0,192a84,84,0,1,1,84-84A84.09,84.09,0,0,1,128,212Zm40-84a12,12,0,0,1-12,12H128a12,12,0,0,1-12-12V80a12,12,0,0,1,24,0v36h16A12,12,0,0,1,168,128Z',
 };
 const icon = (name, cls = 'i') => n('svg', { class: cls, 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 256 256', fill: 'currentColor' }, n('path', { d: ICONS[name] }));
+// The kinds' own marks, as v56 draws them on a sheet's top line (timeline-v56-craft.html:3636-3648: 16 by 16, stroked).
+const K16 = {
+  commit: [['circle', { cx: 8, cy: 8, r: 2.8 }], ['path', { d: 'M1 8h4.2M10.8 8H15' }]],
+  pr: [['circle', { cx: 4, cy: 3.5, r: 1.6 }], ['circle', { cx: 4, cy: 12.5, r: 1.6 }], ['circle', { cx: 12, cy: 12.5, r: 1.6 }], ['path', { d: 'M4 5.1v5.8M12 10.9V6a2 2 0 0 0-2-2H7.5M9 2.5L7.5 4 9 5.5' }]],
+  check: [['path', { d: 'M5 3.2v9.6L12.8 8z' }]],
+  review: [['path', { d: 'M1.2 8S3.8 3.5 8 3.5 14.8 8 14.8 8 12.2 12.5 8 12.5 1.2 8 1.2 8z' }], ['circle', { cx: 8, cy: 8, r: 2 }]],
+  merge: [['circle', { cx: 4, cy: 3, r: 1.6 }], ['circle', { cx: 4, cy: 13, r: 1.6 }], ['circle', { cx: 12, cy: 9, r: 1.6 }], ['path', { d: 'M4 4.6v6.8M4.6 4.4c1 3 4 4.6 5.8 4.6' }]],
+  deploy: [['path', { d: 'M8 10.5V2M4.8 5.2L8 2l3.2 3.2M2.5 10v3.5h11V10' }]],
+  gate: [['path', { d: 'M3.5 14.5V2M3.5 2.5h8.5l-2 3 2 3H3.5' }]],
+  decision: [['path', { d: 'M2 3h12v8H7l-3 2.5V11H2z' }], ['path', { d: 'M5.5 7l1.8 1.6L10.5 5.5' }]],
+  research: [['circle', { cx: 7, cy: 7, r: 4.2 }], ['path', { d: 'M10.2 10.2L14 14' }]],
+  stop: [['path', { d: 'M5.5 1.8h5l3.7 3.7v5l-3.7 3.7h-5l-3.7-3.7v-5z' }], ['path', { d: 'M5.5 8h5' }]],
+  branch: [['circle', { cx: 4, cy: 3, r: 1.6 }], ['circle', { cx: 4, cy: 13, r: 1.6 }], ['circle', { cx: 12, cy: 5, r: 1.6 }], ['path', { d: 'M4 4.6v6.8M12 6.6c0 3-8 2-8 4.8' }]],
+};
+const KIND_ICON = { commit: 'commit', merge: 'merge', 'pull request': 'pr', check: 'check', deploy: 'deploy', review: 'review', gate: 'gate',
+  question: 'decision', answer: 'decision', decision: 'decision', ruling: 'decision', research: 'research', stop: 'stop', card: 'stop',
+  hold: 'check', 'missing card': 'doc', 'session start': 'session', handover: 'session' };
+/** A kind's mark for a sheet's top line (KindSheet: "the kind's icon and word"); a J4 `name` where the step has one. */
+export function kindIcon(kind, name = null) {
+  const key = name === 'Readiness card' ? 'gate' : kind === 'merge' && name ? 'branch' : KIND_ICON[kind] || 'doc';
+  if (!K16[key]) return icon(key, 'ki');
+  return n('svg', { class: 'ki', 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' },
+    K16[key].map(([t, a]) => n(t, Object.fromEntries(Object.entries(a).map(([k, v]) => [k, String(v)])))));
+}
 
 export const SHEET_WORDS = {
   close: 'Close',
@@ -50,8 +77,9 @@ export const SHEET_WORDS = {
   cantUndo: 'Can’t be undone',
   recommended: 'Recommended',
   checks: 'Automatic checks',
+  checksNotRead: 'Its checks are not read yet.',
   notRead: 'The desk has not read this file, so it is not shown here. It is one tap away on GitHub.',
-  noOpening: 'This record opens with no plain paragraph; its first lines are shown first.',
+  noOpening: 'This record opens with no plain paragraph, so its summary is shown first.',
   noLongerKept: 'no longer kept',
   wordsKind: 'Words and who does the work',
   wordsTitle: 'What the words mean',
@@ -60,12 +88,40 @@ export const SHEET_WORDS = {
 // ---------- the key: the desk's one word for each kind, and the line on what each kind is ----------
 // The kinds the list draws (J1's `kind`), each with the key's word (PlainTitle; the card map's glossary words: a spec
 // review, never a plan review).
-export const KIND_WORDS = { commit: 'Commit', merge: 'Merge', 'pull request': 'Pull request', check: 'Check run', deploy: 'Deploy',
+export const KIND_WORDS = { commit: 'Commit', merge: 'Merge', 'pull request': 'Pull request', check: 'Check', deploy: 'Deploy',
   'session start': 'Session starts', handover: 'Handover', question: 'Question', answer: 'Answer', gate: 'Gate',
   stop: 'Stop card', decision: 'Decision', review: 'Spec review', research: 'Research', ruling: 'Your ruling', other: 'Record' };
 // The three kinds S-019 adds, in the desk's own words (src/lib/waiting.js:9-11; AC57, "The three kinds S-019 adds").
 export const KIND_LINES = { hold: 'A held loop', merge: 'A merge to do by hand', 'missing card': 'A card that went missing' };
 const THREE = Object.keys(KIND_LINES);
+// The one line on what each kind is, at the top of its sheet (KindSheet v44, "a line on what each kind is at the top").
+// v56's own words where it draws them (the sheets' .pw-what, :8807-8821, :9380-9401, :9571, :10297-10321); for the kinds
+// it draws none for, the Words sheet's words for the thing (GLOSSARY, below), or for an event of the list one plain line.
+export const KIND_WHAT = {
+  gate: 'A gate is your decision whether a project moves into its next phase.',
+  'Stop card': 'What a stop card is: after three failed rounds of a check, work stops and asks you what to do.',
+  'Readiness card': 'What a readiness card is: a brief failed its readiness check, so work waits for you to send it back or stop.',
+  'Failure card': 'What a failure card is: the work could not go on, so it waits for you to say what happens next.',
+  question: 'A question: the AI team needs your call before it goes on. Each question has its own answer.',
+  deploy: 'A deploy puts a new version live. The desk’s deploys wait for your approval.',
+  'pull request': 'A pull request is a set of changes waiting to be merged into a project.',
+  handover: 'An AI session works until its conversation is full or its work is handed on. Starting the next one is yours.',
+  'session start': 'Each AI session is named after what it set out to do, with the day it began.',
+  stop: 'What a stop card is: after three failed rounds of a check, work stops and asks you what to do.',
+  check: 'What runs on the builder’s work and on a pull request: the form, the rules, the build and the tests.',
+  review: 'One check of the spec by the reviewer. Each try is a round.',
+  research: 'A research question answered in a memo, with its sources.',
+  merge: 'A branch joined the main line: its work is now part of the project.',
+  commit: 'A change saved to the project’s files.',
+  decision: 'Your answer to a card, as recorded: what you chose and what it changed.',
+  answer: 'Your answer to a question, as recorded.',
+  ruling: 'Your ruling on a question, as recorded.',
+  other: 'A record the AI team keeps in the project.',
+  hold: 'A held loop: a loop that stopped and waits for you before it goes on.',
+  'missing card': 'A card that went missing: the status says a card waits on you, but its file is not there.',
+};
+/** The line on what a thing is, by its J4 `name` first (a stop card, a readiness card), then its kind. */
+export const kindWhat = (kind, name = null) => (name && KIND_WHAT[name]) || KIND_WHAT[kind] || (kind === 'merge' && name ? 'A merge to do by hand: the item is done, but the gate cannot merge it.' : KIND_WHAT.other);
 
 /** The key's word for an event's kind (its own `kind_name` first). */
 export function kindWord(e) {
@@ -114,7 +170,7 @@ export function fileWords(path) {
   if (/^queue\//.test(p)) return 'Card';
   if (/^decisions\/questions\//.test(p)) return 'Your ruling';
   if (/^decisions\/.*-notes\.md$/.test(p)) return 'The Chief of Staff’s notes';
-  if (/^decisions\//.test(p)) return 'Your answer';
+  if (/^decisions\//.test(p)) return 'Decision';
   if (/^questions\//.test(p)) return 'Question';
   if (/^research\//.test(p)) return 'Research memo';
   if (/^triage\//.test(p)) return 'Triage’s return';
@@ -198,16 +254,35 @@ export function sessionTagOf(s, tz = TZ) {
   const who = sessionNameOf(s) !== NR ? s.name : str(s.role) && s.role !== NR ? s.role : 'An AI session';
   return day ? `${who} · ${day}` : who;
 }
-/** What a session took, as its records hold it: its context share; tokens only where recorded (J16). */
+/**
+ * What a session took, as its records hold it (J16): its context share and its tokens, each only where recorded, the
+ * tokens even where the share is not; its helpers' reported tokens beside them. "not recorded" where neither is.
+ */
 export function tookOf(s) {
   if (!s) return NR;
   const parts = [];
   const c = pct(s.context_share);
   if (c) parts.push(`context ${c}`);
   if (typeof s.tokens === 'number') parts.push(`${s.tokens.toLocaleString('en-US')} tokens`);
+  if (!parts.length) return NR;
   const helpers = list(s.helpers).filter((h) => h && h.reported && typeof h.reported.tokens === 'number');
   if (helpers.length) parts.push(`${helpers.length} helper${helpers.length === 1 ? '' : 's'}, ${helpers.reduce((a, h) => a + h.reported.tokens, 0).toLocaleString('en-US')} tokens`);
-  return c ? parts.join(' · ') : NR;
+  return parts.join(' · ');
+}
+/** How long a session ran, from its start line's time to its end line's; null while it is at work or a time is missing. */
+export function spanOf(s) {
+  const a = s ? Date.parse(s.started_at) : NaN;
+  const b = s && s.ended_at ? Date.parse(s.ended_at) : NaN;
+  if (!Number.isFinite(a) || !Number.isFinite(b) || b < a) return null;
+  const min = Math.round((b - a) / 60000);
+  return min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')} min`;
+}
+/** SessionItem's "It took": the time it ran, then what tookOf gives where recorded; "not recorded" where neither is. */
+export function itTookOf(s) {
+  if (!s) return NR;
+  const t = tookOf(s);
+  const span = spanOf(s);
+  return [span, t !== NR ? t : null].filter(Boolean).join(' · ') || NR;
 }
 const flagOf = (s) => (s && s.handover_needed && typeof s.handover_needed === 'object' && str(s.handover_needed.reason) ? s.handover_needed.reason : null);
 const projectsWords = (s) => {
@@ -233,9 +308,17 @@ export function sessionPlaces(s, tz = TZ) {
 }
 
 // ---------- the reader (RecordReader) ----------
+// The plain headings records open with (AGENTS.md §4, "Plain English first"): "What this means for you" and "for the
+// owner", "What it means for …", "In plain words", a gate case's "1. The ask", "Plain summary for the owner" and the like.
+const OPENING = /^(?:\d+\.\s+)?(?:What (?:this|it) means\b|In plain (?:words|English)\b|Plain (?:English|summary)\b|Summary for the owner\b|For the owner\b|The ask\b)/i;
+// A record's preamble line on who wrote it ("*Written by the Chief of Staff (session_…). Follows part 20 …*").
+const WRITTEN = /^Written by\b/;
+
 /**
- * A record file read into the reader's parts: { title, opening, openingIsSummary, sections: [{ heading, lines }] }.
- * Its first `# ` heading is its title; its "What this means for you" or first paragraph its opening; each `## ` a section.
+ * A record file read into the reader's parts: { title, opening, openingIsSummary, preamble, writer, sections }.
+ * Its first `# ` heading is its title; its first plain heading's paragraph (OPENING) the opening, else its summary (the
+ * lines before its first section, else its first line) with `openingIsSummary`; a "Written by …" preamble is never the
+ * opening: it is `preamble`, and `writer` the words it names; each `## ` a section.
  */
 export function readRecord(text) {
   const lines = String(text).replace(/\r\n?/g, '\n').split('\n');
@@ -253,27 +336,33 @@ export function readRecord(text) {
     if (l.trim()) cur.lines.push(l.replace(/^\s*[-*]\s+/, '').replace(/\*\*/g, '').replace(/^\*(.*)\*$/, '$1').trim());
   }
   if (cur.heading != null || cur.lines.length) sections.push(cur);
-  // the opening paragraph: "What this means for you" (AGENTS.md §4) or "In plain words", else the lines before the first section
-  const i = sections.findIndex((x) => x.heading && /^(What this means for you|In plain words|The ask)\b/i.test(x.heading));
+  // the preamble: the lines before the first section, where they open "Written by …"
+  let preamble = null;
+  if (sections.length && sections[0].heading == null && sections[0].lines.length && WRITTEN.test(sections[0].lines[0])) preamble = sections.shift().lines;
+  const writer = preamble ? ((/^Written by (.+?)(?:\s*\(|[.;,]|$)/.exec(preamble[0]) || [])[1] || null) : null;
+  const i = sections.findIndex((x) => x.heading && OPENING.test(x.heading) && x.lines.length);
   let opening = null;
   let openingIsSummary = false;
-  if (i >= 0 && sections[i].lines.length) { opening = sections[i].lines.join(' '); sections.splice(i, 1); }
+  if (i >= 0) { opening = sections[i].lines.join(' '); sections.splice(i, 1); }
   else if (sections.length && sections[0].heading == null && sections[0].lines.length) { opening = sections[0].lines.join(' '); sections.shift(); }
   else {
-    const first = sections.find((x) => x.lines.length);
+    // no plain paragraph: its summary first (the preamble, else its first line), and a grey line says so
+    const first = preamble ? { lines: [preamble.join(' ')] } : sections.find((x) => x.lines.length);
     if (first) { opening = first.lines[0]; openingIsSummary = true; }
+    if (preamble) preamble = null;
   }
-  return { title, opening, openingIsSummary, sections };
+  return { title, opening, openingIsSummary, preamble, writer, sections };
 }
 
 /**
  * RecordReader on a file: `text` the file as the desk read it (null: not read, a short reader), `version` the version
- * read, `back` { href, label } where it came from. Returns the reader's node.
+ * read, `back` { href, label } what opened it, `by` { writer, at } the event that recorded it, where the desk read one
+ * (its writer's words and its time), `now` and `tz` for that time's words. Returns the reader's node.
  */
-export function readerNode({ project, path, text, version = null, back }) {
+export function readerNode({ project, path, text, version = null, back, by = null, now = null, tz = TZ, handover = null }) {
   const ghUrl = `https://github.com/${project}/blob/${version || 'main'}/${String(path).split('/').map(enc).join('/')}`;
   const kind = fileWords(path);
-  // ‹ back names where it came from; Escape does the same (the page's Escape closes `.tl-sheet .tl-sheet-close`)
+  // ‹ back names what opened it and returns there; Escape does the same (the page's Escape follows `.tl-sheet .tl-sheet-close`)
   const head = [n('a', { class: 'tl-sheet-close tl-rd-back', href: back.href, 'data-k': 'tl-reader-back' }, icon('back'), back.label)];
   if (typeof text !== 'string') {
     return n('article', { class: 'tl-sheet tl-reader', role: 'dialog', 'aria-label': kind, 'data-k': 'tl-reader', 'data-path': path }, head,
@@ -283,12 +372,19 @@ export function readerNode({ project, path, text, version = null, back }) {
       n('p', { class: 'ft' }, n('a', { class: 'tl-ink', href: ghUrl, target: '_blank', rel: 'noopener' }, icon('ext'), SHEET_WORDS.openGitHub)));
   }
   const r = readRecord(text);
+  // the top line: the file, who wrote it and when (RecordReader), each as its records hold it
+  const t = by && by.at ? Date.parse(by.at) : NaN;
+  const who = by && str(by.writer) && by.writer !== NR ? by.writer : r.writer ? r.writer : null;
+  const top = [code(path), version ? [' · ', code(version.slice(0, 7))] : null,
+    ` · ${who ? `Written by ${who}` : `Who wrote it: ${NR}`}`, Number.isFinite(t) ? `, ${clockWords(t, now, tz)}` : ''];
   return n('article', { class: 'tl-sheet tl-reader', role: 'dialog', 'aria-label': r.title || kind, 'data-k': 'tl-reader', 'data-path': path }, head,
     n('p', { class: 'kd' }, icon('doc', 'dm'), kind),
     n('h2', {}, r.title || repoName(path)),
-    n('p', { class: 'fl' }, code(path), version ? [' · ', code(version.slice(0, 7))] : null),
+    n('p', { class: 'fl', 'data-k': 'tl-reader-top' }, top),
     r.opening ? n('p', { class: 'op' }, r.opening) : null,
     r.openingIsSummary ? n('p', { class: 'nt' }, SHEET_WORDS.noOpening) : null,
+    r.preamble ? n('p', { class: 'nt pre' }, r.preamble.join(' ')) : null,
+    handover ? handoverReaderParts(path, text, handover.session, handover.item) : null,
     r.sections.map((s) => n('section', { class: 'sc' }, s.heading ? n('h3', {}, s.heading) : null, s.lines.map((l) => n('p', {}, l)))),
     n('p', { class: 'ft' }, n('a', { class: 'tl-ink', href: ghUrl, target: '_blank', rel: 'noopener', 'data-k': 'tl-reader-github' }, icon('ext'), SHEET_WORDS.openGitHub)));
 }
@@ -302,10 +398,11 @@ function sheetFrame(label, closeHref, body, k) {
 }
 
 /** Records (RecordReader's rows): one row per record, plain title first and file in grey, a chevron. */
-function recordRows(rows, label = SHEET_WORDS.records) {
+function recordRows(rows, label = SHEET_WORDS.records, from = null) {
   if (!rows.length) return null;
+  // `data-from` names the sheet a row opens the reader from, for the reader's ‹ back (RecordReader)
   return [n('h3', {}, label), n('ul', { class: 'tl-recs', 'data-k': 'tl-records' }, rows.map((r) => n('li', {},
-    n('a', { href: r.opens, ...(/^https?:/.test(r.opens) ? { target: '_blank', rel: 'noopener' } : {}), 'data-record': r.file },
+    n('a', { href: r.opens, ...(/^https?:/.test(r.opens) ? { target: '_blank', rel: 'noopener' } : { 'data-from': from }), 'data-record': r.file },
       n('span', { class: 't' }, r.title), n('span', { class: 'f' }, code(r.file), r.note ? ` · ${r.note}` : null), icon('chev', 'cv')))))];
 }
 
@@ -332,7 +429,7 @@ export function eventSheet(e, ctx) {
       n('p', { class: 'bb' }, link.tag === 'Claude'
         ? [n('b', {}, s ? (sessionNameOf(s) !== NR ? s.name : sessionTagOf(s, tz)) : 'The session behind it'), ' ', code(link.session),
           s && str(s.doing) && s.doing !== NR ? n('span', { class: 'sl' }, n('b', {}, 'Set out to:'), ' ', s.doing) : null,
-          n('span', { class: 'sl' }, `It took: ${bubble}`)]
+          n('span', { class: 'sl' }, `It took: ${s ? itTookOf(s) : NR}`)]
         : [`The session that started it: ${NR}.`, link.tag === 'Run' ? ' A run on GitHub is a log, not a conversation.' : '']),
       n('span', { class: 'acts' },
         link.tag === 'Claude' ? n('a', { class: 'tl-ink', href: link.href, target: '_blank', rel: 'noopener' }, SHEET_WORDS.openClaude) : null,
@@ -349,22 +446,35 @@ export function eventSheet(e, ctx) {
       n('li', { class: st === 'failed' ? 'bad' : st === 'passed' || st === 'done' ? 'ok' : 'wait' }, n('i', { class: 'd', 'aria-hidden': 'true' }),
         n('span', { class: 't' }, n('b', {}, name), ' ', n('span', { class: 'w' }, e.state_word || NR)), code(id ? `run ${id}` : null))));
   }
-  // a pull request's branch, as GitHub gives it (T16)
+  // a pull request's branch, as GitHub gives it (T16), and its checks (CheckList, v48): each run the page has already
+  // read on its head commit, named; none read yet, said so. Nothing is read for them.
   const pr = pullOf(e);
   if (e.kind === 'pull request' || (pr && e.kind === 'merge')) {
     const head = pr && typeof ctx.pullHead === 'function' ? ctx.pullHead(Number(pr[1])) : null;
     places['pull branch'] = str(head) || NR;
     parts.push(n('p', { class: 'by' }, 'Its branch: ', head ? code(head) : NR));
+    if (e.kind === 'pull request') {
+      const runs = pr && typeof ctx.pullChecks === 'function' ? ctx.pullChecks(Number(pr[1])) : null;
+      parts.push(n('h3', {}, SHEET_WORDS.checks));
+      if (!Array.isArray(runs) || !runs.length) parts.push(n('p', { class: 'by', 'data-k': 'tl-checklist' }, SHEET_WORDS.checksNotRead));
+      else {
+        parts.push(n('ul', { class: 'tl-checks', 'data-k': 'tl-checklist' }, runs.map((r) => n('li', { class: r.tone }, n('i', { class: 'd', 'aria-hidden': 'true' }),
+          n('span', { class: 't' }, n('b', {}, r.name), ' ', n('span', { class: 'w' }, r.word)), code(r.id != null ? `run ${r.id}` : null)))));
+        for (const r of runs) places[`checklist ${r.name}`] = `${r.name} ${r.word}`;
+      }
+    }
   }
   const t = Date.parse(e.occurred_at !== NR ? e.occurred_at : e.recorded_at);
   const node = sheetFrame(`${kindWord(e)}: ${titleOf(e)}`, ctx.closeHref, [
-    n('p', { class: 'kd' }, kindWord(e)),
+    // KindSheet's top: the kind's icon and word, then the one line on what the kind is
+    n('p', { class: 'kd' }, kindIcon(e.kind), kindWord(e)),
+    n('p', { class: 'kl' }, kindWhat(e.kind)),
     n('h2', {}, titleOf(e), e.number ? [' ', code(e.number)] : null),
     n('p', { class: 'by' }, [e.state_word || NR, Number.isFinite(t) ? clockWords(t, ctx.now, tz) : null].filter(Boolean).join(' · ')),
     e.outcome && e.outcome !== NR ? n('p', { class: 'oc' }, e.outcome) : null,
     parts,
-    recordRows(links, SHEET_WORDS.links),
-    recordRows(records),
+    recordRows(links, SHEET_WORDS.links, kindWord(e)),
+    recordRows(records, SHEET_WORDS.records, kindWord(e)),
   ], 'tl-event-sheet');
   return { node, records, tag: link.tag, session: link.session, places };
 }
@@ -381,57 +491,106 @@ export function firstUnder(text, heading) {
 }
 const OUTLOOKS = ['On plan', 'Plan adjusted', 'Rethinking', 'Ended', 'Can’t say yet', "Can't say yet"];
 const MARKS = ['Late', 'Process fault', 'Steps waived'];
+const ITEM = /^[PQE]-\d{3,}$/;
 
-/** The session's end-line snapshot as J16 gives it (batch 1, S3): { outlook, marks, idea, … } or null. */
-function snapshotOf(s) {
-  const sn = s && Array.isArray(s.snapshot) ? s.snapshot[0] : s && s.snapshot && typeof s.snapshot === 'object' ? s.snapshot : null;
-  if (!sn || !OUTLOOKS.includes(sn.outlook)) return null;
-  return sn;
+/**
+ * The end line's snapshot entry for a piece of work (batch 1, S3), as J16 hands it on (`snapshot`, in its fixed form or
+ * "not recorded"): the entry for `item` where one names it, else the session's one entry. { outlook, marks, idea, … } or null.
+ */
+export function snapshotOf(s, item = null) {
+  const all = s && Array.isArray(s.snapshot) ? s.snapshot.filter((x) => x && OUTLOOKS.includes(x.outlook)) : [];
+  if (!all.length) return null;
+  return (item && all.find((x) => x.project === item)) || (all.length === 1 ? all[0] : null);
+}
+
+/**
+ * The session a handover belongs to and the handover it wrote: the session that wrote the file (its line 3, J16), else
+ * the session that started from it; the card opens the handover that session wrote (its end line's, J16 `handover`),
+ * not the one it started from. { session, path, from }.
+ */
+export function handoverOf(e, sessions) {
+  const ref = refOf(e.project, e.source);
+  const path = ref ? ref.path : null;
+  const sid = e.session && e.session !== NR && str(e.session.id) ? e.session.id : null;
+  const all = list(sessions).filter(Boolean);
+  const s = (sid && all.find((x) => x.session === sid)) || (path && all.find((x) => x.handover === path)) || (path && all.find((x) => x.started_from === path)) || null;
+  const wrote = s && str(s.handover) ? s.handover : path;
+  return { session: s, path: wrote, from: wrote !== path ? path : null };
 }
 
 /** The handover card: `ctx` as eventSheet's, plus `files` (the record files the desk has read). */
 export function handoverCard(e, ctx) {
   const tz = ctx.tz || TZ;
-  const ref = refOf(e.project, e.source);
-  const path = ref ? ref.path : null;
+  const { session: s, path } = handoverOf(e, ctx.sessions);
   const text = path && ctx.files ? ctx.files[path] : null;
-  const sid = e.session && e.session !== NR ? e.session.id : null;
-  const s = sid ? list(ctx.sessions).find((x) => x && x.session === sid) : null;
-  const sn = snapshotOf(s);
+  const sid = s ? s.session : e.session && e.session !== NR ? e.session.id : null;
+  const item = ITEM.test(String(e.piece)) ? e.piece : s && Array.isArray(s.projects) && s.projects.length === 1 ? s.projects[0].project : null;
+  const sn = snapshotOf(s, item);
   const places = {};
   for (const [k, h] of HEADS) places[k] = firstUnder(text, h) || NR;
   places.outlook = sn ? sn.outlook : NR;
-  places.marks = sn && Array.isArray(sn.marks) && sn.marks.every((x) => MARKS.includes(x)) ? (sn.marks.length ? sn.marks.join(', ') : NR) : NR;
+  places.marks = sn ? (sn.marks.length ? sn.marks.join(', ') : '') : NR;
   places['outlook mark'] = sn ? sn.outlook : null;
-  places['it took'] = s ? tookOf(s) : NR;
+  places['it took'] = s ? itTookOf(s) : NR;
   places['read the handover'] = path ? readerAddress(e.project, path) : NR;
   const part = (/-(\d+)\.md$/.exec(String(path)) || [])[1] || null;
+  const title = (typeof text === 'string' && readRecord(text).title) || titleOf(e);
   const decoded = sn ? [['The idea', sn.idea], ['Established', sn.established], ['Left open', sn.left_open], ['Next', sn.next], ['Heading', sn.heading]]
     .filter(([, v]) => str(v)).map(([k, v]) => n('p', { class: 'ln' }, n('b', {}, `${k}:`), ' ', v)) : [];
   const t = Date.parse(e.occurred_at !== NR ? e.occurred_at : e.recorded_at);
-  const node = sheetFrame(`Handover: ${titleOf(e)}`, ctx.closeHref, [
-    n('p', { class: 'kd' }, `Handover${Number.isFinite(t) ? ` · ${clockWords(t, ctx.now, tz)}` : ''}${s ? ` · ${sessionNameOf(s) !== NR ? s.name : sessionTagOf(s, tz)}` : ''}`),
+  const rows = recordsOf(e);
+  if (path && !rows.some((r) => r.path === path)) rows.unshift({ title: title || fileWords(path), file: path, opens: readerAddress(e.project, path), note: null, version: null, path });
+  const node = sheetFrame(`Handover: ${title}`, ctx.closeHref, [
+    n('p', { class: 'kd' }, kindIcon('handover'), `Handover${part ? ` · part ${part}` : ''}${Number.isFinite(t) ? ` · ${clockWords(t, ctx.now, tz)}` : ''}${s ? ` · ${sessionNameOf(s) !== NR ? s.name : sessionTagOf(s, tz)}` : ''}`),
+    n('p', { class: 'kl' }, kindWhat('handover')),
     n('div', { class: 'tl-ho', 'data-k': 'tl-handover' },
-      sn ? n('p', { class: 'om' }, n('span', { class: 'tl-om' }, sn.outlook), list(sn.marks).filter((x) => MARKS.includes(x)).map((x) => n('span', { class: `tl-omk${x === 'Process fault' ? ' bad' : x === 'Late' ? ' wait' : ''}` }, x))) : null,
-      n('h2', {}, titleOf(e), part ? [' ', code(`part ${part}`)] : null),
+      sn ? n('p', { class: 'om' }, n('span', { class: 'tl-om' }, sn.outlook), sn.marks.filter((x) => MARKS.includes(x)).map((x) => n('span', { class: `tl-omk${x === 'Process fault' ? ' bad' : x === 'Late' ? ' wait' : ''}` }, x))) : null,
+      n('h2', {}, title, part ? [' ', code(`part ${part}`)] : null),
       decoded,
       HEADS.map(([k, h]) => n('p', { class: 'ln' }, n('b', {}, `${h}:`), ' ', places[k])),
       n('p', { class: 'ln' }, n('b', {}, 'It took:'), ' ', places['it took']),
       n('p', { class: 'acts' },
-        path ? n('a', { class: 'tl-ink', href: places['read the handover'], 'data-k': 'tl-read-handover' }, SHEET_WORDS.readHandover) : null,
+        path ? n('a', { class: 'tl-ink', href: places['read the handover'], 'data-k': 'tl-read-handover', 'data-from': 'Handover' }, SHEET_WORDS.readHandover) : null,
         sid ? n('a', { class: 'tl-textbtn', href: claudeUrl(sid), target: '_blank', rel: 'noopener' }, SHEET_WORDS.openClaude) : null)),
-    recordRows(recordsOf(e)),
+    recordRows(rows, SHEET_WORDS.records, 'Handover'),
   ], 'tl-handover-sheet');
   return { node, places };
 }
 
+/**
+ * A handover in the reader, decoded in the card map's parts (RecordReader v54): "Handover · part n", its title, its
+ * file, who wrote it (the session's plain name), what it means, then the idea, what got done, what you ruled, still
+ * open, what the next session starts with, heading, outlook, what it took; Open the session in Claude.
+ */
+function handoverReaderParts(path, text, s, item) {
+  const sn = snapshotOf(s, item);
+  const rows = [['The idea', sn ? sn.idea : NR], ...HEADS.map(([, h]) => [h, firstUnder(text, h) || NR]), ['Heading', sn ? sn.heading : NR],
+    ['Outlook', sn ? [sn.outlook, ...sn.marks].join(', ') : NR], ['What it took', s ? itTookOf(s) : NR]];
+  return n('section', { class: 'sc tl-ho-rd', 'data-k': 'tl-reader-handover' }, rows.map(([k, v]) => n('p', { class: 'ln' }, n('b', {}, `${k}:`), ' ', v)),
+    s ? n('p', { class: 'acts' }, n('a', { class: 'tl-textbtn', href: claudeUrl(s.session), target: '_blank', rel: 'noopener' }, SHEET_WORDS.openClaude)) : null);
+}
+
 // ---------- a waiting step's card (DecodedCard; AC57) ----------
-/** The record a J4 entry waits on (its card file, question, or status file), or null. */
-export function recordPathOf(entry) {
+/** The gate case a gate's card names ("the case: `docs/gates/<item>/<phase>-gate-<n>-case.md`"), or null. */
+export function gateCaseOf(text) {
+  const m = /the case:\s*`(docs\/gates\/[^`]+-case\.md)`/.exec(String(text || ''));
+  return m ? m[1] : null;
+}
+
+/**
+ * The record a J4 entry waits on (its card file, question, status file, or for a handover its session's lines), or null.
+ * `files` (the record files read) finds a handover's session lines wherever its role keeps them.
+ */
+export function recordPathOf(entry, files = null) {
   const id = String(entry && entry.id);
   if (entry.kind === 'question') return `questions/${id.replace(/^question:/, '')}.md`;
   if (entry.kind === 'missing card') return `status/${id.replace(/^status:/, '')}.toml`;
   if (['card', 'gate', 'hold', 'merge'].includes(entry.kind)) return `queue/${id}.md`;
+  if (entry.kind === 'handover') {
+    const sid = id.replace(/^handover:/, '');
+    const found = files ? Object.keys(files).find((k) => k.startsWith('sessions/') && k.endsWith(`/${sid}.jsonl`)) : null;
+    return found || `sessions/chief-of-staff/${sid}.jsonl`;
+  }
   return null;
 }
 
@@ -448,8 +607,41 @@ export function plainWordsOf(text) {
   return out;
 }
 
-/** Each choice the record offers: { key, label, brings, asks, cost, cant_be_undone, recommended } (a card's `## 4. Options`, a question's OPTIONS:). */
-export function choicesOf(text) {
+/** A handover's end-line snapshot from its session's lines (batch 1, S3), in the form J16 reads, as plain-words parts. */
+function handoverWordsOf(entry, text, item = null) {
+  const sid = String(entry.id).replace(/^handover:/, '');
+  const ends = String(text || '').split('\n').map((l) => { try { return JSON.parse(l); } catch { return null; } })
+    .filter((o) => o && o.event === 'end' && o.session === sid);
+  const end = ends[ends.length - 1];
+  if (!end || !snapshotOk(end.snapshot)) return null;
+  const sn = snapshotOf({ snapshot: end.snapshot }, item);
+  if (!sn) return null;
+  return { 'The idea': sn.idea, Established: sn.established, 'Left open': sn.left_open, Next: sn.next, Heading: sn.heading, Outlook: [sn.outlook, ...sn.marks].join(', ') };
+}
+
+// v56's plain words for a choice, by its key (PWANS, timeline-v56-craft.html:8645-8653: "[plain label, plain consequence];
+// the system's key beneath"; a gate's, PWGATE :8654). A consequence v56 writes for one card only (its example's) is left
+// out: the record's own words stand there.
+export const CHOICE_WORDS = {
+  'criteria-wrong': ['Start a fresh spec', 'The count of failed spec reviews goes back to zero, and it is not a strike.'],
+  're-specify': ['Start a fresh spec, as a strike', 'A strike: a mark in the team’s track record that the spec writer’s work was at fault. These records show no other consequence.'],
+  confirm: ['Run one more check', null],
+  're-scope': ['Close this work as it stands, to be redefined', null],
+  drop: ['Close this work', 'The work ends.'],
+  resubmit: ['Send the brief back to be fixed', 'It is fixed and goes to its readiness check again.'],
+  stop: ['Stop this project', null],
+};
+export const GATE_WORDS = { proceed: 'Go on into the next phase', hold: 'Wait: the case is updated and read again', recycle: 'Send it back to an earlier phase', kill: 'End the project' };
+const plainOf = (s) => String(s || '').replace(/`/g, '').trim();
+const partsEnd = /\s+(?:Brings|Asks of you|Costs):|\s*Can[’']t be undone/;
+
+/**
+ * Each choice the record offers: { key, label, words, own, brings, asks, cost, cant_be_undone, recommended, picked }
+ * (a card's `## 4. Options` up to "Also accepted, as before", a question's OPTIONS:). `label` is the plain words shown
+ * first: v56's for the key where it draws them, else the record's own label; a question's is its whole choice as the
+ * record gives it. `words` the plain line after it, `own` the record's own words for the choice.
+ */
+export function choicesOf(text, kind = null) {
   const t = String(text || '').replace(/\r\n?/g, '\n');
   const out = [];
   const parts = (rest) => {
@@ -460,18 +652,25 @@ export function choicesOf(text) {
   if (a >= 0) {
     const sec = t.slice(a).split('\n').slice(1);
     for (const l of sec) {
-      if (/^##\s/.test(l)) break;
+      if (/^##\s/.test(l) || /^Also accepted\b/.test(l)) break; // the words still accepted are no choice offered (AC57)
       const m = /^-\s+(.*?)`([^`]+)`\)?\s+—\s+(.*)$/.exec(l);
       if (!m) continue;
-      const label = m[1].replace(/\($/, '').trim();
-      out.push({ key: m[2], label: label || m[2], ...parts(m[3]), cant_be_undone: /\bclosed \(|Can[’']t be undone/.test(m[3]), recommended: false, picked: false });
+      const key = m[2];
+      const ownLabel = m[1].replace(/\($/, '').trim();
+      const rest = m[3];
+      const own = plainOf(rest.split(partsEnd)[0]);
+      const design = kind === 'gate' ? (GATE_WORDS[key] ? [GATE_WORDS[key], null] : null) : CHOICE_WORDS[key] || null;
+      out.push({ key, label: design ? design[0] : ownLabel || null, words: design && design[1] ? design[1] : own || null, own: ownLabel ? `${ownLabel} — ${own}` : own,
+        designed: Boolean(design), ...parts(rest), cant_be_undone: /\bclosed \(|Can[’']t be undone/.test(rest), recommended: false, picked: false });
     }
   }
   const q = t.indexOf('OPTIONS:');
   if (q >= 0) {
     for (const m of t.slice(q).matchAll(/^\s+([A-Z])\. (.+)$/gm)) {
-      const [label, rest = ''] = m[2].split(/\s+—\s+/);
-      out.push({ key: m[1], label: label.trim(), ...parts(rest), cant_be_undone: /Can[’']t be undone/.test(rest), recommended: false, picked: false });
+      // the whole choice as the record gives it, " — " and what follows included (AC55, T13)
+      const whole = m[2].trim();
+      const rest = whole.split(/\s+—\s+/).slice(1).join(' — ');
+      out.push({ key: m[1], label: whole, words: null, own: whole, designed: false, ...parts(rest), cant_be_undone: /Can[’']t be undone/.test(rest), recommended: false, picked: false });
     }
     const rec = /^RECOMMENDATION:\s*([A-Z])\b/m.exec(t);
     if (rec) for (const c of out) c.recommended = c.key === rec[1];
@@ -481,17 +680,24 @@ export function choicesOf(text) {
 
 /**
  * DecodedCard's parts for a waiting step (AC57): each from its record or "not recorded"; `kind_line` for the three
- * kinds S-019 adds (null for the six); `actions` the card's actions by their words.
+ * kinds S-019 adds (null for the six); `actions` the card's actions by their words. `text` the record it waits on,
+ * `files` the record files read: a gate's plain parts are its gate case's (the file its card names), a handover's its
+ * session's end-line snapshot.
  */
-export function decodedCard(entry, text) {
-  const pw = plainWordsOf(text);
+export function decodedCard(entry, text, files = null) {
+  const path = recordPathOf(entry, files);
+  const own = typeof text === 'string' ? text : files && path ? files[path] : null;
+  const caseFile = entry.kind === 'gate' ? gateCaseOf(own) : null;
+  const caseText = caseFile && files ? files[caseFile] : null;
+  const pw = entry.kind === 'handover' ? handoverWordsOf(entry, own, entry.item || null) : plainWordsOf(caseText) || plainWordsOf(own);
   const v = (k) => (pw && str(pw[k]) ? pw[k] : NR);
   const ol = pw && str(pw.Outlook) ? pw.Outlook.split(',').map((x) => x.trim()) : [];
   const outlook = ol.length && OUTLOOKS.includes(ol[0]) ? ol[0] : NR;
   const marks = outlook !== NR ? ol.slice(1).filter((x) => MARKS.includes(x)) : [];
   const three = THREE.includes(entry.kind);
-  const choices = three ? [] : choicesOf(text);
-  const rec = /RECOMMENDATION:[^\n]*?Sure:\s*([^.\n]+)\.(?:\s*Would change it:\s*([^\n]+?)\.?\s*$)?/m.exec(String(text || ''));
+  const choices = three || entry.kind === 'handover' ? [] : choicesOf(own, entry.kind);
+  // the recommendation's `Sure:` and `Would change it:`, as the record gives them (its full stop kept)
+  const rec = /RECOMMENDATION:[^\n]*?Sure:\s*([^.\n]+)\.(?:\s*Would change it:\s*([^\n]+?)\s*$)?/m.exec(String(own || ''));
   const sure = pw && rec ? rec[1].trim() : NR;
   const would = pw && rec && rec[2] ? rec[2].trim() : NR;
   // the choices' parts are the batch 1 record's: with no `## In plain words` block they read "not recorded" (T13, T23)
@@ -499,18 +705,18 @@ export function decodedCard(entry, text) {
   return {
     parts: { idea: v('The idea'), established: v('Established'), not_yet: v('Left open'), sure, would_change: would, next: v('Next'), heading: v('Heading'),
       outlook, marks, choices, kind_line: three ? KIND_LINES[entry.kind] : null },
-    actions: three ? [SHEET_WORDS.openGitHub] : [...choices.map((c) => c.label), SHEET_WORDS.openGitHub],
+    actions: three ? [SHEET_WORDS.openGitHub] : [...choices.map((c) => c.label || c.key), SHEET_WORDS.openGitHub],
+    records: [path, caseFile].filter(Boolean),
   };
 }
 
 /**
  * A waiting step's sheet (its own kind's, and the wait sheet): `entry` J4's, `ctx` { now, tz, closeHref, files, url }.
- * Returns { node, places, card }.
+ * Returns { node, places, card }. Its answer buttons are Needs you's (AC21; KindSheet v51), which is not built yet:
+ * none is drawn here.
  */
 export function waitSheet(entry, ctx) {
-  const path = recordPathOf(entry);
-  const text = path && ctx.files ? ctx.files[path] : null;
-  const card = decodedCard(entry, text);
+  const card = decodedCard(entry, null, ctx.files || {});
   const p = card.parts;
   const places = { idea: p.idea, established: p.established, 'left open': p.not_yet, next: p.next, heading: p.heading, outlook: p.outlook,
     marks: p.marks.length ? p.marks.join(', ') : NR, 'outlook mark': p.outlook !== NR ? p.outlook : null, 'step cost': NR, challenged: null,
@@ -518,30 +724,39 @@ export function waitSheet(entry, ctx) {
   if (entry.name === 'Failure card') places['wording failed'] = NR;
   if (entry.kind === 'gate') places['gate gauge'] = 'empty ring';
   for (const c of p.choices) {
-    places[`choice ${c.key}`] = c.label;
+    places[`choice ${c.key}`] = c.label || c.own || c.key;
     places[`choice brings ${c.key}`] = c.brings;
     places[`choice asks ${c.key}`] = c.asks;
     places[`choice cost ${c.key}`] = c.cost;
   }
+  const path = card.records[0] || null;
   const gh = path ? `https://github.com/${entry.project}/blob/main/${path}` : ctx.url || `https://github.com/${entry.project}`;
   const line = (k, v) => n('p', { class: 'ln' }, n('b', {}, `${k}:`), ' ', v);
-  const node = sheetFrame(`${entry.name}: ${entry.title || entry.name}`, ctx.closeHref, [
-    // a word the Words sheet explains is drawn with a dotted underline and opens it (Glossary)
-    n('p', { class: 'kd' }, GLOSSED.has(entry.name) ? n('a', { class: 'tl-dot', href: '#/t/words' }, entry.name) : entry.name, ' ', code(entry.id)),
-    p.kind_line ? n('p', { class: 'kl' }, p.kind_line) : null,
-    n('h2', {}, entry.title || entry.name),
+  const name = entry.name || kindWord({ kind: entry.kind });
+  // a choice: its plain words first, the key after in grey (PlainTitle; v56 PWANS): v56's words where it draws them, else
+  // the record's own label, then the key, then the record's own words
+  const choiceNode = (c) => n('li', { class: c.recommended ? 'rec' : null, 'data-choice': c.key },
+    n('p', { class: 'cl' }, c.label ? n('b', {}, c.label) : null, c.designed ? null : code(c.key),
+      c.recommended ? n('span', { class: 'tl-ktag' }, SHEET_WORDS.recommended) : null,
+      c.cant_be_undone ? n('span', { class: 'tl-irr' }, SHEET_WORDS.cantUndo) : null),
+    c.words && c.words !== c.label ? n('p', { class: 'cw' }, c.words) : null,
+    c.designed ? n('p', { class: 'ck' }, code(c.key)) : null,
+    line('Brings', c.brings), line('Asks of you', c.asks));
+  const rows = card.records.map((f) => ({ title: fileWords(f), file: f, opens: readerAddress(entry.project, f), note: null }));
+  const node = sheetFrame(`${name}: ${entry.title || name}`, ctx.closeHref, [
+    // KindSheet's top: the kind's icon and its one name (J4's), dotted where the Words sheet explains it (Glossary)
+    n('p', { class: 'kd' }, kindIcon(entry.kind, entry.name), GLOSSED.has(name)
+      ? n('a', { class: 'tl-dot', href: '#/t/words', 'data-words-entry': name }, name) : name, ' ', code(entry.id)),
+    n('p', { class: 'kl' }, p.kind_line || kindWhat(entry.kind, entry.name)),
+    n('h2', {}, entry.title || name),
     p.outlook !== NR ? n('p', { class: 'om' }, n('span', { class: 'tl-om' }, p.outlook), p.marks.map((x) => n('span', { class: `tl-omk${x === 'Process fault' ? ' bad' : x === 'Late' ? ' wait' : ''}` }, x))) : null,
     n('div', { class: 'tl-dc', 'data-k': 'tl-decoded' },
       line('The idea', p.idea), line('Established', p.established), line('Not yet', p.not_yet),
-      p.choices.length ? [n('h3', {}, 'Your choices'), n('ul', { class: 'tl-choices', 'data-k': 'tl-choices' }, p.choices.map((c) => n('li', { class: c.recommended ? 'rec' : null, 'data-choice': c.key },
-        n('p', { class: 'cl' }, n('b', {}, c.label), c.recommended ? n('span', { class: 'tl-ktag' }, SHEET_WORDS.recommended) : null,
-          c.cant_be_undone ? n('span', { class: 'tl-irr' }, SHEET_WORDS.cantUndo) : null),
-        n('p', { class: 'ck' }, code(c.key)),
-        line('Brings', c.brings), line('Asks of you', c.asks))))] : null,
+      p.choices.length ? [n('h3', {}, 'Your choices'), n('ul', { class: 'tl-choices', 'data-k': 'tl-choices' }, p.choices.map(choiceNode))] : null,
       p.choices.length ? [line('How sure', p.sure), line('Would change it', p.would_change)] : null,
       line('Next', p.next), line('Heading', p.heading), line('What it took', NR)),
     n('p', { class: 'acts' }, n('a', { class: 'tl-ink', href: gh, target: '_blank', rel: 'noopener', 'data-k': 'tl-open-github' }, icon('ext'), SHEET_WORDS.openGitHub)),
-    path ? recordRows([{ title: fileWords(path), file: path, opens: readerAddress(entry.project, path), note: null }]) : null,
+    recordRows(rows, SHEET_WORDS.records, name),
   ], 'tl-wait-sheet');
   return { node, places, card };
 }
@@ -597,26 +812,33 @@ export function wordsNode({ closeHref, entry = null } = {}) {
     n('i', { class: 'grab', 'aria-hidden': 'true' }),
     n('a', { class: 'tl-sheet-close', href: closeHref, 'aria-label': SHEET_WORDS.close, 'data-k': 'tl-sheet-close' }, icon('close')),
     n('p', { class: 'kd' }, SHEET_WORDS.wordsKind), n('h2', {}, SHEET_WORDS.wordsTitle),
-    GLOSSARY.map(([head, entries]) => [n('h3', {}, head), n('dl', { class: 'tl-gl-list' }, entries.map(([w, d]) => n('div', { 'data-entry': w, class: entry === w ? 'hit' : null },
+    // the word a dotted word opened it on is lit (and scrolled to, by the page: src/public/timeline.js)
+    GLOSSARY.map(([head, entries]) => [n('h3', {}, head), n('dl', { class: 'tl-gl-list' }, entries.map(([w, d]) => n('div', { 'data-entry': w, class: entry === w ? 'hit' : null, 'data-k': entry === w ? 'tl-words-hit' : null },
       n('dt', {}, w), n('dd', {}, d))))]))];
 }
 
 // ---------- what the page hands the sheets (src/public/timeline.js deskWorld) ----------
+/** A workflow run as CheckList draws it: { id, name, word, tone }, its own word (never "Passed" for a failed run). */
+export function runRow(r) {
+  const done = r.status === 'completed';
+  const c = String(r.conclusion || '');
+  const word = !done ? (r.status === 'in_progress' ? 'Running' : 'Waiting') : c === 'success' ? 'Passed' : c === 'failure' ? 'Failed'
+    : c === 'cancelled' ? 'Cancelled' : c === 'skipped' ? 'Skipped' : c === 'timed_out' ? 'Timed out' : c === 'action_required' ? 'Waiting for approval' : c ? c[0].toUpperCase() + c.slice(1).replace(/_/g, ' ') : NR;
+  return { id: r.id, name: str(r.name) || 'The workflow run', word, tone: !done ? 'wait' : c === 'success' ? 'ok' : c === 'failure' || c === 'timed_out' ? 'bad' : 'wait' };
+}
+
 /**
  * From a project's reads: the workflow's name for a run id (the check pages read for J4), GitHub's head branch for a
- * pull request (J12's kept list), and the version the page read (the main line's head). Nothing is read for them.
+ * pull request (J12's kept list), a pull request's checks (the runs already read on its head commit, matched by sha;
+ * null where none is read), and the version the page read (the main line's head). Nothing is read for them.
  */
 export function pageExtras(repo, snap, pr) {
   const names = new Map();
-  for (const raw of list(snap && snap.checkPages)) {
-    try {
-      const v = JSON.parse(raw);
-      for (const r of list(v && v.workflow_runs)) if (r && r.id != null && str(r.name)) names.set(String(r.id), r.name);
-    } catch {
-      // a page that can't be parsed names no run: its check reads "The workflow run"
-    }
-  }
+  const runs = snap && snap.checkPages ? parseWorkflowRuns(snap.checkPages).runs : [];
+  for (const r of runs) if (r.id != null && str(r.name)) names.set(String(r.id), r.name);
   const heads = new Map(list(snap && snap.pulls && snap.pulls.list).filter((x) => x && Number.isInteger(x.number) && str(x.head)).map((x) => [x.number, x.head]));
+  const shas = new Map(snap && snap.pullPages ? parsePulls(snap.pullPages).pulls.filter((x) => x && str(x.headSha)).map((x) => [x.number, x.headSha]) : []);
   return { runName: (id) => names.get(String(id)) || null, pullHead: (k) => heads.get(k) || null,
+    pullChecks: (k) => { const sha = shas.get(k); const on = sha ? runs.filter((r) => r.headSha === sha) : []; return on.length ? on.map(runRow) : null; },
     version: pr && typeof pr.head === 'string' ? pr.head : pr && pr.head && typeof pr.head.sha === 'string' ? pr.head.sha : null };
 }

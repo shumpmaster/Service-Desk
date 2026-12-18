@@ -30,7 +30,7 @@ import { shellTree, toHtml, textOf, controlsOf } from '../../../src/lib/tl-shell
 import { homeModel, homeNode, bannerNodes, badgeOf, drawnWaiting, phaseOfFiles } from '../../../src/lib/tl-home.js';
 import { waitingRead } from '../../../src/lib/tl-waiting.js';
 import { pageModel, pageNode, drawnRows, pageWaiting, overlayOf, pagePlaces } from '../../../src/lib/tl-page.js';
-import { wordsNode } from '../../../src/lib/tl-sheets.js';
+import { wordsNode, runRow } from '../../../src/lib/tl-sheets.js';
 import { PLACE_KEY, memoryStore, readKept, keptAt } from '../../../src/lib/tl-place.js';
 import { parseRoute } from '../../../src/public/sandbox.js';
 
@@ -109,7 +109,14 @@ function pageOf(c, read, home, pl, view) {
     projects: home.projects.map((x) => ({ project: x.project, name: x.name, count: x.waiting.length })), phase: phaseOfFiles(p.files),
     view, event: pl.event, sheet: pl.sheet, reader: pl.reader, version: typeof p.main === 'string' ? p.main : null,
     runName: (id) => { const r = (Array.isArray(p.runs) ? p.runs : []).find((x) => x && String(x.id) === String(id)); return r && r.name ? r.name : null; },
-    pullHead: (k) => { const x = (Array.isArray(p.pulls) ? p.pulls : []).find((y) => y && y.number === k); return x && x.head && x.head.ref ? x.head.ref : null; } });
+    pullHead: (k) => { const x = (Array.isArray(p.pulls) ? p.pulls : []).find((y) => y && y.number === k); return x && x.head && x.head.ref ? x.head.ref : null; },
+    // a pull request's checks: the runs the case's read holds on its head commit (tl-sheets.js pageExtras, as the desk)
+    pullChecks: (k) => {
+      const x = (Array.isArray(p.pulls) ? p.pulls : []).find((y) => y && y.number === k);
+      const sha = x && x.head && x.head.sha;
+      const on = sha ? (Array.isArray(p.runs) ? p.runs : []).filter((r) => r && r.head_sha === sha) : [];
+      return on.length ? on.map((r) => runRow({ id: r.id, name: r.name, status: r.status, conclusion: r.conclusion })) : null;
+    } });
 }
 
 function timelinePlace(address, world, home, c, read, view) {

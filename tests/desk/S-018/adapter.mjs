@@ -56,9 +56,10 @@ export function run(caseData) {
       // AC57: the card of one waiting step, each part from its record (src/lib/tl-sheets.js decodedCard)
       const id = caseData.open && caseData.open.id;
       const e = entryOf(caseData, id);
-      const path = recordPathOf(e);
+      // the files read hand it its record, a gate's case and a handover's session lines (recordPathOf, gateCaseOf)
       const files = Object.assign({}, ...(caseData.projects || []).map((p) => (p && p.files) || {}));
-      return { card: decodedCard(e, path ? files[path] : null) };
+      const path = recordPathOf(e, files);
+      return { card: decodedCard(e, path ? files[path] : null, files) };
     }
     case 'waiting-list':
     {

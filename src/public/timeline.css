@@ -396,11 +396,12 @@ html.tl-page .tl a.tl-work { color: var(--text-1); }
 html.tl-page .tl a.tl-scrim { position: fixed; inset: 0; z-index: 45; background: var(--scrim); }
 .tl-sheet { position: fixed; z-index: 46; left: 0; right: 0; bottom: 0; max-height: 86vh; overflow-y: auto; padding: 18px var(--space-20) calc(24px + env(safe-area-inset-bottom, 0px));
   border-radius: var(--radius-28) var(--radius-28) 0 0; background: var(--surface-sheet); box-shadow: var(--shadow-sheet); -webkit-backdrop-filter: blur(30px) saturate(2); backdrop-filter: blur(30px) saturate(2); }
-html.tl-page .tl a.tl-sheet-close { position: absolute; top: 10px; right: 12px; width: var(--size-hit); height: var(--size-hit); display: grid; place-items: center; color: var(--text-2); }
-.tl-sheet .kd { margin: 0; font: 600 12px/16px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
+html.tl-page .tl a.tl-sheet-close { position: absolute; top: 10px; right: 12px; width: var(--size-hit); height: var(--size-hit); display: grid; place-items: center; color: var(--text-2-on-field); }
+/* a sheet's grey words: text-2-on-field, 4.5:1 or better on the glass over any ground, the field's colours too, in both themes */
+.tl-sheet .kd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-right: 48px; font: 600 12px/16px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--text-2-on-field); }
 .tl-sheet h2 { margin: 4px 48px 4px 0; font: 700 22px/28px var(--font-sans); }
 .tl-sheet h3 { margin: 18px 0 4px; font: 600 15px/20px var(--font-sans); }
-.tl-sheet .by, .tl-sheet .pipe { margin: 0; font: 400 14px/19px var(--font-sans); color: var(--text-2); }
+.tl-sheet .by, .tl-sheet .pipe { margin: 0; font: 400 14px/19px var(--font-sans); color: var(--text-2-on-field); }
 .tl-ses-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .tl-ses { padding: 12px; border-radius: var(--radius-16); background: var(--surface); box-shadow: var(--shadow-card); }
 .tl-ses p { margin: 2px 0 0; font: 400 14px/19px var(--font-sans); color: var(--text-1); }
@@ -414,12 +415,16 @@ html.tl-page .tl a.tl-sheet-close { position: absolute; top: 10px; right: 12px; 
 }
 /* Piece 12 (S-020: AC13, AC51, AC53, AC57): the sheets (KindSheet, DecodedCard, CheckList, SessionLink), the handover
    card (SessionItem), the record reader (RecordReader), the Words sheet (Glossary) and home's ? (v56: .pw-qbtn, .pw-gl).
-   Tokens only; every word on its ground at 4.5:1 or better in both themes (text-1 and text-2 on surface-sheet and fill,
-   the tags' words on their washes, accent-text on the ground); every control 44 by 44. */
+   Tokens only; every word on its ground at 4.5:1 or better in both themes: text-1 for words, and for every grey word on
+   a sheet or the reader text-2-on-field, which holds on the glass over any ground (the field's colours included), never
+   text-2, which does not; the tags' words on their washes; accent-text on the ground. Every control 44 by 44. */
 .tl-sheet .grab { display: block; width: 36px; height: 5px; margin: -8px auto 10px; border-radius: 3px; background: var(--grabber); }
-.tl-sheet .code, .tl-reader .code { font: 400 13px/18px var(--font-sans); color: var(--text-2); overflow-wrap: anywhere; }
+.tl-sheet .code, .tl-reader .code { font: 400 13px/18px var(--font-sans); color: var(--text-2-on-field); overflow-wrap: anywhere; }
+/* KindSheet's top: the kind's icon and word, then the one line on what the kind is */
+.tl-sheet .kd .ki { width: 16px; height: 16px; flex: none; color: var(--text-1); }
+.tl-sheet .kd .tl-dot { color: inherit; }
 .tl-sheet .oc, .tl-sheet .kl { margin: 6px 0 0; font: 400 16px/22px var(--font-sans); color: var(--text-1); }
-.tl-sheet .kl { color: var(--text-2); font-size: 15px; }
+.tl-sheet .kl { color: var(--text-2-on-field); font-size: 15px; }
 .tl-sheet .ln { margin: 4px 0 0; font: 400 15px/21px var(--font-sans); color: var(--text-1); }
 .tl-sheet .ln b { font-weight: 600; }
 .tl-sheet .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0; }
@@ -430,7 +435,7 @@ html.tl-page .tl a.tl-ink { display: inline-flex; align-items: center; gap: 6px;
 .tl-recs li + li { border-top: 1px solid var(--separator); }
 html.tl-page .tl .tl-recs a { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; min-height: var(--size-hit); padding: 8px 12px; color: var(--text-1); text-decoration: none; }
 .tl-recs .t { font: 400 15px/20px var(--font-sans); }
-.tl-recs .f { grid-column: 1; font: 400 13px/18px var(--font-sans); color: var(--text-2); }
+.tl-recs .f { grid-column: 1; font: 400 13px/18px var(--font-sans); color: var(--text-2-on-field); }
 .tl-recs .cv { grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 14px; height: 14px; color: var(--icon); }
 .tl-slink { margin: 10px 0 0; padding: 10px 12px; border-radius: var(--radius-12); background: var(--fill); }
 .tl-stag { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 7px; border-radius: var(--radius-6); font: 400 12px/20px var(--font-sans);
@@ -455,6 +460,7 @@ html.tl-page .tl .tl-recs a { display: grid; grid-template-columns: 1fr auto; co
 .tl-choices li.rec { box-shadow: inset 0 0 0 2px var(--accent); }
 .tl-choices .cl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; font: 400 16px/22px var(--font-sans); }
 .tl-choices .ck { margin: 0; }
+.tl-choices .cw { margin: 2px 0 0; font: 400 15px/21px var(--font-sans); color: var(--text-1); }
 .tl-sheet .tl-irr { display: inline-block; padding: 0 7px; border-radius: var(--radius-6); font: 600 13px/18px var(--font-sans); color: var(--status-bad-tag); background: var(--status-bad-tag-bg); }
 .tl-sheet .om { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
 .tl-om { display: inline-block; height: 20px; padding: 0 8px; border-radius: var(--radius-full); font: 600 12px/20px var(--font-sans); color: var(--text-1); box-shadow: inset 0 0 0 1px var(--control-border); }
@@ -474,12 +480,14 @@ html.tl-page .tl .tl-recs a { display: grid; grid-template-columns: 1fr auto; co
 @keyframes tl-push { from { transform: translateX(100%); } }
 html.tl-page .tl a.tl-sheet-close.tl-rd-back { position: static; display: inline-flex; width: auto; gap: 2px; padding-right: 8px; color: var(--accent-text); font: 400 17px/22px var(--font-sans); }
 .tl-rd-back .i { width: 18px; height: 18px; }
-.tl-reader .kd { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; font: 600 12px/16px var(--font-sans); letter-spacing: .08em; font-variant: small-caps; text-transform: lowercase; color: var(--text-2); }
+.tl-reader .kd { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; font: 600 12px/16px var(--font-sans); letter-spacing: .08em; font-variant: small-caps; text-transform: lowercase; color: var(--text-2-on-field); }
 .tl-reader .dm { width: 14px; height: 14px; }
 .tl-reader h2 { margin: 4px 0 2px; font: 700 24px/30px var(--font-sans); color: var(--text-1); }
-.tl-reader .fl { margin: 0; }
+.tl-reader .fl { margin: 0; font: 400 13px/18px var(--font-sans); color: var(--text-2-on-field); }
 .tl-reader .op { margin: 14px 0 0; font: 400 19px/28px var(--font-sans); color: var(--text-1); }
-.tl-reader .nt { margin: 4px 0 0; font: 400 13px/18px var(--font-sans); color: var(--text-2); }
+.tl-reader .nt { margin: 4px 0 0; font: 400 13px/18px var(--font-sans); color: var(--text-2-on-field); }
+.tl-reader .tl-ho-rd { margin: 14px 0 0; padding: 12px; border-radius: var(--radius-16); background: var(--fill); }
+.tl-reader .tl-ho-rd .ln { margin: 4px 0 0; font: 400 15px/21px var(--font-sans); color: var(--text-1); }
 .tl-reader .sc h3 { margin: 20px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--separator); font: 600 17px/22px var(--font-sans); color: var(--text-1); }
 .tl-reader .sc p { margin: 6px 0 0; font: 400 16px/24px var(--font-sans); color: var(--text-1); overflow-wrap: anywhere; }
 .tl-reader .ft { margin: 24px 0 0; }
@@ -489,6 +497,9 @@ html.tl-page .tl a.tl-sheet-close.tl-rd-back { position: static; display: inline
 .tl-gl-list div.hit { background: var(--accent-tint); }
 .tl-gl-list dt { font: 600 15px/20px var(--font-sans); color: var(--text-1); }
 .tl-gl-list dd { margin: 2px 0 0; font: 400 14px/19px var(--font-sans); color: var(--text-1-soft); }
-html.tl-page .tl a.tl-qbtn { position: absolute; top: calc(var(--safe-top) + 12px); right: 16px; display: grid; place-items: center; width: var(--size-hit); height: var(--size-hit);
+/* home's capsule on the label's row: the row makes room for the ?, which never covers the line under it */
+.tl-hh-top { display: flex; align-items: center; gap: 8px; margin: -14px 0 0; }
+.tl-hh-top .lab { flex: 1; min-width: 0; }
+html.tl-page .tl a.tl-qbtn { flex: none; display: grid; place-items: center; width: var(--size-hit); height: var(--size-hit);
   border-radius: 50%; background: var(--surface-floating); box-shadow: var(--shadow-chip); color: var(--text-1); font: 700 17px/1 var(--font-sans); text-decoration: none; }
 html.tl-page .tl .tl-dot { color: inherit; text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }

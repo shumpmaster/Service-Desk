@@ -31,7 +31,7 @@ import { addressOf, place, repoName } from './tl-address.js';
 import { clockWords, agoWords, holdsUpWords, readStateOf, waitRowNode, TZ, HOME_WORDS } from './tl-home.js';
 import { STANDARD_MILESTONES } from './timeline.js';
 import { planMilestones } from './eventnumbers.js';
-import { eventSheet, handoverCard, waitSheet, readerNode, sessionPlaces, sessionNameOf, sessionTagOf, tookOf, kindWord, NR as SNR } from './tl-sheets.js';
+import { eventSheet, handoverCard, waitSheet, readerNode, sessionPlaces, sessionNameOf, sessionTagOf, itTookOf, kindWord, refOf, NR as SNR } from './tl-sheets.js';
 
 export const NR = 'not recorded';
 /** How many events a page of the list draws (AC11: the spec gives none; d2-README open point D2-9). */
@@ -339,7 +339,9 @@ export function pageModel(input) {
     projects: list(input.projects), phase, sheet: input.sheet || null, reader: typeof input.reader === 'string' ? input.reader : null,
     more: input.more === true && parts.main, events, allSessions: list(input.sessions), files: input.files && typeof input.files === 'object' ? input.files : {},
     runName: typeof input.runName === 'function' ? input.runName : null, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null,
-    version: typeof input.version === 'string' ? input.version : null,
+    version: typeof input.version === 'string' ? input.version : null, pointer: typeof input.event === 'string' ? input.event : null,
+    pullChecks: typeof input.pullChecks === 'function' ? input.pullChecks : null,
+    opener: input.opener && typeof input.opener === 'object' ? input.opener : null,
     hasPlan: plans.size > 0, shown: visible.filter((x) => x.row.time != null && x.row.time >= win.from).length };
 }
 
@@ -351,10 +353,19 @@ export function pageModel(input) {
 export function overlayOf(m) {
   const closeHref = pageHref(m.project);
   const ctx = { now: m.now, tz: m.tz, closeHref, sessions: m.allSessions, files: m.files, url: m.url,
-    runName: m.runName, pullHead: m.pullHead };
+    runName: m.runName, pullHead: m.pullHead, pullChecks: m.pullChecks };
   if (m.reader) {
+    // the event that recorded the file, where the desk read one: who wrote it and when, and the version it was read at
+    const own = m.events.find((e) => { const r = refOf(e.project, e.source); return r && r.path === m.reader; }) || null;
+    const ref = own ? refOf(own.project, own.source) : null;
+    const by = own ? { writer: own.writer && own.writer !== NR ? writerWords(own.writer) : null, at: own.recorded_at !== NR ? own.recorded_at : own.occurred_at !== NR ? own.occurred_at : null } : null;
+    // a handover is read decoded in the card map's parts, from the session that wrote it (RecordReader v54)
+    const wrote = /^docs\/handoff\//.test(m.reader) ? m.allSessions.find((x) => x && x.handover === m.reader) || null : null;
+    const item = own && /^[PQE]-\d{3,}$/.test(String(own.piece)) ? own.piece : null;
+    // ‹ back names and returns to what opened it (the sheet a record row was tapped on), else the page
+    const back = m.opener && m.opener.href ? { href: m.opener.href, label: m.opener.label || m.name } : { href: closeHref, label: m.name };
     return { kind: 'reader', node: readerNode({ project: m.project, path: m.reader, text: typeof m.files[m.reader] === 'string' ? m.files[m.reader] : null,
-      version: m.version, back: { href: closeHref, label: m.name } }), places: {} };
+      version: (ref && ref.version) || m.version, back, by, now: m.now, tz: m.tz, handover: wrote ? { session: wrote, item } : null }), places: {} };
   }
   const sh = m.sheet;
   if (!sh) return null;
@@ -388,11 +399,12 @@ export function pagePlaces(m) {
   const out = { 'at work session name': open ? sessionNameOf(open) : null, 'context meter': null, 'handover flag': flagged ? 'Handover needed' : null };
   const metered = m.openSessions.find((s) => typeof s.context_share === 'number');
   if (metered) out['context meter'] = sessionPlaces(metered, m.tz)['context meter'];
-  const at = m.target ? m.events.find((e) => e.id === m.target) : null;
+  const id = m.target || m.pointer;
+  const at = id ? m.events.find((e) => e.id === id) : null;
   if (at && at.kind === 'session start') {
     const s = m.allSessions.find((x) => x && x.session === sessionOf(at)) || null;
     out['session item name'] = s ? sessionNameOf(s) : SNR;
-    out['it took'] = s ? tookOf(s) : SNR;
+    out['it took'] = s ? itTookOf(s) : SNR;
   }
   return out;
 }
@@ -403,8 +415,12 @@ function placedSessions(events, sessions) {
   const evs = list(events);
   const project = evs.length ? evs[0].project : null;
   const out = new Set(evs.filter((e) => e.kind === 'session start' && e.reconstructed === true).map(sessionOf).filter(Boolean));
+  // a session whose own record names its piece of work (J16's `projects`, batch 1's `project`) is placed in the project
+  // its lines are kept in, the one its start belongs to
+  const named = new Set(list(sessions).filter((s) => s && Array.isArray(s.projects) && s.projects.length).map((s) => s.session));
+  for (const e of evs) if (e.kind === 'session start' && named.has(sessionOf(e))) out.add(sessionOf(e));
   for (const s of list(sessions)) {
-    if (s && Array.isArray(s.projects) && project && s.projects.some((x) => repoName(x) === repoName(project))) out.add(s.session);
+    if (s && Array.isArray(s.projects) && project && s.projects.some((x) => typeof x === 'string' && repoName(x) === repoName(project))) out.add(s.session);
   }
   return out;
 }

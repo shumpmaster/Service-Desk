@@ -315,12 +315,14 @@ function headerNode(m) {
   const word = s.stopped ? HOME_WORDS.stopped : s.late ? HOME_WORDS.late : HOME_WORDS.live;
   const asOf = s.asOf != null ? clockWords(s.asOf, m.now, m.tz) : null;
   return n('header', { class: `tl-hh${s.stopped || s.late ? ' off' : ''}`, 'data-k': 'tl-home-header' },
-    n('p', { class: 'lab' }, n('i', { 'aria-hidden': 'true' }), asOf ? `${word} · as of ${asOf}` : `${word} · not read yet`),
+    // the label's row, with home's capsule at its end: the ? opens the Words sheet (AC53; v56 .pw-qbtn, first in the
+    // capsule), in the row's own room, so it never covers the line under it
+    n('div', { class: 'tl-hh-top' },
+      n('p', { class: 'lab' }, n('i', { 'aria-hidden': 'true' }), asOf ? `${word} · as of ${asOf}` : `${word} · not read yet`),
+      n('a', { class: 'tl-qbtn', href: '#/t/words', 'aria-label': 'What the words mean', 'data-k': 'tl-words-open' }, n('span', { 'aria-hidden': 'true' }, '?'))),
     s.noCheck ? n('p', { class: 'tl-nocheck' }, n('span', { class: 'tl-ktag' }, HOME_WORDS.noCheck)) : null,
     n('h1', {}, HOME_WORDS.title),
-    n('i', { class: 'mk', 'aria-hidden': 'true' }),
-    // Glossary: the ? in home's capsule opens the Words sheet (AC53; v56 .pw-qbtn)
-    n('a', { class: 'tl-qbtn', href: '#/t/words', 'aria-label': 'What the words mean', 'data-k': 'tl-words-open' }, n('span', { 'aria-hidden': 'true' }, '?')));
+    n('i', { class: 'mk', 'aria-hidden': 'true' }));
 }
 
 /** WaitTime: how long a step has waited, in the waiting tag's colour while it waits. */

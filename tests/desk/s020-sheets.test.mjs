@@ -154,7 +154,7 @@ test('AC57: a question\'s options and its recommendation, marked and never picke
   const c = decodedCard({ id: 'question:x', kind: 'question', name: 'Question' }, q);
   assert.deepEqual(c.parts.choices.map((x) => [x.key, x.recommended, x.picked]), [['A', true, false], ['B', false, false]]);
   assert.equal(c.parts.sure, 'high');
-  assert.equal(c.parts.would_change, 'a draft closed');
+  assert.equal(c.parts.would_change, 'a draft closed.', 'its full stop kept, as the record gives it');
   assert.deepEqual(choicesOf('').length, 0);
   assert.equal(plainWordsOf('# x\n'), null);
 });
@@ -181,7 +181,7 @@ test('AC53: a waiting step\'s own sheet and its wait sheet carry J4\'s name, the
   assert.equal(overlayOf({ ...m, sheet: { kind: 'gate', id: ENTRY.id } }), null, 'its own sheet only under its own kind');
   const home = homeModel({ now: NOW, projects: [{ project: REPO, read: { ok: NOW, failed: null }, events: [], phase: null }], waiting: [ENTRY] });
   assert.ok(textOf(homeNode(home)).includes('Stop card'));
-  assert.equal(ov.places['choice drop'], 'Close the work');
+  assert.equal(ov.places['choice drop'], 'Close this work', 'v56\'s plain words for the key (PWANS)');
 });
 
 test('AC53: the Words sheet says the workers are AI and names each role once, by the card map\'s names; home\'s ? opens it', () => {
@@ -195,11 +195,18 @@ test('AC53: the Words sheet says the workers are AI and names each role once, by
 });
 
 test('pageExtras: the run\'s workflow name, the pull request\'s head and the version read come from what the page already read', () => {
-  const x = pageExtras(REPO, { checkPages: [JSON.stringify({ workflow_runs: [{ id: 7, name: 'governance' }] }), 'not json'], pulls: { list: [{ number: 3, head: 'b' }] } }, { head: SHA });
+  const run = (id, name, sha, status, conclusion) => ({ id, name, path: `.github/workflows/${name}.yml`, run_number: id, head_sha: sha, status, conclusion });
+  const H = 'a'.repeat(40);
+  const x = pageExtras(REPO, { checkPages: [JSON.stringify({ workflow_runs: [run(7, 'governance', SHA, 'completed', 'failure'), run(9, 'tests', H, 'in_progress', null), run(10, 'governance', H, 'completed', 'success')] }), 'not json'],
+    pulls: { list: [{ number: 3, head: 'b' }] }, pullPages: [JSON.stringify([{ number: 3, head: { ref: 'b', sha: H } }, { number: 4, head: { ref: 'c', sha: 'c'.repeat(40) } }])] }, { head: SHA });
   assert.equal(x.runName(7), 'governance');
   assert.equal(x.runName(8), null);
   assert.equal(x.pullHead(3), 'b');
   assert.equal(x.version, SHA);
+  // a pull request's checks: the runs already read on its head commit, matched by sha; none read, null
+  assert.deepEqual(x.pullChecks(3).map((r) => [r.name, r.word]), [['tests', 'Running'], ['governance', 'Passed']]);
+  assert.equal(x.pullChecks(4), null);
+  assert.equal(x.pullChecks(5), null);
 });
 
 // ---------- the DOM path: each sheet opens, and Escape, its close mark and its scrim close it ----------

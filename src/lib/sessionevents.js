@@ -2,9 +2,11 @@
 // session start and handover kinds, :554 and :704; AC49, AC51, AC59). Pure: it reads only the files a
 // read got (sessions/chief-of-staff/<session id>.jsonl and docs/handoff/*.md on main).
 //
-// What it hands on per session is J16's object, every field present; the fields the batch 1 records
-// will hold (`name` from S1, `projects`, `started_from`, `handover_needed`, `context_share`, `tokens`)
-// are `not recorded` until those records exist (J17): no field is guessed (AC1).
+// What it hands on per session is J16's object, every field present. Batch 1's keys of the session lines (model S-040
+// AC3; governance/checks/v3_checks.py SESSION_OPTIONAL, SESSION_TYPES, SNAPSHOT_KEYS) are read where a line holds them
+// in their fixed form: the start line's `name`, `project` and `from_handover`, the check-in and end lines'
+// `context_used`, and the end line's `handover_required`, `handover` and `snapshot`. A key absent, or present in a form
+// the desk's own check refuses, is `not recorded` (J17): no field is guessed and none is read in part (AC1).
 //  - A start line with no end line: the session is at work, `ended_at` null; a session with an end line
 //    and no handover file: no handover event (J1, awkward cases).
 //  - A handover is joined to its session by the session id the file names as its writer on line 3
@@ -49,6 +51,33 @@ const workItem = (path) => (/^(sessions|docs\/handoff)\//.test(String(path)) ? n
 
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
+// ---------- batch 1's keys, each in the form the desk's own check fixes (v3_checks.py SESSION_TYPES) ----------
+const ITEM_ID = /^[PQE]-\d{3,}$/;
+const NAME_CODE = /\b(?:[SDPQE]-\d{3,}|L-\d{4,}|AC\d+|J\d+|V\d+|M\d[0-9A-Z]{0,6})\b/;
+const text = (v) => typeof v === 'string' && v.trim() !== '';
+export const OUTLOOKS = ['On plan', 'Plan adjusted', 'Rethinking', 'Ended', "Can't say yet"];
+export const MARKS = ['Late', 'Process fault', 'Steps waived'];
+const SNAPSHOT_KEYS = ['project', 'idea', 'established', 'left_open', 'next', 'heading', 'outlook', 'marks'];
+/** A session's plain name (S1): at most 80 characters, no code and no backtick. */
+export const nameOk = (v) => text(v) && v.length <= 80 && !v.includes('`') && !NAME_CODE.test(v);
+const itemsOk = (v) => Array.isArray(v) && v.length > 0 && new Set(v).size === v.length && v.every((x) => typeof x === 'string' && ITEM_ID.test(x));
+const shareOk = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1;
+const flagOk = (v) => v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 1 && text(v.reason);
+/** The end line's `snapshot` (S3): every entry in its fixed form, or none of it. */
+export function snapshotOk(v) {
+  if (!Array.isArray(v)) return false;
+  const seen = new Set();
+  for (const o of v) {
+    if (!o || typeof o !== 'object' || Array.isArray(o) || Object.keys(o).sort().join() !== [...SNAPSHOT_KEYS].sort().join()) return false;
+    if (!SNAPSHOT_KEYS.slice(0, 7).every((k) => typeof o[k] === 'string') || !ITEM_ID.test(o.project) || seen.has(o.project)) return false;
+    seen.add(o.project);
+    if (!OUTLOOKS.includes(o.outlook)) return false;
+    if (!(Array.isArray(o.marks) && o.marks.every((x) => MARKS.includes(x)) && new Set(o.marks).size === o.marks.length)) return false;
+  }
+  return true;
+}
+const has = (o, k) => Boolean(o) && Object.prototype.hasOwnProperty.call(o, k);
+
 /** `{ events, sessions }` for the session lines and handovers of every project of a read. */
 export function readSessions(input) {
   const events = [];
@@ -92,20 +121,28 @@ function readProjectSessions(p) {
     const tokens = tok.length && tok.every((x) => x !== null) ? tok.reduce((a, b) => a + b, 0) : NR;
     const peak = usage ? num(usage.context_peak) : null;
     const windowSize = usage ? num(usage.context_window) : null;
+    // batch 1's keys (J17): the start line's name, projects and handover it started from; the latest share of the context
+    // a check-in or the end line records; the end line's flag, handover and snapshot
+    const items = [...new Set([start, end].filter((l) => l && has(l, 'project') && itemsOk(l.project)).flatMap((l) => l.project))];
+    const shares = ls.filter((l) => (l.event === 'checkin' || l.event === 'end') && l.session === id && has(l, 'context_used'));
+    const lastShare = shares.length ? shares[shares.length - 1].context_used : undefined;
+    const flagLine = [...ls].reverse().find((l) => (l.event === 'end' || l.event === 'checkin') && l.session === id && has(l, 'handover_required'));
     sessions.push({
       session: id,
       role: SESSION_ROLE,
       started_at: start.time || NR,
       ended_at: end ? (end.time || NR) : null,
       doing: typeof start.doing === 'string' && start.doing.trim() ? start.doing : NR, // a blank `doing` is not recorded (AC1)
-      name: NR, // the batch 1 record for S1, which does not exist yet (J17)
-      projects: NR, // the batch 1 record for T32, which does not exist yet; the start event carries AC51's placement
-      started_from: NR,
-      handover: mine.length ? mine[mine.length - 1].path : null,
-      handover_needed: NR,
-      context_share: peak !== null && windowSize ? peak / windowSize : NR,
+      name: nameOk(start.name) ? start.name : NR,
+      projects: items.length ? items.map((project) => ({ project, part: NR })) : NR,
+      started_from: text(start.from_handover) ? start.from_handover : NR,
+      // the handover it wrote: its end line's, else the file naming it as its writer
+      handover: end && text(end.handover) ? end.handover : mine.length ? mine[mine.length - 1].path : null,
+      handover_needed: !flagLine ? NR : flagLine.handover_required === null ? null : flagOk(flagLine.handover_required) ? { reason: flagLine.handover_required.reason } : NR,
+      context_share: lastShare !== undefined ? (shareOk(lastShare) ? lastShare : NR) : peak !== null && windowSize ? peak / windowSize : NR,
       tokens,
       helpers,
+      snapshot: end && has(end, 'snapshot') && snapshotOk(end.snapshot) ? end.snapshot : NR,
     });
     const w = writtenBy(idx.addedBy(path));
     // AC51 (specs/S-020.md:448), AC2: until a session's own record names its project, it is placed in a
@@ -117,7 +154,10 @@ function readProjectSessions(p) {
       return String(i.tr['Agent-Session'] || '').trim().split('/')[0] === id
         && list(c.files).some((f) => f && workItem(f.filename));
     });
-    const items = [...new Set(own.flatMap((c) => list(c.files).map((f) => f && workItem(f.filename)).filter(Boolean)))].sort();
+    const worked = [...new Set(own.flatMap((c) => list(c.files).map((f) => f && workItem(f.filename)).filter(Boolean)))].sort();
+    // its own record names its piece of work (batch 1's `project`): placed by that record, not reconstructed (AC51)
+    const byRecord = items.length > 0;
+    const pieces = byRecord ? items : worked;
     events.push(makeEvent(repo, {
       kind: 'session start', sourceId: id, source: fileSource(p, path, start._line),
       title: typeof start.doing === 'string' && start.doing.trim() ? start.doing : NR,
@@ -125,8 +165,8 @@ function readProjectSessions(p) {
       who: ROLE_ID, writer: `agent ${ROLE_ID}`,
       occurred_at: start.time || NR, recorded_at: w.recorded_at,
       session: { id, from: 'session lines' },
-      piece: items.length === 1 ? items[0] : NR,
-      reconstructed: own.length > 0,
+      piece: pieces.length === 1 ? pieces[0] : NR,
+      reconstructed: !byRecord && own.length > 0,
       supported_by: own.map((c) => `https://github.com/${repo}/commit/${c.sha}`),
       links: mine.map((h) => fileSource(p, h.path)),
     }));

@@ -299,12 +299,13 @@ export function deskWorld(built, desk, nowMs) {
  * A project's page model (tl-page.js) from what the desk knows: the page's reads (`world.pages`), home's read state and
  * J4's rows for the project, and the owner's folds and pages in this opening.
  */
-export function pageOf(pl, world, home, view) {
+export function pageOf(pl, world, home, view, opener = null) {
   const hp = home.projects.find((p) => p.project === pl.project) || {};
   const pg = (world && world.pages && world.pages[pl.project]) || { events: null, runsActive: null };
   return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, levels: pg.levels, files: pg.files, sessions: pg.sessions,
     runsActive: pg.runsActive, runsFailed: pg.runsFailed === true, more: pg.more === true, unreadParts: pg.unread || null, read: { ok: hp.ok ?? null, failed: hp.failed ?? null, failing: hp.state === 'cant' },
-    reader: pl.reader, runName: pg.runName, pullHead: pg.pullHead, version: pg.version,
+    reader: pl.reader, runName: pg.runName, pullHead: pg.pullHead, pullChecks: pg.pullChecks, version: pg.version,
+    opener: opener && opener.from ? { href: opener.from, label: opener.label } : null,
     unfinished: hp.state === 'checking', cantShow: hp.state === 'error', keptAt: hp.keptAt,
     waiting: home.rows.filter((e) => e.project === pl.project), status: home.status,
     projects: home.projects.map((p) => ({ project: p.project, name: p.name, count: p.waiting.length })),
@@ -409,10 +410,17 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     for (const el of list.querySelectorAll('.is-centre')) if (!best || el !== best.el) el.classList.remove('is-centre');
     if (best) best.el.classList.add('is-centre');
   };
+  // what the owner opened a place from: a dotted word or home's ? (the Words sheet, its word lit), or a record row (the
+  // reader); the place returns there when closed (AC53, RecordReader's ‹ back)
+  let came = null;
   try {
     // Try again on a project the desk can't read (AC16): the page opens again, so every project is read now.
     if (typeof document !== 'undefined' && document.addEventListener) {
       document.addEventListener('click', (e) => {
+        const o = e.target && e.target.closest ? ['a[data-words-entry]', 'a.tl-qbtn', 'a[data-from]'].map((q) => e.target.closest(q)).find(Boolean) : null;
+        if (o && typeof location !== 'undefined') {
+          came = { to: o.getAttribute('href'), from: `#${String(location.hash || '/t/').replace(/^#/, '')}`, entry: o.getAttribute('data-words-entry'), label: o.getAttribute('data-from'), lit: false };
+        }
         const b = e.target && e.target.closest ? e.target.closest('[data-again]') : null;
         if (b && typeof location !== 'undefined') location.reload();
         // AC11: the row that loads the page of earlier events before the ones shown
@@ -493,12 +501,18 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       ready = home.projects.length > 0 && home.checking.length === 0;
       lastWorld = world;
       const desk = { banners: bannerNodes(home.status), badge: badgeOf(home) };
-      const page = r.place.screen === 'project' ? pageOf(r.place, world, home, pageView(r.place.project)) : null;
+      const opened = came && came.to === r.address ? came : null;
+      const page = r.place.screen === 'project' ? pageOf(r.place, world, home, pageView(r.place.project), opened) : null;
       if (page && world && typeof world.shown === 'function') world.shown(r.place.project);
       const tree = shellTree({ place: r.place, notFound, desk }, { home: (pl, banners) => homeNode(home, banners),
         project: page ? (pl, banners) => pageNode(page, banners) : undefined,
-        // the Words sheet (Glossary, AC53), over the frame; its close mark returns home, where its ? is
-        words: (pl, banners) => [banners, wordsNode({ closeHref: '#/t/' })] });
+        // the Words sheet (Glossary, AC53), over the frame: it returns where it was opened from (home, where its ? is,
+        // when opened by its address), with the dotted word it was opened on lit and scrolled to, once
+        words: (pl, banners) => [banners, wordsNode({ closeHref: opened && opened.from !== r.address ? opened.from : '#/t/', entry: opened ? opened.entry : null })] });
+      if (opened && opened.entry && !opened.lit && typeof requestAnimationFrame === 'function') {
+        opened.lit = true;
+        requestAnimationFrame(() => { const h = document.querySelector('[data-k="tl-words-hit"]'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'center' }); });
+      }
       return { ...r, notFound, home, page, node: domOf(tree) };
     },
     /** Keep where the owner is on this place (its scroll), on this device only (AC10). */

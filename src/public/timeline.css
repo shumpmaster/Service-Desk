@@ -468,8 +468,10 @@ html.tl-page .tl .tl-recs a { display: grid; grid-template-columns: 1fr auto; co
 /* RecordReader: a page pushed from the right over what opened it, on the ground; ‹ back names where it came from */
 .tl-sheet.tl-reader { top: 0; bottom: 0; max-height: none; border-radius: 0; padding: calc(var(--safe-top) + 8px) var(--space-20) 32px; background: var(--ground);
   -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
-@media (prefers-reduced-motion: no-preference) { .tl-sheet.tl-reader { animation: tl-push 280ms ease-out; } }
-@keyframes tl-push { from { transform: translateX(100%); } to { transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .tl-sheet.tl-reader { animation: tl-push 280ms ease-out; }
+}
+@keyframes tl-push { from { transform: translateX(100%); } }
 html.tl-page .tl a.tl-sheet-close.tl-rd-back { position: static; display: inline-flex; width: auto; gap: 2px; padding-right: 8px; color: var(--accent-text); font: 400 17px/22px var(--font-sans); }
 .tl-rd-back .i { width: 18px; height: 18px; }
 .tl-reader .kd { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; font: 600 12px/16px var(--font-sans); letter-spacing: .08em; font-variant: small-caps; text-transform: lowercase; color: var(--text-2); }

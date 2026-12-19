@@ -104,8 +104,6 @@ export const BRANCHES_QUERY = `query($owner: String!, $name: String!, $after: St
 }`;
 
 /** A commit (REST's list form) cut to what J1's reader uses: its sha, parents, message, author's name and times. */
-// Hosts (by their tree URL stem) whose trees read answered a tree sha 404 and is read by commit sha instead.
-const TREE_BY_COMMIT = new Set();
 const AGENT_EMAIL = /^[a-z0-9-]+@agents\.invalid$/i;
 export function keptCommit(c) {
   if (!c || typeof c !== 'object' || typeof c.sha !== 'string') return null;
@@ -398,15 +396,9 @@ export async function pollProject(req, deps) {
     }
     const cl = lists.length ? { tooMany: lists.some((x) => x.tooMany), all304: lists.every((x) => x.all304) } : null;
 
-    // 4. The tree, only when the head moved (or the page sent none), by its tree sha (J1). A host that answers a tree sha
-    // 404 but takes the head commit's sha (GitHub's trees read takes either) is read by the commit from then on.
+    // 4. The tree, only when the head moved (or the page sent none), by its tree sha (J1).
     if (!branch304 && headSha !== req.head) {
-      const byCommit = TREE_BY_COMMIT.has(u.tree(''));
-      let tres = await get(u.tree(byCommit ? headSha : treeSha));
-      if (!byCommit && tres && tres.status === 404) {
-        TREE_BY_COMMIT.add(u.tree(''));
-        tres = await get(u.tree(headSha));
-      }
+      const tres = await get(u.tree(treeSha));
       if (!tres || !tres.ok) throw failFrom(tres, nowMs);
       out.tree = await tres.text();
     }

@@ -697,8 +697,11 @@ export function createDesk(opts) {
   desk.keepPages = () => { for (const st of states.values()) savePage(st, true); };
   /** Whether the page reads now: shown in this opening, or a missing card's status file needs the commit list (S-023 AC2). */
   // S-025 AC6: a whole read (a kept one at a later open) still reads until this opening's first branches round has
-  // answered to its last page, since the list is not read before then
-  const pageReading = (st) => Boolean(st.head && st.page && st.page.pinned && (st.pageWanted || cardsNeedMain(st)) && !(st.page.done() && st.page.branchesChecked));
+  // answered to its last page, since the list is not read before then. AC4, AC7, AC2: once it has, a shown page goes on
+  // reading its branches on their own round, at most once each BRANCH_ROUND_MS (the reader's `branchesDue`), so a branch
+  // pushed or merged while the page is shown is placed; a page no longer shown makes no further round
+  const pageReading = (st) => Boolean(st.head && st.page && st.page.pinned && (st.pageWanted || cardsNeedMain(st))
+    && (!(st.page.done() && st.page.branchesChecked) || (st.pageWanted && st.page.branchesDue)));
   /** A status file one commit ever touched whose oldest commit's place on main is not read yet (S-023 AC2; Reviewer N4). */
   function cardsNeedMain(st) {
     const r = st.page;
@@ -2605,6 +2608,8 @@ export function createPageReader({ classOf, now }) {
     get restored() { return s.restored; },
     get checked() { return s.checked; },
     get branchesChecked() { return s.branchesChecked; },
+    /** AC4, AC7: a branches round is under way, or one is due (none read yet, or the last began BRANCH_ROUND_MS ago). */
+    get branchesDue() { const b = s.branches; return Boolean(b.round) || b.list == null || b.readAt == null || now() - b.readAt >= BRANCH_ROUND_MS; },
     get built() { return s.built; },
     /** The list built from these reads, with the key it was built under (kept with the read, AC4). */
     setBuilt(b) { s.built = b; },

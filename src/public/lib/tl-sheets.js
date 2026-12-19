@@ -25,9 +25,11 @@
 import { addressOf, place, repoName } from './tl-address.js';
 import { clockWords, TZ } from './tl-home.js';
 import { snapshotOk } from './sessionevents.js';
-import { parsePulls, parseWorkflowRuns, parseCardPath } from './records.js';
+import { parsePulls, parseWorkflowRuns, parseCardPath, parseCard, parseQuestion } from './records.js';
 import { runState } from './states.js';
 import { answerPlan } from './links.js';
+import { answerButtons, answerText } from './board.js';
+import { boxPlan, GATE_STANDARD_WORDS } from './sandbox.js';
 import { projectConfigOf } from './tl-waiting.js';
 import config from './config.js';
 
@@ -119,7 +121,7 @@ export const KIND_WHAT = {
   check: 'What runs on the builder’s work and on a pull request: the form, the rules, the build and the tests.',
   review: 'One check of the spec by the reviewer. Each try is a round.',
   research: 'Answers a research question, in a memo with its sources.',
-  merge: 'A separate line of work; once merged, it joins the main line.',
+  branch: 'A separate line of work; once merged, it joins the main line.',
   ruling: 'Your ruling on a question, as recorded.',
   hold: KIND_LINES.hold,
   'missing card': KIND_LINES['missing card'],
@@ -705,7 +707,7 @@ export function decodedCard(entry, text, files = null) {
   const outlook = ol.length && OUTLOOKS.includes(ol[0]) ? ol[0] : NR;
   const marks = outlook !== NR ? ol.slice(1).filter((x) => MARKS.includes(x)) : [];
   const three = THREE.includes(entry.kind);
-  const choices = three || entry.kind === 'handover' ? [] : choicesOf(own, entry.kind);
+  const choices = three || entry.kind === 'handover' ? [] : entry.kind === 'gate' ? gateRulings(choicesOf(own, 'gate')) : choicesOf(own, entry.kind);
   // the recommendation's `Sure:` and `Would change it:`, as the record gives them (its full stop kept)
   const rec = /RECOMMENDATION:[^\n]*?Sure:\s*([^.\n]+)\.(?:\s*Would change it:\s*([^\n]+?)\s*$)?/m.exec(String(own || ''));
   const sure = pw && rec ? rec[1].trim() : NR;
@@ -723,9 +725,34 @@ export function decodedCard(entry, text, files = null) {
 // ---------- the answer buttons (AC21; KindSheet v51: Needs you's) ----------
 const capWord = (w) => String(w).charAt(0).toUpperCase() + String(w).slice(1);
 /**
- * What a waiting step's choices answer, as Needs you answers it (src/lib/links.js answerPlan's target): a question's
- * (its name), a card's or a gate's (its answer file, src/lib/records.js parseCardPath); null for any other kind.
+ * A gate's choices: the four standard rulings Needs you offers on a gate (sandbox.js GATE_STANDARD_WORDS, board.js
+ * answerButtons), each as the card's `## 4. Options` gives it where it does, else in the design's words (GATE_WORDS) with
+ * its parts "not recorded"; then any other word the card lists.
  */
+function gateRulings(choices) {
+  const own = new Map(choices.map((c) => [c.key, c]));
+  const std = GATE_STANDARD_WORDS.map((w) => own.get(w) || { key: w, label: GATE_WORDS[w], words: null, own: null, designed: true,
+    brings: NR, asks: NR, cost: NR, cant_be_undone: w === 'kill', recommended: false, picked: false });
+  return [...std, ...choices.filter((c) => !GATE_STANDARD_WORDS.includes(c.key))];
+}
+/**
+ * The waiting thing as Needs you holds it (src/lib/model.js's flagged item, the `f` board.js answerButtons takes): a
+ * question's { name, title, parsed }, a card's or a gate's parseCardPath parts with its parsed record, from the record
+ * the desk has already read (`files`); null for any other kind. No read of its own.
+ */
+export function needsYouItem(entry, files = null) {
+  const path = recordPathOf(entry, files);
+  const text = files && path && typeof files[path] === 'string' ? files[path] : null;
+  if (entry.kind === 'question') {
+    const name = String(entry.id).replace(/^question:/, '');
+    const parsed = text != null ? { text, ...parseQuestion(text, name) } : null;
+    return { kind: 'question', question: { name, path, title: parsed ? parsed.title : name, parsed } };
+  }
+  if (entry.kind !== 'card' && entry.kind !== 'gate') return null;
+  const card = path ? parseCardPath(path) : null;
+  return card ? { kind: 'card', card: { ...card, parsed: text != null ? { text, ...parseCard(text) } : null } } : null;
+}
+/** What a waiting step's choices answer (answerPlan's target), kept for a v2.5 question's text to copy (AC19); null for any other kind. */
 export function answerTarget(entry, choices) {
   const options = list(choices).map((c) => c.key);
   if (!options.length) return null;
@@ -735,21 +762,37 @@ export function answerTarget(entry, choices) {
   return c ? { kind: 'card', answerPath: c.answerPath, options, answered: null } : null;
 }
 /**
- * Each choice's answer, as Needs you's buttons give it (AC21, AC17-AC19): { key → { label, plan } } with answerPlan's
- * plan (the filled-in new-file link, its copy text where the link can't carry it, or a v2.5 question's text to copy),
- * and each button's label as Needs you's (src/lib/board.js answerButtons): "Answer: <word> ↗" on a card, the ruling's
- * word on a gate, "Answer <letter> ↗" on a question. `project` the desk's entry for the repository (J7), `linkCap` J7's.
+ * Each choice's answer, exactly as Needs you's buttons give it (AC21, AC17-AC19; src/lib/board.js answerButtons): its
+ * text from sandbox.js composeAnswer (a gate's Hold with its `Reason:` line, Recycle with `Into:` and `Reason:`, a
+ * question's `Milestone:` line and "Question, as put" / "Options, as put"), its link and copy-cause words from boxPlan,
+ * its label Needs you's. { key → { label, plan, text } }; a question Needs you answers with one button (numbered, or a
+ * file it can't split) under the key null. A choice Needs you's own list leaves out takes the same answerText and boxPlan.
+ * A v2.5 project's question is text to copy (AC19, answerPlan), as today. `files` the records the desk has read.
  */
-export function answersOf(entry, choices, project = projectConfigOf(entry.project), linkCap = config.linkCap) {
-  const target = answerTarget(entry, choices);
+export function answersOf(entry, choices, project = projectConfigOf(entry.project), linkCap = config.linkCap, files = null) {
   const out = new Map();
-  if (!target || !project) return out;
-  for (const c of choices) {
-    const plan = answerPlan(project, linkCap, target, c.key, '');
-    if (plan.offer !== 'link' && plan.offer !== 'copy') continue;
-    const label = plan.offer === 'copy' ? 'Answer' : entry.kind === 'gate' ? capWord(c.key) : entry.kind === 'question' ? `Answer ${c.key} ↗` : `Answer: ${c.key} ↗`;
-    out.set(c.key, { label, plan });
+  const f = needsYouItem(entry, files);
+  if (!f || !project) return out;
+  if (f.kind === 'question' && project.model !== 'v3') {
+    const target = answerTarget(entry, choices);
+    for (const c of target ? choices : []) {
+      const plan = answerPlan(project, linkCap, target, c.key, '');
+      if (plan.offer === 'copy') out.set(c.key, { label: 'Answer', plan, text: plan.copy });
+    }
+    return out;
   }
+  const buttons = answerButtons(project, f, linkCap, '');
+  const gate = f.kind === 'card' && entry.kind === 'gate';
+  for (const c of list(choices)) {
+    const b = buttons.find((x) => x.value === c.key);
+    if (b) { out.set(c.key, { label: b.label, plan: b.plan, text: b.text }); continue; }
+    if (f.kind !== 'card') continue;
+    const a = answerText(f, c.key, '');
+    const plan = boxPlan(project, linkCap, { form: 'card', path: a.path }, a.text);
+    out.set(c.key, { label: gate ? capWord(c.key) : `Answer: ${c.key} ↗`, plan, text: a.text });
+  }
+  const one = buttons.length === 1 && buttons[0].value === null && buttons[0].plan ? buttons[0] : null;
+  if (f.kind === 'question' && one && !out.size) out.set(null, { label: one.label, plan: one.plan, text: one.text });
   return out;
 }
 /** A choice's buttons: its answer link and, where the link can't carry the answer, its own Copy (sandbox.js choiceCopy). */
@@ -772,7 +815,7 @@ function answerButtonsNode(a) {
 export function waitSheet(entry, ctx) {
   const card = decodedCard(entry, null, ctx.files || {});
   const p = card.parts;
-  const answers = answersOf(entry, p.choices, ctx.project || projectConfigOf(entry.project), ctx.linkCap || config.linkCap);
+  const answers = answersOf(entry, p.choices, ctx.project || projectConfigOf(entry.project), ctx.linkCap || config.linkCap, ctx.files || {});
   const plans = [...answers.values()].map((a) => a.plan);
   const warning = (plans.find((x) => x.warning) || {}).warning || null;
   const cause = (plans.find((x) => x.copy && x.words) || {}).words || null;
@@ -812,7 +855,9 @@ export function waitSheet(entry, ctx) {
     n('div', { class: 'tl-dc', 'data-k': 'tl-decoded' },
       line('The idea', p.idea), line('Established', p.established), line('Not yet', p.not_yet),
       p.choices.length ? [n('h3', {}, 'Your choices'), warning ? n('p', { class: 'by', role: 'note' }, warning) : null,
-        n('ul', { class: 'tl-choices', 'data-k': 'tl-choices' }, p.choices.map(choiceNode)), cause ? n('p', { class: 'by' }, cause) : null] : null,
+        n('ul', { class: 'tl-choices', 'data-k': 'tl-choices' }, p.choices.map(choiceNode))] : null,
+      answers.has(null) ? [warning && !p.choices.length ? n('p', { class: 'by', role: 'note' }, warning) : null, answerButtonsNode(answers.get(null))] : null,
+      cause ? n('p', { class: 'by' }, cause) : null,
       p.choices.length ? [line('How sure', p.sure), line('Would change it', p.would_change)] : null,
       line('Next', p.next), line('Heading', p.heading), line('What it took', NR)),
     n('p', { class: 'acts' }, n('a', { class: 'tl-ink', href: gh, target: '_blank', rel: 'noopener', 'data-k': 'tl-open-github' }, icon('ext'), SHEET_WORDS.openGitHub)),

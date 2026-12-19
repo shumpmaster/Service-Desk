@@ -219,7 +219,7 @@ test('The key (11, 14): "Check", never "Check run"; decisions/ files are "Decisi
     assert.ok(/<p class="kd"><svg class="ki"/.test(kd), `${kind}: its icon first`);
     assert.ok(textOf(r.node).includes(kindWord({ kind })), `${kind}: its word`);
     // round 3: a kind the design names only (a commit, a decision, an answer, any other record) draws no line
-    assert.equal(kd.includes('<p class="kl">'), !['commit', 'decision', 'answer', 'other'].includes(kind), `${kind}: its line, or none`);
+    assert.equal(kd.includes('<p class="kl">'), !['commit', 'decision', 'answer', 'other', 'merge'].includes(kind), `${kind}: its line, or none`);
   }
   for (const [kind, name] of [['card', 'Stop card'], ['card', 'Readiness card'], ['card', 'Failure card'], ['gate', 'Design gate'], ['question', 'Question'], ['pull request', 'Pull request'], ['deploy', 'Deploy'], ['handover', 'Start the next session']]) {
     const t = textOf(waitSheet({ id: 'x', project: REPO, kind, name, title: 't' }, ctx()).node);

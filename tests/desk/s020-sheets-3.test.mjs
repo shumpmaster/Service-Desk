@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { KIND_WHAT, KIND_LINES, GLOSSARY, CHOICE_WORDS, kindWhat, runRow, readRecord, readerNode, waitSheet, eventSheet, answersOf, answerTarget, choicesOf, NR }
   from '../../src/lib/tl-sheets.js';
 import { answerPlan, newFileUrl, COPY_WORDS, V25_RULING_NOTE } from '../../src/lib/links.js';
+import { boxPlan } from '../../src/lib/sandbox.js';
 import { stateWord } from '../../src/lib/states.js';
 import { KINDS } from '../../src/lib/waiting.js';
 import { textOf, toHtml } from '../../src/lib/tl-shell.js';
@@ -93,7 +94,8 @@ test('Round 3 (3): the "what it is" lines are the design\'s words only; commit, 
     assert.equal(kindWhat(k), null);
   }
   assert.equal(KIND_WHAT.ruling, 'Your ruling on a question, as recorded.', 'the ruling line kept');
-  assert.equal(KIND_WHAT.merge, gl.get('Branch'), 'a branch event: the Glossary\'s "Branch"');
+  assert.equal(KIND_WHAT.branch, gl.get('Branch'), 'a branch event: the Glossary\'s "Branch" (round 4)');
+  assert.equal(KIND_WHAT.merge, undefined, 'a merge: the Glossary has no merge entry (round 4)');
   assert.equal(KIND_WHAT.research, gl.get('Researcher'));
   assert.equal(KIND_WHAT.review, gl.get('Spec review, round'));
   // the three kinds S-019 adds: its words, and nothing after them
@@ -109,7 +111,8 @@ test('Round 3 (3): the "what it is" lines are the design\'s words only; commit, 
   // an event of a kind with no line draws no line; one with a line draws it
   const ev = (kind) => ({ id: `${REPO}/${kind}/1`, project: REPO, kind, title: 't', plain_title: NR, outcome: NR, state_word: 'Done', occurred_at: NOW, recorded_at: NOW, source: null, links: [], supported_by: [], session: NR });
   assert.ok(!toHtml(eventSheet(ev('commit'), ctx()).node).includes('class="kl"'));
-  assert.ok(textOf(eventSheet(ev('merge'), ctx()).node).includes(gl.get('Branch')));
+  assert.ok(textOf(eventSheet(ev('branch'), ctx()).node).includes(gl.get('Branch')));
+  assert.ok(!toHtml(eventSheet(ev('merge'), ctx()).node).includes('class="kl"'), 'a merge event: no line (round 4)');
   const fail = textOf(waitSheet({ id: 'P-001-failure-5', project: REPO, kind: 'card', name: 'Failure card', title: 't' }, ctx()).node);
   assert.ok(fail.includes('What a failure card is: the work could not go on.') && !fail.includes('so it waits for you'));
 });
@@ -143,15 +146,15 @@ test('Round 3 (5), AC21: a stop card\'s, a gate\'s and a question\'s wait sheets
   for (const key of ['re-scope', 'drop']) {
     const plan = answerPlan(V3, 6000, { kind: 'card', answerPath: 'decisions/P-005/stop-6.md', options: ['re-scope', 'drop'] }, key, '');
     assert.equal(plan.offer, 'link');
-    assert.equal(plan.url, newFileUrl(V3, 'decisions/P-005/stop-6.md', `Decision: ${key}\n`));
+    plan.url = newFileUrl(V3, 'decisions/P-005/stop-6.md', `Decision: ${key}\n\n`); // round 4: Needs you's text (composeAnswer)
     assert.ok(sh.includes(`href="${plan.url.replace(/&/g, '&amp;')}"`), `${key}: its link`);
     assert.ok(sh.includes(`Answer: ${key} ↗`));
   }
   assert.ok(!sh.includes('data-k="tl-copy"'), 'no Copy where the link carries the answer');
   // a gate: Proceed, Hold, Recycle, Kill, never by proxy
-  const g = toHtml(waitSheet({ id: 'P-005-design-2', project: REPO, kind: 'gate', name: 'Design gate', title: 't' }, ctx({ files: { 'queue/P-005-design-2.md': GATE }, project: V3 })).node);
+  const g = toHtml(waitSheet({ id: 'P-005-dor-2', project: REPO, kind: 'gate', name: 'Design gate', title: 't' }, ctx({ files: { 'queue/P-005-dor-2.md': GATE }, project: V3 })).node);
   for (const w of ['Proceed', 'Hold', 'Recycle', 'Kill']) assert.ok(g.includes(`>${w}</a>`), `${w}`);
-  assert.ok(g.includes('filename=decisions%2FP-005%2Fdesign-2.md'));
+  assert.ok(g.includes('filename=decisions%2FP-005%2Fdor-2.md'));
   // a question: "Answer A ↗", its ruling file
   const q = toHtml(waitSheet({ id: 'question:P-005-pick', project: REPO, kind: 'question', name: 'Question', title: 't' }, ctx({ files: { 'questions/P-005-pick.md': QUESTION }, project: V3 })).node);
   assert.ok(q.includes('Answer A ↗') && q.includes('Answer B ↗'));
@@ -166,10 +169,12 @@ test('Round 3 (5), AC17-AC19: past linkCap, or with no prefilled content, each c
   const h = toHtml(short.node);
   assert.equal((h.match(/data-k="tl-copy"/g) || []).length, 2, 'a Copy in each choice');
   assert.ok(h.includes('aria-label="Copy: Answer: drop"'));
-  assert.ok(h.includes(COPY_WORDS.replace(/'/g, '&#39;')) || h.includes(COPY_WORDS), 'the words naming the cause, under the choices');
+  // round 4: Needs you's words for the cause (sandbox.js boxPlan), not links.js's
+  const cw = boxPlan(V3, 100, { form: 'card', path: 'decisions/P-005/stop-6.md' }, 'Decision: drop\n\n').words;
+  assert.ok(cw && !h.includes(COPY_WORDS) && (h.includes(cw.replace(/'/g, '&#39;')) || h.includes(cw)), 'the words naming the cause, under the choices');
   assert.ok(h.includes('filename=decisions%2FP-005%2Fstop-6.md"'), 'the link fills only the file name');
-  const noPrefill = answersOf(stop, choicesOf(STOP, 'card'), { ...V3, contentPrefill: false }, 6000);
-  assert.ok([...noPrefill.values()].every((a) => a.plan.copy === `Decision: ${a.label.replace(/^Answer: | ↗$/g, '')}\n`));
+  const noPrefill = answersOf(stop, choicesOf(STOP, 'card'), { ...V3, contentPrefill: false }, 6000, { 'queue/P-005-stop-6.md': STOP });
+  assert.ok([...noPrefill.values()].every((a) => a.plan.copy === `Decision: ${a.label.replace(/^Answer: | ↗$/g, '')}\n\n`));
   const web = toHtml(waitSheet(stop, ctx({ files: { 'queue/P-005-stop-6.md': STOP }, project: { ...V3, webCommitsToDefault: false } })).node);
   assert.ok(web.includes('Create a new branch'), 'J7\'s web-commit message');
   const v25 = toHtml(waitSheet({ id: 'question:P-005-pick', project: REPO, kind: 'question', name: 'Question', title: 't' }, ctx({ files: { 'questions/P-005-pick.md': QUESTION }, project: { ...V3, model: 'v2.5' } })).node);

@@ -1859,8 +1859,10 @@ export function createDesk(opts) {
       // a model that can't be built holds no question to wait for
     }
     if (st.closed.gen === st.closedGen && (st.closed.state === 'done' || st.closed.state === 'failed')) st.closedSettled = true;
-    // S-025 AC11: a finished read at which the page's list is whole moves the list's as-of time on
-    if (outcome.ok && st.page && st.page.checked && st.page.done()) st.pageAsOf = st.lastSuccessAt;
+    // S-025 AC11: a finished read at which the page's list is whole moves the list's as-of time on. L-0093: not while a
+    // read of the page's own (a commit-list page, a branches page or a compare) has failed and is not read since, so
+    // "Can't read since" and the Now row hold the time the list was last read whole while only those reads fail
+    if (outcome.ok && st.page && st.page.checked && st.page.done() && !st.page.failing) st.pageAsOf = st.lastSuccessAt;
     savePage(st);
     st.pending = false;
     // A throw while the page renders (or builds the model it renders) must never stop polling
@@ -2570,6 +2572,8 @@ export function createPageReader({ classOf, now }) {
     }
     return since;
   }
+  /** L-0093: whether a commit-list page, branches page or compare read has failed (any try) and is not read since. */
+  const failing = () => [...s.tries].some(([k, t]) => (k.startsWith('list:') || k === 'branches' || k.startsWith('cmp:')) && t.n >= 1);
   /** Whether the page holds a whole read to draw from (a kept one at a later open, or this one once done). */
   const drawable = () => Boolean(s.pinned && s.list.done && s.branches.list && s.filesAt);
 
@@ -2609,6 +2613,7 @@ export function createPageReader({ classOf, now }) {
     get checked() { return s.checked; },
     get branchesChecked() { return s.branchesChecked; },
     /** AC4, AC7: a branches round is under way, or one is due (none read yet, or the last began BRANCH_ROUND_MS ago). */
+    get failing() { return failing(); },
     get branchesDue() { const b = s.branches; return Boolean(b.round) || b.list == null || b.readAt == null || now() - b.readAt >= BRANCH_ROUND_MS; },
     get built() { return s.built; },
     /** The list built from these reads, with the key it was built under (kept with the read, AC4). */

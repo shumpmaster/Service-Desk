@@ -236,8 +236,22 @@ function drawLanes(evs, laneName) {
  * The card's model for a page: { base, state, keep(e), hiddenLanes, sel, selRange, chip, counts, cutName, onMain(id) }.
  * `m` is the page's model as far as tl-page.js has made it (state, waiting, name, project, files).
  */
+// S-025 AC5: what the base alone decides is worked out once for each base (each list built), never each minute
+const drawMemo = new WeakMap();
+function baseParts(base) {
+  let v = drawMemo.get(base);
+  if (!v) {
+    v = { onMain: new Set(base.stations.filter((s) => s.main).map((s) => s.e.id)), waits: base.stations.filter((s) => s.e.waits_on_owner === true), svg: null, counts: null };
+    drawMemo.set(base, v);
+  }
+  return v;
+}
+/** What the drawing of the map depends on besides its base: the owner's choices and the Now station. */
+const sigOf = (mm) => JSON.stringify([mm.state.cut, [...mm.state.off].sort(), mm.sel, mm.now]);
+
 export function mapModel(base, state, m) {
-  const onMain = new Set(base.stations.filter((s) => s.main).map((s) => s.e.id));
+  const bp = baseParts(base);
+  const onMain = bp.onMain;
   const laneKey = (e) => (onMain.has(e.id) ? 'main' : base.laneOf.get(e.id) || null);
   const off = state.off;
   const keep = (e) => {
@@ -255,13 +269,16 @@ export function mapModel(base, state, m) {
   const ms = sel ? base.milestones.find((x) => x.number === sel) : null;
   const chip = selRange && ms ? { number: ms.number, title: ms.title, code: ms.code } : null;
   // the now station: what waits on the owner here, newest (FixedCentre v36); none with nothing waiting (BranchMap v50)
-  const waits = base.stations.filter((s) => s.e.waits_on_owner === true);
+  const waits = bp.waits;
   const now = m.waiting && m.waiting.length && waits.length ? waits[waits.length - 1].e.id : null;
   return { base, state, keep, filtering, laneKey, onMain: (id) => onMain.has(id), sel, selRange, chip, now, cutName: CUT_NAME.get(state.cut) };
 }
 
 /** Each cut's count of the list's event rows it keeps (MapFilter's panel), with the branch switches as they are. */
 export function cutCounts(mm, rows) {
+  const bp = baseParts(mm.base);
+  const sig = JSON.stringify([...mm.state.off].sort());
+  if (bp.counts && bp.counts.rows === rows && bp.counts.sig === sig) return bp.counts.v;
   const out = {};
   for (const [id] of CUTS) {
     let k = 0;
@@ -274,6 +291,7 @@ export function cutCounts(mm, rows) {
     }
     out[id] = k;
   }
+  bp.counts = { rows, sig, v: out };
   return out;
 }
 
@@ -327,6 +345,14 @@ function laneText(l, off) {
   return n('text', { class: `lb${off ? ' off' : ''}`, x: String(l.x0), y: String(l.y - 10), 'data-lane': l.key },
     n('title', {}, [l.label, words, l.code].filter(Boolean).join(' ')),
     l.label ? n('tspan', { class: 'no' }, `${l.label} `) : null, short, l.code ? n('tspan', { class: 'cd' }, ` ${l.code}`) : null);
+}
+
+/** The branch map's svg, drawn again only when its base or what it depends on changes (S-025 AC5), never for a minute. */
+function svgOf(mm) {
+  const bp = baseParts(mm.base);
+  const sig = sigOf(mm);
+  if (!bp.svg || bp.svg.sig !== sig) bp.svg = { sig, v: branchSvg(mm) };
+  return bp.svg.v;
 }
 
 /** The branch map's svg (BranchMap, MilestoneSelect's outline, the window and the arrow FixedCentre places). */
@@ -427,7 +453,7 @@ export function mapNode(m, mm, counts, since = null, atNumber = null) {
   return n('section', { class: `tl-mc${reading ? ' reading' : ''}${st.cut !== 'all' || st.off.size ? ' filtering' : ''}`, 'data-k': 'tl-map', 'aria-label': 'The map' },
     line,
     reading ? n('div', { class: 'tl-bm-vp shim', 'aria-hidden': 'true' })
-      : [n('div', { class: 'tl-bm-vp' }, n('div', { class: 'tl-bm-in' }, branchSvg(mm))), filterNode(mm, counts)],
+      : [n('div', { class: 'tl-bm-vp' }, n('div', { class: 'tl-bm-in' }, svgOf(mm))), filterNode(mm, counts)],
     chip, handle);
 }
 

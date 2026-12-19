@@ -468,7 +468,7 @@ html.tl-page .tl .tl-recs a { display: grid; grid-template-columns: 1fr auto; co
 .tl-choices .ck { margin: 0; }
 .tl-choices .cw { margin: 2px 0 0; font: 400 15px/21px var(--font-sans); color: var(--text-1); }
 /* a choice's answer buttons (AC21, Needs you's): the answer link, and Copy where the link can't carry the answer */
-.tl-choices .ab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 0; }
+.tl-choices .ab, .tl-one .ab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 0; }
 .tl-sheet .tl-copy { min-height: var(--size-hit); min-width: var(--size-hit); padding: 0 16px; border: 0; border-radius: var(--radius-full); background: var(--fill); color: var(--text-1); font: 600 15px/20px var(--font-sans); cursor: pointer; }
 .tl-sheet .tl-cptext { margin: 8px 0 0; padding: 8px 10px; border-radius: var(--radius-10); background: var(--fill); color: var(--text-1); font: 400 13px/18px var(--font-sans); white-space: pre-wrap; overflow-wrap: anywhere; }
 .tl-sheet .tl-irr { display: inline-block; padding: 0 7px; border-radius: var(--radius-6); font: 600 13px/18px var(--font-sans); color: var(--status-bad-tag); background: var(--status-bad-tag-bg); }

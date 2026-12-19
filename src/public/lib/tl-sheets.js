@@ -856,7 +856,9 @@ export function waitSheet(entry, ctx) {
       line('The idea', p.idea), line('Established', p.established), line('Not yet', p.not_yet),
       p.choices.length ? [n('h3', {}, 'Your choices'), warning ? n('p', { class: 'by', role: 'note' }, warning) : null,
         n('ul', { class: 'tl-choices', 'data-k': 'tl-choices' }, p.choices.map(choiceNode))] : null,
-      answers.has(null) ? [warning && !p.choices.length ? n('p', { class: 'by', role: 'note' }, warning) : null, answerButtonsNode(answers.get(null))] : null,
+      answers.has(null) ? [warning && !p.choices.length ? n('p', { class: 'by', role: 'note' }, warning) : null,
+        // Needs you's one Answer button, in a box of its own so a failed copy shows its text just above it, as a choice's does
+        n('div', { class: 'tl-one', 'data-k': 'tl-one' }, answerButtonsNode(answers.get(null)))] : null,
       cause ? n('p', { class: 'by' }, cause) : null,
       p.choices.length ? [line('How sure', p.sure), line('Would change it', p.would_change)] : null,
       line('Next', p.next), line('Heading', p.heading), line('What it took', NR)),

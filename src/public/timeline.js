@@ -431,7 +431,9 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
           const said = (w) => { if (isBtn) cp.textContent = w; };
           const failed = () => {
             said('Copy failed: select the text above');
-            const pre = cp.closest('li') && cp.closest('li').querySelector('.tl-cptext');
+            // the choice's row, or the box of a question's one Answer button (tl-sheets.js waitSheet)
+            const box = cp.closest('li, .tl-one');
+            const pre = box && box.querySelector('.tl-cptext');
             if (pre) pre.hidden = false;
           };
           try {

@@ -20,7 +20,23 @@ import { readTimeline } from '../../../src/lib/eventreader.js';
 import { STATES, stateToken } from '../../../src/lib/states.js';
 import { viewOf } from './view.mjs';
 import { waitingRead } from '../../../src/lib/tl-waiting.js';
+import { decodedCard, recordPathOf } from '../../../src/lib/tl-sheets.js';
 import { readsOf } from './reads.mjs';
+
+/**
+ * The J4 entry a `decoded-card` case opens: the list's own where it holds it, else the step its id names (d3-README,
+ * brief 3b: "open.id may name a step whether or not the list holds it"), told by J4's id forms.
+ */
+function entryOf(caseData, id) {
+  let listed = [];
+  try { listed = waitingRead(caseData).waiting; } catch { listed = []; }
+  const e = listed.find((x) => x.id === id);
+  if (e) return e;
+  const project = ((caseData.projects || [])[0] || {}).project || null;
+  const kind = /^question:/.test(id) ? 'question' : /^status:/.test(id) ? 'missing card' : /^pr:/.test(id) ? 'pull request' : /^deploy:/.test(id) ? 'deploy'
+    : /^handover:/.test(id) ? 'handover' : /^ci-hold-/.test(id) ? 'hold' : /-merge-(by-hand|conflict)$/.test(id) ? 'merge' : /-(dor|criteria|launch)-\d+$/.test(id) ? 'gate' : 'card';
+  return { id, project, kind };
+}
 
 // The sixteen kinds of the three parts' contract (part 1: read, colours; part 2: view; part 3: the rest).
 export const KINDS = ['read', 'colours', 'view', 'waiting-list', 'widget-list', 'alert-run', 'action-page', 'notice-open',
@@ -38,6 +54,15 @@ export function run(caseData) {
     }
     case 'view':
       return viewOf(caseData);
+    case 'decoded-card': {
+      // AC57: the card of one waiting step, each part from its record (src/lib/tl-sheets.js decodedCard)
+      const id = caseData.open && caseData.open.id;
+      const e = entryOf(caseData, id);
+      // the files read hand it its record, a gate's case and a handover's session lines (recordPathOf, gateCaseOf)
+      const files = Object.assign({}, ...(caseData.projects || []).map((p) => (p && p.files) || {}));
+      const path = recordPathOf(e, files);
+      return { card: decodedCard(e, path ? files[path] : null, files) };
+    }
     case 'reads':
       // S-025 J2: the desk's reads on the case's fake GitHub and clock, minute by minute (reads.mjs); a promise
       return readsOf(caseData);

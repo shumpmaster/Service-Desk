@@ -397,12 +397,18 @@ html.tl-page .tl a.tl-work { color: var(--text-1); }
 /* SessionList: a sheet of BottomSheet's shape over a scrim; its close mark, 44 to tap */
 html.tl-page .tl a.tl-scrim { position: fixed; inset: 0; z-index: 45; background: var(--scrim); }
 .tl-sheet { position: fixed; z-index: 46; left: 0; right: 0; bottom: 0; max-height: 86vh; overflow-y: auto; padding: 18px var(--space-20) calc(24px + env(safe-area-inset-bottom, 0px));
-  border-radius: var(--radius-28) var(--radius-28) 0 0; background: var(--surface-sheet); box-shadow: var(--shadow-sheet); -webkit-backdrop-filter: blur(30px) saturate(2); backdrop-filter: blur(30px) saturate(2); }
-html.tl-page .tl a.tl-sheet-close { position: absolute; top: 10px; right: 12px; width: var(--size-hit); height: var(--size-hit); display: grid; place-items: center; color: var(--text-2); }
-.tl-sheet .kd { margin: 0; font: 600 12px/16px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
+  border-radius: var(--radius-28) var(--radius-28) 0 0; background: var(--surface); box-shadow: var(--shadow-sheet); }
+html.tl-page .tl a.tl-sheet-close { position: absolute; top: 10px; right: 12px; width: var(--size-hit); height: var(--size-hit); display: grid; place-items: center; color: var(--text-2-on-field); }
+/* Every sheet (KindSheet, the event and card sheets, the wait sheets, SessionList, Words) is drawn on a solid ground,
+   surface, white in light and near black in dark, with no glass: nothing behind it shows through (the owner's answer,
+   decisions/questions/P-005-sheet-contrast.md); the reader is on the ground, also solid. A sheet's grey words are
+   text-2-on-field: 6.70:1 on surface and 5.55:1 on fill in light, 5.94:1 and 4.86:1 in dark. */
+.tl-sheet .kd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-right: 48px; font: 600 12px/16px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--text-2-on-field); }
+/* a code is shown as written; only the kind's word is in capitals */
+.tl-sheet .kd .code { letter-spacing: normal; text-transform: none; }
 .tl-sheet h2 { margin: 4px 48px 4px 0; font: 700 22px/28px var(--font-sans); }
 .tl-sheet h3 { margin: 18px 0 4px; font: 600 15px/20px var(--font-sans); }
-.tl-sheet .by, .tl-sheet .pipe { margin: 0; font: 400 14px/19px var(--font-sans); color: var(--text-2); }
+.tl-sheet .by, .tl-sheet .pipe { margin: 0; font: 400 14px/19px var(--font-sans); color: var(--text-2-on-field); }
 .tl-ses-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .tl-ses { padding: 12px; border-radius: var(--radius-16); background: var(--surface); box-shadow: var(--shadow-card); }
 .tl-ses p { margin: 2px 0 0; font: 400 14px/19px var(--font-sans); color: var(--text-1); }
@@ -414,3 +420,100 @@ html.tl-page .tl a.tl-sheet-close { position: absolute; top: 10px; right: 12px; 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .tl-pill > summary, .tl-menu, .tl-sheet { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface); }
 }
+/* Piece 12 (S-020: AC13, AC51, AC53, AC57): the sheets (KindSheet, DecodedCard, CheckList, SessionLink), the handover
+   card (SessionItem), the record reader (RecordReader), the Words sheet (Glossary) and home's ? (v56: .pw-qbtn, .pw-gl).
+   Tokens only; every word on its ground at 4.5:1 or better in both themes, the grounds solid (the sheet's surface, the
+   reader's ground, and fill, fill-selected and the tags' washes on them): text-1 for words, and for every grey word on
+   a sheet or the reader text-2-on-field, never text-2, which is under 4.5:1 on fill in light (4.29:1); the tags' words
+   on their washes; accent-text on the ground. Every control 44 by 44. */
+.tl-sheet .grab { display: block; width: 36px; height: 5px; margin: -8px auto 10px; border-radius: 3px; background: var(--grabber); }
+.tl-sheet .code, .tl-reader .code { font: 400 13px/18px var(--font-sans); color: var(--text-2-on-field); overflow-wrap: anywhere; }
+/* KindSheet's top: the kind's icon and word, then the one line on what the kind is */
+.tl-sheet .kd .ki { width: 16px; height: 16px; flex: none; color: var(--text-1); }
+.tl-sheet .kd .tl-dot { color: inherit; }
+.tl-sheet .oc, .tl-sheet .kl { margin: 6px 0 0; font: 400 16px/22px var(--font-sans); color: var(--text-1); }
+.tl-sheet .kl { color: var(--text-2-on-field); font-size: 15px; }
+.tl-sheet .ln { margin: 4px 0 0; font: 400 15px/21px var(--font-sans); color: var(--text-1); }
+.tl-sheet .ln b { font-weight: 600; }
+.tl-sheet .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0; }
+html.tl-page .tl a.tl-ink { display: inline-flex; align-items: center; gap: 6px; min-height: var(--size-hit); padding: 0 16px; border-radius: var(--radius-full);
+  background: var(--ink-button); color: var(--ink-button-text); font: 600 15px/20px var(--font-sans); text-decoration: none; }
+.tl-ink .i { width: 16px; height: 16px; }
+.tl-recs { list-style: none; margin: 4px 0 0; padding: 0; border-radius: var(--radius-12); background: var(--surface); box-shadow: var(--shadow-card); }
+.tl-recs li + li { border-top: 1px solid var(--separator); }
+html.tl-page .tl .tl-recs a { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; min-height: var(--size-hit); padding: 8px 12px; color: var(--text-1); text-decoration: none; }
+.tl-recs .t { font: 400 15px/20px var(--font-sans); }
+.tl-recs .f { grid-column: 1; font: 400 13px/18px var(--font-sans); color: var(--text-2-on-field); }
+.tl-recs .cv { grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 14px; height: 14px; color: var(--icon); }
+.tl-slink { margin: 10px 0 0; padding: 10px 12px; border-radius: var(--radius-12); background: var(--fill); }
+.tl-stag { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 7px; border-radius: var(--radius-6); font: 400 12px/20px var(--font-sans);
+  color: var(--text-1); background: var(--surface); box-shadow: inset 0 0 0 1px var(--control-border); }
+.tl-stag.claude { box-shadow: none; background: var(--fill-selected); }
+.tl-stag .d { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.tl-slink .bb { margin: 6px 0 0; font: 400 14px/19px var(--font-sans); color: var(--text-1); }
+.tl-slink .sl { display: block; color: var(--text-2-on-field); }
+.tl-slink .sl b { color: var(--text-1); }
+.tl-checks { list-style: none; margin: 4px 0 0; padding: 0; }
+.tl-checks li { display: flex; align-items: center; gap: 8px; min-height: var(--size-hit); font: 400 15px/20px var(--font-sans); }
+.tl-checks .d { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--status-wait-dot); }
+.tl-checks .ok .d { background: var(--status-ok); }
+.tl-checks .bad .d { background: var(--status-bad-dot); }
+.tl-checks .w { padding: 0 6px; border-radius: var(--radius-6); font-weight: 600; font-size: 13px; color: var(--status-wait-tag); background: var(--status-wait-tag-bg); }
+.tl-checks .ok .w { color: var(--status-ok-tag); background: var(--status-ok-tag-bg); }
+.tl-checks .bad .w { color: var(--status-bad-tag); background: var(--status-bad-tag-bg); }
+.tl-checks .t { flex: 1; }
+.tl-dc { margin: 10px 0 0; }
+.tl-choices { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.tl-choices li { padding: 10px 12px; border-radius: var(--radius-12); background: var(--surface); box-shadow: inset 0 0 0 1px var(--edge); }
+.tl-choices li.rec { box-shadow: inset 0 0 0 2px var(--accent); }
+.tl-choices .cl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; font: 400 16px/22px var(--font-sans); }
+.tl-choices .ck { margin: 0; }
+.tl-choices .cw { margin: 2px 0 0; font: 400 15px/21px var(--font-sans); color: var(--text-1); }
+/* a choice's answer buttons (AC21, Needs you's): the answer link, and Copy where the link can't carry the answer */
+.tl-choices .ab, .tl-one .ab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 0; }
+.tl-sheet .tl-copy { min-height: var(--size-hit); min-width: var(--size-hit); padding: 0 16px; border: 0; border-radius: var(--radius-full); background: var(--fill); color: var(--text-1); font: 600 15px/20px var(--font-sans); cursor: pointer; }
+.tl-sheet .tl-cptext { margin: 8px 0 0; padding: 8px 10px; border-radius: var(--radius-10); background: var(--fill); color: var(--text-1); font: 400 13px/18px var(--font-sans); white-space: pre-wrap; overflow-wrap: anywhere; }
+.tl-sheet .tl-irr { display: inline-block; padding: 0 7px; border-radius: var(--radius-6); font: 600 13px/18px var(--font-sans); color: var(--status-bad-tag); background: var(--status-bad-tag-bg); }
+.tl-sheet .om { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.tl-om { display: inline-block; height: 20px; padding: 0 8px; border-radius: var(--radius-full); font: 600 12px/20px var(--font-sans); color: var(--text-1); box-shadow: inset 0 0 0 1px var(--control-border); }
+.tl-omk { display: inline-block; height: 18px; padding: 0 7px; border-radius: var(--radius-6); font: 600 11px/18px var(--font-sans); color: var(--on-grey); background: var(--button-grey); }
+.tl-omk.wait { color: var(--status-wait-tag); background: var(--status-wait-tag-bg); }
+/* Process fault: status-bad-tag on status-bad-tag-bg laid on the sheet's surface wherever the mark sits (the handover
+   card's fill included), 4.70:1 light and 4.63:1 dark; on fill, without the surface under it, dark would be 3.82:1 */
+.tl-omk.bad { color: var(--status-bad-tag); background: linear-gradient(var(--status-bad-tag-bg), var(--status-bad-tag-bg)), var(--surface); }
+.tl-ho { margin: 8px 0 0; padding: 12px; border-radius: var(--radius-16); background: var(--fill); }
+.tl-ho h2 { margin-right: 0; }
+.tl-ev .sid { margin: 2px 0 0; }
+.tl-ses.on { box-shadow: inset 0 0 0 2px var(--accent); }
+/* RecordReader: a page pushed from the right over what opened it, on the ground; ‹ back names where it came from */
+.tl-sheet.tl-reader { top: 0; bottom: 0; max-height: none; border-radius: 0; padding: calc(var(--safe-top) + 8px) var(--space-20) 32px; background: var(--ground);
+  -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .tl-sheet.tl-reader { animation: tl-push 280ms ease-out; }
+}
+@keyframes tl-push { from { transform: translateX(100%); } }
+html.tl-page .tl a.tl-sheet-close.tl-rd-back { position: static; display: inline-flex; width: auto; gap: 2px; padding-right: 8px; color: var(--accent-text); font: 400 17px/22px var(--font-sans); }
+.tl-rd-back .i { width: 18px; height: 18px; }
+.tl-reader .kd { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; font: 600 12px/16px var(--font-sans); letter-spacing: .08em; font-variant: small-caps; text-transform: lowercase; color: var(--text-2-on-field); }
+.tl-reader .dm { width: 14px; height: 14px; }
+.tl-reader h2 { margin: 4px 0 2px; font: 700 24px/30px var(--font-sans); color: var(--text-1); }
+.tl-reader .fl { margin: 0; font: 400 13px/18px var(--font-sans); color: var(--text-2-on-field); }
+.tl-reader .op { margin: 14px 0 0; font: 400 19px/28px var(--font-sans); color: var(--text-1); }
+.tl-reader .nt { margin: 4px 0 0; font: 400 13px/18px var(--font-sans); color: var(--text-2-on-field); }
+.tl-reader .tl-ho-rd { margin: 14px 0 0; padding: 12px; border-radius: var(--radius-16); background: var(--fill); }
+.tl-reader .tl-ho-rd .ln { margin: 4px 0 0; font: 400 15px/21px var(--font-sans); color: var(--text-1); }
+.tl-reader .sc h3 { margin: 20px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--separator); font: 600 17px/22px var(--font-sans); color: var(--text-1); }
+.tl-reader .sc p { margin: 6px 0 0; font: 400 16px/24px var(--font-sans); color: var(--text-1); overflow-wrap: anywhere; }
+.tl-reader .ft { margin: 24px 0 0; }
+/* Glossary: the Words sheet, and home's ? that opens it */
+.tl-gl-list { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.tl-gl-list div { padding: 8px 10px; border-radius: var(--radius-12); background: var(--fill); }
+.tl-gl-list div.hit { background: var(--accent-tint); }
+.tl-gl-list dt { font: 600 15px/20px var(--font-sans); color: var(--text-1); }
+.tl-gl-list dd { margin: 2px 0 0; font: 400 14px/19px var(--font-sans); color: var(--text-1-soft); }
+/* home's capsule on the label's row: the row makes room for the ?, which never covers the line under it */
+.tl-hh-top { display: flex; align-items: center; gap: 8px; margin: -14px 0 0; }
+.tl-hh-top .lab { flex: 1; min-width: 0; }
+html.tl-page .tl a.tl-qbtn { flex: none; display: grid; place-items: center; width: var(--size-hit); height: var(--size-hit);
+  border-radius: 50%; background: var(--surface-floating); box-shadow: var(--shadow-chip); color: var(--text-1); font: 700 17px/1 var(--font-sans); text-decoration: none; }
+html.tl-page .tl .tl-dot { color: inherit; text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }

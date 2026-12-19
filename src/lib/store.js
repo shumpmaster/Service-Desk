@@ -50,3 +50,58 @@ export function createStore(backing) {
     },
   };
 }
+
+// Where a project's page's read is kept on the device (specs/S-025.md AC4): IndexedDB, which holds the read's record
+// texts (megabytes; localStorage's few would not), one entry a project. Every read and write is guarded: a device whose
+// storage can't be opened, read or written keeps nothing, and that opening reads as a first open (AC4, "a store that
+// refuses writes"), nothing else changing. The scheduler's `pageStore` ({ load(name), save(name, value) }).
+
+export const PAGE_DB = 'desk-page-reads';
+const PAGE_STORE = 'reads';
+
+export function createPageStore(idb = typeof indexedDB !== 'undefined' ? indexedDB : null) {
+  let dbp = null;
+  const open = () => {
+    if (!idb) return Promise.reject(new Error('no IndexedDB'));
+    if (!dbp) {
+      dbp = new Promise((resolve, reject) => {
+        try {
+          const req = idb.open(PAGE_DB, 1);
+          req.onupgradeneeded = () => { try { req.result.createObjectStore(PAGE_STORE); } catch { /* already there */ } };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error || new Error('IndexedDB open failed'));
+          req.onblocked = () => reject(new Error('IndexedDB blocked'));
+        } catch (e) {
+          reject(e);
+        }
+      });
+      dbp.catch(() => { dbp = null; });
+    }
+    return dbp;
+  };
+  const run = (mode, fn) => open().then((db) => new Promise((resolve, reject) => {
+    const tx = db.transaction(PAGE_STORE, mode);
+    const req = fn(tx.objectStore(PAGE_STORE));
+    tx.oncomplete = () => resolve(req ? req.result : undefined);
+    tx.onerror = () => reject(tx.error || new Error('IndexedDB transaction failed'));
+    tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction aborted'));
+  }));
+  return {
+    load(name) {
+      return run('readonly', (s) => s.get(String(name))).then((v) => (v && typeof v === 'object' ? v : null), () => null);
+    },
+    save(name, value) {
+      return run('readwrite', (s) => s.put(value, String(name))).then(() => true, () => false);
+    },
+  };
+}
+
+/** A store held in memory (the checks' adapter, and a device with no IndexedDB): `refuse` makes every write fail. */
+export function memoryPageStore(initial = {}, { refuse = false } = {}) {
+  const data = new Map(Object.entries(initial && typeof initial === 'object' ? initial : {}));
+  return {
+    load: (name) => (refuse ? null : data.get(String(name)) || null),
+    save: (name, value) => { if (refuse) return false; data.set(String(name), value); return true; },
+    dump: () => Object.fromEntries(data),
+  };
+}

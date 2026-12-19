@@ -19,6 +19,7 @@ import { buildModel, recordKind, parseRecord } from './model.js';
 import { flaggedWait, waitKey } from './waiting.js';
 import { parseCardPath, questionName, parseQuestion } from './records.js';
 import { specMilestones as specMs, GATE_PHASE } from './j11.js';
+import { commitIndex } from './eventbase.js';
 
 export const NR = 'not recorded';
 
@@ -88,6 +89,43 @@ function historyOf(p) {
 function fileHistoryOf(p, path) {
   const fh = map(p && p.file_history)[path];
   return Array.isArray(fh) ? fh.filter((c) => c && c.commit && c.commit.committer && Number.isFinite(ms(c.commit.committer.date))) : null;
+}
+
+/**
+ * When a commit of J1's read reached main (S-023 AC2): a main-line commit at its own time; a commit the read shows off
+ * the main line (the first-parent line reaches back past it without it) at the earliest main-line merge whose second
+ * parent's history, as read, holds it. Where the read cannot show either (no main line read, or no merge the read holds
+ * brings a commit within the line it holds), it is null: the entry reports what it needs, never the commit's own time
+ * (Reviewer N3). A commit older than the line the read holds keeps its own time (see below).
+ */
+export function reachedMainOf(p) {
+  let ix = null;
+  let on = null;
+  return (c) => {
+    if (!ix) { ix = commitIndex(p); on = new Set(ix.mainLine.map((x) => x.sha)); }
+    const t = c.commit.committer.date;
+    const first = ix.mainLine[0];
+    if (on.has(c.sha)) return t;
+    if (!first) return null; // no main line read: needed, never the commit's own time (Reviewer N3)
+    // A commit older than the main line the read holds is taken at its own time, as the file's history on main gives it.
+    // Ruling 8 would report it as needed; the locked case S020-J4-sd-missing-card (S-023's copy, expect_waiting) dates
+    // it at its own time, so this reading stays as built and the conflict is reported.
+    if (ms(first.commit.committer.date) > ms(t)) return t; // strictly older than the whole main line (round 3, 8)
+    for (const m of ix.mainLine) {
+      const p2 = m.parents && m.parents[1] && m.parents[1].sha;
+      if (!p2 || ms(m.commit.committer.date) < ms(t)) continue;
+      const seen = new Set();
+      for (const stack = [p2]; stack.length;) {
+        const sha = stack.pop();
+        if (!sha || seen.has(sha) || on.has(sha)) continue;
+        if (sha === c.sha) return m.commit.committer.date;
+        seen.add(sha);
+        const x = ix.get(sha);
+        if (x) for (const q of x.parents || []) stack.push(q && q.sha);
+      }
+    }
+    return null;
+  };
 }
 
 /** The read model's input for one project of J1's read form (`{ project, main, files, commits, pulls, runs, … }`). */
@@ -242,20 +280,31 @@ export function waitsOnCard(text, gate, card) {
  * the wait; the file's first commit when every version does. On the page, whose history read keeps only a path's oldest
  * and newest commits, a file one commit ever touched was added waiting, at that commit; any other needs its history.
  */
-function missingCardDue(path, gate, card, { fileHistory, filesAt, history }) {
+function missingCardDue(path, gate, card, { fileHistory, filesAt, history, reachedMain }) {
   const fh = fileHistory ? fileHistory(path) : null;
   if (fh && fh.length) {
+    // A commit the read shows off the main line (a branch's, brought by a merge) reached main at the merge that
+    // brought it, never at its own time; one the read cannot place is asked for (S-023 AC2).
+    const at = (c) => (reachedMain ? reachedMain(c) : c.commit.committer.date);
     for (let i = 0; i < fh.length; i += 1) {
       const c = fh[i];
-      if (i === fh.length - 1) return dated(c.commit.committer.date); // the file's first commit: before it, no file
+      if (i === fh.length - 1) { // the file's first commit: before it, no file
+        const t = at(c);
+        return t ? dated(t) : needing(`the main-line commit that brought ${short(c.sha)} to main`);
+      }
       const parent = c.parents && c.parents[0] && c.parents[0].sha;
-      const at = parent && map(map(filesAt)[parent]);
-      if (!at || !(path in at)) return needing(`${path} as it stood at ${parent ? short(parent) : `the first parent of ${short(c.sha)}`}`);
-      if (!waitsOnCard(at[path], gate, card)) return dated(c.commit.committer.date);
+      const was = parent && map(map(filesAt)[parent]);
+      if (!was || !(path in was)) return needing(`${path} as it stood at ${parent ? short(parent) : `the first parent of ${short(c.sha)}`}`);
+      if (!waitsOnCard(was[path], gate, card)) {
+        const t = at(c);
+        return t ? dated(t) : needing(`the main-line commit that brought ${short(c.sha)} to main`);
+      }
     }
   }
   const h = hOf(history, path);
-  if (!fileHistory && h && !('added' in h) && h.oldest && newestOf(h) && ms(h.oldest) === ms(newestOf(h))) return dated(addedAt(history, path));
+  // The page's history read keeps a path's oldest and newest commits; its oldest may be a branch's commit, older than
+  // the merge that brought it to main, so it dates the card only where the read says that commit is on the main line.
+  if (!fileHistory && h && !('added' in h) && h.oldest && h.oldestMain === true && newestOf(h) && ms(h.oldest) === ms(newestOf(h))) return dated(addedAt(history, path));
   return needing(`the history of ${path} on main`);
 }
 
@@ -321,14 +370,14 @@ export function entriesOfModel(repo, model, ctx = {}) {
       const path = `status/${item}.toml`;
       const st = c2.records.get(path);
       const fields = st && st.ok && st.fields ? st.fields : {};
-      const d = missingCardDue(path, fields.gate, fields.card, { fileHistory: ctx.fileHistory, filesAt: ctx.filesAt, history });
+      const d = missingCardDue(path, fields.gate, fields.card, { fileHistory: ctx.fileHistory, filesAt: ctx.filesAt, history, reachedMain: ctx.reachedMain });
       out.push(withDue({ id: `status:${item}`, project: repo, kind: 'missing card', name: 'Card file not found', title: f.title,
         open_key: waitKey(repo, 'missing-card', path), holds_up: holdsUpOf({ item }, c2) }, d, [path], history));
     } else if (f.kind === 'deploy' && f.deploy && f.deploy.id != null) {
       const r = list(runs).find((x) => x && x.id === f.deploy.id);
       const attempt = r && Number.isInteger(r.run_attempt) ? r.run_attempt : null;
       const d = attempt == null ? needing(`run ${f.deploy.id}'s attempt`)
-        : deployDue({ ...r, id: f.deploy.id, run_attempt: attempt }, ctx.deployments, ctx.deploymentStatuses);
+        : deployDue({ ...r, id: f.deploy.id, run_attempt: attempt }, ctx.deployments, ctx.deploymentStatuses, ctx.deploymentsMore);
       out.push(withDue({ id: `deploy:${f.deploy.id}/${attempt == null ? NR : attempt}`, project: repo, kind: 'deploy', name: 'Deploy', title: f.title,
         open_key: waitKey(repo, 'deploy', f.deploy.id), holds_up: NR }, d, [], history));
     } else if (f.kind === 'pr') {
@@ -370,24 +419,33 @@ function prChangedAt(pr, due, pullEvents) {
  * commit made since the attempt started, the earliest whose statuses name the run (their `target_url`); due at its first
  * deployment status `waiting` (two at the same second give the same time). A deployment whose statuses name another run,
  * or name none, is never the run's own, and a run with no `head_sha` has no deployment the read can tell: until the run's
- * own deployment and its statuses are read, the entry needs them, never another run's time (round 2, finding 1). The
+ * own deployment and its statuses are read, the entry needs them, never another run's time (round 2, finding 1), nor a
+ * later deployment's while an earlier one's statuses are unread. The
  * deployment's own record governs, whichever environment the run's pending deployments name (S-023 J1).
  */
-export function deployDue(r, deployments, statuses) {
+export function deployDue(r, deployments, statuses, more = null) {
   const made = `the deployment run ${r.id} attempt ${r.run_attempt} made`;
   if (!r.head_sha) return needing(`${made} (the run's commit)`);
+  // a list read as one full page may hold more: the rest is needed, never taken as the whole (Reviewer N5)
+  const full = (k) => Boolean(more && typeof more.has === 'function' && more.has(String(k)));
+  if (full(r.head_sha)) return needing(`the deployments of ${short(r.head_sha)} past the first 100`);
   const st = map(statuses);
   const ofRun = (d) => list(st[String(d.id)]).some((s) => s && typeof s.target_url === 'string' && s.target_url.includes(`/actions/runs/${r.id}/`));
   const cands = list(deployments).filter((d) => d && d.id != null && d.sha === r.head_sha && Number.isFinite(ms(d.created_at))
     && (!r.run_started_at || ms(d.created_at) >= ms(r.run_started_at)))
     .sort((a, b) => ms(a.created_at) - ms(b.created_at));
+  // The earliest deployment naming the run is its own only once every earlier one is read: an earlier deployment
+  // whose statuses are unread may be the run's own, so the read needs those statuses first, never a later time.
+  // An earlier deployment whose statuses are one full page is not read whole: it needs the rest (round 3, 10).
+  const unread = cands.find((d) => !(String(d.id) in st) || (full(d.id) && !ofRun(d)));
   const dep = cands.find(ofRun);
-  if (!dep) {
-    const unread = cands.find((d) => !(String(d.id) in st));
-    return needing(unread ? `deployment ${unread.id}'s statuses` : made);
+  if (unread && (!dep || ms(unread.created_at) <= ms(dep.created_at))) {
+    return needing(String(unread.id) in st ? `deployment ${unread.id}'s statuses past the first 100` : `deployment ${unread.id}'s statuses`);
   }
+  if (!dep) return needing(made);
   const waiting = list(st[String(dep.id)]).filter((s) => s && s.state === 'waiting' && Number.isFinite(ms(s.created_at)))
     .sort((a, b) => ms(a.created_at) - ms(b.created_at))[0];
+  if (full(dep.id)) return needing(`deployment ${dep.id}'s statuses past the first 100`);
   return waiting ? dated(waiting.created_at) : needing(`deployment ${dep.id}'s review request (its \`waiting\` status)`);
 }
 
@@ -493,7 +551,8 @@ export function projectWaiting(p, now) {
   const paths = Object.keys(files);
   const input = modelInputOf(p, now);
   const ctx = { files, records: input.records, history: input.history, pulls: list(p.pulls), tree: input.tree,
-    pullEvents: map(p.pull_events), pullCommits: map(p.pull_commits), fileHistory: (path) => fileHistoryOf(p, path), filesAt: map(p.files_at) };
+    pullEvents: map(p.pull_events), pullCommits: map(p.pull_commits), fileHistory: (path) => fileHistoryOf(p, path), filesAt: map(p.files_at),
+    reachedMain: reachedMainOf(p) };
   if (cfg.portfolio) return [...portfolioEntries(p.project, paths, ctx), ...questionEntries(p.project, paths, ctx)];
   const model = buildModel(input);
   return [...entriesOfModel(p.project, model, ctx), ...questionEntries(p.project, paths, ctx), ...deployEntries(p.project, p)];

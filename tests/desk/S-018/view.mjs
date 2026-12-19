@@ -9,27 +9,33 @@
 // src/lib/tl-home.js draws it from what was read, each project's read (`read_at`), J4's list as home needs it
 // (src/lib/tl-waiting.js) and the outside check's record (`feed`); `waiting` is the rows home draws.
 //
-// Not built yet, so given in the contract's form with nothing drawn: the other screens inside the frame (a project's
-// rows and centre, Needs you, the sheets and their records, the reader, the bell and the last look, More, Words: M7's
-// pieces 10 to 14). Those fields are named in the result's `not_built`, and each check that reads them fails on what
-// they hold, never on the form. The core screens are not drawn here either: of a core place the checks read only its
-// address, surface, screen and project.
+// S-020's piece E adds a project's page (AC11, AC12, AC49, J15; S-022 AC1 to AC3's numbers in the drawn rows):
+// src/lib/tl-page.js draws it from the project's J1 events, its plan's levels and its session lines; `rows`, `codes`,
+// `at_work` and the page's `waiting` are what it draws. Taps "open folds" and "load earlier" open every fold and the
+// next page of earlier rows.
+//
+// Not built yet, so given in the contract's form with nothing drawn: Needs you, the sheets and their records, the
+// reader, the bell and the last look, More, Words (M7's pieces 11 to 14). Those fields are named in the result's
+// `not_built`, and each check that reads them fails on what they hold, never on the form. The core screens are not
+// drawn here either: of a core place the checks read only its address, surface, screen and project.
 
 import { readTimeline } from '../../../src/lib/eventreader.js';
 import { resolvePlace, isTimelineAddress, isBareOpen, TL_HOME, repoName } from '../../../src/lib/tl-address.js';
 import { shellTree, toHtml, textOf, controlsOf } from '../../../src/lib/tl-shell.js';
 import { homeModel, homeNode, bannerNodes, badgeOf, drawnWaiting, phaseOfFiles } from '../../../src/lib/tl-home.js';
 import { waitingRead } from '../../../src/lib/tl-waiting.js';
+import { pageModel, pageNode, drawnRows, pageWaiting } from '../../../src/lib/tl-page.js';
 import { PLACE_KEY, memoryStore, readKept, keptAt } from '../../../src/lib/tl-place.js';
 import { parseRoute } from '../../../src/public/sandbox.js';
 
-const NOT_BUILT = ['rows', 'waiting outside home', 'codes', 'records', 'session_tag', 'session', 'at_work', 'bell', 'places',
+const NOT_BUILT = ['waiting outside home and a project\'s page', 'codes outside a project\'s page', 'records', 'session_tag', 'session', 'bell', 'places',
   'the words and controls of the screens inside the frame', 'the core screens\' words'];
 
 function readOf(c) {
-  if (Array.isArray(c.events)) return { events: c.events, sessions: [] };
-  const r = readTimeline({ ...c, kind: 'read' });
-  return { events: r.events || [], sessions: r.sessions || [] };
+  if (Array.isArray(c.events)) return { events: c.events, sessions: [], levels: [] };
+  const levels = [];
+  const r = readTimeline({ ...c, kind: 'read' }, { levels });
+  return { events: r.events || [], sessions: r.sessions || [], levels };
 }
 
 function worldOf(c, read) {
@@ -82,12 +88,44 @@ function homeOf(c, read) {
   return homeModel({ now: c.now, openedAt: typeof c.opened_at === 'string' ? c.opened_at : null, projects, waiting, feed: c.feed });
 }
 
-function timelinePlace(address, world, home) {
+/**
+ * A project's page for a case (piece 10: AC11, AC12, AC47's rows, AC49, J3, J15): its events, the reader's level rows,
+ * its files (its plans' milestones), the sessions, its read (`read_at`), the runs GitHub reported at work (`runs_active`),
+ * J4's rows as home has them, and the owner's taps on the page (`view`: the folds opened, the pages loaded).
+ */
+function pageOf(c, read, home, pl, view) {
+  const p = (c.projects || []).find((x) => x && typeof x.project === 'string' && repoName(x.project) === repoName(pl.project)) || {};
+  const hp = home.projects.find((x) => repoName(x.project) === repoName(pl.project)) || {};
+  return pageModel({ now: c.now, project: pl.project, events: read.events, levels: read.levels, files: p.files || {}, sessions: read.sessions,
+    read: p.read_at && typeof p.read_at === 'object' ? { ok: p.read_at.ok ?? null, failed: p.read_at.failed ?? null } : { ok: c.now, failed: null },
+    unfinished: hp.state === 'checking', cantShow: hp.state === 'error', keptAt: hp.keptAt,
+    runsActive: Array.isArray(p.runs_active) ? p.runs_active : [], waiting: home.rows.filter((e) => e.project === pl.project), status: home.status,
+    projects: home.projects.map((x) => ({ project: x.project, name: x.name, count: x.waiting.length })), phase: phaseOfFiles(p.files),
+    view, event: pl.event, sheet: pl.sheet });
+}
+
+function timelinePlace(address, world, home, c, read, view) {
   const r = resolvePlace(address, world);
   const desk = { banners: bannerNodes(home.status), badge: badgeOf(home) };
-  const tree = shellTree({ place: r.place, notFound: r.notFoundParts, desk }, { home: (pl, banners) => homeNode(home, banners) });
+  const page = r.place.screen === 'project' ? pageOf(c, read, home, r.place, view) : null;
+  const tree = shellTree({ place: r.place, notFound: r.notFoundParts, desk }, { home: (pl, banners) => homeNode(home, banners),
+    project: page ? (pl, banners) => pageNode(page, banners) : undefined });
   return { surface: 'timeline', address: r.address, screen: r.place.screen, project: r.place.project, sheet: r.place.sheet,
-    reader: r.place.reader, not_found: r.notFound, centre: r.place.event, tree, waiting: r.place.screen === 'home' ? drawnWaiting(home) : [] };
+    reader: r.place.reader, not_found: r.notFound, centre: r.place.event, tree,
+    waiting: r.place.screen === 'home' ? drawnWaiting(home) : page ? pageWaiting(page) : [],
+    rows: page ? drawnRows(page) : [], at_work: page ? page.atWork : null, codes: page ? codesOf(tree) : [] };
+}
+
+/** The strings a place draws as codes, in grey (PlainTitle): every element of the class `code`. */
+function codesOf(node, out = []) {
+  if (!node || typeof node === 'string') return out;
+  if (node.attrs && /(^|\s)code(\s|$)/.test(node.attrs.class || '')) {
+    const t = textOf(node).trim();
+    if (t && !out.includes(t)) out.push(t);
+    return out;
+  }
+  for (const ch of node.children || []) codesOf(ch, out);
+  return out;
 }
 
 function find(node, key) {
@@ -107,23 +145,35 @@ export function viewOf(caseData) {
   let home = homeOf(c, read);
   const device = c.device && typeof c.device === 'object' ? c.device : { last_look: null };
   const store = memoryStore({ [PLACE_KEY]: { address: null, at: {}, typed: device.typed && typeof device.typed === 'object' ? device.typed : {} } });
+  // the owner's taps on a project's page (AC11): the folds opened and the pages of earlier events loaded, kept as the
+  // desk reads again; opening another place starts it afresh
+  let pageView = { open: new Set(), pages: 1 };
   const open = (a) => {
     const address = a == null || isBareOpen(a) ? TL_HOME : String(a);
-    return isTimelineAddress(address) ? timelinePlace(address, world, home) : corePlace(address, c);
+    return isTimelineAddress(address) ? timelinePlace(address, world, home, c, read, pageView) : corePlace(address, c);
   };
   let at = open(c.address);
   const unbuiltTaps = [];
   const nextReads = Array.isArray(c.next_reads) ? [...c.next_reads] : [];
   for (const tap of Array.isArray(c.do) ? c.do : []) {
     const t = String(tap);
-    if (t.startsWith('open ') && t !== 'open folds' && t !== 'open the core home') at = open(t.slice(5));
-    else if (t === 'reload') at = open(at.address); // the address stays; what the device keeps is read again
+    if (t.startsWith('open ') && t !== 'open folds' && t !== 'open the core home') {
+      pageView = { open: new Set(), pages: 1 };
+      at = open(t.slice(5));
+    } else if (t === 'open folds' && at.screen === 'project' && at.surface === 'timeline') {
+      pageView = { ...pageView, open: 'all' };
+      at = open(at.address);
+    } else if (t === 'load earlier' && at.screen === 'project' && at.surface === 'timeline') {
+      pageView = { ...pageView, pages: pageView.pages + 1 };
+      at = open(at.address);
+    } else if (t === 'reload') at = open(at.address); // the address stays; what the device keeps is read again
     else if (t === 'read') {
       // The desk's next timed read: the records change, the place does not; only the owner closes what they opened.
       c = { ...c, projects: nextReads.length ? nextReads.shift() : c.projects };
       read = readOf(c);
       world = worldOf(c, read);
       home = homeOf(c, read);
+      at = open(at.address);
     } else if (t === 'open the core home') {
       const link = at.tree ? find(at.tree, 'tl-core-home') : null;
       if (link) at = open(link.attrs.href);
@@ -141,16 +191,16 @@ export function viewOf(caseData) {
     not_found: at.not_found,
     text: at.tree ? textOf(at.tree) : '',
     html: at.tree ? toHtml(at.tree) : '',
-    codes: [],
+    codes: at.codes || [],
     controls: at.tree ? controlsOf(at.tree).map(({ label, role }) => ({ label, role })) : [],
     waiting: at.waiting || [],
     events: read.events,
-    rows: [],
+    rows: at.rows || [],
     centre: at.centre,
     records: null,
     session_tag: null,
     session: null,
-    at_work: null,
+    at_work: at.at_work || null,
     bell: { dot: false, label: '', counts: {} },
     last_look: device.last_look === 'unwritable' || device.last_look === undefined ? null : device.last_look,
     typed: typed || null,

@@ -1,0 +1,168 @@
+// A small DOM for driving src/public/timeline.js's DOM path in node (no library: the desk has no dependencies). It holds
+// what the timeline's page code touches: elements and text, attributes, `details.open`, append and replaceWith,
+// closest / querySelector(All) for compound selectors (tag, .class, #id, [attr], [attr="v"]) joined by spaces, the
+// document's and window's listeners, scrolling, and a layout in which each element is 40 px high in tree order.
+
+class FakeText {
+  constructor(text) { this.nodeType = 3; this.data = String(text); this.parentNode = null; }
+  get textContent() { return this.data; }
+}
+
+function splitSelector(sel) {
+  const parts = [];
+  let cur = '';
+  let q = null;
+  let br = 0;
+  for (const ch of sel.trim()) {
+    if (q) { cur += ch; if (ch === q) q = null; continue; }
+    if (ch === '"' || ch === "'") { q = ch; cur += ch; continue; }
+    if (ch === '[') br += 1;
+    if (ch === ']') br -= 1;
+    if (ch === ' ' && !br) { if (cur) parts.push(cur); cur = ''; continue; }
+    cur += ch;
+  }
+  if (cur) parts.push(cur);
+  return parts;
+}
+
+function compound(s) {
+  const out = { tag: null, classes: [], attrs: [], id: null };
+  const re = /^([a-zA-Z][\w-]*)|\.([\w-]+)|#([\w-]+)|\[([\w-]+)(?:=(?:"([^"]*)"|'([^']*)'|([^\]]*)))?\]/y;
+  let i = 0;
+  while (i < s.length) {
+    re.lastIndex = i;
+    const m = re.exec(s);
+    if (!m) throw new Error(`fake-dom: selector not understood: ${s}`);
+    if (m[1]) out.tag = m[1].toLowerCase();
+    else if (m[2]) out.classes.push(m[2]);
+    else if (m[3]) out.id = m[3];
+    else out.attrs.push([m[4], m[5] ?? m[6] ?? m[7] ?? null]);
+    i = re.lastIndex;
+  }
+  return out;
+}
+
+function matchOne(el, c) {
+  if (c.tag && el.tagName.toLowerCase() !== c.tag) return false;
+  if (c.id && el.getAttribute('id') !== c.id) return false;
+  for (const k of c.classes) if (!el.classList.contains(k)) return false;
+  for (const [k, v] of c.attrs) {
+    if (!el.hasAttribute(k)) return false;
+    if (v != null && el.getAttribute(k) !== v) return false;
+  }
+  return true;
+}
+
+function matches(el, sel) {
+  return sel.split(',').some((one) => {
+    const parts = splitSelector(one).map(compound);
+    if (!matchOne(el, parts[parts.length - 1])) return false;
+    let k = parts.length - 2;
+    for (let p = el.parentNode; k >= 0 && p && p.nodeType === 1; p = p.parentNode) if (matchOne(p, parts[k])) k -= 1;
+    return k < 0;
+  });
+}
+
+export class FakeElement {
+  constructor(tag, doc) {
+    this.nodeType = 1;
+    this.tagName = String(tag).toUpperCase();
+    this.ownerDocument = doc;
+    this.attributes = new Map();
+    this.childNodes = [];
+    this.parentNode = null;
+    const self = this;
+    this.classList = {
+      contains: (c) => (self.getAttribute('class') || '').split(/\s+/).includes(c),
+      add: (c) => { if (!self.classList.contains(c)) self.setAttribute('class', `${self.getAttribute('class') || ''} ${c}`.trim()); },
+      remove: (c) => self.setAttribute('class', (self.getAttribute('class') || '').split(/\s+/).filter((x) => x && x !== c).join(' ')),
+    };
+  }
+  setAttribute(k, v) { this.attributes.set(k, String(v)); }
+  getAttribute(k) { return this.attributes.has(k) ? this.attributes.get(k) : null; }
+  hasAttribute(k) { return this.attributes.has(k); }
+  removeAttribute(k) { this.attributes.delete(k); }
+  get open() { return this.hasAttribute('open'); }
+  set open(v) { if (v) this.setAttribute('open', ''); else this.removeAttribute('open'); }
+  get id() { return this.getAttribute('id') || ''; }
+  append(...nodes) {
+    for (const n of nodes) {
+      const node = typeof n === 'string' ? new FakeText(n) : n;
+      if (node.parentNode) node.parentNode.childNodes.splice(node.parentNode.childNodes.indexOf(node), 1);
+      node.parentNode = this;
+      this.childNodes.push(node);
+    }
+  }
+  replaceWith(node) {
+    if (!node || (node.nodeType !== 1 && node.nodeType !== 3)) throw new TypeError('fake-dom: replaceWith takes a node');
+    const p = this.parentNode;
+    if (!p) return;
+    p.childNodes[p.childNodes.indexOf(this)] = node;
+    node.parentNode = p;
+    this.parentNode = null;
+  }
+  get children() { return this.childNodes.filter((c) => c.nodeType === 1); }
+  get textContent() { return this.childNodes.map((c) => c.textContent).join(''); }
+  *descendants() { for (const c of this.children) { yield c; yield* c.descendants(); } }
+  querySelectorAll(sel) { return [...this.descendants()].filter((e) => matches(e, sel)); }
+  querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
+  closest(sel) { for (let e = this; e && e.nodeType === 1; e = e.parentNode) if (matches(e, sel)) return e; return null; }
+  getBoundingClientRect() {
+    const all = [...this.ownerDocument.documentElement.descendants()];
+    const i = all.indexOf(this);
+    const top = i * 40 - this.ownerDocument.defaultView.scrollY;
+    return { top, bottom: top + 40, height: 40, left: 0, right: 400, width: 400 };
+  }
+  click() { this.ownerDocument.dispatch('click', { target: this }); }
+}
+
+/** A document and window, set as globals (document, window, location, CSS); returns them with `restore()`. */
+export function installDom(hash = '#/t') {
+  const listeners = { doc: new Map(), win: new Map() };
+  const doc = {
+    nodeType: 9,
+    createElement: (t) => new FakeElement(t, doc),
+    createElementNS: (_ns, t) => new FakeElement(t, doc),
+    createTextNode: (t) => new FakeText(t),
+    addEventListener: (type, fn) => { if (!listeners.doc.has(type)) listeners.doc.set(type, []); listeners.doc.get(type).push(fn); },
+    querySelector: (s) => doc.documentElement.querySelector(s),
+    querySelectorAll: (s) => doc.documentElement.querySelectorAll(s),
+    getElementById: (id) => doc.documentElement.querySelector(`#${id}`),
+    /** Sends an event of `type` to the document's listeners, as it bubbles there. */
+    dispatch(type, init) {
+      let prevented = false;
+      const e = { type, ...init, preventDefault: () => { prevented = true; } };
+      for (const fn of listeners.doc.get(type) || []) fn(e);
+      return !prevented;
+    },
+  };
+  doc.documentElement = new FakeElement('html', doc);
+  doc.head = new FakeElement('head', doc);
+  doc.body = new FakeElement('body', doc);
+  doc.documentElement.append(doc.head, doc.body);
+  const win = {
+    scrollY: 0,
+    innerHeight: 800,
+    scrollBy: (_x, y) => { win.scrollY = Math.max(0, win.scrollY + y); },
+    scrollTo: (_x, y) => { win.scrollY = Math.max(0, y); },
+    addEventListener: (type, fn) => { if (!listeners.win.has(type)) listeners.win.set(type, []); listeners.win.get(type).push(fn); },
+    dispatch(type) { for (const fn of listeners.win.get(type) || []) fn({ type }); },
+  };
+  doc.defaultView = win;
+  const loc = { hash, reloads: 0, reload() { loc.reloads += 1; } };
+  const saved = {};
+  const set = { document: doc, window: win, location: loc, CSS: { escape: (s) => String(s).replace(/["\\]/g, '\\$&') } };
+  for (const [k, v] of Object.entries(set)) {
+    saved[k] = Object.getOwnPropertyDescriptor(globalThis, k);
+    Object.defineProperty(globalThis, k, { value: v, configurable: true, writable: true });
+  }
+  return {
+    document: doc, window: win, location: loc,
+    restore() {
+      for (const [k, d] of Object.entries(saved)) {
+        if (d) Object.defineProperty(globalThis, k, d);
+        else delete globalThis[k];
+      }
+    },
+  };
+}

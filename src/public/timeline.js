@@ -3,14 +3,19 @@
 // address is the core screens' as before. This module draws the shell from src/lib/tl-shell.js's tree, opens the
 // address against what the desk knows (src/lib/tl-address.js resolvePlace), and keeps the place on the device
 // (src/lib/tl-place.js). From S-020's piece D it draws home (src/lib/tl-home.js) from what the desk has read, with J4's
-// list as home needs it (src/lib/tl-waiting.js), and the Late banner on every page. The other screens inside the frame
-// come in M7's later pieces; until then their frames are empty.
+// list as home needs it (src/lib/tl-waiting.js), and the Late banner on every page. From piece 10 it draws a project's
+// page (src/lib/tl-page.js): its list, folded and in pages, Now, At work now and its sessions, and keeps the owner's folds
+// and pages for this opening. From round 2 the page's events, sessions and runs at work come from the desk's own reads
+// for it (the scheduler's `pageReads`: the main line, the branches, J15's runs), read once the page is shown. The other
+// screens inside the frame come in M7's later pieces; until then they are empty.
 
 import { resolvePlace, isTimelineAddress } from './lib/tl-address.js';
 import { shellTree } from './lib/tl-shell.js';
 import { keepAt, keptAt, readKept } from './lib/tl-place.js';
 import { homeModel, homeNode, bannerNodes, badgeOf, phaseOf } from './lib/tl-home.js';
 import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting } from './lib/tl-waiting.js';
+import { pageModel, pageNode, PAGE_SIZE } from './lib/tl-page.js';
+import { readTimeline } from './lib/eventreader.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -84,6 +89,187 @@ function runsOf(pages) {
   return out;
 }
 
+const SESSION_FILE = /^sessions\/chief-of-staff\/[^/]+\.jsonl$/;
+
+/**
+ * A project's page reads (S-025) as J1's read form for the event reader (src/lib/eventreader.js): the commits main holds
+ * (each record file's adding commit naming the file it adds, AC1), the open branches with each head commit (its title
+ * and time from the same GraphQL query), the record files read for the page and the ledger's versions (the desk's
+ * `pageReads(name).form()`), the pull requests J12 keeps, and the session lines as read (each parsed file keeps its lines
+ * as written). Returns { form, sessionsRead, branchesUnread } or null while the page holds no whole read to draw from.
+ */
+export function pageForm(repo, pr, snap) {
+  if (!pr || !pr.drawable || typeof pr.form !== 'function') return null;
+  const base = pr.form();
+  const files = { ...base.files };
+  const { read: sessionsRead } = sessionFiles(snap, files);
+  const kept = snap.pulls && Array.isArray(snap.pulls.list) ? snap.pulls.list : [];
+  const pulls = kept.filter((x) => x && Number.isInteger(x.number)).map((x) => ({ number: x.number, title: x.title || '', body: '',
+    state: typeof x.state === 'string' ? x.state.toLowerCase() : null, created_at: x.createdAt || null, merged_at: x.mergedAt || null,
+    merge_commit_sha: x.mergeCommit || null, head: { ref: x.head || null }, html_url: `https://github.com/${repo}/pull/${x.number}` }));
+  return { form: { ...base, files, pulls }, sessionsRead, branchesUnread: false };
+}
+
+/** The session lines the desk has read (J16), into `files`; `read` false while any is unread. */
+function sessionFiles(snap, files = null) {
+  const tree = snap.tree instanceof Map ? snap.tree : new Map();
+  const records = snap.records instanceof Map ? snap.records : new Map();
+  let read = true;
+  const sizes = [];
+  for (const path of tree.keys()) {
+    if (!SESSION_FILE.test(path)) continue;
+    const r = records.get(path);
+    if (r && Array.isArray(r.lines)) {
+      if (files) files[path] = `${r.lines.map((l) => l.raw).join('\n')}\n`;
+      sizes.push(`${path}:${r.lines.length}`);
+    } else read = false;
+  }
+  return { read, key: sizes.join(',') };
+}
+
+const timeMs = (c) => {
+  const k = c && c.commit ? c.commit : {};
+  const t = Date.parse((k.committer && k.committer.date) || (k.author && k.author.date) || '');
+  return Number.isFinite(t) ? t : null;
+};
+
+/**
+ * The open branches of a page read (Design B2): a branch is open only when its head is not on the main line the read
+ * holds and is not a parent of any main-line commit the read holds (a merged branch's head is a merge's second parent).
+ * A head with no commit or no time, or one older than the oldest main-line commit read while the line reaches further
+ * back (it may have been merged before what the read holds), cannot be placed yet: counted in `unplaced`, never a row.
+ */
+export function openBranches(pr) {
+  const line = pr && Array.isArray(pr.mainLine) ? pr.mainLine : [];
+  const onMain = new Set(line.map((c) => c.sha));
+  const parents = new Set(line.flatMap((c) => (Array.isArray(c.parents) ? c.parents : []).map((x) => x && x.sha)).filter(Boolean));
+  const oldest = line.length ? timeMs(line[line.length - 1]) : null;
+  const all = pr && pr.branches && Array.isArray(pr.branches.list) ? pr.branches.list : [];
+  const branches = [];
+  let unplaced = 0;
+  for (const b of all) {
+    if (!b || !b.name) continue;
+    const c = b.commit && typeof b.commit.sha === 'string' ? b.commit : null;
+    if (c && (onMain.has(c.sha) || parents.has(c.sha))) continue; // on the main line, or merged into it
+    const t = timeMs(c);
+    if (!c || t == null || (pr.more !== false && (oldest == null || t < oldest))) { unplaced += 1; continue; }
+    branches.push(b);
+  }
+  return { branches, unplaced };
+}
+
+/**
+ * Whether each status file history's oldest commit is on the main line's first-parent line as read (S-023 AC2;
+ * Reviewer N4): `oldestMain` true only where the read shows it there. `pr` is the desk's page reads (its commits by sha
+ * and the head it reads at).
+ */
+const lineCache = new WeakMap();
+export function withOldestMain(history, pr) {
+  if (!(history instanceof Map) || !pr || !(pr.commits instanceof Map) || !pr.head) return history;
+  let line = lineCache.get(pr.commits);
+  if (!line || line.head !== pr.head || line.n !== pr.commits.size) {
+    const set = new Set();
+    for (let c = pr.commits.get(pr.head); c && !set.has(c.sha); c = pr.commits.get(c.parents && c.parents[0] && c.parents[0].sha)) set.add(c.sha);
+    line = { head: pr.head, n: pr.commits.size, set };
+    lineCache.set(pr.commits, line);
+  }
+  const out = new Map();
+  for (const [path, h] of history) out.set(path, h && h.oldestSha && line.set.has(h.oldestSha) ? { ...h, oldestMain: true } : h);
+  return out;
+}
+
+// The reader's answer for a page, kept per desk (S-025 AC5): the event reader runs once for each read that brings a
+// change, never each minute; on a first open not until every part is read; on a later open never for the kept read,
+// whose list was kept as built (AC4) and is drawn unchanged until the new read is whole, then replaced whole (AC6).
+export const pageBuilds = { n: 0 };
+// The kept list's form: a kept list of another form is built again from the kept reads.
+export const BUILT_FORM = 1;
+const pageReadCache = new WeakMap();
+
+// S-025 AC5: in a browser the list is built off the main thread, in a worker (tl-build.js), so no build is one long task;
+// where there is no worker (Node, or one that fails) it is built in place.
+let builder;
+function pageBuilder() {
+  if (builder !== undefined) return builder;
+  builder = null;
+  try {
+    if (typeof window === 'undefined' || typeof Worker === 'undefined') return builder;
+    const w = new Worker(new URL('./tl-build.js', import.meta.url), { type: 'module' });
+    const jobs = new Map();
+    let seq = 0;
+    const fail = () => { builder = null; for (const j of jobs.values()) j.done(null); jobs.clear(); try { w.terminate(); } catch { /* gone */ } };
+    w.onmessage = (e) => {
+      const d = e.data || {};
+      const j = jobs.get(d.id);
+      if (!j) return;
+      jobs.delete(d.id);
+      j.done(d.ok ? d : null);
+    };
+    w.onerror = fail;
+    w.onmessageerror = fail;
+    builder = {
+      build(input, done) {
+        const id = ++seq;
+        jobs.set(id, { done });
+        try { w.postMessage({ id, input }); } catch { jobs.delete(id); fail(); done(null); }
+      },
+    };
+  } catch {
+    builder = null;
+  }
+  return builder;
+}
+
+/**
+ * The page's list as read: { value: { events, sessions, levels, plans } or null, building (a newer read is being built,
+ * the value drawn meanwhile is the earlier one) }.
+ */
+function readPage(desk, repo, pr, snap, nowMs) {
+  if (!pr || !pr.drawable) return null;
+  let byRepo = desk && typeof desk === 'object' ? pageReadCache.get(desk) : null;
+  if (!byRepo && desk && typeof desk === 'object') pageReadCache.set(desk, (byRepo = new Map()));
+  let hit = byRepo ? byRepo.get(repo) : null;
+  // AC4: the list kept with the read is drawn as it was built
+  if (!hit && pr.built && pr.built.form === BUILT_FORM && pr.built.value && typeof pr.built.key === 'string') {
+    hit = { key: pr.built.key, value: pr.built.value };
+    if (byRepo) byRepo.set(repo, hit);
+  }
+  const sessions = sessionFiles(snap);
+  const kept = snap.pulls && Array.isArray(snap.pulls.list) ? snap.pulls.list : [];
+  const pullsKey = kept.map((x) => `${x && x.number}:${x && x.state}:${x && x.mergedAt}`).join(',');
+  const key = [pr.head, pr.version, pullsKey, sessions.read, sessions.key].join('|');
+  if (hit && (hit.key === key || !pr.done)) return { value: hit.value, building: false };
+  if (hit && hit.pending === key) return { value: hit.value || null, building: true };
+  const pf_ = pageForm(repo, pr, snap);
+  if (!pf_) return hit ? { value: hit.value, building: false } : null;
+  const plans = Object.fromEntries(Object.entries(pf_.form.files).filter(([p]) => /^docs\/projects\/[^/]+\.md$/.test(p)));
+  const input = { now: isoOf(nowMs), projects: [pf_.form] };
+  const keep = (value) => {
+    if (byRepo) byRepo.set(repo, { key, value });
+    try { if (typeof pr.setBuilt === 'function') pr.setBuilt({ form: BUILT_FORM, key, value }); } catch { /* kept for this opening only */ }
+  };
+  const b = hit && hit.inPlace === key ? null : pageBuilder();
+  if (b && byRepo) {
+    pageBuilds.n += 1;
+    byRepo.set(repo, { key: hit ? hit.key : null, value: hit ? hit.value : null, pending: key });
+    b.build(input, (d) => {
+      const now_ = byRepo.get(repo);
+      if (!now_ || now_.pending !== key) return;
+      // the worker could not build it: built in place at the next drawing
+      if (!d) { byRepo.set(repo, { key: now_.key, value: now_.value, inPlace: key }); if (desk && typeof desk.redraw === 'function') desk.redraw(); return; }
+      keep({ events: d.events, levels: d.levels, sessions: pf_.sessionsRead ? d.sessions : null, plans });
+      if (desk && typeof desk.redraw === 'function') desk.redraw();
+    });
+    return { value: hit ? hit.value : null, building: true };
+  }
+  const levels = [];
+  pageBuilds.n += 1;
+  const r = readTimeline(input, { levels });
+  const value = { events: r.events, sessions: pf_.sessionsRead ? r.sessions : null, levels, plans };
+  keep(value);
+  return { value, building: false };
+}
+
 // The waiting entries of each project's last good read, per desk: a read that fails keeps them, as last read (AC16:
 // "a failed read never empties the waiting list"), and a project the page could not draw keeps them too.
 const lastGood = new WeakMap();
@@ -103,23 +289,50 @@ export function deskWorld(built, desk, nowMs) {
   let kept = desk && typeof desk === 'object' ? lastGood.get(desk) : null;
   if (!kept && desk && typeof desk === 'object') lastGood.set(desk, (kept = new Map()));
   kept = kept || new Map();
+  // What a project's page needs of each read (tl-page.js pageModel): its events from the main line, the branches and
+  // the session lines as read (J1, J16), and J15's runs at work. A part not read yet is null: the page says "Checking
+  // <project>…" for it, never quiet or "no AI session here" (S-020:553, AC14).
+  const pages = {};
   for (const b of built || []) {
     const repo = b.project.repo;
     const st = stateOf(b.project.name) || {};
     const snap = b.snap || {};
     const tree = snap.tree instanceof Map ? snap.tree : new Map();
     const records = snap.records instanceof Map ? snap.records : new Map();
-    const history = snap.history instanceof Map ? snap.history : new Map();
+    const pr = desk && typeof desk.pageReads === 'function' ? desk.pageReads(b.project.name) : null;
+    const history = withOldestMain(snap.history instanceof Map ? snap.history : new Map(), pr);
     const paths = [...tree.keys()];
     const statusOf = (path) => { const r = records.get(path); return r && r.ok ? r.fields : null; };
     const decisionOf = (path) => { const r = records.get(path); return r && typeof r.verdict === 'string' ? r.verdict : null; };
-    const failing = Boolean(st.failure);
+    // S-025 AC9, AC11: a project whose reads fail is "Can't read" only once the device holds a read of it (this opening's,
+    // or one kept from an earlier open, with its time); one never read is still being read
+    const keptAt = pr && Number.isFinite(pr.keptAt) ? pr.keptAt : null;
+    const failing = Boolean(st.failure) && (st.lastSuccessAt != null || keptAt != null);
     const cantShow = Boolean(b.error) || !b.model;
     projects.push({ project: repo, url: `https://github.com/${repo}`,
-      read: { ok: isoOf(st.lastSuccessAt), failed: failing ? isoOf(st.failure.since) : null, failing },
+      read: { ok: isoOf(st.lastSuccessAt), failed: failing ? isoOf(st.failure.since) : null, failing, tried: st.lastSuccessAt != null || Boolean(st.failure) },
       cantShow: cantShow && (st.lastSuccessAt != null || failing),
       events: [], newest: Number.isFinite(Date.parse(snap.headAt)) ? Date.parse(snap.headAt) : null,
-      phase: b.project.model === 'v3' && !cantShow ? phaseOf(paths, statusOf, decisionOf) : null });
+      phase: b.model && b.project.model === 'v3' && !cantShow ? phaseOf(paths, statusOf, decisionOf) : null });
+    if (failing && st.lastSuccessAt == null && keptAt != null) projects[projects.length - 1].keptAt = isoOf(keptAt);
+    // S-025 AC6: every part of the page's read is unread until the read is whole and its list built (a kept list drawn
+    // meanwhile); AC11: Now names the as-of time of the read the list is drawn from
+    const unread = { plan: true, records: true, branches: true };
+    pages[repo] = { events: null, levels: [], files: {}, sessions: null, unread, listAt: pr ? isoOf(pr.at) : null,
+      runsActive: pr && Array.isArray(pr.active) ? pr.active : null, runsFailed: Boolean(pr && pr.activeFailed), more: false };
+    // S-025 AC3: a commit-list page, branches page or compare that keeps failing shows AC16's can't-read state, once the
+    // device holds a read of the project (AC9)
+    if (pr && Number.isFinite(pr.failing) && (st.lastSuccessAt != null || keptAt != null)) pages[repo].failing = isoOf(pr.failing);
+    try {
+      const r = readPage(desk, repo, pr, snap, nowMs);
+      const v = r && r.value;
+      if (v) Object.assign(pages[repo], { events: v.events, levels: v.levels, sessions: v.sessions, files: v.plans });
+      const whole = Boolean(pr && pr.done && v && !r.building);
+      Object.assign(unread, { plan: !whole, records: !whole, branches: !whole });
+    } catch (err) {
+      // the page stays being read for its events; the error is said, never swallowed
+      if (typeof console !== 'undefined') console.error('timeline: a project page\'s events', err);
+    }
     if (st.lastSuccessAt == null && !failing) continue;
     if (failing || cantShow) {
       const k = kept.get(repo);
@@ -130,7 +343,8 @@ export function deskWorld(built, desk, nowMs) {
     // S-023: every due time from a record the page holds (the deployments the page has read among them); an entry
     // whose record is not read yet leaves its project being read (AC3), and the entries kept stay those of the last
     // read that dated them all
-    const ctx = { records, history, tree, runs: runsOf(snap.checkPages), deployments: snap.deployments, deploymentStatuses: snap.deploymentStatuses };
+    const dp = desk && typeof desk.deploymentsOf === 'function' ? desk.deploymentsOf(b.project.name) : snap;
+    const ctx = { records, history, tree, runs: runsOf(snap.checkPages), deployments: dp.deployments, deploymentStatuses: dp.deploymentStatuses, deploymentsMore: dp.more };
     const { dated, needs } = splitWaiting([...entriesOfModel(repo, b.model, { ...ctx, deploys: true }), ...questionEntries(repo, paths, ctx)]);
     if (needs.length) { projects[projects.length - 1].unfinished = true; continue; }
     kept.set(repo, { entries: dated, at: st.lastSuccessAt });
@@ -142,6 +356,7 @@ export function deskWorld(built, desk, nowMs) {
     projects.push({ project: pf.repo, url: `https://github.com/${pf.repo}`,
       read: { ok: isoOf(pf.lastSuccessAt), failed: pfFailing ? isoOf(pf.failure.since) : null, failing: pfFailing },
       events: [], newest: Number.isFinite(Date.parse(pf.headAt)) ? Date.parse(pf.headAt) : null, phase: null });
+    pages[pf.repo] = { events: null, levels: [], files: {}, sessions: [], runsActive: null };
     const paths = pf.tree instanceof Map ? [...pf.tree.keys()] : Array.isArray(pf.tree) ? pf.tree.map((x) => (x && x.path) || x) : [];
     if (pfFailing) {
       const k = kept.get(pf.repo);
@@ -156,8 +371,31 @@ export function deskWorld(built, desk, nowMs) {
       }
     }
   }
-  return { projects: projects.map((p) => p.project),
+  // AC11: the owner asked for earlier events than the main line read holds: the desk reads its next page (by repo)
+  const names = new Map((built || []).map((b) => [b.project.repo, b.project.name]));
+  const earlier = (repo) => (desk && typeof desk.wantEarlier === 'function' && names.has(repo) ? desk.wantEarlier(names.get(repo)) : null);
+  // a project's page shown: the desk reads its parts from now on (the main line, the branches, the runs at work)
+  const shown = (repo) => { if (desk && typeof desk.wantPage === 'function' && names.has(repo)) desk.wantPage(names.get(repo)); };
+  return { projects: projects.map((p) => p.project), pages, earlier, shown,
     home: { now: isoOf(nowMs), openedAt: isoOf(desk && desk.openedAt), projects, waiting: ranked(waiting), feed: null } };
+}
+
+/**
+ * A project's page model (tl-page.js) from what the desk knows: the page's reads (`world.pages`), home's read state and
+ * J4's rows for the project, and the owner's folds and pages in this opening.
+ */
+export function pageOf(pl, world, home, view) {
+  const hp = home.projects.find((p) => p.project === pl.project) || {};
+  const pg = (world && world.pages && world.pages[pl.project]) || { events: null, runsActive: null };
+  return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, levels: pg.levels, files: pg.files, sessions: pg.sessions,
+    runsActive: pg.runsActive, runsFailed: pg.runsFailed === true, more: pg.more === true, unreadParts: pg.unread || null,
+    // S-025 AC3: the page's own reads failing past their third try: AC16's can't-read state, as of the read it shows (AC11)
+    read: pg.failing && hp.state !== 'cant' ? { ok: hp.ok ?? null, failed: pg.failing, failing: true } : { ok: hp.ok ?? null, failed: hp.failed ?? null, failing: hp.state === 'cant' },
+    listAt: pg.listAt || null,
+    unfinished: hp.state === 'checking', cantShow: hp.state === 'error', keptAt: hp.keptAt || (pg.failing ? pg.listAt : undefined),
+    waiting: home.rows.filter((e) => e.project === pl.project), status: home.status,
+    projects: home.projects.map((p) => ({ project: p.project, name: p.name, count: p.waiting.length })),
+    view, event: pl.event, sheet: pl.sheet });
 }
 
 /** Whether the page shows a timeline place for this address. */
@@ -190,13 +428,131 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   };
   const restored = new Map(); // address -> tries, while its place is being put back; true once it is
   let ready = false; // every project has been read once (home's content is drawn as tall as it gets)
+  // A project's page as the owner left it in this opening (AC11): the folds opened, the pages of earlier events loaded,
+  // and how far back an opened fold needs the list to reach. Not kept on the device: a new opening starts at the newest page.
+  const pageViews = new Map();
+  const pageView = (repo) => {
+    if (!pageViews.has(repo)) pageViews.set(repo, { open: new Set(), closed: new Set(), pages: 1, reach: null });
+    return pageViews.get(repo);
+  };
+  let lastWorld = null;
+  let loadingEarlier = false;
+  /** Draws the place shown again at once (a fold opened, a page loaded), keeping `anchor` where it was on the screen. */
+  const redrawHere = (anchorKey) => {
+    try {
+      if (!lastWorld || typeof document === 'undefined') return;
+      const old = document.querySelector('section.tl');
+      if (!old) return;
+      const find = (k) => (k ? document.querySelector(`[data-row="${CSS.escape(k)}"]`) : null);
+      const before = find(anchorKey);
+      const top = before ? before.getBoundingClientRect().top : null;
+      // view's node is already an element (Design 1): it replaces the place as it is
+      old.replaceWith(api.view(location.hash, lastWorld).node);
+      const after = find(anchorKey);
+      if (after && top != null) window.scrollBy(0, after.getBoundingClientRect().top - top);
+    } catch (err) {
+      // the next drawing of the page shows it; the failure is said, never swallowed
+      if (typeof console !== 'undefined') console.error('timeline: redrawing the place', err);
+    } finally {
+      loadingEarlier = false;
+    }
+  };
+  const projectShown = () => {
+    const el = typeof document !== 'undefined' ? document.querySelector('[data-k="tl-page"]') : null;
+    return el ? el.getAttribute('data-project') : null;
+  };
+  const loadEarlier = () => {
+    const repo = projectShown();
+    if (!repo || loadingEarlier) return;
+    loadingEarlier = true;
+    const first = document.querySelector('.tl-list [data-event]');
+    const anchor = first ? first.getAttribute('data-row') : null;
+    const v = pageView(repo);
+    // the rows hidden before the window are drawn first; once none is, the desk reads the main line's next page. Each
+    // tap shows more rows than the page shows now (Design B3): the window grows past the rows drawn, whatever an open
+    // fold's reach had already drawn.
+    const btn = document.querySelector('[data-earlier]');
+    const hiddenNow = Boolean(btn && btn.getAttribute('data-hidden') === 'yes');
+    const shown = btn ? Number(btn.getAttribute('data-shown')) : NaN;
+    v.pages = Math.max(v.pages + 1, Number.isFinite(shown) ? Math.floor(shown / PAGE_SIZE) + 1 : 0);
+    if (hiddenNow || !lastWorld || typeof lastWorld.earlier !== 'function') {
+      redrawHere(anchor);
+      return;
+    }
+    Promise.resolve(lastWorld.earlier(repo)).catch((err) => {
+      if (typeof console !== 'undefined') console.error('timeline: reading earlier events', err);
+    }).finally(() => redrawHere(anchor));
+  };
+  /** FixedCentre: the smallest row the centre line crosses takes the light wash. */
+  const markCentre = () => {
+    const list = document.querySelector('.tl-list');
+    if (!list) return;
+    const y = window.innerHeight / 2;
+    let best = null;
+    for (const el of list.querySelectorAll('[data-row]')) {
+      const r = el.getBoundingClientRect();
+      if (r.top <= y && r.bottom >= y && (!best || r.height < best.h)) best = { el, h: r.height };
+    }
+    for (const el of list.querySelectorAll('.is-centre')) if (!best || el !== best.el) el.classList.remove('is-centre');
+    if (best) best.el.classList.add('is-centre');
+  };
   try {
     // Try again on a project the desk can't read (AC16): the page opens again, so every project is read now.
     if (typeof document !== 'undefined' && document.addEventListener) {
       document.addEventListener('click', (e) => {
         const b = e.target && e.target.closest ? e.target.closest('[data-again]') : null;
         if (b && typeof location !== 'undefined') location.reload();
+        // AC11: the row that loads the page of earlier events before the ones shown
+        if (e.target && e.target.closest && e.target.closest('[data-earlier]')) loadEarlier();
+        // TopPills: the phase pill's menu goes to a phase's row, at the centre (FixedCentre)
+        const g = e.target && e.target.closest ? e.target.closest('[data-goto]') : null;
+        const to = g ? document.getElementById(g.getAttribute('data-goto')) : null;
+        if (to) {
+          const menu = g.closest('details');
+          if (menu) menu.open = false;
+          window.scrollBy(0, to.getBoundingClientRect().top - window.innerHeight / 2);
+        }
       });
+      // SessionList: Escape closes the sheet, as its close mark does (Design 2)
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || typeof document.querySelector !== 'function') return;
+        const close = document.querySelector('.tl-sheet .tl-sheet-close');
+        if (!close) return;
+        e.preventDefault();
+        const href = close.getAttribute('href');
+        if (href && typeof location !== 'undefined') location.hash = href.replace(/^#/, '');
+      });
+      // AC11: opening a fold draws its rows, and loads the earlier page its newest events need; closing it folds them
+      document.addEventListener('toggle', (e) => {
+        const d = e.target;
+        const key = d && d.getAttribute ? d.getAttribute('data-fold') : null;
+        if (!key) return;
+        const [repo, num] = [key.slice(0, key.lastIndexOf(' ')), key.slice(key.lastIndexOf(' ') + 1)];
+        const v = pageView(repo);
+        // a fold the page opened itself (the newest event's): drawn open, it is not the owner's tap, and it sets no
+        // reach (Design B3); closed by the owner, it stays closed
+        const auto = d.getAttribute('data-auto') === 'yes';
+        const was = auto ? !v.closed.has(num) : v.open.has(num);
+        if (was === d.open) return;
+        if (auto) {
+          if (d.open) v.closed.delete(num);
+          else v.closed.add(num);
+        } else if (d.open) v.open.add(num);
+        else v.open.delete(num);
+        const reach = Number(d.getAttribute('data-reach'));
+        if (!auto && d.open && Number.isFinite(reach) && (v.reach == null || reach < v.reach)) v.reach = reach;
+        redrawHere(num);
+      }, true);
+      // AC11: scrolling up past the earliest event shown loads the page before it; FixedCentre marks the row at the centre
+      let lastY = window.scrollY || 0;
+      window.addEventListener('scroll', () => {
+        const y = window.scrollY || 0;
+        const up = y < lastY;
+        lastY = y;
+        const btn = document.querySelector('[data-earlier]');
+        if (up && btn && btn.getBoundingClientRect().bottom > 0 && btn.getBoundingClientRect().top < window.innerHeight / 3) loadEarlier();
+        markCentre();
+      }, { passive: true });
     }
   } catch {
     // no page: nothing to listen to
@@ -221,10 +577,17 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       const notFound = said.address === r.address ? said.line : null;
       ensureStyles();
       const home = homeModel(world && world.home ? world.home : { now: null, projects: [], waiting: [] });
-      ready = home.projects.length > 0 && home.checking.length === 0;
+      // every project's read has finished once, read or refused (S-025 AC9 keeps a never-read project "Checking" while its
+      // reads fail, so the screen is as tall as it gets once each read has answered)
+      const wp = world && world.home && Array.isArray(world.home.projects) ? world.home.projects : [];
+      ready = home.projects.length > 0 && (home.checking.length === 0 || (wp.length > 0 && wp.every((p) => p && p.read && (p.read.ok || p.read.tried))));
+      lastWorld = world;
       const desk = { banners: bannerNodes(home.status), badge: badgeOf(home) };
-      const tree = shellTree({ place: r.place, notFound, desk }, { home: (pl, banners) => homeNode(home, banners) });
-      return { ...r, notFound, home, node: domOf(tree) };
+      const page = r.place.screen === 'project' ? pageOf(r.place, world, home, pageView(r.place.project)) : null;
+      if (page && world && typeof world.shown === 'function') world.shown(r.place.project);
+      const tree = shellTree({ place: r.place, notFound, desk }, { home: (pl, banners) => homeNode(home, banners),
+        project: page ? (pl, banners) => pageNode(page, banners) : undefined });
+      return { ...r, notFound, home, page, node: domOf(tree) };
     },
     /** Keep where the owner is on this place (its scroll), on this device only (AC10). */
     keepPlace(address) {

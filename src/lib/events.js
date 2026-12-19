@@ -18,6 +18,7 @@
 //    `no longer kept` event; with no other record naming it, there is no event.
 
 import { runState, commitStatusState, deploymentState, stateWord } from './states.js';
+import { specMilestones } from './eventbase.js';
 
 export const NR = 'not recorded';
 
@@ -158,6 +159,13 @@ function readProject(p, options) {
     return { who: i.agent, writer: 'GitHub', reconstructed: true, supported_by: [commitUrl(c.sha)], session: sessionOf(i.tr['Agent-Session']) };
   };
 
+  const commitMilestones = (i) => {
+    const own = milestonesOf(i.message);
+    if (own !== NR) return own;
+    const spec = /^(S-\d+)\b/.exec(String(i.tr.Spec || '').trim());
+    return (spec && specMilestones(p, spec[1])) || NR;
+  };
+
   const make = (o) => {
     const occurred = first(o.occurred_at, NR);
     const recorded = first(o.recorded_at, NR);
@@ -208,6 +216,9 @@ function readProject(p, options) {
       who: i.name, writer: i.agent ? writerOfRole(i.agent) : NR,
       occurred_at: i.authorDate, recorded_at: i.committerDate,
       session: sessionOf(i.tr['Agent-Session']),
+      // AC12: the milestones a commit feeds, from its own `Milestone:` line, else the `milestones:` line of the spec its
+      // `Spec:` trailer names (that spec's header, as the read holds it)
+      milestones: commitMilestones(i),
       links: pulls.filter((x) => list(map(p.pull_commits)[x.number]).some((k) => k.sha === c.sha)).map((x) => pullUrl(x.number)),
     }));
   }
@@ -233,7 +244,7 @@ function readProject(p, options) {
       state: 'done', word: 'Merged',
       who, writer, reconstructed, supported_by: supported,
       occurred_at: first(pr && pr.merged_at, i && i.authorDate), recorded_at: first(i && i.committerDate, pr && pr.merged_at),
-      milestones: milestonesOf(first(pr && pr.body, i && i.message)),
+      milestones: pr && pr.body ? milestonesOf(pr.body) : i ? commitMilestones(i) : NR,
       session: i ? sessionOf(i.tr['Agent-Session']) : NR,
       links: pr ? [pullUrl(pr.number)] : [],
     }));
@@ -255,18 +266,26 @@ function readProject(p, options) {
     else { st = 'other'; word = first(pr.state, NR); } // open, draft or closed unmerged: outside J2's mapping (AC5), GitHub's own value
     const body = String(pr.body || '').replace(/\r\n?/g, '\n');
     const t11 = /^## Purpose[ \t]*$/m.test(body) && takenBy(slug, pr.created_at);
+    // AC12: a merged pull request with no `Milestone:` line feeds the milestones of the spec its merge commit's `Spec:`
+    // trailer names (that spec's `milestones:` line, as the read holds it) (Reviewer N6)
+    const mc = pr.merged_at && pr.merge_commit_sha ? byPrefix(pr.merge_commit_sha) : null;
+    const specOfMerge = mc ? /^(S-\d+)\b/.exec(String(cInfo(mc).tr.Spec || '').trim()) : null;
+    const prMilestones = milestonesOf(body) !== NR ? milestonesOf(body) : (specOfMerge && specMilestones(p, specOfMerge[1])) || NR;
     out.push(make({
       kind: 'pull request', sourceId: String(n), source: first(pr.html_url, pullUrl(n)),
       title: pr.title, plain_title: t11 ? pr.title : NR, outcome: t11 ? prOutcome(body) : NR,
       state: st, word,
       who: v.who, writer: 'GitHub', reconstructed: v.reconstructed, supported_by: v.supported_by, session: v.session,
       occurred_at: pr.created_at, recorded_at: pr.created_at,
-      milestones: milestonesOf(body),
+      milestones: prMilestones,
       links: head ? [commitUrl(head.sha)] : [],
     }));
   }
 
   // ---- branches: the refs the read got, and the heads that pull requests name
+  // S-025 AC2: an open branch is drawn at its head commit's time and title (J1's "the record's own subject": a branch's
+  // is its head commit's); its name stays in its id and source
+  const headline = (c) => { const msg = c && c.commit && typeof c.commit.message === 'string' ? c.commit.message.split('\n')[0].trim() : ''; return msg || null; };
   const branchNames = new Set();
   for (const b of list(p.branches)) {
     if (!b || !b.name) continue;
@@ -282,12 +301,13 @@ function readProject(p, options) {
     const st = pr ? (pr.merged_at ? 'done' : 'other') : 'unknown'; // open, draft or closed unmerged: GitHub's own word, as its pull request shows (AC5)
     out.push(make({
       kind: 'branch', sourceId: b.name, source: `${base}/tree/${b.name}`,
-      title: b.name, state: st, word: stateWord(st, st === 'other' ? first(pr && pr.state, NR) : undefined),
+      title: headline(b.commit) || b.name, state: st, word: stateWord(st, st === 'other' ? first(pr && pr.state, NR) : undefined),
       who: role || NR, writer: role ? writerOfRole(role) : 'GitHub',
       reconstructed: Boolean(role), supported_by: role ? (support.length ? support : [`${base}/tree/${b.name}`]) : [],
       recorded_at: first(b.commit && b.commit.commit && b.commit.commit.committer && b.commit.commit.committer.date),
       session: lastAgent ? sessionOf(lastAgent.tr['Agent-Session']) : NR,
-      links: pr ? [pullUrl(pr.number)] : [],
+      // S-025 AC2: the head commit it is drawn at, beside its pull request
+      links: [...(pr ? [pullUrl(pr.number)] : []), ...(headline(b.commit) && typeof b.commit.sha === 'string' ? [commitUrl(b.commit.sha)] : [])],
     }));
   }
   for (const pr of pulls) {

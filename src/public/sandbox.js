@@ -13,7 +13,7 @@
 import DEFAULT_CONFIG from './lib/config.js';
 import { usageEntry } from './lib/usage.js';
 import { createDesk, callFunction, errorText } from './lib/scheduler.js';
-import { createStore } from './lib/store.js';
+import { createStore, createPageStore } from './lib/store.js';
 import { safeBox, orderBoxes, screenState, boxStateText } from './lib/universe.js';
 import { renderMarkdown } from './lib/markdown.js';
 import { hhmm, durationText, whenText, dayTimeText } from './lib/timefmt.js';
@@ -5411,7 +5411,9 @@ export function startSandbox(opts = {}) {
   // AC80: the waited reads' 5 a head, kept across openings under desk-board-waits-v1.
   const waitsStore = createStore();
   // J24: the commits read is due only for a pull request updated since AC40's "last looked" (or whose head changed while open).
-  const desk = createDesk({ config: CONFIG, call, clock, store, pullsStore, waitsStore, isVisible, onChange: () => render(), j11: true,
+  // S-025 AC4: each project's page's read, kept on the device in IndexedDB (its record texts are megabytes).
+  const pageStore = createPageStore();
+  const desk = createDesk({ config: CONFIG, call, clock, store, pullsStore, waitsStore, pageStore, isVisible, onChange: () => render(), j11: true,
     lastLooked: () => (seen.off ? null : seen.reference) });
   DESK = desk;
   // AC89 (l) (stage 7's review, round 1, B1): the reads already asked for marks kept on this device, still due, asked
@@ -5726,6 +5728,8 @@ export function startSandbox(opts = {}) {
       seen.hidden();
       metrics.close();
       keepScroll(scrollStore, view);
+      // S-025 AC4: the page's read as far as it went is kept, so the next opening goes on from it
+      desk.keepPages();
     }
     desk.visibilityChanged();
   });

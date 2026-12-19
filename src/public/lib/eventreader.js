@@ -23,7 +23,7 @@ export function readTimeline(input, options = {}) {
   rollCommitsIntoRowX(events);
   const filesByRepo = new Map(((input && input.projects) || []).map((p) => [p.project, p.files || {}]));
   const sprintsByRepo = new Map(((input && input.projects) || []).map((p) => [p.project, sprintsOf(p)]));
-  numberEvents(events, (project) => filesByRepo.get(project) || {}, (project) => sprintsByRepo.get(project) || []);
+  numberEvents(events, (project) => filesByRepo.get(project) || {}, (project) => sprintsByRepo.get(project) || [], options.levels);
   return { events, sessions };
 }
 

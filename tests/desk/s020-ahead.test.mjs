@@ -1,0 +1,246 @@
+// S-020 piece 14 (AC52, with AC55's records, AC57's decoded card and AC21's order and ask): the project's summary line,
+// About this project, Ahead and a milestone's sheet (src/lib/tl-ahead.js through src/lib/tl-page.js), and their DOM path
+// in src/public/timeline.js (Ahead's sheets open, close by their close mark, the scrim and Escape; About and a
+// milestone's sheet close by Escape).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { summaryLine, planOf, notYetOf, aheadModel, aheadNode, aboutSheet, milestoneSheet, AHEAD_WORDS, NR } from '../../src/lib/tl-ahead.js';
+import { pageModel, pageNode, pagePlaces, overlayOf } from '../../src/lib/tl-page.js';
+import { textOf, toHtml, controlsOf } from '../../src/lib/tl-shell.js';
+import { addressOf, place } from '../../src/lib/tl-address.js';
+import { installDom } from './fake-dom.mjs';
+
+const REPO = 'shumpmaster/Service-Desk';
+const NOW = '2026-12-19T15:00:00Z';
+const PLAN = `# P-009 — A sample plan
+
+## 3. The 25,000-foot plan
+- The first thing works (M1) · done when the first thing works on the desk's preview · phase: Design · why: it comes first
+- The second thing works (M2) · done when the second thing is shown working · phase: Design · why: it follows
+- The third thing is built (M3) · done when the third thing is built and passing its checks · phase: Build · why: last
+- A thing left out (M4) · done when never · phase: Build · dropped · why: the owner dropped it
+- Design-2 (standard) · taken on · why: joins
+- Design-4 (standard) · taken on · why: facts
+- Design-5 (standard) · skipped · why: not needed
+- Build-2 (standard) · taken on · why: built
+
+## 4. Owners
+`;
+const LATER = `# Later work, not milestones yet
+- Ask or jot box (W1) · one box on the desk to ask · from: decisions/questions/x.md:1
+- Upkeep fixes (W2) · small fixes · from: decisions/questions/y.md:2
+`;
+const FILES = { 'docs/projects/P-009.md': PLAN, 'intake/later-work.md': LATER };
+const ev = (id, number, at) => ({ id, project: REPO, kind: 'commit', number, occurred_at: at, recorded_at: at, title: `Commit ${id}`, plain_title: NR,
+  outcome: NR, state: 'done', state_word: 'done', writer: 'agent builder', source: `https://github.com/${REPO}/commit/${id}`, rolls_into: null, waits_on_owner: false });
+const EVENTS = [ev('a1', '2.1.1', '2026-12-18T10:00:00Z'), ev('a2', '2.1.2', '2026-12-19T10:00:00Z')];
+const LEVELS = [{ project: REPO, item: 'phase', number: '2', phase: 'Design' }, { project: REPO, item: 'milestone', number: '2.1', code: 'M1' }];
+
+function model(extra = {}) {
+  return pageModel({ now: NOW, project: REPO, events: EVENTS, levels: LEVELS, files: FILES, sessions: [], runsActive: [], read: { ok: NOW, failed: null },
+    waiting: [], status: null, projects: [], phase: { item: 'P-009', current: 'Design' }, view: { open: new Set(), pages: 1 }, ...extra });
+}
+
+// ---------- the summary line (ProjectSummary; AC52, AC14, AC16) ----------
+test('AC52: the summary line is the status file\'s phase and what waits, or the being-read and can\'t-read states', () => {
+  const base = { name: 'Service-Desk', now: NOW, tz: 'America/Chicago' };
+  assert.equal(summaryLine({ ...base, state: 'ok', statusPhase: 'Design', waiting: [{}] }).long, 'Design · 1 thing waits on you');
+  assert.equal(summaryLine({ ...base, state: 'ok', statusPhase: 'Design', waiting: [{}, {}] }).long, 'Design · 2 things wait on you');
+  assert.equal(summaryLine({ ...base, state: 'ok', statusPhase: null, waiting: [] }).long, 'Nothing waits on you');
+  assert.equal(summaryLine({ ...base, state: 'ok', statusPhase: 'Build', waiting: [] }).long, 'Build · nothing waits on you');
+  assert.equal(summaryLine({ ...base, state: 'checking' }).long, 'Checking Service-Desk…');
+  const cant = summaryLine({ ...base, state: 'cant', read: { ok: '2026-12-19T14:00:00Z', failed: NOW }, keptAt: '2026-12-19T13:00:00Z' });
+  assert.equal(cant.long, 'Can’t read since 7:00 am · tap for what to do', 'the time the list was last read whole (L-0093)');
+  assert.equal(cant.short, 'Can’t read since 7:00 am');
+  assert.equal(cant.dot, 'bad');
+  // never "not recorded" and never a made-up phase
+  assert.equal(summaryLine({ ...base, state: 'ok', statusPhase: 'Planning', waiting: [] }).long, 'Nothing waits on you');
+});
+
+test('AC52: the page draws the summary line once read, opening About; not while being read or unreadable (said once above the list)', () => {
+  const m = model({ waiting: [{ id: 'question:Q-1', project: REPO, kind: 'question', name: 'Question', title: 'Pick', holds_up: NR }] });
+  const h = toHtml(pageNode(m));
+  assert.ok(h.includes('data-k="tl-summary"'));
+  assert.ok(h.includes(`href="${addressOf(place('project', { project: REPO, sheet: { kind: 'about', id: REPO } }))}"`), 'it opens About this project');
+  assert.equal(pagePlaces(m)['project summary'], 'Design · 1 thing waits on you');
+  const cant = model({ read: { ok: '2026-12-19T14:00:00Z', failed: NOW } });
+  assert.ok(!toHtml(pageNode(cant)).includes('data-k="tl-summary"'));
+  assert.equal(pagePlaces(cant)['project summary'], null);
+  assert.equal((textOf(pageNode(cant)).match(/Can’t read since/g) || []).length, 1, '"Can\'t read since" said once');
+});
+
+// ---------- the plan as its records hold it ----------
+test('AC55 (T18, T31): the plan\'s milestones, done-when words and standard steps taken on; Not milestones yet from intake/later-work.md', () => {
+  const p = planOf(FILES);
+  assert.deepEqual(p.milestones.map((x) => [x.id, x.phase]), [['M1', 'Design'], ['M2', 'Design'], ['M3', 'Build']], 'a dropped milestone is left out');
+  assert.equal(p.milestones[0].done, 'the first thing works on the desk\'s preview');
+  assert.deepEqual(p.standard.get('Design').map((x) => x.id), ['Design-2', 'Design-4'], 'a skipped standard step is not one to come');
+  assert.deepEqual(notYetOf(FILES).map((x) => [x.name, x.code, x.file]), [['Ask or jot box', 'W1', 'decisions/questions/x.md:1'], ['Upkeep fixes', 'W2', 'decisions/questions/y.md:2']]);
+  assert.deepEqual(notYetOf({}), []);
+});
+
+// ---------- Ahead (AheadSection, GateRow; AC52, AC21) ----------
+test('AC52: Ahead gives the rest of the phase, the next gate in blue, each milestone to come with Done when and "No estimate yet", the later gates and phases, Not milestones yet, and the two asks', () => {
+  const m = model();
+  const a = aheadModel(m);
+  assert.equal(a.current, 'Design');
+  assert.equal(a.rest.current.id, 'M1', 'the current milestone, begun');
+  assert.equal(a.rest.current.state, 'In progress');
+  assert.deepEqual(a.rest.milestones.map((x) => x.id), ['M2']);
+  assert.equal(a.rest.stepsNext, null, 'no record says what is meant to happen next');
+  assert.deepEqual(a.gate, { name: 'Build gate', open: null });
+  assert.deepEqual(a.later.map((x) => x.kind === 'gate' ? x.name : x.phase), ['Build', 'Launch gate', 'Launch']);
+  const r = aheadNode(m);
+  const t = textOf(r.node);
+  for (const w of ['Ahead', AHEAD_WORDS.line, 'Design, the rest', 'Before the Build gate', 'The first thing works', 'M1 · the rest', 'Done when the second thing is shown working',
+    'No estimate yet', 'Build gate', 'Your next gate', 'After the Build gate', 'The third thing is built', '2 of Design’s standard steps not started',
+    'Not milestones yet', 'Ask or jot box', 'Change the order', 'Ask for something to become a milestone']) assert.ok(t.includes(w), `Ahead holds "${w}"`);
+  assert.ok(!t.includes('Changed · not recorded'));
+  assert.ok(!/On plan|Plan adjusted|Can’t say yet/.test(t), 'no outlook: T21\'s record is not written yet');
+  assert.equal(r.places['steps next'], null);
+  assert.ok(r.places['not milestones yet'].includes('Ask or jot box') && r.places['not milestones yet'].includes('Upkeep fixes'));
+  const h = toHtml(r.node);
+  assert.ok(/class="tl-ah-gate mine still"/.test(h), 'the next gate, not open: in the blue, no sheet to open');
+  assert.ok(h.includes(`href="${addressOf(place('project', { project: REPO, sheet: { kind: 'milestone', id: 'M3' } }))}"`), 'a milestone opens its sheet');
+  // the hidden sheets add no words and no controls until they are opened
+  assert.ok(!t.includes('Record the order') && !controlsOf(r.node).some((c) => c.label === 'Record the order'));
+});
+
+test('AC52: the next gate open for the owner\'s ruling opens its sheet; the order changed on this phone reads "Changed · not recorded"', () => {
+  const gate = { id: 'P-009-criteria-1', project: REPO, kind: 'gate', name: 'Gate', title: 'May it be built?', holds_up: { phase: 'Build' } };
+  const m = model({ waiting: [gate], view: { open: new Set(), pages: 1, order: ['M3', 'M2'] } });
+  const a = aheadModel(m);
+  assert.equal(a.gate.open.id, gate.id);
+  const h = toHtml(aheadNode(m).node);
+  assert.ok(h.includes(`href="${addressOf(place('project', { project: REPO, sheet: { kind: 'gate', id: gate.id } }))}"`));
+  assert.ok(textOf(aheadNode(m).node).includes('Yours · open: May it be built?'));
+  assert.ok(a.changed);
+  assert.ok(textOf(aheadNode(m).node).includes('Changed · not recorded'));
+});
+
+test('AC52, AC55: a project with no plan says "No plan on record yet" with Ask for its plan to be shown here; "No phases yet" on its pill; Not milestones yet "not recorded"', () => {
+  const m = model({ files: {}, levels: [], phase: null, events: [ev('b1', '5', '2026-12-19T10:00:00Z')] });
+  const r = aheadNode(m);
+  const t = textOf(r.node);
+  assert.ok(t.includes('No plan on record yet') && t.includes('Ask for its plan to be shown here'));
+  assert.equal(r.places['not milestones yet'], NR);
+  const pl = pagePlaces(m);
+  assert.equal(pl['phase pill'], 'No phases yet');
+  assert.ok(pl.ahead.includes('No plan on record yet'));
+  assert.equal(pl['outlook mark'], null);
+  assert.equal(pl['action plan'], null);
+});
+
+test('AC52 (S-025 AC6): while the plans are unread, Ahead says it is being read, never "No plan on record yet"', () => {
+  const m = model({ unreadParts: { plan: true } });
+  const t = textOf(aheadNode(m).node);
+  assert.ok(t.includes('Checking Service-Desk…'));
+  assert.ok(!t.includes('No plan on record yet'));
+});
+
+// ---------- a milestone's sheet (AheadSheets) and the Gauge ----------
+test('AC52, AC55 (T4, T31): a milestone\'s sheet gives its plan\'s Done when, "not recorded" for what it delivers and needs, "No estimate yet" and the dashed empty ring', () => {
+  const m = model({ sheet: { kind: 'milestone', id: 'M3' } });
+  const ov = overlayOf(m);
+  assert.equal(ov.kind, 'milestone');
+  assert.deepEqual(ov.places, { delivers: NR, needs: NR, finish: 'No estimate yet', 'done when': 'the third thing is built and passing its checks', gauge: 'empty ring', 'outlook mark': null });
+  const h = toHtml(ov.node);
+  assert.ok(h.includes('class="tl-gauge none"'), 'the dashed empty ring, no number');
+  assert.ok(!/class="tl-gauge none"[^>]*>\d/.test(h));
+  assert.ok(textOf(ov.node).includes('Its plan'), 'its plan as a record');
+  assert.equal(milestoneSheet(m, 'M99'), null, 'a milestone no plan names has no sheet');
+});
+
+// ---------- About this project (AC52, AC16, AC57) ----------
+test('AC52, AC57: About gives its purpose and where it stands "not recorded", its decoded card, its phases and what waits; unreadable: "Unknown while the desk can\'t read it" with Try again', () => {
+  const ok = aboutSheet(model({ waiting: [{ id: 'question:Q-1', project: REPO, kind: 'question', name: 'Question', title: 'Pick one', holds_up: NR }] }));
+  assert.equal(ok.places.purpose, NR);
+  assert.equal(ok.places['where it stands'], NR);
+  const t = textOf(ok.node);
+  for (const w of ['About this project', 'The idea:', 'Established:', 'Not yet:', 'Next:', 'Heading:', 'Design · Now', 'Discovery · Passed its gate', 'Build · Not started', '1 thing waits on you', 'Pick one']) assert.ok(t.includes(w), `About holds "${w}"`);
+  const cant = aboutSheet(model({ read: { ok: '2026-12-19T14:00:00Z', failed: NOW } }));
+  assert.ok(textOf(cant.node).includes('Unknown while the desk can’t read it'));
+  assert.ok(controlsOf(cant.node).some((c) => c.label === 'Try again') && controlsOf(cant.node).some((c) => c.label === 'Open on GitHub'));
+  assert.ok(!textOf(cant.node).includes('Nothing'), 'never "Nothing" while it can\'t be read');
+  const none = aboutSheet(model({ files: {}, levels: [], phase: null, events: [] }));
+  assert.ok(textOf(none.node).includes('No phases yet'));
+  assert.ok(textOf(none.node).includes('Nothing'));
+});
+
+// ---------- the DOM path (timeline.js) ----------
+function world() {
+  return { projects: [REPO], hasSheet: () => null, hasEvent: () => true,
+    pages: { [REPO]: { events: EVENTS, levels: LEVELS, files: FILES, sessions: [], runsActive: [] } },
+    home: { now: NOW, openedAt: NOW, projects: [{ project: REPO, url: `https://github.com/${REPO}`, read: { ok: NOW, failed: null }, events: [], newest: null, phase: { item: 'P-009', current: 'Design' } }], waiting: [], feed: null } };
+}
+
+test('AC21, AheadSheets (DOM): Change the order opens over a scrim, moves a row, Record the order says it can\'t be recorded yet, and closing draws Ahead in the order "Changed · not recorded"; the ask closes by its close mark, the scrim and Escape', async () => {
+  const at = addressOf(place('project', { project: REPO }));
+  const dom = installDom(at);
+  try {
+    const { createTimeline } = await import(`../../src/public/timeline.js?ahead=${Date.now()}`);
+    const tl = createTimeline(null, { fresh: true });
+    dom.document.body.append(tl.view(dom.location.hash, world()).node);
+    const q = (s) => dom.document.querySelector(s);
+    assert.ok(q('[data-k="tl-summary"]'), 'the summary line is drawn');
+    assert.equal(q('[data-k="tl-summary"]').textContent.includes('Design · nothing waits on you'), true);
+    const sheet = q('[data-ahsheet="order"]');
+    assert.ok(sheet.hidden, 'the order sheet is closed at first');
+    q('[data-ahopen="order"]').click();
+    assert.equal(sheet.hidden, false, 'Change the order opens its sheet');
+    assert.equal(q('.tl-ah-scrim').hidden, false, 'over the scrim');
+    assert.equal(dom.document.activeElement, sheet.querySelector('[data-ahclose]'), 'focus on its close mark');
+    const ids = () => [...sheet.querySelectorAll('[data-ahid]')].map((x) => x.getAttribute('data-ahid'));
+    assert.deepEqual(ids(), ['M2', 'M3']);
+    sheet.querySelector('[data-ahid="M2"] [data-ahmove="down"]').click();
+    assert.deepEqual(ids(), ['M3', 'M2'], 'down moves the row down');
+    q('[data-ahrecord]').click();
+    assert.ok(sheet.querySelector('[data-ahsaid]').textContent.startsWith('This can’t be recorded yet'), 'it says it cannot be recorded yet');
+    assert.ok(sheet.querySelector('[data-ahsaid]').textContent.includes('kept on this phone only'));
+    sheet.querySelector('[data-ahclose]').click();
+    const ahead = q('[data-k="tl-ahead"]');
+    assert.ok(ahead.textContent.includes('Changed · not recorded'), 'closed, Ahead is drawn in the order kept on the phone');
+    const order = [...ahead.querySelectorAll('[data-ahms]')].map((x) => x.getAttribute('data-ahms'));
+    assert.ok(order.indexOf('M3') >= 0 && order.indexOf('M2') >= 0);
+    assert.ok(q('[data-ahsheet="order"]').hidden, 'and the sheet is closed');
+    // the ask: its close mark, the scrim and Escape each close it
+    const ask = () => q('[data-ahsheet="ask"]');
+    q('[data-ahopen="ask"]').click();
+    assert.equal(ask().hidden, false);
+    q('[data-ahfile="ask"]').click();
+    assert.ok(ask().querySelector('[data-ahsaid]').textContent.startsWith('This can’t be recorded yet'));
+    ask().querySelector('[data-ahclose]').click();
+    assert.ok(ask().hidden, 'the close mark closes it');
+    assert.equal(dom.document.activeElement, q('[data-ahopen="ask"]'), 'focus goes back to its button');
+    q('[data-ahopen="ask"]').click();
+    q('.tl-ah-scrim').click();
+    assert.ok(ask().hidden && q('.tl-ah-scrim').hidden, 'the scrim closes it');
+    q('[data-ahopen="ask"]').click();
+    const before = dom.location.hash;
+    dom.document.dispatch('keydown', { key: 'Escape' });
+    assert.ok(ask().hidden, 'Escape closes it');
+    assert.equal(dom.location.hash, before, 'and leaves the page where it is');
+  } finally {
+    dom.restore();
+  }
+});
+
+test('AC52 (DOM): About this project and a milestone\'s sheet open by their addresses, over the scrim, and Escape closes each back to the page', async () => {
+  for (const sheet of [{ kind: 'about', id: REPO }, { kind: 'milestone', id: 'M2' }]) {
+    const at = addressOf(place('project', { project: REPO, sheet }));
+    const dom = installDom(at);
+    try {
+      const { createTimeline } = await import(`../../src/public/timeline.js?about=${Date.now()}`);
+      const tl = createTimeline(null, { fresh: true });
+      dom.document.body.append(tl.view(dom.location.hash, world()).node);
+      const k = sheet.kind === 'about' ? 'tl-about' : 'tl-milestone';
+      assert.ok(dom.document.querySelector(`[data-k="${k}"]`), `${sheet.kind}: its sheet is open`);
+      assert.ok(dom.document.querySelector('a.tl-scrim'), `${sheet.kind}: over the scrim`);
+      assert.equal(dom.document.querySelector(`[data-k="${k}"] .tl-sheet-close`).getAttribute('href'), addressOf(place('project', { project: REPO })), 'its close mark returns to the page');
+      dom.document.dispatch('keydown', { key: 'Escape' });
+      assert.equal(dom.location.hash, addressOf(place('project', { project: REPO })).replace(/^#/, ''), `${sheet.kind}: Escape closes it`);
+    } finally {
+      dom.restore();
+    }
+  }
+});

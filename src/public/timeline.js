@@ -417,6 +417,8 @@ export function pageOf(pl, world, home, view, opener = null) {
     unfinished: hp.state === 'checking', cantShow: hp.state === 'error', keptAt: hp.keptAt || (pg.failing ? pg.listAt : undefined),
     waiting: home.rows.filter((e) => e.project === pl.project), status: home.status,
     projects: home.projects.map((p) => ({ project: p.project, name: p.name, count: p.waiting.length })),
+    // piece 14 (AC52): the phase its status file places it in, for the summary line and About
+    phase: hp.phase || null,
     view, event: pl.event, sheet: pl.sheet });
 }
 
@@ -524,7 +526,64 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   try {
     // Try again on a project the desk can't read (AC16): the page opens again, so every project is read now.
     if (typeof document !== 'undefined' && document.addEventListener) {
+      // piece 14 (AC21, AheadSheets): Ahead's sheets, drawn hidden in Ahead, open from their buttons and close by their
+      // close mark, the scrim or Escape, focus going back to the button; Change the order moves its rows here, and Record
+      // the order and File the question say they can't be recorded yet; the order is kept on this phone only, in this
+      // opening (pageView's `order`), and Ahead is drawn in it once the sheet closes ("Changed · not recorded")
+      let ahFrom = null;
+      let ahRedraw = false;
+      // the words said are the sheet's own (tl-ahead.js askSheets: `data-ahcant`, and the order's `data-ahkept`)
+      const ahSaid = (sh, kept) => {
+        const p = sh && sh.querySelector('[data-ahsaid]');
+        if (p) p.textContent = [p.getAttribute('data-ahcant'), kept ? p.getAttribute('data-ahkept') : null].filter(Boolean).join(' ');
+      };
+      const ahClose = () => {
+        const open = [...document.querySelectorAll('[data-ahsheet]')].find((x) => !x.hasAttribute('hidden'));
+        if (!open) return false;
+        open.setAttribute('hidden', '');
+        const scrim = document.querySelector('.tl-ah-scrim');
+        if (scrim) scrim.setAttribute('hidden', '');
+        if (ahRedraw) { ahRedraw = false; redrawHere('ahead'); } else if (ahFrom && ahFrom.focus) ahFrom.focus();
+        ahFrom = null;
+        return true;
+      };
+      const aheadTap = (e) => {
+        const t = e.target && e.target.closest ? e.target : null;
+        if (!t) return false;
+        const op = t.closest('[data-ahopen]');
+        if (op) {
+          const sh = document.querySelector(`[data-ahsheet="${op.getAttribute('data-ahopen')}"]`);
+          const scrim = document.querySelector('.tl-ah-scrim');
+          if (!sh) return true;
+          ahFrom = op;
+          sh.removeAttribute('hidden');
+          if (scrim) scrim.removeAttribute('hidden');
+          const x = sh.querySelector('[data-ahclose]');
+          if (x && x.focus) x.focus();
+          return true;
+        }
+        if (t.closest('[data-ahclose]')) return ahClose() || true;
+        const mv = t.closest('[data-ahmove]');
+        if (mv) {
+          const li = mv.closest('li');
+          const to = li && (mv.getAttribute('data-ahmove') === 'up' ? li.previousElementSibling : li.nextElementSibling);
+          if (to) { if (mv.getAttribute('data-ahmove') === 'up') to.before(li); else to.after(li); mv.focus(); }
+          return true;
+        }
+        const rec = t.closest('[data-ahrecord]');
+        if (rec) {
+          const sh = rec.closest('[data-ahsheet]');
+          pageView(rec.getAttribute('data-ahrecord')).order = [...sh.querySelectorAll('[data-ahid]')].map((li) => li.getAttribute('data-ahid'));
+          ahRedraw = true;
+          ahSaid(sh, true);
+          return true;
+        }
+        const fl = t.closest('[data-ahfile]');
+        if (fl) { ahSaid(fl.closest('[data-ahsheet]'), false); return true; }
+        return false;
+      };
       document.addEventListener('click', (e) => {
+        if (aheadTap(e)) return;
         const o = e.target && e.target.closest ? ['a[data-words-entry]', 'a.tl-qbtn', 'a[data-from]'].map((q) => e.target.closest(q)).find(Boolean) : null;
         if (o && typeof location !== 'undefined') {
           came = { to: o.getAttribute('href'), from: `#${String(location.hash || '/t/').replace(/^#/, '')}`, entry: o.getAttribute('data-words-entry'), label: o.getAttribute('data-from'), lit: false };
@@ -564,6 +623,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       // SessionList: Escape closes the sheet, as its close mark does (Design 2)
       document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape' || typeof document.querySelector !== 'function') return;
+        // piece 14: an open sheet of Ahead's closes first (AheadSheets)
+        if (ahClose()) { e.preventDefault(); return; }
         const close = document.querySelector('.tl-sheet .tl-sheet-close');
         if (!close) return;
         e.preventDefault();

@@ -85,6 +85,21 @@ export class FakeElement {
   get open() { return this.hasAttribute('open'); }
   set open(v) { if (v) this.setAttribute('open', ''); else this.removeAttribute('open'); }
   get id() { return this.getAttribute('id') || ''; }
+  get hidden() { return this.hasAttribute('hidden'); }
+  set hidden(v) { if (v) this.setAttribute('hidden', ''); else this.removeAttribute('hidden'); }
+  get previousElementSibling() { const s = this.parentNode ? this.parentNode.children : []; return s[s.indexOf(this) - 1] || null; }
+  get nextElementSibling() { const s = this.parentNode ? this.parentNode.children : []; const i = s.indexOf(this); return i >= 0 ? s[i + 1] || null : null; }
+  /** Puts `node` just before (`at` 0) or after (`at` 1) this element, among its parent's children. */
+  place(node, at) {
+    const p = this.parentNode;
+    if (!p) return;
+    if (node.parentNode) node.parentNode.childNodes.splice(node.parentNode.childNodes.indexOf(node), 1);
+    p.childNodes.splice(p.childNodes.indexOf(this) + at, 0, node);
+    node.parentNode = p;
+  }
+  before(node) { this.place(node, 0); }
+  after(node) { this.place(node, 1); }
+  focus() { this.ownerDocument.activeElement = this; }
   append(...nodes) {
     for (const n of nodes) {
       const node = typeof n === 'string' ? new FakeText(n) : n;

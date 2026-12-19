@@ -1,0 +1,442 @@
+// A project's summary line, About this project and Ahead (S-020 AC52, with AC55's record for each part, AC57's decoded
+// card and AC21's Change the order and Ask). Pure: it gives what each draws as a tree of plain nodes ({ tag, attrs,
+// children } or a string), as tl-page.js and tl-sheets.js do. No DOM, no storage, no network, no clock.
+//
+// From the frozen design (docs/design/library/components/: ProjectSummary, AheadSection, AheadSheets, PlanAheadMap's
+// line, GateRow, GateOpen, Gauge, ProjectStates; docs/design/mockups/timeline-v56-craft.html, ahead.js at :10802-11300):
+//  - ProjectSummary's line (`summaryLine`): until the batch 1 record for T17 exists, only the project's phase from its
+//    status file and what waits on the owner from the waiting list ("Design · 1 thing waits on you"), or the states of
+//    AC14 ("Checking <project>…") and AC16 ("Can't read since <time> · tap for what to do"). The map card (MapCard,
+//    piece 11) draws the same line from `summaryLine`; the page draws it in its own slot until then (`summaryNode`).
+//  - About this project (`aboutSheet`): its purpose and where it stands (T12, T17: "not recorded" until they exist), its
+//    decoded card (AC57: each part "not recorded" until T21's record exists, no outlook mark), its phases, and what waits
+//    on the owner (Nothing, the count, or "Unknown while the desk can't read it", with Try again and Open on GitHub).
+//  - Ahead (`aheadNode`): the rest of the current phase (the current milestone's row, the steps planned after Now only
+//    where a record says so, which none does yet, and the phase's standard steps not yet started, folded); the owner's
+//    next gate in the one blue, opening its sheet when it is open (GateRow, GateOpen); each milestone to come in the
+//    plan's section 3 order (or the order changed on this phone, "Changed · not recorded") with its plain name, what it
+//    delivers, Done when in the plan's own words, its state, "No estimate yet" and no outlook (T21's record is not
+//    written yet); the later gates and phases; Not milestones yet; Change the order and Ask for something to become a
+//    milestone (AC21: each says it cannot be recorded yet, since the batch 1 record for T31 has no place yet). A
+//    project with no plan: "No plan on record yet" and Ask for its plan to be shown here.
+//  - A milestone's sheet (`milestoneSheet`, AheadSheets): what it delivers, Done when, Roughly when ("No estimate yet"),
+//    what it needs, the Gauge (criteria met of criteria: the dashed empty ring, no number, until T4's record exists), its
+//    decoded card and its plan as a record.
+// Nothing the mockup draws as an example is drawn (AC56): a part no record holds reads "not recorded" or the design's
+// own words for it.
+
+import { addressOf, place } from './tl-address.js';
+import { clockWords, HOME_WORDS } from './tl-home.js';
+import { STANDARD_MILESTONES } from './timeline.js';
+import { readerAddress, sheetFrame, kindIcon } from './tl-sheets.js';
+
+export const NR = 'not recorded';
+export const PHASES = ['Discovery', 'Design', 'Build', 'Launch'];
+// the gate that closes each phase (OPERATING_MODEL §4: the Design gate opens Design, and so on)
+export const GATE_AFTER = { Discovery: 'Design gate', Design: 'Build gate', Build: 'Launch gate' };
+
+export const AHEAD_WORDS = {
+  ahead: 'Ahead',
+  line: 'What’s planned from here, in your order. No rough finish is estimated yet; when your Chief of Staff makes one, it is an expectation, never a deadline.',
+  noPlan: 'No plan on record yet',
+  noPlanDim: 'Once its plan is on record, Ahead shows the rest of what is in progress, your next gate, each milestone to come in your order with what it delivers and when it is done, and a rough finish.',
+  askPlan: 'Ask for its plan to be shown here',
+  notYet: 'Not milestones yet',
+  order: 'Change the order',
+  ask: 'Ask for something to become a milestone',
+  noEstimate: 'No estimate yet',
+  nextGate: 'Your next gate',
+  doneWhen: 'Done when',
+  delivers: 'What it delivers',
+  roughly: 'Roughly when',
+  needs: 'What it needs',
+  planned: 'Planned',
+  inProgress: 'In progress',
+  waitsOnYou: 'waits on you',
+  changed: 'Changed · not recorded',
+  recordOrder: 'Record the order',
+  fileQuestion: 'File the question',
+  cantRecord: 'This can’t be recorded yet: the record it goes in (the batch 1 record for T31) has no place on GitHub yet, so the desk has nowhere to file it. Nothing is sent.',
+  orderKept: 'Your order is kept on this phone only, until you close the desk, and shows as “Changed · not recorded”.',
+  estRule: 'Your Chief of Staff makes one rough estimate per milestone, when it is planned and again as work moves; it is an expectation, never a deadline (your ruling, 18 Oct).',
+  about: 'About this project',
+  purpose: 'What it is for',
+  stands: 'Where it stands',
+  phases: 'Its phases',
+  waits: 'What waits on you',
+  nothing: 'Nothing',
+  checkingShort: 'Checking',
+  gaugeNone: 'Criteria met: not on record yet, so the ring is empty',
+  tapWhat: 'tap for what to do',
+};
+
+const n = (tag, attrs, ...children) => ({ tag, attrs: attrs || {}, children: children.flat(Infinity).filter((c) => c != null && c !== false && c !== '') });
+const list = (v) => (Array.isArray(v) ? v : []);
+const plural = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+const code = (s) => (s ? n('span', { class: 'code' }, s) : null);
+const pageHref = (project, extra = {}) => addressOf(place('project', { project, ...extra }));
+const line = (k, v) => n('p', { class: 'ln' }, n('b', {}, `${k}:`), ' ', v);
+const CHEV = 'M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z';
+const chev = () => n('svg', { class: 'cv', 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 256 256', fill: 'currentColor' }, n('path', { d: CHEV }));
+
+// ---------- the plan, as its records hold it ----------
+const STD = new Map(STANDARD_MILESTONES.map(([id, phase, name]) => [id, { phase, name }]));
+const planPaths = (files) => Object.keys(files || {}).filter((x) => /^docs\/projects\/[^/]+\.md$/.test(x) && !/_TEMPLATE/.test(x)).sort();
+const section3 = (text) => {
+  const a = text.indexOf('## 3.');
+  if (a < 0) return null;
+  const b = text.indexOf('## 4.', a + 1);
+  return text.slice(a, b < 0 ? undefined : b);
+};
+
+/**
+ * A project's plan ahead from its plans' section 3 (the batch 1 record for T18 read in each repository, until it exists
+ * the plans the desk already reads): { milestones: [{ id, name, phase, done, order, file }], standard: Map(phase -> [{ id,
+ * name, file }]) taken on, files: [plan paths] }. A dropped milestone is left out.
+ */
+export function planOf(files) {
+  const f = files && typeof files === 'object' ? files : {};
+  const milestones = [];
+  const standard = new Map();
+  const paths = [];
+  let k = 0;
+  for (const path of planPaths(f)) {
+    const part = section3(String(f[path]));
+    if (part == null) continue;
+    paths.push(path);
+    for (const m of part.matchAll(/^- (.*?) \((M[0-9A-Z]+)\) · (.*)$/gm)) {
+      if (milestones.some((x) => x.id === m[2]) || / · dropped\b/.test(m[3])) continue;
+      const ph = / · phase: (Discovery|Design|Build|Launch)\b/.exec(m[3]);
+      const done = /^done when (.*?)(?: · phase:| · why:| · for:|$)/.exec(m[3]);
+      milestones.push({ id: m[2], name: m[1].trim(), phase: ph ? ph[1] : null, done: done ? done[1].trim() : null, order: k += 1, file: path });
+    }
+    for (const m of part.matchAll(/^- ((Discovery|Design|Build|Launch)-\d+) \(standard\) · ([a-z ]+?)(?: · |$)/gm)) {
+      if (!/^taken on$/.test(m[3].trim())) continue;
+      if (!standard.has(m[2])) standard.set(m[2], []);
+      if (!standard.get(m[2]).some((x) => x.id === m[1])) standard.get(m[2]).push({ id: m[1], name: STD.has(m[1]) ? STD.get(m[1]).name : m[1], file: path });
+    }
+  }
+  return { milestones, standard, files: paths };
+}
+
+/**
+ * Not milestones yet (T31; AC55): the items the records already hold that are not milestones, each with its record: a
+ * plan's own `## Not milestones yet` list, and the desk's intake/later-work.md. [] when no record holds any.
+ */
+export function notYetOf(files) {
+  const f = files && typeof files === 'object' ? files : {};
+  const out = [];
+  const take = (text, file) => {
+    for (const m of String(text).matchAll(/^- (.+?)(?: \(([A-Z]+\d+)\))? · (.*?)(?: · from: (\S+))?\s*$/gm)) {
+      out.push({ name: m[1].trim(), code: m[2] || null, what: m[3].trim(), file: m[4] || file, own: file });
+    }
+  };
+  for (const path of planPaths(f)) {
+    const text = String(f[path]);
+    const a = text.search(/^## Not milestones yet\s*$/m);
+    if (a < 0) continue;
+    const rest = text.slice(a).replace(/^## .*\n/, '');
+    const b = rest.search(/^## /m);
+    take(b < 0 ? rest : rest.slice(0, b), path);
+  }
+  if (typeof f['intake/later-work.md'] === 'string') take(f['intake/later-work.md'], 'intake/later-work.md');
+  return out;
+}
+
+// ---------- ProjectSummary's line ----------
+/** The time the page's "Can't read since" names (AC16; L-0093: the time the list was last read whole). */
+export function cantSinceOf(m) {
+  const shown = m.state === 'error';
+  const at = (!shown && m.keptAt) || (m.read && (m.read.ok || m.read.failed));
+  return at ? clockWords(at, m.now, m.tz) : null;
+}
+
+/**
+ * ProjectSummary's line for a page model `m` (or the same fields from the map card): { state, dot, long, short, label }.
+ * `m.statusPhase` is the phase its status file places it in (tl-home.js phaseOf), or null; `m.waiting` J4's rows here.
+ * The batch 1 record for T17 (the line the pipeline writes at each change of state) has no fixed form yet (d2-README
+ * D2-1), so the line is AC52's interim one.
+ */
+export function summaryLine(m) {
+  const name = m.name;
+  if (m.state === 'checking') return { state: 'checking', dot: 'reading', long: `Checking ${name}…`, short: `Checking ${name}…` };
+  if (m.state === 'cant') {
+    const since = cantSinceOf(m);
+    const short = since ? `Can’t read since ${since}` : 'Can’t read';
+    return { state: 'cant', dot: 'bad', long: `${short} · ${AHEAD_WORDS.tapWhat}`, short };
+  }
+  if (m.state === 'error') return { state: 'error', dot: 'bad', long: `${HOME_WORDS.cantShow} · ${AHEAD_WORDS.tapWhat}`, short: HOME_WORDS.cantShow };
+  const k = list(m.waiting).length;
+  const waits = k ? `${plural(k, 'thing waits', 'things wait')} on you` : 'Nothing waits on you';
+  const phase = m.statusPhase && PHASES.includes(m.statusPhase) ? m.statusPhase : null;
+  const long = phase ? `${phase} · ${k ? waits : 'nothing waits on you'}` : waits;
+  return { state: k ? 'waiting' : 'quiet', dot: k ? 'wait' : 'quiet', long, short: long };
+}
+
+/** The address of About this project (J13: `/s/about/<project>`). */
+export const aboutHref = (project) => pageHref(project, { sheet: { kind: 'about', id: project } });
+
+/** ProjectSummary's row: the dot, the line (its short form below 380 points, never cut), a chevron; it opens About. */
+export function summaryNode(m) {
+  const s = summaryLine(m);
+  return n('a', { class: `tl-sum ${s.dot}`, href: aboutHref(m.project), 'data-k': 'tl-summary', 'aria-label': `${AHEAD_WORDS.about}: ${s.long}. Open the summary` },
+    n('i', { class: 'd', 'aria-hidden': 'true' }),
+    n('span', { class: 'l long' }, s.long), s.short !== s.long ? n('span', { class: 'l short' }, s.short) : null, chev());
+}
+
+// ---------- the Gauge ----------
+/**
+ * A milestone's Gauge (criteria met of criteria): until the batch 1 record for T4 exists, the ring is dashed and empty,
+ * with no number (Gauge v34; AC52). Returns { node, place }.
+ */
+export function gaugeOf() {
+  return { place: 'empty ring', node: n('i', { class: 'tl-gauge none', role: 'img', 'aria-label': AHEAD_WORDS.gaugeNone }) };
+}
+
+// ---------- About this project ----------
+/** What waits on the owner here, in About's words (AC52, AC16). */
+function waitsWords(m) {
+  if (m.state === 'cant') return HOME_WORDS.unknown;
+  if (m.state === 'error') return HOME_WORDS.unknownShow;
+  if (m.state === 'checking') return `Checking ${m.name}…`;
+  const k = list(m.waiting).length;
+  return k ? `${plural(k, 'thing waits', 'things wait')} on you` : AHEAD_WORDS.nothing;
+}
+
+/** The phase About and Ahead treat as current: the status file's, else the page's (the list's or its plan's first). */
+export const currentPhaseOf = (m) => (m.statusPhase && PHASES.includes(m.statusPhase) ? m.statusPhase
+  : m.phase && PHASES.includes(m.phase.current) ? m.phase.current : null);
+
+/** About this project (ProjectSummary's sheet, v51): { node, places }. */
+export function aboutSheet(m) {
+  const closeHref = pageHref(m.project);
+  const cur = currentPhaseOf(m);
+  const reading = m.parts && m.parts.events === false;
+  const phases = reading ? n('p', { class: 'by' }, `Checking ${m.name}…`)
+    : !cur ? n('p', { class: 'by' }, `${HOME_WORDS.noPhases}. When a plan is on record, its phases and gates show here.`)
+      : n('ul', { class: 'tl-ab-ph', 'data-k': 'tl-about-phases' }, PHASES.map((p, i) => {
+        const at = PHASES.indexOf(cur);
+        const st = i < at ? 'Passed its gate' : i === at ? 'Now' : 'Not started';
+        return n('li', { class: i < at ? 'done' : i === at ? 'now' : 'todo' }, n('i', { class: 'm', 'aria-hidden': 'true' }), n('span', {}, n('b', {}, p), ` · ${st}`));
+      }));
+  const cant = m.state === 'cant' || m.state === 'error';
+  const k = list(m.waiting).length;
+  const waits = waitsWords(m);
+  const node = sheetFrame(AHEAD_WORDS.about, closeHref, [
+    n('p', { class: 'kd' }, AHEAD_WORDS.about),
+    n('h2', {}, m.name),
+    line(AHEAD_WORDS.purpose, NR),
+    line(AHEAD_WORDS.stands, NR),
+    cant ? n('div', { class: 'tl-npacts' },
+      n('button', { type: 'button', class: 'tl-npbtn main', 'data-again': m.project }, HOME_WORDS.tryAgain),
+      n('a', { class: 'tl-npbtn', href: m.url, target: '_blank', rel: 'noopener' }, HOME_WORDS.github)) : null,
+    // its decoded card (AC57): each part from the batch 1 record for T21, "not recorded" until it exists; no outlook mark
+    n('div', { class: 'tl-dc', 'data-k': 'tl-decoded' },
+      line('The idea', NR), line('Established', NR), line('Not yet', NR), line('Next', NR), line('Heading', NR)),
+    n('h3', {}, AHEAD_WORDS.phases), phases,
+    n('h3', {}, AHEAD_WORDS.waits),
+    n('p', { class: 'ln', 'data-k': 'tl-about-waits' }, waits),
+    !cant && k ? n('ul', { class: 'tl-recs' }, list(m.waiting).map((e) => n('li', {},
+      n('a', { href: pageHref(m.project, { sheet: { kind: 'wait', id: e.id } }) }, n('span', { class: 't' }, e.title || e.name || e.id), n('span', { class: 'f' }, code(e.id)), chev())))) : null,
+  ], 'tl-about');
+  return { node, places: { purpose: NR, 'where it stands': NR, 'what waits on you': waits, 'about outlook mark': null } };
+}
+
+// ---------- Ahead ----------
+/**
+ * Ahead's model for a page model `m`: { reading, hasPlan, current, rest, gate, later, notYet, changed } in the plan's
+ * order (or `m.order`, changed on this phone). `m.plan` is planOf(files); `m.tree` the list (tl-page.js listTree).
+ */
+export function aheadModel(m) {
+  const plan = m.plan || planOf(m.files);
+  const reading = m.parts && m.parts.events === false;
+  const notYet = notYetOf(m.files);
+  if (reading || !plan.milestones.length) return { reading, hasPlan: false, plan, notYet, rest: null, gate: null, later: [], changed: false, current: null };
+  // the milestones begun: those with a row of their own in the list that holds events (a planned row is not begun)
+  const begun = new Map();
+  const walk = (rows, ph) => {
+    for (const r of list(rows)) {
+      if (r.item === 'phase') walk(r.children, r.title);
+      else if (r.item === 'milestone') {
+        if (!r.planned && r.id) begun.set(r.id, { number: r.number, phase: ph, auto: m.auto && m.auto.has(r.number) });
+      }
+    }
+  };
+  walk(m.tree, null);
+  const cur = currentPhaseOf(m) || plan.milestones.find((x) => PHASES.includes(x.phase))?.phase || null;
+  const at = cur ? PHASES.indexOf(cur) : -1;
+  // the order: the plan's section 3 order, or the one the owner changed on this phone (AC21: "Changed · not recorded")
+  const own = Array.isArray(m.order) ? m.order.filter((id) => plan.milestones.some((x) => x.id === id)) : null;
+  const ordered = own && own.length ? [...own.map((id) => plan.milestones.find((x) => x.id === id)), ...plan.milestones.filter((x) => !own.includes(x.id))] : plan.milestones;
+  const waitsOn = (id) => list(m.waiting).some((e) => e.holds_up && typeof e.holds_up === 'object' && list(e.holds_up.milestones).includes(id));
+  const row = (x) => ({ ...x, begun: begun.has(x.id), state: begun.has(x.id) ? `${AHEAD_WORDS.inProgress}${waitsOn(x.id) ? ` · ${AHEAD_WORDS.waitsOnYou}` : ''}` : AHEAD_WORDS.planned });
+  // the current milestone: the begun one of the current phase whose fold holds the newest event, else the last begun
+  const inCur = [...begun].filter(([, b]) => b.phase === cur);
+  const curId = (inCur.find(([, b]) => b.auto) || inCur[inCur.length - 1] || [null])[0];
+  const curMs = curId ? plan.milestones.find((x) => x.id === curId) || { id: curId, name: `Milestone ${curId}`, phase: cur, done: null, file: null } : null;
+  const stdLeft = (ph) => list(plan.standard.get(ph)).filter((s) => !begun.has(s.id));
+  const rest = cur ? {
+    phase: cur,
+    current: curMs ? row(curMs) : null,
+    // the steps planned after Now: only where a record says what is meant to happen next (T31's `- next:`), none yet
+    stepsNext: null,
+    milestones: ordered.filter((x) => x.phase === cur && !begun.has(x.id)).map(row),
+    standard: stdLeft(cur),
+  } : null;
+  const gateName = cur ? GATE_AFTER[cur] || null : null;
+  const gateKind = { 'Design gate': 'dor', 'Build gate': 'criteria', 'Launch gate': 'launch' };
+  const openGate = gateName ? list(m.waiting).find((e) => e.kind === 'gate' && new RegExp(`-${gateKind[gateName]}-\\d+$`).test(String(e.id))) || null : null;
+  const gate = gateName ? { name: gateName, open: openGate } : null;
+  const later = [];
+  for (let i = at + 1; i >= 1 && i < PHASES.length; i += 1) {
+    const ph = PHASES[i];
+    if (i > at + 1) later.push({ kind: 'gate', name: GATE_AFTER[PHASES[i - 1]] });
+    later.push({ kind: 'phase', phase: ph, when: `After the ${GATE_AFTER[PHASES[i - 1]]}`, milestones: ordered.filter((x) => x.phase === ph && !begun.has(x.id)).map(row), standard: stdLeft(ph) });
+  }
+  // milestones the plan names with no phase, or in a phase before the current one and not begun: listed with the rest
+  const placed = new Set([...(rest ? [rest.current && rest.current.id, ...rest.milestones.map((x) => x.id)] : []), ...later.flatMap((b) => list(b.milestones).map((x) => x.id))]);
+  const loose = ordered.filter((x) => !placed.has(x.id) && !begun.has(x.id)).map(row);
+  return { reading: false, hasPlan: true, plan, notYet, current: cur, rest, gate, later, loose, changed: Boolean(own && own.length) };
+}
+
+const ring = (st) => n('i', { class: `tl-ah-ring ${st}`, 'aria-hidden': 'true' });
+const msHref = (m, id) => pageHref(m.project, { sheet: { kind: 'milestone', id } });
+
+/** A milestone to come (AheadSection): its ring, plain name and code, what it delivers, Done when, its state, the estimate. */
+function msRow(m, x, { rest = false } = {}) {
+  return n('a', { class: `tl-ah-ms${x.begun ? ' now' : ''}`, href: msHref(m, x.id), 'data-ahms': x.id },
+    ring(x.begun ? 'now' : 'planned'),
+    n('span', { class: 'bd' },
+      n('span', { class: 't' }, n('b', {}, x.name), ' ', code(rest ? `${x.id} · the rest` : x.id)),
+      n('span', { class: 'w' }, n('b', {}, `${AHEAD_WORDS.delivers}:`), ` ${NR}`),
+      n('span', { class: 'w' }, n('b', {}, AHEAD_WORDS.doneWhen), ` ${x.done || NR}`),
+      n('span', { class: 'mt' }, n('span', { class: `tl-state ${x.begun ? (/waits/.test(x.state) ? 'wait' : 'moving') : 'q'}` }, x.state),
+        n('span', { class: 'tl-ah-est' }, AHEAD_WORDS.noEstimate))),
+    chev());
+}
+
+/** A phase's standard steps not yet started, folded to one line that opens them (AheadSection). */
+function stdFold(ph, steps) {
+  if (!steps.length) return null;
+  return n('details', { class: 'tl-ah-std', 'data-ahstd': ph },
+    n('summary', {}, n('span', {}, `${steps.length} of ${ph}’s standard steps not started`), chev()),
+    n('ul', {}, steps.map((s) => n('li', {}, ring('planned'), n('span', {}, s.name, ' ', code(s.id))))));
+}
+
+/** GateRow: the owner's next gate in the one blue, opening its sheet where one is open (GateOpen); a later gate quiet. */
+function gateRow(m, g, next) {
+  const body = [n('i', { class: 'gi', 'aria-hidden': 'true' }, kindIcon('gate')),
+    n('span', { class: 'bd' },
+      n('span', { class: 't' }, n('b', {}, g.name), next ? n('span', { class: 'tl-ah-next' }, AHEAD_WORDS.nextGate) : null),
+      n('span', { class: 'w' }, g.open ? `Yours · open: ${g.open.title || g.open.name || g.open.id}` : 'Yours: Proceed, Hold, Recycle or Kill, ruled by you on GitHub · Not reached'))];
+  const cls = `tl-ah-gate${next ? ' mine' : ''}${g.open ? ' open' : ''}`;
+  return g.open
+    ? n('a', { class: cls, href: pageHref(m.project, { sheet: { kind: 'gate', id: g.open.id } }), 'data-ahgate': g.name }, body, chev())
+    : n('div', { class: `${cls} still`, 'data-ahgate': g.name }, body);
+}
+
+function notYetNode(a) {
+  return n('section', { class: 'tl-ah-card', 'data-ah': 'notyet', 'data-k': 'tl-ah-notyet' }, n('h3', { class: 'tl-ah-k' }, AHEAD_WORDS.notYet),
+    a.notYet.length ? a.notYet.map((x) => n('div', { class: 'tl-ah-ny' }, n('b', {}, x.name), ' ', code(x.code), n('span', { class: 'w' }, x.what), n('span', { class: 'f' }, code(x.file))))
+      : n('p', { class: 'tl-ah-p' }, NR));
+}
+
+/** The order sheet, the ask sheet and the plan's ask (AheadSheets), drawn hidden in Ahead and opened by their buttons. */
+function askSheets(m, a) {
+  const mine = a.hasPlan ? [...(a.rest ? a.rest.milestones : []), ...a.later.flatMap((b) => list(b.milestones)), ...list(a.loose)] : [];
+  const frame = (key, title, body) => n('section', { class: 'tl-sheet tl-ks tl-ah-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, 'data-ahsheet': key, hidden: true },
+    n('i', { class: 'grab', 'aria-hidden': 'true' }),
+    n('button', { type: 'button', class: 'tl-sheet-x', 'aria-label': 'Close', 'data-ahclose': key }, '×'),
+    n('p', { class: 'kd' }, `${AHEAD_WORDS.ahead} · ${m.name}`), n('h2', {}, title), body,
+    n('p', { class: 'by tl-ah-said', 'aria-live': 'polite', 'data-ahsaid': key, 'data-ahcant': AHEAD_WORDS.cantRecord, 'data-ahkept': key === 'order' ? AHEAD_WORDS.orderKept : null }));
+  const out = [n('button', { type: 'button', class: 'tl-scrim tl-ah-scrim', 'aria-label': 'Close the sheet', tabindex: '-1', 'data-ahclose': '*', hidden: true })];
+  if (a.hasPlan) {
+    out.push(frame('order', AHEAD_WORDS.order, [
+      n('p', { class: 'by' }, mine.length ? 'The milestones to come, in the order you want them. The one in progress stays first.' : 'No milestone is left to come in this plan.'),
+      mine.length ? n('ol', { class: 'tl-ah-ord', 'data-k': 'tl-ah-order' }, mine.map((x) => n('li', { 'data-ahid': x.id },
+        n('span', { class: 't' }, n('b', {}, x.name), ' ', code(x.id), n('span', { class: 'w' }, `${AHEAD_WORDS.needs}: ${NR}`)),
+        n('button', { type: 'button', class: 'tl-ah-mv', 'data-ahmove': 'up', 'aria-label': `Move ${x.name} up` }, '↑'),
+        n('button', { type: 'button', class: 'tl-ah-mv', 'data-ahmove': 'down', 'aria-label': `Move ${x.name} down` }, '↓')))) : null,
+      n('p', { class: 'by' }, AHEAD_WORDS.orderKept),
+      mine.length ? n('button', { type: 'button', class: 'tl-npbtn main', 'data-ahrecord': m.project }, AHEAD_WORDS.recordOrder) : null]));
+    out.push(frame('ask', AHEAD_WORDS.ask, [
+      n('p', { class: 'by' }, 'In your words, what you want to become a milestone. It is added only with your approval.'),
+      n('textarea', { class: 'tl-ah-text', rows: '3', 'aria-label': 'What you want to become a milestone' }),
+      n('button', { type: 'button', class: 'tl-npbtn main', 'data-ahfile': 'ask' }, AHEAD_WORDS.fileQuestion)]));
+  } else {
+    out.push(frame('plan', AHEAD_WORDS.askPlan, [
+      n('p', { class: 'by' }, `Ask for ${m.name}’s plan to be shown here: its phases, its milestones and what comes next.`),
+      n('button', { type: 'button', class: 'tl-npbtn main', 'data-ahfile': 'plan' }, AHEAD_WORDS.fileQuestion)]));
+  }
+  return out;
+}
+
+/** Ahead (AheadSection): { node, places }. */
+export function aheadNode(m) {
+  const a = aheadModel(m);
+  const head = [n('p', { class: 'dv' }, AHEAD_WORDS.ahead), n('p', { class: 'l' }, a.hasPlan || a.reading ? AHEAD_WORDS.line : `What comes next for ${m.name}.`)];
+  const places = { 'steps next': null, 'not milestones yet': a.notYet.length ? a.notYet.map((x) => `${x.name} · ${x.what}`).join('; ') : NR };
+  if (a.reading) {
+    const node = n('div', { class: 'tl-ahead', 'data-row': 'ahead', 'data-k': 'tl-ahead' }, head, n('p', { class: 'tl-checking' }, n('i', { class: 'd', 'aria-hidden': 'true' }), `Checking ${m.name}…`));
+    return { node, places: { ...places, 'not milestones yet': null }, model: a };
+  }
+  const body = [];
+  if (!a.hasPlan) {
+    body.push(n('section', { class: 'tl-ah-card', 'data-ah': 'noplan', 'data-k': 'tl-ah-noplan' }, n('h3', { class: 'tl-ah-k' }, AHEAD_WORDS.noPlan),
+      n('p', { class: 'tl-ah-p' }, `The desk reads a project’s plan from its own records (docs/projects/ on its main branch, section 3), and ${m.name}’s hold none it can read, so it shows none here rather than guess one.`),
+      n('p', { class: 'tl-ah-p dim' }, AHEAD_WORDS.noPlanDim),
+      n('button', { type: 'button', class: 'tl-npbtn main', 'data-ahopen': 'plan' }, AHEAD_WORDS.askPlan)));
+    body.push(notYetNode(a));
+  } else {
+    if (a.rest) {
+      body.push(n('section', { class: 'tl-ah-ph', 'data-ahph': 'rest' },
+        n('div', { class: 'tl-ah-phh' }, n('h3', {}, `${a.rest.phase}, the rest`), a.gate ? n('span', { class: 'when' }, `Before the ${a.gate.name}`) : null),
+        n('div', { class: 'tl-ah-list' }, a.rest.current ? msRow(m, a.rest.current, { rest: true }) : null, a.rest.milestones.map((x) => msRow(m, x)), stdFold(a.rest.phase, a.rest.standard))));
+    }
+    if (a.gate) body.push(gateRow(m, a.gate, true));
+    for (const b of a.later) {
+      if (b.kind === 'gate') { body.push(gateRow(m, { name: b.name, open: null }, false)); continue; }
+      body.push(n('section', { class: 'tl-ah-ph', 'data-ahph': b.phase },
+        n('div', { class: 'tl-ah-phh' }, n('h3', {}, b.phase), n('span', { class: 'when' }, b.when), n('p', {}, `What it is: ${NR}`)),
+        n('div', { class: 'tl-ah-list' }, b.milestones.map((x) => msRow(m, x)), stdFold(b.phase, b.standard))));
+    }
+    if (a.loose.length) body.push(n('section', { class: 'tl-ah-ph', 'data-ahph': 'other' }, n('div', { class: 'tl-ah-phh' }, n('h3', {}, 'Other milestones in the plan')), n('div', { class: 'tl-ah-list' }, a.loose.map((x) => msRow(m, x)))));
+    body.push(notYetNode(a));
+    body.push(n('div', { class: 'tl-ah-acts', 'data-ah': 'foot' },
+      n('button', { type: 'button', class: 'tl-npbtn main', 'data-ahopen': 'order' }, AHEAD_WORDS.order),
+      n('button', { type: 'button', class: 'tl-npbtn', 'data-ahopen': 'ask' }, AHEAD_WORDS.ask)));
+    body.push(n('p', { class: 'tl-ah-foot' }, a.changed ? n('span', { class: 'tl-ktag', 'data-k': 'tl-ah-changed' }, AHEAD_WORDS.changed) : null, a.changed ? ' ' : null,
+      `${a.changed ? 'In the order you set on this phone; the plan’s own order is' : 'In the plan’s own order:'} ${a.plan.files.join(', ')}, section 3. No rough finish is on record for these milestones. ${AHEAD_WORDS.estRule}`));
+  }
+  const node = n('div', { class: 'tl-ahead', 'data-row': 'ahead', 'data-k': 'tl-ahead' }, head, body, askSheets(m, a));
+  return { node, places, model: a };
+}
+
+// ---------- a milestone's sheet (AheadSheets) ----------
+/** A milestone's decoded card (AheadSheets): { node, places } or null when no plan names it. */
+export function milestoneSheet(m, id) {
+  const plan = m.plan || planOf(m.files);
+  const own = plan.milestones.find((x) => x.id === id) || null;
+  const std = STD.get(id) || null;
+  if (!own && !std) return null;
+  const name = own ? own.name : std.name;
+  const phase = own ? own.phase : std.phase;
+  const begun = (() => { let b = false; const w = (rows) => { for (const r of list(rows)) { if (r.item === 'milestone' && r.id === id && !r.planned) b = true; if (r.children) w(r.children); } }; w(m.tree); return b; })();
+  const g = gaugeOf();
+  const done = own && own.done ? own.done : NR;
+  const node = sheetFrame(`Milestone: ${name}`, pageHref(m.project), [
+    n('p', { class: 'kd' }, `Milestone${phase ? ` · ${phase}` : ''}`, ' ', own ? code(id) : null),
+    n('h2', {}, name),
+    n('p', { class: 'tl-ah-gl' }, g.node, n('span', {}, begun ? AHEAD_WORDS.inProgress : AHEAD_WORDS.planned, ' · ', AHEAD_WORDS.gaugeNone)),
+    line(AHEAD_WORDS.delivers, NR),
+    line(AHEAD_WORDS.doneWhen, done),
+    line(AHEAD_WORDS.roughly, AHEAD_WORDS.noEstimate),
+    n('p', { class: 'by' }, AHEAD_WORDS.estRule),
+    line(AHEAD_WORDS.needs, NR),
+    n('div', { class: 'tl-dc', 'data-k': 'tl-decoded' },
+      line('The idea', NR), line('Established', NR), line('Not yet', NR), line('Next', NR), line('Heading', NR)),
+    own && own.file ? [n('h3', {}, 'Records'), n('ul', { class: 'tl-recs', 'data-k': 'tl-records' }, n('li', {},
+      n('a', { href: readerAddress(m.project, own.file), 'data-from': name, 'data-record': own.file }, n('span', { class: 't' }, 'Its plan'), n('span', { class: 'f' }, code(own.file)), chev())))] : null,
+  ], 'tl-milestone');
+  return { node, places: { delivers: NR, needs: NR, finish: AHEAD_WORDS.noEstimate, 'done when': done, gauge: g.place, 'outlook mark': null } };
+}

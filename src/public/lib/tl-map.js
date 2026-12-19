@@ -492,6 +492,9 @@ function numberAt(el) {
  * the row `anchor` where it is. Returns { sync }.
  */
 export function installMap({ doc, win, viewOf, redraw }) {
+  // the page's own document; a document that cannot be searched (a core screen's, or none) has no map to place
+  const q = (sel) => (doc && typeof doc.querySelector === 'function' ? doc.querySelector(sel) : null);
+  const qa = (sel) => (doc && typeof doc.querySelectorAll === 'function' ? [...doc.querySelectorAll(sel)] : []);
   let raf = 0;
   const state = (repo) => {
     const v = viewOf(repo);
@@ -499,8 +502,8 @@ export function installMap({ doc, win, viewOf, redraw }) {
     if (!(v.map.off instanceof Set)) v.map.off = new Set();
     return v.map;
   };
-  const shown = () => { const el = doc.querySelector('[data-k="tl-page"]'); return el ? el.getAttribute('data-project') : null; };
-  const anchor = () => { const c = doc.querySelector('.tl-list .is-centre'); return c ? c.getAttribute('data-row') : null; };
+  const shown = () => { const el = q('[data-k="tl-page"]'); return el ? el.getAttribute('data-project') : null; };
+  const anchor = () => { const c = q('.tl-list .is-centre'); return c ? c.getAttribute('data-row') : null; };
   const sync = () => {
     raf = 0;
     try {
@@ -511,12 +514,12 @@ export function installMap({ doc, win, viewOf, redraw }) {
     }
   };
   const place_ = () => {
-    const card = doc.querySelector('[data-k="tl-map"]');
+    const card = q('[data-k="tl-map"]');
     if (!card) return;
-    const centre = doc.querySelector('.tl-centre');
+    const centre = q('.tl-centre');
     const cy = centreY(win, doc);
     if (centre && centre.style) centre.style.top = `${Math.round(cy)}px`;
-    const at = doc.querySelector('.tl-list .is-centre');
+    const at = q('.tl-list .is-centre');
     const atNo = card.querySelector('[data-k="tl-map-at"]');
     const no = numberAt(at);
     if (atNo && atNo.textContent !== no) atNo.textContent = no;
@@ -524,15 +527,15 @@ export function installMap({ doc, win, viewOf, redraw }) {
     const vp = card.querySelector('.tl-bm-vp');
     const inner = card.querySelector('.tl-bm-in');
     if (!svg || !vp || !inner) return;
-    const band = doc.querySelector('.tl-band');
-    const bar = doc.querySelector('.tl-tabbar');
+    const band = q('.tl-band');
+    const bar = q('.tl-tabbar');
     const top = band ? band.getBoundingClientRect().bottom : 0;
     const bottom = bar ? bar.getBoundingClientRect().top : win.innerHeight;
     const byId = new Map();
     for (const g of svg.querySelectorAll('g.st[data-n]')) byId.set(g.getAttribute('data-n'), g);
     const xs = [];
     const vis = new Set();
-    for (const el of doc.querySelectorAll('.tl-list [data-event]')) {
+    for (const el of qa('.tl-list [data-event]')) {
       const g = byId.get(el.getAttribute('data-row'));
       if (!g) continue;
       const r = el.getBoundingClientRect();
@@ -597,7 +600,7 @@ export function installMap({ doc, win, viewOf, redraw }) {
     else if (sel) act(repo, (s) => { s.sel = null; });
     else {
       // a tap outside the open panel closes it, as a popover does
-      const open = doc.querySelector('details.tl-mfd[open]');
+      const open = q('details.tl-mfd[open]');
       if (open && t.closest('[data-map-panel]') !== open) { open.open = false; state(repo).panel = false; }
     }
   });
@@ -624,7 +627,7 @@ export function installMap({ doc, win, viewOf, redraw }) {
   }, true);
   doc.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    const open = doc.querySelector('details.tl-mfd[open]');
+    const open = q('details.tl-mfd[open]');
     if (!open) return;
     e.preventDefault();
     open.open = false;

@@ -1202,3 +1202,18 @@ licenses_next: the Orchestrator's merge of build/builder/S-020-page at 3c77bfff 
 decided_by: owner ("Ledger entry (Recommended)", 2026-12-19, asked in session session_01QBwHGLFjVFY4zZy6vCTMw2; recorded in decisions/questions/P-005-piece-scope.md)
 proposed_by: orchestrator (session_01QBwHGLFjVFY4zZy6vCTMw2)
 reversibility: reversible
+
+## L-0092 — S-020's shared-code area read as written: piece 12, the sheets, joins item/P-005 with its commits unchanged
+date: 2026-12-19
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: Piece 12 (build/builder/S-020-sheets, rounds 1 to 7; round 7 passed by the Reviewer and the Design reviewer, reviews/S-020-pieces/_reviewer-sheets-round7.md and _design-sheets-round7.md) changes src/lib files that S-020's Areas touched already covers in a bracketed list after a glob. v3_checks scope reads that list as part of the path and flags 6 changes: src/lib/tl-sheets.js in commits 5401afdf, 35a742c0, d7e93535, c1fd9324 and d0826af6, and src/lib/sessionevents.js in 35a742c0 (Spec: S-020). The owner's answer in decisions/questions/P-005-piece-scope.md covers piece 12 under its own entry; L-0091 already covers the other files.
+decision: This entry widens S-020's areas, for piece 12's commits, to the two src/lib files the check flags, which the spec's own words already cover. Nothing is rewritten and no meaning changes. The check's reading of a bracketed list after a glob stays a tooling fault for the governance checks' owner.
+extends_scope: src/lib/tl-sheets.js, src/lib/sessionevents.js
+licenses_next: the Orchestrator's merge of build/builder/S-020-sheets at ca6e2e4b into item/P-005
+decided_by: owner ("Ledger entry (Recommended)", 2026-12-19, asked in session session_01QBwHGLFjVFY4zZy6vCTMw2; recorded in decisions/questions/P-005-piece-scope.md)
+proposed_by: orchestrator (session_01QBwHGLFjVFY4zZy6vCTMw2)
+reversibility: reversible

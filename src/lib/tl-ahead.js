@@ -273,7 +273,9 @@ export function aheadModel(m) {
   // the current milestone: the begun one of the current phase whose fold holds the newest event, else the last begun
   const inCur = [...begun].filter(([, b]) => b.phase === cur);
   const curId = (inCur.find(([, b]) => b.auto) || inCur[inCur.length - 1] || [null])[0];
-  const curMs = curId ? plan.milestones.find((x) => x.id === curId) || { id: curId, name: `Milestone ${curId}`, phase: cur, done: null, file: null } : null;
+  // a standard milestone is named by its plain name, its id hidden (PlainTitle)
+  const curMs = curId ? plan.milestones.find((x) => x.id === curId)
+    || { id: curId, name: STD.has(curId) ? STD.get(curId).name : `Milestone ${curId}`, phase: cur, done: null, file: null, standard: STD.has(curId) } : null;
   const stdLeft = (ph) => list(plan.standard.get(ph)).filter((s) => !begun.has(s.id));
   const rest = cur ? {
     phase: cur,
@@ -307,7 +309,7 @@ function msRow(m, x, { rest = false } = {}) {
   return n('a', { class: `tl-ah-ms${x.begun ? ' now' : ''}`, href: msHref(m, x.id), 'data-ahms': x.id },
     ring(x.begun ? 'now' : 'planned'),
     n('span', { class: 'bd' },
-      n('span', { class: 't' }, n('b', {}, x.name), ' ', code(rest ? `${x.id} · the rest` : x.id)),
+      n('span', { class: 't' }, n('b', {}, x.name), ' ', x.standard ? (rest ? code('the rest') : null) : code(rest ? `${x.id} · the rest` : x.id)),
       n('span', { class: 'w' }, n('b', {}, `${AHEAD_WORDS.delivers}:`), ` ${NR}`),
       n('span', { class: 'w' }, n('b', {}, AHEAD_WORDS.doneWhen), ` ${x.done || NR}`),
       n('span', { class: 'mt' }, n('span', { class: `tl-state ${x.begun ? (/waits/.test(x.state) ? 'wait' : 'moving') : 'q'}` }, x.state),
@@ -320,7 +322,8 @@ function stdFold(ph, steps) {
   if (!steps.length) return null;
   return n('details', { class: 'tl-ah-std', 'data-ahstd': ph },
     n('summary', {}, n('span', {}, `${steps.length} of ${ph}’s standard steps not started`), chev()),
-    n('ul', {}, steps.map((s) => n('li', {}, ring('planned'), n('span', {}, s.name, ' ', code(s.id))))));
+    // a standard milestone's id is hidden (PlainTitle)
+    n('ul', {}, steps.map((s) => n('li', { 'data-ahstd-id': s.id }, ring('planned'), n('span', {}, s.name)))));
 }
 
 /** GateRow: the owner's next gate in the one blue, opening its sheet where one is open (GateOpen); a later gate quiet. */
@@ -349,7 +352,7 @@ function askSheets(m, a) {
     n('button', { type: 'button', class: 'tl-sheet-x', 'aria-label': 'Close', 'data-ahclose': key }, '×'),
     n('p', { class: 'kd' }, `${AHEAD_WORDS.ahead} · ${m.name}`), n('h2', {}, title), body,
     n('p', { class: 'by tl-ah-said', 'aria-live': 'polite', 'data-ahsaid': key, 'data-ahcant': AHEAD_WORDS.cantRecord, 'data-ahkept': key === 'order' ? AHEAD_WORDS.orderKept : null }));
-  const out = [n('button', { type: 'button', class: 'tl-scrim tl-ah-scrim', 'aria-label': 'Close the sheet', tabindex: '-1', 'data-ahclose': '*', hidden: true })];
+  const out = [n('button', { type: 'button', class: 'tl-ah-scrim', 'aria-label': 'Close the sheet', tabindex: '-1', 'data-ahclose': '*', hidden: true })];
   if (a.hasPlan) {
     out.push(frame('order', AHEAD_WORDS.order, [
       n('p', { class: 'by' }, mine.length ? 'The milestones to come, in the order you want them. The one in progress stays first.' : 'No milestone is left to come in this plan.'),
@@ -391,7 +394,9 @@ function aheadBuild(m) {
   const head = [n('p', { class: 'dv' }, AHEAD_WORDS.ahead), n('p', { class: 'l' }, a.hasPlan || a.reading ? AHEAD_WORDS.line : `What comes next for ${m.name}.`)];
   const places = { 'steps next': null, 'not milestones yet': a.notYet.length ? a.notYet.map((x) => `${x.name} · ${x.what}`).join('; ') : NR };
   if (a.reading) {
-    const node = n('div', { class: 'tl-ahead', 'data-row': 'ahead', 'data-k': 'tl-ahead' }, head, n('p', { class: 'tl-checking' }, n('i', { class: 'd', 'aria-hidden': 'true' }), `Checking ${m.name}…`));
+    // S-025 AC6: "Checking <project>…" is said once on the page, by ProjectStates above the list; Ahead draws its divider
+    // and line, and nothing a record not read yet could change
+    const node = n('div', { class: 'tl-ahead', 'data-row': 'ahead', 'data-k': 'tl-ahead' }, head);
     return { node, places: { ...places, 'not milestones yet': null }, model: a };
   }
   const body = [];

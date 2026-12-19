@@ -1159,3 +1159,46 @@ licenses_next: the Orchestrator's merge of build/builder/S-020-due into item/P-0
 decided_by: owner ("Ledger entry (Recommended)", 2026-12-12, asked in session session_01QBwHGLFjVFY4zZy6vCTMw2; recorded in decisions/questions/P-005-s023-scope.md)
 proposed_by: orchestrator (session_01QBwHGLFjVFY4zZy6vCTMw2)
 reversibility: reversible
+
+## L-0089 — S-025 frozen: a project's page reads what it draws, every record file dated, branches placed without a cap, its reads kept on the device
+date: 2026-12-18
+type: ruling
+supersedes: []
+spec: S-025
+scope: P-005
+expires: never
+asked: S-025 (extending S-020, and S-023 where its reads are concerned, for M7, after piece 10 failed its third build review: record files dated by their path history on main, branches placed by main's whole commit list, the page's reads kept in IndexedDB and brought up to date by one compare, reads pinned to the head the page was first shown at, only the rows in view drawn) failed plan review at rounds 1 to 4; by the owner's answers "Add it, review once more (Recommended)" and "Add it, freeze, check at locking (Recommended)", draft 5 added the last clause, and a round limited to draft 5's changes passed for the freeze gate (reviews/S-025/plan.md). Approve its six named points and eleven readings of S-020 and S-023, and freeze it?
+decision: S-025 is frozen at draft 5 (frozen_at: 2026-12-18; the Definer's 3f3dd6a0, after 9c5205a7 gave two Facts bullets their evidence), changing no criterion. The owner accepts its six points (a first open of about 40 minutes on a new device, growing past an hour in one and a half to two weeks of work; open sessions not placed in a project not shown at work; a plan's first phase named in the pill before any event; two "Checking" drawings removed; Build waiting on experiment P-005-E3; a kept adding commit winning after a push) and the eleven readings in its "How S-020:553 reads". The Check author must show both push cases hold for any order of the desk's and the page's calls before locking, or stop.
+licenses_next: the Check author's locked checks under tests/acceptance/S-025/, with a Critic's check; experiment P-005-E3 before Build; then the Builder's last round of piece 10
+decided_by: owner ("Approve and freeze (Recommended)", 2026-12-18, asked in session session_01QBwHGLFjVFY4zZy6vCTMw2; recorded in decisions/questions/P-005-s025-freeze.md)
+proposed_by: orchestrator (session_01QBwHGLFjVFY4zZy6vCTMw2)
+reversibility: reversible
+
+## L-0090 — S-026 frozen: the desk's own reads go first under the floor
+date: 2026-12-19
+type: ruling
+supersedes: []
+spec: S-026
+scope: P-005
+expires: never
+asked: S-025's locked checks could not show the floor case holding when the page's reads go first (reviews/S-025/_critic-checks-round1.md), so the Check author stopped as the freeze required. Which reads go first under the floor, and, once a safety margin of 100 requests was found needed, accept that a new device's first open begins waiting for GitHub's hourly reset at about 125 more record files instead of 175?
+decision: S-026 extends S-025 and is frozen at draft 3 (frozen_at: 2026-12-19; the Definer's 6f136d1f), after plan review rounds 1 and 2 failed and round 3 passed (reviews/S-026/plan.md). Under the floor the page waits at 500 plus everything the desk's own reads still have to make plus a margin of 100; the desk's own reads go first. It narrows S-025 AC4, AC7 and S-025:96, :97 and :127 (room of about 125 record files). The round 3 review's three non-blocking notes (N8, N9, N10) go to the Check author's and the Builder's briefs.
+licenses_next: the Check author completes S-025's checks to S-026 with the Critic's other findings, and a Critic checks them; then piece 10's last Builder round
+decided_by: owner ("Desk's reads first (Recommended)" and "Accept smaller room (Recommended)", 2026-12-18, asked in session session_01QBwHGLFjVFY4zZy6vCTMw2; recorded in decisions/questions/P-005-s025-floor.md and decisions/questions/P-005-s026-room.md)
+proposed_by: orchestrator (session_01QBwHGLFjVFY4zZy6vCTMw2)
+reversibility: reversible
+
+## L-0091 — S-020's shared-code area read as written: piece 10, a project's page, joins item/P-005 with its commits unchanged
+date: 2026-12-19
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: Piece 10 (build/builder/S-020-page, rounds 1 to 5; round 5 passed by the Reviewer and the Design reviewer, reviews/S-020-pieces/_reviewer-page-round5.md and _design-page-round5.md) changes src/lib files that S-020's Areas touched already covers in a bracketed list after a glob. v3_checks scope reads that list as part of the path and flags 13 changes in commits f90fd679, 58a336cd and 225de94f (Spec: S-020) and 2a2109ac (Spec: S-023). Widen by a ledger entry like L-0088, or remake the commits? Filed as questions/P-005-piece-scope.md (#558).
+decision: This entry widens S-020's and S-023's areas, for piece 10's commits, to the src/lib files the check flags, which the specs' own words already cover. Nothing is rewritten and no meaning changes. The check's reading of a bracketed list after a glob stays a tooling fault for the governance checks' owner.
+extends_scope: src/lib/eventnumbers.js, src/lib/eventreader.js, src/lib/events.js, src/lib/tl-page.js, src/lib/api.js, src/lib/scheduler.js, src/lib/records.js
+licenses_next: the Orchestrator's merge of build/builder/S-020-page at 3c77bfff into item/P-005; piece 12 follows under its own entry
+decided_by: owner ("Ledger entry (Recommended)", 2026-12-19, asked in session session_01QBwHGLFjVFY4zZy6vCTMw2; recorded in decisions/questions/P-005-piece-scope.md)
+proposed_by: orchestrator (session_01QBwHGLFjVFY4zZy6vCTMw2)
+reversibility: reversible

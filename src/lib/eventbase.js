@@ -152,6 +152,17 @@ export function writtenBy(c) {
 }
 
 /**
+ * A commit's files as the record readers take them: J1's `files` (what GitHub's commit read lists), and the record files
+ * the page's reads found it adds (S-025 AC1: `adds`, each path's adding commit by its history on main). `adds` dates and
+ * attributes records only; AC51's placing of sessions reads `files` alone (S-025 AC8).
+ */
+export function filesOf(c) {
+  const own = list(c && c.files);
+  const adds = list(c && c.adds);
+  return adds.length ? [...own, ...adds.filter((x) => typeof x === 'string').map((filename) => ({ filename, status: 'added' }))] : own;
+}
+
+/**
  * The commits a project's read holds, by sha, with what each says of the files it touched; and the main
  * branch's first-parent line as far as the read holds it.
  */
@@ -173,9 +184,19 @@ export function commitIndex(p) {
   }
   mainLine.reverse(); // oldest first
 
-  const touches = (c, path, statuses) => list(c.files).some((f) => f && f.filename === path && (!statuses || statuses.includes(f.status)));
+  const touches = (c, path, statuses) => filesOf(c).some((f) => f && f.filename === path && (!statuses || statuses.includes(f.status)));
   const byTime = (a, b) => (ms(a.commit.committer.date) - ms(b.commit.committer.date)) || (a.sha < b.sha ? -1 : 1);
-  const all = () => [...bySha.values()].filter((c) => c.commit && c.commit.committer);
+  let allList = null;
+  const all = () => allList || (allList = [...bySha.values()].filter((c) => c.commit && c.commit.committer));
+  // S-025: the commits that touch each path, built once (a whole commit list holds thousands of commits)
+  let byPath = null;
+  const touching = (path) => {
+    if (!byPath) {
+      byPath = new Map();
+      for (const c of all()) for (const f of filesOf(c)) if (f && typeof f.filename === 'string') { if (!byPath.has(f.filename)) byPath.set(f.filename, []); if (!byPath.get(f.filename).includes(c)) byPath.get(f.filename).push(c); }
+    }
+    return byPath.get(path) || [];
+  };
 
   return {
     get,
@@ -183,17 +204,17 @@ export function commitIndex(p) {
     mainLine,
     /** The commit that added a file (the earliest that adds or renames it to the path). */
     addedBy(path) {
-      const cs = all().filter((c) => touches(c, path, ['added', 'renamed', 'copied'])).sort(byTime);
+      const cs = touching(path).filter((c) => touches(c, path, ['added', 'renamed', 'copied'])).sort(byTime);
       return cs[0] || null;
     },
     /** The last commit that changed a file. */
     lastChange(path) {
-      const cs = all().filter((c) => touches(c, path)).sort(byTime);
+      const cs = touching(path).slice().sort(byTime);
       return cs.length ? cs[cs.length - 1] : null;
     },
     /** Every commit that touched a file, oldest first. */
     changes(path) {
-      return all().filter((c) => touches(c, path)).sort(byTime);
+      return touching(path).slice().sort(byTime);
     },
     /**
      * A file's place on the first-parent line ("Who decided" (b)): the index in `mainLine` of the first

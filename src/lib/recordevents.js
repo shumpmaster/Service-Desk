@@ -20,7 +20,7 @@
 
 import {
   NR, ms, repoName, first, list, map, makeEvent, commitIndex, commitInfo, writtenBy, fileSource, itemOfPath,
-  specPiece, specMilestones, roleOf, OWNER, isOwnerName, rosterRole, writerOfRole, sessionOf,
+  specPiece, specMilestones, roleOf, OWNER, isOwnerName, rosterRole, writerOfRole, sessionOf, filesOf,
 } from './eventbase.js';
 import { stateWord } from './states.js';
 import { rounds } from './reviewrounds.js';
@@ -126,7 +126,7 @@ export function uptakeIndex(p, idx) {
   const entry = ledgerEntries(ledger).find((e) => /\bS-042\b/.test(e.text) && dayOf(e.fields.date));
   if (!entry) return null;
   const date = dayOf(entry.fields.date);
-  const touches = (c, f) => list(c.files).some((x) => x && x.filename === f);
+  const touches = (c, f) => filesOf(c).some((x) => x && x.filename === f);
   const i = idx.mainLine.findIndex((c) => touches(c, 'docs/LEDGER.md') && touches(c, 'governance/OPERATING_MODEL_VERSION')
     && (dayOf(commitInfo(c).committerDate) || '') >= date);
   return i >= 0 ? i : null;
@@ -310,7 +310,7 @@ function mainCommits(p, idx) {
   return [...cs].sort((a, b) => (ms(a.commit.committer.date) - ms(b.commit.committer.date)) || (a.sha < b.sha ? -1 : 1));
 }
 
-const touchesPath = (c, path, statuses) => list(c && c.files).some((f) => f && f.filename === path && (!statuses || statuses.includes(f.status)));
+const touchesPath = (c, path, statuses) => filesOf(c).some((f) => f && f.filename === path && (!statuses || statuses.includes(f.status)));
 
 /**
  * The main-line commit after which a spec's line 3 starts `status: frozen` (:120). A read holds each
@@ -464,8 +464,11 @@ function milestonesLine(text) {
  * (the entry was in the file's first form). Otherwise none: its writer and time are `not recorded` (AC1),
  * never the ledger's latest change.
  */
-function ledgerAdder(idx, entry) {
-  const touching = idx.mainLine.filter((c) => list(c.files).some((x) => x && x.filename === 'docs/LEDGER.md'));
+function ledgerAdder(idx, entry, held = null) {
+  // S-025 AC1, S-022 AC11 and AC12: where the read holds the ledger's versions on main's first-parent line (`files_at`),
+  // the entry is tied to the first of them holding it
+  if (held && held.has(entry.id)) return held.get(entry.id);
+  const touching = idx.mainLine.filter((c) => filesOf(c).some((x) => x && x.filename === 'docs/LEDGER.md'));
   const date = dayOf(entry.fields.date);
   if (!date) return null;
   const re = new RegExp(`(?<![A-Za-z0-9-])${entry.id}(?![0-9])`);
@@ -479,8 +482,27 @@ function ledgerAdder(idx, entry) {
   return first;
 }
 
+/**
+ * The first version of docs/LEDGER.md on main's first-parent line holding each entry, from the versions the read holds
+ * (`files_at`, S-025 AC1): entry id -> that first-parent commit. Empty when the read holds no version.
+ */
+function ledgerFirstHeld(p, idx) {
+  const fa = map(p.files_at);
+  const out = new Map();
+  for (const c of idx.mainLine) {
+    const t = map(fa[c && c.sha])['docs/LEDGER.md'];
+    if (typeof t !== 'string') continue;
+    for (const line of lines(t)) {
+      const h = /^##\s+(L-\d+)\b/.exec(line);
+      if (h && !out.has(h[1])) out.set(h[1], c);
+    }
+  }
+  return out;
+}
+
 function ledgerRulings(p, idx, text, make, src) {
   const out = [];
+  const held = ledgerFirstHeld(p, idx);
   for (const e of ledgerEntries(text)) {
     if (!/^ruling\b/i.test(e.fields.type || '')) continue;
     const by = String(e.fields.decided_by || '').trim();
@@ -491,7 +513,7 @@ function ledgerRulings(p, idx, text, make, src) {
       // "Who decided" (d), :419: `who` the role J1 (xviii) gives for <role>; `orchestrator`, the Orchestrator.
       if (d) { who = d[1].toLowerCase() === 'orchestrator' ? 'the Orchestrator' : rosterRole(p.project, d[1].toLowerCase()); onBehalf = OWNER; }
     }
-    const added = ledgerAdder(idx, e);
+    const added = ledgerAdder(idx, e, held);
     const w = writtenBy(added);
     out.push(make({
       kind: 'decision', sourceId: `docs/LEDGER.md#${e.id}`,
@@ -618,7 +640,7 @@ function verdictFileEvents(p, idx, files, paths, make, src, caseRuledOn, sofar) 
         kind: 'review', sourceId: path, source: src(path), title: firstHeading(text) || NR,
         outcome: verdictOutcome(p, text, v.line, added),
         state: st, word: stateWord(st),
-        who: owner ? OWNER : m[2], writer: owner ? NR : w.writer,
+        who: owner ? OWNER : m[2], writer: w.writer, // S-025 AC1: the writer is the adding commit's, the owner's verdict file's too
         occurred_at: owner ? first(w.occurred_at, added && commitInfo(added).authorDate) : NR, recorded_at: w.recorded_at,
         piece: piece || NR, reconstructed: Boolean(piece), supported_by: piece ? [`https://github.com/${p.project}/pull/${m[1]}`] : [],
         session: w.session,

@@ -110,14 +110,14 @@ export function toHtml(node) {
 export function textOf(node) {
   if (node == null) return '';
   if (typeof node === 'string') return node;
-  if (node.tag === 'svg' || node.attrs['aria-hidden'] === 'true') return '';
+  if (node.tag === 'svg' || node.attrs['aria-hidden'] === 'true' || node.attrs.hidden === true) return '';
   return node.children.map((c) => textOf(c).trim()).filter((s) => s !== '').join(' ');
 }
 
 const ROLE = { a: 'link', button: 'button', nav: null };
 /** Every control: { label, role }, its accessible name (aria-label, else its words) and role. */
 export function controlsOf(node, out = []) {
-  if (node == null || typeof node === 'string') return out;
+  if (node == null || typeof node === 'string' || node.attrs.hidden === true) return out;
   const role = node.attrs.role || ROLE[node.tag];
   if ((node.tag === 'a' || node.tag === 'button') && role) out.push({ label: node.attrs['aria-label'] || textOf(node), role, disabled: node.attrs.disabled === true });
   for (const c of node.children) controlsOf(c, out);

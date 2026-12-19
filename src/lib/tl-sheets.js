@@ -401,7 +401,7 @@ export function readerNode({ project, path, text, version = null, back, by = nul
 }
 
 // ---------- the sheet's frame (BottomSheet) ----------
-function sheetFrame(label, closeHref, body, k) {
+export function sheetFrame(label, closeHref, body, k) {
   return n('section', { class: 'tl-sheet tl-ks', role: 'dialog', 'aria-modal': 'true', 'aria-label': label, 'data-k': k },
     n('i', { class: 'grab', 'aria-hidden': 'true' }),
     n('a', { class: 'tl-sheet-close', href: closeHref, 'aria-label': SHEET_WORDS.close, 'data-k': 'tl-sheet-close' }, icon('close')),

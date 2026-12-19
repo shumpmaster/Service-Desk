@@ -373,13 +373,15 @@ html.tl-page .tl .tl-ev a.t { font: 400 15px/20px var(--font-sans); color: var(-
   font: 400 14px/19px var(--font-sans); color: var(--text-2); }
 .tl-now b { color: var(--accent-text); font-weight: 600; }
 .tl-now .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-.tl-now .spin { flex: none; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--fill); border-top-color: var(--text-2); }
-@media (prefers-reduced-motion: no-preference) { .tl-now .spin { animation: tl-rot 1s linear infinite; } }
+.tl-now .spin, .tl-list-checking .spin { flex: none; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--fill); border-top-color: var(--text-2); }
+@media (prefers-reduced-motion: no-preference) { .tl-now .spin, .tl-list-checking .spin { animation: tl-rot 1s linear infinite; } }
 @keyframes tl-rot { to { transform: rotate(360deg); } }
 .tl-work { display: flex; gap: 10px; align-items: flex-start; min-height: var(--size-hit); padding: 10px 12px; border-radius: var(--radius-12); background: var(--fill); }
 html.tl-page .tl a.tl-work { color: var(--text-1); }
 .tl-work .d { flex: none; width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; background: var(--status-moving-dot); }
 .tl-work .d.idle { background: none; box-shadow: inset 0 0 0 1.5px var(--text-3); }
+/* S-025 AC6: At work now being read, nothing known at work: the being-read look's pulsing grey dot (.tl-checking's) */
+.tl-work .d.reading { background: var(--text-3); }
 @media (prefers-reduced-motion: no-preference) { .tl-work .d:not(.idle) { animation: tl-pulse 1.6s ease-in-out infinite; } }
 .tl-work .t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .tl-work .t > b { font: 600 15px/20px var(--font-sans); }

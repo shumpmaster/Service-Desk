@@ -179,31 +179,95 @@ export function withOldestMain(history, pr) {
 }
 
 // The reader's answer for a page, kept per desk (S-025 AC5): the event reader runs once for each read that brings a
-// change, never each minute; on a first open not until every part is read; on a later open once from the kept read, whose
-// list is drawn unchanged until the new read is whole, then replaced whole (AC6).
+// change, never each minute; on a first open not until every part is read; on a later open never for the kept read,
+// whose list was kept as built (AC4) and is drawn unchanged until the new read is whole, then replaced whole (AC6).
 export const pageBuilds = { n: 0 };
+// The kept list's form: a kept list of another form is built again from the kept reads.
+export const BUILT_FORM = 1;
 const pageReadCache = new WeakMap();
+
+// S-025 AC5: in a browser the list is built off the main thread, in a worker (tl-build.js), so no build is one long task;
+// where there is no worker (Node, or one that fails) it is built in place.
+let builder;
+function pageBuilder() {
+  if (builder !== undefined) return builder;
+  builder = null;
+  try {
+    if (typeof window === 'undefined' || typeof Worker === 'undefined') return builder;
+    const w = new Worker(new URL('./tl-build.js', import.meta.url), { type: 'module' });
+    const jobs = new Map();
+    let seq = 0;
+    const fail = () => { builder = null; for (const j of jobs.values()) j.done(null); jobs.clear(); try { w.terminate(); } catch { /* gone */ } };
+    w.onmessage = (e) => {
+      const d = e.data || {};
+      const j = jobs.get(d.id);
+      if (!j) return;
+      jobs.delete(d.id);
+      j.done(d.ok ? d : null);
+    };
+    w.onerror = fail;
+    w.onmessageerror = fail;
+    builder = {
+      build(input, done) {
+        const id = ++seq;
+        jobs.set(id, { done });
+        try { w.postMessage({ id, input }); } catch { jobs.delete(id); fail(); done(null); }
+      },
+    };
+  } catch {
+    builder = null;
+  }
+  return builder;
+}
+
+/**
+ * The page's list as read: { value: { events, sessions, levels, plans } or null, building (a newer read is being built,
+ * the value drawn meanwhile is the earlier one) }.
+ */
 function readPage(desk, repo, pr, snap, nowMs) {
   if (!pr || !pr.drawable) return null;
   let byRepo = desk && typeof desk === 'object' ? pageReadCache.get(desk) : null;
   if (!byRepo && desk && typeof desk === 'object') pageReadCache.set(desk, (byRepo = new Map()));
-  const hit = byRepo ? byRepo.get(repo) : null;
+  let hit = byRepo ? byRepo.get(repo) : null;
+  // AC4: the list kept with the read is drawn as it was built
+  if (!hit && pr.built && pr.built.form === BUILT_FORM && pr.built.value && typeof pr.built.key === 'string') {
+    hit = { key: pr.built.key, value: pr.built.value };
+    if (byRepo) byRepo.set(repo, hit);
+  }
   const sessions = sessionFiles(snap);
   const kept = snap.pulls && Array.isArray(snap.pulls.list) ? snap.pulls.list : [];
   const pullsKey = kept.map((x) => `${x && x.number}:${x && x.state}:${x && x.mergedAt}`).join(',');
   const key = [pr.head, pr.version, pullsKey, sessions.read, sessions.key].join('|');
-  if (hit && (hit.key === key || !pr.done)) return hit.value;
+  if (hit && (hit.key === key || !pr.done)) return { value: hit.value, building: false };
+  if (hit && hit.pending === key) return { value: hit.value || null, building: true };
   const pf_ = pageForm(repo, pr, snap);
-  if (!pf_) return hit ? hit.value : null;
+  if (!pf_) return hit ? { value: hit.value, building: false } : null;
+  const plans = Object.fromEntries(Object.entries(pf_.form.files).filter(([p]) => /^docs\/projects\/[^/]+\.md$/.test(p)));
+  const input = { now: isoOf(nowMs), projects: [pf_.form] };
+  const keep = (value) => {
+    if (byRepo) byRepo.set(repo, { key, value });
+    try { if (typeof pr.setBuilt === 'function') pr.setBuilt({ form: BUILT_FORM, key, value }); } catch { /* kept for this opening only */ }
+  };
+  const b = hit && hit.inPlace === key ? null : pageBuilder();
+  if (b && byRepo) {
+    pageBuilds.n += 1;
+    byRepo.set(repo, { key: hit ? hit.key : null, value: hit ? hit.value : null, pending: key });
+    b.build(input, (d) => {
+      const now_ = byRepo.get(repo);
+      if (!now_ || now_.pending !== key) return;
+      // the worker could not build it: built in place at the next drawing
+      if (!d) { byRepo.set(repo, { key: now_.key, value: now_.value, inPlace: key }); if (desk && typeof desk.redraw === 'function') desk.redraw(); return; }
+      keep({ events: d.events, levels: d.levels, sessions: pf_.sessionsRead ? d.sessions : null, plans });
+      if (desk && typeof desk.redraw === 'function') desk.redraw();
+    });
+    return { value: hit ? hit.value : null, building: true };
+  }
   const levels = [];
   pageBuilds.n += 1;
-  const r = readTimeline({ now: isoOf(nowMs), projects: [pf_.form] }, { levels });
-  const plans = Object.fromEntries(Object.entries(pf_.form.files).filter(([p]) => /^docs\/projects\/[^/]+\.md$/.test(p)));
-  // the time of the read the list is drawn from (S-025 AC11): the read just finished, or the kept read's while it stands
-  const at = pr.done ? nowMs : Number.isFinite(pr.keptAt) ? pr.keptAt : nowMs;
-  const value = { events: r.events, sessions: pf_.sessionsRead ? r.sessions : null, levels, plans, at: isoOf(at) };
-  if (byRepo) byRepo.set(repo, { key, value });
-  return value;
+  const r = readTimeline(input, { levels });
+  const value = { events: r.events, sessions: pf_.sessionsRead ? r.sessions : null, levels, plans };
+  keep(value);
+  return { value, building: false };
 }
 
 // The waiting entries of each project's last good read, per desk: a read that fails keeps them, as last read (AC16:
@@ -251,14 +315,20 @@ export function deskWorld(built, desk, nowMs) {
       events: [], newest: Number.isFinite(Date.parse(snap.headAt)) ? Date.parse(snap.headAt) : null,
       phase: b.model && b.project.model === 'v3' && !cantShow ? phaseOf(paths, statusOf, decisionOf) : null });
     if (failing && st.lastSuccessAt == null && keptAt != null) projects[projects.length - 1].keptAt = isoOf(keptAt);
-    // S-025 AC6: every part of the page's read is unread until the read is whole (a kept list drawn meanwhile)
-    const whole = Boolean(pr && pr.done);
-    const unread = { plan: !whole, records: !whole, branches: !whole };
-    pages[repo] = { events: null, levels: [], files: {}, sessions: null, unread,
+    // S-025 AC6: every part of the page's read is unread until the read is whole and its list built (a kept list drawn
+    // meanwhile); AC11: Now names the as-of time of the read the list is drawn from
+    const unread = { plan: true, records: true, branches: true };
+    pages[repo] = { events: null, levels: [], files: {}, sessions: null, unread, listAt: pr ? isoOf(pr.at) : null,
       runsActive: pr && Array.isArray(pr.active) ? pr.active : null, runsFailed: Boolean(pr && pr.activeFailed), more: false };
+    // S-025 AC3: a commit-list page, branches page or compare that keeps failing shows AC16's can't-read state, once the
+    // device holds a read of the project (AC9)
+    if (pr && Number.isFinite(pr.failing) && (st.lastSuccessAt != null || keptAt != null)) pages[repo].failing = isoOf(pr.failing);
     try {
       const r = readPage(desk, repo, pr, snap, nowMs);
-      if (r) Object.assign(pages[repo], { events: r.events, levels: r.levels, sessions: r.sessions, files: r.plans, listAt: r.at });
+      const v = r && r.value;
+      if (v) Object.assign(pages[repo], { events: v.events, levels: v.levels, sessions: v.sessions, files: v.plans });
+      const whole = Boolean(pr && pr.done && v && !r.building);
+      Object.assign(unread, { plan: !whole, records: !whole, branches: !whole });
     } catch (err) {
       // the page stays being read for its events; the error is said, never swallowed
       if (typeof console !== 'undefined') console.error('timeline: a project page\'s events', err);
@@ -318,8 +388,11 @@ export function pageOf(pl, world, home, view) {
   const hp = home.projects.find((p) => p.project === pl.project) || {};
   const pg = (world && world.pages && world.pages[pl.project]) || { events: null, runsActive: null };
   return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, levels: pg.levels, files: pg.files, sessions: pg.sessions,
-    runsActive: pg.runsActive, runsFailed: pg.runsFailed === true, more: pg.more === true, unreadParts: pg.unread || null, read: { ok: hp.ok ?? null, failed: hp.failed ?? null, failing: hp.state === 'cant' }, listAt: pg.listAt || null,
-    unfinished: hp.state === 'checking', cantShow: hp.state === 'error', keptAt: hp.keptAt,
+    runsActive: pg.runsActive, runsFailed: pg.runsFailed === true, more: pg.more === true, unreadParts: pg.unread || null,
+    // S-025 AC3: the page's own reads failing past their third try: AC16's can't-read state, as of the read it shows (AC11)
+    read: pg.failing && hp.state !== 'cant' ? { ok: hp.ok ?? null, failed: pg.failing, failing: true } : { ok: hp.ok ?? null, failed: hp.failed ?? null, failing: hp.state === 'cant' },
+    listAt: pg.listAt || null,
+    unfinished: hp.state === 'checking', cantShow: hp.state === 'error', keptAt: hp.keptAt || (pg.failing ? pg.listAt : undefined),
     waiting: home.rows.filter((e) => e.project === pl.project), status: home.status,
     projects: home.projects.map((p) => ({ project: p.project, name: p.name, count: p.waiting.length })),
     view, event: pl.event, sheet: pl.sheet });

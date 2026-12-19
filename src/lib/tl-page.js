@@ -260,7 +260,10 @@ function eventRows(tree, holders = [], out = []) {
  * them after the event they follow, or at the end). Returns { from, hidden: [rows before the window] }.
  */
 export function windowOf(rows, pages = 1, reach = null) {
-  const timed = rows.filter((x) => x.row.time != null).sort((a, b) => b.row.time - a.row.time);
+  return windowSorted(rows.filter((x) => x.row.time != null).sort((a, b) => b.row.time - a.row.time), pages, reach);
+}
+/** windowOf over rows already timed and sorted newest first. */
+function windowSorted(timed, pages = 1, reach = null) {
   const k = Math.max(1, pages) * PAGE_SIZE;
   let from = timed.length > k ? timed[k - 1].row.time : -Infinity;
   if (Number.isFinite(reach) && reach < from) from = reach;
@@ -274,11 +277,30 @@ export function windowOf(rows, pages = 1, reach = null) {
  * null), waiting (J4's entries for this project, as home ranks them), status (deskStatus), projects (each { project,
  * name, count }), phase ({ current } or null), view: { open: Set of fold numbers | 'all', pages, reach }, address event }.
  */
+// S-025 AC5: the list's rows are made once for each list built (the reader's events, levels, plans and sessions as handed
+// in), never because a minute passed: a minute's drawing takes them from here and draws only the rows in view.
+const listMemo = new WeakMap();
+function listParts(input, project) {
+  const key = Array.isArray(input.events) ? input.events : null;
+  const m = key ? listMemo.get(key) : null;
+  if (m && m.project === project && m.levelsIn === input.levels && m.filesIn === input.files && m.sessionsIn === input.sessions) return m;
+  const plans = planNames(input.files);
+  const events = list(input.events).filter((e) => e && e.project === project);
+  const tree = listTree({ events, levels: list(input.levels).filter((l) => !l.project || l.project === project), plans, sessions: input.sessions });
+  const rows = eventRows(tree);
+  const timed = rows.filter((x) => x.row.time != null).sort((a, b) => b.row.time - a.row.time);
+  const v = { project, levelsIn: input.levels, filesIn: input.files, sessionsIn: input.sessions, plans, events, tree, rows, timed,
+    mine: sessionsHere(input.sessions, events) };
+  if (key) listMemo.set(key, v);
+  return v;
+}
+
 export function pageModel(input) {
   const now = input.now;
   const tz = input.tz || TZ;
   const project = input.project;
-  const plans = planNames(input.files);
+  const lp = listParts(input, project);
+  const plans = lp.plans;
   const state0 = readStateOf(input.read, input.cantShow === true);
   // a part the page needs and has not read (its events, the runs at work, the session lines: null) leaves the project
   // being read, never quiet or "no AI session here" (S-020:553); so does an entry whose due record is not read yet (S-023
@@ -294,13 +316,14 @@ export function pageModel(input) {
   parts.events = parts.main && parts.plan && parts.records && parts.branches;
   const unread = !parts.events || !parts.runs || !parts.sessions;
   const state = state0 === 'ok' && (input.unfinished === true || unread) ? 'checking' : state0;
-  const events = list(input.events).filter((e) => e && e.project === project);
-  const tree = listTree({ events, levels: list(input.levels).filter((l) => !l.project || l.project === project), plans, sessions: input.sessions });
-  const rows = eventRows(tree);
+  // S-025 AC6: ProjectStates' "Checking <project>…" line under the pills shows while the list (or the desk's own read of
+  // the project) is being read; once the list is read, At work now says it for its own unread parts, the only such line
+  const line = state === 'checking' && (!parts.events || input.unfinished === true);
+  const { events, tree, rows } = lp;
   const view = input.view || {};
   // the folds open: every one ("open folds"), the ones the owner opened, and the one holding the newest event, unless
   // the owner closed it (`view.closed`)
-  const newest = rows.filter((x) => x.row.time != null).sort((a, b) => b.row.time - a.row.time)[0];
+  const newest = lp.timed[0];
   const closed = view.closed instanceof Set ? view.closed : new Set();
   const auto = new Set((newest ? newest.holders : []).filter((h) => !closed.has(h)));
   const open = view.open === 'all' ? 'all' : new Set([...(view.open instanceof Set ? view.open : []), ...auto]);
@@ -310,7 +333,7 @@ export function pageModel(input) {
   // AC11, Design B3: the window counts the rows the owner can see (those in open folds), so each tap on "Earlier", or
   // scroll up past it, shows more rows than before, from the first tap
   const visible = rows.filter((x) => x.holders.every(isOpen));
-  const win = windowOf(visible, view.pages || 1, view.reach);
+  const win = windowSorted(lp.timed.filter((x) => x.holders.every(isOpen)), view.pages || 1, view.reach);
   const inWindow = (r) => r.time == null || r.time >= win.from;
   // what waits on the owner here (J4's rows, as home ranks and words them)
   const waiting = list(input.waiting).filter((e) => e.project === project).map((e) => ({ ...e, holds: e.holds || holdsUpWords(e.holds_up) }));
@@ -318,7 +341,7 @@ export function pageModel(input) {
   // J15: GitHub's own status of the project's runs, read live; a failed read is "unknown", never "no AI session here"
   const runs = state === 'cant' ? [] : list(input.runsActive).filter((r) => r && ACTIVE.includes(r.status)).map((r) => ({
     workflow: r.name || NR, status: r.status, since: r.run_started_at || r.created_at || NR, html_url: r.html_url || NR }));
-  const mine = sessionsHere(input.sessions, events);
+  const mine = lp.mine;
   const open_ = state === 'cant' ? [] : mine.filter((s) => s.ended_at == null);
   // J15: a failed read of the runs at work is "unknown", never "no run" nor the list of an earlier read
   const pipeline = state === 'cant' || state === 'error' || input.runsFailed === true ? 'unknown' : !parts.runs ? 'checking' : null;
@@ -327,12 +350,12 @@ export function pageModel(input) {
   // else the newest event placed in a phase; with a plan and no event in a phase yet, the plan's first phase. None only
   // when the read shows there is no plan.
   const phaseOfRow = (x) => { const p = partsOf(x.row.number); return p && p[0] >= 1 && p[0] <= PHASES.length ? p[0] : null; };
-  const placed = rows.filter((x) => x.row.time != null && phaseOfRow(x)).sort((a, b) => b.row.time - a.row.time)[0];
+  const placed = lp.timed.find((x) => phaseOfRow(x));
   const pn = placed ? phaseOfRow(placed) : null;
   const firstPlanned = [...plans.values()].filter((p) => PHASES.includes(p.phase)).sort((a, b) => a.order - b.order)[0];
   const phase = pn ? { current: (tree.find((r) => r.item === 'phase' && r.number === String(pn)) || {}).title || PHASES[pn - 1], number: pn }
     : firstPlanned ? { current: firstPlanned.phase, number: PHASES.indexOf(firstPlanned.phase) + 1 } : null;
-  return { now, tz, project, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts,
+  return { now, tz, project, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line,
     read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, tree, window: win, isOpen, auto, inWindow, target: target ? target.row.event.id : null,
     waiting, quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
     projects: list(input.projects), phase, sheet: input.sheet || null, more: input.more === true && parts.main,
@@ -453,14 +476,18 @@ function atWorkWords(m) {
   const w = m.atWork;
   const checking = `Checking ${m.name}…`;
   if (w.pipeline === 'unknown') return { title: PAGE_WORDS.atWork, sub: `The pipeline: unknown while the desk can’t read ${m.name}`, idle: false };
-  // S-025 AC6: while the list is unread, At work now has no words of its own (the page says "Checking <project>…" once)
-  if (!m.parts.main) return { title: PAGE_WORDS.atWork, sub: '', idle: false };
+  // S-025 AC6: while the page's line says "Checking <project>…", At work now draws its unread parts as its being-read
+  // row: "At work now", the pulsing grey dot, no words of its own
+  const unreadHere = !m.parts.main || !m.parts.runs || !m.parts.sessions;
+  if (unreadHere && m.line) return { title: PAGE_WORDS.atWork, sub: '', idle: false, reading: true };
+  if (!m.parts.main) return { title: PAGE_WORDS.atWork, sub: '', idle: false, reading: true };
   // a part unread (the runs at work, the session lines) is being read: never "no AI session here" (Reviewer B1)
   if (!m.parts.runs || !m.parts.sessions) {
     const k = m.openSessions.length;
     const sub = k ? `${plural(k, 'session', 'sessions')} at work here · the pipeline: ${checking}`
       : w.runs.length ? `The pipeline: ${plural(w.runs.length, 'run', 'runs')} on GitHub · sessions: ${checking}` : checking;
-    return { title: PAGE_WORDS.atWork, sub, idle: false };
+    // nothing known at work: the being-read dot, never the green "at work" one (AC6)
+    return { title: PAGE_WORDS.atWork, sub, idle: false, reading: !k && !w.runs.length };
   }
   if (!w.runs.length && !m.openSessions.length) {
     const last = m.sessions[0];
@@ -541,9 +568,21 @@ function levelNode(r, m) {
     n('summary', { class: 'hd' }, head, n('span', { class: 'cnt' }, evs ? plural(evs, 'event', 'events') : reading ? PAGE_WORDS.checking : 'No events yet'), icon('down', 'cv')),
     open ? n('div', { class: 'kids' }, r.children.map((c) => (c.children ? levelNode(c, m) : eventNode(c, m)))) : null);
 }
-const countEvents = (r) => r.children.reduce((a, c) => a + (c.children ? countEvents(c) : 1 + c.rolled.length), 0);
+// S-025 AC5: a level row's count and reach are worked out once for each list built (its rows are kept across minutes)
+const counted = new WeakMap();
+const countEvents = (r) => {
+  if (counted.has(r)) return counted.get(r);
+  const v = r.children.reduce((a, c) => a + (c.children ? countEvents(c) : 1 + c.rolled.length), 0);
+  counted.set(r, v);
+  return v;
+};
+const reached = new WeakMap();
 /** The time a fold needs the window to reach when it is opened: its newest page (AC11's "opening a fold … loads earlier events"). */
 function reachOf(r) {
+  if (!reached.has(r)) reached.set(r, reachOfRow(r));
+  return reached.get(r);
+}
+function reachOfRow(r) {
   const ts = [];
   const walk = (x) => { for (const c of x.children) if (c.children) walk(c); else if (c.time != null) ts.push(c.time); };
   walk(r);
@@ -583,7 +622,7 @@ function waitingNode(m) {
 
 /** The page's read state above the list (ProjectStates): being read, or can't read with what that means. */
 function stateNode(m) {
-  if (m.state === 'checking') return n('p', { class: 'tl-checking', 'data-k': 'tl-page-checking' }, n('i', { class: 'd', 'aria-hidden': 'true' }), `Checking ${m.name}…`);
+  if (m.state === 'checking') return m.line ? n('p', { class: 'tl-checking', 'data-k': 'tl-page-checking' }, n('i', { class: 'd', 'aria-hidden': 'true' }), `Checking ${m.name}…`) : null;
   if (m.state !== 'cant' && m.state !== 'error') return null;
   const shown = m.state === 'error';
   const at = (!shown && m.keptAt) || (m.read && (m.read.ok || m.read.failed));
@@ -609,7 +648,7 @@ function atWorkNode(m) {
     lines.push(n('p', { class: 'run' }, n('b', {}, r.workflow), ` · ${runWords[r.status] || r.status} since ${clockWords(r.since, m.now, m.tz)}`));
   }
   const newest = m.sessions[0];
-  const body = [n('i', { class: `d${w.idle ? ' idle' : ''}`, 'aria-hidden': 'true' }),
+  const body = [n('i', { class: `d${w.idle ? ' idle' : w.reading ? ' reading' : ''}`, 'aria-hidden': 'true' }),
     n('span', { class: 't' }, n('b', {}, w.title), n('small', {}, w.sub), lines)];
   return newest
     ? n('a', { class: 'tl-work', 'data-k': 'tl-at-work', href: pageHref(m.project, { sheet: { kind: 'sessions', id: newest.session } }) }, body)
@@ -674,7 +713,7 @@ export function pageNode(m, banners = []) {
   items.push(atWorkNode(m));
   items.push(n('div', { class: 'tl-ahead', 'data-row': 'ahead' }, n('p', { class: 'dv' }, PAGE_WORDS.ahead), n('p', { class: 'l' }, PAGE_WORDS.aheadLine)));
   const sheet = m.sheet && m.sheet.kind === 'sessions' ? sessionsNode(m) : null;
-  return n('div', { class: `tl-pp${m.state === 'checking' ? ' reading' : ''}`, 'data-k': 'tl-page', 'data-project': m.project },
+  return n('div', { class: `tl-pp${m.line ? ' reading' : ''}`, 'data-k': 'tl-page', 'data-project': m.project },
     pillsNode(m), banners, stateNode(m), waitingNode(m),
     n('div', { class: 'tl-list', 'data-k': 'tl-list' }, items),
     n('i', { class: 'tl-centre', 'aria-hidden': 'true' }),

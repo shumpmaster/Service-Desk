@@ -20,6 +20,7 @@ import { makeKey, signJwt, goodClaims, certsRoute, request, ENV, CONFIG, fakeClo
 const CLONE = process.env.S018_CLONES ? join(process.env.S018_CLONES, 'Service-Desk') : null;
 const REF = 'origin/main';
 const have = CLONE && existsSync(join(CLONE, '.git'));
+const git = (dir, ...a) => execFileSync('git', ['-C', dir, ...a], { encoding: 'utf8', maxBuffer: 1 << 28 }).trim();
 
 function fakeGithub(dir, repo) {
   const git = (...a) => execFileSync('git', ['-C', dir, ...a], { encoding: 'utf8', maxBuffer: 1 << 28 });
@@ -66,14 +67,25 @@ function fakeGithub(dir, repo) {
     if (p === '/pulls') { kind('pulls-open'); return json([]); }
     if (p.startsWith(`/git/trees/`)) { kind('tree'); return json({ sha: treeSha, truncated: false, tree: entries.map((e) => ({ path: e.path, mode: e.mode, type: e.type, sha: e.sha, size: e.size })) }); }
     if (p.startsWith('/git/blobs/')) { kind('blob'); return response({ body: git('cat-file', '-p', p.split('/').pop()) }); }
+    if (p === '/contents/docs/LEDGER.md') { kind('ledger version'); return response({ body: git('show', `${u.searchParams.get('ref')}:docs/LEDGER.md`) }); }
+    // GitHub's lists name their last page in `Link` (S-025 AC1, AC3: a path's history and the commit list read to their ends)
+    const paged = (all, n, url) => {
+      const last = Math.max(1, Math.ceil(all.length / 100));
+      const link = last > 1 ? `<${url.replace(/&page=\d+/, '')}&page=${last}>; rel="last"` : null;
+      return response({ body: JSON.stringify(all.slice((n - 1) * 100, n * 100)), headers: link ? { Link: link } : {} });
+    };
     if (p === '/commits' && u.searchParams.get('path')) {
       kind('history');
-      return json(commitsOf([REF, '-n', '100', '--', u.searchParams.get('path')]).map((c) => ({ sha: c.sha, commit: { committer: { date: c.commit.committer.date } } })));
+      const all = commitsOf([u.searchParams.get('sha') && u.searchParams.get('sha') !== 'main' ? u.searchParams.get('sha') : REF, '--', u.searchParams.get('path')]);
+      return paged(all.map((c) => ({ sha: c.sha, parents: c.parents, commit: c.commit })), Number(u.searchParams.get('page') || 1), url);
     }
     if (p === '/commits') {
       kind('main line');
       const n = Number(u.searchParams.get('page') || 1);
-      return json(commitsOf([u.searchParams.get('sha'), '--skip', String((n - 1) * 100), '-n', '100']));
+      const sha = u.searchParams.get('sha');
+      const count = Number(git('rev-list', '--count', sha).trim());
+      const link = count > 100 ? `<${url.replace(/&page=\d+/, '')}&page=${Math.ceil(count / 100)}>; rel="last"` : null;
+      return response({ body: JSON.stringify(commitsOf([sha, '--skip', String((n - 1) * 100), '-n', '100'])), headers: link ? { Link: link } : {} });
     }
     if (p === '/actions/runs') {
       kind(u.searchParams.get('status') ? 'runs at work' : 'runs');
@@ -126,17 +138,16 @@ test('S-023 Risks, S-020:553: the first-open request count for Service-Desk, wit
   const { deskWorld } = await import('../../src/public/timeline.js');
   deskWorld([{ project: SD, model: desk.model(SD.name), snap: desk.snapshot(SD.name) }], desk, clock.now()).shown(SD.repo);
   await settle();
-  // round 3: then the minutes until the page's record files are all read (the plans and spec headers first)
+  // S-025: then the minutes until every part of the page's list is read (the commit list and the branches first, then
+  // the plans and spec headers, then the other record files, AC2)
   let pageMinutes = 0;
-  let planAt = null;
-  for (; pageMinutes < 60; pageMinutes += 1) {
-    const q = desk.pageReads(SD.name);
-    if (planAt == null && q.planUnread === 0) planAt = pageMinutes;
-    if (pageMinutes >= 4 && q.filesUnread === 0 && q.branches) break;
+  for (; pageMinutes < 90; pageMinutes += 1) {
+    if (desk.pageReads(SD.name).done) break;
     await clock.runUntil(clock.now() + 60_000);
     await settle();
   }
   const pr = desk.pageReads(SD.name);
+  const form = pr.form();
   // the page drawn from them: the reader's time over every page file, then a redraw from the kept answer
   const t0 = Date.now();
   const w = deskWorld([{ project: SD, model: desk.model(SD.name), snap: desk.snapshot(SD.name) }], desk, clock.now());
@@ -148,10 +159,13 @@ test('S-023 Risks, S-020:553: the first-open request count for Service-Desk, wit
     byKind: Object.fromEntries(Object.entries(gh.counts.byKind).map(([k, v]) => [k, v - (desk1.byKind[k] || 0)]).filter(([, v]) => v)) };
   t.diagnostic(`desk's first read: ${desk1.calls} function calls, ${desk1.github} GitHub requests ${JSON.stringify(desk1.byKind)} over ${minutes} min`);
   t.diagnostic(`page shown, ${pageMinutes} more minutes: ${page.calls} function calls, ${page.github} GitHub requests ${JSON.stringify(page.byKind)}`);
-  t.diagnostic(`page reads held: main line ${pr.mainLine ? pr.mainLine.length : null} commits (more: ${pr.more}), branches ${pr.branches ? pr.branches.list.length : null}, runs at work ${pr.active ? pr.active.length : null}, page files ${Object.keys(pr.files).length} read (${pr.filesUnread} unread; plans and specs read by minute ${planAt})`);
-  assert.equal(pr.filesUnread, 0, 'every page file is read');
-  assert.ok(pr.mainLine && pr.mainLine.length >= 100, 'the main line\'s newest page is read, and further back while a branch head is unplaced');
+  const commits = Number(git(CLONE, 'rev-list', '--count', REF));
+  const unadded = form.commits.filter((c) => Array.isArray(c.adds)).reduce((n, c) => n + c.adds.length, 0);
+  t.diagnostic(`page reads held: ${pr.commits.size} commits main holds (git: ${commits}), ${form.branches.length} open branches, runs at work ${pr.active ? pr.active.length : null}, ${Object.keys(form.files).length} record files read, ${unadded} dated by their adding commits, ${Object.keys(form.files_at).length} ledger versions`);
+  assert.ok(Object.keys(form.files_at).length > 10, 'the ledger\'s versions on main\'s first-parent line are read (S-025 AC1)');
+  assert.ok(pr.done, 'every part of the page\'s list is read');
+  assert.equal(pr.commits.size, commits, 'the commit list is read to its end (S-025 AC2, AC3)');
   assert.deepEqual(w.pages[SD.repo].unread, { plan: false, records: false, branches: false }, 'every part of the page is read');
-  assert.ok(pr.branches && pr.branches.list.length > 0, 'the branches are read');
+  assert.ok(Object.keys(form.files).length > 1000, 'the record files are read');
   assert.ok(Array.isArray(pr.active), 'the runs at work are read');
 });

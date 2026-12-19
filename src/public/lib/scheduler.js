@@ -9,7 +9,7 @@ import { parseFilePages, splitChanges, recordedAnswers, closedCanEnd, verdictFil
 import { judgePulls, mergePulls, pullsBackoffMs, PULLS_KEY, OLD_PULLS_KEYS, PULLS_MAX_PAGES, PULLS_RATE_MS } from './pulls.js';
 import { dayKey } from './timefmt.js';
 import { usageEntry } from './usage.js';
-import { newJobsState, partDue, runPhase, pollPart, applyPollAnswer } from './jobwatch.js';
+import { newJobsState, partDue, runPhase, pollPart, applyPollAnswer, jobsPossible, pathCandidates, MAX_CANDIDATES, TIMES_PER_CALL, LOGS_PER_CALL } from './jobwatch.js';
 import { RISK_PATHS_PATH, OWNER, listAt, ownerCheckHeads, ownerChecksApply, ownerCheckFrom, judgeFiles, verdictPath, ownBranch, verdictOf } from './j22.js';
 import { portfolioKind, parsePortfolioRecord, PORTFOLIO_BLOB_MAX } from './portfolio.js';
 
@@ -37,8 +37,14 @@ const OLD_HISTORY_CACHE_KEYS = ['desk-history-v1'];
 // and this margin for those it can't count ahead); the page's runs at work ride a poll only with room for their 3.
 export const FLOOR = 500;
 export const RESERVE_MARGIN = 100;
-const POLL_PRICE_COLD = 10; // a poll's parts with no ETag held, at most (the branch 1, the pull requests and the runs 3 pages each)
-const AFTER_PRICE = 5; // the verdict, waited and jobs reads made after a cycle's blob calls
+// S-026 AC1's Words, "A request's price": a list the poll asks with no ETag held is answered 200 for up to J1's 3 pages
+// (github.js MAX_PAGES); the branch, an owner check and an AC79 list (first pages only) 1 each.
+const POLL_LIST_PRICE = 3;
+const RUN_EVENT_COUNT = 2; // the runs on the head: push runs, then dispatch runs (github.js RUN_EVENTS)
+const POLL_PRICE_COLD = 1 + POLL_LIST_PRICE + RUN_EVENT_COUNT * POLL_LIST_PRICE; // a first poll: the branch, the open pull requests, the runs
+const FILES_PRICE = 3; // a pull request's files: up to 3 pages (github.js FILES_PAGES)
+const JOB_LOG_PRICE = 3; // AC79's job log: the run's jobs, the merge job's log and its address (github.js JOB_LOG_COST)
+const STATUSES_PER_CALL = 8; // the most deployment statuses one call asks (api.js)
 const ACTIVE_PRICE = 3;
 // S-025 AC4: the page's read is kept on the device when it is whole, and at most this often while it is being read.
 const PAGE_SAVE_MS = 5 * 60_000;
@@ -617,7 +623,7 @@ export function createDesk(opts) {
    * `waiting`, each such read again at most every 5 minutes (J20's retry wait). Only in a project whose deploys wait on
    * the owner (J4's deploys). At most 8 of each a call (api.js).
    */
-  function deploysDue(st) {
+  function deploysDue(st, cut = 8) {
     const d = (st.deploys = st.deploys || { shas: new Map(), statuses: new Map() });
     const deployments = [];
     const deploymentStatuses = [];
@@ -641,7 +647,7 @@ export function createDesk(opts) {
         }
       }
     }
-    return { deployments: deployments.slice(0, 8), deploymentStatuses: deploymentStatuses.slice(0, 8) };
+    return { deployments: deployments.slice(0, cut), deploymentStatuses: deploymentStatuses.slice(0, cut) };
   }
   /** S-023 J1: a project's deployments and their statuses as read in this opening (tl-waiting.js deployDue's input). */
   desk.deploymentsOf = (name) => {
@@ -674,10 +680,13 @@ export function createDesk(opts) {
     const reader = st.page;
     if (!pageStore || !reader || !reader.pinned) return;
     const whole = reader.done();
-    if (!force && reader.version === st.pageSavedVersion) return;
+    if (!force && reader.version === st.pageSavedVersion && reader.built === st.pageSavedBuilt) return;
     if (!force && !whole && st.pageSavedAt != null && clock.now() - st.pageSavedAt < PAGE_SAVE_MS) return;
-    if (st.lastSuccessAt != null) reader.setKeptAt(st.lastSuccessAt);
+    // AC11: the kept read's time is the as-of time of the read it holds (the last finished read it was confirmed at)
+    const at = st.pageAsOf != null ? st.pageAsOf : st.lastSuccessAt;
+    if (at != null) reader.setKeptAt(at);
     st.pageSavedVersion = reader.version;
+    st.pageSavedBuilt = reader.built;
     st.pageSavedAt = clock.now();
     try {
       Promise.resolve(pageStore.save(st.project.name, reader.keep())).catch(() => {});
@@ -706,32 +715,122 @@ export function createDesk(opts) {
     R.unreported = false;
   }
   /**
-   * The desk's reserve (S-026 AC1): the price of every read of its own it holds as due and not yet made, each at the
-   * most counted requests it can make (a blob 1, a history 2, the pulls read 5, a pull request's files 3, a commits read
-   * 3, the closed read 3, a single pull request 1, the Actions use 5, a deployments or statuses read 1, the verdict,
-   * waited and jobs reads after the blob calls 5), and the next polls' parts with no ETag held; plus the margin.
+   * The desk's reserve (S-026 AC1 and its Words): the price of every read of its own the desk holds as due and not yet
+   * made, each at the most counted requests it can make, plus the margin. By kind (each priced in `ownPrice` below):
+   * the records' blobs (1) and histories (2) and the optional records; the pulls read, 5 for each page still to come
+   * (3 on a cold read); a pull request's files (3), the closed read (3), single pull requests (1), the Actions use (5);
+   * J24's commits reads (3); the deployments reads, each with a statuses read for each deployment it can ask, and the
+   * statuses reads, none cut at a call's 8; the verdict reads (1 a blob), the waited J20 reads (3) and the staged
+   * judgment (its ledger, 5 commit times and 5 job logs); and the next poll's parts the desk will ask with no ETag held.
    */
   function reserve(skipNeed) {
     let sum = RESERVE_MARGIN;
     for (const st of states.values()) {
-      if (!st.tree) { sum += POLL_PRICE_COLD; continue; }
       try {
-        const need = skipNeed && skipNeed.st === st ? skipNeed.need : missing(st);
-        sum += need.shas.length + 2 * need.history.length + need.compare.length + need.optional.shas.length + 2 * need.optional.history.length;
-        if (pullsDue(st)) sum += PULLS_COST;
-        const ex = extrasDue(st);
-        sum += ex.files.length * 3 + (ex.closed ? CLOSED_COST : 0) + ex.prs.length * PR_COST + (ex.usage ? USAGE_COST : 0);
-        const cd = commitsDue(st);
-        sum += (cd.first.length + cd.retry.length + cd.wait.length) * COMMITS_COST;
-        const dp = deploysDue(st);
-        sum += dp.deployments.length + dp.deploymentStatuses.length;
-        if (pullsOf(st).length) sum += AFTER_PRICE;
-        if (!Object.keys(st.etags || {}).length) sum += POLL_PRICE_COLD;
+        sum += ownPrice(st, skipNeed && skipNeed.st === st ? skipNeed.need : null).total;
       } catch {
         sum += POLL_PRICE_COLD;
       }
     }
     return sum;
+  }
+  /** One project's own reads still to make, priced by kind (S-026 AC1's Words); `need` its `missing` if already counted. */
+  function ownPrice(st, need0) {
+    const p = { records: 0, pulls: 0, extras: 0, commits: 0, deploys: 0, verdicts: 0, waited: 0, jobs: 0, poll: 0, total: 0 };
+    p.poll = pollPrice(st);
+    if (st.tree) {
+      const need = need0 || missing(st);
+      p.records = need.shas.length + 2 * need.history.length + need.compare.length + need.optional.shas.length + 2 * need.optional.history.length;
+      // the pulls read: each page still to come, at most PULLS_MAX_PAGES on a cold read (pulls.js:10), one on a head move
+      const pl = pullsDue(st);
+      if (pl) p.pulls = PULLS_COST * (pl.cold ? PULLS_MAX_PAGES - (st.j12.cold ? st.j12.cold.page : 0) : 1);
+      const ex = extrasDue(st);
+      p.extras = ex.files.length * FILES_PRICE + (ex.closed ? CLOSED_COST : 0) + ex.prs.length * PR_COST + (ex.usage ? USAGE_COST : 0);
+      const cd = commitsDue(st);
+      p.commits = (cd.first.length + cd.retry.length + cd.wait.length) * COMMITS_COST;
+      p.deploys = deploysPrice(st);
+      p.verdicts = verdictsPrice(st);
+      p.waited = waitedPrice(st);
+      p.jobs = jobsPrice(st);
+    }
+    p.total = p.poll + p.records + p.pulls + p.extras + p.commits + p.deploys + p.verdicts + p.waited + p.jobs;
+    return p;
+  }
+  /**
+   * The next poll call's parts asked with no ETag held (S-026 AC1's Words), each answered 200: the branch on a first poll
+   * (1), the open pull requests and each kind of run on the head when first asked (J1's 3 pages each), the owner check of
+   * a head not asked before (1 each), and AC79's lists of a candidate head not asked before (1 each, first pages only).
+   */
+  function pollPrice(st) {
+    if (!st.head || !st.tree) return POLL_PRICE_COLD;
+    const keys = Object.keys(st.etags || {});
+    let n = 0;
+    if (!keys.some((k) => /\/pulls\?state=open&per_page=100$/.test(k))) n += POLL_LIST_PRICE;
+    for (const ev of ['push', 'workflow_dispatch']) if (!keys.some((k) => k.includes(`head_sha=${st.head}&event=${ev}&`) && !/&page=\d+$/.test(k))) n += POLL_LIST_PRICE;
+    for (const c of ownerChecksDue(st) || []) if (!c.etag) n += 1;
+    if (jobsDue(st)) {
+      const part = pollPart(st.jobs);
+      if (!part.runs.etag) n += 1;
+      for (const h of part.heads) for (const v of Object.values(h.etags)) if (!v) n += 1;
+    }
+    return n;
+  }
+  /**
+   * The deployments and their statuses still to read, none cut at a call's 8: a deployments read with one statuses read
+   * for each deployment it can ask (those its last answer gives since the run's attempt began, and at least the most one
+   * call asks while it is unanswered), and each statuses read due.
+   */
+  function deploysPrice(st) {
+    const dp = deploysDue(st, Infinity);
+    const d = st.deploys || { shas: new Map() };
+    let n = dp.deploymentStatuses.length;
+    for (const sha of dp.deployments) {
+      const got = d.shas.get(sha);
+      n += 1 + Math.max(STATUSES_PER_CALL, got && Array.isArray(got.list) ? got.list.length : 0);
+    }
+    return n;
+  }
+  /** J22's verdict calls still to make (verdictPhase's pass, made with no call): one blob for each verdict file due. */
+  function verdictsPrice(st) {
+    if (!opts.j11 || !pullsOf(st).length) return 0;
+    const ctx = j22Ctx(st);
+    let n = 0;
+    for (const pr of pullsOf(st).filter((x) => ownBranch(x, st.project))) {
+      const list = listAt(pr, st.project, st.files);
+      if (list.state !== 'read') continue;
+      const a = judgeFiles(pr, ctx);
+      const ids = [OWNER, ...(a.state === 'known' ? [...a.required.keys()].filter((x) => x !== OWNER) : [])];
+      const shas = new Set();
+      for (const id of ids) {
+        const e = list.f.verdicts ? list.f.verdicts.get(verdictPath(pr.number, id)) : null;
+        if (!e || !e.present || !e.sha) continue;
+        const v = st.j22.verdicts.get(e.sha);
+        if (!v || (v.state === 'failed' && headPolls(st, pr) < HEAD_POLLS)) shas.add(e.sha);
+      }
+      n += shas.size;
+    }
+    return n;
+  }
+  /** AC80's waited J20 reads still to make (waitedPhase's pass): a files read, 3, for each. */
+  function waitedPrice(st) {
+    if (!waitsKept) return 0;
+    let n = 0;
+    for (const pr of pullsOf(st).filter((x) => st.j22.waited.has(x.number))) {
+      if (!pr.headSha || !ownBranch(pr, st.project)) continue;
+      const f = st.files.get(pr.number);
+      if (f && f.headSha === pr.headSha) continue;
+      const tried = st.filesTried.get(pr.number);
+      if (!tried || tried.headSha !== pr.headSha || headPolls(st, pr) >= HEAD_POLLS) continue;
+      n += FILES_PRICE;
+    }
+    return n;
+  }
+  /** AC79's staged judgment: while it has candidates, one call of its own at its most (the ledger, 5 commit times, 5 logs). */
+  function jobsPrice(st) {
+    if (!jobsPossible(st.project, st.tree)) return 0;
+    const flagged = pullsOf(st).filter((pr) => classifyPull(pr, st.project).flagged);
+    if (!pathCandidates(st.project, flagged, st.files).slice(0, MAX_CANDIDATES).length) return 0;
+    return 1 + TIMES_PER_CALL + LOGS_PER_CALL * JOB_LOG_PRICE;
   }
   /** The room above the raised floor (500 + the reserve): what the page's reads may take now. */
   function room(skipNeed) {
@@ -815,10 +914,23 @@ export function createDesk(opts) {
     const reader = pageOf_(st);
     const pa = st.pageActive;
     const act = ['queued', 'in_progress', 'waiting'].every((k) => Array.isArray(pa.runs[k])) ? ['queued', 'in_progress', 'waiting'].flatMap((k) => pa.runs[k]) : null;
-    const done = reader.done();
-    return { head: reader.cur, done, drawable: done || (reader.restored && reader.drawable()), version: reader.version,
+    const whole = reader.done();
+    // S-025 AC4, AC6: a restored read is drawn greyed until this opening's poll has read main's head and found nothing
+    // more to read; only then is the page's list whole ("done")
+    const done = whole && reader.checked;
+    const keptAt = reader.restored ? reader.keptAt : null;
+    return { head: reader.cur, done, drawable: whole || (reader.restored && reader.drawable()), version: reader.version,
       form: () => reader.form(st.project.repo), commits: reader.state.commits, active: act, activeFailed: pa.failed,
-      keptAt: reader.restored ? reader.keptAt : null, more: false };
+      keptAt,
+      // AC11, AC5: the as-of time of the read the list is drawn from: the last finished read at which this opening found
+      // it whole, else the kept read's time (a restored read is not a new read)
+      at: st.pageAsOf != null ? st.pageAsOf : keptAt,
+      // AC3: a commit-list page, branches page or compare that keeps failing: the time of its first failure, from its
+      // third failure until it is read
+      failing: reader.stuck(),
+      // AC4: the list as built from the kept read, with its key; setBuilt keeps a new one with the read
+      built: reader.built, setBuilt: (b) => reader.setBuilt(b),
+      more: false };
   };
   /**
    * S-020 piece 10: a project's page is shown. From now on in this opening its cycles read the page's parts; the first
@@ -835,6 +947,10 @@ export function createDesk(opts) {
       cycle(st);
     }
   };
+  /** S-025 AC5: a list built off the main thread has landed: the page is drawn again (onChange), nothing is read. */
+  desk.redraw = () => { try { onChange(); } catch { /* the next cycle draws it */ } };
+  /** S-026 AC1: a project's own reads still to make, priced by kind (the reserve's parts, for the checks and probes). */
+  desk.ownPrice = (name) => { const st = states.get(name); return st ? ownPrice(st, null) : null; };
   /** AC11: the owner asked for earlier events: the page reads the whole commit list (S-025), so nothing more is read. */
   desk.wantEarlier = async () => false;
 
@@ -1545,6 +1661,7 @@ export function createDesk(opts) {
    * while there is room above the raised floor. Under the floor the page has no part and the call stays the desk's.
    * Returns null when the page has nothing to read here; { ok: true } once made; a failure when the call is refused.
    */
+  const refused = (r) => r.reason === 'rate-limit' || r.reason === 'token' || r.reason === 'signed-out';
   async function pageOnlyCall(st, need) {
     const own = pagePart(st, BLOB_BATCH, need);
     if (!own) return null;
@@ -1566,7 +1683,9 @@ export function createDesk(opts) {
       // the cycle's last call is the page's alone when the desk's own reads took the others (pageOnlyCall)
       if (calls === MAX_BLOB_CALLS_PER_CYCLE - 1 && !pageCalls) {
         const own = await pageOnlyCall(st, need);
-        if (own && !own.ok) return own;
+        // S-025 AC10 (Reviewer N1): a call holding only the page's reads fails the project's read only when GitHub or
+        // the desk's sign-in refuses it; any other failure leaves those reads to be asked again next cycle
+        if (own && !own.ok && refused(own)) return own;
         if (own) { calls += 1; break; }
       }
       // J12 rides in the cycle's first blob call when one is due (A3: a head change adds its first
@@ -1733,6 +1852,8 @@ export function createDesk(opts) {
       // a model that can't be built holds no question to wait for
     }
     if (st.closed.gen === st.closedGen && (st.closed.state === 'done' || st.closed.state === 'failed')) st.closedSettled = true;
+    // S-025 AC11: a finished read at which the page's list is whole moves the list's as-of time on
+    if (outcome.ok && st.page && st.page.checked && st.page.done()) st.pageAsOf = st.lastSuccessAt;
     savePage(st);
     st.pending = false;
     // A throw while the page renders (or builds the model it renders) must never stop polling
@@ -2079,6 +2200,12 @@ export function createPageReader({ classOf, now }) {
     version: 0, // counts reads that brought a change (AC5)
     keptAt: null,
     restored: false,
+    // whether this opening's poll has read main's head since the page was pinned or restored (a restored read is not a
+    // new read, AC4, AC11): set by head(), never kept
+    checked: false,
+    // the list as built from these reads (S-025 AC4's "the list as built from these, with every number", AC5): handed in
+    // by the page's drawing (setBuilt) with the key it was built under, and kept with the read
+    built: null,
   };
   const bump = () => { s.version += 1; };
 
@@ -2105,6 +2232,8 @@ export function createPageReader({ classOf, now }) {
         blob: isSha(l.blob) ? l.blob : null, oldest: l.oldest && isSha(l.oldest.sha) ? l.oldest : null, versions: Array.isArray(l.versions) ? l.versions.filter(isSha) : null });
       for (const c of k.compares || []) if (c && isSha(c.base) && isSha(c.head)) s.compares.push({ base: c.base, head: c.head, page: 1, last: null, status: null, commits: [], got: new Set() });
       s.keptAt = typeof k.keptAt === 'number' ? k.keptAt : null;
+      if (Number.isInteger(k.version) && k.version >= 0) s.version = k.version;
+      if (k.built && typeof k.built === 'object' && typeof k.built.key === 'string' && k.built.value && typeof k.built.value === 'object') s.built = k.built;
       s.restored = true;
       return true;
     } catch {
@@ -2116,7 +2245,7 @@ export function createPageReader({ classOf, now }) {
     const adding = {};
     for (const [p, a] of s.adding) if (a.sha) adding[p] = { sha: a.sha };
     const l = s.ledger;
-    return { v: PAGE_STORE_VERSION, keptAt: s.keptAt, pinned: s.pinned, cur: s.cur, queued: s.queued,
+    return { v: PAGE_STORE_VERSION, keptAt: s.keptAt, version: s.version, built: s.built, pinned: s.pinned, cur: s.cur, queued: s.queued,
       list: { sha: s.list.sha, last: s.list.last, got: [...s.list.got], done: s.list.done },
       commits: [...s.commits.values()], extra: [...s.extra.values()],
       branches: s.branches.list ? { list: s.branches.list, at: s.branches.at } : null,
@@ -2129,6 +2258,7 @@ export function createPageReader({ classOf, now }) {
   /** The page is shown (or the desk polled): pin the read to the head on a first open; queue a compare on a move. */
   function head(sha) {
     if (!isSha(sha)) return;
+    s.checked = true;
     if (!s.pinned) {
       s.pinned = sha; s.cur = sha; s.queued = sha; s.list = freshList(sha);
       return;
@@ -2150,7 +2280,12 @@ export function createPageReader({ classOf, now }) {
 
   // ---------- planning ----------
   const tried = (key, cycle) => { const t = s.tries.get(key); return t && t.cycle === cycle; };
-  const strike = (key, cycle) => { const t = s.tries.get(key) || { n: 0 }; const v = { n: t.n + 1, cycle }; s.tries.set(key, v); return v.n; };
+  const strike = (key, cycle) => {
+    const t = s.tries.get(key) || { n: 0 };
+    const v = { n: t.n + 1, cycle, first: t.first != null ? t.first : now() };
+    s.tries.set(key, v);
+    return v.n;
+  };
 
   /** The record set at `cur` from the desk's tree there (path -> { sha }). Returns whether it is taken. */
   function takeTree(tree) {
@@ -2285,7 +2420,7 @@ export function createPageReader({ classOf, now }) {
     const v0 = s.version;
     items.forEach((it, i) => {
       const a = answers ? answers[i] : null;
-      if (!a) { s.tries.set(keyOf(it), { n: (s.tries.get(keyOf(it)) || { n: 0 }).n, cycle }); return; }
+      if (!a) { s.tries.set(keyOf(it), { ...(s.tries.get(keyOf(it)) || { n: 0 }), cycle }); return; }
       if (!a.ok) return failed(it, a, cycle);
       s.tries.delete(keyOf(it));
       ok(it, a);
@@ -2411,6 +2546,19 @@ export function createPageReader({ classOf, now }) {
     }
     return true;
   }
+  /**
+   * S-025 AC3: a commit-list page, a branches page or a compare (the page's tree is the desk's own poll's) whose read has
+   * failed STRIKES times, and is not read since: the time of its first failure, the earliest of them; else null.
+   */
+  function stuck() {
+    let since = null;
+    for (const [k, t] of s.tries) {
+      if (!(k.startsWith('list:') || k === 'branches' || k.startsWith('cmp:')) || !(t.n >= STRIKES)) continue;
+      const at = Number.isFinite(t.first) ? t.first : now();
+      if (since == null || at < since) since = at;
+    }
+    return since;
+  }
   /** Whether the page holds a whole read to draw from (a kept one at a later open, or this one once done). */
   const drawable = () => Boolean(s.pinned && s.list.done && s.branches.list && s.filesAt);
 
@@ -2439,7 +2587,7 @@ export function createPageReader({ classOf, now }) {
   }
 
   return {
-    state: s, restore, keep, head, plan, apply, done, drawable, form,
+    state: s, restore, keep, head, plan, apply, done, drawable, form, stuck,
     get version() { return s.version; },
     get pinned() { return s.pinned; },
     get cur() { return s.cur; },
@@ -2447,5 +2595,9 @@ export function createPageReader({ classOf, now }) {
     setKeptAt(t) { s.keptAt = t; },
     get keptAt() { return s.keptAt; },
     get restored() { return s.restored; },
+    get checked() { return s.checked; },
+    get built() { return s.built; },
+    /** The list built from these reads, with the key it was built under (kept with the read, AC4). */
+    setBuilt(b) { s.built = b; },
   };
 }

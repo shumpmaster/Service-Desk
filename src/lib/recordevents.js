@@ -464,7 +464,10 @@ function milestonesLine(text) {
  * (the entry was in the file's first form). Otherwise none: its writer and time are `not recorded` (AC1),
  * never the ledger's latest change.
  */
-function ledgerAdder(idx, entry) {
+function ledgerAdder(idx, entry, held = null) {
+  // S-025 AC1, S-022 AC11 and AC12: where the read holds the ledger's versions on main's first-parent line (`files_at`),
+  // the entry is tied to the first of them holding it
+  if (held && held.has(entry.id)) return held.get(entry.id);
   const touching = idx.mainLine.filter((c) => filesOf(c).some((x) => x && x.filename === 'docs/LEDGER.md'));
   const date = dayOf(entry.fields.date);
   if (!date) return null;
@@ -479,8 +482,27 @@ function ledgerAdder(idx, entry) {
   return first;
 }
 
+/**
+ * The first version of docs/LEDGER.md on main's first-parent line holding each entry, from the versions the read holds
+ * (`files_at`, S-025 AC1): entry id -> that first-parent commit. Empty when the read holds no version.
+ */
+function ledgerFirstHeld(p, idx) {
+  const fa = map(p.files_at);
+  const out = new Map();
+  for (const c of idx.mainLine) {
+    const t = map(fa[c && c.sha])['docs/LEDGER.md'];
+    if (typeof t !== 'string') continue;
+    for (const line of lines(t)) {
+      const h = /^##\s+(L-\d+)\b/.exec(line);
+      if (h && !out.has(h[1])) out.set(h[1], c);
+    }
+  }
+  return out;
+}
+
 function ledgerRulings(p, idx, text, make, src) {
   const out = [];
+  const held = ledgerFirstHeld(p, idx);
   for (const e of ledgerEntries(text)) {
     if (!/^ruling\b/i.test(e.fields.type || '')) continue;
     const by = String(e.fields.decided_by || '').trim();
@@ -491,7 +513,7 @@ function ledgerRulings(p, idx, text, make, src) {
       // "Who decided" (d), :419: `who` the role J1 (xviii) gives for <role>; `orchestrator`, the Orchestrator.
       if (d) { who = d[1].toLowerCase() === 'orchestrator' ? 'the Orchestrator' : rosterRole(p.project, d[1].toLowerCase()); onBehalf = OWNER; }
     }
-    const added = ledgerAdder(idx, e);
+    const added = ledgerAdder(idx, e, held);
     const w = writtenBy(added);
     out.push(make({
       kind: 'decision', sourceId: `docs/LEDGER.md#${e.id}`,

@@ -1,0 +1,17 @@
+# Brief: Builder, piece 10 (a project's page), round 4: the reads to S-025 and S-026 (P-005, M7)
+
+*Written by the Chief of Staff (session_01QBwHGLFjVFY4zZy6vCTMw2), 19 December 2026, under the owner's answer "Short spec, then finish (Recommended)" (decisions/questions/P-005-piece10-stop.md): S-025 was written for piece 10's reads, frozen (L-0089) and extended by S-026 (L-0090); its locked checks are now on item/P-005 (5cbf2786). This round finishes piece 10 on them. A FAIL after it goes to the owner.*
+
+Continue on build/builder/S-020-page from 225de94f in /tmp/claude-0/s/314175813734/scratchpad/wt-builder10. First merge origin/item/P-005 (5cbf2786) into it with `git merge --no-ff` (it brings specs/S-025.md, specs/S-026.md and tests/acceptance/S-025/). Same identity and checks as rounds 1 to 3 (docs/briefs/P-005-S-020-builder-page.md, -page-2.md, -page-3.md in /home/user/Service-Desk); commit as `builder <builder@agents.invalid>` with `Outcome:`, `Agent-Session: session_01QBwHGLFjVFY4zZy6vCTMw2/builder-10d` and `Spec: S-025` trailers (S-020 where a commit is S-020's only). No Co-Authored-By or Claude-Session lines, no model names. Push normally, never force. Never edit tests/acceptance/** or governance/**: report a contradiction instead. Do not read the reviews' files.
+
+## The work
+1. **Build S-025 and S-026 as written.** Read both specs whole, and tests/acceptance/S-025/README.md for the adapter's `reads` kind (J2): load the fake from `input.fetch.module`, mark each call with `gh.beginCall({cycle, kind})` **when you size it**, tag each request `x-s025-for: page|desk`, give `views` for each minute. Every S-025 test must pass except the E3 test, which waits for experiment P-005-E3 and stays red by design.
+2. **S-026's order and floor.** The build does not follow S-026 AC1 yet: in the second loop `pageDue` takes room (src/lib/scheduler.js:1631) before the desk's J24 commit reads (:1637-1639), the optional records (:1644-1645) and the retries (:1658-1660). Reorder them under the raised floor; size each call's page part to the room above 500 + the reserve + 100, from the lowest remaining GitHub reported this hour; the reserve counted as S-026's Words price it.
+3. **Notes the reviews carried to you:**
+   - A compare's further pages are placed as their own parts in later calls (S-026 plan review N9), so no page request makes more than one counted request in its call.
+   - Before GitHub has reported a remaining for the current hour, the page's reads make no request (S25-9). But the older fakes (S-018 to S-024) never send `x-ratelimit-*` headers: where no report will ever come, the page's reads must not starve, and no S-020, S-023 or S-024 test that passes at 225de94f may turn red.
+   - Round 3's two blocking faults are what S-025 replaces: branches are placed by main's whole commit list with no cap (the 5,000-commit cap goes), and every record file's event is dated by its adding commit, so no row above Now says "time not recorded" while that read is owed (it is "Checking" until read).
+4. Keep every round 3 fix that passed (the phase pill, "Earlier", contrast under the tag ruling, grey titles, branch titles and times).
+
+## Report
+What changed, file by file; the S-025 run (every test by name, pass or fail with reason); S-020, S-023 and S-024 runners compared by test name with 225de94f (none that passed may fail); `npm --prefix src test`; build; cmp; surface_guard on 225de94f..HEAD; anything in S-025 or S-026 you could not build as written.

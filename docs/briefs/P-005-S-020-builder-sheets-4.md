@@ -1,0 +1,10 @@
+# Brief: Builder, piece 12, round 4, limited by the owner's answer (P-005, M7)
+
+*Written by the Chief of Staff (session_01QBwHGLFjVFY4zZy6vCTMw2), 18 December 2026, from the owner's answer "One more short round (Recommended)" (card questions/P-005-piece12-stop.md). Two fixes only; touch nothing else.*
+
+Continue on build/builder/S-020-sheets from d7e93535 in /tmp/claude-0/s/314175813734/scratchpad/wt-builder12. Same identity, checks and private-TMPDIR rule as round 1 (docs/briefs/P-005-S-020-builder-sheets.md); `Agent-Session: session_01QBwHGLFjVFY4zZy6vCTMw2/builder-12d`, `Spec: S-020`. No Co-Authored-By or Claude-Session lines, no model names. Push normally; never force-push. Do not read the reviews' files.
+
+1. **The answer buttons' text is Needs you's.** My round 3 brief named links.js `answerPlan`, but Needs you no longer uses it: every Needs you button comes from board.js `answerButtons` (src/lib/board.js:448), which builds the text with sandbox.js `composeAnswer` (src/lib/sandbox.js:818) and the link with `boxPlan` (:680). Build the timeline's wait-sheet buttons from `answerButtons` (or `answerText` plus `boxPlan`) so the text, the link, the copy-cause words and the choices match exactly: a gate's Hold carries its `Reason:` line, Recycle its `Into:` and `Reason:` lines, and the gate offers the standard four rulings Needs you offers (Recycle included, GATE_STANDARD_WORDS); a question's answer carries its `Milestone:` line and "Question, as put" / "Options, as put". Add no read and no new link form. Add a desk test comparing the timeline's text and link with Needs you's for a gate (hold, recycle), a question and a stop card.
+2. **Branch sheets' line.** Add a `branch` entry to KIND_WHAT with the Glossary's Branch words ("A separate line of work; once merged, it joins the main line."). The merge event shows no line (the Glossary has no merge entry).
+
+Report: what changed; the three locked runs compared by name with d7e93535; `npm --prefix src test`; build; cmp; surface_guard on 225de94f..HEAD.

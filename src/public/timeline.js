@@ -17,6 +17,7 @@ import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting
 import { pageModel, pageNode, PAGE_SIZE } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
+import { centreY, installMap } from './lib/tl-map.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -509,7 +510,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   const markCentre = () => {
     const list = document.querySelector('.tl-list');
     if (!list) return;
-    const y = window.innerHeight / 2;
+    const y = centreY(window, document); // between the floating band and the tab bar (FixedCentre; piece 11)
     let best = null;
     for (const el of list.querySelectorAll('[data-row]')) {
       const r = el.getBoundingClientRect();
@@ -601,6 +602,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         if (up && btn && btn.getBoundingClientRect().bottom > 0 && btn.getBoundingClientRect().top < window.innerHeight / 3) loadEarlier();
         markCentre();
       }, { passive: true });
+      // piece 11: the map card's window, pan, arrow and taps (src/lib/tl-map.js), kept in this opening's page view
+      installMap({ doc: document, win: window, viewOf: pageView, redraw: redrawHere });
     }
   } catch {
     // no page: nothing to listen to

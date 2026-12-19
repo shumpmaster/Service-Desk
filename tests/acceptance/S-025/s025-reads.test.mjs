@@ -15,17 +15,13 @@ import {
   NR, instant, C, SD, clonePath, LEDGER, FLOOR, git, lines, treePaths, revList,
   resultFormErrors, agreementErrors, alwaysErrors, orderErrors, pushDuringLogErrors, heldCommits, pageReqs, countedOf,
   figureReqs, minutesOf, doneMinute, lastView, listed, late, sameEvents, srcPath, gitPlaces, branchesOf, namesBranch,
-  commitTimes, PROJECT_CHECKING, commitWriters, sameWriter, raisedFloorErrors,
+  commitTimes, PROJECT_CHECKING, commitWriters, sameWriter, raisedFloorErrors, addingCommitErrors,
 } from './s025-lib.mjs';
 import { pushFigure, oldestCommits, isLikelyRecord } from './s025-git.mjs';
 import { R, FAIL_PATH } from './s025-cases.mjs';
 
 const clone = () => clonePath(SD);
 const short = (s) => String(s).replace(/([0-9a-f]{8})[0-9a-f]{32}/g, '$1');
-// Record files whose events are dated by their adding commit (AC1): every record file but the dispatch log's and the
-// ledger's, whose entries take their own times. Read by the Check author's reading of the record files; an event of a
-// file outside it is not held to this rule here.
-const datedByAdding = (p) => isLikelyRecord(p) && !/^dispatch-log\//.test(p) && p !== LEDGER;
 const cyclesIdle = (res, until) => {
   const per = new Map();
   for (const c of res.log) if (c.kind === 'blob') per.set(c.cycle, (per.get(c.cycle) || 0) + 1);
@@ -64,34 +60,16 @@ test('item 2, first open: AC7\'s figures: at most 30 issued a call, 6 blob calls
   assert.deepEqual(errs, []);
 });
 
-test('item 2, first open (AC1, J1): every record file\'s events carry its adding commit\'s time and writer, the oldest commit git log gives; 482de75b dates the merge-added handover; dispatch-log/2026-11.jsonl\'s last page is read; no event "time not recorded" but those whose history is empty', async () => {
+test('item 2, first open (AC1, J1): every record file\'s events carry its adding commit\'s time and writer, the oldest commit git log gives, where J1 takes them from it; 482de75b dates the merge-added handover; dispatch-log/2026-11.jsonl\'s last page is read; no event "time not recorded" but those whose history is empty', async () => {
   const run = R.first();
   const v = lastView(run.result);
   const errs = [];
   if (!v || !Array.isArray(v.events) || !v.events.length) { assert.fail('the last view holds no events'); return; }
-  const paths = [...new Set(v.events.map((e) => srcPath(e.source)).filter((p) => p && datedByAdding(p)))];
-  const oldest = await oldestCommits(clone(), C.main, paths);
-  const times = commitTimes(clone(), [...oldest.values()]);
-  const writers = commitWriters(clone(), [...oldest.values()]);
-  let dated = 0;
-  for (const e of v.events) {
-    const p = srcPath(e.source);
-    if (!p || !datedByAdding(p) || e.reconstructed === true) continue;
-    const c = oldest.get(p);
-    const ts = [e.occurred_at, e.recorded_at].filter((t) => t !== NR).map(instant);
-    if (!c) { if (ts.length) errs.push(`${e.id} (${p}): a time, though the path has no history`); continue; }
-    if (!ts.length) { errs.push(`${e.id} (${p}): drawn "time not recorded", though its adding commit ${c.slice(0, 8)} is read`); continue; }
-    const want = times.get(c) || [];
-    if (!ts.some((t) => want.includes(t))) { errs.push(`${e.id} (${p}): times ${e.occurred_at} / ${e.recorded_at}, not its adding commit ${c.slice(0, 8)}'s (${want.map((t) => new Date(t).toISOString()).join(' / ')})`); continue; }
-    // dated by its adding commit, so its writer is that commit's, by S-020 J1's record writer (AC1: "its time and
-    // writer come from the file's adding commit")
-    dated += 1;
-    const w = writers.get(c);
-    if (!sameWriter(e.writer, w)) errs.push(`${e.id} (${p}): writer ${JSON.stringify(e.writer)}, but its adding commit ${c.slice(0, 8)} gives ${JSON.stringify(w)} by S-020 J1's record writer`);
-    if (errs.length > 20) break;
-  }
+  const r = await addingCommitErrors(v.events, clone(), C.main);
+  errs.push(...r.errs);
+  const dated = r.dated;
   if (!dated) errs.push('no event is dated by its adding commit');
-  console.log(`# adding commits: ${dated} events dated and written by their adding commits`);
+  console.log(`# adding commits: ${dated} events dated by their adding commits, ${r.written} of them written by them; ${r.cardTimes} card events and ${r.cosWriters} handover or session-start events left to S-018's locked tests for that field`);
   const hand = v.events.filter((e) => srcPath(e.source) === 'docs/handoff/2026-11-15-chief-of-staff-p005-12-building.md');
   if (!hand.some((e) => [e.occurred_at, e.recorded_at].some((t) => instant(t) === Date.parse('2026-11-17T03:20:45Z')))) errs.push('no event of docs/handoff/2026-11-15-chief-of-staff-p005-12-building.md carries 482de75b\'s 2026-11-17T03:20:45Z');
   const dl = fileHistoryReqs(run.fake, 'dispatch-log/2026-11.jsonl').filter((x) => x.status === 200);
@@ -257,7 +235,9 @@ test('item 2, a push from a kept store at 818df643 to 131984fa (1,862 commits, 1
   const cmp = run.fake.filter((x) => x.kind === 'compare' && x.page === 1 && x.status === 200);
   if (!cmp.some((x) => x.files === 300)) errs.push('no compare answered with 300 files (case fault)');
   const trees = run.fake.filter((x) => x.kind === 'tree' && x.status === 200);
-  if (!trees.some((x) => x.sha === C.main)) errs.push('main\'s tree at 131984fa was not read');
+  // by the tree answered, so a read by tree sha (S-001 J1) and one by commit sha count alike (round 4)
+  const mainTree = git(clone(), ['rev-parse', `${C.main}^{tree}`]).trim();
+  if (!trees.some((x) => x.tree === mainTree)) errs.push('main\'s tree at 131984fa was not read');
   if (pageReqs(trees).length > 1) errs.push(`${pageReqs(trees).length} tree reads by the page; the 300-file case reads one`);
   if (run.fake.some((x) => x.kind === 'commits')) errs.push('a commit-list page was read after a push');
   errs.push(...sameEvents(lastView(run.result), lastView(R.first().result), '818df643 to 131984fa'));

@@ -10,7 +10,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ROOT, ADAPTER, NotYet, NR, instant, norm } from '../S-018/s018-lib.mjs';
-import { git, lines, clonePath, C, SD, OWNER, LEDGER, isRecordish, treePaths, revList, isAncestor } from './s025-git.mjs';
+import { git, lines, clonePath, C, SD, OWNER, LEDGER, isRecordish, treePaths, revList, isAncestor, oldestCommits, isLikelyRecord } from './s025-git.mjs';
+import { flat } from '../S-023/d2-lib.mjs';
 
 export { ROOT, ADAPTER, NotYet, NR, instant, norm };
 export const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -196,7 +197,7 @@ export function identity(x) {
   if (x.kind === 'history') return `history|${x.path}|${x.sha}|${x.page}`;
   if (x.kind === 'blob') return x.blob ? `blob|${x.blob}` : `blob|${x.path}|${x.sha}`;
   if (x.kind === 'ledger') return `ledger|${x.url}`;
-  if (x.kind === 'tree') return `tree|${x.sha}`;
+  if (x.kind === 'tree') return `tree|${x.tree || x.sha}`;
   return null;
 }
 export function repeats(fake, kinds = ['commits', 'history', 'blob', 'ledger']) {
@@ -261,6 +262,49 @@ export function doneMinute(res) {
 }
 export const lastView = (res) => { const ms = minutesOf(res.views); return ms.length ? res.views[ms[ms.length - 1]] : null; };
 export const late = (v) => /Late:/.test(String(v && v.text));
+// The page's list is the project's page from its first phase row to Now (S-025's Words, "The page's list"): At work
+// now's rows and Ahead's, after Now, are not part of it (round 4).
+export function listRows(v) {
+  const rows = (v && Array.isArray(v.rows)) ? v.rows : [];
+  const from = rows.findIndex((r) => r.item === 'phase');
+  const now = rows.findIndex((r) => r.item === 'now');
+  return rows.slice(from < 0 ? 0 : from, now < 0 ? rows.length : now + 1);
+}
+export const listKey = (v) => JSON.stringify(listRows(v).map((r) => [r.item, r.event, r.number, r.title]));
+// AC6 on a later open (round 4, the owner's "Correct the three", decisions/questions/P-005-s025-checks-fix.md): the
+// minutes in which a part of the list is unread, read from J2's `log` (each call's minute) with the fake's log naming
+// the call: from minute 0 until the minute of the call in which the opening's first head read and its first round's
+// last branches page have both answered (that minute itself is not counted: its view may come after the answers), and
+// from the first `head_moves` minute until the list's rows change. With either answer missing, every minute before the
+// change. Returns { unread: [minutes], change, answered }.
+export function laterOpenUnread(res, fake, moveAt) {
+  const ms = minutesOf(res.views);
+  const k0 = ms.length ? listKey(res.views[ms[0]]) : null;
+  const change = ms.find((m) => listKey(res.views[m]) !== k0);
+  const callMinute = (x) => { const c = x && (res.log || [])[x.call - 1]; return c && typeof c.minute === 'number' ? c.minute : null; };
+  const head = fake.find((x) => x.kind === 'head' && (x.status === 200 || x.status === 304));
+  const lastBranches = fake.find((x) => x.kind === 'branches' && x.status === 200 && x.for === 'page' && x.meta && x.meta.last);
+  const hm = callMinute(head); const bm = callMinute(lastBranches);
+  const answered = hm == null || bm == null ? null : Math.max(hm, bm);
+  const unread = ms.filter((m) => {
+    if (change != null && m >= change) return false;
+    if (answered == null) return true;
+    return m < answered || (moveAt != null && m >= moveAt);
+  });
+  return { unread, change, answered };
+}
+export function laterOpenErrors(res, fake, moveAt, words) {
+  const errs = [];
+  const ms = minutesOf(res.views);
+  const first = res.views[ms[0]];
+  if (!listed(first)) errs.push(`minute ${ms[0]}: the kept list is not drawn at once`);
+  const { unread, change } = laterOpenUnread(res, fake, moveAt);
+  if (change == null) errs.push('the list never changed after the push');
+  for (const m of unread) for (const w of words) if (flat(res.views[m].text).includes(w)) errs.push(`minute ${m}: "${w}" drawn while a part is unread`);
+  if (change != null && listKey(res.views[change]) !== listKey(lastView(res))) errs.push(`the new list was not drawn whole in one draw: minute ${change}'s rows differ from the last view's, with no read between that brings a change`);
+  return errs;
+}
+
 // Events by id with the fields the adding commits decide; two runs read to their ends agree on these.
 export function eventKeys(v) {
   const evs = (v && v.events) || [];
@@ -392,3 +436,47 @@ export function commitWriters(clone, shas) {
   return m;
 }
 export const sameWriter = (got, want) => (want === NR ? got === NR : typeof got === 'string' && got !== NR && norm(got) === norm(want));
+
+// ---------- AC1: events dated and written by their file's adding commit (s025-reads.test.mjs) ----------
+// Record files whose events are dated by their adding commit (AC1): every record file but the dispatch log's and the
+// ledger's, whose entries take their own times. Read by the Check author's reading of the record files; an event of a
+// file outside it is not held to this rule here.
+export const datedByAdding = (p) => isLikelyRecord(p) && !/^dispatch-log\//.test(p) && p !== LEDGER;
+// Round 4 (the owner's "Correct the three", decisions/questions/P-005-s025-checks-fix.md): time and writer are held to
+// the adding commit only where J1 takes them from it ("as J1 says", S-025:26; S-018:267, :414; S-020:554 onward at
+// 1ba2efd9). Two kinds J1 sets otherwise, whose fields are left to S-018's locked tests:
+//  - a handover and a session start: `writer` `agent chief-of-staff` (S-018:267), so their writer is not held here
+//    (their time still is: 482de75b's handover among them);
+//  - a card's event (queue/<name>.md): timed by its dispatch-log `card` entry, the earliest where there are two
+//    (S-018:226, :414), so neither its time nor (since it is not dated by its adding commit) its writer is held here.
+// Every event of these files is still held to being dated (no "time not recorded" while its adding commit is read).
+export const cosWritten = (e, p) => e.kind === 'handover' || e.kind === 'session start' || /^docs\/handoff\//.test(p);
+export const cardTimed = (e, p) => /^queue\//.test(p);
+export async function addingCommitErrors(events, clone, ref) {
+  const errs = [];
+  const paths = [...new Set(events.map((e) => srcPath(e.source)).filter((p) => p && datedByAdding(p)))];
+  const oldest = await oldestCommits(clone, ref, paths);
+  const times = commitTimes(clone, [...oldest.values()]);
+  const writers = commitWriters(clone, [...oldest.values()]);
+  let dated = 0; let written = 0; let cardTimes = 0; let cosWriters = 0;
+  for (const e of events) {
+    const p = srcPath(e.source);
+    if (!p || !datedByAdding(p) || e.reconstructed === true) continue;
+    const c = oldest.get(p);
+    const ts = [e.occurred_at, e.recorded_at].filter((t) => t !== NR).map(instant);
+    if (!c) { if (ts.length) errs.push(`${e.id} (${p}): a time, though the path has no history`); continue; }
+    if (!ts.length) { errs.push(`${e.id} (${p}): drawn "time not recorded", though its adding commit ${c.slice(0, 8)} is read`); continue; }
+    if (cardTimed(e, p)) { cardTimes += 1; continue; }
+    const want = times.get(c) || [];
+    if (!ts.some((t) => want.includes(t))) { errs.push(`${e.id} (${p}): times ${e.occurred_at} / ${e.recorded_at}, not its adding commit ${c.slice(0, 8)}'s (${want.map((t) => new Date(t).toISOString()).join(' / ')})`); continue; }
+    dated += 1;
+    if (cosWritten(e, p)) { cosWriters += 1; continue; }
+    // dated by its adding commit, so its writer is that commit's, by S-020 J1's record writer (AC1: "its time and
+    // writer come from the file's adding commit")
+    written += 1;
+    const w = writers.get(c);
+    if (!sameWriter(e.writer, w)) errs.push(`${e.id} (${p}): writer ${JSON.stringify(e.writer)}, but its adding commit ${c.slice(0, 8)} gives ${JSON.stringify(w)} by S-020 J1's record writer`);
+    if (errs.length > 20) break;
+  }
+  return { errs, dated, written, cardTimes, cosWriters };
+}

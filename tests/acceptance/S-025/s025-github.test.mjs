@@ -93,6 +93,23 @@ test('item 1: an ETag on every answer, a 304 for a matching If-None-Match that d
   assert.deepEqual(gh.log.map((x) => [x.kind, x.status, x.counted]), [['head', 200, true], ['head', 304, false], ['tree', 200, true]]);
 });
 
+test('item 1: git/trees/<x> resolves <x> to a tree: by the tree sha a branch answer gives (S-001 J1), by commit sha and by ref, the same body; a sha that is no tree or commit of the clone is 404 (round 4)', async () => {
+  const { gh, get } = fake();
+  const b = await get('/branches/main');
+  const treeSha = b.body.commit.commit.tree.sha;
+  assert.equal(treeSha, git(clonePath(SD), ['rev-parse', `${C.main}^{tree}`]).trim());
+  const byTree = await get(`/git/trees/${treeSha}?recursive=1`);
+  const byCommit = await get(`/git/trees/${C.main}?recursive=1`);
+  const byRef = await get('/git/trees/main?recursive=1');
+  for (const r of [byTree, byCommit, byRef]) assert.equal(r.status, 200);
+  assert.deepEqual(byTree.body, byCommit.body);
+  assert.deepEqual(byRef.body, byCommit.body);
+  assert.equal(byTree.body.sha, treeSha);
+  assert.equal((await get(`/git/trees/${'0'.repeat(40)}?recursive=1`)).status, 404);
+  const trees = gh.log.filter((x) => x.kind === 'tree');
+  assert.deepEqual(trees.map((x) => [x.status, x.tree || null, x.sha || null]), [[200, treeSha, null], [200, treeSha, C.main], [200, treeSha, C.main], [404, null, null]]);
+});
+
 test('item 1: the hour resets on the shared clock: at the test\'s named minute, or an hour after the hour\'s first counted request', async () => {
   const a = fake({ rate: { remaining: 2000, reset_at: 30 } });
   await a.get('/commits/main');

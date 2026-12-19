@@ -105,6 +105,14 @@ function resolveSha(clone, ref) {
   s.resolve.set(ref, r);
   return r;
 }
+// A full tree sha of the clone, or null (a commit, a blob, or nothing).
+function treeObject(clone, r) {
+  if (!/^[0-9a-f]{40}$/.test(r)) return null;
+  const s = store(clone);
+  const k = `tree:${r}`;
+  if (!s.resolve.has(k)) { const t = git(clone, ['cat-file', '-t', r]); s.resolve.set(k, t && t.trim() === 'tree' ? r : null); }
+  return s.resolve.get(k);
+}
 function revList(clone, sha) {
   const s = store(clone);
   if (!s.revs.has(sha)) s.revs.set(sha, lines(git(clone, ['rev-list', sha])));
@@ -270,13 +278,17 @@ export function createFakeGitHub(opts) {
       return { kind: 'branches', status: 200, body: pg.items.map((b) => ({ name: b.name, commit: { sha: b.sha, url: `${API}/repos/${owner}/${repo}/commits/${b.sha}` }, protected: false })), link: pg.link, meta: { page: pg.pageNo } };
     }
     if ((x = rest.match(/^\/git\/trees\/([^/]+)$/))) {
+      // `<x>` is resolved to a tree (round 4, the owner's "Correct the three", decisions/questions/P-005-s025-checks-fix.md):
+      // a tree sha, as S-001 J1's poll asks it (`commit.commit.tree.sha` from the branch answer, specs/S-001.md:14541 to
+      // :14552), or a commit sha or ref, whose tree it gives; the same body either way. `sha` in the log is the commit
+      // asked for (null when a tree sha was asked), `tree` the tree answered.
       const sha = resolve(x[1]);
-      if (!sha) return nf('tree');
-      const t = tree(clone, sha);
-      const treeSha = git(clone, ['rev-parse', `${sha}^{tree}`]).trim();
+      const treeSha = sha ? git(clone, ['rev-parse', `${sha}^{tree}`]).trim() : treeObject(clone, decodeURIComponent(x[1]));
+      if (!treeSha) return nf('tree');
+      const t = tree(clone, treeSha);
       const rec = u.searchParams.has('recursive');
       const entries = rec ? t.entries : t.entries.filter((e) => !e.path.includes('/'));
-      return { kind: 'tree', status: 200, body: { sha: treeSha, url: `${API}/repos/${owner}/${repo}/git/trees/${treeSha}`, tree: entries.map((e) => ({ ...e, url: `${API}/repos/${owner}/${repo}/git/${e.type}s/${e.sha}` })), truncated: false }, meta: { sha } };
+      return { kind: 'tree', status: 200, body: { sha: treeSha, url: `${API}/repos/${owner}/${repo}/git/trees/${treeSha}`, tree: entries.map((e) => ({ ...e, url: `${API}/repos/${owner}/${repo}/git/${e.type}s/${e.sha}` })), truncated: false }, meta: { sha: sha || null, tree: treeSha } };
     }
     if ((x = rest.match(/^\/git\/blobs\/([0-9a-f]{40})$/))) {
       const isLedger = ledgerBlobs(clone).has(x[1]);

@@ -5,12 +5,11 @@
 // s025-cases.mjs's, shared with s025-reads.test.mjs. Before the build every test fails with `does not exist yet`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { minutesOf, doneMinute, lastView, listed, late, PROJECT_CHECKING, T0, iso, NR, instant } from './s025-lib.mjs';
+import { minutesOf, doneMinute, lastView, listed, late, PROJECT_CHECKING, T0, iso, NR, instant, laterOpenErrors, laterOpenUnread } from './s025-lib.mjs';
 import { flat, holdsClock, place } from '../S-023/d2-lib.mjs';
 import { R } from './s025-cases.mjs';
 
 const checking = (v) => (String(v.text).match(PROJECT_CHECKING) || []).length;
-const rowsKey = (v) => JSON.stringify((v.rows || []).map((r) => [r.item, r.event, r.number, r.title]));
 const pill = (v) => { try { return place(v, 'phase pill'); } catch (e) { return `(no phase pill place: ${e.message})`; } };
 const UNREAD_WORDS = ['Not begun', 'No events yet'];
 
@@ -32,20 +31,16 @@ test('item 3, AC6: on a first open, while any part is unread: no phase, mileston
   assert.deepEqual(errs, []);
 });
 
+// Round 4 (the owner's "Correct the three", decisions/questions/P-005-s025-checks-fix.md): the two words are forbidden
+// only in the minutes in which a part of the list is unread (S-025:87, :162), as s025-lib.mjs `laterOpenUnread` reads
+// them from J2's log: before the opening's first head read and its last branches page have both answered, and from the
+// head move at minute 2 until the rows change (S-025:89 to :91, as before). The rows compared are the list's, from its
+// first phase row to Now (S-025's Words), not At work now's.
 test('item 3, AC6: on a later open, the kept rows and their numbers are drawn unchanged until the read finishes, then replaced whole; no "Not begun" or "No events yet" while a part is unread', () => {
   const run = R.b9aPush();
-  const ms = minutesOf(run.result.views);
-  const errs = [];
-  const first = run.result.views[ms[0]];
-  if (!listed(first)) errs.push(`minute ${ms[0]}: the kept list is not drawn at once`);
-  const k0 = rowsKey(first);
-  const change = ms.find((m) => rowsKey(run.result.views[m]) !== k0);
-  if (change == null) errs.push('the list never changed after a push of 211 commits');
-  for (const m of ms) {
-    if (change != null && m >= change) break;
-    for (const w of UNREAD_WORDS) if (flat(run.result.views[m].text).includes(w)) errs.push(`minute ${m}: "${w}" drawn while a part is unread`);
-  }
-  if (change != null && rowsKey(run.result.views[change]) !== rowsKey(lastView(run.result))) errs.push(`the new list was not drawn whole in one draw: minute ${change}'s rows differ from the last view's, with no read between that brings a change`);
+  const errs = laterOpenErrors(run.result, run.fake, run.input.head_moves[0].at, UNREAD_WORDS);
+  const u = laterOpenUnread(run.result, run.fake, run.input.head_moves[0].at);
+  console.log(`# AC6 later open: head and branches answered by minute ${u.answered}; the rows change at minute ${u.change}; minutes held unread: ${u.unread.join(', ') || 'none'}`);
   assert.deepEqual(errs, []);
 });
 

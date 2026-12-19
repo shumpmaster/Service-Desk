@@ -16,6 +16,7 @@ import { homeModel, homeNode, bannerNodes, badgeOf, phaseOf } from './lib/tl-hom
 import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting } from './lib/tl-waiting.js';
 import { pageModel, pageNode, PAGE_SIZE } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
+import { wordsNode, pageExtras } from './lib/tl-sheets.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -270,6 +271,24 @@ function readPage(desk, repo, pr, snap, nowMs) {
   return { value, building: false };
 }
 
+// The record files the page's sheets and reader read (piece 12): every record file the desk's page reads hold, as read
+// or as kept (`pageReads(name).form()`'s files), the plans of the list drawn over them. Made once for each read that
+// brings a change and kept per desk, so the page's model, which keeps its work while its files are the same, is not
+// made again each minute; they stay on the main thread, never sent to the worker that builds the list.
+const pageFilesCache = new WeakMap();
+function pageFiles(desk, repo, pr, plans) {
+  if (!pr || !pr.drawable || typeof pr.form !== 'function') return plans;
+  let byRepo = desk && typeof desk === 'object' ? pageFilesCache.get(desk) : null;
+  if (!byRepo && desk && typeof desk === 'object') pageFilesCache.set(desk, (byRepo = new Map()));
+  const key = [pr.head, pr.version, pr.keptAt].join('|');
+  const hit = byRepo ? byRepo.get(repo) : null;
+  if (hit && hit.key === key && hit.plans === plans) return hit.files;
+  const read = hit && hit.key === key ? hit.read : pr.form().files;
+  const files = { ...(read && typeof read === 'object' ? read : {}), ...plans };
+  if (byRepo) byRepo.set(repo, { key, plans, read, files });
+  return files;
+}
+
 // The waiting entries of each project's last good read, per desk: a read that fails keeps them, as last read (AC16:
 // "a failed read never empties the waiting list"), and a project the page could not draw keeps them too.
 const lastGood = new WeakMap();
@@ -319,14 +338,15 @@ export function deskWorld(built, desk, nowMs) {
     // meanwhile); AC11: Now names the as-of time of the read the list is drawn from
     const unread = { plan: true, records: true, branches: true };
     pages[repo] = { events: null, levels: [], files: {}, sessions: null, unread, listAt: pr ? isoOf(pr.at) : null,
-      runsActive: pr && Array.isArray(pr.active) ? pr.active : null, runsFailed: Boolean(pr && pr.activeFailed), more: false };
+      runsActive: pr && Array.isArray(pr.active) ? pr.active : null, runsFailed: Boolean(pr && pr.activeFailed), more: false,
+      ...pageExtras(repo, snap, pr) };
     // S-025 AC3: a commit-list page, branches page or compare that keeps failing shows AC16's can't-read state, once the
     // device holds a read of the project (AC9)
     if (pr && Number.isFinite(pr.failing) && (st.lastSuccessAt != null || keptAt != null)) pages[repo].failing = isoOf(pr.failing);
     try {
       const r = readPage(desk, repo, pr, snap, nowMs);
       const v = r && r.value;
-      if (v) Object.assign(pages[repo], { events: v.events, levels: v.levels, sessions: v.sessions, files: v.plans });
+      if (v) Object.assign(pages[repo], { events: v.events, levels: v.levels, sessions: v.sessions, files: pageFiles(desk, repo, pr, v.plans) });
       const whole = Boolean(pr && pr.done && v && !r.building);
       Object.assign(unread, { plan: !whole, records: !whole, branches: !whole });
     } catch (err) {
@@ -384,7 +404,7 @@ export function deskWorld(built, desk, nowMs) {
  * A project's page model (tl-page.js) from what the desk knows: the page's reads (`world.pages`), home's read state and
  * J4's rows for the project, and the owner's folds and pages in this opening.
  */
-export function pageOf(pl, world, home, view) {
+export function pageOf(pl, world, home, view, opener = null) {
   const hp = home.projects.find((p) => p.project === pl.project) || {};
   const pg = (world && world.pages && world.pages[pl.project]) || { events: null, runsActive: null };
   return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, levels: pg.levels, files: pg.files, sessions: pg.sessions,
@@ -392,6 +412,8 @@ export function pageOf(pl, world, home, view) {
     // S-025 AC3: the page's own reads failing past their third try: AC16's can't-read state, as of the read it shows (AC11)
     read: pg.failing && hp.state !== 'cant' ? { ok: hp.ok ?? null, failed: pg.failing, failing: true } : { ok: hp.ok ?? null, failed: hp.failed ?? null, failing: hp.state === 'cant' },
     listAt: pg.listAt || null,
+    reader: pl.reader, runName: pg.runName, pullHead: pg.pullHead, pullChecks: pg.pullChecks, version: pg.version,
+    opener: opener && opener.from ? { href: opener.from, label: opener.label } : null,
     unfinished: hp.state === 'checking', cantShow: hp.state === 'error', keptAt: hp.keptAt || (pg.failing ? pg.listAt : undefined),
     waiting: home.rows.filter((e) => e.project === pl.project), status: home.status,
     projects: home.projects.map((p) => ({ project: p.project, name: p.name, count: p.waiting.length })),
@@ -496,12 +518,38 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     for (const el of list.querySelectorAll('.is-centre')) if (!best || el !== best.el) el.classList.remove('is-centre');
     if (best) best.el.classList.add('is-centre');
   };
+  // what the owner opened a place from: a dotted word or home's ? (the Words sheet, its word lit), or a record row (the
+  // reader); the place returns there when closed (AC53, RecordReader's ‹ back)
+  let came = null;
   try {
     // Try again on a project the desk can't read (AC16): the page opens again, so every project is read now.
     if (typeof document !== 'undefined' && document.addEventListener) {
       document.addEventListener('click', (e) => {
+        const o = e.target && e.target.closest ? ['a[data-words-entry]', 'a.tl-qbtn', 'a[data-from]'].map((q) => e.target.closest(q)).find(Boolean) : null;
+        if (o && typeof location !== 'undefined') {
+          came = { to: o.getAttribute('href'), from: `#${String(location.hash || '/t/').replace(/^#/, '')}`, entry: o.getAttribute('data-words-entry'), label: o.getAttribute('data-from'), lit: false };
+        }
         const b = e.target && e.target.closest ? e.target.closest('[data-again]') : null;
         if (b && typeof location !== 'undefined') location.reload();
+        // AC21: a choice's Copy, and its answer link where the link can't carry the answer, copies the answer's text as
+        // Needs you's does (sandbox.js copyButton, answerLink); should the copy fail, the text shows, to select by hand
+        const cp = e.target && e.target.closest ? e.target.closest('[data-copy]') : null;
+        if (cp) {
+          const isBtn = cp.tagName === 'BUTTON';
+          const said = (w) => { if (isBtn) cp.textContent = w; };
+          const failed = () => {
+            said('Copy failed: select the text above');
+            // the choice's row, or the box of a question's one Answer button (tl-sheets.js waitSheet)
+            const box = cp.closest('li, .tl-one');
+            const pre = box && box.querySelector('.tl-cptext');
+            if (pre) pre.hidden = false;
+          };
+          try {
+            navigator.clipboard.writeText(cp.getAttribute('data-copy')).then(() => said('Copied'), failed);
+          } catch {
+            failed();
+          }
+        }
         // AC11: the row that loads the page of earlier events before the ones shown
         if (e.target && e.target.closest && e.target.closest('[data-earlier]')) loadEarlier();
         // TopPills: the phase pill's menu goes to a phase's row, at the centre (FixedCentre)
@@ -583,10 +631,18 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       ready = home.projects.length > 0 && (home.checking.length === 0 || (wp.length > 0 && wp.every((p) => p && p.read && (p.read.ok || p.read.tried))));
       lastWorld = world;
       const desk = { banners: bannerNodes(home.status), badge: badgeOf(home) };
-      const page = r.place.screen === 'project' ? pageOf(r.place, world, home, pageView(r.place.project)) : null;
+      const opened = came && came.to === r.address ? came : null;
+      const page = r.place.screen === 'project' ? pageOf(r.place, world, home, pageView(r.place.project), opened) : null;
       if (page && world && typeof world.shown === 'function') world.shown(r.place.project);
       const tree = shellTree({ place: r.place, notFound, desk }, { home: (pl, banners) => homeNode(home, banners),
-        project: page ? (pl, banners) => pageNode(page, banners) : undefined });
+        project: page ? (pl, banners) => pageNode(page, banners) : undefined,
+        // the Words sheet (Glossary, AC53), over the frame: it returns where it was opened from (home, where its ? is,
+        // when opened by its address), with the dotted word it was opened on lit and scrolled to, once
+        words: (pl, banners) => [banners, wordsNode({ closeHref: opened && opened.from !== r.address ? opened.from : '#/t/', entry: opened ? opened.entry : null })] });
+      if (opened && opened.entry && !opened.lit && typeof requestAnimationFrame === 'function') {
+        opened.lit = true;
+        requestAnimationFrame(() => { const h = document.querySelector('[data-k="tl-words-hit"]'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'center' }); });
+      }
       return { ...r, notFound, home, page, node: domOf(tree) };
     },
     /** Keep where the owner is on this place (its scroll), on this device only (AC10). */

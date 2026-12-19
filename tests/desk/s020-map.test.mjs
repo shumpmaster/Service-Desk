@@ -363,7 +363,7 @@ test('Stylesheet: the map card uses tokens only, and every word on the card, its
   assert.doesNotMatch(MAP_CSS, /#[0-9a-f]{3,8}\b|rgba?\(/i, 'no literal colour');
   // the card sits on the band's solid ground; the panel on its own popover surface over the card or the list
   const pairs = [
-    ['text-1', 'ground', 'map-card'], ['map-card-word', 'ground', 'map-card'], ['text-1', 'ground', 'map-card', 'accent-tint'],
+    ['text-1', 'ground', 'map-card'], ['map-card-word', 'ground', 'map-card'], ['text-2', 'ground', 'map-card'] /* the chip's code */, ['text-1', 'ground', 'map-card', 'accent-tint'],
     ['accent-text', 'ground', 'map-card', 'accent-tint'], ['text-1', 'surface', 'surface-popover'], ['text-2', 'ground', 'surface-popover'],
     ['text-1', 'ground', 'surface-popover', 'fill'], ['text-2-on-field', 'ground', 'surface-popover', 'fill'], ['accent-text', 'ground', 'surface-popover', 'accent-tint'],
     ['accent-text', 'ground', 'surface-popover'], ['accent-text', 'surface'], ['text-2', 'surface'], ['text-2', 'ground'],

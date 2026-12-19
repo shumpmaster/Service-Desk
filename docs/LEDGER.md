@@ -1173,3 +1173,17 @@ licenses_next: the Check author's locked checks under tests/acceptance/S-025/, w
 decided_by: owner ("Approve and freeze (Recommended)", 2026-12-18, asked in session session_01QBwHGLFjVFY4zZy6vCTMw2; recorded in decisions/questions/P-005-s025-freeze.md)
 proposed_by: orchestrator (session_01QBwHGLFjVFY4zZy6vCTMw2)
 reversibility: reversible
+
+## L-0090 — S-026 frozen: the desk's own reads go first under the floor
+date: 2026-12-19
+type: ruling
+supersedes: []
+spec: S-026
+scope: P-005
+expires: never
+asked: S-025's locked checks could not show the floor case holding when the page's reads go first (reviews/S-025/_critic-checks-round1.md), so the Check author stopped as the freeze required. Which reads go first under the floor, and, once a safety margin of 100 requests was found needed, accept that a new device's first open begins waiting for GitHub's hourly reset at about 125 more record files instead of 175?
+decision: S-026 extends S-025 and is frozen at draft 3 (frozen_at: 2026-12-19; the Definer's 6f136d1f), after plan review rounds 1 and 2 failed and round 3 passed (reviews/S-026/plan.md). Under the floor the page waits at 500 plus everything the desk's own reads still have to make plus a margin of 100; the desk's own reads go first. It narrows S-025 AC4, AC7 and S-025:96, :97 and :127 (room of about 125 record files). The round 3 review's three non-blocking notes (N8, N9, N10) go to the Check author's and the Builder's briefs.
+licenses_next: the Check author completes S-025's checks to S-026 with the Critic's other findings, and a Critic checks them; then piece 10's last Builder round
+decided_by: owner ("Desk's reads first (Recommended)" and "Accept smaller room (Recommended)", 2026-12-18, asked in session session_01QBwHGLFjVFY4zZy6vCTMw2; recorded in decisions/questions/P-005-s025-floor.md and decisions/questions/P-005-s026-room.md)
+proposed_by: orchestrator (session_01QBwHGLFjVFY4zZy6vCTMw2)
+reversibility: reversible

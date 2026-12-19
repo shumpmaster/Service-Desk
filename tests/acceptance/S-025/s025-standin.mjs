@@ -210,7 +210,11 @@ export async function standIn(o) {
   let tree300 = null; let doneCycle = null;
   let waitedWhileDeskUnderway = false; let pageReadWhileDeskUnderway = false;
 
-  const addCommits = (cs) => { for (const c of cs) { joined.add(c.sha); parents.set(c.sha, c.parents.map((p) => p.sha)); } };
+  // Each commit's tree sha, as its answers give it (`commit.tree.sha`): the tree is read by tree sha, as S-001 J1's poll
+  // reads it (round 4).
+  const treeOf = new Map();
+  const treeShaOf = (sha) => { const t = treeOf.get(sha); if (!t) throw new Error(`stand-in: no answer has given ${String(sha).slice(0, 8)}'s tree sha`); return t; };
+  const addCommits = (cs) => { for (const c of cs) { joined.add(c.sha); parents.set(c.sha, c.parents.map((p) => p.sha)); if (c.commit && c.commit.tree) treeOf.set(c.sha, c.commit.tree.sha); } };
   // Each commit's first-parent commit: the commit on main's first-parent line from `from` that brought it in (the merge
   // for a side branch's commit). The ledger's versions are the first-parent commits that bring in a commit of its history.
   let firstParentSet = new Set();
@@ -267,7 +271,7 @@ export async function standIn(o) {
     if (refs.pageInfo.hasNextPage) br.after = refs.pageInfo.endCursor; else { br.inRound = false; br.done = true; }
   }
   async function treeStep(at) {
-    const r = await req('page', `/git/trees/${at}?recursive=1`);
+    const r = await req('page', `/git/trees/${treeShaOf(at)}?recursive=1`);
     if (r.status !== 200) return false;
     const t = await r.json();
     const now = new Map(t.tree.filter((e) => e.type === 'blob' && isRecordish(e.path) && e.path !== LEDGER).map((e) => [e.path, e.sha]));
@@ -378,10 +382,11 @@ export async function standIn(o) {
       if (part.list && !etags.has(part.url) && full) { await cond('desk', part.url); for (let pg = 2; pg <= 3; pg++) await req('desk', `${part.url}&page=${pg}`); continue; }
       const r = await cond('desk', part.url, isStale || isBring);
       if (part.head && r.status === 200) {
-        const sha = (await r.json()).sha;
+        const hb = await r.json(); const sha = hb.sha;
+        if (hb.commit && hb.commit.tree) treeOf.set(sha, hb.commit.tree.sha);
         if (knownHead && sha !== knownHead) {
           if (pinned) { cmpQueue.push({ base: queuedFrom, head: sha, page: 1 }); queuedFrom = sha; }
-          await req('desk', `/git/trees/${sha}?recursive=1`); // a head move's tree read: one of the margin's uses
+          await req('desk', `/git/trees/${treeShaOf(sha)}?recursive=1`); // a head move's tree read: one of the margin's uses
         }
         knownHead = sha;
         if (!ownerHeads.length) ownerHeads = lines(git(clone, ['rev-list', '--max-count=3', sha]));

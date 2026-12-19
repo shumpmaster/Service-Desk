@@ -566,7 +566,7 @@ export function installMap({ doc, win, viewOf, redraw }) {
     else {
       // a tap outside the open panel closes it, as a popover does
       const open = doc.querySelector('details.tl-mfd[open]');
-      if (open && !open.contains(t)) { open.open = false; state(repo).panel = false; }
+      if (open && t.closest('[data-map-panel]') !== open) { open.open = false; state(repo).panel = false; }
     }
   });
   // the panel's own opening and closing is kept for the opening (a redraw keeps it as it was); a milestone opened in the

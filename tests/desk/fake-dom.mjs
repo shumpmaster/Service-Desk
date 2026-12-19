@@ -147,7 +147,7 @@ export function installDom(hash = '#/t') {
     scrollBy: (_x, y) => { win.scrollY = Math.max(0, win.scrollY + y); },
     scrollTo: (_x, y) => { win.scrollY = Math.max(0, y); },
     addEventListener: (type, fn) => { if (!listeners.win.has(type)) listeners.win.set(type, []); listeners.win.get(type).push(fn); },
-    dispatch(type) { for (const fn of listeners.win.get(type) || []) fn({ type }); },
+    dispatch(type, init = {}) { for (const fn of listeners.win.get(type) || []) fn({ type, ...init }); },
   };
   doc.defaultView = win;
   const loc = { hash, reloads: 0, reload() { loc.reloads += 1; } };

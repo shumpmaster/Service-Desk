@@ -609,7 +609,7 @@ html.tl-page .tl .tl-mchip button { display: grid; place-items: center; width: v
 /* MapFold's handle in the card's foot, and the folded card's one line */
 html.tl-page .tl .tl-mhd { position: absolute; left: 50%; bottom: -11px; width: 64px; height: var(--size-hit); margin-left: -32px; display: flex; align-items: center; justify-content: center; }
 .tl-mhd::after { content: ""; width: 36px; height: 5px; border-radius: 3px; background: var(--text-2); opacity: .45; }
-.tl-mfold { display: flex; align-items: center; gap: 4px; margin: 0; min-height: 22px; font: 400 13px/18px var(--font-sans); color: var(--text-2); }
+.tl-mfold { display: flex; align-items: center; gap: 4px; margin: 0; min-height: 22px; font: 400 13px/18px var(--font-sans); color: var(--map-card-word); }
 .tl-mfold b { font-weight: 600; color: var(--text-1); font-variant-numeric: tabular-nums; }
 .tl-mfold .sq { margin-left: auto; display: flex; gap: 3px; }
 .tl-mfold .sq i { width: 7px; height: 7px; border-radius: 2px; background: var(--map-dot); }

@@ -271,6 +271,24 @@ function readPage(desk, repo, pr, snap, nowMs) {
   return { value, building: false };
 }
 
+// The record files the page's sheets and reader read (piece 12): every record file the desk's page reads hold, as read
+// or as kept (`pageReads(name).form()`'s files), the plans of the list drawn over them. Made once for each read that
+// brings a change and kept per desk, so the page's model, which keeps its work while its files are the same, is not
+// made again each minute; they stay on the main thread, never sent to the worker that builds the list.
+const pageFilesCache = new WeakMap();
+function pageFiles(desk, repo, pr, plans) {
+  if (!pr || !pr.drawable || typeof pr.form !== 'function') return plans;
+  let byRepo = desk && typeof desk === 'object' ? pageFilesCache.get(desk) : null;
+  if (!byRepo && desk && typeof desk === 'object') pageFilesCache.set(desk, (byRepo = new Map()));
+  const key = [pr.head, pr.version, pr.keptAt].join('|');
+  const hit = byRepo ? byRepo.get(repo) : null;
+  if (hit && hit.key === key && hit.plans === plans) return hit.files;
+  const read = hit && hit.key === key ? hit.read : pr.form().files;
+  const files = { ...(read && typeof read === 'object' ? read : {}), ...plans };
+  if (byRepo) byRepo.set(repo, { key, plans, read, files });
+  return files;
+}
+
 // The waiting entries of each project's last good read, per desk: a read that fails keeps them, as last read (AC16:
 // "a failed read never empties the waiting list"), and a project the page could not draw keeps them too.
 const lastGood = new WeakMap();
@@ -328,7 +346,7 @@ export function deskWorld(built, desk, nowMs) {
     try {
       const r = readPage(desk, repo, pr, snap, nowMs);
       const v = r && r.value;
-      if (v) Object.assign(pages[repo], { events: v.events, levels: v.levels, sessions: v.sessions, files: v.plans });
+      if (v) Object.assign(pages[repo], { events: v.events, levels: v.levels, sessions: v.sessions, files: pageFiles(desk, repo, pr, v.plans) });
       const whole = Boolean(pr && pr.done && v && !r.building);
       Object.assign(unread, { plan: !whole, records: !whole, branches: !whole });
     } catch (err) {

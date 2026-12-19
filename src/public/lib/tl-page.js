@@ -269,7 +269,8 @@ export function windowOf(rows, pages = 1, reach = null) {
 
 /**
  * The page's model: `input` is { now, tz, project, url, events (this project's J1 events), levels, files, sessions
- * (J16), read: { ok, failed, failing }, unfinished, cantShow, keptAt, runsActive (GitHub's run objects of this read, or
+ * (J16), read: { ok, failed, failing }, unfinished, cantShow, keptAt, listAt (the time of the read the list is drawn
+ * from: Now names it), runsActive (GitHub's run objects of this read, or
  * null), waiting (J4's entries for this project, as home ranks them), status (deskStatus), projects (each { project,
  * name, count }), phase ({ current } or null), view: { open: Set of fold numbers | 'all', pages, reach }, address event }.
  */
@@ -332,7 +333,7 @@ export function pageModel(input) {
   const phase = pn ? { current: (tree.find((r) => r.item === 'phase' && r.number === String(pn)) || {}).title || PHASES[pn - 1], number: pn }
     : firstPlanned ? { current: firstPlanned.phase, number: PHASES.indexOf(firstPlanned.phase) + 1 } : null;
   return { now, tz, project, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts,
-    read: input.read || null, keptAt: input.keptAt || null, tree, window: win, isOpen, auto, inWindow, target: target ? target.row.event.id : null,
+    read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, tree, window: win, isOpen, auto, inWindow, target: target ? target.row.event.id : null,
     waiting, quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
     projects: list(input.projects), phase, sheet: input.sheet || null, more: input.more === true && parts.main,
     hasPlan: plans.size > 0, shown: visible.filter((x) => x.row.time != null && x.row.time >= win.from).length };
@@ -377,7 +378,9 @@ export function drawnRows(m) {
     }
   };
   walk(m.tree, true);
-  row({ item: 'now', title: nowWords(m).title });
+  // S-025 AC6: no Now row while a first open's list is unread, only its "Checking for anything newer…" line
+  if (m.parts.main) row({ item: 'now', title: nowWords(m).title });
+  else row({ item: 'checking', title: PAGE_WORDS.checkingNewer });
   row({ item: 'at work', title: atWorkWords(m).title });
   row({ item: 'ahead', title: PAGE_WORDS.ahead });
   return out;
@@ -426,7 +429,9 @@ export function earlierWords(m) {
  */
 function nowWords(m) {
   const at = m.read && m.read.ok ? m.read.ok : null;
-  const title = at ? `${PAGE_WORDS.now} · ${clockWords(at, m.now, m.tz)}` : PAGE_WORDS.now;
+  // Now names the time of the read the list is drawn from (S-025 AC5, AC11): it moves only when a read brings a change
+  const listAt = m.listAt || at;
+  const title = listAt ? `${PAGE_WORDS.now} · ${clockWords(listAt, m.now, m.tz)}` : PAGE_WORDS.now;
   const ago = agoWords(at, m.now);
   const sub = m.state === 'checking' ? PAGE_WORDS.checkingNewer : m.state === 'cant' ? PAGE_WORDS.cantRead
     : m.state === 'error' ? HOME_WORDS.cantShow : `${PAGE_WORDS.nothingNewer}. Read ${ago}.`;
@@ -448,6 +453,8 @@ function atWorkWords(m) {
   const w = m.atWork;
   const checking = `Checking ${m.name}…`;
   if (w.pipeline === 'unknown') return { title: PAGE_WORDS.atWork, sub: `The pipeline: unknown while the desk can’t read ${m.name}`, idle: false };
+  // S-025 AC6: while the list is unread, At work now has no words of its own (the page says "Checking <project>…" once)
+  if (!m.parts.main) return { title: PAGE_WORDS.atWork, sub: '', idle: false };
   // a part unread (the runs at work, the session lines) is being read: never "no AI session here" (Reviewer B1)
   if (!m.parts.runs || !m.parts.sessions) {
     const k = m.openSessions.length;
@@ -490,10 +497,11 @@ function pillsNode(m) {
   const phNum = ph ? String(PHASES.indexOf(ph) + 1) : null;
   // the phase pill's menu: the list's phases; while the plans or the list are unread, it is being read (Reviewer B3)
   const phaseRows = m.tree.filter((r) => r.item === 'phase');
-  const menu = !m.parts.main || !m.parts.plan ? n('p', { class: 'tl-menu-none' }, `Checking ${m.name}…`)
+  // S-025 AC6: "Checking <project>…" is said once on the page (its read state above the list); the menu says "Checking"
+  const menu = !m.parts.main || !m.parts.plan ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.checking)
     : phaseRows.length ? [...phaseRows.map((r) => n('button', { type: 'button', class: 'tl-menu-row', role: 'menuitem', 'data-goto': `row-${r.number}` },
-      n('span', { class: 'code' }, r.number), n('span', {}, r.title))), reading ? n('p', { class: 'tl-menu-none' }, `Checking ${m.name}…`) : null]
-      : reading ? n('p', { class: 'tl-menu-none' }, `Checking ${m.name}…`)
+      n('span', { class: 'code' }, r.number), n('span', {}, r.title))), reading ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.checking) : null]
+      : reading ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.checking)
         : n('p', { class: 'tl-menu-none' }, 'None is on record yet. A plan’s phases and gates will show here.');
   const others = m.projects.filter((p) => p.project !== m.project);
   return n('div', { class: 'tl-pills', 'data-k': 'tl-pills' },
@@ -515,8 +523,11 @@ function pillsNode(m) {
 /** A level's heading row (LevelRails): PHASE, MILESTONE or SPRINT with its number, its name and its code in grey. */
 function levelNode(r, m) {
   const label = r.item === 'phase' ? 'Phase' : r.item === 'milestone' ? 'Milestone' : 'Sprint';
+  // S-025 AC6: while a part is unread or the project's own read is unfinished (a kept list drawn greyed), no milestone
+  // says a state the unread records could change
+  const reading = !m.parts.events || m.state === 'checking';
   const head = [n('span', { class: 'lv' }, `${label} `, n('span', { class: 'code' }, r.number)), n('span', { class: 't' }, r.title), code(r.code),
-    r.planned ? n('span', { class: 'tl-ktag' }, 'Not begun') : null];
+    r.planned && !reading ? n('span', { class: 'tl-ktag' }, 'Not begun') : null];
   if (r.item === 'phase') {
     return n('section', { class: 'tl-lv phase', 'data-row': r.number, id: `row-${r.number}` }, n('div', { class: 'hd' }, head),
       r.children.map((c) => (c.children ? levelNode(c, m) : eventNode(c, m))));
@@ -527,7 +538,7 @@ function levelNode(r, m) {
   // a fold the page opened itself (the newest event's) says so, so opening it at load is not taken as the owner's tap
   return n('details', { class: `tl-lv ${r.item}`, 'data-row': r.number, id: `row-${r.number}`, 'data-fold': `${m.project} ${r.number}`, open, 'data-reach': reachOf(r),
     'data-auto': m.auto && m.auto.has(r.number) ? 'yes' : null },
-    n('summary', { class: 'hd' }, head, n('span', { class: 'cnt' }, evs ? plural(evs, 'event', 'events') : 'No events yet'), icon('down', 'cv')),
+    n('summary', { class: 'hd' }, head, n('span', { class: 'cnt' }, evs ? plural(evs, 'event', 'events') : reading ? PAGE_WORDS.checking : 'No events yet'), icon('down', 'cv')),
     open ? n('div', { class: 'kids' }, r.children.map((c) => (c.children ? levelNode(c, m) : eventNode(c, m)))) : null);
 }
 const countEvents = (r) => r.children.reduce((a, c) => a + (c.children ? countEvents(c) : 1 + c.rolled.length), 0);
@@ -649,14 +660,17 @@ export function pageNode(m, banners = []) {
       'data-k': 'tl-earlier', 'aria-label': hidden ? `${earlierWords(m)}: ${PAGE_WORDS.earlier}` : PAGE_WORDS.earlier },
       icon('up'), n('span', {}, earlierWords(m))));
   }
-  // a part of the list still unread (the main line, the plans, the record files, the branches): the list says so where
-  // its rows begin (Reviewer B3), as the list's own line, never silence
-  if (!m.parts.events) items.push(n('p', { class: 'tl-checking tl-list-checking', 'data-k': 'tl-list-checking' }, n('i', { class: 'd', 'aria-hidden': 'true' }), `Checking ${m.name}…`));
   for (const r of m.tree) items.push(r.children ? levelNode(r, m) : eventNode(r, m));
-  // Now: a hairline line, the blue dot and "Now · <time>" in blue, then the read line (timeline-v56-craft.html:3183-3185)
-  items.push(n('div', { class: `tl-now${m.state === 'cant' ? ' bad' : ''}`, 'data-row': 'now', 'data-k': 'tl-now' },
-    m.state === 'checking' ? n('i', { class: 'spin', 'aria-hidden': 'true' }) : n('i', { class: 'dot', 'aria-hidden': 'true' }),
-    n('b', {}, nowW.title), n('span', { class: 's' }, nowW.sub)));
+  // Now: a hairline line, the blue dot and "Now · <time>" in blue, then the read line (timeline-v56-craft.html:3183-3185).
+  // S-025 AC6: on a first open, while any part is unread, the list draws no row: it ends "Checking for anything newer…"
+  // (the page's read state above it says "Checking <project>…" once)
+  if (!m.parts.main) {
+    items.push(n('p', { class: 'tl-checking tl-list-checking', 'data-row': 'checking', 'data-k': 'tl-list-checking' }, n('i', { class: 'spin', 'aria-hidden': 'true' }), PAGE_WORDS.checkingNewer));
+  } else {
+    items.push(n('div', { class: `tl-now${m.state === 'cant' ? ' bad' : ''}`, 'data-row': 'now', 'data-k': 'tl-now' },
+      m.state === 'checking' ? n('i', { class: 'spin', 'aria-hidden': 'true' }) : n('i', { class: 'dot', 'aria-hidden': 'true' }),
+      n('b', {}, nowW.title), n('span', { class: 's' }, nowW.sub)));
+  }
   items.push(atWorkNode(m));
   items.push(n('div', { class: 'tl-ahead', 'data-row': 'ahead' }, n('p', { class: 'dv' }, PAGE_WORDS.ahead), n('p', { class: 'l' }, PAGE_WORDS.aheadLine)));
   const sheet = m.sheet && m.sheet.kind === 'sessions' ? sessionsNode(m) : null;

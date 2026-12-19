@@ -73,8 +73,10 @@ test('Design 5: Now is a hairline line, the blue dot and "Now · <time>", then t
   const m = pageModel(base([ev(1)], { read: { ok: '2026-12-10T17:59:00Z', failed: null } }));
   const html = toHtml(pageNode(m));
   assert.match(html, /<div class="tl-now" data-row="now" data-k="tl-now"><i class="dot" aria-hidden="true"><\/i><b>Now · 11:59 am<\/b><span class="s">Nothing newer\. Read 1 min ago\.<\/span><\/div>/);
+  // S-025 AC6: on a first open with a part unread the list draws no row, Now's included, and ends "Checking for anything newer…"
   const checking = toHtml(pageNode(pageModel(base(null))));
-  assert.match(checking, /<i class="spin" aria-hidden="true"><\/i><b>Now · 12:00 pm<\/b><span class="s">Checking for anything newer…<\/span>/);
+  assert.match(checking, /<p class="tl-checking tl-list-checking" data-row="checking" data-k="tl-list-checking"><i class="spin" aria-hidden="true"><\/i>Checking for anything newer…<\/p>/);
+  assert.doesNotMatch(checking, /data-row="now"/);
 });
 
 test('Design 7: the phase pill takes the page\'s own phase (the list\'s), its ring holding the number; Ahead keeps its full sentence', () => {
@@ -212,12 +214,12 @@ const commitsPage = (from, k) => Array.from({ length: k }, (_, i) => ({ sha: (fr
   parents: [{ sha: (from + i + 1).toString(16).padStart(40, '0'), url: 'p' }], author: { login: 'l' }, committer: { login: 'l' },
   commit: { message: `c ${from + i}`, author: { name: 'builder', email: 'e', date: '2026-12-01T00:00:00Z' }, committer: { name: 'n', email: 'e', date: '2026-12-01T00:00:00Z' }, tree: { sha: 't' } } }));
 
-test('B2: the blob call reads the main line\'s pages at a head, cut to the reader\'s fields, and the branches by the fixed query, each 1 of the 25', async () => {
+test('B2, S-025 J2: the blob call\'s page part reads the commit list\'s pages at a head, cut to the reader\'s fields, and the branches by the fixed query, each 1 of the 25', async () => {
   _resetKeyCache();
   const u = urlsFor(SD);
   let posted = null;
   const f = fakeFetch([certsRoute([key]),
-    (url) => (url === u.mainCommits(H) ? { body: JSON.stringify(commitsPage(1, 100)) } : undefined),
+    (url) => (url === u.mainCommits(H) ? { body: JSON.stringify(commitsPage(1, 100)), headers: { Link: `<${u.mainCommits(H)}&page=2>; rel="next", <${u.mainCommits(H)}&page=2>; rel="last"` } } : undefined),
     (url) => (url === `${u.mainCommits(H)}&page=2` ? { body: JSON.stringify(commitsPage(101, 3)) } : undefined),
     (url, init) => {
       if (url !== 'https://api.github.com/graphql') return undefined;
@@ -226,22 +228,27 @@ test('B2: the blob call reads the main line\'s pages at a head, cut to the reade
         nodes: [{ name: 'build/builder/x', target: { oid: 'b'.repeat(40), message: 'Work\n\nAgent-Session: s1', committedDate: '2026-12-02T00:00:00Z', author: { name: 'builder', date: '2026-12-02T00:00:00Z' }, parents: { nodes: [{ oid: H }] } } }] } } } }) };
     },
   ]);
-  const res = await fn('blobs', { project: SD.name, blobs: [], history: [], mainLine: { sha: H, pages: [1, 2] }, branches: [null] }, f);
+  const page = [{ k: 'list', sha: H, page: 1 }, { k: 'list', sha: H, page: 2 }, { k: 'branches', after: null }];
+  const res = await fn('blobs', { project: SD.name, blobs: [], history: [], page }, f);
   assert.equal(res.status, 200);
   const j = await res.json();
   assert.equal(j.cost.github, 3);
-  assert.equal(j.mainLine.pages[1].length, 100);
-  assert.deepEqual(Object.keys(j.mainLine.pages[1][0]).sort(), ['commit', 'parents', 'sha']);
-  assert.deepEqual(Object.keys(j.mainLine.pages[1][0].commit).sort(), ['author', 'committer', 'message'], 'no email, tree or login is sent on');
-  assert.equal(j.mainLine.pages[2].length, 3);
-  assert.equal(j.branches[''].next, 'Y3Vy');
-  assert.equal(j.branches[''].list[0].commit.sha, 'b'.repeat(40));
+  assert.equal(j.page[0].ok, true);
+  assert.equal(j.page[0].last, 2, 'the list\'s last page, from its Link');
+  assert.equal(j.page[0].commits.length, 100);
+  assert.deepEqual(Object.keys(j.page[0].commits[0]).sort(), ['commit', 'parents', 'sha']);
+  assert.deepEqual(Object.keys(j.page[0].commits[0].commit).sort(), ['author', 'committer', 'message'], 'no tree or login is sent on');
+  assert.equal(j.page[0].commits[0].commit.author.email, undefined, 'an address other than an agent\'s is never sent on');
+  assert.equal(j.page[1].commits.length, 3);
+  assert.equal(j.page[2].next, 'Y3Vy');
+  assert.equal(j.page[2].list[0].commit.sha, 'b'.repeat(40));
   assert.equal(posted.variables.after, null);
   assert.ok(/refs\(refPrefix: "refs\/heads\/"/.test(posted.query));
-  // the budget counts them; a sixth main page or a fourth branches page is refused
-  assert.equal((await fn('blobs', { project: SD.name, blobs: [], history: [], mainLine: { sha: H, pages: [1, 2, 3, 4, 5, 6] } }, f)).status, 400);
-  assert.equal((await fn('blobs', { project: SD.name, blobs: Array.from({ length: 24 }, (_, i) => i.toString(16).padStart(40, 'f')), history: [], mainLine: { sha: H, pages: [1, 2] } }, f)).status, 400);
-  assert.equal((await fn('blobs', { project: SD.name, blobs: [], history: [], branches: ['a b'] }, f)).status, 400);
+  // the budget counts each item; a malformed item or a bad cursor is refused
+  assert.equal((await fn('blobs', { project: SD.name, blobs: Array.from({ length: 24 }, (_, i) => i.toString(16).padStart(40, 'f')), history: [], page: page.slice(0, 2) }, f)).status, 400);
+  assert.equal((await fn('blobs', { project: SD.name, blobs: [], history: [], page: [{ k: 'branches', after: 'a b' }] }, f)).status, 400);
+  assert.equal((await fn('blobs', { project: SD.name, blobs: [], history: [], page: [{ k: 'list', sha: 'nope', page: 1 }] }, f)).status, 400);
+  assert.equal((await fn('blobs', { project: SD.name, blobs: [], history: [], page: [{ k: 'history', path: '../x', sha: H, page: 1 }] }, f)).status, 400);
 });
 
 test('J15: the poll reads the runs at work, one conditional request a status, last; null when it would take the call past 30', async () => {
@@ -292,32 +299,36 @@ test('B2, N4: a shown page\'s reads fill world.pages; a missing card\'s status f
         checks: [], checkUrls: [], checkNext: [], checksState: 'ok', tree: body.head ? null : JSON.stringify({ sha: 'b'.repeat(40), truncated: false, tree: [] }),
         ...(body.active ? { active: { runs: { queued: JSON.stringify({ workflow_runs: [{ id: 5, name: 'ci', status: 'queued', run_started_at: '2026-12-10T17:30:00Z' }] }), in_progress: '{"workflow_runs":[]}', waiting: '{"workflow_runs":[]}' }, etags: {} } } : {}) } };
     }
+    // S-025 J2: the page's part, one answer an item
+    const pageAnswer = (it) => (it.k === 'list' ? { ok: true, last: 1, commits: it.page === 1 ? mainList : [] }
+      : it.k === 'branches' ? { ok: true, next: null, list: [{ name: 'build/builder/x', commit: C('d'.repeat(40), '2026-12-10T16:00:00Z', [H]) }] }
+        : it.k === 'tree' ? { ok: true, truncated: false, blobs: [] } : { ok: false, status: 404 });
     return { ok: true, status: 200, json: { project: body.project, state: 'ok', blobs: {}, history: {}, compare: {},
-      ...(body.mainLine ? { mainLine: { sha: body.mainLine.sha, pages: Object.fromEntries(body.mainLine.pages.map((n) => [n, n === 1 ? mainList : []])) } } : {}),
-      ...(body.branches ? { branches: { '': { next: null, list: [{ name: 'build/builder/x', commit: C('d'.repeat(40), '2026-12-10T16:00:00Z', [H]) }] } } } : {}) } };
+      ...(Array.isArray(body.page) ? { page: body.page.map(pageAnswer) } : {}) } };
   };
   const config = { ...CONFIG, projects: [SD] };
   const desk = createDesk({ config, call, clock, store: createStore(null), isVisible: () => true, onChange: () => {}, j11: true });
   desk.start();
   await clock.runUntil(Date.parse(NOW) + 1000);
-  assert.ok(!bodies.some((b) => b.body.mainLine || b.body.active), 'nothing of the page is read before the page is shown');
-  assert.equal(desk.pageReads(SD.name).mainLine, null);
+  assert.ok(!bodies.some((b) => b.body.page || b.body.active), 'nothing of the page is read before the page is shown');
+  assert.equal(desk.pageReads(SD.name).done, false);
   const { deskWorld } = await import('../../src/public/timeline.js');
   const built = [{ project: SD, model: desk.model(SD.name), snap: desk.snapshot(SD.name) }];
   let w = deskWorld(built, desk, Date.parse(NOW));
   assert.equal(w.pages[SD.repo].events, null, 'unread: Checking');
   w.shown(SD.repo);
   await clock.runUntil(Date.parse(NOW) + 5000);
-  assert.ok(bodies.some((b) => b.body.mainLine && b.body.mainLine.sha === H), 'the main line is read at the head');
+  assert.ok(bodies.some((b) => Array.isArray(b.body.page) && b.body.page.some((it) => it.k === 'list' && it.sha === H)), 'the commit list is read at the head');
   assert.ok(bodies.some((b) => b.body.active), 'the runs at work ride the poll');
   const pr = desk.pageReads(SD.name);
-  assert.equal(pr.mainLine.length, 2);
-  assert.equal(pr.more, false, 'a page short of 100 is the first record');
+  assert.equal(pr.done, true, 'every part is read');
+  assert.equal(pr.commits.size, 2);
+  assert.equal(pr.more, false, 'the whole list is read: nothing earlier to load');
   assert.equal(pr.active.length, 1);
   w = deskWorld([{ project: SD, model: desk.model(SD.name), snap: desk.snapshot(SD.name) }], desk, Date.parse(NOW));
   const pg = w.pages[SD.repo];
   assert.ok(Array.isArray(pg.events) && pg.events.some((e) => e.kind === 'commit' && e.source.endsWith(H)), 'the main line\'s commits are events');
-  assert.ok(pg.events.some((e) => e.kind === 'branch' && e.title === 'build/builder/x'), 'the open branch is an event');
+  assert.ok(pg.events.some((e) => e.kind === 'branch' && e.id.endsWith('/branch/build/builder/x') && e.title === 'm'), 'the open branch is an event, titled by its head commit (S-025 AC2)');
   assert.deepEqual(pg.runsActive.map((r) => r.name), ['ci']);
   assert.deepEqual(pg.sessions, [], 'no session file in the tree: the session lines are read, none');
   desk.stop();

@@ -12,13 +12,15 @@
 // src/lib/states.js), and, from S-020's piece C, `view` as far as the addresses, the kept place and the shell go
 // (J13, AC48, AC10, AC9's link; S-020's `surface`): see view.mjs beside this file. From piece D, `view` draws home, and
 // `waiting-list` answers J4's list as home needs it (src/lib/tl-waiting.js; AC20's `views` not yet). From S-023: every
-// due time from a record, and the case's `file_history` and `files_at` read (a missing card's status file, AC2).
+// due time from a record, and the case's `file_history` and `files_at` read (a missing card's status file, AC2). From
+// S-025, `reads` (J2): the desk's reads of a project on a fake GitHub, minute by minute (reads.mjs beside this file).
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { readTimeline } from '../../../src/lib/eventreader.js';
 import { STATES, stateToken } from '../../../src/lib/states.js';
 import { viewOf } from './view.mjs';
 import { waitingRead } from '../../../src/lib/tl-waiting.js';
+import { readsOf } from './reads.mjs';
 
 // The sixteen kinds of the three parts' contract (part 1: read, colours; part 2: view; part 3: the rest).
 export const KINDS = ['read', 'colours', 'view', 'waiting-list', 'widget-list', 'alert-run', 'action-page', 'notice-open',
@@ -36,6 +38,9 @@ export function run(caseData) {
     }
     case 'view':
       return viewOf(caseData);
+    case 'reads':
+      // S-025 J2: the desk's reads on the case's fake GitHub and clock, minute by minute (reads.mjs); a promise
+      return readsOf(caseData);
     case 'waiting-list':
     {
       // J4's list as S-020's piece D builds it for home (src/lib/tl-waiting.js), each entry dated from a record (S-023
@@ -59,5 +64,6 @@ export function run(caseData) {
 const [caseFile, outFile] = process.argv.slice(2);
 if (caseFile && outFile) {
   const caseData = JSON.parse(readFileSync(caseFile, 'utf8'));
-  writeFileSync(outFile, JSON.stringify({ case: caseData.case, result: run(caseData) }, null, 2));
+  const result = await run(caseData);
+  writeFileSync(outFile, JSON.stringify({ case: caseData.case, result }, null, caseData.kind === 'reads' ? 0 : 2));
 }

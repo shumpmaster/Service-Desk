@@ -16,7 +16,6 @@ import { homeModel, homeNode, bannerNodes, badgeOf, phaseOf } from './lib/tl-hom
 import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting } from './lib/tl-waiting.js';
 import { pageModel, pageNode, PAGE_SIZE } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
-import { commitIndex } from './lib/eventbase.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -93,34 +92,39 @@ function runsOf(pages) {
 const SESSION_FILE = /^sessions\/chief-of-staff\/[^/]+\.jsonl$/;
 
 /**
- * A project's page reads (Reviewer B2) as J1's read form for the event reader (src/lib/eventreader.js): the main line's
- * commits at the head as read so far (newest first, as far as the page shows), the open branches with each head commit
- * (its title and time from the same GraphQL query), the pull requests J12 keeps, the record files read for the page
- * (round 3: the plans, the specs' headers, the cards, rulings, logs and verdict files), and the session lines as read
- * (each parsed file keeps its lines as written). Returns { form, sessionsRead, branchesUnread } or null while the main
- * line's newest page is unread. `branchesUnread` is true while the branches are unread, or any branch's head is one the
- * read cannot yet place (older than the main line read, which reaches further back): an unread part, never a row.
+ * A project's page reads (S-025) as J1's read form for the event reader (src/lib/eventreader.js): the commits main holds
+ * (each record file's adding commit naming the file it adds, AC1), the open branches with each head commit (its title
+ * and time from the same GraphQL query), the record files read for the page and the ledger's versions (the desk's
+ * `pageReads(name).form()`), the pull requests J12 keeps, and the session lines as read (each parsed file keeps its lines
+ * as written). Returns { form, sessionsRead, branchesUnread } or null while the page holds no whole read to draw from.
  */
 export function pageForm(repo, pr, snap) {
-  if (!pr || !Array.isArray(pr.mainLine) || !pr.head) return null;
-  const tree = snap.tree instanceof Map ? snap.tree : new Map();
-  const records = snap.records instanceof Map ? snap.records : new Map();
-  const files = { ...(pr.files && typeof pr.files === 'object' ? pr.files : {}) };
-  let sessionsRead = true;
-  for (const path of tree.keys()) {
-    if (!SESSION_FILE.test(path)) continue;
-    const r = records.get(path);
-    if (r && Array.isArray(r.lines)) files[path] = `${r.lines.map((l) => l.raw).join('\n')}\n`;
-    else sessionsRead = false;
-  }
-  const { branches, unplaced } = openBranches(pr);
+  if (!pr || !pr.drawable || typeof pr.form !== 'function') return null;
+  const base = pr.form();
+  const files = { ...base.files };
+  const { read: sessionsRead } = sessionFiles(snap, files);
   const kept = snap.pulls && Array.isArray(snap.pulls.list) ? snap.pulls.list : [];
   const pulls = kept.filter((x) => x && Number.isInteger(x.number)).map((x) => ({ number: x.number, title: x.title || '', body: '',
     state: typeof x.state === 'string' ? x.state.toLowerCase() : null, created_at: x.createdAt || null, merged_at: x.mergedAt || null,
     merge_commit_sha: x.mergeCommit || null, head: { ref: x.head || null }, html_url: `https://github.com/${repo}/pull/${x.number}` }));
-  const branch_commits = Object.fromEntries(branches.map((b) => [b.name, [b.commit]]));
-  return { form: { project: repo, main: pr.head, commits: pr.mainLine, branches, branch_commits, pulls, pull_commits: {}, files, runs: [] },
-    sessionsRead, branchesUnread: !pr.branches || pr.branches.more === true || unplaced > 0 };
+  return { form: { ...base, files, pulls }, sessionsRead, branchesUnread: false };
+}
+
+/** The session lines the desk has read (J16), into `files`; `read` false while any is unread. */
+function sessionFiles(snap, files = null) {
+  const tree = snap.tree instanceof Map ? snap.tree : new Map();
+  const records = snap.records instanceof Map ? snap.records : new Map();
+  let read = true;
+  const sizes = [];
+  for (const path of tree.keys()) {
+    if (!SESSION_FILE.test(path)) continue;
+    const r = records.get(path);
+    if (r && Array.isArray(r.lines)) {
+      if (files) files[path] = `${r.lines.map((l) => l.raw).join('\n')}\n`;
+      sizes.push(`${path}:${r.lines.length}`);
+    } else read = false;
+  }
+  return { read, key: sizes.join(',') };
 }
 
 const timeMs = (c) => {
@@ -156,38 +160,51 @@ export function openBranches(pr) {
 
 /**
  * Whether each status file history's oldest commit is on the main line's first-parent line as read (S-023 AC2;
- * Reviewer N4): `oldestMain` true only where the read shows it there.
+ * Reviewer N4): `oldestMain` true only where the read shows it there. `pr` is the desk's page reads (its commits by sha
+ * and the head it reads at).
  */
-export function withOldestMain(history, form) {
-  if (!(history instanceof Map) || !form) return history;
-  const line = new Set(commitIndex(form).mainLine.map((c) => c.sha));
+const lineCache = new WeakMap();
+export function withOldestMain(history, pr) {
+  if (!(history instanceof Map) || !pr || !(pr.commits instanceof Map) || !pr.head) return history;
+  let line = lineCache.get(pr.commits);
+  if (!line || line.head !== pr.head || line.n !== pr.commits.size) {
+    const set = new Set();
+    for (let c = pr.commits.get(pr.head); c && !set.has(c.sha); c = pr.commits.get(c.parents && c.parents[0] && c.parents[0].sha)) set.add(c.sha);
+    line = { head: pr.head, n: pr.commits.size, set };
+    lineCache.set(pr.commits, line);
+  }
   const out = new Map();
-  for (const [path, h] of history) out.set(path, h && h.oldestSha && line.has(h.oldestSha) ? { ...h, oldestMain: true } : h);
+  for (const [path, h] of history) out.set(path, h && h.oldestSha && line.set.has(h.oldestSha) ? { ...h, oldestMain: true } : h);
   return out;
 }
 
-// The reader's answer for a page, kept per desk until its reads change (or the minute does: AC8's stalls read `now`), so
-// a redraw (a tap, a scroll) does not read every record file again.
+// The reader's answer for a page, kept per desk (S-025 AC5): the event reader runs once for each read that brings a
+// change, never each minute; on a first open not until every part is read; on a later open once from the kept read, whose
+// list is drawn unchanged until the new read is whole, then replaced whole (AC6).
+export const pageBuilds = { n: 0 };
 const pageReadCache = new WeakMap();
-function readPage(desk, repo, pf_, pr, nowMs, unreadAny = false) {
-  const sessionsKey = Object.keys(pf_.form.files).filter((k) => SESSION_FILE.test(k)).map((k) => pf_.form.files[k].length).join(',');
-  const pullsKey = pf_.form.pulls.map((x) => `${x.number}:${x.state}:${x.merged_at}`).join(',');
-  const key = [pr.version, pullsKey, pf_.sessionsRead, sessionsKey, Math.floor(nowMs / 60000)].join('|');
+function readPage(desk, repo, pr, snap, nowMs) {
+  if (!pr || !pr.drawable) return null;
   let byRepo = desk && typeof desk === 'object' ? pageReadCache.get(desk) : null;
   if (!byRepo && desk && typeof desk === 'object') pageReadCache.set(desk, (byRepo = new Map()));
-  const hit = byRepo && pr.version != null ? byRepo.get(repo) : null;
-  if (hit && hit.key === key) return hit.value;
-  // while a part is still being read the page says "Checking" for it, and its reads change at every call: the list is
-  // read again at most every READ_AGAIN_MS of the page's own time then, so a long first read does not hold the page
-  const wall = Date.now();
-  if (hit && hit.reading && unreadAny && wall - hit.wall < READ_AGAIN_MS) return hit.value;
+  const hit = byRepo ? byRepo.get(repo) : null;
+  const sessions = sessionFiles(snap);
+  const kept = snap.pulls && Array.isArray(snap.pulls.list) ? snap.pulls.list : [];
+  const pullsKey = kept.map((x) => `${x && x.number}:${x && x.state}:${x && x.mergedAt}`).join(',');
+  const key = [pr.head, pr.version, pullsKey, sessions.read, sessions.key].join('|');
+  if (hit && (hit.key === key || !pr.done)) return hit.value;
+  const pf_ = pageForm(repo, pr, snap);
+  if (!pf_) return hit ? hit.value : null;
   const levels = [];
+  pageBuilds.n += 1;
   const r = readTimeline({ now: isoOf(nowMs), projects: [pf_.form] }, { levels });
-  const value = { events: r.events, sessions: r.sessions, levels };
-  if (byRepo) byRepo.set(repo, { key, value, reading: unreadAny, wall });
+  const plans = Object.fromEntries(Object.entries(pf_.form.files).filter(([p]) => /^docs\/projects\/[^/]+\.md$/.test(p)));
+  // the time of the read the list is drawn from (S-025 AC11): the read just finished, or the kept read's while it stands
+  const at = pr.done ? nowMs : Number.isFinite(pr.keptAt) ? pr.keptAt : nowMs;
+  const value = { events: r.events, sessions: pf_.sessionsRead ? r.sessions : null, levels, plans, at: isoOf(at) };
+  if (byRepo) byRepo.set(repo, { key, value });
   return value;
 }
-const READ_AGAIN_MS = 10_000;
 
 // The waiting entries of each project's last good read, per desk: a read that fails keeps them, as last read (AC16:
 // "a failed read never empties the waiting list"), and a project the page could not draw keeps them too.
@@ -219,33 +236,32 @@ export function deskWorld(built, desk, nowMs) {
     const tree = snap.tree instanceof Map ? snap.tree : new Map();
     const records = snap.records instanceof Map ? snap.records : new Map();
     const pr = desk && typeof desk.pageReads === 'function' ? desk.pageReads(b.project.name) : null;
-    const pf_ = pageForm(repo, pr, snap);
-    const history = withOldestMain(snap.history instanceof Map ? snap.history : new Map(), pf_ && pf_.form);
+    const history = withOldestMain(snap.history instanceof Map ? snap.history : new Map(), pr);
     const paths = [...tree.keys()];
     const statusOf = (path) => { const r = records.get(path); return r && r.ok ? r.fields : null; };
     const decisionOf = (path) => { const r = records.get(path); return r && typeof r.verdict === 'string' ? r.verdict : null; };
-    const failing = Boolean(st.failure);
+    // S-025 AC9, AC11: a project whose reads fail is "Can't read" only once the device holds a read of it (this opening's,
+    // or one kept from an earlier open, with its time); one never read is still being read
+    const keptAt = pr && Number.isFinite(pr.keptAt) ? pr.keptAt : null;
+    const failing = Boolean(st.failure) && (st.lastSuccessAt != null || keptAt != null);
     const cantShow = Boolean(b.error) || !b.model;
     projects.push({ project: repo, url: `https://github.com/${repo}`,
-      read: { ok: isoOf(st.lastSuccessAt), failed: failing ? isoOf(st.failure.since) : null, failing },
+      read: { ok: isoOf(st.lastSuccessAt), failed: failing ? isoOf(st.failure.since) : null, failing, tried: st.lastSuccessAt != null || Boolean(st.failure) },
       cantShow: cantShow && (st.lastSuccessAt != null || failing),
       events: [], newest: Number.isFinite(Date.parse(snap.headAt)) ? Date.parse(snap.headAt) : null,
-      phase: b.project.model === 'v3' && !cantShow ? phaseOf(paths, statusOf, decisionOf) : null });
-    // round 3: the parts of the page still unread (Reviewer B3, Design B1, B2): the plans and spec headers, the record
-    // files, the branches. Each leaves the page "Checking <project>…" for it, never "No phases" or "None…".
-    const unread = { plan: !pr || pr.planUnread == null || pr.planUnread > 0, records: !pr || pr.filesUnread == null || pr.filesUnread > 0,
-      branches: !pf_ || pf_.branchesUnread };
-    pages[repo] = { events: null, levels: [], files: (pr && pr.files) || {}, sessions: null, unread,
-      runsActive: pr && Array.isArray(pr.active) ? pr.active : null, runsFailed: Boolean(pr && pr.activeFailed),
-      more: Boolean(pf_ && pr.more) };
-    if (pf_) {
-      try {
-        const r = readPage(desk, repo, pf_, pr, nowMs, unread.plan || unread.records || unread.branches);
-        Object.assign(pages[repo], { events: r.events, levels: r.levels, sessions: pf_.sessionsRead ? r.sessions : null });
-      } catch (err) {
-        // the page stays being read for its events; the error is said, never swallowed
-        if (typeof console !== 'undefined') console.error('timeline: a project page\'s events', err);
-      }
+      phase: b.model && b.project.model === 'v3' && !cantShow ? phaseOf(paths, statusOf, decisionOf) : null });
+    if (failing && st.lastSuccessAt == null && keptAt != null) projects[projects.length - 1].keptAt = isoOf(keptAt);
+    // S-025 AC6: every part of the page's read is unread until the read is whole (a kept list drawn meanwhile)
+    const whole = Boolean(pr && pr.done);
+    const unread = { plan: !whole, records: !whole, branches: !whole };
+    pages[repo] = { events: null, levels: [], files: {}, sessions: null, unread,
+      runsActive: pr && Array.isArray(pr.active) ? pr.active : null, runsFailed: Boolean(pr && pr.activeFailed), more: false };
+    try {
+      const r = readPage(desk, repo, pr, snap, nowMs);
+      if (r) Object.assign(pages[repo], { events: r.events, levels: r.levels, sessions: r.sessions, files: r.plans, listAt: r.at });
+    } catch (err) {
+      // the page stays being read for its events; the error is said, never swallowed
+      if (typeof console !== 'undefined') console.error('timeline: a project page\'s events', err);
     }
     if (st.lastSuccessAt == null && !failing) continue;
     if (failing || cantShow) {
@@ -302,7 +318,7 @@ export function pageOf(pl, world, home, view) {
   const hp = home.projects.find((p) => p.project === pl.project) || {};
   const pg = (world && world.pages && world.pages[pl.project]) || { events: null, runsActive: null };
   return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, levels: pg.levels, files: pg.files, sessions: pg.sessions,
-    runsActive: pg.runsActive, runsFailed: pg.runsFailed === true, more: pg.more === true, unreadParts: pg.unread || null, read: { ok: hp.ok ?? null, failed: hp.failed ?? null, failing: hp.state === 'cant' },
+    runsActive: pg.runsActive, runsFailed: pg.runsFailed === true, more: pg.more === true, unreadParts: pg.unread || null, read: { ok: hp.ok ?? null, failed: hp.failed ?? null, failing: hp.state === 'cant' }, listAt: pg.listAt || null,
     unfinished: hp.state === 'checking', cantShow: hp.state === 'error', keptAt: hp.keptAt,
     waiting: home.rows.filter((e) => e.project === pl.project), status: home.status,
     projects: home.projects.map((p) => ({ project: p.project, name: p.name, count: p.waiting.length })),
@@ -488,7 +504,10 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       const notFound = said.address === r.address ? said.line : null;
       ensureStyles();
       const home = homeModel(world && world.home ? world.home : { now: null, projects: [], waiting: [] });
-      ready = home.projects.length > 0 && home.checking.length === 0;
+      // every project's read has finished once, read or refused (S-025 AC9 keeps a never-read project "Checking" while its
+      // reads fail, so the screen is as tall as it gets once each read has answered)
+      const wp = world && world.home && Array.isArray(world.home.projects) ? world.home.projects : [];
+      ready = home.projects.length > 0 && (home.checking.length === 0 || (wp.length > 0 && wp.every((p) => p && p.read && (p.read.ok || p.read.tried))));
       lastWorld = world;
       const desk = { banners: bannerNodes(home.status), badge: badgeOf(home) };
       const page = r.place.screen === 'project' ? pageOf(r.place, world, home, pageView(r.place.project)) : null;

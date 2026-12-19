@@ -104,12 +104,18 @@ export const BRANCHES_QUERY = `query($owner: String!, $name: String!, $after: St
 }`;
 
 /** A commit (REST's list form) cut to what J1's reader uses: its sha, parents, message, author's name and times. */
+// Hosts (by their tree URL stem) whose trees read answered a tree sha 404 and is read by commit sha instead.
+const TREE_BY_COMMIT = new Set();
+const AGENT_EMAIL = /^[a-z0-9-]+@agents\.invalid$/i;
 export function keptCommit(c) {
   if (!c || typeof c !== 'object' || typeof c.sha !== 'string') return null;
   const k = c.commit && typeof c.commit === 'object' ? c.commit : {};
   const str = (v) => (typeof v === 'string' ? v : null);
   return { sha: c.sha, parents: Array.isArray(c.parents) ? c.parents.filter((x) => x && typeof x.sha === 'string').map((x) => ({ sha: x.sha })) : [],
-    commit: { message: str(k.message) || '', author: { name: str(k.author && k.author.name), date: str(k.author && k.author.date) },
+    commit: { message: str(k.message) || '', author: { name: str(k.author && k.author.name), date: str(k.author && k.author.date),
+      // S-025 AC1: an agent's own address (`<id>@agents.invalid`, AGENTS.md §1) tells the Orchestrator's commits; no other
+      // address is sent on
+      ...(AGENT_EMAIL.test(str(k.author && k.author.email) || '') ? { email: k.author.email } : {}) },
       committer: { date: str(k.committer && k.committer.date) } } };
 }
 
@@ -156,6 +162,10 @@ export function urlsFor(project) {
     deploymentStatuses: (id) => `${base}/deployments/${id}/statuses?per_page=100`,
     // S-020 piece 10: the main line's commits at a head, and J15's runs at work by status.
     mainCommits: (sha) => `${base}/commits?sha=${sha}&per_page=${MAIN_PAGE}`,
+    // S-025: a path's history at a sha (the sha and page added), the ledger at a commit, a compare's pages.
+    pathCommits: (path) => `${base}/commits?path=${encodeURIComponent(path)}`,
+    contents: (path) => `${base}/contents/${path.split('/').map(encodeURIComponent).join('/')}`,
+    compareAll: (b, h) => `${base}/compare/${b}...${h}`,
     activeRuns: (status) => `${base}/actions/runs?status=${status}&per_page=100`,
   };
 }
@@ -206,8 +216,10 @@ export function failureOf(res, nowMs) {
   return { reason: 'github', retryAfter: null };
 }
 
+// S-025 (J2): each request says whose read it is, the page's or the desk's own (`s025For`, an init field fetch itself
+// ignores), so that the desk can price the page's part apart and a test's GitHub can tell the two.
 function makeGetter(token, fetchImpl, counter) {
-  return async (url, { etag = null, accept = JSON_ACCEPT, redirect = null } = {}) => {
+  return async (url, { etag = null, accept = JSON_ACCEPT, redirect = null, forWhom = 'desk' } = {}) => {
     counter.n++;
     const headers = {
       Authorization: `Bearer ${token}`,
@@ -217,7 +229,7 @@ function makeGetter(token, fetchImpl, counter) {
     };
     if (etag) headers['If-None-Match'] = etag;
     try {
-      const res = await fetchImpl(url, redirect ? { method: 'GET', headers, redirect } : { method: 'GET', headers });
+      const res = await fetchImpl(url, redirect ? { method: 'GET', headers, redirect, s025For: forWhom } : { method: 'GET', headers, s025For: forWhom });
       // J1: redirect hops count too (F-cf-workers-02); a followed redirect is at least one more.
       if (res && res.redirected) counter.n++;
       return res;
@@ -229,12 +241,12 @@ function makeGetter(token, fetchImpl, counter) {
 
 /** The one POST the function makes (J12): the fixed query to GitHub's GraphQL endpoint, with the read token. */
 function makePoster(token, fetchImpl, counter) {
-  return async (url, body) => {
+  return async (url, body, forWhom = 'desk') => {
     counter.n++;
     try {
       return await fetchImpl(url, { method: 'POST', headers: {
         Authorization: `Bearer ${token}`, Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': 'service-desk',
-      }, body: JSON.stringify(body) });
+      }, body: JSON.stringify(body), s025For: forWhom });
     } catch {
       return null;
     }
@@ -386,9 +398,15 @@ export async function pollProject(req, deps) {
     }
     const cl = lists.length ? { tooMany: lists.some((x) => x.tooMany), all304: lists.every((x) => x.all304) } : null;
 
-    // 4. The tree, only when the head moved (or the page sent none).
+    // 4. The tree, only when the head moved (or the page sent none), by its tree sha (J1). A host that answers a tree sha
+    // 404 but takes the head commit's sha (GitHub's trees read takes either) is read by the commit from then on.
     if (!branch304 && headSha !== req.head) {
-      const tres = await get(u.tree(treeSha));
+      const byCommit = TREE_BY_COMMIT.has(u.tree(''));
+      let tres = await get(u.tree(byCommit ? headSha : treeSha));
+      if (!byCommit && tres && tres.status === 404) {
+        TREE_BY_COMMIT.add(u.tree(''));
+        tres = await get(u.tree(headSha));
+      }
       if (!tres || !tres.ok) throw failFrom(tres, nowMs);
       out.tree = await tres.text();
     }
@@ -428,7 +446,7 @@ async function readActive(get, u, part, counter) {
   const out = { runs: {}, etags: {} };
   await pool(ACTIVE_STATUSES.map((status) => async () => {
     const etag = part.etags[status] || null;
-    const res = await get(u.activeRuns(status), { etag, redirect: 'manual' });
+    const res = await get(u.activeRuns(status), { etag, redirect: 'manual', forWhom: 'page' });
     if (res && res.status === 304) { out.runs[status] = null; out.etags[status] = res.headers.get('ETag') || etag; return; }
     if (!res || res.status !== 200) { out.runs[status] = false; out.etags[status] = null; return; }
     try {
@@ -804,6 +822,67 @@ async function pool(tasks, limit) {
   await Promise.all(workers);
 }
 
+const LEDGER_PATH = 'docs/LEDGER.md';
+/** A commit's files as a compare lists them, cut to what the page's record set needs. */
+const keptFile = (f) => (f && typeof f.filename === 'string' ? { filename: f.filename, status: typeof f.status === 'string' ? f.status : null,
+  sha: typeof f.sha === 'string' ? f.sha : null, ...(typeof f.previous_filename === 'string' ? { previous_filename: f.previous_filename } : {}) } : null);
+
+/**
+ * S-025: one item of the page's part (api.js pageItemOf), one GitHub request, marked the page's: the answer cut to
+ * what the page keeps. { ok: false, status } when GitHub did not answer it (a 404 among them: a commit it no longer has).
+ */
+async function pageItem(it, { get, post, u, project, optionalFail }) {
+  const failed = (res) => { optionalFail(res); return { ok: false, status: res ? res.status : null }; };
+  const json = async (res) => { try { return JSON.parse(await res.text()); } catch { return undefined; } };
+  const lastOf = (res, n) => Math.max(n, linkPage(res.headers.get('Link'), 'last') || n);
+  const opt = { forWhom: 'page' };
+  if (it.k === 'branches') {
+    const [owner, name] = String(project.repo).split('/');
+    const res = await post(GRAPHQL_URL, { query: BRANCHES_QUERY, variables: { owner, name, after: it.after } }, 'page');
+    if (!res || !res.ok) return failed(res);
+    const v = await json(res);
+    const refs = v && v.data && v.data.repository && v.data.repository.refs;
+    if (!refs || !Array.isArray(refs.nodes)) return { ok: false, status: res.status };
+    return { ok: true, next: refs.pageInfo && refs.pageInfo.hasNextPage ? refs.pageInfo.endCursor : null,
+      list: refs.nodes.filter((b) => b && typeof b.name === 'string').map((b) => {
+        const t = b.target && typeof b.target.oid === 'string' ? b.target : null;
+        return { name: b.name, commit: t ? { sha: t.oid, parents: ((t.parents && t.parents.nodes) || []).filter((x) => x && x.oid).map((x) => ({ sha: x.oid })),
+          commit: { message: typeof t.message === 'string' ? t.message : '', author: { name: (t.author && t.author.name) || null, date: (t.author && t.author.date) || null },
+            committer: { date: t.committedDate || null } } } : null };
+      }) };
+  }
+  if (it.k === 'blob' || it.k === 'ledgerAt') {
+    const url = it.k === 'blob' ? u.blob(it.sha) : `${u.contents(LEDGER_PATH)}?ref=${it.ref}`;
+    const res = await get(url, { ...opt, accept: RAW_ACCEPT });
+    if (!res || !res.ok) return failed(res);
+    const text = await blobText(res);
+    return typeof text === 'string' ? { ok: true, text } : { ok: false, status: res.status };
+  }
+  if (it.k === 'tree') {
+    const res = await get(u.tree(it.sha), opt);
+    if (!res || !res.ok) return failed(res);
+    const v = await json(res);
+    if (!v || !Array.isArray(v.tree)) return { ok: false, status: res.status };
+    return { ok: true, truncated: v.truncated === true, blobs: v.tree.filter((e) => e && e.type === 'blob' && typeof e.path === 'string' && typeof e.sha === 'string').map((e) => [e.path, e.sha]) };
+  }
+  const url = it.k === 'list' ? pageUrl(u.mainCommits(it.sha), it.page)
+    : it.k === 'history' ? pageUrl(`${u.pathCommits(it.path)}&sha=${it.sha}&per_page=100`, it.page)
+      : pageUrl(`${u.compareAll(it.base, it.head)}?per_page=100`, it.page);
+  const res = await get(url, opt);
+  if (!res || !res.ok) return failed(res);
+  const v = await json(res);
+  if (it.k === 'list') return Array.isArray(v) ? { ok: true, last: lastOf(res, it.page), commits: v.map(keptCommit).filter(Boolean) } : { ok: false, status: res.status };
+  if (it.k === 'history') {
+    if (!Array.isArray(v)) return { ok: false, status: res.status };
+    // the oldest commit the page holds (its last), the adding commit when the page is the last; the ledger's whole page
+    return { ok: true, last: lastOf(res, it.page), oldest: v.length ? keptCommit(v[v.length - 1]) : null,
+      ...(it.path === LEDGER_PATH ? { shas: v.map((c) => c && c.sha).filter((x) => typeof x === 'string') } : {}) };
+  }
+  if (!v || typeof v !== 'object' || !Array.isArray(v.commits)) return { ok: false, status: res.status };
+  return { ok: true, status: typeof v.status === 'string' ? v.status : null, last: lastOf(res, it.page), commits: v.commits.map(keptCommit).filter(Boolean),
+    files: Array.isArray(v.files) ? v.files.map(keptFile).filter(Boolean) : [] };
+}
+
 /**
  * The blob call (J1, J6). req: { project, blobs: [sha], history: [path], compare: [{ base, head }],
  * pulls?: { after } } (already validated).
@@ -923,52 +1002,14 @@ export async function readBlobs(req, deps) {
       });
     }
   }
-  // S-020 piece 10: the main line's commits at a head, one page each (1 of the budget), cut to keptCommit's fields;
-  // and the branches, the fixed GraphQL query's pages, one cursor each (1 of the budget). A failed read is a null
-  // answer (the page stays "Checking" for it and asks again); only a rate limit or a 401 stops the call.
-  if (req.mainLine) {
-    out.mainLine = { sha: req.mainLine.sha, pages: {} };
-    for (const n of req.mainLine.pages) {
-      out.mainLine.pages[n] = null;
-      tasks.push(async () => {
-        if (failure) return;
-        const res = await get(pageUrl(u.mainCommits(req.mainLine.sha), n));
-        if (!res || !res.ok) return optionalFail(res);
-        try {
-          const v = JSON.parse(await res.text());
-          if (Array.isArray(v)) out.mainLine.pages[n] = v.map(keptCommit).filter(Boolean);
-        } catch {
-          // not JSON: a null answer
-        }
-      });
-    }
-  }
-  if (req.branches) {
-    out.branches = {};
-    for (const after of req.branches) {
-      const key = after == null ? '' : after;
-      out.branches[key] = null;
-      tasks.push(async () => {
-        if (failure) return;
-        const [owner, name] = String(project.repo).split('/');
-        const res = await post(GRAPHQL_URL, { query: BRANCHES_QUERY, variables: { owner, name, after } });
-        if (!res || !res.ok) return optionalFail(res);
-        try {
-          const v = JSON.parse(await res.text());
-          const refs = v && v.data && v.data.repository && v.data.repository.refs;
-          if (!refs || !Array.isArray(refs.nodes)) return;
-          out.branches[key] = { next: refs.pageInfo && refs.pageInfo.hasNextPage ? refs.pageInfo.endCursor : null,
-            list: refs.nodes.filter((b) => b && typeof b.name === 'string').map((b) => {
-              const t = b.target && typeof b.target.oid === 'string' ? b.target : null;
-              return { name: b.name, commit: t ? { sha: t.oid, parents: ((t.parents && t.parents.nodes) || []).filter((x) => x && x.oid).map((x) => ({ sha: x.oid })),
-                commit: { message: typeof t.message === 'string' ? t.message : '', author: { name: (t.author && t.author.name) || null, date: (t.author && t.author.date) || null },
-                  committer: { date: t.committedDate || null } } } : null };
-            }) };
-        } catch {
-          // not JSON: a null answer
-        }
-      });
-    }
+  // S-025 (AC1 to AC4, J2): the page's part, one request an item, each the page's own read. An item that fails is
+  // answered { ok: false, status } and asked again by the page; only a rate limit or a 401 stops the call.
+  if (Array.isArray(req.page)) {
+    out.page = req.page.map(() => null);
+    req.page.forEach((it, i) => tasks.push(async () => {
+      if (failure) return;
+      out.page[i] = await pageItem(it, { get, post, u, project, optionalFail });
+    }));
   }
   // J24: each pull request's commits, raw pages (the page takes the fields it reads), the next page only
   // while GitHub says there is one, at most 3. A failed read is a null answer (that pull request's

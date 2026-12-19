@@ -386,14 +386,21 @@ test('Design 1: a read that fails keeps its project\'s waiting steps as last rea
   assert.match(textOf(drawHome(m)), /As last read, at 11:20 am: the desk can’t read Service-Desk now/);
 });
 
-test('Reviewer 5 / Design 2: "Can\'t read since" is when the reads began to fail (the scheduler\'s failure.since), not the moment drawn', () => {
-  // another project read in this opening, so the device holds a successful read and AC16's line applies (S-023 AC14a)
+test('Reviewer 5 / Design 2, as S-025 AC9 and AC11 settle it: "Can\'t read since" is the device\'s read of the project, never the moment drawn; a project never read stays being read', () => {
+  // another project read in this opening; Service-Desk itself never was, so it keeps its being-read state (S-025 AC9)
   const desk = deskOf({ 'Service-Desk': { lastSuccessAt: null, failure: { reason: 'network', since: NOWMS - 12 * 60000 } },
     'Model-Lab': { lastSuccessAt: NOWMS - 60000, failure: null } });
   const built = [{ project: project('Service-Desk'), model: { flagged: [] }, snap: snapOf() }, { project: project('Model-Lab'), model: { flagged: [] }, snap: snapOf() }];
   for (const later of [0, 4 * 60000]) {
     const t = textOf(drawHome(homeModel(deskWorld(built, desk, NOWMS + later).home)));
-    assert.match(t, /Can’t read since 11:13 am/, `at +${later / 60000} min`);
+    assert.match(t, /Checking Service-Desk…/, `at +${later / 60000} min`);
+    assert.doesNotMatch(t, /Can’t read since/, `at +${later / 60000} min`);
+  }
+  // read once at 11:20 am, failing since 11:13 am's later reads: the block names the read the device holds (AC11)
+  const read = deskOf({ 'Service-Desk': { lastSuccessAt: NOWMS - 20 * 60000, failure: { reason: 'network', since: NOWMS - 12 * 60000 } } });
+  for (const later of [0, 4 * 60000]) {
+    const t = textOf(drawHome(homeModel(deskWorld(built.slice(0, 1), read, NOWMS + later).home)));
+    assert.match(t, /Can’t read since 11:05 am/, `at +${later / 60000} min`);
   }
 });
 
@@ -408,7 +415,8 @@ test('S-023 AC14a: a first open whose reads have all failed for more than 4 minu
   const early = deskOf({ 'Service-Desk': { lastSuccessAt: null, failure: { reason: 'network', since: NOWMS - 3 * 60000 } } }, { openedAt: NOWMS - 4 * 60000 });
   const t4 = textOf(drawHome(homeModel(deskWorld(built, early, NOWMS).home)));
   assert.doesNotMatch(t4, /Late:/);
-  assert.match(t4, /Can’t read since/);
+  assert.match(t4, /Checking Service-Desk…/, 'S-025 AC9: before 4 minutes too, a project never read is being read');
+  assert.doesNotMatch(t4, /Can’t read since/);
 });
 
 test('Reviewer 7: with no project read in this opening, the Late banner shows once the desk has been open more than 4 minutes', () => {

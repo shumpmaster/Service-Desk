@@ -283,6 +283,9 @@ function readProject(p, options) {
   }
 
   // ---- branches: the refs the read got, and the heads that pull requests name
+  // S-025 AC2: an open branch is drawn at its head commit's time and title (J1's "the record's own subject": a branch's
+  // is its head commit's); its name stays in its id and source
+  const headline = (c) => { const msg = c && c.commit && typeof c.commit.message === 'string' ? c.commit.message.split('\n')[0].trim() : ''; return msg || null; };
   const branchNames = new Set();
   for (const b of list(p.branches)) {
     if (!b || !b.name) continue;
@@ -298,12 +301,13 @@ function readProject(p, options) {
     const st = pr ? (pr.merged_at ? 'done' : 'other') : 'unknown'; // open, draft or closed unmerged: GitHub's own word, as its pull request shows (AC5)
     out.push(make({
       kind: 'branch', sourceId: b.name, source: `${base}/tree/${b.name}`,
-      title: b.name, state: st, word: stateWord(st, st === 'other' ? first(pr && pr.state, NR) : undefined),
+      title: headline(b.commit) || b.name, state: st, word: stateWord(st, st === 'other' ? first(pr && pr.state, NR) : undefined),
       who: role || NR, writer: role ? writerOfRole(role) : 'GitHub',
       reconstructed: Boolean(role), supported_by: role ? (support.length ? support : [`${base}/tree/${b.name}`]) : [],
       recorded_at: first(b.commit && b.commit.commit && b.commit.commit.committer && b.commit.commit.committer.date),
       session: lastAgent ? sessionOf(lastAgent.tr['Agent-Session']) : NR,
-      links: pr ? [pullUrl(pr.number)] : [],
+      // S-025 AC2: the head commit it is drawn at, beside its pull request
+      links: [...(pr ? [pullUrl(pr.number)] : []), ...(headline(b.commit) && typeof b.commit.sha === 'string' ? [commitUrl(b.commit.sha)] : [])],
     }));
   }
   for (const pr of pulls) {

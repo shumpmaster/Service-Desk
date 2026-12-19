@@ -49,9 +49,10 @@ test('B3: with the plans or spec headers unread, the pill, its menu and the list
   for (const w of ['No phases', 'None is on record']) assert.ok(!t.includes(w), w);
   const pill = pageNode(m).children[0].children[1];
   assert.match(textOf(pill), /^Checking/, 'the phase pill says Checking');
-  assert.ok(textOf(pill).includes('Checking Desk…'), 'its menu says Checking <project>…');
+  // S-025 AC6: "Checking <project>…" shows once on the screen, ProjectStates' line under the pills; the menu says Checking
+  assert.ok(textOf(pill).replace(/^Checking/, '').includes('Checking') && !textOf(pill).includes('Checking Desk…'), 'its menu says Checking');
+  assert.equal((textOf(pageNode(m)).match(/Checking Desk…/g) || []).length, 1, 'the page says Checking <project>… once');
   assert.ok(textOf(pageNode(m)).includes('Checking Desk…'));
-  assert.ok(JSON.stringify(pageNode(m)).includes('"data-k":"tl-list-checking"'), 'the list says it where its rows begin');
 });
 
 test('B3: with record files unread, the phases read so far are listed, and the pill, its menu and the list still say Checking', () => {
@@ -60,8 +61,7 @@ test('B3: with record files unread, the phases read so far are listed, and the p
   const pill = pageNode(m).children[0].children[1];
   assert.match(textOf(pill), /^Checking/);
   assert.ok(textOf(pill).includes('Build'), 'the menu lists the phase read');
-  assert.ok(textOf(pill).includes('Checking Desk…'), 'and says the rest is being read');
-  assert.ok(JSON.stringify(pageNode(m)).includes('"data-k":"tl-list-checking"'));
+  assert.ok(textOf(pill).replace(/^Checking/, '').includes('Checking') && !textOf(pill).includes('Checking Desk…'), 'and says the rest is being read (S-025 AC6: in its own word)');
   // branches the read cannot place are an unread part too
   assert.ok(!pageModel(base(events, { unreadParts: { branches: true } })).parts.events);
 });
@@ -121,16 +121,22 @@ function pageDesk({ files, mainList, branches = [], activeFor = () => null }) {
         checks: [], checkUrls: [], checkNext: [], checksState: 'ok', tree: body.head ? null : JSON.stringify({ sha: 'b'.repeat(40), truncated: false, tree }),
         ...(body.active ? { active: activeFor(bodies.filter((b) => b.body.active).length) } : {}) } };
     }
+    // S-025 J2: the page's part, one answer an item (each record file added by the list's oldest commit)
+    const last = Math.max(1, Math.ceil(mainList.length / 100));
+    const pageAnswer = (it) => (it.k === 'list' ? { ok: true, last, commits: mainList.slice((it.page - 1) * 100, it.page * 100) }
+      : it.k === 'branches' ? { ok: true, next: null, list: branches }
+        : it.k === 'tree' ? { ok: true, truncated: false, blobs: tree.map((e) => [e.path, e.sha]) }
+          : it.k === 'history' ? { ok: true, last: 1, oldest: mainList[mainList.length - 1] }
+            : it.k === 'blob' ? (text.has(it.sha) ? { ok: true, text: text.get(it.sha) } : { ok: false, status: 404 }) : { ok: false, status: 404 });
     return { ok: true, status: 200, json: { project: body.project, state: 'ok', history: {}, compare: {},
       blobs: Object.fromEntries((body.blobs || []).map((s) => [s, text.has(s) ? text.get(s) : null])),
-      ...(body.mainLine ? { mainLine: { sha: body.mainLine.sha, pages: Object.fromEntries(body.mainLine.pages.map((n) => [n, mainList.slice((n - 1) * 100, n * 100)])) } } : {}),
-      ...(body.branches ? { branches: { '': { next: null, list: branches } } } : {}) } };
+      ...(Array.isArray(body.page) ? { page: body.page.map(pageAnswer) } : {}) } };
   };
   const desk = createDesk({ config: { ...CONFIG, projects: [SD] }, call, clock, store: createStore(null), isVisible: () => true, onChange: () => {}, j11: true });
   return { desk, clock, bodies, SD, tree };
 }
 
-test('B3, S-020:553: the plans and specs are read first, every page file within the call\'s 25 and 6 blob calls a cycle, then the page is drawn from them', async () => {
+test('B3, S-020:553, S-025: the plans and specs are read first, every page read within the call\'s 25 and 6 blob calls a cycle, then the page is drawn from them whole', async () => {
   const files = { 'docs/projects/P-001.md': PLAN['docs/projects/P-001.md'], 'specs/S-001.md': '# Spec S-001 — A thing\n\nwork-type: feature   design_id: P-001   milestones: M2\n' };
   for (let k = 0; k < 230; k += 1) files[`reviews/${k + 1}/reviewer.md`] = `# Review ${k + 1}\n\nVerdict: PASS\n`;
   const mainList = [C(H, '2026-12-10T17:00:00Z', [sha(1)], 'Build it\n\nAgent-Session: session_X\nSpec: S-001'), C(sha(1), '2026-12-09T00:00:00Z', [])];
@@ -142,23 +148,26 @@ test('B3, S-020:553: the plans and specs are read first, every page file within 
   world().shown(SD.repo);
   await clock.runUntil(Date.parse(NOW) + 5000);
   const shaOf = (p) => tree.find((e) => e.path === p).sha;
-  const firstPage = bodies.find((b) => b.path === '/api/blobs' && (b.body.blobs || []).includes(shaOf('docs/projects/P-001.md')));
-  assert.ok(firstPage && firstPage.body.blobs.includes(shaOf('specs/S-001.md')), 'the plan and the spec ride the first call that reads page files');
+  const items = bodies.filter((b) => b.path === '/api/blobs' && Array.isArray(b.body.page)).flatMap((b) => b.body.page);
+  const fileItems = items.filter((it) => it.k === 'history' || it.k === 'blob');
+  const firstOf = (p) => fileItems.findIndex((it) => it.path === p || it.sha === shaOf(p));
+  assert.ok(firstOf('docs/projects/P-001.md') === 0 && firstOf('specs/S-001.md') >= 0, 'the plan is read first');
+  assert.ok(fileItems.slice(0, firstOf('specs/S-001.md')).every((it) => it.path === 'docs/projects/P-001.md' || it.sha === shaOf('docs/projects/P-001.md')), 'then the spec');
   let w = world();
-  assert.ok(w.pages[SD.repo].unread.records, 'the record files are not all read in the first cycle');
-  assert.ok(!w.pages[SD.repo].unread.plan, 'the plans and specs are');
+  assert.deepEqual(w.pages[SD.repo].unread, { plan: true, records: true, branches: true }, 'S-025 AC6: every part unread until the read is whole');
+  assert.equal(w.pages[SD.repo].events, null, 'and nothing drawn from it on a first open');
   // each call within 25; at most 6 blob calls between two polls
   for (const b of bodies.filter((x) => x.path === '/api/blobs')) {
-    const cost = new Set(b.body.blobs || []).size + 2 * (b.body.history || []).length + (b.body.mainLine ? b.body.mainLine.pages.length : 0) + (b.body.branches ? b.body.branches.length : 0);
+    const cost = new Set(b.body.blobs || []).size + 2 * (b.body.history || []).length + (b.body.page ? b.body.page.length : 0);
     assert.ok(cost <= 25, `a call costs ${cost}`);
   }
   const perCycle = [];
   for (const b of bodies) { if (b.path === '/api/poll') perCycle.push(0); else perCycle[perCycle.length - 1] += 1; }
   assert.ok(perCycle.every((k) => k <= 6), JSON.stringify(perCycle));
-  for (let k = 0; k < 4; k += 1) await clock.runUntil(clock.now() + 60_000);
+  for (let k = 0; k < 6; k += 1) await clock.runUntil(clock.now() + 60_000);
   w = world();
   assert.deepEqual(w.pages[SD.repo].unread, { plan: false, records: false, branches: false }, 'every page file read in later cycles');
-  assert.equal(Object.keys(w.pages[SD.repo].files).length, 232);
+  assert.equal(Object.keys(desk.pageReads(SD.name).form().files).length, 232);
   const m = pageModel({ now: NOW, project: SD.repo, events: w.pages[SD.repo].events, levels: w.pages[SD.repo].levels, files: w.pages[SD.repo].files,
     sessions: w.pages[SD.repo].sessions, runsActive: [], read: { ok: NOW, failed: null }, waiting: [], unreadParts: w.pages[SD.repo].unread });
   assert.ok(m.tree.some((r) => r.item === 'phase' && r.title === 'Build'), 'the plan draws its phase');
@@ -166,22 +175,24 @@ test('B3, S-020:553: the plans and specs are read first, every page file within 
   desk.stop();
 });
 
-test('7, S-020:553: the owner\'s "Earlier" reads within the cycle\'s cap of 6 blob calls; at the cap, the next cycle reads it', async () => {
-  const mainList = Array.from({ length: 1500 }, (_, k) => C(k === 0 ? H : sha(k), new Date(Date.parse('2026-12-10T17:00:00Z') - k * 60_000).toISOString(), [sha(k + 1)]));
+test('7, S-020:553 as S-025 AC5 settles it: the whole commit list is read in the cycles\' cap of 6 blob calls, with no "Earlier" read', async () => {
+  const mainList = Array.from({ length: 1500 }, (_, k) => C(k === 0 ? H : sha(k), new Date(Date.parse('2026-12-10T17:00:00Z') - k * 60_000).toISOString(), k === 1499 ? [] : [sha(k + 1)]));
   const { desk, clock, bodies, SD } = pageDesk({ files: { 'docs/projects/P-001.md': PLAN['docs/projects/P-001.md'] }, mainList });
   desk.start();
   await clock.runUntil(Date.parse(NOW) + 1000);
   desk.wantPage(SD.name);
   await clock.runUntil(Date.parse(NOW) + 5000);
-  const since = () => { const i = bodies.map((b) => b.path).lastIndexOf('/api/poll'); return bodies.slice(i + 1).filter((b) => b.path === '/api/blobs').length; };
-  let k = 0;
-  while (since() < 6 && k < 10) { await desk.wantEarlier(SD.name); k += 1; }
-  assert.equal(since(), 6, 'six blob calls in this cycle');
   const before = bodies.length;
-  assert.equal(await desk.wantEarlier(SD.name), false, 'a seventh is not made');
+  assert.equal(await desk.wantEarlier(SD.name), false, 'no "Earlier" read: the list is read whole');
   assert.equal(bodies.length, before);
-  await clock.runUntil(clock.now() + 60_000);
-  assert.ok(bodies.slice(before).some((b) => b.body.mainLine), 'the next cycle reads the page asked for');
+  for (let k = 0; k < 4; k += 1) await clock.runUntil(clock.now() + 60_000);
+  const pages = bodies.filter((b) => Array.isArray(b.body.page)).flatMap((b) => b.body.page).filter((it) => it.k === 'list').map((it) => it.page);
+  assert.deepEqual([...new Set(pages)].sort((x, y) => x - y), Array.from({ length: 15 }, (_, k) => k + 1));
+  assert.equal(pages.length, 15, 'no page read twice');
+  const perCycle = [];
+  for (const b of bodies) { if (b.path === '/api/poll') perCycle.push(0); else perCycle[perCycle.length - 1] += 1; }
+  assert.ok(perCycle.every((k) => k <= 6), JSON.stringify(perCycle));
+  assert.equal(desk.pageReads(SD.name).commits.size, 1500);
   desk.stop();
 });
 
@@ -210,27 +221,30 @@ test('9, J15: a failed runs-at-work read makes the pipeline unknown; a read over
 });
 
 // ---------- Design B2: branches ----------
-test('Design B2: a branch is open only when its head is off the main line read and no main-line commit\'s parent; an unplaced head is unread', async () => {
-  const { openBranches, pageForm } = await import('../../src/public/timeline.js');
+test('Design B2, S-025 AC2: a branch is open only when its head is not a commit main holds; the list and the branches are read whole first', async () => {
+  const { createPageReader } = await import('../../src/lib/scheduler.js');
+  const { pageForm } = await import('../../src/public/timeline.js');
   const merged = 'e'.repeat(40);
-  const mainList = [C(H, '2026-12-10T17:00:00Z', [sha(1), merged]), C(sha(1), '2026-12-09T00:00:00Z', [sha(2)])];
+  const mainList = [C(H, '2026-12-10T17:00:00Z', [sha(1), merged]), C(merged, '2026-12-10T12:00:00Z', [sha(1)]), C(sha(1), '2026-12-09T00:00:00Z', [])];
   const b = (name, c) => ({ name, commit: c });
-  const pr = { head: H, mainLine: mainList, more: true, branches: { more: false, list: [
-    b('main', mainList[0]),
-    b('build/builder/merged', C(merged, '2026-12-10T12:00:00Z', [sha(1)])),
-    b('build/builder/open', C('f'.repeat(40), '2026-12-10T16:00:00Z', [H], 'Work on it\n\nAgent-Session: session_Y')),
-    b('build/builder/old', C('d'.repeat(40), '2026-11-01T00:00:00Z', [sha(9)])),
-  ] } };
-  const r = openBranches(pr);
-  assert.deepEqual(r.branches.map((x) => x.name), ['build/builder/open']);
-  assert.equal(r.unplaced, 1, 'older than the main line read, which reaches further back: not placed yet');
-  const form = pageForm(REPO, pr, {});
-  assert.equal(form.branchesUnread, true, 'an unplaced head is an unread part');
-  assert.equal(pageForm(REPO, { ...pr, more: false }, {}).branchesUnread, false, 'the whole line read: it is placed (open)');
-  const e = readTimeline({ now: NOW, projects: [form.form] }).events.find((x) => x.kind === 'branch' && x.title === 'build/builder/open');
+  const branches = [b('main', mainList[0]), b('build/builder/merged', mainList[1]),
+    b('build/builder/open', C('f'.repeat(40), '2026-12-10T16:00:00Z', [H], 'Work on it\n\nAgent-Session: session_Y'))];
+  const r = createPageReader({ classOf: pageFileClass, now: () => Date.parse(NOW) });
+  r.head(H);
+  const ctx = { cycle: 1, head: H, tree: new Map(), deskHistory: () => null, deskBlob: () => null };
+  const first = r.plan(25, ctx);
+  assert.deepEqual(first.map((it) => it.k), ['list', 'branches'], 'nothing of the records before the list and the branches are read');
+  r.apply(first, [{ ok: true, last: 1, commits: mainList }, { ok: true, next: null, list: branches }], 1);
+  r.plan(25, ctx); // the tree taken from the desk's read at the head: no record file, no ledger
+  assert.ok(r.done() && r.drawable());
+  const form = r.form(REPO);
+  assert.deepEqual(form.branches.map((x) => x.name), ['build/builder/open']);
+  const pf = pageForm(REPO, { drawable: true, form: () => form }, {});
+  const e = readTimeline({ now: NOW, projects: [pf.form] }).events.find((x) => x.kind === 'branch' && x.id.endsWith('/branch/build/builder/open'));
   assert.equal(e.recorded_at, '2026-12-10T16:00:00Z', 'its head\'s time, from the same query');
+  assert.equal(e.title, 'Work on it', 'and its head commit\'s title');
   assert.notEqual(e.recorded_at, NR);
-  assert.equal(pageForm(REPO, { ...pr, branches: null }, {}).branchesUnread, true, 'the branches unread');
+  assert.equal(pageForm(REPO, { drawable: false, form: () => form }, {}), null, 'no form while the page holds no whole read');
 });
 
 // ---------- Design B3: Earlier moves on every tap ----------

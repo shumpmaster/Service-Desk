@@ -7,7 +7,7 @@ import { checkAccess } from './access.js';
 import { pollProject, readBlobs, BLOB_BATCH, SHA_RE, HISTORY_PATH_RE, PULLS_COST, PULLS_CURSOR_RE, USAGE_COST, CLOSED_COST, MAX_FILES_PRS, PR_COST, MAX_PRS,
   COMMITS_COST, MAX_COMMITS_PRS,
   JOBS_MAX_HEADS, JOB_LISTS, OWNER_CHECK_MAX, COMMIT_TIME_COST, JOB_LOG_COST, MAX_COMMIT_TIMES, MAX_JOB_LOGS,
-  PORTFOLIO_TARGET, portfolioUrls, pollPortfolio, readPortfolioBlobs, MAX_MAIN_PAGES, BRANCH_PAGES, BRANCHES_CURSOR_RE, ACTIVE_STATUSES } from './github.js';
+  PORTFOLIO_TARGET, portfolioUrls, pollPortfolio, readPortfolioBlobs, BRANCHES_CURSOR_RE, ACTIVE_STATUSES } from './github.js';
 import { portfolioProblems } from './configcheck.js';
 import CONFIG from './config.js';
 import { usageEntry } from './usage.js';
@@ -157,6 +157,27 @@ export function validatePortfolio(body, config, kind) {
 
 const ISO_RE = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,9})?Z$/;
 
+// S-025: the page part's items (validateBlobs). A path is a repository path of plain parts, never `..`.
+const PAGE_PATH_RE = /^(?!.*(?:^|\/)\.\.?(?:\/|$))[A-Za-z0-9._@+-][A-Za-z0-9._@+\/-]{0,299}$/;
+const PAGE_LAST = 100_000;
+function pageItemOf(x) {
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return null;
+  const sha = (v) => typeof v === 'string' && SHA_RE.test(v);
+  const pg = (v) => Number.isInteger(v) && v >= 1 && v <= PAGE_LAST;
+  const keys = (...ks) => Object.keys(x).every((k) => k === 'k' || ks.includes(k));
+  switch (x.k) {
+    case 'list': return keys('sha', 'page') && sha(x.sha) && pg(x.page) ? { k: 'list', sha: x.sha, page: x.page } : null;
+    case 'branches': return keys('after') && (x.after == null || (typeof x.after === 'string' && BRANCHES_CURSOR_RE.test(x.after))) ? { k: 'branches', after: x.after == null ? null : x.after } : null;
+    case 'tree': return keys('sha') && sha(x.sha) ? { k: 'tree', sha: x.sha } : null;
+    case 'blob': return keys('sha') && sha(x.sha) ? { k: 'blob', sha: x.sha } : null;
+    case 'history': return keys('path', 'sha', 'page') && typeof x.path === 'string' && PAGE_PATH_RE.test(x.path) && sha(x.sha) && pg(x.page)
+      ? { k: 'history', path: x.path, sha: x.sha, page: x.page } : null;
+    case 'ledgerAt': return keys('ref') && sha(x.ref) ? { k: 'ledgerAt', ref: x.ref } : null;
+    case 'compare': return keys('base', 'head', 'page') && sha(x.base) && sha(x.head) && pg(x.page) ? { k: 'compare', base: x.base, head: x.head, page: x.page } : null;
+    default: return null;
+  }
+}
+
 function validateBlobs(body, config) {
   const project = projectByName(body.project, config);
   if (!project) return { error: 'unknown project' };
@@ -242,21 +263,14 @@ function validateBlobs(body, config) {
   const deploymentStatuses = body.deploymentStatuses == null ? null : ids(body.deploymentStatuses, /^[0-9]{1,20}$/);
   if ((body.deployments != null && !deployments) || (body.deploymentStatuses != null && !deploymentStatuses)) return { error: 'bad deployments' };
   if ((deployments && deployments.length > 8) || (deploymentStatuses && deploymentStatuses.length > 8)) return { error: 'too many deployments' };
-  // S-020 piece 10: the optional `mainLine` ({ sha, pages: [n] }, the main line's commits at a head, each page 1, at most
-  // 5 a call) and `branches` ([null | "<cursor>"], the branches query's pages, each 1, at most 3).
-  let mainLine = null;
-  if (body.mainLine != null) {
-    const m = body.mainLine;
-    if (!plain(m) || Object.keys(m).some((k) => k !== 'sha' && k !== 'pages') || typeof m.sha !== 'string' || !SHA_RE.test(m.sha)
-      || !Array.isArray(m.pages) || !m.pages.length || m.pages.some((n) => !Number.isInteger(n) || n < 1 || n > 1000)) return { error: 'bad mainLine' };
-    mainLine = { sha: m.sha, pages: [...new Set(m.pages)] };
-    if (mainLine.pages.length > MAX_MAIN_PAGES) return { error: 'too many mainLine pages' };
-  }
-  let branches = null;
-  if (body.branches != null) {
-    if (!Array.isArray(body.branches) || !body.branches.length || body.branches.some((x) => !(x === null || (typeof x === 'string' && BRANCHES_CURSOR_RE.test(x))))) return { error: 'bad branches' };
-    branches = [...new Set(body.branches)];
-    if (branches.length > BRANCH_PAGES) return { error: 'too many branches' };
+  // S-025 (AC1 to AC4, J2): the optional `page` part, the project's page's own reads, one GitHub request an item, each 1
+  // of the call's 25 (S-026 AC1, "A request's price"): a page of the commit list at a sha, a page of the branches query,
+  // a tree, a blob, a page of a path's history at a sha, the ledger at a commit, a page of a compare.
+  let page = null;
+  if (body.page != null) {
+    page = Array.isArray(body.page) ? body.page.map(pageItemOf) : null;
+    if (!page || page.some((x) => !x)) return { error: 'bad page' };
+    if (page.length > BLOB_BATCH) return { error: 'too many page reads' };
   }
   // J21 (2026-10-18, draft 4): the optional `usage` field, the account's Actions use, counting 5.
   if (body.usage != null && body.usage !== true) return { error: 'bad usage' };
@@ -265,14 +279,44 @@ function validateBlobs(body, config) {
     + (files ? files.length : 0) + (commits ? commits.length * COMMITS_COST : 0) + (closed ? CLOSED_COST : 0) + (prs ? prs.length * PR_COST : 0) + (usage ? USAGE_COST : 0)
     + (commitTime ? commitTime.length * COMMIT_TIME_COST : 0) + (jobLog ? jobLog.length * JOB_LOG_COST : 0)
     + (deployments ? deployments.length : 0) + (deploymentStatuses ? deploymentStatuses.length : 0)
-    + (mainLine ? mainLine.pages.length : 0) + (branches ? branches.length : 0);
+    + (page ? page.length : 0);
   if (budget > BLOB_BATCH) return { error: `budget ${budget} is over ${BLOB_BATCH}` };
   return { req: { project, blobs: [...new Set(blobs)], history: [...new Set(history)], compare: pairs, ...(pulls ? { pulls } : {}),
     ...(files ? { files } : {}), ...(commits ? { commits } : {}), ...(closed ? { closed } : {}), ...(prs ? { prs } : {}), ...(usage ? { usage: { config: usageEntry(config) ? usageEntry(config).cfg : null } } : {}),
     ...(commitTime ? { commitTime, commitTimeNull } : {}), ...(jobLog ? { jobLog, jobLogNull } : {}),
     ...(deployments ? { deployments } : {}), ...(deploymentStatuses ? { deploymentStatuses } : {}),
-    ...(mainLine ? { mainLine } : {}), ...(branches ? { branches } : {}),
+    ...(page ? { page } : {}),
     spare: BLOB_BATCH - budget } };
+}
+
+/**
+ * S-026 AC1 ("the remaining"): GitHub's `x-ratelimit-remaining` on the answers of one call, the `core` resource's (an
+ * answer counted against another resource, or one with no resource named and no remaining, does not move it), as
+ * { remaining (the lowest reported for the latest hour seen), reset (that hour's reset, epoch seconds) }; or
+ * { unreported: true } when GitHub answered and no answer carried the headers; null when nothing was answered.
+ */
+export function rateWatch(fetchImpl) {
+  let low = null; let reset = null; let answered = false;
+  const fetch = async (url, init) => {
+    const res = await fetchImpl(url, init);
+    try {
+      if (res && res.headers) {
+        answered = true;
+        const h = (k) => res.headers.get(k);
+        const rem = h('x-ratelimit-remaining');
+        const resource = h('x-ratelimit-resource');
+        if (rem != null && /^[0-9]+$/.test(rem.trim()) && (resource == null || resource === 'core')) {
+          const v = Number(rem.trim());
+          const rs = /^[0-9]+$/.test(String(h('x-ratelimit-reset') || '').trim()) ? Number(h('x-ratelimit-reset').trim()) : null;
+          if (low == null || (rs != null && reset != null && rs > reset + 60)) { low = v; reset = rs; } else if (rs == null || reset == null || rs >= reset - 60) low = Math.min(low, v);
+        }
+      }
+    } catch {
+      // headers that can't be read say nothing of the hour
+    }
+    return res;
+  };
+  return { fetch, summary: () => (low != null ? { remaining: low, reset } : answered ? { unreported: true } : null) };
 }
 
 /**
@@ -327,10 +371,14 @@ export async function handle(context, kind, deps = {}) {
       reason: 'token', retryAfter: null, cost: { github: 0, bytes: 0 } });
   }
   // GITHUB_BILLING_TOKEN (Setup N12) is read only for J21's usage read, never sent back or logged.
-  const ghDeps = { token, fetch: fetchImpl, now, billingToken: typeof env.GITHUB_BILLING_TOKEN === 'string' ? env.GITHUB_BILLING_TOKEN.trim() : '' };
+  const rate = rateWatch(fetchImpl);
+  const ghDeps = { token, fetch: rate.fetch, now, billingToken: typeof env.GITHUB_BILLING_TOKEN === 'string' ? env.GITHUB_BILLING_TOKEN.trim() : '' };
   const out = kind === 'poll' ? await pollProject(v.req, ghDeps) : await readBlobs(v.req, ghDeps);
   const github = out.githubRequests;
   delete out.githubRequests;
+  // S-026 AC1: what GitHub reported of the key's hour in this call, for the page to size its own reads by
+  const r = rate.summary();
+  out.rate = r || null; // null: no request reached GitHub in this call
   const bytes = new TextEncoder().encode(JSON.stringify(out)).length;
   out.cost = { github, bytes };
   return reply(200, out);

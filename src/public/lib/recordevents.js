@@ -20,7 +20,7 @@
 
 import {
   NR, ms, repoName, first, list, map, makeEvent, commitIndex, commitInfo, writtenBy, fileSource, itemOfPath,
-  specPiece, specMilestones, roleOf, OWNER, isOwnerName, rosterRole, writerOfRole, sessionOf,
+  specPiece, specMilestones, roleOf, OWNER, isOwnerName, rosterRole, writerOfRole, sessionOf, filesOf,
 } from './eventbase.js';
 import { stateWord } from './states.js';
 import { rounds } from './reviewrounds.js';
@@ -126,7 +126,7 @@ export function uptakeIndex(p, idx) {
   const entry = ledgerEntries(ledger).find((e) => /\bS-042\b/.test(e.text) && dayOf(e.fields.date));
   if (!entry) return null;
   const date = dayOf(entry.fields.date);
-  const touches = (c, f) => list(c.files).some((x) => x && x.filename === f);
+  const touches = (c, f) => filesOf(c).some((x) => x && x.filename === f);
   const i = idx.mainLine.findIndex((c) => touches(c, 'docs/LEDGER.md') && touches(c, 'governance/OPERATING_MODEL_VERSION')
     && (dayOf(commitInfo(c).committerDate) || '') >= date);
   return i >= 0 ? i : null;
@@ -310,7 +310,7 @@ function mainCommits(p, idx) {
   return [...cs].sort((a, b) => (ms(a.commit.committer.date) - ms(b.commit.committer.date)) || (a.sha < b.sha ? -1 : 1));
 }
 
-const touchesPath = (c, path, statuses) => list(c && c.files).some((f) => f && f.filename === path && (!statuses || statuses.includes(f.status)));
+const touchesPath = (c, path, statuses) => filesOf(c).some((f) => f && f.filename === path && (!statuses || statuses.includes(f.status)));
 
 /**
  * The main-line commit after which a spec's line 3 starts `status: frozen` (:120). A read holds each
@@ -465,7 +465,7 @@ function milestonesLine(text) {
  * never the ledger's latest change.
  */
 function ledgerAdder(idx, entry) {
-  const touching = idx.mainLine.filter((c) => list(c.files).some((x) => x && x.filename === 'docs/LEDGER.md'));
+  const touching = idx.mainLine.filter((c) => filesOf(c).some((x) => x && x.filename === 'docs/LEDGER.md'));
   const date = dayOf(entry.fields.date);
   if (!date) return null;
   const re = new RegExp(`(?<![A-Za-z0-9-])${entry.id}(?![0-9])`);
@@ -618,7 +618,7 @@ function verdictFileEvents(p, idx, files, paths, make, src, caseRuledOn, sofar) 
         kind: 'review', sourceId: path, source: src(path), title: firstHeading(text) || NR,
         outcome: verdictOutcome(p, text, v.line, added),
         state: st, word: stateWord(st),
-        who: owner ? OWNER : m[2], writer: owner ? NR : w.writer,
+        who: owner ? OWNER : m[2], writer: w.writer, // S-025 AC1: the writer is the adding commit's, the owner's verdict file's too
         occurred_at: owner ? first(w.occurred_at, added && commitInfo(added).authorDate) : NR, recorded_at: w.recorded_at,
         piece: piece || NR, reconstructed: Boolean(piece), supported_by: piece ? [`https://github.com/${p.project}/pull/${m[1]}`] : [],
         session: w.session,

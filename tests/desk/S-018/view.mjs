@@ -19,8 +19,12 @@
 // handover card and SessionList (AC51), the reader, and the Words sheet (AC53); `places` gives the words each named
 // place draws (d2-README, "AC55's places") as far as these screens draw them.
 //
-// Not built yet, so given in the contract's form with nothing drawn: Needs you, the bell and the last look, More (M7's
-// pieces 11, 13 and 14). Those fields are named in the result's
+// S-020's piece 13 adds the bell and the last look (AC50, J14; src/lib/tl-bell.js): the device's last look (`device.last_look`,
+// "unwritable" a store that refuses writes), the bell on home and a project's page, its sheet at `#/t/bell` with its entries'
+// places, NewMark's count and dots, ProjectLine's count and the welcome; the tap "mark as seen" writes the case's `now`.
+//
+// Not built yet, so given in the contract's form with nothing drawn: Needs you and More (M7's pieces 11 and 14). Those
+// fields are named in the result's
 // `not_built`, and each check that reads them fails on what they hold, never on the form. The core screens are not
 // drawn here either: of a core place the checks read only its address, surface, screen and project.
 
@@ -32,10 +36,24 @@ import { waitingRead } from '../../../src/lib/tl-waiting.js';
 import { pageModel, pageNode, drawnRows, pageWaiting, overlayOf, pagePlaces } from '../../../src/lib/tl-page.js';
 import { wordsNode, runRow } from '../../../src/lib/tl-sheets.js';
 import { PLACE_KEY, memoryStore, readKept, keptAt } from '../../../src/lib/tl-place.js';
+import { LOOK_KEY, readLook, markSeen, bellModel, homeBell, bellSheetNode, bellPlaces } from '../../../src/lib/tl-bell.js';
 import { parseRoute } from '../../../src/public/sandbox.js';
 
-const NOT_BUILT = ['waiting outside home and a project\'s page', 'codes outside a project\'s page', 'bell', 'places outside the sheets, SessionList and a page\'s At work',
-  'the words and controls of Needs you, the bell and More', 'the core screens\' words'];
+const NOT_BUILT = ['waiting outside home and a project\'s page', 'codes outside a project\'s page', 'places outside the sheets, SessionList, a page\'s At work and the bell\'s sheet',
+  'the words and controls of Needs you and More', 'the core screens\' words'];
+
+/** The device's storage for the last look (J14): what the case's `device.last_look` holds; "unwritable", one that refuses writes. */
+function lookStore(device) {
+  const v = device && device.last_look;
+  if (v === 'unwritable') return { usable: false, getJSON: (k, fb) => fb, setJSON: () => false };
+  return memoryStore(typeof v === 'string' ? { [LOOK_KEY]: v } : {});
+}
+
+/** The bell's model for a case (tl-bell.js): every connected project's events as read, against the device's last look. */
+function bellOf(c, read, world, look) {
+  const projects = world.projects.map((project) => ({ project, events: read.events.filter((e) => e.project === project) }));
+  return bellModel({ now: c.now, look: look.look, cantKeep: look.cantKeep === true, projects });
+}
 
 function readOf(c) {
   if (Array.isArray(c.events)) return { events: c.events, sessions: [], levels: [] };
@@ -75,7 +93,7 @@ function corePlace(address, c) {
  * kept on the device from an earlier open), its events, J4's list, the feed, and S-023's `opened_at` (the moment the
  * desk opened on this device, AC14a).
  */
-function homeOf(c, read) {
+function homeOf(c, read, bell = null) {
   // J4's list as the desk makes it; a project whose list could not be made is "Can't show this project", never quiet,
   // and one whose read does not yet hold a record a due time needs is still being read (S-023 AC3). Any other failure is
   // not caught: it fails the case rather than draw as nothing waiting.
@@ -91,7 +109,7 @@ function homeOf(c, read) {
     events: read.events.filter((e) => e.project === p.project),
     phase: phaseOfFiles(p.files),
   }));
-  return homeModel({ now: c.now, openedAt: typeof c.opened_at === 'string' ? c.opened_at : null, projects, waiting, feed: c.feed });
+  return homeModel({ now: c.now, openedAt: typeof c.opened_at === 'string' ? c.opened_at : null, projects, waiting, feed: c.feed, bell: bell ? homeBell(bell) : null });
 }
 
 /**
@@ -99,7 +117,7 @@ function homeOf(c, read) {
  * its files (its plans' milestones), the sessions, its read (`read_at`), the runs GitHub reported at work (`runs_active`),
  * J4's rows as home has them, and the owner's taps on the page (`view`: the folds opened, the pages loaded).
  */
-function pageOf(c, read, home, pl, view) {
+function pageOf(c, read, home, pl, view, bell = null) {
   const p = (c.projects || []).find((x) => x && typeof x.project === 'string' && repoName(x.project) === repoName(pl.project)) || {};
   const hp = home.projects.find((x) => repoName(x.project) === repoName(pl.project)) || {};
   return pageModel({ now: c.now, project: pl.project, events: read.events, levels: read.levels, files: p.files || {}, sessions: read.sessions,
@@ -107,7 +125,7 @@ function pageOf(c, read, home, pl, view) {
     unfinished: hp.state === 'checking', cantShow: hp.state === 'error', keptAt: hp.keptAt,
     runsActive: Array.isArray(p.runs_active) ? p.runs_active : [], waiting: home.rows.filter((e) => e.project === pl.project), status: home.status,
     projects: home.projects.map((x) => ({ project: x.project, name: x.name, count: x.waiting.length })), phase: phaseOfFiles(p.files),
-    view, event: pl.event, sheet: pl.sheet, reader: pl.reader, version: typeof p.main === 'string' ? p.main : null,
+    view, event: pl.event, sheet: pl.sheet, reader: pl.reader, version: typeof p.main === 'string' ? p.main : null, bell,
     runName: (id) => { const r = (Array.isArray(p.runs) ? p.runs : []).find((x) => x && String(x.id) === String(id)); return r && r.name ? r.name : null; },
     pullHead: (k) => { const x = (Array.isArray(p.pulls) ? p.pulls : []).find((y) => y && y.number === k); return x && x.head && x.head.ref ? x.head.ref : null; },
     // a pull request's checks: the runs the case's read holds on its head commit (tl-sheets.js pageExtras, as the desk)
@@ -119,12 +137,13 @@ function pageOf(c, read, home, pl, view) {
     } });
 }
 
-function timelinePlace(address, world, home, c, read, view) {
+function timelinePlace(address, world, home, c, read, view, bell) {
   const r = resolvePlace(address, world);
   const desk = { banners: bannerNodes(home.status), badge: badgeOf(home) };
-  const page = r.place.screen === 'project' ? pageOf(c, read, home, r.place, view) : null;
+  const page = r.place.screen === 'project' ? pageOf(c, read, home, r.place, view, bell) : null;
   const tree = shellTree({ place: r.place, notFound: r.notFoundParts, desk }, { home: (pl, banners) => homeNode(home, banners),
-    project: page ? (pl, banners) => pageNode(page, banners) : undefined, words: (pl, banners) => [banners, wordsNode({ closeHref: TL_HOME })] });
+    project: page ? (pl, banners) => pageNode(page, banners) : undefined, words: (pl, banners) => [banners, wordsNode({ closeHref: TL_HOME })],
+    bell: (pl, banners) => [banners, bellSheetNode(bell, { closeHref: TL_HOME })] });
   const ov = page ? overlayOf(page) : null;
   return { surface: 'timeline', address: r.address, screen: r.place.screen, project: r.place.project, sheet: r.place.sheet,
     reader: r.place.reader, not_found: r.notFound, centre: r.place.event, tree,
@@ -132,7 +151,7 @@ function timelinePlace(address, world, home, c, read, view) {
     rows: page ? drawnRows(page) : [], at_work: page ? page.atWork : null, codes: page ? codesOf(tree) : [],
     records: ov && ov.records ? ov.records.map((x) => ({ title: x.title, file: x.file, opens: x.opens })) : null,
     session_tag: ov && ov.kind === 'event' ? ov.tag : null, session: ov && ov.kind === 'event' ? ov.session : null,
-    places: page ? { ...pagePlaces(page), ...(ov ? ov.places : {}) } : {} };
+    places: page ? { ...pagePlaces(page), ...(ov ? ov.places : {}) } : r.place.screen === 'bell' ? bellPlaces(bell) : {} };
 }
 
 /** The strings a place draws as codes, in grey (PlainTitle): every element of the class `code`. */
@@ -161,15 +180,19 @@ export function viewOf(caseData) {
   let c = caseData;
   let read = readOf(c);
   let world = worldOf(c, read);
-  let home = homeOf(c, read);
   const device = c.device && typeof c.device === 'object' ? c.device : { last_look: null };
+  // J14: the last look on this device, and the bell read from it
+  const looks = lookStore(device);
+  let look = { ...readLook(looks), cantKeep: false };
+  let bell = bellOf(c, read, world, look);
+  let home = homeOf(c, read, bell);
   const store = memoryStore({ [PLACE_KEY]: { address: null, at: {}, typed: device.typed && typeof device.typed === 'object' ? device.typed : {} } });
   // the owner's taps on a project's page (AC11): the folds opened and the pages of earlier events loaded, kept as the
   // desk reads again; opening another place starts it afresh
   let pageView = { open: new Set(), pages: 1 };
   const open = (a) => {
     const address = a == null || isBareOpen(a) ? TL_HOME : String(a);
-    return isTimelineAddress(address) ? timelinePlace(address, world, home, c, read, pageView) : corePlace(address, c);
+    return isTimelineAddress(address) ? timelinePlace(address, world, home, c, read, pageView, bell) : corePlace(address, c);
   };
   let at = open(c.address);
   const unbuiltTaps = [];
@@ -191,7 +214,15 @@ export function viewOf(caseData) {
       c = { ...c, projects: nextReads.length ? nextReads.shift() : c.projects };
       read = readOf(c);
       world = worldOf(c, read);
-      home = homeOf(c, read);
+      bell = bellOf(c, read, world, look);
+      home = homeOf(c, read, bell);
+      at = open(at.address);
+    } else if (t === 'mark as seen') {
+      // Mark as seen (J14): the moment pressed, the case's `now`, written to the device; a store that refuses it keeps none
+      const r = markSeen(looks, c.now);
+      look = { look: r.look, writable: r.kept, cantKeep: !r.kept };
+      bell = bellOf(c, read, world, look);
+      home = homeOf(c, read, bell);
       at = open(at.address);
     } else if (t === 'open the core home') {
       const link = at.tree ? find(at.tree, 'tl-core-home') : null;
@@ -221,8 +252,8 @@ export function viewOf(caseData) {
     session: at.session || null,
     places: at.places || {},
     at_work: at.at_work || null,
-    bell: { dot: false, label: '', counts: {} },
-    last_look: device.last_look === 'unwritable' || device.last_look === undefined ? null : device.last_look,
+    bell: { dot: bell.dot, label: bell.label, counts: { ...bell.counts } },
+    last_look: look.look,
     typed: typed || null,
     not_built: unbuiltTaps.length ? [...NOT_BUILT, ...unbuiltTaps.map((t) => `the tap "${t}"`)] : NOT_BUILT,
   };

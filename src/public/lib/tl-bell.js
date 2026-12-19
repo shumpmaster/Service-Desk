@@ -1,0 +1,289 @@
+// The bell and the last look (S-020: AC50, J14). Pure, as src/lib/tl-shell.js is: it gives what the bell, its sheet
+// (BellSheet), the new marks (NewMark), the phase heading's count and home's project line (ProjectLine) draw, as trees
+// of plain nodes, from the events read and the last look. The last look is the one value Mark as seen writes, the moment
+// it was pressed (RFC 3339), to the device's own storage for the desk (J14); it is read and written here through the
+// store handed in, and never sent anywhere, committed, or put in the device log (decisions/questions/P-005-sort.md,
+// ruling 4). No DOM, no network, no clock: the moment is handed in.
+//
+// What it draws, from the frozen design (docs/design/library/components/: TopCapsule, BellSheet, NewMark, ProjectLine,
+// ProjectStates; docs/design/mockups/timeline-v56-craft.html, v55's bell.js and v56's B2 and B6): the bell, its dot
+// meaning new since the owner looked and nothing else, its label with the count; the sheet, "Since you last looked",
+// what happened since then across projects, oldest first, a group per project with its count, each entry two lines
+// (what happened in plain words, then its time and codes in grey), commits rolled into the step they served, session
+// starts and handovers as entries, one line pointing to Needs you in place of what waits, the projects with nothing new
+// on one line, the alerts line, and Mark as seen; the first-open and cannot-keep states. Where the design draws an
+// example no record holds (the alerts sent, which steps), the words are "not recorded".
+
+import { addressOf, place, repoName } from './tl-address.js';
+import { clockWords, TZ } from './tl-home.js';
+import { kindWord } from './tl-sheets.js';
+
+export const NR = 'not recorded';
+/** Where the device keeps the last look (J14): one value, the moment of Mark as seen. */
+export const LOOK_KEY = 'desk-tl-last-look-v1';
+
+export const BELL_WORDS = {
+  kind: 'Since you last looked',
+  firstLabel: 'Since you last looked: nothing to compare yet, this is your first look',
+  firstSheet: 'Nothing to compare yet: this is your first look',
+  // v56 B6's paragraph is an example in the mockup ("From your next visit …"); J14 has only Mark as seen write the last
+  // look, so the words say what starts it
+  firstLine: 'Once you tap Mark as seen, this shows what happened since then, and the bell gets its dot when something is new. Nothing is marked new until then.',
+  nothingLabel: 'Nothing new since you last looked',
+  nothingNew: 'Nothing new',
+  needs: 'What waits on you is in Needs you, not here.',
+  needsLink: 'Needs you',
+  seen: 'Mark as seen',
+  cantKeep: 'Mark as seen can’t be kept on this device: its storage can’t be written here, so each visit is a first look.',
+  welcome: 'This is all your projects at once. Once you tap Mark as seen on the bell, anything new since then is marked.',
+  nothing: 'nothing new',
+};
+
+const n = (tag, attrs, ...children) => ({ tag, attrs: attrs || {}, children: children.flat(Infinity).filter((c) => c != null && c !== false && c !== '') });
+const list = (v) => (Array.isArray(v) ? v : []);
+const ms = (t) => (typeof t === 'string' && t !== NR ? Date.parse(t.replace(/-00:00$/, 'Z')) : typeof t === 'number' ? t : NaN);
+const plural = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+const RFC3339 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
+const titleOf = (e) => (e.plain_title && e.plain_title !== NR ? e.plain_title : e.title);
+
+// ---------- the last look on the device (J14) ----------
+/**
+ * The last look the device holds: { look, writable }. `look` is an RFC 3339 string or null (a first open, storage
+ * cleared, or storage that cannot be written: then the first-open state each time). Anything else kept is dropped.
+ */
+export function readLook(store) {
+  try {
+    if (!store || store.usable === false) return { look: null, writable: Boolean(store) && store.usable !== false };
+    const v = store.getJSON(LOOK_KEY, null);
+    return { look: typeof v === 'string' && RFC3339.test(v) && Number.isFinite(ms(v)) ? v : null, writable: true };
+  } catch {
+    return { look: null, writable: false };
+  }
+}
+
+/**
+ * Mark as seen: writes the moment it was pressed. Returns { look, kept }: `kept` false where the device's storage
+ * cannot be written, the look then null (the first-open state each time; the sheet says it cannot be kept).
+ */
+export function markSeen(store, nowIso) {
+  const at = typeof nowIso === 'string' && Number.isFinite(ms(nowIso)) ? new Date(ms(nowIso)).toISOString().replace(/\.000Z$/, 'Z') : null;
+  if (!at || !store || store.usable === false) return { look: null, kept: false };
+  try {
+    if (store.setJSON(LOOK_KEY, at) === false || store.usable === false) return { look: null, kept: false };
+    return { look: at, kept: true };
+  } catch {
+    return { look: null, kept: false };
+  }
+}
+
+// ---------- what is new (J14) ----------
+/** An event's place in time: occurred_at, else recorded_at; NaN where neither is recorded (never new). */
+export function whenOf(e) {
+  const a = ms(e && e.occurred_at);
+  if (Number.isFinite(a)) return a;
+  return ms(e && e.recorded_at);
+}
+
+/**
+ * What is new per project since `look`: Map(project -> Map(step id -> { step, rolled })), J14's rule: the events whose
+ * occurred_at (else recorded_at) is after the last look, each rolled-up event counted in the step it rolls into, waiting
+ * steps left out (what waits is Needs you's), an event whose time is "not recorded" not counted. `step` is the step's own
+ * event where the read holds it; `rolled` the new events rolled into it.
+ */
+export function newSteps(events, look) {
+  const t = ms(look);
+  const out = new Map();
+  if (!Number.isFinite(t)) return out;
+  const byId = new Map();
+  for (const e of list(events)) if (e && typeof e.id === 'string') byId.set(`${e.project} ${e.id}`, e);
+  for (const e of list(events)) {
+    if (!e || e.waits_on_owner === true) continue;
+    const w = whenOf(e);
+    if (!(w > t)) continue;
+    const id = typeof e.rolls_into === 'string' && e.rolls_into ? e.rolls_into : e.id;
+    let m = out.get(e.project);
+    if (!m) out.set(e.project, (m = new Map()));
+    let s = m.get(id);
+    if (!s) m.set(id, (s = { id, step: byId.get(`${e.project} ${id}`) || null, rolled: [] }));
+    if (id !== e.id) s.rolled.push(e);
+  }
+  return out;
+}
+
+// S-025 AC5: a minute's redraw does not count again what it counted: each project's new steps are kept with the events
+// list they were counted from (the page keeps its list as built across minutes) and the last look
+const counted = new WeakMap();
+function freshOf(events, look) {
+  if (!Array.isArray(events)) return new Map();
+  const hit = counted.get(events);
+  if (hit && hit.look === look) return hit.value;
+  const value = newSteps(events, look);
+  counted.set(events, { look, value });
+  return value;
+}
+
+/**
+ * The bell's model: { first, look, cantKeep, dot, label, total, counts, fresh, groups, quiet, checking, now, tz,
+ * alerts }. `projects` are the connected projects in home's order, each { project, name, events (null while the desk
+ * holds no list of it), newest }; `alerts` the run counts J5's log keeps in the clear ({ sent } or null: not read).
+ */
+export function bellModel({ now, tz = TZ, look = null, cantKeep = false, projects = [], alerts = null }) {
+  const first = !(Number.isFinite(ms(look)));
+  const fresh = new Map();
+  if (!first) for (const p of list(projects)) { const f = freshOf(p.events, look).get(p.project); if (f) fresh.set(p.project, f); }
+  const counts = {};
+  const groups = [];
+  const quiet = [];
+  const checking = [];
+  for (const p of list(projects)) {
+    const steps = fresh.get(p.project) || new Map();
+    counts[p.project] = steps.size;
+    const name = p.name || repoName(p.project);
+    if (p.events == null) { checking.push({ project: p.project, name }); continue; }
+    if (!steps.size) {
+      const last = Math.max(-Infinity, ...list(p.events).map(whenOf).filter(Number.isFinite), Number.isFinite(p.newest) ? p.newest : -Infinity);
+      quiet.push({ project: p.project, name, last: Number.isFinite(last) ? last : null });
+      continue;
+    }
+    const entries = [...steps.values()].map((s) => ({ ...s, project: p.project, at: s.step ? whenOf(s.step) : Math.min(...s.rolled.map(whenOf)) }))
+      .sort((a, b) => (Number.isFinite(a.at) ? a.at : Infinity) - (Number.isFinite(b.at) ? b.at : Infinity));
+    groups.push({ project: p.project, name, entries });
+  }
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  const label = first ? BELL_WORDS.firstLabel : total ? `New since you last looked: ${total}` : BELL_WORDS.nothingLabel;
+  const freshIds = new Map([...fresh].map(([p, m]) => [p, new Set(m.keys())]));
+  return { now, tz, first, look: first ? null : look, cantKeep: cantKeep === true, dot: !first && total > 0, label, total, counts,
+    fresh: freshIds, groups, quiet, checking, alerts: alerts && Number.isInteger(alerts.sent) ? alerts : null };
+}
+
+/** The new count for a project ("7 new since you looked"), 0 on a first open. */
+export const newCountOf = (b, project) => (b && !b.first ? b.counts[project] || 0 : 0);
+/** Whether a step's row is new since the last look (NewMark's dot). */
+export const isNew = (b, project, id) => Boolean(b && !b.first && b.fresh.get(project) && b.fresh.get(project).has(id));
+
+// ---------- the drawing ----------
+// Phosphor (MIT), as the library draws the bell: regular with nothing new, fill with its dot (TopCapsule, BellSheet).
+const ICONS = {
+  bell: 'M225.29,165.93C216.61,151,212,129.57,212,104a84,84,0,0,0-168,0c0,25.58-4.59,47-13.27,61.93A20.08,20.08,0,0,0,30.66,186,19.77,19.77,0,0,0,48,196H84.18a44,44,0,0,0,87.64,0H208a19.77,19.77,0,0,0,17.31-10A20.08,20.08,0,0,0,225.29,165.93ZM128,212a20,20,0,0,1-19.6-16h39.2A20,20,0,0,1,128,212ZM54.66,172C63.51,154,68,131.14,68,104a60,60,0,0,1,120,0c0,27.13,4.48,50,13.33,68Z',
+  bellOn: 'M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216Z',
+  close: 'M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z',
+};
+const icon = (name, cls = 'i') => n('svg', { class: cls, 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 256 256', fill: 'currentColor' }, n('path', { d: ICONS[name] }));
+// the entries' marks for their kinds, 16 by 16, stroked (v55 bell.js BLI): never a colour of their own
+const MARK = {
+  handover: [['path', { d: 'M2.5 8h7.5M7.5 4.8 10.7 8l-3.2 3.2M13.5 3v10' }]],
+  'session start': [['path', { d: 'M5.5 3.6v8.8L12.4 8z', fill: 'currentColor', stroke: 'none' }]],
+  review: [['circle', { cx: 8, cy: 8, r: 5.6 }], ['path', { d: 'M5.8 5.8l4.4 4.4M10.2 5.8l-4.4 4.4' }]],
+  decision: [['path', { d: 'M3.2 8.4l3 3 6.6-6.8' }]],
+  merge: [['circle', { cx: 4.5, cy: 3.8, r: 1.6 }], ['circle', { cx: 4.5, cy: 12.2, r: 1.6 }], ['circle', { cx: 11.5, cy: 8, r: 1.6 }], ['path', { d: 'M4.5 5.4v5.2M4.5 5.6c0 2.2 2.4 2.4 5.4 2.4' }]],
+  event: [['circle', { cx: 8, cy: 8, r: 3.2, fill: 'currentColor', stroke: 'none' }]],
+};
+const MARK_OF = { handover: 'handover', 'session start': 'session start', review: 'review', decision: 'decision', answer: 'decision', ruling: 'decision', merge: 'merge' };
+function markNode(kind) {
+  const k = MARK[MARK_OF[kind]] ? MARK_OF[kind] : 'event';
+  return n('svg', { class: 'ic', 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.7', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' },
+    MARK[k].map(([t, a]) => n(t, Object.fromEntries(Object.entries(a).map(([x, v]) => [x, String(v)])))));
+}
+const chev = () => n('svg', { class: 'cv', 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, n('path', { d: 'M6 3.5 10.5 8 6 12.5' }));
+
+/** The bell (TopCapsule): its dot means new since you looked; its label says so with the count. A tap opens BellSheet. */
+export function bellNode(b) {
+  const dot = Boolean(b && b.dot);
+  return n('a', { class: `tl-bell${dot ? ' on' : ''}`, href: '#/t/bell', 'aria-label': b ? b.label : BELL_WORDS.firstLabel, 'data-k': 'tl-bell' },
+    icon(dot ? 'bellOn' : 'bell'), dot ? n('span', { class: 'tl-bdot', 'aria-hidden': 'true' }) : null);
+}
+
+/** NewMark's count on the phase heading, on a line of its own: "7 new since you looked"; nothing on a first open or with nothing new. */
+export function newCountNode(b, project) {
+  const k = newCountOf(b, project);
+  return k ? n('span', { class: 'tl-newc', 'data-k': 'tl-new-count' }, `${k} new since you looked`) : null;
+}
+
+/** NewMark's dot before a new row's number. */
+export const newDotNode = () => n('span', { class: 'tl-newdot', role: 'img', 'aria-label': 'New since you last looked' });
+
+/** ProjectLine's count, on the right of the project's line in its group on home: "7 new since you looked" or "nothing new". */
+export function projectLineNode(b, project) {
+  if (!b || b.first) return null;
+  const k = newCountOf(b, project);
+  return n('p', { class: 'tl-pline', 'data-k': `tl-pline-${project}` },
+    n('span', { class: 'new' }, k ? [n('i', { 'aria-hidden': 'true' }), `${k} new since you looked`] : BELL_WORDS.nothing));
+}
+
+/** Home's one line of welcome on the first open (ProjectStates). */
+export function welcomeNode(b) {
+  return b && b.first ? n('p', { class: 'tl-welcome', 'data-k': 'tl-welcome' }, n('b', {}, 'Welcome.'), ' ', BELL_WORDS.welcome) : null;
+}
+
+/** An entry's second line: its time and codes, small in grey. */
+function entryCodes(s, b) {
+  const e = s.step;
+  const t = Number.isFinite(s.at) ? clockWords(s.at, b.now, b.tz) : 'time not recorded';
+  const rolled = s.rolled.length ? `${plural(s.rolled.length, 'commit', 'commits')} rolled up` : null;
+  return [t, e ? kindWord(e) : null, e && e.number ? e.number : null, rolled].filter(Boolean).join(' · ');
+}
+
+/** The places the sheet draws (d2-README's "AC55's places"): each entry's title and outcome. */
+export function bellPlaces(b) {
+  const out = {};
+  for (const g of b.groups) {
+    for (const s of g.entries) {
+      const e = s.step;
+      out[`bell title ${s.id}`] = e ? titleOf(e) : NR;
+      out[`bell outcome ${s.id}`] = e && typeof e.outcome === 'string' ? e.outcome : NR;
+    }
+  }
+  return out;
+}
+
+/** The alerts line: how many were sent from the run's counts (J5's log in the clear), "not recorded" for which steps. */
+function alertsLine(b) {
+  const sent = b.alerts ? String(b.alerts.sent) : NR;
+  return n('p', { class: 'tl-blquiet', 'data-k': 'tl-bell-alerts' }, `Alerts sent to your phone in that time: ${sent}. Which steps they were for: ${NR}.`);
+}
+
+/** BellSheet: a sheet of BottomSheet's shape over the frame; its close mark, the scrim and Escape close it. */
+export function bellSheetNode(b, { closeHref = '#/t/' } = {}) {
+  const needs = n('p', { class: 'tl-blnot' }, BELL_WORDS.needs, ' ', n('a', { class: 'tl-bllink', href: '#/t/needs', 'data-k': 'tl-bell-needs' }, BELL_WORDS.needsLink, chev()));
+  const seenBtn = n('div', { class: 'tl-blacts' }, n('button', { type: 'button', class: 'tl-blmain', 'data-seen': 'yes', 'data-k': 'tl-mark-seen' }, BELL_WORDS.seen));
+  const body = [];
+  if (b.first) {
+    body.push(n('h2', {}, BELL_WORDS.firstSheet),
+      n('p', { class: 'tl-blsince' }, b.cantKeep ? BELL_WORDS.cantKeep : BELL_WORDS.firstLine), needs, b.cantKeep ? null : seenBtn);
+  } else if (!b.total) {
+    body.push(n('h2', {}, BELL_WORDS.nothingNew),
+      n('p', { class: 'tl-blsince' }, `You looked at ${clockWords(b.look, b.now, b.tz)}. Anything that happens from now shows here, with a dot on the bell.`),
+      b.checking.length ? n('p', { class: 'tl-blquiet' }, b.checking.map((p) => `Checking ${p.name}…`).join(' ')) : null, needs);
+  } else {
+    body.push(n('h2', {}, `${plural(b.total, 'thing', 'things')} happened while you were away`),
+      n('p', { class: 'tl-blsince' }, `Since ${clockWords(b.look, b.now, b.tz)}, when you last looked, to now, ${clockWords(b.now, b.now, b.tz)}. Oldest first, as the timeline reads.`));
+    for (const g of b.groups) {
+      body.push(n('div', { class: 'tl-blgh' }, n('b', {}, g.name), n('span', {}, n('b', {}, String(g.entries.length)), ' new')),
+        n('ul', { class: 'tl-blrows', 'data-k': `tl-bell-group-${g.project}` }, g.entries.map((s) => {
+          const e = s.step;
+          const oc = e && typeof e.outcome === 'string' && e.outcome !== NR ? e.outcome : null;
+          return n('li', {}, n('a', { href: addressOf(place('project', { project: g.project, event: s.id })), 'data-k': `tl-bell-entry-${s.id}` },
+            markNode(e ? e.kind : null),
+            n('span', { class: 't' }, n('b', {}, e ? titleOf(e) : NR, oc ? [' ', n('span', { class: 'oc' }, oc)] : null), n('small', {}, entryCodes(s, b))),
+            chev()));
+        })));
+    }
+    if (b.quiet.length) {
+      const one = b.quiet.map((p) => `${p.name} (last ${p.last == null ? NR : clockWords(p.last, b.now, b.tz)})`);
+      body.push(n('p', { class: 'tl-blquiet' }, `Nothing new in ${one.length > 1 ? `${one.slice(0, -1).join(', ')} or ${one[one.length - 1]}` : one[0]}.`));
+    }
+    if (b.checking.length) body.push(n('p', { class: 'tl-blquiet' }, b.checking.map((p) => `Checking ${p.name}…`).join(' ')));
+    body.push(needs, alertsLine(b), b.cantKeep ? n('p', { class: 'tl-blsince' }, BELL_WORDS.cantKeep) : seenBtn);
+  }
+  return [n('a', { class: 'tl-scrim', href: closeHref, 'aria-label': 'Close the sheet', tabindex: '-1', 'data-k': 'tl-scrim' }),
+    n('section', { class: 'tl-sheet tl-blsheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': BELL_WORDS.kind, 'data-k': 'tl-bell-sheet' },
+      n('i', { class: 'grab', 'aria-hidden': 'true' }),
+      n('a', { class: 'tl-sheet-close', href: closeHref, 'aria-label': 'Close', 'data-k': 'tl-sheet-close' }, icon('close')),
+      n('p', { class: 'kd' }, icon('bell'), BELL_WORDS.kind),
+      body)];
+}
+
+/** What home draws of the bell (handed to tl-home.js as nodes, so home needs no import of this module): the bell, the welcome, each project's line. */
+export function homeBell(b) {
+  return { capsule: bellNode(b), welcome: welcomeNode(b), line: (project) => projectLineNode(b, project) };
+}

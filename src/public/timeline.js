@@ -637,12 +637,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       } else if (said.address !== r.address) api.forgetSaid();
       const notFound = said.address === r.address ? said.line : null;
       ensureStyles();
-      // the bell (AC50, J14): what is new since the last look in each project whose list the desk holds (its page's
-      // reads, kept on the device from an earlier open or read this opening); a project with none yet is being checked
-      const wh = world && world.home ? world.home : { now: null, projects: [], waiting: [] };
-      const bell = bellModel({ now: wh.now, look: look.look, cantKeep: look.cantKeep, projects: (Array.isArray(wh.projects) ? wh.projects : []).map((p) => ({
-        project: p.project, newest: p.newest, events: world && world.pages && world.pages[p.project] && Array.isArray(world.pages[p.project].events) ? world.pages[p.project].events : null })) });
-      const home = homeModel({ ...wh, bell: homeBell(bell) });
+      const home = homeModel(world && world.home ? world.home : { now: null, projects: [], waiting: [] });
       // every project's read has finished once, read or refused (S-025 AC9 keeps a never-read project "Checking" while its
       // reads fail, so the screen is as tall as it gets once each read has answered)
       const wp = world && world.home && Array.isArray(world.home.projects) ? world.home.projects : [];
@@ -650,6 +645,11 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       lastWorld = world;
       const desk = { banners: bannerNodes(home.status), badge: badgeOf(home) };
       const opened = came && came.to === r.address ? came : null;
+      // the bell (AC50, J14): what is new since the last look in each project whose list the desk holds (its page's
+      // reads, kept on the device from an earlier open or read this opening); a project with none yet is being checked
+      const bell = bellModel({ now: home.now, look: look.look, cantKeep: look.cantKeep, projects: home.projects.map((p) => ({ project: p.project, newest: p.newest,
+        events: world && world.pages && world.pages[p.project] && Array.isArray(world.pages[p.project].events) ? world.pages[p.project].events : null })) });
+      home.bell = homeBell(bell);
       const page = r.place.screen === 'project' ? pageOf(r.place, world, home, pageView(r.place.project), opened) : null;
       if (page) page.bell = bell;
       if (page && world && typeof world.shown === 'function') world.shown(r.place.project);

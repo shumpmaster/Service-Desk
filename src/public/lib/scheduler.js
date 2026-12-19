@@ -696,7 +696,9 @@ export function createDesk(opts) {
   }
   desk.keepPages = () => { for (const st of states.values()) savePage(st, true); };
   /** Whether the page reads now: shown in this opening, or a missing card's status file needs the commit list (S-023 AC2). */
-  const pageReading = (st) => Boolean(st.head && st.page && st.page.pinned && (st.pageWanted || cardsNeedMain(st)) && !st.page.done());
+  // S-025 AC6: a whole read (a kept one at a later open) still reads until this opening's first branches round has
+  // answered to its last page, since the list is not read before then
+  const pageReading = (st) => Boolean(st.head && st.page && st.page.pinned && (st.pageWanted || cardsNeedMain(st)) && !(st.page.done() && st.page.branchesChecked));
   /** A status file one commit ever touched whose oldest commit's place on main is not read yet (S-023 AC2; Reviewer N4). */
   function cardsNeedMain(st) {
     const r = st.page;
@@ -916,8 +918,10 @@ export function createDesk(opts) {
     const act = ['queued', 'in_progress', 'waiting'].every((k) => Array.isArray(pa.runs[k])) ? ['queued', 'in_progress', 'waiting'].flatMap((k) => pa.runs[k]) : null;
     const whole = reader.done();
     // S-025 AC4, AC6: a restored read is drawn greyed until this opening's poll has read main's head and found nothing
-    // more to read; only then is the page's list whole ("done")
-    const done = whole && reader.checked;
+    // more to read, and the page's own first round of branches pages in this opening has answered to its last page (a
+    // confirmed head does not confirm the branches, which are a part of the list); only then is the list whole ("done").
+    // The as-of time (`at`) is not held back by the branches: it moves with the desk's own read (AC10, AC11)
+    const done = whole && reader.checked && reader.branchesChecked;
     const keptAt = reader.restored ? reader.keptAt : null;
     return { head: reader.cur, done, drawable: whole || (reader.restored && reader.drawable()), version: reader.version,
       form: () => reader.form(st.project.repo), commits: reader.state.commits, active: act, activeFailed: pa.failed,
@@ -2203,6 +2207,9 @@ export function createPageReader({ classOf, now }) {
     // whether this opening's poll has read main's head since the page was pinned or restored (a restored read is not a
     // new read, AC4, AC11): set by head(), never kept
     checked: false,
+    // whether the page's own first round of branches pages in this opening has answered to its last page (S-025 AC6: the
+    // branches are a part of the list, which a confirmed head does not confirm): set by a round's last page, never kept
+    branchesChecked: false,
     // the list as built from these reads (S-025 AC4's "the list as built from these, with every number", AC5): handed in
     // by the page's drawing (setBuilt) with the key it was built under, and kept with the read
     built: null,
@@ -2473,6 +2480,7 @@ export function createPageReader({ classOf, now }) {
         if (!s.branches.list || key(s.branches.list) !== key(list)) { s.branches.list = list; s.branches.at = now(); bump(); }
         s.branches.round = null;
         s.branches.readAt = r.started;
+        s.branchesChecked = true;
       }
       return;
     }
@@ -2596,6 +2604,7 @@ export function createPageReader({ classOf, now }) {
     get keptAt() { return s.keptAt; },
     get restored() { return s.restored; },
     get checked() { return s.checked; },
+    get branchesChecked() { return s.branchesChecked; },
     get built() { return s.built; },
     /** The list built from these reads, with the key it was built under (kept with the read, AC4). */
     setBuilt(b) { s.built = b; },

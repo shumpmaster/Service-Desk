@@ -306,7 +306,8 @@ const msHref = (m, id) => pageHref(m.project, { sheet: { kind: 'milestone', id }
 
 /** A milestone to come (AheadSection): its ring, plain name and code, what it delivers, Done when, its state, the estimate. */
 function msRow(m, x, { rest = false } = {}) {
-  return n('a', { class: `tl-ah-ms${x.begun ? ' now' : ''}`, href: msHref(m, x.id), 'data-ahms': x.id },
+  // its accessible name: the milestone and its state, opening its card (the row's long words are read inside it)
+  return n('a', { class: `tl-ah-ms${x.begun ? ' now' : ''}`, href: msHref(m, x.id), 'data-ahms': x.id, 'aria-label': `${x.name}, ${x.state}: open its card` },
     ring(x.begun ? 'now' : 'planned'),
     n('span', { class: 'bd' },
       n('span', { class: 't' }, n('b', {}, x.name), ' ', x.standard ? (rest ? code('the rest') : null) : code(rest ? `${x.id} · the rest` : x.id)),
@@ -334,7 +335,7 @@ function gateRow(m, g, next) {
       n('span', { class: 'w' }, g.open ? `Yours · open: ${g.open.title || g.open.name || g.open.id}` : 'Yours: Proceed, Hold, Recycle or Kill, ruled by you on GitHub · Not reached'))];
   const cls = `tl-ah-gate${next ? ' mine' : ''}${g.open ? ' open' : ''}`;
   return g.open
-    ? n('a', { class: cls, href: pageHref(m.project, { sheet: { kind: 'gate', id: g.open.id } }), 'data-ahgate': g.name }, body, chev())
+    ? n('a', { class: cls, href: pageHref(m.project, { sheet: { kind: 'gate', id: g.open.id } }), 'data-ahgate': g.name, 'aria-label': `${g.name}, yours, open: open its sheet` }, body, chev())
     : n('div', { class: `${cls} still`, 'data-ahgate': g.name }, body);
 }
 

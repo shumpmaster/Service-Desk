@@ -1217,3 +1217,18 @@ licenses_next: the Orchestrator's merge of build/builder/S-020-sheets at ca6e2e4
 decided_by: owner ("Ledger entry (Recommended)", 2026-12-19, asked in session session_01QBwHGLFjVFY4zZy6vCTMw2; recorded in decisions/questions/P-005-piece-scope.md)
 proposed_by: orchestrator (session_01QBwHGLFjVFY4zZy6vCTMw2)
 reversibility: reversible
+
+## L-0093 — S-025 AC11 read: when only a project page's own reads fail, "Can't read since" holds the time its list was last read whole
+date: 2026-12-19
+type: ruling
+supersedes: []
+spec: S-025
+scope: P-005
+expires: never
+asked: S-025 AC3 shows AC16's can't-read block once the page's own reads (a commit-list page, a branches page, a compare or the tree) fail a third time. AC11 gives its time as "the last finished read, by AC10", and AC10 counts only the desk's own read, so as built the time moves each minute while the desk's read keeps finishing, and the block says nothing after that minute shows although the list has been stuck since its first failure (the Reviewer's round 5 N2, reviews/S-020-pieces/_reviewer-page-round5.md; the Design reviewer's round 6 question, _design-page-round6.md). Filed as questions/P-005-cant-read-since.md (#563).
+decision: When only the page's own reads fail and the desk's own read of the project still finishes, AC11's "the read the page shows" is the read the page's list is drawn from: "Can't read since <time>" and the block's "nothing … after <time>" give the time the list was last read whole (the kept read's time where this opening has not read it whole), held while the failure lasts. Where the desk's own read fails, AC11 reads as built. No other criterion changes.
+licenses_next: a short Builder round on piece 10's code, reviewed by the Reviewer and the Design reviewer before it joins item/P-005
+options_considered: keep the moving time as built; no block for the page's own reads, by a short plan extending S-025
+decided_by: owner ("Hold the time still (Recommended)", 2026-12-19, asked in session session_01QBwHGKFNPTY6QySCjruJAp; recorded in decisions/questions/P-005-cant-read-since.md)
+proposed_by: chief-of-staff
+reversibility: reversible

@@ -143,6 +143,45 @@ export function alwaysErrors(res, fake, { floorAll = false } = {}) {
 // limit, and no counted request, the desk's own included, taking the remaining below 500 (`floorAll`).
 export const floorAllErrors = (fake) => alwaysErrors({ log: [] }, fake, { floorAll: true });
 
+// S-026 AC1's raised floor, as a bound read from the fake's log alone (round 3, the Critic's F1). The desk's reserve
+// always includes the margin of 100, so the raised floor is never below 600: no call's counted page requests (every
+// kind, the branches pages and the runs at work included, each priced 1) may exceed the remaining reported before that
+// call less 600. The remaining reported before a call is the lowest `remaining` on the answers that arrived before the
+// call began (entries below its `call_began`; for concurrent calls this is the lowest on answers that arrived before
+// it began), within the latest hour those answers report (the new hour's reports after a reset, as S-026's Words read
+// "the remaining"). A call with page requests and no answer reported before it fails: its page's part had no room to be
+// sized against. On the fake nothing the desk polls changes after its first read, so a desk keeping S-025's plain 500
+// floor passes `floorAll`; this bound fails it (s025-order.test.mjs shows both).
+export const RAISED_FLOOR_LEAST = FLOOR + 100;
+export function raisedFloorErrors(fake) {
+  const e = [];
+  const calls = new Map();
+  for (const [n, x] of fake.entries()) {
+    const id = x.call == null ? 0 : x.call;
+    if (!calls.has(id)) calls.set(id, { id, began: Number.isInteger(x.call_began) ? x.call_began : n, first: x, page: 0 });
+    if (x.for === 'page' && x.counted) calls.get(id).page += 1;
+  }
+  // the lowest remaining of the latest reported hour, after each prefix of the log
+  const at = []; let hour = null; let low = null;
+  for (const [n, x] of fake.entries()) {
+    at[n] = low == null ? null : { hour, low };
+    if (typeof x.remaining === 'number') {
+      const h = x.hour == null ? 0 : x.hour;
+      if (hour == null || h > hour) { hour = h; low = x.remaining; } else if (h === hour) low = Math.min(low, x.remaining);
+    }
+  }
+  at[fake.length] = low == null ? null : { hour, low };
+  for (const c of calls.values()) {
+    if (!c.page) continue;
+    const r = at[Math.max(0, Math.min(c.began, fake.length))];
+    const where = `call ${c.id} (minute ${Number(c.first.minute).toFixed(1)}${c.first.call_kind ? `, ${c.first.call_kind}` : ''})`;
+    if (!r) e.push(`${where}: ${c.page} counted page request(s) with no remaining reported before the call`);
+    else if (c.page > r.low - RAISED_FLOOR_LEAST) e.push(`${where}: ${c.page} counted page request(s), over the ${r.low} remaining reported before it less ${RAISED_FLOOR_LEAST} (${r.low - RAISED_FLOOR_LEAST})`);
+    if (e.length > 25) break;
+  }
+  return e;
+}
+
 // ---------- reading the fake's log ----------
 export const pageReqs = (fake) => fake.filter((x) => x.for === 'page');
 export const countedOf = (xs) => xs.filter((x) => x.counted).length;

@@ -15,7 +15,8 @@
 // page's reads (the branches query among them, Words, "The desk's own read") and "desk" for the desk's own. The fake
 // logs every request (`gh.log`, and one JSON line each to `log_file` when given) with its call, its cycle, its read kind
 // (J2's keys: head, tree, blob, history, commits, compare, branches, runs, ledger, other), whose it is, and whether it
-// was counted. The checks read that log, not only the adapter's, and hold the two to each other (s025-lib.mjs).
+// was counted, with the log's length when its call was marked (`call_began`) and the key's hour (`hour`, counted up at
+// each reset). The checks read that log, not only the adapter's, and hold the two to each other (s025-lib.mjs).
 //
 // Options (all but clone, ref and clock optional):
 //   clone, ref                 the clone and the commit main stands at from minute 0
@@ -176,6 +177,11 @@ export function createFakeGitHub(opts) {
   const logFile = opts.log_file || null;
   const log = [];
   let call = 0; let cycle = null; let callKind = null;
+  // `call_began`: the log's length when the call was marked, so the answers that arrived before the call began are the
+  // entries below it; `hour`: the key's hour, counted up at each reset, so a check can read the remaining reported for
+  // the hour (S-026 AC1's Words, "the remaining"; the raised floor's bound, s025-lib.mjs raisedFloorErrors).
+  let callBegan = 0; let hour = 0;
+  const rollHour = () => { if (rate.resetAt != null && clock.now() >= rate.resetAt) { rate.remaining = LIMIT; rate.resetAt = null; hour += 1; } };
 
   const minute = () => (clock.now() - start) / 60000;
   const head = () => { let h = ref0; const m = minute(); for (const x of moves) if (x.at <= m) h = x.sha; return h; };
@@ -198,7 +204,7 @@ export function createFakeGitHub(opts) {
   };
 
   function rateHeaders(h) {
-    if (rate.resetAt != null && clock.now() >= rate.resetAt) { rate.remaining = LIMIT; rate.resetAt = null; }
+    rollHour();
     const reset = rate.resetAt != null ? rate.resetAt : clock.now() + 3600000;
     h['x-ratelimit-limit'] = String(LIMIT);
     h['x-ratelimit-remaining'] = String(rate.remaining);
@@ -207,7 +213,7 @@ export function createFakeGitHub(opts) {
     h['x-ratelimit-resource'] = 'core';
   }
   function spend() {
-    if (rate.resetAt != null && clock.now() >= rate.resetAt) { rate.remaining = LIMIT; rate.resetAt = null; }
+    rollHour();
     if (rate.resetAt == null) rate.resetAt = clock.now() + 3600000;
     rate.remaining = Math.max(0, rate.remaining - 1);
   }
@@ -218,8 +224,10 @@ export function createFakeGitHub(opts) {
     if (pageNo > 1) parts.push(`${at(1)}; rel="first"`, `${at(pageNo - 1)}; rel="prev"`);
     return parts.length ? parts.join(', ') : null;
   };
-  const paged = (u, list, defPer) => {
-    const per = Math.max(1, Math.min(100, Number(u.searchParams.get('per_page')) || defPer));
+  // `maxPer`: the most a page holds, 100, but 250 for a compare's commits (checks file, section 3: `per_page=250` gave
+  // 250, and `page=` with no `per_page` pages at 250, the compare's default).
+  const paged = (u, list, defPer, maxPer = 100) => {
+    const per = Math.max(1, Math.min(maxPer, Number(u.searchParams.get('per_page')) || defPer));
     const pageNo = Math.max(1, Number(u.searchParams.get('page')) || 1);
     const last = Math.max(1, Math.ceil(list.length / per));
     return { items: list.slice((pageNo - 1) * per, pageNo * per), link: linkHeader(u, pageNo, last), pageNo, per, last };
@@ -310,7 +318,7 @@ export function createFakeGitHub(opts) {
       const behindBy = Number(git(clone, ['rev-list', '--count', a, `^${b}`]).trim());
       const pagedAsked = u.searchParams.has('per_page') || u.searchParams.has('page');
       let items; let link = null; let pageNo = 1; let last = 1;
-      if (pagedAsked) { const pg = paged(u, commits, 250); items = pg.items; link = pg.link; pageNo = pg.pageNo; last = pg.last; } else items = commits.slice(0, 250);
+      if (pagedAsked) { const pg = paged(u, commits, 250, 250); items = pg.items; link = pg.link; pageNo = pg.pageNo; last = pg.last; } else items = commits.slice(0, 250);
       const files = pageNo === 1 ? rawDiff(clone, mb, b).slice(0, 300) : [];
       const body = {
         url: `${API}/repos/${owner}/${repo}/compare/${x[1]}...${x[3]}`, status, ahead_by: commits.length, behind_by: behindBy, total_commits: commits.length,
@@ -364,7 +372,8 @@ export function createFakeGitHub(opts) {
     return { data: { repository: { refs, defaultBranchRef: { name: 'main', target: { oid: head() } } } }, meta: { first, from, page: Math.floor(from / Math.max(first, 1)) + 1, last: from + items.length >= list.length, total: list.length } };
   }
 
-  function record(entry) {
+  function record(entry0) {
+    const entry = { ...entry0, hour };
     log.push(entry);
     if (logFile) fs.appendFileSync(logFile, JSON.stringify(entry) + '\n');
   }
@@ -378,7 +387,7 @@ export function createFakeGitHub(opts) {
     const accept = hdrs.get('accept') || '';
     const inm = hdrs.get('if-none-match');
     const m = minute();
-    const base = { i: log.length, minute: m, call, cycle, call_kind: callKind, for: forWhom, method, url: u.pathname + u.search };
+    const base = { i: log.length, minute: m, call, call_began: callBegan, cycle, call_kind: callKind, for: forWhom, method, url: u.pathname + u.search };
     const h = { 'content-type': 'application/json; charset=utf-8' };
 
     if (u.pathname === '/graphql' && method === 'POST') {
@@ -403,7 +412,7 @@ export function createFakeGitHub(opts) {
     const r = route(u, accept);
     const meta = r.meta || {};
     const p = meta.path;
-    if (rate.resetAt != null && clock.now() >= rate.resetAt) { rate.remaining = LIMIT; rate.resetAt = null; }
+    rollHour();
     if (!r.free && rate.remaining <= 0) {
       rateHeaders(h);
       record({ ...base, kind: r.kind, status: 403, counted: false, limited: true, remaining: rate.remaining, ...meta });
@@ -436,11 +445,11 @@ export function createFakeGitHub(opts) {
 
   return {
     fetch,
-    beginCall({ cycle: cy, kind } = {}) { call += 1; cycle = cy == null ? null : cy; callKind = kind || null; return call; },
+    beginCall({ cycle: cy, kind } = {}) { call += 1; callBegan = log.length; cycle = cy == null ? null : cy; callKind = kind || null; return call; },
     log,
     head,
     minute,
-    remaining: () => { if (rate.resetAt != null && clock.now() >= rate.resetAt) { rate.remaining = LIMIT; rate.resetAt = null; } return rate.remaining; },
+    remaining: () => { rollHour(); return rate.remaining; },
     resetAt: () => rate.resetAt,
     branches: branchList,
     E3,

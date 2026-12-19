@@ -69,6 +69,12 @@ test('item 1: compare answers as GitHub did (checks file, section 3): identical,
   for (let p = 2; p <= 4; p++) { const x = await get(`/compare/${a100}...${C.main}?per_page=100&page=${p}`); assert.equal(x.body.files.length, 0, 'files on the first page only'); all.push(...x.body.commits); }
   assert.deepEqual(new Set(all.map((c) => c.sha)), new Set(lines(git(clonePath(SD), ['rev-list', C.main, `^${a100}`]))));
   assert.equal(all[all.length - 1].sha, C.main, 'oldest first, the last the head');
+  // round 3 (N3): 250 a page when `per_page` is 250, and when `page=` is asked with no `per_page` (the compare's default)
+  const q1 = await get(`/compare/${a100}...${C.main}?per_page=250&page=1`); const q2 = await get(`/compare/${a100}...${C.main}?per_page=250&page=2`);
+  assert.deepEqual([q1.body.commits.length, q1.body.files.length, q2.body.commits.length, q2.body.files.length], [250, 244, 57, 0]);
+  const n1 = await get(`/compare/${a100}...${C.main}?page=1`); const n2 = await get(`/compare/${a100}...${C.main}?page=2`);
+  assert.deepEqual([n1.body.commits.length, n1.body.files.length, n2.body.commits.length, n2.body.files.length, lastPage(n1.h.get('link'))], [250, 244, 57, 0, 2]);
+  assert.deepEqual(new Set([...n1.body.commits, ...n2.body.commits].map((c) => c.sha)), new Set(all.map((c) => c.sha)));
   const big = await get(`/compare/${C.s818}...${C.main}?per_page=100`);
   assert.deepEqual([big.body.status, big.body.total_commits, big.body.commits.length, big.body.files.length, lastPage(big.h.get('link'))], ['ahead', 1862, 100, 300, 19]);
 });
@@ -94,6 +100,7 @@ test('item 1: the hour resets on the shared clock: at the test\'s named minute, 
   assert.equal(Number((await a.get('/commits/main')).h.get('x-ratelimit-reset')) * 1000, T0 + 30 * 60000);
   a.clock.set(T0 + 30 * 60000);
   assert.equal((await a.get(`/git/trees/${C.main}`)).h.get('x-ratelimit-remaining'), String(LIMIT - 1));
+  assert.deepEqual(a.gh.log.map((x) => x.hour), [0, 0, 1], 'the log does not count the key\'s hour up at the reset');
   const b = fake();
   b.clock.set(T0 + 5 * 60000);
   await b.get('/commits/main');
@@ -122,6 +129,9 @@ test('item 1: the head moves on the clock, a named request fails a named number 
   assert.equal((await get(`/compare/${C.ahead}...${C.main}`)).status, 404);
   const x = gh.log[2];
   assert.deepEqual([x.call, x.cycle, x.call_kind, x.for, x.kind, x.path, x.sha], [2, 10, 'blob', 'page', 'history', 'reviews/204/design-reviewer.md', C.main]);
+  // round 3: each entry carries the log's length when its call was marked, and the key's hour
+  assert.deepEqual(gh.log.map((e) => e.call_began), [0, ...gh.log.slice(1).map(() => 1)]);
+  assert.ok(gh.log.every((e) => e.hour === 0));
 });
 
 test('item 1: the branches query in J12\'s GraphQL form, 100 a page, every ref under refs/remotes/origin/ with main at the moved head, logged as counted', async () => {

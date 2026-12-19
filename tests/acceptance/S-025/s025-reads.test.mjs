@@ -15,7 +15,7 @@ import {
   NR, instant, C, SD, clonePath, LEDGER, FLOOR, git, lines, treePaths, revList,
   resultFormErrors, agreementErrors, alwaysErrors, orderErrors, pushDuringLogErrors, heldCommits, pageReqs, countedOf,
   figureReqs, minutesOf, doneMinute, lastView, listed, late, sameEvents, srcPath, gitPlaces, branchesOf, namesBranch,
-  commitTimes, PROJECT_CHECKING, commitWriters, sameWriter,
+  commitTimes, PROJECT_CHECKING, commitWriters, sameWriter, raisedFloorErrors,
 } from './s025-lib.mjs';
 import { pushFigure, oldestCommits, isLikelyRecord } from './s025-git.mjs';
 import { R, FAIL_PATH } from './s025-cases.mjs';
@@ -133,9 +133,10 @@ test('item 2, branches (AC2, J1): the open branches are exactly those git merge-
   assert.deepEqual(errs.slice(0, 30), []);
 });
 
-test('item 2, floor: the key at 2,000 with its reset 30 minutes away: the page\'s reads wait at the floor; no read takes remaining below 500; the page stays being read with no Late banner while the desk\'s own reads go fine; every part read within 60 minutes after the reset; no cycle idle unless waiting', () => {
+test('item 2, floor: the key at 2,000 with its reset 30 minutes away: the page\'s reads wait at the floor; no read takes remaining below 500; no call\'s page requests exceed the remaining reported before it less 600 (S-026\'s raised floor); the page stays being read with no Late banner while the desk\'s own reads go fine; every part read within 60 minutes after the reset; no cycle idle unless waiting', () => {
   const run = R.floor();
   const errs = runChecks(run, { floorAll: true });
+  errs.push(...raisedFloorErrors(run.fake).map((x) => `raised floor: ${x}`));
   const done = doneMinute(run.result);
   if (!run.result.waits.length) errs.push('the page\'s reads never waited at the floor');
   if (done == null || done > 30 + 60) errs.push(`every part read only at minute ${done}, past 90 (60 minutes after the reset at 30)`);
@@ -151,10 +152,11 @@ test('item 2, floor: the key at 2,000 with its reset 30 minutes away: the page\'
   assert.deepEqual(errs.slice(0, 30), []);
 });
 
-test('item 2, a push during a first open: pinned to e88db7f8 from minute 0; moves at minute 10 (ede68a51) and at the reset (131984fa); each adds at most AC7\'s push figure over the baseline; nothing made again; every commit-list page sha=e88db7f8…; the list joined with the compares\' commits is git rev-list 131984fa\'s; the compares e88db7f8...ede68a51 and ede68a51...131984fa; every part read within 60 minutes after the reset; then a first open\'s at 131984fa', () => {
+test('item 2, a push during a first open: pinned to e88db7f8 from minute 0; moves at minute 10 (ede68a51) and at the reset (131984fa); each adds at most AC7\'s push figure over the baseline; run and baseline held to floorAll and the raised floor\'s bound; nothing made again; every commit-list page sha=e88db7f8…; the list joined with the compares\' commits is git rev-list 131984fa\'s; the compares e88db7f8...ede68a51 and ede68a51...131984fa; every part read within 60 minutes after the reset; then a first open\'s at 131984fa', () => {
   const run = R.pushDuring(); const base = R.pushDuringBase();
   const figure = pushFigure(clone(), C.e88, C.ede, isLikelyRecord).figure + pushFigure(clone(), C.ede, C.main, isLikelyRecord).figure;
-  const errs = [...runChecks(run), ...runChecks(base)];
+  const errs = [...runChecks(run, { floorAll: true }), ...runChecks(base, { floorAll: true }).map((x) => `baseline: ${x}`)];
+  errs.push(...raisedFloorErrors(run.fake).map((x) => `raised floor: ${x}`), ...raisedFloorErrors(base.fake).map((x) => `raised floor (baseline): ${x}`));
   errs.push(...pushDuringLogErrors({ clone: clone(), fake: run.fake, baseFake: base.fake, pinned: C.e88, moves: [{ base: C.e88, head: C.ede }, { base: C.ede, head: C.main }], final: C.main, figure }));
   const done = doneMinute(run.result);
   if (done == null || done > 90) errs.push(`every part read only at minute ${done}, past 90`);
@@ -301,9 +303,10 @@ test('item 2, a capped read: 12,000 commits added on main (no file touched), abo
   assert.deepEqual(errs.slice(0, 30), []);
 });
 
-test('item 2, a grown project: 600 record files added on main: the first open passes 4,500 counted requests; the page waits at the floor, stays being read across the reset with no Late banner, and every part is read within 2 hours', () => {
+test('item 2, a grown project: 600 record files added on main: the first open passes 4,500 counted requests; the page waits at the floor, no call\'s page requests exceeding the remaining reported before it less 600, stays being read across the reset with no Late banner, and every part is read within 2 hours', () => {
   const run = R.grown();
   const errs = runChecks(run);
+  errs.push(...raisedFloorErrors(run.fake).map((x) => `raised floor: ${x}`));
   const done = doneMinute(run.result);
   const total = countedOf(run.fake.filter((x) => x.minute < (done == null ? 1e9 : done + 1)));
   if (total <= 4500) errs.push(`the first open counted ${total} requests, not past 4,500 (case fault, or a read cheaper than AC7's)`);

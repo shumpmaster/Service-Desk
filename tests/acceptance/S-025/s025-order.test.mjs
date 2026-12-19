@@ -9,12 +9,16 @@
 //
 // The proof: the stand-in desk (s025-standin.mjs), which follows S-025 AC2's order and AC4's rules for a head move
 // while the page's reads are under way, and S-026 AC1 (the page's part of each call sized to the room above the raised
-// floor, 500 plus the reserve it counts from what it holds; the desk's own reads first under it, and placed first in a
-// call that carries both), with every choice they leave open made by a parameter, is run through the fake GitHub on
+// floor, 500 plus the reserve it counts from what it holds, against the room before the call; the desk's own reads
+// first under it; above it, in a desk-first order the desk's own parts are placed in the call first and the page's
+// part sized after them, and in a page-first order the page's part is sized first and the desk's own parts take what
+// is left of the call's 25), with every choice they leave open made by a parameter, is run through the fake GitHub on
 // the cases' own clone, commits, key and moves in every order below, and each run is held to the very rules the locked
 // cases hold the Builder's desk to (s025-lib.mjs pushDuringLogErrors), against a baseline run in the same order with no
 // move, and every run and baseline, at every key, to the floor case's rule (`floorAll`: no read, the desk's own
-// included, takes the remaining below 500, and none is refused). The orders: the page's first call at minute 0, 5, 12,
+// included, takes the remaining below 500, and none is refused) and to the raised floor's bound (s025-lib.mjs
+// `raisedFloorErrors`: no call's counted page requests exceed the remaining reported before it less 600, since the
+// reserve always holds the margin of 100; round 3, the Critic's F1). The orders: the page's first call at minute 0, 5, 12,
 // 26 or 31 (before minute 10, between the moves, and after the reset's move for the floor case); above the raised
 // floor, in each cycle the desk's own reads first or the page's first (S-026 AC1, "Above the floor, either order");
 // a compare made before the commit list's first page or only after it; and the desk's own reads at 10 or 25 units of a
@@ -24,12 +28,15 @@
 // "The checks"): a key at 3,000 with its reset 45 minutes away, a page-first order reaching the raised floor while the
 // desk's own first read is under way, every desk request from then to the reset at its full price and exactly the
 // margin beyond it; the remaining ends at 500 and nothing is refused; and a control run one request beyond the margin
-// takes it to 499, so the proof is shown to depend on the margin. If any order broke a case this test would fail, and
+// takes it to 499, so the proof is shown to depend on the margin. A fourth test shows the raised floor's bound is
+// what catches a desk keeping S-025's plain 500 floor: the stand-in with its reserve set to nothing, in the build's
+// order (desk first) with nothing the desk polls changing after its first read, as on the fake, passes `floorAll` in
+// the floor case and the push during a first open, and fails the bound. If any order broke a case this test would fail, and
 // the case would go back to the Definer rather than be locked (README.md, "The any-order proof").
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { standIn, MARGIN, FLOOR } from './s025-standin.mjs';
-import { pushDuringLogErrors, floorAllErrors, clonePath, C, SD, treePaths, LEDGER, revList, pageReqs } from './s025-lib.mjs';
+import { pushDuringLogErrors, floorAllErrors, raisedFloorErrors, clonePath, C, SD, treePaths, LEDGER, revList, pageReqs } from './s025-lib.mjs';
 import { pushFigure, oldestCommits, isLikelyRecord } from './s025-git.mjs';
 
 const CASES = {
@@ -71,6 +78,7 @@ for (const [name, k] of Object.entries(CASES)) {
         seen.add(order);
         const e = pushDuringLogErrors({ clone, fake: run.fake, baseFake: base.fake, pinned: k.ref, moves: k.moves, final: k.final, figure });
         e.push(...floorAllErrors(run.fake).map((x) => `floorAll: ${x}`), ...floorAllErrors(base.fake).map((x) => `floorAll (baseline): ${x}`));
+        e.push(...raisedFloorErrors(run.fake).map((x) => `raised floor: ${x}`), ...raisedFloorErrors(base.fake).map((x) => `raised floor (baseline): ${x}`));
         if (run.waitedWhileDeskUnderway) seen.add('the page waited at the raised floor while the desk\'s own first read was under way');
         if (run.pageReadWhileDeskUnderway) seen.add('the page read while the desk\'s own first read was under way');
         if (run.doneCycle == null || run.doneCycle > k.deadline) e.push(`every part read only at minute ${run.doneCycle}, past ${k.deadline}`);
@@ -137,7 +145,7 @@ test('any-order proof, S-026: the margin decides the run: a page-first order at 
     const refused = run.fake.filter((x) => x.limited);
     const below = run.fake.filter((x) => x.counted && typeof x.remaining === 'number' && x.remaining < FLOOR);
     if (!control) {
-      e.push(...floorAllErrors(run.fake).map((x) => `floorAll: ${x}`));
+      e.push(...floorAllErrors(run.fake).map((x) => `floorAll: ${x}`), ...raisedFloorErrors(run.fake).map((x) => `raised floor: ${x}`));
       if (run.doneCycle == null || run.doneCycle > resetMin + 60) e.push(`every part read only at minute ${run.doneCycle}, past ${resetMin + 60}`);
       const bad = finalFiles.filter((p) => run.adding.get(p) !== oldest.get(p));
       if (bad.length || run.adding.size !== finalFiles.length) e.push(`the stand-in's adding commits differ from git's at 131984fa for ${bad.length} file(s)`);
@@ -149,5 +157,34 @@ test('any-order proof, S-026: the margin decides the run: a page-first order at 
     for (const x of e) errs.push(`${label}: ${x}`);
   }
   console.log(`# the margin at stake (key 3,000, reset at minute ${resetMin})\n#   ${rows.join('\n#   ')}`);
+  assert.deepEqual(errs, []);
+});
+
+// Round 3 (the Critic's F1): the raised floor's bound catches a desk keeping S-025's plain 500 floor. On the fake
+// nothing the desk polls changes after its first read, so such a desk, in the build's order (the desk's own reads first
+// in each cycle), passes `floorAll`. The stand-in with its reserve set to nothing (`reserve: 'none'`), and no poll part
+// answering 200 once its ETag is held (`unchanged`), is run on the floor case's key and on the push during a first
+// open, the page's first call at minute 0, desk first, desk 25 a call: it must pass `floorAll` (so the bound, not
+// `floorAll`, is what catches it) and fail the bound (held to the opposite: not a failure of the proof). The stand-in
+// as built, in the same runs, passes both.
+test('raised floor (round 3): a desk keeping S-025\'s plain 500 floor passes floorAll on the fake but fails the raised floor\'s bound; the stand-in as built passes both', async () => {
+  const clone = clonePath(SD);
+  const errs = []; const rows = [];
+  const cases = [
+    ['the floor case (131984fa, 2,000, reset at minute 30)', { ref: C.main, rate: { remaining: 2000, reset_at: 30 }, minutes: 95 }],
+    ['a push during a first open (e88db7f8, moves at minutes 10 and 30)', { ref: C.e88, rate: { remaining: 2000, reset_at: 30 }, minutes: 95, head_moves: [{ at: 10, ref: C.ede }, { at: 30, ref: C.main }] }],
+  ];
+  for (const [name, k] of cases) {
+    for (const [label, reserve] of [['plain 500 floor (reserve set to nothing)', 'none'], ['the stand-in as built', undefined]]) {
+      const run = await standIn({ clone, ...k, pageStart: 0, deskFirst: true, compareFirst: false, deskPerCall: 25, pagePerCall: 25, unchanged: true, reserve });
+      const fa = floorAllErrors(run.fake); const rf = raisedFloorErrors(run.fake);
+      const low = Math.min(...run.fake.filter((x) => x.counted && typeof x.remaining === 'number').map((x) => x.remaining));
+      rows.push(`${name}, ${label}: floorAll ${fa.length ? `fails (${fa.length})` : 'passes'}; the bound ${rf.length ? `fails (${rf.length} call(s); the first: ${rf[0]})` : 'passes'}; lowest remaining ${low}; every part read by minute ${run.doneCycle}`);
+      if (fa.length) errs.push(`${name}, ${label}: floorAll fails (${fa[0]})${reserve ? ': the plain-500 desk is not the one floorAll lets pass' : ''}`);
+      if (reserve && !rf.length) errs.push(`${name}, ${label}: the raised floor's bound does not catch it`);
+      if (!reserve && rf.length) errs.push(`${name}, ${label}: ${rf[0]}`);
+    }
+  }
+  console.log(`# the raised floor's bound against a plain-500 desk\n#   ${rows.join('\n#   ')}`);
   assert.deepEqual(errs, []);
 });

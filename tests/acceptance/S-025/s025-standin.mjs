@@ -39,6 +39,9 @@
 // resource GitHub has reported for the hour (`x-ratelimit-resource`, so an answer counted against another resource,
 // E3's first outcome, cannot raise or lower it), and the new hour's first report after a reset.
 //
+// `unchanged: true` makes no poll part answer 200 once its ETag is held, as on the fake, where nothing the desk polls
+// changes after its first read (the Builder's locked cases).
+//
 // `atStake: { beyond }` makes the margin decide the run (S-026, "The checks", third bullet): from the first call at
 // which the page's reads wait at the raised floor while the desk's own first read is still under way (the stake point)
 // to the hour's reset, the desk's own reads make every request at full price and, in all, exactly `beyond` counted
@@ -185,7 +188,9 @@ export async function standIn(o) {
   };
   let ownerHeads = [];
   const pollNoEtagPrice = () => [SD, ...OTHER_PROJECTS].reduce((s, p) => s + pollParts(p).filter((x) => !etags.has(x.url)).reduce((t, x) => t + x.price, 0), 0);
-  const reserve = () => due.reduce((s, d) => s + d.price, 0) + (deskBuilt ? pollNoEtagPrice() : 0) + MARGIN;
+  // `reserve: 'none'` sets the reserve to nothing: a desk keeping S-025's plain 500 floor (s025-order.test.mjs shows the
+  // raised floor's bound fails it).
+  const reserve = () => (o.reserve === 'none' ? 0 : due.reduce((s, d) => s + d.price, 0) + (deskBuilt ? pollNoEtagPrice() : 0) + MARGIN);
   const room = () => (rem == null ? -Infinity : rem - FLOOR - reserve());
 
   // The margin's uses in the at-stake run, and the account of what the desk's own reads make beyond their price.
@@ -363,7 +368,7 @@ export async function standIn(o) {
       if (!prBrought && left >= 9) { bring = true; }
       const reservedForLater = (bring ? 8 : 0) + (stakeFaultPending() ? 1 : 0);
       stale200 = Math.max(0, Math.min(6, left - reservedForLater));
-    } else if (!stake && cy > 0 && cy % 10 === 0) stale200 = 1; // a quiet hour's changed poll, within the margin
+    } else if (!stake && !o.unchanged && cy > 0 && cy % 10 === 0) stale200 = 1; // a quiet hour's changed poll, within the margin
     // the poll calls: Service-Desk's (with the page's runs at work), then the two other projects'
     const sizedRoom = room();
     gh.beginCall({ cycle: cy, kind: 'poll' });
@@ -406,7 +411,9 @@ export async function standIn(o) {
       }
       if (!deskDue && !(wants && r0 >= 1)) break;
       gh.beginCall({ cycle: cy, kind: 'blob' });
-      // The page's part is sized against the room before the call (r0); the desk's own parts are placed first in it.
+      // The page's part is sized against the room before the call (r0). Desk first (or under the raised floor): the desk's
+      // own parts are placed first and the page's part takes what is left within r0. Page first: the page's part is sized
+      // first and the desk's own parts take what is left of the call's 25.
       let pageUnits = 0;
       if (o.deskFirst || !wants || r0 < 1) {
         const used = deskDue ? await deskParts(Math.min(deskPerCall, 25)) : 0;

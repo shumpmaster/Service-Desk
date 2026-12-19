@@ -1187,3 +1187,18 @@ licenses_next: the Check author completes S-025's checks to S-026 with the Criti
 decided_by: owner ("Desk's reads first (Recommended)" and "Accept smaller room (Recommended)", 2026-12-18, asked in session session_01QBwHGLFjVFY4zZy6vCTMw2; recorded in decisions/questions/P-005-s025-floor.md and decisions/questions/P-005-s026-room.md)
 proposed_by: orchestrator (session_01QBwHGLFjVFY4zZy6vCTMw2)
 reversibility: reversible
+
+## L-0091 — S-020's shared-code area read as written: piece 10, a project's page, joins item/P-005 with its commits unchanged
+date: 2026-12-19
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: Piece 10 (build/builder/S-020-page, rounds 1 to 5; round 5 passed by the Reviewer and the Design reviewer, reviews/S-020-pieces/_reviewer-page-round5.md and _design-page-round5.md) changes src/lib files that S-020's Areas touched already covers in a bracketed list after a glob. v3_checks scope reads that list as part of the path and flags 13 changes in commits f90fd679, 58a336cd and 225de94f (Spec: S-020) and 2a2109ac (Spec: S-023). Widen by a ledger entry like L-0088, or remake the commits? Filed as questions/P-005-piece-scope.md (#558).
+decision: This entry widens S-020's and S-023's areas, for piece 10's commits, to the src/lib files the check flags, which the specs' own words already cover. Nothing is rewritten and no meaning changes. The check's reading of a bracketed list after a glob stays a tooling fault for the governance checks' owner.
+extends_scope: src/lib/eventnumbers.js, src/lib/eventreader.js, src/lib/events.js, src/lib/tl-page.js, src/lib/api.js, src/lib/scheduler.js, src/lib/records.js
+licenses_next: the Orchestrator's merge of build/builder/S-020-page at 3c77bfff into item/P-005; piece 12 follows under its own entry
+decided_by: owner ("Ledger entry (Recommended)", 2026-12-19, asked in session session_01QBwHGLFjVFY4zZy6vCTMw2; recorded in decisions/questions/P-005-piece-scope.md)
+proposed_by: orchestrator (session_01QBwHGLFjVFY4zZy6vCTMw2)
+reversibility: reversible

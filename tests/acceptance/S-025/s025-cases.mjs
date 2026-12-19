@@ -20,6 +20,8 @@ export const R = {
   // the one-move case, and its baseline, the key used by nothing else
   oneMove: () => runReads({ label: 'one-move', ref: C.e88, minutes: 65, head_moves: [{ at: 10, ref: C.ede }] }),
   oneMoveBase: () => runReads({ label: 'one-move-baseline', ref: C.e88, minutes: 65 }),
+  // the commit list's page answered with an error four times (AC3: "asked again at each read cycle")
+  listFails: () => runReads({ label: 'list-fails', ref: C.main, minutes: 65, faults: [{ kind: 'commits', status: 502, times: 4 }] }),
   // a record file whose history read fails three times, and a later open from that store
   histFail: () => runReads({ label: 'history-fails', ref: C.main, minutes: 65, faults: [{ kind: 'history', path: FAIL_PATH, status: 502, times: 3 }] }),
   histFailLater: () => runReads({ label: 'history-fails-later', ref: C.main, minutes: 10, store: R.histFail().result.store }),

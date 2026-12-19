@@ -9,10 +9,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { ROOT, ADAPTER, NotYet, NR, instant } from '../S-018/s018-lib.mjs';
+import { ROOT, ADAPTER, NotYet, NR, instant, norm } from '../S-018/s018-lib.mjs';
 import { git, lines, clonePath, C, SD, OWNER, LEDGER, isRecordish, treePaths, revList, isAncestor } from './s025-git.mjs';
 
-export { ROOT, ADAPTER, NotYet, NR, instant };
+export { ROOT, ADAPTER, NotYet, NR, instant, norm };
 export const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const FAKE = path.join(HERE, 's025-github.mjs');
 const TRAP = pathToFileURL(path.join(HERE, '../S-018/d3-trap.mjs')).href;
@@ -138,6 +138,10 @@ export function alwaysErrors(res, fake, { floorAll = false } = {}) {
   }
   return e;
 }
+
+// S-026's floor case rule, for any run read from the fake's log alone (the stand-in's): no request refused by the rate
+// limit, and no counted request, the desk's own included, taking the remaining below 500 (`floorAll`).
+export const floorAllErrors = (fake) => alwaysErrors({ log: [] }, fake, { floorAll: true });
 
 // ---------- reading the fake's log ----------
 export const pageReqs = (fake) => fake.filter((x) => x.for === 'page');
@@ -325,3 +329,27 @@ export function commitTimes(clone, shas) {
   }
   return m;
 }
+
+// The writer an event dated by a commit takes from it, by S-020's "record writer" (S-020 Words; J1, "commit"): the
+// agent its merge commit's `Merged-By:` line names, for a merge; `the Orchestrator` for a commit the Orchestrator
+// writes; `agent <role>` for a commit that carries an `Agent-Session:` trailer, the role its author's name; `not
+// recorded` for anything else, an owner's commit included. Read from git (`%(trailers)`), never from the build.
+export function commitWriters(clone, shas) {
+  const m = new Map();
+  const want = [...new Set(shas.filter(Boolean))];
+  const named = (who) => (norm(who) === 'orchestrator' ? 'the Orchestrator' : `agent ${who}`);
+  for (let i = 0; i < want.length; i += 2000) {
+    const out = git(clone, ['log', '--no-walk=unsorted', '--stdin', '--format=%H%x1f%an%x1f%P%x1f%(trailers:key=Agent-Session,valueonly,separator=%x2c)%x1f%(trailers:key=Merged-By,valueonly,separator=%x2c)'], { input: want.slice(i, i + 2000).join('\n') + '\n' });
+    for (const l of lines(out)) {
+      const [h, an, ps, session, mergedBy] = l.split('\x1f');
+      const merge = ps.trim().split(' ').length > 1;
+      let w = NR;
+      if (merge && mergedBy && mergedBy.trim()) w = named(mergedBy.split(',')[0].trim());
+      else if (norm(an) === 'orchestrator') w = 'the Orchestrator';
+      else if (session && session.trim()) w = named(an);
+      m.set(h, w);
+    }
+  }
+  return m;
+}
+export const sameWriter = (got, want) => (want === NR ? got === NR : typeof got === 'string' && got !== NR && norm(got) === norm(want));

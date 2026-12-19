@@ -15,7 +15,7 @@ import {
   NR, instant, C, SD, clonePath, LEDGER, FLOOR, git, lines, treePaths, revList,
   resultFormErrors, agreementErrors, alwaysErrors, orderErrors, pushDuringLogErrors, heldCommits, pageReqs, countedOf,
   figureReqs, minutesOf, doneMinute, lastView, listed, late, sameEvents, srcPath, gitPlaces, branchesOf, namesBranch,
-  commitTimes, PROJECT_CHECKING,
+  commitTimes, PROJECT_CHECKING, commitWriters, sameWriter,
 } from './s025-lib.mjs';
 import { pushFigure, oldestCommits, isLikelyRecord } from './s025-git.mjs';
 import { R, FAIL_PATH } from './s025-cases.mjs';
@@ -64,7 +64,7 @@ test('item 2, first open: AC7\'s figures: at most 30 issued a call, 6 blob calls
   assert.deepEqual(errs, []);
 });
 
-test('item 2, first open (AC1, J1): every record file\'s events carry its adding commit\'s time, the oldest commit git log gives; 482de75b dates the merge-added handover; dispatch-log/2026-11.jsonl\'s last page is read; no event "time not recorded" but those whose history is empty', async () => {
+test('item 2, first open (AC1, J1): every record file\'s events carry its adding commit\'s time and writer, the oldest commit git log gives; 482de75b dates the merge-added handover; dispatch-log/2026-11.jsonl\'s last page is read; no event "time not recorded" but those whose history is empty', async () => {
   const run = R.first();
   const v = lastView(run.result);
   const errs = [];
@@ -72,6 +72,8 @@ test('item 2, first open (AC1, J1): every record file\'s events carry its adding
   const paths = [...new Set(v.events.map((e) => srcPath(e.source)).filter((p) => p && datedByAdding(p)))];
   const oldest = await oldestCommits(clone(), C.main, paths);
   const times = commitTimes(clone(), [...oldest.values()]);
+  const writers = commitWriters(clone(), [...oldest.values()]);
+  let dated = 0;
   for (const e of v.events) {
     const p = srcPath(e.source);
     if (!p || !datedByAdding(p) || e.reconstructed === true) continue;
@@ -80,9 +82,16 @@ test('item 2, first open (AC1, J1): every record file\'s events carry its adding
     if (!c) { if (ts.length) errs.push(`${e.id} (${p}): a time, though the path has no history`); continue; }
     if (!ts.length) { errs.push(`${e.id} (${p}): drawn "time not recorded", though its adding commit ${c.slice(0, 8)} is read`); continue; }
     const want = times.get(c) || [];
-    if (!ts.some((t) => want.includes(t))) errs.push(`${e.id} (${p}): times ${e.occurred_at} / ${e.recorded_at}, not its adding commit ${c.slice(0, 8)}'s (${want.map((t) => new Date(t).toISOString()).join(' / ')})`);
+    if (!ts.some((t) => want.includes(t))) { errs.push(`${e.id} (${p}): times ${e.occurred_at} / ${e.recorded_at}, not its adding commit ${c.slice(0, 8)}'s (${want.map((t) => new Date(t).toISOString()).join(' / ')})`); continue; }
+    // dated by its adding commit, so its writer is that commit's, by S-020 J1's record writer (AC1: "its time and
+    // writer come from the file's adding commit")
+    dated += 1;
+    const w = writers.get(c);
+    if (!sameWriter(e.writer, w)) errs.push(`${e.id} (${p}): writer ${JSON.stringify(e.writer)}, but its adding commit ${c.slice(0, 8)} gives ${JSON.stringify(w)} by S-020 J1's record writer`);
     if (errs.length > 20) break;
   }
+  if (!dated) errs.push('no event is dated by its adding commit');
+  console.log(`# adding commits: ${dated} events dated and written by their adding commits`);
   const hand = v.events.filter((e) => srcPath(e.source) === 'docs/handoff/2026-11-15-chief-of-staff-p005-12-building.md');
   if (!hand.some((e) => [e.occurred_at, e.recorded_at].some((t) => instant(t) === Date.parse('2026-11-17T03:20:45Z')))) errs.push('no event of docs/handoff/2026-11-15-chief-of-staff-p005-12-building.md carries 482de75b\'s 2026-11-17T03:20:45Z');
   const dl = fileHistoryReqs(run.fake, 'dispatch-log/2026-11.jsonl').filter((x) => x.status === 200);
@@ -90,7 +99,7 @@ test('item 2, first open (AC1, J1): every record file\'s events carry its adding
   assert.deepEqual(errs, []);
 });
 
-test('item 2, branches (AC2, J1): the open branches are exactly those git merge-base --is-ancestor finds not on main; claude/new-session-yxwr2g is on main; AC2\'s order; every commit-list page asks sha=131984fa…; no compare with a branch head', () => {
+test('item 2, branches (AC2, J1): the open branches are exactly those git merge-base --is-ancestor finds not on main, each drawn open (not done or passed) at its head commit\'s time and title; claude/new-session-yxwr2g is on main; AC2\'s order; every commit-list page asks sha=131984fa…; no compare with a branch head', () => {
   const run = R.first();
   const v = lastView(run.result);
   const errs = [...orderErrors(run.fake, C.main)];
@@ -104,7 +113,19 @@ test('item 2, branches (AC2, J1): the open branches are exactly those git merge-
   const branches = branchesOf(clone());
   const places = gitPlaces(clone(), C.main, branches);
   const evs = ((v && v.events) || []).filter((e) => e.kind === 'branch');
-  for (const b of places.open) if (!evs.some((e) => namesBranch(e, b))) errs.push(`open branch ${b.name} (${b.sha.slice(0, 8)}) is not drawn`);
+  const heads = new Map(lines(git(clone(), ['log', '--no-walk=unsorted', '--stdin', '--format=%H%x1f%aI%x1f%cI%x1f%B%x1e'], { input: places.open.map((b) => b.sha).join('\n') + '\n' })).join('\n').split('\x1e').map((r) => r.replace(/^\n+/, '')).filter(Boolean).map((r) => { const [h, a, c, msg] = r.split('\x1f'); return [h, { times: [Date.parse(a), Date.parse(c)], headline: (msg || '').split('\n')[0] }]; }));
+  for (const b of places.open) {
+    const mine = evs.filter((e) => namesBranch(e, b));
+    if (!mine.length) { errs.push(`open branch ${b.name} (${b.sha.slice(0, 8)}) is not drawn`); continue; }
+    // S25-4: an open branch is drawn open: no event of it done or passed
+    const closed = mine.filter((e) => ['done', 'passed'].includes(e.state));
+    if (closed.length) errs.push(`open branch ${b.name} (${b.sha.slice(0, 8)}) is drawn ${closed[0].state} (${closed[0].id}), though git finds it not on main`);
+    // AC2: drawn at its head commit's time and title, from the branches read
+    const h = heads.get(b.sha);
+    if (h && !mine.some((e) => [e.occurred_at, e.recorded_at].some((t) => h.times.includes(instant(t))))) errs.push(`open branch ${b.name}: not drawn at its head commit ${b.sha.slice(0, 8)}'s time (${new Date(h.times[1]).toISOString()})`);
+    if (h && !mine.some((e) => [e.title, e.plain_title].includes(h.headline))) errs.push(`open branch ${b.name}: not drawn with its head commit's title ${JSON.stringify(h.headline)}`);
+    if (errs.length > 30) break;
+  }
   for (const b of places.onMain) { const e = evs.find((x) => namesBranch(x, b) && !['done', 'passed'].includes(x.state)); if (e) errs.push(`branch ${b.name} (${b.sha.slice(0, 8)}) is on main by git, but drawn as ${e.state} (${e.id})`); }
   const ns = branches.find((b) => b.name === 'claude/new-session-yxwr2g');
   if (!ns || !places.onMain.includes(ns)) errs.push('claude/new-session-yxwr2g (7bb9c7dd) is not on main by git (case fault)');
@@ -132,7 +153,7 @@ test('item 2, floor: the key at 2,000 with its reset 30 minutes away: the page\'
 
 test('item 2, a push during a first open: pinned to e88db7f8 from minute 0; moves at minute 10 (ede68a51) and at the reset (131984fa); each adds at most AC7\'s push figure over the baseline; nothing made again; every commit-list page sha=e88db7f8…; the list joined with the compares\' commits is git rev-list 131984fa\'s; the compares e88db7f8...ede68a51 and ede68a51...131984fa; every part read within 60 minutes after the reset; then a first open\'s at 131984fa', () => {
   const run = R.pushDuring(); const base = R.pushDuringBase();
-  const figure = pushFigure(clone(), C.e88, C.ede).figure + pushFigure(clone(), C.ede, C.main).figure;
+  const figure = pushFigure(clone(), C.e88, C.ede, isLikelyRecord).figure + pushFigure(clone(), C.ede, C.main, isLikelyRecord).figure;
   const errs = [...runChecks(run), ...runChecks(base)];
   errs.push(...pushDuringLogErrors({ clone: clone(), fake: run.fake, baseFake: base.fake, pinned: C.e88, moves: [{ base: C.e88, head: C.ede }, { base: C.ede, head: C.main }], final: C.main, figure }));
   const done = doneMinute(run.result);
@@ -143,7 +164,7 @@ test('item 2, a push during a first open: pinned to e88db7f8 from minute 0; move
 
 test('item 2, the one-move case: the key used by nothing else, the head moved at minute 10 alone: every part read within 60 minutes; every commit-list page sha=e88db7f8…; the list joined with the compare\'s commits is git rev-list ede68a51\'s; one compare, e88db7f8...ede68a51', () => {
   const run = R.oneMove(); const base = R.oneMoveBase();
-  const figure = pushFigure(clone(), C.e88, C.ede).figure;
+  const figure = pushFigure(clone(), C.e88, C.ede, isLikelyRecord).figure;
   const errs = [...runChecks(run), ...runChecks(base)];
   errs.push(...pushDuringLogErrors({ clone: clone(), fake: run.fake, baseFake: base.fake, pinned: C.e88, moves: [{ base: C.e88, head: C.ede }], final: C.ede, figure }));
   const done = doneMinute(run.result);
@@ -174,6 +195,25 @@ test('item 2, a record file whose history read fails: answered with an error thr
   assert.deepEqual(errs.slice(0, 30), []);
 });
 
+test('item 2, a failed read of the commit list (AC3): answered with an error four times, it is asked again at each read cycle, once a cycle, never given up; then read to its end, and every part read within 60 minutes', () => {
+  const run = R.listFails();
+  const errs = runChecks(run);
+  const asks = run.fake.filter((x) => x.kind === 'commits' && x.for === 'page');
+  const failed = asks.filter((x) => x.fault);
+  if (failed.length !== 4) errs.push(`the commit list failed ${failed.length} time(s), not the case's 4 (case fault, or the list was not asked again)`);
+  const cyc = failed.map((x) => x.cycle);
+  if (new Set(cyc).size !== cyc.length) errs.push(`the commit list was asked again within a read cycle after failing (cycles ${cyc.join(', ')}); AC3 asks it again at each read cycle`);
+  for (let i = 1; i < cyc.length; i++) if (cyc[i] !== cyc[i - 1] + 1 && !run.result.waits.some((m) => m > failed[i - 1].minute && m < failed[i].minute)) errs.push(`the commit list was not asked again in the read cycle after cycle ${cyc[i - 1]} (next ask in cycle ${cyc[i]})`);
+  const ok = asks.find((x) => x.status === 200);
+  if (!ok) errs.push('the commit list was never read after its failures');
+  else if (failed.length && ok.cycle !== cyc[cyc.length - 1] + 1) errs.push(`after its last failure (cycle ${cyc[cyc.length - 1]}) the commit list was next read in cycle ${ok.cycle}, not the next read cycle`);
+  const held = heldCommits(clone(), run.fake);
+  if (held.missing.length) errs.push(`commit-list pages never read: ${held.missing.slice(0, 3).join('; ')}`);
+  const done = doneMinute(run.result);
+  if (done == null || done > 60) errs.push(`every part read only at minute ${done}, past 60`);
+  assert.deepEqual(errs.slice(0, 30), []);
+});
+
 test('item 2, a later open with the kept read, nothing changed: in minutes 0 to 4 at most 3 + ⌈b/100⌉ counted requests for the page; the runs at work at later polls all 304; no blob, history, commit-list, compare or tree read; the store the first open leaves is read back whole', () => {
   const run = R.later();
   const errs = runChecks(run);
@@ -194,7 +234,7 @@ test('item 2, a later open with the kept read, nothing changed: in minutes 0 to 
 
 test('item 2, a push while the page is shown (b9a001ee to 131984fa, 211 commits, two first-parent versions of docs/LEDGER.md): at most ⌈n/100⌉ + t + 2k + m + ℓ counted requests for the page, from git; no commit-list page; then a first open\'s at 131984fa', () => {
   const run = R.b9aPush();
-  const f = pushFigure(clone(), C.b9a, C.main);
+  const f = pushFigure(clone(), C.b9a, C.main, isLikelyRecord);
   const errs = [...runChecks(R.b9aFirst()), ...runChecks(run)];
   const n = countedOf(figureReqs(run.fake));
   if (n > f.figure) errs.push(`${n} counted requests for the page; AC7 allows ${f.figure} (n ${f.n}, t ${f.t}, k ${f.k}, m ${f.m}, ℓ ${f.l})`);
@@ -202,13 +242,13 @@ test('item 2, a push while the page is shown (b9a001ee to 131984fa, 211 commits,
   if (lists.length) errs.push(`${lists.length} commit-list page(s) read after a push`);
   if (f.v !== 2) errs.push(`git gives ${f.v} first-parent versions of docs/LEDGER.md in b9a001ee..131984fa, not 2 (case fault)`);
   errs.push(...sameEvents(lastView(run.result), lastView(R.first().result), 'b9a001ee to 131984fa'));
-  console.log(`# b9a001ee -> 131984fa: ${n} counted for the page, figure ${f.figure} (n ${f.n}, t ${f.t}, k ${f.k}, m ${f.m}, ℓ ${f.l}, over the Check author's superset of record files)`);
+  console.log(`# b9a001ee -> 131984fa: ${n} counted for the page, figure ${f.figure} (n ${f.n}, t ${f.t}, k ${f.k}, m ${f.m}, ℓ ${f.l}, over the record files S-025's Words and S-020 J1's census name, RECORD_LIKELY)`);
   assert.deepEqual(errs.slice(0, 30), []);
 });
 
 test('item 2, a push from a kept store at 818df643 to 131984fa (1,862 commits, 1,995 files by git): the compare lists 300 files, so one tree read; the figure holds; no commit-list page; then a first open\'s at 131984fa', () => {
   const run = R.s818Push();
-  const f = pushFigure(clone(), C.s818, C.main);
+  const f = pushFigure(clone(), C.s818, C.main, isLikelyRecord);
   const errs = [...runChecks(R.s818First()), ...runChecks(run)];
   const n = countedOf(figureReqs(run.fake));
   if (n > f.figure) errs.push(`${n} counted requests for the page; AC7 allows ${f.figure}`);

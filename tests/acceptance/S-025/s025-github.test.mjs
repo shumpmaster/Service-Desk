@@ -143,7 +143,7 @@ test('item 1: the branches query in J12\'s GraphQL form, 100 a page, every ref u
   assert.ok(gh.log[gh.log.length - 1].meta.last, 'the last page is marked');
 });
 
-test('the Check author\'s reading of the record files gives the Facts\' counts at 131984fa: {0: 3, 1: 3, 2: 519, 3: 1025}, 1,550 in all (used by the stand-in desk only)', () => {
+test('the Check author\'s reading of the record files gives the Facts\' counts at 131984fa: {0: 3, 1: 3, 2: 519, 3: 1025}, 1,550 in all (the stand-in desk reads it, and the push figures count over it)', () => {
   const c = {};
   for (const p of treePaths(clonePath(SD), C.main)) { const k = LIKELY_CLASS(p); if (k != null) c[k] = (c[k] || 0) + 1; }
   assert.deepEqual(c, { 0: 3, 1: 3, 2: 519, 3: 1025 });

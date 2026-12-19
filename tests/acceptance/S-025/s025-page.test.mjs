@@ -5,7 +5,7 @@
 // s025-cases.mjs's, shared with s025-reads.test.mjs. Before the build every test fails with `does not exist yet`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { minutesOf, doneMinute, lastView, listed, late, PROJECT_CHECKING, T0, iso } from './s025-lib.mjs';
+import { minutesOf, doneMinute, lastView, listed, late, PROJECT_CHECKING, T0, iso, NR, instant } from './s025-lib.mjs';
 import { flat, holdsClock, place } from '../S-023/d2-lib.mjs';
 import { R } from './s025-cases.mjs';
 
@@ -122,11 +122,33 @@ test('item 3, AC11: "Can\'t read since <time>" gives the kept read\'s time when 
   assert.ok(!nowMinutes.some((k) => holdsClock(t.slice(0, 60), k)), `the block's time is a time of this opening's failed reads: ${t.slice(0, 60)}`);
 });
 
-test('item 3, AC12: once every part is read the pill names a phase (or "No phases yet"), never "Checking"; while a part is unread it says "Checking"', () => {
+// AC12, S25-3: on Service-Desk at 131984fa, once every part is read, an event of the list is placed in a phase, so the
+// pill names the phase of the newest event placed in one (the round 3 brief's item 6, as AC12 has it). An event is placed
+// in a phase when J1's `number` begins with that phase row's number: S-022 AC1 fixes the phases' numbers by their place
+// among Discovery, Design, Build and Launch (1 to 4), and the project-level rows (5 on) hold no phase (S-022 AC2, AC3).
+// Its time is its `occurred_at`, else its `recorded_at`. AC12's two other cases (a status-file phase; the plan's first
+// phase, with none) need a status file's phase, whose form no record of the four projects holds (README.md, S25-3).
+const PHASES = ['Discovery', 'Design', 'Build', 'Launch'];
+const phaseWords = (t) => PHASES.filter((p) => new RegExp(`\\b${p}\\b`).test(String(t)));
+test('item 3, AC12: once every part is read the pill names the phase of the newest event placed in a phase, never "Checking"; while a part is unread it says "Checking"', () => {
   const run = R.first();
   const done = doneMinute(run.result);
   assert.ok(done != null, 'the list was never drawn');
-  const p = String(pill(run.result.views[done]));
-  assert.ok(p && !/Checking/.test(p) && !/no phase pill place/.test(p), `the pill says ${JSON.stringify(p)} once every part is read`);
   if (done > 0) assert.ok(/Checking/.test(String(pill(run.result.views[done - 1]))), 'the pill does not say "Checking" while a part is unread');
+  const v = lastView(run.result);
+  const evs = ((v && v.events) || []).filter((e) => typeof e.number === 'string' && /^[1-4](\.|$)/.test(e.number) && e.number.includes('.'));
+  const when = (e) => instant(e.occurred_at !== NR ? e.occurred_at : e.recorded_at);
+  const timed = evs.filter((e) => Number.isFinite(when(e)));
+  assert.ok(timed.length, 'no event of Service-Desk\'s list is placed in a phase (numbered inside a phase row, 1 to 4), though its plans and records place them (case fault, or no event numbered)');
+  const newest = Math.max(...timed.map(when));
+  const want = new Set(timed.filter((e) => when(e) === newest).map((e) => PHASES[Number(e.number.split('.')[0]) - 1]));
+  const errs = [];
+  for (const [label, view] of [[`minute ${done}, once every part is read`, run.result.views[done]], ['the last minute', v]]) {
+    const p = String(pill(view));
+    const named = phaseWords(p);
+    if (/Checking/.test(p) || /no phase pill place/.test(p)) errs.push(`${label}: the pill says ${JSON.stringify(p)}`);
+    else if (named.length !== 1 || !want.has(named[0])) errs.push(`${label}: the pill says ${JSON.stringify(p)}; the newest event placed in a phase (${new Date(newest).toISOString()}) is in ${[...want].join(' or ')}`);
+  }
+  console.log(`# AC12: newest placed event at ${new Date(newest).toISOString()} in ${[...want].join(' or ')}; the pill says ${JSON.stringify(String(pill(v)))}`);
+  assert.deepEqual(errs, []);
 });

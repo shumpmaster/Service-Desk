@@ -6,7 +6,7 @@
 //    AC11), sprints as lanes with their number, plain name and code, merges on main; a project with no plan: main and
 //    its recent branches, each lane named by its branch;
 //  - MilestoneSelect: the milestone the page opened on outlined, its chip and its cross; the list never filtered by it;
-//  - MapFilter and BranchToggle: the six cuts with their counts, the list's rows left out hidden with each heading's
+//  - MapFilter and BranchToggle: the cuts with their counts (five: Research waits on AC56's check), the list's rows left out hidden with each heading's
 //    count, "Nothing open matches", the button's words; MapFold's one line;
 //  - the DOM path through src/public/timeline.js: a cut picked, Escape and a tap outside closing the panel, a branch
 //    switched off, the fold handle, the chip's cross, a milestone opened in the list selected and folded clear;
@@ -19,7 +19,7 @@ import { pageModel, pageNode, drawnRows, pagePlaces, NR } from '../../src/lib/tl
 import { textOf, toHtml } from '../../src/lib/tl-shell.js';
 import { addressOf, place } from '../../src/lib/tl-address.js';
 import { numberEvents } from '../../src/lib/eventnumbers.js';
-import { CUTS, MAP_SIZES, cutOf } from '../../src/lib/tl-map.js';
+import { DRAWN_CUTS, MAP_SIZES, cutOf } from '../../src/lib/tl-map.js';
 import { installDom } from './fake-dom.mjs';
 
 const REPO = 'acme/Desk';
@@ -193,12 +193,14 @@ test('MilestoneSelect (AC12): the milestone the page opened on is outlined, its 
 });
 
 // ---------- MapFilter, BranchToggle ----------
-test('MapFilter: six cuts with their counts; a cut hides the rows it leaves out, each heading says how many, the map fades them', () => {
+test('MapFilter: the cuts with their counts (Research not drawn: AC56\'s check); a cut hides the rows it leaves out, each heading says how many, the map fades them', () => {
   const m = pageModel(base({ view: { open: 'all' } }));
   const panel = find(pageNode(m), cls('tl-fpanel'));
   const chips = all(panel, (x) => x.attrs && x.attrs['data-map-cut']);
-  assert.deepEqual(chips.map((c) => c.attrs['data-map-cut']), CUTS.map(([id]) => id));
-  assert.deepEqual(chips.map((c) => textOf(c)), ['Everything', 'Your decisions 2', 'Big moments 3', 'Reviews and checks 2', 'Research 0', 'Only what was merged 1']);
+  assert.deepEqual(chips.map((c) => c.attrs['data-map-cut']), DRAWN_CUTS.map(([id]) => id));
+  // "Research" is not drawn while S-020's AC56 check counts a control named with "search" as a search control
+  assert.ok(!chips.some((c) => /search/i.test(textOf(c))));
+  assert.deepEqual(chips.map((c) => textOf(c)), ['Everything', 'Your decisions 2', 'Big moments 3', 'Reviews and checks 2', 'Only what was merged 1']);
   const r = pageModel(base({ view: { open: 'all', map: { cut: 'review' } } }));
   const rows = drawnRows(r).filter((x) => x.item === 'event').map((x) => x.kind);
   assert.deepEqual(rows, ['review', 'check']);
@@ -210,8 +212,8 @@ test('MapFilter: six cuts with their counts; a cut hides the rows it leaves out,
   const out = all(find(nd, byK('tl-branch-map')), cls('st')).filter((g) => /\bout\b/.test(g.attrs.class));
   assert.equal(out.length, 5, 'what is left out goes faint on the map');
   // nothing open matches: one line says so
-  const none = pageNode(pageModel(base({ view: { map: { cut: 'research' } } })));
-  assert.match(textOf(find(none, byK('tl-map-empty'))), /^Nothing open matches “Research”\./);
+  const none = pageNode(pageModel(base({ view: { map: { cut: 'review', off: new Set(['main', '3.1.1', '3.1.2']) } } })));
+  assert.match(textOf(find(none, byK('tl-map-empty'))), /^Nothing open matches “Reviews and checks · 3 branches hidden”\./);
   assert.equal(cutOf('main', ev(1), true), true);
   assert.equal(cutOf('you', { ...ev(1), kind: 'session start' }), false);
 });

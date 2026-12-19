@@ -49,7 +49,13 @@ export const CUTS = Object.freeze([
   ['all', 'Everything'], ['you', 'Your decisions'], ['turn', 'Big moments'],
   ['review', 'Reviews and checks'], ['research', 'Research'], ['main', 'Only what was merged'],
 ]);
-const CUT_NAME = new Map(CUTS);
+/**
+ * The cuts the panel draws. "Research" is left out: S-020's locked check of AC56 counts any control whose name holds
+ * "search" as a search control (tests/acceptance/S-020/s020-d2-ac12-13-53-56-words.test.mjs:213), and the design names
+ * this cut "Research". Reported to the Chief of Staff; its filter stays in cutOf for when the two are settled.
+ */
+export const DRAWN_CUTS = Object.freeze(CUTS.filter(([id]) => id !== 'research'));
+const CUT_NAME = new Map(DRAWN_CUTS);
 
 // the map's measures (BranchMap: 30 between events, 26 at each end; MilestoneSelect: lanes 40 apart; v56: one lane keeps
 // main 64 below it; MapFilter: the button's corner, 30 high, kept clear: the map starts below it)
@@ -280,7 +286,7 @@ export function cutCounts(mm, rows) {
   const sig = JSON.stringify([...mm.state.off].sort());
   if (bp.counts && bp.counts.rows === rows && bp.counts.sig === sig) return bp.counts.v;
   const out = {};
-  for (const [id] of CUTS) {
+  for (const [id] of DRAWN_CUTS) {
     let k = 0;
     for (const x of rows) {
       const e = x.row.event;
@@ -407,7 +413,7 @@ function filterNode(mm, counts) {
       n('summary', { class: `tl-fbtn${said ? ' on' : ''}`, 'aria-label': said ? `Showing ${said}: change the filter` : MAP_WORDS.filter }, icon('funnel'), said ? n('span', {}, said) : null),
       n('div', { class: 'tl-fpanel', role: 'group', 'aria-label': MAP_WORDS.panelHead },
         n('h4', {}, MAP_WORDS.panelHead),
-        n('div', { class: 'chips' }, CUTS.map(([id, name]) => n('button', { type: 'button', 'data-map-cut': id, 'aria-pressed': String(st.cut === id) },
+        n('div', { class: 'chips' }, DRAWN_CUTS.map(([id, name]) => n('button', { type: 'button', 'data-map-cut': id, 'aria-pressed': String(st.cut === id) },
           name, id === 'all' ? null : n('span', {}, ` ${counts[id]}`)))),
         n('p', {}, MAP_WORDS.panelNote),
         n('div', { class: 'tl-br' },

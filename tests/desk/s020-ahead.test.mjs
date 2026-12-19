@@ -131,11 +131,13 @@ test('AC52, AC55: a project with no plan says "No plan on record yet" with Ask f
   assert.equal(pl['action plan'], null);
 });
 
-test('AC52 (S-025 AC6): while the plans are unread, Ahead says it is being read, never "No plan on record yet"', () => {
+test('AC52 (S-025 AC6): while the plans are unread, Ahead draws its divider and line only, never "No plan on record yet"; the page says "Checking <project>…" once', () => {
   const m = model({ unreadParts: { plan: true } });
   const t = textOf(aheadNode(m).node);
-  assert.ok(t.includes('Checking Service-Desk…'));
-  assert.ok(!t.includes('No plan on record yet'));
+  assert.ok(t.includes('Ahead') && !t.includes('Checking Service-Desk…'), '"Checking <project>…" is said once, above the list');
+  assert.ok(!t.includes('No plan on record yet') && !t.includes('Not milestones yet'));
+  const page = textOf(pageNode(m));
+  assert.equal((page.match(/Checking Service-Desk…/g) || []).length, 1, 'the page says it once');
 });
 
 // ---------- a milestone's sheet (AheadSheets) and the Gauge ----------

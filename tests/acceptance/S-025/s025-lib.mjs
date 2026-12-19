@@ -270,7 +270,10 @@ export function listRows(v) {
   const now = rows.findIndex((r) => r.item === 'now');
   return rows.slice(from < 0 ? 0 : from, now < 0 ? rows.length : now + 1);
 }
-export const listKey = (v) => JSON.stringify(listRows(v).map((r) => [r.item, r.event, r.number, r.title]));
+// A row's key is its item, event, number and title, except the Now row's, which is its item alone: the time after
+// "Now ·" moves as a minute passes, which AC5 allows (specs/S-025.md:75, "A minute's passing changes only the words
+// that name times"), so it is not the list changing (the owner's "Correct the one", decisions/questions/P-005-s025-now-time.md).
+export const listKey = (v) => JSON.stringify(listRows(v).map((r) => (r.item === 'now' ? [r.item] : [r.item, r.event, r.number, r.title])));
 // AC6 on a later open (round 4, the owner's "Correct the three", decisions/questions/P-005-s025-checks-fix.md): the
 // minutes in which a part of the list is unread, read from J2's `log` (each call's minute) with the fake's log naming
 // the call: from minute 0 until the minute of the call in which the opening's first head read and its first round's

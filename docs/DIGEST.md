@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-12: 78 active rulings and 0 kills, from 86 ledger entries.
+As of 2026-12-19: 80 active rulings and 0 kills, from 88 ledger entries.
 
 ## Active rulings
 
@@ -51,6 +51,8 @@ As of 2026-12-12: 78 active rulings and 0 kills, from 86 ledger entries.
 | L-0086 | S-023 is frozen at draft 2 (frozen_at: 2026-12-09; the Definer's 3ecdbcf8), changing no criterion's meaning: the freezing commit makes only the wording edits round 2 … | 2026-12-09 | never |
 | L-0087 | S-024 is frozen at draft 3 (frozen_at: 2026-12-12; the Definer's f57141b5), changing no criterion: the freezing commit sets its status and cites the review and … | 2026-12-12 | never |
 | L-0088 | This entry widens S-023's areas, for those commits, to the src/lib files the check flags, which S-023's own words already cover (src/lib/**). Nothing is rewritten … | 2026-12-12 | never |
+| L-0089 | S-025 is frozen at draft 5 (frozen_at: 2026-12-18; the Definer's 3f3dd6a0, after 9c5205a7 gave two Facts bullets their evidence), changing no criterion. The owner accepts … | 2026-12-18 | never |
+| L-0090 | S-026 extends S-025 and is frozen at draft 3 (frozen_at: 2026-12-19; the Definer's 6f136d1f), after plan review rounds 1 and 2 failed and round 3 … | 2026-12-19 | never |
 
 ### project
 | ID | Decision | Since | Expires |

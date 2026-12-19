@@ -1,0 +1,20 @@
+Verdict: PASS
+Outcome: The fix keys the Now row by its item alone and leaves every other row's key as it was, which matches the owner's "Correct the one" and S-025 AC5, and it loses nothing that AC6 requires.
+
+**What I could and could not check.** I have no shell, so I could not run `git diff 12ea1b75 14e084be`. I read the file at 14e084be after your note, and read it once before the checkout moved, when it was at 526facaf. Between the two reads, line 273 (the old `listKey`) became lines 273-276: three new comment lines and one replaced line. That is your 4 lines added, 1 removed. I am taking "one file" from the diff stat you gave me. I did not read src/, tests/desk/, reviews/S-020-pieces/ or any Builder return.
+
+Findings:
+
+1. Does only what was approved. Not blocking. tests/acceptance/S-025/s025-lib.mjs:276 changes the map so that `r.item === 'now'` gives `[r.item]`, and every other row still gives `[r.item, r.event, r.number, r.title]`. Nothing else around it changed: `listRows` (:267-272), `laterOpenUnread` (:283-298) and `laterOpenErrors` (:299-309) read the same as at 526facaf. The card (questions/P-005-s025-now-time.md:7) says "compare the Now row without its time". The code drops the whole of the Now row's title, plus its event and number, not only the time. Under AC5 (specs/S-025.md:75) the Now row's words are "Now · <time>", so the two should come out the same. I could not confirm from the view's row data that the Now row holds nothing else, because that is in src/, which I was told not to read. If the Now row ever carried a number or other words, the new key would miss changes to them. Nothing needs to change now. It is worth one line in the Reviewer's next check of piece 10.
+
+2. Narrows the test to the plan without weakening AC6. Not blocking. AC6 (specs/S-025.md:87-91) protects the rows' numbers and states until every part is read, then one whole replacement. Item 3 (:161-162) asks for the kept rows and numbers unchanged until the read finishes. Phase, milestone and event rows are still keyed on event, number and title. The Now row is still keyed by being there and by its place, since `listRows` keeps the order and cuts the list at Now, so adding, removing or moving it still counts as a change. The new key misses only changes to the Now row's own fields, and AC5 allows the time among them to change. I found no case that AC6 requires, the old key caught, and the new key misses.
+   - The change also makes the test stricter where it matters. Under the old key, the clock moving at minute 1 set `change` to 1. That cut the unread window at :293 down to minute 0, so the check at :306 never looked for "Not begun" and the other words after that minute. With the new key, the window runs to the real list change, so that check now covers the minutes AC6 is about. This fits the card's report (:8) that the Definer's probe found "Not begun" drawn a minute early once the clock was left out.
+   - The one-draw check at :307 no longer fails just because the clock ticked between the change minute and the last view. It still fails a list drawn in two steps.
+   - Already true before this change, and not touched by it: the key has never held a row's state, so states are checked only through the forbidden words at :306.
+
+3. Citing decisions/questions/P-005-s025-now-time.md before it lands. Acceptable, not blocking. The comment just below it (:277) already cites decisions/questions/P-005-s025-checks-fix.md. That record is not on this checkout either, and it exists on main at /home/user/Service-Desk/decisions/questions/P-005-s025-checks-fix.md, under the same name as its card. The new path follows the same pattern from questions/P-005-s025-now-time.md. One condition: the answer record must land under exactly that name when #560 merges, or the comment will point at nothing. The Orchestrator should confirm the path when recording the answer.
+
+Files:
+- /tmp/claude-0/s/314175813734/scratchpad/wt-critic-c25/tests/acceptance/S-025/s025-lib.mjs
+- /tmp/claude-0/s/314175813734/scratchpad/wt-critic-c25/specs/S-025.md
+- /home/user/Service-Desk/questions/P-005-s025-now-time.md

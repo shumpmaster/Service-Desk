@@ -127,7 +127,7 @@ test('AC53: the Words sheet says the workers are AI sessions and carries strike,
     at = i;
   }
   for (const role of ['the Chief of Staff', 'the scheduler', 'the spec writer', 'the test writer', 'the builder', 'the reviewer', 'the Critic', 'Triage', 'the Researcher', 'the Source checker', 'the user stand-in']) {
-    assert.ok(t.toLowerCase().includes(role.toLowerCase()), `Who does the work does not name ${role}`);
+    assert.ok(t.toLowerCase().includes(role.replace(/^the /i, '').toLowerCase()), `Who does the work does not name ${role} (as v56's entry writes it, with or without a leading "the")`); // L-0100: v56's names ("Chief of Staff", "Scheduler (the Orchestrator)", "Researcher", "Source checker", "User stand-in")
   }
 });
 

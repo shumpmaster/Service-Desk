@@ -57,6 +57,7 @@ export const PAGE_WORDS = {
   cantRead: 'Can’t read',
   atWork: 'At work now',
   noSession: 'At work now · no AI session here',
+  noSessionEver: 'No AI session has worked here in the records read',
   setOut: 'Set out to:',
   pipeline: 'The pipeline',
   handover: 'Handover needed',
@@ -64,6 +65,9 @@ export const PAGE_WORDS = {
   aheadLine: 'What’s planned from here, in your order. No rough finish is estimated yet; when your Chief of Staff makes one, it is an expectation, never a deadline.',
   noPhasesShort: 'No phases',
   checking: 'Checking',
+  menuReading: 'Its phases show here once they are read.',
+  menuMore: 'Any other phase shows here once the rest is read.',
+  menuNone: 'When a plan is on record, its phases and gates show here.',
   sessionsHead: 'At work now · all sessions',
   waits: 'Waits on you here',
 };
@@ -305,6 +309,31 @@ function listParts(input, project) {
   return v;
 }
 
+/**
+ * The phase the page's own phase pill names (Design B6), from a list built by listParts: the phase holding the newest
+ * event (the fold opened at load), else the newest event placed in a phase; with a plan and no event in a phase yet, the
+ * plan's first phase. None only when the read shows there is no plan. { current, number } or null.
+ */
+function phaseOfList(lp) {
+  const phaseOfRow = (x) => { const p = partsOf(x.row.number); return p && p[0] >= 1 && p[0] <= PHASES.length ? p[0] : null; };
+  const placed = lp.timed.find((x) => phaseOfRow(x));
+  const pn = placed ? phaseOfRow(placed) : null;
+  const firstPlanned = [...lp.plans.values()].filter((p) => PHASES.includes(p.phase)).sort((a, b) => a.order - b.order)[0];
+  return pn ? { current: (lp.tree.find((r) => r.item === 'phase' && r.number === String(pn)) || {}).title || PHASES[pn - 1], number: pn }
+    : firstPlanned ? { current: firstPlanned.phase, number: PHASES.indexOf(firstPlanned.phase) + 1 } : null;
+}
+
+/**
+ * L-0097: the phase a project's page labels, for home's PhaseSeries, from the page's list as read (`input` as pageModel
+ * takes it: project, events, levels, files, sessions): { current } where the label names one of the four phases, else
+ * null. Null too while the list is unread (`events` null), as the label then says "Checking".
+ */
+export function pageLabelPhase(input) {
+  if (!input || !Array.isArray(input.events)) return null;
+  const ph = phaseOfList(listParts(input, input.project));
+  return ph && PHASES.includes(ph.current) ? { current: ph.current } : null;
+}
+
 export function pageModel(input) {
   const now = input.now;
   const tz = input.tz || TZ;
@@ -356,15 +385,7 @@ export function pageModel(input) {
   // J15: a failed read of the runs at work is "unknown", never "no run" nor the list of an earlier read
   const pipeline = state === 'cant' || state === 'error' || input.runsFailed === true ? 'unknown' : !parts.runs ? 'checking' : null;
   const atWork = { project, runs: pipeline === 'unknown' ? [] : runs, sessions: open_.map((s) => s.session), pipeline };
-  // The phase pill names the current phase (Design B6): the phase holding the newest event (the fold opened at load),
-  // else the newest event placed in a phase; with a plan and no event in a phase yet, the plan's first phase. None only
-  // when the read shows there is no plan.
-  const phaseOfRow = (x) => { const p = partsOf(x.row.number); return p && p[0] >= 1 && p[0] <= PHASES.length ? p[0] : null; };
-  const placed = lp.timed.find((x) => phaseOfRow(x));
-  const pn = placed ? phaseOfRow(placed) : null;
-  const firstPlanned = [...plans.values()].filter((p) => PHASES.includes(p.phase)).sort((a, b) => a.order - b.order)[0];
-  const phase = pn ? { current: (tree.find((r) => r.item === 'phase' && r.number === String(pn)) || {}).title || PHASES[pn - 1], number: pn }
-    : firstPlanned ? { current: firstPlanned.phase, number: PHASES.indexOf(firstPlanned.phase) + 1 } : null;
+  const phase = phaseOfList(lp);
   // the map card (piece 11): its drawing worked out once for each list built, the owner's choices kept for the opening
   const mapBaseV = mapBase({ lp, phase, plan: plans.size > 0, from: win.from, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null, plans });
   const mm = mapModel(mapBaseV, mapState(view), { auto, waiting });
@@ -581,6 +602,28 @@ export function sessionName(s, m) {
 }
 const runWords = { queued: 'queued', in_progress: 'in progress', waiting: 'waiting' };
 
+/**
+ * The AI sessions the list's own events name (a commit's `Agent-Session:` trailer, J1's `session`), where no session's
+ * lines place one in the project: { count, last: { who, at } } (the newest such event's writer and time).
+ */
+const trailerMemo = new WeakMap();
+function trailerSessions(m) {
+  const key = Array.isArray(m.events) ? m.events : null;
+  if (key && trailerMemo.has(key)) return trailerMemo.get(key);
+  const ids = new Set();
+  let last = null;
+  for (const e of list(m.events)) {
+    const id = sessionOf(e);
+    if (!id || SESSION_ITEMS.has(e.kind)) continue;
+    ids.add(id);
+    const t = timeOf(e);
+    if (t != null && (!last || t > last.at)) last = { at: t, who: e.writer && e.writer !== NR ? writerWords(e.writer) : 'a role not recorded' };
+  }
+  const v = { count: last ? ids.size : 0, last };
+  if (key) trailerMemo.set(key, v);
+  return v;
+}
+
 /** The At-work-now row's words (AC49, J15). */
 function atWorkWords(m) {
   const w = m.atWork;
@@ -601,7 +644,11 @@ function atWorkWords(m) {
   }
   if (!w.runs.length && !m.openSessions.length) {
     const last = m.sessions[0];
-    return { title: PAGE_WORDS.noSession, sub: last ? `The last: “${sessionName(last, m)}”, ${last.ended_at ? `ended ${clockWords(last.ended_at, m.now, m.tz)}` : `began ${clockWords(last.started_at, m.now, m.tz)}`}` : 'No AI session has worked here in the records read', idle: true };
+    if (last) return { title: PAGE_WORDS.noSession, sub: `The last: “${sessionName(last, m)}”, ${last.ended_at ? `ended ${clockWords(last.ended_at, m.now, m.tz)}` : `began ${clockWords(last.started_at, m.now, m.tz)}`}`, idle: true };
+    // no session's own lines place one here, yet the list's commits may carry a session (their `Agent-Session:` trailer):
+    // the last of those is named by its writer and its last commit, never "no AI session has worked here"
+    const t = trailerSessions(m);
+    return { title: PAGE_WORDS.noSession, sub: t.count ? `The last: a session of ${t.last.who}, its last commit ${clockWords(t.last.at, m.now, m.tz)}` : PAGE_WORDS.noSessionEver, idle: true };
   }
   const k = m.openSessions.length;
   return { title: PAGE_WORDS.atWork, sub: k ? `${plural(k, 'session', 'sessions')} at work here · all sessions on this project` : `The pipeline: ${plural(w.runs.length, 'run', 'runs')} on GitHub`, idle: false };
@@ -634,12 +681,14 @@ function pillsNode(m) {
   const phNum = ph ? String(PHASES.indexOf(ph) + 1) : null;
   // the phase pill's menu: the list's phases; while the plans or the list are unread, it is being read (Reviewer B3)
   const phaseRows = m.tree.filter((r) => r.item === 'phase');
-  // S-025 AC6: "Checking <project>…" is said once on the page (its read state above the list); the menu says "Checking"
-  const menu = !m.parts.main || !m.parts.plan ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.checking)
+  // S-025 AC6: "Checking <project>…" is said once on the page (its read state above the list); the pill says "Checking",
+  // and its menu says what is being read in its own words, never the pill's word again (piece 10, N5: "Checking Checking")
+  const menu = !m.parts.main || !m.parts.plan ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.menuReading)
     : phaseRows.length ? [...phaseRows.map((r) => n('button', { type: 'button', class: 'tl-menu-row', role: 'menuitem', 'data-goto': `row-${r.number}` },
-      n('span', { class: 'code' }, r.number), n('span', {}, r.title))), reading ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.checking) : null]
-      : reading ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.checking)
-        : n('p', { class: 'tl-menu-none' }, 'None is on record yet. A plan’s phases and gates will show here.');
+      n('span', { class: 'code' }, r.number), n('span', {}, r.title))), reading ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.menuMore) : null]
+      : reading ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.menuReading)
+        // the pill already says "No phases yet": the menu says the rest of About's words for it (piece 14)
+        : n('p', { class: 'tl-menu-none' }, ph ? `No work is on record in a phase yet; the plan begins with ${ph}.` : PAGE_WORDS.menuNone);
   const others = m.projects.filter((p) => p.project !== m.project);
   return n('div', { class: 'tl-pills', 'data-k': 'tl-pills' },
     n('details', { class: 'tl-pill proj' },
@@ -690,6 +739,17 @@ function anyKeptDrawn(m) {
   const walk = (nodes, shown) => nodes.some((r) => (r.children ? shown && matchOf(r, m).any && walk(r.children, r.item === 'phase' ? shown : m.isOpen(r.number))
     : shown && m.inWindow(r) && keeps(m, r.event)));
   return walk(m.tree, true);
+}
+
+/**
+ * Where what the cut keeps is, when no row it keeps is drawn (MapFilter v41's one line): in folded milestones only where
+ * a folded heading the list draws holds a kept row; else earlier than the list draws; else nowhere in what was read.
+ */
+function emptyWhere(m) {
+  const folded = (nodes) => nodes.some((r) => r.children && matchOf(r, m).any && (r.item !== 'phase' && !m.isOpen(r.number) ? true : folded(r.children)));
+  if (folded(m.tree)) return 'What it would show sits in folded milestones: open one, or clear the cut to see everything.';
+  if (m.lpRows.some((x) => keeps(m, x.row.event))) return 'What it would show is earlier than the list shows: tap the earlier row, or clear the cut to see everything.';
+  return `Nothing in ${m.name}’s records read matches it; clear the cut to see everything.`;
 }
 
 /** A level's heading row (LevelRails): PHASE, MILESTONE or SPRINT with its number, its name and its code in grey. */
@@ -822,6 +882,13 @@ function atWorkNode(m) {
     : n('div', { class: 'tl-work', 'data-k': 'tl-at-work' }, body);
 }
 
+/** SessionList's words with no session placed here: the sessions the list's commits name, or none in the records read. */
+function sessionsNone(m) {
+  const t = trailerSessions(m);
+  if (!t.count) return `${PAGE_WORDS.noSessionEver}.`;
+  return `No session’s own lines place it in ${m.name}, so none is listed here. The list’s commits name ${plural(t.count, 'AI session', 'AI sessions')}; the last, a session of ${t.last.who}, made its last commit ${clockWords(t.last.at, m.now, m.tz)}.`;
+}
+
 /** SessionList: the project's sessions, newest first, the pipeline's state and last step, and Handover needed (AC49, AC51). */
 export function sessionsNode(m, on = null) {
   const k = m.openSessions.length;
@@ -851,7 +918,7 @@ export function sessionsNode(m, on = null) {
     n('h2', {}, `${m.name}’s AI sessions`),
     n('p', { class: 'by' }, !m.parts.sessions ? checking : `${k ? `${k} at work now` : 'None at work here now'} · newest first${asOf ? ` · as of ${asOf}` : ''}. Each is a Claude conversation.`),
     // the sessions unread: said once, in the line above (Reviewer 11), not again for the list or the handovers
-    rows.length ? n('ol', { class: 'tl-ses-list' }, rows) : m.parts.sessions ? n('p', { class: 'by' }, 'No AI session has worked here in the records read.') : null,
+    rows.length ? n('ol', { class: 'tl-ses-list' }, rows) : m.parts.sessions ? n('p', { class: 'by' }, sessionsNone(m)) : null,
     n('h3', {}, PAGE_WORDS.pipeline), n('p', { class: 'pipe' }, pipe),
     m.parts.sessions ? [n('h3', {}, PAGE_WORDS.handover), n('p', { class: 'pipe' }, hand)] : null);
 }
@@ -872,7 +939,7 @@ export function pageNode(m, banners = []) {
   // MapFilter v41: nothing open matches the cut: one line says so and how to see everything
   if (m.mm && m.mm.filtering && !anyKeptDrawn(m)) {
     const said = [m.mm.state.cut !== 'all' ? m.mm.cutName : null, m.mm.state.off.size ? plural(m.mm.state.off.size, 'branch hidden', 'branches hidden') : null].filter(Boolean).join(' · ');
-    items.push(n('p', { class: 'tl-mempty', 'data-k': 'tl-map-empty' }, `Nothing open matches “${said}”. What it would show sits in folded milestones; clear the cut to see everything.`));
+    items.push(n('p', { class: 'tl-mempty', 'data-k': 'tl-map-empty' }, `Nothing open matches “${said}”. ${emptyWhere(m)}`));
   }
   for (const r of m.tree) items.push(r.children ? levelNode(r, m) : eventNode(r, m));
   // Now: a hairline line, the blue dot and "Now · <time>" in blue, then the read line (timeline-v56-craft.html:3183-3185).

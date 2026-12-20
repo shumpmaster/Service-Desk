@@ -14,7 +14,7 @@ import { shellTree } from './lib/tl-shell.js';
 import { keepAt, keptAt, readKept } from './lib/tl-place.js';
 import { homeModel, homeNode, bannerNodes, badgeOf, phaseOf } from './lib/tl-home.js';
 import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting } from './lib/tl-waiting.js';
-import { pageModel, pageNode, PAGE_SIZE } from './lib/tl-page.js';
+import { pageModel, pageNode, pageLabelPhase, PAGE_SIZE } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
 // piece 13: the bell, its sheet and the last look, kept on this device only (J14, AC50)
@@ -367,6 +367,10 @@ export function deskWorld(built, desk, nowMs) {
       if (v) Object.assign(pages[repo], { events: v.events, levels: v.levels, sessions: v.sessions, files: pageFiles(desk, repo, pr, v.plans) });
       const whole = Boolean(pr && pr.done && v && !r.building);
       Object.assign(unread, { plan: !whole, records: !whole, branches: !whole });
+      // L-0097: once the page's list is read whole, home's PhaseSeries takes the phase the page's own label names, so the
+      // two never disagree; until then home keeps its reading of the project's status file
+      const label = whole ? pageLabelPhase({ project: repo, events: v.events, levels: v.levels, files: pages[repo].files, sessions: v.sessions }) : null;
+      if (whole && !cantShow) projects[projects.length - 1].phase = label;
     } catch (err) {
       // the page stays being read for its events; the error is said, never swallowed
       if (typeof console !== 'undefined') console.error('timeline: a project page\'s events', err);

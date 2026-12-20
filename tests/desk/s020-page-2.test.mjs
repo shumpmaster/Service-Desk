@@ -36,13 +36,17 @@ const base = (events, over = {}) => ({ now: NOW, project: REPO, events, levels: 
   read: { ok: NOW, failed: null }, waiting: [], ...over });
 
 // ---------- B1: Checking everywhere ----------
-test('B1: while the events are unread the phase pill\'s menu says "Checking <project>…", never "None is on record"', () => {
+test('B1: while the events are unread the phase pill\'s menu says its phases are being read, never that a plan is missing', () => {
   const m = pageModel(base(null));
   const t = textOf(pageNode(m));
   assert.ok(t.includes('Checking Desk…'));
-  assert.ok(!t.includes('None is on record yet'), 'the menu is being read');
-  const read = textOf(pageNode(pageModel(base([]))));
-  assert.ok(read.includes('None is on record yet'), 'once read with no phase, the menu says so');
+  assert.ok(t.includes('Its phases show here once they are read.'), 'the menu is being read');
+  assert.ok(!t.includes('When a plan is on record'), 'the menu is being read');
+  const read = textOf(pageNode(pageModel(base([], { files: {} }))));
+  assert.ok(read.includes('No phases yet') && read.includes('When a plan is on record, its phases and gates show here.'), 'once read with no plan, the pill and its menu say so in piece 14\'s words');
+  // a plan with no work in a phase yet: the pill names the plan's first phase, and its menu says the same, never "no plan"
+  const planned = textOf(pageNode(pageModel(base([]))));
+  assert.ok(planned.includes('No work is on record in a phase yet; the plan begins with Build.') && !planned.includes('When a plan is on record'), planned);
 });
 
 test('B1: while the runs at work are unread, the sessions sheet\'s pipeline and At work now say "Checking", never "No run…"', () => {

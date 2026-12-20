@@ -634,7 +634,10 @@ function levelNode(r, m) {
   // S-025 AC6: while a part is unread or the project's own read is unfinished (a kept list drawn greyed), no milestone
   // says a state the unread records could change
   const reading = !m.parts.events || m.state === 'checking';
-  const head = [n('span', { class: 'lv' }, `${label} `, n('span', { class: 'code' }, r.number)), n('span', { class: 't' }, r.title), code(r.code),
+  // NewMark on a fold that holds a new row, beside the row's label as on an event row's number, so the heading's count
+  // and the dots agree without opening it (Design 5)
+  const fold = r.item !== 'phase' && holdsNew(m.bell, m.project, r) ? newDotNode() : null;
+  const head = [n('span', { class: 'lv' }, fold, `${label} `, n('span', { class: 'code' }, r.number)), n('span', { class: 't' }, r.title), code(r.code),
     r.planned && !reading ? n('span', { class: 'tl-ktag' }, 'Not begun') : null];
   if (r.item === 'phase') {
     const cur = m.phase && String(m.phase.number) === r.number;
@@ -647,8 +650,7 @@ function levelNode(r, m) {
   // a fold the page opened itself (the newest event's) says so, so opening it at load is not taken as the owner's tap
   return n('details', { class: `tl-lv ${r.item}`, 'data-row': r.number, id: `row-${r.number}`, 'data-fold': `${m.project} ${r.number}`, open, 'data-reach': reachOf(r),
     'data-auto': m.auto && m.auto.has(r.number) ? 'yes' : null },
-    // NewMark on a fold that holds a new row, so the heading's count and the dots agree without opening it (Design 5)
-    n('summary', { class: 'hd' }, holdsNew(m.bell, m.project, r) ? newDotNode() : null, head, n('span', { class: 'cnt' }, evs ? plural(evs, 'event', 'events') : reading ? PAGE_WORDS.checking : 'No events yet'), icon('down', 'cv')),
+    n('summary', { class: 'hd' }, head, n('span', { class: 'cnt' }, evs ? plural(evs, 'event', 'events') : reading ? PAGE_WORDS.checking : 'No events yet'), icon('down', 'cv')),
     open ? n('div', { class: 'kids' }, r.children.map((c) => (c.children ? levelNode(c, m) : eventNode(c, m)))) : null);
 }
 // S-025 AC5: a level row's count and reach are worked out once for each list built (its rows are kept across minutes)

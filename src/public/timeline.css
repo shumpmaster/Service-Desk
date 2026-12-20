@@ -530,7 +530,7 @@ html.tl-page .tl a.tl-bell.on { color: var(--bell-filled); }
 .tl-list > .tl-newc { margin: 0 0 var(--space-8); }
 /* on a page still being read the count greys with the rest of the list (Design 6) */
 html.tl-page .tl .tl-pp.reading .tl-list .tl-newc { color: var(--text-2); }
-.tl-lv > summary.hd > .tl-newdot { display: inline-block; flex: none; align-self: center; width: 7px; height: 7px; border-radius: 50%; background: var(--ink-dot); }
+.tl-lv .lv > .tl-newdot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; vertical-align: 1px; border-radius: 50%; background: var(--ink-dot); }
 .tl-pline .age { flex-basis: 100%; font-size: 12px; color: var(--text-2-on-field); }
 .tl-pline { flex-wrap: wrap; }
 .tl-blage { margin: 0 0 6px; font: 400 12.5px/17px var(--font-sans); color: var(--text-2-on-field); }
@@ -545,6 +545,8 @@ html.tl-page .tl .tl-pp.reading .tl-list .tl-newc { color: var(--text-2); }
 .tl-blsince { margin: 0 0 4px; font: 400 14px/20px var(--font-sans); color: var(--text-1-soft); }
 .tl-blgh { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 14px 0 6px; font: 600 13px/17px var(--font-sans); color: var(--text-2-on-field); }
 .tl-blgh > b { font-size: 15px; font-weight: 600; color: var(--text-1); }
+/* the group's count at the heading's own weight (v56's .bl-gh span b { font: inherit }), never b's bolder than 600 */
+.tl-blgh > span b { font: inherit; }
 .tl-blrows { list-style: none; margin: 0; padding: 0; border-radius: var(--radius-12); background: var(--fill); }
 .tl-blrows li + li { border-top: .5px solid var(--separator); }
 html.tl-page .tl .tl-blrows a { display: flex; align-items: flex-start; gap: 10px; min-height: var(--size-hit); padding: 10px 12px; color: var(--text-1); }

@@ -650,11 +650,12 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       const opened = came && came.to === r.address ? came : null;
       // the bell (AC50, J14, L-0094): what is new since each project's last look, in each project whose list the desk holds
       // (its page's reads, kept on the device from an earlier open, with that list's age, or read this opening); the others
-      // are named as not counted yet, and nothing is read for them
+      // are named as not counted yet, and nothing is read for them; a page that keeps no list at all (the portfolio's: its
+      // page has no list's time, listAt) is said to be so, since opening it counts nothing
       const pg = (p) => (world && world.pages && world.pages[p.project]) || {};
       const opens = Date.parse((world && world.home && world.home.openedAt) || '');
       const bell = lastBell = bellModel({ now: home.now, looks: look.looks, cantKeep: look.cantKeep, projects: home.projects.map((p) => ({ project: p.project, newest: p.newest,
-        events: Array.isArray(pg(p).events) ? pg(p).events : null, listAt: pg(p).listAt || null, kept: Boolean(pg(p).listAt) && Date.parse(pg(p).listAt) < opens })) });
+        events: Array.isArray(pg(p).events) ? pg(p).events : null, listAt: pg(p).listAt || null, lists: 'listAt' in pg(p), kept: Boolean(pg(p).listAt) && Date.parse(pg(p).listAt) < opens })) });
       home.bell = homeBell(bell);
       // BellSheet's entries cut at two lines with a fade, where they run longer (the library's BellSheet)
       if (r.place.screen === 'bell' && typeof requestAnimationFrame === 'function') {

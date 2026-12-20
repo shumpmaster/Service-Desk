@@ -41,7 +41,19 @@ export const BELL_WORDS = {
   noCompare: 'nothing to compare yet',
   // L-0094: a project the desk holds no list of is named, with how to count it; no read is made for it
   howToCount: 'Open a project to count it.',
+  // a project whose page keeps no list of events (the portfolio): opening it counts nothing, so it is said plainly
+  noList: 'not counted: the desk keeps no list of its events',
 };
+
+/** "The portfolio" (a repository named so reads as the thing, not a name); any other project by its name. */
+const theName = (name) => (name === 'portfolio' ? 'The portfolio' : name);
+/** The sentence for the projects whose page keeps no list: "The portfolio isn't counted: the desk keeps no list of its events." */
+export function noListWords(list_) {
+  if (!list_.length) return null;
+  const names = list_.map((p) => theName(p.name));
+  const who = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
+  return list_.length > 1 ? `${who} aren’t counted: the desk keeps no list of their events` : `${who} isn’t counted: the desk keeps no list of its events`;
+}
 
 const n = (tag, attrs, ...children) => ({ tag, attrs: attrs || {}, children: children.flat(Infinity).filter((c) => c != null && c !== false && c !== '') });
 const list = (v) => (Array.isArray(v) ? v : []);
@@ -154,7 +166,8 @@ function newestOf(events) {
  * The bell's model: { first, cantKeep, dot, label, total, counts, fresh, groups, quiet, fresh0, uncounted, counted, looks,
  * now, tz, alerts }. `looks` are the device's last looks per project (readLook). `projects` are the connected projects in
  * home's order, each { project, name, events (null while the desk holds no list of it: not counted), newest, listAt (the
- * time the list was read), kept (a list kept from an earlier visit) }; `alerts` the run counts J5's log keeps in the clear
+ * time the list was read), kept (a list kept from an earlier visit), lists (false where the project's page keeps no list
+ * of events at all, the portfolio's: opening it counts nothing) }; `alerts` the run counts J5's log keeps in the clear
  * ({ sent } or null: not read). The bell counts the projects the desk holds a list for and names the others as not
  * counted yet (L-0094); no read is made for them.
  */
@@ -172,7 +185,7 @@ export function bellModel({ now, tz = TZ, looks = {}, cantKeep = false, projects
     const name = p.name || repoName(p.project);
     const age = p.kept === true && isMoment(p.listAt) ? p.listAt : null;
     counts[p.project] = 0;
-    if (!Array.isArray(p.events)) { uncounted.push({ project: p.project, name }); continue; }
+    if (!Array.isArray(p.events)) { uncounted.push({ project: p.project, name, lists: p.lists !== false }); continue; }
     counted_.push(p.project);
     if (first) continue;
     const look = lk[p.project];
@@ -190,12 +203,14 @@ export function bellModel({ now, tz = TZ, looks = {}, cantKeep = false, projects
     groups.push({ project: p.project, name, entries, look, age });
   }
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
-  const names = uncounted.map((p) => p.name).join(', ');
-  const notYet = uncounted.length ? `Not counted yet: ${names}` : null;
+  // L-0094: the projects a tap on their page would count, named with how; the ones whose page keeps no list, said plainly
+  const yet = uncounted.filter((p) => p.lists);
+  const names = yet.map((p) => p.name).join(', ');
+  const notYet = [yet.length ? `Not counted yet: ${names}` : null, noListWords(uncounted.filter((p) => !p.lists))].filter(Boolean).join('. ') || null;
   let label;
   if (first) label = BELL_WORDS.firstLabel;
   else if (total) label = `New since you last looked: ${total}${notYet ? `. ${notYet}` : ''}`;
-  else if (notYet) label = counted_.length ? `Nothing new in the projects counted. ${notYet}` : `Since you last looked: not counted yet: ${names}`;
+  else if (notYet) label = counted_.length ? `Nothing new in the projects counted. ${notYet}` : `Since you last looked: nothing counted. ${notYet}`;
   else if (fresh0.length) label = `Nothing new in the projects compared. Nothing to compare yet: ${fresh0.map((p) => p.name).join(', ')}`;
   else label = BELL_WORDS.nothingLabel;
   return { now, tz, first, cantKeep: cantKeep === true, dot: !first && total > 0, label, total, counts, fresh, groups, quiet, fresh0, uncounted,
@@ -258,10 +273,10 @@ export const ageWords = (age, b) => `counted from the list kept from an earlier 
 export function projectLineNode(b, project) {
   if (!b || b.first) return null;
   const k = newCountOf(b, project);
-  const un = b.uncounted.some((p) => p.project === project);
+  const unp = b.uncounted.find((p) => p.project === project);
   const none = b.fresh0.some((p) => p.project === project);
   const g = b.groups.find((x) => x.project === project) || b.quiet.find((x) => x.project === project);
-  const words = un ? BELL_WORDS.notCounted : none ? BELL_WORDS.noCompare : k ? [n('i', { 'aria-hidden': 'true' }), `${k} new since you looked`] : BELL_WORDS.nothing;
+  const words = unp ? (unp.lists ? BELL_WORDS.notCounted : BELL_WORDS.noList) : none ? BELL_WORDS.noCompare : k ? [n('i', { 'aria-hidden': 'true' }), `${k} new since you looked`] : BELL_WORDS.nothing;
   return n('p', { class: 'tl-pline', 'data-k': `tl-pline-${project}` },
     n('span', { class: 'new' }, words), g && g.age ? n('span', { class: 'age' }, ageWords(g.age, b)) : null);
 }
@@ -300,7 +315,10 @@ function alertsLine(b) {
 
 /** The line naming the projects the bell has not counted, and how to count them (L-0094). */
 function uncountedLine(b) {
-  return b.uncounted.length ? n('p', { class: 'tl-blquiet', 'data-k': 'tl-bell-uncounted' }, `Not counted yet: ${b.uncounted.map((p) => p.name).join(', ')}. ${BELL_WORDS.howToCount}`) : null;
+  const yet = b.uncounted.filter((p) => p.lists);
+  const none = noListWords(b.uncounted.filter((p) => !p.lists));
+  return b.uncounted.length ? n('p', { class: 'tl-blquiet', 'data-k': 'tl-bell-uncounted' },
+    [yet.length ? `Not counted yet: ${yet.map((p) => p.name).join(', ')}. ${BELL_WORDS.howToCount}` : null, none ? `${none}.` : null].filter(Boolean).join(' ')) : null;
 }
 /** Since when the sheet reads: the one last look, or each project's where they differ. */
 function sinceWords(b) {
@@ -322,8 +340,12 @@ export function bellSheetNode(b, { closeHref = '#/t/' } = {}) {
   } else if (!b.total) {
     const quietOnly = !b.uncounted.length && !b.fresh0.length;
     const lastLook = Object.values(b.looks).filter(Boolean).sort().pop();
+    // the heading names a project whose page keeps no list where it is the only one not counted (the portfolio)
+    const onlyNoList = b.uncounted.length && b.uncounted.every((p) => !p.lists);
+    const noListHead = onlyNoList ? (b.uncounted.length > 1 ? 'these aren’t counted' : `${theName(b.uncounted[0].name).replace(/^The /, 'the ')} isn’t counted`) : null;
     body.push(n('h2', {}, quietOnly ? BELL_WORDS.nothingNew : !b.uncounted.length ? 'Nothing new in the projects compared'
-      : b.counted.length ? 'Nothing new in the projects counted' : 'Not counted yet'),
+      : b.counted.length ? (onlyNoList ? `Nothing new in the projects counted; ${noListHead}` : 'Nothing new in the projects counted')
+        : onlyNoList ? `Nothing counted: ${noListHead}` : 'Not counted yet'),
       quietOnly ? n('p', { class: 'tl-blsince' }, `You looked at ${clockWords(lastLook, b.now, b.tz)}. Anything that happens from now shows here, with a dot on the bell.`) : null,
       quietLine(b), noCompare, uncountedLine(b), needs, b.uncounted.length || b.fresh0.length ? seenBtn : null);
   } else {

@@ -1322,3 +1322,18 @@ options_considered: a cap with scrolling inside the map; leaving the estimate of
 decided_by: owner ("Keep it growing (Recommended)", "Keep the plan's words (Recommended)", "Fix home's reading (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-map-height.md, P-005-reached-estimate.md and P-005-home-phase.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0100 — Four Build-gate answers: two old locked tests and the Words test corrected, frozen plans' citations written out, E3 run by the owner
+date: 2026-12-20
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: Four questions from the Build gate's list, filed in #577. (1) Two S-018 locked tests stay red because S-022, frozen later, changed what the list draws: d2-ac47's plan-order case compares M9 and M10, kept out of the list by S-022 AC1, and d2-ac12-13-53-56-words:37-38 reads the owner's commit as under M4, which S-022 AC2 draws at project level. (2) S-020 AC53's Words sheet test asks an order and words that neither the card map nor mockup v56 gives; the build follows v56. (3) spec_check facts gives 21 findings in S-021, S-022, S-023 and S-024 against main: their evidence is cited in short forms ("v56:1011", "js:17") the check cannot read, which would block item/P-005's merge to main. (4) Experiment P-005-E3 needs the desk's read key and GraphQL, refused in agent sessions.
+decision: (1) The Check author corrects the two S-018 tests to S-022 AC1 and AC2. (2) AC53's "the card map's order (v56, B3)" reads as v56's order and words; the Check author corrects the words test (S-020's and S-018's copies) to v56, the scheduler's entry naming the Orchestrator in brackets as v56 does, and its "AI sessions" check to v56's words. A Critic checks (1) and (2) before they join. (3) A citation-only correction of S-021, S-022, S-023 and S-024 is licensed: the Definer writes each of the 21 citations out as a full path and line, or a command, and changes no other word, no criterion and no join; a Critic confirms it; the specs stay frozen. Any citation that, written out, does not support its fact goes back to the owner. (4) The owner runs E3 with the script in questions/P-005-e3-run.md and commits its output; the Reviewer judges it against E3's deciding threshold.
+licenses_next: build/check-author/S-018-fix and build/definer/S-021-24-citations from item/P-005, each with a Critic, then their joins; E3's result once the owner's output is on main
+options_considered: leaving the two tests red; the card map's order and words; leaving the citations (the merge to main blocked); deferring E3 to the gate case
+decided_by: owner ("Correct the two (Recommended)", "Design stands, fix test (Recommended)", "Citation-only fix (Recommended)", "I'll run the script (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-s022-red-tests.md, P-005-words-sheet.md, P-005-facts-citations.md and P-005-e3-run.md)
+proposed_by: chief-of-staff
+reversibility: reversible

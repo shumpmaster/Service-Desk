@@ -31,7 +31,7 @@ import { addressOf, place, repoName } from './tl-address.js';
 import { clockWords, agoWords, holdsUpWords, readStateOf, waitRowNode, TZ, HOME_WORDS } from './tl-home.js';
 import { STANDARD_MILESTONES } from './timeline.js';
 import { planMilestones } from './eventnumbers.js';
-import { bellNode, newCountNode, newDotNode, isNew } from './tl-bell.js';
+import { bellNode, newCountNode, newDotNode, isNew, holdsNew } from './tl-bell.js';
 import { eventSheet, handoverCard, waitSheet, readerNode, sessionPlaces, sessionNameOf, sessionTagOf, itTookOf, kindWord, refOf, NR as SNR } from './tl-sheets.js';
 
 export const NR = 'not recorded';
@@ -468,7 +468,7 @@ export function drawnRows(m) {
     for (const r of nodes) {
       if (r.children) {
         if (!shown) continue;
-        row({ item: r.item, number: r.number, title: r.title, code: r.code || null });
+        row({ item: r.item, number: r.number, title: r.title, code: r.code || null, marks: r.item !== 'phase' && holdsNew(m.bell, m.project, r) ? ['new'] : [] });
         walk(r.children, r.item === 'phase' ? shown : m.isOpen(r.number));
         continue;
       }
@@ -647,7 +647,8 @@ function levelNode(r, m) {
   // a fold the page opened itself (the newest event's) says so, so opening it at load is not taken as the owner's tap
   return n('details', { class: `tl-lv ${r.item}`, 'data-row': r.number, id: `row-${r.number}`, 'data-fold': `${m.project} ${r.number}`, open, 'data-reach': reachOf(r),
     'data-auto': m.auto && m.auto.has(r.number) ? 'yes' : null },
-    n('summary', { class: 'hd' }, head, n('span', { class: 'cnt' }, evs ? plural(evs, 'event', 'events') : reading ? PAGE_WORDS.checking : 'No events yet'), icon('down', 'cv')),
+    // NewMark on a fold that holds a new row, so the heading's count and the dots agree without opening it (Design 5)
+    n('summary', { class: 'hd' }, holdsNew(m.bell, m.project, r) ? newDotNode() : null, head, n('span', { class: 'cnt' }, evs ? plural(evs, 'event', 'events') : reading ? PAGE_WORDS.checking : 'No events yet'), icon('down', 'cv')),
     open ? n('div', { class: 'kids' }, r.children.map((c) => (c.children ? levelNode(c, m) : eventNode(c, m)))) : null);
 }
 // S-025 AC5: a level row's count and reach are worked out once for each list built (its rows are kept across minutes)

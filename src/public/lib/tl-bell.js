@@ -19,8 +19,8 @@ import { clockWords, TZ } from './tl-home.js';
 import { kindWord } from './tl-sheets.js';
 
 export const NR = 'not recorded';
-/** Where the device keeps the last look (J14): one value, the moment of Mark as seen. */
-export const LOOK_KEY = 'desk-tl-last-look-v1';
+/** Where the device keeps the last looks (J14): one value per project, the moment of Mark as seen. */
+export const LOOK_KEY = 'desk-tl-last-look-v2';
 
 export const BELL_WORDS = {
   kind: 'Since you last looked',
@@ -37,6 +37,10 @@ export const BELL_WORDS = {
   cantKeep: 'Mark as seen can’t be kept on this device: its storage can’t be written here, so each visit is a first look.',
   welcome: 'This is all your projects at once. Once you tap Mark as seen on the bell, anything new since then is marked.',
   nothing: 'nothing new',
+  notCounted: 'not counted yet',
+  noCompare: 'nothing to compare yet',
+  // L-0094: a project the desk holds no list of is named, with how to count it; no read is made for it
+  howToCount: 'Open a project to count it.',
 };
 
 const n = (tag, attrs, ...children) => ({ tag, attrs: attrs || {}, children: children.flat(Infinity).filter((c) => c != null && c !== false && c !== '') });
@@ -47,32 +51,41 @@ const RFC3339 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})
 const titleOf = (e) => (e.plain_title && e.plain_title !== NR ? e.plain_title : e.title);
 
 // ---------- the last look on the device (J14) ----------
+// J14's one value is one value per project (the owner's answer "One time per project (Recommended)",
+// questions/P-005-bell-mark-seen.md): { "<project>": "<RFC 3339>" }, kept on the device only.
+const isMoment = (v) => typeof v === 'string' && RFC3339.test(v) && Number.isFinite(ms(v));
 /**
- * The last look the device holds: { look, writable }. `look` is an RFC 3339 string or null (a first open, storage
- * cleared, or storage that cannot be written: then the first-open state each time). Anything else kept is dropped.
+ * The last looks the device holds: { looks, writable }. `looks` is { project: RFC 3339 } (empty on a first open,
+ * storage cleared, or storage that cannot be written: then the first-open state each time); anything else kept is
+ * dropped. `writable` false where the store is known not to keep a write (no storage, or one that refused one).
  */
 export function readLook(store) {
   try {
-    if (!store || store.usable === false) return { look: null, writable: Boolean(store) && store.usable !== false };
+    if (!store || store.usable === false) return { looks: {}, writable: false };
     const v = store.getJSON(LOOK_KEY, null);
-    return { look: typeof v === 'string' && RFC3339.test(v) && Number.isFinite(ms(v)) ? v : null, writable: true };
+    const looks = {};
+    if (v && typeof v === 'object' && !Array.isArray(v)) for (const [k, t] of Object.entries(v)) if (isMoment(t)) looks[k] = t;
+    return { looks, writable: true };
   } catch {
-    return { look: null, writable: false };
+    return { looks: {}, writable: false };
   }
 }
 
 /**
- * Mark as seen: writes the moment it was pressed. Returns { look, kept }: `kept` false where the device's storage
- * cannot be written, the look then null (the first-open state each time; the sheet says it cannot be kept).
+ * Mark as seen: the moment it was pressed, written for each project the bell counted (`counted`); a project it did not
+ * count keeps its earlier time, or none, so none of its events is lost. Returns { looks, kept }: `kept` false where the
+ * device's storage cannot be written, the looks then as before (the sheet says it cannot be kept).
  */
-export function markSeen(store, nowIso) {
-  const at = typeof nowIso === 'string' && Number.isFinite(ms(nowIso)) ? new Date(ms(nowIso)).toISOString().replace(/\.000Z$/, 'Z') : null;
-  if (!at || !store || store.usable === false) return { look: null, kept: false };
+export function markSeen(store, nowIso, counted = [], looks = {}) {
+  const at = isMoment(nowIso) ? new Date(ms(nowIso)).toISOString().replace(/\.000Z$/, 'Z') : null;
+  if (!at || !store || store.usable === false) return { looks, kept: false };
+  const next = { ...looks };
+  for (const p of list(counted)) next[p] = at;
   try {
-    if (store.setJSON(LOOK_KEY, at) === false || store.usable === false) return { look: null, kept: false };
-    return { look: at, kept: true };
+    if (store.setJSON(LOOK_KEY, next) === false || store.usable === false) return { looks, kept: false };
+    return { looks: next, kept: true };
   } catch {
-    return { look: null, kept: false };
+    return { looks, kept: false };
   }
 }
 
@@ -85,10 +98,11 @@ export function whenOf(e) {
 }
 
 /**
- * What is new per project since `look`: Map(project -> Map(step id -> { step, rolled })), J14's rule: the events whose
+ * What is new per project since `look`: Map(project -> Map(step id -> { step, rolled, at })), J14's rule: the events whose
  * occurred_at (else recorded_at) is after the last look, each rolled-up event counted in the step it rolls into, waiting
  * steps left out (what waits is Needs you's), an event whose time is "not recorded" not counted. `step` is the step's own
- * event where the read holds it; `rolled` the new events rolled into it.
+ * event where the read holds it; `rolled` the new events rolled into it; `at` the step's own time where the step is new,
+ * else the newest new event's (never a time before the last look).
  */
 export function newSteps(events, look) {
   const t = ms(look);
@@ -104,14 +118,17 @@ export function newSteps(events, look) {
     let m = out.get(e.project);
     if (!m) out.set(e.project, (m = new Map()));
     let s = m.get(id);
-    if (!s) m.set(id, (s = { id, step: byId.get(`${e.project} ${id}`) || null, rolled: [] }));
+    if (!s) m.set(id, (s = { id, step: byId.get(`${e.project} ${id}`) || null, rolled: [], own: false, newest: -Infinity }));
     if (id !== e.id) s.rolled.push(e);
+    else s.own = true;
+    if (w > s.newest) s.newest = w;
   }
+  for (const m of out.values()) for (const s of m.values()) s.at = s.own && s.step && Number.isFinite(whenOf(s.step)) ? whenOf(s.step) : s.newest;
   return out;
 }
 
-// S-025 AC5: a minute's redraw does not count again what it counted: each project's new steps are kept with the events
-// list they were counted from (the page keeps its list as built across minutes) and the last look
+// S-025 AC5: a minute's redraw does not count again what it counted, nor scan a list again for its newest time: each is
+// kept with the events list it was worked from (the page keeps its list as built across minutes) and the last look
 const counted = new WeakMap();
 function freshOf(events, look) {
   if (!Array.isArray(events)) return new Map();
@@ -121,39 +138,68 @@ function freshOf(events, look) {
   counted.set(events, { look, value });
   return value;
 }
+const idsCache = new WeakMap();
+const idsOf = (steps) => { if (!idsCache.has(steps)) idsCache.set(steps, new Set(steps.keys())); return idsCache.get(steps); };
+const newestCache = new WeakMap();
+function newestOf(events) {
+  if (!Array.isArray(events)) return null;
+  if (newestCache.has(events)) return newestCache.get(events);
+  let best = null;
+  for (const e of events) { const w = whenOf(e); if (Number.isFinite(w) && (best == null || w > best)) best = w; }
+  newestCache.set(events, best);
+  return best;
+}
 
 /**
- * The bell's model: { first, look, cantKeep, dot, label, total, counts, fresh, groups, quiet, checking, now, tz,
- * alerts }. `projects` are the connected projects in home's order, each { project, name, events (null while the desk
- * holds no list of it), newest }; `alerts` the run counts J5's log keeps in the clear ({ sent } or null: not read).
+ * The bell's model: { first, cantKeep, dot, label, total, counts, fresh, groups, quiet, fresh0, uncounted, counted, looks,
+ * now, tz, alerts }. `looks` are the device's last looks per project (readLook). `projects` are the connected projects in
+ * home's order, each { project, name, events (null while the desk holds no list of it: not counted), newest, listAt (the
+ * time the list was read), kept (a list kept from an earlier visit) }; `alerts` the run counts J5's log keeps in the clear
+ * ({ sent } or null: not read). The bell counts the projects the desk holds a list for and names the others as not
+ * counted yet (L-0094); no read is made for them.
  */
-export function bellModel({ now, tz = TZ, look = null, cantKeep = false, projects = [], alerts = null }) {
-  const first = !(Number.isFinite(ms(look)));
-  const fresh = new Map();
-  if (!first) for (const p of list(projects)) { const f = freshOf(p.events, look).get(p.project); if (f) fresh.set(p.project, f); }
+export function bellModel({ now, tz = TZ, looks = {}, cantKeep = false, projects = [], alerts = null }) {
+  const lk = looks && typeof looks === 'object' ? looks : {};
+  const first = !list(projects).some((p) => isMoment(lk[p.project]));
   const counts = {};
+  const fresh = new Map();
   const groups = [];
   const quiet = [];
-  const checking = [];
+  const fresh0 = []; // counted, but no last look for it yet on this device: nothing to compare there
+  const uncounted = [];
+  const counted_ = [];
   for (const p of list(projects)) {
-    const steps = fresh.get(p.project) || new Map();
-    counts[p.project] = steps.size;
     const name = p.name || repoName(p.project);
-    if (p.events == null) { checking.push({ project: p.project, name }); continue; }
+    const age = p.kept === true && isMoment(p.listAt) ? p.listAt : null;
+    counts[p.project] = 0;
+    if (!Array.isArray(p.events)) { uncounted.push({ project: p.project, name }); continue; }
+    counted_.push(p.project);
+    if (first) continue;
+    const look = lk[p.project];
+    if (!isMoment(look)) { fresh0.push({ project: p.project, name }); continue; }
+    const steps = freshOf(p.events, look).get(p.project) || new Map();
+    counts[p.project] = steps.size;
+    if (steps.size) fresh.set(p.project, idsOf(steps));
     if (!steps.size) {
-      const last = Math.max(-Infinity, ...list(p.events).map(whenOf).filter(Number.isFinite), Number.isFinite(p.newest) ? p.newest : -Infinity);
-      quiet.push({ project: p.project, name, last: Number.isFinite(last) ? last : null });
+      const last = newestOf(p.events) ?? (Number.isFinite(p.newest) ? p.newest : null);
+      quiet.push({ project: p.project, name, last, age });
       continue;
     }
-    const entries = [...steps.values()].map((s) => ({ ...s, project: p.project, at: s.step ? whenOf(s.step) : Math.min(...s.rolled.map(whenOf)) }))
+    const entries = [...steps.values()].map((x) => ({ ...x, project: p.project }))
       .sort((a, b) => (Number.isFinite(a.at) ? a.at : Infinity) - (Number.isFinite(b.at) ? b.at : Infinity));
-    groups.push({ project: p.project, name, entries });
+    groups.push({ project: p.project, name, entries, look, age });
   }
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
-  const label = first ? BELL_WORDS.firstLabel : total ? `New since you last looked: ${total}` : BELL_WORDS.nothingLabel;
-  const freshIds = new Map([...fresh].map(([p, m]) => [p, new Set(m.keys())]));
-  return { now, tz, first, look: first ? null : look, cantKeep: cantKeep === true, dot: !first && total > 0, label, total, counts,
-    fresh: freshIds, groups, quiet, checking, alerts: alerts && Number.isInteger(alerts.sent) ? alerts : null };
+  const names = uncounted.map((p) => p.name).join(', ');
+  const notYet = uncounted.length ? `Not counted yet: ${names}` : null;
+  let label;
+  if (first) label = BELL_WORDS.firstLabel;
+  else if (total) label = `New since you last looked: ${total}${notYet ? `. ${notYet}` : ''}`;
+  else if (notYet) label = counted_.length ? `Nothing new in the projects counted. ${notYet}` : `Since you last looked: not counted yet: ${names}`;
+  else if (fresh0.length) label = `Nothing new in the projects compared. Nothing to compare yet: ${fresh0.map((p) => p.name).join(', ')}`;
+  else label = BELL_WORDS.nothingLabel;
+  return { now, tz, first, cantKeep: cantKeep === true, dot: !first && total > 0, label, total, counts, fresh, groups, quiet, fresh0, uncounted,
+    counted: counted_, looks: lk, alerts: alerts && Number.isInteger(alerts.sent) ? alerts : null };
 }
 
 /** The new count for a project ("7 new since you looked"), 0 on a first open. */
@@ -202,12 +248,22 @@ export function newCountNode(b, project) {
 /** NewMark's dot before a new row's number. */
 export const newDotNode = () => n('span', { class: 'tl-newdot', role: 'img', 'aria-label': 'New since you last looked' });
 
-/** ProjectLine's count, on the right of the project's line in its group on home: "7 new since you looked" or "nothing new". */
+/** The words for a count from a list kept from an earlier visit: how old that list is (L-0094). */
+export const ageWords = (age, b) => `counted from the list kept from an earlier visit, as read at ${clockWords(age, b.now, b.tz)}`;
+
+/**
+ * ProjectLine's count, on the right of the project's line in its group on home: "7 new since you looked" or "nothing new";
+ * "not counted yet" for a project the desk holds no list of (L-0094), never "nothing new"; and how old a kept list is.
+ */
 export function projectLineNode(b, project) {
   if (!b || b.first) return null;
   const k = newCountOf(b, project);
+  const un = b.uncounted.some((p) => p.project === project);
+  const none = b.fresh0.some((p) => p.project === project);
+  const g = b.groups.find((x) => x.project === project) || b.quiet.find((x) => x.project === project);
+  const words = un ? BELL_WORDS.notCounted : none ? BELL_WORDS.noCompare : k ? [n('i', { 'aria-hidden': 'true' }), `${k} new since you looked`] : BELL_WORDS.nothing;
   return n('p', { class: 'tl-pline', 'data-k': `tl-pline-${project}` },
-    n('span', { class: 'new' }, k ? [n('i', { 'aria-hidden': 'true' }), `${k} new since you looked`] : BELL_WORDS.nothing));
+    n('span', { class: 'new' }, words), g && g.age ? n('span', { class: 'age' }, ageWords(g.age, b)) : null);
 }
 
 /** Home's one line of welcome on the first open (ProjectStates). */
@@ -242,23 +298,39 @@ function alertsLine(b) {
   return n('p', { class: 'tl-blquiet', 'data-k': 'tl-bell-alerts' }, `Alerts sent to your phone in that time: ${sent}. Which steps they were for: ${NR}.`);
 }
 
+/** The line naming the projects the bell has not counted, and how to count them (L-0094). */
+function uncountedLine(b) {
+  return b.uncounted.length ? n('p', { class: 'tl-blquiet', 'data-k': 'tl-bell-uncounted' }, `Not counted yet: ${b.uncounted.map((p) => p.name).join(', ')}. ${BELL_WORDS.howToCount}`) : null;
+}
+/** Since when the sheet reads: the one last look, or each project's where they differ. */
+function sinceWords(b) {
+  const ts = [...new Set(b.groups.map((g) => g.look).concat(b.quiet.map((q) => b.looks[q.project])).filter(Boolean))];
+  const to = `to now, ${clockWords(b.now, b.now, b.tz)}. Oldest first, as the timeline reads.`;
+  return ts.length === 1 ? `Since ${clockWords(ts[0], b.now, b.tz)}, when you last looked, ${to}` : `Since you last looked at each project, ${to}`;
+}
+
 /** BellSheet: a sheet of BottomSheet's shape over the frame; its close mark, the scrim and Escape close it. */
 export function bellSheetNode(b, { closeHref = '#/t/' } = {}) {
   const needs = n('p', { class: 'tl-blnot' }, BELL_WORDS.needs, ' ', n('a', { class: 'tl-bllink', href: '#/t/needs', 'data-k': 'tl-bell-needs' }, BELL_WORDS.needsLink, chev()));
-  const seenBtn = n('div', { class: 'tl-blacts' }, n('button', { type: 'button', class: 'tl-blmain', 'data-seen': 'yes', 'data-k': 'tl-mark-seen' }, BELL_WORDS.seen));
+  const seenBtn = b.cantKeep ? n('p', { class: 'tl-blsince', 'data-k': 'tl-cant-keep' }, BELL_WORDS.cantKeep)
+    : n('div', { class: 'tl-blacts' }, n('button', { type: 'button', class: 'tl-blmain', 'data-seen': 'yes', 'data-k': 'tl-mark-seen' }, BELL_WORDS.seen));
+  const noCompare = b.fresh0.length ? n('p', { class: 'tl-blquiet' }, `Nothing to compare yet in ${b.fresh0.map((p) => p.name).join(', ')}: Mark as seen starts it there.`) : null;
   const body = [];
   if (b.first) {
     body.push(n('h2', {}, BELL_WORDS.firstSheet),
-      n('p', { class: 'tl-blsince' }, b.cantKeep ? BELL_WORDS.cantKeep : BELL_WORDS.firstLine), needs, b.cantKeep ? null : seenBtn);
+      b.cantKeep ? null : n('p', { class: 'tl-blsince' }, BELL_WORDS.firstLine), uncountedLine(b), needs, seenBtn);
   } else if (!b.total) {
-    body.push(n('h2', {}, BELL_WORDS.nothingNew),
-      n('p', { class: 'tl-blsince' }, `You looked at ${clockWords(b.look, b.now, b.tz)}. Anything that happens from now shows here, with a dot on the bell.`),
-      b.checking.length ? n('p', { class: 'tl-blquiet' }, b.checking.map((p) => `Checking ${p.name}…`).join(' ')) : null, needs);
+    const quietOnly = !b.uncounted.length && !b.fresh0.length;
+    const lastLook = Object.values(b.looks).filter(Boolean).sort().pop();
+    body.push(n('h2', {}, quietOnly ? BELL_WORDS.nothingNew : !b.uncounted.length ? 'Nothing new in the projects compared'
+      : b.counted.length ? 'Nothing new in the projects counted' : 'Not counted yet'),
+      quietOnly ? n('p', { class: 'tl-blsince' }, `You looked at ${clockWords(lastLook, b.now, b.tz)}. Anything that happens from now shows here, with a dot on the bell.`) : null,
+      quietLine(b), noCompare, uncountedLine(b), needs, b.uncounted.length || b.fresh0.length ? seenBtn : null);
   } else {
-    body.push(n('h2', {}, `${plural(b.total, 'thing', 'things')} happened while you were away`),
-      n('p', { class: 'tl-blsince' }, `Since ${clockWords(b.look, b.now, b.tz)}, when you last looked, to now, ${clockWords(b.now, b.now, b.tz)}. Oldest first, as the timeline reads.`));
+    body.push(n('h2', {}, `${plural(b.total, 'thing', 'things')} happened while you were away`), n('p', { class: 'tl-blsince' }, sinceWords(b)));
     for (const g of b.groups) {
       body.push(n('div', { class: 'tl-blgh' }, n('b', {}, g.name), n('span', {}, n('b', {}, String(g.entries.length)), ' new')),
+        g.age ? n('p', { class: 'tl-blage' }, `${ageWords(g.age, b)[0].toUpperCase()}${ageWords(g.age, b).slice(1)}.`) : null,
         n('ul', { class: 'tl-blrows', 'data-k': `tl-bell-group-${g.project}` }, g.entries.map((s) => {
           const e = s.step;
           const oc = e && typeof e.outcome === 'string' && e.outcome !== NR ? e.outcome : null;
@@ -268,12 +340,7 @@ export function bellSheetNode(b, { closeHref = '#/t/' } = {}) {
             chev()));
         })));
     }
-    if (b.quiet.length) {
-      const one = b.quiet.map((p) => `${p.name} (last ${p.last == null ? NR : clockWords(p.last, b.now, b.tz)})`);
-      body.push(n('p', { class: 'tl-blquiet' }, `Nothing new in ${one.length > 1 ? `${one.slice(0, -1).join(', ')} or ${one[one.length - 1]}` : one[0]}.`));
-    }
-    if (b.checking.length) body.push(n('p', { class: 'tl-blquiet' }, b.checking.map((p) => `Checking ${p.name}…`).join(' ')));
-    body.push(needs, alertsLine(b), b.cantKeep ? n('p', { class: 'tl-blsince' }, BELL_WORDS.cantKeep) : seenBtn);
+    body.push(quietLine(b), noCompare, uncountedLine(b), needs, alertsLine(b), seenBtn);
   }
   return [n('a', { class: 'tl-scrim', href: closeHref, 'aria-label': 'Close the sheet', tabindex: '-1', 'data-k': 'tl-scrim' }),
     n('section', { class: 'tl-sheet tl-blsheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': BELL_WORDS.kind, 'data-k': 'tl-bell-sheet' },
@@ -281,6 +348,25 @@ export function bellSheetNode(b, { closeHref = '#/t/' } = {}) {
       n('a', { class: 'tl-sheet-close', href: closeHref, 'aria-label': 'Close', 'data-k': 'tl-sheet-close' }, icon('close')),
       n('p', { class: 'kd' }, icon('bell'), BELL_WORDS.kind),
       body)];
+}
+/** The projects with nothing new, on one line, each with its last event (and how old a kept list is). */
+function quietLine(b) {
+  if (!b.quiet.length) return null;
+  const one = b.quiet.map((p) => `${p.name} (last ${p.last == null ? NR : clockWords(p.last, b.now, b.tz)}${p.age ? `; ${ageWords(p.age, b)}` : ''})`);
+  return n('p', { class: 'tl-blquiet' }, `Nothing new in ${one.length > 1 ? `${one.slice(0, -1).join(', ')} or ${one[one.length - 1]}` : one[0]}.`);
+}
+
+/** Whether a folded level row holds a new row (NewMark on the fold, so the heading's count and the dots agree, Design 5). */
+const held = new WeakMap();
+export function holdsNew(b, project, r) {
+  const ids = b && !b.first ? b.fresh.get(project) : null;
+  if (!ids || !r || !Array.isArray(r.children)) return false;
+  // kept per level row and the set of new ids, so a minute's redraw walks no fold again (S-025 AC5)
+  const hit = held.get(r);
+  if (hit && hit.ids === ids) return hit.v;
+  const v = r.children.some((c) => (c.children ? holdsNew(b, project, c) : Boolean(c.event && ids.has(c.event.id))));
+  held.set(r, { ids, v });
+  return v;
 }
 
 /** What home draws of the bell (handed to tl-home.js as nodes, so home needs no import of this module): the bell, the welcome, each project's line. */

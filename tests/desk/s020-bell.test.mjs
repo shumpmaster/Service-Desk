@@ -42,25 +42,27 @@ const EVENTS = [
 ];
 const LAB = [ev('lab1', { project: B, occurred_at: '2026-12-09T10:00:00Z', recorded_at: '2026-12-09T10:00:00Z' })];
 const projects = (events = EVENTS) => [{ project: A, events }, { project: B, events: LAB }];
+const LOOKS = { [A]: LOOK, [B]: LOOK };
+const sheetText = (b) => textOf({ tag: 'div', attrs: {}, children: bellSheetNode(b) });
 
 test('J14: new is counted per step after the last look: rolled-up commits in their step, waiting steps and "not recorded" times left out', () => {
   const m = newSteps([...EVENTS, ...LAB], LOOK).get(A);
   assert.deepEqual([...m.keys()].sort(), ['merge', 'start', 'step'], 'the review, the session start, and the merge its later commit rolls into');
   assert.equal(m.get('step').rolled.length, 2);
   assert.equal(m.get('merge').rolled.length, 1, 'a step before the look is counted when a commit rolled into it is after');
-  const b = bellModel({ now: NOW, look: LOOK, projects: projects() });
+  const b = bellModel({ now: NOW, looks: LOOKS, projects: projects() });
   assert.deepEqual(b.counts, { [A]: 3, [B]: 0 });
   assert.equal(b.dot, true);
   assert.equal(b.label, 'New since you last looked: 3');
   assert.equal(newCountOf(b, A), 3);
   assert.ok(isNew(b, A, 'step') && !isNew(b, A, 'c1') && !isNew(b, A, 'old') && !isNew(b, A, 'wait'));
-  // oldest first: the session start (12:30), the review (14:00), the merge (by its own time, 11:00, first)
-  assert.deepEqual(b.groups[0].entries.map((x) => x.id), ['merge', 'start', 'step']);
+  // oldest first: the session start (12:30), the review (14:00), the merge by its newest new event (16:00)
+  assert.deepEqual(b.groups[0].entries.map((x) => x.id), ['start', 'step', 'merge']);
 });
 
 test('J14: no last look, or one that is not a moment, is the first-open state: no dot, no count, the first-look words', () => {
-  for (const look of [null, 'yesterday', '']) {
-    const b = bellModel({ now: NOW, look, projects: projects() });
+  for (const looks of [{}, null, { [A]: 'yesterday' }, { [A]: '', [B]: 42 }]) {
+    const b = bellModel({ now: NOW, looks, projects: projects() });
     assert.equal(b.first, true);
     assert.equal(b.dot, false);
     assert.ok(Object.values(b.counts).every((k) => k === 0));
@@ -69,14 +71,14 @@ test('J14: no last look, or one that is not a moment, is the first-open state: n
     assert.ok(t.includes(BELL_WORDS.firstSheet));
     assert.ok(t.includes(BELL_WORDS.seen), 'Mark as seen is there to start counting (J14: only Mark as seen writes the last look)');
   }
-  const after = bellModel({ now: NOW, look: NOW, projects: projects() });
+  const after = bellModel({ now: NOW, looks: { [A]: NOW, [B]: NOW }, projects: projects() });
   assert.equal(after.dot, false);
   assert.equal(after.label, BELL_WORDS.nothingLabel);
   assert.ok(textOf({ tag: 'div', attrs: {}, children: bellSheetNode(after) }).includes('Nothing new'));
 });
 
 test('AC50: the sheet: a group per project with its count, two-line entries, rolled commits in their step, the quiet projects on one line, Needs you, the alerts line', () => {
-  const b = bellModel({ now: NOW, look: LOOK, projects: projects() });
+  const b = bellModel({ now: NOW, looks: LOOKS, projects: projects() });
   const tree = { tag: 'div', attrs: {}, children: bellSheetNode(b, { closeHref: '#/t/p/acme%2FDesk' }) };
   const t = textOf(tree);
   const h = toHtml(tree);
@@ -94,43 +96,117 @@ test('AC50: the sheet: a group per project with its count, two-line entries, rol
   assert.equal(p['bell title step'], 'The spec passed its review');
   assert.equal(p['bell outcome step'], 'It is frozen.');
   assert.equal(p['bell outcome start'], NR);
-  const sent = textOf({ tag: 'div', attrs: {}, children: bellSheetNode(bellModel({ now: NOW, look: LOOK, projects: projects(), alerts: { sent: 2 } })) });
+  const sent = textOf({ tag: 'div', attrs: {}, children: bellSheetNode(bellModel({ now: NOW, looks: LOOKS, projects: projects(), alerts: { sent: 2 } })) });
   assert.ok(sent.includes(`Alerts sent to your phone in that time: 2. Which steps they were for: ${NR}.`));
-  // a project whose list the desk holds no read of yet is being checked, never "nothing new"
-  const unread = bellModel({ now: NOW, look: LOOK, projects: [{ project: A, events: EVENTS }, { project: B, events: null }] });
-  const u = textOf({ tag: 'div', attrs: {}, children: bellSheetNode(unread) });
-  assert.ok(u.includes('Checking Lab…') && !u.includes('Nothing new in Lab'));
 });
 
-test('J14: the last look lives in the device\'s own storage only: one key, one moment; a store that refuses writes keeps none and says so', () => {
+test('J14: the last looks live in the device\'s own storage only: one key, one moment per project; a store that refuses writes keeps none and says so', () => {
   const backing = new Map();
   const ok = createStore({ getItem: (k) => (backing.has(k) ? backing.get(k) : null), setItem: (k, v) => backing.set(k, v), removeItem: (k) => backing.delete(k) });
-  assert.deepEqual(readLook(ok), { look: null, writable: true });
-  const r = markSeen(ok, '2026-12-10T18:00:00.000Z');
-  assert.deepEqual(r, { look: '2026-12-10T18:00:00Z', kept: true });
-  assert.deepEqual([...backing.keys()], [LOOK_KEY], 'one value under the desk\'s one key');
-  assert.equal(JSON.parse(backing.get(LOOK_KEY)), '2026-12-10T18:00:00Z');
-  assert.equal(readLook(ok).look, '2026-12-10T18:00:00Z');
+  assert.deepEqual(readLook(ok), { looks: {}, writable: true });
+  const r = markSeen(ok, '2026-12-10T18:00:00.000Z', [A, B], {});
+  assert.deepEqual(r, { looks: { [A]: '2026-12-10T18:00:00Z', [B]: '2026-12-10T18:00:00Z' }, kept: true });
+  assert.deepEqual([...backing.keys()], [LOOK_KEY], 'one value per project under the desk\'s one key');
+  assert.deepEqual(JSON.parse(backing.get(LOOK_KEY)), { [A]: '2026-12-10T18:00:00Z', [B]: '2026-12-10T18:00:00Z' });
+  assert.deepEqual(readLook(ok).looks, { [A]: '2026-12-10T18:00:00Z', [B]: '2026-12-10T18:00:00Z' });
+  // anything kept that is not a moment is dropped, not read as one
+  backing.set(LOOK_KEY, JSON.stringify({ [A]: 'yesterday', [B]: LOOK, x: 3 }));
+  assert.deepEqual(readLook(ok).looks, { [B]: LOOK });
   const refusing = createStore({ getItem: () => null, setItem: () => { throw new Error('QuotaExceededError'); }, removeItem: () => {} });
-  assert.deepEqual(markSeen(refusing, NOW), { look: null, kept: false });
-  assert.equal(readLook(refusing).look, null, 'the first-open state each time, never the look held in memory');
-  const b = bellModel({ now: NOW, look: null, cantKeep: true, projects: projects() });
-  assert.match(textOf({ tag: 'div', attrs: {}, children: bellSheetNode(b) }), /can’t be kept on this device/);
+  assert.deepEqual(markSeen(refusing, NOW, [A], {}), { looks: {}, kept: false });
+  assert.deepEqual(readLook(refusing).looks, {}, 'the first-open state each time, never the look held in memory');
+  const b = bellModel({ now: NOW, looks: {}, cantKeep: true, projects: projects() });
+  assert.match(sheetText(b), /can’t be kept on this device/);
+  assert.ok(!toHtml({ tag: 'div', attrs: {}, children: bellSheetNode(b) }).includes('data-seen'), 'no Mark as seen to press where it cannot be kept');
+  // a store known on load not to keep a write says so before the tap (Design 6's note)
+  assert.deepEqual(readLook({ usable: false, getJSON: (k, fb) => fb, setJSON: () => false }), { looks: {}, writable: false });
+  assert.deepEqual(readLook(null), { looks: {}, writable: false });
   // the module sends nothing: no network, no device log
   const src = fs.readFileSync(path.join(ROOT, 'src/lib/tl-bell.js'), 'utf8');
   assert.ok(!/fetch\(|XMLHttpRequest|sendBeacon|desk-log|console\./.test(src));
+});
+
+test('L-0094: a project the desk holds no list of is named as not counted yet, with how to count it; never "Nothing new" while one is, and nothing says it is being checked', () => {
+  const PF = 'acme/portfolio';
+  const ps = (a, b2) => [{ project: A, events: a }, { project: B, events: b2 }, { project: PF, events: null }];
+  // something new in Desk; Lab and the portfolio not counted
+  const some = bellModel({ now: NOW, looks: { ...LOOKS, [PF]: LOOK }, projects: ps(EVENTS, null) });
+  assert.equal(some.label, 'New since you last looked: 3. Not counted yet: Lab, portfolio');
+  assert.deepEqual(some.uncounted.map((p) => p.name), ['Lab', 'portfolio']);
+  assert.ok(sheetText(some).includes('Not counted yet: Lab, portfolio. Open a project to count it.'));
+  // nothing new in what was counted: the label, the sheet's heading and ProjectLine never say plain "Nothing new"
+  const none = bellModel({ now: NOW, looks: { [A]: NOW, [B]: NOW }, projects: ps(EVENTS, null) });
+  assert.equal(none.label, 'Nothing new in the projects counted. Not counted yet: Lab, portfolio');
+  assert.notEqual(none.label, BELL_WORDS.nothingLabel);
+  const nt = sheetText(none);
+  assert.ok(!/(^|[^ ])Nothing new(?! in)/.test(nt.replace(/Nothing new in the projects counted/g, '')), nt);
+  assert.ok(nt.includes('Nothing new in the projects counted') && nt.includes('Not counted yet: Lab, portfolio. Open a project to count it.'));
+  assert.ok(nt.includes(BELL_WORDS.seen), 'Mark as seen is still there, for the projects counted');
+  const line = (b, p) => textOf(homeBell(b).line(p));
+  assert.equal(line(none, B), 'not counted yet');
+  assert.equal(line(none, PF), 'not counted yet');
+  assert.equal(line(none, A), 'nothing new');
+  // nothing counted at all
+  const zero = bellModel({ now: NOW, looks: LOOKS, projects: ps(null, null) });
+  assert.equal(zero.label, 'Since you last looked: not counted yet: Desk, Lab, portfolio');
+  assert.ok(sheetText(zero).startsWith('Since you last lookedNot counted yet') || sheetText(zero).includes('Not counted yet'), sheetText(zero));
+  // no "Checking …" anywhere for a list nothing is reading
+  for (const b of [some, none, zero]) assert.ok(!/Checking/.test(sheetText(b) + b.label));
+  // a first open names them too, without "Nothing new"
+  const first = bellModel({ now: NOW, looks: {}, projects: ps(EVENTS, null) });
+  assert.ok(sheetText(first).includes('Not counted yet: Lab, portfolio.') && !/Nothing new/.test(sheetText(first)));
+  // a counted project the device has no look for yet: nothing to compare, never "Nothing new" plain
+  const fresh0 = bellModel({ now: NOW, looks: { [A]: NOW }, projects: projects() });
+  assert.equal(fresh0.label, 'Nothing new in the projects compared. Nothing to compare yet: Lab');
+  assert.equal(line(fresh0, B), 'nothing to compare yet');
+  assert.ok(sheetText(fresh0).includes('Nothing to compare yet in Lab: Mark as seen starts it there.'));
+});
+
+test('One time per project: Mark as seen moves the time only for the projects the bell counted; an uncounted one keeps its earlier time, or none', () => {
+  const store = memoryStore({ [LOOK_KEY]: { [A]: LOOK, [B]: '2026-12-01T09:00:00Z' } });
+  const { looks } = readLook(store);
+  const b = bellModel({ now: NOW, looks, projects: [{ project: A, events: EVENTS }, { project: B, events: null }, { project: 'acme/New', events: null }] });
+  assert.deepEqual(b.counted, [A]);
+  const r = markSeen(store, NOW, b.counted, looks);
+  assert.equal(r.kept, true);
+  assert.deepEqual(store.getJSON(LOOK_KEY, null), { [A]: NOW, [B]: '2026-12-01T09:00:00Z' }, 'Lab keeps its time; the new project still has none');
+  // counted later, Lab's events since its own last look are new
+  const later = bellModel({ now: NOW, looks: r.looks, projects: [{ project: A, events: EVENTS }, { project: B, events: LAB }] });
+  assert.equal(later.counts[B], 1, 'Lab\'s event of 9 Dec is after its own look of 1 Dec, though Desk\'s look is later');
+  assert.equal(later.counts[A], 0);
+  assert.ok(sheetText(later).includes('Since you last looked at each project'), 'the sheet says the looks differ');
+});
+
+test('L-0094: a count from a list kept from an earlier visit says how old that list is', () => {
+  const kept = { project: A, events: EVENTS, listAt: '2026-12-10T16:30:00Z', kept: true };
+  const b = bellModel({ now: NOW, looks: LOOKS, projects: [kept, { project: B, events: LAB, listAt: '2026-12-09T20:00:00Z', kept: true }] });
+  const t = sheetText(b);
+  assert.ok(/Counted from the list kept from an earlier visit, as read at [^.]+\./.test(t), t);
+  assert.ok(/Nothing new in Lab \(last [^;]+; counted from the list kept from an earlier visit, as read at [^)]+\)/.test(t), t);
+  assert.ok(textOf(homeBell(b).line(A)).includes('counted from the list kept from an earlier visit'));
+  // a list read this opening says nothing of age
+  const now = bellModel({ now: NOW, looks: LOOKS, projects: [{ ...kept, kept: false }] });
+  assert.ok(!/earlier visit/.test(sheetText(now)));
+});
+
+test('J14 (F2): an entry whose only new parts are commits rolled into an older step shows and sorts by its newest new event\'s time', () => {
+  const b = bellModel({ now: NOW, looks: LOOKS, projects: projects() });
+  const merge = b.groups[0].entries.find((x) => x.id === 'merge');
+  assert.equal(merge.at, Date.parse('2026-12-10T16:00:00Z'), 'the rolled commit\'s time, never the step\'s 11:00 before the look');
+  assert.deepEqual(b.groups[0].entries.map((x) => x.id), ['start', 'step', 'merge']);
+  assert.ok(!sheetText(b).includes('11:00'), 'no time before the last look on an entry');
 });
 
 test('AC50: home carries the bell in its capsule, the welcome on a first open, ProjectLine\'s count in each WaitGroup; the page its bell, NewMark\'s count and dots', () => {
   const wait = { id: 'question:Q-1', project: A, kind: 'question', name: 'Question', title: 'Pick', holds_up: NR, due_at: '2026-12-10T15:00:00Z', rank: 1 };
   const homeOf = (b) => homeModel({ now: NOW, projects: [{ project: A, read: { ok: NOW, failed: null }, events: EVENTS }, { project: B, read: { ok: NOW, failed: null }, events: LAB }],
     waiting: [wait], bell: homeBell(b) });
-  const b = bellModel({ now: NOW, look: LOOK, projects: projects() });
+  const b = bellModel({ now: NOW, looks: LOOKS, projects: projects() });
   const h = toHtml(homeNode(homeOf(b)));
   assert.ok(controlsOf(homeNode(homeOf(b))).some((c) => c.label === 'New since you last looked: 3' && c.role === 'link'));
   assert.ok(h.includes('class="tl-bdot"'));
   assert.ok(textOf(homeNode(homeOf(b))).includes('3 new since you looked'), 'ProjectLine reads the bell\'s count');
-  const first = bellModel({ now: NOW, look: null, projects: projects() });
+  const first = bellModel({ now: NOW, looks: {}, projects: projects() });
   const ft = textOf(homeNode(homeOf(first)));
   assert.ok(ft.includes('Welcome.') && !/new since you looked/.test(ft));
   // the page: no plan here, so NewMark's count heads the list on a line of its own
@@ -143,7 +219,7 @@ test('AC50: home carries the bell in its capsule, the welcome on a first open, P
   assert.deepEqual(rows, ['merge', 'step']);
   assert.ok(drawnRows(page).filter((x) => x.event && !x.marks.includes('new')).every((x) => !isNew(b, A, x.event)));
   const seen = pageModel({ now: NOW, project: A, events: EVENTS, levels: [], files: {}, sessions: [], runsActive: [], read: { ok: NOW, failed: null }, waiting: [], projects: [],
-    bell: bellModel({ now: NOW, look: NOW, projects: projects() }) });
+    bell: bellModel({ now: NOW, looks: { [A]: NOW, [B]: NOW }, projects: projects() }) });
   assert.ok(!textOf(pageNode(seen)).includes('new since you looked'));
   assert.equal(drawnRows(seen).filter((x) => x.marks.includes('new')).length, 0);
 });
@@ -152,7 +228,7 @@ test('AC50, DOM: the bell opens its sheet from a project\'s page; Mark as seen w
   const dom = installDom(`#/t/p/${encodeURIComponent(A)}`);
   try {
     const { createTimeline } = await import(`../../src/public/timeline.js?bell=${Date.now()}`);
-    const store = memoryStore({ [LOOK_KEY]: LOOK });
+    const store = memoryStore({ [LOOK_KEY]: LOOKS });
     const world = () => ({ projects: [A, B], hasSheet: () => true, hasEvent: () => true,
       pages: { [A]: { events: EVENTS, levels: [], files: {}, sessions: [], runsActive: [] }, [B]: { events: LAB, levels: [], files: {}, sessions: [], runsActive: [] } },
       home: { now: NOW, openedAt: NOW, projects: [{ project: A, url: 'u', read: { ok: NOW, failed: null }, events: [], newest: null, phase: null },
@@ -172,7 +248,7 @@ test('AC50, DOM: the bell opens its sheet from a project\'s page; Mark as seen w
     assert.equal(dom.document.querySelector('[data-k="tl-scrim"]').getAttribute('href'), `#/t/p/${encodeURIComponent(A)}`, 'and so does the scrim');
     dom.document.querySelector('[data-k="tl-mark-seen"]').click();
     const kept = store.getJSON(LOOK_KEY, null);
-    assert.ok(typeof kept === 'string' && Date.parse(kept) > Date.parse(LOOK), `the moment of Mark as seen is kept on the device: ${kept}`);
+    assert.ok([A, B].every((p) => Date.parse(kept[p]) > Date.parse(LOOK)), `the moment of Mark as seen is kept on the device for each project counted: ${JSON.stringify(kept)}`);
     assert.ok(dom.document.querySelector('[data-k="tl-bell-sheet"]').textContent.includes('Nothing new'), 'the sheet says nothing new, redrawn at once');
     dom.document.dispatch('keydown', { key: 'Escape' });
     assert.equal(dom.location.hash, `/t/p/${encodeURIComponent(A)}`, 'Escape closes the sheet, back to the page');
@@ -184,6 +260,49 @@ test('AC50, DOM: the bell opens its sheet from a project\'s page; Mark as seen w
     assert.ok(!dom.document.querySelector('.tl-newdot'), 'no new mark on any row');
   } finally {
     dom.restore();
+  }
+});
+
+test('L-0094 and one time per project, DOM: an unread project is named on the bell; Mark as seen keeps its earlier time; a store known unwritable says so before the tap', async () => {
+  const dom = installDom(`#/t/p/${encodeURIComponent(A)}`);
+  try {
+    const { createTimeline } = await import(`../../src/public/timeline.js?bell2=${Date.now()}`);
+    const OLD = '2026-12-01T09:00:00Z';
+    const world = () => ({ projects: [A, B], hasSheet: () => true, hasEvent: () => true,
+      pages: { [A]: { events: EVENTS, levels: [], files: {}, sessions: [], runsActive: [], listAt: NOW }, [B]: { events: null, levels: [], files: {}, sessions: null, runsActive: null, listAt: null } },
+      home: { now: NOW, openedAt: '2026-12-10T17:00:00Z', projects: [{ project: A, url: 'u', read: { ok: NOW, failed: null }, events: [], newest: null, phase: null },
+        { project: B, url: 'u', read: { ok: NOW, failed: null }, events: [], newest: null, phase: null }], waiting: [], feed: null } });
+    const store = memoryStore({ [LOOK_KEY]: { [A]: LOOK, [B]: OLD } });
+    const tl = createTimeline(store, { fresh: true });
+    dom.document.body.append(tl.view(dom.location.hash, world()).node);
+    const bell = dom.document.querySelector('[data-k="tl-bell"]');
+    assert.equal(bell.getAttribute('aria-label'), 'New since you last looked: 3. Not counted yet: Lab');
+    dom.location.hash = '#/t/bell';
+    dom.document.querySelector('section.tl').replaceWith(tl.view(dom.location.hash, world()).node);
+    const sheet = dom.document.querySelector('[data-k="tl-bell-sheet"]').textContent;
+    assert.ok(sheet.includes('Not counted yet: Lab. Open a project to count it.') && !/Checking/.test(sheet));
+    dom.document.querySelector('[data-k="tl-mark-seen"]').click();
+    const kept = store.getJSON(LOOK_KEY, null);
+    assert.equal(kept[B], OLD, 'Lab, not counted, keeps its earlier time');
+    assert.ok(Date.parse(kept[A]) > Date.parse(LOOK), 'Desk, counted, moves to the moment of the tap');
+    assert.ok(dom.document.querySelector('[data-k="tl-bell-sheet"]').textContent.includes('Nothing new in the projects counted'), 'redrawn at once, never plain "Nothing new"');
+    dom.location.hash = `#/t/p/${encodeURIComponent(A)}`;
+    dom.document.querySelector('section.tl').replaceWith(tl.view(dom.location.hash, world()).node);
+    assert.equal(dom.document.querySelector('[data-k="tl-bell"]').getAttribute('aria-label'), 'Nothing new in the projects counted. Not counted yet: Lab');
+  } finally {
+    dom.restore();
+  }
+  const dom2 = installDom('#/t/bell');
+  try {
+    const { createTimeline } = await import(`../../src/public/timeline.js?bell3=${Date.now()}`);
+    const tl = createTimeline({ usable: false, getJSON: (k, fb) => fb, setJSON: () => false }, { fresh: true });
+    const w = { projects: [A], hasSheet: () => true, hasEvent: () => true, pages: { [A]: { events: EVENTS, levels: [], files: {}, sessions: [], runsActive: [] } },
+      home: { now: NOW, openedAt: NOW, projects: [{ project: A, url: 'u', read: { ok: NOW, failed: null }, events: [], newest: null, phase: null }], waiting: [], feed: null } };
+    dom2.document.body.append(tl.view(dom2.location.hash, w).node);
+    assert.ok(dom2.document.querySelector('[data-k="tl-cant-keep"]'), 'said on load, before any tap');
+    assert.ok(!dom2.document.querySelector('[data-k="tl-mark-seen"]'));
+  } finally {
+    dom2.restore();
   }
 });
 
@@ -223,5 +342,30 @@ test('AC50 (NewMark): on a planned project the count sits on the current phase\'
   assert.ok(k > 0);
   assert.match(pg.html, new RegExp(`<section class="tl-lv phase"[^>]*><div class="hd">.*?<span class="tl-newc" data-k="tl-new-count">${k} new since you looked</span></div>`));
   assert.equal((pg.html.match(/tl-new-count/g) || []).length, 1, 'once on the page');
-  assert.match(CSS, /\.tl-newc \{ flex-basis: 100%; display: block;/, 'a line of its own under the heading\'s line');
+  assert.match(CSS, /\.tl-newc \{ flex-basis: 100%; display: block;/, 'a line of its own under the heading\'s line');  // Design 5: a fold holding a new row carries the new mark on its heading, so the count and the dots agree
+  assert.match(pg.html, /<details class="tl-lv (milestone|piece)"[^>]*><summary class="hd"><span class="tl-newdot" role="img" aria-label="New since you last looked">/);
+  const seen = viewOf({ ...c, kind: 'view', address: `#/t/p/${encodeURIComponent(p)}`, device: { last_look: new Date(ts[ts.length - 1] + 60000).toISOString() } });
+  assert.ok(!seen.html.includes('tl-newdot'), 'no fold marked once nothing is new');
+});
+
+test('J14, two devices: each device keeps its own last looks; Mark as seen on one leaves the other\'s bell as it was', () => {
+  const phone = memoryStore({ [LOOK_KEY]: LOOKS });
+  const laptop = memoryStore({ [LOOK_KEY]: LOOKS });
+  const bellOn = (store) => bellModel({ now: NOW, looks: readLook(store).looks, projects: projects() });
+  assert.equal(bellOn(phone).total, 3);
+  assert.equal(bellOn(laptop).total, 3);
+  const r = markSeen(phone, NOW, bellOn(phone).counted, readLook(phone).looks);
+  assert.equal(r.kept, true);
+  assert.equal(bellOn(phone).total, 0, 'seen on the phone');
+  assert.equal(bellOn(laptop).total, 3, 'the laptop still has its three new: the look is the device\'s own, never shared');
+  assert.deepEqual(laptop.getJSON(LOOK_KEY, null), LOOKS);
+  // a device with no look at all is a first open, whatever another device did
+  assert.equal(bellOn(memoryStore()).first, true);
+});
+
+test('Design 1 and 6: the bell\'s dot is the ink dot, never the selection colour; a page still being read greys its count line', () => {
+  assert.match(CSS, /\.tl-bdot \{[^}]*background: var\(--ink-dot\)/);
+  assert.ok(!/\.tl-bdot \{[^}]*--accent-select/.test(CSS));
+  assert.match(CSS, /\.tl-pp\.reading \.tl-list \.tl-newc \{ color: var\(--text-2\); \}/);
+  assert.match(CSS, /\.tl-blgh > b \{[^}]*font-weight: 600/);
 });

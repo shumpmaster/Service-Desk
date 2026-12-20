@@ -524,10 +524,16 @@ html.tl-page .tl a.tl-bell { position: relative; flex: none; display: grid; plac
   border-radius: 50%; background: var(--surface-floating); box-shadow: var(--shadow-chip); color: var(--text-1); }
 html.tl-page .tl a.tl-bell .i { width: 24px; height: 24px; }
 html.tl-page .tl a.tl-bell.on { color: var(--bell-filled); }
-.tl-bdot { position: absolute; top: 7px; right: 8px; width: 10px; height: 10px; border-radius: var(--radius-full); background: var(--accent-select); box-shadow: 0 0 0 2px var(--surface); }
+.tl-bdot { position: absolute; top: 7px; right: 8px; width: 10px; height: 10px; border-radius: var(--radius-full); background: var(--ink-dot); box-shadow: 0 0 0 2px var(--surface); }
 .tl-capsule { flex: none; display: flex; align-items: center; margin-left: auto; }
 .tl-newc { flex-basis: 100%; display: block; font: 600 13px/18px var(--font-sans); color: var(--text-1); white-space: nowrap; }
 .tl-list > .tl-newc { margin: 0 0 var(--space-8); }
+/* on a page still being read the count greys with the rest of the list (Design 6) */
+html.tl-page .tl .tl-pp.reading .tl-list .tl-newc { color: var(--text-2); }
+.tl-lv > summary.hd > .tl-newdot { display: inline-block; flex: none; align-self: center; width: 7px; height: 7px; border-radius: 50%; background: var(--ink-dot); }
+.tl-pline .age { flex-basis: 100%; font-size: 12px; color: var(--text-2-on-field); }
+.tl-pline { flex-wrap: wrap; }
+.tl-blage { margin: 0 0 6px; font: 400 12.5px/17px var(--font-sans); color: var(--text-2-on-field); }
 .tl-ev .num .tl-newdot { display: inline-block; width: 7px; height: 7px; margin-right: 5px; vertical-align: 1px; border-radius: 50%; background: var(--ink-dot); }
 .tl-pline { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 7px 10px; border-radius: var(--radius-12); background: var(--fill);
   font: 400 13px/1.3 var(--font-sans); color: var(--text-2-on-field); }
@@ -538,13 +544,18 @@ html.tl-page .tl a.tl-bell.on { color: var(--bell-filled); }
 .tl-sheet.tl-blsheet .kd .i { width: 16px; height: 16px; }
 .tl-blsince { margin: 0 0 4px; font: 400 14px/20px var(--font-sans); color: var(--text-1-soft); }
 .tl-blgh { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 14px 0 6px; font: 600 13px/17px var(--font-sans); color: var(--text-2-on-field); }
-.tl-blgh > b { font-size: 15px; color: var(--text-1); }
+.tl-blgh > b { font-size: 15px; font-weight: 600; color: var(--text-1); }
 .tl-blrows { list-style: none; margin: 0; padding: 0; border-radius: var(--radius-12); background: var(--fill); }
 .tl-blrows li + li { border-top: .5px solid var(--separator); }
 html.tl-page .tl .tl-blrows a { display: flex; align-items: flex-start; gap: 10px; min-height: var(--size-hit); padding: 10px 12px; color: var(--text-1); }
 .tl-blrows .ic { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--text-2-on-field); }
 .tl-blrows .t { flex: 1; min-width: 0; }
-.tl-blrows .t b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font: 400 15px/20px var(--font-sans); color: var(--text-1); }
+.tl-blrows .t b { display: block; max-height: 40px; overflow: hidden; font: 400 15px/20px var(--font-sans); color: var(--text-1); }
+/* cut at two lines with a fade, never an ellipsis (BellSheet; bundle.css .dk-blrows .t b.cut): the page marks the ones that run longer */
+.tl-blrows .t b.cut { -webkit-mask-image: linear-gradient(var(--text-1), var(--text-1)), linear-gradient(to right, var(--text-1) 50%, transparent 100%);
+  mask-image: linear-gradient(var(--text-1), var(--text-1)), linear-gradient(to right, var(--text-1) 50%, transparent 100%);
+  -webkit-mask-size: 100% calc(100% - 20px), 100% 20px; mask-size: 100% calc(100% - 20px), 100% 20px; -webkit-mask-position: top, bottom; mask-position: top, bottom;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .tl-blrows .t b .oc { color: var(--text-1-soft); }
 .tl-blrows .t small { display: block; margin-top: 2px; font: 400 12.5px/17px var(--font-sans); color: var(--text-2-on-field); }
 .tl-blrows .cv, .tl-bllink .cv { flex: none; width: 12px; height: 12px; margin-top: 4px; color: var(--text-2-on-field); }

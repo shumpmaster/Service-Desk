@@ -523,17 +523,20 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   // what the owner opened a place from: a dotted word or home's ? (the Words sheet, its word lit), or a record row (the
   // reader); the place returns there when closed (AC53, RecordReader's ‹ back)
   let came = null;
-  // J14: the last look this device holds (never sent, committed or logged); Mark as seen writes the moment it is pressed,
-  // and where the device's storage refuses it the sheet says it can't be kept, each visit then a first look
-  let look = { ...readLook(store), cantKeep: false };
+  // J14: the last look this device holds for each project (never sent, committed or logged); Mark as seen writes the
+  // moment it is pressed for the projects the bell counted, and where the device's storage refuses it, or is known on load
+  // not to keep it, the sheet says it can't be kept, each visit then a first look
+  let look = readLook(store);
+  look = { ...look, cantKeep: !look.writable };
+  let lastBell = null;
   try {
     // Try again on a project the desk can't read (AC16): the page opens again, so every project is read now.
     if (typeof document !== 'undefined' && document.addEventListener) {
       document.addEventListener('click', (e) => {
         const seen = e.target && e.target.closest ? e.target.closest('[data-seen]') : null;
         if (seen) {
-          const r = markSeen(store, new Date().toISOString());
-          look = { look: r.look, writable: r.kept, cantKeep: !r.kept };
+          const r = markSeen(store, new Date().toISOString(), lastBell ? lastBell.counted : [], look.looks);
+          look = { looks: r.looks, writable: r.kept, cantKeep: !r.kept };
           redrawHere(null);
           const x = document.querySelector('.tl-blsheet .tl-sheet-close');
           if (x && x.focus) x.focus({ preventScroll: true });
@@ -645,11 +648,18 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       lastWorld = world;
       const desk = { banners: bannerNodes(home.status), badge: badgeOf(home) };
       const opened = came && came.to === r.address ? came : null;
-      // the bell (AC50, J14): what is new since the last look in each project whose list the desk holds (its page's
-      // reads, kept on the device from an earlier open or read this opening); a project with none yet is being checked
-      const bell = bellModel({ now: home.now, look: look.look, cantKeep: look.cantKeep, projects: home.projects.map((p) => ({ project: p.project, newest: p.newest,
-        events: world && world.pages && world.pages[p.project] && Array.isArray(world.pages[p.project].events) ? world.pages[p.project].events : null })) });
+      // the bell (AC50, J14, L-0094): what is new since each project's last look, in each project whose list the desk holds
+      // (its page's reads, kept on the device from an earlier open, with that list's age, or read this opening); the others
+      // are named as not counted yet, and nothing is read for them
+      const pg = (p) => (world && world.pages && world.pages[p.project]) || {};
+      const opens = Date.parse((world && world.home && world.home.openedAt) || '');
+      const bell = lastBell = bellModel({ now: home.now, looks: look.looks, cantKeep: look.cantKeep, projects: home.projects.map((p) => ({ project: p.project, newest: p.newest,
+        events: Array.isArray(pg(p).events) ? pg(p).events : null, listAt: pg(p).listAt || null, kept: Boolean(pg(p).listAt) && Date.parse(pg(p).listAt) < opens })) });
       home.bell = homeBell(bell);
+      // BellSheet's entries cut at two lines with a fade, where they run longer (the library's BellSheet)
+      if (r.place.screen === 'bell' && typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => { for (const b of document.querySelectorAll('.tl-blrows .t b')) b.classList.toggle('cut', b.scrollHeight > b.clientHeight + 1); });
+      }
       const page = r.place.screen === 'project' ? pageOf(r.place, world, home, pageView(r.place.project), opened) : null;
       if (page) page.bell = bell;
       if (page && world && typeof world.shown === 'function') world.shown(r.place.project);

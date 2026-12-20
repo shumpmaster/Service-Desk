@@ -42,17 +42,22 @@ import { parseRoute } from '../../../src/public/sandbox.js';
 const NOT_BUILT = ['waiting outside home and a project\'s page', 'codes outside a project\'s page', 'places outside the sheets, SessionList, a page\'s At work and the bell\'s sheet',
   'the words and controls of Needs you and More', 'the core screens\' words'];
 
-/** The device's storage for the last look (J14): what the case's `device.last_look` holds; "unwritable", one that refuses writes. */
-function lookStore(device) {
+/**
+ * The device's storage for the last look (J14): the case's one `device.last_look`, held for each connected project (one
+ * value per project, questions/P-005-bell-mark-seen.md); "unwritable", one that refuses writes.
+ */
+function lookStore(device, projects) {
   const v = device && device.last_look;
   if (v === 'unwritable') return { usable: false, getJSON: (k, fb) => fb, setJSON: () => false };
-  return memoryStore(typeof v === 'string' ? { [LOOK_KEY]: v } : {});
+  return memoryStore(typeof v === 'string' ? { [LOOK_KEY]: Object.fromEntries(projects.map((p) => [p, v])) } : {});
 }
+/** The device's last look as the contract gives it: the one moment every project holds, else the latest held, else null. */
+const lookOf = (looks) => { const v = Object.values(looks || {}).sort(); return v.length ? v[v.length - 1] : null; };
 
 /** The bell's model for a case (tl-bell.js): every connected project's events as read, against the device's last look. */
 function bellOf(c, read, world, look) {
   const projects = world.projects.map((project) => ({ project, events: read.events.filter((e) => e.project === project) }));
-  return bellModel({ now: c.now, look: look.look, cantKeep: look.cantKeep === true, projects });
+  return bellModel({ now: c.now, looks: look.looks, cantKeep: look.cantKeep === true, projects });
 }
 
 function readOf(c) {
@@ -182,8 +187,9 @@ export function viewOf(caseData) {
   let world = worldOf(c, read);
   const device = c.device && typeof c.device === 'object' ? c.device : { last_look: null };
   // J14: the last look on this device, and the bell read from it
-  const looks = lookStore(device);
-  let look = { ...readLook(looks), cantKeep: false };
+  const looks = lookStore(device, world.projects);
+  let look = readLook(looks);
+  look = { ...look, cantKeep: !look.writable };
   let bell = bellOf(c, read, world, look);
   let home = homeOf(c, read, bell);
   const store = memoryStore({ [PLACE_KEY]: { address: null, at: {}, typed: device.typed && typeof device.typed === 'object' ? device.typed : {} } });
@@ -219,8 +225,8 @@ export function viewOf(caseData) {
       at = open(at.address);
     } else if (t === 'mark as seen') {
       // Mark as seen (J14): the moment pressed, the case's `now`, written to the device; a store that refuses it keeps none
-      const r = markSeen(looks, c.now);
-      look = { look: r.look, writable: r.kept, cantKeep: !r.kept };
+      const r = markSeen(looks, c.now, bell.counted, look.looks);
+      look = { looks: r.looks, writable: r.kept, cantKeep: !r.kept };
       bell = bellOf(c, read, world, look);
       home = homeOf(c, read, bell);
       at = open(at.address);
@@ -253,7 +259,7 @@ export function viewOf(caseData) {
     places: at.places || {},
     at_work: at.at_work || null,
     bell: { dot: bell.dot, label: bell.label, counts: { ...bell.counts } },
-    last_look: look.look,
+    last_look: lookOf(look.looks),
     typed: typed || null,
     not_built: unbuiltTaps.length ? [...NOT_BUILT, ...unbuiltTaps.map((t) => `the tap "${t}"`)] : NOT_BUILT,
   };

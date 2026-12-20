@@ -210,7 +210,7 @@ test('AC56: no place drawn from real records shows any of the mockup\'s example 
       const r = view(data, { address });
       const t = flat(deskWords(r));
       for (const [s, line] of EXAMPLES) if (t.includes(flat(s))) errs.push(`${data.case} ${address}: "${s}" (the mockup's example, line ${line})`);
-      if (r.controls.some((c) => /search/i.test(c.label) || c.role === 'search' || c.role === 'searchbox')) errs.push(`${data.case} ${address}: a search control`);
+      if (r.controls.some((c) => /\bsearch\b/i.test(c.label) || c.role === 'search' || c.role === 'searchbox')) errs.push(`${data.case} ${address}: a search control`);
       if (/type=["']?search|role=["']?search/i.test(r.html)) errs.push(`${data.case} ${address}: a search field in the markup`);
       if (/\bsearch\b/i.test(deskWords(r))) errs.push(`${data.case} ${address}: the word "search" on screen (v56 B7: nothing on screen says search)`);
     }

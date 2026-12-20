@@ -246,7 +246,8 @@ test('3 (Design B1): lanes take a row only where their names have room; the map 
     if (a === b || a.row !== b.row || a.x0 > b.x0) continue;
     assert.ok(a.x0 + a.wName <= b.x0 - 8, `${a.label} and ${b.label} share row ${a.row}: the first's name (to ${a.x0 + a.wName}) reaches the second (${b.x0})`);
   }
-  assert.ok(lanes.every((l) => l.short.length <= 32), 'a long name is cut, its whole name in its title');
+  assert.ok(lanes.every((l) => l.short.length <= 22), 'a long name is cut to fit beside the button on a 360-wide screen, its whole name in its title');
+  assert.ok(lanes.every((l) => l.wName <= 262), 'with its number and code, within the room beside the button at 360');
   const svg = find(pageNode(m), byK('tl-branch-map'));
   const W = Number(svg.attrs.width);
   for (const t of all(svg, (x) => x.tag === 'text' && x.attrs['data-x0'])) assert.ok(Number(t.attrs['data-x0']) + Number(t.attrs['data-w']) <= W, 'every name fits the map');
@@ -278,6 +279,8 @@ test('3 (Design B1): on the page a name is in sight while its lane is, inside th
   // two on one line that would touch: the second steps right of the first
   const [a, b] = placeLabels([{ x0: 304, x1: 900, w: 120, y: 75, top: 64 }, { x0: 330, x1: 900, w: 80, y: 75, top: 64 }], view);
   assert.ok(b >= a + 120 + 8, `${a}, ${b}: not on each other`);
+  // a name with no room on its line is hidden, never cut at the edge or drawn on another
+  assert.deepEqual(placeLabels([{ x0: 304, x1: 900, w: 400, y: 75, top: 64 }], view), [null]);
   // the width before the page measures it
   assert.equal(nameWidth('3.1.2 Sprint PR #11'), Math.ceil(19 * 6.6) + 4);
 });

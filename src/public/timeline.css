@@ -561,6 +561,7 @@ html.tl-page .tl .tl-dot { color: inherit; text-decoration: underline dotted; te
 .tl-bm .st.plan .ring { fill: var(--map-card); stroke: var(--map-dot); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .tl-bm .lb { font: 600 11px var(--font-sans); fill: var(--map-card-word); paint-order: stroke; stroke: var(--map-card); stroke-width: 3px; stroke-linejoin: round; }
 .tl-bm .lb .cd { font-weight: 400; }
+.tl-bm .lb.nr { visibility: hidden; }
 .tl-bm .lb.off { text-decoration: line-through; }
 /* main's word inside the frame at its left, under main's line, clear of the selection's outline (MapCard) */
 .tl-bm-main { position: absolute; left: 2px; bottom: 0; font: 400 11px/14px var(--font-sans); color: var(--map-card-word); pointer-events: none; }

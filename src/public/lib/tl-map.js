@@ -216,10 +216,13 @@ function branchMap(lp, from, pullHead) {
   return { mode: 'branches', phase: null, phaseNumber: null, ...drawLanes(evs, laneName), rings: [], milestones: [], plans: new Map() };
 }
 
-/** A lane's name as drawn: its plain words cut to about 32 letters (the whole name in its title), and its width. */
+/**
+ * A lane's name as drawn: its plain words cut to 22 letters (the whole name in its title, and in its switch), so that
+ * with its number and code it fits a 360-wide screen's map beside the filter button; and its width.
+ */
 function shortName(l) {
   const words = String(l.title || NR);
-  l.short = words.length > 32 ? `${words.slice(0, 31).trimEnd()}…` : words;
+  l.short = words.length > 22 ? `${words.slice(0, 21).trimEnd()}…` : words;
   l.wName = nameWidth([l.label, l.short, l.code].filter(Boolean).join(' '));
   return l;
 }
@@ -558,7 +561,8 @@ export function centreY(win, doc) {
  * while any of its lane is (from the frame's left edge, never before the lane's first event, never past its last), then
  * kept inside the frame's right edge, and stepped left of the filter button where it sits beside it; a name that would
  * still sit on one before it on its line steps right of it. `names` are { x0, x1, w, y, top } (top: the name's upper
- * edge); `view` is { left, right, button: { left, bottom } | null } in the map's units. Returns each name's x.
+ * edge); `view` is { left, right, button: { left, bottom } | null } in the map's units. Returns each name's x, or null
+ * for a name with no room left on its line (it is hidden rather than drawn on another, or cut at the edge).
  */
 export function placeLabels(names, view) {
   const out = [];
@@ -569,6 +573,7 @@ export function placeLabels(names, view) {
     if (view.button && t.top < view.button.bottom) right = Math.min(right, view.button.left - 8);
     let x = lo + t.w > right ? Math.max(view.left + 4, right - t.w) : lo;
     for (const p of placed) if (p.y === t.y && x < p.x + p.w + 8 && x + t.w > p.x - 8) x = p.x + p.w + 8;
+    if (x + t.w > right + 0.5 || x < view.left + 4 - 0.5) { out.push(null); continue; }
     placed.push({ x, w: t.w, y: t.y });
     out.push(Math.round(x));
   }
@@ -665,16 +670,23 @@ export function installMap({ doc, win, viewOf, redraw }) {
     const names = [...svg.querySelectorAll('text.lb[data-x0]')];
     if (names.length) {
       const fb = card.querySelector('.tl-fbtn');
+      // in the map's own units, from where the pan is going, not where its easing has it now
       const sr = svg.getBoundingClientRect();
+      const left0 = vp.getBoundingClientRect().left + tx;
       const br = fb ? fb.getBoundingClientRect() : null;
-      const button = br && br.width ? { left: br.left - sr.left, bottom: br.bottom - sr.top } : null;
+      const button = br && br.width ? { left: br.left - left0, bottom: br.bottom - sr.top } : null;
       const spec = names.map((t) => {
         const measured = typeof t.getComputedTextLength === 'function' ? t.getComputedTextLength() : 0;
         const y = Number(t.getAttribute('y'));
         return { x0: Number(t.getAttribute('data-x0')), x1: Number(t.getAttribute('data-x1')), w: measured || Number(t.getAttribute('data-w')) || 60, y, top: y - 11 };
       });
       const xs2 = placeLabels(spec, { left: -tx, right: -tx + width, button });
-      names.forEach((t, i) => { if (t.getAttribute('x') !== String(xs2[i])) t.setAttribute('x', String(xs2[i])); });
+      names.forEach((t, i) => {
+        // a name with no room in sight is hidden (its lane's switch and its title still name it), never cut or on another
+        if (xs2[i] == null) { if (!t.classList.contains('nr')) t.classList.add('nr'); return; }
+        if (t.classList.contains('nr')) t.classList.remove('nr');
+        if (t.getAttribute('x') !== String(xs2[i])) t.setAttribute('x', String(xs2[i]));
+      });
     }
     // MapFilter's panel stays above the tab bar, with a scroll of its own (BranchToggle: every switch in reach)
     const panel = card.querySelector('details[open] .tl-fpanel');

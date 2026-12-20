@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-20: 88 active rulings and 0 kills, from 96 ledger entries.
+As of 2026-12-20: 89 active rulings and 0 kills, from 97 ledger entries.
 
 ## Active rulings
 
@@ -61,6 +61,7 @@ As of 2026-12-20: 88 active rulings and 0 kills, from 96 ledger entries.
 | L-0096 | J14's "the moment" reads as the moment the bell's count was true: for each project the bell counted, Mark as seen records the earlier of … | 2026-12-20 | never |
 | L-0097 | AC52's "from its status file" reads as the phase the project page's own label shows, read from the project's records on its page. The summary … | 2026-12-20 | never |
 | L-0098 | The pipeline stays off (orchestrator.yml stays disabled). It is turned back on only with the owner's yes, asked again once the checks it runs can … | 2026-12-20 | never |
+| L-0099 | The branch map keeps no height cap, as v56 draws it; the filter panel hides lanes. A reached milestone keeps "No estimate yet" until the … | 2026-12-20 | never |
 
 ### project
 | ID | Decision | Since | Expires |

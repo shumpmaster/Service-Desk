@@ -1307,3 +1307,18 @@ options_considered: turn it back on and watch the first run
 decided_by: owner ("Keep it off", 2026-12-20, typed in session session_01QBwHGKFNPTY6QySCjruJAp)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0099 — Three M7 answers: the branch map keeps growing, reached milestones keep "No estimate yet", home reads its passed gates
+date: 2026-12-20
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: Handoff part 50's Still open 1 to 3, filed as questions/P-005-map-height.md, questions/P-005-reached-estimate.md and questions/P-005-home-phase.md (#575). The project page's branch map has no height cap and grows about 40 px for each lane at work at once; v56 is silent on many lanes. S-020 AC55 and the locked J17 check have a reached milestone read "No estimate yet" beside "Reached". Home named Service-Desk's phase Discovery while the page named Build, because the read plan loads a gate ruling only for a raised or waiting card, so home's phase rule never counts gates passed long ago.
+decision: The branch map keeps no height cap, as v56 draws it; the filter panel hides lanes. A reached milestone keeps "No estimate yet" until the batch 1 record for T31 exists, as AC55 and J17 say. Home's read plan loads the rulings of the gates its open project item has passed, so home's phase agrees with the page's label from the first read; the page's label still takes over after its first whole read (L-0097). No criterion's words change.
+licenses_next: a Builder round for home's read (build/builder/S-020-home-phase), reviewed by the Reviewer and the Design reviewer before it joins item/P-005; then the Build gate's list
+options_considered: a cap with scrolling inside the map; leaving the estimate off reached milestones; keeping home's reading as built
+decided_by: owner ("Keep it growing (Recommended)", "Keep the plan's words (Recommended)", "Fix home's reading (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-map-height.md, P-005-reached-estimate.md and P-005-home-phase.md)
+proposed_by: chief-of-staff
+reversibility: reversible

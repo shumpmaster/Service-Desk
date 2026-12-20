@@ -54,6 +54,7 @@ export const AHEAD_WORDS = {
   inProgress: 'In progress',
   reached: 'Reached',
   passed: 'Passed its gate',
+  dateNone: 'its date not recorded',
   noPhase: 'Not in a phase on record',
   waitsOnYou: 'waits on you',
   changed: 'Changed · not recorded',
@@ -320,7 +321,7 @@ export function aheadModel(m) {
   // while the desk can't read the project, each state is as it was last read (Reviewer N2)
   const asRead = m.state === 'cant' ? ` · ${AHEAD_WORDS.asRead}` : '';
   // a milestone the plan says is reached shows as reached, with its date (Design 2)
-  const row = (x) => ({ ...x, begun: begun.has(x.id), state: `${x.reached ? `${AHEAD_WORDS.reached} · ${dayWords(x.reached)}`
+  const row = (x) => ({ ...x, begun: begun.has(x.id), state: `${x.reached ? reachedWords(x.reached)
     : begun.has(x.id) ? `${AHEAD_WORDS.inProgress}${waitsOn(x.id) ? ` · ${AHEAD_WORDS.waitsOnYou}` : ''}` : AHEAD_WORDS.planned}${asRead}` });
   // the current milestone: the begun one of the current phase whose fold holds the newest event, else the last begun
   const inCur = [...begun].filter(([, b]) => b.phase === cur);
@@ -351,7 +352,8 @@ export function aheadModel(m) {
   const earlier = [];
   for (let i = 0; i < at; i += 1) {
     const ms = ordered.filter((x) => x.phase === PHASES[i] && !begun.has(x.id)).map(row);
-    if (ms.length) earlier.push({ kind: 'phase', phase: PHASES[i], when: AHEAD_WORDS.passed, milestones: ms });
+    // passed as last read, while the desk can't read the project (Reviewer N2's rule for each state)
+    if (ms.length) earlier.push({ kind: 'phase', phase: PHASES[i], when: `${AHEAD_WORDS.passed}${asRead}`, milestones: ms });
   }
   // and one with no phase on record: in a group of its own that says so (Design 1)
   const placed = new Set([...(rest ? [rest.current && rest.current.id, ...rest.milestones.map((x) => x.id)] : []),
@@ -365,7 +367,16 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 /** A plan's date in words: "2026-12-12" gives "12 Dec", as the list dates a day. */
 function dayWords(d) {
   const x = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d));
-  return x && MONTHS[Number(x[2]) - 1] ? `${Number(x[3])} ${MONTHS[Number(x[2]) - 1]}` : String(d);
+  if (!x) return null;
+  // a day the calendar has (not 2026-02-31 or 2026-13-01); any other is not a date the desk can say
+  const t = new Date(Date.UTC(Number(x[1]), Number(x[2]) - 1, Number(x[3])));
+  if (t.getUTCFullYear() !== Number(x[1]) || t.getUTCMonth() !== Number(x[2]) - 1 || t.getUTCDate() !== Number(x[3])) return null;
+  return `${Number(x[3])} ${MONTHS[Number(x[2]) - 1]}`;
+}
+/** "Reached · 12 Dec", or, where the plan's date is not a real day, "Reached · its date not recorded" (never the raw text). */
+function reachedWords(d) {
+  const day = dayWords(d);
+  return `${AHEAD_WORDS.reached} · ${day || AHEAD_WORDS.dateNone}`;
 }
 const msHref = (m, id) => pageHref(m.project, { sheet: { kind: 'milestone', id } });
 
@@ -380,7 +391,8 @@ function msRow(m, x, { rest = false } = {}) {
       n('span', { class: 'w' }, n('b', {}, `${AHEAD_WORDS.delivers}:`), ` ${NR}`),
       n('span', { class: 'w' }, n('b', {}, AHEAD_WORDS.doneWhen), ` ${x.done || NR}`),
       n('span', { class: 'mt' }, n('span', { class: `tl-state ${x.reached ? 'ok' : x.begun ? (/waits/.test(x.state) ? 'wait' : 'moving') : 'q'}` }, x.state),
-        n('span', { class: 'tl-ah-est' }, AHEAD_WORDS.noEstimate))),
+        // a reached milestone needs no estimate: its date is its state
+        x.reached ? null : n('span', { class: 'tl-ah-est' }, AHEAD_WORDS.noEstimate))),
     chev());
 }
 
@@ -542,16 +554,16 @@ export function milestoneSheet(m, id) {
   const node = sheetFrame(`Milestone: ${name}`, pageHref(m.project), [
     n('p', { class: 'kd' }, `Milestone${phase ? ` · ${phase}` : ''}`, ' ', own ? code(id) : null),
     n('h2', {}, name),
-    n('p', { class: 'tl-ah-gl' }, g.node, n('span', {}, own && own.reached ? `${AHEAD_WORDS.reached} · ${dayWords(own.reached)}` : begun ? AHEAD_WORDS.inProgress : AHEAD_WORDS.planned, ' · ', AHEAD_WORDS.gaugeNone)),
+    n('p', { class: 'tl-ah-gl' }, g.node, n('span', {}, own && own.reached ? reachedWords(own.reached) : begun ? AHEAD_WORDS.inProgress : AHEAD_WORDS.planned, ' · ', AHEAD_WORDS.gaugeNone)),
     line(AHEAD_WORDS.delivers, NR),
     line(AHEAD_WORDS.doneWhen, done),
-    line(AHEAD_WORDS.roughly, AHEAD_WORDS.noEstimate),
-    n('p', { class: 'by' }, AHEAD_WORDS.estRule),
+    // a reached milestone: its date in place of an estimate, and no rule for estimates beside it
+    own && own.reached ? null : [line(AHEAD_WORDS.roughly, AHEAD_WORDS.noEstimate), n('p', { class: 'by' }, AHEAD_WORDS.estRule)],
     line(AHEAD_WORDS.needs, NR),
     n('div', { class: 'tl-dc', 'data-k': 'tl-decoded' },
       line('The idea', NR), line('Established', NR), line('Not yet', NR), line('Next', NR), line('Heading', NR)),
     own && own.file ? [n('h3', {}, 'Records'), n('ul', { class: 'tl-recs', 'data-k': 'tl-records' }, n('li', {},
       n('a', { href: readerAddress(m.project, own.file), 'data-from': name, 'data-record': own.file }, n('span', { class: 't' }, 'Its plan'), n('span', { class: 'f' }, code(own.file)), chev())))] : null,
   ], 'tl-milestone');
-  return { node, places: { delivers: NR, needs: NR, finish: AHEAD_WORDS.noEstimate, 'done when': done, gauge: g.place, 'outlook mark': null } };
+  return { node, places: { delivers: NR, needs: NR, finish: own && own.reached ? null : AHEAD_WORDS.noEstimate, 'done when': done, gauge: g.place, 'outlook mark': null } };
 }

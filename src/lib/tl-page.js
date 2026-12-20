@@ -109,7 +109,9 @@ export function planNames(files) {
     for (const m of text.slice(a, b < 0 ? undefined : b).matchAll(/^- (.*?) \((M[0-9A-Z]+)\) · (.*)$/gm)) {
       if (out.has(m[2]) || / · dropped\b/.test(m[3])) continue;
       const p = placed.get(m[2]);
-      out.set(m[2], { name: m[1].trim(), phase: p ? p.phase : null, order: p ? p.order : Infinity });
+      // reached, where the plan's line says so ("· reached: 2026-12-12"), as Ahead reads it (tl-ahead.js planOf)
+      const re = / · reached: (\d{4}-\d{2}-\d{2})\b/.exec(m[3]);
+      out.set(m[2], { name: m[1].trim(), phase: p ? p.phase : null, order: p ? p.order : Infinity, ...(re ? { reached: re[1] } : {}) });
     }
   }
   return out;
@@ -227,7 +229,8 @@ export function listTree({ events, levels = [], plans = new Map(), sessions = []
     for (const [id] of later) {
       k += 1;
       const mn = `${ph.number}.${k}`;
-      ph.children.set(mn, { item: 'milestone', number: mn, ...milestoneTitle(id, plans), id, children: new Map(), events: [], planned: true });
+      ph.children.set(mn, { item: 'milestone', number: mn, ...milestoneTitle(id, plans), id, children: new Map(), events: [], planned: true,
+        reached: plans.get(id).reached || null });
     }
   }
   const flatten = (node) => {
@@ -241,7 +244,8 @@ export function listTree({ events, levels = [], plans = new Map(), sessions = []
         const c = k.node;
         const head = c.item === 'sprint' ? { ...c, title: sprintTitle(c) } : c;
         out.push({ item: c.item, number: c.number, title: head.title || (c.item === 'phase' ? c.phase : NR), code: c.item === 'phase' ? null : (c.item === 'milestone' ? c.code : c.code),
-          planned: c.planned === true, id: c.item === 'milestone' ? c.id || null : undefined, children: flatten(c) });
+          planned: c.planned === true, ...(c.planned === true ? { reached: c.reached || null } : {}),
+          id: c.item === 'milestone' ? c.id || null : undefined, children: flatten(c) });
       }
     }
     return out;
@@ -786,7 +790,8 @@ function levelNode(r, m) {
   // and the dots agree without opening it (Design 5)
   const fold = r.item !== 'phase' && dotOf(r, m) ? newDotNode() : null;
   const head = [n('span', { class: 'lv' }, fold, `${label} `, n('span', { class: 'code' }, r.number)), n('span', { class: 't' }, r.title), code(r.code),
-    r.planned && !reading ? n('span', { class: 'tl-ktag' }, 'Not begun') : null, hid ? n('span', { class: 'tl-hid' }, `${hid} hidden`) : null];
+    // a milestone with no work of its own on record: "Not begun", or "Reached" where its plan says so (Ahead agrees)
+    r.planned && !reading ? n('span', { class: 'tl-ktag' }, r.reached ? 'Reached' : 'Not begun') : null, hid ? n('span', { class: 'tl-hid' }, `${hid} hidden`) : null];
   if (r.item === 'phase') {
     const cur = m.phase && String(m.phase.number) === r.number;
     return n('section', { class: 'tl-lv phase', 'data-row': r.number, id: `row-${r.number}` }, n('div', { class: 'hd' }, head, cur ? newCountNode(m.bell, m.project) : null),

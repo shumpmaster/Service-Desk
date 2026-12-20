@@ -87,17 +87,17 @@ test('2 (Design 2): beside a wide filter button a name steps left and is cut to 
   // a 360-wide frame, the button "Big moments · 2 branches hidden" reaching from 150 to its right
   const view = { left: 0, right: 330, button: { left: 150, bottom: 30 } };
   // a lane fully in view, its name 160 wide on the button's line: stepped to the frame's left and cut to the room before the button
-  const [a] = placeLabels([{ x0: 40, x1: 300, w: 160, y: 35, top: 24 }], view);
+  const [a] = placeLabels([{ x0: 0, x1: 300, w: 160, y: 35, top: 24 }], view);
   assert.ok(a && typeof a === 'object', `cut, not hidden: ${JSON.stringify(a)}`);
   assert.equal(a.x, 4);
   assert.equal(a.w, 150 - 8 - 4, 'cut to the room left of the button');
   // a name that fits beside it is only stepped, never cut
-  const [b] = placeLabels([{ x0: 100, x1: 300, w: 100, y: 35, top: 24 }], view);
+  const [b] = placeLabels([{ x0: 30, x1: 300, w: 100, y: 35, top: 24 }], view);
   assert.equal(typeof b, 'number');
   assert.ok(b + 100 <= 142);
   // a button so wide that a cut name would be narrower than CUT_MIN: hidden
-  assert.deepEqual(placeLabels([{ x0: 40, x1: 300, w: 160, y: 35, top: 24 }], { ...view, button: { left: 4 + CUT_MIN + 8 - 1, bottom: 30 } }), [null]);
-  assert.ok(placeLabels([{ x0: 40, x1: 300, w: 160, y: 35, top: 24 }], { ...view, button: { left: 4 + CUT_MIN + 8, bottom: 30 } })[0].w >= CUT_MIN);
+  assert.deepEqual(placeLabels([{ x0: 0, x1: 300, w: 160, y: 35, top: 24 }], { ...view, button: { left: 4 + CUT_MIN + 8 - 1, bottom: 30 } }), [null]);
+  assert.ok(placeLabels([{ x0: 0, x1: 300, w: 160, y: 35, top: 24 }], { ...view, button: { left: 4 + CUT_MIN + 8, bottom: 30 } })[0].w >= CUT_MIN);
   // below the button's line a name is never cut at the frame's edge: hidden where it has no room, as before
   assert.deepEqual(placeLabels([{ x0: 0, x1: 900, w: 400, y: 75, top: 64 }], view), [null]);
   // two on the button's line: the second, after the first, takes what is left, cut

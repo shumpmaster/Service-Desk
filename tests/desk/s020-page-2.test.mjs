@@ -130,6 +130,8 @@ test('Design 1: taps redraw through the page\'s DOM path: opening a fold, "Earli
       const s1 = shown();
       btn.click();
       assert.notEqual(shown(), s1, 'tapping Earlier drew the place again');
+      // the sweep: the focus goes back to Earlier drawn anew, never to the page's body
+      assert.equal(dom.document.activeElement, dom.document.querySelector('[data-earlier]'), 'the focus is on Earlier again');
       assert.ok(dom.document.querySelectorAll('.tl-list [data-event]').length > before, 'more events are drawn');
       // the scroll up past the earliest event shown loads the page before it
       const s2 = shown();

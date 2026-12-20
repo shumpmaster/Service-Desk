@@ -568,7 +568,8 @@ export function centreY(win, doc) {
 /**
  * Where each lane's name goes along its lane, in the map's own units (the mockup's v13sync and v33Lanes): in sight
  * while any of its lane is (from the frame's left edge, never before the lane's first event, never past its last), then
- * kept inside the frame's right edge, and stepped left of the filter button where it sits beside it; a name that would
+ * kept inside the frame's right edge, and stepped left of the filter button where it sits beside it, never before its
+ * lane's first station (where there is no room from there, it is cut beside the button, else hidden); a name that would
  * still sit on one before it on its line steps right of it. `names` are { x0, x1, w, y, top } (top: the name's upper
  * edge); `view` is { left, right, button: { left, bottom } | null } in the map's units. Returns each name's x; { x, w }
  * for a name beside the button that fits only cut to `w` (cutName); or null for a name with no room left on its line,
@@ -582,13 +583,14 @@ export function placeLabels(names, view) {
     let right = view.right - 6;
     const beside = !!view.button && t.top < view.button.bottom && view.button.left - 8 < right;
     if (beside) right = view.button.left - 8;
-    let x = lo + t.w > right ? Math.max(view.left + 4, right - t.w) : lo;
+    // stepped left to fit, but never before the lane's first station (its name names a lane that starts there)
+    let x = lo + t.w > right ? Math.max(view.left + 4, t.x0, right - t.w) : lo;
     for (const p of placed) if (p.y === t.y && x < p.x + p.w + 8 && x + t.w > p.x - 8) x = p.x + p.w + 8;
     // beside the button, a name stepped as far left as the frame allows and still too long is cut to the room left
     // (MapFilter), its whole name in its title; hidden only when even a cut name has no room
     let w = t.w;
     if (beside && x + w > right + 0.5) w = Math.floor(right - x);
-    if (w < Math.min(t.w, CUT_MIN) || x + w > right + 0.5 || x < view.left + 4 - 0.5) { out.push(null); continue; }
+    if (w < Math.min(t.w, CUT_MIN) || x + w > right + 0.5 || x < view.left + 4 - 0.5 || x < t.x0 - 0.5) { out.push(null); continue; }
     placed.push({ x, w, y: t.y });
     out.push(w < t.w ? { x: Math.round(x), w } : Math.round(x));
   }
@@ -783,16 +785,19 @@ export function installMap({ doc, win, viewOf, redraw }) {
     const keep = anchor();
     // the control tapped keeps the focus where the panel is drawn anew (its markup changed)
     const f = doc.activeElement;
-    const ctl = f && f.getAttribute ? ['data-map-lane', 'data-map-cut', 'data-map-lanes'].find((a) => f.hasAttribute(a)) : null;
+    const ctl = f && f.getAttribute ? ['data-map-lane', 'data-map-cut', 'data-map-lanes', 'data-map-clear'].find((a) => f.hasAttribute(a)) : null;
     const was = ctl ? `[${ctl}="${String(f.getAttribute(ctl)).replace(/["\\]/g, '\\$&')}"]` : null;
     fn(s);
     redraw(keep);
     // the panel drawn as it was comes as a stand-in, filled by the observer only after this task: fill it now, so the
     // control is on the screen to take the focus back (a "Show all" with nothing hidden changes nothing)
     fill();
-    if (was && doc.activeElement !== f) {
-      const again = q(was);
-      if (again && typeof again.focus === 'function') again.focus();
+    if (was) {
+      // a choice that closes the panel (a cut, Show everything) takes its control away: the focus goes back to the
+      // filter's button, never to the page's body
+      const inPanel = ctl !== 'data-map-clear';
+      const again = (inPanel && !s.panel ? null : q(was)) || q('details.tl-mfd > summary');
+      if (again && again !== doc.activeElement && typeof again.focus === 'function') again.focus();
     }
     later();
   };

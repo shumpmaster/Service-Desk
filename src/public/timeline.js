@@ -492,7 +492,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   let lastWorld = null;
   let loadingEarlier = false;
   /** Draws the place shown again at once (a fold opened, a page loaded), keeping `anchor` where it was on the screen. */
-  const redrawHere = (anchorKey) => {
+  const redrawHere = (anchorKey, refocus) => {
     try {
       if (!lastWorld || typeof document === 'undefined') return;
       const old = document.querySelector('section.tl');
@@ -504,18 +504,25 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       old.replaceWith(api.view(location.hash, lastWorld).node);
       const after = find(anchorKey);
       if (after && top != null) window.scrollBy(0, after.getBoundingClientRect().top - top);
+      // the control the owner pressed is drawn anew: focus goes back to it, else to the row it kept in place, never
+      // to the page's body (keyboard and screen-reader users keep their place)
+      if (refocus) {
+        const to = document.querySelector(refocus) || after;
+        if (to && typeof to.focus === 'function') {
+          if (!/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(String(to.tagName).toUpperCase()) && !to.hasAttribute('tabindex')) to.setAttribute('tabindex', '-1');
+          to.focus({ preventScroll: true });
+        }
+      }
     } catch (err) {
       // the next drawing of the page shows it; the failure is said, never swallowed
       if (typeof console !== 'undefined') console.error('timeline: redrawing the place', err);
-    } finally {
-      loadingEarlier = false;
     }
   };
   const projectShown = () => {
     const el = typeof document !== 'undefined' ? document.querySelector('[data-k="tl-page"]') : null;
     return el ? el.getAttribute('data-project') : null;
   };
-  const loadEarlier = () => {
+  const loadEarlier = (pressed = false) => {
     const repo = projectShown();
     if (!repo || loadingEarlier) return;
     loadingEarlier = true;
@@ -529,13 +536,19 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     const hiddenNow = Boolean(btn && btn.getAttribute('data-hidden') === 'yes');
     const shown = btn ? Number(btn.getAttribute('data-shown')) : NaN;
     v.pages = Math.max(v.pages + 1, Number.isFinite(shown) ? Math.floor(shown / PAGE_SIZE) + 1 : 0);
+    const refocus = pressed || (btn && typeof btn.contains === 'function' && btn.contains(document.activeElement)) ? '[data-earlier]' : null;
+    // only this read clears its own flag: another redraw (a fold opened while it reads) does not start a second read
     if (hiddenNow || !lastWorld || typeof lastWorld.earlier !== 'function') {
-      redrawHere(anchor);
+      loadingEarlier = false;
+      redrawHere(anchor, refocus);
       return;
     }
     Promise.resolve(lastWorld.earlier(repo)).catch((err) => {
       if (typeof console !== 'undefined') console.error('timeline: reading earlier events', err);
-    }).finally(() => redrawHere(anchor));
+    }).finally(() => {
+      loadingEarlier = false;
+      redrawHere(anchor, refocus);
+    });
   };
   /** FixedCentre: the smallest row the centre line crosses takes the light wash. */
   const markCentre = () => {
@@ -691,7 +704,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
           }
         }
         // AC11: the row that loads the page of earlier events before the ones shown
-        if (e.target && e.target.closest && e.target.closest('[data-earlier]')) loadEarlier();
+        if (e.target && e.target.closest && e.target.closest('[data-earlier]')) loadEarlier(true);
         // TopPills: the phase pill's menu goes to a phase's row, at the centre (FixedCentre)
         const g = e.target && e.target.closest ? e.target.closest('[data-goto]') : null;
         const to = g ? document.getElementById(g.getAttribute('data-goto')) : null;

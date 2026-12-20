@@ -29,6 +29,7 @@ export const TZ = 'America/Chicago';
 
 export const HOME_WORDS = {
   title: 'Timeline',
+  yields: 'Your answer brings:',
   live: 'Live', late: 'Late', stopped: 'Stopped',
   noCheck: 'This view cannot tell a stopped feed from a quiet one',
   calm: 'Nothing needs you.',
@@ -343,6 +344,8 @@ export function waitRowNode(e, i, m) {
       n('span', { class: 'chip' }, repoName(e.project)),
       n('span', { class: 'ev' }, n('b', {}, e.name), ' ', n('span', { class: 'code' }, e.id)),
       n('span', { class: 'q' }, e.title || e.name),
+      // the short form's "Your answer brings:" (ShortCard; AC55): the batch 1 record for T23, not recorded until it exists
+      n('span', { class: 'yield' }, n('b', {}, HOME_WORDS.yields), ` ${NR}`),
       n('span', { class: 'why' }, n('b', {}, e.holds), ' · ', waitNode(e, m.now)),
       e.as_of ? n('span', { class: 'tl-asof' }, `As last read, at ${clockWords(e.as_of, m.now, m.tz)}: the desk can’t ${e.as_of_why === 'show' ? 'show' : 'read'} ${repoName(e.project)} now`) : null,
       can ? n('span', { class: 'tl-irr' }, HOME_WORDS.cantUndo) : null,

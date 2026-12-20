@@ -123,3 +123,14 @@ test('sweep (spacing): on a timeline place sandbox.css\'s paragraph reset weighs
     assert.match(tl, new RegExp(`(^|\\n)${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{[^}]*margin:`), sel);
   }
 });
+
+test('sweep (contrast): the page\'s second ink is the one for the field, the ask\'s box has an edge, the dark sheen is v56\'s', () => {
+  const tl = fs.readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
+  // light: --text-2 on the field is the tokens' --text-2-on-field (5.3:1 on the field where #6b6d71 gave 4.4:1); the
+  // dark token block, after it, keeps its own (the same value)
+  const at = tl.indexOf('.tl, html.tl-page { --text-2: var(--text-2-on-field); }');
+  assert.ok(at > 0 && at < tl.indexOf('@media (prefers-color-scheme: dark) {\nhtml.tl-page, .tl'));
+  assert.match(tl, /\.tl-ah-text \{[^}]*border: 1px solid var\(--icon\)/, 'the ask\'s box: an edge of 3:1 or better');
+  assert.match(tl, /@media \(prefers-color-scheme: dark\) \{\n  \.tl-wgroup \{ background: linear-gradient\(180deg, rgba\(255,255,255,\.09\), rgba\(255,255,255,0\) 42%\), var\(--map-card\); \}/);
+  assert.match(tl, /@media \(prefers-color-scheme: dark\) \{ \.tl-sheet \.kl \{ color: #a7a7ad; \} \}/);
+});

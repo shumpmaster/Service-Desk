@@ -1,7 +1,8 @@
 // The sweep, piece 15 of M7 (S-020; docs/briefs/P-005-S-020-builder-sweep.md), section 3's Ahead and map items. The
 // Builder's own tests. Every record here is MADE UP.
 //  - Ahead: "Passed its gate" says "as last read" while the desk can't read the project; a reached date the calendar
-//    does not have is never shown raw; a reached milestone has no "No estimate yet" beside it, in its row or its card;
+//    does not have is never shown raw; a reached milestone's row has no "No estimate yet" beside it (its card keeps
+//    AC55's "No estimate yet" for the finish, which the locked J17 check holds);
 //    the list says "Reached", not "Not begun", for a milestone its plan says is reached.
 //  - The map: a lane's name is never placed before its lane's first station.
 //  - timeline.js: another redraw does not clear the Earlier read's flag; the focus goes back to Earlier after it loads.
@@ -35,7 +36,7 @@ const model = (extra = {}) => pageModel({ now: NOW, project: REPO, events: EVENT
 const rowOf = (a, id) => [a.rest ? [a.rest.current, ...a.rest.milestones] : [], ...a.earlier.map((b) => b.milestones), ...a.later.map((b) => b.milestones || [])]
   .flat().find((x) => x && x.id === id);
 
-test('sweep (Ahead): a reached milestone says its day, or that its date is not recorded, never the raw text, and no estimate beside it', () => {
+test('sweep (Ahead): a reached milestone says its day, or that its date is not recorded, never the raw text, and its row has no estimate beside it', () => {
   const m = model();
   const a = aheadModel(m);
   assert.equal(rowOf(a, 'M2').state, 'Reached · 12 Dec');
@@ -51,10 +52,10 @@ test('sweep (Ahead): a reached milestone says its day, or that its date is not r
   for (const [id, t] of rows) {
     if (id === 'M2' || id === 'M3') assert.ok(!t.includes('No estimate yet'), `${id}: ${t}`);
   }
-  // its card: Reached with its day, no "Roughly when · No estimate yet" and no estimate rule
+  // its card: Reached with its day; its finish still "No estimate yet", AC55's place for every milestone until T31's record
   const card = textOf(milestoneSheet(m, 'M2').node);
   assert.ok(card.includes('Reached · 12 Dec'), card);
-  assert.ok(!card.includes('No estimate yet') && !card.includes('Roughly when'), card);
+  assert.equal(milestoneSheet(m, 'M2').places.finish, 'No estimate yet');
   assert.ok(textOf(milestoneSheet(m, 'M3').node).includes('Reached · its date not recorded'));
   assert.ok(!textOf(milestoneSheet(m, 'M3').node).includes('2026-02-31'));
   // a milestone not reached keeps its estimate words

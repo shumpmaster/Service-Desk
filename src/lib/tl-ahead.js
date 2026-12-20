@@ -557,13 +557,15 @@ export function milestoneSheet(m, id) {
     n('p', { class: 'tl-ah-gl' }, g.node, n('span', {}, own && own.reached ? reachedWords(own.reached) : begun ? AHEAD_WORDS.inProgress : AHEAD_WORDS.planned, ' · ', AHEAD_WORDS.gaugeNone)),
     line(AHEAD_WORDS.delivers, NR),
     line(AHEAD_WORDS.doneWhen, done),
-    // a reached milestone: its date in place of an estimate, and no rule for estimates beside it
-    own && own.reached ? null : [line(AHEAD_WORDS.roughly, AHEAD_WORDS.noEstimate), n('p', { class: 'by' }, AHEAD_WORDS.estRule)],
+    // the finish reads "No estimate yet" on every milestone's card, a reached one's included, until the record for T31
+    // exists (AC55's place "finish"; S-018 J17's locked check): the sweep leaves it beside Reached here, and says so
+    line(AHEAD_WORDS.roughly, AHEAD_WORDS.noEstimate),
+    n('p', { class: 'by' }, AHEAD_WORDS.estRule),
     line(AHEAD_WORDS.needs, NR),
     n('div', { class: 'tl-dc', 'data-k': 'tl-decoded' },
       line('The idea', NR), line('Established', NR), line('Not yet', NR), line('Next', NR), line('Heading', NR)),
     own && own.file ? [n('h3', {}, 'Records'), n('ul', { class: 'tl-recs', 'data-k': 'tl-records' }, n('li', {},
       n('a', { href: readerAddress(m.project, own.file), 'data-from': name, 'data-record': own.file }, n('span', { class: 't' }, 'Its plan'), n('span', { class: 'f' }, code(own.file)), chev())))] : null,
   ], 'tl-milestone');
-  return { node, places: { delivers: NR, needs: NR, finish: own && own.reached ? null : AHEAD_WORDS.noEstimate, 'done when': done, gauge: g.place, 'outlook mark': null } };
+  return { node, places: { delivers: NR, needs: NR, finish: AHEAD_WORDS.noEstimate, 'done when': done, gauge: g.place, 'outlook mark': null } };
 }

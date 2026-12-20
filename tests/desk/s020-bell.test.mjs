@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LOOK_KEY, BELL_WORDS, NR, readLook, markSeen, newSteps, bellModel, bellSheetNode, bellPlaces, homeBell, newCountOf, isNew } from '../../src/lib/tl-bell.js';
+import { LOOK_KEY, BELL_WORDS, NR, readLook, markSeen, newSteps, bellModel, bellSheetNode, bellPlaces, homeBell, newCountOf, isNew, cantKeepWords } from '../../src/lib/tl-bell.js';
 import { homeModel, homeNode } from '../../src/lib/tl-home.js';
 import { pageModel, pageNode, drawnRows } from '../../src/lib/tl-page.js';
 import { textOf, toHtml, controlsOf } from '../../src/lib/tl-shell.js';
@@ -346,19 +346,19 @@ test('Round 4, words said once: the quiet heading is short; "Not counted yet" ne
 
 test('R4-B1 and N-1: where storage can\'t be written, no sentence names Mark as seen but the can\'t-keep words, and nothing promises a count starts', () => {
   const html = (b) => toHtml({ tag: 'div', attrs: {}, children: bellSheetNode(b) });
-  const noSeen = (t) => !/Mark as seen/.test(t.split(BELL_WORDS.cantKeep).join(''));
+  const noSeen = (t) => !/Mark as seen/.test(t.split(BELL_WORDS.cantKeep).join('').split(BELL_WORDS.cantSave).join(''));
   // looks held, then a tap the store refused: the quiet sheet, with a counted project the device has no look for
   const quiet = bellModel({ now: NOW, looks: { [A]: NOW }, cantKeep: true, projects: [{ project: A, events: EVENTS }, { project: B, events: LAB }] });
   assert.equal(quiet.first, false);
   assert.equal(quiet.changes, true, 'a tap would change a look, were it kept');
   const qt = sheetText(quiet);
-  assert.ok(qt.includes('Lab has no last look on this device yet.') && qt.includes(BELL_WORDS.cantKeep) && noSeen(qt), qt);
+  assert.ok(qt.includes('Lab has no last look on this device yet.') && qt.includes(BELL_WORDS.cantSave) && !qt.includes(BELL_WORDS.cantKeep) && noSeen(qt), qt);
   assert.ok(!html(quiet).includes('data-seen'));
   // and the sheet with new events
   const some = bellModel({ now: NOW, looks: { [A]: LOOK }, cantKeep: true, projects: [{ project: A, events: EVENTS }, { project: B, events: LAB }] });
   assert.ok(some.total > 0);
   const st = sheetText(some);
-  assert.ok(st.includes('Lab has no last look on this device yet.') && st.includes(BELL_WORDS.cantKeep) && noSeen(st), st);
+  assert.ok(st.includes('Lab has no last look on this device yet.') && st.includes(BELL_WORDS.cantSave) && !st.includes(BELL_WORDS.cantKeep) && noSeen(st), st);
   assert.ok(!html(some).includes('data-seen'));
   // a project counted beside one not counted: named, never told to open it, since no count comes (R5)
   const mixed = bellModel({ now: NOW, looks: { [A]: NOW }, cantKeep: true, projects: [{ project: A, events: EVENTS }, { project: B, events: null }] });
@@ -373,7 +373,7 @@ test('R4-B1 and N-1: where storage can\'t be written, no sentence names Mark as 
   for (const looks of [{}, { [A]: LOOK }]) {
     const none = bellModel({ now: NOW, looks, cantKeep: true, projects: [{ project: A, events: null }, { project: B, events: null }] });
     const nt = sheetText(none);
-    assert.ok(nt.includes(BELL_WORDS.cantKeep) && !nt.includes(BELL_WORDS.starts) && !/count starts/.test(nt) && noSeen(nt), nt);
+    assert.ok(nt.includes(cantKeepWords(none)) && !nt.includes(BELL_WORDS.starts) && !/count starts/.test(nt) && noSeen(nt), nt);
     assert.ok(!html(none).includes('data-seen'));
     if (none.first) {
       const w = textOf(homeBell(none).welcome);
@@ -381,6 +381,58 @@ test('R4-B1 and N-1: where storage can\'t be written, no sentence names Mark as 
       assert.ok(!w.includes(BELL_WORDS.welcomeStarts));
     }
   }
+});
+
+test('Round 6: the can\'t-keep words say "each visit is a first look" only where no look can be read; where looks are held, the bell still counts from them', () => {
+  const html = (b) => toHtml({ tag: 'div', attrs: {}, children: bellSheetNode(b) });
+  assert.equal(BELL_WORDS.cantSave, 'Mark as seen can’t be saved on this device right now. The bell still counts from your last saved look.');
+  // no look can be read: today's words, on the sheet and in the welcome
+  for (const ps of [projects(), [{ project: A, events: EVENTS }, { project: B, events: null }], [{ project: A, events: null }, { project: B, events: null }]]) {
+    const b = bellModel({ now: NOW, looks: {}, cantKeep: true, projects: ps });
+    assert.equal(b.first, true);
+    assert.equal(cantKeepWords(b), BELL_WORDS.cantKeep);
+    const t = sheetText(b);
+    assert.ok(t.includes(BELL_WORDS.cantKeep) && !t.includes(BELL_WORDS.cantSave), t);
+    assert.ok(textOf(homeBell(b).welcome).endsWith(BELL_WORDS.cantKeep));
+  }
+  // looks held, only the write refused: the new words, never "each visit is a first look"; on the sheet with new events,
+  // the quiet sheet with a project not compared, a project not counted, and none counted
+  const held = [
+    bellModel({ now: NOW, looks: LOOKS, cantKeep: true, projects: projects() }),
+    bellModel({ now: NOW, looks: { [A]: NOW }, cantKeep: true, projects: projects() }),
+    bellModel({ now: NOW, looks: { [A]: NOW }, cantKeep: true, projects: [{ project: A, events: EVENTS }, { project: B, events: null }] }),
+    bellModel({ now: NOW, looks: { [A]: LOOK }, cantKeep: true, projects: [{ project: A, events: null }, { project: B, events: null }] }),
+  ];
+  for (const b of held) {
+    assert.equal(b.first, false);
+    assert.equal(cantKeepWords(b), BELL_WORDS.cantSave);
+    const t = sheetText(b);
+    assert.ok(t.includes(BELL_WORDS.cantSave) && !t.includes(BELL_WORDS.cantKeep) && !/first look/.test(t), t);
+    assert.equal(t.split(BELL_WORDS.cantSave).length - 1, 1, 'said once');
+    assert.ok(!html(b).includes('data-seen'));
+  }
+  assert.ok(held[0].total > 0);
+  // where storage can be written, neither is said
+  const t = sheetText(bellModel({ now: NOW, looks: LOOKS, projects: projects() }));
+  assert.ok(!t.includes(BELL_WORDS.cantSave) && !t.includes(BELL_WORDS.cantKeep), t);
+});
+
+test('Round 6 (N5-1): every project quiet with looks held and cantKeep: the can\'t-keep words stand where the promise of a dot was', () => {
+  const html = (b) => toHtml({ tag: 'div', attrs: {}, children: bellSheetNode(b) });
+  const b = bellModel({ now: NOW, looks: { [A]: NOW, [B]: NOW }, cantKeep: true, projects: projects() });
+  assert.equal(b.first, false);
+  assert.equal(b.total, 0);
+  assert.deepEqual([b.uncounted.length, b.fresh0.length, b.quiet.length], [0, 0, 2], 'every project quiet');
+  const t = sheetText(b);
+  assert.ok(html(b).includes(`<h2>${BELL_WORDS.nothingNew}</h2>`), html(b));
+  assert.ok(!t.includes('Anything that happens from now shows here, with a dot on the bell.'), t);
+  assert.ok(/You looked at [^.]+\. Mark as seen can’t be saved on this device right now\. The bell still counts from your last saved look\./.test(t), t);
+  assert.equal(t.split(BELL_WORDS.cantSave).length - 1, 1, 'said once');
+  assert.ok(!t.includes(BELL_WORDS.cantKeep) && !html(b).includes('data-seen'));
+  assert.ok(html(b).includes('data-k="tl-cant-keep"'));
+  // where the device keeps looks, the same sheet keeps its promise and no can't-keep words
+  const kept = sheetText(bellModel({ now: NOW, looks: { [A]: NOW, [B]: NOW }, projects: projects() }));
+  assert.ok(kept.includes('Anything that happens from now shows here, with a dot on the bell.') && !kept.includes(BELL_WORDS.cantSave), kept);
 });
 
 test('Round 5 words: "last event" under the quiet heading; projects sharing a stale list\'s times in one sentence, with what brings the comparison', () => {

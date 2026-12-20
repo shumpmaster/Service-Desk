@@ -35,6 +35,9 @@ export const BELL_WORDS = {
   needsLink: 'Needs you',
   seen: 'Mark as seen',
   cantKeep: 'Mark as seen can’t be kept on this device: its storage can’t be written here, so each visit is a first look.',
+  // where looks are held and only the write was refused, the old looks are still read: never "each visit is a first look"
+  // (Design round 5)
+  cantSave: 'Mark as seen can’t be saved on this device right now. The bell still counts from your last saved look.',
   welcome: 'This is all your projects at once. Once you tap Mark as seen on the bell, anything new since then is marked.',
   // with no project counted the bell offers no Mark as seen: the welcome says where the count starts, as the sheet does
   welcomeAll: 'This is all your projects at once.',
@@ -325,13 +328,21 @@ export function projectLineNode(b, project) {
     n('span', { class: 'new' }, words), g && g.age ? n('span', { class: 'age' }, ageWords(g.age, b)) : null);
 }
 
+/**
+ * The can't-keep words: where no look can be read, each visit is a first look; where looks are held and only the write
+ * was refused, the bell still counts from them (Design round 5).
+ */
+export function cantKeepWords(b) {
+  return b && !b.first ? BELL_WORDS.cantSave : BELL_WORDS.cantKeep;
+}
+
 /** Home's one line of welcome on the first open (ProjectStates). */
 export function welcomeNode(b) {
   if (!b || !b.first) return null;
   // where the device can't keep a look the sheet shows only its can't-keep words, counted or not: so does the welcome,
   // never a promise that a count starts (R4); with no project counted the sheet offers no Mark as seen: the welcome says
   // where the count starts instead
-  const words = b.cantKeep ? `${BELL_WORDS.welcomeAll} ${BELL_WORDS.cantKeep}` : b.counted.length ? BELL_WORDS.welcome
+  const words = b.cantKeep ? `${BELL_WORDS.welcomeAll} ${cantKeepWords(b)}` : b.counted.length ? BELL_WORDS.welcome
     : [BELL_WORDS.welcomeAll, b.uncounted.some((p) => p.lists) ? BELL_WORDS.welcomeStarts : null].filter(Boolean).join(' ');
   return n('p', { class: 'tl-welcome', 'data-k': 'tl-welcome' }, n('b', {}, 'Welcome.'), ' ', words);
 }
@@ -391,7 +402,7 @@ function lookedWords(b) {
 /** BellSheet: a sheet of BottomSheet's shape over the frame; its close mark, the scrim and Escape close it. */
 export function bellSheetNode(b, { closeHref = '#/t/' } = {}) {
   const needs = n('p', { class: 'tl-blnot' }, BELL_WORDS.needs, ' ', n('a', { class: 'tl-bllink', href: '#/t/needs', 'data-k': 'tl-bell-needs' }, BELL_WORDS.needsLink, chev()));
-  const seenBtn = b.cantKeep ? n('p', { class: 'tl-blsince', 'data-k': 'tl-cant-keep' }, BELL_WORDS.cantKeep)
+  const seenBtn = b.cantKeep ? n('p', { class: 'tl-blsince', 'data-k': 'tl-cant-keep' }, cantKeepWords(b))
     : n('div', { class: 'tl-blacts' }, n('button', { type: 'button', class: 'tl-blmain', 'data-seen': 'yes', 'data-k': 'tl-mark-seen' }, BELL_WORDS.seen));
   // with no project counted, Mark as seen would write nothing: it is not offered, and the sheet says where the count
   // starts (B3)
@@ -408,8 +419,11 @@ export function bellSheetNode(b, { closeHref = '#/t/' } = {}) {
     const quietOnly = !b.uncounted.length && !b.fresh0.length;
     // the heading is short and the line under it names the projects, once (Design, N-C)
     const head = quietOnly ? BELL_WORDS.nothingNew : b.quiet.length ? 'Nothing since you looked' : b.fresh0.length ? 'Nothing to compare yet' : 'Nothing counted';
+    // every project quiet where the device can't keep a look: the can't-keep words stand in for the promise of a dot,
+    // since Mark as seen is not offered here (Design round 5, N5-1)
     body.push(n('h2', {}, head),
-      quietOnly ? n('p', { class: 'tl-blsince' }, `${lookedWords(b)} Anything that happens from now shows here, with a dot on the bell.`) : null,
+      quietOnly ? n('p', { class: 'tl-blsince', 'data-k': b.cantKeep ? 'tl-cant-keep' : null },
+        [lookedWords(b), b.cantKeep ? cantKeepWords(b) : 'Anything that happens from now shows here, with a dot on the bell.'].filter(Boolean).join(' ')) : null,
       quietLine(b, !quietOnly), noCompareLines(b), startLine, uncountedLine(b), needs, b.uncounted.length || b.fresh0.length ? offer : null);
   } else {
     body.push(n('h2', {}, `${plural(b.total, 'thing', 'things')} happened while you were away`), n('p', { class: 'tl-blsince' }, sinceWords(b)));

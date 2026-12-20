@@ -1247,3 +1247,18 @@ options_considered: read every connected project's list (a plan extending S-025 
 decided_by: owner ("Say which it hasn't counted (Recommended)", 2026-12-20, asked in session session_01QBwHGKFNPTY6QySCjruJAp; recorded in decisions/questions/P-005-bell-unread.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0095 — S-020 J14 read: the last look is one value per project, and Mark as seen moves it only for the projects the bell counted
+date: 2026-12-20
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: J14 has Mark as seen write "one value", the moment the owner marked as seen. Under L-0094 the bell counts only the projects the desk holds a list for, so pressing Mark as seen while a project is not counted moved the one value past that project's events, which were then never counted as new (the Reviewer's round 1 on piece 13, F1). Filed as questions/P-005-bell-mark-seen.md (#567).
+decision: J14's "one value" reads as one value per project, kept on the device only, as AC38 and J14 keep it (never sent, committed or logged). Mark as seen writes the moment for each project the bell counted and leaves a project not counted at its earlier value, or none. With no value for any project, AC50's first-open state holds. No other criterion changes.
+licenses_next: piece 13's round 2, reviewed by the Reviewer and the Design reviewer before it joins item/P-005
+options_considered: keep one value, with a warning beside Mark as seen; keep one value and hold Mark as seen back until every project is counted
+decided_by: owner ("One time per project (Recommended)", 2026-12-20, asked in session session_01QBwHGKFNPTY6QySCjruJAp; recorded in decisions/questions/P-005-bell-mark-seen.md)
+proposed_by: chief-of-staff
+reversibility: reversible

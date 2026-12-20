@@ -1262,3 +1262,33 @@ options_considered: keep one value, with a warning beside Mark as seen; keep one
 decided_by: owner ("One time per project (Recommended)", 2026-12-20, asked in session session_01QBwHGKFNPTY6QySCjruJAp; recorded in decisions/questions/P-005-bell-mark-seen.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0096 — S-020 J14 read: Mark as seen records the time of the list the bell counted from, never later than the tap
+date: 2026-12-20
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: J14 has Mark as seen write "the moment" the owner pressed it. The desk knows a project's events only up to its list's last read, which can be hours old at the tap (a hidden tab, the request limit, failing reads), so events between that read and the tap were never shown as new (the Reviewer's round 3 on piece 13, R3-B1). Filed as questions/P-005-bell-list-time.md (#571). A known limit stands either way: J14 counts a commit by its author time, so a commit made before a look but pushed after it is never shown as new.
+decision: J14's "the moment" reads as the moment the bell's count was true: for each project the bell counted, Mark as seen records the earlier of that project's list read time and the tap, never earlier than the project's previous look, on the device only (L-0095). No other criterion changes.
+licenses_next: piece 13 joins item/P-005 once the Reviewer and the Design reviewer pass it
+options_considered: the moment of the tap, as written
+decided_by: owner ("The list's time (Recommended)", 2026-12-20, asked in session session_01QBwHGKFNPTY6QySCjruJAp; recorded in decisions/questions/P-005-bell-list-time.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0097 — S-020 AC52 read: the summary line, About and Ahead take the phase the project page's own label shows
+date: 2026-12-20
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: AC52 has the project page's summary line give "only the project's phase from its status file". Home's reading of that file said Discovery for Service-Desk while the page's own phase label (S-025 AC12) said Build, so the line contradicted the label on one screen (the Design reviewer's round 1 on piece 14, B2). Filed as questions/P-005-summary-phase.md (#571).
+decision: AC52's "from its status file" reads as the phase the project page's own label shows, read from the project's records on its page. The summary line, About and Ahead all take it; home's reading is not used there. No other criterion changes.
+licenses_next: piece 14 joins item/P-005; home's reading is looked at in piece 15, the sweep
+options_considered: home's reading, as built in round 1
+decided_by: owner ("The page's label (Recommended)", 2026-12-20, asked in session session_01QBwHGKFNPTY6QySCjruJAp; recorded in decisions/questions/P-005-summary-phase.md)
+proposed_by: chief-of-staff
+reversibility: reversible

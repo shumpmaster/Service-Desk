@@ -60,11 +60,28 @@ test('At work now and the sessions sheet name the last session the list\'s commi
   const m = pageModel(base(events, {}, { sheet: { kind: 'sessions', id: 'x' } }));
   const page = textOf(pageNode(m));
   assert.ok(page.includes('At work now · no AI session here'), page);
-  assert.ok(page.includes('The last: a session of the Chief of Staff, its last commit'), page);
+  assert.ok(page.includes('The last: a commit by the Chief of Staff, '), page);
   assert.ok(!page.includes('No AI session has worked here'), page);
   const sheet = textOf(sessionsNode(m));
-  assert.ok(sheet.includes('The list’s commits name 2 AI sessions; the last, a session of the Chief of Staff, made its last commit'), sheet);
+  assert.ok(sheet.includes('No AI session’s lines are read for Desk, so none is listed here.'), sheet);
+  assert.ok(sheet.includes('The list’s commits name 2 AI sessions; the newest of their commits is by the Chief of Staff, '), sheet);
   assert.ok(!sheet.includes('No AI session has worked here'), sheet);
+  // round 2 (Design, pack item 19): sessions' lines read whose project is not recorded are said to be so, plainly; the
+  // scheduler (the glossary's automatic process) is named as a commit's maker, never as "a session"
+  const unsaid = (k) => Array.from({ length: k }, (_, i) => ({ session: `session_L${i}`, role: 'Builder', started_at: '2026-12-09T10:00:00Z', ended_at: '2026-12-09T11:00:00Z', doing: NR, name: NR, projects: NR, handover_needed: NR }));
+  const byScheduler = [ev(1, { session: { id: 'session_A', from: 'trailer' } }), ev(2, { session: { id: 'session_B', from: 'trailer' }, writer: 'agent orchestrator' })];
+  const many = pageModel(base(byScheduler, {}, { sheet: { kind: 'sessions', id: 'x' }, sessions: unsaid(74) }));
+  const t74 = textOf(sessionsNode(many));
+  assert.ok(t74.includes('74 AI sessions’ lines are read, but none of them records which project it worked on, so none is listed here.'), t74);
+  assert.ok(t74.includes('the newest of their commits is by the scheduler, '), t74);
+  assert.ok(!/a session of|own lines place/.test(t74), t74);
+  const p74 = textOf(pageNode(many));
+  assert.ok(p74.includes('The last: a commit by the scheduler, ') && !/a session of/.test(p74), p74);
+  assert.ok(textOf(sessionsNode(pageModel(base(byScheduler, {}, { sheet: { kind: 'sessions', id: 'x' }, sessions: unsaid(1) }))))
+    .includes('One AI session’s lines are read, but they do not record which project it worked on, so it is not listed here.'));
+  const elsewhere = [{ ...unsaid(1)[0], projects: ['acme/Other'] }];
+  assert.ok(textOf(sessionsNode(pageModel(base(byScheduler, {}, { sheet: { kind: 'sessions', id: 'x' }, sessions: elsewhere }))))
+    .includes('No AI session’s lines name Desk as a project it worked on, so none is listed here.'));
   // with no commit carrying a session, the words stand
   const bare = pageModel(base([ev(1), ev(2)], {}, { sheet: { kind: 'sessions', id: 'x' } }));
   assert.ok(textOf(pageNode(bare)).includes('No AI session has worked here in the records read'));
@@ -232,6 +249,130 @@ test('the page left is no longer wanted: no runs at work and no later branches r
   desk.stop();
 });
 
+// round 2, the Reviewer's finding 1: N-2 (scheduler.js, `st.pageAsOf = start`)
+test('N-2: the list\'s time is the time its cycle began, not when it ended; Mark as seen never writes past an event made while that cycle ran', async () => {
+  const SD = CONFIG.projects.find((p) => p.model === 'v3');
+  const H = 'a'.repeat(40);
+  const C = (sha, date, parents = []) => ({ sha, parents: parents.map((s) => ({ sha: s })), commit: { message: 'm', author: { name: 'a', date }, committer: { date } } });
+  const clock = fakeClock(Date.parse(NOW));
+  const SLOW = 4000; // each poll answers 4 seconds after it was asked
+  const polls = [];
+  const call = async (path, body) => {
+    if (path === '/api/poll') {
+      polls.push(clock.now());
+      await new Promise((r) => clock.setTimeout(r, SLOW));
+      return { ok: true, status: 200, json: { project: body.project, state: 'ok', reason: null, retryAfter: null, readAt: NOW,
+        head: body.head ? null : { sha: H, treeSha: 'b'.repeat(40), committedAt: '2026-12-10T17:00:00Z' }, etags: {}, pulls: [], pullUrls: [], pullNext: [],
+        checks: [], checkUrls: [], checkNext: [], checksState: 'ok', tree: body.head ? null : JSON.stringify({ sha: 'b'.repeat(40), truncated: false, tree: [] }),
+        ...(body.active ? { active: { runs: { queued: '{"workflow_runs":[]}', in_progress: '{"workflow_runs":[]}', waiting: '{"workflow_runs":[]}' }, etags: {} } } : {}) } };
+    }
+    const pageAnswer = (it) => (it.k === 'list' ? { ok: true, last: 1, commits: it.page === 1 ? [C(H, '2026-12-10T17:00:00Z')] : [] }
+      : it.k === 'branches' ? { ok: true, next: null, list: [] } : it.k === 'tree' ? { ok: true, truncated: false, blobs: [] } : { ok: false, status: 404 });
+    return { ok: true, status: 200, json: { project: body.project, state: 'ok', blobs: {}, history: {}, compare: {}, ...(Array.isArray(body.page) ? { page: body.page.map(pageAnswer) } : {}) } };
+  };
+  const desk = createDesk({ config: { ...CONFIG, projects: [SD] }, call, clock, store: createStore(null), isVisible: () => true, onChange: () => {}, j11: true });
+  // the clock moves in small steps, so a cycle's own promises settle near the moment it began
+  const runTo = async (t) => { while (clock.now() < t) await clock.runUntil(Math.min(t, clock.now() + 250)); };
+  desk.start();
+  await runTo(Date.parse(NOW) + 6000);
+  const { deskWorld } = await import('../../src/public/timeline.js');
+  const world = () => deskWorld([{ project: SD, model: desk.model(SD.name), snap: desk.snapshot(SD.name) }], desk, clock.now());
+  world().shown(SD.repo);
+  await runTo(Date.parse(NOW) + 60_000);
+  const pr = desk.pageReads(SD.name);
+  assert.ok(pr.done && Number.isFinite(pr.at), 'the page\'s list is read whole');
+  const okAt = Date.parse(world().home.projects[0].read.ok);
+  // the list's time is its cycle's start: at or just before the moment that cycle's poll was asked (and read main's
+  // head), never the moment the read ended
+  const asked = polls.find((t) => t >= pr.at && t - pr.at < 1000);
+  assert.ok(asked != null, `the list's time ${new Date(pr.at).toISOString()} is a cycle's start, at its poll (${polls.map((t) => new Date(t).toISOString()).join(', ')})`);
+  assert.ok(pr.at <= okAt - SLOW, `the list's time ${new Date(pr.at).toISOString()} is before the end of the read it comes from (${new Date(okAt).toISOString()})`);
+  const listAt = world().pages[SD.repo].listAt;
+  assert.equal(Date.parse(listAt), pr.at, 'the page and the bell take that time');
+  // an event made while that cycle ran (after its poll read main's head) is not in the list the owner saw: Mark as seen,
+  // tapped now, writes up to the list's time, never past the event, so the event is new at the next read
+  const made = new Date(asked + SLOW / 2).toISOString();
+  const store = memoryStore({});
+  const tap = new Date(clock.now()).toISOString();
+  const { looks } = markSeen(store, tap, [{ project: REPO, upTo: listAt }], {});
+  assert.ok(Date.parse(looks[REPO]) < Date.parse(made), `the look ${looks[REPO]} is before the event made at ${made}`);
+  const later = bellModel({ now: tap, looks, projects: [{ project: REPO, events: [ev(1, { occurred_at: made, recorded_at: made })], listAt: tap }] });
+  assert.equal(later.total, 1, 'the event made while the cycle ran is new after Mark as seen');
+  desk.stop();
+});
+
+// round 2, the Reviewer's finding 2: the Now row's "Read …" (tl-page.js nowWords, piece 10's N2)
+test('the Now row: its time and its "Read …" both name the read the list is drawn from, never a newer desk read', () => {
+  const nowRow = (m) => textOf(find(pageNode(m), byK('tl-now')));
+  // the desk read a minute ago; the list the page draws is from two hours before
+  const listAt = '2026-12-10T16:00:00Z';
+  const m = pageModel(base(planned(), PLAN, { listAt, read: { ok: '2026-12-10T17:59:00Z', failed: null } }));
+  const t = nowRow(m);
+  assert.match(t, /Read 2 h ago\./, t);
+  assert.ok(!/Read (just now|1 min ago)/.test(t), `never the desk's newer read under the list's older time: ${t}`);
+  // with no list time, the desk's own read
+  const own = nowRow(pageModel(base(planned(), PLAN, { read: { ok: '2026-12-10T17:30:00Z', failed: null } })));
+  assert.match(own, /Read 30 min ago\./, own);
+});
+
+// round 2 (L-0070): leaving the page for a core screen leaves it, as going home does
+test('a core screen leaves the page: the timeline calls it left once, and a timeline place drawn again over it asks for it again', async () => {
+  const { installDom } = await import('./fake-dom.mjs');
+  const dom = installDom(`#/t/p/${encodeURIComponent(REPO)}`);
+  try {
+    const { createTimeline } = await import(`../../src/public/timeline.js?core=${Date.now()}`);
+    const tl = createTimeline(memoryStore({}), { fresh: true });
+    const calls = [];
+    const w = { projects: [REPO], pages: { [REPO]: { events: [ev(1)], levels: [], files: {}, sessions: [], runsActive: [] } },
+      home: { now: NOW, projects: [{ project: REPO, url: '', read: { ok: NOW, failed: null }, events: [], phase: null }], waiting: [] },
+      hasSheet: () => true, hasEvent: () => true, earlier: () => null, shown: (r) => calls.push(['shown', r]), left: (r) => calls.push(['left', r]) };
+    tl.view(`#/t/p/${encodeURIComponent(REPO)}`, w);
+    tl.leftTimeline();
+    assert.deepEqual(calls.filter((c) => c[0] === 'left'), [['left', REPO]], 'the page is left for the core screen');
+    tl.leftTimeline();
+    assert.equal(calls.filter((c) => c[0] === 'left').length, 1, 'left once');
+    // back on the timeline's home, nothing more is left; the page shown again is wanted again, and left again
+    tl.view('#/t/', w);
+    assert.equal(calls.filter((c) => c[0] === 'left').length, 1);
+    tl.view(`#/t/p/${encodeURIComponent(REPO)}`, w);
+    tl.leftTimeline();
+    assert.deepEqual(calls.filter((c) => c[0] === 'left'), [['left', REPO], ['left', REPO]]);
+  } finally {
+    if (dom && typeof dom.restore === 'function') dom.restore();
+  }
+});
+
+test('the page left for a core screen through the page itself (sandbox.js): the desk stops wanting it, and wants it again when it is opened again', async () => {
+  const { loadSandbox } = await import('./sandbox-helpers.mjs');
+  const { repo } = await import('./fake-desk.mjs');
+  const app = await loadSandbox({ config: CONFIG, repos: { 'Service-Desk': repo({}) }, hash: '#/t/' });
+  try {
+    await app.advance(1000);
+    const calls = [];
+    const want = app.desk.wantPage;
+    const leave = app.desk.leavePage;
+    app.desk.wantPage = (n) => { calls.push(['want', n]); return want(n); };
+    app.desk.leavePage = (n) => { calls.push(['leave', n]); return leave(n); };
+    await app.go(`#/t/p/${encodeURIComponent('shumpmaster/Service-Desk')}`);
+    await app.advance(1000);
+    assert.ok(calls.some((c) => c[0] === 'want'), JSON.stringify(calls));
+    assert.ok(!calls.some((c) => c[0] === 'leave'), 'not left while shown');
+    // a core screen (the core home, then Waiting): the page is left, once
+    await app.go('#/');
+    assert.deepEqual(calls.filter((c) => c[0] === 'leave'), [['leave', 'Service-Desk']], JSON.stringify(calls));
+    await app.go('#/waiting');
+    await app.advance(1000);
+    assert.equal(calls.filter((c) => c[0] === 'leave').length, 1, 'left once');
+    // opened again: wanted again
+    const n = calls.filter((c) => c[0] === 'want').length;
+    await app.go(`#/t/p/${encodeURIComponent('shumpmaster/Service-Desk')}`);
+    await app.advance(1000);
+    assert.ok(calls.filter((c) => c[0] === 'want').length > n, 'wanted again');
+  } finally {
+    app.restore();
+  }
+});
+
 test('the timeline calls the page left when the owner goes home, never for the bell or the Words sheet drawn over it', async () => {
   const { installDom } = await import('./fake-dom.mjs');
   const dom = installDom(`#/t/p/${encodeURIComponent(REPO)}`);
@@ -281,6 +422,40 @@ test('piece 10 round 11: a later open whose kept page read was never whole, and 
     pageReads: () => ({ ...desk.pageReads(), keptAt: NOWMS - 60 * 60000 }) };
   const w2 = deskWorld([{ project: { name: 'Desk', repo: REPO, model: 'v3' }, model: null, snap: {} }], kept, NOWMS);
   assert.equal(homeModel(w2.home).projects[0].state, 'cant');
+});
+
+// round 2, the Reviewer's finding 7: the moment before 4 minutes, and AC14a's banner after
+test('piece 10 round 11, before 4 minutes and after: a kept read never whole, its desk read failing, is "Checking"; after 4 minutes AC14a\'s banner joins it (S-025 AC9; S-023 AC14a)', async () => {
+  const { deskWorld, pageOf } = await import('../../src/public/timeline.js');
+  const { bannerNodes } = await import('../../src/lib/tl-home.js');
+  const NOWMS = Date.parse(NOW);
+  const neverWhole = () => ({ head: null, done: false, drawable: false, version: 0, form: () => ({ files: {} }), commits: new Map(), active: null, activeFailed: false,
+    keptAt: null, at: null, failing: null, built: null, setBuilt: () => {}, more: false });
+  const at = (openedMin, failedMin) => {
+    const desk = { states: new Map([['Desk', { lastSuccessAt: null, failure: { since: NOWMS - failedMin * 60000, reason: 'github' } }]]), openedAt: NOWMS - openedMin * 60000, pageReads: neverWhole };
+    const w = deskWorld([{ project: { name: 'Desk', repo: REPO, model: 'v3' }, model: null, snap: {} }], desk, NOWMS);
+    const home = homeModel(w.home);
+    const banners = bannerNodes(home.status);
+    const m = pageOf({ screen: 'project', project: REPO, event: null, sheet: null, reader: null }, w, home, {});
+    return { home, banners: banners.map(textOf), page: textOf(pageNode(m, bannerNodes(home.status))) };
+  };
+  // 2 minutes after the desk opened, its read failing for 1: "Checking", no banner, never "Can't read since"
+  const early = at(2, 1);
+  assert.equal(early.home.projects[0].state, 'checking', 'being read before 4 minutes');
+  assert.deepEqual(early.banners, [], 'no banner before 4 minutes');
+  assert.ok(early.page.includes('Checking Desk…'), early.page.slice(0, 300));
+  assert.ok(!/Can’t read since|Late:/.test(early.page), early.page.slice(0, 300));
+  // just under 4 minutes: the same
+  const edge = at(3.9, 3);
+  assert.equal(edge.home.projects[0].state, 'checking');
+  assert.deepEqual(edge.banners, []);
+  // past 4 minutes: still "Checking", and AC14a's banner joins it
+  const late = at(5, 4);
+  assert.equal(late.home.projects[0].state, 'checking', 'still being read after 4 minutes');
+  assert.equal(late.banners.length, 1);
+  assert.match(late.banners[0], /^Late: no read has worked in the 5 minutes since the desk opened\./);
+  assert.ok(late.page.includes('Late: no read has worked') && late.page.includes('Checking Desk…'), late.page.slice(0, 400));
+  assert.ok(!/Can’t read since/.test(late.page));
 });
 
 test('Reviewer, map round 4: before the desk\'s first read finishes, the summary line never says "nothing waits on you", though the page\'s list is read', async () => {

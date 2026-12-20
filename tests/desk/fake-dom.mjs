@@ -1,6 +1,7 @@
 // A small DOM for driving src/public/timeline.js's DOM path in node (no library: the desk has no dependencies). It holds
 // what the timeline's page code touches: elements and text, attributes, `details.open`, append, replaceWith and cloneNode,
-// a MutationObserver told after each change, closest / querySelector(All) for compound selectors (tag, .class, #id, [attr], [attr="v"]) joined by spaces, the
+// a MutationObserver told after each change, closest / querySelector(All) for compound selectors (tag, .class, #id, [attr], [attr="v"]) joined by spaces
+// or by " > " (a child), the
 // document's and window's listeners, scrolling, and a layout in which each element is 40 px high in tree order.
 
 class FakeText {
@@ -55,13 +56,32 @@ function matchOne(el, c) {
   return true;
 }
 
+// the compounds of one selector, each with how it joins the one after it: ' ' (a descendant) or '>' (a child)
+function chain(one) {
+  const out = [];
+  for (const t of splitSelector(one.replace(/\s*>\s*/g, ' > '))) {
+    if (t === '>') { if (out.length) out[out.length - 1].join = '>'; continue; }
+    out.push({ c: compound(t), join: ' ' });
+  }
+  return out;
+}
+
+// whether `el` ends the chain up to index k (its compound at k), its ancestors ending the rest
+function endsChain(el, parts, k) {
+  if (!matchOne(el, parts[k].c)) return false;
+  if (k === 0) return true;
+  const join = parts[k - 1].join;
+  for (let p = el.parentNode; p && p.nodeType === 1; p = p.parentNode) {
+    if (endsChain(p, parts, k - 1)) return true;
+    if (join === '>') return false;
+  }
+  return false;
+}
+
 function matches(el, sel) {
   return sel.split(',').some((one) => {
-    const parts = splitSelector(one).map(compound);
-    if (!matchOne(el, parts[parts.length - 1])) return false;
-    let k = parts.length - 2;
-    for (let p = el.parentNode; k >= 0 && p && p.nodeType === 1; p = p.parentNode) if (matchOne(p, parts[k])) k -= 1;
-    return k < 0;
+    const parts = chain(one);
+    return endsChain(el, parts, parts.length - 1);
   });
 }
 

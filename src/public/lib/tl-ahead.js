@@ -391,8 +391,9 @@ function msRow(m, x, { rest = false } = {}) {
       n('span', { class: 'w' }, n('b', {}, `${AHEAD_WORDS.delivers}:`), ` ${NR}`),
       n('span', { class: 'w' }, n('b', {}, AHEAD_WORDS.doneWhen), ` ${x.done || NR}`),
       n('span', { class: 'mt' }, n('span', { class: `tl-state ${x.reached ? 'ok' : x.begun ? (/waits/.test(x.state) ? 'wait' : 'moving') : 'q'}` }, x.state),
-        // a reached milestone needs no estimate: its date is its state
-        x.reached ? null : n('span', { class: 'tl-ah-est' }, AHEAD_WORDS.noEstimate))),
+        // the rough finish reads "No estimate yet" on every milestone's row, a reached one's included, until the record
+        // for T31 exists (AC55's AheadSection; piece 15 round 2, L-0070), as its card does
+        n('span', { class: 'tl-ah-est' }, AHEAD_WORDS.noEstimate))),
     chev());
 }
 

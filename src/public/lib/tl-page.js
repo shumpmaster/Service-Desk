@@ -655,7 +655,9 @@ function atWorkWords(m) {
     // no session's own lines place one here, yet the list's commits may carry a session (their `Agent-Session:` trailer):
     // the last of those is named by its writer and its last commit, never "no AI session has worked here"
     const t = trailerSessions(m);
-    return { title: PAGE_WORDS.noSession, sub: t.count ? `The last: a session of ${t.last.who}, its last commit ${clockWords(t.last.at, m.now, m.tz)}` : PAGE_WORDS.noSessionEver, idle: true };
+    // round 2 (Design, pack item 19): the commit and who made it, never "a session of the scheduler" (the glossary's
+    // automatic process is not a session)
+    return { title: PAGE_WORDS.noSession, sub: t.count ? `The last: a commit by ${t.last.who}, ${clockWords(t.last.at, m.now, m.tz)}` : PAGE_WORDS.noSessionEver, idle: true };
   }
   const k = m.openSessions.length;
   return { title: PAGE_WORDS.atWork, sub: k ? `${plural(k, 'session', 'sessions')} at work here · all sessions on this project` : `The pipeline: ${plural(w.runs.length, 'run', 'runs')} on GitHub`, idle: false };
@@ -909,11 +911,21 @@ function atWorkNode(m) {
     : n('div', { class: 'tl-work', 'data-k': 'tl-at-work' }, body);
 }
 
-/** SessionList's words with no session placed here: the sessions the list's commits name, or none in the records read. */
+/**
+ * SessionList's words with no session placed here: why none is listed (the sessions' lines read do not record their
+ * project, or name others), then the sessions the list's commits name, or none in the records read. Round 2 (Design,
+ * pack item 19): said plainly, in the glossary's words; the commit's maker is named as such, never "a session of" it.
+ */
 function sessionsNone(m) {
   const t = trailerSessions(m);
   if (!t.count) return `${PAGE_WORDS.noSessionEver}.`;
-  return `No session’s own lines place it in ${m.name}, so none is listed here. The list’s commits name ${plural(t.count, 'AI session', 'AI sessions')}; the last, a session of ${t.last.who}, made its last commit ${clockWords(t.last.at, m.now, m.tz)}.`;
+  const read = list(m.allSessions).filter((s) => s && s.session);
+  const unsaid = read.filter((s) => !Array.isArray(s.projects) || !s.projects.length).length;
+  const why = !read.length ? `No AI session’s lines are read for ${m.name}, so none is listed here.`
+    : unsaid === read.length ? (read.length === 1 ? `One AI session’s lines are read, but they do not record which project it worked on, so it is not listed here.`
+      : `${read.length} AI sessions’ lines are read, but none of them records which project it worked on, so none is listed here.`)
+      : `No AI session’s lines name ${m.name} as a project it worked on, so none is listed here.`;
+  return `${why} The list’s commits name ${plural(t.count, 'AI session', 'AI sessions')}; the newest of their commits is by ${t.last.who}, ${clockWords(t.last.at, m.now, m.tz)}.`;
 }
 
 /** SessionList: the project's sessions, newest first, the pipeline's state and last step, and Handover needed (AC49, AC51). */

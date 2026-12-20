@@ -458,7 +458,7 @@ export const isTimeline = isTimelineAddress;
 /**
  * The timeline on one opening of the page, over the device's store (src/lib/store.js): what it holds lasts as long as
  * the page, so each opening starts from what the device kept. Returns { view, forgetSaid, keepPlace, restorePlace,
- * leftPlace }.
+ * leftPlace, leftTimeline }.
  */
 export function createTimeline(store, { fresh = freshOpen() } = {}) {
   const said = { address: null, line: null };
@@ -818,7 +818,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       if (page) page.bell = bell;
       if (page && world && typeof world.shown === 'function') world.shown(r.place.project);
       // piece 15: the page the owner left (home, Needs you, More or another project; the bell and the Words sheet are
-      // drawn over it, so they leave nothing) is no longer wanted
+      // drawn over it, so they leave nothing) is no longer wanted; a core screen leaves it too (leftTimeline)
       const leaving = wanted && (page ? wanted !== r.place.project : ['home', 'needs', 'more'].includes(r.place.screen));
       if (leaving && world && typeof world.left === 'function') world.left(wanted);
       if (page) wanted = r.place.project;
@@ -869,6 +869,14 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     /** Forget which addresses were put back, so an address opened again restores its place again. */
     leftPlace(address) {
       restored.delete(address);
+    },
+    /**
+     * Piece 15, round 2 (L-0070): the owner left the timeline for a core screen. Any place that is not the page leaves
+     * it, so the page last shown is no longer wanted (`world.left`), as going home does: its later reads stop.
+     */
+    leftTimeline(world = lastWorld) {
+      if (wanted && world && typeof world.left === 'function') world.left(wanted);
+      wanted = null;
     },
   };
   return api;

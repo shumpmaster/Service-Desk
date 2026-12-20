@@ -517,6 +517,54 @@ html.tl-page .tl a.tl-sheet-close.tl-rd-back { position: static; display: inline
 html.tl-page .tl a.tl-qbtn { flex: none; display: grid; place-items: center; width: var(--size-hit); height: var(--size-hit);
   border-radius: 50%; background: var(--surface-floating); box-shadow: var(--shadow-chip); color: var(--text-1); font: 700 17px/1 var(--font-sans); text-decoration: none; }
 html.tl-page .tl .tl-dot { color: inherit; text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+/* M7's piece 13 (AC50, J14): the bell in TopCapsule (home's label row, the end of TopPills' row), BellSheet on the sheet,
+   NewMark's dot and count, ProjectLine's count, the first open's welcome (docs/design/library/components/TopCapsule,
+   BellSheet, NewMark, ProjectLine, ProjectStates; bundle.css .dk-capsule, .dk-dot, .dk-bl*, .dk-pline). Tokens only. */
+html.tl-page .tl a.tl-bell { position: relative; flex: none; display: grid; place-items: center; width: var(--size-hit); height: var(--size-hit);
+  border-radius: 50%; background: var(--surface-floating); box-shadow: var(--shadow-chip); color: var(--text-1); }
+html.tl-page .tl a.tl-bell .i { width: 24px; height: 24px; }
+html.tl-page .tl a.tl-bell.on { color: var(--bell-filled); }
+.tl-bdot { position: absolute; top: 7px; right: 8px; width: 10px; height: 10px; border-radius: var(--radius-full); background: var(--ink-dot); box-shadow: 0 0 0 2px var(--surface); }
+.tl-capsule { flex: none; display: flex; align-items: center; margin-left: auto; }
+.tl-newc { flex-basis: 100%; display: block; font: 600 13px/18px var(--font-sans); color: var(--text-1); white-space: nowrap; }
+.tl-list > .tl-newc { margin: 0 0 var(--space-8); }
+/* on a page still being read the count greys with the rest of the list (Design 6) */
+html.tl-page .tl .tl-pp.reading .tl-list .tl-newc { color: var(--text-2); }
+.tl-lv .lv > .tl-newdot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; vertical-align: 1px; border-radius: 50%; background: var(--ink-dot); }
+.tl-pline .age { flex-basis: 100%; font-size: 12px; color: var(--text-2-on-field); }
+.tl-pline { flex-wrap: wrap; }
+.tl-blage { margin: 0 0 var(--space-6); font: 400 12.5px/17px var(--font-sans); color: var(--text-2-on-field); }
+.tl-ev .num .tl-newdot { display: inline-block; width: 7px; height: 7px; margin-right: 5px; vertical-align: 1px; border-radius: 50%; background: var(--ink-dot); }
+.tl-pline { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 7px 10px; border-radius: var(--radius-12); background: var(--fill);
+  font: 400 13px/1.3 var(--font-sans); color: var(--text-2-on-field); }
+.tl-pline .new { margin-left: auto; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+.tl-pline .new i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-dot); }
+.tl-welcome { margin: 6px 0 14px; font: 400 16px/22px var(--font-sans); color: var(--text-1-soft); }
+.tl-welcome b { color: var(--text-1); }
+.tl-sheet.tl-blsheet .kd .i { width: 16px; height: 16px; }
+.tl-blsince { margin: 0 0 4px; font: 400 14px/20px var(--font-sans); color: var(--text-1-soft); }
+.tl-blgh { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 14px 0 6px; font: 600 13px/17px var(--font-sans); color: var(--text-2-on-field); }
+.tl-blgh > b { font-size: 15px; font-weight: 600; color: var(--text-1); }
+/* the group's count at the heading's own weight (v56's .bl-gh span b { font: inherit }), never b's bolder than 600 */
+.tl-blgh > span b { font: inherit; }
+.tl-blrows { list-style: none; margin: 0; padding: 0; border-radius: var(--radius-12); background: var(--fill); }
+.tl-blrows li + li { border-top: .5px solid var(--separator); }
+html.tl-page .tl .tl-blrows a { display: flex; align-items: flex-start; gap: 10px; min-height: var(--size-hit); padding: 10px 12px; color: var(--text-1); }
+.tl-blrows .ic { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--text-2-on-field); }
+.tl-blrows .t { flex: 1; min-width: 0; }
+.tl-blrows .t b { display: block; max-height: 40px; overflow: hidden; font: 400 15px/20px var(--font-sans); color: var(--text-1); }
+/* cut at two lines with a fade, never an ellipsis (BellSheet; bundle.css .dk-blrows .t b.cut): the page marks the ones that run longer */
+.tl-blrows .t b.cut { -webkit-mask-image: linear-gradient(var(--text-1), var(--text-1)), linear-gradient(to right, var(--text-1) 50%, transparent 100%);
+  mask-image: linear-gradient(var(--text-1), var(--text-1)), linear-gradient(to right, var(--text-1) 50%, transparent 100%);
+  -webkit-mask-size: 100% calc(100% - 20px), 100% 20px; mask-size: 100% calc(100% - 20px), 100% 20px; -webkit-mask-position: top, bottom; mask-position: top, bottom;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.tl-blrows .t b .oc { color: var(--text-1-soft); }
+.tl-blrows .t small { display: block; margin-top: 2px; font: 400 12.5px/17px var(--font-sans); color: var(--text-2-on-field); }
+.tl-blrows .cv, .tl-bllink .cv { flex: none; width: 12px; height: 12px; margin-top: 4px; color: var(--text-2-on-field); }
+.tl-blquiet, .tl-blnot { margin: 10px 0 0; font: 400 14px/20px var(--font-sans); color: var(--text-2-on-field); }
+html.tl-page .tl a.tl-bllink { display: inline-flex; align-items: center; gap: 2px; min-height: var(--size-hit); font-weight: 600; color: var(--text-1); }
+.tl-blacts { margin-top: 14px; }
+.tl .tl-blmain { display: inline-flex; align-items: center; min-height: var(--size-hit); padding: 0 18px; border-radius: 22px; background: var(--ink-button); color: var(--ink-button-text); font: 600 15px/20px var(--font-sans); }
 /* Piece 11: the map card (MapCard v39 to v56, ProjectSummary, BranchMap v37 to v56, MilestoneSelect, MapFilter,
    BranchToggle, MapFold, FixedCentre's arrow on the map). The band floats with the top row; the card is glass over the
    ground, 16 from the screen's sides (the page's own margin), 14 under the top row, 20 above the list, 12 of padding with

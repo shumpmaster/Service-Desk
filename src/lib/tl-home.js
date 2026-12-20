@@ -12,9 +12,10 @@
 // "Nothing waits on you in …", which opens them as project rows, each with its strip, with "Checking <project>…" under it
 // for a project not yet read (AC14, AC54). With nothing waiting and every project read: the calm line (AC54).
 //
-// Not drawn here, each the work of a later piece: ProjectLine (who is at work, J15, and what is new since the owner last
-// looked, J14), ShortCard's outlook and the card's own lines on a row (DecodedCard, AC57), and the welcome of a first open
-// (J14). Nothing is drawn for them, rather than an example.
+// From M7's piece 13 (J14, AC50): the bell in HomeHeader's capsule, the welcome of a first open and ProjectLine's count of
+// what is new in each WaitGroup, each drawn by src/lib/tl-bell.js and handed in as `bell` (homeBell's nodes).
+// Not drawn here, each the work of a later piece: ProjectLine's half on who is at work (J15), ShortCard's outlook and the
+// card's own lines on a row (DecodedCard, AC57). Nothing is drawn for them, rather than an example.
 
 import { TL_HOME, addressOf, place, repoName } from './tl-address.js';
 
@@ -270,7 +271,7 @@ export function homeModel(input) {
     .sort((a, b) => (a.waitSince ?? Infinity) - (b.waitSince ?? Infinity));
   const quiet = read.filter((p) => !p.waiting.length);
   const calm = rows.length === 0 && checking.length === 0 && cant.length === 0 && projects.length > 0;
-  return { now, tz, status, projects, rows, read, checking, cant, waitingProjects, quiet, calm,
+  return { now, tz, status, projects, rows, read, checking, cant, waitingProjects, quiet, calm, bell: input.bell || null,
     count: rows.length, inProjects: new Set(rows.map((r) => r.project)).size };
 }
 
@@ -319,7 +320,8 @@ function headerNode(m) {
     // capsule), in the row's own room, so it never covers the line under it
     n('div', { class: 'tl-hh-top' },
       n('p', { class: 'lab' }, n('i', { 'aria-hidden': 'true' }), asOf ? `${word} · as of ${asOf}` : `${word} · not read yet`),
-      n('a', { class: 'tl-qbtn', href: '#/t/words', 'aria-label': 'What the words mean', 'data-k': 'tl-words-open' }, n('span', { 'aria-hidden': 'true' }, '?'))),
+      n('a', { class: 'tl-qbtn', href: '#/t/words', 'aria-label': 'What the words mean', 'data-k': 'tl-words-open' }, n('span', { 'aria-hidden': 'true' }, '?')),
+      m.bell ? m.bell.capsule : null),
     s.noCheck ? n('p', { class: 'tl-nocheck' }, n('span', { class: 'tl-ktag' }, HOME_WORDS.noCheck)) : null,
     n('h1', {}, HOME_WORDS.title),
     n('i', { class: 'mk', 'aria-hidden': 'true' }));
@@ -464,7 +466,7 @@ function quietNode(m) {
 /** DeskHome: the whole of home inside the shell's frame. `banners` are the shell's (every page's), drawn under the band. */
 export function homeNode(m, banners = []) {
   const s = sentenceParts(m);
-  const body = [];
+  const body = [m.bell ? m.bell.welcome : null];
   if (m.calm) body.push(calmNode(m));
   else if (s) {
     body.push(n('p', { class: 'tl-prl-sum', 'data-k': 'tl-sentence' }, n('b', {}, s.lead), s.rest));
@@ -475,7 +477,7 @@ export function homeNode(m, banners = []) {
   }
   body.push(m.cant.map((p) => cantNode(p, m)));
   body.push(n('h2', { class: 'tl-prl-h' }, HOME_WORDS.projects));
-  for (const p of m.waitingProjects) body.push(n('section', { class: 'tl-wgroup', 'data-k': `tl-group-${p.project}` }, projectRowNode(p, m, false)));
+  for (const p of m.waitingProjects) body.push(n('section', { class: 'tl-wgroup', 'data-k': `tl-group-${p.project}` }, projectRowNode(p, m, false), m.bell ? m.bell.line(p.project) : null));
   body.push(quietNode(m));
   return n('div', { class: 'tl-home', 'data-k': 'tl-home' }, headerNode(m), banners, n('div', { class: 'tl-hb' }, body));
 }

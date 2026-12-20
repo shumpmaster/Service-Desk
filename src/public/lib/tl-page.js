@@ -35,6 +35,7 @@ import { addressOf, place, repoName } from './tl-address.js';
 import { clockWords, agoWords, holdsUpWords, readStateOf, waitRowNode, TZ, HOME_WORDS } from './tl-home.js';
 import { STANDARD_MILESTONES } from './timeline.js';
 import { planMilestones } from './eventnumbers.js';
+import { bellNode, newCountNode, newDotNode, isNew, holdsNew } from './tl-bell.js';
 import { textOf } from './tl-shell.js';
 import { summaryNode, summaryLine, aboutSheet, aheadNode, milestoneSheet, planOf, cantSinceOf } from './tl-ahead.js';
 import { eventSheet, handoverCard, waitSheet, readerNode, sessionPlaces, sessionNameOf, sessionTagOf, itTookOf, kindWord, refOf, NR as SNR } from './tl-sheets.js';
@@ -376,6 +377,8 @@ export function pageModel(input) {
     version: typeof input.version === 'string' ? input.version : null, pointer: typeof input.event === 'string' ? input.event : null,
     pullChecks: typeof input.pullChecks === 'function' ? input.pullChecks : null,
     opener: input.opener && typeof input.opener === 'object' ? input.opener : null,
+    // J14: the bell and what is new here since the last look (tl-bell.js bellModel), null where none is handed in
+    bell: input.bell && typeof input.bell === 'object' ? input.bell : null,
     plan: lp.plan, order: Array.isArray(view.order) ? view.order : null,
     // Ahead's sheets as the owner left them in this opening (piece 14, Design B3): drawn open by the model, so a redraw
     // keeps them, their typed words and their moves not yet recorded
@@ -495,14 +498,15 @@ export function drawnRows(m) {
     for (const r of nodes) {
       if (r.children) {
         if (!shown || !matchOf(r, m).any) continue;
-        row({ item: r.item, number: r.number, title: r.title, code: r.code || null });
+        row({ item: r.item, number: r.number, title: r.title, code: r.code || null, marks: r.item !== 'phase' && holdsNew(m.bell, m.project, r) ? ['new'] : [] });
         walk(r.children, r.item === 'phase' ? shown : m.isOpen(r.number));
         continue;
       }
       if (!shown || !m.inWindow(r) || !keeps(m, r.event)) continue;
       const e = r.event;
       row({ item: r.item, event: e.id, number: e.number ?? null, title: titleOf(e), kind: e.kind, state_word: e.state_word, writer: e.writer,
-        time: r.time == null ? NR : clockWords(r.time, m.now, m.tz), marks: marksOf(e), rolled_up: r.rolled.map((y) => y.id) });
+        time: r.time == null ? NR : clockWords(r.time, m.now, m.tz), marks: isNew(m.bell, m.project, e.id) ? [...marksOf(e), 'new'] : marksOf(e),
+        rolled_up: r.rolled.map((y) => y.id) });
     }
   };
   walk(m.tree, true);
@@ -650,7 +654,9 @@ function pillsNode(m) {
         ph ? n('span', { class: 'nm' }, ph) : reading ? n('span', { class: 'nm' }, PAGE_WORDS.checking)
           : n('span', { class: 'nm' }, PAGE_WORDS.noPhasesShort, n('span', { class: 'yet' }, PAGE_WORDS.noPhases.slice(PAGE_WORDS.noPhasesShort.length))),
         icon('down', 'cv')),
-      n('div', { class: 'tl-menu', role: 'menu' }, menu)));
+      n('div', { class: 'tl-menu', role: 'menu' }, menu)),
+    // TopPills' row ends with the bell (TopCapsule; AC50): its dot means new since the owner looked
+    m.bell ? n('span', { class: 'tl-capsule' }, bellNode(m.bell)) : null);
 }
 
 // ---------- MapFilter's cut and BranchToggle's switches on the list (v41, v44, v45) ----------
@@ -694,10 +700,14 @@ function levelNode(r, m) {
   // S-025 AC6: while a part is unread or the project's own read is unfinished (a kept list drawn greyed), no milestone
   // says a state the unread records could change
   const reading = !m.parts.events || m.state === 'checking';
-  const head = [n('span', { class: 'lv' }, `${label} `, n('span', { class: 'code' }, r.number)), n('span', { class: 't' }, r.title), code(r.code),
+  // NewMark on a fold that holds a new row, beside the row's label as on an event row's number, so the heading's count
+  // and the dots agree without opening it (Design 5)
+  const fold = r.item !== 'phase' && holdsNew(m.bell, m.project, r) ? newDotNode() : null;
+  const head = [n('span', { class: 'lv' }, fold, `${label} `, n('span', { class: 'code' }, r.number)), n('span', { class: 't' }, r.title), code(r.code),
     r.planned && !reading ? n('span', { class: 'tl-ktag' }, 'Not begun') : null, hid ? n('span', { class: 'tl-hid' }, `${hid} hidden`) : null];
   if (r.item === 'phase') {
-    return n('section', { class: 'tl-lv phase', 'data-row': r.number, id: `row-${r.number}` }, n('div', { class: 'hd' }, head),
+    const cur = m.phase && String(m.phase.number) === r.number;
+    return n('section', { class: 'tl-lv phase', 'data-row': r.number, id: `row-${r.number}` }, n('div', { class: 'hd' }, head, cur ? newCountNode(m.bell, m.project) : null),
       r.children.map((c) => (c.children ? levelNode(c, m) : eventNode(c, m))));
   }
   const evs = countEvents(r);
@@ -743,7 +753,9 @@ function eventNode(r, m) {
   return n('div', { class: `tl-ev${r.item !== 'event' ? ' session' : ''}${centre ? ' is-centre' : ''}`, 'data-row': e.number || e.id, 'data-event': e.id },
     icon(KIND_ICON[e.kind] || 'dot', 'ic'),
     n('div', { class: 'tx' },
-      e.number ? n('span', { class: 'num code' }, e.number) : null,
+      // NewMark: a new row's dot before its number
+      isNew(m.bell, m.project, e.id) ? n('span', { class: 'num' }, newDotNode(), e.number ? n('span', { class: 'code' }, e.number) : null)
+        : e.number ? n('span', { class: 'num code' }, e.number) : null,
       n('span', { class: 'meta' }, meta),
       r.item === 'session start' ? sessionItemNode(e, m) : n('a', { class: 't', href: pageHref(m.project, { sheet: { kind: r.item === 'handover' ? 'handover' : 'event', id: e.id } }) }, titleOf(e)),
       n('span', { class: 'st' }, n('span', { class: `tl-state ${STATE_CLASS[st] || 'q'}` }, e.state_word || NR), marks),
@@ -854,6 +866,9 @@ export function pageNode(m, banners = []) {
       'data-k': 'tl-earlier', 'aria-label': hidden ? `${earlierWords(m)}: ${PAGE_WORDS.earlier}` : PAGE_WORDS.earlier },
       icon('up'), n('span', {}, earlierWords(m))));
   }
+  // J14: with no current phase's heading drawn on the page (a project with no plan, or a cut that leaves that phase
+  // empty, which levelNode then does not draw), NewMark's count heads the list on a line of its own
+  if (!m.tree.some((r) => r.item === 'phase' && m.phase && String(m.phase.number) === r.number && matchOf(r, m).any)) items.push(newCountNode(m.bell, m.project));
   // MapFilter v41: nothing open matches the cut: one line says so and how to see everything
   if (m.mm && m.mm.filtering && !anyKeptDrawn(m)) {
     const said = [m.mm.state.cut !== 'all' ? m.mm.cutName : null, m.mm.state.off.size ? plural(m.mm.state.off.size, 'branch hidden', 'branches hidden') : null].filter(Boolean).join(' · ');

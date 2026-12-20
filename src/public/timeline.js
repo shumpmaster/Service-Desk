@@ -17,6 +17,8 @@ import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting
 import { pageModel, pageNode, PAGE_SIZE } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
+// piece 13: the bell, its sheet and the last look, kept on this device only (J14, AC50)
+import { readLook, markSeen, bellModel, homeBell, bellSheetNode } from './lib/tl-bell.js';
 import { centreY, installMap } from './lib/tl-map.js';
 import { keptOrders, keepOrder } from './lib/tl-ahead.js';
 
@@ -353,7 +355,7 @@ export function deskWorld(built, desk, nowMs) {
     // S-025 AC6: every part of the page's read is unread until the read is whole and its list built (a kept list drawn
     // meanwhile); AC11: Now names the as-of time of the read the list is drawn from
     const unread = { plan: true, records: true, branches: true };
-    pages[repo] = { events: null, levels: [], files: {}, sessions: null, unread, listAt: pr ? isoOf(pr.at) : null,
+    pages[repo] = { events: null, levels: [], files: {}, sessions: null, unread, listAt: pr ? isoOf(pr.at) : null, lists: true,
       runsActive: pr && Array.isArray(pr.active) ? pr.active : null, runsFailed: Boolean(pr && pr.activeFailed), more: false,
       ...pageExtras(repo, snap, pr) };
     // S-025 AC3: a commit-list page, branches page or compare that keeps failing shows AC16's can't-read state, once the
@@ -394,7 +396,9 @@ export function deskWorld(built, desk, nowMs) {
     projects.push({ project: pf.repo, url: `https://github.com/${pf.repo}`,
       read: { ok: isoOf(pf.lastSuccessAt), failed: pfFailing ? isoOf(pf.failure.since) : null, failing: pfFailing },
       events: [], newest: Number.isFinite(Date.parse(pf.headAt)) ? Date.parse(pf.headAt) : null, phase: null });
-    pages[pf.repo] = { events: null, levels: [], files: {}, sessions: [], runsActive: null };
+    // the portfolio's page keeps no list of events: the bell says so plainly, by this flag (lists: false), never by a
+    // missing list time
+    pages[pf.repo] = { events: null, levels: [], files: {}, sessions: [], runsActive: null, lists: false };
     const paths = pf.tree instanceof Map ? [...pf.tree.keys()] : Array.isArray(pf.tree) ? pf.tree.map((x) => (x && x.path) || x) : [];
     if (pfFailing) {
       const k = kept.get(pf.repo);
@@ -540,6 +544,13 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   // what the owner opened a place from: a dotted word or home's ? (the Words sheet, its word lit), or a record row (the
   // reader); the place returns there when closed (AC53, RecordReader's ‹ back)
   let came = null;
+  // J14: the last look this device holds for each project (never sent, committed or logged); Mark as seen writes, for
+  // each project the bell counted, the earlier of the moment it is pressed and the as-of time of the list it was counted
+  // from, never earlier than the project's previous look (tl-bell.js markSeen); and where the device's storage refuses it, or is known on load
+  // not to keep it, the sheet says it can't be kept, each visit then a first look
+  let look = readLook(store);
+  look = { ...look, cantKeep: !look.writable };
+  let lastBell = null;
   try {
     // Try again on a project the desk can't read (AC16): the page opens again, so every project is read now.
     if (typeof document !== 'undefined' && document.addEventListener) {
@@ -636,7 +647,15 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       });
       document.addEventListener('click', (e) => { aheadTap(e); });
       document.addEventListener('click', (e) => {
-        const o = e.target && e.target.closest ? ['a[data-words-entry]', 'a.tl-qbtn', 'a[data-from]'].map((q) => e.target.closest(q)).find(Boolean) : null;
+        const seen = e.target && e.target.closest ? e.target.closest('[data-seen]') : null;
+        if (seen) {
+          const r = markSeen(store, new Date().toISOString(), lastBell ? lastBell.seen : [], look.looks);
+          look = { looks: r.looks, writable: r.kept, cantKeep: !r.kept };
+          redrawHere(null);
+          const x = document.querySelector('.tl-blsheet .tl-sheet-close');
+          if (x && x.focus) x.focus({ preventScroll: true });
+        }
+        const o = e.target && e.target.closest ? ['a[data-words-entry]', 'a.tl-qbtn', 'a.tl-bell', 'a[data-from]'].map((q) => e.target.closest(q)).find(Boolean) : null;
         if (o && typeof location !== 'undefined') {
           came = { to: o.getAttribute('href'), from: `#${String(location.hash || '/t/').replace(/^#/, '')}`, entry: o.getAttribute('data-words-entry'), label: o.getAttribute('data-from'), lit: false };
         }
@@ -747,13 +766,29 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       lastWorld = world;
       const desk = { banners: bannerNodes(home.status), badge: badgeOf(home) };
       const opened = came && came.to === r.address ? came : null;
+      // the bell (AC50, J14, L-0094): what is new since each project's last look, in each project whose list the desk holds
+      // (its page's reads, kept on the device from an earlier open, with that list's age, or read this opening); the others
+      // are named as not counted yet, and nothing is read for them; a page that keeps no list at all (the portfolio's, marked
+      // lists: false where deskWorld builds it) is said to be so, since opening it counts nothing
+      const pg = (p) => (world && world.pages && world.pages[p.project]) || {};
+      const opens = Date.parse((world && world.home && world.home.openedAt) || '');
+      const bell = lastBell = bellModel({ now: home.now, looks: look.looks, cantKeep: look.cantKeep, projects: home.projects.map((p) => ({ project: p.project, newest: p.newest,
+        events: Array.isArray(pg(p).events) ? pg(p).events : null, listAt: pg(p).listAt || null, lists: pg(p).lists !== false, kept: Boolean(pg(p).listAt) && Date.parse(pg(p).listAt) < opens })) });
+      home.bell = homeBell(bell);
+      // BellSheet's entries cut at two lines with a fade, where they run longer (the library's BellSheet)
+      if (r.place.screen === 'bell' && typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => { for (const b of document.querySelectorAll('.tl-blrows .t b')) b.classList.toggle('cut', b.scrollHeight > b.clientHeight + 1); });
+      }
       const page = r.place.screen === 'project' ? pageOf(r.place, world, home, pageView(r.place.project), opened) : null;
+      if (page) page.bell = bell;
       if (page && world && typeof world.shown === 'function') world.shown(r.place.project);
       const tree = shellTree({ place: r.place, notFound, desk }, { home: (pl, banners) => homeNode(home, banners),
         project: page ? (pl, banners) => pageNode(page, banners) : undefined,
         // the Words sheet (Glossary, AC53), over the frame: it returns where it was opened from (home, where its ? is,
         // when opened by its address), with the dotted word it was opened on lit and scrolled to, once
-        words: (pl, banners) => [banners, wordsNode({ closeHref: opened && opened.from !== r.address ? opened.from : '#/t/', entry: opened ? opened.entry : null })] });
+        words: (pl, banners) => [banners, wordsNode({ closeHref: opened && opened.from !== r.address ? opened.from : '#/t/', entry: opened ? opened.entry : null })],
+        // BellSheet over the frame: it returns where the bell was tapped (home or a project's page)
+        bell: (pl, banners) => [banners, bellSheetNode(bell, { closeHref: opened && opened.from !== r.address ? opened.from : '#/t/' })] });
       if (opened && opened.entry && !opened.lit && typeof requestAnimationFrame === 'function') {
         opened.lit = true;
         requestAnimationFrame(() => { const h = document.querySelector('[data-k="tl-words-hit"]'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'center' }); });

@@ -302,30 +302,25 @@ function readProjectRecords(p, input, options) {
 // ---------- table rule (x) (specs/S-020.md:581, rows :116, :120, :148, :151) ----------
 
 /**
- * The main branch's commits as the read holds them, oldest first: its first-parent line where the read
- * reaches the main branch's tip, else the commits the read got from the main branch (`commits`).
- */
-function mainCommits(p, idx) {
-  const cs = idx.mainLine.length ? idx.mainLine : list(p.commits).filter((c) => c && c.commit && c.commit.committer);
-  return [...cs].sort((a, b) => (ms(a.commit.committer.date) - ms(b.commit.committer.date)) || (a.sha < b.sha ? -1 : 1));
-}
-
-const touchesPath = (c, path, statuses) => filesOf(c).some((f) => f && f.filename === path && (!statuses || statuses.includes(f.status)));
-
-/**
  * The main-line commit after which a spec's line 3 starts `status: frozen` (:120). A read holds each
  * commit's changed paths but not its diff (tests/acceptance/S-018/README.md:46), so the commit is told by
- * the line itself: where its `frozen_at:` names a commit, that commit; where it names a day, the last
- * main-line commit to change the spec on or before that day (UTC); otherwise, where only one main-line
- * commit ever changed the spec, that one (it came in frozen). Else none: no event (AC1, never a guess).
+ * the line itself, among the main-line commits that changed the spec (S-020:510: each commit that changed it,
+ * placed by itself where it is on the first-parent line, else by the merge that brought it in): where its
+ * `frozen_at:` names a commit, that commit's main-line commit; where it names a day, the last main-line commit to
+ * change the spec on or before that day (UTC); otherwise, where only one main-line commit ever changed the spec,
+ * that one (it came in frozen). Else none, and none where the read cannot tell the spec's changes (a page's read
+ * without its history): no event (AC1, never a guess).
  */
-function frozenBy(main, path, text) {
+function frozenBy(idx, path, text) {
   const l3 = lines(text)[2] || '';
   if (!/^status:\s*frozen\b/.test(l3)) return null;
-  const touching = main.filter((c) => touchesPath(c, path));
-  if (!touching.length) return null;
+  const touching = idx.placedChanges(path);
+  if (!touching || !touching.length) return null;
   const at = (/\bfrozen_at:\s*(\S+)/.exec(l3) || [])[1] || '';
-  if (/^[0-9a-f]{7,40}$/.test(at)) return touching.find((c) => c.sha.startsWith(at)) || null;
+  if (/^[0-9a-f]{7,40}$/.test(at)) {
+    const named = idx.changes(path).find((c) => c.sha.startsWith(at));
+    return named ? idx.placedBy(named) : null;
+  }
   if (/^\d{4}-\d{2}-\d{2}$/.test(at)) {
     const by = touching.filter((c) => (dayOf(commitInfo(c).committerDate) || '9999') <= at);
     return by.length ? by[by.length - 1] : null;
@@ -353,8 +348,8 @@ function registrationId(path, text) {
  */
 function tableRuleXEvents(p, idx, files, paths, make) {
   const out = [];
-  const main = mainCommits(p, idx);
-  const addedOnMain = (path) => main.find((c) => touchesPath(c, path, ['added', 'renamed', 'copied'])) || null;
+  // S-020:510: the first commit on main's first-parent line whose tree holds the file, by its placing commit
+  const addedOnMain = (path) => idx.placedFile(path);
   const mergePulls = new Map(list(p.pulls).filter((x) => x && x.merged_at && x.merge_commit_sha).map((x) => [x.merge_commit_sha, x]));
   /**
    * Who acted and when, as J1's line for that commit gives them: the commit line for a commit, the merge
@@ -395,7 +390,7 @@ function tableRuleXEvents(p, idx, files, paths, make) {
       const extra = { piece: specPiece(p, m[1]) || NR, milestones: specMilestones(p, m[1]) || NR };
       const added = addedOnMain(path);
       if (added) push(':116', 'A spec is drafted', path, added, extra);
-      const frozen = frozenBy(main, path, text);
+      const frozen = frozenBy(idx, path, text);
       if (frozen) push(':120', 'A spec is frozen', path, frozen, extra);
       continue;
     }

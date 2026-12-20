@@ -153,13 +153,16 @@ export function writtenBy(c) {
 
 /**
  * A commit's files as the record readers take them: J1's `files` (what GitHub's commit read lists), and the record files
- * the page's reads found it adds (S-025 AC1: `adds`, each path's adding commit by its history on main). `adds` dates and
- * attributes records only; AC51's placing of sessions reads `files` alone (S-025 AC8).
+ * the page's reads found it adds (S-025 AC1: `adds`, each path's adding commit by its history on main) or changes
+ * (`changes`: a spec's whole history on main, read with its adding commit, for "A spec is frozen", :120). `adds` and
+ * `changes` date and attribute records only; AC51's placing of sessions reads `files` alone (S-025 AC8).
  */
 export function filesOf(c) {
   const own = list(c && c.files);
-  const adds = list(c && c.adds);
-  return adds.length ? [...own, ...adds.filter((x) => typeof x === 'string').map((filename) => ({ filename, status: 'added' }))] : own;
+  const adds = list(c && c.adds).filter((x) => typeof x === 'string');
+  const changes = list(c && c.changes).filter((x) => typeof x === 'string' && !adds.includes(x));
+  if (!adds.length && !changes.length) return own;
+  return [...own, ...adds.map((filename) => ({ filename, status: 'added' })), ...changes.map((filename) => ({ filename, status: 'modified' }))];
 }
 
 /**
@@ -198,10 +201,76 @@ export function commitIndex(p) {
     return byPath.get(path) || [];
   };
 
+  // S-020:510, "A main-line commit holding a record is the first commit on the main branch's first-parent line whose tree
+  // holds that record": each held commit's placing commit, the first first-parent commit whose ancestry holds it (itself
+  // where it is on the line; else the merge that brought it in). Worked out once per read, walking the line oldest first
+  // and marking what each of its commits newly reaches through the commits the read holds. A read that holds no line
+  // (no main head commit: a case of J1's form that holds only some commits) has no first-parent line to walk: there a
+  // commit is placed by the earliest merge the read holds whose second (or later) parents reach it through the held
+  // commits, else by itself, as the reader took it before (the brief's item 2).
+  let placing = null;
+  const place = () => {
+    if (placing) return placing;
+    placing = new Map();
+    // a line held only in part (its oldest commit has a parent the read does not hold): a commit older than that commit
+    // came in before the part of the line held, and is placed by none of it
+    const start = mainLine[0];
+    const before = start && list(start.parents).length && !list(start.parents).every((q) => q && bySha.has(q.sha))
+      ? ms(start.commit && start.commit.committer && start.commit.committer.date) : NaN;
+    const reach = (from, by) => {
+      for (const stack = [...from]; stack.length;) {
+        const sha = stack.pop();
+        if (typeof sha !== 'string' || placing.has(sha)) continue;
+        const x = bySha.get(sha);
+        if (!x) continue;
+        if (Number.isFinite(before) && x.commit && x.commit.committer && ms(x.commit.committer.date) < before) continue;
+        placing.set(sha, by);
+        for (const q of list(x.parents)) if (q && typeof q.sha === 'string' && !placing.has(q.sha)) stack.push(q.sha);
+      }
+    };
+    if (mainLine.length) {
+      for (const m of mainLine) { placing.set(m.sha, m); reach(list(m.parents).slice(1).map((q) => q && q.sha), m); }
+      return placing;
+    }
+    const merges = all().filter((c) => list(c.parents).length > 1).sort(byTime);
+    for (const m of merges) reach(list(m.parents).slice(1).map((q) => q && q.sha), m);
+    return placing;
+  };
+  const lineAt = new Map(mainLine.map((c, i) => [c.sha, i]));
+  // the order of placing commits: the line's where it is held, else their committer times
+  const placedOrder = (a, b) => (mainLine.length ? lineAt.get(a.sha) - lineAt.get(b.sha) : byTime(a, b));
+  const placedBy = (c) => {
+    if (!c) return null;
+    const by = place().get(c.sha);
+    if (by) return by;
+    return mainLine.length ? null : c; // off the held line: on no main-line commit the read holds
+  };
+  const placedOf = (cs) => [...new Set(cs.map(placedBy).filter(Boolean))].sort(placedOrder);
+  const placedFile = (path) => placedOf(touching(path).filter((c) => touches(c, path, ['added', 'renamed', 'copied'])))[0] || null;
+  // whether the read holds every commit's changed paths (J1's form, `files`); a page's read holds only each record file's
+  // adding commit (`adds`) and, for a spec, its history (`changes`)
+  let fileLists = null;
+  const holdsFileLists = () => (fileLists == null ? (fileLists = all().some((c) => Array.isArray(c.files))) : fileLists);
+
   return {
     get,
     all,
     mainLine,
+    /** A commit's main-line commit (S-020:510): itself on the first-parent line, else the merge that placed it; null where none is held. */
+    placedBy,
+    /**
+     * The main-line commit holding a file (S-020:510): the first placing commit of a commit that adds or renames it to
+     * the path, or null where none is held.
+     */
+    placedFile,
+    /**
+     * The main-line commits that changed a file, in the line's order (each the placing commit of a commit touching it),
+     * or null where the read cannot tell them: a page's read of a file whose history it does not hold.
+     */
+    placedChanges(path) {
+      if (!holdsFileLists() && !touching(path).some((c) => list(c.changes).includes(path))) return null;
+      return placedOf(touching(path));
+    },
     /** The commit that added a file (the earliest that adds or renames it to the path). */
     addedBy(path) {
       const cs = touching(path).filter((c) => touches(c, path, ['added', 'renamed', 'copied'])).sort(byTime);
@@ -223,8 +292,8 @@ export function commitIndex(p) {
      */
     mainLineIndex(path) {
       if (!mainLine.length) return null;
-      const i = mainLine.findIndex((c) => touches(c, path, ['added', 'renamed', 'copied']));
-      return i;
+      const c = placedFile(path);
+      return c ? lineAt.get(c.sha) : -1;
     },
   };
 }

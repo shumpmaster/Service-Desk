@@ -6,6 +6,7 @@
 class FakeText {
   constructor(text) { this.nodeType = 3; this.data = String(text); this.parentNode = null; }
   get textContent() { return this.data; }
+  set textContent(v) { this.data = String(v); }
 }
 
 function splitSelector(sel) {
@@ -82,9 +83,41 @@ export class FakeElement {
   getAttribute(k) { return this.attributes.has(k) ? this.attributes.get(k) : null; }
   hasAttribute(k) { return this.attributes.has(k); }
   removeAttribute(k) { this.attributes.delete(k); }
+  getAttributeNames() { return [...this.attributes.keys()]; }
+  /** A form field's value: its text until set (as a textarea's is), then what was set. */
+  get value() { return this._value != null ? this._value : this.textContent; }
+  set value(v) { this._value = String(v); }
+  insertBefore(node, ref) {
+    if (node.parentNode) node.parentNode.childNodes.splice(node.parentNode.childNodes.indexOf(node), 1);
+    const i = ref ? this.childNodes.indexOf(ref) : -1;
+    this.childNodes.splice(i < 0 ? this.childNodes.length : i, 0, node);
+    node.parentNode = this;
+    return node;
+  }
+  removeChild(node) {
+    const i = this.childNodes.indexOf(node);
+    if (i >= 0) this.childNodes.splice(i, 1);
+    node.parentNode = null;
+    return node;
+  }
   get open() { return this.hasAttribute('open'); }
   set open(v) { if (v) this.setAttribute('open', ''); else this.removeAttribute('open'); }
   get id() { return this.getAttribute('id') || ''; }
+  get hidden() { return this.hasAttribute('hidden'); }
+  set hidden(v) { if (v) this.setAttribute('hidden', ''); else this.removeAttribute('hidden'); }
+  get previousElementSibling() { const s = this.parentNode ? this.parentNode.children : []; return s[s.indexOf(this) - 1] || null; }
+  get nextElementSibling() { const s = this.parentNode ? this.parentNode.children : []; const i = s.indexOf(this); return i >= 0 ? s[i + 1] || null : null; }
+  /** Puts `node` just before (`at` 0) or after (`at` 1) this element, among its parent's children. */
+  place(node, at) {
+    const p = this.parentNode;
+    if (!p) return;
+    if (node.parentNode) node.parentNode.childNodes.splice(node.parentNode.childNodes.indexOf(node), 1);
+    p.childNodes.splice(p.childNodes.indexOf(this) + at, 0, node);
+    node.parentNode = p;
+  }
+  before(node) { this.place(node, 0); }
+  after(node) { this.place(node, 1); }
+  focus() { this.ownerDocument.activeElement = this; }
   append(...nodes) {
     for (const n of nodes) {
       const node = typeof n === 'string' ? new FakeText(n) : n;

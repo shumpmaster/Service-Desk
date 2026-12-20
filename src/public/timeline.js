@@ -418,8 +418,6 @@ export function pageOf(pl, world, home, view, opener = null) {
     unfinished: hp.state === 'checking', cantShow: hp.state === 'error', keptAt: hp.keptAt || (pg.failing ? pg.listAt : undefined),
     waiting: home.rows.filter((e) => e.project === pl.project), status: home.status,
     projects: home.projects.map((p) => ({ project: p.project, name: p.name, count: p.waiting.length })),
-    // piece 14 (AC52): the phase its status file places it in, for the summary line and About
-    phase: hp.phase || null,
     view, event: pl.event, sheet: pl.sheet });
 }
 
@@ -527,18 +525,29 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   try {
     // Try again on a project the desk can't read (AC16): the page opens again, so every project is read now.
     if (typeof document !== 'undefined' && document.addEventListener) {
-      // piece 14 (AC21, AheadSheets): Ahead's sheets, drawn hidden in Ahead, open from their buttons and close by their
-      // close mark, the scrim or Escape, focus going back to the button; Change the order moves its rows here, and Record
-      // the order and File the question say they can't be recorded yet; the order is kept on this phone only, in this
-      // opening (pageView's `order`), and Ahead is drawn in it once the sheet closes ("Changed · not recorded")
+      // piece 14 (AC21, AheadSheets): Ahead's sheets open from their buttons and close by their close mark, the scrim or
+      // Escape, focus going back to the button; Change the order moves its rows, and Record the order and File the
+      // question say they can't be recorded yet. What the owner does in them is the page's view state (pageView's
+      // `ahead`: the sheet open, the rows as moved, the words typed, what was said), which the model draws, so a redraw
+      // (sandbox.js's morph, or a redraw here) keeps it (Design B3). The order recorded is kept on this phone only, in
+      // the device's own storage (pageView's `order`; tl-ahead.js keepOrder), and Ahead is drawn in it once the sheet closes.
       let ahFrom = null;
       let ahRedraw = false;
       // the orders kept on this device from earlier openings (AC21: kept on the phone only, never sent or committed)
       for (const [repo, ids] of Object.entries(keptOrders(store))) pageView(repo).order = ids;
+      const ahView = () => {
+        const repo = projectShown();
+        if (!repo) return null;
+        const v = pageView(repo);
+        if (!v.ahead) v.ahead = { open: null, ids: null, text: {}, said: {} };
+        return v.ahead;
+      };
       // the words said are the sheet's own (tl-ahead.js askSheets: `data-ahcant`, and the order's `data-ahkept`)
       const ahSaid = (sh, kept) => {
         const p = sh && sh.querySelector('[data-ahsaid]');
         if (p) p.textContent = [p.getAttribute('data-ahcant'), kept ? p.getAttribute('data-ahkept') : null].filter(Boolean).join(' ');
+        const u = ahView();
+        if (u && sh) u.said[sh.getAttribute('data-ahsheet')] = kept ? 'kept' : 'cant';
       };
       const ahClose = () => {
         const open = [...document.querySelectorAll('[data-ahsheet]')].find((x) => !x.hasAttribute('hidden'));
@@ -546,6 +555,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         open.setAttribute('hidden', '');
         const scrim = document.querySelector('.tl-ah-scrim');
         if (scrim) scrim.setAttribute('hidden', '');
+        const u = ahView();
+        if (u) Object.assign(u, { open: null, ids: null, said: {} });
         if (ahRedraw) { ahRedraw = false; redrawHere('ahead'); } else if (ahFrom && ahFrom.focus) ahFrom.focus();
         ahFrom = null;
         return true;
@@ -555,10 +566,13 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         if (!t) return false;
         const op = t.closest('[data-ahopen]');
         if (op) {
-          const sh = document.querySelector(`[data-ahsheet="${op.getAttribute('data-ahopen')}"]`);
+          const key = op.getAttribute('data-ahopen');
+          const sh = document.querySelector(`[data-ahsheet="${key}"]`);
           const scrim = document.querySelector('.tl-ah-scrim');
           if (!sh) return true;
           ahFrom = op;
+          const u = ahView();
+          if (u) Object.assign(u, { open: key, ids: null, said: {} });
           sh.removeAttribute('hidden');
           if (scrim) scrim.removeAttribute('hidden');
           const x = sh.querySelector('[data-ahclose]');
@@ -571,6 +585,9 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
           const li = mv.closest('li');
           const to = li && (mv.getAttribute('data-ahmove') === 'up' ? li.previousElementSibling : li.nextElementSibling);
           if (to) { if (mv.getAttribute('data-ahmove') === 'up') to.before(li); else to.after(li); mv.focus(); }
+          const u = ahView();
+          const ol = li && li.parentNode;
+          if (u && ol && ol.querySelectorAll) u.ids = [...ol.querySelectorAll('[data-ahid]')].map((x) => x.getAttribute('data-ahid'));
           return true;
         }
         const rec = t.closest('[data-ahrecord]');
@@ -579,6 +596,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
           const repo = rec.getAttribute('data-ahrecord');
           pageView(repo).order = [...sh.querySelectorAll('[data-ahid]')].map((li) => li.getAttribute('data-ahid'));
           keepOrder(store, repo, pageView(repo).order);
+          const u = ahView();
+          if (u) u.ids = null;
           ahRedraw = true;
           ahSaid(sh, true);
           return true;
@@ -587,6 +606,12 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         if (fl) { ahSaid(fl.closest('[data-ahsheet]'), false); return true; }
         return false;
       };
+      // the words typed in Ask, kept as the owner types them
+      document.addEventListener('input', (e) => {
+        const ta = e.target && e.target.closest ? e.target.closest('[data-ahtext]') : null;
+        const u = ta ? ahView() : null;
+        if (u) u.text[ta.getAttribute('data-ahtext')] = String(ta.value || '');
+      });
       document.addEventListener('click', (e) => { aheadTap(e); });
       document.addEventListener('click', (e) => {
         const o = e.target && e.target.closest ? ['a[data-words-entry]', 'a.tl-qbtn', 'a[data-from]'].map((q) => e.target.closest(q)).find(Boolean) : null;

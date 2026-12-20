@@ -49,6 +49,8 @@ const ICONS = {
   session: 'M128,20A108,108,0,1,0,236,128,108.12,108.12,0,0,0,128,20Zm0,192a84,84,0,1,1,84-84A84.09,84.09,0,0,1,128,212Zm40-84a12,12,0,0,1-12,12H128a12,12,0,0,1-12-12V80a12,12,0,0,1,24,0v36h16A12,12,0,0,1,168,128Z',
 };
 const icon = (name, cls = 'i') => n('svg', { class: cls, 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 256 256', fill: 'currentColor' }, n('path', { d: ICONS[name] }));
+/** The close icon every sheet's close mark draws (piece 14's own sheets draw it too). */
+export const closeIcon = () => icon('close');
 // The kinds' own marks, as v56 draws them on a sheet's top line (timeline-v56-craft.html:3636-3648: 16 by 16, stroked).
 const K16 = {
   commit: [['circle', { cx: 8, cy: 8, r: 2.8 }], ['path', { d: 'M1 8h4.2M10.8 8H15' }]],

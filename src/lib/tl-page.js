@@ -370,8 +370,10 @@ export function pageModel(input) {
     version: typeof input.version === 'string' ? input.version : null, pointer: typeof input.event === 'string' ? input.event : null,
     pullChecks: typeof input.pullChecks === 'function' ? input.pullChecks : null,
     opener: input.opener && typeof input.opener === 'object' ? input.opener : null,
-    plan: lp.plan, statusPhase: input.phase && typeof input.phase.current === 'string' ? input.phase.current : null,
-    order: Array.isArray(view.order) ? view.order : null,
+    plan: lp.plan, order: Array.isArray(view.order) ? view.order : null,
+    // Ahead's sheets as the owner left them in this opening (piece 14, Design B3): drawn open by the model, so a redraw
+    // keeps them, their typed words and their moves not yet recorded
+    aheadUi: view.ahead && typeof view.ahead === 'object' ? view.ahead : null,
     hasPlan: plans.size > 0, shown: visible.filter((x) => x.row.time != null && x.row.time >= win.from).length };
 }
 
@@ -840,4 +842,6 @@ export function pageWaiting(m) {
 // ProjectSummary's line on the page (AC52): drawn once the project is read, as the line the map card will carry; while it
 // is being read or can't be read, ProjectStates' block above the list says the same words once (S-025 AC6), so the line
 // is not drawn twice
-const summaryShown = (m) => m.parts.main && m.state === 'ok';
+// the summary line on the page: once the desk's own read and the list are read (said "Checking" once, by ProjectStates,
+// before then; AC16's block says the can't-read states)
+const summaryShown = (m) => ['waiting', 'quiet'].includes(summaryLine(m).state);

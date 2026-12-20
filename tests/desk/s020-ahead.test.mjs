@@ -4,7 +4,7 @@
 // milestone's sheet close by Escape).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { summaryLine, planOf, notYetOf, aheadModel, aheadNode, aboutSheet, milestoneSheet, AHEAD_WORDS, NR } from '../../src/lib/tl-ahead.js';
+import { summaryLine, summaryNode, planOf, notYetOf, aheadModel, aheadNode, aboutSheet, milestoneSheet, AHEAD_WORDS, NR } from '../../src/lib/tl-ahead.js';
 import { pageModel, pageNode, pagePlaces, overlayOf } from '../../src/lib/tl-page.js';
 import { textOf, toHtml, controlsOf } from '../../src/lib/tl-shell.js';
 import { addressOf, place } from '../../src/lib/tl-address.js';
@@ -42,19 +42,45 @@ function model(extra = {}) {
 }
 
 // ---------- the summary line (ProjectSummary; AC52, AC14, AC16) ----------
-test('AC52: the summary line is the status file\'s phase and what waits, or the being-read and can\'t-read states', () => {
+test('AC52: the summary line is the phase the page\'s pill draws and what waits, or the being-read and can\'t-read states', () => {
   const base = { name: 'Service-Desk', now: NOW, tz: 'America/Chicago' };
-  assert.equal(summaryLine({ ...base, state: 'ok', statusPhase: 'Design', waiting: [{}] }).long, 'Design · 1 thing waits on you');
-  assert.equal(summaryLine({ ...base, state: 'ok', statusPhase: 'Design', waiting: [{}, {}] }).long, 'Design · 2 things wait on you');
-  assert.equal(summaryLine({ ...base, state: 'ok', statusPhase: null, waiting: [] }).long, 'Nothing waits on you');
-  assert.equal(summaryLine({ ...base, state: 'ok', statusPhase: 'Build', waiting: [] }).long, 'Build · nothing waits on you');
-  assert.equal(summaryLine({ ...base, state: 'checking' }).long, 'Checking Service-Desk…');
+  const at = (current) => ({ current });
+  assert.equal(summaryLine({ ...base, state: 'ok', phase: at('Design'), waiting: [{}] }).long, 'Design · 1 thing waits on you');
+  assert.equal(summaryLine({ ...base, state: 'ok', phase: at('Design'), waiting: [{}, {}] }).long, 'Design · 2 things wait on you');
+  assert.equal(summaryLine({ ...base, state: 'ok', phase: null, waiting: [] }).long, 'Nothing waits on you');
+  assert.equal(summaryLine({ ...base, state: 'ok', phase: at('Build'), waiting: [] }).long, 'Build · nothing waits on you');
+  // the state set (S-025 AC6): "Checking" while the desk's own read or the list is unread
+  assert.equal(summaryLine({ ...base, state: 'checking' }).long, 'Checking Service-Desk…', 'the map card: the desk\'s own read unfinished');
+  assert.equal(summaryLine({ ...base, state: 'checking', parts: { events: false }, line: true, phase: at('Build') }).long, 'Checking Service-Desk…', 'the list unread');
+  assert.equal(summaryLine({ ...base, state: 'checking', parts: { events: true }, line: false, unfinished: true, phase: at('Build') }).long, 'Checking Service-Desk…', 'the desk\'s own read unfinished');
+  assert.equal(summaryLine({ ...base, state: 'checking', parts: { events: true }, line: false, phase: at('Build'), waiting: [] }).long, 'Build · nothing waits on you',
+    'the list and the desk\'s read done, only At work now\'s runs unread: the phase and what waits');
   const cant = summaryLine({ ...base, state: 'cant', read: { ok: '2026-12-19T14:00:00Z', failed: NOW }, keptAt: '2026-12-19T13:00:00Z' });
   assert.equal(cant.long, 'Can’t read since 7:00 am · tap for what to do', 'the time the list was last read whole (L-0093)');
   assert.equal(cant.short, 'Can’t read since 7:00 am');
   assert.equal(cant.dot, 'bad');
   // never "not recorded" and never a made-up phase
-  assert.equal(summaryLine({ ...base, state: 'ok', statusPhase: 'Planning', waiting: [] }).long, 'Nothing waits on you');
+  assert.equal(summaryLine({ ...base, state: 'ok', phase: at('Planning'), waiting: [] }).long, 'Nothing waits on you');
+  // a status file's phase is not the pill's: it is not used (Design B2)
+  assert.equal(summaryLine({ ...base, state: 'ok', statusPhase: 'Discovery', phase: at('Build'), waiting: [] }).long, 'Build · nothing waits on you');
+});
+
+test('Design B1: below 380 points the summary line takes its short form, never empty: the long form gives way only where a short one is drawn', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
+  const narrow = [...css.matchAll(/@media \(max-width: 379px\) \{([^\n]*)\}/g)].map((x) => x[1]).join(' ');
+  assert.ok(/\.tl-sum\.two \.l\.long \{ display: none; \}/.test(narrow), 'the long form is hidden only in a two-form row');
+  assert.ok(!/\.tl-sum \.l\.long \{ display: none/.test(narrow), 'never in a one-form row');
+  const base = { name: 'Service-Desk', project: REPO, now: NOW, tz: 'America/Chicago' };
+  for (const m of [{ ...base, state: 'checking' }, { ...base, state: 'ok', phase: { current: 'Build' }, waiting: [] }, { ...base, state: 'error' },
+    { ...base, state: 'cant', read: { ok: NOW, failed: NOW } }]) {
+    const h = toHtml(summaryNode(m));
+    const two = /class="tl-sum [a-z]+ two"/.test(h);
+    const spans = (h.match(/class="l (long|short)"/g) || []).length;
+    assert.equal(spans, two ? 2 : 1, h);
+    if (two) assert.ok(/class="l short">[^<]+</.test(h), 'its short form has words');
+    else assert.ok(/class="l long">[^<]+</.test(h), 'its one form has words');
+  }
 });
 
 test('AC52: the page draws the summary line once read, opening About; not while being read or unreadable (said once above the list)', () => {
@@ -290,4 +316,104 @@ test('AC21 (DOM): the changed order is kept in the device\'s own storage across 
   assert.equal(keepOrder(null, REPO, ['M1']), false);
   assert.equal(keepOrder(createStore(backing), REPO, ['M1; drop']), false, 'only milestone ids are kept');
   assert.deepEqual(keptOrders({ getJSON: () => { throw new Error('locked'); } }), {});
+});
+
+// ---------- round 2 (docs/briefs/P-005-S-020-builder-ahead-3.md) ----------
+/** sandbox.js's own morph (AC56's patch in place: morphNode, morphChildren and the `on` they use), taken from its source as written. */
+async function realMorph() {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../../src/public/sandbox.js', import.meta.url), 'utf8');
+  const onAt = src.indexOf('function on(el, type, fn) {');
+  const onSrc = src.slice(onAt, src.indexOf('\n}\n', onAt) + 3);
+  const from = src.indexOf('const tagOf = (n) =>');
+  const to = src.indexOf('/** Every element under `root`');
+  assert.ok(onAt > 0 && from > 0 && to > from, 'the morph is where sandbox.js keeps it');
+  // eslint-disable-next-line no-new-func
+  return new Function(`${onSrc}\n${src.slice(from, to)}\nreturn morphChildren;`)();
+}
+
+test('Design B3 (DOM, through sandbox.js\'s morph): a redraw keeps an open Ahead sheet, its rows moved and not recorded, its typed words and what it said; closed, it stays closed', async () => {
+  const morphChildren = await realMorph();
+  const at = addressOf(place('project', { project: REPO }));
+  const dom = installDom(at);
+  try {
+    const { createTimeline } = await import(`../../src/public/timeline.js?morph=${Date.now()}`);
+    const tl = createTimeline(null, { fresh: true });
+    const view = dom.document.createElement('main');
+    dom.document.body.append(view);
+    view.append(tl.view(dom.location.hash, world()).node);
+    // a redraw as the desk makes it each minute: a fresh drawing patched onto the screen (sandbox.js show)
+    const redraw = () => { const fresh = dom.document.createElement('main'); fresh.append(tl.view(dom.location.hash, world()).node); morphChildren(view, fresh); };
+    const q = (s) => dom.document.querySelector(s);
+    const ids = () => [...q('[data-ahsheet="order"]').querySelectorAll('[data-ahid]')].map((x) => x.getAttribute('data-ahid'));
+    q('[data-ahopen="order"]').click();
+    q('[data-ahsheet="order"] [data-ahid="M2"] [data-ahmove="down"]').click();
+    assert.deepEqual(ids(), ['M3', 'M2']);
+    redraw();
+    redraw();
+    assert.equal(q('[data-ahsheet="order"]').hidden, false, 'the order sheet stays open');
+    assert.equal(q('.tl-ah-scrim').hidden, false, 'over its scrim');
+    assert.deepEqual(ids(), ['M3', 'M2'], 'its moves not yet recorded are kept');
+    assert.equal(q('[data-k="tl-ah-changed"]'), null, 'and Ahead is not changed until recorded');
+    q('[data-ahsheet="order"] [data-ahclose]').click();
+    redraw();
+    assert.ok(q('[data-ahsheet="order"]').hidden && q('.tl-ah-scrim').hidden, 'closed, a redraw leaves it closed');
+    assert.deepEqual(ids(), ['M2', 'M3'], 'its moves, never recorded, are gone');
+    // the ask: words typed and what it said
+    q('[data-ahopen="ask"]').click();
+    const ta = q('[data-ahsheet="ask"] textarea');
+    ta.value = 'A box to jot in';
+    dom.document.dispatch('input', { target: ta });
+    q('[data-ahfile="ask"]').click();
+    redraw();
+    assert.equal(q('[data-ahsheet="ask"]').hidden, false, 'the ask stays open');
+    assert.equal(q('[data-ahsheet="ask"] textarea').value, 'A box to jot in', 'with the words typed');
+    assert.ok(q('[data-ahsheet="ask"] [data-ahsaid]').textContent.startsWith('This can’t be recorded yet'), 'and what it said');
+    dom.document.dispatch('keydown', { key: 'Escape' });
+    redraw();
+    assert.ok(q('[data-ahsheet="ask"]').hidden, 'Escape closes it, and a redraw leaves it closed');
+  } finally {
+    dom.restore();
+  }
+});
+
+test('Design B2: the summary line, About and Ahead take the phase the page\'s pill draws, never home\'s status-file reading', async () => {
+  const at = addressOf(place('project', { project: REPO }));
+  const dom = installDom(at);
+  try {
+    const { createTimeline } = await import(`../../src/public/timeline.js?phase=${Date.now()}`);
+    const tl = createTimeline(null, { fresh: true });
+    const w = world();
+    w.home.projects[0].phase = { item: 'P-009', current: 'Discovery' };
+    dom.document.body.append(tl.view(dom.location.hash, w).node);
+    const q = (s) => dom.document.querySelector(s);
+    assert.equal(q('[data-k="tl-summary"] .l.long').textContent, 'Design · nothing waits on you', 'the line: the pill\'s phase');
+    assert.ok(q('[data-ahph="rest"]').textContent.startsWith('Design, the rest'), 'Ahead: the rest of the pill\'s phase');
+    assert.ok(q('[data-ahgate="Build gate"]').textContent.includes('Your next gate'), 'and its next gate');
+  } finally {
+    dom.restore();
+  }
+  const m = model({ phase: { item: 'P-009', current: 'Discovery' }, sheet: { kind: 'about', id: REPO } });
+  assert.equal(m.phase.current, 'Design', 'the pill');
+  const about = textOf(overlayOf(m).node);
+  assert.ok(about.includes('Design · Now') && about.includes('Discovery · Passed its gate'), 'About: its phases as the pill places it');
+  assert.equal(summaryLine(m).long, 'Design · nothing waits on you');
+});
+
+test('Reviewer B1 (S-025 AC6): About says "Checking <project>…" once while the list is unread, counted with the sheet open', () => {
+  const m = model({ unreadParts: { plan: true }, sheet: { kind: 'about', id: REPO } });
+  assert.equal(m.parts.events, false);
+  const sheet = overlayOf(m);
+  assert.equal((textOf(sheet.node).match(/Checking Service-Desk…/g) || []).length, 1, 'once on About\'s screen');
+  assert.equal(sheet.places['what waits on you'], 'Checking Service-Desk…');
+  // the desk's own read unfinished, the list read: still once
+  const m2 = model({ unfinished: true, sheet: { kind: 'about', id: REPO } });
+  assert.equal((textOf(overlayOf(m2).node).match(/Checking Service-Desk…/g) || []).length, 1);
+});
+
+test('Reviewer N2: while the desk can\'t read the project, Ahead\'s states say they are as last read', () => {
+  const m = model({ read: { ok: '2026-12-19T14:00:00Z', failed: NOW, failing: true } });
+  assert.equal(m.state, 'cant');
+  const t = textOf(aheadNode(m).node);
+  assert.ok(t.includes('Planned · as last read'), t.slice(0, 400));
 });

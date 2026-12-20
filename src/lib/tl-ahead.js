@@ -28,7 +28,7 @@
 import { addressOf, place } from './tl-address.js';
 import { clockWords, HOME_WORDS } from './tl-home.js';
 import { STANDARD_MILESTONES } from './timeline.js';
-import { readerAddress, sheetFrame, kindIcon } from './tl-sheets.js';
+import { readerAddress, sheetFrame, kindIcon, closeIcon } from './tl-sheets.js';
 
 export const NR = 'not recorded';
 export const PHASES = ['Discovery', 'Design', 'Build', 'Launch'];
@@ -56,7 +56,8 @@ export const AHEAD_WORDS = {
   changed: 'Changed · not recorded',
   recordOrder: 'Record the order',
   fileQuestion: 'File the question',
-  cantRecord: 'This can’t be recorded yet: the record it goes in (the batch 1 record for T31) has no place on GitHub yet, so the desk has nowhere to file it. Nothing is sent.',
+  cantRecord: 'This can’t be recorded yet: the record it goes in has no place on GitHub yet, so the desk has nowhere to file it. Nothing is sent.',
+  asRead: 'as last read',
   orderKept: 'Your order is kept on this phone only, in its own storage, and shows as “Changed · not recorded”.',
   estRule: 'Your Chief of Staff makes one rough estimate per milestone, when it is planned and again as work moves; it is an expectation, never a deadline (your ruling, 18 Oct).',
   about: 'About this project',
@@ -172,23 +173,36 @@ export function cantSinceOf(m) {
 }
 
 /**
- * ProjectSummary's line for a page model `m` (or the same fields from the map card): { state, dot, long, short, label }.
- * `m.statusPhase` is the phase its status file places it in (tl-home.js phaseOf), or null; `m.waiting` J4's rows here.
- * The batch 1 record for T17 (the line the pipeline writes at each change of state) has no fixed form yet (d2-README
- * D2-1), so the line is AC52's interim one.
+ * Whether the summary line, About and Ahead say "Checking <project>…": while the desk's own read of the project or its
+ * list is unread (S-025 AC6). A page model gives `parts` and `line` (tl-page.js); a caller with no list of its own (the
+ * map card) gives `state` alone, 'checking' while the desk's own read is unfinished.
+ */
+export const isChecking = (m) => m.state === 'checking' && (!m.parts || m.line === true || m.unfinished === true || m.parts.events === false);
+
+/** The phase the page's own phase pill draws (tl-page.js: `m.phase.current`, once the list is read), or null. */
+export const pagePhaseOf = (m) => (m.parts && m.parts.events === false ? null
+  : m.phase && PHASES.includes(m.phase.current) ? m.phase.current : null);
+
+/**
+ * ProjectSummary's line for a page model `m`, or the same fields from the map card: { state, dot, long, short }. Its
+ * states: "Checking <project>…" while the desk's own read or the list is unread; "Can't read since <time>" with L-0093's
+ * held time (`cantSinceOf`); "Can't show this project"; else the phase the page's pill draws (`m.phase`) and what waits
+ * on the owner there (`m.waiting`, J4's rows). The batch 1 record for T17 (the line the pipeline writes at each change
+ * of state) has no fixed form yet (d2-README D2-1), so the line is AC52's interim one. `short` is its form below 380
+ * points: never cut, never empty.
  */
 export function summaryLine(m) {
   const name = m.name;
-  if (m.state === 'checking') return { state: 'checking', dot: 'reading', long: `Checking ${name}…`, short: `Checking ${name}…` };
   if (m.state === 'cant') {
     const since = cantSinceOf(m);
     const short = since ? `Can’t read since ${since}` : 'Can’t read';
     return { state: 'cant', dot: 'bad', long: `${short} · ${AHEAD_WORDS.tapWhat}`, short };
   }
   if (m.state === 'error') return { state: 'error', dot: 'bad', long: `${HOME_WORDS.cantShow} · ${AHEAD_WORDS.tapWhat}`, short: HOME_WORDS.cantShow };
+  if (isChecking(m)) return { state: 'checking', dot: 'reading', long: `Checking ${name}…`, short: `Checking ${name}…` };
   const k = list(m.waiting).length;
   const waits = k ? `${plural(k, 'thing waits', 'things wait')} on you` : 'Nothing waits on you';
-  const phase = m.statusPhase && PHASES.includes(m.statusPhase) ? m.statusPhase : null;
+  const phase = pagePhaseOf(m);
   const long = phase ? `${phase} · ${k ? waits : 'nothing waits on you'}` : waits;
   return { state: k ? 'waiting' : 'quiet', dot: k ? 'wait' : 'quiet', long, short: long };
 }
@@ -196,12 +210,17 @@ export function summaryLine(m) {
 /** The address of About this project (J13: `/s/about/<project>`). */
 export const aboutHref = (project) => pageHref(project, { sheet: { kind: 'about', id: project } });
 
-/** ProjectSummary's row: the dot, the line (its short form below 380 points, never cut), a chevron; it opens About. */
+/**
+ * ProjectSummary's row: the dot, the line, a chevron; it opens About. Where the short form differs it is drawn too and
+ * the row is marked `two`: only then does the long form give way below 380 points (timeline.css), so the line is never
+ * empty (Design B1).
+ */
 export function summaryNode(m) {
   const s = summaryLine(m);
-  return n('a', { class: `tl-sum ${s.dot}`, href: aboutHref(m.project), 'data-k': 'tl-summary', 'aria-label': `${AHEAD_WORDS.about}: ${s.long}. Open the summary` },
+  const two = s.short !== s.long;
+  return n('a', { class: `tl-sum ${s.dot}${two ? ' two' : ''}`, href: aboutHref(m.project), 'data-k': 'tl-summary', 'aria-label': `${AHEAD_WORDS.about}: ${s.long}. Open the summary` },
     n('i', { class: 'd', 'aria-hidden': 'true' }),
-    n('span', { class: 'l long' }, s.long), s.short !== s.long ? n('span', { class: 'l short' }, s.short) : null, chev());
+    n('span', { class: 'l long' }, s.long), two ? n('span', { class: 'l short' }, s.short) : null, chev());
 }
 
 // ---------- the Gauge ----------
@@ -218,21 +237,22 @@ export function gaugeOf() {
 function waitsWords(m) {
   if (m.state === 'cant') return HOME_WORDS.unknown;
   if (m.state === 'error') return HOME_WORDS.unknownShow;
-  if (m.state === 'checking') return `Checking ${m.name}…`;
+  if (isChecking(m)) return `Checking ${m.name}…`;
   const k = list(m.waiting).length;
   return k ? `${plural(k, 'thing waits', 'things wait')} on you` : AHEAD_WORDS.nothing;
 }
 
-/** The phase About and Ahead treat as current: the status file's, else the page's (the list's or its plan's first). */
-export const currentPhaseOf = (m) => (m.statusPhase && PHASES.includes(m.statusPhase) ? m.statusPhase
-  : m.phase && PHASES.includes(m.phase.current) ? m.phase.current : null);
+/** The phase About and Ahead treat as current: the one the page's own phase pill draws (Design B2). */
+export const currentPhaseOf = pagePhaseOf;
 
 /** About this project (ProjectSummary's sheet, v51): { node, places }. */
 export function aboutSheet(m) {
   const closeHref = pageHref(m.project);
   const cur = currentPhaseOf(m);
   const reading = m.parts && m.parts.events === false;
-  const phases = reading ? n('p', { class: 'by' }, `Checking ${m.name}…`)
+  // "Checking <project>…" once on About's screen (S-025 AC6, Reviewer B1): said by What waits on you; its phases are
+  // not drawn until the list is read
+  const phases = reading ? (m.state === 'cant' || m.state === 'error' ? n('p', { class: 'by' }, HOME_WORDS.unknown) : null)
     : !cur ? n('p', { class: 'by' }, `${HOME_WORDS.noPhases}. When a plan is on record, its phases and gates show here.`)
       : n('ul', { class: 'tl-ab-ph', 'data-k': 'tl-about-phases' }, PHASES.map((p, i) => {
         const at = PHASES.indexOf(cur);
@@ -253,7 +273,7 @@ export function aboutSheet(m) {
     // its decoded card (AC57): each part from the batch 1 record for T21, "not recorded" until it exists; no outlook mark
     n('div', { class: 'tl-dc', 'data-k': 'tl-decoded' },
       line('The idea', NR), line('Established', NR), line('Not yet', NR), line('Next', NR), line('Heading', NR)),
-    n('h3', {}, AHEAD_WORDS.phases), phases,
+    phases ? [n('h3', {}, AHEAD_WORDS.phases), phases] : null,
     n('h3', {}, AHEAD_WORDS.waits),
     n('p', { class: 'ln', 'data-k': 'tl-about-waits' }, waits),
     !cant && k ? n('ul', { class: 'tl-recs' }, list(m.waiting).map((e) => n('li', {},
@@ -289,7 +309,9 @@ export function aheadModel(m) {
   const own = Array.isArray(m.order) ? m.order.filter((id) => plan.milestones.some((x) => x.id === id)) : null;
   const ordered = own && own.length ? [...own.map((id) => plan.milestones.find((x) => x.id === id)), ...plan.milestones.filter((x) => !own.includes(x.id))] : plan.milestones;
   const waitsOn = (id) => list(m.waiting).some((e) => e.holds_up && typeof e.holds_up === 'object' && list(e.holds_up.milestones).includes(id));
-  const row = (x) => ({ ...x, begun: begun.has(x.id), state: begun.has(x.id) ? `${AHEAD_WORDS.inProgress}${waitsOn(x.id) ? ` · ${AHEAD_WORDS.waitsOnYou}` : ''}` : AHEAD_WORDS.planned });
+  // while the desk can't read the project, each state is as it was last read (Reviewer N2)
+  const asRead = m.state === 'cant' ? ` · ${AHEAD_WORDS.asRead}` : '';
+  const row = (x) => ({ ...x, begun: begun.has(x.id), state: `${begun.has(x.id) ? `${AHEAD_WORDS.inProgress}${waitsOn(x.id) ? ` · ${AHEAD_WORDS.waitsOnYou}` : ''}` : AHEAD_WORDS.planned}${asRead}` });
   // the current milestone: the begun one of the current phase whose fold holds the newest event, else the last begun
   const inCur = [...begun].filter(([, b]) => b.phase === cur);
   const curId = (inCur.find(([, b]) => b.auto) || inCur[inCur.length - 1] || [null])[0];
@@ -365,31 +387,45 @@ function notYetNode(a) {
       : n('p', { class: 'tl-ah-p' }, NR));
 }
 
-/** The order sheet, the ask sheet and the plan's ask (AheadSheets), drawn hidden in Ahead and opened by their buttons. */
+/**
+ * The order sheet, the ask sheet and the plan's ask (AheadSheets), opened by their buttons. What the owner did in them
+ * in this opening is the page's view state (`m.aheadUi`: { open, ids, text, said }), so each is drawn as it was left:
+ * open or closed, its rows in the order moved to and not yet recorded, its typed words, and what it said (Design B3).
+ */
 function askSheets(m, a) {
-  // the milestones to come, in the order Ahead's model holds (the plan's, or the one kept on this phone): a phase's own
-  // milestones are drawn in Ahead under their phase, so a move across phases shows here and in the order of each phase
-  const rank = new Map(list(a.ordered).map((id, i) => [id, i]));
+  const ui = m.aheadUi && typeof m.aheadUi === 'object' ? m.aheadUi : {};
+  const said = ui.said && typeof ui.said === 'object' ? ui.said : {};
+  const text = ui.text && typeof ui.text === 'object' ? ui.text : {};
+  // the milestones to come, in the order being moved (`ui.ids`), else the one Ahead's model holds (the plan's, or the
+  // one kept on this phone): a phase's own milestones stay under their phase in Ahead (v56), so a move across phases
+  // shows here and in the order within each phase
+  const rank = new Map(list(Array.isArray(ui.ids) ? ui.ids : a.ordered).map((id, i) => [id, i]));
+  const cur = a.rest && a.rest.current ? a.rest.current : null;
   const mine = (a.hasPlan ? [...(a.rest ? a.rest.milestones : []), ...a.later.flatMap((b) => list(b.milestones)), ...list(a.loose)] : [])
     .map((x, i) => [x, rank.has(x.id) ? rank.get(x.id) : 1e6 + i]).sort((p, q) => p[1] - q[1]).map(([x]) => x);
-  const frame = (key, title, body) => n('section', { class: 'tl-sheet tl-ks tl-ah-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, 'data-ahsheet': key, hidden: true },
+  const keys = a.hasPlan ? ['order', 'ask'] : ['plan'];
+  const open = keys.includes(ui.open) ? ui.open : null;
+  const saidWords = (key) => [said[key] ? AHEAD_WORDS.cantRecord : null, said[key] === 'kept' ? AHEAD_WORDS.orderKept : null].filter(Boolean).join(' ');
+  const frame = (key, title, body) => n('section', { class: 'tl-sheet tl-ks tl-ah-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, 'data-ahsheet': key, 'data-k': `tl-ah-sheet-${key}`, hidden: open !== key },
     n('i', { class: 'grab', 'aria-hidden': 'true' }),
-    n('button', { type: 'button', class: 'tl-sheet-x', 'aria-label': 'Close', 'data-ahclose': key }, '×'),
+    n('button', { type: 'button', class: 'tl-sheet-x', 'aria-label': 'Close', 'data-ahclose': key }, closeIcon()),
     n('p', { class: 'kd' }, `${AHEAD_WORDS.ahead} · ${m.name}`), n('h2', {}, title), body,
-    n('p', { class: 'by tl-ah-said', 'aria-live': 'polite', 'data-ahsaid': key, 'data-ahcant': AHEAD_WORDS.cantRecord, 'data-ahkept': key === 'order' ? AHEAD_WORDS.orderKept : null }));
-  const out = [n('button', { type: 'button', class: 'tl-ah-scrim', 'aria-label': 'Close the sheet', tabindex: '-1', 'data-ahclose': '*', hidden: true })];
+    n('p', { class: 'by tl-ah-said', 'aria-live': 'polite', 'data-ahsaid': key, 'data-ahcant': AHEAD_WORDS.cantRecord, 'data-ahkept': key === 'order' ? AHEAD_WORDS.orderKept : null }, saidWords(key)));
+  const out = [n('button', { type: 'button', class: 'tl-ah-scrim', 'aria-label': 'Close the sheet', tabindex: '-1', 'data-ahclose': '*', 'data-k': 'tl-ah-scrim', hidden: !open })];
   if (a.hasPlan) {
     out.push(frame('order', AHEAD_WORDS.order, [
-      n('p', { class: 'by' }, mine.length ? 'The milestones to come, in the order you want them. The one in progress stays first.' : 'No milestone is left to come in this plan.'),
-      mine.length ? n('ol', { class: 'tl-ah-ord', 'data-k': 'tl-ah-order' }, mine.map((x) => n('li', { 'data-ahid': x.id },
-        n('span', { class: 't' }, n('b', {}, x.name), ' ', code(x.id), n('span', { class: 'w' }, `${AHEAD_WORDS.needs}: ${NR}`)),
+      n('p', { class: 'by' }, !mine.length ? 'No milestone is left to come in this plan.'
+        : cur ? `The milestones to come, in the order you want them. ${cur.name} is in progress and stays first.` : 'The milestones to come, in the order you want them.'),
+      // numbered after the one in progress, which keeps its place first
+      mine.length ? n('ol', { class: `tl-ah-ord${cur ? ' after' : ''}`, 'data-k': 'tl-ah-order' }, mine.map((x) => n('li', { 'data-ahid': x.id },
+        n('span', { class: 't' }, n('b', {}, x.name), n('span', { class: 'w' }, `${AHEAD_WORDS.needs}: ${NR}`)),
         n('button', { type: 'button', class: 'tl-ah-mv', 'data-ahmove': 'up', 'aria-label': `Move ${x.name} up` }, '↑'),
         n('button', { type: 'button', class: 'tl-ah-mv', 'data-ahmove': 'down', 'aria-label': `Move ${x.name} down` }, '↓')))) : null,
       n('p', { class: 'by' }, AHEAD_WORDS.orderKept),
       mine.length ? n('button', { type: 'button', class: 'tl-npbtn main', 'data-ahrecord': m.project }, AHEAD_WORDS.recordOrder) : null]));
     out.push(frame('ask', AHEAD_WORDS.ask, [
       n('p', { class: 'by' }, 'In your words, what you want to become a milestone. It is added only with your approval.'),
-      n('textarea', { class: 'tl-ah-text', rows: '3', 'aria-label': 'What you want to become a milestone' }),
+      n('textarea', { class: 'tl-ah-text', rows: '3', 'aria-label': 'What you want to become a milestone', 'data-ahtext': 'ask' }, typeof text.ask === 'string' ? text.ask : null),
       n('button', { type: 'button', class: 'tl-npbtn main', 'data-ahfile': 'ask' }, AHEAD_WORDS.fileQuestion)]));
   } else {
     out.push(frame('plan', AHEAD_WORDS.askPlan, [
@@ -406,7 +442,7 @@ function askSheets(m, a) {
 const aheadMemo = new WeakMap();
 export function aheadNode(m) {
   const key = m.tree && typeof m.tree === 'object' ? m.tree : null;
-  const sig = JSON.stringify([m.project, m.name, m.state, m.parts && m.parts.events, m.statusPhase, m.phase && m.phase.current, m.order,
+  const sig = JSON.stringify([m.project, m.name, m.state, m.parts && m.parts.events, m.line, m.phase && m.phase.current, m.order, m.aheadUi, m.state === 'cant' ? cantSinceOf(m) : null,
     list(m.waiting).map((e) => [e.id, e.kind, e.title, e.holds_up])]);
   const hit = key ? aheadMemo.get(key) : null;
   if (hit && hit.sig === sig && hit.files === m.files) return hit.value;
@@ -427,7 +463,7 @@ function aheadBuild(m) {
   const body = [];
   if (!a.hasPlan) {
     body.push(n('section', { class: 'tl-ah-card', 'data-ah': 'noplan', 'data-k': 'tl-ah-noplan' }, n('h3', { class: 'tl-ah-k' }, AHEAD_WORDS.noPlan),
-      n('p', { class: 'tl-ah-p' }, `The desk reads a project’s plan from its own records (docs/projects/ on its main branch, section 3), and ${m.name}’s hold none it can read, so it shows none here rather than guess one.`),
+      n('p', { class: 'tl-ah-p' }, `The desk reads a project’s plan from its own records on GitHub, and ${m.name}’s hold none it can read, so it shows none here rather than guess one.`),
       n('p', { class: 'tl-ah-p dim' }, AHEAD_WORDS.noPlanDim),
       n('button', { type: 'button', class: 'tl-npbtn main', 'data-ahopen': 'plan' }, AHEAD_WORDS.askPlan)));
     body.push(notYetNode(a));
@@ -444,13 +480,14 @@ function aheadBuild(m) {
         n('div', { class: 'tl-ah-phh' }, n('h3', {}, b.phase), n('span', { class: 'when' }, b.when), n('p', {}, `What it is: ${NR}`)),
         n('div', { class: 'tl-ah-list' }, b.milestones.map((x) => msRow(m, x)), stdFold(b.phase, b.standard))));
     }
-    if (a.loose.length) body.push(n('section', { class: 'tl-ah-ph', 'data-ahph': 'other' }, n('div', { class: 'tl-ah-phh' }, n('h3', {}, 'Other milestones in the plan')), n('div', { class: 'tl-ah-list' }, a.loose.map((x) => msRow(m, x)))));
+    if (a.loose.length) body.push(n('section', { class: 'tl-ah-ph', 'data-ahph': 'other' }, n('div', { class: 'tl-ah-list' }, a.loose.map((x) => msRow(m, x)))));
     body.push(notYetNode(a));
     body.push(n('div', { class: 'tl-ah-acts', 'data-ah': 'foot' },
       n('button', { type: 'button', class: 'tl-npbtn main', 'data-ahopen': 'order' }, AHEAD_WORDS.order),
       n('button', { type: 'button', class: 'tl-npbtn', 'data-ahopen': 'ask' }, AHEAD_WORDS.ask)));
     body.push(n('p', { class: 'tl-ah-foot' }, a.changed ? n('span', { class: 'tl-ktag', 'data-k': 'tl-ah-changed' }, AHEAD_WORDS.changed) : null, a.changed ? ' ' : null,
-      `${a.changed ? 'In the order you set on this phone; the plan’s own order is' : 'In the plan’s own order:'} ${a.plan.files.join(', ')}, section 3. No rough finish is on record for these milestones. ${AHEAD_WORDS.estRule}`));
+      `${a.changed ? 'In the order you set on this phone, not the plan’s own.' : 'In the plan’s own order.'} No rough finish is on record for these milestones. ${AHEAD_WORDS.estRule}`,
+      a.plan.files.map((f) => [' ', code(f)])));
   }
   const node = n('div', { class: 'tl-ahead', 'data-row': 'ahead', 'data-k': 'tl-ahead' }, head, body, askSheets(m, a));
   return { node, places, model: a };

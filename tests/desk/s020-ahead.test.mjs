@@ -246,3 +246,48 @@ test('AC52 (DOM): About this project and a milestone\'s sheet open by their addr
     }
   }
 });
+
+test('AC21 (DOM): the changed order is kept in the device\'s own storage across reloads, never sent or committed; unreadable or malformed storage keeps the plan\'s order', async () => {
+  const { createStore } = await import('../../src/lib/store.js');
+  const { ORDER_KEY, keptOrders, keepOrder } = await import('../../src/lib/tl-ahead.js');
+  const at = addressOf(place('project', { project: REPO }));
+  const held = new Map();
+  const backing = { getItem: (k) => (held.has(k) ? held.get(k) : null), setItem: (k, v) => held.set(k, String(v)), removeItem: (k) => held.delete(k) };
+  const drawnOrder = (q) => [...q('[data-k="tl-ahead"]').querySelectorAll('[data-ahms]')].map((x) => x.getAttribute('data-ahms'));
+  // the first opening: change the order and record it
+  let dom = installDom(at);
+  try {
+    const { createTimeline } = await import(`../../src/public/timeline.js?keep1=${Date.now()}`);
+    const tl = createTimeline(createStore(backing), { fresh: true });
+    dom.document.body.append(tl.view(dom.location.hash, world()).node);
+    const q = (s) => dom.document.querySelector(s);
+    assert.equal(q('[data-k="tl-ah-changed"]'), null, 'the plan\'s own order at first');
+    q('[data-ahopen="order"]').click();
+    q('[data-ahsheet="order"] [data-ahid="M2"] [data-ahmove="down"]').click();
+    q('[data-ahrecord]').click();
+  } finally {
+    dom.restore();
+  }
+  assert.deepEqual([...held.keys()].filter((k) => k === ORDER_KEY), [ORDER_KEY], 'kept under its own key in the device\'s storage');
+  assert.deepEqual(JSON.parse(held.get(ORDER_KEY)), { [REPO]: ['M3', 'M2'] }, 'only the project and its order: no words, nothing to send');
+  // a reload: a new opening over the same storage draws Ahead in the kept order, marked as not recorded
+  dom = installDom(at);
+  try {
+    const { createTimeline } = await import(`../../src/public/timeline.js?keep2=${Date.now()}`);
+    const tl = createTimeline(createStore(backing), { fresh: true });
+    dom.document.body.append(tl.view(dom.location.hash, world()).node);
+    const q = (s) => dom.document.querySelector(s);
+    assert.equal(q('[data-k="tl-ah-changed"]').textContent, 'Changed · not recorded', 'after a reload the order is still changed');
+    const ids = [...q('[data-ahsheet="order"]').querySelectorAll('[data-ahid]')].map((x) => x.getAttribute('data-ahid'));
+    assert.deepEqual(ids, ['M3', 'M2'], 'and Change the order opens on the kept order');
+    assert.deepEqual(drawnOrder(q).filter((x) => x === 'M2' || x === 'M3').length, 2, 'both still drawn in Ahead');
+  } finally {
+    dom.restore();
+  }
+  // malformed or unreadable storage: nothing kept, the plan's order stands, and keeping never throws
+  const bad = createStore({ getItem: () => '{"x":[1,2]}', setItem: () => { throw new Error('full'); }, removeItem: () => {} });
+  assert.deepEqual(keptOrders(bad), {});
+  assert.equal(keepOrder(null, REPO, ['M1']), false);
+  assert.equal(keepOrder(createStore(backing), REPO, ['M1; drop']), false, 'only milestone ids are kept');
+  assert.deepEqual(keptOrders({ getJSON: () => { throw new Error('locked'); } }), {});
+});

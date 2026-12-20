@@ -17,6 +17,7 @@ import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting
 import { pageModel, pageNode, PAGE_SIZE } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
+import { keptOrders, keepOrder } from './lib/tl-ahead.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -532,6 +533,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       // opening (pageView's `order`), and Ahead is drawn in it once the sheet closes ("Changed · not recorded")
       let ahFrom = null;
       let ahRedraw = false;
+      // the orders kept on this device from earlier openings (AC21: kept on the phone only, never sent or committed)
+      for (const [repo, ids] of Object.entries(keptOrders(store))) pageView(repo).order = ids;
       // the words said are the sheet's own (tl-ahead.js askSheets: `data-ahcant`, and the order's `data-ahkept`)
       const ahSaid = (sh, kept) => {
         const p = sh && sh.querySelector('[data-ahsaid]');
@@ -573,7 +576,9 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         const rec = t.closest('[data-ahrecord]');
         if (rec) {
           const sh = rec.closest('[data-ahsheet]');
-          pageView(rec.getAttribute('data-ahrecord')).order = [...sh.querySelectorAll('[data-ahid]')].map((li) => li.getAttribute('data-ahid'));
+          const repo = rec.getAttribute('data-ahrecord');
+          pageView(repo).order = [...sh.querySelectorAll('[data-ahid]')].map((li) => li.getAttribute('data-ahid'));
+          keepOrder(store, repo, pageView(repo).order);
           ahRedraw = true;
           ahSaid(sh, true);
           return true;

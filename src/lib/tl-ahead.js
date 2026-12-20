@@ -57,7 +57,7 @@ export const AHEAD_WORDS = {
   recordOrder: 'Record the order',
   fileQuestion: 'File the question',
   cantRecord: 'This can’t be recorded yet: the record it goes in (the batch 1 record for T31) has no place on GitHub yet, so the desk has nowhere to file it. Nothing is sent.',
-  orderKept: 'Your order is kept on this phone only, until you close the desk, and shows as “Changed · not recorded”.',
+  orderKept: 'Your order is kept on this phone only, in its own storage, and shows as “Changed · not recorded”.',
   estRule: 'Your Chief of Staff makes one rough estimate per milestone, when it is planned and again as work moves; it is an expectation, never a deadline (your ruling, 18 Oct).',
   about: 'About this project',
   purpose: 'What it is for',
@@ -78,6 +78,26 @@ const pageHref = (project, extra = {}) => addressOf(place('project', { project, 
 const line = (k, v) => n('p', { class: 'ln' }, n('b', {}, `${k}:`), ' ', v);
 const CHEV = 'M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z';
 const chev = () => n('svg', { class: 'cv', 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 256 256', fill: 'currentColor' }, n('path', { d: CHEV }));
+
+// ---------- the order changed on this phone (AC21) ----------
+// AC21's "the order kept on the phone only as 'Changed · not recorded'": the order the owner sets with Change the order is
+// kept in the device's own storage, across reloads, as the place and the last look are (src/lib/store.js's guarded
+// storage); it is never sent or committed. One entry: { "<project>": ["M3", "M2", …] }.
+export const ORDER_KEY = 'desk-tl-order-v1';
+const isOrder = (v) => Array.isArray(v) && v.length > 0 && v.length <= 200 && v.every((x) => typeof x === 'string' && /^[A-Za-z0-9-]{1,40}$/.test(x));
+/** Every project's order kept on this device: { project: [ids] }, anything malformed left out; {} when none or unreadable. */
+export function keptOrders(store) {
+  let v = null;
+  try { v = store && typeof store.getJSON === 'function' ? store.getJSON(ORDER_KEY, null) : null; } catch { v = null; }
+  const out = {};
+  if (v && typeof v === 'object' && !Array.isArray(v)) for (const [k, ids] of Object.entries(v)) if (typeof k === 'string' && isOrder(ids)) out[k] = ids;
+  return out;
+}
+/** Keeps a project's order on this device (false when the device's storage can't be written: it lasts this opening). */
+export function keepOrder(store, project, ids) {
+  if (!store || typeof store.setJSON !== 'function' || !isOrder(ids)) return false;
+  try { return store.setJSON(ORDER_KEY, { ...keptOrders(store), [project]: [...ids] }) !== false; } catch { return false; }
+}
 
 // ---------- the plan, as its records hold it ----------
 const STD = new Map(STANDARD_MILESTONES.map(([id, phase, name]) => [id, { phase, name }]));
@@ -298,7 +318,7 @@ export function aheadModel(m) {
   // milestones the plan names with no phase, or in a phase before the current one and not begun: listed with the rest
   const placed = new Set([...(rest ? [rest.current && rest.current.id, ...rest.milestones.map((x) => x.id)] : []), ...later.flatMap((b) => list(b.milestones).map((x) => x.id))]);
   const loose = ordered.filter((x) => !placed.has(x.id) && !begun.has(x.id)).map(row);
-  return { reading: false, hasPlan: true, plan, notYet, current: cur, rest, gate, later, loose, changed: Boolean(own && own.length) };
+  return { reading: false, hasPlan: true, plan, notYet, current: cur, rest, gate, later, loose, changed: Boolean(own && own.length), ordered: ordered.map((x) => x.id) };
 }
 
 const ring = (st) => n('i', { class: `tl-ah-ring ${st}`, 'aria-hidden': 'true' });
@@ -347,7 +367,11 @@ function notYetNode(a) {
 
 /** The order sheet, the ask sheet and the plan's ask (AheadSheets), drawn hidden in Ahead and opened by their buttons. */
 function askSheets(m, a) {
-  const mine = a.hasPlan ? [...(a.rest ? a.rest.milestones : []), ...a.later.flatMap((b) => list(b.milestones)), ...list(a.loose)] : [];
+  // the milestones to come, in the order Ahead's model holds (the plan's, or the one kept on this phone): a phase's own
+  // milestones are drawn in Ahead under their phase, so a move across phases shows here and in the order of each phase
+  const rank = new Map(list(a.ordered).map((id, i) => [id, i]));
+  const mine = (a.hasPlan ? [...(a.rest ? a.rest.milestones : []), ...a.later.flatMap((b) => list(b.milestones)), ...list(a.loose)] : [])
+    .map((x, i) => [x, rank.has(x.id) ? rank.get(x.id) : 1e6 + i]).sort((p, q) => p[1] - q[1]).map(([x]) => x);
   const frame = (key, title, body) => n('section', { class: 'tl-sheet tl-ks tl-ah-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, 'data-ahsheet': key, hidden: true },
     n('i', { class: 'grab', 'aria-hidden': 'true' }),
     n('button', { type: 'button', class: 'tl-sheet-x', 'aria-label': 'Close', 'data-ahclose': key }, '×'),

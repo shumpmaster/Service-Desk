@@ -23,11 +23,13 @@
 //  - from piece 12 (src/lib/tl-sheets.js): an event's sheet with its Records, links, CheckList and SessionLink (AC13), a
 //    waiting step's own sheet and wait sheet (DecodedCard, AC57), the handover card (AC51) and the record reader, each
 //    over the page; a session's start item opens SessionList on that session.
-//  - from piece 14 (src/lib/tl-ahead.js, AC52): the project's summary line (ProjectSummary; in its own slot under the
-//    top row until the map card draws it), About this project, Ahead (AheadSection, GateRow, AheadSheets) and a
-//    milestone's sheet with its Gauge.
-// Not drawn here, each the work of a later piece: the branch map (MapCard, BranchMap) and its arrow and the
-// new-since-you-looked marks (J14). Nothing is drawn for them, rather than an example.
+//  - from piece 11 (src/lib/tl-map.js): the map card in the floating band with the top row (MapCard: ProjectSummary's
+//    line, the BranchMap with MilestoneSelect, MapFilter with BranchToggle, MapFold), and the list as a cut and the
+//    branch switches leave it (MapFilter v41: rows left out hidden, the headings that hold them saying how many).
+//  - from piece 14 (src/lib/tl-ahead.js, AC52): the project's summary line (ProjectSummary, which the map card carries),
+//    About this project, Ahead (AheadSection, GateRow, AheadSheets) and a milestone's sheet with its Gauge.
+// Not drawn here, each the work of a later piece: the new-since-you-looked marks (J14). Nothing is drawn for them,
+// rather than an example.
 
 import { addressOf, place, repoName } from './tl-address.js';
 import { clockWords, agoWords, holdsUpWords, readStateOf, waitRowNode, TZ, HOME_WORDS } from './tl-home.js';
@@ -36,6 +38,7 @@ import { planMilestones } from './eventnumbers.js';
 import { textOf } from './tl-shell.js';
 import { summaryNode, summaryLine, aboutSheet, aheadNode, milestoneSheet, planOf, cantSinceOf } from './tl-ahead.js';
 import { eventSheet, handoverCard, waitSheet, readerNode, sessionPlaces, sessionNameOf, sessionTagOf, itTookOf, kindWord, refOf, NR as SNR } from './tl-sheets.js';
+import { mapBase, mapState, mapModel, mapNode, cutCounts, summaryShown } from './tl-map.js';
 
 export const NR = 'not recorded';
 /** How many events a page of the list draws (AC11: the spec gives none; d2-README open point D2-9). */
@@ -361,7 +364,10 @@ export function pageModel(input) {
   const firstPlanned = [...plans.values()].filter((p) => PHASES.includes(p.phase)).sort((a, b) => a.order - b.order)[0];
   const phase = pn ? { current: (tree.find((r) => r.item === 'phase' && r.number === String(pn)) || {}).title || PHASES[pn - 1], number: pn }
     : firstPlanned ? { current: firstPlanned.phase, number: PHASES.indexOf(firstPlanned.phase) + 1 } : null;
-  return { now, tz, project, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line,
+  // the map card (piece 11): its drawing worked out once for each list built, the owner's choices kept for the opening
+  const mapBaseV = mapBase({ lp, phase, plan: plans.size > 0, from: win.from, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null, plans });
+  const mm = mapModel(mapBaseV, mapState(view), { auto, waiting });
+  return { now, tz, project, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line, mm, lpRows: rows,
     read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, tree, window: win, isOpen, auto, inWindow, target: target ? target.row.event.id : null,
     waiting, quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
     projects: list(input.projects), phase, sheet: input.sheet || null, reader: typeof input.reader === 'string' ? input.reader : null,
@@ -488,12 +494,12 @@ export function drawnRows(m) {
   const walk = (nodes, shown) => {
     for (const r of nodes) {
       if (r.children) {
-        if (!shown) continue;
+        if (!shown || !matchOf(r, m).any) continue;
         row({ item: r.item, number: r.number, title: r.title, code: r.code || null });
         walk(r.children, r.item === 'phase' ? shown : m.isOpen(r.number));
         continue;
       }
-      if (!shown || !m.inWindow(r)) continue;
+      if (!shown || !m.inWindow(r) || !keeps(m, r.event)) continue;
       const e = r.event;
       row({ item: r.item, event: e.id, number: e.number ?? null, title: titleOf(e), kind: e.kind, state_word: e.state_word, writer: e.writer,
         time: r.time == null ? NR : clockWords(r.time, m.now, m.tz), marks: marksOf(e), rolled_up: r.rolled.map((y) => y.id) });
@@ -647,14 +653,49 @@ function pillsNode(m) {
       n('div', { class: 'tl-menu', role: 'menu' }, menu)));
 }
 
+// ---------- MapFilter's cut and BranchToggle's switches on the list (v41, v44, v45) ----------
+/** Whether the cut and the branch switches keep an event's row. */
+const keeps = (m, e) => !m.mm || !m.mm.filtering || m.mm.keep(e);
+/** A level's rows under the cut: { any: whether one is kept, total: its events, a rolled-up line counted with its row }. */
+function matchOf(r, m) {
+  if (!m.mm || !m.mm.filtering) return { any: true, total: 0 };
+  const memo = m.mm.levels || (m.mm.levels = new Map());
+  if (memo.has(r)) return memo.get(r);
+  let any = false;
+  let total = 0;
+  for (const c of r.children) {
+    if (c.children) { const x = matchOf(c, m); any = any || x.any; total += x.total; } else { total += 1 + c.rolled.length; any = any || keeps(m, c.event); }
+  }
+  const v = { any, total };
+  memo.set(r, v);
+  return v;
+}
+/** How many rows the cut hides under a heading it keeps: its own, and those of the headings under it folded away (v45). */
+function hiddenUnder(r, m) {
+  if (!m.mm || !m.mm.filtering) return 0;
+  let k = 0;
+  for (const c of r.children) {
+    if (c.children) { const x = matchOf(c, m); if (!x.any) k += x.total; } else if (!keeps(m, c.event)) k += 1 + c.rolled.length;
+  }
+  return k;
+}
+/** Whether any event row the list draws is kept (MapFilter v41: else one line says nothing open matches). */
+function anyKeptDrawn(m) {
+  const walk = (nodes, shown) => nodes.some((r) => (r.children ? shown && matchOf(r, m).any && walk(r.children, r.item === 'phase' ? shown : m.isOpen(r.number))
+    : shown && m.inWindow(r) && keeps(m, r.event)));
+  return walk(m.tree, true);
+}
+
 /** A level's heading row (LevelRails): PHASE, MILESTONE or SPRINT with its number, its name and its code in grey. */
 function levelNode(r, m) {
+  if (!matchOf(r, m).any) return null;
+  const hid = hiddenUnder(r, m);
   const label = r.item === 'phase' ? 'Phase' : r.item === 'milestone' ? 'Milestone' : 'Sprint';
   // S-025 AC6: while a part is unread or the project's own read is unfinished (a kept list drawn greyed), no milestone
   // says a state the unread records could change
   const reading = !m.parts.events || m.state === 'checking';
   const head = [n('span', { class: 'lv' }, `${label} `, n('span', { class: 'code' }, r.number)), n('span', { class: 't' }, r.title), code(r.code),
-    r.planned && !reading ? n('span', { class: 'tl-ktag' }, 'Not begun') : null];
+    r.planned && !reading ? n('span', { class: 'tl-ktag' }, 'Not begun') : null, hid ? n('span', { class: 'tl-hid' }, `${hid} hidden`) : null];
   if (r.item === 'phase') {
     return n('section', { class: 'tl-lv phase', 'data-row': r.number, id: `row-${r.number}` }, n('div', { class: 'hd' }, head),
       r.children.map((c) => (c.children ? levelNode(c, m) : eventNode(c, m))));
@@ -692,7 +733,7 @@ function reachOfRow(r) {
 
 /** An event's row (J3): its number on its small line; kind, time and writer; the title; the state word; marks; the rolled-up line. */
 function eventNode(r, m) {
-  if (!m.inWindow(r)) return null;
+  if (!m.inWindow(r) || !keeps(m, r.event)) return null;
   const e = r.event;
   const st = String(e.state || '').toLowerCase();
   const marks = marksOf(e).map((x) => n('span', { class: `tl-mark${x === 'no longer kept' || x === 'time not recorded' ? ' q' : ''}` }, x));
@@ -813,6 +854,11 @@ export function pageNode(m, banners = []) {
       'data-k': 'tl-earlier', 'aria-label': hidden ? `${earlierWords(m)}: ${PAGE_WORDS.earlier}` : PAGE_WORDS.earlier },
       icon('up'), n('span', {}, earlierWords(m))));
   }
+  // MapFilter v41: nothing open matches the cut: one line says so and how to see everything
+  if (m.mm && m.mm.filtering && !anyKeptDrawn(m)) {
+    const said = [m.mm.state.cut !== 'all' ? m.mm.cutName : null, m.mm.state.off.size ? plural(m.mm.state.off.size, 'branch hidden', 'branches hidden') : null].filter(Boolean).join(' · ');
+    items.push(n('p', { class: 'tl-mempty', 'data-k': 'tl-map-empty' }, `Nothing open matches “${said}”. What it would show sits in folded milestones; clear the cut to see everything.`));
+  }
   for (const r of m.tree) items.push(r.children ? levelNode(r, m) : eventNode(r, m));
   // Now: a hairline line, the blue dot and "Now · <time>" in blue, then the read line (timeline-v56-craft.html:3183-3185).
   // S-025 AC6: on a first open, while any part is unread, the list draws no row: it ends "Checking for anything newer…"
@@ -828,8 +874,14 @@ export function pageNode(m, banners = []) {
   items.push(aheadNode(m).node);
   const ov = overlayOf(m);
   const sheet = ov ? ov.node : null;
+  // the floating band (BranchMap, MapFold: "still floating, with the top row"): the top row and the map card
+  const at = m.target ? (m.events.find((e) => e.id === m.target) || {}).number : null;
+  const band = n('div', { class: 'tl-band', 'data-k': 'tl-band' }, pillsNode(m),
+    m.mm ? mapNode(m, m.mm, cutCounts(m.mm, m.lpRows), typeof at === 'string' ? at : null) : null);
   return n('div', { class: `tl-pp${m.line ? ' reading' : ''}`, 'data-k': 'tl-page', 'data-project': m.project },
-    pillsNode(m), summaryShown(m) ? summaryNode(m) : null, banners, stateNode(m), waitingNode(m),
+    // ProjectSummary's line (AC52): once the project is read, in the map card (tl-map.js `summaryShown`), in its own slot
+    // under the top row only where no card is drawn; being read or unreadable, ProjectStates' block says its words once
+    band, m.mm ? null : summaryShown(m) ? summaryNode(m) : null, banners, stateNode(m), waitingNode(m),
     n('div', { class: 'tl-list', 'data-k': 'tl-list' }, items),
     n('i', { class: 'tl-centre', 'aria-hidden': 'true' }),
     sheet ? [n('a', { class: 'tl-scrim', href: pageHref(m.project), 'aria-label': 'Close the sheet', tabindex: '-1' }), sheet] : null);
@@ -839,10 +891,3 @@ export function pageNode(m, banners = []) {
 export function pageWaiting(m) {
   return m.waiting.map((e) => ({ id: e.id, project: e.project, kind: e.kind, name: e.name, holds_up: e.holds, as_of: e.as_of ?? null }));
 }
-
-// ProjectSummary's line on the page (AC52): drawn once the project is read, as the line the map card will carry; while it
-// is being read or can't be read, ProjectStates' block above the list says the same words once (S-025 AC6), so the line
-// is not drawn twice
-// the summary line on the page: once the desk's own read and the list are read (said "Checking" once, by ProjectStates,
-// before then; AC16's block says the can't-read states)
-const summaryShown = (m) => ['waiting', 'quiet'].includes(summaryLine(m).state);

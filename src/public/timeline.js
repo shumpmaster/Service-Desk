@@ -17,6 +17,7 @@ import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting
 import { pageModel, pageNode, PAGE_SIZE } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
+import { centreY, installMap } from './lib/tl-map.js';
 import { keptOrders, keepOrder } from './lib/tl-ahead.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -37,6 +38,20 @@ export function ensureStyles() {
 /** A shell tree's node as an element (svg in its own namespace); text as text. */
 export function domOf(node, inSvg = false) {
   if (typeof node === 'string') return document.createTextNode(node);
+  // piece 11 (S-025 AC5): a part that carries its markup (`keep`, the map card's frame), drawn under the same name
+  // (`data-sig`) as one on the screen, is made as a stand-in only: the page's morph (sandbox.js) leaves the one on the
+  // screen as it is, its markup (`_html`) the same; a redraw that replaces the place has the map moved into the stand-in
+  // from the one it replaced (tl-map.js installMap). Either way a minute's redraw neither makes the map again nor walks it.
+  const keep = node.keep;
+  if (keep && typeof keep.html === 'string') {
+    let shown = /^[\w-]+$/.test(String(keep.sig)) ? document.querySelector(`[data-sig="${keep.sig}"]`) : null;
+    // a stand-in not yet filled (two redraws in one task) is never the source: back along `_from` to the drawn one
+    while (shown && shown._from) shown = shown._from;
+    const el = domOf({ ...node, keep: null, children: shown && keep.stand ? [keep.stand] : node.children }, inSvg);
+    el._html = keep.html;
+    if (shown && keep.stand) el._from = shown;
+    return el;
+  }
   const svg = inSvg || node.tag === 'svg';
   const el = svg ? document.createElementNS(SVG, node.tag) : document.createElement(node.tag);
   for (const [k, v] of Object.entries(node.attrs)) {
@@ -513,7 +528,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   const markCentre = () => {
     const list = document.querySelector('.tl-list');
     if (!list) return;
-    const y = window.innerHeight / 2;
+    const y = centreY(window, document); // between the floating band and the tab bar (FixedCentre; piece 11)
     let best = null;
     for (const el of list.querySelectorAll('[data-row]')) {
       const r = el.getBoundingClientRect();
@@ -699,6 +714,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         if (up && btn && btn.getBoundingClientRect().bottom > 0 && btn.getBoundingClientRect().top < window.innerHeight / 3) loadEarlier();
         markCentre();
       }, { passive: true });
+      // piece 11: the map card's window, pan, arrow and taps (src/lib/tl-map.js), kept in this opening's page view
+      installMap({ doc: document, win: window, viewOf: pageView, redraw: redrawHere });
     }
   } catch {
     // no page: nothing to listen to

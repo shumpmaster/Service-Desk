@@ -6,6 +6,7 @@
 class FakeText {
   constructor(text) { this.nodeType = 3; this.data = String(text); this.parentNode = null; }
   get textContent() { return this.data; }
+  set textContent(v) { this.data = String(v); }
   cloneNode() { return new FakeText(this.data); }
 }
 

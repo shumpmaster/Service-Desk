@@ -43,7 +43,9 @@ export function domOf(node, inSvg = false) {
   // from the one it replaced (tl-map.js installMap). Either way a minute's redraw neither makes the map again nor walks it.
   const keep = node.keep;
   if (keep && typeof keep.html === 'string') {
-    const shown = /^[\w-]+$/.test(String(keep.sig)) ? document.querySelector(`[data-sig="${keep.sig}"]`) : null;
+    let shown = /^[\w-]+$/.test(String(keep.sig)) ? document.querySelector(`[data-sig="${keep.sig}"]`) : null;
+    // a stand-in not yet filled (two redraws in one task) is never the source: back along `_from` to the drawn one
+    while (shown && shown._from) shown = shown._from;
     const el = domOf({ ...node, keep: null, children: shown && keep.stand ? [keep.stand] : node.children }, inSvg);
     el._html = keep.html;
     if (shown && keep.stand) el._from = shown;

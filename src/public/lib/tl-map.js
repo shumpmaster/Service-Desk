@@ -287,7 +287,7 @@ function baseParts(base) {
   let v = drawMemo.get(base);
   if (!v) {
     v = { onMain: new Set(base.stations.filter((s) => s.main).map((s) => s.e.id)), drawn: new Set(base.stations.map((s) => s.e.id)),
-      waits: base.stations.filter((s) => s.e.waits_on_owner === true), svg: null, counts: null, id: (drawSeq += 1) };
+      waits: base.stations.filter((s) => s.e.waits_on_owner === true), svg: null, panel: null, counts: null, id: (drawSeq += 1) };
     drawMemo.set(base, v);
   }
   return v;
@@ -299,10 +299,13 @@ const sigOf = (mm) => JSON.stringify([mm.state.cut, [...mm.state.off].sort(), mm
  * station): the page keeps the map's elements across a redraw with the same name (timeline.js domOf; S-025 AC5).
  */
 function drawKey(mm) {
-  const s = sigOf(mm);
+  return `m${baseParts(mm.base).id}-${hashOf(sigOf(mm))}`;
+}
+/** A short name for a string, for `data-sig`: its hash and its length. */
+function hashOf(s) {
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-  return `m${baseParts(mm.base).id}-${h.toString(36)}-${s.length}`;
+  return `${h.toString(36)}-${s.length}`;
 }
 
 export function mapModel(base, state, m) {
@@ -474,25 +477,49 @@ function filterNode(mm, counts) {
   const st = mm.state;
   const offN = st.off.size;
   const said = [st.cut !== 'all' ? mm.cutName : null, offN ? plural(offN, 'branch hidden', 'branches hidden') : null].filter(Boolean).join(' · ');
-  const lanes = [{ key: 'main', title: MAP_WORDS.main, sub: MAP_WORDS.mainWhat }, ...mm.base.lanes.map((l) => ({ key: l.key, title: l.title, sub: [l.label, l.code].filter(Boolean).join(' · ') }))];
   // kept in its place whatever the phase holds (MapFilter v54): it filters the list too
   return n('div', { class: 'tl-mf', 'data-k': 'tl-map-filter' },
     n('details', { class: 'tl-mfd', 'data-map-panel': 'yes', open: st.panel },
       n('summary', { class: `tl-fbtn${said ? ' on' : ''}`, 'aria-label': said ? `Showing ${said}: change the filter` : MAP_WORDS.filter }, icon('funnel'), said ? n('span', {}, said) : null),
-      n('div', { class: 'tl-fpanel', role: 'group', 'aria-label': MAP_WORDS.panelHead },
-        n('h4', {}, MAP_WORDS.panelHead),
-        n('div', { class: 'chips' }, DRAWN_CUTS.map(([id, name]) => n('button', { type: 'button', 'data-map-cut': id, 'aria-pressed': String(st.cut === id) },
-          name, id === 'all' ? null : n('span', {}, ` ${counts[id]}`)))),
-        n('p', {}, MAP_WORDS.panelNote),
-        n('div', { class: 'tl-br' },
-          n('h4', {}, MAP_WORDS.branches, n('button', { type: 'button', class: 'all', 'data-map-lanes': 'all' }, MAP_WORDS.showAll)),
-          n('ul', {}, lanes.map((l) => {
-            const on = !st.off.has(l.key);
-            return n('li', {}, n('span', { class: 't' }, n('b', {}, l.title), l.sub ? n('small', { class: 'code' }, l.sub) : null),
-              n('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(on), 'data-map-lane': l.key, 'aria-label': `${on ? 'Hide' : 'Show'} ${l.title}` }, n('i', {})));
-          })),
-          n('p', {}, MAP_WORDS.branchNote)))),
+      panelNode(mm, counts)),
     said ? n('button', { type: 'button', class: 'tl-fx', 'data-map-clear': 'yes', 'aria-label': 'Show everything' }, icon('close')) : null);
+}
+
+/**
+ * MapFilter's panel, keyed as the frame is (S-025 AC5): drawn again only when its cut, its switches or its counts change,
+ * so a minute that changes none leaves its switch rows as they are (timeline.js domOf; installMap's fill).
+ */
+function panelNode(mm, counts) {
+  const st = mm.state;
+  const bp = baseParts(mm.base);
+  const sig = JSON.stringify([st.cut, [...st.off].sort(), DRAWN_CUTS.map(([id]) => counts[id])]);
+  if (!bp.panel || bp.panel.sig !== sig) {
+    const children = panelParts(mm, counts);
+    bp.panel = { sig, key: `p${bp.id}-${hashOf(sig)}`, children, html: children.map(toHtml).join('') };
+  }
+  const v = bp.panel;
+  const node = n('div', { class: 'tl-fpanel', role: 'group', 'aria-label': MAP_WORDS.panelHead, 'data-sig': v.key }, v.children);
+  // its stand-in holds nothing: the panel lies over the page, so the moment before it is filled moves nothing under it
+  node.keep = { sig: v.key, html: v.html, stand: ' ' };
+  return node;
+}
+
+function panelParts(mm, counts) {
+  const st = mm.state;
+  const lanes = [{ key: 'main', title: MAP_WORDS.main, sub: MAP_WORDS.mainWhat }, ...mm.base.lanes.map((l) => ({ key: l.key, title: l.title, sub: [l.label, l.code].filter(Boolean).join(' · ') }))];
+  return [
+    n('h4', {}, MAP_WORDS.panelHead),
+    n('div', { class: 'chips' }, DRAWN_CUTS.map(([id, name]) => n('button', { type: 'button', 'data-map-cut': id, 'aria-pressed': String(st.cut === id) },
+      name, id === 'all' ? null : n('span', {}, ` ${counts[id]}`)))),
+    n('p', {}, MAP_WORDS.panelNote),
+    n('div', { class: 'tl-br' },
+      n('h4', {}, MAP_WORDS.branches, n('button', { type: 'button', class: 'all', 'data-map-lanes': 'all' }, MAP_WORDS.showAll)),
+      n('ul', {}, lanes.map((l) => {
+        const on = !st.off.has(l.key);
+        return n('li', {}, n('span', { class: 't' }, n('b', {}, l.title), l.sub ? n('small', { class: 'code' }, l.sub) : null),
+          n('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(on), 'data-map-lane': l.key, 'aria-label': `${on ? 'Hide' : 'Show'} ${l.title}` }, n('i', {})));
+      })),
+      n('p', {}, MAP_WORDS.branchNote))];
 }
 
 /** MapFold's one line: the row at the pointer's number, the phase's name, a square per milestone in its colour, Now blue. */
@@ -564,8 +591,9 @@ export function centreY(win, doc) {
  * while any of its lane is (from the frame's left edge, never before the lane's first event, never past its last), then
  * kept inside the frame's right edge, and stepped left of the filter button where it sits beside it; a name that would
  * still sit on one before it on its line steps right of it. `names` are { x0, x1, w, y, top } (top: the name's upper
- * edge); `view` is { left, right, button: { left, bottom } | null } in the map's units. Returns each name's x, or null
- * for a name with no room left on its line (it is hidden rather than drawn on another, or cut at the edge).
+ * edge); `view` is { left, right, button: { left, bottom } | null } in the map's units. Returns each name's x; { x, w }
+ * for a name beside the button that fits only cut to `w` (cutName); or null for a name with no room left on its line,
+ * even cut (it is hidden rather than drawn on another, or cut at the frame's edge).
  */
 export function placeLabels(names, view) {
   const out = [];
@@ -573,14 +601,51 @@ export function placeLabels(names, view) {
   for (const t of names) {
     const lo = Math.max(t.x0, Math.min(view.left + 4, t.x1 - t.w));
     let right = view.right - 6;
-    if (view.button && t.top < view.button.bottom) right = Math.min(right, view.button.left - 8);
+    const beside = !!view.button && t.top < view.button.bottom && view.button.left - 8 < right;
+    if (beside) right = view.button.left - 8;
     let x = lo + t.w > right ? Math.max(view.left + 4, right - t.w) : lo;
     for (const p of placed) if (p.y === t.y && x < p.x + p.w + 8 && x + t.w > p.x - 8) x = p.x + p.w + 8;
-    if (x + t.w > right + 0.5 || x < view.left + 4 - 0.5) { out.push(null); continue; }
-    placed.push({ x, w: t.w, y: t.y });
-    out.push(Math.round(x));
+    // beside the button, a name stepped as far left as the frame allows and still too long is cut to the room left
+    // (MapFilter), its whole name in its title; hidden only when even a cut name has no room
+    let w = t.w;
+    if (beside && x + w > right + 0.5) w = Math.floor(right - x);
+    if (w < Math.min(t.w, CUT_MIN) || x + w > right + 0.5 || x < view.left + 4 - 0.5) { out.push(null); continue; }
+    placed.push({ x, w, y: t.y });
+    out.push(w < t.w ? { x: Math.round(x), w } : Math.round(x));
   }
   return out;
+}
+
+/** The narrowest a cut name is drawn: its number and a letter or two before the "…"; narrower, it is hidden. */
+export const CUT_MIN = 40;
+
+/**
+ * A lane's name cut to `w` of the map's units with "…" (its code first, then its words from the end), or drawn whole
+ * again (`w` null). Its title keeps the whole name. The words drawn whole are kept on the element for the next time.
+ */
+export function cutName(t, w) {
+  const want = w == null ? '' : String(Math.floor(w));
+  if ((t.getAttribute('data-cut') || '') === want) return;
+  const parts = [...t.childNodes].filter((c) => String(c.nodeName || c.tagName || '').toLowerCase() !== 'title');
+  if (!t._whole) t._whole = parts.map((c) => c.textContent);
+  parts.forEach((c, i) => { if (c.textContent !== t._whole[i]) c.textContent = t._whole[i]; });
+  if (w == null) { t.removeAttribute('data-cut'); return; }
+  t.setAttribute('data-cut', want);
+  const len = () => (typeof t.getComputedTextLength === 'function' ? t.getComputedTextLength() : nameWidth(parts.map((c) => c.textContent).join('')));
+  if (len() <= w) return;
+  const cls = (c) => (c.getAttribute ? String(c.getAttribute('class') || '') : '');
+  const code = parts.find((c) => cls(c) === 'cd');
+  if (code) code.textContent = '';
+  // the words (the text between the number and the code), then the number itself, shortened with "…" until it fits
+  const order = [parts.find((c) => c.nodeType === 3), parts.find((c) => cls(c) === 'no')].filter(Boolean);
+  for (const c of order) {
+    let s = String(c.textContent).trimEnd();
+    while (len() > w && s.length) {
+      s = s.slice(0, -1).trimEnd();
+      c.textContent = s ? `${s}…` : '';
+    }
+    if (len() <= w) return;
+  }
 }
 
 /** The number of the row at the pointer, as its small line draws it (LevelRails), or its level's number. */
@@ -679,7 +744,9 @@ export function installMap({ doc, win, viewOf, redraw }) {
       const br = fb ? fb.getBoundingClientRect() : null;
       const button = br && br.width ? { left: br.left - left0, bottom: br.bottom - sr.top } : null;
       const spec = names.map((t) => {
-        const measured = typeof t.getComputedTextLength === 'function' ? t.getComputedTextLength() : 0;
+        // a cut name is placed by its whole width, measured before it was cut
+        if (!t.hasAttribute('data-cut')) t._fullW = typeof t.getComputedTextLength === 'function' ? t.getComputedTextLength() : 0;
+        const measured = t._fullW || 0;
         const y = Number(t.getAttribute('y'));
         return { x0: Number(t.getAttribute('data-x0')), x1: Number(t.getAttribute('data-x1')), w: measured || Number(t.getAttribute('data-w')) || 60, y, top: y - 11 };
       });
@@ -688,7 +755,9 @@ export function installMap({ doc, win, viewOf, redraw }) {
         // a name with no room in sight is hidden (its lane's switch and its title still name it), never cut or on another
         if (xs2[i] == null) { if (!t.classList.contains('nr')) t.classList.add('nr'); return; }
         if (t.classList.contains('nr')) t.classList.remove('nr');
-        if (t.getAttribute('x') !== String(xs2[i])) t.setAttribute('x', String(xs2[i]));
+        const at = typeof xs2[i] === 'object' ? xs2[i] : { x: xs2[i], w: null };
+        cutName(t, at.w);
+        if (t.getAttribute('x') !== String(at.x)) t.setAttribute('x', String(at.x));
       });
     }
     // MapFilter's panel stays above the tab bar, with a scroll of its own (BranchToggle: every switch in reach)
@@ -710,11 +779,11 @@ export function installMap({ doc, win, viewOf, redraw }) {
       arw.setAttribute('transform', seen ? `translate(${x} ${(Number.isFinite(y) ? y : 0) - 17})` : 'translate(-99 0)');
     }
   };
-  // a frame drawn while the same one was on the screen comes as a stand-in (timeline.js domOf): where the page put it in
-  // that one's place (a redraw that replaces the place), the map moves into it from the one it replaced, before the
-  // screen is painted; where its markup differs, it is drawn from its markup
+  // a frame (or the filter's panel) drawn while the same one was on the screen comes as a stand-in (timeline.js domOf):
+  // where the page put it in that one's place (a redraw that replaces the place), the map moves into it from the one it
+  // replaced, before the screen is painted; where its markup differs, it is drawn from its markup
   const fill = () => {
-    for (const vp of qa('.tl-bm-vp')) {
+    for (const vp of qa('[data-sig]')) {
       const from = vp._from;
       if (!from) continue;
       vp._from = null;
@@ -733,8 +802,16 @@ export function installMap({ doc, win, viewOf, redraw }) {
   const act = (repo, fn) => {
     const s = state(repo);
     const keep = anchor();
+    // the control tapped keeps the focus where the panel is drawn anew (its markup changed)
+    const f = doc.activeElement;
+    const ctl = f && f.getAttribute ? ['data-map-lane', 'data-map-cut', 'data-map-lanes'].find((a) => f.hasAttribute(a)) : null;
+    const was = ctl ? `[${ctl}="${String(f.getAttribute(ctl)).replace(/["\\]/g, '\\$&')}"]` : null;
     fn(s);
     redraw(keep);
+    if (was && doc.activeElement !== f) {
+      const again = q(was);
+      if (again && typeof again.focus === 'function') again.focus();
+    }
     later();
   };
   doc.addEventListener('click', (e) => {

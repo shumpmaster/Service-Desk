@@ -527,6 +527,9 @@ html.tl-page .tl .tl-dot { color: inherit; text-decoration: underline dotted; te
 .tl-mc { position: relative; margin: 14px 0 var(--space-20); padding: var(--map-card-pad) var(--map-card-pad) 22px; border-radius: var(--radius-20); color: var(--map-card-word);
   background: linear-gradient(165deg, var(--glass-edge-low), transparent 40%), var(--map-card); -webkit-backdrop-filter: blur(34px) saturate(2.6); backdrop-filter: blur(34px) saturate(2.6);
   box-shadow: inset 0 0 0 1px var(--map-card-edge), inset 0 1px 0 var(--glass-edge), var(--shadow-map-card); }
+/* the open panel draws above the band's fade, clean across the card's edge (MapFilter v56): the card, a stacking context
+   of its own (its backdrop filter), is lifted over the fade while its panel is open */
+.tl-mc:has(.tl-mfd[open]) { z-index: 1; }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .tl-mc { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface); } }
 @media (prefers-contrast: more) { .tl-mc { box-shadow: inset 0 0 0 1px var(--control-border), var(--shadow-map-card); } }
 /* ProjectSummary's line: the dot in the project's state colour, the line in ink, never cut */

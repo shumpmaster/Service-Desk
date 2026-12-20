@@ -329,7 +329,8 @@ export function projectLineNode(b, project) {
 export function welcomeNode(b) {
   if (!b || !b.first) return null;
   // with no project counted the bell's sheet offers no Mark as seen: the welcome says where the count starts instead
-  const words = b.counted.length ? BELL_WORDS.welcome
+  // where the device can't keep a look the sheet shows its can't-keep words in Mark as seen's place: so does the welcome
+  const words = b.counted.length ? (b.cantKeep ? `${BELL_WORDS.welcomeAll} ${BELL_WORDS.cantKeep}` : BELL_WORDS.welcome)
     : [BELL_WORDS.welcomeAll, b.uncounted.some((p) => p.lists) ? BELL_WORDS.welcomeStarts : null].filter(Boolean).join(' ');
   return n('p', { class: 'tl-welcome', 'data-k': 'tl-welcome' }, n('b', {}, 'Welcome.'), ' ', words);
 }

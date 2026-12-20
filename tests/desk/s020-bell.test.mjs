@@ -270,6 +270,11 @@ test('Round 4, Design: home\'s welcome points to Mark as seen only where the bel
   // only the portfolio: nothing to open that would count, so no promise either
   const pf = bellModel({ now: NOW, looks: {}, projects: [{ project: 'acme/portfolio', events: null, lists: false }] });
   assert.equal(welcome(pf), 'Welcome. This is all your projects at once.');
+  // a project counted but storage that can't be written: no button on the sheet, so the welcome gives its can't-keep words
+  const cant = bellModel({ now: NOW, looks: {}, cantKeep: true, projects: [{ project: A, events: EVENTS }] });
+  assert.ok(!html(cant).includes('data-seen') && sheetText(cant).includes(BELL_WORDS.cantKeep));
+  assert.equal(welcome(cant), `Welcome. This is all your projects at once. ${BELL_WORDS.cantKeep}`);
+  assert.ok(!/Once you tap Mark as seen/.test(welcome(cant)));
 });
 
 test('N-A: Mark as seen is offered only where it would change a stored look', () => {

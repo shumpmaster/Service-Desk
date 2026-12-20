@@ -672,7 +672,10 @@ export function createDesk(opts) {
   function loadPage(st) {
     if (st.pageLoad) return st.pageLoad;
     const reader = pageOf_(st);
-    st.pageLoad = Promise.resolve().then(() => (pageStore ? pageStore.load(st.project.name) : null)).then((k) => { if (k) reader.restore(k); }, () => {});
+    // L-0093 (B2): a held time moves only when a read in this opening changes the drawn list, so the version it is held
+    // at starts as the restored read's
+    st.pageLoad = Promise.resolve().then(() => (pageStore ? pageStore.load(st.project.name) : null))
+      .then((k) => { if (k && reader.restore(k)) st.pageAsOfVersion = reader.version; }, () => {});
     return st.pageLoad;
   }
   /** Keeps the page's read on the device: when it is whole, and at most every PAGE_SAVE_MS while it is being read. */
@@ -682,8 +685,10 @@ export function createDesk(opts) {
     const whole = reader.done();
     if (!force && reader.version === st.pageSavedVersion && reader.built === st.pageSavedBuilt) return;
     if (!force && !whole && st.pageSavedAt != null && clock.now() - st.pageSavedAt < PAGE_SAVE_MS) return;
-    // AC11: the kept read's time is the as-of time of the read it holds (the last finished read it was confirmed at)
-    const at = st.pageAsOf != null ? st.pageAsOf : st.lastSuccessAt;
+    // AC11: the kept read's time is the as-of time of the read it holds (the last finished read it was confirmed at).
+    // L-0093 (B2): a restored read keeps its own time until this opening has read the list whole; it is never moved to
+    // this opening's desk read
+    const at = st.pageAsOf != null ? st.pageAsOf : reader.restored ? null : st.lastSuccessAt;
     if (at != null) reader.setKeptAt(at);
     st.pageSavedVersion = reader.version;
     st.pageSavedBuilt = reader.built;
@@ -1865,8 +1870,11 @@ export function createDesk(opts) {
     // read of the page's own (a commit-list page, a branches page or a compare) has failed and is not read since, so
     // "Can't read since" and the Now row hold the time the list was last read whole while only those reads fail; unless
     // a read added to the list meanwhile (a compare bringing a push's commits: the reader's version moved), so the time
-    // always names the newest read the drawn list holds
-    if (outcome.ok && st.page && st.page.checked && st.page.done() && (!st.page.failing || st.page.version !== st.pageAsOfVersion)) {
+    // always names the newest read the drawn list holds. L-0093 (B2): at a later open, the list is read whole in this
+    // opening only once its first branches round has answered to its last page (AC6); until then the time is the kept
+    // read's, and pageAsOfVersion starts as the restored read's version (loadPage)
+    if (outcome.ok && st.page && st.page.checked && st.page.done() && (!st.page.restored || st.page.branchesChecked)
+      && (!st.page.failing || st.page.version !== st.pageAsOfVersion)) {
       st.pageAsOf = st.lastSuccessAt;
       st.pageAsOfVersion = st.page.version;
     }

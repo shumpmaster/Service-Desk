@@ -73,11 +73,13 @@ const all = (node, pred, out = []) => {
 };
 const byK = (k) => (x) => x.attrs && x.attrs['data-k'] === k;
 const cls = (c) => (x) => x.attrs && String(x.attrs.class || '').split(/\s+/).includes(c);
-const summary = (m) => textOf(find(pageNode(m), byK('tl-project-summary'))).trim();
+// ProjectSummary's line as the map card carries it (piece 14's row, tl-ahead.js summaryNode): its long form, or null
+const sumRow = (m) => find(find(pageNode(m), byK('tl-map')) || {}, byK('tl-summary'));
+const summary = (m) => { const r = sumRow(m); return r ? textOf(find(r, cls('long'))).trim() : null; };
 const WAIT = (n) => Array.from({ length: n }, (_, i) => ({ id: `w${i}`, project: REPO, kind: 'question', name: 'Question', holds_up: NR }));
 
 // ---------- ProjectSummary's line ----------
-test('ProjectSummary (AC52): the page\'s own phase (the phase pill\'s) and what waits on the owner; "nothing waits on you" with nothing; no count of zero', () => {
+test('ProjectSummary (AC52): the map card carries piece 14\'s line: the page\'s own phase (the phase pill\'s) and what waits on the owner', () => {
   // the phase is the page's own, as its phase pill names it, whatever a status file says (round 2, Reviewer N3, Design N1)
   const status = { 'status/P-001.toml': 'kind = "project"\nstate = "open"\n', 'decisions/P-001/dor-1.md': 'Decision: proceed\n' };
   const m0 = pageModel(base({ files: { ...PLAN, ...status } }));
@@ -85,34 +87,39 @@ test('ProjectSummary (AC52): the page\'s own phase (the phase pill\'s) and what 
   assert.equal(summary(m0), 'Build · nothing waits on you');
   assert.equal(summary(pageModel(base({ waiting: WAIT(1) }))), 'Build · 1 thing waits on you');
   assert.equal(summary(pageModel(base({ waiting: WAIT(3) }))), 'Build · 3 things wait on you');
+  // drawn once: in the card, not again in the page's own slot under the top row
+  assert.equal(all(pageNode(m0), byK('tl-summary')).length, 1);
+  assert.match(String(sumRow(m0).attrs.href), /about/, 'it opens About this project');
   const np = world().events.map((e) => ({ ...e, number: null }));
   numberEvents(np, () => ({}), () => [], []);
   const m = pageModel(base({ events: np, files: {}, levels: [] }));
-  assert.equal(summary(m), 'No plan yet · nothing waits on you', 'a project with no plan (ProjectStates v50)');
-  assert.equal(pagePlaces(m)['project summary'], 'No plan yet · nothing waits on you', 'the place the checks read');
+  assert.equal(summary(m), 'Nothing waits on you', 'a project with no plan: piece 14\'s words, no wording of the card\'s own');
+  assert.equal(pagePlaces(m)['project summary'], 'Nothing waits on you', 'the place the checks read');
   assert.ok(!summary(m).includes(NR));
 });
 
-test('ProjectSummary: its dot in the project\'s state colour: waiting yellow, a stop card red, moving green, no plan grey', () => {
-  const dot = (m) => find(find(pageNode(m), byK('tl-project-summary')), (x) => x.tag === 'i').attrs.class;
-  assert.equal(dot(pageModel(base())), 'd ok');
-  assert.equal(dot(pageModel(base({ waiting: WAIT(1) }))), 'd wait');
-  assert.equal(dot(pageModel(base({ waiting: [{ id: 's', project: REPO, kind: 'card', name: 'Stop card', holds_up: NR }] }))), 'd bad');
-  assert.equal(dot(pageModel(base({ files: {}, levels: [] }))), 'd np');
+test('ProjectSummary: its row\'s state as piece 14 gives it: waiting, else quiet', () => {
+  const state = (m) => sumRow(m).attrs.class;
+  assert.equal(state(pageModel(base())), 'tl-sum quiet');
+  assert.equal(state(pageModel(base({ waiting: WAIT(1) }))), 'tl-sum wait');
+  assert.equal(state(pageModel(base({ files: {}, levels: [] }))), 'tl-sum quiet');
 });
 
-test('ProjectSummary: being read it says "Checking" (the page says "Checking <project>…" once, S-025 AC6); can\'t read holds its time (L-0093)', () => {
+test('ProjectSummary: being read or unreadable, the card draws no line: ProjectStates\' block says it once (S-025 AC6, AC16, L-0093)', () => {
   const r = pageModel(base({ events: null, levels: [], runsActive: null }));
-  assert.equal(summary(r), 'Checking');
+  assert.equal(sumRow(r), null);
   assert.equal((textOf(pageNode(r)).match(/Checking Desk…/g) || []).length, 1);
+  assert.ok(cls('noline')(find(pageNode(r), byK('tl-map'))), 'the card is marked so its button keeps to the frame');
+  assert.ok(!cls('noline')(find(pageNode(pageModel(base())), byK('tl-map'))));
   // the page's own reads failing while the desk's read finishes: the time the list was last read whole, held
   const kept = '2026-12-10T14:00:00Z';
   for (const now of ['2026-12-10T14:05:00Z', '2026-12-10T14:09:00Z']) {
     const c = pageModel(base({ now, read: { ok: now, failed: kept, failing: true }, keptAt: kept }));
-    assert.equal(summary(c), 'Can’t read since 8:00 am', `at ${now}`);
-    assert.equal(pagePlaces(c)['project summary'], 'Can’t read since 8:00 am');
+    assert.equal(sumRow(c), null, `at ${now}`);
+    assert.equal(pagePlaces(c)['project summary'], null);
+    assert.equal((textOf(pageNode(c)).match(/Can’t read since 8:00 am/g) || []).length, 1, 'said once, by the block');
   }
-  assert.equal(summary(pageModel(base({ cantShow: true }))), 'Can’t show this project');
+  assert.equal(sumRow(pageModel(base({ cantShow: true }))), null);
 });
 
 // ---------- BranchMap ----------

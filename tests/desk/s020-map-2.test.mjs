@@ -302,14 +302,12 @@ test('4, 5 (Design B2, B3): the panel scrolls within the screen above the tab ba
 });
 
 // ---------- 6: the summary line ----------
-test('6 (Design B4): the summary line says "Checking" while the desk\'s own read of the project has never come back, though the list is read', () => {
-  const summary = (m) => textOf(find(pageNode(m), byK('tl-project-summary'))).trim();
+test('6 (Design B4): the card draws no summary line while the desk\'s own read of the project has never come back, though the list is read', () => {
+  const row = (m) => find(find(pageNode(m), byK('tl-map')), byK('tl-summary'));
   const m = pageModel(base({ read: { ok: null, failed: null }, unfinished: true }));
   assert.equal(m.parts.events, true, 'the list is read');
-  assert.equal(summary(m), 'Checking');
-  const quiet = pageModel(base({ read: { ok: null, failed: null } }));
-  assert.ok(!/nothing waits on you/i.test(summary(quiet)), `never quiet before the desk\'s read: ${summary(quiet)}`);
-  assert.equal(summary(pageModel(base())), 'Build · nothing waits on you', 'once both are read: the page\'s phase');
+  assert.equal(row(m), null, 'piece 14\'s line is "Checking", which ProjectStates says once');
+  assert.equal(textOf(find(row(pageModel(base())), (x) => x.attrs && /\blong\b/.test(x.attrs.class || ''))).trim(), 'Build · nothing waits on you', 'once both are read: the page\'s phase');
 });
 
 // ---------- the non-blocking ones ----------

@@ -26,16 +26,19 @@
 //  - from piece 11 (src/lib/tl-map.js): the map card in the floating band with the top row (MapCard: ProjectSummary's
 //    line, the BranchMap with MilestoneSelect, MapFilter with BranchToggle, MapFold), and the list as a cut and the
 //    branch switches leave it (MapFilter v41: rows left out hidden, the headings that hold them saying how many).
-// Not drawn here, each the work of a later piece: Ahead's milestones and gates (AC52), About this project and the
-// summary line's own words (AC52), and the new-since-you-looked marks (J14). Nothing is drawn for them, rather than an
-// example.
+//  - from piece 14 (src/lib/tl-ahead.js, AC52): the project's summary line (ProjectSummary, which the map card carries),
+//    About this project, Ahead (AheadSection, GateRow, AheadSheets) and a milestone's sheet with its Gauge.
+// Not drawn here, each the work of a later piece: the new-since-you-looked marks (J14). Nothing is drawn for them,
+// rather than an example.
 
 import { addressOf, place, repoName } from './tl-address.js';
 import { clockWords, agoWords, holdsUpWords, readStateOf, waitRowNode, TZ, HOME_WORDS } from './tl-home.js';
 import { STANDARD_MILESTONES } from './timeline.js';
 import { planMilestones } from './eventnumbers.js';
+import { textOf } from './tl-shell.js';
+import { summaryNode, summaryLine, aboutSheet, aheadNode, milestoneSheet, planOf, cantSinceOf } from './tl-ahead.js';
 import { eventSheet, handoverCard, waitSheet, readerNode, sessionPlaces, sessionNameOf, sessionTagOf, itTookOf, kindWord, refOf, NR as SNR } from './tl-sheets.js';
-import { mapBase, mapState, mapModel, mapNode, cutCounts, summaryOf } from './tl-map.js';
+import { mapBase, mapState, mapModel, mapNode, cutCounts, summaryShown } from './tl-map.js';
 
 export const NR = 'not recorded';
 /** How many events a page of the list draws (AC11: the spec gives none; d2-README open point D2-9). */
@@ -233,7 +236,7 @@ export function listTree({ events, levels = [], plans = new Map(), sessions = []
         const c = k.node;
         const head = c.item === 'sprint' ? { ...c, title: sprintTitle(c) } : c;
         out.push({ item: c.item, number: c.number, title: head.title || (c.item === 'phase' ? c.phase : NR), code: c.item === 'phase' ? null : (c.item === 'milestone' ? c.code : c.code),
-          planned: c.planned === true, children: flatten(c) });
+          planned: c.planned === true, id: c.item === 'milestone' ? c.id || null : undefined, children: flatten(c) });
       }
     }
     return out;
@@ -295,7 +298,7 @@ function listParts(input, project) {
   const tree = listTree({ events, levels: list(input.levels).filter((l) => !l.project || l.project === project), plans, sessions: input.sessions });
   const rows = eventRows(tree);
   const timed = rows.filter((x) => x.row.time != null).sort((a, b) => b.row.time - a.row.time);
-  const v = { project, levelsIn: input.levels, filesIn: input.files, sessionsIn: input.sessions, plans, events, tree, rows, timed,
+  const v = { project, levelsIn: input.levels, filesIn: input.files, sessionsIn: input.sessions, plans, plan: planOf(input.files), events, tree, rows, timed,
     mine: sessionsHere(input.sessions, events) };
   if (key) listMemo.set(key, v);
   return v;
@@ -373,6 +376,10 @@ export function pageModel(input) {
     version: typeof input.version === 'string' ? input.version : null, pointer: typeof input.event === 'string' ? input.event : null,
     pullChecks: typeof input.pullChecks === 'function' ? input.pullChecks : null,
     opener: input.opener && typeof input.opener === 'object' ? input.opener : null,
+    plan: lp.plan, order: Array.isArray(view.order) ? view.order : null,
+    // Ahead's sheets as the owner left them in this opening (piece 14, Design B3): drawn open by the model, so a redraw
+    // keeps them, their typed words and their moves not yet recorded
+    aheadUi: view.ahead && typeof view.ahead === 'object' ? view.ahead : null,
     hasPlan: plans.size > 0, shown: visible.filter((x) => x.row.time != null && x.row.time >= win.from).length };
 }
 
@@ -400,6 +407,15 @@ export function overlayOf(m) {
   }
   const sh = m.sheet;
   if (!sh) return null;
+  // piece 14 (AC52): About this project, and a milestone's sheet (AheadSheets)
+  if (sh.kind === 'about') {
+    const r = aboutSheet(m);
+    return { kind: 'about', node: r.node, places: r.places };
+  }
+  if (sh.kind === 'milestone') {
+    const r = milestoneSheet(m, sh.id);
+    return r ? { kind: 'milestone', node: r.node, places: r.places } : null;
+  }
   if (sh.kind === 'sessions') {
     const s = m.allSessions.find((x) => x && x.session === sh.id) || null;
     return { kind: 'sessions', node: sessionsNode(m, sh.id), places: sessionPlaces(s, m.tz) };
@@ -427,11 +443,16 @@ export function overlayOf(m) {
 export function pagePlaces(m) {
   const open = m.openSessions[0] || null;
   const flagged = m.openSessions.find((s) => s.handover_needed && typeof s.handover_needed === 'object' && s.handover_needed.reason) || null;
-  const out = { 'at work session name': open ? sessionNameOf(open) : null, 'context meter': null, 'handover flag': flagged ? 'Handover needed' : null,
-    // ProjectSummary's line (AC52 until T17's record; piece 11)
-    'project summary': summaryOf(m, cantSince(m)).words };
+  const out = { 'at work session name': open ? sessionNameOf(open) : null, 'context meter': null, 'handover flag': flagged ? 'Handover needed' : null };
   const metered = m.openSessions.find((s) => typeof s.context_share === 'number');
   if (metered) out['context meter'] = sessionPlaces(metered, m.tz)['context meter'];
+  // piece 14 (AC52, AC55): the summary line, Ahead and its parts; the page draws no action plan, no outlook mark and no
+  // PhaseSeries (home's); the project's plain name is its pill's (T12: the repository's name until its record exists)
+  const ah = aheadNode(m);
+  const ph = m.parts.events && m.phase && PHASES.includes(m.phase.current) ? m.phase.current : null;
+  Object.assign(out, { 'phase pill': ph || (m.parts.events ? PAGE_WORDS.noPhases : PAGE_WORDS.checking),
+    'project summary': summaryShown(m) ? summaryLine(m).long : null, 'project name': m.name, 'phase series': null, 'action plan': null,
+    'outlook mark': null }, ah.places, { ahead: textOf(ah.node) });
   const id = m.target || m.pointer;
   const at = id ? m.events.find((e) => e.id === id) : null;
   if (at && at.kind === 'session start') {
@@ -755,17 +776,11 @@ function waitingNode(m) {
 }
 
 /** The page's read state above the list (ProjectStates): being read, or can't read with what that means. */
-/** The time the can't-read block names (AC11, L-0093): the kept read's, else the last good read's or the first failure's. */
-function cantSince(m) {
-  if (m.state !== 'cant' && m.state !== 'error') return null;
-  const at = (m.state !== 'error' && m.keptAt) || (m.read && (m.read.ok || m.read.failed));
-  return at ? clockWords(at, m.now, m.tz) : null;
-}
 function stateNode(m) {
   if (m.state === 'checking') return m.line ? n('p', { class: 'tl-checking', 'data-k': 'tl-page-checking' }, n('i', { class: 'd', 'aria-hidden': 'true' }), `Checking ${m.name}…`) : null;
   if (m.state !== 'cant' && m.state !== 'error') return null;
   const shown = m.state === 'error';
-  const since = cantSince(m);
+  const since = cantSinceOf(m);
   return n('section', { class: 'tl-npcant', 'data-k': 'tl-page-cant' },
     n('p', { class: 'hr' }, n('i', { class: 'd', 'aria-hidden': 'true' }), shown ? HOME_WORDS.cantShow : since ? `Can’t read since ${since}` : 'Can’t read'),
     n('p', { class: 's' }, `So nothing from ${m.name}${since ? ` after ${since}` : ''} shows, even something that waits on you. What waits on you there: ${shown ? HOME_WORDS.unknownShow : HOME_WORDS.unknown}.`),
@@ -855,15 +870,17 @@ export function pageNode(m, banners = []) {
       n('b', {}, nowW.title), n('span', { class: 's' }, nowW.sub)));
   }
   items.push(atWorkNode(m));
-  items.push(n('div', { class: 'tl-ahead', 'data-row': 'ahead' }, n('p', { class: 'dv' }, PAGE_WORDS.ahead), n('p', { class: 'l' }, PAGE_WORDS.aheadLine)));
+  items.push(aheadNode(m).node);
   const ov = overlayOf(m);
   const sheet = ov ? ov.node : null;
   // the floating band (BranchMap, MapFold: "still floating, with the top row"): the top row and the map card
   const at = m.target ? (m.events.find((e) => e.id === m.target) || {}).number : null;
   const band = n('div', { class: 'tl-band', 'data-k': 'tl-band' }, pillsNode(m),
-    m.mm ? mapNode(m, m.mm, cutCounts(m.mm, m.lpRows), cantSince(m), typeof at === 'string' ? at : null) : null);
+    m.mm ? mapNode(m, m.mm, cutCounts(m.mm, m.lpRows), typeof at === 'string' ? at : null) : null);
   return n('div', { class: `tl-pp${m.line ? ' reading' : ''}`, 'data-k': 'tl-page', 'data-project': m.project },
-    band, banners, stateNode(m), waitingNode(m),
+    // ProjectSummary's line (AC52): once the project is read, in the map card (tl-map.js `summaryShown`), in its own slot
+    // under the top row only where no card is drawn; being read or unreadable, ProjectStates' block says its words once
+    band, m.mm ? null : summaryShown(m) ? summaryNode(m) : null, banners, stateNode(m), waitingNode(m),
     n('div', { class: 'tl-list', 'data-k': 'tl-list' }, items),
     n('i', { class: 'tl-centre', 'aria-hidden': 'true' }),
     sheet ? [n('a', { class: 'tl-scrim', href: pageHref(m.project), 'aria-label': 'Close the sheet', tabindex: '-1' }), sheet] : null);

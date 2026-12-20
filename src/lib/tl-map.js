@@ -6,7 +6,7 @@
 // drives the list (decisions/questions/P-005-map-leads-v57.md).
 //
 // Two halves:
-//  - pure (mapBase, mapState, mapModel, cutOf, mapNode, summaryOf): what the card draws, as plain nodes ({ tag, attrs,
+//  - pure (mapBase, mapState, mapModel, cutOf, mapNode): what the card draws, as plain nodes ({ tag, attrs,
 //    children }), from the page's list as tl-page.js builds it, the owner's choices in this opening (`view.map`) and
 //    what waits on the owner. No DOM, no clock: the moment is handed in. The stations, lanes and sizes are worked out
 //    once for each list built (S-025 AC5): a minute's drawing takes them from here.
@@ -17,12 +17,12 @@
 //
 // Where the design draws something no record holds, nothing is drawn rather than an example: the gate lines and their
 // captions, the words under main and in the window (no record yet places a gate on a phase's map, and the merge words
-// are the list's own), and "tap for what to do" (About this project is piece 14's). The summary line's own words
-// (the batch 1 record for T17) are piece 14's (AC52): until then the line gives the phase from the project's status file
-// and what waits on the owner, or the states of AC14 and AC16.
+// are the list's own). ProjectSummary's line is piece 14's (AC52; tl-ahead.js `summaryLine`, drawn as its row,
+// `summaryNode`, which opens About this project): the card carries it where the page draws it, once the project is read;
+// while it is being read or can't be read, ProjectStates' block above the list says the same words once (S-025 AC6).
 
 import { kindIcon, kindWord } from './tl-sheets.js';
-import { HOME_WORDS } from './tl-home.js';
+import { summaryLine, summaryNode } from './tl-ahead.js';
 import { toHtml } from './tl-shell.js';
 
 export const NR = 'not recorded';
@@ -39,8 +39,6 @@ export const MAP_WORDS = {
   branchNote: 'A branch is a separate line of work; once merged, it joins main. Switching one off hides it on the map and in the list.',
   fold: 'Show or hide the map',
   clearSel: 'Clear the selected milestone',
-  noPlan: 'No plan yet',
-  nothing: 'nothing waits on you',
   mainLabel: 'main',
 };
 
@@ -358,28 +356,10 @@ export function cutCounts(mm, rows) {
 
 // ---------- ProjectSummary's line ----------
 /**
- * The summary line (ProjectSummary; AC52 until the batch 1 record for T17): { words, dot }. Being read: "Checking"
- * (S-025 AC6); can't read: "Can't read since <time>" (the time the page's can't-read block gives, L-0093); can't show:
- * "Can't show this project"; else the page's own phase (the phase pill's), or "No plan yet" where no plan is on record,
- * and what waits on the owner here. Piece 14 owns the line's words and exports its function: the map card calls it at
- * their join, and this stands in until then.
+ * Whether the card carries ProjectSummary's line (piece 14's, tl-ahead.js): once the project is read, waiting or quiet.
+ * Being read or unreadable, ProjectStates' block above the list says the line's words once (S-025 AC6, AC16).
  */
-export function summaryOf(m, since = null) {
-  // S-025 AC6: "Checking <project>…" is said once on the page, by ProjectStates' line under the band; the summary line
-  // says "Checking", as the phase pill's menu does, whenever the desk's own read of the project or the list is unread:
-  // nothing quiet is said before both are read (Quiet is honest, S-001 AC4)
-  const deskRead = Boolean(m.read && m.read.ok);
-  if (m.state === 'checking' && (m.line || !m.parts.events || !deskRead)) return { words: 'Checking', dot: 'run' };
-  if (m.state === 'cant') return { words: since ? `Can’t read since ${since}` : 'Can’t read', dot: 'bad' };
-  if (m.state === 'error') return { words: HOME_WORDS.cantShow, dot: 'bad' };
-  const phase = m.phase && m.phase.current ? m.phase.current : m.hasPlan ? null : MAP_WORDS.noPlan;
-  const k = m.waiting.length;
-  const waits = k ? `${plural(k, 'thing waits', 'things wait')} on you` : MAP_WORDS.nothing;
-  const words = [phase, waits].filter(Boolean).join(' · ');
-  const stopped = m.waiting.some((e) => e.kind === 'card');
-  const dot = !m.hasPlan && !k ? 'np' : stopped ? 'bad' : k ? 'wait' : 'ok';
-  return { words: words.charAt(0).toUpperCase() + words.slice(1), dot };
-}
+export const summaryShown = (m) => ['waiting', 'quiet'].includes(summaryLine(m).state);
 
 // ---------- the drawing ----------
 
@@ -545,24 +525,23 @@ function frameNode(mm) {
 }
 
 /**
- * MapCard: ProjectSummary's line, the branch map (or, folded, its one line), MapFilter's button, the selected milestone's
- * chip and MapFold's handle. `since` is the time the page's can't-read block gives.
+ * MapCard: ProjectSummary's line (piece 14's row, where the page draws it), the branch map (or, folded, its one line),
+ * MapFilter's button, the selected milestone's chip and MapFold's handle.
  */
-export function mapNode(m, mm, counts, since = null, atNumber = null) {
-  const sum = summaryOf(m, since);
+export function mapNode(m, mm, counts, atNumber = null) {
   const st = mm.state;
   const reading = !m.parts.events;
-  const line = n('p', { class: 'tl-psl', 'data-k': 'tl-project-summary' }, n('i', { class: `d ${sum.dot}`, 'aria-hidden': 'true' }), n('span', { class: 't' }, sum.words));
+  const line = summaryShown(m) ? summaryNode(m) : null;
   const handle = n('button', { type: 'button', class: 'tl-mhd', 'data-map-fold': 'yes', 'aria-label': MAP_WORDS.fold, 'aria-expanded': String(!st.folded) });
   if (st.folded) {
-    return n('section', { class: 'tl-mc folded', 'data-k': 'tl-map', 'aria-label': 'The map, folded' }, line, foldLine(mm, atNumber), handle);
+    return n('section', { class: `tl-mc folded${line ? '' : ' noline'}`, 'data-k': 'tl-map', 'aria-label': 'The map, folded' }, line, foldLine(mm, atNumber), handle);
   }
   // MilestoneSelect v56: "2.2 M6 ×", the number and the code (its name where no code is on record), its whole name
   // in the chip's title; none while the map is greyed for reading
   const chip = mm.chip && !reading ? n('p', { class: 'tl-mchip', title: [mm.chip.number, mm.chip.title, mm.chip.code].filter(Boolean).join(' ') },
     n('span', { class: 'cw' }, n('span', { class: 'no' }, `${mm.chip.number} `), mm.chip.code ? n('span', { class: 'code' }, mm.chip.code) : mm.chip.title),
     n('button', { type: 'button', 'data-map-sel': 'none', 'aria-label': `${MAP_WORDS.clearSel}, ${mm.chip.number}` }, icon('close'))) : null;
-  return n('section', { class: `tl-mc${reading ? ' reading' : ''}${st.cut !== 'all' || st.off.size ? ' filtering' : ''}`, 'data-k': 'tl-map', 'aria-label': 'The map' },
+  return n('section', { class: `tl-mc${line ? '' : ' noline'}${reading ? ' reading' : ''}${st.cut !== 'all' || st.off.size ? ' filtering' : ''}`, 'data-k': 'tl-map', 'aria-label': 'The map' },
     line,
     reading ? n('div', { class: 'tl-bm-vp shim', 'aria-hidden': 'true' })
       // the frame keeps its elements across a redraw that draws the same (data-sig, and its markup as `keep`;

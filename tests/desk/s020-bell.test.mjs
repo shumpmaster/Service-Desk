@@ -360,6 +360,15 @@ test('R4-B1 and N-1: where storage can\'t be written, no sentence names Mark as 
   const st = sheetText(some);
   assert.ok(st.includes('Lab has no last look on this device yet.') && st.includes(BELL_WORDS.cantKeep) && noSeen(st), st);
   assert.ok(!html(some).includes('data-seen'));
+  // a project counted beside one not counted: named, never told to open it, since no count comes (R5)
+  const mixed = bellModel({ now: NOW, looks: { [A]: NOW }, cantKeep: true, projects: [{ project: A, events: EVENTS }, { project: B, events: null }] });
+  const first = bellModel({ now: NOW, looks: {}, cantKeep: true, projects: [{ project: A, events: EVENTS }, { project: B, events: null }] });
+  for (const m of [mixed, first]) {
+    const mt = sheetText(m);
+    assert.ok(mt.includes('Not counted yet: Lab.') && !mt.includes(BELL_WORDS.howToCount) && noSeen(mt), mt);
+  }
+  // and where the device keeps looks, the call stays
+  assert.ok(sheetText(bellModel({ now: NOW, looks: { [A]: NOW }, projects: [{ project: A, events: EVENTS }, { project: B, events: null }] })).includes(`Not counted yet: Lab. ${BELL_WORDS.howToCount}`));
   // no project counted: the welcome and the sheet give the can't-keep words only, no start of a count
   for (const looks of [{}, { [A]: LOOK }]) {
     const none = bellModel({ now: NOW, looks, cantKeep: true, projects: [{ project: A, events: null }, { project: B, events: null }] });

@@ -363,12 +363,15 @@ function alertsLine(b) {
   return n('p', { class: 'tl-blquiet', 'data-k': 'tl-bell-alerts' }, `Alerts sent to your phone in that time: ${sent}. Which steps they were for: ${NR}.`);
 }
 
-/** The line naming the projects the bell has not counted, and how to count them (L-0094). */
+/**
+ * The line naming the projects the bell has not counted, and how to count them (L-0094); where the device can't keep a
+ * look, no count ever comes, so they are named without the call to open them (R5).
+ */
 function uncountedLine(b) {
   const yet = b.uncounted.filter((p) => p.lists);
   const none = noListWords(b.uncounted.filter((p) => !p.lists));
   return b.uncounted.length ? n('p', { class: 'tl-blquiet', 'data-k': 'tl-bell-uncounted' },
-    [yet.length ? `Not counted yet: ${yet.map((p) => p.name).join(', ')}.${b.counted.length ? ` ${BELL_WORDS.howToCount}` : ''}` : null, none ? `${none}.` : null].filter(Boolean).join(' ')) : null;
+    [yet.length ? `Not counted yet: ${yet.map((p) => p.name).join(', ')}.${b.counted.length && !b.cantKeep ? ` ${BELL_WORDS.howToCount}` : ''}` : null, none ? `${none}.` : null].filter(Boolean).join(' ')) : null;
 }
 /** Since when the sheet reads: the one last look, or each project's where they differ. */
 function sinceWords(b) {

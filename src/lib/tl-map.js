@@ -153,6 +153,9 @@ function levelsOf(tree) {
 
 /** The whole current phase (BranchMap): each sprint a lane above main, a merge on main, oldest on the left. */
 function phaseMap(lp, pn, plans) {
+  // an event whose time is not recorded has no turn in time, so no station: J3 places such a record in the list by its
+  // number, not by a time, and the map orders by time alone. At its row FixedCentre's arrow points at no station (it is
+  // hidden, as for a row of another phase), and the window covers only the timed rows in view.
   const levels = levelsOf(lp.tree);
   const ph = pn ? levels.get(String(pn)) : null;
   const rows = pn ? lp.rows.filter((x) => { const p = partsOf(x.row.number); return p && p[0] === pn && x.row.time != null && !SESSION_ITEMS.has(x.row.item); }) : [];

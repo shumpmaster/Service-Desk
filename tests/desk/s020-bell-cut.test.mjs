@@ -1,7 +1,8 @@
 // Piece 13 round 8 (J14, AC50, with piece 11's cut): the count "N new since you looked" is drawn exactly once on a
 // project's page, whatever the map's cut hides. Where the cut empties the current phase, its heading is not drawn, so
-// the count heads the list on a line of its own, before "Nothing open matches…", as on a project with no plan. Every
-// record here is MADE UP (the map card's own fixture, tests/desk/s020-map.test.mjs).
+// the count heads the list on a line of its own, as on a project with no plan. Piece 15 (N7-1): "Nothing open matches…"
+// comes first on every project, as v56 puts it before every row, so the count follows it whether it is on its own line or
+// on the phase's heading. Every record here is MADE UP (the map card's own fixture, tests/desk/s020-map.test.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pageModel, pageNode, NR } from '../../src/lib/tl-page.js';
@@ -76,7 +77,7 @@ const walk = (node, up = [], out = []) => {
 const counts = (nd) => walk(nd).filter((x) => cls('tl-newc')(x.node));
 const order = (nd) => walk(nd).map((x) => x.node);
 
-test('J14 with the cut: a cut that empties the current phase draws the count once, on a line of its own, before "Nothing open matches"', () => {
+test('J14 with the cut: a cut that empties the current phase draws the count once, on a line of its own, after "Nothing open matches"', () => {
   const nd = page({ cut: 'research' });
   assert.equal(find(nd, (x) => cls('tl-lv')(x) && cls('phase')(x)), null, 'the cut hides the current phase\'s heading');
   const c = counts(nd);
@@ -87,10 +88,10 @@ test('J14 with the cut: a cut that empties the current phase draws the count onc
   const empty = find(nd, byK('tl-map-empty'));
   assert.ok(empty, '"Nothing open matches" is said');
   const o = order(nd);
-  assert.ok(o.indexOf(c[0].node) < o.indexOf(empty), 'the count comes before "Nothing open matches"');
+  assert.ok(o.indexOf(empty) < o.indexOf(c[0].node), '"Nothing open matches" comes first, then the count (v56; N7-1)');
 });
 
-test('J14 with the cut: the same cut with a branch switched off still draws the count once, before "Nothing open matches"', () => {
+test('J14 with the cut: the same cut with a branch switched off still draws the count once, after "Nothing open matches"', () => {
   const key = pageModel(base({ view: { open: 'all' } })).mm.base.lanes[0].key;
   const nd = page({ cut: 'research', off: new Set([key]) });
   assert.equal(find(nd, (x) => cls('tl-lv')(x) && cls('phase')(x)), null);
@@ -101,7 +102,7 @@ test('J14 with the cut: the same cut with a branch switched off still draws the 
   const empty = find(nd, byK('tl-map-empty'));
   assert.match(textOf(empty), /^Nothing open matches “Research · 1 branch hidden”\./);
   const o = order(nd);
-  assert.ok(o.indexOf(c[0].node) < o.indexOf(empty));
+  assert.ok(o.indexOf(empty) < o.indexOf(c[0].node));
 });
 
 test('J14 with the cut: a cut that keeps the current phase draws the count once, in that phase\'s heading; with no cut, the same', () => {

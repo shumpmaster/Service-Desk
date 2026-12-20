@@ -705,9 +705,10 @@ export function createDesk(opts) {
   // answered to its last page, since the list is not read before then. AC4, AC7, AC2: once it has, a page shown in this
   // opening goes on reading its branches on their own round, at most once each BRANCH_ROUND_MS (the reader's
   // `branchesDue`), so a branch pushed or merged in this opening is placed; a page not shown in this opening makes no
-  // round (rounds stop with the opening, not when the page is left: `pageWanted` stays set once the page is shown in
-  // this opening, as J12's does)
-  const pageReading = (st) => Boolean(st.head && st.page && st.page.pinned && (st.pageWanted || cardsNeedMain(st))
+  // round. Piece 15: a page left (desk.leavePage) is no longer wanted: it makes no later round and asks no runs at work,
+  // but the reads it began go on until its list is whole and its first branches round has answered (`pageLeft`), so a
+  // page opened again draws a whole list
+  const pageReading = (st) => Boolean(st.head && st.page && st.page.pinned && (st.pageWanted || st.pageLeft || cardsNeedMain(st))
     && (!(st.page.done() && st.page.branchesChecked) || (st.pageWanted && st.page.branchesDue)));
   /** A status file one commit ever touched whose oldest commit's place on main is not read yet (S-023 AC2; Reviewer N4). */
   function cardsNeedMain(st) {
@@ -956,12 +957,23 @@ export function createDesk(opts) {
     const st = states.get(name);
     if (!st || st.pageWanted) return;
     st.pageWanted = true;
+    st.pageLeft = false;
     pageOf_(st);
     if (desk.running && isVisible() && !st.pending && clock.now() >= st.retryUntil) {
       if (st.timer != null) clock.clearTimeout(st.timer);
       st.timer = null;
       cycle(st);
     }
+  };
+  /**
+   * Piece 15: a project's page is left (the owner went home, to Needs you, More or another project). It is no longer
+   * wanted: no later branches round and no runs at work are asked for it; the reads it began finish (`pageLeft`).
+   */
+  desk.leavePage = (name) => {
+    const st = states.get(name);
+    if (!st || !st.pageWanted) return;
+    st.pageWanted = false;
+    st.pageLeft = true;
   };
   /** S-025 AC5: a list built off the main thread has landed: the page is drawn again (onChange), nothing is read. */
   desk.redraw = () => { try { onChange(); } catch { /* the next cycle draws it */ } };
@@ -1877,7 +1889,10 @@ export function createDesk(opts) {
     // read's, and pageAsOfVersion starts as the restored read's version (loadPage)
     if (outcome.ok && st.page && st.page.checked && st.page.done() && (!st.page.restored || st.page.branchesChecked)
       && (!st.page.failing || st.page.version !== st.pageAsOfVersion)) {
-      st.pageAsOf = st.lastSuccessAt;
+      // N-2 (the sweep): the time the cycle began, before its poll read main's head, not the time it ended: an event made
+      // while the cycle ran may be missing from the list, and Mark as seen writes up to this time, so it must not pass
+      // over such an event
+      st.pageAsOf = start;
       st.pageAsOfVersion = st.page.version;
     }
     savePage(st);

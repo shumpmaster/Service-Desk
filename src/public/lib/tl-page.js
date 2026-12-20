@@ -519,7 +519,7 @@ export function drawnRows(m) {
     for (const r of nodes) {
       if (r.children) {
         if (!shown || !matchOf(r, m).any) continue;
-        row({ item: r.item, number: r.number, title: r.title, code: r.code || null, marks: r.item !== 'phase' && holdsNew(m.bell, m.project, r) ? ['new'] : [] });
+        row({ item: r.item, number: r.number, title: r.title, code: r.code || null, marks: r.item !== 'phase' && dotOf(r, m) ? ['new'] : [] });
         walk(r.children, r.item === 'phase' ? shown : m.isOpen(r.number));
         continue;
       }
@@ -573,7 +573,8 @@ export function earlierWords(m) {
     : `${a.d} ${MONTHS[a.mo - 1]} to ${b.d} ${MONTHS[b.mo - 1]}`;
   const thisMonth = nowD && a.y === nowD.y && a.mo === nowD.mo;
   const lead = m.quiet && thisMonth ? 'Earlier this month' : 'Earlier';
-  return `${lead}: ${plural(k, 'more event', 'more events')}, ${span}`;
+  const fresh = newHidden(m);
+  return `${lead}: ${plural(k, 'more event', 'more events')}, ${span}${fresh ? `, ${fresh} new since you looked` : ''}`;
 }
 
 /**
@@ -586,7 +587,9 @@ function nowWords(m) {
   // L-0093: while only the page's own reads fail (`read.page`), none but the list's read, so none where it has none
   const listAt = m.listAt || (m.read && m.read.page ? null : at);
   const title = listAt ? `${PAGE_WORDS.now} · ${clockWords(listAt, m.now, m.tz)}` : PAGE_WORDS.now;
-  const ago = agoWords(at, m.now);
+  // AC14: how long since the list was read: the read the list is drawn from, so the time and "Read …" never disagree
+  // (piece 10's N2: an old time over "Read just now" while the page's own reads had not yet caught up)
+  const ago = agoWords(listAt || at, m.now);
   const sub = m.state === 'checking' ? PAGE_WORDS.checkingNewer : m.state === 'cant' ? PAGE_WORDS.cantRead
     : m.state === 'error' ? HOME_WORDS.cantShow : `${PAGE_WORDS.nothingNewer}. Read ${ago}.`;
   return { title, sub };
@@ -752,6 +755,25 @@ function emptyWhere(m) {
   return `Nothing in ${m.name}’s records read matches it; clear the cut to see everything.`;
 }
 
+/**
+ * Whether a heading carries NewMark's dot (Design 5): it holds a new row the cut keeps (piece 15, N7-2) that the owner
+ * would see by it: a folded heading, any such row under it; an open one, such a row drawn in it (in the window, under
+ * open folds) or a folded heading under it that carries the dot. A new row the window leaves out is counted on the
+ * Earlier row instead (N7-3), so the dots and the rows drawn agree.
+ */
+function dotOf(r, m) {
+  if (!holdsNew(m.bell, m.project, r)) return false;
+  const kept = (c) => isNew(m.bell, m.project, c.event.id) && keeps(m, c.event);
+  const anyKept = (x) => x.children.some((c) => (c.children ? anyKept(c) : kept(c)));
+  if (!m.isOpen(r.number)) return anyKept(r);
+  return r.children.some((c) => (c.children ? matchOf(c, m).any && dotOf(c, m) : m.inWindow(c) && kept(c)));
+}
+/** The new rows the window leaves out, that the cut keeps (N7-3: the Earlier row says how many). */
+function newHidden(m) {
+  if (!m.bell || m.bell.first) return 0;
+  return m.window.hidden.filter((x) => isNew(m.bell, m.project, x.row.event.id) && keeps(m, x.row.event)).length;
+}
+
 /** A level's heading row (LevelRails): PHASE, MILESTONE or SPRINT with its number, its name and its code in grey. */
 function levelNode(r, m) {
   if (!matchOf(r, m).any) return null;
@@ -762,7 +784,7 @@ function levelNode(r, m) {
   const reading = !m.parts.events || m.state === 'checking';
   // NewMark on a fold that holds a new row, beside the row's label as on an event row's number, so the heading's count
   // and the dots agree without opening it (Design 5)
-  const fold = r.item !== 'phase' && holdsNew(m.bell, m.project, r) ? newDotNode() : null;
+  const fold = r.item !== 'phase' && dotOf(r, m) ? newDotNode() : null;
   const head = [n('span', { class: 'lv' }, fold, `${label} `, n('span', { class: 'code' }, r.number)), n('span', { class: 't' }, r.title), code(r.code),
     r.planned && !reading ? n('span', { class: 'tl-ktag' }, 'Not begun') : null, hid ? n('span', { class: 'tl-hid' }, `${hid} hidden`) : null];
   if (r.item === 'phase') {
@@ -928,6 +950,12 @@ export function pageNode(m, banners = []) {
   const nowW = nowWords(m);
   const hidden = m.window.hidden.length;
   const items = [];
+  // MapFilter v41: nothing open matches the cut: one line says so and where the rows are, at the head of the list (v56
+  // puts it first, before every row), so on every project it comes before the new count (piece 15, N7-1)
+  if (m.mm && m.mm.filtering && !anyKeptDrawn(m)) {
+    const said = [m.mm.state.cut !== 'all' ? m.mm.cutName : null, m.mm.state.off.size ? plural(m.mm.state.off.size, 'branch hidden', 'branches hidden') : null].filter(Boolean).join(' · ');
+    items.push(n('p', { class: 'tl-mempty', 'data-k': 'tl-map-empty' }, `Nothing open matches “${said}”. ${emptyWhere(m)}`));
+  }
   if (hidden || m.more) {
     items.push(n('button', { type: 'button', class: 'tl-earlier', 'data-earlier': m.project, 'data-hidden': hidden ? 'yes' : 'no', 'data-shown': String(m.shown),
       'data-k': 'tl-earlier', 'aria-label': hidden ? `${earlierWords(m)}: ${PAGE_WORDS.earlier}` : PAGE_WORDS.earlier },
@@ -936,11 +964,6 @@ export function pageNode(m, banners = []) {
   // J14: with no current phase's heading drawn on the page (a project with no plan, or a cut that leaves that phase
   // empty, which levelNode then does not draw), NewMark's count heads the list on a line of its own
   if (!m.tree.some((r) => r.item === 'phase' && m.phase && String(m.phase.number) === r.number && matchOf(r, m).any)) items.push(newCountNode(m.bell, m.project));
-  // MapFilter v41: nothing open matches the cut: one line says so and how to see everything
-  if (m.mm && m.mm.filtering && !anyKeptDrawn(m)) {
-    const said = [m.mm.state.cut !== 'all' ? m.mm.cutName : null, m.mm.state.off.size ? plural(m.mm.state.off.size, 'branch hidden', 'branches hidden') : null].filter(Boolean).join(' · ');
-    items.push(n('p', { class: 'tl-mempty', 'data-k': 'tl-map-empty' }, `Nothing open matches “${said}”. ${emptyWhere(m)}`));
-  }
   for (const r of m.tree) items.push(r.children ? levelNode(r, m) : eventNode(r, m));
   // Now: a hairline line, the blue dot and "Now · <time>" in blue, then the read line (timeline-v56-craft.html:3183-3185).
   // S-025 AC6: on a first open, while any part is unread, the list draws no row: it ends "Checking for anything newer…"

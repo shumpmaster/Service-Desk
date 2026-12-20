@@ -97,3 +97,208 @@ test('L-0097: pageLabelPhase gives the phase the page\'s own pill names, and non
   assert.equal(pageLabelPhase(base(null)), null);
   assert.equal(pageLabelPhase(base([ev(1)], {})), null);
 });
+
+// ---------- section 3: the bell's follow-ups ----------
+import { bellModel, newSteps, bellSheetNode, markSeen } from '../../src/lib/tl-bell.js';
+import { memoryStore } from '../../src/lib/tl-place.js';
+
+test('N-3: an event dated after its list\'s read is taken at that read: new before Mark as seen, seen after it', () => {
+  const look = at(1);
+  const listAt = at(3);
+  const later = ev(5); // dated after the list's read (a clock ahead)
+  const steps = newSteps([ev(2), later], look, listAt).get(REPO);
+  assert.ok(steps.has(later.id), 'new while the look is before the list\'s read');
+  assert.equal(steps.get(later.id).at, Date.parse(listAt), 'its time is the list\'s read');
+  // Mark as seen writes up to the list's read: the event is then not new
+  const store = memoryStore({});
+  const { looks } = markSeen(store, at(10), [{ project: REPO, upTo: listAt }], { [REPO]: look });
+  const b = bellModel({ now: at(10), looks, projects: [{ project: REPO, events: [ev(2), later], listAt }] });
+  assert.equal(b.total, 0, 'nothing is new once Mark as seen has written up to the list\'s read');
+  // without a list's time, the event's own time stands
+  assert.equal(newSteps([later], look).get(REPO).get(later.id).at, Date.parse(later.occurred_at));
+});
+
+test('N5-2: times are grouped by the instant they name, not by how the string writes it', () => {
+  const look = '2026-12-02T12:00:00Z';
+  const same = '2026-12-02T12:00:00+00:00';
+  const b = bellModel({ now: at(20), looks: { [REPO]: look, 'acme/Other': same }, projects: [
+    { project: REPO, name: 'Desk', events: [ev(1)], listAt: '2026-12-02T10:00:00Z' },
+    { project: 'acme/Other', name: 'Other', events: [{ ...ev(1), project: 'acme/Other' }], listAt: '2026-12-02T10:00:00+00:00' }] });
+  const t = textOf({ tag: 'div', attrs: {}, children: bellSheetNode(b) });
+  assert.match(t, /The lists of Desk and Other were read at/, t);
+});
+
+// N7-2, N7-3 with the map card's fixture (tests/desk/s020-bell-cut.test.mjs): a look after event 4 leaves 5 and 6 new
+const world2 = () => {
+  const events = [
+    ev(1, { milestones: ['M1'], links: pr(10) }),
+    ev(2, { milestones: ['M1'], links: pr(10), kind: 'review', id: `${REPO}/review/2`, title: 'Spec review, round 1', state: 'failed', state_word: 'Failed' }),
+    ev(3, { milestones: ['M1'], links: pr(10), kind: 'merge', id: `${REPO}/merge/3`, title: 'First spec', state_word: 'Merged' }),
+    ev(4, { milestones: ['M1'] }), ev(5, { milestones: ['M1'] }), ev(6, { milestones: ['M1'], kind: 'decision', id: `${REPO}/decision/6`, title: 'Proceed', who: 'owner' })];
+  return events;
+};
+const bellOf = (events, look) => bellModel({ now: NOW, looks: { [REPO]: look }, projects: [{ project: REPO, events, listAt: NOW }] });
+const dots = (node, out = []) => { if (!node || typeof node !== 'object') return out; if (/tl-newdot/.test(node.attrs.class || '')) out.push(node); for (const c of node.children || []) dots(c, out); return out; };
+const headDot = (nd, num) => { const h = find(nd, (x) => x.attrs && x.attrs['data-row'] === num && /tl-lv/.test(x.attrs.class || '')); return h ? dots(find(h, (x) => x.tag === 'summary')).length : null; };
+
+test('N7-2: under a cut, a folded heading carries the new dot only where a new row the cut keeps is under it', () => {
+  const events = world2();
+  const bell = bellOf(events, at(4.5));
+  const folded = (map) => pageNode(pageModel(base(events, PLAN, { bell, view: { closed: new Set(['3.1']), map } })));
+  assert.equal(headDot(folded(undefined), '3.1'), 1, 'no cut: the fold holds new rows');
+  // the reviews cut keeps only event 2, which is not new: no dot, though the fold holds new rows the cut hides
+  assert.equal(headDot(folded({ cut: 'review' }), '3.1'), 0);
+  // the count on the phase heading stays the bell's
+  assert.ok(textOf(folded({ cut: 'review' })).includes('2 new since you looked'));
+});
+
+test('N7-1: "Nothing open matches" comes before the phase heading that carries the count, as before the count on its own line', () => {
+  const events = world2();
+  const bell = bellOf(events, at(4.5));
+  const nd = pageNode(pageModel(base(events, PLAN, { bell, view: { closed: new Set(['3.1']), map: { cut: 'review' } } })));
+  const order = [];
+  const walk = (x) => { if (!x || typeof x !== 'object') return; order.push(x); for (const c of x.children || []) walk(c); };
+  walk(nd);
+  const empty = order.find((x) => x.attrs && x.attrs['data-k'] === 'tl-map-empty');
+  const count = order.find((x) => x.attrs && x.attrs['data-k'] === 'tl-new-count');
+  assert.ok(empty && count, 'both are drawn');
+  assert.ok(order.indexOf(empty) < order.indexOf(count), 'v56: the empty line first');
+});
+
+test('N7-3: new rows the 20-row window leaves out are said on the Earlier row, and no open heading has a dot with no new row drawn', () => {
+  const events = Array.from({ length: 26 }, (_, i) => ev(i + 1));
+  const bell = bellOf(events, at(2.5)); // 3 to 26 new: 24, the window draws the newest 20
+  const m = pageModel(base(events, {}, { bell }));
+  const t = textOf(find(pageNode(m), byK('tl-earlier')));
+  assert.match(t, /, 4 new since you looked$/, t);
+  // a planned project with every fold open: the milestone's dot only with a new row drawn in it
+  const ev2 = Array.from({ length: 26 }, (_, i) => ev(i + 1, { milestones: ['M1'] }));
+  const b2 = bellOf(ev2, at(2.5));
+  const open = pageNode(pageModel(base(ev2, PLAN, { bell: b2, view: { open: 'all' } })));
+  const drawnNew = dots(find(open, byK('tl-list'))).length;
+  assert.ok(drawnNew > 0);
+  const old = bellOf(ev2, at(0.5)); // only events 1 and 2 are... all new; make only the hidden ones new instead
+  void old;
+  const onlyHidden = bellModel({ now: NOW, looks: { [REPO]: at(0.5) }, projects: [{ project: REPO, events: ev2.slice(0, 3), listAt: NOW }] });
+  const page = pageModel(base(ev2, PLAN, { bell: { ...onlyHidden }, view: { open: 'all' } }));
+  const nd = pageNode(page);
+  assert.equal(headDot(nd, '3.1'), 0, 'the open heading has no dot: its new rows are not drawn');
+  assert.match(textOf(find(nd, byK('tl-earlier'))), /new since you looked/);
+});
+
+// ---------- section 3: the page left, the bell over a frame ----------
+import { createDesk } from '../../src/lib/scheduler.js';
+import { createStore } from '../../src/lib/store.js';
+import { CONFIG, fakeClock } from './helpers.mjs';
+
+test('the page left is no longer wanted: no runs at work and no later branches round are asked for it; shown again, they are', async () => {
+  const SD = CONFIG.projects.find((p) => p.model === 'v3');
+  const H = 'a'.repeat(40);
+  const C = (sha, date, parents = []) => ({ sha, parents: parents.map((s) => ({ sha: s })), commit: { message: 'm', author: { name: 'a', date }, committer: { date } } });
+  const clock = fakeClock(Date.parse(NOW));
+  const bodies = [];
+  const call = async (path, body) => {
+    bodies.push({ path, body, at: clock.now() });
+    if (path === '/api/poll') {
+      return { ok: true, status: 200, json: { project: body.project, state: 'ok', reason: null, retryAfter: null, readAt: NOW,
+        head: body.head ? null : { sha: H, treeSha: 'b'.repeat(40), committedAt: '2026-12-10T17:00:00Z' }, etags: {}, pulls: [], pullUrls: [], pullNext: [],
+        checks: [], checkUrls: [], checkNext: [], checksState: 'ok', tree: body.head ? null : JSON.stringify({ sha: 'b'.repeat(40), truncated: false, tree: [] }),
+        ...(body.active ? { active: { runs: { queued: '{"workflow_runs":[]}', in_progress: '{"workflow_runs":[]}', waiting: '{"workflow_runs":[]}' }, etags: {} } } : {}) } };
+    }
+    const pageAnswer = (it) => (it.k === 'list' ? { ok: true, last: 1, commits: it.page === 1 ? [C(H, '2026-12-10T17:00:00Z')] : [] }
+      : it.k === 'branches' ? { ok: true, next: null, list: [] } : it.k === 'tree' ? { ok: true, truncated: false, blobs: [] } : { ok: false, status: 404 });
+    return { ok: true, status: 200, json: { project: body.project, state: 'ok', blobs: {}, history: {}, compare: {}, ...(Array.isArray(body.page) ? { page: body.page.map(pageAnswer) } : {}) } };
+  };
+  const desk = createDesk({ config: { ...CONFIG, projects: [SD] }, call, clock, store: createStore(null), isVisible: () => true, onChange: () => {}, j11: true });
+  desk.start();
+  await clock.runUntil(Date.parse(NOW) + 1000);
+  const { deskWorld } = await import('../../src/public/timeline.js');
+  const world = () => deskWorld([{ project: SD, model: desk.model(SD.name), snap: desk.snapshot(SD.name) }], desk, clock.now());
+  world().shown(SD.repo);
+  await clock.runUntil(Date.parse(NOW) + 5000);
+  assert.ok(desk.pageReads(SD.name).done, 'the page\'s list is read');
+  assert.ok(bodies.some((b) => b.body.active), 'the runs at work ride the poll while the page is shown');
+  world().left(SD.repo);
+  const since = clock.now();
+  await clock.runUntil(since + 12 * 60_000);
+  const after = bodies.filter((b) => b.at > since);
+  assert.ok(after.some((b) => b.path === '/api/poll'), 'the desk still reads');
+  assert.ok(!after.some((b) => b.body.active), 'no runs at work once the page is left');
+  assert.ok(!after.some((b) => Array.isArray(b.body.page) && b.body.page.some((it) => it.k === 'branches')), 'no later branches round once the page is left');
+  world().shown(SD.repo);
+  const again = clock.now();
+  await clock.runUntil(again + 3 * 60_000);
+  assert.ok(bodies.some((b) => b.at > again && b.body.active), 'shown again, the runs at work are read again');
+  desk.stop();
+});
+
+test('the timeline calls the page left when the owner goes home, never for the bell or the Words sheet drawn over it', async () => {
+  const { installDom } = await import('./fake-dom.mjs');
+  const dom = installDom(`#/t/p/${encodeURIComponent(REPO)}`);
+  const { createTimeline } = await import('../../src/public/timeline.js');
+  const tl = createTimeline(memoryStore({}), { fresh: true });
+  const calls = [];
+  const w = { projects: [REPO], pages: { [REPO]: { events: [ev(1)], levels: [], files: {}, sessions: [], runsActive: [] } },
+    home: { now: NOW, projects: [{ project: REPO, url: '', read: { ok: NOW, failed: null }, events: [], phase: null }], waiting: [] },
+    hasSheet: () => true, hasEvent: () => true, earlier: () => null, shown: (r) => calls.push(['shown', r]), left: (r) => calls.push(['left', r]) };
+  tl.view(`#/t/p/${encodeURIComponent(REPO)}`, w);
+  tl.view('#/t/bell', w);
+  tl.view('#/t/words', w);
+  assert.deepEqual(calls.filter((c) => c[0] === 'left'), [], 'the bell and Words are drawn over the page');
+  tl.view('#/t/', w);
+  assert.deepEqual(calls.filter((c) => c[0] === 'left'), [['left', REPO]]);
+  tl.view('#/t/needs', w);
+  assert.equal(calls.filter((c) => c[0] === 'left').length, 1, 'left once');
+  // the bell opened by its address is drawn over home, never over an empty frame
+  const bell = tl.view('#/t/bell', w);
+  const t = bell.node.textContent || '';
+  assert.ok(/Since you last looked/.test(t), t.slice(0, 200));
+  assert.ok(bell.node.querySelector ? bell.node.querySelector('.tl-behind') : /tl-behind/.test(JSON.stringify(bell.node)), 'home is drawn behind the sheet');
+  if (dom && typeof dom.restore === 'function') dom.restore();
+});
+
+// ---------- section 3: the page's reads at a later open; the summary line before the desk's first read ----------
+import { homeModel } from '../../src/lib/tl-home.js';
+import { summaryLine } from '../../src/lib/tl-ahead.js';
+
+test('piece 10 round 11: a later open whose kept page read was never whole, and whose desk read fails, stays "Checking", never "Can\'t read since" (S-025 AC9, AC11; L-0093)', async () => {
+  const { deskWorld, pageOf } = await import('../../src/public/timeline.js');
+  const NOWMS = Date.parse(NOW);
+  // the device keeps a page read from the first opening that was never whole (no keptAt, nothing drawable); this
+  // opening's desk read has failed and none has finished
+  const desk = { states: new Map([['Desk', { lastSuccessAt: null, failure: { since: NOWMS - 5 * 60000, reason: 'github' } }]]), openedAt: NOWMS - 10 * 60000,
+    pageReads: () => ({ head: null, done: false, drawable: false, version: 0, form: () => ({ files: {} }), commits: new Map(), active: null, activeFailed: false,
+      keptAt: null, at: null, failing: null, built: null, setBuilt: () => {}, more: false }) };
+  const w = deskWorld([{ project: { name: 'Desk', repo: REPO, model: 'v3' }, model: null, snap: {} }], desk, NOWMS);
+  const home = homeModel(w.home);
+  assert.equal(home.projects[0].state, 'checking', 'no read held on the device: being read (AC9)');
+  const m = pageOf({ screen: 'project', project: REPO, event: null, sheet: null, reader: null }, w, home, {});
+  const t = textOf(pageNode(m));
+  assert.ok(t.includes('Checking Desk…'), t.slice(0, 300));
+  assert.ok(!/Can’t read since/.test(t), 'never "Can\'t read since": the device holds no read to show as last read (AC9, AC11)');
+  // the device holding a whole read (keptAt) makes it "Can't read since" that read's time (AC11), before AC14a's banner
+  const kept = { ...desk, openedAt: NOWMS - 2 * 60000, states: new Map([['Desk', { lastSuccessAt: null, failure: { since: NOWMS - 60000, reason: 'github' } }]]),
+    pageReads: () => ({ ...desk.pageReads(), keptAt: NOWMS - 60 * 60000 }) };
+  const w2 = deskWorld([{ project: { name: 'Desk', repo: REPO, model: 'v3' }, model: null, snap: {} }], kept, NOWMS);
+  assert.equal(homeModel(w2.home).projects[0].state, 'cant');
+});
+
+test('Reviewer, map round 4: before the desk\'s first read finishes, the summary line never says "nothing waits on you", though the page\'s list is read', async () => {
+  const { deskWorld, pageOf } = await import('../../src/public/timeline.js');
+  const NOWMS = Date.parse(NOW);
+  const events = planned();
+  const levels = withLevels(events, PLAN);
+  // the page's list is read whole (a kept list at a later open), and the desk's own first read is under way: no
+  // success yet, no failure
+  const desk = { states: new Map([['Desk', { lastSuccessAt: null, failure: null }]]), openedAt: NOWMS - 60000,
+    pageReads: () => ({ head: 'a'.repeat(40), done: true, drawable: true, version: 1, form: () => ({ files: PLAN }), commits: new Map(), active: [], activeFailed: false,
+      keptAt: NOWMS - 3600000, at: NOWMS - 3600000, failing: null, more: false, setBuilt: () => {},
+      built: { form: 0, key: 'k', value: { events, levels, sessions: [], plans: PLAN } } }) };
+  const w = deskWorld([{ project: { name: 'Desk', repo: REPO, model: 'v3' }, model: null, snap: {} }], desk, NOWMS);
+  const home = homeModel(w.home);
+  assert.equal(home.projects[0].state, 'checking', 'home\'s project is being read');
+  const m = pageOf({ screen: 'project', project: REPO, event: null, sheet: null, reader: null }, w, home, {});
+  const s = summaryLine(m);
+  assert.equal(s.state, 'checking', JSON.stringify(s));
+  assert.ok(!/nothing waits on you/i.test(s.long) && !/nothing waits on you/i.test(textOf(pageNode(m))), s.long);
+});

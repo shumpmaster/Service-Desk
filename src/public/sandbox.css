@@ -75,7 +75,10 @@ html.sb *, html.sb *::before, html.sb *::after { box-sizing: border-box; }
 /* Mockup v2's screens (`.v2`) set their own links and paragraphs (AC81): these two resets stop at them, with no weight added. */
 html.sb a:where(:not(.v2 *)) { color: inherit; text-underline-offset: 2px; } /* AC88: a link in its words' ink, underlined as mockup v2 underlines one */
 html.sb :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-html.sb p:where(:not(.v2 *)) { margin: 0; }
+html.sb p:where(:not(.v2 *)):where(:not(html.tl-page *)) { margin: 0; }
+/* On a timeline place (html.tl-page) the same reset weighs nothing, so timeline.css's own paragraph margins (.tl-blsince,
+   .tl-blquiet, .tl-ah-p, …) are drawn as the design spaces them (S-020 sweep); a paragraph no rule spaces still has none. */
+:where(html.sb.tl-page p):where(:not(.v2 *)) { margin: 0; }
 /* AC88: bold inside any text is 600, mockup v2's (AC81: "600 for bold inside any of these"); no rule gives it weight. */
 html.sb :where(b, strong):where(:not(.v2 *)) { font-weight: 600; }
 .sb-screen, .sb-screen * { overflow-wrap: anywhere; word-break: break-word; min-width: 0; }

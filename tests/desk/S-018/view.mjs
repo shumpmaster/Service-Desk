@@ -33,7 +33,7 @@ import { resolvePlace, isTimelineAddress, isBareOpen, TL_HOME, repoName } from '
 import { shellTree, toHtml, textOf, controlsOf } from '../../../src/lib/tl-shell.js';
 import { homeModel, homeNode, bannerNodes, badgeOf, drawnWaiting, phaseOfFiles } from '../../../src/lib/tl-home.js';
 import { waitingRead } from '../../../src/lib/tl-waiting.js';
-import { pageModel, pageNode, drawnRows, pageWaiting, overlayOf, pagePlaces } from '../../../src/lib/tl-page.js';
+import { pageModel, pageNode, drawnRows, pageWaiting, overlayOf, pagePlaces, pageLabelPhase } from '../../../src/lib/tl-page.js';
 import { wordsNode, runRow } from '../../../src/lib/tl-sheets.js';
 import { PLACE_KEY, memoryStore, readKept, keptAt } from '../../../src/lib/tl-place.js';
 import { LOOK_KEY, readLook, markSeen, bellModel, homeBell, bellSheetNode, bellPlaces } from '../../../src/lib/tl-bell.js';
@@ -112,7 +112,8 @@ function homeOf(c, read, bell = null) {
     unfinished: unfinished.has(p.project),
     kept: p.kept === true,
     events: read.events.filter((e) => e.project === p.project),
-    phase: phaseOfFiles(p.files),
+    // L-0097: home's PhaseSeries takes the phase the project page's own label names (tl-page.js pageLabelPhase)
+    phase: pageLabelPhase({ project: p.project, events: read.events, levels: read.levels, files: p.files || {}, sessions: read.sessions }),
   }));
   return homeModel({ now: c.now, openedAt: typeof c.opened_at === 'string' ? c.opened_at : null, projects, waiting, feed: c.feed, bell: bell ? homeBell(bell) : null });
 }

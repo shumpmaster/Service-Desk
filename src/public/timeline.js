@@ -14,7 +14,7 @@ import { shellTree } from './lib/tl-shell.js';
 import { keepAt, keptAt, readKept } from './lib/tl-place.js';
 import { homeModel, homeNode, bannerNodes, badgeOf, phaseOf } from './lib/tl-home.js';
 import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting } from './lib/tl-waiting.js';
-import { pageModel, pageNode, PAGE_SIZE } from './lib/tl-page.js';
+import { pageModel, pageNode, pageLabelPhase, PAGE_SIZE } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
 // piece 13: the bell, its sheet and the last look, kept on this device only (J14, AC50)
@@ -307,6 +307,9 @@ function pageFiles(desk, repo, pr, plans) {
   return files;
 }
 
+// a plain node, as the lib's modules build them (tl-shell.js), for what this file draws itself
+const n_ = (tag, attrs, ...children) => ({ tag, attrs: attrs || {}, children: children.flat(Infinity).filter((c) => c != null && c !== false && c !== '') });
+
 // The waiting entries of each project's last good read, per desk: a read that fails keeps them, as last read (AC16:
 // "a failed read never empties the waiting list"), and a project the page could not draw keeps them too.
 const lastGood = new WeakMap();
@@ -367,6 +370,10 @@ export function deskWorld(built, desk, nowMs) {
       if (v) Object.assign(pages[repo], { events: v.events, levels: v.levels, sessions: v.sessions, files: pageFiles(desk, repo, pr, v.plans) });
       const whole = Boolean(pr && pr.done && v && !r.building);
       Object.assign(unread, { plan: !whole, records: !whole, branches: !whole });
+      // L-0097: once the page's list is read whole, home's PhaseSeries takes the phase the page's own label names, so the
+      // two never disagree; until then home keeps its reading of the project's status file
+      const label = whole ? pageLabelPhase({ project: repo, events: v.events, levels: v.levels, files: pages[repo].files, sessions: v.sessions }) : null;
+      if (whole && !cantShow) projects[projects.length - 1].phase = label;
     } catch (err) {
       // the page stays being read for its events; the error is said, never swallowed
       if (typeof console !== 'undefined') console.error('timeline: a project page\'s events', err);
@@ -418,7 +425,9 @@ export function deskWorld(built, desk, nowMs) {
   const earlier = (repo) => (desk && typeof desk.wantEarlier === 'function' && names.has(repo) ? desk.wantEarlier(names.get(repo)) : null);
   // a project's page shown: the desk reads its parts from now on (the main line, the branches, the runs at work)
   const shown = (repo) => { if (desk && typeof desk.wantPage === 'function' && names.has(repo)) desk.wantPage(names.get(repo)); };
-  return { projects: projects.map((p) => p.project), pages, earlier, shown,
+  // a project's page left: no longer wanted (piece 15), the reads it began finishing
+  const left = (repo) => { if (desk && typeof desk.leavePage === 'function' && names.has(repo)) desk.leavePage(names.get(repo)); };
+  return { projects: projects.map((p) => p.project), pages, earlier, shown, left,
     home: { now: isoOf(nowMs), openedAt: isoOf(desk && desk.openedAt), projects, waiting: ranked(waiting), feed: null } };
 }
 
@@ -449,7 +458,7 @@ export const isTimeline = isTimelineAddress;
 /**
  * The timeline on one opening of the page, over the device's store (src/lib/store.js): what it holds lasts as long as
  * the page, so each opening starts from what the device kept. Returns { view, forgetSaid, keepPlace, restorePlace,
- * leftPlace }.
+ * leftPlace, leftTimeline }.
  */
 export function createTimeline(store, { fresh = freshOpen() } = {}) {
   const said = { address: null, line: null };
@@ -483,7 +492,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   let lastWorld = null;
   let loadingEarlier = false;
   /** Draws the place shown again at once (a fold opened, a page loaded), keeping `anchor` where it was on the screen. */
-  const redrawHere = (anchorKey) => {
+  const redrawHere = (anchorKey, refocus) => {
     try {
       if (!lastWorld || typeof document === 'undefined') return;
       const old = document.querySelector('section.tl');
@@ -495,18 +504,25 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       old.replaceWith(api.view(location.hash, lastWorld).node);
       const after = find(anchorKey);
       if (after && top != null) window.scrollBy(0, after.getBoundingClientRect().top - top);
+      // the control the owner pressed is drawn anew: focus goes back to it, else to the row it kept in place, never
+      // to the page's body (keyboard and screen-reader users keep their place)
+      if (refocus) {
+        const to = document.querySelector(refocus) || after;
+        if (to && typeof to.focus === 'function') {
+          if (!/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(String(to.tagName).toUpperCase()) && !to.hasAttribute('tabindex')) to.setAttribute('tabindex', '-1');
+          to.focus({ preventScroll: true });
+        }
+      }
     } catch (err) {
       // the next drawing of the page shows it; the failure is said, never swallowed
       if (typeof console !== 'undefined') console.error('timeline: redrawing the place', err);
-    } finally {
-      loadingEarlier = false;
     }
   };
   const projectShown = () => {
     const el = typeof document !== 'undefined' ? document.querySelector('[data-k="tl-page"]') : null;
     return el ? el.getAttribute('data-project') : null;
   };
-  const loadEarlier = () => {
+  const loadEarlier = (pressed = false) => {
     const repo = projectShown();
     if (!repo || loadingEarlier) return;
     loadingEarlier = true;
@@ -520,13 +536,19 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     const hiddenNow = Boolean(btn && btn.getAttribute('data-hidden') === 'yes');
     const shown = btn ? Number(btn.getAttribute('data-shown')) : NaN;
     v.pages = Math.max(v.pages + 1, Number.isFinite(shown) ? Math.floor(shown / PAGE_SIZE) + 1 : 0);
+    const refocus = pressed || (btn && typeof btn.contains === 'function' && btn.contains(document.activeElement)) ? '[data-earlier]' : null;
+    // only this read clears its own flag: another redraw (a fold opened while it reads) does not start a second read
     if (hiddenNow || !lastWorld || typeof lastWorld.earlier !== 'function') {
-      redrawHere(anchor);
+      loadingEarlier = false;
+      redrawHere(anchor, refocus);
       return;
     }
     Promise.resolve(lastWorld.earlier(repo)).catch((err) => {
       if (typeof console !== 'undefined') console.error('timeline: reading earlier events', err);
-    }).finally(() => redrawHere(anchor));
+    }).finally(() => {
+      loadingEarlier = false;
+      redrawHere(anchor, refocus);
+    });
   };
   /** FixedCentre: the smallest row the centre line crosses takes the light wash. */
   const markCentre = () => {
@@ -547,7 +569,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   // J14: the last look this device holds for each project (never sent, committed or logged); Mark as seen writes, for
   // each project the bell counted, the earlier of the moment it is pressed and the as-of time of the list it was counted
   // from, never earlier than the project's previous look (tl-bell.js markSeen); and where the device's storage refuses it, or is known on load
-  // not to keep it, the sheet says it can't be kept, each visit then a first look
+  // not to keep it, the sheet says so in cantKeepWords' words: with no look held, each visit is a first look; with looks
+  // held and only the write refused, the bell still counts from the last saved look (Design round 5)
   let look = readLook(store);
   look = { ...look, cantKeep: !look.writable };
   let lastBell = null;
@@ -681,7 +704,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
           }
         }
         // AC11: the row that loads the page of earlier events before the ones shown
-        if (e.target && e.target.closest && e.target.closest('[data-earlier]')) loadEarlier();
+        if (e.target && e.target.closest && e.target.closest('[data-earlier]')) loadEarlier(true);
         // TopPills: the phase pill's menu goes to a phase's row, at the centre (FixedCentre)
         const g = e.target && e.target.closest ? e.target.closest('[data-goto]') : null;
         const to = g ? document.getElementById(g.getAttribute('data-goto')) : null;
@@ -739,6 +762,18 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   } catch {
     // no page: nothing to listen to
   }
+  // the project whose page was last shown, until the owner leaves it (piece 15)
+  let wanted = null;
+  // What BellSheet is drawn over: the project's page it was opened from, else home (piece 15: never an empty frame).
+  const behindBell = (opened, r, world, home, bell, banners) => {
+    const from = opened && opened.from ? resolvePlace(opened.from, world) : null;
+    if (from && from.place && from.place.screen === 'project' && !from.place.sheet && !from.place.reader) {
+      const pg = pageOf({ ...from.place, event: null }, world, home, pageView(from.place.project), null);
+      pg.bell = bell;
+      return n_('div', { class: 'tl-behind', 'aria-hidden': 'true', inert: '' }, pageNode(pg, banners));
+    }
+    return n_('div', { class: 'tl-behind', 'aria-hidden': 'true', inert: '' }, homeNode(home, banners));
+  };
   const api = {
     /** The owner moved on (to any other place, or to a core screen): the line goes. */
     forgetSaid() {
@@ -782,13 +817,20 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       const page = r.place.screen === 'project' ? pageOf(r.place, world, home, pageView(r.place.project), opened) : null;
       if (page) page.bell = bell;
       if (page && world && typeof world.shown === 'function') world.shown(r.place.project);
+      // piece 15: the page the owner left (home, Needs you, More or another project; the bell and the Words sheet are
+      // drawn over it, so they leave nothing) is no longer wanted; a core screen leaves it too (leftTimeline)
+      const leaving = wanted && (page ? wanted !== r.place.project : ['home', 'needs', 'more'].includes(r.place.screen));
+      if (leaving && world && typeof world.left === 'function') world.left(wanted);
+      if (page) wanted = r.place.project;
+      else if (leaving) wanted = null;
       const tree = shellTree({ place: r.place, notFound, desk }, { home: (pl, banners) => homeNode(home, banners),
         project: page ? (pl, banners) => pageNode(page, banners) : undefined,
         // the Words sheet (Glossary, AC53), over the frame: it returns where it was opened from (home, where its ? is,
         // when opened by its address), with the dotted word it was opened on lit and scrolled to, once
         words: (pl, banners) => [banners, wordsNode({ closeHref: opened && opened.from !== r.address ? opened.from : '#/t/', entry: opened ? opened.entry : null })],
-        // BellSheet over the frame: it returns where the bell was tapped (home or a project's page)
-        bell: (pl, banners) => [banners, bellSheetNode(bell, { closeHref: opened && opened.from !== r.address ? opened.from : '#/t/' })] });
+        // BellSheet over the place it was opened from (home or a project's page), never over an empty frame: opened by
+        // its address alone it is drawn over home, where its close mark returns (piece 15)
+        bell: (pl, banners) => [behindBell(opened, r, world, home, bell, banners), bellSheetNode(bell, { closeHref: opened && opened.from !== r.address ? opened.from : '#/t/' })] });
       if (opened && opened.entry && !opened.lit && typeof requestAnimationFrame === 'function') {
         opened.lit = true;
         requestAnimationFrame(() => { const h = document.querySelector('[data-k="tl-words-hit"]'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'center' }); });
@@ -827,6 +869,14 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     /** Forget which addresses were put back, so an address opened again restores its place again. */
     leftPlace(address) {
       restored.delete(address);
+    },
+    /**
+     * Piece 15, round 2 (L-0070): the owner left the timeline for a core screen. Any place that is not the page leaves
+     * it, so the page last shown is no longer wanted (`world.left`), as going home does: its later reads stop.
+     */
+    leftTimeline(world = lastWorld) {
+      if (wanted && world && typeof world.left === 'function') world.left(wanted);
+      wanted = null;
     },
   };
   return api;

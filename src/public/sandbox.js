@@ -5533,6 +5533,8 @@ export function startSandbox(opts = {}) {
       return;
     }
     if (tlShown) timeline.leftPlace(tlShown);
+    // piece 15, round 2 (L-0070): a core screen is not the page, so the page last shown is no longer wanted
+    timeline.leftTimeline();
     timeline.forgetSaid(); // AC48: on a core screen the owner has moved on, so the line does not come back
     tlShown = null;
     if (r.kind === 'waiting') {

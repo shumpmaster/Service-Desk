@@ -136,7 +136,8 @@ test('S-023 Risks, S-020:553: the first-open request count for Service-Desk, wit
   const desk1 = before;
   // the project's page shown: its own reads (the main line's newest page, the branches, the runs at work)
   const { deskWorld } = await import('../../src/public/timeline.js');
-  deskWorld([{ project: SD, model: desk.model(SD.name), snap: desk.snapshot(SD.name) }], desk, clock.now()).shown(SD.repo);
+  const w0 = deskWorld([{ project: SD, model: desk.model(SD.name), snap: desk.snapshot(SD.name) }], desk, clock.now());
+  w0.shown(SD.repo);
   await settle();
   // S-025: then the minutes until every part of the page's list is read (the commit list and the branches first, then
   // the plans and spec headers, then the other record files, AC2)
@@ -168,4 +169,12 @@ test('S-023 Risks, S-020:553: the first-open request count for Service-Desk, wit
   assert.deepEqual(w.pages[SD.repo].unread, { plan: false, records: false, branches: false }, 'every part of the page is read');
   assert.ok(Object.keys(form.files).length > 1000, 'the record files are read');
   assert.ok(Array.isArray(pr.active), 'the runs at work are read');
+  // L-0097 (the sweep): once the page's list is read whole, home's PhaseSeries names the phase the page's own label
+  // names, whatever home's reading of the status file said before
+  const { pageModel } = await import('../../src/lib/tl-page.js');
+  const pg = w.pages[SD.repo];
+  const label = pageModel({ now: w.home.now, project: SD.repo, events: pg.events, levels: pg.levels, files: pg.files, sessions: pg.sessions, runsActive: [], read: { ok: w.home.now } }).phase;
+  t.diagnostic(`home's phase before the page's list was read: ${JSON.stringify(w0.home.projects[0].phase)}; after: ${JSON.stringify(w.home.projects[0].phase)}; the page's label: ${JSON.stringify(label)}`);
+  assert.ok(label && label.current, 'the page labels a phase');
+  assert.equal(w.home.projects[0].phase && w.home.projects[0].phase.current, label.current, 'home names the page label\'s phase');
 });

@@ -135,15 +135,19 @@ export function whenOf(e) {
  * event where the read holds it; `rolled` the new events rolled into it; `at` the step's own time where the step is new,
  * else the newest new event's (never a time before the last look).
  */
-export function newSteps(events, look) {
+export function newSteps(events, look, listAt = null) {
   const t = ms(look);
   const out = new Map();
   if (!Number.isFinite(t)) return out;
+  // N-3: an event cannot have happened after the read of the list that holds it; one dated later (a clock ahead) is
+  // taken at the list's read, so Mark as seen, which writes up to that read, sees it (never new until a later read)
+  const cap = ms(listAt);
+  const whenOf_ = Number.isFinite(cap) ? (e) => Math.min(whenOf(e), cap) : whenOf;
   const byId = new Map();
   for (const e of list(events)) if (e && typeof e.id === 'string') byId.set(`${e.project} ${e.id}`, e);
   for (const e of list(events)) {
     if (!e || e.waits_on_owner === true) continue;
-    const w = whenOf(e);
+    const w = whenOf_(e);
     if (!(w > t)) continue;
     const id = typeof e.rolls_into === 'string' && e.rolls_into ? e.rolls_into : e.id;
     let m = out.get(e.project);
@@ -154,19 +158,19 @@ export function newSteps(events, look) {
     else s.own = true;
     if (w > s.newest) s.newest = w;
   }
-  for (const m of out.values()) for (const s of m.values()) s.at = s.own && s.step && Number.isFinite(whenOf(s.step)) ? whenOf(s.step) : s.newest;
+  for (const m of out.values()) for (const s of m.values()) s.at = s.own && s.step && Number.isFinite(whenOf_(s.step)) ? whenOf_(s.step) : s.newest;
   return out;
 }
 
 // S-025 AC5: a minute's redraw does not count again what it counted, nor scan a list again for its newest time: each is
 // kept with the events list it was worked from (the page keeps its list as built across minutes) and the last look
 const counted = new WeakMap();
-function freshOf(events, look) {
+function freshOf(events, look, listAt = null) {
   if (!Array.isArray(events)) return new Map();
   const hit = counted.get(events);
-  if (hit && hit.look === look) return hit.value;
-  const value = newSteps(events, look);
-  counted.set(events, { look, value });
+  if (hit && hit.look === look && hit.listAt === listAt) return hit.value;
+  const value = newSteps(events, look, listAt);
+  counted.set(events, { look, listAt, value });
   return value;
 }
 const idsCache = new WeakMap();
@@ -215,7 +219,7 @@ export function bellModel({ now, tz = TZ, looks = {}, cantKeep = false, projects
     if (first) continue;
     const look = lk[p.project];
     if (!isMoment(look)) { fresh0.push({ project: p.project, name }); continue; }
-    const steps = freshOf(p.events, look).get(p.project) || new Map();
+    const steps = freshOf(p.events, look, asOf).get(p.project) || new Map();
     counts[p.project] = steps.size;
     if (steps.size) fresh.set(p.project, idsOf(steps));
     if (!steps.size) {
@@ -385,8 +389,10 @@ function uncountedLine(b) {
     [yet.length ? `Not counted yet: ${yet.map((p) => p.name).join(', ')}.${b.counted.length && !b.cantKeep ? ` ${BELL_WORDS.howToCount}` : ''}` : null, none ? `${none}.` : null].filter(Boolean).join(' ')) : null;
 }
 /** Since when the sheet reads: the one last look, or each project's where they differ. */
+// N5-2: times are told apart by the instant they name, never by how the string writes it ("…Z" and "…+00:00" are one look)
+const byInstant = (ts) => [...new Map(ts.filter(Boolean).map((t) => [ms(t), t])).values()];
 function sinceWords(b) {
-  const ts = [...new Set(b.groups.map((g) => g.look).concat(b.quiet.map((q) => b.looks[q.project])).filter(Boolean))];
+  const ts = byInstant(b.groups.map((g) => g.look).concat(b.quiet.map((q) => b.looks[q.project])));
   const to = `to now, ${clockWords(b.now, b.now, b.tz)}. Oldest first, as the timeline reads.`;
   return ts.length === 1 ? `Since ${clockWords(ts[0], b.now, b.tz)}, when you last looked, ${to}` : `Since you last looked at each project, ${to}`;
 }
@@ -394,7 +400,7 @@ function sinceWords(b) {
 /** When the owner last looked at the quiet projects: one time, or each project's own (N2, as sinceWords). */
 function lookedWords(b) {
   const at = b.quiet.map((q) => [q.name, b.looks[q.project]]).filter(([, t]) => t);
-  const ts = [...new Set(at.map(([, t]) => t))];
+  const ts = byInstant(at.map(([, t]) => t));
   if (ts.length <= 1) return ts.length ? `You looked at ${clockWords(ts[0], b.now, b.tz)}.` : '';
   return `You looked at each project at its own time: ${at.map(([nm_, t]) => `${nm_} at ${clockWords(t, b.now, b.tz)}`).join(', ')}.`;
 }
@@ -475,7 +481,7 @@ function noCompareLines(b) {
   // the projects sharing a list's time and a look named in one sentence (R4)
   const byTimes = new Map();
   for (const p of old) {
-    const k = `${p.listAt} ${p.look}`;
+    const k = `${ms(p.listAt)} ${ms(p.look)}`;
     if (!byTimes.has(k)) byTimes.set(k, []);
     byTimes.get(k).push(p);
   }

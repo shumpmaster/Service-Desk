@@ -44,6 +44,10 @@ html.tl-page, .tl {
   --shadow-float: 0 6px 20px #1c1d2112, 0 1px 3px #1c1d210d, inset 0 0 0 1px #ffffffb3; --shadow-card: 0 1px 3px #1c1d2112; --shadow-chip: inset 0 1px 0 #ffffffb3, inset 0 -1px 0 #1c1d2114, 0 1px 2px #1c1d2114; --shadow-chip-selected: inset 0 1px 0 #ffffffcc, inset 0 -1px 0 #7d93a826, 0 2px 6px #1c3a5a1f, 0 1px 2px #1c1d2112;
   --shadow-groove: inset 0 1px 2px #1c1d2129, 0 1px 0 #ffffffe6; --shadow-map-card: 0 1px 2px #141e3c0f, 0 12px 30px -8px #141e4633; --shadow-sheet: 0 10px 40px #1c1d211f, 0 1px 3px #1c1d210d, inset 0 0 0 1px #ffffffcc;
 }
+/* S-020 sweep (contrast): the page's words sit on the ground's field (its three washes), where the second ink is the
+   tokens' --text-2-on-field (light #5a5c60; in dark the block below sets #98989f, the same), as v56 sets --text-2 for the whole page; the plain
+   #6b6d71 gives 4.4:1 there, under AC's 4.5:1. */
+.tl, html.tl-page { --text-2: var(--text-2-on-field); }
 @media (prefers-color-scheme: dark) {
 html.tl-page, .tl {
   --ground: #000000; --ground-document: #0b0b0c; --surface: #1c1c1e; --surface-floating: #2c2c3270;
@@ -186,6 +190,9 @@ html.tl-page .tl a.tl-textbtn { display: inline-flex; align-items: center; min-h
 .tl-prl-row .code { font: 400 12px/16px var(--font-sans); color: var(--text-2); }
 .tl-prl-row .q { font: 600 16px/21px var(--font-sans); color: var(--text-1); }
 .tl-prl-row .why { font: 400 13px/18px var(--font-sans); color: var(--text-2); }
+/* the short form's "Your answer brings:" (ShortCard; v56 .dc-yield: 13/18 in the second ink, its label in the first) */
+.tl-prl-row .yield { font: 400 13px/18px var(--font-sans); color: var(--text-1-soft); }
+.tl-prl-row .yield b { font-weight: 600; color: var(--text-1); }
 .tl-prl-row .why b { font-weight: 600; color: var(--text-1); }
 .tl-prl-row .tl-asof { font: 400 13px/18px var(--font-sans); color: var(--text-2); }
 .tl-prl-row .tl-irr { align-self: flex-start; padding: 0 7px; border-radius: var(--radius-6); font: 600 13px/18px var(--font-sans); color: var(--status-bad-tag); background: var(--status-bad-tag-bg); }
@@ -203,6 +210,11 @@ html.tl-page .tl a.tl-wbtn.main { color: var(--ink-button-text); background: var
   background: linear-gradient(165deg, rgba(255,255,255,.62), rgba(255,255,255,.08) 38%, rgba(255,255,255,0) 60%, rgba(255,255,255,.22)), var(--map-card);
   -webkit-backdrop-filter: blur(28px) saturate(2.2); backdrop-filter: blur(28px) saturate(2.2);
   box-shadow: inset 0 0 0 1px var(--map-card-edge), inset 0 1px 0 rgba(255,255,255,.95), var(--shadow-map-card); }
+/* S-020 sweep (contrast): in dark the sheen is v56's own dark one (--mc-sheen: 9% white fading by 42%), not the light
+   one, whose 62% white corner put the project's name at 3.9:1 */
+@media (prefers-color-scheme: dark) {
+  .tl-wgroup { background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,0) 42%), var(--map-card); }
+}
 html.tl-page .tl a.tl-prow { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 0; min-height: var(--size-hit); color: var(--text-1); }
 .tl-prow .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; align-items: flex-start; }
 .tl-prow .l1 { width: 100%; display: flex; align-items: baseline; gap: 8px; font: 600 16px/21px var(--font-sans); color: var(--text-1); }
@@ -433,6 +445,9 @@ html.tl-page .tl a.tl-sheet-close { position: absolute; top: 10px; right: 12px; 
 .tl-sheet .kd .tl-dot { color: inherit; }
 .tl-sheet .oc, .tl-sheet .kl { margin: 6px 0 0; font: 400 16px/22px var(--font-sans); color: var(--text-1); }
 .tl-sheet .kl { color: var(--text-2-on-field); font-size: 15px; }
+/* S-020 sweep (contrast): on the dark sheet's glass a bright row behind can lift the ground to 4.1:1 under the second ink;
+   the kind's line takes v56's one step further from the glass (as v56 does for the map's words), 5:1 there. */
+@media (prefers-color-scheme: dark) { .tl-sheet .kl { color: #a7a7ad; } }
 .tl-sheet .ln { margin: 4px 0 0; font: 400 15px/21px var(--font-sans); color: var(--text-1); }
 .tl-sheet .ln b { font-weight: 600; }
 .tl-sheet .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0; }
@@ -562,6 +577,7 @@ html.tl-page .tl .tl-blrows a { display: flex; align-items: flex-start; gap: 10p
 .tl-blrows .t small { display: block; margin-top: 2px; font: 400 12.5px/17px var(--font-sans); color: var(--text-2-on-field); }
 .tl-blrows .cv, .tl-bllink .cv { flex: none; width: 12px; height: 12px; margin-top: 4px; color: var(--text-2-on-field); }
 .tl-blquiet, .tl-blnot { margin: 10px 0 0; font: 400 14px/20px var(--font-sans); color: var(--text-2-on-field); }
+.tl-blnot { margin-top: 8px; } /* v56 .bl-not: 8 px above, where .bl-quiet has 10 */
 html.tl-page .tl a.tl-bllink { display: inline-flex; align-items: center; gap: 2px; min-height: var(--size-hit); font-weight: 600; color: var(--text-1); }
 .tl-blacts { margin-top: 14px; }
 .tl .tl-blmain { display: inline-flex; align-items: center; min-height: var(--size-hit); padding: 0 18px; border-radius: 22px; background: var(--ink-button); color: var(--ink-button-text); font: 600 15px/20px var(--font-sans); }
@@ -734,6 +750,7 @@ html.tl-page .tl a.tl-ah-gate { color: var(--text-1); text-decoration: none; }
 .tl-ah-card { margin: 16px 0 0; padding: 12px 14px; border-radius: var(--radius-12); box-shadow: inset 0 0 0 1px var(--separator); }
 .tl-ah-k { margin: 0; font: 600 12px/16px var(--font-sans); letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); }
 .tl-ah-p { margin: 6px 0 0; font: 400 14px/19px var(--font-sans); color: var(--text-1); }
+.tl-ah-p + .tl-ah-p { margin-top: 8px; } /* v56 .ah-p: 8 px between its lines */
 .tl-ah-p.dim { color: var(--text-2); }
 .tl-ah-card .tl-npbtn { margin-top: 10px; }
 .tl-ah-ny { display: flex; flex-wrap: wrap; gap: 2px 6px; margin: 8px 0 0; font: 400 15px/20px var(--font-sans); color: var(--text-1); }
@@ -753,7 +770,7 @@ html.tl-page .tl button.tl-sheet-x { position: absolute; top: 10px; right: 12px;
 .tl-ah-ord .t { flex: 1; display: flex; flex-direction: column; font: 400 15px/20px var(--font-sans); }
 .tl-ah-ord .w { font: 400 13px/18px var(--font-sans); color: var(--text-2-on-field); }
 html.tl-page .tl .tl-ah-mv { flex: none; width: var(--size-hit); height: var(--size-hit); border-radius: var(--radius-full); border: 0; background: var(--fill); color: var(--text-1); font: 600 17px/1 var(--font-sans); cursor: pointer; }
-.tl-ah-text { box-sizing: border-box; width: 100%; margin: 8px 0; padding: 10px 12px; border-radius: var(--radius-12); border: 1px solid var(--control-border); background: var(--surface); color: var(--text-1); font: 400 16px/21px var(--font-sans); }
+.tl-ah-text { box-sizing: border-box; width: 100%; margin: 8px 0; padding: 10px 12px; border-radius: var(--radius-12); border: 1px solid var(--icon); background: var(--surface); color: var(--text-1); font: 400 16px/21px var(--font-sans); } /* S-020 sweep: its edge at 3:1 or better (--control-border gave 1.5:1) */
 .tl-ah-sheet .tl-npbtn { border: 0; cursor: pointer; margin-top: 8px; }
 .tl-ah-gl { display: flex; align-items: center; gap: 10px; margin: 8px 0 0; font: 400 14px/19px var(--font-sans); color: var(--text-2-on-field); }
 .tl-ab-ph { list-style: none; margin: 4px 0 0; padding: 0; }

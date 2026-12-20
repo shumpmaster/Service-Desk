@@ -270,12 +270,17 @@ test('3 (Design B1): on the page a name is in sight while its lane is, inside th
   // a lane from 100 to 900, its name 120 wide, on the button's line: in sight from the frame's left
   const [x1] = placeLabels([{ x0: 100, x1: 900, w: 120, y: 35, top: 24 }], view);
   assert.equal(x1, 304);
-  // a lane starting near the right edge, beside the button: stepped left of it
-  const [x2] = placeLabels([{ x0: 560, x1: 900, w: 120, y: 35, top: 24 }], view);
-  assert.ok(x2 + 120 <= 600 - 8, `${x2}: clear of the button`);
+  // a lane in sight from the frame's left, beside the button: its name clear of the button
+  const [x2] = placeLabels([{ x0: 304, x1: 640, w: 120, y: 35, top: 24 }], view);
+  assert.ok(x2 + 120 <= 600 - 8 && x2 >= 304, `${x2}: clear of the button`);
   // below the button's line, only the frame's edge holds it
-  const [x3] = placeLabels([{ x0: 600, x1: 900, w: 120, y: 75, top: 64 }], view);
+  const [x3] = placeLabels([{ x0: 304, x1: 700, w: 120, y: 75, top: 64 }], view);
   assert.ok(x3 + 120 <= 660 - 6 && x3 >= 304, `${x3}: inside the frame`);
+  // never stepped before its lane's first station (sweep): beside the button it is cut to the room from there, else
+  // hidden while the frame has no room for it
+  assert.deepEqual(placeLabels([{ x0: 500, x1: 900, w: 120, y: 35, top: 24 }], view), [{ x: 500, w: 92 }]);
+  assert.deepEqual(placeLabels([{ x0: 560, x1: 900, w: 120, y: 35, top: 24 }], view), [null]);
+  assert.deepEqual(placeLabels([{ x0: 600, x1: 900, w: 120, y: 75, top: 64 }], view), [null]);
   // two on one line that would touch: the second steps right of the first
   const [a, b] = placeLabels([{ x0: 304, x1: 900, w: 120, y: 75, top: 64 }, { x0: 330, x1: 900, w: 80, y: 75, top: 64 }], view);
   assert.ok(b >= a + 120 + 8, `${a}, ${b}: not on each other`);

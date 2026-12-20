@@ -51,11 +51,13 @@ test('B3: with the plans or spec headers unread, the pill, its menu and the list
   const m = pageModel(base(events, { unreadParts: { plan: true, records: false, branches: false } }));
   assert.equal(m.state, 'checking');
   const t = textOf(pageNode(m));
-  for (const w of ['No phases', 'None is on record']) assert.ok(!t.includes(w), w);
+  for (const w of ['No phases', 'When a plan is on record']) assert.ok(!t.includes(w), w);
   const pill = pillsOf(pageNode(m)).children[1];
   assert.match(textOf(pill), /^Checking/, 'the phase pill says Checking');
-  // S-025 AC6: "Checking <project>…" shows once on the screen, ProjectStates' line under the pills; the menu says Checking
-  assert.ok(textOf(pill).replace(/^Checking/, '').includes('Checking') && !textOf(pill).includes('Checking Desk…'), 'its menu says Checking');
+  // S-025 AC6: "Checking <project>…" shows once on the screen, ProjectStates' line under the pills; the pill says Checking
+  // and its menu says in its own words that the phases are being read, never "Checking" twice (piece 10, N5)
+  assert.ok(textOf(pill).includes('Its phases show here once they are read.') && !textOf(pill).includes('Checking Desk…'), 'its menu says the phases are being read');
+  assert.equal((textOf(pill).match(/Checking/g) || []).length, 1, textOf(pill));
   assert.equal((textOf(pageNode(m)).match(/Checking Desk…/g) || []).length, 1, 'the page says Checking <project>… once');
   assert.ok(textOf(pageNode(m)).includes('Checking Desk…'));
 });
@@ -66,7 +68,8 @@ test('B3: with record files unread, the phases read so far are listed, and the p
   const pill = pillsOf(pageNode(m)).children[1];
   assert.match(textOf(pill), /^Checking/);
   assert.ok(textOf(pill).includes('Build'), 'the menu lists the phase read');
-  assert.ok(textOf(pill).replace(/^Checking/, '').includes('Checking') && !textOf(pill).includes('Checking Desk…'), 'and says the rest is being read (S-025 AC6: in its own word)');
+  assert.ok(textOf(pill).includes('Any other phase shows here once the rest is read.') && !textOf(pill).includes('Checking Desk…'), 'and says the rest is being read (S-025 AC6: in its own words)');
+  assert.equal((textOf(pill).match(/Checking/g) || []).length, 1, textOf(pill));
   // branches the read cannot place are an unread part too
   assert.ok(!pageModel(base(events, { unreadParts: { branches: true } })).parts.events);
 });
@@ -74,7 +77,7 @@ test('B3: with record files unread, the phases read so far are listed, and the p
 test('B3: "No phases yet" only when the read shows there is no plan; a plan with no event in a phase names its first phase', () => {
   const none = pageModel(base([ev(1)], { files: {}, unreadParts: { plan: false, records: false, branches: false } }));
   assert.ok(textOf(pageNode(none)).includes('No phases yet'));
-  assert.ok(textOf(pageNode(none)).includes('None is on record yet'));
+  assert.ok(textOf(pageNode(none)).includes('When a plan is on record, its phases and gates show here.'));
   const planned = pageModel(base([ev(1)], { unreadParts: { plan: false, records: false, branches: false } }));
   assert.deepEqual(planned.phase, { current: 'Design', number: 2 });
   assert.ok(!textOf(pageNode(planned)).includes('No phases'));

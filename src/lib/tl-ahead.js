@@ -371,8 +371,22 @@ function askSheets(m, a) {
   return out;
 }
 
-/** Ahead (AheadSection): { node, places }. */
+/**
+ * Ahead (AheadSection): { node, places }. S-025 AC5: made once for each list built and what it reads (the plans, the
+ * waiting rows, the read state and the order), never because a minute passed.
+ */
+const aheadMemo = new WeakMap();
 export function aheadNode(m) {
+  const key = m.tree && typeof m.tree === 'object' ? m.tree : null;
+  const sig = JSON.stringify([m.project, m.name, m.state, m.parts && m.parts.events, m.statusPhase, m.phase && m.phase.current, m.order,
+    list(m.waiting).map((e) => [e.id, e.kind, e.title, e.holds_up])]);
+  const hit = key ? aheadMemo.get(key) : null;
+  if (hit && hit.sig === sig && hit.files === m.files) return hit.value;
+  const value = aheadBuild(m);
+  if (key) aheadMemo.set(key, { sig, files: m.files, value });
+  return value;
+}
+function aheadBuild(m) {
   const a = aheadModel(m);
   const head = [n('p', { class: 'dv' }, AHEAD_WORDS.ahead), n('p', { class: 'l' }, a.hasPlan || a.reading ? AHEAD_WORDS.line : `What comes next for ${m.name}.`)];
   const places = { 'steps next': null, 'not milestones yet': a.notYet.length ? a.notYet.map((x) => `${x.name} · ${x.what}`).join('; ') : NR };

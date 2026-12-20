@@ -37,12 +37,17 @@ export function ensureStyles() {
 /** A shell tree's node as an element (svg in its own namespace); text as text. */
 export function domOf(node, inSvg = false) {
   if (typeof node === 'string') return document.createTextNode(node);
-  // piece 11 (S-025 AC5): a part drawn under the same name as one on the screen (the map card's frame, `data-sig`) is
-  // that same element, moved into the new drawing: a minute's redraw neither makes it again nor walks it
-  const sig = node.attrs && node.attrs['data-sig'];
-  if (sig && /^[\w-]+$/.test(sig)) {
-    const shown = document.querySelector(`[data-sig="${sig}"]`);
-    if (shown) return shown;
+  // piece 11 (S-025 AC5): a part that carries its markup (`keep`, the map card's frame), drawn under the same name
+  // (`data-sig`) as one on the screen, is made as a stand-in only: the page's morph (sandbox.js) leaves the one on the
+  // screen as it is, its markup (`_html`) the same; a redraw that replaces the place has the map moved into the stand-in
+  // from the one it replaced (tl-map.js installMap). Either way a minute's redraw neither makes the map again nor walks it.
+  const keep = node.keep;
+  if (keep && typeof keep.html === 'string') {
+    const shown = /^[\w-]+$/.test(String(keep.sig)) ? document.querySelector(`[data-sig="${keep.sig}"]`) : null;
+    const el = domOf({ ...node, keep: null, children: shown && keep.stand ? [keep.stand] : node.children }, inSvg);
+    el._html = keep.html;
+    if (shown && keep.stand) el._from = shown;
+    return el;
   }
   const svg = inSvg || node.tag === 'svg';
   const el = svg ? document.createElementNS(SVG, node.tag) : document.createElement(node.tag);

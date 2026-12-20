@@ -1,11 +1,12 @@
 // A small DOM for driving src/public/timeline.js's DOM path in node (no library: the desk has no dependencies). It holds
-// what the timeline's page code touches: elements and text, attributes, `details.open`, append and replaceWith,
-// closest / querySelector(All) for compound selectors (tag, .class, #id, [attr], [attr="v"]) joined by spaces, the
+// what the timeline's page code touches: elements and text, attributes, `details.open`, append, replaceWith and cloneNode,
+// a MutationObserver told after each change, closest / querySelector(All) for compound selectors (tag, .class, #id, [attr], [attr="v"]) joined by spaces, the
 // document's and window's listeners, scrolling, and a layout in which each element is 40 px high in tree order.
 
 class FakeText {
   constructor(text) { this.nodeType = 3; this.data = String(text); this.parentNode = null; }
   get textContent() { return this.data; }
+  cloneNode() { return new FakeText(this.data); }
 }
 
 function splitSelector(sel) {
@@ -85,6 +86,12 @@ export class FakeElement {
   get open() { return this.hasAttribute('open'); }
   set open(v) { if (v) this.setAttribute('open', ''); else this.removeAttribute('open'); }
   get id() { return this.getAttribute('id') || ''; }
+  cloneNode(deep = false) {
+    const c = new FakeElement(this.tagName, this.ownerDocument);
+    for (const [k, v] of this.attributes) c.attributes.set(k, v);
+    if (deep) for (const n of this.childNodes) c.append(n.cloneNode(true));
+    return c;
+  }
   append(...nodes) {
     for (const n of nodes) {
       const node = typeof n === 'string' ? new FakeText(n) : n;
@@ -92,6 +99,7 @@ export class FakeElement {
       node.parentNode = this;
       this.childNodes.push(node);
     }
+    if (this.ownerDocument && this.ownerDocument.mutated) this.ownerDocument.mutated();
   }
   replaceWith(node) {
     if (!node || (node.nodeType !== 1 && node.nodeType !== 3)) throw new TypeError('fake-dom: replaceWith takes a node');
@@ -100,6 +108,7 @@ export class FakeElement {
     p.childNodes[p.childNodes.indexOf(this)] = node;
     node.parentNode = p;
     this.parentNode = null;
+    if (this.ownerDocument && this.ownerDocument.mutated) this.ownerDocument.mutated();
   }
   get children() { return this.childNodes.filter((c) => c.nodeType === 1); }
   get textContent() { return this.childNodes.map((c) => c.textContent).join(''); }
@@ -149,6 +158,15 @@ export function installDom(hash = '#/t') {
     addEventListener: (type, fn) => { if (!listeners.win.has(type)) listeners.win.set(type, []); listeners.win.get(type).push(fn); },
     dispatch(type, init = {}) { for (const fn of listeners.win.get(type) || []) fn({ type, ...init }); },
   };
+  // MutationObserver: every observer is told once, as a microtask, after any append or replaceWith in the document
+  const observers = [];
+  let queued = false;
+  doc.mutated = () => {
+    if (queued || !observers.length) return;
+    queued = true;
+    queueMicrotask(() => { queued = false; for (const o of observers) o.cb([], o); });
+  };
+  win.MutationObserver = class { constructor(cb) { this.cb = cb; } observe() { observers.push(this); } disconnect() { observers.splice(observers.indexOf(this), 1); } };
   doc.defaultView = win;
   const loc = { hash, reloads: 0, reload() { loc.reloads += 1; } };
   const saved = {};

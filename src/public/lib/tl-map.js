@@ -23,6 +23,7 @@
 
 import { kindIcon, kindWord } from './tl-sheets.js';
 import { HOME_WORDS } from './tl-home.js';
+import { toHtml } from './tl-shell.js';
 
 export const NR = 'not recorded';
 const PHASES = ['Discovery', 'Design', 'Build', 'Launch'];
@@ -400,11 +401,25 @@ function laneText(l, off) {
     l.label ? n('tspan', { class: 'no' }, `${l.label} `) : null, short, l.code ? n('tspan', { class: 'cd' }, ` ${l.code}`) : null);
 }
 
-/** The branch map's svg, drawn again only when its base or what it depends on changes (S-025 AC5), never for a minute. */
-function svgOf(mm) {
+/**
+ * The map's frame (the branch map and main's word), drawn again only when its base or what it depends on changes
+ * (S-025 AC5), never for a minute: { key, children, html, stand }. `key` names the drawing (data-sig); `html` is its
+ * markup, which the page compares instead of walking the frame (timeline.js domOf; sandbox.js's morph keeps an element
+ * whose markup is the same, and puts the new markup in one whose markup changed); `stand` holds its place, as big as
+ * the map, in a frame made while the same one is on the screen, until the page moves that one's map into it.
+ */
+function frameOf(mm) {
   const bp = baseParts(mm.base);
   const sig = sigOf(mm);
-  if (!bp.svg || bp.svg.sig !== sig) bp.svg = { sig, v: branchSvg(mm) };
+  if (!bp.svg || bp.svg.sig !== sig) {
+    const children = [n('div', { class: 'tl-bm-in' }, branchSvg(mm)),
+      // main's word, inside the frame at its left, under main's line and clear of the selection's outline (MapCard)
+      mm.base.rings.length ? null : n('span', { class: 'tl-bm-main', 'aria-hidden': 'true' }, MAP_WORDS.mainLabel)].filter(Boolean);
+    // its stand-in: as wide and tall as the map, for the moment between a redraw and the page filling it (installMap)
+    const b = mm.base;
+    const stand = n('div', { class: 'tl-bm-in' }, n('svg', { class: 'tl-bm-stand', width: String(Math.max(b.w, 1)), height: String(b.h), 'aria-hidden': 'true' }));
+    bp.svg = { sig, v: { key: drawKey(mm), children, html: children.map(toHtml).join(''), stand } };
+  }
   return bp.svg.v;
 }
 
@@ -488,6 +503,14 @@ function foldLine(mm, atNumber) {
     n('span', {}, b.mode === 'phase' ? b.phase || NR : MAP_WORDS.mainLabel), sq.length ? n('span', { class: 'sq', 'aria-hidden': 'true' }, sq) : null);
 }
 
+/** The frame's node: its name, its drawing, and its markup for the page to compare (`keep`, not an attribute). */
+function frameNode(mm) {
+  const f = frameOf(mm);
+  const node = n('div', { class: 'tl-bm-vp', 'data-sig': f.key }, f.children);
+  node.keep = { sig: f.key, html: f.html, stand: f.stand };
+  return node;
+}
+
 /**
  * MapCard: ProjectSummary's line, the branch map (or, folded, its one line), MapFilter's button, the selected milestone's
  * chip and MapFold's handle. `since` is the time the page's can't-read block gives.
@@ -509,10 +532,9 @@ export function mapNode(m, mm, counts, since = null, atNumber = null) {
   return n('section', { class: `tl-mc${reading ? ' reading' : ''}${st.cut !== 'all' || st.off.size ? ' filtering' : ''}`, 'data-k': 'tl-map', 'aria-label': 'The map' },
     line,
     reading ? n('div', { class: 'tl-bm-vp shim', 'aria-hidden': 'true' })
-      // the frame keeps its elements across a redraw that draws the same (data-sig; timeline.js domOf; S-025 AC5)
-      : [n('div', { class: 'tl-bm-vp', 'data-sig': drawKey(mm) }, n('div', { class: 'tl-bm-in' }, svgOf(mm)),
-        // main's word, inside the frame at its left, under main's line and clear of the selection's outline (MapCard)
-        mm.base.rings.length ? null : n('span', { class: 'tl-bm-main', 'aria-hidden': 'true' }, MAP_WORDS.mainLabel)), filterNode(mm, counts)],
+      // the frame keeps its elements across a redraw that draws the same (data-sig, and its markup as `keep`;
+      // timeline.js domOf; S-025 AC5)
+      : [frameNode(mm), filterNode(mm, counts)],
     chip, handle);
 }
 
@@ -673,6 +695,22 @@ export function installMap({ doc, win, viewOf, redraw }) {
       arw.setAttribute('transform', seen ? `translate(${x} ${(Number.isFinite(y) ? y : 0) - 17})` : 'translate(-99 0)');
     }
   };
+  // a frame drawn while the same one was on the screen comes as a stand-in (timeline.js domOf): where the page put it in
+  // that one's place (a redraw that replaces the place), the map moves into it from the one it replaced, before the
+  // screen is painted; where its markup differs, it is drawn from its markup
+  const fill = () => {
+    for (const vp of qa('.tl-bm-vp')) {
+      const from = vp._from;
+      if (!from) continue;
+      vp._from = null;
+      if (from === vp) continue;
+      const own = from.parentNode && from.closest && from.closest('html') ? null : [...from.childNodes];
+      if (own && own.length && from._html === vp._html) {
+        vp.textContent = '';
+        vp.append(...own);
+      } else if (typeof vp._html === 'string' && 'innerHTML' in vp) vp.innerHTML = vp._html;
+    }
+  };
   const later = () => {
     if (raf) return;
     raf = typeof win.requestAnimationFrame === 'function' ? win.requestAnimationFrame(sync) : (setTimeout(sync, 16), 1);
@@ -741,11 +779,11 @@ export function installMap({ doc, win, viewOf, redraw }) {
   win.addEventListener('scroll', later, { passive: true });
   win.addEventListener('resize', later);
   try {
-    const obs = new win.MutationObserver(() => later());
+    const obs = new win.MutationObserver(() => { fill(); later(); });
     obs.observe(doc.body, { childList: true, subtree: true });
   } catch {
     // no observer: the map is placed at each scroll
   }
   later();
-  return { sync };
+  return { sync, fill };
 }

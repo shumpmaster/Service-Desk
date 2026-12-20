@@ -3,8 +3,8 @@
 //  - 1 (Reviewer B1): through the desk's own path (createDesk → deskWorld → pageOf), a minute with no change keeps the
 //    map's base and its drawing, though the desk hands a new pull-request lookup each time; a lookup that answers
 //    differently makes it again;
-//  - 2 (Reviewer B2): a minute's redraw through src/public/timeline.js keeps the map's frame, the same elements, and a
-//    changed choice draws it anew;
+//  - 2 (Reviewer B2): a minute's redraw through src/public/timeline.js makes the map's frame from the one on the screen,
+//    with the same name and markup for the page's morph to leave as it is, and a changed choice draws it anew;
 //  - 3 (Design B1): lanes take a row only where their names have room; on the page each name is in sight, inside the
 //    frame, stepped left of the filter button, never on another;
 //  - 4, 5 (Design B2, B3): the panel's height, its own scroll, and its opaque ground;
@@ -174,7 +174,7 @@ const base = (over = {}) => {
 };
 
 // ---------- 2: a minute's redraw keeps the map's elements ----------
-test('2 (Reviewer B2): a minute\'s redraw through timeline.js keeps the map\'s frame, the same elements; a cut picked draws it anew', async () => {
+test('2 (Reviewer B2): a minute\'s redraw through timeline.js makes the map\'s frame from the one on the screen, with the same name and markup; a cut picked draws it anew', async () => {
   const dom = installDom(addressOf(place('project', { project: REPO })));
   const errors = [];
   const ce = console.error;
@@ -192,19 +192,33 @@ test('2 (Reviewer B2): a minute\'s redraw through timeline.js keeps the map\'s f
     assert.ok(vp && svg);
     // the page's own placing marks a station in view and sets the pan: a redraw that keeps the frame keeps them
     svg.querySelector('g.st').classList.add('vis');
-    // a minute later: the place drawn again, as the desk draws it, and put in the old one's place
+    // a minute later: the place drawn again, as the desk draws it. Its frame, drawn under the same name as the one on
+    // the screen, is a stand-in as big as the map, with the same markup: the page's morph (sandbox.js morphNode leaves an
+    // element whose `_html` is unchanged as it is) neither makes nor walks the map
     const next = tl.view(dom.location.hash, data('2026-12-10T18:01:00Z')).node;
-    assert.ok(next.querySelector('.tl-bm-vp') === vp, 'the same frame, moved into the new drawing');
-    assert.ok(next.querySelector('svg.tl-bm') === svg, 'the same map');
+    const nv = next.querySelector('.tl-bm-vp');
+    assert.ok(nv !== vp && nv.getAttribute('data-sig') === vp.getAttribute('data-sig'), 'the same name');
+    assert.ok(typeof vp._html === 'string' && nv._html === vp._html, 'the same markup, the very same string: compared at once');
+    assert.equal(nv.querySelector('svg.tl-bm'), null, 'no map made again');
+    const stand = nv.querySelector('svg.tl-bm-stand');
+    assert.ok(stand && stand.getAttribute('width') === svg.getAttribute('width') && stand.getAttribute('height') === svg.getAttribute('height'), 'a stand-in as big as the map');
+    // a redraw that replaces the place (timeline.js redrawHere): the map moves into the stand-in before the screen is painted
     first.replaceWith(next);
-    assert.ok(dom.document.querySelector('svg.tl-bm g.st').classList.contains('vis'), 'what the page placed on it stays');
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.ok(dom.document.querySelector('svg.tl-bm') === svg, 'the very same map, moved in');
+    assert.ok(dom.document.querySelector('svg.tl-bm g.st').classList.contains('vis'), 'with what the page placed on it');
+    assert.equal(dom.document.querySelector('svg.tl-bm-stand'), null, 'the stand-in gone');
     assert.equal(dom.document.querySelectorAll('.tl-bm-vp').length, 1);
+    const svg2 = svg;
     // a cut picked: the map is drawn anew
     const panel = dom.document.querySelector('details[data-map-panel]');
     panel.open = true;
     dom.window.dispatch('toggle', { target: panel });
     dom.document.querySelector('[data-map-cut="review"]').click();
-    assert.ok(dom.document.querySelector('svg.tl-bm') !== svg, 'a choice changed: drawn anew');
+    const nv2 = dom.document.querySelector('.tl-bm-vp');
+    assert.ok(nv2.getAttribute('data-sig') !== vp.getAttribute('data-sig') && nv2._html !== vp._html, 'a choice changed: drawn anew, under a new name and markup');
+    assert.ok(dom.document.querySelector('svg.tl-bm') !== svg2);
     assert.deepEqual(errors, []);
   } finally {
     console.error = ce;

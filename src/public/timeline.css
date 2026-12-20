@@ -539,7 +539,7 @@ html.tl-page .tl .tl-dot { color: inherit; text-decoration: underline dotted; te
 /* the branch map, drawn to the card's inner box and panned inside it */
 .tl-bm-vp { position: relative; overflow: hidden; margin: var(--space-4) 0 0; }
 .tl-bm-in { width: max-content; }
-.tl-bm { display: block; overflow: visible; }
+.tl-bm, .tl-bm-stand { display: block; overflow: visible; }
 .tl-bm .g { fill: none; stroke: var(--map-lane); stroke-width: 3; stroke-linecap: round; }
 .tl-bm .g.main { stroke: var(--map-main); stroke-width: 4; }
 .tl-bm .g.plan { stroke: var(--map-main); stroke-width: 2; stroke-dasharray: 1 6; }

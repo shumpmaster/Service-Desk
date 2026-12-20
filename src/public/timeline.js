@@ -582,8 +582,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         if (fl) { ahSaid(fl.closest('[data-ahsheet]'), false); return true; }
         return false;
       };
+      document.addEventListener('click', (e) => { aheadTap(e); });
       document.addEventListener('click', (e) => {
-        if (aheadTap(e)) return;
         const o = e.target && e.target.closest ? ['a[data-words-entry]', 'a.tl-qbtn', 'a[data-from]'].map((q) => e.target.closest(q)).find(Boolean) : null;
         if (o && typeof location !== 'undefined') {
           came = { to: o.getAttribute('href'), from: `#${String(location.hash || '/t/').replace(/^#/, '')}`, entry: o.getAttribute('data-words-entry'), label: o.getAttribute('data-from'), lit: false };

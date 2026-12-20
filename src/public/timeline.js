@@ -531,8 +531,6 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       // `ahead`: the sheet open, the rows as moved, the words typed, what was said), which the model draws, so a redraw
       // (sandbox.js's morph, or a redraw here) keeps it (Design B3). The order recorded is kept on this phone only, in
       // the device's own storage (pageView's `order`; tl-ahead.js keepOrder), and Ahead is drawn in it once the sheet closes.
-      let ahFrom = null;
-      let ahRedraw = false;
       // the orders kept on this device from earlier openings (AC21: kept on the phone only, never sent or committed)
       for (const [repo, ids] of Object.entries(keptOrders(store))) pageView(repo).order = ids;
       const ahView = () => {
@@ -549,16 +547,25 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         const u = ahView();
         if (u && sh) u.said[sh.getAttribute('data-ahsheet')] = kept ? 'kept' : 'cant';
       };
+      // a sheet opened or closed: the page is drawn again at once from its view state, so the sheet's rows, words and
+      // what it said are the model's, never what a closed sheet left behind (Reviewer B1); then focus goes to `sel`
+      const ahShow = (sel) => {
+        redrawHere('ahead');
+        const f = document.querySelector(sel);
+        if (f && f.focus) f.focus();
+      };
       const ahClose = () => {
         const open = [...document.querySelectorAll('[data-ahsheet]')].find((x) => !x.hasAttribute('hidden'));
         if (!open) return false;
+        const key = open.getAttribute('data-ahsheet');
         open.setAttribute('hidden', '');
         const scrim = document.querySelector('.tl-ah-scrim');
         if (scrim) scrim.setAttribute('hidden', '');
+        // closed, a sheet forgets its moves not recorded, its words and what it said (Reviewer N-a: Ask opens empty)
         const u = ahView();
-        if (u) Object.assign(u, { open: null, ids: null, said: {} });
-        if (ahRedraw) { ahRedraw = false; redrawHere('ahead'); } else if (ahFrom && ahFrom.focus) ahFrom.focus();
-        ahFrom = null;
+        if (u) Object.assign(u, { open: null, ids: null, text: {}, said: {} });
+        // focus back on the button it opened from, Record the order's included (Design 7)
+        ahShow(`[data-ahopen="${key}"]`);
         return true;
       };
       const aheadTap = (e) => {
@@ -570,13 +577,11 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
           const sh = document.querySelector(`[data-ahsheet="${key}"]`);
           const scrim = document.querySelector('.tl-ah-scrim');
           if (!sh) return true;
-          ahFrom = op;
           const u = ahView();
-          if (u) Object.assign(u, { open: key, ids: null, said: {} });
+          if (u) Object.assign(u, { open: key, ids: null, text: {}, said: {} });
           sh.removeAttribute('hidden');
           if (scrim) scrim.removeAttribute('hidden');
-          const x = sh.querySelector('[data-ahclose]');
-          if (x && x.focus) x.focus();
+          ahShow(`[data-ahsheet="${key}"] [data-ahclose]`);
           return true;
         }
         if (t.closest('[data-ahclose]')) return ahClose() || true;
@@ -598,7 +603,6 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
           keepOrder(store, repo, pageView(repo).order);
           const u = ahView();
           if (u) u.ids = null;
-          ahRedraw = true;
           ahSaid(sh, true);
           return true;
         }

@@ -212,20 +212,21 @@ test('AC21, AheadSheets (DOM): Change the order opens over a scrim, moves a row,
     const q = (s) => dom.document.querySelector(s);
     assert.ok(q('[data-k="tl-summary"]'), 'the summary line is drawn');
     assert.equal(q('[data-k="tl-summary"]').textContent.includes('Design · nothing waits on you'), true);
-    const sheet = q('[data-ahsheet="order"]');
-    assert.ok(sheet.hidden, 'the order sheet is closed at first');
+    // each opening and closing draws the page again, so the sheet is found afresh each time
+    const sheet = () => q('[data-ahsheet="order"]');
+    assert.ok(sheet().hidden, 'the order sheet is closed at first');
     q('[data-ahopen="order"]').click();
-    assert.equal(sheet.hidden, false, 'Change the order opens its sheet');
+    assert.equal(sheet().hidden, false, 'Change the order opens its sheet');
     assert.equal(q('.tl-ah-scrim').hidden, false, 'over the scrim');
-    assert.equal(dom.document.activeElement, sheet.querySelector('[data-ahclose]'), 'focus on its close mark');
-    const ids = () => [...sheet.querySelectorAll('[data-ahid]')].map((x) => x.getAttribute('data-ahid'));
+    assert.ok(dom.document.activeElement === sheet().querySelector('[data-ahclose]'), 'focus on its close mark');
+    const ids = () => [...sheet().querySelectorAll('[data-ahid]')].map((x) => x.getAttribute('data-ahid'));
     assert.deepEqual(ids(), ['M2', 'M3']);
-    sheet.querySelector('[data-ahid="M2"] [data-ahmove="down"]').click();
+    sheet().querySelector('[data-ahid="M2"] [data-ahmove="down"]').click();
     assert.deepEqual(ids(), ['M3', 'M2'], 'down moves the row down');
     q('[data-ahrecord]').click();
-    assert.ok(sheet.querySelector('[data-ahsaid]').textContent.startsWith('This can’t be recorded yet'), 'it says it cannot be recorded yet');
-    assert.ok(sheet.querySelector('[data-ahsaid]').textContent.includes('kept on this phone only'));
-    sheet.querySelector('[data-ahclose]').click();
+    assert.ok(sheet().querySelector('[data-ahsaid]').textContent.startsWith('This can’t be recorded yet'), 'it says it cannot be recorded yet');
+    assert.ok(sheet().querySelector('[data-ahsaid]').textContent.includes('kept on this phone only'));
+    sheet().querySelector('[data-ahclose]').click();
     const ahead = q('[data-k="tl-ahead"]');
     assert.ok(ahead.textContent.includes('Changed · not recorded'), 'closed, Ahead is drawn in the order kept on the phone');
     const order = [...ahead.querySelectorAll('[data-ahms]')].map((x) => x.getAttribute('data-ahms'));
@@ -239,7 +240,7 @@ test('AC21, AheadSheets (DOM): Change the order opens over a scrim, moves a row,
     assert.ok(ask().querySelector('[data-ahsaid]').textContent.startsWith('This can’t be recorded yet'));
     ask().querySelector('[data-ahclose]').click();
     assert.ok(ask().hidden, 'the close mark closes it');
-    assert.equal(dom.document.activeElement, q('[data-ahopen="ask"]'), 'focus goes back to its button');
+    assert.ok(dom.document.activeElement === q('[data-ahopen="ask"]'), 'focus goes back to its button');
     q('[data-ahopen="ask"]').click();
     q('.tl-ah-scrim').click();
     assert.ok(ask().hidden && q('.tl-ah-scrim').hidden, 'the scrim closes it');
@@ -416,4 +417,133 @@ test('Reviewer N2: while the desk can\'t read the project, Ahead\'s states say t
   assert.equal(m.state, 'cant');
   const t = textOf(aheadNode(m).node);
   assert.ok(t.includes('Planned · as last read'), t.slice(0, 400));
+});
+
+// ---------- round 3 (docs/briefs/P-005-S-020-builder-ahead-4.md) ----------
+test('Reviewer B1 (DOM, through sandbox.js\'s morph): a sheet closed and opened again shows the order recorded or kept, says nothing, and Ask opens empty; a redraw then changes nothing', async () => {
+  const morphChildren = await realMorph();
+  const at = addressOf(place('project', { project: REPO }));
+  const dom = installDom(at);
+  try {
+    const { createTimeline } = await import(`../../src/public/timeline.js?reopen=${Date.now()}`);
+    const tl = createTimeline(null, { fresh: true });
+    const view = dom.document.createElement('main');
+    dom.document.body.append(view);
+    view.append(tl.view(dom.location.hash, world()).node);
+    const redraw = () => { const fresh = dom.document.createElement('main'); fresh.append(tl.view(dom.location.hash, world()).node); morphChildren(view, fresh); };
+    const q = (s) => dom.document.querySelector(s);
+    const order = () => q('[data-ahsheet="order"]');
+    const ids = () => [...order().querySelectorAll('[data-ahid]')].map((x) => x.getAttribute('data-ahid'));
+    const said = (k) => q(`[data-ahsheet="${k}"] [data-ahsaid]`).textContent;
+    const shot = () => JSON.stringify([ids(), said('order'), said('ask'), order().hidden, q('[data-ahsheet="ask"]').hidden, q('.tl-ah-scrim').hidden,
+      q('[data-ahsheet="ask"] textarea').value, q('[data-k="tl-ah-changed"]') ? q('[data-k="tl-ah-changed"]').textContent : null]);
+    // moved, closed without recording, opened again: the plan's order, nothing said
+    q('[data-ahopen="order"]').click();
+    order().querySelector('[data-ahid="M2"] [data-ahmove="down"]').click();
+    assert.deepEqual(ids(), ['M3', 'M2']);
+    q('[data-ahsheet="order"] [data-ahclose]').click();
+    q('[data-ahopen="order"]').click();
+    assert.equal(order().hidden, false, 'open again');
+    assert.deepEqual(ids(), ['M2', 'M3'], 'the moves never recorded are gone from the sheet itself');
+    assert.equal(said('order'), '', 'and it says nothing');
+    let before = shot();
+    redraw();
+    assert.equal(shot(), before, 'a redraw changes nothing');
+    // moved, recorded, closed, opened again: the order kept, nothing said
+    order().querySelector('[data-ahid="M2"] [data-ahmove="down"]').click();
+    q('[data-ahrecord]').click();
+    assert.ok(said('order').startsWith('This can’t be recorded yet'));
+    q('[data-ahsheet="order"] [data-ahclose]').click();
+    assert.ok(dom.document.activeElement === q('[data-ahopen="order"]'), 'Design 7: recorded and closed, focus is back on Change the order');
+    q('[data-ahopen="order"]').click();
+    assert.deepEqual(ids(), ['M3', 'M2'], 'the order kept on this phone');
+    assert.equal(said('order'), '', 'nothing said');
+    before = shot();
+    redraw();
+    assert.equal(shot(), before, 'a redraw changes nothing');
+    dom.document.dispatch('keydown', { key: 'Escape' });
+    // Ask: typed, filed, closed by Escape, opened again: empty, nothing said
+    q('[data-ahopen="ask"]').click();
+    const ta = q('[data-ahsheet="ask"] textarea');
+    ta.value = 'A box to jot in';
+    dom.document.dispatch('input', { target: ta });
+    q('[data-ahfile="ask"]').click();
+    assert.ok(said('ask').startsWith('This can’t be recorded yet'));
+    dom.document.dispatch('keydown', { key: 'Escape' });
+    assert.ok(dom.document.activeElement === q('[data-ahopen="ask"]'), 'focus back on its button');
+    q('[data-ahopen="ask"]').click();
+    assert.equal(q('[data-ahsheet="ask"]').hidden, false);
+    assert.equal(q('[data-ahsheet="ask"] textarea').value, '', 'Reviewer N-a: a closed Ask opens empty');
+    assert.equal(said('ask'), '', 'and says nothing');
+    before = shot();
+    redraw();
+    assert.equal(shot(), before, 'a redraw changes nothing');
+    // closed by the scrim: the same
+    q('[data-ahsheet="ask"] textarea').value = 'More words';
+    dom.document.dispatch('input', { target: q('[data-ahsheet="ask"] textarea') });
+    q('.tl-ah-scrim').click();
+    redraw();
+    q('[data-ahopen="ask"]').click();
+    assert.equal(q('[data-ahsheet="ask"] textarea').value, '', 'closed by the scrim, it opens empty too');
+  } finally {
+    dom.restore();
+  }
+});
+
+test('Reviewer N-c, Design 4: while the desk can\'t read the project, the gate rows and About\'s phases say they are as last read', () => {
+  const cant = { read: { ok: '2026-12-19T14:00:00Z', failed: NOW, failing: true } };
+  const t = textOf(aheadNode(model(cant)).node);
+  assert.ok(t.includes('Not reached · as last read'), 'the next gate');
+  assert.ok(!/Not reached(?! · as last read)/.test(t), 'and every later gate');
+  const about = textOf(overlayOf(model({ ...cant, sheet: { kind: 'about', id: REPO } })).node);
+  for (const w of ['Discovery · Passed its gate · as last read', 'Design · Now · as last read', 'Build · Not started · as last read', 'Launch · Not started · as last read']) assert.ok(about.includes(w), w);
+  // read: no such words
+  assert.ok(!textOf(aheadNode(model()).node).includes('as last read'));
+  assert.ok(!textOf(overlayOf(model({ sheet: { kind: 'about', id: REPO } })).node).includes('as last read'));
+});
+
+const PLAN3 = PLAN.replace('· phase: Design · why: it follows', '· phase: Design · reached: 2026-12-12 · why: it follows')
+  .replace('- A thing left out (M4)', '- An early thing (M5) · done when the early thing is written · phase: Discovery · why: left over\n- A loose thing (M6) · done when the loose thing is done · why: no phase\n- A thing left out (M4)');
+const FILES3 = { ...FILES, 'docs/projects/P-009.md': PLAN3 };
+
+test('Design 1: a milestone left over draws under the phase its plan line names, and one with no phase in a group that says so, never as part of Launch', () => {
+  const m = model({ files: FILES3 });
+  const a = aheadNode(m);
+  const node = a.node;
+  const sec = (k) => { let f = null; const walk = (x) => { if (!x || typeof x !== 'object') return; if (x.attrs && x.attrs['data-ahph'] === k) f = x; for (const c of [].concat(x.children || [])) walk(c); }; walk(node); return f; };
+  const ms = (s) => { const o = []; const walk = (x) => { if (!x || typeof x !== 'object') return; if (x.attrs && x.attrs['data-ahms']) o.push(x.attrs['data-ahms']); for (const c of [].concat(x.children || [])) walk(c); }; walk(s); return o; };
+  assert.deepEqual(ms(sec('Discovery')), ['M5'], 'M5 under Discovery, its phase');
+  assert.ok(textOf(sec('Discovery')).startsWith('Discovery'), textOf(sec('Discovery')));
+  assert.ok(textOf(sec('Discovery')).includes('Passed its gate'));
+  assert.deepEqual(ms(sec('other')), ['M6'], 'M6 in a group of its own');
+  assert.ok(textOf(sec('other')).startsWith('Not in a phase on record'), 'with a plain heading that says so');
+  assert.ok(!ms(sec('Launch')).length && !ms(sec('Build')).includes('M5') && !ms(sec('Build')).includes('M6'), 'neither under a later phase');
+  // in the page's order: Discovery's group before the rest of Design, the unphased group after the later phases
+  const h = toHtml(node);
+  assert.ok(h.indexOf('data-ahph="Discovery"') < h.indexOf('data-ahph="rest"') && h.indexOf('data-ahph="Launch"') < h.indexOf('data-ahph="other"'));
+  // both stay in the order sheet
+  const ord = h.slice(h.indexOf('data-ahsheet="order"'));
+  assert.ok(/data-ahid="M5"/.test(ord) && /data-ahid="M6"/.test(ord));
+});
+
+test('Design 2: a milestone its plan line says is reached ("· reached: <date>") draws as reached with its date, in Ahead and its sheet', async () => {
+  const plan = planOf(FILES3);
+  const m2 = plan.milestones.find((x) => x.id === 'M2');
+  assert.equal(m2.reached, '2026-12-12');
+  assert.equal(m2.done, 'the second thing is shown working', 'Done when stops before reached');
+  assert.equal(plan.milestones.find((x) => x.id === 'M3').reached, null);
+  const node = aheadNode(model({ files: FILES3 })).node;
+  const h = toHtml(node);
+  assert.ok(/data-ahms="M2"[^>]*>(<[^>]+>)*?<i class="tl-ah-ring reached"/.test(h) || /class="tl-ah-ms reached"[^>]*data-ahms="M2"/.test(h), 'its ring is the reached one');
+  assert.ok(/<span class="tl-state ok">Reached · 12 Dec<\/span>/.test(h), 'its state: Reached, with its date');
+  assert.ok(/<span class="tl-state q">Planned<\/span>/.test(h), 'the others stay Planned');
+  const ord = h.slice(h.indexOf('data-ahsheet="order"'));
+  assert.ok(!/data-ahid="M2"/.test(ord), 'a reached milestone is not one to order');
+  const cant = toHtml(aheadNode(model({ files: FILES3, read: { ok: '2026-12-19T14:00:00Z', failed: NOW, failing: true } })).node);
+  assert.ok(cant.includes('Reached · 12 Dec · as last read'));
+  const sheet = textOf(milestoneSheet(model({ files: FILES3 }), 'M2').node);
+  assert.ok(sheet.includes('Reached · 12 Dec'), 'its sheet says so too');
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
+  assert.ok(/\.tl-ah-ring\.reached \{[^}]*solid[^}]*--status-ok-arc/.test(css), 'drawn as the list draws reached: a solid green ring');
 });

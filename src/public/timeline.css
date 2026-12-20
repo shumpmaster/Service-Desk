@@ -550,6 +550,8 @@ html.tl-page .tl a.tl-ah-ms { display: flex; align-items: flex-start; gap: 10px;
 .tl-ah-ring, .tl-gauge { flex: none; display: inline-block; box-sizing: border-box; width: 18px; height: 18px; border-radius: 50%; border: 2px dashed var(--text-3); }
 .tl-gauge { width: 34px; height: 34px; }
 .tl-ah-ring.now { border-style: solid; border-color: var(--status-wait-arc); background: var(--status-wait-wash); }
+/* a milestone the plan says is reached: the list's reached state, a solid green ring (Design 2) */
+.tl-ah-ring.reached { border-style: solid; border-color: var(--status-ok-arc); background: var(--status-ok-wash); }
 .tl-ah-std { margin: 0; border-bottom: 1px solid var(--separator); }
 .tl-ah-std > summary { display: flex; align-items: center; gap: 8px; min-height: var(--size-hit); list-style: none; cursor: pointer; font: 400 14px/19px var(--font-sans); color: var(--text-2); }
 .tl-ah-std > summary::-webkit-details-marker { display: none; }

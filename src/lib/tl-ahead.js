@@ -52,6 +52,9 @@ export const AHEAD_WORDS = {
   needs: 'What it needs',
   planned: 'Planned',
   inProgress: 'In progress',
+  reached: 'Reached',
+  passed: 'Passed its gate',
+  noPhase: 'Not in a phase on record',
   waitsOnYou: 'waits on you',
   changed: 'Changed · not recorded',
   recordOrder: 'Record the order',
@@ -112,7 +115,7 @@ const section3 = (text) => {
 
 /**
  * A project's plan ahead from its plans' section 3 (the batch 1 record for T18 read in each repository, until it exists
- * the plans the desk already reads): { milestones: [{ id, name, phase, done, order, file }], standard: Map(phase -> [{ id,
+ * the plans the desk already reads): { milestones: [{ id, name, phase, done, reached, order, file }], standard: Map(phase -> [{ id,
  * name, file }]) taken on, files: [plan paths] }. A dropped milestone is left out.
  */
 export function planOf(files) {
@@ -128,8 +131,10 @@ export function planOf(files) {
     for (const m of part.matchAll(/^- (.*?) \((M[0-9A-Z]+)\) · (.*)$/gm)) {
       if (milestones.some((x) => x.id === m[2]) || / · dropped\b/.test(m[3])) continue;
       const ph = / · phase: (Discovery|Design|Build|Launch)\b/.exec(m[3]);
-      const done = /^done when (.*?)(?: · phase:| · why:| · for:|$)/.exec(m[3]);
-      milestones.push({ id: m[2], name: m[1].trim(), phase: ph ? ph[1] : null, done: done ? done[1].trim() : null, order: k += 1, file: path });
+      const done = /^done when (.*?)(?: · phase:| · why:| · for:| · reached:|$)/.exec(m[3]);
+      // reached, with its date, where the plan's line says so ("· reached: 2026-12-12"; Design 2)
+      const re = / · reached: (\d{4}-\d{2}-\d{2})\b/.exec(m[3]);
+      milestones.push({ id: m[2], name: m[1].trim(), phase: ph ? ph[1] : null, done: done ? done[1].trim() : null, reached: re ? re[1] : null, order: k += 1, file: path });
     }
     for (const m of part.matchAll(/^- ((Discovery|Design|Build|Launch)-\d+) \(standard\) · ([a-z ]+?)(?: · |$)/gm)) {
       if (!/^taken on$/.test(m[3].trim())) continue;
@@ -256,7 +261,8 @@ export function aboutSheet(m) {
     : !cur ? n('p', { class: 'by' }, `${HOME_WORDS.noPhases}. When a plan is on record, its phases and gates show here.`)
       : n('ul', { class: 'tl-ab-ph', 'data-k': 'tl-about-phases' }, PHASES.map((p, i) => {
         const at = PHASES.indexOf(cur);
-        const st = i < at ? 'Passed its gate' : i === at ? 'Now' : 'Not started';
+        // while the desk can't read the project, each is as it was last read (Design 4)
+        const st = `${i < at ? AHEAD_WORDS.passed : i === at ? 'Now' : 'Not started'}${m.state === 'cant' ? ` · ${AHEAD_WORDS.asRead}` : ''}`;
         return n('li', { class: i < at ? 'done' : i === at ? 'now' : 'todo' }, n('i', { class: 'm', 'aria-hidden': 'true' }), n('span', {}, n('b', {}, p), ` · ${st}`));
       }));
   const cant = m.state === 'cant' || m.state === 'error';
@@ -311,7 +317,9 @@ export function aheadModel(m) {
   const waitsOn = (id) => list(m.waiting).some((e) => e.holds_up && typeof e.holds_up === 'object' && list(e.holds_up.milestones).includes(id));
   // while the desk can't read the project, each state is as it was last read (Reviewer N2)
   const asRead = m.state === 'cant' ? ` · ${AHEAD_WORDS.asRead}` : '';
-  const row = (x) => ({ ...x, begun: begun.has(x.id), state: `${begun.has(x.id) ? `${AHEAD_WORDS.inProgress}${waitsOn(x.id) ? ` · ${AHEAD_WORDS.waitsOnYou}` : ''}` : AHEAD_WORDS.planned}${asRead}` });
+  // a milestone the plan says is reached shows as reached, with its date (Design 2)
+  const row = (x) => ({ ...x, begun: begun.has(x.id), state: `${x.reached ? `${AHEAD_WORDS.reached} · ${dayWords(x.reached)}`
+    : begun.has(x.id) ? `${AHEAD_WORDS.inProgress}${waitsOn(x.id) ? ` · ${AHEAD_WORDS.waitsOnYou}` : ''}` : AHEAD_WORDS.planned}${asRead}` });
   // the current milestone: the begun one of the current phase whose fold holds the newest event, else the last begun
   const inCur = [...begun].filter(([, b]) => b.phase === cur);
   const curId = (inCur.find(([, b]) => b.auto) || inCur[inCur.length - 1] || [null])[0];
@@ -337,25 +345,39 @@ export function aheadModel(m) {
     if (i > at + 1) later.push({ kind: 'gate', name: GATE_AFTER[PHASES[i - 1]] });
     later.push({ kind: 'phase', phase: ph, when: `After the ${GATE_AFTER[PHASES[i - 1]]}`, milestones: ordered.filter((x) => x.phase === ph && !begun.has(x.id)).map(row), standard: stdLeft(ph) });
   }
-  // milestones the plan names with no phase, or in a phase before the current one and not begun: listed with the rest
-  const placed = new Set([...(rest ? [rest.current && rest.current.id, ...rest.milestones.map((x) => x.id)] : []), ...later.flatMap((b) => list(b.milestones).map((x) => x.id))]);
+  // a milestone not begun in a phase before the current one: under its own phase (Design 1)
+  const earlier = [];
+  for (let i = 0; i < at; i += 1) {
+    const ms = ordered.filter((x) => x.phase === PHASES[i] && !begun.has(x.id)).map(row);
+    if (ms.length) earlier.push({ kind: 'phase', phase: PHASES[i], when: AHEAD_WORDS.passed, milestones: ms });
+  }
+  // and one with no phase on record: in a group of its own that says so (Design 1)
+  const placed = new Set([...(rest ? [rest.current && rest.current.id, ...rest.milestones.map((x) => x.id)] : []),
+    ...[...earlier, ...later].flatMap((b) => list(b.milestones).map((x) => x.id))]);
   const loose = ordered.filter((x) => !placed.has(x.id) && !begun.has(x.id)).map(row);
-  return { reading: false, hasPlan: true, plan, notYet, current: cur, rest, gate, later, loose, changed: Boolean(own && own.length), ordered: ordered.map((x) => x.id) };
+  return { reading: false, hasPlan: true, plan, notYet, current: cur, earlier, rest, gate, later, loose, changed: Boolean(own && own.length), ordered: ordered.map((x) => x.id) };
 }
 
 const ring = (st) => n('i', { class: `tl-ah-ring ${st}`, 'aria-hidden': 'true' });
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** A plan's date in words: "2026-12-12" gives "12 Dec", as the list dates a day. */
+function dayWords(d) {
+  const x = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d));
+  return x && MONTHS[Number(x[2]) - 1] ? `${Number(x[3])} ${MONTHS[Number(x[2]) - 1]}` : String(d);
+}
 const msHref = (m, id) => pageHref(m.project, { sheet: { kind: 'milestone', id } });
 
 /** A milestone to come (AheadSection): its ring, plain name and code, what it delivers, Done when, its state, the estimate. */
 function msRow(m, x, { rest = false } = {}) {
   // its accessible name: the milestone and its state, opening its card (the row's long words are read inside it)
-  return n('a', { class: `tl-ah-ms${x.begun ? ' now' : ''}`, href: msHref(m, x.id), 'data-ahms': x.id, 'aria-label': `${x.name}, ${x.state}: open its card` },
-    ring(x.begun ? 'now' : 'planned'),
+  const st = x.reached ? 'reached' : x.begun ? 'now' : 'planned';
+  return n('a', { class: `tl-ah-ms${x.reached ? ' reached' : x.begun ? ' now' : ''}`, href: msHref(m, x.id), 'data-ahms': x.id, 'aria-label': `${x.name}, ${x.state}: open its card` },
+    ring(st),
     n('span', { class: 'bd' },
       n('span', { class: 't' }, n('b', {}, x.name), ' ', x.standard ? (rest ? code('the rest') : null) : code(rest ? `${x.id} · the rest` : x.id)),
       n('span', { class: 'w' }, n('b', {}, `${AHEAD_WORDS.delivers}:`), ` ${NR}`),
       n('span', { class: 'w' }, n('b', {}, AHEAD_WORDS.doneWhen), ` ${x.done || NR}`),
-      n('span', { class: 'mt' }, n('span', { class: `tl-state ${x.begun ? (/waits/.test(x.state) ? 'wait' : 'moving') : 'q'}` }, x.state),
+      n('span', { class: 'mt' }, n('span', { class: `tl-state ${x.reached ? 'ok' : x.begun ? (/waits/.test(x.state) ? 'wait' : 'moving') : 'q'}` }, x.state),
         n('span', { class: 'tl-ah-est' }, AHEAD_WORDS.noEstimate))),
     chev());
 }
@@ -374,7 +396,7 @@ function gateRow(m, g, next) {
   const body = [n('i', { class: 'gi', 'aria-hidden': 'true' }, kindIcon('gate')),
     n('span', { class: 'bd' },
       n('span', { class: 't' }, n('b', {}, g.name), next ? n('span', { class: 'tl-ah-next' }, AHEAD_WORDS.nextGate) : null),
-      n('span', { class: 'w' }, g.open ? `Yours · open: ${g.open.title || g.open.name || g.open.id}` : 'Yours: Proceed, Hold, Recycle or Kill, ruled by you on GitHub · Not reached'))];
+      n('span', { class: 'w' }, `${g.open ? `Yours · open: ${g.open.title || g.open.name || g.open.id}` : 'Yours: Proceed, Hold, Recycle or Kill, ruled by you on GitHub · Not reached'}${m.state === 'cant' ? ` · ${AHEAD_WORDS.asRead}` : ''}`))];
   const cls = `tl-ah-gate${next ? ' mine' : ''}${g.open ? ' open' : ''}`;
   return g.open
     ? n('a', { class: cls, href: pageHref(m.project, { sheet: { kind: 'gate', id: g.open.id } }), 'data-ahgate': g.name, 'aria-label': `${g.name}, yours, open: open its sheet` }, body, chev())
@@ -401,8 +423,9 @@ function askSheets(m, a) {
   // shows here and in the order within each phase
   const rank = new Map(list(Array.isArray(ui.ids) ? ui.ids : a.ordered).map((id, i) => [id, i]));
   const cur = a.rest && a.rest.current ? a.rest.current : null;
-  const mine = (a.hasPlan ? [...(a.rest ? a.rest.milestones : []), ...a.later.flatMap((b) => list(b.milestones)), ...list(a.loose)] : [])
-    .map((x, i) => [x, rank.has(x.id) ? rank.get(x.id) : 1e6 + i]).sort((p, q) => p[1] - q[1]).map(([x]) => x);
+  // a reached milestone is not to come, so it is not ordered
+  const mine = (a.hasPlan ? [...list(a.earlier).flatMap((b) => list(b.milestones)), ...(a.rest ? a.rest.milestones : []), ...a.later.flatMap((b) => list(b.milestones)), ...list(a.loose)] : [])
+    .filter((x) => !x.reached).map((x, i) => [x, rank.has(x.id) ? rank.get(x.id) : 1e6 + i]).sort((p, q) => p[1] - q[1]).map(([x]) => x);
   const keys = a.hasPlan ? ['order', 'ask'] : ['plan'];
   const open = keys.includes(ui.open) ? ui.open : null;
   const saidWords = (key) => [said[key] ? AHEAD_WORDS.cantRecord : null, said[key] === 'kept' ? AHEAD_WORDS.orderKept : null].filter(Boolean).join(' ');
@@ -468,6 +491,12 @@ function aheadBuild(m) {
       n('button', { type: 'button', class: 'tl-npbtn main', 'data-ahopen': 'plan' }, AHEAD_WORDS.askPlan)));
     body.push(notYetNode(a));
   } else {
+    // a phase before the current one, for a milestone of it not begun (Design 1)
+    for (const b of list(a.earlier)) {
+      body.push(n('section', { class: 'tl-ah-ph', 'data-ahph': b.phase },
+        n('div', { class: 'tl-ah-phh' }, n('h3', {}, b.phase), n('span', { class: 'when' }, b.when)),
+        n('div', { class: 'tl-ah-list' }, b.milestones.map((x) => msRow(m, x)))));
+    }
     if (a.rest) {
       body.push(n('section', { class: 'tl-ah-ph', 'data-ahph': 'rest' },
         n('div', { class: 'tl-ah-phh' }, n('h3', {}, `${a.rest.phase}, the rest`), a.gate ? n('span', { class: 'when' }, `Before the ${a.gate.name}`) : null),
@@ -480,7 +509,10 @@ function aheadBuild(m) {
         n('div', { class: 'tl-ah-phh' }, n('h3', {}, b.phase), n('span', { class: 'when' }, b.when), n('p', {}, `What it is: ${NR}`)),
         n('div', { class: 'tl-ah-list' }, b.milestones.map((x) => msRow(m, x)), stdFold(b.phase, b.standard))));
     }
-    if (a.loose.length) body.push(n('section', { class: 'tl-ah-ph', 'data-ahph': 'other' }, n('div', { class: 'tl-ah-list' }, a.loose.map((x) => msRow(m, x)))));
+    if (a.loose.length) {
+      body.push(n('section', { class: 'tl-ah-ph', 'data-ahph': 'other' },
+        n('div', { class: 'tl-ah-phh' }, n('h3', {}, AHEAD_WORDS.noPhase)), n('div', { class: 'tl-ah-list' }, a.loose.map((x) => msRow(m, x)))));
+    }
     body.push(notYetNode(a));
     body.push(n('div', { class: 'tl-ah-acts', 'data-ah': 'foot' },
       n('button', { type: 'button', class: 'tl-npbtn main', 'data-ahopen': 'order' }, AHEAD_WORDS.order),
@@ -508,7 +540,7 @@ export function milestoneSheet(m, id) {
   const node = sheetFrame(`Milestone: ${name}`, pageHref(m.project), [
     n('p', { class: 'kd' }, `Milestone${phase ? ` · ${phase}` : ''}`, ' ', own ? code(id) : null),
     n('h2', {}, name),
-    n('p', { class: 'tl-ah-gl' }, g.node, n('span', {}, begun ? AHEAD_WORDS.inProgress : AHEAD_WORDS.planned, ' · ', AHEAD_WORDS.gaugeNone)),
+    n('p', { class: 'tl-ah-gl' }, g.node, n('span', {}, own && own.reached ? `${AHEAD_WORDS.reached} · ${dayWords(own.reached)}` : begun ? AHEAD_WORDS.inProgress : AHEAD_WORDS.planned, ' · ', AHEAD_WORDS.gaugeNone)),
     line(AHEAD_WORDS.delivers, NR),
     line(AHEAD_WORDS.doneWhen, done),
     line(AHEAD_WORDS.roughly, AHEAD_WORDS.noEstimate),

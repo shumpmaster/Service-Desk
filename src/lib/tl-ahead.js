@@ -173,7 +173,9 @@ export function notYetOf(files) {
 /** The time the page's "Can't read since" names (AC16; L-0093: the time the list was last read whole). */
 export function cantSinceOf(m) {
   const shown = m.state === 'error';
-  const at = (!shown && m.keptAt) || (m.read && (m.read.ok || m.read.failed));
+  // L-0093: while only the page's own reads fail (`read.page`), the time is the list's read (or the kept read's), never
+  // the desk's: with neither, there is no time to give
+  const at = (!shown && m.keptAt) || (m.read && !m.read.page && (m.read.ok || m.read.failed));
   return at ? clockWords(at, m.now, m.tz) : null;
 }
 

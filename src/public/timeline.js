@@ -339,7 +339,7 @@ export function deskWorld(built, desk, nowMs) {
     // S-025 AC6: every part of the page's read is unread until the read is whole and its list built (a kept list drawn
     // meanwhile); AC11: Now names the as-of time of the read the list is drawn from
     const unread = { plan: true, records: true, branches: true };
-    pages[repo] = { events: null, levels: [], files: {}, sessions: null, unread, listAt: pr ? isoOf(pr.at) : null,
+    pages[repo] = { events: null, levels: [], files: {}, sessions: null, unread, listAt: pr ? isoOf(pr.at) : null, lists: true,
       runsActive: pr && Array.isArray(pr.active) ? pr.active : null, runsFailed: Boolean(pr && pr.activeFailed), more: false,
       ...pageExtras(repo, snap, pr) };
     // S-025 AC3: a commit-list page, branches page or compare that keeps failing shows AC16's can't-read state, once the
@@ -378,7 +378,9 @@ export function deskWorld(built, desk, nowMs) {
     projects.push({ project: pf.repo, url: `https://github.com/${pf.repo}`,
       read: { ok: isoOf(pf.lastSuccessAt), failed: pfFailing ? isoOf(pf.failure.since) : null, failing: pfFailing },
       events: [], newest: Number.isFinite(Date.parse(pf.headAt)) ? Date.parse(pf.headAt) : null, phase: null });
-    pages[pf.repo] = { events: null, levels: [], files: {}, sessions: [], runsActive: null };
+    // the portfolio's page keeps no list of events: the bell says so plainly, by this flag (lists: false), never by a
+    // missing list time
+    pages[pf.repo] = { events: null, levels: [], files: {}, sessions: [], runsActive: null, lists: false };
     const paths = pf.tree instanceof Map ? [...pf.tree.keys()] : Array.isArray(pf.tree) ? pf.tree.map((x) => (x && x.path) || x) : [];
     if (pfFailing) {
       const k = kept.get(pf.repo);
@@ -650,12 +652,12 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       const opened = came && came.to === r.address ? came : null;
       // the bell (AC50, J14, L-0094): what is new since each project's last look, in each project whose list the desk holds
       // (its page's reads, kept on the device from an earlier open, with that list's age, or read this opening); the others
-      // are named as not counted yet, and nothing is read for them; a page that keeps no list at all (the portfolio's: its
-      // page has no list's time, listAt) is said to be so, since opening it counts nothing
+      // are named as not counted yet, and nothing is read for them; a page that keeps no list at all (the portfolio's, marked
+      // lists: false where deskWorld builds it) is said to be so, since opening it counts nothing
       const pg = (p) => (world && world.pages && world.pages[p.project]) || {};
       const opens = Date.parse((world && world.home && world.home.openedAt) || '');
       const bell = lastBell = bellModel({ now: home.now, looks: look.looks, cantKeep: look.cantKeep, projects: home.projects.map((p) => ({ project: p.project, newest: p.newest,
-        events: Array.isArray(pg(p).events) ? pg(p).events : null, listAt: pg(p).listAt || null, lists: 'listAt' in pg(p), kept: Boolean(pg(p).listAt) && Date.parse(pg(p).listAt) < opens })) });
+        events: Array.isArray(pg(p).events) ? pg(p).events : null, listAt: pg(p).listAt || null, lists: pg(p).lists !== false, kept: Boolean(pg(p).listAt) && Date.parse(pg(p).listAt) < opens })) });
       home.bell = homeBell(bell);
       // BellSheet's entries cut at two lines with a fade, where they run longer (the library's BellSheet)
       if (r.place.screen === 'bell' && typeof requestAnimationFrame === 'function') {

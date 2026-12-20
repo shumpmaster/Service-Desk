@@ -533,7 +533,7 @@ html.tl-page .tl .tl-pp.reading .tl-list .tl-newc { color: var(--text-2); }
 .tl-lv .lv > .tl-newdot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; vertical-align: 1px; border-radius: 50%; background: var(--ink-dot); }
 .tl-pline .age { flex-basis: 100%; font-size: 12px; color: var(--text-2-on-field); }
 .tl-pline { flex-wrap: wrap; }
-.tl-blage { margin: 0 0 6px; font: 400 12.5px/17px var(--font-sans); color: var(--text-2-on-field); }
+.tl-blage { margin: 0 0 var(--space-6); font: 400 12.5px/17px var(--font-sans); color: var(--text-2-on-field); }
 .tl-ev .num .tl-newdot { display: inline-block; width: 7px; height: 7px; margin-right: 5px; vertical-align: 1px; border-radius: 50%; background: var(--ink-dot); }
 .tl-pline { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 7px 10px; border-radius: var(--radius-12); background: var(--fill);
   font: 400 13px/1.3 var(--font-sans); color: var(--text-2-on-field); }

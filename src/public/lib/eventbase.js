@@ -207,7 +207,8 @@ export function commitIndex(p) {
   // and marking what each of its commits newly reaches through the commits the read holds. A read that holds no line
   // (no main head commit: a case of J1's form that holds only some commits) has no first-parent line to walk: there a
   // commit is placed by the earliest merge the read holds whose second (or later) parents reach it through the held
-  // commits, else by itself, as the reader took it before (the brief's item 2).
+  // commits, else by itself, as the reader took it before (the brief's item 2); and a file there by the earliest merge
+  // that lists it added, where one does (placedFile; S-024's item 12 case).
   let placing = null;
   const place = () => {
     if (placing) return placing;
@@ -246,7 +247,13 @@ export function commitIndex(p) {
     return mainLine.length ? null : c; // off the held line: on no main-line commit the read holds
   };
   const placedOf = (cs) => [...new Set(cs.map(placedBy).filter(Boolean))].sort(placedOrder);
-  const placedFile = (path) => placedOf(touching(path).filter((c) => touches(c, path, ['added', 'renamed', 'copied'])))[0] || null;
+  const placedFile = (path) => {
+    const cs = placedOf(touching(path).filter((c) => touches(c, path, ['added', 'renamed', 'copied'])));
+    // with no line held, a merge that lists the file added (J1's files of a merge are its change from its first parent,
+    // which did not hold the file) placed it, as a merge reaching a side branch's commit does: the earliest such merge
+    if (!mainLine.length) return cs.find((c) => list(c.parents).length > 1) || cs[0] || null;
+    return cs[0] || null;
+  };
   // whether the read holds every commit's changed paths (J1's form, `files`); a page's read holds only each record file's
   // adding commit (`adds`) and, for a spec, its history (`changes`)
   let fileLists = null;

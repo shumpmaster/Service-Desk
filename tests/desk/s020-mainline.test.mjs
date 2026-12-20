@@ -155,3 +155,13 @@ test('the page reader keeps a spec\'s history from the read that gives its addin
   assert.deepEqual(after.map((it) => it.k), ['blob'], 'no history read for a file whose adding commit is kept');
   assert.deepEqual(changedBy(again.form(REPO)), [], 'its history no longer holds its changes');
 });
+
+test('S-020:510, no main line held: a merge that lists the file added placed it, before the side branch\'s own commit (S-024\'s item 12 case)', () => {
+  const b1 = commit('definer', '2026-11-04T20:49:42Z', [{ sha: '7'.repeat(40) }], { 'experiments/EXP-012.md': 'added' });
+  const m1 = commit('orchestrator', '2026-11-06T16:39:38Z', [{ sha: '8'.repeat(40) }, { sha: '6'.repeat(40) }], { 'experiments/EXP-012.md': 'added' }, 'Merge');
+  const events = read({ 'experiments/EXP-012.md': EXP }, [m1, b1], { sha: 'f'.repeat(40) });
+  const reg = rows(events, 'An experiment is registered');
+  assert.equal(reg.length, 1);
+  assert.equal(reg[0].source, `experiments/EXP-012.md@${m1.sha}`);
+  assert.equal(reg[0].recorded_at, '2026-11-06T16:39:38Z');
+});

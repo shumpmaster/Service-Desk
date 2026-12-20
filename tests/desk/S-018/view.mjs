@@ -225,7 +225,7 @@ export function viewOf(caseData) {
       at = open(at.address);
     } else if (t === 'mark as seen') {
       // Mark as seen (J14): the moment pressed, the case's `now`, written to the device; a store that refuses it keeps none
-      const r = markSeen(looks, c.now, bell.counted, look.looks);
+      const r = markSeen(looks, c.now, bell.seen, look.looks);
       look = { looks: r.looks, writable: r.kept, cantKeep: !r.kept };
       bell = bellOf(c, read, world, look);
       home = homeOf(c, read, bell);

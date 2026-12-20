@@ -41,6 +41,8 @@ export const BELL_WORDS = {
   noCompare: 'nothing to compare yet',
   // L-0094: a project the desk holds no list of is named, with how to count it; no read is made for it
   howToCount: 'Open a project to count it.',
+  // B3: with no project counted, what starts the count (Mark as seen, with nothing counted, would write nothing)
+  starts: 'The count starts from a project’s page, once you open it.',
   // a project whose page keeps no list of events (the portfolio): opening it counts nothing, so it is said plainly
   noList: 'not counted: the desk keeps no list of its events',
 };
@@ -83,16 +85,26 @@ export function readLook(store) {
   }
 }
 
+const iso = (t) => new Date(t).toISOString().replace(/\.000Z$/, 'Z');
 /**
- * Mark as seen: the moment it was pressed, written for each project the bell counted (`counted`); a project it did not
- * count keeps its earlier time, or none, so none of its events is lost. Returns { looks, kept }: `kept` false where the
- * device's storage cannot be written, the looks then as before (the sheet says it cannot be kept).
+ * Mark as seen: written for each project the bell counted (`counted`: project names, or the model's `seen`, each
+ * { project, upTo }); a project it did not count keeps its earlier time, or none, so none of its events is lost (L-0095).
+ * The time written is the moment it was pressed, except for a project counted from a list kept from an earlier visit:
+ * then that list's own time (`upTo`), never later than the tap, since what happened after it is not in the list the owner
+ * saw; and a project's time never moves back. Returns { looks, kept }: `kept` false where the device's storage cannot be
+ * written, the looks then as before (the sheet says it cannot be kept).
  */
 export function markSeen(store, nowIso, counted = [], looks = {}) {
-  const at = isMoment(nowIso) ? new Date(ms(nowIso)).toISOString().replace(/\.000Z$/, 'Z') : null;
-  if (!at || !store || store.usable === false) return { looks, kept: false };
+  const at = isMoment(nowIso) ? ms(nowIso) : NaN;
+  if (!Number.isFinite(at) || !store || store.usable === false) return { looks, kept: false };
   const next = { ...looks };
-  for (const p of list(counted)) next[p] = at;
+  for (const c of list(counted)) {
+    const p = typeof c === 'string' ? c : c && c.project;
+    if (typeof p !== 'string') continue;
+    const upTo = c && typeof c === 'object' && isMoment(c.upTo) ? Math.min(ms(c.upTo), at) : at;
+    const was = isMoment(looks[p]) ? ms(looks[p]) : -Infinity;
+    next[p] = upTo > was ? iso(upTo) : looks[p];
+  }
   try {
     if (store.setJSON(LOOK_KEY, next) === false || store.usable === false) return { looks, kept: false };
     return { looks: next, kept: true };
@@ -178,15 +190,19 @@ export function bellModel({ now, tz = TZ, looks = {}, cantKeep = false, projects
   const fresh = new Map();
   const groups = [];
   const quiet = [];
-  const fresh0 = []; // counted, but no last look for it yet on this device: nothing to compare there
+  // counted, but no last look for it yet on this device: nothing to compare there
+  const fresh0 = [];
   const uncounted = [];
   const counted_ = [];
+  // what Mark as seen writes for each project counted: up to a kept list's own time, else the tap's (B2, L-0095)
+  const seen = [];
   for (const p of list(projects)) {
     const name = p.name || repoName(p.project);
     const age = p.kept === true && isMoment(p.listAt) ? p.listAt : null;
     counts[p.project] = 0;
     if (!Array.isArray(p.events)) { uncounted.push({ project: p.project, name, lists: p.lists !== false }); continue; }
     counted_.push(p.project);
+    seen.push({ project: p.project, upTo: age });
     if (first) continue;
     const look = lk[p.project];
     if (!isMoment(look)) { fresh0.push({ project: p.project, name }); continue; }
@@ -207,14 +223,21 @@ export function bellModel({ now, tz = TZ, looks = {}, cantKeep = false, projects
   const yet = uncounted.filter((p) => p.lists);
   const names = yet.map((p) => p.name).join(', ');
   const notYet = [yet.length ? `Not counted yet: ${names}` : null, noListWords(uncounted.filter((p) => !p.lists))].filter(Boolean).join('. ') || null;
+  // with nothing new: while a project is not counted, or one counted has nothing to compare yet, the words "Nothing new"
+  // are never said (B4, L-0094 read strictly): the projects compared are named, then the others; a quiet project counted
+  // from a kept list says how old that list is (N1)
+  const nm = (xs) => xs.map((p) => p.name).join(', ');
+  const ages = quiet.filter((q) => q.age).map((q) => `${q.name}: ${ageWords(q.age, { now, tz })}`);
   let label;
   if (first) label = BELL_WORDS.firstLabel;
   else if (total) label = `New since you last looked: ${total}${notYet ? `. ${notYet}` : ''}`;
-  else if (notYet) label = counted_.length ? `Nothing new in the projects counted. ${notYet}` : `Since you last looked: nothing counted. ${notYet}`;
-  else if (fresh0.length) label = `Nothing new in the projects compared. Nothing to compare yet: ${fresh0.map((p) => p.name).join(', ')}`;
-  else label = BELL_WORDS.nothingLabel;
+  else if (!notYet && !fresh0.length) label = [BELL_WORDS.nothingLabel, ...ages].join('. ');
+  else {
+    label = [counted_.length ? null : 'Since you last looked: nothing counted', quiet.length ? `Nothing since you looked in ${nm(quiet)}` : null,
+      fresh0.length ? `Nothing to compare yet in ${nm(fresh0)}` : null, ...ages, notYet].filter(Boolean).join('. ');
+  }
   return { now, tz, first, cantKeep: cantKeep === true, dot: !first && total > 0, label, total, counts, fresh, groups, quiet, fresh0, uncounted,
-    counted: counted_, looks: lk, alerts: alerts && Number.isInteger(alerts.sent) ? alerts : null };
+    counted: counted_, seen, looks: lk, alerts: alerts && Number.isInteger(alerts.sent) ? alerts : null };
 }
 
 /** The new count for a project ("7 new since you looked"), 0 on a first open. */
@@ -327,27 +350,39 @@ function sinceWords(b) {
   return ts.length === 1 ? `Since ${clockWords(ts[0], b.now, b.tz)}, when you last looked, ${to}` : `Since you last looked at each project, ${to}`;
 }
 
+/** When the owner last looked at the quiet projects: one time, or each project's own (N2, as sinceWords). */
+function lookedWords(b) {
+  const at = b.quiet.map((q) => [q.name, b.looks[q.project]]).filter(([, t]) => t);
+  const ts = [...new Set(at.map(([, t]) => t))];
+  if (ts.length <= 1) return ts.length ? `You looked at ${clockWords(ts[0], b.now, b.tz)}.` : '';
+  return `You looked at each project at its own time: ${at.map(([nm_, t]) => `${nm_} at ${clockWords(t, b.now, b.tz)}`).join(', ')}.`;
+}
+
 /** BellSheet: a sheet of BottomSheet's shape over the frame; its close mark, the scrim and Escape close it. */
 export function bellSheetNode(b, { closeHref = '#/t/' } = {}) {
   const needs = n('p', { class: 'tl-blnot' }, BELL_WORDS.needs, ' ', n('a', { class: 'tl-bllink', href: '#/t/needs', 'data-k': 'tl-bell-needs' }, BELL_WORDS.needsLink, chev()));
   const seenBtn = b.cantKeep ? n('p', { class: 'tl-blsince', 'data-k': 'tl-cant-keep' }, BELL_WORDS.cantKeep)
     : n('div', { class: 'tl-blacts' }, n('button', { type: 'button', class: 'tl-blmain', 'data-seen': 'yes', 'data-k': 'tl-mark-seen' }, BELL_WORDS.seen));
+  // with no project counted, Mark as seen would write nothing: it is not offered, and the sheet says where the count
+  // starts (B3)
+  const none = !b.counted.length;
+  const startLine = none && b.uncounted.some((p) => p.lists) ? n('p', { class: 'tl-blsince', 'data-k': 'tl-bell-start' }, BELL_WORDS.starts) : null;
   const noCompare = b.fresh0.length ? n('p', { class: 'tl-blquiet' }, `Nothing to compare yet in ${b.fresh0.map((p) => p.name).join(', ')}: Mark as seen starts it there.`) : null;
   const body = [];
   if (b.first) {
     body.push(n('h2', {}, BELL_WORDS.firstSheet),
-      b.cantKeep ? null : n('p', { class: 'tl-blsince' }, BELL_WORDS.firstLine), uncountedLine(b), needs, seenBtn);
+      b.cantKeep || none ? null : n('p', { class: 'tl-blsince' }, BELL_WORDS.firstLine), startLine, uncountedLine(b), needs, none && !b.cantKeep ? null : seenBtn);
   } else if (!b.total) {
     const quietOnly = !b.uncounted.length && !b.fresh0.length;
-    const lastLook = Object.values(b.looks).filter(Boolean).sort().pop();
     // the heading names a project whose page keeps no list where it is the only one not counted (the portfolio)
     const onlyNoList = b.uncounted.length && b.uncounted.every((p) => !p.lists);
     const noListHead = onlyNoList ? (b.uncounted.length > 1 ? 'these aren’t counted' : `${theName(b.uncounted[0].name).replace(/^The /, 'the ')} isn’t counted`) : null;
-    body.push(n('h2', {}, quietOnly ? BELL_WORDS.nothingNew : !b.uncounted.length ? 'Nothing new in the projects compared'
-      : b.counted.length ? (onlyNoList ? `Nothing new in the projects counted; ${noListHead}` : 'Nothing new in the projects counted')
-        : onlyNoList ? `Nothing counted: ${noListHead}` : 'Not counted yet'),
-      quietOnly ? n('p', { class: 'tl-blsince' }, `You looked at ${clockWords(lastLook, b.now, b.tz)}. Anything that happens from now shows here, with a dot on the bell.`) : null,
-      quietLine(b), noCompare, uncountedLine(b), needs, b.uncounted.length || b.fresh0.length ? seenBtn : null);
+    const nm = (xs) => xs.map((p) => p.name).join(', ');
+    const head = quietOnly ? BELL_WORDS.nothingNew : b.quiet.length ? `Nothing since you looked in ${nm(b.quiet)}`
+      : b.fresh0.length ? `Nothing to compare yet in ${nm(b.fresh0)}` : onlyNoList ? `Nothing counted: ${noListHead}` : 'Not counted yet';
+    body.push(n('h2', {}, head),
+      quietOnly ? n('p', { class: 'tl-blsince' }, `${lookedWords(b)} Anything that happens from now shows here, with a dot on the bell.`) : null,
+      quietLine(b), noCompare, startLine, uncountedLine(b), needs, !none && (b.uncounted.length || b.fresh0.length) ? seenBtn : null);
   } else {
     body.push(n('h2', {}, `${plural(b.total, 'thing', 'things')} happened while you were away`), n('p', { class: 'tl-blsince' }, sinceWords(b)));
     for (const g of b.groups) {
@@ -375,7 +410,8 @@ export function bellSheetNode(b, { closeHref = '#/t/' } = {}) {
 function quietLine(b) {
   if (!b.quiet.length) return null;
   const one = b.quiet.map((p) => `${p.name} (last ${p.last == null ? NR : clockWords(p.last, b.now, b.tz)}${p.age ? `; ${ageWords(p.age, b)}` : ''})`);
-  return n('p', { class: 'tl-blquiet' }, `Nothing new in ${one.length > 1 ? `${one.slice(0, -1).join(', ')} or ${one[one.length - 1]}` : one[0]}.`);
+  // while a project is not counted, or one counted is not compared yet, never the words "Nothing new" (B4), as the label
+  return n('p', { class: 'tl-blquiet' }, `${b.uncounted.length || b.fresh0.length ? 'Nothing since you looked in' : 'Nothing new in'} ${one.length > 1 ? `${one.slice(0, -1).join(', ')} or ${one[one.length - 1]}` : one[0]}.`);
 }
 
 /** Whether a folded level row holds a new row (NewMark on the fold, so the heading's count and the dots agree, Design 5). */

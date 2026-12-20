@@ -535,7 +535,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       document.addEventListener('click', (e) => {
         const seen = e.target && e.target.closest ? e.target.closest('[data-seen]') : null;
         if (seen) {
-          const r = markSeen(store, new Date().toISOString(), lastBell ? lastBell.counted : [], look.looks);
+          const r = markSeen(store, new Date().toISOString(), lastBell ? lastBell.seen : [], look.looks);
           look = { looks: r.looks, writable: r.kept, cantKeep: !r.kept };
           redrawHere(null);
           const x = document.querySelector('.tl-blsheet .tl-sheet-close');

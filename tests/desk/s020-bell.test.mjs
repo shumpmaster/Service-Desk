@@ -134,13 +134,17 @@ test('L-0094: a project the desk holds no list of is named as not counted yet, w
   assert.equal(some.label, 'New since you last looked: 3. Not counted yet: Lab, portfolio');
   assert.deepEqual(some.uncounted.map((p) => p.name), ['Lab', 'portfolio']);
   assert.ok(sheetText(some).includes('Not counted yet: Lab, portfolio. Open a project to count it.'));
-  // nothing new in what was counted: the label, the sheet's heading and ProjectLine never say plain "Nothing new"
+  // nothing new in what was counted: while any project is uncounted the words "Nothing new" are nowhere on the bell, the
+  // label, the sheet's heading or its lines (B4); the projects compared are named instead
   const none = bellModel({ now: NOW, looks: { [A]: NOW, [B]: NOW }, projects: ps(EVENTS, null) });
-  assert.equal(none.label, 'Nothing new in the projects counted. Not counted yet: Lab, portfolio');
-  assert.notEqual(none.label, BELL_WORDS.nothingLabel);
+  assert.equal(none.label, 'Nothing since you looked in Desk. Not counted yet: Lab, portfolio');
   const nt = sheetText(none);
-  assert.ok(!/(^|[^ ])Nothing new(?! in)/.test(nt.replace(/Nothing new in the projects counted/g, '')), nt);
-  assert.ok(nt.includes('Nothing new in the projects counted') && nt.includes('Not counted yet: Lab, portfolio. Open a project to count it.'));
+  assert.ok(!/Nothing new/i.test(nt + none.label), nt);
+  assert.ok(toHtml({ tag: 'div', attrs: {}, children: bellSheetNode(none) }).includes('<h2>Nothing since you looked in Desk</h2>'));
+  assert.ok(nt.includes('Nothing since you looked in Desk (last ') && nt.includes('Not counted yet: Lab, portfolio. Open a project to count it.'));
+  // and with something new elsewhere, the quiet line still never says it
+  const mix = bellModel({ now: NOW, looks: LOOKS, projects: [{ project: A, events: EVENTS }, { project: B, events: LAB }, { project: PF, events: null }] });
+  assert.ok(!/Nothing new/i.test(sheetText(mix) + mix.label) && sheetText(mix).includes('Nothing since you looked in Lab (last '), sheetText(mix));
   assert.ok(nt.includes(BELL_WORDS.seen), 'Mark as seen is still there, for the projects counted');
   const line = (b, p) => textOf(homeBell(b).line(p));
   assert.equal(line(none, B), 'not counted yet');
@@ -157,7 +161,8 @@ test('L-0094: a project the desk holds no list of is named as not counted yet, w
   assert.ok(sheetText(first).includes('Not counted yet: Lab, portfolio.') && !/Nothing new/.test(sheetText(first)));
   // a counted project the device has no look for yet: nothing to compare, never "Nothing new" plain
   const fresh0 = bellModel({ now: NOW, looks: { [A]: NOW }, projects: projects() });
-  assert.equal(fresh0.label, 'Nothing new in the projects compared. Nothing to compare yet: Lab');
+  assert.equal(fresh0.label, 'Nothing since you looked in Desk. Nothing to compare yet in Lab', 'never that nothing happened in a project not compared');
+  assert.ok(!/Nothing new/i.test(sheetText(fresh0)));
   assert.equal(line(fresh0, B), 'nothing to compare yet');
   assert.ok(sheetText(fresh0).includes('Nothing to compare yet in Lab: Mark as seen starts it there.'));
 });
@@ -173,14 +178,14 @@ test('Round 3: a project whose page keeps no list (the portfolio) is said plainl
   const ot = sheetText(only);
   assert.ok(ot.includes(`${NOLIST}.`) && !ot.includes(BELL_WORDS.howToCount) && !/Not counted yet/.test(ot), ot);
   const quiet = bellModel({ now: NOW, looks: { [A]: NOW, [PF]: NOW }, projects: [{ project: A, events: EVENTS }, pf] });
-  assert.equal(quiet.label, `Nothing new in the projects counted. ${NOLIST}`);
+  assert.equal(quiet.label, `Nothing since you looked in Desk. ${NOLIST}`);
   const qt = toHtml({ tag: 'div', attrs: {}, children: bellSheetNode(quiet) });
-  assert.ok(qt.includes('<h2>Nothing new in the projects counted; the portfolio isn’t counted</h2>'), qt);
+  assert.ok(qt.includes('<h2>Nothing since you looked in Desk</h2>') && qt.includes(`${NOLIST}.`) && !/Nothing new/.test(qt), qt);
   assert.ok(!qt.includes(BELL_WORDS.howToCount));
   assert.equal(line(quiet, PF), BELL_WORDS.noList);
   // beside a project a tap would count: each said its own way
   const mixed = bellModel({ now: NOW, looks: { [A]: NOW, [B]: NOW, [PF]: NOW }, projects: [{ project: A, events: EVENTS }, { project: B, events: null }, pf] });
-  assert.equal(mixed.label, `Nothing new in the projects counted. Not counted yet: Lab. ${NOLIST}`);
+  assert.equal(mixed.label, `Nothing since you looked in Desk. Not counted yet: Lab. ${NOLIST}`);
   assert.ok(sheetText(mixed).includes(`Not counted yet: Lab. ${BELL_WORDS.howToCount} ${NOLIST}.`));
   assert.equal(line(mixed, B), 'not counted yet');
   // nothing counted but the portfolio
@@ -190,6 +195,47 @@ test('Round 3: a project whose page keeps no list (the portfolio) is said plainl
   // a first open names it too, without the offer
   const first = bellModel({ now: NOW, looks: {}, projects: [{ project: A, events: EVENTS }, pf] });
   assert.ok(sheetText(first).includes(`${NOLIST}.`) && !sheetText(first).includes(BELL_WORDS.howToCount));
+});
+
+test('B2: Mark as seen over a list kept from an earlier visit writes that list\'s own time, never the tap\'s, so nothing after the list is lost', () => {
+  // the Reviewer's probe: kept list 9 Dec 08:00, look 9 Dec 09:00, an event 10 Dec 12:00, Mark as seen 10 Dec 18:00
+  const KEPT = '2026-12-09T08:00:00Z';
+  const keptEvents = [ev('k0', { occurred_at: '2026-12-09T07:00:00Z', recorded_at: '2026-12-09T07:00:00Z' })];
+  const store = memoryStore({ [LOOK_KEY]: { [A]: '2026-12-09T09:00:00Z' } });
+  const b = bellModel({ now: NOW, looks: readLook(store).looks, projects: [{ project: A, events: keptEvents, listAt: KEPT, kept: true }] });
+  assert.deepEqual(b.seen, [{ project: A, upTo: KEPT }]);
+  const r = markSeen(store, NOW, b.seen, readLook(store).looks);
+  assert.equal(r.kept, true);
+  assert.equal(store.getJSON(LOOK_KEY, null)[A], '2026-12-09T09:00:00Z', 'never moved back before the earlier look, never on to the tap');
+  // then a full read: the event of 10 Dec 12:00 is still new
+  const full = [...keptEvents, ev('late', { kind: 'review', occurred_at: '2026-12-10T12:00:00Z', recorded_at: '2026-12-10T12:00:00Z' })];
+  const after = bellModel({ now: NOW, looks: readLook(store).looks, projects: [{ project: A, events: full, listAt: NOW }] });
+  assert.equal(after.counts[A], 1);
+  assert.ok(isNew(after, A, 'late'));
+  // a kept list newer than the look: written up to the list's time; a list read this opening: the tap's moment
+  const s2 = memoryStore({ [LOOK_KEY]: { [A]: LOOK, [B]: LOOK } });
+  const b2 = bellModel({ now: NOW, looks: readLook(s2).looks, projects: [{ project: A, events: EVENTS, listAt: '2026-12-10T16:30:00Z', kept: true }, { project: B, events: LAB, listAt: NOW }] });
+  markSeen(s2, NOW, b2.seen, readLook(s2).looks);
+  assert.deepEqual(s2.getJSON(LOOK_KEY, null), { [A]: '2026-12-10T16:30:00Z', [B]: NOW });
+});
+
+test('B3: with no project counted, Mark as seen is not offered; the sheet says the count starts from a project\'s page', () => {
+  for (const looks of [{}, LOOKS]) {
+    const b = bellModel({ now: NOW, looks, projects: [{ project: A, events: null }, { project: B, events: null }] });
+    const h = toHtml({ tag: 'div', attrs: {}, children: bellSheetNode(b) });
+    assert.ok(!h.includes('data-seen'), 'no button that would write nothing');
+    assert.ok(sheetText(b).includes(BELL_WORDS.starts), sheetText(b));
+    assert.ok(!sheetText(b).includes(BELL_WORDS.firstLine), 'no promise the button cannot keep');
+  }
+});
+
+test('N1 and N2: a quiet project counted from a kept list gives that list\'s age in the label; the quiet sheet gives each project\'s own look', () => {
+  const b = bellModel({ now: NOW, looks: { [A]: NOW, [B]: '2026-12-10T17:00:00Z' }, projects: [{ project: A, events: EVENTS }, { project: B, events: LAB, listAt: '2026-12-10T16:00:00Z', kept: true }] });
+  assert.match(b.label, /^Nothing new since you last looked\. Lab: counted from the list kept from an earlier visit, as read at /);
+  assert.match(sheetText(b), /You looked at each project at its own time: Desk at [^,]+, Lab at /);
+  const one = bellModel({ now: NOW, looks: { [A]: NOW, [B]: NOW }, projects: projects() });
+  assert.match(sheetText(one), /You looked at [^.]*\. Anything that happens/);
+  assert.ok(!/each project/.test(sheetText(one)));
 });
 
 test('One time per project: Mark as seen moves the time only for the projects the bell counted; an uncounted one keeps its earlier time, or none', () => {
@@ -318,10 +364,11 @@ test('L-0094 and one time per project, DOM: an unread project is named on the be
     const kept = store.getJSON(LOOK_KEY, null);
     assert.equal(kept[B], OLD, 'Lab, not counted, keeps its earlier time');
     assert.ok(Date.parse(kept[A]) > Date.parse(LOOK), 'Desk, counted, moves to the moment of the tap');
-    assert.ok(dom.document.querySelector('[data-k="tl-bell-sheet"]').textContent.includes('Nothing new in the projects counted'), 'redrawn at once, never plain "Nothing new"');
+    const redrawn = dom.document.querySelector('[data-k="tl-bell-sheet"]').textContent;
+    assert.ok(redrawn.includes('Nothing since you looked in Desk') && !/Nothing new/.test(redrawn), 'redrawn at once, never "Nothing new"');
     dom.location.hash = `#/t/p/${encodeURIComponent(A)}`;
     dom.document.querySelector('section.tl').replaceWith(tl.view(dom.location.hash, world()).node);
-    assert.equal(dom.document.querySelector('[data-k="tl-bell"]').getAttribute('aria-label'), 'Nothing new in the projects counted. Not counted yet: Lab. The portfolio isn’t counted: the desk keeps no list of its events');
+    assert.equal(dom.document.querySelector('[data-k="tl-bell"]').getAttribute('aria-label'), 'Nothing since you looked in Desk. Not counted yet: Lab. The portfolio isn’t counted: the desk keeps no list of its events');
     assert.equal(store.getJSON(LOOK_KEY, null)['acme/portfolio'], undefined, 'the portfolio, never counted, gets no time');
   } finally {
     dom.restore();

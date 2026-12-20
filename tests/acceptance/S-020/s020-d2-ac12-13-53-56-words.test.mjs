@@ -109,7 +109,7 @@ test('AC53: no place calls a role or a spec by another name than the card map\'s
       const r = view(data, { address });
       const w = deskWords(r);
       for (const re of NOT_THESE) if (re.test(w)) errs.push(`${data.case} ${address}: ${re} in its plain words: …${w.slice(Math.max(0, w.search(re) - 40), w.search(re) + 60)}…`);
-      if (/\bOrchestrator\b/i.test(w)) errs.push(`${data.case} ${address}: "Orchestrator" in its plain words; the card map's name is the scheduler`);
+      if (/\bOrchestrator\b/i.test(/words$/.test(address) ? w.replace(/\bScheduler \(the Orchestrator\)/g, '') : w)) errs.push(`${data.case} ${address}: "Orchestrator" in its plain words; the card map's name is the scheduler`);
     }
   }
   assert.deepEqual(errs, [], errs.join('\n'));
@@ -119,11 +119,11 @@ test('AC53: the Words sheet says the workers are AI sessions and carries strike,
   const r = view(loadD2('S018-D2-four-projects').data, { address: '#/t/words' });
   assert.equal(r.screen, 'words');
   const t = flat(r.text);
-  assert.ok(/AI sessions/.test(t), 'the Words sheet does not say the workers are AI sessions');
+  assert.ok(/The workers are AI/.test(t) && /an AI assistant \(a Claude session\)/.test(t), 'the Words sheet does not say the workers are AI, each a Claude session (v56: "The workers are AI", "an AI assistant (a Claude session)")'); // L-0100, "Design stands, fix test (Recommended)": AC53's card map's order and words are v56's (timeline-v56-craft.html:8664-8693, :12019-12048)
   let at = -1;
-  for (const w of ['Strike', 'Tests', 'Automatic checks', 'Stop card', 'Who does the work']) {
+  for (const w of ['Who does the work', 'Stop card', 'Strike', 'Tests', 'Automatic checks']) {
     const i = t.indexOf(w, at + 1);
-    assert.ok(i > at, `"${w}" is missing or out of the card map's order`);
+    assert.ok(i > at, `"${w}" is missing or out of v56's order (Who does the work, then Words: Stop card, Strike, Tests, Automatic checks)`);
     at = i;
   }
   for (const role of ['the Chief of Staff', 'the scheduler', 'the spec writer', 'the test writer', 'the builder', 'the reviewer', 'the Critic', 'Triage', 'the Researcher', 'the Source checker', 'the user stand-in']) {

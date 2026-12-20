@@ -866,8 +866,9 @@ export function pageNode(m, banners = []) {
       'data-k': 'tl-earlier', 'aria-label': hidden ? `${earlierWords(m)}: ${PAGE_WORDS.earlier}` : PAGE_WORDS.earlier },
       icon('up'), n('span', {}, earlierWords(m))));
   }
-  // J14: with no phase heading on the page (a project with no plan), NewMark's count heads the list on a line of its own
-  if (!m.tree.some((r) => r.item === 'phase' && m.phase && String(m.phase.number) === r.number)) items.push(newCountNode(m.bell, m.project));
+  // J14: with no current phase's heading drawn on the page (a project with no plan, or a cut that leaves that phase
+  // empty, which levelNode then does not draw), NewMark's count heads the list on a line of its own
+  if (!m.tree.some((r) => r.item === 'phase' && m.phase && String(m.phase.number) === r.number && matchOf(r, m).any)) items.push(newCountNode(m.bell, m.project));
   // MapFilter v41: nothing open matches the cut: one line says so and how to see everything
   if (m.mm && m.mm.filtering && !anyKeptDrawn(m)) {
     const said = [m.mm.state.cut !== 'all' ? m.mm.cutName : null, m.mm.state.off.size ? plural(m.mm.state.off.size, 'branch hidden', 'branches hidden') : null].filter(Boolean).join(' · ');

@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-20: 84 active rulings and 0 kills, from 92 ledger entries.
+As of 2026-12-20: 85 active rulings and 0 kills, from 93 ledger entries.
 
 ## Active rulings
 
@@ -57,6 +57,7 @@ As of 2026-12-20: 84 active rulings and 0 kills, from 92 ledger entries.
 | L-0092 | This entry widens S-020's areas, for piece 12's commits, to the two src/lib files the check flags, which the spec's own words already cover. Nothing … | 2026-12-19 | never |
 | L-0093 | When only the page's own reads fail and the desk's own read of the project still finishes, AC11's "the read the page shows" is the … | 2026-12-19 | never |
 | L-0094 | AC50's "across projects" reads as across the projects the desk holds a list for (read in this opening, or kept on the device). The bell … | 2026-12-20 | never |
+| L-0095 | J14's "one value" reads as one value per project, kept on the device only, as AC38 and J14 keep it (never sent, committed or logged). … | 2026-12-20 | never |
 
 ### project
 | ID | Decision | Since | Expires |

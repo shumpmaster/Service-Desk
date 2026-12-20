@@ -1232,3 +1232,18 @@ options_considered: keep the moving time as built; no block for the page's own r
 decided_by: owner ("Hold the time still (Recommended)", 2026-12-19, asked in session session_01QBwHGKFNPTY6QySCjruJAp; recorded in decisions/questions/P-005-cant-read-since.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0094 — S-020 AC50 read: the bell counts the projects the desk holds a list for and names the others as not counted yet
+date: 2026-12-20
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: S-020 AC50 has the bell list what happened since the last look "across projects", but the desk reads a project's full list only when its page is opened (S-025, S-026: one first read costs about 4,150 of 4,500 counted requests an hour), and the portfolio has no page list. As built (piece 13, build/builder/S-020-bell at 990ece9e) the bell said "Nothing new since you last looked" while some projects were uncounted, and "Checking <project>…" for them though nothing was reading them (the Design reviewer's round 1, finding 2). Filed as questions/P-005-bell-unread.md (#565).
+decision: AC50's "across projects" reads as across the projects the desk holds a list for (read in this opening, or kept on the device). The bell names every other connected project plainly as not counted yet, with how to count it (open the project); it never says "Nothing new" while any project is uncounted; and a count from a list kept from an earlier visit says how old that list is. No new read is made. No other criterion changes.
+licenses_next: piece 13's fix round, reviewed by the Reviewer and the Design reviewer before it joins item/P-005
+options_considered: read every connected project's list (a plan extending S-025 and S-026); keep it as built
+decided_by: owner ("Say which it hasn't counted (Recommended)", 2026-12-20, asked in session session_01QBwHGKFNPTY6QySCjruJAp; recorded in decisions/questions/P-005-bell-unread.md)
+proposed_by: chief-of-staff
+reversibility: reversible

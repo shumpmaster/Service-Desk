@@ -328,9 +328,10 @@ export function projectLineNode(b, project) {
 /** Home's one line of welcome on the first open (ProjectStates). */
 export function welcomeNode(b) {
   if (!b || !b.first) return null;
-  // with no project counted the bell's sheet offers no Mark as seen: the welcome says where the count starts instead
-  // where the device can't keep a look the sheet shows its can't-keep words in Mark as seen's place: so does the welcome
-  const words = b.counted.length ? (b.cantKeep ? `${BELL_WORDS.welcomeAll} ${BELL_WORDS.cantKeep}` : BELL_WORDS.welcome)
+  // where the device can't keep a look the sheet shows only its can't-keep words, counted or not: so does the welcome,
+  // never a promise that a count starts (R4); with no project counted the sheet offers no Mark as seen: the welcome says
+  // where the count starts instead
+  const words = b.cantKeep ? `${BELL_WORDS.welcomeAll} ${BELL_WORDS.cantKeep}` : b.counted.length ? BELL_WORDS.welcome
     : [BELL_WORDS.welcomeAll, b.uncounted.some((p) => p.lists) ? BELL_WORDS.welcomeStarts : null].filter(Boolean).join(' ');
   return n('p', { class: 'tl-welcome', 'data-k': 'tl-welcome' }, n('b', {}, 'Welcome.'), ' ', words);
 }
@@ -392,7 +393,8 @@ export function bellSheetNode(b, { closeHref = '#/t/' } = {}) {
   // with no project counted, Mark as seen would write nothing: it is not offered, and the sheet says where the count
   // starts (B3)
   const none = !b.counted.length;
-  const startLine = none && b.uncounted.some((p) => p.lists) ? n('p', { class: 'tl-blsince', 'data-k': 'tl-bell-start' }, BELL_WORDS.starts) : null;
+  // where the device can't keep a look the count never starts: only the can't-keep words are said (R4)
+  const startLine = none && !b.cantKeep && b.uncounted.some((p) => p.lists) ? n('p', { class: 'tl-blsince', 'data-k': 'tl-bell-start' }, BELL_WORDS.starts) : null;
   // Mark as seen is offered only where it would change a stored look (N-A); the can't-keep words stand in its place
   const offer = b.cantKeep || b.changes ? seenBtn : null;
   const body = [];
@@ -435,7 +437,8 @@ export function bellSheetNode(b, { closeHref = '#/t/' } = {}) {
  */
 function quietLine(b, underHead = false) {
   if (!b.quiet.length) return null;
-  const one = b.quiet.map((p) => `${p.name} (last ${p.last == null ? NR : clockWords(p.last, b.now, b.tz)}${p.age ? `; ${ageWords(p.age, b)}` : ''})`);
+  // "last event", so the time can't be read as the look's (R4)
+  const one = b.quiet.map((p) => `${p.name} (last ${underHead ? 'event ' : ''}${p.last == null ? NR : clockWords(p.last, b.now, b.tz)}${p.age ? `; ${ageWords(p.age, b)}` : ''})`);
   const who = (and) => (one.length > 1 ? `${one.slice(0, -1).join(', ')} ${and} ${one[one.length - 1]}` : one[0]);
   if (underHead) return n('p', { class: 'tl-blquiet' }, `Compared with your last look: ${who('and')}.`);
   // while a project is not counted, or one counted is not compared yet, never the words "Nothing new" (B4), as the label
@@ -450,10 +453,22 @@ function noCompareLines(b) {
   const old = b.fresh0.filter((p) => p.listAt);
   const out = [];
   if (none.length) {
-    out.push(n('p', { class: 'tl-blquiet' }, `${none.map((p) => p.name).join(', ')} ${none.length > 1 ? 'have' : 'has'} no last look on this device yet${b.changes ? ': Mark as seen starts the count there' : ''}.`));
+    out.push(n('p', { class: 'tl-blquiet' }, `${none.map((p) => p.name).join(', ')} ${none.length > 1 ? 'have' : 'has'} no last look on this device yet${b.changes && !b.cantKeep ? ': Mark as seen starts the count there' : ''}.`));
   }
+  // the projects sharing a list's time and a look named in one sentence (R4)
+  const byTimes = new Map();
   for (const p of old) {
-    out.push(n('p', { class: 'tl-blquiet' }, `${p.name}’s list was read at ${clockWords(p.listAt, b.now, b.tz)}, before you last looked, at ${clockWords(p.look, b.now, b.tz)}: it is compared once it is read again.`));
+    const k = `${p.listAt} ${p.look}`;
+    if (!byTimes.has(k)) byTimes.set(k, []);
+    byTimes.get(k).push(p);
+  }
+  for (const ps of byTimes.values()) {
+    const { listAt, look } = ps[0];
+    const names = ps.map((p) => p.name);
+    const times = `read at ${clockWords(listAt, b.now, b.tz)}, before you last looked, at ${clockWords(look, b.now, b.tz)}`;
+    out.push(n('p', { class: 'tl-blquiet' }, ps.length > 1
+      ? `The lists of ${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} were ${times}: each is compared when the desk next reads it, or when you open its page.`
+      : `${names[0]}’s list was ${times}: it is compared when the desk next reads it, or when you open its page.`));
   }
   return out.length ? out : null;
 }

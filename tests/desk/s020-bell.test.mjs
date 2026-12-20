@@ -309,7 +309,7 @@ test('N-B: a counted project whose list is older than its look says "Nothing to 
   assert.ok(b.label.includes('Nothing to compare yet in Desk') && !/Nothing since you looked in Desk/.test(b.label), b.label);
   assert.equal(textOf(homeBell(b).line(A)), 'nothing to compare yet');
   const t = sheetText(b);
-  assert.ok(t.includes('Desk’s list was read at ') && t.includes('before you last looked, at ') && t.includes('it is compared once it is read again.'), t);
+  assert.ok(t.includes('Desk’s list was read at ') && t.includes('before you last looked, at ') && t.includes('it is compared when the desk next reads it, or when you open its page.'), t);
   assert.ok(!/Desk \(last /.test(t), 'not listed as compared');
   // every name once in the label, a kept list's age beside its name
   assert.match(b.label, /^Nothing since you looked in Lab \(counted from the list kept from an earlier visit, as read at [^)]+\)\. Nothing to compare yet in Desk\. Not counted yet: Gone$/);
@@ -342,6 +342,49 @@ test('Round 4, words said once: the quiet heading is short; "Not counted yet" ne
   }
   // where a project is counted, the uncounted line keeps how to count the others
   assert.ok(sheetText(quiet).includes(`Not counted yet: Lab. ${BELL_WORDS.howToCount}`));
+});
+
+test('R4-B1 and N-1: where storage can\'t be written, no sentence names Mark as seen but the can\'t-keep words, and nothing promises a count starts', () => {
+  const html = (b) => toHtml({ tag: 'div', attrs: {}, children: bellSheetNode(b) });
+  const noSeen = (t) => !/Mark as seen/.test(t.split(BELL_WORDS.cantKeep).join(''));
+  // looks held, then a tap the store refused: the quiet sheet, with a counted project the device has no look for
+  const quiet = bellModel({ now: NOW, looks: { [A]: NOW }, cantKeep: true, projects: [{ project: A, events: EVENTS }, { project: B, events: LAB }] });
+  assert.equal(quiet.first, false);
+  assert.equal(quiet.changes, true, 'a tap would change a look, were it kept');
+  const qt = sheetText(quiet);
+  assert.ok(qt.includes('Lab has no last look on this device yet.') && qt.includes(BELL_WORDS.cantKeep) && noSeen(qt), qt);
+  assert.ok(!html(quiet).includes('data-seen'));
+  // and the sheet with new events
+  const some = bellModel({ now: NOW, looks: { [A]: LOOK }, cantKeep: true, projects: [{ project: A, events: EVENTS }, { project: B, events: LAB }] });
+  assert.ok(some.total > 0);
+  const st = sheetText(some);
+  assert.ok(st.includes('Lab has no last look on this device yet.') && st.includes(BELL_WORDS.cantKeep) && noSeen(st), st);
+  assert.ok(!html(some).includes('data-seen'));
+  // no project counted: the welcome and the sheet give the can't-keep words only, no start of a count
+  for (const looks of [{}, { [A]: LOOK }]) {
+    const none = bellModel({ now: NOW, looks, cantKeep: true, projects: [{ project: A, events: null }, { project: B, events: null }] });
+    const nt = sheetText(none);
+    assert.ok(nt.includes(BELL_WORDS.cantKeep) && !nt.includes(BELL_WORDS.starts) && !/count starts/.test(nt) && noSeen(nt), nt);
+    assert.ok(!html(none).includes('data-seen'));
+    if (none.first) {
+      const w = textOf(homeBell(none).welcome);
+      assert.equal(w, `Welcome. This is all your projects at once. ${BELL_WORDS.cantKeep}`);
+      assert.ok(!w.includes(BELL_WORDS.welcomeStarts));
+    }
+  }
+});
+
+test('Round 5 words: "last event" under the quiet heading; projects sharing a stale list\'s times in one sentence, with what brings the comparison', () => {
+  const quiet = bellModel({ now: NOW, looks: { [A]: NOW }, projects: [{ project: A, events: EVENTS }, { project: B, events: null }] });
+  assert.match(sheetText(quiet), /Compared with your last look: Desk \(last event [^)]+\)\./);
+  const T = (h) => `2026-12-10T${h}:00:00Z`;
+  const C = 'acme/Ops';
+  const b = bellModel({ now: NOW, looks: { [A]: T('17'), [B]: T('17'), [C]: T('17') },
+    projects: [{ project: A, events: EVENTS, listAt: T('16') }, { project: B, events: LAB, listAt: T('16') }, { project: C, events: [], listAt: T('15') }] });
+  const t = sheetText(b);
+  assert.ok(/The lists of Desk and Lab were read at [^,]+, before you last looked, at .+?: each is compared when the desk next reads it, or when you open its page\./.test(t), t);
+  assert.ok(/Ops’s list was read at [^,]+, before you last looked, at .+?: it is compared when the desk next reads it, or when you open its page\./.test(t), t);
+  assert.equal(t.split('Desk').length - 1, 1);
 });
 
 test('N1 and N2: a quiet project counted from a kept list gives that list\'s age in the label; the quiet sheet gives each project\'s own look', () => {

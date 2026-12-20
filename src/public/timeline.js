@@ -525,8 +525,9 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   // what the owner opened a place from: a dotted word or home's ? (the Words sheet, its word lit), or a record row (the
   // reader); the place returns there when closed (AC53, RecordReader's ‹ back)
   let came = null;
-  // J14: the last look this device holds for each project (never sent, committed or logged); Mark as seen writes the
-  // moment it is pressed for the projects the bell counted, and where the device's storage refuses it, or is known on load
+  // J14: the last look this device holds for each project (never sent, committed or logged); Mark as seen writes, for
+  // each project the bell counted, the earlier of the moment it is pressed and the as-of time of the list it was counted
+  // from, never earlier than the project's previous look (tl-bell.js markSeen); and where the device's storage refuses it, or is known on load
   // not to keep it, the sheet says it can't be kept, each visit then a first look
   let look = readLook(store);
   look = { ...look, cantKeep: !look.writable };

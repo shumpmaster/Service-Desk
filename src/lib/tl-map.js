@@ -21,9 +21,8 @@
 // (the batch 1 record for T17) are piece 14's (AC52): until then the line gives the phase from the project's status file
 // and what waits on the owner, or the states of AC14 and AC16.
 
-import { addressOf, place } from './tl-address.js';
 import { kindIcon, kindWord } from './tl-sheets.js';
-import { phaseOfFiles, clockWords, HOME_WORDS } from './tl-home.js';
+import { HOME_WORDS } from './tl-home.js';
 
 export const NR = 'not recorded';
 const PHASES = ['Discovery', 'Design', 'Build', 'Launch'];
@@ -49,17 +48,15 @@ export const CUTS = Object.freeze([
   ['all', 'Everything'], ['you', 'Your decisions'], ['turn', 'Big moments'],
   ['review', 'Reviews and checks'], ['research', 'Research'], ['main', 'Only what was merged'],
 ]);
-/**
- * The cuts the panel draws. "Research" is left out: S-020's locked check of AC56 counts any control whose name holds
- * "search" as a search control (tests/acceptance/S-020/s020-d2-ac12-13-53-56-words.test.mjs:213), and the design names
- * this cut "Research". Reported to the Chief of Staff; its filter stays in cutOf for when the two are settled.
- */
-export const DRAWN_CUTS = Object.freeze(CUTS.filter(([id]) => id !== 'research'));
+// all six drawn, "Research" among them: the owner corrected AC56's check to the whole word (decisions/questions/P-005-research-cut.md)
+export const DRAWN_CUTS = CUTS;
 const CUT_NAME = new Map(DRAWN_CUTS);
 
 // the map's measures (BranchMap: 30 between events, 26 at each end; MilestoneSelect: lanes 40 apart; v56: one lane keeps
 // main 64 below it; MapFilter: the button's corner, 30 high, kept clear: the map starts below it)
-export const MAP_SIZES = Object.freeze({ dx: 30, pad: 26, lane: 40, oneLane: 64, top: 48, below: 22 });
+export const MAP_SIZES = Object.freeze({ dx: 30, pad: 26, lane: 40, oneLane: 64, top: 48, below: 30 });
+// a lane name's width, as drawn (600 11px; the digits and letters average under 6.6 px), before the page measures it
+export const nameWidth = (text) => Math.ceil(String(text).length * 6.6) + 4;
 
 const n = (tag, attrs, ...children) => ({ tag, attrs: attrs || {}, children: children.flat(Infinity).filter((c) => c != null && c !== false && c !== '') });
 const list = (v) => (Array.isArray(v) ? v : []);
@@ -116,12 +113,33 @@ const baseMemo = new WeakMap();
 export function mapBase({ lp, phase, plan, from = -Infinity, pullHead = null, plans = new Map() }) {
   const key = lp && lp.tree ? lp.tree : null;
   const pn = phase && Number.isInteger(phase.number) ? phase.number : null;
-  const sig = `${plan ? 'p' : 'b'}|${pn}|${plan ? '' : from}`;
+  // the desk hands a new pull-request lookup at each drawing (tl-sheets.js pageExtras): the cache is keyed on what it
+  // answers for this list's pull requests, never on the function itself; a phase's map does not use it at all
+  const sig = `${plan ? 'p' : 'b'}|${pn}|${plan ? '' : `${from}|${headsOf(lp, pullHead)}`}`;
   const hit = key ? baseMemo.get(key) : null;
-  if (hit && hit.sig === sig && hit.pullHead === pullHead) return hit.v;
+  if (hit && hit.sig === sig) return hit.v;
   const v = plan ? phaseMap(lp, pn, plans) : branchMap(lp, from, pullHead);
-  if (key) baseMemo.set(key, { sig, pullHead, v });
+  if (key) baseMemo.set(key, { sig, v });
   return v;
+}
+
+// the pull requests a list names (worked out once for each list built), and what the lookup answers for them now
+const prsMemo = new WeakMap();
+function headsOf(lp, pullHead) {
+  if (!lp || typeof pullHead !== 'function') return '';
+  let ks = lp.tree ? prsMemo.get(lp.tree) : null;
+  if (!ks) {
+    const set = new Set();
+    for (const x of lp.rows) {
+      const e = x.row.event;
+      if (!e) continue;
+      if (e.kind === 'pull request') { const k = prOf(e.source); if (k != null) set.add(k); }
+      for (const l of list(e.links)) { const k = prOf(l); if (k != null) set.add(k); }
+    }
+    ks = [...set].sort((a, b) => a - b);
+    if (lp.tree) prsMemo.set(lp.tree, ks);
+  }
+  return ks.map((k) => `${k}=${pullHead(k) || ''}`).join(',');
 }
 
 /** A level row of the tree by its number, and the titles of its sprints and milestones. */
@@ -197,6 +215,14 @@ function branchMap(lp, from, pullHead) {
   return { mode: 'branches', phase: null, phaseNumber: null, ...drawLanes(evs, laneName), rings: [], milestones: [], plans: new Map() };
 }
 
+/** A lane's name as drawn: its plain words cut to about 32 letters (the whole name in its title), and its width. */
+function shortName(l) {
+  const words = String(l.title || NR);
+  l.short = words.length > 32 ? `${words.slice(0, 31).trimEnd()}…` : words;
+  l.wName = nameWidth([l.label, l.short, l.code].filter(Boolean).join(' '));
+  return l;
+}
+
 /**
  * Places the stations and lanes (the mockup's mapData and mapSVG): each event a station at its turn in time, 30 apart;
  * each lane above main from its first event to its last, curving down to main at each merge; a lane freed by its last
@@ -212,14 +238,18 @@ function drawLanes(evs, laneName) {
     if (!byLane.has(s.lane)) byLane.set(s.lane, []);
     byLane.get(s.lane).push(s);
   }
-  const lanes = [...byLane.entries()].map(([key, ss]) => ({ key, ss, a: ss[0].t, b: ss[ss.length - 1].t, ...laneName(key) }))
+  const lanes = [...byLane.entries()].map(([key, ss]) => shortName({ key, ss, a: ss[0].x, ...laneName(key) }))
     .sort((p, q) => p.a - q.a || String(p.key).localeCompare(String(q.key)));
+  // a row is taken from a lane's start to past its last event and past the end of its name (MapCard v56 B8: nothing
+  // sits on anything), with a station's width between them
   const busy = [];
   for (const l of lanes) {
+    const last = l.ss[l.ss.length - 1].x;
+    const end = Math.max(last, l.a + l.wName) + dx;
     let k = 1;
-    while (busy[k] !== undefined && busy[k] >= l.a) k += 1;
+    while (busy[k] !== undefined && busy[k] > l.a - 16) k += 1;
     l.row = k;
-    busy[k] = l.b;
+    busy[k] = end;
   }
   const rowsUsed = Math.max(0, ...lanes.map((l) => l.row));
   const ym = top + (rowsUsed <= 1 ? (rowsUsed ? oneLane : 20) : LANE * rowsUsed);
@@ -233,7 +263,8 @@ function drawLanes(evs, laneName) {
     for (const s of l.ss) { s.y = s.main ? ym : l.y; laneOf.set(s.e.id, l.key); }
   }
   for (const s of order) if (!s.lane) s.y = ym;
-  const w = pad * 2 + Math.max(0, order.length - 1) * dx;
+  // the map is as wide as its stations, and as its last lane's name (a name stays inside the frame, BranchMap v33 R4)
+  const w = Math.max(pad * 2 + Math.max(0, order.length - 1) * dx, ...lanes.map((l) => l.x0 + l.wName + 6));
   return { stations: order, lanes, laneOf, ym, w, h: ym + below };
 }
 
@@ -244,21 +275,35 @@ function drawLanes(evs, laneName) {
  */
 // S-025 AC5: what the base alone decides is worked out once for each base (each list built), never each minute
 const drawMemo = new WeakMap();
+let drawSeq = 0;
 function baseParts(base) {
   let v = drawMemo.get(base);
   if (!v) {
-    v = { onMain: new Set(base.stations.filter((s) => s.main).map((s) => s.e.id)), waits: base.stations.filter((s) => s.e.waits_on_owner === true), svg: null, counts: null };
+    v = { onMain: new Set(base.stations.filter((s) => s.main).map((s) => s.e.id)), drawn: new Set(base.stations.map((s) => s.e.id)),
+      waits: base.stations.filter((s) => s.e.waits_on_owner === true), svg: null, counts: null, id: (drawSeq += 1) };
     drawMemo.set(base, v);
   }
   return v;
 }
 /** What the drawing of the map depends on besides its base: the owner's choices and the Now station. */
 const sigOf = (mm) => JSON.stringify([mm.state.cut, [...mm.state.off].sort(), mm.sel, mm.now]);
+/**
+ * The drawing's own name, the same for as long as what it draws is the same (its base, the owner's choices, the Now
+ * station): the page keeps the map's elements across a redraw with the same name (timeline.js domOf; S-025 AC5).
+ */
+function drawKey(mm) {
+  const s = sigOf(mm);
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return `m${baseParts(mm.base).id}-${h.toString(36)}-${s.length}`;
+}
 
 export function mapModel(base, state, m) {
   const bp = baseParts(base);
   const onMain = bp.onMain;
-  const laneKey = (e) => (onMain.has(e.id) ? 'main' : base.laneOf.get(e.id) || null);
+  // a station on main's line is main's, a merge or an event no sprint holds (BranchToggle: switching Main off hides
+  // every event drawn on it); an event the map does not draw belongs to no lane
+  const laneKey = (e) => (onMain.has(e.id) ? 'main' : base.laneOf.get(e.id) || (bp.drawn.has(e.id) ? 'main' : null));
   const off = state.off;
   const keep = (e) => {
     if (!e) return true;
@@ -305,17 +350,19 @@ export function cutCounts(mm, rows) {
 /**
  * The summary line (ProjectSummary; AC52 until the batch 1 record for T17): { words, dot }. Being read: "Checking"
  * (S-025 AC6); can't read: "Can't read since <time>" (the time the page's can't-read block gives, L-0093); can't show:
- * "Can't show this project"; else the phase from the project's status file, or "No plan yet" where no plan is on record,
- * and what waits on the owner here.
+ * "Can't show this project"; else the page's own phase (the phase pill's), or "No plan yet" where no plan is on record,
+ * and what waits on the owner here. Piece 14 owns the line's words and exports its function: the map card calls it at
+ * their join, and this stands in until then.
  */
 export function summaryOf(m, since = null) {
   // S-025 AC6: "Checking <project>…" is said once on the page, by ProjectStates' line under the band; the summary line
-  // says "Checking", as the phase pill's menu does
-  if (m.state === 'checking' && m.line) return { words: 'Checking', dot: 'run' };
+  // says "Checking", as the phase pill's menu does, whenever the desk's own read of the project or the list is unread:
+  // nothing quiet is said before both are read (Quiet is honest, S-001 AC4)
+  const deskRead = Boolean(m.read && m.read.ok);
+  if (m.state === 'checking' && (m.line || !m.parts.events || !deskRead)) return { words: 'Checking', dot: 'run' };
   if (m.state === 'cant') return { words: since ? `Can’t read since ${since}` : 'Can’t read', dot: 'bad' };
   if (m.state === 'error') return { words: HOME_WORDS.cantShow, dot: 'bad' };
-  const st = phaseOfFiles(m.files);
-  const phase = st && st.current ? st.current : m.hasPlan ? null : MAP_WORDS.noPlan;
+  const phase = m.phase && m.phase.current ? m.phase.current : m.hasPlan ? null : MAP_WORDS.noPlan;
   const k = m.waiting.length;
   const waits = k ? `${plural(k, 'thing waits', 'things wait')} on you` : MAP_WORDS.nothing;
   const words = [phase, waits].filter(Boolean).join(' · ');
@@ -325,8 +372,6 @@ export function summaryOf(m, since = null) {
 }
 
 // ---------- the drawing ----------
-const enc = encodeURIComponent;
-const pageHref = (project) => addressOf(place('project', { project }));
 
 /** A station: its dot, and its kind's icon on a disc for when it is in view (BranchMap). */
 function stationNode(s, mm) {
@@ -336,7 +381,8 @@ function stationNode(s, mm) {
     (() => { const k = mm.laneKey(e); return k && mm.state.off.has(k) ? 'off' : ''; })()].filter(Boolean).join(' ');
   const ic = kindIcon(e.kind);
   const nested = { ...ic, attrs: { ...ic.attrs, class: 'k', x: String(s.x - 6), y: String(s.y - 6), width: '12', height: '12' } };
-  // keyed by the event's number, as its row is (data-row): the map names no folded row's record (AC11)
+  // keyed by the event's number, as its row is (data-row), never by its record's id; its title names the event's kind
+  // and title, as the list's row does once opened
   return n('g', { class: `st${cls ? ` ${cls}` : ''}`, 'data-n': e.number || e.id, 'data-x': String(s.x), 'data-y': String(s.y), 'data-in': s.holders.join(' ') },
     n('title', {}, `${kindWord(e)}: ${titleOf(e)}`),
     n('circle', { class: 'dot', cx: String(s.x), cy: String(s.y), r: e.id === mm.now ? '5' : '4' }),
@@ -346,9 +392,10 @@ function stationNode(s, mm) {
 /** A lane's name: its number, its plain words, and its code after them in grey (PlainTitle); a long name is shortened. */
 function laneText(l, off) {
   const words = String(l.title || NR);
-  const room = Math.max(9, Math.floor((Math.max(l.x1 - l.x0, 0) + 150) / 6.2) - (l.label ? l.label.length + 1 : 0));
-  const short = words.length > room ? `${words.slice(0, room - 1).trimEnd()}…` : words;
-  return n('text', { class: `lb${off ? ' off' : ''}`, x: String(l.x0), y: String(l.y - 10), 'data-lane': l.key },
+  const short = l.short || words;
+  // its place along the lane is set on the page (installMap): in sight while any of the lane is, inside the frame, and
+  // stepped left of the filter button; drawn from its first event until then
+  return n('text', { class: `lb${off ? ' off' : ''}`, x: String(l.x0), y: String(l.y - 13), 'data-lane': l.key, 'data-x0': String(l.x0), 'data-x1': String(Math.max(l.x0, l.x1)), 'data-w': String(l.wName) },
     n('title', {}, [l.label, words, l.code].filter(Boolean).join(' ')),
     l.label ? n('tspan', { class: 'no' }, `${l.label} `) : null, short, l.code ? n('tspan', { class: 'cd' }, ` ${l.code}`) : null);
 }
@@ -398,7 +445,6 @@ function branchSvg(mm) {
   return n('svg', { class: 'tl-bm', 'data-k': 'tl-branch-map', width: String(Math.max(w, 1)), height: String(h), viewBox: `0 0 ${Math.max(w, 1)} ${h}`, role: 'img', 'aria-label': label },
     n('rect', { class: 'win', x: '0', y: String(top), width: '0', height: String(ym - top + 14), rx: '10', opacity: '0' }),
     sel, paths, stations, labels,
-    n('text', { class: 'lb main', x: '4', y: String(ym + 16) }, MAP_WORDS.mainLabel),
     n('path', { class: 'arw', d: 'M-5 0 L5 0 L0 6 Z', transform: 'translate(-99 0)' }));
 }
 
@@ -408,7 +454,8 @@ function filterNode(mm, counts) {
   const offN = st.off.size;
   const said = [st.cut !== 'all' ? mm.cutName : null, offN ? plural(offN, 'branch hidden', 'branches hidden') : null].filter(Boolean).join(' · ');
   const lanes = [{ key: 'main', title: MAP_WORDS.main, sub: MAP_WORDS.mainWhat }, ...mm.base.lanes.map((l) => ({ key: l.key, title: l.title, sub: [l.label, l.code].filter(Boolean).join(' · ') }))];
-  return n('div', { class: `tl-mf${mm.base.rings.length ? ' none' : ''}`, 'data-k': 'tl-map-filter' },
+  // kept in its place whatever the phase holds (MapFilter v54): it filters the list too
+  return n('div', { class: 'tl-mf', 'data-k': 'tl-map-filter' },
     n('details', { class: 'tl-mfd', 'data-map-panel': 'yes', open: st.panel },
       n('summary', { class: `tl-fbtn${said ? ' on' : ''}`, 'aria-label': said ? `Showing ${said}: change the filter` : MAP_WORDS.filter }, icon('funnel'), said ? n('span', {}, said) : null),
       n('div', { class: 'tl-fpanel', role: 'group', 'aria-label': MAP_WORDS.panelHead },
@@ -454,12 +501,18 @@ export function mapNode(m, mm, counts, since = null, atNumber = null) {
   if (st.folded) {
     return n('section', { class: 'tl-mc folded', 'data-k': 'tl-map', 'aria-label': 'The map, folded' }, line, foldLine(mm, atNumber), handle);
   }
-  const chip = mm.chip ? n('p', { class: 'tl-mchip' }, n('span', { class: 'cw' }, n('span', { class: 'no' }, `${mm.chip.number} `), mm.chip.title, mm.chip.code ? n('span', { class: 'code' }, ` ${mm.chip.code}`) : null),
-    n('button', { type: 'button', 'data-map-sel': 'none', 'aria-label': MAP_WORDS.clearSel }, icon('close'))) : null;
+  // MilestoneSelect v56: "2.2 M6 ×", the number and the code (its name where no code is on record), its whole name
+  // in the chip's title; none while the map is greyed for reading
+  const chip = mm.chip && !reading ? n('p', { class: 'tl-mchip', title: [mm.chip.number, mm.chip.title, mm.chip.code].filter(Boolean).join(' ') },
+    n('span', { class: 'cw' }, n('span', { class: 'no' }, `${mm.chip.number} `), mm.chip.code ? n('span', { class: 'code' }, mm.chip.code) : mm.chip.title),
+    n('button', { type: 'button', 'data-map-sel': 'none', 'aria-label': `${MAP_WORDS.clearSel}, ${mm.chip.number}` }, icon('close'))) : null;
   return n('section', { class: `tl-mc${reading ? ' reading' : ''}${st.cut !== 'all' || st.off.size ? ' filtering' : ''}`, 'data-k': 'tl-map', 'aria-label': 'The map' },
     line,
     reading ? n('div', { class: 'tl-bm-vp shim', 'aria-hidden': 'true' })
-      : [n('div', { class: 'tl-bm-vp' }, n('div', { class: 'tl-bm-in' }, svgOf(mm))), filterNode(mm, counts)],
+      // the frame keeps its elements across a redraw that draws the same (data-sig; timeline.js domOf; S-025 AC5)
+      : [n('div', { class: 'tl-bm-vp', 'data-sig': drawKey(mm) }, n('div', { class: 'tl-bm-in' }, svgOf(mm)),
+        // main's word, inside the frame at its left, under main's line and clear of the selection's outline (MapCard)
+        mm.base.rings.length ? null : n('span', { class: 'tl-bm-main', 'aria-hidden': 'true' }, MAP_WORDS.mainLabel)), filterNode(mm, counts)],
     chip, handle);
 }
 
@@ -476,6 +529,28 @@ export function centreY(win, doc) {
   } catch {
     return h / 2;
   }
+}
+
+/**
+ * Where each lane's name goes along its lane, in the map's own units (the mockup's v13sync and v33Lanes): in sight
+ * while any of its lane is (from the frame's left edge, never before the lane's first event, never past its last), then
+ * kept inside the frame's right edge, and stepped left of the filter button where it sits beside it; a name that would
+ * still sit on one before it on its line steps right of it. `names` are { x0, x1, w, y, top } (top: the name's upper
+ * edge); `view` is { left, right, button: { left, bottom } | null } in the map's units. Returns each name's x.
+ */
+export function placeLabels(names, view) {
+  const out = [];
+  const placed = [];
+  for (const t of names) {
+    const lo = Math.max(t.x0, Math.min(view.left + 4, t.x1 - t.w));
+    let right = view.right - 6;
+    if (view.button && t.top < view.button.bottom) right = Math.min(right, view.button.left - 8);
+    let x = lo + t.w > right ? Math.max(view.left + 4, right - t.w) : lo;
+    for (const p of placed) if (p.y === t.y && x < p.x + p.w + 8 && x + t.w > p.x - 8) x = p.x + p.w + 8;
+    placed.push({ x, w: t.w, y: t.y });
+    out.push(Math.round(x));
+  }
+  return out;
 }
 
 /** The number of the row at the pointer, as its small line draws it (LevelRails), or its level's number. */
@@ -559,6 +634,33 @@ export function installMap({ doc, win, viewOf, redraw }) {
       if (W > width) tx = width - W; // nothing of the phase in view: the newest end of the map
     }
     if (inner.style) inner.style.transform = `translateX(${Math.round(tx)}px)`;
+    // the pan moves rather than slides in from the start: it eases only once this frame has been placed (BranchMap v33)
+    if (inner.getAttribute('data-placed') !== 'yes') {
+      const mark = () => inner.setAttribute('data-placed', 'yes');
+      if (typeof win.requestAnimationFrame === 'function') win.requestAnimationFrame(mark); else mark();
+    }
+    // the lanes' names: in sight, inside the frame, stepped left of the filter button (MapFilter; BranchMap v33 R4)
+    const names = [...svg.querySelectorAll('text.lb[data-x0]')];
+    if (names.length) {
+      const fb = card.querySelector('.tl-fbtn');
+      const sr = svg.getBoundingClientRect();
+      const br = fb ? fb.getBoundingClientRect() : null;
+      const button = br && br.width ? { left: br.left - sr.left, bottom: br.bottom - sr.top } : null;
+      const spec = names.map((t) => {
+        const measured = typeof t.getComputedTextLength === 'function' ? t.getComputedTextLength() : 0;
+        const y = Number(t.getAttribute('y'));
+        return { x0: Number(t.getAttribute('data-x0')), x1: Number(t.getAttribute('data-x1')), w: measured || Number(t.getAttribute('data-w')) || 60, y, top: y - 11 };
+      });
+      const xs2 = placeLabels(spec, { left: -tx, right: -tx + width, button });
+      names.forEach((t, i) => { if (t.getAttribute('x') !== String(xs2[i])) t.setAttribute('x', String(xs2[i])); });
+    }
+    // MapFilter's panel stays above the tab bar, with a scroll of its own (BranchToggle: every switch in reach)
+    const panel = card.querySelector('details[open] .tl-fpanel');
+    if (panel && panel.style) {
+      const pr = panel.getBoundingClientRect();
+      const max = Math.max(120, Math.floor(bottom - pr.top - 8));
+      if (panel.style.maxHeight !== `${max}px`) panel.style.maxHeight = `${max}px`;
+    }
     // FixedCentre: the arrow over the station of the row at the pointer (an event itself; a level's first event)
     const arw = svg.querySelector('path.arw');
     if (arw) {
@@ -611,7 +713,7 @@ export function installMap({ doc, win, viewOf, redraw }) {
     const d = e.target;
     const repo = shown();
     if (!d || !d.getAttribute || !repo) return;
-    if (d.getAttribute('data-map-panel') === 'yes') { state(repo).panel = d.open; return; }
+    if (d.getAttribute('data-map-panel') === 'yes') { state(repo).panel = d.open; later(); return; }
     const key = d.getAttribute('data-fold');
     if (!key || !d.classList.contains('milestone')) return;
     const num = key.slice(key.lastIndexOf(' ') + 1);

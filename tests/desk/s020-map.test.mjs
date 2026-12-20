@@ -1,12 +1,13 @@
 // A project's map card, piece 11 of M7 (S-020 AC9's map card, AC12's MilestoneSelect and filters, FixedCentre's station
 // on the map, J3; docs/briefs/P-005-S-020-builder-map.md). The Builder's own tests. Every record here is MADE UP.
-//  - ProjectSummary's line: the phase from the status file and what waits on the owner (AC52 until T17's record), or
-//    the states of AC14 and AC16 (L-0093's held time), never "Checking <project>…" twice (S-025 AC6);
+//  - ProjectSummary's line: the page's own phase and what waits on the owner (AC52 until piece 14's words), or the
+//    states of AC14 and AC16 (L-0093's held time), "Checking" while the desk's own read or the list is unread (round 2,
+//    Design B4), never "Checking <project>…" twice (S-025 AC6);
 //  - BranchMap: the current phase's events as stations keyed by their numbers (no folded row's record in the markup,
 //    AC11), sprints as lanes with their number, plain name and code, merges on main; a project with no plan: main and
 //    its recent branches, each lane named by its branch;
 //  - MilestoneSelect: the milestone the page opened on outlined, its chip and its cross; the list never filtered by it;
-//  - MapFilter and BranchToggle: the cuts with their counts (five: Research waits on AC56's check), the list's rows left out hidden with each heading's
+//  - MapFilter and BranchToggle: the six cuts with their counts, the list's rows left out hidden with each heading's
 //    count, "Nothing open matches", the button's words; MapFold's one line;
 //  - the DOM path through src/public/timeline.js: a cut picked, Escape and a tap outside closing the panel, a branch
 //    switched off, the fold handle, the chip's cross, a milestone opened in the list selected and folded clear;
@@ -76,13 +77,17 @@ const summary = (m) => textOf(find(pageNode(m), byK('tl-project-summary'))).trim
 const WAIT = (n) => Array.from({ length: n }, (_, i) => ({ id: `w${i}`, project: REPO, kind: 'question', name: 'Question', holds_up: NR }));
 
 // ---------- ProjectSummary's line ----------
-test('ProjectSummary (AC52): the phase from the status file and what waits on the owner; "nothing waits on you" with nothing; no count of zero', () => {
+test('ProjectSummary (AC52): the page\'s own phase (the phase pill\'s) and what waits on the owner; "nothing waits on you" with nothing; no count of zero', () => {
+  // the phase is the page's own, as its phase pill names it, whatever a status file says (round 2, Reviewer N3, Design N1)
   const status = { 'status/P-001.toml': 'kind = "project"\nstate = "open"\n', 'decisions/P-001/dor-1.md': 'Decision: proceed\n' };
-  assert.equal(summary(pageModel(base({ files: { ...PLAN, ...status } }))), 'Design · nothing waits on you');
-  assert.equal(summary(pageModel(base({ files: { ...PLAN, ...status }, waiting: WAIT(1) }))), 'Design · 1 thing waits on you');
-  assert.equal(summary(pageModel(base({ waiting: WAIT(3) }))), '3 things wait on you', 'no status file: what waits alone, never a guessed phase');
-  assert.equal(summary(pageModel(base())), 'Nothing waits on you');
-  const m = pageModel(base({ files: {}, levels: [] }));
+  const m0 = pageModel(base({ files: { ...PLAN, ...status } }));
+  assert.equal(m0.phase.current, 'Build');
+  assert.equal(summary(m0), 'Build · nothing waits on you');
+  assert.equal(summary(pageModel(base({ waiting: WAIT(1) }))), 'Build · 1 thing waits on you');
+  assert.equal(summary(pageModel(base({ waiting: WAIT(3) }))), 'Build · 3 things wait on you');
+  const np = world().events.map((e) => ({ ...e, number: null }));
+  numberEvents(np, () => ({}), () => [], []);
+  const m = pageModel(base({ events: np, files: {}, levels: [] }));
   assert.equal(summary(m), 'No plan yet · nothing waits on you', 'a project with no plan (ProjectStates v50)');
   assert.equal(pagePlaces(m)['project summary'], 'No plan yet · nothing waits on you', 'the place the checks read');
   assert.ok(!summary(m).includes(NR));
@@ -182,7 +187,8 @@ test('MilestoneSelect (AC12): the milestone the page opened on is outlined, its 
   const sel = find(find(node, byK('tl-branch-map')), cls('sel'));
   assert.ok(sel, 'the outline');
   const chip = find(node, cls('tl-mchip'));
-  assert.equal(textOf(find(chip, cls('cw'))).trim(), '3.1 Build it M1');
+  assert.equal(textOf(find(chip, cls('cw'))).trim(), '3.1 M1', 'v56: "2.2 M6 ×", the number and the code');
+  assert.equal(chip.attrs.title, '3.1 Build it M1', 'its whole name in its title');
   assert.equal(find(chip, (x) => x.tag === 'button').attrs['data-map-sel'], 'none');
   assert.deepEqual(drawnRows(m).map((r) => r.item), drawnRows(pageModel(base({ view: { map: { sel: null } } }))).map((r) => r.item), 'selecting filters nothing');
   const cleared = pageNode(pageModel(base({ view: { map: { sel: null } } })));
@@ -193,14 +199,12 @@ test('MilestoneSelect (AC12): the milestone the page opened on is outlined, its 
 });
 
 // ---------- MapFilter, BranchToggle ----------
-test('MapFilter: the cuts with their counts (Research not drawn: AC56\'s check); a cut hides the rows it leaves out, each heading says how many, the map fades them', () => {
+test('MapFilter: six cuts with their counts (Research among them, round 2); a cut hides the rows it leaves out, each heading says how many, the map fades them', () => {
   const m = pageModel(base({ view: { open: 'all' } }));
   const panel = find(pageNode(m), cls('tl-fpanel'));
   const chips = all(panel, (x) => x.attrs && x.attrs['data-map-cut']);
   assert.deepEqual(chips.map((c) => c.attrs['data-map-cut']), DRAWN_CUTS.map(([id]) => id));
-  // "Research" is not drawn while S-020's AC56 check counts a control named with "search" as a search control
-  assert.ok(!chips.some((c) => /search/i.test(textOf(c))));
-  assert.deepEqual(chips.map((c) => textOf(c)), ['Everything', 'Your decisions 2', 'Big moments 3', 'Reviews and checks 2', 'Only what was merged 1']);
+  assert.deepEqual(chips.map((c) => textOf(c)), ['Everything', 'Your decisions 2', 'Big moments 3', 'Reviews and checks 2', 'Research 0', 'Only what was merged 1']);
   const r = pageModel(base({ view: { open: 'all', map: { cut: 'review' } } }));
   const rows = drawnRows(r).filter((x) => x.item === 'event').map((x) => x.kind);
   assert.deepEqual(rows, ['review', 'check']);

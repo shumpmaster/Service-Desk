@@ -37,6 +37,13 @@ export function ensureStyles() {
 /** A shell tree's node as an element (svg in its own namespace); text as text. */
 export function domOf(node, inSvg = false) {
   if (typeof node === 'string') return document.createTextNode(node);
+  // piece 11 (S-025 AC5): a part drawn under the same name as one on the screen (the map card's frame, `data-sig`) is
+  // that same element, moved into the new drawing: a minute's redraw neither makes it again nor walks it
+  const sig = node.attrs && node.attrs['data-sig'];
+  if (sig && /^[\w-]+$/.test(sig)) {
+    const shown = document.querySelector(`[data-sig="${sig}"]`);
+    if (shown) return shown;
+  }
   const svg = inSvg || node.tag === 'svg';
   const el = svg ? document.createElementNS(SVG, node.tag) : document.createElement(node.tag);
   for (const [k, v] of Object.entries(node.attrs)) {

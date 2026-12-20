@@ -409,8 +409,9 @@ export function pageOf(pl, world, home, view, opener = null) {
   const pg = (world && world.pages && world.pages[pl.project]) || { events: null, runsActive: null };
   return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, levels: pg.levels, files: pg.files, sessions: pg.sessions,
     runsActive: pg.runsActive, runsFailed: pg.runsFailed === true, more: pg.more === true, unreadParts: pg.unread || null,
-    // S-025 AC3: the page's own reads failing past their third try: AC16's can't-read state, as of the read it shows (AC11)
-    read: pg.failing && hp.state !== 'cant' ? { ok: hp.ok ?? null, failed: pg.failing, failing: true } : { ok: hp.ok ?? null, failed: hp.failed ?? null, failing: hp.state === 'cant' },
+    // S-025 AC3: the page's own reads failing past their third try: AC16's can't-read state, as of the read it shows (AC11;
+    // L-0093: the list's read, never the desk's, so `page` marks it)
+    read: pg.failing && hp.state !== 'cant' ? { ok: hp.ok ?? null, failed: pg.failing, failing: true, page: true } : { ok: hp.ok ?? null, failed: hp.failed ?? null, failing: hp.state === 'cant' },
     listAt: pg.listAt || null,
     reader: pl.reader, runName: pg.runName, pullHead: pg.pullHead, pullChecks: pg.pullChecks, version: pg.version,
     opener: opener && opener.from ? { href: opener.from, label: opener.label } : null,

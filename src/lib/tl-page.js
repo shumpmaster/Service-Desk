@@ -274,8 +274,8 @@ function windowSorted(timed, pages = 1, reach = null) {
 
 /**
  * The page's model: `input` is { now, tz, project, url, events (this project's J1 events), levels, files, sessions
- * (J16), read: { ok, failed, failing }, unfinished, cantShow, keptAt, listAt (the time of the read the list is drawn
- * from: Now names it), runsActive (GitHub's run objects of this read, or
+ * (J16), read: { ok, failed, failing, page (only the page's own reads fail: L-0093) }, unfinished, cantShow, keptAt,
+ * listAt (the time of the read the list is drawn from: Now names it), runsActive (GitHub's run objects of this read, or
  * null), waiting (J4's entries for this project, as home ranks them), status (deskStatus), projects (each { project,
  * name, count }), phase ({ current } or null), view: { open: Set of fold numbers | 'all', pages, reach }, address event }.
  */
@@ -527,8 +527,9 @@ export function earlierWords(m) {
  */
 function nowWords(m) {
   const at = m.read && m.read.ok ? m.read.ok : null;
-  // Now names the time of the read the list is drawn from (S-025 AC5, AC11): it moves only when a read brings a change
-  const listAt = m.listAt || at;
+  // Now names the time of the read the list is drawn from (S-025 AC5, AC11): it moves only when a read brings a change.
+  // L-0093: while only the page's own reads fail (`read.page`), none but the list's read, so none where it has none
+  const listAt = m.listAt || (m.read && m.read.page ? null : at);
   const title = listAt ? `${PAGE_WORDS.now} · ${clockWords(listAt, m.now, m.tz)}` : PAGE_WORDS.now;
   const ago = agoWords(at, m.now);
   const sub = m.state === 'checking' ? PAGE_WORDS.checkingNewer : m.state === 'cant' ? PAGE_WORDS.cantRead
@@ -715,7 +716,9 @@ function stateNode(m) {
   if (m.state === 'checking') return m.line ? n('p', { class: 'tl-checking', 'data-k': 'tl-page-checking' }, n('i', { class: 'd', 'aria-hidden': 'true' }), `Checking ${m.name}…`) : null;
   if (m.state !== 'cant' && m.state !== 'error') return null;
   const shown = m.state === 'error';
-  const at = (!shown && m.keptAt) || (m.read && (m.read.ok || m.read.failed));
+  // L-0093: while only the page's own reads fail (`read.page`), the time is the list's read (or the kept read's), never
+  // the desk's: with neither, there is no time to give
+  const at = (!shown && m.keptAt) || (m.read && !m.read.page && (m.read.ok || m.read.failed));
   const since = at ? clockWords(at, m.now, m.tz) : null;
   return n('section', { class: 'tl-npcant', 'data-k': 'tl-page-cant' },
     n('p', { class: 'hr' }, n('i', { class: 'd', 'aria-hidden': 'true' }), shown ? HOME_WORDS.cantShow : since ? `Can’t read since ${since}` : 'Can’t read'),

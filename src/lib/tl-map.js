@@ -787,6 +787,9 @@ export function installMap({ doc, win, viewOf, redraw }) {
     const was = ctl ? `[${ctl}="${String(f.getAttribute(ctl)).replace(/["\\]/g, '\\$&')}"]` : null;
     fn(s);
     redraw(keep);
+    // the panel drawn as it was comes as a stand-in, filled by the observer only after this task: fill it now, so the
+    // control is on the screen to take the focus back (a "Show all" with nothing hidden changes nothing)
+    fill();
     if (was && doc.activeElement !== f) {
       const again = q(was);
       if (again && typeof again.focus === 'function') again.focus();

@@ -171,6 +171,9 @@ export function installDom(hash = '#/t') {
     querySelector: (s) => doc.documentElement.querySelector(s),
     querySelectorAll: (s) => doc.documentElement.querySelectorAll(s),
     getElementById: (id) => doc.documentElement.querySelector(`#${id}`),
+    /** The focused element, as a browser gives it: one taken out of the document no longer holds the focus (the body does). */
+    get activeElement() { const a = this._active; return a && a.closest && a.closest('html') === this.documentElement ? a : this.body || null; },
+    set activeElement(el) { this._active = el; },
     /** Sends an event of `type` to the document's listeners, as it bubbles there. */
     dispatch(type, init) {
       let prevented = false;

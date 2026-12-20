@@ -672,7 +672,10 @@ export function createDesk(opts) {
   function loadPage(st) {
     if (st.pageLoad) return st.pageLoad;
     const reader = pageOf_(st);
-    st.pageLoad = Promise.resolve().then(() => (pageStore ? pageStore.load(st.project.name) : null)).then((k) => { if (k) reader.restore(k); }, () => {});
+    // L-0093 (B2): a held time moves only when a read in this opening changes the drawn list, so the version it is held
+    // at starts as the restored read's
+    st.pageLoad = Promise.resolve().then(() => (pageStore ? pageStore.load(st.project.name) : null))
+      .then((k) => { if (k && reader.restore(k)) st.pageAsOfVersion = reader.version; }, () => {});
     return st.pageLoad;
   }
   /** Keeps the page's read on the device: when it is whole, and at most every PAGE_SAVE_MS while it is being read. */
@@ -682,8 +685,10 @@ export function createDesk(opts) {
     const whole = reader.done();
     if (!force && reader.version === st.pageSavedVersion && reader.built === st.pageSavedBuilt) return;
     if (!force && !whole && st.pageSavedAt != null && clock.now() - st.pageSavedAt < PAGE_SAVE_MS) return;
-    // AC11: the kept read's time is the as-of time of the read it holds (the last finished read it was confirmed at)
-    const at = st.pageAsOf != null ? st.pageAsOf : st.lastSuccessAt;
+    // AC11: the kept read's time is the as-of time of the read it holds (the last finished read it was confirmed at).
+    // L-0093 (B2): a restored read keeps its own time until this opening has read the list whole; it is never moved to
+    // this opening's desk read. L-0093 (B3): a read never whole names no list, so it gives no time
+    const at = st.pageAsOf != null ? st.pageAsOf : reader.restored || !whole ? null : st.lastSuccessAt;
     if (at != null) reader.setKeptAt(at);
     st.pageSavedVersion = reader.version;
     st.pageSavedBuilt = reader.built;
@@ -697,8 +702,13 @@ export function createDesk(opts) {
   desk.keepPages = () => { for (const st of states.values()) savePage(st, true); };
   /** Whether the page reads now: shown in this opening, or a missing card's status file needs the commit list (S-023 AC2). */
   // S-025 AC6: a whole read (a kept one at a later open) still reads until this opening's first branches round has
-  // answered to its last page, since the list is not read before then
-  const pageReading = (st) => Boolean(st.head && st.page && st.page.pinned && (st.pageWanted || cardsNeedMain(st)) && !(st.page.done() && st.page.branchesChecked));
+  // answered to its last page, since the list is not read before then. AC4, AC7, AC2: once it has, a page shown in this
+  // opening goes on reading its branches on their own round, at most once each BRANCH_ROUND_MS (the reader's
+  // `branchesDue`), so a branch pushed or merged in this opening is placed; a page not shown in this opening makes no
+  // round (rounds stop with the opening, not when the page is left: `pageWanted` stays set once the page is shown in
+  // this opening, as J12's does)
+  const pageReading = (st) => Boolean(st.head && st.page && st.page.pinned && (st.pageWanted || cardsNeedMain(st))
+    && (!(st.page.done() && st.page.branchesChecked) || (st.pageWanted && st.page.branchesDue)));
   /** A status file one commit ever touched whose oldest commit's place on main is not read yet (S-023 AC2; Reviewer N4). */
   function cardsNeedMain(st) {
     const r = st.page;
@@ -923,12 +933,14 @@ export function createDesk(opts) {
     // The as-of time (`at`) is not held back by the branches: it moves with the desk's own read (AC10, AC11)
     const done = whole && reader.checked && reader.branchesChecked;
     const keptAt = reader.restored ? reader.keptAt : null;
-    return { head: reader.cur, done, drawable: whole || (reader.restored && reader.drawable()), version: reader.version,
+    const drawable = whole || (reader.restored && reader.drawable());
+    return { head: reader.cur, done, drawable, version: reader.version,
       form: () => reader.form(st.project.repo), commits: reader.state.commits, active: act, activeFailed: pa.failed,
       keptAt,
       // AC11, AC5: the as-of time of the read the list is drawn from: the last finished read at which this opening found
-      // it whole, else the kept read's time (a restored read is not a new read)
-      at: st.pageAsOf != null ? st.pageAsOf : keptAt,
+      // it whole, else the kept read's time (a restored read is not a new read). L-0093 (B3): none while no list is held
+      // to draw (a kept read main's rewrite has dropped, or one never whole)
+      at: !drawable ? null : st.pageAsOf != null ? st.pageAsOf : keptAt,
       // AC3: a commit-list page, branches page or compare that keeps failing: the time of its first failure, from its
       // third failure until it is read
       failing: reader.stuck(),
@@ -1856,8 +1868,18 @@ export function createDesk(opts) {
       // a model that can't be built holds no question to wait for
     }
     if (st.closed.gen === st.closedGen && (st.closed.state === 'done' || st.closed.state === 'failed')) st.closedSettled = true;
-    // S-025 AC11: a finished read at which the page's list is whole moves the list's as-of time on
-    if (outcome.ok && st.page && st.page.checked && st.page.done()) st.pageAsOf = st.lastSuccessAt;
+    // S-025 AC11: a finished read at which the page's list is whole moves the list's as-of time on. L-0093: not while a
+    // read of the page's own (a commit-list page, a branches page or a compare) has failed and is not read since, so
+    // "Can't read since" and the Now row hold the time the list was last read whole while only those reads fail; unless
+    // a read added to the list meanwhile (a compare bringing a push's commits: the reader's version moved), so the time
+    // always names the newest read the drawn list holds. L-0093 (B2): at a later open, the list is read whole in this
+    // opening only once its first branches round has answered to its last page (AC6); until then the time is the kept
+    // read's, and pageAsOfVersion starts as the restored read's version (loadPage)
+    if (outcome.ok && st.page && st.page.checked && st.page.done() && (!st.page.restored || st.page.branchesChecked)
+      && (!st.page.failing || st.page.version !== st.pageAsOfVersion)) {
+      st.pageAsOf = st.lastSuccessAt;
+      st.pageAsOfVersion = st.page.version;
+    }
     savePage(st);
     st.pending = false;
     // A throw while the page renders (or builds the model it renders) must never stop polling
@@ -2567,6 +2589,8 @@ export function createPageReader({ classOf, now }) {
     }
     return since;
   }
+  /** L-0093: whether a commit-list page, branches page or compare read has failed (any try) and is not read since. */
+  const failing = () => [...s.tries].some(([k, t]) => (k.startsWith('list:') || k === 'branches' || k.startsWith('cmp:')) && t.n >= 1);
   /** Whether the page holds a whole read to draw from (a kept one at a later open, or this one once done). */
   const drawable = () => Boolean(s.pinned && s.list.done && s.branches.list && s.filesAt);
 
@@ -2605,6 +2629,9 @@ export function createPageReader({ classOf, now }) {
     get restored() { return s.restored; },
     get checked() { return s.checked; },
     get branchesChecked() { return s.branchesChecked; },
+    get failing() { return failing(); },
+    /** AC4, AC7: a branches round is under way, or one is due (none read yet, or the last began BRANCH_ROUND_MS ago). */
+    get branchesDue() { const b = s.branches; return Boolean(b.round) || b.list == null || b.readAt == null || now() - b.readAt >= BRANCH_ROUND_MS; },
     get built() { return s.built; },
     /** The list built from these reads, with the key it was built under (kept with the read, AC4). */
     setBuilt(b) { s.built = b; },

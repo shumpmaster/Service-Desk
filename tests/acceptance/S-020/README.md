@@ -138,7 +138,7 @@ Superseded S-018 tests are skipped by line when S-020's runner runs S-018's file
 | d2-lib.mjs (copy) | d2-lib.mjs:39, :66, :184-186 (and :13, its import); every test that builds an address through them changes with them and runs from S-018: d2-ac11-paging :24, :36; d2-ac47-numbers :111; d2-j15-at-work :15, :107; d2-j3-screens :33, :43, :109 | :772 |
 | s020-j13-addresses.test.mjs | d2-j13-addresses.test.mjs: every test (:24, :32, :38, :44, :50, :57, :63, :72, :78, :89, :98, :110, :121, :134, :150); and S-019's own J13 and AC9 tests | :773, :801 |
 | s020-d2-ac9-14-16-54-home.test.mjs | d2-ac9-14-16-54-home.test.mjs:23, :28, :36, :48, :61, :78, :99, :111 (the tests holding :24-127's addresses) | :774 |
-| s020-d2-ac12-13-53-56-words.test.mjs | d2-ac12-13-53-56-words.test.mjs:41, :80, :96, :116 (reads :114), :129, :155 (with :190, :193 and the cases at :153-154), :216; and S-019's AC53 check on the core Waiting screen | :774, :783 |
+| s020-d2-ac12-13-53-56-words.test.mjs | d2-ac12-13-53-56-words.test.mjs:41, :80, :96, :116 (reads :114), :129, :155 (with :190, :193 and the cases at :153-154), :216 (with :223, changed by the owner's answer in decisions/questions/P-005-research-cut.md); and S-019's AC53 check on the core Waiting screen | :774, :783 |
 | s020-d2-j14-last-look.test.mjs | d2-j14-last-look.test.mjs:33, :54, :65, :77, :86 | :774 |
 | s020-d2-j17-not-recorded.test.mjs | d2-j17-not-recorded.test.mjs:80, :164 (its helpers :346, :352, :354 build through d2-lib.mjs) | :774 |
 | s020-d2-j7-outside-check.test.mjs | d2-j7-outside-check.test.mjs:23, :38, :56, :70, :79 (:23 and :70 read :19's places) | :774 |

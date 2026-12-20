@@ -1292,3 +1292,18 @@ options_considered: home's reading, as built in round 1
 decided_by: owner ("The page's label (Recommended)", 2026-12-20, asked in session session_01QBwHGKFNPTY6QySCjruJAp; recorded in decisions/questions/P-005-summary-phase.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0098 — The pipeline stays off after M7's pieces are done
+date: 2026-12-20
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The pipeline's workflow (orchestrator.yml) was turned off until M7's pieces were done, then to be turned back on with the owner's yes (decisions/questions/P-005-pipeline-pause.md). All of M7's pieces joined item/P-005 at 1ab1676c. The Chief of Staff asked whether to turn it back on, explaining that its first run would run S-020's checks, which would likely fail on the locked tests that are red by design, and so start its own Builder session at about $10 to $12 each.
+decision: The pipeline stays off (orchestrator.yml stays disabled). It is turned back on only with the owner's yes, asked again once the checks it runs can pass or once the known red tests are dealt with (the Build gate's list, handoff part 50).
+licenses_next: the owner cards in handoff part 50's Still open 1 to 3, then the Build gate's list, with the pipeline off
+options_considered: turn it back on and watch the first run
+decided_by: owner ("Keep it off", 2026-12-20, typed in session session_01QBwHGKFNPTY6QySCjruJAp)
+proposed_by: chief-of-staff
+reversibility: reversible

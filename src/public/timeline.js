@@ -369,6 +369,8 @@ export function deskWorld(built, desk, nowMs) {
       // the page stays being read for its events; the error is said, never swallowed
       if (typeof console !== 'undefined') console.error('timeline: a project page\'s events', err);
     }
+    // L-0093 (B3): the list's time names only a read the drawn list holds: with no list drawn, there is none
+    if (!pages[repo].events) pages[repo].listAt = null;
     if (st.lastSuccessAt == null && !failing) continue;
     if (failing || cantShow) {
       const k = kept.get(repo);
@@ -425,8 +427,9 @@ export function pageOf(pl, world, home, view, opener = null) {
   const pg = (world && world.pages && world.pages[pl.project]) || { events: null, runsActive: null };
   return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, levels: pg.levels, files: pg.files, sessions: pg.sessions,
     runsActive: pg.runsActive, runsFailed: pg.runsFailed === true, more: pg.more === true, unreadParts: pg.unread || null,
-    // S-025 AC3: the page's own reads failing past their third try: AC16's can't-read state, as of the read it shows (AC11)
-    read: pg.failing && hp.state !== 'cant' ? { ok: hp.ok ?? null, failed: pg.failing, failing: true } : { ok: hp.ok ?? null, failed: hp.failed ?? null, failing: hp.state === 'cant' },
+    // S-025 AC3: the page's own reads failing past their third try: AC16's can't-read state, as of the read it shows (AC11;
+    // L-0093: the list's read, never the desk's, so `page` marks it)
+    read: pg.failing && hp.state !== 'cant' ? { ok: hp.ok ?? null, failed: pg.failing, failing: true, page: true } : { ok: hp.ok ?? null, failed: hp.failed ?? null, failing: hp.state === 'cant' },
     listAt: pg.listAt || null,
     reader: pl.reader, runName: pg.runName, pullHead: pg.pullHead, pullChecks: pg.pullChecks, version: pg.version,
     opener: opener && opener.from ? { href: opener.from, label: opener.label } : null,

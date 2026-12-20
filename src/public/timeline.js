@@ -354,6 +354,8 @@ export function deskWorld(built, desk, nowMs) {
       // the page stays being read for its events; the error is said, never swallowed
       if (typeof console !== 'undefined') console.error('timeline: a project page\'s events', err);
     }
+    // L-0093 (B3): the list's time names only a read the drawn list holds: with no list drawn, there is none
+    if (!pages[repo].events) pages[repo].listAt = null;
     if (st.lastSuccessAt == null && !failing) continue;
     if (failing || cantShow) {
       const k = kept.get(repo);

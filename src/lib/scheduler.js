@@ -687,8 +687,8 @@ export function createDesk(opts) {
     if (!force && !whole && st.pageSavedAt != null && clock.now() - st.pageSavedAt < PAGE_SAVE_MS) return;
     // AC11: the kept read's time is the as-of time of the read it holds (the last finished read it was confirmed at).
     // L-0093 (B2): a restored read keeps its own time until this opening has read the list whole; it is never moved to
-    // this opening's desk read
-    const at = st.pageAsOf != null ? st.pageAsOf : reader.restored ? null : st.lastSuccessAt;
+    // this opening's desk read. L-0093 (B3): a read never whole names no list, so it gives no time
+    const at = st.pageAsOf != null ? st.pageAsOf : reader.restored || !whole ? null : st.lastSuccessAt;
     if (at != null) reader.setKeptAt(at);
     st.pageSavedVersion = reader.version;
     st.pageSavedBuilt = reader.built;
@@ -933,12 +933,14 @@ export function createDesk(opts) {
     // The as-of time (`at`) is not held back by the branches: it moves with the desk's own read (AC10, AC11)
     const done = whole && reader.checked && reader.branchesChecked;
     const keptAt = reader.restored ? reader.keptAt : null;
-    return { head: reader.cur, done, drawable: whole || (reader.restored && reader.drawable()), version: reader.version,
+    const drawable = whole || (reader.restored && reader.drawable());
+    return { head: reader.cur, done, drawable, version: reader.version,
       form: () => reader.form(st.project.repo), commits: reader.state.commits, active: act, activeFailed: pa.failed,
       keptAt,
       // AC11, AC5: the as-of time of the read the list is drawn from: the last finished read at which this opening found
-      // it whole, else the kept read's time (a restored read is not a new read)
-      at: st.pageAsOf != null ? st.pageAsOf : keptAt,
+      // it whole, else the kept read's time (a restored read is not a new read). L-0093 (B3): none while no list is held
+      // to draw (a kept read main's rewrite has dropped, or one never whole)
+      at: !drawable ? null : st.pageAsOf != null ? st.pageAsOf : keptAt,
       // AC3: a commit-list page, branches page or compare that keeps failing: the time of its first failure, from its
       // third failure until it is read
       failing: reader.stuck(),

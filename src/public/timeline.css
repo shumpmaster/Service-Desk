@@ -565,6 +565,120 @@ html.tl-page .tl .tl-blrows a { display: flex; align-items: flex-start; gap: 10p
 html.tl-page .tl a.tl-bllink { display: inline-flex; align-items: center; gap: 2px; min-height: var(--size-hit); font-weight: 600; color: var(--text-1); }
 .tl-blacts { margin-top: 14px; }
 .tl .tl-blmain { display: inline-flex; align-items: center; min-height: var(--size-hit); padding: 0 18px; border-radius: 22px; background: var(--ink-button); color: var(--ink-button-text); font: 600 15px/20px var(--font-sans); }
+/* Piece 11: the map card (MapCard v39 to v56, ProjectSummary, BranchMap v37 to v56, MilestoneSelect, MapFilter,
+   BranchToggle, MapFold, FixedCentre's arrow on the map). The band floats with the top row; the card is glass over the
+   ground, 16 from the screen's sides (the page's own margin), 14 under the top row, 20 above the list, 12 of padding with
+   the whole map inside it. Tokens only. */
+.tl-band { position: sticky; top: 0; z-index: 15; margin: 0 calc(-1 * var(--space-16)); padding: var(--safe-top) var(--space-16) 0; background: var(--ground); }
+.tl-band::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: var(--space-16); pointer-events: none; background: linear-gradient(var(--ground), transparent); }
+.tl-band > .tl-pills { margin: 0; padding-top: var(--space-8); }
+.tl-mc { position: relative; margin: 14px 0 var(--space-20); padding: var(--map-card-pad) var(--map-card-pad) 22px; border-radius: var(--radius-20); color: var(--map-card-word);
+  background: linear-gradient(165deg, var(--glass-edge-low), transparent 40%), var(--map-card); -webkit-backdrop-filter: blur(34px) saturate(2.6); backdrop-filter: blur(34px) saturate(2.6);
+  box-shadow: inset 0 0 0 1px var(--map-card-edge), inset 0 1px 0 var(--glass-edge), var(--shadow-map-card); }
+/* the open panel draws above the band's fade, clean across the card's edge (MapFilter v56): the card, a stacking context
+   of its own (its backdrop filter), is lifted over the fade while its panel is open */
+.tl-mc:has(.tl-mfd[open]) { z-index: 1; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .tl-mc { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface); } }
+@media (prefers-contrast: more) { .tl-mc { box-shadow: inset 0 0 0 1px var(--control-border), var(--shadow-map-card); } }
+/* ProjectSummary's line in the card (piece 14's row, tl-ahead.js summaryNode): set to the card's top, over its hairline,
+   the line in ink, never cut */
+html.tl-page .tl .tl-mc > a.tl-sum { margin: 0 0 var(--space-4); padding: 0 2px var(--space-8); box-sizing: border-box; border-bottom: 1px solid var(--map-card-edge); font: 600 14px/18px var(--font-sans); }
+@keyframes tl-mpulse { 50% { opacity: .35; } }
+/* the branch map, drawn to the card's inner box and panned inside it */
+.tl-bm-vp { position: relative; overflow: hidden; margin: var(--space-4) 0 0; }
+.tl-bm-in { width: max-content; }
+.tl-bm, .tl-bm-stand { display: block; overflow: visible; }
+.tl-bm .g { fill: none; stroke: var(--map-lane); stroke-width: 3; stroke-linecap: round; }
+.tl-bm .g.main { stroke: var(--map-main); stroke-width: 4; }
+.tl-bm .g.plan { stroke: var(--map-main); stroke-width: 2; stroke-dasharray: 1 6; }
+.tl-bm .g.off { opacity: .14; }
+.tl-bm .win { fill: var(--map-window); stroke: var(--map-card-edge); stroke-width: 1; }
+.tl-bm .sel { fill: var(--now-block); stroke: var(--accent-text); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.tl-bm .dot { fill: var(--map-dot); }
+.tl-bm .st.main .dot { fill: var(--main-mark); }
+.tl-bm .st.wait .dot { fill: var(--status-wait-dot); } .tl-bm .st.bad .dot { fill: var(--status-bad-dot); }
+.tl-bm .st.now .dot { fill: var(--accent-select); stroke: var(--now-block); stroke-width: 3; }
+.tl-bm .ic { display: none; }
+.tl-bm .st.vis .ic, .tl-bm .st.now .ic { display: inline; } .tl-bm .st.vis .dot, .tl-bm .st.now .dot { display: none; }
+.tl-bm .disc { fill: var(--fill); stroke: var(--map-card); stroke-width: 2.5; }
+.tl-bm .st.main .disc { fill: var(--main-mark); } .tl-bm .st.bad .disc { fill: var(--status-bad-track); } .tl-bm .st.wait .disc { fill: var(--status-wait-tag-bg); }
+.tl-bm .st.now .disc { fill: var(--accent-select); stroke: var(--now-block); stroke-width: 3; }
+.tl-bm .k { color: var(--text-1); }
+.tl-bm .st.main .k { color: var(--on-main-mark); } .tl-bm .st.bad .k { color: var(--status-bad); } .tl-bm .st.wait .k { color: var(--status-wait-tag); } .tl-bm .st.now .k { color: var(--on-accent); }
+.tl-bm .st.out { opacity: .14; } .tl-bm .st.off { opacity: .08; }
+.tl-bm .st.plan .ring { fill: var(--map-card); stroke: var(--map-dot); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.tl-bm .lb { font: 600 11px var(--font-sans); fill: var(--map-card-word); paint-order: stroke; stroke: var(--map-card); stroke-width: 3px; stroke-linejoin: round; }
+.tl-bm .lb .cd { font-weight: 400; }
+.tl-bm .lb.nr { visibility: hidden; }
+.tl-bm .lb.off { text-decoration: line-through; }
+/* main's word inside the frame at its left, under main's line, clear of the selection's outline (MapCard) */
+.tl-bm-main { position: absolute; left: 2px; bottom: 0; font: 400 11px/14px var(--font-sans); color: var(--map-card-word); pointer-events: none; }
+.tl-bm .fl { font: 400 10px var(--font-sans); fill: var(--map-card-word); text-anchor: middle; }
+.tl-bm .fl .no { font-weight: 600; }
+.tl-bm .arw { fill: var(--accent-select); }
+.tl-bm-vp.shim { height: 88px; border-radius: var(--radius-10); background: var(--fill); opacity: .6; }
+/* MapFilter's button in the card's top corner, under the summary line, and its panel with BranchToggle's switches */
+.tl-mf { position: absolute; z-index: 2; top: calc(var(--map-card-pad) + 44px); right: var(--map-card-pad); display: flex; align-items: center; gap: var(--space-4); }
+/* with no summary line in the card (being read, or can't be read: ProjectStates' block says it), the button keeps to the
+   frame's top */
+.tl-mc.noline .tl-mf { top: calc(var(--map-card-pad) + var(--space-4)); }
+.tl-mfd > summary { list-style: none; }
+.tl-mfd > summary::-webkit-details-marker { display: none; }
+.tl-fbtn { position: relative; box-sizing: border-box; display: flex; align-items: center; gap: 5px; height: 30px; min-width: 30px; padding: 0 7px; border-radius: 15px; font: 600 13px/1 var(--font-sans);
+  color: var(--text-1); background: var(--map-card); box-shadow: inset 0 0 0 1px var(--map-card-edge), inset 0 1px 0 var(--glass-edge); cursor: pointer; }
+.tl-fbtn::after, .tl .tl-fx::after { content: ""; position: absolute; inset: -7px; }
+.tl-fbtn .i { width: 16px; height: 16px; }
+.tl-fbtn.on { color: var(--accent-text); background: var(--accent-tint); box-shadow: inset 0 0 0 1px var(--accent-tint-edge); }
+html.tl-page .tl .tl-fx { position: relative; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 15px; color: var(--accent-text); background: var(--accent-tint); box-shadow: inset 0 0 0 1px var(--accent-tint-edge); }
+.tl-fx .i { width: 12px; height: 12px; }
+/* the panel: opaque (the popover's colour over the surface), so nothing under it shows through where it hangs below the
+   card; at most as tall as the screen above the tab bar allows (installMap sets it), with a scroll of its own */
+.tl-fpanel { position: absolute; right: 0; top: 38px; width: 262px; max-width: calc(100vw - 2 * var(--space-16)); max-height: 60vh; overflow-y: auto; overscroll-behavior: contain;
+  box-sizing: border-box; padding: var(--space-12); border-radius: 22px; display: flex; flex-direction: column; gap: 10px;
+  background: linear-gradient(var(--surface-popover), var(--surface-popover)), var(--surface); box-shadow: var(--shadow-float); }
+.tl-fpanel h4 { display: flex; justify-content: space-between; align-items: center; margin: 0 4px; font: 600 13px/18px var(--font-sans); color: var(--text-2); }
+.tl-fpanel .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+html.tl-page .tl .tl-fpanel .chips button { min-height: var(--size-hit); padding: 0 12px; border-radius: 22px; font: 400 15px/20px var(--font-sans); color: var(--text-1); background: var(--fill); }
+.tl-fpanel .chips button span { font-size: 13px; color: var(--text-2-on-field); }
+html.tl-page .tl .tl-fpanel .chips button[aria-pressed="true"] { color: var(--accent-text); background: var(--accent-tint); box-shadow: inset 0 0 0 1px var(--accent-tint-edge); font-weight: 600; }
+.tl-fpanel .chips button[aria-pressed="true"] span { color: var(--accent-text); }
+.tl-fpanel p { margin: 0 4px; font: 400 13px/1.35 var(--font-sans); color: var(--text-2); }
+.tl-br { display: flex; flex-direction: column; gap: 4px; padding-top: var(--space-8); border-top: 1px solid var(--separator); }
+html.tl-page .tl .tl-br h4 .all { min-height: var(--size-hit); padding: 0 4px; color: var(--accent-text); font: 600 13px/18px var(--font-sans); }
+.tl-br ul { list-style: none; margin: 0; padding: 0; }
+.tl-br li { display: flex; align-items: center; gap: 10px; min-height: var(--size-hit); }
+.tl-br .t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.tl-br .t b { font: 600 14px/18px var(--font-sans); color: var(--text-1); overflow-wrap: anywhere; }
+.tl-br .t small { font: 400 12px/16px var(--font-sans); color: var(--text-2); }
+html.tl-page .tl .tl-br .sw { flex: none; display: grid; place-items: center; width: 52px; height: var(--size-hit); }
+.tl-br .sw i { position: relative; width: 44px; height: 26px; border-radius: 13px; background: var(--status-ok); }
+.tl-br .sw i::after { content: ""; position: absolute; top: 2px; left: 20px; width: 22px; height: 22px; border-radius: 50%; background: var(--surface); box-shadow: var(--shadow-card); }
+.tl-br .sw[aria-checked="false"] i { background: var(--press-fill); box-shadow: inset 0 0 0 1px var(--control-border); }
+.tl-br .sw[aria-checked="false"] i::after { left: 2px; }
+/* MilestoneSelect's chip, on a row of its own (v56), with the cross that clears it */
+.tl-mchip { display: flex; justify-content: flex-end; align-items: center; gap: 2px; margin: 2px 0 0; }
+.tl-mchip .cw { font: 600 11px/16px var(--font-sans); color: var(--accent-text); padding: 1px 8px; border-radius: 9px; background: var(--surface); box-shadow: 0 0 0 1px var(--accent-text); }
+.tl-mchip .code { font: 600 11px/16px var(--font-sans); color: var(--accent-text); }
+html.tl-page .tl .tl-mchip button { display: grid; place-items: center; width: var(--size-hit); height: var(--size-hit); margin: -10px -10px -10px 0; color: var(--accent-text); }
+.tl-mchip .i { width: 12px; height: 12px; }
+/* MapFold's handle in the card's foot, and the folded card's one line */
+html.tl-page .tl .tl-mhd { position: absolute; left: 50%; bottom: -11px; width: 64px; height: var(--size-hit); margin-left: -32px; display: flex; align-items: center; justify-content: center; }
+.tl-mhd::after { content: ""; width: 36px; height: 5px; border-radius: 3px; background: var(--text-2); opacity: .45; }
+.tl-mfold { display: flex; align-items: center; gap: 4px; margin: 0; min-height: 22px; font: 400 13px/18px var(--font-sans); color: var(--map-card-word); }
+.tl-mfold b { font-weight: 600; color: var(--text-1); font-variant-numeric: tabular-nums; }
+.tl-mfold .sq { margin-left: auto; display: flex; gap: 3px; }
+.tl-mfold .sq i { width: 7px; height: 7px; border-radius: 2px; background: var(--map-dot); }
+.tl-mfold .sq i.on { background: var(--accent-select); } .tl-mfold .sq i.wait { background: var(--status-wait-dot); } .tl-mfold .sq i.bad { background: var(--status-bad-dot); }
+.tl-mfold .sq i.plan { background: none; box-shadow: inset 0 0 0 1px var(--map-dot); }
+/* the list as a cut leaves it (MapFilter v41, v45) */
+.tl-hid { margin-left: 6px; font: 400 12px/16px var(--font-sans); color: var(--text-2); }
+.tl-mempty { margin: 4px 4px 8px; font: 400 13px/18px var(--font-sans); color: var(--text-2); }
+/* the map card's motion, only where reduced motion is not asked for */
+@media (prefers-reduced-motion: no-preference) {
+  .tl-bm-in[data-placed] { transition: transform 450ms cubic-bezier(.2, .8, .2, 1); } .tl-bm-in[data-placed] .tl-bm .win { transition: x 450ms cubic-bezier(.2, .8, .2, 1), width 450ms cubic-bezier(.2, .8, .2, 1), opacity 200ms; }
+  .tl-bm .arw { transition: transform 200ms ease-out; }
+  .tl-bm-vp.shim { animation: tl-mpulse 2.4s ease-in-out infinite; }
+}
 
 /* ---------- piece 14 (S-020 AC52): ProjectSummary's line, About this project, Ahead and its sheets (AheadSection,
    AheadSheets, GateRow, Gauge); quieter than the list above Now, hairline outlines, text-2 for what is planned ---------- */

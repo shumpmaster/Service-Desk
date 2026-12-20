@@ -39,6 +39,11 @@ const PLAN = { 'docs/projects/P-001.md': '# P-001\n\n## 3. The plan\n- Shape it 
 const levelsOf = (events, files = PLAN) => { const levels = []; numberEvents(events, () => files, () => [], levels); return levels; };
 const base = (events, over = {}) => ({ now: NOW, project: REPO, events, levels: events ? levelsOf(events, over.files || PLAN) : [], files: PLAN, sessions: [],
   runsActive: [], read: { ok: NOW, failed: null }, waiting: [], ...over });
+// the top row (TopPills), inside the floating band since piece 11 (MapFold: "still floating, with the top row")
+const pillsOf = (node) => {
+  const walk = (x) => (!x || typeof x !== 'object' ? null : x.attrs && x.attrs['data-k'] === 'tl-pills' ? x : (x.children || []).map(walk).find(Boolean) || null);
+  return walk(node);
+};
 
 // ---------- B3, Design B1, B6: the plan and record files; the pill ----------
 test('B3: with the plans or spec headers unread, the pill, its menu and the list say Checking; never "No phases" or "None…"', () => {
@@ -47,7 +52,7 @@ test('B3: with the plans or spec headers unread, the pill, its menu and the list
   assert.equal(m.state, 'checking');
   const t = textOf(pageNode(m));
   for (const w of ['No phases', 'None is on record']) assert.ok(!t.includes(w), w);
-  const pill = pageNode(m).children[0].children[1];
+  const pill = pillsOf(pageNode(m)).children[1];
   assert.match(textOf(pill), /^Checking/, 'the phase pill says Checking');
   // S-025 AC6: "Checking <project>…" shows once on the screen, ProjectStates' line under the pills; the menu says Checking
   assert.ok(textOf(pill).replace(/^Checking/, '').includes('Checking') && !textOf(pill).includes('Checking Desk…'), 'its menu says Checking');
@@ -58,7 +63,7 @@ test('B3: with the plans or spec headers unread, the pill, its menu and the list
 test('B3: with record files unread, the phases read so far are listed, and the pill, its menu and the list still say Checking', () => {
   const events = [ev(1, { milestones: ['M2'] })];
   const m = pageModel(base(events, { unreadParts: { plan: false, records: true, branches: false } }));
-  const pill = pageNode(m).children[0].children[1];
+  const pill = pillsOf(pageNode(m)).children[1];
   assert.match(textOf(pill), /^Checking/);
   assert.ok(textOf(pill).includes('Build'), 'the menu lists the phase read');
   assert.ok(textOf(pill).replace(/^Checking/, '').includes('Checking') && !textOf(pill).includes('Checking Desk…'), 'and says the rest is being read (S-025 AC6: in its own word)');
@@ -82,10 +87,10 @@ test('Design B6: the phase pill names the phase holding the newest event (the fo
   const drawn = m.tree.filter((r) => r.item === 'phase').map((r) => r.title);
   assert.deepEqual(drawn, ['Design', 'Build']);
   assert.deepEqual(m.phase, { current: 'Design', number: 2 }, 'the newest event placed in a phase is in Design');
-  assert.match(textOf(pageNode(m).children[0].children[1]), /^Design/);
+  assert.match(textOf(pillsOf(pageNode(m)).children[1]), /^Design/);
   // events unread: Checking, not "No phases"
   const r = pageModel(base(null));
-  assert.match(textOf(pageNode(r).children[0].children[1]), /^Checking/);
+  assert.match(textOf(pillsOf(pageNode(r)).children[1]), /^Checking/);
 });
 
 // ---------- B3: the reads, in the desk ----------

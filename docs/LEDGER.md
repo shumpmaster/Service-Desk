@@ -1367,3 +1367,46 @@ options_considered: keeping the test as it is, with the fix set aside and the fo
 decided_by: owner ("Follow the plan's rule (Recommended)", 2026-12-21, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-s025-adding-commit.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0103 — S-020's areas widened to nine shared code files, for the merge of item/P-005 into main
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: A simulated merge of item/P-005 into main fails v3_checks scope on 47 changes in 39 S-020 commits to nine src/lib files that S-020's areas do not cover as the check reads them, the same misreading of "src/lib/** (named…)" that L-0091 and L-0092 recorded (the Reviewer's merge-readiness return). Group 1 of questions/P-005-route-to-main.md (#579).
+decision: S-020's areas are widened to the nine files the check flags and their src/public/lib copies, as L-0088, L-0091 and L-0092 did for others. Nothing is rewritten. The check's misreading of a bracketed list after a pattern goes to the operating model (L-0101 (2)).
+extends_scope: src/lib/tl-map.js, src/lib/tl-ahead.js, src/lib/tl-bell.js, src/lib/eventbase.js, src/lib/tl-shell.js, src/lib/reviewrounds.js, src/lib/tl-address.js, src/lib/summaryrounds.js, src/lib/tl-place.js, src/public/lib/tl-map.js, src/public/lib/tl-ahead.js, src/public/lib/tl-bell.js, src/public/lib/eventbase.js, src/public/lib/tl-shell.js, src/public/lib/reviewrounds.js, src/public/lib/tl-address.js, src/public/lib/summaryrounds.js, src/public/lib/tl-place.js
+licenses_next: the merge of item/P-005 into main, by the owner by hand
+decided_by: owner ("Widen and exempt (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-route-to-main.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0104 — Commit 751e0690 exempted from the range guard: the Chief of Staff wrote the Orchestrator's ledger and digest
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: Commit 751e0690 ("Ledger L-0093: …", 20 December 2026) was made under the Chief of Staff's identity but writes docs/LEDGER.md and digest/, the Orchestrator's files, so surface_guard's range check fails on it for every range holding it (the Reviewer's merge-readiness return; part 50 of the handoffs). History is not rewritten. Group 1 of questions/P-005-route-to-main.md (#579).
+decision: governance/SURFACES.md's exempt block names 751e0690238b334add2ddadf9efeb52d371f4276 with this entry, so the range guard skips it. The content of the commit stands as made; the fault is the identity it was committed under, recorded as a process fault in part 50.
+licenses_next: the merge of item/P-005 into main, by the owner by hand
+decided_by: owner ("Widen and exempt (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-route-to-main.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0105 — The frozen-plan checks and the joins check warn for item/P-005's merge into main only
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The merge of item/P-005 into main fails spec_check frozen (S-019 was frozen twice, so no single text passes), spec_check facts (21 citations in S-021 to S-024 in forms the check cannot read; writing them out breaks the frozen check, and five have nothing to write out) and v3_checks joins (joins of later milestones with no test yet: S-020 J8, J9, J10, J12, M8's J7, S-026 J1). Groups 3 and 4 of questions/P-005-route-to-main.md (#579).
+decision: governance/enforcement.toml sets spec_check.frozen, spec_check.facts and v3_checks.joins to warn, citing this entry, for item/P-005's merge range only: the first change on main after that merge removes the three lines, so later merges are checked as before. The plans S-019 and S-021 to S-024 stay as frozen; the citation-only correction is not joined. Before the merge, the joins already built get their join-test markers, so the joins check's WARN lines on the merge name only the later milestones' joins above; the Reviewer checks that on the merge branch.
+licenses_next: join-test markers for the built joins (a Builder or the Check author); the merge of item/P-005 into main, by the owner by hand; the change that removes the three lines after it
+decided_by: owner ("Warn for this range (Recommended)", "Merge at M7 (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-route-to-main.md)
+proposed_by: chief-of-staff
+reversibility: reversible

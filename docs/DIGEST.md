@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-21: 92 active rulings and 0 kills, from 100 ledger entries.
+As of 2026-12-21: 95 active rulings and 0 kills, from 103 ledger entries.
 
 ## Active rulings
 
@@ -65,6 +65,9 @@ As of 2026-12-21: 92 active rulings and 0 kills, from 100 ledger entries.
 | L-0100 | (1) The Check author corrects the two S-018 tests to S-022 AC1 and AC2. (2) AC53's "the card map's order (v56, B3)" reads as v56's … | 2026-12-20 | never |
 | L-0101 | (1) S-020's areas are widened to the 9 files (src/lib/tl-map.js, tl-ahead.js, tl-bell.js, eventbase.js, tl-shell.js, reviewrounds.js, tl-address.js, summaryrounds.js, tl-place.js and their src/public/lib copies) by a ledger … | 2026-12-21 | never |
 | L-0102 | The Check author adds the four kinds of S-020's table rule (x) to the helper's exceptions, so they are held to S-020's main-line rule while … | 2026-12-21 | never |
+| L-0103 | S-020's areas are widened to the nine files the check flags and their src/public/lib copies, as L-0088, L-0091 and L-0092 did for others. Nothing is … | 2026-12-21 | never |
+| L-0104 | governance/SURFACES.md's exempt block names 751e0690238b334add2ddadf9efeb52d371f4276 with this entry, so the range guard skips it. The content of the commit stands as made; the fault is … | 2026-12-21 | never |
+| L-0105 | governance/enforcement.toml sets spec_check.frozen, spec_check.facts and v3_checks.joins to warn, citing this entry, for item/P-005's merge range only: the first change on main after that merge removes … | 2026-12-21 | never |
 
 ### project
 | ID | Decision | Since | Expires |

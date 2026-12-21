@@ -33,6 +33,7 @@ test('words: the desk\'s own, and `other` keeps the record\'s word', () => {
   assert.equal(stateWord('other'), 'Other');
 });
 
+// join-test: S-020/J2
 test('J2 runs: GitHub\'s run values map to the closed set', () => {
   const run = (status, conclusion = null) => runState({ status, conclusion }).state;
   for (const s of ['queued', 'requested', 'pending']) assert.equal(run(s), 'queued', s);

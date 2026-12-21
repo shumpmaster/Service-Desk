@@ -257,6 +257,7 @@ test('B2, S-025 J2: the blob call\'s page part reads the commit list\'s pages at
   assert.equal((await fn('blobs', { project: SD.name, blobs: [], history: [], page: [{ k: 'history', path: '../x', sha: H, page: 1 }] }, f)).status, 400);
 });
 
+// join-test: S-020/J15
 test('J15: the poll reads the runs at work, one conditional request a status, last; null when it would take the call past 30', async () => {
   const u = urlsFor(SD);
   const runs = { queued: [{ id: 1, name: 'ci', status: 'queued' }], in_progress: [], waiting: [{ id: 2, name: 'deploy', status: 'waiting' }] };

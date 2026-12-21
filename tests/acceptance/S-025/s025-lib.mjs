@@ -455,13 +455,79 @@ export const datedByAdding = (p) => isLikelyRecord(p) && !/^dispatch-log\//.test
 // Every event of these files is still held to being dated (no "time not recorded" while its adding commit is read).
 export const cosWritten = (e, p) => e.kind === 'handover' || e.kind === 'session start' || /^docs\/handoff\//.test(p);
 export const cardTimed = (e, p) => /^queue\//.test(p);
+// P-005 S-025 adding-commit card (the owner's "Follow the plan's rule (Recommended)", questions/P-005-s025-adding-commit.md,
+// #580; ledger L-0102): four card-map rows S-020's table rule (x) dates by a main-line commit, not by the file's
+// adding commit (S-020:581; :602, :606, :634, :637 at 3e1d743d): `kind` `other` with the card map's name as its
+// `kind_name`. Told apart by that name, never by the path alone, since a spec file also carries other events.
+//  - :116 "A spec is drafted", :148 "A fact is filed in the library", :151 "An experiment is registered": the
+//    main-line commit adding the file;
+//  - :120 "A spec is frozen": the main-line commit after which the file's line 3 starts `status: frozen`.
+// A main-line commit is "the first commit on the main branch's first-parent line whose tree holds that record"
+// (S-020:510), read from the clone's first-parent line of the ref. Such an event is held to that commit's time and
+// writer, as the others are to the adding commit's (S-020:581, rule (x): "its `who`, `writer` and time are that
+// commit's, as J1's commit line gives them"; either of the commit's two dates, as for the adding commit).
+export const MAIN_LINE_ROWS = [
+  { row: ':116', name: /spec is drafted/i, rule: 'added' },
+  { row: ':120', name: /spec is frozen/i, rule: 'frozen' },
+  { row: ':148', name: /fact is filed/i, rule: 'added' },
+  { row: ':151', name: /experiment is registered/i, rule: 'added' },
+];
+export const mainLineRow = (e) => (e && e.kind === 'other' && typeof e.kind_name === 'string' ? MAIN_LINE_ROWS.find((r) => r.name.test(e.kind_name)) || null : null);
+// For each path, from the first-parent line of `ref` (each commit diffed with its first parent, the root with
+// nothing): `added`, the first commit whose tree holds the path; `frozen`, the first commit after which its line 3
+// starts `status: frozen` where the commit before it on that line held no such line 3 (null where none is).
+export function mainLineCommits(clone, ref, paths) {
+  const want = new Set(paths);
+  const out = git(clone, ['log', '--first-parent', '--diff-merges=first-parent', '--root', '--no-renames', '--reverse', '--format=%x00%H', '--name-status', ref]);
+  const touched = new Map(); // path -> [{ c, st }] oldest first
+  for (const chunk of out.split('\0').slice(1)) {
+    const ls = lines(chunk); const c = ls[0];
+    for (const l of ls.slice(1)) {
+      const [st, p] = l.split('\t');
+      if (!want.has(p)) continue;
+      if (!touched.has(p)) touched.set(p, []);
+      touched.get(p).push({ c, st: st[0] });
+    }
+  }
+  const asks = [];
+  for (const [p, xs] of touched) for (const x of xs) if (x.st !== 'D') asks.push({ p, x });
+  const line3 = new Map();
+  if (asks.length) {
+    const b = spawnSync('git', ['-C', clone, 'cat-file', '--batch'], { input: asks.map((a) => `${a.x.c}:${a.p}`).join('\n') + '\n', maxBuffer: 1 << 30, env: { ...process.env, LC_ALL: 'C' } });
+    if (b.status !== 0) throw new Error(`git cat-file --batch in ${clone}: exit ${b.status}`);
+    const buf = b.stdout; let i = 0;
+    for (const a of asks) {
+      const nl = buf.indexOf(10, i); const head = buf.slice(i, nl).toString('utf8'); i = nl + 1;
+      const m = head.match(/^\S+ \S+ (\d+)$/);
+      if (!m) { line3.set(`${a.x.c}:${a.p}`, null); continue; }
+      const n = Number(m[1]); const text = buf.slice(i, i + n).toString('utf8'); i += n + 1;
+      line3.set(`${a.x.c}:${a.p}`, text.split('\n')[2] ?? null);
+    }
+  }
+  const r = new Map();
+  for (const p of paths) {
+    const xs = touched.get(p) || [];
+    const add = xs.find((x) => x.st === 'A');
+    let was = false; let frozen = null;
+    for (const x of xs) {
+      const now = x.st !== 'D' && /^status: frozen/.test(line3.get(`${x.c}:${p}`) || '');
+      if (now && !was && !frozen) frozen = x.c;
+      was = now;
+    }
+    r.set(p, { added: add ? add.c : null, frozen });
+  }
+  return r;
+}
 export async function addingCommitErrors(events, clone, ref) {
   const errs = [];
   const paths = [...new Set(events.map((e) => srcPath(e.source)).filter((p) => p && datedByAdding(p)))];
   const oldest = await oldestCommits(clone, ref, paths);
-  const times = commitTimes(clone, [...oldest.values()]);
-  const writers = commitWriters(clone, [...oldest.values()]);
-  let dated = 0; let written = 0; let cardTimes = 0; let cosWriters = 0;
+  const mlPaths = [...new Set(events.filter((e) => mainLineRow(e)).map((e) => srcPath(e.source)).filter((p) => p && datedByAdding(p)))];
+  const mainLine = mainLineCommits(clone, ref, mlPaths);
+  const mlShas = [...mainLine.values()].flatMap((x) => [x.added, x.frozen]).filter(Boolean);
+  const times = commitTimes(clone, [...oldest.values(), ...mlShas]);
+  const writers = commitWriters(clone, [...oldest.values(), ...mlShas]);
+  let dated = 0; let written = 0; let cardTimes = 0; let cosWriters = 0; let mainLined = 0;
   for (const e of events) {
     const p = srcPath(e.source);
     if (!p || !datedByAdding(p) || e.reconstructed === true) continue;
@@ -469,6 +535,19 @@ export async function addingCommitErrors(events, clone, ref) {
     const ts = [e.occurred_at, e.recorded_at].filter((t) => t !== NR).map(instant);
     if (!c) { if (ts.length) errs.push(`${e.id} (${p}): a time, though the path has no history`); continue; }
     if (!ts.length) { errs.push(`${e.id} (${p}): drawn "time not recorded", though its adding commit ${c.slice(0, 8)} is read`); continue; }
+    const row = mainLineRow(e);
+    if (row) {
+      // S-020 table rule (x): held to the main-line commit its row names, not to the adding commit (owner's answer above)
+      const ml = (mainLine.get(p) || {})[row.rule];
+      if (!ml) { errs.push(`${e.id} (${p}): drawn as row ${row.row} ("${e.kind_name}"), but the first-parent line of ${String(ref).slice(0, 8)} holds no main-line commit ${row.rule === 'frozen' ? 'after which its line 3 starts `status: frozen`' : 'adding it'}`); continue; }
+      const wantT = times.get(ml) || [];
+      if (!ts.some((t) => wantT.includes(t))) { errs.push(`${e.id} (${p}): row ${row.row}, times ${e.occurred_at} / ${e.recorded_at}, not its main-line commit ${ml.slice(0, 8)}'s (${wantT.map((t) => new Date(t).toISOString()).join(' / ')}) by S-020 table rule (x)`); continue; }
+      mainLined += 1;
+      const wm = writers.get(ml);
+      if (!sameWriter(e.writer, wm)) errs.push(`${e.id} (${p}): row ${row.row}, writer ${JSON.stringify(e.writer)}, but its main-line commit ${ml.slice(0, 8)} gives ${JSON.stringify(wm)} by S-020 J1's record writer`);
+      if (errs.length > 20) break;
+      continue;
+    }
     if (cardTimed(e, p)) { cardTimes += 1; continue; }
     const want = times.get(c) || [];
     if (!ts.some((t) => want.includes(t))) { errs.push(`${e.id} (${p}): times ${e.occurred_at} / ${e.recorded_at}, not its adding commit ${c.slice(0, 8)}'s (${want.map((t) => new Date(t).toISOString()).join(' / ')})`); continue; }
@@ -481,5 +560,5 @@ export async function addingCommitErrors(events, clone, ref) {
     if (!sameWriter(e.writer, w)) errs.push(`${e.id} (${p}): writer ${JSON.stringify(e.writer)}, but its adding commit ${c.slice(0, 8)} gives ${JSON.stringify(w)} by S-020 J1's record writer`);
     if (errs.length > 20) break;
   }
-  return { errs, dated, written, cardTimes, cosWriters };
+  return { errs, dated, written, cardTimes, cosWriters, mainLined };
 }

@@ -1,0 +1,11 @@
+# Brief: Reviewer and Design reviewer, main-line dating round 11 (P-005, M7, Build gate)
+
+*Written by the Chief of Staff (session_01QBwHGKhdwRfXMZn4KWkxwf), 21 December 2026.*
+
+Your round 7 passed 8ede4500..3449d1fc (both of you). The Design reviewer's finding 1: a phone that saw a freeze arrive as a one-commit push lost it at the next merge, against L-0112 ("Keep the date"; L-0113 states the ruled limit as built). One commit followed: 35106a22 on build/builder/S-020-mainline (brief docs/briefs/P-005-S-020-builder-mainline-11.md, untracked in /home/user/Service-Desk). It says: at a move that is not one single-parent commit on the tree last taken, a push record whose `at` is the tree last taken is folded into the held history first, then every record is dropped; test 22 (route V) added; tests 12 and 16's held-history assertion now `[P1, H]`, their event answers unchanged. Test, do not trust.
+
+**Reviewer:** judge 3449d1fc..35106a22 against L-0112, L-0113, S-020 AC1, AC47, :120, :510, :581, S-025 AC4, AC5/AC7. Is the fold at a move sound, or can it date a wrong event outside L-0113's limit? Rerun your sweep (round 7's, with the hidden change-and-restore sequences excluded) at 35106a22 and report any wrong date. Run `npm --prefix src test`, the build, `cmp`, `python3 governance/checks/surface_guard.py diff --range 3449d1fc..35106a22 --branch build/builder/S-020-mainline`, the locked runners S-024, S-023, S-020 at both shas compared per test name and message, a revert check, and the author and trailers.
+
+**Design reviewer:** rerun route V and your other routes at 35106a22 against 3449d1fc on the real CSS at 360 and 414 px, light and dark; confirm the frozen row now stays on route V as on a fresh device, and nothing else changes on screen.
+
+**Setup, return.** Detached clones or worktrees of your own, removed when done; `S018_CLONES=/tmp/claude-0/s/249873984055/scratchpad/clones`; a TMPDIR per run under the scratchpad, emptied after; stop only processes you start; do not read the Builder's returns. First line `Verdict: PASS` or `Verdict: FAIL`. Second line `Outcome: <one plain sentence>`. Then what you ran, and the findings, each marked blocking or not, with file and line. Do not repeat the verdict line. Never put model names in any file.

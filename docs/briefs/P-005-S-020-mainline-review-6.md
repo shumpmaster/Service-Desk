@@ -1,0 +1,13 @@
+# Brief: Reviewer and Design reviewer, main-line dating round 8 (P-005, M7, Build gate)
+
+*Written by the Chief of Staff (session_01QBwHGKhdwRfXMZn4KWkxwf), 21 December 2026.*
+
+Your round 5 (Reviewer) failed f1dc6f43 on one blocking finding: a kept record without `at`, written by f67bfe74 or 397501c9, restored as sound and dated a frozen event at P1 where a fresh device gives R2. The Design reviewer passed f1dc6f43. One commit followed: 8ede4500 on build/builder/S-020-mainline (brief docs/briefs/P-005-S-020-builder-mainline-8.md, untracked in /home/user/Service-Desk). It says: `restore` keeps a record without `at` only where its commit is the tree the store was kept at, else drops it; `form()` calls `pushedChanges` only where `at === filesAt`; two comments rewrapped; tests 17 and 18 added. Test, do not trust.
+
+**Setup.** Detached worktrees of your own at 8ede4500 and, for the Reviewer, f1dc6f43; `npm --prefix <dir>/src ci`; remove them when done. `S018_CLONES=/tmp/claude-0/s/249873984055/scratchpad/clones`, a TMPDIR per run under /tmp/claude-0/s/249873984055/scratchpad, emptied after. Stop only processes you start. Do not read the Builder's returns.
+
+**Reviewer:** rerun your round 5 finding-1 reproduction with stores written by f67bfe74 and 397501c9 restored at 8ede4500, and try again to make a kept device give a wrong date by any route (stale `at`, records without `at`, keep/restore at every step). Probe also the Design reviewer's question, on both devices: X1 drafts, X2 freezes, one push R1 (unfreezes) + R2 (re-freezes with the same text), X4 edits only the body; a fresh device dates the freeze at X4 at f67bfe74 and here. Say whether that is a fault against S-020 :120/:606 and whether it predates this branch (compare origin/item/P-005), not blocking for this round unless this branch caused it. Run `npm --prefix src test`, the build, `cmp`, `python3 governance/checks/surface_guard.py diff --range f1dc6f43..8ede4500 --branch build/builder/S-020-mainline`, the locked runners S-024, S-023, S-020 at both shas compared per test name and message, and a revert check. Check the author and trailers. Review against AGENTS.md and this brief.
+
+**Design reviewer:** confirm on the real CSS at 360 and 414 px, light and dark, that home and the page render the same at 8ede4500 as at f1dc6f43, for a kept and a fresh device, apart from events withheld from a stale old store.
+
+**Return.** First line `Verdict: PASS` or `Verdict: FAIL`. Second line `Outcome: <one plain sentence>`. Then what you ran, and the findings, each marked blocking or not, with file and line. Do not repeat the verdict line. Never put model names in any file.

@@ -1,0 +1,22 @@
+# Brief: Check author, three locked-test corrections for the Build gate (P-005, M7)
+
+*Written by the Chief of Staff (session_01QBwHGKhdwRfXMZn4KWkxwf), 20 December 2026, under the owner's answers "Correct the two (Recommended)" and "Design stands, fix test (Recommended)" (questions/P-005-s022-red-tests.md and questions/P-005-words-sheet.md, #577; the answer records are at /tmp/claude-0/s/249873984055/scratchpad/P-005-s022-red-tests.md and /tmp/claude-0/s/249873984055/scratchpad/P-005-words-sheet.md; ledger entry L-0100 on item/P-005).*
+
+**Where.** /tmp/claude-0/s/249873984055/scratchpad/wt-ca, on build/check-author/S-018-fix from item/P-005 at 2188963d. Touch only tests/acceptance/** and checks/**. Do not read src/ or tests/desk/. Read specs/S-022.md (AC1, AC2, and "What changes in the locked checks"), specs/S-020.md AC53 (:450), docs/design/cards/README.md:45-69 and docs/design/mockups/timeline-v56-craft.html (its Words sheet, about :8660-8670 and :12019-12048; the file is large: read only those ranges).
+
+**The corrections.**
+1. **d2-ac47's plan-order case** (tests/acceptance/S-018/d2-ac47-numbers.test.mjs:195-201, the `S018-D2-levels-plan-order-altered` case). It swaps M9 and M10, two milestones not yet begun in a phase not reached; S-022 AC1 keeps a phase not reached out of the list, so the case compares nothing the list draws. Correct it to S-022: the case must still compare at least one pair of sibling milestones that the list does draw, ordered by plan order where neither has begun or a recorded start (AC47's rule), so it cannot pass by comparing nothing. Prefer changing which pair the case alters over weakening the comparison; say what you chose.
+2. **The words test's "under M4" check** (tests/acceptance/S-018/d2-ac12-13-53-56-words.test.mjs:26-38). `enclosing()` takes the nearest milestone row above an event, and S-022 AC2 draws events placed in no milestone at project level after the last phase row, so M4's row is always above the owner's commit. Correct it to read the event's own placement (an event at project level is in no milestone), still failing if the owner's commit, naming no spec, is drawn inside M4.
+3. **The Words sheet test** (tests/acceptance/S-020/s020-d2-ac12-13-53-56-words.test.mjs:105-130, and S-018's copy at about :135). AC53's "the card map's order (v56, B3)" reads as v56's order and words (L-0100): the order is v56's (Who does the work first, then Strike, Stop card, Tests, Automatic checks; check against v56 itself); "says that the workers are AI sessions" is met by v56's words that the workers are AI and each is a Claude session (check v56's exact text and test for those words, not "AI sessions"); and the "Orchestrator" check (:112) allows the Words sheet's scheduler entry to name the Orchestrator in brackets, as v56 draws "Scheduler (the Orchestrator)", while still failing "Orchestrator" anywhere else.
+
+Change nothing else. The S-020 copies of S-018 files may differ from their S-018 file only at the lines s020-ledger.test.mjs's `HAND` table names (s020-ledger.test.mjs:76-78): keep that test passing, adding lines to `HAND` with a comment naming the owner's answer, and update any README or s020-supersede.mjs list of changed lines. Search tests/acceptance/ and checks/ for every other copy of the three checks and treat each the same way; list them.
+
+**Identity.** `git -c user.name=check-author -c user.email=check-author@agents.invalid commit`; a plain subject; ONE trailer paragraph at the end: `Outcome: <one plain sentence>`, `Agent-Session: session_01QBwHGKhdwRfXMZn4KWkxwf/check-author-1`, `Spec: S-020`, on consecutive lines. No model names, no co-author lines. Never amend or force; push with `git push -u origin build/check-author/S-018-fix`.
+
+**Run.** With `S018_CLONES=/tmp/claude-0/s/249873984055/scratchpad/clones` and a TMPDIR of your own (under /tmp/claude-0/s/249873984055/scratchpad/ca-tmp), emptied after each run ends; stop only processes you start, by id:
+- the three changed test files before and after, with each test's messages;
+- s020-ledger.test.mjs before and after;
+- the S-018 and S-020 runners (`node --test tests/acceptance/S-018/` and `tests/acceptance/S-020/`) at 2188963d and at your head, compared per test name and by the failure messages of tests failing on both sides.
+No test that passes at 2188963d may fail at your head. Say which of the three corrected tests now pass against the build on item/P-005, and if any stays red, its message. Do not end your turn waiting for runs.
+
+Return the six-part contract.

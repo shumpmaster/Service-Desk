@@ -11,3 +11,9 @@
 #
 # [checks]
 # "governance_checks.scope" = { mode = "warn", ledger = "L-0002" }
+
+# item/P-005's merge into main only (L-0105): removed by the first change on main after that merge.
+[checks]
+"spec_check.frozen" = { mode = "warn", ledger = "L-0105" }
+"spec_check.facts" = { mode = "warn", ledger = "L-0105" }
+"v3_checks.joins" = { mode = "warn", ledger = "L-0105" }

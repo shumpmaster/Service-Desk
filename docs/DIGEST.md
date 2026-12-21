@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-21: 98 active rulings and 0 kills, from 109 ledger entries.
+As of 2026-12-21: 99 active rulings and 0 kills, from 110 ledger entries.
 
 ## Active rulings
 
@@ -71,6 +71,7 @@ As of 2026-12-21: 98 active rulings and 0 kills, from 109 ledger entries.
 | L-0107 | Where the main-line commit that dates a rule (x) event is a merge, the merge stays its own row, in every filter and on the … | 2026-12-21 | never |
 | L-0110 | Where rule (x)'s main-line commit is a merge, the event's who, writer and time follow J1's merge line, so a merge no agent signed gives … | 2026-12-21 | never |
 | L-0111 | A merge with no `Merged-By:` line whose merge commit carries an agent's `Agent-Session:` trailer is written by that agent (`the Orchestrator` for `orchestrator`); `who` stays … | 2026-12-21 | never |
+| L-0112 | Keep the date. The Builder restores round 8's keeping of held histories across a move of several commits and keeps round 9's other fixes (PAGE_STORE_VERSION … | 2026-12-21 | never |
 
 ### project
 | ID | Decision | Since | Expires |

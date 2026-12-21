@@ -1497,3 +1497,18 @@ options_considered: GitHub for every merge with no `Merged-By:` line, with the B
 decided_by: owner ("The agent that signed it (Recommended)", 2026-12-21, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-agent-merge-writer.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0112 — After a merge, a kept phone keeps a spec's frozen date; the rare hidden change-and-restore is a known limit
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: A device that kept its read cannot see the inner commits of a merge or a push of several commits. If those commits change a spec and restore its exact text, the true frozen date (S-020:120) can move unseen. Round 8 (8ede4500 on build/builder/S-020-mainline) keeps the held history, so in that case the date can be wrong. Round 9 (907ccd2c) drops every held spec history at such a move, so "A spec is frozen" vanishes from a kept device after the next merge and returns only at a rewrite or a store reset (2 rows on Service-Desk; 80 merges on main since 1 December). Reading the frozen specs' histories again costs 2 requests a move today but conflicts with S-025:64 and :99, which count no history re-read. Filed as questions/P-005-kept-freeze.md (#588).
+decision: Keep the date. The Builder restores round 8's keeping of held histories across a move of several commits and keeps round 9's other fixes (PAGE_STORE_VERSION 3, which discards this branch's earlier stores). The case of a merge or multi-commit push that changes a frozen spec and restores its exact text is recorded as a known limit of S-020 AC47. Re-reading the frozen specs' histories after such a move is a later item that needs a revision of S-025.
+licenses_next: the Builder's round 10 on build/builder/S-020-mainline; its reviews; the main-line fix's join
+options_considered: dropping the held histories at such a move (round 9 as built); revising S-025 to re-read them before M7
+decided_by: owner ("Keep the date (Recommended)", 2026-12-21, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-kept-freeze.md)
+proposed_by: chief-of-staff
+reversibility: reversible

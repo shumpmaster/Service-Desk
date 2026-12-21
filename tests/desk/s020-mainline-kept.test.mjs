@@ -759,3 +759,67 @@ test('round 14: at restore, held-history entries for a path not in the kept file
   assert.deepEqual(kept.state.changes.get(PATH), atM.changes[PATH]);
   assert.deepEqual(frozenOf(kept.form(REPO)), [`${PATH}@${X2d}`]);
 });
+
+// ---------- round 15: a held history first read at a merge (the Reviewer's round 11, findings 1 and 3) ----------
+const P2 = (() => {
+  const s2 = (c) => c.repeat(20);
+  const A = s2('a1'), F = s2('f1'), E = s2('e1'), SD = s2('5d'), M1 = s2('d1'), SE = s2('5e'), M2 = s2('d2'), M3 = s2('d3'), SF = s2('5f');
+  const c = { A: C(A, '2026-11-14T00:02:00Z', [B]), F: C(F, '2026-11-15T00:07:00Z', [A]), E: C(E, '2026-11-16T00:08:00Z', [F]),
+    SD: C(SD, '2026-11-16T00:09:00Z', [A]), M1: C(M1, '2026-11-16T00:10:00Z', [E, SD]), SE: C(SE, '2026-11-17T00:11:00Z', [E]),
+    M2: C(M2, '2026-11-17T00:12:00Z', [M1, SE]), SF: C(SF, '2026-11-17T00:13:00Z', [M1]), M3: C(M3, '2026-11-17T00:14:00Z', [M1, SF]) };
+  const t = { M1: SPEC('2026-11-18', 'Said better.'), M2: SPEC('2026-11-15', 'Said better.') };
+  // git log -- path at M1: M1 is TREESAME to SD, so the history follows SD alone: [SD, A], the freeze F left out
+  const atM1 = () => { const r = reader(); readAt(r, M1, [c.M1, c.SD, c.E, c.F, c.A, cB], [SD, A], t.M1, S2); return r; };
+  return { A, F, E, SD, M1, SE, M2, M3, SF, c, t, atM1 };
+})();
+
+test('round 15 (the Reviewer\'s p2): a history read at a merge whose text is the side branch\'s, then a push changing the spec: the kept device gives no event, never A', () => {
+  const { A, F, E, SD, M2, c, t, atM1 } = P2;
+  const want = freshAt(M2, [c.M2, c.SE, c.M1, c.SD, c.E, c.F, c.A, cB], [M2, SD, E, F, A], t.M2, S3);
+  assert.deepEqual(want, [`${PATH}@${F}`], 'a fresh device at M2 gives F');
+  const one = pushTo(atM1(), M2, [c.SE, c.M2], S3, t.M2, 3);
+  assert.equal(one.state.changes.has(PATH), false, 'the history read at the merge M1 is dropped at the spec\'s change');
+  assert.deepEqual(frozenOf(one.form(REPO)), [], 'no event rather than a guess, never A');
+  const k = pushTo(keptFrom(atM1()), M2, [c.SE, c.M2], S3, t.M2, 3);
+  assert.deepEqual(frozenOf(k.form(REPO)), []);
+  assert.deepEqual(frozenOf(keptFrom(k).form(REPO)), []);
+});
+
+test('round 15: a spec read at a merge and left alone keeps its frozen row across later merges, as a fresh device shows it', () => {
+  const { A, SD, M1, M3, c, t, atM1 } = P2;
+  const at = atM1();
+  const want = frozenOf(at.form(REPO));
+  assert.equal(want.length, 1, 'the fresh read at M1 gives an event');
+  // M3 merges a side commit SF that leaves the spec alone; a fresh device at M3 reads the same history
+  assert.deepEqual(freshAt(M3, [c.M3, c.SF, c.M1, c.SD, c.E, c.F, c.A, cB], [SD, A], t.M1, S2), want);
+  const k = pushTo(keptFrom(at), M3, [c.SF, c.M3], S2, t.M1, 3);
+  assert.deepEqual(frozenOf(k.form(REPO)), want, 'kept across the merge');
+  assert.deepEqual(frozenOf(keptFrom(k).form(REPO)), want, 'and after keep/restore');
+  assert.equal(k.state.readAt.get(PATH), M1);
+});
+
+test('round 15: a held history read at a single-parent head is still extended across a later change; one kept without its read head is taken as read at a merge', () => {
+  // a body edit after a freeze read whole at H (finding 4's case): the event holds, as before
+  const k = keptThenPush(SPEC('2026-11-14'), [H, B], SPEC('2026-11-14', 'It works, said better.'));
+  assert.equal(k.state.readAt.get(PATH), H, 'the head the history was read at is kept with it');
+  assert.deepEqual(frozenOf(k.form(REPO)), [`${PATH}@${H}`]);
+  // the same read kept without `readAt` (round 14's store): the change drops the history
+  const r = reader();
+  readAt(r, H, [cH, cB], [H, B], SPEC('2026-11-14'), S1);
+  assert.equal(r.state.readAt.get(PATH), H);
+  const { readAt: gone, ...old } = JSON.parse(JSON.stringify(r.keep()));
+  const k2 = pushTo(restoredFrom(old), H2, [cH2], S2, SPEC('2026-11-14', 'It works, said better.'), 3);
+  assert.equal(k2.state.changes.has(PATH), false);
+  assert.deepEqual(frozenOf(k2.form(REPO)), []);
+});
+
+test('round 15 (finding 3): at restore, an adding commit and a page count for a path not in the kept files are dropped', () => {
+  const r = reader();
+  readAt(r, H, [cH, cB], [H, B], SPEC('2026-11-14'), S1);
+  const k = JSON.parse(JSON.stringify(r.keep()));
+  const gone = 'specs/S-041.md';
+  const back = restoredFrom({ ...k, adding: { ...k.adding, [gone]: { sha: B } }, histLast: { ...k.histLast, [gone]: 2 } });
+  assert.equal(back.state.adding.has(gone), false);
+  assert.equal(back.state.histLast.has(gone), false);
+  assert.ok(back.state.adding.has(PATH), 'a path in the kept files keeps its adding commit');
+});

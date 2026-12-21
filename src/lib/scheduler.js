@@ -2267,6 +2267,10 @@ export function createPageReader({ classOf, now }) {
     // outside these steps is known not to have changed the spec (a single-parent step, or under L-0112 and L-0113 a move
     // whose two ends hold the same blob), so heldHolds does not refuse on its date
     dirty: new Map(),
+    // path -> the head a spec's held history was read at. Read at a merge, GitHub's history of the path may leave out
+    // first-parent changes (its history simplification follows a parent the merge's text equals), the freeze among them,
+    // so such a history is not extended across a later change of the spec (takeTree)
+    readAt: new Map(),
     givenUp: new Set(), // blob shas whose reads failed STRIKES times (this opening only)
     tries: new Map(), // key -> { n, cycle }: failed reads, asked again at a later read cycle
     ledger: freshLedger(),
@@ -2300,13 +2304,16 @@ export function createPageReader({ classOf, now }) {
       s.filesAt = isSha(k.filesAt) ? k.filesAt : null;
       for (const [b, t] of Object.entries(k.texts || {})) if (typeof t === 'string') s.texts.set(b, t);
       // a history read that failed is read again at a later open (AC3): only adding commits read are kept
-      for (const [p, a] of Object.entries(k.adding || {})) if (a && isSha(a.sha)) s.adding.set(p, { sha: a.sha });
-      for (const [p, n] of Object.entries(k.histLast || {})) if (Number.isInteger(n)) s.histLast.set(p, n);
+      // (an adding commit or a page count for a path not in the kept files is dropped, as its held history is below)
+      for (const [p, a] of Object.entries(k.adding || {})) if (s.files.has(p) && a && isSha(a.sha)) s.adding.set(p, { sha: a.sha });
+      for (const [p, n] of Object.entries(k.histLast || {})) if (s.files.has(p) && Number.isInteger(n)) s.histLast.set(p, n);
       // a held history is kept only for a path in the kept files: one left over for a file no longer there is dropped,
       // with its `grown` mark, steps and push record (which follow it below)
       for (const [p, cs] of Object.entries(k.changes || {})) if (s.files.has(p) && Array.isArray(cs) && cs.every(isSha)) s.changes.set(p, cs);
       for (const [p, cs] of Object.entries(k.histFirst || {})) if (s.files.has(p) && Array.isArray(cs) && cs.every(isSha)) s.histFirst.set(p, cs);
       for (const [p, b] of Object.entries(k.grown || {})) if (s.files.has(p) && isSha(b) && s.changes.has(p)) s.grown.set(p, b);
+      // a held history kept without the head it was read at (an earlier build of this item) is taken as read at a merge
+      for (const [p, h] of Object.entries(k.readAt || {})) if (s.changes.has(p) && isSha(h)) s.readAt.set(p, h);
       // a store kept without the steps for a spec (an earlier build of this item, or a malformed value): the whole range
       // since `grown` counts as changed
       const kd = k.dirty && typeof k.dirty === 'object' ? k.dirty : null;
@@ -2348,7 +2355,7 @@ export function createPageReader({ classOf, now }) {
       commits: [...s.commits.values()], extra: [...s.extra.values()],
       branches: s.branches.list ? { list: s.branches.list, at: s.branches.at } : null,
       files: Object.fromEntries(s.files), filesAt: s.filesAt, texts: Object.fromEntries(s.texts), adding, histLast: Object.fromEntries(s.histLast),
-      changes: Object.fromEntries(s.changes), histFirst: Object.fromEntries(s.histFirst), grown: Object.fromEntries(s.grown), dirty: Object.fromEntries(s.dirty),
+      changes: Object.fromEntries(s.changes), histFirst: Object.fromEntries(s.histFirst), grown: Object.fromEntries(s.grown), dirty: Object.fromEntries(s.dirty), readAt: Object.fromEntries(s.readAt),
       pushed: Object.fromEntries(s.pushed),
       ledger: { at: l.at, shas: l.shas, histDone: l.histDone, last: l.last, blob: l.blob, oldest: l.oldest, versions: l.versions, texts: Object.fromEntries(l.texts) },
       compares: s.compares.map((c) => ({ base: c.base, head: c.head })) };
@@ -2371,7 +2378,7 @@ export function createPageReader({ classOf, now }) {
   function rewrite(sha) {
     s.compares = [];
     s.pinned = sha; s.cur = sha; s.queued = sha; s.list = freshList(sha);
-    s.commits.clear(); s.extra.clear(); s.adding.clear(); s.histLast.clear(); s.changes.clear(); s.histFirst.clear(); s.grown.clear(); s.pushed.clear(); s.dirty.clear();
+    s.commits.clear(); s.extra.clear(); s.adding.clear(); s.histLast.clear(); s.changes.clear(); s.histFirst.clear(); s.grown.clear(); s.pushed.clear(); s.dirty.clear(); s.readAt.clear();
     s.ledger = freshLedger(s.ledger.texts);
     s.filesAt = null;
     for (const k of [...s.tries.keys()]) if (!k.startsWith('blob:')) s.tries.delete(k);
@@ -2402,7 +2409,7 @@ export function createPageReader({ classOf, now }) {
     for (const p of [...s.files.keys()]) {
       if (next.has(p)) continue;
       s.files.delete(p); s.adding.delete(p); s.histLast.delete(p); s.pushed.delete(p);
-      s.changes.delete(p); s.grown.delete(p); s.dirty.delete(p); s.histFirst.delete(p);
+      s.changes.delete(p); s.grown.delete(p); s.dirty.delete(p); s.histFirst.delete(p); s.readAt.delete(p);
     }
     // a spec changed at the new head: no history read is made for a file whose adding commit is kept (S-025 AC4). A whole
     // held history is kept, marked with the head it is whole to (the tree last taken), and form() reads from it only where
@@ -2450,6 +2457,9 @@ export function createPageReader({ classOf, now }) {
     for (const [p, b] of next) {
       if (!s.files.has(p) || s.files.get(p) === b) continue;
       if (s.histFirst.has(p)) { s.histFirst.delete(p); s.changes.delete(p); s.grown.delete(p); s.pushed.delete(p); s.dirty.delete(p); continue; }
+      // a held history read at a merge (or at a head not known) may lack first-parent changes: it is not extended across
+      // this change but dropped, as a removal drops it, and the spec gives no event until its history is read again (AC1)
+      if (s.changes.has(p) && !readWhole(p)) { s.changes.delete(p); s.grown.delete(p); s.pushed.delete(p); s.dirty.delete(p); s.readAt.delete(p); continue; }
       const x = s.pushed.get(p);
       const whole = Boolean(x && oneStep && x.at === s.filesAt);
       const settled = whole ? singleParentChanges(p) || pushedChanges(p) : null;
@@ -2678,6 +2688,7 @@ export function createPageReader({ classOf, now }) {
       s.grown.delete(it.path); s.pushed.delete(it.path); s.dirty.delete(it.path);
       if (shas && last === 1) s.changes.set(it.path, shas);
       else if (shas && last === 2 && s.histFirst.has(it.path)) s.changes.set(it.path, [...new Set([...s.histFirst.get(it.path), ...shas])]);
+      if (shas && (last === 1 || s.histFirst.has(it.path))) s.readAt.set(it.path, it.sha);
       s.histFirst.delete(it.path);
       const c = a.oldest;
       if (c && isSha(c.sha)) {
@@ -2747,6 +2758,13 @@ export function createPageReader({ classOf, now }) {
    * that commit's line either way; naming a day, the last change on or before it, unmoved where every later main-line
    * commit is after that day; otherwise a whole history holds two changes or more and gives none, as no history does.
    */
+  /** Whether a spec's held history was read at a head with one parent at most (not a merge, and known). */
+  function readWhole(p) {
+    const h = s.readAt.get(p);
+    const c = isSha(h) ? s.commits.get(h) || s.extra.get(h) : null;
+    return Boolean(c && Array.isArray(c.parents) && c.parents.length <= 1);
+  }
+
   function heldHolds(p) {
     const base = s.grown.get(p);
     if (!base) return true;

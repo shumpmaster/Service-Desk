@@ -2208,9 +2208,11 @@ export const PAGE_LEDGER = 'docs/LEDGER.md';
 // AC4: the kept read moves to a new store name when its form changes, and the old one is deleted (as the blob cache's
 // keys are). v1 was kept under the project's bare name; v2 (S-020:510 and :120, L-0102) keeps a spec's history on main
 // (`changes`), its first page while its last is read (`histFirst`) and the specs changed since it was read (`grown`).
-export const PAGE_STORE_VERSION = 2;
+// v3 keeps the same form, but a v2 store, written only by this item's earlier builds, may hold a history folded past
+// commits it never saw, so it is deleted and never restored.
+export const PAGE_STORE_VERSION = 3;
 export const pageStoreName = (project) => `${project}#page-v${PAGE_STORE_VERSION}`;
-export const oldPageStoreNames = (project) => [String(project)];
+export const oldPageStoreNames = (project) => [String(project), `${project}#page-v2`];
 // AC3: a record file's history read answered with an error this many times (in as many read cycles) ends it for this
 // opening: its events are drawn "time not recorded". A blob read the same.
 export const STRIKES = 3;
@@ -2401,6 +2403,13 @@ export function createPageReader({ classOf, now }) {
     // moves on to it; any other move (several commits, a merge, a gap) may hold a change and its restore, unseen, so the
     // record is dropped there (pushedChanges would date a stale push, and a fold would claim a history not held)
     const oneStep = onePush && Array.isArray(headC.parents) && headC.parents.length === 1;
+    // any other move from a tree taken (several commits, a merge, a gap) may have changed a spec and restored its text,
+    // unseen: no held spec history is whole across it. Every one is dropped with its `grown` mark and push record, and a
+    // history whose last page is not yet read is read again from its first page at the new head (AC1)
+    if (isSha(s.filesAt) && s.filesAt !== s.cur && !oneStep) {
+      for (const p of s.histFirst.keys()) s.histLast.delete(p);
+      s.changes.clear(); s.histFirst.clear(); s.grown.clear(); s.pushed.clear();
+    }
     for (const [p, x] of [...s.pushed]) {
       if (!s.files.has(p) || next.get(p) !== s.files.get(p)) continue;
       if (oneStep && x.at === s.filesAt) s.pushed.set(p, { ...x, at: s.cur });

@@ -167,22 +167,30 @@ async function open(store, minutes) {
   return { ...out, store: pageStore.dump() };
 }
 
-test('finding 1 (S-025 AC4): a kept read of the older form is not restored, its store name is deleted, and the frozen events appear on the next read', async () => {
-  assert.equal(PAGE_STORE_VERSION, 2);
+test('finding 1 (S-025 AC4): a kept read of an older form is not restored, its store name is deleted, and the frozen events appear on the next read', async () => {
+  assert.equal(PAGE_STORE_VERSION, 3);
+  assert.equal(pageStoreName(SD.name), `${SD.name}#page-v3`);
   const now = await open({}, 4);
   assert.ok(now.done);
   assert.deepEqual(now.frozen, [`${DPATH}@${H}`]);
-  const v2 = now.store[pageStoreName(SD.name)];
-  assert.equal(v2.v, 2, 'kept under the new form\'s store name');
-  // the read as the older form kept it: no spec histories, v1, under the project's bare name
-  const { changes, histFirst, grown, ...rest } = JSON.parse(JSON.stringify(v2));
+  const v3 = now.store[pageStoreName(SD.name)];
+  assert.equal(v3.v, 3, 'kept under the new form\'s store name');
+  // the read as the oldest form kept it: no spec histories, v1, under the project's bare name
+  const { changes, histFirst, grown, ...rest } = JSON.parse(JSON.stringify(v3));
   const v1 = { ...rest, v: 1 };
   const later = await open({ [SD.name]: v1 }, 4);
   assert.equal(later.restored, false, 'the older form is not restored');
   assert.ok(!(SD.name in later.store), 'its store name is deleted');
-  assert.equal(later.store[pageStoreName(SD.name)].v, 2);
+  assert.equal(later.store[pageStoreName(SD.name)].v, 3);
   assert.ok(later.done);
   assert.deepEqual(later.frozen, [`${DPATH}@${H}`], 'the frozen event, read afresh');
+  // round 9: a v2 read, kept by this item's earlier builds under `#page-v2`, is not restored and its name is deleted
+  const v2name = `${SD.name}#page-v2`;
+  const fromV2 = await open({ [v2name]: { ...JSON.parse(JSON.stringify(v3)), v: 2 } }, 4);
+  assert.equal(fromV2.restored, false, 'a v2 read is not restored');
+  assert.ok(!(v2name in fromV2.store), 'its store name is deleted');
+  assert.equal(fromV2.store[pageStoreName(SD.name)].v, 3);
+  assert.deepEqual(fromV2.frozen, [`${DPATH}@${H}`], 'the frozen event, read afresh');
 });
 
 // ---------- round 4: the freezing push on a kept device (the Reviewer's round 2, finding 4's remaining case) ----------
@@ -328,7 +336,7 @@ test('round 5: still a limit, the freezing push\'s own old text not held gives n
   const m = pushTo(keptFrom(drafted()), H3, [cH2, cH3], S2, DRAFT('Changed.'), 3);
   assert.equal(m.state.pushed.size, 0);
   const m4 = pushTo(keptFrom(m), H4, [cH4], S4, SPEC('2026-11-17'), 5);
-  assert.deepEqual(m4.state.changes.get(PATH), [H], 'nothing folded after a multi-commit push');
+  assert.equal(m4.state.changes.has(PATH), false, 'nothing folded after a multi-commit push: since round 9 the held history is dropped there');
   assert.deepEqual(frozenOf(m4.form(REPO)), []);
 });
 
@@ -361,7 +369,7 @@ test('round 6: an edit push, then one push that freezes and restores the edit, t
   const k3 = pushTo(keptFrom(k2), Z, [cZ], S4, zText, 7);
   assert.deepEqual(frozenOf(k3.form(REPO)), [], 'no event rather than a guess');
   assert.deepEqual(frozenOf(keptFrom(k3).form(REPO)), []);
-  assert.deepEqual(k3.state.changes.get(PATH), [H], 'P1 is not folded: the held history is whole only to H');
+  assert.equal(k3.state.changes.has(PATH), false, 'P1 is not folded: since round 9 the held history is dropped at the two-commit push');
   // one session
   const one = pushTo(pushTo(pushTo(drafted(), P1, [cP1], S2, p1Text, 3), R2, [cR1, cR2], S2, p1Text, 5), Z, [cZ], S4, zText, 7);
   assert.deepEqual(frozenOf(one.form(REPO)), []);
@@ -426,7 +434,7 @@ test('round 7: a multi-commit push leaving the spec alone between the recorded p
   assert.equal(k2.state.pushed.size, 0);
   const k3 = pushTo(keptFrom(k2), Z, [cZ], S4, zText, 7);
   assert.deepEqual(frozenOf(k3.form(REPO)), []);
-  assert.deepEqual(k3.state.changes.get(PATH), [H]);
+  assert.equal(k3.state.changes.has(PATH), false, 'since round 9 the held history is dropped at the two-commit push');
   // a merge leaving the spec alone drops it too
   const M = '3'.repeat(39) + '4';
   const cM = C(M, '2026-11-16T00:00:00Z', [P1, B]);
@@ -470,4 +478,70 @@ test('round 8: a push record without `at` kept at its own commit is restored and
   const r = restoredFrom({ ...atP1, pushed: { [PATH]: old } });
   assert.deepEqual(r.state.pushed.get(PATH), { ...old, at: P1 });
   assert.deepEqual(frozenOf(r.form(REPO)), want);
+});
+
+// ---------- round 9: a hidden change-and-restore before any record (the Reviewer's round 6, finding 1) ----------
+// A move to a new tree that is not one single-parent commit on the tree last taken may change a spec and restore its
+// text unseen, so no held spec history is whole across it: it is dropped, and the kept device gives no event.
+const X2 = 'ab'.repeat(20);
+const X3 = 'cd'.repeat(20);
+const X4 = 'ef'.repeat(20);
+
+test('round 9 (a): kept at a freezing push, one push unfreezes and refreezes with the same text, a body edit follows: no event, never X2', () => {
+  const cX2 = C(X2, '2026-11-15T00:00:00Z', [H]);
+  const cR1 = C(R1, '2026-11-15T06:00:00Z', [X2]);
+  const cR2 = C(R2, '2026-11-15T12:00:00Z', [R1]);
+  const cX4 = C(X4, '2026-11-16T00:00:00Z', [R2]);
+  const x2Text = SPEC('2026-11-15');
+  const x4Text = SPEC('2026-11-15', 'Said better.');
+  assert.deepEqual(freshAt(X4, [cX4, cR2, cR1, cX2, cH, cB], [X4, R2, R1, X2, H], x4Text, S4), [`${PATH}@${R2}`], 'a fresh device dates it at R2');
+  const k1 = pushTo(keptFrom(drafted()), X2, [cX2], S2, x2Text, 3);
+  assert.deepEqual(frozenOf(k1.form(REPO)), [`${PATH}@${X2}`]);
+  const k2 = pushTo(keptFrom(k1), R2, [cR1, cR2], S2, x2Text, 5);
+  assert.equal(k2.state.changes.has(PATH) || k2.state.grown.has(PATH) || k2.state.pushed.has(PATH), false, 'the held history is dropped');
+  assert.deepEqual(frozenOf(k2.form(REPO)), [], 'at R2 no event, never X2');
+  const k3 = pushTo(keptFrom(k2), X4, [cX4], S4, x4Text, 7);
+  assert.deepEqual(frozenOf(k3.form(REPO)), [], 'no event rather than a guess');
+  assert.deepEqual(frozenOf(keptFrom(k3).form(REPO)), []);
+  const one = pushTo(pushTo(pushTo(drafted(), X2, [cX2], S2, x2Text, 3), R2, [cR1, cR2], S2, x2Text, 5), X4, [cX4], S4, x4Text, 7);
+  assert.deepEqual(frozenOf(one.form(REPO)), []);
+});
+
+test('round 9 (b): kept at a draft, one push freezes and reverts to the draft, a later push refreezes with the same text: no event, never H', () => {
+  const cX2 = C(X2, '2026-11-15T00:00:00Z', [H]);
+  const cX3 = C(X3, '2026-11-15T12:00:00Z', [X2]);
+  const cX4 = C(X4, '2026-11-16T00:00:00Z', [X3]);
+  const frozenText = SPEC('2026-11-15');
+  assert.deepEqual(freshAt(X4, [cX4, cX3, cX2, cH, cB], [X4, X3, X2, H], frozenText, S4), [`${PATH}@${X3}`], 'a fresh device dates it at X3');
+  // kept at H, the draft; the two-commit push leaves the draft's blob as it was
+  const k2 = pushTo(keptFrom(drafted()), X3, [cX2, cX3], S1, DRAFT(), 3);
+  assert.equal(k2.state.changes.has(PATH), false, 'the held history is dropped');
+  const k3 = pushTo(keptFrom(k2), X4, [cX4], S4, frozenText, 5);
+  assert.deepEqual(frozenOf(k3.form(REPO)), [], 'no event rather than a guess, never H');
+  assert.deepEqual(frozenOf(keptFrom(k3).form(REPO)), []);
+  const one = pushTo(pushTo(drafted(), X3, [cX2, cX3], S1, DRAFT(), 3), X4, [cX4], S4, frozenText, 5);
+  assert.deepEqual(frozenOf(one.form(REPO)), []);
+});
+
+test('round 9: a one-commit push leaving the spec alone keeps the held history; a history whose last page is not read is read again from its first page after a longer move', () => {
+  const cX2 = C(X2, '2026-11-15T00:00:00Z', [H]);
+  const k = pushTo(keptFrom(drafted()), X2, [cX2], S1, DRAFT(), 3);
+  assert.deepEqual(k.state.changes.get(PATH), [H], 'one single-parent commit on the tree last taken: the history stays');
+  // a two-page history interrupted after its first page, then a two-commit push
+  const r = reader();
+  r.head(H);
+  const ctx = { cycle: 1, head: H, tree: new Map([[PATH, { sha: S1 }]]), deskHistory: () => null, deskBlob: () => null };
+  const first = r.plan(25, ctx);
+  r.apply(first, first.map((it) => (it.k === 'list' ? { ok: true, last: 1, commits: [cH, cB] } : { ok: true, next: null, list: [] })), 1);
+  const p1 = r.plan(25, { ...ctx, cycle: 2 });
+  r.apply(p1, p1.map((it) => (it.k === 'history' ? { ok: true, last: 2, shas: [H] } : { ok: true, text: DRAFT() })), 2);
+  assert.ok(r.state.histFirst.has(PATH));
+  const cX3 = C(X3, '2026-11-15T12:00:00Z', [X2]);
+  r.head(X3);
+  const ctx3 = { cycle: 3, head: X3, tree: new Map([[PATH, { sha: S1 }]]), deskHistory: () => null, deskBlob: () => null };
+  const cmp = r.plan(25, ctx3);
+  r.apply(cmp, cmp.map((it) => (it.k === 'compare' ? { ok: true, status: 'ahead', last: 1, commits: [cX2, cX3] } : { ok: true, next: null, list: [] })), 3);
+  const again = r.plan(25, { ...ctx3, cycle: 4 });
+  assert.equal(r.state.histFirst.has(PATH), false);
+  assert.deepEqual(again.filter((it) => it.k === 'history').map((it) => [it.sha, it.page]), [[X3, 1]], 'read again from its first page at the new head');
 });

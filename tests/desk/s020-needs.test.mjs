@@ -145,20 +145,72 @@ test('the page: Needs you draws home\'s rows from the desk\'s reads, a row opens
   }
 });
 
-test('AC10, AC48: a reload at #/t/needs keeps the address and puts its scroll back', async () => {
+/** A window that scrolls as a browser's does: no further than the page is long, and heard by its listeners in a later task. */
+function scrolling(height = 1400) {
+  const w = { app: null, height };
+  w.to = (y) => {
+    const v = Math.max(0, Math.min(w.height - window.innerHeight, Math.round(y)));
+    if (v === window.scrollY) return;
+    window.scrollY = v;
+    setTimeout(() => { if (w.app) w.app.winEvent('scroll'); }, 0);
+  };
+  w.win = { scrollTo: (x, y) => w.to(y), scrollBy: (x, y) => w.to(window.scrollY + y) };
+  return w;
+}
+
+test('AC10, AC48: a reload at #/t/needs keeps the address and the place; Back from a row\'s sheet ends where the owner was, on Needs you and on home', async () => {
   const device = memStore();
   device.setItem(PLACE_KEY, JSON.stringify({ address: '#/t/needs', at: { '#/t/needs': { y: 320 } }, typed: {} }));
-  const app = await loadOpened({ config: CONFIG, repos: repos(), hash: '#/t/needs', store: device, navigation: 'reload' });
+  const w = scrolling(740);
+  const app = await loadOpened({ config: CONFIG, repos: repos(), hash: '#/t/needs', store: device, navigation: 'reload', win: w.win });
+  w.app = app;
+  document.querySelector = () => null; // the timeline's own scroll listener looks for a project's list
+  // the page is short until its rows are read, and the browser says so: that is not where the owner was
+  Object.defineProperty(document.documentElement, 'scrollHeight', { get: () => w.height });
+  const keptY = (a) => JSON.parse(device.getItem(PLACE_KEY)).at[a].y;
   try {
-    await app.advance(1000);
+    await app.winEvent('scroll');
+    await app.advance(250);
+    assert.equal(keptY('#/t/needs'), 320, 'kept while the page is too short to hold it');
+    w.height = 1400;
+    await app.advance(130_000); // the next drawings, with the desk's next read
     assert.equal(app.loc.hash, '#/t/needs');
     assert.equal(byClass(app.view, 'tl-ny').length, 1);
-    assert.ok(app.scrolls.some(([, y]) => y === 320), 'the scroll kept on this device is put back');
-    // and leaving to a row's sheet and coming back asks for the place again
-    const before = app.scrolls.filter(([, y]) => y === 320).length;
-    await app.go(pageRows(app)[0][1][0]);
+    assert.equal(window.scrollY, 320, 'the reload ends where the owner was');
+    for (const [at, y] of [['#/t/needs', 300], ['#/t/', 410]]) {
+      await app.go(at);
+      await app.advance(1000);
+      w.to(y);
+      await app.advance(50); // tapped before the 200 ms the scroll is kept after
+      const sheet = pageRows(app)[0][1][0];
+      await app.go(sheet);
+      assert.equal(window.scrollY, 0, `${at}: a place not seen before opens at its top`);
+      await app.advance(1000);
+      assert.equal(keptY(at), y, `${at}: kept as it was left, not as the sheet's place is`);
+      await app.go(at);
+      assert.equal(window.scrollY, y, `${at}: Back ends where the owner was`);
+      await app.advance(1000);
+      assert.deepEqual([window.scrollY, keptY(at)], [y, y], `${at}: and stays there`);
+    }
+    // a core screen opens at its top, as before
+    await app.go('#/waiting');
+    assert.equal(window.scrollY, 0);
+  } finally {
+    app.restore();
+  }
+});
+
+test('RoundButton: Now is drawn on a project\'s page alone, takes a tap there, and is not on home or Needs you (S-020: "No dead control ships")', async () => {
+  const app = await loadSandbox({ config: CONFIG, repos: repos(), hash: '#/t/' });
+  const now = () => findAll(app.view, (e) => e.tag === 'button' && e.attrs['aria-label'] === 'Now');
+  try {
+    await app.advance(1000);
+    assert.equal(now().length, 0, 'home');
     await app.go('#/t/needs');
-    assert.ok(app.scrolls.filter(([, y]) => y === 320).length > before, 'Back returns to where the owner was');
+    assert.equal(now().length, 0, 'Needs you');
+    await app.go(`#/t/p/${encodeURIComponent(SD)}`);
+    assert.equal(now().length, 1);
+    assert.ok(!('disabled' in now()[0].attrs));
   } finally {
     app.restore();
   }

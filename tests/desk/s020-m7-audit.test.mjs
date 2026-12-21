@@ -16,7 +16,7 @@ const PF = 'acme/portfolio';
 const A = 'acme/Desk';
 const NOW = '2026-12-10T18:00:00Z';
 const MOVED = '2026-12-10T15:00:00Z';
-const NOLIST = 'The portfolio isn’t counted: the desk keeps no list of its events.';
+const NOLIST = 'The desk keeps no list of the portfolio’s events.';
 
 const pfInput = (extra = {}) => ({ now: NOW, project: PF, events: null, levels: [], files: {}, sessions: [], runsActive: null, lists: false,
   lastMoved: Date.parse(MOVED), read: { ok: NOW, failed: null, failing: false }, waiting: [], projects: [], ...extra });
@@ -32,11 +32,13 @@ test('B2: the portfolio\'s page says plainly that the desk keeps no list of its 
   assert.ok(!/Checking/.test(text), text);
   assert.ok(!/tl-list-checking|tl-page-checking|data-k="tl-map"|shim/.test(html), 'no being-read line, no skeleton map');
   assert.ok(html.includes('data-k="tl-page-nolist"') && text.includes(NOLIST), text);
-  assert.equal(text.split('keeps no list of its events').length - 1, 2, 'said on the page once, and once in the phase pill\'s menu');
-  // the phase pill: no "Checking", no being-read class, no "No phases yet" promise; its menu says why
-  assert.equal(pagePlaces(m)['phase pill'], 'No phases');
+  assert.equal(text.split('keeps no list of').length - 1, 1, 'said on the page once');
+  // the phase pill: no "Checking", no being-read class, AC52's "No phases yet", as every project with no plan
+  assert.equal(pagePlaces(m)['phase pill'], 'No phases yet');
+  assert.ok(html.includes('<span class="nm">No phases<span class="yet"> yet</span></span>'), 'shortened to "No phases" only where there is too little room');
   assert.ok(!/tl-pill phase[^"]*reading/.test(html), html);
-  assert.ok(html.includes(`aria-label="No phases: ${NOLIST.slice(0, -1)}"`), 'the pill\'s name says why');
+  assert.ok(html.includes('aria-label="No phases yet: the phases"'), 'the pill\'s name');
+  assert.ok(text.includes('None on record yet. When the AI team files a plan for this project, its phases and gates show here.'), 'and its menu, in v56\'s words');
   // Now: home's read of the portfolio, its last move; At work: what the desk does not read, never "no AI session here"
   assert.ok(text.includes('Last moved 3 h ago. Read just now.'), text);
   assert.ok(!/Nothing newer/.test(text));
@@ -63,6 +65,7 @@ test('B2, DOM: the portfolio\'s page as the desk builds it (lists: false) never 
     const text = page.textContent;
     assert.ok(!/Checking/.test(text), text);
     assert.ok(!dom.document.querySelector('[data-k="tl-map"]'), 'no skeleton map');
+    assert.ok(!dom.document.querySelector('.tl-round'), 'no round Now where there is no list to move');
     assert.ok(dom.document.querySelector('[data-k="tl-page-nolist"]').textContent.includes(NOLIST));
     assert.ok(text.includes('Last moved 3 h ago.'), text);
   } finally {

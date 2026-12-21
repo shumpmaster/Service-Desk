@@ -35,7 +35,7 @@ import { addressOf, place, repoName } from './tl-address.js';
 import { clockWords, agoWords, holdsUpWords, readStateOf, waitRowNode, TZ, HOME_WORDS } from './tl-home.js';
 import { STANDARD_MILESTONES } from './timeline.js';
 import { planMilestones } from './eventnumbers.js';
-import { bellNode, newCountNode, newDotNode, isNew, holdsNew, noListWords } from './tl-bell.js';
+import { bellNode, newCountNode, newDotNode, isNew, holdsNew } from './tl-bell.js';
 import { textOf } from './tl-shell.js';
 import { summaryNode, summaryLine, aboutSheet, aheadNode, milestoneSheet, planOf, cantSinceOf } from './tl-ahead.js';
 import { eventSheet, handoverCard, waitSheet, readerNode, sessionPlaces, sessionNameOf, sessionTagOf, itTookOf, kindWord, refOf, NR as SNR } from './tl-sheets.js';
@@ -67,7 +67,7 @@ export const PAGE_WORDS = {
   checking: 'Checking',
   menuReading: 'Its phases show here once they are read.',
   menuMore: 'Any other phase shows here once the rest is read.',
-  menuNone: 'When a plan is on record, its phases and gates show here.',
+  menuNone: 'None on record yet. When the AI team files a plan for this project, its phases and gates show here.', // v56's own line
   sessionsHead: 'At work now · all sessions',
   waits: 'Waits on you here',
 };
@@ -484,7 +484,7 @@ export function pagePlaces(m) {
   // PhaseSeries (home's); the project's plain name is its pill's (T12: the repository's name until its record exists)
   const ah = aheadNode(m);
   const ph = m.parts.events && m.phase && PHASES.includes(m.phase.current) ? m.phase.current : null;
-  Object.assign(out, { 'phase pill': ph || (m.noList ? PAGE_WORDS.noPhasesShort : m.parts.events ? PAGE_WORDS.noPhases : PAGE_WORDS.checking),
+  Object.assign(out, { 'phase pill': ph || (m.parts.events ? PAGE_WORDS.noPhases : PAGE_WORDS.checking),
     'project summary': summaryShown(m) ? summaryLine(m).long : null, 'project name': m.name, 'phase series': null, 'action plan': null,
     'outlook mark': null }, ah.places, { ahead: textOf(ah.node) });
   const id = m.target || m.pointer;
@@ -702,12 +702,11 @@ function pillsNode(m) {
   const phaseRows = m.tree.filter((r) => r.item === 'phase');
   // S-025 AC6: "Checking <project>…" is said once on the page (its read state above the list); the pill says "Checking",
   // and its menu says what is being read in its own words, never the pill's word again (piece 10, N5: "Checking Checking")
-  const menu = m.noList ? n('p', { class: 'tl-menu-none' }, `${noListWords([{ name: m.name }])}.`)
-    : !m.parts.main || !m.parts.plan ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.menuReading)
+  const menu = !m.parts.main || !m.parts.plan ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.menuReading)
     : phaseRows.length ? [...phaseRows.map((r) => n('button', { type: 'button', class: 'tl-menu-row', role: 'menuitem', 'data-goto': `row-${r.number}` },
       n('span', { class: 'code' }, r.number), n('span', {}, r.title))), reading ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.menuMore) : null]
       : reading ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.menuReading)
-        // the pill already says "No phases yet": the menu says the rest of About's words for it (piece 14)
+        // the pill says "No phases yet", the menu why (v56), whether or not the desk keeps a list of the project's events
         : n('p', { class: 'tl-menu-none' }, ph ? `No work is on record in a phase yet; the plan begins with ${ph}.` : PAGE_WORDS.menuNone);
   const others = m.projects.filter((p) => p.project !== m.project);
   return n('div', { class: 'tl-pills', 'data-k': 'tl-pills' },
@@ -718,11 +717,9 @@ function pillsNode(m) {
         n('span', {}, p.name), p.count ? n('span', { class: 'tl-badge' }, String(p.count)) : null)) : n('p', { class: 'tl-menu-none' }, 'No other project is connected.'))),
     // below 370 points wide the phase pill shows its ring and number alone (v45), or "No phases", never cut
     n('details', { class: `tl-pill phase${ph ? '' : reading ? ' none reading' : ' none'}` },
-      n('summary', { 'aria-label': ph ? `Phase ${phNum}, ${ph}: go to a phase` : reading ? `Checking ${m.name}: the phases`
-        : m.noList ? `${PAGE_WORDS.noPhasesShort}: ${noListWords([{ name: m.name }])}` : `${PAGE_WORDS.noPhases}: the phases` },
+      n('summary', { 'aria-label': ph ? `Phase ${phNum}, ${ph}: go to a phase` : reading ? `Checking ${m.name}: the phases` : `${PAGE_WORDS.noPhases}: the phases` },
         n('i', { class: `ring${ph ? '' : ' hollow'}`, 'aria-hidden': 'true' }, ph ? n('span', { class: 'pn' }, phNum) : null),
         ph ? n('span', { class: 'nm' }, ph) : reading ? n('span', { class: 'nm' }, PAGE_WORDS.checking)
-          : m.noList ? n('span', { class: 'nm' }, PAGE_WORDS.noPhasesShort)
           : n('span', { class: 'nm' }, PAGE_WORDS.noPhasesShort, n('span', { class: 'yet' }, PAGE_WORDS.noPhases.slice(PAGE_WORDS.noPhasesShort.length))),
         icon('down', 'cv')),
       n('div', { class: 'tl-menu', role: 'menu' }, menu)),
@@ -893,8 +890,8 @@ function waitingNode(m) {
 /** The page's read state above the list (ProjectStates): being read, or can't read with what that means. */
 function stateNode(m) {
   if (m.state === 'checking' && m.line) return n('p', { class: 'tl-checking', 'data-k': 'tl-page-checking' }, n('i', { class: 'd', 'aria-hidden': 'true' }), `Checking ${m.name}…`);
-  // ProjectStates' line, for a page that keeps no list: the bell's own words (L-0094), said once, with no being-read dot
-  if (m.noList && m.state !== 'cant' && m.state !== 'error') return n('p', { class: 'tl-pstate', 'data-k': 'tl-page-nolist' }, `${noListWords([{ name: m.name }])}.`);
+  // ProjectStates' line, for a page that keeps no list: said once, with no being-read dot
+  if (m.noList && m.state !== 'cant' && m.state !== 'error') return n('p', { class: 'tl-pstate', 'data-k': 'tl-page-nolist' }, `The desk keeps no list of ${m.name === 'portfolio' ? 'the portfolio' : m.name}’s events.`);
   if (m.state !== 'cant' && m.state !== 'error') return null;
   const shown = m.state === 'error';
   const since = cantSinceOf(m);

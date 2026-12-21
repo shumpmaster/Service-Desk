@@ -4938,8 +4938,11 @@ const nav = {
     const toTop = moved && !this.scrollTo;
     // AC25 (VT3): the targets' sheet opened at "Your weekly figures" scrolls to it once, when it opens there.
     this.scrollWeekly = Boolean(next.weekly && !(prev.weekly && prev.sheet === 'values'));
+    // S-020 (AC10): a timeline place starts at its top before it is drawn, since its drawing puts back where the owner was
+    const tl = next.kind === 'tl';
+    if (toTop && tl) window.scrollTo(0, 0);
     render();
-    if (toTop) window.scrollTo(0, 0);
+    if (toTop && !tl) window.scrollTo(0, 0);
     focusPending();
   },
 };
@@ -5657,14 +5660,24 @@ export function startSandbox(opts = {}) {
       }
     }
   }
-  window.addEventListener('hashchange', () => nav.changed());
-  // S-020 (AC10): where the owner is on a timeline place is kept on this device as they scroll.
+  // S-020 (AC10): where the owner is on a timeline place is kept on this device as they scroll: the place drawn, with the
+  // scroll it had, kept at once when they leave it, never another place's scroll under its address.
   let tlKeep = null;
-  window.addEventListener('scroll', () => {
-    if (!isTimelineAddress(location.hash)) return;
+  let tlAt = null;
+  const keepNow = () => {
     clearTimeout(tlKeep);
-    const at = location.hash;
-    tlKeep = setTimeout(() => timeline.keepPlace(at), 200);
+    if (tlAt) timeline.keepPlace(tlAt.address, tlAt.y);
+    tlAt = null;
+  };
+  window.addEventListener('hashchange', () => {
+    keepNow();
+    nav.changed();
+  });
+  window.addEventListener('scroll', () => {
+    if (!tlShown || location.hash !== tlShown) return;
+    clearTimeout(tlKeep);
+    tlAt = { address: tlShown, y: window.scrollY || 0 };
+    tlKeep = setTimeout(keepNow, 200);
   }, { passive: true });
   // AC74, AC77: a tap reaching this window already open (sw.js hands the sandbox its address): the
   // closed read runs again before the item shows, and a cost tap reads the usage again (AC78). The

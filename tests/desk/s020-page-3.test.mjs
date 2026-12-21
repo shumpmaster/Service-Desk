@@ -51,7 +51,7 @@ test('B3: with the plans or spec headers unread, the pill, its menu and the list
   const m = pageModel(base(events, { unreadParts: { plan: true, records: false, branches: false } }));
   assert.equal(m.state, 'checking');
   const t = textOf(pageNode(m));
-  for (const w of ['No phases', 'When a plan is on record']) assert.ok(!t.includes(w), w);
+  for (const w of ['No phases', 'None on record yet']) assert.ok(!t.includes(w), w);
   const pill = pillsOf(pageNode(m)).children[1];
   assert.match(textOf(pill), /^Checking/, 'the phase pill says Checking');
   // S-025 AC6: "Checking <project>…" shows once on the screen, ProjectStates' line under the pills; the pill says Checking
@@ -77,7 +77,7 @@ test('B3: with record files unread, the phases read so far are listed, and the p
 test('B3: "No phases yet" only when the read shows there is no plan; a plan with no event in a phase names its first phase', () => {
   const none = pageModel(base([ev(1)], { files: {}, unreadParts: { plan: false, records: false, branches: false } }));
   assert.ok(textOf(pageNode(none)).includes('No phases yet'));
-  assert.ok(textOf(pageNode(none)).includes('When a plan is on record, its phases and gates show here.'));
+  assert.ok(textOf(pageNode(none)).includes('None on record yet. When the AI team files a plan for this project, its phases and gates show here.'));
   const planned = pageModel(base([ev(1)], { unreadParts: { plan: false, records: false, branches: false } }));
   assert.deepEqual(planned.phase, { current: 'Design', number: 2 });
   assert.ok(!textOf(pageNode(planned)).includes('No phases'));

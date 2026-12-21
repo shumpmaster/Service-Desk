@@ -366,7 +366,7 @@ export function waitRowNode(e, i, m) {
       n('span', { class: 'q' }, e.title || e.name),
       // the short form's "Your answer brings:" (ShortCard; AC55): the batch 1 record for T23, not recorded until it exists
       n('span', { class: 'yield' }, n('b', {}, HOME_WORDS.yields), ` ${NR}`),
-      n('span', { class: 'why' }, n('b', {}, e.holds), ' · ', waitNode(e, m.now)),
+      n('span', { class: 'why' }, n('b', {}, e.holds), n('span', { class: 'wt' }, n('span', { class: 'sep' }, ' · '), waitNode(e, m.now))),
       e.as_of ? n('span', { class: 'tl-asof' }, `As last read, at ${clockWords(e.as_of, m.now, m.tz)}: the desk can’t ${e.as_of_why === 'show' ? 'show' : 'read'} ${repoName(e.project)} now`) : null,
       can ? n('span', { class: 'tl-irr' }, HOME_WORDS.cantUndo) : null,
       n('span', { class: 'acts' },

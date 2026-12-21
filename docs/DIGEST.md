@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-21: 101 active rulings and 0 kills, from 114 ledger entries.
+As of 2026-12-21: 102 active rulings and 0 kills, from 115 ledger entries.
 
 ## Active rulings
 
@@ -74,6 +74,7 @@ As of 2026-12-21: 101 active rulings and 0 kills, from 114 ledger entries.
 | L-0112 | Keep the date. The Builder restores round 8's keeping of held histories across a move of several commits and keeps round 9's other fixes (PAGE_STORE_VERSION … | 2026-12-21 | never |
 | L-0114 | Land the main-line fix at round 15 (819b9cf0) once its reviews pass. A kept device's possible wrong freeze date after a frozen spec changes, where … | 2026-12-21 | never |
 | L-0115 | L-0114's answer stands, and its known limit covers a fresh device as well as a kept one. The main-line fix joins item/P-005 at 819b9cf0. Re-reading … | 2026-12-21 | never |
+| L-0117 | The next session starts on the model the owner chooses and every helper runs on it: no agent file in .claude/agents names a model, none … | 2026-12-21 | never |
 
 ### project
 | ID | Decision | Since | Expires |

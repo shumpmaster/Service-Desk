@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-21: 102 active rulings and 0 kills, from 115 ledger entries.
+As of 2026-12-21: 103 active rulings and 0 kills, from 116 ledger entries.
 
 ## Active rulings
 
@@ -124,6 +124,7 @@ As of 2026-12-21: 102 active rulings and 0 kills, from 115 ledger entries.
 | L-0073 | Re-scope: the weekly count that measures V8 (AC41's count, and what reads its totals) leaves S-019 for a spec of its own, designed around one … | 2026-12-05 | never |
 | L-0077 | Adopted from the model at its main (0dcfbad). The model's change to tools/v3_checks.py in #70 is applied onto governance/checks/v3_checks.py with no conflict; the desk's own … | 2026-12-05 | never |
 | L-0079 | S-019 is frozen at draft 9 (frozen_at: 2026-12-05; the Definer's 5631ec2f, on draft 9's 502a278d with the plan review merged in before it), changing no … | 2026-12-05 | never |
+| L-0084 | Adopted from the model at its main (811d01f). governance/checks/orchestrator.py and governance/checks/session_runner.py are now byte-identical to the model's tools/ copies: the desk's orchestrator.py matched the model's … | 2026-12-07 | never |
 
 ## Kills
 None.

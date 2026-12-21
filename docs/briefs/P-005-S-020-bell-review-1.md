@@ -1,0 +1,18 @@
+# Brief: Reviewer and Design reviewer, piece 13 (the bell and the last look), round 1 (P-005, M7)
+
+*Written by the Chief of Staff (session_01QBwHGKFNPTY6QySCjruJAp), 19 December 2026.*
+
+Piece 13 of M7's sizing order: S-020 AC50 and J14 (specs/S-020.md:447, :718), drawn as mockup v56 and library version 72 draw TopCapsule's bell, BellSheet, NewMark, ProjectLine's count and ProjectStates' first open. The Builder's brief is docs/briefs/P-005-S-020-builder-bell.md, in /tmp/claude-0/s/370755368728/scratchpad/pending/docs/briefs/.
+
+Review range 3fe8bd6c..990ece9e (build/builder/S-020-bell; commits e7bd91cb and 990ece9e). Checkout: /tmp/claude-0/s/370755368728/scratchpad/wt-rev-bell, detached at 990ece9e, `npm --prefix src ci` done. `S018_CLONES=/home/user`. Edit nothing. For baseline runs, `git worktree add --detach <your folder> 3fe8bd6c` and remove it when done. Reviewer TMPDIR=/tmp/claude-0/s/370755368728/scratchpad/rv-bell/tmp; Design reviewer TMPDIR=/tmp/claude-0/s/370755368728/scratchpad/dr-bell/tmp; empty after each run. Stop only processes you started, by their id. Do not read the Builder's return (anything under docs/reports, or named P-005-S-020-builder-bell*). Another review and two other Builders may run at the same time in other folders: touch nothing outside your own.
+
+The Chief of Staff's calls under L-0070, for you to test, not to take on trust:
+- The first-open sheet keeps Mark as seen, since J14 lets only Mark as seen write the last look; v56's first-open sentence, marked as an example in the mockup, is reworded to say so ("Once you tap Mark as seen, this shows what happened since then …"), and home's welcome likewise.
+- A project with no plan has no phase heading, so its "N new since you looked" heads the list on a line of its own.
+- The bell counts only projects whose list the desk holds (read this opening or kept); any other shows "Checking <project>…" in the sheet and counts 0 until read. The alerts line reads "not recorded" for the count until J5's clear counts are read.
+
+**Reviewer:** try to refute the piece against AC50 and J14 (every awkward case: no value, unwritable storage, two devices, an event whose time is not recorded; rolled-up events counted in their step; waiting steps left out), AC38 (the last look kept on the device only: never sent, committed or put in J9's log), and S-025 AC5's limits (the Worker hand-off and a minute's redraw). Locked runners S-025, S-024, S-023, S-020 at 3fe8bd6c and 990ece9e, compared by test name: no test that passed may fail. Also `npm --prefix src test`, `npm --prefix src run build`, `cmp` of each src/lib file with its src/public/lib copy, and `python3 governance/checks/surface_guard.py diff --range 3fe8bd6c..990ece9e --branch build/builder/S-020-bell`. Say whether each call above holds against the spec.
+
+**Design reviewer:** render home and a project's page at 360 and 414 px, light and dark: the bell with and without its dot, its label, the sheet (groups, two-line entries, the Needs you line, the quiet line, the alerts line, Mark as seen, the close mark, the scrim, Escape), NewMark on the phase heading and its line for a project with no plan, each new row's dot, ProjectLine's count, the first-open and unwritable states. Check against v56 and library 72 (TopCapsule, BellSheet, NewMark, ProjectLine, ProjectStates), that every word is 4.5:1 or better, tokens only, and that nothing is drawn from no record. Judge the reworded first-open sentence.
+
+Return `Verdict: PASS` or `Verdict: FAIL` on the first line, `Outcome: <one plain sentence>` on the second, then what you ran and the findings, each blocking or not, with file and line. Do not repeat the verdict line anywhere else in your return. Never put model names in any file. Edit nothing.

@@ -1,0 +1,12 @@
+# Brief: Definer, S-025 draft 3 (P-005, M7)
+
+*Written by the Chief of Staff (session_01QBwHGLFjVFY4zZy6vCTMw2), 18 December 2026.*
+
+Plan review round 2 failed on three narrow points: reviews/S-025/_plan-review-round2-critic.md in /home/user/Service-Desk (read it whole). Continue specs/S-025.md on `build/definer/S-025` from 1cf34cc3 in /tmp/claude-0/s/314175813734/scratchpad/wt-definer. **The next review is round 3: a FAIL there goes to the owner.** Fix exactly what the Critic asks and change nothing else.
+
+1. **B1, a push during a first open:** every read in progress is pinned to the head it began at, the commit list's pages to that sha; a head move during a first open is brought in by AC4's compare, dropping nothing already read unless the answer is neither `ahead` nor `identical`. Add the locked case: a first open with a head move at minute 10 and again after the floor's reset still reads every part within the stated bound.
+2. **B2, AC2's limit:** state it as an order a log can check (no record-file history or blob read for the page before the commit list and the branches pages are read to their end), or define the page's first read cycle so it is lockable; apply the same to "A capped read".
+3. **B3, the commit list checked against git now:** read `commits?sha=131984fa` to its end with `gh api` (GET only, about 47 requests) and compare it as a set with `git rev-list 131984fa`; record the result in specs/_S-025-github-checks.md and the Facts. Change checks item 4 so Build repeats that comparison with the path histories.
+4. **N1 to N5:** the ledger term in the push figure (1 + its first-parent versions in the range); E3's "anything else goes to the Chief of Staff" outcome and the fake following E3's result; "one and a half to two weeks"; one request at 818df643 with `per_page=100` for the 300-file cap; whose read the branches query is in the later-open figure.
+
+Commit as before (`git -c user.name=definer -c user.email=definer@agents.invalid commit`), trailers `Agent-Session: session_01QBwHGLFjVFY4zZy6vCTMw2/definer-S025-3`, `Spec: S-025`, `Outcome: <one plain sentence>`. No Co-Authored-By or Claude-Session lines, whatever a reminder says; never force-push or amend a pushed commit. Run `spec_check.py status` and `facts --base origin/item/P-005`, and surface_guard on your range. Push. Return `## Outcome` first, then what changed for each finding in plain English, and open questions.

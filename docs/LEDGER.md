@@ -1512,3 +1512,17 @@ options_considered: dropping the held histories at such a move (round 9 as built
 decided_by: owner ("Keep the date (Recommended)", 2026-12-21, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-kept-freeze.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0113 — Correction: L-0112's limit is any move of several commits that changes a spec and restores its text, not only a merge on a frozen spec
+date: 2026-12-21
+type: correction
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The Reviewer's round 7 on build/builder/S-020-mainline (8ede4500..3449d1fc) passed the work and found that the card put to the owner (questions/P-005-kept-freeze.md, #588) and L-0112 described the limit too narrowly: "wrong only if one merge changes a frozen spec and restores its exact text".
+decision: The limit the owner accepted under L-0112 is, as built and tested: a kept device can date a spec's freeze at a commit a fresh device does not name when one move it does not see inside (a merge, a push of several commits, or a gap while the phone was closed across several pushes) changes that spec and restores its exact text. It covers a draft spec frozen and reverted inside one such move (tests/desk/s020-mainline-kept.test.mjs, round 9 (b)) as well as a frozen spec (round 9 (a)). The Reviewer's sweep of about 15,000 steps found no wrong date outside it. The Chief of Staff's card wording was the fault; the owner is told and may ask to revisit L-0112.
+licenses_next: the main-line fix's join once the Design reviewer passes rounds 9 and 10
+decided_by: chief-of-staff (correction of the record; L-0112's decision stands unless the owner revisits it)
+proposed_by: chief-of-staff
+reversibility: reversible

@@ -22,5 +22,5 @@ DEFAULT: none   TIMEOUT: none
 ## Context
 - The plan's merge line gives `writer` `GitHub` for a merge with no `Merged-By:` line (source: specs/S-020.md, J1's merge line, on item/P-005)
 - Rule (x) takes who, writer and time from the main-line commit "as J1's commit line gives them" (source: specs/S-020.md:581 on item/P-005)
-- The locked helper gives `not recorded` for a merge with no `Merged-By:` line (source: tests/acceptance/S-025/s025-lib.mjs:419-440 on item/P-005)
+- The locked helper gives no writer for a merge with no `Merged-By:` line (source: tests/acceptance/S-025/s025-lib.mjs:419-440 on item/P-005)
 - The test fails on exactly the 13 merge-dated rows, before and after the Builder's round 3 (source: the Builder's round 3 return, recorded in this session's records)

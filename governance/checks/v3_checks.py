@@ -31,7 +31,9 @@ specs/*.md file as spec_check reads it; "frozen" is its status word.
             with its continuation lines) carries `[trace: V<k> → AC<n>]`: V<k>
             is a value target of docs/PROJECT.md section 6 (a line there
             starting `V<k>:`; model S-035 AC7: of the section 6 of the spec's
-            own plan) and AC<n> is the criterion's own number. A frozen
+            own plan) and AC<n> is the criterion's own number. A criterion's
+            id may carry lower-case letters after its number (`- **AC3a**`
+            carries `[trace: V<k> → AC3a]`; model S-045 AC1). A frozen
             or superseded spec with no "Acceptance criteria" section fails.
   joins     (AC7, D-046) every join of a frozen spec (a line in its "Join
             sheets" section starting `- **J<n> —`) has a file under tests/
@@ -62,6 +64,8 @@ specs/*.md file as spec_check reads it; "frozen" is its status word.
             skipped. Areas touched: comma-separated globs, one or more lines,
             optionally as list items or in backticks; an item holding a space
             is prose and ignored; `!` excludes and later items win.
+            An Areas touched item written as a pattern followed by a
+            bracketed note is read as the pattern (model S-045 AC2).
   freeze    (AC6, D-043) every spec frozen at HEAD but not at REF: each commit
             in REF..HEAD that freezes it (frozen there, in none of its parents)
             holds reviews/<spec id>/plan.md whose verdict, read as review_check
@@ -235,7 +239,9 @@ _SECTION_END_RE = re.compile(r"^#{1,2} ")
 _NUMBERED_RE = re.compile(r"^## +(\d+)\.")
 _TARGET_RE = re.compile(r"^(V\d+):")
 _CRITERION_RE = re.compile(r"^- (?:\*\*)?AC(\d+)(?!\d)")
-_TRACE_RE = re.compile(r"\[trace:\s*(V\d+)\s*→\s*AC(\d+)\s*\]")
+# model S-045 AC1: the trace check reads a criterion's id whole, lower-case letters after its number included.
+_TRACED_CRITERION_RE = re.compile(r"^- (?:\*\*)?AC(\d+[a-z]*)(?!\d)")
+_TRACE_RE = re.compile(r"\[trace:\s*(V\d+)\s*→\s*AC(\d+[a-z]*)\s*\]")
 _ITEM_RE = re.compile(r"^[-*+] ")
 _JOIN_RE = re.compile(r"^- \*\*J(\d+) —")
 _CRITERIA_HEADING_RE = re.compile(r"^## +acceptance criteria\b", re.I)
@@ -312,12 +318,15 @@ def value_targets(text):
 
 
 def criteria(text):
-    """[(line number, n, [(V<k>, m)])] for each criterion of the Acceptance criteria section."""
+    """[(line number, n, [(V<k>, m)])] for each criterion of the Acceptance criteria section.
+
+    n and m are a criterion's id after `AC`: its number and any lower-case letters written directly
+    after it (`3a`), model S-045 AC1; `criterion_blocks` and `criteria_strays` read the number alone."""
     body = section(text, _CRITERIA_HEADING_RE) or []
     out = []
     current = None
     for lineno, line in body:
-        m = _CRITERION_RE.match(line)
+        m = _TRACED_CRITERION_RE.match(line)
         if m:
             current = [lineno, m.group(1), [line]]
             out.append(current)
@@ -339,14 +348,79 @@ def joins(text):
     return out
 
 
+_NOTE_PATTERN_RE = re.compile(r"\s*[^\s,]+")
+_NOTE_OPEN = {"(": ")", "[": "]"}
+
+
+def _matching_close(line, start):
+    """The index of the bracket closing the one at `start` on this line, brackets nested inside matched
+    in pairs; None when it is not closed on the line (or a closing bracket of the other kind comes first)."""
+    stack = []
+    for i in range(start, len(line)):
+        ch = line[i]
+        if ch in _NOTE_OPEN:
+            stack.append(_NOTE_OPEN[ch])
+        elif ch in (")", "]"):
+            if ch != stack.pop():
+                return None
+            if not stack:
+                return i
+    return None
+
+
+def strip_area_notes(line):
+    """The line with each bracketed note after a pattern taken out (model S-045 AC2).
+
+    Wherever an item begins (the line's start, after a list marker already removed, or after a comma)
+    with one pattern (no whitespace in it; backticks allowed), then whitespace, then `(` or `[` whose
+    matching closing bracket is on the same line and is followed by nothing but an optional full stop
+    and then a comma or the line's end, the whitespace, the bracket with everything inside it, and that
+    full stop are taken out. Every other part of the line is kept as it is."""
+    out, i, n, at_item = [], 0, len(line), True
+    while i < n:
+        if at_item:
+            at_item = False
+            m = _NOTE_PATTERN_RE.match(line, i)
+            if m:
+                j = k = m.end()
+                while k < n and line[k].isspace():
+                    k += 1
+                if k > j and k < n and line[k] in _NOTE_OPEN:
+                    close = _matching_close(line, k)
+                    if close is not None:
+                        end = close + 1
+                        if end < n and line[end] == ".":
+                            end += 1
+                        if end == n or line[end] == ",":
+                            out.append(line[i:j])
+                            i = end
+                            continue
+                out.append(line[i:j])
+                i = j
+                continue
+        ch = line[i]
+        out.append(ch)
+        i += 1
+        if ch == ",":
+            at_item = True
+    return "".join(out)
+
+
 def areas_touched(text):
-    """The glob list of a spec's Areas touched section ([] when it has none)."""
+    """The glob list of a spec's Areas touched section ([] when it has none).
+
+    Each line is split at commas, backticks are stripped and a piece holding whitespace is prose and
+    dropped. Before that split, an item written as one pattern followed by a bracketed note, such as
+    `src/lib/** (src/lib/api.js named among them)`, is read as the pattern (model S-045 AC2,
+    `strip_area_notes`): the note neither narrows the pattern nor adds an area, so a file it names
+    outside the pattern is not an area, and words such as "only" in it are the reviewers' to hold."""
     body = section(text, _AREAS_HEADING_RE) or []
     globs = []
     for _, line in body:
         line = line.strip()
         if _ITEM_RE.match(line):
             line = line[2:]
+        line = strip_area_notes(line)
         for item in line.split(","):
             item = item.strip().strip("`").strip()
             if item and not any(ch.isspace() for ch in item):

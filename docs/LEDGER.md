@@ -1352,3 +1352,18 @@ options_considered: leaving the records; warning the two faulty checks; successo
 decided_by: owner ("Widen and exempt (Recommended)", "Fix in the operating model (Recommended)", "Warn for this range (Recommended)", "Merge at M7 (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-route-to-main.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0102 — S-025's adding-commit check follows S-020's merge rule for the four record kinds
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The main-line dating fix on build/builder/S-020-mainline (7d38cc38) makes the four record kinds of S-020's table rule (x) (card-map rows :116 a spec is drafted, :120 a spec is frozen, :148 a fact is filed in the library, :151 an experiment is registered) appear on pages, dated by the merge that placed each record on main, where before they never appeared; one locked S-025 test (s025-reads.test.mjs:63) fails on them, because its helper (tests/acceptance/S-025/s025-lib.mjs:443-485) holds every record event to the file's first commit. Filed as questions/P-005-s025-adding-commit.md (#580).
+decision: The Check author adds the four kinds of S-020's table rule (x) to the helper's exceptions, so they are held to S-020's main-line rule while every other record event still holds to its first commit (S-025 AC1); a Critic checks the correction; the Reviewer and the Design reviewer then judge build/builder/S-020-mainline before it joins item/P-005.
+licenses_next: build/check-author/S-025-mainline; the reviewers' round on build/builder/S-020-mainline
+options_considered: keeping the test as it is, with the fix set aside and the four kinds missing from every page
+decided_by: owner ("Follow the plan's rule (Recommended)", 2026-12-21, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-s025-adding-commit.md)
+proposed_by: chief-of-staff
+reversibility: reversible

@@ -1439,3 +1439,17 @@ options_considered: folding the merge under the event, with the filters changed 
 decided_by: owner ("Keep merge its own row (Recommended)", 2026-12-21, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-merge-rolls.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0108 — Correction to L-0105 and L-0106: S-021's joins are M11's, and S-020's two joins numbered J7
+date: 2026-12-21
+type: correction
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The Builder's join-test markers (build/builder/S-020-join-markers, 5b75de95) mark the 13 joins built at M7 and leave 8 warnings. Two of them L-0105 and L-0106 do not name: S-021 J1 to J3, whose plan is M11's (its header, `milestones: M11`) and which nothing at M7 builds. And S-020 numbers two joins J7 (specs/S-020.md:710, M8's action-button join, and :711, M7's outside check); v3_checks joins matches a marker by its id alone, so the marker on the built outside check also clears M8's J7.
+decision: S-021 J1 to J3 are among the later milestones' joins L-0105 and L-0106 name, under the owner's "Merge at M7 (Recommended)" (some joins belong to later milestones). M8's J7 (specs/S-020.md:710) stays unbuilt though the joins check will not warn for it; it is tracked by its line in the handoffs until M8 builds and marks it. The duplicate number is a fault in a frozen plan, left as frozen; S-020's successor plan or M8's plan numbers its joins apart. On the merge branch the joins check warns for exactly S-020 J8, J9, J10, J12, S-021 J1, J2, J3 and S-026 J1.
+licenses_next: the merge branch with main's ledger first; M8's plan numbering its joins apart
+decided_by: owner ("Merge at M7 (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-route-to-main.md)
+proposed_by: chief-of-staff
+reversibility: reversible

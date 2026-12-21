@@ -1,0 +1,16 @@
+# Brief: Reviewer, the merge branch for item/P-005 into main (P-005, M7)
+
+*Written by the Chief of Staff (session_01QBwHGHzHFPtpDwprjqJr9A), 21 December 2026.*
+
+Work read-only. The branch `orch/P-005-merge-main` (worktree /tmp/claude-0/s/833008158648/scratchpad/merge; do not change it) is item/P-005 at 2a781c97 with origin/main (bc1c9795) merged in by the Chief of Staff as orchestrator (3bd094b0), then one ledger entry, L-0118 (26cfb15a). The owner ruled that the merge branch is prepared with main's ledger first (decisions/questions/P-005-route-to-main.md, "How it is carried out"). The ledger was composed so: main's docs/LEDGER.md kept byte for byte as the file's start (70 entries, L-0001 to L-0084 in main's order), then the 46 entries item/P-005 holds and main lacks, in item/P-005's order, unchanged. The three conflicts were docs/LEDGER.md, docs/DIGEST.md and digest/project.md; the digest was rebuilt with governance/checks/digest.py build. Everything else merged without conflict. main brings no change under src/ or tests/.
+
+A trial merge of the branch into main with main as first parent (as the owner's merge will be) passes `bash governance/checks/check_all.sh . origin/main` except v3_checks trace (two lettered criteria the check misreads; the fix is Personal-Org-Operating-Model's 3.10.2, PR #72, not yet merged). Before L-0118, v3_checks scope also failed on 7c3ecee5 (src/lib/store.js). On the branch's own tip, record_checks merges also fails on 235 orchestrator commits: it reads the first-parent line, which on this branch is item/P-005's, not main's. Our logs: /tmp/claude-0/s/833008158648/scratchpad/checkall.log (branch tip, before L-0118) and /tmp/claude-0/s/833008158648/scratchpad/checkall-trial.log (trial merge, before L-0118).
+
+**Judge:**
+1. Is main's ledger exactly the start of the branch's ledger, is every entry of both sides present once with its text unchanged, and are the IDs unique? Check it yourself, not from this brief.
+2. Did the merge take anything from main or item/P-005 wrongly at the three conflicts, or anywhere else (compare the tree with each parent; list any path whose content matches neither side)?
+3. Does L-0118 do exactly what L-0101 (1) and the owner's answer license, and no more? Is it right that it needs no new card?
+4. Make your own detached worktree from origin/main under /tmp/claude-0/s/833008158648/scratchpad/rv-merge, merge orch/P-005-merge-main into it with --no-ff (any identity: it is never pushed), run `bash governance/checks/check_all.sh . origin/main` and `npm --prefix src ci && npm --prefix src test` there, and say which failures remain and whether each is the known trace fault. Remove the worktree after.
+5. Is anything else needed before the owner's merge into main (the warn lines L-0105 set, which the handoff says are removed after the merge; the exempt line; the joins warn)?
+
+**Return.** First line `Verdict: PASS` or `Verdict: FAIL`. Second line `Outcome: <one plain sentence>`. Then what you ran and your findings, each marked blocking or not, with file and line. Do not repeat the verdict line anywhere else. Edit nothing; stop only processes you start. Never put model names in any file. Do not end your turn waiting for runs.

@@ -2209,10 +2209,11 @@ export const PAGE_LEDGER = 'docs/LEDGER.md';
 // keys are). v1 was kept under the project's bare name; v2 (S-020:510 and :120, L-0102) keeps a spec's history on main
 // (`changes`), its first page while its last is read (`histFirst`) and the specs changed since it was read (`grown`).
 // v3 keeps the same form, but a v2 store, written only by this item's earlier builds, may hold a history folded past
-// commits it never saw, so it is deleted and never restored.
-export const PAGE_STORE_VERSION = 3;
+// commits it never saw, so it is deleted and never restored. v4 keeps the same form again, but a v3 store, written only
+// by this item's earlier builds, may hold a removed record file's history, so it is deleted and never restored.
+export const PAGE_STORE_VERSION = 4;
 export const pageStoreName = (project) => `${project}#page-v${PAGE_STORE_VERSION}`;
-export const oldPageStoreNames = (project) => [String(project), `${project}#page-v2`];
+export const oldPageStoreNames = (project) => [String(project), `${project}#page-v2`, `${project}#page-v3`];
 // AC3: a record file's history read answered with an error this many times (in as many read cycles) ends it for this
 // opening: its events are drawn "time not recorded". A blob read the same.
 export const STRIKES = 3;
@@ -2301,9 +2302,11 @@ export function createPageReader({ classOf, now }) {
       // a history read that failed is read again at a later open (AC3): only adding commits read are kept
       for (const [p, a] of Object.entries(k.adding || {})) if (a && isSha(a.sha)) s.adding.set(p, { sha: a.sha });
       for (const [p, n] of Object.entries(k.histLast || {})) if (Number.isInteger(n)) s.histLast.set(p, n);
-      for (const [p, cs] of Object.entries(k.changes || {})) if (Array.isArray(cs) && cs.every(isSha)) s.changes.set(p, cs);
-      for (const [p, cs] of Object.entries(k.histFirst || {})) if (Array.isArray(cs) && cs.every(isSha)) s.histFirst.set(p, cs);
-      for (const [p, b] of Object.entries(k.grown || {})) if (isSha(b) && s.changes.has(p)) s.grown.set(p, b);
+      // a held history is kept only for a path in the kept files: one left over for a file no longer there is dropped,
+      // with its `grown` mark, steps and push record (which follow it below)
+      for (const [p, cs] of Object.entries(k.changes || {})) if (s.files.has(p) && Array.isArray(cs) && cs.every(isSha)) s.changes.set(p, cs);
+      for (const [p, cs] of Object.entries(k.histFirst || {})) if (s.files.has(p) && Array.isArray(cs) && cs.every(isSha)) s.histFirst.set(p, cs);
+      for (const [p, b] of Object.entries(k.grown || {})) if (s.files.has(p) && isSha(b) && s.changes.has(p)) s.grown.set(p, b);
       // a store kept without the steps for a spec (an earlier build of this item, or a malformed value): the whole range
       // since `grown` counts as changed
       const kd = k.dirty && typeof k.dirty === 'object' ? k.dirty : null;
@@ -2316,7 +2319,7 @@ export function createPageReader({ classOf, now }) {
       // a record kept without `at` (by an earlier build) is sound only where its own commit is the tree kept: a later tree
       // may have changed the spec and restored its text, unseen, so elsewhere it is dropped
       for (const [p, x] of Object.entries(k.pushed || {})) {
-        if (!x || !isSha(x.sha) || !isSha(x.was) || !s.grown.has(p)) continue;
+        if (!x || !isSha(x.sha) || !isSha(x.was) || !s.files.has(p) || !s.grown.has(p)) continue;
         if (isSha(x.at)) s.pushed.set(p, { sha: x.sha, was: x.was, at: x.at });
         else if (x.sha === s.filesAt) s.pushed.set(p, { sha: x.sha, was: x.was, at: x.sha });
       }

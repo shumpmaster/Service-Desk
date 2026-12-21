@@ -168,29 +168,32 @@ async function open(store, minutes) {
 }
 
 test('finding 1 (S-025 AC4): a kept read of an older form is not restored, its store name is deleted, and the frozen events appear on the next read', async () => {
-  assert.equal(PAGE_STORE_VERSION, 3);
-  assert.equal(pageStoreName(SD.name), `${SD.name}#page-v3`);
+  assert.equal(PAGE_STORE_VERSION, 4);
+  assert.equal(pageStoreName(SD.name), `${SD.name}#page-v4`);
   const now = await open({}, 4);
   assert.ok(now.done);
   assert.deepEqual(now.frozen, [`${DPATH}@${H}`]);
-  const v3 = now.store[pageStoreName(SD.name)];
-  assert.equal(v3.v, 3, 'kept under the new form\'s store name');
+  const v4 = now.store[pageStoreName(SD.name)];
+  assert.equal(v4.v, 4, 'kept under the new form\'s store name');
   // the read as the oldest form kept it: no spec histories, v1, under the project's bare name
-  const { changes, histFirst, grown, ...rest } = JSON.parse(JSON.stringify(v3));
+  const { changes, histFirst, grown, ...rest } = JSON.parse(JSON.stringify(v4));
   const v1 = { ...rest, v: 1 };
   const later = await open({ [SD.name]: v1 }, 4);
   assert.equal(later.restored, false, 'the older form is not restored');
   assert.ok(!(SD.name in later.store), 'its store name is deleted');
-  assert.equal(later.store[pageStoreName(SD.name)].v, 3);
+  assert.equal(later.store[pageStoreName(SD.name)].v, 4);
   assert.ok(later.done);
   assert.deepEqual(later.frozen, [`${DPATH}@${H}`], 'the frozen event, read afresh');
-  // round 9: a v2 read, kept by this item's earlier builds under `#page-v2`, is not restored and its name is deleted
-  const v2name = `${SD.name}#page-v2`;
-  const fromV2 = await open({ [v2name]: { ...JSON.parse(JSON.stringify(v3)), v: 2 } }, 4);
-  assert.equal(fromV2.restored, false, 'a v2 read is not restored');
-  assert.ok(!(v2name in fromV2.store), 'its store name is deleted');
-  assert.equal(fromV2.store[pageStoreName(SD.name)].v, 3);
-  assert.deepEqual(fromV2.frozen, [`${DPATH}@${H}`], 'the frozen event, read afresh');
+  // rounds 9 and 14: a v2 or v3 read, kept by this item's earlier builds under `#page-v2` or `#page-v3`, is not restored
+  // and its name is deleted
+  for (const v of [2, 3]) {
+    const name = `${SD.name}#page-v${v}`;
+    const from = await open({ [name]: { ...JSON.parse(JSON.stringify(v4)), v } }, 4);
+    assert.equal(from.restored, false, `a v${v} read is not restored`);
+    assert.ok(!(name in from.store), 'its store name is deleted');
+    assert.equal(from.store[pageStoreName(SD.name)].v, 4);
+    assert.deepEqual(from.frozen, [`${DPATH}@${H}`], 'the frozen event, read afresh');
+  }
 });
 
 // ---------- round 4: the freezing push on a kept device (the Reviewer's round 2, finding 4's remaining case) ----------
@@ -729,4 +732,30 @@ test('round 13: a store whose steps lack the spec, or hold a malformed value for
     assert.deepEqual(r.state.dirty.get(PATH), [[base, Qd]], JSON.stringify(dirty));
     assert.deepEqual(frozenOf(r.form(REPO)), [], 'Q, on frozen_at\'s day, may have changed it: no event rather than a guess');
   }
+});
+
+// ---------- round 14: a kept read's held history for a file no longer in its files (the Reviewer's round 10, finding 1) ----------
+test('round 14: at restore, held-history entries for a path not in the kept files are dropped, so a re-added spec gives no pre-removal date', () => {
+  const { X1d, X2d, Md, cX1, cX2, cY, cM, draftAt } = V;
+  const Rd = 'e1'.repeat(20);
+  const Ad = 'e2'.repeat(20);
+  const cR = C(Rd, '2026-12-20T11:00:00Z', [Md]);
+  const cA = C(Ad, '2026-12-20T12:00:00Z', [Rd]);
+  const frozen = SPEC('2026-12-20');
+  const kM = pushTo(keptFrom(pushTo(keptFrom(draftAt()), X2d, [cX2], S2, frozen, 3)), Md, [cM, cY], S2, frozen, 5);
+  const atM = JSON.parse(JSON.stringify(kM.keep()));
+  const kR = moveTo(keptFrom(kM), Rd, [cR], {}, 7);
+  const atR = JSON.parse(JSON.stringify(kR.keep()));
+  assert.ok(!(PATH in atR.files));
+  // the store as bc401d22 kept it at R: the spec gone from `files`, its held history, mark, steps and record left over
+  const orphan = { ...atR, changes: atM.changes, grown: atM.grown, dirty: atM.dirty, histFirst: { [PATH]: [X2d] },
+    pushed: { [PATH]: { sha: X2d, was: S1, at: Rd } } };
+  const r = restoredFrom(orphan);
+  for (const k of ['changes', 'histFirst', 'grown', 'dirty', 'pushed']) assert.equal(r.state[k].has(PATH), false, `${k} for the removed path is dropped`);
+  const kA = moveTo(r, Ad, [cA], { [PATH]: S2 }, 9, X1d);
+  assert.deepEqual(frozenOf(kA.form(REPO)), [], 'added back: no event rather than the pre-removal date X2');
+  // a path in the kept files keeps its held history
+  const kept = restoredFrom(atM);
+  assert.deepEqual(kept.state.changes.get(PATH), atM.changes[PATH]);
+  assert.deepEqual(frozenOf(kept.form(REPO)), [`${PATH}@${X2d}`]);
 });

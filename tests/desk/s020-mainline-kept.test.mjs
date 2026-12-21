@@ -435,3 +435,39 @@ test('round 7: a multi-commit push leaving the spec alone between the recorded p
   assert.equal(km.state.pushed.size, 0);
   assert.deepEqual(frozenOf(pushTo(keptFrom(km), Z, [cZm], S4, zText, 7).form(REPO)), []);
 });
+
+// ---------- round 8: a record kept without `at` by an earlier build (the Reviewer's round 5, finding 1) ----------
+const restoredFrom = (k) => { const r = reader(); assert.ok(r.restore(k)); return r; };
+
+test('round 8: a store kept by an earlier build holding a push record without `at`, behind a hidden change-and-restore, gives no event, never P1', () => {
+  const { cP1, cR1, cR2 } = hidden('15', '15');
+  const p1Text = SPEC('2026-11-15');
+  assert.deepEqual(freshAt(R2, [cR2, cR1, cP1, cH, cB], [R2, R1, P1, H], p1Text, S2), [`${PATH}@${R2}`], 'a fresh device dates it at R2');
+  const k1 = pushTo(keptFrom(drafted()), P1, [cP1], S2, p1Text, 3);
+  const atP1 = JSON.parse(JSON.stringify(k1.keep()));
+  const k2 = pushTo(keptFrom(k1), R2, [cR1, cR2], S2, p1Text, 5);
+  const atR2 = JSON.parse(JSON.stringify(k2.keep()));
+  assert.equal(atR2.filesAt, R2);
+  assert.deepEqual(atR2.pushed, {});
+  // the store as f67bfe74 kept it at R2: the record from P1, without `at`, kept across the two-commit push
+  const { at, ...old } = atP1.pushed[PATH];
+  assert.equal(at, P1);
+  const stale = restoredFrom({ ...atR2, pushed: { [PATH]: old } });
+  assert.equal(stale.state.pushed.size, 0, 'the record without `at` is dropped: its commit is not the tree kept');
+  assert.deepEqual(frozenOf(stale.form(REPO)), [], 'no event rather than a guess, never P1');
+  // a record with a stale `at`, however it came to be held, dates nothing either
+  const staleAt = restoredFrom({ ...atR2, pushed: { [PATH]: { ...old, at: P1 } } });
+  assert.deepEqual(frozenOf(staleAt.form(REPO)), [], 'form() reads a recorded push only where its `at` is the tree last taken');
+});
+
+test('round 8: a push record without `at` kept at its own commit is restored and dates the freeze as a fresh device does', () => {
+  const { cP1 } = hidden('15', '15');
+  const p1Text = SPEC('2026-11-15');
+  const want = freshAt(P1, [cP1, cH, cB], [P1, H], p1Text, S2);
+  assert.deepEqual(want, [`${PATH}@${P1}`]);
+  const atP1 = JSON.parse(JSON.stringify(pushTo(keptFrom(drafted()), P1, [cP1], S2, p1Text, 3).keep()));
+  const { at, ...old } = atP1.pushed[PATH];
+  const r = restoredFrom({ ...atP1, pushed: { [PATH]: old } });
+  assert.deepEqual(r.state.pushed.get(PATH), { ...old, at: P1 });
+  assert.deepEqual(frozenOf(r.form(REPO)), want);
+});

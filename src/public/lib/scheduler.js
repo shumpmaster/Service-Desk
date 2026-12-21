@@ -2253,10 +2253,11 @@ export function createPageReader({ classOf, now }) {
     grown: new Map(),
     // path -> { sha, was, at }, for a `grown` spec whose push was one commit on main's first-parent line (`sha`, read as
     // ahead): that commit is the spec's last main-line change, `was` its blob before it, `at` the last tree taken up to
-    // which no commit after `sha` touched the spec (`sha` itself, moved on by single-parent commits that leave it alone). Where `was` does not read `status:
-    // frozen` on line 3 and the new text does, `sha` is the freeze commit (S-020 :120) and the history held plus it is
-    // the history at the head, read with no history read (S-025 AC4; pushedChanges). At the spec's next change a
-    // single-parent push folds into the history whether or not it froze it (singleParentChanges)
+    // which no commit after `sha` touched the spec (`sha` itself, moved on by single-parent commits that leave it
+    // alone). Where `was` does not read `status: frozen` on line 3 and the new text does, `sha` is the freeze commit
+    // (S-020 :120) and the history held plus it is the history at the head, read with no history read (S-025 AC4;
+    // pushedChanges), while `at` is the tree last taken. At the spec's next change a single-parent push folds into the
+    // history whether or not it froze it (singleParentChanges)
     pushed: new Map(),
     givenUp: new Set(), // blob shas whose reads failed STRIKES times (this opening only)
     tries: new Map(), // key -> { n, cycle }: failed reads, asked again at a later read cycle
@@ -2296,7 +2297,13 @@ export function createPageReader({ classOf, now }) {
       for (const [p, cs] of Object.entries(k.changes || {})) if (Array.isArray(cs) && cs.every(isSha)) s.changes.set(p, cs);
       for (const [p, cs] of Object.entries(k.histFirst || {})) if (Array.isArray(cs) && cs.every(isSha)) s.histFirst.set(p, cs);
       for (const [p, b] of Object.entries(k.grown || {})) if (isSha(b) && s.changes.has(p)) s.grown.set(p, b);
-      for (const [p, x] of Object.entries(k.pushed || {})) if (x && isSha(x.sha) && isSha(x.was) && s.grown.has(p)) s.pushed.set(p, { sha: x.sha, was: x.was, at: isSha(x.at) ? x.at : x.sha });
+      // a record kept without `at` (by an earlier build) is sound only where its own commit is the tree kept: a later tree
+      // may have changed the spec and restored its text, unseen, so elsewhere it is dropped
+      for (const [p, x] of Object.entries(k.pushed || {})) {
+        if (!x || !isSha(x.sha) || !isSha(x.was) || !s.grown.has(p)) continue;
+        if (isSha(x.at)) s.pushed.set(p, { sha: x.sha, was: x.was, at: x.at });
+        else if (x.sha === s.filesAt) s.pushed.set(p, { sha: x.sha, was: x.was, at: x.sha });
+      }
       const l = k.ledger || {};
       const texts = new Map(Object.entries(l.texts || {}).filter(([f, t]) => isSha(f) && typeof t === 'string'));
       s.ledger = freshLedger(texts);
@@ -2383,9 +2390,9 @@ export function createPageReader({ classOf, now }) {
     // history is provably whole to the new push's parent: the new push is one single-parent commit on the tree last taken,
     // and that tree is the recorded push's `at` (its own commit, or a tree reached from it only by single-parent commits
     // each sitting on the tree before and leaving the spec's blob unchanged, which provably did not touch the spec; no
-    // commit unseen). Otherwise the record is dropped and the
-    // held history stays whole only to the head it was marked with (`grown` is not moved up), so form() gives an event
-    // only where heldHolds does, else none rather than a guess (AC1)
+    // commit unseen). Otherwise the record is dropped and the held history stays whole only to the head it was marked
+    // with (`grown` is not moved up), so form() gives an event only where heldHolds does, else none rather than a guess
+    // (AC1)
     const getC = (sha) => s.commits.get(sha) || s.extra.get(sha);
     const headC = getC(s.cur);
     const onePush = Boolean(isSha(s.filesAt) && headC && headC.parents && headC.parents[0] && headC.parents[0].sha === s.filesAt);
@@ -2756,7 +2763,9 @@ export function createPageReader({ classOf, now }) {
     const byChange = new Map();
     for (const [p, held] of s.changes) {
       if (!s.files.has(p)) continue;
-      const cs = pushedChanges(p) || (heldHolds(p) ? held : null);
+      // a recorded push dates an event only where no tree past its `at` has been taken (no stale record, however restored)
+      const x = s.pushed.get(p);
+      const cs = (x && x.at === s.filesAt ? pushedChanges(p) : null) || (heldHolds(p) ? held : null);
       if (cs) for (const sha of cs) { if (!byChange.has(sha)) byChange.set(sha, []); byChange.get(sha).push(p); }
     }
     const l = s.ledger;

@@ -14,7 +14,7 @@ import { shellTree } from './lib/tl-shell.js';
 import { keepAt, keptAt, readKept } from './lib/tl-place.js';
 import { homeModel, homeNode, needsNode, bannerNodes, badgeOf, phaseOf } from './lib/tl-home.js';
 import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting } from './lib/tl-waiting.js';
-import { pageModel, pageNode, pageLabelPhase, PAGE_SIZE } from './lib/tl-page.js';
+import { pageModel, pageNode, pageLabelPhase, hasStep, PAGE_SIZE } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
 // piece 13: the bell, its sheet and the last look, kept on this device only (J14, AC50)
@@ -358,7 +358,7 @@ export function deskWorld(built, desk, nowMs) {
     // S-025 AC6: every part of the page's read is unread until the read is whole and its list built (a kept list drawn
     // meanwhile); AC11: Now names the as-of time of the read the list is drawn from
     const unread = { plan: true, records: true, branches: true };
-    pages[repo] = { events: null, levels: [], files: {}, sessions: null, unread, listAt: pr ? isoOf(pr.at) : null, lists: true,
+    pages[repo] = { events: null, levels: [], files: {}, paths, sessions: null, unread, listAt: pr ? isoOf(pr.at) : null, lists: true,
       runsActive: pr && Array.isArray(pr.active) ? pr.active : null, runsFailed: Boolean(pr && pr.activeFailed), more: false,
       ...pageExtras(repo, snap, pr) };
     // S-025 AC3: a commit-list page, branches page or compare that keeps failing shows AC16's can't-read state, once the
@@ -405,8 +405,8 @@ export function deskWorld(built, desk, nowMs) {
       events: [], newest: Number.isFinite(Date.parse(pf.headAt)) ? Date.parse(pf.headAt) : null, phase: null });
     // the portfolio's page keeps no list of events: the bell says so plainly, by this flag (lists: false), never by a
     // missing list time
-    pages[pf.repo] = { events: null, levels: [], files: {}, sessions: [], runsActive: null, lists: false };
     const paths = pf.tree instanceof Map ? [...pf.tree.keys()] : Array.isArray(pf.tree) ? pf.tree.map((x) => (x && x.path) || x) : [];
+    pages[pf.repo] = { events: null, levels: [], files: {}, paths, sessions: [], runsActive: null, lists: false };
     if (pfFailing) {
       const k = kept.get(pf.repo);
       if (k) { waiting.push(...k.entries); projects[projects.length - 1].keptAt = isoOf(k.at); }
@@ -427,7 +427,17 @@ export function deskWorld(built, desk, nowMs) {
   const shown = (repo) => { if (desk && typeof desk.wantPage === 'function' && names.has(repo)) desk.wantPage(names.get(repo)); };
   // a project's page left: no longer wanted (piece 15), the reads it began finishing
   const left = (repo) => { if (desk && typeof desk.leavePage === 'function' && names.has(repo)) desk.leavePage(names.get(repo)); };
-  return { projects: projects.map((p) => p.project), pages, earlier, shown, left,
+  // J13, AC24, AC48: whether the records read hold a waiting step an address names: true while it waits, or where a record
+  // of it is read (its sheet then says it is done); false says it can't be found; null while the desk can't tell yet
+  const hasSheet = (repo, kind, id) => {
+    const p = projects.find((x) => x.project === repo);
+    const pg = pages[repo];
+    if (!p || !pg || waiting.some((e) => e.project === repo && e.id === id)) return p && pg ? true : null;
+    if (!p.read.ok || p.cantShow || !pg.paths.length) return null;
+    const read = pg.events && !(pg.unread && (pg.unread.plan || pg.unread.records || pg.unread.branches));
+    return hasStep(kind, id, { project: repo, paths: new Set(pg.paths), files: pg.files, events: read ? pg.events : null });
+  };
+  return { projects: projects.map((p) => p.project), hasSheet, pages, earlier, shown, left,
     home: { now: isoOf(nowMs), openedAt: isoOf(desk && desk.openedAt), projects, waiting: ranked(waiting), feed: null } };
 }
 
@@ -438,7 +448,7 @@ export function deskWorld(built, desk, nowMs) {
 export function pageOf(pl, world, home, view, opener = null) {
   const hp = home.projects.find((p) => p.project === pl.project) || {};
   const pg = (world && world.pages && world.pages[pl.project]) || { events: null, runsActive: null };
-  return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, levels: pg.levels, files: pg.files, sessions: pg.sessions,
+  return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, levels: pg.levels, files: pg.files, paths: pg.paths, sessions: pg.sessions,
     runsActive: pg.runsActive, runsFailed: pg.runsFailed === true, more: pg.more === true, unreadParts: pg.unread || null,
     // S-025 AC3: the page's own reads failing past their third try: AC16's can't-read state, as of the read it shows (AC11;
     // L-0093: the list's read, never the desk's, so `page` marks it)

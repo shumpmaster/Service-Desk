@@ -342,7 +342,7 @@ html.tl-page .tl .tl-menu-row { width: 100%; display: flex; align-items: center;
    text-2-on-field, 4.5:1 or better in both themes; the reading rule wins over the rows' own colours (Design B5). */
 html.tl-page .tl .tl-pp.reading .tl-list .ic, html.tl-page .tl .tl-pp.reading .tl-list .i, html.tl-page .tl .tl-pp.reading .tl-work .d { opacity: .55; }
 html.tl-page .tl .tl-pp.reading .tl-list .tl-lv .hd .t, html.tl-page .tl .tl-pp.reading .tl-list .tl-ev a.t, html.tl-page .tl .tl-pp.reading .tl-list .tl-ev .sl b,
-html.tl-page .tl .tl-pp.reading .tl-list .tl-rolled ul { color: var(--text-2); }
+html.tl-page .tl .tl-pp.reading .tl-list .tl-what b, html.tl-page .tl .tl-pp.reading .tl-list .tl-rolled ul { color: var(--text-2); }
 html.tl-page .tl .tl-pp.reading .tl-list a.tl-work, html.tl-page .tl .tl-pp.reading .tl-list .tl-work .t, html.tl-page .tl .tl-pp.reading .tl-list .tl-work .t > b,
 html.tl-page .tl .tl-pp.reading .tl-list .tl-work p b { color: var(--text-2-on-field); }
 /* the list */
@@ -356,6 +356,12 @@ html.tl-page .tl .tl-earlier { display: flex; align-items: center; gap: 8px; min
 .tl-lv .hd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-height: var(--size-hit); padding: 8px 0 6px; }
 .tl-lv .lv { flex-basis: 100%; font: 600 11px/14px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
 .tl-lv .lv .code { font-size: 11px; letter-spacing: 0; }
+/* PlainTitle's line on what a thing is (v56 .pw-proj, .pw-what) */
+.tl-what { font: 400 13px/18px var(--font-sans); color: var(--text-2); overflow-wrap: anywhere; }
+.tl-what.proj { margin: 4px 0 6px; }
+.tl-what.proj b { font-weight: 600; color: var(--text-1); }
+.tl-lv .hd .tl-what { flex-basis: 100%; }
+.tl-what .code { font-size: 12px; }
 .tl-lv .cnt { font: 400 13px/18px var(--font-sans); color: var(--text-2); }
 .tl-lv .cv { width: 12px; height: 12px; margin-left: auto; color: var(--text-3); align-self: center; }
 .tl-lv[open] > summary .cv { transform: rotate(180deg); }
@@ -375,6 +381,8 @@ html.tl-page .tl .tl-earlier { display: flex; align-items: center; gap: 8px; min
 html.tl-page .tl .tl-ev a.t { font: 400 15px/20px var(--font-sans); color: var(--text-1); }
 .tl-ev .sl { margin: 0; font: 400 13px/18px var(--font-sans); color: var(--text-2); }
 .tl-ev .sl b { font-weight: 600; color: var(--text-1); }
+/* ShortCard's second line on the list (AC55): what the event changed */
+.tl-ev .oc, .tl-rolled .oc { margin: 0; font: 400 13px/18px var(--font-sans); color: var(--text-2); overflow-wrap: anywhere; }
 .tl-ev .st { display: flex; flex-wrap: wrap; gap: 6px; }
 .tl-state, .tl-mark, .tl-flag { display: inline-block; padding: 0 7px; border-radius: var(--radius-6); font: 600 12px/20px var(--font-sans); }
 .tl-state.ok { color: var(--status-ok-tag); background: var(--status-ok-tag-bg); }

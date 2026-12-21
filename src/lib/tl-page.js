@@ -28,8 +28,11 @@
 //    branch switches leave it (MapFilter v41: rows left out hidden, the headings that hold them saying how many).
 //  - from piece 14 (src/lib/tl-ahead.js, AC52): the project's summary line (ProjectSummary, which the map card carries),
 //    About this project, Ahead (AheadSection, GateRow, AheadSheets) and a milestone's sheet with its Gauge.
-// Not drawn here, each the work of a later piece: the new-since-you-looked marks (J14). Nothing is drawn for them,
-// rather than an example.
+//  - ShortCard on the list (AC55, T11): under each row's title, what it changed, in the one plain sentence its record
+//    gives, else "not recorded"; at an event's address, the row at the pointer is its ShortCard;
+//  - PlainTitle's line on what each thing is (AC55, T12): under the project's name, at the head of the list, and under a
+//    sprint's name, with the sprint's branch (T16);
+//  - a step that no longer waits, opened at its address: its sheet as done, with its record (J13, AC24).
 
 import { addressOf, place, repoName } from './tl-address.js';
 import { clockWords, agoWords, holdsUpWords, readStateOf, waitRowNode, TZ, HOME_WORDS } from './tl-home.js';
@@ -37,8 +40,11 @@ import { STANDARD_MILESTONES } from './timeline.js';
 import { planMilestones } from './eventnumbers.js';
 import { bellNode, newCountNode, newDotNode, isNew, holdsNew, noListWords } from './tl-bell.js';
 import { textOf } from './tl-shell.js';
-import { summaryNode, summaryLine, aboutSheet, aheadNode, milestoneSheet, planOf, cantSinceOf } from './tl-ahead.js';
-import { eventSheet, handoverCard, waitSheet, readerNode, sessionPlaces, sessionNameOf, sessionTagOf, itTookOf, kindWord, refOf, NR as SNR } from './tl-sheets.js';
+import { summaryNode, summaryLine, aboutSheet, aheadNode, milestoneSheet, planOf, purposeOf, cantSinceOf } from './tl-ahead.js';
+import { eventSheet, handoverCard, waitSheet, readerNode, sessionPlaces, sessionNameOf, sessionTagOf, itTookOf, kindWord, refOf, NR as SNR,
+  sheetFrame, recordRows, recordsOf, recordPathOf, readerAddress, kindIcon, kindWhat, fileWords, SHEET_WORDS } from './tl-sheets.js';
+import { GATE_NAMES, GATE_KINDS } from './tl-waiting.js';
+import { HOLD_RE, parseCardPath, parseMergeCardPath, parseCard, parseQuestion } from './records.js';
 import { mapBase, mapState, mapModel, mapNode, cutCounts, summaryShown } from './tl-map.js';
 
 export const NR = 'not recorded';
@@ -70,6 +76,10 @@ export const PAGE_WORDS = {
   menuNone: 'When a plan is on record, its phases and gates show here.',
   sessionsHead: 'At work now · all sessions',
   waits: 'Waits on you here',
+  changed: 'What it changed:',
+  whatFor: 'what it is for:',
+  whatIs: 'What it is:',
+  branch: 'Its branch:',
 };
 
 const n = (tag, attrs, ...children) => ({ tag, attrs: attrs || {}, children: children.flat(Infinity).filter((c) => c != null && c !== false && c !== '') });
@@ -145,6 +155,8 @@ export function writerWords(w) {
 // the key's one word for each kind (AC53: one name per thing, the same on the row and its sheet)
 const kindWords = kindWord;
 const titleOf = (e) => (e.plain_title && e.plain_title !== NR ? e.plain_title : e.title);
+/** What an event changed, as its record says it (T11's one plain sentence), or "not recorded". */
+const outcomeOf = (e) => (typeof e.outcome === 'string' && e.outcome.trim() ? e.outcome : NR);
 
 // ---------- the list's rows ----------
 /** The marks an event's row draws, from its record (J3). */
@@ -381,7 +393,10 @@ export function pageModel(input) {
   // AC11, Design B3: the window counts the rows the owner can see (those in open folds), so each tap on "Earlier", or
   // scroll up past it, shows more rows than before, from the first tap
   const visible = rows.filter((x) => x.holders.every(isOpen));
-  const win = windowSorted(lp.timed.filter((x) => x.holders.every(isOpen)), view.pages || 1, view.reach);
+  // J13: an event's address opens it at the pointer, so the list reaches back to its row
+  const at = target ? target.row.time : null;
+  const reach = at != null && !(Number.isFinite(view.reach) && view.reach < at) ? at : view.reach;
+  const win = windowSorted(lp.timed.filter((x) => x.holders.every(isOpen)), view.pages || 1, reach);
   const inWindow = (r) => r.time == null || r.time >= win.from;
   // what waits on the owner here (J4's rows, as home ranks and words them)
   const waiting = list(input.waiting).filter((e) => e.project === project).map((e) => ({ ...e, holds: e.holds || holdsUpWords(e.holds_up) }));
@@ -414,6 +429,11 @@ export function pageModel(input) {
     // Ahead's sheets as the owner left them in this opening (piece 14, Design B3): drawn open by the model, so a redraw
     // keeps them, their typed words and their moves not yet recorded
     aheadUi: view.ahead && typeof view.ahead === 'object' ? view.ahead : null,
+    // J13, AC24: whether the list of what waits is known (a good read of the project, finished and drawn), so a step not on
+    // it is off it; and the files on main, by which its record is found
+    readOnce: Boolean(input.read && input.read.ok) && input.cantShow !== true,
+    listKnown: Boolean(input.read && input.read.ok) && input.unfinished !== true && input.cantShow !== true,
+    paths: new Set(Array.isArray(input.paths) ? input.paths : Object.keys(input.files && typeof input.files === 'object' ? input.files : {})),
     hasPlan: plans.size > 0, shown: visible.filter((x) => x.row.time != null && x.row.time >= win.from).length };
 }
 
@@ -465,11 +485,21 @@ export function overlayOf(m) {
     return { kind: 'event', node: r.node, places: r.places, records: r.records, tag: r.tag, session: r.session };
   }
   const entry = m.waiting.find((x) => x.id === sh.id && (sh.kind === 'wait' || x.kind === sh.kind));
-  if (!entry) return null;
+  if (!entry) {
+    // J13, AC24: a step no longer waiting opens its sheet as done, or as no longer on the list, with its record. While the
+    // list is unread, or the step still waits under another kind, nothing is said of it; an answer on main settles it on
+    // its own (J4), so an answered step is said once the project is read, whatever else of the list is still being read.
+    if (m.waiting.some((x) => x.id === sh.id) || !m.readOnce) return null;
+    const step = stepOf(sh.kind, sh.id, stepCtx(m));
+    if (!step || step === UNREAD || !(step.answer || m.listKnown)) return null;
+    const r = doneSheet(step, { ...ctx, project: m.project, asOf: m.state === 'cant' ? m.read.ok : null });
+    return { kind: 'done', node: r.node, places: r.places, records: r.records };
+  }
   const r = waitSheet(entry, ctx);
   return { kind: 'wait', node: r.node, places: r.places, card: r.card };
 }
 
+const stepCtx = (m) => ({ project: m.project, paths: m.paths, files: m.files, events: m.parts.events ? m.events : null });
 /**
  * The places the page draws (d2-README's "AC55's places") outside its sheets: At work now's session, the context meter
  * and the handover flag, and at the pointer on a session's start, its SessionItem's name and what it took.
@@ -487,6 +517,18 @@ export function pagePlaces(m) {
   Object.assign(out, { 'phase pill': ph || (m.noList ? PAGE_WORDS.noPhasesShort : m.parts.events ? PAGE_WORDS.noPhases : PAGE_WORDS.checking),
     'project summary': summaryShown(m) ? summaryLine(m).long : null, 'project name': m.name, 'phase series': null, 'action plan': null,
     'outlook mark': null }, ah.places, { ahead: textOf(ah.node) });
+  // AC55: what each thing is and what each row changed, for the rows drawn
+  if (m.parts.main) out['project line'] = projectLineOf(m) || NR;
+  walkDrawn(m, (r) => {
+    if (r.item !== 'sprint') return;
+    out[`sprint line ${r.number}`] = NR;
+    out[`sprint branch ${r.number}`] = sprintBranchOf(r, m) || (sprintReading(m) ? null : NR);
+  }, (r) => {
+    out[`row outcome ${r.event.id}`] = outcomeOf(r.event);
+    // ShortCard at the pointer: the row the address opens, or the step rolled into it
+    const at = [r.event, ...r.rolled].find((x) => x.id === m.pointer);
+    if (at) Object.assign(out, { 'short card title': titleOf(at), 'short card outcome': outcomeOf(at) });
+  });
   const id = m.target || m.pointer;
   const at = id ? m.events.find((e) => e.id === id) : null;
   if (at && at.kind === 'session start') {
@@ -520,27 +562,30 @@ export function sessionsHere(sessions, events) {
 }
 
 // ---------- the rows as drawn (for the checks' adapter: d2-README's `rows`) ----------
+/** Every row the list draws, top down, under the folds, the window and the cut: `level` for a heading, `event` for an event. */
+function walkDrawn(m, level, event) {
+  const walk = (nodes, shown) => {
+    for (const r of nodes) {
+      if (r.children) {
+        if (!shown || !matchOf(r, m).any) continue;
+        level(r);
+        walk(r.children, r.item === 'phase' ? shown : m.isOpen(r.number));
+      } else if (shown && m.inWindow(r) && keeps(m, r.event)) event(r);
+    }
+  };
+  walk(m.tree, true);
+}
 /** The list's rows as the page draws them, top down: { item, event, number, title, kind, state_word, writer, time, marks, rolled_up, code }. */
 export function drawnRows(m) {
   const out = [];
   const row = (x) => out.push({ event: null, number: null, title: '', marks: [], rolled_up: [], code: null, ...x });
   if (m.window.hidden.length || m.more) row({ item: 'earlier', title: earlierWords(m) });
-  const walk = (nodes, shown) => {
-    for (const r of nodes) {
-      if (r.children) {
-        if (!shown || !matchOf(r, m).any) continue;
-        row({ item: r.item, number: r.number, title: r.title, code: r.code || null, marks: r.item !== 'phase' && dotOf(r, m) ? ['new'] : [] });
-        walk(r.children, r.item === 'phase' ? shown : m.isOpen(r.number));
-        continue;
-      }
-      if (!shown || !m.inWindow(r) || !keeps(m, r.event)) continue;
-      const e = r.event;
-      row({ item: r.item, event: e.id, number: e.number ?? null, title: titleOf(e), kind: e.kind, state_word: e.state_word, writer: e.writer,
-        time: r.time == null ? NR : clockWords(r.time, m.now, m.tz), marks: isNew(m.bell, m.project, e.id) ? [...marksOf(e), 'new'] : marksOf(e),
-        rolled_up: r.rolled.map((y) => y.id) });
-    }
-  };
-  walk(m.tree, true);
+  walkDrawn(m, (r) => row({ item: r.item, number: r.number, title: r.title, code: r.code || null, marks: r.item !== 'phase' && dotOf(r, m) ? ['new'] : [] }), (r) => {
+    const e = r.event;
+    row({ item: r.item, event: e.id, number: e.number ?? null, title: titleOf(e), kind: e.kind, state_word: e.state_word, writer: e.writer,
+      time: r.time == null ? NR : clockWords(r.time, m.now, m.tz), marks: isNew(m.bell, m.project, e.id) ? [...marksOf(e), 'new'] : marksOf(e),
+      rolled_up: r.rolled.map((y) => y.id) });
+  });
   // S-025 AC6: no Now row while a first open's list is unread, only its "Checking for anything newer…" line
   if (m.parts.main) row({ item: 'now', title: nowWords(m).title });
   else row({ item: 'checking', title: PAGE_WORDS.checkingNewer });
@@ -793,6 +838,29 @@ function newHidden(m) {
   return m.window.hidden.filter((x) => isNew(m.bell, m.project, x.row.event.id) && keeps(m, x.row.event)).length;
 }
 
+// ---------- what each thing is (PlainTitle's line; AC55, T12) ----------
+/** What the project is for, as its record says it, or null (tl-ahead.js purposeOf; About this project says the same). */
+const projectLineOf = (m) => purposeOf(m.files);
+/** The line at the head of the list (v56 .pw-proj): the project's name, then what it is for. Drawn once a list is read. */
+function projectLineNode(m) {
+  if (!m.parts.main) return null;
+  const v = projectLineOf(m);
+  return n('p', { class: 'tl-what proj', 'data-k': 'tl-project-line' }, n('b', {}, v ? `${m.name}:` : `${m.name}, ${PAGE_WORDS.whatFor}`), ' ', v || NR);
+}
+/** A sprint's branch (T16): its pull request's, as GitHub gives it, or null. */
+const sprintBranchOf = (r, m) => { const pr = /^PR #(\d+)$/.exec(r.code || ''); return (pr && m.pullHead && m.pullHead(Number(pr[1]))) || null; };
+const sprintReading = (m) => !m.parts.events || m.state === 'checking';
+/**
+ * The lines under a sprint's name (v56 .pw-what): what it is, and its branch. What it is reads "not recorded": its record
+ * is its pull request's `## Purpose`, and the page keeps no pull request's body but its `Milestone:`, Context and Why
+ * (J12). While the project is being read, a branch not read yet is not called "not recorded".
+ */
+function sprintLines(r, m) {
+  const b = sprintBranchOf(r, m);
+  return [n('span', { class: 'tl-what' }, `${PAGE_WORDS.whatIs} ${NR}`),
+    b || !sprintReading(m) ? n('span', { class: 'tl-what' }, `${PAGE_WORDS.branch} `, b ? code(b) : NR) : null];
+}
+
 /** A level's heading row (LevelRails): PHASE, MILESTONE or SPRINT with its number, its name and its code in grey. */
 function levelNode(r, m) {
   if (!matchOf(r, m).any) return null;
@@ -818,7 +886,8 @@ function levelNode(r, m) {
   // a fold the page opened itself (the newest event's) says so, so opening it at load is not taken as the owner's tap
   return n('details', { class: `tl-lv ${r.item}`, 'data-row': r.number, id: `row-${r.number}`, 'data-fold': `${m.project} ${r.number}`, open, 'data-reach': reachOf(r),
     'data-auto': m.auto && m.auto.has(r.number) ? 'yes' : null },
-    n('summary', { class: 'hd' }, head, n('span', { class: 'cnt' }, evs ? plural(evs, 'event', 'events') : reading ? PAGE_WORDS.checking : 'No events yet'), icon('down', 'cv')),
+    n('summary', { class: 'hd' }, head, n('span', { class: 'cnt' }, evs ? plural(evs, 'event', 'events') : reading ? PAGE_WORDS.checking : 'No events yet'), icon('down', 'cv'),
+      r.item === 'sprint' ? sprintLines(r, m) : null),
     open ? n('div', { class: 'kids' }, r.children.map((c) => (c.children ? levelNode(c, m) : eventNode(c, m)))) : null);
 }
 // S-025 AC5: a level row's count and reach are worked out once for each list built (its rows are kept across minutes)
@@ -843,7 +912,10 @@ function reachOfRow(r) {
   return ts.length ? String(ts[Math.min(ts.length, PAGE_SIZE) - 1]) : null;
 }
 
-/** An event's row (J3): its number on its small line; kind, time and writer; the title; the state word; marks; the rolled-up line. */
+/** ShortCard's second line on the list (AC55, T11): what the event changed, in its record's one plain sentence. */
+const outcomeNode = (e) => { const v = outcomeOf(e); return n('p', { class: `oc${v === NR ? ' nr' : ''}` }, v === NR ? `${PAGE_WORDS.changed} ${NR}` : v); };
+
+/** An event's row (J3): its number on its small line; kind, time and writer; the title; what it changed; the state word; marks; the rolled-up line. */
 function eventNode(r, m) {
   if (!m.inWindow(r) || !keeps(m, r.event)) return null;
   const e = r.event;
@@ -860,10 +932,13 @@ function eventNode(r, m) {
         : e.number ? n('span', { class: 'num code' }, e.number) : null,
       n('span', { class: 'meta' }, meta),
       r.item === 'session start' ? sessionItemNode(e, m) : n('a', { class: 't', href: pageHref(m.project, { sheet: { kind: r.item === 'handover' ? 'handover' : 'event', id: e.id } }) }, titleOf(e)),
+      outcomeNode(e),
       n('span', { class: 'st' }, n('span', { class: `tl-state ${STATE_CLASS[st] || 'q'}` }, e.state_word || NR), marks),
-      r.rolled.length ? n('details', { class: 'tl-rolled' },
+      // the step an address opens is shown in the row it is rolled into, with what it changed (ShortCard at the pointer)
+      r.rolled.length ? n('details', { class: 'tl-rolled', open: r.rolled.some((y) => y.id === m.pointer) },
         n('summary', {}, r.rolled.length === 1 ? `1 more step: ${titleOf(r.rolled[0])}` : `${r.rolled.length} more steps`),
-        n('ul', {}, r.rolled.map((y) => n('li', { 'data-event': y.id }, code(y.number), ' ', titleOf(y), ' ', n('span', { class: `tl-state ${STATE_CLASS[String(y.state || '').toLowerCase()] || 'q'}` }, y.state_word || NR))))) : null));
+        n('ul', {}, r.rolled.map((y) => n('li', { 'data-event': y.id }, code(y.number), ' ', titleOf(y), ' ', n('span', { class: `tl-state ${STATE_CLASS[String(y.state || '').toLowerCase()] || 'q'}` }, y.state_word || NR),
+          y.id === m.pointer ? outcomeNode(y) : null)))) : null));
 }
 
 /**
@@ -981,7 +1056,7 @@ export function sessionsNode(m, on = null) {
 export function pageNode(m, banners = []) {
   const nowW = nowWords(m);
   const hidden = m.window.hidden.length;
-  const items = [];
+  const items = [projectLineNode(m)];
   // MapFilter v41: nothing open matches the cut: one line says so and where the rows are, at the head of the list (v56
   // puts it first, before every row), so on every project it comes before the new count (piece 15, N7-1)
   if (m.mm && m.mm.filtering && !anyKeptDrawn(m)) {
@@ -1027,4 +1102,132 @@ export function pageNode(m, banners = []) {
 /** The waiting rows the page draws, for the checks' adapter (d2-README `waiting`). */
 export function pageWaiting(m) {
   return m.waiting.map((e) => ({ id: e.id, project: e.project, kind: e.kind, name: e.name, holds_up: e.holds, as_of: e.as_of ?? null }));
+}
+
+// ---------- a step that no longer waits on the owner (J13's "a step no longer waiting → its sheet as done", AC24, AC48) ----------
+// A notice, a kept place or a link can open a step's address after the step left the list of what waits. Its sheet then
+// says so from the records alone, with its record: "Answered" where its answer is on main (an answer record under
+// decisions/, or a v2.5 project's owner answer under reviews/), GitHub's own word for a pull request or a deploy, and
+// otherwise "No longer on the list". A step no record the desk has read holds has no sheet: the address opens the project
+// with AC48's one line (tl-address.js `hasSheet`, answered here by `hasStep`).
+export const STEP_KINDS = ['card', 'question', 'gate', 'pull request', 'deploy', 'hold', 'merge', 'missing card'];
+export const DONE_WORDS = {
+  answered: 'Answered',
+  gone: 'No longer on the list',
+  answeredLine: 'This is answered, so it no longer waits on you.',
+  goneLine: 'It is no longer on the list of what waits on you.',
+  noAnswer: 'No answer to it is on record.',
+  answer: 'The answer on record',
+};
+/** What `stepOf` gives while a part it needs is not read yet: neither found nor missing. */
+export const UNREAD = 'unread';
+
+/** The kind a J4 id is of, from the id's own form (J4), or null where no form fits. */
+function kindOfId(id) {
+  if (/^question:./.test(id)) return 'question';
+  if (/^pr:\d+$/.test(id)) return 'pull request';
+  if (/^deploy:\d+\//.test(id)) return 'deploy';
+  if (/^status:./.test(id)) return 'missing card';
+  const path = `queue/${id}.md`;
+  if (HOLD_RE.test(path)) return 'hold';
+  if (parseMergeCardPath(path)) return 'merge';
+  const c = parseCardPath(path);
+  return c ? (GATE_KINDS.includes(c.gate) ? 'gate' : 'card') : null;
+}
+
+/** The record that answers a step, among the paths read, or null: J4's own rules for what takes a card or a question off the list. */
+function answerPathOf(kind, id, paths) {
+  if (kind === 'card' || kind === 'gate') {
+    const p = parseCardPath(`queue/${id}.md`).answerPath;
+    return paths.has(p) ? p : null;
+  }
+  if (kind !== 'question') return null;
+  const name = id.replace(/^question:/, '');
+  const p = `decisions/questions/${name}.md`;
+  if (paths.has(p)) return p;
+  const q = /^Q-(\d+)-/.exec(name);
+  if (!q || [...paths].some((x) => x.startsWith('decisions/'))) return null;
+  return [...paths].find((x) => { const m = /^reviews\/[^/]+\/_owner-answer-q(\d+)\.md$/.exec(x); return m && Number(m[1]) === Number(q[1]); }) || null;
+}
+
+/**
+ * What the records read hold of a step: { kind, id, name, title, answer (its answer record's path), own (its own record's
+ * path), event (the event of its pull request, its run or its answer), records (rows) }; null where none holds it; UNREAD
+ * while the events are not read and only they could tell. `ctx` { project, paths (Set, the files on main), files (their
+ * texts as read), events (null while unread) }.
+ */
+export function stepOf(sheetKind, id, ctx) {
+  const kind = kindOfId(id);
+  if (!kind || (sheetKind !== 'wait' && sheetKind !== kind)) return null;
+  const files = ctx.files || {};
+  const textOf = (p) => (p && typeof files[p] === 'string' ? files[p] : null);
+  const events = list(ctx.events);
+  const eventAt = (re) => events.find((e) => e.project === ctx.project && re.test(String(e.source))) || null;
+  if (kind === 'pull request' || kind === 'deploy') {
+    const num = /^(?:pr|deploy):(\d+)/.exec(id)[1];
+    const e = eventAt(new RegExp(kind === 'deploy' ? `/actions/runs/${num}(?:/|$)` : `/pull/${num}$`));
+    if (!e) return ctx.events == null ? UNREAD : null;
+    return { kind, id, name: kindWord({ kind }), title: e.plain_title && e.plain_title !== NR ? e.plain_title : e.title, answer: null, own: null, event: e, records: recordsOf(e) };
+  }
+  const answer = answerPathOf(kind, id, ctx.paths);
+  const ownPath = recordPathOf({ kind, id });
+  const own = ctx.paths.has(ownPath) ? ownPath : null;
+  if (!answer && !own) return null;
+  const at = (p) => (p ? events.find((e) => { const r = e.project === ctx.project ? refOf(e.project, e.source) : null; return r && r.path === p; }) || null : null);
+  const card = parseCardPath(`queue/${id}.md`);
+  const merge = parseMergeCardPath(`queue/${id}.md`);
+  const name = card ? GATE_NAMES[card.gate] || kindWord({ kind }) : merge ? (merge.step === 'conflict' ? 'Merge conflict' : 'Merge by hand')
+    : kind === 'hold' ? 'Hold card' : kind === 'missing card' ? 'Card file not found' : kindWord({ kind });
+  // its title: its own record's where that is still on main, else the question as its answer quotes it, else its name
+  const text = textOf(own);
+  const quoted = /^Question, as put:\s*["“]([^"”\n]+)/m.exec(textOf(answer) || '');
+  const asked = text != null && kind === 'question' ? parseQuestion(text, id) : null;
+  const title = (asked && asked.titleFromFile && asked.title)
+    || (text != null && card && parseCard(text).title) || (quoted && quoted[1].trim()) || (card ? `${name} ${card.n}` : name);
+  const row = (p) => ({ title: fileWords(p), file: p, opens: readerAddress(ctx.project, p), note: null });
+  return { kind, id, name, title, answer, own, event: at(answer), records: [answer, own].filter(Boolean).map(row) };
+}
+
+/** Whether the records read hold a step, for tl-address.js `hasSheet`: true, false, or null while they cannot tell. */
+export function hasStep(sheetKind, id, ctx) {
+  if (sheetKind !== 'wait' && !STEP_KINDS.includes(sheetKind)) return null;
+  if (sheetKind === 'wait' && /^handover:/.test(id)) return null; // AC59's handovers are not on the list yet (M8)
+  const s = stepOf(sheetKind, id, ctx);
+  return s === UNREAD ? null : s !== null;
+}
+
+/** The answer record's own first line, without its key and its code marks, or null. */
+function answerWords(text) {
+  const m = /^(?:Ruling|Decision):[ \t]*(\S.*?)\s*$/m.exec(String(text || '').replace(/\r\n?/g, '\n'));
+  return m ? m[1].replace(/`/g, '') : null;
+}
+
+/**
+ * The sheet of a step that no longer waits: `ctx` { now, tz, closeHref, files, project, asOf (the time of the desk's last
+ * good read, where it cannot read the project now) }. Returns { node, records, places }.
+ */
+export function doneSheet(step, ctx) {
+  const tz = ctx.tz || TZ;
+  const e = step.event;
+  const github = step.kind === 'pull request' || step.kind === 'deploy';
+  const word = step.answer ? DONE_WORDS.answered : DONE_WORDS.gone;
+  const asOf = ctx.asOf ? ` That is as the desk last read it, ${clockWords(ctx.asOf, ctx.now, tz)}.` : '';
+  const line = step.answer ? DONE_WORDS.answeredLine
+    : `${DONE_WORDS.goneLine}${github && e.state_word && e.state_word !== NR ? ` GitHub’s own word for it: ${e.state_word}.` : ''}${['question', 'card', 'gate'].includes(step.kind) ? ` ${DONE_WORDS.noAnswer}` : ''}${asOf}`;
+  const t = step.answer && e ? Date.parse(e.occurred_at !== NR ? e.occurred_at : e.recorded_at) : NaN;
+  const words = step.answer ? answerWords(ctx.files && ctx.files[step.answer]) : null;
+  const path = step.answer || step.own;
+  const gh = github ? e.source : `https://github.com/${ctx.project}/blob/main/${path.split('/').map(encodeURIComponent).join('/')}`;
+  const what = kindWhat(step.kind, step.name);
+  const node = sheetFrame(`${step.name}: ${word}`, ctx.closeHref, [
+    n('p', { class: 'kd' }, kindIcon(step.kind, step.name), step.name, ' ', code(step.id)),
+    what ? n('p', { class: 'kl' }, what) : null,
+    n('h2', {}, step.title),
+    n('p', { class: 'by', 'data-k': 'tl-done-state' }, n('span', { class: `tl-state ${step.answer ? 'ok' : 'q'}` }, word), Number.isFinite(t) ? ` ${clockWords(t, ctx.now, tz)}` : null),
+    n('p', { class: 'oc' }, line),
+    words ? n('p', { class: 'ln' }, n('b', {}, `${DONE_WORDS.answer}:`), ' ', words) : null,
+    n('p', { class: 'acts' }, n('a', { class: 'tl-ink', href: gh, target: '_blank', rel: 'noopener', 'data-k': 'tl-open-github' }, SHEET_WORDS.openGitHub)),
+    recordRows(step.records, SHEET_WORDS.records, step.name),
+  ], 'tl-done-sheet');
+  return { node, records: step.records, places: {} };
 }

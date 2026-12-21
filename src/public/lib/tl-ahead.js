@@ -147,6 +147,19 @@ export function planOf(files) {
 }
 
 /**
+ * What a project is for, in one line (the batch 1 record for T12: a plan's `purpose:` line, before its Part 1), or null
+ * where no plan holds one. Only a project with one plan has its line here: where a repository keeps several plans, each
+ * line is its own item's, and no record says which is the project's.
+ */
+export function purposeOf(files) {
+  const paths = planPaths(files);
+  if (paths.length !== 1) return null;
+  const head = String(files[paths[0]]).split(/^#{1,2} (?:Part 1|1\.)/m)[0];
+  const m = /^purpose:[ \t]*(\S.*?)\s*$/m.exec(head.replace(/\r\n?/g, '\n'));
+  return m && !m[1].startsWith('<') ? m[1] : null; // the template's own `<one sentence…>` is no record
+}
+
+/**
  * Not milestones yet (T31; AC55): the items the records already hold that are not milestones, each with its record: a
  * plan's own `## Not milestones yet` list, and the desk's intake/later-work.md. [] when no record holds any.
  */
@@ -271,10 +284,11 @@ export function aboutSheet(m) {
   const cant = m.state === 'cant' || m.state === 'error';
   const k = list(m.waiting).length;
   const waits = waitsWords(m);
+  const purpose = purposeOf(m.files) || NR;
   const node = sheetFrame(AHEAD_WORDS.about, closeHref, [
     n('p', { class: 'kd' }, AHEAD_WORDS.about),
     n('h2', {}, m.name),
-    line(AHEAD_WORDS.purpose, NR),
+    line(AHEAD_WORDS.purpose, purpose),
     line(AHEAD_WORDS.stands, NR),
     cant ? n('div', { class: 'tl-npacts' },
       n('button', { type: 'button', class: 'tl-npbtn main', 'data-again': m.project }, HOME_WORDS.tryAgain),
@@ -288,7 +302,7 @@ export function aboutSheet(m) {
     !cant && k ? n('ul', { class: 'tl-recs' }, list(m.waiting).map((e) => n('li', {},
       n('a', { href: pageHref(m.project, { sheet: { kind: 'wait', id: e.id } }) }, n('span', { class: 't' }, e.title || e.name || e.id), n('span', { class: 'f' }, code(e.id)), chev())))) : null,
   ], 'tl-about');
-  return { node, places: { purpose: NR, 'where it stands': NR, 'what waits on you': waits, 'about outlook mark': null } };
+  return { node, places: { purpose, 'where it stands': NR, 'what waits on you': waits, 'about outlook mark': null } };
 }
 
 // ---------- Ahead ----------

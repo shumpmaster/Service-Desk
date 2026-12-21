@@ -228,9 +228,13 @@ test('round 4 (S-020 AC47): a spec drafted on main and frozen by a one-commit pu
     assert.deepEqual(frozenOf(k.form(REPO)), frozenOf(g.form(REPO)));
     assert.equal(frozenOf(k.form(REPO)).length, text === SPEC(null) ? 0 : 1);
   }
-  // a later push changing the frozen spec's body keeps the event where a fresh device has it
-  const body = pushTo(keptFrom(later), 'e'.repeat(40), [C('e'.repeat(40), '2026-11-17T00:00:00Z', [H3])], S3, SPEC('2026-11-15', 'Said better.'), 7);
-  assert.deepEqual(frozenOf(body.form(REPO)), [`${PATH}@${H2}`]);
+  // a later push changing the frozen spec's body: a fresh device keeps the event at H2. Since round 6 the kept device
+  // gives none (a known limit, AC1): H2 folds only where the new push's one commit sits on H2 itself, and H3 lies between
+  const E = 'e'.repeat(40);
+  const cE = C(E, '2026-11-17T00:00:00Z', [H3]);
+  const body = pushTo(keptFrom(later), E, [cE], S3, SPEC('2026-11-15', 'Said better.'), 7);
+  assert.deepEqual(freshAt(E, [cE, cH3, cH2, cH, cB], [E, H2, H], SPEC('2026-11-15', 'Said better.'), S3), [`${PATH}@${H2}`]);
+  assert.deepEqual(frozenOf(body.form(REPO)), [], 'no event rather than a guess, never another commit');
 });
 
 test('round 4: a push of two first-parent commits that freezes a spec gives no event on the kept device, never a guess (AC1; a known limit)', () => {
@@ -326,4 +330,68 @@ test('round 5: still a limit, the freezing push\'s own old text not held gives n
   const m4 = pushTo(keptFrom(m), H4, [cH4], S4, SPEC('2026-11-17'), 5);
   assert.deepEqual(m4.state.changes.get(PATH), [H], 'nothing folded after a multi-commit push');
   assert.deepEqual(frozenOf(m4.form(REPO)), []);
+});
+
+// ---------- round 6: a hidden change-and-restore between pushes (the Reviewer's round 4, finding 1) ----------
+// A push of several commits that changes the spec and then restores its exact text leaves the tree unchanged, so the
+// kept device never sees those commits. A recorded push folds only where the new push is one first-parent commit whose
+// parent is the recorded push's own commit; otherwise the kept device gives no event rather than a guess (AC1).
+const P1 = '7'.repeat(40);
+const R1 = '8'.repeat(40);
+const R2 = '4'.repeat(40);
+const Z = '0'.repeat(40);
+const hidden = (p1Day, rDay) => {
+  const cP1 = C(P1, `2026-11-${p1Day}T00:00:00Z`, [H]);
+  const cR1 = C(R1, `2026-11-${rDay}T00:00:00Z`, [P1]);
+  const cR2 = C(R2, `2026-11-${rDay}T12:00:00Z`, [R1]);
+  const cZ = C(Z, '2026-11-17T00:00:00Z', [R2]);
+  return { cP1, cR1, cR2, cZ };
+};
+
+test('round 6: an edit push, then one push that freezes and restores the edit, then a freezing push: the kept device gives no event, never P1', () => {
+  const { cP1, cR1, cR2, cZ } = hidden('15', '16');
+  const p1Text = DRAFT('Edited.');
+  const zText = SPEC('2026-11-16');
+  const want = freshAt(Z, [cZ, cR2, cR1, cP1, cH, cB], [Z, R2, R1, P1, H], zText, S4);
+  assert.deepEqual(want, [`${PATH}@${R2}`], 'a fresh device dates it at R2');
+  // across keep/restore before each push
+  const k1 = pushTo(keptFrom(drafted()), P1, [cP1], S2, p1Text, 3);
+  const k2 = pushTo(keptFrom(k1), R2, [cR1, cR2], S2, p1Text, 5);
+  assert.equal(k2.state.pushed.size, 0, 'the two-commit push drops the recorded push though the spec\'s blob is unchanged');
+  const k3 = pushTo(keptFrom(k2), Z, [cZ], S4, zText, 7);
+  assert.deepEqual(frozenOf(k3.form(REPO)), [], 'no event rather than a guess');
+  assert.deepEqual(frozenOf(keptFrom(k3).form(REPO)), []);
+  assert.deepEqual(k3.state.changes.get(PATH), [H], 'P1 is not folded: the held history is whole only to H');
+  // one session
+  const one = pushTo(pushTo(pushTo(drafted(), P1, [cP1], S2, p1Text, 3), R2, [cR1, cR2], S2, p1Text, 5), Z, [cZ], S4, zText, 7);
+  assert.deepEqual(frozenOf(one.form(REPO)), []);
+});
+
+test('round 6: a freezing push, then one push that edits and restores the body, then a body edit: the kept device gives no event, never P1', () => {
+  const { cP1, cR1, cR2, cZ } = hidden('15', '15');
+  const p1Text = SPEC('2026-11-15');
+  const zText = SPEC('2026-11-15', 'Said better.');
+  const want = freshAt(Z, [cZ, cR2, cR1, cP1, cH, cB], [Z, R2, R1, P1, H], zText, S4);
+  assert.deepEqual(want, [`${PATH}@${R2}`], 'a fresh device dates it at R2');
+  const k1 = pushTo(keptFrom(drafted()), P1, [cP1], S2, p1Text, 3);
+  assert.deepEqual(frozenOf(k1.form(REPO)), [`${PATH}@${P1}`], 'at P1 the kept device dates it there, as a fresh device does');
+  const k2 = pushTo(keptFrom(k1), R2, [cR1, cR2], S2, p1Text, 5);
+  assert.deepEqual(freshAt(R2, [cR2, cR1, cP1, cH, cB], [R2, R1, P1, H], p1Text, S2), [`${PATH}@${R2}`]);
+  assert.deepEqual(frozenOf(k2.form(REPO)), [], 'at R2 no event, never the stale P1');
+  const k3 = pushTo(keptFrom(k2), Z, [cZ], S4, zText, 7);
+  assert.deepEqual(frozenOf(k3.form(REPO)), [], 'no event rather than a guess');
+  assert.deepEqual(frozenOf(keptFrom(k3).form(REPO)), []);
+  const one = pushTo(pushTo(pushTo(drafted(), P1, [cP1], S2, p1Text, 3), R2, [cR1, cR2], S2, p1Text, 5), Z, [cZ], S4, zText, 7);
+  assert.deepEqual(frozenOf(one.form(REPO)), []);
+});
+
+test('round 6: a recorded push still folds where the new push\'s one commit sits on it', () => {
+  const { cP1 } = hidden('15', '16');
+  const cZ1 = C(Z, '2026-11-16T00:00:00Z', [P1]);
+  const zText = SPEC('2026-11-16');
+  const want = freshAt(Z, [cZ1, cP1, cH, cB], [Z, P1, H], zText, S4);
+  assert.deepEqual(want, [`${PATH}@${Z}`]);
+  const k = pushTo(keptFrom(pushTo(keptFrom(drafted()), P1, [cP1], S2, DRAFT('Edited.'), 3)), Z, [cZ1], S4, zText, 5);
+  assert.deepEqual(frozenOf(k.form(REPO)), want);
+  assert.deepEqual(k.state.changes.get(PATH), [P1, H]);
 });

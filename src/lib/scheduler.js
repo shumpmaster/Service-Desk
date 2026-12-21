@@ -2378,14 +2378,25 @@ export function createPageReader({ classOf, now }) {
     // the spec's last main-line change; its blob before it is kept for pushedChanges. On the spec's next change that push
     // is settled and folds into the history first, which is then whole to the tree last taken: a single-parent push
     // whether or not it froze the spec (the history held plus its one commit is the whole history at its head; folding it
-    // dates no event by itself, frozenBy does), a merge only where it froze the spec, as before
+    // dates no event by itself, frozenBy does), a merge only where it froze the spec, as before. It folds only where the
+    // history is provably whole to the new push's parent: the new push is one first-parent commit whose parent is the
+    // recorded push's own commit, with no commit between them, seen or unseen. Otherwise the record is dropped and the
+    // held history stays whole only to the head it was marked with (`grown` is not moved up), so form() gives an event
+    // only where heldHolds does, else none rather than a guess (AC1)
     const getC = (sha) => s.commits.get(sha) || s.extra.get(sha);
     const headC = getC(s.cur);
     const onePush = Boolean(isSha(s.filesAt) && headC && headC.parents && headC.parents[0] && headC.parents[0].sha === s.filesAt);
+    // a recorded push stays the spec's last main-line change across a later tree where the spec's blob is unchanged only
+    // if that tree is one single-parent commit past the last (such a commit did not touch the spec); any other move may
+    // hold a change and its restore, unseen, so the record is dropped there (pushedChanges would date a stale push)
+    const oneStep = onePush && Array.isArray(headC.parents) && headC.parents.length === 1;
+    if (!oneStep) for (const p of [...s.pushed.keys()]) if (s.files.has(p) && next.get(p) === s.files.get(p)) s.pushed.delete(p);
     for (const [p, b] of next) {
       if (!s.files.has(p) || s.files.get(p) === b) continue;
       if (s.histFirst.has(p)) { s.histFirst.delete(p); s.changes.delete(p); s.grown.delete(p); s.pushed.delete(p); continue; }
-      const settled = singleParentChanges(p) || pushedChanges(p);
+      const x = s.pushed.get(p);
+      const whole = Boolean(x && onePush && x.sha === s.filesAt);
+      const settled = whole ? singleParentChanges(p) || pushedChanges(p) : null;
       if (settled) { s.changes.set(p, settled); s.grown.delete(p); }
       s.pushed.delete(p);
       if (s.changes.has(p) && !s.grown.has(p) && isSha(s.filesAt)) {

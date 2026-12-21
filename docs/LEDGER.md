@@ -1526,3 +1526,18 @@ licenses_next: the main-line fix's join once the Design reviewer passes rounds 9
 decided_by: chief-of-staff (correction of the record; L-0112's decision stands unless the owner revisits it)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0114 — The main-line fix lands with GitHub's history gaps as a known limit; the re-read stays the next item
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: After fifteen review rounds on build/builder/S-020-mainline (to 819b9cf0), the Reviewer's sweep of about 80,000 steps found one remaining kind of wrong date on a kept device outside L-0113. GitHub's path history skips first-parent commits at a merge that took the side branch's copy of a file, so a history read at or above such a merge can lack the freeze. If that spec then changes, the day rule can date its freeze at a drafted commit (the Reviewer's probe p3). Round 15 closes the case where the read head is that merge itself. Closing it fully needs a history re-read when such a spec changes, which conflicts with S-025:64 and :99 (no history read). No frozen spec on Service-Desk's main has changed since 1 December. Filed as questions/P-005-history-gaps.md (#590).
+decision: Land the main-line fix at round 15 (819b9cf0) once its reviews pass. A kept device's possible wrong freeze date after a frozen spec changes, where its held history was read at or above a merge that took the side branch's copy, is a known limit beside L-0113. Re-reading a changed spec's history (a revision of S-025) stays the next item after M7, as L-0112 named it.
+licenses_next: the main-line fix's join into item/P-005 with its reviews recorded; the S-025 re-read item after M7
+options_considered: revising S-025 first, with the Definer, a Critic, the Check author and the Builder before M7
+decided_by: owner ("Land with the limit (Recommended)", 2026-12-21, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-history-gaps.md)
+proposed_by: chief-of-staff
+reversibility: reversible

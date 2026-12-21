@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-21: 99 active rulings and 0 kills, from 111 ledger entries.
+As of 2026-12-21: 100 active rulings and 0 kills, from 112 ledger entries.
 
 ## Active rulings
 
@@ -72,6 +72,7 @@ As of 2026-12-21: 99 active rulings and 0 kills, from 111 ledger entries.
 | L-0110 | Where rule (x)'s main-line commit is a merge, the event's who, writer and time follow J1's merge line, so a merge no agent signed gives … | 2026-12-21 | never |
 | L-0111 | A merge with no `Merged-By:` line whose merge commit carries an agent's `Agent-Session:` trailer is written by that agent (`the Orchestrator` for `orchestrator`); `who` stays … | 2026-12-21 | never |
 | L-0112 | Keep the date. The Builder restores round 8's keeping of held histories across a move of several commits and keeps round 9's other fixes (PAGE_STORE_VERSION … | 2026-12-21 | never |
+| L-0114 | Land the main-line fix at round 15 (819b9cf0) once its reviews pass. A kept device's possible wrong freeze date after a frozen spec changes, where … | 2026-12-21 | never |
 
 ### project
 | ID | Decision | Since | Expires |

@@ -212,6 +212,7 @@ test('AC18: the priority list, in rank, each row numbered with its chip, its nam
   assert.ok(t.indexOf('Projects Service-Desk') > 0 && t.indexOf('Service-Desk') < t.indexOf('Nothing waits on you in Model-Lab, portfolio'));
 });
 
+// join-test: S-020/J7
 test('AC14, AC15: the banners on every page, under home\'s band and above what waits; the no-check line beside the as-of time', () => {
   const ps = projects([{ ok: ago(5) }, { ok: ago(6) }, { ok: ago(7) }]);
   const feed = { feed: 'desk-notify', state: 'stopped', since: ago(9) };

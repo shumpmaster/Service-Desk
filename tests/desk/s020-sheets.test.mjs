@@ -47,6 +47,7 @@ test('AC13: a file record opens in the desk\'s reader at #/t/p/<repo>/r/<path>, 
   assert.equal(readerAddress(REPO, 'reviews/9/reviewer.md'), rows[0].opens);
 });
 
+// join-test: S-020/J17
 test('AC13, J17 (T3, T19): a pipeline run reads Run, its session "not recorded" (never one matched by time), and its check named with its own word', () => {
   const e = ev({ kind: 'check', id: `${REPO}/check/77`, source: `https://github.com/${REPO}/actions/runs/77`, state: 'failed', state_word: 'Failed' });
   const r = eventSheet(e, ctx({ runName: (id) => (id === '77' ? 'governance' : null) }));

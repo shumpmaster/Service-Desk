@@ -107,6 +107,7 @@ test('AC12: a commit naming `Spec:` feeds the milestones its spec\'s header name
   assert.equal(byMsg('No spec').milestones, NR);
 });
 
+// join-test: S-020/J3
 test('J3: each row draws its record\'s fields; the writer in the card map\'s words; the marks; a rolled-up line on its host', () => {
   const host = ev(2, { kind: 'other', title: 'Spec S-007 written', state_word: 'Done' });
   const events = [ev(1, { rolls_into: host.id, title: 'its commit' }), host, ev(3, { occurred_at: NR, writer: 'the Orchestrator' })];
@@ -127,6 +128,7 @@ const SESSION = { session: 'session_A', role: 'Chief of Staff', started_at: '202
 const startOf = (s, over = {}) => ev(0, { id: `${REPO}/session start/${s.session}`, kind: 'session start', title: s.doing, number: null, occurred_at: s.started_at, recorded_at: s.started_at,
   session: { id: s.session, from: 'session lines' }, reconstructed: true, supported_by: ['x'], ...over });
 
+// join-test: S-020/J15
 test('AC49, J15: At work now names the open session with its "Set out to:" line and each run at work by its workflow and since when', () => {
   const runs = [{ id: 1, name: 'deploy', status: 'waiting', run_started_at: '2026-12-10T17:00:00Z', html_url: 'https://github.com/acme/Desk/actions/runs/1' },
     { id: 2, name: 'ci', status: 'completed', run_started_at: '2026-12-10T16:00:00Z', html_url: 'u2' }];

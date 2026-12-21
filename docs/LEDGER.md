@@ -1367,3 +1367,103 @@ options_considered: keeping the test as it is, with the fix set aside and the fo
 decided_by: owner ("Follow the plan's rule (Recommended)", 2026-12-21, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-s025-adding-commit.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0103 — S-020's areas widened to nine shared code files, for the merge of item/P-005 into main
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: A simulated merge of item/P-005 into main fails v3_checks scope on 47 changes in 39 S-020 commits to nine src/lib files that S-020's areas do not cover as the check reads them, the same misreading of "src/lib/** (named…)" that L-0091 and L-0092 recorded (the Reviewer's merge-readiness return). Group 1 of questions/P-005-route-to-main.md (#579).
+decision: S-020's areas are widened to the nine files the check flags and their src/public/lib copies, as L-0088, L-0091 and L-0092 did for others. Nothing is rewritten. The check's misreading of a bracketed list after a pattern goes to the operating model (L-0101 (2)).
+extends_scope: src/lib/tl-map.js, src/lib/tl-ahead.js, src/lib/tl-bell.js, src/lib/eventbase.js, src/lib/tl-shell.js, src/lib/reviewrounds.js, src/lib/tl-address.js, src/lib/summaryrounds.js, src/lib/tl-place.js, src/public/lib/tl-map.js, src/public/lib/tl-ahead.js, src/public/lib/tl-bell.js, src/public/lib/eventbase.js, src/public/lib/tl-shell.js, src/public/lib/reviewrounds.js, src/public/lib/tl-address.js, src/public/lib/summaryrounds.js, src/public/lib/tl-place.js
+licenses_next: the merge of item/P-005 into main, by the owner by hand
+decided_by: owner ("Widen and exempt (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-route-to-main.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0104 — Commit 751e0690 exempted from the range guard: the Chief of Staff wrote the Orchestrator's ledger and digest
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: Commit 751e0690 ("Ledger L-0093: …", 20 December 2026) was made under the Chief of Staff's identity but writes docs/LEDGER.md and digest/, the Orchestrator's files, so surface_guard's range check fails on it for every range holding it (the Reviewer's merge-readiness return; part 50 of the handoffs). History is not rewritten. Group 1 of questions/P-005-route-to-main.md (#579).
+decision: governance/SURFACES.md's exempt block names 751e0690238b334add2ddadf9efeb52d371f4276 with this entry, so the range guard skips it. The content of the commit stands as made; the fault is the identity it was committed under, recorded as a process fault in part 50.
+licenses_next: the merge of item/P-005 into main, by the owner by hand
+decided_by: owner ("Widen and exempt (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-route-to-main.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0105 — The frozen-plan checks and the joins check warn for item/P-005's merge into main only
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The merge of item/P-005 into main fails spec_check frozen (S-019 was frozen twice, so no single text passes), spec_check facts (21 citations in S-021 to S-024 in forms the check cannot read; writing them out breaks the frozen check, and five have nothing to write out) and v3_checks joins (joins of later milestones with no test yet: S-020 J8, J9, J10, J12, M8's J7, S-026 J1). Groups 3 and 4 of questions/P-005-route-to-main.md (#579).
+decision: governance/enforcement.toml sets spec_check.frozen, spec_check.facts and v3_checks.joins to warn, citing this entry, for item/P-005's merge range only: the first change on main after that merge removes the three lines, so later merges are checked as before. The plans S-019 and S-021 to S-024 stay as frozen; the citation-only correction is not joined. Before the merge, the joins already built get their join-test markers, so the joins check's WARN lines on the merge name only the later milestones' joins above; the Reviewer checks that on the merge branch.
+licenses_next: join-test markers for the built joins (a Builder or the Check author); the merge of item/P-005 into main, by the owner by hand; the change that removes the three lines after it
+decided_by: owner ("Warn for this range (Recommended)", "Merge at M7 (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-route-to-main.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0106 — Correction to L-0105: the joins check's warn line ends when the later joins are built, not after the merge
+date: 2026-12-21
+type: correction
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The Reviewer failed the route records (round 1, reviews/P-005/_route-records-review-1.md in this session's records pull request): v3_checks joins reads every frozen plan in the tree with no base, so removing its warn line by the first change on main after the merge would turn main red on the later milestones' joins; and the whole-check warn also hides 13 joins already built with no marked test. The owner's words are "the joins check warns for them until they are built" (decisions/questions/P-005-route-to-main.md, group 4).
+decision: L-0105 stands for spec_check.frozen and spec_check.facts: the Orchestrator removes those two lines in its own pull request after the merge of item/P-005 into main, never in the merge's own push. The v3_checks.joins line stays until the later milestones' joins (S-020 J8, J9, J10, J12, M8's J7, S-026 J1) are built and marked, or the operating model gains a setting that excuses single joins; the milestone that builds the last of them removes it. Before the merge, the 13 joins already built get their join-test markers (build/builder/S-020-join-markers), and the Reviewer checks on the merge branch that the joins WARN lines name only the six later joins. L-0103 to L-0106 carry `spec: S-020` as the plan whose merge they serve; the plans they concern are named in each.
+licenses_next: the join-test markers; the merge branch with main's ledger first; the Orchestrator's pull request removing the frozen and facts warn lines after the merge
+decided_by: owner ("Warn for this range (Recommended)", "Merge at M7 (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-route-to-main.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0107 — A merge that places a record on main stays its own row; the record's event sits beside it
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: S-020 table rule (x) says of the main-line commit that dates a record's event, "the commit's own event rolls into it" (specs/S-020.md:581). Under L-0102 that commit is now mostly a pull request's merge, which has its own row; the Design reviewer's round 1 on build/builder/S-020-mainline found 9 merges folded under the new rows on Service-Desk's page, so "Big moments" and "Only what was merged" lost them and the branch map lost their merge marks; one merge (bf1f6c63) holding a spec and four experiments folded under the first experiment's row by file order. Filed as questions/P-005-merge-rolls.md (#582).
+decision: Where the main-line commit that dates a rule (x) event is a merge, the merge stays its own row, in every filter and on the branch map; the record's event takes the merge's time, names it in its Records, and nothing rolls into it. Where that commit is a plain commit, rule (x) applies as written and the commit rolls into the event. The question of which event a merge with several records folds under does not arise.
+licenses_next: a Builder round on build/builder/S-020-mainline; the Design reviewer and the Reviewer on it
+options_considered: folding the merge under the event, with the filters changed to look inside folded rows and a further ruling on which event a merge with several records folds under
+decided_by: owner ("Keep merge its own row (Recommended)", 2026-12-21, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-merge-rolls.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0108 — Correction to L-0105 and L-0106: S-021's joins are M11's, and S-020's two joins numbered J7
+date: 2026-12-21
+type: correction
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The Builder's join-test markers (build/builder/S-020-join-markers, 5b75de95) mark the 13 joins built at M7 and leave 8 warnings. Two of them L-0105 and L-0106 do not name: S-021 J1 to J3, whose plan is M11's (its header, `milestones: M11`) and which nothing at M7 builds. And S-020 numbers two joins J7 (specs/S-020.md:710, M8's action-button join, and :711, M7's outside check); v3_checks joins matches a marker by its id alone, so the marker on the built outside check also clears M8's J7.
+decision: S-021 J1 to J3 are among the later milestones' joins L-0105 and L-0106 name, under the owner's "Merge at M7 (Recommended)" (some joins belong to later milestones). M8's J7 (specs/S-020.md:710) stays unbuilt though the joins check will not warn for it; it is tracked by its line in the handoffs until M8 builds and marks it. The duplicate number is a fault in a frozen plan, left as frozen; S-020's successor plan or M8's plan numbers its joins apart. On the merge branch the joins check warns for exactly S-020 J8, J9, J10, J12, S-021 J1, J2, J3 and S-026 J1.
+licenses_next: the merge branch with main's ledger first; M8's plan numbering its joins apart
+decided_by: owner ("Merge at M7 (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-route-to-main.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0109 — Correction to L-0108: what is built of S-020's J7 at M7 is the desk's side of the outside check
+date: 2026-12-21
+type: correction
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The Reviewer's round 2 on the route records (reviews/P-005/_route-records-review-2.md) found L-0108's words "the built outside check" overstate: no outside check is built or chosen; the live desk hands `feed: null` (src/public/timeline.js:431) and src/notify sends no heartbeat.
+decision: L-0108 reads "the desk's side of the outside check" where it says "the built outside check": the desk draws J7's record in each state, including "no check approved", which its marker's test exercises; the outside check itself (a heartbeat and a service that expects it) is not built, and the gate case and M8's plan say so.
+licenses_next: none beyond L-0108's
+decided_by: owner ("Merge at M7 (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-route-to-main.md)
+proposed_by: chief-of-staff
+reversibility: reversible

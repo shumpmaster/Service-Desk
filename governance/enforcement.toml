@@ -12,8 +12,9 @@
 # [checks]
 # "governance_checks.scope" = { mode = "warn", ledger = "L-0002" }
 
-# item/P-005's merge into main only (L-0105): removed by the first change on main after that merge.
+# item/P-005's merge into main (L-0105, L-0106): the frozen and facts lines are removed by the Orchestrator's own
+# pull request after that merge; the joins line stays until the later milestones' joins are built (L-0106).
 [checks]
 "spec_check.frozen" = { mode = "warn", ledger = "L-0105" }
 "spec_check.facts" = { mode = "warn", ledger = "L-0105" }
-"v3_checks.joins" = { mode = "warn", ledger = "L-0105" }
+"v3_checks.joins" = { mode = "warn", ledger = "L-0106" }

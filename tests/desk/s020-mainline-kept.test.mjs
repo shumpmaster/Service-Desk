@@ -356,7 +356,9 @@ const hidden = (p1Day, rDay) => {
   return { cP1, cR1, cR2, cZ };
 };
 
-test('round 6: an edit push, then one push that freezes and restores the edit, then a freezing push: the kept device gives no event, never P1', () => {
+test('round 6, a known limit since round 12 (L-0112, L-0113): an edit push, then one push that freezes and restores the edit, then a freezing push: the kept device gives P1, where a fresh device gives R2', () => {
+  // Rounds 6 to 11 gave no event here. Since round 12 a move whose two ends hold the same blob for the spec is taken as
+  // not touching it (L-0113), so P1, folded at the move, is the last change the kept device holds before frozen_at's day
   const { cP1, cR1, cR2, cZ } = hidden('15', '16');
   const p1Text = DRAFT('Edited.');
   const zText = SPEC('2026-11-16');
@@ -367,15 +369,17 @@ test('round 6: an edit push, then one push that freezes and restores the edit, t
   const k2 = pushTo(keptFrom(k1), R2, [cR1, cR2], S2, p1Text, 5);
   assert.equal(k2.state.pushed.size, 0, 'the two-commit push drops the recorded push though the spec\'s blob is unchanged');
   const k3 = pushTo(keptFrom(k2), Z, [cZ], S4, zText, 7);
-  assert.deepEqual(frozenOf(k3.form(REPO)), [], 'no event rather than a guess');
-  assert.deepEqual(frozenOf(keptFrom(k3).form(REPO)), []);
+  assert.deepEqual(frozenOf(k3.form(REPO)), [`${PATH}@${P1}`], 'known limit: P1, where a fresh device gives R2');
+  assert.deepEqual(frozenOf(keptFrom(k3).form(REPO)), [`${PATH}@${P1}`]);
   assert.deepEqual(k3.state.changes.get(PATH), [P1, H], 'since round 11 P1, current at the two-commit push, is folded there; the history is whole only to P1');
   // one session
   const one = pushTo(pushTo(pushTo(drafted(), P1, [cP1], S2, p1Text, 3), R2, [cR1, cR2], S2, p1Text, 5), Z, [cZ], S4, zText, 7);
-  assert.deepEqual(frozenOf(one.form(REPO)), []);
+  assert.deepEqual(frozenOf(one.form(REPO)), [`${PATH}@${P1}`]);
 });
 
-test('round 6: a freezing push, then one push that edits and restores the body, then a body edit: the kept device gives no event, never P1', () => {
+test('round 6, a known limit since round 12 (L-0112, L-0113): a freezing push, then one push that edits and restores the body, then a body edit: the kept device gives P1, where a fresh device gives R2', () => {
+  // Rounds 6 to 11 gave no event after P1 here; since round 12 the two-commit move that leaves the blob as it was is taken
+  // as not touching the spec (L-0113)
   const { cP1, cR1, cR2, cZ } = hidden('15', '15');
   const p1Text = SPEC('2026-11-15');
   const zText = SPEC('2026-11-15', 'Said better.');
@@ -385,12 +389,12 @@ test('round 6: a freezing push, then one push that edits and restores the body, 
   assert.deepEqual(frozenOf(k1.form(REPO)), [`${PATH}@${P1}`], 'at P1 the kept device dates it there, as a fresh device does');
   const k2 = pushTo(keptFrom(k1), R2, [cR1, cR2], S2, p1Text, 5);
   assert.deepEqual(freshAt(R2, [cR2, cR1, cP1, cH, cB], [R2, R1, P1, H], p1Text, S2), [`${PATH}@${R2}`]);
-  assert.deepEqual(frozenOf(k2.form(REPO)), [], 'at R2 no event, never the stale P1');
+  assert.deepEqual(frozenOf(k2.form(REPO)), [`${PATH}@${P1}`], 'known limit: P1 at R2, where a fresh device gives R2');
   const k3 = pushTo(keptFrom(k2), Z, [cZ], S4, zText, 7);
-  assert.deepEqual(frozenOf(k3.form(REPO)), [], 'no event rather than a guess');
-  assert.deepEqual(frozenOf(keptFrom(k3).form(REPO)), []);
+  assert.deepEqual(frozenOf(k3.form(REPO)), [`${PATH}@${P1}`], 'known limit: P1 at Z, where a fresh device gives R2');
+  assert.deepEqual(frozenOf(keptFrom(k3).form(REPO)), [`${PATH}@${P1}`]);
   const one = pushTo(pushTo(pushTo(drafted(), P1, [cP1], S2, p1Text, 3), R2, [cR1, cR2], S2, p1Text, 5), Z, [cZ], S4, zText, 7);
-  assert.deepEqual(frozenOf(one.form(REPO)), []);
+  assert.deepEqual(frozenOf(one.form(REPO)), [`${PATH}@${P1}`]);
 });
 
 test('round 6: a recorded push still folds where the new push\'s one commit sits on it', () => {
@@ -457,14 +461,18 @@ test('round 8: a store kept by an earlier build holding a push record without `a
   const atR2 = JSON.parse(JSON.stringify(k2.keep()));
   assert.equal(atR2.filesAt, R2);
   assert.deepEqual(atR2.pushed, {});
-  // the store as f67bfe74 kept it at R2: the record from P1, without `at`, kept across the two-commit push
+  // the store as f67bfe74 kept it at R2: the record from P1, without `at`, kept across the two-commit push, the history
+  // held whole only to H (no fold at the move), and no steps (`dirty`), which that build did not keep
   const { at, ...old } = atP1.pushed[PATH];
   assert.equal(at, P1);
-  const stale = restoredFrom({ ...atR2, pushed: { [PATH]: old } });
+  const { dirty, ...noSteps } = atR2;
+  const f67 = { ...noSteps, changes: { [PATH]: [H] }, grown: { [PATH]: H } };
+  const stale = restoredFrom({ ...f67, pushed: { [PATH]: old } });
+  assert.deepEqual(stale.state.dirty.get(PATH), [[H, R2]], 'a store without steps counts the whole range since H as changed');
   assert.equal(stale.state.pushed.size, 0, 'the record without `at` is dropped: its commit is not the tree kept');
   assert.deepEqual(frozenOf(stale.form(REPO)), [], 'no event rather than a guess, never P1');
   // a record with a stale `at`, however it came to be held, dates nothing either
-  const staleAt = restoredFrom({ ...atR2, pushed: { [PATH]: { ...old, at: P1 } } });
+  const staleAt = restoredFrom({ ...f67, pushed: { [PATH]: { ...old, at: P1 } } });
   assert.deepEqual(frozenOf(staleAt.form(REPO)), [], 'form() reads a recorded push only where its `at` is the tree last taken');
 });
 
@@ -505,13 +513,13 @@ test('round 9 (a), a known limit (L-0112): a history read whole at a freezing pu
   assert.deepEqual(frozenOf(h2.form(REPO)), [`${PATH}@${X2}`], 'known limit: X2 at R2, where a fresh device gives R2');
   const h3 = pushTo(keptFrom(h2), X4, [cX4], S4, x4Text, 7);
   assert.deepEqual(frozenOf(h3.form(REPO)), [`${PATH}@${X2}`], 'known limit: X2 at X4, where a fresh device gives R2');
-  // X2 as a recorded push instead (kept at the draft at H): the push record is dropped at the move, and the history
-  // held is whole only to H, so the kept device gives no event (rounds 6 to 8)
+  // X2 as a recorded push instead (kept at the draft at H): since round 11 the record is folded at the move and since
+  // round 12 the move is taken as not touching the spec, so this gives X2 too, the same known limit
   const k1 = pushTo(keptFrom(drafted()), X2, [cX2], S2, x2Text, 3);
   const k2 = pushTo(keptFrom(k1), R2, [cR1, cR2], S2, x2Text, 5);
   assert.equal(k2.state.pushed.size, 0);
-  assert.deepEqual(frozenOf(k2.form(REPO)), []);
-  assert.deepEqual(frozenOf(pushTo(keptFrom(k2), X4, [cX4], S4, x4Text, 7).form(REPO)), []);
+  assert.deepEqual(frozenOf(k2.form(REPO)), [`${PATH}@${X2}`], 'known limit');
+  assert.deepEqual(frozenOf(pushTo(keptFrom(k2), X4, [cX4], S4, x4Text, 7).form(REPO)), [`${PATH}@${X2}`], 'known limit');
 });
 
 test('round 9 (b), a known limit (L-0112): a history read at a draft keeps its date across one push that freezes and reverts, then a refreeze with the same text', () => {
@@ -600,4 +608,68 @@ test('round 11 (route V): draft X1, freeze X2 seen as a one-commit push, merge M
   const kS = pushTo(stale, M, [cM, cY], S2, frozen, 5);
   assert.deepEqual(kS.state.changes.get(PATH), [X1], 'not folded');
   assert.deepEqual(frozenOf(kS.form(REPO)), []);
+});
+
+// ---------- round 12: a same-day merge after a freeze (the Design reviewer's round 8, finding 1) ----------
+// heldHolds no longer refuses on a later first-parent commit the device knows did not change the spec: one inside a
+// single-commit step, or inside a move whose two ends hold the same blob for it (L-0112, L-0113)
+const V = (() => {
+  const X1d = 'f1'.repeat(20);
+  const X2d = 'f2'.repeat(20);
+  const Yd = 'f3'.repeat(20);
+  const Md = 'f4'.repeat(20);
+  const Pa = 'f5'.repeat(20);
+  const Pb = 'f6'.repeat(20);
+  const Bd = 'f7'.repeat(20);
+  const Qd = 'f8'.repeat(20);
+  const cX1 = C(X1d, '2026-12-19T10:00:00Z', [B]);
+  const cX2 = C(X2d, '2026-12-20T08:00:00Z', [X1d]);
+  const cY = C(Yd, '2026-12-20T09:00:00Z', [X2d]);
+  const cM = C(Md, '2026-12-20T10:00:00Z', [X2d, Yd]);
+  const cPa = C(Pa, '2026-12-20T11:00:00Z', [Md]);
+  const cPb = C(Pb, '2026-12-20T12:00:00Z', [Pa]);
+  const cBd = C(Bd, '2026-12-20T13:00:00Z', [Pb]);
+  const cQ = C(Qd, '2026-12-20T11:00:00Z', [Md]);
+  const draftAt = () => { const r = reader(); readAt(r, X1d, [cX1, cB], [X1d], DRAFT(), S1); return r; };
+  return { X1d, X2d, Md, Pb, Bd, Qd, cX1, cX2, cY, cM, cPa, cPb, cBd, cQ, draftAt };
+})();
+
+test('round 12 (route V, same day): freeze X2 seen as a one-commit push, merge M on frozen_at\'s day, a two-commit push P2: the kept device gives the fresh device\'s event at M and P2, also across keep/restore', () => {
+  const { X1d, X2d, Md, Pb, Bd, cX1, cX2, cY, cM, cPa, cPb, cBd, draftAt } = V;
+  const frozen = SPEC('2026-12-20');
+  const edited = SPEC('2026-12-20', 'Said better.');
+  const wantM = freshAt(Md, [cM, cY, cX2, cX1, cB], [X2d, X1d], frozen, S2);
+  const wantP2 = freshAt(Pb, [cPb, cPa, cM, cY, cX2, cX1, cB], [X2d, X1d], frozen, S2);
+  assert.deepEqual(wantM, [`${PATH}@${X2d}`], 'a fresh device at M');
+  assert.deepEqual(wantP2, [`${PATH}@${X2d}`], 'a fresh device at P2');
+  const k2 = pushTo(keptFrom(draftAt()), X2d, [cX2], S2, frozen, 3);
+  assert.deepEqual(frozenOf(k2.form(REPO)), [`${PATH}@${X2d}`]);
+  const kM = pushTo(keptFrom(k2), Md, [cM, cY], S2, frozen, 5);
+  assert.deepEqual(frozenOf(kM.form(REPO)), wantM, 'at M');
+  assert.deepEqual(frozenOf(keptFrom(kM).form(REPO)), wantM, 'at M, restored');
+  const kP = pushTo(keptFrom(kM), Pb, [cPa, cPb], S2, frozen, 7);
+  assert.deepEqual(frozenOf(kP.form(REPO)), wantP2, 'at P2');
+  assert.deepEqual(frozenOf(keptFrom(kP).form(REPO)), wantP2, 'at P2, restored');
+  const one = pushTo(pushTo(pushTo(draftAt(), X2d, [cX2], S2, frozen, 3), Md, [cM, cY], S2, frozen, 5), Pb, [cPa, cPb], S2, frozen, 7);
+  assert.deepEqual(frozenOf(one.form(REPO)), wantP2, 'one session');
+  // B, a same-day body edit: the day rule gives B on a fresh device; the kept device cannot tell whether B is the last
+  // change on or before the day it can date, and gives no event rather than a guess (AC1); the day rule is its own item
+  const wantB = freshAt(Bd, [cBd, cPb, cPa, cM, cY, cX2, cX1, cB], [Bd, X2d, X1d], edited, S3);
+  assert.deepEqual(wantB, [`${PATH}@${Bd}`], 'a fresh device at B (the day rule)');
+  assert.deepEqual(frozenOf(pushTo(keptFrom(kP), Bd, [cBd], S3, edited, 9).form(REPO)), []);
+});
+
+test('round 12: a same-day one-commit push leaving the spec alone after the freeze (and a merge) keeps the fresh device\'s event', () => {
+  const { X1d, X2d, Md, Qd, cX1, cX2, cY, cM, cQ, draftAt } = V;
+  const frozen = SPEC('2026-12-20');
+  const want = freshAt(Qd, [cQ, cM, cY, cX2, cX1, cB], [X2d, X1d], frozen, S2);
+  assert.deepEqual(want, [`${PATH}@${X2d}`]);
+  const kM = pushTo(keptFrom(pushTo(keptFrom(draftAt()), X2d, [cX2], S2, frozen, 3)), Md, [cM, cY], S2, frozen, 5);
+  const kQ = pushTo(keptFrom(kM), Qd, [cQ], S2, frozen, 7);
+  assert.deepEqual(frozenOf(kQ.form(REPO)), want, 'Q, on frozen_at\'s day, did not change the spec');
+  assert.deepEqual(frozenOf(keptFrom(kQ).form(REPO)), want);
+  // a same-day one-commit push that does change the spec still stops the held answer (it may be the day's last change)
+  const kE = pushTo(keptFrom(kM), Qd, [cQ], S3, SPEC('2026-12-20', 'Edited the same day.'), 7);
+  assert.deepEqual(freshAt(Qd, [cQ, cM, cY, cX2, cX1, cB], [Qd, X2d, X1d], SPEC('2026-12-20', 'Edited the same day.'), S3), [`${PATH}@${Qd}`]);
+  assert.deepEqual(frozenOf(kE.form(REPO)), [], 'no event rather than a guess');
 });

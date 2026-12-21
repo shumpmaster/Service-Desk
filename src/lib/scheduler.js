@@ -2261,6 +2261,11 @@ export function createPageReader({ classOf, now }) {
     // pushedChanges), while `at` is the tree last taken. At the spec's next change a single-parent push folds into the
     // history whether or not it froze it (singleParentChanges)
     pushed: new Map(),
+    // path -> [[from, to], ...], for a `grown` spec: the tree moves taken since the head its held history is whole to
+    // (`grown`) at which its blob changed, each from the tree last taken to the new one. A later first-parent commit
+    // outside these steps is known not to have changed the spec (a single-parent step, or under L-0112 and L-0113 a move
+    // whose two ends hold the same blob), so heldHolds does not refuse on its date
+    dirty: new Map(),
     givenUp: new Set(), // blob shas whose reads failed STRIKES times (this opening only)
     tries: new Map(), // key -> { n, cycle }: failed reads, asked again at a later read cycle
     ledger: freshLedger(),
@@ -2299,6 +2304,14 @@ export function createPageReader({ classOf, now }) {
       for (const [p, cs] of Object.entries(k.changes || {})) if (Array.isArray(cs) && cs.every(isSha)) s.changes.set(p, cs);
       for (const [p, cs] of Object.entries(k.histFirst || {})) if (Array.isArray(cs) && cs.every(isSha)) s.histFirst.set(p, cs);
       for (const [p, b] of Object.entries(k.grown || {})) if (isSha(b) && s.changes.has(p)) s.grown.set(p, b);
+      // a store kept without the steps (an earlier build of this item): the whole range since `grown` counts as changed
+      const kd = k.dirty && typeof k.dirty === 'object' ? k.dirty : null;
+      for (const [p, b] of s.grown) {
+        const d = kd ? kd[p] : undefined;
+        if (Array.isArray(d) && d.every((x) => Array.isArray(x) && x.length === 2 && x.every(isSha))) s.dirty.set(p, d.map((x) => [x[0], x[1]]));
+        else if (!kd && isSha(s.filesAt)) s.dirty.set(p, [[b, s.filesAt]]);
+        else s.dirty.set(p, []);
+      }
       // a record kept without `at` (by an earlier build) is sound only where its own commit is the tree kept: a later tree
       // may have changed the spec and restored its text, unseen, so elsewhere it is dropped
       for (const [p, x] of Object.entries(k.pushed || {})) {
@@ -2331,7 +2344,7 @@ export function createPageReader({ classOf, now }) {
       commits: [...s.commits.values()], extra: [...s.extra.values()],
       branches: s.branches.list ? { list: s.branches.list, at: s.branches.at } : null,
       files: Object.fromEntries(s.files), filesAt: s.filesAt, texts: Object.fromEntries(s.texts), adding, histLast: Object.fromEntries(s.histLast),
-      changes: Object.fromEntries(s.changes), histFirst: Object.fromEntries(s.histFirst), grown: Object.fromEntries(s.grown),
+      changes: Object.fromEntries(s.changes), histFirst: Object.fromEntries(s.histFirst), grown: Object.fromEntries(s.grown), dirty: Object.fromEntries(s.dirty),
       pushed: Object.fromEntries(s.pushed),
       ledger: { at: l.at, shas: l.shas, histDone: l.histDone, last: l.last, blob: l.blob, oldest: l.oldest, versions: l.versions, texts: Object.fromEntries(l.texts) },
       compares: s.compares.map((c) => ({ base: c.base, head: c.head })) };
@@ -2354,7 +2367,7 @@ export function createPageReader({ classOf, now }) {
   function rewrite(sha) {
     s.compares = [];
     s.pinned = sha; s.cur = sha; s.queued = sha; s.list = freshList(sha);
-    s.commits.clear(); s.extra.clear(); s.adding.clear(); s.histLast.clear(); s.changes.clear(); s.histFirst.clear(); s.grown.clear(); s.pushed.clear();
+    s.commits.clear(); s.extra.clear(); s.adding.clear(); s.histLast.clear(); s.changes.clear(); s.histFirst.clear(); s.grown.clear(); s.pushed.clear(); s.dirty.clear();
     s.ledger = freshLedger(s.ledger.texts);
     s.filesAt = null;
     for (const k of [...s.tries.keys()]) if (!k.startsWith('blob:')) s.tries.delete(k);
@@ -2414,7 +2427,7 @@ export function createPageReader({ classOf, now }) {
       for (const [p, x] of [...s.pushed]) {
         if (s.files.has(p) && x.at === s.filesAt) {
           const settled = singleParentChanges(p) || pushedChanges(p);
-          if (settled) { s.changes.set(p, settled); s.grown.set(p, s.filesAt); }
+          if (settled) { s.changes.set(p, settled); s.grown.set(p, s.filesAt); s.dirty.set(p, []); }
         }
         s.pushed.delete(p);
       }
@@ -2426,7 +2439,7 @@ export function createPageReader({ classOf, now }) {
     }
     for (const [p, b] of next) {
       if (!s.files.has(p) || s.files.get(p) === b) continue;
-      if (s.histFirst.has(p)) { s.histFirst.delete(p); s.changes.delete(p); s.grown.delete(p); s.pushed.delete(p); continue; }
+      if (s.histFirst.has(p)) { s.histFirst.delete(p); s.changes.delete(p); s.grown.delete(p); s.pushed.delete(p); s.dirty.delete(p); continue; }
       const x = s.pushed.get(p);
       const whole = Boolean(x && oneStep && x.at === s.filesAt);
       const settled = whole ? singleParentChanges(p) || pushedChanges(p) : null;
@@ -2434,8 +2447,11 @@ export function createPageReader({ classOf, now }) {
       s.pushed.delete(p);
       if (s.changes.has(p) && !s.grown.has(p) && isSha(s.filesAt)) {
         s.grown.set(p, s.filesAt);
+        s.dirty.set(p, []);
         if (onePush) s.pushed.set(p, { sha: s.cur, was: s.files.get(p), at: s.cur });
       } else if (s.changes.has(p) && !s.grown.has(p)) s.changes.delete(p);
+      // this step changed the spec: a later commit in it may have, on any day
+      if (s.grown.has(p) && isSha(s.filesAt)) { if (!s.dirty.has(p)) s.dirty.set(p, []); s.dirty.get(p).push([s.filesAt, s.cur]); } else s.dirty.delete(p);
     }
     for (const [p, b] of next) s.files.set(p, b);
     // the ledger changed in the tree: its history is read again at the new head, and its new versions (AC7's ℓ)
@@ -2649,7 +2665,7 @@ export function createPageReader({ classOf, now }) {
         if (shas && it.page === 1 && last === 2) s.histFirst.set(it.path, shas);
         return;
       }
-      s.grown.delete(it.path); s.pushed.delete(it.path);
+      s.grown.delete(it.path); s.pushed.delete(it.path); s.dirty.delete(it.path);
       if (shas && last === 1) s.changes.set(it.path, shas);
       else if (shas && last === 2 && s.histFirst.has(it.path)) s.changes.set(it.path, [...new Set([...s.histFirst.get(it.path), ...shas])]);
       s.histFirst.delete(it.path);
@@ -2733,9 +2749,16 @@ export function createPageReader({ classOf, now }) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(at)) return false;
     const get = (sha) => s.commits.get(sha) || s.extra.get(sha);
     const seen = new Set();
+    // walking back from the head: a commit is dated only inside a step that changed the spec (dirty), or past the tree
+    // last taken, where no step is known yet; elsewhere it is known not to have changed it (L-0112, L-0113)
+    const steps = new Map((s.dirty.get(p) || []).map(([from, to]) => [to, from]));
+    let until = s.cur !== s.filesAt ? s.filesAt || base : null;
     for (let c = get(s.cur); c && !seen.has(c.sha); c = get(c.parents && c.parents[0] && c.parents[0].sha)) {
       if (c.sha === base) return true;
       seen.add(c.sha);
+      if (until && c.sha === until) until = null;
+      if (!until && steps.has(c.sha)) until = steps.get(c.sha);
+      if (!until) continue;
       const d = c.commit && c.commit.committer && c.commit.committer.date;
       const n = typeof d === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d) ? Date.parse(d) : NaN;
       if ((Number.isFinite(n) ? new Date(n).toISOString().slice(0, 10) : '9999') <= at) return false;

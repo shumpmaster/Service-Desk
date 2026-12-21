@@ -1424,3 +1424,18 @@ licenses_next: the join-test markers; the merge branch with main's ledger first;
 decided_by: owner ("Warn for this range (Recommended)", "Merge at M7 (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-route-to-main.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0107 — A merge that places a record on main stays its own row; the record's event sits beside it
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: S-020 table rule (x) says of the main-line commit that dates a record's event, "the commit's own event rolls into it" (specs/S-020.md:581). Under L-0102 that commit is now mostly a pull request's merge, which has its own row; the Design reviewer's round 1 on build/builder/S-020-mainline found 9 merges folded under the new rows on Service-Desk's page, so "Big moments" and "Only what was merged" lost them and the branch map lost their merge marks; one merge (bf1f6c63) holding a spec and four experiments folded under the first experiment's row by file order. Filed as questions/P-005-merge-rolls.md (#582).
+decision: Where the main-line commit that dates a rule (x) event is a merge, the merge stays its own row, in every filter and on the branch map; the record's event takes the merge's time, names it in its Records, and nothing rolls into it. Where that commit is a plain commit, rule (x) applies as written and the commit rolls into the event. The question of which event a merge with several records folds under does not arise.
+licenses_next: a Builder round on build/builder/S-020-mainline; the Design reviewer and the Reviewer on it
+options_considered: folding the merge under the event, with the filters changed to look inside folded rows and a further ruling on which event a merge with several records folds under
+decided_by: owner ("Keep merge its own row (Recommended)", 2026-12-21, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-merge-rolls.md)
+proposed_by: chief-of-staff
+reversibility: reversible

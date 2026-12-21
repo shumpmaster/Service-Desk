@@ -441,10 +441,11 @@ export function commitWriters(clone, shas) {
 // P-005 merge-writer card (the owner's "GitHub, like the merge (Recommended)", questions/P-005-merge-writer.md, #584;
 // ledger L-0110): where the main-line commit that dates one of the four rows of S-020 table rule (x) is a merge, the
 // event's who, writer and time follow J1's merge line (S-020 J1, "merge"; "Who acted"), not the plain-commit line:
-// `writer` the agent its `Merged-By:` line names (`the Orchestrator` for `orchestrator`); else, where the merge commit
-// carries an `Agent-Session:` trailer, the agent its author names; else `GitHub` (the merge's GitHub who fields, J1:
-// "`writer` `GitHub`"). A plain (one-parent) commit keeps `commitWriters`, J1's commit line, as before. Used for those
-// four rows only; every other event keeps `commitWriters`, which is unchanged. Returns sha -> { w, merge }.
+// `writer` the agent its `Merged-By:` line names (`the Orchestrator` for `orchestrator`), else `GitHub` (S-020:690,
+// "`writer` `GitHub`"; an `Agent-Session:` trailer on the merge commit sets only a reconstructed `who`, never
+// `writer`, so it is not read here). A plain (one-parent) commit keeps `commitWriters`, J1's commit line, as before.
+// Used for those four rows only; every other event keeps `commitWriters`, which is unchanged. Returns sha ->
+// { w, merge }.
 export function mainLineWriters(clone, shas) {
   const m = new Map();
   const want = [...new Set(shas.filter(Boolean))];
@@ -453,12 +454,11 @@ export function mainLineWriters(clone, shas) {
   for (let i = 0; i < want.length; i += 2000) {
     const out = git(clone, ['log', '--no-walk=unsorted', '--stdin', '--format=%H%x1f%an%x1f%P%x1f%(trailers:key=Agent-Session,valueonly,separator=%x2c)%x1f%(trailers:key=Merged-By,valueonly,separator=%x2c)'], { input: want.slice(i, i + 2000).join('\n') + '\n' });
     for (const l of lines(out)) {
-      const [h, an, ps, session, mergedBy] = l.split('\x1f');
+      const [h, , ps, , mergedBy] = l.split('\x1f');
       const merge = ps.trim().split(' ').length > 1;
       let w;
       if (!merge) w = plain.get(h);
       else if (mergedBy && mergedBy.trim()) w = named(mergedBy.split(',')[0].trim());
-      else if (session && session.trim()) w = named(an);
       else w = 'GitHub';
       m.set(h, { w, merge });
     }

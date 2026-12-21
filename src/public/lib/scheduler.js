@@ -2403,13 +2403,10 @@ export function createPageReader({ classOf, now }) {
     // moves on to it; any other move (several commits, a merge, a gap) may hold a change and its restore, unseen, so the
     // record is dropped there (pushedChanges would date a stale push, and a fold would claim a history not held)
     const oneStep = onePush && Array.isArray(headC.parents) && headC.parents.length === 1;
-    // any other move from a tree taken (several commits, a merge, a gap) may have changed a spec and restored its text,
-    // unseen: no held spec history is whole across it. Every one is dropped with its `grown` mark and push record, and a
-    // history whose last page is not yet read is read again from its first page at the new head (AC1)
-    if (isSha(s.filesAt) && s.filesAt !== s.cur && !oneStep) {
-      for (const p of s.histFirst.keys()) s.histLast.delete(p);
-      s.changes.clear(); s.histFirst.clear(); s.grown.clear(); s.pushed.clear();
-    }
+    // L-0112 (the owner's answer, questions/P-005-kept-freeze.md): any other move from a tree taken (several commits, a
+    // merge, a gap) keeps the held spec histories and their `grown` marks, so a frozen spec's event stays on a kept
+    // device. A known limit: a move that changes a spec and restores its exact text inside it is not seen, and the kept
+    // device can then date the freeze where a fresh device would not. Push records are dropped at such a move (below)
     for (const [p, x] of [...s.pushed]) {
       if (!s.files.has(p) || next.get(p) !== s.files.get(p)) continue;
       if (oneStep && x.at === s.filesAt) s.pushed.set(p, { ...x, at: s.cur });

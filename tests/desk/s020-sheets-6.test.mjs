@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { pageModel, overlayOf } from '../../src/lib/tl-page.js';
 import { handoverCard, NR } from '../../src/lib/tl-sheets.js';
 import { textOf, toHtml } from '../../src/lib/tl-shell.js';
-import { createDesk } from '../../src/lib/scheduler.js';
+import { createDesk, pageStoreName } from '../../src/lib/scheduler.js';
 import { createStore } from '../../src/lib/store.js';
 import { CONFIG, fakeClock } from './helpers.mjs';
 
@@ -118,7 +118,7 @@ test('Piece 12 on the real desk: the sheets and the reader get every record file
   one.desk.keepPages();
   await Promise.resolve();
   one.desk.stop();
-  assert.ok(pageStore.kept.has(one.SD.name), 'the read is kept on the device');
+  assert.ok(pageStore.kept.has(pageStoreName(one.SD.name)), 'the read is kept on the device');
 
   // a later open: its reads have not come back; the page is drawn from the kept read, its sheets with it
   const two = deskOf({ pageStore, silent: true });

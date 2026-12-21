@@ -1,0 +1,186 @@
+// The Reviewer's round 1 on the main-line fix (docs/briefs/P-005-S-020-builder-mainline-3.md): a spec's history on main
+// (`changes`, S-020:510 and :120) as the page keeps it on the device. Finding 1: the kept read's form changed, so it
+// moves to a new store name and the old one is deleted (S-025 AC4). Finding 2: a two-page history interrupted between
+// its pages finishes with its changes. Finding 4: a push that changes a frozen spec keeps its frozen event at the same
+// commit, on a kept device and a fresh one alike (S-020 AC47), with no history read (S-025 AC4). Every record is MADE UP.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readTimeline } from '../../src/lib/eventreader.js';
+import { createDesk, createPageReader, pageFileClass, pageStoreName, PAGE_STORE_VERSION } from '../../src/lib/scheduler.js';
+import { createStore, memoryPageStore } from '../../src/lib/store.js';
+import { CONFIG, fakeClock } from './helpers.mjs';
+
+const REPO = 'o/Service-Desk';
+const NOW = '2026-12-20T00:00:00Z';
+const PATH = 'specs/S-040.md';
+const C = (s, date, parents) => ({ sha: s, parents: parents.map((x) => ({ sha: x })),
+  commit: { message: 'x', author: { name: 'definer', date }, committer: { date } } });
+const SPEC = (at, body = 'It works.') => `# Spec S-040 — x\n\nstatus: frozen${at ? `   frozen_at: ${at}` : ''}   workstream: P-001\nwork-type: fix   design_id: P-001\n\n${body}\n`;
+const frozenOf = (form) => readTimeline({ now: NOW, projects: [form] }).events
+  .filter((e) => e.kind === 'other' && e.kind_name === 'A spec is frozen').map((e) => e.source);
+const reader = () => createPageReader({ classOf: pageFileClass, now: () => Date.parse(NOW) });
+
+const H = 'a'.repeat(40);
+const B = 'b'.repeat(40);
+const H2 = 'c'.repeat(40);
+const S1 = '1'.repeat(40);
+const S2 = '2'.repeat(40);
+const cB = C(B, '2026-11-13T00:00:00Z', []);
+const cH = C(H, '2026-11-14T00:00:00Z', [B]);
+const cH2 = C(H2, '2026-11-15T00:00:00Z', [H]);
+
+/** A whole first read at `head`: its commit list, the spec's history (`shas`, one page) and its text. */
+function readAt(r, head, commits, shas, text, blob) {
+  r.head(head);
+  const ctx = { cycle: 1, head, tree: new Map([[PATH, { sha: blob }]]), deskHistory: () => null, deskBlob: () => null };
+  const first = r.plan(25, ctx);
+  r.apply(first, first.map((it) => (it.k === 'list' ? { ok: true, last: 1, commits } : { ok: true, next: null, list: [] })), 1);
+  const next = r.plan(25, { ...ctx, cycle: 2 });
+  r.apply(next, next.map((it) => (it.k === 'history' ? { ok: true, last: 1, oldest: commits[commits.length - 1], shas } : { ok: true, text })), 2);
+  assert.ok(r.done(), 'the read is whole');
+}
+
+/** A kept device: the read at H restored, then a push to H2 that changes the spec (read as ahead), and its new text. */
+function keptThenPush(text1, shas1, text2) {
+  const r = reader();
+  readAt(r, H, [cH, cB], shas1, text1, S1);
+  const kept = reader();
+  assert.ok(kept.restore(JSON.parse(JSON.stringify(r.keep()))));
+  kept.head(H2);
+  const ctx = { cycle: 3, head: H2, tree: new Map([[PATH, { sha: S2 }]]), deskHistory: () => null, deskBlob: () => null };
+  const cmp = kept.plan(25, ctx);
+  kept.apply(cmp, cmp.map((it) => (it.k === 'compare' ? { ok: true, status: 'ahead', last: 1, commits: [cH2] } : { ok: true, next: null, list: [] })), 3);
+  const after = kept.plan(25, { ...ctx, cycle: 4 });
+  assert.deepEqual(after.map((it) => it.k), ['blob'], 'no history read for a file whose adding commit is kept (S-025 AC4)');
+  kept.apply(after, [{ ok: true, text: text2 }], 4);
+  assert.ok(kept.done());
+  return kept;
+}
+/** A fresh device at H2: the spec's whole history read there. */
+function fresh(shas, text) {
+  const r = reader();
+  readAt(r, H2, [cH2, cH, cB], shas, text, S2);
+  return r;
+}
+
+test('finding 4 (S-020 AC47): a push changing a frozen spec\'s body keeps its frozen event at the same commit, on a kept device and a fresh one alike', () => {
+  // frozen_at a day: the last main-line change on or before it, H; the push's commit is a day later
+  const kept = keptThenPush(SPEC('2026-11-14'), [H, B], SPEC('2026-11-14', 'It works, said better.'));
+  const k = frozenOf(kept.form(REPO));
+  assert.deepEqual(k, [`${PATH}@${H}`], 'the kept device keeps the frozen event at H');
+  assert.deepEqual(frozenOf(fresh([H2, H, B], SPEC('2026-11-14', 'It works, said better.')).form(REPO)), k, 'a fresh device gives the same');
+  // frozen_at a named commit
+  const named = keptThenPush(SPEC(B.slice(0, 12)), [H, B], SPEC(B.slice(0, 12), 'Changed.'));
+  const n = frozenOf(named.form(REPO));
+  assert.deepEqual(n, [`${PATH}@${B}`]);
+  assert.deepEqual(frozenOf(fresh([H2, H, B], SPEC(B.slice(0, 12), 'Changed.')).form(REPO)), n);
+});
+
+test('finding 4: where the later change could move the answer, the kept device gives what a fresh one gives or no event, never a guess (AC1)', () => {
+  // no frozen_at, one change held: a whole history now holds two, and gives none; so does the kept device
+  const one = keptThenPush(SPEC(null), [B], SPEC(null, 'Changed.'));
+  assert.deepEqual(frozenOf(one.form(REPO)), []);
+  assert.deepEqual(frozenOf(fresh([H2, B], SPEC(null, 'Changed.')).form(REPO)), []);
+  // frozen_at a day the push's commit falls on: the push may have changed it, which no read held can tell
+  const sameDay = keptThenPush(SPEC('2026-11-15'), [H, B], SPEC('2026-11-15', 'Changed.'));
+  assert.deepEqual(frozenOf(sameDay.form(REPO)), [], 'no event rather than a guess');
+  // before the new text is read the event waits for it
+  const r = reader();
+  readAt(r, H, [cH, cB], [H, B], SPEC('2026-11-14'), S1);
+  r.head(H2);
+  const ctx = { cycle: 3, head: H2, tree: new Map([[PATH, { sha: S2 }]]), deskHistory: () => null, deskBlob: () => null };
+  const cmp = r.plan(25, ctx);
+  r.apply(cmp, cmp.map((it) => (it.k === 'compare' ? { ok: true, status: 'ahead', last: 1, commits: [cH2] } : { ok: true, next: null, list: [] })), 3);
+  r.plan(25, { ...ctx, cycle: 4 });
+  assert.deepEqual(frozenOf(r.form(REPO)), []);
+  // a rewritten main drops the held history (S-025 AC4)
+  const k = keptThenPush(SPEC('2026-11-14'), [H, B], SPEC('2026-11-14', 'x'));
+  const D = 'd'.repeat(40);
+  k.head(D);
+  const c2 = k.plan(25, { cycle: 5, head: D, tree: new Map([[PATH, { sha: S2 }]]), deskHistory: () => null, deskBlob: () => null });
+  k.apply(c2, c2.map((it) => (it.k === 'compare' ? { ok: true, status: 'diverged', last: 1, commits: [] } : { ok: true, next: null, list: [] })), 5);
+  assert.equal(k.state.changes.size + k.state.grown.size, 0);
+});
+
+test('finding 2: a two-page spec history interrupted between its pages finishes, at the next open, with its changes and its frozen event', () => {
+  const r = reader();
+  r.head(H);
+  const ctx = { cycle: 1, head: H, tree: new Map([[PATH, { sha: S1 }]]), deskHistory: () => null, deskBlob: () => null };
+  const first = r.plan(25, ctx);
+  r.apply(first, first.map((it) => (it.k === 'list' ? { ok: true, last: 1, commits: [cH, cB] } : { ok: true, next: null, list: [] })), 1);
+  const p1 = r.plan(25, { ...ctx, cycle: 2 });
+  r.apply(p1, p1.map((it) => (it.k === 'history' ? { ok: true, last: 2, shas: [H] } : { ok: true, text: SPEC('2026-11-14') })), 2);
+  assert.ok(!r.done(), 'page 2 is not read: the device closes here');
+  const again = reader();
+  assert.ok(again.restore(JSON.parse(JSON.stringify(r.keep()))));
+  const p2 = again.plan(25, { ...ctx, cycle: 3 });
+  assert.deepEqual(p2.filter((it) => it.k !== 'branches').map((it) => [it.k, it.page]), [['history', 2]], 'the last page only (and a new opening\'s branches round)');
+  again.apply(p2, p2.map((it) => (it.k === 'history' ? { ok: true, last: 2, oldest: cB, shas: [B] } : { ok: true, next: null, list: [] })), 3);
+  assert.ok(again.done());
+  assert.deepEqual(frozenOf(again.form(REPO)), [`${PATH}@${H}`]);
+  assert.deepEqual(frozenOf(fresh([H2, H, B], SPEC('2026-11-14')).form(REPO)).length, 1);
+});
+
+// ---------- finding 1, on the desk ----------
+const SD = CONFIG.projects.find((p) => p.model === 'v3');
+const T0 = Date.parse('2026-12-10T18:00:00Z');
+const ROOT = 'e'.repeat(40);
+const TREE = '9'.repeat(40);
+const MAIN = [C(H, '2026-12-10T17:00:00Z', [ROOT]), C(ROOT, '2026-12-09T00:00:00Z', [])];
+const DSPEC = '# Spec S-001 — Build it\n\nstatus: frozen   frozen_at: 2026-12-10   workstream: P-001\nmilestones: M2\n';
+const DPATH = 'specs/S-001.md';
+
+function makeCall(clock) {
+  return async (path, body) => {
+    if (path === '/api/poll') {
+      return { ok: true, status: 200, json: { project: body.project, state: 'ok', reason: null, retryAfter: null, readAt: new Date(clock.now()).toISOString(),
+        head: body.head ? null : { sha: H, treeSha: TREE, committedAt: '2026-12-10T17:00:00Z' }, etags: {}, pulls: [], pullUrls: [], pullNext: [],
+        checks: [], checkUrls: [], checkNext: [], checksState: 'ok',
+        tree: body.head ? null : JSON.stringify({ sha: TREE, truncated: false, tree: [{ path: DPATH, mode: '100644', type: 'blob', sha: S1, size: DSPEC.length }] }),
+        ...(body.active ? { active: { runs: { queued: '{"workflow_runs":[]}', in_progress: '{"workflow_runs":[]}', waiting: '{"workflow_runs":[]}' }, etags: {} } } : {}) } };
+    }
+    const pageAnswer = (it) => {
+      if (it.k === 'list') return { ok: true, last: 1, commits: it.page === 1 ? MAIN : [] };
+      if (it.k === 'branches') return { ok: true, next: null, list: [{ name: 'main', commit: MAIN[0] }] };
+      if (it.k === 'history') return { ok: true, last: 1, oldest: MAIN[1], shas: it.path === DPATH ? [H, ROOT] : [] };
+      if (it.k === 'blob') return it.sha === S1 ? { ok: true, text: DSPEC } : { ok: false, status: 404 };
+      return { ok: false, status: 404 };
+    };
+    const blobs = (body.blobs || []).includes(S1) ? { [S1]: DSPEC } : {};
+    return { ok: true, status: 200, json: { project: body.project, state: 'ok', blobs, history: {}, compare: {},
+      ...(Array.isArray(body.page) ? { page: body.page.map(pageAnswer) } : {}) } };
+  };
+}
+const settle = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r)); };
+async function open(store, minutes) {
+  const clock = fakeClock(T0);
+  const pageStore = memoryPageStore(store);
+  const desk = createDesk({ config: { ...CONFIG, projects: [SD] }, call: makeCall(clock), clock, store: createStore(null), pageStore, isVisible: () => true, onChange: () => {}, j11: true });
+  desk.wantPage(SD.name);
+  desk.start();
+  for (let m = 0; m < minutes; m++) { await clock.runUntil(T0 + m * 60_000 + 1000); await settle(); }
+  const page = desk.states.get(SD.name).page;
+  const out = { restored: page.restored, done: page.done(), frozen: frozenOf(page.form(SD.repo)) };
+  desk.keepPages();
+  desk.stop();
+  await settle();
+  return { ...out, store: pageStore.dump() };
+}
+
+test('finding 1 (S-025 AC4): a kept read of the older form is not restored, its store name is deleted, and the frozen events appear on the next read', async () => {
+  assert.equal(PAGE_STORE_VERSION, 2);
+  const now = await open({}, 4);
+  assert.ok(now.done);
+  assert.deepEqual(now.frozen, [`${DPATH}@${H}`]);
+  const v2 = now.store[pageStoreName(SD.name)];
+  assert.equal(v2.v, 2, 'kept under the new form\'s store name');
+  // the read as the older form kept it: no spec histories, v1, under the project's bare name
+  const { changes, histFirst, grown, ...rest } = JSON.parse(JSON.stringify(v2));
+  const v1 = { ...rest, v: 1 };
+  const later = await open({ [SD.name]: v1 }, 4);
+  assert.equal(later.restored, false, 'the older form is not restored');
+  assert.ok(!(SD.name in later.store), 'its store name is deleted');
+  assert.equal(later.store[pageStoreName(SD.name)].v, 2);
+  assert.ok(later.done);
+  assert.deepEqual(later.frozen, [`${DPATH}@${H}`], 'the frozen event, read afresh');
+});

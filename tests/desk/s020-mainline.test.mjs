@@ -123,7 +123,7 @@ test('S-020:510: a line held only in part places no commit older than its oldest
   assert.equal(idx.mainLineIndex('experiments/EXP-013.md'), -1);
 });
 
-test('the page reader keeps a spec\'s history from the read that gives its adding commit, keeps it with the read, and drops it when the spec changes at a new head', () => {
+test('the page reader keeps a spec\'s history from the read that gives its adding commit, keeps it with the read, and holds it back when the spec changes at a new head until the new text shows it still holds (s020-mainline-kept)', () => {
   const H = 'a'.repeat(40);
   const S1 = '1'.repeat(40);
   const S2 = '2'.repeat(40);
@@ -144,7 +144,7 @@ test('the page reader keeps a spec\'s history from the read that gives its addin
   const again = createPageReader({ classOf: pageFileClass, now: () => Date.parse(NOW) });
   assert.ok(again.restore(JSON.parse(JSON.stringify(kept))));
   assert.deepEqual(changedBy(again.form(REPO)), [H, B], 'kept with the read');
-  // a head move, ahead, where the spec changed: no history read is made (S-025 AC4), and its changes are dropped
+  // a head move, ahead, where the spec changed: no history read is made (S-025 AC4), and its changes wait for its new text
   const H2 = 'c'.repeat(40);
   again.head(H2);
   const cmp = again.plan(25, { ...ctx, cycle: 3, head: H2 });
@@ -153,7 +153,7 @@ test('the page reader keeps a spec\'s history from the read that gives its addin
     : { ok: true, next: null, list: [] })), 3);
   const after = again.plan(25, { ...ctx, cycle: 4, head: H2, tree: new Map([['specs/S-040.md', { sha: S2 }]]) });
   assert.deepEqual(after.map((it) => it.k), ['blob'], 'no history read for a file whose adding commit is kept');
-  assert.deepEqual(changedBy(again.form(REPO)), [], 'its history no longer holds its changes');
+  assert.deepEqual(changedBy(again.form(REPO)), [], 'not given before the new text is read');
 });
 
 test('S-020:510, no main line held: a merge that lists the file added placed it, before the side branch\'s own commit (S-024\'s item 12 case)', () => {

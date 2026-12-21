@@ -8,7 +8,7 @@
 //  - laterrewritelistfail: main is rewritten at the later open (the compare gives 404) and the new list read fails.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createDesk } from '../../src/lib/scheduler.js';
+import { createDesk, pageStoreName } from '../../src/lib/scheduler.js';
 import { createStore, memoryPageStore } from '../../src/lib/store.js';
 import { deskWorld, pageOf } from '../../src/public/timeline.js';
 import { homeModel } from '../../src/public/lib/tl-home.js';
@@ -144,7 +144,7 @@ async function twoOpens(opts, minutes) {
   const firstViews = await open(T0, minutes, store, opts);
   const kept = JSON.parse(JSON.stringify(store.dump()));
   const views = await open(T1, minutes, memoryPageStore(kept), opts);
-  return { firstViews, kept: kept[SD.name] || null, views };
+  return { firstViews, kept: kept[pageStoreName(SD.name)] || null, views };
 }
 
 test('L-0093 B3 nolistkept (S-025 AC3, AC11): the first opening never reads the list whole and the list fails at both opens: "Can\'t read" with no time at both, and the kept read gives no time', async () => {

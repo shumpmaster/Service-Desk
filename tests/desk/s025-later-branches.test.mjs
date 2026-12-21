@@ -6,7 +6,7 @@
 // "Not begun" nor "No events yet"; once it answers, the list is read and drawn whole.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createDesk } from '../../src/lib/scheduler.js';
+import { createDesk, pageStoreName } from '../../src/lib/scheduler.js';
 import { createStore, memoryPageStore } from '../../src/lib/store.js';
 import { deskWorld, pageOf } from '../../src/public/timeline.js';
 import { homeModel } from '../../src/public/lib/tl-home.js';
@@ -100,7 +100,7 @@ test('S-025 AC6: a later open whose branches answer after the head is confirmed 
   const last = first.views[first.views.length - 1];
   assert.equal(last.done, true, 'the first open reads every part');
   assert.ok(WORDS.some((w) => last.text.includes(w)), `the list once read draws an unread milestone's words (so the check below can fail): ${last.text}`);
-  assert.ok(first.store[SD.name], 'the read is kept on the device');
+  assert.ok(first.store[pageStoreName(SD.name)], 'the read is kept on the device');
 
   // the later open: the page's first branches answer comes at minute 3
   const ANSWER = 3;

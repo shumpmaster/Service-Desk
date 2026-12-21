@@ -505,6 +505,15 @@ test('round 9 (a): kept at a freezing push, one push unfreezes and refreezes wit
   assert.deepEqual(frozenOf(keptFrom(k3).form(REPO)), []);
   const one = pushTo(pushTo(pushTo(drafted(), X2, [cX2], S2, x2Text, 3), R2, [cR1, cR2], S2, x2Text, 5), X4, [cX4], S4, x4Text, 7);
   assert.deepEqual(frozenOf(one.form(REPO)), []);
+  // the Reviewer's shape: the spec's whole history read at X2 itself and kept there (no push record, no `grown`)
+  const atX2 = () => { const r = reader(); readAt(r, X2, [cX2, cH, cB], [X2, H], x2Text, S2); return r; };
+  assert.deepEqual(frozenOf(atX2().form(REPO)), [`${PATH}@${X2}`]);
+  const h2 = pushTo(keptFrom(atX2()), R2, [cR1, cR2], S2, x2Text, 5);
+  assert.equal(h2.state.changes.has(PATH), false, 'the history read at X2 is not whole at R2');
+  assert.deepEqual(frozenOf(h2.form(REPO)), [], 'at R2 no event, never X2');
+  const h3 = pushTo(keptFrom(h2), X4, [cX4], S4, x4Text, 7);
+  assert.deepEqual(frozenOf(h3.form(REPO)), [], 'no event rather than a guess, never X2');
+  assert.deepEqual(frozenOf(pushTo(pushTo(atX2(), R2, [cR1, cR2], S2, x2Text, 5), X4, [cX4], S4, x4Text, 7).form(REPO)), []);
 });
 
 test('round 9 (b): kept at a draft, one push freezes and reverts to the draft, a later push refreezes with the same text: no event, never H', () => {

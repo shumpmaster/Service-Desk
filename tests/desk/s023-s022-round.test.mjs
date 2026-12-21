@@ -247,6 +247,7 @@ test('Design follow-up 1 (piece 9 round 3): a project first not shown, then not 
 });
 
 // ---------- S-022 AC4, AC5: the stall ----------
+// join-test: S-022/J2
 const ac8 = (name) => load(`S-018/cases/ac8/${name}.json`);
 const stepOf = (c, source) => readTimeline(c).events.filter((e) => String(e.source).startsWith(source));
 test('S-022 AC4: the clock restarts at a later record: running 1 h 43 min after it, stalled 2 h 13 min after it, though the dispatch is older', () => {

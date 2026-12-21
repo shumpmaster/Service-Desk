@@ -1,7 +1,7 @@
 // S-020, M7's piece 13: the bell and the last look (AC50, J14). src/lib/tl-bell.js, its places on home and a project's
 // page (src/lib/tl-home.js, src/lib/tl-page.js), and src/public/timeline.js's DOM path: the bell's dot and label, its sheet
 // opened, Mark as seen written to the device only, the close mark, the scrim and Escape.
-// join-test: S-018/J14
+// join-test: S-018/J14 join-test: S-020/J14
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

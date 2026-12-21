@@ -102,6 +102,7 @@ test('AC57 (10): a stop card\'s choices: the plain words first, v56\'s for the k
 const B1 = json(`${CASES}/d2/S018-D2-session-batch1.json`);
 const SID = 'session_01QBwHGKTEFs33uZUc51nZ5x';
 const SF = `sessions/chief-of-staff/${SID}.jsonl`;
+// join-test: S-020/J16
 test('AC51 (5), J16: batch 1\'s keys are read as recorded: name, from_handover, handover_required, context_used, projects, snapshot', () => {
   const s = readSessions(B1).sessions.find((x) => x.session === SID);
   assert.equal(s.name, 'Freezing the timeline spec');
@@ -116,6 +117,7 @@ test('AC51 (5), J16: batch 1\'s keys are read as recorded: name, from_handover, 
   assert.equal(start.piece, 'P-005');
 });
 
+// join-test: S-020/J17
 test('AC51 (5), J17: a key the desk\'s own check refuses is "not recorded", never read in part', () => {
   const data = JSON.parse(JSON.stringify(B1));
   const L = data.projects[0].files[SF].trim().split('\n').map((l) => JSON.parse(l));

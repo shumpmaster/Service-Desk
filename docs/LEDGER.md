@@ -1410,3 +1410,17 @@ licenses_next: join-test markers for the built joins (a Builder or the Check aut
 decided_by: owner ("Warn for this range (Recommended)", "Merge at M7 (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-route-to-main.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0106 — Correction to L-0105: the joins check's warn line ends when the later joins are built, not after the merge
+date: 2026-12-21
+type: correction
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The Reviewer failed the route records (round 1, reviews/P-005/_route-records-review-1.md in this session's records pull request): v3_checks joins reads every frozen plan in the tree with no base, so removing its warn line by the first change on main after the merge would turn main red on the later milestones' joins; and the whole-check warn also hides 13 joins already built with no marked test. The owner's words are "the joins check warns for them until they are built" (decisions/questions/P-005-route-to-main.md, group 4).
+decision: L-0105 stands for spec_check.frozen and spec_check.facts: the Orchestrator removes those two lines in its own pull request after the merge of item/P-005 into main, never in the merge's own push. The v3_checks.joins line stays until the later milestones' joins (S-020 J8, J9, J10, J12, M8's J7, S-026 J1) are built and marked, or the operating model gains a setting that excuses single joins; the milestone that builds the last of them removes it. Before the merge, the 13 joins already built get their join-test markers (build/builder/S-020-join-markers), and the Reviewer checks on the merge branch that the joins WARN lines name only the six later joins. L-0103 to L-0106 carry `spec: S-020` as the plan whose merge they serve; the plans they concern are named in each.
+licenses_next: the join-test markers; the merge branch with main's ledger first; the Orchestrator's pull request removing the frozen and facts warn lines after the merge
+decided_by: owner ("Warn for this range (Recommended)", "Merge at M7 (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-route-to-main.md)
+proposed_by: chief-of-staff
+reversibility: reversible

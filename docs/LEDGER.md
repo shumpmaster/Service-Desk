@@ -1661,3 +1661,18 @@ options_considered: waiting for M8 and the after-graduation work; adding the fou
 decided_by: owner ("List them by name (Recommended)", "Design stands, fix test (Recommended)", "Next item after M7 (Recommended)", "Correct the test (Recommended)", 2026-12-21, asked in session session_01QBwHGHzHFPtpDwprjqJr9A; recorded in decisions/questions/P-005-m7-red-checks.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0122 — The portfolio's events join the timeline as the next item after M7; its page says so plainly until then
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: S-020's "Words used throughout" (specs/S-020.md:409) reads the portfolio as any other connected project, its events and waiting steps included. That was not built, and no record says why: src/config/projects.json still keeps the portfolio apart from the three projects. The Reviewer and the Design reviewer of build/builder/S-020-m7-audit both asked for a ruling on the portfolio's page. Put to the owner as questions/P-005-portfolio-page.md (#601).
+decision: The portfolio's events are a recorded gap in M7. Until they are read, its page says plainly that the desk keeps no list of its events, and draws no list, phase or map as if it had read one; what waits in it still shows on home and in Needs you. Its entry in the project list, with S-020:409's configuration change and the owner's verdict on that risk path, is an early item after M7.
+licenses_next: the portfolio page's wording on build/builder/S-020-m7-audit, once reviewed; the portfolio's entry in the project list after M7
+options_considered: adding the portfolio's events before M7 (a Builder round, two reviews, another full test run and the owner's verdict on the project list)
+decided_by: owner ("Next item after M7 (Recommended)", 2026-12-21, asked in session session_01QBwHGHzHFPtpDwprjqJr9A; recorded in decisions/questions/P-005-portfolio-page.md)
+proposed_by: chief-of-staff
+reversibility: reversible

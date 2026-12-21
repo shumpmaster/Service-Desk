@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-21: 107 active rulings and 0 kills, from 120 ledger entries.
+As of 2026-12-21: 108 active rulings and 0 kills, from 121 ledger entries.
 
 ## Active rulings
 
@@ -79,6 +79,7 @@ As of 2026-12-21: 107 active rulings and 0 kills, from 120 ledger entries.
 | L-0119 | governance/checks/v3_checks.py takes PR #72's change to tools/v3_checks.py unchanged, applied as a patch because the desk's copy already differed from the model's (the Check author's lane), … | 2026-12-21 | never |
 | L-0120 | The Builder builds Needs you now: Waiting on you, from the waiting list home's priority list draws, and AC54's empty case. Its answered list and … | 2026-12-21 | never |
 | L-0121 | (1) A ledger entry lists by name every later-work test that may be red at M7; any red test not on it blocks the merge. … | 2026-12-21 | never |
+| L-0122 | The portfolio's events are a recorded gap in M7. Until they are read, its page says plainly that the desk keeps no list of its … | 2026-12-21 | never |
 
 ### project
 | ID | Decision | Since | Expires |

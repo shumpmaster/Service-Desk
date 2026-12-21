@@ -1632,3 +1632,17 @@ options_considered: hiding the tab until M8
 decided_by: owner ("Build it now (Recommended)", 2026-12-21, asked in session session_01QBwHGHzHFPtpDwprjqJr9A; recorded in decisions/questions/P-005-needs-you.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0119 — The desk takes the operating model's version 3.10.2: the trace check reads a lettered criterion whole, the scope check reads a bracketed note after a pattern as a note
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The owner sent two check faults to the operating model (L-0101 (2), "Fix in the operating model (Recommended)"). Personal-Org-Operating-Model built them as S-045, version 3.10.2 (its ledger L-0173, PR #72), and the owner gave PR #72 the verdict PASS. Its CHANGELOG says each project takes 3.10.2 by its own ledger entry.
+decision: governance/checks/v3_checks.py takes PR #72's change to tools/v3_checks.py unchanged, applied as a patch because the desk's copy already differed from the model's (the Check author's lane), and governance/OPERATING_MODEL_VERSION reads 3.10.2. It joins the merge branch for item/P-005 only once PR #72 has merged. The extends_scope entries already made for bracketed notes (L-0091, L-0092, L-0103) stay valid. The v3 template's one-line note on Areas touched goes to specs/_TEMPLATE.md's owner as its own small change.
+licenses_next: the merge of item/P-005 into main with the trace check passing
+decided_by: owner (L-0101 (2): "Fix in the operating model (Recommended)", 2026-12-20; the verdict PASS on PR #72, reviews/72/owner.md in Personal-Org-Operating-Model)
+proposed_by: chief-of-staff
+reversibility: reversible

@@ -369,7 +369,7 @@ test('round 6: an edit push, then one push that freezes and restores the edit, t
   const k3 = pushTo(keptFrom(k2), Z, [cZ], S4, zText, 7);
   assert.deepEqual(frozenOf(k3.form(REPO)), [], 'no event rather than a guess');
   assert.deepEqual(frozenOf(keptFrom(k3).form(REPO)), []);
-  assert.deepEqual(k3.state.changes.get(PATH), [H], 'P1 is not folded: the held history is whole only to H');
+  assert.deepEqual(k3.state.changes.get(PATH), [P1, H], 'since round 11 P1, current at the two-commit push, is folded there; the history is whole only to P1');
   // one session
   const one = pushTo(pushTo(pushTo(drafted(), P1, [cP1], S2, p1Text, 3), R2, [cR1, cR2], S2, p1Text, 5), Z, [cZ], S4, zText, 7);
   assert.deepEqual(frozenOf(one.form(REPO)), []);
@@ -434,7 +434,7 @@ test('round 7: a multi-commit push leaving the spec alone between the recorded p
   assert.equal(k2.state.pushed.size, 0);
   const k3 = pushTo(keptFrom(k2), Z, [cZ], S4, zText, 7);
   assert.deepEqual(frozenOf(k3.form(REPO)), []);
-  assert.deepEqual(k3.state.changes.get(PATH), [H]);
+  assert.deepEqual(k3.state.changes.get(PATH), [P1, H], 'since round 11 P1, current at the two-commit push, is folded there');
   // a merge leaving the spec alone drops it too
   const M = '3'.repeat(39) + '4';
   const cM = C(M, '2026-11-16T00:00:00Z', [P1, B]);
@@ -553,4 +553,51 @@ test('round 10 (L-0112): a kept device still shows a frozen spec\'s event after 
   const k2 = pushTo(keptFrom(atH()), X2, [cY2, cY3], S1, text, 3);
   assert.deepEqual(frozenOf(k2.form(REPO)), freshAt(X2, [cY3, cY2, cH, cB], [H, B], text, S1));
   assert.deepEqual(frozenOf(k2.form(REPO)), [`${PATH}@${H}`]);
+});
+
+// ---------- round 11: a freeze seen arriving as a one-commit push keeps across a merge (the Design reviewer's round 7,
+// finding 1; L-0112, L-0113) ----------
+test('round 11 (route V): draft X1, freeze X2 seen as a one-commit push, merge M, a two-commit push P2, a body edit B: the kept device gives the fresh device\'s event throughout', () => {
+  const X1 = H;
+  const Y = '56'.repeat(20);
+  const M = '78'.repeat(20);
+  const Pa = '9a'.repeat(20);
+  const Pb = 'bc'.repeat(20);
+  const Bc = 'de'.repeat(20);
+  const cX2 = C(X2, '2026-11-15T00:00:00Z', [X1]);
+  const cY = C(Y, '2026-11-15T12:00:00Z', [X2]);
+  const cM = C(M, '2026-11-16T00:00:00Z', [X2, Y]);
+  const cPa = C(Pa, '2026-11-16T12:00:00Z', [M]);
+  const cPb = C(Pb, '2026-11-17T00:00:00Z', [Pa]);
+  const cBc = C(Bc, '2026-11-18T00:00:00Z', [Pb]);
+  const frozen = SPEC('2026-11-15');
+  const edited = SPEC('2026-11-15', 'Said better.');
+  const line = [cBc, cPb, cPa, cM, cY, cX2, cH, cB];
+  const wantM = freshAt(M, line.slice(3), [X2, X1], frozen, S2);
+  const wantP2 = freshAt(Pb, line.slice(1), [X2, X1], frozen, S2);
+  const wantB = freshAt(Bc, line, [Bc, X2, X1], edited, S3);
+  for (const w of [wantM, wantP2, wantB]) assert.deepEqual(w, [`${PATH}@${X2}`], 'a fresh device dates it at X2');
+  // across keep/restore before each move
+  const k2 = pushTo(keptFrom(drafted()), X2, [cX2], S2, frozen, 3);
+  assert.deepEqual(frozenOf(k2.form(REPO)), [`${PATH}@${X2}`], 'seen as a one-commit push');
+  const kM = pushTo(keptFrom(k2), M, [cM, cY], S2, frozen, 5);
+  assert.equal(kM.state.pushed.size, 0, 'the push record is dropped at the merge');
+  assert.deepEqual(kM.state.changes.get(PATH), [X2, X1], 'after it is folded into the held history');
+  assert.deepEqual(frozenOf(kM.form(REPO)), wantM, 'at M');
+  assert.deepEqual(frozenOf(keptFrom(kM).form(REPO)), wantM, 'at M, restored');
+  const kP = pushTo(keptFrom(kM), Pb, [cPa, cPb], S2, frozen, 7);
+  assert.deepEqual(frozenOf(kP.form(REPO)), wantP2, 'at P2');
+  assert.deepEqual(frozenOf(keptFrom(kP).form(REPO)), wantP2, 'at P2, restored');
+  const kB = pushTo(keptFrom(kP), Bc, [cBc], S3, edited, 9);
+  assert.deepEqual(frozenOf(kB.form(REPO)), wantB, 'at B');
+  // one session
+  const one = pushTo(pushTo(pushTo(pushTo(drafted(), X2, [cX2], S2, frozen, 3), M, [cM, cY], S2, frozen, 5), Pb, [cPa, cPb], S2, frozen, 7), Bc, [cBc], S3, edited, 9);
+  assert.deepEqual(frozenOf(one.form(REPO)), wantB);
+  // a record that is not current at the move (a tree taken past it that touched nothing is still current; a stale `at`
+  // is not) is dropped unfolded
+  const stale = keptFrom(k2);
+  stale.state.pushed.set(PATH, { ...stale.state.pushed.get(PATH), at: B });
+  const kS = pushTo(stale, M, [cM, cY], S2, frozen, 5);
+  assert.deepEqual(kS.state.changes.get(PATH), [X1], 'not folded');
+  assert.deepEqual(frozenOf(kS.form(REPO)), []);
 });

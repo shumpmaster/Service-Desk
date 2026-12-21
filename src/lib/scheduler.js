@@ -2406,7 +2406,19 @@ export function createPageReader({ classOf, now }) {
     // L-0112 (the owner's answer, questions/P-005-kept-freeze.md): any other move from a tree taken (several commits, a
     // merge, a gap) keeps the held spec histories and their `grown` marks, so a frozen spec's event stays on a kept
     // device. A known limit: a move that changes a spec and restores its exact text inside it is not seen, and the kept
-    // device can then date the freeze where a fresh device would not. Push records are dropped at such a move (below)
+    // device can then date the freeze where a fresh device would not. Push records are dropped at such a move (below);
+    // a current one (its `at` the tree last taken) is first folded into the held history as the spec's next one-commit
+    // change would fold it, which is then whole to the tree last taken (L-0113), so a freeze seen arriving as a one-commit
+    // push keeps its date across the move as a history read whole does
+    if (isSha(s.filesAt) && s.filesAt !== s.cur && !oneStep) {
+      for (const [p, x] of [...s.pushed]) {
+        if (s.files.has(p) && x.at === s.filesAt) {
+          const settled = singleParentChanges(p) || pushedChanges(p);
+          if (settled) { s.changes.set(p, settled); s.grown.set(p, s.filesAt); }
+        }
+        s.pushed.delete(p);
+      }
+    }
     for (const [p, x] of [...s.pushed]) {
       if (!s.files.has(p) || next.get(p) !== s.files.get(p)) continue;
       if (oneStep && x.at === s.filesAt) s.pushed.set(p, { ...x, at: s.cur });

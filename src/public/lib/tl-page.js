@@ -35,7 +35,7 @@ import { addressOf, place, repoName } from './tl-address.js';
 import { clockWords, agoWords, holdsUpWords, readStateOf, waitRowNode, TZ, HOME_WORDS } from './tl-home.js';
 import { STANDARD_MILESTONES } from './timeline.js';
 import { planMilestones } from './eventnumbers.js';
-import { bellNode, newCountNode, newDotNode, isNew, holdsNew } from './tl-bell.js';
+import { bellNode, newCountNode, newDotNode, isNew, holdsNew, noListWords } from './tl-bell.js';
 import { textOf } from './tl-shell.js';
 import { summaryNode, summaryLine, aboutSheet, aheadNode, milestoneSheet, planOf, cantSinceOf } from './tl-ahead.js';
 import { eventSheet, handoverCard, waitSheet, readerNode, sessionPlaces, sessionNameOf, sessionTagOf, itTookOf, kindWord, refOf, NR as SNR } from './tl-sheets.js';
@@ -353,9 +353,14 @@ export function pageModel(input) {
   // branches the read cannot yet place (`branches`) are parts of the events: any of them unread leaves the list, the
   // phase pill and its menu being read. `unreadParts` null: every part is read (a read handed in whole).
   const up = input.unreadParts && typeof input.unreadParts === 'object' ? input.unreadParts : {};
-  const main = input.events != null;
-  const parts = { main, plan: main && up.plan !== true, records: up.records !== true, branches: up.branches !== true,
-    runs: input.runsActive != null, sessions: input.sessions != null && main };
+  // a project whose page keeps no list of events (the portfolio, `lists: false`; L-0094's ruling on the bell, M7 audit B2):
+  // nothing is read for its page, so no part is unread and nothing is "Checking"; the page says plainly that the desk
+  // keeps no list of its events, draws no map and no phases, and shows what home's read holds (its last move)
+  const noList = input.lists === false;
+  const main = noList || input.events != null;
+  const parts = noList ? { main, plan: true, records: true, branches: true, runs: true, sessions: true }
+    : { main, plan: main && up.plan !== true, records: up.records !== true, branches: up.branches !== true,
+      runs: input.runsActive != null, sessions: input.sessions != null && main };
   parts.events = parts.main && parts.plan && parts.records && parts.branches;
   const unread = !parts.events || !parts.runs || !parts.sessions;
   const state = state0 === 'ok' && (input.unfinished === true || unread) ? 'checking' : state0;
@@ -392,8 +397,9 @@ export function pageModel(input) {
   const phase = phaseOfList(lp);
   // the map card (piece 11): its drawing worked out once for each list built, the owner's choices kept for the opening
   const mapBaseV = mapBase({ lp, phase, plan: plans.size > 0, from: win.from, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null, plans });
-  const mm = mapModel(mapBaseV, mapState(view), { auto, waiting });
-  return { now, tz, project, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line, mm, lpRows: rows,
+  const mm = noList ? null : mapModel(mapBaseV, mapState(view), { auto, waiting });
+  return { now, tz, project, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line, mm, lpRows: rows, noList,
+    lastMoved: noList && Number.isFinite(ms(input.lastMoved)) ? ms(input.lastMoved) : null,
     read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, tree, window: win, isOpen, auto, inWindow, target: target ? target.row.event.id : null,
     waiting, quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
     projects: list(input.projects), phase, sheet: input.sheet || null, reader: typeof input.reader === 'string' ? input.reader : null,
@@ -478,7 +484,7 @@ export function pagePlaces(m) {
   // PhaseSeries (home's); the project's plain name is its pill's (T12: the repository's name until its record exists)
   const ah = aheadNode(m);
   const ph = m.parts.events && m.phase && PHASES.includes(m.phase.current) ? m.phase.current : null;
-  Object.assign(out, { 'phase pill': ph || (m.parts.events ? PAGE_WORDS.noPhases : PAGE_WORDS.checking),
+  Object.assign(out, { 'phase pill': ph || (m.noList ? PAGE_WORDS.noPhasesShort : m.parts.events ? PAGE_WORDS.noPhases : PAGE_WORDS.checking),
     'project summary': summaryShown(m) ? summaryLine(m).long : null, 'project name': m.name, 'phase series': null, 'action plan': null,
     'outlook mark': null }, ah.places, { ahead: textOf(ah.node) });
   const id = m.target || m.pointer;
@@ -594,8 +600,10 @@ function nowWords(m) {
   // AC14: how long since the list was read: the read the list is drawn from, so the time and "Read …" never disagree
   // (piece 10's N2: an old time over "Read just now" while the page's own reads had not yet caught up)
   const ago = agoWords(listAt || at, m.now);
+  // a page that keeps no list (the portfolio) compares nothing: it says when the project last moved, by home's read
+  const moved = m.noList ? (m.lastMoved != null ? `Last moved ${agoWords(m.lastMoved, m.now)}. ` : '') : null;
   const sub = m.state === 'checking' ? PAGE_WORDS.checkingNewer : m.state === 'cant' ? PAGE_WORDS.cantRead
-    : m.state === 'error' ? HOME_WORDS.cantShow : `${PAGE_WORDS.nothingNewer}. Read ${ago}.`;
+    : m.state === 'error' ? HOME_WORDS.cantShow : moved != null ? `${moved}Read ${ago}.` : `${PAGE_WORDS.nothingNewer}. Read ${ago}.`;
   return { title, sub };
 }
 
@@ -636,6 +644,8 @@ function atWorkWords(m) {
   const w = m.atWork;
   const checking = `Checking ${m.name}…`;
   if (w.pipeline === 'unknown') return { title: PAGE_WORDS.atWork, sub: `The pipeline: unknown while the desk can’t read ${m.name}`, idle: false };
+  // a page that keeps no list reads no runs and no session lines: it says so, never "no AI session here" (J15)
+  if (m.noList) return { title: PAGE_WORDS.atWork, sub: `The desk reads no runs or session lines for ${m.name === 'portfolio' ? 'the portfolio' : m.name}`, idle: true };
   // S-025 AC6: while the page's line says "Checking <project>…", At work now draws its unread parts as its being-read
   // row: "At work now", the pulsing grey dot, no words of its own
   const unreadHere = !m.parts.main || !m.parts.runs || !m.parts.sessions;
@@ -686,13 +696,14 @@ function pillsNode(m) {
   // while the events are unread (the main line, the plans, the record files, the branches) the pill is being read: it
   // says "Checking", never "No phases" (Design B6)
   const reading = !m.parts.events;
-  const ph = !reading && m.phase && PHASES.includes(m.phase.current) ? m.phase.current : null;
+  const ph = !reading && !m.noList && m.phase && PHASES.includes(m.phase.current) ? m.phase.current : null;
   const phNum = ph ? String(PHASES.indexOf(ph) + 1) : null;
   // the phase pill's menu: the list's phases; while the plans or the list are unread, it is being read (Reviewer B3)
   const phaseRows = m.tree.filter((r) => r.item === 'phase');
   // S-025 AC6: "Checking <project>…" is said once on the page (its read state above the list); the pill says "Checking",
   // and its menu says what is being read in its own words, never the pill's word again (piece 10, N5: "Checking Checking")
-  const menu = !m.parts.main || !m.parts.plan ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.menuReading)
+  const menu = m.noList ? n('p', { class: 'tl-menu-none' }, `${noListWords([{ name: m.name }])}.`)
+    : !m.parts.main || !m.parts.plan ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.menuReading)
     : phaseRows.length ? [...phaseRows.map((r) => n('button', { type: 'button', class: 'tl-menu-row', role: 'menuitem', 'data-goto': `row-${r.number}` },
       n('span', { class: 'code' }, r.number), n('span', {}, r.title))), reading ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.menuMore) : null]
       : reading ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.menuReading)
@@ -707,9 +718,11 @@ function pillsNode(m) {
         n('span', {}, p.name), p.count ? n('span', { class: 'tl-badge' }, String(p.count)) : null)) : n('p', { class: 'tl-menu-none' }, 'No other project is connected.'))),
     // below 370 points wide the phase pill shows its ring and number alone (v45), or "No phases", never cut
     n('details', { class: `tl-pill phase${ph ? '' : reading ? ' none reading' : ' none'}` },
-      n('summary', { 'aria-label': ph ? `Phase ${phNum}, ${ph}: go to a phase` : reading ? `Checking ${m.name}: the phases` : `${PAGE_WORDS.noPhases}: the phases` },
+      n('summary', { 'aria-label': ph ? `Phase ${phNum}, ${ph}: go to a phase` : reading ? `Checking ${m.name}: the phases`
+        : m.noList ? `${PAGE_WORDS.noPhasesShort}: ${noListWords([{ name: m.name }])}` : `${PAGE_WORDS.noPhases}: the phases` },
         n('i', { class: `ring${ph ? '' : ' hollow'}`, 'aria-hidden': 'true' }, ph ? n('span', { class: 'pn' }, phNum) : null),
         ph ? n('span', { class: 'nm' }, ph) : reading ? n('span', { class: 'nm' }, PAGE_WORDS.checking)
+          : m.noList ? n('span', { class: 'nm' }, PAGE_WORDS.noPhasesShort)
           : n('span', { class: 'nm' }, PAGE_WORDS.noPhasesShort, n('span', { class: 'yet' }, PAGE_WORDS.noPhases.slice(PAGE_WORDS.noPhasesShort.length))),
         icon('down', 'cv')),
       n('div', { class: 'tl-menu', role: 'menu' }, menu)),
@@ -879,7 +892,9 @@ function waitingNode(m) {
 
 /** The page's read state above the list (ProjectStates): being read, or can't read with what that means. */
 function stateNode(m) {
-  if (m.state === 'checking') return m.line ? n('p', { class: 'tl-checking', 'data-k': 'tl-page-checking' }, n('i', { class: 'd', 'aria-hidden': 'true' }), `Checking ${m.name}…`) : null;
+  if (m.state === 'checking' && m.line) return n('p', { class: 'tl-checking', 'data-k': 'tl-page-checking' }, n('i', { class: 'd', 'aria-hidden': 'true' }), `Checking ${m.name}…`);
+  // ProjectStates' line, for a page that keeps no list: the bell's own words (L-0094), said once, with no being-read dot
+  if (m.noList && m.state !== 'cant' && m.state !== 'error') return n('p', { class: 'tl-pstate', 'data-k': 'tl-page-nolist' }, `${noListWords([{ name: m.name }])}.`);
   if (m.state !== 'cant' && m.state !== 'error') return null;
   const shown = m.state === 'error';
   const since = cantSinceOf(m);

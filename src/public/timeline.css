@@ -307,8 +307,9 @@ html.tl-page .tl .tl-npbtn.main { color: var(--ink-button-text); background: var
   font: 600 15px/20px var(--font-sans); color: var(--text-1); }
 .tl-pill > summary::-webkit-details-marker { display: none; }
 .tl-pill .nm { white-space: nowrap; }
-/* the project's name is never cut: the phase pill gives way (v45) */
-.tl-pill.proj > summary .nm { flex: 0 1 auto; }
+/* the phase pill gives way first (v45); a name still too long is cut inside its own pill, with an ellipsis (TopPills
+   v34: "a long project name ... is still cut"; M7 audit B3), its whole name kept in the pill's accessible name */
+.tl-pill.proj > summary .nm { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .tl-pill.phase { flex: none; }
 .tl-pill .cv { width: 12px; height: 12px; flex: none; color: var(--text-2); }
 .tl-pill .ring { flex: none; display: grid; place-items: center; width: 18px; height: 18px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--status-ok-arc);
@@ -328,6 +329,9 @@ html.tl-page .tl .tl-menu-row { width: 100%; display: flex; align-items: center;
 .tl-pwait { margin: 0 0 var(--space-8); }
 /* ProjectStates: being read greys what was last read, with a slow sheen; can't read is a block above the list */
 .tl-pp > .tl-checking { margin: 4px 4px 8px; }
+/* ProjectStates' line for a page that keeps no list (the portfolio): .tl-checking's words, with no being-read dot */
+.tl-pstate { font: 400 13px/18px var(--font-sans); color: var(--text-2); }
+.tl-pp > .tl-pstate { margin: 4px 4px 8px; }
 .tl-list .tl-list-checking { margin: 0 0 6px; min-height: var(--size-hit); }
 /* being read: only icons fade, to .55; tags hold words, so they keep their colours (the round-3 ruling, after library
    72's ProjectStates contrast rule over v56 craft :3191). Every text goes to text-2, and words on the fill to

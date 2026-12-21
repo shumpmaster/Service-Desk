@@ -1,0 +1,86 @@
+// The M7 desk audit's two faults (S-020; docs/briefs/P-005-m7-audit-fixes-builder.md). The Builder's own tests.
+// Every record here is MADE UP.
+//  - B2: the portfolio's page (its page keeps no list of events, `lists: false`) never says "Checking", draws no
+//    skeleton map and no false phase pill state, and says in the bell's own words (L-0094) that the desk keeps no list
+//    of its events; what home's read holds of it (its last move) stays;
+//  - B3: a long project name is cut inside its own pill with an ellipsis (TopPills), its accessible name kept whole.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { pageModel, pageNode, pagePlaces } from '../../src/lib/tl-page.js';
+import { textOf, toHtml } from '../../src/lib/tl-shell.js';
+import { memoryStore } from '../../src/lib/tl-place.js';
+import { installDom } from './fake-dom.mjs';
+
+const PF = 'acme/portfolio';
+const A = 'acme/Desk';
+const NOW = '2026-12-10T18:00:00Z';
+const MOVED = '2026-12-10T15:00:00Z';
+const NOLIST = 'The portfolio isn’t counted: the desk keeps no list of its events.';
+
+const pfInput = (extra = {}) => ({ now: NOW, project: PF, events: null, levels: [], files: {}, sessions: [], runsActive: null, lists: false,
+  lastMoved: Date.parse(MOVED), read: { ok: NOW, failed: null, failing: false }, waiting: [], projects: [], ...extra });
+
+test('B2: the portfolio\'s page says plainly that the desk keeps no list of its events, with no checking state', () => {
+  const m = pageModel(pfInput());
+  assert.equal(m.state, 'ok');
+  assert.equal(m.line, false);
+  assert.equal(m.mm, null, 'no map: nothing is listed to draw on it');
+  const node = pageNode(m);
+  const text = textOf(node);
+  const html = toHtml(node);
+  assert.ok(!/Checking/.test(text), text);
+  assert.ok(!/tl-list-checking|tl-page-checking|data-k="tl-map"|shim/.test(html), 'no being-read line, no skeleton map');
+  assert.ok(html.includes('data-k="tl-page-nolist"') && text.includes(NOLIST), text);
+  assert.equal(text.split('keeps no list of its events').length - 1, 2, 'said on the page once, and once in the phase pill\'s menu');
+  // the phase pill: no "Checking", no being-read class, no "No phases yet" promise; its menu says why
+  assert.equal(pagePlaces(m)['phase pill'], 'No phases');
+  assert.ok(!/tl-pill phase[^"]*reading/.test(html), html);
+  assert.ok(html.includes(`aria-label="No phases: ${NOLIST.slice(0, -1)}"`), 'the pill\'s name says why');
+  // Now: home's read of the portfolio, its last move; At work: what the desk does not read, never "no AI session here"
+  assert.ok(text.includes('Last moved 3 h ago. Read just now.'), text);
+  assert.ok(!/Nothing newer/.test(text));
+  assert.ok(text.includes('The desk reads no runs or session lines for the portfolio') && !/no AI session here/.test(text), text);
+  // with home still reading the portfolio, home's own read is said as being read, and only that
+  const reading = pageNode(pageModel(pfInput({ unfinished: true })));
+  assert.ok(textOf(reading).includes('Checking portfolio…'));
+  assert.ok(!toHtml(reading).includes('data-k="tl-map"'), 'still no map');
+});
+
+test('B2, DOM: the portfolio\'s page as the desk builds it (lists: false) never stays on "Checking portfolio…"', async () => {
+  const dom = installDom(`#/t/p/${encodeURIComponent(PF)}`);
+  try {
+    const { createTimeline } = await import(`../../src/public/timeline.js?m7audit=${Date.now()}`);
+    const world = () => ({ projects: [A, PF], hasSheet: () => true, hasEvent: () => true,
+      pages: { [A]: { events: [], levels: [], files: {}, sessions: [], runsActive: [], listAt: NOW },
+        [PF]: { events: null, levels: [], files: {}, sessions: [], runsActive: null, lists: false } },
+      home: { now: NOW, openedAt: NOW, projects: [{ project: A, url: 'u', read: { ok: NOW, failed: null }, events: [], newest: null, phase: null },
+        { project: PF, url: 'u', read: { ok: NOW, failed: null }, events: [], newest: Date.parse(MOVED), phase: null }], waiting: [], feed: null } });
+    const tl = createTimeline(memoryStore({}), { fresh: true });
+    dom.document.body.append(tl.view(dom.location.hash, world()).node);
+    const page = dom.document.querySelector('[data-k="tl-page"]');
+    assert.ok(page, 'the page is drawn');
+    const text = page.textContent;
+    assert.ok(!/Checking/.test(text), text);
+    assert.ok(!dom.document.querySelector('[data-k="tl-map"]'), 'no skeleton map');
+    assert.ok(dom.document.querySelector('[data-k="tl-page-nolist"]').textContent.includes(NOLIST));
+    assert.ok(text.includes('Last moved 3 h ago.'), text);
+  } finally {
+    dom.restore();
+  }
+});
+
+test('B3: a long project name is cut inside its own pill, with an ellipsis, its accessible name whole', () => {
+  const CSS = readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
+  const rule = CSS.match(/\.tl-pill\.proj > summary \.nm \{([^}]*)\}/);
+  assert.ok(rule, 'the project pill\'s name has its rule');
+  for (const decl of ['min-width: 0', 'overflow: hidden', 'text-overflow: ellipsis']) assert.ok(rule[1].includes(decl), `${decl} in ${rule[1]}`);
+  assert.ok(/\.tl-pill \.nm \{[^}]*white-space: nowrap/.test(CSS), 'on one line');
+  // the pill's row: the project's pill can shrink (min-width 0) and the phase pill keeps its own width
+  assert.ok(/\.tl-pill \{[^}]*min-width: 0/.test(CSS) && /\.tl-pill\.proj \{[^}]*flex: 1/.test(CSS) && /\.tl-pill\.phase \{[^}]*flex: none/.test(CSS));
+  const LONG = 'acme/Personal-Org-Operating-Model';
+  const html = toHtml(pageNode(pageModel({ now: NOW, project: LONG, events: [], levels: [], files: {}, sessions: [], runsActive: [],
+    read: { ok: NOW, failed: null, failing: false }, waiting: [], projects: [] })));
+  assert.ok(html.includes('aria-label="Personal-Org-Operating-Model: switch project"'), 'the accessible name keeps the whole name');
+  assert.ok(html.includes('<span class="nm">Personal-Org-Operating-Model</span>'), 'the whole name is in the pill; only the drawing cuts it');
+});

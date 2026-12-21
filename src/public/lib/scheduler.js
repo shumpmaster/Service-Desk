@@ -2254,7 +2254,8 @@ export function createPageReader({ classOf, now }) {
     // path -> { sha, was }, for a `grown` spec whose push was one commit on main's first-parent line (`sha`, read as ahead):
     // that commit is the spec's last main-line change, `was` its blob before it. Where `was` does not read `status:
     // frozen` on line 3 and the new text does, `sha` is the freeze commit (S-020 :120) and the history held plus it is
-    // the history at the head, read with no history read (S-025 AC4; pushedChanges)
+    // the history at the head, read with no history read (S-025 AC4; pushedChanges). At the spec's next change a
+    // single-parent push folds into the history whether or not it froze it (singleParentChanges)
     pushed: new Map(),
     givenUp: new Set(), // blob shas whose reads failed STRIKES times (this opening only)
     tries: new Map(), // key -> { n, cycle }: failed reads, asked again at a later read cycle
@@ -2374,21 +2375,22 @@ export function createPageReader({ classOf, now }) {
     // held history is kept, marked with the head it is whole to (the tree last taken), and form() reads from it only where
     // the later changes cannot move its answer (heldHolds); a history whose last page is not yet read is dropped (AC1)
     // A push of one commit on main's first-parent line (the head's first parent is the tree last taken) makes that commit
-    // the spec's last main-line change; its blob before it is kept, where its text is held, for pushedChanges. A freezing
-    // push already settled folds into the history first, which is then whole to the tree last taken
+    // the spec's last main-line change; its blob before it is kept for pushedChanges. On the spec's next change that push
+    // is settled and folds into the history first, which is then whole to the tree last taken: a single-parent push
+    // whether or not it froze the spec (the history held plus its one commit is the whole history at its head; folding it
+    // dates no event by itself, frozenBy does), a merge only where it froze the spec, as before
     const getC = (sha) => s.commits.get(sha) || s.extra.get(sha);
     const headC = getC(s.cur);
     const onePush = Boolean(isSha(s.filesAt) && headC && headC.parents && headC.parents[0] && headC.parents[0].sha === s.filesAt);
     for (const [p, b] of next) {
       if (!s.files.has(p) || s.files.get(p) === b) continue;
       if (s.histFirst.has(p)) { s.histFirst.delete(p); s.changes.delete(p); s.grown.delete(p); s.pushed.delete(p); continue; }
-      const settled = pushedChanges(p);
+      const settled = singleParentChanges(p) || pushedChanges(p);
       if (settled) { s.changes.set(p, settled); s.grown.delete(p); }
       s.pushed.delete(p);
       if (s.changes.has(p) && !s.grown.has(p) && isSha(s.filesAt)) {
         s.grown.set(p, s.filesAt);
-        const was = s.files.get(p);
-        if (onePush && s.texts.has(was)) s.pushed.set(p, { sha: s.cur, was });
+        if (onePush) s.pushed.set(p, { sha: s.cur, was: s.files.get(p) });
       } else if (s.changes.has(p) && !s.grown.has(p)) s.changes.delete(p);
     }
     for (const [p, b] of next) s.files.set(p, b);
@@ -2712,6 +2714,19 @@ export function createPageReader({ classOf, now }) {
     if (typeof before !== 'string' || typeof after !== 'string') return null;
     const frozen = (t) => /^status:\s*frozen\b/.test(t.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n')[2] || '');
     if (frozen(before) || !frozen(after)) return null;
+    return [x.sha, ...s.changes.get(p).filter((sha) => sha !== x.sha)];
+  }
+
+  /**
+   * A `grown` spec's history at the head of its recorded push where that push was one commit with a single parent: the
+   * history held (whole to the push's parent) plus that commit, whatever the texts read. Used only to fold a settled
+   * push into the history at the spec's next change (takeTree); it dates no event by itself. Otherwise null.
+   */
+  function singleParentChanges(p) {
+    const x = s.pushed.get(p);
+    if (!x || !s.grown.has(p) || !s.changes.has(p)) return null;
+    const c = s.commits.get(x.sha) || s.extra.get(x.sha);
+    if (!c || !Array.isArray(c.parents) || c.parents.length !== 1 || !c.parents[0] || c.parents[0].sha !== s.grown.get(p)) return null;
     return [x.sha, ...s.changes.get(p).filter((sha) => sha !== x.sha)];
   }
 

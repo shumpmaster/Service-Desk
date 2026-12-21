@@ -815,6 +815,8 @@ async function pool(tasks, limit) {
 }
 
 const LEDGER_PATH = 'docs/LEDGER.md';
+// a spec file on a project's page (scheduler.js pageFileClass's class 1)
+const SPEC_PATH_RE = /^specs\/S-\d+(?:-[^/]*)?\.md$/;
 /** A commit's files as a compare lists them, cut to what the page's record set needs. */
 const keptFile = (f) => (f && typeof f.filename === 'string' ? { filename: f.filename, status: typeof f.status === 'string' ? f.status : null,
   sha: typeof f.sha === 'string' ? f.sha : null, ...(typeof f.previous_filename === 'string' ? { previous_filename: f.previous_filename } : {}) } : null);
@@ -866,9 +868,10 @@ async function pageItem(it, { get, post, u, project, optionalFail }) {
   if (it.k === 'list') return Array.isArray(v) ? { ok: true, last: lastOf(res, it.page), commits: v.map(keptCommit).filter(Boolean) } : { ok: false, status: res.status };
   if (it.k === 'history') {
     if (!Array.isArray(v)) return { ok: false, status: res.status };
-    // the oldest commit the page holds (its last), the adding commit when the page is the last; the ledger's whole page
+    // the oldest commit the page holds (its last), the adding commit when the page is the last; the ledger's and a spec's
+    // whole page (a spec's changes date "A spec is frozen", S-020:510 and :120; no further request)
     return { ok: true, last: lastOf(res, it.page), oldest: v.length ? keptCommit(v[v.length - 1]) : null,
-      ...(it.path === LEDGER_PATH ? { shas: v.map((c) => c && c.sha).filter((x) => typeof x === 'string') } : {}) };
+      ...(it.path === LEDGER_PATH || SPEC_PATH_RE.test(it.path) ? { shas: v.map((c) => c && c.sha).filter((x) => typeof x === 'string') } : {}) };
   }
   if (!v || typeof v !== 'object' || !Array.isArray(v.commits)) return { ok: false, status: res.status };
   return { ok: true, status: typeof v.status === 'string' ? v.status : null, last: lastOf(res, it.page), commits: v.commits.map(keptCommit).filter(Boolean),

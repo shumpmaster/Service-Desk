@@ -7,7 +7,7 @@
 // whole, the time is that read's.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createDesk } from '../../src/lib/scheduler.js';
+import { createDesk, pageStoreName } from '../../src/lib/scheduler.js';
 import { createStore, memoryPageStore } from '../../src/lib/store.js';
 import { deskWorld, pageOf } from '../../src/public/timeline.js';
 import { homeModel } from '../../src/public/lib/tl-home.js';
@@ -118,7 +118,7 @@ async function laterOpen(opts, minutes) {
   assert.equal(last.head, null, 'the first opening reads everything');
   assert.ok(last.now && last.listAt, `the first opening names its read's time: ${last.now}`);
   const kept = JSON.parse(JSON.stringify(first.dump()));
-  assert.equal(new Date(kept[SD.name].keptAt).toISOString(), last.listAt, 'the kept read\'s time is the first opening\'s list time');
+  assert.equal(new Date(kept[pageStoreName(SD.name)].keptAt).toISOString(), last.listAt, 'the kept read\'s time is the first opening\'s list time');
   const views = await open(T1, minutes, memoryPageStore(kept), opts);
   return { kept: { now: last.now, listAt: last.listAt }, views };
 }

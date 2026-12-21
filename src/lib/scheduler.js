@@ -674,8 +674,12 @@ export function createDesk(opts) {
     const reader = pageOf_(st);
     // L-0093 (B2): a held time moves only when a read in this opening changes the drawn list, so the version it is held
     // at starts as the restored read's
-    st.pageLoad = Promise.resolve().then(() => (pageStore ? pageStore.load(st.project.name) : null))
-      .then((k) => { if (k && reader.restore(k)) st.pageAsOfVersion = reader.version; }, () => {});
+    // AC4: the kept read is under its form's store name; an older form's is deleted, never restored
+    st.pageLoad = Promise.resolve().then(() => {
+      if (!pageStore) return null;
+      if (pageStore.remove) for (const old of oldPageStoreNames(st.project.name)) { try { Promise.resolve(pageStore.remove(old)).catch(() => {}); } catch { /* nothing kept to delete */ } }
+      return pageStore.load(pageStoreName(st.project.name));
+    }).then((k) => { if (k && reader.restore(k)) st.pageAsOfVersion = reader.version; }, () => {});
     return st.pageLoad;
   }
   /** Keeps the page's read on the device: when it is whole, and at most every PAGE_SAVE_MS while it is being read. */
@@ -694,7 +698,7 @@ export function createDesk(opts) {
     st.pageSavedBuilt = reader.built;
     st.pageSavedAt = clock.now();
     try {
-      Promise.resolve(pageStore.save(st.project.name, reader.keep())).catch(() => {});
+      Promise.resolve(pageStore.save(pageStoreName(st.project.name), reader.keep())).catch(() => {});
     } catch {
       // a store that refuses writes keeps nothing: the next opening reads as a first open
     }
@@ -2201,7 +2205,15 @@ function finish(res, text) {
 // and the commits, places, adding commits and ledger versions are dropped and read again, the parsed records kept.
 
 export const PAGE_LEDGER = 'docs/LEDGER.md';
-export const PAGE_STORE_VERSION = 1;
+// AC4: the kept read moves to a new store name when its form changes, and the old one is deleted (as the blob cache's
+// keys are). v1 was kept under the project's bare name; v2 (S-020:510 and :120, L-0102) keeps a spec's history on main
+// (`changes`), its first page while its last is read (`histFirst`) and the specs changed since it was read (`grown`).
+// v3 keeps the same form, but a v2 store, written only by this item's earlier builds, may hold a history folded past
+// commits it never saw, so it is deleted and never restored. v4 keeps the same form again, but a v3 store, written only
+// by this item's earlier builds, may hold a removed record file's history, so it is deleted and never restored.
+export const PAGE_STORE_VERSION = 4;
+export const pageStoreName = (project) => `${project}#page-v${PAGE_STORE_VERSION}`;
+export const oldPageStoreNames = (project) => [String(project), `${project}#page-v2`, `${project}#page-v3`];
 // AC3: a record file's history read answered with an error this many times (in as many read cycles) ends it for this
 // opening: its events are drawn "time not recorded". A blob read the same.
 export const STRIKES = 3;
@@ -2234,6 +2246,31 @@ export function createPageReader({ classOf, now }) {
     texts: new Map(), // blob sha -> text: the parsed records' texts, kept across rewrites
     adding: new Map(), // path -> { sha } | { failed: n }
     histLast: new Map(), // path -> the last page of its history, when its first page named one past it
+    // S-020:510 and :120: path -> the commits of a spec's history on main, read with its adding commit (no further
+    // request), where that history is read whole (one or two pages); `histFirst` holds a first page until its last
+    changes: new Map(),
+    histFirst: new Map(),
+    // path -> the head up to which its held history is whole, for a spec changed by a later push: on main read as ahead
+    // (append-only) a later change cannot move the commit the held history names, so the history is kept and read only
+    // where the held answer could change (form(), heldHolds); no history read is made for it (S-025 AC4)
+    grown: new Map(),
+    // path -> { sha, was, at }, for a `grown` spec whose push was one commit on main's first-parent line (`sha`, read as
+    // ahead): that commit is the spec's last main-line change, `was` its blob before it, `at` the last tree taken up to
+    // which no commit after `sha` touched the spec (`sha` itself, moved on by single-parent commits that leave it
+    // alone). Where `was` does not read `status: frozen` on line 3 and the new text does, `sha` is the freeze commit
+    // (S-020 :120) and the history held plus it is the history at the head, read with no history read (S-025 AC4;
+    // pushedChanges), while `at` is the tree last taken. At the spec's next change a single-parent push folds into the
+    // history whether or not it froze it (singleParentChanges)
+    pushed: new Map(),
+    // path -> [[from, to], ...], for a `grown` spec: the tree moves taken since the head its held history is whole to
+    // (`grown`) at which its blob changed, each from the tree last taken to the new one. A later first-parent commit
+    // outside these steps is known not to have changed the spec (a single-parent step, or under L-0112 and L-0113 a move
+    // whose two ends hold the same blob), so heldHolds does not refuse on its date
+    dirty: new Map(),
+    // path -> the head a spec's held history was read at. Read at a merge, GitHub's history of the path may leave out
+    // first-parent changes (its history simplification follows a parent the merge's text equals), the freeze among them,
+    // so such a history is not extended across a later change of the spec (takeTree)
+    readAt: new Map(),
     givenUp: new Set(), // blob shas whose reads failed STRIKES times (this opening only)
     tries: new Map(), // key -> { n, cycle }: failed reads, asked again at a later read cycle
     ledger: freshLedger(),
@@ -2267,8 +2304,32 @@ export function createPageReader({ classOf, now }) {
       s.filesAt = isSha(k.filesAt) ? k.filesAt : null;
       for (const [b, t] of Object.entries(k.texts || {})) if (typeof t === 'string') s.texts.set(b, t);
       // a history read that failed is read again at a later open (AC3): only adding commits read are kept
-      for (const [p, a] of Object.entries(k.adding || {})) if (a && isSha(a.sha)) s.adding.set(p, { sha: a.sha });
-      for (const [p, n] of Object.entries(k.histLast || {})) if (Number.isInteger(n)) s.histLast.set(p, n);
+      // (an adding commit or a page count for a path not in the kept files is dropped, as its held history is below)
+      for (const [p, a] of Object.entries(k.adding || {})) if (s.files.has(p) && a && isSha(a.sha)) s.adding.set(p, { sha: a.sha });
+      for (const [p, n] of Object.entries(k.histLast || {})) if (s.files.has(p) && Number.isInteger(n)) s.histLast.set(p, n);
+      // a held history is kept only for a path in the kept files: one left over for a file no longer there is dropped,
+      // with its `grown` mark, steps and push record (which follow it below)
+      for (const [p, cs] of Object.entries(k.changes || {})) if (s.files.has(p) && Array.isArray(cs) && cs.every(isSha)) s.changes.set(p, cs);
+      for (const [p, cs] of Object.entries(k.histFirst || {})) if (s.files.has(p) && Array.isArray(cs) && cs.every(isSha)) s.histFirst.set(p, cs);
+      for (const [p, b] of Object.entries(k.grown || {})) if (s.files.has(p) && isSha(b) && s.changes.has(p)) s.grown.set(p, b);
+      // a held history kept without the head it was read at (an earlier build of this item) is taken as read at a merge
+      for (const [p, h] of Object.entries(k.readAt || {})) if (s.changes.has(p) && isSha(h)) s.readAt.set(p, h);
+      // a store kept without the steps for a spec (an earlier build of this item, or a malformed value): the whole range
+      // since `grown` counts as changed
+      const kd = k.dirty && typeof k.dirty === 'object' ? k.dirty : null;
+      for (const [p, b] of s.grown) {
+        const d = kd ? kd[p] : undefined;
+        if (Array.isArray(d) && d.every((x) => Array.isArray(x) && x.length === 2 && x.every(isSha))) s.dirty.set(p, d.map((x) => [x[0], x[1]]));
+        else if (isSha(s.filesAt)) s.dirty.set(p, [[b, s.filesAt]]);
+        else s.dirty.set(p, []);
+      }
+      // a record kept without `at` (by an earlier build) is sound only where its own commit is the tree kept: a later tree
+      // may have changed the spec and restored its text, unseen, so elsewhere it is dropped
+      for (const [p, x] of Object.entries(k.pushed || {})) {
+        if (!x || !isSha(x.sha) || !isSha(x.was) || !s.files.has(p) || !s.grown.has(p)) continue;
+        if (isSha(x.at)) s.pushed.set(p, { sha: x.sha, was: x.was, at: x.at });
+        else if (x.sha === s.filesAt) s.pushed.set(p, { sha: x.sha, was: x.was, at: x.sha });
+      }
       const l = k.ledger || {};
       const texts = new Map(Object.entries(l.texts || {}).filter(([f, t]) => isSha(f) && typeof t === 'string'));
       s.ledger = freshLedger(texts);
@@ -2294,6 +2355,8 @@ export function createPageReader({ classOf, now }) {
       commits: [...s.commits.values()], extra: [...s.extra.values()],
       branches: s.branches.list ? { list: s.branches.list, at: s.branches.at } : null,
       files: Object.fromEntries(s.files), filesAt: s.filesAt, texts: Object.fromEntries(s.texts), adding, histLast: Object.fromEntries(s.histLast),
+      changes: Object.fromEntries(s.changes), histFirst: Object.fromEntries(s.histFirst), grown: Object.fromEntries(s.grown), dirty: Object.fromEntries(s.dirty), readAt: Object.fromEntries(s.readAt),
+      pushed: Object.fromEntries(s.pushed),
       ledger: { at: l.at, shas: l.shas, histDone: l.histDone, last: l.last, blob: l.blob, oldest: l.oldest, versions: l.versions, texts: Object.fromEntries(l.texts) },
       compares: s.compares.map((c) => ({ base: c.base, head: c.head })) };
   }
@@ -2315,7 +2378,7 @@ export function createPageReader({ classOf, now }) {
   function rewrite(sha) {
     s.compares = [];
     s.pinned = sha; s.cur = sha; s.queued = sha; s.list = freshList(sha);
-    s.commits.clear(); s.extra.clear(); s.adding.clear(); s.histLast.clear();
+    s.commits.clear(); s.extra.clear(); s.adding.clear(); s.histLast.clear(); s.changes.clear(); s.histFirst.clear(); s.grown.clear(); s.pushed.clear(); s.dirty.clear(); s.readAt.clear();
     s.ledger = freshLedger(s.ledger.texts);
     s.filesAt = null;
     for (const k of [...s.tries.keys()]) if (!k.startsWith('blob:')) s.tries.delete(k);
@@ -2341,7 +2404,75 @@ export function createPageReader({ classOf, now }) {
       if (p === PAGE_LEDGER) { ledgerBlob = sha; continue; }
       if (classOf(p) != null) next.set(p, sha);
     }
-    for (const p of [...s.files.keys()]) if (!next.has(p)) { s.files.delete(p); s.adding.delete(p); s.histLast.delete(p); }
+    // a file that leaves the tree drops its held history too: added back, it holds none until its history is read again
+    // (no event rather than a guess, AC1)
+    for (const p of [...s.files.keys()]) {
+      if (next.has(p)) continue;
+      s.files.delete(p); s.adding.delete(p); s.histLast.delete(p); s.pushed.delete(p);
+      s.changes.delete(p); s.grown.delete(p); s.dirty.delete(p); s.histFirst.delete(p); s.readAt.delete(p);
+    }
+    // a spec changed at the new head: no history read is made for a file whose adding commit is kept (S-025 AC4). A whole
+    // held history is kept, marked with the head it is whole to (the tree last taken), and form() reads from it only where
+    // the later changes cannot move its answer (heldHolds); a history whose last page is not yet read is dropped (AC1)
+    // A push of one commit on main's first-parent line (the head's first parent is the tree last taken) makes that commit
+    // the spec's last main-line change; its blob before it is kept for pushedChanges. On the spec's next change that push
+    // is settled and folds into the history first, which is then whole to the tree last taken: a single-parent push
+    // whether or not it froze the spec (the history held plus its one commit is the whole history at its head; folding it
+    // dates no event by itself, frozenBy does), a merge only where it froze the spec, as before. It folds only where the
+    // history is provably whole to the new push's parent: the new push is one single-parent commit on the tree last taken,
+    // and that tree is the recorded push's `at` (its own commit, or a tree reached from it only by single-parent commits
+    // each sitting on the tree before and leaving the spec's blob unchanged, which provably did not touch the spec; no
+    // commit unseen). Otherwise the record is dropped and the held history stays whole only to the head it was marked
+    // with (`grown` is not moved up), so form() gives an event only where heldHolds does, else none rather than a guess
+    // (AC1)
+    const getC = (sha) => s.commits.get(sha) || s.extra.get(sha);
+    const headC = getC(s.cur);
+    const onePush = Boolean(isSha(s.filesAt) && headC && headC.parents && headC.parents[0] && headC.parents[0].sha === s.filesAt);
+    // a recorded push stays the spec's last main-line change across a later tree where the spec's blob is unchanged only
+    // if that tree is one single-parent commit on the tree last taken (such a commit did not touch the spec), and its `at`
+    // moves on to it; any other move (several commits, a merge, a gap) may hold a change and its restore, unseen, so the
+    // record is dropped there (pushedChanges would date a stale push, and a fold would claim a history not held)
+    const oneStep = onePush && Array.isArray(headC.parents) && headC.parents.length === 1;
+    // L-0112 (the owner's answer, questions/P-005-kept-freeze.md): any other move from a tree taken (several commits, a
+    // merge, a gap) keeps the held spec histories and their `grown` marks, so a frozen spec's event stays on a kept
+    // device. A known limit: a move that changes a spec and restores its exact text inside it is not seen, and the kept
+    // device can then date the freeze where a fresh device would not. Push records are dropped at such a move (below);
+    // a current one (its `at` the tree last taken) is first folded into the held history as the spec's next one-commit
+    // change would fold it, which is then whole to the tree last taken (L-0113), so a freeze seen arriving as a one-commit
+    // push keeps its date across the move as a history read whole does
+    if (isSha(s.filesAt) && s.filesAt !== s.cur && !oneStep) {
+      for (const [p, x] of [...s.pushed]) {
+        if (s.files.has(p) && x.at === s.filesAt) {
+          const settled = singleParentChanges(p) || pushedChanges(p);
+          if (settled) { s.changes.set(p, settled); s.grown.set(p, s.filesAt); s.dirty.set(p, []); }
+        }
+        s.pushed.delete(p);
+      }
+    }
+    for (const [p, x] of [...s.pushed]) {
+      if (!s.files.has(p) || next.get(p) !== s.files.get(p)) continue;
+      if (oneStep && x.at === s.filesAt) s.pushed.set(p, { ...x, at: s.cur });
+      else s.pushed.delete(p);
+    }
+    for (const [p, b] of next) {
+      if (!s.files.has(p) || s.files.get(p) === b) continue;
+      if (s.histFirst.has(p)) { s.histFirst.delete(p); s.changes.delete(p); s.grown.delete(p); s.pushed.delete(p); s.dirty.delete(p); continue; }
+      // a held history read at a merge (or at a head not known) may lack first-parent changes: it is not extended across
+      // this change but dropped, as a removal drops it, and the spec gives no event until its history is read again (AC1)
+      if (s.changes.has(p) && !readWhole(p)) { s.changes.delete(p); s.grown.delete(p); s.pushed.delete(p); s.dirty.delete(p); s.readAt.delete(p); continue; }
+      const x = s.pushed.get(p);
+      const whole = Boolean(x && oneStep && x.at === s.filesAt);
+      const settled = whole ? singleParentChanges(p) || pushedChanges(p) : null;
+      if (settled) { s.changes.set(p, settled); s.grown.delete(p); }
+      s.pushed.delete(p);
+      if (s.changes.has(p) && !s.grown.has(p) && isSha(s.filesAt)) {
+        s.grown.set(p, s.filesAt);
+        s.dirty.set(p, []);
+        if (onePush) s.pushed.set(p, { sha: s.cur, was: s.files.get(p), at: s.cur });
+      } else if (s.changes.has(p) && !s.grown.has(p)) s.changes.delete(p);
+      // this step changed the spec: a later commit in it may have, on any day
+      if (s.grown.has(p) && isSha(s.filesAt)) { if (!s.dirty.has(p)) s.dirty.set(p, []); s.dirty.get(p).push([s.filesAt, s.cur]); } else s.dirty.delete(p);
+    }
     for (const [p, b] of next) s.files.set(p, b);
     // the ledger changed in the tree: its history is read again at the new head, and its new versions (AC7's ℓ)
     if (s.ledger.blob !== ledgerBlob) {
@@ -2548,7 +2679,17 @@ export function createPageReader({ classOf, now }) {
     if (it.k === 'history') {
       if (!s.files.has(it.path) || it.sha !== s.cur) return;
       const last = Math.max(1, a.last || 1);
-      if (it.page < last) { s.histLast.set(it.path, last); return; }
+      const shas = Array.isArray(a.shas) ? a.shas.filter(isSha) : null;
+      if (it.page < last) {
+        s.histLast.set(it.path, last);
+        if (shas && it.page === 1 && last === 2) s.histFirst.set(it.path, shas);
+        return;
+      }
+      s.grown.delete(it.path); s.pushed.delete(it.path); s.dirty.delete(it.path);
+      if (shas && last === 1) s.changes.set(it.path, shas);
+      else if (shas && last === 2 && s.histFirst.has(it.path)) s.changes.set(it.path, [...new Set([...s.histFirst.get(it.path), ...shas])]);
+      if (shas && (last === 1 || s.histFirst.has(it.path))) s.readAt.set(it.path, it.sha);
+      s.histFirst.delete(it.path);
       const c = a.oldest;
       if (c && isSha(c.sha)) {
         s.adding.set(it.path, { sha: c.sha });
@@ -2609,16 +2750,100 @@ export function createPageReader({ classOf, now }) {
   /** Whether the page holds a whole read to draw from (a kept one at a later open, or this one once done). */
   const drawable = () => Boolean(s.pinned && s.list.done && s.branches.list && s.filesAt);
 
+  /**
+   * Whether a spec's held history gives the frozen event (S-020 :120, recordevents.js frozenBy) a whole history would at
+   * the page's head (AC47: the same records give the same list on a kept device and a fresh one). A history read at the
+   * head is whole. For one held from before a later push changed the spec (`grown`), the later changes are main-line
+   * commits after every held one (main read as ahead, append-only), so: line 3's `frozen_at:` naming a held commit gives
+   * that commit's line either way; naming a day, the last change on or before it, unmoved where every later main-line
+   * commit is after that day; otherwise a whole history holds two changes or more and gives none, as no history does.
+   */
+  /** Whether a spec's held history was read at a head with one parent at most (not a merge, and known). */
+  function readWhole(p) {
+    const h = s.readAt.get(p);
+    const c = isSha(h) ? s.commits.get(h) || s.extra.get(h) : null;
+    return Boolean(c && Array.isArray(c.parents) && c.parents.length <= 1);
+  }
+
+  function heldHolds(p) {
+    const base = s.grown.get(p);
+    if (!base) return true;
+    const text = s.texts.get(s.files.get(p));
+    if (typeof text !== 'string') return false;
+    const l3 = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n')[2] || '';
+    if (!/^status:\s*frozen\b/.test(l3)) return false;
+    const at = (/\bfrozen_at:\s*(\S+)/.exec(l3) || [])[1] || '';
+    if (/^[0-9a-f]{7,40}$/.test(at)) return s.changes.get(p).some((sha) => sha.startsWith(at));
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(at)) return false;
+    const get = (sha) => s.commits.get(sha) || s.extra.get(sha);
+    const seen = new Set();
+    // walking back from the head: a commit is dated only inside a step that changed the spec (dirty), or past the tree
+    // last taken, where no step is known yet; elsewhere it is known not to have changed it (L-0112, L-0113)
+    const steps = new Map((s.dirty.get(p) || []).map(([from, to]) => [to, from]));
+    let until = s.cur !== s.filesAt ? s.filesAt || base : null;
+    for (let c = get(s.cur); c && !seen.has(c.sha); c = get(c.parents && c.parents[0] && c.parents[0].sha)) {
+      if (c.sha === base) return true;
+      seen.add(c.sha);
+      if (until && c.sha === until) until = null;
+      if (!until && steps.has(c.sha)) until = steps.get(c.sha);
+      if (!until) continue;
+      const d = c.commit && c.commit.committer && c.commit.committer.date;
+      const n = typeof d === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d) ? Date.parse(d) : NaN;
+      if ((Number.isFinite(n) ? new Date(n).toISOString().slice(0, 10) : '9999') <= at) return false;
+    }
+    return false; // the head is not reached from the held one on the line held: no answer (AC1)
+  }
+
+  /**
+   * A `grown` spec's history at the head where its push froze it (S-020 :120: the main-line commit after which line 3
+   * starts `status: frozen`): the push was one first-parent commit that changed it, its text before that commit is held
+   * and does not read `status: frozen` on line 3, and its new text does. Then the history held plus that commit is the
+   * history a fresh device reads at the head, so the frozen event is dated as there (AC47). Otherwise null: no event
+   * rather than a guess (AC1), unless heldHolds gives one.
+   */
+  function pushedChanges(p) {
+    const x = s.pushed.get(p);
+    if (!x || !s.grown.has(p) || !s.changes.has(p)) return null;
+    const before = s.texts.get(x.was);
+    const after = s.texts.get(s.files.get(p));
+    if (typeof before !== 'string' || typeof after !== 'string') return null;
+    const frozen = (t) => /^status:\s*frozen\b/.test(t.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n')[2] || '');
+    if (frozen(before) || !frozen(after)) return null;
+    return [x.sha, ...s.changes.get(p).filter((sha) => sha !== x.sha)];
+  }
+
+  /**
+   * A `grown` spec's history at the head of its recorded push where that push was one commit with a single parent: the
+   * history held (whole to the push's parent) plus that commit, whatever the texts read. Used only to fold a settled
+   * push into the history at the spec's next change (takeTree); it dates no event by itself. Otherwise null.
+   */
+  function singleParentChanges(p) {
+    const x = s.pushed.get(p);
+    if (!x || !s.grown.has(p) || !s.changes.has(p)) return null;
+    const c = s.commits.get(x.sha) || s.extra.get(x.sha);
+    if (!c || !Array.isArray(c.parents) || c.parents.length !== 1 || !c.parents[0] || c.parents[0].sha !== s.grown.get(p)) return null;
+    return [x.sha, ...s.changes.get(p).filter((sha) => sha !== x.sha)];
+  }
+
   /** J1's read form for the event reader (src/lib/eventreader.js), from what the page holds. */
   function form(repo) {
     const byAdding = new Map();
     for (const [p, a] of s.adding) if (a.sha) { if (!byAdding.has(a.sha)) byAdding.set(a.sha, []); byAdding.get(a.sha).push(p); }
+    const byChange = new Map();
+    for (const [p, held] of s.changes) {
+      if (!s.files.has(p)) continue;
+      // a recorded push dates an event only where no tree past its `at` has been taken (no stale record, however restored)
+      const x = s.pushed.get(p);
+      const cs = (x && x.at === s.filesAt ? pushedChanges(p) : null) || (heldHolds(p) ? held : null);
+      if (cs) for (const sha of cs) { if (!byChange.has(sha)) byChange.set(sha, []); byChange.get(sha).push(p); }
+    }
     const l = s.ledger;
     if (l.oldest && s.ledger.blob) { const x = byAdding.get(l.oldest.sha) || []; x.push(PAGE_LEDGER); byAdding.set(l.oldest.sha, x); }
     const commits = [];
     for (const c of [...s.commits.values(), ...[...s.extra.values()].filter((x) => !s.commits.has(x.sha))]) {
       const added = byAdding.get(c.sha);
-      commits.push(added ? { ...c, adds: added } : c);
+      const changed = byChange.get(c.sha);
+      commits.push(added || changed ? { ...c, ...(added ? { adds: added } : {}), ...(changed ? { changes: changed } : {}) } : c);
     }
     const onMain = (sha) => s.commits.has(sha);
     const branches = (s.branches.list || []).filter((b) => b && b.name && b.name !== 'main' && b.commit && isSha(b.commit.sha) && !onMain(b.commit.sha));

@@ -222,7 +222,7 @@ test('(xx)(e) S4: an answer record\'s cold reads are one rolled-up reconstructed
 
 // ---------- round 2: a merge on the main line (Reviewer's finding 1; "Who acted", specs/S-020.md:684) ----------
 
-test('table rule (x): where the main-line commit is the owner\'s merge with no trailer, `who` is never the owner\'s login, and the merge event rolls into the (x) event', () => {
+test('table rule (x): where the main-line commit is the owner\'s merge with no trailer, `who` is never the owner\'s login, and the merge keeps its own row (L-0107)', () => {
   const base = 'b'.repeat(40);
   const work = commit('definer', '2026-11-12T10:00:00Z', { 'specs/S-040.md': 'added' });
   work.parents = [{ sha: base }];
@@ -241,7 +241,7 @@ test('table rule (x): where the main-line commit is the owner\'s merge with no t
   assert.equal(x[0].title, 'Spec S-040 — x');
   const m = events.find((e) => e.kind === 'merge' && e.source.endsWith(merge.sha));
   assert.equal(m.who, x[0].who, 'the same who as the merge line');
-  assert.equal(m.rolls_into, x[0].id);
+  assert.equal(m.rolls_into, null, 'a merge that dates an (x) event keeps its own row (L-0107)');
 });
 
 test('table rule (x): a merge naming `Merged-By:` gives that agent as `who`; a file with no heading of its own is titled `not recorded`', () => {

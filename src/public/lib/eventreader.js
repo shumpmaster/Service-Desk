@@ -48,11 +48,14 @@ function sprintsOf(p) {
 }
 
 /**
- * Table rule (x) (specs/S-020.md:581): "the commit's own event rolls into it", a commit's or a merge's. A commit whose files make
+ * Table rule (x) (specs/S-020.md:581): "the commit's own event rolls into it". A commit whose files make
  * several (x) events rolls into the first of them (by the order the reader made them, which is by path).
+ * Where the main-line commit that dates the (x) event is a merge, the merge keeps its own row in every
+ * filter and on the branch map, and nothing rolls into the event, which takes the merge's time and names
+ * it in its Records (the owner's answer "Keep merge its own row", questions/P-005-merge-rolls.md, L-0107).
  */
 function rollCommitsIntoRowX(events) {
-  const commits = new Map(events.filter((e) => e.kind === 'commit' || e.kind === 'merge').map((e) => [`${e.project} ${e.source}`, e]));
+  const commits = new Map(events.filter((e) => e.kind === 'commit').map((e) => [`${e.project} ${e.source}`, e]));
   for (const x of events) {
     if (x.kind !== 'other') continue;
     for (const link of x.links) {

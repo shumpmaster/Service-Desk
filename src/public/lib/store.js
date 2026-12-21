@@ -93,6 +93,10 @@ export function createPageStore(idb = typeof indexedDB !== 'undefined' ? indexed
     save(name, value) {
       return run('readwrite', (s) => s.put(value, String(name))).then(() => true, () => false);
     },
+    /** Deletes what is kept under a name (AC4: an older form's store name). */
+    remove(name) {
+      return run('readwrite', (s) => s.delete(String(name))).then(() => true, () => false);
+    },
   };
 }
 
@@ -102,6 +106,7 @@ export function memoryPageStore(initial = {}, { refuse = false } = {}) {
   return {
     load: (name) => (refuse ? null : data.get(String(name)) || null),
     save: (name, value) => { if (refuse) return false; data.set(String(name), value); return true; },
+    remove: (name) => { if (refuse) return false; return data.delete(String(name)); },
     dump: () => Object.fromEntries(data),
   };
 }

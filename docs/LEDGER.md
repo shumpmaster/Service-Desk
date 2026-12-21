@@ -1646,3 +1646,18 @@ licenses_next: the merge of item/P-005 into main with the trace check passing
 decided_by: owner (L-0101 (2): "Fix in the operating model (Recommended)", 2026-12-20; the verdict PASS on PR #72, reviews/72/owner.md in Personal-Org-Operating-Model)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0121 — Four answers before M7's acceptance: later work's red tests listed by name, Words as frozen, recent review forms after M7, one locked test corrected
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The run the Build gate reads (tests/acceptance/S-025) allows two kinds of red test and "None else", while S-020's tests cover M7, M8 and the after-graduation work in one run; the Reviewer sorted its 98 red tests and found 14 that M7 owes. S-020 AC53's test asks the Words sheet for four names v56's frozen list lacks. The timeline makes no review event from 82 reviews of its pieces and 18 of four recent plans, whose files are in forms J1 does not know, while M7's done-when says "every recorded event". s020-j13-addresses.test.mjs crashes on a case entry with no id. Put to the owner as questions/P-005-m7-red-checks.md (#599).
+decision: (1) A ledger entry lists by name every later-work test that may be red at M7; any red test not on it blocks the merge. (2) The Words sheet stays as frozen; the Check author stops AC53's test asking it for "Question", "Design gate", "Failure card" and "Deploy". (3) The review forms are read as the next item after M7, a recorded gap in M7 until then. (4) The Check author makes the J13 test skip entries with no id, and nothing else. A Critic checks (2) and (4) before they join.
+licenses_next: build/check-author/S-020-m7-tests, its Critic and its join; the list's own ledger entry once M7's fixes have joined; the review forms' revision after M7
+options_considered: waiting for M8 and the after-graduation work; adding the four words to the frozen design; reading the review forms before M7; leaving the faulty test red
+decided_by: owner ("List them by name (Recommended)", "Design stands, fix test (Recommended)", "Next item after M7 (Recommended)", "Correct the test (Recommended)", 2026-12-21, asked in session session_01QBwHGHzHFPtpDwprjqJr9A; recorded in decisions/questions/P-005-m7-red-checks.md)
+proposed_by: chief-of-staff
+reversibility: reversible

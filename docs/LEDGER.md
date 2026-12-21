@@ -1571,3 +1571,18 @@ options_considered: holding each departure for an owner card
 decided_by: chief-of-staff (build choices under L-0070, reported in handoff part 51)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0117 — The next session and all its helpers run on the one model the owner chooses at its start
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: After handoff part 51 was written, the owner asked how the free resets on their usage page work for one model's allowance, then asked to run the next session entirely on that model and spend the resets on it. The repositories keep no model names, so the model is not named here.
+decision: The next session starts on the model the owner chooses and every helper runs on it: no agent file in .claude/agents names a model, none is added, and no helper is dispatched with a model override. Before a long step the Chief of Staff says roughly how much work it is, so the owner can time a reset; if a usage limit stops the session or a helper, the work stops, what was in flight is reported, and nothing switches model to carry on. Handoff part 51's "The session's model" and its start prompt say so.
+licenses_next: the session after part 51, on the owner's chosen model
+options_considered: none put; the owner gave the instruction
+decided_by: owner ("Okay so adapt the handover to adjust to [the model the owner named] entirely for the next session and I will do that.", 2026-12-21, typed in session session_01QBwHGKhdwRfXMZn4KWkxwf; the model's name replaced because the repositories keep none)
+proposed_by: owner
+reversibility: reversible

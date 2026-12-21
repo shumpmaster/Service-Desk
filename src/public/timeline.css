@@ -173,6 +173,10 @@ html.tl-page .tl a.tl-textbtn { display: inline-flex; align-items: center; min-h
 .tl-banner.stopped b { color: var(--status-bad-tag); }
 .tl-banner.late b { color: var(--status-wait-tag); }
 
+/* Needs you (NeedsTab, .dk-ny .lt): the large title as home's, on the ground, with no band */
+.tl-ny { display: block; }
+.tl-hh.flat { padding-bottom: 0; background: none; box-shadow: none; }
+
 .tl-hb { padding: 14px var(--space-16) 8px; }
 /* PriorityList */
 .tl-prl-sum { margin: 4px 4px 2px; font: 400 17px/23px var(--font-sans); color: var(--text-1); }

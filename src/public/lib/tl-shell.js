@@ -5,9 +5,9 @@
 // What it draws, from the frozen design (docs/design/library/components/TabBar, RoundButton, TopButton, ProjectStates;
 // docs/design/mockups/timeline-v56-craft.html): the frame each place is drawn in, the tab bar of Desk and Needs you
 // with the round Now button beside it, Back on a project's page, AC48's one line in ProjectStates' can't-read block,
-// and on the timeline's home its one link to the core home (AC9). The screens inside the frame (home's lists, a
-// project's page, the sheets, the reader, the bell, More and Words) come in M7's later pieces; until each is built its
-// frame is drawn empty, with no words of its own.
+// and on the timeline's home its one link to the core home (AC9). The screens inside the frame (home, Needs you, a
+// project's page with its sheets and reader, the bell and Words) are handed in as `built`; one not built yet (More) has
+// its frame drawn empty, with no words of its own.
 
 import { tabsOf, TL_HOME, CORE_HOME } from './tl-address.js';
 
@@ -68,7 +68,7 @@ export function tabBarNodes(pl, badge = null) {
  * The shell for a place: { place, notFound, desk }, notFound as resolvePlace's notFoundParts (or plain words), desk what
  * every page shows of the desk's own state: { banners (tl-home.js bannerNodes: Late, Stopped), badge (badgeOf) }.
  * Returns the tree's root, a `section.tl`. `built` names the screens whose own drawing exists, each a function of
- * (place, banners) that draws the banners itself under its own header (home, S-020 piece D); the others are drawn as
+ * (place, banners) that draws the banners itself under its own header (home, Needs you); the others are drawn as
  * empty frames with the banners at their top, above anything that waits (AC14, AC15: "every page shows").
  */
 export function shellTree({ place, notFound, desk = null }, built = {}) {

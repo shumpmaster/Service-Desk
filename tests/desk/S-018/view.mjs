@@ -23,7 +23,9 @@
 // "unwritable" a store that refuses writes), the bell on home and a project's page, its sheet at `#/t/bell` with its entries'
 // places, NewMark's count and dots, ProjectLine's count and the welcome; the tap "mark as seen" writes the case's `now`.
 //
-// Not built yet, so given in the contract's form with nothing drawn: Needs you and More (M7's pieces 11 and 14). Those
+// Needs you (AC18, AC54) is src/lib/tl-home.js needsNode, home's own rows and count; `waiting` is what it draws.
+//
+// Not built yet, so given in the contract's form with nothing drawn: More. Those
 // fields are named in the result's
 // `not_built`, and each check that reads them fails on what they hold, never on the form. The core screens are not
 // drawn here either: of a core place the checks read only its address, surface, screen and project.
@@ -31,7 +33,7 @@
 import { readTimeline } from '../../../src/lib/eventreader.js';
 import { resolvePlace, isTimelineAddress, isBareOpen, TL_HOME, repoName } from '../../../src/lib/tl-address.js';
 import { shellTree, toHtml, textOf, controlsOf } from '../../../src/lib/tl-shell.js';
-import { homeModel, homeNode, bannerNodes, badgeOf, drawnWaiting, phaseOfFiles } from '../../../src/lib/tl-home.js';
+import { homeModel, homeNode, needsNode, bannerNodes, badgeOf, drawnWaiting, phaseOfFiles } from '../../../src/lib/tl-home.js';
 import { waitingRead } from '../../../src/lib/tl-waiting.js';
 import { pageModel, pageNode, drawnRows, pageWaiting, overlayOf, pagePlaces, pageLabelPhase } from '../../../src/lib/tl-page.js';
 import { wordsNode, runRow } from '../../../src/lib/tl-sheets.js';
@@ -39,8 +41,8 @@ import { PLACE_KEY, memoryStore, readKept, keptAt } from '../../../src/lib/tl-pl
 import { LOOK_KEY, readLook, markSeen, bellModel, homeBell, bellSheetNode, bellPlaces } from '../../../src/lib/tl-bell.js';
 import { parseRoute } from '../../../src/public/sandbox.js';
 
-const NOT_BUILT = ['waiting outside home and a project\'s page', 'codes outside a project\'s page', 'places outside the sheets, SessionList, a page\'s At work and the bell\'s sheet',
-  'the words and controls of Needs you and More', 'the core screens\' words'];
+const NOT_BUILT = ['waiting outside home, Needs you and a project\'s page', 'codes outside a project\'s page', 'places outside the sheets, SessionList, a page\'s At work and the bell\'s sheet',
+  'the words and controls of More', 'the core screens\' words'];
 
 /**
  * The device's storage for the last look (J14): the case's one `device.last_look`, held for each connected project (one
@@ -147,13 +149,13 @@ function timelinePlace(address, world, home, c, read, view, bell) {
   const r = resolvePlace(address, world);
   const desk = { banners: bannerNodes(home.status), badge: badgeOf(home) };
   const page = r.place.screen === 'project' ? pageOf(c, read, home, r.place, view, bell) : null;
-  const tree = shellTree({ place: r.place, notFound: r.notFoundParts, desk }, { home: (pl, banners) => homeNode(home, banners),
+  const tree = shellTree({ place: r.place, notFound: r.notFoundParts, desk }, { home: (pl, banners) => homeNode(home, banners), needs: (pl, banners) => needsNode(home, banners),
     project: page ? (pl, banners) => pageNode(page, banners) : undefined, words: (pl, banners) => [banners, wordsNode({ closeHref: TL_HOME })],
     bell: (pl, banners) => [banners, bellSheetNode(bell, { closeHref: TL_HOME })] });
   const ov = page ? overlayOf(page) : null;
   return { surface: 'timeline', address: r.address, screen: r.place.screen, project: r.place.project, sheet: r.place.sheet,
     reader: r.place.reader, not_found: r.notFound, centre: r.place.event, tree,
-    waiting: r.place.screen === 'home' ? drawnWaiting(home) : page ? pageWaiting(page) : [],
+    waiting: r.place.screen === 'home' || r.place.screen === 'needs' ? drawnWaiting(home) : page ? pageWaiting(page) : [],
     rows: page ? drawnRows(page) : [], at_work: page ? page.atWork : null, codes: page ? codesOf(tree) : [],
     records: ov && ov.records ? ov.records.map((x) => ({ title: x.title, file: x.file, opens: x.opens })) : null,
     session_tag: ov && ov.kind === 'event' ? ov.tag : null, session: ov && ov.kind === 'event' ? ov.session : null,

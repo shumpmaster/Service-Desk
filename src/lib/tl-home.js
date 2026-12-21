@@ -12,6 +12,10 @@
 // "Nothing waits on you in …", which opens them as project rows, each with its strip, with "Checking <project>…" under it
 // for a project not yet read (AC14, AC54). With nothing waiting and every project read: the calm line (AC54).
 //
+// Needs you is drawn here too (`needsNode`: AC18, AC20, AC54, AC16; the library's NeedsTab), from the same model: its
+// "Waiting on you" is home's own rows and count, never a list of its own. The rest of NeedsTab (what was sent, kicked
+// back, with the AI team, answered, and how many were answered) is M8's, and nothing is drawn in its place.
+//
 // From M7's piece 13 (J14, AC50): the bell in HomeHeader's capsule, the welcome of a first open and ProjectLine's count of
 // what is new in each WaitGroup, each drawn by src/lib/tl-bell.js and handed in as `bell` (homeBell's nodes).
 // Not drawn here, each the work of a later piece: ProjectLine's half on who is at work (J15), ShortCard's outlook and the
@@ -47,6 +51,13 @@ export const HOME_WORDS = {
   badgeUnknown: 'Needs you, not known yet',
   noPhases: 'No phases yet',
   ageUnknown: 'age unknown',
+};
+
+/** Needs you's own words (NeedsTab, v56): its title, its heading, and AC54's sentence with nothing waiting. */
+export const NEEDS_WORDS = {
+  title: 'Needs you',
+  heading: 'Waiting on you',
+  calm: 'Nothing waits on you.',
 };
 
 const n = (tag, attrs, ...children) => ({ tag, attrs: attrs || {}, children: children.flat(Infinity).filter((c) => c != null && c !== false && c !== '') });
@@ -311,19 +322,28 @@ const icon = (name, cls = 'i') => n('svg', { class: cls, 'aria-hidden': 'true', 
 const projectHref = (p) => addressOf(place('project', { project: p }));
 const sheetHref = (e) => addressOf(place('project', { project: e.project, sheet: { kind: kindOfSheet(e), id: e.id } }));
 
-/** HomeHeader: the band, the live label (and AC15's no-check line beside it), the title and its mark. */
-function headerNode(m) {
+/** The live label: Live, Late or Stopped, and when what is shown was read. */
+function labelNode(m) {
   const s = m.status;
   const word = s.stopped ? HOME_WORDS.stopped : s.late ? HOME_WORDS.late : HOME_WORDS.live;
   const asOf = s.asOf != null ? clockWords(s.asOf, m.now, m.tz) : null;
+  return n('p', { class: 'lab' }, n('i', { 'aria-hidden': 'true' }), asOf ? `${word} · as of ${asOf}` : `${word} · not read yet`);
+}
+
+/** AC15's no-check line, beside the live label. */
+const noCheckNode = (m) => (m.status.noCheck ? n('p', { class: 'tl-nocheck' }, n('span', { class: 'tl-ktag' }, HOME_WORDS.noCheck)) : null);
+
+/** HomeHeader: the band, the live label (and AC15's no-check line beside it), the title and its mark. */
+function headerNode(m) {
+  const s = m.status;
   return n('header', { class: `tl-hh${s.stopped || s.late ? ' off' : ''}`, 'data-k': 'tl-home-header' },
     // the label's row, with home's capsule at its end: the ? opens the Words sheet (AC53; v56 .pw-qbtn, first in the
     // capsule), in the row's own room, so it never covers the line under it
     n('div', { class: 'tl-hh-top' },
-      n('p', { class: 'lab' }, n('i', { 'aria-hidden': 'true' }), asOf ? `${word} · as of ${asOf}` : `${word} · not read yet`),
+      labelNode(m),
       n('a', { class: 'tl-qbtn', href: '#/t/words', 'aria-label': 'What the words mean', 'data-k': 'tl-words-open' }, n('span', { 'aria-hidden': 'true' }, '?')),
       m.bell ? m.bell.capsule : null),
-    s.noCheck ? n('p', { class: 'tl-nocheck' }, n('span', { class: 'tl-ktag' }, HOME_WORDS.noCheck)) : null,
+    noCheckNode(m),
     n('h1', {}, HOME_WORDS.title),
     n('i', { class: 'mk', 'aria-hidden': 'true' }));
 }
@@ -353,6 +373,9 @@ export function waitRowNode(e, i, m) {
         n('a', { class: 'tl-wbtn main', href: sheetHref(e) }, e.kind === 'question' ? HOME_WORDS.answer : HOME_WORDS.decide),
         n('a', { class: 'tl-wbtn', href: projectHref(e.project) }, HOME_WORDS.showOnTimeline))));
 }
+
+/** PriorityList: J4's rows in `rank`, on home and in Needs you alike (AC18: "the same rows, in the same order and only those"). */
+const priorityNode = (m) => n('ol', { class: 'tl-prl', 'data-k': 'tl-priority' }, m.rows.map((e, i) => waitRowNode(e, i, m)));
 
 /** PhaseSeries: the four phases, the current one named with its state; "No phases yet" for a project with no plan on record. */
 function phaseNode(p) {
@@ -447,22 +470,30 @@ function cantNode(p, m) {
       n('a', { class: 'tl-npbtn', href: p.url, target: '_blank', rel: 'noopener' }, icon('ext'), HOME_WORDS.github)));
 }
 
+/** When the desk last read, in the calm line's words, or nothing where no read is held. */
+const readWords = (m) => (m.status.asOf != null ? ` Read ${agoWords(m.status.asOf, m.now)}, as of ${clockWords(m.status.asOf, m.now, m.tz)}.` : '');
+
 /** The calm line (AC54): nothing needs you, how many projects are quiet, when the desk last read. */
 function calmNode(m) {
   const k = m.projects.length;
   const quiet = k === 1 ? 'Your one project is quiet.' : `All ${k} projects are quiet.`;
-  const read = m.status.asOf != null ? ` Read ${agoWords(m.status.asOf, m.now)}, as of ${clockWords(m.status.asOf, m.now, m.tz)}.` : '';
+  const read = readWords(m);
   return n('div', { class: 'tl-npcalm', role: 'status', 'data-k': 'tl-calm' }, n('i', { class: 'd', 'aria-hidden': 'true' }),
     n('div', {}, n('p', { class: 'a' }, HOME_WORDS.calm), n('p', { class: 'b' }, `${quiet}${read}`)));
 }
 
+/** "Nothing waits on you in …", naming the projects read and quiet (AC54). */
+const quietWords = (m) => `Nothing waits on you in ${m.quiet.map((p) => p.name).join(', ')}.`;
+
+/** "Checking <project>…" for each project not yet read (AC14, AC54). */
+const checkingNodes = (m) => m.checking.map((p) => n('span', { class: 'tl-checking', 'data-k': `tl-checking-${p.project}` }, n('i', { class: 'd', 'aria-hidden': 'true' }), `Checking ${p.name}…`));
+
 /** The quiet group: "Nothing waits on you in …" folded, opening the quiet projects as rows; "Checking <project>…" under it (AC14, AC54). */
 function quietNode(m) {
-  const names = m.quiet.map((p) => p.name);
-  const checking = m.checking.map((p) => n('span', { class: 'tl-checking', 'data-k': `tl-checking-${p.project}` }, n('i', { class: 'd', 'aria-hidden': 'true' }), `Checking ${p.name}…`));
-  if (!names.length) return checking.length ? n('div', { class: 'tl-npquiet' }, checking) : null;
+  const checking = checkingNodes(m);
+  if (!m.quiet.length) return checking.length ? n('div', { class: 'tl-npquiet' }, checking) : null;
   return n('details', { class: 'tl-quiet', 'data-k': 'tl-quiet' },
-    n('summary', { class: 'tl-npquiet' }, n('b', {}, `Nothing waits on you in ${names.join(', ')}.`), checking),
+    n('summary', { class: 'tl-npquiet' }, n('b', {}, quietWords(m)), checking),
     n('div', { class: 'tl-quiet-list' }, m.quiet.map((p) => projectRowNode(p, m, true))));
 }
 
@@ -474,7 +505,7 @@ export function homeNode(m, banners = []) {
   else if (s) {
     body.push(n('p', { class: 'tl-prl-sum', 'data-k': 'tl-sentence' }, n('b', {}, s.lead), s.rest));
     body.push(n('h2', { class: 'tl-prl-h' }, HOME_WORDS.heading, n('small', {}, String(m.count))));
-    body.push(n('ol', { class: 'tl-prl', 'data-k': 'tl-priority' }, m.rows.map((e, i) => waitRowNode(e, i, m))));
+    body.push(priorityNode(m));
   } else if (m.cant.length) {
     body.push(n('p', { class: 'tl-prl-sum', 'data-k': 'tl-sentence' }, m.cant.map(cantSentence).join(' ')));
   }
@@ -485,7 +516,31 @@ export function homeNode(m, banners = []) {
   return n('div', { class: 'tl-home', 'data-k': 'tl-home' }, headerNode(m), banners, n('div', { class: 'tl-hb' }, body));
 }
 
-/** The waiting things home draws, for the checks' adapter (d2-README `waiting`): { id, project, kind, name, holds_up, as_of }. */
+/**
+ * Needs you (NeedsTab, v56): the large title, one sentence, and "Waiting on you" with home's own count and rows (`m`,
+ * home's model: the one waiting list, J4). With nothing waiting and every project read (AC54): "Nothing waits on you.",
+ * the heading's 0 and one line saying so. While a project is not yet read or can't be read, never that and never a 0: the
+ * heading carries only a count of rows drawn, with "Checking <project>…" or the project's can't-read block under it (AC16).
+ */
+export function needsNode(m, banners = []) {
+  const s = m.status;
+  const cant = m.cant.map(cantSentence).join(' ');
+  const lead = m.calm ? NEEDS_WORDS.calm : m.count ? `${plural(m.count, 'thing waits', 'things wait')} on you.` : null;
+  const checking = checkingNodes(m);
+  return n('div', { class: 'tl-ny', 'data-k': 'tl-needs' },
+    n('header', { class: `tl-hh flat${s.stopped || s.late ? ' off' : ''}`, 'data-k': 'tl-needs-header' },
+      labelNode(m), noCheckNode(m), n('h1', {}, NEEDS_WORDS.title), n('i', { class: 'mk', 'aria-hidden': 'true' })),
+    banners,
+    n('div', { class: 'tl-hb' },
+      lead || cant ? n('p', { class: 'tl-prl-sum', 'data-k': 'tl-sentence' }, lead ? n('b', {}, lead) : null, lead && cant ? ' ' : null, cant) : null,
+      n('h2', { class: 'tl-prl-h' }, NEEDS_WORDS.heading, m.count || m.calm ? n('small', {}, String(m.count)) : null),
+      m.count ? priorityNode(m) : null,
+      m.calm ? n('p', { class: 'tl-npquiet', 'data-k': 'tl-needs-calm' }, `${quietWords(m)}${readWords(m)}`) : null,
+      m.cant.map((p) => cantNode(p, m)),
+      checking.length ? n('div', { class: 'tl-npquiet' }, checking) : null));
+}
+
+/** The waiting things home draws, and Needs you with it, for the checks' adapter (d2-README `waiting`): { id, project, kind, name, holds_up, as_of }. */
 export function drawnWaiting(m) {
   return m.rows.map((e) => ({ id: e.id, project: e.project, kind: e.kind, name: e.name, holds_up: e.holds, as_of: e.as_of }));
 }

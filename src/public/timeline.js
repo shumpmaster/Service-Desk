@@ -12,7 +12,7 @@
 import { resolvePlace, isTimelineAddress } from './lib/tl-address.js';
 import { shellTree } from './lib/tl-shell.js';
 import { keepAt, keptAt, readKept } from './lib/tl-place.js';
-import { homeModel, homeNode, bannerNodes, badgeOf, phaseOf } from './lib/tl-home.js';
+import { homeModel, homeNode, needsNode, bannerNodes, badgeOf, phaseOf } from './lib/tl-home.js';
 import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting } from './lib/tl-waiting.js';
 import { pageModel, pageNode, pageLabelPhase, PAGE_SIZE } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
@@ -826,6 +826,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       if (page) wanted = r.place.project;
       else if (leaving) wanted = null;
       const tree = shellTree({ place: r.place, notFound, desk }, { home: (pl, banners) => homeNode(home, banners),
+        // Needs you (AC18, AC20, AC54): the rows and count of home's own model, never a second list
+        needs: (pl, banners) => needsNode(home, banners),
         project: page ? (pl, banners) => pageNode(page, banners) : undefined,
         // the Words sheet (Glossary, AC53), over the frame: it returns where it was opened from (home, where its ? is,
         // when opened by its address), with the dotted word it was opened on lit and scrolled to, once

@@ -1322,3 +1322,48 @@ options_considered: a cap with scrolling inside the map; leaving the estimate of
 decided_by: owner ("Keep it growing (Recommended)", "Keep the plan's words (Recommended)", "Fix home's reading (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-map-height.md, P-005-reached-estimate.md and P-005-home-phase.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0100 — Four Build-gate answers: two old locked tests and the Words test corrected, frozen plans' citations written out, E3 run by the owner
+date: 2026-12-20
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: Four questions from the Build gate's list, filed in #577. (1) Two S-018 locked tests stay red because S-022, frozen later, changed what the list draws: d2-ac47's plan-order case compares M9 and M10, kept out of the list by S-022 AC1, and d2-ac12-13-53-56-words:37-38 reads the owner's commit as under M4, which S-022 AC2 draws at project level. (2) S-020 AC53's Words sheet test asks an order and words that neither the card map nor mockup v56 gives; the build follows v56. (3) spec_check facts gives 21 findings in S-021, S-022, S-023 and S-024 against main: their evidence is cited in short forms ("v56:1011", "js:17") the check cannot read, which would block item/P-005's merge to main. (4) Experiment P-005-E3 needs the desk's read key and GraphQL, refused in agent sessions.
+decision: (1) The Check author corrects the two S-018 tests to S-022 AC1 and AC2. (2) AC53's "the card map's order (v56, B3)" reads as v56's order and words; the Check author corrects the words test (S-020's and S-018's copies) to v56, the scheduler's entry naming the Orchestrator in brackets as v56 does, and its "AI sessions" check to v56's words. A Critic checks (1) and (2) before they join. (3) A citation-only correction of S-021, S-022, S-023 and S-024 is licensed: the Definer writes each of the 21 citations out as a full path and line, or a command, and changes no other word, no criterion and no join; a Critic confirms it; the specs stay frozen. Any citation that, written out, does not support its fact goes back to the owner. (4) The owner runs E3 with the script in questions/P-005-e3-run.md and commits its output; the Reviewer judges it against E3's deciding threshold.
+licenses_next: build/check-author/S-018-fix and build/definer/S-021-24-citations from item/P-005, each with a Critic, then their joins; E3's result once the owner's output is on main
+options_considered: leaving the two tests red; the card map's order and words; leaving the citations (the merge to main blocked); deferring E3 to the gate case
+decided_by: owner ("Correct the two (Recommended)", "Design stands, fix test (Recommended)", "Citation-only fix (Recommended)", "I'll run the script (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-s022-red-tests.md, P-005-words-sheet.md, P-005-facts-citations.md and P-005-e3-run.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0101 — The route into main: widen and exempt, fix the checks in the model, warn the frozen-plan checks for this range, merge at M7
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: A simulated merge of item/P-005 into main fails seven governance checks for real (the Reviewer's merge-readiness return): S-020's areas read as excluding 9 shared code files; commit 751e0690 wrote the ledger under the Chief of Staff's identity; two check faults (trace on lettered criteria, scope on a bracketed list after a pattern); S-019 frozen twice; S-021 to S-024 citing evidence in forms the facts check cannot read; joins of later milestones with no tests. Filed as questions/P-005-route-to-main.md (#579). Also recorded: under L-0100's Words-sheet ruling the Check author corrected S-019's copy of the words test as well as S-018's and S-020's, the same test under the same ruling, and let its roles check match v56's names with or without a leading "the".
+decision: (1) S-020's areas are widened to the 9 files (src/lib/tl-map.js, tl-ahead.js, tl-bell.js, eventbase.js, tl-shell.js, reviewrounds.js, tl-address.js, summaryrounds.js, tl-place.js and their src/public/lib copies) by a ledger entry with extends_scope, and 751e0690 is exempted by a ledger entry and an exemption line in governance/SURFACES.md, each in a records pull request with the owner's verdict (R3). (2) The two check faults go to the operating model as one change, frozen with the owner's approval, then taken by the desk. (3) spec_check facts and spec_check frozen warn for item/P-005's merge range only, by a ledger entry naming S-019 and S-021 to S-024 (R3, the owner's verdict); the citation-only correction (build/definer/S-021-24-citations) is not joined. (4) item/P-005 merges at M7; the joins of later milestones (S-020 J8, J9, J10, J12, M8's J7, S-026 J1) are marked as theirs so the joins check warns for them until built (R3, the owner's verdict); joins already built get their join-test markers.
+licenses_next: the records pull requests for (1), (3) and (4); the model change for (2) in Personal-Org-Operating-Model; the merge branch with main's ledger first, merged into main by the owner by hand
+options_considered: leaving the records; warning the two faulty checks; successor plans for S-021 to S-024; merging at M8
+decided_by: owner ("Widen and exempt (Recommended)", "Fix in the operating model (Recommended)", "Warn for this range (Recommended)", "Merge at M7 (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-route-to-main.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0102 — S-025's adding-commit check follows S-020's merge rule for the four record kinds
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The main-line dating fix on build/builder/S-020-mainline (7d38cc38) makes the four record kinds of S-020's table rule (x) (card-map rows :116 a spec is drafted, :120 a spec is frozen, :148 a fact is filed in the library, :151 an experiment is registered) appear on pages, dated by the merge that placed each record on main, where before they never appeared; one locked S-025 test (s025-reads.test.mjs:63) fails on them, because its helper (tests/acceptance/S-025/s025-lib.mjs:443-485) holds every record event to the file's first commit. Filed as questions/P-005-s025-adding-commit.md (#580).
+decision: The Check author adds the four kinds of S-020's table rule (x) to the helper's exceptions, so they are held to S-020's main-line rule while every other record event still holds to its first commit (S-025 AC1); a Critic checks the correction; the Reviewer and the Design reviewer then judge build/builder/S-020-mainline before it joins item/P-005.
+licenses_next: build/check-author/S-025-mainline; the reviewers' round on build/builder/S-020-mainline
+options_considered: keeping the test as it is, with the fix set aside and the four kinds missing from every page
+decided_by: owner ("Follow the plan's rule (Recommended)", 2026-12-21, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-s025-adding-commit.md)
+proposed_by: chief-of-staff
+reversibility: reversible

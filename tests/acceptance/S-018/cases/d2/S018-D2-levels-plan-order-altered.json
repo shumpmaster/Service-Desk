@@ -2,7 +2,7 @@
  "case": "S018-D2-levels-plan-order-altered",
  "kind": "view",
  "now": "2026-12-03T18:00:00Z",
- "about": "S018-D2-levels with one change: in docs/projects/P-005.md's section 3, the line of M10 (\"The timeline is the desk\") now comes before the line of M9 (\"The related desk work brought into the timeline\"), so that the plan's order differs from the milestones' ids. Both are Build milestones no record has begun.",
+ "about": "S018-D2-levels with one change: in docs/projects/P-005.md's section 3, the line of M10 (\"The timeline is the desk\") now comes before the line of M9 (\"The related desk work brought into the timeline\"), so that the plan's order differs from the milestones' ids. Both are Build milestones no record has begun. Corrected by S-022 (the owner's answer \"Correct the two (Recommended)\", decisions/questions/P-005-s022-red-tests.md): S-022 AC1 draws only the phases that have events, so the commit a5bf98b8 also carries `Spec: S-014` (specs/S-014.md reads `milestones: M4`, P-003's Build milestone), so that the Build phase has an event and is drawn in the list; M7, M8, M9 and M10 stay not begun.",
  "spec": [
   "AC47 (line 161: \"in its plan's section 3 order where neither is recorded\")"
  ],
@@ -4665,7 +4665,7 @@
        "email": "noreply@anthropic.com",
        "date": "2026-12-02T04:10:09Z"
       },
-      "message": "P-005: the census Definer's third helper line\n\nAgent-Session: session_01QBwHGKkV6dkCqU6DEjHngF\nOutcome: The third census run is on record.",
+      "message": "P-005: the census Definer's third helper line\n\nAgent-Session: session_01QBwHGKkV6dkCqU6DEjHngF\nOutcome: The third census run is on record.\nSpec: S-014",
       "tree": {
        "sha": "02f66ab8ae145f44145e5605a5361d863a167365",
        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/02f66ab8ae145f44145e5605a5361d863a167365"
@@ -4805,5 +4805,5 @@
    "not_got": []
   }
  ],
- "altered": "ALTERED, not a real record: docs/projects/P-005.md's section 3 lines for M9 and M10 are swapped (on Service-Desk's main at ffbefc49, M9 comes first). No real plan on the four main branches orders two not-begun milestones of one phase other than by their ids (round 3's Critic, C2-AF), so no real record exists for this; everything else is S018-D2-levels' real records as they are."
+ "altered": "ALTERED, not a real record: docs/projects/P-005.md's section 3 lines for M9 and M10 are swapped (on Service-Desk's main at ffbefc49, M9 comes first). No real plan on the four main branches orders two not-begun milestones of one phase other than by their ids (round 3's Critic, C2-AF), so no real record exists for this; everything else is S018-D2-levels' real records as they are. Corrected by S-022 (the owner's answer \"Correct the two (Recommended)\", decisions/questions/P-005-s022-red-tests.md): the commit a5bf98b8's message carries an added trailer line `Spec: S-014` (the real commit carries none; its `verification.payload` still holds its real message), so that the Build phase has an event and is drawn (S-022 AC1)."
 }

@@ -21,6 +21,7 @@ import { parseRiskPaths, RISK_PATHS_PATH } from './j22.js';
 import { askedInSession, questionHold } from './asking.js';
 import { recordedAnswers } from './prfiles.js';
 import { versionKind, parseVersionRecord, MODEL_VERSION_PATH, AGENTS_PATH, ROOT_VERSION_PATH } from './versions.js';
+import { phaseOf } from './tl-home.js';
 
 export const NOT_RECORDED = 'not recorded';
 export const CI_CANT_READ = "can't read CI (the read token needs Actions: read)";
@@ -310,6 +311,18 @@ export function neededReads(project, tree, records, now, ctx = {}) {
       raised.push(`decisions/${STATUS_RE.exec(path)[1]}/${st.fields.gate}-${st.fields.card}.md`);
     }
     for (const ans of raised) if (tree.has(ans) && !logged.has(ans)) add(ans);
+
+    // Home's phase (tl-home.js phaseOf; the owner's ruling, decisions/questions/P-005-home-phase.md): the rulings of
+    // the open project item's phase gates, decisions/<item>/{dor,criteria,launch}-<n>.md (never the -notes files),
+    // whether or not their cards were raised in the two log months, so home counts the gates passed long ago from the
+    // desk's first read. The item is the one phaseOf picks, once the status files are read. Each blob is read once per
+    // sha and kept, as every record is.
+    {
+      const statusOf = (path) => { const r = records.get(path); return r && r.ok ? r.fields : null; };
+      const open = phaseOf([...tree.keys()], statusOf, () => null);
+      const re = open ? new RegExp(`^decisions/${open.item}/(?:dor|criteria|launch)-[0-9]+\\.md$`) : null;
+      if (re) for (const path of [...tree.keys()].sort()) if (re.test(path)) add(path);
+    }
 
     // Hold cards (AC46): only the newest is read (review N3: they are never deleted, so the rest
     // cost nothing but their creation time, read once per path and kept).

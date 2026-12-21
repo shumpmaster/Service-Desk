@@ -1453,3 +1453,17 @@ licenses_next: the merge branch with main's ledger first; M8's plan numbering it
 decided_by: owner ("Merge at M7 (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-route-to-main.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0109 — Correction to L-0108: what is built of S-020's J7 at M7 is the desk's side of the outside check
+date: 2026-12-21
+type: correction
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The Reviewer's round 2 on the route records (reviews/P-005/_route-records-review-2.md) found L-0108's words "the built outside check" overstate: no outside check is built or chosen; the live desk hands `feed: null` (src/public/timeline.js:431) and src/notify sends no heartbeat.
+decision: L-0108 reads "the desk's side of the outside check" where it says "the built outside check": the desk draws J7's record in each state, including "no check approved", which its marker's test exercises; the outside check itself (a heartbeat and a service that expects it) is not built, and the gate case and M8's plan say so.
+licenses_next: none beyond L-0108's
+decided_by: owner ("Merge at M7 (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-route-to-main.md)
+proposed_by: chief-of-staff
+reversibility: reversible

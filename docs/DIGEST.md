@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-21: 96 active rulings and 0 kills, from 107 ledger entries.
+As of 2026-12-21: 97 active rulings and 0 kills, from 108 ledger entries.
 
 ## Active rulings
 
@@ -69,6 +69,7 @@ As of 2026-12-21: 96 active rulings and 0 kills, from 107 ledger entries.
 | L-0104 | governance/SURFACES.md's exempt block names 751e0690238b334add2ddadf9efeb52d371f4276 with this entry, so the range guard skips it. The content of the commit stands as made; the fault is … | 2026-12-21 | never |
 | L-0105 | governance/enforcement.toml sets spec_check.frozen, spec_check.facts and v3_checks.joins to warn, citing this entry, for item/P-005's merge range only: the first change on main after that merge removes … | 2026-12-21 | never |
 | L-0107 | Where the main-line commit that dates a rule (x) event is a merge, the merge stays its own row, in every filter and on the … | 2026-12-21 | never |
+| L-0110 | Where rule (x)'s main-line commit is a merge, the event's who, writer and time follow J1's merge line, so a merge no agent signed gives … | 2026-12-21 | never |
 
 ### project
 | ID | Decision | Since | Expires |

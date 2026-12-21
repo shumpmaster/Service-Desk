@@ -1337,3 +1337,18 @@ options_considered: leaving the two tests red; the card map's order and words; l
 decided_by: owner ("Correct the two (Recommended)", "Design stands, fix test (Recommended)", "Citation-only fix (Recommended)", "I'll run the script (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-s022-red-tests.md, P-005-words-sheet.md, P-005-facts-citations.md and P-005-e3-run.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0101 — The route into main: widen and exempt, fix the checks in the model, warn the frozen-plan checks for this range, merge at M7
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: A simulated merge of item/P-005 into main fails seven governance checks for real (the Reviewer's merge-readiness return): S-020's areas read as excluding 9 shared code files; commit 751e0690 wrote the ledger under the Chief of Staff's identity; two check faults (trace on lettered criteria, scope on a bracketed list after a pattern); S-019 frozen twice; S-021 to S-024 citing evidence in forms the facts check cannot read; joins of later milestones with no tests. Filed as questions/P-005-route-to-main.md (#579). Also recorded: under L-0100's Words-sheet ruling the Check author corrected S-019's copy of the words test as well as S-018's and S-020's, the same test under the same ruling, and let its roles check match v56's names with or without a leading "the".
+decision: (1) S-020's areas are widened to the 9 files (src/lib/tl-map.js, tl-ahead.js, tl-bell.js, eventbase.js, tl-shell.js, reviewrounds.js, tl-address.js, summaryrounds.js, tl-place.js and their src/public/lib copies) by a ledger entry with extends_scope, and 751e0690 is exempted by a ledger entry and an exemption line in governance/SURFACES.md, each in a records pull request with the owner's verdict (R3). (2) The two check faults go to the operating model as one change, frozen with the owner's approval, then taken by the desk. (3) spec_check facts and spec_check frozen warn for item/P-005's merge range only, by a ledger entry naming S-019 and S-021 to S-024 (R3, the owner's verdict); the citation-only correction (build/definer/S-021-24-citations) is not joined. (4) item/P-005 merges at M7; the joins of later milestones (S-020 J8, J9, J10, J12, M8's J7, S-026 J1) are marked as theirs so the joins check warns for them until built (R3, the owner's verdict); joins already built get their join-test markers.
+licenses_next: the records pull requests for (1), (3) and (4); the model change for (2) in Personal-Org-Operating-Model; the merge branch with main's ledger first, merged into main by the owner by hand
+options_considered: leaving the records; warning the two faulty checks; successor plans for S-021 to S-024; merging at M8
+decided_by: owner ("Widen and exempt (Recommended)", "Fix in the operating model (Recommended)", "Warn for this range (Recommended)", "Merge at M7 (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-route-to-main.md)
+proposed_by: chief-of-staff
+reversibility: reversible

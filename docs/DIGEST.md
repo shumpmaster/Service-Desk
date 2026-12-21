@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-20: 90 active rulings and 0 kills, from 98 ledger entries.
+As of 2026-12-21: 91 active rulings and 0 kills, from 99 ledger entries.
 
 ## Active rulings
 
@@ -63,6 +63,7 @@ As of 2026-12-20: 90 active rulings and 0 kills, from 98 ledger entries.
 | L-0098 | The pipeline stays off (orchestrator.yml stays disabled). It is turned back on only with the owner's yes, asked again once the checks it runs can … | 2026-12-20 | never |
 | L-0099 | The branch map keeps no height cap, as v56 draws it; the filter panel hides lanes. A reached milestone keeps "No estimate yet" until the … | 2026-12-20 | never |
 | L-0100 | (1) The Check author corrects the two S-018 tests to S-022 AC1 and AC2. (2) AC53's "the card map's order (v56, B3)" reads as v56's … | 2026-12-20 | never |
+| L-0101 | (1) S-020's areas are widened to the 9 files (src/lib/tl-map.js, tl-ahead.js, tl-bell.js, eventbase.js, tl-shell.js, reviewrounds.js, tl-address.js, summaryrounds.js, tl-place.js and their src/public/lib copies) by a ledger … | 2026-12-21 | never |
 
 ### project
 | ID | Decision | Since | Expires |

@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { pageModel, pageNode, pagePlaces } from '../../src/lib/tl-page.js';
+import { pageModel, pageNode, pagePlaces, overlayOf } from '../../src/lib/tl-page.js';
 import { textOf, toHtml } from '../../src/lib/tl-shell.js';
 import { memoryStore } from '../../src/lib/tl-place.js';
 import { installDom } from './fake-dom.mjs';
@@ -47,6 +47,20 @@ test('B2: the portfolio\'s page says plainly that the desk keeps no list of its 
   const reading = pageNode(pageModel(pfInput({ unfinished: true })));
   assert.ok(textOf(reading).includes('Checking portfolio…'));
   assert.ok(!toHtml(reading).includes('data-k="tl-map"'), 'still no map');
+});
+
+test('B2, the sheets: the portfolio\'s sessions sheet, About and Ahead claim nothing of what the desk does not read for it', () => {
+  const sheet = (kind, id) => textOf(overlayOf(pageModel(pfInput({ sheet: { kind, id } }))).node);
+  assert.equal(sheet('sessions', 'session_X').trim().replace(/\s+/g, ' '),
+    'At work now · all sessions portfolio’s AI sessions The desk reads no runs or session lines for the portfolio.');
+  const about = sheet('about', PF);
+  assert.ok(about.includes('No phases yet. The desk reads no plan for the portfolio.') && !/When a plan is on record/.test(about), about);
+  const page = textOf(pageNode(pageModel(pfInput())));
+  assert.ok(page.includes('The desk reads no plan for the portfolio, so it shows none here rather than guess one.'), page);
+  assert.ok(!/hold none it can read|Once its plan is on record/.test(page), page);
+  // a project whose page is read says these as before
+  const read = pageModel({ ...pfInput({ sheet: { kind: 'sessions', id: 'x' } }), project: A, events: [], runsActive: [], lists: true });
+  assert.ok(textOf(overlayOf(read).node).includes('None at work here now') && /hold none it can read.*Once its plan is on record/.test(textOf(pageNode(read))));
 });
 
 test('B2, DOM: the portfolio\'s page as the desk builds it (lists: false) never stays on "Checking portfolio…"', async () => {

@@ -13,7 +13,8 @@ import { loadSandbox, byClass, findAll } from './sandbox-helpers.mjs';
 import { memStore } from './wa-fixtures.mjs';
 import { openQuestionNames, waitingList, waitingRead, ranked, rankCompare, deployEntries, splitWaiting, NR } from '../../src/lib/tl-waiting.js';
 import { homeModel, homeNode, bannerNodes, badgeOf, deskStatus, readStateOf, clockWords, spanWords, agoWords, holdsUpWords,
-  phaseOfFiles, drawnWaiting, HOME_WORDS } from '../../src/lib/tl-home.js';
+  phaseOfFiles, HOME_WORDS } from '../../src/lib/tl-home.js';
+import { drawnWaiting } from './S-018/drawn.mjs';
 import { shellTree, textOf, controlsOf, toHtml, SHELL_WORDS } from '../../src/lib/tl-shell.js';
 import { place } from '../../src/lib/tl-address.js';
 import { saidLine, SAID_KEY } from '../../src/public/timeline.js';
@@ -183,7 +184,7 @@ test('AC16: a project that can\'t be read leaves the quiet group for a line of i
   assert.match(t, /Model-Lab Can’t read since 10:55 am So nothing from Model-Lab after 10:55 am shows, even something that waits on you\. What waits on you there: Unknown while the desk can’t read it\. Try again Open on GitHub/);
   assert.match(t, /Nothing waits on you in portfolio\./);
   assert.doesNotMatch(t, /Nothing waits on you in [^.]*Model-Lab/);
-  const w = drawnWaiting(m);
+  const w = drawnWaiting(tree, m);
   assert.deepEqual(w.map((x) => [x.id, x.as_of]), [['question:Q-1', ago(30)], ['question:Q-2', null]]);
   assert.match(t, /As last read, at 10:55 am: the desk can’t read Model-Lab now/);
   // with nothing waiting and a project unreadable, home still never says nothing needs you

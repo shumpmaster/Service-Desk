@@ -540,9 +540,4 @@ export function needsNode(m, banners = []) {
       checking.length ? n('div', { class: 'tl-npquiet' }, checking) : null));
 }
 
-/** The waiting things home draws, and Needs you with it, for the checks' adapter (d2-README `waiting`): { id, project, kind, name, holds_up, as_of }. */
-export function drawnWaiting(m) {
-  return m.rows.map((e) => ({ id: e.id, project: e.project, kind: e.kind, name: e.name, holds_up: e.holds, as_of: e.as_of }));
-}
-
 export { TL_HOME };

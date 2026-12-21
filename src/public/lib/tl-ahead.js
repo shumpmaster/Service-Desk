@@ -215,6 +215,9 @@ export function summaryLine(m) {
   return { state: k ? 'waiting' : 'quiet', dot: k ? 'wait' : 'quiet', long, short: long };
 }
 
+/** A project's name in a sentence about a page that keeps no list: "the portfolio", another's own name. */
+export const noListName = (m) => (m.name === 'portfolio' ? 'the portfolio' : m.name);
+
 /** The address of About this project (J13: `/s/about/<project>`). */
 export const aboutHref = (project) => pageHref(project, { sheet: { kind: 'about', id: project } });
 
@@ -261,7 +264,7 @@ export function aboutSheet(m) {
   // "Checking <project>…" once on About's screen (S-025 AC6, Reviewer B1): said by What waits on you; its phases are
   // not drawn until the list is read
   const phases = reading ? (m.state === 'cant' || m.state === 'error' ? n('p', { class: 'by' }, HOME_WORDS.unknown) : null)
-    : !cur ? n('p', { class: 'by' }, `${HOME_WORDS.noPhases}. When a plan is on record, its phases and gates show here.`)
+    : !cur ? n('p', { class: 'by' }, `${HOME_WORDS.noPhases}. ${m.noList ? `The desk reads no plan for ${noListName(m)}.` : 'When a plan is on record, its phases and gates show here.'}`)
       : n('ul', { class: 'tl-ab-ph', 'data-k': 'tl-about-phases' }, PHASES.map((p, i) => {
         const at = PHASES.indexOf(cur);
         // while the desk can't read the project, each is as it was last read (Design 4)
@@ -501,8 +504,9 @@ function aheadBuild(m) {
   const body = [];
   if (!a.hasPlan) {
     body.push(n('section', { class: 'tl-ah-card', 'data-ah': 'noplan', 'data-k': 'tl-ah-noplan' }, n('h3', { class: 'tl-ah-k' }, AHEAD_WORDS.noPlan),
-      n('p', { class: 'tl-ah-p' }, `The desk reads a project’s plan from its own records on GitHub, and ${m.name}’s hold none it can read, so it shows none here rather than guess one.`),
-      n('p', { class: 'tl-ah-p dim' }, AHEAD_WORDS.noPlanDim),
+      // a page that keeps no list (the portfolio's) reads no plan: it says so, not that its records hold none, and promises nothing
+      n('p', { class: 'tl-ah-p' }, m.noList ? `The desk reads no plan for ${noListName(m)}, so it shows none here rather than guess one.` : `The desk reads a project’s plan from its own records on GitHub, and ${m.name}’s hold none it can read, so it shows none here rather than guess one.`),
+      m.noList ? null : n('p', { class: 'tl-ah-p dim' }, AHEAD_WORDS.noPlanDim),
       n('button', { type: 'button', class: 'tl-npbtn main', 'data-ahopen': 'plan' }, AHEAD_WORDS.askPlan)));
     body.push(notYetNode(a));
   } else {

@@ -37,7 +37,7 @@ import { STANDARD_MILESTONES } from './timeline.js';
 import { planMilestones } from './eventnumbers.js';
 import { bellNode, newCountNode, newDotNode, isNew, holdsNew } from './tl-bell.js';
 import { textOf } from './tl-shell.js';
-import { summaryNode, summaryLine, aboutSheet, aheadNode, milestoneSheet, planOf, cantSinceOf } from './tl-ahead.js';
+import { summaryNode, summaryLine, aboutSheet, aheadNode, milestoneSheet, planOf, cantSinceOf, noListName } from './tl-ahead.js';
 import { eventSheet, handoverCard, waitSheet, readerNode, sessionPlaces, sessionNameOf, sessionTagOf, itTookOf, kindWord, refOf, NR as SNR } from './tl-sheets.js';
 import { mapBase, mapState, mapModel, mapNode, cutCounts, summaryShown } from './tl-map.js';
 
@@ -639,13 +639,15 @@ function trailerSessions(m) {
   return v;
 }
 
+/** A page that keeps no list reads no runs and no session lines: At work now and its sheet say so, never "no AI session here" (J15). */
+const noRunsWords = (m) => `The desk reads no runs or session lines for ${noListName(m)}`;
+
 /** The At-work-now row's words (AC49, J15). */
 function atWorkWords(m) {
   const w = m.atWork;
   const checking = `Checking ${m.name}…`;
   if (w.pipeline === 'unknown') return { title: PAGE_WORDS.atWork, sub: `The pipeline: unknown while the desk can’t read ${m.name}`, idle: false };
-  // a page that keeps no list reads no runs and no session lines: it says so, never "no AI session here" (J15)
-  if (m.noList) return { title: PAGE_WORDS.atWork, sub: `The desk reads no runs or session lines for ${m.name === 'portfolio' ? 'the portfolio' : m.name}`, idle: true };
+  if (m.noList) return { title: PAGE_WORDS.atWork, sub: noRunsWords(m), idle: true };
   // S-025 AC6: while the page's line says "Checking <project>…", At work now draws its unread parts as its being-read
   // row: "At work now", the pulsing grey dot, no words of its own
   const unreadHere = !m.parts.main || !m.parts.runs || !m.parts.sessions;
@@ -891,7 +893,7 @@ function waitingNode(m) {
 function stateNode(m) {
   if (m.state === 'checking' && m.line) return n('p', { class: 'tl-checking', 'data-k': 'tl-page-checking' }, n('i', { class: 'd', 'aria-hidden': 'true' }), `Checking ${m.name}…`);
   // ProjectStates' line, for a page that keeps no list: said once, with no being-read dot
-  if (m.noList && m.state !== 'cant' && m.state !== 'error') return n('p', { class: 'tl-pstate', 'data-k': 'tl-page-nolist' }, `The desk keeps no list of ${m.name === 'portfolio' ? 'the portfolio' : m.name}’s events.`);
+  if (m.noList && m.state !== 'cant' && m.state !== 'error') return n('p', { class: 'tl-pstate', 'data-k': 'tl-page-nolist' }, `The desk keeps no list of ${noListName(m)}’s events.`);
   if (m.state !== 'cant' && m.state !== 'error') return null;
   const shown = m.state === 'error';
   const since = cantSinceOf(m);
@@ -942,6 +944,11 @@ function sessionsNone(m) {
 
 /** SessionList: the project's sessions, newest first, the pipeline's state and last step, and Handover needed (AC49, AC51). */
 export function sessionsNode(m, on = null) {
+  const top = [n('a', { class: 'tl-sheet-close', href: pageHref(m.project), 'aria-label': 'Close' }, icon('close')),
+    n('p', { class: 'kd' }, PAGE_WORDS.sessionsHead),
+    n('h2', {}, `${m.name}’s AI sessions`)];
+  const sheet = (...body) => n('section', { class: 'tl-sheet', role: 'dialog', 'aria-label': PAGE_WORDS.sessionsHead, 'data-k': 'tl-sessions' }, top, body);
+  if (m.noList) return sheet(n('p', { class: 'by' }, `${noRunsWords(m)}.`));
   const k = m.openSessions.length;
   const checking = `Checking ${m.name}…`;
   const rows = m.sessions.map((s) => {
@@ -963,10 +970,7 @@ export function sessionsNode(m, on = null) {
   const hand = !m.parts.sessions ? checking : ended.length ? `${plural(ended.length, 'session here has', 'sessions here have')} ended with work open: starting the next one waits on you.`
     : 'No session here has ended with work open on record.';
   const asOf = m.read && m.read.ok ? clockWords(m.read.ok, m.now, m.tz) : null;
-  return n('section', { class: 'tl-sheet', role: 'dialog', 'aria-label': PAGE_WORDS.sessionsHead, 'data-k': 'tl-sessions' },
-    n('a', { class: 'tl-sheet-close', href: pageHref(m.project), 'aria-label': 'Close' }, icon('close')),
-    n('p', { class: 'kd' }, PAGE_WORDS.sessionsHead),
-    n('h2', {}, `${m.name}’s AI sessions`),
+  return sheet(
     n('p', { class: 'by' }, !m.parts.sessions ? checking : `${k ? `${k} at work now` : 'None at work here now'} · newest first${asOf ? ` · as of ${asOf}` : ''}. Each is a Claude conversation.`),
     // the sessions unread: said once, in the line above (Reviewer 11), not again for the list or the handovers
     rows.length ? n('ol', { class: 'tl-ses-list' }, rows) : m.parts.sessions ? n('p', { class: 'by' }, sessionsNone(m)) : null,

@@ -1,5 +1,5 @@
 Ruling: A in all four groups — group 1: widen S-020's areas to the 9 shared code files by a ledger entry, and exempt commit 751e0690 by a ledger entry and an exemption line; group 2: send the two check faults (trace on lettered criteria, scope on a bracketed list after a pattern) to the operating model as one change; group 3: the facts and frozen checks warn for item/P-005's merge range only, by a ledger entry naming S-019 and S-021 to S-024, and the citation fix is not joined; group 4: merge at M7, the later milestones' joins marked as theirs so the joins check warns for them until they are built
-Recorded: the owner's own answers, given in the Chief of Staff's session by the question tool on 20 December 2026, quoted verbatim below
+Recorded: the owner's own answer, given in the Chief of Staff's session by the question tool on 20 December 2026, quoted verbatim below
 
 Recorded by: the Chief of Staff (session_01QBwHGKhdwRfXMZn4KWkxwf)
 Milestone: M7

@@ -2304,12 +2304,13 @@ export function createPageReader({ classOf, now }) {
       for (const [p, cs] of Object.entries(k.changes || {})) if (Array.isArray(cs) && cs.every(isSha)) s.changes.set(p, cs);
       for (const [p, cs] of Object.entries(k.histFirst || {})) if (Array.isArray(cs) && cs.every(isSha)) s.histFirst.set(p, cs);
       for (const [p, b] of Object.entries(k.grown || {})) if (isSha(b) && s.changes.has(p)) s.grown.set(p, b);
-      // a store kept without the steps (an earlier build of this item): the whole range since `grown` counts as changed
+      // a store kept without the steps for a spec (an earlier build of this item, or a malformed value): the whole range
+      // since `grown` counts as changed
       const kd = k.dirty && typeof k.dirty === 'object' ? k.dirty : null;
       for (const [p, b] of s.grown) {
         const d = kd ? kd[p] : undefined;
         if (Array.isArray(d) && d.every((x) => Array.isArray(x) && x.length === 2 && x.every(isSha))) s.dirty.set(p, d.map((x) => [x[0], x[1]]));
-        else if (!kd && isSha(s.filesAt)) s.dirty.set(p, [[b, s.filesAt]]);
+        else if (isSha(s.filesAt)) s.dirty.set(p, [[b, s.filesAt]]);
         else s.dirty.set(p, []);
       }
       // a record kept without `at` (by an earlier build) is sound only where its own commit is the tree kept: a later tree
@@ -2393,7 +2394,13 @@ export function createPageReader({ classOf, now }) {
       if (p === PAGE_LEDGER) { ledgerBlob = sha; continue; }
       if (classOf(p) != null) next.set(p, sha);
     }
-    for (const p of [...s.files.keys()]) if (!next.has(p)) { s.files.delete(p); s.adding.delete(p); s.histLast.delete(p); s.pushed.delete(p); }
+    // a file that leaves the tree drops its held history too: added back, it holds none until its history is read again
+    // (no event rather than a guess, AC1)
+    for (const p of [...s.files.keys()]) {
+      if (next.has(p)) continue;
+      s.files.delete(p); s.adding.delete(p); s.histLast.delete(p); s.pushed.delete(p);
+      s.changes.delete(p); s.grown.delete(p); s.dirty.delete(p); s.histFirst.delete(p);
+    }
     // a spec changed at the new head: no history read is made for a file whose adding commit is kept (S-025 AC4). A whole
     // held history is kept, marked with the head it is whole to (the tree last taken), and form() reads from it only where
     // the later changes cannot move its answer (heldHolds); a history whose last page is not yet read is dropped (AC1)

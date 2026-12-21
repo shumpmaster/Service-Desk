@@ -673,3 +673,60 @@ test('round 12: a same-day one-commit push leaving the spec alone after the free
   assert.deepEqual(freshAt(Qd, [cQ, cM, cY, cX2, cX1, cB], [Qd, X2d, X1d], SPEC('2026-12-20', 'Edited the same day.'), S3), [`${PATH}@${Qd}`]);
   assert.deepEqual(frozenOf(kE.form(REPO)), [], 'no event rather than a guess');
 });
+
+// ---------- round 13: a spec removed and added back (the Reviewer's round 9, findings 1 and 2) ----------
+/** A push read as ahead whose tree is `tree` (path -> blob); `deskAdding` is the adding commit the desk's own read holds. */
+function moveTo(r, head, commits, tree, cycle, deskAdding = null) {
+  r.head(head);
+  const ctx = { cycle, head, tree: new Map(Object.entries(tree).map(([p, b]) => [p, { sha: b }])), deskHistory: () => deskAdding, deskBlob: () => null };
+  const cmp = r.plan(25, ctx);
+  r.apply(cmp, cmp.map((it) => (it.k === 'compare' ? { ok: true, status: 'ahead', last: 1, commits } : { ok: true, next: null, list: [] })), cycle);
+  const after = r.plan(25, { ...ctx, cycle: cycle + 1 });
+  assert.deepEqual(after.filter((it) => it.k === 'history'), [], 'no history read: the desk holds the adding commit');
+  r.apply(after, after.map(() => ({ ok: true, next: null, list: [] })), cycle + 1);
+  return r;
+}
+
+test('round 13: a frozen spec removed and added back by one-commit pushes after a same-day merge gives no event on a kept device, never X2', () => {
+  const { X1d, X2d, Md, cX1, cX2, cY, cM, draftAt } = V;
+  const Rd = 'e1'.repeat(20);
+  const Ad = 'e2'.repeat(20);
+  const cR = C(Rd, '2026-12-20T11:00:00Z', [Md]);
+  const cA = C(Ad, '2026-12-20T12:00:00Z', [Rd]);
+  const frozen = SPEC('2026-12-20');
+  assert.deepEqual(freshAt(Ad, [cA, cR, cM, cY, cX2, cX1, cB], [Ad, Rd, X2d, X1d], frozen, S2), [`${PATH}@${Ad}`], 'a fresh device at A');
+  const check = (k, why) => {
+    const kR = moveTo(keptFrom(k), Rd, [cR], {}, 7);
+    assert.equal(kR.state.changes.has(PATH) || kR.state.grown.has(PATH) || kR.state.dirty.has(PATH), false, `${why}: the held history leaves with the file`);
+    const kA = moveTo(keptFrom(kR), Ad, [cA], { [PATH]: S2 }, 9, X1d);
+    assert.equal(kA.state.changes.has(PATH), false, `${why}: added back, it holds no history`);
+    assert.deepEqual(frozenOf(kA.form(REPO)), [], `${why}: no event rather than a guess, never X2`);
+    assert.deepEqual(frozenOf(keptFrom(kA).form(REPO)), []);
+  };
+  // the freeze seen as a one-commit push, folded at the merge (`grown` X2)
+  const kM = pushTo(keptFrom(pushTo(keptFrom(draftAt()), X2d, [cX2], S2, frozen, 3)), Md, [cM, cY], S2, frozen, 5);
+  assert.deepEqual(frozenOf(kM.form(REPO)), [`${PATH}@${X2d}`]);
+  check(kM, 'folded');
+  // the older form: the spec's whole history read at X2 itself (no `grown`), kept across the merge
+  const atX2 = reader();
+  readAt(atX2, X2d, [cX2, cX1, cB], [X2d, X1d], frozen, S2);
+  const hM = pushTo(keptFrom(atX2), Md, [cM, cY], S2, frozen, 5);
+  assert.deepEqual(frozenOf(hM.form(REPO)), [`${PATH}@${X2d}`]);
+  check(hM, 'read whole');
+});
+
+test('round 13: a store whose steps lack the spec, or hold a malformed value for it, counts the whole range since `grown` as changed', () => {
+  const { Md, Qd, cX2, cY, cM, cQ, draftAt } = V;
+  const frozen = SPEC('2026-12-20');
+  const kM = pushTo(keptFrom(pushTo(keptFrom(draftAt()), V.X2d, [cX2], S2, frozen, 3)), Md, [cM, cY], S2, frozen, 5);
+  const kQ = pushTo(keptFrom(kM), Qd, [cQ], S2, frozen, 7);
+  const k = JSON.parse(JSON.stringify(kQ.keep()));
+  const base = k.grown[PATH];
+  assert.ok(base);
+  assert.deepEqual(frozenOf(restoredFrom(k).form(REPO)), [`${PATH}@${V.X2d}`], 'with its steps kept, the event holds');
+  for (const dirty of [{}, { [PATH]: 'x' }, { [PATH]: [['nope', Qd]] }, { [PATH]: [[base]] }]) {
+    const r = restoredFrom({ ...k, dirty });
+    assert.deepEqual(r.state.dirty.get(PATH), [[base, Qd]], JSON.stringify(dirty));
+    assert.deepEqual(frozenOf(r.form(REPO)), [], 'Q, on frozen_at\'s day, may have changed it: no event rather than a guess');
+  }
+});

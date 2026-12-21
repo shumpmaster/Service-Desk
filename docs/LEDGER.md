@@ -1541,3 +1541,18 @@ options_considered: revising S-025 first, with the Definer, a Critic, the Check 
 decided_by: owner ("Land with the limit (Recommended)", 2026-12-21, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-history-gaps.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0115 — L-0114's limit covers a fresh phone too; the owner's answer stands
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The card behind L-0114 (questions/P-005-history-gaps.md, #590) said "a fresh phone is not affected by this case". The Reviewer's confirmation on build/builder/S-020-mainline at 819b9cf0 found that wrong: where GitHub's path history skips a first-parent freeze after a merge that took the other branch's copy, and the frozen spec then changes, a fresh device's day rule (src/lib/recordevents.js:309-327) can also name a drafted commit. The main-line fix's base gives the same answer, so the fix does not cause it; every wrong date on a kept device the Reviewer found is within L-0113 or L-0114; no row on either repository is affected today. Filed as questions/P-005-history-gaps-fresh.md (#592).
+decision: L-0114's answer stands, and its known limit covers a fresh device as well as a kept one. The main-line fix joins item/P-005 at 819b9cf0. Re-reading a changed spec's history (a revision of S-025) stays the next item after M7 and is to close the case on both devices.
+licenses_next: the main-line fix's join into item/P-005 with its reviews recorded
+options_considered: revising S-025 first, before M7
+decided_by: owner ("Answer stands (Recommended)", 2026-12-21, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-history-gaps-fresh.md)
+proposed_by: chief-of-staff
+reversibility: reversible

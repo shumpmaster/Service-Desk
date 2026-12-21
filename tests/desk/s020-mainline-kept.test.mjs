@@ -228,13 +228,13 @@ test('round 4 (S-020 AC47): a spec drafted on main and frozen by a one-commit pu
     assert.deepEqual(frozenOf(k.form(REPO)), frozenOf(g.form(REPO)));
     assert.equal(frozenOf(k.form(REPO)).length, text === SPEC(null) ? 0 : 1);
   }
-  // a later push changing the frozen spec's body: a fresh device keeps the event at H2. Since round 6 the kept device
-  // gives none (a known limit, AC1): H2 folds only where the new push's one commit sits on H2 itself, and H3 lies between
+  // a later push changing the frozen spec's body keeps the event where a fresh device has it: H3, one single-parent
+  // commit on H2 that leaves the spec's blob unchanged, provably did not touch it, so H2 still folds (round 7)
   const E = 'e'.repeat(40);
   const cE = C(E, '2026-11-17T00:00:00Z', [H3]);
   const body = pushTo(keptFrom(later), E, [cE], S3, SPEC('2026-11-15', 'Said better.'), 7);
   assert.deepEqual(freshAt(E, [cE, cH3, cH2, cH, cB], [E, H2, H], SPEC('2026-11-15', 'Said better.'), S3), [`${PATH}@${H2}`]);
-  assert.deepEqual(frozenOf(body.form(REPO)), [], 'no event rather than a guess, never another commit');
+  assert.deepEqual(frozenOf(body.form(REPO)), [`${PATH}@${H2}`]);
 });
 
 test('round 4: a push of two first-parent commits that freezes a spec gives no event on the kept device, never a guess (AC1; a known limit)', () => {
@@ -394,4 +394,44 @@ test('round 6: a recorded push still folds where the new push\'s one commit sits
   const k = pushTo(keptFrom(pushTo(keptFrom(drafted()), P1, [cP1], S2, DRAFT('Edited.'), 3)), Z, [cZ1], S4, zText, 5);
   assert.deepEqual(frozenOf(k.form(REPO)), want);
   assert.deepEqual(k.state.changes.get(PATH), [P1, H]);
+});
+
+// ---------- round 7: a recorded push passes over seen one-commit pushes that leave the spec alone ----------
+test('round 7: an edit push, then a one-commit push leaving the spec alone, then a freezing push: the kept device dates the freeze as a fresh device does', () => {
+  const { cP1 } = hidden('15', '16');
+  const Q = '9'.repeat(40);
+  const cQ = C(Q, '2026-11-16T00:00:00Z', [P1]);
+  const cZq = C(Z, '2026-11-17T00:00:00Z', [Q]);
+  const zText = SPEC('2026-11-17');
+  const want = freshAt(Z, [cZq, cQ, cP1, cH, cB], [Z, P1, H], zText, S4);
+  assert.deepEqual(want, [`${PATH}@${Z}`]);
+  const k1 = pushTo(keptFrom(drafted()), P1, [cP1], S2, DRAFT('Edited.'), 3);
+  const kq = pushTo(keptFrom(k1), Q, [cQ], S2, DRAFT('Edited.'), 5);
+  assert.deepEqual(kq.state.pushed.get(PATH) && kq.state.pushed.get(PATH).at, Q, 'the record moves on to Q');
+  const k = pushTo(keptFrom(kq), Z, [cZq], S4, zText, 7);
+  assert.deepEqual(frozenOf(k.form(REPO)), want);
+  assert.deepEqual(k.state.changes.get(PATH), [P1, H]);
+  const one = pushTo(pushTo(pushTo(drafted(), P1, [cP1], S2, DRAFT('Edited.'), 3), Q, [cQ], S2, DRAFT('Edited.'), 5), Z, [cZq], S4, zText, 7);
+  assert.deepEqual(frozenOf(one.form(REPO)), want);
+});
+
+test('round 7: a multi-commit push leaving the spec alone between the recorded push and its next change gives no event, never a guess (AC1)', () => {
+  const { cP1, cR1, cR2, cZ } = hidden('15', '16');
+  const zText = SPEC('2026-11-17');
+  // R1 and R2 leave the spec alone; a fresh device dates the freeze at Z, but the kept device cannot see that R1 and R2
+  // did not change and restore it, so it gives none
+  assert.deepEqual(freshAt(Z, [cZ, cR2, cR1, cP1, cH, cB], [Z, P1, H], zText, S4), [`${PATH}@${Z}`]);
+  const k1 = pushTo(keptFrom(drafted()), P1, [cP1], S2, DRAFT('Edited.'), 3);
+  const k2 = pushTo(keptFrom(k1), R2, [cR1, cR2], S2, DRAFT('Edited.'), 5);
+  assert.equal(k2.state.pushed.size, 0);
+  const k3 = pushTo(keptFrom(k2), Z, [cZ], S4, zText, 7);
+  assert.deepEqual(frozenOf(k3.form(REPO)), []);
+  assert.deepEqual(k3.state.changes.get(PATH), [H]);
+  // a merge leaving the spec alone drops it too
+  const M = '3'.repeat(39) + '4';
+  const cM = C(M, '2026-11-16T00:00:00Z', [P1, B]);
+  const cZm = C(Z, '2026-11-17T00:00:00Z', [M]);
+  const km = pushTo(keptFrom(k1), M, [cM], S2, DRAFT('Edited.'), 5);
+  assert.equal(km.state.pushed.size, 0);
+  assert.deepEqual(frozenOf(pushTo(keptFrom(km), Z, [cZm], S4, zText, 7).form(REPO)), []);
 });

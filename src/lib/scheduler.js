@@ -2251,8 +2251,9 @@ export function createPageReader({ classOf, now }) {
     // (append-only) a later change cannot move the commit the held history names, so the history is kept and read only
     // where the held answer could change (form(), heldHolds); no history read is made for it (S-025 AC4)
     grown: new Map(),
-    // path -> { sha, was }, for a `grown` spec whose push was one commit on main's first-parent line (`sha`, read as ahead):
-    // that commit is the spec's last main-line change, `was` its blob before it. Where `was` does not read `status:
+    // path -> { sha, was, at }, for a `grown` spec whose push was one commit on main's first-parent line (`sha`, read as
+    // ahead): that commit is the spec's last main-line change, `was` its blob before it, `at` the last tree taken up to
+    // which no commit after `sha` touched the spec (`sha` itself, moved on by single-parent commits that leave it alone). Where `was` does not read `status:
     // frozen` on line 3 and the new text does, `sha` is the freeze commit (S-020 :120) and the history held plus it is
     // the history at the head, read with no history read (S-025 AC4; pushedChanges). At the spec's next change a
     // single-parent push folds into the history whether or not it froze it (singleParentChanges)
@@ -2295,7 +2296,7 @@ export function createPageReader({ classOf, now }) {
       for (const [p, cs] of Object.entries(k.changes || {})) if (Array.isArray(cs) && cs.every(isSha)) s.changes.set(p, cs);
       for (const [p, cs] of Object.entries(k.histFirst || {})) if (Array.isArray(cs) && cs.every(isSha)) s.histFirst.set(p, cs);
       for (const [p, b] of Object.entries(k.grown || {})) if (isSha(b) && s.changes.has(p)) s.grown.set(p, b);
-      for (const [p, x] of Object.entries(k.pushed || {})) if (x && isSha(x.sha) && isSha(x.was) && s.grown.has(p)) s.pushed.set(p, { sha: x.sha, was: x.was });
+      for (const [p, x] of Object.entries(k.pushed || {})) if (x && isSha(x.sha) && isSha(x.was) && s.grown.has(p)) s.pushed.set(p, { sha: x.sha, was: x.was, at: isSha(x.at) ? x.at : x.sha });
       const l = k.ledger || {};
       const texts = new Map(Object.entries(l.texts || {}).filter(([f, t]) => isSha(f) && typeof t === 'string'));
       s.ledger = freshLedger(texts);
@@ -2379,29 +2380,36 @@ export function createPageReader({ classOf, now }) {
     // is settled and folds into the history first, which is then whole to the tree last taken: a single-parent push
     // whether or not it froze the spec (the history held plus its one commit is the whole history at its head; folding it
     // dates no event by itself, frozenBy does), a merge only where it froze the spec, as before. It folds only where the
-    // history is provably whole to the new push's parent: the new push is one first-parent commit whose parent is the
-    // recorded push's own commit, with no commit between them, seen or unseen. Otherwise the record is dropped and the
+    // history is provably whole to the new push's parent: the new push is one single-parent commit on the tree last taken,
+    // and that tree is the recorded push's `at` (its own commit, or a tree reached from it only by single-parent commits
+    // each sitting on the tree before and leaving the spec's blob unchanged, which provably did not touch the spec; no
+    // commit unseen). Otherwise the record is dropped and the
     // held history stays whole only to the head it was marked with (`grown` is not moved up), so form() gives an event
     // only where heldHolds does, else none rather than a guess (AC1)
     const getC = (sha) => s.commits.get(sha) || s.extra.get(sha);
     const headC = getC(s.cur);
     const onePush = Boolean(isSha(s.filesAt) && headC && headC.parents && headC.parents[0] && headC.parents[0].sha === s.filesAt);
     // a recorded push stays the spec's last main-line change across a later tree where the spec's blob is unchanged only
-    // if that tree is one single-parent commit past the last (such a commit did not touch the spec); any other move may
-    // hold a change and its restore, unseen, so the record is dropped there (pushedChanges would date a stale push)
+    // if that tree is one single-parent commit on the tree last taken (such a commit did not touch the spec), and its `at`
+    // moves on to it; any other move (several commits, a merge, a gap) may hold a change and its restore, unseen, so the
+    // record is dropped there (pushedChanges would date a stale push, and a fold would claim a history not held)
     const oneStep = onePush && Array.isArray(headC.parents) && headC.parents.length === 1;
-    if (!oneStep) for (const p of [...s.pushed.keys()]) if (s.files.has(p) && next.get(p) === s.files.get(p)) s.pushed.delete(p);
+    for (const [p, x] of [...s.pushed]) {
+      if (!s.files.has(p) || next.get(p) !== s.files.get(p)) continue;
+      if (oneStep && x.at === s.filesAt) s.pushed.set(p, { ...x, at: s.cur });
+      else s.pushed.delete(p);
+    }
     for (const [p, b] of next) {
       if (!s.files.has(p) || s.files.get(p) === b) continue;
       if (s.histFirst.has(p)) { s.histFirst.delete(p); s.changes.delete(p); s.grown.delete(p); s.pushed.delete(p); continue; }
       const x = s.pushed.get(p);
-      const whole = Boolean(x && onePush && x.sha === s.filesAt);
+      const whole = Boolean(x && oneStep && x.at === s.filesAt);
       const settled = whole ? singleParentChanges(p) || pushedChanges(p) : null;
       if (settled) { s.changes.set(p, settled); s.grown.delete(p); }
       s.pushed.delete(p);
       if (s.changes.has(p) && !s.grown.has(p) && isSha(s.filesAt)) {
         s.grown.set(p, s.filesAt);
-        if (onePush) s.pushed.set(p, { sha: s.cur, was: s.files.get(p) });
+        if (onePush) s.pushed.set(p, { sha: s.cur, was: s.files.get(p), at: s.cur });
       } else if (s.changes.has(p) && !s.grown.has(p)) s.changes.delete(p);
     }
     for (const [p, b] of next) s.files.set(p, b);

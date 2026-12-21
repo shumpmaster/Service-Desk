@@ -1467,3 +1467,18 @@ licenses_next: none beyond L-0108's
 decided_by: owner ("Merge at M7 (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-route-to-main.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0110 — A record's event dated by a pull request's merge is written by GitHub, as the merge beside it is
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: Under L-0102 and L-0107, S-020 table rule (x)'s events (:116, :120, :148, :151) are dated by the main-line merge that placed each record, beside that merge's own row. Rule (x) takes who, writer and time from that commit "as J1's commit line gives them" (specs/S-020.md:581). The build gives the 13 merge-dated events `writer` `GitHub`, J1's merge line for a merge with no `Merged-By:` line, as the merge's own row shows; the locked S-025 helper (tests/acceptance/S-025/s025-lib.mjs:419-440) applies the plain-commit rule and expects `not recorded`, so s025-reads.test.mjs:63 fails on exactly those 13 events. Filed as questions/P-005-merge-writer.md (#584).
+decision: Where rule (x)'s main-line commit is a merge, the event's who, writer and time follow J1's merge line, so a merge no agent signed gives `writer` `GitHub`; a plain commit follows the commit line as before. The Check author corrects the helper so merge-dated rows follow the merge line; a Critic checks it.
+licenses_next: build/check-author/S-025-merge-writer; the main-line fix's join once the Reviewer passes it
+options_considered: keeping the test, with the 13 events changed to `not recorded` while each merge beside them says GitHub
+decided_by: owner ("GitHub, like the merge (Recommended)", 2026-12-21, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-merge-writer.md)
+proposed_by: chief-of-staff
+reversibility: reversible

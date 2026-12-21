@@ -2251,6 +2251,11 @@ export function createPageReader({ classOf, now }) {
     // (append-only) a later change cannot move the commit the held history names, so the history is kept and read only
     // where the held answer could change (form(), heldHolds); no history read is made for it (S-025 AC4)
     grown: new Map(),
+    // path -> { sha, was }, for a `grown` spec whose push was one commit on main's first-parent line (`sha`, read as ahead):
+    // that commit is the spec's last main-line change, `was` its blob before it. Where `was` does not read `status:
+    // frozen` on line 3 and the new text does, `sha` is the freeze commit (S-020 :120) and the history held plus it is
+    // the history at the head, read with no history read (S-025 AC4; pushedChanges)
+    pushed: new Map(),
     givenUp: new Set(), // blob shas whose reads failed STRIKES times (this opening only)
     tries: new Map(), // key -> { n, cycle }: failed reads, asked again at a later read cycle
     ledger: freshLedger(),
@@ -2289,6 +2294,7 @@ export function createPageReader({ classOf, now }) {
       for (const [p, cs] of Object.entries(k.changes || {})) if (Array.isArray(cs) && cs.every(isSha)) s.changes.set(p, cs);
       for (const [p, cs] of Object.entries(k.histFirst || {})) if (Array.isArray(cs) && cs.every(isSha)) s.histFirst.set(p, cs);
       for (const [p, b] of Object.entries(k.grown || {})) if (isSha(b) && s.changes.has(p)) s.grown.set(p, b);
+      for (const [p, x] of Object.entries(k.pushed || {})) if (x && isSha(x.sha) && isSha(x.was) && s.grown.has(p)) s.pushed.set(p, { sha: x.sha, was: x.was });
       const l = k.ledger || {};
       const texts = new Map(Object.entries(l.texts || {}).filter(([f, t]) => isSha(f) && typeof t === 'string'));
       s.ledger = freshLedger(texts);
@@ -2315,6 +2321,7 @@ export function createPageReader({ classOf, now }) {
       branches: s.branches.list ? { list: s.branches.list, at: s.branches.at } : null,
       files: Object.fromEntries(s.files), filesAt: s.filesAt, texts: Object.fromEntries(s.texts), adding, histLast: Object.fromEntries(s.histLast),
       changes: Object.fromEntries(s.changes), histFirst: Object.fromEntries(s.histFirst), grown: Object.fromEntries(s.grown),
+      pushed: Object.fromEntries(s.pushed),
       ledger: { at: l.at, shas: l.shas, histDone: l.histDone, last: l.last, blob: l.blob, oldest: l.oldest, versions: l.versions, texts: Object.fromEntries(l.texts) },
       compares: s.compares.map((c) => ({ base: c.base, head: c.head })) };
   }
@@ -2336,7 +2343,7 @@ export function createPageReader({ classOf, now }) {
   function rewrite(sha) {
     s.compares = [];
     s.pinned = sha; s.cur = sha; s.queued = sha; s.list = freshList(sha);
-    s.commits.clear(); s.extra.clear(); s.adding.clear(); s.histLast.clear(); s.changes.clear(); s.histFirst.clear(); s.grown.clear();
+    s.commits.clear(); s.extra.clear(); s.adding.clear(); s.histLast.clear(); s.changes.clear(); s.histFirst.clear(); s.grown.clear(); s.pushed.clear();
     s.ledger = freshLedger(s.ledger.texts);
     s.filesAt = null;
     for (const k of [...s.tries.keys()]) if (!k.startsWith('blob:')) s.tries.delete(k);
@@ -2362,15 +2369,27 @@ export function createPageReader({ classOf, now }) {
       if (p === PAGE_LEDGER) { ledgerBlob = sha; continue; }
       if (classOf(p) != null) next.set(p, sha);
     }
-    for (const p of [...s.files.keys()]) if (!next.has(p)) { s.files.delete(p); s.adding.delete(p); s.histLast.delete(p); }
+    for (const p of [...s.files.keys()]) if (!next.has(p)) { s.files.delete(p); s.adding.delete(p); s.histLast.delete(p); s.pushed.delete(p); }
     // a spec changed at the new head: no history read is made for a file whose adding commit is kept (S-025 AC4). A whole
     // held history is kept, marked with the head it is whole to (the tree last taken), and form() reads from it only where
     // the later changes cannot move its answer (heldHolds); a history whose last page is not yet read is dropped (AC1)
+    // A push of one commit on main's first-parent line (the head's first parent is the tree last taken) makes that commit
+    // the spec's last main-line change; its blob before it is kept, where its text is held, for pushedChanges. A freezing
+    // push already settled folds into the history first, which is then whole to the tree last taken
+    const getC = (sha) => s.commits.get(sha) || s.extra.get(sha);
+    const headC = getC(s.cur);
+    const onePush = Boolean(isSha(s.filesAt) && headC && headC.parents && headC.parents[0] && headC.parents[0].sha === s.filesAt);
     for (const [p, b] of next) {
       if (!s.files.has(p) || s.files.get(p) === b) continue;
-      if (s.histFirst.has(p)) { s.histFirst.delete(p); s.changes.delete(p); s.grown.delete(p); continue; }
-      if (s.changes.has(p) && !s.grown.has(p) && isSha(s.filesAt)) s.grown.set(p, s.filesAt);
-      else if (s.changes.has(p) && !s.grown.has(p)) s.changes.delete(p);
+      if (s.histFirst.has(p)) { s.histFirst.delete(p); s.changes.delete(p); s.grown.delete(p); s.pushed.delete(p); continue; }
+      const settled = pushedChanges(p);
+      if (settled) { s.changes.set(p, settled); s.grown.delete(p); }
+      s.pushed.delete(p);
+      if (s.changes.has(p) && !s.grown.has(p) && isSha(s.filesAt)) {
+        s.grown.set(p, s.filesAt);
+        const was = s.files.get(p);
+        if (onePush && s.texts.has(was)) s.pushed.set(p, { sha: s.cur, was });
+      } else if (s.changes.has(p) && !s.grown.has(p)) s.changes.delete(p);
     }
     for (const [p, b] of next) s.files.set(p, b);
     // the ledger changed in the tree: its history is read again at the new head, and its new versions (AC7's ℓ)
@@ -2584,7 +2603,7 @@ export function createPageReader({ classOf, now }) {
         if (shas && it.page === 1 && last === 2) s.histFirst.set(it.path, shas);
         return;
       }
-      s.grown.delete(it.path);
+      s.grown.delete(it.path); s.pushed.delete(it.path);
       if (shas && last === 1) s.changes.set(it.path, shas);
       else if (shas && last === 2 && s.histFirst.has(it.path)) s.changes.set(it.path, [...new Set([...s.histFirst.get(it.path), ...shas])]);
       s.histFirst.delete(it.path);
@@ -2678,12 +2697,34 @@ export function createPageReader({ classOf, now }) {
     return false; // the head is not reached from the held one on the line held: no answer (AC1)
   }
 
+  /**
+   * A `grown` spec's history at the head where its push froze it (S-020 :120: the main-line commit after which line 3
+   * starts `status: frozen`): the push was one first-parent commit that changed it, its text before that commit is held
+   * and does not read `status: frozen` on line 3, and its new text does. Then the history held plus that commit is the
+   * history a fresh device reads at the head, so the frozen event is dated as there (AC47). Otherwise null: no event
+   * rather than a guess (AC1), unless heldHolds gives one.
+   */
+  function pushedChanges(p) {
+    const x = s.pushed.get(p);
+    if (!x || !s.grown.has(p) || !s.changes.has(p)) return null;
+    const before = s.texts.get(x.was);
+    const after = s.texts.get(s.files.get(p));
+    if (typeof before !== 'string' || typeof after !== 'string') return null;
+    const frozen = (t) => /^status:\s*frozen\b/.test(t.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n')[2] || '');
+    if (frozen(before) || !frozen(after)) return null;
+    return [x.sha, ...s.changes.get(p).filter((sha) => sha !== x.sha)];
+  }
+
   /** J1's read form for the event reader (src/lib/eventreader.js), from what the page holds. */
   function form(repo) {
     const byAdding = new Map();
     for (const [p, a] of s.adding) if (a.sha) { if (!byAdding.has(a.sha)) byAdding.set(a.sha, []); byAdding.get(a.sha).push(p); }
     const byChange = new Map();
-    for (const [p, cs] of s.changes) if (s.files.has(p) && heldHolds(p)) for (const sha of cs) { if (!byChange.has(sha)) byChange.set(sha, []); byChange.get(sha).push(p); }
+    for (const [p, held] of s.changes) {
+      if (!s.files.has(p)) continue;
+      const cs = pushedChanges(p) || (heldHolds(p) ? held : null);
+      if (cs) for (const sha of cs) { if (!byChange.has(sha)) byChange.set(sha, []); byChange.get(sha).push(p); }
+    }
     const l = s.ledger;
     if (l.oldest && s.ledger.blob) { const x = byAdding.get(l.oldest.sha) || []; x.push(PAGE_LEDGER); byAdding.set(l.oldest.sha, x); }
     const commits = [];

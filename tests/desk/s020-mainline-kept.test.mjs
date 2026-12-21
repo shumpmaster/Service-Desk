@@ -184,3 +184,61 @@ test('finding 1 (S-025 AC4): a kept read of the older form is not restored, its 
   assert.ok(later.done);
   assert.deepEqual(later.frozen, [`${DPATH}@${H}`], 'the frozen event, read afresh');
 });
+
+// ---------- round 4: the freezing push on a kept device (the Reviewer's round 2, finding 4's remaining case) ----------
+const H3 = 'f'.repeat(40);
+const cH3 = C(H3, '2026-11-16T00:00:00Z', [H2]);
+const DRAFT = (body = 'It works.') => `# Spec S-040 — x\n\nstatus: drafted   workstream: P-001\nwork-type: fix   design_id: P-001\n\n${body}\n`;
+
+/** A push read as ahead on a held read: the compare's commits, then the new blob where the spec changed. */
+function pushTo(r, head, commits, blob, text, cycle) {
+  r.head(head);
+  const ctx = { cycle, head, tree: new Map([[PATH, { sha: blob }]]), deskHistory: () => null, deskBlob: () => null };
+  const cmp = r.plan(25, ctx);
+  r.apply(cmp, cmp.map((it) => (it.k === 'compare' ? { ok: true, status: 'ahead', last: 1, commits } : { ok: true, next: null, list: [] })), cycle);
+  const after = r.plan(25, { ...ctx, cycle: cycle + 1 });
+  assert.ok(after.every((it) => it.k === 'blob'), 'no history read (S-025 AC4)');
+  r.apply(after, after.map(() => ({ ok: true, text })), cycle + 1);
+  assert.ok(r.done());
+  return r;
+}
+const keptFrom = (r) => { const k = reader(); assert.ok(k.restore(JSON.parse(JSON.stringify(r.keep())))); return k; };
+
+test('round 4 (S-020 AC47): a spec drafted on main and frozen by a one-commit push shows "A spec is frozen" at that push on a kept device, as on a fresh one', () => {
+  const S3 = '3'.repeat(40);
+  // drafted at H; the device keeps its read there
+  const r = reader();
+  readAt(r, H, [cH, cB], [H], DRAFT(), S1);
+  assert.deepEqual(frozenOf(r.form(REPO)), []);
+  // push H2 freezes it (frozen_at H2's day); the kept device reads it as ahead
+  const kept = pushTo(keptFrom(r), H2, [cH2], S2, SPEC('2026-11-15'), 3);
+  assert.deepEqual(frozenOf(kept.form(REPO)), [`${PATH}@${H2}`], 'the kept device dates it at the freezing push');
+  // it holds across the next keep and a later push H3 that leaves the spec alone
+  const later = pushTo(keptFrom(kept), H3, [cH3], S2, SPEC('2026-11-15'), 5);
+  assert.deepEqual(frozenOf(later.form(REPO)), [`${PATH}@${H2}`], 'still at H2 after H3');
+  // a fresh device at H3 reads the spec's whole history there and gives the same
+  const f = reader();
+  readAt(f, H3, [cH3, cH2, cH, cB], [H2, H], SPEC('2026-11-15'), S2);
+  assert.deepEqual(frozenOf(f.form(REPO)), [`${PATH}@${H2}`]);
+  // frozen_at naming the push's commit, and none at all, give the same on both
+  for (const text of [SPEC(H2.slice(0, 10)), SPEC(null)]) {
+    const k = pushTo(keptFrom(r), H2, [cH2], S2, text, 3);
+    const g = reader();
+    readAt(g, H2, [cH2, cH, cB], [H2, H], text, S2);
+    assert.deepEqual(frozenOf(k.form(REPO)), frozenOf(g.form(REPO)));
+    assert.equal(frozenOf(k.form(REPO)).length, text === SPEC(null) ? 0 : 1);
+  }
+  // a later push changing the frozen spec's body keeps the event where a fresh device has it
+  const body = pushTo(keptFrom(later), 'e'.repeat(40), [C('e'.repeat(40), '2026-11-17T00:00:00Z', [H3])], S3, SPEC('2026-11-15', 'Said better.'), 7);
+  assert.deepEqual(frozenOf(body.form(REPO)), [`${PATH}@${H2}`]);
+});
+
+test('round 4: a push of two first-parent commits that freezes a spec gives no event on the kept device, never a guess (AC1; a known limit)', () => {
+  const r = reader();
+  readAt(r, H, [cH, cB], [H], DRAFT(), S1);
+  const kept = pushTo(keptFrom(r), H3, [cH2, cH3], S2, SPEC('2026-11-15'), 3);
+  assert.deepEqual(frozenOf(kept.form(REPO)), [], 'which of the two froze it is not read');
+  // a spec drafted and left drafted by a one-commit push gives none either
+  const still = pushTo(keptFrom(r), H2, [cH2], S2, DRAFT('Changed.'), 3);
+  assert.deepEqual(frozenOf(still.form(REPO)), []);
+});

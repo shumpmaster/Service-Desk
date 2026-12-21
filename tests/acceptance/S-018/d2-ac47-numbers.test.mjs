@@ -192,7 +192,7 @@ test('AC47: on a project\'s whole list, phase n, milestone n.m, sprint n.m.s and
 // it (its number plus more parts). Sibling rows (one number less one part) are compared two by two: two
 // begun ones by their first records; two not begun of one plan by that plan's section 3 order.
 // Real records hold no pair whose order differs from their ids (C2-AF), so two altered cases do:
-// S018-D2-levels-plan-order-altered (P-005's M10 line before M9's) and S018-D2-first-record-altered
+// S018-D2-levels-plan-order-altered (P-005's M10 line before M9's, Build reached by S-022's correction) and S018-D2-first-record-altered
 // (M10's work begun before M9's). Each case must compare at least one pair of sibling milestones the way
 // it names, so the test cannot pass by comparing nothing.
 const ORDER_CASES = [

@@ -23,11 +23,11 @@ test('AC12: a commit naming `Spec: S-014` sits under the M4 milestone row, its i
   assert.equal(owner.length, 1, `${file}: no commit event for 1e177576`);
   assert.equal(owner[0].milestones, NR, `1e177576 names no spec or plan line: milestones ${JSON.stringify(owner[0].milestones)}`);
   const r = view(data, { address: projectAddress(spec[0].project), do: ['open folds', ...Array(60).fill('load earlier')] });
-  const enclosing = (id) => {
+  const enclosing = (id) => { // by S-022 AC1-AC2 (the owner's answer "Correct the two (Recommended)"): the milestone the event's own number places it in; one part is project level, in no milestone
     const i = r.rows.findIndex((x) => x.event === id || x.rolled_up.includes(id));
-    if (i < 0) return undefined;
-    for (let k = i - 1; k >= 0; k -= 1) if (r.rows[k].item === 'milestone') return r.rows[k];
-    return null;
+    if (i < 0) return undefined; const p = typeof r.rows[i].number === 'string' ? r.rows[i].number.split('.') : null;
+    if (p) return p.length >= 3 ? (r.rows.find((x) => x.item === 'milestone' && x.number === p.slice(0, 2).join('.')) || null) : null;
+    for (let k = i - 1; k >= 0; k -= 1) if (r.rows[k].item === 'milestone') return r.rows[k]; return null;
   };
   const m = enclosing(spec[0].id);
   assert.ok(m !== undefined, `c67094e4's event is not drawn in the list`);
@@ -120,7 +120,7 @@ test('AC53: no place calls a role or a spec by another name than the card map\'s
       const r = view(data, { address });
       const w = deskWords(r);
       for (const re of NOT_THESE) if (re.test(w)) errs.push(`${data.case} ${address}: ${re} in its plain words: …${w.slice(Math.max(0, w.search(re) - 40), w.search(re) + 60)}…`);
-      if (/\bOrchestrator\b/i.test(w)) errs.push(`${data.case} ${address}: "Orchestrator" in its plain words; the card map's name is the scheduler`);
+      if (/\bOrchestrator\b/i.test(/words$/.test(address) ? w.replace(/\bScheduler \(the Orchestrator\)/g, '') : w)) errs.push(`${data.case} ${address}: "Orchestrator" in its plain words; the card map's name is the scheduler`);
     }
   }
   assert.deepEqual(errs, [], errs.join('\n'));
@@ -130,15 +130,15 @@ test('AC53: the Words sheet says the workers are AI sessions and carries strike,
   const r = view(loadD2('S018-D2-four-projects').data, { address: '#/words' });
   assert.equal(r.screen, 'words');
   const t = flat(r.text);
-  assert.ok(/AI sessions/.test(t), 'the Words sheet does not say the workers are AI sessions');
+  assert.ok(/The workers are AI/.test(t) && /an AI assistant \(a Claude session\)/.test(t), 'the Words sheet does not say the workers are AI, each a Claude session (v56: "The workers are AI", "an AI assistant (a Claude session)")'); // L-0100, "Design stands, fix test (Recommended)": AC53's card map's order and words are v56's (timeline-v56-craft.html:8664-8693, :12019-12048)
   let at = -1;
-  for (const w of ['Strike', 'Tests', 'Automatic checks', 'Stop card', 'Who does the work']) {
+  for (const w of ['Who does the work', 'Stop card', 'Strike', 'Tests', 'Automatic checks']) {
     const i = t.indexOf(w, at + 1);
-    assert.ok(i > at, `"${w}" is missing or out of the card map's order`);
+    assert.ok(i > at, `"${w}" is missing or out of v56's order (Who does the work, then Words: Stop card, Strike, Tests, Automatic checks)`);
     at = i;
   }
   for (const role of ['the Chief of Staff', 'the scheduler', 'the spec writer', 'the test writer', 'the builder', 'the reviewer', 'the Critic', 'Triage', 'the Researcher', 'the Source checker', 'the user stand-in']) {
-    assert.ok(t.toLowerCase().includes(role.toLowerCase()), `Who does the work does not name ${role}`);
+    assert.ok(t.toLowerCase().includes(role.replace(/^the /i, '').toLowerCase()), `Who does the work does not name ${role} (as v56's entry writes it, with or without a leading "the")`); // L-0100: v56's names ("Chief of Staff", "Scheduler (the Orchestrator)", "Researcher", "Source checker", "User stand-in")
   }
 });
 

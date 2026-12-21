@@ -438,6 +438,36 @@ export function commitWriters(clone, shas) {
   }
   return m;
 }
+// P-005 merge-writer cards (the owner's "GitHub, like the merge (Recommended)", questions/P-005-merge-writer.md, #584,
+// ledger L-0110; and "The agent that signed it (Recommended)", questions/P-005-agent-merge-writer.md, #586, ledger
+// L-0111): where the main-line commit that dates one of the four rows of S-020 table rule (x) is a merge, the event's
+// who, writer and time follow J1's merge line (S-020 J1, "merge"; "Who acted"), not the plain-commit line. `writer`:
+// the agent its `Merged-By:` line names (`the Orchestrator` for `orchestrator`; S-020:690, "`writer` the agent the
+// line names"); else, where the merge commit carries an `Agent-Session:` trailer, the agent its author names (S-020:409's
+// general writer rule, "`agent <role>` for a file or commit that carries an agent session's `Agent-Session:` trailer";
+// L-0111); else `GitHub` (S-020:690, "`writer` `GitHub`"; L-0110). A plain (one-parent) commit keeps `commitWriters`,
+// J1's commit line, as before. Used for those four rows only; every other event keeps `commitWriters`, which is
+// unchanged. Returns sha -> { w, merge }.
+export function mainLineWriters(clone, shas) {
+  const m = new Map();
+  const want = [...new Set(shas.filter(Boolean))];
+  const plain = commitWriters(clone, want);
+  const named = (who) => (norm(who) === 'orchestrator' ? 'the Orchestrator' : `agent ${who}`);
+  for (let i = 0; i < want.length; i += 2000) {
+    const out = git(clone, ['log', '--no-walk=unsorted', '--stdin', '--format=%H%x1f%an%x1f%P%x1f%(trailers:key=Agent-Session,valueonly,separator=%x2c)%x1f%(trailers:key=Merged-By,valueonly,separator=%x2c)'], { input: want.slice(i, i + 2000).join('\n') + '\n' });
+    for (const l of lines(out)) {
+      const [h, an, ps, session, mergedBy] = l.split('\x1f');
+      const merge = ps.trim().split(' ').length > 1;
+      let w;
+      if (!merge) w = plain.get(h);
+      else if (mergedBy && mergedBy.trim()) w = named(mergedBy.split(',')[0].trim());
+      else if (session && session.trim()) w = named(an);
+      else w = 'GitHub';
+      m.set(h, { w, merge });
+    }
+  }
+  return m;
+}
 export const sameWriter = (got, want) => (want === NR ? got === NR : typeof got === 'string' && got !== NR && norm(got) === norm(want));
 
 // ---------- AC1: events dated and written by their file's adding commit (s025-reads.test.mjs) ----------
@@ -465,7 +495,9 @@ export const cardTimed = (e, p) => /^queue\//.test(p);
 // A main-line commit is "the first commit on the main branch's first-parent line whose tree holds that record"
 // (S-020:510), read from the clone's first-parent line of the ref. Such an event is held to that commit's time and
 // writer, as the others are to the adding commit's (S-020:581, rule (x): "its `who`, `writer` and time are that
-// commit's, as J1's commit line gives them"; either of the commit's two dates, as for the adding commit).
+// commit's, as J1's commit line gives them"; either of the commit's two dates, as for the adding commit). Where that
+// commit is a merge, its writer follows J1's merge line instead (the owner's "GitHub, like the merge (Recommended)",
+// L-0110; `mainLineWriters`).
 export const MAIN_LINE_ROWS = [
   { row: ':116', name: /spec is drafted/i, rule: 'added' },
   { row: ':120', name: /spec is frozen/i, rule: 'frozen' },
@@ -526,7 +558,8 @@ export async function addingCommitErrors(events, clone, ref) {
   const mainLine = mainLineCommits(clone, ref, mlPaths);
   const mlShas = [...mainLine.values()].flatMap((x) => [x.added, x.frozen]).filter(Boolean);
   const times = commitTimes(clone, [...oldest.values(), ...mlShas]);
-  const writers = commitWriters(clone, [...oldest.values(), ...mlShas]);
+  const writers = commitWriters(clone, [...oldest.values()]);
+  const mlWriters = mainLineWriters(clone, mlShas); // J1's merge line for a merge (L-0110), its commit line otherwise
   let dated = 0; let written = 0; let cardTimes = 0; let cosWriters = 0; let mainLined = 0;
   for (const e of events) {
     const p = srcPath(e.source);
@@ -543,8 +576,9 @@ export async function addingCommitErrors(events, clone, ref) {
       const wantT = times.get(ml) || [];
       if (!ts.some((t) => wantT.includes(t))) { errs.push(`${e.id} (${p}): row ${row.row}, times ${e.occurred_at} / ${e.recorded_at}, not its main-line commit ${ml.slice(0, 8)}'s (${wantT.map((t) => new Date(t).toISOString()).join(' / ')}) by S-020 table rule (x)`); continue; }
       mainLined += 1;
-      const wm = writers.get(ml);
-      if (!sameWriter(e.writer, wm)) errs.push(`${e.id} (${p}): row ${row.row}, writer ${JSON.stringify(e.writer)}, but its main-line commit ${ml.slice(0, 8)} gives ${JSON.stringify(wm)} by S-020 J1's record writer`);
+      // the owner's "GitHub, like the merge (Recommended)" (L-0110): a merge's writer by J1's merge line
+      const { w: wm, merge: isMerge } = mlWriters.get(ml) || {};
+      if (!sameWriter(e.writer, wm)) errs.push(`${e.id} (${p}): row ${row.row}, writer ${JSON.stringify(e.writer)}, but its main-line ${isMerge ? 'merge' : 'commit'} ${ml.slice(0, 8)} gives ${JSON.stringify(wm)} by S-020 J1's ${isMerge ? 'merge line (the owner\'s answer, L-0110)' : 'record writer'}`);
       if (errs.length > 20) break;
       continue;
     }

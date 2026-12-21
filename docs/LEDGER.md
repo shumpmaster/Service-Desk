@@ -1601,3 +1601,19 @@ options_considered: none put; the owner gave the instruction
 decided_by: owner ("Okay so adapt the handover to adjust to [the model the owner named] entirely for the next session and I will do that.", 2026-12-21, typed in session session_01QBwHGKhdwRfXMZn4KWkxwf; the model's name replaced because the repositories keep none)
 proposed_by: owner
 reversibility: reversible
+
+## L-0118 — S-020's areas take the store file the main-line fix changed, for the merge of item/P-005 into main
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The merge branch (orch/P-005-merge-main: item/P-005 with main merged in, main's ledger first) was checked as the owner's merge into main would be, with main as first parent. v3_checks scope fails once: commit 7c3ecee5 (the main-line fix, Spec: S-020, joined at 028fa4c6 after L-0103) changes src/lib/store.js, which is not one of the nine files the owner's L-0101 (1) answer named. Put to the owner as questions/P-005-store-scope.md (#595).
+decision: S-020's areas are widened to src/lib/store.js and its src/public/lib copy, as L-0103 did for the nine. Nothing is rewritten.
+extends_scope: src/lib/store.js, src/public/lib/store.js
+licenses_next: the merge of item/P-005 into main, by the owner by hand, under the owner's verdict (R3)
+options_considered: rebuild the change under a plan that lists the file
+decided_by: owner ("Widen to the store file (Recommended)", 2026-12-21, asked in session session_01QBwHGHzHFPtpDwprjqJr9A; recorded in decisions/questions/P-005-store-scope.md)
+proposed_by: chief-of-staff
+reversibility: reversible

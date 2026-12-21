@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-21: 103 active rulings and 0 kills, from 116 ledger entries.
+As of 2026-12-21: 104 active rulings and 0 kills, from 117 ledger entries.
 
 ## Active rulings
 
@@ -75,6 +75,7 @@ As of 2026-12-21: 103 active rulings and 0 kills, from 116 ledger entries.
 | L-0114 | Land the main-line fix at round 15 (819b9cf0) once its reviews pass. A kept device's possible wrong freeze date after a frozen spec changes, where … | 2026-12-21 | never |
 | L-0115 | L-0114's answer stands, and its known limit covers a fresh device as well as a kept one. The main-line fix joins item/P-005 at 819b9cf0. Re-reading … | 2026-12-21 | never |
 | L-0117 | The next session starts on the model the owner chooses and every helper runs on it: no agent file in .claude/agents names a model, none … | 2026-12-21 | never |
+| L-0118 | S-020's areas are widened to src/lib/store.js and its src/public/lib copy, as L-0103 did for the nine. Nothing is rewritten. | 2026-12-21 | never |
 
 ### project
 | ID | Decision | Since | Expires |

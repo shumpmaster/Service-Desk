@@ -1556,3 +1556,18 @@ options_considered: revising S-025 first, before M7
 decided_by: owner ("Answer stands (Recommended)", 2026-12-21, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-history-gaps-fresh.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0116 — The main-line fix joins item/P-005; the Chief of Staff's build choices in it, and its known limits
+date: 2026-12-21
+type: reading
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: build/builder/S-020-mainline (S-020 table rule (x): dating a record's events by the main-line commit that placed it, on a fresh and on a kept device) went through fifteen Builder rounds to 819b9cf0. The Reviewer's last verdict (round 14) is PASS under L-0113, L-0114 and L-0115, and the Design reviewer's (round 11) is PASS; all 25 verdicts are in reviews/S-020-pieces/_reviewer-mainline-round1..14.md and _design-mainline-round1..11.md. Some Builder rounds departed from their briefs, and L-0070 leaves build choices to the Chief of Staff, to be reported.
+decision: The fix joins item/P-005 by a merge --no-ff as orchestrator. The Chief of Staff accepted these departures as build choices: round 7's rule for passing over an unreadable step; round 12's three changed answers in the Builder's own tests (tests/desk/s020-mainline-kept.test.mjs), all inside L-0113; round 15's check of only the read head for a merge (readAt), with the kept store at version 4. Known limits, all accepted by the owner: a kept device keeps a spec's frozen date after any move of several commits that changes and restores it (L-0112, L-0113); GitHub's history gaps after a merge that took the other branch's copy can date a changed spec's freeze at a drafted commit on a kept or a fresh device (L-0114, L-0115); a re-added spec whose adding commit is held gives no event. Outside this fix and left as their own items: frozenBy's day rule (src/lib/recordevents.js:309-327, same-day edits and the revert case against S-020 :120 and :606), and :148 never on the page.
+licenses_next: (checked on the joined tree, 028fa4c6: the desk suite passes; the governance checks fail only the known trace check, which waits on Personal-Org-Operating-Model 3.10.2; S-025 gives 576 tests, 395 pass, 101 fail, 80 skipped, as its base, with no new failing name and AC1 at s025-reads.test.mjs:63 passing) the S-025 re-read revision as the next item after M7; frozenBy's day rule as its own item; the merge to main once POOM 3.10.2 clears the trace check
+options_considered: holding each departure for an owner card
+decided_by: chief-of-staff (build choices under L-0070, reported in handoff part 51)
+proposed_by: chief-of-staff
+reversibility: reversible

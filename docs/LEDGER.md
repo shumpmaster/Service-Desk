@@ -1617,3 +1617,18 @@ options_considered: rebuild the change under a plan that lists the file
 decided_by: owner ("Widen to the store file (Recommended)", 2026-12-21, asked in session session_01QBwHGHzHFPtpDwprjqJr9A; recorded in decisions/questions/P-005-store-scope.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0120 — Needs you is built in M7 from the waiting list home already uses; its answered list stays M8's
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The Design reviewer's whole-desk audit for M7 found that the Needs you tab, with a badge, opens a blank screen. AC54's words for its empty case are under M7's criteria, the waiting list's criteria are under M8's, and no piece of M7 built the screen. Put to the owner as questions/P-005-needs-you.md (#597).
+decision: The Builder builds Needs you now: Waiting on you, from the waiting list home's priority list draws, and AC54's empty case. Its answered list and the rest of D3 stay M8's.
+licenses_next: the build on build/builder/S-020-m7-audit, its two reviews and its join
+options_considered: hiding the tab until M8
+decided_by: owner ("Build it now (Recommended)", 2026-12-21, asked in session session_01QBwHGHzHFPtpDwprjqJr9A; recorded in decisions/questions/P-005-needs-you.md)
+proposed_by: chief-of-staff
+reversibility: reversible

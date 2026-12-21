@@ -1482,3 +1482,18 @@ options_considered: keeping the test, with the 13 events changed to `not recorde
 decided_by: owner ("GitHub, like the merge (Recommended)", 2026-12-21, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-merge-writer.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0111 — A merge an agent made and signed itself is written by that agent
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: S-020's general writer rule names the agent for a commit that carries its `Agent-Session:` trailer (specs/S-020.md:409, "The record writer"). J1's merge line ends "`writer` `GitHub`" for every merge with no `Merged-By:` line and lets the trailer set only a reconstructed `who` (specs/S-020.md:690). The two disagree for an agent's own signed merge, such as the Orchestrator's "Merge item/... into main" commits (14 on Service-Desk's main line, all dating library facts). The page names the agent (src/lib/events.js:236-239). The S-025 helper, corrected to the merge line under L-0110 (3eb52488), gives `GitHub`. Filed as questions/P-005-agent-merge-writer.md (#586).
+decision: A merge with no `Merged-By:` line whose merge commit carries an agent's `Agent-Session:` trailer is written by that agent (`the Orchestrator` for `orchestrator`); `who` stays that agent, marked reconstructed. L-0110's GitHub applies to a merge no agent signed. The page stays as built. The Check author returns the S-025 helper to its first correction's three steps (fb830ab1), and a Critic checks it.
+licenses_next: the helper's correction on build/check-author/S-025-merge-writer; the main-line fix's join once its reviews pass
+options_considered: GitHub for every merge with no `Merged-By:` line, with the Builder changing signed merge rows and their events
+decided_by: owner ("The agent that signed it (Recommended)", 2026-12-21, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-agent-merge-writer.md)
+proposed_by: chief-of-staff
+reversibility: reversible

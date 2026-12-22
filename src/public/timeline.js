@@ -31,12 +31,13 @@ const SVG = 'http://www.w3.org/2000/svg';
 
 /**
  * A project's runs at work for home's calm line (AC54), by their workflows' names, from what the desk has read already:
- * J15's list where the project's page was read with the desk's newest read, else the runs on main's head that every poll
- * reads (J1). A list from before that read is left out: its runs may have ended.
+ * J15's list where the desk's newest poll brought it, else the runs on main's head that every poll reads (J1). A list
+ * from an earlier poll is left out: its runs may have ended. A run held for approval (`waiting`) is left out too: it is
+ * at a stop, not at work, and one whose commit main has moved past waits on no one (AC49's row still shows it).
  */
-const AT_WORK = new Set(['queued', 'in_progress', 'waiting']);
+const AT_WORK = new Set(['queued', 'in_progress']);
 export function runsAtWork(snap, pr) {
-  const fresh = pr && Array.isArray(pr.active) && Number.isFinite(pr.activeAt) && Number.isFinite(snap.lastSuccessAt) && snap.lastSuccessAt - pr.activeAt < 60_000;
+  const fresh = pr && pr.activeNewest === true && Array.isArray(pr.active);
   const runs = fresh ? pr.active : parseWorkflowRuns(snap.checkPages || []).runs;
   const at = runs.filter((r) => r && AT_WORK.has(r.status));
   return [...new Map(at.map((r, i) => [r.id ?? `at ${i}`, r.name || 'a workflow with no name recorded'])).values()];

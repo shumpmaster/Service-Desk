@@ -569,12 +569,12 @@ test('AC54: the calm line names a run at work by its workflow and project, sever
   assert.match(line(['Governance']), new RegExp(`any of your 3 projects\\. The pipeline is at work in ${a}: Governance\\. Each one’s page says what the AI team is at work on\\. Read `));
   assert.match(line(['Governance', 'Build'], ['Tests']), new RegExp(`at work in ${a}: 2 runs; in ${b}: Tests\\. Each`));
   assert.doesNotMatch(line(), /pipeline|(is|are) quiet/);
-  // the runs on main's head, which every poll reads; J15's list only as fresh as the desk's newest read
+  // the runs on main's head, which every poll reads; J15's list only where the newest poll brought it
   const run_ = (id, name, status) => ({ id, name, status, path: `.github/workflows/${name}.yml`, run_number: id, event: 'push', head_sha: 'a' });
-  const snap = { lastSuccessAt: NOWMS, checkPages: [JSON.stringify({ workflow_runs: [run_(1, 'Governance', 'in_progress'), run_(2, 'Build', 'completed'), run_(3, 'Deploy', 'waiting')] })] };
-  assert.deepEqual(runsAtWork(snap, null), ['Governance', 'Deploy']);
-  const active = [run_(9, 'Orchestrator', 'queued')];
-  assert.deepEqual(runsAtWork(snap, { active, activeAt: NOWMS - 5000 }), ['Orchestrator']);
-  assert.deepEqual(runsAtWork(snap, { active, activeAt: NOWMS - 120000 }), ['Governance', 'Deploy'], 'a page left since: its runs may have ended');
+  const snap = { lastSuccessAt: NOWMS, checkPages: [JSON.stringify({ workflow_runs: [run_(1, 'Governance', 'in_progress'), run_(2, 'Build', 'completed'), run_(3, 'desk-deploy', 'waiting')] })] };
+  assert.deepEqual(runsAtWork(snap, null), ['Governance'], 'desk-deploy is held for approval: not at work');
+  const active = [run_(9, 'Orchestrator', 'queued'), run_(10, 'desk-deploy', 'waiting')];
+  assert.deepEqual(runsAtWork(snap, { active, activeNewest: true }), ['Orchestrator']);
+  assert.deepEqual(runsAtWork(snap, { active, activeNewest: false }), ['Governance'], 'a page left since: its runs may have ended');
   assert.deepEqual(runsAtWork({ lastSuccessAt: NOWMS, checkPages: null }, null), []);
 });

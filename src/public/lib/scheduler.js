@@ -729,7 +729,7 @@ export function createDesk(opts) {
   const pageOf_ = (st) => {
     if (!st.page) {
       st.page = createPageReader({ classOf: pageFileClass, now: () => clock.now() });
-      st.pageActive = { runs: {}, etags: {}, at: null, failed: false };
+      st.pageActive = { runs: {}, etags: {}, at: null, failed: false, newest: false };
     }
     return st.page;
   };
@@ -967,6 +967,7 @@ export function createDesk(opts) {
   function applyActive(st, part) {
     const pa = st.pageActive;
     pa.at = clock.now();
+    pa.newest = true;
     // J15: "Nothing is stored; the next read replaces it". A part answered null (it would take the call past 30) leaves
     // the runs unread, never the list of an earlier read; a status whose read failed makes the pipeline unknown.
     pa.failed = false;
@@ -995,7 +996,8 @@ export function createDesk(opts) {
    * S-025: a project's page reads, as read in this opening and kept on the device: { head (the head the page reads at),
    * done (every part read), drawable (a whole read held to draw from: a kept one, or this one once done), version (counts
    * the reads that brought a change, AC5), form() (J1's read form for the event reader), active (J15's runs at work, or
-   * null until all three statuses are read), activeFailed, keptAt (when the kept read was made, AC11) }.
+   * null until all three statuses are read), activeNewest (the
+   * newest poll GitHub answered carried it: a page left, or no room, leaves it older), activeFailed, keptAt (when the kept read was made, AC11) }.
    */
   desk.pageReads = (name) => {
     const st = states.get(name);
@@ -1014,7 +1016,7 @@ export function createDesk(opts) {
     return { head: reader.cur, done, drawable, version: reader.version,
       // the commits main holds are all read, to the head the page reads at: what the main line says is whole
       lineWhole: reader.state.list.done && !reader.state.compares.length,
-      form: () => reader.form(st.project.repo), commits: reader.state.commits, active: act, activeAt: pa.at, activeFailed: pa.failed,
+      form: () => reader.form(st.project.repo), commits: reader.state.commits, active: act, activeNewest: pa.newest, activeFailed: pa.failed,
       keptAt,
       // AC11, AC5: the as-of time of the read the list is drawn from: the last finished read at which this opening found
       // it whole, else the kept read's time (a restored read is not a new read). L-0093 (B3): none while no list is held
@@ -1386,6 +1388,7 @@ export function createDesk(opts) {
   }
 
   function applyPoll(st, r) {
+    st.pageActive.newest = false; // until this answer's own runs at work are taken (applyActive): a re-read brings none
     for (const [url, tag] of Object.entries(r.etags || {})) st.etags[url] = tag;
     const takeList = (pages, urls, next) => {
       const out = [];

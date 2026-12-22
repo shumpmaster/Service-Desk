@@ -293,6 +293,53 @@ test('AC10: a reload keeps the place through the drawings before the page\'s lis
     dom.window.scrollTo = real;
     open(PAGE, worldOf(MANY));
     assert.equal(dom.window.scrollY, 2000);
+  }, { fresh: false });
+});
+
+test('AC10, AC48: the place kept is the row at the pointer, so a list a line longer or shorter above it, another width or a newer event never moves it; the owner\'s own scroll ends it', async () => {
+  const store = memoryStore();
+  const w = worldOf(MANY);
+  const reading = { ...w, pages: { [REPO]: { ...w.pages[REPO], unread: { records: true } } } };
+  let row = null;
+  let top = null;
+  const topOf = (dom, id) => dom.document.querySelector(`.tl-list [data-event="${id}"]`).getBoundingClientRect().top - centreY(dom.window, dom.document);
+  await live(store, async ({ dom, tl, open }) => {
+    open(PAGE, w);
+    const ids = dom.document.querySelectorAll('.tl-list .tl-ev').map((x) => x.getAttribute('data-event'));
+    const el = dom.document.querySelector(`.tl-list [data-event="${ids[8]}"]`);
+    dom.window.scrollY += Math.round(el.getBoundingClientRect().top - centreY(dom.window, dom.document) + 5);
+    tl.keepPlace(PAGE, dom.window.scrollY);
+    const kept = readKept(store).at[PAGE];
+    assert.match(kept.row, /^event /);
+    row = kept.row.slice(6);
+    top = topOf(dom, row);
+    assert.equal(kept.off, Math.round(top));
+  });
+  const within = (dom) => Math.abs(topOf(dom, row) - top) <= 1;
+  // a reload: the first drawing, still being read, then the whole read with an event newer than it
+  await live(store, async ({ dom, open }) => {
+    open(PAGE, reading);
+    assert.ok(within(dom), 'put back');
+    dom.window.scrollY -= 20; // a line came in above it
+    open(PAGE, worldOf([...MANY, ev(301)]));
+    assert.ok(within(dom), 'and held until the read is in');
+    dom.window.scrollY += 90;
+    const y = dom.window.scrollY;
+    open(PAGE, worldOf([...MANY, ev(301)]));
+    assert.equal(dom.window.scrollY, y, 'then it is the owner\'s');
+  }, { fresh: false });
+  await live(store, async ({ dom, open }) => {
+    open(PAGE, reading);
+    dom.document.dispatch('wheel', { target: dom.document.body });
+    dom.window.scrollY += 333;
+    const y = dom.window.scrollY;
+    open(PAGE, w);
+    assert.equal(dom.window.scrollY, y);
+  }, { fresh: false });
+  // a new opening of the desk is no reload: the page opens afresh (AC19), and only then does Back find the place kept
+  await live(store, async ({ dom, open, off }) => {
+    open(PAGE, w);
+    assert.ok(off('[data-row="now"]') <= 1, 'Now at the pointer');
   });
 });
 
@@ -557,7 +604,7 @@ test('AC48: an address that can\'t be found opens at the top, its line in view; 
       dom.window.scrollY = 0;
       open(PAGE, known);
       assert.equal(dom.window.scrollY, 2000, 'the next ordinary visit');
-    });
+    }, { fresh: false });
   }
 });
 

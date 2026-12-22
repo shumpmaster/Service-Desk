@@ -11,7 +11,7 @@
 
 import { resolvePlace, isTimelineAddress } from './lib/tl-address.js';
 import { shellTree } from './lib/tl-shell.js';
-import { keepAt, keptAt, readKept } from './lib/tl-place.js';
+import { keepAt, keptAt, readKept, rowKeptAt } from './lib/tl-place.js';
 import { homeModel, homeNode, needsNode, bannerNodes, badgeOf, phaseOf, stripEvents } from './lib/tl-home.js';
 import { GATE_CASE_RE } from './lib/j11.js';
 import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting, addedFileOf, reachedMainOf } from './lib/tl-waiting.js';
@@ -868,7 +868,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   let drawnAround = null; // the event the list is drawn around, or null
   let shownPlace = null; // the place last drawn: { address, place, page }
   let tapped = null; // { address, wait }: a page a link was tapped to open, and the waiting row it was tapped on
-  let landing = null; // { address, wait, round }: a landing not yet settled: the rows are still coming in
+  let landing = null; // { address, wait, round, kept }: a landing not yet settled: the rows are still coming in
+  const drawnHere = new Set(); // the addresses drawn since the desk was opened
   let landedY = null; // the scroll a landing made itself: never taken as the owner's
   const bring = (find, alive) => {
     let frames = 3;
@@ -881,6 +882,31 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       if (frames > 0 && typeof requestAnimationFrame === 'function') requestAnimationFrame(step);
     };
     step();
+  };
+  // the row at the pointer, by its event where it is one (its number can move), and where its top stands from the pointer
+  const keyOf = (el) => (el.getAttribute('data-event') ? `event ${el.getAttribute('data-event')}` : `row ${el.getAttribute('data-row')}`);
+  const rowAtPointer = () => {
+    const y = centreY(window, document);
+    let best = null;
+    for (const el of document.querySelectorAll('.tl-list [data-row]')) {
+      const r = el.getBoundingClientRect();
+      if (r.top <= y && r.bottom >= y && r.height && (!best || r.height < best.height)) best = { row: keyOf(el), off: r.top - y, height: r.height };
+    }
+    return best ? { row: best.row, off: best.off } : {};
+  };
+  /** Puts a kept row back where it stood; false where the list does not draw it. A row now shorter than that keeps to the pointer. */
+  const putBack = ({ row, off }) => {
+    const el = [...document.querySelectorAll('.tl-list [data-row]')].find((x) => keyOf(x) === row);
+    if (!el) return false;
+    for (let i = 0; i < 6; i++) {
+      const r = el.getBoundingClientRect();
+      const by = Math.round(r.top - centreY(window, document) - Math.max(off, 1 - r.height));
+      const was = window.scrollY;
+      if (by) window.scrollBy(0, by);
+      if (!by || window.scrollY === was) break;
+    }
+    landedY = window.scrollY;
+    return true;
   };
   const nowLine = () => document.querySelector('[data-row="now"], [data-row="checking"]');
   const landOn = (at) => {
@@ -900,7 +926,10 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     if (!at || !shownPlace || shownPlace.address !== at.address) return;
     const { place, page } = shownPlace;
     const settled = page.parts.events && page.state !== 'checking';
-    if (landOn(at)) bring(() => landOn(at), () => shownPlace.address === at.address && (landing === at || (landing === null && at.settled && !at.over)));
+    if (at.kept) {
+      // a place kept: its row, held where it stood until the read is all in; its scroll where the row is not drawn
+      if (!putBack(at.kept) && !short(at.address)) { window.scrollTo(0, at.kept.y); landedY = window.scrollY; }
+    } else if (landOn(at)) bring(() => landOn(at), () => shownPlace.address === at.address && (landing === at || (landing === null && at.settled && !at.over)));
     else if (!place.event) { window.scrollTo(0, 0); landedY = window.scrollY; }
     if (settled) { at.settled = true; landing = null; restored.set(at.address, true); }
   };
@@ -1307,7 +1336,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         if ((landing && landing.address === address) || short(address)) return; // nor while the page is still landing
         const end = document.documentElement.scrollHeight - window.innerHeight;
         if (typeof restored.get(address) === 'number' && y >= end - 1) return;
-        keepAt(store, placeKey(address), { y });
+        const here = shownPlace && shownPlace.address === address && shownPlace.page && window.scrollY === y;
+        keepAt(store, placeKey(address), { y, ...(here ? rowAtPointer() : {}) });
       } catch {
         // the device's storage can't be written: the place is still the address
       }
@@ -1328,8 +1358,13 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         const on = shownPlace && shownPlace.address === address && shownPlace.page && !shownPlace.place.sheet && !shownPlace.place.reader;
         const key = placeKey(address); // with a line of what can't be found over it, the page lands at the top, not here
         if (on && key === address && typeof window !== 'undefined' && typeof window.scrollBy === 'function') {
-          if (!landing && ((tapped && tapped.address === address) || !readKept(store).at[address])) landing = { address, wait: tapped ? tapped.wait : null };
+          // a fresh opening of the desk opens each project's page afresh too (AC19): only Back, a tab or a reload puts it back
+          const kept = readKept(store);
+          const row = rowKeptAt(kept, address);
+          if (!landing && ((tapped && tapped.address === address) || !kept.at[address] || (fresh && !drawnHere.has(address)))) landing = { address, wait: tapped ? tapped.wait : null };
+          else if (!landing && row) landing = { address, kept: { ...row, y: keptAt(kept, address).y } };
           tapped = null;
+          drawnHere.add(address);
           if (landing) { land(); return; }
         }
         const k = keptAt(readKept(store), key);

@@ -513,3 +513,17 @@ test('S-020 AC4, AC53 (DOM): the Words sheet opened from the key closes back to 
     d.stop();
   }
 });
+
+test('S-020:553: a pull request whose checks the desk never reads says so, and only one in the open list says they are not read yet', async () => {
+  const { commits } = line();
+  const open = [restOf(5, shaOf('z'))];
+  for (const [name, list] of [[OM, open], [OM, []], [SD, open]]) {
+    const d = liveDesk({ [name]: { commits, pulls: () => [pullNode(1, { title: 'One', merge: 'm1' })], open: () => list } });
+    await d.open(name);
+    const sheet = (n) => d.drawn(name, { kind: 'event', id: eventOf(d.events(name), 'pull request', n).id });
+    assert.match(sheet(1), /The desk does not read its checks, so they are not shown here\./);
+    assert.doesNotMatch(sheet(1), /not read yet/);
+    if (list.length) assert.match(sheet(5), /Its checks are not read yet\./);
+    d.stop();
+  }
+});

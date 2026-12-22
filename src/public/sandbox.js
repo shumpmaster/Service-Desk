@@ -3263,7 +3263,8 @@ function copyCause(btns) {
 // lib/sheets.js's; every file a button opens is still board.js's answerButtons'.
 
 /** Each sheet head's kind word (AC85: "<project> · <kind> · …", frames 3, 3b and 4 in lower case). */
-const HEAD_KIND = { question: 'question', gate: 'gate', card: 'decision', missing: 'decision', pr: 'pull request', deploy: 'deploy', hold: 'hold', merge: 'merge card' };
+// A hold card, a merge card and a card that went missing have none here: their head says the kind line's own name (S-020 AC53).
+const HEAD_KIND = { question: 'question', gate: 'gate', card: 'decision', pr: 'pull request', deploy: 'deploy' };
 
 /** AC66: the milestone it unblocks, its why, and the facts behind the ask one tap away. */
 function unblocksNode(p, card, row) {

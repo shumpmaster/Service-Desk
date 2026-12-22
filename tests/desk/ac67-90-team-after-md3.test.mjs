@@ -87,7 +87,7 @@ test('AC67 (after MD3): the members\' order is AC49\'s — the cards first, then
   const t = textSetup();
   const d = await team(t, 'Delta');
   try {
-    assert.equal(keyed(d, 'team-idle'), null, 'none idle: no line');
+    assert.ok(keyed(d, 'team-idle') === null, 'none idle: no line');
     assert.equal(cards(d).length, 1);
   } finally {
     d.restore();
@@ -124,19 +124,19 @@ test('AC90 (Team part): in the opened idle list, "not recorded in what the desk 
   const s = { config: { ...CONFIG, projects: [SD3] }, repos: { 'Service-Desk': sdRepo() } };
   const app = await team(s, 'Service-Desk');
   try {
-    assert.equal(keyed(app, 'team-once:idle'), null, 'folded: no line');
+    assert.ok(keyed(app, 'team-once:idle') === null, 'folded: no line');
     await openIdle(app);
     const list = keyed(app, 'team-idle-list');
     const head = keyed(app, 'team-once:idle');
     assert.equal(head.textContent, '5 of 10 members · last work not recorded in what the desk reads');
-    assert.equal(list.children[0], head, 'at the head of the opened list');
+    assert.ok(list.children[0] === head, 'at the head of the opened list');
     assert.equal(findAll(app.view, (e) => / sb-tonce /.test(` ${e.className} `)).length, 1, 'said once');
     assert.doesNotMatch(list.textContent.replace(head.textContent, ''), /not recorded in what the desk reads/, 'none on the cards it covers');
     const card = (m) => cards(app).find((c) => c.attrs['data-member'] === m);
     for (const m of ['check-author', 'builder', 'input-reader', 'reviewer', 'user-rep']) assert.doesNotMatch(card(m).textContent, /last:|not recorded in what/, m);
     assert.match(card('researcher').textContent, /last: Q-013: researcher finished — ok, 8 Oct/, 'its own record\'s words');
     // The other cards: no reason shared, so no line (the Chief of Staff's "last: not recorded" is its own).
-    assert.equal(keyed(app, 'team-once:cards'), null);
+    assert.ok(keyed(app, 'team-once:cards') === null, 'drawn, and it should not be: keyed(app, \'team-once:cards\')');
   } finally {
     app.restore();
   }
@@ -173,7 +173,7 @@ test('AC90 (Team part): a reason only one card of a list has stays on that card,
   const app = await team({ config: { ...CONFIG, projects: [SD3] }, repos: { 'Service-Desk': r } }, 'Service-Desk');
   try {
     await openIdle(app);
-    assert.equal(keyed(app, 'team-once:idle'), null, 'one card: no line at the head');
+    assert.ok(keyed(app, 'team-once:idle') === null, 'one card: no line at the head');
     assert.equal(findAll(app.view, (e) => / sb-tonce /.test(` ${e.className} `)).length, 0);
     const card = (m) => cards(app).find((c) => c.attrs['data-member'] === m);
     assert.match(card('user-rep').textContent, /not recorded in what the desk reads/, 'it stays on its one card');

@@ -132,7 +132,7 @@ test('AC87: "Scorecard" reads "Targets: no record for this in the model yet · y
     // Each mark is drawn just before the words it marks, kept on one line with their first word.
     const held = byClass(line, 'v2-pfnb').map((n) => [n.children[0].tag, n.children[0].attrs.class.split(' ').find((c) => c.startsWith('st-')), n.textContent]);
     assert.deepEqual(held, [['svg', 'st-nomodel', 'Targets:'], ['svg', 'st-unrec', 'your']], 'the slashed circle (no record in the model), then the dashed circle with "?" (not recorded yet)');
-    assert.equal(line.children[0], byClass(line, 'v2-pfnb')[0], 'the first part\'s mark opens the line');
+    assert.ok(line.children[0] === byClass(line, 'v2-pfnb')[0], 'the first part\'s mark opens the line');
     for (const s of findAll(line, (e) => e.tag === 'svg')) assert.equal(s.attrs['aria-hidden'], 'true');
   } finally {
     app.restore();

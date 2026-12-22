@@ -109,7 +109,7 @@ test('AC97: the sheet — "From the project document, section 6 · weekly checks
     assert.ok(byClass(block(app, 'V2'), 'v2-vearly')[0]);
     assert.equal(byClass(block(app, 'V1'), 'v2-quote').length, 0, 'only the one opened');
     await app.key('Escape');
-    assert.equal(sheet(app), undefined, 'Escape closes the sheet');
+    assert.ok(sheet(app) === undefined, 'Escape closes the sheet');
     assert.ok(keyed(app, 'rest:values'), 'back on the page');
     await app.go('#/p/Service-Desk/values');
     assert.ok(byClass(block(app, 'V2'), 'v2-quote')[0], 'the opened quote kept for the window');
@@ -192,7 +192,7 @@ test('AC97: the miss and stop rule — "Miss and stop rule", the rule quoted fro
     const clip = keyed(app, 'clip:vt-stop:Service-Desk');
     assert.equal(clip.textContent, stopRule(J7B_DOC));
     assert.match(clip.textContent, /^A miss is the redesign/);
-    assert.equal(sheet(app).children.at(-1), stop, 'after the last target, last on the sheet');
+    assert.ok(sheet(app).children.at(-1) === stop, 'after the last target, last on the sheet');
     // The cascade: the stop quote's own padding and its three lines; the target quote keeps the sheet's.
     const n = cascaded(app);
     const c = n.find((x) => x.el === clip);
@@ -205,7 +205,7 @@ test('AC97: the miss and stop rule — "Miss and stop rule", the rule quoted fro
     clip.scrollHeight = Math.round(3 * LINE);
     await app.resize(360);
     assert.doesNotMatch(keyed(app, 'clip:vt-stop:Service-Desk').className, /\bover\b/);
-    assert.equal(keyed(app, 'clipbtn:vt-stop:Service-Desk'), null);
+    assert.ok(keyed(app, 'clipbtn:vt-stop:Service-Desk') === null, 'drawn, and it should not be: keyed(app, \'clipbtn:vt-stop:Service-Desk\')');
     // More: faded, "Read it all", then whole.
     const c2 = keyed(app, 'clip:vt-stop:Service-Desk');
     c2.clientHeight = Math.round(3 * LINE);

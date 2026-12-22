@@ -629,7 +629,7 @@ test('AC89 (h), rewritten in QW1: a held question\'s record text shows in AC81\'
   const app = await loadSandbox({ config: CONFIG, repos: { 'Service-Desk': sd, 'Personal-Org-Operating-Model': om }, hash: '#/waiting/Service-Desk', now: Date.parse('2026-10-18T11:26:23Z') + 54 * 60e3 });
   try {
     await app.advance(1000);
-    assert.equal(keyed(app, 'ql:asking'), null, 'no "Being asked in your session" line');
+    assert.ok(keyed(app, 'ql:asking') === null, 'no "Being asked in your session" line');
     const id = 'Service-Desk|question|questions/P-001-next-work.md';
     const more = keyed(app, `qmore:${id}`);
     assert.ok(more, 'the held question in the section');
@@ -757,7 +757,7 @@ test('AC89 (i): a sheet a reload brings back puts focus on its close; Escape, th
       await app.advance(1000);
       await app.advance(POLL_MS);
       app = await reloadPage(app, setup, store);
-      assert.equal(document.activeElement, keyed(app, 'sheet-close'), `${how}: focus on its close`);
+      assert.ok(document.activeElement === keyed(app, 'sheet-close'), `${how}: focus on its close`);
       if (how === 'escape') await app.key('Escape');
       else if (how === 'control') await app.tap(keyed(app, 'sheet-close'));
       else {
@@ -766,7 +766,7 @@ test('AC89 (i): a sheet a reload brings back puts focus on its close; Escape, th
       }
       await app.flush();
       assert.equal(app.loc.hash, '#/waiting/Alpha', `${how}: closed, on Waiting`);
-      assert.equal(document.activeElement, keyed(app, `cardlink:${Q}`), `${how}: focus on its card`);
+      assert.ok(document.activeElement === keyed(app, `cardlink:${Q}`), `${how}: focus on its card`);
     } finally {
       app.restore();
     }
@@ -785,7 +785,7 @@ test('AC89 (i): "About the phases" (#/p/<name>/info) open when the page reloads 
         await app.advance(1000);
         await app.advance(POLL_MS);
         app = await reloadPage(app, setup, store);
-        assert.equal(document.activeElement, keyed(app, 'sheet-close'), `${label} · ${how}: focus on its close`);
+        assert.ok(document.activeElement === keyed(app, 'sheet-close'), `${label} · ${how}: focus on its close`);
         if (how === 'escape') await app.key('Escape');
         else if (how === 'control') await app.tap(keyed(app, 'sheet-close'));
         else {
@@ -797,8 +797,8 @@ test('AC89 (i): "About the phases" (#/p/<name>/info) open when the page reloads 
         assert.equal(app.loc.hash, `#/p/${name}`, `${label} · ${how}: closed, on the page`);
         const fold = keyed(app, 'more-detail-fold');
         assert.ok(fold && !fold.hasAttribute('open'), `${label} · ${how}: the fold is closed after the reload`);
-        assert.equal(document.activeElement, keyed(app, 'more-detail'), `${label} · ${how}: focus on the fold's own control, not the body`);
-        assert.notEqual(document.activeElement, document.body);
+        assert.ok(document.activeElement === keyed(app, 'more-detail'), `${label} · ${how}: focus on the fold's own control, not the body`);
+        assert.ok(document.activeElement !== document.body, 'the same element where two were expected: document.activeElement and document.body');
       } finally {
         app.restore();
       }
@@ -818,7 +818,7 @@ test('AC89 (i): "About the phases" (#/p/<name>/info) open when the page reloads 
     await app.key('Escape');
     await app.flush();
     assert.equal(app.loc.hash, '#/p/Alpha');
-    assert.equal(document.activeElement, keyed(app, 'info'), 'the open fold: its link');
+    assert.ok(document.activeElement === keyed(app, 'info'), 'the open fold: its link');
   } finally {
     app.restore();
   }
@@ -834,14 +834,14 @@ test('AC89 (i): Tab and Shift-Tab stay inside an open sheet — from its last co
     assert.ok(focusable.length > 2);
     const first = focusable[0];
     const last = focusable.at(-1);
-    assert.equal(first, keyed(app, 'sheet-close'), 'its close is its first control');
+    assert.ok(first === keyed(app, 'sheet-close'), 'its close is its first control');
     last.focus();
     let r = await app.docEvent('keydown', { key: 'Tab', target: last });
     assert.ok(r.cancelled);
-    assert.equal(document.activeElement, first, 'Tab from its last: its first');
+    assert.ok(document.activeElement === first, 'Tab from its last: its first');
     r = await app.docEvent('keydown', { key: 'Tab', shiftKey: true, target: first });
     assert.ok(r.cancelled);
-    assert.equal(document.activeElement, last, 'Shift-Tab from its first: its last');
+    assert.ok(document.activeElement === last, 'Shift-Tab from its first: its last');
     // In the middle, the browser's own order: nothing is held back.
     const mid = focusable[1];
     mid.focus();
@@ -850,7 +850,7 @@ test('AC89 (i): Tab and Shift-Tab stay inside an open sheet — from its last co
     // Focus outside the sheet (on the board under it): Tab goes into the sheet.
     keyed(app, `cardlink:${Q}`).focus();
     await app.docEvent('keydown', { key: 'Tab', target: document.activeElement });
-    assert.equal(document.activeElement, first);
+    assert.ok(document.activeElement === first, 'not the element expected: document.activeElement is not first');
     // No sheet open: Tab is the browser's.
     await app.key('Escape');
     keyed(app, `cardlink:${Q}`).focus();
@@ -893,7 +893,7 @@ test('AC89 (i): a gate\'s sheet opened from Plan sits over Plan and closes back 
       await app.flush();
       assert.equal(app.loc.hash, '#/work', `${how}: back to Plan`);
       assert.equal(byClass(app.view, 'v2-sheet').length, 0);
-      assert.equal(document.activeElement, keyed(app, `wa-gate:${GATE}`), `${how}: focus on its row`);
+      assert.ok(document.activeElement === keyed(app, `wa-gate:${GATE}`), `${how}: focus on its row`);
     } finally {
       app.restore();
     }

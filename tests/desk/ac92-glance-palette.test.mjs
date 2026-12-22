@@ -236,7 +236,7 @@ test('AC92 (a) with AC24, rewritten for the --line2 edge (P-001-glance-plan-gold
     const reached = findAll(app.view, (e) => e.tag === 'li' && has(e, 'reached') && e.parent && has(e.parent, 'v2-plmini'));
     assert.deepEqual(reached.map((r) => byClass(r, 'v2-plt')[0].textContent).length, 3, 'Reached · 3');
     for (const r of reached) {
-      assert.equal(r.children.find((c) => c.tag), svgOf(r), 'its check first, before its name');
+      assert.ok(r.children.find((c) => c.tag) === svgOf(r), 'its check first, before its name');
       assert.ok(has(svgOf(r), 'st-check') && has(svgOf(r), 'ok'));
       assert.equal(svgOf(r).attrs['aria-hidden'], 'true', 'hidden from assistive technology: the fold says "Reached"');
     }
@@ -275,7 +275,7 @@ test('AC92 (a), CI lines (made-up workflow runs, NOT real): Details\' line, a v2
       const line = keyed(app, 'details-ci');
       assert.match(line.textContent, new RegExp(`^CI on main: ${ci}`), 'its words, as before');
       const mark = svgOf(line);
-      assert.equal(line.children[0], mark, 'before the words');
+      assert.ok(line.children[0] === mark, 'before the words');
       assert.ok(has(mark, ci === 'passing' ? 'vi-done' : 'vi-bad'), ci === 'passing' ? 'a ✓' : 'a ✕');
       assert.equal(mark.attrs['aria-hidden'], 'true');
       for (const theme of THEMES) {
@@ -322,7 +322,7 @@ test('AC92 (a), CI lines (made-up workflow runs, NOT real): Details\' line, a v2
       const line = findAll(app.view, (e) => e.tag === 'p' && new RegExp(`^CI on main: ${ci}$`).test(e.textContent))[0];
       assert.ok(line, `the Pipeline view's CI line, ${ci}`);
       const mark = svgOf(line);
-      assert.equal(line.children[0], mark, 'its mark before its words');
+      assert.ok(line.children[0] === mark, 'its mark before its words');
       assert.ok(has(mark, ci === 'failing' ? 'vi-bad' : 'vi-done'));
       await app.go(`#/p/${POOM.name}`);
       for (const theme of THEMES) assert.equal(looks(app, theme).get(svgOf(keyed(app, 'page-ci'))).colour, T[theme][ci === 'failing' ? 'bad' : 'ok'], `${theme}: the v2.5 row, ${ci}`);
@@ -339,7 +339,7 @@ test('AC92 (a), CI lines (made-up workflow runs, NOT real): Details\' line, a v2
     await app.tap(keyed(app, 'more-detail'));
     const line = keyed(app, 'details-ci');
     assert.match(line.textContent, /^CI on main: (none|not recorded)/);
-    assert.equal(svgOf(line), null, 'no mark');
+    assert.ok(svgOf(line) === null, 'no mark');
   } finally {
     app.restore();
   }
@@ -418,7 +418,7 @@ test('AC91 (c), from G7: each of Home\'s briefing\'s can\'t-read lines carries t
     const lines = byClass(b, 'v2-bcant');
     assert.equal(lines.length, 1);
     assert.match(lines[0].textContent, new RegExp(`^Can't read ${SD.name} since \\d\\d:\\d\\d$`));
-    assert.equal(lines[0].children[0], svgOf(lines[0]), 'the ✕ first');
+    assert.ok(lines[0].children[0] === svgOf(lines[0]), 'the ✕ first');
     assert.ok(has(svgOf(lines[0]), 'vi-bad'));
     assert.equal(svgOf(lines[0]).attrs['aria-hidden'], 'true', 'its words say it');
     for (const theme of THEMES) {

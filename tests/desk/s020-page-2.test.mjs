@@ -118,10 +118,10 @@ test('Design 1: taps redraw through the page\'s DOM path: opening a fold, "Earli
       const fold = dom.document.querySelector('details[data-fold]');
       assert.ok(fold && !fold.open, 'a folded milestone is drawn');
       const evIn = events[70].id;
-      assert.equal(dom.document.querySelector(`[data-event="${evIn}"]`), null, 'folded: its event is not drawn');
+      assert.ok(dom.document.querySelector(`[data-event="${evIn}"]`) === null, 'folded: its event is not drawn');
       fold.open = true;
       dom.document.dispatch('toggle', { target: fold });
-      assert.notEqual(shown(), first, 'opening a fold drew the place again');
+      assert.ok(shown() !== first, 'opening a fold drew the place again');
       assert.ok(dom.document.querySelector(`[data-event="${evIn}"]`), 'its event is drawn once opened');
       // "Earlier" draws the page before
       const before = dom.document.querySelectorAll('.tl-list [data-event]').length;
@@ -129,9 +129,9 @@ test('Design 1: taps redraw through the page\'s DOM path: opening a fold, "Earli
       assert.ok(btn, 'the earlier row is drawn');
       const s1 = shown();
       btn.click();
-      assert.notEqual(shown(), s1, 'tapping Earlier drew the place again');
+      assert.ok(shown() !== s1, 'tapping Earlier drew the place again');
       // the sweep: the focus goes back to Earlier drawn anew, never to the page's body
-      assert.equal(dom.document.activeElement, dom.document.querySelector('[data-earlier]'), 'the focus is on Earlier again');
+      assert.ok(dom.document.activeElement === dom.document.querySelector('[data-earlier]'), 'the focus is on Earlier again');
       assert.ok(dom.document.querySelectorAll('.tl-list [data-event]').length > before, 'more events are drawn');
       // the scroll up past the earliest event shown loads the page before it
       const s2 = shown();
@@ -142,7 +142,7 @@ test('Design 1: taps redraw through the page\'s DOM path: opening a fold, "Earli
       const b = dom.document.querySelector('[data-earlier]');
       dom.window.scrollY = Math.max(0, b.getBoundingClientRect().top + dom.window.scrollY - 10);
       dom.window.dispatch('scroll');
-      assert.notEqual(shown(), s2, 'the scroll up drew the place again');
+      assert.ok(shown() !== s2, 'the scroll up drew the place again');
       assert.ok(dom.document.querySelectorAll('.tl-list [data-event]').length > n2);
       assert.deepEqual(errors, [], 'no redraw failed');
     } finally {

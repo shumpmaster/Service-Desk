@@ -288,7 +288,7 @@ test('AC21 (DOM): the changed order is kept in the device\'s own storage across 
     const tl = createTimeline(createStore(backing), { fresh: true });
     dom.document.body.append(tl.view(dom.location.hash, world()).node);
     const q = (s) => dom.document.querySelector(s);
-    assert.equal(q('[data-k="tl-ah-changed"]'), null, 'the plan\'s own order at first');
+    assert.ok(q('[data-k="tl-ah-changed"]') === null, 'the plan\'s own order at first');
     q('[data-ahopen="order"]').click();
     q('[data-ahsheet="order"] [data-ahid="M2"] [data-ahmove="down"]').click();
     q('[data-ahrecord]').click();
@@ -355,7 +355,7 @@ test('Design B3 (DOM, through sandbox.js\'s morph): a redraw keeps an open Ahead
     assert.equal(q('[data-ahsheet="order"]').hidden, false, 'the order sheet stays open');
     assert.equal(q('.tl-ah-scrim').hidden, false, 'over its scrim');
     assert.deepEqual(ids(), ['M3', 'M2'], 'its moves not yet recorded are kept');
-    assert.equal(q('[data-k="tl-ah-changed"]'), null, 'and Ahead is not changed until recorded');
+    assert.ok(q('[data-k="tl-ah-changed"]') === null, 'and Ahead is not changed until recorded');
     q('[data-ahsheet="order"] [data-ahclose]').click();
     redraw();
     assert.ok(q('[data-ahsheet="order"]').hidden && q('.tl-ah-scrim').hidden, 'closed, a redraw leaves it closed');

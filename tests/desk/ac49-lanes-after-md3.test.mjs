@@ -184,7 +184,7 @@ test('AC49 (after MD3): every row on a lane names its lane — a pipeline log\'s
       const of = byClass(li, 'sb-brow-of')[0] || null;
       if (/^Started: /.test(text)) {
         assert.ok(text.includes(doing[lane]), 'a start row names its piece in its words');
-        assert.equal(of, null);
+        assert.ok(of === null, 'drawn, and it should not be: of');
         continue;
       }
       named++;
@@ -254,7 +254,7 @@ test('AC49 (after MD3, the design review\'s B1): with four pieces open together,
       assert.equal(lead(), `Chief of Staff: ${doing[id]}`, `${id}: kept through a refresh`);
       await app.key('Escape');
       assert.equal(app.loc.hash, '#/p/Lanes-four/team/chief-of-staff');
-      assert.equal(document.activeElement, keyed(app, `log:now:${laneId}`), `${id}: focus back on its own row`);
+      assert.ok(document.activeElement === keyed(app, `log:now:${laneId}`), `${id}: focus back on its own row`);
     }
     assert.equal(seenHrefs.size, 4, 'four rows, four sheets');
     // `now` alone (the tile's and who has the ball's way in): the piece started last, as the tile names it (:11145).

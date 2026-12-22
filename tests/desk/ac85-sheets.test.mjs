@@ -142,16 +142,16 @@ test('AC85 every sheet: it closes on the close, a tap outside it or Escape, focu
         else if (how === 'outside') await app.tap(byClass(app.view, 'v2-scrim')[0]);
         else await app.key('Escape');
         await app.flush();
-        assert.equal(sheet(app), null, `${id}: closed by ${how}`);
+        assert.ok(sheet(app) === null, `${id}: closed by ${how}`);
         assert.equal(app.loc.hash, '#/waiting');
-        assert.equal(document.activeElement, keyed(app, `cardlink:${id}`), `${id}: focus back on the card (${how})`);
+        assert.ok(document.activeElement === keyed(app, `cardlink:${id}`), `${id}: focus back on the card (${how})`);
       }
     }
     // Frame 3 draws no "Close" button at the foot: the visible close is the 44 px control at the top.
     await openSheet(app, SEND);
-    assert.equal(keyed(app, 'sheet-close2'), null);
+    assert.ok(keyed(app, 'sheet-close2') === null, 'drawn, and it should not be: keyed(app, \'sheet-close2\')');
     await openSheet(app, GATE);
-    assert.equal(keyed(app, 'sheet-close2'), null);
+    assert.ok(keyed(app, 'sheet-close2') === null, 'drawn, and it should not be: keyed(app, \'sheet-close2\')');
   } finally {
     app.restore();
   }
@@ -169,12 +169,12 @@ test('AC85 a question\'s opening: the first paragraph of its WHY in --t-lead, wh
     assert.equal(c.textContent, why, 'its whole text, word for word');
     assert.match(c.className, /\bv2-lead\b/);
     assert.doesNotMatch(c.className, /\bover\b/, 'not measured yet: shown as it fits');
-    assert.equal(keyed(app, `clipbtn:why:${NEXT}`), null);
+    assert.ok(keyed(app, `clipbtn:why:${NEXT}`) === null, 'drawn, and it should not be: keyed(app, `clipbtn:why:${NEXT}`)');
     // Three lines or fewer: whole, no fade, no control.
     clipLines(app, `why:${NEXT}`, 3);
     await app.resize(360);
     assert.doesNotMatch(keyed(app, `clip:why:${NEXT}`).className, /\bover\b/);
-    assert.equal(keyed(app, `clipbtn:why:${NEXT}`), null);
+    assert.ok(keyed(app, `clipbtn:why:${NEXT}`) === null, 'drawn, and it should not be: keyed(app, `clipbtn:why:${NEXT}`)');
     // Past three: faded, with "Read it all".
     clipLines(app, `why:${NEXT}`, 5);
     await app.resize(360);
@@ -406,7 +406,7 @@ test('AC85 "✓ Move to Done · then answer on GitHub" marks the card as AC80\'s
       const done = byClass(keyed(app, 'lane:done'), 'v2-card conf').map((c) => byClass(c, 'v2-kd')[0].textContent);
       assert.ok(done.includes(WORDS.confirming), 'it heads Done, confirming with GitHub');
       await openSheet(app, id);
-      assert.equal(keyed(app, 'sheet-done'), null);
+      assert.ok(keyed(app, 'sheet-done') === null, 'drawn, and it should not be: keyed(app, \'sheet-done\')');
       assert.equal(keyed(app, 'sheet-undo').textContent, 'Undo');
       assert.equal(keyed(app, 'sheet-state').textContent, WORDS.confirming);
     }
@@ -440,7 +440,7 @@ test('AC85 "▸ The whole question · and the file each answer writes": a fold h
     const fold = keyed(app, `fold:whole:${SEND}`);
     assert.equal(fold.textContent, 'The whole question · and the file each answer writes');
     assert.equal(fold.attrs['aria-expanded'], 'false');
-    assert.equal(keyed(app, `wholebody:${SEND}`), null, 'folded');
+    assert.ok(keyed(app, `wholebody:${SEND}`) === null, 'folded');
     await app.tap(fold);
     assert.equal(keyed(app, `fold:whole:${SEND}`).attrs['aria-expanded'], 'true');
     const body = keyed(app, `wholebody:${SEND}`);
@@ -493,7 +493,7 @@ test('AC85, rewritten in G3 (AC91 (h)): a gate\'s sheet: titled with the gate\'s
     clipLines(app, `case:${GATE}`, 6);
     await app.resize(360);
     assert.match(keyed(app, `clip:case:${GATE}`).className, /\bover\b/, 'three lines at most, faded');
-    assert.equal(keyed(app, `clipbtn:case:${GATE}`), null, 'the whole case is its link');
+    assert.ok(keyed(app, `clipbtn:case:${GATE}`) === null, 'the whole case is its link');
     const whole = linksIn(sheet(app)).find((l) => l.text === 'Read the whole case ↗');
     assert.equal(whole.href, 'https://github.com/shumpmaster/Letters/blob/main/docs/gates/P-003/launch-gate-1-case.md');
     // Their views: the Critic's verdict word and its line, the user representative's, from the card's record.
@@ -813,8 +813,8 @@ test('AC85 (design review round 1, N4a), rewritten in QW1: a sheet opened from t
       else if (how === 'outside') await app.tap(byClass(app.view, 'v2-scrim')[0]);
       else await app.key('Escape');
       await app.flush();
-      assert.equal(sheet(app), null);
-      assert.equal(document.activeElement, keyed(app, `qmore:${NEXT}`), `focus back on the question's "More about it ›" (${how})`);
+      assert.ok(sheet(app) === null, 'drawn, and it should not be: sheet(app)');
+      assert.ok(document.activeElement === keyed(app, `qmore:${NEXT}`), `focus back on the question's "More about it ›" (${how})`);
     }
   } finally {
     app.restore();
@@ -921,7 +921,7 @@ test('AC89 (j): the board\'s gate buttons carry the reason typed in the gate\'s 
     const typed = sheetFiles();
     assert.ok(typed.every(([, f]) => f.includes('Made-up reason for AC89 (j)\'s test (NOT a real ruling).')), 'the sheet\'s files hold the reason, as AC85 places it');
     await app.go('#/waiting');
-    assert.equal(sheet(app), null);
+    assert.ok(sheet(app) === null, 'drawn, and it should not be: sheet(app)');
     assert.deepEqual(boardFiles(), typed, 'each board button\'s file, character for character');
     assert.notDeepEqual(boardFiles(), empty);
     sh = await openSheet(app, GATE);
@@ -1036,7 +1036,7 @@ test('AC89 (j), rewritten in G3 (AC91 (h)): long titles cut with the fade, the w
     measure(box, 2, 23.4, 2);
     await app.resize(360);
     assert.doesNotMatch(keyed(app, `clip:${id}`).className, /\bover\b/, 'two lines: no fade');
-    assert.equal(keyed(app, `clipbtn:${id}`), null, 'and no control');
+    assert.ok(keyed(app, `clipbtn:${id}`) === null, 'and no control');
     measure(box, 3, 23.4, 2);
     await app.resize(360);
     assert.match(keyed(app, `clip:${id}`).className, /\bover\b/);

@@ -107,7 +107,7 @@ test('ProjectSummary: its row\'s state as piece 14 gives it: waiting, else quiet
 
 test('ProjectSummary: being read or unreadable, the card draws no line: ProjectStates\' block says it once (S-025 AC6, AC16, L-0093)', () => {
   const r = pageModel(base({ events: null, levels: [], runsActive: null }));
-  assert.equal(sumRow(r), null);
+  assert.ok(sumRow(r) === null, 'drawn, and it should not be: sumRow(r)');
   assert.equal((textOf(pageNode(r)).match(/Checking Desk…/g) || []).length, 1);
   assert.ok(cls('noline')(find(pageNode(r), byK('tl-map'))), 'the card is marked so its button keeps to the frame');
   assert.ok(!cls('noline')(find(pageNode(pageModel(base())), byK('tl-map'))));
@@ -115,11 +115,11 @@ test('ProjectSummary: being read or unreadable, the card draws no line: ProjectS
   const kept = '2026-12-10T14:00:00Z';
   for (const now of ['2026-12-10T14:05:00Z', '2026-12-10T14:09:00Z']) {
     const c = pageModel(base({ now, read: { ok: now, failed: kept, failing: true }, keptAt: kept }));
-    assert.equal(sumRow(c), null, `at ${now}`);
+    assert.ok(sumRow(c) === null, `at ${now}`);
     assert.equal(pagePlaces(c)['project summary'], null);
     assert.equal((textOf(pageNode(c)).match(/Can’t read since 8:00 am/g) || []).length, 1, 'said once, by the block');
   }
-  assert.equal(sumRow(pageModel(base({ cantShow: true }))), null);
+  assert.ok(sumRow(pageModel(base({ cantShow: true }))) === null, 'drawn, and it should not be: sumRow(pageModel(base({ cantShow: true })))');
 });
 
 // ---------- BranchMap ----------
@@ -199,8 +199,8 @@ test('MilestoneSelect (AC12): the milestone the page opened on is outlined, its 
   assert.equal(find(chip, (x) => x.tag === 'button').attrs['data-map-sel'], 'none');
   assert.deepEqual(drawnRows(m).map((r) => r.item), drawnRows(pageModel(base({ view: { map: { sel: null } } }))).map((r) => r.item), 'selecting filters nothing');
   const cleared = pageNode(pageModel(base({ view: { map: { sel: null } } })));
-  assert.equal(find(find(cleared, byK('tl-branch-map')), cls('sel')), null);
-  assert.equal(find(cleared, cls('tl-mchip')), null);
+  assert.ok(find(find(cleared, byK('tl-branch-map')), cls('sel')) === null, 'drawn, and it should not be: find(find(cleared, byK(\'tl-branch-map\')), cls(\'sel\'))');
+  assert.ok(find(cleared, cls('tl-mchip')) === null, 'drawn, and it should not be: find(cleared, cls(\'tl-mchip\'))');
   // a milestone with no station of the phase drawn has no outline and no chip
   assert.equal(find(pageNode(pageModel(base({ view: { map: { sel: '3.2' } } }))), cls('tl-mchip')), null);
 });
@@ -250,7 +250,7 @@ test('MapFold: folded, the card is one line: the row at the pointer\'s number, t
   const m = pageModel(base({ event: world().events[6].id, view: { map: { folded: true } } }));
   const card = find(pageNode(m), byK('tl-map'));
   assert.match(card.attrs.class, /\bfolded\b/);
-  assert.equal(find(card, byK('tl-branch-map')), null);
+  assert.ok(find(card, byK('tl-branch-map')) === null, 'drawn, and it should not be: find(card, byK(\'tl-branch-map\'))');
   const line = find(card, cls('tl-mfold'));
   assert.equal(textOf(find(line, byK('tl-map-at'))), m.events[6].number);
   assert.match(textOf(line), /· Build$/);
@@ -309,11 +309,11 @@ test('DOM: a cut picked redraws the list; a tap outside and Escape close the pan
     // the chip's cross clears the selection; the fold handle folds the card and opens it again
     assert.ok(q('rect.sel'));
     q('[data-map-sel]').click();
-    assert.equal(q('rect.sel'), null);
-    assert.equal(q('.tl-mchip'), null);
+    assert.ok(q('rect.sel') === null, 'drawn, and it should not be: q(\'rect.sel\')');
+    assert.ok(q('.tl-mchip') === null, 'drawn, and it should not be: q(\'.tl-mchip\')');
     q('[data-map-fold]').click();
     assert.ok(q('section.tl-mc.folded'), 'folded');
-    assert.equal(q('svg.tl-bm'), null);
+    assert.ok(q('svg.tl-bm') === null, 'drawn, and it should not be: q(\'svg.tl-bm\')');
     q('[data-map-fold]').click();
     assert.ok(q('svg.tl-bm'), 'open again');
     assert.deepEqual(errors, [], 'no drawing failed');
@@ -342,7 +342,7 @@ test('DOM: a milestone opened in the list is the selected one; folding it clears
     const f = q('details[data-fold="acme/Desk 3.1"]');
     f.open = false;
     toggle(f);
-    assert.equal(q('.tl-mchip'), null, 'folded: the selection is cleared (MilestoneSelect v34)');
+    assert.ok(q('.tl-mchip') === null, 'folded: the selection is cleared (MilestoneSelect v34)');
     // opening it again selects it again
     const g = q('details[data-fold="acme/Desk 3.1"]');
     g.open = true;

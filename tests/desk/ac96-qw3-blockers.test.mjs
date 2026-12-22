@@ -364,7 +364,7 @@ test('AC95 + AC96 on the busiest board (qw3BusiestState, made up, NOT real; the 
     const hc = cardOf(app, qid('Alpha', ALPHA_HELD));
     assert.equal(hc.attrs['data-question'], 'held');
     assert.equal(placeEl(hc).textContent, PLACE_WORDS.held);
-    assert.equal(keyed(app, `qdone:${qid('Alpha', ALPHA_HELD)}`), null, 'no "Done ✓"');
+    assert.ok(keyed(app, `qdone:${qid('Alpha', ALPHA_HELD)}`) === null, 'no "Done ✓"');
     assert.ok(keyed(app, `qdone:${ALPHA('Alpha-pick')}`), 'a counted blocker has one');
     // The head: six counted questions (Alpha's two, Beta's, Gamma's, Delta's, Epsilon's) and two held.
     assert.equal(byClass(keyed(app, 'qhead'), 'v2-lc')[0].textContent, '6');
@@ -639,7 +639,7 @@ test('AC95 + AC96 (the sheet): a blocker\'s sheet lists "Cards waiting on it" un
     const short = findAll(blocksBlock(app), (e) => e.attrs && e.attrs['data-clip'] === 'wl:Alpha|pr|82')[0];
     assert.doesNotMatch(short.className, /\bover\b/, 'a title that fits: no fade');
     await app.go(`#/waiting/card/${enc(qid('Delta', QPATH.Delta))}`);
-    assert.equal(blocksBlock(app), null);
+    assert.ok(blocksBlock(app) === null, 'drawn, and it should not be: blocksBlock(app)');
   } finally {
     app.restore();
   }
@@ -665,7 +665,7 @@ test('AC95 + AC96 ("When the order changes"; the line after an edit): a blocker 
     // Alpha-pick answered (its answer file on the default branch, made up): it leaves; #81 back in its place by age, no line.
     a.commit({ 'decisions/questions/Alpha-pick.md': 'Ruling: A (made up, NOT real)\n' });
     await app.advance(POLL_MS);
-    assert.equal(cardOf(app, ALPHA('Alpha-pick')), null, 'answered: gone');
+    assert.ok(cardOf(app, ALPHA('Alpha-pick')) === null, 'answered: gone');
     assert.equal(placeAt(app, ALPHA('Alpha-second')), '1 of 11 waiting');
     assert.deepEqual(['Alpha|pr|83', 'Alpha|pr|80', 'Alpha|pr|81', 'Alpha|gate|queue/P-002-criteria-1.md', 'Alpha|card|queue/Q-020-stop-1.md', 'Alpha|pr|82'].map((id) => placeAt(app, id)),
       [2, 3, 4, 5, 6, 7].map((k) => `${k} of 11 waiting`), 'by age');

@@ -378,7 +378,7 @@ test('AC75 (draft 8; from stage 8): the desk\'s Home "More detail" fold: at the 
     assert.equal(more.attrs.open == null, true, 'closed at load');
     const home = byClass(app.view, 'v2-home')[0];
     const kids0 = home.children.filter((c) => c.tag);
-    assert.equal(kids0[kids0.length - 1], more, 'at the bottom of Home');
+    assert.ok(kids0[kids0.length - 1] === more, 'at the bottom of Home');
     const kids = more.children.filter((c) => c.tag);
     assert.deepEqual(kids.map((c) => c.tag), ['summary', 'section', 'section', 'p'], 'its summary, the two lines and the V5 line, nothing else');
     assert.equal(kids[0].textContent, 'More detail');

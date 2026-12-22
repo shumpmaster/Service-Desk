@@ -139,7 +139,7 @@ for (const [w, h] of [[360, 740], [414, 896]]) {
       await app.advance(POLL_MS);
       const line = byClass(app.view, 'sb-last')[0];
       assert.equal(line.textContent.replace(/Your merges\?.*$/, ''), `Your last action: ${DESIGN_LAB_WORDS} · 09:50 P-001-design-lab-open`, 'the whole line, word for word, then the time and code');
-      assert.equal(findKeyed(app, 'line:last'), null, 'until the browser has measured it, the line is plain text');
+      assert.ok(findKeyed(app, 'line:last') === null, 'until the browser has measured it, the line is plain text');
       lineLines(app, 'last', 47);
       await app.resize(w);
       const ctl = findKeyed(app, 'line:last');
@@ -160,7 +160,7 @@ for (const [w, h] of [[360, 740], [414, 896]]) {
       assert.equal(code.href, 'https://github.com/shumpmaster/Alpha/blob/main/decisions/questions/P-001-design-lab-open.md');
       await app.tap(byClass(meta, 'sb-last-when')[0]);
       await app.tap(code.el);
-      assert.equal(findKeyed(app, 'linebubble:last'), null, 'a tap on the time or the code does not open the bubble');
+      assert.ok(findKeyed(app, 'linebubble:last') === null, 'a tap on the time or the code does not open the bubble');
       assert.equal(app.loc.hash, '#/p/Alpha');
       for (const how of ['Escape', 'outside', 'Close', 'second tap']) {
         await app.tap(findKeyed(app, 'line:last'));
@@ -171,15 +171,15 @@ for (const [w, h] of [[360, 740], [414, 896]]) {
         assert.equal(ctl.attrs['aria-controls'], bub.attrs.id);
         assert.equal(byClass(bub, 'sb-bubble-t')[0].textContent, DESIGN_LAB_WORDS, 'the whole line, word for word, from "11 Ruling: 1 I see no need…" to its end');
         assert.ok(bub.className.split(' ').includes('held'), `taller than the viewport: held in it (${bub.className})`);
-        assert.equal(bub.children[0], byClass(bub, 'sb-bubble-top')[0], '"Close" at its top');
+        assert.ok(bub.children[0] === byClass(bub, 'sb-bubble-top')[0], '"Close" at its top');
         const close = byClass(bub.children[0], 'sb-close')[0];
         assert.equal(close.attrs['aria-label'], 'Close');
         if (how === 'Escape') await app.key('Escape');
         else if (how === 'outside') await app.tap(app.view);
         else if (how === 'Close') await app.tap(close);
         else await app.tap(findKeyed(app, 'line:last'));
-        assert.equal(findKeyed(app, 'linebubble:last'), null, `closed by ${how}`);
-        assert.equal(document.activeElement, findKeyed(app, 'line:last'), `focus back on the control (${how})`);
+        assert.ok(findKeyed(app, 'linebubble:last') === null, `closed by ${how}`);
+        assert.ok(document.activeElement === findKeyed(app, 'line:last'), `focus back on the control (${how})`);
         assert.equal(ctl.attrs['aria-expanded'], 'false');
       }
       for (const key of ['Enter', ' ']) {
@@ -189,13 +189,13 @@ for (const [w, h] of [[360, 740], [414, 896]]) {
         assert.ok(findKeyed(app, 'linebubble:last'), `${key === ' ' ? 'Space' : key} opens it`);
         ctl.dispatch('keydown', { key });
         await app.flush();
-        assert.equal(findKeyed(app, 'linebubble:last'), null, `${key === ' ' ? 'Space' : key} again closes it`);
+        assert.ok(findKeyed(app, 'linebubble:last') === null, `${key === ' ' ? 'Space' : key} again closes it`);
       }
       // A ruling of three lines or fewer: whole, at its own height, no fade, no control.
       await app.go('#/p/Beta');
       lineLines(app, 'last', 1);
       await app.resize(w);
-      assert.equal(findKeyed(app, 'line:last'), null, 'a short ruling has no control');
+      assert.ok(findKeyed(app, 'line:last') === null, 'a short ruling has no control');
       assert.ok(!findKeyed(app, 'lineclip:last').className.includes('over'), 'and no fade');
       // Draft 4 (N1): the one-line form, "<words> · <time>" then the code, all in the line itself.
       const shortLine = findKeyed(app, 'lineclip:last');
@@ -217,7 +217,7 @@ test('AC55 (2026-10-16): a card answer and a profile approval are never clipped 
     await app.advance(1000);
     await app.advance(POLL_MS);
     assert.match(byClass(app.view, 'sb-last')[0].textContent, /^Your last action: approve approve/);
-    assert.equal(findKeyed(app, 'lineclip:last'), null, 'a profile approval has no line box: never clipped');
+    assert.ok(findKeyed(app, 'lineclip:last') === null, 'a profile approval has no line box: never clipped');
     await app.go('#/p/Alpha');
     lineLines(app, 'last', 4);
     await app.resize(360);
@@ -226,8 +226,8 @@ test('AC55 (2026-10-16): a card answer and a profile approval are never clipped 
     assert.ok(findKeyed(app, 'linebubble:last'));
     lineLines(app, 'last', 3);
     await app.resize(414);
-    assert.equal(findKeyed(app, 'line:last'), null, 'three lines at 414 px: no control');
-    assert.equal(findKeyed(app, 'linebubble:last'), null, 'and its bubble is gone');
+    assert.ok(findKeyed(app, 'line:last') === null, 'three lines at 414 px: no control');
+    assert.ok(findKeyed(app, 'linebubble:last') === null, 'and its bubble is gone');
   } finally {
     app.restore();
   }
@@ -285,19 +285,19 @@ test('AC55 (draft 4, B1): while the whole-line bubble is open, a poll bringing a
     await app.tick();
     // The data now says "not available yet": what lastAction alone would draw.
     assert.equal(lastAction(v3('Alpha'), app.desk.model('Alpha'), app.desk.snapshot('Alpha'), null, new Date(app.now), 'America/Chicago').state, 'pending', 'the fixture: the line would change');
-    assert.equal(findKeyed(app, 'linebubble:last'), bub, 'the same bubble, still open');
+    assert.ok(findKeyed(app, 'linebubble:last') === bub, 'the same bubble, still open');
     assert.equal(bub.scrollTop, 120, 'at the same scroll position');
     assert.equal(byClass(bub, 'sb-bubble-t')[0].textContent, textBefore, 'unchanged');
-    assert.equal(findKeyed(app, 'line:last'), ctl, 'on the same control');
+    assert.ok(findKeyed(app, 'line:last') === ctl, 'on the same control');
     const note = byClass(bub, 'sb-bubble-note')[0];
     assert.ok(note, 'it says so');
     assert.equal(note.textContent, 'This has changed since you opened it. Close this to see the latest.');
     assert.doesNotMatch(app.text(), /not available yet/, 'the line stays as it was while the bubble is open');
     await app.tap(byClass(bub, 'sb-close')[0]);
-    assert.equal(findKeyed(app, 'linebubble:last'), null, 'closed by the owner');
+    assert.ok(findKeyed(app, 'linebubble:last') === null, 'closed by the owner');
     assert.match(byClass(app.view, 'sb-last')[0].textContent, /^Your last action: not available yet/, 'then the line shows its new state');
-    assert.equal(findKeyed(app, 'line:last'), null, 'its control has gone with the old line');
-    assert.equal(document.activeElement, findKeyed(app, 'last-action'), 'so focus goes to the "Your last action" line (draft 5)');
+    assert.ok(findKeyed(app, 'line:last') === null, 'its control has gone with the old line');
+    assert.ok(document.activeElement === findKeyed(app, 'last-action'), 'so focus goes to the "Your last action" line (draft 5)');
     assert.equal(findKeyed(app, 'last-action').attrs.tabindex, '-1', 'which can take it');
     holdHistory = false;
     app.server.call = call;
@@ -341,7 +341,7 @@ test('AC55 (build review 2, N-R2-2): after a hold, closed and opened again, the 
     assert.equal(byClass(again, 'sb-bubble-t')[0].textContent, NEWER.replace(/^Ruling: /, ''), 'opened again: the new line, not the held one');
     assert.equal(byClass(again, 'sb-bubble-note').length, 0, 'and no notice');
     await app.advance(POLL_MS);
-    assert.equal(findKeyed(app, 'linebubble:last'), again, 'a refresh with nothing changed: no notice');
+    assert.ok(findKeyed(app, 'linebubble:last') === again, 'a refresh with nothing changed: no notice');
     assert.equal(byClass(again, 'sb-bubble-note').length, 0);
   } finally {
     app.restore();
@@ -385,7 +385,7 @@ test('AC55 + AC54 (build review 1, N2): a turned phone places an open bubble aga
     assert.ok(bub.className.split(' ').includes('down'), `at 360×740 it fits below (${bub.className})`);
     window.innerHeight = 360; // turned: 740×360, the bubble's 200..400 now runs under the bar
     await app.resize(740);
-    assert.equal(findKeyed(app, 'linebubble:last'), bub, 'still open, the same bubble');
+    assert.ok(findKeyed(app, 'linebubble:last') === bub, 'still open, the same bubble');
     assert.ok(bub.className.split(' ').includes('held'), `placed again for the new screen: held inside it (${bub.className})`);
     window.innerHeight = 740;
     await app.resize(360);

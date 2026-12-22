@@ -247,7 +247,7 @@ test('AC25: a held question is not noted while held and has no control; first sh
     assert.equal(notesIn(app.store).shown[HELD_KEY], undefined, 'not noted while held');
     await openSheet(app, HELD_KEY);
     assert.ok(sheetOf(app), 'its sheet ("More about it ›")');
-    assert.equal(dnmLine(app), null, 'no control on a held question\'s sheet');
+    assert.ok(dnmLine(app) === null, 'no control on a held question\'s sheet');
     await app.go('#/waiting');
     // Its hold ends (its `Asked in session:` line gone): counted, and noted at that read.
     st.repos.Alpha.commit({ [HELD_PATH]: heldText(false) });
@@ -256,7 +256,7 @@ test('AC25: a held question is not noted while held and has no control; first sh
     const at = notesIn(app.store).shown[HELD_KEY];
     assert.ok(Number.isFinite(at) && at > before, 'first shown when its hold ends and it is counted');
     await openSheet(app, HELD_KEY);
-    assert.equal(sheetParts(app).at(-1), dnmLine(app), 'its sheet ends with the control');
+    assert.ok(sheetParts(app).at(-1) === dnmLine(app), 'its sheet ends with the control');
   } finally {
     app.restore();
   }
@@ -279,7 +279,7 @@ test('AC25: "Didn\'t need me" as the last line of every counted kind\'s sheet �
     }
     await openSheet(app, KEYS.portfolio);
     assert.ok(sheetOf(app), 'the portfolio card\'s sheet');
-    assert.equal(dnmLine(app), null, 'no control for a portfolio card');
+    assert.ok(dnmLine(app) === null, 'no control for a portfolio card');
   } finally {
     app.restore();
   }
@@ -332,12 +332,12 @@ test('AC25: a tap marks the item on this device — "Marked as not needing you �
     const tapped = dnmButton(app);
     await app.tap(tapped);
     const line = dnmLine(app);
-    assert.equal(document.activeElement, tapped, 'the focus stays on its button, its words changed in place');
+    assert.ok(document.activeElement === tapped, 'the focus stays on its button, its words changed in place');
     assert.equal(line.textContent, 'Marked as not needing you · Unmark');
     const btns = findAll(line, (e) => e.tag === 'button');
     assert.deepEqual(btns.map((b) => b.textContent), ['Unmark'], '"Unmark" its own button');
     assert.ok(!line.textContent.includes('Undo'));
-    assert.equal(sheetParts(app).at(-1), line, 'still the last line');
+    assert.ok(sheetParts(app).at(-1) === line, 'still the last line');
     assert.ok(Number.isFinite(notesIn(store).marks[KEYS.question]), 'marked, with its time');
     assert.equal(app.server.calls.length, calls, 'no call made: nothing notified, nothing sent');
     assert.equal(store.m.get('desk-board-marks-v1') || null, boardMarks, 'the board\'s own marks untouched');
@@ -497,7 +497,7 @@ test('AC25 + J5: storage that throws — the targets\' sheet says "Not noted on 
     for (const k of COUNTED) {
       await openSheet(b, KEYS[k]);
       assert.ok(sheetOf(b), `${k}: its sheet`);
-      assert.equal(dnmLine(b), null, `${k}: no control`);
+      assert.ok(dnmLine(b) === null, `${k}: no control`);
     }
     await openSheet(b, KEYS.card);
     await b.tap(inActs(b, 'Done ✓'));
@@ -518,7 +518,7 @@ test('AC25 + J5: storage that throws — the targets\' sheet says "Not noted on 
     await c.tick();
     await c.go('#/waiting');
     await openSheet(c, KEYS.pr);
-    assert.equal(dnmLine(c), null, 'no control once the device keeps nothing');
+    assert.ok(dnmLine(c) === null, 'no control once the device keeps nothing');
     assert.ok(sheetOf(c), 'the sheet still opens');
   } finally {
     c.restore();

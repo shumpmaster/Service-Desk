@@ -129,8 +129,8 @@ test('AC92 (b), the Timeline (`text`): the Now line\'s mark is the arrow, 8 × 1
     const all = arrows(app.view);
     assert.equal(all.length, 1, 'one arrow on a Timeline');
     const now = keyed(app, 'nowline');
-    assert.equal(all[0].parent, now, 'on the Now line');
-    assert.equal(now.children[0], all[0], 'first in the line, where its bar was');
+    assert.ok(all[0].parent === now, 'on the Now line');
+    assert.ok(now.children[0] === all[0], 'first in the line, where its bar was');
     assert.match(now.textContent, /^Now · 14 Oct ahead above · done below$/, 'the words beside it say Now');
     checkShape(app, all, 'timeline', 'Timeline');
     for (const theme of ['light', 'dark']) {
@@ -329,7 +329,7 @@ test('AC92 (b), an opened phase: the reading arrow pointing up is gone from ever
       assert.equal(row.attrs['data-ms'], id, `${label}: beside ${id}`);
       assert.ok(has(findAll(row, (e) => e.tag === 'svg')[0], 'st-next'), `${label}: its ring the next to reach`);
       assert.match(byClass(row, 'v2-sms')[0].textContent, /^next to reach/, `${label}: its words say next to reach`);
-      assert.equal(row.children[row.children.length - 1], all[0], `${label}: after the row's icon and words`);
+      assert.ok(row.children[row.children.length - 1] === all[0], `${label}: after the row's icon and words`);
       if (shared) {
         const [key, k, later] = shared;
         const mine = keyed(app, `old:${key}:run${k}`);

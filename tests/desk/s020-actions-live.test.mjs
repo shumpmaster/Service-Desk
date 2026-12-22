@@ -1,0 +1,190 @@
+// J6, AC21, AC13 (S-020) on the real desk: createDesk reads the records, deskWorld makes the page's world, and the sheet is
+// drawn from it (live-desk.mjs), so each button here is one the live desk offers. The records are the locked J4 cases' own,
+// read only, but where a test says MADE UP. This is what the least records in tests/desk/S-018/action.mjs lean on.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { textOf } from '../../src/lib/tl-shell.js';
+import { homeModel, homeNode } from '../../src/lib/tl-home.js';
+import { pageNode } from '../../src/lib/tl-page.js';
+import { NR, SHEET_WORDS } from '../../src/lib/tl-sheets.js';
+import { answerButtons } from '../../src/lib/board.js';
+import { V25_RULING_NOTE } from '../../src/lib/links.js';
+import { place } from '../../src/lib/tl-address.js';
+import { pageOf, deskWorld } from '../../src/public/timeline.js';
+import { actionOf, nodesOf } from './S-018/action.mjs';
+import { liveDesk } from './live-desk.mjs';
+import { PORTFOLIO } from './helpers.mjs';
+
+const REPO = 'shumpmaster/Service-Desk';
+const caseOf = (name) => { const c = JSON.parse(readFileSync(new URL(`../acceptance/S-018/cases/d3-j4/${name}.json`, import.meta.url), 'utf8')); return { now: c.now, files: c.projects[0].files }; };
+const at = (tree, k) => nodesOf(tree, (x) => x.attrs['data-k'] === k);
+const answers = (tree) => at(tree, 'tl-answer').map((x) => ({ label: textOf(x), href: x.attrs.href }));
+const file = (href) => new URL(href).searchParams.get('filename');
+const value = (href) => new URL(href).searchParams.get('value');
+
+const REAL = [
+  ['S018-D3-J4-sd-2026-11-17', 'question', 'question:P-005-s012-pr-return', { question: 'P-005-s012-pr-return' }, ['A', 'B']],
+  ['S018-D3-J4-sd-2026-11-17', 'card', 'P-005-stop-6', { card: 'P-005-stop-6' }, ['re-specify', 'criteria-wrong', 'confirm', 're-scope', 'drop']],
+  ['S018-D3-J4-sd-2026-11-17', 'card', 'P-004-dor-fail-1', { card: 'P-004-dor-fail-1' }, ['resubmit', 'stop']],
+  ['S018-D3-J4-sd-2026-11-12-failure', 'card', 'P-003-failure-15', { card: 'P-003-failure-15' }, ['retry', 're-specify', 'rebuild', 'drop']],
+  ['S018-D3-J4-sd-2026-11-13', 'gate', 'P-005-dor-3', { card: 'P-005-dor-3' }, ['proceed', 'hold', 'recycle', 'kill']],
+];
+for (const [name, kind, id, target, choices] of REAL) {
+  test(`AC21: on the real desk ${id}'s sheet offers each of its choices with the answer filled in, before its project's page is read and after; the adapter names the same page`, async () => {
+    const { now, files } = caseOf(name);
+    const L = liveDesk({ now, files });
+    await L.begin();
+    try {
+      for (const when of ['before the page is read', 'the page read whole']) {
+        if (when !== 'before the page is read') await L.open();
+        assert.equal(L.world().pages[REPO].events === null, when === 'before the page is read', when);
+        const tree = L.sheet(kind, id);
+        assert.deepEqual(nodesOf(tree, (x) => x.attrs['data-choice']).map((x) => x.attrs['data-choice']), choices, when);
+        assert.equal(at(tree, 'tl-step-unread').length, 0);
+        const got = answers(tree);
+        assert.equal(got.length, choices.length, when);
+        choices.forEach((c, i) => {
+          assert.equal(value(got[i].href).split('\n')[0], `${kind === 'question' ? 'Ruling' : 'Decision'}: ${c}`);
+          const button = kind === 'gate' ? c[0].toUpperCase() + c.slice(1) : 'Answer';
+          const said = actionOf({ button, project: REPO, now, target: { ...target, choice: c }, files: {} }).opens;
+          assert.deepEqual([file(said), value(said).split('\n')[0]], [file(got[i].href), value(got[i].href).split('\n')[0]], 'the adapter, from its least record');
+        });
+      }
+      if (kind === 'question') {
+        // the same links Needs you's own buttons carry (board.js answerButtons), and the record opens in the desk's reader
+        const rec = L.desk.snapshot('Service-Desk').records.get(`questions/${target.question}.md`);
+        assert.deepEqual(answers(L.sheet(kind, id)), answerButtons(L.project, { kind: 'question', question: { name: target.question, title: rec.title, parsed: rec } }, 6000).map((b) => ({ label: b.label, href: b.href })));
+        assert.ok(!textOf(L.reader(`questions/${target.question}.md`)).includes(SHEET_WORDS.notRead), 'the reader shows the question');
+      }
+    } finally { L.desk.stop(); }
+  });
+}
+
+test('AC21: on the real desk a question with numbered questions, one the desk can\'t split, and one with no OPTIONS each give today\'s one Answer, its text as today\'s (MADE UP questions)', async () => {
+  const head = '# Ruling needed: a pick\n\nWHY: made up.\n';
+  const files = { 'docs/projects/P-009.md': '# P-009\n', 'questions/P-009-numbered.md': `${head}OPTIONS:\n  1. The first thing?\n  2. The second thing?\nRECOMMENDATION: 1 yes; 2 no\n`,
+    'questions/P-009-mixed.md': `${head}OPTIONS:\n  Some words\n  more words\nRECOMMENDATION: none\n`, 'questions/P-009-none.md': `${head}Say what you want.\n` };
+  const L = liveDesk({ now: '2026-12-21T15:00:00Z', files });
+  await L.begin();
+  try {
+    for (const name of ['P-009-numbered', 'P-009-mixed', 'P-009-none']) {
+      const rec = L.desk.snapshot('Service-Desk').records.get(`questions/${name}.md`);
+      const today = answerButtons(L.project, { kind: 'question', question: { name, title: rec.title, parsed: rec } }, 6000);
+      assert.equal(today.length, 1);
+      assert.deepEqual(answers(L.sheet('question', `question:${name}`)), [{ label: today[0].label, href: today[0].href }], name);
+    }
+  } finally { L.desk.stop(); }
+});
+
+test('AC21, AC19: on the real desk a v2.5 project\'s question gives its rulings to copy, one a choice; with no lettered choice, the one ruling to copy today\'s desk gives (MADE UP questions)', async () => {
+  const files = { 'questions/Q-101-pick.md': '# Ruling needed: a pick\n\nOPTIONS:\n  A. One\n  B. Two\nRECOMMENDATION: A.\n', 'questions/Q-102-words.md': '# Ruling needed: some words\n\nSay what you want.\n' };
+  const L = liveDesk({ now: '2026-12-21T15:00:00Z', files, name: 'Personal-Org-Operating-Model' });
+  await L.begin();
+  try {
+    const copies = (id) => at(L.sheet('question', id), 'tl-copy').map((x) => x.attrs['data-copy']);
+    assert.deepEqual(copies('question:Q-101-pick'), ['Ruling: A\n', 'Ruling: B\n']);
+    assert.deepEqual(copies('question:Q-102-words'), ['Ruling: \n']);
+    assert.ok(textOf(L.sheet('question', 'question:Q-102-words')).includes(V25_RULING_NOTE));
+    assert.equal(answers(L.sheet('question', 'question:Q-102-words')).length, 0);
+  } finally { L.desk.stop(); }
+});
+
+test('AC21: a card or a question whose record the desk does not hold says so, and offers no Answer with nothing to choose from', async () => {
+  const { now, files } = caseOf('S018-D3-J4-sd-2026-11-17');
+  const L = liveDesk({ now, files });
+  await L.begin();
+  try {
+    const w = L.world();
+    Object.assign(w.pages[REPO], { files: {}, held: {} });
+    for (const [kind, id] of [['question', 'question:P-005-s012-pr-return'], ['card', 'P-005-stop-6']]) {
+      const tree = L.sheet(kind, id, REPO, w);
+      assert.ok(textOf(tree).includes(SHEET_WORDS.stepNotRead), id);
+      assert.equal(answers(tree).length, 0, id);
+    }
+  } finally { L.desk.stop(); }
+});
+
+test('AC21, S-020:409: a card and a question waiting in the portfolio get their answer buttons from what the desk read of it (MADE UP portfolio, holding real records)', async () => {
+  const { now, files } = caseOf('S018-D3-J4-sd-2026-11-17');
+  const pf = { 'ideas/README.md': '# Ideas\n', 'queue/Q-026-stop-1.md': files['queue/P-005-stop-6.md'], 'questions/P-009-pick.md': files['questions/P-005-s012-pr-return.md'] };
+  const L = liveDesk({ now, files, portfolio: pf });
+  await L.begin();
+  try {
+    // the live desk reads no history of the portfolio's files, so no step there has a due time and none is listed yet
+    // (S-023 AC1): the commit that added them is handed in here; the records are the desk's own read
+    const h = { oldestSha: 'c'.repeat(40), oldest: '2026-11-16T12:00:00Z', newest: '2026-11-16T12:00:00Z' };
+    const real = L.desk.portfolio;
+    L.desk.portfolio = () => ({ ...real(), history: new Map(Object.keys(pf).map((p) => [p, h])) });
+    const w = deskWorld([], L.desk, L.clock.now());
+    const listed = w.home.waiting.filter((e) => e.project === PORTFOLIO.repo);
+    assert.deepEqual(listed.map((e) => e.id).sort(), ['Q-026-stop-1', 'question:P-009-pick']);
+    const card = answers(L.sheet('card', 'Q-026-stop-1', PORTFOLIO.repo, w));
+    assert.deepEqual(card.map((a) => value(a.href).split('\n')[0]), ['re-specify', 'criteria-wrong', 'confirm', 're-scope', 'drop'].map((x) => `Decision: ${x}`));
+    assert.ok(card.every((a) => a.href.startsWith(`https://github.com/${PORTFOLIO.repo}/new/main?`) && file(a.href) === 'decisions/Q-026/stop-1.md'));
+    const q = answers(L.sheet('question', 'question:P-009-pick', PORTFOLIO.repo, w));
+    assert.deepEqual(q.map((a) => a.label), ['Answer A ↗', 'Answer B ↗']);
+    // each file's text is read once: another read of the portfolio asks for none again
+    const blobs = () => L.calls.filter((c) => c.path === '/api/blobs' && c.body.target === 'portfolio').length;
+    const n = blobs();
+    await L.clock.runUntil(L.clock.now() + 11 * 60_000);
+    assert.equal(blobs(), n);
+  } finally { L.desk.stop(); }
+});
+
+// ---------- the other least records of action.mjs ----------
+test('AC21 (AheadSheets): on the real desk, over a real plan, Ahead draws Record the order and the ask, and both say what the adapter says', async () => {
+  const { now, files } = caseOf('S018-D3-J4-sd-main');
+  const L = liveDesk({ now, files });
+  await L.begin();
+  await L.open();
+  try {
+    const w = L.world();
+    const tree = pageNode(pageOf(place('project', { project: REPO }), w, homeModel(w.home), null));
+    const said = (sheet) => { const x = nodesOf(nodesOf(tree, (y) => y.attrs['data-ahsheet'] === sheet), (y) => y.attrs['data-ahsaid'])[0]; return [x.attrs['data-ahcant'], x.attrs['data-ahkept']].filter(Boolean).join(' '); };
+    assert.equal(actionOf({ button: 'Record the order', project: REPO, now, target: { order: ['M7', 'M8'] } }).says, said('order'));
+    assert.equal(actionOf({ button: 'Ask for something to become a milestone', project: REPO, now, target: { words: 'x' } }).says, said('ask'));
+  } finally { L.desk.stop(); }
+});
+
+test('AC13: on the real desk a session\'s commit offers Open in Claude; a headless run\'s commit has the tag Run, opening that run\'s page, its session still "not recorded" (MADE UP commits)', async () => {
+  const files = { 'docs/projects/P-009.md': '# P-009\n' };
+  const drawn = async (message) => {
+    const L = liveDesk({ now: '2026-12-21T15:00:00Z', files, message });
+    await L.begin();
+    await L.open();
+    const e = L.world().pages[REPO].events.find((x) => x.kind === 'commit' && x.title === 'A step');
+    const tree = L.sheet('event', e.id);
+    L.desk.stop();
+    return { e, tree, link: at(tree, 'tl-session-link')[0] };
+  };
+  const s = await drawn('A step\n\nAgent-Session: session_X/builder-1');
+  assert.equal(nodesOf(s.link, (x) => x.tag === 'a')[0].attrs.href, 'https://claude.ai/code/session_X');
+  const r = await drawn('A step\n\nAgent-Session: gha-43445775558-1');
+  const page = `https://github.com/${REPO}/actions/runs/43445775558`;
+  assert.equal(r.e.session, NR);
+  assert.deepEqual(r.e.links, [page]);
+  assert.match(textOf(r.link), /^Run The session that started it: not recorded\./);
+  assert.deepEqual(nodesOf(r.link, (x) => x.tag === 'a').map((x) => [textOf(x), x.attrs.href]), [['Open the run', page]]);
+  assert.ok(!textOf(r.tree).includes(SHEET_WORDS.openClaude));
+  // the owner's own commit names no session and no run
+  const o = await drawn('A step');
+  assert.deepEqual([o.link, o.e.links], [undefined, []]);
+});
+
+test('AC21, AC16: on the real desk a project whose reads fail draws Try again, for that project', async () => {
+  let down = false;
+  const { now, files } = caseOf('S018-D3-J4-sd-2026-11-17');
+  const L = liveDesk({ now, files, fail: () => down });
+  await L.begin();
+  down = true;
+  try {
+    await L.clock.runUntil(L.clock.now() + 10 * 60_000);
+    const w = L.world();
+    const again = nodesOf(homeNode(homeModel(w.home)), (x) => x.attrs['data-again']);
+    assert.deepEqual(again.map((x) => x.attrs['data-again']), [REPO]);
+    assert.deepEqual(actionOf({ button: textOf(again[0]).trim(), project: REPO, now, target: { project: REPO } }).reads, [REPO]);
+    // the waiting steps stay as last read, their choices with them
+    assert.equal(answers(L.sheet('question', 'question:P-005-s012-pr-return', REPO, w)).length, 2);
+  } finally { L.desk.stop(); }
+});

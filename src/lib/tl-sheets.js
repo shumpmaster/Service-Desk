@@ -25,9 +25,10 @@
 import { addressOf, place, repoName } from './tl-address.js';
 import { clockWords, TZ } from './tl-home.js';
 import { snapshotOk } from './sessionevents.js';
-import { parsePulls, parseWorkflowRuns, parseCardPath, parseCard, parseQuestion } from './records.js';
+import { parsePulls, parseWorkflowRuns, parseCardPath, parseCard, parseQuestion, GOVERNANCE_WORKFLOW } from './records.js';
 import { runState } from './states.js';
-import { answerPlan } from './links.js';
+import { answerPlan, V25_RULING_NOTE } from './links.js';
+import { v25Ruling } from './sheets.js';
 import { answerButtons, answerText } from './board.js';
 import { boxPlan, GATE_STANDARD_WORDS } from './sandbox.js';
 import { projectConfigOf } from './tl-waiting.js';
@@ -87,6 +88,7 @@ export const SHEET_WORDS = {
   recommended: 'Recommended',
   checks: 'Automatic checks',
   checksNotRead: 'Its checks are not read yet.',
+  stepNotRead: 'The desk has not read this step’s record yet, so its choices are not shown here. Open on GitHub shows them.',
   notRead: 'The desk has not read this file, so it is not shown here. It is one tap away on GitHub.',
   noOpening: 'This record opens with no plain paragraph, so its summary is shown first.',
   noLongerKept: 'no longer kept',
@@ -234,12 +236,16 @@ const pullOf = (e) => [e.source, ...list(e.links)].map((x) => /^https:\/\/github
  * The event's session tag and its bubble's session: Claude, with the session, where a record names the session behind
  * it (its commit's `Agent-Session:` trailer or the Chief of Staff's session lines); for a pipeline step run on GitHub,
  * Run, and its session "not recorded" until the batch 1 record for T3 exists, never one matched by time; otherwise PR
- * where a pull request stands behind it. No tag otherwise (the owner's own commit). { tag, session, href }.
+ * where a pull request stands behind it. A record a headless run wrote (its commit's trailer names `gha-<run>`) is such a
+ * step: Run, opening that run's page, which its event names among its links (eventbase.js withRun). No tag otherwise (the
+ * owner's own commit). { tag, session, href }.
  */
 export function sessionLinkOf(e) {
   if (isRun(e)) return { tag: 'Run', session: NR, href: str(e.source) && /^https:/.test(e.source) ? e.source : null };
   const id = e.session && e.session !== NR && str(e.session.id) ? e.session.id : null;
   if (id) return { tag: 'Claude', session: id, href: claudeUrl(id) };
+  const run = e.kind === 'pull request' || e.kind === 'branch' ? null : list(e.links).find((x) => /^https:\/\/github\.com\/[^/]+\/[^/]+\/actions\/runs\/\d+$/.test(String(x)));
+  if (run) return { tag: 'Run', session: NR, href: run };
   const pr = pullOf(e);
   if (pr || e.kind === 'pull request' || e.kind === 'merge') return { tag: 'PR', session: NR, href: pr ? pr[0] : null };
   return { tag: null, session: null, href: null };
@@ -781,6 +787,11 @@ export function answersOf(entry, choices, project = projectConfigOf(entry.projec
       const plan = answerPlan(project, linkCap, target, c.key, '');
       if (plan.offer === 'copy') out.set(c.key, { label: 'Answer', plan, text: plan.copy });
     }
+    // no lettered choice: one ruling to copy, as today's desk gives (public/sandbox.js "Copy the answer")
+    if (!list(choices).length && f.question.parsed) {
+      const text = v25Ruling('');
+      out.set(null, { label: 'Answer', plan: { offer: 'copy', copy: text, words: V25_RULING_NOTE }, text });
+    }
     return out;
   }
   const buttons = answerButtons(project, f, linkCap, '');
@@ -809,8 +820,32 @@ function answerButtonsNode(a) {
 }
 
 /**
+ * J6: the page a hold card's Open on GitHub opens, as today's desk opens it (src/lib/board.js holdLink): the latest
+ * governance run on the head among `runs` (records.js parseWorkflowRuns), else the governance workflow's page.
+ */
+export function holdPageOf(repo, runs, head = null) {
+  const latest = list(runs).filter((r) => r && r.path === GOVERNANCE_WORKFLOW && (!head || !r.headSha || r.headSha === head))
+    .reduce((a, b) => (!a || b.runNumber > a.runNumber ? b : a), null);
+  return latest && latest.url ? latest.url : `https://github.com/${repo}/actions/workflows/${GOVERNANCE_WORKFLOW.split('/').pop()}`;
+}
+/**
+ * The page a waiting step's Open on GitHub opens (AC21, J6): a hold card's governance run (`ctx.holdPage`, pageExtras), a
+ * pull request's own page, a deploy's run; every other step's record (`path`) on main; with none, the project's page.
+ */
+function githubPageOf(entry, path, ctx) {
+  const repo = `https://github.com/${entry.project}`;
+  const id = String(entry.id);
+  if (entry.kind === 'hold') return ctx.holdPage || holdPageOf(entry.project, []);
+  const pr = entry.kind === 'pull request' ? /^pr:(\d+)$/.exec(id) : null;
+  if (pr) return `${repo}/pull/${pr[1]}`;
+  const run = entry.kind === 'deploy' ? /^deploy:(\d+)(?:\/|$)/.exec(id) : null;
+  if (run) return `${repo}/actions/runs/${run[1]}`;
+  return path ? `${repo}/blob/main/${path}` : ctx.url || repo;
+}
+
+/**
  * A waiting step's sheet (its own kind's, and the wait sheet): `entry` J4's, `ctx` { now, tz, closeHref, files, url,
- * project, linkCap }. Returns { node, places, card }. A question's, a card's (stop, readiness, failure) and a gate's
+ * project, linkCap, holdPage }. Returns { node, places, card }. A question's, a card's (stop, readiness, failure) and a gate's
  * choices carry Needs you's answer buttons (AC21; answersOf): each opens GitHub's new-file page with the answer filled
  * in, with Copy where the link can't carry it; the desk writes nothing.
  */
@@ -818,6 +853,9 @@ export function waitSheet(entry, ctx) {
   const card = decodedCard(entry, null, ctx.files || {});
   const p = card.parts;
   const answers = answersOf(entry, p.choices, ctx.project || projectConfigOf(entry.project), ctx.linkCap || config.linkCap, ctx.files || {});
+  // a card or a question whose own record the desk does not hold: said plainly, never one Answer with nothing to choose from
+  const unread = ['question', 'card'].includes(entry.kind) && typeof (ctx.files || {})[card.records[0]] !== 'string';
+  if (unread) answers.delete(null);
   const plans = [...answers.values()].map((a) => a.plan);
   const warning = (plans.find((x) => x.warning) || {}).warning || null;
   const cause = (plans.find((x) => x.copy && x.words) || {}).words || null;
@@ -833,7 +871,7 @@ export function waitSheet(entry, ctx) {
     places[`choice cost ${c.key}`] = c.cost;
   }
   const path = card.records[0] || null;
-  const gh = path ? `https://github.com/${entry.project}/blob/main/${path}` : ctx.url || `https://github.com/${entry.project}`;
+  const gh = githubPageOf(entry, path, ctx);
   const line = (k, v) => n('p', { class: 'ln' }, n('b', {}, `${k}:`), ' ', v);
   const name = entry.name || kindWord({ kind: entry.kind });
   // a choice: its plain words first, the key after in grey (PlainTitle; v56 PWANS): v56's words where it draws them, else
@@ -858,6 +896,7 @@ export function waitSheet(entry, ctx) {
       line('The idea', p.idea), line('Established', p.established), line('Not yet', p.not_yet),
       p.choices.length ? [n('h3', {}, 'Your choices'), warning ? n('p', { class: 'by', role: 'note' }, warning) : null,
         n('ul', { class: 'tl-choices', 'data-k': 'tl-choices' }, p.choices.map(choiceNode))] : null,
+      unread ? n('p', { class: 'by', 'data-k': 'tl-step-unread' }, SHEET_WORDS.stepNotRead) : null,
       answers.has(null) ? [warning && !p.choices.length ? n('p', { class: 'by', role: 'note' }, warning) : null,
         // Needs you's one Answer button, in a box of its own so a failed copy shows its text just above it, as a choice's does
         n('div', { class: 'tl-one', 'data-k': 'tl-one' }, answerButtonsNode(answers.get(null)))] : null,
@@ -940,7 +979,8 @@ export function runRow(r) {
 /**
  * From a project's reads: the workflow's name for a run id (the check pages read for J4), GitHub's head branch for a
  * pull request (J12's kept list), a pull request's checks (the runs already read on its head commit, matched by sha;
- * null where none is read), and the version the page read (the main line's head). Nothing is read for them.
+ * null where none is read), a hold card's page (J6: the latest governance run on the head, already read), and the version
+ * the page read (the main line's head). Nothing is read for them.
  */
 export function pageExtras(repo, snap, pr) {
   const names = new Map();
@@ -950,5 +990,6 @@ export function pageExtras(repo, snap, pr) {
   const shas = new Map(snap && snap.pullPages ? parsePulls(snap.pullPages).pulls.filter((x) => x && str(x.headSha)).map((x) => [x.number, x.headSha]) : []);
   return { runName: (id) => names.get(String(id)) || null, pullHead: (k) => heads.get(k) || null,
     pullChecks: (k) => { const sha = shas.get(k); const on = sha ? runs.filter((r) => r.headSha === sha) : []; return on.length ? on.map(runRow) : null; },
+    holdPage: holdPageOf(repo, runs, snap && str(snap.head)),
     version: pr && typeof pr.head === 'string' ? pr.head : pr && pr.head && typeof pr.head.sha === 'string' ? pr.head.sha : null };
 }

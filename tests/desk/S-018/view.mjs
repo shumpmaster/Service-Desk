@@ -31,13 +31,13 @@
 // drawn here either: of a core place the checks read only its address, surface, screen and project.
 
 import { readTimeline } from '../../../src/lib/eventreader.js';
-import { resolvePlace, isTimelineAddress, isBareOpen, TL_HOME, repoName } from '../../../src/lib/tl-address.js';
+import { resolvePlace, isTimelineAddress, isBareOpen, TL_HOME, repoName, addressOf, place } from '../../../src/lib/tl-address.js';
 import { shellTree, toHtml, textOf, controlsOf } from '../../../src/lib/tl-shell.js';
 import { homeModel, homeNode, needsNode, bannerNodes, badgeOf, phaseOfFiles } from '../../../src/lib/tl-home.js';
 import { drawnWaiting } from './drawn.mjs';
 import { waitingRead } from '../../../src/lib/tl-waiting.js';
 import { pageModel, pageNode, drawnRows, pageWaiting, overlayOf, pagePlaces, pageLabelPhase } from '../../../src/lib/tl-page.js';
-import { wordsNode, runRow } from '../../../src/lib/tl-sheets.js';
+import { wordsNode, runRow, pageExtras } from '../../../src/lib/tl-sheets.js';
 import { PLACE_KEY, memoryStore, readKept, keptAt } from '../../../src/lib/tl-place.js';
 import { LOOK_KEY, readLook, markSeen, bellModel, homeBell, bellSheetNode, bellPlaces } from '../../../src/lib/tl-bell.js';
 import { parseRoute } from '../../../src/public/sandbox.js';
@@ -143,7 +143,9 @@ function pageOf(c, read, home, pl, view, bell = null) {
       const sha = x && x.head && x.head.sha;
       const on = sha ? (Array.isArray(p.runs) ? p.runs : []).filter((r) => r && r.head_sha === sha) : [];
       return on.length ? on.map((r) => runRow({ id: r.id, name: r.name, status: r.status, conclusion: r.conclusion })) : null;
-    } });
+    },
+    // J6: a hold card's page, from the case's runs as the desk's own page works it out (tl-sheets.js pageExtras)
+    holdPage: pageExtras(p.project, { checkPages: [JSON.stringify({ workflow_runs: Array.isArray(p.runs) ? p.runs : [] })], head: p.main }, null).holdPage });
 }
 
 function timelinePlace(address, world, home, c, read, view, bell) {
@@ -185,6 +187,51 @@ function find(node, key) {
   return null;
 }
 
+/** The place an address opens for a case's records, drawn once with no taps (action.mjs, viewsOf): timelinePlace's. */
+export function drawnAt(c, address, made = madeOf(c)) {
+  return timelinePlace(address, made.world, made.home, c, made.read, { open: new Set(), pages: 1 }, made.bell);
+}
+/** What every place of a case is drawn from: its records as read, the desk's names, the bell and home's model. */
+function madeOf(c) {
+  const read = readOf(c);
+  const world = worldOf(c, read);
+  const look = readLook(lookStore(null, world.projects));
+  const bell = bellOf(c, read, world, { ...look, cantKeep: !look.writable });
+  return { read, world, bell, home: homeOf(c, read, bell) };
+}
+const every = (node, ok, out = []) => {
+  if (!node || typeof node === 'string') return out;
+  if (ok(node.attrs || {})) out.push(node);
+  for (const ch of node.children || []) every(ch, ok, out);
+  return out;
+};
+/** A drawn node's own words, those hidden from a screen reader too (textOf leaves them out; a badge is one). */
+const textAll = (x) => (typeof x === 'string' ? x : (x.children || []).map(textAll).join(''));
+const hasClass = (a, k) => String(a.class || '').split(/\s+/).includes(k);
+
+/**
+ * `waiting-list`'s `views` (AC18, AC58), each read off the place as drawn, never off the list: the rows home draws and
+ * the rows Needs you draws, in their order; the count on each project's pill (TopPills, on its page; 0 where the pill
+ * carries none); the count on the Needs you tab's badge; and home's sentence, or its calm line. `core` is not here.
+ */
+export function viewsOf(c) {
+  const made = madeOf(c);
+  const home = drawnAt(c, TL_HOME, made).tree;
+  const needs = drawnAt(c, '#/t/needs', made).tree;
+  const rows = (tree) => every(tree, (a) => hasClass(a, 'tl-prl-row')).map((x) => {
+    const [project, ...id] = String(x.attrs['data-k']).replace(/^tl-wait-/, '').split('|');
+    // J2's state as the row draws it: its wait in the waiting tag's colour (AC20); a row that draws none has none
+    return { project, id: id.join('|'), ...(every(x, (y) => hasClass(y, 'tl-wait') && hasClass(y, 'live')).length ? { state: 'waiting on you' } : {}) };
+  });
+  const count = (tree, k) => { const b = every(tree, (a) => hasClass(a, k))[0]; return b ? Number(textAll(b)) : 0; };
+  const pills = {};
+  for (const p of made.world.projects) {
+    const pill = every(drawnAt(c, addressOf(place('project', { project: p })), made).tree, (a) => hasClass(a, 'tl-pill') && hasClass(a, 'proj'))[0];
+    pills[p] = pill ? count(pill.children.find((x) => x.tag === 'summary'), 'tl-badge') : 0;
+  }
+  const said = find(home, 'tl-sentence') || find(home, 'tl-calm');
+  return { home: rows(home), needs: rows(needs), pills, badge: count(home, 'tl-tbadge'), sentence: said ? textOf(said) : null };
+}
 export function viewOf(caseData) {
   let c = caseData;
   let read = readOf(c);

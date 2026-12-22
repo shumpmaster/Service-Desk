@@ -19,7 +19,7 @@
 //    `no longer kept` event; with no other record naming it, there is no event.
 
 import { runState, commitStatusState, deploymentState, stateWord } from './states.js';
-import { specMilestones } from './eventbase.js';
+import { specMilestones, runOf, withRun } from './eventbase.js';
 
 export const NR = 'not recorded';
 
@@ -64,30 +64,28 @@ function sentences(text) {
 }
 
 // The words of T11's rule (AGENTS.md §4: the paragraph "starts with anything that failed or was skipped, then says what
-// changes for the owner"). A sentence tells of a failure or a skip where it says so before any colon ("One card: when
-// the reads fail …" is an ask, not a failure), or where its main clause says something was not done ("was not written",
-// "did not happen", "never ran", "stopped").
-const FAILED_OR_SKIPPED = /^[^:]*\b(?:fail\w*|skipp\w*)\b/i;
-const NOT_DONE = /\b(?:(?:was|were|did|has|have|had) (?:not|never)|(?:was|were|did|has|have|had)n[’']t|never [a-z]+|stopped)\b/i;
+// changes for the owner"). A sentence tells of a failure or a skip where it says so, or where its main clause says
+// something was not done ("did not happen", "never ran", "refused") and not that it is put right ("… and now runs").
+// Not a failure: one an ask or an answer describes after its colon ("One card: when the reads fail …"), and one that is
+// only a condition ("warns you when a check fails").
+const FAILED_OR_SKIPPED = /\b(?:fail\w*|skipp\w*)\b/i;
+const NOT_DONE = /\b(?:(?:was|were|did|has|have|had) (?:not|never)|(?:was|were|did|has|have|had)n[’']t|never (?:ran|began|came|went|\w*[^\We]ed)|stopped|refused|not ready|is the same fault)\b(?!.*\band now [a-z]+s\b)/i;
 const mainClause = (s) => s.split(/[,;:(]|\b(?:because|since|while|when|whether|that|which|who|if)\b/i)[0];
-const NOTHING_FAILED = /^(?:Nothing|No)\b[^:;,.]*\b(?:fail\w*|skipp\w*)\b/i;
-// What the merge does ("Merging this brings …", "This pull request records …") is never the failure itself, whatever
-// it goes on to mention; "This pull request failed …" is.
-const WHAT_IT_BRINGS = /^(?:Merging (?:this|it)\b|(?:The merge|This(?: pull request| PR| change)?) (?:only |also |now |just )?(?!(?:is|was|has|does|fails|skips|stops)\b)[a-z]+s\b)/i;
+const ownWords = (s) => s.replace(/^([^:]*\b(?:cards?|answers?|questions?|your word)\b[^:]*):.*$/i, '$1').replace(/\b(?:when|whenever|if)\b[^,;:]*\bfails?\b/gi, '');
+// What the merge does ("Merging this brings …", "This pull request records …") is not the failure, whatever it goes on to
+// mention, unless its own verb is one ("Merging this failed …", "This change breaks …").
+const WHAT_IT_BRINGS = /^(?:Merging (?:this|it)|The merge|This(?: pull request| PR| change)?) (?:only |also |now |just )?(?!(?:is|was|has|does|fails|skips|stops|leaves|breaks)\b)[a-z]+s\b(?! (?:fail|skipp|stopped|refused|is|was|has|did)\w*)/i;
 
 /**
  * T11's outcome sentence of a pull request body: the first sentence after anything that failed or was skipped. What
  * failed opens the paragraph, so the first sentence past that opening is the outcome, even where it mentions a failure
- * in passing (#494), and a paragraph that opens with no failure gives its first sentence. After "Nothing failed", only
- * a sentence that names a failure is passed over.
+ * in passing (#494), and a paragraph that opens with no failure gives its first sentence.
  */
 function prOutcome(body) {
   const m = /^## What this means for you[ \t]*\n+([\s\S]*?)(?:\n[ \t]*\n|$(?![\s\S]))/m.exec(body);
   if (!m) return NR;
-  const ss = sentences(m[1]);
-  const clear = NOTHING_FAILED.test(ss[0] || '');
-  const failure = (s) => !WHAT_IT_BRINGS.test(s) && (FAILED_OR_SKIPPED.test(s) || (!clear && NOT_DONE.test(mainClause(s))));
-  return ss.find((s) => !failure(s)) || NR;
+  const failure = (s) => !WHAT_IT_BRINGS.test(s) && (FAILED_OR_SKIPPED.test(ownWords(s)) || NOT_DONE.test(mainClause(s)));
+  return sentences(m[1]).find((s) => !failure(s)) || NR;
 }
 
 /** The time an event shows has a known offset unless written `-00:00` (J1). */
@@ -233,7 +231,7 @@ function readProject(p, options) {
       // AC12: the milestones a commit feeds, from its own `Milestone:` line, else the `milestones:` line of the spec its
       // `Spec:` trailer names (that spec's header, as the read holds it)
       milestones: commitMilestones(i),
-      links: pulls.filter((x) => list(map(p.pull_commits)[x.number]).some((k) => k.sha === c.sha)).map((x) => pullUrl(x.number)),
+      links: withRun(slug, pulls.filter((x) => list(map(p.pull_commits)[x.number]).some((k) => k.sha === c.sha)).map((x) => pullUrl(x.number)), runOf(i.tr['Agent-Session'])),
     }));
   }
 
@@ -260,7 +258,7 @@ function readProject(p, options) {
       occurred_at: first(pr && pr.merged_at, i && i.authorDate), recorded_at: first(i && i.committerDate, pr && pr.merged_at),
       milestones: pr && pr.body ? milestonesOf(pr.body) : i ? commitMilestones(i) : NR,
       session: i ? sessionOf(i.tr['Agent-Session']) : NR,
-      links: pr ? [pullUrl(pr.number)] : [],
+      links: withRun(slug, pr ? [pullUrl(pr.number)] : [], i && runOf(i.tr['Agent-Session'])),
     }));
   }
 

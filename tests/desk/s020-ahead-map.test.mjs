@@ -3,9 +3,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { pageModel, pageNode } from '../../src/lib/tl-page.js';
+import { pageModel, pageNode, mapCardNode } from '../../src/lib/tl-page.js';
 import { aheadNode } from '../../src/lib/tl-ahead.js';
-import { planStations, planLayout, planFrame, shortOf } from '../../src/lib/tl-planmap.js';
+import { planStations, planLayout, planFrame, shortNames } from '../../src/lib/tl-planmap.js';
 import { textOf, toHtml } from '../../src/lib/tl-shell.js';
 import { addressOf, place } from '../../src/lib/tl-address.js';
 import { installDom, FakeElement } from './fake-dom.mjs';
@@ -72,13 +72,30 @@ test('PlanAheadMap: no name sits on another, whether the branch map it stands in
       const half = (s) => s.label.length * 2.9;
       assert.ok(ms.every((s, i) => i === 0 || s.x - half(s) > ms[i - 1].x + half(ms[i - 1])), `the rings' names, main at ${ym}`);
     }
+    for (const g of p.filter((s) => s.t === 'gate')) for (const m of p.filter((s) => s.t === 'ms')) assert.ok(Math.abs(m.x - g.x) > m.label.length * 2.9, `${m.label} is clear of the ${g.name}'s line`);
     const first = p.find((s) => s.t === 'ms');
     assert.ok(first.x - first.label.length * 2.9 > 34 + 12, 'clear of Now\'s word');
     assert.ok(y - 28 >= 13 || p.every((s) => !s.up), 'a name above its ring is clear of the gates\' names');
     assert.ok(w > p[p.length - 1].x);
   }
-  assert.equal(shortOf('The timeline is the desk'), 'The timelin…');
-  assert.equal(shortOf('It works'), 'It works');
+});
+
+test('AC17, PlanAheadMap: a ring\'s short name is the name\'s own words, cut between them, without a leading "The"; two names that differ never read the same', () => {
+  assert.deepEqual(shortNames(['The related work brought into the timeline', 'It works', 'The first method has the owner\'s ruling', 'The timeline is the desk', 'Extraordinarily-long-word first']),
+    ['Related work…', 'It works', 'First method…', 'Timeline…', 'Extraordinarily-long-word…']);
+  assert.deepEqual(shortNames(['The check runs on its rhythm', 'The check runs from the model', 'The check runs']), ['Check runs on…', 'Check runs from…', 'Check runs']);
+  assert.deepEqual(shortNames(['The desk', 'Desk', 'Desk']), ['The desk', 'Desk', 'Desk']);
+  // long names push the rings apart, so none sits on another or on Now's word
+  const names = ['The check runs on its rhythm', 'The first method works', 'The check runs from the model', 'What the reader kept is there', 'The check runs from a phone'];
+  for (const ym of [68, 112]) {
+    const { stations, w } = planLayout([{ t: 'now', keys: [] }, ...names.map((name) => ({ t: 'ms', name, keys: [] }))], ym);
+    const ms = stations.slice(1);
+    for (const up of [true, false]) {
+      let end = up ? 0 : 34 + 10;
+      for (const s of ms.filter((x) => x.up === up)) { const half = s.label.length * 2.9; assert.ok(s.x - half > end, s.label); end = s.x + half; assert.ok(end <= w); }
+    }
+    assert.equal(new Set(ms.map((s) => s.label)).size, names.length);
+  }
 });
 
 test('PlanAheadMap: a project with no plan draws done so far to Now and the design\'s own words, no ring and no gate', () => {
@@ -206,6 +223,51 @@ test('TopPills: the phase pill names the phase of the row at the pointer, after 
   });
 });
 
+// Discovery with a sprint and a merge, so its map is taller than Design's own
+const LANED = [...EVENTS, ev('b0', '1.1.1.1', '2026-12-16T10:00:00Z'), { ...ev('b1', '1.1.1.2', '2026-12-16T11:00:00Z'), kind: 'merge' }];
+const LANED_LEVELS = [...LEVELS, { project: REPO, item: 'sprint', number: '1.1.1' }];
+
+test('TopPills, MilestoneSelect: every phase has its whole map, all of one height, and a cut or a hidden branch keeps the same rows whichever is shown', () => {
+  const lane = { cut: 'all', off: new Set(['1.1.1']) };
+  for (const map of [{}, lane, { cut: 'main' }]) {
+    const m = model({ events: LANED, levels: LANED_LEVELS, view: { open: new Set(), pages: 1, map } });
+    const other = m.mm.at(1);
+    assert.deepEqual([m.mm.base.phase, other.base.phase], ['Design', 'Discovery']);
+    assert.deepEqual([other.base.h, other.base.ym], [m.mm.base.h, m.mm.base.ym], 'the card never changes its height');
+    assert.ok(other.base.lanes.length === 1 && m.mm.base.lanes.length === 0);
+    assert.ok(m.mm.base.stations.every((s) => s.y === m.mm.base.ym) && other.base.lanes[0].y > 30, 'each on its own lines');
+    assert.deepEqual(LANED.filter((e) => other.keep(e)).map((e) => e.id), LANED.filter((e) => m.mm.keep(e)).map((e) => e.id));
+    if (map === lane) assert.deepEqual(LANED.filter((e) => !m.mm.keep(e)).map((e) => e.number), ['1.1.1.1']);
+    if (map.cut === 'main') assert.deepEqual(LANED.filter((e) => m.mm.keep(e)).map((e) => e.number), ['1.1.1.2']);
+    // a phase with no map of its own leaves the project's
+    assert.equal(m.mm.at(4).base, m.mm.base);
+  }
+});
+
+test('TopPills: the map follows the phase at the pointer as the pill does: drawn again only as the phase changes, kept by a redraw, and the project\'s own in Ahead', async () => {
+  await onPage({}, async ({ dom, show, at, q }) => {
+    show(PAGE);
+    const label = () => q('svg.tl-bm').getAttribute('aria-label');
+    const to = async (...tops) => { at.tops = [...FRAME, ...tops]; dom.window.dispatch('scroll'); await settle(); };
+    assert.equal(label(), 'Branch map of the Design phase');
+    await to(['[data-row="1"]', 210, 300], ['[data-row="1.1.1"]', 440, 40]);
+    assert.equal(label(), 'Branch map of the Discovery phase');
+    const x = [...dom.document.querySelectorAll('svg.tl-bm g.st')].find((g) => g.getAttribute('data-n') === '1.1.1').getAttribute('data-x');
+    assert.ok(q('svg.tl-bm .arw').getAttribute('transform').startsWith(`translate(${x} `), 'the arrow at the row\'s own station');
+    const drawn = q('svg.tl-bm');
+    await to(['[data-row="1"]', 200, 300]);
+    await to(['[data-row="1"]', 100, 250], ['[data-row="2"]', 550, 250]); // between two rows
+    assert.equal(q('svg.tl-bm'), drawn, 'the same drawing while the phase is the same');
+    show(PAGE);
+    assert.equal(q('svg.tl-bm') !== null || q('.tl-bm-vp') !== null, true);
+    await settle();
+    assert.equal(label(), 'Branch map of the Discovery phase', 'a redraw keeps it');
+    await to(['.tl-ahead', 100, 900], ['.tl-ahead .dv', 100, 20], ['[data-ahk="ph:Launch"]', 440, 40]);
+    assert.equal(label(), 'Branch map of the Design phase');
+    assert.equal(q('.tl-pill.phase summary .nm').textContent, 'Design');
+  });
+});
+
 test('Motion M4: opening a project from home pushes it in from the right, drawn first; Back reverses it from where it stands; the layer left is no place of its own', async () => {
   await onPage({ hash: '#/t/', reduce: false }, async ({ dom, show, moves, q }) => {
     show('#/t/');
@@ -221,9 +283,6 @@ test('Motion M4: opening a project from home pushes it in from the right, drawn 
     assert.deepEqual([x(head, 0), x(frame, 0), x(left, 0)], [100, 100, 0]);
     assert.deepEqual([x(frame, 21), x(left, 21)], [0, -100]);
     assert.equal(frame.opts.duration, 420);
-    // a minute's redraw starts no second one
-    show(PAGE);
-    assert.equal(moves.length, 3);
     // Back while it runs: the page goes back from where it stands
     head.currentTime = 80;
     show('#/t/');
@@ -235,6 +294,33 @@ test('Motion M4: opening a project from home pushes it in from the right, drawn 
     assert.equal(x(page, 21), 100);
     home.onfinish();
     assert.equal(layer().length, 0, 'and it is gone when it stands');
+  });
+});
+
+test('Motion M4: a redraw while the page slides in goes on from where it stood; a sheet or a reader opened meanwhile ends the slide at once', async () => {
+  await onPage({ hash: '#/t/', reduce: false }, async ({ dom, show, moves, q }) => {
+    const layer = () => dom.document.querySelectorAll('.tl-leaving').length;
+    show('#/t/');
+    show(PAGE);
+    moves[0].currentTime = 120;
+    show(PAGE); // the page drawn anew, its elements replaced
+    assert.equal(moves.length, 6);
+    assert.ok(moves.slice(0, 3).every((a) => a.cancelled));
+    assert.ok(moves.slice(3).every((a) => a.currentTime === 120 && a.opts.duration === 420), 'the same movement, from where it stood');
+    assert.equal(moves[3].el, q('section.tl > .tl-top'), 'on the new elements');
+    assert.equal(layer(), 1);
+    moves[3].onfinish();
+    assert.equal(layer(), 0);
+    for (const over of [{ sheet: { kind: 'about', id: REPO } }, { reader: 'docs/projects/P-001.md' }]) {
+      show('#/t/');
+      show(PAGE);
+      assert.equal(layer(), 1);
+      const n = moves.length;
+      show(addressOf(place('project', { project: REPO, ...over })));
+      assert.equal(layer(), 0, JSON.stringify(over));
+      assert.ok(moves.every((a) => a.cancelled) && moves.length === n, 'nothing still moves under it');
+      show(PAGE);
+    }
   });
 });
 

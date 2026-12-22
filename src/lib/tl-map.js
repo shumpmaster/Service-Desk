@@ -99,6 +99,8 @@ export function mapState(view) {
     panel: v.panel === true,
     // undefined: the milestone the page opened on (the one in progress); null: cleared; a number: the one opened last
     sel: v.sel === null ? null : typeof v.sel === 'string' ? v.sel : undefined,
+    // the phase at the pointer, where it is not the project's own (TopPills: the map follows it; installMap)
+    look: Number.isInteger(v.look) ? v.look : null,
   };
 }
 
@@ -109,6 +111,8 @@ const baseMemo = new WeakMap();
  * `lp` is tl-page.js's list parts ({ tree, rows, events }); `phase` the current phase ({ current, number }) or null;
  * `plan` whether a plan is on record; `from` the earliest time the list draws (a project with no plan maps what it draws);
  * `pullHead(n)` a pull request's branch name where the read holds it; `plans` the plan's milestones (id -> { name, phase, order }).
+ * With a plan, `all` holds every phase's drawing, each as tall as the tallest, so the list stays where it is as the map
+ * follows the phase at the pointer (TopPills; MilestoneSelect's "never zooms"); `dy` is how far down that moved this one.
  */
 export function mapBase({ lp, phase, plan, from = -Infinity, to = Infinity, pullHead = null, plans = new Map() }) {
   const key = lp && lp.tree ? lp.tree : null;
@@ -118,7 +122,7 @@ export function mapBase({ lp, phase, plan, from = -Infinity, to = Infinity, pull
   const sig = `${plan ? 'p' : 'b'}|${pn}|${plan ? '' : `${from}|${to}|${headsOf(lp, pullHead)}`}`;
   const hit = key ? baseMemo.get(key) : null;
   if (hit && hit.sig === sig) return hit.v;
-  const v = plan ? phaseMap(lp, pn, plans) : branchMap(lp, from, to, pullHead);
+  const v = plan ? phaseMaps(lp, pn, plans) : branchMap(lp, from, to, pullHead);
   if (key) baseMemo.set(key, { sig, v });
   return v;
 }
@@ -150,14 +154,34 @@ function levelsOf(tree) {
   return out;
 }
 
-/** The whole current phase (BranchMap): each sprint a lane above main, a merge on main, oldest on the left. */
-function phaseMap(lp, pn, plans) {
+/** Each phase's map, the project's own given back with them all (`all`), main at one height in every one. */
+function phaseMaps(lp, pn, plans) {
+  const levels = levelsOf(lp.tree);
+  const rows = new Map();
+  for (const x of lp.rows) {
+    const p = partsOf(x.row.number);
+    if (!p || x.row.time == null || SESSION_ITEMS.has(x.row.item)) continue;
+    if (!rows.has(p[0])) rows.set(p[0], []);
+    rows.get(p[0]).push(x);
+  }
+  const all = PHASES.map((_, i) => phaseMap(levels, rows.get(i + 1) || [], i + 1, plans));
+  const own = all[pn - 1] || phaseMap(levels, [], pn, plans);
+  const drawn = [own, ...all.filter((b) => b !== own && (b.stations.length || b.rings.length))];
+  const [ym, h] = [Math.max(...drawn.map((b) => b.ym)), Math.max(...drawn.map((b) => b.h))];
+  for (const b of drawn) {
+    b.dy = ym - b.ym;
+    for (const x of [...b.stations, ...b.lanes]) x.y += b.dy;
+    Object.assign(b, { ym, h, own, all: drawn });
+  }
+  return own;
+}
+
+/** A whole phase (BranchMap): each sprint a lane above main, a merge on main, oldest on the left. */
+function phaseMap(levels, rows, pn, plans) {
   // an event whose time is not recorded has no turn in time, so no station: J3 places such a record in the list by its
   // number, not by a time, and the map orders by time alone. At its row FixedCentre's arrow points at no station (it is
-  // hidden, as for a row of another phase), and the window covers only the timed rows in view.
-  const levels = levelsOf(lp.tree);
+  // hidden), and the window covers only the timed rows in view.
   const ph = pn ? levels.get(String(pn)) : null;
-  const rows = pn ? lp.rows.filter((x) => { const p = partsOf(x.row.number); return p && p[0] === pn && x.row.time != null && !SESSION_ITEMS.has(x.row.item); }) : [];
   const evs = rows.map((x) => {
     const p = partsOf(x.row.number);
     const sprint = p.length >= 4 ? p.slice(0, 3).join('.') : null;
@@ -285,9 +309,25 @@ let drawSeq = 0;
 function baseParts(base) {
   let v = drawMemo.get(base);
   if (!v) {
-    v = { onMain: new Set(base.stations.filter((s) => s.main).map((s) => s.e.id)), drawn: new Set(base.stations.map((s) => s.e.id)),
-      waits: base.stations.filter((s) => s.e.waits_on_owner === true), svg: null, panel: null, counts: null, id: (drawSeq += 1) };
+    v = { waits: base.stations.filter((s) => s.e.waits_on_owner === true), svg: null, panel: null, id: (drawSeq += 1) };
     drawMemo.set(base, v);
+  }
+  return v;
+}
+// the events of every phase's map: which are on main, which a map draws, and each one's lane, so that a cut or a hidden
+// branch keeps the same rows of the list whichever phase the map shows
+const wholeMemo = new WeakMap();
+function wholeOf(base) {
+  const all = base.all || [base];
+  const key = base.all || base;
+  let v = wholeMemo.get(key);
+  if (!v) {
+    v = { onMain: new Set(), drawn: new Set(), laneOf: new Map(), counts: null };
+    for (const b of all) {
+      for (const s of b.stations) { v.drawn.add(s.e.id); if (s.main) v.onMain.add(s.e.id); }
+      for (const [k, l] of b.laneOf) v.laneOf.set(k, l);
+    }
+    wholeMemo.set(key, v);
   }
   return v;
 }
@@ -307,12 +347,13 @@ function hashOf(s) {
   return `${h.toString(36)}-${s.length}`;
 }
 
-export function mapModel(base, state, m) {
-  const bp = baseParts(base);
-  const onMain = bp.onMain;
+export function mapModel(base0, state, m) {
+  // the phase at the pointer, where it has a map; else the project's own
+  const base = (state.look && base0.all && base0.all.find((b) => b.phaseNumber === state.look)) || base0;
+  const { onMain, drawn, laneOf } = wholeOf(base0);
   // a station on main's line is main's, a merge or an event no sprint holds (BranchToggle: switching Main off hides
   // every event drawn on it); an event the map does not draw belongs to no lane
-  const laneKey = (e) => (onMain.has(e.id) ? 'main' : base.laneOf.get(e.id) || (bp.drawn.has(e.id) ? 'main' : null));
+  const laneKey = (e) => (onMain.has(e.id) ? 'main' : laneOf.get(e.id) || (drawn.has(e.id) ? 'main' : null));
   const off = state.off;
   const keep = (e) => {
     if (!e) return true;
@@ -329,14 +370,14 @@ export function mapModel(base, state, m) {
   const ms = sel ? base.milestones.find((x) => x.number === sel) : null;
   const chip = selRange && ms ? { number: ms.number, title: ms.title, code: ms.code } : null;
   // the now station: what waits on the owner here, newest (FixedCentre v36); none with nothing waiting (BranchMap v50)
-  const waits = bp.waits;
+  const waits = baseParts(base).waits;
   const now = m.waiting && m.waiting.length && waits.length ? waits[waits.length - 1].e.id : null;
-  return { base, state, keep, filtering, laneKey, onMain: (id) => onMain.has(id), sel, selRange, chip, now, cutName: CUT_NAME.get(state.cut) };
+  return { base, state, at: (look) => mapModel(base0, { ...state, look }, m), keep, filtering, laneKey, onMain: (id) => onMain.has(id), sel, selRange, chip, now, cutName: CUT_NAME.get(state.cut) };
 }
 
 /** Each cut's count of the list's event rows it keeps (MapFilter's panel), with the branch switches as they are. */
 export function cutCounts(mm, rows) {
-  const bp = baseParts(mm.base);
+  const bp = wholeOf(mm.base);
   const sig = JSON.stringify([...mm.state.off].sort());
   if (bp.counts && bp.counts.rows === rows && bp.counts.sig === sig) return bp.counts.v;
   const out = {};
@@ -444,7 +485,7 @@ function branchSvg(mm) {
     }
     for (const s of b.stations) stations.push(stationNode(s, mm));
   }
-  const top = MAP_SIZES.top - 18;
+  const top = MAP_SIZES.top - 18 + (b.dy || 0);
   const sel = mm.selRange ? n('rect', { class: 'sel', x: String(mm.selRange.a - 16), y: String(top), width: String(mm.selRange.b - mm.selRange.a + 32), height: String(ym - top + 14), rx: '10' }) : null;
   const label = b.mode === 'phase' ? `Branch map of the ${b.phase || NR} phase` : 'Branch map of main and its recent branches';
   return n('svg', { class: 'tl-bm', 'data-k': 'tl-branch-map', width: String(Math.max(w, 1)), height: String(h), viewBox: `0 0 ${Math.max(w, 1)} ${h}`, role: 'img', 'aria-label': label },
@@ -662,9 +703,9 @@ function numberAt(el) {
  * drawn as icons, the arrow at the pointer's station, the folded line's number, and the owner's taps. `viewOf(repo)` is
  * the opening's view of a project's page (its `map` holds the choices); `redraw(anchor)` draws the place again, keeping
  * the row `anchor` where it is; `mark()` marks the row at the pointer anew after the page was drawn (a drawing takes the
- * mark off). Returns { sync }.
+ * mark off); `drawMap(repo, look)` draws the card's map again alone, for the phase the pointer came to. Returns { sync }.
  */
-export function installMap({ doc, win, viewOf, redraw, mark = null }) {
+export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = null }) {
   // the page's own document; a document that cannot be searched (a core screen's, or none) has no map to place
   const q = (sel) => (doc && typeof doc.querySelector === 'function' ? doc.querySelector(sel) : null);
   const qa = (sel) => (doc && typeof doc.querySelectorAll === 'function' ? [...doc.querySelectorAll(sel)] : []);
@@ -688,12 +729,24 @@ export function installMap({ doc, win, viewOf, redraw, mark = null }) {
   };
   let drawn = true; // the page was drawn since the map was last placed
   const anchorRow = (el) => (el ? el.getAttribute('data-row') || (el.closest && el.closest('[data-row]') ? el.closest('[data-row]').getAttribute('data-row') : null) : null);
-  /** TopPills: the phase pill names the phase of the row at the pointer; in Ahead, and where a row is in none, the project's own (v54). */
-  const followPill = (at) => {
+  /**
+   * TopPills: the phase pill names the phase of the row at the pointer, and the map shows it (MilestoneSelect: the whole
+   * phase); in Ahead, and where a row is in none, the project's own (v54). Between two rows both stay as they are. The
+   * map is drawn again only as the phase changes, and alone.
+   */
+  const followPhase = (at) => {
     const pill = q('.tl-pill.phase[data-phase]');
     if (!pill) return;
+    const own = pill.getAttribute('data-phase');
+    const repo = shown();
+    const s = repo ? state(repo) : {};
     const p = at && at.hasAttribute('data-row') ? partsOf(at.getAttribute('data-row')) : null;
-    const ph = (p && PHASES[p[0] - 1]) || pill.getAttribute('data-phase');
+    const ph = (at ? p && PHASES[p[0] - 1] : PHASES[s.look - 1]) || own;
+    const look = ph === own ? null : PHASES.indexOf(ph) + 1;
+    if (repo && look !== (s.look || null)) {
+      s.look = look;
+      if (typeof drawMap === 'function') { drawMap(repo, look); fill(); }
+    }
     const nm = pill.querySelector('summary .nm');
     if (!nm || nm.textContent === ph) return;
     nm.textContent = ph;
@@ -743,7 +796,7 @@ export function installMap({ doc, win, viewOf, redraw, mark = null }) {
     const dr = dv ? dv.getBoundingClientRect() : null;
     const turned = Boolean(dr && dr.height > 0 && dr.top <= cy);
     if (root && root.classList && root.classList.contains('tl-ahead-on') !== turned) root.classList[turned ? 'add' : 'remove']('tl-ahead-on');
-    followPill(q('.tl-list .is-centre'));
+    followPhase(q('.tl-list .is-centre'));
     if (!card) return;
     const centre = q('.tl-centre');
     if (centre && centre.style) centre.style.top = `${Math.round(cy)}px`;
@@ -774,6 +827,9 @@ export function installMap({ doc, win, viewOf, redraw, mark = null }) {
       if (vis.has(g)) g.classList.add('vis');
       else if (g.classList.contains('vis')) g.classList.remove('vis');
     }
+    // FixedCentre: the station of the row at the pointer (an event itself; a level's first event)
+    const num = at ? at.getAttribute('data-row') : null;
+    const station = num ? byId.get(num) || [...svg.querySelectorAll('g.st[data-in]')].find((x) => x.getAttribute('data-in').split(' ').includes(num)) || null : null;
     const W = Number(svg.getAttribute('width')) || 0;
     const width = vp.clientWidth || 0;
     const win_ = svg.querySelector('rect.win');
@@ -785,7 +841,8 @@ export function installMap({ doc, win, viewOf, redraw, mark = null }) {
       if (W > width) tx = Math.max(width - W, Math.min(0, width / 2 - (a + b) / 2));
     } else if (win_) {
       win_.setAttribute('opacity', '0');
-      if (W > width) tx = width - W; // nothing of the phase in view: the newest end of the map
+      // no event in view: a folded level's own station, where the pointer is on one, else the newest end of the map
+      if (W > width) tx = station ? Math.max(width - W, Math.min(0, width / 2 - Number(station.getAttribute('data-x')))) : width - W;
     }
     if (inner.style) inner.style.transform = `translateX(${Math.round(tx)}px)`;
     // the pan moves rather than slides in from the start: it eases only once this frame has been placed (BranchMap v33)
@@ -826,12 +883,9 @@ export function installMap({ doc, win, viewOf, redraw, mark = null }) {
       const max = Math.max(120, Math.floor(bottom - pr.top - 8));
       if (panel.style.maxHeight !== `${max}px`) panel.style.maxHeight = `${max}px`;
     }
-    // FixedCentre: the arrow over the station of the row at the pointer (an event itself; a level's first event)
     const arw = svg.querySelector('path.arw');
     if (arw) {
-      const num = at ? at.getAttribute('data-row') : null;
-      let g = num ? byId.get(num) || null : null;
-      if (!g && num) g = [...svg.querySelectorAll('g.st[data-in]')].find((x) => x.getAttribute('data-in').split(' ').includes(num)) || null;
+      const g = station;
       const x = g ? Number(g.getAttribute('data-x')) : NaN;
       const y = g ? Number(g.getAttribute('data-y') || svg.getAttribute('height') - 22) : NaN;
       const seen = Number.isFinite(x) && x + tx >= 0 && x + tx <= width;

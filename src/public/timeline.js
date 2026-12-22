@@ -15,7 +15,7 @@ import { keepAt, keptAt, readKept, rowKeptAt } from './lib/tl-place.js';
 import { homeModel, homeNode, needsNode, bannerNodes, badgeOf, phaseOf, stripEvents } from './lib/tl-home.js';
 import { GATE_CASE_RE } from './lib/j11.js';
 import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting, addedFileOf, reachedMainOf } from './lib/tl-waiting.js';
-import { pageModel, pageNode, pageLabelPhase, hasStep, PAGE_SIZE } from './lib/tl-page.js';
+import { pageModel, pageNode, mapCardNode, pageLabelPhase, hasStep, PAGE_SIZE } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
 import { bodyOfWords, openList, PULLS_MAX } from './lib/pulls.js';
@@ -797,6 +797,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       const top = before ? before.getBoundingClientRect().top : null;
       // view's node is already an element (Design 1): it replaces the place as it is
       old.replaceWith(api.view(location.hash, lastWorld).node);
+      startPush(); // a slide still running goes on in the place just drawn
       markLong();
       const after = find(anchorKey);
       if (after && top != null) window.scrollBy(0, after.getBoundingClientRect().top - top);
@@ -813,6 +814,25 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       // the next drawing of the page shows it; the failure is said, never swallowed
       if (typeof console !== 'undefined') console.error('timeline: redrawing the place', err);
     }
+  };
+  /** The map card's own parts for the phase the pointer came to (TopPills), put in place: the rest of the page stays. */
+  const drawMap = (repo, look) => {
+    const page = shownPlace && shownPlace.page;
+    const card = document.querySelector('[data-k="tl-map"]');
+    const node = page && page.project === repo && card ? mapCardNode(page, look) : null;
+    if (!node) return;
+    const fresh = domOf(node);
+    const inCard = () => { const a = document.activeElement; return Boolean(a && a.closest && a.closest('[data-k="tl-map"]')); };
+    const focused = inCard();
+    for (const sel of ['.tl-bm-vp', '.tl-mfold', '.tl-fpanel', '.tl-mchip']) {
+      const [was, now] = [card.querySelector(sel), fresh.querySelector(sel)];
+      if (was && now) was.replaceWith(now);
+      else if (was) was.parentNode.removeChild(was);
+      else if (now) card.insertBefore(now, card.querySelector('.tl-mhd'));
+    }
+    // a control of the parts drawn anew had the focus: it goes to the filter's button, never to the page's body
+    const btn = focused && !inCard() ? card.querySelector('.tl-fbtn') : null;
+    if (btn) btn.focus({ preventScroll: true });
   };
   const projectShown = () => {
     const el = typeof document !== 'undefined' ? document.querySelector('[data-k="tl-page"]') : null;
@@ -1239,7 +1259,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       }, { passive: true });
       window.addEventListener('resize', markLong, { passive: true });
       // piece 11: the map card's window, pan, arrow and taps (src/lib/tl-map.js), kept in this opening's page view
-      installMap({ doc: document, win: window, viewOf: pageView, redraw: redrawHere, mark: markCentre });
+      installMap({ doc: document, win: window, viewOf: pageView, redraw: redrawHere, mark: markCentre, drawMap });
     }
   } catch {
     // no page: nothing to listen to
@@ -1268,8 +1288,9 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   /** The place about to be drawn over the one shown: where that is a push or its reverse, the one shown is set aside as the layer that leaves. */
   const readyPush = (was, now) => {
     try {
-      if (push && !push.started) return; // the same opening, its address written anew: its layer is already aside
       const bare = now.screen === 'home' || (now.screen === 'project' && !now.sheet && !now.reader); // a sheet is fixed to the screen: it is not moved
+      if (push && !bare) endPush(); // nor opened off the screen by a movement still running
+      if (push && !push.started) return; // the same opening, its address written anew: its layer is already aside
       const back = Boolean(was) && was.screen === 'project' && now.screen === 'home';
       const into = Boolean(was) && ['home', 'needs'].includes(was.screen) && now.screen === 'project';
       const same = was && was.screen === now.screen && was.project === now.project;
@@ -1306,18 +1327,26 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       if (typeof console !== 'undefined') console.error('timeline: the push', err);
     }
   };
+  /** Moves the place just drawn; a redraw while it moves joins the movement where it stands, or ends it under an open sheet. */
   const startPush = () => {
-    if (!push || push.started) return;
+    if (!push) return;
     try {
-      const { back, from, layer } = push;
       const els = [...document.querySelectorAll('section.tl > .tl-top, section.tl > .tl-frame')];
+      const t = push.started ? Number(push.anims[0].currentTime) || 0 : 0;
+      if (push.started) {
+        if (els.some((el) => [...el.querySelectorAll('.tl-sheet')].some((x) => !x.hasAttribute('hidden')))) { endPush(); return; }
+        if (els.length === push.els.length && els.every((el, i) => el === push.els[i])) return; // the same elements, still moving
+        for (const a of push.anims) { a.onfinish = null; a.cancel(); }
+      }
+      const { back, from, layer } = push;
       const at = Array.from({ length: 22 }, (_, i) => (i < 21 ? Math.max(0, spring((PUSH_MS / 1000) * (i / 21))) * from : 0));
       const move = (el, x) => el.animate(at.map((left) => ({ transform: `translateX(${x(left) * 100}%)` })), { duration: PUSH_MS, fill: 'backwards' });
       const p = push;
       p.anims = [...els.map((el) => move(el, (l) => (back ? -l : l))), move(layer.children[0], (l) => (back ? 1 - l : l - 1))];
+      p.els = els;
+      if (p.started) { for (const a of p.anims) a.currentTime = t; } else p.timer = setTimeout(() => { if (push === p) endPush(); }, PUSH_MS + 300); // a page put away mid-movement
       p.started = true;
       p.anims[0].onfinish = () => { if (push === p) endPush(); };
-      p.timer = setTimeout(() => { if (push === p) endPush(); }, PUSH_MS + 300); // a page put away mid-movement
     } catch (err) {
       endPush();
       if (typeof console !== 'undefined') console.error('timeline: the push', err);

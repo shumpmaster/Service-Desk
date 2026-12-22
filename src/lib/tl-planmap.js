@@ -7,7 +7,7 @@
 // Ahead lists, in Ahead's order, a gate as a thin line across, and a phase with no milestones yet as one ring. Each
 // station names the rows of Ahead it stands for (`data-in`, their `data-ahk`): tl-map.js places the window and the arrow
 // by them. Not drawn, since no record holds them: a proposed milestone's dotted ring, and a short name written for the
-// map (the plain name is cut to twelve letters, as v56 cuts a long one, its whole name in the ring's title).
+// map (the plain name is cut between its words, AC17, its whole name in the ring's title and in Ahead's list).
 
 import { AHEAD_WORDS } from './tl-ahead.js';
 import { toHtml } from './tl-shell.js';
@@ -29,8 +29,41 @@ const list = (v) => (Array.isArray(v) ? v : []);
 /** A row of Ahead's key, as its `data-ahk` holds it: one word, so a station can name several. */
 export const ahKey = (kind, id = null) => (id == null ? kind : `${kind}:${String(id).replace(/\s+/g, '-')}`);
 
-/** A milestone's short name on the map: its plain name, cut to twelve letters with "…" (v56 ahMapSVG). */
-export const shortOf = (name) => { const s = String(name); return s.length > 12 ? `${s.slice(0, 11).trimEnd()}…` : s; };
+// a short name holds as many whole words as fit in this many letters; one never ends on a word that only leads to the next
+const SHORT = 15;
+const LEADS = new Set(['a', 'an', 'the', 'is', 'are', 'has', 'have', 'its', 'and', 'or', 'of', 'on', 'in', 'to', 'by', 'for', 'from', 'as', 'at', 'with', 'into']);
+/** A name's words without a leading "The", the first with a capital. */
+const wordsOf = (name) => {
+  const w = String(name).trim().split(/\s+/);
+  if (w.length < 2 || !/^the$/i.test(w[0])) return w;
+  return [w[1][0].toUpperCase() + w[1].slice(1), ...w.slice(2)];
+};
+const firstWords = (w, k) => (k >= w.length ? w.join(' ') : `${w.slice(0, k).join(' ').replace(/[,;:.]+$/, '')}…`);
+/**
+ * The rings' short names (AC17: nothing cut mid-word): each plain name without its leading "The", cut between words with
+ * "…". Names that would read the same take a further word each until they differ; only the names' own words are used.
+ */
+export function shortNames(names) {
+  const all = names.map((name) => {
+    const w = wordsOf(name);
+    let k = w.length;
+    if (w.join(' ').length > SHORT) {
+      k = 1;
+      while (k < w.length && w.slice(0, k + 1).join(' ').length <= SHORT) k += 1;
+      while (k > 1 && LEADS.has(w[k - 1].toLowerCase())) k -= 1;
+    }
+    return { name: String(name).trim(), w, k };
+  });
+  const text = (o) => firstWords(o.w, o.k);
+  const read = (o) => o.w.slice(0, o.k).join(' ').toLowerCase();
+  for (let more = true; more;) {
+    more = false;
+    for (const o of all) o.same = all.some((x) => x.name !== o.name && read(x) === read(o));
+    for (const o of all) if (o.same && o.k < o.w.length) { o.k += 1; more = true; }
+  }
+  // names that differ only in their leading "The" keep it
+  return all.map((o) => (o.same && o.k >= o.w.length ? o.name : text(o)));
+}
 
 /** The stations, left to right, in Ahead's own order: { t: 'now' | 'gate' | 'ms', keys, ... } (v56 ahStations). */
 export function planStations(a) {
@@ -58,6 +91,8 @@ export function planLayout(stations, ym) {
   let was = null;
   let up = true;
   let capEnd = -Infinity;
+  const names = shortNames(stations.filter((s) => s.t === 'ms').map((s) => s.name));
+  const ends = { true: 0, false: PLAN_SIZES.now + 10 }; // where the last name above, and below, its ring ends; Now's word stands below
   const placed = stations.map((s) => {
     const o = { ...s };
     if (was) x += short ? 78 : s.t === 'gate' || was.t === 'gate' ? PLAN_SIZES.gate : was.t === 'now' ? PLAN_SIZES.first : PLAN_SIZES.step;
@@ -67,18 +102,26 @@ export function planLayout(stations, ym) {
       // its name level at the top, clear of the gate's before it
       o.cap = s.mine ? `${s.name} · ${PLAN_WORDS.yours}` : s.name;
       const half = (o.cap.length * 5.8) / 2;
-      x = Math.max(x, capEnd + 10 + half, half + 4);
+      x = Math.max(x, capEnd + 10 + half, half + 4, ends.true + 5, ends.false + 5); // and its line clear of the rings' names
+      ends.true = ends.false = Math.round(x) - 2;
       capEnd = x + half;
     }
+    if (s.t === 'ms') {
+      up = short ? false : !up;
+      const label = names.shift();
+      const half = (label.length * 5.8) / 2;
+      x = Math.max(x, ends[up] + 8 + half); // a name keeps clear of the one before it on its side
+      ends[up] = Math.ceil(x) + half;
+      Object.assign(o, { up, label });
+    }
     o.x = Math.round(x);
-    if (s.t === 'ms') { up = short ? false : !up; Object.assign(o, { up, label: shortOf(s.name) }); }
     // where the fixed centre's arrow stands, clear of the station's own word above it
     o.ay = s.t === 'now' ? ym - 30 : s.t === 'gate' ? y - 13 : y - 23;
     was = s;
     return o;
   });
   const last = placed[placed.length - 1];
-  return { stations: placed, y, w: Math.max(last.x + PLAN_SIZES.end, Math.ceil(capEnd) + 4) };
+  return { stations: placed, y, w: Math.max(last.x + PLAN_SIZES.end, Math.ceil(Math.max(capEnd, ends.true, ends.false)) + 4) };
 }
 
 function stationNode(o, y, ym) {

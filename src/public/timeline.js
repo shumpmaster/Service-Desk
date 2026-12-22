@@ -13,6 +13,7 @@ import { resolvePlace, isTimelineAddress } from './lib/tl-address.js';
 import { shellTree } from './lib/tl-shell.js';
 import { keepAt, keptAt, readKept } from './lib/tl-place.js';
 import { homeModel, homeNode, needsNode, bannerNodes, badgeOf, phaseOf } from './lib/tl-home.js';
+import { GATE_CASE_RE } from './lib/j11.js';
 import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting } from './lib/tl-waiting.js';
 import { pageModel, pageNode, pageLabelPhase, PAGE_SIZE } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
@@ -202,7 +203,7 @@ export function withOldestMain(history, pr) {
 // whose list was kept as built (AC4) and is drawn unchanged until the new read is whole, then replaced whole (AC6).
 export const pageBuilds = { n: 0 };
 // The kept list's form: a kept list of another form is built again from the kept reads.
-export const BUILT_FORM = 1;
+export const BUILT_FORM = 2; // 2: a headless run's page among an event's links (AC13)
 const pageReadCache = new WeakMap();
 
 // S-025 AC5: in a browser the list is built off the main thread, in a worker (tl-build.js), so no build is one long task;
@@ -307,6 +308,19 @@ function pageFiles(desk, repo, pr, plans) {
   return files;
 }
 
+/**
+ * The texts of the cards, questions and gate cases as the desk itself read them for its waiting list, by path (model.js
+ * and portfolio.js keep each record's text): what a waiting step's sheet takes its choices (AC21) and plain words (AC57)
+ * from, whether or not the page's own read holds the file; a gate case on main (`paths`) not read yet is null. No read
+ * of its own.
+ */
+function heldTexts(records, paths = []) {
+  const out = {};
+  for (const path of paths) if (GATE_CASE_RE.test(path)) out[path] = null;
+  for (const [path, r] of records instanceof Map ? records : []) if ((/^(?:queue|questions)\//.test(path) || GATE_CASE_RE.test(path)) && r && typeof r.text === 'string') out[path] = r.text;
+  return out;
+}
+
 // a plain node, as the lib's modules build them (tl-shell.js), for what this file draws itself
 const n_ = (tag, attrs, ...children) => ({ tag, attrs: attrs || {}, children: children.flat(Infinity).filter((c) => c != null && c !== false && c !== '') });
 
@@ -360,7 +374,7 @@ export function deskWorld(built, desk, nowMs) {
     const unread = { plan: true, records: true, branches: true };
     pages[repo] = { events: null, levels: [], files: {}, sessions: null, unread, listAt: pr ? isoOf(pr.at) : null, lists: true,
       runsActive: pr && Array.isArray(pr.active) ? pr.active : null, runsFailed: Boolean(pr && pr.activeFailed), more: false,
-      ...pageExtras(repo, snap, pr) };
+      held: heldTexts(records, paths), heldAt: snap.head || null, ...pageExtras(repo, snap, pr) };
     // S-025 AC3: a commit-list page, branches page or compare that keeps failing shows AC16's can't-read state, once the
     // device holds a read of the project (AC9)
     if (pr && Number.isFinite(pr.failing) && (st.lastSuccessAt != null || keptAt != null)) pages[repo].failing = isoOf(pr.failing);
@@ -420,6 +434,7 @@ export function deskWorld(built, desk, nowMs) {
         waiting.push(...dated);
       }
     }
+    Object.assign(pages[pf.repo], { held: heldTexts(pf.records), heldAt: pf.head || null });
   }
   // AC11: the owner asked for earlier events than the main line read holds: the desk reads its next page (by repo)
   const names = new Map((built || []).map((b) => [b.project.repo, b.project.name]));
@@ -447,7 +462,8 @@ export function pageOf(pl, world, home, view, opener = null) {
     listAt: pg.listAt || null,
     // a page that keeps no list (the portfolio): what home's read holds of it, its last move (M7 audit B2)
     lists: pg.lists !== false, lastMoved: pg.lists === false && hp.newest != null ? hp.newest : null,
-    reader: pl.reader, runName: pg.runName, pullHead: pg.pullHead, pullChecks: pg.pullChecks, version: pg.version,
+    held: pg.held, heldAt: pg.heldAt,
+    reader: pl.reader, runName: pg.runName, pullHead: pg.pullHead, pullChecks: pg.pullChecks, holdPage: pg.holdPage, version: pg.version,
     opener: opener && opener.from ? { href: opener.from, label: opener.label } : null,
     unfinished: hp.state === 'checking', cantShow: hp.state === 'error', keptAt: hp.keptAt || (pg.failing ? pg.listAt : undefined),
     waiting: home.rows.filter((e) => e.project === pl.project), status: home.status,

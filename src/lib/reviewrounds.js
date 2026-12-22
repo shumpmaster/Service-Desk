@@ -181,7 +181,7 @@ function readProject(p, sofar) {
     return add({
       kind: 'review', sourceId: roundId(path, r) + (o.idSuffix || ''), source: roundSource(path, r), title: o.title,
       state: st, word: wordOf(r.verdict), who: o.who, writer: w.writer, recorded_at: w.recorded_at,
-      piece: o.piece, session: w.session, rolls_into: o.rolls_into === undefined ? null : o.rolls_into, links: o.links || [],
+      piece: o.piece, session: w.session, run: w.run, rolls_into: o.rolls_into === undefined ? null : o.rolls_into, links: o.links || [],
     });
   };
 
@@ -310,7 +310,7 @@ function readProject(p, sofar) {
           const st = stateOfVerdict(r.verdict);
           add({
             kind: 'review', sourceId: `${path}#join-up`, source: fileSource(p, path, ju + 1), title: 'The pieces fit together',
-            state: st, word: wordOf(r.verdict), who: rosterRole(repo, 'reviewer'), writer: w.writer, recorded_at: w.recorded_at, piece: pieceOf(s), session: w.session,
+            state: st, word: wordOf(r.verdict), who: rosterRole(repo, 'reviewer'), writer: w.writer, recorded_at: w.recorded_at, piece: pieceOf(s), session: w.session, run: w.run,
           });
         }
         continue;
@@ -428,7 +428,7 @@ function otherDirRounds(p, path, name, text, add, byWriter, pieceOf) {
     add({
       kind: 'review', sourceId: path + suffix, source: fileSource(p, path, suffix ? line : null), title,
       state: st, word: stateWord(st), who: NR, writer: w.writer, recorded_at: w.recorded_at,
-      piece: ids.length ? pieceOf(ids[0]) : NR, session: w.session,
+      piece: ids.length ? pieceOf(ids[0]) : NR, session: w.session, run: w.run,
     });
   };
   if (!top) {

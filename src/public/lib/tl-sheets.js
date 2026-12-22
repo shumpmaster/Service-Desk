@@ -25,13 +25,17 @@
 import { addressOf, place, repoName } from './tl-address.js';
 import { clockWords, TZ } from './tl-home.js';
 import { snapshotOk } from './sessionevents.js';
-import { parsePulls, parseWorkflowRuns, parseCardPath, parseCard, parseQuestion } from './records.js';
+import { parsePulls, parseWorkflowRuns, parseCardPath, parseCard, parseQuestion, GOVERNANCE_WORKFLOW } from './records.js';
 import { runState } from './states.js';
-import { answerPlan } from './links.js';
+import { answerPlan, V25_RULING_NOTE } from './links.js';
+import { v25Ruling } from './sheets.js';
 import { answerButtons, answerText } from './board.js';
 import { boxPlan, GATE_STANDARD_WORDS } from './sandbox.js';
 import { projectConfigOf } from './tl-waiting.js';
+import { gateCaseOf } from './j11.js';
 import config from './config.js';
+
+export { gateCaseOf };
 
 export const NR = 'not recorded';
 const n = (tag, attrs, ...children) => ({ tag, attrs: attrs || {}, children: children.flat(Infinity).filter((c) => c != null && c !== false && c !== '') });
@@ -87,6 +91,9 @@ export const SHEET_WORDS = {
   recommended: 'Recommended',
   checks: 'Automatic checks',
   checksNotRead: 'Its checks are not read yet.',
+  stepNotRead: 'The desk has not read this step’s record yet, so its choices are not shown here. Open on GitHub shows them.',
+  gateNotRead: 'The desk has not read this gate’s whole record yet, so what it says is not shown here. Open on GitHub shows it.',
+  askInRecord: ['This question lists no lettered choices. What it asks is ', 'in its record', ', one tap away.'],
   notRead: 'The desk has not read this file, so it is not shown here. It is one tap away on GitHub.',
   noOpening: 'This record opens with no plain paragraph, so its summary is shown first.',
   noLongerKept: 'no longer kept',
@@ -234,12 +241,16 @@ const pullOf = (e) => [e.source, ...list(e.links)].map((x) => /^https:\/\/github
  * The event's session tag and its bubble's session: Claude, with the session, where a record names the session behind
  * it (its commit's `Agent-Session:` trailer or the Chief of Staff's session lines); for a pipeline step run on GitHub,
  * Run, and its session "not recorded" until the batch 1 record for T3 exists, never one matched by time; otherwise PR
- * where a pull request stands behind it. No tag otherwise (the owner's own commit). { tag, session, href }.
+ * where a pull request stands behind it. A record a headless run wrote (its commit's trailer names `gha-<run>`) is such a
+ * step: Run, opening that run's page, which its event names among its links (eventbase.js withRun). No tag otherwise (the
+ * owner's own commit). { tag, session, href }.
  */
 export function sessionLinkOf(e) {
   if (isRun(e)) return { tag: 'Run', session: NR, href: str(e.source) && /^https:/.test(e.source) ? e.source : null };
   const id = e.session && e.session !== NR && str(e.session.id) ? e.session.id : null;
   if (id) return { tag: 'Claude', session: id, href: claudeUrl(id) };
+  const run = e.kind === 'pull request' || e.kind === 'branch' ? null : list(e.links).find((x) => /^https:\/\/github\.com\/[^/]+\/[^/]+\/actions\/runs\/\d+$/.test(String(x)));
+  if (run) return { tag: 'Run', session: NR, href: run };
   const pr = pullOf(e);
   if (pr || e.kind === 'pull request' || e.kind === 'merge') return { tag: 'PR', session: NR, href: pr ? pr[0] : null };
   return { tag: null, session: null, href: null };
@@ -584,12 +595,6 @@ function handoverReaderParts(path, text, s, item) {
 }
 
 // ---------- a waiting step's card (DecodedCard; AC57) ----------
-/** The gate case a gate's card names ("the case: `docs/gates/<item>/<phase>-gate-<n>-case.md`"), or null. */
-export function gateCaseOf(text) {
-  const m = /the case:\s*`(docs\/gates\/[^`]+-case\.md)`/.exec(String(text || ''));
-  return m ? m[1] : null;
-}
-
 /**
  * The record a J4 entry waits on (its card file, question, status file, or for a handover its session's lines), or null.
  * `files` (the record files read) finds a handover's session lines wherever its role keeps them.
@@ -642,6 +647,9 @@ export const CHOICE_WORDS = {
   confirm: ['Run one more check', null],
   're-scope': ['Close this work as it stands, to be redefined', 'On a stop card: closes the work in the pipeline. In these records the aim then carried on another way (the desk, the card fix); the rules don’t define it further.'],
   drop: ['Close this work', 'The work ends.'],
+  // a failure card's two of its own, which v56 does not draw: the plain words are this desk's, the line after them the record's own
+  retry: ['Try again from where the work stopped', null],
+  rebuild: ['Send it back to be built again', null],
   resubmit: ['Send the brief back to be fixed', 'It is fixed and goes to its readiness check again.'],
   stop: ['Stop this project', 'Ends a project on a readiness card.'],
 };
@@ -652,8 +660,11 @@ const partsEnd = /\s+(?:Brings|Asks of you|Costs):|\s*Can[’']t be undone/;
 /**
  * Each choice the record offers: { key, label, words, own, brings, asks, cost, cant_be_undone, recommended, picked }
  * (a card's `## 4. Options` up to "Also accepted, as before", a question's OPTIONS:). `label` is the plain words shown
- * first: v56's for the key where it draws them, else the record's own label; a question's is its whole choice as the
- * record gives it. `words` the plain line after it, `own` the record's own words for the choice.
+ * first: v56's for the key where it draws them, else the record's own label. A question's ends before the parts its
+ * record marks (Brings, Asks of you, Costs), each a line of its own, at its first " — ", what lies between in `words`; the
+ * recommended one drops "(Recommended)", which its tag says; with no such parts it is the whole choice as the record gives
+ * it. `words` the plain line after it, `own` the record's own words for the choice, `undone` what the record adds to
+ * "Can't be undone".
  */
 export function choicesOf(text, kind = null) {
   const t = String(text || '').replace(/\r\n?/g, '\n');
@@ -680,14 +691,23 @@ export function choicesOf(text, kind = null) {
   }
   const q = t.indexOf('OPTIONS:');
   if (q >= 0) {
+    const rec = /^RECOMMENDATION:\s*([A-Z])\b/m.exec(t);
     for (const m of t.slice(q).matchAll(/^\s+([A-Z])\. (.+)$/gm)) {
       // the whole choice as the record gives it, " — " and what follows included (AC55, T13)
       const whole = m[2].trim();
-      const rest = whole.split(/\s+—\s+/).slice(1).join(' — ');
-      out.push({ key: m[1], label: whole, words: null, own: whole, designed: false, ...parts(rest), cant_be_undone: /Can[’']t be undone/.test(rest), recommended: false, picked: false });
+      const recommended = Boolean(rec) && rec[1] === m[1];
+      let label = whole;
+      let words = null;
+      if (/\s(?:Brings|Asks of you|Costs):/.test(whole)) {
+        const head = whole.split(partsEnd)[0].replace(/\s+—$/, '');
+        const [first, ...more] = (recommended ? head.replace(/\s*\(Recommended\)/i, '') : head).split(/\s+—\s+/);
+        label = first;
+        words = more.join(' — ') || null;
+      }
+      const undone = /Can[’']t be undone(?!\.?(?:\s|$)(?:\s*(?:Brings|Asks of you|Costs):|\s*$))(?:(?!\s(?:Brings|Asks of you|Costs):)[^])*/.exec(whole);
+      const cut = label !== whole;
+      out.push({ key: m[1], label, words, own: whole, designed: false, ...parts(whole), cant_be_undone: /Can[’']t be undone/.test(whole), undone: cut && undone && /undone\W*\w/.test(undone[0]) ? undone[0].trim() : null, recommended, picked: false });
     }
-    const rec = /^RECOMMENDATION:\s*([A-Z])\b/m.exec(t);
-    if (rec) for (const c of out) c.recommended = c.key === rec[1];
   }
   return out;
 }
@@ -715,7 +735,11 @@ export function decodedCard(entry, text, files = null) {
   const sure = pw && rec ? rec[1].trim() : NR;
   const would = pw && rec && rec[2] ? rec[2].trim() : NR;
   // the choices' parts are the batch 1 record's: with no `## In plain words` block they read "not recorded" (T13, T23)
-  if (!pw) for (const c of choices) Object.assign(c, { brings: NR, asks: NR, cost: NR });
+  if (!pw) for (const c of choices) {
+    Object.assign(c, { brings: NR, asks: NR, cost: NR });
+    // and a question's choice is then its whole text, so nothing the record says is lost
+    if (entry.kind === 'question') Object.assign(c, { label: c.own, words: null, undone: null });
+  }
   return {
     parts: { idea: v('The idea'), established: v('Established'), not_yet: v('Left open'), sure, would_change: would, next: v('Next'), heading: v('Heading'),
       outlook, marks, choices, kind_line: three ? KIND_LINES[entry.kind] : null },
@@ -781,6 +805,11 @@ export function answersOf(entry, choices, project = projectConfigOf(entry.projec
       const plan = answerPlan(project, linkCap, target, c.key, '');
       if (plan.offer === 'copy') out.set(c.key, { label: 'Answer', plan, text: plan.copy });
     }
+    // no lettered choice: one ruling to copy, as today's desk gives (public/sandbox.js "Copy the answer")
+    if (!list(choices).length && f.question.parsed) {
+      const text = v25Ruling('');
+      out.set(null, { label: 'Answer', plan: { offer: 'copy', copy: text, words: V25_RULING_NOTE }, text });
+    }
     return out;
   }
   const buttons = answerButtons(project, f, linkCap, '');
@@ -809,8 +838,32 @@ function answerButtonsNode(a) {
 }
 
 /**
+ * J6: the page a hold card's Open on GitHub opens, as today's desk opens it (src/lib/board.js holdLink): the latest
+ * governance run on the head among `runs` (records.js parseWorkflowRuns), else the governance workflow's page.
+ */
+export function holdPageOf(repo, runs, head = null) {
+  const latest = list(runs).filter((r) => r && r.path === GOVERNANCE_WORKFLOW && (!head || !r.headSha || r.headSha === head))
+    .reduce((a, b) => (!a || b.runNumber > a.runNumber ? b : a), null);
+  return latest && latest.url ? latest.url : `https://github.com/${repo}/actions/workflows/${GOVERNANCE_WORKFLOW.split('/').pop()}`;
+}
+/**
+ * The page a waiting step's Open on GitHub opens (AC21, J6): a hold card's governance run (`ctx.holdPage`, pageExtras), a
+ * pull request's own page, a deploy's run; every other step's record (`path`) on main; with none, the project's page.
+ */
+function githubPageOf(entry, path, ctx) {
+  const repo = `https://github.com/${entry.project}`;
+  const id = String(entry.id);
+  if (entry.kind === 'hold') return ctx.holdPage || holdPageOf(entry.project, []);
+  const pr = entry.kind === 'pull request' ? /^pr:(\d+)$/.exec(id) : null;
+  if (pr) return `${repo}/pull/${pr[1]}`;
+  const run = entry.kind === 'deploy' ? /^deploy:(\d+)(?:\/|$)/.exec(id) : null;
+  if (run) return `${repo}/actions/runs/${run[1]}`;
+  return path ? `${repo}/blob/main/${path}` : ctx.url || repo;
+}
+
+/**
  * A waiting step's sheet (its own kind's, and the wait sheet): `entry` J4's, `ctx` { now, tz, closeHref, files, url,
- * project, linkCap }. Returns { node, places, card }. A question's, a card's (stop, readiness, failure) and a gate's
+ * project, linkCap, holdPage }. Returns { node, places, card }. A question's, a card's (stop, readiness, failure) and a gate's
  * choices carry Needs you's answer buttons (AC21; answersOf): each opens GitHub's new-file page with the answer filled
  * in, with Copy where the link can't carry it; the desk writes nothing.
  */
@@ -818,6 +871,10 @@ export function waitSheet(entry, ctx) {
   const card = decodedCard(entry, null, ctx.files || {});
   const p = card.parts;
   const answers = answersOf(entry, p.choices, ctx.project || projectConfigOf(entry.project), ctx.linkCap || config.linkCap, ctx.files || {});
+  // a card or a question whose own record the desk does not hold: said plainly, never one Answer with nothing to choose from
+  // (a gate's parts are its case's too: null in `files` where main holds it and the desk has not read it yet)
+  const unread = ['question', 'card', 'gate'].includes(entry.kind) && (typeof (ctx.files || {})[card.records[0]] !== 'string' || (ctx.files || {})[card.records[1]] === null);
+  if (unread) answers.delete(null);
   const plans = [...answers.values()].map((a) => a.plan);
   const warning = (plans.find((x) => x.warning) || {}).warning || null;
   const cause = (plans.find((x) => x.copy && x.words) || {}).words || null;
@@ -826,14 +883,16 @@ export function waitSheet(entry, ctx) {
     sure: p.sure, 'would change it': p.would_change, 'your answer brings': NR };
   if (entry.name === 'Failure card') places['wording failed'] = NR;
   if (entry.kind === 'gate') places['gate gauge'] = 'empty ring';
+  // "not recorded" means no record holds it (AC55): of a record not read yet, those lines are left out
+  if (unread) for (const k of ['idea', 'established', 'left open', 'next', 'heading', 'outlook', 'marks', 'step cost', 'sure', 'would change it']) places[k] = null;
   for (const c of p.choices) {
-    places[`choice ${c.key}`] = c.label || c.own || c.key;
+    places[`choice ${c.key}`] = c.label ? [c.label, entry.kind === 'question' ? c.words : null].filter(Boolean).join(' — ') : c.own || c.key;
     places[`choice brings ${c.key}`] = c.brings;
     places[`choice asks ${c.key}`] = c.asks;
     places[`choice cost ${c.key}`] = c.cost;
   }
   const path = card.records[0] || null;
-  const gh = path ? `https://github.com/${entry.project}/blob/main/${path}` : ctx.url || `https://github.com/${entry.project}`;
+  const gh = githubPageOf(entry, path, ctx);
   const line = (k, v) => n('p', { class: 'ln' }, n('b', {}, `${k}:`), ' ', v);
   const name = entry.name || kindWord({ kind: entry.kind });
   // a choice: its plain words first, the key after in grey (PlainTitle; v56 PWANS): v56's words where it draws them, else
@@ -844,7 +903,8 @@ export function waitSheet(entry, ctx) {
       c.cant_be_undone ? n('span', { class: 'tl-irr' }, SHEET_WORDS.cantUndo) : null),
     c.words && c.words !== c.label ? n('p', { class: 'cw' }, c.words) : null,
     c.designed ? n('p', { class: 'ck' }, code(c.key)) : null,
-    line('Brings', c.brings), line('Asks of you', c.asks),
+    unread ? null : [line('Brings', c.brings), line('Asks of you', c.asks), c.cost !== NR ? line('Costs', c.cost) : null],
+    c.undone ? n('p', { class: 'ln' }, c.undone) : null,
     answerButtonsNode(answers.get(c.key)));
   const rows = card.records.map((f) => ({ title: fileWords(f), file: f, opens: readerAddress(entry.project, f), note: null }));
   const node = sheetFrame(`${name}: ${entry.title || name}`, ctx.closeHref, [
@@ -855,15 +915,18 @@ export function waitSheet(entry, ctx) {
     n('h2', {}, entry.title || name),
     p.outlook !== NR ? n('p', { class: 'om' }, n('span', { class: 'tl-om' }, p.outlook), p.marks.map((x) => n('span', { class: `tl-omk${x === 'Process fault' ? ' bad' : x === 'Late' ? ' wait' : ''}` }, x))) : null,
     n('div', { class: 'tl-dc', 'data-k': 'tl-decoded' },
-      line('The idea', p.idea), line('Established', p.established), line('Not yet', p.not_yet),
+      unread ? null : [line('The idea', p.idea), line('Established', p.established), line('Not yet', p.not_yet)],
       p.choices.length ? [n('h3', {}, 'Your choices'), warning ? n('p', { class: 'by', role: 'note' }, warning) : null,
         n('ul', { class: 'tl-choices', 'data-k': 'tl-choices' }, p.choices.map(choiceNode))] : null,
+      unread ? n('p', { class: 'by', 'data-k': 'tl-step-unread' }, entry.kind === 'gate' ? SHEET_WORDS.gateNotRead : SHEET_WORDS.stepNotRead) : null,
+      entry.kind === 'question' && !unread && !p.choices.length ? n('p', { class: 'by', 'data-k': 'tl-ask-in-record' }, SHEET_WORDS.askInRecord[0],
+        n('a', { class: 'tl-dot', href: readerAddress(entry.project, path) }, SHEET_WORDS.askInRecord[1]), SHEET_WORDS.askInRecord[2]) : null,
       answers.has(null) ? [warning && !p.choices.length ? n('p', { class: 'by', role: 'note' }, warning) : null,
         // Needs you's one Answer button, in a box of its own so a failed copy shows its text just above it, as a choice's does
         n('div', { class: 'tl-one', 'data-k': 'tl-one' }, answerButtonsNode(answers.get(null)))] : null,
       cause ? n('p', { class: 'by' }, cause) : null,
-      p.choices.length ? [line('How sure', p.sure), line('Would change it', p.would_change)] : null,
-      line('Next', p.next), line('Heading', p.heading), line('What it took', NR)),
+      unread ? null : [p.choices.length ? [line('How sure', p.sure), line('Would change it', p.would_change)] : null,
+        line('Next', p.next), line('Heading', p.heading), line('What it took', NR)]),
     n('p', { class: 'acts' }, n('a', { class: 'tl-ink', href: gh, target: '_blank', rel: 'noopener', 'data-k': 'tl-open-github' }, icon('ext'), SHEET_WORDS.openGitHub)),
     recordRows(rows, SHEET_WORDS.records, name),
   ], 'tl-wait-sheet');
@@ -940,7 +1003,8 @@ export function runRow(r) {
 /**
  * From a project's reads: the workflow's name for a run id (the check pages read for J4), GitHub's head branch for a
  * pull request (J12's kept list), a pull request's checks (the runs already read on its head commit, matched by sha;
- * null where none is read), and the version the page read (the main line's head). Nothing is read for them.
+ * null where none is read), a hold card's page (J6: the latest governance run on the head, already read), and the version
+ * the page read (the main line's head). Nothing is read for them.
  */
 export function pageExtras(repo, snap, pr) {
   const names = new Map();
@@ -950,5 +1014,6 @@ export function pageExtras(repo, snap, pr) {
   const shas = new Map(snap && snap.pullPages ? parsePulls(snap.pullPages).pulls.filter((x) => x && str(x.headSha)).map((x) => [x.number, x.headSha]) : []);
   return { runName: (id) => names.get(String(id)) || null, pullHead: (k) => heads.get(k) || null,
     pullChecks: (k) => { const sha = shas.get(k); const on = sha ? runs.filter((r) => r.headSha === sha) : []; return on.length ? on.map(runRow) : null; },
+    holdPage: holdPageOf(repo, runs, snap && str(snap.head)),
     version: pr && typeof pr.head === 'string' ? pr.head : pr && pr.head && typeof pr.head.sha === 'string' ? pr.head.sha : null };
 }

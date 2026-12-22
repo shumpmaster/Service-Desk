@@ -311,7 +311,7 @@ export function createDesk(opts) {
   if (pf && store) {
     try {
       const v = store.getJSON(PORTFOLIO_CACHE_KEY, {});
-      if (v && typeof v === 'object' && !Array.isArray(v)) for (const [k, rec] of Object.entries(v)) if (/^pf-(ideas|card):[0-9a-f]{40}$/.test(k)) pfCache.set(k, rec);
+      if (v && typeof v === 'object' && !Array.isArray(v)) for (const [k, rec] of Object.entries(v)) if (/^pf-(ideas|card|question):[0-9a-f]{40}$/.test(k)) pfCache.set(k, rec);
     } catch {
       // a cache that can't be read costs only its blobs, read again
     }
@@ -325,7 +325,7 @@ export function createDesk(opts) {
     }
     return out;
   };
-  /** The blobs the portfolio's tree needs now (J23): the idea log and each queue file, not kept yet, within GitHub's contents limit. */
+  /** The blobs the portfolio's tree needs now (J23): the idea log, each queue file and each question (S-020 AC21), not kept yet, within GitHub's contents limit. */
   const pfMissing = () => {
     const out = [];
     if (!pf || !pf.tree || pf.truncated) return out;

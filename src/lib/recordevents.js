@@ -20,7 +20,7 @@
 
 import {
   NR, ms, repoName, first, list, map, makeEvent, commitIndex, commitInfo, writtenBy, fileSource, itemOfPath,
-  specPiece, specMilestones, roleOf, OWNER, isOwnerName, rosterRole, writerOfRole, sessionOf, filesOf,
+  specPiece, specMilestones, roleOf, OWNER, isOwnerName, rosterRole, writerOfRole, sessionOf, runOf, filesOf,
 } from './eventbase.js';
 import { stateWord } from './states.js';
 import { rounds } from './reviewrounds.js';
@@ -217,7 +217,7 @@ function readProjectRecords(p, input, options) {
         state: 'done', word: kind === 'gate' && GATE_WORDS[word] ? GATE_WORDS[word] : stateWord('done'),
         who: d.who, on_behalf_of: d.on_behalf_of, writer: w.writer,
         occurred_at: w.occurred_at, recorded_at: w.recorded_at,
-        piece: item, session: w.session,
+        piece: item, session: w.session, run: w.run,
         links: [src(path), ...(line ? [logSrc(line)] : [])],
       }));
     } else {
@@ -225,7 +225,7 @@ function readProjectRecords(p, input, options) {
       out.push(make({
         kind, sourceId: path, source: src(path), title,
         state: 'waiting on you', word: stateWord('waiting on you'), waits_on_owner: true,
-        who: NR, writer: cardAdded.writer,
+        who: NR, writer: cardAdded.writer, run: cardAdded.run,
         recorded_at: first(line && line.time, cardAdded.recorded_at),
         piece: item,
         links: line ? [logSrc(line)] : [],
@@ -243,7 +243,7 @@ function readProjectRecords(p, input, options) {
       kind: 'decision', sourceId: path, source: src(path), title: lines(files[path])[0],
       state: 'done', word: stateWord('done'),
       who: d.who, on_behalf_of: d.on_behalf_of, writer: w.writer,
-      occurred_at: w.occurred_at, recorded_at: w.recorded_at, piece: m[1], session: w.session,
+      occurred_at: w.occurred_at, recorded_at: w.recorded_at, piece: m[1], session: w.session, run: w.run,
     }));
   }
 
@@ -268,7 +268,7 @@ function readProjectRecords(p, input, options) {
       kind, sourceId: path, source: src(path), title: lines(text)[0],
       state: 'done', word: gateWord || stateWord('done'),
       who: d.who, on_behalf_of: d.on_behalf_of, writer: w.writer,
-      occurred_at: w.occurred_at, recorded_at: w.recorded_at, piece: item, session: w.session,
+      occurred_at: w.occurred_at, recorded_at: w.recorded_at, piece: item, session: w.session, run: w.run,
       milestones: milestonesLine(text),
     });
     out.push(ev);
@@ -361,10 +361,11 @@ function tableRuleXEvents(p, idx, files, paths, make) {
     const i = commitInfo(c);
     const pr = mergePulls.get(c.sha);
     const session = sessionOf(i.tr['Agent-Session']);
+    const run = runOf(i.tr['Agent-Session']);
     if (!(list(c.parents).length > 1 || pr)) {
-      return { who: i.name, writer: i.agent ? writerOfRole(i.agent) : NR, occurred_at: i.authorDate, recorded_at: i.committerDate, session };
+      return { who: i.name, writer: i.agent ? writerOfRole(i.agent) : NR, occurred_at: i.authorDate, recorded_at: i.committerDate, session, run };
     }
-    const base = { occurred_at: first(pr && pr.merged_at, i.authorDate), recorded_at: first(i.committerDate, pr && pr.merged_at), session };
+    const base = { occurred_at: first(pr && pr.merged_at, i.authorDate), recorded_at: first(i.committerDate, pr && pr.merged_at), session, run };
     const mergedBy = i.tr['Merged-By'];
     if (mergedBy) return { ...base, who: roleOf(mergedBy), writer: writerOfRole(mergedBy) };
     if (i.agent) return { ...base, who: i.agent, writer: writerOfRole(i.agent), reconstructed: true, supported_by: [`https://github.com/${p.project}/commit/${c.sha}`] };
@@ -433,7 +434,7 @@ function ownerWordsEvents(p, idx, files, paths, make, src, uptake) {
       kind: 'decision', sourceId: path, source: src(path), title: firstHeading(text) || NR,
       state: 'done', word: stateWord('done'),
       who: d.who, on_behalf_of: d.on_behalf_of, writer: w.writer,
-      occurred_at: w.occurred_at, recorded_at: w.recorded_at, session: w.session,
+      occurred_at: w.occurred_at, recorded_at: w.recorded_at, session: w.session, run: w.run,
       piece: (spec && specPiece(p, spec)) || NR,
       links: q ? paths.filter((k) => new RegExp(`^questions/Q-${q[1]}-[^/]+\\.md$`).test(k)).map((k) => src(k)) : [],
     }));
@@ -515,7 +516,7 @@ function ledgerRulings(p, idx, text, make, src) {
       source: added ? `docs/LEDGER.md:${e.line}@${added.sha}` : src('docs/LEDGER.md', e.line), title: e.title,
       state: 'done', word: stateWord('done'), who, on_behalf_of: onBehalf,
       // the commit's time, shown "recorded at" (:579): never `occurred_at`, even for the owner's commit
-      writer: w.writer, recorded_at: added ? w.recorded_at : NR, session: w.session,
+      writer: w.writer, recorded_at: added ? w.recorded_at : NR, session: w.session, run: w.run,
     }));
   }
   return out;
@@ -638,7 +639,7 @@ function verdictFileEvents(p, idx, files, paths, make, src, caseRuledOn, sofar) 
         who: owner ? OWNER : m[2], writer: w.writer, // S-025 AC1: the writer is the adding commit's, the owner's verdict file's too
         occurred_at: owner ? first(w.occurred_at, added && commitInfo(added).authorDate) : NR, recorded_at: w.recorded_at,
         piece: piece || NR, reconstructed: Boolean(piece), supported_by: piece ? [`https://github.com/${p.project}/pull/${m[1]}`] : [],
-        session: w.session,
+        session: w.session, run: w.run,
         links: [`https://github.com/${p.project}/pull/${m[1]}`],
       }));
       continue;
@@ -656,7 +657,7 @@ function verdictFileEvents(p, idx, files, paths, make, src, caseRuledOn, sofar) 
         outcome: verdictOutcome(p, text, v.line, added),
         state: st, word: stateWord(st),
         who: rosterRole(p.project, 'plan'), writer: w.writer,
-        recorded_at: w.recorded_at, piece: specPiece(p, m[1]) || NR, milestones: specMilestones(p, m[1]) || NR, session: w.session,
+        recorded_at: w.recorded_at, piece: specPiece(p, m[1]) || NR, milestones: specMilestones(p, m[1]) || NR, session: w.session, run: w.run,
       }));
       continue;
     }
@@ -677,7 +678,7 @@ function verdictFileEvents(p, idx, files, paths, make, src, caseRuledOn, sofar) 
       out.push(make({
         kind: 'review', sourceId: path, source: src(path), title: firstHeading(text) || NR,
         state: st, word: stateWord(st), who: rosterRole(p.project, 'critic'), writer: w.writer,
-        recorded_at: w.recorded_at, piece: m[1], session: w.session, rolls_into: rolls,
+        recorded_at: w.recorded_at, piece: m[1], session: w.session, run: w.run, rolls_into: rolls,
         links: [...(casePath in files ? [src(casePath)] : []), ...rounds.map((k) => src(k))],
       }));
     }
@@ -720,7 +721,7 @@ function researchEvents(p, idx, files, paths, log, make, src) {
     const title = firstHeading(text) || NR;
     const base = {
       kind: 'research', who, writer: w.writer, occurred_at: w.occurred_at, recorded_at: w.recorded_at,
-      piece: m[1], milestones: milestonesLine(text), session: w.session,
+      piece: m[1], milestones: milestonesLine(text), session: w.session, run: w.run,
     };
     if (part === 'source-check') {
       // (xv), (xi): one event per round; a file with one round makes one event.

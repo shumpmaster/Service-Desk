@@ -407,6 +407,9 @@ export function pageModel(input) {
     runName: typeof input.runName === 'function' ? input.runName : null, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null,
     version: typeof input.version === 'string' ? input.version : null, pointer: typeof input.event === 'string' ? input.event : null,
     pullChecks: typeof input.pullChecks === 'function' ? input.pullChecks : null,
+    // the waiting steps' own records as the desk's list read them, and the head it read them at (timeline.js heldTexts)
+    held: input.held && typeof input.held === 'object' ? input.held : {}, heldAt: typeof input.heldAt === 'string' ? input.heldAt : null,
+    holdPage: typeof input.holdPage === 'string' ? input.holdPage : null,
     opener: input.opener && typeof input.opener === 'object' ? input.opener : null,
     // J14: the bell and what is new here since the last look (tl-bell.js bellModel), null where none is handed in
     bell: input.bell && typeof input.bell === 'object' ? input.bell : null,
@@ -424,8 +427,8 @@ export function pageModel(input) {
  */
 export function overlayOf(m) {
   const closeHref = pageHref(m.project);
-  const ctx = { now: m.now, tz: m.tz, closeHref, sessions: m.allSessions, files: m.files, url: m.url,
-    runName: m.runName, pullHead: m.pullHead, pullChecks: m.pullChecks };
+  const ctx = { now: m.now, tz: m.tz, closeHref, sessions: m.allSessions, files: { ...m.held, ...m.files, ...Object.fromEntries(Object.entries(m.held).filter(([, t]) => typeof t === 'string')) }, url: m.url,
+    runName: m.runName, pullHead: m.pullHead, pullChecks: m.pullChecks, holdPage: m.holdPage };
   if (m.reader) {
     // the event that recorded the file, where the desk read one: who wrote it and when, and the version it was read at
     const own = m.events.find((e) => { const r = refOf(e.project, e.source); return r && r.path === m.reader; }) || null;
@@ -436,8 +439,8 @@ export function overlayOf(m) {
     const item = own && /^[PQE]-\d{3,}$/.test(String(own.piece)) ? own.piece : null;
     // ‹ back names and returns to what opened it (the sheet a record row was tapped on), else the page
     const back = m.opener && m.opener.href ? { href: m.opener.href, label: m.opener.label || m.name } : { href: closeHref, label: m.name };
-    return { kind: 'reader', node: readerNode({ project: m.project, path: m.reader, text: typeof m.files[m.reader] === 'string' ? m.files[m.reader] : null,
-      version: (ref && ref.version) || m.version, back, by, now: m.now, tz: m.tz, handover: wrote ? { session: wrote, item } : null }), places: {} };
+    return { kind: 'reader', node: readerNode({ project: m.project, path: m.reader, text: [m.files[m.reader], m.held[m.reader]].find((x) => typeof x === 'string') ?? null,
+      version: (ref && ref.version) || (typeof m.files[m.reader] !== 'string' && typeof m.held[m.reader] === 'string' && m.heldAt) || m.version, back, by, now: m.now, tz: m.tz, handover: wrote ? { session: wrote, item } : null }), places: {} };
   }
   const sh = m.sheet;
   if (!sh) return null;

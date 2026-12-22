@@ -401,7 +401,7 @@ const msHref = (m, id) => pageHref(m.project, { sheet: { kind: 'milestone', id }
 function msRow(m, x, { rest = false } = {}) {
   // its accessible name: the milestone and its state, opening its card (the row's long words are read inside it)
   const st = x.reached ? 'reached' : x.begun ? 'now' : 'planned';
-  return n('a', { class: `tl-ah-ms${x.reached ? ' reached' : x.begun ? ' now' : ''}`, href: msHref(m, x.id), 'data-ahms': x.id, 'aria-label': `${x.name}, ${x.state}: open its card` },
+  return n('a', { class: `tl-ah-ms${x.reached ? ' reached' : x.begun ? ' now' : ''}`, href: msHref(m, x.id), 'data-ahms': x.id, 'data-ahk': `ms:${x.id}`, 'aria-label': `${x.name}, ${x.state}: open its card` },
     ring(st),
     n('span', { class: 'bd' },
       n('span', { class: 't' }, n('b', {}, x.name), ' ', x.standard ? (rest ? code('the rest') : null) : code(rest ? `${x.id} · the rest` : x.id)),
@@ -429,14 +429,19 @@ function gateRow(m, g, next) {
     n('span', { class: 'bd' },
       n('span', { class: 't' }, n('b', {}, g.name), next ? n('span', { class: 'tl-ah-next' }, AHEAD_WORDS.nextGate) : null),
       n('span', { class: 'w' }, `${g.open ? `Yours · open: ${g.open.title || g.open.name || g.open.id}` : 'Yours: Proceed, Hold, Recycle or Kill, ruled by you on GitHub · Not reached'}${m.state === 'cant' ? ` · ${AHEAD_WORDS.asRead}` : ''}`))];
+  const ahk = `gate:${g.name.replace(/\s+/g, '-')}`;
   const cls = `tl-ah-gate${next ? ' mine' : ''}${g.open ? ' open' : ''}`;
   return g.open
-    ? n('a', { class: cls, href: pageHref(m.project, { sheet: { kind: 'gate', id: g.open.id } }), 'data-ahgate': g.name, 'aria-label': `${g.name}, yours, open: open its sheet` }, body, chev())
-    : n('div', { class: `${cls} still`, 'data-ahgate': g.name }, body);
+    ? n('a', { class: cls, href: pageHref(m.project, { sheet: { kind: 'gate', id: g.open.id } }), 'data-ahgate': g.name, 'data-ahk': ahk, 'aria-label': `${g.name}, yours, open: open its sheet` }, body, chev())
+    : n('div', { class: `${cls} still`, 'data-ahgate': g.name, 'data-ahk': ahk }, body);
 }
 
+/** A phase's heading in Ahead: the phase pill's menu goes to it by its id (TopPills v53). */
+export const aheadHeadId = (ph) => `tl-ahph-${ph}`;
+const phHead = (ph, ...kids) => n('div', { class: 'tl-ah-phh', id: aheadHeadId(ph), 'data-ahk': `ph:${ph}` }, kids);
+
 function notYetNode(a) {
-  return n('section', { class: 'tl-ah-card', 'data-ah': 'notyet', 'data-k': 'tl-ah-notyet' }, n('h3', { class: 'tl-ah-k' }, AHEAD_WORDS.notYet),
+  return n('section', { class: 'tl-ah-card', 'data-ah': 'notyet', 'data-ahk': 'notyet', 'data-k': 'tl-ah-notyet' }, n('h3', { class: 'tl-ah-k' }, AHEAD_WORDS.notYet),
     a.notYet.length ? a.notYet.map((x) => n('div', { class: 'tl-ah-ny' }, n('b', {}, x.name), ' ', code(x.code), n('span', { class: 'w' }, x.what), n('span', { class: 'f' }, code(x.file))))
       : n('p', { class: 'tl-ah-p' }, NR));
 }
@@ -507,7 +512,9 @@ export function aheadNode(m) {
 }
 function aheadBuild(m) {
   const a = aheadModel(m);
-  const head = [n('p', { class: 'dv' }, AHEAD_WORDS.ahead), n('p', { class: 'l' }, a.hasPlan || a.reading ? AHEAD_WORDS.line : `What comes next for ${m.name}.`)];
+  // `data-ahk`: each row's own key, which the pointer marks and the map past Now matches to its stations (FixedCentre
+  // v53, PlanAheadMap; tl-planmap.js ahKey)
+  const head = [n('p', { class: 'dv', 'data-ahk': 'div' }, AHEAD_WORDS.ahead), n('p', { class: 'l' }, a.hasPlan || a.reading ? AHEAD_WORDS.line : `What comes next for ${m.name}.`)];
   const places = { 'steps next': null, 'not milestones yet': a.notYet.length ? a.notYet.map((x) => `${x.name} · ${x.what}`).join('; ') : NR };
   if (a.reading) {
     // S-025 AC6: "Checking <project>…" is said once on the page, by ProjectStates above the list; Ahead draws its divider
@@ -517,7 +524,7 @@ function aheadBuild(m) {
   }
   const body = [];
   if (!a.hasPlan) {
-    body.push(n('section', { class: 'tl-ah-card', 'data-ah': 'noplan', 'data-k': 'tl-ah-noplan' }, n('h3', { class: 'tl-ah-k' }, AHEAD_WORDS.noPlan),
+    body.push(n('section', { class: 'tl-ah-card', 'data-ah': 'noplan', 'data-ahk': 'noplan', 'data-k': 'tl-ah-noplan' }, n('h3', { class: 'tl-ah-k' }, AHEAD_WORDS.noPlan),
       // a page that keeps no list (the portfolio's) reads no plan: it says so, not that its records hold none, and promises nothing
       n('p', { class: 'tl-ah-p' }, m.noList ? `The desk reads no plan for ${noListName(m)}, so it shows none here rather than guess one.` : `The desk reads a project’s plan from its own records on GitHub, and ${m.name}’s hold none it can read, so it shows none here rather than guess one.`),
       m.noList ? null : n('p', { class: 'tl-ah-p dim' }, AHEAD_WORDS.noPlanDim),
@@ -527,27 +534,27 @@ function aheadBuild(m) {
     // a phase before the current one, for a milestone of it not begun (Design 1)
     for (const b of list(a.earlier)) {
       body.push(n('section', { class: 'tl-ah-ph', 'data-ahph': b.phase },
-        n('div', { class: 'tl-ah-phh' }, n('h3', {}, b.phase), n('span', { class: 'when' }, b.when)),
+        phHead(b.phase, n('h3', {}, b.phase), n('span', { class: 'when' }, b.when)),
         n('div', { class: 'tl-ah-list' }, b.milestones.map((x) => msRow(m, x)))));
     }
     if (a.rest) {
       body.push(n('section', { class: 'tl-ah-ph', 'data-ahph': 'rest' },
-        n('div', { class: 'tl-ah-phh' }, n('h3', {}, `${a.rest.phase}, the rest`), a.gate ? n('span', { class: 'when' }, `Before the ${a.gate.name}`) : null),
+        phHead('rest', n('h3', {}, `${a.rest.phase}, the rest`), a.gate ? n('span', { class: 'when' }, `Before the ${a.gate.name}`) : null),
         n('div', { class: 'tl-ah-list' }, a.rest.current ? msRow(m, a.rest.current, { rest: true }) : null, a.rest.milestones.map((x) => msRow(m, x)), stdFold(a.rest.phase, a.rest.standard))));
     }
     if (a.gate) body.push(gateRow(m, a.gate, true));
     for (const b of a.later) {
       if (b.kind === 'gate') { body.push(gateRow(m, { name: b.name, open: null }, false)); continue; }
       body.push(n('section', { class: 'tl-ah-ph', 'data-ahph': b.phase },
-        n('div', { class: 'tl-ah-phh' }, n('h3', {}, b.phase), n('span', { class: 'when' }, b.when), n('p', {}, `What it is: ${NR}`)),
+        phHead(b.phase, n('h3', {}, b.phase), n('span', { class: 'when' }, b.when), n('p', {}, `What it is: ${NR}`)),
         n('div', { class: 'tl-ah-list' }, b.milestones.map((x) => msRow(m, x)), stdFold(b.phase, b.standard))));
     }
     if (a.loose.length) {
       body.push(n('section', { class: 'tl-ah-ph', 'data-ahph': 'other' },
-        n('div', { class: 'tl-ah-phh' }, n('h3', {}, AHEAD_WORDS.noPhase)), n('div', { class: 'tl-ah-list' }, a.loose.map((x) => msRow(m, x)))));
+        phHead('other', n('h3', {}, AHEAD_WORDS.noPhase)), n('div', { class: 'tl-ah-list' }, a.loose.map((x) => msRow(m, x)))));
     }
     body.push(notYetNode(a));
-    body.push(n('div', { class: 'tl-ah-acts', 'data-ah': 'foot' },
+    body.push(n('div', { class: 'tl-ah-acts', 'data-ah': 'foot', 'data-ahk': 'foot' },
       n('button', { type: 'button', class: 'tl-npbtn main', 'data-ahopen': 'order' }, AHEAD_WORDS.order),
       n('button', { type: 'button', class: 'tl-npbtn', 'data-ahopen': 'ask' }, AHEAD_WORDS.ask)));
     body.push(n('p', { class: 'tl-ah-foot' }, a.changed ? n('span', { class: 'tl-ktag', 'data-k': 'tl-ah-changed' }, AHEAD_WORDS.changed) : null, a.changed ? ' ' : null,

@@ -46,6 +46,59 @@ export function lineMerges(commits, main) {
   return out;
 }
 
+/** The `build/<id>/<task>` branch a merge commit's message says it merged ("Merge build/builder/x: …", "Merge branch 'build/…'"), or null. */
+export function handBackOf(message) {
+  const m = /^Merge (?:remote-tracking )?(?:branch )?'?(?:origin\/)?(build\/[^/\s':,]+\/[^\s':,]+)/.exec(String(message || ''));
+  return m ? m[1] : null;
+}
+
+/**
+ * RolledUp (S-020 AC4): the merge each commit rolls into, as a Map from the commit's sha to the merge commit's. A pull
+ * request's commits roll into its merge (`pulls`: each merged pull request read, `{ merge, shas }`; and each merge on main's
+ * line whose own message names its pull request, by what it brought), and the commits a merge of
+ * a `build/<id>/` branch brought into its hand-back (:613), the innermost one, wherever it was merged. A commit two pull
+ * requests name rolls into neither: no record says which carried it. `line` is lineMerges', so where the commits held do
+ * not reach a first commit only a hand-back's own head is known (never a guess).
+ */
+export function rollsOf(line, pulls) {
+  const out = new Map();
+  const twice = new Set();
+  const named = line.filter((m) => pullOfMessage(m.merge.commit && m.merge.commit.message))
+    .map((m) => ({ merge: m.merge.sha, shas: m.brought.map((c) => c.sha) }));
+  for (const { merge, shas } of [...pulls, ...named]) {
+    for (const sha of shas) {
+      if (out.has(sha) && out.get(sha) !== merge) twice.add(sha);
+      else out.set(sha, merge);
+    }
+  }
+  for (const sha of twice) out.delete(sha);
+  const inner = new Set(); // the commits a hand-back already holds
+  for (const { merge, brought } of line) {
+    const in_ = new Map(brought.map((c) => [c.sha, c]));
+    // what a commit reaches among those this merge brought: a commit outside them is on the line already, and so is
+    // everything before it
+    const reach = (from, stop) => {
+      const seen = new Set();
+      const stack = [...from];
+      while (stack.length) {
+        const sha = stack.pop();
+        if (!in_.has(sha) || seen.has(sha) || (stop && stop.has(sha))) continue;
+        seen.add(sha);
+        stack.push(...parentsOf(in_.get(sha)));
+      }
+      return seen;
+    };
+    // `brought` holds each commit after its parents, so an inner hand-back takes its commits before one around it
+    for (const c of [...brought, merge]) {
+      const [first, ...others] = parentsOf(c);
+      if (!others.length || !handBackOf(c.commit && c.commit.message)) continue;
+      const got = c === merge ? in_.keys() : reach(others, reach([first]));
+      for (const sha of got) if (!inner.has(sha)) { inner.add(sha); out.set(sha, c.sha); }
+    }
+  }
+  return out;
+}
+
 /**
  * The pull request a merge commit's own message names, in the forms GitHub writes: `<title> (#<n>)` and then its
  * description, or `Merge pull request #<n> from <owner>/<branch>`, a blank line and its title (or `#<n>: <title>`).

@@ -40,10 +40,13 @@ import { STANDARD_MILESTONES } from './timeline.js';
 import { planMilestones } from './eventnumbers.js';
 import { bellNode, newCountNode, newDotNode, isNew, holdsNew } from './tl-bell.js';
 import { textOf } from './tl-shell.js';
-import { summaryNode, summaryLine, aboutSheet, aheadNode, milestoneSheet, planOf, purposeOf, cantSinceOf, noListName } from './tl-ahead.js';
+import { SESSION_ITEMS, sessionIdOf, placedSessions, listedEvents } from './sessionevents.js';
+import { summaryNode, summaryLine, aboutSheet, aheadNode, aheadHeadId, GATE_AFTER, milestoneSheet, planOf, purposeOf, cantSinceOf, noListName } from './tl-ahead.js';
 import { eventSheet, handoverCard, waitSheet, readerNode, keyNode, sessionPlaces, sessionNameOf, sessionTagOf, itTookOf, kindWord, refOf, NR as SNR,
-  sheetFrame, recordRows, recordsOf, recordPathOf, readerAddress, kindIcon, kindWhat, fileWords, SHEET_WORDS } from './tl-sheets.js';
+  sheetFrame, recordRows, recordsOf, recordPathOf, readerAddress, kindIcon, kindWhat, writerWords, ownerMark, ownerMarkNode, ownerWordsOf, ownerWordsNode, recordedBy, STATE_CLASS, fileWords, rolledWords, SHEET_WORDS } from './tl-sheets.js';
+export { writerWords };
 import { GATE_NAMES, GATE_KINDS } from './tl-waiting.js';
+import { stateWord } from './states.js';
 import { HOLD_RE, parseCardPath, parseMergeCardPath, parseCard, parseQuestion } from './records.js';
 import { mapBase, mapState, mapModel, mapNode, cutCounts, summaryShown } from './tl-map.js';
 
@@ -51,7 +54,6 @@ export const NR = 'not recorded';
 /** How many events a page of the list draws (AC11: the spec gives none; d2-README open point D2-9). */
 export const PAGE_SIZE = 20;
 export const PHASES = ['Discovery', 'Design', 'Build', 'Launch'];
-const SESSION_ITEMS = new Set(['session start', 'handover']);
 const ACTIVE = ['queued', 'in_progress', 'waiting'];
 
 export const PAGE_WORDS = {
@@ -60,6 +62,8 @@ export const PAGE_WORDS = {
   later: 'Show later events',
   whole: 'Show all of it',
   less: 'Show less',
+  show: 'Show',
+  hide: 'Hide',
   now: 'Now',
   nothingNewer: 'Nothing newer',
   checkingNewer: 'Checking for anything newer…',
@@ -137,24 +141,6 @@ export function milestoneTitle(code, plans) {
   return { title: p ? p.name : code ? `Milestone ${code}` : NR, code: code || null };
 }
 
-/** The desk's name for who wrote a record (the card map's role names, AC53; PlainTitle: the scheduler). */
-export function writerWords(w) {
-  const s = String(w == null ? NR : w);
-  if (s === NR) return NR;
-  if (/^the orchestrator$/i.test(s)) return 'the scheduler';
-  const a = /^agent (.+)$/i.exec(s);
-  if (a) {
-    const role = a[1].replace(/-/g, ' ');
-    if (/^chief of staff$/i.test(role)) return 'the Chief of Staff';
-    if (/^orchestrator$/i.test(role)) return 'the scheduler';
-    if (/^definer$/i.test(role)) return 'the spec writer';
-    if (/^check author$/i.test(role)) return 'the test writer';
-    if (/^critic$/i.test(role)) return 'the Critic';
-    return `the ${role}`;
-  }
-  return s;
-}
-
 // the key's one word for each kind (AC53: one name per thing, the same on the row and its sheet)
 const kindWords = kindWord;
 const titleOf = (e) => (e.plain_title && e.plain_title !== NR ? e.plain_title : e.title);
@@ -178,15 +164,14 @@ function marksOf(e) {
  * order (ReadingOrder). `events` are this project's (J1); `levels` the reader's level rows for it (eventnumbers.js).
  */
 export function listTree({ events, levels = [], plans = new Map(), sessions = [] }) {
-  // AC51: a session's items are in a project's list only where they are placed: by its own record naming the project, or
-  // by its commits touching the project's piece of work (the reader's `reconstructed`); otherwise in no project's list
-  const placed = placedSessions(events, sessions);
-  const evs = list(events).filter((e) => !SESSION_ITEMS.has(e.kind) || e.reconstructed === true || placed.has(sessionOf(e)));
+  // AC51: a session's items only where they are placed, by the rule the bell reads too (sessionevents.js)
+  const evs = listedEvents(events, sessions);
   const ids = new Set(evs.map((e) => e.id));
   const rolled = new Map(); // host id -> [rolled events], in number order
   const own = [];
   for (const e of evs) {
-    if (e.rolls_into && ids.has(e.rolls_into)) {
+    // a pull request, or anything that waits on the owner, keeps its own row: it is never hidden in a rolled line (AC8)
+    if (e.rolls_into && ids.has(e.rolls_into) && e.kind !== 'pull request' && e.waits_on_owner !== true) {
       if (!rolled.has(e.rolls_into)) rolled.set(e.rolls_into, []);
       rolled.get(e.rolls_into).push(e);
     } else own.push(e);
@@ -267,15 +252,69 @@ export function listTree({ events, levels = [], plans = new Map(), sessions = []
   };
   const tree = [...phases.values()].sort((a, b) => cmpNum(a.number, b.number))
     .map((ph) => ({ item: 'phase', number: ph.number, title: ph.phase, code: null, children: flatten(ph) }));
+  // AC51: a session's items stand among the events of the sprint it worked in: the innermost level that holds all its own
+  // commits the list numbers (the start's support, where its commits placed it); at the project's own level where they
+  // share none, or no commit of its own is numbered in a phase
+  const levelOfSession = sessionLevels(evs);
+  const nodeOf = (num) => {
+    let at = { children: tree };
+    for (let k = 1; at && k <= num.length; k += 1) at = at.children.find((c) => c.children && c.number === num.slice(0, k).join('.'));
+    return at;
+  };
+  const inLevels = new Set();
+  for (const s of sessionItems.sort((a, b) => (a.time ?? Infinity) - (b.time ?? Infinity))) {
+    const num = levelOfSession(s.event);
+    const node = num.length ? nodeOf(num) : null;
+    if (!node) continue;
+    inLevels.add(s);
+    const at = s.time == null ? -1 : node.children.findIndex((r) => { const t = rowTime(r); return t != null && t > s.time; });
+    if (at < 0) node.children.push(s);
+    else node.children.splice(at, 0, s);
+  }
   // the project's own level (S-022 AC2): its rows by number; the session items at their times among them (AC51), one
   // with no time at the end
   const pl = projectLevel.sort((a, b) => cmpNum(a.number, b.number) || ((a.time ?? Infinity) - (b.time ?? Infinity)));
-  for (const s of sessionItems.sort((a, b) => (a.time ?? Infinity) - (b.time ?? Infinity))) {
+  for (const s of sessionItems) {
+    if (inLevels.has(s)) continue;
     const at = s.time == null ? -1 : pl.findIndex((r) => r.time != null && r.time > s.time);
     if (at < 0) pl.push(s);
     else pl.splice(at, 0, s);
   }
   return [...tree, ...pl];
+}
+
+/** The time a row starts at: an event row's own, a level's first event's; null where none is recorded. */
+function rowTime(r) {
+  if (!r.children) return r.time;
+  const ts = r.children.map(rowTime).filter((t) => t != null);
+  return ts.length ? ts.reduce((a, t) => Math.min(a, t)) : null;
+}
+
+/** The level each session item stands in, by its event: the number's parts, [] for the project's own level (AC51). */
+function sessionLevels(evs) {
+  const bySha = new Map();
+  const bySession = new Map();
+  const starts = new Map();
+  for (const e of evs) {
+    if (e.kind === 'session start') starts.set(sessionOf(e), e);
+    if (e.kind !== 'commit') continue;
+    bySha.set(e.source, e);
+    const sid = sessionOf(e);
+    if (!sid) continue;
+    if (!bySession.has(sid)) bySession.set(sid, []);
+    bySession.get(sid).push(e);
+  }
+  const memo = new Map();
+  return (item) => {
+    const sid = sessionOf(item);
+    if (memo.has(sid)) return memo.get(sid);
+    const start = starts.get(sid);
+    const own = start && start.reconstructed === true ? list(start.supported_by).map((x) => bySha.get(x)).filter(Boolean) : bySession.get(sid) || [];
+    const levels = own.map((e) => partsOf(e.number)).filter((p) => p && p.length > 1).map((p) => p.slice(0, -1));
+    const v = levels.length ? levels.reduce((a, b) => { let k = 0; while (k < a.length && k < b.length && a[k] === b[k]) k += 1; return a.slice(0, k); }) : [];
+    memo.set(sid, v);
+    return v;
+  };
 }
 
 /** Every event row of a tree, in reading order, with the folds (milestone and sprint numbers) that hold it. */
@@ -334,7 +373,9 @@ function listParts(input, project) {
   const tree = listTree({ events, levels: list(input.levels).filter((l) => !l.project || l.project === project), plans, sessions: input.sessions });
   const rows = eventRows(tree);
   const timed = rows.filter((x) => x.row.time != null).sort((a, b) => b.row.time - a.row.time);
-  const v = { project, levelsIn: input.levels, filesIn: input.files, sessionsIn: input.sessions, plans, plan: planOf(input.files), events, tree, rows, timed,
+  // RolledUp: a rolled step leaves the list and keeps its station on the branch map, in the folds of the row holding it
+  const stations = rows.flatMap((x) => (x.row.rolled.length ? [x, ...x.row.rolled.map((e) => ({ row: { item: 'event', event: e, number: e.number ?? null, time: timeOf(e), rolled: [] }, holders: x.holders }))] : [x]));
+  const v = { project, levelsIn: input.levels, filesIn: input.files, sessionsIn: input.sessions, plans, plan: planOf(input.files), events, tree, rows, stations, timed,
     mine: sessionsHere(input.sessions, events) };
   if (key) listMemo.set(key, v);
   return v;
@@ -471,13 +512,14 @@ export function pageModel(input) {
   const atWork = { project, runs: pipeline === 'unknown' ? [] : runs, sessions: open_.map((s) => s.session), pipeline };
   const phase = phaseOfList(lp);
   // the map card (piece 11): its drawing worked out once for each list built, the owner's choices kept for the opening
-  const mapBaseV = mapBase({ lp, phase, plan: plans.size > 0, from: win.from, to: win.to, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null, plans });
+  const mapBaseV = mapBase({ lp: { ...lp, rows: lp.stations }, phase, plan: plans.size > 0, from: win.from, to: win.to, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null, plans });
   const mm = noList ? null : mapModel(mapBaseV, mapState(view), { auto, waiting });
   return { now, tz, project, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line, mm, lpRows: rows, noList,
     lastMoved: noList && Number.isFinite(ms(input.lastMoved)) ? ms(input.lastMoved) : null,
     read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, pullsFailed: input.pullsFailed || null, tree, window: win, isOpen, auto, inWindow, target: target ? target.row.event.id : null,
-    waiting, quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
+    waiting, offMain: new Set(list(input.offMain)), quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
     projects: list(input.projects), phase, sheet: input.sheet || null, reader: typeof input.reader === 'string' ? input.reader : null, opened: input.opened || null,
+    rolls: view.rolls instanceof Map ? view.rolls : new Map(),
     more: input.more === true && parts.main, events, allSessions: list(input.sessions), files: input.files && typeof input.files === 'object' ? input.files : {},
     runName: typeof input.runName === 'function' ? input.runName : null, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null,
     version: typeof input.version === 'string' ? input.version : null, pointer: typeof input.event === 'string' ? input.event : null,
@@ -548,7 +590,8 @@ export function overlayOf(m) {
       const r = handoverCard(e, ctx);
       return { kind: 'handover', node: r.node, places: r.places };
     }
-    const r = eventSheet(e, ctx);
+    const host = m.lpRows.find((x) => x.row.event.id === e.id);
+    const r = eventSheet(asListed(e, m), { ...ctx, rolled: host ? host.row.rolled : [] });
     return { kind: 'event', node: r.node, places: r.places, records: r.records, tag: r.tag, session: r.session };
   }
   // an id names its step whatever kind the address gives it: a step that still waits opens its own sheet, never nothing
@@ -607,22 +650,7 @@ export function pagePlaces(m) {
   return out;
 }
 
-const sessionOf = (e) => (e && e.session && e.session !== NR ? e.session.id : null);
-/** The sessions placed in this project (AC51): a start item placed by its commits, or a session whose own record names it. */
-function placedSessions(events, sessions) {
-  const evs = list(events);
-  const project = evs.length ? evs[0].project : null;
-  const out = new Set(evs.filter((e) => e.kind === 'session start' && e.reconstructed === true).map(sessionOf).filter(Boolean));
-  // a session whose own record names its piece of work (J16's `projects`, batch 1's `project`) is placed in the project
-  // its lines are kept in, the one its start belongs to
-  const named = new Set(list(sessions).filter((s) => s && Array.isArray(s.projects) && s.projects.length).map((s) => s.session));
-  for (const e of evs) if (e.kind === 'session start' && named.has(sessionOf(e))) out.add(sessionOf(e));
-  for (const s of list(sessions)) {
-    if (s && Array.isArray(s.projects) && project && s.projects.some((x) => typeof x === 'string' && repoName(x) === repoName(project))) out.add(s.session);
-  }
-  return out;
-}
-
+const sessionOf = sessionIdOf;
 /** The sessions that worked in this project, newest first: those placed in its list (AC51; J16). */
 export function sessionsHere(sessions, events) {
   const here = placedSessions(events, sessions);
@@ -650,7 +678,7 @@ export function drawnRows(m) {
   if (m.window.hidden.length || m.more) row({ item: 'earlier', title: earlierWords(m) });
   walkDrawn(m, (r) => row({ item: r.item, number: r.number, title: r.title, code: r.code || null, marks: r.item !== 'phase' && dotOf(r, m) ? ['new'] : [] }), (r) => {
     const e = r.event;
-    row({ item: r.item, event: e.id, number: e.number ?? null, title: titleOf(e), kind: e.kind, state_word: e.state_word, writer: e.writer,
+    row({ item: r.item, event: e.id, number: e.number ?? null, title: titleOf(e), kind: e.kind, state_word: asListed(e, m).state_word, writer: e.writer,
       time: r.time == null ? NR : clockWords(r.time, m.now, m.tz), marks: isNew(m.bell, m.project, e.id) ? [...marksOf(e), 'new'] : marksOf(e),
       rolled_up: r.rolled.map((y) => y.id) });
   });
@@ -814,9 +842,30 @@ const ICONS = {
   wait: 'M200,75.64V40a16,16,0,0,0-16-16H72A16,16,0,0,0,56,40V76a16.07,16.07,0,0,0,6.4,12.8L114.67,128,62.4,167.2A16.07,16.07,0,0,0,56,180v36a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V180.36a16.09,16.09,0,0,0-6.35-12.77L141.27,128l52.38-39.59A16.09,16.09,0,0,0,200,75.64ZM184,180.36V216H72V180l48-36v24a8,8,0,0,0,16,0V144.08Zm0-104.72L178.23,80H77.33L72,76V40H184Z',
 };
 const icon = (name, cls = 'i') => n('svg', { class: cls, 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 256 256', fill: 'currentColor' }, n('path', { d: ICONS[name] }));
-const STATE_CLASS = { done: 'ok', passed: 'ok', merged: 'ok', answered: 'ok', approved: 'ok', failed: 'bad', stopped: 'bad', 'waiting on you': 'wait', running: 'moving', queued: 'moving' };
 const code = (s) => (s ? n('span', { class: 'code' }, s) : null);
 const pageHref = (project, extra = {}) => addressOf(place('project', { project, ...extra }));
+
+/**
+ * The phase pill's menu (TopPills): the phases, top down, with the gates between them. Each goes to its row in the list;
+ * one after the current phase to its heading in Ahead (v53). Each phase's percent is on no record yet, so none is drawn.
+ */
+function phaseMenu(m, rows, ph) {
+  const cur = PHASES.indexOf(ph);
+  const a = cur >= 0 && m.parts.events ? aheadNode(m).model : null;
+  const ahead = new Set(a && a.hasPlan ? a.later.filter((b) => b.kind === 'phase').map((b) => b.phase) : []);
+  const own = PHASES.map((p, i) => {
+    const row = rows.find((r) => r.number === String(i + 1));
+    return ahead.has(p) ? { p, i, to: aheadHeadId(p) } : row ? { p: row.title, i, to: `row-${row.number}` } : null;
+  }).filter(Boolean);
+  const rest = rows.filter((r) => !PHASES[Number(r.number) - 1]);
+  const item = (to, no, words, sub) => n('button', { type: 'button', class: 'tl-menu-row', role: 'menuitem', 'data-goto': to },
+    n('span', { class: 'code' }, no), n('span', {}, words), sub ? n('span', { class: 'sub' }, sub) : null);
+  return [own.map((x, k) => {
+    const gate = a && a.hasPlan && k < own.length - 1 ? GATE_AFTER[PHASES[x.i]] : null;
+    return [item(x.to, String(x.i + 1), x.p, x.i === cur ? 'now' : null),
+      gate ? n('p', { class: `tl-menu-gate${x.i < cur ? ' ok' : ''}` }, n('i', { 'aria-hidden': 'true' }), `${gate}${x.i < cur ? ' · passed' : x.i === cur ? ' · yours' : ''}`) : null];
+  }), rest.map((r) => item(`row-${r.number}`, r.number, r.title, null))];
+}
 
 /** TopPills: the project's pill (its name and what waits there) and the phase pill. */
 function pillsNode(m) {
@@ -831,8 +880,7 @@ function pillsNode(m) {
   // S-025 AC6: "Checking <project>…" is said once on the page (its read state above the list); the pill says "Checking",
   // and its menu says what is being read in its own words, never the pill's word again (piece 10, N5: "Checking Checking")
   const menu = !m.parts.main || !m.parts.plan ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.menuReading)
-    : phaseRows.length ? [...phaseRows.map((r) => n('button', { type: 'button', class: 'tl-menu-row', role: 'menuitem', 'data-goto': `row-${r.number}` },
-      n('span', { class: 'code' }, r.number), n('span', {}, r.title))), reading ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.menuMore) : null]
+    : phaseRows.length ? [phaseMenu(m, phaseRows, ph), reading ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.menuMore) : null]
       : reading ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.menuReading)
         // the pill says "No phases yet", the menu why (v56), whether or not the desk keeps a list of the project's events
         : n('p', { class: 'tl-menu-none' }, ph ? `No work is on record in a phase yet; the plan begins with ${ph}.` : PAGE_WORDS.menuNone);
@@ -844,7 +892,8 @@ function pillsNode(m) {
       n('div', { class: 'tl-menu', role: 'menu' }, others.length ? others.map((p) => n('a', { class: 'tl-menu-row', role: 'menuitem', href: pageHref(p.project) },
         n('span', {}, p.name), p.count ? n('span', { class: 'tl-badge' }, String(p.count)) : null)) : n('p', { class: 'tl-menu-none' }, 'No other project is connected.'))),
     // below 370 points wide the phase pill shows its ring and number alone (v45), or "No phases", never cut
-    n('details', { class: `tl-pill phase${ph ? '' : reading ? ' none reading' : ' none'}` },
+    // `data-phase`: the project's phase, which the pill names in Ahead; above it the pill follows the row at the pointer (tl-map.js)
+    n('details', { class: `tl-pill phase${ph ? '' : reading ? ' none reading' : ' none'}`, 'data-phase': ph },
       n('summary', { 'aria-label': ph ? `Phase ${phNum}, ${ph}: go to a phase` : reading ? `Checking ${m.name}: the phases` : `${PAGE_WORDS.noPhases}: the phases` },
         n('i', { class: `ring${ph ? '' : ' hollow'}`, 'aria-hidden': 'true' }, ph ? n('span', { class: 'pn' }, phNum) : null),
         ph ? n('span', { class: 'nm' }, ph) : reading ? n('span', { class: 'nm' }, PAGE_WORDS.checking)
@@ -1026,6 +1075,24 @@ function longWords(words, key, open) {
 
 // EventWeight's turning points: a stop, a decision, a gate, a merge, or anything waiting on the owner
 const TURNING = new Set(['stop', 'card', 'decision', 'question', 'answer', 'ruling', 'gate', 'merge']);
+/**
+ * An event as it is drawn: one that J4's list says waits on the owner reads so on its own row and sheet (AC8; open
+ * question 37 (i)): GitHub's own record of a pull request or a deploy says only that it is open or waiting.
+ */
+function asListed(e, m) {
+  if (e.waits_on_owner === true || (e.kind !== 'pull request' && e.kind !== 'deploy')) return e;
+  const on = m.waiting.some((w) => { const x = /^(pr|deploy):(\d+)/.exec(String(w.id)); return x && (x[1] === 'pr') === (e.kind === 'pull request') && new RegExp(`/(?:pull|actions/runs)/${x[2]}(?:/|$)`).test(String(e.source)); });
+  return on ? { ...e, state: 'waiting on you', state_word: stateWord('waiting on you'), waits_on_owner: true } : e;
+}
+/**
+ * How heavy an event's row is (EventWeight, the owner's option A; v56 :6172-6178), as its class: a turning point, a
+ * commit's quiet line, or a check's plain row (every other kind). A merge into another branch, no turning point, takes the
+ * plain row (`offMain`, the reader's; eventreader.js).
+ */
+function weightOf(e, m) {
+  if ((TURNING.has(e.kind) && !(e.kind === 'merge' && m.offMain.has(e.id))) || e.waits_on_owner === true || STATE_CLASS[String(e.state || '').toLowerCase()] === 'wait') return ' turn';
+  return e.kind === 'commit' ? ' routine' : '';
+}
 // StatusMark's round mark, by the state word's own tone: a check, a cross, an hourglass; none for unknown or other
 const STATE_MARK = { ok: 'ok', bad: 'close', wait: 'wait', moving: 'wait' };
 /**
@@ -1033,39 +1100,104 @@ const STATE_MARK = { ok: 'ok', bad: 'close', wait: 'wait', moving: 'wait' };
  * answer 10), a little larger on a turning point (EventWeight), in full ink for a merge; a session's own mark in a ring
  * (SessionItem). On its corner the state's round mark (AC5), which a routine row, a commit, does not wear (EventWeight).
  */
-function kindMark(r) {
-  const e = r.event;
+function kindMark(r, m) {
+  const e = asListed(r.event, m);
   const tone = STATE_CLASS[String(e.state || '').toLowerCase()];
-  const turn = TURNING.has(e.kind) || tone === 'wait';
-  const plain = r.item !== 'event' || (e.kind === 'commit' && !turn);
-  return n('i', { class: `tl-ki${turn ? ' turn' : ''}${e.kind === 'merge' ? ' main' : ''}`, 'aria-hidden': 'true' }, kindIcon(e.kind),
+  const weight = r.item === 'event' ? weightOf(e, m) : '';
+  const plain = r.item !== 'event' || weight === ' routine';
+  return n('i', { class: `tl-ki${weight === ' turn' ? ' turn' : ''}${e.kind === 'merge' && weight ? ' main' : e.kind === 'research' ? ' research' : ''}`, 'aria-hidden': 'true' }, kindIcon(e.kind),
     !plain && STATE_MARK[tone] ? n('i', { class: `mk ${tone}` }, icon(STATE_MARK[tone])) : null);
+}
+
+/**
+ * RolledUp's Show and Hide: which of the steps rolled into a row are drawn back in place, as the owner left it
+ * (`m.rolls`: the pages of them asked for, 0 where they hid them), and always the page around the one an address opens
+ * until they hide it. { on, runs: [[steps drawn together]], hidden (between or before them) }: the newest pages of PAGE_SIZE,
+ * never a long branch's steps all at once (AC11).
+ */
+function rollOf(r, m) {
+  const xs = r.rolled;
+  const i = m.pointer ? xs.findIndex((y) => y.id === m.pointer) : -1;
+  const asked = m.rolls.get(r.event.id);
+  const pages = asked === undefined ? (i >= 0 ? 1 : 0) : asked;
+  if (!pages || !xs.length) return { on: false, runs: [], hidden: 0 };
+  const from = Math.max(0, xs.length - pages * PAGE_SIZE);
+  const a = i >= 0 ? Math.max(0, i - PAGE_SIZE / 2) : from;
+  const b = i >= 0 ? Math.min(from, i + PAGE_SIZE / 2) : from;
+  const near = a < b ? xs.slice(a, b) : [];
+  return { on: true, runs: [near, xs.slice(from)], hidden: from - near.length };
+}
+
+/** An event's small line, its tags above the title, and its weight, as its own row and its row under a rolled line both draw them. */
+function eventHead(e, t, m) {
+  const st = String(e.state || '').toLowerCase();
+  const tone = STATE_CLASS[st] || 'q';
+  const you = ownerMark(e);
+  // EventWeight v37: the kind, a plain state, the time and the number on one small line; only a state that needs a look
+  // (failed, stopped, waiting on the owner, stalled) is a tag, before the title. A decision's writer is named as its
+  // writer, never as if it had decided (AC3)
+  const loud = tone === 'bad' || tone === 'wait' || st === 'stalled';
+  const wrote = you ? (e.writer && e.writer !== NR ? `written by ${writerWords(e.writer)}` : `writer ${NR}`) : writerWords(e.writer);
+  const small = [kindWords(e), loud ? null : e.state_word || NR, t == null ? null : clockWords(t, m.now, m.tz), wrote].filter(Boolean).join(' · ');
+  const tags = [loud && !(you && you.waits) ? n('span', { class: `tl-state ${tone}` }, e.state_word || NR) : null, you ? ownerMarkNode(you) : null, markNodes(e)].flat().filter(Boolean);
+  // NewMark: a new row's dot before its small line
+  return [n('span', { class: 'num' }, isNew(m.bell, m.project, e.id) ? newDotNode() : null, small, e.number ? [' · ', n('span', { class: 'code' }, e.number)] : null),
+    tags.length ? n('span', { class: 'st' }, tags) : null];
+}
+const markNodes = (e) => marksOf(e).map((x) => n('span', { class: `tl-mark${x === 'no longer kept' || x === 'time not recorded' ? ' q' : ''}` }, x));
+
+/** A step brought back in place under the row it is rolled into, in its own weight (EventWeight), its title opening its own sheet. */
+function rolledNode(event, m) {
+  const y = asListed(event, m);
+  const at = y.id === m.pointer;
+  return n('div', { class: `tl-ev rolled${weightOf(y, m)}${at ? ' is-centre' : ''}`, 'data-row': y.number || y.id, 'data-event': y.id, 'data-k': `tl-ev ${y.id}` },
+    kindMark({ item: 'event', event }, m),
+    n('div', { class: 'tx' }, eventHead(y, timeOf(y), m),
+      n('a', { class: 't', href: pageHref(m.project, { sheet: { kind: 'event', id: y.id } }) }, titleOf(y)),
+      at ? outcomeNode(y, m) : null));
+}
+
+/** SessionItem's handover (AC51): the full card in the list, its title opening the card's own sheet. */
+function handoverItemNode(e, m) {
+  const c = handoverCard(e, { now: m.now, tz: m.tz, closeHref: '', sessions: m.allSessions, files: m.files });
+  const href = pageHref(m.project, { sheet: { kind: 'handover', id: e.id } });
+  return n('div', { class: 'tl-ho', 'data-k': `tl-ho ${e.id}` },
+    c.body(n('a', { class: 't', href }, c.title, c.partNode), (h, words) => {
+      const long = longWords(`${h}: ${words}`, `${h} ${e.id}`, m.long);
+      return [n('p', { ...long.attrs, class: `ln${long.attrs.class ? ` ${long.attrs.class}` : ''}` }, n('b', {}, `${h}:`), ' ', words), long.more];
+    }));
 }
 
 /** An event's row (J3): its number on its small line; kind, time and writer; the title; what it changed; the state word; marks; the rolled-up line. */
 function eventNode(r, m) {
   if (!m.inWindow(r) || !keeps(m, r.event)) return null;
-  const e = r.event;
+  const e = asListed(r.event, m);
   const st = String(e.state || '').toLowerCase();
-  const marks = marksOf(e).map((x) => n('span', { class: `tl-mark${x === 'no longer kept' || x === 'time not recorded' ? ' q' : ''}` }, x));
   const time = r.time == null ? null : clockWords(r.time, m.now, m.tz);
-  const meta = [kindWords(e), time, writerWords(e.writer)].filter(Boolean).join(' · ');
-  const centre = m.target === e.id || r.rolled.some((y) => y.id === m.target);
-  return n('div', { class: `tl-ev${r.item !== 'event' ? ' session' : ''}${centre ? ' is-centre' : ''}`, 'data-row': e.number || e.id, 'data-event': e.id, 'data-k': `tl-ev ${e.id}` },
-    kindMark(r),
+  const plain = r.item === 'event';
+  const words = ownerWordsOf(e, m.files);
+  const wrote = r.item === 'handover' ? m.allSessions.find((x) => x && x.session === sessionOf(e)) : null;
+  const roll = rollOf(r, m);
+  // the step an address opens is at the pointer itself where its row is drawn, else the row it is rolled into
+  const centre = m.target === e.id && !(roll.on && r.rolled.some((y) => y.id === m.pointer));
+  const row = n('div', { class: `tl-ev${plain ? weightOf(e, m) : ' session'}${centre ? ' is-centre' : ''}`, 'data-row': e.number || e.id, 'data-event': e.id, 'data-k': `tl-ev ${e.id}` },
+    kindMark(r, m),
     n('div', { class: 'tx' },
-      // NewMark: a new row's dot before its number
-      isNew(m.bell, m.project, e.id) ? n('span', { class: 'num' }, newDotNode(), e.number ? n('span', { class: 'code' }, e.number) : null)
-        : e.number ? n('span', { class: 'num code' }, e.number) : null,
-      n('span', { class: 'meta' }, meta),
-      r.item === 'session start' ? sessionItemNode(e, m) : n('a', { class: 't', href: pageHref(m.project, { sheet: { kind: r.item === 'handover' ? 'handover' : 'event', id: e.id } }) }, titleOf(e)),
+      plain ? eventHead(e, r.time, m)
+        : [isNew(m.bell, m.project, e.id) ? n('span', { class: 'num' }, newDotNode(), e.number ? n('span', { class: 'code' }, e.number) : null)
+          : e.number ? n('span', { class: 'num code' }, e.number) : null,
+        n('span', { class: 'meta' }, [kindWords(e), time, wrote ? sessionName(wrote, m) : writerWords(e.writer)].filter(Boolean).join(' · '))],
+      r.item === 'session start' ? sessionItemNode(e, m) : r.item === 'handover' ? handoverItemNode(e, m)
+        : n('a', { class: 't', href: pageHref(m.project, { sheet: { kind: 'event', id: e.id } }) }, titleOf(e)),
+      words ? ownerWordsNode(words, longWords(words.words, `words ${e.id}`, m.long)) : null,
       outcomeNode(e, m),
-      n('span', { class: 'st' }, n('span', { class: `tl-state ${STATE_CLASS[st] || 'q'}` }, e.state_word || NR), marks),
-      // the step an address opens is shown in the row it is rolled into, with what it changed (ShortCard at the pointer)
-      r.rolled.length ? n('details', { class: 'tl-rolled', 'data-k': `tl-rolled ${e.id} ${r.rolled.some((y) => y.id === m.pointer) ? 'open' : 'shut'}`, open: r.rolled.some((y) => y.id === m.pointer) },
-        n('summary', {}, r.rolled.length === 1 ? `1 more step: ${titleOf(r.rolled[0])}` : `${r.rolled.length} more steps`),
-        n('ul', {}, r.rolled.map((y) => n('li', { 'data-event': y.id }, n('i', { class: 'tl-ki', 'aria-hidden': 'true' }, kindIcon(y.kind)), code(y.number), ' ', titleOf(y), ' ', n('span', { class: `tl-state ${STATE_CLASS[String(y.state || '').toLowerCase()] || 'q'}` }, y.state_word || NR),
-          y.id === m.pointer ? outcomeNode(y, m) : null)))) : null));
+      plain ? null : n('span', { class: 'st' }, n('span', { class: `tl-state ${STATE_CLASS[st] || 'q'}` }, e.state_word || NR), markNodes(e)),
+      // RolledUp's line: what is rolled into this step, and Show or Hide at its end
+      r.rolled.length ? n('button', { type: 'button', class: 'tl-roll', 'data-roll': e.id, 'data-k': `tl-roll ${e.id}`, 'aria-expanded': roll.on ? 'true' : 'false' },
+        n('span', { class: 'w' }, rolledWords(r.rolled)), n('b', {}, roll.on ? PAGE_WORDS.hide : PAGE_WORDS.show)) : null));
+  if (!roll.on) return row;
+  const more = roll.hidden ? n('button', { type: 'button', class: 'tl-earlier', 'data-roll-more': e.id }, icon('up'), n('span', {}, `${PAGE_WORDS.show} ${plural(roll.hidden, 'more step', 'more steps')}`)) : null;
+  return [row, n('div', { class: 'tl-rolls', role: 'group', 'data-k': `tl-rolls ${e.id}`, 'aria-label': `Rolled into ${titleOf(e)}` }, roll.runs[0].map((y) => rolledNode(y, m)), more, roll.runs[1].map((y) => rolledNode(y, m)))];
 }
 
 /**
@@ -1076,10 +1208,11 @@ function sessionItemNode(e, m) {
   const sid = sessionOf(e);
   const s = sid ? m.allSessions.find((x) => x && x.session === sid) : null;
   const doing = s && s.doing && s.doing !== NR ? s.doing : e.title && e.title !== NR ? e.title : NR;
+  const long = longWords(doing, `doing ${e.id}`, m.long);
   const from = s && typeof s.started_from === 'string' && s.started_from !== NR ? s.started_from : null;
   return [n('a', { class: 't', href: sid ? pageHref(m.project, { sheet: { kind: 'sessions', id: sid } }) : pageHref(m.project, { sheet: { kind: 'event', id: e.id } }) },
     s ? (sessionNameOf(s) !== NR ? s.name : sessionTagOf(s, m.tz)) : titleOf(e)),
-  n('p', { class: 'sl' }, n('b', {}, PAGE_WORDS.setOut), ' ', doing),
+  n('p', { ...long.attrs, class: `sl${long.attrs.class ? ` ${long.attrs.class}` : ''}` }, n('b', {}, PAGE_WORDS.setOut), ' ', doing), long.more,
   from ? n('p', { class: 'sl' }, `Started from ${from}`) : null,
   sid ? n('p', { class: 'sid' }, code(sid)) : null];
 }
@@ -1115,13 +1248,17 @@ function pullsCantNode(m) {
   return n('p', { class: 'tl-pstate', 'data-k': 'tl-page-pulls-cant' }, `Can’t read ${m.name}’s pull requests${since}, so some may not show here.`);
 }
 
+/** HandoverFlag as the session's own record raises it (J16's `handover_needed`), with the reason the record gives (AC51). */
+const flagged = (s) => s.handover_needed === true || Boolean(s.handover_needed && typeof s.handover_needed === 'object' && s.handover_needed.reason);
+const flagNode = (s) => (flagged(s) ? n('span', { class: 'tl-flag' }, PAGE_WORDS.handover, s.handover_needed.reason ? `: ${s.handover_needed.reason}` : null) : null);
+
 /** At work now (AtWork; AC49, J15): who is at work here and on what, opening the project's sessions. */
 function atWorkNode(m) {
   const w = atWorkWords(m);
   const lines = [];
   for (const s of m.openSessions) {
     lines.push(n('p', { class: 'who' }, n('b', {}, sessionName(s, m)), ` · since ${clockWords(s.started_at, m.now, m.tz)}`,
-      s.handover_needed === true ? n('span', { class: 'tl-flag' }, PAGE_WORDS.handover) : null));
+      flagNode(s)));
     if (s.doing && s.doing !== NR) lines.push(n('p', { class: 'sl' }, n('b', {}, PAGE_WORDS.setOut), ' ', s.doing));
   }
   for (const r of m.atWork.runs) {
@@ -1168,7 +1305,7 @@ export function sessionsNode(m, on = null) {
       n('p', { class: 'st' }, n('i', { class: `d${at ? '' : ' idle'}`, 'aria-hidden': 'true' }),
         at ? `At work since ${clockWords(s.started_at, m.now, m.tz)}` : s.ended_at ? `Ended ${clockWords(s.ended_at, m.now, m.tz)}` : `Began ${clockWords(s.started_at, m.now, m.tz)}`),
       n('p', { class: 'nm' }, n('b', {}, sessionName(s, m)), ' · ', s.role && s.role !== NR ? s.role : NR,
-        s.handover_needed === true ? n('span', { class: 'tl-flag' }, PAGE_WORDS.handover) : null),
+        flagNode(s)),
       n('p', { class: 'sl' }, n('b', {}, PAGE_WORDS.setOut), ' ', s.doing && s.doing !== NR ? s.doing : NR),
       n('p', { class: 'code' }, s.session));
   });
@@ -1177,7 +1314,7 @@ export function sessionsNode(m, on = null) {
     : !m.parts.runs ? checking
     : runs.length ? runs.map((r) => `${r.workflow}: ${runWords[r.status] || r.status} since ${clockWords(r.since, m.now, m.tz)}`).join('; ') + '. It runs on GitHub on its own: a log, not a conversation.'
       : 'No run is queued, in progress or waiting on GitHub. It runs on GitHub on its own: a log, not a conversation.';
-  const ended = m.sessions.filter((s) => s.ended_at != null && s.handover_needed === true);
+  const ended = m.sessions.filter((s) => s.ended_at != null && flagged(s));
   const hand = !m.parts.sessions ? checking : ended.length ? `${plural(ended.length, 'session here has', 'sessions here have')} ended with work open: starting the next one waits on you.`
     : 'No session here has ended with work open on record.';
   const asOf = m.read && m.read.ok ? clockWords(m.read.ok, m.now, m.tz) : null;
@@ -1227,13 +1364,14 @@ export function pageNode(m, banners = []) {
   items.push(atWorkNode(m));
   // the timeline's key (AC4) where the events it explains end, above what is ahead; a page that keeps no list has none
   if (!m.noList) items.push(keyNode());
-  items.push(aheadNode(m).node);
+  const ah = aheadNode(m);
+  items.push(ah.node);
   const ov = overlayOf(m);
   const sheet = ov ? ov.node : null;
   // the floating band (BranchMap, MapFold: "still floating, with the top row"): the top row and the map card
   const at = m.target ? (m.events.find((e) => e.id === m.target) || {}).number : null;
   const band = n('div', { class: 'tl-band', 'data-k': 'tl-band' }, pillsNode(m),
-    m.mm ? mapNode(m, m.mm, cutCounts(m.mm, m.lpRows), typeof at === 'string' ? at : null) : null);
+    m.mm ? mapNode(m, m.mm, cutCounts(m.mm, m.lpRows), typeof at === 'string' ? at : null, ah.model) : null);
   return n('div', { class: `tl-pp${m.line ? ' reading' : ''}`, 'data-k': 'tl-page', 'data-project': m.project },
     // ProjectSummary's line (AC52): once the project is read, in the map card (tl-map.js `summaryShown`), in its own slot
     // under the top row only where no card is drawn; being read or unreadable, ProjectStates' block says its words once
@@ -1414,18 +1552,21 @@ export function doneSheet(step, ctx) {
   const path = step.answer || step.own;
   const gh = github ? e.source : `https://github.com/${ctx.project}/blob/main/${path.split('/').map(encodeURIComponent).join('/')}`;
   const what = kindWhat(step.kind, step.name);
+  const you = step.answer && e ? ownerMark(e) : null;
+  const quote = step.answer && e ? ownerWordsOf(e, ctx.files) : null;
   const long = longWords(step.title, `step ${step.id}`, ctx.long);
   const node = sheetFrame(`${step.name}: ${word}`, ctx.closeHref, [
     n('p', { class: 'kd' }, kindIcon(step.kind, step.name), step.name, ' ', code(step.id)),
     what ? n('p', { class: 'kl' }, what) : null,
     n('h2', long.attrs, long.words),
     long.more,
-    n('p', { class: 'by', 'data-k': 'tl-done-state' }, n('span', { class: `tl-state ${step.answer ? 'ok' : 'q'}` }, word), Number.isFinite(t) ? ` ${clockWords(t, ctx.now, tz)}` : null),
+    n('p', { class: 'by', 'data-k': 'tl-done-state' }, n('span', { class: `tl-state ${step.answer ? 'ok' : 'q'}` }, word), Number.isFinite(t) ? ` ${clockWords(t, ctx.now, tz)}` : null, you ? [' ', ownerMarkNode(you)] : null),
     n('p', { class: 'oc' }, line),
     words ? n('p', { class: 'ln' }, n('b', {}, `${DONE_WORDS.answer}:`), ' ', words)
       : step.answer && typeof (ctx.files && ctx.files[step.answer]) !== 'string' ? n('p', { class: 'ln', 'data-k': 'tl-done-unread' }, DONE_WORDS.unread) : null,
+    quote ? ownerWordsNode(quote) : null,
     n('p', { class: 'acts' }, n('a', { class: 'tl-ink', href: gh, target: '_blank', rel: 'noopener', 'data-k': 'tl-open-github' }, SHEET_WORDS.openGitHub)),
-    recordRows(step.records, SHEET_WORDS.records, step.name),
+    recordRows(step.records, SHEET_WORDS.records, step.name, e ? recordedBy(e) : null),
   ], 'tl-done-sheet');
   return { node, records: step.records, places: {} };
 }

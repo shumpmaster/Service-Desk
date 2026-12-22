@@ -11,7 +11,7 @@
 
 import { resolvePlace, isTimelineAddress } from './lib/tl-address.js';
 import { shellTree } from './lib/tl-shell.js';
-import { keepAt, keptAt, readKept } from './lib/tl-place.js';
+import { keepAt, keptAt, readKept, rowKeptAt } from './lib/tl-place.js';
 import { homeModel, homeNode, needsNode, bannerNodes, badgeOf, phaseOf, stripEvents } from './lib/tl-home.js';
 import { GATE_CASE_RE } from './lib/j11.js';
 import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting, addedFileOf, reachedMainOf } from './lib/tl-waiting.js';
@@ -273,8 +273,13 @@ function sessionFiles(snap, files = null) {
     if (!SESSION_FILE.test(path)) continue;
     const r = records.get(path);
     if (r && Array.isArray(r.lines)) {
-      if (files) files[path] = `${r.lines.map((l) => l.raw).join('\n')}\n`;
-      sizes.push(`${path}:${r.lines.length}`);
+      // the lines as written, those with the keys the model added later among them (cos.js `written`; J16, J17), once the
+      // session has ended. One still open keeps the lines J13 reads: S-025 AC8's locked check fixes that At work now on
+      // Service-Desk names none of them, one whose start line records its project among them.
+      const later = Array.isArray(r.written) && r.written.some((x) => JSON.parse(x).event === 'end');
+      const raws = later ? r.written : r.lines.map((l) => l.raw);
+      if (files) files[path] = `${raws.join('\n')}\n`;
+      sizes.push(`${path}:${raws.length}`);
     } else read = false;
   }
   return { read, key: sizes.join(',') };
@@ -357,8 +362,9 @@ function cardRecords(cards, pr) {
 // whose list was kept as built (AC4) and is drawn unchanged until the new read is whole, then replaced whole (AC6).
 export const pageBuilds = { n: 0 };
 // The kept list's form: a kept list of another form is built again from the kept reads. 2: a headless run's page among an
-// event's links (AC13), and a pull request's own words; 3: a merged pull request's head commit.
-export const BUILT_FORM = 3;
+// event's links (AC13), and a pull request's own words; 3: a merged pull request's head commit; 4: sessions placed by the commits that
+// added their records, and commits rolled into the merge that carried them; 5: which merges went into another branch (`offMain`).
+export const BUILT_FORM = 5;
 const pageReadCache = new WeakMap();
 
 // S-025 AC5: in a browser the list is built off the main thread, in a worker (tl-build.js), so no build is one long task;
@@ -396,7 +402,7 @@ function pageBuilder() {
 }
 
 /**
- * The page's list as read: { value: { events, sessions, levels, plans } or null, building (a newer read is being built,
+ * The page's list as read: { value: { events, sessions, levels, offMain, plans } or null, building (a newer read is being built,
  * the value drawn meanwhile is the earlier one) }.
  */
 function readPage(desk, repo, pr, snap, nowMs) {
@@ -434,15 +440,16 @@ function readPage(desk, repo, pr, snap, nowMs) {
       if (!now_ || now_.pending !== key) return;
       // the worker could not build it: built in place at the next drawing
       if (!d) { byRepo.set(repo, { key: now_.key, value: now_.value, inPlace: key }); if (desk && typeof desk.redraw === 'function') desk.redraw(); return; }
-      keep({ events: d.events, levels: d.levels, sessions: pf_.sessionsRead ? d.sessions : null, plans });
+      keep({ events: d.events, levels: d.levels, offMain: d.offMain, sessions: pf_.sessionsRead ? d.sessions : null, plans });
       if (desk && typeof desk.redraw === 'function') desk.redraw();
     });
     return { value: hit ? hit.value : null, building: true };
   }
   const levels = [];
+  const offMain = [];
   pageBuilds.n += 1;
-  const r = readTimeline(input, { levels });
-  const value = { events: r.events, sessions: pf_.sessionsRead ? r.sessions : null, levels, plans };
+  const r = readTimeline(input, { levels, offMain });
+  const value = { events: r.events, sessions: pf_.sessionsRead ? r.sessions : null, levels, offMain, plans };
   keep(value);
   return { value, building: false };
 }
@@ -566,7 +573,7 @@ export function deskWorld(built, desk, nowMs) {
     try {
       const r = readPage(desk, repo, pr, snap, nowMs);
       const v = r && r.value;
-      if (v) Object.assign(pages[repo], { events: v.events, levels: v.levels, sessions: v.sessions, files: pageFiles(desk, repo, pr, v.plans) });
+      if (v) Object.assign(pages[repo], { events: v.events, levels: v.levels, offMain: v.offMain, sessions: v.sessions, files: pageFiles(desk, repo, pr, v.plans) });
       // AC16: the pull requests can't be read: the list is drawn all the same, and the page says so in one line
       if (v && snap.pulls && snap.pulls.failure) pages[repo].pullsFailed = isoOf(snap.pulls.failedAt) || true;
       // AC9: home's strip takes the dots of the list the device holds, as of its read
@@ -683,7 +690,7 @@ export function deskWorld(built, desk, nowMs) {
 export function pageOf(pl, world, home, view, opener = null) {
   const hp = home.projects.find((p) => p.project === pl.project) || {};
   const pg = (world && world.pages && world.pages[pl.project]) || { events: null, runsActive: null };
-  return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, levels: pg.levels, files: pg.files, paths: pg.paths, listHeld: pg.listHeld, sessions: pg.sessions,
+  return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, levels: pg.levels, offMain: pg.offMain, files: pg.files, paths: pg.paths, listHeld: pg.listHeld, sessions: pg.sessions,
     runsActive: pg.runsActive, runsFailed: pg.runsFailed === true, more: pg.more === true, unreadParts: pg.unread || null,
     // S-025 AC3: the page's own reads failing past their third try: AC16's can't-read state, as of the read it shows (AC11;
     // L-0093: the list's read, never the desk's, so `page` marks it)
@@ -742,6 +749,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       const set = (v) => new Set((Array.isArray(v) ? v : []).filter((x) => typeof x === 'string'));
       const count = (v) => (Number.isInteger(v) && v > 0 ? v : 0);
       pageViews.set(repo, { open: set(k.open), closed: set(k.closed), shut: set(k.shut), long: set(k.long), pages: count(k.pages) || 1,
+        // RolledUp: the rows whose rolled steps the owner showed (the pages of them) or hid (0)
+        rolls: new Map((Array.isArray(k.rolls) ? k.rolls : []).filter((x) => Array.isArray(x) && typeof x[0] === 'string' && (x[1] === 0 || count(x[1])))),
         foldPages: new Map((Array.isArray(k.foldPages) ? k.foldPages : []).filter((x) => Array.isArray(x) && typeof x[0] === 'string' && count(x[1]))),
         around: isObject(k.around) && typeof k.around.id === 'string' ? { id: k.around.id, earlier: count(k.around.earlier), later: count(k.around.later) } : null });
     }
@@ -764,7 +773,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     try {
       const pages = { ...keptViews };
       for (const [repo, v] of pageViews) {
-        pages[repo] = { open: [...v.open], closed: [...v.closed], shut: [...v.shut], long: [...v.long], pages: v.pages, foldPages: [...v.foldPages], around: v.around };
+        pages[repo] = { open: [...v.open], closed: [...v.closed], shut: [...v.shut], long: [...v.long], rolls: [...v.rolls], pages: v.pages, foldPages: [...v.foldPages], around: v.around };
       }
       const now = { pages, under };
       const s = JSON.stringify(now);
@@ -860,7 +869,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   let drawnAround = null; // the event the list is drawn around, or null
   let shownPlace = null; // the place last drawn: { address, place, page }
   let tapped = null; // { address, wait }: a page a link was tapped to open, and the waiting row it was tapped on
-  let landing = null; // { address, wait, round }: a landing not yet settled: the rows are still coming in
+  let landing = null; // { address, wait, round, kept }: a landing not yet settled: the rows are still coming in
+  const drawnHere = new Set(); // the addresses drawn since the desk was opened
   let landedY = null; // the scroll a landing made itself: never taken as the owner's
   const bring = (find, alive) => {
     let frames = 3;
@@ -874,10 +884,39 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     };
     step();
   };
+  // the row at the pointer, by its event where it is one (its number can move), and where its top stands from the pointer
+  const keyOf = (el) => (el.getAttribute('data-event') ? `event ${el.getAttribute('data-event')}` : `row ${el.getAttribute('data-row')}`);
+  const rowAtPointer = () => {
+    const y = centreY(window, document);
+    let best = null;
+    for (const el of document.querySelectorAll('.tl-list [data-row]')) {
+      const r = el.getBoundingClientRect();
+      if (r.top <= y && r.bottom >= y && r.height && (!best || r.height < best.height)) best = { row: keyOf(el), off: r.top - y, height: r.height };
+    }
+    return best ? { row: best.row, off: best.off } : {};
+  };
+  /** Puts a kept row back where it stood; false where the list does not draw it. A row now shorter than that keeps to the pointer. */
+  const putBack = ({ row, off }) => {
+    const el = [...document.querySelectorAll('.tl-list [data-row]')].find((x) => keyOf(x) === row);
+    if (!el) return false;
+    for (let i = 0; i < 6; i++) {
+      const r = el.getBoundingClientRect();
+      const by = Math.round(r.top - centreY(window, document) - Math.max(off, 1 - r.height));
+      const was = window.scrollY;
+      if (by) window.scrollBy(0, by);
+      if (!by || window.scrollY === was) break;
+    }
+    landedY = window.scrollY;
+    return true;
+  };
   const nowLine = () => document.querySelector('[data-row="now"], [data-row="checking"]');
   const landOn = (at) => {
     const { place, page } = shownPlace;
-    if (place.event && !at.round) return page.target ? document.querySelector(`.tl-list [data-event="${CSS.escape(page.target)}"]`) : null;
+    if (place.event && !at.round) {
+      // a step rolled into another is at the pointer itself while its row is drawn, else the row holding it
+      const row = (id) => (id ? document.querySelector(`.tl-list [data-event="${CSS.escape(id)}"]`) : null);
+      return page.target ? row(page.pointer) || row(page.target) : null;
+    }
     const rows = [...document.querySelectorAll('.tl-pwait [data-wait]')];
     if (rows.length) return rows.find((x) => x.getAttribute('data-wait') === at.wait) || rows[0];
     return page.hasPlan || at.round ? nowLine() : null;
@@ -888,7 +927,10 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     if (!at || !shownPlace || shownPlace.address !== at.address) return;
     const { place, page } = shownPlace;
     const settled = page.parts.events && page.state !== 'checking';
-    if (landOn(at)) bring(() => landOn(at), () => shownPlace.address === at.address && (landing === at || (landing === null && at.settled && !at.over)));
+    if (at.kept) {
+      // a place kept: its row, held where it stood until the read is all in; its scroll where the row is not drawn
+      if (!putBack(at.kept) && !short(at.address)) { window.scrollTo(0, at.kept.y); landedY = window.scrollY; }
+    } else if (landOn(at)) bring(() => landOn(at), () => shownPlace.address === at.address && (landing === at || (landing === null && at.settled && !at.over)));
     else if (!place.event) { window.scrollTo(0, 0); landedY = window.scrollY; }
     if (settled) { at.settled = true; landing = null; restored.set(at.address, true); }
   };
@@ -938,15 +980,26 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       b.nextElementSibling.hidden = true;
     }
   };
-  /** FixedCentre: the smallest row the centre line crosses takes the light wash. */
+  /** FixedCentre: the smallest row the centre line crosses takes the light wash; in Ahead, its own rows do (v53), the nearest between two. */
   const markCentre = () => {
-    const list = document.querySelector('.tl-list');
+    const list = typeof document === 'undefined' ? null : document.querySelector('.tl-list');
     if (!list) return;
     const y = centreY(window, document); // between the floating band and the tab bar (FixedCentre; piece 11)
     let best = null;
     for (const el of list.querySelectorAll('[data-row]')) {
       const r = el.getBoundingClientRect();
       if (r.top <= y && r.bottom >= y && (!best || r.height < best.h)) best = { el, h: r.height };
+    }
+    if (best && best.el.classList.contains('tl-ahead')) {
+      let near = null;
+      for (const el of best.el.querySelectorAll('[data-ahk]')) {
+        const r = el.getBoundingClientRect();
+        if (r.height > 0) {
+          const off = r.top <= y && r.bottom >= y ? 0 : Math.min(Math.abs(r.top - y), Math.abs(r.bottom - y));
+          if (!near || off < near.off || (off === near.off && r.height < near.h)) near = { el, off, h: r.height };
+        }
+      }
+      best = near;
     }
     for (const el of list.querySelectorAll('.is-centre')) if (!best || el !== best.el) el.classList.remove('is-centre');
     if (best) best.el.classList.add('is-centre');
@@ -1113,6 +1166,17 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
           const row = more.closest('[data-row]');
           redrawHere(row ? row.getAttribute('data-row') : null, `[data-whole="${CSS.escape(key)}"]`);
         }
+        // RolledUp: Show brings the steps rolled into a row back in place, a page of them at a time, and Hide folds them
+        const roll = e.target && e.target.closest ? e.target.closest('[data-roll], [data-roll-more]') : null;
+        if (roll) {
+          const more = roll.getAttribute('data-roll-more');
+          const id = more || roll.getAttribute('data-roll');
+          const { rolls } = pageView(projectShown());
+          if (more) rolls.set(id, (rolls.get(id) || 1) + 1);
+          else rolls.set(id, roll.getAttribute('aria-expanded') === 'true' ? 0 : 1);
+          const next = more ? roll.nextElementSibling : roll.closest('[data-row]');
+          redrawHere(next ? next.getAttribute('data-row') : null, `[${more ? 'data-roll-more' : 'data-roll'}="${CSS.escape(id)}"]`);
+        }
         // RoundButton: its tap brings what waits on the owner here to the centre, else the list's Now line (or the line it
         // ends with while it is read)
         if (e.target && e.target.closest && e.target.closest('[data-tonow]')) {
@@ -1164,7 +1228,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       window.addEventListener('scroll', () => {
         const y = window.scrollY || 0;
         const [up, down] = [y < lastY, y > lastY];
-        lastY = y;
+        lastY = lastScroll = y;
         if (y === landedY) { markCentre(); return; } // the desk's own landing loads no page
         landedY = null;
         const btn = document.querySelector('[data-earlier]');
@@ -1175,11 +1239,90 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       }, { passive: true });
       window.addEventListener('resize', markLong, { passive: true });
       // piece 11: the map card's window, pan, arrow and taps (src/lib/tl-map.js), kept in this opening's page view
-      installMap({ doc: document, win: window, viewOf: pageView, redraw: redrawHere });
+      installMap({ doc: document, win: window, viewOf: pageView, redraw: redrawHere, mark: markCentre });
     }
   } catch {
     // no page: nothing to listen to
   }
+  // ---------- the push (Motion M4, v34; AC9): opening a project from home or Needs you is one movement from the right, both
+  // layers together on the spring; Back to home reverses it, at once if it is still running. The place is drawn first and
+  // whole, on the screen's edge, and only then moves: nothing waits for the movement. None with reduced motion on.
+  const PUSH_MS = 420;
+  const spring = (t) => Math.exp(-15 * t) * (Math.cos(8.66 * t) + (15 / 8.66) * Math.sin(8.66 * t)); // what is left at `t` s (300, 30, 1)
+  let cameFrom = null; // the timeline's place last drawn, null once a core screen was opened
+  let lastScroll = 0; // the page's last scroll, for the layer that leaves
+  let push = null; // the movement running or about to: { back, from, layer, anims, started }
+  const pushLeft = () => {
+    const t = push && push.started && push.anims[0] ? Number(push.anims[0].currentTime) : NaN;
+    return Number.isFinite(t) && t < PUSH_MS ? Math.max(0, spring(t / 1000) * push.from) : 0;
+  };
+  const endPush = () => {
+    if (!push) return;
+    const p = push;
+    push = null;
+    clearTimeout(p.timer);
+    for (const a of p.anims) { a.onfinish = null; a.cancel(); }
+    p.layer.remove();
+    document.documentElement.classList.remove('tl-pushing');
+  };
+  /** The place about to be drawn over the one shown: where that is a push or its reverse, the one shown is set aside as the layer that leaves. */
+  const readyPush = (was, now) => {
+    try {
+      if (push && !push.started) return; // the same opening, its address written anew: its layer is already aside
+      const bare = now.screen === 'home' || (now.screen === 'project' && !now.sheet && !now.reader); // a sheet is fixed to the screen: it is not moved
+      const back = Boolean(was) && was.screen === 'project' && now.screen === 'home';
+      const into = Boolean(was) && ['home', 'needs'].includes(was.screen) && now.screen === 'project';
+      const same = was && was.screen === now.screen && was.project === now.project;
+      let from = 1;
+      if (push && !same) {
+        if (back !== push.back) from = 1 - pushLeft(); // reversed from where it stands
+        endPush();
+      }
+      if (!bare || !(back || into) || typeof document === 'undefined' || typeof matchMedia !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const old = document.querySelector('section.tl');
+      const frame = old && old.querySelector('.tl-frame');
+      if (!frame || typeof frame.animate !== 'function' || [...frame.querySelectorAll('.tl-sheet')].some((x) => !x.hasAttribute('hidden'))) return;
+      const at = old.getBoundingClientRect();
+      const layer = document.createElement('div');
+      layer.className = 'tl tl-leaving';
+      layer.setAttribute('aria-hidden', 'true');
+      layer.setAttribute('inert', '');
+      layer.style.left = `${at.left}px`;
+      layer.style.width = `${at.width}px`;
+      const inner = document.createElement('div');
+      inner.className = 'tl-leaving-in';
+      inner.style.top = `${-lastScroll}px`;
+      const head = old.querySelector('.tl-top');
+      inner.append(...[head, frame].filter(Boolean));
+      // a picture of the place left, no longer a place: nothing on the page finds its rows or its parts by name
+      for (const el of inner.querySelectorAll('[data-k], [data-row], [data-event], [data-sig], [data-wait], [id]')) for (const k of ['data-k', 'data-row', 'data-event', 'data-sig', 'data-wait', 'id']) el.removeAttribute(k);
+      layer.append(inner);
+      document.body.append(layer);
+      document.documentElement.classList.add('tl-pushing');
+      push = { back, from, layer, anims: [], started: false, timer: 0 };
+    } catch (err) {
+      // the place still opens, without the movement; the failure is said, never swallowed
+      endPush();
+      if (typeof console !== 'undefined') console.error('timeline: the push', err);
+    }
+  };
+  const startPush = () => {
+    if (!push || push.started) return;
+    try {
+      const { back, from, layer } = push;
+      const els = [...document.querySelectorAll('section.tl > .tl-top, section.tl > .tl-frame')];
+      const at = Array.from({ length: 22 }, (_, i) => (i < 21 ? Math.max(0, spring((PUSH_MS / 1000) * (i / 21))) * from : 0));
+      const move = (el, x) => el.animate(at.map((left) => ({ transform: `translateX(${x(left) * 100}%)` })), { duration: PUSH_MS, fill: 'backwards' });
+      const p = push;
+      p.anims = [...els.map((el) => move(el, (l) => (back ? -l : l))), move(layer.children[0], (l) => (back ? 1 - l : l - 1))];
+      p.started = true;
+      p.anims[0].onfinish = () => { if (push === p) endPush(); };
+      p.timer = setTimeout(() => { if (push === p) endPush(); }, PUSH_MS + 300); // a page put away mid-movement
+    } catch (err) {
+      endPush();
+      if (typeof console !== 'undefined') console.error('timeline: the push', err);
+    }
+  };
   // the project whose page was last shown, until the owner leaves it (piece 15)
   let wanted = null;
   // What BellSheet is drawn over: the project's page it was opened from, else home (piece 15: never an empty frame).
@@ -1230,7 +1373,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       const pg = (p) => (world && world.pages && world.pages[p.project]) || {};
       const opens = Date.parse((world && world.home && world.home.openedAt) || '');
       const bell = lastBell = bellModel({ now: home.now, looks: look.looks, cantKeep: look.cantKeep, projects: home.projects.map((p) => ({ project: p.project, newest: p.newest,
-        events: Array.isArray(pg(p).events) ? pg(p).events : null, listAt: pg(p).listAt || null, lists: pg(p).lists !== false, kept: Boolean(pg(p).listAt) && Date.parse(pg(p).listAt) < opens })) });
+        events: Array.isArray(pg(p).events) ? pg(p).events : null, sessions: pg(p).sessions, listAt: pg(p).listAt || null, lists: pg(p).lists !== false, kept: Boolean(pg(p).listAt) && Date.parse(pg(p).listAt) < opens })) });
       home.bell = homeBell(bell);
       // BellSheet's entries cut at two lines with a fade, where they run longer (the library's BellSheet)
       if (r.place.screen === 'bell' && typeof requestAnimationFrame === 'function') {
@@ -1259,6 +1402,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       if (leaving && world && typeof world.left === 'function') world.left(wanted);
       if (page) wanted = r.place.project;
       else if (leaving) wanted = null;
+      readyPush(cameFrom, r.place);
+      cameFrom = r.place;
       const tree = shellTree({ place: r.place, notFound, desk }, { home: (pl, banners) => homeNode(home, banners),
         // Needs you (AC18, AC20, AC54): the rows and count of home's own model, never a second list
         needs: (pl, banners) => needsNode(home, banners),
@@ -1284,7 +1429,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         if ((landing && landing.address === address) || short(address)) return; // nor while the page is still landing
         const end = document.documentElement.scrollHeight - window.innerHeight;
         if (typeof restored.get(address) === 'number' && y >= end - 1) return;
-        keepAt(store, placeKey(address), { y });
+        const here = shownPlace && shownPlace.address === address && shownPlace.page && window.scrollY === y;
+        keepAt(store, placeKey(address), { y, ...(here ? rowAtPointer() : {}) });
       } catch {
         // the device's storage can't be written: the place is still the address
       }
@@ -1295,6 +1441,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
      * as it gets; a shorter one keeps the browser's nearest place), as the core's restoreScroll does.
      */
     restorePlace(address) {
+      startPush();
       if (shownPlace && shownPlace.page) markLong(); // the place is drawn: its rows are as tall as they get
       if (landing && landing.address === address) { land(); return; }
       const tries = restored.get(address);
@@ -1305,8 +1452,13 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         const on = shownPlace && shownPlace.address === address && shownPlace.page && !shownPlace.place.sheet && !shownPlace.place.reader;
         const key = placeKey(address); // with a line of what can't be found over it, the page lands at the top, not here
         if (on && key === address && typeof window !== 'undefined' && typeof window.scrollBy === 'function') {
-          if (!landing && ((tapped && tapped.address === address) || !readKept(store).at[address])) landing = { address, wait: tapped ? tapped.wait : null };
+          // a fresh opening of the desk opens each project's page afresh too (AC19): only Back, a tab or a reload puts it back
+          const kept = readKept(store);
+          const row = rowKeptAt(kept, address);
+          if (!landing && ((tapped && tapped.address === address) || !kept.at[address] || (fresh && !drawnHere.has(address)))) landing = { address, wait: tapped ? tapped.wait : null };
+          else if (!landing && row) landing = { address, kept: { ...row, y: keptAt(kept, address).y } };
           tapped = null;
+          drawnHere.add(address);
           if (landing) { land(); return; }
         }
         const k = keptAt(readKept(store), key);
@@ -1333,6 +1485,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
      * it, so the page last shown is no longer wanted (`world.left`), as going home does: its later reads stop.
      */
     leftTimeline(world = lastWorld) {
+      endPush();
+      cameFrom = null;
       if (wanted && world && typeof world.left === 'function') world.left(wanted);
       wanted = null;
     },

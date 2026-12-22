@@ -29,6 +29,7 @@ export function readKept(store) {
       if (!isObj(s)) continue;
       out.at[a] = {
         y: Number.isFinite(s.y) ? s.y : 0,
+        ...(typeof s.row === 'string' && Number.isFinite(s.off) ? { row: s.row, off: s.off } : {}),
         sheetY: Number.isFinite(s.sheetY) ? s.sheetY : 0,
         bubble: typeof s.bubble === 'string' ? s.bubble : null,
         picked: isObj(s.picked) ? { ...s.picked } : {},
@@ -62,13 +63,26 @@ export function keptAt(kept, address) {
   };
 }
 
-/** Keep the place the owner is at, with any of { y, sheetY, bubble, picked } given; it becomes the most recent. */
+/** The row kept at one address: { row, off }, or null where only its scroll was kept. */
+export function rowKeptAt(kept, address) {
+  const s = (kept && kept.at && kept.at[address]) || null;
+  return s && typeof s.row === 'string' ? { row: s.row, off: s.off } : null;
+}
+
+/** Keep the place the owner is at, with any of { y (with its `row` and `off`), sheetY, bubble, picked } given; it becomes the most recent. */
 export function keepAt(store, address, patch = {}) {
   const kept = readKept(store);
   const was = kept.at[address] || { y: 0, sheetY: 0, bubble: null, picked: {} };
   delete kept.at[address];
   const next = { ...was };
-  if (Number.isFinite(patch.y)) next.y = Math.max(0, Math.round(patch.y));
+  if (Number.isFinite(patch.y)) {
+    next.y = Math.max(0, Math.round(patch.y));
+    // the row at the pointer then, and where its top stood from it: the scroll alone names another row once the list
+    // above it is a line longer or shorter (a read finishing, another width, a new event)
+    delete next.row;
+    delete next.off;
+    if (typeof patch.row === 'string' && Number.isFinite(patch.off)) Object.assign(next, { row: patch.row, off: Math.round(patch.off) });
+  }
   if (Number.isFinite(patch.sheetY)) next.sheetY = Math.max(0, Math.round(patch.sheetY));
   if ('bubble' in patch) next.bubble = typeof patch.bubble === 'string' ? patch.bubble : null;
   if (isObj(patch.picked)) next.picked = { ...was.picked, ...patch.picked };

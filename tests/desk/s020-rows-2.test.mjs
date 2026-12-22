@@ -293,6 +293,53 @@ test('AC10: a reload keeps the place through the drawings before the page\'s lis
     dom.window.scrollTo = real;
     open(PAGE, worldOf(MANY));
     assert.equal(dom.window.scrollY, 2000);
+  }, { fresh: false });
+});
+
+test('AC10, AC48: the place kept is the row at the pointer, so a list a line longer or shorter above it, another width or a newer event never moves it; the owner\'s own scroll ends it', async () => {
+  const store = memoryStore();
+  const w = worldOf(MANY);
+  const reading = { ...w, pages: { [REPO]: { ...w.pages[REPO], unread: { records: true } } } };
+  let row = null;
+  let top = null;
+  const topOf = (dom, id) => dom.document.querySelector(`.tl-list [data-event="${id}"]`).getBoundingClientRect().top - centreY(dom.window, dom.document);
+  await live(store, async ({ dom, tl, open }) => {
+    open(PAGE, w);
+    const ids = dom.document.querySelectorAll('.tl-list .tl-ev').map((x) => x.getAttribute('data-event'));
+    const el = dom.document.querySelector(`.tl-list [data-event="${ids[8]}"]`);
+    dom.window.scrollY += Math.round(el.getBoundingClientRect().top - centreY(dom.window, dom.document) + 5);
+    tl.keepPlace(PAGE, dom.window.scrollY);
+    const kept = readKept(store).at[PAGE];
+    assert.match(kept.row, /^event /);
+    row = kept.row.slice(6);
+    top = topOf(dom, row);
+    assert.equal(kept.off, Math.round(top));
+  });
+  const within = (dom) => Math.abs(topOf(dom, row) - top) <= 1;
+  // a reload: the first drawing, still being read, then the whole read with an event newer than it
+  await live(store, async ({ dom, open }) => {
+    open(PAGE, reading);
+    assert.ok(within(dom), 'put back');
+    dom.window.scrollY -= 20; // a line came in above it
+    open(PAGE, worldOf([...MANY, ev(301)]));
+    assert.ok(within(dom), 'and held until the read is in');
+    dom.window.scrollY += 90;
+    const y = dom.window.scrollY;
+    open(PAGE, worldOf([...MANY, ev(301)]));
+    assert.equal(dom.window.scrollY, y, 'then it is the owner\'s');
+  }, { fresh: false });
+  await live(store, async ({ dom, open }) => {
+    open(PAGE, reading);
+    dom.document.dispatch('wheel', { target: dom.document.body });
+    dom.window.scrollY += 333;
+    const y = dom.window.scrollY;
+    open(PAGE, w);
+    assert.equal(dom.window.scrollY, y);
+  }, { fresh: false });
+  // a new opening of the desk is no reload: the page opens afresh (AC19), and only then does Back find the place kept
+  await live(store, async ({ dom, open, off }) => {
+    open(PAGE, w);
+    assert.ok(off('[data-row="now"]') <= 1, 'Now at the pointer');
   });
 });
 
@@ -557,7 +604,7 @@ test('AC48: an address that can\'t be found opens at the top, its line in view; 
       dom.window.scrollY = 0;
       open(PAGE, known);
       assert.equal(dom.window.scrollY, 2000, 'the next ordinary visit');
-    });
+    }, { fresh: false });
   }
 });
 
@@ -713,11 +760,14 @@ test('a newer event moves the list along by one, through sandbox.js\'s own redra
   await live(memoryStore(), async ({ dom, open }) => {
     open(PAGE, worldOf(listOf(300)));
     const row = () => dom.document.querySelector(`.tl-ev[data-event="${host(291).id}"]`);
-    const ids = () => dom.document.querySelectorAll('.tl-list .tl-ev').map((x) => x.getAttribute('data-event'));
-    const [was, at] = [row(), ids()];
-    const fold = was.querySelector('details.tl-rolled');
-    assert.equal(fold.open, false);
-    fold.open = true; // the owner opens it
+    const ids = () => dom.document.querySelectorAll('.tl-list .tl-ev').filter((x) => !x.classList.contains('rolled')).map((x) => x.getAttribute('data-event'));
+    const at = ids();
+    const steps = () => dom.document.querySelectorAll('.tl-rolls [data-event]').length;
+    assert.equal(steps(), 0);
+    row().querySelector('[data-roll]').click(); // the owner opens it
+    assert.equal(steps(), 1);
+    const was = row();
+    const step = dom.document.querySelector('.tl-rolls [data-event]');
     // a move of a kept row would take the focus: count the moves the redraw makes of the rows already there
     const kept = new Set(dom.document.querySelectorAll('.tl-list .tl-ev'));
     const parent = was.parentNode;
@@ -727,7 +777,8 @@ test('a newer event moves the list along by one, through sandbox.js\'s own redra
     open(PAGE, worldOf(listOf(301)));
     assert.deepEqual(ids(), [...at.slice(1), ev(301).id], 'along by one');
     assert.ok(row() === was, 'the same row');
-    assert.ok(row().querySelector('details.tl-rolled') === fold && fold.open, 'its fold still open');
+    assert.equal(steps(), 1, 'its step still shown');
+    assert.ok(dom.document.querySelector('.tl-rolls [data-event]') === step, 'and is the same row, so focus stays on it');
     assert.equal(moved, 0, 'no row already there is moved');
   }, { morph: realMorph() });
 });
@@ -738,12 +789,12 @@ test('AC48, through sandbox.js\'s own redraw: a step\'s address opens the row it
   const w = worldOf(Array.from({ length: 300 }, (_, k) => (k === 290 ? host : k === 270 ? step : ev(k + 1))));
   const at = addressOf(place('project', { project: REPO, event: step.id }));
   await live(memoryStore(), async ({ dom, open }) => {
-    const fold = () => dom.document.querySelector(`.tl-ev[data-event="${host.id}"]`).querySelector('details.tl-rolled');
+    const shown = () => dom.document.querySelectorAll('.tl-rolls [data-event]').length;
     open(PAGE, w);
-    assert.equal(fold().open, false);
+    assert.equal(shown(), 0);
     open(at, w);
-    assert.equal(fold().open, true, 'to the step');
+    assert.equal(shown(), 1, 'to the step');
     open(PAGE, w);
-    assert.equal(fold().open, false, 'and from it');
+    assert.equal(shown(), 0, 'and from it');
   }, { morph: realMorph() });
 });

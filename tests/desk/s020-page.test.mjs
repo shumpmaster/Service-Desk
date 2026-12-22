@@ -119,7 +119,7 @@ test('J3: each row draws its record\'s fields; the writer in the card map\'s wor
   assert.deepEqual(rows[1].marks, ['recorded at']);
   const t = textOf(pageNode(m));
   assert.ok(t.includes('the scheduler') && !/Orchestrator/.test(t), 'the Orchestrator is the scheduler on screen (AC53)');
-  assert.ok(t.includes('1 more step: its commit'));
+  assert.ok(t.includes('1 change: its commit'));
   assert.equal(writerWords('agent chief-of-staff'), 'the Chief of Staff');
   assert.equal(writerWords('agent definer'), 'the spec writer');
 });

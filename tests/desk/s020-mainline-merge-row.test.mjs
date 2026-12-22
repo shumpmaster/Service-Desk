@@ -88,8 +88,8 @@ test('L-0107: the merge counts in "Big moments" and "Only what was merged", and 
   assert.equal(m.mm.onMain(w.merge.id), true);
   const counts = cutCounts(m.mm, m.lpRows);
   // the panel's own counts (a row and what is folded under it): the merge's row in both, and no (x) row
-  assert.equal(counts.turn, 1, '"Big moments": the merge');
-  assert.equal(counts.main, 1, '"Only what was merged": the merge');
+  assert.equal(counts.turn, 2, '"Big moments": the merge, with the build branch\'s commit it brought in rolled into it');
+  assert.equal(counts.main, 2, '"Only what was merged": the same');
   for (const cut of ['turn', 'main']) {
     assert.ok(cutOf(cut, w.merge, m.mm.onMain(w.merge.id)), `${cut}: the merge's own row is kept`);
     assert.ok(!cutOf(cut, w.x40, m.mm.onMain(w.x40.id)), `${cut}: the (x) row is not`);

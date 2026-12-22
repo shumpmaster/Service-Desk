@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-22: 112 active rulings and 0 kills, from 134 ledger entries.
+As of 2026-12-22: 113 active rulings and 0 kills, from 135 ledger entries.
 
 ## Active rulings
 
@@ -84,6 +84,7 @@ As of 2026-12-22: 112 active rulings and 0 kills, from 134 ledger entries.
 | L-0129 | M7 may be accepted without the sessions at work and the count of quiet projects. The gap joins the next item after M7, beside L-0121, … | 2026-12-22 | never |
 | L-0134 | Approved, yes to all four. S-027 is frozen at draft 5 with no criterion changed, and with it the changes to frozen criteria and to … | 2026-12-22 | never |
 | L-0135 | Still in force from the phone try: M7 is not accepted until the owner has tried the fix. S-027 covers the quick first open, by … | 2026-12-22 | never |
+| L-0136 | The glass is approved as drawn there. Yes to the coloured rows and yes to one glass for everything that floats. S-028 takes in both, … | 2026-12-22 | never |
 
 ### project
 | ID | Decision | Since | Expires |

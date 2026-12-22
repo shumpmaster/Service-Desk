@@ -1869,3 +1869,17 @@ options_considered: raising the pack's word limit
 decided_by: orchestrator (consolidation only, no decision changed; the owner's rulings are those of L-0130 to L-0133)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0136 — The glass is approved; waiting and failed rows are coloured edge to edge; the tab bar and round button get the same glass
+date: 2026-12-22
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: The redone mockup (docs/design/mockups/needs-you-floating.html at d9894950), seen on the owner's phone. Does the glass look right? Colour the whole row on the timeline, amber where a step waits and red where one failed, instead of small tags only? Give the bottom tab bar and the round button the same glass?
+decision: The glass is approved as drawn there. Yes to the coloured rows and yes to one glass for everything that floats. S-028 takes in both, and is put to the owner for its freeze after its plan review.
+licenses_next: S-028 finished and reviewed; the mockup's tab bar and round button redrawn to match
+options_considered: small tags only; the older glass kept on the tab bar and round button
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-22: "Glass looks right now, yes to both recs")
+proposed_by: chief-of-staff
+reversibility: reversible

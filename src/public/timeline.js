@@ -13,7 +13,7 @@ import { resolvePlace, isTimelineAddress } from './lib/tl-address.js';
 import { shellTree } from './lib/tl-shell.js';
 import { keepAt, keptAt, readKept } from './lib/tl-place.js';
 import { homeModel, homeNode, needsNode, bannerNodes, badgeOf, phaseOf, stripEvents } from './lib/tl-home.js';
-import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting } from './lib/tl-waiting.js';
+import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting, reachedMainOf } from './lib/tl-waiting.js';
 import { pageModel, pageNode, pageLabelPhase, PAGE_SIZE } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
@@ -284,6 +284,27 @@ export function withOldestMain(history, pr) {
   return out;
 }
 
+// When each commit reached main, from the main line as read; worked out once for each read of it.
+const reachedCache = new WeakMap();
+/**
+ * What the desk's further call read of the missing cards' status files (S-023 AC2, AC3), as entriesOfModel takes it: each
+ * file's history up to main's head, its versions at the commits' first parents, and when a commit reached main, which
+ * only the whole commit list can say. {} while no card is missing.
+ */
+function cardRecords(cards, pr) {
+  if (!(cards instanceof Map) || !cards.size) return {};
+  const filesAt = {};
+  for (const [path, c] of cards) for (const [sha, text] of c.versions) filesAt[sha] = { ...filesAt[sha], [path]: text };
+  let reached = null;
+  if (pr && pr.lineWhole && pr.commits instanceof Map) {
+    const hit = reachedCache.get(pr.commits);
+    if (hit && hit.head === pr.head && hit.n === pr.commits.size) reached = hit.of;
+    else { reached = reachedMainOf({ main: pr.head, commits: [...pr.commits.values()] }); reachedCache.set(pr.commits, { head: pr.head, n: pr.commits.size, of: reached }); }
+  }
+  return { filesAt, reachedMain: reached || (() => null),
+    fileHistory: (path) => { const c = cards.get(path); return c && c.commits ? Object.assign([...c.commits], { more: c.more }) : null; } };
+}
+
 // The reader's answer for a page, kept per desk (S-025 AC5): the event reader runs once for each read that brings a
 // change, never each minute; on a first open not until every part is read; on a later open never for the kept read,
 // whose list was kept as built (AC4) and is drawn unchanged until the new read is whole, then replaced whole (AC6).
@@ -435,14 +456,18 @@ export function deskWorld(built, desk, nowMs) {
     // S-025 AC9, AC11: a project whose reads fail is "Can't read" only once the device holds a read of it (this opening's,
     // or one kept from an earlier open, with its time); one never read is still being read
     const keptAt = pr && Number.isFinite(pr.keptAt) ? pr.keptAt : null;
-    const failing = Boolean(st.failure) && (st.lastSuccessAt != null || keptAt != null);
+    // S-023 AC3: so is one whose missing card's history can't be read: what waits there can't be told, never "Checking" for good
+    const cardsFailed = Math.min(...[...(snap.cards instanceof Map ? snap.cards.values() : [])].map((c) => (c.failed == null ? Infinity : c.failed)));
+    const failing = (Boolean(st.failure) || Number.isFinite(cardsFailed)) && (st.lastSuccessAt != null || keptAt != null);
+    const failedAt = failing ? isoOf(st.failure ? st.failure.since : cardsFailed) : null;
     const cantShow = Boolean(b.error) || !b.model;
     projects.push({ project: repo, url: `https://github.com/${repo}`,
-      read: { ok: isoOf(st.lastSuccessAt), failed: failing ? isoOf(st.failure.since) : null, failing, tried: st.lastSuccessAt != null || Boolean(st.failure) },
+      read: { ok: isoOf(st.lastSuccessAt), failed: failedAt, failing, tried: st.lastSuccessAt != null || Boolean(st.failure) },
       cantShow: cantShow && (st.lastSuccessAt != null || failing),
       events: [], strip: null, newest: Number.isFinite(Date.parse(snap.headAt)) ? Date.parse(snap.headAt) : null,
       phase: b.model && b.project.model === 'v3' && !cantShow ? phaseOf(paths, statusOf, decisionOf) : null });
     if (failing && st.lastSuccessAt == null && keptAt != null) projects[projects.length - 1].keptAt = isoOf(keptAt);
+    else if (failing && !st.failure) projects[projects.length - 1].keptAt = failedAt; // the time that read began to fail, unless entries are kept from before it
     // S-025 AC6: every part of the page's read is unread until the read is whole and its list built (a kept list drawn
     // meanwhile); AC11: Now names the as-of time of the read the list is drawn from
     const unread = { plan: true, records: true, branches: true };
@@ -483,7 +508,7 @@ export function deskWorld(built, desk, nowMs) {
     // whose record is not read yet leaves its project being read (AC3), and the entries kept stay those of the last
     // read that dated them all
     const dp = desk && typeof desk.deploymentsOf === 'function' ? desk.deploymentsOf(b.project.name) : snap;
-    const ctx = { records, history, tree, runs: runsOf(snap.checkPages), deployments: dp.deployments, deploymentStatuses: dp.deploymentStatuses, deploymentsMore: dp.more };
+    const ctx = { records, history, tree, runs: runsOf(snap.checkPages), deployments: dp.deployments, deploymentStatuses: dp.deploymentStatuses, deploymentsMore: dp.more, ...cardRecords(snap.cards, pr) };
     const { dated, needs } = splitWaiting([...entriesOfModel(repo, b.model, { ...ctx, deploys: true }), ...questionEntries(repo, paths, ctx)]);
     if (needs.length) { projects[projects.length - 1].unfinished = true; continue; }
     kept.set(repo, { entries: dated, at: st.lastSuccessAt });

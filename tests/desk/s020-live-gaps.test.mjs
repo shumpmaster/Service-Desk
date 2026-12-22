@@ -6,6 +6,9 @@ import assert from 'node:assert/strict';
 import { lineMerges, pullOfMessage } from '../../src/lib/pullcommits.js';
 import { homeModel, homeNode } from '../../src/lib/tl-home.js';
 import { memoryPageStore } from '../../src/lib/store.js';
+import { pageItemOf } from '../../src/lib/api.js';
+import { readBlobs } from '../../src/lib/github.js';
+import { response } from './helpers.mjs';
 import { toHtml } from '../../src/lib/tl-shell.js';
 import { liveDesk, commit, pullNode, eventOf, shaOf, projectOf } from './live-desk-fixture.mjs';
 
@@ -217,4 +220,70 @@ test('S-020 AC52, AC55: Ahead\'s "Not milestones yet" draws intake/later-work.md
   assert.deepEqual(of(again), [`${SD} page-blob ${blob}`]);
   assert.match(again.drawn(SD), /Ask or jot box/);
   again.stop();
+});
+
+// P-009 runs, then waits on a card (on a branch merged at w1m), and its status file is rewritten while it waits (w2);
+// the card's file is not on main
+const STATUS = (state, sessions) => `item = "P-009"\nkind = "project"\nstate = "${state}"\nstage = "spec"\ntier = "standard"\n${state === 'waiting-owner' ? 'gate = "stop"\ncard = 1\n' : ''}sessions = ${sessions}\nupdated = "2026-12-01T09:00:00Z"\n`;
+const missing = () => {
+  const at = (h) => ({ at: `2026-12-0${h}:00:00Z` });
+  const c = { r: commit('sr', [], at('1T08')), s0: commit('s0', ['sr'], at('1T09')), w1: commit('w1', ['s0'], at('2T10')), w1m: commit('w1m', ['s0', 'w1'], { ...at('2T12'), message: 'Waits (#1)' }),
+    w2: commit('w2', ['w1m'], at('3T09')), end: commit('end', ['w2'], at('4T09')) };
+  const path = 'status/P-009.toml';
+  return { path, c, commits: ['end', 'w2', 'w1m', 'w1', 's0', 'r'].map((k) => c[k]), files: { [path]: STATUS('waiting-owner', 3) }, histories: { [path]: [c.w2, c.w1, c.s0] },
+    at: { [shaOf('w1m')]: { [path]: STATUS('waiting-owner', 2) }, [shaOf('s0')]: { [path]: STATUS('running', 1) } }, pulls: () => [] };
+};
+
+test('S-023 AC2, AC3: a missing card whose status file changed more than once is dated from the file\'s history, read in a further call only while the card is missing; nothing else that waits is held back', async () => {
+  const m = missing();
+  const d = liveDesk({ [SD]: m });
+  await d.open(null);
+  const model = homeModel(d.world().home);
+  const e = model.rows.find((x) => x.id === 'status:P-009');
+  assert.ok(e, `the wait is on the list: ${JSON.stringify(model.projects.map((p) => p.state))}`);
+  assert.equal(e.due_at, '2026-12-02T12:00:00Z', 'when the merge brought the wait to main, not the later rewrite');
+  const own = () => d.asked.filter((x) => /page-(history status|fileAt)/.test(x));
+  assert.deepEqual(own(), [`${SD} page-history ${m.path}`, `${SD} page-fileAt ${m.path}`, `${SD} page-fileAt ${m.path}`], 'one history and two versions');
+  await d.minutes(5);
+  assert.equal(own().length, 3, 'once');
+  d.stop();
+  // no card missing: nothing of it is asked
+  const card = { ...m, files: { [m.path]: STATUS('running', 3) } };
+  const q = liveDesk({ [SD]: card });
+  await q.open(null);
+  assert.deepEqual(q.asked.filter((x) => /page-|status/.test(x)), []);
+  q.stop();
+});
+
+test('S-023 AC3, S-020 AC16: a missing card\'s history that cannot be read is "Can\'t read", never "Checking" for good, and is tried again', async () => {
+  const m = missing();
+  let down = true;
+  const d = liveDesk({ [SD]: { ...m, fails: (it) => down && it.k === 'fileAt' } });
+  await d.open(null, 1);
+  assert.equal(homeModel(d.world().home).projects[0].state, 'checking');
+  await d.minutes(5);
+  const p = homeModel(d.world().home).projects[0];
+  assert.equal(p.state, 'cant');
+  assert.equal(p.keptAt, '2026-12-10T18:00:00.000Z', 'since the first that failed');
+  down = false;
+  await d.minutes(2);
+  const after = homeModel(d.world().home);
+  assert.equal(after.projects[0].state, 'ok');
+  assert.equal(after.rows[0].due_at, '2026-12-02T12:00:00Z');
+  d.stop();
+});
+
+test('S-023 AC3: the function reads a status file at a commit, and no other path, for a missing card', async () => {
+  const at = shaOf('w1m');
+  assert.deepEqual(pageItemOf({ k: 'fileAt', path: 'status/P-009.toml', ref: at }), { k: 'fileAt', path: 'status/P-009.toml', ref: at });
+  for (const path of ['status/../x.toml', 'src/config/projects.json', 'status/P-009.toml.bak']) assert.equal(pageItemOf({ k: 'fileAt', path, ref: at }), null, path);
+  assert.equal(pageItemOf({ k: 'fileAt', path: 'status/P-009.toml', ref: 'main' }), null);
+  const seen = [];
+  const fetchOf = async (url) => { seen.push(String(url)); return /\/commits\?/.test(url) ? response({ body: JSON.stringify([commit('w2', ['w1m'])]) }) : response({ body: 'state = "running"\n' }); };
+  const r = await readBlobs({ project: projectOf(SD), blobs: [], history: [], compare: [], page: [{ k: 'fileAt', path: 'status/P-009.toml', ref: at }, { k: 'history', path: 'status/P-009.toml', sha: at, page: 1 }] },
+    { token: 't', fetch: fetchOf, now: () => Date.parse('2026-12-10T18:00:00Z') });
+  assert.deepEqual(r.page[0], { ok: true, text: 'state = "running"\n' });
+  assert.deepEqual(r.page[1].commits.map((c) => [c.sha, c.parents]), [[shaOf('w2'), [{ sha: at }]]]);
+  assert.equal(seen.length, 2, 'one request each');
+  assert.ok(seen.some((u) => u.endsWith(`/contents/status/P-009.toml?ref=${at}`)));
 });

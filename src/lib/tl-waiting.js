@@ -293,7 +293,7 @@ function missingCardDue(path, gate, card, { fileHistory, filesAt, history, reach
     const at = (c) => (reachedMain ? reachedMain(c) : c.commit.committer.date);
     for (let i = 0; i < fh.length; i += 1) {
       const c = fh[i];
-      if (i === fh.length - 1) { // the file's first commit: before it, no file
+      if (i === fh.length - 1 && fh.more !== true) { // the file's first commit: before it, no file (`more`: older ones are not read yet)
         const t = at(c);
         return t ? dated(t) : needing(`the main-line commit that brought ${short(c.sha)} to main`);
       }
@@ -309,8 +309,26 @@ function missingCardDue(path, gate, card, { fileHistory, filesAt, history, reach
   const h = hOf(history, path);
   // The page's history read keeps a path's oldest and newest commits; its oldest may be a branch's commit, older than
   // the merge that brought it to main, so it dates the card only where the read says that commit is on the main line.
-  if (!fileHistory && h && !('added' in h) && h.oldest && h.oldestMain === true && newestOf(h) && ms(h.oldest) === ms(newestOf(h))) return dated(addedAt(history, path));
+  if (!fh && h && !('added' in h) && h.oldest && h.oldestMain === true && newestOf(h) && ms(h.oldest) === ms(newestOf(h))) return dated(addedAt(history, path));
   return needing(`the history of ${path} on main`);
+}
+
+/**
+ * The versions of a status file the walk above still needs, of its history as read (`commits`, newest first): the first
+ * parents, going back, whose version is not read, at most `max` of them, up to the first that shows no such wait.
+ * `versions` a map from a first parent's sha to the text there (null: no such file).
+ */
+export function versionsNeeded(commits, versions, gate, card, more, max) {
+  const out = [];
+  for (let i = 0; i < commits.length && out.length < max; i += 1) {
+    if (i === commits.length - 1 && !more) break;
+    const c = commits[i];
+    const parent = c.parents && c.parents[0] && c.parents[0].sha;
+    if (!parent) break;
+    if (!versions.has(parent)) { if (!out.includes(parent)) out.push(parent); continue; }
+    if (!waitsOnCard(versions.get(parent), gate, card)) break;
+  }
+  return out;
 }
 
 /**

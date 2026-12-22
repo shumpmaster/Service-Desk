@@ -4,7 +4,8 @@
 // scheduled poll; a rate-limited project isn't polled again before its retryAfter.
 
 import { LATER_WORK_PATH } from './workahead.js';
-import { neededReads, parseRecord, recordKind, buildModel, canRecord, recordingAnswers } from './model.js';
+import { versionsNeeded, waitsOnCard } from './tl-waiting.js';
+import { missingCards, neededReads, parseRecord, recordKind, buildModel, canRecord, recordingAnswers } from './model.js';
 import { parseTree, parseHistory, parseCardPath, compareStatus, parsePulls, questionName, classifyPull } from './records.js';
 import { parseFilePages, splitChanges, recordedAnswers, closedCanEnd, verdictFiles, parseCommitPages } from './prfiles.js';
 import { judgePulls, mergePulls, pullsBackoffMs, PULLS_KEY, OLD_PULLS_KEYS, PULLS_MAX_PAGES, PULLS_RATE_MS } from './pulls.js';
@@ -723,6 +724,8 @@ export function createDesk(opts) {
   function cardsNeedMain(st) {
     const r = st.page;
     if (!r || (r.state.list.done && !r.state.compares.length)) return false;
+    // (or a missing card's own history is read, `st.cards`: the main line says when each of its commits reached main)
+    if (st.cards && st.cards.size) return true;
     return [...historyFor(st)].some(([path, h]) => /^status\//.test(path) && h && h.oldestSha && h.oldest === h.newest);
   }
 
@@ -774,6 +777,8 @@ export function createDesk(opts) {
       p.verdicts = verdictsPrice(st);
       p.waited = waitedPrice(st);
       p.jobs = jobsPrice(st);
+      // a missing card's further reads (S-023 AC3): a history with the two versions it can lead to
+      p.records += cardReads(st).reduce((a, x) => a + (x.k === 'history' ? 3 : 1), 0);
     }
     p.total = p.poll + p.records + p.pulls + p.extras + p.commits + p.deploys + p.verdicts + p.waited + p.jobs;
     return p;
@@ -945,6 +950,8 @@ export function createDesk(opts) {
     const keptAt = reader.restored ? reader.keptAt : null;
     const drawable = whole || (reader.restored && reader.drawable());
     return { head: reader.cur, done, drawable, version: reader.version,
+      // the commits main holds are all read, to the head the page reads at: what the main line says is whole
+      lineWhole: reader.state.list.done && !reader.state.compares.length,
       form: () => reader.form(st.project.repo), commits: reader.state.commits, active: act, activeFailed: pa.failed,
       keptAt,
       // AC11, AC5: the as-of time of the read the list is drawn from: the last finished read at which this opening found
@@ -1803,6 +1810,61 @@ export function createDesk(opts) {
     return { ok: true };
   }
 
+  // ---------- a card that went missing (S-023 AC2, AC3) ----------
+  /**
+   * The reads a missing card's due time still needs: its status file's history up to main's head, then the file as it
+   * stood at the first parents of its latest commits, back to the first that does not show the wait, two at a time (page
+   * items, one request each). `st.cards` holds what is read, for this opening: path -> { head, commits, last, versions,
+   * tries }. None while no card is missing.
+   */
+  function cardReads(st) {
+    if (!opts.j11 || !st.tree || !st.head) return [];
+    const now_ = missingCards(st.tree, recordsFor(st));
+    st.cards = st.cards || new Map();
+    for (const path of [...st.cards.keys()]) if (!now_.some((x) => x.path === path)) st.cards.delete(path);
+    const out = [];
+    for (const x of now_) {
+      if (!st.cards.has(x.path)) st.cards.set(x.path, { head: null, commits: null, last: 1, pages: 0, versions: new Map(), tries: { n: 0, cycle: null, first: null } });
+      const c = st.cards.get(x.path);
+      if (c.tries.cycle === st.polls) continue;
+      if (c.head !== st.head) { out.push({ k: 'history', path: x.path, sha: st.head, page: 1 }); continue; }
+      const refs = versionsNeeded(c.commits, c.versions, x.gate, x.card, c.pages < c.last, 2);
+      if (refs.length) out.push(...refs.map((ref) => ({ k: 'fileAt', path: x.path, ref })));
+      else if (c.pages < c.last && stillWaits(c, x)) out.push({ k: 'history', path: x.path, sha: st.head, page: c.pages + 1 });
+    }
+    return out.slice(0, BLOB_BATCH);
+  }
+  /** Whether every version read of a status file shows the wait, so its start is further back. */
+  const stillWaits = (c, x) => c.commits.every((k) => { const p = k.parents && k.parents[0]; return p && c.versions.has(p.sha) && waitsOnCard(c.versions.get(p.sha), x.gate, x.card); });
+  /** The further calls those reads make, within the cycle's cap; a read that fails is asked again at the next cycle. */
+  async function cardPhase(st) {
+    while ((st.cycleBlobCalls || 0) < MAX_BLOB_CALLS_PER_CYCLE) {
+      const items = cardReads(st);
+      if (!items.length) return;
+      st.blobCalls++;
+      st.cycleBlobCalls = (st.cycleBlobCalls || 0) + 1;
+      const res = await call('/api/blobs', { project: st.project.name, blobs: [], history: [], page: items });
+      const got = res.ok && res.json && Array.isArray(res.json.page) ? res.json.page : [];
+      items.forEach((it, i) => {
+        const c = st.cards.get(it.path);
+        const a = got[i];
+        // no such file at that commit is an answer: before it, no wait
+        const absent = it.k === 'fileAt' && a && a.status === 404;
+        if (!a || (!a.ok && !absent) || (it.k === 'history' && !Array.isArray(a.commits))) {
+          if (c.tries.cycle !== st.polls) c.tries = { n: c.tries.n + 1, cycle: st.polls, first: c.tries.first == null ? clock.now() : c.tries.first };
+          return;
+        }
+        if (c.tries.cycle !== st.polls) c.tries = { n: 0, cycle: null, first: null };
+        if (it.k === 'fileAt') { c.versions.set(it.ref, absent ? null : a.text); return; }
+        c.last = Math.max(it.page, a.last || 1);
+        c.commits = it.page === 1 ? a.commits : [...c.commits, ...a.commits];
+        c.pages = it.page;
+        c.head = it.sha;
+      });
+      if (!res.ok || res.json.state !== 'ok') return;
+    }
+  }
+
   async function cycle(st) {
     st.pending = true;
     const gen = st.closedGen;
@@ -1852,6 +1914,8 @@ export function createDesk(opts) {
           if (opts.j11) await waitedPhase(st);
           // AC79: optional, after the project's own reads; it never touches the outcome.
           await jobsPhase(st);
+          // S-023 AC3: the further call a missing card's due time needs, only while there is one
+          if (blobs.ok) await cardPhase(st);
         }
       }
     } catch (err) {
@@ -2121,6 +2185,8 @@ export function createDesk(opts) {
     const j = st.j12;
     return { tree: st.tree, records: recordsFor(st), history: historyFor(st), head: st.head, headAt: st.headAt,
       pullPages: st.pullRaws || [], checkPages: st.checksRead ? st.checkRaws : null, lastSuccessAt: st.lastSuccessAt,
+      // S-023 AC2: what is read of each missing card's status file (cardReads), `failed` since when it can't be read
+      cards: new Map([...(st.cards || [])].map(([path, c]) => [path, { commits: c.commits, more: c.pages < c.last, versions: c.versions, failed: c.tries.n >= STRIKES ? c.tries.first : null }])),
       // J25 (VT1): whether a blob's last read failed (`blobFailed(sha)`), for an optional record's "not available".
       blobFailed: (sha) => st.blobFailed.has(sha),
       // J12: the pull requests kept (null until a read has answered on this device), and how the reads stand.

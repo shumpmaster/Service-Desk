@@ -87,6 +87,24 @@ export function recordKind(path, model) {
   return null;
 }
 
+/**
+ * The missing cards (S-023 AC2): each status file on main whose item waits on the owner on a card that is not there, nor
+ * answered, by the rule its `status-card` item is flagged under (buildModel): [{ path, sha, gate, card }].
+ */
+export function missingCards(tree, records) {
+  const out = [];
+  for (const [path, e] of tree) {
+    const m = STATUS_RE.exec(path);
+    const st = m && records.get(path);
+    if (!st || !st.ok || st.fields.state !== 'waiting-owner') continue;
+    const { gate, card } = st.fields;
+    const gone = gate == null || card == null ? !openCards(tree).some((c) => c.item === m[1])
+      : !tree.has(`queue/${m[1]}-${gate}-${card}.md`) && !tree.has(`decisions/${m[1]}/${gate}-${card}.md`);
+    if (gone) out.push({ path, sha: e && e.sha, gate, card });
+  }
+  return out;
+}
+
 /** Parse a blob's text as its kind. The result is what the page caches by blob sha. */
 export function parseRecord(kind, text, path) {
   switch (kind) {

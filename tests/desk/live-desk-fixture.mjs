@@ -75,7 +75,7 @@ export function liveDesk(repos, { start = '2026-12-10T18:00:00Z', local = new Ma
         return { ok: true, status: 'ahead', last: 1, commits: i < 0 ? r.commits : r.commits.slice(0, i).reverse(), files: [] };
       }
       if (it.k === 'blob') return texts.has(it.sha) ? { ok: true, text: texts.get(it.sha) } : { ok: false, status: 404 };
-      if (it.k === 'history') { const h = historyOf(r, it.path, it.sha); return { ok: true, last: 1, oldest: h[h.length - 1] || null, shas: h.map((c) => c.sha) }; }
+      if (it.k === 'history') { const h = historyOf(r, it.path, it.sha); return { ok: true, last: 1, oldest: h[h.length - 1] || null, shas: h.map((c) => c.sha), ...(/^status\//.test(it.path) ? { commits: h } : {}) }; }
       if (it.k === 'fileAt') { const t = ((r.at || {})[it.ref] || {})[it.path]; return typeof t === 'string' ? { ok: true, text: t } : { ok: false, status: 404 }; }
       return { ok: false, status: 404 };
     };

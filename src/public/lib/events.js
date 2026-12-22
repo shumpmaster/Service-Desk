@@ -71,7 +71,7 @@ function sentences(text) {
 const FAILED_OR_SKIPPED = /\b(?:fail\w*|skipp\w*)\b/i;
 const NOT_DONE = /\b(?:(?:was|were|did|has|have|had) (?:not|never)|(?:was|were|did|has|have|had)n[’']t|never (?:ran|began|came|went|\w*[^\We]ed)|stopped|refused|not ready|is the same fault)\b(?!.*\band now [a-z]+s\b)/i;
 const mainClause = (s) => s.split(/[,;:(]|\b(?:because|since|while|when|whether|that|which|who|if)\b/i)[0];
-const ownWords = (s) => s.replace(/^([^:]*\b(?:cards?|answers?|your word)\b[^:]*):.*$/i, '$1').replace(/\b(?:when|whenever|if)\b[^,;:]*\bfails?\b/gi, '');
+const ownWords = (s) => s.replace(/^([^:]*\b(?:cards?|answers?|questions?|your word)\b[^:]*):.*$/i, '$1').replace(/\b(?:when|whenever|if)\b[^,;:]*\bfails?\b/gi, '');
 // What the merge does ("Merging this brings …", "This pull request records …") is not the failure, whatever it goes on to
 // mention, unless its own verb is one ("Merging this failed …", "This change breaks …").
 const WHAT_IT_BRINGS = /^(?:Merging (?:this|it)|The merge|This(?: pull request| PR| change)?) (?:only |also |now |just )?(?!(?:is|was|has|does|fails|skips|stops|leaves|breaks)\b)[a-z]+s\b(?! (?:fail|skipp|stopped|refused|is|was|has|did)\w*)/i;

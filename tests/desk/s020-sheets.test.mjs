@@ -179,7 +179,7 @@ test('AC53: a waiting step\'s own sheet and its wait sheet carry J4\'s name, the
   assert.ok(textOf(ov.node).startsWith('Stop card'), 'the sheet leads with J4\'s name');
   const w = overlayOf({ ...m, sheet: { kind: 'wait', id: ENTRY.id } });
   assert.ok(textOf(w.node).includes('Stop card'));
-  assert.equal(overlayOf({ ...m, sheet: { kind: 'gate', id: ENTRY.id } }), null, 'its own sheet only under its own kind');
+  assert.equal(textOf(overlayOf({ ...m, sheet: { kind: 'gate', id: ENTRY.id } }).node), textOf(ov.node), 'an address with the wrong kind opens the step\'s own sheet, never nothing');
   const home = homeModel({ now: NOW, projects: [{ project: REPO, read: { ok: NOW, failed: null }, events: [], phase: null }], waiting: [ENTRY] });
   assert.ok(textOf(homeNode(home)).includes('Stop card'));
   assert.equal(ov.places['choice drop'], 'Close this work', 'v56\'s plain words for the key (PWANS)');

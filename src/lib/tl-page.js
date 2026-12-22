@@ -57,6 +57,9 @@ const ACTIVE = ['queued', 'in_progress', 'waiting'];
 export const PAGE_WORDS = {
   noPhases: 'No phases yet',
   earlier: 'Show earlier events',
+  later: 'Show later events',
+  whole: 'Show all of it',
+  less: 'Show less',
   now: 'Now',
   nothingNewer: 'Nothing newer',
   checkingNewer: 'Checking for anything newer…',
@@ -292,12 +295,24 @@ function eventRows(tree, holders = [], out = []) {
 export function windowOf(rows, pages = 1, reach = null) {
   return windowSorted(rows.filter((x) => x.row.time != null).sort((a, b) => b.row.time - a.row.time), pages, reach);
 }
+/**
+ * The window around the event an address names (J13: "an event at the pointer"; AC11: in pages, never all at once), over
+ * rows timed and sorted newest first: half a page each side of the row at `i`, and `earlier` and `later` pages more as
+ * the owner asks for them. Returns { from, to, hidden: [rows before it], later: [rows after it] }.
+ */
+export function windowAround(timed, i, { earlier = 0, later = 0 } = {}) {
+  const lo = Math.max(0, i - PAGE_SIZE / 2 - later * PAGE_SIZE);
+  const hi = Math.min(timed.length - 1, i + PAGE_SIZE / 2 - 1 + earlier * PAGE_SIZE);
+  const to = lo > 0 ? timed[lo].row.time : Infinity;
+  const from = hi < timed.length - 1 ? timed[hi].row.time : -Infinity;
+  return { from, to, hidden: timed.filter((x) => x.row.time < from), later: timed.filter((x) => x.row.time > to) };
+}
 /** windowOf over rows already timed and sorted newest first. */
 function windowSorted(timed, pages = 1, reach = null) {
   const k = Math.max(1, pages) * PAGE_SIZE;
   let from = timed.length > k ? timed[k - 1].row.time : -Infinity;
   if (Number.isFinite(reach) && reach < from) from = reach;
-  return { from, hidden: timed.filter((x) => x.row.time < from) };
+  return { from, to: Infinity, hidden: timed.filter((x) => x.row.time < from), later: [] };
 }
 
 /**
@@ -385,19 +400,36 @@ export function pageModel(input) {
   // the owner closed it (`view.closed`)
   const newest = lp.timed[0];
   const closed = view.closed instanceof Set ? view.closed : new Set();
-  const auto = new Set((newest ? newest.holders : []).filter((h) => !closed.has(h)));
+  let auto = new Set((newest ? newest.holders : []).filter((h) => !closed.has(h)));
   const open = view.open === 'all' ? 'all' : new Set([...(view.open instanceof Set ? view.open : []), ...auto]);
   const isOpen = (num) => open === 'all' || open.has(num);
+  const seen = () => lp.timed.filter((x) => x.holders.every(isOpen));
   const target = typeof input.event === 'string' ? rows.find((x) => x.row.event.id === input.event || x.row.rolled.some((y) => y.id === input.event)) : null;
   if (target && open !== 'all') for (const h of target.holders) open.add(h);
   // AC11, Design B3: the window counts the rows the owner can see (those in open folds), so each tap on "Earlier", or
   // scroll up past it, shows more rows than before, from the first tap
+  let timed = seen();
+  let win = windowSorted(timed, view.pages || 1, view.reach);
+  // J13, AC11: an event's address before the newest page opens a page of rows around it, with earlier and later ones
+  // loading from there; a fold the owner opens there shows its own newest page (its rows need no reach across the rest)
+  const back = target && target.row.time != null && target.row.time < win.from;
+  const kept = new Set();
+  if (back) {
+    // the newest event's fold is left shut there, unless it holds the event or the owner opened it
+    if (open !== 'all') for (const h of auto) if (!target.holders.includes(h) && !(view.open instanceof Set && view.open.has(h))) open.delete(h);
+    auto = new Set([...auto].filter((h) => target.holders.includes(h)));
+    timed = seen();
+    const a = view.around && view.around.id === input.event ? view.around : {};
+    win = windowAround(timed, timed.indexOf(target), { earlier: a.earlier || 0, later: a.later || 0 });
+    const own = [...(view.open instanceof Set ? view.open : [])].filter((h) => !target.holders.includes(h));
+    for (const h of own) {
+      let k = 0;
+      for (const x of timed) if (x.holders.includes(h) && (k += 1) <= PAGE_SIZE) kept.add(x.row);
+    }
+    win = { ...win, hidden: win.hidden.filter((x) => !kept.has(x.row)), later: win.later.filter((x) => !kept.has(x.row)) };
+  }
   const visible = rows.filter((x) => x.holders.every(isOpen));
-  // J13: an event's address opens it at the pointer, so the list reaches back to its row
-  const at = target ? target.row.time : null;
-  const reach = at != null && !(Number.isFinite(view.reach) && view.reach < at) ? at : view.reach;
-  const win = windowSorted(lp.timed.filter((x) => x.holders.every(isOpen)), view.pages || 1, reach);
-  const inWindow = (r) => r.time == null || r.time >= win.from;
+  const inWindow = (r) => r.time == null || (r.time >= win.from && r.time <= win.to) || kept.has(r);
   // what waits on the owner here (J4's rows, as home ranks and words them)
   const waiting = list(input.waiting).filter((e) => e.project === project).map((e) => ({ ...e, holds: e.holds || holdsUpWords(e.holds_up) }));
   const quiet = waiting.length === 0 && state === 'ok';
@@ -411,7 +443,7 @@ export function pageModel(input) {
   const atWork = { project, runs: pipeline === 'unknown' ? [] : runs, sessions: open_.map((s) => s.session), pipeline };
   const phase = phaseOfList(lp);
   // the map card (piece 11): its drawing worked out once for each list built, the owner's choices kept for the opening
-  const mapBaseV = mapBase({ lp, phase, plan: plans.size > 0, from: win.from, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null, plans });
+  const mapBaseV = mapBase({ lp, phase, plan: plans.size > 0, from: win.from, to: win.to, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null, plans });
   const mm = noList ? null : mapModel(mapBaseV, mapState(view), { auto, waiting });
   return { now, tz, project, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line, mm, lpRows: rows, noList,
     lastMoved: noList && Number.isFinite(ms(input.lastMoved)) ? ms(input.lastMoved) : null,
@@ -432,9 +464,11 @@ export function pageModel(input) {
     // J13, AC24: whether the list of what waits is known (a good read of the project, finished and drawn), so a step not on
     // it is off it; and the files on main, by which its record is found
     readOnce: Boolean(input.read && input.read.ok) && input.cantShow !== true,
-    listKnown: Boolean(input.read && input.read.ok) && input.unfinished !== true && input.cantShow !== true,
+    listKnown: Boolean(input.read && input.read.ok) && input.unfinished !== true && input.cantShow !== true && input.listHeld !== false,
     paths: new Set(Array.isArray(input.paths) ? input.paths : Object.keys(input.files && typeof input.files === 'object' ? input.files : {})),
-    hasPlan: plans.size > 0, shown: visible.filter((x) => x.row.time != null && x.row.time >= win.from).length };
+    hasPlan: plans.size > 0, shown: visible.filter((x) => x.row.time != null && inWindow(x.row)).length, around: back ? input.event : null,
+    // the long words the owner opened in this opening (checklist 16)
+    long: view.long instanceof Set ? view.long : null };
 }
 
 /**
@@ -445,7 +479,7 @@ export function pageModel(input) {
 export function overlayOf(m) {
   const closeHref = pageHref(m.project);
   const ctx = { now: m.now, tz: m.tz, closeHref, sessions: m.allSessions, files: m.files, url: m.url,
-    runName: m.runName, pullHead: m.pullHead, pullChecks: m.pullChecks };
+    runName: m.runName, pullHead: m.pullHead, pullChecks: m.pullChecks, long: m.long };
   if (m.reader) {
     // the event that recorded the file, where the desk read one: who wrote it and when, and the version it was read at
     const own = m.events.find((e) => { const r = refOf(e.project, e.source); return r && r.path === m.reader; }) || null;
@@ -484,12 +518,13 @@ export function overlayOf(m) {
     const r = eventSheet(e, ctx);
     return { kind: 'event', node: r.node, places: r.places, records: r.records, tag: r.tag, session: r.session };
   }
-  const entry = m.waiting.find((x) => x.id === sh.id && (sh.kind === 'wait' || x.kind === sh.kind));
+  // an id names its step whatever kind the address gives it: a step that still waits opens its own sheet, never nothing
+  const entry = m.waiting.find((x) => x.id === sh.id);
   if (!entry) {
     // J13, AC24: a step no longer waiting opens its sheet as done, or as no longer on the list, with its record. While the
-    // list is unread, or the step still waits under another kind, nothing is said of it; an answer on main settles it on
+    // list is unread nothing is said of it; an answer on main settles it on
     // its own (J4), so an answered step is said once the project is read, whatever else of the list is still being read.
-    if (m.waiting.some((x) => x.id === sh.id) || !m.readOnce) return null;
+    if (!m.readOnce) return null;
     const step = stepOf(sh.kind, sh.id, stepCtx(m));
     if (!step || step === UNREAD || !(step.answer || m.listKnown)) return null;
     const r = doneSheet(step, { ...ctx, project: m.project, asOf: m.state === 'cant' ? m.read.ok : null });
@@ -521,7 +556,7 @@ export function pagePlaces(m) {
   if (m.parts.main) out['project line'] = projectLineOf(m) || NR;
   walkDrawn(m, (r) => {
     if (r.item !== 'sprint') return;
-    out[`sprint line ${r.number}`] = NR;
+    out[`sprint line ${r.number}`] = sprintLineOf(r, m) || (sprintReading(m) ? null : NR);
     out[`sprint branch ${r.number}`] = sprintBranchOf(r, m) || (sprintReading(m) ? null : NR);
   }, (r) => {
     out[`row outcome ${r.event.id}`] = outcomeOf(r.event);
@@ -619,17 +654,26 @@ function dayOf(t, tz) {
 export function earlierWords(m) {
   // none hidden, and the desk's read of the main line reaches further back: the row loads it (AC11)
   if (!m.window.hidden.length) return PAGE_WORDS.earlier;
-  const h = m.window.hidden.map((x) => x.row.time);
-  const k = m.window.hidden.reduce((a, x) => a + 1 + x.row.rolled.length, 0);
+  const { k, span, thisMonth } = spanWords(m.window.hidden, m);
+  const lead = m.quiet && thisMonth ? 'Earlier this month' : 'Earlier';
+  const fresh = newHidden(m);
+  return `${lead}: ${plural(k, 'more event', 'more events')}, ${span}${fresh ? `, ${fresh} new since you looked` : ''}`;
+}
+/** The later line, where the list is drawn around an event an address names: the rows between it and Now. */
+export function laterWords(m) {
+  const { k, span } = spanWords(m.window.later, m);
+  return `Later: ${plural(k, 'more event', 'more events')}, ${span}`;
+}
+/** Rows not drawn, counted (a rolled-up line with its row) and dated. */
+function spanWords(rows, m) {
+  const h = rows.map((x) => x.row.time);
+  const k = rows.reduce((a, x) => a + 1 + x.row.rolled.length, 0);
   const a = dayOf(Math.min(...h), m.tz);
   const b = dayOf(Math.max(...h), m.tz);
   const nowD = Number.isFinite(ms(m.now)) ? dayOf(ms(m.now), m.tz) : null;
   const span = a.y === b.y && a.mo === b.mo ? (a.d === b.d ? `${a.d} ${MONTHS[a.mo - 1]}` : `${a.d} to ${b.d} ${MONTHS[b.mo - 1]}`)
     : `${a.d} ${MONTHS[a.mo - 1]} to ${b.d} ${MONTHS[b.mo - 1]}`;
-  const thisMonth = nowD && a.y === nowD.y && a.mo === nowD.mo;
-  const lead = m.quiet && thisMonth ? 'Earlier this month' : 'Earlier';
-  const fresh = newHidden(m);
-  return `${lead}: ${plural(k, 'more event', 'more events')}, ${span}${fresh ? `, ${fresh} new since you looked` : ''}`;
+  return { k, span, thisMonth: nowD && a.y === nowD.y && a.mo === nowD.mo };
 }
 
 /**
@@ -677,9 +721,10 @@ function trailerSessions(m) {
     if (!id || SESSION_ITEMS.has(e.kind)) continue;
     ids.add(id);
     const t = timeOf(e);
-    if (t != null && (!last || t > last.at)) last = { at: t, who: e.writer && e.writer !== NR ? writerWords(e.writer) : 'a role not recorded' };
+    // the last is a commit's or a merge's an agent or the owner made: a pipeline run's commit written by GitHub is no session's
+    if (t != null && (e.kind === 'commit' || e.kind === 'merge') && !/^github\b/i.test(String(e.writer || '')) && (!last || t > last.at)) last = { at: t, who: e.writer && e.writer !== NR ? writerWords(e.writer) : 'a role not recorded' };
   }
-  const v = { count: last ? ids.size : 0, last };
+  const v = { count: ids.size, last };
   if (key) trailerMemo.set(key, v);
   return v;
 }
@@ -714,7 +759,8 @@ function atWorkWords(m) {
     const t = trailerSessions(m);
     // round 2 (Design, pack item 19): the commit and who made it, never "a session of the scheduler" (the glossary's
     // automatic process is not a session)
-    return { title: PAGE_WORDS.noSession, sub: t.count ? `The last: a commit by ${t.last.who}, ${clockWords(t.last.at, m.now, m.tz)}` : PAGE_WORDS.noSessionEver, idle: true };
+    return { title: PAGE_WORDS.noSession, sub: t.last ? `The last: a commit by ${t.last.who}, ${clockWords(t.last.at, m.now, m.tz)}`
+      : t.count ? `The list’s events name ${plural(t.count, 'AI session', 'AI sessions')}` : PAGE_WORDS.noSessionEver, idle: true };
   }
   const k = m.openSessions.length;
   return { title: PAGE_WORDS.atWork, sub: k ? `${plural(k, 'session', 'sessions')} at work here · all sessions on this project` : `The pipeline: ${plural(w.runs.length, 'run', 'runs')} on GitHub`, idle: false };
@@ -848,19 +894,32 @@ function projectLineNode(m) {
 }
 /** A sprint's branch (T16): its pull request's, as GitHub gives it, or null. */
 const sprintBranchOf = (r, m) => { const pr = /^PR #(\d+)$/.exec(r.code || ''); return (pr && m.pullHead && m.pullHead(Number(pr[1]))) || null; };
+/** What a sprint is, as its pull request's event says it, or null. */
+function sprintLineOf(r, m) {
+  const pr = /^PR (#\d+)$/.exec(r.code || '');
+  const e = pr ? m.events && m.events.find((x) => x.kind === 'pull request' && x.id.endsWith(`/pull request/${pr[1].slice(1)}`)) : null;
+  return e && e.purpose && e.purpose !== NR ? e.purpose : null;
+}
 const sprintReading = (m) => !m.parts.events || m.state === 'checking';
 /**
- * The lines under a sprint's name (v56 .pw-what): what it is, and its branch. What it is reads "not recorded": its record
- * is its pull request's `## Purpose`, and the page keeps no pull request's body but its `Milestone:`, Context and Why
- * (J12). While the project is being read, a branch not read yet is not called "not recorded".
+ * The lines under a sprint's name (v56 .pw-what): what it is (T12: its pull request's `## Purpose`, from that pull
+ * request's event), and its branch. While the project is being read, neither is called "not recorded" for want of a read.
  */
 function sprintLines(r, m) {
   const b = sprintBranchOf(r, m);
-  return [n('span', { class: 'tl-what' }, `${PAGE_WORDS.whatIs} ${NR}`),
+  const what = sprintLineOf(r, m);
+  return [what || !sprintReading(m) ? n('span', { class: 'tl-what' }, `${PAGE_WORDS.whatIs} ${what || NR}`) : null,
     b || !sprintReading(m) ? n('span', { class: 'tl-what' }, `${PAGE_WORDS.branch} `, b ? code(b) : NR) : null];
 }
 
 /** A level's heading row (LevelRails): PHASE, MILESTONE or SPRINT with its number, its name and its code in grey. */
+/** What each phase is for, in v56's own words, under its heading (PlainTitle; timeline-v56-craft.html:8638-8641). */
+const PHASE_WORDS = {
+  Discovery: 'Shape the idea: what success means, what already exists, the risks and the scope, into a brief you rule on.',
+  Design: 'Decide exactly what will be built and how it will be checked, for you to approve before Build.',
+  Build: 'Write the checks first, then build the work and have it reviewed independently.',
+  Launch: 'Put it live and hand it over; you rule whether it goes live and leaves the desk.',
+};
 function levelNode(r, m) {
   if (!matchOf(r, m).any) return null;
   const hid = hiddenUnder(r, m);
@@ -877,6 +936,7 @@ function levelNode(r, m) {
   if (r.item === 'phase') {
     const cur = m.phase && String(m.phase.number) === r.number;
     return n('section', { class: 'tl-lv phase', 'data-row': r.number, id: `row-${r.number}` }, n('div', { class: 'hd' }, head, cur ? newCountNode(m.bell, m.project) : null),
+      PHASE_WORDS[r.title] ? n('p', { class: 'tl-phw', 'data-k': `tl-phase-words-${r.number}` }, n('b', {}, `${r.title}:`), ` ${PHASE_WORDS[r.title]}`) : null,
       r.children.map((c) => (c.children ? levelNode(c, m) : eventNode(c, m))));
   }
   const evs = countEvents(r);
@@ -912,7 +972,28 @@ function reachOfRow(r) {
 }
 
 /** ShortCard's second line on the list (AC55, T11): what the event changed, in its record's one plain sentence. */
-const outcomeNode = (e) => { const v = outcomeOf(e); return n('p', { class: `oc${v === NR ? ' nr' : ''}` }, v === NR ? `${PAGE_WORDS.changed} ${NR}` : v); };
+function outcomeNode(e, m) {
+  const v = outcomeOf(e);
+  if (v === NR) return n('p', { class: 'oc nr' }, `${PAGE_WORDS.changed} ${NR}`);
+  const long = longWords(v, `row ${e.id}`, m.long);
+  return [n('p', { ...long.attrs, class: `oc${long.attrs.class ? ` ${long.attrs.class}` : ''}` }, long.words), long.more];
+}
+
+// The design's checklist, item 16 (docs/design/audit-2026-10-22.md): long text shows its first three lines, faded, and
+// the whole of it opens with one tap. Words this short never run past three lines at 360 wide, so they carry no button.
+const SHORT_WORDS = 90;
+/**
+ * Words that may run past three lines: { attrs, words, more }. `attrs` marks their element, cut at three lines by the
+ * page's styles until `key` is in `open` (the ones the owner opened); `more` is the button that opens and closes them,
+ * hidden until the page finds the words longer than they show (timeline.js), or null where they are short.
+ */
+function longWords(words, key, open) {
+  const s = String(words ?? '');
+  if (s.length <= SHORT_WORDS) return { attrs: {}, words: s, more: null };
+  const on = open instanceof Set && open.has(key);
+  return { attrs: { class: `tl-long${on ? ' on' : ''}`, 'data-long': key }, words: s,
+    more: n('button', { type: 'button', class: 'tl-more', 'data-more': key, 'aria-expanded': on ? 'true' : 'false', hidden: !on }, on ? PAGE_WORDS.less : PAGE_WORDS.whole) };
+}
 
 /** An event's row (J3): its number on its small line; kind, time and writer; the title; what it changed; the state word; marks; the rolled-up line. */
 function eventNode(r, m) {
@@ -931,13 +1012,13 @@ function eventNode(r, m) {
         : e.number ? n('span', { class: 'num code' }, e.number) : null,
       n('span', { class: 'meta' }, meta),
       r.item === 'session start' ? sessionItemNode(e, m) : n('a', { class: 't', href: pageHref(m.project, { sheet: { kind: r.item === 'handover' ? 'handover' : 'event', id: e.id } }) }, titleOf(e)),
-      outcomeNode(e),
+      outcomeNode(e, m),
       n('span', { class: 'st' }, n('span', { class: `tl-state ${STATE_CLASS[st] || 'q'}` }, e.state_word || NR), marks),
       // the step an address opens is shown in the row it is rolled into, with what it changed (ShortCard at the pointer)
       r.rolled.length ? n('details', { class: 'tl-rolled', open: r.rolled.some((y) => y.id === m.pointer) },
         n('summary', {}, r.rolled.length === 1 ? `1 more step: ${titleOf(r.rolled[0])}` : `${r.rolled.length} more steps`),
         n('ul', {}, r.rolled.map((y) => n('li', { 'data-event': y.id }, code(y.number), ' ', titleOf(y), ' ', n('span', { class: `tl-state ${STATE_CLASS[String(y.state || '').toLowerCase()] || 'q'}` }, y.state_word || NR),
-          y.id === m.pointer ? outcomeNode(y) : null)))) : null));
+          y.id === m.pointer ? outcomeNode(y, m) : null)))) : null));
 }
 
 /**
@@ -1014,6 +1095,7 @@ function sessionsNone(m) {
     : unsaid === read.length ? (read.length === 1 ? `One AI session’s lines are read, but they do not record which project it worked on, so it is not listed here.`
       : `${read.length} AI sessions’ lines are read, but none of them records which project it worked on, so none is listed here.`)
       : `No AI session’s lines name ${m.name} as a project it worked on, so none is listed here.`;
+  if (!t.last) return `${why} The list’s events name ${plural(t.count, 'AI session', 'AI sessions')}.`;
   return `${why} The list’s commits name ${plural(t.count, 'AI session', 'AI sessions')}; the newest of their commits is by ${t.last.who}, ${clockWords(t.last.at, m.now, m.tz)}.`;
 }
 
@@ -1065,7 +1147,7 @@ export function pageNode(m, banners = []) {
     items.push(n('p', { class: 'tl-mempty', 'data-k': 'tl-map-empty' }, `Nothing open matches “${said}”. ${emptyWhere(m)}`));
   }
   if (hidden || m.more) {
-    items.push(n('button', { type: 'button', class: 'tl-earlier', 'data-earlier': m.project, 'data-hidden': hidden ? 'yes' : 'no', 'data-shown': String(m.shown),
+    items.push(n('button', { type: 'button', class: 'tl-earlier', 'data-earlier': m.project, 'data-hidden': hidden ? 'yes' : 'no', 'data-shown': String(m.shown), 'data-around': m.around,
       'data-k': 'tl-earlier', 'aria-label': hidden ? `${earlierWords(m)}: ${PAGE_WORDS.earlier}` : PAGE_WORDS.earlier },
       icon('up'), n('span', {}, earlierWords(m))));
   }
@@ -1073,6 +1155,11 @@ export function pageNode(m, banners = []) {
   // empty, which levelNode then does not draw), NewMark's count heads the list on a line of its own
   if (!m.tree.some((r) => r.item === 'phase' && m.phase && String(m.phase.number) === r.number && matchOf(r, m).any)) items.push(newCountNode(m.bell, m.project));
   for (const r of m.tree) items.push(r.children ? levelNode(r, m) : eventNode(r, m));
+  // J13, AC11: the list drawn around an event an address names: the events after it load a page at a time from here
+  if (m.window.later.length) {
+    items.push(n('button', { type: 'button', class: 'tl-earlier later', 'data-later': m.project, 'data-k': 'tl-later', 'aria-label': `${laterWords(m)}: ${PAGE_WORDS.later}` },
+      icon('down'), n('span', {}, laterWords(m))));
+  }
   // Now: a hairline line, the blue dot and "Now · <time>" in blue, then the read line (timeline-v56-craft.html:3183-3185).
   // S-025 AC6: on a first open, while any part is unread, the list draws no row: it ends "Checking for anything newer…"
   // (the page's read state above it says "Checking <project>…" once)
@@ -1119,6 +1206,7 @@ export const DONE_WORDS = {
   goneLine: 'It is no longer on the list of what waits on you.',
   noAnswer: 'No answer to it is on record.',
   answer: 'The answer on record',
+  unread: 'The desk has not read the answer’s own words yet. Open on GitHub shows them.',
 };
 /** What `stepOf` gives while a part it needs is not read yet: neither found nor missing. */
 export const UNREAD = 'unread';
@@ -1134,6 +1222,56 @@ function kindOfId(id) {
   if (parseMergeCardPath(path)) return 'merge';
   const c = parseCardPath(path);
   return c ? (GATE_KINDS.includes(c.gate) ? 'gate' : 'card') : null;
+}
+
+// ---------- the question, as its answer record puts it ----------
+// how a record names where its question is filed, or that none was: not the question's own words
+const NO_QUESTION = /^(?:questions\/|none\b|reviews\/|put (?:in|to)\b)/i;
+/** The words between `open` and the quote mark that closes it, inner quotations and escaped marks kept, or null where none closes it. */
+function quotedWords(s) {
+  let depth = 0;
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === '\\') { i += 1; continue; }
+    if (!/["“”]/.test(s[i])) continue;
+    const opens = s[i] === '“' || (s[i] === '"' && (i === 0 || (/[\s([—]/.test(s[i - 1]) && /\S/.test(s[i + 1] || ' '))));
+    depth += opens ? 1 : -1;
+    if (depth === 0) return s.slice(1, i).replace(/\\(["\\])/g, '$1').trim();
+  }
+  return null;
+}
+/** One question's words from what follows its key: quoted, or plain up to its last question mark. */
+function askedWords(s) {
+  const t = s.replace(/\s+/g, ' ').trim();
+  const q = /^["“]/.test(t) ? quotedWords(t) : null;
+  if (q) return q;
+  const plain = t.replace(/^["“]/, '').replace(/([?.:])\s\((?:questions|decisions|reviews)\/.*$/, '$1').trim();
+  const at = plain.lastIndexOf('?');
+  return (at > 0 ? plain.slice(0, at + 1) : plain) || null;
+}
+/**
+ * The question an answer record says was put to the owner, whole, or null where the record quotes none. The forms on
+ * record: "Question, as put: …" and "Question (asked …): …", quoted or plain, over one line or several; "Questions …:"
+ * with a numbered list, each item's question; and "Put as: …" or "as put …: …" further down.
+ */
+export function questionPut(text) {
+  const t = String(text || '').replace(/\r\n?/g, '\n');
+  // a key's words run to a blank line, the next key or the choices under it
+  const para = (from) => t.slice(from).split(/\n(?=\s*\n|[A-Z][\w ,()-]{0,40}:|#|\s*[-*]?\s*(?:\*\*)?[A-Z][.:)] )/)[0];
+  for (const m of t.matchAll(/^Question(s?)\b[^:\n]*?(?:\([^\n]*?\)[^:\n]*)?:[ \t]*/gm)) {
+    const from = m.index + m[0].length;
+    const rest = para(from);
+    if (NO_QUESTION.test(rest.trim())) continue;
+    const items = [...t.slice(from).split(/\n\s*\n(?!\s*(?:\d+\.|- ))|\n#/)[0].matchAll(/^ {0,2}(?:\d+\.|-)[ \t]+([\s\S]*?)(?=\n {0,2}(?:\d+\.|-)[ \t]|$(?![\s\S]))/gm)]
+      .map((x) => (/["“]/.test(x[1][0]) ? askedWords(x[1]) : (/^[^?]*\?/.exec(x[1].replace(/\s+/g, ' ')) || [])[0])).filter(Boolean);
+    if (!rest.trim() || m[1] || /^\s*1\. /.test(rest)) {
+      if (items.length) return items.join(' ');
+      if (!rest.trim()) continue;
+    }
+    const w = askedWords(rest);
+    if (w) return w;
+  }
+  const later = /(?:^|[\s(])(?:[Tt]he question, as put|[Aa]s put(?: [^:"“\n]{0,60})?|Put as|Asked by the question tool|Asked in chat):\s*(?=["“])/m.exec(t);
+  return later ? askedWords(para(later.index + later[0].length)) : null;
 }
 
 /** The record that answers a step, among the paths read, or null: J4's own rules for what takes a card or a question off the list. */
@@ -1181,12 +1319,13 @@ export function stepOf(sheetKind, id, ctx) {
     : kind === 'hold' ? 'Hold card' : kind === 'missing card' ? 'Card file not found' : kindWord({ kind });
   // its title: its own record's where that is still on main, else the question as its answer quotes it, else its name
   const text = textOf(own);
-  const quoted = /^Question, as put:\s*["“]([^"”\n]+)/m.exec(textOf(answer) || '');
+  const quoted = questionPut(textOf(answer));
   const asked = text != null && kind === 'question' ? parseQuestion(text, id) : null;
   const title = (asked && asked.titleFromFile && asked.title)
-    || (text != null && card && parseCard(text).title) || (quoted && quoted[1].trim()) || (card ? `${name} ${card.n}` : name);
+    || (text != null && card && parseCard(text).title) || quoted || (card ? `${name} ${card.n}` : name);
   const row = (p) => ({ title: fileWords(p), file: p, opens: readerAddress(ctx.project, p), note: null });
-  return { kind, id, name, title, answer, own, event: at(answer), records: [answer, own].filter(Boolean).map(row) };
+  return { kind, id, name, title, answer, own, event: at(answer), records: [answer, own].filter(Boolean).map(row),
+    unread: Boolean(answer) && textOf(answer) == null };
 }
 
 /** Whether the records read hold a step, for tl-address.js `hasSheet`: true, false, or null while they cannot tell. */
@@ -1214,19 +1353,22 @@ export function doneSheet(step, ctx) {
   const word = step.answer ? DONE_WORDS.answered : DONE_WORDS.gone;
   const asOf = ctx.asOf ? ` That is as the desk last read it, ${clockWords(ctx.asOf, ctx.now, tz)}.` : '';
   const line = step.answer ? DONE_WORDS.answeredLine
-    : `${DONE_WORDS.goneLine}${github && e.state_word && e.state_word !== NR ? ` GitHub’s own word for it: ${e.state_word}.` : ''}${['question', 'card', 'gate'].includes(step.kind) ? ` ${DONE_WORDS.noAnswer}` : ''}${asOf}`;
+    : `${DONE_WORDS.goneLine}${step.kind === 'pull request' && e.state_word === 'Merged' ? ' It is merged.' : ''}${['question', 'card', 'gate'].includes(step.kind) ? ` ${DONE_WORDS.noAnswer}` : ''}${asOf}`;
   const t = step.answer && e ? Date.parse(e.occurred_at !== NR ? e.occurred_at : e.recorded_at) : NaN;
   const words = step.answer ? answerWords(ctx.files && ctx.files[step.answer]) : null;
   const path = step.answer || step.own;
   const gh = github ? e.source : `https://github.com/${ctx.project}/blob/main/${path.split('/').map(encodeURIComponent).join('/')}`;
   const what = kindWhat(step.kind, step.name);
+  const long = longWords(step.title, `step ${step.id}`, ctx.long);
   const node = sheetFrame(`${step.name}: ${word}`, ctx.closeHref, [
     n('p', { class: 'kd' }, kindIcon(step.kind, step.name), step.name, ' ', code(step.id)),
     what ? n('p', { class: 'kl' }, what) : null,
-    n('h2', {}, step.title),
+    n('h2', long.attrs, long.words),
+    long.more,
     n('p', { class: 'by', 'data-k': 'tl-done-state' }, n('span', { class: `tl-state ${step.answer ? 'ok' : 'q'}` }, word), Number.isFinite(t) ? ` ${clockWords(t, ctx.now, tz)}` : null),
     n('p', { class: 'oc' }, line),
-    words ? n('p', { class: 'ln' }, n('b', {}, `${DONE_WORDS.answer}:`), ' ', words) : null,
+    words ? n('p', { class: 'ln' }, n('b', {}, `${DONE_WORDS.answer}:`), ' ', words)
+      : step.unread ? n('p', { class: 'ln', 'data-k': 'tl-done-unread' }, DONE_WORDS.unread) : null,
     n('p', { class: 'acts' }, n('a', { class: 'tl-ink', href: gh, target: '_blank', rel: 'noopener', 'data-k': 'tl-open-github' }, SHEET_WORDS.openGitHub)),
     recordRows(step.records, SHEET_WORDS.records, step.name),
   ], 'tl-done-sheet');

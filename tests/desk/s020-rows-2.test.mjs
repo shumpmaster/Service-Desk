@@ -1,0 +1,339 @@
+// The page's rows, round 2 (S-020 M7; the Design reviewer's and the Reviewer's first returns on the rows). The Builder's
+// own tests. Every record here is MADE UP, but for this repository's own answer records in the first test.
+//  - J13, AC24: an answered question's sheet asks the whole question, and says so where the answer's words are not read;
+//    nothing is said to have left the list while the newest read's list is not known; an unknown event can't be found (AC48);
+//  - checklist 16: long words show three lines, faded, with a button for the rest;
+//  - AC11, J13, AC48, AC19: an old event's address draws a page of rows around it; the page lands at the pointer;
+//  - PlainTitle: the line under each phase heading, in v56's words; a sprint's line from its pull request's Purpose (T12).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { pageModel, pageNode, pagePlaces, drawnRows, overlayOf, questionPut, DONE_WORDS, NR } from '../../src/lib/tl-page.js';
+import { homeModel } from '../../src/lib/tl-home.js';
+import { textOf } from '../../src/lib/tl-shell.js';
+import { resolvePlace, addressOf, place } from '../../src/lib/tl-address.js';
+import { centreY } from '../../src/lib/tl-map.js';
+import { numberEvents } from '../../src/lib/eventnumbers.js';
+import { readTimeline } from '../../src/lib/eventreader.js';
+import { deskWorld, pageOf } from '../../src/public/timeline.js';
+import { memoryStore, keepAt, readKept } from '../../src/lib/tl-place.js';
+import { installDom } from './fake-dom.mjs';
+
+const REPO = 'acme/Desk';
+const NOW = '2026-12-10T18:00:00Z';
+const START = Date.parse('2026-12-01T12:00:00Z');
+const iso = (t) => new Date(t).toISOString().replace('.000Z', 'Z');
+const ev = (k, over = {}) => ({
+  id: `${REPO}/commit/${String(k).padStart(40, '0')}`, project: REPO, kind: 'commit', kind_name: null, title: `Commit ${k}`, plain_title: NR,
+  outcome: NR, state: 'done', state_word: 'Done', who: 'builder', on_behalf_of: null, writer: 'agent builder',
+  occurred_at: iso(START + k * 60_000), recorded_at: iso(START + k * 60_000),
+  offset_known: true, piece: NR, milestones: NR, session: NR, number: null, source: `https://github.com/${REPO}/commit/${k}`,
+  links: [], reconstructed: false, supported_by: [], kept: 'kept', waits_on_owner: false, follows: [], rolls_into: null, ...over });
+const PLAN = { 'docs/projects/P-001.md': '# P-001\n\n## 3. The plan\n- The first thing (M1) · done when it is · phase: Build · sprints: PR #10\n\n## 4. Next\n' };
+const levelsOf = (events, files = PLAN, sprints = []) => { const levels = []; numberEvents(events, () => files, () => sprints, levels); return levels; };
+const model = (events, over = {}) => pageModel({ now: NOW, project: REPO, events, levels: levelsOf(events, over.files || PLAN, over.sprints || []), files: PLAN, sessions: [], runsActive: [],
+  read: { ok: NOW, failed: null }, waiting: [], ...over });
+const all = (node, pred, out = []) => {
+  if (!node || typeof node === 'string') return out;
+  if (pred(node)) out.push(node);
+  for (const c of node.children || []) all(c, pred, out);
+  return out;
+};
+const key = (node, k) => all(node, (x) => x.attrs['data-k'] === k)[0];
+const Q = 'question:P-001-colour';
+const ANSWER = 'decisions/questions/P-001-colour.md';
+const answered = (question, over = {}) => model([ev(1)], { files: { ...PLAN, [ANSWER]: `Ruling: B, the blue one\n\n${question}\n` }, sheet: { kind: 'question', id: Q }, ...over });
+
+// ---------- the question, whole ----------
+test('J13: the heading of an answered question is the whole question as its record puts it, in each form the records use', () => {
+  const forms = [
+    ['Question, as put: "Which colour?"', 'Which colour?'],
+    ['Question, as put: "Should "Checking…" keep its capital, as "Home" does?"', 'Should "Checking…" keep its capital, as "Home" does?'],
+    ['Question, as put: "Say \\"moved\\" on the row?" Options: A, B.', 'Say "moved" on the row?'],
+    ['Question, as put: “Is “moved” enough?”', 'Is “moved” enough?'],
+    ['Question, as put: One view or two?\nOptions, as put: A; B', 'One view or two?'],
+    ['Question (asked in the session on 2026-10-04): do you accept this staying open,\nclosed by a test?\n\nMore.', 'do you accept this staying open, closed by a test?'],
+    ['Question: questions/P-001-colour.md (filed in #3)\n\n## Words\nPut as: "Which blue?" Options: x', 'Which blue?'],
+    ['Questions (asked in the session on 2026-10-07):\n1. Add a step? Recommendation: yes. Yes.\n2. Research first? Yes.', 'Add a step? Research first?'],
+  ];
+  for (const [text, want] of forms) assert.equal(questionPut(`Ruling: A\n${text}\n`), want, text);
+  for (const text of ['Question: none filed. Put to the owner in chat.', 'Question: questions/P-001-colour.md', 'Question: put in chat, no file.']) assert.equal(questionPut(`Ruling: A\n${text}\n`), null, text);
+  const m = answered(forms[1][0]);
+  assert.equal(textOf(all(overlayOf(m).node, (x) => x.tag === 'h2')[0]), forms[1][1]);
+});
+
+test('J13 over this repository\'s own answer records: a quoted question is never cut at a quotation mark inside it', () => {
+  const dir = new URL('../../decisions/questions/', import.meta.url);
+  let quoted = 0;
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.md'))) {
+    const text = readFileSync(new URL(f, dir), 'utf8');
+    const line = /^Question, as put: "(.*)"$/m.exec(text);
+    if (!line) continue;
+    quoted += 1;
+    assert.equal(questionPut(text), line[1].replace(/\\(["\\])/g, '$1').replace(/\s+/g, ' ').trim(), f);
+  }
+  assert.ok(quoted > 30, `${quoted} records quote their question on one line`);
+});
+
+test('AC24: where the answer\'s own words are not read, the sheet says so; read, it gives them and does not', () => {
+  const words = (m) => textOf(overlayOf(m).node);
+  const unread = model([ev(1)], { sheet: { kind: 'question', id: Q }, paths: [ANSWER] });
+  assert.ok(words(unread).includes('Answered') && words(unread).includes(DONE_WORDS.unread), words(unread));
+  const read = answered('Question, as put: "Which colour?"');
+  assert.ok(words(read).includes('B, the blue one') && !words(read).includes(DONE_WORDS.unread));
+});
+
+// ---------- checklist 16 ----------
+test('checklist 16: long words carry a button that opens them, in a row and in a sheet; short ones carry none', () => {
+  const long = 'The desk opens on the newest work and '.repeat(8).trim();
+  const events = [ev(1, { outcome: long }), ev(2, { outcome: 'It is faster.' })];
+  const draw = (open) => pageNode(model(events, { view: { long: new Set(open) } }));
+  const row = (node, k) => all(node, (x) => x.attrs['data-event'] === events[k].id)[0];
+  const [shut, open] = [draw([]), draw([`row ${events[0].id}`])];
+  const parts = (r) => [all(r, (x) => x.attrs['data-long'])[0], all(r, (x) => x.attrs['data-more'])[0]];
+  const [words, more] = parts(row(shut, 0));
+  assert.equal(textOf(words), long, 'the whole of it is on the page');
+  assert.deepEqual([words.attrs.class, more.tag, more.attrs['aria-expanded'], more.attrs.hidden], ['oc tl-long', 'button', 'false', true]);
+  const [on, less] = parts(row(open, 0));
+  assert.deepEqual([on.attrs.class, less.attrs['aria-expanded'], less.attrs.hidden, textOf(less)], ['oc tl-long on', 'true', false, 'Show less']);
+  assert.deepEqual(parts(row(shut, 1)), [undefined, undefined]);
+  const [title] = parts(overlayOf(answered(`Question, as put: "${long}?"`)).node);
+  assert.deepEqual([title.tag, textOf(title)], ['h2', `${long}?`]);
+  const css = readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
+  assert.match(css, /\.tl-long:not\(\.on\) \{[^}]*max-height: 3lh[^}]*overflow: hidden/);
+  assert.match(css, /\.tl-more \{[^}]*min-height: var\(--size-hit\)/);
+});
+
+// ---------- an old event's address ----------
+test('AC11, J13: an old event\'s address draws a page of rows around it, and each side loads a page more; never every row back to it', () => {
+  const events = Array.from({ length: 2500 }, (_, k) => ev(k + 1));
+  const rows = (m) => drawnRows(m).filter((r) => r.item === 'event').map((r) => r.event);
+  const at = (k, around) => model(events, { event: events[k].id, view: around ? { around: { id: events[k].id, earlier: 0, later: 0, ...around } } : {} });
+  const first = at(0);
+  assert.ok(rows(first).includes(events[0].id) && rows(first).length <= 20, `${rows(first).length} rows`);
+  assert.equal(first.window.hidden.length, 0);
+  const mid = at(1200);
+  assert.deepEqual([rows(mid)[0], rows(mid).at(-1), rows(mid).length], [events[1191].id, events[1210].id, 20]);
+  assert.match(textOf(key(pageNode(mid), 'tl-later')), /^Later: 1289 more events, /);
+  assert.match(textOf(key(pageNode(mid), 'tl-earlier')), /^Earlier this month: 1191 more events, /);
+  assert.deepEqual([rows(at(1200, { later: 1 })).length, rows(at(1200, { earlier: 2 })).length], [40, 60]);
+  assert.equal(rows(at(1200, { later: 1 }))[0], events[1191].id, 'later rows come after');
+  // an event on the newest page keeps that page, with no later row
+  const near = at(2490);
+  assert.equal(rows(near).length, 20);
+  assert.equal(key(pageNode(near), 'tl-later'), undefined);
+});
+
+// ---------- the live page ----------
+const home = (over = {}) => ({ now: NOW, openedAt: NOW, projects: [{ project: REPO, url: `https://github.com/${REPO}`, read: { ok: NOW, failed: null }, events: [], newest: null, phase: null }], waiting: [], feed: null, ...over });
+const worldOf = (events, files = PLAN, waiting = []) => ({ projects: [REPO], pages: { [REPO]: { events, levels: levelsOf(events, files), files, sessions: [], runsActive: [] } }, home: home({ waiting }) });
+const PAGE = addressOf(place('project', { project: REPO }));
+/** The page as sandbox.js drives it, over the fake document: `open` draws an address and puts its place. */
+async function live(store, run) {
+  const dom = installDom(PAGE);
+  dom.document.documentElement.scrollHeight = 1e6;
+  try {
+    const { createTimeline } = await import(`../../src/public/timeline.js?rows2=${Date.now()}${Math.random()}`);
+    const tl = createTimeline(store, { fresh: true });
+    let was = null;
+    const open = (address, world) => {
+      dom.location.hash = address;
+      const node = tl.view(address, world).node;
+      const old = dom.document.querySelector('section.tl');
+      if (old) old.replaceWith(node); else dom.document.body.append(node);
+      if (was && was !== address) tl.leftPlace(was);
+      was = address;
+      tl.restorePlace(address);
+    };
+    const off = (sel) => { const r = dom.document.querySelector(sel).getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - centreY(dom.window, dom.document)); };
+    await run({ dom, tl, open, off });
+  } finally {
+    dom.restore();
+  }
+}
+const MANY = Array.from({ length: 300 }, (_, k) => ev(k + 1));
+const waits = [1, 2, 3].map((k) => ({ id: `question:P-001-q${k}`, project: REPO, kind: 'question', name: 'Question', title: `Which ${k}?`, due_at: NOW, holds_up: NR }));
+
+test('FixedCentre, AC19: a page opened from home lands on what waits there, else on Now; with no plan, at the top; Back brings back the place kept', async () => {
+  await live(memoryStore(), async ({ dom, tl, open, off }) => {
+    const tap = (href, wait) => {
+      const a = dom.document.createElement('a');
+      a.setAttribute('href', href);
+      const li = dom.document.createElement('li');
+      if (wait) li.setAttribute('data-wait', wait);
+      li.append(a);
+      dom.document.body.append(li);
+      a.click();
+      dom.document.body.removeChild(li);
+    };
+    const w = worldOf(MANY);
+    open('#/t/', w);
+    tap(PAGE);
+    open(PAGE, w);
+    assert.ok(off('[data-row="now"]') <= 1, 'Now at the pointer');
+    // the owner reads elsewhere on the page, leaves and comes Back: the place kept, not Now
+    dom.window.scrollY = 700;
+    tl.keepPlace(PAGE, 700);
+    open('#/t/', w);
+    dom.window.scrollY = 0;
+    open(PAGE, w);
+    assert.equal(dom.window.scrollY, 700, 'Back');
+    // tapped again from home: opened afresh
+    open('#/t/', w);
+    tap(PAGE);
+    open(PAGE, w);
+    assert.ok(off('[data-row="now"]') <= 1, 'afresh again');
+    // what waits comes first, the row tapped where there are several
+    const held = worldOf(MANY, PLAN, waits);
+    open('#/t/', held);
+    tap(PAGE, waits[2].id);
+    dom.window.scrollY = 5000;
+    open(PAGE, held);
+    const row = `.tl-pwait [data-wait="${waits[2].id}"]`;
+    assert.ok(off(row) <= 1 || dom.window.scrollY === 0, `the step tapped, ${off(row)} from the pointer`);
+    // no plan on record: the top of the list
+    const bare = worldOf(MANY, {});
+    open('#/t/', bare);
+    tap(PAGE);
+    dom.window.scrollY = 5000;
+    open(PAGE, bare);
+    assert.equal(dom.window.scrollY, 0);
+  });
+});
+
+test('AC48: an event\'s address lands that event at the pointer, again as rows come in, and leaves the page alone once the owner scrolls', async () => {
+  const at = addressOf(place('project', { project: REPO, event: MANY[40].id }));
+  const sel = `[data-event="${MANY[40].id}"]`;
+  const reading = (w) => ({ ...w, pages: { [REPO]: { ...w.pages[REPO], unread: { records: true } } } });
+  await live(memoryStore(), async ({ dom, open, off }) => {
+    open(at, worldOf(MANY));
+    assert.ok(off(sel) <= 1, `${off(sel)} from the pointer`);
+  });
+  await live(memoryStore(), async ({ dom, open, off }) => {
+    open(at, reading(worldOf(MANY)));
+    dom.window.scrollY += 333; // rows above came in and moved it
+    open(at, worldOf(MANY));
+    assert.ok(off(sel) <= 1, 'landed again');
+  });
+  await live(memoryStore(), async ({ dom, open, off }) => {
+    open(at, reading(worldOf(MANY)));
+    dom.document.dispatch('wheel', { target: dom.document.body });
+    dom.window.scrollY += 333;
+    const y = dom.window.scrollY;
+    open(at, worldOf(MANY));
+    assert.equal(dom.window.scrollY, y, 'the owner\'s own place');
+  });
+});
+
+test('AC11: the later row draws the page after, by a tap; the earlier row the page before, around the same event', async () => {
+  const at = addressOf(place('project', { project: REPO, event: MANY[40].id }));
+  await live(memoryStore(), async ({ dom, open }) => {
+    open(at, worldOf(MANY));
+    const ids = () => dom.document.querySelectorAll('.tl-list [data-event]').map((x) => x.getAttribute('data-event'));
+    assert.equal(ids().length, 20);
+    dom.document.querySelector('[data-later]').click();
+    assert.deepEqual([ids().length, ids()[0]], [40, MANY[31].id]);
+    dom.document.querySelector('[data-earlier]').click();
+    assert.deepEqual([ids().length, ids()[0]], [60, MANY[11].id]);
+  });
+});
+
+test('AC10: a reload keeps the place through the drawings before the page\'s list is read', async () => {
+  const store = memoryStore();
+  keepAt(store, PAGE, { y: 2000 });
+  await live(store, async ({ dom, tl, open }) => {
+    const unread = { projects: [REPO], pages: { [REPO]: { events: null, levels: [], files: {}, sessions: null, runsActive: null } }, home: home() };
+    const real = dom.window.scrollTo;
+    dom.window.scrollTo = () => { dom.window.scrollY = 0; }; // a few lines: nothing to scroll
+    for (let i = 0; i < 9; i++) open(PAGE, unread);
+    dom.document.documentElement.scrollHeight = 800;
+    tl.keepPlace(PAGE, 0);
+    assert.equal(readKept(store).at[PAGE].y, 2000);
+    dom.window.scrollTo = real;
+    open(PAGE, worldOf(MANY));
+    assert.equal(dom.window.scrollY, 2000);
+  });
+});
+
+// ---------- what left the list, through the desk's own world ----------
+const dates = { oldest: '2026-12-10T17:00:00Z', newest: '2026-12-10T17:00:00Z' };
+function deskOf(paths, dated, { failing = false, ok = Date.parse(NOW) - 60000 } = {}) {
+  const at = Date.parse(NOW);
+  const desk = { states: new Map([['Desk', { lastSuccessAt: ok, failure: failing ? { since: at - 30000, reason: 'x' } : null }]]), openedAt: at, portfolio: () => null };
+  const built = [{ project: { name: 'Desk', repo: REPO, model: 'v3' }, model: { flagged: [] }, snap: { tree: new Map(paths.map((p) => [p, {}])), records: new Map(), history: new Map(dated.map((p) => [p, dates])), headAt: NOW } }];
+  return { desk, built, at };
+}
+const sheetIn = (w, kind, id) => {
+  const r = resolvePlace(addressOf(place('project', { project: REPO, sheet: { kind, id } })), w);
+  const ov = overlayOf(pageOf(r.place, w, homeModel(w.home), {}));
+  return ov ? textOf(ov.node) : null;
+};
+const [OLD, NEW] = ['questions/P-001-colour.md', 'questions/P-001-new.md'];
+
+test('AC24, AC16: a read left unfinished and then failing never says a step that still waits has left the list; a whole one says so, as of its time', () => {
+  const s = deskOf([OLD], [OLD]);
+  deskWorld(s.built, s.desk, s.at);
+  const later = deskOf([OLD, NEW], [OLD]);
+  s.desk.states.set('Desk', later.desk.states.get('Desk'));
+  s.desk.states.get('Desk').lastSuccessAt += 30000;
+  assert.equal(sheetIn(deskWorld(later.built, s.desk, s.at), 'question', 'question:P-001-new'), null, 'unfinished');
+  s.desk.states.get('Desk').failure = { since: s.at - 10000, reason: 'x' };
+  assert.equal(sheetIn(deskWorld(later.built, s.desk, s.at), 'question', 'question:P-001-new'), null, 'unfinished, then failing');
+  const none = deskOf([OLD], [], { failing: true });
+  assert.equal(sheetIn(deskWorld(none.built, none.desk, none.at), 'question', Q), null, 'nothing kept');
+  // a pull request off the list of a read that was whole: gone, and as of that read
+  const words = textOf(overlayOf(model([ev(1, { kind: 'pull request', state: 'other', state_word: 'open', source: `https://github.com/${REPO}/pull/7` })],
+    { sheet: { kind: 'pull request', id: 'pr:7' }, read: { ok: '2026-12-10T15:00:00Z', failed: '2026-12-10T17:00:00Z', failing: true } })).node);
+  assert.ok(words.includes(DONE_WORDS.gone) && /That is as the desk last read it, .*9:00 am\./.test(words), words);
+  assert.ok(!/open\.|GitHub’s own word/.test(words), 'a state the desk kept from an earlier read is not said');
+});
+
+test('AC48: an event the records do not hold can\'t be found, and the page says so; nothing is said until its list is read whole', () => {
+  const s = deskOf([OLD], [OLD]);
+  const at = addressOf(place('project', { project: REPO, event: `${REPO}/commit/none` }));
+  const w = deskWorld(s.built, s.desk, s.at);
+  assert.equal(w.hasEvent(REPO, 'x'), null);
+  assert.equal(resolvePlace(at, w).notFound, null);
+  Object.assign(w.pages[REPO], { events: [ev(1)], unread: { plan: false, records: false, branches: false } });
+  assert.deepEqual([w.hasEvent(REPO, ev(1).id), w.hasEvent(REPO, 'x'), w.hasSheet(REPO, 'event', 'x')], [true, false, false]);
+  assert.match(resolvePlace(at, w).notFound, /^Can.t find/);
+});
+
+test('J13: a step that still waits opens its own sheet, whatever kind its address names', () => {
+  const s = deskOf([OLD], [OLD]);
+  const w = deskWorld(s.built, s.desk, s.at);
+  const own = sheetIn(w, 'question', Q);
+  assert.ok(own);
+  assert.equal(sheetIn(w, 'card', Q), own);
+});
+
+// ---------- what each thing is ----------
+test('PlainTitle: each phase heading has its line under it, in v56\'s own words', () => {
+  const v56 = readFileSync(new URL('../../docs/design/mockups/timeline-v56-craft.html', import.meta.url), 'utf8');
+  const build = /var PWPH = \{[\s\S]*?Build: '([^']*)'/.exec(v56)[1];
+  const m = model([ev(1, { milestones: ['M1'] })]);
+  const phase = all(pageNode(m), (x) => /\bphase\b/.test(x.attrs.class || '') && x.tag === 'section' && textOf(x).includes('Build'))[0];
+  assert.equal(textOf(phase.children[1]), `Build: ${build}`);
+});
+
+test('T12: a sprint\'s line is its pull request\'s Purpose, from that pull request\'s event; "not recorded" without one', () => {
+  const SD = 'shumpmaster/Service-Desk';
+  const pull = (number, purpose) => ({ number, title: 'Open faster', body: `## What this means for you\nThe desk opens faster.\n\n## Tasks\n- [x] a\n${purpose}`, state: 'open', created_at: '2026-12-09T00:00:00Z', html_url: `https://github.com/${SD}/pull/${number}`, head: { ref: 'orch/x' } });
+  const pulls = readTimeline({ now: NOW, projects: [{ project: SD, main: 'a'.repeat(40), commits: [], branches: [], branch_commits: {}, pull_commits: {}, files: {}, files_at: {}, runs: [],
+    pulls: [pull(10, '\n## Purpose\nMake the desk open\nfaster.\n'), pull(11, '')] }] }).events.filter((e) => e.kind === 'pull request');
+  assert.deepEqual(pulls.map((e) => e.purpose), ['Make the desk open faster.', NR]);
+  const events = [10, 11].flatMap((k, i) => [ev(k, { milestones: ['M1'], links: [`https://github.com/${REPO}/pull/${k}`] }), { ...pulls[i], id: `${REPO}/pull request/${k}`, project: REPO }]);
+  const sprints = [10, 11].map((k) => ({ code: `PR #${k}`, milestone: 'M1', pull: String(k), holds: (e) => e.links.some((l) => l.endsWith(`/pull/${k}`)) }));
+  const m = model(events, { sprints, view: { open: 'all' } });
+  const p = pagePlaces(m);
+  assert.deepEqual(Object.entries(p).filter(([k]) => k.startsWith('sprint line')).map(([, v]) => v), ['Make the desk open faster.', NR]);
+  assert.ok(textOf(pageNode(m)).includes('What it is: Make the desk open faster.'));
+});
+
+test('At work now names the last commit or merge by its writer, never a run or a commit GitHub wrote; sessions named elsewhere are still counted', () => {
+  const s = (id) => ({ id });
+  const events = [ev(1, { session: s('session_A') }), ev(2, { writer: 'GitHub', session: s('session_B') }), ev(3, { kind: 'check', session: s('session_C') })];
+  const work = (m) => textOf(key(pageNode(m), 'tl-work') || all(pageNode(m), (x) => /\btl-work\b/.test(x.attrs.class || ''))[0]);
+  assert.match(work(model(events)), /The last: a commit by the Builder/i);
+  assert.match(work(model(events.slice(1))), /The list’s events name 2 AI sessions/);
+});

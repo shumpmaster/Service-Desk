@@ -146,12 +146,12 @@ test('J13, AC24: an answered question\'s address opens its sheet as answered, wi
   assert.ok(textOf(ov.node).includes('Answered') && textOf(ov.node).includes('carry on'));
 });
 
-test('AC24: a step off the list with no answer on record is "No longer on the list", never "answered"; a pull request takes GitHub\'s own word', () => {
+test('AC24: a step off the list with no answer on record is "No longer on the list", never "answered"; a merged pull request is said to be merged', () => {
   const t = textOf(overlayOf(sheet('question', Q, { files: { ...PLAN, 'questions/P-001-colour.md': '# Ruling needed: Which colour?\n' } })).node);
   assert.ok(t.includes('No longer on the list') && t.includes('No answer to it is on record.') && t.includes('Which colour?') && !/Answered/.test(t), t);
   const pull = ev(1, { title: 'Add the map', state_word: 'Merged', source: `https://github.com/${REPO}/pull/7` });
   const pr = textOf(overlayOf(model([pull], { sheet: { kind: 'pull request', id: 'pr:7' } })).node);
-  assert.ok(pr.includes('No longer on the list') && pr.includes('GitHub’s own word for it: Merged.') && pr.includes('Add the map') && !/Answered/.test(pr), pr);
+  assert.ok(pr.includes('No longer on the list') && pr.includes('It is merged.') && pr.includes('Add the map') && !/Answered/.test(pr), pr);
 });
 
 test('nothing is said of a step while the list of what waits is not known, or while it still waits; one no record holds has no sheet', () => {

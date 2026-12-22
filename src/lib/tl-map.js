@@ -109,15 +109,15 @@ const baseMemo = new WeakMap();
  * `plan` whether a plan is on record; `from` the earliest time the list draws (a project with no plan maps what it draws);
  * `pullHead(n)` a pull request's branch name where the read holds it; `plans` the plan's milestones (id -> { name, phase, order }).
  */
-export function mapBase({ lp, phase, plan, from = -Infinity, pullHead = null, plans = new Map() }) {
+export function mapBase({ lp, phase, plan, from = -Infinity, to = Infinity, pullHead = null, plans = new Map() }) {
   const key = lp && lp.tree ? lp.tree : null;
   const pn = phase && Number.isInteger(phase.number) ? phase.number : null;
   // the desk hands a new pull-request lookup at each drawing (tl-sheets.js pageExtras): the cache is keyed on what it
   // answers for this list's pull requests, never on the function itself; a phase's map does not use it at all
-  const sig = `${plan ? 'p' : 'b'}|${pn}|${plan ? '' : `${from}|${headsOf(lp, pullHead)}`}`;
+  const sig = `${plan ? 'p' : 'b'}|${pn}|${plan ? '' : `${from}|${to}|${headsOf(lp, pullHead)}`}`;
   const hit = key ? baseMemo.get(key) : null;
   if (hit && hit.sig === sig) return hit.v;
-  const v = plan ? phaseMap(lp, pn, plans) : branchMap(lp, from, pullHead);
+  const v = plan ? phaseMap(lp, pn, plans) : branchMap(lp, from, to, pullHead);
   if (key) baseMemo.set(key, { sig, v });
   return v;
 }
@@ -181,8 +181,8 @@ function phaseMap(lp, pn, plans) {
 }
 
 /** A project with no plan (BranchMap v50): main and its recent branches, each lane named by its branch alone. */
-function branchMap(lp, from, pullHead) {
-  const rows = lp.rows.filter((x) => x.row.time != null && x.row.time >= from && !SESSION_ITEMS.has(x.row.item));
+function branchMap(lp, from, to, pullHead) {
+  const rows = lp.rows.filter((x) => x.row.time != null && x.row.time >= from && x.row.time <= to && !SESSION_ITEMS.has(x.row.item));
   const head = (k) => (typeof pullHead === 'function' ? pullHead(k) : null);
   // a branch is drawn on its pull request's lane where that pull request names it as its head
   const prByBranch = new Map();
@@ -552,6 +552,24 @@ export function mapNode(m, mm, counts, atNumber = null) {
 
 // ---------- on the page ----------
 /** FixedCentre's centre line: the middle of the list's window, between the floating band and the tab bar. */
+/** How far down the page an element's middle stands from the pointer (FixedCentre), a level's heading standing for it. */
+const offPointer = (el, win, doc) => {
+  const r = ([...(el.children || [])].find((c) => c.classList && c.classList.contains('hd')) || el).getBoundingClientRect();
+  return r.top + r.height / 2 - centreY(win, doc);
+};
+/**
+ * Brings one element to the pointer (FixedCentre). Scrolling moves the floating band, and with it the pointer, so it
+ * measures again until the two meet or the page's end stops it.
+ */
+export function toPointer(el, win, doc) {
+  for (let i = 0; i < 6; i++) {
+    const off = offPointer(el, win, doc);
+    if (Math.abs(off) <= 1) return;
+    const was = win.scrollY;
+    win.scrollBy(0, off);
+    if (win.scrollY === was) return;
+  }
+}
 export function centreY(win, doc) {
   const h = win && Number.isFinite(win.innerHeight) ? win.innerHeight : 0;
   try {

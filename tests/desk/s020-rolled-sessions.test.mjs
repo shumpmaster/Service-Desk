@@ -237,3 +237,18 @@ test('RolledUp: a shown row has the key every event row has, its own, so a redra
     assert.deepEqual(keys.sort(), [`tl-ev ${cid('p1')}`, `tl-ev ${cid('p3')}`].sort());
   } finally { d.stop(); }
 });
+
+test('AC4, EventWeight: a merge on main is a turning point; one into another branch takes the middle weight', async () => {
+  const d = await live();
+  const html = d.html(SD);
+  d.stop();
+  const cls = (n) => (new RegExp(`class="(tl-ev[^"]*)"[^>]*data-event="${id('merge', shaOf(n))}"`).exec(html) || [])[1];
+  assert.match(cls('pull'), /^tl-ev turn\b/);
+  assert.match(cls('back'), /^tl-ev(?! turn| routine)/);
+  const offMain = [];
+  readTimeline({ now: NOW, projects: [{ project: REPO, main: shaOf('direct'), commits: C, files: {} }] }, { offMain });
+  assert.deepEqual(offMain, [id('merge', shaOf('back'))]);
+  const unknown = [];
+  readTimeline({ now: NOW, projects: [{ project: REPO, commits: C, files: {} }] }, { offMain: unknown });
+  assert.deepEqual(unknown, [], 'with no main line read, nothing says where a merge went');
+});

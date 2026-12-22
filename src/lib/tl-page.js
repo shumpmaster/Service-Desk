@@ -522,7 +522,7 @@ export function pageModel(input) {
   return { now, tz, project, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line, mm, lpRows: rows, noList,
     lastMoved: noList && Number.isFinite(ms(input.lastMoved)) ? ms(input.lastMoved) : null,
     read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, pullsFailed: input.pullsFailed || null, tree, window: win, isOpen, auto, inWindow, target: target ? target.row.event.id : null,
-    waiting, quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
+    waiting, offMain: new Set(list(input.offMain)), quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
     projects: list(input.projects), phase, sheet: input.sheet || null, reader: typeof input.reader === 'string' ? input.reader : null, opened: input.opened || null,
     rolls: view.rolls instanceof Map ? view.rolls : new Map(),
     more: input.more === true && parts.main, events, allSessions: list(input.sessions), files: input.files && typeof input.files === 'object' ? input.files : {},
@@ -1106,10 +1106,11 @@ function asListed(e, m) {
 }
 /**
  * How heavy an event's row is (EventWeight, the owner's option A; v56 :6172-6178), as its class: a turning point, a
- * commit's quiet line, or a check's plain row (every other kind).
+ * commit's quiet line, or a check's plain row (every other kind). A merge into another branch, no turning point, takes the
+ * plain row (`offMain`, the reader's; eventreader.js).
  */
-function weightOf(e) {
-  if (TURNING.has(e.kind) || e.waits_on_owner === true || STATE_CLASS[String(e.state || '').toLowerCase()] === 'wait') return ' turn';
+function weightOf(e, m) {
+  if ((TURNING.has(e.kind) && !(e.kind === 'merge' && m.offMain.has(e.id))) || e.waits_on_owner === true || STATE_CLASS[String(e.state || '').toLowerCase()] === 'wait') return ' turn';
   return e.kind === 'commit' ? ' routine' : '';
 }
 // StatusMark's round mark, by the state word's own tone: a check, a cross, an hourglass; none for unknown or other
@@ -1122,9 +1123,9 @@ const STATE_MARK = { ok: 'ok', bad: 'close', wait: 'wait', moving: 'wait' };
 function kindMark(r, m) {
   const e = asListed(r.event, m);
   const tone = STATE_CLASS[String(e.state || '').toLowerCase()];
-  const weight = r.item === 'event' ? weightOf(e) : '';
+  const weight = r.item === 'event' ? weightOf(e, m) : '';
   const plain = r.item !== 'event' || weight === ' routine';
-  return n('i', { class: `tl-ki${weight === ' turn' ? ' turn' : ''}${e.kind === 'merge' ? ' main' : e.kind === 'research' ? ' research' : ''}`, 'aria-hidden': 'true' }, kindIcon(e.kind),
+  return n('i', { class: `tl-ki${weight === ' turn' ? ' turn' : ''}${e.kind === 'merge' && weight ? ' main' : e.kind === 'research' ? ' research' : ''}`, 'aria-hidden': 'true' }, kindIcon(e.kind),
     !plain && STATE_MARK[tone] ? n('i', { class: `mk ${tone}` }, icon(STATE_MARK[tone])) : null);
 }
 
@@ -1169,7 +1170,7 @@ const markNodes = (e) => marksOf(e).map((x) => n('span', { class: `tl-mark${x ==
 function rolledNode(event, m) {
   const y = asListed(event, m);
   const at = y.id === m.pointer;
-  return n('div', { class: `tl-ev rolled${weightOf(y)}${at ? ' is-centre' : ''}`, 'data-row': y.number || y.id, 'data-event': y.id, 'data-k': `tl-ev ${y.id}` },
+  return n('div', { class: `tl-ev rolled${weightOf(y, m)}${at ? ' is-centre' : ''}`, 'data-row': y.number || y.id, 'data-event': y.id, 'data-k': `tl-ev ${y.id}` },
     kindMark({ item: 'event', event }, m),
     n('div', { class: 'tx' }, eventHead(y, timeOf(y), m),
       n('a', { class: 't', href: pageHref(m.project, { sheet: { kind: 'event', id: y.id } }) }, titleOf(y)),
@@ -1199,7 +1200,7 @@ function eventNode(r, m) {
   const roll = rollOf(r, m);
   // the step an address opens is at the pointer itself where its row is drawn, else the row it is rolled into
   const centre = m.target === e.id && !(roll.on && r.rolled.some((y) => y.id === m.pointer));
-  const row = n('div', { class: `tl-ev${plain ? weightOf(e) : ' session'}${centre ? ' is-centre' : ''}`, 'data-row': e.number || e.id, 'data-event': e.id, 'data-k': `tl-ev ${e.id}` },
+  const row = n('div', { class: `tl-ev${plain ? weightOf(e, m) : ' session'}${centre ? ' is-centre' : ''}`, 'data-row': e.number || e.id, 'data-event': e.id, 'data-k': `tl-ev ${e.id}` },
     kindMark(r, m),
     n('div', { class: 'tx' },
       plain ? eventHead(e, r.time, m)

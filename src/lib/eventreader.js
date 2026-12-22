@@ -22,7 +22,11 @@ export function readTimeline(input, options = {}) {
   const reviews = readReviewRounds(input, { eventsOf: (project) => sofar.filter((e) => e.project === project) });
   const events = [...sofar, ...reviews, ...sessionEvents];
   rollCommitsIntoRowX(events);
-  for (const p of ((input && input.projects) || [])) rollCommitsIntoMerges(p, events);
+  for (const p of ((input && input.projects) || [])) {
+    const line = lineMerges(p.commits, p.main);
+    rollCommitsIntoMerges(p, events, line);
+    if (Array.isArray(options.offMain)) options.offMain.push(...offMainOf(p, events, line));
+  }
   const filesByRepo = new Map(((input && input.projects) || []).map((p) => [p.project, p.files || {}]));
   const sprintsByRepo = new Map(((input && input.projects) || []).map((p) => [p.project, sprintsOf(p)]));
   numberEvents(events, (project) => filesByRepo.get(project) || {}, (project) => sprintsByRepo.get(project) || [], options.levels);
@@ -68,16 +72,25 @@ function rollCommitsIntoRowX(events) {
 }
 
 /**
+ * EventWeight ("a merge to main"): the ids of the project's merges the commits held show a merge on main's own line brought
+ * in, so each went into another branch. A merge no such commit accounts for is left out: nothing held says where it went.
+ * Handed out beside the events (`options.offMain`), as the level rows are: J1's form has no field for it.
+ */
+function offMainOf(p, events, line) {
+  const brought = new Set(line.flatMap((x) => x.brought.map((c) => c && c.sha)));
+  return events.filter((e) => e.project === p.project && e.kind === 'merge' && brought.has(e.id.slice(e.id.lastIndexOf('/') + 1))).map((e) => e.id);
+}
+
+/**
  * RolledUp (S-020 AC4; docs/design/library/components/RolledUp/README.md): a pull request's commits roll into its merge, and
  * a build branch's commits into the merge that handed them back, by what the read holds (pullcommits.js rollsOf). A commit
  * already in its (x) step stays there, a merge keeps its own row, and one no such merge brought in keeps `rolls_into` null.
  */
-function rollCommitsIntoMerges(p, events) {
+function rollCommitsIntoMerges(p, events, line) {
   const list = (v) => (Array.isArray(v) ? v : []);
   const byPull = p.pull_commits && typeof p.pull_commits === 'object' ? p.pull_commits : {};
   const pulls = list(p.pulls).filter((x) => x && x.merged_at && x.merge_commit_sha)
     .map((x) => ({ merge: x.merge_commit_sha, shas: list(byPull[x.number]).map((c) => c && c.sha).filter(Boolean) }));
-  const line = lineMerges(p.commits, p.main);
   if (!pulls.length && !line.length) return;
   const rolls = rollsOf(line, pulls);
   const mine = events.filter((e) => e.project === p.project);

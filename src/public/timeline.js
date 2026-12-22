@@ -363,8 +363,8 @@ function cardRecords(cards, pr) {
 export const pageBuilds = { n: 0 };
 // The kept list's form: a kept list of another form is built again from the kept reads. 2: a headless run's page among an
 // event's links (AC13), and a pull request's own words; 3: a merged pull request's head commit; 4: sessions placed by the commits that
-// added their records, and commits rolled into the merge that carried them.
-export const BUILT_FORM = 4;
+// added their records, and commits rolled into the merge that carried them; 5: which merges went into another branch (`offMain`).
+export const BUILT_FORM = 5;
 const pageReadCache = new WeakMap();
 
 // S-025 AC5: in a browser the list is built off the main thread, in a worker (tl-build.js), so no build is one long task;
@@ -402,7 +402,7 @@ function pageBuilder() {
 }
 
 /**
- * The page's list as read: { value: { events, sessions, levels, plans } or null, building (a newer read is being built,
+ * The page's list as read: { value: { events, sessions, levels, offMain, plans } or null, building (a newer read is being built,
  * the value drawn meanwhile is the earlier one) }.
  */
 function readPage(desk, repo, pr, snap, nowMs) {
@@ -440,15 +440,16 @@ function readPage(desk, repo, pr, snap, nowMs) {
       if (!now_ || now_.pending !== key) return;
       // the worker could not build it: built in place at the next drawing
       if (!d) { byRepo.set(repo, { key: now_.key, value: now_.value, inPlace: key }); if (desk && typeof desk.redraw === 'function') desk.redraw(); return; }
-      keep({ events: d.events, levels: d.levels, sessions: pf_.sessionsRead ? d.sessions : null, plans });
+      keep({ events: d.events, levels: d.levels, offMain: d.offMain, sessions: pf_.sessionsRead ? d.sessions : null, plans });
       if (desk && typeof desk.redraw === 'function') desk.redraw();
     });
     return { value: hit ? hit.value : null, building: true };
   }
   const levels = [];
+  const offMain = [];
   pageBuilds.n += 1;
-  const r = readTimeline(input, { levels });
-  const value = { events: r.events, sessions: pf_.sessionsRead ? r.sessions : null, levels, plans };
+  const r = readTimeline(input, { levels, offMain });
+  const value = { events: r.events, sessions: pf_.sessionsRead ? r.sessions : null, levels, offMain, plans };
   keep(value);
   return { value, building: false };
 }
@@ -572,7 +573,7 @@ export function deskWorld(built, desk, nowMs) {
     try {
       const r = readPage(desk, repo, pr, snap, nowMs);
       const v = r && r.value;
-      if (v) Object.assign(pages[repo], { events: v.events, levels: v.levels, sessions: v.sessions, files: pageFiles(desk, repo, pr, v.plans) });
+      if (v) Object.assign(pages[repo], { events: v.events, levels: v.levels, offMain: v.offMain, sessions: v.sessions, files: pageFiles(desk, repo, pr, v.plans) });
       // AC16: the pull requests can't be read: the list is drawn all the same, and the page says so in one line
       if (v && snap.pulls && snap.pulls.failure) pages[repo].pullsFailed = isoOf(snap.pulls.failedAt) || true;
       // AC9: home's strip takes the dots of the list the device holds, as of its read
@@ -689,7 +690,7 @@ export function deskWorld(built, desk, nowMs) {
 export function pageOf(pl, world, home, view, opener = null) {
   const hp = home.projects.find((p) => p.project === pl.project) || {};
   const pg = (world && world.pages && world.pages[pl.project]) || { events: null, runsActive: null };
-  return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, levels: pg.levels, files: pg.files, paths: pg.paths, listHeld: pg.listHeld, sessions: pg.sessions,
+  return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, levels: pg.levels, offMain: pg.offMain, files: pg.files, paths: pg.paths, listHeld: pg.listHeld, sessions: pg.sessions,
     runsActive: pg.runsActive, runsFailed: pg.runsFailed === true, more: pg.more === true, unreadParts: pg.unread || null,
     // S-025 AC3: the page's own reads failing past their third try: AC16's can't-read state, as of the read it shows (AC11;
     // L-0093: the list's read, never the desk's, so `page` marks it)

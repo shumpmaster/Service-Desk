@@ -657,6 +657,20 @@ export const GATE_WORDS = { proceed: 'Go on into the next phase', hold: 'Wait: t
 const plainOf = (s) => String(s || '').replace(/`/g, '').trim();
 const partsEnd = /\s+(?:Brings|Asks of you|Costs):|\s*Can[’']t be undone/;
 
+/** A question's lettered lines, [, letter, words], each with the lines after it that are indented further, which continue it. */
+function wrappedChoices(block) {
+  const out = [];
+  let at = null; // the indent of the choice being read
+  for (const l of block.split('\n')) {
+    const m = /^(\s+)([A-Z])\. (.+)$/.exec(l);
+    const indent = /^\s*/.exec(l)[0].length;
+    if (m) { at = m[1].length; out.push([l, m[2], m[3].trim()]); }
+    else if (at !== null && l.trim() && indent > at) out[out.length - 1][2] += ` ${l.trim()}`;
+    else at = null;
+  }
+  return out;
+}
+
 /**
  * Each choice the record offers: { key, label, words, own, brings, asks, cost, cant_be_undone, recommended, picked }
  * (a card's `## 4. Options` up to "Also accepted, as before", a question's OPTIONS:). `label` is the plain words shown
@@ -692,7 +706,7 @@ export function choicesOf(text, kind = null) {
   const q = t.indexOf('OPTIONS:');
   if (q >= 0) {
     const rec = /^RECOMMENDATION:\s*([A-Z])\b/m.exec(t);
-    for (const m of t.slice(q).matchAll(/^\s+([A-Z])\. (.+)$/gm)) {
+    for (const m of wrappedChoices(t.slice(q))) {
       // the whole choice as the record gives it, " — " and what follows included (AC55, T13)
       const whole = m[2].trim();
       const recommended = Boolean(rec) && rec[1] === m[1];

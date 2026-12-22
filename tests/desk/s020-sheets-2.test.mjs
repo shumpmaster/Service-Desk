@@ -82,6 +82,12 @@ test('AC57 (4), AC55 (3): a question\'s choice ends before the parts its record 
   assert.deepEqual(p.choices.map((x) => [x.label, x.brings]), [['Keep it — the current rule stays, with its cost.', NR], ['Change it', NR]]);
 });
 
+test('AC57 (4), AC55 (3): a choice that wraps onto further-indented lines is read whole, its parts wherever they fall; a line indented as the choice, or less, or after a blank line, is none of it', () => {
+  const block = '\n## In plain words\n- The idea: x.\n\nOPTIONS:\n  A. Build it now,\n     from the list — Brings: the tab\n     works. Costs: one\n       round.\n  Group 2, the rest.\n  B. Hide it\n\n     No choice of its own.\nRECOMMENDATION: B\n';
+  const c = decodedCard({ id: 'question:q', kind: 'question' }, `# Q\n${block}`).parts.choices;
+  assert.deepEqual(c.map((x) => [x.key, x.label, x.words, x.brings, x.cost, x.recommended]), [['A', 'Build it now, from the list', null, 'the tab works.', 'one round.', false], ['B', 'Hide it', null, NR, NR, true]]);
+});
+
 test('AC57 (10): a stop card\'s choices: the plain words first, v56\'s for the key where it draws them, the key after in grey', () => {
   const { files } = cardFiles('S018-D3-AC57B-stop');
   const e = { id: 'P-005-stop-6', project: REPO, kind: 'card', name: 'Stop card', title: 'The work reached the stop rule' };

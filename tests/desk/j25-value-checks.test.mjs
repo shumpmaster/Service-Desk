@@ -203,12 +203,12 @@ test('J25: a newer line\'s malformed time is skipped, never silently replacing i
   assert.equal(isoZ(chi('2026-12-07', '09:00')), '2026-12-07T15:00:00Z');
 });
 
-test('J6 (VT1; draft 11, the Reviewer\'s N2): the blob cache key is desk-blobs-v8, docs/PROJECT.md\'s parse having gained section 6\'s quoted stop rule; desk-blobs-v7 is among the old keys and dropped on load, its parse read afresh', async () => {
+test('J6 (VT1; draft 11, the Reviewer\'s N2): the blob cache key is past desk-blobs-v7 (v8, then v9 from S-020), docs/PROJECT.md\'s parse having gained section 6\'s quoted stop rule; desk-blobs-v7 is among the old keys and dropped on load, its parse read afresh', async () => {
   const { BLOB_CACHE_KEY, OLD_BLOB_CACHE_KEYS, createDesk, POLL_MS } = await import('../../src/lib/scheduler.js');
   const { createStore } = await import('../../src/lib/store.js');
   const { fakeServer, repo } = await import('./fake-desk.mjs');
   const { CONFIG, fakeClock } = await import('./helpers.mjs');
-  assert.equal(BLOB_CACHE_KEY, 'desk-blobs-v8');
+  assert.equal(BLOB_CACHE_KEY, 'desk-blobs-v9');
   assert.ok(OLD_BLOB_CACHE_KEYS.includes('desk-blobs-v7'));
   const doc = withLaunch(J7B_DOC);
   // A v7 parse of this very blob, as a device that loaded the desk before VT1 holds it: no `stopRule`.

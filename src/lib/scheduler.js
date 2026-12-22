@@ -27,9 +27,9 @@ const MAX_BLOB_CALLS_PER_CYCLE = 6;
 // 2026-10-17: a milestone's ` · reached:` part, an answer record's `Milestone:` line and the Chief of
 // Staff's session files, J2, J6, J11 and J13; v7, stage 4 of mockup v2, 2026-10-22: a gate case's
 // proposer's recommendation, AC85; v8, stage VT1 of M3B, 2026-10-27: section 6's miss and stop rule quoted from
-// docs/PROJECT.md, AC97), and list the old keys here so their entries are dropped, not left to fill storage.
-export const BLOB_CACHE_KEY = 'desk-blobs-v8';
-export const OLD_BLOB_CACHE_KEYS = ['desk-blobs-v1', 'desk-blobs-v2', 'desk-blobs-v3', 'desk-blobs-v4', 'desk-blobs-v5', 'desk-blobs-v6', 'desk-blobs-v7'];
+// docs/PROJECT.md, AC97; v9, S-020: a gate case's text, for its plain words, AC55 and AC57), and list the old keys here so their entries are dropped, not left to fill storage.
+export const BLOB_CACHE_KEY = 'desk-blobs-v9';
+export const OLD_BLOB_CACHE_KEYS = ['desk-blobs-v1', 'desk-blobs-v2', 'desk-blobs-v3', 'desk-blobs-v4', 'desk-blobs-v5', 'desk-blobs-v6', 'desk-blobs-v7', 'desk-blobs-v8'];
 // v2 (S-020 piece 10): a history entry keeps its oldest commit's sha, so the page can tell it is on the main line.
 const HISTORY_CACHE_KEY = 'desk-history-v2';
 const OLD_HISTORY_CACHE_KEYS = ['desk-history-v1'];

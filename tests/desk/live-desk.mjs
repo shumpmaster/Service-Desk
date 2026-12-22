@@ -15,10 +15,10 @@ const shaOf = (k) => k.toString(16).padStart(40, '0');
 
 /**
  * `now` the moment; `files` the project's main; `message` its head commit's message; `portfolio` the portfolio's files (none:
- * no portfolio); `name` the project (Service-Desk). Every record came in three hours before `now`. Returns { desk, clock,
+ * no portfolio); `name` the project (Service-Desk); `store` what the device keeps (nothing). Every record came in three hours before `now`. Returns { desk, clock,
  * project, calls, world, open (the project's page shown and read whole), sheet(kind, id) }.
  */
-export function liveDesk({ now, files, message = 'A commit', portfolio = null, name = 'Service-Desk', fail = () => false }) {
+export function liveDesk({ now, files, message = 'A commit', portfolio = null, name = 'Service-Desk', fail = () => false, store = createStore(null) }) {
   const start = Date.parse(now);
   const clock = fakeClock(start);
   const project = CONFIG.projects.find((p) => p.name === name);
@@ -52,7 +52,7 @@ export function liveDesk({ now, files, message = 'A commit', portfolio = null, n
   };
   const kept = new Map();
   const pageStore = { load: async (k) => (kept.has(k) ? JSON.parse(kept.get(k)) : null), save: async (k, v) => { kept.set(k, JSON.stringify(v)); } };
-  const desk = createDesk({ config: { ...CONFIG, projects: [project], ...(portfolio ? { portfolio: PORTFOLIO } : {}) }, call, clock, store: createStore(null), pageStore, isVisible: () => true, onChange: () => {}, j11: true });
+  const desk = createDesk({ config: { ...CONFIG, projects: [project], ...(portfolio ? { portfolio: PORTFOLIO } : {}) }, call, clock, store, pageStore, isVisible: () => true, onChange: () => {}, j11: true });
   const world = () => deskWorld([{ project, model: desk.model(project.name), snap: desk.snapshot(project.name) }], desk, clock.now());
   const sheet = (kind, id, repo = project.repo, w = world()) => {
     const ov = overlayOf(pageOf(place('project', { project: repo, sheet: { kind, id } }), w, homeModel(w.home), null));

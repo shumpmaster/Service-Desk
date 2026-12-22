@@ -9,6 +9,9 @@ import { memoryPageStore } from '../../src/lib/store.js';
 import { pageItemOf } from '../../src/lib/api.js';
 import { readBlobs } from '../../src/lib/github.js';
 import { response } from './helpers.mjs';
+import { readFileSync } from 'node:fs';
+import { installDom } from './fake-dom.mjs';
+import { addressOf, place } from '../../src/lib/tl-address.js';
 import { toHtml } from '../../src/lib/tl-shell.js';
 import { liveDesk, commit, pullNode, eventOf, shaOf, projectOf } from './live-desk-fixture.mjs';
 
@@ -376,6 +379,13 @@ test('S-020 AC4: the timeline\'s key has its two rows, the seven GitHub kinds th
   const marks = key.split('data-kind="').slice(1).map((k) => k.slice(k.indexOf('<svg'), k.indexOf('</svg>')));
   assert.equal(new Set(marks).size, 11, 'eleven different marks');
   assert.match(d.drawn(SD), /Checks and deploys are not shown yet\./);
+  // where the events it explains end: after At work now, above Ahead, in the list's own column
+  const at = (k) => html.indexOf(`data-k="${k}"`);
+  assert.ok(at('tl-list') < at('tl-at-work') && at('tl-at-work') < at('tl-key') && at('tl-key') < at('tl-ahead'), 'after At work now, above Ahead');
+  const css = readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
+  // measured in a browser: the seven end at 333 of 344 at 360 px, and hold one row to 414
+  assert.match(css, /a\.tl-keylink \{[^}]*font: 400 11px\/14px/);
+  assert.match(css, /\.tl-key \.kr \{[^}]*gap: 6px clamp\(4px,/);
   d.stop();
 });
 
@@ -480,4 +490,26 @@ test('S-020 AC55: a pull request the kept list holds as open, closed while the d
   assert.equal(eventOf(next.events(SD), 'pull request', 3).state_word, 'closed');
   assert.equal(next.asked.filter((x) => / pulls /.test(x)).length, 0, 'no read more');
   next.stop();
+});
+
+test('S-020 AC4, AC53 (DOM): the Words sheet opened from the key closes back to the page it was opened from, never home', async () => {
+  const { commits } = line();
+  const d = liveDesk({ [SD]: { commits, pulls: () => [] } });
+  await d.open(SD);
+  const at = addressOf(place('project', { project: projectOf(SD).repo }));
+  const dom = installDom(at);
+  try {
+    const { createTimeline } = await import(`../../src/public/timeline.js?key=${Date.now()}`);
+    const tl = createTimeline(null, { fresh: true });
+    dom.document.body.append(tl.view(dom.location.hash, d.world()).node);
+    const key = dom.document.querySelector('[data-k="tl-key-open"]');
+    dom.document.dispatch('click', { target: key });
+    dom.location.hash = key.getAttribute('href').replace(/^#/, '');
+    dom.document.querySelector('section.tl').replaceWith(tl.view(dom.location.hash, d.world()).node);
+    assert.ok(dom.document.querySelector('[data-k="tl-words"]'), 'Words is open');
+    assert.equal(dom.document.querySelector('.tl-gl .tl-sheet-close').getAttribute('href'), at);
+  } finally {
+    dom.restore();
+    d.stop();
+  }
 });

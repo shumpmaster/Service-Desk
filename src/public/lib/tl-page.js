@@ -1018,6 +1018,8 @@ export function pageNode(m, banners = []) {
       n('b', {}, nowW.title), n('span', { class: 's' }, nowW.sub)));
   }
   items.push(atWorkNode(m));
+  // the timeline's key (AC4) where the events it explains end, above what is ahead; a page that keeps no list has none
+  if (!m.noList) items.push(keyNode());
   items.push(aheadNode(m).node);
   const ov = overlayOf(m);
   const sheet = ov ? ov.node : null;
@@ -1030,8 +1032,6 @@ export function pageNode(m, banners = []) {
     // under the top row only where no card is drawn; being read or unreadable, ProjectStates' block says its words once
     band, m.mm ? null : summaryShown(m) ? summaryNode(m) : null, banners, stateNode(m), waitingNode(m),
     n('div', { class: 'tl-list', 'data-k': 'tl-list' }, items),
-    // the timeline's key (AC4), at its foot; a page that keeps no list has none
-    m.noList ? null : keyNode(),
     n('i', { class: 'tl-centre', 'aria-hidden': 'true' }),
     sheet ? [n('a', { class: 'tl-scrim', href: pageHref(m.project), 'aria-label': 'Close the sheet', tabindex: '-1' }), sheet] : null);
 }

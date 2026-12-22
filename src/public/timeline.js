@@ -826,7 +826,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
           const x = document.querySelector('.tl-blsheet .tl-sheet-close');
           if (x && x.focus) x.focus({ preventScroll: true });
         }
-        const o = e.target && e.target.closest ? ['a[data-words-entry]', 'a.tl-qbtn', 'a.tl-bell', 'a[data-from]'].map((q) => e.target.closest(q)).find(Boolean) : null;
+        const o = e.target && e.target.closest ? ['a[data-words-entry]', 'a.tl-qbtn', 'a.tl-keylink', 'a.tl-bell', 'a[data-from]'].map((q) => e.target.closest(q)).find(Boolean) : null;
         if (o && typeof location !== 'undefined') {
           came = { to: o.getAttribute('href'), from: `#${String(location.hash || '/t/').replace(/^#/, '')}`, entry: o.getAttribute('data-words-entry'), label: o.getAttribute('data-from'), lit: false };
         }

@@ -127,14 +127,14 @@ test('TopPills: the phase pill\'s menu has the gates between the phases; a phase
 });
 
 // ---------- on the page ----------
-const world = () => ({ projects: [REPO], hasSheet: () => null, hasEvent: () => true,
-  pages: { [REPO]: { events: EVENTS, levels: LEVELS, files: FILES, sessions: [], runsActive: [] } },
+const world = (events = EVENTS, levels = LEVELS) => ({ projects: [REPO], hasSheet: () => null, hasEvent: () => true,
+  pages: { [REPO]: { events, levels, files: FILES, sessions: [], runsActive: [] } },
   home: { now: NOW, openedAt: NOW, projects: [{ project: REPO, url: `https://github.com/${REPO}`, read: { ok: NOW, failed: null }, events: [], newest: null, phase: null }], waiting: [], feed: null } });
 const PAGE = addressOf(place('project', { project: REPO }));
 const settle = () => new Promise((ok) => { setTimeout(ok, 40); });
 
 /** Runs `fn` over a page in the fake DOM whose rows stand where `tops` puts them: [selector, top, height]. */
-async function onPage({ hash = PAGE, reduce = null }, fn) {
+async function onPage({ hash = PAGE, reduce = null, events, levels }, fn) {
   const dom = installDom(hash);
   const saved = Object.getOwnPropertyDescriptor(FakeElement.prototype, 'getBoundingClientRect');
   const errors = [];
@@ -160,7 +160,7 @@ async function onPage({ hash = PAGE, reduce = null }, fn) {
     const tl = createTimeline(null, { fresh: true });
     const show = (h) => {
       dom.location.hash = h;
-      const { node, address } = tl.view(h, world());
+      const { node, address } = tl.view(h, world(events, levels));
       for (const c of dom.document.body.children) if (c.tagName === 'SECTION') dom.document.body.removeChild(c);
       dom.document.body.append(node);
       tl.restorePlace(address);
@@ -268,6 +268,58 @@ test('TopPills: the map follows the phase at the pointer as the pill does: drawn
   });
 });
 
+test('TopPills: a row with no number (a session\'s start, a handover) names the phase whose section holds it, and Now the project\'s own', async () => {
+  // a session whose commits stand in two of phase 1's milestones, so its rows stand in the phase itself, in no fold
+  const of = (e, extra = {}) => ({ ...e, session: 'session_A', ...extra });
+  const own = [of(ev('c0', '1.1.1', '2026-12-17T10:00:00Z')), of(ev('c1', '1.2.1', '2026-12-17T11:00:00Z'))];
+  const told = { reconstructed: true, supported_by: own.map((e) => e.source) };
+  const events = [...LANED.filter((e) => e.number !== '1.1.1'), ...own,
+    of(ev('s', null, '2026-12-17T09:00:00Z'), { kind: 'session start', ...told }), of(ev('h', null, '2026-12-17T12:00:00Z'), { kind: 'handover', ...told })];
+  await onPage({ events, levels: LANED_LEVELS }, async ({ dom, show, at, q }) => {
+    show(PAGE);
+    const said = () => [q('.tl-pill.phase summary .nm').textContent, q('svg.tl-bm').getAttribute('aria-label')];
+    const to = async (...tops) => { at.tops = [...FRAME, ...tops]; dom.window.dispatch('scroll'); await settle(); };
+    const rows = [...dom.document.querySelectorAll('.tl-ev.session')];
+    assert.equal(rows.length, 2, 'both rows are drawn');
+    for (const el of rows) {
+      const id = el.getAttribute('data-row');
+      assert.ok(el.closest('.tl-lv.phase').getAttribute('data-row') === '1' && !/^[\d.]+$/.test(id));
+      await to(['[data-row="1"]', 210, 400], [`[data-row="${id}"]`, 440, 40]);
+      assert.equal(q('.tl-list .is-centre'), el);
+      assert.deepEqual(said(), ['Discovery', 'Branch map of the Discovery phase']);
+      await to(['[data-row="now"]', 440, 40]);
+      assert.deepEqual(said(), ['Design', 'Branch map of the Design phase'], 'no phase holds Now');
+    }
+  });
+});
+
+test('MilestoneSelect, FixedCentre: at a phase\'s edge with a milestone selected the card keeps its height, so the pointer rests: one redraw for one crossing', async () => {
+  // what comes and goes with the phase, the selection or the filter is laid over the card, never in its flow
+  const css = fs.readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
+  const laidOver = (sel) => new RegExp(`^\\${sel} \\{ position: absolute;`, 'm').test(css);
+  for (const sel of ['.tl-mchip', '.tl-mf']) assert.ok(laidOver(sel), sel);
+  const m = model({ events: LANED, levels: LANED_LEVELS, view: { open: new Set(), pages: 1, map: { sel: '1.1' } } });
+  const flow = (card) => card.children.filter((c) => !cls('tl-mchip')(c) && !cls('tl-mf')(c)).map((c) => [c.attrs.class, (all(c, (x) => x.tag === 'svg' && x.attrs.height)[0] || { attrs: {} }).attrs.height]);
+  const [own, other] = [mapCardNode(m), mapCardNode(m, 1)];
+  assert.deepEqual([own, other].map((c) => all(c, cls('tl-mchip')).length), [0, 1], 'the chip shows in its milestone\'s own phase');
+  assert.deepEqual(flow(own), flow(other), 'and all that stands in the card\'s flow is as tall in both');
+  await onPage({}, async ({ dom, show, at, q }) => {
+    show(PAGE);
+    let swaps = 0;
+    const step = async (y) => {
+      // the band as the browser lays it out: taller by the chip's row only if the chip stands in the flow
+      const band = () => 200 + (q('.tl-mchip') && !laidOver('.tl-mchip') ? 26 : 0);
+      at.tops = [['.tl-band', 0, band()], ['.tl-tabbar', 700, 60], ['[data-row="1"]', y - 300, 300], ['[data-row="1.1.1"]', y - 40, 40], ['[data-row="2"]', y, 300]];
+      const was = q('svg.tl-bm');
+      dom.window.dispatch('scroll');
+      await settle();
+      if (q('svg.tl-bm') !== was) swaps += 1;
+    };
+    for (const y of [440, 452, 452, 452, 452]) await step(y);
+    assert.equal(swaps, 1);
+  });
+});
+
 test('Motion M4: opening a project from home pushes it in from the right, drawn first; Back reverses it from where it stands; the layer left is no place of its own', async () => {
   await onPage({ hash: '#/t/', reduce: false }, async ({ dom, show, moves, q }) => {
     show('#/t/');
@@ -338,5 +390,8 @@ test('AC17: a menu\'s row, the summary line and an event\'s title take a finger 
   const css = fs.readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
   const rule = /\.tl-menu-row::after, \.tl a\.tl-sum::after, \.tl-ev a\.t::after \{([^}]*)\}/.exec(css);
   assert.ok(rule && /top: min\(0px, calc\(\(100% - var\(--size-hit\)\) \/ 2\)\)/.test(rule[1]) && /bottom: min\(0px/.test(rule[1]));
+  // the words under a session's title fade out under a mask, which paints over what stands before it: the title's area stays above
+  assert.ok(/\.tl-long\.cut \{[^}]*mask-image/.test(css) && /html\.tl-page \.tl \.tl-ev a\.t \{ z-index: 1; \}/.test(css));
+  assert.ok(/\.tl-ev a\.t:has\(\+ button\)::after \{ top: min\(0px, calc\(100% - var\(--size-hit\)\)\); bottom: 0; \}/.test(css), 'a button right under a title keeps its own area');
   assert.ok(/--size-row-menu: 42px/.test(css), 'the row is drawn as the library has it');
 });

@@ -152,7 +152,7 @@ html.tl-page .tl a.tl-textbtn { display: inline-flex; align-items: center; min-h
   box-shadow: inset 0 -1px 0 rgba(60,60,67,.14); }
 .tl-hh .lab { margin: 0; display: flex; align-items: center; gap: 6px; font: 600 12px/16px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: #4f5156; }
 .tl-hh .lab i { width: 7px; height: 7px; border-radius: 50%; background: var(--status-moving-dot); flex: none; }
-.tl-hh.off .lab i { background: var(--text-3); }
+.tl-hh.off .lab i, .tl-hh .lab.unread i { background: var(--text-3); }
 .tl-hh h1 { margin: 4px 0 0; font: 800 34px/1.12 var(--font-sans); letter-spacing: -.01em; color: var(--text-1); }
 .tl-hh .mk { display: block; width: 36px; height: 4px; border-radius: 2px; margin-top: 10px; background: linear-gradient(90deg, #3d73f5, #8b6cf2); }
 /* AC15's fallback beside the as-of time, in StatusMark's grey text tag */
@@ -262,7 +262,6 @@ html.tl-page .tl a.tl-prow { width: 100%; display: flex; align-items: center; ga
 .tl-strip .wt { font: 600 11px var(--font-sans); fill: var(--status-wait-tag); }
 .tl-strip .ev { fill: var(--text-3); }
 .tl-strip .ev.merge { fill: var(--main-mark); }
-.tl-strip .ev.bad { fill: var(--status-bad-dot); }
 .tl-strip .ev.wait { fill: var(--status-wait-dot); }
 .tl-strip .now { fill: var(--accent-select); stroke: var(--now-block); stroke-width: 2.5; }
 
@@ -463,7 +462,9 @@ html.tl-page .tl a.tl-work { color: var(--text-1); }
 .tl-work .d.idle { background: none; box-shadow: inset 0 0 0 1.5px var(--text-2); }
 /* S-025 AC6: At work now being read, nothing known at work: the being-read look's pulsing grey dot (.tl-checking's) */
 .tl-work .d.reading { background: var(--text-3); }
-@media (prefers-reduced-motion: no-preference) { .tl-work .d:not(.idle) { animation: tl-pulse 1.6s ease-in-out infinite; } }
+/* AC5: whether anyone is at work here can't be read: grey and still, never the green of moving */
+.tl-work .d.unknown { background: var(--icon); }
+@media (prefers-reduced-motion: no-preference) { .tl-work .d:not(.idle, .unknown) { animation: tl-pulse 1.6s ease-in-out infinite; } }
 .tl-work .t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .tl-work .t > b { font: 600 15px/20px var(--font-sans); }
 .tl-work small, .tl-work p { margin: 0; font: 400 13px/18px var(--font-sans); color: var(--text-2-on-field); }
@@ -539,10 +540,12 @@ html.tl-page .tl .tl-recs a { display: grid; grid-template-columns: 1fr auto; co
 .tl-slink .sl b { color: var(--text-1); }
 .tl-checks { list-style: none; margin: 4px 0 0; padding: 0; }
 .tl-checks li { display: flex; align-items: center; gap: 8px; min-height: var(--size-hit); font: 400 15px/20px var(--font-sans); }
-.tl-checks .d { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--status-wait-dot); }
+.tl-checks .d { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--icon); }
+.tl-checks .wait .d { background: var(--status-wait-dot); }
 .tl-checks .ok .d { background: var(--status-ok); }
 .tl-checks .bad .d { background: var(--status-bad-dot); }
-.tl-checks .w { padding: 0 6px; border-radius: var(--radius-6); font-weight: 600; font-size: 13px; color: var(--status-wait-tag); background: var(--status-wait-tag-bg); }
+.tl-checks .w { padding: 0 6px; border-radius: var(--radius-6); font-weight: 600; font-size: 13px; color: var(--text-2-on-field); background: var(--fill); }
+.tl-checks .wait .w { color: var(--status-wait-tag); background: var(--status-wait-tag-bg); }
 .tl-checks .ok .w { color: var(--status-ok-tag); background: var(--status-ok-tag-bg); }
 .tl-checks .bad .w { color: var(--status-bad-tag); background: var(--status-bad-tag-bg); }
 .tl-checks .t { flex: 1; }
@@ -751,7 +754,9 @@ html.tl-page .tl .tl-br .sw { flex: none; display: grid; place-items: center; wi
 .tl-br .sw[aria-checked="false"] i { background: var(--press-fill); box-shadow: inset 0 0 0 1px var(--control-border); }
 .tl-br .sw[aria-checked="false"] i::after { left: 2px; }
 /* MilestoneSelect's chip, on a row of its own (v56), with the cross that clears it */
-.tl-mchip { display: flex; justify-content: flex-end; align-items: center; gap: 2px; margin: 2px 0 0; }
+/* laid over the card on the row beneath main's line, across from main's word (v56 .sl-chip), so that selecting, clearing or
+   crossing into a phase without the milestone never changes the card's height, and with it the pointer */
+.tl-mchip { position: absolute; right: var(--map-card-pad); bottom: 14px; display: flex; align-items: center; gap: 2px; margin: 0; white-space: nowrap; }
 .tl-mchip .cw { font: 600 11px/16px var(--font-sans); color: var(--accent-text); padding: 1px 8px; border-radius: 9px; background: var(--surface); box-shadow: 0 0 0 1px var(--accent-text); }
 .tl-mchip .code { font: 600 11px/16px var(--font-sans); color: var(--accent-text); }
 html.tl-page .tl .tl-mchip button { display: grid; place-items: center; width: var(--size-hit); height: var(--size-hit); margin: -10px -10px -10px 0; color: var(--accent-text); }
@@ -759,10 +764,10 @@ html.tl-page .tl .tl-mchip button { display: grid; place-items: center; width: v
 /* MapFold's handle in the card's foot, and the folded card's one line */
 html.tl-page .tl .tl-mhd { position: absolute; left: 50%; bottom: -11px; width: 64px; height: var(--size-hit); margin-left: -32px; display: flex; align-items: center; justify-content: center; }
 .tl-mhd::after { content: ""; width: 36px; height: 5px; border-radius: 3px; background: var(--text-2); opacity: .45; }
-.tl-mfold { display: flex; align-items: center; gap: 4px; margin: 0; min-height: 22px; font: 400 13px/18px var(--font-sans); color: var(--map-card-word); }
+.tl-mfold { white-space: nowrap; display: flex; align-items: center; gap: 4px; margin: 0; min-height: 22px; font: 400 13px/18px var(--font-sans); color: var(--map-card-word); }
 .tl-mfold b { font-weight: 600; color: var(--text-1); font-variant-numeric: tabular-nums; }
-.tl-mfold .sq { margin-left: auto; display: flex; gap: 3px; }
-.tl-mfold .sq i { width: 7px; height: 7px; border-radius: 2px; background: var(--map-dot); }
+.tl-mfold .sq { margin-left: auto; min-width: 0; overflow: hidden; display: flex; gap: 3px; }
+.tl-mfold .sq i { flex: none; width: 7px; height: 7px; border-radius: 2px; background: var(--map-dot); }
 .tl-mfold .sq i.on { background: var(--accent-select); } .tl-mfold .sq i.wait { background: var(--status-wait-dot); } .tl-mfold .sq i.bad { background: var(--status-bad-dot); }
 .tl-mfold .sq i.plan { background: none; box-shadow: inset 0 0 0 1px var(--map-dot); }
 /* the list as a cut leaves it (MapFilter v41, v45) */
@@ -897,6 +902,10 @@ html.tl-page.tl-ahead-on .tl-bm-vp:has(+ .tl-pm-vp) { display: none; }
 /* AC17: 44 px to the finger, by touch area and not by growing what is drawn: a menu's rows (42), the summary line (36), an event's title */
 html.tl-page .tl .tl-menu-row, html.tl-page .tl a.tl-sum, html.tl-page .tl .tl-ev a.t { position: relative; }
 .tl-menu-row::after, .tl a.tl-sum::after, .tl-ev a.t::after { content: ""; position: absolute; left: 0; right: 0; top: min(0px, calc((100% - var(--size-hit)) / 2)); bottom: min(0px, calc((100% - var(--size-hit)) / 2)); }
+/* a long "Set out to" cut with a fade (.tl-long.cut's mask) is painted over what stands before it: the title's area stays on top */
+html.tl-page .tl .tl-ev a.t { z-index: 1; }
+/* a title with a button right under it takes its room from the small line above, so the button keeps its own 44 */
+.tl-ev a.t:has(+ button)::after { top: min(0px, calc(100% - var(--size-hit))); bottom: 0; }
 
 /* the push (Motion M4, v34): the place left, beside the one that comes in, while both move (timeline.js startPush) */
 .tl-leaving { position: fixed; top: 0; bottom: 0; z-index: 10; min-height: 0; padding: 0; overflow: hidden; pointer-events: none; background: none; }

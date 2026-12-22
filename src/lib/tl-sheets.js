@@ -91,6 +91,8 @@ export function kindIcon(kind, name = null) {
 
 // ---------- the state's word and tone; who wrote a record, who acted, whose decision it was (AC3, AC5, AC8) ----------
 export const STATE_CLASS = { done: 'ok', passed: 'ok', merged: 'ok', answered: 'ok', approved: 'ok', failed: 'bad', stopped: 'bad', 'waiting on you': 'wait', running: 'moving', queued: 'moving' };
+/** A check's colour (CheckList, AC5): amber only where it waits on the owner; under way, queued, cancelled, unknown or other are grey. */
+const checkTone = (state) => STATE_CLASS[String(state || '').toLowerCase()] || 'q';
 /** The desk's name for who wrote a record (the card map's role names, AC53; PlainTitle: the scheduler). */
 export function writerWords(w) {
   const s = String(w == null ? NR : w);
@@ -564,9 +566,8 @@ export function eventSheet(e, ctx) {
     const id = (/\/actions\/runs\/(\d+)/.exec(String(e.source)) || [])[1] || null;
     const name = (id && typeof ctx.runName === 'function' && ctx.runName(id)) || 'The workflow run';
     places[`checklist ${name}`] = `${name} ${e.state_word || NR}`;
-    const st = String(e.state || '').toLowerCase();
     parts.push(n('h3', {}, SHEET_WORDS.checks), n('ul', { class: 'tl-checks', 'data-k': 'tl-checklist' },
-      n('li', { class: st === 'failed' ? 'bad' : st === 'passed' || st === 'done' ? 'ok' : 'wait' }, n('i', { class: 'd', 'aria-hidden': 'true' }),
+      n('li', { class: checkTone(e.state) }, n('i', { class: 'd', 'aria-hidden': 'true' }),
         n('span', { class: 't' }, n('b', {}, name), ' ', n('span', { class: 'w' }, e.state_word || NR)), code(id ? `run ${id}` : null))));
   }
   // a pull request's branch, as GitHub gives it (T16), and its checks (CheckList, v48): each run the page has already
@@ -1144,11 +1145,11 @@ export function wordsNode({ closeHref, entry = null } = {}) {
 /**
  * A workflow run as CheckList draws it: { id, name, word, tone }, its state and word J2's (src/lib/states.js runState,
  * stateWord): timed out is failed, "Failed"; queued and pending are "Queued"; anything J2 does not list is other, with
- * GitHub's own word. Never "Passed" for a failed run.
+ * GitHub's own word. Never "Passed" for a failed run. `ownerRequired`: a run held for approval waits on the owner (J2).
  */
-export function runRow(r) {
-  const { state, word } = runState(r);
-  return { id: r.id, name: str(r.name) || 'The workflow run', word, tone: state === 'passed' || state === 'done' ? 'ok' : state === 'failed' ? 'bad' : 'wait' };
+export function runRow(r, ownerRequired = false) {
+  const { state, word } = runState(r, { ownerRequired });
+  return { id: r.id, name: str(r.name) || 'The workflow run', word, tone: checkTone(state) };
 }
 
 /**
@@ -1166,7 +1167,7 @@ export function pageExtras(repo, snap, pr, pulls = snap && snap.pulls && snap.pu
   const shas = new Map(snap && snap.pullPages ? parsePulls(snap.pullPages).pulls.filter((x) => x && str(x.headSha)).map((x) => [x.number, x.headSha]) : []);
   return { runName: (id) => names.get(String(id)) || null, pullHead: (k) => heads.get(k) || null,
     // the runs read are those on main's head commit and the newest, never one pull request's: none of them on its head is no "yet"
-    pullChecks: (k) => { if (!snap || !snap.checkPages) return null; const sha = shas.get(k); const on = sha ? runs.filter((r) => r.headSha === sha) : []; return on.length ? on.map(runRow) : false; },
+    pullChecks: (k) => { if (!snap || !snap.checkPages) return null; const sha = shas.get(k); const on = sha ? runs.filter((r) => r.headSha === sha) : []; return on.length ? on.map((r) => runRow(r, projectConfigOf(repo).deploysNeedOwner === true)) : false; },
     holdPage: holdPageOf(repo, runs, snap && str(snap.head)),
     version: pr && typeof pr.head === 'string' ? pr.head : pr && pr.head && typeof pr.head.sha === 'string' ? pr.head.sha : null };
 }

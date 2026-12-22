@@ -151,6 +151,8 @@ function readProject(p, options) {
   const isMergeCommit = (c) => (c.parents || []).length > 1 || mergeShaOfPull.has(c.sha);
   const inMergedPull = new Set();
   for (const x of mergedPulls) list(map(p.pull_commits)[x.number]).forEach((c) => inMergedPull.add(c.sha));
+  const pullsOfCommit = new Map(); // commit sha -> the pull requests that hold it, in the read's order
+  for (const x of pulls) for (const sha of new Set(list(map(p.pull_commits)[x.number]).map((k) => k.sha))) { if (!pullsOfCommit.has(sha)) pullsOfCommit.set(sha, []); pullsOfCommit.get(sha).push(x.number); }
   const mainShas = new Set(mainCommits.map((c) => c.sha));
 
   const cInfo = (c) => {
@@ -237,7 +239,7 @@ function readProject(p, options) {
       // AC12: the milestones a commit feeds, from its own `Milestone:` line, else the `milestones:` line of the spec its
       // `Spec:` trailer names (that spec's header, as the read holds it)
       milestones: commitMilestones(i),
-      links: withRun(slug, pulls.filter((x) => list(map(p.pull_commits)[x.number]).some((k) => k.sha === c.sha)).map((x) => pullUrl(x.number)), runOf(i.tr['Agent-Session'])),
+      links: withRun(slug, (pullsOfCommit.get(c.sha) || []).map(pullUrl), runOf(i.tr['Agent-Session'])),
     }));
   }
 
@@ -262,21 +264,26 @@ function readProject(p, options) {
       state: 'done', word: 'Merged',
       who, writer, reconstructed, supported_by: supported,
       occurred_at: first(pr && pr.merged_at, i && i.authorDate), recorded_at: first(i && i.committerDate, pr && pr.merged_at),
-      milestones: pr && pr.body ? milestonesOf(pr.body) : i ? commitMilestones(i) : NR,
+      milestones: pr && pr.body && !pr.from_merge ? milestonesOf(pr.body) : i ? commitMilestones(i) : NR,
       session: i ? sessionOf(i.tr['Agent-Session']) : NR,
       links: withRun(slug, pr ? [pullUrl(pr.number)] : [], i && runOf(i.tr['Agent-Session'])),
     }));
   }
 
   // ---- pull requests
+  // the first commit that carries each session's trailer and names its agent, found once
+  let agents = null;
+  const agentsOf = () => agents || (agents = [...commitIndex.values()].map(cInfo).filter((i) => i.agent));
   for (const pr of pulls) {
     const n = pr.number;
+    // AC2: one no read gives, known only by the merge commits that name it (pullcommits.js pullsOfMerges)
+    const rests = list(pr.from_merge).map(commitUrl);
     const head = byPrefix(pr.head && pr.head.sha) || list(map(p.pull_commits)[n]).slice(-1)[0];
     let v = viaCommit(head);
     if (v.who === NR) {
       // The body's session link, where a commit of the read carries that session's trailer.
       const link = /claude\.ai\/code\/(session_[A-Za-z0-9]+)/.exec(String(pr.body || ''));
-      const named = link && [...commitIndex.values()].map(cInfo).find((i) => i.agent && String(i.tr['Agent-Session']).startsWith(link[1]));
+      const named = link && agentsOf().find((i) => String(i.tr['Agent-Session']).startsWith(link[1]));
       if (named) v = { who: named.agent, writer: 'GitHub', reconstructed: true, supported_by: [commitUrl(named.sha)], session: sessionOf(named.tr['Agent-Session']) };
     }
     let st; let word;
@@ -291,10 +298,11 @@ function readProject(p, options) {
     const prMilestones = milestonesOf(body) !== NR ? milestonesOf(body) : (specOfMerge && specMilestones(p, specOfMerge[1])) || NR;
     out.push(Object.assign(make({
       kind: 'pull request', sourceId: String(n), source: first(pr.html_url, pullUrl(n)),
-      title: pr.title, plain_title: t11 ? pr.title : NR, outcome: t11 ? prOutcome(body) : NR,
+      title: first(pr.title, NR), plain_title: t11 ? pr.title : NR, outcome: t11 ? prOutcome(body) : NR,
       state: st, word,
-      who: v.who, writer: 'GitHub', reconstructed: v.reconstructed, supported_by: v.supported_by, session: v.session,
-      occurred_at: pr.created_at, recorded_at: pr.created_at,
+      who: v.who, writer: 'GitHub', reconstructed: v.reconstructed || rests.length > 0, supported_by: [...rests, ...v.supported_by.filter((x) => !rests.includes(x))], session: v.session,
+      // AC2: when it was opened is in no record read, so it stands where its merge is recorded
+      occurred_at: pr.created_at, recorded_at: rests.length ? pr.merged_at : pr.created_at,
       milestones: prMilestones,
       links: head ? [commitUrl(head.sha)] : [],
     }), { purpose: t11 ? prPurpose(body) : NR }));
@@ -341,8 +349,8 @@ function readProject(p, options) {
       kind: 'branch', sourceId: ref, source: `${base}/tree/${ref}`,
       title: ref, state: st, word: stateWord(st, st === 'other' ? first(pr && pr.state, NR) : undefined),
       who: role || NR, writer: role ? writerOfRole(role) : 'GitHub',
-      reconstructed: true, supported_by: [pullUrl(pr.number), ...hs.map((i) => commitUrl(i.sha))],
-      recorded_at: pr.created_at,
+      reconstructed: true, supported_by: [pullUrl(pr.number), ...list(pr.from_merge).map(commitUrl), ...hs.map((i) => commitUrl(i.sha))],
+      recorded_at: list(pr.from_merge).length ? pr.merged_at : pr.created_at,
       session: hs.length ? sessionOf(hs[hs.length - 1].tr['Agent-Session']) : NR,
       links: [pullUrl(pr.number)],
     }));

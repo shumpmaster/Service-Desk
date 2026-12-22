@@ -858,7 +858,8 @@ async function pageItem(it, { get, post, u, project, optionalFail }) {
   const failed = (res) => { optionalFail(res); return { ok: false, status: res ? res.status : null }; };
   const json = async (res) => { try { return JSON.parse(await res.text()); } catch { return undefined; } };
   const lastOf = (res, n) => Math.max(n, linkPage(res.headers.get('Link'), 'last') || n);
-  const opt = { forWhom: 'page' };
+  // a missing card's reads are the desk's own (S-023 AC3); every other item is the page's
+  const opt = { forWhom: it.k === 'fileAt' || (it.k === 'history' && /^status\//.test(it.path)) ? 'desk' : 'page' };
   if (it.k === 'branches') {
     const [owner, name] = String(project.repo).split('/');
     const res = await post(GRAPHQL_URL, { query: BRANCHES_QUERY, variables: { owner, name, after: it.after } }, 'page');
@@ -874,8 +875,8 @@ async function pageItem(it, { get, post, u, project, optionalFail }) {
             committer: { date: t.committedDate || null } } } : null };
       }) };
   }
-  if (it.k === 'blob' || it.k === 'ledgerAt') {
-    const url = it.k === 'blob' ? u.blob(it.sha) : `${u.contents(LEDGER_PATH)}?ref=${it.ref}`;
+  if (it.k === 'blob' || it.k === 'ledgerAt' || it.k === 'fileAt') {
+    const url = it.k === 'blob' ? u.blob(it.sha) : `${u.contents(it.k === 'fileAt' ? it.path : LEDGER_PATH)}?ref=${it.ref}`;
     const res = await get(url, { ...opt, accept: RAW_ACCEPT });
     if (!res || !res.ok) return failed(res);
     const text = await blobText(res);
@@ -900,6 +901,8 @@ async function pageItem(it, { get, post, u, project, optionalFail }) {
     // the oldest commit the page holds (its last), the adding commit when the page is the last; the ledger's and a spec's
     // whole page (a spec's changes date "A spec is frozen", S-020:510 and :120; no further request)
     return { ok: true, last: lastOf(res, it.page), oldest: v.length ? keptCommit(v[v.length - 1]) : null,
+      // a status file's whole page of commits, its parents among them: a missing card's due time is walked back along it (S-023 AC2)
+      ...(/^status\//.test(it.path) ? { commits: v.map(keptCommit).filter(Boolean) } : {}),
       ...(it.path === LEDGER_PATH || SPEC_PATH_RE.test(it.path) ? { shas: v.map((c) => c && c.sha).filter((x) => typeof x === 'string') } : {}) };
   }
   if (!v || typeof v !== 'object' || !Array.isArray(v.commits)) return { ok: false, status: res.status };

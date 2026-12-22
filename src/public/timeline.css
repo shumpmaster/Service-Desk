@@ -340,6 +340,13 @@ html.tl-page .tl .tl-menu-row { width: 100%; display: flex; align-items: center;
 /* ProjectStates' line for a page that keeps no list (the portfolio): .tl-checking's words, with no being-read dot */
 .tl-pstate { font: 400 13px/18px var(--font-sans); color: var(--text-2); }
 .tl-pp > .tl-pstate { margin: 4px 4px 8px; }
+.tl-key { margin: var(--space-16) 0 var(--space-8); }
+html.tl-page .tl a.tl-keylink { display: flex; flex-direction: column; gap: 8px; min-height: var(--size-hit); padding: 6px 0; font: 400 11px/14px var(--font-sans); color: var(--text-2); }
+/* each mark over its name, closer on a narrow phone, so the seven stay on one row from 360 up (AC4's two rows) */
+.tl-key .kr { display: flex; flex-wrap: wrap; gap: 6px clamp(4px, calc((100vw - 340px) / 6), 12px); }
+.tl-key .kk { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; white-space: nowrap; }
+.tl-key .ki { width: 16px; height: 16px; flex: none; color: var(--text-1); }
+.tl-key .tl-pstate { margin: 2px 0 0; }
 .tl-list .tl-list-checking { margin: 0 0 6px; min-height: var(--size-hit); }
 /* being read: only icons fade, to .55; tags hold words, so they keep their colours (the round-3 ruling, after library
    72's ProjectStates contrast rule over v56 craft :3191). Every text goes to text-2, and words on the fill to

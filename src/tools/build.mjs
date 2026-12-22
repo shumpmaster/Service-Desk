@@ -22,7 +22,7 @@ const WRITE = process.argv.includes('--write');
 
 // The modules the page loads; each is copied to public/lib/ unchanged.
 export const PAGE_LIB = ['asked.js', 'asking.js', 'board.js', 'config.js', 'cos.js', 'eventbase.js', 'eventnumbers.js', 'eventreader.js', 'events.js', 'exp001.js', 'feed.js', 'home.js', 'j11.js', 'j22.js', 'jobcand.js', 'jobwatch.js',
-  'ledgergrant.js', 'links.js', 'markdown.js', 'metrics.js', 'model.js', 'notifyview.js', 'page.js', 'portfolio.js', 'prfiles.js', 'pulls.js', 'recordevents.js',
+  'ledgergrant.js', 'links.js', 'markdown.js', 'metrics.js', 'model.js', 'notifyview.js', 'page.js', 'portfolio.js', 'prfiles.js', 'pullcommits.js', 'pulls.js', 'recordevents.js',
   'reviewrounds.js', 'records.js',
   'projectpage.js', 'sandbox.js', 'scheduler.js', 'seen.js', 'sessionevents.js', 'sheets.js', 'states.js', 'store.js', 'summaryrounds.js', 'timefmt.js', 'timeline.js', 'tl-address.js', 'tl-ahead.js', 'tl-bell.js', 'tl-home.js', 'tl-map.js', 'tl-page.js', 'tl-place.js', 'tl-sheets.js', 'tl-shell.js', 'tl-waiting.js', 'universe.js', 'usage.js', 'waiting.js',
   'values.js', 'versions.js', 'weekly.js', 'workahead.js', 'workview.js'];

@@ -41,7 +41,7 @@ import { planMilestones } from './eventnumbers.js';
 import { bellNode, newCountNode, newDotNode, isNew, holdsNew } from './tl-bell.js';
 import { textOf } from './tl-shell.js';
 import { summaryNode, summaryLine, aboutSheet, aheadNode, milestoneSheet, planOf, purposeOf, cantSinceOf, noListName } from './tl-ahead.js';
-import { eventSheet, handoverCard, waitSheet, readerNode, sessionPlaces, sessionNameOf, sessionTagOf, itTookOf, kindWord, refOf, NR as SNR,
+import { eventSheet, handoverCard, waitSheet, readerNode, keyNode, sessionPlaces, sessionNameOf, sessionTagOf, itTookOf, kindWord, refOf, NR as SNR,
   sheetFrame, recordRows, recordsOf, recordPathOf, readerAddress, kindIcon, kindWhat, fileWords, SHEET_WORDS } from './tl-sheets.js';
 import { GATE_NAMES, GATE_KINDS } from './tl-waiting.js';
 import { HOLD_RE, parseCardPath, parseMergeCardPath, parseCard, parseQuestion } from './records.js';
@@ -475,9 +475,9 @@ export function pageModel(input) {
   const mm = noList ? null : mapModel(mapBaseV, mapState(view), { auto, waiting });
   return { now, tz, project, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line, mm, lpRows: rows, noList,
     lastMoved: noList && Number.isFinite(ms(input.lastMoved)) ? ms(input.lastMoved) : null,
-    read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, tree, window: win, isOpen, auto, inWindow, target: target ? target.row.event.id : null,
+    read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, pullsFailed: input.pullsFailed || null, tree, window: win, isOpen, auto, inWindow, target: target ? target.row.event.id : null,
     waiting, quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
-    projects: list(input.projects), phase, sheet: input.sheet || null, reader: typeof input.reader === 'string' ? input.reader : null,
+    projects: list(input.projects), phase, sheet: input.sheet || null, reader: typeof input.reader === 'string' ? input.reader : null, opened: input.opened || null,
     more: input.more === true && parts.main, events, allSessions: list(input.sessions), files: input.files && typeof input.files === 'object' ? input.files : {},
     runName: typeof input.runName === 'function' ? input.runName : null, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null,
     version: typeof input.version === 'string' ? input.version : null, pointer: typeof input.event === 'string' ? input.event : null,
@@ -519,9 +519,11 @@ export function overlayOf(m) {
     // a handover is read decoded in the card map's parts, from the session that wrote it (RecordReader v54)
     const wrote = /^docs\/handoff\//.test(m.reader) ? m.allSessions.find((x) => x && x.handover === m.reader) || null : null;
     const item = own && /^[PQE]-\d{3,}$/.test(String(own.piece)) ? own.piece : null;
+    // a record the desk reads only when it is opened (a gate's case, a question's file; timeline.js world.opened)
+    const opened = m.opened && m.opened.path === m.reader ? m.opened : null;
     // ‹ back names and returns to what opened it (the sheet a record row was tapped on), else the page
     const back = m.opener && m.opener.href ? { href: m.opener.href, label: m.opener.label || m.name } : { href: closeHref, label: m.name };
-    return { kind: 'reader', node: readerNode({ project: m.project, path: m.reader, text: [m.files[m.reader], m.held[m.reader]].find((x) => typeof x === 'string') ?? null,
+    return { kind: 'reader', node: readerNode({ project: m.project, path: m.reader, text: [m.files[m.reader], m.held[m.reader], opened && opened.state === 'read' ? opened.text : null].find((x) => typeof x === 'string') ?? null, state: opened ? opened.state : null,
       version: (ref && ref.version) || (typeof m.files[m.reader] !== 'string' && typeof m.held[m.reader] === 'string' && m.heldAt) || m.version, back, by, now: m.now, tz: m.tz, handover: wrote ? { session: wrote, item } : null }), places: {} };
   }
   const sh = m.sheet;
@@ -1080,7 +1082,7 @@ function stateNode(m) {
   if (m.state === 'checking' && m.line) return n('p', { class: 'tl-checking', 'data-k': 'tl-page-checking' }, n('i', { class: 'd', 'aria-hidden': 'true' }), `Checking ${m.name}…`);
   // ProjectStates' line, for a page that keeps no list: said once, with no being-read dot
   if (m.noList && m.state !== 'cant' && m.state !== 'error') return n('p', { class: 'tl-pstate', 'data-k': 'tl-page-nolist' }, `The desk keeps no list of ${noListName(m)}’s events.`);
-  if (m.state !== 'cant' && m.state !== 'error') return null;
+  if (m.state !== 'cant' && m.state !== 'error') return pullsCantNode(m);
   const shown = m.state === 'error';
   const since = cantSinceOf(m);
   return n('section', { class: 'tl-npcant', 'data-k': 'tl-page-cant' },
@@ -1089,6 +1091,13 @@ function stateNode(m) {
     n('div', { class: 'tl-npacts' },
       n('button', { type: 'button', class: 'tl-npbtn main', 'data-again': m.project }, HOME_WORDS.tryAgain),
       n('a', { class: 'tl-npbtn', href: m.url, target: '_blank', rel: 'noopener' }, HOME_WORDS.github)));
+}
+
+/** AC16's can't-read state for one part of the list, its pull requests: one line, the list as last read under it (S-020:553). */
+function pullsCantNode(m) {
+  if (!m.pullsFailed) return null;
+  const since = typeof m.pullsFailed === 'string' ? ` since ${clockWords(m.pullsFailed, m.now, m.tz)}` : '';
+  return n('p', { class: 'tl-pstate', 'data-k': 'tl-page-pulls-cant' }, `Can’t read ${m.name}’s pull requests${since}, so some may not show here.`);
 }
 
 /** At work now (AtWork; AC49, J15): who is at work here and on what, opening the project's sessions. */
@@ -1201,6 +1210,8 @@ export function pageNode(m, banners = []) {
       n('b', {}, nowW.title), n('span', { class: 's' }, nowW.sub)));
   }
   items.push(atWorkNode(m));
+  // the timeline's key (AC4) where the events it explains end, above what is ahead; a page that keeps no list has none
+  if (!m.noList) items.push(keyNode());
   items.push(aheadNode(m).node);
   const ov = overlayOf(m);
   const sheet = ov ? ov.node : null;

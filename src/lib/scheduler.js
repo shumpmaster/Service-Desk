@@ -3,10 +3,13 @@
 // calls its tree change needs. A failed or rate-limited read is never retried before the next
 // scheduled poll; a rate-limited project isn't polled again before its retryAfter.
 
-import { neededReads, parseRecord, recordKind, buildModel, canRecord, recordingAnswers } from './model.js';
+import { LATER_WORK_PATH } from './workahead.js';
+import { versionsNeeded, waitsOnCard } from './tl-waiting.js';
+import { GATE_CASE_RE } from './j11.js';
+import { missingCards, neededReads, parseRecord, recordKind, buildModel, canRecord, recordingAnswers } from './model.js';
 import { parseTree, parseHistory, parseCardPath, compareStatus, parsePulls, questionName, classifyPull } from './records.js';
 import { parseFilePages, splitChanges, recordedAnswers, closedCanEnd, verdictFiles, parseCommitPages } from './prfiles.js';
-import { judgePulls, mergePulls, pullsBackoffMs, PULLS_KEY, OLD_PULLS_KEYS, PULLS_MAX_PAGES, PULLS_RATE_MS } from './pulls.js';
+import { judgePulls, mergePulls, openList, pullsBackoffMs, PULLS_KEY, OLD_PULLS_KEYS, PULLS_MAX_PAGES, PULLS_RATE_MS } from './pulls.js';
 import { dayKey } from './timefmt.js';
 import { usageEntry } from './usage.js';
 import { newJobsState, partDue, runPhase, pollPart, applyPollAnswer, jobsPossible, pathCandidates, MAX_CANDIDATES, TIMES_PER_CALL, LOGS_PER_CALL } from './jobwatch.js';
@@ -59,11 +62,17 @@ export function pageFileClass(path) {
   if (/^docs\/projects\/[^/]+\.md$/.test(path)) return /_TEMPLATE/.test(path) ? null : 0;
   if (/^specs\/S-\d+(?:-[^/]*)?\.md$/.test(path)) return 1;
   if (/^queue\/[PQ]-\d{3}-[a-z-]+-\d+\.md$/.test(path) || /^decisions\/.+\.md$/.test(path) || /^dispatch-log\/\d{4}-\d{2}\.jsonl$/.test(path)
-    || path === 'docs/LEDGER.md' || path === 'governance/OPERATING_MODEL_VERSION') return 2;
+    || path === 'docs/LEDGER.md' || path === 'governance/OPERATING_MODEL_VERSION' || undatedPageFile(path)) return 2;
   if (/^reviews\/.+\.md$/.test(path) || /^research\/[^/]+\.md$/.test(path) || /^experiments\/[^/_][^/]*\.md$/.test(path)
     || /^triage\/[^/]+\.md$/.test(path) || path === 'docs/PROJECT.md' || /^docs\/handoff\/[^/]+\.md$/.test(path)) return 3;
   return null;
 }
+/** A file the page reads whose text alone it draws (Ahead's "Not milestones yet", S-020 AC52, AC55): it makes no event, so the commit that added it is never asked for. */
+export function undatedPageFile(path) {
+  return path === LATER_WORK_PATH;
+}
+/** A record the page's list names but whose text it does not read for the list: a gate's case and a question's file. Read when the owner opens it (S-020 AC13). */
+export const openedFile = (path) => GATE_CASE_RE.test(path) || /^questions\/[^/]+\.md$/.test(path);
 // AC77 (2026-10-18; draft 7): what this device keeps of questions asked in a session, per project:
 // `recorded`, each question whose answer's pull request it saw recording, with that pull request's
 // number; `ended`, those it found closed unmerged; `here`, those the owner chose to answer here
@@ -164,7 +173,7 @@ function newProjectState(project) {
     // J12: what the device keeps of the project's pull requests, and where its reads stand.
     // `step` counts failed reads in a row (RATE_LIMITED aside), for J12's backoff; in memory only, so
     // each opening starts it again.
-    j12: { pulls: null, day: null, head: null, tooMany: false, cold: null, wait: null, failure: null, fieldError: null, step: 0 },
+    j12: { pulls: null, day: null, head: null, tooMany: false, cold: null, wait: null, failure: null, failedAt: null, fieldError: null, step: 0 },
     // J20 (2026-10-18): each pull request's files by head sha, in memory for this opening; a failed
     // read's time, so it is tried again only after FILES_RETRY_MS.
     files: new Map(), filesTried: new Map(), filesReads: 0, recheckedAt: null,
@@ -774,6 +783,8 @@ export function createDesk(opts) {
   function cardsNeedMain(st) {
     const r = st.page;
     if (!r || (r.state.list.done && !r.state.compares.length)) return false;
+    // (or a missing card's own history is read, `st.cards`: the main line says when each of its commits reached main)
+    if (st.cards && st.cards.size) return true;
     return [...historyFor(st)].some(([path, h]) => /^status\//.test(path) && h && h.oldestSha && h.oldest === h.newest);
   }
 
@@ -825,6 +836,11 @@ export function createDesk(opts) {
       p.verdicts = verdictsPrice(st);
       p.waited = waitedPrice(st);
       p.jobs = jobsPrice(st);
+      // the record open in the reader, while it is unread (S-020 AC13)
+      const opened = openedState(st);
+      if (opened && opened.state !== 'read') p.records += 1;
+      // a missing card's further reads (S-023 AC3): a history with the two versions it can lead to
+      p.records += cardReads(st).reduce((a, x) => a + (x.k === 'history' ? 3 : 1), 0);
     }
     p.total = p.poll + p.records + p.pulls + p.extras + p.commits + p.deploys + p.verdicts + p.waited + p.jobs;
     return p;
@@ -996,6 +1012,8 @@ export function createDesk(opts) {
     const keptAt = reader.restored ? reader.keptAt : null;
     const drawable = whole || (reader.restored && reader.drawable());
     return { head: reader.cur, done, drawable, version: reader.version,
+      // the commits main holds are all read, to the head the page reads at: what the main line says is whole
+      lineWhole: reader.state.list.done && !reader.state.compares.length,
       form: () => reader.form(st.project.repo), commits: reader.state.commits, active: act, activeFailed: pa.failed,
       keptAt,
       // AC11, AC5: the as-of time of the read the list is drawn from: the last finished read at which this opening found
@@ -1034,6 +1052,7 @@ export function createDesk(opts) {
     if (!st || !st.pageWanted) return;
     st.pageWanted = false;
     st.pageLeft = true;
+    if (st.opened) st.opened.path = null; // its reader is closed with it
   };
   /** S-025 AC5: a list built off the main thread has landed: the page is drawn again (onChange), nothing is read. */
   desk.redraw = () => { try { onChange(); } catch { /* the next cycle draws it */ } };
@@ -1254,6 +1273,7 @@ export function createDesk(opts) {
     const v = judgePulls(raw);
     if (!v.ok) {
       j.failure = v.reason;
+      if (j.failedAt == null) j.failedAt = now; // since when they can't be read (S-020 AC16)
       j.rate = v.rate;
       j.cold = null;
       if (v.rate) {
@@ -1267,6 +1287,7 @@ export function createDesk(opts) {
       return;
     }
     j.failure = null;
+    j.failedAt = null;
     j.rate = false;
     j.wait = null;
     j.step = 0;
@@ -1424,8 +1445,33 @@ export function createDesk(opts) {
       st.etags = {};
       return { ok: false, reason: 'github' };
     }
+    if (opts.j11 && !pl.more) noteOpen(st);
     if (st.partialTree || pl.more || cl.more || r.state === 'partial') return { ok: false, reason: 'too-many' };
     return { ok: true };
+  }
+
+  /**
+   * S-020 AC55: the pull requests that left GitHub's open list in this opening, as last read there, so one opened and
+   * closed between two of J12's reads does not vanish. A merge into main moves its head, so one gone while the head
+   * stood, at the poll it left and at the one after, was closed unmerged; else main's commits, or J12's next read, due as
+   * the head moved, say which (timeline.js settleLeft; `wait`: the next poll says). One open again, or moved to another
+   * base, is not among them. Held in memory, for this opening.
+   */
+  function noteOpen(st) {
+    // at the opening, those J12's kept list holds as open: one may have left the open list while the desk was shut
+    const o = st.openSeen || (st.openSeen = { raw: null, now: new Map((st.j12.pulls || []).filter((x) => x.state === 'OPEN' && !x.mergedAt).map((x) => [x.number, x])), left: new Map(), head: st.j12.head });
+    for (const x of o.left.values()) {
+      if (x.entry.state === 'OPEN' && x.head === st.head) x.entry = { ...x.entry, state: 'CLOSED' };
+    }
+    const raw = st.pullRaws.join('\n');
+    if (raw !== o.raw) {
+      const all = new Set(parsePulls(st.pullRaws).pulls.map((p) => p.number));
+      const now = new Map(openList(st.pullRaws).map((x) => [x.number, x]));
+      for (const [n, entry] of o.now) if (!all.has(n)) o.left.set(n, { entry, head: o.head });
+      for (const n of all) o.left.delete(n);
+      Object.assign(o, { raw, now });
+    }
+    o.head = st.head;
   }
 
   /** One blob call for these reads; returns { res, progress } (progress: anything asked arrived). */
@@ -1882,6 +1928,109 @@ export function createDesk(opts) {
     return { ok: true };
   }
 
+  // ---------- a record the owner opens (S-020 AC13) ----------
+  /** What the desk holds of the record open in the reader: { state: 'read', text }, 'reading' or 'failed'; null when it reads none there. */
+  function openedState(st) {
+    const o = st.opened;
+    const e = o && st.tree ? st.tree.get(o.path) : null;
+    if (!e) return null;
+    // its text read when it was opened, for the page, or for the desk's own list (a record that keeps its words)
+    const rec = recordsFor(st).get(o.path);
+    const text = [o.texts.get(e.sha), st.page && st.page.state.texts.get(e.sha), rec && rec.text].find((x) => typeof x === 'string');
+    if (text !== undefined) return { state: 'read', text };
+    return { state: o.tries >= STRIKES ? 'failed' : 'reading', sha: e.sha };
+  }
+  /** The one read it needs, a call of its own within the cycle's cap (S-020:553), asked again each cycle while it stays open unread. */
+  async function openPhase(st) {
+    const o = st.opened;
+    const want = openedState(st);
+    if (!want || want.state === 'read' || o.asking || o.triedAt === st.polls || (st.cycleBlobCalls || 0) >= MAX_BLOB_CALLS_PER_CYCLE || clock.now() < st.retryUntil) return;
+    o.asking = true;
+    o.triedAt = st.polls;
+    st.blobCalls++;
+    st.cycleBlobCalls = (st.cycleBlobCalls || 0) + 1;
+    let text = null;
+    try {
+      const res = await call('/api/blobs', { project: st.project.name, blobs: [want.sha], history: [] });
+      text = res.ok && res.json && res.json.blobs ? res.json.blobs[want.sha] : null;
+      if (res.ok && res.json && res.json.reason === 'rate-limit' && res.json.retryAfter) st.retryUntil = Math.max(st.retryUntil, clock.now() + res.json.retryAfter * 1000);
+    } finally {
+      o.asking = false;
+    }
+    if (typeof text === 'string') { o.texts.set(want.sha, text); o.tries = 0; } else o.tries += 1;
+    desk.redraw();
+  }
+  /**
+   * The record open in the reader (`path`, or null once it is closed): one the list names and does not read is read now,
+   * once for each text in this opening, never before it is opened. Returns what the desk holds of it (openedState).
+   */
+  desk.openRecord = (name, path) => {
+    const st = states.get(name);
+    if (!st || !opts.j11) return null;
+    if (!path || !openedFile(path)) { if (st.opened) st.opened.path = null; return null; }
+    st.opened = st.opened || { path: null, texts: new Map(), tries: 0, asking: false, triedAt: null };
+    if (st.opened.path !== path) Object.assign(st.opened, { path, tries: 0, triedAt: null });
+    const got = openedState(st);
+    // drawn first, then asked: the answer draws the page again
+    if (got && got.state !== 'read' && desk.running && isVisible()) Promise.resolve().then(() => openPhase(st)).catch(() => {});
+    return got;
+  };
+
+  // ---------- a card that went missing (S-023 AC2, AC3) ----------
+  /**
+   * The reads a missing card's due time still needs: its status file's history up to main's head, then the file as it
+   * stood at the first parents of its latest commits, back to the first that does not show the wait, two at a time (page
+   * items, one request each). `st.cards` holds what is read, for this opening: path -> { head, commits, last, versions,
+   * tries }. None while no card is missing.
+   */
+  function cardReads(st) {
+    if (!opts.j11 || !st.tree || !st.head) return [];
+    const now_ = missingCards(st.tree, recordsFor(st));
+    st.cards = st.cards || new Map();
+    for (const path of [...st.cards.keys()]) if (!now_.some((x) => x.path === path)) st.cards.delete(path);
+    const out = [];
+    for (const x of now_) {
+      if (!st.cards.has(x.path)) st.cards.set(x.path, { head: null, commits: null, last: 1, pages: 0, versions: new Map(), tries: { n: 0, cycle: null, first: null } });
+      const c = st.cards.get(x.path);
+      if (c.tries.cycle === st.polls) continue;
+      if (c.head !== st.head) { out.push({ k: 'history', path: x.path, sha: st.head, page: 1 }); continue; }
+      const refs = versionsNeeded(c.commits, c.versions, x.gate, x.card, c.pages < c.last, 2);
+      if (refs.length) out.push(...refs.map((ref) => ({ k: 'fileAt', path: x.path, ref })));
+      else if (c.pages < c.last && stillWaits(c, x)) out.push({ k: 'history', path: x.path, sha: st.head, page: c.pages + 1 });
+    }
+    return out.slice(0, BLOB_BATCH);
+  }
+  /** Whether every version read of a status file shows the wait, so its start is further back. */
+  const stillWaits = (c, x) => c.commits.every((k) => { const p = k.parents && k.parents[0]; return p && c.versions.has(p.sha) && waitsOnCard(c.versions.get(p.sha), x.gate, x.card); });
+  /** The further calls those reads make, within the cycle's cap; a read that fails is asked again at the next cycle. */
+  async function cardPhase(st) {
+    while ((st.cycleBlobCalls || 0) < MAX_BLOB_CALLS_PER_CYCLE) {
+      const items = cardReads(st);
+      if (!items.length) return;
+      st.blobCalls++;
+      st.cycleBlobCalls = (st.cycleBlobCalls || 0) + 1;
+      const res = await call('/api/blobs', { project: st.project.name, blobs: [], history: [], page: items });
+      const got = res.ok && res.json && Array.isArray(res.json.page) ? res.json.page : [];
+      items.forEach((it, i) => {
+        const c = st.cards.get(it.path);
+        const a = got[i];
+        // no such file at that commit is an answer: before it, no wait
+        const absent = it.k === 'fileAt' && a && a.status === 404;
+        if (!a || (!a.ok && !absent) || (it.k === 'history' && !Array.isArray(a.commits))) {
+          if (c.tries.cycle !== st.polls) c.tries = { n: c.tries.n + 1, cycle: st.polls, first: c.tries.first == null ? clock.now() : c.tries.first };
+          return;
+        }
+        if (c.tries.cycle !== st.polls) c.tries = { n: 0, cycle: null, first: null };
+        if (it.k === 'fileAt') { c.versions.set(it.ref, absent ? null : a.text); return; }
+        c.last = Math.max(it.page, a.last || 1);
+        c.commits = it.page === 1 ? a.commits : [...c.commits, ...a.commits];
+        c.pages = it.page;
+        c.head = it.sha;
+      });
+      if (!res.ok || res.json.state !== 'ok') return;
+    }
+  }
+
   async function cycle(st) {
     st.pending = true;
     const gen = st.closedGen;
@@ -1932,6 +2081,9 @@ export function createDesk(opts) {
           if (opts.j11) await waitedPhase(st);
           // AC79: optional, after the project's own reads; it never touches the outcome.
           await jobsPhase(st);
+          // S-023 AC3: the further call a missing card's due time needs, only while there is one
+          if (blobs.ok) await cardPhase(st);
+          if (blobs.ok) await openPhase(st);
         }
       }
     } catch (err) {
@@ -2208,12 +2360,18 @@ export function createDesk(opts) {
       textFailed: new Map([...(st.tree || [])].filter(([, e]) => st.blobFailed.has(e.sha)).map(([path, e]) => [path, st.blobFailed.get(e.sha)])),
       head: st.head, headAt: st.headAt,
       pullPages: st.pullRaws || [], checkPages: st.checksRead ? st.checkRaws : null, lastSuccessAt: st.lastSuccessAt,
+      // S-023 AC2: what is read of each missing card's status file (cardReads), `failed` since when it can't be read
+      cards: new Map([...(st.cards || [])].map(([path, c]) => [path, { commits: c.commits, more: c.pages < c.last, versions: c.versions, failed: c.tries.n >= STRIKES ? c.tries.first : null }])),
       // J25 (VT1): whether a blob's last read failed (`blobFailed(sha)`), for an optional record's "not available".
       blobFailed: (sha) => st.blobFailed.has(sha),
       // J12: the pull requests kept (null until a read has answered on this device), and how the reads stand.
       // current: the kept list is today's read at this head, with no failure since and no cold read under way (AC72).
-      pulls: { list: j.pulls, failure: j.failure, rate: j.rate === true, tooMany: j.tooMany, fieldError: j.fieldError, reading: Boolean(j.cold),
-        current: Boolean(j.pulls) && !j.failure && !j.cold && j.head === st.head } };
+      pulls: { list: j.pulls, left: st.openSeen ? [...st.openSeen.left.values()].map((x) => (x.entry.state === 'OPEN' && x.head === st.head ? { ...x.entry, wait: true } : x.entry)) : [], failure: j.failure, failedAt: j.failure ? j.failedAt : null, rate: j.rate === true, tooMany: j.tooMany, fieldError: j.fieldError, reading: Boolean(j.cold),
+        current: Boolean(j.pulls) && !j.failure && !j.cold && j.head === st.head,
+        // S-020: the device's first read of them is due or under way and none has failed, so what they say is not read yet
+        unread: Boolean(opts.j11) && st.project.model === 'v3' && j.day == null && !j.failure,
+        // how far J12 reads them: never this way (a project of model v2.5), not to its end yet on this device, or to its end
+        reach: !opts.j11 || st.project.model !== 'v3' ? 'never' : j.day == null ? 'part' : 'whole' } };
   };
   return desk;
 }
@@ -2378,6 +2536,8 @@ export function createPageReader({ classOf, now }) {
     // whether the page's own first round of branches pages in this opening has answered to its last page (S-025 AC6: the
     // branches are a part of the list, which a confirmed head does not confirm): set by a round's last page, never kept
     branchesChecked: false,
+    // whether this opening has looked, at a kept head, for files an earlier build did not read (plan), never kept
+    filled: false,
     // the list as built from these reads (S-025 AC4's "the list as built from these, with every number", AC5): handed in
     // by the page's drawing (setBuilt) with the key it was built under, and kept with the read
     built: null,
@@ -2621,7 +2781,17 @@ export function createPageReader({ classOf, now }) {
     if (s.filesAt !== s.cur) {
       if (ctx.head !== s.cur || !(ctx.tree instanceof Map)) return out;
       takeTree(ctx.tree);
+    } else if (!s.filled && ctx.head === s.cur && ctx.tree instanceof Map) {
+      // a read kept by an earlier build, at the head still current: the files that build did not read join it, once
+      let more = false;
+      for (const [p, e] of ctx.tree) {
+        if (p === PAGE_LEDGER || s.files.has(p) || classOf(p) == null || !e || !isSha(e.sha)) continue;
+        s.files.set(p, e.sha);
+        more = true;
+      }
+      if (more) bump();
     }
+    s.filled = true;
     // the ledger: its history at the head, then each first-parent version not held
     const l = s.ledger;
     if (!l.histDone) {
@@ -2639,7 +2809,7 @@ export function createPageReader({ classOf, now }) {
     const asked = new Set();
     for (const p of ordered()) {
       if (out.length >= units) break;
-      if (!s.adding.has(p)) {
+      if (!s.adding.has(p) && !undatedPageFile(p)) {
         const d = ctx.deskHistory ? ctx.deskHistory(p) : null;
         if (isSha(d)) { s.adding.set(p, { sha: d }); bump(); } else if (d !== 'pending') {
           const n = s.histLast.get(p) || 1;
@@ -2821,7 +2991,7 @@ export function createPageReader({ classOf, now }) {
     if (l.versions == null) l.versions = versionsOf(l.shas);
     if (l.versions.some((f) => !l.texts.has(f) && !s.givenUp.has(`l:${f}`))) return false;
     for (const [p, b] of s.files) {
-      if (!s.adding.has(p)) return false;
+      if (!s.adding.has(p) && !undatedPageFile(p)) return false;
       if (!s.texts.has(b) && !s.givenUp.has(b)) return false;
     }
     return true;

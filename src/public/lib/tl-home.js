@@ -257,7 +257,7 @@ export function homeModel(input) {
     const events = state === 'checking' ? [] : list(p.events).filter((e) => e && e.project === p.project);
     return { project: p.project, name: repoName(p.project), state, ok: p.read ? p.read.ok : null, failed: p.read ? p.read.failed : null,
       keptAt: typeof p.keptAt === 'string' ? p.keptAt : null,
-      events, newest: newestOf(events) ?? (state !== 'checking' && Number.isFinite(p.newest) ? p.newest : null),
+      events, strip: p.strip === undefined ? undefined : p.strip && { events: list(p.strip.events), at: ms(p.strip.at) }, newest: newestOf(events) ?? (state !== 'checking' && Number.isFinite(p.newest) ? p.newest : null),
       phase: p.phase || null, url: p.url || `https://github.com/${p.project}` };
   });
   const byRepo = new Map(projects.map((p) => [p.project, p]));
@@ -396,21 +396,39 @@ function phaseNode(p) {
     n('span', { class: 'l' }, n('b', {}, PHASES[i]), ` · ${words}`));
 }
 
-/** The strip (WaitGroup, PhaseSeries): the last two weeks to now, stretched toward now; merges and waits as dots, the wait as a stretch. */
+const stripKept = new WeakMap();
+/** The events a strip can draw, of a page's list: its merges and what waits on the owner, picked out once for each list. */
+export function stripEvents(events) {
+  if (!Array.isArray(events)) return null;
+  if (!stripKept.has(events)) stripKept.set(events, events.filter((e) => e && (e.kind === 'merge' || e.waits_on_owner)));
+  return stripKept.get(events);
+}
+
+/**
+ * The strip (WaitGroup, PhaseSeries): the last two weeks to now, stretched toward now; merges and waits as dots, the wait
+ * as a stretch. Its dots are the project's page list's (`p.strip`, { events, at }: the list the device holds and when it
+ * was read), and its line ends where that read ends, so days not read never look like days when nothing happened. A
+ * project whose list the device does not hold (`p.strip` null: its page not opened here) has no line and no dots, only
+ * the wait known of it, and with no wait no strip.
+ */
 function stripNode(p, m) {
   const nowMs = ms(m.now);
   if (!Number.isFinite(nowMs)) return null;
+  const unheld = p.strip === null;
+  if (unheld && p.waitSince == null) return null;
   const from = nowMs - STRIP_MS;
   const W = 260;
   const x = (t) => 4 + (W - 12) * (1 - Math.sqrt(1 - Math.min(1, Math.max(0, (t - from) / STRIP_MS))));
   const dots = [];
-  for (const e of p.events) {
+  for (const e of p.strip ? p.strip.events : p.events) {
     const t = Number.isFinite(ms(e.occurred_at)) ? ms(e.occurred_at) : ms(e.recorded_at);
     if (!Number.isFinite(t) || t < from || t > nowMs) continue;
     if (e.kind === 'merge') dots.push(n('circle', { class: 'ev merge', cx: x(t).toFixed(1), cy: '14', r: '3' }));
     else if (e.waits_on_owner) dots.push(n('circle', { class: `ev ${e.kind === 'stop' || e.kind === 'gate' ? 'bad' : 'wait'}`, cx: x(t).toFixed(1), cy: '14', r: '4.5' }));
   }
-  const parts = [n('line', { class: 'ln', x1: '4', x2: String(W - 8), y1: '14', y2: '14' })];
+  // a read within the last minutes reaches now; an older one leaves the line short of it
+  const end = p.strip && Number.isFinite(p.strip.at) && x(p.strip.at) < W - 8 - 6 ? x(p.strip.at) : W - 8;
+  const parts = unheld || end <= 4 ? [] : [n('line', { class: 'ln', x1: '4', x2: end === W - 8 ? String(end) : end.toFixed(1), y1: '14', y2: '14' })];
   if (p.waitSince != null) {
     const a = x(Math.max(from, p.waitSince));
     parts.push(n('line', { class: 'w', x1: a.toFixed(1), x2: String(W - 8), y1: '14', y2: '14' }));

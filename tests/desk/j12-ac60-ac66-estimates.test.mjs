@@ -71,7 +71,7 @@ test('J12 (estimates): one changed path, intake/estimates.jsonl, gives yes; two 
   }
   // Rewritten in VT1 of M3B (forced: J12, changed for M3B, adds `valueCheck` and `valueCheckLine` to the kept entry).
   assert.deepEqual(Object.keys(keptPull(est(970), null)).sort(), ['checks', 'createdAt', 'estimate', 'estimateLine', 'head', 'job', 'mergeCommit', 'mergedAt', 'number', 'parts', 'state', 'title',
-    'valueCheck', 'valueCheckLine']);
+    'valueCheck', 'valueCheckLine', 'words']);
   assert.equal(keptPull(est(970), null).valueCheck, false, 'an estimate is no value check');
 });
 
@@ -114,8 +114,8 @@ test('J12 (estimates): the rebuilt real fixture holds REST\'s changed paths for 
 // Rewritten in VT1 of M3B (forced: J12, changed for M3B, moves the key to desk-pulls-v4, v3 among the old keys;
 // j12-value-checks.test.mjs checks v3's removal): v2 and v1 still removed on load and read again, as before.
 test('J12 (estimates): the kept list is under desk-pulls-v3 (desk-pulls-v4 from VT1); desk-pulls-v2 (and v1) are removed on load and their entries read again from J12; the requests per J12 read are unchanged', async () => {
-  assert.equal(PULLS_KEY, 'desk-pulls-v4');
-  assert.deepEqual(OLD_PULLS_KEYS, ['desk-pulls-v1', 'desk-pulls-v2', 'desk-pulls-v3']);
+  assert.equal(PULLS_KEY, 'desk-pulls-v5'); // forced by S-020 (M7): the words the timeline reads moved the key on
+  assert.deepEqual(OLD_PULLS_KEYS, ['desk-pulls-v1', 'desk-pulls-v2', 'desk-pulls-v3', 'desk-pulls-v4']);
   // A v2 entry, as a device that loaded the desk before this deploy holds it: no estimate-only yes or no.
   const v2 = { [SD3.name]: { day: '2026-10-18', head: null, tooMany: false, pulls: judgePulls(answerOf([est(970)])).pulls.map((p) => { const q = { ...p }; delete q.estimate; return q; }) } };
   const backing = new Map([['desk-pulls-v2', JSON.stringify(v2)], ['desk-pulls-v1', '{}']]);

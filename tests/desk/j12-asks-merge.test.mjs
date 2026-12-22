@@ -124,8 +124,8 @@ function deskOn(r, { pullsStore = createStore(null), start = Date.parse('2026-10
 // the kept entry's `valueCheck` and `valueCheckLine`, with v3 among the old keys; j12-value-checks.test.mjs checks v3's
 // removal); a v1 entry still removed on load and read again, as before.
 test('J12 (asks-merge): the kept list moved on from desk-pulls-v1 (to desk-pulls-v3 from 2026-10-19, desk-pulls-v4 from VT1); desk-pulls-v1 is removed on load and its entries read again from J12; the requests per J12 read are unchanged', async () => {
-  assert.equal(PULLS_KEY, 'desk-pulls-v4');
-  assert.deepEqual(OLD_PULLS_KEYS, ['desk-pulls-v1', 'desk-pulls-v2', 'desk-pulls-v3']);
+  assert.equal(PULLS_KEY, 'desk-pulls-v5'); // forced by S-020 (M7): the words the timeline reads moved the key on
+  assert.deepEqual(OLD_PULLS_KEYS, ['desk-pulls-v1', 'desk-pulls-v2', 'desk-pulls-v3', 'desk-pulls-v4']);
   // A v1 entry, as a device that loaded the desk before this deploy holds it: no job's yes or no.
   const v1 = { [SD3.name]: { day: '2026-10-18', head: null, tooMany: false, pulls: judgePulls(pullsAnswer()).pulls.map((p) => { const q = { ...p }; delete q.job; return q; }) } };
   const backing = new Map([['desk-pulls-v1', JSON.stringify(v1)]]);

@@ -425,7 +425,7 @@ function stripNode(p, m) {
     const t = Number.isFinite(ms(e.occurred_at)) ? ms(e.occurred_at) : ms(e.recorded_at);
     if (!Number.isFinite(t) || t < from || t > nowMs) continue;
     if (e.kind === 'merge') dots.push(n('circle', { class: 'ev merge', cx: x(t).toFixed(1), cy: '14', r: '3' }));
-    else if (e.waits_on_owner) dots.push(n('circle', { class: `ev ${e.kind === 'stop' || e.kind === 'gate' ? 'bad' : 'wait'}`, cx: x(t).toFixed(1), cy: '14', r: '4.5' }));
+    else if (e.waits_on_owner) dots.push(n('circle', { class: 'ev wait', cx: x(t).toFixed(1), cy: '14', r: '4.5' }));
   }
   // a read within the last minutes reaches now; an older one leaves the line short of it
   const end = p.strip && Number.isFinite(p.strip.at) && x(p.strip.at) < W - 8 - 6 ? x(p.strip.at) : W - 8;

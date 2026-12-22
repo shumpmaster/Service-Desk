@@ -262,7 +262,6 @@ html.tl-page .tl a.tl-prow { width: 100%; display: flex; align-items: center; ga
 .tl-strip .wt { font: 600 11px var(--font-sans); fill: var(--status-wait-tag); }
 .tl-strip .ev { fill: var(--text-3); }
 .tl-strip .ev.merge { fill: var(--main-mark); }
-.tl-strip .ev.bad { fill: var(--status-bad-dot); }
 .tl-strip .ev.wait { fill: var(--status-wait-dot); }
 .tl-strip .now { fill: var(--accent-select); stroke: var(--now-block); stroke-width: 2.5; }
 

@@ -1846,7 +1846,6 @@ reversibility: reversible
 date: 2026-12-22
 type: ruling
 supersedes: []
-spec: S-027
 scope: P-005
 expires: never
 asked: S-027 draft 5 (14d0ec7e) passed its plan review at round 4 after failing three (reviews/S-027/plan.md). Approve it with yes to all four choices, lock it and start the build? The choices: (1) a job in each project that writes its ready-made list; (2) asks-merge starts that job, a change to the operating model; (3) a project's page opens at Now; (4) the desk's code joined into one file at deploy. The owner was told that some times are not proven, that the slow read stays as a last resort, and that a wrong date or author in the file could show for up to a week.
@@ -1861,7 +1860,6 @@ reversibility: reversible
 date: 2026-12-22
 type: ruling
 supersedes: [L-0105, L-0124, L-0130, L-0131, L-0132, L-0133]
-spec: S-027
 scope: P-005
 expires: never
 asked: digest/p-005.md reached 1,624 of its 1,600 words when L-0134 was filed. Consolidate, changing no decision.

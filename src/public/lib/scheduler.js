@@ -5,6 +5,7 @@
 
 import { LATER_WORK_PATH } from './workahead.js';
 import { versionsNeeded, waitsOnCard } from './tl-waiting.js';
+import { GATE_CASE_RE } from './j11.js';
 import { missingCards, neededReads, parseRecord, recordKind, buildModel, canRecord, recordingAnswers } from './model.js';
 import { parseTree, parseHistory, parseCardPath, compareStatus, parsePulls, questionName, classifyPull } from './records.js';
 import { parseFilePages, splitChanges, recordedAnswers, closedCanEnd, verdictFiles, parseCommitPages } from './prfiles.js';
@@ -69,6 +70,8 @@ export function pageFileClass(path) {
 export function undatedPageFile(path) {
   return path === LATER_WORK_PATH;
 }
+/** A record the page's list names but whose text it does not read for the list: a gate's case and a question's file. Read when the owner opens it (S-020 AC13). */
+export const openedFile = (path) => GATE_CASE_RE.test(path) || /^questions\/[^/]+\.md$/.test(path);
 // AC77 (2026-10-18; draft 7): what this device keeps of questions asked in a session, per project:
 // `recorded`, each question whose answer's pull request it saw recording, with that pull request's
 // number; `ended`, those it found closed unmerged; `here`, those the owner chose to answer here
@@ -777,6 +780,9 @@ export function createDesk(opts) {
       p.verdicts = verdictsPrice(st);
       p.waited = waitedPrice(st);
       p.jobs = jobsPrice(st);
+      // the record open in the reader, while it is unread (S-020 AC13)
+      const opened = openedState(st);
+      if (opened && opened.state !== 'read') p.records += 1;
       // a missing card's further reads (S-023 AC3): a history with the two versions it can lead to
       p.records += cardReads(st).reduce((a, x) => a + (x.k === 'history' ? 3 : 1), 0);
     }
@@ -990,6 +996,7 @@ export function createDesk(opts) {
     if (!st || !st.pageWanted) return;
     st.pageWanted = false;
     st.pageLeft = true;
+    if (st.opened) st.opened.path = null; // its reader is closed with it
   };
   /** S-025 AC5: a list built off the main thread has landed: the page is drawn again (onChange), nothing is read. */
   desk.redraw = () => { try { onChange(); } catch { /* the next cycle draws it */ } };
@@ -1810,6 +1817,54 @@ export function createDesk(opts) {
     return { ok: true };
   }
 
+  // ---------- a record the owner opens (S-020 AC13) ----------
+  /** What the desk holds of the record open in the reader: { state: 'read', text }, 'reading' or 'failed'; null when it reads none there. */
+  function openedState(st) {
+    const o = st.opened;
+    const e = o && st.tree ? st.tree.get(o.path) : null;
+    if (!e) return null;
+    // its text read when it was opened, for the page, or for the desk's own list (a record that keeps its words)
+    const rec = recordsFor(st).get(o.path);
+    const text = [o.texts.get(e.sha), st.page && st.page.state.texts.get(e.sha), rec && rec.text].find((x) => typeof x === 'string');
+    if (text !== undefined) return { state: 'read', text };
+    return { state: o.tries >= STRIKES ? 'failed' : 'reading', sha: e.sha };
+  }
+  /** The one read it needs, a call of its own within the cycle's cap (S-020:553), asked again each cycle while it stays open unread. */
+  async function openPhase(st) {
+    const o = st.opened;
+    const want = openedState(st);
+    if (!want || want.state === 'read' || o.asking || o.triedAt === st.polls || (st.cycleBlobCalls || 0) >= MAX_BLOB_CALLS_PER_CYCLE || clock.now() < st.retryUntil) return;
+    o.asking = true;
+    o.triedAt = st.polls;
+    st.blobCalls++;
+    st.cycleBlobCalls = (st.cycleBlobCalls || 0) + 1;
+    let text = null;
+    try {
+      const res = await call('/api/blobs', { project: st.project.name, blobs: [want.sha], history: [] });
+      text = res.ok && res.json && res.json.blobs ? res.json.blobs[want.sha] : null;
+      if (res.ok && res.json && res.json.reason === 'rate-limit' && res.json.retryAfter) st.retryUntil = Math.max(st.retryUntil, clock.now() + res.json.retryAfter * 1000);
+    } finally {
+      o.asking = false;
+    }
+    if (typeof text === 'string') { o.texts.set(want.sha, text); o.tries = 0; } else o.tries += 1;
+    desk.redraw();
+  }
+  /**
+   * The record open in the reader (`path`, or null once it is closed): one the list names and does not read is read now,
+   * once for each text in this opening, never before it is opened. Returns what the desk holds of it (openedState).
+   */
+  desk.openRecord = (name, path) => {
+    const st = states.get(name);
+    if (!st || !opts.j11) return null;
+    if (!path || !openedFile(path)) { if (st.opened) st.opened.path = null; return null; }
+    st.opened = st.opened || { path: null, texts: new Map(), tries: 0, asking: false, triedAt: null };
+    if (st.opened.path !== path) Object.assign(st.opened, { path, tries: 0, triedAt: null });
+    const got = openedState(st);
+    // drawn first, then asked: the answer draws the page again
+    if (got && got.state !== 'read' && desk.running && isVisible()) Promise.resolve().then(() => openPhase(st)).catch(() => {});
+    return got;
+  };
+
   // ---------- a card that went missing (S-023 AC2, AC3) ----------
   /**
    * The reads a missing card's due time still needs: its status file's history up to main's head, then the file as it
@@ -1916,6 +1971,7 @@ export function createDesk(opts) {
           await jobsPhase(st);
           // S-023 AC3: the further call a missing card's due time needs, only while there is one
           if (blobs.ok) await cardPhase(st);
+          if (blobs.ok) await openPhase(st);
         }
       }
     } catch (err) {

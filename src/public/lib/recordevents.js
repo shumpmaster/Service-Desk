@@ -179,6 +179,7 @@ function readProjectRecords(p, input, options) {
   const repo = p.project; // J1's `project`: the repository as the read names it (`<owner>/<repo>`)
   const files = map(p.files);
   const paths = Object.keys(files).sort();
+  const known = new Set([...paths, ...list(p.known_paths)]); // and the files named but not read (a gate's case, a question's file)
   const idx = commitIndex(p);
   const log = readLog(files);
   const now = first(input && input.now, options.now);
@@ -282,13 +283,13 @@ function readProjectRecords(p, input, options) {
   if (typeof files['docs/LEDGER.md'] === 'string' && !paths.some((k) => k.startsWith('decisions/'))) {
     out.push(...ledgerRulings(p, idx, files['docs/LEDGER.md'], make, src));
   }
-  if (!paths.some((k) => k.startsWith('decisions/'))) out.push(...ownerWordsEvents(p, idx, files, paths, make, src, uptake));
+  if (!paths.some((k) => k.startsWith('decisions/'))) out.push(...ownerWordsEvents(p, idx, files, paths, make, src, uptake, [...known].sort()));
 
   // ---------- the dispatch log (iv), (viii), AC8 ----------
   out.push(...logEvents(p, idx, log, files, now, make, logSrc, src));
 
   // ---------- verdict files (i), (ii), (vi) ----------
-  out.push(...verdictFileEvents(p, idx, files, paths, make, src, caseRuledOn, out));
+  out.push(...verdictFileEvents(p, idx, files, paths, make, src, caseRuledOn, out, known));
 
   // ---------- research (xv) ----------
   out.push(...researchEvents(p, idx, files, paths, log, make, src));
@@ -416,7 +417,7 @@ function tableRuleXEvents(p, idx, files, paths, make) {
  * (`_owner-instruction-<date>.md`, PO-F07). `who` by "Who decided" (its line 2 read only for the marks);
  * writer and time its adding commit's; two files byte for byte the same are one record (J1 (xi)).
  */
-function ownerWordsEvents(p, idx, files, paths, make, src, uptake) {
+function ownerWordsEvents(p, idx, files, paths, make, src, uptake, known) {
   const out = [];
   const seen = new Set();
   for (const path of paths) {
@@ -435,7 +436,7 @@ function ownerWordsEvents(p, idx, files, paths, make, src, uptake) {
       who: d.who, on_behalf_of: d.on_behalf_of, writer: w.writer,
       occurred_at: w.occurred_at, recorded_at: w.recorded_at, session: w.session,
       piece: (spec && specPiece(p, spec)) || NR,
-      links: q ? paths.filter((k) => new RegExp(`^questions/Q-${q[1]}-[^/]+\\.md$`).test(k)).map((k) => src(k)) : [],
+      links: q ? known.filter((k) => new RegExp(`^questions/Q-${q[1]}-[^/]+\\.md$`).test(k)).map((k) => src(k)) : [],
     }));
   }
   return out;
@@ -617,7 +618,7 @@ function logEvents(p, idx, log, files, now, make, logSrc, src) {
 }
 
 // ---------- verdict files ----------
-function verdictFileEvents(p, idx, files, paths, make, src, caseRuledOn, sofar) {
+function verdictFileEvents(p, idx, files, paths, make, src, caseRuledOn, sofar, known) {
   const out = [];
   for (const path of paths) {
     // (i) a pull request's verdict file: reviews/<number>/<name>.md, neither part starting `_`.
@@ -671,14 +672,14 @@ function verdictFileEvents(p, idx, files, paths, make, src, caseRuledOn, sofar) 
       const casePath = `docs/gates/${m[1]}/${m[2]}-gate-${m[3]}-case.md`;
       const gateKind = { design: 'dor', build: 'criteria', launch: 'launch' }[m[2]];
       const cardEvent = sofar.find((e) => e.kind === 'gate' && e.piece === m[1] && new RegExp(`/${m[1]}-${gateKind}-\\d+\\.md$`).test(e.id)
-        && casePath in files);
+        && known.has(casePath));
       const rolls = cardEvent ? cardEvent.id : (caseRuledOn.get(casePath) || null);
       const rounds = paths.filter((k) => k.startsWith(path.replace(/\.md$/, '-r')));
       out.push(make({
         kind: 'review', sourceId: path, source: src(path), title: firstHeading(text) || NR,
         state: st, word: stateWord(st), who: rosterRole(p.project, 'critic'), writer: w.writer,
         recorded_at: w.recorded_at, piece: m[1], session: w.session, rolls_into: rolls,
-        links: [...(casePath in files ? [src(casePath)] : []), ...rounds.map((k) => src(k))],
+        links: [...(known.has(casePath) ? [src(casePath)] : []), ...rounds.map((k) => src(k))],
       }));
     }
   }

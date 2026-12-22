@@ -19,6 +19,7 @@ import { readTimeline } from './lib/eventreader.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
 import { bodyOfWords, bodyWords, PULLS_MAX } from './lib/pulls.js';
 import { lineMerges, pullsOfMerges } from './lib/pullcommits.js';
+import { openedFile } from './lib/scheduler.js';
 // piece 13: the bell, its sheet and the last look, kept on this device only (J14, AC50)
 import { readLook, markSeen, bellModel, homeBell, bellSheetNode } from './lib/tl-bell.js';
 import { centreY, installMap } from './lib/tl-map.js';
@@ -131,7 +132,9 @@ export function pageForm(repo, pr, snap) {
   const line = lineMerges(base.commits, base.main);
   pulls.push(...pullsOfMerges(line, pullsPast(snap), (n) => `https://github.com/${repo}/pull/${n}`));
   withMerges(line, pulls, pullCommits);
-  return { form: { ...base, files, pulls, pull_commits: pullCommits }, sessionsRead, branchesUnread: false };
+  // the files the list may name and does not read (a gate's case, a question's file): named here, read when opened (AC13)
+  const known = [...(snap.tree instanceof Map ? snap.tree.keys() : [])].filter(openedFile);
+  return { form: { ...base, files, known_paths: known, pulls, pull_commits: pullCommits }, sessionsRead, branchesUnread: false };
 }
 
 /**
@@ -544,7 +547,12 @@ export function deskWorld(built, desk, nowMs) {
   const shown = (repo) => { if (desk && typeof desk.wantPage === 'function' && names.has(repo)) desk.wantPage(names.get(repo)); };
   // a project's page left: no longer wanted (piece 15), the reads it began finishing
   const left = (repo) => { if (desk && typeof desk.leavePage === 'function' && names.has(repo)) desk.leavePage(names.get(repo)); };
-  return { projects: projects.map((p) => p.project), pages, earlier, shown, left,
+  // the record open in a project's reader, or none: one the list names and does not read is read now (AC13)
+  const opened = (repo, path) => {
+    const o = desk && typeof desk.openRecord === 'function' && names.has(repo) ? desk.openRecord(names.get(repo), path) : null;
+    if (pages[repo]) pages[repo].opened = o && path ? { path, state: o.state, text: o.text } : null;
+  };
+  return { projects: projects.map((p) => p.project), pages, earlier, shown, left, opened,
     home: { now: isoOf(nowMs), openedAt: isoOf(desk && desk.openedAt), projects, waiting: ranked(waiting), feed: null } };
 }
 
@@ -563,7 +571,7 @@ export function pageOf(pl, world, home, view, opener = null) {
     listAt: pg.listAt || null, pullsFailed: pg.pullsFailed || null,
     // a page that keeps no list (the portfolio): what home's read holds of it, its last move (M7 audit B2)
     lists: pg.lists !== false, lastMoved: pg.lists === false && hp.newest != null ? hp.newest : null,
-    reader: pl.reader, runName: pg.runName, pullHead: pg.pullHead, pullChecks: pg.pullChecks, version: pg.version,
+    reader: pl.reader, opened: pg.opened || null, runName: pg.runName, pullHead: pg.pullHead, pullChecks: pg.pullChecks, version: pg.version,
     opener: opener && opener.from ? { href: opener.from, label: opener.label } : null,
     unfinished: hp.state === 'checking', cantShow: hp.state === 'error', keptAt: hp.keptAt || (pg.failing ? pg.listAt : undefined),
     waiting: home.rows.filter((e) => e.project === pl.project), status: home.status,
@@ -936,6 +944,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       if (r.place.screen === 'bell' && typeof requestAnimationFrame === 'function') {
         requestAnimationFrame(() => { for (const b of document.querySelectorAll('.tl-blrows .t b')) b.classList.toggle('cut', b.scrollHeight > b.clientHeight + 1); });
       }
+      if (r.place.screen === 'project' && world && typeof world.opened === 'function') world.opened(r.place.project, r.place.reader || null);
       const page = r.place.screen === 'project' ? pageOf(r.place, world, home, pageView(r.place.project), opened) : null;
       if (page) page.bell = bell;
       if (page && page.noList) desk.noList = true;

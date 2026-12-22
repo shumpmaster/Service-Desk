@@ -87,6 +87,7 @@ export const SHEET_WORDS = {
   recommended: 'Recommended',
   checks: 'Automatic checks',
   checksNotRead: 'Its checks are not read yet.',
+  cantReadFile: 'The desk can’t read this file right now, so it is not shown here. It is one tap away on GitHub.',
   notRead: 'The desk has not read this file, so it is not shown here. It is one tap away on GitHub.',
   noOpening: 'This record opens with no plain paragraph, so its summary is shown first.',
   noLongerKept: 'no longer kept',
@@ -372,7 +373,7 @@ export function readRecord(text) {
  * read, `back` { href, label } what opened it, `by` { writer, at } the event that recorded it, where the desk read one
  * (its writer's words and its time), `now` and `tz` for that time's words. Returns the reader's node.
  */
-export function readerNode({ project, path, text, version = null, back, by = null, now = null, tz = TZ, handover = null }) {
+export function readerNode({ project, path, text, state = null, version = null, back, by = null, now = null, tz = TZ, handover = null }) {
   const ghUrl = `https://github.com/${project}/blob/${version || 'main'}/${String(path).split('/').map(enc).join('/')}`;
   const kind = fileWords(path);
   // ‹ back names what opened it and returns there; Escape does the same (the page's Escape follows `.tl-sheet .tl-sheet-close`)
@@ -381,7 +382,8 @@ export function readerNode({ project, path, text, version = null, back, by = nul
     return n('article', { class: 'tl-sheet tl-reader', role: 'dialog', 'aria-label': kind, 'data-k': 'tl-reader', 'data-path': path }, head,
       n('p', { class: 'kd' }, icon('doc', 'dm'), kind),
       n('h2', {}, repoName(path)), n('p', { class: 'fl' }, code(path)),
-      n('p', { class: 'op' }, SHEET_WORDS.notRead),
+      // being read since it was opened (S-020:553), or it can't be read (AC16); else a file the desk does not read
+      n('p', { class: 'op' }, state === 'reading' ? `Checking ${repoName(project)}…` : state === 'failed' ? SHEET_WORDS.cantReadFile : SHEET_WORDS.notRead),
       n('p', { class: 'ft' }, n('a', { class: 'tl-ink', href: ghUrl, target: '_blank', rel: 'noopener' }, icon('ext'), SHEET_WORDS.openGitHub)));
   }
   const r = readRecord(text);

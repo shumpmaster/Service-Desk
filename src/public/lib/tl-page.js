@@ -402,7 +402,7 @@ export function pageModel(input) {
     lastMoved: noList && Number.isFinite(ms(input.lastMoved)) ? ms(input.lastMoved) : null,
     read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, pullsFailed: input.pullsFailed || null, tree, window: win, isOpen, auto, inWindow, target: target ? target.row.event.id : null,
     waiting, quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
-    projects: list(input.projects), phase, sheet: input.sheet || null, reader: typeof input.reader === 'string' ? input.reader : null,
+    projects: list(input.projects), phase, sheet: input.sheet || null, reader: typeof input.reader === 'string' ? input.reader : null, opened: input.opened || null,
     more: input.more === true && parts.main, events, allSessions: list(input.sessions), files: input.files && typeof input.files === 'object' ? input.files : {},
     runName: typeof input.runName === 'function' ? input.runName : null, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null,
     version: typeof input.version === 'string' ? input.version : null, pointer: typeof input.event === 'string' ? input.event : null,
@@ -434,9 +434,11 @@ export function overlayOf(m) {
     // a handover is read decoded in the card map's parts, from the session that wrote it (RecordReader v54)
     const wrote = /^docs\/handoff\//.test(m.reader) ? m.allSessions.find((x) => x && x.handover === m.reader) || null : null;
     const item = own && /^[PQE]-\d{3,}$/.test(String(own.piece)) ? own.piece : null;
+    // a record the desk reads only when it is opened (a gate's case, a question's file; timeline.js world.opened)
+    const opened = m.opened && m.opened.path === m.reader ? m.opened : null;
     // ‹ back names and returns to what opened it (the sheet a record row was tapped on), else the page
     const back = m.opener && m.opener.href ? { href: m.opener.href, label: m.opener.label || m.name } : { href: closeHref, label: m.name };
-    return { kind: 'reader', node: readerNode({ project: m.project, path: m.reader, text: typeof m.files[m.reader] === 'string' ? m.files[m.reader] : null,
+    return { kind: 'reader', node: readerNode({ project: m.project, path: m.reader, text: typeof m.files[m.reader] === 'string' ? m.files[m.reader] : opened && opened.state === 'read' ? opened.text : null, state: opened ? opened.state : null,
       version: (ref && ref.version) || m.version, back, by, now: m.now, tz: m.tz, handover: wrote ? { session: wrote, item } : null }), places: {} };
   }
   const sh = m.sheet;

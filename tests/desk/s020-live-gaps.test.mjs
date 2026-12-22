@@ -287,3 +287,62 @@ test('S-023 AC3: the function reads a status file at a commit, and no other path
   assert.equal(seen.length, 2, 'one request each');
   assert.ok(seen.some((u) => u.endsWith(`/contents/status/P-009.toml?ref=${at}`)));
 });
+
+const CASE_PATH = 'docs/gates/P-009/build-gate-1-case.md';
+const VIEW_PATH = 'reviews/P-009/_build-gate-1-critic.md';
+const Q_PATH = 'questions/Q-033-approve-s041.md';
+const recorded = () => {
+  const c = { r: commit('gr', [], { at: '2026-12-01T08:00:00Z' }), v: commit('gv', ['gr'], { at: '2026-12-02T08:00:00Z' }) };
+  const files = { [CASE_PATH]: '# The case for building\n\nWhat the gate asks, in one paragraph.\n\n## Costs\n\nNone.\n',
+    [VIEW_PATH]: '# The Critic on the case\n\nVerdict: PASS\n', [Q_PATH]: '# Approve it?\n\nAn old question, in its words.\n' };
+  return { commits: [c.v, c.r], files, histories: Object.fromEntries(Object.keys(files).map((p) => [p, [c.v]])), pulls: () => [] };
+};
+
+test('S-020 AC13: a gate\'s case is named among its event\'s records and opens in the desk\'s reader, read when it is opened and not before, once', async () => {
+  const r = recorded();
+  const d = liveDesk({ [SD]: r });
+  await d.open(SD);
+  const view = d.events(SD).find((e) => e.id.endsWith(VIEW_PATH));
+  assert.ok(view, 'the Critic\'s view is in the list');
+  assert.ok(view.links.some((x) => x.startsWith(CASE_PATH)), `its case among its records: ${view.links}`);
+  const caseBlob = `blob ${shaOf(`blob ${r.files[CASE_PATH]}`)}`;
+  const reads = () => d.asked.filter((x) => x.includes(caseBlob.slice(5))).length;
+  assert.equal(reads(), 0, 'not read before it is opened');
+  const first = d.reader(SD, CASE_PATH);
+  assert.match(first, /Checking Service-Desk…/);
+  assert.doesNotMatch(first, /has not read/);
+  await d.minutes(0);
+  await new Promise((f) => { setImmediate(f); });
+  assert.match(d.reader(SD, CASE_PATH), /The case for building.*What the gate asks, in one paragraph\..*Costs.*None\./s);
+  await d.minutes(5);
+  d.reader(SD, null);
+  d.reader(SD, CASE_PATH);
+  await d.minutes(2);
+  assert.equal(reads(), 1, 'one request, once in an opening');
+  assert.match(d.reader(SD, 'src/desk.js'), /has not read this file/, 'any other file is not read');
+  await d.minutes(2);
+  assert.equal(d.asked.filter((x) => /src\/desk/.test(x)).length, 0);
+  d.stop();
+});
+
+test('S-020 AC13, AC16: an old question file opens in the reader; one GitHub does not answer says so, and is read once it does', async () => {
+  const r = recorded();
+  const d = liveDesk({ [OM]: r });
+  await d.open(OM);
+  assert.match(d.reader(OM, Q_PATH), /Checking Personal-Org-Operating-Model…|An old question/);
+  await d.minutes(1);
+  assert.match(d.reader(OM, Q_PATH), /An old question, in its words\./);
+  d.stop();
+  let down = true;
+  const f = liveDesk({ [SD]: { ...r, fails: (it) => down && it.k === 'deskBlob' && it.sha === shaOf(`blob ${r.files[CASE_PATH]}`) } });
+  await f.open(SD);
+  f.reader(SD, CASE_PATH);
+  await f.minutes(1);
+  assert.match(f.reader(SD, CASE_PATH), /Checking Service-Desk…/);
+  await f.minutes(5);
+  assert.match(f.reader(SD, CASE_PATH), /can’t read this file right now/);
+  down = false;
+  await f.minutes(2);
+  assert.match(f.reader(SD, CASE_PATH), /What the gate asks/);
+  f.stop();
+});

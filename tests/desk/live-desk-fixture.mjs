@@ -58,7 +58,7 @@ export function liveDesk(repos, { start = '2026-12-10T18:00:00Z', local = new Ma
         checks: [], checkUrls: [], checkNext: [], checksState: 'ok', tree: same ? null : treeJson(tree), ...(body.active ? { active: { runs: { queued: none, in_progress: none, waiting: none }, etags: {} } } : {}) });
     }
     const out = { history: {}, compare: {}, blobs: {} };
-    for (const s of body.blobs || []) { note('blob', s); out.blobs[s] = texts.has(s) ? texts.get(s) : null; }
+    for (const s of body.blobs || []) { note('blob', s); out.blobs[s] = texts.has(s) && !(r.fails && r.fails({ k: 'deskBlob', sha: s })) ? texts.get(s) : null; }
     for (const p of body.history || []) { note('history', p); out.history[p] = [JSON.stringify(historyOf(r, p))]; }
     if (body.pulls) {
       note('pulls', body.pulls.after || 'first');
@@ -87,9 +87,11 @@ export function liveDesk(repos, { start = '2026-12-10T18:00:00Z', local = new Ma
   const projects = Object.keys(repos).map(projectOf);
   const desk = createDesk({ config: { ...CONFIG, projects }, call, clock, store, pullsStore: store, pageStore, isVisible: () => true, onChange: () => {}, j11: true });
   const world = () => deskWorld(projects.map((p) => ({ project: p, model: desk.states.get(p.name).tree ? desk.model(p.name) : null, snap: desk.snapshot(p.name) })), desk, clock.now());
+  // as createTimeline draws a record's address: the world is told which record is open, then the page is made
+  const reader = (name, path, w = world()) => { w.opened(projectOf(name).repo, path); return path && textOf(pageNode(pageOf(place('project', { project: projectOf(name).repo, reader: path }), w, homeModel(w.home), { open: 'all', closed: new Set(), pages: 9, reach: null }))); };
   const page = (name, sheet = null, w = world()) => pageOf(place('project', { project: projectOf(name).repo, ...(sheet ? { sheet } : {}) }), w, homeModel(w.home), { open: 'all', closed: new Set(), pages: 9, reach: null });
   const minutes = (m) => clock.runUntil(clock.now() + m * 60_000);
-  return { desk, clock, world, page, minutes, asked, local, pageStore, store,
+  return { desk, clock, world, page, reader, minutes, asked, local, pageStore, store,
     drawn: (name, sheet, w) => textOf(pageNode(page(name, sheet, w))),
     html: (name, sheet, w) => toHtml(pageNode(page(name, sheet, w))),
     home: (w = world()) => homeNode(homeModel(w.home)),

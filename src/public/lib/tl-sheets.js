@@ -33,6 +33,7 @@ import { answerButtons, answerText } from './board.js';
 import { boxPlan, GATE_STANDARD_WORDS } from './sandbox.js';
 import { projectConfigOf } from './tl-waiting.js';
 import { gateCaseOf } from './j11.js';
+import { isOwnerName } from './eventbase.js';
 import config from './config.js';
 
 export { gateCaseOf };
@@ -86,6 +87,84 @@ export function kindIcon(kind, name = null) {
   // `stroke: none` on the filled ones: the core screens' `.ic` strokes what it holds (sandbox.css), the map's station among them
   if (own) return n('svg', { ...attrs, viewBox: '0 0 16 16', ...(own.line ? { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.7', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } : { fill: 'currentColor', stroke: 'none' }) }, n('path', { d: own.path }));
   return n('svg', { ...attrs, viewBox: '0 0 256 256', fill: 'currentColor', stroke: 'none' }, n('path', { d: KIND_PATHS[key] || ICONS[key] }));
+}
+
+// ---------- the state's word and tone; who wrote a record, who acted, whose decision it was (AC3, AC5, AC8) ----------
+export const STATE_CLASS = { done: 'ok', passed: 'ok', merged: 'ok', answered: 'ok', approved: 'ok', failed: 'bad', stopped: 'bad', 'waiting on you': 'wait', running: 'moving', queued: 'moving' };
+/** The desk's name for who wrote a record (the card map's role names, AC53; PlainTitle: the scheduler). */
+export function writerWords(w) {
+  const s = String(w == null ? NR : w);
+  if (s === NR) return NR;
+  if (/^the orchestrator$/i.test(s)) return 'the scheduler';
+  const a = /^agent (.+)$/i.exec(s);
+  if (a) {
+    const role = a[1].replace(/-/g, ' ');
+    if (/^chief of staff$/i.test(role)) return 'the Chief of Staff';
+    if (/^orchestrator$/i.test(role)) return 'the scheduler';
+    if (/^definer$/i.test(role)) return 'the spec writer';
+    if (/^check author$/i.test(role)) return 'the test writer';
+    if (/^critic$/i.test(role)) return 'the Critic';
+    return `the ${role}`;
+  }
+  return s;
+}
+
+/** Who acted, in the same words: the owner is "you"; a role by the card map's name; "not recorded" where no record says. */
+export function whoWords(who) {
+  const s = str(who);
+  if (!s || s === NR) return NR;
+  if (isOwnerName(s)) return 'you';
+  return /^[a-z]+(-[a-z]+)*$/.test(s) ? writerWords(`agent ${s}`) : writerWords(s);
+}
+/** A sheet's Records part, first line (AC3): who acted, beside who wrote the record. */
+export const recordedBy = (e) => n('p', { class: 'by who', 'data-k': 'tl-recorded-by' }, n('b', {}, isDecision(e) ? 'Decided by:' : 'Done by:'), ` ${whoWords(e.who)}`,
+  ' · ', n('b', {}, 'Record written by:'), ` ${writerWords(e.writer)}`);
+
+// the kinds a decision record draws (a gate's ruling, a decision card's or stop card's answer, a question's answer)
+const DECISIONS = new Set(['decision', 'gate', 'stop']);
+const isDecision = (e) => DECISIONS.has(e.kind);
+/** A state's word as drawn: a decision or a stop that is done reads "Answered" (EventWeight v44); else its own. */
+export const stateWordOf = (e) => (e.state_word === 'Done' && (e.kind === 'decision' || e.kind === 'stop') ? 'Answered' : e.state_word || NR);
+// YoursMark's words ("The owner's marks", specs/S-020.md, Words used throughout) and v56's lead to the quoted words (:8730, :8804)
+export const OWNER_WORDS = { yours: 'Your decision', proxy: 'Decided for you', waits: 'Waiting for your decision', rule: 'Your decision to make',
+  none: `Who decided: ${NR}`, said: 'You chose:', said_proxy: 'Chosen for you, under your standing instruction:' };
+/**
+ * Whose decision it was, by the rule "Who decided" as the reader applied it to the event's `who` and `on_behalf_of`:
+ * { words, waits }, or null for a kind that is no decision. Never worked out from who wrote the record.
+ */
+export function ownerMark(e) {
+  if (!isDecision(e)) return null;
+  if (e.waits_on_owner === true) return { words: OWNER_WORDS.waits, waits: true };
+  if (e.on_behalf_of != null && isOwnerName(e.on_behalf_of)) return { words: OWNER_WORDS.proxy, waits: false };
+  if (isOwnerName(e.who)) return { words: OWNER_WORDS.yours, waits: false };
+  const who = whoWords(e.who);
+  return { words: who === NR ? OWNER_WORDS.none : `Decided by ${who}`, waits: false, other: true };
+}
+const YOU = 'M234.38,210a123.36,123.36,0,0,0-60.78-53.23,76,76,0,1,0-91.2,0A123.36,123.36,0,0,0,21.62,210a12,12,0,1,0,20.77,12c18.12-31.32,50.12-50,85.61-50s67.49,18.69,85.61,50a12,12,0,0,0,20.77-12ZM76,96a52,52,0,1,1,52,52A52.06,52.06,0,0,1,76,96Z';
+/** YoursMark: the mark drawn, a quiet tag with the person icon; one that waits in the waiting tag's colours. */
+export const ownerMarkNode = (mark, words = mark.words) => n('span', { class: `tl-you${mark.waits ? ' wait' : ''}` },
+  mark.other ? null : n('svg', { 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 256 256', fill: 'currentColor' }, n('path', { d: YOU })), words);
+/**
+ * The owner's own words on a decision's record, quoted (KindRows), or null. Only a quotation the record itself gives as
+ * theirs, whole: the part under its fixed heading "The owner's words, verbatim" where it is that quotation and no more,
+ * else the one quotation after "verbatim:" on its Proxy or Recorded line. Anything else (the question before it, several
+ * answers) is not picked apart: that would be a guess.
+ */
+export function ownerWordsOf(e, files) {
+  if (!isDecision(e) || e.waits_on_owner === true || !(isOwnerName(e.who) || isOwnerName(e.on_behalf_of))) return null;
+  const ref = refOf(e.project, e.source);
+  const raw = ref && ref.path && files ? files[ref.path] : null;
+  if (typeof raw !== 'string') return null;
+  const text = raw.replace(/\r\n?/g, '\n');
+  const part = /^## The owner['’]s words, verbatim[^\n]*\n+(["“][\s\S]*?)(?=\n\s*\n|\n#|$(?![\s\S]))/m.exec(text);
+  const line = part ? null : /^(?:Proxy|Recorded):[^"“”\n]*\bverbatim: (["“][^"“”\n]+["”])[^"“”\n]*$/m.exec(text);
+  const q = part || line ? /^["“]([^"“”]+)["”]\.?$/.exec((part || line)[1].replace(/\s+/g, ' ').trim()) : null;
+  return q ? { said: e.on_behalf_of ? OWNER_WORDS.said_proxy : OWNER_WORDS.said, words: q[1].trim() } : null;
+}
+/** The quoted words, under a row's title or in a sheet; `long` (tl-page.js longWords) cuts a long quotation with its button. */
+export function ownerWordsNode({ said, words }, long = null) {
+  const a = long ? long.attrs : {};
+  return [n('p', { ...a, class: `say${a.class ? ` ${a.class}` : ''}` }, said, ' ', n('q', {}, words)), long ? long.more : null];
 }
 
 export const SHEET_WORDS = {
@@ -429,11 +508,11 @@ export function sheetFrame(label, closeHref, body, k) {
     body);
 }
 
-/** Records (RecordReader's rows): one row per record, plain title first and file in grey, a chevron. */
-export function recordRows(rows, label = SHEET_WORDS.records, from = null) {
-  if (!rows.length) return null;
+/** Records (RecordReader's rows): `by` (recordedBy), then one row per record, plain title first and file in grey, a chevron. */
+export function recordRows(rows, label = SHEET_WORDS.records, from = null, by = null) {
+  if (!rows.length) return by ? [n('h3', {}, label), by] : null;
   // `data-from` names the sheet a row opens the reader from, for the reader's ‹ back (RecordReader)
-  return [n('h3', {}, label), n('ul', { class: 'tl-recs', 'data-k': 'tl-records' }, rows.map((r) => n('li', {},
+  return [n('h3', {}, label), by, n('ul', { class: 'tl-recs', 'data-k': 'tl-records' }, rows.map((r) => n('li', {},
     n('a', { href: r.opens, ...(/^https?:/.test(r.opens) ? { target: '_blank', rel: 'noopener' } : { 'data-from': from }), 'data-record': r.file },
       n('span', { class: 't' }, r.title), n('span', { class: 'f' }, code(r.file), r.note ? ` · ${r.note}` : null), icon('chev', 'cv')))))];
 }
@@ -497,16 +576,21 @@ export function eventSheet(e, ctx) {
     }
   }
   const t = Date.parse(e.occurred_at !== NR ? e.occurred_at : e.recorded_at);
+  const you = ownerMark(e);
+  const quote = ownerWordsOf(e, ctx.files);
   const node = sheetFrame(`${kindWord(e)}: ${titleOf(e)}`, ctx.closeHref, [
     // KindSheet's top: the kind's icon and word, then the one line on what the kind is
     n('p', { class: 'kd' }, kindIcon(e.kind), kindWord(e)),
     kindWhat(e.kind) ? n('p', { class: 'kl' }, kindWhat(e.kind)) : null,
     n('h2', {}, titleOf(e), e.number ? [' ', code(e.number)] : null),
-    n('p', { class: 'by' }, [e.state_word || NR, Number.isFinite(t) ? clockWords(t, ctx.now, tz) : null].filter(Boolean).join(' · ')),
+    n('p', { class: 'by' }, [stateWordOf(e), Number.isFinite(t) ? clockWords(t, ctx.now, tz) : null].filter(Boolean).join(' · '),
+      // a gate the owner has still to rule on says so in its own words (YoursMark)
+      you ? [' ', ownerMarkNode(you, you.waits && e.kind === 'gate' ? OWNER_WORDS.rule : you.words)] : null),
+    quote ? ownerWordsNode(quote) : null,
     e.outcome && e.outcome !== NR ? n('p', { class: 'oc' }, e.outcome) : null,
     parts,
     recordRows(links, SHEET_WORDS.links, kindWord(e)),
-    recordRows(records, SHEET_WORDS.records, kindWord(e)),
+    recordRows(records, SHEET_WORDS.records, kindWord(e), recordedBy(e)),
   ], 'tl-event-sheet');
   return { node, records, tag: link.tag, session: link.session, places };
 }
@@ -584,7 +668,7 @@ export function handoverCard(e, ctx) {
       n('p', { class: 'acts' },
         path ? n('a', { class: 'tl-ink', href: places['read the handover'], 'data-k': 'tl-read-handover', 'data-from': 'Handover' }, SHEET_WORDS.readHandover) : null,
         sid ? n('a', { class: 'tl-textbtn', href: claudeUrl(sid), target: '_blank', rel: 'noopener' }, SHEET_WORDS.openClaude) : null)),
-    recordRows(rows, SHEET_WORDS.records, 'Handover'),
+    recordRows(rows, SHEET_WORDS.records, 'Handover', recordedBy(e)),
   ], 'tl-handover-sheet');
   return { node, places };
 }

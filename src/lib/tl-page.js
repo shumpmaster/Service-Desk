@@ -42,7 +42,8 @@ import { bellNode, newCountNode, newDotNode, isNew, holdsNew } from './tl-bell.j
 import { textOf } from './tl-shell.js';
 import { summaryNode, summaryLine, aboutSheet, aheadNode, milestoneSheet, planOf, purposeOf, cantSinceOf, noListName } from './tl-ahead.js';
 import { eventSheet, handoverCard, waitSheet, readerNode, sessionPlaces, sessionNameOf, sessionTagOf, itTookOf, kindWord, refOf, NR as SNR,
-  sheetFrame, recordRows, recordsOf, recordPathOf, readerAddress, kindIcon, kindWhat, fileWords, SHEET_WORDS } from './tl-sheets.js';
+  sheetFrame, recordRows, recordsOf, recordPathOf, readerAddress, kindIcon, kindWhat, writerWords, ownerMark, ownerMarkNode, ownerWordsOf, ownerWordsNode, recordedBy, stateWordOf, STATE_CLASS, fileWords, SHEET_WORDS } from './tl-sheets.js';
+export { writerWords };
 import { GATE_NAMES, GATE_KINDS } from './tl-waiting.js';
 import { HOLD_RE, parseCardPath, parseMergeCardPath, parseCard, parseQuestion } from './records.js';
 import { mapBase, mapState, mapModel, mapNode, cutCounts, summaryShown } from './tl-map.js';
@@ -135,24 +136,6 @@ export function milestoneTitle(code, plans) {
   if (code && STANDARD.has(code)) return { title: STANDARD.get(code).name, code: null };
   const p = code ? plans.get(code) : null;
   return { title: p ? p.name : code ? `Milestone ${code}` : NR, code: code || null };
-}
-
-/** The desk's name for who wrote a record (the card map's role names, AC53; PlainTitle: the scheduler). */
-export function writerWords(w) {
-  const s = String(w == null ? NR : w);
-  if (s === NR) return NR;
-  if (/^the orchestrator$/i.test(s)) return 'the scheduler';
-  const a = /^agent (.+)$/i.exec(s);
-  if (a) {
-    const role = a[1].replace(/-/g, ' ');
-    if (/^chief of staff$/i.test(role)) return 'the Chief of Staff';
-    if (/^orchestrator$/i.test(role)) return 'the scheduler';
-    if (/^definer$/i.test(role)) return 'the spec writer';
-    if (/^check author$/i.test(role)) return 'the test writer';
-    if (/^critic$/i.test(role)) return 'the Critic';
-    return `the ${role}`;
-  }
-  return s;
 }
 
 // the key's one word for each kind (AC53: one name per thing, the same on the row and its sheet)
@@ -648,7 +631,7 @@ export function drawnRows(m) {
   if (m.window.hidden.length || m.more) row({ item: 'earlier', title: earlierWords(m) });
   walkDrawn(m, (r) => row({ item: r.item, number: r.number, title: r.title, code: r.code || null, marks: r.item !== 'phase' && dotOf(r, m) ? ['new'] : [] }), (r) => {
     const e = r.event;
-    row({ item: r.item, event: e.id, number: e.number ?? null, title: titleOf(e), kind: e.kind, state_word: e.state_word, writer: e.writer,
+    row({ item: r.item, event: e.id, number: e.number ?? null, title: titleOf(e), kind: e.kind, state_word: stateWordOf(e), writer: e.writer,
       time: r.time == null ? NR : clockWords(r.time, m.now, m.tz), marks: isNew(m.bell, m.project, e.id) ? [...marksOf(e), 'new'] : marksOf(e),
       rolled_up: r.rolled.map((y) => y.id) });
   });
@@ -812,7 +795,6 @@ const ICONS = {
   wait: 'M200,75.64V40a16,16,0,0,0-16-16H72A16,16,0,0,0,56,40V76a16.07,16.07,0,0,0,6.4,12.8L114.67,128,62.4,167.2A16.07,16.07,0,0,0,56,180v36a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V180.36a16.09,16.09,0,0,0-6.35-12.77L141.27,128l52.38-39.59A16.09,16.09,0,0,0,200,75.64ZM184,180.36V216H72V180l48-36v24a8,8,0,0,0,16,0V144.08Zm0-104.72L178.23,80H77.33L72,76V40H184Z',
 };
 const icon = (name, cls = 'i') => n('svg', { class: cls, 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 256 256', fill: 'currentColor' }, n('path', { d: ICONS[name] }));
-const STATE_CLASS = { done: 'ok', passed: 'ok', merged: 'ok', answered: 'ok', approved: 'ok', failed: 'bad', stopped: 'bad', 'waiting on you': 'wait', running: 'moving', queued: 'moving' };
 const code = (s) => (s ? n('span', { class: 'code' }, s) : null);
 const pageHref = (project, extra = {}) => addressOf(place('project', { project, ...extra }));
 
@@ -1024,6 +1006,14 @@ function longWords(words, key, open) {
 
 // EventWeight's turning points: a stop, a decision, a gate, a merge, or anything waiting on the owner
 const TURNING = new Set(['stop', 'card', 'decision', 'question', 'answer', 'ruling', 'gate', 'merge']);
+/**
+ * How heavy an event's row is (EventWeight, the owner's option A; v56 :6172-6178), as its class: a turning point, a
+ * commit's quiet line, or a check's plain row (every other kind).
+ */
+function weightOf(e) {
+  if (TURNING.has(e.kind) || e.waits_on_owner === true || STATE_CLASS[String(e.state || '').toLowerCase()] === 'wait') return ' turn';
+  return e.kind === 'commit' ? ' routine' : '';
+}
 // StatusMark's round mark, by the state word's own tone: a check, a cross, an hourglass; none for unknown or other
 const STATE_MARK = { ok: 'ok', bad: 'close', wait: 'wait', moving: 'wait' };
 /**
@@ -1034,9 +1024,9 @@ const STATE_MARK = { ok: 'ok', bad: 'close', wait: 'wait', moving: 'wait' };
 function kindMark(r) {
   const e = r.event;
   const tone = STATE_CLASS[String(e.state || '').toLowerCase()];
-  const turn = TURNING.has(e.kind) || tone === 'wait';
-  const plain = r.item !== 'event' || (e.kind === 'commit' && !turn);
-  return n('i', { class: `tl-ki${turn ? ' turn' : ''}${e.kind === 'merge' ? ' main' : ''}`, 'aria-hidden': 'true' }, kindIcon(e.kind),
+  const weight = r.item === 'event' ? weightOf(e) : '';
+  const plain = r.item !== 'event' || weight === ' routine';
+  return n('i', { class: `tl-ki${weight === ' turn' ? ' turn' : ''}${e.kind === 'merge' ? ' main' : ''}`, 'aria-hidden': 'true' }, kindIcon(e.kind),
     !plain && STATE_MARK[tone] ? n('i', { class: `mk ${tone}` }, icon(STATE_MARK[tone])) : null);
 }
 
@@ -1047,18 +1037,31 @@ function eventNode(r, m) {
   const st = String(e.state || '').toLowerCase();
   const marks = marksOf(e).map((x) => n('span', { class: `tl-mark${x === 'no longer kept' || x === 'time not recorded' ? ' q' : ''}` }, x));
   const time = r.time == null ? null : clockWords(r.time, m.now, m.tz);
-  const meta = [kindWords(e), time, writerWords(e.writer)].filter(Boolean).join(' · ');
+  const tone = STATE_CLASS[st] || 'q';
+  const you = ownerMark(e);
+  const words = ownerWordsOf(e, m.files);
+  // EventWeight v37: the kind, a plain state, the time and the number on one small line; only a state that needs a look
+  // (failed, stopped, waiting on the owner, stalled) is a tag, before the title. A decision's writer is named as its
+  // writer, never as if it had decided (AC3)
+  const loud = tone === 'bad' || tone === 'wait' || st === 'stalled';
+  const wrote = you ? (e.writer && e.writer !== NR ? `written by ${writerWords(e.writer)}` : `writer ${NR}`) : writerWords(e.writer);
+  const small = [kindWords(e), loud ? null : stateWordOf(e), time, wrote].filter(Boolean).join(' · ');
+  const tags = [loud && !(you && you.waits) ? n('span', { class: `tl-state ${tone}` }, stateWordOf(e)) : null, you ? ownerMarkNode(you) : null, marks].flat().filter(Boolean);
+  const plain = r.item === 'event';
   const centre = m.target === e.id || r.rolled.some((y) => y.id === m.target);
-  return n('div', { class: `tl-ev${r.item !== 'event' ? ' session' : ''}${centre ? ' is-centre' : ''}`, 'data-row': e.number || e.id, 'data-event': e.id, 'data-k': `tl-ev ${e.id}` },
+  return n('div', { class: `tl-ev${plain ? weightOf(e) : ' session'}${centre ? ' is-centre' : ''}`, 'data-row': e.number || e.id, 'data-event': e.id, 'data-k': `tl-ev ${e.id}` },
     kindMark(r),
     n('div', { class: 'tx' },
-      // NewMark: a new row's dot before its number
-      isNew(m.bell, m.project, e.id) ? n('span', { class: 'num' }, newDotNode(), e.number ? n('span', { class: 'code' }, e.number) : null)
-        : e.number ? n('span', { class: 'num code' }, e.number) : null,
-      n('span', { class: 'meta' }, meta),
+      // NewMark: a new row's dot before its small line
+      plain ? n('span', { class: 'num' }, isNew(m.bell, m.project, e.id) ? newDotNode() : null, small, e.number ? [' · ', n('span', { class: 'code' }, e.number)] : null)
+        : [isNew(m.bell, m.project, e.id) ? n('span', { class: 'num' }, newDotNode(), e.number ? n('span', { class: 'code' }, e.number) : null)
+          : e.number ? n('span', { class: 'num code' }, e.number) : null,
+        n('span', { class: 'meta' }, [kindWords(e), time, writerWords(e.writer)].filter(Boolean).join(' · '))],
+      plain && tags.length ? n('span', { class: 'st' }, tags) : null,
       r.item === 'session start' ? sessionItemNode(e, m) : n('a', { class: 't', href: pageHref(m.project, { sheet: { kind: r.item === 'handover' ? 'handover' : 'event', id: e.id } }) }, titleOf(e)),
+      words ? ownerWordsNode(words, longWords(words.words, `words ${e.id}`, m.long)) : null,
       outcomeNode(e, m),
-      n('span', { class: 'st' }, n('span', { class: `tl-state ${STATE_CLASS[st] || 'q'}` }, e.state_word || NR), marks),
+      plain ? null : n('span', { class: 'st' }, n('span', { class: `tl-state ${tone}` }, e.state_word || NR), marks),
       // the step an address opens is shown in the row it is rolled into, with what it changed (ShortCard at the pointer)
       r.rolled.length ? n('details', { class: 'tl-rolled', 'data-k': `tl-rolled ${e.id} ${r.rolled.some((y) => y.id === m.pointer) ? 'open' : 'shut'}`, open: r.rolled.some((y) => y.id === m.pointer) },
         n('summary', {}, r.rolled.length === 1 ? `1 more step: ${titleOf(r.rolled[0])}` : `${r.rolled.length} more steps`),
@@ -1403,18 +1406,21 @@ export function doneSheet(step, ctx) {
   const path = step.answer || step.own;
   const gh = github ? e.source : `https://github.com/${ctx.project}/blob/main/${path.split('/').map(encodeURIComponent).join('/')}`;
   const what = kindWhat(step.kind, step.name);
+  const you = step.answer && e ? ownerMark(e) : null;
+  const quote = step.answer && e ? ownerWordsOf(e, ctx.files) : null;
   const long = longWords(step.title, `step ${step.id}`, ctx.long);
   const node = sheetFrame(`${step.name}: ${word}`, ctx.closeHref, [
     n('p', { class: 'kd' }, kindIcon(step.kind, step.name), step.name, ' ', code(step.id)),
     what ? n('p', { class: 'kl' }, what) : null,
     n('h2', long.attrs, long.words),
     long.more,
-    n('p', { class: 'by', 'data-k': 'tl-done-state' }, n('span', { class: `tl-state ${step.answer ? 'ok' : 'q'}` }, word), Number.isFinite(t) ? ` ${clockWords(t, ctx.now, tz)}` : null),
+    n('p', { class: 'by', 'data-k': 'tl-done-state' }, n('span', { class: `tl-state ${step.answer ? 'ok' : 'q'}` }, word), Number.isFinite(t) ? ` ${clockWords(t, ctx.now, tz)}` : null, you ? [' ', ownerMarkNode(you)] : null),
     n('p', { class: 'oc' }, line),
     words ? n('p', { class: 'ln' }, n('b', {}, `${DONE_WORDS.answer}:`), ' ', words)
       : step.answer && typeof (ctx.files && ctx.files[step.answer]) !== 'string' ? n('p', { class: 'ln', 'data-k': 'tl-done-unread' }, DONE_WORDS.unread) : null,
+    quote ? ownerWordsNode(quote) : null,
     n('p', { class: 'acts' }, n('a', { class: 'tl-ink', href: gh, target: '_blank', rel: 'noopener', 'data-k': 'tl-open-github' }, SHEET_WORDS.openGitHub)),
-    recordRows(step.records, SHEET_WORDS.records, step.name),
+    recordRows(step.records, SHEET_WORDS.records, step.name, e ? recordedBy(e) : null),
   ], 'tl-done-sheet');
   return { node, records: step.records, places: {} };
 }

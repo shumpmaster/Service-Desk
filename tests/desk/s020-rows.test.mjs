@@ -52,7 +52,7 @@ test('ShortCard on the list: each row says under its title what its event change
   assert.deepEqual(lineOf(rowOf(m, events[1].id)), ['The desk now opens on the newest work.']);
   const row = rowOf(m, events[1].id);
   const parts = all(row, (x) => /^(t|oc|st)\b/.test(x.attrs.class || '')).map((x) => x.attrs.class.split(' ')[0]);
-  assert.deepEqual(parts, ['t', 'oc', 'st'], 'right after the title, before the state');
+  assert.deepEqual(parts, ['t', 'oc'], 'right after the title; a plain state is on the small line (EventWeight v37)');
   const p = pagePlaces(m);
   assert.equal(p[`row outcome ${events[0].id}`], NR);
   assert.equal(p[`row outcome ${events[1].id}`], 'The desk now opens on the newest work.');

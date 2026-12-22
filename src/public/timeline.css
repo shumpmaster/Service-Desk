@@ -380,8 +380,13 @@ html.tl-page .tl .tl-earlier { display: flex; align-items: center; gap: 8px; min
 .tl-lv.sprint > .hd .t { font: 600 15px/20px var(--font-sans); color: var(--text-1); }
 .tl-lv .kids { display: flex; flex-direction: column; gap: 2px; padding-left: 10px; border-left: 2px solid var(--groove); margin-left: 4px; }
 .tl-lv .tl-ktag { align-self: center; }
-/* an event's row: icon, number, kind · time · writer, title, state word and marks, the rolled-up line */
-.tl-ev { display: flex; gap: 8px; padding: 8px 6px; border-radius: var(--radius-10); }
+/* an event's row: icon; its small line (kind · state · time · writer · number); a state that needs a look, whose decision
+   it was and marks; title; the owner's words; the rolled-up line. Its weight (EventWeight, option A; v56 craft
+   :1501-1514): a turning point stands out in type and room, a commit is one quiet line, a check is between */
+.tl-ev { display: flex; gap: 8px; padding: 7px 6px; border-radius: var(--radius-10); }
+.tl-ev.turn { padding: 9px 6px 8px; }
+.tl-ev.routine { padding: 3px 6px; }
+.tl-ev.session { padding: 8px 6px; }
 /* its kind's icon, thin with no disc, 16, a turning point's 18 (v56 craft :1673-1678); its own class, never sandbox.css's
    `.ic`, which empties a filled icon. A 20 box and a gap of 8, so the words keep the column they had */
 .tl-ki { position: relative; flex: none; display: grid; place-items: center; width: 20px; height: 20px; color: var(--text-2); }
@@ -403,20 +408,31 @@ html.tl-page .tl .tl-earlier { display: flex; align-items: center; gap: 8px; min
 .tl-rolled li > .tl-ki { position: absolute; left: -18px; top: 2px; width: 14px; height: 14px; }
 .tl-rolled li > .tl-ki > svg { width: 14px; height: 14px; }
 .tl-ev .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.tl-ev .num { font: 400 12px/16px var(--font-sans); }
+.tl-ev .num { font: 400 12px/16px var(--font-sans); color: var(--text-2); overflow-wrap: anywhere; }
+.tl-ev .num .code { font: inherit; }
 .tl-ev .meta { font: 400 13px/18px var(--font-sans); color: var(--text-2); }
 html.tl-page .tl .tl-ev a.t { font: 400 15px/20px var(--font-sans); color: var(--text-1); }
+html.tl-page .tl .tl-ev.turn a.t { font-weight: 600; }
+html.tl-page .tl .tl-ev.routine a.t { color: var(--text-2); }
+/* the owner's own words, quoted (KindRows; v56 craft :2152-2153), on a row and in a sheet */
+.tl-ev .say, .tl-sheet .say { margin: 0; font: 400 13px/17px var(--font-sans); color: var(--text-2-on-field); overflow-wrap: anywhere; }
+.tl-sheet .say { margin-top: 6px; font: 400 14px/19px var(--font-sans); }
+.tl-ev .say q, .tl-sheet .say q { color: var(--text-1); }
 .tl-ev .sl { margin: 0; font: 400 13px/18px var(--font-sans); color: var(--text-2); }
 .tl-ev .sl b { font-weight: 600; color: var(--text-1); }
 /* ShortCard's second line on the list (AC55): what the event changed */
 .tl-ev .oc, .tl-rolled .oc { margin: 0; font: 400 13px/18px var(--font-sans); color: var(--text-2); overflow-wrap: anywhere; }
-.tl-ev .st { display: flex; flex-wrap: wrap; gap: 6px; }
+.tl-ev .st { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .tl-state, .tl-mark, .tl-flag { display: inline-block; padding: 0 7px; border-radius: var(--radius-6); font: 600 12px/20px var(--font-sans); }
 .tl-state.ok { color: var(--status-ok-tag); background: var(--status-ok-tag-bg); }
 .tl-state.bad { color: var(--status-bad-tag); background: var(--status-bad-tag-bg); }
 .tl-state.wait, .tl-flag { color: var(--status-wait-tag); background: var(--status-wait-tag-bg); }
 .tl-state.moving, .tl-state.q, .tl-mark { color: var(--text-2-on-field); background: var(--fill); }
 .tl-mark.q { font-style: italic; }
+/* YoursMark: whose decision it was, a quiet grey fill and the person icon, the tags' own height (v56 craft :2142-2143) */
+.tl-you { display: inline-flex; align-items: center; gap: 4px; padding: 0 7px; border-radius: var(--radius-6); font: 600 12px/20px var(--font-sans); color: var(--text-2-on-field); background: var(--press-fill); }
+.tl-you.wait { color: var(--status-wait-tag); background: var(--status-wait-tag-bg); }
+.tl-you svg { flex: none; width: 11px; height: 11px; }
 .tl-rolled { margin-top: 2px; }
 .tl-rolled > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: var(--size-hit); padding: 0 10px; border-radius: var(--radius-full);
   font: 400 13px/18px var(--font-sans); color: var(--text-2-on-field); background: var(--fill); }

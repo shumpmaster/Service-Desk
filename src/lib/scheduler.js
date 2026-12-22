@@ -9,7 +9,7 @@ import { GATE_CASE_RE } from './j11.js';
 import { missingCards, neededReads, parseRecord, recordKind, buildModel, canRecord, recordingAnswers } from './model.js';
 import { parseTree, parseHistory, parseCardPath, compareStatus, parsePulls, questionName, classifyPull } from './records.js';
 import { parseFilePages, splitChanges, recordedAnswers, closedCanEnd, verdictFiles, parseCommitPages } from './prfiles.js';
-import { judgePulls, mergePulls, pullsBackoffMs, PULLS_KEY, OLD_PULLS_KEYS, PULLS_MAX_PAGES, PULLS_RATE_MS } from './pulls.js';
+import { judgePulls, mergePulls, openList, pullsBackoffMs, PULLS_KEY, OLD_PULLS_KEYS, PULLS_MAX_PAGES, PULLS_RATE_MS } from './pulls.js';
 import { dayKey } from './timefmt.js';
 import { usageEntry } from './usage.js';
 import { newJobsState, partDue, runPhase, pollPart, applyPollAnswer, jobsPossible, pathCandidates, MAX_CANDIDATES, TIMES_PER_CALL, LOGS_PER_CALL } from './jobwatch.js';
@@ -1373,8 +1373,31 @@ export function createDesk(opts) {
       st.etags = {};
       return { ok: false, reason: 'github' };
     }
+    if (opts.j11 && !pl.more) noteOpen(st);
     if (st.partialTree || pl.more || cl.more || r.state === 'partial') return { ok: false, reason: 'too-many' };
     return { ok: true };
+  }
+
+  /**
+   * S-020 AC55: the pull requests that left GitHub's open list in this opening, as last read there, so one opened and
+   * closed between two of J12's reads does not vanish. A merge into main moves its head, so one gone while the head
+   * stood, at the poll it left and at the one after, was closed unmerged; else J12's next read, due as the head moved,
+   * says which. One open again, or moved to another base, is not among them. Held in memory, for this opening.
+   */
+  function noteOpen(st) {
+    const o = st.openSeen || (st.openSeen = { raw: null, now: new Map(), left: new Map(), head: st.head });
+    for (const x of o.left.values()) {
+      if (x.entry.state === 'OPEN' && x.head === st.head) x.entry = { ...x.entry, state: 'CLOSED' };
+    }
+    const raw = st.pullRaws.join('\n');
+    if (raw !== o.raw) {
+      const all = new Set(parsePulls(st.pullRaws).pulls.map((p) => p.number));
+      const now = new Map(openList(st.pullRaws).map((x) => [x.number, x]));
+      for (const [n, entry] of o.now) if (!all.has(n)) o.left.set(n, { entry, head: o.head });
+      for (const n of all) o.left.delete(n);
+      Object.assign(o, { raw, now });
+    }
+    o.head = st.head;
   }
 
   /** One blob call for these reads; returns { res, progress } (progress: anything asked arrived). */
@@ -2247,7 +2270,7 @@ export function createDesk(opts) {
       blobFailed: (sha) => st.blobFailed.has(sha),
       // J12: the pull requests kept (null until a read has answered on this device), and how the reads stand.
       // current: the kept list is today's read at this head, with no failure since and no cold read under way (AC72).
-      pulls: { list: j.pulls, failure: j.failure, failedAt: j.failure ? j.failedAt : null, rate: j.rate === true, tooMany: j.tooMany, fieldError: j.fieldError, reading: Boolean(j.cold),
+      pulls: { list: j.pulls, left: st.openSeen ? [...st.openSeen.left.values()].map((x) => x.entry) : [], failure: j.failure, failedAt: j.failure ? j.failedAt : null, rate: j.rate === true, tooMany: j.tooMany, fieldError: j.fieldError, reading: Boolean(j.cold),
         current: Boolean(j.pulls) && !j.failure && !j.cold && j.head === st.head,
         // S-020: the device's first read of them is due or under way and none has failed, so what they say is not read yet
         unread: Boolean(opts.j11) && st.project.model === 'v3' && j.day == null && !j.failure,

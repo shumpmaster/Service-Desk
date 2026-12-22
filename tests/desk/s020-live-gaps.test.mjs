@@ -378,3 +378,25 @@ test('S-020 AC4: the timeline\'s key has its two rows, the seven GitHub kinds th
   assert.match(d.drawn(SD), /Checks and deploys are not shown yet\./);
   d.stop();
 });
+
+test('S-020 AC55: a pull request opened since the last read and then merged is never drawn as closed: the read the merge makes due says it is merged', async () => {
+  const { commits } = line();
+  const rest = { number: 3, title: 'Three', body: '', state: 'open', draft: false, created_at: '2026-12-10T12:00:00Z', merged_at: null, html_url: urlOf(SD, 'pull', 3), head: { ref: 'b3', sha: shaOf('t1') }, base: { ref: 'main', repo: { default_branch: 'main' } } };
+  let [open, pulls] = [[], []];
+  const repo = { commits, pulls: () => pulls, open: () => open };
+  const d = liveDesk({ [SD]: repo });
+  await d.open(SD);
+  open = [rest];
+  await d.minutes(2);
+  assert.equal(eventOf(d.events(SD), 'pull request', 3).state_word, 'open');
+  open = [];
+  repo.commits = [commit('m3', ['top', 't1'], { message: 'Three (#3)', by: 'shumpmaster', at: '2026-12-10T18:05:00Z' }), commit('t1', ['top'], { at: '2026-12-10T12:00:00Z' }), ...commits];
+  pulls = 'fails';
+  await d.minutes(3);
+  assert.notEqual(eventOf(d.events(SD), 'pull request', 3).state_word, 'closed', 'main moved as it left, so the desk cannot tell yet');
+  assert.match(d.drawn(SD), /Can’t read [^.]*pull requests/);
+  pulls = [pullNode(3, { title: 'Three', merge: 'm3', merged: '2026-12-10T18:05:00Z' })];
+  await d.minutes(12);
+  assert.equal(eventOf(d.events(SD), 'pull request', 3).state_word, 'Merged');
+  d.stop();
+});

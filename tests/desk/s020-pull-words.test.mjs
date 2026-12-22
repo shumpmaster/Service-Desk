@@ -239,6 +239,33 @@ test('S-001 J12: an open pull request\'s title and words come from GitHub\'s ope
   d.stop();
 });
 
+test('S-020 AC55: a pull request opened since the last read and then closed unmerged stays on the page, as closed (made up)', async () => {
+  const rest = (number, title) => ({ number, title, body: `## What this means for you\n\nWhat ${number} does.\n\nMilestone: M7\n\n## Purpose\n\nx\n`, state: 'open', draft: false, created_at: '2026-12-10T12:00:00Z', merged_at: null, html_url: `https://github.com/${SD.repo}/pull/${number}`,
+    head: { ref: `b${number}`, sha: sha(number) }, base: { ref: 'main', repo: { default_branch: 'main' } } });
+  const one = rest(901, 'Kept open');
+  let list = [one];
+  const d = live({ pulls: () => [nodeOf(one)], open: () => list, commits: T11.commits });
+  await d.start(5);
+  const reads = d.asked.length;
+  list = [one, rest(902, 'A short life'), rest(904, 'To another branch')];
+  await d.minutes(2);
+  assert.equal(pullOf(d.events(), 902).state_word, 'open');
+  list = [{ ...rest(904, 'To another branch'), base: { ref: 'item/x', repo: { default_branch: 'main' } } }];
+  await d.minutes(3);
+  const w = d.world();
+  const gone = pullOf(d.events(w), 902);
+  assert.ok(gone, 'still on the page');
+  assert.deepEqual([gone.state_word, gone.plain_title, gone.outcome], ['closed', 'A short life', 'What 902 does.']);
+  assert.match(textOf(pageNode(d.page(gone.id, w))), /Its branch: b902/);
+  assert.equal(pullOf(d.events(w), 901).state_word, 'closed', 'one the last read held as open too');
+  assert.equal(pullOf(d.events(w), 904), undefined, 'moved to another base: no longer into main');
+  list = [rest(902, 'A short life')];
+  await d.minutes(3);
+  assert.equal(pullOf(d.events(), 902).state_word, 'open', 'opened again');
+  assert.equal(d.asked.length, reads, 'no read more');
+  d.stop();
+});
+
 test('J12: a project whose pull requests the desk never reads that way (model v2.5) is never held as "Checking" for them', () => {
   const at = (p) => createDesk({ config: { ...CONFIG, projects: [p] }, call: async () => ({}), clock: fakeClock(Date.parse(NOW)), store: createStore(null), isVisible: () => true, j11: true }).snapshot(p.name).pulls.unread;
   assert.notEqual(POOM.model, 'v3');

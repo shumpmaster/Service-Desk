@@ -437,3 +437,22 @@ export function checksMark(pr) {
   if (s === 'PENDING' || s === 'EXPECTED') return { mark: '…', word: 'checks', why: null };
   return { mark: '–', word: 'checks', why: `checks not recorded: ${NO_CHECKS}` };
 }
+
+/**
+ * GitHub's open list as a poll reads it (raw pages), in the kept entries' form: number, title, state, created, head and
+ * the parts of the body the event reader takes (bodyWords). By J12's rule, only those into the default branch.
+ */
+export function openList(pages) {
+  const out = [];
+  for (const raw of pages) {
+    let list = null;
+    try { list = JSON.parse(raw); } catch { /* a page that can't be parsed adds nothing: J12's entries stand */ }
+    for (const p of Array.isArray(list) ? list : []) {
+      if (!p || !Number.isInteger(p.number) || typeof p.title !== 'string' || !p.head) continue;
+      const main = p.base && p.base.repo && p.base.repo.default_branch;
+      if (main && p.base.ref !== main) continue; // J12's rule: those into the default branch
+      out.push({ number: p.number, title: p.title, state: 'OPEN', createdAt: p.created_at || null, head: p.head.ref || null, headSha: p.head.sha || null, words: bodyWords(p.body) });
+    }
+  }
+  return out;
+}

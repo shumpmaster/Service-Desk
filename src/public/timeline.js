@@ -17,7 +17,7 @@ import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting
 import { pageModel, pageNode, pageLabelPhase, PAGE_SIZE } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
-import { bodyOfWords, bodyWords, PULLS_MAX } from './lib/pulls.js';
+import { bodyOfWords, openList, PULLS_MAX } from './lib/pulls.js';
 import { lineMerges, pullsOfMerges } from './lib/pullcommits.js';
 import { openedFile } from './lib/scheduler.js';
 // piece 13: the bell, its sheet and the last look, kept on this device only (J14, AC50)
@@ -179,31 +179,29 @@ const pullsKeys = new WeakMap();
 function openPulls(pages) {
   if (!Array.isArray(pages)) return [];
   if (openCache.has(pages)) return openCache.get(pages);
-  const out = [];
-  for (const raw of pages) {
-    let list = null;
-    try { list = JSON.parse(raw); } catch { /* a page that can't be parsed adds nothing: J12's entries stand */ }
-    for (const p of Array.isArray(list) ? list : []) {
-      if (!p || !Number.isInteger(p.number) || typeof p.title !== 'string' || !p.head) continue;
-      const main = p.base && p.base.repo && p.base.repo.default_branch;
-      if (main && p.base.ref !== main) continue; // J12's rule: those into the default branch
-      out.push({ number: p.number, title: p.title, state: 'OPEN', createdAt: p.created_at || null, head: p.head.ref || null, headSha: p.head.sha || null, words: bodyWords(p.body) });
-    }
-  }
+  const out = openList(pages);
   openCache.set(pages, out);
   return out;
 }
+const leftKey = (left) => left.map((x) => `${x.number}${x.state}`).join(' ');
 function pullsOf(snap) {
   const list = snap.pulls && Array.isArray(snap.pulls.list) ? snap.pulls.list : [];
   const hit = pullsCache.get(list);
-  if (hit && hit.pages === snap.pullPages) return hit.out;
+  const left = (snap.pulls && snap.pulls.left) || [];
+  if (hit && hit.pages === snap.pullPages && hit.left === leftKey(left)) return hit.out;
   const by = new Map(list.filter((x) => x && Number.isInteger(x.number)).map((x) => [x.number, x]));
   for (const x of openPulls(snap.pullPages)) {
     const k = by.get(x.number);
     if (!k || !k.mergedAt) by.set(x.number, { ...k, ...x });
   }
+  // one that left the open list since J12's last read stays as the desk last read it, closed once the desk can tell; what
+  // J12 reads of it afterwards stands
+  for (const x of left) {
+    const k = by.get(x.number);
+    if (!k || (x.state === 'CLOSED' && k.state === 'OPEN' && !k.mergedAt)) by.set(x.number, { ...k, ...x });
+  }
   const out = [...by.values()];
-  pullsCache.set(list, { pages: snap.pullPages, out });
+  pullsCache.set(list, { pages: snap.pullPages, left: leftKey(left), out });
   return out;
 }
 /** What the list draws of the pull requests, as one short key: a body or a title edited has the list built again (S-025 AC5). */

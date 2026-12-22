@@ -123,8 +123,8 @@ test('AC47: on a project\'s whole list, phase n, milestone n.m, sprint n.m.s and
     const r = wholeLevels(project, data);
     const byId = new Map(r.events.map((e) => [e.id, e]));
     const stack = {}; // depth -> the number of the open row at that depth
-    const seq = new Map(); // parent number -> its children's last parts, in row order
-    const kid = (parent, n) => { if (!seq.has(parent)) seq.set(parent, []); seq.get(parent).push(n); };
+    const seq = new Map(); // parent number -> its children in row order: the last part, the event (null for a phase, milestone or sprint row) and, for a rolled-up event, the row it is folded into
+    const kid = (parent, n, e = null, host = null) => { if (!seq.has(parent)) seq.set(parent, []); seq.get(parent).push({ n, e, host }); };
     const counted = { phase: 0, milestone: 0, sprint: 0, event: 0 };
     for (const x of r.rows) {
       if (!(x.item in DEPTH) && x.item !== 'event') continue;
@@ -142,13 +142,13 @@ test('AC47: on a project\'s whole list, phase n, milestone n.m, sprint n.m.s and
           const after = r.rows.slice(r.rows.indexOf(x) + 1).find((y) => y.item in DEPTH || (y.item === 'event' && typeof y.number === 'string' && y.number.includes('.')));
           if (after) errs.push(`${project}: ${label} is numbered ${x.number} at project level, yet ${after.item} row ${JSON.stringify(after.title)} (${JSON.stringify(after.number)}) follows it: the project-level rows come after the last phase row and everything inside it (S-022 AC2)`);
         } else if (open[0] !== parent) { errs.push(`${project}: ${label} is numbered ${x.number}, not the number of the row holding it (${open[0] || 'none'}) plus one part`); continue; }
-        kid(parent, Number(parts[parts.length - 1]));
+        kid(parent, Number(parts[parts.length - 1]), byId.get(x.event) || null);
         for (const id of x.rolled_up) {
           const e = byId.get(id);
           if (e && e.number !== null) {
             const ep = e.number.split('.');
             if (ep.slice(0, -1).join('.') !== parent) errs.push(`${project}: ${id}, rolled into ${x.number}, is numbered ${e.number}, outside ${parent}`);
-            else kid(parent, Number(ep[ep.length - 1]));
+            else kid(parent, Number(ep[ep.length - 1]), e, x.number);
           }
         }
         continue;
@@ -161,7 +161,7 @@ test('AC47: on a project\'s whole list, phase n, milestone n.m, sprint n.m.s and
       kid(parent, Number(parts[d - 1]));
     }
     for (const lvl of needed) if (!counted[lvl]) errs.push(`${data.case} ${project}: no ${lvl} row on the whole list of these records`);
-    for (const [parent, ns] of seq) {
+    for (const [parent, kids] of seq) { const ns = kids.map((k) => k.n);
       const sorted = [...ns].sort((a, b) => a - b);
       // By S-022 (item 4; AC1, AC2, AC3), inside the project (parent ''): each phase row's number is its place in PHASES plus
       // one, so gaps are allowed among 1 to 4 only; the children numbered 5 or more (AC2's project-level rows, with the
@@ -178,7 +178,7 @@ test('AC47: on a project\'s whole list, phase n, milestone n.m, sprint n.m.s and
         if (high.some((n, i) => n !== i + 5)) gaps.push(`${project}: inside the project, the project-level numbers are ${JSON.stringify(high)}, not 5, 6, 7 … counted without gaps (S-022 AC2, AC3)`);
       } else if (sorted.some((n, i) => n !== i + 1)) gaps.push(`${project}: inside ${parent || 'the project'}, the numbers are ${JSON.stringify(ns)}, not 1, 2, 3 … counted without gaps`);
       if (gaps.length) errs.push(...gaps);
-      else if (ns.some((n, i) => i > 0 && !(n > ns[i - 1]))) errs.push(`${project}: inside ${parent || 'the project'}, rows read ${JSON.stringify(ns)}: each level is counted in the order things started, top down`);
+      else errs.push(...orderFaults(kids).map((m) => `${project}: inside ${parent || 'the project'}, ${m}`));
     }
   }
   }
@@ -252,4 +252,27 @@ function milestoneIds(text) {
   const a = text.indexOf('## 3.');
   const b = text.indexOf('## 4.');
   return [...text.slice(a, b).matchAll(/^- .*?\((M[0-9A-Z]+)\) · /gm)].map((m) => m[1]);
+}
+
+// The order inside one level (AC47: "each level counted inside the one above in the order things started", "an event
+// by its time (J3)"; S-022 AC3: a rolled-up event is counted among its host's parent's children "in the order of their
+// time"). A rolled-up event may be older than its host (a merge follows the commits it brought), so its number is held
+// to its time, not to its host's place on the page (S-022's known limit, specs/S-022.md:146). So:
+// 1. the list's own rows rise, top down; 2. the lines folded into one row rise among themselves; 3. by number, no
+// event, rolled-up or not, comes before an earlier one (equal times pass; one with no time is placed by J3, not here).
+function orderFaults(kids) {
+  const out = [];
+  const rising = (ns) => ns.every((n, i) => i === 0 || n > ns[i - 1]);
+  const own = kids.filter((k) => k.host === null).map((k) => k.n);
+  if (!rising(own)) out.push(`rows read ${JSON.stringify(own)}: each level is counted in the order things started, top down`);
+  for (const host of new Set(kids.map((k) => k.host).filter((h) => h !== null))) {
+    const ns = kids.filter((k) => k.host === host).map((k) => k.n);
+    if (!rising(ns)) out.push(`the lines folded into ${host} read ${JSON.stringify(ns)}, not oldest first`);
+  }
+  const timed = kids.filter((k) => k.e && !Number.isNaN(when(k.e))).sort((a, b) => a.n - b.n);
+  for (let i = 1; i < timed.length; i += 1) {
+    const [a, b] = [timed[i - 1], timed[i]];
+    if (when(b.e) < when(a.e)) out.push(`${b.e.id} is numbered ${b.e.number}, after ${a.e.id} (${a.e.number}), yet its time is earlier (${new Date(when(b.e)).toISOString()}, ${new Date(when(a.e)).toISOString()})`);
+  }
+  return out;
 }

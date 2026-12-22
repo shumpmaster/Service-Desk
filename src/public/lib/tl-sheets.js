@@ -1145,10 +1145,10 @@ export function wordsNode({ closeHref, entry = null } = {}) {
 /**
  * A workflow run as CheckList draws it: { id, name, word, tone }, its state and word J2's (src/lib/states.js runState,
  * stateWord): timed out is failed, "Failed"; queued and pending are "Queued"; anything J2 does not list is other, with
- * GitHub's own word. Never "Passed" for a failed run.
+ * GitHub's own word. Never "Passed" for a failed run. `ownerRequired`: a run held for approval waits on the owner (J2).
  */
-export function runRow(r) {
-  const { state, word } = runState(r);
+export function runRow(r, ownerRequired = false) {
+  const { state, word } = runState(r, { ownerRequired });
   return { id: r.id, name: str(r.name) || 'The workflow run', word, tone: checkTone(state) };
 }
 
@@ -1167,7 +1167,7 @@ export function pageExtras(repo, snap, pr, pulls = snap && snap.pulls && snap.pu
   const shas = new Map(snap && snap.pullPages ? parsePulls(snap.pullPages).pulls.filter((x) => x && str(x.headSha)).map((x) => [x.number, x.headSha]) : []);
   return { runName: (id) => names.get(String(id)) || null, pullHead: (k) => heads.get(k) || null,
     // the runs read are those on main's head commit and the newest, never one pull request's: none of them on its head is no "yet"
-    pullChecks: (k) => { if (!snap || !snap.checkPages) return null; const sha = shas.get(k); const on = sha ? runs.filter((r) => r.headSha === sha) : []; return on.length ? on.map(runRow) : false; },
+    pullChecks: (k) => { if (!snap || !snap.checkPages) return null; const sha = shas.get(k); const on = sha ? runs.filter((r) => r.headSha === sha) : []; return on.length ? on.map((r) => runRow(r, projectConfigOf(repo).deploysNeedOwner === true)) : false; },
     holdPage: holdPageOf(repo, runs, snap && str(snap.head)),
     version: pr && typeof pr.head === 'string' ? pr.head : pr && pr.head && typeof pr.head.sha === 'string' ? pr.head.sha : null };
 }

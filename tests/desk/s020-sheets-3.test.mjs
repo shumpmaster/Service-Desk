@@ -129,6 +129,9 @@ test('Round 3 (4): CheckList\'s words are J2\'s through states.js: timed out "Fa
   assert.equal(row('completed', 'failure').word, 'Failed');
   // AC5: amber is for what waits on the owner; a check under way, queued, cancelled, unknown or other is grey
   assert.deepEqual([row('queued'), row('in_progress'), row('completed', 'cancelled'), row('completed'), row('completed', 'neutral')].map((x) => ['bad', 'ok', 'wait'].includes(x.tone)), [false, false, false, false, false]);
+  // J2: a run held for approval waits on the owner only where the owner's approval is required
+  const held = { id: 1, name: 'desk-deploy', status: 'waiting', conclusion: null };
+  assert.deepEqual([runRow(held, true), runRow(held)].map((x) => [x.word, x.tone]), [['Waiting on you', 'wait'], ['Queued', 'moving']]);
   assert.equal(row('completed', 'cancelled').word, 'Cancelled');
   assert.equal(row('completed', 'skipped').word, 'skipped', 'other: GitHub\'s own word');
   assert.equal(row('completed', 'action_required').word, 'action_required');

@@ -741,8 +741,9 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
   const anchorRow = (el) => (el ? el.getAttribute('data-row') || (el.closest && el.closest('[data-row]') ? el.closest('[data-row]').getAttribute('data-row') : null) : null);
   /**
    * TopPills: the phase pill names the phase of the row at the pointer, and the map shows it (MilestoneSelect: the whole
-   * phase); in Ahead, and where a row is in none, the project's own (v54). Between two rows both stay as they are. The
-   * map is drawn again only as the phase changes, and alone.
+   * phase); in Ahead, and where a row is in none, the project's own (v54). The phase is the page's own section that holds
+   * the row (v56's phInView), as a session's or a handover's row carries an id and no number. Between two rows both stay
+   * as they are. The map is drawn again only as the phase changes, and alone.
    */
   const followPhase = (at) => {
     const pill = q('.tl-pill.phase[data-phase]');
@@ -750,7 +751,8 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
     const own = pill.getAttribute('data-phase');
     const repo = shown();
     const s = repo ? state(repo) : {};
-    const p = at && at.hasAttribute('data-row') ? partsOf(at.getAttribute('data-row')) : null;
+    const sec = at ? at.closest('.tl-lv.phase') : null;
+    const p = sec ? partsOf(sec.getAttribute('data-row')) : at && at.hasAttribute('data-row') ? partsOf(at.getAttribute('data-row')) : null;
     const ph = (at ? p && PHASES[p[0] - 1] : PHASES[s.look - 1]) || own;
     const look = ph === own ? null : PHASES.indexOf(ph) + 1;
     if (repo && look !== (s.look || null)) {

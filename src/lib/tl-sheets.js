@@ -167,6 +167,19 @@ export function ownerWordsNode({ said, words }, long = null) {
   return [n('p', { ...a, class: `say${a.class ? ` ${a.class}` : ''}` }, said, ' ', n('q', {}, words)), long ? long.more : null];
 }
 
+// The key (S-020 AC4; the owner's ruling 2A, decisions/questions/P-005-s015-rulings.md): the seven GitHub kinds, then the four of the records
+export const KEY_ROWS = [['branch', 'commit', 'pull request', 'check', 'review', 'merge', 'deploy'], ['gate', 'decision', 'research', 'stop']];
+// until the item after M7 brings them (the owner's ruling, card questions/P-005-checks-deploys.md)
+export const KEY_NOTE = 'Checks and deploys are not shown yet.';
+/** The key: its two rows of v56's kind icons, each with its name, one link to the Words sheet; its note under them. */
+export function keyNode() {
+  const nameOf = (k) => k[0].toUpperCase() + k.slice(1);
+  return n('div', { class: 'tl-key', 'data-k': 'tl-key' },
+    n('a', { class: 'tl-keylink', href: '#/t/words', 'aria-label': `${KEY_ROWS.flat().map(nameOf).join(', ')}: what the words mean`, 'data-k': 'tl-key-open' },
+      KEY_ROWS.map((row) => n('span', { class: 'kr', 'data-k': 'tl-key-row' }, row.map((k) => n('span', { class: 'kk', 'data-kind': k }, kindIcon(k), nameOf(k)))))),
+    n('p', { class: 'tl-pstate', 'data-k': 'tl-key-note' }, KEY_NOTE));
+}
+
 export const SHEET_WORDS = {
   close: 'Close',
   records: 'Records',
@@ -181,6 +194,8 @@ export const SHEET_WORDS = {
   stepNotRead: 'The desk has not read this step’s record yet, so its choices are not shown here. Open on GitHub shows them.',
   gateNotRead: 'The desk has not read this gate’s whole record yet, so what it says is not shown here. Open on GitHub shows it.',
   askInRecord: ['This question lists no lettered choices. What it asks is ', 'in its record', ', one tap away.'],
+  checksNotListed: 'The desk does not read its checks one by one, so they are not listed here. They are one tap away on GitHub.',
+  cantReadFile: 'The desk can’t read this file right now, so it is not shown here. It is one tap away on GitHub.',
   notRead: 'The desk has not read this file, so it is not shown here. It is one tap away on GitHub.',
   noOpening: 'This record opens with no plain paragraph, so its summary is shown first.',
   noLongerKept: 'no longer kept',
@@ -470,7 +485,7 @@ export function readRecord(text) {
  * read, `back` { href, label } what opened it, `by` { writer, at } the event that recorded it, where the desk read one
  * (its writer's words and its time), `now` and `tz` for that time's words. Returns the reader's node.
  */
-export function readerNode({ project, path, text, version = null, back, by = null, now = null, tz = TZ, handover = null }) {
+export function readerNode({ project, path, text, state = null, version = null, back, by = null, now = null, tz = TZ, handover = null }) {
   const ghUrl = `https://github.com/${project}/blob/${version || 'main'}/${String(path).split('/').map(enc).join('/')}`;
   const kind = fileWords(path);
   // ‹ back names what opened it and returns there; Escape does the same (the page's Escape follows `.tl-sheet .tl-sheet-close`)
@@ -479,7 +494,8 @@ export function readerNode({ project, path, text, version = null, back, by = nul
     return n('article', { class: 'tl-sheet tl-reader', role: 'dialog', 'aria-label': kind, 'data-k': 'tl-reader', 'data-path': path }, head,
       n('p', { class: 'kd' }, icon('doc', 'dm'), kind),
       n('h2', {}, repoName(path)), n('p', { class: 'fl' }, code(path)),
-      n('p', { class: 'op' }, SHEET_WORDS.notRead),
+      // being read since it was opened (S-020:553), or it can't be read (AC16); else a file the desk does not read
+      n('p', { class: 'op' }, state === 'reading' ? `Checking ${repoName(project)}…` : state === 'failed' ? SHEET_WORDS.cantReadFile : SHEET_WORDS.notRead),
       n('p', { class: 'ft' }, n('a', { class: 'tl-ink', href: ghUrl, target: '_blank', rel: 'noopener' }, icon('ext'), SHEET_WORDS.openGitHub)));
   }
   const r = readRecord(text);
@@ -567,7 +583,7 @@ export function eventSheet(e, ctx) {
     if (e.kind === 'pull request') {
       const runs = pr && typeof ctx.pullChecks === 'function' ? ctx.pullChecks(Number(pr[1])) : null;
       parts.push(n('h3', {}, SHEET_WORDS.checks));
-      if (!Array.isArray(runs) || !runs.length) parts.push(n('p', { class: 'by', 'data-k': 'tl-checklist' }, SHEET_WORDS.checksNotRead));
+      if (!Array.isArray(runs) || !runs.length) parts.push(n('p', { class: 'by', 'data-k': 'tl-checklist' }, runs === false ? SHEET_WORDS.checksNotListed : SHEET_WORDS.checksNotRead));
       else {
         parts.push(n('ul', { class: 'tl-checks', 'data-k': 'tl-checklist' }, runs.map((r) => n('li', { class: r.tone }, n('i', { class: 'd', 'aria-hidden': 'true' }),
           n('span', { class: 't' }, n('b', {}, r.name), ' ', n('span', { class: 'w' }, r.word)), code(r.id != null ? `run ${r.id}` : null)))));
@@ -1108,18 +1124,20 @@ export function runRow(r) {
 
 /**
  * From a project's reads: the workflow's name for a run id (the check pages read for J4), GitHub's head branch for a
- * pull request (J12's kept list), a pull request's checks (the runs already read on its head commit, matched by sha;
- * null where none is read), a hold card's page (J6: the latest governance run on the head, already read), and the version
- * the page read (the main line's head). Nothing is read for them.
+ * pull request (`pulls`: those the page draws, GitHub's open list among them), a pull request's checks (the runs already
+ * read on its head commit, matched by sha; false where none of those read is on it, null while the first read is to come), a hold card's
+ * page (J6: the latest governance run on the head, already read), and the version the page read (the main line's head).
+ * Nothing is read for them.
  */
-export function pageExtras(repo, snap, pr) {
+export function pageExtras(repo, snap, pr, pulls = snap && snap.pulls && snap.pulls.list) {
   const names = new Map();
   const runs = snap && snap.checkPages ? parseWorkflowRuns(snap.checkPages).runs : [];
   for (const r of runs) if (r.id != null && str(r.name)) names.set(String(r.id), r.name);
-  const heads = new Map(list(snap && snap.pulls && snap.pulls.list).filter((x) => x && Number.isInteger(x.number) && str(x.head)).map((x) => [x.number, x.head]));
+  const heads = new Map(list(pulls).filter((x) => x && Number.isInteger(x.number) && str(x.head)).map((x) => [x.number, x.head]));
   const shas = new Map(snap && snap.pullPages ? parsePulls(snap.pullPages).pulls.filter((x) => x && str(x.headSha)).map((x) => [x.number, x.headSha]) : []);
   return { runName: (id) => names.get(String(id)) || null, pullHead: (k) => heads.get(k) || null,
-    pullChecks: (k) => { const sha = shas.get(k); const on = sha ? runs.filter((r) => r.headSha === sha) : []; return on.length ? on.map(runRow) : null; },
+    // the runs read are those on main's head commit and the newest, never one pull request's: none of them on its head is no "yet"
+    pullChecks: (k) => { if (!snap || !snap.checkPages) return null; const sha = shas.get(k); const on = sha ? runs.filter((r) => r.headSha === sha) : []; return on.length ? on.map(runRow) : false; },
     holdPage: holdPageOf(repo, runs, snap && str(snap.head)),
     version: pr && typeof pr.head === 'string' ? pr.head : pr && pr.head && typeof pr.head.sha === 'string' ? pr.head.sha : null };
 }

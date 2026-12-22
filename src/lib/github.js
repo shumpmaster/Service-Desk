@@ -456,15 +456,19 @@ async function readActive(get, u, part, counter) {
 // The portfolio (stage 6b; J23, J7's `portfolio`, AC87): a read target of its own, `"portfolio"`, never a
 // project. Read only, with the same read token: its poll makes J1's request 1 (the branch) and, on a new
 // head, request 4 (the tree), and nothing else (no pull request list, no workflow runs, no owner checks);
-// its blob call reads blobs by sha (`git/blobs/<sha>`) and nothing else. The repository and branch come
-// from J7 only; the page sends only a head sha, the branch's ETag and blob shas.
+// its blob call reads blobs by sha (`git/blobs/<sha>`) and, from S-020 (:409, :553), the history of a file waiting there
+// (a card in queue/, an owner question: S-023 AC1's adding commit), and nothing else. The repository and branch come
+// from J7 only; the page sends only a head sha, the branch's ETag, blob shas and those files' paths.
 
 export const PORTFOLIO_TARGET = 'portfolio';
 
-/** The only URLs the function ever reads for the portfolio: J1's request forms 1, 4 and the blob form. */
+/** The portfolio's paths whose history may be read: a card directly in queue/ or an owner question, no other file (S-020 J4). */
+export const PORTFOLIO_HISTORY_RE = /^(?:queue\/(?!README\.md$)|questions\/)[^/_][^/]*\.md$/;
+
+/** The only URLs the function ever reads for the portfolio: J1's request forms 1, 4, the blob form and a waiting file's history. */
 export function portfolioUrls(pf) {
   const u = urlsFor({ repo: pf.repo, defaultBranch: pf.defaultBranch });
-  return { branch: u.branch, tree: u.tree, blob: u.blob };
+  return { branch: u.branch, tree: u.tree, blob: u.blob, history: u.history };
 }
 
 /**
@@ -523,10 +527,12 @@ export async function pollPortfolio(req, deps) {
 }
 
 /**
- * The portfolio's blob call (J23): req: { portfolio, blobs: [sha] } (already validated, at most
- * BLOB_BATCH). Each blob read by sha with the raw media type, at most six at once; a failure stops new
- * requests, as J1's blob call does. Returns { target, readAt, state, reason, retryAfter, blobs: { sha:
- * text | null }, githubRequests }.
+ * The portfolio's blob call (J23): req: { portfolio, blobs: [sha], history: [path] } (already validated, at most
+ * BLOB_BATCH, a history counting 2). Each blob read by sha with the raw media type, at most six at once; a failure stops
+ * new requests, as J1's blob call does. A history is read as J1's blob call reads one (its first page and its last), but
+ * a failed one is a null answer and leaves the blobs' read as it is: only a rate limit or a 401 stops the call. Returns
+ * { target, readAt, state, reason, retryAfter, blobs: { sha: text | null }, history: { path: [raw page, …] | null } (only
+ * where asked), githubRequests }.
  */
 export async function readPortfolioBlobs(req, deps) {
   const nowMs = deps.now();
@@ -546,6 +552,29 @@ export async function readPortfolioBlobs(req, deps) {
     }
     out.blobs[sha] = await blobText(res);
   });
+  const stops = (res) => {
+    const f = failFrom(res, nowMs);
+    if ((f.reason === 'rate-limit' || (f.reason === 'token' && f.status === 401)) && (!failure || f.reason === 'rate-limit')) failure = f;
+  };
+  for (const path of req.history || []) {
+    out.history = out.history || {};
+    out.history[path] = null;
+    tasks.push(async () => {
+      if (failure) return;
+      const base = u.history(path);
+      const res = await get(base);
+      if (!res || !res.ok) return stops(res);
+      const pages = [await res.text()];
+      const last = linkPage(res.headers.get('Link'), 'last');
+      if (last && last > 1) {
+        if (failure) return;
+        const lres = await get(pageUrl(base, last));
+        if (!lres || !lres.ok) return stops(lres);
+        pages.push(await lres.text());
+      }
+      out.history[path] = pages;
+    });
+  }
   await pool(tasks, MAX_PARALLEL);
   if (failure) Object.assign(out, { state: 'cant-read', reason: failure.reason, retryAfter: failure.retryAfter });
   out.githubRequests = counter.n;
@@ -829,7 +858,8 @@ async function pageItem(it, { get, post, u, project, optionalFail }) {
   const failed = (res) => { optionalFail(res); return { ok: false, status: res ? res.status : null }; };
   const json = async (res) => { try { return JSON.parse(await res.text()); } catch { return undefined; } };
   const lastOf = (res, n) => Math.max(n, linkPage(res.headers.get('Link'), 'last') || n);
-  const opt = { forWhom: 'page' };
+  // a missing card's reads are the desk's own (S-023 AC3); every other item is the page's
+  const opt = { forWhom: it.k === 'fileAt' || (it.k === 'history' && /^status\//.test(it.path)) ? 'desk' : 'page' };
   if (it.k === 'branches') {
     const [owner, name] = String(project.repo).split('/');
     const res = await post(GRAPHQL_URL, { query: BRANCHES_QUERY, variables: { owner, name, after: it.after } }, 'page');
@@ -845,8 +875,8 @@ async function pageItem(it, { get, post, u, project, optionalFail }) {
             committer: { date: t.committedDate || null } } } : null };
       }) };
   }
-  if (it.k === 'blob' || it.k === 'ledgerAt') {
-    const url = it.k === 'blob' ? u.blob(it.sha) : `${u.contents(LEDGER_PATH)}?ref=${it.ref}`;
+  if (it.k === 'blob' || it.k === 'ledgerAt' || it.k === 'fileAt') {
+    const url = it.k === 'blob' ? u.blob(it.sha) : `${u.contents(it.k === 'fileAt' ? it.path : LEDGER_PATH)}?ref=${it.ref}`;
     const res = await get(url, { ...opt, accept: RAW_ACCEPT });
     if (!res || !res.ok) return failed(res);
     const text = await blobText(res);
@@ -871,6 +901,8 @@ async function pageItem(it, { get, post, u, project, optionalFail }) {
     // the oldest commit the page holds (its last), the adding commit when the page is the last; the ledger's and a spec's
     // whole page (a spec's changes date "A spec is frozen", S-020:510 and :120; no further request)
     return { ok: true, last: lastOf(res, it.page), oldest: v.length ? keptCommit(v[v.length - 1]) : null,
+      // a status file's whole page of commits, its parents among them: a missing card's due time is walked back along it (S-023 AC2)
+      ...(/^status\//.test(it.path) ? { commits: v.map(keptCommit).filter(Boolean) } : {}),
       ...(it.path === LEDGER_PATH || SPEC_PATH_RE.test(it.path) ? { shas: v.map((c) => c && c.sha).filter((x) => typeof x === 'string') } : {}) };
   }
   if (!v || typeof v !== 'object' || !Array.isArray(v.commits)) return { ok: false, status: res.status };

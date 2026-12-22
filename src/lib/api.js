@@ -7,7 +7,7 @@ import { checkAccess } from './access.js';
 import { pollProject, readBlobs, BLOB_BATCH, SHA_RE, HISTORY_PATH_RE, PULLS_COST, PULLS_CURSOR_RE, USAGE_COST, CLOSED_COST, MAX_FILES_PRS, PR_COST, MAX_PRS,
   COMMITS_COST, MAX_COMMITS_PRS,
   JOBS_MAX_HEADS, JOB_LISTS, OWNER_CHECK_MAX, COMMIT_TIME_COST, JOB_LOG_COST, MAX_COMMIT_TIMES, MAX_JOB_LOGS,
-  PORTFOLIO_TARGET, portfolioUrls, pollPortfolio, readPortfolioBlobs, BRANCHES_CURSOR_RE, ACTIVE_STATUSES } from './github.js';
+  PORTFOLIO_TARGET, PORTFOLIO_HISTORY_RE, portfolioUrls, pollPortfolio, readPortfolioBlobs, BRANCHES_CURSOR_RE, ACTIVE_STATUSES } from './github.js';
 import { portfolioProblems } from './configcheck.js';
 import CONFIG from './config.js';
 import { usageEntry } from './usage.js';
@@ -122,12 +122,13 @@ export function ownerChecksPart(part, project) {
 
 /**
  * The portfolio's read target (stage 6b; J23, J7's `portfolio`): `{ "target": "portfolio", "head", "etags" }`
- * for the poll call and `{ "target": "portfolio", "blobs": [sha] }` for the blob call, and no other key: no
- * `project`, no history, compare, pull requests, files, commits, closed, usage, jobs or owner checks. The
+ * for the poll call and `{ "target": "portfolio", "blobs": [sha], "history": [path] }` for the blob call, and no other
+ * key: no `project`, compare, pull requests, files, commits, closed, usage, jobs or owner checks. `history` (S-020 :409,
+ * :553; S-023 AC1) takes only a card in queue/ or a question, each 2 of the call's 25, as J6's blob call counts one. The
  * repository and its branch are J7's only, never the page's; with no `portfolio` in J7 it is refused.
  */
 export const PORTFOLIO_POLL_KEYS = Object.freeze(['target', 'head', 'etags']);
-export const PORTFOLIO_BLOB_KEYS = Object.freeze(['target', 'blobs']);
+export const PORTFOLIO_BLOB_KEYS = Object.freeze(['target', 'blobs', 'history']);
 
 export function validatePortfolio(body, config, kind) {
   if (body.target !== PORTFOLIO_TARGET) return { error: 'unknown target' };
@@ -150,9 +151,14 @@ export function validatePortfolio(body, config, kind) {
   const blobs = body.blobs == null ? [] : body.blobs;
   if (!Array.isArray(blobs)) return { error: 'bad lists' };
   if (blobs.some((s) => typeof s !== 'string' || !SHA_RE.test(s))) return { error: 'bad sha' };
+  const history = body.history == null ? [] : body.history;
+  if (!Array.isArray(history)) return { error: 'bad lists' };
+  if (history.some((p) => typeof p !== 'string' || !PORTFOLIO_HISTORY_RE.test(p))) return { error: 'bad history path' };
   const uniq = [...new Set(blobs)];
-  if (uniq.length > BLOB_BATCH) return { error: `budget ${uniq.length} is over ${BLOB_BATCH}` };
-  return { req: { portfolio, blobs: uniq } };
+  const paths = [...new Set(history)];
+  const budget = uniq.length + 2 * paths.length;
+  if (budget > BLOB_BATCH) return { error: `budget ${budget} is over ${BLOB_BATCH}` };
+  return { req: { portfolio, blobs: uniq, history: paths } };
 }
 
 const ISO_RE = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,9})?Z$/;
@@ -160,7 +166,8 @@ const ISO_RE = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,9})?Z$/;
 // S-025: the page part's items (validateBlobs). A path is a repository path of plain parts, never `..`.
 const PAGE_PATH_RE = /^(?!.*(?:^|\/)\.\.?(?:\/|$))[A-Za-z0-9._@+-][A-Za-z0-9._@+\/-]{0,299}$/;
 const PAGE_LAST = 100_000;
-function pageItemOf(x) {
+const STATUS_FILE_RE = /^status\/[A-Z]+-[0-9]+\.toml$/;
+export function pageItemOf(x) {
   if (!x || typeof x !== 'object' || Array.isArray(x)) return null;
   const sha = (v) => typeof v === 'string' && SHA_RE.test(v);
   const pg = (v) => Number.isInteger(v) && v >= 1 && v <= PAGE_LAST;
@@ -173,6 +180,8 @@ function pageItemOf(x) {
     case 'history': return keys('path', 'sha', 'page') && typeof x.path === 'string' && PAGE_PATH_RE.test(x.path) && sha(x.sha) && pg(x.page)
       ? { k: 'history', path: x.path, sha: x.sha, page: x.page } : null;
     case 'ledgerAt': return keys('ref') && sha(x.ref) ? { k: 'ledgerAt', ref: x.ref } : null;
+    // S-023 AC2: a missing card's status file as it stood at a commit, and nothing else
+    case 'fileAt': return keys('path', 'ref') && typeof x.path === 'string' && STATUS_FILE_RE.test(x.path) && sha(x.ref) ? { k: 'fileAt', path: x.path, ref: x.ref } : null;
     case 'compare': return keys('base', 'head', 'page') && sha(x.base) && sha(x.head) && pg(x.page) ? { k: 'compare', base: x.base, head: x.head, page: x.page } : null;
     default: return null;
   }

@@ -1691,3 +1691,33 @@ options_considered: checks and deploys before M7 (a revised plan to freeze, new 
 decided_by: owner ("Next item after M7 (Recommended)", 2026-12-22, asked in session session_01QBwHGHzHFPtpDwprjqJr9A; recorded in decisions/questions/P-005-checks-deploys.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0124 — M7 comes to main in two merges: what is ready first, then the project's list finished
+date: 2026-12-22
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The second whole-desk audit (docs/design/audit-2026-12-22-m7.md) found nothing new that must stop a merge, and six things S-020 asks for that the project's list or map does not do on real records: event weights and the state's corner mark (AC4, AC5), whose decision it was and who wrote the record (AC3), sessions and handovers (AC51), commits rolled up (AC4, AC50), the map at Ahead and the phase pill (AC52, AC9). The owner was asked, in chat, whether to merge what is ready first or everything at once.
+decision: Two merges. The first brings what is ready, the icons included, so the owner can try the desk on the phone from the preview while builders finish the list; the second brings the list finished. The owner accepts M7 only after the second. The first merge's card names the six by name as not met yet.
+licenses_next: the first merge of item/P-005 once its last checks pass; build/builder/S-020-marks-weights, build/builder/S-020-sessions-rollup and build/builder/S-020-ahead-map, each once reviewed, in the second
+options_considered: one merge with everything (one verdict, the finished list first time; later, and any fault only a phone shows found later)
+decided_by: owner ("A", 2026-12-22, typed in session session_01QBwHGHzHFPtpDwprjqJr9A, to "A. Merge what's ready first (recommended)")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0125 — What the device keeps for the timeline goes past two lines of S-001: pull requests' own words, and the portfolio's histories
+date: 2026-12-22
+type: reading
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: S-001's J12 (specs/S-001.md:15930-15965) says the device keeps "never the rest of the body" of a pull request, under the key desk-pulls-v4. S-020 (AC2, AC12, AC55, J17, :687) draws a pull request's purpose, outcome, milestones and session from its own body, so a merged one read "not recorded" on every line. S-001 also reads the portfolio without its files' histories (:17471), while S-020 (:409, :553) reads it as any connected project.
+decision: S-020 is the later frozen plan and goes past S-001 on both points; S-001's text is not edited. The kept entry gains only what the timeline draws (its plain purpose, outcome, milestones, the session its body names, and its head commit), never the rest of the body; the key moves to desk-pulls-v5 and v4 is removed on load. The portfolio's files' histories are read. The kept records' key moves to desk-blobs-v9, so each device reads its records once more after this deploy: a gate's record kept without its plain words, or a question kept before its raised line was read, would otherwise stay so. A pull request the desk never reads in full is rebuilt from main's own commits and marked "reconstructed" (AC2). The key of kinds stands after At work now and above Ahead, a build choice the owner may move (TIMELINE-BASIS.md:35 says the top; the owner's later words kept only the seven kinds, decisions/questions/P-005-design-round-2.md, answer 9). Known and recorded, with nothing false drawn: a decision card's notes file changed after it was added leaves its project at "Checking"; six or more records unreadable at once can hold others back until they recover; a rebase merge that names no number reads "not recorded" where pull requests are not read.
+licenses_next: the merge of item/P-005, whose card names this entry
+options_considered: a new plan for S-001 (its meaning for the core screens does not change); keeping the bodies whole (more kept than is drawn)
+decided_by: chief-of-staff (build choices under L-0070, reported to the owner on 22 December 2026 and on the merge card)
+proposed_by: chief-of-staff
+reversibility: reversible

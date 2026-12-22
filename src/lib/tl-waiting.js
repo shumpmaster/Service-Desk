@@ -38,6 +38,7 @@ export const GATE_KINDS = Object.freeze(['dor', 'criteria', 'launch']);
 /** A gate holds up its phase (J4 `holds_up`): the phase it opens (src/lib/j11.js GATE_PHASE's words). */
 export const GATE_HOLDS = Object.freeze({ dor: 'Design', criteria: 'Build', launch: 'Launch' });
 
+const PORTFOLIO_CARD_RE = /^queue\/((?!README\.md$)[^/_][^/]*)\.md$/;
 const repoName = (p) => String(p).split('/').pop();
 const list = (v) => (Array.isArray(v) ? v : []);
 const map = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
@@ -211,7 +212,10 @@ const short = (sha) => String(sha || '').slice(0, 8);
 // before the entry can be dated (S-023 AC3). Never both.
 const dated = (t) => (t ? { due: t, needs: null } : null);
 const needing = (...needs) => ({ due: null, needs });
-const addingCommit = (path) => `the main-line commit adding ${path}`;
+const ADDING = 'the main-line commit adding ';
+const addingCommit = (path) => `${ADDING}${path}`;
+/** The file whose adding commit a need names, or null for a need of another kind. */
+export const addedFileOf = (need) => (String(need).startsWith(ADDING) ? String(need).slice(ADDING.length) : null);
 /** The commit adding a file, as a due time, or what the read needs to find it. */
 const byAdding = (history, path) => dated(addedAt(history, path)) || needing(addingCommit(path));
 
@@ -281,7 +285,7 @@ function missingCardDue(path, gate, card, { fileHistory, filesAt, history, reach
     const at = (c) => (reachedMain ? reachedMain(c) : c.commit.committer.date);
     for (let i = 0; i < fh.length; i += 1) {
       const c = fh[i];
-      if (i === fh.length - 1) { // the file's first commit: before it, no file
+      if (i === fh.length - 1 && fh.more !== true) { // the file's first commit: before it, no file (`more`: older ones are not read yet)
         const t = at(c);
         return t ? dated(t) : needing(`the main-line commit that brought ${short(c.sha)} to main`);
       }
@@ -297,8 +301,26 @@ function missingCardDue(path, gate, card, { fileHistory, filesAt, history, reach
   const h = hOf(history, path);
   // The page's history read keeps a path's oldest and newest commits; its oldest may be a branch's commit, older than
   // the merge that brought it to main, so it dates the card only where the read says that commit is on the main line.
-  if (!fileHistory && h && !('added' in h) && h.oldest && h.oldestMain === true && newestOf(h) && ms(h.oldest) === ms(newestOf(h))) return dated(addedAt(history, path));
+  if (!fh && h && !('added' in h) && h.oldest && h.oldestMain === true && newestOf(h) && ms(h.oldest) === ms(newestOf(h))) return dated(addedAt(history, path));
   return needing(`the history of ${path} on main`);
+}
+
+/**
+ * The versions of a status file the walk above still needs, of its history as read (`commits`, newest first): the first
+ * parents, going back, whose version is not read, at most `max` of them, up to the first that shows no such wait.
+ * `versions` a map from a first parent's sha to the text there (null: no such file).
+ */
+export function versionsNeeded(commits, versions, gate, card, more, max) {
+  const out = [];
+  for (let i = 0; i < commits.length && out.length < max; i += 1) {
+    if (i === commits.length - 1 && !more) break;
+    const c = commits[i];
+    const parent = c.parents && c.parents[0] && c.parents[0].sha;
+    if (!parent) break;
+    if (!versions.has(parent)) { if (!out.includes(parent)) out.push(parent); continue; }
+    if (!waitsOnCard(versions.get(parent), gate, card)) break;
+  }
+  return out;
 }
 
 /**
@@ -494,11 +516,20 @@ export function questionEntries(repo, paths, ctx = {}) {
   });
 }
 
+/**
+ * The portfolio's files that wait on the owner, by path tests alone: each card in its queue/ and each open question. Their
+ * histories, and no other file's, are read to date them (S-023 AC1; scheduler.js, the portfolio's read).
+ */
+export function portfolioWaitingPaths(paths) {
+  const all = [...paths];
+  return [...all.filter((p) => PORTFOLIO_CARD_RE.test(p)).sort(), ...openQuestionNames(all).map((q) => q.path)];
+}
+
 /** The portfolio's cards: each file in its queue/, listed while it is there (src/lib/portfolio.js QUEUE_FILE_RE's rule), due at its adding commit. */
 export function portfolioEntries(repo, paths, { files = {}, records = new Map(), history = new Map() } = {}) {
   const out = [];
   for (const path of [...paths].sort()) {
-    const m = /^queue\/((?!README\.md$)[^/_][^/]*)\.md$/.exec(path);
+    const m = PORTFOLIO_CARD_RE.exec(path);
     if (!m) continue;
     const c = parseCardPath(path);
     const gate = c ? c.gate : null;

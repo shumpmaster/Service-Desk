@@ -143,20 +143,17 @@ const YOU = 'M234.38,210a123.36,123.36,0,0,0-60.78-53.23,76,76,0,1,0-91.2,0A123.
 export const ownerMarkNode = (mark, words = mark.words) => n('span', { class: `tl-you${mark.waits ? ' wait' : ''}` },
   mark.other ? null : n('svg', { 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 256 256', fill: 'currentColor' }, n('path', { d: YOU })), words);
 /**
- * The owner's own words on a decision's record, quoted (KindRows), or null. Only a quotation the record itself gives as
- * theirs, whole: the part under its fixed heading "The owner's words, verbatim" where it is that quotation and no more,
- * else the one quotation after "verbatim:" on its Proxy or Recorded line. Anything else (the question before it, several
- * answers) is not picked apart: that would be a guess.
+ * The owner's own words on a decision's record, quoted (KindRows), or null: only where the whole of its part "The
+ * owner's words, verbatim", to the next heading, is one quotation. Anything more there (the question before it, a second
+ * statement, several answers) is not picked apart, and its Proxy or Recorded line is not read: those words may be a
+ * standing permission or answer another question, and reading that prose would be a guess ("Who decided", S-020).
  */
 export function ownerWordsOf(e, files) {
   if (!isDecision(e) || e.waits_on_owner === true || !(isOwnerName(e.who) || isOwnerName(e.on_behalf_of))) return null;
   const ref = refOf(e.project, e.source);
   const raw = ref && ref.path && files ? files[ref.path] : null;
-  if (typeof raw !== 'string') return null;
-  const text = raw.replace(/\r\n?/g, '\n');
-  const part = /^## The owner['’]s words, verbatim[^\n]*\n+(["“][\s\S]*?)(?=\n\s*\n|\n#|$(?![\s\S]))/m.exec(text);
-  const line = part ? null : /^(?:Proxy|Recorded):[^"“”\n]*\bverbatim: (["“][^"“”\n]+["”])[^"“”\n]*$/m.exec(text);
-  const q = part || line ? /^["“]([^"“”]+)["”]\.?$/.exec((part || line)[1].replace(/\s+/g, ' ').trim()) : null;
+  const part = typeof raw === 'string' ? /^## The owner['’]s words, verbatim[^\n]*\n([\s\S]*?)(?=\n#|$(?![\s\S]))/m.exec(raw.replace(/\r\n?/g, '\n')) : null;
+  const q = part ? /^["“]([^"“”]+)["”]\.?$/.exec(part[1].replace(/\s+/g, ' ').trim()) : null;
   return q ? { said: e.on_behalf_of ? OWNER_WORDS.said_proxy : OWNER_WORDS.said, words: q[1].trim() } : null;
 }
 /** The quoted words, under a row's title or in a sheet; `long` (tl-page.js longWords) cuts a long quotation with its button. */

@@ -77,9 +77,14 @@ export function trailers(msg) {
 /** A role as a trailer or a line names it: the id the roster writes, as given. */
 export const roleOf = (v) => String(v).trim().replace(/^agent\s+/i, '');
 
-/** J1's writer for a record an agent wrote: `the Orchestrator`, or `agent <role>`. */
+/**
+ * J1's writer for a record an agent wrote: `the Orchestrator`, or `agent <role>`. A name that is no role of any roster
+ * (a commit's author name, as `Claude`) is none of AC3's writers: `not recorded`.
+ */
 export function writerOfRole(role) {
-  return roleOf(role).toLowerCase() === 'orchestrator' ? 'the Orchestrator' : `agent ${roleOf(role)}`;
+  const id = roleOf(role);
+  if (id.toLowerCase() === 'orchestrator') return 'the Orchestrator';
+  return Object.values(ROSTERS).some((r) => r.includes(id)) ? `agent ${id}` : NR;
 }
 
 /** The session a commit's `Agent-Session:` trailer names; a headless run's (`gha-<run>`) names none (J1). */

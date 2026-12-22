@@ -19,7 +19,7 @@
 //    `no longer kept` event; with no other record naming it, there is no event.
 
 import { runState, commitStatusState, deploymentState, stateWord } from './states.js';
-import { specMilestones, runOf, withRun } from './eventbase.js';
+import { specMilestones, runOf, withRun, writerOfRole } from './eventbase.js';
 
 export const NR = 'not recorded';
 
@@ -54,10 +54,6 @@ export function trailers(msg) {
 
 /** A role as the trailer names it: the id the roster writes, as given. */
 const roleOf = (v) => String(v).trim().replace(/^agent\s+/i, '');
-
-function writerOfRole(role) {
-  return roleOf(role).toLowerCase() === 'orchestrator' ? 'the Orchestrator' : `agent ${roleOf(role)}`;
-}
 
 function sentences(text) {
   return String(text).replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+(?=[A-Z"“(])/).map((x) => x.trim()).filter(Boolean);

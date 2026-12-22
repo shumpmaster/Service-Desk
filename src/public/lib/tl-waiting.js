@@ -20,6 +20,7 @@ import { flaggedWait, waitKey } from './waiting.js';
 import { parseCardPath, questionName, parseQuestion } from './records.js';
 import { specMilestones as specMs, GATE_PHASE } from './j11.js';
 import { commitIndex } from './eventbase.js';
+import { parseCard } from './records.js';
 
 export const NR = 'not recorded';
 
@@ -477,6 +478,21 @@ export function deployEntries(repo, p) {
   return out;
 }
 
+/** A record's text as the read holds it: the file's, else its parsed record's (the page's), else null. */
+const textAt = (path, files, records) => (typeof files[path] === 'string' ? files[path] : (records.get(path) || {}).text ?? null);
+/**
+ * A question's or a portfolio card's title (AC53, the record's own title; PlainTitle): the heading its file opens with,
+ * "Ruling needed:" aside; a card whose heading is only its kind and code ("Decision card — Q-026 stop-1") by the decision
+ * it asks for, as a project's card is; `name` where the file says neither, or is not read.
+ */
+function stepTitle(text, name) {
+  if (typeof text !== 'string') return name;
+  const m = /^#\s+(.+?)\s*$/.exec(text.replace(/\r\n?/g, '\n').split('\n')[0]);
+  const head = parseQuestion(text, null).title || (m && m[1]);
+  if (head && !/^\w+ card — [PQ][A-Z]?-\d+\b/.test(head)) return head;
+  return parseCard(text).title || head || name;
+}
+
 /**
  * J4's question entries for one project: its open questions by the question rule, each due at the main-line commit
  * holding its file, whether or not a pull request carried it (S-023 AC1, the owner's "When first listed").
@@ -484,9 +500,7 @@ export function deployEntries(repo, p) {
 export function questionEntries(repo, paths, ctx = {}) {
   const { files = {}, records = new Map(), history = new Map() } = ctx;
   return openQuestionNames(paths).map(({ name, path }) => {
-    const rec = records.get(path);
-    const text = files[path];
-    const title = rec && rec.title ? rec.title : typeof text === 'string' ? parseQuestion(text, name).title : name;
+    const title = stepTitle(textAt(path, files, records), name);
     const item = (/^([PQ]-\d{3})-/.exec(name) || [])[1] || null;
     return withDue({ id: `question:${name}`, project: repo, kind: 'question', name: 'Question', title,
       open_key: waitKey(repo, 'question', path), holds_up: holdsUpOf({ item }, { files, records }) }, byAdding(history, path), [path], history);
@@ -494,15 +508,14 @@ export function questionEntries(repo, paths, ctx = {}) {
 }
 
 /** The portfolio's cards: each file in its queue/, listed while it is there (src/lib/portfolio.js QUEUE_FILE_RE's rule), due at its adding commit. */
-export function portfolioEntries(repo, paths, { files = {}, history = new Map() } = {}) {
+export function portfolioEntries(repo, paths, { files = {}, records = new Map(), history = new Map() } = {}) {
   const out = [];
   for (const path of [...paths].sort()) {
     const m = /^queue\/((?!README\.md$)[^/_][^/]*)\.md$/.exec(path);
     if (!m) continue;
     const c = parseCardPath(path);
     const gate = c ? c.gate : null;
-    const text = files[path];
-    const title = typeof text === 'string' ? (text.replace(/\r\n?/g, '\n').split('\n')[0] || '').replace(/^#\s*/, '') || m[1] : m[1];
+    const title = stepTitle(textAt(path, files, records), m[1]);
     // its `name` by S-009's form, or not recorded ("Words used throughout")
     out.push(withDue({ id: m[1], project: repo, kind: gate && GATE_KINDS.includes(gate) ? 'gate' : 'card', name: (gate && GATE_NAMES[gate]) || NR,
       title, open_key: waitKey(repo, 'card', path),

@@ -122,8 +122,9 @@ export function parseRecord(kind, text, path) {
     case 'value-checks': return { lines: parseValueChecks(text) };
     case 'risk-paths': return parseRiskPaths(text);
     case 'model-version': case 'agents-tier': case 'root-version': return parseVersionRecord(kind, text);
-    case 'project-doc': case 'surfaces': case 'orch-workflow': case 'spec': case 'request': case 'gate-case': case 'readme-root': case 'review-verdict':
+    case 'project-doc': case 'surfaces': case 'orch-workflow': case 'spec': case 'request': case 'readme-root': case 'review-verdict':
       return parseJ11(kind, text, path);
+    case 'gate-case': return { text, ...parseJ11(kind, text, path) }; // the text: its plain words, for a waiting gate's sheet (S-020 AC57)
     default: return null;
   }
 }

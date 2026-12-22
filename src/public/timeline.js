@@ -602,7 +602,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   let drawnAround = null; // the event the list is drawn around, or null
   let shownPlace = null; // the place last drawn: { address, place, page }
   let tapped = null; // { address, wait }: a page a link was tapped to open, and the waiting row it was tapped on
-  let landing = null; // { address, wait }: a landing not yet settled: the rows are still coming in
+  let landing = null; // { address, wait, now }: a landing not yet settled: the rows are still coming in
   let landedY = null; // the scroll a landing made itself: never taken as the owner's
   const bring = (find, alive) => {
     let frames = 3;
@@ -616,12 +616,14 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     };
     step();
   };
-  const landOn = () => {
+  const nowLine = () => document.querySelector('[data-row="now"], [data-row="checking"]');
+  const landOn = (at) => {
     const { place, page } = shownPlace;
+    if (at.now) return nowLine();
     if (place.event) return page.target ? document.querySelector(`.tl-list [data-event="${CSS.escape(page.target)}"]`) : null;
     const rows = [...document.querySelectorAll('.tl-pwait [data-wait]')];
-    if (rows.length) return rows.find((x) => landing && x.getAttribute('data-wait') === landing.wait) || rows[0];
-    return page.hasPlan ? document.querySelector('[data-row="now"]') : null;
+    if (rows.length) return rows.find((x) => x.getAttribute('data-wait') === at.wait) || rows[0];
+    return page.hasPlan ? nowLine() : null;
   };
   /** Lands the place shown, again at each drawing until its rows are all in; then the place is the owner's. */
   const land = () => {
@@ -629,10 +631,12 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     if (!at || !shownPlace || shownPlace.address !== at.address) return;
     const { place, page } = shownPlace;
     const settled = page.parts.events && page.state !== 'checking';
-    if (landOn()) bring(landOn, () => landing === at || (landing === null && at.settled && !at.over));
+    if (landOn(at)) bring(() => landOn(at), () => shownPlace.address === at.address && (landing === at || (landing === null && at.settled && !at.over)));
     else if (!place.event) { window.scrollTo(0, 0); landedY = window.scrollY; }
     if (settled) { at.settled = true; landing = null; restored.set(at.address, true); }
   };
+  /** A project's page whose list is not read yet: a few lines, no place of the owner's to keep or to be put back at. */
+  const short = (address) => Boolean(shownPlace && shownPlace.address === address && shownPlace.page && !shownPlace.page.parts.main && !shownPlace.page.noList);
   /** The owner scrolls, taps or types: a landing not yet settled leaves the page where they have it. */
   const ownerMoved = () => {
     if (!landing) return;
@@ -829,8 +833,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         }
         // RoundButton: Now brings the list's Now line (or the line it ends with while it is read) to the centre (FixedCentre)
         if (e.target && e.target.closest && e.target.closest('[data-tonow]')) {
-          const from = shownPlace && shownPlace.address;
-          bring(() => document.querySelector('[data-row="now"], [data-row="checking"]'), () => shownPlace && shownPlace.address === from);
+          landing = shownPlace && shownPlace.page ? { address: shownPlace.address, now: true } : null;
+          land();
         }
         // TopPills: the phase pill's menu goes to a phase's row, at the centre (FixedCentre)
         const g = e.target && e.target.closest ? e.target.closest('[data-goto]') : null;
@@ -982,7 +986,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       try {
         // while the place is being put back on a page not yet as long as it was, the scroll is the page's end, not the
         // owner's: keeping it would lose the place before the page is long enough to hold it
-        if (landing && landing.address === address) return; // nor while the page is still landing
+        if ((landing && landing.address === address) || short(address)) return; // nor while the page is still landing
         const end = document.documentElement.scrollHeight - window.innerHeight;
         if (typeof restored.get(address) === 'number' && y >= end - 1) return;
         keepAt(store, address, { y });
@@ -997,6 +1001,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
      */
     restorePlace(address) {
       if (shownPlace && shownPlace.page) markLong(); // the place is drawn: its rows are as tall as they get
+      if (landing && landing.address === address) { land(); return; }
       const tries = restored.get(address);
       if (tries === true) return;
       try {
@@ -1014,9 +1019,9 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
           return;
         }
         window.scrollTo(0, k.y);
-        // a page whose list is not read yet is still a few lines: a drawing of it is no try
-        const short = shownPlace && shownPlace.address === address && shownPlace.page && !shownPlace.page.parts.main;
-        const n = (tries || 0) + (ready && !short ? 1 : 0);
+        // a page whose list is not read yet is still a few lines: a drawing of it is no try, and no place put back
+        if (short(address)) { restored.set(address, tries || 0); return; }
+        const n = (tries || 0) + (ready ? 1 : 0);
         restored.set(address, Math.abs((window.scrollY || 0) - k.y) <= 1 || n > 5 ? true : n);
       } catch {
         restored.set(address, true); // nothing kept, or storage unreadable: the place opens at its top

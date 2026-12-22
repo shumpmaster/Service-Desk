@@ -246,6 +246,9 @@ test('AC10: a reload keeps the place through the drawings before the page\'s lis
     const real = dom.window.scrollTo;
     dom.window.scrollTo = () => { dom.window.scrollY = 0; }; // a few lines: nothing to scroll
     for (let i = 0; i < 9; i++) open(PAGE, unread);
+    dom.window.scrollY = 2000; // drawn before its styles came in, the page was tall enough for a moment
+    open(PAGE, unread);
+    dom.window.scrollY = 0;
     dom.document.documentElement.scrollHeight = 800;
     tl.keepPlace(PAGE, 0);
     assert.equal(readKept(store).at[PAGE].y, 2000);
@@ -253,6 +256,24 @@ test('AC10: a reload keeps the place through the drawings before the page\'s lis
     open(PAGE, worldOf(MANY));
     assert.equal(dom.window.scrollY, 2000);
   });
+});
+
+test('RoundButton v53: Now tapped while rows are still coming in lands again once they are, unless the owner scrolls', async () => {
+  const w = worldOf(MANY);
+  const reading = { ...w, pages: { [REPO]: { ...w.pages[REPO], unread: { records: true } } } };
+  for (const moved of [false, true]) {
+    const store = memoryStore();
+    keepAt(store, PAGE, { y: 40 });
+    await live(store, async ({ dom, open, off }) => {
+      open(PAGE, reading);
+      dom.document.querySelector('.tl-round').click();
+      assert.ok(off('[data-row="now"]') <= 1);
+      if (moved) dom.document.dispatch('wheel', { target: dom.document.body });
+      dom.window.scrollY += 37;
+      open(PAGE, w);
+      assert.equal(off('[data-row="now"]') <= 1, !moved);
+    });
+  }
 });
 
 // ---------- what left the list, through the desk's own world ----------

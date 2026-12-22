@@ -357,6 +357,12 @@ export function deskWorld(built, desk, nowMs) {
     p.keptAt = isoOf(k.at);
     waiting.push(...k.entries);
   };
+  // With every record still needed asked for and not had (a waiting deploy's, a file's history), since when; null while one
+  // of them is only not read yet ("Checking").
+  const notHad = (needs, failed, deploysAt = null) => {
+    const since = needs.flatMap((x) => (x.kind === 'deploy' ? [deploysAt] : x.needs.map((n) => (failed instanceof Map ? failed.get(addedFileOf(n)) : null))));
+    return since.length && since.every((t) => t != null) ? Math.min(...since) : null;
+  };
   for (const b of built || []) {
     const repo = b.project.repo;
     const st = stateOf(b.project.name) || {};
@@ -418,10 +424,10 @@ export function deskWorld(built, desk, nowMs) {
     const ctx = { records, history, tree, runs: runsOf(snap.checkPages), deployments: dp.deployments, deploymentStatuses: dp.deploymentStatuses, deploymentsMore: dp.more };
     const { dated, needs } = splitWaiting([...entriesOfModel(repo, b.model, { ...ctx, deploys: true }), ...questionEntries(repo, paths, ctx)]);
     if (needs.length) {
-      // S-023 AC3, S-020 :553: with every record still needed asked for and not had (a waiting deploy's, a file's
-      // history), it is AC16's can't-read state, never "Checking" for as long as it lasts
-      const since = needs.flatMap((x) => (x.kind === 'deploy' ? [dp.failedAt] : x.needs.map((n) => (snap.historyFailed instanceof Map ? snap.historyFailed.get(addedFileOf(n)) : null))));
-      if (since.every((t) => t != null)) cantDate(repo, dated, st.lastSuccessAt, Math.min(...since));
+      // S-023 AC3, S-020 :553: a record asked for and not had is AC16's can't-read state, never "Checking" for as long as
+      // it lasts
+      const since = notHad(needs, snap.historyFailed, dp.failedAt);
+      if (since != null) cantDate(repo, dated, st.lastSuccessAt, since);
       else projects[projects.length - 1].unfinished = true;
       continue;
     }
@@ -446,7 +452,8 @@ export function deskWorld(built, desk, nowMs) {
       const pfHistory = pf.history instanceof Map ? pf.history : new Map();
       const ctx = { history: pfHistory, records: pf.records instanceof Map ? pf.records : new Map() };
       const { dated, needs } = splitWaiting([...portfolioEntries(pf.repo, paths, ctx), ...questionEntries(pf.repo, paths, ctx)]);
-      if (needs.length && pf.historyFailedAt != null) cantDate(pf.repo, dated, pf.lastSuccessAt, pf.historyFailedAt);
+      const since = notHad(needs, pf.historyFailed);
+      if (since != null) cantDate(pf.repo, dated, pf.lastSuccessAt, since);
       else if (needs.length || pf.checking) projects[projects.length - 1].unfinished = true;
       else {
         kept.set(pf.repo, { entries: dated, at: pf.lastSuccessAt });

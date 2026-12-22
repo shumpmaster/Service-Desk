@@ -176,6 +176,62 @@ test('S-023 AC3: histories past the one call\'s 25 leave the portfolio being rea
   } finally { L.desk.stop(); }
 });
 
+test('S-023 AC3: a new waiting file is "Checking" while its first read is under way, whatever failed before for a file that waits no more', async () => {
+  const g = github(IDEAS);
+  let hold = null;
+  const L = await opened(g, { portfolioCall: async (p, b) => { if (hold && b.history) await hold; return g.call(p, b); } });
+  try {
+    g.set({ 'questions/P-009-old.md': QUESTION });
+    g.history = () => ({ status: 500, body: '{}' });
+    await L.later(5);
+    assert.equal(L.pf().state, 'cant');
+    g.set({ 'questions/P-009-old.md': null });
+    await L.later(5);
+    assert.equal(L.pf().state, 'ok');
+    let go;
+    hold = new Promise((r) => { go = r; });
+    g.history = null;
+    // the same file put back, as it was
+    g.set({ 'questions/P-009-old.md': QUESTION });
+    // its text and its history are asked for in one call; the page is drawn meanwhile with the portfolio as last read
+    await L.later(4.5);
+    for (let k = 0; k < 2; k += 1) { await L.later(0.5); assert.notEqual(L.pf().state, 'cant'); }
+    go();
+    await g.settle();
+    assert.deepEqual([L.pf().state, L.ids()], ['ok', ['question:P-009-old']]);
+  } finally { L.desk.stop(); }
+});
+
+test('S-023 AC3: the portfolio\'s histories GitHub cannot give never keep the others from being asked for', async () => {
+  const files = Object.fromEntries(Array.from({ length: 16 }, (_, i) => [`queue/Q-0${26 + i}-stop-1.md`, CARD]));
+  const g = github({ ...IDEAS, ...files });
+  const bad = Object.keys(files).slice(0, 12);
+  g.history = (p) => (bad.includes(p) ? { status: 500, body: '{}' } : null);
+  const L = await opened(g);
+  try {
+    assert.equal(L.pf().state, 'checking', 'four are not asked for yet');
+    await L.later(5);
+    assert.deepEqual([...L.desk.portfolio().history.keys()].sort(), Object.keys(files).slice(12));
+    assert.deepEqual([L.pf().state, L.pf().waiting.length], ['cant', 4]);
+    g.history = null;
+    await L.later(5);
+    assert.deepEqual([L.pf().state, L.pf().waiting.length], ['ok', 16]);
+  } finally { L.desk.stop(); }
+});
+
+test('S-023 AC3, S-020 AC14: with nothing waiting, a portfolio whose texts are not all read yet is "Checking", never quiet', async () => {
+  const g = github(IDEAS);
+  const L = await opened(g);
+  try {
+    assert.equal(L.pf().state, 'ok');
+    g.set(Object.fromEntries(Array.from({ length: 30 }, (_, i) => [[`questions/P-009-q${i}.md`, `# Question ${i}\n`], [`decisions/questions/P-009-q${i}.md`, 'Ruling: A\n']]).flat()));
+    await L.later(5);
+    assert.equal(L.pf().state, 'checking');
+    await L.later(5);
+    assert.equal(L.pf().state, 'ok');
+  } finally { L.desk.stop(); }
+});
+
 test('S-001 J23, S-020 AC16: a portfolio read that never answers is "Can\'t read" on the timeline too, its steps kept', async () => {
   const g = github({ ...IDEAS, 'queue/Q-026-stop-1.md': CARD });
   let hang = false;
@@ -225,7 +281,7 @@ function deploying(over = {}) {
   return Object.assign(d, { deploys: { runs: () => (d.run ? [d.run] : []), deployments: () => raw(d.list), statuses: (id) => raw(d.says[id] || []) } });
 }
 async function deployDesk(d, files = { ...FILES, 'questions/P-009-pick.md': QUESTION }) {
-  const L = liveDesk({ now: '2026-11-23T15:20:00Z', files, deploys: d.deploys });
+  const L = liveDesk({ now: '2026-11-23T15:20:00Z', files, deploys: d.deploys, fail: () => d.offline === true });
   L.desk.start();
   await L.clock.runUntil(L.clock.now() + 30_000);
   const sd = () => homeModel(L.world().home).projects.find((p) => p.project === REPO);
@@ -268,5 +324,55 @@ test('S-023 AC1: a run whose deployment was made after the desk read its commit\
     d.list = [{ ...DEP, sha: HEAD }, other];
     await L.later(7);
     assert.deepEqual([L.sd().state, L.ids()], ['ok', ['deploy:45202613953/1', 'question:P-009-pick']]);
+  } finally { L.desk.stop(); }
+});
+
+test('S-023 AC1: a deployment on the commit with no statuses at all, made since the run began, does not keep the run\'s own from being read', async () => {
+  const other = { ...DEP, id: 7, sha: HEAD, created_at: '2026-11-23T15:12:30Z' };
+  const d = deploying({ list: [other] });
+  const L = await deployDesk(d);
+  try {
+    assert.equal(L.sd().state, 'checking');
+    d.list = [{ ...DEP, sha: HEAD }, other];
+    await L.later(7);
+    assert.deepEqual([L.sd().state, L.ids()], ['ok', ['deploy:45202613953/1', 'question:P-009-pick']]);
+  } finally { L.desk.stop(); }
+});
+
+test('S-023 AC3: a deployments read not answered is forgotten once no waiting run needs it: a later attempt is "Checking" until its own first read', async () => {
+  const d = deploying({ down: true });
+  const L = await deployDesk(d);
+  try {
+    assert.equal(L.sd().state, 'cant');
+    const waiting = d.run;
+    d.run = null;
+    await L.later(2);
+    assert.equal(L.sd().state, 'ok');
+    let drawn = null;
+    const real = d.deploys.deployments;
+    d.deploys.deployments = (sha) => { drawn = drawn || L.sd().state; return real(sha); };
+    Object.assign(d, { down: false, run: { ...waiting, run_attempt: waiting.run_attempt + 1 } });
+    await L.later(2);
+    assert.equal(drawn, 'checking', 'nothing it needs has failed');
+    assert.deepEqual([L.sd().state, L.ids()], ['ok', ['deploy:45202613953/2', 'question:P-009-pick']]);
+  } finally { L.desk.stop(); }
+});
+
+test('S-023 AC3: a deployments read answered since it failed is no failure of the next one, though no poll came between', async () => {
+  // another run's deployment, so the list is read again five minutes on; the desk is offline from its answer until then
+  const d = deploying({ down: true, list: [{ ...DEP, id: 7, sha: HEAD, created_at: '2026-11-23T15:12:30Z' }] });
+  const L = await deployDesk(d);
+  try {
+    assert.equal(L.sd().state, 'cant');
+    const { deployments, statuses } = d.deploys;
+    d.deploys.statuses = (id) => { d.offline = true; return statuses(id); };
+    d.down = false;
+    await L.later(8);
+    assert.equal(d.offline, true);
+    const seen = [];
+    d.deploys.deployments = (sha) => { seen.push(L.desk.deploymentsOf(L.project.name).failedAt); return deployments(sha); };
+    d.offline = false;
+    await L.later(2);
+    assert.deepEqual(seen, [null]);
   } finally { L.desk.stop(); }
 });

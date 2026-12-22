@@ -310,8 +310,9 @@ export function createDesk(opts) {
     // AC89 (l): the reads due KICK_BACK_MINUTES after a portfolio Done mark (times), and the read under way: its
     // generation (a read abandoned as pending is never applied), when it was asked, and its 5-minute deadline's timer.
     extraDue: [], extraReads: 0, gen: 0, askedAt: null, deadline: null, extra: false,
-    // S-023 AC3: since when a waiting file's history, asked for, has not been answered (AC16's can't-read state), or null
-    historyFailedAt: null,
+    // S-023 AC3: each waiting file's history asked for and not answered (AC16's can't-read state): its key (path and version) ->
+    // { since, at }, the first and last such try; dropped once the file is answered or waits no more
+    historyFailed: new Map(),
   } : null;
   const pfCache = new Map();
   const pfHist = new Map(); // `<path>@<blob sha>` -> { oldest, newest, oldestSha }
@@ -353,7 +354,11 @@ export function createDesk(opts) {
   };
   /** The files waiting in the portfolio now, each { path, key } (its history's key: its path and version); none, no read. */
   const pfWaiting = () => (!pf || !pf.tree || pf.truncated ? [] : portfolioWaitingPaths(pf.tree.keys()).map((path) => ({ path, key: `${path}@${pf.tree.get(path).sha}` })));
-  const pfMissingHistory = () => pfWaiting().filter((x) => !pfHist.has(x.key)).map((x) => x.path);
+  /** The waiting files' histories not read yet: those never asked for first, then those not answered, the longest since its last try first. */
+  const pfMissingHistory = () => {
+    const at = (x) => (pf.historyFailed.has(x.key) ? pf.historyFailed.get(x.key).at : 0);
+    return pfWaiting().filter((x) => !pfHist.has(x.key)).sort((a, b) => at(a) - at(b));
+  };
   const pfHistory = () => new Map(pfWaiting().filter((x) => pfHist.has(x.key)).map((x) => [x.path, pfHist.get(x.key)]));
   const pfPersist = () => {
     const waits = new Set(pfWaiting().map((x) => x.key));
@@ -473,19 +478,20 @@ export function createDesk(opts) {
           const need = pfMissing();
           const batch = need.slice(0, BLOB_BATCH);
           const shas = [...new Set(batch.map((x) => x.sha))];
+          const waits = new Set(pfWaiting().map((x) => x.key));
+          for (const k of [...pf.historyFailed.keys()]) if (!waits.has(k)) pf.historyFailed.delete(k);
           const hist = pfMissingHistory().slice(0, Math.floor((BLOB_BATCH - shas.length) / 2));
           if (batch.length || hist.length) {
             pf.blobCalls++;
-            const b = await call('/api/blobs', { target: 'portfolio', blobs: shas, ...(hist.length ? { history: hist } : {}) });
+            const b = await call('/api/blobs', { target: 'portfolio', blobs: shas, ...(hist.length ? { history: hist.map((x) => x.path) } : {}) });
             if (gen !== pf.gen) return;
-            let unread = 0;
-            for (const path of hist) {
+            for (const { path, key } of hist) {
               const h = b.ok && b.json.history && Array.isArray(b.json.history[path]) ? parseHistory(b.json.history[path]) : null;
               if (h && h.ok && h.oldest && h.newest) {
-                pfHist.set(`${path}@${pf.tree.get(path).sha}`, { oldest: h.oldest.toISOString(), newest: h.newest.toISOString(), ...(h.oldestSha ? { oldestSha: h.oldestSha } : {}) });
-              } else unread += 1;
+                pf.historyFailed.delete(key);
+                pfHist.set(key, { oldest: h.oldest.toISOString(), newest: h.newest.toISOString(), ...(h.oldestSha ? { oldestSha: h.oldestSha } : {}) });
+              } else pf.historyFailed.set(key, { since: pf.historyFailed.has(key) ? pf.historyFailed.get(key).since : clock.now(), at: clock.now() });
             }
-            if (hist.length) pf.historyFailedAt = unread ? pf.historyFailedAt ?? clock.now() : null;
             if (!batch.length && !(b.ok && b.json.reason === 'rate-limit')) pfPersist();
             else if (!b.ok) outcome = { ok: false, reason: b.reason || 'network' };
             else if (b.json.state !== 'ok') outcome = { ok: false, reason: b.json.reason || 'github', retryAfter: b.json.retryAfter };
@@ -674,9 +680,9 @@ export function createDesk(opts) {
         const since = Date.parse(r.run_started_at || r.created_at) || 0;
         const got = d.shas.get(r.head_sha);
         const made = got ? got.list.filter((x) => x && x.id != null && Date.parse(x.created_at) >= since) : [];
-        // deployments made since the attempt began, each one's statuses read and none naming the run: its own was made
-        // after the list was read (another run of the same commit made these), so the list is read again
-        const others = made.every((x) => { const l = (d.statuses.get(String(x.id)) || { list: [] }).list; return l.length && !l.some((y) => y && String(y.target_url).includes(`/actions/runs/${r.id}/`)); });
+        // deployments made since the attempt began, each one's statuses read (none at all, for some) and none naming the
+        // run: its own was made after the list was read (another run of the same commit made these), so it is read again
+        const others = made.every((x) => { const s_ = d.statuses.get(String(x.id)); return s_ && !s_.list.some((y) => y && String(y.target_url).includes(`/actions/runs/${r.id}/`)); });
         if (!got || got.at < since || (others && stale(got))) {
           if (!deployments.includes(r.head_sha)) deployments.push(r.head_sha);
           continue;
@@ -689,6 +695,13 @@ export function createDesk(opts) {
       }
     }
     return { deployments: deployments.slice(0, cut), deploymentStatuses: deploymentStatuses.slice(0, cut) };
+  }
+  /** The deployments reads not answered that no waiting run needs any more are forgotten: a later run's are its own (S-023 AC3). */
+  function forgetDeploys(st) {
+    const failed = st.deploys && st.deploys.failed;
+    if (!failed || !failed.size) return;
+    const due = deploysDue(st, Infinity);
+    for (const k of [...failed.keys()]) if (!due.deployments.includes(k) && !due.deploymentStatuses.includes(k)) failed.delete(k);
   }
   /** S-023 J1: a project's deployments and their statuses as read in this opening (tl-waiting.js deployDue's input). */
   desk.deploymentsOf = (name) => {
@@ -1902,6 +1915,7 @@ export function createDesk(opts) {
         if (st.head && st.treeGot && (st.page.pinned || st.pageWanted || cardsNeedMain(st))) st.page.head(st.head);
         if (st.tree) {
           st.j22.lastSolo = 0;
+          forgetDeploys(st);
           const blobs = await blobPhase(st);
           // A blob failure outranks the poll's own outcome; "still checking" only replaces a success.
           if (!blobs.ok && (outcome.ok || !blobs.pending)) outcome = blobs;
@@ -2149,11 +2163,11 @@ export function createDesk(opts) {
   /**
    * J23 (stage 6b): the portfolio as last read, or null with no `portfolio` in J7 (6a's state) or outside
    * the MD sandbox: { repo, defaultBranch, head, headAt, tree, truncated, records (path → parsed), history (path → {
-   * oldest, newest }, of the files waiting there), historyFailedAt (since when one asked for is not answered, or null), lastSuccessAt,
+   * oldest, newest }, of the files waiting there), historyFailed (path → since when one asked for is not answered), lastSuccessAt,
    * failure: { kind: 'access' | 'other', reason, since } | null, readAt, checking, polls, blobCalls }.
    */
   desk.portfolio = () => (pf ? { ...pfConf, head: pf.head, headAt: pf.headAt, tree: pf.tree, truncated: pf.truncated, records: pfRecords(),
-    history: pfHistory(), historyFailedAt: pfMissingHistory().length ? pf.historyFailedAt : null,
+    history: pfHistory(), historyFailed: new Map(pfMissingHistory().filter((x) => pf.historyFailed.has(x.key)).map((x) => [x.path, pf.historyFailed.get(x.key).since])),
     lastSuccessAt: pf.lastSuccessAt, failure: pf.failure, readAt: pf.readAt, checking: pf.checking, polls: pf.polls, blobCalls: pf.blobCalls,
     extraReads: pf.extraReads, extraDue: [...pf.extraDue] } : null);
   /** J22 (the MD sandbox): what the board judges a project's pull requests from, as last read. */

@@ -400,3 +400,84 @@ test('S-020 AC55: a pull request opened since the last read and then merged is n
   assert.equal(eventOf(d.events(SD), 'pull request', 3).state_word, 'Merged');
   d.stop();
 });
+
+// one pull request read as open while the page is shown, then gone from the open list as `gone(repo)` changes main
+const restOf = (number, headSha, base = 'main') => ({ number, title: `Number ${number}`, body: '', state: 'open', draft: false, created_at: '2026-12-10T12:00:00Z', merged_at: null, html_url: `https://github.com/x/y/pull/${number}`,
+  head: { ref: `b${number}`, sha: headSha }, base: { ref: base, repo: { default_branch: 'main' } } });
+const ways = {
+  merged: ['Merged', [commit('m3', ['top', 't1'], { message: 'Three (#3)', at: '2026-12-10T18:05:00Z' }), commit('t1', ['top'], { at: '2026-12-10T12:00:00Z' })]],
+  'merged, its commit naming no number': ['Merged', [commit('m3x', ['top', 't1'], { message: 'Three', at: '2026-12-10T18:05:00Z' }), commit('t1', ['top'], { at: '2026-12-10T12:00:00Z' })]],
+  'merged, named by two merges': ['Merged', [commit('m3b', ['m3a', 'u2'], { message: 'Again (#3)', at: '2026-12-10T18:06:00Z' }), commit('u2', ['m3a']), commit('m3a', ['top', 'u1'], { message: 'Three (#3)', at: '2026-12-10T18:05:00Z' }), commit('u1', ['top'])]],
+  squashed: ['Merged', [commit('sq', ['top'], { message: 'Three (#3)', at: '2026-12-10T18:05:00Z' })]],
+  closed: ['closed', []],
+};
+for (const name of [OM, SD]) {
+  for (const [how, [word, added]] of Object.entries(ways)) {
+    test(`S-020 AC2, AC55: in ${name}, a pull request ${how} while the desk is open is drawn "${word}", in one row, and never stays "open"`, async () => {
+      const { commits } = line();
+      let open = [restOf(3, shaOf('t1'))];
+      // where J12 reads (v3), its read after the merge fails: what the desk holds says it
+      let pulls = [];
+      const repo = { commits, pulls: () => pulls, open: () => open };
+      const d = liveDesk({ [name]: repo });
+      await d.open(name);
+      const rows = () => d.events(name).filter((e) => e.kind === 'pull request' && e.id.endsWith('/3'));
+      assert.deepEqual(rows().map((e) => e.state_word), ['open']);
+      open = [];
+      repo.commits = [...added, ...commits];
+      pulls = 'fails';
+      await d.minutes(4);
+      assert.deepEqual(rows().map((e) => e.state_word), [word]);
+      assert.equal(rows()[0].title, 'Number 3', 'the words read while it was open');
+      assert.equal(rows()[0].occurred_at, '2026-12-10T12:00:00Z');
+      assert.equal(rows()[0].reconstructed, word === 'Merged');
+      if (how === 'merged') assert.deepEqual(d.events(name).find((e) => e.kind === 'merge' && e.id.endsWith(shaOf('m3'))).links, [urlOf(name, 'pull', 3)], 'its merge row links to it');
+      // reopened is only possible for one closed unmerged
+      if (how === 'closed') { open = [restOf(3, shaOf('t1'))]; await d.minutes(2); assert.deepEqual(rows().map((e) => e.state_word), ['open']); }
+      d.stop();
+      // the next opening makes no second row
+      const next = liveDesk({ [name]: repo }, { start: '2026-12-10T20:00:00Z', local: d.local, pageStore: d.pageStore });
+      await next.open(name);
+      assert.ok(next.events(name).filter((e) => e.kind === 'pull request' && e.id.endsWith('/3')).length <= 1);
+      next.stop();
+    });
+  }
+}
+
+test('S-020 AC2: in a project whose pull requests are never read, one still open that a held merge commit names is one row, "open"', async () => {
+  const { commits } = line();
+  const d = liveDesk({ [OM]: { commits, open: () => [restOf(1, shaOf('b2'))] } });
+  await d.open(OM);
+  assert.deepEqual(d.events(OM).filter((e) => e.kind === 'pull request').map((e) => [e.id.split('/').pop(), e.state_word]).sort(), [['1', 'open'], ['2', 'Merged']]);
+  d.stop();
+});
+
+test('S-020 AC55: one that left the open list as main moved, with nothing held that says it merged, is no longer "open": its state is not recorded', async () => {
+  const { commits } = line();
+  let open = [restOf(3, shaOf('t1'))];
+  const repo = { commits, open: () => open };
+  const d = liveDesk({ [OM]: repo });
+  await d.open(OM);
+  open = [];
+  repo.commits = [commit('other', ['top'], { message: 'Another change', at: '2026-12-10T18:05:00Z' }), ...commits];
+  await d.minutes(4);
+  assert.equal(eventOf(d.events(OM), 'pull request', 3).state_word, NR);
+  d.stop();
+});
+
+test('S-020 AC55: a pull request the kept list holds as open, closed while the desk was shut, reads closed at the next opening', async () => {
+  const { commits } = line();
+  let open = [restOf(3, shaOf('t1'))];
+  const repo = { commits, pulls: () => [pullNode(3, { title: 'Number 3' })], open: () => open };
+  const d = liveDesk({ [SD]: repo });
+  await d.open(SD);
+  d.stop();
+  open = [];
+  const next = liveDesk({ [SD]: repo }, { start: '2026-12-10T19:00:00Z', local: d.local, pageStore: d.pageStore });
+  await next.open(SD, 1);
+  assert.equal(eventOf(next.events(SD), 'pull request', 3).state_word, 'open', 'as last read until the next poll says main stood still');
+  await next.minutes(4);
+  assert.equal(eventOf(next.events(SD), 'pull request', 3).state_word, 'closed');
+  assert.equal(next.asked.filter((x) => / pulls /.test(x)).length, 0, 'no read more');
+  next.stop();
+});

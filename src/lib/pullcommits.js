@@ -85,3 +85,22 @@ export function pullsOfMerges(merges, wanted, urlOf) {
       merge_commit_sha: one ? x.sha : null, head: { ref: one ? x.ref : null }, html_url: urlOf(number), from_merge: xs.map((y) => y.sha) };
   });
 }
+
+/**
+ * The commits on the main branch that merged a pull request the desk last read as open (`x`: number, head commit's sha,
+ * created): the merge that brought its head commit in, whatever its message says, else those on the first-parent line whose
+ * message names it, a squash among them, none older than the pull request. [] where nothing held shows it merged.
+ */
+export function mergesOf(commits, main, merges) {
+  const bySha = new Map((Array.isArray(commits) ? commits : []).map((c) => [c && c.sha, c]));
+  const byHead = new Map(merges.flatMap((m) => m.brought.map((c) => [c.sha, m.merge])));
+  const named = new Map();
+  const on = new Set();
+  for (let c = bySha.get(main); c && !on.has(c.sha); c = bySha.get(parentsOf(c)[0])) {
+    on.add(c.sha);
+    const p = pullOfMessage(c.commit && c.commit.message);
+    if (p) named.set(p.number, [c, ...(named.get(p.number) || [])]);
+  }
+  const at = (c) => Date.parse(c.commit && c.commit.committer && c.commit.committer.date);
+  return (x) => (byHead.has(x.headSha) ? [byHead.get(x.headSha)] : (named.get(x.number) || []).filter((c) => !(at(c) < Date.parse(x.createdAt))));
+}

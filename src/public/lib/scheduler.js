@@ -1381,11 +1381,13 @@ export function createDesk(opts) {
   /**
    * S-020 AC55: the pull requests that left GitHub's open list in this opening, as last read there, so one opened and
    * closed between two of J12's reads does not vanish. A merge into main moves its head, so one gone while the head
-   * stood, at the poll it left and at the one after, was closed unmerged; else J12's next read, due as the head moved,
-   * says which. One open again, or moved to another base, is not among them. Held in memory, for this opening.
+   * stood, at the poll it left and at the one after, was closed unmerged; else main's commits, or J12's next read, due as
+   * the head moved, say which (timeline.js settleLeft; `wait`: the next poll says). One open again, or moved to another
+   * base, is not among them. Held in memory, for this opening.
    */
   function noteOpen(st) {
-    const o = st.openSeen || (st.openSeen = { raw: null, now: new Map(), left: new Map(), head: st.head });
+    // at the opening, those J12's kept list holds as open: one may have left the open list while the desk was shut
+    const o = st.openSeen || (st.openSeen = { raw: null, now: new Map((st.j12.pulls || []).filter((x) => x.state === 'OPEN' && !x.mergedAt).map((x) => [x.number, x])), left: new Map(), head: st.j12.head });
     for (const x of o.left.values()) {
       if (x.entry.state === 'OPEN' && x.head === st.head) x.entry = { ...x.entry, state: 'CLOSED' };
     }
@@ -2270,7 +2272,7 @@ export function createDesk(opts) {
       blobFailed: (sha) => st.blobFailed.has(sha),
       // J12: the pull requests kept (null until a read has answered on this device), and how the reads stand.
       // current: the kept list is today's read at this head, with no failure since and no cold read under way (AC72).
-      pulls: { list: j.pulls, left: st.openSeen ? [...st.openSeen.left.values()].map((x) => x.entry) : [], failure: j.failure, failedAt: j.failure ? j.failedAt : null, rate: j.rate === true, tooMany: j.tooMany, fieldError: j.fieldError, reading: Boolean(j.cold),
+      pulls: { list: j.pulls, left: st.openSeen ? [...st.openSeen.left.values()].map((x) => (x.entry.state === 'OPEN' && x.head === st.head ? { ...x.entry, wait: true } : x.entry)) : [], failure: j.failure, failedAt: j.failure ? j.failedAt : null, rate: j.rate === true, tooMany: j.tooMany, fieldError: j.fieldError, reading: Boolean(j.cold),
         current: Boolean(j.pulls) && !j.failure && !j.cold && j.head === st.head,
         // S-020: the device's first read of them is due or under way and none has failed, so what they say is not read yet
         unread: Boolean(opts.j11) && st.project.model === 'v3' && j.day == null && !j.failure,

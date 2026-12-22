@@ -18,7 +18,7 @@ import { pageModel, pageNode, pageLabelPhase, PAGE_SIZE } from './lib/tl-page.js
 import { readTimeline } from './lib/eventreader.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
 import { bodyOfWords, openList, PULLS_MAX } from './lib/pulls.js';
-import { lineMerges, pullsOfMerges } from './lib/pullcommits.js';
+import { lineMerges, mergesOf, pullsOfMerges } from './lib/pullcommits.js';
 import { openedFile } from './lib/scheduler.js';
 // piece 13: the bell, its sheet and the last look, kept on this device only (J14, AC50)
 import { readLook, markSeen, bellModel, homeBell, bellSheetNode } from './lib/tl-bell.js';
@@ -125,17 +125,37 @@ export function pageForm(repo, pr, snap) {
   const base = pr.form();
   const files = { ...base.files };
   const { read: sessionsRead } = sessionFiles(snap, files);
-  const pulls = pullsOf(snap).map((x) => ({ number: x.number, title: x.title || '', body: bodyOfWords(x.words),
-    state: typeof x.state === 'string' ? x.state.toLowerCase() : null, created_at: x.createdAt || null, merged_at: x.mergedAt || null,
-    merge_commit_sha: x.mergeCommit || null, head: { ref: x.head || null, ...(x.headSha ? { sha: x.headSha } : {}) }, html_url: `https://github.com/${repo}/pull/${x.number}` }));
-  const pullCommits = { ...base.pull_commits };
   const line = lineMerges(base.commits, base.main);
+  const pulls = settleLeft(pullsOf(snap), base, line, leftUnread(pr, snap)).map((x) => ({ number: x.number, title: x.title || '', body: bodyOfWords(x.words),
+    state: typeof x.state === 'string' ? x.state.toLowerCase() : null, created_at: x.createdAt || null, merged_at: x.mergedAt || null,
+    merge_commit_sha: x.mergeCommit || null, head: { ref: x.head || null, ...(x.headSha ? { sha: x.headSha } : {}) }, html_url: `https://github.com/${repo}/pull/${x.number}`, ...(x.fromMerge ? { from_merge: x.fromMerge } : {}) }));
+  const pullCommits = { ...base.pull_commits };
   pulls.push(...pullsOfMerges(line, pullsPast(snap), (n) => `https://github.com/${repo}/pull/${n}`));
   withMerges(line, pulls, pullCommits);
   // the files the list may name and does not read (a gate's case, a question's file): named here, read when opened (AC13)
   const known = [...(snap.tree instanceof Map ? snap.tree.keys() : [])].filter(openedFile);
   return { form: { ...base, files, known_paths: known, pulls, pull_commits: pullCommits }, sessionsRead, branchesUnread: false };
 }
+
+/**
+ * What became of the pull requests that left GitHub's open list (`left`, pullsOf), by what the desk holds: merged, on the
+ * commits of main that merged it, marked reconstructed and keeping the words read while it was open; else closed, where
+ * main stood still. While the read that says is still to come (`unread`) it stays as last read; once all is read and
+ * nothing says, its state is no longer "open" but not recorded. One row each, never a second from the same merge commit.
+ */
+function settleLeft(pulls, base, line, unread) {
+  if (!pulls.some((x) => x.left)) return pulls;
+  const merged = mergesOf(base.commits, base.main, line);
+  return pulls.map((x) => {
+    if (!x.left) return x;
+    const by = merged(x);
+    const last = by[by.length - 1];
+    if (last) return { ...x, state: 'MERGED', mergedAt: last.commit.committer.date, mergeCommit: by.length === 1 ? last.sha : null, fromMerge: by.map((c) => c.sha) };
+    return { ...x, state: unread || x.wait ? 'OPEN' : x.state === 'CLOSED' ? x.state : null };
+  });
+}
+/** Whether a read that says what became of a pull request that left the open list is still to come: main's commits up to its head, and J12's at that head. */
+const leftUnread = (pr, snap) => pr.head !== snap.head || !pr.lineWhole || Boolean(snap.pulls && snap.pulls.reach !== 'never' && !snap.pulls.current);
 
 /**
  * S-020 AC1, AC2: a merged pull request's head commit and commits, from its merge commit's parents and the commits held
@@ -183,22 +203,23 @@ function openPulls(pages) {
   openCache.set(pages, out);
   return out;
 }
-const leftKey = (left) => left.map((x) => `${x.number}${x.state}`).join(' ');
+const leftKey = (left) => left.map((x) => `${x.number}${x.state}${x.wait ? '?' : ''}`).join(' ');
 function pullsOf(snap) {
   const list = snap.pulls && Array.isArray(snap.pulls.list) ? snap.pulls.list : [];
   const hit = pullsCache.get(list);
   const left = (snap.pulls && snap.pulls.left) || [];
   if (hit && hit.pages === snap.pullPages && hit.left === leftKey(left)) return hit.out;
   const by = new Map(list.filter((x) => x && Number.isInteger(x.number)).map((x) => [x.number, x]));
+  const open = new Set();
   for (const x of openPulls(snap.pullPages)) {
+    open.add(x.number);
     const k = by.get(x.number);
     if (!k || !k.mergedAt) by.set(x.number, { ...k, ...x });
   }
-  // one that left the open list since J12's last read stays as the desk last read it, closed once the desk can tell; what
-  // J12 reads of it afterwards stands
+  // one that left the open list stays, as last read, for settleLeft; what J12 reads of its end afterwards stands
   for (const x of left) {
     const k = by.get(x.number);
-    if (!k || (x.state === 'CLOSED' && k.state === 'OPEN' && !k.mergedAt)) by.set(x.number, { ...k, ...x });
+    if (!open.has(x.number) && (!k || (k.state === 'OPEN' && !k.mergedAt))) by.set(x.number, { ...k, ...x, left: true });
   }
   const out = [...by.values()];
   pullsCache.set(list, { pages: snap.pullPages, left: leftKey(left), out });
@@ -364,7 +385,9 @@ function readPage(desk, repo, pr, snap, nowMs) {
     if (byRepo) byRepo.set(repo, hit);
   }
   const sessions = sessionFiles(snap);
-  const key = [pr.head, pr.version, pullsKeyOf(pullsOf(snap)), (snap.pulls && snap.pulls.reach) || '', sessions.read, sessions.key].join('|');
+  const key = [pr.head, pr.version, pullsKeyOf(pullsOf(snap)), (snap.pulls && snap.pulls.reach) || '', sessions.read, sessions.key,
+    // a pull request that left the open list is told by the reads still to come (settleLeft)
+    ...(pullsOf(snap).some((x) => x.left) ? [`left ${leftUnread(pr, snap)} ${leftKey(snap.pulls.left || [])}`] : [])].join('|');
   if (hit && (hit.key === key || !pr.done)) return { value: hit.value, building: false };
   if (hit && hit.pending === key) return { value: hit.value || null, building: true };
   // a first open, the pull requests not read yet: the list is built once they are

@@ -54,6 +54,23 @@ const CASES = [
   ['a paragraph wrapped over lines gives the whole sentence (#496)',
     'Nothing failed. This only removes the question file on the\nsix open choices, which you answered. More.',
     'This only removes the question file on the six open choices, which you answered.'],
+  ['a failure told after a colon is one; an ask\'s failing tests after its colon are not (#599)',
+    'M7 is not ready: ten of the tests it owes still failed when a reviewer sorted them. Four points need your word first: how to treat the failing tests that belong to later work, and three more. Nothing here is irreversible.',
+    'Four points need your word first: how to treat the failing tests that belong to later work, and three more.'],
+  ['what was refused, and the sentence saying it is the same fault (#523)',
+    'The build has not started. The pipeline refused to start the Critic, because its bundle is over the limit. It is the same fault as the gate Critic\'s, which you fixed. This files the question of how to fix it. It is a settings change.',
+    'This files the question of how to fix it.'],
   ['nothing after what failed', 'The review failed.', NR],
 ];
 for (const [name, paragraph, want] of CASES) test(`AC55 (T11): a pull request's outcome: ${name}`, () => assert.equal(outcome(paragraph), want));
+
+// The Reviewer's made-up bodies (findings B and C): the sentence tells of a failure, or it is the outcome itself.
+const NEXT = 'The page is new.';
+for (const failed of ['Merging this failed twice on a conflict.', 'Merging this was skipped yesterday.', 'This process failed twice.',
+  'This pull request leaves two tests failing.', 'This change breaks one locked test, which still fails.',
+  'One thing is not done: the review was skipped.', 'The build is blocked: a review failed.', 'Nothing failed. The second review did not happen.']) {
+  test(`AC55 (T11): passed over as what failed: ${failed}`, () => assert.equal(outcome(`${failed} ${NEXT}`), NEXT));
+}
+for (const good of ['The desk never shows an old time as new.', 'The timer stopped too early and now runs on.', 'The bell now warns you when a check fails.']) {
+  test(`AC55 (T11): no failure, so the outcome: ${good}`, () => assert.equal(outcome(`${good} Nothing is irreversible.`), good));
+}

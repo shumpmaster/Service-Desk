@@ -768,6 +768,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       const top = before ? before.getBoundingClientRect().top : null;
       // view's node is already an element (Design 1): it replaces the place as it is
       old.replaceWith(api.view(location.hash, lastWorld).node);
+      startPush(); // a slide still running goes on in the place just drawn
       markLong();
       const after = find(anchorKey);
       if (after && top != null) window.scrollBy(0, after.getBoundingClientRect().top - top);
@@ -1195,8 +1196,9 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   /** The place about to be drawn over the one shown: where that is a push or its reverse, the one shown is set aside as the layer that leaves. */
   const readyPush = (was, now) => {
     try {
-      if (push && !push.started) return; // the same opening, its address written anew: its layer is already aside
       const bare = now.screen === 'home' || (now.screen === 'project' && !now.sheet && !now.reader); // a sheet is fixed to the screen: it is not moved
+      if (push && !bare) endPush(); // nor opened off the screen by a movement still running
+      if (push && !push.started) return; // the same opening, its address written anew: its layer is already aside
       const back = Boolean(was) && was.screen === 'project' && now.screen === 'home';
       const into = Boolean(was) && ['home', 'needs'].includes(was.screen) && now.screen === 'project';
       const same = was && was.screen === now.screen && was.project === now.project;
@@ -1233,18 +1235,26 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       if (typeof console !== 'undefined') console.error('timeline: the push', err);
     }
   };
+  /** Moves the place just drawn; a redraw while it moves joins the movement where it stands, or ends it under an open sheet. */
   const startPush = () => {
-    if (!push || push.started) return;
+    if (!push) return;
     try {
-      const { back, from, layer } = push;
       const els = [...document.querySelectorAll('section.tl > .tl-top, section.tl > .tl-frame')];
+      const t = push.started ? Number(push.anims[0].currentTime) || 0 : 0;
+      if (push.started) {
+        if (els.some((el) => [...el.querySelectorAll('.tl-sheet')].some((x) => !x.hasAttribute('hidden')))) { endPush(); return; }
+        if (els.length === push.els.length && els.every((el, i) => el === push.els[i])) return; // the same elements, still moving
+        for (const a of push.anims) { a.onfinish = null; a.cancel(); }
+      }
+      const { back, from, layer } = push;
       const at = Array.from({ length: 22 }, (_, i) => (i < 21 ? Math.max(0, spring((PUSH_MS / 1000) * (i / 21))) * from : 0));
       const move = (el, x) => el.animate(at.map((left) => ({ transform: `translateX(${x(left) * 100}%)` })), { duration: PUSH_MS, fill: 'backwards' });
       const p = push;
       p.anims = [...els.map((el) => move(el, (l) => (back ? -l : l))), move(layer.children[0], (l) => (back ? 1 - l : l - 1))];
+      p.els = els;
+      if (p.started) { for (const a of p.anims) a.currentTime = t; } else p.timer = setTimeout(() => { if (push === p) endPush(); }, PUSH_MS + 300); // a page put away mid-movement
       p.started = true;
       p.anims[0].onfinish = () => { if (push === p) endPush(); };
-      p.timer = setTimeout(() => { if (push === p) endPush(); }, PUSH_MS + 300); // a page put away mid-movement
     } catch (err) {
       endPush();
       if (typeof console !== 'undefined') console.error('timeline: the push', err);

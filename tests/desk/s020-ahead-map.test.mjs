@@ -237,9 +237,6 @@ test('Motion M4: opening a project from home pushes it in from the right, drawn 
     assert.deepEqual([x(head, 0), x(frame, 0), x(left, 0)], [100, 100, 0]);
     assert.deepEqual([x(frame, 21), x(left, 21)], [0, -100]);
     assert.equal(frame.opts.duration, 420);
-    // a minute's redraw starts no second one
-    show(PAGE);
-    assert.equal(moves.length, 3);
     // Back while it runs: the page goes back from where it stands
     head.currentTime = 80;
     show('#/t/');
@@ -251,6 +248,33 @@ test('Motion M4: opening a project from home pushes it in from the right, drawn 
     assert.equal(x(page, 21), 100);
     home.onfinish();
     assert.equal(layer().length, 0, 'and it is gone when it stands');
+  });
+});
+
+test('Motion M4: a redraw while the page slides in goes on from where it stood; a sheet or a reader opened meanwhile ends the slide at once', async () => {
+  await onPage({ hash: '#/t/', reduce: false }, async ({ dom, show, moves, q }) => {
+    const layer = () => dom.document.querySelectorAll('.tl-leaving').length;
+    show('#/t/');
+    show(PAGE);
+    moves[0].currentTime = 120;
+    show(PAGE); // the page drawn anew, its elements replaced
+    assert.equal(moves.length, 6);
+    assert.ok(moves.slice(0, 3).every((a) => a.cancelled));
+    assert.ok(moves.slice(3).every((a) => a.currentTime === 120 && a.opts.duration === 420), 'the same movement, from where it stood');
+    assert.equal(moves[3].el, q('section.tl > .tl-top'), 'on the new elements');
+    assert.equal(layer(), 1);
+    moves[3].onfinish();
+    assert.equal(layer(), 0);
+    for (const over of [{ sheet: { kind: 'about', id: REPO } }, { reader: 'docs/projects/P-001.md' }]) {
+      show('#/t/');
+      show(PAGE);
+      assert.equal(layer(), 1);
+      const n = moves.length;
+      show(addressOf(place('project', { project: REPO, ...over })));
+      assert.equal(layer(), 0, JSON.stringify(over));
+      assert.ok(moves.every((a) => a.cancelled) && moves.length === n, 'nothing still moves under it');
+      show(PAGE);
+    }
   });
 });
 

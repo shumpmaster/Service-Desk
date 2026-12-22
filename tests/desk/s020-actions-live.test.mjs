@@ -1,4 +1,4 @@
-// J6, AC21 (S-020) on the real desk: createDesk reads the records, deskWorld makes the page's world, and the sheet is
+// J6, AC21, AC13 (S-020) on the real desk: createDesk reads the records, deskWorld makes the page's world, and the sheet is
 // drawn from it (live-desk.mjs), so each button here is one the live desk offers. The records are the locked J4 cases' own,
 // read only, but where a test says MADE UP. This is what the least records in tests/desk/S-018/action.mjs lean on.
 import { test } from 'node:test';
@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { textOf } from '../../src/lib/tl-shell.js';
 import { homeModel, homeNode } from '../../src/lib/tl-home.js';
 import { pageNode } from '../../src/lib/tl-page.js';
-import { SHEET_WORDS } from '../../src/lib/tl-sheets.js';
+import { NR, SHEET_WORDS } from '../../src/lib/tl-sheets.js';
 import { answerButtons } from '../../src/lib/board.js';
 import { V25_RULING_NOTE } from '../../src/lib/links.js';
 import { place } from '../../src/lib/tl-address.js';
@@ -148,7 +148,7 @@ test('AC21 (AheadSheets): on the real desk, over a real plan, Ahead draws Record
   } finally { L.desk.stop(); }
 });
 
-test('AC13: on the real desk a session\'s commit offers Open in Claude (MADE UP commits)', async () => {
+test('AC13: on the real desk a session\'s commit offers Open in Claude; a headless run\'s commit has the tag Run, opening that run\'s page, its session still "not recorded" (MADE UP commits)', async () => {
   const files = { 'docs/projects/P-009.md': '# P-009\n' };
   const drawn = async (message) => {
     const L = liveDesk({ now: '2026-12-21T15:00:00Z', files, message });
@@ -161,7 +161,14 @@ test('AC13: on the real desk a session\'s commit offers Open in Claude (MADE UP 
   };
   const s = await drawn('A step\n\nAgent-Session: session_X/builder-1');
   assert.equal(nodesOf(s.link, (x) => x.tag === 'a')[0].attrs.href, 'https://claude.ai/code/session_X');
-  // the owner's own commit names no session
+  const r = await drawn('A step\n\nAgent-Session: gha-43445775558-1');
+  const page = `https://github.com/${REPO}/actions/runs/43445775558`;
+  assert.equal(r.e.session, NR);
+  assert.deepEqual(r.e.links, [page]);
+  assert.match(textOf(r.link), /^Run The session that started it: not recorded\./);
+  assert.deepEqual(nodesOf(r.link, (x) => x.tag === 'a').map((x) => [textOf(x), x.attrs.href]), [['Open the run', page]]);
+  assert.ok(!textOf(r.tree).includes(SHEET_WORDS.openClaude));
+  // the owner's own commit names no session and no run
   const o = await drawn('A step');
   assert.deepEqual([o.link, o.e.links], [undefined, []]);
 });

@@ -49,7 +49,7 @@ export function makeEvent(repo, o) {
     session: first(o.session, NR),
     number: null,
     source: o.source,
-    links: o.links || [],
+    links: withRun(repo, o.links, o.run),
     reconstructed: Boolean(o.reconstructed),
     supported_by: o.supported_by || [],
     kept: o.kept || 'kept',
@@ -89,6 +89,14 @@ export function sessionOf(trailerValue) {
   if (!id || /^gha-/.test(id)) return NR;
   return { id, from: 'trailer' };
 }
+
+/** The headless run a commit's `Agent-Session:` trailer names (`gha-<run>[-<attempt>]`): its run id, or null. */
+export function runOf(trailerValue) {
+  const m = /^gha-(\d+)/.exec(String(trailerValue || '').trim());
+  return m ? m[1] : null;
+}
+/** An event's links with, where a headless run made its record, that run's page on GitHub (AC13: "Run (the workflow run)"). */
+export const withRun = (project, links, run) => [...(links || []), ...(run ? [`https://github.com/${project}/actions/runs/${run}`] : [])];
 
 /** What a commit says of who made it: its author name, its trailers, and the agent a trailer names. */
 export function commitInfo(c) {
@@ -133,11 +141,11 @@ export function agentAuthor(c) {
  * writer is `not recorded`. No writer is filled in by default (AC1).
  */
 export function writtenBy(c) {
-  if (!c) return { writer: NR, occurred_at: NR, recorded_at: NR, author: null, agent: null, session: NR, sha: null };
+  if (!c) return { writer: NR, occurred_at: NR, recorded_at: NR, author: null, agent: null, session: NR, run: null, sha: null };
   const i = commitInfo(c);
   const id = i.agent || agentAuthor(c);
   if (id) {
-    return { writer: writerOfRole(id), occurred_at: NR, recorded_at: i.committerDate, author: i.name, agent: id, session: sessionOf(i.tr['Agent-Session']), sha: i.sha };
+    return { writer: writerOfRole(id), occurred_at: NR, recorded_at: i.committerDate, author: i.name, agent: id, session: sessionOf(i.tr['Agent-Session']), run: runOf(i.tr['Agent-Session']), sha: i.sha };
   }
   const owner = isOwnerName(i.name);
   return {
@@ -147,6 +155,7 @@ export function writtenBy(c) {
     author: i.name,
     agent: null,
     session: NR,
+    run: null,
     sha: i.sha,
   };
 }

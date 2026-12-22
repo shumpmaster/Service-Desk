@@ -223,7 +223,7 @@ export function summaryRoundEvents(p, sofar, helpers) {
       out.push(makeEvent(repo, {
         kind: 'review', sourceId: `${path}#summary-${i + 1}`, source: lineUrl(path, i + 1),
         title: 'The Critic reads a card cold', state: st, word: stateWord(st),
-        who: rosterRole(repo, 'critic'), writer: w.writer, recorded_at: w.recorded_at, session: w.session,
+        who: rosterRole(repo, 'critic'), writer: w.writer, recorded_at: w.recorded_at, session: w.session, run: w.run,
         piece: record ? record.piece : NR, rolls_into: record ? record.id : null,
         reconstructed: true, supported_by: [lineSource(path, i + 1)],
       }));
@@ -237,7 +237,7 @@ export function summaryRoundEvents(p, sofar, helpers) {
     out.push(makeEvent(repo, {
       kind: 'review', sourceId: `${t.path}#summary-${t.line}-${t.subject}-${t.kind}-${t.k.replace(/\s+/g, '-')}`,
       source: lineUrl(t.path, t.line), title: TITLES[t.kind][t.verdict], state: st, word: stateWord(st),
-      who: rosterRole(repo, t.kind === 'build' ? 'reviewer' : 'plan'), writer: w.writer, recorded_at: w.recorded_at, session: w.session,
+      who: rosterRole(repo, t.kind === 'build' ? 'reviewer' : 'plan'), writer: w.writer, recorded_at: w.recorded_at, session: w.session, run: w.run,
       piece: specPiece(p, t.subject) || NR, reconstructed: true, supported_by: [lineSource(t.path, t.line)],
     }));
   }

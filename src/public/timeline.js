@@ -202,7 +202,7 @@ export function withOldestMain(history, pr) {
 // whose list was kept as built (AC4) and is drawn unchanged until the new read is whole, then replaced whole (AC6).
 export const pageBuilds = { n: 0 };
 // The kept list's form: a kept list of another form is built again from the kept reads.
-export const BUILT_FORM = 1;
+export const BUILT_FORM = 2; // 2: a headless run's page among an event's links (AC13)
 const pageReadCache = new WeakMap();
 
 // S-025 AC5: in a browser the list is built off the main thread, in a worker (tl-build.js), so no build is one long task;

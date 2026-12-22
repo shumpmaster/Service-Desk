@@ -236,12 +236,16 @@ const pullOf = (e) => [e.source, ...list(e.links)].map((x) => /^https:\/\/github
  * The event's session tag and its bubble's session: Claude, with the session, where a record names the session behind
  * it (its commit's `Agent-Session:` trailer or the Chief of Staff's session lines); for a pipeline step run on GitHub,
  * Run, and its session "not recorded" until the batch 1 record for T3 exists, never one matched by time; otherwise PR
- * where a pull request stands behind it. No tag otherwise (the owner's own commit). { tag, session, href }.
+ * where a pull request stands behind it. A record a headless run wrote (its commit's trailer names `gha-<run>`) is such a
+ * step: Run, opening that run's page, which its event names among its links (eventbase.js withRun). No tag otherwise (the
+ * owner's own commit). { tag, session, href }.
  */
 export function sessionLinkOf(e) {
   if (isRun(e)) return { tag: 'Run', session: NR, href: str(e.source) && /^https:/.test(e.source) ? e.source : null };
   const id = e.session && e.session !== NR && str(e.session.id) ? e.session.id : null;
   if (id) return { tag: 'Claude', session: id, href: claudeUrl(id) };
+  const run = e.kind === 'pull request' || e.kind === 'branch' ? null : list(e.links).find((x) => /^https:\/\/github\.com\/[^/]+\/[^/]+\/actions\/runs\/\d+$/.test(String(x)));
+  if (run) return { tag: 'Run', session: NR, href: run };
   const pr = pullOf(e);
   if (pr || e.kind === 'pull request' || e.kind === 'merge') return { tag: 'PR', session: NR, href: pr ? pr[0] : null };
   return { tag: null, session: null, href: null };

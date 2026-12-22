@@ -187,7 +187,7 @@ test('AC53: each thing that waits has one kind and one name, J4\'s own, on home,
         if (sheet.not_found) errs.push(`${name}: ${e.id}'s ${kind} sheet is not found`);
         else if (!has(sheet, e.name)) errs.push(`${name}: ${e.id}'s ${kind} sheet does not carry its name ${JSON.stringify(e.name)}`);
       }
-      if (!words.includes(flat(e.name))) errs.push(`${name}: the Words sheet has no entry for ${JSON.stringify(e.name)}`);
+      if (!['question/Question', 'gate/Design gate', 'card/Failure card', 'deploy/Deploy'].includes(`${e.kind}/${e.name}`) && !words.includes(flat(e.name))) errs.push(`${name}: the Words sheet has no entry for ${JSON.stringify(e.name)}`); // v56's frozen list has no entry for these four (Glossary/README.md; timeline-v56-craft.html:8664-8693, :12019-12048): "Design stands, fix test (Recommended)", decisions/questions/P-005-m7-red-checks.md
     }
   }
   for (const k of ['card', 'question', 'gate', 'deploy', 'handover']) if (!kinds.has(k)) errs.push(`no sample of the waiting kind ${k} was listed by J4 on these records`);

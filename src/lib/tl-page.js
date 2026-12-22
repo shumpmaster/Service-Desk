@@ -45,7 +45,7 @@ import { summaryNode, summaryLine, aboutSheet, aheadNode, milestoneSheet, planOf
 import { eventSheet, handoverCard, waitSheet, readerNode, keyNode, sessionPlaces, sessionNameOf, sessionTagOf, itTookOf, kindWord, refOf, NR as SNR,
   sheetFrame, recordRows, recordsOf, recordPathOf, readerAddress, kindIcon, kindWhat, writerWords, ownerMark, ownerMarkNode, ownerWordsOf, ownerWordsNode, recordedBy, STATE_CLASS, fileWords, rolledWords, SHEET_WORDS } from './tl-sheets.js';
 export { writerWords };
-import { GATE_NAMES, GATE_KINDS } from './tl-waiting.js';
+import { GATE_NAMES, GATE_KINDS, projectConfigOf } from './tl-waiting.js';
 import { stateWord } from './states.js';
 import { HOLD_RE, parseCardPath, parseMergeCardPath, parseCard, parseQuestion } from './records.js';
 import { mapBase, mapState, mapModel, mapNode, cutCounts, summaryShown } from './tl-map.js';
@@ -1285,7 +1285,9 @@ function atWorkNode(m) {
     lines.push(n('p', { class: 'run' }, n('b', {}, r.workflow), ` · ${runWords[r.status] || r.status} since ${clockWords(r.since, m.now, m.tz)}`));
   }
   const newest = m.sessions[0];
-  const body = [n('i', { class: `d${w.idle ? ' idle' : w.reading ? ' reading' : w.unknown ? ' unknown' : ''}`, 'aria-hidden': 'true' }),
+  // AC5: with no session and every run held for an approval that is the owner's, nothing moves: amber and still
+  const held = !m.openSessions.length && m.atWork.runs.length > 0 && m.atWork.runs.every((r) => r.status === 'waiting') && projectConfigOf(m.project).deploysNeedOwner === true;
+  const body = [n('i', { class: `d${held ? ' held' : w.idle ? ' idle' : w.reading ? ' reading' : w.unknown ? ' unknown' : ''}`, 'aria-hidden': 'true' }),
     n('span', { class: 't' }, n('b', {}, w.title), n('small', {}, w.sub), lines)];
   return newest
     ? n('a', { class: 'tl-work', 'data-k': 'tl-at-work', href: pageHref(m.project, { sheet: { kind: 'sessions', id: newest.session } }) }, body)

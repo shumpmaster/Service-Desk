@@ -1856,3 +1856,18 @@ options_considered: a yes to fewer of the four; without the single code file the
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-22: "Yes proceed")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0135 — The rulings on the owner's phone try in one entry; L-0105 and L-0124 closed as complete
+date: 2026-12-22
+type: ruling
+supersedes: [L-0105, L-0124, L-0130, L-0131, L-0132, L-0133]
+spec: S-027
+scope: P-005
+expires: never
+asked: digest/p-005.md reached 1,624 of its 1,600 words when L-0134 was filed. Consolidate, changing no decision.
+decision: Still in force from the phone try: M7 is not accepted until the owner has tried the fix. S-027 covers the quick first open, by a ready-made file in each project, and the jumps. S-028, still a draft, covers the rest: Needs you opens from a thin glass bar at the right edge as a panel from the right (look A), and must read as glass on the owner's phone; the cards have smaller text, title and body clearly split, more room between cards and no line that only says "not recorded"; the Needs you tab stays for what was sent and answered. The job in each project comes to the owner as a change of its own before it runs. Complete: L-0105 (the two checks block again since #610) and L-0124 (both merges are on main). The owner's words stand in the entries superseded here and in docs/design/requests/2026-12-22-phone-try.md.
+licenses_next: as L-0134; S-028's freeze once the owner approves the glass
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the owner's rulings are those of L-0130 to L-0133)
+proposed_by: chief-of-staff
+reversibility: reversible

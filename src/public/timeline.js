@@ -12,7 +12,7 @@
 import { resolvePlace, isTimelineAddress } from './lib/tl-address.js';
 import { shellTree } from './lib/tl-shell.js';
 import { keepAt, keptAt, readKept } from './lib/tl-place.js';
-import { homeModel, homeNode, needsNode, bannerNodes, badgeOf, phaseOf } from './lib/tl-home.js';
+import { homeModel, homeNode, needsNode, bannerNodes, badgeOf, phaseOf, stripEvents } from './lib/tl-home.js';
 import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting } from './lib/tl-waiting.js';
 import { pageModel, pageNode, pageLabelPhase, PAGE_SIZE } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
@@ -440,7 +440,7 @@ export function deskWorld(built, desk, nowMs) {
     projects.push({ project: repo, url: `https://github.com/${repo}`,
       read: { ok: isoOf(st.lastSuccessAt), failed: failing ? isoOf(st.failure.since) : null, failing, tried: st.lastSuccessAt != null || Boolean(st.failure) },
       cantShow: cantShow && (st.lastSuccessAt != null || failing),
-      events: [], newest: Number.isFinite(Date.parse(snap.headAt)) ? Date.parse(snap.headAt) : null,
+      events: [], strip: null, newest: Number.isFinite(Date.parse(snap.headAt)) ? Date.parse(snap.headAt) : null,
       phase: b.model && b.project.model === 'v3' && !cantShow ? phaseOf(paths, statusOf, decisionOf) : null });
     if (failing && st.lastSuccessAt == null && keptAt != null) projects[projects.length - 1].keptAt = isoOf(keptAt);
     // S-025 AC6: every part of the page's read is unread until the read is whole and its list built (a kept list drawn
@@ -458,6 +458,8 @@ export function deskWorld(built, desk, nowMs) {
       if (v) Object.assign(pages[repo], { events: v.events, levels: v.levels, sessions: v.sessions, files: pageFiles(desk, repo, pr, v.plans) });
       // AC16: the pull requests can't be read: the list is drawn all the same, and the page says so in one line
       if (v && snap.pulls && snap.pulls.failure) pages[repo].pullsFailed = isoOf(snap.pulls.failedAt) || true;
+      // AC9: home's strip takes the dots of the list the device holds, as of its read
+      if (v) projects[projects.length - 1].strip = { events: stripEvents(v.events), at: pages[repo].listAt };
       const whole = Boolean(pr && pr.done && v && !r.building && !pullsUnread(snap));
       Object.assign(unread, { plan: !whole, records: !whole, branches: !whole });
       // L-0097: once the page's list is read whole, home's PhaseSeries takes the phase the page's own label names, so the
@@ -492,7 +494,7 @@ export function deskWorld(built, desk, nowMs) {
     const pfFailing = Boolean(pf.failure && pf.failure.reason !== 'pending');
     projects.push({ project: pf.repo, url: `https://github.com/${pf.repo}`,
       read: { ok: isoOf(pf.lastSuccessAt), failed: pfFailing ? isoOf(pf.failure.since) : null, failing: pfFailing },
-      events: [], newest: Number.isFinite(Date.parse(pf.headAt)) ? Date.parse(pf.headAt) : null, phase: null });
+      events: [], strip: null, newest: Number.isFinite(Date.parse(pf.headAt)) ? Date.parse(pf.headAt) : null, phase: null });
     // the portfolio's page keeps no list of events: the bell says so plainly, by this flag (lists: false), never by a
     // missing list time
     pages[pf.repo] = { events: null, levels: [], files: {}, sessions: [], runsActive: null, lists: false };

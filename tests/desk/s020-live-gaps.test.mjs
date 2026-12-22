@@ -4,6 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { lineMerges, pullOfMessage } from '../../src/lib/pullcommits.js';
+import { homeModel, homeNode } from '../../src/lib/tl-home.js';
+import { toHtml } from '../../src/lib/tl-shell.js';
 import { liveDesk, commit, pullNode, eventOf, shaOf, projectOf } from './live-desk-fixture.mjs';
 
 const NR = 'not recorded';
@@ -151,4 +153,35 @@ test('S-020 AC16, S-020:553: a failed read of the pull requests says so on the p
   assert.doesNotMatch(d.drawn(SD), /Can’t read/);
   assert.equal(eventOf(d.events(SD), 'pull request', 1).title, 'One');
   d.stop();
+});
+
+test('S-020 AC9: home\'s strip draws the merges of every project whose list the device holds, ends where that read ends, and draws no empty strip for a project not opened here', async () => {
+  const { commits } = line();
+  const repos = { [SD]: { commits, pulls: () => [] }, [OM]: { commits } };
+  const row = (d, name) => { const h = toHtml(d.home()); const i = h.indexOf(`data-k="tl-project-${projectOf(name).repo}"`); assert.ok(i > 0, `${name}'s row`); return h.slice(i, h.indexOf('</a>', i)); };
+  const lineEnd = (h) => Number(/class="ln" x1="4" x2="([\d.]+)"/.exec(h)[1]);
+  const d = liveDesk(repos);
+  await d.open(null);
+  for (const p of [SD, OM]) assert.doesNotMatch(row(d, p), /tl-strip/, 'no list held, nothing waiting: no strip that would read as two quiet weeks');
+  await d.open(SD);
+  assert.equal(row(d, SD).split('class="ev merge"').length, 4, 'its three merges');
+  assert.equal(lineEnd(row(d, SD)), 252, 'read to now');
+  assert.doesNotMatch(row(d, OM), /tl-strip/);
+  assert.match(row(d, SD), /last moved/, 'the age stays the desk\'s own');
+  d.stop();
+  // a later opening, three days on: the kept list's dots, the line short of now
+  const later = liveDesk(repos, { start: '2026-12-13T18:00:00Z', local: d.local, pageStore: d.pageStore });
+  await later.open(null);
+  assert.equal(row(later, SD).split('class="ev merge"').length, 4);
+  assert.ok(lineEnd(row(later, SD)) < 200, 'the days since the kept read are not drawn as quiet');
+  later.stop();
+});
+
+test('S-020 AC9: a wait on a project not opened here keeps its stretch on the strip, with no line behind it', () => {
+  const p = { project: projectOf(SD).repo, read: { ok: '2026-12-10T18:00:00Z', failed: null }, events: [], strip: null, phase: null };
+  const wait = { id: 'x', project: p.project, kind: 'gate', name: 'Launch gate', title: 'T', due_at: '2026-12-09T18:00:00Z', rank: 1 };
+  const h = toHtml(homeNode(homeModel({ now: '2026-12-10T18:00:00Z', projects: [p], waiting: [wait] })));
+  assert.match(h, /class="tl-strip"/);
+  assert.match(h, /class="w"/);
+  assert.doesNotMatch(h, /class="ln"/);
 });

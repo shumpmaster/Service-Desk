@@ -1,13 +1,13 @@
 {
   "entries": [
     {
-      "action": "dispatch",
+      "action": "run-checks",
       "gate": null,
       "item": "P-005",
-      "role": "definer-freeze",
-      "route": "ready-dispatch",
+      "role": "checks",
+      "route": "ready-checks",
       "spec": "S-020",
-      "stage": 3
+      "stage": 5
     }
   ]
 }

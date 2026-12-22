@@ -7,7 +7,7 @@
 //
 // S-020's piece D adds home (AC9's home, AC14, AC15, AC16, AC18's rows and count, AC54; J7's banners on every page):
 // src/lib/tl-home.js draws it from what was read, each project's read (`read_at`), J4's list as home needs it
-// (src/lib/tl-waiting.js) and the outside check's record (`feed`); `waiting` is the rows home draws.
+// (src/lib/tl-waiting.js) and the outside check's record (`feed`); `waiting` is the rows home draws, read off its drawing.
 //
 // S-020's piece E adds a project's page (AC11, AC12, AC49, J15; S-022 AC1 to AC3's numbers in the drawn rows):
 // src/lib/tl-page.js draws it from the project's J1 events, its plan's levels and its session lines; `rows`, `codes`,
@@ -23,7 +23,7 @@
 // "unwritable" a store that refuses writes), the bell on home and a project's page, its sheet at `#/t/bell` with its entries'
 // places, NewMark's count and dots, ProjectLine's count and the welcome; the tap "mark as seen" writes the case's `now`.
 //
-// Needs you (AC18, AC54) is src/lib/tl-home.js needsNode, home's own rows and count; `waiting` is what it draws.
+// Needs you (AC18, AC54) is src/lib/tl-home.js needsNode, home's own rows and count; `waiting` is read off its own drawing.
 //
 // Not built yet, so given in the contract's form with nothing drawn: More. Those
 // fields are named in the result's
@@ -33,7 +33,8 @@
 import { readTimeline } from '../../../src/lib/eventreader.js';
 import { resolvePlace, isTimelineAddress, isBareOpen, TL_HOME, repoName, addressOf, place } from '../../../src/lib/tl-address.js';
 import { shellTree, toHtml, textOf, controlsOf } from '../../../src/lib/tl-shell.js';
-import { homeModel, homeNode, needsNode, bannerNodes, badgeOf, drawnWaiting, phaseOfFiles } from '../../../src/lib/tl-home.js';
+import { homeModel, homeNode, needsNode, bannerNodes, badgeOf, phaseOfFiles } from '../../../src/lib/tl-home.js';
+import { drawnWaiting } from './drawn.mjs';
 import { waitingRead } from '../../../src/lib/tl-waiting.js';
 import { pageModel, pageNode, drawnRows, pageWaiting, overlayOf, pagePlaces, pageLabelPhase } from '../../../src/lib/tl-page.js';
 import { wordsNode, runRow, pageExtras } from '../../../src/lib/tl-sheets.js';
@@ -157,7 +158,7 @@ function timelinePlace(address, world, home, c, read, view, bell) {
   const ov = page ? overlayOf(page) : null;
   return { surface: 'timeline', address: r.address, screen: r.place.screen, project: r.place.project, sheet: r.place.sheet,
     reader: r.place.reader, not_found: r.notFound, centre: r.place.event, tree,
-    waiting: r.place.screen === 'home' || r.place.screen === 'needs' ? drawnWaiting(home) : page ? pageWaiting(page) : [],
+    waiting: r.place.screen === 'home' || r.place.screen === 'needs' ? drawnWaiting(tree, home) : page ? pageWaiting(page) : [],
     rows: page ? drawnRows(page) : [], at_work: page ? page.atWork : null, codes: page ? codesOf(tree) : [],
     records: ov && ov.records ? ov.records.map((x) => ({ title: x.title, file: x.file, opens: x.opens })) : null,
     session_tag: ov && ov.kind === 'event' ? ov.tag : null, session: ov && ov.kind === 'event' ? ov.session : null,

@@ -483,8 +483,8 @@ test('AC91 (g), rewritten in QW1: "new" on a card in "Waiting on you" raised aft
       [CARD.pr(MIX_PROJECT)]: ['Pull request', false],
       [CARD.gate(MIX_PROJECT)]: ['Gate · Build new', true],
       [CARD.card(MIX_PROJECT)]: ['Decision new', true],
-      [CARD.hold(MIX_PROJECT)]: ['Hold', false],
-      [CARD.merge(MIX_PROJECT)]: ['Merge card', false],
+      [CARD.hold(MIX_PROJECT)]: ['Hold card', false],
+      [CARD.merge(MIX_PROJECT)]: ['Merge conflict', false],
     }, 'raised after "last looked": "new", part of the kind line\'s text; before it, or with no raised time, none');
     const q = cardOf(app, CARD.question(MIX_PROJECT));
     assert.ok(findAll(keyed(app, 'qsec'), (e) => e === q).length, 'the question in the section');

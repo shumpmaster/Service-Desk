@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-21: 102 active rulings and 0 kills, from 115 ledger entries.
+As of 2026-12-21: 108 active rulings and 0 kills, from 121 ledger entries.
 
 ## Active rulings
 
@@ -75,6 +75,11 @@ As of 2026-12-21: 102 active rulings and 0 kills, from 115 ledger entries.
 | L-0114 | Land the main-line fix at round 15 (819b9cf0) once its reviews pass. A kept device's possible wrong freeze date after a frozen spec changes, where … | 2026-12-21 | never |
 | L-0115 | L-0114's answer stands, and its known limit covers a fresh device as well as a kept one. The main-line fix joins item/P-005 at 819b9cf0. Re-reading … | 2026-12-21 | never |
 | L-0117 | The next session starts on the model the owner chooses and every helper runs on it: no agent file in .claude/agents names a model, none … | 2026-12-21 | never |
+| L-0118 | S-020's areas are widened to src/lib/store.js and its src/public/lib copy, as L-0103 did for the nine. Nothing is rewritten. | 2026-12-21 | never |
+| L-0119 | governance/checks/v3_checks.py takes PR #72's change to tools/v3_checks.py unchanged, applied as a patch because the desk's copy already differed from the model's (the Check author's lane), … | 2026-12-21 | never |
+| L-0120 | The Builder builds Needs you now: Waiting on you, from the waiting list home's priority list draws, and AC54's empty case. Its answered list and … | 2026-12-21 | never |
+| L-0121 | (1) A ledger entry lists by name every later-work test that may be red at M7; any red test not on it blocks the merge. … | 2026-12-21 | never |
+| L-0122 | The portfolio's events are a recorded gap in M7. Until they are read, its page says plainly that the desk keeps no list of its … | 2026-12-21 | never |
 
 ### project
 | ID | Decision | Since | Expires |
@@ -124,6 +129,7 @@ As of 2026-12-21: 102 active rulings and 0 kills, from 115 ledger entries.
 | L-0073 | Re-scope: the weekly count that measures V8 (AC41's count, and what reads its totals) leaves S-019 for a spec of its own, designed around one … | 2026-12-05 | never |
 | L-0077 | Adopted from the model at its main (0dcfbad). The model's change to tools/v3_checks.py in #70 is applied onto governance/checks/v3_checks.py with no conflict; the desk's own … | 2026-12-05 | never |
 | L-0079 | S-019 is frozen at draft 9 (frozen_at: 2026-12-05; the Definer's 5631ec2f, on draft 9's 502a278d with the plan review merged in before it), changing no … | 2026-12-05 | never |
+| L-0084 | Adopted from the model at its main (811d01f). governance/checks/orchestrator.py and governance/checks/session_runner.py are now byte-identical to the model's tools/ copies: the desk's orchestrator.py matched the model's … | 2026-12-07 | never |
 
 ## Kills
 None.

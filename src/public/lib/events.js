@@ -11,6 +11,7 @@
 //    status's creator) is never `who`. `who` is the agent a commit's `Agent-Session:` trailer names
 //    (marked reconstructed, with that commit as support), a merge's `Merged-By:` line, or a deploy's
 //    approver; else `not recorded`.
+//  - A check or a deploy has no `session` until the batch 1 record for T3 exists: the one behind its commit is the commit's.
 //  - A commit's time has the commit's writer, so its `writer` is the agent where it has a trailer, else
 //    `not recorded`; the platform's own records have `GitHub`.
 //  - A time ending `Z` or `+00:00` has a known offset; only `-00:00` has an unknown one.
@@ -62,18 +63,29 @@ function sentences(text) {
   return String(text).replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+(?=[A-Z"“(])/).map((x) => x.trim()).filter(Boolean);
 }
 
-const FAILED_OR_SKIPPED = /\b(fail\w*|skipp\w*)\b/i;
+// The words of T11's rule (AGENTS.md §4: the paragraph "starts with anything that failed or was skipped, then says what
+// changes for the owner"). A sentence tells of a failure or a skip where it says so, or where its main clause says
+// something was not done ("did not happen", "never ran", "refused") and not that it is put right ("… and now runs").
+// Not a failure: one an ask or an answer describes after its colon ("One card: when the reads fail …"), and one that is
+// only a condition ("warns you when a check fails").
+const FAILED_OR_SKIPPED = /\b(?:fail\w*|skipp\w*)\b/i;
+const NOT_DONE = /\b(?:(?:was|were|did|has|have|had) (?:not|never)|(?:was|were|did|has|have|had)n[’']t|never (?:ran|began|came|went|\w*[^\We]ed)|stopped|refused|not ready|is the same fault)\b(?!.*\band now [a-z]+s\b)/i;
+const mainClause = (s) => s.split(/[,;:(]|\b(?:because|since|while|when|whether|that|which|who|if)\b/i)[0];
+const ownWords = (s) => s.replace(/^([^:]*\b(?:cards?|answers?|questions?|your word)\b[^:]*):.*$/i, '$1').replace(/\b(?:when|whenever|if)\b[^,;:]*\bfails?\b/gi, '');
+// What the merge does ("Merging this brings …", "This pull request records …") is not the failure, whatever it goes on to
+// mention, unless its own verb is one ("Merging this failed …", "This change breaks …").
+const WHAT_IT_BRINGS = /^(?:Merging (?:this|it)|The merge|This(?: pull request| PR| change)?) (?:only |also |now |just )?(?!(?:is|was|has|does|fails|skips|stops|leaves|breaks)\b)[a-z]+s\b(?! (?:fail|skipp|stopped|refused|is|was|has|did)\w*)/i;
 
-/** T11's outcome sentence of a pull request body: the first sentence after anything that failed or was skipped. */
+/**
+ * T11's outcome sentence of a pull request body: the first sentence after anything that failed or was skipped. What
+ * failed opens the paragraph, so the first sentence past that opening is the outcome, even where it mentions a failure
+ * in passing (#494), and a paragraph that opens with no failure gives its first sentence.
+ */
 function prOutcome(body) {
-  const m = /^## What this means for you[ \t]*\n+([\s\S]*?)(?:\n[ \t]*\n|$)/m.exec(body);
+  const m = /^## What this means for you[ \t]*\n+([\s\S]*?)(?:\n[ \t]*\n|$(?![\s\S]))/m.exec(body);
   if (!m) return NR;
-  const ss = sentences(m[1]);
-  if (!ss.length) return NR;
-  const i = ss.findIndex((s) => FAILED_OR_SKIPPED.test(s));
-  if (i < 0) return ss[0];
-  const next = ss.slice(i + 1).find((s) => !FAILED_OR_SKIPPED.test(s));
-  return next || NR;
+  const failure = (s) => !WHAT_IT_BRINGS.test(s) && (FAILED_OR_SKIPPED.test(ownWords(s)) || NOT_DONE.test(mainClause(s)));
+  return sentences(m[1]).find((s) => !failure(s)) || NR;
 }
 
 /** The time an event shows has a known offset unless written `-00:00` (J1). */
@@ -330,6 +342,9 @@ function readProject(p, options) {
     }));
   }
 
+  // A pipeline step's `session` (a run, a deployment, a commit status) is never given here: the session behind the commit it
+  // ran on did not start it, and the session that did is the batch 1 record for T3, which does not exist yet (AC13, AC55).
+
   // ---- workflow runs: a deploy where the workflow is a deploy workflow, else a check
   const runs = list(p.runs).filter((r) => r && r.id !== undefined);
   const approvalsOf = (runId) => list(map(p.approvals)[String(runId)]);
@@ -374,7 +389,6 @@ function readProject(p, options) {
         state: st.state, word: !deploy && st.state === 'running' ? 'Checks running' : st.word,
         who: approver || via.who, writer: 'GitHub',
         reconstructed: approver ? false : via.reconstructed, supported_by: approver ? [] : via.supported_by,
-        session: approver ? NR : via.session,
         occurred_at: first(r.run_started_at, r.created_at), recorded_at: first(r.updated_at, r.created_at),
         follows: idx > 0 ? [`${slug}/${deploy ? 'deploy' : 'check'}/${runEventId(rs[idx - 1])}`] : [],
         links: r.head_sha ? [commitUrl(r.head_sha)] : [],
@@ -398,7 +412,6 @@ function readProject(p, options) {
       state: st.state, word: st.word,
       who: approver || via.who, writer: 'GitHub',
       reconstructed: approver ? false : via.reconstructed, supported_by: approver ? [] : via.supported_by,
-      session: approver ? NR : via.session,
       occurred_at: d.created_at, recorded_at: first(latest && latest.created_at, d.updated_at, d.created_at),
       links: [...(runId ? [`${base}/actions/runs/${runId}`] : []), ...(d.sha ? [commitUrl(d.sha)] : [])],
     }));
@@ -418,7 +431,7 @@ function readProject(p, options) {
         kind: 'check', sourceId: `status-${s.id}`, source,
         title: [s.context, s.description].filter(Boolean).join(': '),
         state: st.state, word: st.state === 'running' ? 'Checks running' : st.word,
-        who: via.who, writer: 'GitHub', reconstructed: via.reconstructed, supported_by: via.supported_by, session: via.session,
+        who: via.who, writer: 'GitHub', reconstructed: via.reconstructed, supported_by: via.supported_by,
         occurred_at: s.created_at, recorded_at: first(s.updated_at, s.created_at),
         links: s.target_url ? [s.target_url] : [],
       }));
@@ -440,7 +453,7 @@ function readProject(p, options) {
       kind: 'check', sourceId: m[1], source: `${base}/actions/runs/${m[1]}`,
       title: NR, state: 'unknown', word: stateWord('unknown'),
       who: via.who, writer: via.who === NR ? NR : 'GitHub', reconstructed: true,
-      supported_by: [...named.map((x) => x.source), ...via.supported_by], session: via.session,
+      supported_by: [...named.map((x) => x.source), ...via.supported_by],
       recorded_at: at, kept: 'no longer kept',
       links: named.map((x) => x.source),
     }));

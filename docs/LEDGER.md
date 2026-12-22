@@ -816,6 +816,174 @@ decided_by: owner ("Take 3.9 now (Recommended)", 2026-12-01, asked in session se
 proposed_by: chief-of-staff
 reversibility: irreversible
 
+## L-0070 — The owner rules on direction and critical decisions only; the timeline's pace levers 2 to 6 are adopted
+date: 2026-12-04
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: unasked, after the Chief of Staff's list of six ways to move the timeline faster (session session_01QBwHGL5kDnagwPsJbcZjoK). Numbered past item/P-005's L-0069 (L-0069 there; main's last was L-0062).
+decision: The owner approves direction and critical decisions, not every action: scope and direction, a frozen spec's meaning and its freeze, milestone acceptance and the phase gates, spend, credentials and new services, anything irreversible, stop cards, and the owner verdicts CI requires. Adopted: four of the Builder's five contradictions take the proposed defaults in the superseding spec, the phone alerts put to the owner; the session-lines fix by the model's route; small faults at round two or later confirmed by runs, not another round; standing leave to push reviewed work to item/P-005 and open records pull requests; pieces no contradiction touches may be built before the Build gate, counting against its ceiling. Not adopted: a smaller first build ("I want to build the full thing").
+licenses_next: The Chief of Staff acts without asking on everything outside the listed decisions, and reports it in the closing message and handoff.
+options_considered: A smaller first version of the timeline (lever 1), declined.
+decided_by: owner ("I want all of them but 1. I want to build the full thing, but I am fine with everything else you said." and "I want to approve on direction and critical decisions but not on every single action.", 2026-12-04, in session session_01QBwHGL5kDnagwPsJbcZjoK; recorded in decisions/questions/P-005-pace.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0071 — S-019 after its third failed plan review: fixed and confirmed once; its ten open questions answered; frozen when the confirmation passes
+date: 2026-12-05
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: The superseding spec S-019 failed plan review round 3, the last before the plan stop rule, on three small blocking faults (reviews/S-019/_plan-review-round3-critic.md). How to go on, its open questions 28 to 37, and its freeze? Filed first as questions/P-005-s019-stop-and-open.md (#507).
+decision: The plan stop rule's fourth option: the Definer fixes the three faults and writes the owner's answers into draft 4, and one focused confirmation review checks only those changes; a FAIL in it goes back to the owner. Open questions 28 to 37 as recommended (28 ii, 29 i, 30 i, 31 i, 32 i, 33 i, 34 i, 36 ii, 37 i), except 35, where the owner chose (ii): opening the desk lands on the timeline's home. 33 (i) approves a new read-only key, held by the alert job as a Service-Desk secret, separate from the desk's read key. S-019 is frozen once the confirmation review passes, with no further question.
+licenses_next: S-019 draft 4 and its one confirmation review; on a PASS, S-019's freeze and the Check author's tests for what S-019 changes; E1 re-pointed to S-019 before the freeze.
+options_considered: Re-specify; re-scope (the phone alerts later); drop the timeline; for each open question, the choices on the card.
+decided_by: owner ("Fix, one focused review (Recommended)" and the answers in decisions/questions/P-005-s019-stop-and-open.md, 2026-12-05, asked in session session_01QBwHGMvQCRMb5u8iJENsG6)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0072 — S-019's weekly alert count: the sealed record kept 35 days, the count run when the week's device log lands; one more focused review, then the freeze
+date: 2026-12-05
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: S-019's one confirmation review (L-0071) failed draft 4 on one blocking finding: AC41's weekly count ran as soon as the week ended, before that week's device log could land, and the sealed record is kept 7 days (reviews/S-019/_plan-review-confirm-critic.md). How to go on, and does the freeze still follow a pass? Filed first as questions/P-005-s019-confirm-stop.md (#507).
+decision: The alert job keeps its sealed record 35 days instead of 7, and AC41's count runs when the week's device log lands; the Definer writes this as draft 5 and one more focused review checks only it. S-019 is frozen once that review passes, with no further question; a FAIL goes back to the owner. The confirmation review's note that its earlier round-3 check missed this clash (D-050) is recorded as a process fault in the Critic's checks.
+licenses_next: S-019 draft 5 and its one focused review; on a PASS, S-019's freeze and the Check author's tests for what S-019 changes.
+options_considered: Re-scope (the weekly count to a later spec); re-specify; drop the timeline.
+decided_by: owner ("Keep 35 days, count on log (Recommended)" and "Freeze once it passes (Recommended)", 2026-12-05, asked in session session_01QBwHGMvQCRMb5u8iJENsG6; recorded in decisions/questions/P-005-s019-confirm-stop.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0073 — S-019's weekly alert count moves to a spec of its own; S-019 frozen once it is taken out
+date: 2026-12-05
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: S-019's focused review of draft 5 (L-0072) failed it again on the weekly alert count: a late log could recount a week whose first records had expired, the count kept no lasting memory of weeks counted, and reading about 2,000 run records within the job's 10 minutes was in doubt (reviews/S-019/_plan-review-draft5-critic.md). How to go on, and how does the freeze follow? Filed first as questions/P-005-s019-count-stop.md (#507).
+decision: Re-scope: the weekly count that measures V8 (AC41's count, and what reads its totals) leaves S-019 for a spec of its own, designed around one running sealed record; the rulings on open question 29 and L-0072 carry to it, and V8 is unmeasured until it is built. The Definer writes S-019 draft 6, taking only the count out; the Chief of Staff confirms by the diff and the checks that it adds no criterion; S-019 is then frozen with no further question.
+licenses_next: S-019 draft 6 and its freeze; the Check author's tests for what S-019 changes; the weekly count's own spec, drafted by the Definer.
+options_considered: Try once more in S-019 with one running record and one age limit; re-specify; drop the timeline.
+decided_by: owner ("Count to its own spec (Recommended)" and "Freeze once it's out (Recommended)", 2026-12-05, asked in session session_01QBwHGMvQCRMb5u8iJENsG6; recorded in decisions/questions/P-005-s019-count-stop.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0074 — S-019 freezes after one focused review of draft 6, since the freeze gate needs a reviewer's pass
+date: 2026-12-05
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: L-0073 froze S-019 once the weekly count was out, confirmed by the Chief of Staff's diff with no further review; the freeze gate (D-043, `v3_checks freeze`) refuses a freeze without reviews/S-019/plan.md holding a PASS, and every S-019 review failed (docs/reports/P-005-S-019-definer-freeze.md). How should it freeze? Filed as questions/P-005-s019-freeze-gate.md (#507), after it was put (a process fault, recorded there).
+decision: A fresh Critic reviews draft 6 (a7de3350); on a PASS its return is recorded as reviews/S-019/plan.md and S-019 is frozen at draft 6 with no question to the owner; a FAIL goes back to the owner. This replaces L-0073's "with no further review round"; the rest of L-0073 stands.
+licenses_next: the focused review of S-019 draft 6, then its freeze on a PASS
+options_considered: Hold the freeze for the owner.
+decided_by: owner ("One focused review, then freeze (Recommended)", 2026-12-05, asked in session session_01QBwHGMvQCRMb5u8iJENsG6; recorded in decisions/questions/P-005-s019-freeze-gate.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0075 — S-019's leftover count tests move to the count's own spec; one focused review, then the freeze
+date: 2026-12-05
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: S-019's focused review of draft 6 (L-0074) failed it: three locked tests listed as standing still run or need the weekly count, and J9's text still joins it (reviews/S-019/_plan-review-draft6-critic.md). How to go on? Filed first as questions/P-005-s019-draft6-stop.md (#507).
+decision: The Definer writes draft 7, moving those tests' count parts and J9's count line to the weekly count's own spec and fixing the review's two notes, adding nothing; one focused review by a fresh Critic; on a PASS, recorded as reviews/S-019/plan.md, S-019 freezes at draft 7 with no question to the owner; a FAIL goes back to the owner.
+licenses_next: S-019 draft 7, its focused review, and its freeze on a PASS
+options_considered: Hold until the next session.
+decided_by: owner ("Move leftovers, review, freeze (Recommended)", 2026-12-05, asked in session session_01QBwHGMvQCRMb5u8iJENsG6; recorded in decisions/questions/P-005-s019-draft6-stop.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0076 — S-019's count leftovers swept by search in one pass, next session; one focused review, then the freeze
+date: 2026-12-05
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: S-019's focused review of draft 7 (L-0075) failed it on a kept test that imports the moved `unseen` (reviews/S-019/_plan-review-draft7-critic.md), the third review in a row to find a leftover of the count's removal. How to go on? Filed first as questions/P-005-s019-draft7-stop.md (#507).
+decision: Next session, the Definer finds every trace of the weekly count in specs/S-019.md and tests/acceptance/S-018/ by search, lists what the search found, and moves or notes each in draft 8, adding nothing; one focused review; on a PASS, recorded as reviews/S-019/plan.md, S-019 freezes at draft 8 with no question to the owner; a FAIL goes back to the owner.
+licenses_next: S-019 draft 8, its focused review, and its freeze on a PASS
+options_considered: Hold for now.
+decided_by: owner ("Full sweep next session (Recommended)", 2026-12-05, asked in session session_01QBwHGMvQCRMb5u8iJENsG6; recorded in decisions/questions/P-005-s019-draft7-stop.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+
+## L-0077 — The desk takes the operating model's version 3.10.0: a helper's lost end time put right by a correction line, and part 30's two lines corrected
+date: 2026-12-05
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: unasked; the owner's start prompt for session session_01QBwHGLxL1Y4CMTUWrrEXuK. The desk ran 3.9.0, and its session-lines check failed on every pull request on two helper lines of session_01QBwHGMumkGccqsZYqqubbL whose end times were lost to a restart. The model's 3.10.0 (S-043, Personal-Org-Operating-Model #70, merged 2026-12-05 with the owner's PASS) adds a `correction` line that puts a lost end right without editing the old line; each project takes it by its own ledger entry.
+decision: Adopted from the model at its main (0dcfbad). The model's change to tools/v3_checks.py in #70 is applied onto governance/checks/v3_checks.py with no conflict; the desk's own additions there are unchanged (the same 24 differing lines before and after). OPERATING_MODEL_VERSION reads 3.10.0. Two correction lines are added at the end of sessions/chief-of-staff/session_01QBwHGMumkGccqsZYqqubbL.jsonl, `by` session_01QBwHGLxL1Y4CMTUWrrEXuK: line 2 (tools-builder) ended 2026-11-30T23:50:07Z, the time of its last commits 761809f and 76e3bf5 in Personal-Org-Operating-Model, checked; line 8 (critic-triage) ended 2026-12-01T00:32:00Z, its start plus the about 4 minutes in triage/P-005-S-016-round3.md:3, checked. `v3_checks sessions --base origin/main` then passes on all 74 files. The desk's timeline reading the corrected time is P-005's (model S-043, out of scope); the desk skips a line form it does not know, with a note.
+licenses_next: Session-lines checks pass again, so records pull requests the asks-merge delegation can merge no longer wait for the owner on this finding; a later lost end time is put right the same way.
+options_considered: none
+decided_by: owner ("Once #70 is merged, take 3.10.0 into the desk and add part 30's two correction lines.", 2026-12-05, the start prompt of session session_01QBwHGLxL1Y4CMTUWrrEXuK)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0078 — S-019's draft 8 review failed on one rubric line outside the sweep: named as moving, the search widened to every locked file, one focused confirmation, then the freeze
+date: 2026-12-05
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: S-019's focused review of draft 8 (L-0076) found the sweep complete inside its scope but failed it on one locked check outside it: checks/S-018/review-rubric-d3.md:29 (D3-R12) still requires the operating notes to say how to run AC41's count, and the spec never names that file (reviews/S-019/_plan-review-draft8-critic.md). How to go on? Filed first as questions/P-005-s019-draft8-stop.md.
+decision: The Definer writes draft 9, naming D3-R12's AC41 part as moving with the weekly count and moving d3-README.md:27 with :41 and :80, after a search for every name of the count over tests/acceptance/S-018/ and checks/S-018/, adding nothing; a fresh Critic checks only that change and the wider search; on a PASS, recorded as reviews/S-019/plan.md, S-019 freezes at draft 9 with no question to the owner; a FAIL goes back to the owner.
+licenses_next: S-019 draft 9, its focused confirmation, and its freeze on a PASS; then the Check author's tests for what S-019 changes and the Build gate's case
+options_considered: Hold for now.
+decided_by: owner ("Name it, confirm, freeze (Recommended)", 2026-12-05, asked in session session_01QBwHGLxL1Y4CMTUWrrEXuK; recorded in decisions/questions/P-005-s019-draft8-stop.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0080 — Consolidation: S-019's completed review-route rulings
+date: 2026-12-05
+type: ruling
+supersedes: [L-0071, L-0074, L-0075, L-0076, L-0078]
+scope: P-005
+expires: never
+asked: The project pack stands at 1,589 of its 1,600 words, so the next ruling would overflow it. L-0071, L-0074, L-0075, L-0076 and L-0078 each set S-019's next draft and review on the way to its freeze, and S-019 was frozen at draft 9 (item/P-005, L-0079; reviews/S-019/plan.md).
+decision: Superseded as complete. The owner's answers in them stand where they were written: in S-019 as frozen and in their decision records (decisions/questions/P-005-s019-*.md). No rule changes; L-0072 and L-0073 stay active.
+licenses_next: Nothing.
+decided_by: delegate:orchestrator (housekeeping that keeps meaning, as the operating model's L-0074 did)
+proposed_by: orchestrator (session_01QBwHGHsN2Jf15LUEhKnRUj)
+reversibility: reversible
+
+## L-0081 — The timeline's pipeline record names S-019; its build goes without hidden tests
+date: 2026-12-05
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: status/P-005.toml still named S-015, though S-016 to S-019 superseded it by the owner's rulings, outside the pipeline's re-specify route; the gate Critic's pack reads the spec the record names. The desk has no hidden tests, which Build-1 and Build-3 expect. Filed first as questions/P-005-build-gate-prep.md (#513).
+decision: status/P-005.toml names S-019, its superseded list gaining S-015 to S-018 (S-018 stays M6's record), nothing else changed; Build-1 and Build-3 go to the Build gate as skipped with their reasons, as for the card fix.
+licenses_next: The Build gate's case for P-005 (docs/gates/P-005/build-gate-1-case.md)
+options_considered: Leave the record as it is; make a hidden set of tests first.
+decided_by: owner ("Approve the change (Recommended)" and "Go without, as for the card fix (Recommended)", 2026-12-05, asked in session session_01QBwHGHsN2Jf15LUEhKnRUj; recorded in decisions/questions/P-005-build-gate-prep.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0084 — The desk takes the operating model's version 3.10.1: a cut-short dispatch resumes on its own route, Triage is named its feedback, and the pipeline waits 420 seconds for checks
+date: 2026-12-07
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: unasked; the owner's start prompt for session session_01QBwHGMqJcjZ5yHMTcjdg5Y. The desk ran 3.10.0. The model's 3.10.1 (S-044, Personal-Org-Operating-Model #71, merged 2026-12-07 with the owner's PASS) fixes four pipeline faults the timeline's work met: a retry ran on the generic brief, Triage's brief did not name the review records it traces, the decide job's 240-second wait for checks ran out, and a redraft could brief an older spec; each project takes it by its own ledger entry.
+decision: Adopted from the model at its main (811d01f). governance/checks/orchestrator.py and governance/checks/session_runner.py are now byte-identical to the model's tools/ copies: the desk's orchestrator.py matched the model's before #71 exactly, and its session_runner.py differed only by S-044 AC4's walk, which the desk already carried, so the change here is AC1's `interrupted_route`, AC2's `is_fb` and AC4's docstring. governance/PACKS.toml's critic-triage role gains the model's include_feedback line; .github/workflows/orchestrator.yml waits 420 seconds. OPERATING_MODEL_VERSION reads 3.10.1. The pipeline stays paused (decisions/questions/P-005-pipeline-pause.md); its next run uses this version.
+licenses_next: Turning the pipeline back on, with the owner's yes, once M7's pieces are done.
+options_considered: none
+decided_by: owner ("Take model 3.10.1 into the desk.", 2026-12-07, the start prompt of session session_01QBwHGMqJcjZ5yHMTcjdg5Y)
+proposed_by: chief-of-staff
+reversibility: reversible
+
 ## L-0054 — S-010 superseded
 date: 2026-11-14
 type: ruling
@@ -928,145 +1096,6 @@ decided_by: owner ("Name it, confirm, freeze (Recommended)", 2026-12-05, asked i
 proposed_by: orchestrator (session_01QBwHGLxL1Y4CMTUWrrEXuK)
 reversibility: reversible
 
-## L-0070 — The owner rules on direction and critical decisions only; the timeline's pace levers 2 to 6 are adopted
-date: 2026-12-04
-type: ruling
-supersedes: []
-scope: project
-expires: never
-asked: unasked, after the Chief of Staff's list of six ways to move the timeline faster (session session_01QBwHGL5kDnagwPsJbcZjoK). Numbered past item/P-005's L-0069 (L-0069 there; main's last was L-0062).
-decision: The owner approves direction and critical decisions, not every action: scope and direction, a frozen spec's meaning and its freeze, milestone acceptance and the phase gates, spend, credentials and new services, anything irreversible, stop cards, and the owner verdicts CI requires. Adopted: four of the Builder's five contradictions take the proposed defaults in the superseding spec, the phone alerts put to the owner; the session-lines fix by the model's route; small faults at round two or later confirmed by runs, not another round; standing leave to push reviewed work to item/P-005 and open records pull requests; pieces no contradiction touches may be built before the Build gate, counting against its ceiling. Not adopted: a smaller first build ("I want to build the full thing").
-licenses_next: The Chief of Staff acts without asking on everything outside the listed decisions, and reports it in the closing message and handoff.
-options_considered: A smaller first version of the timeline (lever 1), declined.
-decided_by: owner ("I want all of them but 1. I want to build the full thing, but I am fine with everything else you said." and "I want to approve on direction and critical decisions but not on every single action.", 2026-12-04, in session session_01QBwHGL5kDnagwPsJbcZjoK; recorded in decisions/questions/P-005-pace.md)
-proposed_by: chief-of-staff
-reversibility: reversible
-
-## L-0071 — S-019 after its third failed plan review: fixed and confirmed once; its ten open questions answered; frozen when the confirmation passes
-date: 2026-12-05
-type: ruling
-supersedes: []
-scope: project
-expires: never
-asked: The superseding spec S-019 failed plan review round 3, the last before the plan stop rule, on three small blocking faults (reviews/S-019/_plan-review-round3-critic.md). How to go on, its open questions 28 to 37, and its freeze? Filed first as questions/P-005-s019-stop-and-open.md (#507).
-decision: The plan stop rule's fourth option: the Definer fixes the three faults and writes the owner's answers into draft 4, and one focused confirmation review checks only those changes; a FAIL in it goes back to the owner. Open questions 28 to 37 as recommended (28 ii, 29 i, 30 i, 31 i, 32 i, 33 i, 34 i, 36 ii, 37 i), except 35, where the owner chose (ii): opening the desk lands on the timeline's home. 33 (i) approves a new read-only key, held by the alert job as a Service-Desk secret, separate from the desk's read key. S-019 is frozen once the confirmation review passes, with no further question.
-licenses_next: S-019 draft 4 and its one confirmation review; on a PASS, S-019's freeze and the Check author's tests for what S-019 changes; E1 re-pointed to S-019 before the freeze.
-options_considered: Re-specify; re-scope (the phone alerts later); drop the timeline; for each open question, the choices on the card.
-decided_by: owner ("Fix, one focused review (Recommended)" and the answers in decisions/questions/P-005-s019-stop-and-open.md, 2026-12-05, asked in session session_01QBwHGMvQCRMb5u8iJENsG6)
-proposed_by: chief-of-staff
-reversibility: reversible
-
-## L-0072 — S-019's weekly alert count: the sealed record kept 35 days, the count run when the week's device log lands; one more focused review, then the freeze
-date: 2026-12-05
-type: ruling
-supersedes: []
-scope: project
-expires: never
-asked: S-019's one confirmation review (L-0071) failed draft 4 on one blocking finding: AC41's weekly count ran as soon as the week ended, before that week's device log could land, and the sealed record is kept 7 days (reviews/S-019/_plan-review-confirm-critic.md). How to go on, and does the freeze still follow a pass? Filed first as questions/P-005-s019-confirm-stop.md (#507).
-decision: The alert job keeps its sealed record 35 days instead of 7, and AC41's count runs when the week's device log lands; the Definer writes this as draft 5 and one more focused review checks only it. S-019 is frozen once that review passes, with no further question; a FAIL goes back to the owner. The confirmation review's note that its earlier round-3 check missed this clash (D-050) is recorded as a process fault in the Critic's checks.
-licenses_next: S-019 draft 5 and its one focused review; on a PASS, S-019's freeze and the Check author's tests for what S-019 changes.
-options_considered: Re-scope (the weekly count to a later spec); re-specify; drop the timeline.
-decided_by: owner ("Keep 35 days, count on log (Recommended)" and "Freeze once it passes (Recommended)", 2026-12-05, asked in session session_01QBwHGMvQCRMb5u8iJENsG6; recorded in decisions/questions/P-005-s019-confirm-stop.md)
-proposed_by: chief-of-staff
-reversibility: reversible
-
-## L-0073 — S-019's weekly alert count moves to a spec of its own; S-019 frozen once it is taken out
-date: 2026-12-05
-type: ruling
-supersedes: []
-scope: project
-expires: never
-asked: S-019's focused review of draft 5 (L-0072) failed it again on the weekly alert count: a late log could recount a week whose first records had expired, the count kept no lasting memory of weeks counted, and reading about 2,000 run records within the job's 10 minutes was in doubt (reviews/S-019/_plan-review-draft5-critic.md). How to go on, and how does the freeze follow? Filed first as questions/P-005-s019-count-stop.md (#507).
-decision: Re-scope: the weekly count that measures V8 (AC41's count, and what reads its totals) leaves S-019 for a spec of its own, designed around one running sealed record; the rulings on open question 29 and L-0072 carry to it, and V8 is unmeasured until it is built. The Definer writes S-019 draft 6, taking only the count out; the Chief of Staff confirms by the diff and the checks that it adds no criterion; S-019 is then frozen with no further question.
-licenses_next: S-019 draft 6 and its freeze; the Check author's tests for what S-019 changes; the weekly count's own spec, drafted by the Definer.
-options_considered: Try once more in S-019 with one running record and one age limit; re-specify; drop the timeline.
-decided_by: owner ("Count to its own spec (Recommended)" and "Freeze once it's out (Recommended)", 2026-12-05, asked in session session_01QBwHGMvQCRMb5u8iJENsG6; recorded in decisions/questions/P-005-s019-count-stop.md)
-proposed_by: chief-of-staff
-reversibility: reversible
-
-## L-0074 — S-019 freezes after one focused review of draft 6, since the freeze gate needs a reviewer's pass
-date: 2026-12-05
-type: ruling
-supersedes: []
-scope: project
-expires: never
-asked: L-0073 froze S-019 once the weekly count was out, confirmed by the Chief of Staff's diff with no further review; the freeze gate (D-043, `v3_checks freeze`) refuses a freeze without reviews/S-019/plan.md holding a PASS, and every S-019 review failed (docs/reports/P-005-S-019-definer-freeze.md). How should it freeze? Filed as questions/P-005-s019-freeze-gate.md (#507), after it was put (a process fault, recorded there).
-decision: A fresh Critic reviews draft 6 (a7de3350); on a PASS its return is recorded as reviews/S-019/plan.md and S-019 is frozen at draft 6 with no question to the owner; a FAIL goes back to the owner. This replaces L-0073's "with no further review round"; the rest of L-0073 stands.
-licenses_next: the focused review of S-019 draft 6, then its freeze on a PASS
-options_considered: Hold the freeze for the owner.
-decided_by: owner ("One focused review, then freeze (Recommended)", 2026-12-05, asked in session session_01QBwHGMvQCRMb5u8iJENsG6; recorded in decisions/questions/P-005-s019-freeze-gate.md)
-proposed_by: chief-of-staff
-reversibility: reversible
-
-## L-0075 — S-019's leftover count tests move to the count's own spec; one focused review, then the freeze
-date: 2026-12-05
-type: ruling
-supersedes: []
-scope: project
-expires: never
-asked: S-019's focused review of draft 6 (L-0074) failed it: three locked tests listed as standing still run or need the weekly count, and J9's text still joins it (reviews/S-019/_plan-review-draft6-critic.md). How to go on? Filed first as questions/P-005-s019-draft6-stop.md (#507).
-decision: The Definer writes draft 7, moving those tests' count parts and J9's count line to the weekly count's own spec and fixing the review's two notes, adding nothing; one focused review by a fresh Critic; on a PASS, recorded as reviews/S-019/plan.md, S-019 freezes at draft 7 with no question to the owner; a FAIL goes back to the owner.
-licenses_next: S-019 draft 7, its focused review, and its freeze on a PASS
-options_considered: Hold until the next session.
-decided_by: owner ("Move leftovers, review, freeze (Recommended)", 2026-12-05, asked in session session_01QBwHGMvQCRMb5u8iJENsG6; recorded in decisions/questions/P-005-s019-draft6-stop.md)
-proposed_by: chief-of-staff
-reversibility: reversible
-
-## L-0076 — S-019's count leftovers swept by search in one pass, next session; one focused review, then the freeze
-date: 2026-12-05
-type: ruling
-supersedes: []
-scope: project
-expires: never
-asked: S-019's focused review of draft 7 (L-0075) failed it on a kept test that imports the moved `unseen` (reviews/S-019/_plan-review-draft7-critic.md), the third review in a row to find a leftover of the count's removal. How to go on? Filed first as questions/P-005-s019-draft7-stop.md (#507).
-decision: Next session, the Definer finds every trace of the weekly count in specs/S-019.md and tests/acceptance/S-018/ by search, lists what the search found, and moves or notes each in draft 8, adding nothing; one focused review; on a PASS, recorded as reviews/S-019/plan.md, S-019 freezes at draft 8 with no question to the owner; a FAIL goes back to the owner.
-licenses_next: S-019 draft 8, its focused review, and its freeze on a PASS
-options_considered: Hold for now.
-decided_by: owner ("Full sweep next session (Recommended)", 2026-12-05, asked in session session_01QBwHGMvQCRMb5u8iJENsG6; recorded in decisions/questions/P-005-s019-draft7-stop.md)
-proposed_by: chief-of-staff
-reversibility: reversible
-
-## L-0077 — The desk takes the operating model's version 3.10.0: a helper's lost end time put right by a correction line, and part 30's two lines corrected
-date: 2026-12-05
-type: ruling
-supersedes: []
-scope: project
-expires: never
-asked: unasked; the owner's start prompt for session session_01QBwHGLxL1Y4CMTUWrrEXuK. The desk ran 3.9.0, and its session-lines check failed on every pull request on two helper lines of session_01QBwHGMumkGccqsZYqqubbL whose end times were lost to a restart. The model's 3.10.0 (S-043, Personal-Org-Operating-Model #70, merged 2026-12-05 with the owner's PASS) adds a `correction` line that puts a lost end right without editing the old line; each project takes it by its own ledger entry.
-decision: Adopted from the model at its main (0dcfbad). The model's change to tools/v3_checks.py in #70 is applied onto governance/checks/v3_checks.py with no conflict; the desk's own additions there are unchanged (the same 24 differing lines before and after). OPERATING_MODEL_VERSION reads 3.10.0. Two correction lines are added at the end of sessions/chief-of-staff/session_01QBwHGMumkGccqsZYqqubbL.jsonl, `by` session_01QBwHGLxL1Y4CMTUWrrEXuK: line 2 (tools-builder) ended 2026-11-30T23:50:07Z, the time of its last commits 761809f and 76e3bf5 in Personal-Org-Operating-Model, checked; line 8 (critic-triage) ended 2026-12-01T00:32:00Z, its start plus the about 4 minutes in triage/P-005-S-016-round3.md:3, checked. `v3_checks sessions --base origin/main` then passes on all 74 files. The desk's timeline reading the corrected time is P-005's (model S-043, out of scope); the desk skips a line form it does not know, with a note.
-licenses_next: Session-lines checks pass again, so records pull requests the asks-merge delegation can merge no longer wait for the owner on this finding; a later lost end time is put right the same way.
-options_considered: none
-decided_by: owner ("Once #70 is merged, take 3.10.0 into the desk and add part 30's two correction lines.", 2026-12-05, the start prompt of session session_01QBwHGLxL1Y4CMTUWrrEXuK)
-proposed_by: chief-of-staff
-reversibility: reversible
-
-## L-0078 — S-019's draft 8 review failed on one rubric line outside the sweep: named as moving, the search widened to every locked file, one focused confirmation, then the freeze
-date: 2026-12-05
-type: ruling
-supersedes: []
-scope: project
-expires: never
-asked: S-019's focused review of draft 8 (L-0076) found the sweep complete inside its scope but failed it on one locked check outside it: checks/S-018/review-rubric-d3.md:29 (D3-R12) still requires the operating notes to say how to run AC41's count, and the spec never names that file (reviews/S-019/_plan-review-draft8-critic.md). How to go on? Filed first as questions/P-005-s019-draft8-stop.md.
-decision: The Definer writes draft 9, naming D3-R12's AC41 part as moving with the weekly count and moving d3-README.md:27 with :41 and :80, after a search for every name of the count over tests/acceptance/S-018/ and checks/S-018/, adding nothing; a fresh Critic checks only that change and the wider search; on a PASS, recorded as reviews/S-019/plan.md, S-019 freezes at draft 9 with no question to the owner; a FAIL goes back to the owner.
-licenses_next: S-019 draft 9, its focused confirmation, and its freeze on a PASS; then the Check author's tests for what S-019 changes and the Build gate's case
-options_considered: Hold for now.
-decided_by: owner ("Name it, confirm, freeze (Recommended)", 2026-12-05, asked in session session_01QBwHGLxL1Y4CMTUWrrEXuK; recorded in decisions/questions/P-005-s019-draft8-stop.md)
-proposed_by: chief-of-staff
-reversibility: reversible
-
-## L-0080 — Consolidation: S-019's completed review-route rulings
-date: 2026-12-05
-type: ruling
-supersedes: [L-0071, L-0074, L-0075, L-0076, L-0078]
-scope: P-005
-expires: never
-asked: The project pack stands at 1,589 of its 1,600 words, so the next ruling would overflow it. L-0071, L-0074, L-0075, L-0076 and L-0078 each set S-019's next draft and review on the way to its freeze, and S-019 was frozen at draft 9 (item/P-005, L-0079; reviews/S-019/plan.md).
-decision: Superseded as complete. The owner's answers in them stand where they were written: in S-019 as frozen and in their decision records (decisions/questions/P-005-s019-*.md). No rule changes; L-0072 and L-0073 stay active.
-licenses_next: Nothing.
-decided_by: delegate:orchestrator (housekeeping that keeps meaning, as the operating model's L-0074 did)
-proposed_by: orchestrator (session_01QBwHGHsN2Jf15LUEhKnRUj)
-reversibility: reversible
-
 ## L-0082 — S-019 superseded
 date: 2026-12-06
 type: ruling
@@ -1074,20 +1103,6 @@ supersedes: []
 amends: [S-019]
 decided_by: owner (decisions/P-005/stop-11.md)
 proposed_by: orchestrator
-
-## L-0081 — The timeline's pipeline record names S-019; its build goes without hidden tests
-date: 2026-12-05
-type: ruling
-supersedes: []
-scope: P-005
-expires: never
-asked: status/P-005.toml still named S-015, though S-016 to S-019 superseded it by the owner's rulings, outside the pipeline's re-specify route; the gate Critic's pack reads the spec the record names. The desk has no hidden tests, which Build-1 and Build-3 expect. Filed first as questions/P-005-build-gate-prep.md (#513).
-decision: status/P-005.toml names S-019, its superseded list gaining S-015 to S-018 (S-018 stays M6's record), nothing else changed; Build-1 and Build-3 go to the Build gate as skipped with their reasons, as for the card fix.
-licenses_next: The Build gate's case for P-005 (docs/gates/P-005/build-gate-1-case.md)
-options_considered: Leave the record as it is; make a hidden set of tests first.
-decided_by: owner ("Approve the change (Recommended)" and "Go without, as for the card fix (Recommended)", 2026-12-05, asked in session session_01QBwHGHsN2Jf15LUEhKnRUj; recorded in decisions/questions/P-005-build-gate-prep.md)
-proposed_by: chief-of-staff
-reversibility: reversible
 
 ## L-0083 — S-021 frozen: the branch map leads the list (M11)
 date: 2026-12-06
@@ -1585,4 +1600,79 @@ licenses_next: the session after part 51, on the owner's chosen model
 options_considered: none put; the owner gave the instruction
 decided_by: owner ("Okay so adapt the handover to adjust to [the model the owner named] entirely for the next session and I will do that.", 2026-12-21, typed in session session_01QBwHGKhdwRfXMZn4KWkxwf; the model's name replaced because the repositories keep none)
 proposed_by: owner
+reversibility: reversible
+
+## L-0118 — S-020's areas take the store file the main-line fix changed, for the merge of item/P-005 into main
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The merge branch (orch/P-005-merge-main: item/P-005 with main merged in, main's ledger first) was checked as the owner's merge into main would be, with main as first parent. v3_checks scope fails once: commit 7c3ecee5 (the main-line fix, Spec: S-020, joined at 028fa4c6 after L-0103) changes src/lib/store.js, which is not one of the nine files the owner's L-0101 (1) answer named. Put to the owner as questions/P-005-store-scope.md (#595).
+decision: S-020's areas are widened to src/lib/store.js and its src/public/lib copy, as L-0103 did for the nine. Nothing is rewritten.
+extends_scope: src/lib/store.js, src/public/lib/store.js
+licenses_next: the merge of item/P-005 into main, by the owner by hand, under the owner's verdict (R3)
+options_considered: rebuild the change under a plan that lists the file
+decided_by: owner ("Widen to the store file (Recommended)", 2026-12-21, asked in session session_01QBwHGHzHFPtpDwprjqJr9A; recorded in decisions/questions/P-005-store-scope.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0120 — Needs you is built in M7 from the waiting list home already uses; its answered list stays M8's
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The Design reviewer's whole-desk audit for M7 found that the Needs you tab, with a badge, opens a blank screen. AC54's words for its empty case are under M7's criteria, the waiting list's criteria are under M8's, and no piece of M7 built the screen. Put to the owner as questions/P-005-needs-you.md (#597).
+decision: The Builder builds Needs you now: Waiting on you, from the waiting list home's priority list draws, and AC54's empty case. Its answered list and the rest of D3 stay M8's.
+licenses_next: the build on build/builder/S-020-m7-audit, its two reviews and its join
+options_considered: hiding the tab until M8
+decided_by: owner ("Build it now (Recommended)", 2026-12-21, asked in session session_01QBwHGHzHFPtpDwprjqJr9A; recorded in decisions/questions/P-005-needs-you.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0119 — The desk takes the operating model's version 3.10.2: the trace check reads a lettered criterion whole, the scope check reads a bracketed note after a pattern as a note
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The owner sent two check faults to the operating model (L-0101 (2), "Fix in the operating model (Recommended)"). Personal-Org-Operating-Model built them as S-045, version 3.10.2 (its ledger L-0173, PR #72), and the owner gave PR #72 the verdict PASS. Its CHANGELOG says each project takes 3.10.2 by its own ledger entry.
+decision: governance/checks/v3_checks.py takes PR #72's change to tools/v3_checks.py unchanged, applied as a patch because the desk's copy already differed from the model's (the Check author's lane), and governance/OPERATING_MODEL_VERSION reads 3.10.2. It joins the merge branch for item/P-005 only once PR #72 has merged. The extends_scope entries already made for bracketed notes (L-0091, L-0092, L-0103) stay valid. The v3 template's one-line note on Areas touched goes to specs/_TEMPLATE.md's owner as its own small change.
+licenses_next: the merge of item/P-005 into main with the trace check passing
+decided_by: owner (L-0101 (2): "Fix in the operating model (Recommended)", 2026-12-20; the verdict PASS on PR #72, reviews/72/owner.md in Personal-Org-Operating-Model)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0121 — Four answers before M7's acceptance: later work's red tests listed by name, Words as frozen, recent review forms after M7, one locked test corrected
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The run the Build gate reads (tests/acceptance/S-025) allows two kinds of red test and "None else", while S-020's tests cover M7, M8 and the after-graduation work in one run; the Reviewer sorted its 98 red tests and found 14 that M7 owes. S-020 AC53's test asks the Words sheet for four names v56's frozen list lacks. The timeline makes no review event from 82 reviews of its pieces and 18 of four recent plans, whose files are in forms J1 does not know, while M7's done-when says "every recorded event". s020-j13-addresses.test.mjs crashes on a case entry with no id. Put to the owner as questions/P-005-m7-red-checks.md (#599).
+decision: (1) A ledger entry lists by name every later-work test that may be red at M7; any red test not on it blocks the merge. (2) The Words sheet stays as frozen; the Check author stops AC53's test asking it for "Question", "Design gate", "Failure card" and "Deploy". (3) The review forms are read as the next item after M7, a recorded gap in M7 until then. (4) The Check author makes the J13 test skip entries with no id, and nothing else. A Critic checks (2) and (4) before they join.
+licenses_next: build/check-author/S-020-m7-tests, its Critic and its join; the list's own ledger entry once M7's fixes have joined; the review forms' revision after M7
+options_considered: waiting for M8 and the after-graduation work; adding the four words to the frozen design; reading the review forms before M7; leaving the faulty test red
+decided_by: owner ("List them by name (Recommended)", "Design stands, fix test (Recommended)", "Next item after M7 (Recommended)", "Correct the test (Recommended)", 2026-12-21, asked in session session_01QBwHGHzHFPtpDwprjqJr9A; recorded in decisions/questions/P-005-m7-red-checks.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0122 — The portfolio's events join the timeline as the next item after M7; its page says so plainly until then
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: S-020's "Words used throughout" (specs/S-020.md:409) reads the portfolio as any other connected project, its events and waiting steps included. That was not built, and no record says why: src/config/projects.json still keeps the portfolio apart from the three projects. The Reviewer and the Design reviewer of build/builder/S-020-m7-audit both asked for a ruling on the portfolio's page. Put to the owner as questions/P-005-portfolio-page.md (#601).
+decision: The portfolio's events are a recorded gap in M7. Until they are read, its page says plainly that the desk keeps no list of its events, and draws no list, phase or map as if it had read one; what waits in it still shows on home and in Needs you. Its entry in the project list, with S-020:409's configuration change and the owner's verdict on that risk path, is an early item after M7.
+licenses_next: the portfolio page's wording on build/builder/S-020-m7-audit, once reviewed; the portfolio's entry in the project list after M7
+options_considered: adding the portfolio's events before M7 (a Builder round, two reviews, another full test run and the owner's verdict on the project list)
+decided_by: owner ("Next item after M7 (Recommended)", 2026-12-21, asked in session session_01QBwHGHzHFPtpDwprjqJr9A; recorded in decisions/questions/P-005-portfolio-page.md)
+proposed_by: chief-of-staff
 reversibility: reversible

@@ -11,8 +11,9 @@
 // record files, the session lines and handovers, and numbers the events, AC47), `colours` (J2:
 // src/lib/states.js), and, from S-020's piece C, `view` as far as the addresses, the kept place and the shell go
 // (J13, AC48, AC10, AC9's link; S-020's `surface`): see view.mjs beside this file. From piece D, `view` draws home, and
-// `waiting-list` answers J4's list as home needs it (src/lib/tl-waiting.js; its `views` from the places as drawn, but
-// for AC20's `core`), and `action-page` (J6) says where each button the timeline draws leads (action.mjs). From S-023: every
+// `waiting-list` answers J4's list as home needs it (src/lib/tl-waiting.js), its `views` read off the places as drawn
+// (view.mjs viewsOf), with `views.core.Waiting`, the core Waiting screen's rows read off the drawn page (core.mjs beside
+// this file; AC20, AC53); and `action-page` (J6) says where each button the timeline draws leads (action.mjs). From S-023: every
 // due time from a record, and the case's `file_history` and `files_at` read (a missing card's status file, AC2). From
 // S-025, `reads` (J2): the desk's reads of a project on a fake GitHub, minute by minute (reads.mjs beside this file).
 
@@ -24,6 +25,7 @@ import { actionOf } from './action.mjs';
 import { waitingRead } from '../../../src/lib/tl-waiting.js';
 import { decodedCard, recordPathOf } from '../../../src/lib/tl-sheets.js';
 import { readsOf } from './reads.mjs';
+import { coreWaiting } from './core.mjs';
 
 /**
  * The J4 entry a `decoded-card` case opens: the list's own where it holds it, else the step its id names (d3-README,
@@ -73,10 +75,11 @@ export function run(caseData) {
       // J4's list as S-020's piece D builds it for home (src/lib/tl-waiting.js), each entry dated from a record (S-023
       // AC1, AC2); an entry the read cannot date yet is not on it, and its project is named under `checking` with the
       // records it still needs (S-023 AC3). `views` is what home, Needs you, the pills, the badge and home's sentence draw
-      // of it (viewsOf); its `core` and each row's `state` (AC20) are not answered yet.
+      // of it (viewsOf); `answer` adds its `core` (AC20).
       const r = waitingRead(caseData);
       if (r.cantShow.length) throw new Error(`J4: the list could not be made for ${r.cantShow.map((x) => `${x.project} (${x.error})`).join(', ')}`);
-      return { waiting: r.waiting, checking: r.checking, views: viewsOf(caseData), not_built: ['views.core and each row\'s `state` (AC20: the core screens\' rows, J2 states)'] };
+      return { waiting: r.waiting, checking: r.checking, views: viewsOf(caseData),
+        not_built: ['the core Waiting screen\'s deploys off main\'s head and handovers (AC20, M8)'] };
     }
     case 'action-page': {
       // J6, AC21: the button as the timeline draws it; one it does not draw (M8's) is answered with nothing
@@ -95,9 +98,16 @@ export function run(caseData) {
   }
 }
 
+/** The whole answer to a case: `run`'s, and for `waiting-list` its `views.core` (core.mjs), which waits for the page's reads. */
+export async function answer(caseData) {
+  const result = await run(caseData);
+  if (caseData.kind !== 'waiting-list') return result;
+  return { ...result, views: { ...result.views, core: { Waiting: await coreWaiting(caseData) } } };
+}
+
 const [caseFile, outFile] = process.argv.slice(2);
 if (caseFile && outFile) {
   const caseData = JSON.parse(readFileSync(caseFile, 'utf8'));
-  const result = await run(caseData);
+  const result = await answer(caseData);
   writeFileSync(outFile, JSON.stringify({ case: caseData.case, result }, null, caseData.kind === 'reads' ? 0 : 2));
 }

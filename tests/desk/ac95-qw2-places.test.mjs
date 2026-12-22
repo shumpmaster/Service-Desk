@@ -241,7 +241,7 @@ test('AC95 on the busiest board (qw2BusiestState, made up, NOT real): Alpha\'s t
   const app = await qw2Open(qw2BusiestState(), '#/waiting');
   try {
     assert.deepEqual(ALPHA_TWELVE.map((id) => placeAt(app, id)), ALPHA_TWELVE.map((_, i) => `${i + 1} of 12 waiting`), 'Alpha\'s one order, two-digit places');
-    assert.deepEqual(ALPHA_TWELVE.slice(-4).map((id) => byClass(cardOf(app, id), 'v2-kd')[0].textContent), ['Deploy', 'Hold', 'Merge card', 'Decision'], 'the kinds with no raised time, last');
+    assert.deepEqual(ALPHA_TWELVE.slice(-4).map((id) => byClass(cardOf(app, id), 'v2-kd')[0].textContent), ['Deploy', 'Hold card', 'Merge conflict', 'Card file not found'], 'the kinds with no raised time, last');
     assert.equal(cardOf(app, MISSING_ID('Alpha')).textContent.includes('card file not found'), true, 'the last a card that went missing');
     // The section, then the lane, each in place order within Alpha's group; the strip holds #82 between.
     assert.deepEqual(sectionIds(app).filter((id) => id.startsWith('Alpha|')), ['Alpha|question|questions/Alpha-pick.md', 'Alpha|question|questions/Alpha-second.md']);
@@ -338,7 +338,7 @@ test('AC95 (AC85\'s head, changed): a card\'s sheet\'s small line adds " · <k> 
       ['Alpha|pr|81', /^Alpha · pull request · #81 · waiting 3 d \d+ h · 3 of 12 waiting$/],
       [qid('Alpha', QPATH.Alpha), / · 4 of 12 waiting$/],
       [CARD.gate('Alpha'), /^Alpha · gate · P-002 · waiting .* · 6 of 12 waiting$/],
-      [CARD.merge('Alpha'), /^Alpha · merge card · P-002 · wait not recorded · 11 of 12 waiting$/],
+      [CARD.merge('Alpha'), /^Alpha · merge conflict · P-002 · wait not recorded · 11 of 12 waiting$/],
       [pfId('PF-002-explore-1.md'), /^portfolio · decision · PF-002-explore-1\.md · PM1 · wait not recorded · 2 of 2 waiting$/],
       [qid('Beta', QPATH.Beta), / · 2 of 6 waiting$/],
     ];

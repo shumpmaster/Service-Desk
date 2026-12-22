@@ -4,7 +4,7 @@
 //
 // What it draws, from the frozen design (docs/design/library/components/TabBar, RoundButton, TopButton, ProjectStates;
 // docs/design/mockups/timeline-v56-craft.html): the frame each place is drawn in, the tab bar of Desk and Needs you
-// with the round Now button beside it, Back on a project's page, AC48's one line in ProjectStates' can't-read block,
+// with the round Now button beside it and Back on a project's page, AC48's one line in ProjectStates' can't-read block,
 // and on the timeline's home its one link to the core home (AC9). The screens inside the frame (home, Needs you, a
 // project's page with its sheets and reader, the bell and Words) are handed in as `built`; one not built yet (More) has
 // its frame drawn empty, with no words of its own.
@@ -48,25 +48,26 @@ export function notFoundNode(line) {
 }
 
 /**
- * The tab bar (TabBar: Desk and Needs you) and the round Now button (RoundButton). `badge` is home's count of what waits
+ * The tab bar (TabBar: Desk and Needs you) and, on a project's page, the round Now button (RoundButton). `badge` is home's count of what waits
  * (tl-home.js badgeOf: { count, label }): Needs you carries it as its badge and in its label for screen readers (AC18,
  * AC54: "Needs you, nothing waiting" once nothing waits and every project is read; no badge then).
  */
-export function tabBarNodes(pl, badge = null) {
+export function tabBarNodes(pl, badge = null, hasList = true) {
   const tabs = tabsOf(pl).map((t) => {
     const b = t.id === 'needs' && badge ? badge : null;
     return n('a', { class: 'tl-tab', href: t.href, 'aria-label': b ? b.label : t.label, 'aria-current': t.current ? 'page' : 'false', 'data-k': `tl-tab-${t.id}` },
       icon(`${t.id}-off`, 'i off'), icon(`${t.id}-on`, 'i on'), b && b.count ? n('span', { class: 'tl-tbadge', 'aria-hidden': 'true' }, String(b.count)) : null);
   });
-  // Now centres a project's list on the current step (RoundButton); the list comes with a project's page (M7's piece
-  // 10), so until then it is drawn and takes no tap.
-  const now = n('button', { class: 'tl-round', type: 'button', 'aria-label': SHELL_WORDS.now, disabled: true, 'data-k': 'tl-now' }, icon('now'));
+  // Now centres a project's list on its Now line (RoundButton; timeline.js takes the tap). It is drawn only where it does
+  // that: v56 hides it on Needs you, and on home it does nothing, so none is drawn ("No dead control ships", S-020), nor on
+  // a page that keeps no list (the portfolio's: `hasList` false), whose Now is in sight as it opens.
+  const now = pl && pl.screen === 'project' && hasList ? n('button', { class: 'tl-round', type: 'button', 'aria-label': SHELL_WORDS.now, 'data-tonow': true, 'data-k': 'tl-round-now' }, icon('now')) : null;
   return [n('nav', { class: 'tl-tabbar', 'aria-label': SHELL_WORDS.tabs }, tabs), now];
 }
 
 /**
  * The shell for a place: { place, notFound, desk }, notFound as resolvePlace's notFoundParts (or plain words), desk what
- * every page shows of the desk's own state: { banners (tl-home.js bannerNodes: Late, Stopped), badge (badgeOf) }.
+ * every page shows of the desk's own state: { banners (tl-home.js bannerNodes: Late, Stopped), badge (badgeOf), noList (a project's page that keeps no list) }.
  * Returns the tree's root, a `section.tl`. `built` names the screens whose own drawing exists, each a function of
  * (place, banners) that draws the banners itself under its own header (home, Needs you); the others are drawn as
  * empty frames with the banners at their top, above anything that waits (AC14, AC15: "every page shows").
@@ -88,7 +89,7 @@ export function shellTree({ place, notFound, desk = null }, built = {}) {
   return n('section', { class: 'tl', 'data-screen': screen },
     top.length ? n('header', { class: 'tl-top' }, top) : null,
     n('div', { class: 'tl-frame' }, body),
-    tabBarNodes(place, desk ? desk.badge : null));
+    tabBarNodes(place, desk ? desk.badge : null, !(desk && desk.noList)));
 }
 
 // ---------- reading a tree (the adapter; tests) ----------

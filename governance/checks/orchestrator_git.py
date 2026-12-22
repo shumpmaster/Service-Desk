@@ -850,9 +850,20 @@ def is_design_image(rel):
     return rel.startswith("docs/design/") and rel.rsplit("/", 1)[-1].lower().endswith(DESIGN_IMAGE_EXTS)
 
 
+# The owner's ruling decisions/questions/P-005-m7-build-route.md: the mockup folder (about 92 MiB on item/P-005,
+# mostly HTML) is left out of the check run's copy too; the check run runs only check_all.sh's governance checks,
+# none of which reads it, and with it the copy is over RUNNER.toml's change_set_bytes. Two desk tests read
+# docs/design/mockups/desk-v2.html; they run in the governance and desk-build workflows, not in the check run.
+DESIGN_MOCKUPS = "docs/design/mockups/"
+
+
+def is_design_mockup(rel):
+    return rel.startswith(DESIGN_MOCKUPS)
+
+
 def make_tar(src, out_file, caps=None, check_tree=False):
     """A deterministic pax tar of src's folders and regular files. Returns (sha256, omitted).
-    check_tree (the check run's tree only, model S-036 AC1): design images are left out, and a file over the
+    check_tree (the check run's tree only, model S-036 AC1): design images and the mockup folder are left out, and a file over the
     per-file cap goes in when it is text."""
     items, omitted, total = [], [], 0
     for rel, st, kind in sr.walk(src):
@@ -861,6 +872,9 @@ def make_tar(src, out_file, caps=None, check_tree=False):
         elif kind == "file" and sr.is_utf8(rel):
             if check_tree and is_design_image(rel):
                 omitted.append((rel, "a design image"))
+                continue
+            if check_tree and is_design_mockup(rel):
+                omitted.append((rel, "a mockup file"))
                 continue
             if caps and st.st_size > caps["file_bytes"] and not (
                     check_tree and is_text(sr.read_regular(os.path.join(src, rel)))):

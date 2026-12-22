@@ -10,7 +10,7 @@ proven_version = "2.1.284"
 proven_image_os = "ubuntu24"
 proven_image_version = "202611"
 # Each role's model is a repository variable, MODEL_<ROLE> (L-0097, S-016 AC1), never a file.
-max_turns = 50
+max_turns = 100            # raised from 50 by the owner's ruling, decisions/questions/P-005-check-author-turns.md
 
 # D-074, D-077: sessions may run commands because the live proof passed (run 6, 2026-09-29,
 # docs/trials/scrub-proof-result.md in the operating-model repo): with the credential scrub,

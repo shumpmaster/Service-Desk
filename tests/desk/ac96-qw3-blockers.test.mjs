@@ -580,7 +580,7 @@ test('AC95 + AC96 (the sheet): a blocker\'s sheet lists "Cards waiting on it" un
     const rows = findAll(b, (e) => e.tag === 'a');
     assert.deepEqual(rows.map((a) => [a.textContent, a.attrs.href]), [
       ['4 of 12 waiting · Pull request · Alpha: a change to merge', `#/waiting/card/${enc('Alpha|pr|80')}`],
-      ['10 of 12 waiting · Hold · The default branch\'s governance run is not green', `#/waiting/card/${enc('Alpha|hold|queue/ci-hold-4a2448939173.md')}`]]);
+      ['10 of 12 waiting · Hold card · The default branch\'s governance run is not green', `#/waiting/card/${enc('Alpha|hold|queue/ci-hold-4a2448939173.md')}`]]);
     assert.deepEqual(byClass(b, 'v2-small').map((p) => p.textContent), ['questions/Beta-plan-units.md: not waiting on you now', '#999: not waiting on you now',
       'queue/P-404-stop-1.md: not waiting on you now', 'can\'t read: card 7'], 'itself dropped; another project\'s held question is not this project\'s');
     // AC96's "From QW3's design review, round 1", N2: each entry's code in --t-mono, its words in --t-small --ink2.

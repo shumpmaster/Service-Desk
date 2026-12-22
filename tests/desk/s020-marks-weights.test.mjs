@@ -6,6 +6,8 @@ import { readFileSync } from 'node:fs';
 import { pageModel, pageNode, doneSheet, stepOf, NR } from '../../src/lib/tl-page.js';
 import { eventSheet, handoverCard, ownerMark, ownerWordsOf, OWNER_WORDS } from '../../src/lib/tl-sheets.js';
 import { textOf } from '../../src/lib/tl-shell.js';
+import { writerOfRole } from '../../src/lib/eventbase.js';
+import { readTimeline } from '../../src/lib/eventreader.js';
 
 const REPO = 'acme/Desk';
 const NOW = '2026-12-10T18:00:00Z';
@@ -70,11 +72,14 @@ test('AC3: a ruling reads "Your decision"; the Chief of Staff is only its writer
   assert.equal(has(rowOf(ev(1, { who: 'owner', writer: NR })), 'tl-you').length, 0, 'nor is the owner\'s own commit');
 });
 
-test('AC3: the owner\'s words are quoted only where the record gives them whole', () => {
+test('AC3: the owner\'s words are quoted only where their whole part is one quotation; never from the Proxy or Recorded line', () => {
   const words = (text, over) => { const w = ownerWordsOf(ruled(over), { [FILE]: text }); return w && `${w.said} ${w.words}`; };
   const head = 'Ruling: A\n\n## The owner\'s words, verbatim\n';
   assert.equal(words(`${head}"Pause it (Recommended)"\n\n## Next\n"not this"`), 'You chose: Pause it (Recommended)');
-  assert.equal(words('Decision: drop\nProxy: done at the owner\'s request (answered, verbatim: "Go with it"; written down by another)\n'), 'You chose: Go with it');
+  assert.equal(words('Decision: resubmit\nProxy: done at the owner\'s request (the owner replied, verbatim: "You can act for me there.")\n'), null, 'a standing permission on line 2');
+  assert.equal(words('Ruling: A\nRecorded: the owner\'s own answer (answered, verbatim: "Go with it")\n'), null);
+  assert.equal(words(`${head}"Keep it"\n\nAnd in chat, later: "but not on Mondays"\n`), null, 'a second statement under the first');
+  assert.equal(words(`${head}"Keep it"\n\nThe second half was put again.\n\n## Next\n`), null);
   assert.equal(words(`${head}Put as: "Which?" Answer: "A"\n`), null, 'the question comes first');
   assert.equal(words(`${head}"A" and then "B"\n`), null, 'two answers');
   assert.equal(words('Ruling: A\n'), null);
@@ -127,4 +132,18 @@ test('AC8, open question 37: a pull request on the waiting list says so on its o
   assert.deepEqual([has(row(1), 'tl-you'), has(row(1), 'num')[0].includes('open')], [[], true]);
   const sheet = pageNode(pageModel({ ...input, sheet: { kind: 'event', id: `${REPO}/pull/12` } }));
   assert.ok(all(sheet, (x) => cls(x).includes('tl-sheet')).map(textOf).join(' ').includes('Waiting on you'));
+});
+
+test('AC3: a commit\'s author name that is no role is no writer: "not recorded", on the row and the sheet alike', () => {
+  assert.equal(writerOfRole('Claude'), NR);
+  assert.deepEqual(['builder', 'agent critic', 'tools-builder', 'orchestrator'].map(writerOfRole), ['agent builder', 'agent critic', 'agent tools-builder', 'the Orchestrator']);
+  const sha = (x) => x.repeat(40);
+  const by_ = (name) => ({ author: { name, email: 'x@example.com', date: NOW }, committer: { name, email: 'x@example.com', date: NOW } });
+  const c = (id, name, parents) => ({ sha: sha(id), parents: parents.map((p) => ({ sha: sha(p) })), files: [], commit: { ...by_(name), message: `Merge ${id}\n\nAgent-Session: session_1\n` } });
+  const { events } = readTimeline({ now: NOW, projects: [{ project: REPO, main: sha('c'), files: {}, commits: [c('c', 'Claude', ['a', 'b']), c('b', 'builder', ['a']), c('a', 'builder', [])] }] });
+  const e = events.find((x) => x.kind === 'merge');
+  assert.equal(e.writer, NR);
+  const sheet = by(eventSheet({ ...e, number: null }, ctx()).node)[0];
+  assert.ok(sheet.endsWith('Record written by: not recorded'));
+  assert.ok(!/the Claude/.test(textOf(rowOf({ ...e, number: null }))));
 });

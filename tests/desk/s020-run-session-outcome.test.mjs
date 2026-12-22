@@ -60,6 +60,9 @@ const CASES = [
   ['what was refused, and the sentence saying it is the same fault (#523)',
     'The build has not started. The pipeline refused to start the Critic, because its bundle is over the limit. It is the same fault as the gate Critic\'s, which you fixed. This files the question of how to fix it. It is a settings change.',
     'This files the question of how to fix it.'],
+  ['a question filed is an ask, whatever failure it goes on to describe (#172)',
+    'Nothing failed or was skipped in this pull request. It files one question: stage 1a of the new desk failed its third review, so you decide how it goes on. I\'m asking you in the session too.',
+    'It files one question: stage 1a of the new desk failed its third review, so you decide how it goes on.'],
   ['nothing after what failed', 'The review failed.', NR],
 ];
 for (const [name, paragraph, want] of CASES) test(`AC55 (T11): a pull request's outcome: ${name}`, () => assert.equal(outcome(paragraph), want));

@@ -111,11 +111,7 @@ test('AC21, S-020:409: a card and a question waiting in the portfolio get their 
   const L = liveDesk({ now, files, portfolio: pf });
   await L.begin();
   try {
-    // the live desk reads no history of the portfolio's files, so no step there has a due time and none is listed yet
-    // (S-023 AC1): the commit that added them is handed in here; the records are the desk's own read
-    const h = { oldestSha: 'c'.repeat(40), oldest: '2026-11-16T12:00:00Z', newest: '2026-11-16T12:00:00Z' };
-    const real = L.desk.portfolio;
-    L.desk.portfolio = () => ({ ...real(), history: new Map(Object.keys(pf).map((p) => [p, h])) });
+    // each step is dated by the desk's own read of its file's history (s020-portfolio-waits.test.mjs)
     const w = deskWorld([], L.desk, L.clock.now());
     const listed = w.home.waiting.filter((e) => e.project === PORTFOLIO.repo);
     assert.deepEqual(listed.map((e) => e.id).sort(), ['Q-026-stop-1', 'question:P-009-pick']);

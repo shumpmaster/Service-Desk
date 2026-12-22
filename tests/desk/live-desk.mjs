@@ -15,10 +15,12 @@ const shaOf = (k) => k.toString(16).padStart(40, '0');
 
 /**
  * `now` the moment; `files` the project's main; `message` its head commit's message; `portfolio` the portfolio's files (none:
- * no portfolio); `name` the project (Service-Desk). Every record came in three hours before `now`. Returns { desk, clock,
- * project, calls, world, open (the project's page shown and read whole), sheet(kind, id) }.
+ * no portfolio); `name` the project (Service-Desk); `portfolioCall(path, body)` answers the portfolio's calls in this file's
+ * place; `deploys` { runs(), deployments(sha), statuses(id) } the head's workflow runs, and the raw answers for a commit's
+ * deployments and a deployment's statuses (null: that read fails). Every record came in three hours before `now`. Returns {
+ * desk, clock, project, calls, world, open (the project's page shown and read whole), sheet(kind, id) }.
  */
-export function liveDesk({ now, files, message = 'A commit', portfolio = null, name = 'Service-Desk', fail = () => false }) {
+export function liveDesk({ now, files, message = 'A commit', portfolio = null, name = 'Service-Desk', fail = () => false, deploys = null, portfolioCall = null, store = createStore(null) }) {
   const start = Date.parse(now);
   const clock = fakeClock(start);
   const project = CONFIG.projects.find((p) => p.name === name);
@@ -31,6 +33,8 @@ export function liveDesk({ now, files, message = 'A commit', portfolio = null, n
   const pfTree = portfolio ? treeOf(portfolio, 900000) : [];
   const text = new Map([...tree.map((e) => [e.sha, files[e.path]]), ...pfTree.map((e) => [e.sha, portfolio[e.path]])]);
   const calls = [];
+  const deployAnswers = (body) => (!deploys ? {} : { deployments: Object.fromEntries((body.deployments || []).map((s) => [s, deploys.deployments(s)])),
+    deploymentStatuses: Object.fromEntries((body.deploymentStatuses || []).map((s) => [s, deploys.statuses(s)])) });
   const head = (body) => (body.head ? null : { sha: HEAD, treeSha: TREE, committedAt: at(1) });
   const raw = (t) => JSON.stringify({ sha: TREE, truncated: false, tree: t });
   const call = async (path, body) => {
@@ -38,21 +42,22 @@ export function liveDesk({ now, files, message = 'A commit', portfolio = null, n
     if (fail()) return { ok: false, status: 0, reason: 'network' };
     const ok = (json) => ({ ok: true, status: 200, json: { state: 'ok', reason: null, retryAfter: null, readAt: new Date(clock.now()).toISOString(), ...json } });
     const blobs = Object.fromEntries((body.blobs || []).map((s) => [s, text.has(s) ? text.get(s) : null]));
-    if (body.target === 'portfolio') return path === '/api/poll' ? ok({ target: 'portfolio', head: head(body), etags: {}, tree: body.head ? null : raw(pfTree) }) : ok({ target: 'portfolio', blobs });
+    if (body.target === 'portfolio' && portfolioCall) return portfolioCall(path, body);
+    if (body.target === 'portfolio') return path === '/api/poll' ? ok({ target: 'portfolio', head: head(body), etags: {}, tree: body.head ? null : raw(pfTree) }) : ok({ target: 'portfolio', blobs, ...(body.history ? { history: Object.fromEntries(body.history.map((p) => [p, [JSON.stringify([line[1]])]])) } : {}) });
     if (path === '/api/poll') {
       const none = '{"workflow_runs":[]}';
-      return ok({ project: body.project, head: head(body), etags: {}, pulls: [], pullUrls: [], pullNext: [], checks: [], checkUrls: [], checkNext: [], checksState: 'ok',
+      return ok({ project: body.project, head: head(body), etags: {}, pulls: [], pullUrls: [], pullNext: [], checks: deploys ? [JSON.stringify({ workflow_runs: deploys.runs() })] : [], checkUrls: deploys ? ['runs'] : [], checkNext: deploys ? [false] : [], checksState: 'ok',
         tree: body.head ? null : raw(tree), ...(body.active ? { active: { runs: { queued: none, in_progress: none, waiting: none }, etags: {} } } : {}) });
     }
     const item = (it) => (it.k === 'list' ? { ok: true, last: 1, commits: line } : it.k === 'branches' ? { ok: true, next: null, list: [] }
       : it.k === 'tree' ? { ok: true, truncated: false, blobs: tree.map((e) => [e.path, e.sha]) } : it.k === 'history' ? { ok: true, last: 1, oldest: line[1] }
         : it.k === 'blob' && text.has(it.sha) ? { ok: true, text: text.get(it.sha) } : { ok: false, status: 404 });
-    return ok({ project: body.project, history: Object.fromEntries((body.history || []).map((h) => [typeof h === 'string' ? h : h.path, [JSON.stringify([line[1]])]])), compare: {}, blobs,
+    return ok({ project: body.project, history: Object.fromEntries((body.history || []).map((h) => [typeof h === 'string' ? h : h.path, [JSON.stringify([line[1]])]])), compare: {}, blobs, ...deployAnswers(body),
       ...(Array.isArray(body.page) ? { page: body.page.map(item) } : {}) });
   };
   const kept = new Map();
   const pageStore = { load: async (k) => (kept.has(k) ? JSON.parse(kept.get(k)) : null), save: async (k, v) => { kept.set(k, JSON.stringify(v)); } };
-  const desk = createDesk({ config: { ...CONFIG, projects: [project], ...(portfolio ? { portfolio: PORTFOLIO } : {}) }, call, clock, store: createStore(null), pageStore, isVisible: () => true, onChange: () => {}, j11: true });
+  const desk = createDesk({ config: { ...CONFIG, projects: [project], ...(portfolio ? { portfolio: PORTFOLIO } : {}) }, call, clock, store, pageStore, isVisible: () => true, onChange: () => {}, j11: true });
   const world = () => deskWorld([{ project, model: desk.model(project.name), snap: desk.snapshot(project.name) }], desk, clock.now());
   const sheet = (kind, id, repo = project.repo, w = world()) => {
     const ov = overlayOf(pageOf(place('project', { project: repo, sheet: { kind, id } }), w, homeModel(w.home), null));

@@ -37,6 +37,7 @@ export const GATE_KINDS = Object.freeze(['dor', 'criteria', 'launch']);
 /** A gate holds up its phase (J4 `holds_up`): the phase it opens (src/lib/j11.js GATE_PHASE's words). */
 export const GATE_HOLDS = Object.freeze({ dor: 'Design', criteria: 'Build', launch: 'Launch' });
 
+const PORTFOLIO_CARD_RE = /^queue\/((?!README\.md$)[^/_][^/]*)\.md$/;
 const repoName = (p) => String(p).split('/').pop();
 const list = (v) => (Array.isArray(v) ? v : []);
 const map = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
@@ -480,15 +481,25 @@ export function questionEntries(repo, paths, ctx = {}) {
   });
 }
 
+/**
+ * The portfolio's files that wait on the owner, by path tests alone: each card in its queue/ and each open question. Their
+ * histories, and no other file's, are read to date them (S-023 AC1; scheduler.js, the portfolio's read).
+ */
+export function portfolioWaitingPaths(paths) {
+  const all = [...paths];
+  return [...all.filter((p) => PORTFOLIO_CARD_RE.test(p)).sort(), ...openQuestionNames(all).map((q) => q.path)];
+}
+
 /** The portfolio's cards: each file in its queue/, listed while it is there (src/lib/portfolio.js QUEUE_FILE_RE's rule), due at its adding commit. */
 export function portfolioEntries(repo, paths, { files = {}, records = new Map(), history = new Map() } = {}) {
   const out = [];
   for (const path of [...paths].sort()) {
-    const m = /^queue\/((?!README\.md$)[^/_][^/]*)\.md$/.exec(path);
+    const m = PORTFOLIO_CARD_RE.exec(path);
     if (!m) continue;
     const c = parseCardPath(path);
     const gate = c ? c.gate : null;
-    const text = files[path];
+    // its text from the read's files, or, on the page, from its record as the desk read it
+    const text = typeof files[path] === 'string' ? files[path] : (records.get(path) || {}).text;
     const title = typeof text === 'string' ? (text.replace(/\r\n?/g, '\n').split('\n')[0] || '').replace(/^#\s*/, '') || m[1] : m[1];
     // its `name` by S-009's form, or not recorded ("Words used throughout")
     out.push(withDue({ id: m[1], project: repo, kind: gate && GATE_KINDS.includes(gate) ? 'gate' : 'card', name: (gate && GATE_NAMES[gate]) || NR,

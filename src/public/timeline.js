@@ -344,6 +344,16 @@ export function deskWorld(built, desk, nowMs) {
   // the session lines as read (J1, J16), and J15's runs at work. A part not read yet is null: the page says "Checking
   // <project>…" for it, never quiet or "no AI session here" (S-020:553, AC14).
   const pages = {};
+  // A project (the last one listed) read but for a record that dates a step: "Can't read since" its last whole read, with
+  // that read's entries kept; with none in this opening, the entries this read does date.
+  const cantDate = (repo, entries, at, failedAt) => {
+    const p = projects[projects.length - 1];
+    if (!kept.has(repo)) kept.set(repo, { entries, at });
+    const k = kept.get(repo);
+    p.read = { ...p.read, failing: true, failed: isoOf(failedAt) };
+    p.keptAt = isoOf(k.at);
+    waiting.push(...k.entries);
+  };
   for (const b of built || []) {
     const repo = b.project.repo;
     const st = stateOf(b.project.name) || {};
@@ -404,13 +414,20 @@ export function deskWorld(built, desk, nowMs) {
     const dp = desk && typeof desk.deploymentsOf === 'function' ? desk.deploymentsOf(b.project.name) : snap;
     const ctx = { records, history, tree, runs: runsOf(snap.checkPages), deployments: dp.deployments, deploymentStatuses: dp.deploymentStatuses, deploymentsMore: dp.more };
     const { dated, needs } = splitWaiting([...entriesOfModel(repo, b.model, { ...ctx, deploys: true }), ...questionEntries(repo, paths, ctx)]);
-    if (needs.length) { projects[projects.length - 1].unfinished = true; continue; }
+    if (needs.length) {
+      // S-023 AC3, S-020 :553: a waiting deploy whose record was asked for and could not be read is AC16's can't-read
+      // state, never "Checking" for as long as it lasts
+      if (dp.failedAt != null && needs.every((x) => x.kind === 'deploy')) cantDate(repo, dated, st.lastSuccessAt, dp.failedAt);
+      else projects[projects.length - 1].unfinished = true;
+      continue;
+    }
     kept.set(repo, { entries: dated, at: st.lastSuccessAt });
     waiting.push(...dated);
   }
   const pf = desk && typeof desk.portfolio === 'function' ? desk.portfolio() : null;
   if (pf && pf.repo) {
-    const pfFailing = Boolean(pf.failure && pf.failure.reason !== 'pending');
+    // a read that never answered counts as failed (S-001 J23), as on the core screens
+    const pfFailing = Boolean(pf.failure);
     projects.push({ project: pf.repo, url: `https://github.com/${pf.repo}`,
       read: { ok: isoOf(pf.lastSuccessAt), failed: pfFailing ? isoOf(pf.failure.since) : null, failing: pfFailing },
       events: [], newest: Number.isFinite(Date.parse(pf.headAt)) ? Date.parse(pf.headAt) : null, phase: null });
@@ -425,7 +442,8 @@ export function deskWorld(built, desk, nowMs) {
       const pfHistory = pf.history instanceof Map ? pf.history : new Map();
       const ctx = { history: pfHistory, records: pf.records instanceof Map ? pf.records : new Map() };
       const { dated, needs } = splitWaiting([...portfolioEntries(pf.repo, paths, ctx), ...questionEntries(pf.repo, paths, ctx)]);
-      if (needs.length) projects[projects.length - 1].unfinished = true;
+      if (needs.length && pf.historyFailedAt != null) cantDate(pf.repo, dated, pf.lastSuccessAt, pf.historyFailedAt);
+      else if (needs.length || pf.checking) projects[projects.length - 1].unfinished = true;
       else {
         kept.set(pf.repo, { entries: dated, at: pf.lastSuccessAt });
         waiting.push(...dated);

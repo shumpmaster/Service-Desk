@@ -12,6 +12,7 @@ import { usageEntry } from './usage.js';
 import { newJobsState, partDue, runPhase, pollPart, applyPollAnswer, jobsPossible, pathCandidates, MAX_CANDIDATES, TIMES_PER_CALL, LOGS_PER_CALL } from './jobwatch.js';
 import { RISK_PATHS_PATH, OWNER, listAt, ownerCheckHeads, ownerChecksApply, ownerCheckFrom, judgeFiles, verdictPath, ownBranch, verdictOf } from './j22.js';
 import { portfolioKind, parsePortfolioRecord, PORTFOLIO_BLOB_MAX } from './portfolio.js';
+import { portfolioWaitingPaths } from './tl-waiting.js';
 
 // J12 (2026-10-16): the pull-request read counts 5 of a blob call's budget of 25.
 export const PULLS_COST = 5;
@@ -99,6 +100,9 @@ export const PORTFOLIO_POLL_MS = 300_000;
 // v2 (review round 1, B2 and N3): a card's parse keeps its problems apart from the answer path it never has,
 // and its `Milestone:` line; v1's entries are dropped and read again.
 export const PORTFOLIO_CACHE_KEY = 'desk-portfolio-blobs-v2';
+// S-020 :409, S-023 AC1: the histories of the files waiting in the portfolio, each kept for its file's version (its path
+// and blob), so one is read once and again only when that file changes.
+export const PORTFOLIO_HISTORY_KEY = 'desk-portfolio-history-v1';
 export const OLD_PORTFOLIO_CACHE_KEYS = ['desk-portfolio-blobs-v1'];
 
 export const REASON_WORDS = {
@@ -305,8 +309,11 @@ export function createDesk(opts) {
     // AC89 (l): the reads due KICK_BACK_MINUTES after a portfolio Done mark (times), and the read under way: its
     // generation (a read abandoned as pending is never applied), when it was asked, and its 5-minute deadline's timer.
     extraDue: [], extraReads: 0, gen: 0, askedAt: null, deadline: null, extra: false,
+    // S-023 AC3: since when a waiting file's history, asked for, has not been answered (AC16's can't-read state), or null
+    historyFailedAt: null,
   } : null;
   const pfCache = new Map();
+  const pfHist = new Map(); // `<path>@<blob sha>` -> { oldest, newest, oldestSha }
   if (pf && store && store.remove) for (const k of OLD_PORTFOLIO_CACHE_KEYS) store.remove(k);
   if (pf && store) {
     try {
@@ -314,6 +321,12 @@ export function createDesk(opts) {
       if (v && typeof v === 'object' && !Array.isArray(v)) for (const [k, rec] of Object.entries(v)) if (/^pf-(ideas|card|question):[0-9a-f]{40}$/.test(k)) pfCache.set(k, rec);
     } catch {
       // a cache that can't be read costs only its blobs, read again
+    }
+    try {
+      const v = store.getJSON(PORTFOLIO_HISTORY_KEY, {});
+      if (v && typeof v === 'object' && !Array.isArray(v)) for (const [k, h] of Object.entries(v)) if (h && Number.isFinite(Date.parse(h.oldest)) && Number.isFinite(Date.parse(h.newest))) pfHist.set(k, h);
+    } catch {
+      // the same: its histories are read again
     }
   }
   const pfRecords = () => {
@@ -337,8 +350,19 @@ export function createDesk(opts) {
     }
     return out;
   };
+  /** The files waiting in the portfolio now, each { path, key } (its history's key: its path and version); none, no read. */
+  const pfWaiting = () => (!pf || !pf.tree || pf.truncated ? [] : portfolioWaitingPaths(pf.tree.keys()).map((path) => ({ path, key: `${path}@${pf.tree.get(path).sha}` })));
+  const pfMissingHistory = () => pfWaiting().filter((x) => !pfHist.has(x.key)).map((x) => x.path);
+  const pfHistory = () => new Map(pfWaiting().filter((x) => pfHist.has(x.key)).map((x) => [x.path, pfHist.get(x.key)]));
   const pfPersist = () => {
+    const waits = new Set(pfWaiting().map((x) => x.key));
+    for (const k of [...pfHist.keys()]) if (!waits.has(k)) pfHist.delete(k);
     if (!store) return;
+    try {
+      store.setJSON(PORTFOLIO_HISTORY_KEY, Object.fromEntries(pfHist));
+    } catch {
+      // kept in memory for this opening
+    }
     const live = new Set();
     if (pf.tree) for (const [path, e] of pf.tree) { const k = portfolioKind(path); if (k) live.add(`${k}:${e.sha}`); }
     for (const k of [...pfCache.keys()]) if (!live.has(k)) pfCache.delete(k);
@@ -442,14 +466,27 @@ export function createDesk(opts) {
         }
         if (outcome.ok && pf.truncated) outcome = { ok: false, reason: 'too-many', keep: true };
         if (outcome.ok) {
-          // At most one blob call a read (A3): what passes its 25 waits for the next read.
+          // At most one blob call a read (A3): what passes its 25 waits for the next read. The histories of the files
+          // waiting there (each 2 of the 25) take the room its blobs leave; with none waiting nothing more is asked. As a
+          // project's, they never hold this read back or fail it, but for a rate limit: they date the timeline's steps only.
           const need = pfMissing();
-          if (need.length) {
-            const batch = need.slice(0, BLOB_BATCH);
+          const batch = need.slice(0, BLOB_BATCH);
+          const shas = [...new Set(batch.map((x) => x.sha))];
+          const hist = pfMissingHistory().slice(0, Math.floor((BLOB_BATCH - shas.length) / 2));
+          if (batch.length || hist.length) {
             pf.blobCalls++;
-            const b = await call('/api/blobs', { target: 'portfolio', blobs: [...new Set(batch.map((x) => x.sha))] });
+            const b = await call('/api/blobs', { target: 'portfolio', blobs: shas, ...(hist.length ? { history: hist } : {}) });
             if (gen !== pf.gen) return;
-            if (!b.ok) outcome = { ok: false, reason: b.reason || 'network' };
+            let unread = 0;
+            for (const path of hist) {
+              const h = b.ok && b.json.history && Array.isArray(b.json.history[path]) ? parseHistory(b.json.history[path]) : null;
+              if (h && h.ok && h.oldest && h.newest) {
+                pfHist.set(`${path}@${pf.tree.get(path).sha}`, { oldest: h.oldest.toISOString(), newest: h.newest.toISOString(), ...(h.oldestSha ? { oldestSha: h.oldestSha } : {}) });
+              } else unread += 1;
+            }
+            if (hist.length) pf.historyFailedAt = unread ? pf.historyFailedAt ?? clock.now() : null;
+            if (!batch.length && !(b.ok && b.json.reason === 'rate-limit')) pfPersist();
+            else if (!b.ok) outcome = { ok: false, reason: b.reason || 'network' };
             else if (b.json.state !== 'ok') outcome = { ok: false, reason: b.json.reason || 'github', retryAfter: b.json.retryAfter };
             else {
               for (const x of batch) {
@@ -636,7 +673,10 @@ export function createDesk(opts) {
         const since = Date.parse(r.run_started_at || r.created_at) || 0;
         const got = d.shas.get(r.head_sha);
         const made = got ? got.list.filter((x) => x && x.id != null && Date.parse(x.created_at) >= since) : [];
-        if (!got || got.at < since || (!made.length && stale(got))) {
+        // deployments made since the attempt began, each one's statuses read and none naming the run: its own was made
+        // after the list was read (another run of the same commit made these), so the list is read again
+        const others = made.every((x) => { const l = (d.statuses.get(String(x.id)) || { list: [] }).list; return l.length && !l.some((y) => y && String(y.target_url).includes(`/actions/runs/${r.id}/`)); });
+        if (!got || got.at < since || (others && stale(got))) {
           if (!deployments.includes(r.head_sha)) deployments.push(r.head_sha);
           continue;
         }
@@ -653,7 +693,10 @@ export function createDesk(opts) {
   desk.deploymentsOf = (name) => {
     const st = states.get(name);
     const d = (st && st.deploys) || { shas: new Map(), statuses: new Map() };
-    return { deployments: [...d.shas.values()].flatMap((x) => x.list),
+    // since when a read a waiting run needs has not been answered (S-023 AC3: AC16's can't-read state), or null
+    const due = d.failed && d.failed.size ? deploysDue(st, Infinity) : { deployments: [], deploymentStatuses: [] };
+    const failed = [...due.deployments, ...due.deploymentStatuses].filter((k) => d.failed.has(k)).map((k) => d.failed.get(k));
+    return { failedAt: failed.length ? Math.min(...failed) : null, deployments: [...d.shas.values()].flatMap((x) => x.list),
       deploymentStatuses: Object.fromEntries([...d.statuses].map(([k, v]) => [k, v.list])),
       more: new Set([...d.shas, ...d.statuses].filter(([, v]) => v.more).map(([k]) => k)) };
   };
@@ -1399,7 +1442,10 @@ export function createDesk(opts) {
       for (const k of batch[key] || []) {
         const v = r0 && r0[key] && typeof r0[key][k] === 'string' ? listOf(r0[key][k]) : null;
         // a full page may not be the whole list: it is kept as needing more, never as all there is (Reviewer N5)
-        if (v) into.set(k, { list: v, at: clock.now(), poll: st.polls, more: v.length >= 100 });
+        if (v) { into.set(k, { list: v, at: clock.now(), poll: st.polls, more: v.length >= 100 }); if (d.failed) d.failed.delete(k); } else {
+          d.failed = d.failed || new Map();
+          if (!d.failed.has(k)) d.failed.set(k, clock.now());
+        }
       }
     }
     // J25 (VT1): a blob asked for and not answered (a call that failed, a state other than ok, as a blob the function
@@ -2082,10 +2128,12 @@ export function createDesk(opts) {
   desk.cacheSize = () => blobCache.size;
   /**
    * J23 (stage 6b): the portfolio as last read, or null with no `portfolio` in J7 (6a's state) or outside
-   * the MD sandbox: { repo, defaultBranch, head, headAt, tree, truncated, records (path → parsed), lastSuccessAt,
+   * the MD sandbox: { repo, defaultBranch, head, headAt, tree, truncated, records (path → parsed), history (path → {
+   * oldest, newest }, of the files waiting there), historyFailedAt (since when one asked for is not answered, or null), lastSuccessAt,
    * failure: { kind: 'access' | 'other', reason, since } | null, readAt, checking, polls, blobCalls }.
    */
   desk.portfolio = () => (pf ? { ...pfConf, head: pf.head, headAt: pf.headAt, tree: pf.tree, truncated: pf.truncated, records: pfRecords(),
+    history: pfHistory(), historyFailedAt: pfMissingHistory().length ? pf.historyFailedAt : null,
     lastSuccessAt: pf.lastSuccessAt, failure: pf.failure, readAt: pf.readAt, checking: pf.checking, polls: pf.polls, blobCalls: pf.blobCalls,
     extraReads: pf.extraReads, extraDue: [...pf.extraDue] } : null);
   /** J22 (the MD sandbox): what the board judges a project's pull requests from, as last read. */

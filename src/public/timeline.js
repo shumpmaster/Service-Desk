@@ -12,7 +12,7 @@
 import { resolvePlace, isTimelineAddress } from './lib/tl-address.js';
 import { shellTree } from './lib/tl-shell.js';
 import { keepAt, keptAt, readKept } from './lib/tl-place.js';
-import { homeModel, homeNode, bannerNodes, badgeOf, phaseOf } from './lib/tl-home.js';
+import { homeModel, homeNode, needsNode, bannerNodes, badgeOf, phaseOf } from './lib/tl-home.js';
 import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting } from './lib/tl-waiting.js';
 import { pageModel, pageNode, pageLabelPhase, PAGE_SIZE } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
@@ -444,6 +444,8 @@ export function pageOf(pl, world, home, view, opener = null) {
     // L-0093: the list's read, never the desk's, so `page` marks it)
     read: pg.failing && hp.state !== 'cant' ? { ok: hp.ok ?? null, failed: pg.failing, failing: true, page: true } : { ok: hp.ok ?? null, failed: hp.failed ?? null, failing: hp.state === 'cant' },
     listAt: pg.listAt || null,
+    // a page that keeps no list (the portfolio): what home's read holds of it, its last move (M7 audit B2)
+    lists: pg.lists !== false, lastMoved: pg.lists === false && hp.newest != null ? hp.newest : null,
     reader: pl.reader, runName: pg.runName, pullHead: pg.pullHead, pullChecks: pg.pullChecks, version: pg.version,
     opener: opener && opener.from ? { href: opener.from, label: opener.label } : null,
     unfinished: hp.state === 'checking', cantShow: hp.state === 'error', keptAt: hp.keptAt || (pg.failing ? pg.listAt : undefined),
@@ -705,6 +707,9 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         }
         // AC11: the row that loads the page of earlier events before the ones shown
         if (e.target && e.target.closest && e.target.closest('[data-earlier]')) loadEarlier(true);
+        // RoundButton: Now brings the list's Now line (or the line it ends with while it is read) to the centre (FixedCentre)
+        const now = e.target && e.target.closest && e.target.closest('[data-tonow]') ? document.querySelector('[data-row="now"], [data-row="checking"]') : null;
+        if (now) window.scrollBy(0, now.getBoundingClientRect().top - centreY(window, document));
         // TopPills: the phase pill's menu goes to a phase's row, at the centre (FixedCentre)
         const g = e.target && e.target.closest ? e.target.closest('[data-goto]') : null;
         const to = g ? document.getElementById(g.getAttribute('data-goto')) : null;
@@ -816,6 +821,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       }
       const page = r.place.screen === 'project' ? pageOf(r.place, world, home, pageView(r.place.project), opened) : null;
       if (page) page.bell = bell;
+      if (page && page.noList) desk.noList = true;
       if (page && world && typeof world.shown === 'function') world.shown(r.place.project);
       // piece 15: the page the owner left (home, Needs you, More or another project; the bell and the Words sheet are
       // drawn over it, so they leave nothing) is no longer wanted; a core screen leaves it too (leftTimeline)
@@ -824,6 +830,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       if (page) wanted = r.place.project;
       else if (leaving) wanted = null;
       const tree = shellTree({ place: r.place, notFound, desk }, { home: (pl, banners) => homeNode(home, banners),
+        // Needs you (AC18, AC20, AC54): the rows and count of home's own model, never a second list
+        needs: (pl, banners) => needsNode(home, banners),
         project: page ? (pl, banners) => pageNode(page, banners) : undefined,
         // the Words sheet (Glossary, AC53), over the frame: it returns where it was opened from (home, where its ? is,
         // when opened by its address), with the dotted word it was opened on lit and scrolled to, once
@@ -837,10 +845,14 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       }
       return { ...r, notFound, home, page, node: domOf(tree) };
     },
-    /** Keep where the owner is on this place (its scroll), on this device only (AC10). */
-    keepPlace(address) {
+    /** Keep where the owner was on this place (its scroll, `y`), on this device only (AC10). */
+    keepPlace(address, y) {
       try {
-        keepAt(store, address, { y: typeof window !== 'undefined' ? window.scrollY || 0 : 0 });
+        // while the place is being put back on a page not yet as long as it was, the scroll is the page's end, not the
+        // owner's: keeping it would lose the place before the page is long enough to hold it
+        const end = document.documentElement.scrollHeight - window.innerHeight;
+        if (typeof restored.get(address) === 'number' && y >= end - 1) return;
+        keepAt(store, address, { y });
       } catch {
         // the device's storage can't be written: the place is still the address
       }

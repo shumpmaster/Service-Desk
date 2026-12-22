@@ -459,18 +459,20 @@ def _card(st, gate, route_id, reason, resume=None, **extra):
     return action
 
 
-def _dispatch(ctx, st, route_id, role, stage, run_checks):
-    """A dispatch or check run, after the freeze pre-check and then the budget check (AC3)."""
+def _dispatch(ctx, st, route_id, role, stage, run_checks, card_route=None):
+    """A dispatch or check run, after the freeze pre-check and then the budget check (AC3).
+    model S-044 AC1: `card_route`, when given, is the route a card raised instead of the dispatch carries."""
+    card_route = card_route or route_id
     if stage != st["stage"]:
         st.update(stage=stage, sessions=0, attempts=0)
     exempt = role in BUDGET_EXEMPT
     # model S-023 AC12: the Definer's freeze session at stage 4 (a fix spec) is the freeze itself.
     if stage in FROZEN_STAGES and role != "definer-freeze" and not ctx.is_frozen(st.get("spec")):
-        return _card(st, "failure", route_id,
+        return _card(st, "failure", card_route,
                      "A dispatch at stage %d needs a frozen spec, and %s is not frozen (D-043, D-046)."
                      % (stage, st.get("spec") or "the item's spec"))
     if not exempt and st["sessions"] >= ctx.routing.budget:
-        return _card(st, "stop", route_id,
+        return _card(st, "stop", card_route,
                      "The session budget for stage %d (%d) is used up." % (stage, ctx.routing.budget),
                      budget=True)
     # A re-dispatch after a usage-limit outcome does not count against the budget (AC8).
@@ -479,6 +481,53 @@ def _dispatch(ctx, st, route_id, role, stage, run_checks):
     st.update(role=role, state="dispatched", last_verdict="none", dispatched_at=ctx.now_s)
     return {"kind": "dispatch", "route": route_id, "action": "run-checks" if run_checks else "dispatch",
             "role": role, "stage": stage, "spec": st.get("spec")}
+
+
+# model S-044 AC1: the lines a cut-short dispatch leaves after it, passed over by `interrupted_route`.
+INTERRUPTED_RESULTS = ("error", "timeout", "usage-limit")
+INTERRUPTED_CARD_ROUTES = ("attempts", "usage-limit", "malformed-return")
+
+
+def _cut_short_line(l):
+    """model S-044 AC1: a line `interrupted_route` passes over."""
+    if l.get("trigger") in ("outcome", "stall") and l.get("result") in INTERRUPTED_RESULTS:
+        return True
+    if l.get("trigger") == "outcome" and l.get("result") == "ok" and l.get("verdict") == "malformed":
+        return True
+    if l.get("action") == "card" and l.get("route") in INTERRUPTED_CARD_ROUTES:
+        return True
+    if l.get("trigger") == "decision" and l.get("word") == "retry":
+        return True
+    return l.get("trigger") == "anomaly"
+
+
+def interrupted_route(routing, lines, st):
+    """model S-044 AC1: the route of the dispatch a ready item's last dispatch was cut short on, or None.
+
+    Walks the item's log lines from the last backwards, passing over: an outcome line (`trigger` `outcome`)
+    or a stall line (`trigger` `stall`) whose `result` is `error`, `timeout` or `usage-limit`; an outcome
+    line whose `result` is `ok` and `verdict` `malformed`; a card line (`action` `card`) on route
+    `attempts`, `usage-limit` or `malformed-return`; a decision line (`trigger` `decision`) whose `word` is
+    `retry`; and an anomaly line (`trigger` `anomaly`). The first other line ends the walk: if it is a
+    dispatch line (`action` `dispatch`) whose `role` and `stage` equal the status's, and its route is in
+    the table with action `dispatch <that role>`, and that role is not `user-rep`, its route is returned;
+    otherwise None. A `user-rep` dispatch is passed over by name, so its `retry` stays on `ready-dispatch`
+    (model S-025)."""
+    for l in reversed(list(lines)):
+        if not isinstance(l, dict):
+            return None
+        if _cut_short_line(l):
+            continue
+        if l.get("action") != "dispatch":
+            return None
+        role = l.get("role")
+        if role != st.get("role") or l.get("stage") != st.get("stage") or role == "user-rep":
+            return None
+        for r in routing.routes:
+            if r["id"] == l.get("route"):
+                return r["id"] if r["action"] == "dispatch %s" % role else None
+        return None
+    return None
 
 
 def route_item(ctx, st, item=None):
@@ -524,6 +573,10 @@ def route_item(ctx, st, item=None):
         role = "checks"
     elif act == "dispatch item-role":
         role = st["role"]
+        # model S-044 AC1: a dispatch cut short resumes on its own route; a card raised instead keeps rid.
+        resumed = interrupted_route(ctx.routing, lines, st)
+        if resumed:
+            return rid, st, _dispatch(ctx, st, resumed, role, st["stage"], False, card_route=rid)
     else:
         role = act[len("dispatch "):]
     return rid, st, _dispatch(ctx, st, rid, role, r.get("then_stage", st["stage"]), act == "run-checks")

@@ -149,7 +149,7 @@ test('J13: #/p/<repo>/s/about/<repo>, …/s/sessions/<session id>, …/s/milesto
 // (copied unchanged), where the two s012 questions have their answer records on main and left the list.
 test('J13 awkward: a step no longer waiting opens its sheet, says it is done or no longer waiting, with its record (AC24; part 3\'s sd-2026-11-17-answered)', () => {
   const { data } = loadD2('from-d3/S018-D3-J4-sd-2026-11-17-answered');
-  const gone = data.expect_waiting.filter((x) => x.present === false).map((x) => x.match.id);
+  const gone = data.expect_waiting.filter((x) => x.present === false && x.match.id !== undefined).map((x) => x.match.id); // an entry with no id names no step to open: "Correct the test (Recommended)", decisions/questions/P-005-m7-red-checks.md
   assert.ok(gone.length >= 2, 'the case lists no step that left the waiting list');
   const project = deskProject(data, data.projects[0].project);
   const j4 = j4Of(data);

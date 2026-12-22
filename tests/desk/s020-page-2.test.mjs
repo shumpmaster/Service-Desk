@@ -41,12 +41,12 @@ test('B1: while the events are unread the phase pill\'s menu says its phases are
   const t = textOf(pageNode(m));
   assert.ok(t.includes('Checking Desk…'));
   assert.ok(t.includes('Its phases show here once they are read.'), 'the menu is being read');
-  assert.ok(!t.includes('When a plan is on record'), 'the menu is being read');
+  assert.ok(!t.includes('None on record yet'), 'the menu is being read');
   const read = textOf(pageNode(pageModel(base([], { files: {} }))));
-  assert.ok(read.includes('No phases yet') && read.includes('When a plan is on record, its phases and gates show here.'), 'once read with no plan, the pill and its menu say so in piece 14\'s words');
+  assert.ok(read.includes('No phases yet') && read.includes('None on record yet. When the AI team files a plan for this project, its phases and gates show here.'), 'once read with no plan, the pill and its menu say so in v56\'s words');
   // a plan with no work in a phase yet: the pill names the plan's first phase, and its menu says the same, never "no plan"
   const planned = textOf(pageNode(pageModel(base([]))));
-  assert.ok(planned.includes('No work is on record in a phase yet; the plan begins with Build.') && !planned.includes('When a plan is on record'), planned);
+  assert.ok(planned.includes('No work is on record in a phase yet; the plan begins with Build.') && !planned.includes('None on record yet'), planned);
 });
 
 test('B1: while the runs at work are unread, the sessions sheet\'s pipeline and At work now say "Checking", never "No run…"', () => {
@@ -148,6 +148,26 @@ test('Design 1: taps redraw through the page\'s DOM path: opening a fold, "Earli
     } finally {
       console.error = ce;
     }
+  } finally {
+    dom.restore();
+  }
+});
+
+test('RoundButton: a tap on the round Now brings the list\'s Now line to the centre (FixedCentre)', async () => {
+  const at = addressOf(place('project', { project: REPO }));
+  const dom = installDom(at);
+  try {
+    const { createTimeline } = await import(`../../src/public/timeline.js?now=${Date.now()}`);
+    const { centreY } = await import('../../src/lib/tl-map.js');
+    const events = Array.from({ length: 30 }, (_, k) => ev(k + 1));
+    const world = { projects: [REPO], pages: { [REPO]: { events, levels: levelsOf(events), files: PLAN, sessions: [], runsActive: [] } },
+      home: { now: NOW, openedAt: NOW, projects: [{ project: REPO, url: 'u', read: { ok: NOW, failed: null }, events: [], newest: null, phase: null }], waiting: [], feed: null } };
+    dom.document.body.append(createTimeline(null, { fresh: true }).view(at, world).node);
+    const line = dom.document.querySelector('[data-row="now"]');
+    const off = line.getBoundingClientRect().top - centreY(dom.window, dom.document);
+    assert.ok(off > 100, 'the Now line is below the centre');
+    dom.document.querySelector('.tl-round').click();
+    assert.equal(dom.window.scrollY, off, 'scrolled by just what brings it there');
   } finally {
     dom.restore();
   }

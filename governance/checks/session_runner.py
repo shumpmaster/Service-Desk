@@ -683,11 +683,12 @@ def _any(patterns, n):
 
 
 def superseded_spec(source, entry):
-    """The spec a Definer's session supersedes (model S-013 AC7): the old spec the owner's latest
-    answer replaced, which is the last spec on the item's status file's superseded list that has a
-    file in the source tree (one listed after it with no file never got written), if that file is not
-    yet marked `superseded`; else None. Specs earlier on the list are not briefed: one superseded only
-    in part (a milestone it still records) stays as it is."""
+    """The spec a Definer's session supersedes (model S-013 AC7, model S-044 AC4): the old spec the owner's
+    latest answer replaced. Walks the item's status file's superseded list back from the end, passing over
+    an id that is not a spec id, is the entry's own spec, or has no spec file in the source tree (one listed
+    after it with no file never got written); stops at the first id that has a file and returns it if that
+    file is not yet marked `superseded`, else None. Specs earlier on the list are not briefed: one
+    superseded only in part (a milestone it still records) stays as it is."""
     data = read_regular(os.path.join(source, "status", "%s.toml" % entry["item"]))
     try:
         st = tomllib.loads(data.decode("utf-8")) if data is not None else {}
@@ -866,7 +867,7 @@ def cmd_pack(a):
                     write_bytes(os.path.join(pack, rel), data)
                     manifest[rel] = sha_bytes(data)
                     copied = True
-                    if is_fb and not is_read:
+                    if is_fb:     # model S-044 AC2: named whether or not the role also reads it
                         feedback.append(rel)
         if not copied and kind != "dir":
             source_paths.append(n)

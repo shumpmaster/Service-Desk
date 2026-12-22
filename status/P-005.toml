@@ -1,16 +1,16 @@
 # Written only by the Orchestrator (model S-012 AC1).
 kind = "project"
-stage = 3
+stage = 5
 state = "dispatched"
-role = "definer-freeze"
+role = "checks"
 last_verdict = "none"
 plan_round = 2
 build_round = 0
 confirm_used = false
-attempts = 0
+attempts = 1
 sessions = 1
-dispatched_at = "2026-12-06T19:50:01Z"
-card = 12
+dispatched_at = "2026-12-07T01:21:50Z"
+card = 13
 gate_n = 3
 spec = "S-020"
 superseded = ["S-010", "S-011", "S-012", "S-013", "S-015", "S-016", "S-017", "S-018", "S-019"]

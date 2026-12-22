@@ -27,6 +27,11 @@ export const GATE_NAMES = Object.freeze({
   'dor-fail': 'Readiness card', stop: 'Stop card', failure: 'Failure card',
   dor: 'Design gate', criteria: 'Build gate', launch: 'Launch gate',
 });
+/**
+ * J4's `name` of the three kinds S-019 adds, a merge card's by its step (AC53): one name each, taken from here by J4's
+ * list and by the core Waiting screen (src/lib/board.js), so the two never say it differently.
+ */
+export const STEP_NAMES = Object.freeze({ hold: 'Hold card', 'by-hand': 'Merge by hand', conflict: 'Merge conflict', 'missing-card': 'Card file not found' });
 /** The gates whose cards are gate cards (J4 `gate`); every other card is a decision card (`card`). */
 export const GATE_KINDS = Object.freeze(['dor', 'criteria', 'launch']);
 /** A gate holds up its phase (J4 `holds_up`): the phase it opens (src/lib/j11.js GATE_PHASE's words). */
@@ -347,11 +352,11 @@ export function entriesOfModel(repo, model, ctx = {}) {
       // of several hold cards, the newest is told only once every one's adding commit is read; until then none is
       // dated (S-023 AC3): the read model flags each whose time it lacks, and each needs its adding commit
       const id = f.hold.path.replace(/^queue\//, '').replace(/\.md$/, '');
-      out.push(withDue({ id, project: repo, kind: 'hold', name: 'Hold card', title: f.title,
+      out.push(withDue({ id, project: repo, kind: 'hold', name: STEP_NAMES.hold, title: f.title,
         open_key: w ? w.key : waitKey(repo, 'hold', f.hold.path), holds_up: NR }, byAdding(history, f.hold.path), [f.hold.path], history));
     } else if (f.kind === 'merge') {
       const id = f.merge.path.replace(/^queue\//, '').replace(/\.md$/, '');
-      out.push(withDue({ id, project: repo, kind: 'merge', name: f.merge.step === 'conflict' ? 'Merge conflict' : 'Merge by hand', title: f.title,
+      out.push(withDue({ id, project: repo, kind: 'merge', name: STEP_NAMES[f.merge.step], title: f.title,
         open_key: w ? w.key : waitKey(repo, 'merge', f.merge.path), holds_up: holdsUpOf({ item: f.merge.item }, c2) },
       byAdding(history, f.merge.path), [f.merge.path], history));
     } else if (f.kind === 'status-card') {
@@ -360,7 +365,7 @@ export function entriesOfModel(repo, model, ctx = {}) {
       const st = c2.records.get(path);
       const fields = st && st.ok && st.fields ? st.fields : {};
       const d = missingCardDue(path, fields.gate, fields.card, { fileHistory: ctx.fileHistory, filesAt: ctx.filesAt, history, reachedMain: ctx.reachedMain });
-      out.push(withDue({ id: `status:${item}`, project: repo, kind: 'missing card', name: 'Card file not found', title: f.title,
+      out.push(withDue({ id: `status:${item}`, project: repo, kind: 'missing card', name: STEP_NAMES['missing-card'], title: f.title,
         open_key: waitKey(repo, 'missing-card', path), holds_up: holdsUpOf({ item }, c2) }, d, [path], history));
     } else if (f.kind === 'deploy' && f.deploy && f.deploy.id != null) {
       const r = list(runs).find((x) => x && x.id === f.deploy.id);

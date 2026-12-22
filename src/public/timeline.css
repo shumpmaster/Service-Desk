@@ -130,11 +130,10 @@ html.tl-page .tl a.tl-textbtn { display: inline-flex; align-items: center; min-h
   width: var(--size-round); height: var(--size-round); border-radius: var(--radius-full); display: grid; place-items: center; color: var(--text-1);
   background: var(--surface-floating); box-shadow: var(--shadow-float); -webkit-backdrop-filter: blur(30px) saturate(2.4); backdrop-filter: blur(30px) saturate(2.4); }
 .tl-round .i { width: 26px; height: 26px; }
-.tl-round:disabled { opacity: .35; cursor: default; }
 
 /* presses: controls dip to .96 (duration-press, ease); with reduced motion, none */
 @media (prefers-reduced-motion: no-preference) {
-  .tl-tab:active, .tl-round:not(:disabled):active, .tl-circ:active { transform: scale(.96); transition: transform 100ms cubic-bezier(.2,.8,.2,1); }
+  .tl-tab:active, .tl-round:active, .tl-circ:active { transform: scale(.96); transition: transform 100ms cubic-bezier(.2,.8,.2,1); }
 }
 
 /* glass is solid with reduced transparency or more contrast (token surface-floating's usage) */
@@ -173,6 +172,10 @@ html.tl-page .tl a.tl-textbtn { display: inline-flex; align-items: center; min-h
 .tl-banner.stopped b { color: var(--status-bad-tag); }
 .tl-banner.late b { color: var(--status-wait-tag); }
 
+/* Needs you (NeedsTab, .dk-ny .lt): the large title as home's, on the ground, with no band */
+.tl-ny { display: block; }
+.tl-hh.flat { padding-bottom: 0; background: none; box-shadow: none; }
+
 .tl-hb { padding: 14px var(--space-16) 8px; }
 /* PriorityList */
 .tl-prl-sum { margin: 4px 4px 2px; font: 400 17px/23px var(--font-sans); color: var(--text-1); }
@@ -189,7 +192,12 @@ html.tl-page .tl a.tl-textbtn { display: inline-flex; align-items: center; min-h
 .tl-prl-row .ev b { color: var(--text-1); font-weight: 600; }
 .tl-prl-row .code { font: 400 12px/16px var(--font-sans); color: var(--text-2); }
 .tl-prl-row .q { font: 600 16px/21px var(--font-sans); color: var(--text-1); }
-.tl-prl-row .why { font: 400 13px/18px var(--font-sans); color: var(--text-2); }
+/* what it holds up and how long it waited, on one line, or two where they don't fit: the "·" between them sits in the
+   12 before the wait, and the row's first 12 is cut, so a line never begins or ends with it */
+.tl-prl-row .why { display: flex; flex-wrap: wrap; align-items: baseline; margin-left: -12px; clip-path: inset(0 0 0 12px); font: 400 13px/18px var(--font-sans); color: var(--text-2); }
+.tl-prl-row .why > * { padding-left: 12px; }
+.tl-prl-row .why .wt { position: relative; }
+.tl-prl-row .why .sep { position: absolute; left: 0; width: 12px; text-align: center; }
 /* the short form's "Your answer brings:" (ShortCard; v56 .dc-yield: 13/18 in the second ink, its label in the first) */
 .tl-prl-row .yield { font: 400 13px/18px var(--font-sans); color: var(--text-1-soft); }
 .tl-prl-row .yield b { font-weight: 600; color: var(--text-1); }
@@ -307,8 +315,9 @@ html.tl-page .tl .tl-npbtn.main { color: var(--ink-button-text); background: var
   font: 600 15px/20px var(--font-sans); color: var(--text-1); }
 .tl-pill > summary::-webkit-details-marker { display: none; }
 .tl-pill .nm { white-space: nowrap; }
-/* the project's name is never cut: the phase pill gives way (v45) */
-.tl-pill.proj > summary .nm { flex: 0 1 auto; }
+/* the phase pill gives way first (v45); a name still too long is cut inside its own pill, with an ellipsis (TopPills
+   v34: "a long project name ... is still cut"; M7 audit B3), its whole name kept in the pill's accessible name */
+.tl-pill.proj > summary .nm { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .tl-pill.phase { flex: none; }
 .tl-pill .cv { width: 12px; height: 12px; flex: none; color: var(--text-2); }
 .tl-pill .ring { flex: none; display: grid; place-items: center; width: 18px; height: 18px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--status-ok-arc);
@@ -328,6 +337,9 @@ html.tl-page .tl .tl-menu-row { width: 100%; display: flex; align-items: center;
 .tl-pwait { margin: 0 0 var(--space-8); }
 /* ProjectStates: being read greys what was last read, with a slow sheen; can't read is a block above the list */
 .tl-pp > .tl-checking { margin: 4px 4px 8px; }
+/* ProjectStates' line for a page that keeps no list (the portfolio): .tl-checking's words, with no being-read dot */
+.tl-pstate { font: 400 13px/18px var(--font-sans); color: var(--text-2); }
+.tl-pp > .tl-pstate { margin: 4px 4px 8px; }
 .tl-list .tl-list-checking { margin: 0 0 6px; min-height: var(--size-hit); }
 /* being read: only icons fade, to .55; tags hold words, so they keep their colours (the round-3 ruling, after library
    72's ProjectStates contrast rule over v56 craft :3191). Every text goes to text-2, and words on the fill to

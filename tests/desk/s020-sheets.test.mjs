@@ -204,9 +204,9 @@ test('pageExtras: the run\'s workflow name, the pull request\'s head and the ver
   assert.equal(x.runName(8), null);
   assert.equal(x.pullHead(3), 'b');
   assert.equal(x.version, SHA);
-  // a pull request's checks: the runs already read on its head commit, matched by sha; none read, null, and false for one not in the open list, whose checks are never read
+  // a pull request's checks: the runs already read on its head commit, matched by sha; none of them on it, false
   assert.deepEqual(x.pullChecks(3).map((r) => [r.name, r.word]), [['tests', 'Running'], ['governance', 'Passed']]);
-  assert.equal(x.pullChecks(4), null);
+  assert.equal(x.pullChecks(4), false);
   assert.equal(x.pullChecks(5), false);
 });
 

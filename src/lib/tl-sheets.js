@@ -100,7 +100,7 @@ export const SHEET_WORDS = {
   recommended: 'Recommended',
   checks: 'Automatic checks',
   checksNotRead: 'Its checks are not read yet.',
-  checksNeverRead: 'The desk does not read its checks, so they are not shown here. They are one tap away on GitHub.',
+  checksNotListed: 'The desk does not read its checks one by one, so they are not listed here. They are one tap away on GitHub.',
   cantReadFile: 'The desk can’t read this file right now, so it is not shown here. It is one tap away on GitHub.',
   notRead: 'The desk has not read this file, so it is not shown here. It is one tap away on GitHub.',
   noOpening: 'This record opens with no plain paragraph, so its summary is shown first.',
@@ -485,7 +485,7 @@ export function eventSheet(e, ctx) {
     if (e.kind === 'pull request') {
       const runs = pr && typeof ctx.pullChecks === 'function' ? ctx.pullChecks(Number(pr[1])) : null;
       parts.push(n('h3', {}, SHEET_WORDS.checks));
-      if (!Array.isArray(runs) || !runs.length) parts.push(n('p', { class: 'by', 'data-k': 'tl-checklist' }, runs === false ? SHEET_WORDS.checksNeverRead : SHEET_WORDS.checksNotRead));
+      if (!Array.isArray(runs) || !runs.length) parts.push(n('p', { class: 'by', 'data-k': 'tl-checklist' }, runs === false ? SHEET_WORDS.checksNotListed : SHEET_WORDS.checksNotRead));
       else {
         parts.push(n('ul', { class: 'tl-checks', 'data-k': 'tl-checklist' }, runs.map((r) => n('li', { class: r.tone }, n('i', { class: 'd', 'aria-hidden': 'true' }),
           n('span', { class: 't' }, n('b', {}, r.name), ' ', n('span', { class: 'w' }, r.word)), code(r.id != null ? `run ${r.id}` : null)))));
@@ -956,7 +956,7 @@ export function runRow(r) {
 /**
  * From a project's reads: the workflow's name for a run id (the check pages read for J4), GitHub's head branch for a
  * pull request (`pulls`: those the page draws, GitHub's open list among them), a pull request's checks (the runs already read on its head commit, matched by sha;
- * null where none is read yet, false where the desk never reads them), and the version the page read (the main line's head). Nothing is read for them.
+ * false where none of those read is on it; null while the first read of the runs is to come), and the version the page read (the main line's head). Nothing is read for them.
  */
 export function pageExtras(repo, snap, pr, pulls = snap && snap.pulls && snap.pulls.list) {
   const names = new Map();
@@ -965,7 +965,7 @@ export function pageExtras(repo, snap, pr, pulls = snap && snap.pulls && snap.pu
   const heads = new Map(list(pulls).filter((x) => x && Number.isInteger(x.number) && str(x.head)).map((x) => [x.number, x.head]));
   const shas = new Map(snap && snap.pullPages ? parsePulls(snap.pullPages).pulls.filter((x) => x && str(x.headSha)).map((x) => [x.number, x.headSha]) : []);
   return { runName: (id) => names.get(String(id)) || null, pullHead: (k) => heads.get(k) || null,
-    // false: one not in GitHub's open list, whose head commit's checks the desk never reads, so "yet" would never come
-    pullChecks: (k) => { if (snap && snap.pullPages && snap.pullPages.length && !shas.has(k)) return false; const sha = shas.get(k); const on = sha ? runs.filter((r) => r.headSha === sha) : []; return on.length ? on.map(runRow) : null; },
+    // the runs read are those on main's head commit and the newest, never one pull request's: none of them on its head is no "yet"
+    pullChecks: (k) => { if (!snap || !snap.checkPages) return null; const sha = shas.get(k); const on = sha ? runs.filter((r) => r.headSha === sha) : []; return on.length ? on.map(runRow) : false; },
     version: pr && typeof pr.head === 'string' ? pr.head : pr && pr.head && typeof pr.head.sha === 'string' ? pr.head.sha : null };
 }

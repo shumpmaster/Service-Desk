@@ -4,6 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { lineMerges, mergesOf, pullOfMessage } from '../../src/lib/pullcommits.js';
+import { pageExtras } from '../../src/lib/tl-sheets.js';
 import { homeModel, homeNode } from '../../src/lib/tl-home.js';
 import { memoryPageStore } from '../../src/lib/store.js';
 import { pageItemOf } from '../../src/lib/api.js';
@@ -514,18 +515,19 @@ test('S-020 AC4, AC53 (DOM): the Words sheet opened from the key closes back to 
   }
 });
 
-test('S-020:553: a pull request whose checks the desk never reads says so, and only one in the open list says they are not read yet', async () => {
+test('S-020:553: a pull request\'s sheet says the desk does not read its checks one by one, open or merged, and "not read yet" only before the first read of the runs', async () => {
   const { commits } = line();
-  const open = [restOf(5, shaOf('z'))];
-  for (const [name, list] of [[OM, open], [OM, []], [SD, open]]) {
-    const d = liveDesk({ [name]: { commits, pulls: () => [pullNode(1, { title: 'One', merge: 'm1' })], open: () => list } });
+  for (const name of [OM, SD]) {
+    const d = liveDesk({ [name]: { commits, pulls: () => [pullNode(1, { title: 'One', merge: 'm1' })], open: () => [restOf(5, shaOf('z'))] } });
     await d.open(name);
-    const sheet = (n) => d.drawn(name, { kind: 'event', id: eventOf(d.events(name), 'pull request', n).id });
-    assert.match(sheet(1), /The desk does not read its checks, so they are not shown here\./);
-    assert.doesNotMatch(sheet(1), /not read yet/);
-    if (list.length) assert.match(sheet(5), /Its checks are not read yet\./);
+    for (const n of [1, 5]) {
+      const said = d.drawn(name, { kind: 'event', id: eventOf(d.events(name), 'pull request', n).id });
+      assert.match(said, /The desk does not read its checks one by one, so they are not listed here\. They are one tap away on GitHub\./, `${name} #${n}`);
+      assert.doesNotMatch(said, /not read yet/);
+    }
     d.stop();
   }
+  assert.equal(pageExtras('x/y', { checkPages: null }, null).pullChecks(5), null, 'the first read of the runs is still to come');
 });
 
 // #4 is built on #3's commits (t1) and merges; its merge commit names #4

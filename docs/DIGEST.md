@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-22: 110 active rulings and 0 kills, from 125 ledger entries.
+As of 2026-12-22: 110 active rulings and 0 kills, from 126 ledger entries.
 
 ## Active rulings
 

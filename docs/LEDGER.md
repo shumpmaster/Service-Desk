@@ -1736,3 +1736,18 @@ options_considered: none; the owner ruled the form
 decided_by: chief-of-staff (carrying out L-0121 (1), decided by the owner)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0127 — The device's kept records move to a new key once more, so every ended session shows; and how the second merge's list settles its open points
+date: 2026-12-22
+type: reading
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: L-0125 names the kept records' key as desk-blobs-v9. The second merge reads one more fact from each session file, so a device that already used the first merge would never show 8 of Service-Desk's 63 placed sessions. The builds and reviews also met points where the frozen plan and the library's notes differ.
+decision: The key moves to desk-blobs-v10 and v9 joins the keys removed on load; each device reads its records once more after the second merge's deploy (about 500 record texts, 584 requests in the first 5 minutes, measured by the Reviewer), and L-0125 stands otherwise. The older desk still opens on such a device. Settled from the frozen plan and the owner's own later answers, as built: a finished decision keeps the state's own word "Done" (J3), not the library's "Answered"; the owner's words are quoted only where the record's "The owner's words, verbatim" section is one whole quotation, never from its second line; the branch map follows the phase in view, as the phase pill does (AC9; TopPills, answers 20 to 23); a merge into a branch other than main takes the middle weight (EventWeight); "What it changed: not recorded" stays on a row (AC55); an open session's start stays out of the list and the bell (S-025 AC8), while its handover, a finished record, stands in both; a rolled commit is counted where its merge is (J3), so one whose merge names no milestone leaves its milestone. Left for after M7: one role named both "the Critic" and "the reviewer" on spec reviews.
+licenses_next: the second merge of item/P-005, whose card names this entry
+options_considered: keeping the key, so that sessions fill in only as their files change; the library's notes over the frozen plan
+decided_by: chief-of-staff (build choices under L-0070, reported to the owner on the merge card)
+proposed_by: chief-of-staff
+reversibility: reversible

@@ -1781,3 +1781,18 @@ options_considered: before M7 (a plan revision and its review, new locked tests,
 decided_by: owner (decisions/questions/P-005-calm-line.md, 2026-12-22, "Next item after M7 (Recommended)")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0130 — The owner's phone try: M7 is not accepted yet; a new device's timeline must fill quickly, the jump goes to its place, the waiting cards are redrawn and Needs you floats
+date: 2026-12-22
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The owner tried the preview of 156ea7c7 on a phone. Their words, whole, are in docs/design/requests/2026-12-22-phone-try.md: "the timeline never actually populated"; the jump button "always brought me to the immediate "waiting on me cards"", "Not to the respective location on the timeline"; and two changes to how what waits is shown.
+decision: Four pieces of work. (1) A new device's timeline shows quickly; the first open of about 40 minutes with no list, accepted at S-025's freeze, is taken up again as a change to that plan. (2) Show on timeline opens the step it names (S-020 AC19, not met), and the round button goes to the timeline's place. (3) The waiting cards: smaller text, a clear split of title and body by font and spacing, more separation between cards. (4) Needs you opens at any point from a thin, semi-transparent, glass-like rounded bar at the right edge that shows and hides by itself, rather than sitting at the top of the scrolling page. (3) and (4) are drawn as a mockup for the owner before they are built.
+licenses_next: a draft plan for (1) to (4), for the owner's freeze; the mockup; no build beyond a frozen plan
+options_considered: none put; the owner's own request
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-22; docs/design/requests/2026-12-22-phone-try.md)
+proposed_by: owner
+reversibility: reversible

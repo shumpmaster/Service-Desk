@@ -595,11 +595,34 @@ export function mapNode(m, mm, counts, atNumber = null, ahead = null) {
 }
 
 // ---------- on the page ----------
-/** FixedCentre's centre line: the middle of the list's window, between the floating band and the tab bar. */
-/** How far down the page an element's middle stands from the pointer (FixedCentre), a level's heading standing for it. */
+/** The list's window: from the floating band's foot to the tab bar's top. */
+function listWindow(win, doc) {
+  const h = win && Number.isFinite(win.innerHeight) ? win.innerHeight : 0;
+  try {
+    const band = doc && doc.querySelector ? doc.querySelector('.tl-band') : null;
+    const bar = doc && doc.querySelector ? doc.querySelector('.tl-tabbar') : null;
+    const top = band ? Math.max(0, band.getBoundingClientRect().bottom) : 0;
+    const bottom = bar ? Math.min(h, bar.getBoundingClientRect().top) : h;
+    return bottom > top ? { top, bottom } : { top: 0, bottom: h };
+  } catch {
+    return { top: 0, bottom: h };
+  }
+}
+/** FixedCentre's centre line: the middle of the list's window. */
+export function centreY(win, doc) {
+  const { top, bottom } = listWindow(win, doc);
+  return (top + bottom) / 2;
+}
+const UNDER_BAND = 16; // the band's fade over the list (timeline.css .tl-band::after)
+/**
+ * How far down the page an element stands from where it lands: its middle from the pointer (FixedCentre), a level's heading
+ * standing for it; one taller than the room there its top just under the band, so its first words are in view and the
+ * pointer is still inside it.
+ */
 const offPointer = (el, win, doc) => {
   const r = ([...(el.children || [])].find((c) => c.classList && c.classList.contains('hd')) || el).getBoundingClientRect();
-  return r.top + r.height / 2 - centreY(win, doc);
+  const { top, bottom } = listWindow(win, doc);
+  return r.height > bottom - top - 2 * UNDER_BAND ? r.top - top - UNDER_BAND : r.top + r.height / 2 - (top + bottom) / 2;
 };
 /**
  * Brings one element to the pointer (FixedCentre). Scrolling moves the floating band, and with it the pointer, so it
@@ -614,19 +637,6 @@ export function toPointer(el, win, doc) {
     if (win.scrollY === was) return;
   }
 }
-export function centreY(win, doc) {
-  const h = win && Number.isFinite(win.innerHeight) ? win.innerHeight : 0;
-  try {
-    const band = doc && doc.querySelector ? doc.querySelector('.tl-band') : null;
-    const bar = doc && doc.querySelector ? doc.querySelector('.tl-tabbar') : null;
-    const top = band ? Math.max(0, band.getBoundingClientRect().bottom) : 0;
-    const bottom = bar ? Math.min(h, bar.getBoundingClientRect().top) : h;
-    return bottom > top ? (top + bottom) / 2 : h / 2;
-  } catch {
-    return h / 2;
-  }
-}
-
 /**
  * Where each lane's name goes along its lane, in the map's own units (the mockup's v13sync and v33Lanes): in sight
  * while any of its lane is (from the frame's left edge, never before the lane's first event, never past its last), then

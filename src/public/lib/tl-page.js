@@ -446,9 +446,13 @@ export function pageModel(input) {
   const open = view.open === 'all' ? 'all' : new Set([...(view.open instanceof Set ? view.open : []), ...auto]);
   const isOpen = (num) => open === 'all' || open.has(num);
   const seen = () => lp.timed.filter((x) => x.holders.every(isOpen));
-  const target = typeof input.event === 'string' ? rows.find((x) => x.row.event.id === input.event || x.row.rolled.some((y) => y.id === input.event)) : null;
+  // the event the list is drawn around: the one an address names, else the row the owner was left at where the newest
+  // page no longer draws it (`view.near`; AC10, AC48), which is no step at the pointer
+  const named = typeof input.event === 'string';
+  const aim = named ? input.event : typeof view.near === 'string' ? view.near : null;
+  const target = aim ? rows.find((x) => x.row.event.id === aim || x.row.rolled.some((y) => y.id === aim)) : null;
   // the folds holding the event an address names are opened by the page too, unless the owner closed one there (`view.shut`)
-  const shut = view.shut instanceof Set ? view.shut : new Set();
+  const shut = !named ? closed : view.shut instanceof Set ? view.shut : new Set();
   const held = target ? target.holders.filter((h) => !shut.has(h)) : [];
   if (target && open !== 'all') {
     for (const h of target.holders) open.add(h);
@@ -466,7 +470,7 @@ export function pageModel(input) {
     if (open !== 'all') for (const h of auto) if (!target.holders.includes(h) && !(view.open instanceof Set && view.open.has(h))) open.delete(h);
     auto = new Set(held);
     timed = seen();
-    const a = view.around && view.around.id === input.event ? view.around : {};
+    const a = view.around && view.around.id === aim ? view.around : {};
     win = windowAround(timed, timed.indexOf(target), { earlier: a.earlier || 0, later: a.later || 0 });
   }
   // AC11 ("opening a fold … loads earlier events in pages, … never all at once"): a fold the owner opened shows its own
@@ -517,7 +521,7 @@ export function pageModel(input) {
   const mm = noList ? null : mapModel(mapBaseV, mapState(view), { auto, waiting });
   return { now, tz, project, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line, mm, lpRows: rows, noList,
     lastMoved: noList && Number.isFinite(ms(input.lastMoved)) ? ms(input.lastMoved) : null,
-    read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, pullsFailed: input.pullsFailed || null, tree, window: win, isOpen, auto, inWindow, target: target ? target.row.event.id : null,
+    read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, pullsFailed: input.pullsFailed || null, tree, window: win, isOpen, auto, inWindow, target: named && target ? target.row.event.id : null,
     waiting, offMain: new Set(list(input.offMain)), quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
     projects: list(input.projects), phase, sheet: input.sheet || null, reader: typeof input.reader === 'string' ? input.reader : null, opened: input.opened || null,
     rolls: view.rolls instanceof Map ? view.rolls : new Map(),
@@ -540,7 +544,7 @@ export function pageModel(input) {
     readOnce: Boolean(input.read && input.read.ok) && input.cantShow !== true,
     listKnown: Boolean(input.read && input.read.ok) && input.unfinished !== true && input.cantShow !== true && input.listHeld !== false,
     paths: new Set(Array.isArray(input.paths) ? input.paths : Object.keys(input.files && typeof input.files === 'object' ? input.files : {})),
-    hasPlan: plans.size > 0, shown: visible.filter((x) => x.row.time != null && inWindow(x.row)).length, around: back ? input.event : null,
+    hasPlan: plans.size > 0, shown: visible.filter((x) => x.row.time != null && inWindow(x.row)).length, around: back ? aim : null,
     // the long words the owner opened in this opening (checklist 16)
     long: view.long instanceof Set ? view.long : null };
 }
@@ -671,6 +675,19 @@ function walkDrawn(m, level, event) {
     }
   };
   walk(m.tree, true);
+}
+/**
+ * Where a row the owner was left at (`id`, its time `t`) is on the list now: { id, drawn }, `id` the event whose row it is:
+ * its own, else the row it is rolled into, else, where the list or the map's filter no longer holds it, the nearest in
+ * time; `drawn` whether the page draws that row. Null where nothing says.
+ */
+export function heldRow(m, { id = null, t = null } = {}) {
+  let hit = id ? m.lpRows.find((x) => x.row.event.id === id || x.row.rolled.some((y) => y.id === id)) : null;
+  if ((!hit || !keeps(m, hit.row.event)) && Number.isFinite(t)) {
+    hit = null;
+    for (const x of m.lpRows) if (x.row.time != null && keeps(m, x.row.event) && (!hit || Math.abs(x.row.time - t) < Math.abs(hit.row.time - t))) hit = x;
+  }
+  return hit ? { id: hit.row.event.id, drawn: hit.holders.every(m.isOpen) && m.inWindow(hit.row) && keeps(m, hit.row.event), holders: hit.holders } : null;
 }
 /** The list's rows as the page draws them, top down: { item, event, number, title, kind, state_word, writer, time, marks, rolled_up, code }. */
 export function drawnRows(m) {

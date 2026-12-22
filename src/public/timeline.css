@@ -573,6 +573,7 @@ html.tl-page .tl .tl-recs a { display: grid; grid-template-columns: 1fr auto; co
 .tl-ho h2 { margin-right: 0; }
 .tl-ev .tl-ho { display: flex; flex-direction: column; gap: 4px; margin: 4px 0; overflow-wrap: anywhere; }
 .tl-ev .tl-ho p { margin: 0; }
+.tl-ev .tl-ho .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 .tl-ev .tl-ho .ln { font: 400 14px/19px var(--font-sans); color: var(--text-1); }
 .tl-ev .tl-ho .ln b { font-weight: 600; }
 .tl-ev .sid { margin: 2px 0 0; }

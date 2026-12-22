@@ -441,13 +441,19 @@ export function pageModel(input) {
       if (!own.has(h)) own.set(h, []);
       own.get(h).push(x);
     }
+    const inFolds = new Set();
     for (const [h, xs] of own) {
-      const k = (pagesOf.get(h) || 1) * PAGE_SIZE;
-      for (const x of xs.slice(0, k)) kept.add(x.row);
-      const rest = xs.slice(k).filter((x) => x.row.time < win.from || x.row.time > win.to);
-      if (rest.length) foldHidden.set(h, rest);
+      for (const x of xs.slice(0, PAGE_SIZE)) kept.add(x.row);
+      // the pages after the first are counted from the rows the list does not draw already, so each tap shows more
+      const left = xs.slice(PAGE_SIZE).filter((x) => x.row.time < win.from || x.row.time > win.to);
+      const k = ((pagesOf.get(h) || 1) - 1) * PAGE_SIZE;
+      for (const x of left.slice(0, k)) kept.add(x.row);
+      if (left.length > k) foldHidden.set(h, left.slice(k));
+      for (const x of left.slice(k)) inFolds.add(x.row);
     }
-    win = { ...win, foldHidden, hidden: win.hidden.filter((x) => !kept.has(x.row)), later: win.later.filter((x) => !kept.has(x.row)) };
+    // a row left out of such a fold is counted on that fold's own line, never on the list's too
+    const out = (x) => !kept.has(x.row) && !inFolds.has(x.row);
+    win = { ...win, foldHidden, hidden: win.hidden.filter(out), later: win.later.filter(out) };
   }
   if (target && open !== 'all') for (const h of target.holders) if (shut.has(h)) open.delete(h);
   const visible = rows.filter((x) => x.holders.every(isOpen));
@@ -972,8 +978,10 @@ function levelNode(r, m) {
   const more = open && m.window.foldHidden ? m.window.foldHidden.get(r.number) : null;
   const moreW = more ? foldMoreWords(more, m) : null;
   // a fold the page opens itself (the newest event's, an address's event's) says so (`data-auto`), and every fold says how
-  // the page drew it (`data-drawn`): the browser's own word that a fold opened as it was drawn is not the owner's tap
-  return n('details', { class: `tl-lv ${r.item}`, 'data-row': r.number, id: `row-${r.number}`, 'data-fold': `${m.project} ${r.number}`, open,
+  // the page drew it (`data-drawn`): the browser's own word that a fold opened as it was drawn is not the owner's tap.
+  // Its key carries that too: a redraw (sandbox.js's morph) leaves a fold it keeps as the owner has it, and draws it anew
+  // where the page now means it open or shut (an event's page, its project's page, a sheet closed: AC48)
+  return n('details', { class: `tl-lv ${r.item}`, 'data-row': r.number, id: `row-${r.number}`, 'data-fold': `${m.project} ${r.number}`, 'data-k': `tl-fold ${m.project} ${r.number} ${open ? 'open' : 'shut'}`, open,
     'data-auto': m.auto && m.auto.has(r.number) ? 'yes' : null, 'data-drawn': open ? 'open' : 'shut' },
     n('summary', { class: 'hd' }, head, n('span', { class: 'cnt' }, evs ? plural(evs, 'event', 'events') : reading ? PAGE_WORDS.checking : 'No events yet'), icon('down', 'cv'),
       r.item === 'sprint' ? sprintLines(r, m) : null),
@@ -1034,7 +1042,7 @@ function eventNode(r, m) {
       outcomeNode(e, m),
       n('span', { class: 'st' }, n('span', { class: `tl-state ${STATE_CLASS[st] || 'q'}` }, e.state_word || NR), marks),
       // the step an address opens is shown in the row it is rolled into, with what it changed (ShortCard at the pointer)
-      r.rolled.length ? n('details', { class: 'tl-rolled', open: r.rolled.some((y) => y.id === m.pointer) },
+      r.rolled.length ? n('details', { class: 'tl-rolled', 'data-k': `tl-rolled ${e.id} ${r.rolled.some((y) => y.id === m.pointer) ? 'open' : 'shut'}`, open: r.rolled.some((y) => y.id === m.pointer) },
         n('summary', {}, r.rolled.length === 1 ? `1 more step: ${titleOf(r.rolled[0])}` : `${r.rolled.length} more steps`),
         n('ul', {}, r.rolled.map((y) => n('li', { 'data-event': y.id }, code(y.number), ' ', titleOf(y), ' ', n('span', { class: `tl-state ${STATE_CLASS[String(y.state || '').toLowerCase()] || 'q'}` }, y.state_word || NR),
           y.id === m.pointer ? outcomeNode(y, m) : null)))) : null));

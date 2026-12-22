@@ -144,7 +144,7 @@ test('AC11, J13: an old event\'s address draws a page of rows around it, and eac
   // an event on the newest page keeps that page, with no later row
   const near = at(2490);
   assert.equal(rows(near).length, 20);
-  assert.equal(key(pageNode(near), 'tl-later'), undefined);
+  assert.ok(!key(pageNode(near), 'tl-later'));
 });
 
 // ---------- the live page ----------
@@ -152,7 +152,7 @@ const home = (over = {}) => ({ now: NOW, openedAt: NOW, projects: [{ project: RE
 const worldOf = (events, files = PLAN, waiting = []) => ({ projects: [REPO], pages: { [REPO]: { events, levels: levelsOf(events, files), files, sessions: [], runsActive: [] } }, home: home({ waiting }) });
 const PAGE = addressOf(place('project', { project: REPO }));
 /** The page as sandbox.js drives it, over the fake document: `open` draws an address and puts its place. */
-async function live(store, run, { fresh = true } = {}) {
+async function live(store, run, { fresh = true, morph = null } = {}) {
   const dom = installDom(PAGE);
   dom.document.documentElement.scrollHeight = 1e6;
   try {
@@ -163,7 +163,13 @@ async function live(store, run, { fresh = true } = {}) {
       dom.location.hash = address;
       const node = tl.view(address, world).node;
       const old = dom.document.querySelector('section.tl');
-      if (old) old.replaceWith(node); else dom.document.body.append(node);
+      if (morph) {
+        // as sandbox.js shows it: the new drawing patched onto the one on the screen
+        const next = dom.document.createElement('main');
+        next.append(node);
+        const main = dom.document.querySelector('main');
+        if (main) morph(main, next); else dom.document.body.append(next);
+      } else if (old) old.replaceWith(node); else dom.document.body.append(node);
       if (was && was !== address) tl.leftPlace(was);
       was = address;
       tl.restorePlace(address);
@@ -173,6 +179,15 @@ async function live(store, run, { fresh = true } = {}) {
   } finally {
     dom.restore();
   }
+}
+/** sandbox.js's own morph, taken from its source as written (as s020-ahead.test.mjs does). */
+function realMorph() {
+  const src = readFileSync(new URL('../../src/public/sandbox.js', import.meta.url), 'utf8');
+  const onAt = src.indexOf('function on(el, type, fn) {');
+  const [from, to] = [src.indexOf('const tagOf = (n) =>'), src.indexOf('/** Every element under `root`')];
+  assert.ok(onAt > 0 && from > 0 && to > from, 'the morph is where sandbox.js keeps it');
+  // eslint-disable-next-line no-new-func
+  return new Function(`${src.slice(onAt, src.indexOf('\n}\n', onAt) + 3)}\n${src.slice(from, to)}\nreturn morphChildren;`)();
 }
 const MANY = Array.from({ length: 300 }, (_, k) => ev(k + 1));
 const waits = [1, 2, 3].map((k) => ({ id: `question:P-001-q${k}`, project: REPO, kind: 'question', name: 'Question', title: `Which ${k}?`, due_at: NOW, holds_up: NR }));
@@ -382,15 +397,90 @@ test('AC11: on the ordinary page too, an old fold opens on its own newest page a
     say(d0);
     const picked = dom.document.querySelector('.tl-mchip').textContent;
     assert.match(picked, /^3\.1 M1/, 'the milestone the owner opened is the selected one');
-    for (const d of dom.document.querySelectorAll('details[data-fold]')) if (d.open) say(d); // the browser's word on each fold drawn open
-    assert.equal(dom.document.querySelector('.tl-mchip').textContent, picked);
+    const told = () => { for (const d of dom.document.querySelectorAll('details[data-fold]')) if (d.open) say(d); }; // the browser's word on each fold drawn open
+    told();
+    open(PAGE, w);
+    assert.equal(dom.document.querySelector('.tl-mchip').textContent, picked, 'still the owner\'s pick, not the page\'s own fold');
     const inside = () => old().querySelectorAll('[data-event]').map((x) => x.getAttribute('data-event'));
     assert.deepEqual([inside().length, inside().at(-1), rows()], [20, FOLDED[299].id, before + 20]);
     assert.match(old().querySelector('[data-fold-earlier]').textContent, /Earlier here: 280 more events, 1 Dec/);
     for (let k = 0; k < 14; k++) old().querySelector('[data-fold-earlier]').click();
     assert.deepEqual([inside().length, inside()[0]], [300, FOLDED[0].id]);
-    assert.equal(old().querySelector('[data-fold-earlier]'), null, 'all of it is drawn');
+    assert.ok(!old().querySelector('[data-fold-earlier]'), 'all of it is drawn');
   });
+});
+
+test('MilestoneSelect: a fold the page opens for an address is not the owner\'s pick, even one the owner had closed before', async () => {
+  const w = { projects: [REPO], pages: { [REPO]: { events: FOLDED, levels: levelsOf(FOLDED, TWO), files: TWO, sessions: [], runsActive: [] } }, home: home() };
+  await live(memoryStore(), async ({ dom, open }) => {
+    const say = (d) => { dom.window.dispatch('toggle', { target: d }); dom.document.dispatch('toggle', { target: d }); };
+    open(PAGE, w);
+    const d = dom.document.querySelector('details[data-auto="yes"]');
+    d.open = false;
+    say(d);
+    const chip = () => { const c = dom.document.querySelector('.tl-mchip'); return c ? c.textContent : 'none'; }; // its words, never the element: a failure would print the whole page
+    assert.equal(chip(), 'none', 'folded: nothing is selected');
+    const at = addressOf(place('project', { project: REPO, event: FOLDED[700].id }));
+    open(at, w);
+    for (const x of dom.document.querySelectorAll('details[data-fold]')) if (x.open) say(x);
+    open(at, w);
+    assert.ok(dom.document.querySelector(`[data-event="${FOLDED[700].id}"]`));
+    assert.equal(chip(), 'none');
+  });
+});
+
+test('AC48, J13, through sandbox.js\'s own redraw: an event\'s fold is open on its page and shut again on the project\'s; after a sheet and a reload too', async () => {
+  const w = { projects: [REPO], pages: { [REPO]: { events: FOLDED, levels: levelsOf(FOLDED, TWO), files: TWO, sessions: [], runsActive: [] } }, home: home() };
+  const at = addressOf(place('project', { project: REPO, event: FOLDED[100].id }));
+  const sheet = addressOf(place('project', { project: REPO, sheet: { kind: 'event', id: FOLDED[102].id } }));
+  const store = memoryStore();
+  const run = async ({ dom, open }) => {
+    const first = () => dom.document.querySelectorAll('details[data-fold]')[0];
+    const shown = () => first().open && Boolean(first().querySelector(`[data-event="${FOLDED[100].id}"]`));
+    const say = (d) => { dom.window.dispatch('toggle', { target: d }); dom.document.dispatch('toggle', { target: d }); };
+    open(sheet, w); // a reload opens on the sheet
+    open(dom.document.querySelector('.tl-sheet .tl-sheet-close').getAttribute('href'), w);
+    const closed = shown();
+    open(PAGE, w);
+    assert.deepEqual([first().open, first().querySelectorAll('[data-event]').length], [false, 0], 'shut on the project\'s page, never open and empty');
+    open(at, w);
+    assert.ok(shown(), 'straight from the project\'s page');
+    // a redraw leaves the owner's own state alone: a tap the page has not heard of yet
+    first().open = false;
+    const d = first();
+    open(at, w);
+    assert.ok(first() === d, 'the same fold is kept');
+    assert.equal(first().open, false);
+    say(first());
+    open(at, w);
+    assert.equal(first().open, false, 'closed by the owner, it stays closed');
+    return closed;
+  };
+  await live(store, async (x) => { x.open(at, w); await run(x); x.open(PAGE, w); x.open(at, w); x.open(sheet, w); }, { morph: realMorph() });
+  await live(store, async (x) => assert.ok(await run(x), 'the sheet closed after a reload: the event is shown'), { fresh: false, morph: realMorph() });
+});
+
+test('AC11: "Earlier here" shows more on every tap, whatever the list already draws of that fold; no row is counted twice', async () => {
+  const newest = 'M2';
+  const events = Array.from({ length: 200 }, (_, k) => ev(k + 1, k % 2 ? { milestones: [newest] } : {}));
+  const count = (m) => {
+    const drawn = drawnRows(m).filter((r) => r.item === 'event').length;
+    const inFolds = [...(m.window.foldHidden || new Map()).values()].reduce((a, x) => a + x.length, 0);
+    assert.equal(drawn + m.window.hidden.length + m.window.later.length + inFolds, 200, 'every row drawn or counted, once');
+    return drawn;
+  };
+  const fold = model(events, { files: TWO }).auto;
+  for (const pages of [1, 4, 8]) {
+    let was = 0;
+    for (let k = 1; k <= 6; k++) {
+      const m = model(events, { files: TWO, view: { open: new Set(fold), pages, foldPages: new Map([...fold].map((h) => [h, k])) } });
+      const n = count(m);
+      const left = m.window.foldHidden.size;
+      assert.ok(n > was, `${pages} pages of the list, tap ${k}: ${was} then ${n}`);
+      was = n;
+      if (!left) break;
+    }
+  }
 });
 
 test('AC10: a reload keeps the pages loaded and the folds opened, so the place kept is still there; a new opening starts at the newest page', async () => {

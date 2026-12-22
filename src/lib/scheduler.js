@@ -2121,7 +2121,9 @@ export function createDesk(opts) {
       pulls: { list: j.pulls, failure: j.failure, rate: j.rate === true, tooMany: j.tooMany, fieldError: j.fieldError, reading: Boolean(j.cold),
         current: Boolean(j.pulls) && !j.failure && !j.cold && j.head === st.head,
         // S-020: the device's first read of them is due or under way and none has failed, so what they say is not read yet
-        unread: Boolean(opts.j11) && st.project.model === 'v3' && j.day == null && !j.failure } };
+        unread: Boolean(opts.j11) && st.project.model === 'v3' && j.day == null && !j.failure,
+        // how far J12 reads them: never this way (a project of model v2.5), not to its end yet on this device, or to its end
+        reach: !opts.j11 || st.project.model !== 'v3' ? 'never' : j.day == null ? 'part' : 'whole' } };
   };
   return desk;
 }

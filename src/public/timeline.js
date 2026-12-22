@@ -17,8 +17,8 @@ import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting
 import { pageModel, pageNode, pageLabelPhase, PAGE_SIZE } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
-import { bodyOfWords, bodyWords } from './lib/pulls.js';
-import { lineMerges } from './lib/pullcommits.js';
+import { bodyOfWords, bodyWords, PULLS_MAX } from './lib/pulls.js';
+import { lineMerges, pullsOfMerges } from './lib/pullcommits.js';
 // piece 13: the bell, its sheet and the last look, kept on this device only (J14, AC50)
 import { readLook, markSeen, bellModel, homeBell, bellSheetNode } from './lib/tl-bell.js';
 import { centreY, installMap } from './lib/tl-map.js';
@@ -128,7 +128,9 @@ export function pageForm(repo, pr, snap) {
     state: typeof x.state === 'string' ? x.state.toLowerCase() : null, created_at: x.createdAt || null, merged_at: x.mergedAt || null,
     merge_commit_sha: x.mergeCommit || null, head: { ref: x.head || null, ...(x.headSha ? { sha: x.headSha } : {}) }, html_url: `https://github.com/${repo}/pull/${x.number}` }));
   const pullCommits = { ...base.pull_commits };
-  withMerges(base, pulls, pullCommits);
+  const line = lineMerges(base.commits, base.main);
+  pulls.push(...pullsOfMerges(line, pullsPast(snap), (n) => `https://github.com/${repo}/pull/${n}`));
+  withMerges(line, pulls, pullCommits);
   return { form: { ...base, files, pulls, pull_commits: pullCommits }, sessionsRead, branchesUnread: false };
 }
 
@@ -136,14 +138,30 @@ export function pageForm(repo, pr, snap) {
  * S-020 AC1, AC2: a merged pull request's head commit and commits, from its merge commit's parents and the commits held
  * (pullcommits.js), so the event reader gives it who, session and head commit as from a read that holds them. No read.
  */
-function withMerges(base, pulls, pullCommits) {
-  const merges = new Map(lineMerges(base.commits, base.main).map((m) => [m.merge.sha, m]));
+function withMerges(line, pulls, pullCommits) {
+  const merges = new Map(line.map((m) => [m.merge.sha, m]));
   for (const x of pulls) {
     const m = x.merged_at ? merges.get(x.merge_commit_sha) : null;
     if (!m) continue;
     x.head = { ...x.head, sha: m.head.sha };
     pullCommits[x.number] = m.brought;
   }
+}
+
+/**
+ * S-020 AC2: which merged pull requests no read gives, by number: all of them in a project whose pull requests the desk
+ * never reads that way (S-001 J12: v3 projects only), and those before the oldest J12 keeps once its list is read to its
+ * end and full (its newest 300). One J12 or GitHub's open list gives is never among them; while a read of them is still to
+ * come, or failed before its end, none is (S-020:553: what is not read is never "not recorded").
+ */
+function pullsPast(snap) {
+  const p = snap.pulls || {};
+  const held = new Set(pullsOf(snap).map((x) => x.number));
+  if (p.reach === 'never') return (n) => !held.has(n);
+  const kept = Array.isArray(p.list) ? p.list : [];
+  if (p.reach !== 'whole' || !kept.length || !(p.tooMany || kept.length >= PULLS_MAX)) return () => false;
+  const oldest = kept.reduce((a, x) => Math.min(a, x.number), Infinity);
+  return (n) => n < oldest && !held.has(n);
 }
 
 const openCache = new WeakMap();
@@ -324,7 +342,7 @@ function readPage(desk, repo, pr, snap, nowMs) {
     if (byRepo) byRepo.set(repo, hit);
   }
   const sessions = sessionFiles(snap);
-  const key = [pr.head, pr.version, pullsKeyOf(pullsOf(snap)), sessions.read, sessions.key].join('|');
+  const key = [pr.head, pr.version, pullsKeyOf(pullsOf(snap)), (snap.pulls && snap.pulls.reach) || '', sessions.read, sessions.key].join('|');
   if (hit && (hit.key === key || !pr.done)) return { value: hit.value, building: false };
   if (hit && hit.pending === key) return { value: hit.value || null, building: true };
   // a first open, the pull requests not read yet: the list is built once they are

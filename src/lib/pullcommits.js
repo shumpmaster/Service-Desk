@@ -45,3 +45,43 @@ export function lineMerges(commits, main) {
   }
   return out;
 }
+
+/**
+ * The pull request a merge commit's own message names, in the forms GitHub writes: `<title> (#<n>)` and then its
+ * description, or `Merge pull request #<n> from <owner>/<branch>`, a blank line and its title (or `#<n>: <title>`).
+ * `{ number, title, ref, body }`, a part the message does not hold null (`body` ''); null for a message that names none.
+ */
+export function pullOfMessage(message) {
+  const [first, ...rest] = String(message || '').replace(/\r\n?/g, '\n').replace(/\s+$/, '').split('\n');
+  let m = /^Merge pull request #(\d+)(?: from [^/\s]+\/(\S+)|: (.*\S))?\s*$/.exec(first);
+  if (m) {
+    while (rest.length && !rest[0].trim()) rest.shift();
+    const title = m[3] || (rest.length ? rest.shift().trim() : null);
+    return { number: Number(m[1]), title: title || null, ref: m[2] || null, body: rest.join('\n').trim() };
+  }
+  m = /^(.*\S) \(#(\d+)\)\s*$/.exec(first);
+  return m ? { number: Number(m[2]), title: m[1], ref: null, body: rest.join('\n').trim() } : null;
+}
+
+/**
+ * S-020 AC2: the merged pull requests no read gives, from their merge commits (`merges`, lineMerges'), newest first, in
+ * the form the event reader takes (`from_merge` marks them reconstructed, naming the merge commits they rest on). `wanted(n)`
+ * says which numbers. What the merge does not say (when it was opened) is null, "not recorded" where it shows. Where two
+ * merges name one number, no record says which is the pull request's: one row, resting on both, with none of the fields
+ * they would each give.
+ */
+export function pullsOfMerges(merges, wanted, urlOf) {
+  const by = new Map();
+  for (const { merge } of merges) {
+    const x = pullOfMessage(merge.commit && merge.commit.message);
+    if (!x || !wanted(x.number)) continue;
+    if (!by.has(x.number)) by.set(x.number, []);
+    by.get(x.number).push({ ...x, sha: merge.sha, at: (merge.commit && merge.commit.committer && merge.commit.committer.date) || null });
+  }
+  return [...by].reverse().map(([number, xs]) => {
+    const x = xs[xs.length - 1];
+    const one = xs.length === 1;
+    return { number, title: one ? x.title : null, body: one ? x.body : '', state: 'merged', created_at: null, merged_at: x.at,
+      merge_commit_sha: one ? x.sha : null, head: { ref: one ? x.ref : null }, html_url: urlOf(number), from_merge: xs.map((y) => y.sha) };
+  });
+}

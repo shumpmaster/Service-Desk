@@ -3,7 +3,7 @@
 // files are made up, in GitHub's shapes, unless a test says otherwise.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lineMerges } from '../../src/lib/pullcommits.js';
+import { lineMerges, pullOfMessage } from '../../src/lib/pullcommits.js';
 import { liveDesk, commit, pullNode, eventOf, shaOf, projectOf } from './live-desk-fixture.mjs';
 
 const NR = 'not recorded';
@@ -59,5 +59,75 @@ test('S-020 AC1, AC2: on the live desk a merged pull request names who, its sess
   // the same requests as before: the pull requests, the commit list, the branches, and nothing for a pull request
   assert.deepEqual(d.asked.filter((x) => !/ poll$/.test(x)), [`${SD} pulls first`, `${SD} page-list ${shaOf('top')}`, `${SD} page-branches`]);
   assert.match(d.drawn(SD, { kind: 'event', id: one.id }), /builder/i);
+  d.stop();
+});
+
+test('S-020 AC2: the pull request a merge commit names, in each form GitHub writes, and none where it names none', () => {
+  assert.deepEqual(pullOfMessage('The desk opens faster (#71)\r\n\r\n## What this means for you\r\nFaster.\r\n'), { number: 71, title: 'The desk opens faster', ref: null, body: '## What this means for you\nFaster.' });
+  assert.deepEqual(pullOfMessage('Merge pull request #41 from shumpmaster/build/builder/m1\n\nM1 fix-forward (N1)\n\nMore'), { number: 41, title: 'M1 fix-forward (N1)', ref: 'build/builder/m1', body: 'More' });
+  assert.deepEqual(pullOfMessage('Merge pull request #43 from shumpmaster/x'), { number: 43, title: null, ref: 'x', body: '' });
+  assert.deepEqual(pullOfMessage('Merge pull request #5: S-005 and S-006'), { number: 5, title: 'S-005 and S-006', ref: null, body: '' });
+  for (const m of ['Merge item/Q-011 into main', 'Fix #12', 'See (#12) for more', '(#4)', '']) assert.equal(pullOfMessage(m), null, m);
+});
+
+test('S-020 AC2: a project whose pull requests the desk never reads shows its merged ones from their merge commits, marked reconstructed; an open one stays as GitHub gives it', async () => {
+  const { commits } = line();
+  const open = [{ number: 3, title: 'Three', state: 'open', created_at: '2026-12-02T09:00:00Z', body: '', head: { ref: 'claude/three', sha: 'e'.repeat(40), repo: { full_name: 'x' } }, base: { ref: 'main', repo: { default_branch: 'main' } } }];
+  const d = liveDesk({ [OM]: { commits, open: () => open } });
+  await d.open(OM);
+  const ev = d.events(OM);
+  const one = eventOf(ev, 'pull request', 1);
+  assert.deepEqual([one.title, one.state_word, one.who, one.session.id, one.milestones], ['One', 'Merged', 'builder', 'session_BBB', ['M7']]);
+  assert.equal(one.reconstructed, true);
+  assert.deepEqual(one.supported_by, [urlOf(OM, 'commit', shaOf('m1')), urlOf(OM, 'commit', shaOf('b2'))], 'it names what it rests on');
+  assert.deepEqual([one.occurred_at, one.recorded_at, one.outcome, one.plain_title], [NR, '2026-12-01T12:00:00Z', NR, NR], 'when it was opened is in no record');
+  assert.equal(eventOf(ev, 'pull request', 2).title, 'Two');
+  assert.equal(eventOf(ev, 'branch', 'claude/two').reconstructed, true);
+  assert.deepEqual([eventOf(ev, 'pull request', 3).title, eventOf(ev, 'pull request', 3).reconstructed], ['Three', false]);
+  assert.equal(ev.filter((e) => e.kind === 'pull request').length, 3, 'a direct commit whose title ends (#9) is no pull request');
+  // the merges keep their own rows, now naming their pull requests
+  assert.deepEqual(eventOf(ev, 'merge', shaOf('m1')).links, [urlOf(OM, 'pull', 1)]);
+  assert.match(d.drawn(OM), /reconstructed/);
+  assert.deepEqual(d.asked.filter((x) => !/ poll$/.test(x)), [`${OM} page-list ${shaOf('top')}`, `${OM} page-branches`], 'no read is added');
+  d.stop();
+});
+
+test('S-020 AC2: two merges that name one pull request make one row, resting on both, with none of the fields they disagree on', async () => {
+  const c = [commit('z2', ['z1', 'y2'], { message: 'Merge pull request #28 from shumpmaster/b', at: '2026-12-01T12:00:00Z' }), commit('z1', ['r', 'y1'], { message: 'Merge pull request #28 from shumpmaster/a\n\nA title', at: '2026-12-01T11:00:00Z' }),
+    commit('y2', ['r'], { at: '2026-12-01T10:30:00Z' }), commit('y1', ['r'], { at: '2026-12-01T10:00:00Z' }), commit('r', [], { at: '2026-12-01T09:00:00Z' })];
+  const d = liveDesk({ [OM]: { commits: c } });
+  await d.open(OM);
+  const rows = d.events(OM).filter((e) => e.kind === 'pull request');
+  assert.equal(rows.length, 1);
+  assert.deepEqual([rows[0].title, rows[0].who, rows[0].recorded_at, rows[0].supported_by], [NR, NR, '2026-12-01T12:00:00Z', [urlOf(OM, 'commit', shaOf('z1')), urlOf(OM, 'commit', shaOf('z2'))]]);
+  d.stop();
+});
+
+test('S-020 AC2, S-001 J12: past the newest 300 a merged pull request is drawn from its merge commit, one J12 reads by its own row, never both; while the read is not whole there is none', async () => {
+  // 302 pull requests, each merged by a commit of its own
+  const commits = [commit('r0', [], { at: '2026-11-01T00:00:00Z' })];
+  const nodes = [];
+  const time = (n) => new Date(Date.parse('2026-11-02T00:00:00Z') + n * 60_000).toISOString().replace('.000', '');
+  for (let n = 1; n <= 302; n += 1) {
+    const before = n === 1 ? 'r0' : `M${n - 1}`;
+    commits.unshift(commit(`H${n}`, [before], { at: time(n) }));
+    commits.unshift(commit(`M${n}`, [before, `H${n}`], { message: `From the merge ${n} (#${n})`, by: 'shumpmaster', at: time(n) }));
+    nodes.unshift(pullNode(n, { title: `From J12 ${n}`, merge: `M${n}`, created: time(n), merged: time(n) }));
+  }
+  const rowsOf = (d) => d.events(SD).filter((e) => e.kind === 'pull request');
+  const part = (i) => Object.assign(nodes.slice(i, i + 100), { hasNext: i + 100 < nodes.length });
+  const cut = liveDesk({ [SD]: { commits, pulls: (after) => (after ? 'fails' : part(0)) } }); // its second page fails
+  await cut.open(SD);
+  assert.ok(rowsOf(cut).length > 0 && rowsOf(cut).every((e) => e.title.startsWith('From J12')), 'the read stopped before its end: what it did not reach is not read, never reconstructed');
+  cut.stop();
+  let step = 0;
+  const d = liveDesk({ [SD]: { commits, pulls: () => { step += 100; return part(step - 100); } } });
+  await d.open(SD, 8);
+  const got = rowsOf(d);
+  assert.equal(got.length, 302);
+  assert.equal(new Set(got.map((x) => x.id)).size, 302, 'none doubled');
+  assert.deepEqual(got.filter((x) => x.title.startsWith('From the merge')).map((x) => x.title).sort(), ['From the merge 1', 'From the merge 2']);
+  assert.ok(got.filter((x) => x.title.startsWith('From the merge')).every((x) => x.reconstructed === true));
+  assert.equal(d.asked.filter((x) => / pulls /.test(x)).length, 3, 'S-001\'s cap is not lifted: three pages');
   d.stop();
 });

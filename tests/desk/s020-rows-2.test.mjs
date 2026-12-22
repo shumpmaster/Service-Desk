@@ -12,11 +12,11 @@ import { pageModel, pageNode, pagePlaces, drawnRows, overlayOf, questionPut, DON
 import { homeModel } from '../../src/lib/tl-home.js';
 import { textOf } from '../../src/lib/tl-shell.js';
 import { resolvePlace, addressOf, place } from '../../src/lib/tl-address.js';
-import { centreY } from '../../src/lib/tl-map.js';
+import { centreY, toPointer } from '../../src/lib/tl-map.js';
 import { numberEvents } from '../../src/lib/eventnumbers.js';
 import { readTimeline } from '../../src/lib/eventreader.js';
 import { deskWorld, pageOf } from '../../src/public/timeline.js';
-import { memoryStore, keepAt, readKept } from '../../src/lib/tl-place.js';
+import { memoryStore, keepAt, readKept, rowKeptAt } from '../../src/lib/tl-place.js';
 import { createDesk } from '../../src/lib/scheduler.js';
 import { createStore } from '../../src/lib/store.js';
 import { installDom } from './fake-dom.mjs';
@@ -341,6 +341,78 @@ test('AC10, AC48: the place kept is the row at the pointer, so a list a line lon
     open(PAGE, w);
     assert.ok(off('[data-row="now"]') <= 1, 'Now at the pointer');
   });
+});
+
+test('AC10, AC48: a kept row the newest page no longer draws has the list drawn around it; one rolled up goes to the row that holds it; one gone, to its nearest in time; never to the old scroll', async () => {
+  const at = MANY[288];
+  const leave = async () => {
+    const store = memoryStore();
+    await live(store, async ({ dom, tl, open }) => {
+      open(PAGE, worldOf(MANY));
+      const el = dom.document.querySelector(`.tl-list [data-event="${at.id}"]`);
+      dom.window.scrollY += Math.round(el.getBoundingClientRect().top - centreY(dom.window, dom.document) + 5);
+      tl.keepPlace(PAGE, dom.window.scrollY);
+    });
+    assert.equal(rowKeptAt(readKept(store), PAGE).row, `event ${at.id}`);
+    assert.equal(rowKeptAt(readKept(store), PAGE).t, Date.parse(at.occurred_at));
+    return store;
+  };
+  const newer = Array.from({ length: 30 }, (_, k) => ev(301 + k));
+  const shown = (dom) => dom.document.querySelectorAll('.tl-list .tl-ev').map((x) => x.getAttribute('data-event'));
+  const topOf = (dom, id) => dom.document.querySelector(`.tl-list [data-event="${id}"]`).getBoundingClientRect().top - centreY(dom.window, dom.document);
+  // on the list, not on its newest page: drawn around it, a page of rows and no more (S-025 AC5), and still so a minute on
+  await live(await leave(), async ({ dom, open, off }) => {
+    const w = worldOf([...MANY, ...newer]);
+    open(PAGE, w);
+    assert.equal(shown(dom).length, 20);
+    assert.ok(Math.abs(topOf(dom, at.id) + 5) <= 1, 'where it stood');
+    assert.equal(dom.document.querySelectorAll('.tl-list .is-centre').length <= 1, true);
+    open(PAGE, w);
+    assert.ok(shown(dom).includes(at.id));
+    // Now asked for: the newest page again
+    dom.document.querySelector('.tl-round').click();
+    assert.ok(off('[data-row="now"]') <= 1);
+    assert.equal(shown(dom).at(-1), newer[29].id);
+    assert.equal(shown(dom).includes(at.id), false);
+  }, { fresh: false });
+  // rolled into a later merge that is itself off the newest page
+  const merge = ev(300.5, { id: `${REPO}/merge/m`, kind: 'merge', title: 'Merge it' });
+  await live(await leave(), async ({ dom, open, off }) => {
+    open(PAGE, worldOf([...MANY.map((e) => (e === at ? { ...e, rolls_into: merge.id } : e)), merge, ...newer]));
+    assert.ok(off(`.tl-list [data-event="${merge.id}"]`) <= 1, 'the row that holds it, at the pointer');
+  }, { fresh: false });
+  // gone from the list
+  await live(await leave(), async ({ dom, open, off }) => {
+    open(PAGE, worldOf([...MANY.filter((e) => e !== at && e !== MANY[287]), ...newer]));
+    assert.ok(off(`.tl-list [data-event="${MANY[289].id}"]`) <= 1, 'its nearest in time, at the pointer');
+  }, { fresh: false });
+});
+
+test('FixedCentre, AC48: a row taller than the list\'s window lands with its top just under the map card, the pointer inside it; any other at the pointer', () => {
+  const land = (height, y) => {
+    const win = { innerHeight: 896, scrollY: 0, scrollBy(_, by) { this.scrollY += by; } };
+    const box = (top, h) => ({ getBoundingClientRect: () => ({ top, bottom: top + h, height: h }) });
+    const doc = { querySelector: (q) => (q === '.tl-band' ? box(0, 240) : q === '.tl-tabbar' ? box(822, 74) : null) };
+    const el = { children: [], getBoundingClientRect: () => ({ top: y - win.scrollY, bottom: y - win.scrollY + height, height }) };
+    toPointer(el, win, doc);
+    const r = el.getBoundingClientRect();
+    return { top: r.top, middle: r.top + height / 2, holds: r.top <= centreY(win, doc) && r.bottom >= centreY(win, doc) };
+  };
+  assert.deepEqual(land(700, 5000), { top: 256, middle: 606, holds: true });
+  assert.deepEqual(land(700, 100), { top: 256, middle: 606, holds: true }, 'from above too');
+  assert.equal(land(560, 5000).top, 256, 'nor is its top left in the card\'s fade');
+  assert.deepEqual(land(200, 5000), { top: 431, middle: 531, holds: true });
+});
+
+test('AC19, AC48: a reload, and the browser\'s Back from another site, is no fresh opening of the desk', async () => {
+  const { freshOpen } = await import('../../src/public/timeline.js');
+  const was = performance.getEntriesByType;
+  try {
+    for (const [type, fresh] of [['navigate', true], ['reload', false], ['back_forward', false]]) {
+      performance.getEntriesByType = () => [{ type }];
+      assert.equal(freshOpen(), fresh, type);
+    }
+  } finally { performance.getEntriesByType = was; }
 });
 
 test('RoundButton: Now tapped while rows are still coming in lands again once they are, unless the owner scrolls', async () => {

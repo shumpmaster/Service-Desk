@@ -1329,6 +1329,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       if (leaving && world && typeof world.left === 'function') world.left(wanted);
       if (page) wanted = r.place.project;
       else if (leaving) wanted = null;
+      readyPush(cameFrom, r.place);
+      cameFrom = r.place;
       const tree = shellTree({ place: r.place, notFound, desk }, { home: (pl, banners) => homeNode(home, banners),
         // Needs you (AC18, AC20, AC54): the rows and count of home's own model, never a second list
         needs: (pl, banners) => needsNode(home, banners),
@@ -1343,10 +1345,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         opened.lit = true;
         requestAnimationFrame(() => { const h = document.querySelector('[data-k="tl-words-hit"]'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'center' }); });
       }
-      const node = domOf(tree);
-      readyPush(cameFrom, r.place);
-      cameFrom = r.place;
-      return { ...r, notFound, home, page, node };
+      return { ...r, notFound, home, page, node: domOf(tree) };
     },
     /** Keep where the owner was on this place (its scroll, `y`), on this device only (AC10). */
     keepPlace(address, y) {

@@ -1796,3 +1796,48 @@ options_considered: none put; the owner's own request
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-22; docs/design/requests/2026-12-22-phone-try.md)
 proposed_by: owner
 reversibility: reversible
+
+## L-0131 — A new device's timeline fills in as near no time as can be; the 40-minute first open is withdrawn
+date: 2026-12-22
+type: ruling
+supersedes: []
+spec: S-025
+scope: P-005
+expires: never
+asked: L-0130 (1) takes up again the first open of about 40 minutes that the owner accepted at S-025's freeze.
+decision: Neither 40 nor 20 minutes is acceptable. The changed plan aims for as near no wait as possible on a new device, and whatever research and tests that needs may be dispatched. S-025's text stays as frozen until the changed plan is frozen by the owner.
+licenses_next: research on the ways to load; tests on real records of a ready-made index and of batched reads; the draft plan that follows from them
+options_considered: none put
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-22; docs/design/requests/2026-12-22-phone-try.md)
+proposed_by: owner
+reversibility: reversible
+
+## L-0132 — Needs you opens as a panel from the right side (look A); its glass is to be redone so it shows
+date: 2026-12-22
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The mockup of L-0130 (3) and (4) offered two looks for the opened list: A, a panel from the right beside the bar, and B, a sheet from the bottom. It also asked whether to leave "not recorded" lines off the cards and whether to keep the Needs you tab.
+decision: Look A. The bar and panel must read as glass, which they did not on the owner's phone, so the mockup is redone and shown again. The two other questions were not answered: the mockup and the draft plan go by the recommendation, leave the lines off and keep the tab for what was sent and answered, and the owner is asked again with the plan.
+licenses_next: the redone mockup; look A in the draft plan
+options_considered: B, a sheet from the bottom
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-22: "A looks great, the glass isn't really there though")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0133 — A ready-made file kept in each project shows a new device's timeline; "not recorded" lines leave the cards; the Needs you tab stays
+date: 2026-12-22
+type: ruling
+supersedes: []
+spec: S-025
+scope: P-005
+expires: never
+asked: A ready-made file in each project's own repository, holding its finished list, showed a new device's rows in 2.1 to 2.7 seconds in a phone-like browser on normal signal (docs/reports/P-005-fast-first-open-index-test.md). It needs a small automatic job in each project to keep it current. Also put again: leave card lines that only say "not recorded" off, and keep the Needs you tab for what was sent and answered (L-0132).
+decision: All three approved. The ready-made file is the way a new device's list shows first; how it is confirmed, what stands in when it is missing, where it is stored and how it is protected are the draft plan's to settle. The job's workflow and permissions still come to the owner as a change of their own before they run (R3).
+licenses_next: the draft plan built on the ready-made file; the cards and the tab as recommended
+options_considered: direct reading alone, newest first (about 5 seconds to first rows and up to 3 minutes for the rest, estimated); Git's own download (being tested, may confirm the list and stand in for a missing file)
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-22: "I approve your recs. And the ready made file")
+proposed_by: chief-of-staff
+reversibility: reversible

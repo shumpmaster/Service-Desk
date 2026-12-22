@@ -72,6 +72,7 @@ test('PlanAheadMap: no name sits on another, whether the branch map it stands in
       const half = (s) => s.label.length * 2.9;
       assert.ok(ms.every((s, i) => i === 0 || s.x - half(s) > ms[i - 1].x + half(ms[i - 1])), `the rings' names, main at ${ym}`);
     }
+    for (const g of p.filter((s) => s.t === 'gate')) for (const m of p.filter((s) => s.t === 'ms')) assert.ok(Math.abs(m.x - g.x) > m.label.length * 2.9, `${m.label} is clear of the ${g.name}'s line`);
     const first = p.find((s) => s.t === 'ms');
     assert.ok(first.x - first.label.length * 2.9 > 34 + 12, 'clear of Now\'s word');
     assert.ok(y - 28 >= 13 || p.every((s) => !s.up), 'a name above its ring is clear of the gates\' names');

@@ -102,7 +102,8 @@ export function planLayout(stations, ym) {
       // its name level at the top, clear of the gate's before it
       o.cap = s.mine ? `${s.name} · ${PLAN_WORDS.yours}` : s.name;
       const half = (o.cap.length * 5.8) / 2;
-      x = Math.max(x, capEnd + 10 + half, half + 4);
+      x = Math.max(x, capEnd + 10 + half, half + 4, ends.true + 5, ends.false + 5); // and its line clear of the rings' names
+      ends.true = ends.false = Math.round(x) - 2;
       capEnd = x + half;
     }
     if (s.t === 'ms') {

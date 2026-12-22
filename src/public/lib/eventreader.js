@@ -25,6 +25,7 @@ export function readTimeline(input, options = {}) {
   for (const p of ((input && input.projects) || [])) {
     const line = lineMerges(p.commits, p.main);
     rollCommitsIntoMerges(p, events, line);
+    rollTipsIntoBranches(p, events);
     if (Array.isArray(options.offMain)) options.offMain.push(...offMainOf(p, events, line));
   }
   const filesByRepo = new Map(((input && input.projects) || []).map((p) => [p.project, p.files || {}]));
@@ -100,5 +101,36 @@ function rollCommitsIntoMerges(p, events, line) {
     const to = rolls.get(e.id.slice(e.id.lastIndexOf('/') + 1));
     const id = to ? `${p.project}/merge/${to}` : null;
     if (id && merges.has(id)) e.rolls_into = id;
+  }
+}
+
+/**
+ * A branch and its commit told once (AC4): the commit GitHub's list names as an open branch's head rolls into that branch's
+ * row. One main holds is not the branch's to tell: a merge brought it in and it belongs there, or it was made on main. One
+ * two branches both stand at rolls into neither: no record says which it serves. A branch's other commits are not read
+ * (L-0123), so only its head is rolled.
+ */
+function rollTipsIntoBranches(p, events) {
+  const list = (v) => (Array.isArray(v) ? v : []);
+  const at = new Map(); // a head's sha -> its branch's name, null where two share it
+  for (const b of list(p.branches)) if (b && b.name && b.commit && b.commit.sha) at.set(b.commit.sha, at.has(b.commit.sha) ? null : b.name);
+  if (!at.size) return;
+  const bySha = new Map(list(p.commits).filter((c) => c && c.sha).map((c) => [c.sha, c]));
+  const stack = [p.main];
+  const onMain = new Set();
+  while (stack.length) {
+    const sha = stack.pop();
+    if (!sha || onMain.has(sha)) continue;
+    onMain.add(sha);
+    const c = bySha.get(sha);
+    if (c) stack.push(...list(c.parents).map((x) => x && x.sha));
+  }
+  const mine = events.filter((e) => e.project === p.project);
+  const branches = new Set(mine.filter((e) => e.kind === 'branch').map((e) => e.id));
+  for (const e of mine) {
+    if (e.kind !== 'commit' || e.rolls_into !== null) continue;
+    const sha = e.id.slice(e.id.lastIndexOf('/') + 1);
+    const name = at.get(sha);
+    if (name && !onMain.has(sha) && branches.has(`${p.project}/branch/${name}`)) e.rolls_into = `${p.project}/branch/${name}`;
   }
 }

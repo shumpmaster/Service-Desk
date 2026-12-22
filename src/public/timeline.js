@@ -1373,7 +1373,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       const pg = (p) => (world && world.pages && world.pages[p.project]) || {};
       const opens = Date.parse((world && world.home && world.home.openedAt) || '');
       const bell = lastBell = bellModel({ now: home.now, looks: look.looks, cantKeep: look.cantKeep, projects: home.projects.map((p) => ({ project: p.project, newest: p.newest,
-        events: Array.isArray(pg(p).events) ? pg(p).events : null, listAt: pg(p).listAt || null, lists: pg(p).lists !== false, kept: Boolean(pg(p).listAt) && Date.parse(pg(p).listAt) < opens })) });
+        events: Array.isArray(pg(p).events) ? pg(p).events : null, sessions: pg(p).sessions, listAt: pg(p).listAt || null, lists: pg(p).lists !== false, kept: Boolean(pg(p).listAt) && Date.parse(pg(p).listAt) < opens })) });
       home.bell = homeBell(bell);
       // BellSheet's entries cut at two lines with a fade, where they run longer (the library's BellSheet)
       if (r.place.screen === 'bell' && typeof requestAnimationFrame === 'function') {

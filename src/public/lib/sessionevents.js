@@ -187,7 +187,12 @@ function readProjectSessions(p) {
   for (const h of handovers) {
     const item = handoverItem(h.path);
     if (!(h.writer && named.has(h.writer)) && !item) continue; // J16: named by no session's lines and no item in its path
-    const w = writtenBy(idx.addedBy(h.path));
+    const by = idx.addedBy(h.path);
+    const w = writtenBy(by);
+    // A handover is a finished record, so it stands where its path names the item, or where the commit that added it or its
+    // session's own commits touch a piece of work, whether or not that session has ended (AC51): marked reconstructed with
+    // those commits as its support (AC2)
+    const own = item ? [] : [...new Set([by, ...((h.writer && bySession.get(h.writer)) || [])])].filter((c) => c && itemsOf(filesOf(c)).length);
     const title = (String(files[h.path]).split('\n')[0] || '').replace(/^#+\s*/, '');
     events.push(makeEvent(repo, {
       kind: 'handover', sourceId: h.path, source: fileSource(p, h.path), title,
@@ -195,7 +200,44 @@ function readProjectSessions(p) {
       who: ROLE_ID, writer: `agent ${ROLE_ID}`,
       recorded_at: w.recorded_at, piece: item || NR,
       session: h.writer ? { id: h.writer, from: 'session lines' } : NR,
+      reconstructed: own.length > 0, supported_by: own.map((c) => `https://github.com/${repo}/commit/${c.sha}`),
     }));
   }
   return { events, sessions };
+}
+
+// ---------- what a project's list holds (AC50, AC51): one rule for the list and the bell ----------
+const list_ = (v) => (Array.isArray(v) ? v : []);
+export const SESSION_ITEMS = new Set(['session start', 'handover']);
+export const sessionIdOf = (e) => (e && e.session && e.session !== NR ? e.session.id : null);
+/** The sessions placed in this project (AC51): a start item placed by its commits, or a session whose own record names it. */
+export function placedSessions(events, sessions) {
+  const evs = list_(events);
+  const project = evs.length ? evs[0].project : null;
+  const short = (r) => String(r).slice(String(r).lastIndexOf('/') + 1);
+  const out = new Set(evs.filter((e) => e.kind === 'session start' && e.reconstructed === true).map(sessionIdOf).filter(Boolean));
+  // a session whose own record names its piece of work (J16's `projects`, batch 1's `project`) is placed in the project
+  // its lines are kept in, the one its start belongs to
+  const named = new Set(list_(sessions).filter((s) => s && Array.isArray(s.projects) && s.projects.length).map((s) => s.session));
+  for (const e of evs) if (e.kind === 'session start' && named.has(sessionIdOf(e))) out.add(sessionIdOf(e));
+  for (const s of list_(sessions)) {
+    if (s && Array.isArray(s.projects) && project && s.projects.some((x) => typeof x === 'string' && short(x) === short(project))) out.add(s.session);
+  }
+  return out;
+}
+const listed = new WeakMap(); // an events list -> { sessions, value }, so a minute's redraw does not work it out again
+/**
+ * A project's events its list holds: every one but a session's start that is placed in no project (AC51: "otherwise in no
+ * project's list"; an open session's, S-025 AC8) and a handover nothing places. The bell lists and counts these alone, so
+ * a tap on an entry lands on its row (AC50).
+ */
+export function listedEvents(events, sessions) {
+  if (!Array.isArray(events)) return [];
+  const hit = listed.get(events);
+  if (hit && hit.sessions === sessions) return hit.value;
+  const placed = placedSessions(events, sessions);
+  const value = events.filter((e) => e && (!SESSION_ITEMS.has(e.kind) || e.reconstructed === true || placed.has(sessionIdOf(e))
+    || (e.kind === 'handover' && e.piece !== NR)));
+  listed.set(events, { sessions, value });
+  return value;
 }

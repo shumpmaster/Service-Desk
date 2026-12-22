@@ -38,7 +38,7 @@ const EVENTS = [
   ev('notime', { occurred_at: NR, recorded_at: NR }),
   ev('merge', { kind: 'merge', occurred_at: '2026-12-10T11:00:00Z', recorded_at: '2026-12-10T11:00:00Z' }),
   ev('m1', { rolls_into: 'merge', occurred_at: '2026-12-10T16:00:00Z', recorded_at: '2026-12-10T16:00:00Z' }),
-  ev('start', { kind: 'session start', title: 'A session started', occurred_at: '2026-12-10T12:30:00Z', recorded_at: '2026-12-10T12:30:00Z' }),
+  ev('start', { kind: 'session start', title: 'A session started', reconstructed: true, supported_by: ['x'], occurred_at: '2026-12-10T12:30:00Z', recorded_at: '2026-12-10T12:30:00Z' }),
 ];
 const LAB = [ev('lab1', { project: B, occurred_at: '2026-12-09T10:00:00Z', recorded_at: '2026-12-09T10:00:00Z' })];
 const projects = (events = EVENTS) => [{ project: A, events }, { project: B, events: LAB }];
@@ -509,9 +509,9 @@ test('AC50: home carries the bell in its capsule, the welcome on a first open, P
   const pt = textOf(pageNode(page));
   assert.ok(pt.includes('3 new since you looked'));
   assert.ok(toHtml(pageNode(page)).includes('aria-label="New since you last looked"'), 'each new row\'s dot');
-  // the rows drawn new are the new steps (a session start with no session line is placed nowhere, so not drawn)
+  // the rows drawn new are the new steps (a session start among them: the bell and the list hold the same)
   const rows = drawnRows(page).filter((x) => x.marks.includes('new')).map((x) => x.event).sort();
-  assert.deepEqual(rows, ['merge', 'step']);
+  assert.deepEqual(rows, ['merge', 'start', 'step']);
   assert.ok(drawnRows(page).filter((x) => x.event && !x.marks.includes('new')).every((x) => !isNew(b, A, x.event)));
   const seen = pageModel({ now: NOW, project: A, events: EVENTS, levels: [], files: {}, sessions: [], runsActive: [], read: { ok: NOW, failed: null }, waiting: [], projects: [],
     bell: bellModel({ now: NOW, looks: { [A]: NOW, [B]: NOW }, projects: projects() }) });

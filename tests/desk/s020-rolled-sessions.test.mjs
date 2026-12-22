@@ -6,7 +6,7 @@ import { readTimeline } from '../../src/lib/eventreader.js';
 import { pageModel, pageNode, drawnRows } from '../../src/lib/tl-page.js';
 import { rolledWords } from '../../src/lib/tl-sheets.js';
 import { textOf, toHtml } from '../../src/lib/tl-shell.js';
-import { newSteps } from '../../src/lib/tl-bell.js';
+import { bellModel, newSteps } from '../../src/lib/tl-bell.js';
 import { addressOf, place } from '../../src/lib/tl-address.js';
 import { memoryStore } from '../../src/lib/tl-place.js';
 import { handBackOf } from '../../src/lib/pullcommits.js';
@@ -251,4 +251,50 @@ test('AC4, EventWeight: a merge on main is a turning point; one into another bra
   const unknown = [];
   readTimeline({ now: NOW, projects: [{ project: REPO, commits: C, files: {} }] }, { offMain: unknown });
   assert.deepEqual(unknown, [], 'with no main line read, nothing says where a merge went');
+});
+
+// ---------- the bell and the list hold the same (AC50) ----------
+const HOPEN = 'docs/handoff/2026-12-08-chief-of-staff-4.md';
+test('AC50, AC51, S-025 AC8: a session still open: its handover stands in the list and the bell, reconstructed from its commits; its start is in neither, nor counted; every entry of the bell has its row', async () => {
+  const d = liveDesk({ [SD]: { ...REPO_, files: { ...FILES, [HOPEN]: hoText(S.open) }, histories: { ...REPO_.histories, [HOPEN]: [byName('direct')] } } });
+  await d.open(SD, 8);
+  try {
+    const w = d.world();
+    const m = d.page(SD, null, w);
+    const drawn = new Set(drawnRows(m).flatMap((r) => [r.event, ...(r.rolled_up || [])]).filter(Boolean));
+    const ho = m.events.find((e) => e.id === id('handover', HOPEN));
+    assert.equal(ho.reconstructed, true);
+    assert.deepEqual(ho.supported_by, [`https://github.com/${REPO}/commit/${shaOf('b2')}`]);
+    const pg = w.pages[REPO];
+    const b = bellModel({ now: NOW, looks: { [REPO]: '2026-12-01T00:00:00Z' }, projects: [{ project: REPO, events: pg.events, sessions: pg.sessions, listAt: pg.listAt }] });
+    const steps = b.groups[0].entries.map((x) => x.id);
+    assert.equal(steps.includes(ho.id) && drawn.has(ho.id), true, 'the handover is in both');
+    assert.equal(steps.includes(id('session start', S.open)) || drawn.has(id('session start', S.open)), false, 'the open start in neither');
+    assert.equal(steps.includes(id('session start', S.ended)) && drawn.has(id('session start', S.ended)), true);
+    assert.deepEqual(steps.filter((x) => !drawn.has(x)), []);
+    assert.equal(b.counts[REPO], steps.length);
+  } finally { d.stop(); }
+});
+
+test('AC4: an open branch and its head commit are told once, the commit rolled into the branch\'s row; one two branches stand at rolls into neither; once the branch merges, the commit belongs to the merge alone', async () => {
+  const tip = commit('tip', ['tip0'], { at: at(16), message: 'Draw the step' });
+  const both = commit('both', ['direct'], { at: at(16), message: 'Two names' });
+  const branch = (name, c) => ({ name, commit: c });
+  const d = liveDesk({ [SD]: { ...REPO_, branches: [branch('orch/one', tip), branch('orch/a', both), branch('orch/b', both), branch('orch/old', byName('direct'))] } });
+  await d.open(SD, 8);
+  try {
+    const rows = drawnRows(d.page(SD)).filter((r) => r.event);
+    const row = rows.find((r) => r.event === id('branch', 'orch/one'));
+    assert.deepEqual(row.rolled_up, [cid('tip')]);
+    assert.equal(rows.some((r) => r.event === cid('tip')), false);
+    assert.equal(d.html(SD).includes('1 change: Draw the step'), true);
+    const ev = new Map(d.events(SD).map((e) => [e.id, e]));
+    assert.equal(ev.get(cid('both')).rolls_into, null);
+    assert.equal(ev.get(cid('direct')).rolls_into, null, 'a commit main holds is no branch\'s to tell');
+  } finally { d.stop(); }
+  // merged by a pull request, its branch still listed
+  const merge = commit('merge8', ['direct', 'tip'], { at: at(17), message: 'Draw it (#8)' });
+  const p = { project: REPO, main: merge.sha, files: {}, commits: [merge, tip, commit('tip0', ['direct'], { at: at(15) }), ...C], branches: [branch('orch/one', tip)] };
+  const events = readTimeline({ now: NOW, projects: [p] }).events;
+  assert.equal(events.find((e) => e.id === cid('tip')).rolls_into, id('merge', shaOf('merge8')));
 });

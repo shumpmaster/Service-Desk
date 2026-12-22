@@ -17,6 +17,7 @@
 import { addressOf, place, repoName } from './tl-address.js';
 import { clockWords, TZ } from './tl-home.js';
 import { kindWord } from './tl-sheets.js';
+import { listedEvents } from './sessionevents.js';
 
 export const NR = 'not recorded';
 /** Where the device keeps the last looks (J14): one value per project, the moment of Mark as seen. */
@@ -188,7 +189,8 @@ function newestOf(events) {
 /**
  * The bell's model: { first, cantKeep, dot, label, total, counts, fresh, groups, quiet, fresh0, uncounted, counted, looks,
  * now, tz, alerts }. `looks` are the device's last looks per project (readLook). `projects` are the connected projects in
- * home's order, each { project, name, events (null while the desk holds no list of it: not counted), newest, listAt (the
+ * home's order, each { project, name, events (null while the desk holds no list of it: not counted), sessions (J16's, to know which
+ * session items its list holds), newest, listAt (the
  * time the list was read), kept (a list kept from an earlier visit), lists (false where the project's page keeps no list
  * of events at all, the portfolio's: opening it counts nothing) }; `alerts` the run counts J5's log keeps in the clear
  * ({ sent } or null: not read). The bell counts the projects the desk holds a list for and names the others as not
@@ -219,14 +221,15 @@ export function bellModel({ now, tz = TZ, looks = {}, cantKeep = false, projects
     if (first) continue;
     const look = lk[p.project];
     if (!isMoment(look)) { fresh0.push({ project: p.project, name }); continue; }
-    const steps = freshOf(p.events, look, asOf).get(p.project) || new Map();
+    // the events the project's list holds, by the list's own rule, so an entry's tap lands on its row (AC50)
+    const steps = freshOf(listedEvents(p.events, p.sessions), look, asOf).get(p.project) || new Map();
     counts[p.project] = steps.size;
     if (steps.size) fresh.set(p.project, idsOf(steps));
     if (!steps.size) {
       // a list read before the look holds nothing after it: nothing was compared there, so never "nothing since" (N-B);
       // it is named with those not compared yet
       if (asOf && ms(asOf) < ms(look)) { fresh0.push({ project: p.project, name, listAt: asOf, look }); continue; }
-      const last = newestOf(p.events) ?? (Number.isFinite(p.newest) ? p.newest : null);
+      const last = newestOf(listedEvents(p.events, p.sessions)) ?? (Number.isFinite(p.newest) ? p.newest : null);
       quiet.push({ project: p.project, name, last, age });
       continue;
     }

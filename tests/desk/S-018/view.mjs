@@ -59,7 +59,7 @@ const lookOf = (looks) => { const v = Object.values(looks || {}).sort(); return 
 
 /** The bell's model for a case (tl-bell.js): every connected project's events as read, against the device's last look. */
 function bellOf(c, read, world, look) {
-  const projects = world.projects.map((project) => ({ project, events: read.events.filter((e) => e.project === project) }));
+  const projects = world.projects.map((project) => ({ project, events: read.events.filter((e) => e.project === project), sessions: read.sessions }));
   return bellModel({ now: c.now, looks: look.looks, cantKeep: look.cantKeep === true, projects });
 }
 

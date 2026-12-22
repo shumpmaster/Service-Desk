@@ -40,6 +40,7 @@ import { STANDARD_MILESTONES } from './timeline.js';
 import { planMilestones } from './eventnumbers.js';
 import { bellNode, newCountNode, newDotNode, isNew, holdsNew } from './tl-bell.js';
 import { textOf } from './tl-shell.js';
+import { SESSION_ITEMS, sessionIdOf, placedSessions, listedEvents } from './sessionevents.js';
 import { summaryNode, summaryLine, aboutSheet, aheadNode, milestoneSheet, planOf, purposeOf, cantSinceOf, noListName } from './tl-ahead.js';
 import { eventSheet, handoverCard, waitSheet, readerNode, keyNode, sessionPlaces, sessionNameOf, sessionTagOf, itTookOf, kindWord, refOf, NR as SNR,
   sheetFrame, recordRows, recordsOf, recordPathOf, readerAddress, kindIcon, kindWhat, fileWords, rolledWords, SHEET_WORDS } from './tl-sheets.js';
@@ -51,7 +52,6 @@ export const NR = 'not recorded';
 /** How many events a page of the list draws (AC11: the spec gives none; d2-README open point D2-9). */
 export const PAGE_SIZE = 20;
 export const PHASES = ['Discovery', 'Design', 'Build', 'Launch'];
-const SESSION_ITEMS = new Set(['session start', 'handover']);
 const ACTIVE = ['queued', 'in_progress', 'waiting'];
 
 export const PAGE_WORDS = {
@@ -180,13 +180,8 @@ function marksOf(e) {
  * order (ReadingOrder). `events` are this project's (J1); `levels` the reader's level rows for it (eventnumbers.js).
  */
 export function listTree({ events, levels = [], plans = new Map(), sessions = [] }) {
-  // AC51: a session's items are in a project's list only where they are placed: by its own record naming the project, or
-  // by its commits touching the project's piece of work (the reader's `reconstructed`); otherwise in no project's list
-  const placed = placedSessions(events, sessions);
-  // J16: a handover file no session's lines name is in its repository's project where its path names the item
-  const lined = new Set(list(events).filter((e) => e.kind === 'session start').map(sessionOf));
-  const unnamed = (e) => Array.isArray(sessions) && e.kind === 'handover' && !lined.has(sessionOf(e)) && e.piece !== NR;
-  const evs = list(events).filter((e) => !SESSION_ITEMS.has(e.kind) || e.reconstructed === true || placed.has(sessionOf(e)) || unnamed(e));
+  // AC51: a session's items only where they are placed, by the rule the bell reads too (sessionevents.js)
+  const evs = listedEvents(events, sessions);
   const ids = new Set(evs.map((e) => e.id));
   const rolled = new Map(); // host id -> [rolled events], in number order
   const own = [];
@@ -670,22 +665,7 @@ export function pagePlaces(m) {
   return out;
 }
 
-const sessionOf = (e) => (e && e.session && e.session !== NR ? e.session.id : null);
-/** The sessions placed in this project (AC51): a start item placed by its commits, or a session whose own record names it. */
-function placedSessions(events, sessions) {
-  const evs = list(events);
-  const project = evs.length ? evs[0].project : null;
-  const out = new Set(evs.filter((e) => e.kind === 'session start' && e.reconstructed === true).map(sessionOf).filter(Boolean));
-  // a session whose own record names its piece of work (J16's `projects`, batch 1's `project`) is placed in the project
-  // its lines are kept in, the one its start belongs to
-  const named = new Set(list(sessions).filter((s) => s && Array.isArray(s.projects) && s.projects.length).map((s) => s.session));
-  for (const e of evs) if (e.kind === 'session start' && named.has(sessionOf(e))) out.add(sessionOf(e));
-  for (const s of list(sessions)) {
-    if (s && Array.isArray(s.projects) && project && s.projects.some((x) => typeof x === 'string' && repoName(x) === repoName(project))) out.add(s.session);
-  }
-  return out;
-}
-
+const sessionOf = sessionIdOf;
 /** The sessions that worked in this project, newest first: those placed in its list (AC51; J16). */
 export function sessionsHere(sessions, events) {
   const here = placedSessions(events, sessions);

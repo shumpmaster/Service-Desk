@@ -11,7 +11,7 @@
 
 import { readOf, versionWords, MODEL_VERSION_PATH, ROOT_VERSION_PATH, NOT_RECORDED, NOT_AVAILABLE } from './versions.js';
 import { WA } from './workahead.js';
-import { parseCard, firstMilestoneLine, milestoneValue } from './records.js';
+import { parseCard, parseQuestion, firstMilestoneLine, milestoneValue } from './records.js';
 import { hhmm } from './timefmt.js';
 
 /** The block's rows, in frame H4's order; each opens a sheet over Home at `#/pf/<key>`. */
@@ -246,10 +246,11 @@ export const PORTFOLIO_QUIET_MS = 6 * 60_000;
 export const PF_BOARD = ':portfolio';
 export const PF_LABEL = 'Portfolio';
 
-/** The record kind of a portfolio path the page reads (J23), or null: the idea log, or a card in the queue. */
+/** The record kind of a portfolio path the page reads (J23), or null: the idea log, a card in the queue, or a question (S-020 AC21: its choices). */
 export function portfolioKind(path) {
   if (path === IDEAS_PATH) return 'pf-ideas';
   if (QUEUE_FILE_RE.test(path)) return 'pf-card';
+  if (/^questions\/[^/_][^/]*\.md$/.test(path) && path !== 'questions/README.md') return 'pf-question';
   return null;
 }
 
@@ -317,6 +318,7 @@ export function parsePortfolioRecord(kind, text) {
     const line = firstMilestoneLine(text);
     return { text: String(text == null ? '' : text), ...c, problems: c.notes.filter((n) => n !== NO_ANSWER_NOTE), milestoneLine: line, milestone: milestoneValue(line) };
   }
+  if (kind === 'pf-question') return { text: String(text == null ? '' : text), ...parseQuestion(text, '') };
   return null;
 }
 

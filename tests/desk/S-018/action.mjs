@@ -6,10 +6,11 @@
 // A button the drawing does not hold is not answered: the result is `not_built`, so its check stays red. That is so
 // today for M8's buttons: Send your words, Merge, Not yet, a deploy's Approve and Hold, and Start the next session.
 //
-// Most cases name a target and hand no record of it, and the desk draws a choice only where its record offers it. For
-// those this file writes the least record that offers the named choice (`standIn`), so the sheet can be drawn; the
-// address, the file's name, the filled-in text and the words are all the desk's. tests/desk/s020-actions.test.mjs
-// draws the same buttons from the real records.
+// Most cases name a target and hand no record of it, and the desk draws a choice only where its record offers it. For a
+// question and a stop, readiness or failure card this file writes the least record that offers the named choice
+// (`standIn`), so the sheet can be drawn; for Ahead's two buttons, the least plan. The address, the file's name, the
+// filled-in text and the words are all the desk's. That the live desk offers each of them for a real record is
+// tests/desk/s020-actions-live.test.mjs's, through the desk's own reads; a gate's four rulings need no record.
 
 import { readTimeline } from '../../../src/lib/eventreader.js';
 import { waitSheet, eventSheet, readerNode, NR } from '../../../src/lib/tl-sheets.js';
@@ -77,7 +78,7 @@ export function actionOf(c) {
   }
   const step = stepOf(c);
   if (step) {
-    const own = step.choice && step.path && typeof files[step.path] !== 'string' ? { ...files, [step.path]: standIn(step.path, step.choice) } : files;
+    const own = step.choice && step.path && step.entry.kind !== 'gate' && typeof files[step.path] !== 'string' ? { ...files, [step.path]: standIn(step.path, step.choice) } : files;
     const { node } = waitSheet(step.entry, { ...ctx, files: own });
     const row = step.choice ? nodesOf(node, (x) => attr(x, 'data-choice') === step.choice)[0] : node;
     // a choice's own button: "Answer A", "Answer: re-specify", or a gate's ruling by its name

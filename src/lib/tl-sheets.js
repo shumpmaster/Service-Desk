@@ -27,7 +27,8 @@ import { clockWords, TZ } from './tl-home.js';
 import { snapshotOk } from './sessionevents.js';
 import { parsePulls, parseWorkflowRuns, parseCardPath, parseCard, parseQuestion, GOVERNANCE_WORKFLOW } from './records.js';
 import { runState } from './states.js';
-import { answerPlan } from './links.js';
+import { answerPlan, V25_RULING_NOTE } from './links.js';
+import { v25Ruling } from './sheets.js';
 import { answerButtons, answerText } from './board.js';
 import { boxPlan, GATE_STANDARD_WORDS } from './sandbox.js';
 import { projectConfigOf } from './tl-waiting.js';
@@ -87,6 +88,7 @@ export const SHEET_WORDS = {
   recommended: 'Recommended',
   checks: 'Automatic checks',
   checksNotRead: 'Its checks are not read yet.',
+  stepNotRead: 'The desk has not read this step’s record yet, so its choices are not shown here. Open on GitHub shows them.',
   notRead: 'The desk has not read this file, so it is not shown here. It is one tap away on GitHub.',
   noOpening: 'This record opens with no plain paragraph, so its summary is shown first.',
   noLongerKept: 'no longer kept',
@@ -781,6 +783,11 @@ export function answersOf(entry, choices, project = projectConfigOf(entry.projec
       const plan = answerPlan(project, linkCap, target, c.key, '');
       if (plan.offer === 'copy') out.set(c.key, { label: 'Answer', plan, text: plan.copy });
     }
+    // no lettered choice: one ruling to copy, as today's desk gives (public/sandbox.js "Copy the answer")
+    if (!list(choices).length && f.question.parsed) {
+      const text = v25Ruling('');
+      out.set(null, { label: 'Answer', plan: { offer: 'copy', copy: text, words: V25_RULING_NOTE }, text });
+    }
     return out;
   }
   const buttons = answerButtons(project, f, linkCap, '');
@@ -842,6 +849,9 @@ export function waitSheet(entry, ctx) {
   const card = decodedCard(entry, null, ctx.files || {});
   const p = card.parts;
   const answers = answersOf(entry, p.choices, ctx.project || projectConfigOf(entry.project), ctx.linkCap || config.linkCap, ctx.files || {});
+  // a card or a question whose own record the desk does not hold: said plainly, never one Answer with nothing to choose from
+  const unread = ['question', 'card'].includes(entry.kind) && typeof (ctx.files || {})[card.records[0]] !== 'string';
+  if (unread) answers.delete(null);
   const plans = [...answers.values()].map((a) => a.plan);
   const warning = (plans.find((x) => x.warning) || {}).warning || null;
   const cause = (plans.find((x) => x.copy && x.words) || {}).words || null;
@@ -882,6 +892,7 @@ export function waitSheet(entry, ctx) {
       line('The idea', p.idea), line('Established', p.established), line('Not yet', p.not_yet),
       p.choices.length ? [n('h3', {}, 'Your choices'), warning ? n('p', { class: 'by', role: 'note' }, warning) : null,
         n('ul', { class: 'tl-choices', 'data-k': 'tl-choices' }, p.choices.map(choiceNode))] : null,
+      unread ? n('p', { class: 'by', 'data-k': 'tl-step-unread' }, SHEET_WORDS.stepNotRead) : null,
       answers.has(null) ? [warning && !p.choices.length ? n('p', { class: 'by', role: 'note' }, warning) : null,
         // Needs you's one Answer button, in a box of its own so a failed copy shows its text just above it, as a choice's does
         n('div', { class: 'tl-one', 'data-k': 'tl-one' }, answerButtonsNode(answers.get(null)))] : null,

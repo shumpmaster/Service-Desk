@@ -137,6 +137,7 @@ test('AC18, AC58: the adapter\'s views are read off the places as drawn: the row
   const v = viewsOf(c);
   assert.ok(v.home.length > 1);
   assert.equal(v.home[0].project, REPO);
+  assert.ok([...v.home, ...v.needs].every((x) => x.state === 'waiting on you'), 'each row draws its wait in the waiting colour, J2\'s state (AC20)');
   assert.deepEqual(v.needs, v.home);
   assert.deepEqual([v.badge, v.pills], [v.home.length, { [REPO]: v.home.length }]);
   assert.equal(v.sentence, `${v.home.length} things need you , in 1 project. Start at the top.`);

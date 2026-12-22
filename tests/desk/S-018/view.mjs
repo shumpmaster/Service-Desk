@@ -220,7 +220,8 @@ export function viewsOf(c) {
   const needs = drawnAt(c, '#/t/needs', made).tree;
   const rows = (tree) => every(tree, (a) => hasClass(a, 'tl-prl-row')).map((x) => {
     const [project, ...id] = String(x.attrs['data-k']).replace(/^tl-wait-/, '').split('|');
-    return { project, id: id.join('|') };
+    // J2's state as the row draws it: its wait in the waiting tag's colour (AC20); a row that draws none has none
+    return { project, id: id.join('|'), ...(every(x, (y) => hasClass(y, 'tl-wait') && hasClass(y, 'live')).length ? { state: 'waiting on you' } : {}) };
   });
   const count = (tree, k) => { const b = every(tree, (a) => hasClass(a, k))[0]; return b ? Number(textAll(b)) : 0; };
   const pills = {};

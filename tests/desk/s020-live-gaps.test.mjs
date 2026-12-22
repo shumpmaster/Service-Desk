@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { lineMerges, pullOfMessage } from '../../src/lib/pullcommits.js';
 import { homeModel, homeNode } from '../../src/lib/tl-home.js';
+import { memoryPageStore } from '../../src/lib/store.js';
 import { toHtml } from '../../src/lib/tl-shell.js';
 import { liveDesk, commit, pullNode, eventOf, shaOf, projectOf } from './live-desk-fixture.mjs';
 
@@ -184,4 +185,36 @@ test('S-020 AC9: a wait on a project not opened here keeps its stretch on the st
   assert.match(h, /class="tl-strip"/);
   assert.match(h, /class="w"/);
   assert.doesNotMatch(h, /class="ln"/);
+});
+
+const LATER = '# Later work, not milestones yet\n- Ask or jot box (W1) · one box on the desk to ask · from: decisions/questions/P-001-trial-view-notes-2.md:164\n';
+test('S-020 AC52, AC55: Ahead\'s "Not milestones yet" draws intake/later-work.md on the live page: its text is read once for each device and text, beside the desk\'s own read of it', async () => {
+  const { commits } = line();
+  const path = 'intake/later-work.md';
+  const blob = shaOf(`blob ${LATER}`);
+  const of = (d) => d.asked.filter((x) => x.includes(path) || x.includes(blob));
+  const repos = { [SD]: { commits, files: { [path]: LATER }, pulls: () => [] } };
+  const d = liveDesk(repos);
+  await d.open(SD);
+  const text = d.drawn(SD);
+  assert.match(text, /Not milestones yet/);
+  assert.match(text, /Ask or jot box/);
+  assert.deepEqual(of(d), [`${SD} blob ${blob}`], 'the desk\'s own read of it, shared: no request more, and never its history');
+  d.stop();
+  const kept = d.pageStore.dump();
+  const same = liveDesk(repos, { local: d.local, pageStore: memoryPageStore(kept), start: '2026-12-10T19:00:00Z' });
+  await same.open(SD);
+  assert.deepEqual(of(same), [], 'a later open reads nothing of it');
+  assert.match(same.drawn(SD), /Ask or jot box/);
+  same.stop();
+  // a device whose read was kept before the desk read this file
+  const old = structuredClone(kept);
+  let cut = 0;
+  for (const v of Object.values(old)) if (v && v.files && v.files[path]) { delete v.files[path]; delete v.texts[blob]; cut += 1; }
+  assert.equal(cut, 1);
+  const again = liveDesk(repos, { local: d.local, pageStore: memoryPageStore(old), start: '2026-12-10T19:00:00Z' });
+  await again.open(SD);
+  assert.deepEqual(of(again), [`${SD} page-blob ${blob}`]);
+  assert.match(again.drawn(SD), /Ask or jot box/);
+  again.stop();
 });

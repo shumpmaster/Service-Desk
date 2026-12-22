@@ -3,6 +3,7 @@
 // calls its tree change needs. A failed or rate-limited read is never retried before the next
 // scheduled poll; a rate-limited project isn't polled again before its retryAfter.
 
+import { LATER_WORK_PATH } from './workahead.js';
 import { neededReads, parseRecord, recordKind, buildModel, canRecord, recordingAnswers } from './model.js';
 import { parseTree, parseHistory, parseCardPath, compareStatus, parsePulls, questionName, classifyPull } from './records.js';
 import { parseFilePages, splitChanges, recordedAnswers, closedCanEnd, verdictFiles, parseCommitPages } from './prfiles.js';
@@ -58,10 +59,14 @@ export function pageFileClass(path) {
   if (/^docs\/projects\/[^/]+\.md$/.test(path)) return /_TEMPLATE/.test(path) ? null : 0;
   if (/^specs\/S-\d+(?:-[^/]*)?\.md$/.test(path)) return 1;
   if (/^queue\/[PQ]-\d{3}-[a-z-]+-\d+\.md$/.test(path) || /^decisions\/.+\.md$/.test(path) || /^dispatch-log\/\d{4}-\d{2}\.jsonl$/.test(path)
-    || path === 'docs/LEDGER.md' || path === 'governance/OPERATING_MODEL_VERSION') return 2;
+    || path === 'docs/LEDGER.md' || path === 'governance/OPERATING_MODEL_VERSION' || undatedPageFile(path)) return 2;
   if (/^reviews\/.+\.md$/.test(path) || /^research\/[^/]+\.md$/.test(path) || /^experiments\/[^/_][^/]*\.md$/.test(path)
     || /^triage\/[^/]+\.md$/.test(path) || path === 'docs/PROJECT.md' || /^docs\/handoff\/[^/]+\.md$/.test(path)) return 3;
   return null;
+}
+/** A file the page reads whose text alone it draws (Ahead's "Not milestones yet", S-020 AC52, AC55): it makes no event, so the commit that added it is never asked for. */
+export function undatedPageFile(path) {
+  return path === LATER_WORK_PATH;
 }
 // AC77 (2026-10-18; draft 7): what this device keeps of questions asked in a session, per project:
 // `recorded`, each question whose answer's pull request it saw recording, with that pull request's
@@ -2290,6 +2295,8 @@ export function createPageReader({ classOf, now }) {
     // whether the page's own first round of branches pages in this opening has answered to its last page (S-025 AC6: the
     // branches are a part of the list, which a confirmed head does not confirm): set by a round's last page, never kept
     branchesChecked: false,
+    // whether this opening has looked, at a kept head, for files an earlier build did not read (plan), never kept
+    filled: false,
     // the list as built from these reads (S-025 AC4's "the list as built from these, with every number", AC5): handed in
     // by the page's drawing (setBuilt) with the key it was built under, and kept with the read
     built: null,
@@ -2533,7 +2540,17 @@ export function createPageReader({ classOf, now }) {
     if (s.filesAt !== s.cur) {
       if (ctx.head !== s.cur || !(ctx.tree instanceof Map)) return out;
       takeTree(ctx.tree);
+    } else if (!s.filled && ctx.head === s.cur && ctx.tree instanceof Map) {
+      // a read kept by an earlier build, at the head still current: the files that build did not read join it, once
+      let more = false;
+      for (const [p, e] of ctx.tree) {
+        if (p === PAGE_LEDGER || s.files.has(p) || classOf(p) == null || !e || !isSha(e.sha)) continue;
+        s.files.set(p, e.sha);
+        more = true;
+      }
+      if (more) bump();
     }
+    s.filled = true;
     // the ledger: its history at the head, then each first-parent version not held
     const l = s.ledger;
     if (!l.histDone) {
@@ -2551,7 +2568,7 @@ export function createPageReader({ classOf, now }) {
     const asked = new Set();
     for (const p of ordered()) {
       if (out.length >= units) break;
-      if (!s.adding.has(p)) {
+      if (!s.adding.has(p) && !undatedPageFile(p)) {
         const d = ctx.deskHistory ? ctx.deskHistory(p) : null;
         if (isSha(d)) { s.adding.set(p, { sha: d }); bump(); } else if (d !== 'pending') {
           const n = s.histLast.get(p) || 1;
@@ -2733,7 +2750,7 @@ export function createPageReader({ classOf, now }) {
     if (l.versions == null) l.versions = versionsOf(l.shas);
     if (l.versions.some((f) => !l.texts.has(f) && !s.givenUp.has(`l:${f}`))) return false;
     for (const [p, b] of s.files) {
-      if (!s.adding.has(p)) return false;
+      if (!s.adding.has(p) && !undatedPageFile(p)) return false;
       if (!s.texts.has(b) && !s.givenUp.has(b)) return false;
     }
     return true;

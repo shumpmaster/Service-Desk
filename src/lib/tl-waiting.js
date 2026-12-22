@@ -15,10 +15,9 @@
 // `views` of AC20.
 
 import config from './config.js';
-import { buildModel, recordKind, parseRecord } from './model.js';
+import { buildModel, recordKind, parseRecord, heldMilestones } from './model.js';
 import { flaggedWait, waitKey } from './waiting.js';
-import { parseCardPath, questionName, parseQuestion } from './records.js';
-import { specMilestones as specMs, GATE_PHASE } from './j11.js';
+import { parseCardPath, questionName, parseQuestion, cardMilestoneLine } from './records.js';
 import { commitIndex } from './eventbase.js';
 
 export const NR = 'not recorded';
@@ -184,26 +183,14 @@ export function openQuestionNames(paths) {
   return out;
 }
 
-/** The path of a spec's file among the paths read, or null. */
-const specPathOf = (paths, spec) => (spec ? [...paths].find((x) => x === `specs/${spec}.md` || x.startsWith(`specs/${spec}-`)) || null : null);
-
-/** The milestones of a spec's `milestones:` line, from its text when read, else from its parsed record (the page's). */
-function specIds(spec, { files = {}, records = new Map() }) {
-  const path = specPathOf([...Object.keys(files), ...records.keys()], spec);
-  if (!path) return null;
-  const got = typeof files[path] === 'string' ? specMs(files[path]) : records.get(path) && records.get(path).milestones;
-  return got && got.state === 'ok' && got.ids.length ? got.ids : null;
-}
-
-/** What a step holds up (J4 `holds_up`): a gate its phase; a step of an item the milestones of that item's spec; else not recorded. */
-function holdsUpOf({ gate, item, spec = null }, ctx) {
+/**
+ * What a step holds up (J4 `holds_up`): a gate its phase; any other step the milestones its records name (model.js
+ * heldMilestones: its own `Milestone:` line first, then its piece's spec, then its plan); else not recorded, as it is
+ * while the read does not hold the record that says.
+ */
+function holdsUpOf({ gate = null, ...step }, ctx) {
   if (gate && GATE_HOLDS[gate]) return { phase: GATE_HOLDS[gate], milestones: [] };
-  let named = spec;
-  if (!named && item) {
-    const st = ctx.records.get(`status/${item}.toml`);
-    named = st && st.ok && st.fields ? st.fields.spec : null;
-  }
-  const ids = named ? specIds(named, ctx) : null;
+  const { ids } = heldMilestones(step, ctx);
   return ids ? { phase: null, milestones: ids } : NR;
 }
 
@@ -339,7 +326,7 @@ function withDue(e, d, changedPaths, history) {
  */
 export function entriesOfModel(repo, model, ctx = {}) {
   const { history = new Map(), deploys = false, runs = [], tree = null } = ctx;
-  const c2 = { files: ctx.files || {}, records: ctx.records || new Map() };
+  const c2 = { files: ctx.files || {}, records: ctx.records || new Map(), paths: tree ? [...tree.keys()] : [] };
   const out = [];
   const has = (path) => !tree || tree.has(path);
   const logs = logCards(tree ? [...tree.keys()] : Object.keys(c2.files), c2.records);
@@ -357,7 +344,7 @@ export function entriesOfModel(repo, model, ctx = {}) {
       // card when S-009's rule first shows it (S-023 AC1)
       const d = kind === 'gate' ? byAdding(history, c.path) : decisionCardDue(c, { history, logs, has });
       out.push(withDue({ id, project: repo, kind, name: GATE_NAMES[c.gate] || NR, title: (c.parsed && c.parsed.title) || f.title,
-        open_key: waitKey(repo, 'card', c.path), holds_up: holdsUpOf({ gate: c.gate, item: c.item }, c2) },
+        open_key: waitKey(repo, 'card', c.path), holds_up: holdsUpOf({ gate: c.gate, file: c.path, line: cardMilestoneLine, item: c.item }, c2) },
       d, [c.path, ...(has(notes) && kind === 'card' ? [notes] : [])], history));
     } else if (f.kind === 'hold') {
       // of several hold cards, the newest is told only once every one's adding commit is read; until then none is
@@ -489,12 +476,12 @@ export function questionEntries(repo, paths, ctx = {}) {
     const title = rec && rec.title ? rec.title : typeof text === 'string' ? parseQuestion(text, name).title : name;
     const item = (/^([PQ]-\d{3})-/.exec(name) || [])[1] || null;
     return withDue({ id: `question:${name}`, project: repo, kind: 'question', name: 'Question', title,
-      open_key: waitKey(repo, 'question', path), holds_up: holdsUpOf({ item }, { files, records }) }, byAdding(history, path), [path], history);
+      open_key: waitKey(repo, 'question', path), holds_up: holdsUpOf({ file: path, name, item }, { files, records, paths }) }, byAdding(history, path), [path], history);
   });
 }
 
 /** The portfolio's cards: each file in its queue/, listed while it is there (src/lib/portfolio.js QUEUE_FILE_RE's rule), due at its adding commit. */
-export function portfolioEntries(repo, paths, { files = {}, history = new Map() } = {}) {
+export function portfolioEntries(repo, paths, { files = {}, records = new Map(), history = new Map() } = {}) {
   const out = [];
   for (const path of [...paths].sort()) {
     const m = /^queue\/((?!README\.md$)[^/_][^/]*)\.md$/.exec(path);
@@ -506,7 +493,8 @@ export function portfolioEntries(repo, paths, { files = {}, history = new Map() 
     // its `name` by S-009's form, or not recorded ("Words used throughout")
     out.push(withDue({ id: m[1], project: repo, kind: gate && GATE_KINDS.includes(gate) ? 'gate' : 'card', name: (gate && GATE_NAMES[gate]) || NR,
       title, open_key: waitKey(repo, 'card', path),
-      holds_up: gate && GATE_HOLDS[gate] ? { phase: GATE_HOLDS[gate], milestones: [] } : NR }, byAdding(history, path), [path], history));
+      // its own `Milestone:` line, its first one (a portfolio card has no `answer:` line for it to follow, portfolio.js)
+      holds_up: holdsUpOf({ gate, file: path }, { files, records }) }, byAdding(history, path), [path], history));
   }
   return out;
 }

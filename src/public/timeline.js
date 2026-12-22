@@ -18,6 +18,7 @@ import { pageModel, pageNode, pageLabelPhase, PAGE_SIZE } from './lib/tl-page.js
 import { readTimeline } from './lib/eventreader.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
 import { bodyOfWords, bodyWords } from './lib/pulls.js';
+import { lineMerges } from './lib/pullcommits.js';
 // piece 13: the bell, its sheet and the last look, kept on this device only (J14, AC50)
 import { readLook, markSeen, bellModel, homeBell, bellSheetNode } from './lib/tl-bell.js';
 import { centreY, installMap } from './lib/tl-map.js';
@@ -126,7 +127,23 @@ export function pageForm(repo, pr, snap) {
   const pulls = pullsOf(snap).map((x) => ({ number: x.number, title: x.title || '', body: bodyOfWords(x.words),
     state: typeof x.state === 'string' ? x.state.toLowerCase() : null, created_at: x.createdAt || null, merged_at: x.mergedAt || null,
     merge_commit_sha: x.mergeCommit || null, head: { ref: x.head || null, ...(x.headSha ? { sha: x.headSha } : {}) }, html_url: `https://github.com/${repo}/pull/${x.number}` }));
-  return { form: { ...base, files, pulls }, sessionsRead, branchesUnread: false };
+  const pullCommits = { ...base.pull_commits };
+  withMerges(base, pulls, pullCommits);
+  return { form: { ...base, files, pulls, pull_commits: pullCommits }, sessionsRead, branchesUnread: false };
+}
+
+/**
+ * S-020 AC1, AC2: a merged pull request's head commit and commits, from its merge commit's parents and the commits held
+ * (pullcommits.js), so the event reader gives it who, session and head commit as from a read that holds them. No read.
+ */
+function withMerges(base, pulls, pullCommits) {
+  const merges = new Map(lineMerges(base.commits, base.main).map((m) => [m.merge.sha, m]));
+  for (const x of pulls) {
+    const m = x.merged_at ? merges.get(x.merge_commit_sha) : null;
+    if (!m) continue;
+    x.head = { ...x.head, sha: m.head.sha };
+    pullCommits[x.number] = m.brought;
+  }
 }
 
 const openCache = new WeakMap();
@@ -254,8 +271,8 @@ export function withOldestMain(history, pr) {
 // whose list was kept as built (AC4) and is drawn unchanged until the new read is whole, then replaced whole (AC6).
 export const pageBuilds = { n: 0 };
 // The kept list's form: a kept list of another form is built again from the kept reads. 2 from S-020-pull-words: a list
-// of form 1 was built with no pull request's own words.
-export const BUILT_FORM = 2;
+// of form 1 was built with no pull request's own words; 3: one of form 2 with no merged pull request's head commit.
+export const BUILT_FORM = 3;
 const pageReadCache = new WeakMap();
 
 // S-025 AC5: in a browser the list is built off the main thread, in a worker (tl-build.js), so no build is one long task;

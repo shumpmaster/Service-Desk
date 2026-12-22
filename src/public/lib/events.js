@@ -147,6 +147,8 @@ function readProject(p, options) {
   const isMergeCommit = (c) => (c.parents || []).length > 1 || mergeShaOfPull.has(c.sha);
   const inMergedPull = new Set();
   for (const x of mergedPulls) list(map(p.pull_commits)[x.number]).forEach((c) => inMergedPull.add(c.sha));
+  const pullsOfCommit = new Map(); // commit sha -> the pull requests that hold it, in the read's order
+  for (const x of pulls) for (const sha of new Set(list(map(p.pull_commits)[x.number]).map((k) => k.sha))) { if (!pullsOfCommit.has(sha)) pullsOfCommit.set(sha, []); pullsOfCommit.get(sha).push(x.number); }
   const mainShas = new Set(mainCommits.map((c) => c.sha));
 
   const cInfo = (c) => {
@@ -233,7 +235,7 @@ function readProject(p, options) {
       // AC12: the milestones a commit feeds, from its own `Milestone:` line, else the `milestones:` line of the spec its
       // `Spec:` trailer names (that spec's header, as the read holds it)
       milestones: commitMilestones(i),
-      links: pulls.filter((x) => list(map(p.pull_commits)[x.number]).some((k) => k.sha === c.sha)).map((x) => pullUrl(x.number)),
+      links: (pullsOfCommit.get(c.sha) || []).map(pullUrl),
     }));
   }
 

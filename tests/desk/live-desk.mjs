@@ -19,10 +19,10 @@ const shaOf = (k) => k.toString(16).padStart(40, '0');
  * place; `deploys` { runs(), deployments(sha), statuses(id) } the head's workflow runs, and the raw answers for a commit's
  * deployments and a deployment's statuses (null: that read fails); `history(path)` a file's raw history pages in place of the
  * one commit three hours before `now` (null: GitHub does not give it, which stops the call as the desk's function stops it:
- * six reads at once, none begun after). Returns { desk, clock, project, calls, world, open (the project's page shown and read
+ * six reads at once, none begun after); `unread()` the project's files whose text it does not give, stopping the call too. Returns { desk, clock, project, calls, world, open (the project's page shown and read
  * whole), sheet(kind, id), push(files) (main moves to these files) }.
  */
-export function liveDesk({ now, files, message = 'A commit', portfolio = null, name = 'Service-Desk', fail = () => false, deploys = null, history = null, portfolioCall = null, store = createStore(null) }) {
+export function liveDesk({ now, files, message = 'A commit', portfolio = null, name = 'Service-Desk', fail = () => false, deploys = null, history = null, unread = () => [], portfolioCall = null, store = createStore(null) }) {
   const start = Date.parse(now);
   const clock = fakeClock(start);
   const project = CONFIG.projects.find((p) => p.name === name);
@@ -56,6 +56,8 @@ export function liveDesk({ now, files, message = 'A commit', portfolio = null, n
       : it.k === 'tree' ? { ok: true, truncated: false, blobs: tree.map((e) => [e.path, e.sha]) } : it.k === 'history' ? { ok: true, last: 1, oldest: line[1] }
         : it.k === 'blob' && text.has(it.sha) ? { ok: true, text: text.get(it.sha) } : { ok: false, status: 404 });
     const pages = (body.history || []).map((p) => (history ? history(p) : undefined));
+    const none = new Set(unread().map((p) => (tree.find((e) => e.path === p) || {}).sha));
+    if ((body.blobs || []).some((s) => none.has(s))) return ok({ project: body.project, state: 'cant-read', reason: 'github', blobs: Object.fromEntries(body.blobs.map((s) => [s, none.has(s) ? null : blobs[s]])), history: Object.fromEntries((body.history || []).map((p) => [p, null])), compare: {} });
     const stop = pages.indexOf(null);
     const histories = Object.fromEntries((body.history || []).map((p, i) => [p, stop >= 0 && i > stop + 5 ? null : pages[i] === undefined ? [JSON.stringify([line[1]])] : pages[i]]));
     return ok({ project: body.project, ...(stop >= 0 ? { state: 'cant-read', reason: 'github' } : {}), history: histories, compare: {}, blobs, ...deployAnswers(body),

@@ -72,7 +72,7 @@ for (const [what, [path, text, id]] of Object.entries(NEXT)) {
   }
 }
 
-test('S-023 AC3: a history answered with no commit is not kept on the device, and one an earlier version kept is asked for at the next opening', async () => {
+test('S-023 AC3: a history answered with no commit, of a file on main, is not kept on the device, and one an earlier version kept is asked for at the next opening', async () => {
   const [path, text] = NEXT.gate;
   const m = new Map([['desk-history-v2', JSON.stringify({ [`Service-Desk:${path}`]: { oldest: null, newest: null } })]]);
   const store = createStore({ getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)); }, removeItem: (k) => { m.delete(k); } });
@@ -99,5 +99,64 @@ test('S-023 AC3: histories GitHub cannot give never keep the others from being r
     const one = { ...snap, historyFailed: new Map([[bad[0], L.clock.now()]]) };
     const world = deskWorld([{ project: L.project, model: L.desk.model(L.project.name), snap: one }], L.desk, L.clock.now());
     assert.equal(homeModel(world.home).projects[0].state, 'checking');
+  } finally { L.desk.stop(); }
+});
+
+test('S-020 AC38: a ruling given in a session has no question file: its empty history is asked for once, never at a later open; a question file that comes to main later is asked for then', async () => {
+  const m = new Map();
+  const store = createStore({ getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)); }, removeItem: (k) => { m.delete(k); } });
+  const ruled = 'questions/P-009-session.md';
+  const files = { ...FIRST, 'decisions/questions/P-009-session.md': 'Ruling: A\n' };
+  let there = false;
+  const history = (p) => (p === ruled && !there ? ['[]'] : [page(ADDED)]);
+  const reads = (L) => L.calls.flatMap((c) => c.body.history || []);
+  const L = await opened(files, history, { store });
+  await L.later(20);
+  L.desk.stop();
+  assert.deepEqual([L.asked(ruled), L.sd().state], [1, 'ok']);
+  const M = await opened(files, history, { store });
+  await M.later(20);
+  M.desk.stop();
+  assert.deepEqual(reads(M), [], 'nothing changed: no history read');
+  // the question comes to main, its ruling gone with the push; once in the opening that asked, once at a later open
+  there = true;
+  const N = await opened(files, history, { store });
+  try {
+    N.push({ ...FIRST, [ruled]: '# The question\n' });
+    await N.later(2);
+    assert.deepEqual([reads(N), N.sd().state, N.ids()], [[ruled], 'ok', ['question:P-009-first', 'question:P-009-session']]);
+    assert.equal(N.sd().waiting.find((e) => e.id === 'question:P-009-session').due_at, new Date(ADDED).toISOString());
+  } finally { N.desk.stop(); }
+});
+
+test('S-020 AC38, S-023 AC1: a question file on main in the same opening that found it absent is asked for at once, its old empty answer not used', async () => {
+  const ruled = 'questions/P-009-session.md';
+  let there = false;
+  const L = await opened({ ...FIRST, 'decisions/questions/P-009-session.md': 'Ruling: A\n' }, (p) => (p === ruled && !there ? ['[]'] : [page(ADDED)]));
+  try {
+    assert.equal(L.asked(ruled), 1);
+    there = true;
+    L.push({ ...FIRST, [ruled]: '# The question\n' });
+    await L.later(1.5);
+    assert.deepEqual([L.asked(ruled), L.sd().state, L.ids()], [2, 'ok', ['question:P-009-first', 'question:P-009-session']]);
+  } finally { L.desk.stop(); }
+});
+
+test('S-023 AC3: a dispatch-log month that cannot be read while a decision card waits is "Can\'t read", the other steps kept, never "Checking"; it holds back no other step\'s history', async () => {
+  const log = 'dispatch-log/2026-08.jsonl';
+  let bad = [];
+  const files = { ...FIRST, 'dispatch-log/2026-12.jsonl': '' };
+  const L = await opened(files, () => [page(ADDED)], { unread: () => bad });
+  try {
+    assert.deepEqual([L.sd().state, L.ids()], ['ok', ['question:P-009-first']]);
+    bad = [log];
+    L.push({ ...files, [log]: '\n', 'queue/P-009-stop-1.md': '# Decision card\n\nitem: P-009   kind: project   gate: stop   card: 1\nanswer: write `decisions/P-009/stop-1.md`, first line `Decision: <word>`\n', [NEXT.gate[0]]: NEXT.gate[1] });
+    await L.later(3);
+    assert.deepEqual([L.asked(NEXT.gate[0]), L.sd().state, L.ids()], [1, 'cant', ['question:P-009-first']]);
+    await L.later(20);
+    assert.equal(L.sd().state, 'cant');
+    bad = [];
+    await L.later(2);
+    assert.deepEqual([L.sd().state, L.ids()], ['ok', ['P-009-stop-1', 'P-012-dor-1', 'question:P-009-first']]);
   } finally { L.desk.stop(); }
 });

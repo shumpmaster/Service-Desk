@@ -357,10 +357,10 @@ export function deskWorld(built, desk, nowMs) {
     p.keptAt = isoOf(k.at);
     waiting.push(...k.entries);
   };
-  // With every record still needed asked for and not had (a waiting deploy's, a file's history), since when; null while one
+  // With every record still needed asked for and not had (a waiting deploy's, a file's history or text), since when; null while one
   // of them is only not read yet ("Checking").
-  const notHad = (needs, failed, deploysAt = null) => {
-    const since = needs.flatMap((x) => (x.kind === 'deploy' ? [deploysAt] : x.needs.map((n) => (failed instanceof Map ? failed.get(addedFileOf(n)) : null))));
+  const notHad = (needs, failed, texts = null, deploysAt = null) => {
+    const since = needs.flatMap((x) => (x.kind === 'deploy' ? [deploysAt] : x.needs.map((n) => { const path = addedFileOf(n); const from = path ? failed : texts; return from instanceof Map ? from.get(path || n) : null; })));
     return since.length && since.every((t) => t != null) ? Math.min(...since) : null;
   };
   for (const b of built || []) {
@@ -426,7 +426,7 @@ export function deskWorld(built, desk, nowMs) {
     if (needs.length) {
       // S-023 AC3, S-020 :553: a record asked for and not had is AC16's can't-read state, never "Checking" for as long as
       // it lasts
-      const since = notHad(needs, snap.historyFailed, dp.failedAt);
+      const since = notHad(needs, snap.historyFailed, snap.textFailed, dp.failedAt);
       if (since != null) cantDate(repo, dated, st.lastSuccessAt, since);
       else projects[projects.length - 1].unfinished = true;
       continue;

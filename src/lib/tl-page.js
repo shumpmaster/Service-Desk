@@ -320,7 +320,7 @@ function windowSorted(timed, pages = 1, reach = null) {
  * (J16), read: { ok, failed, failing, page (only the page's own reads fail: L-0093) }, unfinished, cantShow, keptAt,
  * listAt (the time of the read the list is drawn from: Now names it), runsActive (GitHub's run objects of this read, or
  * null), waiting (J4's entries for this project, as home ranks them), status (deskStatus), projects (each { project,
- * name, count }), phase ({ current } or null), view: { open: Set of fold numbers | 'all', pages, reach }, address event }.
+ * name, count }), phase ({ current } or null), view: { open: Set of fold numbers | 'all', pages, around, shut, foldPages }, address event }.
  */
 // S-025 AC5: the list's rows are made once for each list built (the reader's events, levels, plans and sessions as handed
 // in), never because a minute passed: a minute's drawing takes them from here and draws only the rows in view.
@@ -405,29 +405,51 @@ export function pageModel(input) {
   const isOpen = (num) => open === 'all' || open.has(num);
   const seen = () => lp.timed.filter((x) => x.holders.every(isOpen));
   const target = typeof input.event === 'string' ? rows.find((x) => x.row.event.id === input.event || x.row.rolled.some((y) => y.id === input.event)) : null;
-  if (target && open !== 'all') for (const h of target.holders) open.add(h);
+  // the folds holding the event an address names are opened by the page too, unless the owner closed one there (`view.shut`)
+  const shut = view.shut instanceof Set ? view.shut : new Set();
+  const held = target ? target.holders.filter((h) => !shut.has(h)) : [];
+  if (target && open !== 'all') {
+    for (const h of target.holders) open.add(h);
+    auto = new Set([...held, ...auto]);
+  }
   // AC11, Design B3: the window counts the rows the owner can see (those in open folds), so each tap on "Earlier", or
   // scroll up past it, shows more rows than before, from the first tap
   let timed = seen();
-  let win = windowSorted(timed, view.pages || 1, view.reach);
+  let win = windowSorted(timed, view.pages || 1);
   // J13, AC11: an event's address before the newest page opens a page of rows around it, with earlier and later ones
-  // loading from there; a fold the owner opens there shows its own newest page (its rows need no reach across the rest)
+  // loading from there
   const back = target && target.row.time != null && target.row.time < win.from;
-  const kept = new Set();
   if (back) {
     // the newest event's fold is left shut there, unless it holds the event or the owner opened it
     if (open !== 'all') for (const h of auto) if (!target.holders.includes(h) && !(view.open instanceof Set && view.open.has(h))) open.delete(h);
-    auto = new Set([...auto].filter((h) => target.holders.includes(h)));
+    auto = new Set(held);
     timed = seen();
     const a = view.around && view.around.id === input.event ? view.around : {};
     win = windowAround(timed, timed.indexOf(target), { earlier: a.earlier || 0, later: a.later || 0 });
-    const own = [...(view.open instanceof Set ? view.open : [])].filter((h) => !target.holders.includes(h));
-    for (const h of own) {
-      let k = 0;
-      for (const x of timed) if (x.holders.includes(h) && (k += 1) <= PAGE_SIZE) kept.add(x.row);
+  }
+  // AC11 ("opening a fold … loads earlier events in pages, … never all at once"): a fold the owner opened shows its own
+  // newest page, and `view.foldPages` pages of it as they ask for more, wherever the window is; the list between is not
+  // drawn for it. `foldHidden` is each such fold's own rows not drawn yet.
+  const kept = new Set();
+  const foldHidden = new Map();
+  if (view.open instanceof Set && view.open.size) {
+    const pagesOf = view.foldPages instanceof Map ? view.foldPages : new Map();
+    const own = new Map();
+    for (const x of timed) {
+      const h = x.holders[x.holders.length - 1];
+      if (h === undefined || !view.open.has(h)) continue;
+      if (!own.has(h)) own.set(h, []);
+      own.get(h).push(x);
+    }
+    for (const [h, xs] of own) {
+      const k = (pagesOf.get(h) || 1) * PAGE_SIZE;
+      for (const x of xs.slice(0, k)) kept.add(x.row);
+      const rest = xs.slice(k).filter((x) => x.row.time < win.from || x.row.time > win.to);
+      if (rest.length) foldHidden.set(h, rest);
     }
     win = { ...win, hidden: win.hidden.filter((x) => !kept.has(x.row)), later: win.later.filter((x) => !kept.has(x.row)) };
   }
+  if (target && open !== 'all') for (const h of target.holders) if (shut.has(h)) open.delete(h);
   const visible = rows.filter((x) => x.holders.every(isOpen));
   const inWindow = (r) => r.time == null || (r.time >= win.from && r.time <= win.to) || kept.has(r);
   // what waits on the owner here (J4's rows, as home ranks and words them)
@@ -447,13 +469,15 @@ export function pageModel(input) {
   const mm = noList ? null : mapModel(mapBaseV, mapState(view), { auto, waiting });
   return { now, tz, project, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line, mm, lpRows: rows, noList,
     lastMoved: noList && Number.isFinite(ms(input.lastMoved)) ? ms(input.lastMoved) : null,
-    read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, tree, window: win, isOpen, auto, inWindow, target: target ? target.row.event.id : null,
+    read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, tree, window: win, foldHidden, isOpen, auto, inWindow, target: target ? target.row.event.id : null,
     waiting, quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
     projects: list(input.projects), phase, sheet: input.sheet || null, reader: typeof input.reader === 'string' ? input.reader : null,
     more: input.more === true && parts.main, events, allSessions: list(input.sessions), files: input.files && typeof input.files === 'object' ? input.files : {},
     runName: typeof input.runName === 'function' ? input.runName : null, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null,
     version: typeof input.version === 'string' ? input.version : null, pointer: typeof input.event === 'string' ? input.event : null,
     pullChecks: typeof input.pullChecks === 'function' ? input.pullChecks : null,
+    // where a sheet opened over an event's own page closes to (AC48): that event, else the project's page
+    closeTo: typeof input.closeTo === 'string' ? input.closeTo : null,
     opener: input.opener && typeof input.opener === 'object' ? input.opener : null,
     // J14: the bell and what is new here since the last look (tl-bell.js bellModel), null where none is handed in
     bell: input.bell && typeof input.bell === 'object' ? input.bell : null,
@@ -477,7 +501,7 @@ export function pageModel(input) {
  * sheet (AC57; J4's entry by its id), the project's sessions (SessionList, AC49, AC51) and the reader.
  */
 export function overlayOf(m) {
-  const closeHref = pageHref(m.project);
+  const closeHref = m.closeTo || pageHref(m.project);
   const ctx = { now: m.now, tz: m.tz, closeHref, sessions: m.allSessions, files: m.files, url: m.url,
     runName: m.runName, pullHead: m.pullHead, pullChecks: m.pullChecks };
   if (m.reader) {
@@ -663,6 +687,11 @@ export function earlierWords(m) {
 export function laterWords(m) {
   const { k, span } = spanWords(m.window.later, m);
   return `Later: ${plural(k, 'more event', 'more events')}, ${span}`;
+}
+/** The earlier line inside a fold the owner opened: its own rows not drawn yet. */
+function foldMoreWords(rows, m) {
+  const { k, span } = spanWords(rows, m);
+  return `Earlier here: ${plural(k, 'more event', 'more events')}, ${span}`;
 }
 /** Rows not drawn, counted (a rolled-up line with its row) and dated. */
 function spanWords(rows, m) {
@@ -941,15 +970,20 @@ function levelNode(r, m) {
   }
   const evs = countEvents(r);
   const open = m.isOpen(r.number);
-  // a folded row holds nothing until it is opened: opening it draws its rows (and loads the page its newest events need)
-  // a fold the page opened itself (the newest event's) says so, so opening it at load is not taken as the owner's tap
-  return n('details', { class: `tl-lv ${r.item}`, 'data-row': r.number, id: `row-${r.number}`, 'data-fold': `${m.project} ${r.number}`, open, 'data-reach': reachOf(r),
-    'data-auto': m.auto && m.auto.has(r.number) ? 'yes' : null },
+  // a folded row holds nothing until it is opened: opening it draws its newest page, and a row above them the page before
+  const more = open && m.foldHidden ? m.foldHidden.get(r.number) : null;
+  const moreW = more ? foldMoreWords(more, m) : null;
+  // a fold the page opens itself (the newest event's, an address's event's) says so (`data-auto`), and every fold says how
+  // the page drew it (`data-drawn`): the browser's own word that a fold opened as it was drawn is not the owner's tap
+  return n('details', { class: `tl-lv ${r.item}`, 'data-row': r.number, id: `row-${r.number}`, 'data-fold': `${m.project} ${r.number}`, open,
+    'data-auto': m.auto && m.auto.has(r.number) ? 'yes' : null, 'data-drawn': open ? 'open' : 'shut' },
     n('summary', { class: 'hd' }, head, n('span', { class: 'cnt' }, evs ? plural(evs, 'event', 'events') : reading ? PAGE_WORDS.checking : 'No events yet'), icon('down', 'cv'),
       r.item === 'sprint' ? sprintLines(r, m) : null),
-    open ? n('div', { class: 'kids' }, r.children.map((c) => (c.children ? levelNode(c, m) : eventNode(c, m)))) : null);
+    open ? n('div', { class: 'kids' },
+      more ? n('button', { type: 'button', class: 'tl-earlier', 'data-fold-earlier': r.number, 'aria-label': `${r.number}: ${moreW}` }, icon('up'), n('span', {}, moreW)) : null,
+      r.children.map((c) => (c.children ? levelNode(c, m) : eventNode(c, m)))) : null);
 }
-// S-025 AC5: a level row's count and reach are worked out once for each list built (its rows are kept across minutes)
+// S-025 AC5: a level row's count is worked out once for each list built (its rows are kept across minutes)
 const counted = new WeakMap();
 const countEvents = (r) => {
   if (counted.has(r)) return counted.get(r);
@@ -957,19 +991,6 @@ const countEvents = (r) => {
   counted.set(r, v);
   return v;
 };
-const reached = new WeakMap();
-/** The time a fold needs the window to reach when it is opened: its newest page (AC11's "opening a fold … loads earlier events"). */
-function reachOf(r) {
-  if (!reached.has(r)) reached.set(r, reachOfRow(r));
-  return reached.get(r);
-}
-function reachOfRow(r) {
-  const ts = [];
-  const walk = (x) => { for (const c of x.children) if (c.children) walk(c); else if (c.time != null) ts.push(c.time); };
-  walk(r);
-  ts.sort((a, b) => b - a);
-  return ts.length ? String(ts[Math.min(ts.length, PAGE_SIZE) - 1]) : null;
-}
 
 /** ShortCard's second line on the list (AC55, T11): what the event changed, in its record's one plain sentence. */
 function outcomeNode(e, m) {

@@ -852,11 +852,9 @@ export function installMap({ doc, win, viewOf, redraw }) {
     const key = d.getAttribute('data-fold');
     if (!key || !d.classList.contains('milestone')) return;
     const num = key.slice(key.lastIndexOf(' ') + 1);
-    // a fold drawn as it already was (a redraw) is no tap: only a change of what the opening keeps selects (timeline.js)
-    const v = viewOf(repo);
+    // a fold drawn as it already was (a redraw) is no tap: only a change from how it was drawn selects (timeline.js)
     const auto = d.getAttribute('data-auto') === 'yes';
-    const was = auto ? !(v.closed instanceof Set && v.closed.has(num)) : v.open instanceof Set && v.open.has(num);
-    if (was === d.open) return;
+    if ((d.getAttribute('data-drawn') === 'open') === d.open) return;
     const s = state(repo);
     const cur = s.sel === undefined ? (auto ? num : null) : s.sel;
     if (d.open) s.sel = num;

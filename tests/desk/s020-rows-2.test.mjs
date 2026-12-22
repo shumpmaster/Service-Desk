@@ -17,7 +17,10 @@ import { numberEvents } from '../../src/lib/eventnumbers.js';
 import { readTimeline } from '../../src/lib/eventreader.js';
 import { deskWorld, pageOf } from '../../src/public/timeline.js';
 import { memoryStore, keepAt, readKept } from '../../src/lib/tl-place.js';
+import { createDesk } from '../../src/lib/scheduler.js';
+import { createStore } from '../../src/lib/store.js';
 import { installDom } from './fake-dom.mjs';
+import { CONFIG, fakeClock } from './helpers.mjs';
 
 const REPO = 'acme/Desk';
 const NOW = '2026-12-10T18:00:00Z';
@@ -100,8 +103,28 @@ test('checklist 16: long words carry a button that opens them, in a row and in a
   const [title] = parts(overlayOf(answered(`Question, as put: "${long}?"`)).node);
   assert.deepEqual([title.tag, textOf(title)], ['h2', `${long}?`]);
   const css = readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
-  assert.match(css, /\.tl-long:not\(\.on\) \{[^}]*max-height: 3lh[^}]*overflow: hidden/);
+  assert.match(css, /\.tl-long:not\(\.on\):not\(\.whole\) \{[^}]*max-height: 3lh[^}]*overflow: hidden/);
   assert.match(css, /\.tl-more \{[^}]*min-height: var\(--size-hit\)/);
+});
+
+test('checklist 16: a list row fades long words only where that takes less room than the words; a sheet\'s heading always does', async () => {
+  await live(memoryStore(), async ({ dom, open, tl }) => {
+    const words = 'What it changed, said at some length. '.repeat(8);
+    open(PAGE, worldOf([ev(1, { outcome: words }), ev(2, { outcome: words }), ev(3, { outcome: words })]));
+    const sizes = [54 + 18, 54 + 44, 54 + 45];
+    const all = dom.document.querySelectorAll('.tl-ev [data-long]');
+    assert.equal(all.length, 3);
+    all.forEach((b, i) => {
+      Object.defineProperty(b, 'scrollHeight', { value: sizes[i] });
+      Object.defineProperty(b, 'clientHeight', { value: 54 });
+      Object.defineProperty(b.nextElementSibling, 'offsetHeight', { value: 44 });
+    });
+    tl.restorePlace(PAGE);
+    assert.deepEqual(all.map((b) => [b.classList.contains('cut'), b.classList.contains('whole'), Boolean(b.nextElementSibling.hidden)]),
+      [[false, true, true], [false, true, true], [true, false, false]]);
+  });
+  const css = readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
+  assert.match(css, /\.tl-long:not\(\.on\):not\(\.whole\) \{[^}]*max-height: 3lh/);
 });
 
 // ---------- an old event's address ----------
@@ -129,12 +152,12 @@ const home = (over = {}) => ({ now: NOW, openedAt: NOW, projects: [{ project: RE
 const worldOf = (events, files = PLAN, waiting = []) => ({ projects: [REPO], pages: { [REPO]: { events, levels: levelsOf(events, files), files, sessions: [], runsActive: [] } }, home: home({ waiting }) });
 const PAGE = addressOf(place('project', { project: REPO }));
 /** The page as sandbox.js drives it, over the fake document: `open` draws an address and puts its place. */
-async function live(store, run) {
+async function live(store, run, { fresh = true } = {}) {
   const dom = installDom(PAGE);
   dom.document.documentElement.scrollHeight = 1e6;
   try {
     const { createTimeline } = await import(`../../src/public/timeline.js?rows2=${Date.now()}${Math.random()}`);
-    const tl = createTimeline(store, { fresh: true });
+    const tl = createTimeline(store, { fresh });
     let was = null;
     const open = (address, world) => {
       dom.location.hash = address;
@@ -258,7 +281,7 @@ test('AC10: a reload keeps the place through the drawings before the page\'s lis
   });
 });
 
-test('RoundButton v53: Now tapped while rows are still coming in lands again once they are, unless the owner scrolls', async () => {
+test('RoundButton: Now tapped while rows are still coming in lands again once they are, unless the owner scrolls', async () => {
   const w = worldOf(MANY);
   const reading = { ...w, pages: { [REPO]: { ...w.pages[REPO], unread: { records: true } } } };
   for (const moved of [false, true]) {
@@ -272,6 +295,178 @@ test('RoundButton v53: Now tapped while rows are still coming in lands again onc
       dom.window.scrollY += 37;
       open(PAGE, w);
       assert.equal(off('[data-row="now"]') <= 1, !moved);
+    });
+  }
+});
+
+test('RoundButton v55, FixedCentre v34 and v36: its tap lands on what waits on the owner, on an event\'s page too, else on Now', async () => {
+  const wait = `.tl-pwait [data-wait="${waits[0].id}"]`;
+  for (const at of [PAGE, addressOf(place('project', { project: REPO, event: MANY[40].id }))]) {
+    await live(memoryStore(), async ({ dom, open, off }) => {
+      open(at, worldOf(MANY, PLAN, waits));
+      dom.window.scrollY = 9000;
+      dom.document.querySelector('.tl-round').click();
+      assert.ok(off(wait) <= 1 || dom.window.scrollY === 0, `${off(wait)} from the pointer`);
+    });
+    await live(memoryStore(), async ({ dom, open, off }) => {
+      open(at, worldOf(MANY));
+      dom.window.scrollY = 0;
+      dom.document.querySelector('.tl-round').click();
+      assert.ok(off('[data-row="now"]') <= 1, 'nothing waits: Now');
+    });
+  }
+});
+
+// ---------- folds the page opens itself ----------
+const TWO = { 'docs/projects/P-001.md': '# P-001\n\n## 3. The plan\n- The first thing (M1) · done when it is · phase: Build\n- The second thing (M2) · done when it is · phase: Build\n\n## 4. Next\n' };
+const FOLDED = Array.from({ length: 900 }, (_, k) => ev(k + 1, k < 300 ? { milestones: ['M1'] } : k < 600 ? {} : { milestones: ['M2'] }));
+test('AC11: the browser\'s word that a fold the page opened is open is not the owner\'s tap; the owner\'s own tap is', async () => {
+  const levels = levelsOf(FOLDED, TWO);
+  const w = { projects: [REPO], pages: { [REPO]: { events: FOLDED, levels, files: TWO, sessions: [], runsActive: [] } }, home: home() };
+  const target = FOLDED[100].id;
+  const at = addressOf(place('project', { project: REPO, event: target }));
+  await live(memoryStore(), async ({ dom, open }) => {
+    const q = (s) => dom.document.querySelector(s);
+    const rows = () => dom.document.querySelectorAll('.tl-list [data-event]').length;
+    const folds = () => dom.document.querySelectorAll('details[data-fold]');
+    const say = (d) => { dom.window.dispatch('toggle', { target: d }); dom.document.dispatch('toggle', { target: d }); };
+    // a browser says so of each fold drawn open, and again of each the redraw draws
+    const settle = () => { for (let i = 0; i < 3; i++) for (const d of folds()) if (d.open) say(d); };
+    open(PAGE, w);
+    settle();
+    const plain = rows();
+    assert.ok(plain <= 40, `${plain} rows on the ordinary page`);
+    open(at, w);
+    settle();
+    assert.ok(q(`[data-event="${target}"]`));
+    assert.ok(rows() <= 20, `${rows()} rows around the event`);
+    assert.ok(q('[data-later]'), 'the later row stays');
+    // the owner closes the event's fold: it closes, and opens again by a tap; the list is still a page, not every row
+    const holder = () => folds().find((d) => d.getAttribute('data-auto') === 'yes');
+    const num = holder().getAttribute('data-fold');
+    const fold = () => folds().find((d) => d.getAttribute('data-fold') === num);
+    const tap = (d) => { d.open = !d.open; say(d); settle(); };
+    tap(holder());
+    assert.equal(fold().open, false, 'closed by the owner');
+    tap(fold());
+    assert.equal(fold().open, true);
+    // another fold, opened by the owner: its own newest page, then a page more at a time (N6, N9)
+    const other = folds().find((d) => !d.open).getAttribute('data-fold');
+    const at_ = () => folds().find((d) => d.getAttribute('data-fold') === other);
+    const inside = () => at_().querySelectorAll('[data-event]').map((x) => x.getAttribute('data-event'));
+    const others = rows();
+    tap(at_());
+    assert.deepEqual([inside().length, inside().at(-1), rows()], [20, FOLDED.at(-1).id, others + 20], 'its newest page, and no row between');
+    assert.ok(q('[data-later]'));
+    at_().querySelector('[data-fold-earlier]').click();
+    settle();
+    assert.deepEqual([inside().length, rows()], [40, others + 40]);
+    // opened again, the address opens its event's fold, whatever was closed there before
+    tap(fold());
+    open(PAGE, w);
+    open(at, w);
+    assert.ok(q(`[data-event="${target}"]`));
+  });
+});
+
+test('AC11: on the ordinary page too, an old fold opens on its own newest page and loads the rest a page at a time, back to its first event', async () => {
+  const w = { projects: [REPO], pages: { [REPO]: { events: FOLDED, levels: levelsOf(FOLDED, TWO), files: TWO, sessions: [], runsActive: [] } }, home: home() };
+  await live(memoryStore(), async ({ dom, open }) => {
+    open(PAGE, w);
+    const rows = () => dom.document.querySelectorAll('.tl-list [data-event]').length;
+    const old = () => dom.document.querySelectorAll('details[data-fold]')[0];
+    const before = rows();
+    const say = (d) => { dom.window.dispatch('toggle', { target: d }); dom.document.dispatch('toggle', { target: d }); };
+    const d0 = old();
+    d0.open = true;
+    say(d0);
+    const picked = dom.document.querySelector('.tl-mchip').textContent;
+    assert.match(picked, /^3\.1 M1/, 'the milestone the owner opened is the selected one');
+    for (const d of dom.document.querySelectorAll('details[data-fold]')) if (d.open) say(d); // the browser's word on each fold drawn open
+    assert.equal(dom.document.querySelector('.tl-mchip').textContent, picked);
+    const inside = () => old().querySelectorAll('[data-event]').map((x) => x.getAttribute('data-event'));
+    assert.deepEqual([inside().length, inside().at(-1), rows()], [20, FOLDED[299].id, before + 20]);
+    assert.match(old().querySelector('[data-fold-earlier]').textContent, /Earlier here: 280 more events, 1 Dec/);
+    for (let k = 0; k < 14; k++) old().querySelector('[data-fold-earlier]').click();
+    assert.deepEqual([inside().length, inside()[0]], [300, FOLDED[0].id]);
+    assert.equal(old().querySelector('[data-fold-earlier]'), null, 'all of it is drawn');
+  });
+});
+
+test('AC10: a reload keeps the pages loaded and the folds opened, so the place kept is still there; a new opening starts at the newest page', async () => {
+  const store = memoryStore();
+  const at = addressOf(place('project', { project: REPO, event: MANY[40].id }));
+  const count = (dom) => dom.document.querySelectorAll('.tl-list [data-event]').length;
+  const w = worldOf(MANY);
+  let page = 0;
+  await live(store, async ({ dom, open }) => {
+    open(PAGE, w);
+    dom.document.querySelector('[data-earlier]').click();
+    page = count(dom);
+    open(at, w);
+    dom.document.querySelector('[data-later]').click();
+    assert.deepEqual([page > 20, count(dom)], [true, 40]);
+  });
+  await live(store, async ({ dom, open }) => {
+    open(at, w);
+    assert.equal(count(dom), 40);
+    open(PAGE, w);
+    assert.equal(count(dom), page);
+  }, { fresh: false });
+  await live(store, async ({ dom, open }) => {
+    open(PAGE, w);
+    assert.equal(count(dom), 20, 'a new opening');
+  });
+});
+
+test('AC48: a sheet opened from an old event\'s page closes back to that event, after a reload too; from the project\'s page, to the project', async () => {
+  const store = memoryStore();
+  const at = addressOf(place('project', { project: REPO, event: MANY[40].id }));
+  const sheet = addressOf(place('project', { project: REPO, sheet: { kind: 'event', id: MANY[42].id } }));
+  const w = worldOf(MANY);
+  const closes = (dom) => dom.document.querySelector('.tl-sheet .tl-sheet-close').getAttribute('href');
+  await live(store, async ({ dom, open }) => {
+    open(at, w);
+    open(sheet, w);
+    open(sheet, w);
+    assert.equal(closes(dom), at);
+  });
+  await live(store, async ({ dom, open }) => {
+    open(sheet, w);
+    assert.equal(closes(dom), at, 'after a reload');
+    open(at, w);
+    open(PAGE, w);
+    open(sheet, w);
+    assert.equal(closes(dom), PAGE);
+  }, { fresh: false });
+});
+
+test('AC48: an address that can\'t be found opens at the top, its line in view; the place kept is there for the next ordinary visit', async () => {
+  const w = worldOf(MANY);
+  const bad = [place('project', { project: REPO, event: `${REPO}/commit/none` }), place('project', { project: REPO, sheet: { kind: 'question', id: 'question:P-009-none' } })].map(addressOf);
+  const known = { ...w, hasEvent: (repo, id) => MANY.some((e) => e.id === id), hasSheet: () => false };
+  for (const address of bad) for (const from of ['#/t/', PAGE]) {
+    const store = memoryStore();
+    keepAt(store, PAGE, { y: 2000 });
+    await live(store, async ({ dom, tl, open }) => {
+      open(from, known);
+      dom.window.scrollY = from === PAGE ? 2000 : 0;
+      dom.location.hash = address;
+      const r = tl.view(address, known);
+      assert.equal(r.address, PAGE, address);
+      open(PAGE, known);
+      assert.match(dom.document.querySelector('section.tl').textContent, /Can.t find/);
+      assert.equal(dom.window.scrollY, 0, 'at the top');
+      // scrolled and reloaded there, it is where the owner had it; the page's own place is untouched
+      dom.window.scrollY = 300;
+      tl.keepPlace(PAGE, 300);
+      open(PAGE, known);
+      assert.equal(dom.window.scrollY, 300, 'left where the owner scrolled');
+      assert.equal(readKept(store).at[PAGE].y, 2000);
+      open('#/t/', known);
+      dom.window.scrollY = 0;
+      open(PAGE, known);
+      assert.equal(dom.window.scrollY, 2000, 'the next ordinary visit');
     });
   }
 });
@@ -307,6 +502,68 @@ test('AC24, AC16: a read left unfinished and then failing never says a step that
     { sheet: { kind: 'pull request', id: 'pr:7' }, read: { ok: '2026-12-10T15:00:00Z', failed: '2026-12-10T17:00:00Z', failing: true } })).node);
   assert.ok(words.includes(DONE_WORDS.gone) && /That is as the desk last read it, .*9:00 am\./.test(words), words);
   assert.ok(!/open\.|GitHub’s own word/.test(words), 'a state the desk kept from an earlier read is not said');
+});
+
+test('AC24, AC16, through the desk\'s real reads: a poll brings a new question, then its records fail or the file list is cut short: never "No longer on the list"', async () => {
+  const T0 = Date.parse(NOW);
+  const h = (c) => c.repeat(40);
+  const project = CONFIG.projects.find((p) => p.model === 'v3');
+  const text = '# Ruling needed: Which colour?\n\nMilestone: M1\n\nWHY: x\nOPTIONS:\n  A. red\nRECOMMENDATION: A\n';
+  const heads = [{ sha: h('a'), files: { [OLD]: h('1') } }, { sha: h('b'), files: { [OLD]: h('1'), [NEW]: h('2') } }];
+  const commit = JSON.stringify([{ sha: h('e'), parents: [], commit: { message: 'A commit', author: { name: 'b', date: '2026-12-10T10:00:00Z' }, committer: { date: '2026-12-10T10:00:00Z' } } }]);
+  const none = '{"workflow_runs":[]}';
+  for (const mode of ['records', 'cut short', 'whole']) {
+    const clock = fakeClock(T0);
+    let at = 0;
+    const call = async (path, body) => {
+      const now = heads[at];
+      const readAt = new Date(clock.now()).toISOString();
+      if (path === '/api/poll') {
+        const same = body.head === now.sha;
+        return { ok: true, status: 200, json: { project: body.project, state: 'ok', reason: null, retryAfter: null, readAt, head: same ? null : { sha: now.sha, treeSha: h('d'), committedAt: readAt }, etags: {}, pulls: [],
+          pullUrls: [], pullNext: [], checks: [], checkUrls: [], checkNext: [], checksState: 'ok',
+          tree: same ? null : JSON.stringify({ sha: h('d'), truncated: mode === 'cut short' && at === 1, tree: Object.entries(now.files).map(([p, sha]) => ({ path: p, type: 'blob', mode: '100644', sha, size: 90 })) }),
+          ...(body.active ? { active: { runs: { queued: none, in_progress: none, waiting: none }, etags: {} } } : {}) } };
+      }
+      if (at === 1 && mode === 'records') return { ok: false, status: 502, reason: 'github' };
+      return { ok: true, status: 200, json: { project: body.project, state: 'ok', history: Object.fromEntries((body.history || []).map((x) => [typeof x === 'string' ? x : x.path, [commit]])), compare: {},
+        blobs: Object.fromEntries((body.blobs || []).map((x) => [x, text])), ...(Array.isArray(body.page) ? { page: body.page.map(() => ({ ok: false, status: 404 })) } : {}) } };
+    };
+    const desk = createDesk({ config: { ...CONFIG, projects: [project] }, call, clock, store: createStore(null), isVisible: () => true, onChange: () => {}, j11: true });
+    const settle = async () => { for (let i = 0; i < 30; i++) await new Promise((r) => setTimeout(r, 2)); };
+    const minutes = async (from, to) => { for (let m = from; m < to; m++) { await clock.runUntil(T0 + m * 60000 + 1000); await settle(); } };
+    const sheet = (id) => {
+      const w = deskWorld([{ project, model: { flagged: [] }, snap: desk.snapshot(project.name) }], desk, clock.now());
+      const r = resolvePlace(addressOf(place('project', { project: project.repo, sheet: { kind: 'question', id } })), w);
+      const ov = overlayOf(pageOf(r.place, w, homeModel(w.home), {}));
+      return ov ? textOf(ov.node) : '';
+    };
+    desk.start();
+    await settle();
+    await minutes(0, 4);
+    assert.match(sheet('question:P-001-colour'), /P-001-colour/, 'the first question waits');
+    at = 1;
+    for (let m = 4; m < 7; m++) {
+      await minutes(m, m + 1);
+      const words = sheet('question:P-001-new');
+      assert.ok(!words.includes(DONE_WORDS.gone), `${mode}, minute ${m}: ${words}`);
+      assert.equal(desk.states.get(project.name).failure !== null, mode !== 'whole');
+    }
+    if (mode === 'whole') assert.match(sheet('question:P-001-new'), /P-001-new/, 'read whole, it waits');
+    if (typeof desk.stop === 'function') desk.stop();
+  }
+});
+
+test('AC24, AC16: the portfolio\'s kept list is known only for the files it was made from', () => {
+  const s = deskOf([OLD], [OLD]);
+  const repo = 'acme/portfolio';
+  const pf = { repo, head: 'a', headAt: NOW, tree: new Map([[OLD, {}]]), history: new Map([[OLD, dates]]), lastSuccessAt: s.at - 60000, failure: null };
+  s.desk.portfolio = () => pf;
+  assert.equal(deskWorld(s.built, s.desk, s.at).pages[repo].listHeld, true);
+  pf.failure = { since: s.at, reason: 'github' };
+  assert.equal(deskWorld(s.built, s.desk, s.at).pages[repo].listHeld, true, 'failing, the same files');
+  Object.assign(pf, { head: 'b', tree: new Map([[OLD, {}], [NEW, {}]]) });
+  assert.equal(deskWorld(s.built, s.desk, s.at).pages[repo].listHeld, false, 'a newer file list');
 });
 
 test('AC48: an event the records do not hold can\'t be found, and the page says so; nothing is said until its list is read whole', () => {

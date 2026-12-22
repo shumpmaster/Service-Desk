@@ -464,7 +464,9 @@ html.tl-page .tl a.tl-work { color: var(--text-1); }
 .tl-work .d.reading { background: var(--text-3); }
 /* AC5: whether anyone is at work here can't be read: grey and still, never the green of moving */
 .tl-work .d.unknown { background: var(--icon); }
-@media (prefers-reduced-motion: no-preference) { .tl-work .d:not(.idle, .unknown) { animation: tl-pulse 1.6s ease-in-out infinite; } }
+/* AC5: every run here is held for the owner's approval: amber and still */
+.tl-work .d.held { background: var(--status-wait-dot); }
+@media (prefers-reduced-motion: no-preference) { .tl-work .d:not(.idle, .unknown, .held) { animation: tl-pulse 1.6s ease-in-out infinite; } }
 .tl-work .t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .tl-work .t > b { font: 600 15px/20px var(--font-sans); }
 .tl-work small, .tl-work p { margin: 0; font: 400 13px/18px var(--font-sans); color: var(--text-2-on-field); }

@@ -494,18 +494,17 @@ const readWords = (m) => (m.status.asOf != null ? ` Read ${agoWords(m.status.asO
 
 /**
  * The calm line (AC54): nothing needs you, in how many projects, the runs at work that the desk has read, and
- * when it last read. Which project an open AI session works on is not on record (S-025 AC8), so none is called quiet:
- * the line says where the rest is told.
+ * when it last read. Which project an open AI session works on is not on record (S-025 AC8), so none is called quiet,
+ * and no page is said to tell it: a session placed in no project is on no page, and the portfolio's page reads none.
  */
 function calmNode(m) {
   const k = m.projects.length;
   const waits = k === 1 ? 'Nothing waits on you in your one project.' : `Nothing waits on you in any of your ${k} projects.`;
-  const where = ` ${k === 1 ? 'Its' : 'Each one’s'} page says what the AI team is at work on.`;
   const at = m.projects.filter((p) => p.runs.length).map((p) => `in ${p.name}: ${p.runs.length === 1 ? p.runs[0] : `${p.runs.length} runs`}`);
   const pipe = at.length ? ` The pipeline is at work ${at.join('; ')}.` : '';
   const read = readWords(m);
   return n('div', { class: 'tl-npcalm', role: 'status', 'data-k': 'tl-calm' }, n('i', { class: 'd', 'aria-hidden': 'true' }),
-    n('div', {}, n('p', { class: 'a' }, HOME_WORDS.calm), n('p', { class: 'b' }, `${waits}${pipe}${where}${read}`)));
+    n('div', {}, n('p', { class: 'a' }, HOME_WORDS.calm), n('p', { class: 'b' }, `${waits}${pipe}${read}`)));
 }
 
 /** "Nothing waits on you in …", naming the projects read and quiet (AC54). */

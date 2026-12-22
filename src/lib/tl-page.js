@@ -400,7 +400,7 @@ export function pageModel(input) {
   const mm = noList ? null : mapModel(mapBaseV, mapState(view), { auto, waiting });
   return { now, tz, project, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line, mm, lpRows: rows, noList,
     lastMoved: noList && Number.isFinite(ms(input.lastMoved)) ? ms(input.lastMoved) : null,
-    read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, tree, window: win, isOpen, auto, inWindow, target: target ? target.row.event.id : null,
+    read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, pullsFailed: input.pullsFailed || null, tree, window: win, isOpen, auto, inWindow, target: target ? target.row.event.id : null,
     waiting, quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
     projects: list(input.projects), phase, sheet: input.sheet || null, reader: typeof input.reader === 'string' ? input.reader : null,
     more: input.more === true && parts.main, events, allSessions: list(input.sessions), files: input.files && typeof input.files === 'object' ? input.files : {},
@@ -894,7 +894,7 @@ function stateNode(m) {
   if (m.state === 'checking' && m.line) return n('p', { class: 'tl-checking', 'data-k': 'tl-page-checking' }, n('i', { class: 'd', 'aria-hidden': 'true' }), `Checking ${m.name}…`);
   // ProjectStates' line, for a page that keeps no list: said once, with no being-read dot
   if (m.noList && m.state !== 'cant' && m.state !== 'error') return n('p', { class: 'tl-pstate', 'data-k': 'tl-page-nolist' }, `The desk keeps no list of ${noListName(m)}’s events.`);
-  if (m.state !== 'cant' && m.state !== 'error') return null;
+  if (m.state !== 'cant' && m.state !== 'error') return pullsCantNode(m);
   const shown = m.state === 'error';
   const since = cantSinceOf(m);
   return n('section', { class: 'tl-npcant', 'data-k': 'tl-page-cant' },
@@ -903,6 +903,13 @@ function stateNode(m) {
     n('div', { class: 'tl-npacts' },
       n('button', { type: 'button', class: 'tl-npbtn main', 'data-again': m.project }, HOME_WORDS.tryAgain),
       n('a', { class: 'tl-npbtn', href: m.url, target: '_blank', rel: 'noopener' }, HOME_WORDS.github)));
+}
+
+/** AC16's can't-read state for one part of the list, its pull requests: one line, the list as last read under it (S-020:553). */
+function pullsCantNode(m) {
+  if (!m.pullsFailed) return null;
+  const since = typeof m.pullsFailed === 'string' ? ` since ${clockWords(m.pullsFailed, m.now, m.tz)}` : '';
+  return n('p', { class: 'tl-pstate', 'data-k': 'tl-page-pulls-cant' }, `Can’t read ${m.name}’s pull requests${since}, so some may not show here.`);
 }
 
 /** At work now (AtWork; AC49, J15): who is at work here and on what, opening the project's sessions. */

@@ -456,6 +456,8 @@ export function deskWorld(built, desk, nowMs) {
       const r = readPage(desk, repo, pr, snap, nowMs);
       const v = r && r.value;
       if (v) Object.assign(pages[repo], { events: v.events, levels: v.levels, sessions: v.sessions, files: pageFiles(desk, repo, pr, v.plans) });
+      // AC16: the pull requests can't be read: the list is drawn all the same, and the page says so in one line
+      if (v && snap.pulls && snap.pulls.failure) pages[repo].pullsFailed = isoOf(snap.pulls.failedAt) || true;
       const whole = Boolean(pr && pr.done && v && !r.building && !pullsUnread(snap));
       Object.assign(unread, { plan: !whole, records: !whole, branches: !whole });
       // L-0097: once the page's list is read whole, home's PhaseSeries takes the phase the page's own label names, so the
@@ -531,7 +533,7 @@ export function pageOf(pl, world, home, view, opener = null) {
     // S-025 AC3: the page's own reads failing past their third try: AC16's can't-read state, as of the read it shows (AC11;
     // L-0093: the list's read, never the desk's, so `page` marks it)
     read: pg.failing && hp.state !== 'cant' ? { ok: hp.ok ?? null, failed: pg.failing, failing: true, page: true } : { ok: hp.ok ?? null, failed: hp.failed ?? null, failing: hp.state === 'cant' },
-    listAt: pg.listAt || null,
+    listAt: pg.listAt || null, pullsFailed: pg.pullsFailed || null,
     // a page that keeps no list (the portfolio): what home's read holds of it, its last move (M7 audit B2)
     lists: pg.lists !== false, lastMoved: pg.lists === false && hp.newest != null ? hp.newest : null,
     reader: pl.reader, runName: pg.runName, pullHead: pg.pullHead, pullChecks: pg.pullChecks, version: pg.version,

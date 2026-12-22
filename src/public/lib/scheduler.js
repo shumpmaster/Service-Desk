@@ -160,7 +160,7 @@ function newProjectState(project) {
     // J12: what the device keeps of the project's pull requests, and where its reads stand.
     // `step` counts failed reads in a row (RATE_LIMITED aside), for J12's backoff; in memory only, so
     // each opening starts it again.
-    j12: { pulls: null, day: null, head: null, tooMany: false, cold: null, wait: null, failure: null, fieldError: null, step: 0 },
+    j12: { pulls: null, day: null, head: null, tooMany: false, cold: null, wait: null, failure: null, failedAt: null, fieldError: null, step: 0 },
     // J20 (2026-10-18): each pull request's files by head sha, in memory for this opening; a failed
     // read's time, so it is tried again only after FILES_RETRY_MS.
     files: new Map(), filesTried: new Map(), filesReads: 0, recheckedAt: null,
@@ -1196,6 +1196,7 @@ export function createDesk(opts) {
     const v = judgePulls(raw);
     if (!v.ok) {
       j.failure = v.reason;
+      if (j.failedAt == null) j.failedAt = now; // since when they can't be read (S-020 AC16)
       j.rate = v.rate;
       j.cold = null;
       if (v.rate) {
@@ -1209,6 +1210,7 @@ export function createDesk(opts) {
       return;
     }
     j.failure = null;
+    j.failedAt = null;
     j.rate = false;
     j.wait = null;
     j.step = 0;
@@ -2118,7 +2120,7 @@ export function createDesk(opts) {
       blobFailed: (sha) => st.blobFailed.has(sha),
       // J12: the pull requests kept (null until a read has answered on this device), and how the reads stand.
       // current: the kept list is today's read at this head, with no failure since and no cold read under way (AC72).
-      pulls: { list: j.pulls, failure: j.failure, rate: j.rate === true, tooMany: j.tooMany, fieldError: j.fieldError, reading: Boolean(j.cold),
+      pulls: { list: j.pulls, failure: j.failure, failedAt: j.failure ? j.failedAt : null, rate: j.rate === true, tooMany: j.tooMany, fieldError: j.fieldError, reading: Boolean(j.cold),
         current: Boolean(j.pulls) && !j.failure && !j.cold && j.head === st.head,
         // S-020: the device's first read of them is due or under way and none has failed, so what they say is not read yet
         unread: Boolean(opts.j11) && st.project.model === 'v3' && j.day == null && !j.failure,

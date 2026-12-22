@@ -197,7 +197,7 @@ test('S-020:553: a first open and a later one say "Checking" while a page of the
   again.stop();
 });
 
-test('S-020:553, S-025: a read of the pull requests that fails does not hold the page, and says nothing of them', async () => {
+test('S-020:553, S-025: a read of the pull requests that fails does not hold the page, and no pull request row is made up for it', async () => {
   let answer = null;
   const d = live({ pulls: () => answer, commits: T11.commits });
   await d.start(3);

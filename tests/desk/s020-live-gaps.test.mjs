@@ -131,3 +131,24 @@ test('S-020 AC2, S-001 J12: past the newest 300 a merged pull request is drawn f
   assert.equal(d.asked.filter((x) => / pulls /.test(x)).length, 3, 'S-001\'s cap is not lifted: three pages');
   d.stop();
 });
+
+test('S-020 AC16, S-020:553: a failed read of the pull requests says so on the page in one line, the list drawn under it, and the line goes once they are read', async () => {
+  const { commits } = line();
+  let answer = 'fails';
+  const d = liveDesk({ [SD]: { commits, pulls: () => answer } });
+  await d.open(SD);
+  const said = /Can’t read [^.]*pull requests since 12:0\d pm, so some may not show here\./;
+  assert.match(d.drawn(SD), said);
+  assert.equal(d.html(SD).split('data-k="tl-page-pulls-cant"').length, 2, 'once');
+  assert.deepEqual(d.world().pages[projectOf(SD).repo].unread, { plan: false, records: false, branches: false }, 'the page is not held back');
+  assert.ok(d.events(SD).length > 0 && d.events(SD).every((e) => e.kind !== 'pull request'));
+  const since = said.exec(d.drawn(SD))[0];
+  await d.minutes(7); // the next try fails too: still since the first
+  assert.equal(d.asked.filter((x) => / pulls /.test(x)).length, 2);
+  assert.ok(d.drawn(SD).includes(since));
+  answer = [pullNode(1, { title: 'One', merge: 'm1' })];
+  await d.minutes(12);
+  assert.doesNotMatch(d.drawn(SD), /Can’t read/);
+  assert.equal(eventOf(d.events(SD), 'pull request', 1).title, 'One');
+  d.stop();
+});

@@ -155,7 +155,14 @@ test('AC54: nothing waits and every project read: the calm line, its as-of time 
   const m = homeModel({ now: NOW, projects: okAll(), waiting: [], feed: { feed: 'desk-notify', state: 'up', since: ago(9) } });
   assert.ok(m.calm);
   const t = textOf(drawHome(m));
-  assert.match(t, /Nothing needs you\. All 3 projects are quiet\. Read 1 min ago, as of 11:24 am\./);
+  assert.match(t, /Nothing needs you\. Nothing waits on you in any of your 3 projects\. Each one’s page says what the AI team is at work on\. Read 1 min ago, as of 11:24 am\./);
+  // home reads no session and no run, so it calls no project quiet; before a read has worked it is not green "Live" either
+  assert.doesNotMatch(t, /\bquiet\b/);
+  const one = homeModel({ now: NOW, projects: projects([{ ok: ago(1), failed: null }]).slice(0, 1), waiting: [], feed: null });
+  assert.match(textOf(drawHome(one)), /Nothing waits on you in your one project\. Its page says what the AI team is at work on\./);
+  const lab = (x) => byTag(drawHome(x), (y) => /^lab\b/.test(y.attrs.class || ''))[0].attrs.class;
+  assert.equal(lab(m), 'lab');
+  assert.equal(lab(homeModel({ now: NOW, projects: projects([{ ok: null }, { ok: null }, { ok: null }]), waiting: [], feed: null })), 'lab unread');
   assert.match(t, /Live · as of 11:24 am/);
   assert.doesNotMatch(t, /Your actions|Stopped since|Late:|cannot tell a stopped feed/);
   assert.deepEqual(badgeOf(m), { count: 0, label: 'Needs you, nothing waiting' });

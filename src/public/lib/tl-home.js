@@ -327,7 +327,8 @@ function labelNode(m) {
   const s = m.status;
   const word = s.stopped ? HOME_WORDS.stopped : s.late ? HOME_WORDS.late : HOME_WORDS.live;
   const asOf = s.asOf != null ? clockWords(s.asOf, m.now, m.tz) : null;
-  return n('p', { class: 'lab' }, n('i', { 'aria-hidden': 'true' }), asOf ? `${word} · as of ${asOf}` : `${word} · not read yet`);
+  // green only once a read has worked: before it, nothing is known to be live
+  return n('p', { class: `lab${asOf ? '' : ' unread'}` }, n('i', { 'aria-hidden': 'true' }), asOf ? `${word} · as of ${asOf}` : `${word} · not read yet`);
 }
 
 /** AC15's no-check line, beside the live label. */
@@ -491,13 +492,17 @@ function cantNode(p, m) {
 /** When the desk last read, in the calm line's words, or nothing where no read is held. */
 const readWords = (m) => (m.status.asOf != null ? ` Read ${agoWords(m.status.asOf, m.now)}, as of ${clockWords(m.status.asOf, m.now, m.tz)}.` : '');
 
-/** The calm line (AC54): nothing needs you, how many projects are quiet, when the desk last read. */
+/**
+ * The calm line (AC54): nothing needs you, in how many projects, and when the desk last read. Home reads no session and
+ * no run of any project, so it never says that one is quiet or at work: it says where that is told.
+ */
 function calmNode(m) {
   const k = m.projects.length;
-  const quiet = k === 1 ? 'Your one project is quiet.' : `All ${k} projects are quiet.`;
+  const waits = k === 1 ? 'Nothing waits on you in your one project. Its page says what the AI team is at work on.'
+    : `Nothing waits on you in any of your ${k} projects. Each one’s page says what the AI team is at work on.`;
   const read = readWords(m);
   return n('div', { class: 'tl-npcalm', role: 'status', 'data-k': 'tl-calm' }, n('i', { class: 'd', 'aria-hidden': 'true' }),
-    n('div', {}, n('p', { class: 'a' }, HOME_WORDS.calm), n('p', { class: 'b' }, `${quiet}${read}`)));
+    n('div', {}, n('p', { class: 'a' }, HOME_WORDS.calm), n('p', { class: 'b' }, `${waits}${read}`)));
 }
 
 /** "Nothing waits on you in …", naming the projects read and quiet (AC54). */

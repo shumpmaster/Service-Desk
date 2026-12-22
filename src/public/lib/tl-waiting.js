@@ -38,6 +38,7 @@ export const GATE_KINDS = Object.freeze(['dor', 'criteria', 'launch']);
 /** A gate holds up its phase (J4 `holds_up`): the phase it opens (src/lib/j11.js GATE_PHASE's words). */
 export const GATE_HOLDS = Object.freeze({ dor: 'Design', criteria: 'Build', launch: 'Launch' });
 
+const PORTFOLIO_CARD_RE = /^queue\/((?!README\.md$)[^/_][^/]*)\.md$/;
 const repoName = (p) => String(p).split('/').pop();
 const list = (v) => (Array.isArray(v) ? v : []);
 const map = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
@@ -211,7 +212,10 @@ const short = (sha) => String(sha || '').slice(0, 8);
 // before the entry can be dated (S-023 AC3). Never both.
 const dated = (t) => (t ? { due: t, needs: null } : null);
 const needing = (...needs) => ({ due: null, needs });
-const addingCommit = (path) => `the main-line commit adding ${path}`;
+const ADDING = 'the main-line commit adding ';
+const addingCommit = (path) => `${ADDING}${path}`;
+/** The file whose adding commit a need names, or null for a need of another kind. */
+export const addedFileOf = (need) => (String(need).startsWith(ADDING) ? String(need).slice(ADDING.length) : null);
 /** The commit adding a file, as a due time, or what the read needs to find it. */
 const byAdding = (history, path) => dated(addedAt(history, path)) || needing(addingCommit(path));
 
@@ -494,11 +498,20 @@ export function questionEntries(repo, paths, ctx = {}) {
   });
 }
 
+/**
+ * The portfolio's files that wait on the owner, by path tests alone: each card in its queue/ and each open question. Their
+ * histories, and no other file's, are read to date them (S-023 AC1; scheduler.js, the portfolio's read).
+ */
+export function portfolioWaitingPaths(paths) {
+  const all = [...paths];
+  return [...all.filter((p) => PORTFOLIO_CARD_RE.test(p)).sort(), ...openQuestionNames(all).map((q) => q.path)];
+}
+
 /** The portfolio's cards: each file in its queue/, listed while it is there (src/lib/portfolio.js QUEUE_FILE_RE's rule), due at its adding commit. */
 export function portfolioEntries(repo, paths, { files = {}, records = new Map(), history = new Map() } = {}) {
   const out = [];
   for (const path of [...paths].sort()) {
-    const m = /^queue\/((?!README\.md$)[^/_][^/]*)\.md$/.exec(path);
+    const m = PORTFOLIO_CARD_RE.exec(path);
     if (!m) continue;
     const c = parseCardPath(path);
     const gate = c ? c.gate : null;

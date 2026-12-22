@@ -14,7 +14,7 @@ import { shellTree } from './lib/tl-shell.js';
 import { keepAt, keptAt, readKept } from './lib/tl-place.js';
 import { homeModel, homeNode, needsNode, bannerNodes, badgeOf, phaseOf } from './lib/tl-home.js';
 import { GATE_CASE_RE } from './lib/j11.js';
-import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting } from './lib/tl-waiting.js';
+import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting, addedFileOf } from './lib/tl-waiting.js';
 import { pageModel, pageNode, pageLabelPhase, hasStep, PAGE_SIZE } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
@@ -353,6 +353,22 @@ export function deskWorld(built, desk, nowMs) {
   // the session lines as read (J1, J16), and J15's runs at work. A part not read yet is null: the page says "Checking
   // <project>…" for it, never quiet or "no AI session here" (S-020:553, AC14).
   const pages = {};
+  // A project (the last one listed) read but for a record that dates a step: "Can't read since" its last whole read, with
+  // that read's entries kept; with none in this opening, the entries this read does date.
+  const cantDate = (repo, entries, at, failedAt) => {
+    const p = projects[projects.length - 1];
+    if (!kept.has(repo)) kept.set(repo, { entries, at });
+    const k = kept.get(repo);
+    p.read = { ...p.read, failing: true, failed: isoOf(failedAt) };
+    p.keptAt = isoOf(k.at);
+    waiting.push(...k.entries);
+  };
+  // With every record still needed asked for and not had (a waiting deploy's, a file's history or text), since when; null while one
+  // of them is only not read yet ("Checking").
+  const notHad = (needs, failed, texts = null, deploysAt = null) => {
+    const since = needs.flatMap((x) => (x.kind === 'deploy' ? [deploysAt] : x.needs.map((n) => { const path = addedFileOf(n); const from = path ? failed : texts; return from instanceof Map ? from.get(path || n) : null; })));
+    return since.length && since.every((t) => t != null) ? Math.min(...since) : null;
+  };
   for (const b of built || []) {
     const repo = b.project.repo;
     const st = stateOf(b.project.name) || {};
@@ -418,14 +434,22 @@ export function deskWorld(built, desk, nowMs) {
     const dp = desk && typeof desk.deploymentsOf === 'function' ? desk.deploymentsOf(b.project.name) : snap;
     const ctx = { records, history, tree, runs: runsOf(snap.checkPages), deployments: dp.deployments, deploymentStatuses: dp.deploymentStatuses, deploymentsMore: dp.more };
     const { dated, needs } = splitWaiting([...entriesOfModel(repo, b.model, { ...ctx, deploys: true }), ...questionEntries(repo, paths, ctx)]);
-    if (needs.length) { projects[projects.length - 1].unfinished = true; continue; }
+    if (needs.length) {
+      // S-023 AC3, S-020 :553: a record asked for and not had is AC16's can't-read state, never "Checking" for as long as
+      // it lasts
+      const since = notHad(needs, snap.historyFailed, snap.textFailed, dp.failedAt);
+      if (since != null) cantDate(repo, dated, st.lastSuccessAt, since);
+      else projects[projects.length - 1].unfinished = true;
+      continue;
+    }
     kept.set(repo, { entries: dated, at: st.lastSuccessAt, made });
     pages[repo].listHeld = true;
     waiting.push(...dated);
   }
   const pf = desk && typeof desk.portfolio === 'function' ? desk.portfolio() : null;
   if (pf && pf.repo) {
-    const pfFailing = Boolean(pf.failure && pf.failure.reason !== 'pending');
+    // a read that never answered counts as failed (S-001 J23), as on the core screens
+    const pfFailing = Boolean(pf.failure);
     projects.push({ project: pf.repo, url: `https://github.com/${pf.repo}`,
       read: { ok: isoOf(pf.lastSuccessAt), failed: pfFailing ? isoOf(pf.failure.since) : null, failing: pfFailing },
       events: [], newest: Number.isFinite(Date.parse(pf.headAt)) ? Date.parse(pf.headAt) : null, phase: null });
@@ -442,7 +466,9 @@ export function deskWorld(built, desk, nowMs) {
       const pfHistory = pf.history instanceof Map ? pf.history : new Map();
       const ctx = { history: pfHistory, records: pf.records instanceof Map ? pf.records : new Map() };
       const { dated, needs } = splitWaiting([...portfolioEntries(pf.repo, paths, ctx), ...questionEntries(pf.repo, paths, ctx)]);
-      if (needs.length) projects[projects.length - 1].unfinished = true;
+      const since = notHad(needs, pf.historyFailed);
+      if (since != null) cantDate(pf.repo, dated, pf.lastSuccessAt, since);
+      else if (needs.length || pf.checking) projects[projects.length - 1].unfinished = true;
       else {
         kept.set(pf.repo, { entries: dated, at: pf.lastSuccessAt, made });
         pages[pf.repo].listHeld = true;

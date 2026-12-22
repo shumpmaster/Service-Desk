@@ -159,6 +159,22 @@ test('S-020 AC16, S-020:553: a failed read of the pull requests says so on the p
   d.stop();
 });
 
+test('S-020 AC16, S-020:553: when only a later page of the pull requests fails, the first page\'s rows are drawn and the page still says some may not show', async () => {
+  const { commits } = line();
+  let second = 'fails';
+  const d = liveDesk({ [SD]: { commits, pulls: (after) => (after ? second : Object.assign([pullNode(2, { title: 'Two', merge: 'm2' })], { hasNext: true })) } });
+  await d.open(SD);
+  const drawn = d.drawn(SD);
+  assert.equal(eventOf(d.events(SD), 'pull request', 2).title, 'Two');
+  assert.equal(eventOf(d.events(SD), 'pull request', 1), undefined, 'not read, so no row and no "not recorded"');
+  assert.match(drawn, /Can’t read [^.]*pull requests since 12:0\d pm, so some may not show here\./);
+  second = [pullNode(1, { title: 'One', merge: 'm1' })];
+  await d.minutes(20);
+  assert.doesNotMatch(d.drawn(SD), /Can’t read/);
+  assert.equal(eventOf(d.events(SD), 'pull request', 1).title, 'One');
+  d.stop();
+});
+
 test('S-020 AC9: home\'s strip draws the merges of every project whose list the device holds, ends where that read ends, and draws no empty strip for a project not opened here', async () => {
   const { commits } = line();
   const repos = { [SD]: { commits, pulls: () => [] }, [OM]: { commits } };

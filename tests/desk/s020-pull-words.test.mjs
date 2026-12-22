@@ -197,7 +197,7 @@ test('S-020:553: a first open and a later one say "Checking" while a page of the
   again.stop();
 });
 
-test('S-020:553, S-025: a read of the pull requests that fails does not hold the page, and no pull request row is made up for it', async () => {
+test('S-020:553, S-025: a read of the pull requests that fails does not hold the page, no pull request row is made up for it, and the page says they can\'t be read', async () => {
   let answer = null;
   const d = live({ pulls: () => answer, commits: T11.commits });
   await d.start(3);
@@ -208,6 +208,7 @@ test('S-020:553, S-025: a read of the pull requests that fails does not hold the
   assert.deepEqual(w.pages[SD.repo].unread, { plan: false, records: false, branches: false }, 'S-025: the list\'s own parts are read');
   assert.ok(d.events(w).length > 0);
   assert.ok(d.events(w).every((e) => e.kind !== 'pull request'));
+  assert.match(textOf(pageNode(d.page(null, w))), /Can’t read [^.]*pull requests since [^,]+, so some may not show here\./, 'AC16: never silently');
   d.stop();
 });
 

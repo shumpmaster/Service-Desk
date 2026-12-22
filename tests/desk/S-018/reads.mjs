@@ -15,7 +15,7 @@ import { _resetKeyCache } from '../../../src/lib/access.js';
 import { createDesk } from '../../../src/lib/scheduler.js';
 import { createStore, memoryPageStore } from '../../../src/lib/store.js';
 import { deskWorld, pageOf, pageBuilds } from '../../../src/public/timeline.js';
-import { homeModel, homeNode, bannerNodes, badgeOf } from '../../../src/public/lib/tl-home.js';
+import { homeModel, homeNode, needsNode, bannerNodes, badgeOf } from '../../../src/public/lib/tl-home.js';
 import { pageNode, drawnRows } from '../../../src/public/lib/tl-page.js';
 import { shellTree, textOf, toHtml } from '../../../src/public/lib/tl-shell.js';
 import { resolvePlace } from '../../../src/public/lib/tl-address.js';
@@ -105,7 +105,7 @@ export async function readsOf(c) {
     const r = resolvePlace(address, world);
     const page = r.place.screen === 'project' ? pageOf(r.place, world, home, view) : null;
     const tree = shellTree({ place: r.place, notFound: r.notFoundParts, desk: { banners: bannerNodes(home.status), badge: badgeOf(home) } },
-      { home: (pl, banners) => homeNode(home, banners), project: page ? (pl, banners) => pageNode(page, banners) : undefined });
+      { home: (pl, banners) => homeNode(home, banners), needs: (pl, banners) => needsNode(home, banners), project: page ? (pl, banners) => pageNode(page, banners) : undefined });
     const pill = findClass(tree, ['tl-pill', 'phase']);
     const pillSummary = pill ? (pill.children || []).find((x) => x && x.tag === 'summary') : null;
     const out = { text: textOf(tree), rows: page ? drawnRows(page) : [], places: { 'phase pill': pillSummary ? textOf(pillSummary).trim() : null },

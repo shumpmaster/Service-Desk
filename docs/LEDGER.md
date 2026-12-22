@@ -1811,3 +1811,18 @@ options_considered: none put
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-22; docs/design/requests/2026-12-22-phone-try.md)
 proposed_by: owner
 reversibility: reversible
+
+## L-0132 — Needs you opens as a panel from the right side (look A); its glass is to be redone so it shows
+date: 2026-12-22
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The mockup of L-0130 (3) and (4) offered two looks for the opened list: A, a panel from the right beside the bar, and B, a sheet from the bottom. It also asked whether to leave "not recorded" lines off the cards and whether to keep the Needs you tab.
+decision: Look A. The bar and panel must read as glass, which they did not on the owner's phone, so the mockup is redone and shown again. The two other questions were not answered: the mockup and the draft plan go by the recommendation, leave the lines off and keep the tab for what was sent and answered, and the owner is asked again with the plan.
+licenses_next: the redone mockup; look A in the draft plan
+options_considered: B, a sheet from the bottom
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-22: "A looks great, the glass isn't really there though")
+proposed_by: chief-of-staff
+reversibility: reversible

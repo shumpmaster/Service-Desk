@@ -983,3 +983,756 @@ options_considered: none
 decided_by: owner ("Take model 3.10.1 into the desk.", 2026-12-07, the start prompt of session session_01QBwHGMqJcjZ5yHMTcjdg5Y)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0054 — S-010 superseded
+date: 2026-11-14
+type: ruling
+supersedes: []
+amends: [S-010]
+decided_by: owner (decisions/P-005/stop-4.md)
+proposed_by: orchestrator
+
+## L-0056 — S-011 superseded
+date: 2026-11-15
+type: ruling
+supersedes: []
+amends: [S-011]
+decided_by: owner (decisions/P-005/stop-5.md)
+proposed_by: orchestrator
+
+## L-0057 — S-012 superseded
+date: 2026-11-18
+type: ruling
+supersedes: []
+amends: [S-012]
+decided_by: owner (decisions/P-005/stop-6.md)
+proposed_by: orchestrator
+
+## L-0068 — S-013 superseded
+date: 2026-11-30
+type: ruling
+supersedes: []
+amends: [S-013]
+decided_by: owner (decisions/questions/P-005-workflows-plan.md on main, decision 2: "bring S-013 up to the design before the Critic checks it"; S-015 is that rewrite, plan review round 2 PASS, reviews/S-015/plan.md)
+proposed_by: orchestrator
+
+## L-0063 — E2's result joins item/P-005 inside S-015's areas, by a ledger entry, its commits unchanged
+date: 2026-11-30
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: P-005-E2's result (docs/handover/experiments/P-005-E2-result.md, on build/builder/P-005-E2, four commits f7c112b3, 78431689, 6d274917, 82711713) was made while S-015's Areas touched did not list it, so v3_checks scope flags each commit; S-015's revision for E2 (2c6d9289) lists it, but the check reads the spec at each commit. Ledger entry, or the Builder's commits remade on the revised spec? Filed first as questions/P-005-e2-result-scope.md (Service-Desk #485), then put in the session.
+decision: This entry widens S-015's areas, for the commits of build/builder/P-005-E2, to the one result file the check flags, and the branch merges as it is. Nothing is rewritten: the commits keep the ids E2's checks and the owner's ruling on its second run cite.
+extends_scope: docs/handover/experiments/P-005-E2-result.md
+licenses_next: the Orchestrator's merge of build/builder/P-005-E2 into item/P-005
+decided_by: owner ("Ledger entry (Recommended)", 2026-11-30, in session session_01QBwHGLg3UL2FrFUkyGxtgH; the answer is filed as decisions/questions/P-005-e2-result-scope.md once its question is on main)
+proposed_by: orchestrator (session_01QBwHGLg3UL2FrFUkyGxtgH; the session's model: claude-opus-5-5)
+reversibility: reversible
+
+## L-0064 — S-015 superseded
+date: 2026-11-30
+type: ruling
+supersedes: []
+amends: [S-015]
+decided_by: owner (decisions/P-005/stop-7.md, "criteria-wrong (Recommended)": a new spec superseding the current one, rounds reset, not a strike; S-016 is that spec, plan review round 1 PASS, reviews/S-016/plan.md)
+proposed_by: orchestrator (session_01QBwHGHxgG2v4emgUwqqipg; the session's model: claude-opus-5-5)
+
+## L-0065 — S-016 superseded
+date: 2026-12-01
+type: ruling
+supersedes: []
+amends: [S-016]
+decided_by: owner (decisions/P-005/stop-8.md, "re-specify (Recommended)": a new spec superseding the current one, back to the Definer, rounds reset, a strike; S-017 is that spec, not yet reviewed. S-016 failed plan review rounds 3, 4 and 5, reviews/S-016/; Triage, triage/P-005-S-016-round5.md on #490)
+proposed_by: orchestrator (session_01QBwHGMfdSfBcgWxEqp5vaC; the session's model: claude-opus-5-5)
+
+## L-0066 — S-017 superseded
+date: 2026-12-02
+type: ruling
+supersedes: []
+amends: [S-017]
+decided_by: owner (decisions/P-005/stop-9.md, "criteria-wrong (Recommended)", with "Each project's own ways (Recommended)": a new spec superseding the current one, rounds reset, not a strike; S-018 is that spec, written from the census specs/S-018-census.md (revision 6), not yet reviewed. S-017 failed plan review rounds 1, 2 and 3, reviews/S-017/; Triage, triage/P-005-S-017-round3.md on main)
+proposed_by: orchestrator (session_01QBwHGHq66eAqwctpxeN1mK; the session's model: claude-opus-5-5)
+
+## L-0067 — S-018 frozen
+date: 2026-12-03
+type: ruling
+supersedes: []
+spec: S-018
+scope: project
+expires: never
+asked: S-018 (the desk's timeline, M6 to M8) passed its plan review in round 4 (reviews/S-018/plan.md; rounds 1 and 3 FAIL, 2 PASS, kept as _plan-review-round1.md to -round3.md), with the owner's answers to its open questions 22 to 27 written in (decisions/questions/P-005-s018-open.md) and the experiment registrations E1 and E2 re-pointed to it. Freeze it as reviewed? Filed first as questions/P-005-s018-freeze.md (Service-Desk #497), then put in the session with the scenario card (version 5).
+decision: S-018 is frozen at draft 5 (frozen_at: 2026-12-03; the Definer's c9357591), changing no criterion. Before the freezing commit, the repository's freeze checks were cleared with no change of meaning (f09fcedd): the census moved to specs/_S-018-census.md so the id S-018 names one file, three facts gained their evidence, and one bullet stopped reading as a criterion. J1 (xx)(e)'s summary rounds stand as written: 45 of the 48 the owner was shown are drawn, and S-019's build pass at 08fead0 makes no event. Open questions 6, 7, 8, 9 and 11 are settled as drafted. Next: the locked checks (the join tests among them), written from the frozen spec before any building.
+licenses_next: the Check author's locked checks for S-018, then the build of M6
+decided_by: owner ("Freeze it (Recommended)"; "Accept (Recommended)"; "All as drafted (Recommended)"; 3 December 2026, in session session_01QBwHGKTEFs33uZUc51nZ5x; decisions/questions/P-005-s018-freeze.md, in Service-Desk #497)
+proposed_by: orchestrator (session_01QBwHGKTEFs33uZUc51nZ5x; the session's model: claude-opus-5-5)
+reversibility: reversible
+
+## L-0069 — The main line joins item/P-005, its ledger first and the item's own entries after; the item's "S-013 superseded" moves from L-0062 to L-0068
+date: 2026-12-04
+type: ruling
+supersedes: []
+scope: project
+expires: never
+asked: item/P-005 ran model 3.7.2 while main took 3.7.4 to 3.9.0 by its L-0062; S-018's stop rule starts building M7 and M8 only once 3.8's first batch is in force and taken by the desk's own ledger entry. Both lines used L-0062 for different entries. Filed first as questions/P-005-m6-build-needs.md (#501).
+decision: origin/main (27eb371f) is merged into item/P-005 with a merge commit. The ledger is main's, byte for byte, followed by the item branch's own entries in their order, the one whose id main already used, "S-013 superseded", renumbered L-0062 to L-0068 (compose_ledger, governance/checks/orchestrator_git.py, the rule of decisions/questions/P-003-build-blocked.md); the digest is rebuilt. This is a one-time exception to the append-only rule, on item/P-005 only: against item/P-005's previous tip the ledger check fails once, here; against main it passes. No record cites the item's old L-0062. S-018's 398 locked tests give the same results before and after (22 pass, 374 "does not exist yet").
+licenses_next: The Builder's reading of src/ for M7 and M8 (the owner's answer R); the Build gate. The main line numbers its next ledger entries past this one.
+options_considered: Hold the item branch on 3.7.2, which holds the build by the owner's own order.
+decided_by: owner ("Merge it in and push (Recommended)", 2026-12-04, asked in session session_01QBwHGL5kDnagwPsJbcZjoK; recorded in decisions/questions/P-005-m6-build-needs.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0079 — S-019 frozen
+date: 2026-12-05
+type: ruling
+supersedes: []
+spec: S-019
+scope: project
+expires: never
+asked: S-019 (the desk's timeline, M7 and M8, superseding S-018 for them) passed its focused confirmation at draft 9 (reviews/S-019/plan.md), after its plan reviews failed at rounds 1 to 3 and at the focused reviews of drafts 4 to 8 (their verdicts on main in reviews/S-019/), with the owner's answers to its open questions 28 to 37 written in and the weekly alert count moved to a spec of its own. Numbered past main's L-0078. Freeze it?
+decision: S-019 is frozen at draft 9 (frozen_at: 2026-12-05; the Definer's 5631ec2f, on draft 9's 502a278d with the plan review merged in before it), changing no criterion, as the owner's rulings say: L-0071 and L-0072 ("Freeze once it passes (Recommended)"), L-0074 to L-0076, and L-0078, "on a PASS, recorded as reviews/S-019/plan.md, S-019 freezes at draft 9 with no question to the owner". `v3_checks freeze` and `spec_check facts` pass; the confirmation's three notes are non-blocking and go to the Check author and the record. Next: the Check author writes only the locked checks S-019 changes, then the Build gate's case.
+licenses_next: the Check author's checks for what S-019 changes; the Build gate's case for P-005
+decided_by: owner ("Name it, confirm, freeze (Recommended)", 2026-12-05, asked in session session_01QBwHGLxL1Y4CMTUWrrEXuK; recorded in decisions/questions/P-005-s019-draft8-stop.md on the Chief of Staff's records branch; with L-0071 to L-0076)
+proposed_by: orchestrator (session_01QBwHGLxL1Y4CMTUWrrEXuK)
+reversibility: reversible
+
+## L-0082 — S-019 superseded
+date: 2026-12-06
+type: ruling
+supersedes: []
+amends: [S-019]
+decided_by: owner (decisions/P-005/stop-11.md)
+proposed_by: orchestrator
+
+## L-0083 — S-021 frozen: the branch map leads the list (M11)
+date: 2026-12-06
+type: ruling
+supersedes: []
+spec: S-021
+scope: P-005
+expires: never
+asked: S-021 (the branch map leading the list, M11, extending S-020) passed plan review at round 2 (reviews/S-021/plan.md), its draft 3 taking that round's seven notes. Approve its criteria and freeze it?
+decision: S-021 is frozen at draft 4 (frozen_at: 2026-12-06; the Definer's 56d100de, on draft 3 with item/P-005 merged in after S-020's freeze), changing no criterion: draft 4 re-pins its eleven citations of specs/S-020.md to S-020 as frozen and brings its records' places up to date, confirmed by the diff. `v3_checks freeze` passes. It is built only after M7's first build is accepted (decisions/questions/P-005-map-leads.md).
+licenses_next: the Check author's checks for S-021; S-021's build after M7's acceptance, within 1,000 lines of code
+decided_by: owner ("Approve and freeze (Recommended)", 2026-12-06, asked in session session_01QBwHGMJyUcbt3451YLzV8g; recorded in decisions/questions/P-005-s021-freeze.md)
+proposed_by: orchestrator (session_01QBwHGMJyUcbt3451YLzV8g)
+reversibility: reversible
+
+## L-0085 — S-022 frozen: the timeline's locked tests made true to S-020, with the owner's answers on phases, stalls, numbering and the dark tab
+date: 2026-12-07
+type: ruling
+supersedes: []
+spec: S-022
+scope: P-005
+expires: never
+asked: S-022 (extending S-020 for M7: three locked cases narrowed, the numbering tests fitted to fixed phase numbers, six new stall cases, six readings that keep S-020's meaning, and the owner's six answers of 7 December 2026) passed plan review at round 3 after FAILs at rounds 1 and 2 (reviews/S-022/plan.md). Approve its criteria and freeze it?
+decision: S-022 is frozen at draft 4 (frozen_at: 2026-12-07; the Definer's e2242037), changing no criterion: the freezing commit corrects only the citation slip round 3 named, confirmed by the word diff. `v3_checks freeze` passes. Its one change to the frozen design is the dark selected tab in accent-text (design library version 72), by the owner's answer "Lighter link blue (Recommended)".
+licenses_next: the Check author's changes to S-018's locked files as S-022 lists them, with a Critic's check; the design library's version 72; the Builder's reader and shell fixes to S-020 and S-022
+decided_by: owner ("Approve and freeze (Recommended)", 2026-12-07, asked in session session_01QBwHGMqJcjZ5yHMTcjdg5Y; recorded in decisions/questions/P-005-s022-freeze.md)
+proposed_by: orchestrator (session_01QBwHGMqJcjZ5yHMTcjdg5Y)
+reversibility: reversible
+
+## L-0086 — S-023 frozen: every waiting time on the timeline from a record, with the owner's answers on due times, the first-open Late banner and when gates and questions are due
+date: 2026-12-09
+type: ruling
+supersedes: []
+spec: S-023
+scope: P-005
+expires: never
+asked: S-023 (extending S-020 and S-022 for M7: every J4 due_at from a record the read holds, an unread record keeps "Checking <project>…", a missing card dated from its status file's history, the owner's first-open Late words as AC14a, and the J4 cases completed as copies under tests/acceptance/S-023/) passed plan review at round 2 after a FAIL at round 1 (reviews/S-023/plan.md). Approve its criteria and freeze it?
+decision: S-023 is frozen at draft 2 (frozen_at: 2026-12-09; the Definer's 3ecdbcf8), changing no criterion's meaning: the freezing commit makes only the wording edits round 2 routed to it (M1-M4), confirmed by the word diff. A gate is due from the commit adding its card and a question from the commit bringing its file to main, by the owner's answer "When first listed (Recommended)"; V8's measure keeps AC41's start. Its one added string is AC14a's, by the owner's answer "Add the words (Recommended)".
+licenses_next: the Check author's completed cases, supersede table and hooks under tests/acceptance/S-023/, with a Critic's check; the Builder's due-time changes to S-023
+decided_by: owner ("Approve and freeze (Recommended)", 2026-12-09, asked in session session_01QBwHGMqJcjZ5yHMTcjdg5Y; recorded in decisions/questions/P-005-s023-freeze.md)
+proposed_by: orchestrator (session_01QBwHGMqJcjZ5yHMTcjdg5Y)
+reversibility: reversible
+
+## L-0087 — S-024 frozen: the timeline's remaining short test cases completed with their real records, the November cases with their real governance runs
+date: 2026-12-12
+type: ruling
+supersedes: []
+spec: S-024
+scope: P-005
+expires: never
+asked: S-024 (extending S-020, S-022 and S-023 for M7: 26 locked case files completed as copies under tests/acceptance/S-024/ from an audit of every case, the four November cases given their head's real governance run by the owner's answer "S-024, real runs (Recommended)", a d3-lib copy, and a ledger test that audits every case against main's first-parent line in the full clones) passed plan review at round 3 after FAILs at rounds 1 and 2 (reviews/S-024/plan.md). Approve its changes to locked expectations and freeze it?
+decision: S-024 is frozen at draft 3 (frozen_at: 2026-12-12; the Definer's f57141b5), changing no criterion: the freezing commit sets its status and cites the review and the owner's answer only. Its changes to locked expectations are exactly those its "What changes in the locked checks" lists by kind (entries added in 10 files, one tightened, one moved from AC62's expect_sent, one why and one about corrected). S-024's runner becomes the run the Build gate reads.
+licenses_next: the Check author's copies, d3-lib copy, supersede table, runner and ledger under tests/acceptance/S-024/, with a Critic's check
+decided_by: owner ("Approve and freeze (Recommended)", 2026-12-12, asked in session session_01QBwHGLFjVFY4zZy6vCTMw2; recorded in decisions/questions/P-005-s024-freeze.md)
+proposed_by: orchestrator (session_01QBwHGLFjVFY4zZy6vCTMw2)
+reversibility: reversible
+
+## L-0088 — S-023's src/lib area read as written: the Builder's due-time round joins item/P-005, its commits unchanged
+date: 2026-12-12
+type: ruling
+supersedes: []
+spec: S-023
+scope: P-005
+expires: never
+asked: The Builder's S-023 and S-022 round (build/builder/S-020-due: 7ff7881e, 256d1c5f, 1375dfa8; Reviewer FAIL then PASS, Design reviewer PASS) changes src/lib files that S-023's Areas touched names as "src/lib/** (src/lib/github.js, src/lib/api.js and src/lib/tl-waiting.js among them)". v3_checks scope reads that line's bracketed list as part of the path and flags the commits Spec: S-023 as outside S-023's areas. Widen by a ledger entry, or remake the commits under S-020? Filed as questions/P-005-s023-scope.md (#548), then put in the session.
+decision: This entry widens S-023's areas, for those commits, to the src/lib files the check flags, which S-023's own words already cover (src/lib/**). Nothing is rewritten and no meaning changes. The check's reading of a bracketed list after a glob is a tooling fault for the governance checks' owner.
+extends_scope: src/lib/github.js, src/lib/model.js, src/lib/tl-home.js, src/lib/tl-waiting.js, src/lib/recordevents.js
+licenses_next: the Orchestrator's merge of build/builder/S-020-due into item/P-005
+decided_by: owner ("Ledger entry (Recommended)", 2026-12-12, asked in session session_01QBwHGLFjVFY4zZy6vCTMw2; recorded in decisions/questions/P-005-s023-scope.md)
+proposed_by: orchestrator (session_01QBwHGLFjVFY4zZy6vCTMw2)
+reversibility: reversible
+
+## L-0089 — S-025 frozen: a project's page reads what it draws, every record file dated, branches placed without a cap, its reads kept on the device
+date: 2026-12-18
+type: ruling
+supersedes: []
+spec: S-025
+scope: P-005
+expires: never
+asked: S-025 (extending S-020, and S-023 where its reads are concerned, for M7, after piece 10 failed its third build review: record files dated by their path history on main, branches placed by main's whole commit list, the page's reads kept in IndexedDB and brought up to date by one compare, reads pinned to the head the page was first shown at, only the rows in view drawn) failed plan review at rounds 1 to 4; by the owner's answers "Add it, review once more (Recommended)" and "Add it, freeze, check at locking (Recommended)", draft 5 added the last clause, and a round limited to draft 5's changes passed for the freeze gate (reviews/S-025/plan.md). Approve its six named points and eleven readings of S-020 and S-023, and freeze it?
+decision: S-025 is frozen at draft 5 (frozen_at: 2026-12-18; the Definer's 3f3dd6a0, after 9c5205a7 gave two Facts bullets their evidence), changing no criterion. The owner accepts its six points (a first open of about 40 minutes on a new device, growing past an hour in one and a half to two weeks of work; open sessions not placed in a project not shown at work; a plan's first phase named in the pill before any event; two "Checking" drawings removed; Build waiting on experiment P-005-E3; a kept adding commit winning after a push) and the eleven readings in its "How S-020:553 reads". The Check author must show both push cases hold for any order of the desk's and the page's calls before locking, or stop.
+licenses_next: the Check author's locked checks under tests/acceptance/S-025/, with a Critic's check; experiment P-005-E3 before Build; then the Builder's last round of piece 10
+decided_by: owner ("Approve and freeze (Recommended)", 2026-12-18, asked in session session_01QBwHGLFjVFY4zZy6vCTMw2; recorded in decisions/questions/P-005-s025-freeze.md)
+proposed_by: orchestrator (session_01QBwHGLFjVFY4zZy6vCTMw2)
+reversibility: reversible
+
+## L-0090 — S-026 frozen: the desk's own reads go first under the floor
+date: 2026-12-19
+type: ruling
+supersedes: []
+spec: S-026
+scope: P-005
+expires: never
+asked: S-025's locked checks could not show the floor case holding when the page's reads go first (reviews/S-025/_critic-checks-round1.md), so the Check author stopped as the freeze required. Which reads go first under the floor, and, once a safety margin of 100 requests was found needed, accept that a new device's first open begins waiting for GitHub's hourly reset at about 125 more record files instead of 175?
+decision: S-026 extends S-025 and is frozen at draft 3 (frozen_at: 2026-12-19; the Definer's 6f136d1f), after plan review rounds 1 and 2 failed and round 3 passed (reviews/S-026/plan.md). Under the floor the page waits at 500 plus everything the desk's own reads still have to make plus a margin of 100; the desk's own reads go first. It narrows S-025 AC4, AC7 and S-025:96, :97 and :127 (room of about 125 record files). The round 3 review's three non-blocking notes (N8, N9, N10) go to the Check author's and the Builder's briefs.
+licenses_next: the Check author completes S-025's checks to S-026 with the Critic's other findings, and a Critic checks them; then piece 10's last Builder round
+decided_by: owner ("Desk's reads first (Recommended)" and "Accept smaller room (Recommended)", 2026-12-18, asked in session session_01QBwHGLFjVFY4zZy6vCTMw2; recorded in decisions/questions/P-005-s025-floor.md and decisions/questions/P-005-s026-room.md)
+proposed_by: orchestrator (session_01QBwHGLFjVFY4zZy6vCTMw2)
+reversibility: reversible
+
+## L-0091 — S-020's shared-code area read as written: piece 10, a project's page, joins item/P-005 with its commits unchanged
+date: 2026-12-19
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: Piece 10 (build/builder/S-020-page, rounds 1 to 5; round 5 passed by the Reviewer and the Design reviewer, reviews/S-020-pieces/_reviewer-page-round5.md and _design-page-round5.md) changes src/lib files that S-020's Areas touched already covers in a bracketed list after a glob. v3_checks scope reads that list as part of the path and flags 13 changes in commits f90fd679, 58a336cd and 225de94f (Spec: S-020) and 2a2109ac (Spec: S-023). Widen by a ledger entry like L-0088, or remake the commits? Filed as questions/P-005-piece-scope.md (#558).
+decision: This entry widens S-020's and S-023's areas, for piece 10's commits, to the src/lib files the check flags, which the specs' own words already cover. Nothing is rewritten and no meaning changes. The check's reading of a bracketed list after a glob stays a tooling fault for the governance checks' owner.
+extends_scope: src/lib/eventnumbers.js, src/lib/eventreader.js, src/lib/events.js, src/lib/tl-page.js, src/lib/api.js, src/lib/scheduler.js, src/lib/records.js
+licenses_next: the Orchestrator's merge of build/builder/S-020-page at 3c77bfff into item/P-005; piece 12 follows under its own entry
+decided_by: owner ("Ledger entry (Recommended)", 2026-12-19, asked in session session_01QBwHGLFjVFY4zZy6vCTMw2; recorded in decisions/questions/P-005-piece-scope.md)
+proposed_by: orchestrator (session_01QBwHGLFjVFY4zZy6vCTMw2)
+reversibility: reversible
+
+## L-0092 — S-020's shared-code area read as written: piece 12, the sheets, joins item/P-005 with its commits unchanged
+date: 2026-12-19
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: Piece 12 (build/builder/S-020-sheets, rounds 1 to 7; round 7 passed by the Reviewer and the Design reviewer, reviews/S-020-pieces/_reviewer-sheets-round7.md and _design-sheets-round7.md) changes src/lib files that S-020's Areas touched already covers in a bracketed list after a glob. v3_checks scope reads that list as part of the path and flags 6 changes: src/lib/tl-sheets.js in commits 5401afdf, 35a742c0, d7e93535, c1fd9324 and d0826af6, and src/lib/sessionevents.js in 35a742c0 (Spec: S-020). The owner's answer in decisions/questions/P-005-piece-scope.md covers piece 12 under its own entry; L-0091 already covers the other files.
+decision: This entry widens S-020's areas, for piece 12's commits, to the two src/lib files the check flags, which the spec's own words already cover. Nothing is rewritten and no meaning changes. The check's reading of a bracketed list after a glob stays a tooling fault for the governance checks' owner.
+extends_scope: src/lib/tl-sheets.js, src/lib/sessionevents.js
+licenses_next: the Orchestrator's merge of build/builder/S-020-sheets at ca6e2e4b into item/P-005
+decided_by: owner ("Ledger entry (Recommended)", 2026-12-19, asked in session session_01QBwHGLFjVFY4zZy6vCTMw2; recorded in decisions/questions/P-005-piece-scope.md)
+proposed_by: orchestrator (session_01QBwHGLFjVFY4zZy6vCTMw2)
+reversibility: reversible
+
+## L-0093 — S-025 AC11 read: when only a project page's own reads fail, "Can't read since" holds the time its list was last read whole
+date: 2026-12-19
+type: ruling
+supersedes: []
+spec: S-025
+scope: P-005
+expires: never
+asked: S-025 AC3 shows AC16's can't-read block once the page's own reads (a commit-list page, a branches page, a compare or the tree) fail a third time. AC11 gives its time as "the last finished read, by AC10", and AC10 counts only the desk's own read, so as built the time moves each minute while the desk's read keeps finishing, and the block says nothing after that minute shows although the list has been stuck since its first failure (the Reviewer's round 5 N2, reviews/S-020-pieces/_reviewer-page-round5.md; the Design reviewer's round 6 question, _design-page-round6.md). Filed as questions/P-005-cant-read-since.md (#563).
+decision: When only the page's own reads fail and the desk's own read of the project still finishes, AC11's "the read the page shows" is the read the page's list is drawn from: "Can't read since <time>" and the block's "nothing … after <time>" give the time the list was last read whole (the kept read's time where this opening has not read it whole), held while the failure lasts. Where the desk's own read fails, AC11 reads as built. No other criterion changes.
+licenses_next: a short Builder round on piece 10's code, reviewed by the Reviewer and the Design reviewer before it joins item/P-005
+options_considered: keep the moving time as built; no block for the page's own reads, by a short plan extending S-025
+decided_by: owner ("Hold the time still (Recommended)", 2026-12-19, asked in session session_01QBwHGKFNPTY6QySCjruJAp; recorded in decisions/questions/P-005-cant-read-since.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0094 — S-020 AC50 read: the bell counts the projects the desk holds a list for and names the others as not counted yet
+date: 2026-12-20
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: S-020 AC50 has the bell list what happened since the last look "across projects", but the desk reads a project's full list only when its page is opened (S-025, S-026: one first read costs about 4,150 of 4,500 counted requests an hour), and the portfolio has no page list. As built (piece 13, build/builder/S-020-bell at 990ece9e) the bell said "Nothing new since you last looked" while some projects were uncounted, and "Checking <project>…" for them though nothing was reading them (the Design reviewer's round 1, finding 2). Filed as questions/P-005-bell-unread.md (#565).
+decision: AC50's "across projects" reads as across the projects the desk holds a list for (read in this opening, or kept on the device). The bell names every other connected project plainly as not counted yet, with how to count it (open the project); it never says "Nothing new" while any project is uncounted; and a count from a list kept from an earlier visit says how old that list is. No new read is made. No other criterion changes.
+licenses_next: piece 13's fix round, reviewed by the Reviewer and the Design reviewer before it joins item/P-005
+options_considered: read every connected project's list (a plan extending S-025 and S-026); keep it as built
+decided_by: owner ("Say which it hasn't counted (Recommended)", 2026-12-20, asked in session session_01QBwHGKFNPTY6QySCjruJAp; recorded in decisions/questions/P-005-bell-unread.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0095 — S-020 J14 read: the last look is one value per project, and Mark as seen moves it only for the projects the bell counted
+date: 2026-12-20
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: J14 has Mark as seen write "one value", the moment the owner marked as seen. Under L-0094 the bell counts only the projects the desk holds a list for, so pressing Mark as seen while a project is not counted moved the one value past that project's events, which were then never counted as new (the Reviewer's round 1 on piece 13, F1). Filed as questions/P-005-bell-mark-seen.md (#567).
+decision: J14's "one value" reads as one value per project, kept on the device only, as AC38 and J14 keep it (never sent, committed or logged). Mark as seen writes the moment for each project the bell counted and leaves a project not counted at its earlier value, or none. With no value for any project, AC50's first-open state holds. No other criterion changes.
+licenses_next: piece 13's round 2, reviewed by the Reviewer and the Design reviewer before it joins item/P-005
+options_considered: keep one value, with a warning beside Mark as seen; keep one value and hold Mark as seen back until every project is counted
+decided_by: owner ("One time per project (Recommended)", 2026-12-20, asked in session session_01QBwHGKFNPTY6QySCjruJAp; recorded in decisions/questions/P-005-bell-mark-seen.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0096 — S-020 J14 read: Mark as seen records the time of the list the bell counted from, never later than the tap
+date: 2026-12-20
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: J14 has Mark as seen write "the moment" the owner pressed it. The desk knows a project's events only up to its list's last read, which can be hours old at the tap (a hidden tab, the request limit, failing reads), so events between that read and the tap were never shown as new (the Reviewer's round 3 on piece 13, R3-B1). Filed as questions/P-005-bell-list-time.md (#571). A known limit stands either way: J14 counts a commit by its author time, so a commit made before a look but pushed after it is never shown as new.
+decision: J14's "the moment" reads as the moment the bell's count was true: for each project the bell counted, Mark as seen records the earlier of that project's list read time and the tap, never earlier than the project's previous look, on the device only (L-0095). No other criterion changes.
+licenses_next: piece 13 joins item/P-005 once the Reviewer and the Design reviewer pass it
+options_considered: the moment of the tap, as written
+decided_by: owner ("The list's time (Recommended)", 2026-12-20, asked in session session_01QBwHGKFNPTY6QySCjruJAp; recorded in decisions/questions/P-005-bell-list-time.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0097 — S-020 AC52 read: the summary line, About and Ahead take the phase the project page's own label shows
+date: 2026-12-20
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: AC52 has the project page's summary line give "only the project's phase from its status file". Home's reading of that file said Discovery for Service-Desk while the page's own phase label (S-025 AC12) said Build, so the line contradicted the label on one screen (the Design reviewer's round 1 on piece 14, B2). Filed as questions/P-005-summary-phase.md (#571).
+decision: AC52's "from its status file" reads as the phase the project page's own label shows, read from the project's records on its page. The summary line, About and Ahead all take it; home's reading is not used there. No other criterion changes.
+licenses_next: piece 14 joins item/P-005; home's reading is looked at in piece 15, the sweep
+options_considered: home's reading, as built in round 1
+decided_by: owner ("The page's label (Recommended)", 2026-12-20, asked in session session_01QBwHGKFNPTY6QySCjruJAp; recorded in decisions/questions/P-005-summary-phase.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0098 — The pipeline stays off after M7's pieces are done
+date: 2026-12-20
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The pipeline's workflow (orchestrator.yml) was turned off until M7's pieces were done, then to be turned back on with the owner's yes (decisions/questions/P-005-pipeline-pause.md). All of M7's pieces joined item/P-005 at 1ab1676c. The Chief of Staff asked whether to turn it back on, explaining that its first run would run S-020's checks, which would likely fail on the locked tests that are red by design, and so start its own Builder session at about $10 to $12 each.
+decision: The pipeline stays off (orchestrator.yml stays disabled). It is turned back on only with the owner's yes, asked again once the checks it runs can pass or once the known red tests are dealt with (the Build gate's list, handoff part 50).
+licenses_next: the owner cards in handoff part 50's Still open 1 to 3, then the Build gate's list, with the pipeline off
+options_considered: turn it back on and watch the first run
+decided_by: owner ("Keep it off", 2026-12-20, typed in session session_01QBwHGKFNPTY6QySCjruJAp)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0099 — Three M7 answers: the branch map keeps growing, reached milestones keep "No estimate yet", home reads its passed gates
+date: 2026-12-20
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: Handoff part 50's Still open 1 to 3, filed as questions/P-005-map-height.md, questions/P-005-reached-estimate.md and questions/P-005-home-phase.md (#575). The project page's branch map has no height cap and grows about 40 px for each lane at work at once; v56 is silent on many lanes. S-020 AC55 and the locked J17 check have a reached milestone read "No estimate yet" beside "Reached". Home named Service-Desk's phase Discovery while the page named Build, because the read plan loads a gate ruling only for a raised or waiting card, so home's phase rule never counts gates passed long ago.
+decision: The branch map keeps no height cap, as v56 draws it; the filter panel hides lanes. A reached milestone keeps "No estimate yet" until the batch 1 record for T31 exists, as AC55 and J17 say. Home's read plan loads the rulings of the gates its open project item has passed, so home's phase agrees with the page's label from the first read; the page's label still takes over after its first whole read (L-0097). No criterion's words change.
+licenses_next: a Builder round for home's read (build/builder/S-020-home-phase), reviewed by the Reviewer and the Design reviewer before it joins item/P-005; then the Build gate's list
+options_considered: a cap with scrolling inside the map; leaving the estimate off reached milestones; keeping home's reading as built
+decided_by: owner ("Keep it growing (Recommended)", "Keep the plan's words (Recommended)", "Fix home's reading (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-map-height.md, P-005-reached-estimate.md and P-005-home-phase.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0100 — Four Build-gate answers: two old locked tests and the Words test corrected, frozen plans' citations written out, E3 run by the owner
+date: 2026-12-20
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: Four questions from the Build gate's list, filed in #577. (1) Two S-018 locked tests stay red because S-022, frozen later, changed what the list draws: d2-ac47's plan-order case compares M9 and M10, kept out of the list by S-022 AC1, and d2-ac12-13-53-56-words:37-38 reads the owner's commit as under M4, which S-022 AC2 draws at project level. (2) S-020 AC53's Words sheet test asks an order and words that neither the card map nor mockup v56 gives; the build follows v56. (3) spec_check facts gives 21 findings in S-021, S-022, S-023 and S-024 against main: their evidence is cited in short forms ("v56:1011", "js:17") the check cannot read, which would block item/P-005's merge to main. (4) Experiment P-005-E3 needs the desk's read key and GraphQL, refused in agent sessions.
+decision: (1) The Check author corrects the two S-018 tests to S-022 AC1 and AC2. (2) AC53's "the card map's order (v56, B3)" reads as v56's order and words; the Check author corrects the words test (S-020's and S-018's copies) to v56, the scheduler's entry naming the Orchestrator in brackets as v56 does, and its "AI sessions" check to v56's words. A Critic checks (1) and (2) before they join. (3) A citation-only correction of S-021, S-022, S-023 and S-024 is licensed: the Definer writes each of the 21 citations out as a full path and line, or a command, and changes no other word, no criterion and no join; a Critic confirms it; the specs stay frozen. Any citation that, written out, does not support its fact goes back to the owner. (4) The owner runs E3 with the script in questions/P-005-e3-run.md and commits its output; the Reviewer judges it against E3's deciding threshold.
+licenses_next: build/check-author/S-018-fix and build/definer/S-021-24-citations from item/P-005, each with a Critic, then their joins; E3's result once the owner's output is on main
+options_considered: leaving the two tests red; the card map's order and words; leaving the citations (the merge to main blocked); deferring E3 to the gate case
+decided_by: owner ("Correct the two (Recommended)", "Design stands, fix test (Recommended)", "Citation-only fix (Recommended)", "I'll run the script (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-s022-red-tests.md, P-005-words-sheet.md, P-005-facts-citations.md and P-005-e3-run.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0101 — The route into main: widen and exempt, fix the checks in the model, warn the frozen-plan checks for this range, merge at M7
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: A simulated merge of item/P-005 into main fails seven governance checks for real (the Reviewer's merge-readiness return): S-020's areas read as excluding 9 shared code files; commit 751e0690 wrote the ledger under the Chief of Staff's identity; two check faults (trace on lettered criteria, scope on a bracketed list after a pattern); S-019 frozen twice; S-021 to S-024 citing evidence in forms the facts check cannot read; joins of later milestones with no tests. Filed as questions/P-005-route-to-main.md (#579). Also recorded: under L-0100's Words-sheet ruling the Check author corrected S-019's copy of the words test as well as S-018's and S-020's, the same test under the same ruling, and let its roles check match v56's names with or without a leading "the".
+decision: (1) S-020's areas are widened to the 9 files (src/lib/tl-map.js, tl-ahead.js, tl-bell.js, eventbase.js, tl-shell.js, reviewrounds.js, tl-address.js, summaryrounds.js, tl-place.js and their src/public/lib copies) by a ledger entry with extends_scope, and 751e0690 is exempted by a ledger entry and an exemption line in governance/SURFACES.md, each in a records pull request with the owner's verdict (R3). (2) The two check faults go to the operating model as one change, frozen with the owner's approval, then taken by the desk. (3) spec_check facts and spec_check frozen warn for item/P-005's merge range only, by a ledger entry naming S-019 and S-021 to S-024 (R3, the owner's verdict); the citation-only correction (build/definer/S-021-24-citations) is not joined. (4) item/P-005 merges at M7; the joins of later milestones (S-020 J8, J9, J10, J12, M8's J7, S-026 J1) are marked as theirs so the joins check warns for them until built (R3, the owner's verdict); joins already built get their join-test markers.
+licenses_next: the records pull requests for (1), (3) and (4); the model change for (2) in Personal-Org-Operating-Model; the merge branch with main's ledger first, merged into main by the owner by hand
+options_considered: leaving the records; warning the two faulty checks; successor plans for S-021 to S-024; merging at M8
+decided_by: owner ("Widen and exempt (Recommended)", "Fix in the operating model (Recommended)", "Warn for this range (Recommended)", "Merge at M7 (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-route-to-main.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0102 — S-025's adding-commit check follows S-020's merge rule for the four record kinds
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The main-line dating fix on build/builder/S-020-mainline (7d38cc38) makes the four record kinds of S-020's table rule (x) (card-map rows :116 a spec is drafted, :120 a spec is frozen, :148 a fact is filed in the library, :151 an experiment is registered) appear on pages, dated by the merge that placed each record on main, where before they never appeared; one locked S-025 test (s025-reads.test.mjs:63) fails on them, because its helper (tests/acceptance/S-025/s025-lib.mjs:443-485) holds every record event to the file's first commit. Filed as questions/P-005-s025-adding-commit.md (#580).
+decision: The Check author adds the four kinds of S-020's table rule (x) to the helper's exceptions, so they are held to S-020's main-line rule while every other record event still holds to its first commit (S-025 AC1); a Critic checks the correction; the Reviewer and the Design reviewer then judge build/builder/S-020-mainline before it joins item/P-005.
+licenses_next: build/check-author/S-025-mainline; the reviewers' round on build/builder/S-020-mainline
+options_considered: keeping the test as it is, with the fix set aside and the four kinds missing from every page
+decided_by: owner ("Follow the plan's rule (Recommended)", 2026-12-21, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-s025-adding-commit.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0103 — S-020's areas widened to nine shared code files, for the merge of item/P-005 into main
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: A simulated merge of item/P-005 into main fails v3_checks scope on 47 changes in 39 S-020 commits to nine src/lib files that S-020's areas do not cover as the check reads them, the same misreading of "src/lib/** (named…)" that L-0091 and L-0092 recorded (the Reviewer's merge-readiness return). Group 1 of questions/P-005-route-to-main.md (#579).
+decision: S-020's areas are widened to the nine files the check flags and their src/public/lib copies, as L-0088, L-0091 and L-0092 did for others. Nothing is rewritten. The check's misreading of a bracketed list after a pattern goes to the operating model (L-0101 (2)).
+extends_scope: src/lib/tl-map.js, src/lib/tl-ahead.js, src/lib/tl-bell.js, src/lib/eventbase.js, src/lib/tl-shell.js, src/lib/reviewrounds.js, src/lib/tl-address.js, src/lib/summaryrounds.js, src/lib/tl-place.js, src/public/lib/tl-map.js, src/public/lib/tl-ahead.js, src/public/lib/tl-bell.js, src/public/lib/eventbase.js, src/public/lib/tl-shell.js, src/public/lib/reviewrounds.js, src/public/lib/tl-address.js, src/public/lib/summaryrounds.js, src/public/lib/tl-place.js
+licenses_next: the merge of item/P-005 into main, by the owner by hand
+decided_by: owner ("Widen and exempt (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-route-to-main.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0104 — Commit 751e0690 exempted from the range guard: the Chief of Staff wrote the Orchestrator's ledger and digest
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: Commit 751e0690 ("Ledger L-0093: …", 20 December 2026) was made under the Chief of Staff's identity but writes docs/LEDGER.md and digest/, the Orchestrator's files, so surface_guard's range check fails on it for every range holding it (the Reviewer's merge-readiness return; part 50 of the handoffs). History is not rewritten. Group 1 of questions/P-005-route-to-main.md (#579).
+decision: governance/SURFACES.md's exempt block names 751e0690238b334add2ddadf9efeb52d371f4276 with this entry, so the range guard skips it. The content of the commit stands as made; the fault is the identity it was committed under, recorded as a process fault in part 50.
+licenses_next: the merge of item/P-005 into main, by the owner by hand
+decided_by: owner ("Widen and exempt (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-route-to-main.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0105 — The frozen-plan checks and the joins check warn for item/P-005's merge into main only
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The merge of item/P-005 into main fails spec_check frozen (S-019 was frozen twice, so no single text passes), spec_check facts (21 citations in S-021 to S-024 in forms the check cannot read; writing them out breaks the frozen check, and five have nothing to write out) and v3_checks joins (joins of later milestones with no test yet: S-020 J8, J9, J10, J12, M8's J7, S-026 J1). Groups 3 and 4 of questions/P-005-route-to-main.md (#579).
+decision: governance/enforcement.toml sets spec_check.frozen, spec_check.facts and v3_checks.joins to warn, citing this entry, for item/P-005's merge range only: the first change on main after that merge removes the three lines, so later merges are checked as before. The plans S-019 and S-021 to S-024 stay as frozen; the citation-only correction is not joined. Before the merge, the joins already built get their join-test markers, so the joins check's WARN lines on the merge name only the later milestones' joins above; the Reviewer checks that on the merge branch.
+licenses_next: join-test markers for the built joins (a Builder or the Check author); the merge of item/P-005 into main, by the owner by hand; the change that removes the three lines after it
+decided_by: owner ("Warn for this range (Recommended)", "Merge at M7 (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-route-to-main.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0106 — Correction to L-0105: the joins check's warn line ends when the later joins are built, not after the merge
+date: 2026-12-21
+type: correction
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The Reviewer failed the route records (round 1, reviews/P-005/_route-records-review-1.md in this session's records pull request): v3_checks joins reads every frozen plan in the tree with no base, so removing its warn line by the first change on main after the merge would turn main red on the later milestones' joins; and the whole-check warn also hides 13 joins already built with no marked test. The owner's words are "the joins check warns for them until they are built" (decisions/questions/P-005-route-to-main.md, group 4).
+decision: L-0105 stands for spec_check.frozen and spec_check.facts: the Orchestrator removes those two lines in its own pull request after the merge of item/P-005 into main, never in the merge's own push. The v3_checks.joins line stays until the later milestones' joins (S-020 J8, J9, J10, J12, M8's J7, S-026 J1) are built and marked, or the operating model gains a setting that excuses single joins; the milestone that builds the last of them removes it. Before the merge, the 13 joins already built get their join-test markers (build/builder/S-020-join-markers), and the Reviewer checks on the merge branch that the joins WARN lines name only the six later joins. L-0103 to L-0106 carry `spec: S-020` as the plan whose merge they serve; the plans they concern are named in each.
+licenses_next: the join-test markers; the merge branch with main's ledger first; the Orchestrator's pull request removing the frozen and facts warn lines after the merge
+decided_by: owner ("Warn for this range (Recommended)", "Merge at M7 (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-route-to-main.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0107 — A merge that places a record on main stays its own row; the record's event sits beside it
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: S-020 table rule (x) says of the main-line commit that dates a record's event, "the commit's own event rolls into it" (specs/S-020.md:581). Under L-0102 that commit is now mostly a pull request's merge, which has its own row; the Design reviewer's round 1 on build/builder/S-020-mainline found 9 merges folded under the new rows on Service-Desk's page, so "Big moments" and "Only what was merged" lost them and the branch map lost their merge marks; one merge (bf1f6c63) holding a spec and four experiments folded under the first experiment's row by file order. Filed as questions/P-005-merge-rolls.md (#582).
+decision: Where the main-line commit that dates a rule (x) event is a merge, the merge stays its own row, in every filter and on the branch map; the record's event takes the merge's time, names it in its Records, and nothing rolls into it. Where that commit is a plain commit, rule (x) applies as written and the commit rolls into the event. The question of which event a merge with several records folds under does not arise.
+licenses_next: a Builder round on build/builder/S-020-mainline; the Design reviewer and the Reviewer on it
+options_considered: folding the merge under the event, with the filters changed to look inside folded rows and a further ruling on which event a merge with several records folds under
+decided_by: owner ("Keep merge its own row (Recommended)", 2026-12-21, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-merge-rolls.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0108 — Correction to L-0105 and L-0106: S-021's joins are M11's, and S-020's two joins numbered J7
+date: 2026-12-21
+type: correction
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The Builder's join-test markers (build/builder/S-020-join-markers, 5b75de95) mark the 13 joins built at M7 and leave 8 warnings. Two of them L-0105 and L-0106 do not name: S-021 J1 to J3, whose plan is M11's (its header, `milestones: M11`) and which nothing at M7 builds. And S-020 numbers two joins J7 (specs/S-020.md:710, M8's action-button join, and :711, M7's outside check); v3_checks joins matches a marker by its id alone, so the marker on the built outside check also clears M8's J7.
+decision: S-021 J1 to J3 are among the later milestones' joins L-0105 and L-0106 name, under the owner's "Merge at M7 (Recommended)" (some joins belong to later milestones). M8's J7 (specs/S-020.md:710) stays unbuilt though the joins check will not warn for it; it is tracked by its line in the handoffs until M8 builds and marks it. The duplicate number is a fault in a frozen plan, left as frozen; S-020's successor plan or M8's plan numbers its joins apart. On the merge branch the joins check warns for exactly S-020 J8, J9, J10, J12, S-021 J1, J2, J3 and S-026 J1.
+licenses_next: the merge branch with main's ledger first; M8's plan numbering its joins apart
+decided_by: owner ("Merge at M7 (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-route-to-main.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0109 — Correction to L-0108: what is built of S-020's J7 at M7 is the desk's side of the outside check
+date: 2026-12-21
+type: correction
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The Reviewer's round 2 on the route records (reviews/P-005/_route-records-review-2.md) found L-0108's words "the built outside check" overstate: no outside check is built or chosen; the live desk hands `feed: null` (src/public/timeline.js:431) and src/notify sends no heartbeat.
+decision: L-0108 reads "the desk's side of the outside check" where it says "the built outside check": the desk draws J7's record in each state, including "no check approved", which its marker's test exercises; the outside check itself (a heartbeat and a service that expects it) is not built, and the gate case and M8's plan say so.
+licenses_next: none beyond L-0108's
+decided_by: owner ("Merge at M7 (Recommended)", 2026-12-20, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-route-to-main.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0110 — A record's event dated by a pull request's merge is written by GitHub, as the merge beside it is
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: Under L-0102 and L-0107, S-020 table rule (x)'s events (:116, :120, :148, :151) are dated by the main-line merge that placed each record, beside that merge's own row. Rule (x) takes who, writer and time from that commit "as J1's commit line gives them" (specs/S-020.md:581). The build gives the 13 merge-dated events `writer` `GitHub`, J1's merge line for a merge with no `Merged-By:` line, as the merge's own row shows; the locked S-025 helper (tests/acceptance/S-025/s025-lib.mjs:419-440) applies the plain-commit rule and expects `not recorded`, so s025-reads.test.mjs:63 fails on exactly those 13 events. Filed as questions/P-005-merge-writer.md (#584).
+decision: Where rule (x)'s main-line commit is a merge, the event's who, writer and time follow J1's merge line, so a merge no agent signed gives `writer` `GitHub`; a plain commit follows the commit line as before. The Check author corrects the helper so merge-dated rows follow the merge line; a Critic checks it.
+licenses_next: build/check-author/S-025-merge-writer; the main-line fix's join once the Reviewer passes it
+options_considered: keeping the test, with the 13 events changed to `not recorded` while each merge beside them says GitHub
+decided_by: owner ("GitHub, like the merge (Recommended)", 2026-12-21, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-merge-writer.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0111 — A merge an agent made and signed itself is written by that agent
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: S-020's general writer rule names the agent for a commit that carries its `Agent-Session:` trailer (specs/S-020.md:409, "The record writer"). J1's merge line ends "`writer` `GitHub`" for every merge with no `Merged-By:` line and lets the trailer set only a reconstructed `who` (specs/S-020.md:690). The two disagree for an agent's own signed merge, such as the Orchestrator's "Merge item/... into main" commits (14 on Service-Desk's main line, all dating library facts). The page names the agent (src/lib/events.js:236-239). The S-025 helper, corrected to the merge line under L-0110 (3eb52488), gives `GitHub`. Filed as questions/P-005-agent-merge-writer.md (#586).
+decision: A merge with no `Merged-By:` line whose merge commit carries an agent's `Agent-Session:` trailer is written by that agent (`the Orchestrator` for `orchestrator`); `who` stays that agent, marked reconstructed. L-0110's GitHub applies to a merge no agent signed. The page stays as built. The Check author returns the S-025 helper to its first correction's three steps (fb830ab1), and a Critic checks it.
+licenses_next: the helper's correction on build/check-author/S-025-merge-writer; the main-line fix's join once its reviews pass
+options_considered: GitHub for every merge with no `Merged-By:` line, with the Builder changing signed merge rows and their events
+decided_by: owner ("The agent that signed it (Recommended)", 2026-12-21, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-agent-merge-writer.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0112 — After a merge, a kept phone keeps a spec's frozen date; the rare hidden change-and-restore is a known limit
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: A device that kept its read cannot see the inner commits of a merge or a push of several commits. If those commits change a spec and restore its exact text, the true frozen date (S-020:120) can move unseen. Round 8 (8ede4500 on build/builder/S-020-mainline) keeps the held history, so in that case the date can be wrong. Round 9 (907ccd2c) drops every held spec history at such a move, so "A spec is frozen" vanishes from a kept device after the next merge and returns only at a rewrite or a store reset (2 rows on Service-Desk; 80 merges on main since 1 December). Reading the frozen specs' histories again costs 2 requests a move today but conflicts with S-025:64 and :99, which count no history re-read. Filed as questions/P-005-kept-freeze.md (#588).
+decision: Keep the date. The Builder restores round 8's keeping of held histories across a move of several commits and keeps round 9's other fixes (PAGE_STORE_VERSION 3, which discards this branch's earlier stores). The case of a merge or multi-commit push that changes a frozen spec and restores its exact text is recorded as a known limit of S-020 AC47. Re-reading the frozen specs' histories after such a move is a later item that needs a revision of S-025.
+licenses_next: the Builder's round 10 on build/builder/S-020-mainline; its reviews; the main-line fix's join
+options_considered: dropping the held histories at such a move (round 9 as built); revising S-025 to re-read them before M7
+decided_by: owner ("Keep the date (Recommended)", 2026-12-21, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-kept-freeze.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0113 — Correction: L-0112's limit is any move of several commits that changes a spec and restores its text, not only a merge on a frozen spec
+date: 2026-12-21
+type: correction
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The Reviewer's round 7 on build/builder/S-020-mainline (8ede4500..3449d1fc) passed the work and found that the card put to the owner (questions/P-005-kept-freeze.md, #588) and L-0112 described the limit too narrowly: "wrong only if one merge changes a frozen spec and restores its exact text".
+decision: The limit the owner accepted under L-0112 is, as built and tested: a kept device can date a spec's freeze at a commit a fresh device does not name when one move it does not see inside (a merge, a push of several commits, or a gap while the phone was closed across several pushes) changes that spec and restores its exact text. It covers a draft spec frozen and reverted inside one such move (tests/desk/s020-mainline-kept.test.mjs, round 9 (b)) as well as a frozen spec (round 9 (a)). The Reviewer's sweep of about 15,000 steps found no wrong date outside it. The Chief of Staff's card wording was the fault; the owner is told and may ask to revisit L-0112.
+licenses_next: the main-line fix's join once the Design reviewer passes rounds 9 and 10
+decided_by: chief-of-staff (correction of the record; L-0112's decision stands unless the owner revisits it)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0114 — The main-line fix lands with GitHub's history gaps as a known limit; the re-read stays the next item
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: After fifteen review rounds on build/builder/S-020-mainline (to 819b9cf0), the Reviewer's sweep of about 80,000 steps found one remaining kind of wrong date on a kept device outside L-0113. GitHub's path history skips first-parent commits at a merge that took the side branch's copy of a file, so a history read at or above such a merge can lack the freeze. If that spec then changes, the day rule can date its freeze at a drafted commit (the Reviewer's probe p3). Round 15 closes the case where the read head is that merge itself. Closing it fully needs a history re-read when such a spec changes, which conflicts with S-025:64 and :99 (no history read). No frozen spec on Service-Desk's main has changed since 1 December. Filed as questions/P-005-history-gaps.md (#590).
+decision: Land the main-line fix at round 15 (819b9cf0) once its reviews pass. A kept device's possible wrong freeze date after a frozen spec changes, where its held history was read at or above a merge that took the side branch's copy, is a known limit beside L-0113. Re-reading a changed spec's history (a revision of S-025) stays the next item after M7, as L-0112 named it.
+licenses_next: the main-line fix's join into item/P-005 with its reviews recorded; the S-025 re-read item after M7
+options_considered: revising S-025 first, with the Definer, a Critic, the Check author and the Builder before M7
+decided_by: owner ("Land with the limit (Recommended)", 2026-12-21, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-history-gaps.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0115 — L-0114's limit covers a fresh phone too; the owner's answer stands
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The card behind L-0114 (questions/P-005-history-gaps.md, #590) said "a fresh phone is not affected by this case". The Reviewer's confirmation on build/builder/S-020-mainline at 819b9cf0 found that wrong: where GitHub's path history skips a first-parent freeze after a merge that took the other branch's copy, and the frozen spec then changes, a fresh device's day rule (src/lib/recordevents.js:309-327) can also name a drafted commit. The main-line fix's base gives the same answer, so the fix does not cause it; every wrong date on a kept device the Reviewer found is within L-0113 or L-0114; no row on either repository is affected today. Filed as questions/P-005-history-gaps-fresh.md (#592).
+decision: L-0114's answer stands, and its known limit covers a fresh device as well as a kept one. The main-line fix joins item/P-005 at 819b9cf0. Re-reading a changed spec's history (a revision of S-025) stays the next item after M7 and is to close the case on both devices.
+licenses_next: the main-line fix's join into item/P-005 with its reviews recorded
+options_considered: revising S-025 first, before M7
+decided_by: owner ("Answer stands (Recommended)", 2026-12-21, asked in session session_01QBwHGKhdwRfXMZn4KWkxwf; recorded in decisions/questions/P-005-history-gaps-fresh.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0116 — The main-line fix joins item/P-005; the Chief of Staff's build choices in it, and its known limits
+date: 2026-12-21
+type: reading
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: build/builder/S-020-mainline (S-020 table rule (x): dating a record's events by the main-line commit that placed it, on a fresh and on a kept device) went through fifteen Builder rounds to 819b9cf0. The Reviewer's last verdict (round 14) is PASS under L-0113, L-0114 and L-0115, and the Design reviewer's (round 11) is PASS; all 25 verdicts are in reviews/S-020-pieces/_reviewer-mainline-round1..14.md and _design-mainline-round1..11.md. Some Builder rounds departed from their briefs, and L-0070 leaves build choices to the Chief of Staff, to be reported.
+decision: The fix joins item/P-005 by a merge --no-ff as orchestrator. The Chief of Staff accepted these departures as build choices: round 7's rule for passing over an unreadable step; round 12's three changed answers in the Builder's own tests (tests/desk/s020-mainline-kept.test.mjs), all inside L-0113; round 15's check of only the read head for a merge (readAt), with the kept store at version 4. Known limits, all accepted by the owner: a kept device keeps a spec's frozen date after any move of several commits that changes and restores it (L-0112, L-0113); GitHub's history gaps after a merge that took the other branch's copy can date a changed spec's freeze at a drafted commit on a kept or a fresh device (L-0114, L-0115); a re-added spec whose adding commit is held gives no event. Outside this fix and left as their own items: frozenBy's day rule (src/lib/recordevents.js:309-327, same-day edits and the revert case against S-020 :120 and :606), and :148 never on the page.
+licenses_next: (checked on the joined tree, 028fa4c6: the desk suite passes; the governance checks fail only the known trace check, which waits on Personal-Org-Operating-Model 3.10.2; S-025 gives 576 tests, 395 pass, 101 fail, 80 skipped, as its base, with no new failing name and AC1 at s025-reads.test.mjs:63 passing) the S-025 re-read revision as the next item after M7; frozenBy's day rule as its own item; the merge to main once POOM 3.10.2 clears the trace check
+options_considered: holding each departure for an owner card
+decided_by: chief-of-staff (build choices under L-0070, reported in handoff part 51)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0117 — The next session and all its helpers run on the one model the owner chooses at its start
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: After handoff part 51 was written, the owner asked how the free resets on their usage page work for one model's allowance, then asked to run the next session entirely on that model and spend the resets on it. The repositories keep no model names, so the model is not named here.
+decision: The next session starts on the model the owner chooses and every helper runs on it: no agent file in .claude/agents names a model, none is added, and no helper is dispatched with a model override. Before a long step the Chief of Staff says roughly how much work it is, so the owner can time a reset; if a usage limit stops the session or a helper, the work stops, what was in flight is reported, and nothing switches model to carry on. Handoff part 51's "The session's model" and its start prompt say so.
+licenses_next: the session after part 51, on the owner's chosen model
+options_considered: none put; the owner gave the instruction
+decided_by: owner ("Okay so adapt the handover to adjust to [the model the owner named] entirely for the next session and I will do that.", 2026-12-21, typed in session session_01QBwHGKhdwRfXMZn4KWkxwf; the model's name replaced because the repositories keep none)
+proposed_by: owner
+reversibility: reversible
+
+## L-0118 — S-020's areas take the store file the main-line fix changed, for the merge of item/P-005 into main
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The merge branch (orch/P-005-merge-main: item/P-005 with main merged in, main's ledger first) was checked as the owner's merge into main would be, with main as first parent. v3_checks scope fails once: commit 7c3ecee5 (the main-line fix, Spec: S-020, joined at 028fa4c6 after L-0103) changes src/lib/store.js, which is not one of the nine files the owner's L-0101 (1) answer named. Put to the owner as questions/P-005-store-scope.md (#595).
+decision: S-020's areas are widened to src/lib/store.js and its src/public/lib copy, as L-0103 did for the nine. Nothing is rewritten.
+extends_scope: src/lib/store.js, src/public/lib/store.js
+licenses_next: the merge of item/P-005 into main, by the owner by hand, under the owner's verdict (R3)
+options_considered: rebuild the change under a plan that lists the file
+decided_by: owner ("Widen to the store file (Recommended)", 2026-12-21, asked in session session_01QBwHGHzHFPtpDwprjqJr9A; recorded in decisions/questions/P-005-store-scope.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0120 — Needs you is built in M7 from the waiting list home already uses; its answered list stays M8's
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The Design reviewer's whole-desk audit for M7 found that the Needs you tab, with a badge, opens a blank screen. AC54's words for its empty case are under M7's criteria, the waiting list's criteria are under M8's, and no piece of M7 built the screen. Put to the owner as questions/P-005-needs-you.md (#597).
+decision: The Builder builds Needs you now: Waiting on you, from the waiting list home's priority list draws, and AC54's empty case. Its answered list and the rest of D3 stay M8's.
+licenses_next: the build on build/builder/S-020-m7-audit, its two reviews and its join
+options_considered: hiding the tab until M8
+decided_by: owner ("Build it now (Recommended)", 2026-12-21, asked in session session_01QBwHGHzHFPtpDwprjqJr9A; recorded in decisions/questions/P-005-needs-you.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0119 — The desk takes the operating model's version 3.10.2: the trace check reads a lettered criterion whole, the scope check reads a bracketed note after a pattern as a note
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The owner sent two check faults to the operating model (L-0101 (2), "Fix in the operating model (Recommended)"). Personal-Org-Operating-Model built them as S-045, version 3.10.2 (its ledger L-0173, PR #72), and the owner gave PR #72 the verdict PASS. Its CHANGELOG says each project takes 3.10.2 by its own ledger entry.
+decision: governance/checks/v3_checks.py takes PR #72's change to tools/v3_checks.py unchanged, applied as a patch because the desk's copy already differed from the model's (the Check author's lane), and governance/OPERATING_MODEL_VERSION reads 3.10.2. It joins the merge branch for item/P-005 only once PR #72 has merged. The extends_scope entries already made for bracketed notes (L-0091, L-0092, L-0103) stay valid. The v3 template's one-line note on Areas touched goes to specs/_TEMPLATE.md's owner as its own small change.
+licenses_next: the merge of item/P-005 into main with the trace check passing
+decided_by: owner (L-0101 (2): "Fix in the operating model (Recommended)", 2026-12-20; the verdict PASS on PR #72, reviews/72/owner.md in Personal-Org-Operating-Model)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0121 — Four answers before M7's acceptance: later work's red tests listed by name, Words as frozen, recent review forms after M7, one locked test corrected
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The run the Build gate reads (tests/acceptance/S-025) allows two kinds of red test and "None else", while S-020's tests cover M7, M8 and the after-graduation work in one run; the Reviewer sorted its 98 red tests and found 14 that M7 owes. S-020 AC53's test asks the Words sheet for four names v56's frozen list lacks. The timeline makes no review event from 82 reviews of its pieces and 18 of four recent plans, whose files are in forms J1 does not know, while M7's done-when says "every recorded event". s020-j13-addresses.test.mjs crashes on a case entry with no id. Put to the owner as questions/P-005-m7-red-checks.md (#599).
+decision: (1) A ledger entry lists by name every later-work test that may be red at M7; any red test not on it blocks the merge. (2) The Words sheet stays as frozen; the Check author stops AC53's test asking it for "Question", "Design gate", "Failure card" and "Deploy". (3) The review forms are read as the next item after M7, a recorded gap in M7 until then. (4) The Check author makes the J13 test skip entries with no id, and nothing else. A Critic checks (2) and (4) before they join.
+licenses_next: build/check-author/S-020-m7-tests, its Critic and its join; the list's own ledger entry once M7's fixes have joined; the review forms' revision after M7
+options_considered: waiting for M8 and the after-graduation work; adding the four words to the frozen design; reading the review forms before M7; leaving the faulty test red
+decided_by: owner ("List them by name (Recommended)", "Design stands, fix test (Recommended)", "Next item after M7 (Recommended)", "Correct the test (Recommended)", 2026-12-21, asked in session session_01QBwHGHzHFPtpDwprjqJr9A; recorded in decisions/questions/P-005-m7-red-checks.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0122 — The portfolio's events join the timeline as the next item after M7; its page says so plainly until then
+date: 2026-12-21
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: S-020's "Words used throughout" (specs/S-020.md:409) reads the portfolio as any other connected project, its events and waiting steps included. That was not built, and no record says why: src/config/projects.json still keeps the portfolio apart from the three projects. The Reviewer and the Design reviewer of build/builder/S-020-m7-audit both asked for a ruling on the portfolio's page. Put to the owner as questions/P-005-portfolio-page.md (#601).
+decision: The portfolio's events are a recorded gap in M7. Until they are read, its page says plainly that the desk keeps no list of its events, and draws no list, phase or map as if it had read one; what waits in it still shows on home and in Needs you. Its entry in the project list, with S-020:409's configuration change and the owner's verdict on that risk path, is an early item after M7.
+licenses_next: the portfolio page's wording on build/builder/S-020-m7-audit, once reviewed; the portfolio's entry in the project list after M7
+options_considered: adding the portfolio's events before M7 (a Builder round, two reviews, another full test run and the owner's verdict on the project list)
+decided_by: owner ("Next item after M7 (Recommended)", 2026-12-21, asked in session session_01QBwHGHzHFPtpDwprjqJr9A; recorded in decisions/questions/P-005-portfolio-page.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0123 — Checks and deploys join the timeline as the next item after M7, with three smaller gaps; the portfolio's waiting steps are built into M7
+date: 2026-12-22
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: M7 is done when one timeline shows "every recorded event" (docs/projects/P-005.md:73), and S-020 names workflow runs, commit statuses and deploys among its records (:553, :616, :655, :691). The live desk reads none of them into its list, and S-025's list of a page's parts (:19) does not name them; the locked checks missed it because they hand the page records the live desk never reads. Put to the owner as questions/P-005-checks-deploys.md (#603).
+decision: Recorded gaps in M7, joined as the next item after it: checks and deploys; library facts being filed; the separate commits on branches not yet merged; home's two-week strip for a project not opened on that device. Until then the timeline's key says plainly that checks and deploys are not shown yet. The plainer faults the same review found are fixed before M7's merge. Correction to L-0122: its words "what waits in it still shows on home and in Needs you" were not true of the timeline when the owner ruled, since the desk did not read when the portfolio's files were added; nothing waited there at the time, the owner was told on 22 December 2026, and it is being built before M7's merge.
+licenses_next: the key's line and the plain faults on build/builder/S-020-live-gaps, once reviewed; build/builder/S-020-portfolio-waits, once reviewed; after M7, a revision of S-025 naming the new reads, for the owner to freeze
+options_considered: checks and deploys before M7 (a revised plan to freeze, new locked tests, a Builder round, two reviews, another full test run); all of the gaps before M7
+decided_by: owner ("Next item after M7 (Recommended)", 2026-12-22, asked in session session_01QBwHGHzHFPtpDwprjqJr9A; recorded in decisions/questions/P-005-checks-deploys.md)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0124 — M7 comes to main in two merges: what is ready first, then the project's list finished
+date: 2026-12-22
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The second whole-desk audit (docs/design/audit-2026-12-22-m7.md) found nothing new that must stop a merge, and six things S-020 asks for that the project's list or map does not do on real records: event weights and the state's corner mark (AC4, AC5), whose decision it was and who wrote the record (AC3), sessions and handovers (AC51), commits rolled up (AC4, AC50), the map at Ahead and the phase pill (AC52, AC9). The owner was asked, in chat, whether to merge what is ready first or everything at once.
+decision: Two merges. The first brings what is ready, the icons included, so the owner can try the desk on the phone from the preview while builders finish the list; the second brings the list finished. The owner accepts M7 only after the second. The first merge's card names the six by name as not met yet.
+licenses_next: the first merge of item/P-005 once its last checks pass; build/builder/S-020-marks-weights, build/builder/S-020-sessions-rollup and build/builder/S-020-ahead-map, each once reviewed, in the second
+options_considered: one merge with everything (one verdict, the finished list first time; later, and any fault only a phone shows found later)
+decided_by: owner ("A", 2026-12-22, typed in session session_01QBwHGHzHFPtpDwprjqJr9A, to "A. Merge what's ready first (recommended)")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0125 — What the device keeps for the timeline goes past two lines of S-001: pull requests' own words, and the portfolio's histories
+date: 2026-12-22
+type: reading
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: S-001's J12 (specs/S-001.md:15930-15965) says the device keeps "never the rest of the body" of a pull request, under the key desk-pulls-v4. S-020 (AC2, AC12, AC55, J17, :687) draws a pull request's purpose, outcome, milestones and session from its own body, so a merged one read "not recorded" on every line. S-001 also reads the portfolio without its files' histories (:17471), while S-020 (:409, :553) reads it as any connected project.
+decision: S-020 is the later frozen plan and goes past S-001 on both points; S-001's text is not edited. The kept entry gains only what the timeline draws (its plain purpose, outcome, milestones and the session its body names), never the rest of the body; the key moves to desk-pulls-v5 and v4 is removed on load. A merged pull request's head commit is not kept: the page works it out from main's merge commits. The histories of the portfolio's waiting cards and questions are read, not of its other files. The device's other stores for the timeline are named here too: desk-history-v2 (v1 removed), desk-portfolio-history-v1, and the page's own store, desk-page-reads. The kept records' key moves to desk-blobs-v9, so each device reads its records once more after this deploy: a gate's record kept without its plain words, or a question kept before its raised line was read, would otherwise stay so. A pull request the desk never reads in full is rebuilt from main's own commits and marked "reconstructed" (AC2). The key of kinds stands after At work now and above Ahead, a build choice the owner may move (TIMELINE-BASIS.md:35 says the top; the owner's later words kept only the seven kinds, decisions/questions/P-005-design-round-2.md, answer 9). Known and recorded, with nothing false drawn: a decision card's notes file changed after it was added leaves its project at "Checking"; six or more records unreadable at once can hold others back until they recover; a rebase merge that names no number reads "not recorded" where pull requests are not read.
+licenses_next: the merge of item/P-005, whose card names this entry
+options_considered: a new plan for S-001 (its meaning for the core screens does not change); keeping the bodies whole (more kept than is drawn)
+decided_by: chief-of-staff (build choices under L-0070, reported to the owner on 22 December 2026 and on the merge card)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0126 — The 68 locked tests that may be red at M7, by name; any other red test blocks the merge
+date: 2026-12-22
+type: reading
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: L-0121 (1), the owner's ruling: a ledger entry lists by name every later-work test that may be red at M7, and any red test not on it blocks the merge. A name ending "…" is the start of exactly one test's name in the run tests/acceptance/S-025 makes (580 tests).
+decision: Four kinds. **M8's work, not built** (31: the actions that need M8's buttons, handovers waiting, the alert job, the device log, the core screens' one list): AC20: every core screen not yet replaced lists the same waiting steps,… · AC21: no action reaches the network or writes anywhere; each only… · AC22: begun actions move to Sent, then Kicked back after about 5… · AC24: a notice for a waiting step opens its sheet's address; once the… · AC25: with Time Sensitive allowed every notice is marked… · AC59: with no batch 1 session lines, no handover is on any list; with… · AC62: a fifth project added to the configuration: the next run sends… · AC62: the key's read path: each project is read with the job's own… · AC63: run on records holding every waiting kind and a project… · J4 S018-D3-J4-sd-handover-sample: The same records, with that… · J4: one entry of each of the nine kinds, each with its id form and… · J5/AC23/AC62: three steps in one project, three notices; the filter's… · J5/AC23: every line names its run; each notice line carries project,… · J5/AC23: the named paths: first run sends all (from_run null); an… · J5/AC24: a notice for one step opens that step's open_key · J5/AC50: the run's log in the clear and its sealed artifact hold no… · J5: every run follows the rule: the notified set from the latest… · J5: on the sealed record's lines, every run takes the notified set… · J6 S018-D3-J6-approve-past-30-days: Approve · J6 S018-D3-J6-approve: Approve · J6 S018-D3-J6-hold: Hold · J6 S018-D3-J6-merge: Merge · J6 S018-D3-J6-not-yet: Not yet · J6 S018-D3-J6-question-words-long: Send your words · J6 S018-D3-J6-question-words-short: Send your words · J6 S018-D3-J6-start-next-heading: Start the next session · J6 S018-D3-J6-start-next-whole: Start the next session · J9/AC26: `shown` is written the first time each (project, id,… · J9/AC26: `stopped` when the "Stopped since" banner (scope feed) or a… · J9/AC26: the log's lines are J9's form, and hold only visible,… · J9/AC26: the prefilled link commits the last complete week (Chicago…. **After graduation** (32: the wait count, the export, the operating notes and the weekly value; no milestone of the plan holds them yet, reviews/P-005/_reviewer-m7-red-checks.md): AC40 S018-D3-AC40-po-29nov-1dec: Personal-Org-Operating-Model, 29… · AC40 S018-D3-AC40-sd-16-18nov: The same records, the window ending 18… · AC40 S018-D3-AC40-sd-16-19nov: Service-Desk, 16-19 November 2026: the… · AC40 S018-D3-AC40-sd-17nov-late: The same records, the window… · AC40 S018-D3-AC40-sd-graduation: Service-Desk, 31 October - 1… · AC40 S018-D3-AC40B-ml-pr51-spells: Model-Lab pull request #51: opened… · AC40 S018-D3-AC40B-sd-16nov-3dec: Service-Desk, 16 November to 3… · AC40 S018-D3-AC40B-sd-cards-by-notes: Service-Desk, 12 November 2026… · AC40 S018-D3-AC40B-sd-deploy: Service-Desk's deploy run 37686411421… · AC40 S018-D3-AC40B-sd-gates: Service-Desk, 13 November 2026 (UTC):… · AC40 S018-D3-AC40B-sd-pr473-agent-merge: Pull request #473 altered to… · AC40 S018-D3-AC40B-sd-pr473-draft: Pull request #473 altered to go… · AC40 S018-D3-AC40B-sd-samples-uptake: Samples on real ids in a… · AC40 S018-D3-AC40B-sd-samples: Samples on real ids in a scratch… · AC40 with "Who decided" (b): when the records hold the recorded… · AC40: a commit time read in UTC (+00:00, a known offset) is timed and… · AC40: a hold card, a merge card and a card that went missing are each… · AC40: a second run of the same records and window at another clock… · AC40: each median is the median of that actor's timed waits; an… · AC40: no handover wait is timed or put in a median (batch 1's S3 and… · AC40: no wait of the three kinds is timed, so none is in a median… · AC40: run again on the same records and window at another clock time,… (two tests of this name) · AC40: the pull-request waits are exactly the spells the desk's own… · AC40: under "Who decided" (a), which holds today, every wait is the… · AC42: the export holds a sample of 20 events of the week (or all, if… · AC42: the export holds every step that waited on the owner that week,… · AC45: the notes say how to run the wait count and the export, how to… · AC45: the operating notes name every state, mark and word the desk… · J12/AC43 S018-D3-J12-null-figure: A line whose figure is null. · J12/AC43 S018-D3-J12-portfolio-main: The portfolio's main at 7ca0159:… · J12/AC43 S018-D3-J12-sample-record: AC43's test: a met entry for V7;…. **Partly M8's** (2; red for nothing of M7's: the first only for its two messages on a waiting handover, the second only for More's spend, ceiling and usage and home's handover mark): AC53: each thing that waits has one kind and one name, J4's own, on… · J17, AC55, AC52 (T12, T17, T18, T34, A1-A4, T2, S3): a project with…. **Expected** (3): the census, for records filed since it was written in forms it does not know, the forms being the next item after M7 by L-0121 (3): AC61 (S-020 item 2): the census script, run on the four copies,… · AC61: the census check, run as the spec writes it, prints its pass…; and the test that waits for experiment E3's result: item 1, waits for E3: the branches query's answers carry the…. Each is removed from this list by the work that turns it green.
+licenses_next: the merges of item/P-005 into main, while the run's red tests are all on this list
+options_considered: none; the owner ruled the form
+decided_by: chief-of-staff (carrying out L-0121 (1), decided by the owner)
+proposed_by: chief-of-staff
+reversibility: reversible

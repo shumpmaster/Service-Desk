@@ -1,0 +1,28 @@
+{
+ "case": "S018-D3-J6B-try-again",
+ "kind": "action-page",
+ "button": "Try again",
+ "project": "shumpmaster/Service-Desk",
+ "now": "2026-12-03T18:00:00Z",
+ "target": {
+  "project": "shumpmaster/Service-Desk"
+ },
+ "about": "Try again on Service-Desk's \"Can't read since\" block (AC16 line 159): it reads that project again now (AC21 line 185), opening no page.",
+ "spec": [
+  "AC21 line 185 (\"Try again reads that project again now\")",
+  "AC16 line 159",
+  "J6 line 423"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "record": "the connected project itself"
+  }
+ ],
+ "expect": {
+  "nothing": true,
+  "reads": [
+   "shumpmaster/Service-Desk"
+  ]
+ }
+}

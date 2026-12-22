@@ -10,6 +10,7 @@
 // on this device only, and only the board's own counts leave a marked card out.
 
 import { flaggedWait, waitKey } from './waiting.js';
+import { STEP_NAMES } from './tl-waiting.js';
 import { GATE_PHASE, GATE_WORDS } from './j11.js';
 import { ruleZero, prStep, judgeFiles, listAt, verdictPath, OWNER, STEP2_NOTE, WHY, ownerCheckAt } from './j22.js';
 import { durationText, hhmm, dayKey, dayDateTime } from './timefmt.js';
@@ -392,7 +393,8 @@ export function doneTime(ms, nowMs, tz) {
 }
 
 const t = (v) => (v == null ? null : typeof v === 'number' ? v : v instanceof Date ? v.getTime() : Date.parse(v));
-const KIND_WORDS = { pr: 'Pull request', question: 'Question', card: 'Decision', missing: 'Decision', gate: 'Gate', deploy: 'Deploy', hold: 'Hold', merge: 'Merge card' };
+// S-020 (AC53): a hold card, a merge card (by its step) and a card that went missing read J4's own names (STEP_NAMES).
+const KIND_WORDS = { pr: 'Pull request', question: 'Question', card: 'Decision', deploy: 'Deploy' };
 const cap = (s) => String(s).replace(/^./, (c) => c.toUpperCase());
 
 // ---------------------------------------------------------------------------
@@ -599,19 +601,19 @@ export function projectCards(input) {
     }
     if (f.kind === 'hold') {
       const step = { id: 'open', label: 'Open ↗', sheetLabel: 'Open on GitHub', href: holdLink(snap, f, input.parseRuns) };
-      cards.push({ ...base, kind: 'hold', kindWord: KIND_WORDS.hold, title: "The default branch's governance run is not green",
+      cards.push({ ...base, kind: 'hold', kindWord: STEP_NAMES.hold, title: "The default branch's governance run is not green",
         meta: [f.hold.path.replace(/^queue\//, '')], step, buttons: [step] });
       continue;
     }
     if (f.kind === 'merge') {
       const title = f.merge.step === 'conflict' ? `Merge ${f.merge.item}: a merge conflict` : `Merge ${f.merge.item} by hand`;
       const step = { id: 'open', label: 'Open ↗', sheetLabel: 'Open on GitHub', href: treeLink(project, tree, f.merge.path) || f.link };
-      cards.push({ ...base, kind: 'merge', kindWord: KIND_WORDS.merge, title, meta: [f.merge.item], step, buttons: [step] });
+      cards.push({ ...base, kind: 'merge', kindWord: STEP_NAMES[f.merge.step], title, meta: [f.merge.item], step, buttons: [step] });
       continue;
     }
     // A card that went missing (Terms): its status file on GitHub.
     const step = { id: 'open', label: 'Open ↗', sheetLabel: 'Open on GitHub', href: f.link };
-    cards.push({ ...base, kind: 'missing', kindWord: KIND_WORDS.missing, title: f.title, meta: [], step, buttons: [step] });
+    cards.push({ ...base, kind: 'missing', kindWord: STEP_NAMES['missing-card'], title: f.title, meta: [], step, buttons: [step] });
   }
   return { cards, agents, keep };
 }

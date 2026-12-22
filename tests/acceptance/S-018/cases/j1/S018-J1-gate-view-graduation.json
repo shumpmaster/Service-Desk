@@ -1,0 +1,422 @@
+{
+ "case": "S018-J1-gate-view-graduation",
+ "kind": "read",
+ "now": "2026-12-03T18:00:00Z",
+ "about": "The Critic's view of P-001's launch gate case beside the graduation ruling record whose `Case ruled on:` line names that case (no launch card on main).",
+ "spec": [
+  "J1 (vi), line 267"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "reviews/P-001/_launch-gate-1-critic.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/c7a422a28b76ae8abbc424309557a1ff7dc05e81",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "decisions/questions/P-001-graduation.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/5c77b8e5d9f8abc68309a1f6b7b22cf0b2905ac0",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "docs/gates/P-001/launch-gate-1-case.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/58c564e1a48962cb584ffa429daa52f6792b404f",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/8d2a28c1942fff9fb8b9baa5609b63b1816a6cea",
+   "read": "2026-12-03"
+  }
+ ],
+ "projects": [
+  {
+   "project": "shumpmaster/Service-Desk",
+   "main": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+   "files": {
+    "reviews/P-001/_launch-gate-1-critic.md": "## The Critic's independent view\nGoing live and graduating now is right. Both reviews passed with nothing blocking. Build's join-up review ran 1,558 of 1,558 tests and walked eight paths. The launch review found a record, or your ruling, for every monitoring part. Every step can be undone in minutes except regenerating the read token, and the notes say how to restore each step if the sitting stops. You have confirmed gate-first twice (launch-gate-2, launch-gate-3).\n\nThe case is thinner than its records, though. The reviews sent eleven non-blocking findings to the case as risks, and the case carries about three. You should also weigh these:\n- Your walk-through ticks are weak evidence: four steps were ticked in one line, and W4 was ticked for a line that could not have shown (Build N2, launch N2).\n- A notification tap after your Access session has ended was never tested. It could open no item at all (EXP-006:66-68).\n- The screen names were not re-checked, and there is no usage token, so GitHub's e-mails are your only Actions alert (service-desk.md:7-11).\n\n**The Critic's recommendation:** proceed. None of the missing material makes going live wrong, and the sitting has its checks (L7, L9b) and its restore steps.\n\n**Citation check:**\n- §1 line 7: the launch review ran at HEAD c6ddf82, not at the reviewed commit R. Its src equals R's, so this is close but loose.\n- §3 line 19: the triage gives a second root cause that the case leaves out: the Definer was briefed without the gate's rules.\n- §4: the form asks this section to cite the handover's \"Its own monitoring and feedback\" section and reviews/S-001/reviewer.md, and to describe the monitoring, feedback and review. It does none of these. The launch review's N3 also asks for push run 41218828445 to be cited.\n- §5 line 29: the cited ruling adds \"if it stops after L3, until the address is taken back\". That could be days, and the case omits it.\n- §5 line 32: it doesn't name the untested case 4 or what would happen (EXP-006:66-69).\n- §5 as a whole: Build N2, N4 and N5, and the launch review's N2, N3 and N5, are not carried. The form says an unfixed join-up difference is a risk here. Most risks also lack \"what we would do\" and \"where it stands\".\n- §6: it gives no usage so far and no \"not recorded\".\n- §8 line 49: P-001-graduated-changes.md doesn't say \"shows as Done\". specs/S-001.md:3806-3808 and desk-operations.md:408-410 do, and both say the desk still shows what waits on you, so \"leaves the desk\" is wrong. This section also omits tier T1, your approval of every production deploy, and the graduation record you commit at L10.\n- Form: the case has no visuals. The model asks for them only \"where they help\". I found no questions/P-001-launch-gate-1.md in the tree I read, though the spec (:3917-3920) has the ruling filed as that ask.\n\n**Milestones:**\n- The empty block is backed by specs/S-001.md:3944-3946. The reached dates match docs/PROJECT.md section 3, and every name reads as an achievement.\n- Overstated: M3C doesn't \"come with this ruling\". It is reached only when you accept it at L11, after L7 shows needs-you serving the desk.\n- Finding: Build-4 is taken on but not reached. EXP-006 is \"not judged\" (EXP-006-result.md:47-48), and the case never says why you are asked to proceed without it. EXP-006:70-71 asks the case to say so.\n- Launch-3 and Launch-4 are backed by their reviews. Two of Launch-4's parts count only by your waiver; the case says this in §5 but not in the appendix.\n- Launch-1 and Launch-5 come with the sitting. The lessons that Launch-5 says are recorded at handover appear nowhere in the handover package. The case's single §3 lesson is the only one.\n- Build-1 to Build-3 are skipped by your ruling (P-001-launch-standard-lines.md, A). That is not a finding.\n\nFiles I relied on: /home/user/Service-Desk/docs/gates/P-001/launch-gate-1-case.md, /home/user/Service-Desk/reviews/S-001/_reviewer-build.md, /home/user/Service-Desk/reviews/S-001/reviewer.md, /home/user/Service-Desk/docs/handover/experiments/EXP-006-result.md, /home/user/Service-Desk/docs/handover/desk-operations.md, /home/user/Service-Desk/docs/handover/service-desk.md, /home/user/Service-Desk/decisions/questions/P-001-graduated-changes.md, /home/user/Service-Desk/decisions/questions/P-001-m3c-tap-window.md, /home/user/Service-Desk/specs/S-001.md\n",
+    "decisions/questions/P-001-graduation.md": "Ruling: proceed — Service-Desk goes live at https://needs-you.pages.dev and graduates from the desk\n\nQuestion, as put: The Launch gate — go live on needs-you and graduate Service-Desk from the desk? (questions/P-001-launch-gate-1.md; put in the session as \"The Launch gate (from the case and the Critic's view you read): go live on needs-you and graduate Service-Desk now?\")\nOptions, as put: proceed · hold · recycle into <Phase> · kill\nCase ruled on: docs/gates/P-001/launch-gate-1-case.md (the Critic's view beside it)\nUser representative: not needed — the owner is the user (docs/PROJECT.md section 9)\nGo-live: desk-deploy run 41310651859, job production, commit 8806dbabafbae501aa3f0c45a9e704787b5f055f, approved by the owner on 2026-11-01, https://needs-you.pages.dev\nThe owner's words: \"Proceed (Recommended)\"\n",
+    "docs/gates/P-001/launch-gate-1-case.md": "# P-001 — the Launch gate\n\n## 1. The ask\n\nProceeding puts the desk live at needs-you and graduates Service-Desk in one act, as you chose [decisions/questions/P-001-m3c-launch-gate-2.md].\n\n**The proposer's recommendation:** proceed — both the join-up review and the launch review passed at the reviewed commit, nothing blocking [reviews/S-001/_reviewer-build.md] [reviews/S-001/reviewer.md]\n\n## 2. The vision\n\nProjects stop whenever they need your ruling [docs/PROJECT.md:60]; the old page showed that hourly, read-only [docs/PROJECT.md:61].\nThe desk puts what needs you, and the answer, on one phone screen, close to real time [docs/PROJECT.md:63].\n\n## 3. What this phase taught us\n\nThe desk's eight paths work together; 1,558 tests passed [reviews/S-001/_reviewer-build.md].\nEvery monitoring part has a record, or your ruling, in its before-launch form [reviews/S-001/reviewer.md].\nThree Build items were not met the model's way: no locked tests, frozen plan or hidden tests [decisions/questions/P-001-launch-standard-lines.md].\nLesson: the plan failed three reviews because its route reached you before it was sized [reviews/M3C/_triage-r3-critic-verbatim.md].\n\n## 4. The plan for the next phase\n\nYou and your Chief of Staff run the desk from the handover package and operating notes [docs/handover/service-desk.md].\nFour settings jobs stay running it; anything else is new work [decisions/questions/P-001-graduated-changes.md].\nThe targets are measured over the 14 days after launch [docs/PROJECT.md].\n\n## 5. The risks\n\nFor about 20 minutes of the sitting, taps open Home, not the card; you accepted this [decisions/questions/P-001-m3c-tap-window.md].\nThe production deploy is first exercised in the sitting; its check runs before archiving [docs/handover/desk-operations.md].\nThe weekly figures are first seen live from 2 November, accepted as met [decisions/questions/P-001-m3c-weekly-trial-waive.md].\nThe notifications experiment ran only in part [docs/handover/experiments/EXP-006-result.md].\nThe operating-model project has no notification sender [docs/handover/service-desk.md].\nRegenerating the read token can't be undone [docs/handover/desk-operations.md].\n\n## 6. Cost and limits\n\nHosting and API spend stay at $0 a month [docs/PROJECT.md].\nYour launch time is about 91 minutes, 32 in the sitting [specs/S-001.md].\n\n## 7. Kill criteria\n\nAfter launch, a V1 to V3 miss goes to an evidence review: continue, re-aim or stop [docs/PROJECT.md].\nIf the sitting's check of needs-you fails, the notes restore the old page [docs/handover/desk-operations.md].\n\n## 8. What the owner is agreeing to\n\nThe go-live: needs-you serves the desk and Operations-Hub is archived [docs/PROJECT.md].\nThe graduation: Service-Desk shows as Done and leaves the desk [decisions/questions/P-001-graduated-changes.md].\nTargets V1, V2, V3 and V5 over the 14 days after launch, at $0 spend [docs/PROJECT.md].\n\n## 9. Appendix: the phase record\n<details>\n<summary>The phase record</summary>\n\nThe milestones, from section 3 of the project document: M1, M2, M2B, MD1, MD2, MD3, M3A, M3B, M3D, M3E and M3G reached; M3C, the go-live, comes with this ruling [docs/PROJECT.md].\nBuild's standard lines: Build-1 to Build-3 skipped with their reasons, Build-4, Build-5 and Launch-1 to Launch-5 taken on [docs/PROJECT.md] [decisions/questions/P-001-launch-standard-lines-critic.md].\nThe launch plan: four plan reviews, the stop rule after round 3, then a focused review that passed [reviews/M3C/_plan-review-r4-focused-verbatim.md] [decisions/questions/P-001-m3c-plan-stop.md].\nThe operating notes: three review rounds, passed in the third [reviews/LA1/_review-r3-verbatim.md].\nThe tap address change: reviewed and passed, merged only in the sitting [reviews/LA2/_review-r1-verbatim.md] [reviews/LA2/_design-r1-verbatim.md].\nThe case's milestone block is empty because P-001 was built outside the pipeline and has no gate line [specs/S-001.md].\n\n```milestones\n```\n\n</details>\n"
+   },
+   "commits": [
+    {
+     "sha": "c7a422a28b76ae8abbc424309557a1ff7dc05e81",
+     "node_id": "C_kwDOU1zG7toAKGM3YTQyMmEyOGI3NmFlOGFiYmM0MjQzMDk1NTdhMWZmN2RjMDVlODE",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-10-31T17:12:14Z"
+      },
+      "committer": {
+       "name": "Claude",
+       "email": "noreply@anthropic.com",
+       "date": "2026-10-31T17:12:14Z"
+      },
+      "message": "Record the gate Critic's independent view of the Launch gate's case verbatim\n\nAgent-Session: session_017seyaGqUxAff6E8dKWHDCR",
+      "tree": {
+       "sha": "9d7f00e75424667432088c270e6a698ddc837bff",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/9d7f00e75424667432088c270e6a698ddc837bff"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/c7a422a28b76ae8abbc424309557a1ff7dc05e81",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQGo9DZwA\n+J5juKQhIm0YaS6gz/zHDv8s6IBwEO8WbbE53Nm8vTBtj5mC0jxwiZE0Q56dgttMYodiPB4qT0Im\nJAY=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 9d7f00e75424667432088c270e6a698ddc837bff\nparent 48dc47b3e89ac34c4b8cfd20ebeecf3469b5a860\nauthor orchestrator <orchestrator@agents.invalid> 1793466734 +0000\ncommitter Claude <noreply@anthropic.com> 1793466734 +0000\n\nRecord the gate Critic's independent view of the Launch gate's case verbatim\n\nAgent-Session: session_017seyaGqUxAff6E8dKWHDCR\n",
+       "verified_at": "2026-10-31T17:12:24Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/c7a422a28b76ae8abbc424309557a1ff7dc05e81",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/c7a422a28b76ae8abbc424309557a1ff7dc05e81",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/c7a422a28b76ae8abbc424309557a1ff7dc05e81/comments",
+     "author": null,
+     "committer": {
+      "login": "claude",
+      "id": 81847,
+      "node_id": "MDQ6VXNlcjgxODQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/claude",
+      "html_url": "https://github.com/claude",
+      "followers_url": "https://api.github.com/users/claude/followers",
+      "following_url": "https://api.github.com/users/claude/following{/other_user}",
+      "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+      "organizations_url": "https://api.github.com/users/claude/orgs",
+      "repos_url": "https://api.github.com/users/claude/repos",
+      "events_url": "https://api.github.com/users/claude/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/claude/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "48dc47b3e89ac34c4b8cfd20ebeecf3469b5a860",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/48dc47b3e89ac34c4b8cfd20ebeecf3469b5a860",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/48dc47b3e89ac34c4b8cfd20ebeecf3469b5a860"
+      }
+     ],
+     "files": [
+      {
+       "sha": "bb96e133888357c4178890f71e74db20f11a740e",
+       "filename": "reviews/P-001/_launch-gate-1-critic.md",
+       "status": "added",
+       "additions": 30,
+       "deletions": 0,
+       "changes": 30,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/c7a422a28b76ae8abbc424309557a1ff7dc05e81/reviews%2FP-001%2F_launch-gate-1-critic.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/c7a422a28b76ae8abbc424309557a1ff7dc05e81/reviews%2FP-001%2F_launch-gate-1-critic.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2FP-001%2F_launch-gate-1-critic.md?ref=c7a422a28b76ae8abbc424309557a1ff7dc05e81"
+      }
+     ]
+    },
+    {
+     "sha": "5c77b8e5d9f8abc68309a1f6b7b22cf0b2905ac0",
+     "node_id": "C_kwDOU1zG7toAKDVjNzdiOGU1ZDlmOGFiYzY4MzA5YTFmNmI3YjIyY2YwYjI5MDVhYzA",
+     "commit": {
+      "author": {
+       "name": "shumpmaster",
+       "email": "redacted@invalid",
+       "date": "2026-11-01T14:09:41Z"
+      },
+      "committer": {
+       "name": "GitHub",
+       "email": "noreply@github.com",
+       "date": "2026-11-01T14:09:41Z"
+      },
+      "message": "Create P-001-graduation.md",
+      "tree": {
+       "sha": "9f788004fc2de468067b9046a5f5d761e69fe0fd",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/9f788004fc2de468067b9046a5f5d761e69fe0fd"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/5c77b8e5d9f8abc68309a1f6b7b22cf0b2905ac0",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJq50glCRC1aQ7uu5UhlAAAroAQAFquXb1F98n6hFGjrxInl3Xg\ntgYakdHLvpAwHBmuorHgJgc2JMqvYOpdAmgqGYpiDVEmUBbxttz5HZQBI9pSWIfn\nlycSJ55sKoJlHuEPcGCAV8bQMeh9McsEuSyHrOsOEkiNvOzuzWYGcyswS84lHICk\npkkxBur+AbCCNzullA4OGABZyvHsqZiFQB7MbQB79/vn4395prpS4UtFZ1xVs01Y\n8nNCsK9QISTkK3eFX9Jj6plq1Hd+WkQDMV+z5bQmwPK+94WqoqECRCFJXMlAVqwo\nmXqa5/rWDT4r8r2YEWex9srAmchi+RI5krZOaqo4XiFcggk97Uap6lHqaW4bDvc/\nhOBd3gKWwNXr0ybi5ksZeUOgdtb4gOecP+NVjsl3G8ICoM7aKYZ0wx3pOS/aUXUl\n+YcfM4EYqBmsvnZlo+rDZL+XZzxo2Lor0pbbrHyEqpd5WJXnnVJzSeVHXqJmFhbl\n+NTDZv0QnBJ7j15S136GSfYJoKrMzStMeGXPWs59F9cVVCHdj/XljSyZrFj91yxf\nyw7m+6xIJZotgDDRZ3ZIE2Z6sK+TkdeiIav4r60ln3C3I6uT4JN3rgMkb9Ol8gNH\nN49U5oyMScVdjtD8Uhyc+ItxplUvc+fW9MBP6h6huxDocvkhyGO6K1FwOih/a8Px\nCoU71xUnDkGivj2+7Ixf\n=GbS8\n-----END PGP SIGNATURE-----\n",
+       "payload": "tree 9f788004fc2de468067b9046a5f5d761e69fe0fd\nparent 8806dbabafbae501aa3f0c45a9e704787b5f055f\nauthor shumpmaster <redacted@invalid> 1793542181 -0600\ncommitter GitHub <noreply@github.com> 1793542181 -0600\n\nCreate P-001-graduation.md",
+       "verified_at": "2026-11-01T14:09:41Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/5c77b8e5d9f8abc68309a1f6b7b22cf0b2905ac0",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/5c77b8e5d9f8abc68309a1f6b7b22cf0b2905ac0",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/5c77b8e5d9f8abc68309a1f6b7b22cf0b2905ac0/comments",
+     "author": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "committer": {
+      "login": "web-flow",
+      "id": 19864447,
+      "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/web-flow",
+      "html_url": "https://github.com/web-flow",
+      "followers_url": "https://api.github.com/users/web-flow/followers",
+      "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+      "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+      "organizations_url": "https://api.github.com/users/web-flow/orgs",
+      "repos_url": "https://api.github.com/users/web-flow/repos",
+      "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/web-flow/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "8806dbabafbae501aa3f0c45a9e704787b5f055f",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/8806dbabafbae501aa3f0c45a9e704787b5f055f",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/8806dbabafbae501aa3f0c45a9e704787b5f055f"
+      }
+     ],
+     "files": [
+      {
+       "sha": "61d51fe029bb9f32d7eda3e5e573e2d70c10840e",
+       "filename": "decisions/questions/P-001-graduation.md",
+       "status": "added",
+       "additions": 8,
+       "deletions": 0,
+       "changes": 8,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/5c77b8e5d9f8abc68309a1f6b7b22cf0b2905ac0/decisions%2Fquestions%2FP-001-graduation.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/5c77b8e5d9f8abc68309a1f6b7b22cf0b2905ac0/decisions%2Fquestions%2FP-001-graduation.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/decisions%2Fquestions%2FP-001-graduation.md?ref=5c77b8e5d9f8abc68309a1f6b7b22cf0b2905ac0"
+      }
+     ]
+    },
+    {
+     "sha": "58c564e1a48962cb584ffa429daa52f6792b404f",
+     "node_id": "C_kwDOU1zG7toAKDU4YzU2NGUxYTQ4OTYyY2I1ODRmZmE0MjlkYWE1MmY2NzkyYjQwNGY",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-10-31T16:26:03Z"
+      },
+      "committer": {
+       "name": "Claude",
+       "email": "noreply@anthropic.com",
+       "date": "2026-10-31T16:26:03Z"
+      },
+      "message": "Write the Launch gate's case for P-001 (S-001 CS41)\n\nAgent-Session: session_017seyaGqUxAff6E8dKWHDCR",
+      "tree": {
+       "sha": "f87fba2414db034f45e4e0ffa9872eb4b29818ea",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/f87fba2414db034f45e4e0ffa9872eb4b29818ea"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/58c564e1a48962cb584ffa429daa52f6792b404f",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQArliuFD\nYg8n82PLOMTswxCw5CdYqR7zdlOohvUwPiEeE+Oi3io52H2PqJLAmM4CdyegciPf4iHqJ/0VyIl+\njAg=\n-----END SSH SIGNATURE-----",
+       "payload": "tree f87fba2414db034f45e4e0ffa9872eb4b29818ea\nparent da4fab8d541946769240cee0a629fbc77e190b1e\nauthor chief-of-staff <chief-of-staff@agents.invalid> 1793463963 +0000\ncommitter Claude <noreply@anthropic.com> 1793463963 +0000\n\nWrite the Launch gate's case for P-001 (S-001 CS41)\n\nAgent-Session: session_017seyaGqUxAff6E8dKWHDCR\n",
+       "verified_at": "2026-10-31T16:26:36Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/58c564e1a48962cb584ffa429daa52f6792b404f",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/58c564e1a48962cb584ffa429daa52f6792b404f",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/58c564e1a48962cb584ffa429daa52f6792b404f/comments",
+     "author": null,
+     "committer": {
+      "login": "claude",
+      "id": 81847,
+      "node_id": "MDQ6VXNlcjgxODQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/claude",
+      "html_url": "https://github.com/claude",
+      "followers_url": "https://api.github.com/users/claude/followers",
+      "following_url": "https://api.github.com/users/claude/following{/other_user}",
+      "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+      "organizations_url": "https://api.github.com/users/claude/orgs",
+      "repos_url": "https://api.github.com/users/claude/repos",
+      "events_url": "https://api.github.com/users/claude/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/claude/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "da4fab8d541946769240cee0a629fbc77e190b1e",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/da4fab8d541946769240cee0a629fbc77e190b1e",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/da4fab8d541946769240cee0a629fbc77e190b1e"
+      }
+     ],
+     "files": [
+      {
+       "sha": "82beb019aa3dd60b2716672bcb884280b7659ef3",
+       "filename": "docs/gates/P-001/launch-gate-1-case.md",
+       "status": "added",
+       "additions": 69,
+       "deletions": 0,
+       "changes": 69,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/58c564e1a48962cb584ffa429daa52f6792b404f/docs%2Fgates%2FP-001%2Flaunch-gate-1-case.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/58c564e1a48962cb584ffa429daa52f6792b404f/docs%2Fgates%2FP-001%2Flaunch-gate-1-case.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/docs%2Fgates%2FP-001%2Flaunch-gate-1-case.md?ref=58c564e1a48962cb584ffa429daa52f6792b404f"
+      }
+     ]
+    },
+    {
+     "sha": "8d2a28c1942fff9fb8b9baa5609b63b1816a6cea",
+     "node_id": "C_kwDOU1zG7toAKDhkMmEyOGMxOTQyZmZmOWZiOGI5YmFhNTYwOWI2M2IxODE2YTZjZWE",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-10-31T16:26:55Z"
+      },
+      "committer": {
+       "name": "Claude",
+       "email": "noreply@anthropic.com",
+       "date": "2026-10-31T16:26:55Z"
+      },
+      "message": "Point the case's strategy citations at the right lines\n\nAgent-Session: session_017seyaGqUxAff6E8dKWHDCR",
+      "tree": {
+       "sha": "a26314aec12d6ffb3102496adf5be837260e078e",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/a26314aec12d6ffb3102496adf5be837260e078e"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/8d2a28c1942fff9fb8b9baa5609b63b1816a6cea",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQGvAv4SQ\nfWYLmFKGfWEjlZszYRwURky1712ZmWeoHaSwBCWriOdGx/Im/k2jDlUCk5CVqESQS/vKcDBx02p9\nNgI=\n-----END SSH SIGNATURE-----",
+       "payload": "tree a26314aec12d6ffb3102496adf5be837260e078e\nparent 5550aa14ce2d1364b55d177d2095c9c976ecbd8a\nauthor chief-of-staff <chief-of-staff@agents.invalid> 1793464015 +0000\ncommitter Claude <noreply@anthropic.com> 1793464015 +0000\n\nPoint the case's strategy citations at the right lines\n\nAgent-Session: session_017seyaGqUxAff6E8dKWHDCR\n",
+       "verified_at": "2026-10-31T16:27:07Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/8d2a28c1942fff9fb8b9baa5609b63b1816a6cea",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/8d2a28c1942fff9fb8b9baa5609b63b1816a6cea",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/8d2a28c1942fff9fb8b9baa5609b63b1816a6cea/comments",
+     "author": null,
+     "committer": {
+      "login": "claude",
+      "id": 81847,
+      "node_id": "MDQ6VXNlcjgxODQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/claude",
+      "html_url": "https://github.com/claude",
+      "followers_url": "https://api.github.com/users/claude/followers",
+      "following_url": "https://api.github.com/users/claude/following{/other_user}",
+      "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+      "organizations_url": "https://api.github.com/users/claude/orgs",
+      "repos_url": "https://api.github.com/users/claude/repos",
+      "events_url": "https://api.github.com/users/claude/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/claude/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "5550aa14ce2d1364b55d177d2095c9c976ecbd8a",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/5550aa14ce2d1364b55d177d2095c9c976ecbd8a",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/5550aa14ce2d1364b55d177d2095c9c976ecbd8a"
+      }
+     ],
+     "files": [
+      {
+       "sha": "2d4415997a248c13832068fafc0e0b2ea51d8b13",
+       "filename": "docs/gates/P-001/launch-gate-1-case.md",
+       "status": "modified",
+       "additions": 2,
+       "deletions": 2,
+       "changes": 4,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/8d2a28c1942fff9fb8b9baa5609b63b1816a6cea/docs%2Fgates%2FP-001%2Flaunch-gate-1-case.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/8d2a28c1942fff9fb8b9baa5609b63b1816a6cea/docs%2Fgates%2FP-001%2Flaunch-gate-1-case.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/docs%2Fgates%2FP-001%2Flaunch-gate-1-case.md?ref=8d2a28c1942fff9fb8b9baa5609b63b1816a6cea"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "expect": [
+  {
+   "match": {
+    "source_path": "decisions/questions/P-001-graduation.md"
+   },
+   "count": 1,
+   "why": "the graduation ruling record",
+   "fields": {
+    "kind": "decision"
+   }
+  },
+  {
+   "match": {
+    "source_path": "reviews/P-001/_launch-gate-1-critic.md"
+   },
+   "count": 1,
+   "why": "J1 (vi): with no gate card, the view rolls into the graduation ruling record whose `Case ruled on:` line (:5) names docs/gates/P-001/launch-gate-1-case.md",
+   "fields": {
+    "kind": "review",
+    "state": "unknown",
+    "who": {
+     "role": "critic"
+    },
+    "piece": "P-001",
+    "rolls_into": {
+     "has_event": {
+      "source_path": "decisions/questions/P-001-graduation.md"
+     }
+    }
+   }
+  }
+ ]
+}

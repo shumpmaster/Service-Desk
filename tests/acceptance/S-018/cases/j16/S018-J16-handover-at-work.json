@@ -1,0 +1,310 @@
+{
+ "case": "S018-J16-handover-at-work",
+ "kind": "read",
+ "now": "2026-12-03T18:00:00Z",
+ "about": "A session that wrote a handover and carried on: session_01QBwHGLTq16QWmY6X4bJYoG's lines hold a start line (2 November 2026, 12:13) and five helper lines, the last ended at 2026-11-02T12:31:07Z, and no end line; docs/handoff/2026-11-02-chief-of-staff-p002-2.md names it as its writer on its line 3 (\"Written by the Chief of Staff (session_01QBwHGLTq16QWmY6X4bJYoG) at a natural stopping point\").",
+ "spec": [
+  "J16 (line 433): \"a session that handed on part of its work and carried on → its handover and its at-work row both shown\"",
+  "J1 awkward case, line 417",
+  "AC49",
+  "AC51"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "sessions/chief-of-staff/session_01QBwHGLTq16QWmY6X4bJYoG.jsonl",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/9756b412bc61e7280b27963b13beff37401ecd60",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/e38dc3f39d04f17c85c7e8437d7f16aba4dd8038",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "docs/handoff/2026-11-02-chief-of-staff-p002-2.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/75ebbc3fa1f23abe3ea12c98c938ce051132a453",
+   "read": "2026-12-03"
+  }
+ ],
+ "projects": [
+  {
+   "project": "shumpmaster/Service-Desk",
+   "main": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+   "files": {
+    "sessions/chief-of-staff/session_01QBwHGLTq16QWmY6X4bJYoG.jsonl": "{\"event\": \"start\", \"session\": \"session_01QBwHGLTq16QWmY6X4bJYoG\", \"time\": \"2026-11-02T12:13:00Z\", \"doing\": \"Continuing the desk's new Discovery: filing the research list from the groundwork map and the owner's answers, each checked by the Critic before dispatch\"}\n{\"event\": \"helper\", \"session\": \"session_01QBwHGLTq16QWmY6X4bJYoG\", \"role\": \"critic\", \"started\": \"2026-11-02T12:18:30Z\", \"ended\": \"2026-11-02T12:19:34Z\", \"reported\": {\"tokens\": 41248, \"tool_uses\": 15, \"duration_ms\": 63708}}\n{\"event\": \"helper\", \"session\": \"session_01QBwHGLTq16QWmY6X4bJYoG\", \"role\": \"critic\", \"started\": \"2026-11-02T12:18:30Z\", \"ended\": \"2026-11-02T12:19:51Z\", \"reported\": {\"tokens\": 47612, \"tool_uses\": 16, \"duration_ms\": 80813}}\n{\"event\": \"helper\", \"session\": \"session_01QBwHGLTq16QWmY6X4bJYoG\", \"role\": \"critic\", \"started\": \"2026-11-02T12:27:00Z\", \"ended\": \"2026-11-02T12:27:44Z\", \"reported\": {\"tokens\": 8795, \"tool_uses\": 2, \"duration_ms\": 43651}}\n{\"event\": \"helper\", \"session\": \"session_01QBwHGLTq16QWmY6X4bJYoG\", \"role\": \"critic\", \"started\": \"2026-11-02T12:27:00Z\", \"ended\": \"2026-11-02T12:27:45Z\", \"reported\": {\"tokens\": 10817, \"tool_uses\": 8, \"duration_ms\": 44172}}\n{\"event\": \"helper\", \"session\": \"session_01QBwHGLTq16QWmY6X4bJYoG\", \"role\": \"critic\", \"started\": \"2026-11-02T12:31:00Z\", \"ended\": \"2026-11-02T12:31:07Z\", \"reported\": {\"tokens\": 2214, \"tool_uses\": 1, \"duration_ms\": 6320}}\n",
+    "docs/handoff/2026-11-02-chief-of-staff-p002-2.md": "# Handoff — the desk's new Discovery (the pull-request briefing work), 2 November 2026, second part\n\n*Written by the Chief of Staff (session_01QBwHGLTq16QWmY6X4bJYoG) at a natural stopping point. It follows docs/handoff/2026-11-02-chief-of-staff-p002.md.*\n\n## Done in this session\n- **Step 1** of the earlier handoff was already done: the owner's shortlist answers merged in PR #266.\n- **Step 2, the research list.** Five research requests filed, each checked by the Critic for gaps and neutral wording before any Researcher saw it, every round recorded verbatim (reviews/Q-017/ to reviews/Q-021/):\n  - Q-017 (Discovery-5): how accurate and complete Service-Desk's pull-request descriptions are against the changes; a fixed sample of 20 plus the open ones. Service-Desk only: Personal-Org-Operating-Model and the portfolio are private, and the Researcher has no shell.\n  - Q-018 (Discovery-5): changes of each kind per day and week in each repository the desk reads; metadata only for Model-Lab and the portfolio; counts the Researcher cannot make go to a role with a shell.\n  - Q-019 (Discovery-5): what the desk shows and reads for pull requests and other changes, and which records tie a pull request to its milestone, sprint, spec or plan.\n  - Q-020 (Discovery-4): outside evidence on keeping one decision-maker informed about many changes.\n  - Q-021 (Discovery-5): errors in machine-written summaries, how they are caught, and how readers rely on them. Split from Q-020 on the Critic's advice.\n  - The map's item on GitHub's built-in options was not filed (answers 5 and 8 settle what it served).\n- Model-Lab PR #30: the briefing session's lessons entry, filed as LL-36, lands as **LL-42**, since main already held a different LL-36 and the open Design-gate PR #29 holds LL-38 to LL-41 (its LL-39 asked for this renumbering). The earlier handoff's \"LL-36\" for the push rule means LL-42.\n\n## Open on GitHub\n- Service-Desk PR #267 (the research list). On merge, the desk's pipeline dispatches each question to a Researcher and then the Source checker on its own. It keeps the Critic-checked research/Q-0nn.md, since it writes that file only when it does not exist (governance/checks/orchestrator.py, header). **Do not dispatch Researchers from a session as well**: Q-016 ran twice that way.\n- Model-Lab PR #30 (LL-42). If PR #29 merges first, the two log endings need putting side by side again.\n\n## Next, in order\n1. After #267 merges, watch the pipeline's research runs; read each memo and source check as they land.\n2. **Step 3: the question of where the plan lives**, filed first and Critic-checked before it is put to the owner; it also brings options for Model-Lab's LL-16. Found so far, not yet checked against the definition of ready or the desk's page:\n   - The model already supports later work on a graduated product in the same repository: a project request without `enters` starts at stage 2, the Critic's brief check (governance/checks/orchestrator.py, the request branch near \"later work\"); the timeline lists it as \"Later work 1: P-002 into Discovery\" (v3_checks.py, `timeline`); its milestones go in the same docs/PROJECT.md section 3 with ` · for: P-002` (template-v3/docs/PROJECT.md section 3; v3_checks.py warns when later work has none).\n   - Unknown: whether sections 1, 4, 5 and 6 (scope, owners, limits, value) can carry a second item's lines beside the desk's frozen plan, what the definition-of-ready check and the desk's project page do with them, and whether the brief check reads the whole document as P-002's brief.\n   - Options to weigh: the same document as later work; a new repository; a model change for several project documents (LL-16); the portfolio.\n3. Then the brief, as in the earlier handoff's step 4.\n\n## Working rules carried forward\n- As in the earlier handoff, plus: run the PR-body check locally before opening a pull request (`governance_checks.py pr-body --event <file>` with a JSON event holding the body); the \"What this means for you\" paragraph must be 15 to 150 words.\n- Critic returns that write \"Verdict\" in bold or mid-line go in `_critic-r<n>-verbatim.md` files, with a plain `critic.md` naming them, or the review lint fails.\n- When main moves under an unpushed branch, rebase before checking: the sessions check compares against main.\n- Run the governance checks on a merge of the branch into main, as CI does, to read a real result; on the branch alone `record_checks merges` fails falsely on orchestrator record commits.\n\n## Token checkpoint\nThe Critic used about 111,000 tokens in this session (sessions/chief-of-staff/session_01QBwHGLTq16QWmY6X4bJYoG.jsonl). The session's own status, read at 12:30 UTC, showed about 195,000 of 1,000,000 context tokens in use and an estimated cost of about $4.45 (as Model-Lab LL-37 allows). The plan's remaining allowance cannot be read.\n"
+   },
+   "commits": [
+    {
+     "sha": "9756b412bc61e7280b27963b13beff37401ecd60",
+     "node_id": "C_kwDOU1zG7toAKDk3NTZiNDEyYmM2MWU3MjgwYjI3OTYzYjEzYmVmZjM3NDAxZWNkNjA",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-02T12:21:58Z"
+      },
+      "committer": {
+       "name": "Claude",
+       "email": "noreply@anthropic.com",
+       "date": "2026-11-02T12:27:50Z"
+      },
+      "message": "Session lines: start of the research-list session\n\nAgent-Session: session_01QBwHGLTq16QWmY6X4bJYoG",
+      "tree": {
+       "sha": "1e1081c92821c5489770b3e6d4e245e4241361af",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/1e1081c92821c5489770b3e6d4e245e4241361af"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/9756b412bc61e7280b27963b13beff37401ecd60",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQAk1oXwC\nBVomntK4EmYsCerqnzh5k2GuRHbx+achTGhT/KL/rPzraZ0S/28tLZ1m3LgvXT2ObdA/mXZEZAem\nWAA=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 1e1081c92821c5489770b3e6d4e245e4241361af\nparent 059cb9c8ac5ee337ca601d9d08a450b58ddabf39\nauthor chief-of-staff <chief-of-staff@agents.invalid> 1793622118 +0000\ncommitter Claude <noreply@anthropic.com> 1793622470 +0000\n\nSession lines: start of the research-list session\n\nAgent-Session: session_01QBwHGLTq16QWmY6X4bJYoG\n",
+       "verified_at": "2026-11-02T12:28:24Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/9756b412bc61e7280b27963b13beff37401ecd60",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/9756b412bc61e7280b27963b13beff37401ecd60",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/9756b412bc61e7280b27963b13beff37401ecd60/comments",
+     "author": null,
+     "committer": {
+      "login": "claude",
+      "id": 81847,
+      "node_id": "MDQ6VXNlcjgxODQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/claude",
+      "html_url": "https://github.com/claude",
+      "followers_url": "https://api.github.com/users/claude/followers",
+      "following_url": "https://api.github.com/users/claude/following{/other_user}",
+      "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+      "organizations_url": "https://api.github.com/users/claude/orgs",
+      "repos_url": "https://api.github.com/users/claude/repos",
+      "events_url": "https://api.github.com/users/claude/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/claude/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "059cb9c8ac5ee337ca601d9d08a450b58ddabf39",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/059cb9c8ac5ee337ca601d9d08a450b58ddabf39",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/059cb9c8ac5ee337ca601d9d08a450b58ddabf39"
+      }
+     ],
+     "files": [
+      {
+       "sha": "d2c59b4ed048bb755af21be4f21e4a9cb5fd5887",
+       "filename": "sessions/chief-of-staff/session_01QBwHGLTq16QWmY6X4bJYoG.jsonl",
+       "status": "added",
+       "additions": 1,
+       "deletions": 0,
+       "changes": 1,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/9756b412bc61e7280b27963b13beff37401ecd60/sessions%2Fchief-of-staff%2Fsession_01QBwHGLTq16QWmY6X4bJYoG.jsonl",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/9756b412bc61e7280b27963b13beff37401ecd60/sessions%2Fchief-of-staff%2Fsession_01QBwHGLTq16QWmY6X4bJYoG.jsonl",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/sessions%2Fchief-of-staff%2Fsession_01QBwHGLTq16QWmY6X4bJYoG.jsonl?ref=9756b412bc61e7280b27963b13beff37401ecd60"
+      }
+     ]
+    },
+    {
+     "sha": "e38dc3f39d04f17c85c7e8437d7f16aba4dd8038",
+     "node_id": "C_kwDOU1zG7toAKGUzOGRjM2YzOWQwNGYxN2M4NWM3ZTg0MzdkN2YxNmFiYTRkZDgwMzg",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-02T12:27:15Z"
+      },
+      "committer": {
+       "name": "Claude",
+       "email": "noreply@anthropic.com",
+       "date": "2026-11-02T12:27:50Z"
+      },
+      "message": "Session lines: the Critic's later rounds on the research list (resumed helpers: increase only)\n\nAgent-Session: session_01QBwHGLTq16QWmY6X4bJYoG",
+      "tree": {
+       "sha": "7dff203555a598cce07a3bc0ad7c8a6d80c6f78a",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/7dff203555a598cce07a3bc0ad7c8a6d80c6f78a"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/e38dc3f39d04f17c85c7e8437d7f16aba4dd8038",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQEiKZQ7a\nvxgkPYlvcBDdhfHmBlGBdknJoEE/+REG75FaYn3OjqFr06lRteWROpQB7R5sKhSwvxnAja8/ryiC\nHQc=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 7dff203555a598cce07a3bc0ad7c8a6d80c6f78a\nparent a4e2c86a2da0671894c913d10d1f44d30ad061c7\nauthor chief-of-staff <chief-of-staff@agents.invalid> 1793622435 +0000\ncommitter Claude <noreply@anthropic.com> 1793622470 +0000\n\nSession lines: the Critic's later rounds on the research list (resumed helpers: increase only)\n\nAgent-Session: session_01QBwHGLTq16QWmY6X4bJYoG\n",
+       "verified_at": "2026-11-02T12:28:24Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/e38dc3f39d04f17c85c7e8437d7f16aba4dd8038",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/e38dc3f39d04f17c85c7e8437d7f16aba4dd8038",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/e38dc3f39d04f17c85c7e8437d7f16aba4dd8038/comments",
+     "author": null,
+     "committer": {
+      "login": "claude",
+      "id": 81847,
+      "node_id": "MDQ6VXNlcjgxODQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/claude",
+      "html_url": "https://github.com/claude",
+      "followers_url": "https://api.github.com/users/claude/followers",
+      "following_url": "https://api.github.com/users/claude/following{/other_user}",
+      "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+      "organizations_url": "https://api.github.com/users/claude/orgs",
+      "repos_url": "https://api.github.com/users/claude/repos",
+      "events_url": "https://api.github.com/users/claude/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/claude/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "a4e2c86a2da0671894c913d10d1f44d30ad061c7",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/a4e2c86a2da0671894c913d10d1f44d30ad061c7",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/a4e2c86a2da0671894c913d10d1f44d30ad061c7"
+      }
+     ],
+     "files": [
+      {
+       "sha": "87469820c346233d98487ad554b6fbc024ed059a",
+       "filename": "sessions/chief-of-staff/session_01QBwHGLTq16QWmY6X4bJYoG.jsonl",
+       "status": "modified",
+       "additions": 3,
+       "deletions": 0,
+       "changes": 3,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/e38dc3f39d04f17c85c7e8437d7f16aba4dd8038/sessions%2Fchief-of-staff%2Fsession_01QBwHGLTq16QWmY6X4bJYoG.jsonl",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/e38dc3f39d04f17c85c7e8437d7f16aba4dd8038/sessions%2Fchief-of-staff%2Fsession_01QBwHGLTq16QWmY6X4bJYoG.jsonl",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/sessions%2Fchief-of-staff%2Fsession_01QBwHGLTq16QWmY6X4bJYoG.jsonl?ref=e38dc3f39d04f17c85c7e8437d7f16aba4dd8038"
+      }
+     ]
+    },
+    {
+     "sha": "75ebbc3fa1f23abe3ea12c98c938ce051132a453",
+     "node_id": "C_kwDOU1zG7toAKDc1ZWJiYzNmYTFmMjNhYmUzZWExMmM5OGM5MzhjZTA1MTEzMmE0NTM",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-11-02T12:30:29Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-11-02T12:30:29Z"
+      },
+      "message": "Handoff after the research list, with what was found so far on where the plan lives\n\nAgent-Session: session_01QBwHGLTq16QWmY6X4bJYoG",
+      "tree": {
+       "sha": "3565037e5be2449b2a9e7e3b058b65521d9515f9",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/3565037e5be2449b2a9e7e3b058b65521d9515f9"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/75ebbc3fa1f23abe3ea12c98c938ce051132a453",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQBYwv+l/\npVpQZWKXC5FT/cNCSYRzEpSX2TUQ1+d3OQ+u3L0lBHwpaJt9JruaITeYIRscw40FABIHTRkY0Wp4\nSAY=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 3565037e5be2449b2a9e7e3b058b65521d9515f9\nparent 8140a702f25d2e39278d0463637ba2047384436f\nauthor orchestrator <orchestrator@agents.invalid> 1793622629 +0000\ncommitter orchestrator <orchestrator@agents.invalid> 1793622629 +0000\n\nHandoff after the research list, with what was found so far on where the plan lives\n\nAgent-Session: session_01QBwHGLTq16QWmY6X4bJYoG\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/75ebbc3fa1f23abe3ea12c98c938ce051132a453",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/75ebbc3fa1f23abe3ea12c98c938ce051132a453",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/75ebbc3fa1f23abe3ea12c98c938ce051132a453/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "8140a702f25d2e39278d0463637ba2047384436f",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/8140a702f25d2e39278d0463637ba2047384436f",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/8140a702f25d2e39278d0463637ba2047384436f"
+      }
+     ],
+     "files": [
+      {
+       "sha": "72d5f45e1cc10354d15455cd22062a99e6f6fcb2",
+       "filename": "docs/handoff/2026-11-02-chief-of-staff-p002-2.md",
+       "status": "added",
+       "additions": 35,
+       "deletions": 0,
+       "changes": 35,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/75ebbc3fa1f23abe3ea12c98c938ce051132a453/docs%2Fhandoff%2F2026-11-02-chief-of-staff-p002-2.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/75ebbc3fa1f23abe3ea12c98c938ce051132a453/docs%2Fhandoff%2F2026-11-02-chief-of-staff-p002-2.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/docs%2Fhandoff%2F2026-11-02-chief-of-staff-p002-2.md?ref=75ebbc3fa1f23abe3ea12c98c938ce051132a453"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "expect": [
+  {
+   "match": {
+    "kind": "handover",
+    "source_path": "docs/handoff/2026-11-02-chief-of-staff-p002-2.md"
+   },
+   "count": 1,
+   "why": "J16: the session handed on part of its work: its handover is shown (one handover event, from the file that names the session as its writer), though the session has no end line (round 2's finding C1-M)"
+  },
+  {
+   "match": {
+    "kind": "session start"
+   },
+   "count": 1,
+   "why": "J1: its start line is one session start; the session is at work (AC49)"
+  }
+ ],
+ "expect_sessions": [
+  {
+   "match": {
+    "session": "session_01QBwHGLTq16QWmY6X4bJYoG"
+   },
+   "why": "S-018 J16 (line 433)",
+   "fields": {
+    "started_at": {
+     "instant": "2026-11-02T12:13:00Z"
+    },
+    "ended_at": null,
+    "handover": "docs/handoff/2026-11-02-chief-of-staff-p002-2.md",
+    "helpers": {
+     "length": 5,
+     "roles": [
+      "critic",
+      "critic",
+      "critic",
+      "critic",
+      "critic"
+     ]
+    }
+   },
+   "note": "J16 awkward case: a session that handed on part of its work and carried on: `ended_at` null (no end line: at work, AC49) and `handover` its handover's path, both at once (round 2's finding C1-M). The handover is joined to the session by the session id the handover names as its writer (line 3), the only record that joins them today (README open point 14)."
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "case": "S018-D3-J12-portfolio-main",
+ "kind": "value-targets",
+ "now": "2026-12-03T18:00:00Z",
+ "projects": [
+  {
+   "project": "shumpmaster/portfolio",
+   "main": "7ca0159ca3a2e7520e2f93973696bba9eb204e54",
+   "files": {},
+   "commits": [],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "about": "The portfolio's main at 7ca0159: no value/ folder, so no weekly value record.",
+ "spec": [
+  "J12 line 429 (\"no file ... -> not yet measured\")",
+  "AC43 line 260"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/portfolio",
+   "path": "(no value/ on main)",
+   "commit": "7ca0159ca3a2e7520e2f93973696bba9eb204e54"
+  }
+ ],
+ "expect_targets": {
+  "V7": {
+   "state": "not yet measured",
+   "figure": null
+  },
+  "V8": {
+   "state": "not yet measured",
+   "figure": null
+  },
+  "V9": {
+   "state": "not yet measured",
+   "figure": null
+  }
+ }
+}

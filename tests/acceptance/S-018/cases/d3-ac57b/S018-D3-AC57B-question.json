@@ -1,0 +1,48 @@
+{
+ "case": "S018-D3-AC57B-question",
+ "kind": "decoded-card",
+ "records_from": "S018-D3-J4-sd-2026-11-17",
+ "overlay": {
+  "questions/P-005-s012-pr-return.md": "# Ruling needed: whether a pull request that goes back to draft and returns is one wait or two\n\nMilestone: M6, M7, M8\n\n## In plain words\n- The idea: The desk shows what waits on the owner and for how long.\n- Established: The wait count times each pull request from ready to merged.\n- Left open: Whether a pull request back at draft starts a new wait.\n- Next: The Definer writes the chosen rule into the spec, either way.\n- Heading: A wait count the owner can trust, in milestone M8.\n- Outlook: On plan, Late\n\nWHY: The third plan review found that the missed-alert count can credit an alert or a showing from a pull request's first spell of waiting to a later spell, because both carry the same name on the waiting list (finding 2). That could make a late alert look on time and hide a miss from your V8 target. Whether the second spell is a new wait, with its own due time and its own 5 minutes, or the same wait carrying on, decides both your V7 wait times and which alerts count for V8. Nothing in the plan or your earlier answers says which.\nOPTIONS:\n  A. Count each spell as its own wait (A) — Brings: a notice in one spell never counts for the next. Asks of you: nothing new. Costs: none.\n  B. Count one wait from first ready to merge (B) — Brings: a simpler count. Asks of you: accepting that time in draft counts as waiting. Costs: none.\nRECOMMENDATION: A. It matches the spec's rule that a step the alert route saw leave and come back is sent again, and it closes the review's finding without a special case. Sure: high. Would change it: a pull request that goes back to draft only to be closed.\nRISK CLASS: R0 (specs/**, experiments/**)   REVERSIBILITY: reversible (computed from R0)   BLAST RADIUS: the spec's AC40, AC41 and their tests; E1's pull-request row, which has not run\nDEFAULT: A   TIMEOUT: none — put to the owner in session; it waits until answered\n\n## Context\n- The third plan review of S-012, finding 2: \"A pull request id (`pr:<number>`) is reused if the pull request goes back to draft and returns to ready … A line from an earlier wait could then make a later wait look shown or sent in time\", and its open question \"Is a pull request that returns to ready one wait or two?\" (source: reviews/S-012/plan.md on item/P-005)\n- Triage: \"Should a pull request that returns to ready count as one wait or two? This is an owner or Chief of Staff ruling and affects both AC40 and AC41\" (source: triage/P-005.md on item/P-005, section 6)\n- AC23 and J5 send a step again when a run saw it gone and a later run finds it back (source: specs/S-012.md on item/P-005, AC23 and J5)\n- The waiting list's id for a pull request is `pr:<number>` (source: specs/S-009.md:154)\n"
+ },
+ "open": {
+  "id": "question:P-005-s012-pr-return"
+ },
+ "about": "The question P-005-s012-pr-return with the batch 1 block and option parts.",
+ "sample": "A SAMPLE on a real card (round 1's C3-G, AC57's second half): no real card carries the batch 1 block yet; the record below is the real file with the block and option parts added in the form OPERATING_MODEL.md:73 and template-v3/questions/_TEMPLATE.md fix (Personal-Org-Operating-Model main); the words are this case's own. d3-README.md, \"Samples\".",
+ "spec": [
+  "AC57 line 191 (\"then with them and checks each part's value\")",
+  "AC55 line 174"
+ ],
+ "sources": [
+  {
+   "record": "questions/P-005-s012-pr-return.md at 02e5c964, with the sample block and option parts"
+  }
+ ],
+ "expect": {
+  "idea": "The desk shows what waits on the owner and for how long.",
+  "established": "The wait count times each pull request from ready to merged.",
+  "not_yet": "Whether a pull request back at draft starts a new wait.",
+  "next": "The Definer writes the chosen rule into the spec, either way.",
+  "heading": "A wait count the owner can trust, in milestone M8.",
+  "outlook": "On plan",
+  "marks": [
+   "Late"
+  ],
+  "sure": "high",
+  "would_change": "a pull request that goes back to draft only to be closed.",
+  "choices": {
+   "A": {
+    "brings": "a notice in one spell never counts for the next.",
+    "asks": "nothing new.",
+    "cant_be_undone": false
+   },
+   "B": {
+    "brings": "a simpler count.",
+    "asks": "accepting that time in draft counts as waiting.",
+    "cant_be_undone": false
+   }
+  },
+  "recommended": "A"
+ }
+}

@@ -1,0 +1,176 @@
+{
+ "case": "S018-J1-ruling-no-card",
+ "kind": "read",
+ "now": "2026-12-03T18:00:00Z",
+ "about": "decisions/P-005/stop-7.md, a ruling with no card in queue/.",
+ "spec": [
+  "J1 (xvi), line 274"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "decisions/P-005/stop-7.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/06fbdec8bbecdc3d8dbb7d48a84ed4a4956b94d6",
+   "read": "2026-12-03"
+  }
+ ],
+ "projects": [
+  {
+   "project": "shumpmaster/Service-Desk",
+   "main": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+   "files": {
+    "decisions/P-005/stop-7.md": "Decision: criteria-wrong\nProxy: done at the owner's request (the owner answered in the session by the question tool, verbatim: \"criteria-wrong (Recommended)\"; the answer is the owner's own, and this line marks only that the Chief of Staff recorded it)\n\nAsked in session session_01QBwHGJvY3jjF34gjdSig72 on 2026-11-30, once the card's notes (decisions/P-005/stop-7-notes.md) and Triage's return (triage/P-005-S-015-round3.md) were filed in #486, together with the proxy question (questions/P-005-s015-proxy-shown.md), answered in the same prompt \"Yours (Recommended)\". Recorded once #486 put the notes on main (merged before the owner's next message in this session).\n\n## The owner's rulings the new spec takes (all readable by the Definer, L-0055)\n- Everything stop-6.md lists, and every decisions/questions/P-005-*.md since.\n- How a decision carrying the shared proxy tag is shown: decisions/questions/P-005-s015-proxy-shown.md.\n\n## What the new spec should fix (triage/P-005-S-015-round3.md; reviews/S-015/_plan-review-round3.md on item/P-005)\n- B1: J1's who-acted rule and AC3's meaning note follow the proxy ruling; no gate is ever drawn By proxy; no fallback names an agent as the one who decided.\n- AC40, J1 and experiments/P-005-E1.md line 28 read \"proxy\" by one rule, the same ruling (N7; Triage part 4).\n- N1 to N6 and N8 to N10 as round 3 states them, and join-up row 5 without \"batch 1 in force\".\n"
+   },
+   "commits": [
+    {
+     "sha": "06fbdec8bbecdc3d8dbb7d48a84ed4a4956b94d6",
+     "node_id": "C_kwDOU1zG7toAKDA2ZmJkZWM4YmJlY2RjM2Q4ZGJiN2Q0OGE4NGVkNGE0OTU2Yjk0ZDY",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-30T20:10:36Z"
+      },
+      "committer": {
+       "name": "Claude",
+       "email": "noreply@anthropic.com",
+       "date": "2026-11-30T20:10:36Z"
+      },
+      "message": "P-005: the owner's three answers word for word: stop card 7 (criteria-wrong), the proxy question (Yours), E2's result scope (ledger entry); their question files deleted\n\nAgent-Session: session_01QBwHGJvY3jjF34gjdSig72",
+      "tree": {
+       "sha": "4474dc4f95af12f1c6e58f944d302d1bff05b701",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/4474dc4f95af12f1c6e58f944d302d1bff05b701"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/06fbdec8bbecdc3d8dbb7d48a84ed4a4956b94d6",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQIyQrI2R\nwd8ekkIYCDSbplg00tTUveDHn1auSTW1t7cxbReSJ6PVfGvaTdAindQ61XifLn+GrkTlvDfTZHft\nkgw=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 4474dc4f95af12f1c6e58f944d302d1bff05b701\nparent dc366907015aa26df67b8d8407351122d33aae5f\nauthor chief-of-staff <chief-of-staff@agents.invalid> 1796069436 +0000\ncommitter Claude <noreply@anthropic.com> 1796069436 +0000\n\nP-005: the owner's three answers word for word: stop card 7 (criteria-wrong), the proxy question (Yours), E2's result scope (ledger entry); their question files deleted\n\nAgent-Session: session_01QBwHGJvY3jjF34gjdSig72\n",
+       "verified_at": "2026-11-30T20:11:15Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/06fbdec8bbecdc3d8dbb7d48a84ed4a4956b94d6",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/06fbdec8bbecdc3d8dbb7d48a84ed4a4956b94d6",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/06fbdec8bbecdc3d8dbb7d48a84ed4a4956b94d6/comments",
+     "author": null,
+     "committer": {
+      "login": "claude",
+      "id": 81847,
+      "node_id": "MDQ6VXNlcjgxODQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/claude",
+      "html_url": "https://github.com/claude",
+      "followers_url": "https://api.github.com/users/claude/followers",
+      "following_url": "https://api.github.com/users/claude/following{/other_user}",
+      "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+      "organizations_url": "https://api.github.com/users/claude/orgs",
+      "repos_url": "https://api.github.com/users/claude/repos",
+      "events_url": "https://api.github.com/users/claude/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/claude/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "dc366907015aa26df67b8d8407351122d33aae5f",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/dc366907015aa26df67b8d8407351122d33aae5f",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/dc366907015aa26df67b8d8407351122d33aae5f"
+      }
+     ],
+     "files": [
+      {
+       "sha": "76dca9ade79bbfd3559121a9f52cb6dddd17d86f",
+       "filename": "decisions/P-005/stop-7.md",
+       "status": "added",
+       "additions": 13,
+       "deletions": 0,
+       "changes": 13,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/06fbdec8bbecdc3d8dbb7d48a84ed4a4956b94d6/decisions%2FP-005%2Fstop-7.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/06fbdec8bbecdc3d8dbb7d48a84ed4a4956b94d6/decisions%2FP-005%2Fstop-7.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/decisions%2FP-005%2Fstop-7.md?ref=06fbdec8bbecdc3d8dbb7d48a84ed4a4956b94d6"
+      },
+      {
+       "sha": "86fce9a9790a98e2cc4471ad6bea16d34c53ffe1",
+       "filename": "decisions/questions/P-005-e2-result-scope.md",
+       "status": "added",
+       "additions": 10,
+       "deletions": 0,
+       "changes": 10,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/06fbdec8bbecdc3d8dbb7d48a84ed4a4956b94d6/decisions%2Fquestions%2FP-005-e2-result-scope.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/06fbdec8bbecdc3d8dbb7d48a84ed4a4956b94d6/decisions%2Fquestions%2FP-005-e2-result-scope.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/decisions%2Fquestions%2FP-005-e2-result-scope.md?ref=06fbdec8bbecdc3d8dbb7d48a84ed4a4956b94d6"
+      },
+      {
+       "sha": "49f22c0f9bb559ec1ee45fe6a9f09cad7f992501",
+       "filename": "decisions/questions/P-005-s015-proxy-shown.md",
+       "status": "added",
+       "additions": 12,
+       "deletions": 0,
+       "changes": 12,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/06fbdec8bbecdc3d8dbb7d48a84ed4a4956b94d6/decisions%2Fquestions%2FP-005-s015-proxy-shown.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/06fbdec8bbecdc3d8dbb7d48a84ed4a4956b94d6/decisions%2Fquestions%2FP-005-s015-proxy-shown.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/decisions%2Fquestions%2FP-005-s015-proxy-shown.md?ref=06fbdec8bbecdc3d8dbb7d48a84ed4a4956b94d6"
+      },
+      {
+       "sha": "8d0dbb508ac3eb74ef31e8c567bd566bb54636e3",
+       "filename": "questions/P-005-e2-result-scope.md",
+       "status": "removed",
+       "additions": 0,
+       "deletions": 18,
+       "changes": 18,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/dc366907015aa26df67b8d8407351122d33aae5f/questions%2FP-005-e2-result-scope.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/dc366907015aa26df67b8d8407351122d33aae5f/questions%2FP-005-e2-result-scope.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/questions%2FP-005-e2-result-scope.md?ref=dc366907015aa26df67b8d8407351122d33aae5f"
+      },
+      {
+       "sha": "a903a6a9405ae36bad6e0e3d5e2ff6b66f26cb45",
+       "filename": "questions/P-005-s015-proxy-shown.md",
+       "status": "removed",
+       "additions": 0,
+       "deletions": 22,
+       "changes": 22,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/dc366907015aa26df67b8d8407351122d33aae5f/questions%2FP-005-s015-proxy-shown.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/dc366907015aa26df67b8d8407351122d33aae5f/questions%2FP-005-s015-proxy-shown.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/questions%2FP-005-s015-proxy-shown.md?ref=dc366907015aa26df67b8d8407351122d33aae5f"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "expect": [
+  {
+   "match": {
+    "source_path": "decisions/P-005/stop-7.md"
+   },
+   "count": 1,
+   "why": "J1 (xvi): a ruling with no card is a decision event of :165, never a stop event",
+   "fields": {
+    "kind": "decision",
+    "who": "@owner",
+    "on_behalf_of": null
+   }
+  }
+ ]
+}

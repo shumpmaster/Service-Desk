@@ -1,0 +1,27 @@
+{
+ "case": "S018-D3-J6-open-in-claude",
+ "kind": "action-page",
+ "button": "Open in Claude",
+ "project": "shumpmaster/Service-Desk",
+ "now": "2026-12-03T18:00:00Z",
+ "target": {
+  "session": "session_01QBwHGNazv3PGnrNErBEZfX"
+ },
+ "files": {},
+ "about": "Open in Claude for the real Chief of Staff session session_01QBwHGNazv3PGnrNErBEZfX (sessions/chief-of-staff/, part 1's J16 case).",
+ "spec": [
+  "J6 line 423",
+  "AC21 line 185"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "sessions/chief-of-staff/session_01QBwHGNazv3PGnrNErBEZfX.jsonl",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  }
+ ],
+ "expect": {
+  "opens_has": "session_01QBwHGNazv3PGnrNErBEZfX",
+  "opens_host": "claude.ai"
+ }
+}

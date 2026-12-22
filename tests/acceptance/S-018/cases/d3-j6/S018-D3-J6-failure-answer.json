@@ -1,0 +1,41 @@
+{
+ "case": "S018-D3-J6-failure-answer",
+ "kind": "action-page",
+ "button": "Answer",
+ "project": "shumpmaster/Service-Desk",
+ "now": "2026-12-03T18:00:00Z",
+ "target": {
+  "card": "P-003-failure-15",
+  "choice": "re-specify"
+ },
+ "files": {},
+ "about": "Answer the failure card P-003-failure-15 with `re-specify`, as the owner did (decisions/P-003/failure-15.md, first line `Decision: re-specify`).",
+ "spec": [
+  "J6 line 423",
+  "AC21 line 185"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "queue/P-003-failure-15.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "decisions/P-003/failure-15.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  }
+ ],
+ "expect": {
+  "new_file": "decisions/P-003/failure-15.md",
+  "holds": [
+   "Decision: re-specify"
+  ],
+  "lacks": [
+   "Decision: retry",
+   "Decision: rebuild",
+   "Decision: drop"
+  ],
+  "fallback_ok": true
+ }
+}

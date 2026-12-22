@@ -1,0 +1,27 @@
+{
+ "case": "S018-D3-J6-approve",
+ "kind": "action-page",
+ "button": "Approve",
+ "project": "shumpmaster/Service-Desk",
+ "now": "2026-12-03T18:00:00Z",
+ "target": {
+  "run": 45202613953,
+  "attempt": 1
+ },
+ "files": {},
+ "about": "Approve on the desk-deploy run 45202613953.",
+ "spec": [
+  "J6 line 423",
+  "AC21 line 185"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/actions/runs/45202613953",
+   "read": "2026-12-03"
+  }
+ ],
+ "expect": {
+  "opens": "https://github.com/shumpmaster/Service-Desk/actions/runs/45202613953"
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "case": "S018-D3-J6-open-on-github",
+ "kind": "action-page",
+ "button": "Open on GitHub",
+ "project": "shumpmaster/Service-Desk",
+ "now": "2026-12-03T18:00:00Z",
+ "target": {
+  "record": "decisions/P-005/stop-6.md",
+  "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+ },
+ "files": {},
+ "about": "Open on GitHub for the record decisions/P-005/stop-6.md.",
+ "spec": [
+  "J6 line 423",
+  "AC21 line 185"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "decisions/P-005/stop-6.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  }
+ ],
+ "expect": {
+  "opens_has": "decisions/P-005/stop-6.md",
+  "opens_host": "github.com"
+ }
+}

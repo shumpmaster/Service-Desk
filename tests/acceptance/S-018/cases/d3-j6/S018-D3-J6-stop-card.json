@@ -1,0 +1,31 @@
+{
+ "case": "S018-D3-J6-stop-card",
+ "kind": "action-page",
+ "button": "Answer",
+ "project": "shumpmaster/Service-Desk",
+ "now": "2026-12-03T18:00:00Z",
+ "target": {
+  "card": "P-005-stop-6",
+  "choice": "criteria-wrong"
+ },
+ "files": {},
+ "about": "Answer stop card P-005-stop-6 with criteria-wrong (the owner's answer, decisions/P-005/stop-6.md).",
+ "spec": [
+  "J6 line 423",
+  "AC21 line 185"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "queue/P-005-stop-6.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  }
+ ],
+ "expect": {
+  "new_file": "decisions/P-005/stop-6.md",
+  "holds": [
+   "Decision: criteria-wrong"
+  ],
+  "fallback_ok": true
+ }
+}

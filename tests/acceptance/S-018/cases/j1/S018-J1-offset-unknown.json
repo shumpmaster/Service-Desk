@@ -1,0 +1,155 @@
+{
+ "case": "S018-J1-offset-unknown",
+ "kind": "read",
+ "now": "2026-12-03T18:00:00Z",
+ "about": "Commit 1e177576 (the owner's, no trailer) with its author and committer times written `-00:00` (altered: GitHub gives them ending `Z`).",
+ "spec": [
+  "J1 awkward case, line 412",
+  "AC6"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/1e17757634f889a4e6031c17186d3bfe497f876f",
+   "read": "2026-12-03"
+  }
+ ],
+ "projects": [
+  {
+   "project": "shumpmaster/Service-Desk",
+   "main": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+   "files": {},
+   "commits": [
+    {
+     "sha": "1e17757634f889a4e6031c17186d3bfe497f876f",
+     "node_id": "C_kwDOU1zG7toAKDFlMTc3NTc2MzRmODg5YTRlNjAzMWMxNzE4NmQzYmZlNDk3Zjg3NmY",
+     "commit": {
+      "author": {
+       "name": "shumpmaster",
+       "email": "redacted@invalid",
+       "date": "2026-10-08T14:04:37-00:00"
+      },
+      "committer": {
+       "name": "GitHub",
+       "email": "noreply@github.com",
+       "date": "2026-10-08T14:04:37-00:00"
+      },
+      "message": "Create reviewer.md",
+      "tree": {
+       "sha": "cf87c2e1cb7f51c76d68b341f9ee4c05159ac3b3",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/cf87c2e1cb7f51c76d68b341f9ee4c05159ac3b3"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/1e17757634f889a4e6031c17186d3bfe497f876f",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJqx6L2CRC1aQ7uu5UhlAAAqBUQAExzSzRoEBGlXwRy/GPdJ4WO\nTciX1/QTNJN+B5ZfTtOhqQhRMHBgjfEUxeIJswZk8dResJuCdiVoNuCiHD1tq0WS\nQoMqb1cS7jRD/85b4O9Lt2jaRJjmtMDgA3p3HGPS7uhQHFLdk34KFObFzcB1bhsF\njsTZSEOotc+FgI58BU2HSfd9VKk8oUNDsq4/rOFQiqZbEWvtIeyzRHPXCzVXVYFg\nK70y0APqmnk/wCdfDWSXs6J7axgbdzxi3SKr8amAItQ2zXi9T/doWvfSwReRHMzc\n/vYQ7oHdBVc/NRY9Acvh1b4QxgXoD11DLgkbBSgmc1GnyrJTe6ZVvhKgC/kmh0ss\nZncu6rLlGoF3hRQdhySjXnqLbeza2X/HMMKJ2HuaoTcdp9b6p0+lwi1VRZyt48ni\niNzd/aL5M2x2/Kdko9MSxt0JzKKxdwVNqg2z3wY7GGaN0NAn1lctQ+lD3Gzj0jBc\nfoj7Dhi60rJ7zRxjTQDZX3zmwvbNvH4Aza3131UdB+YVtHHBAeS6Dyqc9j8Db8hT\nJdTYpKm/2cl4Q8IxIDwY/xpZTeYe8XfrIPgqnv5n9juJnFv516Pd9ozRhHi/CCv3\n+2Ix9eTnMl6PRMrebw3Ixw6xXYFFzXzEUYgm+e9CtCqYOvKKcKfuWB7XhT3lSWwl\nLR7F/E8D6ZRqFaCHTkwL\n=Oj7D\n-----END PGP SIGNATURE-----\n",
+       "payload": "tree cf87c2e1cb7f51c76d68b341f9ee4c05159ac3b3\nparent 6206ebd91b7a672b51878c9fba9b0889237d8fdc\nauthor shumpmaster <redacted@invalid> 1791468277 +0000\ncommitter GitHub <noreply@github.com> 1791468277 +0000\n\nCreate reviewer.md",
+       "verified_at": "2026-10-08T14:04:39Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/1e17757634f889a4e6031c17186d3bfe497f876f",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/1e17757634f889a4e6031c17186d3bfe497f876f",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/1e17757634f889a4e6031c17186d3bfe497f876f/comments",
+     "author": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "committer": {
+      "login": "web-flow",
+      "id": 19864447,
+      "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/web-flow",
+      "html_url": "https://github.com/web-flow",
+      "followers_url": "https://api.github.com/users/web-flow/followers",
+      "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+      "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+      "organizations_url": "https://api.github.com/users/web-flow/orgs",
+      "repos_url": "https://api.github.com/users/web-flow/repos",
+      "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/web-flow/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "6206ebd91b7a672b51878c9fba9b0889237d8fdc",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/6206ebd91b7a672b51878c9fba9b0889237d8fdc",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/6206ebd91b7a672b51878c9fba9b0889237d8fdc"
+      }
+     ],
+     "files": [
+      {
+       "sha": "6a50b6e0edfec48d5059d8ffeaaf79e59cdbc7f7",
+       "filename": "reviews/44/reviewer.md",
+       "status": "added",
+       "additions": 17,
+       "deletions": 0,
+       "changes": 17,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/1e17757634f889a4e6031c17186d3bfe497f876f/reviews%2F44%2Freviewer.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/1e17757634f889a4e6031c17186d3bfe497f876f/reviews%2F44%2Freviewer.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/reviews%2F44%2Freviewer.md?ref=1e17757634f889a4e6031c17186d3bfe497f876f"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "expect": [
+  {
+   "match": {
+    "kind": "commit",
+    "source_has": "1e177576"
+   },
+   "count": 1,
+   "why": "line 412: a time written `-00:00` has an unknown offset: `offset_known` false (the moment itself is unchanged)",
+   "fields": {
+    "offset_known": false,
+    "occurred_at": {
+     "instant": "2026-10-08T14:04:37-00:00"
+    }
+   }
+  }
+ ],
+ "altered": {
+  "object": "GET /repos/shumpmaster/Service-Desk/commits/1e17757634f889a4e6031c17186d3bfe497f876f",
+  "fields": {
+   "commit.author.date": "2026-10-08T14:04:37Z -> 2026-10-08T14:04:37-00:00",
+   "commit.committer.date": "2026-10-08T14:04:37Z -> 2026-10-08T14:04:37-00:00"
+  }
+ }
+}

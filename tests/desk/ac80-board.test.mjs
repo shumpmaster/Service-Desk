@@ -696,6 +696,7 @@ test('AC80 with AC74: a tap\'s address opens the board with that card\'s sheet i
 // Rewritten in QW2 (not forced: it passed; the row names AC80's card-layout cases "for the new top line"): each card of each
 // kind opens with its place line, its kind line under it (AC95), Alpha's seven cards numbered 1 to 7 in one order, the
 // three with no raised time (the deploy, the hold card, the merge card) after the rest (C, (e)).
+// Changed for S-020 AC53: the hold card's and the merge card's kind lines are J4's names, "Hold card" and "Merge conflict".
 test('AC80, rewritten in G3 (AC91 (h)), in QW1 (AC94) and in QW2 (AC95): AC52\'s one card of each kind — its place line first, then its kind line; a decision card\'s "Answer", a gate card\'s short title, its four buttons and two lines, a hold card\'s and a merge card\'s "Open ↗", a pull request\'s step, a deploy\'s "Approve ↗" in a deploysNeedOwner project; the question in the section', async () => {
   const project = { ...v3('Alpha'), deploysNeedOwner: true };
   const app = await loadSandbox({ config: { ...CONFIG, projects: [project] }, repos: { Alpha: fullRepo('Alpha') }, hash: '#/waiting', now: Date.parse('2026-10-14T15:00:00Z') });
@@ -705,14 +706,14 @@ test('AC80, rewritten in G3 (AC91 (h)), in QW1 (AC94) and in QW2 (AC95): AC52\'s
     const cards = cardsIn(app, 'wait');
     const by = (kind) => cards.filter((c) => byClass(c, 'v2-kd')[0].textContent === kind);
     const kinds = cards.map((c) => byClass(c, 'v2-kd')[0].textContent).sort();
-    assert.deepEqual(kinds, ['Decision', 'Deploy', 'Gate · Build', 'Hold', 'Merge card', 'Pull request'].sort(), kinds.join(', '));
+    assert.deepEqual(kinds, ['Decision', 'Deploy', 'Gate · Build', 'Hold card', 'Merge conflict', 'Pull request'].sort(), kinds.join(', '));
     const qs = byClass(keyed(app, 'qsec'), 'v2-card');
     assert.deepEqual(qs.map((c) => [byClass(c, 'v2-kd')[0].textContent, byClass(c, 'v2-t')[0].textContent]), [['Question', "Alpha's question"]], 'the question, in the section only');
     // QW2 (AC95): each card's place line first, its kind line under it, so the kind line and its icon are as before.
     const placeText = (c) => { const [pl, kd] = c.children; assert.equal(pl.className, 'v2-place v2-mono ink'); assert.equal(kd.className.split(' ')[0], 'v2-kd'); return pl.textContent; };
     assert.deepEqual([...qs, ...cards].map(placeText).map((t) => t.replace(/^Place (\d+) of (\d+) waiting on you in Alpha$/, '$1/$2')),
       ['2/7', '1/7', '3/7', '4/7', '5/7', '6/7', '7/7'], 'the question, then the lane: Alpha\'s one order (answer 1)');
-    assert.deepEqual(cards.slice(-3).map((c) => byClass(c, 'v2-kd')[0].textContent), ['Deploy', 'Hold', 'Merge card'], 'no raised time: last, by the AC73 key');
+    assert.deepEqual(cards.slice(-3).map((c) => byClass(c, 'v2-kd')[0].textContent), ['Deploy', 'Hold card', 'Merge conflict'], 'no raised time: last, by the AC73 key');
     assert.deepEqual(byClass(qs[0], 'v2-abtn').map((b) => b.textContent), ['Answer A ↗', 'Answer B ↗'], 'its choices as buttons');
     assert.equal(byClass(by('Decision')[0], 'v2-step')[0].textContent, 'Answer');
     const gate = by('Gate · Build')[0];
@@ -726,8 +727,8 @@ test('AC80, rewritten in G3 (AC91 (h)), in QW1 (AC94) and in QW2 (AC95): AC52\'s
     const proceed = decodeValue(byClass(gate, 'v2-step')[0].attrs.href);
     assert.match(proceed, /^Decision: proceed\n\n/, 'each its filled-in answer file');
     assert.match(decodeValue(byClass(gate, 'v2-step')[2].attrs.href), /^Decision: recycle\n\nInto: \nReason: \n/, "recycle: `Into: ` and `Reason: ` for the owner to complete, in decisions/README.md's order");
-    assert.equal(byClass(by('Hold')[0], 'v2-step')[0].textContent, 'Open ↗');
-    assert.equal(byClass(by('Merge card')[0], 'v2-step')[0].textContent, 'Open ↗');
+    assert.equal(byClass(by('Hold card')[0], 'v2-step')[0].textContent, 'Open ↗');
+    assert.equal(byClass(by('Merge conflict')[0], 'v2-step')[0].textContent, 'Open ↗');
     assert.equal(byClass(by('Deploy')[0], 'v2-step')[0].textContent, 'Approve ↗');
     assert.match(byClass(by('Deploy')[0], 'v2-step')[0].attrs.href, /\/actions\/runs\/\d+$/);
     // A card's sheet holds AC52's case for a gate: its opening paragraph and the links the tree holds.

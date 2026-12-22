@@ -1,0 +1,187 @@
+{
+ "case": "S018-J16-helpers",
+ "kind": "read",
+ "now": "2026-12-03T18:00:00Z",
+ "about": "A session whose lines hold three helper lines (critic, builder, reviewer) between its start and end lines.",
+ "spec": [
+  "S-018 J16 (line 433)",
+  "AC49",
+  "AC51"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "sessions/chief-of-staff/session_01QBwHGKtgD8HDSTUVrwvdSi.jsonl",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/f0b1e22f6ed3476851564b0580581c7105295c74",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/3ad02a55f72cf6e343d7316986d537dd2158e181",
+   "read": "2026-12-03"
+  }
+ ],
+ "projects": [
+  {
+   "project": "shumpmaster/Service-Desk",
+   "main": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+   "files": {
+    "sessions/chief-of-staff/session_01QBwHGKtgD8HDSTUVrwvdSi.jsonl": "{\"event\": \"start\", \"session\": \"session_01QBwHGKtgD8HDSTUVrwvdSi\", \"time\": \"2026-11-22T20:59:50Z\", \"doing\": \"P-003: check for other Chief of Staff sessions; M4 reached line after the Critic; the past-records V6 count; the Builder completes the handover package; the Reviewer at stage 6; the plan's pull request 6\"}\n{\"event\": \"helper\", \"session\": \"session_01QBwHGKtgD8HDSTUVrwvdSi\", \"role\": \"critic\", \"started\": \"2026-11-22T21:03:00Z\", \"ended\": \"2026-11-22T21:04:00Z\", \"reported\": {\"tokens\": 29582, \"tool_uses\": 12, \"duration_ms\": 35296}}\n{\"event\": \"helper\", \"session\": \"session_01QBwHGKtgD8HDSTUVrwvdSi\", \"role\": \"builder\", \"started\": \"2026-11-22T21:05:00Z\", \"ended\": \"2026-11-22T21:07:00Z\", \"reported\": {\"tokens\": 107345, \"tool_uses\": 13, \"duration_ms\": 122883}}\n{\"event\": \"helper\", \"session\": \"session_01QBwHGKtgD8HDSTUVrwvdSi\", \"role\": \"reviewer\", \"started\": \"2026-11-22T21:09:00Z\", \"ended\": \"2026-11-22T21:20:00Z\", \"reported\": {\"tokens\": 124549, \"tool_uses\": 59, \"duration_ms\": 651621}}\n{\"event\": \"end\", \"session\": \"session_01QBwHGKtgD8HDSTUVrwvdSi\", \"time\": \"2026-11-22T21:30:00Z\", \"usage\": {\"input_tokens\": null, \"output_tokens\": null, \"cache_read_input_tokens\": null, \"cache_creation_input_tokens\": null, \"num_turns\": null, \"duration_ms\": null, \"context_window\": null, \"autocompact_threshold\": null, \"context_peak\": null, \"compactions\": null, \"derived\": [\"context_peak\"], \"would_have_stopped\": null, \"cost_usd_estimate\": null}}\n"
+   },
+   "commits": [
+    {
+     "sha": "f0b1e22f6ed3476851564b0580581c7105295c74",
+     "node_id": "C_kwDOU1zG7toAKGYwYjFlMjJmNmVkMzQ3Njg1MTU2NGIwNTgwNTgxYzcxMDUyOTVjNzQ",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-22T21:06:24Z"
+      },
+      "committer": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-22T21:06:24Z"
+      },
+      "message": "P-003: this session's start and helper lines\n\nAgent-Session: session_01QBwHGKtgD8HDSTUVrwvdSi",
+      "tree": {
+       "sha": "a060b2722f3ff431eadf262c190bfae9fdb86407",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/a060b2722f3ff431eadf262c190bfae9fdb86407"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/f0b1e22f6ed3476851564b0580581c7105295c74",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQKbalGRg\nZmlXiAWrv3e2oYsQMKcGC7j5o+LGjOzeBz69LxMmI5N0A9giVUZRVi19xFgJabZomey4r78zXiji\nFwo=\n-----END SSH SIGNATURE-----",
+       "payload": "tree a060b2722f3ff431eadf262c190bfae9fdb86407\nparent e54af3dc95e396279c5230a6f6e414bc0e261362\nauthor chief-of-staff <chief-of-staff@agents.invalid> 1795381584 +0000\ncommitter chief-of-staff <chief-of-staff@agents.invalid> 1795381584 +0000\n\nP-003: this session's start and helper lines\n\nAgent-Session: session_01QBwHGKtgD8HDSTUVrwvdSi\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f0b1e22f6ed3476851564b0580581c7105295c74",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/f0b1e22f6ed3476851564b0580581c7105295c74",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f0b1e22f6ed3476851564b0580581c7105295c74/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "e54af3dc95e396279c5230a6f6e414bc0e261362",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/e54af3dc95e396279c5230a6f6e414bc0e261362",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/e54af3dc95e396279c5230a6f6e414bc0e261362"
+      }
+     ],
+     "files": [
+      {
+       "sha": "7da2e49a840fdb2316b5da24bafc3b2ee039fd95",
+       "filename": "sessions/chief-of-staff/session_01QBwHGKtgD8HDSTUVrwvdSi.jsonl",
+       "status": "added",
+       "additions": 2,
+       "deletions": 0,
+       "changes": 2,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/f0b1e22f6ed3476851564b0580581c7105295c74/sessions%2Fchief-of-staff%2Fsession_01QBwHGKtgD8HDSTUVrwvdSi.jsonl",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/f0b1e22f6ed3476851564b0580581c7105295c74/sessions%2Fchief-of-staff%2Fsession_01QBwHGKtgD8HDSTUVrwvdSi.jsonl",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/sessions%2Fchief-of-staff%2Fsession_01QBwHGKtgD8HDSTUVrwvdSi.jsonl?ref=f0b1e22f6ed3476851564b0580581c7105295c74"
+      }
+     ]
+    },
+    {
+     "sha": "3ad02a55f72cf6e343d7316986d537dd2158e181",
+     "node_id": "C_kwDOU1zG7toAKDNhZDAyYTU1ZjcyY2Y2ZTM0M2Q3MzE2OTg2ZDUzN2RkMjE1OGUxODE",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-22T21:21:58Z"
+      },
+      "committer": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-22T21:21:58Z"
+      },
+      "message": "P-003: this session's Reviewer and end lines\n\nAgent-Session: session_01QBwHGKtgD8HDSTUVrwvdSi",
+      "tree": {
+       "sha": "41d2992f3dc9212e23b1f89ddd9c5ab6d4c9255f",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/41d2992f3dc9212e23b1f89ddd9c5ab6d4c9255f"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/3ad02a55f72cf6e343d7316986d537dd2158e181",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQIISFWse\nGd4qdbi4zC0V/7gk9d/yzqd735Ss2KPGxFv2XDm2Cxe52o9U/nfYzubAzI7LR9P83K4pqE9nn5cp\n6As=\n-----END SSH SIGNATURE-----",
+       "payload": "tree 41d2992f3dc9212e23b1f89ddd9c5ab6d4c9255f\nparent 864ca12efcb86f343843cd64805b106920dac671\nauthor chief-of-staff <chief-of-staff@agents.invalid> 1795382518 +0000\ncommitter chief-of-staff <chief-of-staff@agents.invalid> 1795382518 +0000\n\nP-003: this session's Reviewer and end lines\n\nAgent-Session: session_01QBwHGKtgD8HDSTUVrwvdSi\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/3ad02a55f72cf6e343d7316986d537dd2158e181",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/3ad02a55f72cf6e343d7316986d537dd2158e181",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/3ad02a55f72cf6e343d7316986d537dd2158e181/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "864ca12efcb86f343843cd64805b106920dac671",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/864ca12efcb86f343843cd64805b106920dac671",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/864ca12efcb86f343843cd64805b106920dac671"
+      }
+     ],
+     "files": [
+      {
+       "sha": "cbeb569db03ae17bdb664d2e3f9a499c70af8fc1",
+       "filename": "sessions/chief-of-staff/session_01QBwHGKtgD8HDSTUVrwvdSi.jsonl",
+       "status": "modified",
+       "additions": 2,
+       "deletions": 0,
+       "changes": 2,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/3ad02a55f72cf6e343d7316986d537dd2158e181/sessions%2Fchief-of-staff%2Fsession_01QBwHGKtgD8HDSTUVrwvdSi.jsonl",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/3ad02a55f72cf6e343d7316986d537dd2158e181/sessions%2Fchief-of-staff%2Fsession_01QBwHGKtgD8HDSTUVrwvdSi.jsonl",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/sessions%2Fchief-of-staff%2Fsession_01QBwHGKtgD8HDSTUVrwvdSi.jsonl?ref=3ad02a55f72cf6e343d7316986d537dd2158e181"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "expect": [],
+ "expect_sessions": [
+  {
+   "match": {
+    "session": "session_01QBwHGKtgD8HDSTUVrwvdSi"
+   },
+   "why": "S-018 J16 (line 433)",
+   "fields": {
+    "role": "Chief of Staff",
+    "started_at": {
+     "instant": "2026-11-22T20:59:50Z"
+    },
+    "ended_at": {
+     "instant": "2026-11-22T21:30:00Z"
+    },
+    "helpers": {
+     "length": 3,
+     "roles": [
+      "critic",
+      "builder",
+      "reviewer"
+     ]
+    }
+   },
+   "note": "J16: \"helpers\": [ … as their lines record them ]"
+  }
+ ]
+}

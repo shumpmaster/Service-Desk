@@ -1,0 +1,243 @@
+{
+ "case": "S018-J1-merge-agent-commit",
+ "kind": "read",
+ "now": "2026-12-03T18:00:00Z",
+ "about": "Merge commit 6be4297b on main, author orchestrator, with an Agent-Session trailer and no Merged-By line.",
+ "spec": [
+  "S-018 J1 \"Who acted\" (lines 397-408), merge line 403",
+  "AC2"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/6be4297b96edb4f2eb40011acaec49d8184ef015",
+   "read": "2026-12-03"
+  }
+ ],
+ "projects": [
+  {
+   "project": "shumpmaster/Service-Desk",
+   "main": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+   "files": {},
+   "commits": [
+    {
+     "sha": "6be4297b96edb4f2eb40011acaec49d8184ef015",
+     "node_id": "C_kwDOU1zG7toAKDZiZTQyOTdiOTZlZGI0ZjJlYjQwMDExYWNhZWM0OWQ4MTg0ZWYwMTU",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-12-01T02:20:39Z"
+      },
+      "committer": {
+       "name": "Claude",
+       "email": "noreply@anthropic.com",
+       "date": "2026-12-01T02:20:39Z"
+      },
+      "message": "The desk takes model 3.9.0 (chief-of-staff's cb03ee60), on the owner's answer\n\nAgent-Session: session_01QBwHGMfdSfBcgWxEqp5vaC",
+      "tree": {
+       "sha": "aff06102934784aa3a42ebb1da797c9994cead72",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/aff06102934784aa3a42ebb1da797c9994cead72"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/6be4297b96edb4f2eb40011acaec49d8184ef015",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQIp1FAei\n8KM0qz10cdlPwgKo2RTJmwkEKgje2O0b8zcE98zGbvZKA60VWJH6wSus0WrS3XJ8GJg4qegXrdw1\nIgI=\n-----END SSH SIGNATURE-----",
+       "payload": "tree aff06102934784aa3a42ebb1da797c9994cead72\nparent 9dcaae08aa4fdcbb2bd3c0911b8a4a4d884d44b0\nparent cb03ee60584ff249f1494ffdfb038e9685712980\nauthor orchestrator <orchestrator@agents.invalid> 1796091639 +0000\ncommitter Claude <noreply@anthropic.com> 1796091639 +0000\n\nThe desk takes model 3.9.0 (chief-of-staff's cb03ee60), on the owner's answer\n\nAgent-Session: session_01QBwHGMfdSfBcgWxEqp5vaC\n",
+       "verified_at": "2026-12-01T02:20:56Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/6be4297b96edb4f2eb40011acaec49d8184ef015",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/6be4297b96edb4f2eb40011acaec49d8184ef015",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/6be4297b96edb4f2eb40011acaec49d8184ef015/comments",
+     "author": null,
+     "committer": {
+      "login": "claude",
+      "id": 81847,
+      "node_id": "MDQ6VXNlcjgxODQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/claude",
+      "html_url": "https://github.com/claude",
+      "followers_url": "https://api.github.com/users/claude/followers",
+      "following_url": "https://api.github.com/users/claude/following{/other_user}",
+      "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+      "organizations_url": "https://api.github.com/users/claude/orgs",
+      "repos_url": "https://api.github.com/users/claude/repos",
+      "events_url": "https://api.github.com/users/claude/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/claude/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "9dcaae08aa4fdcbb2bd3c0911b8a4a4d884d44b0",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/9dcaae08aa4fdcbb2bd3c0911b8a4a4d884d44b0",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/9dcaae08aa4fdcbb2bd3c0911b8a4a4d884d44b0"
+      },
+      {
+       "sha": "cb03ee60584ff249f1494ffdfb038e9685712980",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/cb03ee60584ff249f1494ffdfb038e9685712980",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/cb03ee60584ff249f1494ffdfb038e9685712980"
+      }
+     ],
+     "files": [
+      {
+       "sha": "696c6a4dd4d00e458a51a6f248fb7285fef7247a",
+       "filename": "AGENTS.md",
+       "status": "modified",
+       "additions": 2,
+       "deletions": 0,
+       "changes": 2,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/6be4297b96edb4f2eb40011acaec49d8184ef015/AGENTS.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/6be4297b96edb4f2eb40011acaec49d8184ef015/AGENTS.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/AGENTS.md?ref=6be4297b96edb4f2eb40011acaec49d8184ef015"
+      },
+      {
+       "sha": "aefd55db6845b324eea7d48fd846458ef493a96d",
+       "filename": "decisions/README.md",
+       "status": "modified",
+       "additions": 11,
+       "deletions": 11,
+       "changes": 22,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/6be4297b96edb4f2eb40011acaec49d8184ef015/decisions%2FREADME.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/6be4297b96edb4f2eb40011acaec49d8184ef015/decisions%2FREADME.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/decisions%2FREADME.md?ref=6be4297b96edb4f2eb40011acaec49d8184ef015"
+      },
+      {
+       "sha": "6bc6e2e95d01373f97949c879bd9b2db5204870d",
+       "filename": "docs/projects/_TEMPLATE.md",
+       "status": "modified",
+       "additions": 7,
+       "deletions": 1,
+       "changes": 8,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/6be4297b96edb4f2eb40011acaec49d8184ef015/docs%2Fprojects%2F_TEMPLATE.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/6be4297b96edb4f2eb40011acaec49d8184ef015/docs%2Fprojects%2F_TEMPLATE.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/docs%2Fprojects%2F_TEMPLATE.md?ref=6be4297b96edb4f2eb40011acaec49d8184ef015"
+      },
+      {
+       "sha": "a5c4c763394f2d3796e7145b038054d03d66861a",
+       "filename": "governance/OPERATING_MODEL_VERSION",
+       "status": "modified",
+       "additions": 1,
+       "deletions": 1,
+       "changes": 2,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/6be4297b96edb4f2eb40011acaec49d8184ef015/governance%2FOPERATING_MODEL_VERSION",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/6be4297b96edb4f2eb40011acaec49d8184ef015/governance%2FOPERATING_MODEL_VERSION",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/governance%2FOPERATING_MODEL_VERSION?ref=6be4297b96edb4f2eb40011acaec49d8184ef015"
+      },
+      {
+       "sha": "fd51a90669d3841ea500e46f9891e8607cd09106",
+       "filename": "governance/ROUTING.toml",
+       "status": "modified",
+       "additions": 1,
+       "deletions": 1,
+       "changes": 2,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/6be4297b96edb4f2eb40011acaec49d8184ef015/governance%2FROUTING.toml",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/6be4297b96edb4f2eb40011acaec49d8184ef015/governance%2FROUTING.toml",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/governance%2FROUTING.toml?ref=6be4297b96edb4f2eb40011acaec49d8184ef015"
+      },
+      {
+       "sha": "42578f08073e23e980863a9478e633b3acbaa8d0",
+       "filename": "governance/checks/asks_merge.py",
+       "status": "modified",
+       "additions": 5,
+       "deletions": 3,
+       "changes": 8,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/6be4297b96edb4f2eb40011acaec49d8184ef015/governance%2Fchecks%2Fasks_merge.py",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/6be4297b96edb4f2eb40011acaec49d8184ef015/governance%2Fchecks%2Fasks_merge.py",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/governance%2Fchecks%2Fasks_merge.py?ref=6be4297b96edb4f2eb40011acaec49d8184ef015"
+      },
+      {
+       "sha": "389018f1ce12bd20bcaf74f0b18b9bc6e62d26ad",
+       "filename": "governance/checks/govlib.py",
+       "status": "modified",
+       "additions": 2,
+       "deletions": 1,
+       "changes": 3,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/6be4297b96edb4f2eb40011acaec49d8184ef015/governance%2Fchecks%2Fgovlib.py",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/6be4297b96edb4f2eb40011acaec49d8184ef015/governance%2Fchecks%2Fgovlib.py",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/governance%2Fchecks%2Fgovlib.py?ref=6be4297b96edb4f2eb40011acaec49d8184ef015"
+      },
+      {
+       "sha": "3d0742e175faa743f399ad393eb2c32291f7b6a8",
+       "filename": "governance/checks/orchestrator.py",
+       "status": "modified",
+       "additions": 26,
+       "deletions": 16,
+       "changes": 42,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/6be4297b96edb4f2eb40011acaec49d8184ef015/governance%2Fchecks%2Forchestrator.py",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/6be4297b96edb4f2eb40011acaec49d8184ef015/governance%2Fchecks%2Forchestrator.py",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/governance%2Fchecks%2Forchestrator.py?ref=6be4297b96edb4f2eb40011acaec49d8184ef015"
+      },
+      {
+       "sha": "47c6afb9820777ab7b80b2d609775f568f44590d",
+       "filename": "governance/checks/record_checks.py",
+       "status": "modified",
+       "additions": 35,
+       "deletions": 17,
+       "changes": 52,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/6be4297b96edb4f2eb40011acaec49d8184ef015/governance%2Fchecks%2Frecord_checks.py",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/6be4297b96edb4f2eb40011acaec49d8184ef015/governance%2Fchecks%2Frecord_checks.py",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/governance%2Fchecks%2Frecord_checks.py?ref=6be4297b96edb4f2eb40011acaec49d8184ef015"
+      },
+      {
+       "sha": "643ecca33cb28306b4ec4a90f5863544ac047e46",
+       "filename": "governance/checks/v3_checks.py",
+       "status": "modified",
+       "additions": 123,
+       "deletions": 31,
+       "changes": 154,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/6be4297b96edb4f2eb40011acaec49d8184ef015/governance%2Fchecks%2Fv3_checks.py",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/6be4297b96edb4f2eb40011acaec49d8184ef015/governance%2Fchecks%2Fv3_checks.py",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/governance%2Fchecks%2Fv3_checks.py?ref=6be4297b96edb4f2eb40011acaec49d8184ef015"
+      },
+      {
+       "sha": "f70439cc682bf5f25922184e5c8dca1982654763",
+       "filename": "questions/_TEMPLATE.md",
+       "status": "modified",
+       "additions": 11,
+       "deletions": 3,
+       "changes": 14,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/6be4297b96edb4f2eb40011acaec49d8184ef015/questions%2F_TEMPLATE.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/6be4297b96edb4f2eb40011acaec49d8184ef015/questions%2F_TEMPLATE.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/questions%2F_TEMPLATE.md?ref=6be4297b96edb4f2eb40011acaec49d8184ef015"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "expect": [
+  {
+   "match": {
+    "kind": "merge",
+    "source_has": "6be4297b"
+   },
+   "count": 1,
+   "why": "line 403: with no Merged-By line, `who` the author of its merge commit where that commit carries an Agent-Session trailer, marked reconstructed",
+   "fields": {
+    "who": {
+     "role": "orchestrator"
+    },
+    "reconstructed": true
+   }
+  }
+ ]
+}

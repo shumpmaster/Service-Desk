@@ -1,0 +1,701 @@
+{
+ "case": "S018-D3-J4-po-main",
+ "kind": "waiting-list",
+ "now": "2026-12-03T18:00:00Z",
+ "projects": [
+  {
+   "project": "shumpmaster/Personal-Org-Operating-Model",
+   "main": "ee166218b0eba63224bc3a36420006f2f002a5f1",
+   "files": {
+    "questions/Q-033-approve-s041.md": "# Ruling needed: approve S-041, so the sandbox test proves what it claims\n\n**What this means for you.** Nothing failed in this plan's review: it passed its first round, and the reviewer ran all three of its runs by hand against the real sandbox and got exactly what the plan says. It replaces the sandbox-test plan that failed four reviews on my drafting. It moves the test's file to a place the sandbox shows as it really is, makes the test first read the real file, then checks that writing to it is refused; three runs by hand show it tells a safe sandbox from a leaky one. Approving lets it be frozen and built; you then merge the build, and the one red test turns green wherever the sandbox tool is installed. It is fully reversible.\n\nMilestone: none (a fix to the operating model's own test; it serves the desk's timeline work only by clearing a red check)\n\n## Context\n- Draft S-039 failed four plan reviews, each on its drafting (source: reviews/S-039/)\n- The owner chose a fresh, shorter spec (source: L-0163, reviews/S-039/_owner-answer-confirm-fail.md)\n- S-041 passed plan review round 1 with six notes, five applied in draft 2 and one belonging to S-040 (source: reviews/S-041/_plan-review-round1-verbatim.md; specs/S-041-sandbox-test-outside-file.md, \"Plan review\")\n\nWHY: You approve a spec before it is frozen; this one changes a locked test of S-016.\nOPTIONS:\n  A. Approve and build — the spec is frozen as reviewed (draft 2); the tools builder changes the test and adds its two offline tests; the Orchestrator repeats the three hand-runs; the Reviewer checks the build; you merge it.\n  B. Change it first — say what; it goes back to plan review as a new draft.\n  C. Drop it — the test stays red wherever the sandbox tool is installed.\nRECOMMENDATION: A. Its review passed it with nothing blocking, and the three runs came out as written.\nRISK CLASS: R2 (tests R1, the spec R2)   REVERSIBILITY: reversible   BLAST RADIUS: one test of the operating model's own suite; no project carries it\nDEFAULT: none — a freeze is yours to approve and never defaults   TIMEOUT: none\n\nThe plan: specs/S-041-sandbox-test-outside-file.md on branch claude/chief-of-staff-p005-uxqgoz.\n",
+    "questions/Q-034-approve-s040.md": "# Ruling needed: approve S-040, the forms batch 1 waits on\n\n**What this means for you.** This plan failed two reviews before it passed: the first on four points of my drafting, the second on two one-line gaps, both fixed; the third passed it with four small notes for the build's review. It is the half of batch 1 that the checks hold word for word: the plan template gains the plain name, purpose, plan-ahead lines and an ideas section; the question template gains the plain-words block and the new option and recommendation wording; and the check of the Chief of Staff's session lines accepts the new fields. An answer you give still marks a milestone reached, in the old wording or the new. Approving lets it be frozen and built; you then merge the build. It is fully reversible.\n\nMilestone: none (the operating model's own records; it serves the desk's timeline work, P-005's M7 and M8, by letting batch 1's forms take effect)\n\n## Context\n- Batch 1's review deferred the forms the tests pin to this spec (source: reviews/64/_reviewer-round1.md; L-0164)\n- S-040's plan review failed at rounds 1 and 2 and passed at round 3 with four notes (source: reviews/S-040/)\n\nWHY: You approve a spec before it is frozen; this one changes frozen criteria of S-032 and S-033 and two locked tests.\nOPTIONS:\n  A. Approve and build — the spec is frozen as reviewed (draft 3); the Orchestrator changes the three templates, the tools builder the check and the tests; the Reviewer checks the build; you merge it.\n  B. Change it first — say what; it goes back to plan review as a new draft.\n  C. Drop it — batch 1's option wording, template forms and session fields stay unwritten until another spec.\nRECOMMENDATION: A. Its third review passed it with nothing blocking.\nRISK CLASS: R2 (the spec R2; tools, tests and templates R1)   REVERSIBILITY: reversible   BLAST RADIUS: the v3 templates and one check of the operating model; existing records stay valid\nDEFAULT: none — a freeze is yours to approve and never defaults   TIMEOUT: none\n\nThe plan: specs/S-040-batch1-forms.md on branch claude/chief-of-staff-p005-yykvsd.\n",
+    "questions/Q-035-approve-s042.md": "# Ruling needed: approve S-042, the tag that marks your own answers apart from decisions made for you\n\n**What this means for you.** This plan failed its first two reviews and passed its third. The first failure was a part that went against an earlier rule about gates, now removed. The second was three places that state a rule and had not been updated, now added. The third passed it with six wording notes, all applied. One thing to weigh: for the third review I told the reviewer to block only what could not be built or would come out wrong, and it says a stricter reading of its rules could have failed the plan, because the plan claimed a check of fixed test wording that had missed some passages. Those passages are now listed and left untouched. If you approve, an answer you give that the assistant writes down gets its own tag, \"Recorded: the owner's own answer\"; the proxy tag stays for decisions taken on your behalf; nothing the assistant may not write for you today becomes allowed; and old records stay as they are. Nothing here is irreversible.\n\nMilestone: none (the operating model's own records; it serves the desk's timeline work, P-005's M7, by letting the desk tell your decisions from the assistant's)\n\n## Context\n- Every answer record the Chief of Staff commits must carry the proxy tag, so the owner's own answers and decisions made for the owner share one mark (source: Service-Desk triage/P-005-S-015-round3.md, part 3)\n- S-042's plan review failed at rounds 1 and 2 and passed at round 3 with six notes, applied in draft 4 (source: reviews/S-042/)\n- The round 3 brief set the blocking test as \"could not be built or would come out wrong\"; the Reviewer's open question 1 says a strict reading could make its note 1 a FAIL (source: reviews/S-042/_plan-review-round3-verbatim.md)\n- The owner asked for this change: \"Okay all merged, I would like that change made.\" (source: Service-Desk docs/handoff/2026-11-30-chief-of-staff-p005-28.md at commit f720d66c)\n\nWHY: You approve a spec before it is frozen; this one changes the model's approval rule and frozen criteria of S-012, S-013, S-020, S-024, S-025 and S-033.\nOPTIONS:\n  A. Approve and build — the spec is frozen as draft 4; the tools builder changes the checks and adds tests; the Orchestrator changes the rulebook and templates; the Reviewer checks the build; you merge it.\n  B. Treat round 3 as a failure first — the plan stop rule applies: Triage traces the cause, and you choose re-specify, re-scope, drop, or one focused confirmation review of draft 4.\n  C. Change it first — say what; it goes back to plan review as a new draft.\n  D. Drop it — your answers keep the proxy tag, and the desk shows them as yours by your earlier ruling.\nRECOMMENDATION: A. Round 3's notes were wording, each now applied, and the full test run before the build is merged would catch a missed pin.\nRISK CLASS: R2 (the spec and the model text; tools and tests R1)   REVERSIBILITY: reversible   BLAST RADIUS: the operating model's record checks, its pipeline's log and its rulebook and templates; every existing record stays valid\nDEFAULT: none — a freeze is yours to approve and never defaults   TIMEOUT: none\n\nAlso, the spec's own open question 1, for later: an answer that is the assistant's own job (resubmitting a readiness case the Critic failed) keeps the proxy tag for now; recommended to leave it until a later spec.\n\nThe plan: specs/S-042-recorded-apart-from-proxy.md on branch claude/awesome-dijkstra-ohhijh.\n",
+    "reviews/L-0159/_owner-answers-2026-11-18.md": "# L-0159 and L-0160 — the owner's words, verbatim (2026-11-18)\n\nRecorded by the orchestrator (session_01QBwHGJjFeDDDvUzf5m1sFH). Asked in the owner's session on\n2026-11-18.\n\n1. The owner's request, after being told that Personal-Org-Operating-Model #39 and portfolio #6 were\n   open and stale: \"Then i want you to take on the loose PRS because both have merge conflicts\"\n\n2. The orchestrator then reported that #39's rule, re-filed under a free id, would put the model\n   digest at 1627 of 1600 words, and offered: \"A. I write that combined entry and put it through the\n   required review. B. Fold it into the next change to the model. C. Drop the rule.\" The owner's\n   answer, verbatim: \"Option A\"\n",
+    "reviews/L-0161/_owner-answers-2026-11-29.md": "# L-0161 — the owner's words, verbatim (2026-11-29)\n\nRecorded by the orchestrator (session_01QBwHGLXS412hMNmKSFwwvb), the Chief of Staff's session working in Service-Desk on 2026-11-29.\n\n1. Told that Service-Desk pull request #474 needed the owner's verdict as reviews/474/owner.md, a file the owner commits, the owner, unasked: \"Can you give me a prefilled commit link, and additionally ensure that is the default anytime a commit is needed?\" (recorded in Service-Desk as decisions/questions/owner-commit-links.md; its L-0060, pull request #475).\n\n2. Told that the rule was in Service-Desk's AGENTS.md through #475 and offered as a first item for the operating model, the owner: \"I would like it to become an operating model default\"\n",
+    "reviews/L-0164/_owner-answers-2026-11-29.md": "# Version 3.8 batch 1: the owner's answer, verbatim\n\n*Recorded by the Orchestrator (Service-Desk session session_01QBwHGLXXkhRcVUApAfRHXs), 29 November 2026.*\n\n## Put to the owner, in the session, after the page https://claude.ai/artifact/2LSBDxs46rxinERALVQg7x (docs/proposals/3.8-batch-1.md)\n\"Batch 1 of the operating model's version 3.8 (the page https://claude.ai/artifact/2LSBDxs46rxinERALVQg7x): may it go to the Reviewer as drafted? It becomes one ledger ruling (3.8.0) with the model's and templates' text, then a pull request for your merge. Two small tool specs (the pipeline's own fields, and 'waits on your merge') follow it, each frozen before it is built; until they land the desk shows 'not recorded' there.\"\n\nOptions: \"Send it to review (Recommended)\"; \"I want changes first\".\n\n## The owner's answer, verbatim\n\"Send it to review (Recommended)\"\n\n## Earlier rulings it rests on\n- The sort and its four rulings: \"I agree with your recommendations\" (Service-Desk decisions/questions/P-005-sort.md).\n- The order: \"Go with your recommendation, write the handoff\" (Service-Desk decisions/questions/P-005-workflows-plan.md); and, in this session, \"in the operating model, version 3.8 batch 1 as the sort lists it\".\n",
+    "reviews/S-022/_owner-answers-2026-10.md": "# S-022: the owner's answers, October 2026 (verbatim)\n\n*Recorded by the orchestrator, in its own lane, so the spec and the ledger entry can cite one record (plan review practice, S-023 round 2, N7). The words below were given by the owner in the orchestrator's session. They were first written down in the spec draft (specs/S-022-digest-budget.md at da62987, \"Owner's rulings\"), and are copied from there unchanged.*\n\n## 2026-10-10\n\nThe owner was told: \"The operating model's summary file is full again: 1,094 of its 1,100-word limit. Every new rule will hit this.\"\n\n1. **How to fix the full summary.** The owner chose: \"Raise the limit (Recommended): raise the summary's limit through a small tools change, with a spec and review first, so new rules stop needing a clean-up each time.\"\n2. **The figure.** The owner chose: \"1,600 words (Recommended)\".\n\n## 2026-10-10 and 2026-10-11, after the round-2 plan reviews\n\nOn S-022 the owner gave no new answer. The orchestrator's brief for the revision records that the earlier decision still stands: \"1,600 words (S-022)\". The ledger entry's scope (`model`) is the orchestrator's call, not the owner's, and is put to the owner as an open question in the spec.\n\n## 2026-10-11, at approval (asked one by one)\n\nAsked: \"S-022 (digest budget to 1,600 words): should the new limit be filed as an operating-model rule or a tooling rule?\" The owner chose, verbatim: \"Operating model (Recommended)\". The ruling's scope is therefore `model`, as the spec's \"Ledger\" section has it. The owner has not yet said the criteria are approved for freezing; that is asked separately.\n\nAsked: \"S-022 (digest budget raised to 1,600 words, a note when a summary passes 90% full): do you approve its criteria, so it can be frozen and built?\" The owner chose, verbatim: \"Approve, freeze and build\" (option text: \"It passed five reviews. The build is a small tools change; you'll see its review and rule on the merge.\").\n",
+    "reviews/S-023/_owner-answers-2026-10.md": "# S-023 and S-024: the owner's answers, 10 and 11 October 2026 (verbatim)\n\n*Recorded by the orchestrator, in its own lane, so that both specs and their freeze entries cite one record (S-023 plan review round 2, N7). The same file is kept, byte for byte, at reviews/S-023/_owner-answers-2026-10.md and reviews/S-024/_owner-answers-2026-10.md, because the two specs are on separate branches until they land together.*\n\n*Sources. Sections A and B were first written down in the spec drafts (specs/S-023-six-phases.md at 2184045, \"Owner's rulings\"; specs/S-024-phase-gates.md at 2c9db07, \"Owner's rulings (2026-10-10)\") and are copied from there unchanged. Section C was given after the round-2 plan reviews of 2026-10-10 and is copied from the orchestrator's brief for this revision, which gives the two days together and does not say which answer was given on which day. Where a quote holds the option text as it was shown to the owner, that is marked. In section C, item 3's list is the list of recommended options as the brief relays it; the option texts as shown were not relayed, so only the owner's words \"Take all recommended\" are a direct quote there.*\n\n## A. Earlier, in Service-Desk's design lab (2026-10-09), cited by S-023\n\nThe owner's words (Service-Desk decisions/questions/P-001-design-lab-1.md:11-13; docs/design/references/README.md:36-40 there): \"I definitely want the operating model to align with some milestones. Like discovery and design are phases. That is standard and set in stone ... the milestones don't need to be identical for every project like phases should be. Milestones should be established project by project, but I want them to be lead with plain English.\" \"I'm okay with us going back into a phase I just want to visualize it as a development required iteration.\" \"For every other proposal I agree and accept the required model changes\".\n\n## B. 2026-10-10, in the orchestrator's session\n\nThe owner decided to bring design-lab rulings 3 and 4 into the model through S-023, with ruling 5 as a follow-up if it is not small (the orchestrator's summary; not a quote). Then, verbatim:\n\n1. **Phase moves:** \"I want a phase gate review established. I know this will be some additional operating design changes\", and then \"the anchor in my mind is that I'm envisioning a neat and organized 1 pager at every gate that compiles all phase related information together for me to rule on in totality\".\n2. **What the cap counts:** \"Active, in Build or Launch (Recommended)\".\n3. **Milestones required:** \"Required, as you ruled (Recommended)\".\n4. **Milestone line form:** \"Name first, code after (Recommended)\".\n5. **On S-023's first draft's questions 1, 4 and 5:** \"Take all recommended\": keep the answer word `build` on the readiness card; Design is stage 3 only; stage 2 keeps the name \"Shape\" (the recommended options, as the S-023 draft recorded them).\n6. **Service-Desk's return from Build into Design:** \"Yes, Design iteration 2 (Recommended)\".\n7. **On the plan shown for the gates** (a gate at every move, one page at each, one card with go, hold and go-back): the owner said they \"might be on\" it, with the one page as the anchor (as the S-024 draft recorded it; only the words \"might be on\" are a quote).\n8. **On a first draft of the gate page:** \"Hmm thes one pagers read very much like a linear technical bullet. In my world the stage gate is the document associated with a formal review designed to \"sell the vision, the plan and the risk\" of the project moving forward. It's the stage in which the kill or proceed decision is made. The output you gave reads to me as a log of things that have been done.\"\n9. **On the next draft:** \"Much better, only think to add is I want to see visuals as well where applicable.\"\n\n## C. 2026-10-10 to 2026-10-11, after the round-2 plan reviews\n\n1. **Milestones after approval (S-023).** The owner chose: \"Add freely, never erase (Recommended)\". The option as shown to the owner read: \"New milestones can be added at any time with your approval. One that's no longer wanted is marked dropped, never deleted or renumbered, so the timeline's history stays true. Changing a milestone's order or phase needs your ruling.\"\n2. **Gate document length (S-024).** The owner chose: \"About 350 words (Recommended)\". The option as shown read: \"Roughly the mock-up's main text: readable in two or three minutes. The Critic's view doesn't count towards it.\"\n3. **The remaining questions (S-023 and S-024).** The owner answered: \"Take all recommended\". The recommended options, as relayed:\n   - Hold: the Chief of Staff updates the case, the Critic re-reads it, and the owner gets a fresh card (two sessions per hold).\n   - Recycle can go back into any earlier phase, or stay in the phase being closed.\n   - Kill at the Review gate closes the review and records the project as killed. A wind-down plan comes later as its own change.\n   - The old answer words (build, approve, re-aim, revise, stop) keep working as before, with nothing extra to write: no Reason line needed, logged as written.\n   - The Chief of Staff can write \"proceed\" for the owner when asked, except at the launch (Operate) gate. Kill, and recycle at the Review gate, are always written by the owner.\n   - Discovery work isn't tagged to a milestone, because milestones don't exist yet.\n   - The S-020 \"discovery\" step is renamed \"groundwork research\".\n4. **Earlier decisions that still stand** (as the brief relays them): 1,600 words (S-022); the cap counts active projects in Build or Launch (stages 4 to 6); milestones are required; milestone lines put the name first and the code after; Service-Desk's return shows as \"Design, iteration 2\"; the phase gate review with the gate document; visuals where applicable.\n\n## 2026-10-11, at approval (asked one by one), verbatim\n\n1. Asked: \"S-023: once you've approved a project's milestone list, can a milestone be dropped without your ruling?\" The owner chose: \"No, needs my ruling (Recommended)\".\n\n2. Asked to confirm Service-Desk's milestones in the order M1 (Build), M2 (Build), MD (Design), M3 (Build). The owner answered:\n   \"I think you have this concept mixed up. The hierarchy should be phases (or stages), then each phase should have its own milestones, then each milestone should have sprints, then sprints should have steps. Phases always exist. They are always the same, but sometimes we might not need every phase. Milestones are the major achievements within a phase that are required to get us towards a gate review. The purpose of them is to really help break down the concepts elements that are unfamiliar with me. There isn't a limit to the number of milestones but it's important that they don't become \"tasks\". The actual work is broken into sprints (in my head it doesn't HAVE to be called this), and then the tasks are the granular look at the building blocks\"\n\n3. Asked to confirm the two relayed C3 items and the follow-on reading. The owner answered: \"See my prior response and let's decide after that is taken into account.\"\n\n4. Asked \"What should count as one sprint in the operating model?\" The owner chose: \"One reviewed piece of work (Recommended)\" (option text: \"A chunk you can see accepted, like M1 or M2 on Service Desk: built, reviewed, merged. A milestone can take several. Steps are the agents' individual sessions inside it.\")\n\n5. Asked \"When a project doesn't need a phase, who decides it's skipped?\" The owner chose: \"Me, at the gate before (Recommended)\" (option text: \"The gate document proposes skipping the next phase and says why. You rule at that gate. The skipped phase shows on the timeline as skipped, not missing.\")\n\n6. Asked \"How should the rule that milestones aren't tasks be enforced?\" The owner chose: \"Critic checks each one (Recommended)\" (option text: \"Each milestone has a plain-English name and a 'done when' that says what's achieved. The Critic fails any that reads as an action or a task, and the checks catch codes or ids in the name.\")\n\n7. Asked whether the draft of Service-Desk's phases and milestones was roughly right. The owner answered: \"Can you show them to me again so I can rule\". Shown the revised draft (M1 and M2 as Build 1 milestones whose sprints are their reviewed PRs; MD as Design 2 with three milestones; M3 split across Build 2 and Launch), the owner answered:\n   \"Okay I like it mostly, one thing I'm thinking of is do we have a pre project planning session? Right now the work has been somewhat iterative. But when I look at the phases and see initial discovery I would expect to see a couple of milestones instead of just the one. Maybe what I'm imagining is elements of the responsible agents workflows and that's what I'm expecting?\"\n   On where \"the chosen design running on the real back end\" belongs, the owner answered: \"I'm confused on your question\".\n\n8. Shown Discovery's stage-2 workflow (OPERATING_MODEL.md §4) as five draft standard milestones, and asked \"Should every phase carry standard milestones from the agents' workflow, plus project-specific ones where needed?\" The owner chose: \"Standard + project (Recommended)\" (option text: \"Each phase lists the standard milestones from its agent workflow (like Discovery's five above). Projects add their own on top, mostly in Design and Build. You approve the project ones; the standard ones come with the model.\")\n\n9. Asked, more simply, \"When does Design 2 end on Service Desk?\" The owner chose: \"Once the look runs on real data\" (option text: \"Design isn't done until the chosen screens work with the desk's real back end on the preview. Build 2 then starts from a working front end. This is how S-001 has it today.\")\n\nWhat this changes: S-023's milestone design (one flat project list, each milestone tagged to a phase, work tagged to milestones through the spec) is replaced by the owner's hierarchy: phase, then milestones (standard ones from the phase's workflow plus project ones), then sprints (one reviewed piece of work), then steps (the agents' sessions). A phase can be skipped by the owner's ruling at the gate before. The Critic checks that each milestone is an achievement, not a task. S-023 goes back for redesign; the relayed C3 items are asked again after it.\n\n## 2026-10-11, the standard milestones, verbatim\n\n10. Shown a fuller standard set (8 Discovery, 6 Design, 5 Build, 3 Launch, 3 Operate, 4 Review) and asked \"Is this fuller set of standard milestones the right level?\", the owner answered: \"This is a fuller set, and I like it, however I want it to go through a practical example. Show me a simple numbered list with phase, milestone - practical example with project context.\"\n11. Shown the 29 as a numbered list worked through Service Desk's records (with names reworded as achievements and \"Independently reviewed and passing\" in Build), and asked \"With the practical examples, is this standard set right?\", the owner answered: \"I think it's great, the one question I have is how does this output of milestones differs from what would be generated at the beginning of a project?\"\n12. Told that the 29 are the model's fixed checklist, the same for every project and written by no one, while a project's own milestones are drafted by the Chief of Staff in the brief during Discovery and approved at the Design gate, and asked \"With that distinction, should the 29 go into S-023 as the standard set, with project milestones drafted in each brief during Discovery?\", the owner chose: \"Yes, use it (Recommended)\".\n\n## 2026-10-11 and 12, draft 11's open questions, verbatim\n\n13. Asked which reviewed pieces of work are the sprints of \"Answer my cards and see agent usage from the desk\" (was M2): \"PR #44 and PR #52 (Recommended)\".\n14. Asked whether the design research Q-013 is the sprint of \"Know what good looks like\" (Design 2): \"Yes, Q-013 (Recommended)\".\n15. Asked which phases may be skipped (always by the owner's ruling at the gate before): \"Build, Launch, Operate (Recommended)\" (option text: \"Discovery can't be (no gate before it), Review can't be (it's how a project closes), and Design can't be, because building needs its frozen plan.\").\n16. Asked whether every project must have at least one milestone of its own, the owner answered: \"Can you go back through the rulings - tell me if that was what I ruled or if I was ruling that the standard milestones are groups above the project specific? I genuinely can't remember and ultimately I need assistance here.\" The orchestrator quoted the rulings back (answers A, B3 \"Required, as you ruled\", 2, 8 and 12): the owner had not ruled that standard milestones are groups above project ones (\"on top\" in answer 8 meant in addition, side by side), and \"Required\" was ruled before standard milestones existed. Asked again:\n   - \"How should standard and project milestones sit together within a phase?\": \"Side by side (Recommended)\" (option text: \"Each phase lists its standard milestones, then the project's own. Four levels: phase, milestones, sprints, steps.\").\n   - \"Must every project have at least one milestone of its own?\": \"Yes, at least one (Recommended)\" (option text: \"Drafted in the brief during Discovery, approved at the Design gate; the Critic fails a brief with none. Keeps your 10 Oct 'Required' ruling.\").\n   - \"When work goes back into a phase (e.g. Design 2), how should standard milestones that round doesn't redo show?\": \"Carried over as reached (Recommended)\" (option text: \"e.g. in Build 2 after a rebuild, \"Tests written before the work\" still shows reached, because the tests from Build 1 still stand. The round shows only what it actually changes.\").\n\n## 2026-10-12, draft 12's last open questions, verbatim\n\n17. Asked how the four milestones that today's records show only in part should appear (e.g. \"It's handed over\" read before the launch approval): \"Require the full record (Recommended)\" (option text: \"They show \"not recorded\" until a record of the missing part exists. Stricter, never overstates; the spec names the record to add.\").\n18. Asked whether the \"discovery\" research step is still to be renamed \"groundwork research\": \"Yes, rename it (Recommended)\".\n19. Asked whether Discovery work before the Design gate is untagged, and a project sent back to Discovery stays approved so new research then is tagged: \"Yes, that's right (Recommended)\".\n\nThe owner also said, of side by side (answer 16): \"Okay perfect I agree, side by side.\"\n\n## 2026-10-12, draft 12's review questions, and the owner's graduation model, verbatim\n\n20. Asked \"When work is sent back inside the same phase (e.g. a rebuild during Build, or re-specifying during Design), should the timeline show it as a new round, like \"Build 2\"?\", the owner answered: \"I understand the rationale, but I want rebuilds or reworks such as this to be categorized as such. I want them to be noted as some sort of iteration instead of something that implies it was an intentional second, third, fourth, etc…. Iteration\". Asked to confirm \"going back across a gate stays a numbered round (\"Design 2\"), but rework inside a phase is labelled as rework, e.g. \"Build 1 · rework 2\"\", the owner answered: \"Similar - more like Build i2 (iteration 2). Something that acknowledges we havent moved through a phase but we had to recycle through because something wasnt right.\" Asked to confirm \"iterations shown as \"Build i2\" for any go-round\", the owner answered: \"If by go-round you mean \"failed gate and we are reworking build phase\" then yes.\"\n    Reading recorded by the orchestrator: an iteration is opened only when a gate is not passed and the phase is worked through again (S-024's recycle, and the gate words that already end a run); it is shown as \"<Phase> i<n>\" (for example \"Build i2\", \"Design i2\"), never as a plain second round. Rework inside a phase that does not pass back through a gate (a rebuild or re-specify from a stop or failure card) stays inside the current iteration, as its steps.\n21. Asked \"May the Chief of Staff write a phase skip on your behalf (by proxy) at the gate into Build, or is a skip always yours to write?\": \"Always mine (Recommended)\".\n22. Asked \"If you skip Operate, which phase does a delivered project show until its evidence review?\", the owner answered: \"It should be launch and done, but within every build, launch should always have an embedded feedback / review follow up. If im understanding what you're asking correctly I see no need for the desk to be a reviewer after something has launched.\" Asked which was meant, the owner answered: \"What i mean clearly stated is that once something is launched from the service desk it should be on its own. The only way it should ever make it back into the service desk is by adding it back in because there is a problem, or add on work, or revisions are needed. I want that clean graduation, however i want to build things in a way where the ongoing review/achievement monitoring/ feedback etc is all owned entirely by the launched service or product. Is that clearer?\"\n23. Shown the restatement (the desk runs Discovery, Design, Build and Launch; at Launch the product graduates and leaves the desk and owns its own monitoring, feedback and review, designed in Design, built in Build and proven at Launch; it returns only as new work; Operate and Review stay as phases of the product's life but are owned by the product and not tracked by the desk, which shows a graduated project as \"Graduated\"; the Launch gate becomes the graduation gate, the last the owner rules on, and the Review gate and the desk's evidence reviews go; the seven Operate and Review standard milestones (23 to 29) leave the desk's checklist and Launch gains \"Its own monitoring and feedback works\" and \"Graduated\", with lessons for the operating model recorded at handover; the user representative's third gate moves from Launch → Operate to the graduation gate), the owner answered: \"... And yes to the other points\".\n24. Asked \"When a graduated product comes back with a problem, add-on work or a revision, where does it re-enter?\": \"Where it fits (Recommended)\" (option text: \"A defect goes straight to Build; add-on or revision work starts a new Discovery, scaled to its size. The Chief of Staff proposes which, you approve.\").\n\n## 2026-10-12, draft 13's open questions, verbatim\n\n25. Asked \"Launch has two gates: one into Launch and one closing it. I've read \"the graduation gate\" as the one that CLOSES Launch, ruled after the product is live and its own monitoring is shown working. Right?\", the owner answered: \"I think only one launch gate. Once closed were done. This means launch isnt really a \"\"Phase\" in the traditional sense and all of the review work and what not should be built prior too launch\".\n26. Asked \"Can Launch still be skipped, now that it's where products graduate?\", the owner answered: \"I think we shouldnt consider \"skip\" in the conventional sense. I think it should be entering a phase, determining nothing is needed, and accordingly adjusting any requirements to then move forward past it.\"\n27. Asked \"What must \"Its own monitoring and feedback works\" show to count as reached?\", the owner answered: \"It needs to be built before launch, and confirmed working at or just before launch\".\n28. Asked \"Service Desk was built outside the pipeline. How should its graduation be recorded?\": \"A ruling record, shown on its desk (Recommended)\".\n\nReading recorded by the orchestrator (to be confirmed in the next draft's owner summary):\n- 25: there is one Launch gate, and once the owner rules it the project is done and graduates. Launch is not a working phase in the usual sense: the monitoring, feedback and review the product will own are built in Build, before Launch. The two-gate shape (into Launch, then closing it) becomes one gate; the owner's approval at it is the go-live and the graduation together (the owner still approves every production deploy).\n- 26: no phase is skipped. Every phase is entered; when nothing is needed in it, the team records that, adjusts the requirements accordingly, and the phase's gate passes on that record. This replaces the skip record of answers 5, 15 and 21.\n- 27: \"Its own monitoring and feedback works\" is built in Build and confirmed working at or just before the Launch gate.\n\n## Correction to answer 23 (2026-10-12, the orchestrator)\n\nIn answer 23 the \"...\" stands for the first half of the owner's single reply, which is quoted in full in answer 20. The whole reply, verbatim, was: \"If by go-round you mean \"failed gate and we are reworking build phase\" then yes. And yes to the other points\". \"The other points\" were every point of the restatement other than the iteration one; nothing was cut beyond that first half.\n\n## 2026-10-12, draft 14's open questions, verbatim\n\n29. Asked \"Which phases can be passed with \"nothing needed\" (entered, nothing required, requirements adjusted, gate passed on that record)?\": \"Build and Launch only (Recommended)\" (option text: \"Discovery and Design always do real work, because every project needs a brief and a plan, and Launch is where it graduates.\").\n30. Asked \"When a graduated product comes back with a defect, its fix copies promises you already approved. Should that fix plan skip a fresh plan review?\": \"No fresh review for exact copies (Recommended)\" (option text: \"Goes straight to Build as you ruled. Tests are still written fresh and the fix is still independently reviewed; only the plan review is skipped, and only when nothing in the promises changed.\").\n\n## 2026-10-12, draft 14's review questions, verbatim\n\n31. Asked \"Launch is where the product goes live and graduates, and all its prep (monitoring confirmed, handover) happens before that one gate. Can Launch ever be passed as \"nothing needed\"?\": \"No, only Build can (Recommended)\" (option text: \"Every product must show its monitoring confirmed and be handed over before it graduates; only Build can be \"nothing needed\" (e.g. a research-only project). Changes your earlier \"Build and Launch\" answer.\"). This supersedes answer 29 for Launch.\n32. Asked \"After a failed gate (say Build i2), rework sometimes reaches back into a phase not yet reworked, e.g. a plan fix sends it back to Design. Should that show as Design i2?\": \"Yes, Design i2 (Recommended)\" (option text: \"Keeps the timeline in the order the work really ran: once a gate has failed, any phase worked through again is the next iteration. Rework inside a phase already being reworked stays in that iteration.\").\n33. Asked \"Service Desk was built outside the pipeline, so the tools see it as closed with a draft plan. After it graduates, how should problems and add-ons come back?\", the owner answered: \"I feel like this is overcomplicating slightly. Problems would be brought back by me. It doesn't need to be some automated process, I purely meant when something goes wrong the only way service desk would touch it again is me saying something's wrong and we need a fix or new addition\".\n34. Asked \"\"Confirmed working at or just before launch\": I've read that as the reviewer confirming the product's own monitoring running on the private preview, just before your Launch gate. Right?\": \"Yes, on the preview (Recommended)\".\n\nReading recorded by the orchestrator for 33: re-entry is not an automated process. The only way a graduated product comes back is the owner saying something is wrong and a fix or a new addition is needed; the Chief of Staff then files ordinary new work for it (answer 24's \"where it fits\" still says where it starts). The tools need not test whether the earlier project graduated or link the two mechanically; any link is a plain reference for the reader.\n\n## 2026-10-12, draft 15's review question, verbatim\n\n35. Asked \"When a launched product has a defect but its original plan was never finished and approved (like Service Desk's own plan, still a draft), how should the fix run? You said earlier \"a defect goes straight to Build\"; draft 15 added a short Design step for this case, and the reviewer flagged that as not yours yet.\" (options: \"Short Design first (Recommended)\" — \"The fix gets a quick plan written and reviewed before Build, because there's no approved plan to copy criteria from. Your note on what's wrong goes to the planner.\"; \"Straight to Build always\" — \"Build works from your note alone even with no approved plan. Faster, but nothing reviewed defines 'fixed'.\"), the owner answered: \"No correction - I didnt say it goes straight to build - or at least i didnt intend that. I meant it COULD go straight to build. Ultimately, every thing post service desk should have a plan.\".\n\nReading recorded by the orchestrator for 35: answer 24's \"a defect goes to Build\" means a defect fix may go straight to Build, not that it must. It can go straight to Build only when there is an approved (frozen) plan whose criteria the fix copies. Everything that comes back after graduation must have a plan, so a fix on a plan that was never frozen goes through a short Design first, as draft 15 has it. This confirms the drafter's reading flagged in round 14's N5.\n\n## 2026-10-12, approval of draft 17, verbatim\n\n36. Asked \"The six-phases plan (S-023) passed review. In short: six phases, with the desk running Discovery, Design, Build and Launch. You rule three gates: into Design, into Build, and one Launch gate where the product goes live and graduates. Only Build can be 'nothing needed'. Each phase has 24 standard milestones plus the project's own. After a failed gate, any phase worked through again is shown as an iteration (e.g. 'Design i2'). A launched product comes back only when you say so: straight to Build if the fix copies an approved plan, a short Design if the plan was never approved, a new Discovery if promises change. Do you approve it? It then waits for the gates spec (S-024) to be rewritten to match, and the two land together.\": \"Approve (Recommended)\" (option text: \"Locks the plan in. I start rewriting S-024 to match it, then S-025 (user representative).\"). This approves draft 17 (61a0fb3), after the PASS plan review of round 15 and the PASS confirm review of round 16 (50d7c75). The freeze lands with S-024 in one merge.\n\n## 2026-10-13, starting the joint build, verbatim\n\n37. Asked \"S-023 and S-024 are both approved. Landing them means freezing both specs, then the build: tests written first from the frozen criteria, then the tools, routing and model text changed to match, then an independent review, then a PR for you to merge. It's a large build (the trial copies alone touched about two dozen files). Should I start it now, alongside S-025's review?\": \"Start the build now (Recommended)\" (option text: \"Freeze S-023 and S-024 and begin. S-025 keeps going through review in parallel and lands after.\").\n",
+    "reviews/S-024/_owner-answers-2026-10.md": "# S-023 and S-024: the owner's answers, 10 and 11 October 2026 (verbatim)\n\n*Recorded by the orchestrator, in its own lane, so that both specs and their freeze entries cite one record (S-023 plan review round 2, N7). This file began as a byte-for-byte copy of reviews/S-023/_owner-answers-2026-10.md; the two copies have since diverged (S-024 plan review round 8, N7). This copy holds sections A to C and S-024's own answers: the five \"at approval\" answers of 2026-10-11 (numbered 1 to 5) and the rewrite's answers 6 and 7 of 2026-10-12. S-023's copy, on its branch, holds S-023's own answers, numbered 1 to 36. S-024 cites this file's as \"answer at approval <n>\" and \"rewrite answer 6\" or \"7\", and a bare \"answer <n>\" means S-023's.*\n\n*Sources. Sections A and B were first written down in the spec drafts (specs/S-023-six-phases.md at 2184045, \"Owner's rulings\"; specs/S-024-phase-gates.md at 2c9db07, \"Owner's rulings (2026-10-10)\") and are copied from there unchanged. Section C was given after the round-2 plan reviews of 2026-10-10 and is copied from the orchestrator's brief for this revision, which gives the two days together and does not say which answer was given on which day. Where a quote holds the option text as it was shown to the owner, that is marked. In section C, item 3's list is the list of recommended options as the brief relays it; the option texts as shown were not relayed, so only the owner's words \"Take all recommended\" are a direct quote there.*\n\n## A. Earlier, in Service-Desk's design lab (2026-10-09), cited by S-023\n\nThe owner's words (Service-Desk decisions/questions/P-001-design-lab-1.md:11-13; docs/design/references/README.md:36-40 there): \"I definitely want the operating model to align with some milestones. Like discovery and design are phases. That is standard and set in stone ... the milestones don't need to be identical for every project like phases should be. Milestones should be established project by project, but I want them to be lead with plain English.\" \"I'm okay with us going back into a phase I just want to visualize it as a development required iteration.\" \"For every other proposal I agree and accept the required model changes\".\n\n## B. 2026-10-10, in the orchestrator's session\n\nThe owner decided to bring design-lab rulings 3 and 4 into the model through S-023, with ruling 5 as a follow-up if it is not small (the orchestrator's summary; not a quote). Then, verbatim:\n\n1. **Phase moves:** \"I want a phase gate review established. I know this will be some additional operating design changes\", and then \"the anchor in my mind is that I'm envisioning a neat and organized 1 pager at every gate that compiles all phase related information together for me to rule on in totality\".\n2. **What the cap counts:** \"Active, in Build or Launch (Recommended)\".\n3. **Milestones required:** \"Required, as you ruled (Recommended)\".\n4. **Milestone line form:** \"Name first, code after (Recommended)\".\n5. **On S-023's first draft's questions 1, 4 and 5:** \"Take all recommended\": keep the answer word `build` on the readiness card; Design is stage 3 only; stage 2 keeps the name \"Shape\" (the recommended options, as the S-023 draft recorded them).\n6. **Service-Desk's return from Build into Design:** \"Yes, Design iteration 2 (Recommended)\".\n7. **On the plan shown for the gates** (a gate at every move, one page at each, one card with go, hold and go-back): the owner said they \"might be on\" it, with the one page as the anchor (as the S-024 draft recorded it; only the words \"might be on\" are a quote).\n8. **On a first draft of the gate page:** \"Hmm thes one pagers read very much like a linear technical bullet. In my world the stage gate is the document associated with a formal review designed to \"sell the vision, the plan and the risk\" of the project moving forward. It's the stage in which the kill or proceed decision is made. The output you gave reads to me as a log of things that have been done.\"\n9. **On the next draft:** \"Much better, only think to add is I want to see visuals as well where applicable.\"\n\n## C. 2026-10-10 to 2026-10-11, after the round-2 plan reviews\n\n1. **Milestones after approval (S-023).** The owner chose: \"Add freely, never erase (Recommended)\". The option as shown to the owner read: \"New milestones can be added at any time with your approval. One that's no longer wanted is marked dropped, never deleted or renumbered, so the timeline's history stays true. Changing a milestone's order or phase needs your ruling.\"\n2. **Gate document length (S-024).** The owner chose: \"About 350 words (Recommended)\". The option as shown read: \"Roughly the mock-up's main text: readable in two or three minutes. The Critic's view doesn't count towards it.\"\n3. **The remaining questions (S-023 and S-024).** The owner answered: \"Take all recommended\". The recommended options, as relayed:\n   - Hold: the Chief of Staff updates the case, the Critic re-reads it, and the owner gets a fresh card (two sessions per hold).\n   - Recycle can go back into any earlier phase, or stay in the phase being closed.\n   - Kill at the Review gate closes the review and records the project as killed. A wind-down plan comes later as its own change.\n   - The old answer words (build, approve, re-aim, revise, stop) keep working as before, with nothing extra to write: no Reason line needed, logged as written.\n   - The Chief of Staff can write \"proceed\" for the owner when asked, except at the launch (Operate) gate. Kill, and recycle at the Review gate, are always written by the owner.\n   - Discovery work isn't tagged to a milestone, because milestones don't exist yet.\n   - The S-020 \"discovery\" step is renamed \"groundwork research\".\n4. **Earlier decisions that still stand** (as the brief relays them): 1,600 words (S-022); the cap counts active projects in Build or Launch (stages 4 to 6); milestones are required; milestone lines put the name first and the code after; Service-Desk's return shows as \"Design, iteration 2\"; the phase gate review with the gate document; visuals where applicable.\n\n## 2026-10-11, at approval (asked one by one), verbatim\n\n1. Asked: \"S-024: the join-up review (does everything built so far fit together?) runs at the gate closing Design and at the gate closing Build. A blocking mismatch stops the gate; a minor one goes into the gate document as a risk. It goes into the new project template only, not the older one. Confirm?\" The owner chose: \"Confirm (Recommended)\".\n2. Asked: \"S-024: at the Review gate the project is already delivered. Should \"recycle\" there only mean \"stay in Operate, not ready to review yet\"?\" The owner chose: \"Stay in Operate only (Recommended)\".\n3. Asked: \"S-024: three rules I added for the gate document, not you: every fact cites its record; hold and recycle need a one-line reason; \"about 350 words\" is a hard 350-word count (visuals, captions, citations, headings and the appendix don't count). Approve them?\" The owner chose: \"Approve all three (Recommended)\".\n\n4. Asked: \"S-024: your gate \"1 pager\" is two files, the Chief of Staff's case and the Critic's separate view, so the Critic never edits the case. Your card links both and quotes the Critic's one-line recommendation up front. Is that acceptable as the one page?\" The owner chose: \"Two files is fine (Recommended)\".\n5. Asked: \"S-024: approve the four rule files (routing, reading packs, lanes, tool lists; the Critic's gate session gets read-only tools: read, search, list files), and the setting that the gate-document check can never be switched to a warning?\" The owner chose: \"Approve both (Recommended)\".\n\nAll five of the spec's open questions are answered. The spec is not yet approved for freezing: the owner's answers on S-023 the same day (reviews/S-023/_owner-answers-2026-10.md on its branch) also change this spec: a gate review checks the closing phase's milestones; the gate before a phase may propose skipping it, and the owner rules.\n\n## 2026-10-12, the rewrite's open questions (df5aea8), verbatim\n\n6. Asked: \"S-024 (the gates): there's no gate between Build and Launch now, so at the one Launch gate you're really ruling on both. Should that gate's page cover Build and Launch together?\" The owner chose: \"Yes, both together (Recommended)\" (option text: \"One page shows what was built and reviewed, then the launch prep: preview, handover, monitoring confirmed. You see everything you're signing off.\").\n7. Asked: \"Each gate's page has a 350-word limit so it stays readable. When Build is passed as 'nothing needed', the page adds a short section saying what was checked and adjusted. Should that section count toward the 350 words?\" The owner chose: \"Don't count it (Recommended)\" (option text: \"The nothing-needed record is extra, so the rest of the page isn't squeezed to make room.\").\n\n## 2026-10-13, approval of the rewrite (the owner's answer verbatim, then the orchestrator's reading)\n\nRewrite A1. Asked \"S-024 (the gates) passed review. It sets out the three gates you rule: into Design, into Build, and the one Launch gate, which covers both Build and Launch and is where the product goes live and graduates. Each gate is a one-page case written by the Chief of Staff, plus a separate view from a reviewing agent, and you answer proceed, hold, recycle, or stop. The Review gate, evidence reviews and 'skip' are gone. Build can pass as 'nothing needed' on your ruling. Each gate checks the closing phase's milestones. Fixes on launched products come back through these same gates. It lands together with S-023 in one release. Do you approve it?\": \"Approve (Recommended)\" (option text: \"Locks it in. Two small corrections from the review (two line references and an out-of-date code comment) go in first, with a quick re-check. Then I revise S-025.\").\n\nReading recorded by the orchestrator for rewrite A1: this approves the spec at 9617ca1, after the PASS plan review of round 10 (34068d5), with round 10's N1 and N2 to be applied and confirmed before the freeze. (Added after round 11: round 10's N3 was applied too, at 75a335f, and round 11 confirmed all three.) The freeze lands with S-023 in one merge.\n\n## 2026-10-13, approval of the Triage amendment (the owner's answer verbatim, then the orchestrator's reading)\n\nRewrite A2. Asked \"One small fix to the gates spec (S-024) after you approved it. When a fix on a launched product fails three times, the agent that investigates failures couldn't open it, because it wasn't given your ruling on the fix. The fix adds your ruling to that agent's reading list. It's one line in a rule file you approve, plus two tests (one for this, one confirming a re-run gate reviewer still gets the right case). It passed its quick check. Do you approve the change?\": \"Approve (Recommended)\" (option text: \"Adds it to the approved spec. S-023 and S-024 are then ready to land together.\").\n\nReading recorded by the orchestrator for rewrite A2: this approves the amendment at afaa823 (Triage's `{ruling}`, AC8's seventh pack, the PACKS row and the two AC11 cases), after the gap check (da27380) and the PASS confirm review of round 12 (59aec91).\n",
+    "reviews/S-025/_owner-answers-2026-10.md": "# S-025: the owner's words and answers, verbatim\n\n## 2026-10-12, the idea (the owner's message, verbatim)\n\n\"On a separate note - I had a thought I think is strong. Gate reviews, should be presented to a new agent type, one that represents the end user. My role is still to approve, but I'm approving the gate itself as well as the interaction and approval or rejection of a representative of the target market\"\n\n## 2026-10-12, the orchestrator's cautions and the owner's answers\n\nThe orchestrator said it is a strong idea, with five cautions: it is a simulation, not real users, and is labelled so on every gate document; it judges against a target-user profile in the brief, built from Discovery's research and approved by the owner; it runs on a different model from the Chief of Staff and never sees the Chief of Staff's recommendation or reasoning, only what a user would see; its verdict informs the owner and does not decide; and projects whose end user is the owner skip it. Asked, the owner chose, verbatim:\n\n1. \"How should the user representative be added?\" — \"Its own spec, S-025 (Recommended)\" (option text: \"Drafted now in parallel, landing right after S-023 and S-024, so those two aren't reopened.\").\n2. \"At which gates should the representative give its verdict?\" — \"Discovery → Design (Recommended)\", \"Design → Build (Recommended)\", \"Launch → Operate (Recommended)\" (not chosen: \"Build → Launch, and Review\").\n3. \"What should a \"reject\" from the representative do?\" — \"Inform, you decide (Recommended)\" (option text: \"Its verdict and reasons go into the gate document; you can proceed over a reject, with a one-line reason recorded.\").\n4. \"For projects where you are the end user (like Service Desk), what happens?\" — \"Skip it, brief says so (Recommended)\" (option text: \"The brief records \"the owner is the user\" and the gate shows the step as not needed.\").\n\n## 2026-10-13, draft 5's open questions 1, 2, 3 and 6, verbatim\n\nD5-1. Asked \"S-025 (user representative) passed review. Q1: You ruled you can go ahead over the representative's reject 'with a one-line reason recorded'. The gates also still accept the old words 'build' and 'approve'. After a reject, should those old words need the one-line reason too, so it can't be skipped by using an old word?\": \"Yes, need it (Recommended)\" (option text: \"Any word that goes ahead over a reject needs the reason.\").\nD5-2. Asked \"Q2: You said you're approving 'the interaction' with the representative. The draft shows that interaction as its record: what it looked at, what it made of each part, its reasons, and what would change its mind. Is that enough for now?\": \"Record is enough now (Recommended)\" (option text: \"Asking it your own questions before you rule would be a later change.\").\nD5-3. Asked \"Q3: By the Launch gate the product runs on its private preview, but the representative judges only the scenarios and agreed screens, not the live preview. Keep it that way for now?\": \"Scenarios and screens (Recommended)\" (option text: \"Decide later whether it should try the preview, once a project has been through the gates.\").\nD5-6. Asked \"Q4: If a project's representative model isn't set up (missing, or the same as the Chief of Staff's), every gate of that project stops at a failure card until it's fixed. The card won't name the setting; the run's log does. Keep it so?\": \"Keep it so (Recommended)\" (option text: \"Holds your rule that it always runs on a different model. The setting is made once per project.\").\n\nThese answer the spec's open questions 1, 2, 3 and 6 (the asked \"Q4\" is the spec's question 6). Questions 4 and 5 are asked next.\n\n## 2026-10-13, draft 5's open questions 4 and 5, and approval, verbatim\n\nD5-4. Asked \"S-025, Q5: four small rules the draft itself added: (a) the user-facing proposal is at most 200 words; (b) every reason the representative gives names the line it rests on; (c) if the approved user profile changes, the checks turn red until you approve the new text, but the representative can still run on it meanwhile, so you may see a verdict on unapproved text and can hold; (d) the 'simulation, not real users' label shows wherever its verdict appears, and the Chief of Staff's case and the Critic's view never carry the verdict at all. Approve all four?\": \"Approve all four (Recommended)\" (option text: \"They keep the representative short, grounded and clearly labelled.\").\nD5-5. Asked \"S-025, Q6: approve the rule files that change: routing, reading packs, lanes, tool lists (the representative gets read-only tools: read, search, list files) and the briefs. And with that, approve S-025 as a whole so it can be frozen and built after S-023/S-024 land?\": \"Approve S-025 (Recommended)\" (option text: \"Locks it in. It builds after the S-023/S-024 release, before S-026.\").\n\nReading recorded by the orchestrator: D5-4 answers the spec's question 4 (the asked \"Q5\"); D5-5 answers its question 5 (the asked \"Q6\") and approves draft 5 (7587270) after the PASS plan review of round 3 (8310273). The freeze comes after the S-023 and S-024 release lands. Round 3's one optional wording note (\"the Critic\" to \"the gate Critic\" at :318 and :361) may be applied before the freeze.\n\n## 2026-10-13, the build's stop rule, verbatim\n\nB1. Asked \"The S-025 build hit its stop rule. One existing test (from S-023) uses a sample project with an empty 'target user' section, and S-025's new rule rightly fails it. The spec didn't list that test as one to change, and a frozen spec can't be edited, so the builder stopped instead of touching it. The fix is one line in that test's sample: add 'The owner is the user.' How should I make it allowed?\": \"Tiny amendment spec (Recommended)\" (option text: \"A one-page spec that adds just this test to S-025's list of tests that change. Quick review, your approval, a ledger entry, then the build carries on. Keeps the frozen-spec rule intact.\").\n\n## 2026-10-13, S-027's approval, verbatim\n\nB2. Asked \"S-027 (the tiny amendment) passed review. It adds the line 'The owner is the user.' to one old test's made-up project, so S-025's new rule doesn't wrongly fail it. Nothing else changes. With it, all 1,533 tests pass, and the reviewer confirmed the old test still checks what it always did. Approve it, so it can be frozen and the S-025 build can carry on?\": \"Approve, freeze and build (Recommended)\" (option text: \"Then the builder makes the one-line edit, the S-025 build goes to independent review, and you get the PR.\").\n",
+    "reviews/S-026/_owner-answers-2026-10.md": "# S-026 — the owner's answers, verbatim\n\n## 2026-10-12, draft 1's open questions\n\nAsked by the orchestrator. The owner picked an option each time; the question, the option chosen and its option text are recorded word for word.\n\n1. Asked \"S-026 (plain English first): should a project's handover, the pack it hands over at launch, be checked by machine for a plain opening paragraph, the same way PRs already are?\": \"Yes, check it (Recommended)\" (option text: \"Adds one small check. A handover without the 'What this means for you' paragraph is caught automatically.\").\n2. Asked \"Should every plain opening also say what failed or was skipped, so bad news always comes first?\": \"Yes, lead with it (Recommended)\" (option text: \"Brings back an older rule the model dropped. You'd never have to dig for a failure.\").\n3. Asked \"If a handover is missing its plain opening, should that block the launch, or just show a red flag like PRs do?\": \"Block launch (Recommended)\" (option text: \"The handover is what you approve at the Launch gate, so it must read plainly. A project can relax this to a warning.\").\n4. Asked \"The cards the system shows you when it needs a decision currently list counters (stage, role, rounds) as their background. Should they get a plain-English background instead?\": \"Yes, as a follow-up (Recommended)\" (option text: \"Done in a small later change, after the gate and user-representative work lands, because both rework how those cards are made.\").\n\nNot asked; the orchestrator's defaults, open to the owner's correction: the model and charters stop calling the owner \"he\" (draft 1's question 5) as a separate wording-only change after S-023 to S-026 land; S-026 lands after S-025, in its own merge (question 6).\n\n## 2026-10-12, approval of draft 4 (the owner's answer verbatim, then the orchestrator's reading)\n\nA1. Asked \"S-026 (plain English first) passed review. It makes 'lead with what it means for you, in plain English' a rule of the operating model, so every project gets it. Bad news comes first: what failed or was skipped. It covers PRs, cards, gate pages, handovers, reports and agents' closing messages. A handover without that opening is caught automatically and blocks the launch, unless a project records that it wants a warning only. Plain backgrounds on decision cards come in a later change. It lands after the gates and user-representative specs. Do you approve it?\": \"Approve (Recommended)\" (option text: \"Locks it in. Two tiny wording tidy-ups from the review go in before it's frozen, with a quick re-check.\").\n\nReading recorded by the orchestrator for A1: this approves draft 4 (2f39731) after the PASS plan review of round 3 (d79be98), with round 3's N1 and N2 to be applied and confirmed before the freeze. The question named the landing order, so the order (S-026 after S-025) is confirmed; that it lands in its own merge was not asked and stays a default; the pronoun default (question 5) was not in the question and stays a default.\n\n## 2026-10-13, draft 6's refresh question (the owner's answer verbatim)\n\nA2. Asked \"S-026 (plain English first) was refreshed against the new main. One new test is affected: S-025's end-to-end test has a made-up handover with no plain opening, so S-026's new check rightly blocks its launch. The fix is the same one you already approved for an older test: give that sample handover a proper plain opening (and keep the check strict, not warn-only). Since S-026 isn't frozen yet, it just goes in its list of tests that change. OK to add it?\": \"Yes, add it (Recommended)\" (option text: \"Then a quick re-check of S-026, freeze, build and a PR. Nothing else about S-026 changes.\").\n",
+    "reviews/S-028/_owner-answers-2026-10.md": "# S-028 — the owner's answers, verbatim\n\n## 2026-10-13, choosing the next work\n\nAsked \"PR #28 is merged, so all four specs are live (v3.3.0). What should I start next? Pick any.\": \"Pronoun clean-up (Recommended), Bring Service Desk to v3.3, Small follow-up fixes, Desk mock-ups to new model\" (option text for \"Pronoun clean-up (Recommended)\": \"One small wording-only change: the model, templates and Service Desk's frozen plan stop calling you 'he/his'. Quick to review.\").\n\nReading recorded by the orchestrator: this is S-026's default 5 (a separate wording-only change after S-023 to S-026 land), now chosen. Service Desk's own copies change through its v3.3 sync and pronoun PR, not here.\n\n## 2026-10-13, approving the freeze\n\nAsked \"S-028 (pronoun clean-up) passed plan review on round 3. It changes wording only: the rulebook, the Chief of Staff's instructions, two project forms and two workflow notes say \"the owner\" or \"they\" instead of he/his/him, and two old tests are updated to match. No rule's meaning changes. It does not change Service Desk: that is Service Desk's low-risk PR 2, plus one governance line in its next model sync. Approve it, freeze it and build it?\": \"Approve and build (Recommended)\" (option text: \"Freeze S-028 now, build it in two lanes, review it, then open the POOM PR (version 3.3.1) for your review notes.\").\n",
+    "reviews/S-029/_owner-answers-2026-10.md": "# S-029 — the owner's answers, verbatim\n\n## 2026-10-13, open question 1\n\nAsked \"For S-029 (small follow-up fixes): should the gate Critic still be able to read an earlier user-rep \"no\" in its own records, even though a gate case may no longer quote it?\": \"Accept as known limit (Recommended)\" (option text: \"The Critic sees the project's own records, so hiding one is awkward; the reject is already on record. S-029 states this plainly.\").\n\n## 2026-10-13, approving the freeze\n\nAsked \"S-029 (small follow-up fixes) passed plan review on round 4. It fixes the rare clock-test failure, refuses a handover summary that only repeats the form's guidance, checks .markdown and capital-letter file names too, keeps stray proposal files away from the user rep, and stops a later gate case quoting any line of a decision where you went ahead over the user rep's \"no\". One more limit was found after your answer: if you answer a reject with hold or recycle, your written reason may mention the \"no\", and a later case could quote that; only the Critic checks for it. Approve it, with that second limit, freeze it and build it?\": \"Approve and build (Recommended)\" (option text: \"Freeze S-029 with both known limits, build it (tests first), review it, then open the POOM PR (version 3.3.2, after S-028).\").\n\n## 2026-10-13, after the build review: the plan stop rule\n\nAsked \"S-029 passed its build review, but the reviewer caught a slip of mine: the plan failed review three times, which is the limit, and I ran a fourth round without first giving you the stop-rule choice (re-specify, re-scope, drop, or one focused confirmation review). Round 4 was a text-only check of one paragraph, and you then approved the freeze knowing it was round 4. How should that be recorded?\": \"Record as confirmation (Recommended)\" (option text: \"A ledger ruling records round 4 as the one focused confirmation review you would have been offered; S-029 goes on to its PR unchanged.\").\n\nAsked \"The reviewer thinks S-023 and S-024 (16 and 12 plan rounds) may have the same gap: no stop-rule ruling in the ledger after L-0103. Should the Critic (Triage) trace whether those were covered?\": \"Yes, trace it (Recommended)\" (option text: \"A read-only Triage check of S-023 and S-024's records; findings come back to you, nothing changes without your ruling.\").\n",
+    "reviews/S-030/_owner-answers-2026-10.md": "# S-030 — the owner's answers, verbatim\n\n## 2026-10-13, after the Triage trace of the plan stop rule\n\nAsked \"The Critic's trace found a real, repeated gap, and it's mine: since 29 Sept I've let plan reviews run past the three-round limit without giving you the stop-rule choice. S-023 ran 16 rounds and S-024 ran 12; S-022 and S-029 also went past. S-025 and S-026 were fine. The cause: nothing I read each session tells me to apply that rule to this repository's own specs (the automatic route that enforces it only covers projects run through the pipeline), and the old rulings that set the practice have dropped out of my reading list. Your approvals of those specs still stand. What should we do?\": \"Record and fix (Recommended)\" (option text: \"One ledger ruling records S-022, S-023 and S-024 as having run past the limit with your later approvals standing; plus one line in the model's always-read text (AGENTS.md) so I offer you the stop-rule card at every third failed plan round. A small R3 change, reviewed as usual.\").\n\nThe trace it answers is verbatim on orch/s029-review-followups at reviews/S-029/_triage-plan-stop-rule-verbatim.md (commit 1acd5f7), with the earlier ruling for S-029 itself, L-0141.\n\n## 2026-10-13, after plan review round 2 (PASS)\n\nAsked \"S-030 (the plan stop rule) passed plan review on round 2. One point is yours: after you choose \"rewrite it\" or \"narrow it\" at the limit, does the round count start again for the new draft? If it doesn't, every later failure comes straight back to you.\": \"Start again (Recommended)\" (option text: \"A rewritten or narrowed plan is a new draft and gets three fresh rounds; a \"one last check\" does not reset, so its failure comes back to you. One added sentence in the rule.\").\n\nAsked \"With that settled, approve S-030, freeze it and build it? It adds the one rule line to the instructions every session reads, and the ledger records that S-022, S-023 and S-024 ran past the limit with your approvals standing.\": \"Approve and build (Recommended)\" (option text: \"Freeze S-030, make the one-line change, review it, then open its PR (after PR #30 lands, since it rests on that PR's records).\").\n",
+    "reviews/S-031/_owner-answers-2026-10.md": "# S-031 — the owner's answers, verbatim\n\n## 2026-10-16, on Q-022 (questions/Q-022-approve-s031.md), after plan review round 3 (PASS)\n\nThe owner read Q-022 on the Service Desk's trial view, which for this repository (operating model v2.5.1, rulings in the ledger) offers the ruling to copy to the session rather than a GitHub link. The owner asked in the session: \"So using the app for 031 there isn’t a link to GitHub?\" The orchestrator explained the copy route and listed the options as put (A. Approve and build; B. Change it first; C. Drop it). The owner's answer, verbatim: \"A\"\n\nRead as option A as put: \"Approve and build — the spec is frozen as reviewed (round 3 PASS), the Tools builder writes the test then the three trigger lines, the Reviewer checks it, and you merge.\"\n",
+    "reviews/S-032/_owner-answers.md": "# S-032: the owner's answers, verbatim (2026-10-16, in the session)\n\n1. \"Under the new operating-model change, each phase's standard milestones get a line saying \\\"taken on\\\" or \\\"skipped\\\", with why. Who may mark one as skipped?\" Answer: \"Any, with your gate ruling (Recommended)\" (option text: \"The agents may mark any standard milestone skipped, with its why; you approve at the phase gate, and every check still applies. A change from \\\"taken on\\\" to \\\"skipped\\\" after that gate counts as a ruling you make, so nothing gets quietly dropped.\"). The other option offered: \"Only from a fixed list\".\n\n2. \"Each pull request will carry its Context facts and Why. Should they also be kept in the project's own history, not only on GitHub's pull-request page?\" Answer: \"Yes, keep them (Recommended)\" (option text: \"A one-time GitHub setting per repository makes every merge commit carry the pull request's description, so the facts and why live in the project's history even if GitHub's pages change. You'd flip it once per project; the steps go in each project's setup guide.\"). The other option offered: \"GitHub only\".\n\n3. After plan review round 2: \"Your earlier ruling: switching a standard milestone from \\\"taken on\\\" to \\\"skipped\\\" after its phase gate needs your ruling. What about the other changes after the gate?\" Answer: \"Dropping needs you (Recommended)\" (option text: \"Anything that drops work needs your ruling: taken on to skipped, removing a line, or adding one as skipped. Taking on more work (skipped to taken on, or adding one as taken on) only needs the reviewer's check.\"). The other options offered: \"Every change needs you\", \"Only what you said\".\n\n4. On Q-023 (questions/Q-023-approve-s032.md), after plan review round 3 (PASS): \"Approve S-032 (why lines on milestones, and facts and why on every pull request) so it can be frozen and built?\" Answer: \"A. Approve and build (Recommended)\" (option text: \"The spec is frozen as reviewed (round 3 PASS), with round 3's notes folded into the freeze commit; the texts land first, the Tools builder writes the tests then the check changes, the Reviewer checks it, and you merge. Version 3.4.0.\"). The other options offered: \"B. Change it first\", \"C. Drop it\".\n",
+    "reviews/S-033/_owner-answers.md": "# S-033: the owner's answers, verbatim (2026-10-17, in the session)\n\n1. \"The desk only sees records on a project's main branch. Today an agent's question to you reaches main only when you merge a pull request, so an ask in chat is invisible on the desk while it's open. How should a filed ask get onto the desk?\" Answer: \"Agents merge asks (Recommended)\" (option text: \"A standing permission, narrower than the overnight one: the Orchestrator may merge pull requests that only add or close a question file, or add the Chief of Staff's session records, once every check is green. The ask shows on the desk within minutes. Your answer is still your words, quoted exactly. Code, specs, deploys and verdicts still wait for you. You can withdraw it any time.\"). The other options offered: \"You merge each ask\" (\"No new permission. Each ask arrives as a small pull request: you merge it, then answer. One extra tap per ask, and the desk shows it only after you merge.\"), \"Desk reads unmerged asks\" (\"No new permission and no extra tap. The desk is changed to also read question files in open pull requests. That's more desk work, and it ties the desk to how pull requests are named.\"), \"Record after only\" (\"Asks stay in chat. Each answer is recorded with the time it was asked and answered, so the counts are right afterwards, but the desk still can't show an ask while it's open.\").\n\n   The owner's request that started this work: \"Go ahead and\" (2026-10-17, the message ended there), answering the session's \"The next item on your list is filing every ask in its project, together with the model changes behind it: recording Chief of Staff sessions; marking milestones \\\"reached\\\"; putting Milestone and Context on questions and cards. Say \\\"go ahead\\\" when you want it started.\" (its three bullets are joined here with semicolons)\n\n2. After plan review round 3 (FAIL, one blocking finding), under the stop rule: \"The third review found one real gap. When you answer a question from the desk, your answer is saved, but the question file stays behind. Under the new checks, that leftover would turn the project's checks red and pause the agents. The fix is small: answering from the desk counts as closing the question, and the automatic job may also tidy away a question file whose answer is already saved. That still falls under 'close a question file'. There are also 11 minor notes to fold in. How should I go on?\" Answer: \"Fix, recheck the fixes (Recommended)\" (option text: \"I make the fix and fold in the 11 notes. The Reviewer then checks just those changes once more before I bring the spec to you for approval. It takes a little longer, and it's safer.\"). The other options offered: \"Fix, then approval\" (\"I make the fix and the notes and bring the spec straight to you for approval, with no fourth review. Faster, but nobody checks the fix before it's frozen.\"), \"Pause it\" (\"Leave the spec as a draft and move on to the next item on your list.\").\n\n3. On Q-024 (questions/Q-024-approve-s033.md), after plan review round 4 (PASS): \"S-033 passed review. Every ask of yours gets filed where the desk can see it. Only small filings are merged automatically, under the permission you chose. Chief of Staff sessions are logged, and milestones you accept are marked reached. Approve it so it can be frozen and built? (Full text: specs/S-033-file-every-ask.md on branch orch/s033-file-every-ask; this question is filed as questions/Q-024-approve-s033.md.)\" Answer: \"A. Approve and build (Recommended)\" (option text: \"The spec is frozen as reviewed (round 4 PASS, its notes already folded in). The texts land first, then the Tools builder writes the tests, the checks and the new workflow, the Reviewer checks it, and you merge. Version 3.5.0. Service-Desk then adopts it in its own pull request, where your answer becomes its permission entry.\"). The other options offered: \"B. Change it first\" (\"Say what to change; it goes back to plan review.\"), \"C. Drop it\" (\"The desk keeps showing asks only once they're recorded, and \\\"not recorded\\\" for the rest.\").\n",
+    "reviews/S-034/_owner-answers.md": "# S-034: the owner's answers, verbatim (2026-10-24, in the session)\n\n1. On Q-025 (questions/Q-025-approve-s034.md, on main at 4c545e7), after plan review round 3 (PASS) and the Reviewer's PASS on PR #37. The owner first said, of the desk: \"S-034 is on the desk, but it's can't answer it?\" (the desk offers a v2.5 project's question as text to give the session, not as a link, since this repository records rulings in its ledger). The session then asked: \"S-034 (every sprint lists its tasks, and each step leads back to it): approve it so it can be frozen and built?\" Answer: \"A. Approve and build (Recommended)\" (option text: \"Freeze as reviewed, with all three recommended answers: drafts from the start in public projects; added tasks marked \\\"added: why\\\"; tasks left undone shown beside the count, not in it. Then build, review, and you merge (version 3.6.0).\"). The other options offered: \"B. Approve, other answers\" (\"Approve, but answer one or more of the three choices the other way. Say which in a note; the spec takes those changes before it's frozen.\"), \"C. Change it first\" (\"Say what to change; it goes back to plan review.\"), \"D. Drop it\" (\"Sprints keep only their Why; the desk shows \\\"not recorded\\\" for tasks and steps.\").\n\n   So the spec's three open questions are answered as recommended: 1, \"Yes, as drafts\"; 2, \"Mark them\"; 3, \"No, show them apart\".\n",
+    "reviews/S-035/_owner-answer-q026.md": "# S-035: the owner's answer to the stop card Q-026, verbatim (2026-11-04, in the session)\n\nQ-026 (questions/Q-026-s035-stop.md, on main at d98723d, PR #40, the Reviewer's PASS at reviews/40/reviewer.md) was put to the owner in session session_01QBwHGMwrG5sPqzJg8VyemJ by the session's question tool, since the desk offers a v2.5 project's question as text, not as an answer link. The question as asked: \"Stop card Q-026: the plan that lets the briefing work have a plan of its own (S-035) failed its third review on one bookkeeping point (five changed rules from an earlier plan not listed). How should it go on?\" The options offered: \"Confirm (Recommended)\" (\"Add the five missing entries, check the other earlier plans for more, then one short review of only that fix. A fail there comes straight back to you.\"), \"Re-specify\" (\"A new draft with its review count reset, and full reviews of the whole plan again (up to three).\"), \"Re-scope\" (\"Narrow the plan (e.g. drop moving small work into its own plan), then a new draft from review one.\"), \"Drop\" (\"No plan per project. The briefing work and Model-Lab's second idea stay blocked.\").\n\nAnswer: \"Confirm (Recommended)\", which maps to option A, one focused confirmation review. Recorded as L-0150.\n",
+    "reviews/S-035/_owner-answer-q027.md": "# S-035: the owner's answer to the stop card Q-027, verbatim (2026-11-04, in the session)\n\nQ-027 (questions/Q-027-s035-stop-2.md, on main at 3753ffe, PR #41, the Reviewer's PASS at reviews/41/reviewer.md) was put to the owner in session session_01QBwHGMwrG5sPqzJg8VyemJ by the session's question tool. The question as asked: \"Stop card Q-027: the focused check of the one-plan-per-project plan (S-035) failed on its record, not its design: its check of earlier plans' rules left out about a dozen (judged unchanged), and my last-minute edit left stale references. How should it go on?\" The options offered: \"Re-specify (Recommended)\" (\"Rewrite as draft 5, with the check of earlier plans done as a fixed, repeatable search; full reviews again from round one (likely 1-3).\"), \"Second focused check\" (\"Rule that the stop rule's one focused check may be offered twice: one writing pass, then one short check of only the fix.\"), \"Re-scope\" (\"Narrow the plan, then a new draft from round one. Nothing found calls for a narrower plan.\"), \"Drop\" (\"No plan per project. The briefing work and Model-Lab's second idea stay blocked.\").\n\nAnswer: \"Re-specify (Recommended)\", which maps to option A. Recorded as L-0151.\n",
+    "reviews/S-035/_owner-answer-q028.md": "# S-035: the owner's answer to Q-028, verbatim (2026-11-04, in the session)\n\nQ-028 (questions/Q-028-approve-s035.md, on main at 63b39c6, PR #43, the Reviewer's PASS at reviews/43/reviewer.md) was put to the owner in session session_01QBwHGK3RYTVPrSa4MEcix4 by the session's question tool. The question as asked: \"Q-028 (operating model): approve S-035, so new work on an existing product (like the desk's briefing page) gets its own plan, brief, milestones and success measure instead of borrowing the first project's? It passed its latest plan review with nothing blocking; all 1,902 tests pass in a trial copy; fully reversible. A also takes yes on its two open choices: (1) the plain-English check also reads hand-over documents in a project's own folder; (2) the check of earlier rules counts every mention, not one per line.\" The options offered: \"A: approve and build (Recommended)\" (\"Frozen as reviewed, with yes to both choices. Built as version 3.7.0, reviewed, and you merge; the desk and Model-Lab adopt it later in their own PRs.\"), \"B: approve, other answer\" (\"Approve, but say no to one or both choices (say which in a note); the spec takes that change before it is frozen.\"), \"C: change it first\" (\"Say what to change; it goes back to plan review as a new draft.\"), \"D: drop it\" (\"Each repository keeps one plan; the briefing page shares the desk's plan or waits, and Model-Lab's second idea stays blocked.\").\n\nAnswer: \"A: approve and build (Recommended)\", which maps to option A, with the recommended answer (yes) to the spec's open questions 7 and 8. Recorded as L-0152.\n",
+    "reviews/S-035/_owner-answers.md": "# S-035: the owner's answers, verbatim (2026-11-03, in the session)\n\n1. On draft 1's four open questions, put in session session_01QBwHGJj8xSAqpKWLY9qhk5 on 2026-11-03 by the question tool, before plan review round 1, each with its options as written below. The owner's answers:\n   - \"S-035 (one plan per project): where should a new piece of work's plan live, e.g. the desk's pull-request briefing work?\" Answer: \"First stays, later in folder (Recommended)\". Options offered: \"First stays, later in folder (Recommended)\" (\"The desk's plan stays where it is, unchanged. Each later piece of work gets its own file in a projects folder. Nothing existing moves.\"); \"Every plan in the folder\" (\"The desk's plan moves too. Tidier, but every live plan, its history and the desk's own reading have to move.\"); \"One file lists the plans\" (\"The current plan becomes a list pointing to each piece of work's plan.\").\n   - \"S-035: may small later work still add a few milestones to the first plan, marked for itself, as today?\" Answer: \"Yes, for small additions (Recommended)\". Options offered: \"Yes, for small additions (Recommended)\" (\"Allowed as today. That work then shares the first plan's brief, and its 'Success defined' and 'Scope agreed' marks show as not recorded rather than borrowed.\"); \"No, always its own plan\" (\"Every new piece of work with milestones gets its own file; the old way is retired.\").\n   - \"S-035: who is the target user for each piece of work in a project?\" Answer: \"One per project for now (Recommended)\". Options offered: \"One per project for now (Recommended)\" (\"Every plan in a project shares one target-user profile, or says you are the user. Today you are the user for both projects' new work. A later change can split it.\"); \"Each piece of work its own\" (\"Each plan may name its own profile now. More change now: the user representative, its reading list and the profile check.\").\n   - \"S-035: does each new plan also say what the work is for (the 'intent' part), or only the brief?\" Answer: \"Yes, both parts (Recommended)\". Options offered: \"Yes, both parts (Recommended)\" (\"A later plan has its own intent section, so the desk can later show what each piece of work is for.\"); \"Brief only\" (\"Later plans hold the brief only; the intent stays the first plan's.\").\n\n   So the spec's four open questions are answered as recommended: 1, docs/PROJECT.md stays the first item's plan and later plans go in docs/projects/; 2, ` · for:` lines stay allowed for a later item without a plan of its own; 3, one target-user profile per repository; 4, a later plan has both parts. These are answers to draft 1's questions, not approval of the spec's freeze, which follows plan review.\n",
+    "reviews/S-036/_owner-answer-q029.md": "# S-036: the owner's answer to Q-029, verbatim (2026-11-05, in the session)\n\nQ-029 (questions/Q-029-approve-s036.md, on main at 9924126, PR #48, the Reviewer's PASS at reviews/48/reviewer.md) was put to the owner in session session_01QBwHGKpfNMbQeEnVRHpmEe together with Q-030 and the desk's question on the card fix's standard lines, with the recommended word for each in plain text (\"A: approve and build\"). At the owner's request the session first went over each option's impact. The owner then answered all three in one message:\n\n\"Merged, I want to go with your reccomendations on all of them\"\n\nAnswer: option A, approve and build, the recommendation. Recorded as L-0156.\n",
+    "reviews/S-037/_owner-answer-q030.md": "# LL-035's route: the owner's answer to Q-030, verbatim (2026-11-05, in the session)\n\nQ-030 (questions/Q-030-ll035-route.md, on main at 9924126, PR #48, the Reviewer's PASS at reviews/48/reviewer.md) was put to the owner in session session_01QBwHGKpfNMbQeEnVRHpmEe together with Q-029 and the desk's question on the card fix's standard lines, with the recommended word for each in plain text (\"A: report, don't fail, where history is cut short\"). At the owner's request the session first went over each option's impact. The owner then answered all three in one message:\n\n\"Merged, I want to go with your reccomendations on all of them\"\n\nAnswer: option A, the recommendation. Recorded as L-0155; the plan that carries it out is S-037.\n",
+    "reviews/S-037/_owner-answer-q031.md": "# S-037: the owner's answer to Q-031, verbatim (2026-11-05, in the session)\n\nQ-031 (questions/Q-031-approve-s037.md, on main at 77cbedc, PR #49, the Reviewer's PASS at reviews/49/reviewer.md) was put to the owner in session session_01QBwHGKAZuqWeeC6Mst4w88, once PR #49 was merged, with the recommended word in plain text (\"My recommended word: A (approve and build, as version 3.7.2)\"). The owner answered through the session's question prompt, choosing:\n\n\"A — approve and build (Recommended)\"\n\nAnswer: option A, approve and build, the recommendation. Recorded as L-0157.\n",
+    "reviews/S-038/_owner-answer-q032.md": "# S-038: the owner's answer to Q-032, verbatim (2026-11-14, in the session)\n\nQ-032 (questions/Q-032-approve-s038.md, filed at 2a19a74 on branch claude/chief-of-staff-p005-la55js, after plan review round 2's PASS at reviews/S-038/_plan-review-round2-verbatim.md) was put to the owner in session session_01QBwHGKbJwQiq23S3G2JJet through the session's question prompt, with option A marked recommended. It was asked before the question file reached main, because the question and its answer travel in the same pull request as the build; this record says so. The owner chose:\n\n\"Approve and build (Recommended)\"\n\nAnswer: option A, approve and build, the recommendation. Recorded as L-0158.\n",
+    "reviews/S-039/_owner-answer-confirm-fail.md": "# S-039: the owner's choice after the confirmation review failed, verbatim\n\n*Recorded by the Orchestrator (Service-Desk session session_01QBwHGLXXkhRcVUApAfRHXs), 29 November 2026, after the one focused confirmation review (FAIL; reviews/S-039/_plan-review-confirm-verbatim.md), under L-0162.*\n\n## Put to the owner, in the session\n\"The sandbox-test fix (S-039) failed its one confirmation review, again on my drafting: the patch points I wrote for two of the hand-runs contradict the folder rule I wrote in the same draft, and I changed one line your ruling had not allowed. The aim and the diagnosis stand: four reviewers have found the fix itself sound, and the sandbox holds. The idea: a test that can tell a sound sandbox from a leaking one. Established: what goes wrong, and the fix's core (file outside /tmp, read back, refusal pinned as read-only). Left open: how many hand-runs prove it; mine grew past what I could keep consistent. Outlook: Plan adjusted, with a process fault (mine). How sure am I: medium-high that a shorter spec passes; what would change it: a reviewer finding the core itself wrong. The stop rule's remaining choices:\"\n\nOptions as shown:\n- Fresh, shorter spec (Recommended): \"Brings: a new draft, rounds reset, keeping the core and cutting the hand-runs to the few that matter, written next session with a fresh context, so this session finishes batch 1 and the desk spec. Asks of you: waiting one session for the test fix. Costs: one to three review rounds.\"\n- Fresh spec, now: \"Brings: the same fresh, shorter draft written in this session. Asks of you: nothing more now. Costs: this session's attention, shared with batch 1 and the desk spec, where my slips came from.\"\n- Close, to be redefined: \"Can't be undone. Brings: S-039 closes as it stands; the fix comes back another way, by your new order. The test stays red meanwhile.\"\n- Drop the fix: \"Can't be undone. Brings: the test stays as it is, failing wherever the sandbox tool is installed, though the sandbox holds.\"\n\n## The owner's answer, verbatim\n\"Fresh, shorter spec (Recommended)\"\n",
+    "reviews/S-039/_owner-answer-stop.md": "# S-039: the owner's choice at the plan stop rule, verbatim\n\n*Recorded by the Orchestrator (Service-Desk session session_01QBwHGLXXkhRcVUApAfRHXs), 29 November 2026, after plan review round 3 (FAIL; reviews/S-039/_plan-review-round3-verbatim.md).*\n\n## Put to the owner, in the session\n\"The sandbox-test fix (model spec S-039) failed its third plan review on one line I forgot to delete: draft 3 added a new line saying who reruns the proof, and left the old one, which names the Reviewer, who can't install anything. The reviewer checked everything else live with the sandbox tool and found it sound. The model's stop rule says a third failure comes to you before any fourth round. The idea: make the test that proves the checks' sandbox holds actually able to tell. Established: the sandbox holds; the test's file sits where the sandbox swaps in a private copy (reproduced here). Next: your choice below. Outlook: on plan, with a process fault (my slip). How sure am I: high; what would change it: a new blocking finding on the confirmation pass. What next?\"\n\nOptions as shown:\n- Confirmation review (Recommended): \"Brings: I delete the stale line and fold in the six small clarifications round 3 suggested; one focused review checks only those changes. Asks of you: nothing more unless it fails, when it comes back to you. Costs: one short review. Offered once.\"\n- Start a fresh spec: \"Brings: a new draft from scratch, rounds reset. Asks of you: nothing now. Costs: three more possible rounds for a spec that is sound but for one line.\"\n- Close, to be redefined: \"Can't be undone. Brings: the spec closes as it stands; the fix would come back another way. Asks of you: a new order for the test fix. The red test stays red meanwhile.\"\n- Drop the fix: \"Can't be undone. Brings: the test stays as it is, failing wherever the sandbox tool is installed, though the sandbox holds. Asks of you: accepting a test that can't tell a sound sandbox from a leaking one.\"\n\n## The owner's answer, verbatim\n\"Confirmation review (Recommended)\"\n",
+    "reviews/S-040/_owner-answer-q034.md": "# S-040: the owner's answer to Q-034, verbatim (2026-11-30, in the session)\n\nQ-034 (questions/Q-034-approve-s040.md, filed at 72dbee7 on branch claude/chief-of-staff-p005-yykvsd, after plan review round 3's PASS at reviews/S-040/_plan-review-round3-verbatim.md) was put to the owner in Service-Desk session session_01QBwHGMCJ91mJezvW6zAsTf through the session's question prompt, with option A marked recommended. It was asked before the question file reached main, because the question and its answer travel in the same pull request; this record says so. The question as put: \"The small tools plan that batch 1 waits on (S-040) passed its third review, after failing the first two on my drafting. Once built, it makes the plan and question templates take batch 1's forms, and lets the session-lines check accept the new fields. An answer you give still marks a milestone reached, in the old wording or the new. Approve it so it can be frozen and built? It's reversible. (The question is filed in the model repository as Q-034.)\" Options: \"Approve and build (Recommended)\"; \"Change it first\"; \"Drop it\". The owner chose:\n\n\"Approve and build (Recommended)\"\n\nAnswer: option A, approve and build, the recommendation. Recorded as L-0166.\n",
+    "reviews/S-041/_owner-answer-ci-correction-and-n1.md": "# S-041: the owner's answer on the spec's CI statement and on N1, verbatim (2026-11-30, in the session)\n\nPut to the owner in Service-Desk session session_01QBwHGLg3UL2FrFUkyGxtgH, in chat, after S-041's build review round 3 (reviews/S-041/_build-review-round3-verbatim.md, open questions 2 and 3). The owner asked \"What is your recommendation for the two?\", and was given these two recommendations:\n\n1. \"The spec's mistake about CI: yes, record it in the ledger. Keep it to a short correction and leave S-041 as it is.\" The reasons given: the spec told the owner at approval that GitHub's checks skip the sandbox test, which they do not; the mistake changes no outcome, so one append-only entry is enough, saying the statement was wrong, that the test runs in CI (failing on main, passing with the fix), and that this strengthens the proof; and it lands in a small follow-up pull request after #66 merges, not in #66.\n2. \"The hand-runs repeated in the builder's own container: accept it.\" The reasons given: three of the four things the repeat proves now have independent evidence (the old test failing and the fixed one passing, from CI; the without-the-tool case, from the Orchestrator's run in a different container and the Reviewer's); only run (c), which deliberately leaks the sandbox, rests on one container, and two reviewers found its record consistent; a rerun would mean installing the sandbox tool in a fresh container to repeat one run.\n\nThe owner answered:\n\n\"I agree with both recommendations\"\n\nAnswer: both recommendations accepted. Recorded as L-0167.\n",
+    "reviews/S-041/_owner-answer-q033.md": "# S-041: the owner's answer to Q-033, verbatim (2026-11-30, in the session)\n\nQ-033 (questions/Q-033-approve-s041.md, filed at 2981b9d on branch claude/chief-of-staff-p005-uxqgoz, after plan review round 1's PASS at reviews/S-041/_plan-review-round1-verbatim.md) was put to the owner in Service-Desk session session_01QBwHGMLWzp7jH53Evoj2Tk through the session's question prompt, with option A marked recommended. It was asked before the question file reached main, because the question and its answer travel in the same pull request (#65); this record says so. The question as put: \"The sandbox test's fresh, shorter plan (S-041, filed as Q-033 in the operating model's pull request #65) passed its first review with nothing blocking; the reviewer ran all three hand-runs against the real sandbox and got what the plan says. It moves the test's file to where the sandbox shows the real one, makes the test read it first, then checks a write is refused. Approve it to be frozen and built? It is reversible.\" Options: \"Approve and build (Recommended)\"; \"Change it first\"; \"Drop it\". The owner chose:\n\n\"Approve and build (Recommended)\"\n\nAnswer: option A, approve and build, the recommendation. Recorded as L-0165.\n",
+    "reviews/S-042/_owner-answer-q035.md": "# S-042: the owner's answer to Q-035, verbatim (2026-11-30, in the session)\n\nQ-035 (questions/Q-035-approve-s042.md, filed on branch claude/awesome-dijkstra-ohhijh in pull request #68, after plan review round 3's PASS at reviews/S-042/_plan-review-round3-verbatim.md) was put to the owner in Service-Desk session session_01QBwHGHxgG2v4emgUwqqipg through the session's question prompt, once #68 was open, with option A marked recommended. The prompt as put: \"Q-035: approve the records-change plan (a 'Recorded: the owner's own answer' tag for your answers, apart from the proxy tag for decisions made on your behalf)? It failed two reviews and passed the third with six wording notes, all applied. I set the third review's bar at 'can it be built and come out right'; the reviewer says a stricter reading might have failed it. Nothing is irreversible.\" Options: \"Approve and build (Recommended)\", \"Treat round 3 as a failure\", \"Change it first\", \"Drop it\".\n\n\"Approve and build (Recommended)\"\n\nAnswer: option A, approve and build, the recommendation. Recorded as L-0168.\n"
+   },
+   "commits": [
+    {
+     "sha": "8e459fdff02f4bfc8df95de654867134e9c375c4",
+     "node_id": "C_kwDOUpi1tdoAKDhlNDU5ZmRmZjAyZjRiZmM4ZGY5NWRlNjU0ODY3MTM0ZTljMzc1YzQ",
+     "commit": {
+      "author": {
+       "name": "shumpmaster",
+       "email": "redacted@invalid",
+       "date": "2026-11-30T16:35:23Z"
+      },
+      "committer": {
+       "name": "GitHub",
+       "email": "redacted@invalid",
+       "date": "2026-11-30T16:35:23Z"
+      },
+      "message": "The timeline's records, batch 1 (3.8.0), with its pinned forms (S-040, 3.8.2) and the sandbox test's fix (S-041, 3.8.1); carries #65 on (#66)",
+      "tree": {
+       "sha": "d796a453f901683644a06a7979a3b38ef920404a",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/trees/d796a453f901683644a06a7979a3b38ef920404a"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/commits/8e459fdff02f4bfc8df95de654867134e9c375c4",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrDaXLCRC1aQ7uu5UhlAAAelgQAGavVUx6RLavkOXBR8TY4nTH\nX2AxQWc885ZAwk66vfPvlMLeZpDWRkB3MaP2ilGqs9Wzgx2r5Fakty3bzXV0MY0J\nfayDYB7bH1WhVFSdJPq0mvkNMqS2cAiLxbT4u2Lxs02ks7Rhf+vbkNQmpJ8Dzila\nHQAX8MiJUhR8gL20hnhK1yRZRjgANk0is7KRRn73gDohLyUhTz0uRApH00KgAdCN\nNfMVwzNcnuLXglpdcjYELOFuqCqdvwzwEkFQv7chh9aqD+WmYitsst4nzeRk7yzL\nrT/+pU4JYp913Nmf/2PsXgEmYtNXjnNmyPAe5273AsuEx1712l65ZvrPDaQ1sMwB\nJfSQEqtLJm2bA5/Sj3Gy51vqYQML4RbAyBbVxRvoKhfq/SuGqynuALkfF+AeEDX/\ncHFEgBs7+g6yuyC+KsV7b/JjsZUMeA2PGYwzr+WmXxhSmPJLRfIbxigVLrMtu6Ni\n0a40uMFtvtgGwxyOsHIyO92TIIIv0LilfUf+f6dKVHpjQbHiNOdrpMkRELtpOEaI\n3qLVG0l8cQQfvxE+FWqOTJlvvEhNEYtNYwf/0++cmsG0mVxRWcailqsMMEuN/z1A\nCPykD8dM+3KIoh9bssusboJY+b3HTHh5obb94+/5YonevxR4MJzMMBLsvlAVZFMf\n6Tj8c4rt0qi7EIz6gkg4\n=EgiL\n-----END PGP SIGNATURE-----\n",
+       "payload": "tree d796a453f901683644a06a7979a3b38ef920404a\nparent e2b5bc0b394bef5cf6243d37c624839efe2254a3\nparent 59f18ecc6d0f8739f8d26da51de958fdef214db0\nauthor shumpmaster <redacted@invalid> 1796056523 -0600\ncommitter GitHub <redacted@invalid> 1796056523 -0600\n\nThe timeline's records, batch 1 (3.8.0), with its pinned forms (S-040, 3.8.2) and the sandbox test's fix (S-041, 3.8.1); carries #65 on (#66)",
+       "verified_at": "2026-11-30T16:35:23Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/8e459fdff02f4bfc8df95de654867134e9c375c4",
+     "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/8e459fdff02f4bfc8df95de654867134e9c375c4",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/8e459fdff02f4bfc8df95de654867134e9c375c4/comments",
+     "author": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "committer": {
+      "login": "web-flow",
+      "id": 19864447,
+      "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/web-flow",
+      "html_url": "https://github.com/web-flow",
+      "followers_url": "https://api.github.com/users/web-flow/followers",
+      "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+      "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+      "organizations_url": "https://api.github.com/users/web-flow/orgs",
+      "repos_url": "https://api.github.com/users/web-flow/repos",
+      "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/web-flow/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "e2b5bc0b394bef5cf6243d37c624839efe2254a3",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/e2b5bc0b394bef5cf6243d37c624839efe2254a3",
+       "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/e2b5bc0b394bef5cf6243d37c624839efe2254a3"
+      },
+      {
+       "sha": "59f18ecc6d0f8739f8d26da51de958fdef214db0",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/59f18ecc6d0f8739f8d26da51de958fdef214db0",
+       "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/59f18ecc6d0f8739f8d26da51de958fdef214db0"
+      }
+     ],
+     "stats": {
+      "total": 3046,
+      "additions": 2990,
+      "deletions": 56
+     },
+     "files": [
+      {
+       "filename": "CHANGELOG.md",
+       "status": "modified"
+      },
+      {
+       "filename": "OPERATING_MODEL.md",
+       "status": "modified"
+      },
+      {
+       "filename": "VERSION",
+       "status": "modified"
+      },
+      {
+       "filename": "digest/model.md",
+       "status": "modified"
+      },
+      {
+       "filename": "digest/tooling.md",
+       "status": "modified"
+      },
+      {
+       "filename": "docs/DIGEST.md",
+       "status": "modified"
+      },
+      {
+       "filename": "docs/LEDGER.md",
+       "status": "modified"
+      },
+      {
+       "filename": "docs/briefs/s-040.md",
+       "status": "added"
+      },
+      {
+       "filename": "docs/briefs/s-041.md",
+       "status": "added"
+      },
+      {
+       "filename": "docs/proposals/3.8-batch-1.md",
+       "status": "added"
+      },
+      {
+       "filename": "docs/reports/s-040.md",
+       "status": "added"
+      },
+      {
+       "filename": "docs/reports/s-041.md",
+       "status": "added"
+      },
+      {
+       "filename": "portfolio-template/CLAUDE.md",
+       "status": "modified"
+      },
+      {
+       "filename": "questions/Q-033-approve-s041.md",
+       "status": "added"
+      },
+      {
+       "filename": "questions/Q-034-approve-s040.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/64/_reviewer-round1.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/65/_reviewer-round2.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/65/_reviewer-round3.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/66/_reviewer-round1.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/66/owner.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/66/reviewer.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/L-0164/_owner-answers-2026-11-29.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/L-0164/_owner-instruction-2026-11-30.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/S-039/_owner-answer-confirm-fail.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/S-039/_owner-answer-stop.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/S-039/_plan-review-confirm-verbatim.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/S-039/_plan-review-round1-verbatim.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/S-039/_plan-review-round2-verbatim.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/S-039/_plan-review-round3-verbatim.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/S-040/_build-review-round1-verbatim.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/S-040/_owner-answer-q034.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/S-040/_plan-review-round1-verbatim.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/S-040/_plan-review-round2-verbatim.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/S-040/_plan-review-round3-verbatim.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/S-041/_build-review-round1-verbatim.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/S-041/_build-review-round2-verbatim.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/S-041/_build-review-round3-verbatim.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/S-041/_orchestrator-no-bwrap-run.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/S-041/_orchestrator-rerun.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/S-041/_owner-answer-q033.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/S-041/_plan-review-round1-verbatim.md",
+       "status": "added"
+      },
+      {
+       "filename": "specs/S-039-sandbox-probe-target.md",
+       "status": "added"
+      },
+      {
+       "filename": "specs/S-040-batch1-forms.md",
+       "status": "added"
+      },
+      {
+       "filename": "specs/S-041-sandbox-test-outside-file.md",
+       "status": "added"
+      },
+      {
+       "filename": "template-v3/docs/PROJECT.md",
+       "status": "modified"
+      },
+      {
+       "filename": "template-v3/docs/projects/_TEMPLATE.md",
+       "status": "modified"
+      },
+      {
+       "filename": "template-v3/questions/_TEMPLATE.md",
+       "status": "modified"
+      },
+      {
+       "filename": "template/AGENTS.md",
+       "status": "modified"
+      },
+      {
+       "filename": "tests/test_s009_v3_checks.py",
+       "status": "modified"
+      },
+      {
+       "filename": "tests/test_s016_hardening.py",
+       "status": "modified"
+      },
+      {
+       "filename": "tests/test_s033_file_every_ask.py",
+       "status": "modified"
+      },
+      {
+       "filename": "tests/test_s040_batch1_forms.py",
+       "status": "added"
+      },
+      {
+       "filename": "tools/v3_checks.py",
+       "status": "modified"
+      }
+     ]
+    },
+    {
+     "sha": "f04aec943b6c199be98ba8d16453abb009afffec",
+     "node_id": "C_kwDOUpi1tdoAKGYwNGFlYzk0M2I2YzE5OWJlOThiYThkMTY0NTNhYmIwMDlhZmZmZWM",
+     "commit": {
+      "author": {
+       "name": "shumpmaster",
+       "email": "redacted@invalid",
+       "date": "2026-11-30T23:34:36Z"
+      },
+      "committer": {
+       "name": "GitHub",
+       "email": "redacted@invalid",
+       "date": "2026-11-30T23:34:36Z"
+      },
+      "message": "S-042 frozen by your approval: the tag that marks your own answers apart from decisions made for you (#68)",
+      "tree": {
+       "sha": "d7c7ea42e972db066a808323903ebf62e4396382",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/trees/d7c7ea42e972db066a808323903ebf62e4396382"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/git/commits/f04aec943b6c199be98ba8d16453abb009afffec",
+      "comment_count": 0,
+      "verification": {
+       "verified": true,
+       "reason": "valid",
+       "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrDggMCRC1aQ7uu5UhlAAAInoQACeA8TplNTzra5MOzjT0mRsx\nzjZV3cUDJcHlzRhBWP2l86QbM4nJhDfTzZ4WmuwNgVOafueEtXQ23YewDICfJqXo\nW2u1+GNbWs4oNNioelFy73EHXIMhKuFG3UrcsXVb57J4HAteWTSZqqxHxuhD4ZTV\ntyucJG/RPlzy1NSkga7j2/zeIfzd+c9WhDPLlDuDtfPe/XBHWS0AvNGfgJ5zSeZY\n0U/0gtsTsV+tq43r7gjOY1Dw1w3bAPlT72rN7TDCeVfTdLT9dDc4Z++whT8IYmry\n8rsXAeywz3Hjewj8ZS78qtKsSDvvQWTc/q2NiQIy1b2OZ1JlQmtmIvQ32i5B48nC\nCZz4UgfK1B1vCCO+bTEDzG8R9tAgazEU+xD3GJXFUHD9Wnf8/iIbhR3DJhPBYrAl\nzA9VXKUXC7TDB7ZvxX6LNrGg9lOMY6cmCCLH74K4x32Z2efXYeoTyXZzoLgpqwlh\nhmOSXE3QhKHvGYSMbdk0CgxgQawkjJ7pZE6tAmM+v1IfN+/ys2qPSW/TD35hiGT/\nung7qeak856SteT7bJg2lBvKfvbjetJSeZtszJw+oLnN9RYHq/3LtDfrAVkSEzKr\ngYae/SBXNhvri1ZfipVyT7UbEeCoYIrws8pTnC1na7J6+jruuzG41Id8W0lba633\nV2Q7fn5POfJM9r0xtN1k\n=vU2l\n-----END PGP SIGNATURE-----\n",
+       "payload": "tree d7c7ea42e972db066a808323903ebf62e4396382\nparent 6b89048857a6a563abd6d62e0e6602e7785715a7\nparent 79f80bb71240b1b29b1f48a06018bef9bceeb784\nauthor shumpmaster <redacted@invalid> 1796081676 -0600\ncommitter GitHub <redacted@invalid> 1796081676 -0600\n\nS-042 frozen by your approval: the tag that marks your own answers apart from decisions made for you (#68)",
+       "verified_at": "2026-11-30T23:34:36Z"
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/f04aec943b6c199be98ba8d16453abb009afffec",
+     "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/f04aec943b6c199be98ba8d16453abb009afffec",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/f04aec943b6c199be98ba8d16453abb009afffec/comments",
+     "author": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "committer": {
+      "login": "web-flow",
+      "id": 19864447,
+      "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/web-flow",
+      "html_url": "https://github.com/web-flow",
+      "followers_url": "https://api.github.com/users/web-flow/followers",
+      "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+      "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+      "organizations_url": "https://api.github.com/users/web-flow/orgs",
+      "repos_url": "https://api.github.com/users/web-flow/repos",
+      "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/web-flow/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "parents": [
+      {
+       "sha": "6b89048857a6a563abd6d62e0e6602e7785715a7",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/6b89048857a6a563abd6d62e0e6602e7785715a7",
+       "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/6b89048857a6a563abd6d62e0e6602e7785715a7"
+      },
+      {
+       "sha": "79f80bb71240b1b29b1f48a06018bef9bceeb784",
+       "url": "https://api.github.com/repos/shumpmaster/Personal-Org-Operating-Model/commits/79f80bb71240b1b29b1f48a06018bef9bceeb784",
+       "html_url": "https://github.com/shumpmaster/Personal-Org-Operating-Model/commit/79f80bb71240b1b29b1f48a06018bef9bceeb784"
+      }
+     ],
+     "stats": {
+      "total": 430,
+      "additions": 429,
+      "deletions": 1
+     },
+     "files": [
+      {
+       "filename": "digest/model.md",
+       "status": "modified"
+      },
+      {
+       "filename": "docs/DIGEST.md",
+       "status": "modified"
+      },
+      {
+       "filename": "docs/LEDGER.md",
+       "status": "modified"
+      },
+      {
+       "filename": "questions/Q-035-approve-s042.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/S-042/_owner-answer-q035.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/S-042/_plan-review-round1-verbatim.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/S-042/_plan-review-round2-verbatim.md",
+       "status": "added"
+      },
+      {
+       "filename": "reviews/S-042/_plan-review-round3-verbatim.md",
+       "status": "added"
+      },
+      {
+       "filename": "specs/S-042-recorded-apart-from-proxy.md",
+       "status": "added"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "about": "Personal-Org-Operating-Model's main at ee16621: questions Q-033, Q-034 and Q-035 with reviews/S-041/_owner-answer-q033.md, S-040/_owner-answer-q034.md and S-042/_owner-answer-q035.md beside them.",
+ "spec": [
+  "J4 line 421 (the question rule)",
+  "AC18 line 182"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "questions/Q-033-approve-s041.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "questions/Q-034-approve-s040.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "questions/Q-035-approve-s042.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/L-0159/_owner-answers-2026-11-18.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/L-0161/_owner-answers-2026-11-29.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/L-0164/_owner-answers-2026-11-29.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-022/_owner-answers-2026-10.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-023/_owner-answers-2026-10.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-024/_owner-answers-2026-10.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-025/_owner-answers-2026-10.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-026/_owner-answers-2026-10.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-028/_owner-answers-2026-10.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-029/_owner-answers-2026-10.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-030/_owner-answers-2026-10.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-031/_owner-answers-2026-10.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-032/_owner-answers.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-033/_owner-answers.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-034/_owner-answers.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-035/_owner-answer-q026.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-035/_owner-answer-q027.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-035/_owner-answer-q028.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-035/_owner-answers.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-036/_owner-answer-q029.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-037/_owner-answer-q030.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-037/_owner-answer-q031.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-038/_owner-answer-q032.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-039/_owner-answer-confirm-fail.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-039/_owner-answer-stop.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-040/_owner-answer-q034.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-041/_owner-answer-ci-correction-and-n1.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-041/_owner-answer-q033.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "path": "reviews/S-042/_owner-answer-q035.md",
+   "commit": "ee166218b0eba63224bc3a36420006f2f002a5f1"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "object": "GET /repos/shumpmaster/Personal-Org-Operating-Model/commits/8e459fdff02f4bfc8df95de654867134e9c375c4",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Personal-Org-Operating-Model",
+   "object": "GET /repos/shumpmaster/Personal-Org-Operating-Model/commits/f04aec943b6c199be98ba8d16453abb009afffec",
+   "read": "2026-12-03"
+  }
+ ],
+ "expect_waiting": [
+  {
+   "match": {
+    "id": "question:Q-033-approve-s041"
+   },
+   "present": false,
+   "why": "J4 (round 3's finding IA): Q-033 with reviews/S-041/_owner-answer-q033.md beside it, in a project with no decisions/ folder, is not listed"
+  },
+  {
+   "match": {
+    "id": "question:Q-034-approve-s040"
+   },
+   "present": false,
+   "why": "as above (S-040/_owner-answer-q034.md)"
+  },
+  {
+   "match": {
+    "id": "question:Q-035-approve-s042"
+   },
+   "present": false,
+   "why": "as above (S-042/_owner-answer-q035.md)"
+  },
+  {
+   "match": {
+    "kind": "question"
+   },
+   "present": false,
+   "why": "J4: \"So no owner question waits on the four main branches today\""
+  }
+ ]
+}

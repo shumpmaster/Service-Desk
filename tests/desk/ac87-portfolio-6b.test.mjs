@@ -356,7 +356,7 @@ test('AC87 + J24 (6b): "Since you last looked" lists an idea\'s change of state,
 // ---------------------------------------------------------------------------
 // Read only
 
-test('AC87 (6b; read only): the desk never writes to the portfolio — every portfolio call is its poll (target, head, etags) or its blob call (target, blobs); its links are the card files\' GitHub pages and the desk\'s own screens; no control in the block or its sheets writes', async () => {
+test('AC87 (6b; read only): the desk never writes to the portfolio — every portfolio call is its poll (target, head, etags) or its blob call (target, blobs, and from S-020 the histories of what waits there); its links are the card files\' GitHub pages and the desk\'s own screens; no control in the block or its sheets writes', async () => {
   const app = await open({ pf: ONE() });
   try {
     for (const k of PF_ROWS) await app.go(`#/pf/${k}`);
@@ -364,7 +364,7 @@ test('AC87 (6b; read only): the desk never writes to the portfolio — every por
     await app.go('#/');
     const calls = app.server.calls.filter((c) => c.target === 'portfolio');
     assert.ok(calls.length >= 2);
-    for (const c of calls) assert.deepEqual(Object.keys(c.body).sort(), c.path === '/api/poll' ? ['etags', 'head', 'target'] : ['blobs', 'target']);
+    for (const c of calls) assert.deepEqual(Object.keys(c.body).sort(), c.path === '/api/poll' ? ['etags', 'head', 'target'] : ['blobs', ...(c.body.history ? ['history'] : []), 'target']);
     assert.ok(app.server.calls.every((c) => ['/api/poll', '/api/blobs'].includes(c.path)), 'no new kind of call');
     for (const k of PF_ROWS) {
       await app.go(`#/pf/${k}`);

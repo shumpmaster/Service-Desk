@@ -6,14 +6,14 @@ import {
   parseCardPath, parseAnswerPath, questionName, questionAnswerName, classifyQueuePath,
   STATUS_RE, LOG_RE, ROUTING_PATH, LEDGER_PATH, isSprintPath, HOLD_RE, MERGES_PATH, OUTCOMES_PATH,
   parseMergeCardPath, parseHoldCard, parseMergeCard, parseMerges,
-  parseCard, parseAnswer, parseRuling, firstMilestoneLine, parseOutcomes, parseQuestion, parseStatus, parseRouting, parseLog, parseSprint,
+  parseCard, parseAnswer, parseRuling, firstMilestoneLine, cardMilestoneLine, parseOutcomes, parseQuestion, parseStatus, parseRouting, parseLog, parseSprint,
   parseLedger, parsePulls, classifyPull, parseWorkflowRuns, reduceWorkflowRuns, entryWords, markRetries,
   stageName, timeLimitMinutes,
 } from './records.js';
 import { whenText, durationText } from './timefmt.js';
 import { SESSION_PATH_RE, parseSessionFile } from './cos.js';
 import { j11Kind, parseJ11, PROJECT_DOC_PATH, SURFACES_PATH, ORCH_WORKFLOW_PATH, SPEC_PATH_RE, REQUEST_PATH_RE,
-  GATE_PHASE, README_PATH, REVIEW_VERDICT_RE } from './j11.js';
+  GATE_PHASE, README_PATH, REVIEW_VERDICT_RE, specMilestones, milestoneLines } from './j11.js';
 import { PLAN_PATH_RE, ESTIMATES_PATH, LATER_WORK_PATH, LATER_Q_RE, planFiles, planPath, parsePlan, parseEstimates, parseLaterWork } from './workahead.js';
 import { VALUE_CHECKS_PATH, parseValueChecks } from './values.js';
 import { cardRows, questionRows, cardSummary, v5Waits, sessionRows, timelines, V25_NO_CARDS, V25_ANSWERED } from './asked.js';
@@ -21,6 +21,8 @@ import { parseRiskPaths, RISK_PATHS_PATH } from './j22.js';
 import { askedInSession, questionHold } from './asking.js';
 import { recordedAnswers } from './prfiles.js';
 import { versionKind, parseVersionRecord, MODEL_VERSION_PATH, AGENTS_PATH, ROOT_VERSION_PATH } from './versions.js';
+import { phaseOf } from './tl-home.js';
+import { gateCaseOf } from './j11.js';
 
 export const NOT_RECORDED = 'not recorded';
 export const CI_CANT_READ = "can't read CI (the read token needs Actions: read)";
@@ -47,6 +49,9 @@ export function isOwnerRuling(path, rec) {
   return /-user-profile-[0-9]+$/.test(name) && /^Decision:/.test(rec.line1);
 }
 
+/** A later project item's own plan, in the plan form (model S-035): docs/projects/<item>.md. */
+const ITEM_PLAN_RE = /^docs\/projects\/(P-\d{3,})\.md$/;
+
 /** The kind of record a path holds, for parsing and caching (null: not read by the desk). */
 export function recordKind(path, model) {
   if (questionName(path)) return 'question';
@@ -62,6 +67,7 @@ export function recordKind(path, model) {
     if (path === MERGES_PATH) return 'merges';
     if (path === OUTCOMES_PATH) return 'outcomes';
     if (questionAnswerName(path)) return 'ruling';
+    if (ITEM_PLAN_RE.test(path)) return 'project-doc'; // S-020 J4: read only while a waiting step needs it (neededReads)
     const j = j11Kind(path); // J11 (MD sandbox): read only when the sandbox asks (neededReads' ctx.j11)
     if (j) return j;
     if (SESSION_PATH_RE.test(path)) return 'cos-session'; // J13 (MD sandbox): the Chief of Staff's session lines
@@ -84,6 +90,24 @@ export function recordKind(path, model) {
   const vk = versionKind(path);
   if (vk) return vk;
   return null;
+}
+
+/**
+ * The missing cards (S-023 AC2): each status file on main whose item waits on the owner on a card that is not there, nor
+ * answered, by the rule its `status-card` item is flagged under (buildModel): [{ path, sha, gate, card }].
+ */
+export function missingCards(tree, records) {
+  const out = [];
+  for (const [path, e] of tree) {
+    const m = STATUS_RE.exec(path);
+    const st = m && records.get(path);
+    if (!st || !st.ok || st.fields.state !== 'waiting-owner') continue;
+    const { gate, card } = st.fields;
+    const gone = gate == null || card == null ? !openCards(tree).some((c) => c.item === m[1])
+      : !tree.has(`queue/${m[1]}-${gate}-${card}.md`) && !tree.has(`decisions/${m[1]}/${gate}-${card}.md`);
+    if (gone) out.push({ path, sha: e && e.sha, gate, card });
+  }
+  return out;
 }
 
 /** Parse a blob's text as its kind. The result is what the page caches by blob sha. */
@@ -121,8 +145,9 @@ export function parseRecord(kind, text, path) {
     case 'value-checks': return { lines: parseValueChecks(text) };
     case 'risk-paths': return parseRiskPaths(text);
     case 'model-version': case 'agents-tier': case 'root-version': return parseVersionRecord(kind, text);
-    case 'project-doc': case 'surfaces': case 'orch-workflow': case 'spec': case 'request': case 'gate-case': case 'readme-root': case 'review-verdict':
+    case 'project-doc': case 'surfaces': case 'orch-workflow': case 'spec': case 'request': case 'readme-root': case 'review-verdict':
       return parseJ11(kind, text, path);
+    case 'gate-case': return { text, ...parseJ11(kind, text, path) }; // the text: its plain words, for a waiting gate's sheet (S-020 AC57)
     default: return null;
   }
 }
@@ -262,6 +287,66 @@ function mergeCardState(card, rec, records, merges, compare) {
   return { open: true, why: null };
 }
 
+// What a waiting step holds up (S-020 J4, `holds_up`): the milestones its records name
+
+const MS_ID_RE = /^M[0-9A-Z]{1,7}$/;
+
+/** The one spec a question's name names (`P-003-S-009-criteria`, `P-005-s012-pr-return`), or null for none or several. */
+export function specNamed(name) {
+  const ids = new Set([...String(name || '').matchAll(/(?:^|-)s-?(\d{3,})(?=-|$)/gi)].map((m) => `S-${m[1]}`));
+  return ids.size === 1 ? [...ids][0] : null;
+}
+
+/** A record's text as the read holds it: the file's, else the parsed record's (the page's), else null. */
+export const heldText = (path, { files = {}, records = new Map() }) => (typeof files[path] === 'string' ? files[path] : (records.get(path) || {}).text ?? null);
+
+/**
+ * The milestones a waiting step holds up: { ids, needs }. `file` is its card's or question's own file, whose `Milestone:`
+ * line (`cardMilestoneLine` for a decision card, `firstMilestoneLine` for any other: `line`) decides whenever there is one (the owner's ruling, decisions/questions/P-005-s018-spec-gaps.md, C, point d3-4), so
+ * one naming no `M<id>` (`none (<why>)`, or only a standard milestone's place, which J4's form does not hold) leaves
+ * `ids` null. With no line of its own: its piece's spec's `milestones:` line (`spec`, else the spec its `name` names,
+ * else the one its `item`'s status file names), then its plan's milestone lines (the item's own plan; else
+ * docs/PROJECT.md's lines marked ` · for: <item>`, or its unmarked lines for the first item, whose plan it is). `ids`
+ * is null where none names one. No record is ever passed over for a later one: `needs` is the file on main (`paths`) the
+ * answer waits for because the read (`files`, texts; `records`, parsed) does not hold it yet, and until it does `ids` is
+ * null; a status file the desk refuses, or a spec whose `milestones:` line is out of form, leaves `ids` null too.
+ */
+export function heldMilestones({ file = null, line = firstMilestoneLine, spec = null, name = null, item = null }, { paths = [], files = {}, records = new Map() }) {
+  const none = { ids: null, needs: null };
+  const some = (ids) => (ids.length ? { ids: [...new Set(ids)], needs: null } : none);
+  const waits = (path) => ({ ids: null, needs: path });
+  const text = file ? heldText(file, { files, records }) : null;
+  if (file && text == null) return waits(file);
+  const own = file ? line(text) : null;
+  if (own != null) return some(String(own).replace(/^Milestone:/, '').split(',').map((x) => x.trim()).filter((x) => MS_ID_RE.test(x)));
+  const on = new Set([...paths, ...Object.keys(files), ...records.keys()]);
+  const got = (path, parse, field) => (typeof files[path] === 'string' ? parse(files[path]) : (records.get(path) || {})[field]);
+  let named = spec || specNamed(name);
+  const status = `status/${item}.toml`;
+  if (!named && item && on.has(status)) {
+    const st = records.get(status);
+    if (!st) return waits(status);
+    if (!st.ok || !st.fields) return none;
+    named = st.fields.spec;
+    // a `spec` line the reader skipped names a spec the desk can't tell
+    if (!named && (st.notes || []).some((n) => /(?: field |: )spec\b/.test(n))) return none;
+  }
+  const specPath = named ? [...on].find((x) => x === `specs/${named}.md` || x.startsWith(`specs/${named}-`)) : null;
+  if (specPath) {
+    const m = got(specPath, specMilestones, 'milestones');
+    if (!m) return waits(specPath);
+    if (m.state !== 'missing') return some(m.ids);
+  }
+  if (!item) return none;
+  const ownPlan = `docs/projects/${item}.md`;
+  const planPath = on.has(ownPlan) ? ownPlan : on.has(PROJECT_DOC_PATH) ? PROJECT_DOC_PATH : null;
+  if (!planPath) return none;
+  const lines = got(planPath, (t) => milestoneLines(t).milestones, 'milestones');
+  if (!lines) return waits(planPath);
+  const first = [...on].map((x) => (/^(?:status|queue|decisions)\/(P-\d{3,})\b/.exec(x) || [])[1]).filter(Boolean).sort()[0];
+  return some(lines.filter((l) => planPath === ownPlan || l.forItem === item || (!l.forItem && item === first)).map((l) => l.id));
+}
+
 /**
  * Which blobs, history paths and compares the page needs for this project now (J6, "Which blobs
  * it fetches"). `records` maps path → parsed record and ctx.history path → { oldest, newest }, for
@@ -311,6 +396,18 @@ export function neededReads(project, tree, records, now, ctx = {}) {
     }
     for (const ans of raised) if (tree.has(ans) && !logged.has(ans)) add(ans);
 
+    // Home's phase (tl-home.js phaseOf; the owner's ruling, decisions/questions/P-005-home-phase.md): the rulings of
+    // the open project item's phase gates, decisions/<item>/{dor,criteria,launch}-<n>.md (never the -notes files),
+    // whether or not their cards were raised in the two log months, so home counts the gates passed long ago from the
+    // desk's first read. The item is the one phaseOf picks, once the status files are read. Each blob is read once per
+    // sha and kept, as every record is.
+    {
+      const statusOf = (path) => { const r = records.get(path); return r && r.ok ? r.fields : null; };
+      const open = phaseOf([...tree.keys()], statusOf, () => null);
+      const re = open ? new RegExp(`^decisions/${open.item}/(?:dor|criteria|launch)-[0-9]+\\.md$`) : null;
+      if (re) for (const path of [...tree.keys()].sort()) if (re.test(path)) add(path);
+    }
+
     // Hold cards (AC46): only the newest is read (review N3: they are never deleted, so the rest
     // cost nothing but their creation time, read once per path and kept).
     const holds = holdPaths(tree);
@@ -330,6 +427,28 @@ export function neededReads(project, tree, records, now, ctx = {}) {
       if (st.open && !compareState.has(rec.tip) && !compare.some((c) => c.base === rec.tip)) {
         compare.push({ base: rec.tip, head: ctx.head });
       }
+    }
+
+    // S-023 (J1, AC1 to AC3): the timeline's due times. The commit adding each open card and merge card (its history in
+    // queue/), the history of a status file waiting on a card whose file is not on main, and, while a decision card is
+    // open, every month of the dispatch log on main (to find its `card` entry, or that none holds one). Optional, so
+    // they never hold a read back or make it fail; each history is read once per device, each blob once per sha, and
+    // the timeline shows the project being read until they are in.
+    {
+      const open = openCards(tree);
+      for (const card of open) if (!history.has(card.path)) optHist.push(card.path);
+      // a decision card's notes: the commit adding them may come before its card entry + 24h (round 2, finding 2)
+      for (const card of open) {
+        const notes = `decisions/${card.item}/${card.gate}-${card.n}-notes.md`;
+        if (DECISION_GATES.includes(card.gate) && tree.has(notes) && !history.has(notes)) optHist.push(notes);
+      }
+      for (const path of tree.keys()) if (parseMergeCardPath(path) && !history.has(path)) optHist.push(path);
+      for (const path of tree.keys()) {
+        const st = STATUS_RE.exec(path) && records.get(path);
+        if (!st || !st.ok || st.fields.state !== 'waiting-owner' || st.fields.gate == null || st.fields.card == null || history.has(path)) continue;
+        if (!tree.has(`queue/${STATUS_RE.exec(path)[1]}-${st.fields.gate}-${st.fields.card}.md`)) optHist.push(path);
+      }
+      if (open.some((c) => DECISION_GATES.includes(c.gate))) for (const path of [...tree.keys()].sort()) if (LOG_RE.test(path)) addTo(optBlobs, path);
     }
 
     // Rulings (AC20): each ruling's answered time; for those inside the 30 days, its question's
@@ -363,9 +482,38 @@ export function neededReads(project, tree, records, now, ctx = {}) {
       for (const path of [...tree.keys()].sort()) {
         if (LOG_RE.test(path) || (SPEC_PATH_RE.test(path) && !path.startsWith('specs/_')) || REQUEST_PATH_RE.test(path)) opt(path);
       }
+      // S-020 J4 (`holds_up`): a later item's own plan, docs/projects/<item>.md, only while a step waits whose own line
+      // and spec name no milestone: at most one blob an item, read once per sha.
+      {
+        const held = (step) => {
+          const { needs } = heldMilestones(step, { paths: tree.keys(), records });
+          if (needs && !want.some((w) => w.path === needs)) opt(needs);
+        };
+        for (const card of openCards(tree)) {
+          const rec = DECISION_GATES.includes(card.gate) ? records.get(card.path) : null;
+          if (rec) held({ file: card.path, line: cardMilestoneLine, item: card.item });
+        }
+        for (const q of openQuestions(tree, project.model)) {
+          const rec = records.get(q.path);
+          if (rec) held({ file: q.path, name: q.name, item: (/^(P-\d{3})-/.exec(q.name) || [])[1] });
+        }
+        const merges = (records.get(MERGES_PATH) || {}).merges || [];
+        for (const card of [...tree.keys()].map(parseMergeCardPath).filter(Boolean)) {
+          if (mergeCardState(card, records.get(card.path), records, merges, compareState).open) held({ item: card.item });
+        }
+        for (const path of tree.keys()) {
+          const st = STATUS_RE.exec(path) && records.get(path);
+          if (!st || !st.ok || st.fields.state !== 'waiting-owner' || st.fields.gate == null || st.fields.card == null) continue;
+          const item = STATUS_RE.exec(path)[1];
+          if (!tree.has(`queue/${item}-${st.fields.gate}-${st.fields.card}.md`)) held({ item });
+        }
+      }
       for (const card of openCards(tree)) {
         const phase = GATE_PHASE[card.gate];
         if (phase) opt(`docs/gates/${card.item}/${phase}-gate-${card.n}-case.md`);
+        // S-020 AC55, AC57: the case the card itself names, whose number is often not the card's; once its card is read
+        const named = phase ? gateCaseOf((records.get(card.path) || {}).text) : null;
+        if (named) opt(named);
       }
       for (const path of tree.keys()) if (/^decisions\/questions\/P-[0-9]+-(groundwork|discovery)\.md$/.test(path)) opt(path);
       // From 2026-10-16: AC60's review marks and AC72's check (every verdict file under reviews/<n>/,
@@ -415,6 +563,8 @@ export function neededReads(project, tree, records, now, ctx = {}) {
     add(LEDGER_PATH);
     for (const path of tree.keys()) if (isSprintPath(path)) add(path);
   }
+  // S-023 (AC1, AC3): the commit adding each hold card, one alone too, in a project of either model (round 2, finding 3).
+  for (const p of holdPaths(tree)) if (!history.has(p) && !hist.includes(p) && !optHist.includes(p)) optHist.push(p);
   // AC54 (the MD sandbox only): README.md's first paragraph, for every project, a v2.5 one too.
   // Optional like J11's other reads: it never holds a read back or makes it fail.
   if (ctx.j11) addTo(optBlobs, README_PATH);

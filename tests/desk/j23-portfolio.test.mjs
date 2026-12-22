@@ -144,7 +144,7 @@ test('J23 (the function): the portfolio\'s blob call reads `git/blobs/<sha>` of 
   assert.equal(ok25.status, 200, '25 is the budget');
 });
 
-test('J23 (the function): a portfolio read can\'t be steered to another repository or path — any key beyond its own (a project, history, compare, pull requests, files, commits, closed, single pull requests, usage, jobs, owner checks, head times, job logs, a repo or a branch of the page\'s) is refused with no GitHub call; ETags only for its branch; a project\'s body never reads the portfolio', async () => {
+test('J23 (the function): a portfolio read can\'t be steered to another repository or path — any key beyond its own (a project, compare, pull requests, files, commits, closed, single pull requests, usage, jobs, owner checks, head times, job logs, a repo or a branch of the page\'s) is refused with no GitHub call; ETags only for its branch; a project\'s body never reads the portfolio', async () => {
   const pollExtras = { project: 'Service-Desk', repo: 'shumpmaster/other', defaultBranch: 'dev', path: 'secrets.md', jobs: {}, ownerChecks: [], blobs: [BLOB], tree: TREE, url: 'https://api.github.com/repos/x/y' };
   for (const [k, v] of Object.entries(pollExtras)) {
     const f = fakeFetch(pfRoutes());
@@ -153,13 +153,13 @@ test('J23 (the function): a portfolio read can\'t be steered to another reposito
     assert.match(r.json, /takes only target, head, etags/);
     assert.deepEqual(github(f), [], `poll + ${k}: no GitHub call`);
   }
-  const blobExtras = { project: 'Service-Desk', history: ['questions/x.md'], compare: [{ base: HEAD, head: HEAD }], pulls: { after: null }, files: [1], commits: [1],
+  const blobExtras = { project: 'Service-Desk', compare: [{ base: HEAD, head: HEAD }], pulls: { after: null }, files: [1], commits: [1],
     closed: { since: '2026-10-22T00:00:00Z' }, prs: [1], usage: true, commitTime: [HEAD], jobLog: ['1'], head: HEAD, etags: {}, repo: 'shumpmaster/other' };
   for (const [k, v] of Object.entries(blobExtras)) {
     const f = fakeFetch(pfRoutes());
     const r = await fn('blobs', { target: 'portfolio', blobs: [BLOB], [k]: v }, f);
     assert.equal(r.status, 400, `blobs + ${k}`);
-    assert.match(r.json, /takes only target, blobs/);
+    assert.match(r.json, /takes only target, blobs, history/);
     assert.deepEqual(github(f), [], `blobs + ${k}: no GitHub call`);
   }
   for (const etags of [{ 'https://api.github.com/repos/shumpmaster/Service-Desk/branches/main': '"x"' }, { [P.branch]: 1 }, { [P.branch]: 'x'.repeat(201) }, [], 'x']) {
@@ -331,7 +331,8 @@ test('J23 (cadence, fake clock): the opening\'s first portfolio read at once, af
   assert.equal(blobs.length, 1);
   assert.equal(blobs[0].at, NOW, 'in the first read');
   assert.deepEqual(new Set(blobs[0].body.blobs), new Set([gitSha(IDEAS), gitSha(cardText(1))]), 'only the idea log and the queue\'s files not starting with _; the rarer records by name only');
-  for (const c of pfCalls(s)) assert.deepEqual(Object.keys(c.body).sort(), c.path === '/api/poll' ? ['etags', 'head', 'target'] : ['blobs', 'target']);
+  for (const c of pfCalls(s)) assert.deepEqual(Object.keys(c.body).sort(), c.path === '/api/poll' ? ['etags', 'head', 'target'] : ['blobs', 'history', 'target']);
+  assert.deepEqual(blobs[0].body.history, ['queue/PF-001-explore-1.md'], 'the waiting card\'s history, and no other file\'s (S-020:409)');
   s.desk.stop();
   none.desk.stop();
 });

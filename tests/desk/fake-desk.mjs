@@ -316,7 +316,8 @@ export function fakeServer(repos, config, clock) {
    * the poll's branch (304 for a matching head and ETag) and, on a new head, the tree; the blob call's
    * blobs by sha. The repository is `repos[PORTFOLIO_REPO]` (made up per test, NOT real records); with none
    * the branch answers 404, as GitHub does for a repository the token can't see (`no-access`). Its `fail`
-   * as a project's, `hold` (a promise it waits on), `sizes` (path → size) and `truncated` for the tree, `blobFail` for a blob.
+   * as a project's, `hold` (a promise it waits on), `sizes` (path → size) and `truncated` for the tree, `blobFail` for a blob,
+   * `added` (path → when it was added, ISO; 2026-10-20 else, null: its history can't be read) for a waiting file's history.
    */
   async function portfolioCall(path, body) {
     calls.push({ path, project: null, target: body.target, at: clock.now(), body });
@@ -347,7 +348,9 @@ export function fakeServer(repos, config, clock) {
     r.blobCalls.push([...v.req.blobs]);
     if (v.req.blobs.some((x) => (r.blobFail || []).includes(x))) return { ok: true, status: 200, json: { ...base, state: 'cant-read', reason: 'github', blobs: {} } };
     const texts = new Map(Object.values(r.files).map((t) => [gitSha(t), t]));
-    return { ok: true, status: 200, json: { ...base, state: 'ok', blobs: Object.fromEntries(v.req.blobs.map((x) => [x, texts.has(x) ? texts.get(x) : null])) } };
+    const at = (p) => (r.added && p in r.added ? r.added[p] : '2026-10-20T12:00:00Z');
+    const history = v.req.history.length ? { history: Object.fromEntries(v.req.history.map((p) => [p, at(p) && [JSON.stringify([{ sha: gitSha(p), commit: { committer: { date: at(p) } } }])]])) } : {};
+    return { ok: true, status: 200, json: { ...base, state: 'ok', blobs: Object.fromEntries(v.req.blobs.map((x) => [x, texts.has(x) ? texts.get(x) : null])), ...history } };
   }
   return { call, calls };
 }

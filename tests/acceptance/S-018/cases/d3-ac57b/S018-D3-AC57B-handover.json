@@ -1,0 +1,29 @@
+{
+ "case": "S018-D3-AC57B-handover",
+ "kind": "decoded-card",
+ "records_from": "S018-D3-J4-sd-handover-sample",
+ "overlay": {},
+ "open": {
+  "id": "handover:session_01QBwHGLXS412hMNmKSFwwvb"
+ },
+ "about": "The handover of session_01QBwHGLXS412hMNmKSFwwvb on the sample session lines: its card's plain parts are the end line's `snapshot` entry for P-005.",
+ "sample": "A SAMPLE on real ids (round 1's C3-G): no real session line carries batch 1's fields yet, so these lines are written in the form governance/checks/v3_checks.py fixes on Service-Desk's main (SESSION_OPTIONAL and SNAPSHOT_KEYS, :2638-2726), on the real session session_01QBwHGLXS412hMNmKSFwwvb and its real handover docs/handoff/2026-11-29-chief-of-staff-p005-21.md; the plain words are this case's own summary of that handover, not a record. d3-README.md, \"Samples\".",
+ "spec": [
+  "AC57 line 191 (\"then with them and checks each part's value\")",
+  "AC55 line 174"
+ ],
+ "sources": [
+  {
+   "record": "the sample end line of sessions/chief-of-staff/session_01QBwHGLXS412hMNmKSFwwvb.jsonl (case S018-D3-J4-sd-handover-sample)"
+  }
+ ],
+ "expect": {
+  "idea": "One view where the owner sees the AI team's work and what waits on them.",
+  "established": "Design and building now run as one line on main, and every owner commit comes with a prefilled link.",
+  "next": "A fresh reviewer walks mockup v55 while the owner looks at it on the phone; then the design is frozen.",
+  "heading": "Building milestones M7 and M8 to the frozen design.",
+  "outlook": "Plan adjusted",
+  "marks": [],
+  "not_yet": "The design is not frozen yet: the outside review and the phone look come first."
+ }
+}

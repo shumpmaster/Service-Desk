@@ -1,7 +1,19 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-07: 62 active rulings and 0 kills, from 70 ledger entries.
+As of 2026-12-22: 110 active rulings and 0 kills, from 125 ledger entries.
 
 ## Active rulings
+
+### (unscoped)
+| ID | Decision | Since | Expires |
+| --- | --- | --- | --- |
+| L-0054 | S-010 superseded | 2026-11-14 | never |
+| L-0056 | S-011 superseded | 2026-11-15 | never |
+| L-0057 | S-012 superseded | 2026-11-18 | never |
+| L-0064 | S-015 superseded | 2026-11-30 | never |
+| L-0065 | S-016 superseded | 2026-12-01 | never |
+| L-0066 | S-017 superseded | 2026-12-02 | never |
+| L-0068 | S-013 superseded | 2026-11-30 | never |
+| L-0082 | S-019 superseded | 2026-12-06 | never |
 
 ### P-001 (specs/S-001.md)
 | ID | Decision | Since | Expires |
@@ -34,6 +46,42 @@ As of 2026-12-07: 62 active rulings and 0 kills, from 70 ledger entries.
 | L-0061 | The sort stands as drafted (25 model, 10 desk, 9 both; 39 distinct), with the four recommendations: the card in plain words (T21 with T13, … | 2026-11-29 | never |
 | L-0080 | Superseded as complete. The owner's answers in them stand where they were written: in S-019 as frozen and in their decision records (decisions/questions/P-005-s019-*.md). No rule … | 2026-12-05 | never |
 | L-0081 | status/P-005.toml names S-019, its superseded list gaining S-015 to S-018 (S-018 stays M6's record), nothing else changed; Build-1 and Build-3 go to the Build gate … | 2026-12-05 | never |
+| L-0083 | S-021 is frozen at draft 4 (frozen_at: 2026-12-06; the Definer's 56d100de, on draft 3 with item/P-005 merged in after S-020's freeze), changing no criterion: draft … | 2026-12-06 | never |
+| L-0085 | S-022 is frozen at draft 4 (frozen_at: 2026-12-07; the Definer's e2242037), changing no criterion: the freezing commit corrects only the citation slip round 3 named, … | 2026-12-07 | never |
+| L-0086 | S-023 is frozen at draft 2 (frozen_at: 2026-12-09; the Definer's 3ecdbcf8), changing no criterion's meaning: the freezing commit makes only the wording edits round 2 … | 2026-12-09 | never |
+| L-0087 | S-024 is frozen at draft 3 (frozen_at: 2026-12-12; the Definer's f57141b5), changing no criterion: the freezing commit sets its status and cites the review and … | 2026-12-12 | never |
+| L-0088 | This entry widens S-023's areas, for those commits, to the src/lib files the check flags, which S-023's own words already cover (src/lib/**). Nothing is rewritten … | 2026-12-12 | never |
+| L-0089 | S-025 is frozen at draft 5 (frozen_at: 2026-12-18; the Definer's 3f3dd6a0, after 9c5205a7 gave two Facts bullets their evidence), changing no criterion. The owner accepts … | 2026-12-18 | never |
+| L-0090 | S-026 extends S-025 and is frozen at draft 3 (frozen_at: 2026-12-19; the Definer's 6f136d1f), after plan review rounds 1 and 2 failed and round 3 … | 2026-12-19 | never |
+| L-0091 | This entry widens S-020's and S-023's areas, for piece 10's commits, to the src/lib files the check flags, which the specs' own words already cover. … | 2026-12-19 | never |
+| L-0092 | This entry widens S-020's areas, for piece 12's commits, to the two src/lib files the check flags, which the spec's own words already cover. Nothing … | 2026-12-19 | never |
+| L-0093 | When only the page's own reads fail and the desk's own read of the project still finishes, AC11's "the read the page shows" is the … | 2026-12-19 | never |
+| L-0094 | AC50's "across projects" reads as across the projects the desk holds a list for (read in this opening, or kept on the device). The bell … | 2026-12-20 | never |
+| L-0095 | J14's "one value" reads as one value per project, kept on the device only, as AC38 and J14 keep it (never sent, committed or logged). … | 2026-12-20 | never |
+| L-0096 | J14's "the moment" reads as the moment the bell's count was true: for each project the bell counted, Mark as seen records the earlier of … | 2026-12-20 | never |
+| L-0097 | AC52's "from its status file" reads as the phase the project page's own label shows, read from the project's records on its page. The summary … | 2026-12-20 | never |
+| L-0098 | The pipeline stays off (orchestrator.yml stays disabled). It is turned back on only with the owner's yes, asked again once the checks it runs can … | 2026-12-20 | never |
+| L-0099 | The branch map keeps no height cap, as v56 draws it; the filter panel hides lanes. A reached milestone keeps "No estimate yet" until the … | 2026-12-20 | never |
+| L-0100 | (1) The Check author corrects the two S-018 tests to S-022 AC1 and AC2. (2) AC53's "the card map's order (v56, B3)" reads as v56's … | 2026-12-20 | never |
+| L-0101 | (1) S-020's areas are widened to the 9 files (src/lib/tl-map.js, tl-ahead.js, tl-bell.js, eventbase.js, tl-shell.js, reviewrounds.js, tl-address.js, summaryrounds.js, tl-place.js and their src/public/lib copies) by a ledger … | 2026-12-21 | never |
+| L-0102 | The Check author adds the four kinds of S-020's table rule (x) to the helper's exceptions, so they are held to S-020's main-line rule while … | 2026-12-21 | never |
+| L-0103 | S-020's areas are widened to the nine files the check flags and their src/public/lib copies, as L-0088, L-0091 and L-0092 did for others. Nothing is … | 2026-12-21 | never |
+| L-0104 | governance/SURFACES.md's exempt block names 751e0690238b334add2ddadf9efeb52d371f4276 with this entry, so the range guard skips it. The content of the commit stands as made; the fault is … | 2026-12-21 | never |
+| L-0105 | governance/enforcement.toml sets spec_check.frozen, spec_check.facts and v3_checks.joins to warn, citing this entry, for item/P-005's merge range only: the first change on main after that merge removes … | 2026-12-21 | never |
+| L-0107 | Where the main-line commit that dates a rule (x) event is a merge, the merge stays its own row, in every filter and on the … | 2026-12-21 | never |
+| L-0110 | Where rule (x)'s main-line commit is a merge, the event's who, writer and time follow J1's merge line, so a merge no agent signed gives … | 2026-12-21 | never |
+| L-0111 | A merge with no `Merged-By:` line whose merge commit carries an agent's `Agent-Session:` trailer is written by that agent (`the Orchestrator` for `orchestrator`); `who` stays … | 2026-12-21 | never |
+| L-0112 | Keep the date. The Builder restores round 8's keeping of held histories across a move of several commits and keeps round 9's other fixes (PAGE_STORE_VERSION … | 2026-12-21 | never |
+| L-0114 | Land the main-line fix at round 15 (819b9cf0) once its reviews pass. A kept device's possible wrong freeze date after a frozen spec changes, where … | 2026-12-21 | never |
+| L-0115 | L-0114's answer stands, and its known limit covers a fresh device as well as a kept one. The main-line fix joins item/P-005 at 819b9cf0. Re-reading … | 2026-12-21 | never |
+| L-0117 | The next session starts on the model the owner chooses and every helper runs on it: no agent file in .claude/agents names a model, none … | 2026-12-21 | never |
+| L-0118 | S-020's areas are widened to src/lib/store.js and its src/public/lib copy, as L-0103 did for the nine. Nothing is rewritten. | 2026-12-21 | never |
+| L-0119 | governance/checks/v3_checks.py takes PR #72's change to tools/v3_checks.py unchanged, applied as a patch because the desk's copy already differed from the model's (the Check author's lane), … | 2026-12-21 | never |
+| L-0120 | The Builder builds Needs you now: Waiting on you, from the waiting list home's priority list draws, and AC54's empty case. Its answered list and … | 2026-12-21 | never |
+| L-0121 | (1) A ledger entry lists by name every later-work test that may be red at M7; any red test not on it blocks the merge. … | 2026-12-21 | never |
+| L-0122 | The portfolio's events are a recorded gap in M7. Until they are read, its page says plainly that the desk keeps no list of its … | 2026-12-21 | never |
+| L-0123 | Recorded gaps in M7, joined as the next item after it: checks and deploys; library facts being filed; the separate commits on branches not yet … | 2026-12-22 | never |
+| L-0124 | Two merges. The first brings what is ready, the icons included, so the owner can try the desk on the phone from the preview while … | 2026-12-22 | never |
 
 ### project
 | ID | Decision | Since | Expires |
@@ -75,10 +123,14 @@ As of 2026-12-07: 62 active rulings and 0 kills, from 70 ledger entries.
 | L-0058 | Go live (Launch-1) on the owner's approval of the deploy, and pass the fix to the desk's own running (Launch-5), with the Chief of Staff's … | 2026-11-23 | never |
 | L-0060 | AGENTS.md §5 gains "Owner commits": whenever a session asks the owner to commit a file, it gives a link to GitHub's new-file page, or its … | 2026-11-29 | never |
 | L-0062 | Adopted from the model at its main (3.9.0). The model's tool changes since e116197 (S-040 and S-042) are applied onto the desk's governance/checks copies with … | 2026-12-01 | never |
+| L-0063 | This entry widens S-015's areas, for the commits of build/builder/P-005-E2, to the one result file the check flags, and the branch merges as it is. … | 2026-11-30 | never |
+| L-0067 | S-018 is frozen at draft 5 (frozen_at: 2026-12-03; the Definer's c9357591), changing no criterion. Before the freezing commit, the repository's freeze checks were cleared with … | 2026-12-03 | never |
+| L-0069 | origin/main (27eb371f) is merged into item/P-005 with a merge commit. The ledger is main's, byte for byte, followed by the item branch's own entries in … | 2026-12-04 | never |
 | L-0070 | The owner approves direction and critical decisions, not every action: scope and direction, a frozen spec's meaning and its freeze, milestone acceptance and the phase … | 2026-12-04 | never |
 | L-0072 | The alert job keeps its sealed record 35 days instead of 7, and AC41's count runs when the week's device log lands; the Definer writes … | 2026-12-05 | never |
 | L-0073 | Re-scope: the weekly count that measures V8 (AC41's count, and what reads its totals) leaves S-019 for a spec of its own, designed around one … | 2026-12-05 | never |
 | L-0077 | Adopted from the model at its main (0dcfbad). The model's change to tools/v3_checks.py in #70 is applied onto governance/checks/v3_checks.py with no conflict; the desk's own … | 2026-12-05 | never |
+| L-0079 | S-019 is frozen at draft 9 (frozen_at: 2026-12-05; the Definer's 5631ec2f, on draft 9's 502a278d with the plan review merged in before it), changing no … | 2026-12-05 | never |
 | L-0084 | Adopted from the model at its main (811d01f). governance/checks/orchestrator.py and governance/checks/session_runner.py are now byte-identical to the model's tools/ copies: the desk's orchestrator.py matched the model's … | 2026-12-07 | never |
 
 ## Kills

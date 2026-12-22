@@ -7,7 +7,7 @@ import { checkAccess } from './access.js';
 import { pollProject, readBlobs, BLOB_BATCH, SHA_RE, HISTORY_PATH_RE, PULLS_COST, PULLS_CURSOR_RE, USAGE_COST, CLOSED_COST, MAX_FILES_PRS, PR_COST, MAX_PRS,
   COMMITS_COST, MAX_COMMITS_PRS,
   JOBS_MAX_HEADS, JOB_LISTS, OWNER_CHECK_MAX, COMMIT_TIME_COST, JOB_LOG_COST, MAX_COMMIT_TIMES, MAX_JOB_LOGS,
-  PORTFOLIO_TARGET, portfolioUrls, pollPortfolio, readPortfolioBlobs } from './github.js';
+  PORTFOLIO_TARGET, PORTFOLIO_HISTORY_RE, portfolioUrls, pollPortfolio, readPortfolioBlobs, BRANCHES_CURSOR_RE, ACTIVE_STATUSES } from './github.js';
 import { portfolioProblems } from './configcheck.js';
 import CONFIG from './config.js';
 import { usageEntry } from './usage.js';
@@ -53,6 +53,14 @@ function validatePoll(body, config) {
   if (body.jobs !== undefined) req.jobs = jobsPart(body.jobs, project);
   // AC80, J22 (J6): the optional `ownerChecks` part, never refused: malformed, it reads nothing.
   if (body.ownerChecks !== undefined) req.ownerChecks = ownerChecksPart(body.ownerChecks, project);
+  // S-020 piece 10 (J15): the optional `active` part, { etags: { queued, in_progress, waiting } }, never refused: a
+  // malformed one reads nothing (answered `null`).
+  if (body.active !== undefined) {
+    const a = body.active;
+    const et = plain(a) && Object.keys(a).every((k) => k === 'etags') ? (a.etags == null ? {} : a.etags) : null;
+    req.active = plain(et) && Object.keys(et).every((k) => ACTIVE_STATUSES.includes(k)) && Object.values(et).every(ETAG_OK)
+      ? { etags: Object.fromEntries(ACTIVE_STATUSES.map((k) => [k, et[k] || null])) } : null;
+  }
   return { req };
 }
 
@@ -114,12 +122,13 @@ export function ownerChecksPart(part, project) {
 
 /**
  * The portfolio's read target (stage 6b; J23, J7's `portfolio`): `{ "target": "portfolio", "head", "etags" }`
- * for the poll call and `{ "target": "portfolio", "blobs": [sha] }` for the blob call, and no other key: no
- * `project`, no history, compare, pull requests, files, commits, closed, usage, jobs or owner checks. The
+ * for the poll call and `{ "target": "portfolio", "blobs": [sha], "history": [path] }` for the blob call, and no other
+ * key: no `project`, compare, pull requests, files, commits, closed, usage, jobs or owner checks. `history` (S-020 :409,
+ * :553; S-023 AC1) takes only a card in queue/ or a question, each 2 of the call's 25, as J6's blob call counts one. The
  * repository and its branch are J7's only, never the page's; with no `portfolio` in J7 it is refused.
  */
 export const PORTFOLIO_POLL_KEYS = Object.freeze(['target', 'head', 'etags']);
-export const PORTFOLIO_BLOB_KEYS = Object.freeze(['target', 'blobs']);
+export const PORTFOLIO_BLOB_KEYS = Object.freeze(['target', 'blobs', 'history']);
 
 export function validatePortfolio(body, config, kind) {
   if (body.target !== PORTFOLIO_TARGET) return { error: 'unknown target' };
@@ -142,12 +151,41 @@ export function validatePortfolio(body, config, kind) {
   const blobs = body.blobs == null ? [] : body.blobs;
   if (!Array.isArray(blobs)) return { error: 'bad lists' };
   if (blobs.some((s) => typeof s !== 'string' || !SHA_RE.test(s))) return { error: 'bad sha' };
+  const history = body.history == null ? [] : body.history;
+  if (!Array.isArray(history)) return { error: 'bad lists' };
+  if (history.some((p) => typeof p !== 'string' || !PORTFOLIO_HISTORY_RE.test(p))) return { error: 'bad history path' };
   const uniq = [...new Set(blobs)];
-  if (uniq.length > BLOB_BATCH) return { error: `budget ${uniq.length} is over ${BLOB_BATCH}` };
-  return { req: { portfolio, blobs: uniq } };
+  const paths = [...new Set(history)];
+  const budget = uniq.length + 2 * paths.length;
+  if (budget > BLOB_BATCH) return { error: `budget ${budget} is over ${BLOB_BATCH}` };
+  return { req: { portfolio, blobs: uniq, history: paths } };
 }
 
 const ISO_RE = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,9})?Z$/;
+
+// S-025: the page part's items (validateBlobs). A path is a repository path of plain parts, never `..`.
+const PAGE_PATH_RE = /^(?!.*(?:^|\/)\.\.?(?:\/|$))[A-Za-z0-9._@+-][A-Za-z0-9._@+\/-]{0,299}$/;
+const PAGE_LAST = 100_000;
+const STATUS_FILE_RE = /^status\/[A-Z]+-[0-9]+\.toml$/;
+export function pageItemOf(x) {
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return null;
+  const sha = (v) => typeof v === 'string' && SHA_RE.test(v);
+  const pg = (v) => Number.isInteger(v) && v >= 1 && v <= PAGE_LAST;
+  const keys = (...ks) => Object.keys(x).every((k) => k === 'k' || ks.includes(k));
+  switch (x.k) {
+    case 'list': return keys('sha', 'page') && sha(x.sha) && pg(x.page) ? { k: 'list', sha: x.sha, page: x.page } : null;
+    case 'branches': return keys('after') && (x.after == null || (typeof x.after === 'string' && BRANCHES_CURSOR_RE.test(x.after))) ? { k: 'branches', after: x.after == null ? null : x.after } : null;
+    case 'tree': return keys('sha') && sha(x.sha) ? { k: 'tree', sha: x.sha } : null;
+    case 'blob': return keys('sha') && sha(x.sha) ? { k: 'blob', sha: x.sha } : null;
+    case 'history': return keys('path', 'sha', 'page') && typeof x.path === 'string' && PAGE_PATH_RE.test(x.path) && sha(x.sha) && pg(x.page)
+      ? { k: 'history', path: x.path, sha: x.sha, page: x.page } : null;
+    case 'ledgerAt': return keys('ref') && sha(x.ref) ? { k: 'ledgerAt', ref: x.ref } : null;
+    // S-023 AC2: a missing card's status file as it stood at a commit, and nothing else
+    case 'fileAt': return keys('path', 'ref') && typeof x.path === 'string' && STATUS_FILE_RE.test(x.path) && sha(x.ref) ? { k: 'fileAt', path: x.path, ref: x.ref } : null;
+    case 'compare': return keys('base', 'head', 'page') && sha(x.base) && sha(x.head) && pg(x.page) ? { k: 'compare', base: x.base, head: x.head, page: x.page } : null;
+    default: return null;
+  }
+}
 
 function validateBlobs(body, config) {
   const project = projectByName(body.project, config);
@@ -227,17 +265,67 @@ function validateBlobs(body, config) {
     jobLog = ok.slice(0, MAX_JOB_LOGS);
     jobLogNull = [...new Set(body.jobLog.map(entryKey))].filter((k) => !jobLog.includes(k));
   }
+  // S-023 J1: the optional `deployments` (a waiting run's commit, 40 hex) and `deploymentStatuses` (a deployment's id,
+  // digits) fields, each read one page counting 1, at most 8 of each.
+  const ids = (v, re) => (Array.isArray(v) && v.every((x) => typeof x === 'string' && re.test(x)) ? [...new Set(v)] : null);
+  const deployments = body.deployments == null ? null : ids(body.deployments, SHA_RE);
+  const deploymentStatuses = body.deploymentStatuses == null ? null : ids(body.deploymentStatuses, /^[0-9]{1,20}$/);
+  if ((body.deployments != null && !deployments) || (body.deploymentStatuses != null && !deploymentStatuses)) return { error: 'bad deployments' };
+  if ((deployments && deployments.length > 8) || (deploymentStatuses && deploymentStatuses.length > 8)) return { error: 'too many deployments' };
+  // S-025 (AC1 to AC4, J2): the optional `page` part, the project's page's own reads, one GitHub request an item, each 1
+  // of the call's 25 (S-026 AC1, "A request's price"): a page of the commit list at a sha, a page of the branches query,
+  // a tree, a blob, a page of a path's history at a sha, the ledger at a commit, a page of a compare.
+  let page = null;
+  if (body.page != null) {
+    page = Array.isArray(body.page) ? body.page.map(pageItemOf) : null;
+    if (!page || page.some((x) => !x)) return { error: 'bad page' };
+    if (page.length > BLOB_BATCH) return { error: 'too many page reads' };
+  }
   // J21 (2026-10-18, draft 4): the optional `usage` field, the account's Actions use, counting 5.
   if (body.usage != null && body.usage !== true) return { error: 'bad usage' };
   const usage = body.usage === true;
   const budget = new Set(blobs).size + 2 * new Set(history).size + pairs.length + (pulls ? PULLS_COST : 0)
     + (files ? files.length : 0) + (commits ? commits.length * COMMITS_COST : 0) + (closed ? CLOSED_COST : 0) + (prs ? prs.length * PR_COST : 0) + (usage ? USAGE_COST : 0)
-    + (commitTime ? commitTime.length * COMMIT_TIME_COST : 0) + (jobLog ? jobLog.length * JOB_LOG_COST : 0);
+    + (commitTime ? commitTime.length * COMMIT_TIME_COST : 0) + (jobLog ? jobLog.length * JOB_LOG_COST : 0)
+    + (deployments ? deployments.length : 0) + (deploymentStatuses ? deploymentStatuses.length : 0)
+    + (page ? page.length : 0);
   if (budget > BLOB_BATCH) return { error: `budget ${budget} is over ${BLOB_BATCH}` };
   return { req: { project, blobs: [...new Set(blobs)], history: [...new Set(history)], compare: pairs, ...(pulls ? { pulls } : {}),
     ...(files ? { files } : {}), ...(commits ? { commits } : {}), ...(closed ? { closed } : {}), ...(prs ? { prs } : {}), ...(usage ? { usage: { config: usageEntry(config) ? usageEntry(config).cfg : null } } : {}),
     ...(commitTime ? { commitTime, commitTimeNull } : {}), ...(jobLog ? { jobLog, jobLogNull } : {}),
+    ...(deployments ? { deployments } : {}), ...(deploymentStatuses ? { deploymentStatuses } : {}),
+    ...(page ? { page } : {}),
     spare: BLOB_BATCH - budget } };
+}
+
+/**
+ * S-026 AC1 ("the remaining"): GitHub's `x-ratelimit-remaining` on the answers of one call, the `core` resource's (an
+ * answer counted against another resource, or one with no resource named and no remaining, does not move it), as
+ * { remaining (the lowest reported for the latest hour seen), reset (that hour's reset, epoch seconds) }; or
+ * { unreported: true } when GitHub answered and no answer carried the headers; null when nothing was answered.
+ */
+export function rateWatch(fetchImpl) {
+  let low = null; let reset = null; let answered = false;
+  const fetch = async (url, init) => {
+    const res = await fetchImpl(url, init);
+    try {
+      if (res && res.headers) {
+        answered = true;
+        const h = (k) => res.headers.get(k);
+        const rem = h('x-ratelimit-remaining');
+        const resource = h('x-ratelimit-resource');
+        if (rem != null && /^[0-9]+$/.test(rem.trim()) && (resource == null || resource === 'core')) {
+          const v = Number(rem.trim());
+          const rs = /^[0-9]+$/.test(String(h('x-ratelimit-reset') || '').trim()) ? Number(h('x-ratelimit-reset').trim()) : null;
+          if (low == null || (rs != null && reset != null && rs > reset + 60)) { low = v; reset = rs; } else if (rs == null || reset == null || rs >= reset - 60) low = Math.min(low, v);
+        }
+      }
+    } catch {
+      // headers that can't be read say nothing of the hour
+    }
+    return res;
+  };
+  return { fetch, summary: () => (low != null ? { remaining: low, reset } : answered ? { unreported: true } : null) };
 }
 
 /**
@@ -292,10 +380,14 @@ export async function handle(context, kind, deps = {}) {
       reason: 'token', retryAfter: null, cost: { github: 0, bytes: 0 } });
   }
   // GITHUB_BILLING_TOKEN (Setup N12) is read only for J21's usage read, never sent back or logged.
-  const ghDeps = { token, fetch: fetchImpl, now, billingToken: typeof env.GITHUB_BILLING_TOKEN === 'string' ? env.GITHUB_BILLING_TOKEN.trim() : '' };
+  const rate = rateWatch(fetchImpl);
+  const ghDeps = { token, fetch: rate.fetch, now, billingToken: typeof env.GITHUB_BILLING_TOKEN === 'string' ? env.GITHUB_BILLING_TOKEN.trim() : '' };
   const out = kind === 'poll' ? await pollProject(v.req, ghDeps) : await readBlobs(v.req, ghDeps);
   const github = out.githubRequests;
   delete out.githubRequests;
+  // S-026 AC1: what GitHub reported of the key's hour in this call, for the page to size its own reads by
+  const r = rate.summary();
+  out.rate = r || null; // null: no request reached GitHub in this call
   const bytes = new TextEncoder().encode(JSON.stringify(out)).length;
   out.cost = { github, bytes };
   return reply(200, out);

@@ -1,0 +1,51 @@
+{
+ "case": "S018-D3-J12-null-figure",
+ "kind": "value-targets",
+ "now": "2026-12-03T18:00:00Z",
+ "projects": [
+  {
+   "project": "shumpmaster/portfolio",
+   "main": "7ca0159ca3a2e7520e2f93973696bba9eb204e54",
+   "files": {
+    "value/P-005/checks.jsonl": "{\"target\": \"V7\", \"window_start\": \"2026-11-02T06:00:00Z\", \"window_end\": \"2026-11-30T06:00:00Z\", \"figure\": null, \"unit\": \"hours\", \"state\": \"met\", \"source\": \"x\", \"by\": \"chief-of-staff\"}\n"
+   },
+   "commits": [],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": []
+  }
+ ],
+ "about": "A line whose figure is null.",
+ "spec": [
+  "J12 line 429 (\"`figure` `null` -> not yet measured\")"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/portfolio",
+   "commit": "7ca0159ca3a2e7520e2f93973696bba9eb204e54",
+   "record": "a sample line, as above"
+  }
+ ],
+ "expect_targets": {
+  "V7": {
+   "state": "not yet measured",
+   "figure": null
+  },
+  "V8": {
+   "state": "not yet measured",
+   "figure": null
+  },
+  "V9": {
+   "state": "not yet measured",
+   "figure": null
+  }
+ }
+}

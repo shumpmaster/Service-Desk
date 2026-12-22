@@ -1,0 +1,99 @@
+{
+ "case": "S018-D3-J6B-headless-run",
+ "kind": "action-page",
+ "button": "Open in Claude",
+ "project": "shumpmaster/Service-Desk",
+ "now": "2026-12-03T18:00:00Z",
+ "target": {
+  "commit": {
+   "sha": "04b722ecd45fd5ffb3f133a29475b8777c9bab1f",
+   "node_id": "C_kwDOU1zG7toAKDA0YjcyMmVjZDQ1ZmQ1ZmZiM2YxMzNhMjk0NzViODc3N2M5YmFiMWY",
+   "commit": {
+    "author": {
+     "name": "orchestrator",
+     "email": "orchestrator@agents.invalid",
+     "date": "2026-11-13T14:50:17Z"
+    },
+    "committer": {
+     "name": "orchestrator",
+     "email": "orchestrator@agents.invalid",
+     "date": "2026-11-13T14:50:17Z"
+    },
+    "message": "Orchestrator run gha-43445775558-1: status, dispatch log, queue and outcomes\n\n0 outcome line(s) appended (model S-015 AC10).\n\nAgent-Session: gha-43445775558-1",
+    "tree": {
+     "sha": "7168878691908e7720f30e6df6213d6c26cc6a7d",
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/7168878691908e7720f30e6df6213d6c26cc6a7d"
+    },
+    "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/04b722ecd45fd5ffb3f133a29475b8777c9bab1f",
+    "comment_count": 0,
+    "verification": {
+     "verified": false,
+     "reason": "unsigned",
+     "signature": null,
+     "payload": null,
+     "verified_at": null
+    }
+   },
+   "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/04b722ecd45fd5ffb3f133a29475b8777c9bab1f",
+   "html_url": "https://github.com/shumpmaster/Service-Desk/commit/04b722ecd45fd5ffb3f133a29475b8777c9bab1f",
+   "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/04b722ecd45fd5ffb3f133a29475b8777c9bab1f/comments",
+   "author": null,
+   "committer": null,
+   "parents": [
+    {
+     "sha": "be25b8c7e78f215af7cea63172c17f83885d1b04",
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/be25b8c7e78f215af7cea63172c17f83885d1b04",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/be25b8c7e78f215af7cea63172c17f83885d1b04"
+    }
+   ],
+   "stats": {
+    "total": 73,
+    "additions": 55,
+    "deletions": 18
+   },
+   "files": [
+    {
+     "filename": "dispatch-log/2026-11.jsonl",
+     "status": "modified"
+    },
+    {
+     "filename": "queue/P-005-dor-3.md",
+     "status": "added"
+    },
+    {
+     "filename": "status/P-005.toml",
+     "status": "modified"
+    },
+    {
+     "filename": "status/plan.json",
+     "status": "modified"
+    },
+    {
+     "filename": "status/processed.json",
+     "status": "modified"
+    }
+   ]
+  }
+ },
+ "about": "The event of commit 04b722ec (\"Orchestrator run gha-43445775558-1\"), whose `Agent-Session:` trailer names the headless run gha-43445775558-1: no Claude link is recorded for it (J1 line 416: `session` is `not recorded`), so the sheet offers Run in place of Open in Claude (J6).",
+ "spec": [
+  "J6 line 423 (\"a session with no Claude link recorded (a headless run) offers Run in place of Open in Claude\")",
+  "J1 line 416"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/04b722ecd45fd5ffb3f133a29475b8777c9bab1f",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/actions/runs/43445775558 (orchestrator.yml, attempt 1)",
+   "read": "2026-12-03"
+  }
+ ],
+ "expect": {
+  "offered": "Run",
+  "run_page": "https://github.com/shumpmaster/Service-Desk/actions/runs/43445775558"
+ }
+}

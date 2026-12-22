@@ -1,0 +1,23 @@
+{
+ "case": "S018-D3-J6-record-order",
+ "kind": "action-page",
+ "button": "Record the order",
+ "project": "shumpmaster/Service-Desk",
+ "now": "2026-12-03T18:00:00Z",
+ "target": {
+  "order": [
+   "M9",
+   "M10"
+  ]
+ },
+ "files": {},
+ "about": "Record the order of the milestones ahead, with no batch 1 record for T31.",
+ "spec": [
+  "J6 line 423 (\"until that record's place exists, no page\")",
+  "AC21 line 185"
+ ],
+ "sources": [],
+ "expect": {
+  "cannot_yet": true
+ }
+}

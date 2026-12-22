@@ -1,0 +1,598 @@
+{
+ "case": "S018-D2-at-work",
+ "kind": "view",
+ "now": "2026-12-03T18:00:00Z",
+ "about": "A Chief of Staff session whose lines hold a start and no end; three real runs (desk-notify, asks-merge, preview) given the statuses GitHub reports for runs at work (queued, in_progress, waiting), since no run was at work when read; and a governance run that finished, which is not at work.",
+ "spec": [
+  "J15 (line 432)",
+  "AC49",
+  "J16 (line 433)"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "sessions/chief-of-staff/session_01QBwHGJtoNqbcm5CHZ4r84S.jsonl",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/f4800c2720d87f519b3e7beefd3c4f33db901117",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/commits/885dd9e369bca2f9880c809abf32098b9f5d56d2",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/actions/runs/47012751568",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/actions/runs/47013351241",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/actions/runs/47013299926",
+   "read": "2026-12-03"
+  },
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "object": "GET /repos/shumpmaster/Service-Desk/actions/runs/41310057067",
+   "read": "2026-12-03"
+  }
+ ],
+ "projects": [
+  {
+   "project": "shumpmaster/Service-Desk",
+   "main": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+   "files": {
+    "sessions/chief-of-staff/session_01QBwHGJtoNqbcm5CHZ4r84S.jsonl": "{\"event\": \"start\", \"session\": \"session_01QBwHGJtoNqbcm5CHZ4r84S\", \"time\": \"2026-11-03T00:45:00Z\", \"doing\": \"Continuing the desk's new Discovery: watching the research runs and filing the question of where the plan lives, checked by the Critic before it goes to the owner\"}\n{\"event\": \"helper\", \"session\": \"session_01QBwHGJtoNqbcm5CHZ4r84S\", \"role\": \"critic\", \"started\": \"2026-11-03T00:48:00Z\", \"ended\": \"2026-11-03T00:52:00Z\", \"reported\": {\"tokens\": 78546, \"tool_uses\": 53, \"duration_ms\": 233445}}\n{\"event\": \"helper\", \"session\": \"session_01QBwHGJtoNqbcm5CHZ4r84S\", \"role\": \"critic\", \"started\": \"2026-11-03T00:56:00Z\", \"ended\": \"2026-11-03T00:57:00Z\", \"reported\": {\"tokens\": 12915, \"tool_uses\": 4, \"duration_ms\": 55489}}\n{\"event\": \"helper\", \"session\": \"session_01QBwHGJtoNqbcm5CHZ4r84S\", \"role\": \"critic\", \"started\": \"2026-11-03T00:58:00Z\", \"ended\": \"2026-11-03T01:00:00Z\", \"reported\": {\"tokens\": 4971, \"tool_uses\": 5, \"duration_ms\": 112500}}\n{\"event\": \"helper\", \"session\": \"session_01QBwHGJtoNqbcm5CHZ4r84S\", \"role\": \"survey\", \"started\": \"2026-11-03T03:00:00Z\", \"ended\": \"2026-11-03T03:05:00Z\", \"reported\": {\"tokens\": 149100, \"tool_uses\": 37, \"duration_ms\": 275109}}\n"
+   },
+   "commits": [
+    {
+     "sha": "f4800c2720d87f519b3e7beefd3c4f33db901117",
+     "node_id": "C_kwDOU1zG7toAKGY0ODAwYzI3MjBkODdmNTE5YjNlN2JlZWZkM2M0ZjMzZGI5MDExMTc",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-03T00:55:49Z"
+      },
+      "committer": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-03T00:55:49Z"
+      },
+      "message": "File the question of where the briefing work's plan lives, before the Critic's check\n\nAgent-Session: session_01QBwHGJtoNqbcm5CHZ4r84S",
+      "tree": {
+       "sha": "d41ee413b91e9df0c04266deece6facbedce99ad",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/d41ee413b91e9df0c04266deece6facbedce99ad"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/f4800c2720d87f519b3e7beefd3c4f33db901117",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQIAgxAx5\nrqIp67zAWbN0262J/E3egmVe68MgwfgQR6TOtd2cwA+QYV565Y66YUCeKztYuYgNagMgyHZGPc5k\naAU=\n-----END SSH SIGNATURE-----",
+       "payload": "tree d41ee413b91e9df0c04266deece6facbedce99ad\nparent e6dd6b822d64226fc9229fce9cbba7bae57273e2\nauthor chief-of-staff <chief-of-staff@agents.invalid> 1793667349 +0000\ncommitter chief-of-staff <chief-of-staff@agents.invalid> 1793667349 +0000\n\nFile the question of where the briefing work's plan lives, before the Critic's check\n\nAgent-Session: session_01QBwHGJtoNqbcm5CHZ4r84S\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f4800c2720d87f519b3e7beefd3c4f33db901117",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/f4800c2720d87f519b3e7beefd3c4f33db901117",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f4800c2720d87f519b3e7beefd3c4f33db901117/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "e6dd6b822d64226fc9229fce9cbba7bae57273e2",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/e6dd6b822d64226fc9229fce9cbba7bae57273e2",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/e6dd6b822d64226fc9229fce9cbba7bae57273e2"
+      }
+     ],
+     "files": [
+      {
+       "sha": "77a5b35e1660d279103e81aa6d9a45cd6177ce5e",
+       "filename": "questions/P-002-plan-place.md",
+       "status": "added",
+       "additions": 31,
+       "deletions": 0,
+       "changes": 31,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/f4800c2720d87f519b3e7beefd3c4f33db901117/questions%2FP-002-plan-place.md",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/f4800c2720d87f519b3e7beefd3c4f33db901117/questions%2FP-002-plan-place.md",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/questions%2FP-002-plan-place.md?ref=f4800c2720d87f519b3e7beefd3c4f33db901117"
+      },
+      {
+       "sha": "a2c0b24867a62f28611fbd5b5e80a26c4f3ea966",
+       "filename": "sessions/chief-of-staff/session_01QBwHGJtoNqbcm5CHZ4r84S.jsonl",
+       "status": "added",
+       "additions": 1,
+       "deletions": 0,
+       "changes": 1,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/f4800c2720d87f519b3e7beefd3c4f33db901117/sessions%2Fchief-of-staff%2Fsession_01QBwHGJtoNqbcm5CHZ4r84S.jsonl",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/f4800c2720d87f519b3e7beefd3c4f33db901117/sessions%2Fchief-of-staff%2Fsession_01QBwHGJtoNqbcm5CHZ4r84S.jsonl",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/sessions%2Fchief-of-staff%2Fsession_01QBwHGJtoNqbcm5CHZ4r84S.jsonl?ref=f4800c2720d87f519b3e7beefd3c4f33db901117"
+      }
+     ]
+    },
+    {
+     "sha": "885dd9e369bca2f9880c809abf32098b9f5d56d2",
+     "node_id": "C_kwDOU1zG7toAKDg4NWRkOWUzNjliY2EyZjk4ODBjODA5YWJmMzIwOThiOWY1ZDU2ZDI",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-03T03:15:44Z"
+      },
+      "committer": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-11-03T03:15:44Z"
+      },
+      "message": "Session lines: the survey helper for the tools change\n\nAgent-Session: session_01QBwHGJtoNqbcm5CHZ4r84S",
+      "tree": {
+       "sha": "b7dcf98ced0e47744326f6e3d28685ca343e49cb",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/b7dcf98ced0e47744326f6e3d28685ca343e49cb"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/885dd9e369bca2f9880c809abf32098b9f5d56d2",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "no_user",
+       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQIkvn/bG\nh45igHAKFT3mB2vvzQaMMPj6Pj5EptLB0wQSceu3KM1qwYF7PiRC5uZLQRvRIK2+C/ujQOJ8nY6D\nnQk=\n-----END SSH SIGNATURE-----",
+       "payload": "tree b7dcf98ced0e47744326f6e3d28685ca343e49cb\nparent 9da85184f37957dc223c9762c49467f78616eea5\nauthor chief-of-staff <chief-of-staff@agents.invalid> 1793675744 +0000\ncommitter chief-of-staff <chief-of-staff@agents.invalid> 1793675744 +0000\n\nSession lines: the survey helper for the tools change\n\nAgent-Session: session_01QBwHGJtoNqbcm5CHZ4r84S\n",
+       "verified_at": null
+      }
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/885dd9e369bca2f9880c809abf32098b9f5d56d2",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/885dd9e369bca2f9880c809abf32098b9f5d56d2",
+     "comments_url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/885dd9e369bca2f9880c809abf32098b9f5d56d2/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "9da85184f37957dc223c9762c49467f78616eea5",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/9da85184f37957dc223c9762c49467f78616eea5",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/9da85184f37957dc223c9762c49467f78616eea5"
+      }
+     ],
+     "files": [
+      {
+       "sha": "6e5d17b798e8b0e4ab3968b82ac724be21bb5e95",
+       "filename": "sessions/chief-of-staff/session_01QBwHGJtoNqbcm5CHZ4r84S.jsonl",
+       "status": "modified",
+       "additions": 1,
+       "deletions": 0,
+       "changes": 1,
+       "blob_url": "https://github.com/shumpmaster/Service-Desk/blob/885dd9e369bca2f9880c809abf32098b9f5d56d2/sessions%2Fchief-of-staff%2Fsession_01QBwHGJtoNqbcm5CHZ4r84S.jsonl",
+       "raw_url": "https://github.com/shumpmaster/Service-Desk/raw/885dd9e369bca2f9880c809abf32098b9f5d56d2/sessions%2Fchief-of-staff%2Fsession_01QBwHGJtoNqbcm5CHZ4r84S.jsonl",
+       "contents_url": "https://api.github.com/repos/shumpmaster/Service-Desk/contents/sessions%2Fchief-of-staff%2Fsession_01QBwHGJtoNqbcm5CHZ4r84S.jsonl?ref=885dd9e369bca2f9880c809abf32098b9f5d56d2"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "branch_commits": {},
+   "pulls": [],
+   "pull_commits": {},
+   "reviews": {},
+   "runs": [
+    {
+     "id": 47012751568,
+     "name": "governance",
+     "node_id": "WFR_kwLOU1zG7s8AAAAK8i2o0A",
+     "head_branch": "claude/chief-of-staff-p005-po2bma",
+     "head_sha": "5b65a23cebbfc74a2864b36654bdb4edb89ea797",
+     "path": ".github/workflows/governance.yml",
+     "display_title": "P-005: the answered question on freezing the timeline spec tidied away",
+     "run_number": 2054,
+     "event": "pull_request",
+     "status": "completed",
+     "conclusion": "failure",
+     "workflow_id": 371490006,
+     "check_suite_id": 127151266517,
+     "check_suite_node_id": "CS_kwDOU1zG7s8AAAAdms5a1Q",
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/47012751568",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/actions/runs/47012751568",
+     "pull_requests": [
+      {
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/pulls/498",
+       "id": 5618032137,
+       "number": 498,
+       "head": {
+        "ref": "claude/chief-of-staff-p005-po2bma",
+        "sha": "5b65a23cebbfc74a2864b36654bdb4edb89ea797"
+       },
+       "base": {
+        "ref": "main",
+        "sha": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+       }
+      }
+     ],
+     "created_at": "2026-12-03T01:34:59Z",
+     "updated_at": "2026-12-03T01:38:51Z",
+     "actor": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "run_attempt": 1,
+     "referenced_workflows": [],
+     "run_started_at": "2026-12-03T01:34:59Z",
+     "triggering_actor": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "jobs_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/47012751568/jobs",
+     "logs_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/47012751568/logs",
+     "check_suite_url": "https://api.github.com/repos/shumpmaster/Service-Desk/check-suites/127151266517",
+     "artifacts_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/47012751568/artifacts",
+     "cancel_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/47012751568/cancel",
+     "rerun_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/47012751568/rerun",
+     "previous_attempt_url": null,
+     "workflow_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/workflows/371490006",
+     "head_commit": {
+      "id": "5b65a23cebbfc74a2864b36654bdb4edb89ea797",
+      "tree_id": "5b2ab8c066c3c0096ffc6ee5bad78affc8de7caf",
+      "message": "P-005: the leftover question on freezing S-018 tidied away, answered in #497\n\nAgent-Session: session_01QBwHGLvA3CDc4eWNRUY8GQ\nOutcome: The answered freeze question no longer shows as open.",
+      "timestamp": "2026-12-03T01:34:45Z",
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid"
+      },
+      "committer": {
+       "name": "Claude",
+       "email": "noreply@anthropic.com"
+      }
+     }
+    }
+   ],
+   "approvals": {},
+   "statuses": {},
+   "deployments": [],
+   "deployment_statuses": {},
+   "not_got": [],
+   "runs_active": [
+    {
+     "id": 47013351241,
+     "name": "desk-notify",
+     "node_id": "WFR_kwLOU1zG7s8AAAAK8jbPSQ",
+     "head_branch": "main",
+     "head_sha": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+     "path": ".github/workflows/desk-notify.yml",
+     "display_title": "desk-notify",
+     "run_number": 13036,
+     "event": "workflow_run",
+     "status": "queued",
+     "conclusion": null,
+     "workflow_id": 388798403,
+     "check_suite_id": 127152791478,
+     "check_suite_node_id": "CS_kwDOU1zG7s8AAAAdmuWftg",
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/47013351241",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/actions/runs/47013351241",
+     "pull_requests": [],
+     "created_at": "2026-12-03T01:39:18Z",
+     "updated_at": "2026-12-03T01:40:18Z",
+     "actor": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "run_attempt": 1,
+     "referenced_workflows": [],
+     "run_started_at": "2026-12-03T01:39:18Z",
+     "triggering_actor": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "jobs_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/47013351241/jobs",
+     "logs_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/47013351241/logs",
+     "check_suite_url": "https://api.github.com/repos/shumpmaster/Service-Desk/check-suites/127152791478",
+     "artifacts_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/47013351241/artifacts",
+     "cancel_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/47013351241/cancel",
+     "rerun_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/47013351241/rerun",
+     "previous_attempt_url": null,
+     "workflow_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/workflows/388798403",
+     "head_commit": {
+      "id": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+      "tree_id": "34dc68b30bbf1ac2f704271cb869c15d10d5c629",
+      "message": "P-005: the timeline spec S-018 passed its review in round 4 after failing round 3; its freeze filed for you (#497)",
+      "timestamp": "2026-12-03T01:33:41Z",
+      "author": {
+       "name": "shumpmaster",
+       "email": "redacted@invalid"
+      },
+      "committer": {
+       "name": "GitHub",
+       "email": "noreply@github.com"
+      }
+     }
+    },
+    {
+     "id": 47013299926,
+     "name": "asks-merge",
+     "node_id": "WFR_kwLOU1zG7s8AAAAK8jYG1g",
+     "head_branch": "main",
+     "head_sha": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+     "path": ".github/workflows/asks-merge.yml",
+     "display_title": "asks-merge",
+     "run_number": 2805,
+     "event": "workflow_run",
+     "status": "in_progress",
+     "conclusion": null,
+     "workflow_id": 388008001,
+     "check_suite_id": 127152664417,
+     "check_suite_node_id": "CS_kwDOU1zG7s8AAAAdmuOvYQ",
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/47013299926",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/actions/runs/47013299926",
+     "pull_requests": [],
+     "created_at": "2026-12-03T01:38:56Z",
+     "updated_at": "2026-12-03T01:39:16Z",
+     "actor": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "run_attempt": 1,
+     "referenced_workflows": [],
+     "run_started_at": "2026-12-03T01:38:56Z",
+     "triggering_actor": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "jobs_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/47013299926/jobs",
+     "logs_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/47013299926/logs",
+     "check_suite_url": "https://api.github.com/repos/shumpmaster/Service-Desk/check-suites/127152664417",
+     "artifacts_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/47013299926/artifacts",
+     "cancel_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/47013299926/cancel",
+     "rerun_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/47013299926/rerun",
+     "previous_attempt_url": null,
+     "workflow_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/workflows/388008001",
+     "head_commit": {
+      "id": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5",
+      "tree_id": "34dc68b30bbf1ac2f704271cb869c15d10d5c629",
+      "message": "P-005: the timeline spec S-018 passed its review in round 4 after failing round 3; its freeze filed for you (#497)",
+      "timestamp": "2026-12-03T01:33:41Z",
+      "author": {
+       "name": "shumpmaster",
+       "email": "redacted@invalid"
+      },
+      "committer": {
+       "name": "GitHub",
+       "email": "noreply@github.com"
+      }
+     }
+    },
+    {
+     "id": 41310057067,
+     "name": "deploy 8806dbabafbae501aa3f0c45a9e704787b5f055f — L4: the preview picks up the regenerated read token (#259's merge)",
+     "node_id": "WFR_kwLOU1zG7s8AAAAJnkVyaw",
+     "head_branch": "main",
+     "head_sha": "8806dbabafbae501aa3f0c45a9e704787b5f055f",
+     "path": ".github/workflows/desk-deploy.yml",
+     "display_title": "deploy 8806dbabafbae501aa3f0c45a9e704787b5f055f — L4: the preview picks up the regenerated read token (#259's merge)",
+     "run_number": 61,
+     "event": "workflow_dispatch",
+     "status": "waiting",
+     "conclusion": null,
+     "workflow_id": 376990170,
+     "check_suite_id": 111961693973,
+     "check_suite_node_id": "CS_kwDOU1zG7s8AAAAaEW_fFQ",
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/41310057067",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/actions/runs/41310057067",
+     "pull_requests": [],
+     "created_at": "2026-11-01T13:11:29Z",
+     "updated_at": "2026-11-01T13:16:46Z",
+     "actor": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "run_attempt": 1,
+     "referenced_workflows": [],
+     "run_started_at": "2026-11-01T13:11:29Z",
+     "triggering_actor": {
+      "login": "shumpmaster",
+      "id": 221758738,
+      "node_id": "U_kgDODTfFEg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/221758738?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/shumpmaster",
+      "html_url": "https://github.com/shumpmaster",
+      "followers_url": "https://api.github.com/users/shumpmaster/followers",
+      "following_url": "https://api.github.com/users/shumpmaster/following{/other_user}",
+      "gists_url": "https://api.github.com/users/shumpmaster/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/shumpmaster/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/shumpmaster/subscriptions",
+      "organizations_url": "https://api.github.com/users/shumpmaster/orgs",
+      "repos_url": "https://api.github.com/users/shumpmaster/repos",
+      "events_url": "https://api.github.com/users/shumpmaster/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/shumpmaster/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+     },
+     "jobs_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/41310057067/jobs",
+     "logs_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/41310057067/logs",
+     "check_suite_url": "https://api.github.com/repos/shumpmaster/Service-Desk/check-suites/111961693973",
+     "artifacts_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/41310057067/artifacts",
+     "cancel_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/41310057067/cancel",
+     "rerun_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/runs/41310057067/rerun",
+     "previous_attempt_url": null,
+     "workflow_url": "https://api.github.com/repos/shumpmaster/Service-Desk/actions/workflows/376990170",
+     "head_commit": {
+      "id": "8806dbabafbae501aa3f0c45a9e704787b5f055f",
+      "tree_id": "69f2b6cccb00842beeb6b224faf35bde8841eceb",
+      "message": "Notification taps open your needs-you address (M3C launch, merged in the sitting) (#259)\n\n## What this means for you\nPlease don't merge this yet: you merge it in the launch sitting, at step\nL3, after you rule the gate. Once merged, a notification's tap names\nyour needs-you address instead of the preview's; nothing on any screen\nchanges. For about 20 minutes of the sitting, until your phone moves to\nthe needs-you icon, a tap opens Home, not its card, as you accepted. It\nneeds your verdict file now (linked in the first comment), because it\nchanges the desk's settings file. It also files the question you answer\nat the end of the sitting, accepting M3C.\n\nMilestone: M3C\n\n## Context\n- The stage and the cases it rewrites: projects.json:6, the two\ngenerated copies, j7-config.test.mjs:90/91/98,\nnotify-j17-push.test.mjs:101 and :109 (source: specs/S-001.md, LA2's\nrow)\n- The Reviewer passed it, nothing blocking (source:\nreviews/259/reviewer.md)\n- The Design reviewer passed it: every screen renders the same, before\nand after (source: reviews/259/design-reviewer.md)\n- Brought up to date with main after the operating notes merged, with no\nconflict; the diff is the same five files the reviewers passed, and\n1,568 tests pass (source: build/builder/la2, merge 2d5ee34)\n- You accepted the 20-minute tap gap (source:\ndecisions/questions/P-001-m3c-tap-window.md)\n\n## Why\nM3C's line, \"done when the owner's needs-you address opens the desk on\nproduction\", and Setup N10's at-launch step (specs/S-001.md).\n\n## Tasks\n- [x] push.deskUrl set to https://needs-you.pages.dev, with its\ngenerated copies (AC28)\n- [x] The cases that pin the address rewritten, each named (AC28)\n- [x] Brought up to date with main after LA1 (added: LA1's plan review,\nround 3, N7)\n- [x] The question accepting M3C filed (added: S-001 CS42)\n- [x] The Reviewer's and the Design reviewer's verdicts recorded for\nthis pull request\n\n---\n🤖 Generated with [Claude Code](https://claude.com/claude-code), in [this\nsession](https://claude.ai/code/session_017seyaGqUxAff6E8dKWHDCR)\n\n---\n_Generated by [Claude\nCode](https://claude.ai/code/session_017seyaGqUxAff6E8dKWHDCR)_",
+      "timestamp": "2026-10-31T17:37:09Z",
+      "author": {
+       "name": "shumpmaster",
+       "email": "redacted@invalid"
+      },
+      "committer": {
+       "name": "GitHub",
+       "email": "noreply@github.com"
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "altered": [
+  {
+   "object": "GET /repos/shumpmaster/Service-Desk/actions/runs/47013351241",
+   "field": "status",
+   "was": "completed",
+   "now": "queued",
+   "and": {
+    "conclusion": [
+     "success",
+     null
+    ]
+   }
+  },
+  {
+   "object": "GET /repos/shumpmaster/Service-Desk/actions/runs/47013299926",
+   "field": "status",
+   "was": "completed",
+   "now": "in_progress",
+   "and": {
+    "conclusion": [
+     "success",
+     null
+    ]
+   }
+  },
+  {
+   "object": "GET /repos/shumpmaster/Service-Desk/actions/runs/41310057067",
+   "field": "status",
+   "was": "completed",
+   "now": "waiting",
+   "and": {
+    "conclusion": [
+     "success",
+     null
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "case": "S018-D3-J6-question-words-short",
+ "kind": "action-page",
+ "button": "Send your words",
+ "project": "shumpmaster/Service-Desk",
+ "now": "2026-12-03T18:00:00Z",
+ "target": {
+  "question": "P-005-s012-pr-return",
+  "words": "Two waits."
+ },
+ "files": {},
+ "about": "The owner's own words on the same question, short enough for a link.",
+ "spec": [
+  "J6 line 423",
+  "AC21 line 185"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "questions/P-005-s012-pr-return.md",
+   "commit": "02e5c964475b3ccc0c7fa0e46e5eaf7ef6229a0a"
+  }
+ ],
+ "expect": {
+  "new_file": "decisions/questions/P-005-s012-pr-return.md",
+  "holds": [
+   "Two waits."
+  ],
+  "fallback_ok": true
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "kind": "decoded-card",
+ "records_from19": "S019-J4-sd-merge-by-hand",
+ "open": {
+  "id": "Q-028-merge-by-hand"
+ },
+ "kind_of": "merge",
+ "spec": [
+  "AC57 specs/S-019.md:425 (\"The three kinds S-019 adds\")",
+  "AC55",
+  "J6 :661 (Open on GitHub, its one action)",
+  "specs/S-019.md:733"
+ ],
+ "expect": {
+  "kind_line": "a merge to do by hand",
+  "actions": [
+   "Open on GitHub"
+  ],
+  "choices": [],
+  "closing": [],
+  "idea": "The item is done, but the gate cannot merge it.",
+  "established": "Q-028's work is finished on its branch.",
+  "not_yet": "Whether to merge by hand or change the item.",
+  "next": "Merge item/Q-028 by hand, or change it.",
+  "heading": "Q-028 merged into the default branch.",
+  "outlook": "Plan adjusted",
+  "marks": [
+   "Late"
+  ]
+ },
+ "case": "S019-AC57B-merge",
+ "about": "The merge card Q-028-merge-by-hand with the batch 1 block added: each plain part reads its value.",
+ "sample": "A SAMPLE on a real or sample card, as S-018's cases/d3-ac57b: no card carries the batch 1 block yet; the block is in the form S-018's d3-ac57b cases use (OPERATING_MODEL.md:73, template-v3/questions/_TEMPLATE.md); the words are this case's own.",
+ "overlay": {
+  "queue/Q-028-merge-by-hand.md": "# Merge card \u2014 Q-028 (by-hand)\n\n\n## In plain words\n- The idea: The item is done, but the gate cannot merge it.\n- Established: Q-028's work is finished on its branch.\n- Left open: Whether to merge by hand or change the item.\n- Next: Merge item/Q-028 by hand, or change it.\n- Heading: Q-028 merged into the default branch.\n- Outlook: Plan adjusted, Late\n\nitem: Q-028   tip: 5765c8579f7a7f86670e63f32c93caeddf19a243   step: by-hand\n\n## The decision\nQ-028 is done, but the gate cannot satisfy what it needs, so the owner merges it by hand.\n\n## Why\n(sample) no merge card has been on any connected project's main branch (searched 5 December 2026)\n\n## What to do\nMerge item/Q-028 into the default branch by hand (you are its only merger then), or change the item and let the gate try again. The loop reads no answer from this card.\n"
+ },
+ "sources": [
+  {
+   "record": "queue/Q-028-merge-by-hand.md as in tests/acceptance/S-019/cases/j4/S019-J4-sd-merge-by-hand.json, with the sample block"
+  }
+ ]
+}

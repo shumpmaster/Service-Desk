@@ -1,0 +1,30 @@
+{
+ "case": "S018-D3-AC57-gate",
+ "kind": "decoded-card",
+ "records_from": "S018-D3-J4-sd-2026-11-13",
+ "open": {
+  "id": "P-005-dor-3"
+ },
+ "about": "The decoded card of P-005-dor-3, on the records of S018-D3-J4-sd-2026-11-13 (cases/d3-j4), which hold none of the batch 1 records.",
+ "spec": [
+  "AC57 line 191",
+  "AC55 line 174 (\"Every card in plain words (batch 1)\")",
+  "docs/design/cards/README.md:24-43, :62"
+ ],
+ "sources": [
+  {
+   "record": "queue/P-005-dor-3.md, section 4 (GateOpen: Proceed, Hold, Recycle or Kill); the records of S018-D3-J4-sd-2026-11-13, named in that case"
+  }
+ ],
+ "expect": {
+  "choices": [
+   "proceed",
+   "hold",
+   "recycle",
+   "kill"
+  ],
+  "closing": [
+   "kill"
+  ]
+ }
+}

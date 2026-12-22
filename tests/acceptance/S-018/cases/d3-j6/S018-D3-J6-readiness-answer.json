@@ -1,0 +1,34 @@
+{
+ "case": "S018-D3-J6-readiness-answer",
+ "kind": "action-page",
+ "button": "Answer",
+ "project": "shumpmaster/Service-Desk",
+ "now": "2026-12-03T18:00:00Z",
+ "target": {
+  "card": "P-004-dor-fail-1",
+  "choice": "resubmit"
+ },
+ "files": {},
+ "about": "Answer the readiness card P-004-dor-fail-1 (unanswered on main) with `resubmit`, one of its words (queue/P-004-dor-fail-1.md:18).",
+ "spec": [
+  "J6 line 423",
+  "AC21 line 185"
+ ],
+ "sources": [
+  {
+   "repo": "shumpmaster/Service-Desk",
+   "path": "queue/P-004-dor-fail-1.md",
+   "commit": "ffbefc4978d77b7b160d8c95e68adfa8824e22a5"
+  }
+ ],
+ "expect": {
+  "new_file": "decisions/P-004/dor-fail-1.md",
+  "holds": [
+   "Decision: resubmit"
+  ],
+  "lacks": [
+   "Decision: stop"
+  ],
+  "fallback_ok": true
+ }
+}

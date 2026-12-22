@@ -1796,3 +1796,18 @@ options_considered: none put; the owner's own request
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-22; docs/design/requests/2026-12-22-phone-try.md)
 proposed_by: owner
 reversibility: reversible
+
+## L-0131 — A new device's timeline fills in as near no time as can be; the 40-minute first open is withdrawn
+date: 2026-12-22
+type: ruling
+supersedes: []
+spec: S-025
+scope: P-005
+expires: never
+asked: L-0130 (1) takes up again the first open of about 40 minutes that the owner accepted at S-025's freeze.
+decision: Neither 40 nor 20 minutes is acceptable. The changed plan aims for as near no wait as possible on a new device, and whatever research and tests that needs may be dispatched. S-025's text stays as frozen until the changed plan is frozen by the owner.
+licenses_next: research on the ways to load; tests on real records of a ready-made index and of batched reads; the draft plan that follows from them
+options_considered: none put
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-22; docs/design/requests/2026-12-22-phone-try.md)
+proposed_by: owner
+reversibility: reversible

@@ -407,6 +407,7 @@ export function pageModel(input) {
     runName: typeof input.runName === 'function' ? input.runName : null, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null,
     version: typeof input.version === 'string' ? input.version : null, pointer: typeof input.event === 'string' ? input.event : null,
     pullChecks: typeof input.pullChecks === 'function' ? input.pullChecks : null,
+    holdPage: typeof input.holdPage === 'string' ? input.holdPage : null,
     opener: input.opener && typeof input.opener === 'object' ? input.opener : null,
     // J14: the bell and what is new here since the last look (tl-bell.js bellModel), null where none is handed in
     bell: input.bell && typeof input.bell === 'object' ? input.bell : null,
@@ -425,7 +426,7 @@ export function pageModel(input) {
 export function overlayOf(m) {
   const closeHref = pageHref(m.project);
   const ctx = { now: m.now, tz: m.tz, closeHref, sessions: m.allSessions, files: m.files, url: m.url,
-    runName: m.runName, pullHead: m.pullHead, pullChecks: m.pullChecks };
+    runName: m.runName, pullHead: m.pullHead, pullChecks: m.pullChecks, holdPage: m.holdPage };
   if (m.reader) {
     // the event that recorded the file, where the desk read one: who wrote it and when, and the version it was read at
     const own = m.events.find((e) => { const r = refOf(e.project, e.source); return r && r.path === m.reader; }) || null;

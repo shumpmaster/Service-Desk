@@ -11,14 +11,16 @@
 // record files, the session lines and handovers, and numbers the events, AC47), `colours` (J2:
 // src/lib/states.js), and, from S-020's piece C, `view` as far as the addresses, the kept place and the shell go
 // (J13, AC48, AC10, AC9's link; S-020's `surface`): see view.mjs beside this file. From piece D, `view` draws home, and
-// `waiting-list` answers J4's list as home needs it (src/lib/tl-waiting.js; AC20's `views` not yet). From S-023: every
+// `waiting-list` answers J4's list as home needs it (src/lib/tl-waiting.js; its `views` from the places as drawn, but
+// for AC20's `core`), and `action-page` (J6) says where each button the timeline draws leads (action.mjs). From S-023: every
 // due time from a record, and the case's `file_history` and `files_at` read (a missing card's status file, AC2). From
 // S-025, `reads` (J2): the desk's reads of a project on a fake GitHub, minute by minute (reads.mjs beside this file).
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { readTimeline } from '../../../src/lib/eventreader.js';
 import { STATES, stateToken } from '../../../src/lib/states.js';
-import { viewOf } from './view.mjs';
+import { viewOf, viewsOf } from './view.mjs';
+import { actionOf } from './action.mjs';
 import { waitingRead } from '../../../src/lib/tl-waiting.js';
 import { decodedCard, recordPathOf } from '../../../src/lib/tl-sheets.js';
 import { readsOf } from './reads.mjs';
@@ -70,10 +72,17 @@ export function run(caseData) {
     {
       // J4's list as S-020's piece D builds it for home (src/lib/tl-waiting.js), each entry dated from a record (S-023
       // AC1, AC2); an entry the read cannot date yet is not on it, and its project is named under `checking` with the
-      // records it still needs (S-023 AC3). AC20's `views` are not built yet.
+      // records it still needs (S-023 AC3). `views` is what home, Needs you, the pills, the badge and home's sentence draw
+      // of it (viewsOf); its `core` and each row's `state` (AC20) are not answered yet.
       const r = waitingRead(caseData);
       if (r.cantShow.length) throw new Error(`J4: the list could not be made for ${r.cantShow.map((x) => `${x.project} (${x.error})`).join(', ')}`);
-      return { waiting: r.waiting, checking: r.checking, not_built: ['views (AC20: the core screens\' and home\'s rows, J2 states)'] };
+      return { waiting: r.waiting, checking: r.checking, views: viewsOf(caseData), not_built: ['views.core and each row\'s `state` (AC20: the core screens\' rows, J2 states)'] };
+    }
+    case 'action-page': {
+      // J6, AC21: the button as the timeline draws it; one it does not draw (M8's) is answered with nothing
+      const r = actionOf(caseData);
+      if (r) return r;
+      return { not_built: true, kind: 'action-page', reason: `not built: the timeline draws no "${caseData.button}" button for this target yet` };
     }
     default:
       return {

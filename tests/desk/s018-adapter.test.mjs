@@ -29,6 +29,7 @@ test('colours: the library token each state is drawn in', () => {
 test('every other kind of the contract answers a clear "not built" result, and exits 0', () => {
   // decoded-card is built since M7's piece 12 (S-020 AC57): tests/desk/s020-sheets.test.mjs
   // waiting-list is built since M7's piece D (J4 as home needs it); what of it is not yet built it names in `not_built`
+  // action-page is built for the buttons the timeline draws (tests/desk/s020-actions.test.mjs); any other is not built
   const w = run({ case: 'k-waiting-list', kind: 'waiting-list', now: '2026-12-04T00:00:00Z', projects: [] }).result;
   assert.deepEqual(w.waiting, []);
   assert.ok(Array.isArray(w.not_built) && w.not_built.length > 0);

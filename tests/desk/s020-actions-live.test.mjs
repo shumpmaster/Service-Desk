@@ -13,6 +13,8 @@ import { V25_RULING_NOTE } from '../../src/lib/links.js';
 import { place } from '../../src/lib/tl-address.js';
 import { pageOf, deskWorld } from '../../src/public/timeline.js';
 import { actionOf, nodesOf } from './S-018/action.mjs';
+import { createStore } from '../../src/lib/store.js';
+import { BLOB_CACHE_KEY } from '../../src/lib/scheduler.js';
 import { liveDesk } from './live-desk.mjs';
 import { PORTFOLIO } from './helpers.mjs';
 
@@ -152,6 +154,39 @@ test('AC55, AC57: a waiting gate\'s sheet draws the plain words of the case its 
     const sha = done.desk.snapshot('Service-Desk').tree.get(casePath).sha;
     assert.equal(done.calls.filter((c) => (c.body.blobs || []).includes(sha)).length, 0);
   } finally { done.desk.stop(); }
+});
+
+test('S-001 J6, AC55: a device whose kept records hold the gate case as the desk before S-020 parsed it, without its text, drops them and reads the case again: its sheet draws the plain words (the locked AC57B gate case)', async () => {
+  const k = JSON.parse(readFileSync(new URL('../acceptance/S-018/cases/d3-ac57b/S018-D3-AC57B-gate.json', import.meta.url), 'utf8'));
+  const base = caseOf(k.records_from);
+  const files = Object.fromEntries(Object.entries({ ...base.files, ...(k.overlay.files || k.overlay) }).filter(([, t]) => typeof t === 'string'));
+  const casePath = gateCaseOf(files['queue/P-005-dor-3.md']);
+  const idea = decodedCard({ id: 'P-005-dor-3', project: REPO, kind: 'gate' }, null, files).parts.idea;
+  const kept = new Map();
+  const storage = { getItem: (q) => (kept.has(q) ? kept.get(q) : null), setItem: (q, v) => kept.set(q, String(v)), removeItem: (q) => kept.delete(q) };
+  const visit = async () => {
+    const L = liveDesk({ now: base.now, files, store: createStore(storage) });
+    await L.begin();
+    await L.clock.runUntil(L.clock.now() + 11 * 60_000);
+    const sha = L.desk.snapshot('Service-Desk').tree.get(casePath).sha;
+    const out = { sha, text: textOf(L.sheet('gate', 'P-005-dor-3')), reads: L.calls.filter((c) => (c.body.blobs || []).includes(sha)).length };
+    L.desk.stop();
+    return out;
+  };
+  const { sha } = await visit();
+  // the same kept records under the older desk's key, the case as it parsed one
+  const was = JSON.parse(kept.get(BLOB_CACHE_KEY));
+  delete was[`gate-case:${sha}`].text;
+  kept.delete(BLOB_CACHE_KEY);
+  kept.set('desk-blobs-v8', JSON.stringify(was));
+  const again = await visit();
+  assert.ok(again.text.includes(idea) && !again.text.includes(SHEET_WORDS.gateNotRead), again.text.slice(0, 400));
+  assert.equal(again.reads, 1);
+  assert.ok(!kept.has('desk-blobs-v8'), 'the old records are dropped, not left to fill storage');
+  // and kept from then on
+  const third = await visit();
+  assert.ok(third.text.includes(idea));
+  assert.equal(third.reads, 0);
 });
 
 test('AC57, PlainTitle: a question that opens with a plain heading is titled by it; its choice is a short heading, then each part once, "(Recommended)" said by the tag alone (MADE UP question in the form filed today)', async () => {

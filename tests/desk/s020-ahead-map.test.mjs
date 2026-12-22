@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { pageModel, pageNode } from '../../src/lib/tl-page.js';
+import { pageModel, pageNode, mapCardNode } from '../../src/lib/tl-page.js';
 import { aheadNode } from '../../src/lib/tl-ahead.js';
 import { planStations, planLayout, planFrame, shortNames } from '../../src/lib/tl-planmap.js';
 import { textOf, toHtml } from '../../src/lib/tl-shell.js';
@@ -220,6 +220,51 @@ test('TopPills: the phase pill names the phase of the row at the pointer, after 
     dom.window.dispatch('scroll');
     await settle();
     assert.equal(pill()[0], 'Design', 'in Ahead\'s later phases it keeps the current phase');
+  });
+});
+
+// Discovery with a sprint and a merge, so its map is taller than Design's own
+const LANED = [...EVENTS, ev('b0', '1.1.1.1', '2026-12-16T10:00:00Z'), { ...ev('b1', '1.1.1.2', '2026-12-16T11:00:00Z'), kind: 'merge' }];
+const LANED_LEVELS = [...LEVELS, { project: REPO, item: 'sprint', number: '1.1.1' }];
+
+test('TopPills, MilestoneSelect: every phase has its whole map, all of one height, and a cut or a hidden branch keeps the same rows whichever is shown', () => {
+  const lane = { cut: 'all', off: new Set(['1.1.1']) };
+  for (const map of [{}, lane, { cut: 'main' }]) {
+    const m = model({ events: LANED, levels: LANED_LEVELS, view: { open: new Set(), pages: 1, map } });
+    const other = m.mm.at(1);
+    assert.deepEqual([m.mm.base.phase, other.base.phase], ['Design', 'Discovery']);
+    assert.deepEqual([other.base.h, other.base.ym], [m.mm.base.h, m.mm.base.ym], 'the card never changes its height');
+    assert.ok(other.base.lanes.length === 1 && m.mm.base.lanes.length === 0);
+    assert.ok(m.mm.base.stations.every((s) => s.y === m.mm.base.ym) && other.base.lanes[0].y > 30, 'each on its own lines');
+    assert.deepEqual(LANED.filter((e) => other.keep(e)).map((e) => e.id), LANED.filter((e) => m.mm.keep(e)).map((e) => e.id));
+    if (map === lane) assert.deepEqual(LANED.filter((e) => !m.mm.keep(e)).map((e) => e.number), ['1.1.1.1']);
+    if (map.cut === 'main') assert.deepEqual(LANED.filter((e) => m.mm.keep(e)).map((e) => e.number), ['1.1.1.2']);
+    // a phase with no map of its own leaves the project's
+    assert.equal(m.mm.at(4).base, m.mm.base);
+  }
+});
+
+test('TopPills: the map follows the phase at the pointer as the pill does: drawn again only as the phase changes, kept by a redraw, and the project\'s own in Ahead', async () => {
+  await onPage({}, async ({ dom, show, at, q }) => {
+    show(PAGE);
+    const label = () => q('svg.tl-bm').getAttribute('aria-label');
+    const to = async (...tops) => { at.tops = [...FRAME, ...tops]; dom.window.dispatch('scroll'); await settle(); };
+    assert.equal(label(), 'Branch map of the Design phase');
+    await to(['[data-row="1"]', 210, 300], ['[data-row="1.1.1"]', 440, 40]);
+    assert.equal(label(), 'Branch map of the Discovery phase');
+    const x = [...dom.document.querySelectorAll('svg.tl-bm g.st')].find((g) => g.getAttribute('data-n') === '1.1.1').getAttribute('data-x');
+    assert.ok(q('svg.tl-bm .arw').getAttribute('transform').startsWith(`translate(${x} `), 'the arrow at the row\'s own station');
+    const drawn = q('svg.tl-bm');
+    await to(['[data-row="1"]', 200, 300]);
+    await to(['[data-row="1"]', 100, 250], ['[data-row="2"]', 550, 250]); // between two rows
+    assert.equal(q('svg.tl-bm'), drawn, 'the same drawing while the phase is the same');
+    show(PAGE);
+    assert.equal(q('svg.tl-bm') !== null || q('.tl-bm-vp') !== null, true);
+    await settle();
+    assert.equal(label(), 'Branch map of the Discovery phase', 'a redraw keeps it');
+    await to(['.tl-ahead', 100, 900], ['.tl-ahead .dv', 100, 20], ['[data-ahk="ph:Launch"]', 440, 40]);
+    assert.equal(label(), 'Branch map of the Design phase');
+    assert.equal(q('.tl-pill.phase summary .nm').textContent, 'Design');
   });
 });
 

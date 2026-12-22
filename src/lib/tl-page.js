@@ -1239,9 +1239,8 @@ export function pageNode(m, banners = []) {
   const ov = overlayOf(m);
   const sheet = ov ? ov.node : null;
   // the floating band (BranchMap, MapFold: "still floating, with the top row"): the top row and the map card
-  const at = m.target ? (m.events.find((e) => e.id === m.target) || {}).number : null;
-  const band = n('div', { class: 'tl-band', 'data-k': 'tl-band' }, pillsNode(m),
-    m.mm ? mapNode(m, m.mm, cutCounts(m.mm, m.lpRows), typeof at === 'string' ? at : null, ah.model) : null);
+  m.aheadModel = ah.model;
+  const band = n('div', { class: 'tl-band', 'data-k': 'tl-band' }, pillsNode(m), mapCardNode(m));
   return n('div', { class: `tl-pp${m.line ? ' reading' : ''}`, 'data-k': 'tl-page', 'data-project': m.project },
     // ProjectSummary's line (AC52): once the project is read, in the map card (tl-map.js `summaryShown`), in its own slot
     // under the top row only where no card is drawn; being read or unreadable, ProjectStates' block says its words once
@@ -1249,6 +1248,14 @@ export function pageNode(m, banners = []) {
     n('div', { class: 'tl-list', 'data-k': 'tl-list' }, items),
     n('i', { class: 'tl-centre', 'aria-hidden': 'true' }),
     sheet ? [n('a', { class: 'tl-scrim', href: pageHref(m.project), 'aria-label': 'Close the sheet', tabindex: '-1' }), sheet] : null);
+}
+
+/** The map card of the page's model; with `look`, the map of that phase (its number, or null for the project's own). */
+export function mapCardNode(m, look) {
+  if (!m.mm) return null;
+  if (look !== undefined) m.mm = m.mm.at(look);
+  const at = m.target ? (m.events.find((e) => e.id === m.target) || {}).number : null;
+  return mapNode(m, m.mm, cutCounts(m.mm, m.lpRows), typeof at === 'string' ? at : null, m.aheadModel || null);
 }
 
 /** The waiting rows the page draws, for the checks' adapter (d2-README `waiting`). */

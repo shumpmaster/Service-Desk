@@ -15,7 +15,7 @@ import { keepAt, keptAt, readKept } from './lib/tl-place.js';
 import { homeModel, homeNode, needsNode, bannerNodes, badgeOf, phaseOf, stripEvents } from './lib/tl-home.js';
 import { GATE_CASE_RE } from './lib/j11.js';
 import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting, addedFileOf, reachedMainOf } from './lib/tl-waiting.js';
-import { pageModel, pageNode, pageLabelPhase, hasStep, PAGE_SIZE } from './lib/tl-page.js';
+import { pageModel, pageNode, mapCardNode, pageLabelPhase, hasStep, PAGE_SIZE } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
 import { bodyOfWords, openList, PULLS_MAX } from './lib/pulls.js';
@@ -786,6 +786,25 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       if (typeof console !== 'undefined') console.error('timeline: redrawing the place', err);
     }
   };
+  /** The map card's own parts for the phase the pointer came to (TopPills), put in place: the rest of the page stays. */
+  const drawMap = (repo, look) => {
+    const page = shownPlace && shownPlace.page;
+    const card = document.querySelector('[data-k="tl-map"]');
+    const node = page && page.project === repo && card ? mapCardNode(page, look) : null;
+    if (!node) return;
+    const fresh = domOf(node);
+    const inCard = () => { const a = document.activeElement; return Boolean(a && a.closest && a.closest('[data-k="tl-map"]')); };
+    const focused = inCard();
+    for (const sel of ['.tl-bm-vp', '.tl-mfold', '.tl-fpanel', '.tl-mchip']) {
+      const [was, now] = [card.querySelector(sel), fresh.querySelector(sel)];
+      if (was && now) was.replaceWith(now);
+      else if (was) was.parentNode.removeChild(was);
+      else if (now) card.insertBefore(now, card.querySelector('.tl-mhd'));
+    }
+    // a control of the parts drawn anew had the focus: it goes to the filter's button, never to the page's body
+    const btn = focused && !inCard() ? card.querySelector('.tl-fbtn') : null;
+    if (btn) btn.focus({ preventScroll: true });
+  };
   const projectShown = () => {
     const el = typeof document !== 'undefined' ? document.querySelector('[data-k="tl-page"]') : null;
     return el ? el.getAttribute('data-project') : null;
@@ -1167,7 +1186,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       }, { passive: true });
       window.addEventListener('resize', markLong, { passive: true });
       // piece 11: the map card's window, pan, arrow and taps (src/lib/tl-map.js), kept in this opening's page view
-      installMap({ doc: document, win: window, viewOf: pageView, redraw: redrawHere, mark: markCentre });
+      installMap({ doc: document, win: window, viewOf: pageView, redraw: redrawHere, mark: markCentre, drawMap });
     }
   } catch {
     // no page: nothing to listen to

@@ -19,6 +19,7 @@ import { pageModel, pageNode, mapCardNode, pageLabelPhase, hasStep, PAGE_SIZE, d
 import { readTimeline } from './lib/eventreader.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
 import { bodyOfWords, openList, PULLS_MAX } from './lib/pulls.js';
+import { parseWorkflowRuns } from './lib/records.js';
 import { lineMerges, mergesOf, pullsOfMerges } from './lib/pullcommits.js';
 import { openedFile } from './lib/scheduler.js';
 // piece 13: the bell, its sheet and the last look, kept on this device only (J14, AC50)
@@ -27,6 +28,19 @@ import { centreY, installMap, toPointer } from './lib/tl-map.js';
 import { keptOrders, keepOrder } from './lib/tl-ahead.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
+
+/**
+ * A project's runs at work for home's calm line (AC54), by their workflows' names, from what the desk has read already:
+ * J15's list where the project's page was read with the desk's newest read, else the runs on main's head that every poll
+ * reads (J1). A list from before that read is left out: its runs may have ended.
+ */
+const AT_WORK = new Set(['queued', 'in_progress', 'waiting']);
+export function runsAtWork(snap, pr) {
+  const fresh = pr && Array.isArray(pr.active) && Number.isFinite(pr.activeAt) && Number.isFinite(snap.lastSuccessAt) && snap.lastSuccessAt - pr.activeAt < 60_000;
+  const runs = fresh ? pr.active : parseWorkflowRuns(snap.checkPages || []).runs;
+  const at = runs.filter((r) => r && AT_WORK.has(r.status));
+  return [...new Map(at.map((r, i) => [r.id ?? `at ${i}`, r.name || 'a workflow with no name recorded'])).values()];
+}
 
 /** The timeline's stylesheet, added once, the first time a timeline place is drawn (index.html stays as it is). */
 export function ensureStyles() {
@@ -553,7 +567,7 @@ export function deskWorld(built, desk, nowMs) {
     projects.push({ project: repo, url: `https://github.com/${repo}`,
       read: { ok: isoOf(st.lastSuccessAt), failed: failedAt, failing, tried: st.lastSuccessAt != null || Boolean(st.failure) },
       cantShow: cantShow && (st.lastSuccessAt != null || failing),
-      events: [], strip: null, newest: Number.isFinite(Date.parse(snap.headAt)) ? Date.parse(snap.headAt) : null,
+      events: [], strip: null, runs: runsAtWork(snap, pr), newest: Number.isFinite(Date.parse(snap.headAt)) ? Date.parse(snap.headAt) : null,
       phase: b.model && b.project.model === 'v3' && !cantShow ? phaseOf(paths, statusOf, decisionOf) : null });
     if (failing && st.lastSuccessAt == null && keptAt != null) projects[projects.length - 1].keptAt = isoOf(keptAt);
     else if (failing && !st.failure) projects[projects.length - 1].keptAt = failedAt; // the time that read began to fail, unless entries are kept from before it

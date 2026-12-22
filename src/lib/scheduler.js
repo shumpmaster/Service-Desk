@@ -1014,7 +1014,7 @@ export function createDesk(opts) {
     return { head: reader.cur, done, drawable, version: reader.version,
       // the commits main holds are all read, to the head the page reads at: what the main line says is whole
       lineWhole: reader.state.list.done && !reader.state.compares.length,
-      form: () => reader.form(st.project.repo), commits: reader.state.commits, active: act, activeFailed: pa.failed,
+      form: () => reader.form(st.project.repo), commits: reader.state.commits, active: act, activeAt: pa.at, activeFailed: pa.failed,
       keptAt,
       // AC11, AC5: the as-of time of the read the list is drawn from: the last finished read at which this opening found
       // it whole, else the kept read's time (a restored read is not a new read). L-0093 (B3): none while no list is held

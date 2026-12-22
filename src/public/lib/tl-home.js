@@ -258,7 +258,7 @@ export function homeModel(input) {
     return { project: p.project, name: repoName(p.project), state, ok: p.read ? p.read.ok : null, failed: p.read ? p.read.failed : null,
       keptAt: typeof p.keptAt === 'string' ? p.keptAt : null,
       events, strip: p.strip === undefined ? undefined : p.strip && { events: list(p.strip.events), at: ms(p.strip.at) }, newest: newestOf(events) ?? (state !== 'checking' && Number.isFinite(p.newest) ? p.newest : null),
-      phase: p.phase || null, url: p.url || `https://github.com/${p.project}` };
+      runs: list(p.runs), phase: p.phase || null, url: p.url || `https://github.com/${p.project}` };
   });
   const byRepo = new Map(projects.map((p) => [p.project, p]));
   const rows = list(input.waiting).filter((e) => {
@@ -493,16 +493,19 @@ function cantNode(p, m) {
 const readWords = (m) => (m.status.asOf != null ? ` Read ${agoWords(m.status.asOf, m.now)}, as of ${clockWords(m.status.asOf, m.now, m.tz)}.` : '');
 
 /**
- * The calm line (AC54): nothing needs you, in how many projects, and when the desk last read. Home reads no session and
- * no run of any project, so it never says that one is quiet or at work: it says where that is told.
+ * The calm line (AC54): nothing needs you, in how many projects, the runs at work that the desk has read, and
+ * when it last read. Which project an open AI session works on is not on record (S-025 AC8), so none is called quiet:
+ * the line says where the rest is told.
  */
 function calmNode(m) {
   const k = m.projects.length;
-  const waits = k === 1 ? 'Nothing waits on you in your one project. Its page says what the AI team is at work on.'
-    : `Nothing waits on you in any of your ${k} projects. Each one’s page says what the AI team is at work on.`;
+  const waits = k === 1 ? 'Nothing waits on you in your one project.' : `Nothing waits on you in any of your ${k} projects.`;
+  const where = ` ${k === 1 ? 'Its' : 'Each one’s'} page says what the AI team is at work on.`;
+  const at = m.projects.filter((p) => p.runs.length).map((p) => `in ${p.name}: ${p.runs.length === 1 ? p.runs[0] : `${p.runs.length} runs`}`);
+  const pipe = at.length ? ` The pipeline is at work ${at.join('; ')}.` : '';
   const read = readWords(m);
   return n('div', { class: 'tl-npcalm', role: 'status', 'data-k': 'tl-calm' }, n('i', { class: 'd', 'aria-hidden': 'true' }),
-    n('div', {}, n('p', { class: 'a' }, HOME_WORDS.calm), n('p', { class: 'b' }, `${waits}${read}`)));
+    n('div', {}, n('p', { class: 'a' }, HOME_WORDS.calm), n('p', { class: 'b' }, `${waits}${pipe}${where}${read}`)));
 }
 
 /** "Nothing waits on you in …", naming the projects read and quiet (AC54). */

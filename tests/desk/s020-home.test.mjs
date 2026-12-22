@@ -17,7 +17,7 @@ import { homeModel, homeNode, bannerNodes, badgeOf, deskStatus, readStateOf, clo
 import { drawnWaiting } from './S-018/drawn.mjs';
 import { shellTree, textOf, controlsOf, toHtml, SHELL_WORDS } from '../../src/lib/tl-shell.js';
 import { place } from '../../src/lib/tl-address.js';
-import { saidLine, SAID_KEY } from '../../src/public/timeline.js';
+import { saidLine, SAID_KEY, runsAtWork } from '../../src/public/timeline.js';
 import { PLACE_KEY } from '../../src/lib/tl-place.js';
 import { run } from './S-018/adapter.mjs';
 
@@ -561,4 +561,20 @@ test('AC5: on home\'s strip a stop or a gate that waits on the owner is amber, a
   assert.equal(h.split('class="ev wait"').length, 4);
   assert.doesNotMatch(h, /class="ev bad"/);
   assert.match(readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8'), /\.tl-strip \.ev\.wait \{ fill: var\(--status-wait-dot\); \}/);
+});
+
+test('AC54: the calm line names a run at work by its workflow and project, several as a count, from what the desk has read, and calls nothing quiet', () => {
+  const line = (...runs) => { const ps = okAll(); runs.forEach((r, i) => { ps[i].runs = r; }); return textOf(drawHome(homeModel({ now: NOW, projects: ps, waiting: [], feed: null }))); };
+  const [a, b] = okAll().map((p) => p.project.split('/')[1]);
+  assert.match(line(['Governance']), new RegExp(`any of your 3 projects\\. The pipeline is at work in ${a}: Governance\\. Each one’s page says what the AI team is at work on\\. Read `));
+  assert.match(line(['Governance', 'Build'], ['Tests']), new RegExp(`at work in ${a}: 2 runs; in ${b}: Tests\\. Each`));
+  assert.doesNotMatch(line(), /pipeline|(is|are) quiet/);
+  // the runs on main's head, which every poll reads; J15's list only as fresh as the desk's newest read
+  const run_ = (id, name, status) => ({ id, name, status, path: `.github/workflows/${name}.yml`, run_number: id, event: 'push', head_sha: 'a' });
+  const snap = { lastSuccessAt: NOWMS, checkPages: [JSON.stringify({ workflow_runs: [run_(1, 'Governance', 'in_progress'), run_(2, 'Build', 'completed'), run_(3, 'Deploy', 'waiting')] })] };
+  assert.deepEqual(runsAtWork(snap, null), ['Governance', 'Deploy']);
+  const active = [run_(9, 'Orchestrator', 'queued')];
+  assert.deepEqual(runsAtWork(snap, { active, activeAt: NOWMS - 5000 }), ['Orchestrator']);
+  assert.deepEqual(runsAtWork(snap, { active, activeAt: NOWMS - 120000 }), ['Governance', 'Deploy'], 'a page left since: its runs may have ended');
+  assert.deepEqual(runsAtWork({ lastSuccessAt: NOWMS, checkPages: null }, null), []);
 });

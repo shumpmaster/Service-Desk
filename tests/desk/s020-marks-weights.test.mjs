@@ -111,6 +111,8 @@ test('AC8: a step still waiting reads "Waiting for your decision" once; a gate\'
   const { node } = eventSheet(e, ctx());
   assert.deepEqual(has(node, 'tl-you'), ['Your decision to make']);
   assert.ok(textOf(node).includes('Waiting on you'));
+  assert.deepEqual(by(node), ['Decided by: not decided yet · Record written by: the Chief of Staff']);
+  assert.ok(by(eventSheet(ruled({ who: NR }), ctx()).node)[0].startsWith('Decided by: not recorded'), 'one that is settled and does not say');
 });
 
 test('AC8, open question 37: a pull request on the waiting list says so on its own row and sheet; another does not', () => {

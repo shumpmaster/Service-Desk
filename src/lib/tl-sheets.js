@@ -116,8 +116,8 @@ export function whoWords(who) {
   if (isOwnerName(s)) return 'you';
   return /^[a-z]+(-[a-z]+)*$/.test(s) ? writerWords(`agent ${s}`) : writerWords(s);
 }
-/** A sheet's Records part, first line (AC3): who acted, beside who wrote the record. */
-export const recordedBy = (e) => n('p', { class: 'by who', 'data-k': 'tl-recorded-by' }, n('b', {}, isDecision(e) ? 'Decided by:' : 'Done by:'), ` ${whoWords(e.who)}`,
+/** A sheet's Records part, first line (AC3): who acted, beside who wrote the record; a card still waiting is not decided yet. */
+export const recordedBy = (e) => n('p', { class: 'by who', 'data-k': 'tl-recorded-by' }, n('b', {}, isDecision(e) ? 'Decided by:' : 'Done by:'), ` ${isDecision(e) && e.waits_on_owner === true ? 'not decided yet' : whoWords(e.who)}`,
   ' · ', n('b', {}, 'Record written by:'), ` ${writerWords(e.writer)}`);
 
 // the kinds a decision record draws (a gate's ruling, a decision card's or stop card's answer, a question's answer)

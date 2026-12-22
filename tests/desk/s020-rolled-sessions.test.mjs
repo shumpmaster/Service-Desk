@@ -12,6 +12,7 @@ import { memoryStore } from '../../src/lib/tl-place.js';
 import { handBackOf } from '../../src/lib/pullcommits.js';
 import { commit, liveDesk, projectOf, pullNode, shaOf } from './live-desk-fixture.mjs';
 import { installDom } from './fake-dom.mjs';
+import { BLOB_CACHE_KEY } from '../../src/lib/scheduler.js';
 
 const SD = 'Service-Desk';
 const REPO = projectOf(SD).repo;
@@ -200,4 +201,39 @@ test('RolledUp: Show brings the rolled rows back in place, a page at a time, eac
   const sheet = toHtml(pageNode(pageModel({ now: NOW, project: REPO, events, levels: [], files: {}, sessions: [], runsActive: [], read: { ok: NOW, failed: null }, waiting: [], projects: [], sheet: { kind: 'event', id: host.id } })));
   const part = sheet.slice(sheet.indexOf('data-k="tl-rolled-part"'));
   assert.equal((part.slice(0, part.indexOf('</section>')).match(/<li>/g) || []).length, 50);
+});
+
+test('S-001 J6, AC51: a device whose kept records hold the session files as the desk before parsed them, without their lines as written, reads them again and places every session', async () => {
+  const local = new Map();
+  const visit = async () => {
+    const d = liveDesk({ [SD]: REPO_ }, { local });
+    await d.open(SD, 8);
+    const drawn = drawnRows(d.page(SD)).filter((r) => r.item === 'session start').map((r) => r.event).sort();
+    d.stop();
+    return drawn;
+  };
+  const both = [id('session start', S.ended), id('session start', S.own)].sort();
+  assert.deepEqual(await visit(), both);
+  // the same device as the desk of the first merge left it
+  const was = JSON.parse(local.get(BLOB_CACHE_KEY));
+  const held = Object.values(was).filter((v) => v && Array.isArray(v.written));
+  assert.equal(held.length > 0, true);
+  for (const v of held) delete v.written;
+  local.delete(BLOB_CACHE_KEY);
+  local.set('desk-blobs-v9', JSON.stringify(was));
+  assert.deepEqual(await visit(), both);
+  assert.equal(local.has('desk-blobs-v9'), false, 'the old records are dropped, not left to fill storage');
+});
+
+test('RolledUp: a shown row has the key every event row has, its own, so a redraw keeps it and the focus on it', async () => {
+  const d = await live();
+  try {
+    const m = d.page(SD);
+    const host = id('merge', shaOf('pull'));
+    m.rolls = new Map([[host, 1]]);
+    const keys = [];
+    const walk = (x) => { if (!x || typeof x === 'string') return; if (/\brolled\b/.test((x.attrs || {}).class || '')) keys.push(x.attrs['data-k']); (x.children || []).forEach(walk); };
+    walk(pageNode(m));
+    assert.deepEqual(keys.sort(), [`tl-ev ${cid('p1')}`, `tl-ev ${cid('p3')}`].sort());
+  } finally { d.stop(); }
 });

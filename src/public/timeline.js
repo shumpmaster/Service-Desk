@@ -138,20 +138,22 @@ export function pageForm(repo, pr, snap) {
 }
 
 /**
- * What became of the pull requests that left GitHub's open list (`left`, pullsOf), by what the desk holds: merged, on the
- * commits of main that merged it, marked reconstructed and keeping the words read while it was open; else closed, where
- * main stood still. While the read that says is still to come (`unread`) it stays as last read; once all is read and
+ * What became of the pull requests that left GitHub's open list (`left`, pullsOf), by what the desk holds: merged, where
+ * a commit of main names it; else closed, where main stood still as it left, whatever reached main since; else merged,
+ * where a merge that names none was made at its head commit (mergesOf). A merged one rests on those commits, marked
+ * reconstructed, and keeps the words read while it was open. While the read that says is still to come (`unread`) it stays as last read; once all is read and
  * nothing says, its state is no longer "open" but not recorded. One row each, never a second from the same merge commit.
  */
 function settleLeft(pulls, base, line, unread) {
   if (!pulls.some((x) => x.left)) return pulls;
-  const merged = mergesOf(base.commits, base.main, line);
+  const merged = mergesOf(base.commits, base.main, line, pulls);
   return pulls.map((x) => {
     if (!x.left) return x;
-    const by = merged(x);
+    const { named, byHead } = merged(x);
+    const by = named.length || x.state === 'CLOSED' ? named : byHead;
     const last = by[by.length - 1];
     if (last) return { ...x, state: 'MERGED', mergedAt: last.commit.committer.date, mergeCommit: by.length === 1 ? last.sha : null, fromMerge: by.map((c) => c.sha) };
-    return { ...x, state: unread || x.wait ? 'OPEN' : x.state === 'CLOSED' ? x.state : null };
+    return { ...x, state: x.state === 'CLOSED' ? x.state : unread || x.wait ? 'OPEN' : null };
   });
 }
 /** Whether a read that says what became of a pull request that left the open list is still to come: main's commits up to its head, and J12's at that head. */

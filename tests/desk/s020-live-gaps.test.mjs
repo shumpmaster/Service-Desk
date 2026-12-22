@@ -3,7 +3,7 @@
 // files are made up, in GitHub's shapes, unless a test says otherwise.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lineMerges, pullOfMessage } from '../../src/lib/pullcommits.js';
+import { lineMerges, mergesOf, pullOfMessage } from '../../src/lib/pullcommits.js';
 import { homeModel, homeNode } from '../../src/lib/tl-home.js';
 import { memoryPageStore } from '../../src/lib/store.js';
 import { pageItemOf } from '../../src/lib/api.js';
@@ -526,4 +526,57 @@ test('S-020:553: a pull request whose checks the desk never reads says so, and o
     if (list.length) assert.match(sheet(5), /Its checks are not read yet\./);
     d.stop();
   }
+});
+
+// #4 is built on #3's commits (t1) and merges; its merge commit names #4
+const stacked = [commit('m4', ['top', 'v1'], { message: 'Four (#4)', at: '2026-12-10T18:20:00Z' }), commit('v1', ['t1']), commit('t1', ['top'], { at: '2026-12-10T12:00:00Z' })];
+for (const name of [OM, SD]) {
+  test(`S-020 AC55: in ${name}, a pull request closed unmerged stays closed when a later one built on its commits merges; closed at that same moment, it is never "Merged"`, async () => {
+    for (const same of [false, true]) {
+      const { commits } = line();
+      let open = [restOf(3, shaOf('t1')), restOf(4, shaOf('v1'))];
+      let pulls = [];
+      const repo = { commits, pulls: () => pulls, open: () => open };
+      const d = liveDesk({ [name]: repo });
+      await d.open(name);
+      const word = (n) => d.events(name).filter((e) => e.kind === 'pull request' && e.id.endsWith(`/${n}`)).map((e) => e.state_word);
+      if (!same) { open = [restOf(4, shaOf('v1'))]; await d.minutes(4); assert.deepEqual(word(3), ['closed']); }
+      open = [];
+      repo.commits = [...stacked, ...commits];
+      pulls = 'fails'; // in v3 the read that would say fails: what the desk holds says it
+      await d.minutes(4);
+      assert.deepEqual(word(4), ['Merged']);
+      // the desk cannot tell a close from a merge there: v2.5 has no read to come, v3 waits for its own
+      assert.deepEqual(word(3), [!same ? 'closed' : name === OM ? NR : 'open']);
+      if (name === SD) {
+        pulls = [pullNode(4, { title: 'Four', merge: 'm4', merged: '2026-12-10T18:20:00Z' }), { ...pullNode(3, { title: 'Three' }), state: 'CLOSED' }];
+        await d.minutes(12);
+        assert.deepEqual([word(3), word(4)], [['closed'], ['Merged']]);
+      }
+      d.stop();
+    }
+  });
+}
+
+test('S-020 AC55: two pull requests with one head commit, merged by a commit that names neither: which merged is not recorded; a closed one that main\'s own commit names is merged', () => {
+  const c = [commit('mx', ['r0', 'h'], { message: 'Joined', at: '2026-12-02T00:00:00Z' }), commit('h', ['r0']), commit('r0', [])];
+  const x = { number: 3, headSha: shaOf('h'), createdAt: '2026-12-01T00:00:00Z' };
+  const of = (cs, pulls) => { const { named, byHead } = mergesOf(cs, cs[0].sha, lineMerges(cs, cs[0].sha), pulls)(x); return [named.length, byHead.length]; };
+  assert.deepEqual(of(c, [x]), [0, 1]);
+  assert.deepEqual(of(c, [x, { ...x, number: 4 }]), [0, 0]);
+  assert.deepEqual(of([commit('sq3', ['r0'], { message: 'Three (#3)', at: '2026-12-02T00:00:00Z' }), c[2]], [x]), [1, 0]);
+});
+
+test('S-020 AC55: a pull request the desk confirmed closed stays closed even when a merge that names no number later joins exactly its commits', async () => {
+  const { commits } = line();
+  let open = [restOf(3, shaOf('t1'))];
+  const repo = { commits, open: () => open };
+  const d = liveDesk({ [OM]: repo });
+  await d.open(OM);
+  open = [];
+  await d.minutes(4);
+  repo.commits = [commit('mz', ['top', 't1'], { message: 'By hand', at: '2026-12-10T18:20:00Z' }), commit('t1', ['top']), ...commits];
+  await d.minutes(4);
+  assert.equal(eventOf(d.events(OM), 'pull request', 3).state_word, 'closed');
+  d.stop();
 });

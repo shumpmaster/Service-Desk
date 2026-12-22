@@ -88,12 +88,14 @@ export function pullsOfMerges(merges, wanted, urlOf) {
 
 /**
  * The commits on the main branch that merged a pull request the desk last read as open (`x`: number, head commit's sha,
- * created): the merge that brought its head commit in, whatever its message says, else those on the first-parent line whose
- * message names it, a squash among them, none older than the pull request. [] where nothing held shows it merged.
+ * created): `named`, those on the first-parent line whose message names it, a squash among them, none older than the pull
+ * request; and `byHead`, a merge that names no number, made at exactly its head commit, where no other pull request known
+ * (`pulls`) has that head. A head commit that reached main any other way proves nothing: another pull request built on the
+ * same commits may have brought it.
  */
-export function mergesOf(commits, main, merges) {
+export function mergesOf(commits, main, merges, pulls) {
   const bySha = new Map((Array.isArray(commits) ? commits : []).map((c) => [c && c.sha, c]));
-  const byHead = new Map(merges.flatMap((m) => m.brought.map((c) => [c.sha, m.merge])));
+  const byHead = new Map(merges.filter((m) => !pullOfMessage(m.merge.commit && m.merge.commit.message)).map((m) => [m.head.sha, m.merge]));
   const named = new Map();
   const on = new Set();
   for (let c = bySha.get(main); c && !on.has(c.sha); c = bySha.get(parentsOf(c)[0])) {
@@ -102,5 +104,6 @@ export function mergesOf(commits, main, merges) {
     if (p) named.set(p.number, [c, ...(named.get(p.number) || [])]);
   }
   const at = (c) => Date.parse(c.commit && c.commit.committer && c.commit.committer.date);
-  return (x) => (byHead.has(x.headSha) ? [byHead.get(x.headSha)] : (named.get(x.number) || []).filter((c) => !(at(c) < Date.parse(x.createdAt))));
+  return (x) => ({ named: (named.get(x.number) || []).filter((c) => !(at(c) < Date.parse(x.createdAt))),
+    byHead: byHead.has(x.headSha) && !pulls.some((y) => y.number !== x.number && y.headSha === x.headSha) ? [byHead.get(x.headSha)] : [] });
 }

@@ -473,7 +473,7 @@ test('AC91 (c), G8c, the "not shown" line: a made-up project the desk can\'t dra
       await app.advance(1000);
       assert.ok(++steps < 3 * POLL_MS / 1000, 'drawn again');
     }
-    assert.equal(missBox(app), null, 'on the first draw after it draws again: the line gone, no box');
+    assert.ok(missBox(app) === null, 'on the first draw after it draws again: the line gone, no box');
     assert.match(keyed(app, 'since-none').textContent, /^Nothing new since /);
   } finally {
     app.restore();
@@ -514,7 +514,7 @@ test('AC91 (c), G8c, the "not shown" line in tile order among the "not read" lin
     await off.advance(1000);
     await off.advance(POLL_MS);
     assert.ok(keyed(off, 'since-off'), 'markers off');
-    assert.equal(missBox(off), null);
+    assert.ok(missBox(off) === null, 'drawn, and it should not be: missBox(off)');
     assert.doesNotMatch(off.text(), /not shown, its lines may be missing/);
   } finally {
     off.restore();

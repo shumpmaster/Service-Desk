@@ -190,7 +190,7 @@ test('AC91 (a) with AC82\'s tick: past a coming settle time, on the 15-second ti
     const due = NOW - 400 * 60e3 + 24 * H;
     Date.now = () => due + 60e3;
     await app.tick();
-    assert.equal(brief(app), b, 'the same briefing, not redrawn');
+    assert.ok(brief(app) === b, 'the same briefing, not redrawn');
     assert.deepEqual(shown(b).map((d) => d.textContent), ['One question was due to settle itself 15 Oct, 03:20', "One can't be undone"], 'past, then undo');
     assert.deepEqual(shown(b).map((d) => /vi-(clock|lock)/.exec(iconOf(d))[1]), ['clock', 'lock']);
     assert.ok(!byClass(b, 'v2-bdue').some((d) => !d.className.split(' ').includes('none') && /settles itself/.test(d.textContent)), 'the coming line gone');
@@ -211,7 +211,7 @@ test('AC91 (b) with AC71 (changed), from `stall`: "No movement for 8 days · las
     const line = keyed(app, `stall:${SD.name}`);
     assert.equal(line.textContent, 'No movement for 8 days · last: PR #77 merged, 16 Oct');
     assert.equal(t.children[0].className, 'v2-thd');
-    assert.equal(t.children[1], line, 'directly under the name row');
+    assert.ok(t.children[1] === line, 'directly under the name row');
     assert.equal(t.children[2].className, 'sb-sumbox', 'above the summary');
     assert.equal(line.className, 'v2-ln v2-stall');
     assert.match(iconOf(line), /\bvi-clock\b/);
@@ -325,7 +325,7 @@ test('AC91 (c), from `unread`: cards waiting and the read failing — the corner
     const cant = byClass(b, 'v2-bt3').filter((x) => / bad /.test(` ${x.className} `));
     assert.equal(cant.length, 1);
     assert.match(cant[0].textContent, new RegExp(`^Can't read ${MIX_PROJECT} since \\d\\d:\\d\\d$`));
-    assert.equal(cant[0].children[0], svgOf(cant[0]), 'the ✕ before its words');
+    assert.ok(cant[0].children[0] === svgOf(cant[0]), 'the ✕ before its words');
     assert.match(iconOf(cant[0]), /\bvi-bad\b/);
     for (const [theme] of THEMES) {
       const L = looks(app, theme);
@@ -425,7 +425,7 @@ test('AC91 (c), "Since you last looked" while a project can\'t be read: "Not rea
     lines.fail();
     await app3.advance(3 * POLL_MS);
     assert.ok(byClass(keyed(app3, 'since'), 'v2-ev').length > 0, 'the read projects\' lines');
-    assert.equal(keyed(app3, 'since-none'), null);
+    assert.ok(keyed(app3, 'since-none') === null, 'drawn, and it should not be: keyed(app3, \'since-none\')');
   } finally {
     app3.restore();
   }

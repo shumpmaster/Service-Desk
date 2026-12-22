@@ -272,7 +272,7 @@ test('AC89 (k): a gate card is never counted in a milestone row\'s "<n> waiting 
     assert.match(keyed(app, `wa-gate:${GATE}`).textContent, /waits on you/);
     const you = (code) => findAll(app.view, (e) => e.dataset && new RegExp(`^wa-you:row:.*\\b${code}$`).test(e.dataset.k || ''))[0] || null;
     assert.ok(findAll(app.view, (e) => e.dataset && /^wa-you:row:/.test(e.dataset.k || '')).length >= 1, 'a row counts what waits');
-    assert.equal(you('MD3'), null, 'MD3: the gate card not counted on it');
+    assert.ok(you('MD3') === null, 'MD3: the gate card not counted on it');
     assert.ok(you('M3A'), 'M3A: the question counts');
     assert.equal(you('M3A').textContent, '1 waiting on you in your Queue');
   } finally {
@@ -504,7 +504,7 @@ test('AC86 with AC89 (k) (stage 6a\'s review, B1): two gate cards waiting on the
     const list = byClass(grp, 'v2-rows')[0];
     const gates = list.children.filter((li) => li.attrs && li.attrs['data-gate'] != null);
     assert.deepEqual(gates.map((li) => li.attrs['data-gate']), board, 'a row each, in the board\'s order');
-    assert.deepEqual(list.children.slice(0, 2), gates, 'at the top of the group');
+    assert.ok(gates.length === 2 && gates.every((g, i) => list.children[i] === g), 'at the top of the group');
     for (const id of board) {
       const a = keyed(app, `wa-gate:${id}`);
       assert.equal(a.attrs.href, `#/work/card/${encodeURIComponent(id)}`, `${id}: opens its own card`);

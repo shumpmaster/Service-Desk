@@ -628,9 +628,9 @@ test('AC89 (a), AC91 (c), G8d round 2: Waiting with the made-up project the desk
     const line = keyed(app, `ql:show:${MIX_PROJECT}`);
     assertBad(app, line, 'above the lanes');
     assert.ok(has(line, 'v2-ql') && has(line, 'still') && has(line, 'bad'));
-    assert.equal(keyed(app, `ql:cant:${MIX_PROJECT}`), null, 'no can\'t-read line');
+    assert.ok(keyed(app, `ql:cant:${MIX_PROJECT}`) === null, 'no can\'t-read line');
     assert.equal(byClass(app.view, 'v2-qsmall').length, 0, 'no small line of counts');
-    assert.equal(keyed(app, 'quiet'), null, 'no quiet lines under the lanes');
+    assert.ok(keyed(app, 'quiet') === null, 'no quiet lines under the lanes');
     assert.equal(laneCount(app, 'wait'), null, 'no count on the lane');
     assert.equal(emptyOf(app, 'wait'), "Can't show");
     assert.ok(has(byClass(lane(app, 'wait'), 'v2-empty')[0], 'unknown'), 'an unknown, in its look');
@@ -998,7 +998,7 @@ test('AC91 (f), AC80, G8d round 3: every project shown, none read and drawn, a l
     const n = cardsIn(app, 'wait').length;
     assert.ok(n > 0, 'its last read\'s cards in the lane');
     assert.equal(laneCount(app, 'wait'), String(n), 'the lane\'s count, as AC80 keeps it');
-    assert.equal(emptyEl(app, 'wait'), null, 'no empty words beside cards');
+    assert.ok(emptyEl(app, 'wait') === null, 'no empty words beside cards');
     assert.equal(stripText(app), "Kicked back · can't read or show");
     assert.deepEqual(stripParts(app), [' · ', "can't read or show"]);
     const mine = troubleLines(app);

@@ -79,7 +79,7 @@ const order = (nd) => walk(nd).map((x) => x.node);
 
 test('J14 with the cut: a cut that empties the current phase draws the count once, on a line of its own, after "Nothing open matches"', () => {
   const nd = page({ cut: 'research' });
-  assert.equal(find(nd, (x) => cls('tl-lv')(x) && cls('phase')(x)), null, 'the cut hides the current phase\'s heading');
+  assert.ok(find(nd, (x) => cls('tl-lv')(x) && cls('phase')(x)) === null, 'the cut hides the current phase\'s heading');
   const c = counts(nd);
   assert.equal(c.length, 1, 'the count is drawn exactly once');
   assert.equal(textOf(c[0].node), '2 new since you looked');
@@ -94,7 +94,7 @@ test('J14 with the cut: a cut that empties the current phase draws the count onc
 test('J14 with the cut: the same cut with a branch switched off still draws the count once, after "Nothing open matches"', () => {
   const key = pageModel(base({ view: { open: 'all' } })).mm.base.lanes[0].key;
   const nd = page({ cut: 'research', off: new Set([key]) });
-  assert.equal(find(nd, (x) => cls('tl-lv')(x) && cls('phase')(x)), null);
+  assert.ok(find(nd, (x) => cls('tl-lv')(x) && cls('phase')(x)) === null, 'drawn, and it should not be: find(nd, (x) => cls(\'tl-lv\')(x) && cls(\'phase\')(x))');
   const c = counts(nd);
   assert.equal(c.length, 1, 'the count is drawn exactly once');
   assert.equal(textOf(c[0].node), '2 new since you looked');
@@ -114,6 +114,6 @@ test('J14 with the cut: a cut that keeps the current phase draws the count once,
     const hd = c[0].up[c[0].up.length - 1];
     assert.ok(cls('hd')(hd), 'in the heading row');
     assert.ok(cls('phase')(c[0].up[c[0].up.length - 2]), 'of the current phase');
-    assert.equal(find(nd, byK('tl-map-empty')), null);
+    assert.ok(find(nd, byK('tl-map-empty')) === null, 'drawn, and it should not be: find(nd, byK(\'tl-map-empty\'))');
   }
 });

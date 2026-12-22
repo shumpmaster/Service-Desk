@@ -249,7 +249,7 @@ for (const [what, at, k, back] of SHEETS) {
       assert.equal(went, false, 'Escape is taken');
       assert.equal(`#${dom.location.hash.replace(/^#/, '')}`, back);
       draw();
-      assert.equal(dom.document.querySelector(`[data-k="${k}"]`), null, 'closed');
+      assert.ok(dom.document.querySelector(`[data-k="${k}"]`) === null, 'closed');
       // the close mark, and the scrim
       for (const sel of k === 'tl-reader' ? ['.tl-sheet-close'] : ['.tl-sheet-close', '.tl-scrim']) {
         dom.location.hash = at.replace(/^#/, '');
@@ -259,7 +259,7 @@ for (const [what, at, k, back] of SHEETS) {
         follow(dom, el);
         assert.equal(`#${dom.location.hash.replace(/^#/, '')}`, back, `${sel} closes it`);
         draw();
-        assert.equal(dom.document.querySelector(`[data-k="${k}"]`), null, `closed by ${sel}`);
+        assert.ok(dom.document.querySelector(`[data-k="${k}"]`) === null, `closed by ${sel}`);
       }
     } finally {
       dom.restore();

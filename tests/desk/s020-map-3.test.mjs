@@ -151,7 +151,7 @@ test('3 (Reviewer 1): two redraws that replace the place in one task leave the v
     a.replaceWith(b);
     await tick();
     assert.ok(dom.document.querySelector('svg.tl-bm') === svg, 'the very same map, moved in');
-    assert.equal(dom.document.querySelector('svg.tl-bm-stand'), null, 'no stand-in left on the screen');
+    assert.ok(dom.document.querySelector('svg.tl-bm-stand') === null, 'no stand-in left on the screen');
     assert.equal(dom.document.querySelectorAll('.tl-bm-vp').length, 1);
     // and a third, a task later, still finds it
     const c = draw('2026-12-10T18:02:00Z');
@@ -183,7 +183,7 @@ test('4 (Reviewer 2): the filter\'s panel is keyed like the frame: a minute with
     await tick();
     const kept = dom.document.querySelector('.tl-fpanel');
     assert.ok(kept === np);
-    assert.deepEqual(kept.querySelectorAll('li'), rows, 'the very same switch rows');
+    assert.ok(kept.querySelectorAll('li').length === rows.length && [...kept.querySelectorAll('li')].every((li, i) => li === rows[i]), 'the very same switch rows');
     // a switch tapped: the panel is drawn anew under a new name
     const d = dom.document.querySelector('details[data-map-panel]');
     d.open = true;

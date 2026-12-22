@@ -273,7 +273,7 @@ test('Design B3: each tap on "Earlier" shows more rows than before, from the fir
     assert.ok(auto && auto.open, 'the newest event\'s fold is open, marked as the page\'s own');
     const s0 = dom.document.querySelector('section.tl');
     dom.document.dispatch('toggle', { target: auto });
-    assert.equal(dom.document.querySelector('section.tl'), s0, 'no redraw');
+    assert.ok(dom.document.querySelector('section.tl') === s0, 'no redraw');
     const counts = [drawn()];
     for (let k = 0; k < 6 && dom.document.querySelector('[data-earlier]'); k += 1) {
       dom.document.querySelector('[data-earlier]').click();

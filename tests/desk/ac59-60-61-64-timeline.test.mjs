@@ -345,7 +345,7 @@ test('AC60, changed by AC84 and by AC92 (c) in G5: each list starts folded ("<s>
     // "4 sprints · 3 merged ›"): it read "2 sprints" before G5; M1's two are merged in J12's read.
     assert.equal(f().textContent, '2 sprints · 2 merged');
     assert.equal(byClass(f(), 'vi-chev').length, 1, 'folded: its mark');
-    assert.equal(keyed(app, 'tasks:Build-i1:M1'), null);
+    assert.ok(keyed(app, 'tasks:Build-i1:M1') === null, 'drawn, and it should not be: keyed(app, \'tasks:Build-i1:M1\')');
     await app.tap(f());
     assert.equal(f().attrs['aria-expanded'], 'true');
     assert.equal(byClass(f(), 'vi-chevdown').length, 1, 'open: its mark');

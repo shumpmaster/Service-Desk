@@ -95,7 +95,7 @@ test('AC24 (G8b): on Plan\'s moved row, in the ordering and out of it, the one w
       assert.equal(moved.length, 1, `${where}: one row moved`);
       const li = moved[0];
       assert.equal(li.attrs['data-row'], want.id, `${where}: ${want.id} moved`);
-      if (!/the ordering open/.test(where)) assert.equal(keyed(app, `wa-grp:${want.project}`), groupOf(li), `${where}: in ${want.project}'s group`);
+      if (!/the ordering open/.test(where)) assert.ok(keyed(app, `wa-grp:${want.project}`) === groupOf(li), `${where}: in ${want.project}'s group`);
       // One word on the page, and it is the moved row's.
       const all = words(app.view);
       assert.equal(all.length, 1, `${where}: one word on the page`);
@@ -210,7 +210,7 @@ test('AC24 (G8b): at 360 px, in the ordering and out of it, the word is a line o
       assert.ok(has(kids(link).filter((c) => !has(c, 'v2-here')).at(-1), 'v2-plv'), `${where}: the rough finish at the right, after the text column`);
       const move = kids(li).find((c) => has(c, 'v2-plmove'));
       if (ordering) assert.equal(move && kids(move).filter((b) => b.tag === 'button').length, 2, `${where}: its two move controls beside it`);
-      else assert.equal(move, undefined, `${where}: no move controls out of the ordering`);
+      else assert.ok(move === undefined, `${where}: no move controls out of the ordering`);
     } finally {
       app.restore();
     }
@@ -250,9 +250,9 @@ test('AC24 (G8b): the word only on the moved row — never on a row not moved, a
       assert.equal(words(earlier).length, 0, `${where}: and its word with it`);
       const moved = movedRows(app);
       assert.equal(moved.length, 1, `${where}: one row moved after the next move`);
-      assert.equal(moved[0], rowBy(nextKey), `${where}: the row moved last, ${nextKey}`);
+      assert.ok(moved[0] === rowBy(nextKey), `${where}: the row moved last, ${nextKey}`);
       assert.equal(words(app.view).length, 1, `${where}: one word after the next move`);
-      assert.equal(words(app.view)[0].parent.parent, linkOf(moved[0]), `${where}: on the newly moved row`);
+      assert.ok(words(app.view)[0].parent.parent === linkOf(moved[0]), `${where}: on the newly moved row`);
     } finally {
       app.restore();
     }

@@ -284,7 +284,7 @@ test('AC53 (note 15) + AC56 + AC80: each answer box keeps what the owner typed t
     await app.tick();
     app.module.refresh();
     await app.flush();
-    assert.equal(words(app, 2), w2, 'the same box');
+    assert.ok(words(app, 2) === w2, 'the same box');
     assert.equal(w2.value, 'yes');
     type(words(app, 3), 'agree');
     await app.flush();

@@ -28,7 +28,7 @@ test('AC49 (note 11): every member\'s running log in the roster fixture, the Chi
       const branch = byClass(app.view, 'sb-branch')[0];
       if (id === 'chief-of-staff') {
         // From 2026-10-17 (J13): no session file in this fixture, so no log yet; J13's own test draws its lanes.
-        assert.equal(branch, undefined, 'the Chief of Staff has no session file here, so no log');
+        assert.ok(branch === undefined, 'the Chief of Staff has no session file here, so no log');
         assert.match(app.text(), /No session recorded yet/);
         continue;
       }

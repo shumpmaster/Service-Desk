@@ -294,7 +294,7 @@ test('AC95 ("Where the place shows"; AC80\'s card, changed): the place on a line
     const newCard = cardOf(app, CARD.card('Alpha')); // the decision card, raised 200 minutes before NOW
     assert.equal(byClass(newCard, 'v2-kd')[0].textContent, 'Decision new', 'its "new" on its kind line, as before');
     assert.equal(byClass(cardOf(app, CARD.gate('Alpha')), 'v2-kd')[0].textContent, 'Gate · Build', 'and none on one raised before it');
-    assert.equal(newCard.children[1], byClass(newCard, 'v2-kd')[0], 'the kind line second, under the place');
+    assert.ok(newCard.children[1] === byClass(newCard, 'v2-kd')[0], 'the kind line second, under the place');
     for (const theme of THEMES) {
       for (const w of WIDTHS) {
         const L = looks(app, theme, w);
@@ -378,7 +378,7 @@ test('AC95 ("When the order changes"): the places after a card arrives (an earli
     // Answered: its answer file on the default branch; it leaves, the places after it close up.
     s.r.commit({ 'decisions/questions/Alpha-arrived.md': 'Ruling: A (made up, NOT real)\n' });
     await app.advance(POLL_MS);
-    assert.equal(cardOf(app, arrived), null, 'answered: gone');
+    assert.ok(cardOf(app, arrived) === null, 'answered: gone');
     assert.deepEqual(places(app, ONE_ORDER), [1, 2, 3, 4, 5, 6].map((k) => `${k} of 6 waiting`), 'the places closed up');
     // Marked Done: into Done, confirming, with no place; the places after it close up.
     await app.go(`#/waiting/card/${enc(CARD.gate('Alpha'))}`);
@@ -387,7 +387,7 @@ test('AC95 ("When the order changes"): the places after a card arrives (an earli
     const conf = byClass(lane(app, 'done'), 'v2-card conf');
     assert.deepEqual(conf.map((c) => byClass(c, 'v2-t')[0].textContent), ['The Build gate · P-002'], 'in Done, confirming');
     assert.equal(byClass(conf[0], 'v2-place').length, 0, 'in Done: no place');
-    assert.equal(cardOf(app, CARD.gate('Alpha')), null, 'no longer a card waiting');
+    assert.ok(cardOf(app, CARD.gate('Alpha')) === null, 'no longer a card waiting');
     assert.deepEqual(places(app, ONE_ORDER.filter((id) => id !== CARD.gate('Alpha'))), [1, 2, 3, 4, 5].map((k) => `${k} of 5 waiting`));
     // Undone: its place again.
     await app.tap(keyed(app, `undo:${CARD.gate('Alpha')}`));
@@ -403,7 +403,7 @@ test('AC95 ("When the order changes"): the places after a card arrives (an earli
     // Goes: its pull request closed; the rest close up.
     s.r.pulls = [];
     await app.advance(POLL_MS);
-    assert.equal(cardOf(app, CARD.pr('Alpha')), null);
+    assert.ok(cardOf(app, CARD.pr('Alpha')) === null, 'drawn, and it should not be: cardOf(app, CARD.pr(\'Alpha\'))');
     assert.deepEqual(places(app, ONE_ORDER.slice(1)), [1, 2, 3, 4, 5].map((k) => `${k} of 5 waiting`), 'gone: the places closed up');
   } finally {
     app.restore();
@@ -443,7 +443,7 @@ test('AC95 + AC40 ("nothing reorders under the owner\'s thumb"): while a sheet i
     assert.deepEqual(drawn(app), settled, 'nothing moved while it was held');
     await app.docEvent('pointerup', { clientX: 60, clientY: 150 });
     await app.flush();
-    assert.equal(cardOf(app, CARD.pr('Alpha')), null, 'let go: the new board');
+    assert.ok(cardOf(app, CARD.pr('Alpha')) === null, 'let go: the new board');
     assert.equal(placeAt(app, CARD.hold('Alpha')), '5 of 6 waiting', 'and the new places');
   } finally {
     undo();

@@ -284,8 +284,8 @@ test('AC92 (d): the untracked ones folded into one row — the dashed ring, "<n>
     const b = untrBtn(app, 'Design-i2');
     assert.equal(b.attrs['aria-expanded'], 'false', 'folded on opening');
     assert.equal(b.parent.className, 'v2-untr', 'one row, last in the standard list');
-    assert.equal(b.parent.parent, keyed(app, 'std:Design-i2'));
-    assert.equal(b.parent.parent.children.at(-1), b.parent);
+    assert.ok(b.parent.parent === keyed(app, 'std:Design-i2'), 'not the element expected: b.parent.parent is not keyed(app, \'std:Design-i2\')');
+    assert.ok(b.parent.parent.children.at(-1) === b.parent, 'not the element expected: b.parent.parent.children.at(-1) is not b.parent');
     assert.deepEqual(rowsIn(keyed(app, 'std:Design-i2')), [], 'none of the six listed while folded');
     const ring = findAll(b, (e) => e.tag === 'svg')[0];
     assert.match(ring.attrs.class, /\bst-planned\b/, 'the dashed ring');
@@ -325,7 +325,7 @@ test('AC92 (d) and part B item 30: the fold\'s tap (and Enter or Space) lists th
     app.module.refresh();
     await app.flush();
     assert.equal(untrBtn(app, 'Design-i2').attrs['aria-expanded'], 'true', 'kept open');
-    assert.equal(rowsIn(keyed(app, 'std:Design-i2'))[0], first, 'the same element');
+    assert.ok(rowsIn(keyed(app, 'std:Design-i2'))[0] === first, 'the same element');
     // Folded again by a second tap; Enter and Space open it as a tap does.
     await app.tap(untrBtn(app, 'Design-i2'));
     assert.equal(untrBtn(app, 'Design-i2').attrs['aria-expanded'], 'false');
@@ -520,7 +520,7 @@ test('R3-b (the plan review\'s carried risk, round 3), picked: a recordable take
     const n = Number(/· (\d+) taken on, not recorded by the model/.exec(byClass(foldOf(app, 'Discovery'), 'v2-sdl')[1].textContent)[1]);
     assert.equal(n, taken.length, 'the line\'s count and the rows agree');
     assert.equal(heads(keyed(app, 'stdl:Discovery'))[1], 'Standard checklist · 8 · 4 tracked', 'h leaves them out');
-    assert.equal(untrBtn(app, 'Discovery-i1'), null, 'every line written: nothing folded');
+    assert.ok(untrBtn(app, 'Discovery-i1') === null, 'every line written: nothing folded');
     const d = (k, id) => wordsOf(rowsIn(keyed(app, `std:Design-i${k}`)).find((r) => byClass(r, 'v2-id')[0].textContent === id));
     assert.equal(d(2, 'Design-4'), 'taken on · why: made up for the test, Design-4', 'run 2, now: in h');
     assert.equal(d(1, 'Design-4'), 'taken on · not recorded by the model · why: made up for the test, Design-4', 'run 1, gone back over: outside h');

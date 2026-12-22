@@ -340,7 +340,7 @@ test('AC57, AC58 and AC60 (Still and plain): no rule sets an animation or transi
       const after = findAll(app.view, () => true);
       assert.equal(after.length, before.length, `${hash}: nothing added or removed`);
       after.forEach((e, i) => {
-        assert.equal(e, before[i], `${hash}: the same element`);
+        assert.ok(e === before[i], `${hash}: the same element`);
         if (!e._live) assert.equal(`${e.className}|${JSON.stringify(e.attrs)}|${e.text}`, texts[i], `${hash}: element ${i} unchanged`);
       });
     } finally {

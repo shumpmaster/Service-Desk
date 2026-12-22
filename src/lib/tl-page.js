@@ -479,7 +479,7 @@ export function pageModel(input) {
 export function overlayOf(m) {
   const closeHref = pageHref(m.project);
   const ctx = { now: m.now, tz: m.tz, closeHref, sessions: m.allSessions, files: m.files, url: m.url,
-    runName: m.runName, pullHead: m.pullHead, pullChecks: m.pullChecks, long: m.long };
+    runName: m.runName, pullHead: m.pullHead, pullChecks: m.pullChecks };
   if (m.reader) {
     // the event that recorded the file, where the desk read one: who wrote it and when, and the version it was read at
     const own = m.events.find((e) => { const r = refOf(e.project, e.source); return r && r.path === m.reader; }) || null;
@@ -527,7 +527,7 @@ export function overlayOf(m) {
     if (!m.readOnce) return null;
     const step = stepOf(sh.kind, sh.id, stepCtx(m));
     if (!step || step === UNREAD || !(step.answer || m.listKnown)) return null;
-    const r = doneSheet(step, { ...ctx, project: m.project, asOf: m.state === 'cant' ? m.read.ok : null });
+    const r = doneSheet(step, { ...ctx, long: m.long, project: m.project, asOf: m.state === 'cant' ? m.read.ok : null });
     return { kind: 'done', node: r.node, places: r.places, records: r.records };
   }
   const r = waitSheet(entry, ctx);
@@ -1324,8 +1324,7 @@ export function stepOf(sheetKind, id, ctx) {
   const title = (asked && asked.titleFromFile && asked.title)
     || (text != null && card && parseCard(text).title) || quoted || (card ? `${name} ${card.n}` : name);
   const row = (p) => ({ title: fileWords(p), file: p, opens: readerAddress(ctx.project, p), note: null });
-  return { kind, id, name, title, answer, own, event: at(answer), records: [answer, own].filter(Boolean).map(row),
-    unread: Boolean(answer) && textOf(answer) == null };
+  return { kind, id, name, title, answer, own, event: at(answer), records: [answer, own].filter(Boolean).map(row) };
 }
 
 /** Whether the records read hold a step, for tl-address.js `hasSheet`: true, false, or null while they cannot tell. */
@@ -1368,7 +1367,7 @@ export function doneSheet(step, ctx) {
     n('p', { class: 'by', 'data-k': 'tl-done-state' }, n('span', { class: `tl-state ${step.answer ? 'ok' : 'q'}` }, word), Number.isFinite(t) ? ` ${clockWords(t, ctx.now, tz)}` : null),
     n('p', { class: 'oc' }, line),
     words ? n('p', { class: 'ln' }, n('b', {}, `${DONE_WORDS.answer}:`), ' ', words)
-      : step.unread ? n('p', { class: 'ln', 'data-k': 'tl-done-unread' }, DONE_WORDS.unread) : null,
+      : step.answer && typeof (ctx.files && ctx.files[step.answer]) !== 'string' ? n('p', { class: 'ln', 'data-k': 'tl-done-unread' }, DONE_WORDS.unread) : null,
     n('p', { class: 'acts' }, n('a', { class: 'tl-ink', href: gh, target: '_blank', rel: 'noopener', 'data-k': 'tl-open-github' }, SHEET_WORDS.openGitHub)),
     recordRows(step.records, SHEET_WORDS.records, step.name),
   ], 'tl-done-sheet');

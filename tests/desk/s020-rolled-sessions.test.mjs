@@ -251,3 +251,26 @@ test('AC50, AC51, S-025 AC8: a session still open: its handover stands in the li
     assert.equal(b.counts[REPO], steps.length);
   } finally { d.stop(); }
 });
+
+test('AC4: an open branch and its head commit are told once, the commit rolled into the branch\'s row; one two branches stand at rolls into neither; once the branch merges, the commit belongs to the merge alone', async () => {
+  const tip = commit('tip', ['tip0'], { at: at(16), message: 'Draw the step' });
+  const both = commit('both', ['direct'], { at: at(16), message: 'Two names' });
+  const branch = (name, c) => ({ name, commit: c });
+  const d = liveDesk({ [SD]: { ...REPO_, branches: [branch('orch/one', tip), branch('orch/a', both), branch('orch/b', both), branch('orch/old', byName('direct'))] } });
+  await d.open(SD, 8);
+  try {
+    const rows = drawnRows(d.page(SD)).filter((r) => r.event);
+    const row = rows.find((r) => r.event === id('branch', 'orch/one'));
+    assert.deepEqual(row.rolled_up, [cid('tip')]);
+    assert.equal(rows.some((r) => r.event === cid('tip')), false);
+    assert.equal(d.html(SD).includes('1 change: Draw the step'), true);
+    const ev = new Map(d.events(SD).map((e) => [e.id, e]));
+    assert.equal(ev.get(cid('both')).rolls_into, null);
+    assert.equal(ev.get(cid('direct')).rolls_into, null, 'a commit main holds is no branch\'s to tell');
+  } finally { d.stop(); }
+  // merged by a pull request, its branch still listed
+  const merge = commit('merge8', ['direct', 'tip'], { at: at(17), message: 'Draw it (#8)' });
+  const p = { project: REPO, main: merge.sha, files: {}, commits: [merge, tip, commit('tip0', ['direct'], { at: at(15) }), ...C], branches: [branch('orch/one', tip)] };
+  const events = readTimeline({ now: NOW, projects: [p] }).events;
+  assert.equal(events.find((e) => e.id === cid('tip')).rolls_into, id('merge', shaOf('merge8')));
+});

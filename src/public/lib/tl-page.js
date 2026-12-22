@@ -807,14 +807,11 @@ const ICONS = {
   chev: 'M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z',
   down: 'M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z',
   up: 'M216.49,168.49a12,12,0,0,1-17,0L128,97,56.49,168.49a12,12,0,0,1-17-17l80-80a12,12,0,0,1,17,0l80,80A12,12,0,0,1,216.49,168.49Z',
-  commit: 'M248,116H183.13a56,56,0,0,0-110.26,0H8a12,12,0,0,0,0,24H72.87a56,56,0,0,0,110.26,0H248a12,12,0,0,0,0-24ZM128,160a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z',
-  merge: 'M208,116a36.07,36.07,0,0,0-33.94,24H140.42L91.14,94.13A36,36,0,1,0,68,99.86v56.28a36,36,0,1,0,24,0V119.4l40.88,37.33A12,12,0,0,0,141,160h33.06A36,36,0,1,0,208,116ZM80,52A12,12,0,1,1,68,64,12,12,0,0,1,80,52Zm0,152a12,12,0,1,1,12-12A12,12,0,0,1,80,204Zm128-52a12,12,0,1,1,12-12A12,12,0,0,1,208,152Z',
-  dot: 'M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,72a24,24,0,1,1,24-24A24,24,0,0,1,128,152Z',
-  session: 'M128,20A108,108,0,1,0,236,128,108.12,108.12,0,0,0,128,20Zm0,192a84,84,0,1,1,84-84A84.09,84.09,0,0,1,128,212Zm40-84a12,12,0,0,1-12,12H128a12,12,0,0,1-12-12V80a12,12,0,0,1,24,0v36h16A12,12,0,0,1,168,128Z',
   close: 'M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z',
+  ok: 'M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z',
+  wait: 'M200,75.64V40a16,16,0,0,0-16-16H72A16,16,0,0,0,56,40V76a16.07,16.07,0,0,0,6.4,12.8L114.67,128,62.4,167.2A16.07,16.07,0,0,0,56,180v36a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V180.36a16.09,16.09,0,0,0-6.35-12.77L141.27,128l52.38-39.59A16.09,16.09,0,0,0,200,75.64ZM184,180.36V216H72V180l48-36v24a8,8,0,0,0,16,0V144.08Zm0-104.72L178.23,80H77.33L72,76V40H184Z',
 };
-const icon = (name, cls = 'i') => n('svg', { class: cls, 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 256 256', fill: 'currentColor' }, n('path', { d: ICONS[name] || ICONS.dot }));
-const KIND_ICON = { commit: 'commit', merge: 'merge', 'session start': 'session', handover: 'session' };
+const icon = (name, cls = 'i') => n('svg', { class: cls, 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 256 256', fill: 'currentColor' }, n('path', { d: ICONS[name] }));
 const STATE_CLASS = { done: 'ok', passed: 'ok', merged: 'ok', answered: 'ok', approved: 'ok', failed: 'bad', stopped: 'bad', 'waiting on you': 'wait', running: 'moving', queued: 'moving' };
 const code = (s) => (s ? n('span', { class: 'code' }, s) : null);
 const pageHref = (project, extra = {}) => addressOf(place('project', { project, ...extra }));
@@ -1025,6 +1022,24 @@ function longWords(words, key, open) {
     more: n('button', { type: 'button', class: 'tl-more', 'data-whole': key, 'aria-expanded': on ? 'true' : 'false', hidden: !on }, on ? PAGE_WORDS.less : PAGE_WORDS.whole) };
 }
 
+// EventWeight's turning points: a stop, a decision, a gate, a merge, or anything waiting on the owner
+const TURNING = new Set(['stop', 'card', 'decision', 'question', 'answer', 'ruling', 'gate', 'merge']);
+// StatusMark's round mark, by the state word's own tone: a check, a cross, an hourglass; none for unknown or other
+const STATE_MARK = { ok: 'ok', bad: 'close', wait: 'wait', moving: 'wait' };
+/**
+ * A row's kind icon (AC4), as v56 draws it: a thin line icon with no disc (LevelRails: the owner's option 1, round 7,
+ * answer 10), a little larger on a turning point (EventWeight), in full ink for a merge; a session's own mark in a ring
+ * (SessionItem). On its corner the state's round mark (AC5), which a routine row, a commit, does not wear (EventWeight).
+ */
+function kindMark(r) {
+  const e = r.event;
+  const tone = STATE_CLASS[String(e.state || '').toLowerCase()];
+  const turn = TURNING.has(e.kind) || tone === 'wait';
+  const plain = r.item !== 'event' || (e.kind === 'commit' && !turn);
+  return n('i', { class: `tl-ki${turn ? ' turn' : ''}${e.kind === 'merge' ? ' main' : ''}`, 'aria-hidden': 'true' }, kindIcon(e.kind),
+    !plain && STATE_MARK[tone] ? n('i', { class: `mk ${tone}` }, icon(STATE_MARK[tone])) : null);
+}
+
 /** An event's row (J3): its number on its small line; kind, time and writer; the title; what it changed; the state word; marks; the rolled-up line. */
 function eventNode(r, m) {
   if (!m.inWindow(r) || !keeps(m, r.event)) return null;
@@ -1035,7 +1050,7 @@ function eventNode(r, m) {
   const meta = [kindWords(e), time, writerWords(e.writer)].filter(Boolean).join(' · ');
   const centre = m.target === e.id || r.rolled.some((y) => y.id === m.target);
   return n('div', { class: `tl-ev${r.item !== 'event' ? ' session' : ''}${centre ? ' is-centre' : ''}`, 'data-row': e.number || e.id, 'data-event': e.id },
-    icon(KIND_ICON[e.kind] || 'dot', 'ic'),
+    kindMark(r),
     n('div', { class: 'tx' },
       // NewMark: a new row's dot before its number
       isNew(m.bell, m.project, e.id) ? n('span', { class: 'num' }, newDotNode(), e.number ? n('span', { class: 'code' }, e.number) : null)
@@ -1047,7 +1062,7 @@ function eventNode(r, m) {
       // the step an address opens is shown in the row it is rolled into, with what it changed (ShortCard at the pointer)
       r.rolled.length ? n('details', { class: 'tl-rolled', 'data-k': `tl-rolled ${e.id} ${r.rolled.some((y) => y.id === m.pointer) ? 'open' : 'shut'}`, open: r.rolled.some((y) => y.id === m.pointer) },
         n('summary', {}, r.rolled.length === 1 ? `1 more step: ${titleOf(r.rolled[0])}` : `${r.rolled.length} more steps`),
-        n('ul', {}, r.rolled.map((y) => n('li', { 'data-event': y.id }, code(y.number), ' ', titleOf(y), ' ', n('span', { class: `tl-state ${STATE_CLASS[String(y.state || '').toLowerCase()] || 'q'}` }, y.state_word || NR),
+        n('ul', {}, r.rolled.map((y) => n('li', { 'data-event': y.id }, n('i', { class: 'tl-ki', 'aria-hidden': 'true' }, kindIcon(y.kind)), code(y.number), ' ', titleOf(y), ' ', n('span', { class: `tl-state ${STATE_CLASS[String(y.state || '').toLowerCase()] || 'q'}` }, y.state_word || NR),
           y.id === m.pointer ? outcomeNode(y, m) : null)))) : null));
 }
 

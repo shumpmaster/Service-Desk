@@ -118,7 +118,7 @@ test('J3: each row takes its title, number, state word, writer, marks and icon f
     assert.ok(t.includes(w), w);
   }
   const html = toHtml(pageNode(m));
-  const iconOf = (id) => new RegExp(`data-event="${id.replace(/[/]/g, '\\/')}"[^>]*><svg class="ic"[^>]*><path d="([^"]+)"`).exec(html)[1];
+  const iconOf = (id) => new RegExp(`data-event="${id.replace(/[/]/g, '\\/')}"[^>]*><i class="tl-ki[^"]*"[^>]*><svg class="ki"[^>]*><path d="([^"]+)"`).exec(html)[1];
   assert.notEqual(iconOf(events[0].id), iconOf(events[1].id), 'a merge and a commit draw their own icons');
   assert.equal(iconOf(events[0].id), iconOf(events[3].id), 'two commits draw the same icon');
 });

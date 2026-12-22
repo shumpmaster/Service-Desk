@@ -713,11 +713,13 @@ test('a newer event moves the list along by one, through sandbox.js\'s own redra
   await live(memoryStore(), async ({ dom, open }) => {
     open(PAGE, worldOf(listOf(300)));
     const row = () => dom.document.querySelector(`.tl-ev[data-event="${host(291).id}"]`);
-    const ids = () => dom.document.querySelectorAll('.tl-list .tl-ev').map((x) => x.getAttribute('data-event'));
-    const [was, at] = [row(), ids()];
-    const fold = was.querySelector('details.tl-rolled');
-    assert.equal(fold.open, false);
-    fold.open = true; // the owner opens it
+    const ids = () => dom.document.querySelectorAll('.tl-list .tl-ev').filter((x) => !x.classList.contains('rolled')).map((x) => x.getAttribute('data-event'));
+    const at = ids();
+    const steps = () => dom.document.querySelectorAll('.tl-rolls [data-event]').length;
+    assert.equal(steps(), 0);
+    row().querySelector('[data-roll]').click(); // the owner opens it
+    assert.equal(steps(), 1);
+    const was = row();
     // a move of a kept row would take the focus: count the moves the redraw makes of the rows already there
     const kept = new Set(dom.document.querySelectorAll('.tl-list .tl-ev'));
     const parent = was.parentNode;
@@ -727,7 +729,7 @@ test('a newer event moves the list along by one, through sandbox.js\'s own redra
     open(PAGE, worldOf(listOf(301)));
     assert.deepEqual(ids(), [...at.slice(1), ev(301).id], 'along by one');
     assert.ok(row() === was, 'the same row');
-    assert.ok(row().querySelector('details.tl-rolled') === fold && fold.open, 'its fold still open');
+    assert.equal(steps(), 1, 'its step still shown');
     assert.equal(moved, 0, 'no row already there is moved');
   }, { morph: realMorph() });
 });
@@ -738,12 +740,12 @@ test('AC48, through sandbox.js\'s own redraw: a step\'s address opens the row it
   const w = worldOf(Array.from({ length: 300 }, (_, k) => (k === 290 ? host : k === 270 ? step : ev(k + 1))));
   const at = addressOf(place('project', { project: REPO, event: step.id }));
   await live(memoryStore(), async ({ dom, open }) => {
-    const fold = () => dom.document.querySelector(`.tl-ev[data-event="${host.id}"]`).querySelector('details.tl-rolled');
+    const shown = () => dom.document.querySelectorAll('.tl-rolls [data-event]').length;
     open(PAGE, w);
-    assert.equal(fold().open, false);
+    assert.equal(shown(), 0);
     open(at, w);
-    assert.equal(fold().open, true, 'to the step');
+    assert.equal(shown(), 1, 'to the step');
     open(PAGE, w);
-    assert.equal(fold().open, false, 'and from it');
+    assert.equal(shown(), 0, 'and from it');
   }, { morph: realMorph() });
 });

@@ -82,11 +82,11 @@ test('an address at a step rolled into another opens the row that holds it, unfo
   const top = ev(2);
   const events = [ev(1, { rolls_into: top.id, title: 'The small step', outcome: 'It fixed a word.' }), top];
   const m = model(events, { event: events[0].id });
-  const fold = all(rowOf(m, top.id), (x) => x.tag === 'details')[0];
-  assert.equal(fold.attrs.open, true);
-  assert.ok(textOf(fold).includes('It fixed a word.'));
+  const line = (mm) => all(rowOf(mm, top.id), (x) => x.attrs['data-roll'] === top.id)[0];
+  assert.equal(line(m).attrs['aria-expanded'], 'true');
+  assert.ok(textOf(rowOf(m, events[0].id)).includes('It fixed a word.'));
   assert.equal(pagePlaces(m)['short card outcome'], 'It fixed a word.');
-  assert.ok(!all(rowOf(model(events), top.id), (x) => x.tag === 'details')[0].attrs.open, 'folded without the address');
+  assert.equal(line(model(events)).attrs['aria-expanded'], 'false', 'folded without the address');
 });
 
 test('the project\'s line: its one plan\'s `purpose:` at the head of the list and in About, "not recorded" with none, the template\'s own, or several plans', () => {

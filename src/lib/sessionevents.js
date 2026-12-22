@@ -15,7 +15,7 @@
 //    of work that item (README open point 11: `p002` names P-002).
 //  - `helpers` are the session's `helper` lines as they record them; none recorded is an empty list.
 
-import { NR, map, list, makeEvent, commitIndex, commitInfo, writtenBy, fileSource, itemOfPath } from './eventbase.js';
+import { NR, map, list, makeEvent, commitIndex, commitInfo, writtenBy, fileSource, itemOfPath, filesOf } from './eventbase.js';
 import { stateWord } from './states.js';
 
 export const SESSION_ROLE = 'Chief of Staff';
@@ -100,6 +100,17 @@ function readProjectSessions(p) {
     .map((path) => ({ path, writer: handoverWriter(files[path]) }));
   const lineFiles = Object.keys(files).filter((k) => /^sessions\/chief-of-staff\/[^/]+\.jsonl$/.test(k)).sort();
   const named = new Set();
+  // each session's commits, by their `Agent-Session:` trailer, found once
+  const bySession = new Map();
+  if (lineFiles.length) {
+    for (const c of idx.all()) {
+      const id = String(commitInfo(c).tr['Agent-Session'] || '').trim().split('/')[0];
+      if (!id) continue;
+      if (!bySession.has(id)) bySession.set(id, []);
+      bySession.get(id).push(c);
+    }
+  }
+  const itemsOf = (fs) => fs.map((f) => f && workItem(f.filename)).filter(Boolean);
 
   for (const path of lineFiles) {
     const ls = jsonLines(files[path]);
@@ -149,12 +160,13 @@ function readProjectSessions(p) {
     // project only where its own commits (by their `Agent-Session:` trailer) touch that project's piece of
     // work, marked reconstructed with those commits as its support; its own session lines and handovers
     // are no piece of work.
-    const own = idx.all().filter((c) => {
-      const i = commitInfo(c);
-      return String(i.tr['Agent-Session'] || '').trim().split('/')[0] === id
-        && list(c.files).some((f) => f && workItem(f.filename));
-    });
-    const worked = [...new Set(own.flatMap((c) => list(c.files).map((f) => f && workItem(f.filename)).filter(Boolean)))].sort();
+    // The files a commit is known to touch are GitHub's own list where a read holds it; the desk's page reads hold the
+    // commit that added each record file (S-025 AC1), which touched that file, so they place a session too. A session
+    // still open is not placed by those: S-025 AC8 reads At work now as naming no such session.
+    const mineC = bySession.get(id) || [];
+    const touched = (c) => itemsOf(end ? filesOf(c) : list(c.files));
+    const own = mineC.filter((c) => touched(c).length);
+    const worked = [...new Set(own.flatMap(touched))].sort();
     // its own record names its piece of work (batch 1's `project`): placed by that record, not reconstructed (AC51)
     const byRecord = items.length > 0;
     const pieces = byRecord ? items : worked;

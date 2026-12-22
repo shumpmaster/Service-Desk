@@ -273,8 +273,13 @@ function sessionFiles(snap, files = null) {
     if (!SESSION_FILE.test(path)) continue;
     const r = records.get(path);
     if (r && Array.isArray(r.lines)) {
-      if (files) files[path] = `${r.lines.map((l) => l.raw).join('\n')}\n`;
-      sizes.push(`${path}:${r.lines.length}`);
+      // the lines as written, those with the keys the model added later among them (cos.js `written`; J16, J17), once the
+      // session has ended. One still open keeps the lines J13 reads: S-025 AC8's locked check fixes that At work now on
+      // Service-Desk names none of them, one whose start line records its project among them.
+      const later = Array.isArray(r.written) && r.written.some((x) => JSON.parse(x).event === 'end');
+      const raws = later ? r.written : r.lines.map((l) => l.raw);
+      if (files) files[path] = `${raws.join('\n')}\n`;
+      sizes.push(`${path}:${raws.length}`);
     } else read = false;
   }
   return { read, key: sizes.join(',') };
@@ -357,8 +362,9 @@ function cardRecords(cards, pr) {
 // whose list was kept as built (AC4) and is drawn unchanged until the new read is whole, then replaced whole (AC6).
 export const pageBuilds = { n: 0 };
 // The kept list's form: a kept list of another form is built again from the kept reads. 2: a headless run's page among an
-// event's links (AC13), and a pull request's own words; 3: a merged pull request's head commit.
-export const BUILT_FORM = 3;
+// event's links (AC13), and a pull request's own words; 3: a merged pull request's head commit; 4: sessions placed by the commits that
+// added their records, and commits rolled into the merge that carried them.
+export const BUILT_FORM = 4;
 const pageReadCache = new WeakMap();
 
 // S-025 AC5: in a browser the list is built off the main thread, in a worker (tl-build.js), so no build is one long task;
@@ -742,6 +748,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       const set = (v) => new Set((Array.isArray(v) ? v : []).filter((x) => typeof x === 'string'));
       const count = (v) => (Number.isInteger(v) && v > 0 ? v : 0);
       pageViews.set(repo, { open: set(k.open), closed: set(k.closed), shut: set(k.shut), long: set(k.long), pages: count(k.pages) || 1,
+        // RolledUp: the rows whose rolled steps the owner showed (the pages of them) or hid (0)
+        rolls: new Map((Array.isArray(k.rolls) ? k.rolls : []).filter((x) => Array.isArray(x) && typeof x[0] === 'string' && (x[1] === 0 || count(x[1])))),
         foldPages: new Map((Array.isArray(k.foldPages) ? k.foldPages : []).filter((x) => Array.isArray(x) && typeof x[0] === 'string' && count(x[1]))),
         around: isObject(k.around) && typeof k.around.id === 'string' ? { id: k.around.id, earlier: count(k.around.earlier), later: count(k.around.later) } : null });
     }
@@ -764,7 +772,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     try {
       const pages = { ...keptViews };
       for (const [repo, v] of pageViews) {
-        pages[repo] = { open: [...v.open], closed: [...v.closed], shut: [...v.shut], long: [...v.long], pages: v.pages, foldPages: [...v.foldPages], around: v.around };
+        pages[repo] = { open: [...v.open], closed: [...v.closed], shut: [...v.shut], long: [...v.long], rolls: [...v.rolls], pages: v.pages, foldPages: [...v.foldPages], around: v.around };
       }
       const now = { pages, under };
       const s = JSON.stringify(now);
@@ -877,7 +885,11 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   const nowLine = () => document.querySelector('[data-row="now"], [data-row="checking"]');
   const landOn = (at) => {
     const { place, page } = shownPlace;
-    if (place.event && !at.round) return page.target ? document.querySelector(`.tl-list [data-event="${CSS.escape(page.target)}"]`) : null;
+    if (place.event && !at.round) {
+      // a step rolled into another is at the pointer itself while its row is drawn, else the row holding it
+      const row = (id) => (id ? document.querySelector(`.tl-list [data-event="${CSS.escape(id)}"]`) : null);
+      return page.target ? row(page.pointer) || row(page.target) : null;
+    }
     const rows = [...document.querySelectorAll('.tl-pwait [data-wait]')];
     if (rows.length) return rows.find((x) => x.getAttribute('data-wait') === at.wait) || rows[0];
     return page.hasPlan || at.round ? nowLine() : null;
@@ -1112,6 +1124,17 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
           if (!long.delete(key)) long.add(key);
           const row = more.closest('[data-row]');
           redrawHere(row ? row.getAttribute('data-row') : null, `[data-whole="${CSS.escape(key)}"]`);
+        }
+        // RolledUp: Show brings the steps rolled into a row back in place, a page of them at a time, and Hide folds them
+        const roll = e.target && e.target.closest ? e.target.closest('[data-roll], [data-roll-more]') : null;
+        if (roll) {
+          const more = roll.getAttribute('data-roll-more');
+          const id = more || roll.getAttribute('data-roll');
+          const { rolls } = pageView(projectShown());
+          if (more) rolls.set(id, (rolls.get(id) || 1) + 1);
+          else rolls.set(id, roll.getAttribute('aria-expanded') === 'true' ? 0 : 1);
+          const next = more ? roll.nextElementSibling : roll.closest('[data-row]');
+          redrawHere(next ? next.getAttribute('data-row') : null, `[${more ? 'data-roll-more' : 'data-roll'}="${CSS.escape(id)}"]`);
         }
         // RoundButton: its tap brings what waits on the owner here to the centre, else the list's Now line (or the line it
         // ends with while it is read)

@@ -181,6 +181,7 @@ export function keyNode() {
 export const SHEET_WORDS = {
   close: 'Close',
   records: 'Records',
+  rolled: 'Rolled up',
   links: 'Its links',
   openGitHub: 'Open on GitHub',
   openClaude: 'Open in Claude',
@@ -603,10 +604,35 @@ export function eventSheet(e, ctx) {
     quote ? ownerWordsNode(quote) : null,
     e.outcome && e.outcome !== NR ? n('p', { class: 'oc' }, e.outcome) : null,
     parts,
+    rolledPart(ctx.rolled, ctx),
     recordRows(links, SHEET_WORDS.links, kindWord(e)),
     recordRows(records, SHEET_WORDS.records, kindWord(e), recordedBy(e)),
   ], 'tl-event-sheet');
   return { node, records, tag: link.tag, session: link.session, places };
+}
+
+// ---------- the steps rolled into another (RolledUp; AC4) ----------
+/**
+ * RolledUp's line for the steps rolled into one, in its README's words: "12 changes", "1 change: <its plain words>",
+ * "checks passed", and "12 changes · checks passed" where both are; any other step by its own words, several counted.
+ */
+export function rolledWords(rolled) {
+  const xs = list(rolled);
+  const changes = xs.filter((e) => e.kind === 'commit');
+  const checks = xs.filter((e) => e.kind === 'check');
+  const rest = xs.filter((e) => e.kind !== 'commit' && e.kind !== 'check');
+  const passed = checks.filter((e) => /^(passed|done)$/i.test(String(e.state)));
+  return [changes.length ? (changes.length === 1 ? `1 change: ${titleOf(changes[0])}` : `${changes.length} changes`) : null,
+    checks.length ? (passed.length === checks.length ? 'checks passed' : `${passed.length} of ${checks.length} checks passed`) : null,
+    rest.length ? (rest.length === 1 ? titleOf(rest[0]) : `${rest.length} more steps`) : null].filter(Boolean).join(' · ');
+}
+
+/** A sheet's Rolled up part (DecodedCard): the same line, then each step rolled into this one, opening its own sheet. */
+function rolledPart(rolled, ctx) {
+  if (!list(rolled).length) return null;
+  return n('section', { class: 'tl-rollpart', 'data-k': 'tl-rolled-part' }, n('h3', {}, SHEET_WORDS.rolled), n('p', { class: 'by' }, rolledWords(rolled)),
+    n('ul', {}, rolled.map((y) => n('li', {}, n('a', { href: addressOf(place('project', { project: y.project, sheet: { kind: 'event', id: y.id } })) }, titleOf(y),
+      y.number ? [' ', code(y.number)] : null)))));
 }
 
 // ---------- the handover card (SessionItem's handover; AC51) ----------
@@ -648,7 +674,10 @@ export function handoverOf(e, sessions) {
   return { session: s, path: wrote, from: wrote !== path ? path : null };
 }
 
-/** The handover card: `ctx` as eventSheet's, plus `files` (the record files the desk has read). */
+/**
+ * The handover card: `ctx` as eventSheet's, plus `files` (the record files the desk has read). `body(words)` gives the card
+ * itself, as its sheet and its row in the list draw it (SessionItem: "the full card in the list").
+ */
 export function handoverCard(e, ctx) {
   const tz = ctx.tz || TZ;
   const { session: s, path } = handoverOf(e, ctx.sessions);
@@ -670,21 +699,26 @@ export function handoverCard(e, ctx) {
   const t = Date.parse(e.occurred_at !== NR ? e.occurred_at : e.recorded_at);
   const rows = recordsOf(e);
   if (path && !rows.some((r) => r.path === path)) rows.unshift({ title: title || fileWords(path), file: path, opens: readerAddress(e.project, path), note: null, version: null, path });
+  const name = s ? (sessionNameOf(s) !== NR ? s.name : sessionTagOf(s, tz)) : null;
+  const partNode = part ? [' ', code(`part ${part}`)] : null;
+  // the card's inside: `head` its title's node, `line(name, words)` one of its lines
+  const body = (head, line) => [
+    sn ? n('p', { class: 'om' }, n('span', { class: 'tl-om' }, sn.outlook), sn.marks.filter((x) => MARKS.includes(x)).map((x) => n('span', { class: `tl-omk${x === 'Process fault' ? ' bad' : x === 'Late' ? ' wait' : ''}` }, x))) : null,
+    head,
+    decoded,
+    HEADS.map(([k, h]) => line(h, places[k])),
+    line('It took', places['it took']),
+    n('p', { class: 'acts' },
+      path ? n('a', { class: 'tl-ink', href: places['read the handover'], 'data-k': 'tl-read-handover', 'data-from': 'Handover' }, SHEET_WORDS.readHandover) : null,
+      sid ? n('a', { class: 'tl-textbtn', href: claudeUrl(sid), target: '_blank', rel: 'noopener' }, SHEET_WORDS.openClaude) : null)];
   const node = sheetFrame(`Handover: ${title}`, ctx.closeHref, [
-    n('p', { class: 'kd' }, kindIcon('handover'), `Handover${part ? ` · part ${part}` : ''}${Number.isFinite(t) ? ` · ${clockWords(t, ctx.now, tz)}` : ''}${s ? ` · ${sessionNameOf(s) !== NR ? s.name : sessionTagOf(s, tz)}` : ''}`),
+    n('p', { class: 'kd' }, kindIcon('handover'), `Handover${part ? ` · part ${part}` : ''}${Number.isFinite(t) ? ` · ${clockWords(t, ctx.now, tz)}` : ''}${name ? ` · ${name}` : ''}`),
     n('p', { class: 'kl' }, kindWhat('handover')),
     n('div', { class: 'tl-ho', 'data-k': 'tl-handover' },
-      sn ? n('p', { class: 'om' }, n('span', { class: 'tl-om' }, sn.outlook), sn.marks.filter((x) => MARKS.includes(x)).map((x) => n('span', { class: `tl-omk${x === 'Process fault' ? ' bad' : x === 'Late' ? ' wait' : ''}` }, x))) : null,
-      n('h2', {}, title, part ? [' ', code(`part ${part}`)] : null),
-      decoded,
-      HEADS.map(([k, h]) => n('p', { class: 'ln' }, n('b', {}, `${h}:`), ' ', places[k])),
-      n('p', { class: 'ln' }, n('b', {}, 'It took:'), ' ', places['it took']),
-      n('p', { class: 'acts' },
-        path ? n('a', { class: 'tl-ink', href: places['read the handover'], 'data-k': 'tl-read-handover', 'data-from': 'Handover' }, SHEET_WORDS.readHandover) : null,
-        sid ? n('a', { class: 'tl-textbtn', href: claudeUrl(sid), target: '_blank', rel: 'noopener' }, SHEET_WORDS.openClaude) : null)),
+      body(n('h2', {}, title, partNode), (h, words) => n('p', { class: 'ln' }, n('b', {}, `${h}:`), ' ', words))),
     recordRows(rows, SHEET_WORDS.records, 'Handover', recordedBy(e)),
   ], 'tl-handover-sheet');
-  return { node, places };
+  return { node, places, body, title, partNode, name };
 }
 
 /**

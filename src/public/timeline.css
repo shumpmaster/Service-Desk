@@ -346,10 +346,12 @@ html.tl-page .tl .tl-menu-row { width: 100%; display: flex; align-items: center;
    text-2-on-field, 4.5:1 or better in both themes; the reading rule wins over the rows' own colours (Design B5). */
 html.tl-page .tl .tl-pp.reading .tl-list .ic, html.tl-page .tl .tl-pp.reading .tl-list .i, html.tl-page .tl .tl-pp.reading .tl-work .d { opacity: .55; }
 html.tl-page .tl .tl-pp.reading .tl-list .tl-lv .hd .t, html.tl-page .tl .tl-pp.reading .tl-list .tl-ev a.t, html.tl-page .tl .tl-pp.reading .tl-list .tl-ev .sl b,
-html.tl-page .tl .tl-pp.reading .tl-list .tl-rolled ul { color: var(--text-2); }
+html.tl-page .tl .tl-pp.reading .tl-list .tl-what b, html.tl-page .tl .tl-pp.reading .tl-list .tl-rolled ul { color: var(--text-2); }
 html.tl-page .tl .tl-pp.reading .tl-list a.tl-work, html.tl-page .tl .tl-pp.reading .tl-list .tl-work .t, html.tl-page .tl .tl-pp.reading .tl-list .tl-work .t > b,
 html.tl-page .tl .tl-pp.reading .tl-list .tl-work p b { color: var(--text-2-on-field); }
 /* the list */
+/* room under the list for its Now line to reach the pointer on a tall screen (RoundButton v53, FixedCentre) */
+.tl-pp > .tl-list { padding-bottom: max(0px, 50vh - 325px); }
 .tl-list { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 4px 0 0 14px; }
 html.tl-page .tl .tl-earlier { display: flex; align-items: center; gap: 8px; min-height: var(--size-hit); padding: 0 12px; margin: 0 0 6px; border-radius: var(--radius-12);
   font: 400 14px/19px var(--font-sans); color: var(--text-2-on-field); background: var(--fill); text-align: left; }
@@ -360,9 +362,17 @@ html.tl-page .tl .tl-earlier { display: flex; align-items: center; gap: 8px; min
 .tl-lv .hd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-height: var(--size-hit); padding: 8px 0 6px; }
 .tl-lv .lv { flex-basis: 100%; font: 600 11px/14px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
 .tl-lv .lv .code { font-size: 11px; letter-spacing: 0; }
+/* PlainTitle's line on what a thing is (v56 .pw-proj, .pw-what) */
+.tl-what { font: 400 13px/18px var(--font-sans); color: var(--text-2); overflow-wrap: anywhere; }
+.tl-what.proj { margin: 4px 0 6px; }
+.tl-what.proj b { font-weight: 600; color: var(--text-1); }
+.tl-lv .hd .tl-what { flex-basis: 100%; }
+.tl-what .code { font-size: 12px; }
 .tl-lv .cnt { font: 400 13px/18px var(--font-sans); color: var(--text-2); }
 .tl-lv .cv { width: 12px; height: 12px; margin-left: auto; color: var(--text-3); align-self: center; }
 .tl-lv[open] > summary .cv { transform: rotate(180deg); }
+.tl-phw { margin: 6px 0 10px; font: 400 13px/18px var(--font-sans); color: var(--text-2); text-wrap: pretty; }
+.tl-phw b { color: var(--text-1); font-weight: 600; }
 .tl-lv.phase > .hd { border-bottom: 1px solid var(--separator); }
 .tl-lv.phase > .hd .t { font: 700 22px/28px var(--font-sans); color: var(--text-1); }
 .tl-lv.milestone > .hd .t { font: 600 17px/22px var(--font-sans); color: var(--text-1); }
@@ -379,6 +389,8 @@ html.tl-page .tl .tl-earlier { display: flex; align-items: center; gap: 8px; min
 html.tl-page .tl .tl-ev a.t { font: 400 15px/20px var(--font-sans); color: var(--text-1); }
 .tl-ev .sl { margin: 0; font: 400 13px/18px var(--font-sans); color: var(--text-2); }
 .tl-ev .sl b { font-weight: 600; color: var(--text-1); }
+/* ShortCard's second line on the list (AC55): what the event changed */
+.tl-ev .oc, .tl-rolled .oc { margin: 0; font: 400 13px/18px var(--font-sans); color: var(--text-2); overflow-wrap: anywhere; }
 .tl-ev .st { display: flex; flex-wrap: wrap; gap: 6px; }
 .tl-state, .tl-mark, .tl-flag { display: inline-block; padding: 0 7px; border-radius: var(--radius-6); font: 600 12px/20px var(--font-sans); }
 .tl-state.ok { color: var(--status-ok-tag); background: var(--status-ok-tag-bg); }
@@ -580,6 +592,11 @@ html.tl-page .tl .tl-blrows a { display: flex; align-items: flex-start; gap: 10p
 .tl-blrows .ic { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--text-2-on-field); }
 .tl-blrows .t { flex: 1; min-width: 0; }
 .tl-blrows .t b { display: block; max-height: 40px; overflow: hidden; font: 400 15px/20px var(--font-sans); color: var(--text-1); }
+/* long words: three lines, faded, the whole of them one tap away (the design's checklist, item 16) */
+.tl-long:not(.on):not(.whole) { max-height: 3lh; overflow: hidden; }
+.tl-long.cut { -webkit-mask-image: linear-gradient(var(--text-1) calc(100% - 1.4lh), transparent); mask-image: linear-gradient(var(--text-1) calc(100% - 1.4lh), transparent); }
+html.tl-page .tl .tl-more { align-self: flex-start; min-height: var(--size-hit); padding: 0 10px 0 0; font: 400 13px/18px var(--font-sans); color: var(--accent-text); background: none; text-align: left; }
+html.tl-page .tl .tl-more[hidden] { display: none; }
 /* cut at two lines with a fade, never an ellipsis (BellSheet; bundle.css .dk-blrows .t b.cut): the page marks the ones that run longer */
 .tl-blrows .t b.cut { -webkit-mask-image: linear-gradient(var(--text-1), var(--text-1)), linear-gradient(to right, var(--text-1) 50%, transparent 100%);
   mask-image: linear-gradient(var(--text-1), var(--text-1)), linear-gradient(to right, var(--text-1) 50%, transparent 100%);

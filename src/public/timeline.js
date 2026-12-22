@@ -15,12 +15,12 @@ import { keepAt, keptAt, readKept } from './lib/tl-place.js';
 import { homeModel, homeNode, needsNode, bannerNodes, badgeOf, phaseOf } from './lib/tl-home.js';
 import { GATE_CASE_RE } from './lib/j11.js';
 import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting } from './lib/tl-waiting.js';
-import { pageModel, pageNode, pageLabelPhase, PAGE_SIZE } from './lib/tl-page.js';
+import { pageModel, pageNode, pageLabelPhase, hasStep, PAGE_SIZE } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
 // piece 13: the bell, its sheet and the last look, kept on this device only (J14, AC50)
 import { readLook, markSeen, bellModel, homeBell, bellSheetNode } from './lib/tl-bell.js';
-import { centreY, installMap } from './lib/tl-map.js';
+import { centreY, installMap, toPointer } from './lib/tl-map.js';
 import { keptOrders, keepOrder } from './lib/tl-ahead.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -69,6 +69,8 @@ export function domOf(node, inSvg = false) {
 // too (AC10): it is kept on the device with the address it was said on, and goes once the owner opens any other place,
 // a core screen among them.
 export const SAID_KEY = 'desk-tl-said-v1';
+// AC10: the pages of events loaded, the folds and the long words as the owner left them, for a reload of the same opening
+export const VIEW_KEY = 'desk-tl-view-v1';
 
 /** A kept line, checked for shape: { words, code } with `words` a string and `code` a string or null; anything else is null (dropped, never drawn). */
 export function saidLine(v) {
@@ -337,6 +339,10 @@ const lastGood = new WeakMap();
  * "Can't show this project" and keeps its last good read's entries.
  */
 export function deskWorld(built, desk, nowMs) {
+  const list_ = (v) => (Array.isArray(v) ? v : []);
+  // the list of what waits is a read's own while the desk still holds the files, pull requests and checks it was made from
+  const same_ = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+  const sameRead = (a, b) => Boolean(a) && a.head === b.head && (a.head !== null || a.tree === b.tree) && same_(a.pulls, b.pulls) && same_(a.checks, b.checks);
   const projects = [];
   const waiting = [];
   const stateOf = (name) => (desk && desk.states && desk.states.get ? desk.states.get(name) : null);
@@ -372,12 +378,16 @@ export function deskWorld(built, desk, nowMs) {
     // S-025 AC6: every part of the page's read is unread until the read is whole and its list built (a kept list drawn
     // meanwhile); AC11: Now names the as-of time of the read the list is drawn from
     const unread = { plan: true, records: true, branches: true };
-    pages[repo] = { events: null, levels: [], files: {}, sessions: null, unread, listAt: pr ? isoOf(pr.at) : null, lists: true,
+    // `listHeld`: whether the list of what waits is known for the files read (`paths`): false while the newest read's list
+    // is not whole, and while reads fail with a list kept that was made from other files (AC16, AC24: a poll brings the
+    // new file list before the records it names are read, and moves no read time until all are)
+    pages[repo] = { events: null, levels: [], files: {}, paths, listHeld: false, sessions: null, unread, listAt: pr ? isoOf(pr.at) : null, lists: true,
       runsActive: pr && Array.isArray(pr.active) ? pr.active : null, runsFailed: Boolean(pr && pr.activeFailed), more: false,
       held: heldTexts(records, paths), heldAt: snap.head || null, ...pageExtras(repo, snap, pr) };
     // S-025 AC3: a commit-list page, branches page or compare that keeps failing shows AC16's can't-read state, once the
     // device holds a read of the project (AC9)
     if (pr && Number.isFinite(pr.failing) && (st.lastSuccessAt != null || keptAt != null)) pages[repo].failing = isoOf(pr.failing);
+    const made = { head: snap.head ?? null, tree: snap.tree, pulls: list_(snap.pullPages), checks: list_(snap.checkPages) };
     try {
       const r = readPage(desk, repo, pr, snap, nowMs);
       const v = r && r.value;
@@ -399,6 +409,7 @@ export function deskWorld(built, desk, nowMs) {
       const k = kept.get(repo);
       // the kept entries are as of the read they came from, not the newest read (which may be the one not drawn)
       if (k) { waiting.push(...k.entries); projects[projects.length - 1].keptAt = isoOf(k.at); }
+      pages[repo].listHeld = Boolean(k) && sameRead(k.made, made);
       continue;
     }
     // S-023: every due time from a record the page holds (the deployments the page has read among them); an entry
@@ -408,7 +419,8 @@ export function deskWorld(built, desk, nowMs) {
     const ctx = { records, history, tree, runs: runsOf(snap.checkPages), deployments: dp.deployments, deploymentStatuses: dp.deploymentStatuses, deploymentsMore: dp.more };
     const { dated, needs } = splitWaiting([...entriesOfModel(repo, b.model, { ...ctx, deploys: true }), ...questionEntries(repo, paths, ctx)]);
     if (needs.length) { projects[projects.length - 1].unfinished = true; continue; }
-    kept.set(repo, { entries: dated, at: st.lastSuccessAt });
+    kept.set(repo, { entries: dated, at: st.lastSuccessAt, made });
+    pages[repo].listHeld = true;
     waiting.push(...dated);
   }
   const pf = desk && typeof desk.portfolio === 'function' ? desk.portfolio() : null;
@@ -419,18 +431,21 @@ export function deskWorld(built, desk, nowMs) {
       events: [], newest: Number.isFinite(Date.parse(pf.headAt)) ? Date.parse(pf.headAt) : null, phase: null });
     // the portfolio's page keeps no list of events: the bell says so plainly, by this flag (lists: false), never by a
     // missing list time
-    pages[pf.repo] = { events: null, levels: [], files: {}, sessions: [], runsActive: null, lists: false };
     const paths = pf.tree instanceof Map ? [...pf.tree.keys()] : Array.isArray(pf.tree) ? pf.tree.map((x) => (x && x.path) || x) : [];
+    const made = { head: pf.head ?? null, tree: pf.tree, pulls: [], checks: [] };
+    pages[pf.repo] = { events: null, levels: [], files: {}, paths, listHeld: false, sessions: [], runsActive: null, lists: false };
     if (pfFailing) {
       const k = kept.get(pf.repo);
       if (k) { waiting.push(...k.entries); projects[projects.length - 1].keptAt = isoOf(k.at); }
+      pages[pf.repo].listHeld = Boolean(k) && sameRead(k.made, made);
     } else if (pf.lastSuccessAt != null) {
       const pfHistory = pf.history instanceof Map ? pf.history : new Map();
       const ctx = { history: pfHistory, records: pf.records instanceof Map ? pf.records : new Map() };
       const { dated, needs } = splitWaiting([...portfolioEntries(pf.repo, paths, ctx), ...questionEntries(pf.repo, paths, ctx)]);
       if (needs.length) projects[projects.length - 1].unfinished = true;
       else {
-        kept.set(pf.repo, { entries: dated, at: pf.lastSuccessAt });
+        kept.set(pf.repo, { entries: dated, at: pf.lastSuccessAt, made });
+        pages[pf.repo].listHeld = true;
         waiting.push(...dated);
       }
     }
@@ -443,7 +458,27 @@ export function deskWorld(built, desk, nowMs) {
   const shown = (repo) => { if (desk && typeof desk.wantPage === 'function' && names.has(repo)) desk.wantPage(names.get(repo)); };
   // a project's page left: no longer wanted (piece 15), the reads it began finishing
   const left = (repo) => { if (desk && typeof desk.leavePage === 'function' && names.has(repo)) desk.leavePage(names.get(repo)); };
-  return { projects: projects.map((p) => p.project), pages, earlier, shown, left,
+  // J13, AC24, AC48: whether the records read hold a waiting step an address names: true while it waits, or where a record
+  // of it is read (its sheet then says it is done); false says it can't be found; null while the desk can't tell yet
+  // AC48: whether the list holds an event an address names; null until the project's list is read whole
+  const hasEvent = (repo, id) => {
+    const pg = pages[repo];
+    if (!pg) return null;
+    if (pg.lists === false) return false; // the portfolio's page keeps no list of events
+    if (!pg.events) return null;
+    if (pg.events.some((e) => e.id === id)) return true;
+    return pg.more || !pg.unread || pg.unread.plan || pg.unread.records || pg.unread.branches ? null : false;
+  };
+  const hasSheet = (repo, kind, id) => {
+    if (kind === 'event') return hasEvent(repo, id);
+    const p = projects.find((x) => x.project === repo);
+    const pg = pages[repo];
+    if (!p || !pg || waiting.some((e) => e.project === repo && e.id === id)) return p && pg ? true : null;
+    if (!p.read.ok || p.cantShow || !pg.paths.length) return null;
+    const read = pg.events && !(pg.unread && (pg.unread.plan || pg.unread.records || pg.unread.branches));
+    return hasStep(kind, id, { project: repo, paths: new Set(pg.paths), files: pg.files, events: read ? pg.events : null });
+  };
+  return { projects: projects.map((p) => p.project), hasEvent, hasSheet, pages, earlier, shown, left,
     home: { now: isoOf(nowMs), openedAt: isoOf(desk && desk.openedAt), projects, waiting: ranked(waiting), feed: null } };
 }
 
@@ -454,7 +489,7 @@ export function deskWorld(built, desk, nowMs) {
 export function pageOf(pl, world, home, view, opener = null) {
   const hp = home.projects.find((p) => p.project === pl.project) || {};
   const pg = (world && world.pages && world.pages[pl.project]) || { events: null, runsActive: null };
-  return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, levels: pg.levels, files: pg.files, sessions: pg.sessions,
+  return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, levels: pg.levels, files: pg.files, paths: pg.paths, listHeld: pg.listHeld, sessions: pg.sessions,
     runsActive: pg.runsActive, runsFailed: pg.runsFailed === true, more: pg.more === true, unreadParts: pg.unread || null,
     // S-025 AC3: the page's own reads failing past their third try: AC16's can't-read state, as of the read it shows (AC11;
     // L-0093: the list's read, never the desk's, so `page` marks it)
@@ -499,14 +534,52 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       // the line stays for this opening only
     }
   };
+  // AC48: a page opened for an address that can't be found keeps its scroll under a name of its own while its line shows,
+  // so the place kept on the page itself is there for the next ordinary visit
+  const placeKey = (address) => (said.address === address ? `${address} (not found)` : address);
   const restored = new Map(); // address -> tries, while its place is being put back; true once it is
   let ready = false; // every project has been read once (home's content is drawn as tall as it gets)
   // A project's page as the owner left it in this opening (AC11): the folds opened, the pages of earlier events loaded,
-  // and how far back an opened fold needs the list to reach. Not kept on the device: a new opening starts at the newest page.
+  // in the list and in each opened fold. A reload keeps it (AC10); a new opening starts at the newest page.
   const pageViews = new Map();
   const pageView = (repo) => {
-    if (!pageViews.has(repo)) pageViews.set(repo, { open: new Set(), closed: new Set(), pages: 1, reach: null });
+    if (!pageViews.has(repo)) {
+      const k = isObject(keptViews[repo]) ? keptViews[repo] : {};
+      const set = (v) => new Set((Array.isArray(v) ? v : []).filter((x) => typeof x === 'string'));
+      const count = (v) => (Number.isInteger(v) && v > 0 ? v : 0);
+      pageViews.set(repo, { open: set(k.open), closed: set(k.closed), shut: set(k.shut), long: set(k.long), pages: count(k.pages) || 1,
+        foldPages: new Map((Array.isArray(k.foldPages) ? k.foldPages : []).filter((x) => Array.isArray(x) && typeof x[0] === 'string' && count(x[1]))),
+        around: isObject(k.around) && typeof k.around.id === 'string' ? { id: k.around.id, earlier: count(k.around.earlier), later: count(k.around.later) } : null });
+    }
     return pageViews.get(repo);
+  };
+  const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+  let keptViews = {}; // the pages as a reload left them: { [repo]: the lists of pageView's sets }, and `under` below
+  let under = null; // { repo, address }: the event's page a sheet was opened over, where the sheet closes to
+  try {
+    const v = store ? store.getJSON(VIEW_KEY, null) : null;
+    if (isObject(v) && !fresh) {
+      keptViews = isObject(v.pages) ? v.pages : {};
+      if (isObject(v.under) && typeof v.under.repo === 'string' && typeof v.under.address === 'string') under = { repo: v.under.repo, address: v.under.address };
+    } else if (v != null && store) store.remove(VIEW_KEY);
+  } catch {
+    // nothing kept: the newest page
+  }
+  let savedView = null;
+  const saveView = () => {
+    try {
+      const pages = { ...keptViews };
+      for (const [repo, v] of pageViews) {
+        pages[repo] = { open: [...v.open], closed: [...v.closed], shut: [...v.shut], long: [...v.long], pages: v.pages, foldPages: [...v.foldPages], around: v.around };
+      }
+      const now = { pages, under };
+      const s = JSON.stringify(now);
+      if (s === savedView || !store) return;
+      store.setJSON(VIEW_KEY, now);
+      savedView = s;
+    } catch {
+      // the device can't keep it: a reload starts at the newest page
+    }
   };
   let lastWorld = null;
   let loadingEarlier = false;
@@ -521,6 +594,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       const top = before ? before.getBoundingClientRect().top : null;
       // view's node is already an element (Design 1): it replaces the place as it is
       old.replaceWith(api.view(location.hash, lastWorld).node);
+      markLong();
       const after = find(anchorKey);
       if (after && top != null) window.scrollBy(0, after.getBoundingClientRect().top - top);
       // the control the owner pressed is drawn anew: focus goes back to it, else to the row it kept in place, never
@@ -541,6 +615,22 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     const el = typeof document !== 'undefined' ? document.querySelector('[data-k="tl-page"]') : null;
     return el ? el.getAttribute('data-project') : null;
   };
+  /** J13, AC11: on a list drawn around an event an address names, one more page on that side; false on any other list. */
+  const grow = (side) => {
+    const btn = document.querySelector('[data-earlier]');
+    const id = drawnAround || (btn && btn.getAttribute('data-around'));
+    if (!id) return false;
+    const v = pageView(projectShown());
+    if (!v.around || v.around.id !== id) v.around = { id, earlier: 0, later: 0 };
+    v.around[side] += 1;
+    return true;
+  };
+  const loadLater = (pressed = false) => {
+    if (loadingEarlier || !grow('later')) return;
+    const rows = [...document.querySelectorAll('.tl-list [data-event]')];
+    const first = rows.find((x) => x.getBoundingClientRect().bottom > 0) || rows[0];
+    redrawHere(first ? first.closest('[data-row]').getAttribute('data-row') : null, pressed ? '[data-later]' : null);
+  };
   const loadEarlier = (pressed = false) => {
     const repo = projectShown();
     if (!repo || loadingEarlier) return;
@@ -548,13 +638,13 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     const first = document.querySelector('.tl-list [data-event]');
     const anchor = first ? first.getAttribute('data-row') : null;
     const v = pageView(repo);
+    const around = grow('earlier');
     // the rows hidden before the window are drawn first; once none is, the desk reads the main line's next page. Each
-    // tap shows more rows than the page shows now (Design B3): the window grows past the rows drawn, whatever an open
-    // fold's reach had already drawn.
+    // tap shows more rows than the page shows now (Design B3): the window grows past the rows drawn
     const btn = document.querySelector('[data-earlier]');
     const hiddenNow = Boolean(btn && btn.getAttribute('data-hidden') === 'yes');
     const shown = btn ? Number(btn.getAttribute('data-shown')) : NaN;
-    v.pages = Math.max(v.pages + 1, Number.isFinite(shown) ? Math.floor(shown / PAGE_SIZE) + 1 : 0);
+    if (!around) v.pages = Math.max(v.pages + 1, Number.isFinite(shown) ? Math.floor(shown / PAGE_SIZE) + 1 : 0);
     const refocus = pressed || (btn && typeof btn.contains === 'function' && btn.contains(document.activeElement)) ? '[data-earlier]' : null;
     // only this read clears its own flag: another redraw (a fold opened while it reads) does not start a second read
     if (hiddenNow || !lastWorld || typeof lastWorld.earlier !== 'function') {
@@ -568,6 +658,91 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       loadingEarlier = false;
       redrawHere(anchor, refocus);
     });
+  };
+  // ---------- landing (FixedCentre v34, v36; AC19, AC48; v56's r8Centre and v13home) ----------
+  // One step brings a row to the pointer: an event an address names; on a page opened afresh, what waits on the owner in
+  // it, else Now where it has a plan (one with no plan opens at the top of its list); and the round button's tap: what
+  // waits on the owner there first, else Now (RoundButton v55, FixedCentre v34 and v36; round 8, answer 6).
+  let drawnAround = null; // the event the list is drawn around, or null
+  let shownPlace = null; // the place last drawn: { address, place, page }
+  let tapped = null; // { address, wait }: a page a link was tapped to open, and the waiting row it was tapped on
+  let landing = null; // { address, wait, round }: a landing not yet settled: the rows are still coming in
+  let landedY = null; // the scroll a landing made itself: never taken as the owner's
+  const bring = (find, alive) => {
+    let frames = 3;
+    const step = () => {
+      const el = alive() ? find() : null;
+      if (!el) return;
+      toPointer(el, window, document);
+      landedY = window.scrollY;
+      frames -= 1;
+      if (frames > 0 && typeof requestAnimationFrame === 'function') requestAnimationFrame(step);
+    };
+    step();
+  };
+  const nowLine = () => document.querySelector('[data-row="now"], [data-row="checking"]');
+  const landOn = (at) => {
+    const { place, page } = shownPlace;
+    if (place.event && !at.round) return page.target ? document.querySelector(`.tl-list [data-event="${CSS.escape(page.target)}"]`) : null;
+    const rows = [...document.querySelectorAll('.tl-pwait [data-wait]')];
+    if (rows.length) return rows.find((x) => x.getAttribute('data-wait') === at.wait) || rows[0];
+    return page.hasPlan || at.round ? nowLine() : null;
+  };
+  /** Lands the place shown, again at each drawing until its rows are all in; then the place is the owner's. */
+  const land = () => {
+    const at = landing;
+    if (!at || !shownPlace || shownPlace.address !== at.address) return;
+    const { place, page } = shownPlace;
+    const settled = page.parts.events && page.state !== 'checking';
+    if (landOn(at)) bring(() => landOn(at), () => shownPlace.address === at.address && (landing === at || (landing === null && at.settled && !at.over)));
+    else if (!place.event) { window.scrollTo(0, 0); landedY = window.scrollY; }
+    if (settled) { at.settled = true; landing = null; restored.set(at.address, true); }
+  };
+  /** A project's page whose list is not read yet: a few lines, no place of the owner's to keep or to be put back at. */
+  const short = (address) => Boolean(shownPlace && shownPlace.address === address && shownPlace.page && !shownPlace.page.parts.main && !shownPlace.page.noList);
+  /** The owner scrolls, taps or types: a landing not yet settled leaves the page where they have it. */
+  const ownerMoved = () => {
+    if (!landing) return;
+    landing.over = true;
+    restored.set(landing.address, true);
+    landing = null;
+  };
+  /** A tap on a link to a project's page or to an event on it, from another place: that page is opened afresh. */
+  const noteFresh = (t) => {
+    const a = t && t.closest ? t.closest('a[href]') : null;
+    if (!a || a.closest('.tl-sheet-close, .tl-scrim, .tl-tabbar')) return;
+    const to = a.getAttribute('href');
+    const m = /^#\/t\/p\/([^/]+)(\/e\/.+)?$/.exec(to);
+    const here = String(location.hash || '');
+    if (!m || to === here || (!m[2] && here.startsWith(`#/t/p/${m[1]}/`))) return;
+    const row = a.closest('[data-wait]');
+    tapped = { address: to, wait: row ? row.getAttribute('data-wait') : null };
+  };
+  /** Checklist 16: the long words that run past three lines show their fade and their button. */
+  const markLong = () => {
+    if (typeof document === 'undefined' || !document.querySelectorAll) return;
+    const words = [];
+    for (const b of document.querySelectorAll('[data-long]')) {
+      if (b.classList.contains('on')) continue;
+      b.classList.remove('whole');
+      words.push(b);
+    }
+    // read all, then write all: a long list is laid out once. In a list row the words stay whole where the fade and its
+    // button would take as much room as the words do; a sheet's heading always keeps to three lines
+    const over = words.map((b) => [b, b.scrollHeight, b.clientHeight]).filter(([b, all, shown]) => {
+      const cut = all > shown + 1;
+      b.classList[cut ? 'add' : 'remove']('cut');
+      if (b.nextElementSibling) b.nextElementSibling.hidden = !cut;
+      return cut && b.nextElementSibling && b.closest('.tl-ev');
+    });
+    if (!over.length) return;
+    const button = over[0][0].nextElementSibling.offsetHeight;
+    for (const [b, all, shown] of over) {
+      if (all > shown + button) continue;
+      b.classList.add('whole');
+      b.classList.remove('cut');
+      b.nextElementSibling.hidden = true;
+    }
   };
   /** FixedCentre: the smallest row the centre line crosses takes the light wash. */
   const markCentre = () => {
@@ -688,6 +863,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         if (u) u.text[ta.getAttribute('data-ahtext')] = String(ta.value || '');
       });
       document.addEventListener('click', (e) => { aheadTap(e); });
+      for (const type of ['wheel', 'touchmove', 'pointerdown', 'keydown']) document.addEventListener(type, ownerMoved, { passive: true, capture: true });
+      document.addEventListener('click', (e) => { noteFresh(e.target); });
       document.addEventListener('click', (e) => {
         const seen = e.target && e.target.closest ? e.target.closest('[data-seen]') : null;
         if (seen) {
@@ -724,16 +901,38 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         }
         // AC11: the row that loads the page of earlier events before the ones shown
         if (e.target && e.target.closest && e.target.closest('[data-earlier]')) loadEarlier(true);
-        // RoundButton: Now brings the list's Now line (or the line it ends with while it is read) to the centre (FixedCentre)
-        const now = e.target && e.target.closest && e.target.closest('[data-tonow]') ? document.querySelector('[data-row="now"], [data-row="checking"]') : null;
-        if (now) window.scrollBy(0, now.getBoundingClientRect().top - centreY(window, document));
+        if (e.target && e.target.closest && e.target.closest('[data-later]')) loadLater(true);
+        // and the one inside a fold the owner opened, for that fold's own rows; the row under it stays where it is
+        const inFold = e.target && e.target.closest ? e.target.closest('[data-fold-earlier]') : null;
+        if (inFold) {
+          const num = inFold.getAttribute('data-fold-earlier');
+          const v = pageView(projectShown());
+          v.foldPages.set(num, (v.foldPages.get(num) || 1) + 1);
+          const row = inFold.parentNode.querySelector('[data-event]');
+          redrawHere(row ? row.getAttribute('data-row') : num, `[data-fold-earlier="${CSS.escape(num)}"]`);
+        }
+        const more = e.target && e.target.closest ? e.target.closest('[data-whole]') : null;
+        if (more) {
+          const key = more.getAttribute('data-whole');
+          const { long } = pageView(shownPlace && shownPlace.place.project);
+          if (!long.delete(key)) long.add(key);
+          const row = more.closest('[data-row]');
+          redrawHere(row ? row.getAttribute('data-row') : null, `[data-whole="${CSS.escape(key)}"]`);
+        }
+        // RoundButton: its tap brings what waits on the owner here to the centre, else the list's Now line (or the line it
+        // ends with while it is read)
+        if (e.target && e.target.closest && e.target.closest('[data-tonow]')) {
+          landing = shownPlace && shownPlace.page ? { address: shownPlace.address, round: true } : null;
+          land();
+        }
         // TopPills: the phase pill's menu goes to a phase's row, at the centre (FixedCentre)
         const g = e.target && e.target.closest ? e.target.closest('[data-goto]') : null;
         const to = g ? document.getElementById(g.getAttribute('data-goto')) : null;
         if (to) {
           const menu = g.closest('details');
           if (menu) menu.open = false;
-          window.scrollBy(0, to.getBoundingClientRect().top - window.innerHeight / 2);
+          toPointer(to, window, document);
+          landedY = window.scrollY;
         }
       });
       // SessionList: Escape closes the sheet, as its close mark does (Design 2)
@@ -747,37 +946,40 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         const href = close.getAttribute('href');
         if (href && typeof location !== 'undefined') location.hash = href.replace(/^#/, '');
       });
-      // AC11: opening a fold draws its rows, and loads the earlier page its newest events need; closing it folds them
+      // AC11: opening a fold draws its newest page of rows; closing it folds them
       document.addEventListener('toggle', (e) => {
         const d = e.target;
         const key = d && d.getAttribute ? d.getAttribute('data-fold') : null;
         if (!key) return;
         const [repo, num] = [key.slice(0, key.lastIndexOf(' ')), key.slice(key.lastIndexOf(' ') + 1)];
         const v = pageView(repo);
-        // a fold the page opened itself (the newest event's): drawn open, it is not the owner's tap, and it sets no
-        // reach (Design B3); closed by the owner, it stays closed
-        const auto = d.getAttribute('data-auto') === 'yes';
-        const was = auto ? !v.closed.has(num) : v.open.has(num);
-        if (was === d.open) return;
-        if (auto) {
-          if (d.open) v.closed.delete(num);
-          else v.closed.add(num);
-        } else if (d.open) v.open.add(num);
-        else v.open.delete(num);
-        const reach = Number(d.getAttribute('data-reach'));
-        if (!auto && d.open && Number.isFinite(reach) && (v.reach == null || reach < v.reach)) v.reach = reach;
+        // the browser says so of every fold drawn open, whoever opened it: one that is as the page drew it is not the
+        // owner's tap (AC11, Design B3). A fold the page opened itself, closed by the owner, stays closed
+        if ((d.getAttribute('data-drawn') === 'open') === d.open) return;
+        if (d.open) {
+          v.open.add(num);
+          v.shut.delete(num);
+        } else {
+          v.open.delete(num);
+          if (d.getAttribute('data-auto') === 'yes') (shownPlace && shownPlace.place.event && shownPlace.page && shownPlace.page.target ? v.shut : v.closed).add(num);
+        }
         redrawHere(num);
       }, true);
       // AC11: scrolling up past the earliest event shown loads the page before it; FixedCentre marks the row at the centre
       let lastY = window.scrollY || 0;
       window.addEventListener('scroll', () => {
         const y = window.scrollY || 0;
-        const up = y < lastY;
+        const [up, down] = [y < lastY, y > lastY];
         lastY = y;
+        if (y === landedY) { markCentre(); return; } // the desk's own landing loads no page
+        landedY = null;
         const btn = document.querySelector('[data-earlier]');
         if (up && btn && btn.getBoundingClientRect().bottom > 0 && btn.getBoundingClientRect().top < window.innerHeight / 3) loadEarlier();
+        const next = document.querySelector('[data-later]');
+        if (down && next && next.getBoundingClientRect().top < window.innerHeight && next.getBoundingClientRect().bottom > window.innerHeight * 2 / 3) loadLater();
         markCentre();
       }, { passive: true });
+      window.addEventListener('resize', markLong, { passive: true });
       // piece 11: the map card's window, pan, arrow and taps (src/lib/tl-map.js), kept in this opening's page view
       installMap({ doc: document, win: window, viewOf: pageView, redraw: redrawHere });
     }
@@ -812,6 +1014,10 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       if (r.notFoundParts) {
         Object.assign(said, { address: r.address, line: r.notFoundParts });
         saveSaid();
+        // AC48: the page opens at its top, its line in view, even where it was already shown further down
+        restored.delete(r.address);
+        landing = tapped = null;
+        try { keepAt(store, placeKey(r.address), { y: 0 }); } catch { /* not kept: it opens at the top all the same */ }
       } else if (said.address !== r.address) api.forgetSaid();
       const notFound = said.address === r.address ? said.line : null;
       ensureStyles();
@@ -836,8 +1042,20 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       if (r.place.screen === 'bell' && typeof requestAnimationFrame === 'function') {
         requestAnimationFrame(() => { for (const b of document.querySelectorAll('.tl-blrows .t b')) b.classList.toggle('cut', b.scrollHeight > b.clientHeight + 1); });
       }
+      // AC48: a sheet opened over an event's own page closes back to it
+      if (r.place.screen !== 'project' || !(r.place.sheet || r.place.reader)) under = null;
+      else if (shownPlace && shownPlace.place.event && shownPlace.place.project === r.place.project && shownPlace.address !== r.address) under = { repo: r.place.project, address: shownPlace.address };
+      if (r.place.event && shownPlace && shownPlace.address !== r.address) pageView(r.place.project).shut.clear(); // opened afresh: its folds are open
       const page = r.place.screen === 'project' ? pageOf(r.place, world, home, pageView(r.place.project), opened) : null;
       if (page) page.bell = bell;
+      shownPlace = { address: r.address, place: r.place, page };
+      drawnAround = page ? page.around : null;
+      if (page) {
+        page.closeTo = under && under.repo === r.place.project ? under.address : null;
+        saveView();
+      }
+      if (tapped && tapped.address !== r.address) tapped = null;
+      if (landing && landing.address !== r.address) landing = null;
       if (page && page.noList) desk.noList = true;
       if (page && world && typeof world.shown === 'function') world.shown(r.place.project);
       // piece 15: the page the owner left (home, Needs you, More or another project; the bell and the Words sheet are
@@ -867,9 +1085,10 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       try {
         // while the place is being put back on a page not yet as long as it was, the scroll is the page's end, not the
         // owner's: keeping it would lose the place before the page is long enough to hold it
+        if ((landing && landing.address === address) || short(address)) return; // nor while the page is still landing
         const end = document.documentElement.scrollHeight - window.innerHeight;
         if (typeof restored.get(address) === 'number' && y >= end - 1) return;
-        keepAt(store, address, { y });
+        keepAt(store, placeKey(address), { y });
       } catch {
         // the device's storage can't be written: the place is still the address
       }
@@ -880,15 +1099,29 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
      * as it gets; a shorter one keeps the browser's nearest place), as the core's restoreScroll does.
      */
     restorePlace(address) {
+      if (shownPlace && shownPlace.page) markLong(); // the place is drawn: its rows are as tall as they get
+      if (landing && landing.address === address) { land(); return; }
       const tries = restored.get(address);
       if (tries === true) return;
       try {
-        const k = keptAt(readKept(store), address);
+        // a project's page, or an event on it, with no sheet over it: opened afresh, or by an address this device keeps no
+        // place for, it lands; Back, the tabs and a reload bring back the place kept
+        const on = shownPlace && shownPlace.address === address && shownPlace.page && !shownPlace.place.sheet && !shownPlace.place.reader;
+        const key = placeKey(address); // with a line of what can't be found over it, the page lands at the top, not here
+        if (on && key === address && typeof window !== 'undefined' && typeof window.scrollBy === 'function') {
+          if (!landing && ((tapped && tapped.address === address) || !readKept(store).at[address])) landing = { address, wait: tapped ? tapped.wait : null };
+          tapped = null;
+          if (landing) { land(); return; }
+        }
+        const k = keptAt(readKept(store), key);
+        if (!k.y && key !== address && typeof window !== 'undefined' && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
         if (!k.y || typeof window === 'undefined' || typeof window.scrollTo !== 'function') {
           restored.set(address, true);
           return;
         }
         window.scrollTo(0, k.y);
+        // a page whose list is not read yet is still a few lines: a drawing of it is no try, and no place put back
+        if (short(address)) { restored.set(address, tries || 0); return; }
         const n = (tries || 0) + (ready ? 1 : 0);
         restored.set(address, Math.abs((window.scrollY || 0) - k.y) <= 1 || n > 5 ? true : n);
       } catch {

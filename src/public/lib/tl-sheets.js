@@ -422,7 +422,7 @@ export function sheetFrame(label, closeHref, body, k) {
 }
 
 /** Records (RecordReader's rows): one row per record, plain title first and file in grey, a chevron. */
-function recordRows(rows, label = SHEET_WORDS.records, from = null) {
+export function recordRows(rows, label = SHEET_WORDS.records, from = null) {
   if (!rows.length) return null;
   // `data-from` names the sheet a row opens the reader from, for the reader's ‹ back (RecordReader)
   return [n('h3', {}, label), n('ul', { class: 'tl-recs', 'data-k': 'tl-records' }, rows.map((r) => n('li', {},

@@ -88,6 +88,12 @@ function prOutcome(body) {
   return sentences(m[1]).find((s) => !failure(s)) || NR;
 }
 
+/** T12's words of what a pull request, and so its sprint, is: its body's `## Purpose`, to the first blank line. */
+function prPurpose(body) {
+  const m = /^## Purpose[ \t]*\n+(?!#)([\s\S]*?)(?:\n[ \t]*\n|\n#|$(?![\s\S]))/m.exec(body);
+  return (m && m[1].replace(/\s+/g, ' ').trim()) || NR;
+}
+
 /** The time an event shows has a known offset unless written `-00:00` (J1). */
 function offsetKnown(...times) {
   return !times.some((t) => typeof t === 'string' && t !== NR && /-00:00$/.test(t));
@@ -283,7 +289,7 @@ function readProject(p, options) {
     const mc = pr.merged_at && pr.merge_commit_sha ? byPrefix(pr.merge_commit_sha) : null;
     const specOfMerge = mc ? /^(S-\d+)\b/.exec(String(cInfo(mc).tr.Spec || '').trim()) : null;
     const prMilestones = milestonesOf(body) !== NR ? milestonesOf(body) : (specOfMerge && specMilestones(p, specOfMerge[1])) || NR;
-    out.push(make({
+    out.push(Object.assign(make({
       kind: 'pull request', sourceId: String(n), source: first(pr.html_url, pullUrl(n)),
       title: pr.title, plain_title: t11 ? pr.title : NR, outcome: t11 ? prOutcome(body) : NR,
       state: st, word,
@@ -291,7 +297,7 @@ function readProject(p, options) {
       occurred_at: pr.created_at, recorded_at: pr.created_at,
       milestones: prMilestones,
       links: head ? [commitUrl(head.sha)] : [],
-    }));
+    }), { purpose: t11 ? prPurpose(body) : NR }));
   }
 
   // ---- branches: the refs the read got, and the heads that pull requests name

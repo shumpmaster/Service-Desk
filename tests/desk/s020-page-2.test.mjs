@@ -164,10 +164,10 @@ test('RoundButton: a tap on the round Now brings the list\'s Now line to the cen
       home: { now: NOW, openedAt: NOW, projects: [{ project: REPO, url: 'u', read: { ok: NOW, failed: null }, events: [], newest: null, phase: null }], waiting: [], feed: null } };
     dom.document.body.append(createTimeline(null, { fresh: true }).view(at, world).node);
     const line = dom.document.querySelector('[data-row="now"]');
-    const off = line.getBoundingClientRect().top - centreY(dom.window, dom.document);
-    assert.ok(off > 100, 'the Now line is below the centre');
+    const off = () => { const r = line.getBoundingClientRect(); return r.top + r.height / 2 - centreY(dom.window, dom.document); };
+    assert.ok(off() > 100, 'the Now line is below the centre');
     dom.document.querySelector('.tl-round').click();
-    assert.equal(dom.window.scrollY, off, 'scrolled by just what brings it there');
+    assert.ok(Math.abs(off()) <= 1, `the Now line's middle is at the pointer, not ${off()} from it`);
   } finally {
     dom.restore();
   }

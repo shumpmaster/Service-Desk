@@ -1676,3 +1676,18 @@ options_considered: adding the portfolio's events before M7 (a Builder round, tw
 decided_by: owner ("Next item after M7 (Recommended)", 2026-12-21, asked in session session_01QBwHGHzHFPtpDwprjqJr9A; recorded in decisions/questions/P-005-portfolio-page.md)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0123 — Checks and deploys join the timeline as the next item after M7, with three smaller gaps; the portfolio's waiting steps are built into M7
+date: 2026-12-22
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: M7 is done when one timeline shows "every recorded event" (docs/projects/P-005.md:73), and S-020 names workflow runs, commit statuses and deploys among its records (:553, :616, :655, :691). The live desk reads none of them into its list, and S-025's list of a page's parts (:19) does not name them; the locked checks missed it because they hand the page records the live desk never reads. Put to the owner as questions/P-005-checks-deploys.md (#603).
+decision: Recorded gaps in M7, joined as the next item after it: checks and deploys; library facts being filed; the separate commits on branches not yet merged; home's two-week strip for a project not opened on that device. Until then the timeline's key says plainly that checks and deploys are not shown yet. The plainer faults the same review found are fixed before M7's merge. Correction to L-0122: its words "what waits in it still shows on home and in Needs you" were not true of the timeline when the owner ruled, since the desk did not read when the portfolio's files were added; nothing waited there at the time, the owner was told on 22 December 2026, and it is being built before M7's merge.
+licenses_next: the key's line and the plain faults on build/builder/S-020-live-gaps, once reviewed; build/builder/S-020-portfolio-waits, once reviewed; after M7, a revision of S-025 naming the new reads, for the owner to freeze
+options_considered: checks and deploys before M7 (a revised plan to freeze, new locked tests, a Builder round, two reviews, another full test run); all of the gaps before M7
+decided_by: owner ("Next item after M7 (Recommended)", 2026-12-22, asked in session session_01QBwHGHzHFPtpDwprjqJr9A; recorded in decisions/questions/P-005-checks-deploys.md)
+proposed_by: chief-of-staff
+reversibility: reversible

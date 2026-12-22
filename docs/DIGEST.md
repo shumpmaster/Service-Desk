@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-21: 108 active rulings and 0 kills, from 121 ledger entries.
+As of 2026-12-22: 109 active rulings and 0 kills, from 122 ledger entries.
 
 ## Active rulings
 
@@ -80,6 +80,7 @@ As of 2026-12-21: 108 active rulings and 0 kills, from 121 ledger entries.
 | L-0120 | The Builder builds Needs you now: Waiting on you, from the waiting list home's priority list draws, and AC54's empty case. Its answered list and … | 2026-12-21 | never |
 | L-0121 | (1) A ledger entry lists by name every later-work test that may be red at M7; any red test not on it blocks the merge. … | 2026-12-21 | never |
 | L-0122 | The portfolio's events are a recorded gap in M7. Until they are read, its page says plainly that the desk keeps no list of its … | 2026-12-21 | never |
+| L-0123 | Recorded gaps in M7, joined as the next item after it: checks and deploys; library facts being filed; the separate commits on branches not yet … | 2026-12-22 | never |
 
 ### project
 | ID | Decision | Since | Expires |

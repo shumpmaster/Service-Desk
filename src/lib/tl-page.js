@@ -427,7 +427,7 @@ export function pageModel(input) {
  */
 export function overlayOf(m) {
   const closeHref = pageHref(m.project);
-  const ctx = { now: m.now, tz: m.tz, closeHref, sessions: m.allSessions, files: { ...m.files, ...m.held }, url: m.url,
+  const ctx = { now: m.now, tz: m.tz, closeHref, sessions: m.allSessions, files: { ...m.held, ...m.files, ...Object.fromEntries(Object.entries(m.held).filter(([, t]) => typeof t === 'string')) }, url: m.url,
     runName: m.runName, pullHead: m.pullHead, pullChecks: m.pullChecks, holdPage: m.holdPage };
   if (m.reader) {
     // the event that recorded the file, where the desk read one: who wrote it and when, and the version it was read at

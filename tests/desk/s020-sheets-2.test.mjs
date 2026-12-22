@@ -64,15 +64,18 @@ test('AC57 (2): a handover\'s card reads its session\'s end-line snapshot; its r
   assert.equal(decodedCard(entry, bad, files).parts.idea, NR);
 });
 
-test('AC57 (4), AC55 (3): a question keeps its whole choice text and the recommendation\'s full stop', () => {
+test('AC57 (4), AC55 (3): a question\'s choice ends before the parts its record marks, and keeps its whole text where it marks none; the recommendation keeps its full stop', () => {
   const { files } = cardFiles('S018-D3-AC57B-question');
   const text = files['questions/P-005-s012-pr-return.md'];
   const card = decodedCard({ id: 'question:P-005-s012-pr-return', kind: 'question' }, text, files);
   assert.equal(card.parts.would_change, 'a pull request that goes back to draft only to be closed.');
-  assert.equal(card.parts.choices[0].label, 'Count each spell as its own wait (A) — Brings: a notice in one spell never counts for the next. Asks of you: nothing new. Costs: none.');
+  assert.equal(card.parts.choices[0].label, 'Count each spell as its own wait (A)');
   assert.equal(card.parts.choices[0].brings, 'a notice in one spell never counts for the next.');
   const w = waitSheet({ id: 'question:P-005-s012-pr-return', project: REPO, kind: 'question', name: 'Question', title: 'x' }, ctx({ files }));
-  assert.ok(w.places['choice A'].includes(' — Brings: a notice'), 'the place draws the whole choice');
+  assert.equal(w.places['choice A'], 'Count each spell as its own wait (A)');
+  const lis = (x) => (x && x.attrs && x.attrs['data-choice'] === 'A' ? [x] : [(x && x.children) || []].flat(Infinity).flatMap(lis));
+  const li = textOf(lis(w.node)[0]);
+  for (const part of ['Brings: a notice in one spell never counts for the next.', 'Asks of you: nothing new.', 'Costs: none.']) assert.equal(li.split(part).length, 2, `${part} once`);
   // a question with no batch 1 block: the whole choice, its parts "not recorded"
   const plain = '# Q\n\nOPTIONS:\n  A. Keep it — the current rule stays, with its cost.\n  B. Change it\nRECOMMENDATION: A\n';
   const p = decodedCard({ id: 'question:q', kind: 'question' }, plain).parts;
@@ -90,12 +93,12 @@ test('AC57 (10): a stop card\'s choices: the plain words first, v56\'s for the k
   assert.ok(li.indexOf('<b>Start a fresh spec</b>') < li.indexOf('<span class="code">criteria-wrong</span>'), 'plain words first, the key after');
   assert.ok(li.includes('The count of failed spec reviews goes back to zero'));
   // a key v56 draws no words for: the record's own label, the key, then the record's own words
-  const own = choicesOf('## 4. Options\n- `retry` — one more build round, as before.\n', 'card')[0];
+  const own = choicesOf('## 4. Options\n- `approve` — one more build round, as before.\n', 'card')[0];
   assert.equal(own.label, null);
   assert.equal(own.words, 'one more build round, as before.');
-  const node = waitSheet({ id: 'P-001-failure-5', project: REPO, kind: 'card', name: 'Failure card', title: 't' }, ctx({ files: { 'queue/P-001-failure-5.md': '## 4. Options\n- `retry` — one more build round, as before.\n' } })).node;
+  const node = waitSheet({ id: 'P-001-failure-5', project: REPO, kind: 'card', name: 'Failure card', title: 't' }, ctx({ files: { 'queue/P-001-failure-5.md': '## 4. Options\n- `approve` — one more build round, as before.\n' } })).node;
   const h = toHtml(node);
-  assert.ok(h.indexOf('<span class="code">retry</span>') < h.indexOf('one more build round'), 'the record\'s own words after the key');
+  assert.ok(h.indexOf('<span class="code">approve</span>') < h.indexOf('one more build round'), 'the record\'s own words after the key');
 });
 
 // ---------- 5: the session lines' batch 1 keys (J16), the handover card, It took ----------

@@ -19,6 +19,11 @@ export const HANDOVER_TEMPLATE = 'docs/handover/_TEMPLATE.md';
 // starting `_`, and README.md, are not verdicts (reviews/README.md).
 export const REVIEW_VERDICT_RE = /^reviews\/([0-9]+)\/((?!_)(?!README\.md$)[^/]+\.md)$/;
 
+/** The gate case a gate's card names ("the case: `docs/gates/<item>/<phase>-gate-<n>-case.md`"), or null. */
+export function gateCaseOf(text) {
+  const m = /the case:\s*`(docs\/gates\/[^`]+-case\.md)`/.exec(String(text || ''));
+  return m ? m[1] : null;
+}
 /** A card gate's phase for its gate document (docs/gates/_GATE.md:4): dor → design, criteria → build, launch → launch. */
 export const GATE_PHASE = { dor: 'design', criteria: 'build', launch: 'launch' };
 export const GATE_WORDS = ['dor', 'criteria', 'launch'];

@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { textOf } from '../../src/lib/tl-shell.js';
 import { homeModel, homeNode } from '../../src/lib/tl-home.js';
 import { pageNode } from '../../src/lib/tl-page.js';
-import { NR, SHEET_WORDS } from '../../src/lib/tl-sheets.js';
+import { NR, SHEET_WORDS, decodedCard, gateCaseOf, readerAddress } from '../../src/lib/tl-sheets.js';
 import { answerButtons } from '../../src/lib/board.js';
 import { V25_RULING_NOTE } from '../../src/lib/links.js';
 import { place } from '../../src/lib/tl-address.js';
@@ -72,7 +72,11 @@ test('AC21: on the real desk a question with numbered questions, one the desk ca
       const rec = L.desk.snapshot('Service-Desk').records.get(`questions/${name}.md`);
       const today = answerButtons(L.project, { kind: 'question', question: { name, title: rec.title, parsed: rec } }, 6000);
       assert.equal(today.length, 1);
-      assert.deepEqual(answers(L.sheet('question', `question:${name}`)), [{ label: today[0].label, href: today[0].href }], name);
+      const tree = L.sheet('question', `question:${name}`);
+      assert.deepEqual(answers(tree), [{ label: today[0].label, href: today[0].href }], name);
+      // what it asks is said to be in its record, one tap away
+      assert.ok(textOf(tree).includes(SHEET_WORDS.askInRecord[0].trim()), textOf(tree));
+      assert.deepEqual(nodesOf(at(tree, 'tl-ask-in-record')[0], (x) => x.tag === 'a').map((x) => x.attrs.href), [readerAddress(REPO, `questions/${name}.md`)]);
     }
   } finally { L.desk.stop(); }
 });
@@ -90,17 +94,102 @@ test('AC21, AC19: on the real desk a v2.5 project\'s question gives its rulings 
   } finally { L.desk.stop(); }
 });
 
-test('AC21: a card or a question whose record the desk does not hold says so, and offers no Answer with nothing to choose from', async () => {
-  const { now, files } = caseOf('S018-D3-J4-sd-2026-11-17');
+test('AC21, AC55: a step whose record the desk does not hold says so and calls nothing "not recorded"; a question or a card offers no Answer, a gate keeps its four rulings', async () => {
+  const drawn = async (name, steps) => {
+    const { now, files } = caseOf(name);
+    const L = liveDesk({ now, files });
+    await L.begin();
+    const w = L.world();
+    Object.assign(w.pages[REPO], { files: {}, held: {} });
+    const out = steps.map(([kind, id]) => L.sheet(kind, id, REPO, w));
+    L.desk.stop();
+    return out;
+  };
+  for (const tree of await drawn('S018-D3-J4-sd-2026-11-17', [['question', 'question:P-005-s012-pr-return'], ['card', 'P-005-stop-6']])) {
+    assert.ok(textOf(tree).includes(SHEET_WORDS.stepNotRead));
+    assert.ok(!textOf(tree).includes(NR), textOf(tree));
+    assert.equal(answers(tree).length, 0);
+  }
+  const [gate] = await drawn('S018-D3-J4-sd-2026-11-13', [['gate', 'P-005-dor-3']]);
+  assert.ok(textOf(gate).includes(SHEET_WORDS.gateNotRead));
+  assert.ok(!textOf(gate).includes(NR), textOf(gate));
+  assert.equal(answers(gate).length, 4);
+});
+
+test('AC55, AC57: a waiting gate\'s sheet draws the plain words of the case its card names, before its project\'s page is read and after; the case is one read, once, and opens in the reader; one not read is said to be so (the locked AC57B gate case)', async () => {
+  const k = JSON.parse(readFileSync(new URL('../acceptance/S-018/cases/d3-ac57b/S018-D3-AC57B-gate.json', import.meta.url), 'utf8'));
+  const base = caseOf(k.records_from);
+  const files = Object.fromEntries(Object.entries({ ...base.files, ...(k.overlay.files || k.overlay) }).filter(([, t]) => typeof t === 'string'));
+  const casePath = gateCaseOf(files['queue/P-005-dor-3.md']);
+  const parts = decodedCard({ id: 'P-005-dor-3', project: REPO, kind: 'gate', name: 'Design gate' }, null, files).parts;
+  assert.notEqual(parts.idea, NR);
+  const L = liveDesk({ now: base.now, files });
+  await L.begin();
+  try {
+    for (const open of [false, true]) {
+      if (open) await L.open();
+      const t = textOf(L.sheet('gate', 'P-005-dor-3'));
+      for (const x of [parts.idea, parts.established, parts.next, parts.heading]) assert.ok(t.includes(x), `${open}: ${x}`);
+      assert.ok(!t.includes('The idea: not recorded') && !t.includes(SHEET_WORDS.gateNotRead));
+    }
+    assert.ok(!textOf(L.reader(casePath)).includes(SHEET_WORDS.notRead), 'the reader shows the case');
+    const sha = L.desk.snapshot('Service-Desk').tree.get(casePath).sha;
+    const reads = () => L.calls.filter((c) => (c.body.blobs || []).includes(sha)).length;
+    assert.equal(reads(), 1);
+    await L.clock.runUntil(L.clock.now() + 11 * 60_000);
+    assert.equal(reads(), 1);
+    // on main and not read: no "not recorded" of it
+    const w = L.world();
+    w.pages[REPO].files = {};
+    w.pages[REPO].held[casePath] = null;
+    const t = textOf(L.sheet('gate', 'P-005-dor-3', REPO, w));
+    assert.ok(t.includes(SHEET_WORDS.gateNotRead) && !t.includes(NR), t);
+  } finally { L.desk.stop(); }
+  // the gate answered: its case is read no more
+  const done = liveDesk({ now: base.now, files: Object.fromEntries(Object.entries(files).filter(([p]) => p !== 'queue/P-005-dor-3.md')) });
+  await done.begin();
+  try {
+    const sha = done.desk.snapshot('Service-Desk').tree.get(casePath).sha;
+    assert.equal(done.calls.filter((c) => (c.body.blobs || []).includes(sha)).length, 0);
+  } finally { done.desk.stop(); }
+});
+
+test('AC57, PlainTitle: a question that opens with a plain heading is titled by it; its choice is a short heading, then each part once, "(Recommended)" said by the tag alone (MADE UP question in the form filed today)', async () => {
+  const files = { 'docs/projects/P-009.md': '# P-009\n', 'questions/P-009-form.md': `# A tab opens nothing: build it now, or hide it?
+
+## In plain words
+- The idea: every tab works.
+- Outlook: Plan adjusted, Late.
+
+OPTIONS:
+  A. Build it now (Recommended) — from home's list — Brings: the tab works. Asks of you: nothing. Costs: one round.
+  B. Hide it (hide). Brings: sooner. Costs: a small change. Can't be undone once the work is cut.
+RECOMMENDATION: A. It is mostly layout. Sure: medium. Would change it: a missing list.
+` };
+  const L = liveDesk({ now: '2026-12-21T15:00:00Z', files });
+  await L.begin();
+  try {
+    assert.equal(L.world().home.waiting.find((e) => e.id === 'question:P-009-form').title, 'A tab opens nothing: build it now, or hide it?');
+    const tree = L.sheet('question', 'question:P-009-form');
+    const li = nodesOf(tree, (x) => x.attrs['data-choice']);
+    assert.deepEqual(li.map((x) => textOf(nodesOf(x, (y) => y.tag === 'b')[0])), ['Build it now', 'Hide it (hide).']);
+    const lines = (x) => nodesOf(x, (y) => ['cw', 'ln'].includes(y.attrs.class)).map(textOf);
+    assert.deepEqual(lines(li[0]), ['from home\'s list', 'Brings: the tab works.', 'Asks of you: nothing.', 'Costs: one round.']);
+    assert.deepEqual(lines(li[1]), ['Brings: sooner.', `Asks of you: ${NR}`, 'Costs: a small change.', 'Can\'t be undone once the work is cut.']);
+    assert.ok(!textOf(tree).includes('(Recommended)'));
+  } finally { L.desk.stop(); }
+});
+
+test('AC57: a failure card\'s retry and rebuild read as actions, the key beneath, the record\'s own words after', async () => {
+  const { now, files } = caseOf('S018-D3-J4-sd-2026-11-12-failure');
   const L = liveDesk({ now, files });
   await L.begin();
   try {
-    const w = L.world();
-    Object.assign(w.pages[REPO], { files: {}, held: {} });
-    for (const [kind, id] of [['question', 'question:P-005-s012-pr-return'], ['card', 'P-005-stop-6']]) {
-      const tree = L.sheet(kind, id, REPO, w);
-      assert.ok(textOf(tree).includes(SHEET_WORDS.stepNotRead), id);
-      assert.equal(answers(tree).length, 0, id);
+    const li = nodesOf(L.sheet('card', 'P-003-failure-15'), (x) => x.attrs['data-choice']);
+    const by = (k) => li.find((x) => x.attrs['data-choice'] === k);
+    for (const [k, w, own] of [['retry', 'Try again from where the work stopped', 'back to'], ['rebuild', 'Send it back to be built again', 'back to the Builder']]) {
+      assert.equal(textOf(nodesOf(by(k), (y) => y.tag === 'b')[0]), w);
+      assert.ok(textOf(nodesOf(by(k), (y) => y.attrs.class === 'cw')[0]).startsWith(own));
     }
   } finally { L.desk.stop(); }
 });
@@ -115,6 +204,9 @@ test('AC21, S-020:409: a card and a question waiting in the portfolio get their 
     const w = deskWorld([], L.desk, L.clock.now());
     const listed = w.home.waiting.filter((e) => e.project === PORTFOLIO.repo);
     assert.deepEqual(listed.map((e) => e.id).sort(), ['Q-026-stop-1', 'question:P-009-pick']);
+    // each by its own record's title, never its file's code
+    assert.deepEqual(Object.fromEntries(listed.map((e) => [e.id, e.title])), { 'Q-026-stop-1': 'The work reached the stop rule. What happens next?',
+      'question:P-009-pick': 'whether a pull request that goes back to draft and returns is one wait or two' });
     const card = answers(L.sheet('card', 'Q-026-stop-1', PORTFOLIO.repo, w));
     assert.deepEqual(card.map((a) => value(a.href).split('\n')[0]), ['re-specify', 'criteria-wrong', 'confirm', 're-scope', 'drop'].map((x) => `Decision: ${x}`));
     assert.ok(card.every((a) => a.href.startsWith(`https://github.com/${PORTFOLIO.repo}/new/main?`) && file(a.href) === 'decisions/Q-026/stop-1.md'));

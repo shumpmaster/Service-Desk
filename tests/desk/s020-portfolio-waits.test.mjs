@@ -19,6 +19,7 @@ const REPO = 'shumpmaster/Service-Desk';
 const read = (f) => JSON.parse(readFileSync(new URL(`../acceptance/${f}`, import.meta.url), 'utf8'));
 const REAL = read('S-018/cases/d3-j4/S018-D3-J4-sd-2026-11-17.json');
 const CARD = REAL.projects[0].files['queue/P-005-stop-6.md'];
+const CARD_TITLE = 'The work reached the stop rule. What happens next?';
 const QUESTION = REAL.projects[0].files['questions/P-005-s012-pr-return.md'];
 const FILES = { 'docs/projects/P-009.md': '# P-009\n' };
 const IDEAS = { 'ideas/IDEAS.md': '# Ideas\n' };
@@ -91,13 +92,13 @@ test('S-020:409, J4, S-023 AC1: on the real desk a card and a question waiting i
     assert.equal(L.pf().state, 'ok');
     const rows = L.pf().waiting.map((e) => ({ id: e.id, kind: e.kind, name: e.name, title: e.title, due_at: e.due_at }));
     assert.deepEqual(rows.sort((a, b) => (a.id < b.id ? -1 : 1)), [
-      { id: 'Q-026-stop-1', kind: 'card', name: 'Stop card', title: CARD.split('\n')[0].replace(/^# /, ''), due_at: '2026-11-16T12:00:00.000Z' },
+      { id: 'Q-026-stop-1', kind: 'card', name: 'Stop card', title: CARD_TITLE, due_at: '2026-11-16T12:00:00.000Z' },
       { id: 'question:P-009-pick', kind: 'question', name: 'Question', title: rows.find((r) => r.kind === 'question').title, due_at: '2026-11-16T12:00:00.000Z' }]);
     assert.notEqual(rows.find((r) => r.kind === 'question').title, 'P-009-pick', 'the question\'s own title');
     const m = L.home();
     for (const node of [homeNode(m), needsNode(m)]) {
       const t = textOf(node);
-      assert.ok(t.includes(CARD.split('\n')[0].replace(/^# /, '')) && !/Checking portfolio/.test(t), t.slice(0, 300));
+      assert.ok(t.includes(CARD_TITLE) && !/Checking portfolio/.test(t), t.slice(0, 300));
     }
     // only the files waiting there: never a template's, an answered question's or the idea log's
     assert.deepEqual(g.histories().sort(), ['questions/P-009-pick.md', 'queue/Q-026-stop-1.md']);

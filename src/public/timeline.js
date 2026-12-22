@@ -13,6 +13,7 @@ import { resolvePlace, isTimelineAddress } from './lib/tl-address.js';
 import { shellTree } from './lib/tl-shell.js';
 import { keepAt, keptAt, readKept } from './lib/tl-place.js';
 import { homeModel, homeNode, needsNode, bannerNodes, badgeOf, phaseOf } from './lib/tl-home.js';
+import { GATE_CASE_RE } from './lib/j11.js';
 import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting } from './lib/tl-waiting.js';
 import { pageModel, pageNode, pageLabelPhase, PAGE_SIZE } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
@@ -308,13 +309,15 @@ function pageFiles(desk, repo, pr, plans) {
 }
 
 /**
- * The texts of the cards and questions in queue/ and questions/ as the desk itself read them for its waiting list, by
- * path (model.js and portfolio.js keep each record's text): what a waiting step's sheet takes its choices from (AC21),
- * whether or not the page's own read holds the file. No read of its own.
+ * The texts of the cards, questions and gate cases as the desk itself read them for its waiting list, by path (model.js
+ * and portfolio.js keep each record's text): what a waiting step's sheet takes its choices (AC21) and plain words (AC57)
+ * from, whether or not the page's own read holds the file; a gate case on main (`paths`) not read yet is null. No read
+ * of its own.
  */
-function heldTexts(records) {
+function heldTexts(records, paths = []) {
   const out = {};
-  for (const [path, r] of records instanceof Map ? records : []) if (/^(?:queue|questions)\//.test(path) && r && typeof r.text === 'string') out[path] = r.text;
+  for (const path of paths) if (GATE_CASE_RE.test(path)) out[path] = null;
+  for (const [path, r] of records instanceof Map ? records : []) if ((/^(?:queue|questions)\//.test(path) || GATE_CASE_RE.test(path)) && r && typeof r.text === 'string') out[path] = r.text;
   return out;
 }
 
@@ -381,7 +384,7 @@ export function deskWorld(built, desk, nowMs) {
     const unread = { plan: true, records: true, branches: true };
     pages[repo] = { events: null, levels: [], files: {}, sessions: null, unread, listAt: pr ? isoOf(pr.at) : null, lists: true,
       runsActive: pr && Array.isArray(pr.active) ? pr.active : null, runsFailed: Boolean(pr && pr.activeFailed), more: false,
-      held: heldTexts(records), heldAt: snap.head || null, ...pageExtras(repo, snap, pr) };
+      held: heldTexts(records, paths), heldAt: snap.head || null, ...pageExtras(repo, snap, pr) };
     // S-025 AC3: a commit-list page, branches page or compare that keeps failing shows AC16's can't-read state, once the
     // device holds a read of the project (AC9)
     if (pr && Number.isFinite(pr.failing) && (st.lastSuccessAt != null || keptAt != null)) pages[repo].failing = isoOf(pr.failing);

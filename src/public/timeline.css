@@ -152,7 +152,7 @@ html.tl-page .tl a.tl-textbtn { display: inline-flex; align-items: center; min-h
   box-shadow: inset 0 -1px 0 rgba(60,60,67,.14); }
 .tl-hh .lab { margin: 0; display: flex; align-items: center; gap: 6px; font: 600 12px/16px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: #4f5156; }
 .tl-hh .lab i { width: 7px; height: 7px; border-radius: 50%; background: var(--status-moving-dot); flex: none; }
-.tl-hh.off .lab i { background: var(--text-3); }
+.tl-hh.off .lab i, .tl-hh .lab.unread i { background: var(--text-3); }
 .tl-hh h1 { margin: 4px 0 0; font: 800 34px/1.12 var(--font-sans); letter-spacing: -.01em; color: var(--text-1); }
 .tl-hh .mk { display: block; width: 36px; height: 4px; border-radius: 2px; margin-top: 10px; background: linear-gradient(90deg, #3d73f5, #8b6cf2); }
 /* AC15's fallback beside the as-of time, in StatusMark's grey text tag */
@@ -463,7 +463,9 @@ html.tl-page .tl a.tl-work { color: var(--text-1); }
 .tl-work .d.idle { background: none; box-shadow: inset 0 0 0 1.5px var(--text-2); }
 /* S-025 AC6: At work now being read, nothing known at work: the being-read look's pulsing grey dot (.tl-checking's) */
 .tl-work .d.reading { background: var(--text-3); }
-@media (prefers-reduced-motion: no-preference) { .tl-work .d:not(.idle) { animation: tl-pulse 1.6s ease-in-out infinite; } }
+/* AC5: whether anyone is at work here can't be read: grey and still, never the green of moving */
+.tl-work .d.unknown { background: var(--icon); }
+@media (prefers-reduced-motion: no-preference) { .tl-work .d:not(.idle, .unknown) { animation: tl-pulse 1.6s ease-in-out infinite; } }
 .tl-work .t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .tl-work .t > b { font: 600 15px/20px var(--font-sans); }
 .tl-work small, .tl-work p { margin: 0; font: 400 13px/18px var(--font-sans); color: var(--text-2-on-field); }
@@ -539,10 +541,12 @@ html.tl-page .tl .tl-recs a { display: grid; grid-template-columns: 1fr auto; co
 .tl-slink .sl b { color: var(--text-1); }
 .tl-checks { list-style: none; margin: 4px 0 0; padding: 0; }
 .tl-checks li { display: flex; align-items: center; gap: 8px; min-height: var(--size-hit); font: 400 15px/20px var(--font-sans); }
-.tl-checks .d { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--status-wait-dot); }
+.tl-checks .d { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--icon); }
+.tl-checks .wait .d { background: var(--status-wait-dot); }
 .tl-checks .ok .d { background: var(--status-ok); }
 .tl-checks .bad .d { background: var(--status-bad-dot); }
-.tl-checks .w { padding: 0 6px; border-radius: var(--radius-6); font-weight: 600; font-size: 13px; color: var(--status-wait-tag); background: var(--status-wait-tag-bg); }
+.tl-checks .w { padding: 0 6px; border-radius: var(--radius-6); font-weight: 600; font-size: 13px; color: var(--text-2-on-field); background: var(--fill); }
+.tl-checks .wait .w { color: var(--status-wait-tag); background: var(--status-wait-tag-bg); }
 .tl-checks .ok .w { color: var(--status-ok-tag); background: var(--status-ok-tag-bg); }
 .tl-checks .bad .w { color: var(--status-bad-tag); background: var(--status-bad-tag-bg); }
 .tl-checks .t { flex: 1; }

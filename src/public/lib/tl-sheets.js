@@ -91,6 +91,8 @@ export function kindIcon(kind, name = null) {
 
 // ---------- the state's word and tone; who wrote a record, who acted, whose decision it was (AC3, AC5, AC8) ----------
 export const STATE_CLASS = { done: 'ok', passed: 'ok', merged: 'ok', answered: 'ok', approved: 'ok', failed: 'bad', stopped: 'bad', 'waiting on you': 'wait', running: 'moving', queued: 'moving' };
+/** A check's colour (CheckList, AC5): amber only where it waits on the owner; under way, queued, cancelled, unknown or other are grey. */
+const checkTone = (state) => STATE_CLASS[String(state || '').toLowerCase()] || 'q';
 /** The desk's name for who wrote a record (the card map's role names, AC53; PlainTitle: the scheduler). */
 export function writerWords(w) {
   const s = String(w == null ? NR : w);
@@ -564,9 +566,8 @@ export function eventSheet(e, ctx) {
     const id = (/\/actions\/runs\/(\d+)/.exec(String(e.source)) || [])[1] || null;
     const name = (id && typeof ctx.runName === 'function' && ctx.runName(id)) || 'The workflow run';
     places[`checklist ${name}`] = `${name} ${e.state_word || NR}`;
-    const st = String(e.state || '').toLowerCase();
     parts.push(n('h3', {}, SHEET_WORDS.checks), n('ul', { class: 'tl-checks', 'data-k': 'tl-checklist' },
-      n('li', { class: st === 'failed' ? 'bad' : st === 'passed' || st === 'done' ? 'ok' : 'wait' }, n('i', { class: 'd', 'aria-hidden': 'true' }),
+      n('li', { class: checkTone(e.state) }, n('i', { class: 'd', 'aria-hidden': 'true' }),
         n('span', { class: 't' }, n('b', {}, name), ' ', n('span', { class: 'w' }, e.state_word || NR)), code(id ? `run ${id}` : null))));
   }
   // a pull request's branch, as GitHub gives it (T16), and its checks (CheckList, v48): each run the page has already
@@ -1148,7 +1149,7 @@ export function wordsNode({ closeHref, entry = null } = {}) {
  */
 export function runRow(r) {
   const { state, word } = runState(r);
-  return { id: r.id, name: str(r.name) || 'The workflow run', word, tone: state === 'passed' || state === 'done' ? 'ok' : state === 'failed' ? 'bad' : 'wait' };
+  return { id: r.id, name: str(r.name) || 'The workflow run', word, tone: checkTone(state) };
 }
 
 /**

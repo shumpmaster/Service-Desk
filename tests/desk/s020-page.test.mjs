@@ -163,6 +163,10 @@ test('J15: a failed read makes the pipeline "unknown", shows the can\'t-read blo
   assert.deepEqual(m.atWork.runs, []);
   const t = textOf(pageNode(m));
   assert.match(t, /Can’t read since 11:40 am/);
+  // AC5: no green dot beside what can't be read; it stays where a session is known to be at work
+  const dot = (x) => /class="(d[^"]*)"/.exec(toHtml(pageNode(x)).split('data-k="tl-at-work"')[1])[1];
+  assert.equal(dot(m), 'd unknown');
+  assert.equal(dot(model([ev(1)], { sessions: [{ ...SESSION, projects: [REPO] }], runsActive: null, runsFailed: true })), 'd');
   assert.ok(!t.includes('no AI session here'));
 });
 

@@ -803,7 +803,9 @@ const noRunsWords = (m) => `The desk reads no runs or session lines for ${noList
 function atWorkWords(m) {
   const w = m.atWork;
   const checking = `Checking ${m.name}…`;
-  if (w.pipeline === 'unknown') return { title: PAGE_WORDS.atWork, sub: `The pipeline: unknown while the desk can’t read ${m.name}`, idle: false };
+  if (w.pipeline === 'unknown') return { title: PAGE_WORDS.atWork, sub: `The pipeline: unknown while the desk can’t read ${m.name}`, idle: false,
+    // the green dot only where a session is known to be at work
+    unknown: !m.openSessions.length };
   if (m.noList) return { title: PAGE_WORDS.atWork, sub: noRunsWords(m), idle: true };
   // S-025 AC6: while the page's line says "Checking <project>…", At work now draws its unread parts as its being-read
   // row: "At work now", the pulsing grey dot, no words of its own
@@ -1266,7 +1268,7 @@ function atWorkNode(m) {
     lines.push(n('p', { class: 'run' }, n('b', {}, r.workflow), ` · ${runWords[r.status] || r.status} since ${clockWords(r.since, m.now, m.tz)}`));
   }
   const newest = m.sessions[0];
-  const body = [n('i', { class: `d${w.idle ? ' idle' : w.reading ? ' reading' : ''}`, 'aria-hidden': 'true' }),
+  const body = [n('i', { class: `d${w.idle ? ' idle' : w.reading ? ' reading' : w.unknown ? ' unknown' : ''}`, 'aria-hidden': 'true' }),
     n('span', { class: 't' }, n('b', {}, w.title), n('small', {}, w.sub), lines)];
   return newest
     ? n('a', { class: 'tl-work', 'data-k': 'tl-at-work', href: pageHref(m.project, { sheet: { kind: 'sessions', id: newest.session } }) }, body)

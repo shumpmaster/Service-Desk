@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { pageModel, pageNode } from '../../src/lib/tl-page.js';
 import { aheadNode } from '../../src/lib/tl-ahead.js';
-import { planStations, planLayout, planFrame, shortOf } from '../../src/lib/tl-planmap.js';
+import { planStations, planLayout, planFrame, shortNames } from '../../src/lib/tl-planmap.js';
 import { textOf, toHtml } from '../../src/lib/tl-shell.js';
 import { addressOf, place } from '../../src/lib/tl-address.js';
 import { installDom, FakeElement } from './fake-dom.mjs';
@@ -77,8 +77,24 @@ test('PlanAheadMap: no name sits on another, whether the branch map it stands in
     assert.ok(y - 28 >= 13 || p.every((s) => !s.up), 'a name above its ring is clear of the gates\' names');
     assert.ok(w > p[p.length - 1].x);
   }
-  assert.equal(shortOf('The timeline is the desk'), 'The timelin…');
-  assert.equal(shortOf('It works'), 'It works');
+});
+
+test('AC17, PlanAheadMap: a ring\'s short name is the name\'s own words, cut between them, without a leading "The"; two names that differ never read the same', () => {
+  assert.deepEqual(shortNames(['The related work brought into the timeline', 'It works', 'The first method has the owner\'s ruling', 'The timeline is the desk', 'Extraordinarily-long-word first']),
+    ['Related work…', 'It works', 'First method…', 'Timeline…', 'Extraordinarily-long-word…']);
+  assert.deepEqual(shortNames(['The check runs on its rhythm', 'The check runs from the model', 'The check runs']), ['Check runs on…', 'Check runs from…', 'Check runs']);
+  assert.deepEqual(shortNames(['The desk', 'Desk', 'Desk']), ['The desk', 'Desk', 'Desk']);
+  // long names push the rings apart, so none sits on another or on Now's word
+  const names = ['The check runs on its rhythm', 'The first method works', 'The check runs from the model', 'What the reader kept is there', 'The check runs from a phone'];
+  for (const ym of [68, 112]) {
+    const { stations, w } = planLayout([{ t: 'now', keys: [] }, ...names.map((name) => ({ t: 'ms', name, keys: [] }))], ym);
+    const ms = stations.slice(1);
+    for (const up of [true, false]) {
+      let end = up ? 0 : 34 + 10;
+      for (const s of ms.filter((x) => x.up === up)) { const half = s.label.length * 2.9; assert.ok(s.x - half > end, s.label); end = s.x + half; assert.ok(end <= w); }
+    }
+    assert.equal(new Set(ms.map((s) => s.label)).size, names.length);
+  }
 });
 
 test('PlanAheadMap: a project with no plan draws done so far to Now and the design\'s own words, no ring and no gate', () => {

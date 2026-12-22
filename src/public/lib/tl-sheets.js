@@ -65,7 +65,7 @@ const K16 = {
   stop: [['path', { d: 'M5.5 1.8h5l3.7 3.7v5l-3.7 3.7h-5l-3.7-3.7v-5z' }], ['path', { d: 'M5.5 8h5' }]],
   branch: [['circle', { cx: 4, cy: 3, r: 1.6 }], ['circle', { cx: 4, cy: 13, r: 1.6 }], ['circle', { cx: 12, cy: 5, r: 1.6 }], ['path', { d: 'M4 4.6v6.8M12 6.6c0 3-8 2-8 4.8' }]],
 };
-const KIND_ICON = { commit: 'commit', merge: 'merge', 'pull request': 'pr', check: 'check', deploy: 'deploy', review: 'review', gate: 'gate',
+const KIND_ICON = { branch: 'branch', commit: 'commit', merge: 'merge', 'pull request': 'pr', check: 'check', deploy: 'deploy', review: 'review', gate: 'gate',
   question: 'decision', answer: 'decision', decision: 'decision', ruling: 'decision', research: 'research', stop: 'stop', card: 'stop',
   hold: 'check', 'missing card': 'doc', 'session start': 'session', handover: 'session' };
 /** A kind's mark for a sheet's top line (KindSheet: "the kind's icon and word"); a J4 `name` where the step has one. */
@@ -74,6 +74,19 @@ export function kindIcon(kind, name = null) {
   if (!K16[key]) return icon(key, 'ki');
   return n('svg', { class: 'ki', 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' },
     K16[key].map(([t, a]) => n(t, Object.fromEntries(Object.entries(a).map(([k, v]) => [k, String(v)])))));
+}
+
+// The key (S-020 AC4; the owner's ruling 2A, decisions/questions/P-005-s015-rulings.md): the seven GitHub kinds, then the four of the records
+export const KEY_ROWS = [['branch', 'commit', 'pull request', 'check', 'review', 'merge', 'deploy'], ['gate', 'decision', 'research', 'stop']];
+// until the item after M7 brings them (the owner's ruling, card questions/P-005-checks-deploys.md)
+export const KEY_NOTE = 'Checks and deploys are not shown yet.';
+/** The key: its two rows of v56's kind icons, each with its name, one link to the Words sheet; its note under them. */
+export function keyNode() {
+  const nameOf = (k) => k[0].toUpperCase() + k.slice(1);
+  return n('div', { class: 'tl-key', 'data-k': 'tl-key' },
+    n('a', { class: 'tl-keylink', href: '#/t/words', 'aria-label': `${KEY_ROWS.flat().map(nameOf).join(', ')}: what the words mean`, 'data-k': 'tl-key-open' },
+      KEY_ROWS.map((row) => n('span', { class: 'kr', 'data-k': 'tl-key-row' }, row.map((k) => n('span', { class: 'kk', 'data-kind': k }, kindIcon(k), nameOf(k)))))),
+    n('p', { class: 'tl-pstate', 'data-k': 'tl-key-note' }, KEY_NOTE));
 }
 
 export const SHEET_WORDS = {

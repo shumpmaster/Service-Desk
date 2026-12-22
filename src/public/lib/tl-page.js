@@ -38,7 +38,7 @@ import { planMilestones } from './eventnumbers.js';
 import { bellNode, newCountNode, newDotNode, isNew, holdsNew } from './tl-bell.js';
 import { textOf } from './tl-shell.js';
 import { summaryNode, summaryLine, aboutSheet, aheadNode, milestoneSheet, planOf, cantSinceOf, noListName } from './tl-ahead.js';
-import { eventSheet, handoverCard, waitSheet, readerNode, sessionPlaces, sessionNameOf, sessionTagOf, itTookOf, kindWord, refOf, NR as SNR } from './tl-sheets.js';
+import { eventSheet, handoverCard, waitSheet, readerNode, keyNode, sessionPlaces, sessionNameOf, sessionTagOf, itTookOf, kindWord, refOf, NR as SNR } from './tl-sheets.js';
 import { mapBase, mapState, mapModel, mapNode, cutCounts, summaryShown } from './tl-map.js';
 
 export const NR = 'not recorded';
@@ -1030,6 +1030,8 @@ export function pageNode(m, banners = []) {
     // under the top row only where no card is drawn; being read or unreadable, ProjectStates' block says its words once
     band, m.mm ? null : summaryShown(m) ? summaryNode(m) : null, banners, stateNode(m), waitingNode(m),
     n('div', { class: 'tl-list', 'data-k': 'tl-list' }, items),
+    // the timeline's key (AC4), at its foot; a page that keeps no list has none
+    m.noList ? null : keyNode(),
     n('i', { class: 'tl-centre', 'aria-hidden': 'true' }),
     sheet ? [n('a', { class: 'tl-scrim', href: pageHref(m.project), 'aria-label': 'Close the sheet', tabindex: '-1' }), sheet] : null);
 }

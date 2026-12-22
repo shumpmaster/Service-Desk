@@ -346,3 +346,19 @@ test('S-020 AC13, AC16: an old question file opens in the reader; one GitHub doe
   assert.match(f.reader(SD, CASE_PATH), /What the gate asks/);
   f.stop();
 });
+
+test('S-020 AC4: the timeline\'s key has its two rows, the seven GitHub kinds then the four of the records, each with its own mark and name, opens the Words sheet in one tap, and says that checks and deploys are not shown yet', async () => {
+  const { commits } = line();
+  const d = liveDesk({ [SD]: { commits, pulls: () => [] } });
+  await d.open(SD);
+  const html = d.html(SD);
+  const key = html.slice(html.indexOf('data-k="tl-key"'));
+  assert.equal((html.match(/data-k="tl-key"/g) || []).length, 1);
+  assert.match(key, /<a[^>]*href="#\/t\/words"/);
+  const rows = key.split('data-k="tl-key-row"').slice(1).map((r) => [...r.matchAll(/data-kind="([^"]+)"/g)].map((m) => m[1]));
+  assert.deepEqual(rows, [['branch', 'commit', 'pull request', 'check', 'review', 'merge', 'deploy'], ['gate', 'decision', 'research', 'stop']]);
+  const marks = key.split('data-kind="').slice(1).map((k) => k.slice(k.indexOf('<svg'), k.indexOf('</svg>')));
+  assert.equal(new Set(marks).size, 11, 'eleven different marks');
+  assert.match(d.drawn(SD), /Checks and deploys are not shown yet\./);
+  d.stop();
+});

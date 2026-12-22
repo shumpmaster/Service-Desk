@@ -1113,7 +1113,7 @@ function rollOf(r, m) {
 function rolledNode(y, m) {
   const t = timeOf(y);
   const at = y.id === m.pointer;
-  return n('div', { class: `tl-ev rolled${at ? ' is-centre' : ''}`, 'data-row': y.number || y.id, 'data-event': y.id },
+  return n('div', { class: `tl-ev rolled${at ? ' is-centre' : ''}`, 'data-row': y.number || y.id, 'data-event': y.id, 'data-k': `tl-ev ${y.id}` },
     icon(KIND_ICON[y.kind] || 'dot', 'ic'),
     n('div', { class: 'tx' },
       y.number ? n('span', { class: 'num code' }, y.number) : null,

@@ -208,7 +208,7 @@ test('J6 (VT1; draft 11, the Reviewer\'s N2): the blob cache key is past desk-bl
   const { createStore } = await import('../../src/lib/store.js');
   const { fakeServer, repo } = await import('./fake-desk.mjs');
   const { CONFIG, fakeClock } = await import('./helpers.mjs');
-  assert.equal(BLOB_CACHE_KEY, 'desk-blobs-v9');
+  assert.equal(BLOB_CACHE_KEY, 'desk-blobs-v10');
   assert.ok(OLD_BLOB_CACHE_KEYS.includes('desk-blobs-v7'));
   const doc = withLaunch(J7B_DOC);
   // A v7 parse of this very blob, as a device that loaded the desk before VT1 holds it: no `stopRule`.

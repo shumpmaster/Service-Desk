@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { textOf } from '../../src/lib/tl-shell.js';
 import { homeModel, homeNode } from '../../src/lib/tl-home.js';
 import { pageNode } from '../../src/lib/tl-page.js';
-import { NR, SHEET_WORDS, readerAddress } from '../../src/lib/tl-sheets.js';
+import { NR, SHEET_WORDS, decodedCard, gateCaseOf, readerAddress } from '../../src/lib/tl-sheets.js';
 import { answerButtons } from '../../src/lib/board.js';
 import { V25_RULING_NOTE } from '../../src/lib/links.js';
 import { place } from '../../src/lib/tl-address.js';
@@ -116,26 +116,42 @@ test('AC21, AC55: a step whose record the desk does not hold says so and calls n
   assert.equal(answers(gate).length, 4);
 });
 
-test('AC57: a waiting gate\'s sheet draws its case\'s plain words, before the page is read and after; a case on main not read yet is said to be so (MADE UP case)', async () => {
-  const { now, files } = caseOf('S018-D3-J4-sd-2026-11-13');
-  const casePath = 'docs/gates/P-005/design-gate-2-case.md';
-  assert.ok(files['queue/P-005-dor-3.md'].includes(casePath));
-  const own = casePath.replace('gate-2', 'gate-3');
-  files['queue/P-005-dor-3.md'] = files['queue/P-005-dor-3.md'].replaceAll(casePath, own);
-  files[own] = '# Case\n\n## In plain words\n- The idea: made up.\n';
-  const L = liveDesk({ now, files });
+test('AC55, AC57: a waiting gate\'s sheet draws the plain words of the case its card names, before its project\'s page is read and after; the case is one read, once, and opens in the reader; one not read is said to be so (the locked AC57B gate case)', async () => {
+  const k = JSON.parse(readFileSync(new URL('../acceptance/S-018/cases/d3-ac57b/S018-D3-AC57B-gate.json', import.meta.url), 'utf8'));
+  const base = caseOf(k.records_from);
+  const files = Object.fromEntries(Object.entries({ ...base.files, ...(k.overlay.files || k.overlay) }).filter(([, t]) => typeof t === 'string'));
+  const casePath = gateCaseOf(files['queue/P-005-dor-3.md']);
+  const parts = decodedCard({ id: 'P-005-dor-3', project: REPO, kind: 'gate', name: 'Design gate' }, null, files).parts;
+  assert.notEqual(parts.idea, NR);
+  const L = liveDesk({ now: base.now, files });
   await L.begin();
   try {
     for (const open of [false, true]) {
       if (open) await L.open();
-      assert.ok(textOf(L.sheet('gate', 'P-005-dor-3')).includes('The idea: made up.'), String(open));
+      const t = textOf(L.sheet('gate', 'P-005-dor-3'));
+      for (const x of [parts.idea, parts.established, parts.next, parts.heading]) assert.ok(t.includes(x), `${open}: ${x}`);
+      assert.ok(!t.includes('The idea: not recorded') && !t.includes(SHEET_WORDS.gateNotRead));
     }
+    assert.ok(!textOf(L.reader(casePath)).includes(SHEET_WORDS.notRead), 'the reader shows the case');
+    const sha = L.desk.snapshot('Service-Desk').tree.get(casePath).sha;
+    const reads = () => L.calls.filter((c) => (c.body.blobs || []).includes(sha)).length;
+    assert.equal(reads(), 1);
+    await L.clock.runUntil(L.clock.now() + 11 * 60_000);
+    assert.equal(reads(), 1);
+    // on main and not read: no "not recorded" of it
     const w = L.world();
     w.pages[REPO].files = {};
-    w.pages[REPO].held[own] = null;
+    w.pages[REPO].held[casePath] = null;
     const t = textOf(L.sheet('gate', 'P-005-dor-3', REPO, w));
     assert.ok(t.includes(SHEET_WORDS.gateNotRead) && !t.includes(NR), t);
   } finally { L.desk.stop(); }
+  // the gate answered: its case is read no more
+  const done = liveDesk({ now: base.now, files: Object.fromEntries(Object.entries(files).filter(([p]) => p !== 'queue/P-005-dor-3.md')) });
+  await done.begin();
+  try {
+    const sha = done.desk.snapshot('Service-Desk').tree.get(casePath).sha;
+    assert.equal(done.calls.filter((c) => (c.body.blobs || []).includes(sha)).length, 0);
+  } finally { done.desk.stop(); }
 });
 
 test('AC57, PlainTitle: a question that opens with a plain heading is titled by it; its choice is a short heading, then each part once, "(Recommended)" said by the tag alone (MADE UP question in the form filed today)', async () => {

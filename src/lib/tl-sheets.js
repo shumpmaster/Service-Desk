@@ -32,7 +32,10 @@ import { v25Ruling } from './sheets.js';
 import { answerButtons, answerText } from './board.js';
 import { boxPlan, GATE_STANDARD_WORDS } from './sandbox.js';
 import { projectConfigOf } from './tl-waiting.js';
+import { gateCaseOf } from './j11.js';
 import config from './config.js';
+
+export { gateCaseOf };
 
 export const NR = 'not recorded';
 const n = (tag, attrs, ...children) => ({ tag, attrs: attrs || {}, children: children.flat(Infinity).filter((c) => c != null && c !== false && c !== '') });
@@ -89,7 +92,7 @@ export const SHEET_WORDS = {
   checks: 'Automatic checks',
   checksNotRead: 'Its checks are not read yet.',
   stepNotRead: 'The desk has not read this step’s record yet, so its choices are not shown here. Open on GitHub shows them.',
-  gateNotRead: 'The desk has not read this gate’s whole record, so what it says is not shown here. Open on GitHub shows it.',
+  gateNotRead: 'The desk has not read this gate’s whole record yet, so what it says is not shown here. Open on GitHub shows it.',
   askInRecord: ['This question lists no lettered choices. What it asks is ', 'in its record', ', one tap away.'],
   notRead: 'The desk has not read this file, so it is not shown here. It is one tap away on GitHub.',
   noOpening: 'This record opens with no plain paragraph, so its summary is shown first.',
@@ -592,12 +595,6 @@ function handoverReaderParts(path, text, s, item) {
 }
 
 // ---------- a waiting step's card (DecodedCard; AC57) ----------
-/** The gate case a gate's card names ("the case: `docs/gates/<item>/<phase>-gate-<n>-case.md`"), or null. */
-export function gateCaseOf(text) {
-  const m = /the case:\s*`(docs\/gates\/[^`]+-case\.md)`/.exec(String(text || ''));
-  return m ? m[1] : null;
-}
-
 /**
  * The record a J4 entry waits on (its card file, question, status file, or for a handover its session's lines), or null.
  * `files` (the record files read) finds a handover's session lines wherever its role keeps them.

@@ -22,6 +22,7 @@ import { askedInSession, questionHold } from './asking.js';
 import { recordedAnswers } from './prfiles.js';
 import { versionKind, parseVersionRecord, MODEL_VERSION_PATH, AGENTS_PATH, ROOT_VERSION_PATH } from './versions.js';
 import { phaseOf } from './tl-home.js';
+import { gateCaseOf } from './j11.js';
 
 export const NOT_RECORDED = 'not recorded';
 export const CI_CANT_READ = "can't read CI (the read token needs Actions: read)";
@@ -402,6 +403,9 @@ export function neededReads(project, tree, records, now, ctx = {}) {
       for (const card of openCards(tree)) {
         const phase = GATE_PHASE[card.gate];
         if (phase) opt(`docs/gates/${card.item}/${phase}-gate-${card.n}-case.md`);
+        // S-020 AC55, AC57: the case the card itself names, whose number is often not the card's; once its card is read
+        const named = phase ? gateCaseOf((records.get(card.path) || {}).text) : null;
+        if (named) opt(named);
       }
       for (const path of tree.keys()) if (/^decisions\/questions\/P-[0-9]+-(groundwork|discovery)\.md$/.test(path)) opt(path);
       // From 2026-10-16: AC60's review marks and AC72's check (every verdict file under reviews/<n>/,

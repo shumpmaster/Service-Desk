@@ -54,7 +54,7 @@ test('AC4: a plain state joins the small line; one that needs a look is a tag be
   assert.ok(!has(failed, 'num')[0].includes('Failed'), 'said once');
   const order = all(failed, (x) => /^(num|st|t|oc)$/.test(cls(x)[0])).map((x) => cls(x)[0]);
   assert.deepEqual(order, ['num', 'st', 't', 'oc']);
-  assert.ok(has(rowOf(ruled()), 'num')[0].includes('Answered'), 'a decision that is done is answered (v44)');
+  assert.ok(has(rowOf(ruled()), 'num')[0].includes('Done'), 'a decision keeps its event\'s own word (J3)');
 });
 
 test('AC3: a ruling reads "Your decision"; the Chief of Staff is only its writer', () => {

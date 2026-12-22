@@ -123,8 +123,6 @@ export const recordedBy = (e) => n('p', { class: 'by who', 'data-k': 'tl-recorde
 // the kinds a decision record draws (a gate's ruling, a decision card's or stop card's answer, a question's answer)
 const DECISIONS = new Set(['decision', 'gate', 'stop']);
 const isDecision = (e) => DECISIONS.has(e.kind);
-/** A state's word as drawn: a decision or a stop that is done reads "Answered" (EventWeight v44); else its own. */
-export const stateWordOf = (e) => (e.state_word === 'Done' && (e.kind === 'decision' || e.kind === 'stop') ? 'Answered' : e.state_word || NR);
 // YoursMark's words ("The owner's marks", specs/S-020.md, Words used throughout) and v56's lead to the quoted words (:8730, :8804)
 export const OWNER_WORDS = { yours: 'Your decision', proxy: 'Decided for you', waits: 'Waiting for your decision', rule: 'Your decision to make',
   none: `Who decided: ${NR}`, said: 'You chose:', said_proxy: 'Chosen for you, under your standing instruction:' };
@@ -599,7 +597,7 @@ export function eventSheet(e, ctx) {
     n('p', { class: 'kd' }, kindIcon(e.kind), kindWord(e)),
     kindWhat(e.kind) ? n('p', { class: 'kl' }, kindWhat(e.kind)) : null,
     n('h2', {}, titleOf(e), e.number ? [' ', code(e.number)] : null),
-    n('p', { class: 'by' }, [stateWordOf(e), Number.isFinite(t) ? clockWords(t, ctx.now, tz) : null].filter(Boolean).join(' · '),
+    n('p', { class: 'by' }, [e.state_word || NR, Number.isFinite(t) ? clockWords(t, ctx.now, tz) : null].filter(Boolean).join(' · '),
       // a gate the owner has still to rule on says so in its own words (YoursMark)
       you ? [' ', ownerMarkNode(you, you.waits && e.kind === 'gate' ? OWNER_WORDS.rule : you.words)] : null),
     quote ? ownerWordsNode(quote) : null,

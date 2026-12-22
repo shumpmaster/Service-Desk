@@ -42,7 +42,7 @@ import { bellNode, newCountNode, newDotNode, isNew, holdsNew } from './tl-bell.j
 import { textOf } from './tl-shell.js';
 import { summaryNode, summaryLine, aboutSheet, aheadNode, milestoneSheet, planOf, purposeOf, cantSinceOf, noListName } from './tl-ahead.js';
 import { eventSheet, handoverCard, waitSheet, readerNode, keyNode, sessionPlaces, sessionNameOf, sessionTagOf, itTookOf, kindWord, refOf, NR as SNR,
-  sheetFrame, recordRows, recordsOf, recordPathOf, readerAddress, kindIcon, kindWhat, writerWords, ownerMark, ownerMarkNode, ownerWordsOf, ownerWordsNode, recordedBy, stateWordOf, STATE_CLASS, fileWords, SHEET_WORDS } from './tl-sheets.js';
+  sheetFrame, recordRows, recordsOf, recordPathOf, readerAddress, kindIcon, kindWhat, writerWords, ownerMark, ownerMarkNode, ownerWordsOf, ownerWordsNode, recordedBy, STATE_CLASS, fileWords, SHEET_WORDS } from './tl-sheets.js';
 export { writerWords };
 import { GATE_NAMES, GATE_KINDS } from './tl-waiting.js';
 import { stateWord } from './states.js';
@@ -634,7 +634,7 @@ export function drawnRows(m) {
   if (m.window.hidden.length || m.more) row({ item: 'earlier', title: earlierWords(m) });
   walkDrawn(m, (r) => row({ item: r.item, number: r.number, title: r.title, code: r.code || null, marks: r.item !== 'phase' && dotOf(r, m) ? ['new'] : [] }), (r) => {
     const e = r.event;
-    row({ item: r.item, event: e.id, number: e.number ?? null, title: titleOf(e), kind: e.kind, state_word: stateWordOf(asListed(e, m)), writer: e.writer,
+    row({ item: r.item, event: e.id, number: e.number ?? null, title: titleOf(e), kind: e.kind, state_word: asListed(e, m).state_word, writer: e.writer,
       time: r.time == null ? NR : clockWords(r.time, m.now, m.tz), marks: isNew(m.bell, m.project, e.id) ? [...marksOf(e), 'new'] : marksOf(e),
       rolled_up: r.rolled.map((y) => y.id) });
   });
@@ -1057,8 +1057,8 @@ function eventNode(r, m) {
   // writer, never as if it had decided (AC3)
   const loud = tone === 'bad' || tone === 'wait' || st === 'stalled';
   const wrote = you ? (e.writer && e.writer !== NR ? `written by ${writerWords(e.writer)}` : `writer ${NR}`) : writerWords(e.writer);
-  const small = [kindWords(e), loud ? null : stateWordOf(e), time, wrote].filter(Boolean).join(' · ');
-  const tags = [loud && !(you && you.waits) ? n('span', { class: `tl-state ${tone}` }, stateWordOf(e)) : null, you ? ownerMarkNode(you) : null, marks].flat().filter(Boolean);
+  const small = [kindWords(e), loud ? null : e.state_word || NR, time, wrote].filter(Boolean).join(' · ');
+  const tags = [loud && !(you && you.waits) ? n('span', { class: `tl-state ${tone}` }, e.state_word || NR) : null, you ? ownerMarkNode(you) : null, marks].flat().filter(Boolean);
   const plain = r.item === 'event';
   const centre = m.target === e.id || r.rolled.some((y) => y.id === m.target);
   return n('div', { class: `tl-ev${plain ? weightOf(e) : ' session'}${centre ? ' is-centre' : ''}`, 'data-row': e.number || e.id, 'data-event': e.id, 'data-k': `tl-ev ${e.id}` },

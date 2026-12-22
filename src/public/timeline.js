@@ -33,7 +33,8 @@ const SVG = 'http://www.w3.org/2000/svg';
  * A project's runs at work for home's calm line (AC54), by their workflows' names, from what the desk has read already:
  * J15's list where the desk's newest poll brought it, else the runs on main's head that every poll reads (J1). A list
  * from an earlier poll is left out: its runs may have ended. A run held for approval (`waiting`) is left out too: it is
- * at a stop, not at work, and one whose commit main has moved past waits on no one (AC49's row still shows it).
+ * at a stop, not at work. Where main has moved past its commit, its approval still waits on the owner, and the desk does
+ * not list it yet (M8); AC49's row still shows the run.
  */
 const AT_WORK = new Set(['queued', 'in_progress']);
 export function runsAtWork(snap, pr) {

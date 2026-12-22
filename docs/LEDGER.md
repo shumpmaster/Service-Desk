@@ -1841,3 +1841,18 @@ options_considered: direct reading alone, newest first (about 5 seconds to first
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-22: "I approve your recs. And the ready made file")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0134 — S-027 approved for the freeze: a new phone's timeline in seconds and jumps that land where they say, with yes to its four choices
+date: 2026-12-22
+type: ruling
+supersedes: []
+spec: S-027
+scope: P-005
+expires: never
+asked: S-027 draft 5 (14d0ec7e) passed its plan review at round 4 after failing three (reviews/S-027/plan.md). Approve it with yes to all four choices, lock it and start the build? The choices: (1) a job in each project that writes its ready-made list; (2) asks-merge starts that job, a change to the operating model; (3) a project's page opens at Now; (4) the desk's code joined into one file at deploy. The owner was told that some times are not proven, that the slow read stays as a last resort, and that a wrong date or author in the file could show for up to a week.
+decision: Approved, yes to all four. S-027 is frozen at draft 5 with no criterion changed, and with it the changes to frozen criteria and to one locked test that its section "What this changes" lists. Three things still come to the owner as changes of their own before they take effect: the job in each project, the operating model's change, and the change to S-001 and the deploy workflow for the single code file.
+licenses_next: the Check author's locked tests; the Builder's first step, then the build; the three changes above prepared for the owner
+options_considered: a yes to fewer of the four; without the single code file the weak-signal targets are 10 and 7.5 seconds, not 8 and 5.5
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-22: "Yes proceed")
+proposed_by: chief-of-staff
+reversibility: reversible

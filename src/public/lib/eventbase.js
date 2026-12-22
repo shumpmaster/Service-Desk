@@ -163,8 +163,8 @@ export function writtenBy(c) {
 /**
  * A commit's files as the record readers take them: J1's `files` (what GitHub's commit read lists), and the record files
  * the page's reads found it adds (S-025 AC1: `adds`, each path's adding commit by its history on main) or changes
- * (`changes`: a spec's whole history on main, read with its adding commit, for "A spec is frozen", :120). `adds` and
- * `changes` date and attribute records only; AC51's placing of sessions reads `files` alone (S-025 AC8).
+ * (`changes`: a spec's whole history on main, read with its adding commit, for "A spec is frozen", :120). AC51 places a
+ * session that has ended by either; one still open by `files` alone (S-025 AC8; sessionevents.js).
  */
 export function filesOf(c) {
   const own = list(c && c.files);

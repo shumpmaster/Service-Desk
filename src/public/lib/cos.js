@@ -30,6 +30,10 @@ const KEYS = {
   helper: ['event', 'session', 'role', 'started', 'ended', 'reported'],
   end: ['event', 'session', 'time', 'usage'],
 };
+// The later lines and keys the model's own check takes (model S-040 AC3, S-043 AC1; v3_checks.py SESSION_KEYS and
+// SESSION_OPTIONAL): J13's screens read none of them, and the timeline reads them as written (S-020 J16, J17)
+const LATER_KEYS = { start: ['project', 'name', 'from_handover'], helper: ['project'], end: ['project', 'context_used', 'handover_required', 'handover', 'handed_on', 'snapshot'] };
+const LATER_LINES = { checkin: ['event', 'session', 'time', 'context_used'], correction: ['event', 'session', 'time', 'line', 'ended', 'why', 'by'] };
 export const REPORTED_KEYS = ['tokens', 'tool_uses', 'duration_ms'];
 const UTC_RE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,9}))?(?:Z|\+00:00)$/;
 
@@ -104,6 +108,14 @@ export function lineProblem(sid, obj) {
   return null;
 }
 
+/** Whether a line J13 skips is in form once the keys and events the model added later are allowed (LATER_KEYS, LATER_LINES). */
+function laterForm(sid, obj) {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj) || typeof obj.event !== 'string') return false;
+  if (own(LATER_LINES, obj.event)) return obj.session === sid && LATER_LINES[obj.event].every((k) => own(obj, k));
+  if (!own(LATER_KEYS, obj.event)) return false;
+  return lineProblem(sid, Object.fromEntries(Object.entries(obj).filter(([k]) => !LATER_KEYS[obj.event].includes(k)))) === null;
+}
+
 /**
  * An end line's `usage`, by J10's one rule (J13): each figure its value, or "not recorded" for
  * `null` (AC23's exception for session lines: a figure no record holds), for a key missing, and for
@@ -150,7 +162,8 @@ export function readUsage(u, where) {
  * One session file, as the page caches it by blob sha (J13): { session, lines: [{ n, event, at,
  * … }], notes }. Lines split on LF, a final empty one dropped (the model's `_session_lines`); each
  * line read with JSON.parse; one the page mirrors a finding for is named in `notes` (file, line,
- * reason) and skipped.
+ * reason) and skipped. `written` holds the lines the timeline's J16 reads, each as written: those, and the ones J13 skips
+ * only for a key or an event the model added later (its values judged by J16's reader).
  */
 export function parseSessionFile(text, path) {
   const sid = sessionIdOf(path);
@@ -158,6 +171,7 @@ export function parseSessionFile(text, path) {
   if (parts.length && parts[parts.length - 1] === '') parts.pop();
   const lines = [];
   const notes = [];
+  const written = [];
   parts.forEach((raw, i) => {
     const n = i + 1;
     const where = `${path} line ${n}`;
@@ -168,6 +182,7 @@ export function parseSessionFile(text, path) {
       obj = undefined;
     }
     const why = obj === undefined ? 'not one JSON object' : lineProblem(sid, obj);
+    if (!why || laterForm(sid, obj)) written.push(raw);
     if (why) {
       notes.push(`${where}: ${why}; skipped`);
       return;
@@ -183,7 +198,7 @@ export function parseSessionFile(text, path) {
       lines.push({ n, event: 'end', at: utcTime(obj.time), time: obj.time, usage: u.usage, raw });
     }
   });
-  return { session: sid, lines, notes };
+  return { session: sid, lines, notes, written };
 }
 
 /**

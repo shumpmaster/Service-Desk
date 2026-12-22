@@ -46,9 +46,9 @@ test('the phase pill says "Checking" once: its menu says in its own words that t
   assert.ok(!/Checking\s*Checking/.test(textOf(reading)), 'nowhere on the page');
 });
 
-test('with no plan, the pill says "No phases yet" and its menu takes About\'s words; with a plan and no work in a phase, it names the plan\'s first phase', () => {
+test('with no plan, the pill says "No phases yet" and its menu v56\'s line; with a plan and no work in a phase, it names the plan\'s first phase', () => {
   const none = textOf(pageNode(pageModel(base([ev(1)], {}))));
-  assert.ok(none.includes('No phases yet') && none.includes('When a plan is on record, its phases and gates show here.'), none);
+  assert.ok(none.includes('No phases yet') && none.includes('None on record yet. When the AI team files a plan for this project, its phases and gates show here.'), none);
   assert.ok(!none.includes('None is on record'), 'the old words are gone');
   const plan = textOf(pageNode(pageModel(base([], PLAN))));
   assert.ok(plan.includes('the plan begins with Build'), plan);

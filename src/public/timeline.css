@@ -130,11 +130,10 @@ html.tl-page .tl a.tl-textbtn { display: inline-flex; align-items: center; min-h
   width: var(--size-round); height: var(--size-round); border-radius: var(--radius-full); display: grid; place-items: center; color: var(--text-1);
   background: var(--surface-floating); box-shadow: var(--shadow-float); -webkit-backdrop-filter: blur(30px) saturate(2.4); backdrop-filter: blur(30px) saturate(2.4); }
 .tl-round .i { width: 26px; height: 26px; }
-.tl-round:disabled { opacity: .35; cursor: default; }
 
 /* presses: controls dip to .96 (duration-press, ease); with reduced motion, none */
 @media (prefers-reduced-motion: no-preference) {
-  .tl-tab:active, .tl-round:not(:disabled):active, .tl-circ:active { transform: scale(.96); transition: transform 100ms cubic-bezier(.2,.8,.2,1); }
+  .tl-tab:active, .tl-round:active, .tl-circ:active { transform: scale(.96); transition: transform 100ms cubic-bezier(.2,.8,.2,1); }
 }
 
 /* glass is solid with reduced transparency or more contrast (token surface-floating's usage) */
@@ -193,7 +192,12 @@ html.tl-page .tl a.tl-textbtn { display: inline-flex; align-items: center; min-h
 .tl-prl-row .ev b { color: var(--text-1); font-weight: 600; }
 .tl-prl-row .code { font: 400 12px/16px var(--font-sans); color: var(--text-2); }
 .tl-prl-row .q { font: 600 16px/21px var(--font-sans); color: var(--text-1); }
-.tl-prl-row .why { font: 400 13px/18px var(--font-sans); color: var(--text-2); }
+/* what it holds up and how long it waited, on one line, or two where they don't fit: the "·" between them sits in the
+   12 before the wait, and the row's first 12 is cut, so a line never begins or ends with it */
+.tl-prl-row .why { display: flex; flex-wrap: wrap; align-items: baseline; margin-left: -12px; clip-path: inset(0 0 0 12px); font: 400 13px/18px var(--font-sans); color: var(--text-2); }
+.tl-prl-row .why > * { padding-left: 12px; }
+.tl-prl-row .why .wt { position: relative; }
+.tl-prl-row .why .sep { position: absolute; left: 0; width: 12px; text-align: center; }
 /* the short form's "Your answer brings:" (ShortCard; v56 .dc-yield: 13/18 in the second ink, its label in the first) */
 .tl-prl-row .yield { font: 400 13px/18px var(--font-sans); color: var(--text-1-soft); }
 .tl-prl-row .yield b { font-weight: 600; color: var(--text-1); }

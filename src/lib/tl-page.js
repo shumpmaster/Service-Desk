@@ -38,9 +38,9 @@ import { addressOf, place, repoName } from './tl-address.js';
 import { clockWords, agoWords, holdsUpWords, readStateOf, waitRowNode, TZ, HOME_WORDS } from './tl-home.js';
 import { STANDARD_MILESTONES } from './timeline.js';
 import { planMilestones } from './eventnumbers.js';
-import { bellNode, newCountNode, newDotNode, isNew, holdsNew, noListWords } from './tl-bell.js';
+import { bellNode, newCountNode, newDotNode, isNew, holdsNew } from './tl-bell.js';
 import { textOf } from './tl-shell.js';
-import { summaryNode, summaryLine, aboutSheet, aheadNode, milestoneSheet, planOf, purposeOf, cantSinceOf } from './tl-ahead.js';
+import { summaryNode, summaryLine, aboutSheet, aheadNode, milestoneSheet, planOf, purposeOf, cantSinceOf, noListName } from './tl-ahead.js';
 import { eventSheet, handoverCard, waitSheet, readerNode, sessionPlaces, sessionNameOf, sessionTagOf, itTookOf, kindWord, refOf, NR as SNR,
   sheetFrame, recordRows, recordsOf, recordPathOf, readerAddress, kindIcon, kindWhat, fileWords, SHEET_WORDS } from './tl-sheets.js';
 import { GATE_NAMES, GATE_KINDS } from './tl-waiting.js';
@@ -73,7 +73,7 @@ export const PAGE_WORDS = {
   checking: 'Checking',
   menuReading: 'Its phases show here once they are read.',
   menuMore: 'Any other phase shows here once the rest is read.',
-  menuNone: 'When a plan is on record, its phases and gates show here.',
+  menuNone: 'None on record yet. When the AI team files a plan for this project, its phases and gates show here.', // v56's own line
   sessionsHead: 'At work now · all sessions',
   waits: 'Waits on you here',
   changed: 'What it changed:',
@@ -514,7 +514,7 @@ export function pagePlaces(m) {
   // PhaseSeries (home's); the project's plain name is its pill's (T12: the repository's name until its record exists)
   const ah = aheadNode(m);
   const ph = m.parts.events && m.phase && PHASES.includes(m.phase.current) ? m.phase.current : null;
-  Object.assign(out, { 'phase pill': ph || (m.noList ? PAGE_WORDS.noPhasesShort : m.parts.events ? PAGE_WORDS.noPhases : PAGE_WORDS.checking),
+  Object.assign(out, { 'phase pill': ph || (m.parts.events ? PAGE_WORDS.noPhases : PAGE_WORDS.checking),
     'project summary': summaryShown(m) ? summaryLine(m).long : null, 'project name': m.name, 'phase series': null, 'action plan': null,
     'outlook mark': null }, ah.places, { ahead: textOf(ah.node) });
   // AC55: what each thing is and what each row changed, for the rows drawn
@@ -684,13 +684,15 @@ function trailerSessions(m) {
   return v;
 }
 
+/** A page that keeps no list reads no runs and no session lines: At work now and its sheet say so, never "no AI session here" (J15). */
+const noRunsWords = (m) => `The desk reads no runs or session lines for ${noListName(m)}`;
+
 /** The At-work-now row's words (AC49, J15). */
 function atWorkWords(m) {
   const w = m.atWork;
   const checking = `Checking ${m.name}…`;
   if (w.pipeline === 'unknown') return { title: PAGE_WORDS.atWork, sub: `The pipeline: unknown while the desk can’t read ${m.name}`, idle: false };
-  // a page that keeps no list reads no runs and no session lines: it says so, never "no AI session here" (J15)
-  if (m.noList) return { title: PAGE_WORDS.atWork, sub: `The desk reads no runs or session lines for ${m.name === 'portfolio' ? 'the portfolio' : m.name}`, idle: true };
+  if (m.noList) return { title: PAGE_WORDS.atWork, sub: noRunsWords(m), idle: true };
   // S-025 AC6: while the page's line says "Checking <project>…", At work now draws its unread parts as its being-read
   // row: "At work now", the pulsing grey dot, no words of its own
   const unreadHere = !m.parts.main || !m.parts.runs || !m.parts.sessions;
@@ -747,12 +749,11 @@ function pillsNode(m) {
   const phaseRows = m.tree.filter((r) => r.item === 'phase');
   // S-025 AC6: "Checking <project>…" is said once on the page (its read state above the list); the pill says "Checking",
   // and its menu says what is being read in its own words, never the pill's word again (piece 10, N5: "Checking Checking")
-  const menu = m.noList ? n('p', { class: 'tl-menu-none' }, `${noListWords([{ name: m.name }])}.`)
-    : !m.parts.main || !m.parts.plan ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.menuReading)
+  const menu = !m.parts.main || !m.parts.plan ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.menuReading)
     : phaseRows.length ? [...phaseRows.map((r) => n('button', { type: 'button', class: 'tl-menu-row', role: 'menuitem', 'data-goto': `row-${r.number}` },
       n('span', { class: 'code' }, r.number), n('span', {}, r.title))), reading ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.menuMore) : null]
       : reading ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.menuReading)
-        // the pill already says "No phases yet": the menu says the rest of About's words for it (piece 14)
+        // the pill says "No phases yet", the menu why (v56), whether or not the desk keeps a list of the project's events
         : n('p', { class: 'tl-menu-none' }, ph ? `No work is on record in a phase yet; the plan begins with ${ph}.` : PAGE_WORDS.menuNone);
   const others = m.projects.filter((p) => p.project !== m.project);
   return n('div', { class: 'tl-pills', 'data-k': 'tl-pills' },
@@ -763,11 +764,9 @@ function pillsNode(m) {
         n('span', {}, p.name), p.count ? n('span', { class: 'tl-badge' }, String(p.count)) : null)) : n('p', { class: 'tl-menu-none' }, 'No other project is connected.'))),
     // below 370 points wide the phase pill shows its ring and number alone (v45), or "No phases", never cut
     n('details', { class: `tl-pill phase${ph ? '' : reading ? ' none reading' : ' none'}` },
-      n('summary', { 'aria-label': ph ? `Phase ${phNum}, ${ph}: go to a phase` : reading ? `Checking ${m.name}: the phases`
-        : m.noList ? `${PAGE_WORDS.noPhasesShort}: ${noListWords([{ name: m.name }])}` : `${PAGE_WORDS.noPhases}: the phases` },
+      n('summary', { 'aria-label': ph ? `Phase ${phNum}, ${ph}: go to a phase` : reading ? `Checking ${m.name}: the phases` : `${PAGE_WORDS.noPhases}: the phases` },
         n('i', { class: `ring${ph ? '' : ' hollow'}`, 'aria-hidden': 'true' }, ph ? n('span', { class: 'pn' }, phNum) : null),
         ph ? n('span', { class: 'nm' }, ph) : reading ? n('span', { class: 'nm' }, PAGE_WORDS.checking)
-          : m.noList ? n('span', { class: 'nm' }, PAGE_WORDS.noPhasesShort)
           : n('span', { class: 'nm' }, PAGE_WORDS.noPhasesShort, n('span', { class: 'yet' }, PAGE_WORDS.noPhases.slice(PAGE_WORDS.noPhasesShort.length))),
         icon('down', 'cv')),
       n('div', { class: 'tl-menu', role: 'menu' }, menu)),
@@ -968,8 +967,8 @@ function waitingNode(m) {
 /** The page's read state above the list (ProjectStates): being read, or can't read with what that means. */
 function stateNode(m) {
   if (m.state === 'checking' && m.line) return n('p', { class: 'tl-checking', 'data-k': 'tl-page-checking' }, n('i', { class: 'd', 'aria-hidden': 'true' }), `Checking ${m.name}…`);
-  // ProjectStates' line, for a page that keeps no list: the bell's own words (L-0094), said once, with no being-read dot
-  if (m.noList && m.state !== 'cant' && m.state !== 'error') return n('p', { class: 'tl-pstate', 'data-k': 'tl-page-nolist' }, `${noListWords([{ name: m.name }])}.`);
+  // ProjectStates' line, for a page that keeps no list: said once, with no being-read dot
+  if (m.noList && m.state !== 'cant' && m.state !== 'error') return n('p', { class: 'tl-pstate', 'data-k': 'tl-page-nolist' }, `The desk keeps no list of ${noListName(m)}’s events.`);
   if (m.state !== 'cant' && m.state !== 'error') return null;
   const shown = m.state === 'error';
   const since = cantSinceOf(m);
@@ -1020,6 +1019,11 @@ function sessionsNone(m) {
 
 /** SessionList: the project's sessions, newest first, the pipeline's state and last step, and Handover needed (AC49, AC51). */
 export function sessionsNode(m, on = null) {
+  const top = [n('a', { class: 'tl-sheet-close', href: pageHref(m.project), 'aria-label': 'Close' }, icon('close')),
+    n('p', { class: 'kd' }, PAGE_WORDS.sessionsHead),
+    n('h2', {}, `${m.name}’s AI sessions`)];
+  const sheet = (...body) => n('section', { class: 'tl-sheet', role: 'dialog', 'aria-label': PAGE_WORDS.sessionsHead, 'data-k': 'tl-sessions' }, top, body);
+  if (m.noList) return sheet(n('p', { class: 'by' }, `${noRunsWords(m)}.`));
   const k = m.openSessions.length;
   const checking = `Checking ${m.name}…`;
   const rows = m.sessions.map((s) => {
@@ -1041,10 +1045,7 @@ export function sessionsNode(m, on = null) {
   const hand = !m.parts.sessions ? checking : ended.length ? `${plural(ended.length, 'session here has', 'sessions here have')} ended with work open: starting the next one waits on you.`
     : 'No session here has ended with work open on record.';
   const asOf = m.read && m.read.ok ? clockWords(m.read.ok, m.now, m.tz) : null;
-  return n('section', { class: 'tl-sheet', role: 'dialog', 'aria-label': PAGE_WORDS.sessionsHead, 'data-k': 'tl-sessions' },
-    n('a', { class: 'tl-sheet-close', href: pageHref(m.project), 'aria-label': 'Close' }, icon('close')),
-    n('p', { class: 'kd' }, PAGE_WORDS.sessionsHead),
-    n('h2', {}, `${m.name}’s AI sessions`),
+  return sheet(
     n('p', { class: 'by' }, !m.parts.sessions ? checking : `${k ? `${k} at work now` : 'None at work here now'} · newest first${asOf ? ` · as of ${asOf}` : ''}. Each is a Claude conversation.`),
     // the sessions unread: said once, in the line above (Reviewer 11), not again for the list or the handovers
     rows.length ? n('ol', { class: 'tl-ses-list' }, rows) : m.parts.sessions ? n('p', { class: 'by' }, sessionsNone(m)) : null,

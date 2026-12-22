@@ -90,7 +90,7 @@ test('checklist 16: long words carry a button that opens them, in a row and in a
   const draw = (open) => pageNode(model(events, { view: { long: new Set(open) } }));
   const row = (node, k) => all(node, (x) => x.attrs['data-event'] === events[k].id)[0];
   const [shut, open] = [draw([]), draw([`row ${events[0].id}`])];
-  const parts = (r) => [all(r, (x) => x.attrs['data-long'])[0], all(r, (x) => x.attrs['data-more'])[0]];
+  const parts = (r) => [all(r, (x) => x.attrs['data-long'])[0], all(r, (x) => x.attrs['data-whole'])[0]];
   const [words, more] = parts(row(shut, 0));
   assert.equal(textOf(words), long, 'the whole of it is on the page');
   assert.deepEqual([words.attrs.class, more.tag, more.attrs['aria-expanded'], more.attrs.hidden], ['oc tl-long', 'button', 'false', true]);

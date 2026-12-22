@@ -823,13 +823,13 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         // AC11: the row that loads the page of earlier events before the ones shown
         if (e.target && e.target.closest && e.target.closest('[data-earlier]')) loadEarlier(true);
         if (e.target && e.target.closest && e.target.closest('[data-later]')) loadLater(true);
-        const more = e.target && e.target.closest ? e.target.closest('[data-more]') : null;
+        const more = e.target && e.target.closest ? e.target.closest('[data-whole]') : null;
         if (more) {
-          const key = more.getAttribute('data-more');
+          const key = more.getAttribute('data-whole');
           const { long } = pageView(shownPlace && shownPlace.place.project);
           if (!long.delete(key)) long.add(key);
           const row = more.closest('[data-row]');
-          redrawHere(row ? row.getAttribute('data-row') : null, `[data-more="${CSS.escape(key)}"]`);
+          redrawHere(row ? row.getAttribute('data-row') : null, `[data-whole="${CSS.escape(key)}"]`);
         }
         // RoundButton: Now brings the list's Now line (or the line it ends with while it is read) to the centre (FixedCentre)
         if (e.target && e.target.closest && e.target.closest('[data-tonow]')) {

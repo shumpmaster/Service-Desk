@@ -992,7 +992,7 @@ function longWords(words, key, open) {
   if (s.length <= SHORT_WORDS) return { attrs: {}, words: s, more: null };
   const on = open instanceof Set && open.has(key);
   return { attrs: { class: `tl-long${on ? ' on' : ''}`, 'data-long': key }, words: s,
-    more: n('button', { type: 'button', class: 'tl-more', 'data-more': key, 'aria-expanded': on ? 'true' : 'false', hidden: !on }, on ? PAGE_WORDS.less : PAGE_WORDS.whole) };
+    more: n('button', { type: 'button', class: 'tl-more', 'data-whole': key, 'aria-expanded': on ? 'true' : 'false', hidden: !on }, on ? PAGE_WORDS.less : PAGE_WORDS.whole) };
 }
 
 /** An event's row (J3): its number on its small line; kind, time and writer; the title; what it changed; the state word; marks; the rolled-up line. */

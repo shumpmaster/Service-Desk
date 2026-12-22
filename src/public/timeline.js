@@ -470,7 +470,7 @@ export function deskWorld(built, desk, nowMs) {
  * A project's page model (tl-page.js) from what the desk knows: the page's reads (`world.pages`), home's read state and
  * J4's rows for the project, and the owner's folds and pages in this opening.
  */
-export function pageOf(pl, world, home, view, opener = null, closeTo = null) {
+export function pageOf(pl, world, home, view, opener = null) {
   const hp = home.projects.find((p) => p.project === pl.project) || {};
   const pg = (world && world.pages && world.pages[pl.project]) || { events: null, runsActive: null };
   return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, levels: pg.levels, files: pg.files, paths: pg.paths, listHeld: pg.listHeld, sessions: pg.sessions,
@@ -482,7 +482,6 @@ export function pageOf(pl, world, home, view, opener = null, closeTo = null) {
     // a page that keeps no list (the portfolio): what home's read holds of it, its last move (M7 audit B2)
     lists: pg.lists !== false, lastMoved: pg.lists === false && hp.newest != null ? hp.newest : null,
     reader: pl.reader, runName: pg.runName, pullHead: pg.pullHead, pullChecks: pg.pullChecks, version: pg.version,
-    closeTo,
     opener: opener && opener.from ? { href: opener.from, label: opener.label } : null,
     unfinished: hp.state === 'checking', cantShow: hp.state === 'error', keptAt: hp.keptAt || (pg.failing ? pg.listAt : undefined),
     waiting: home.rows.filter((e) => e.project === pl.project), status: home.status,
@@ -1029,13 +1028,15 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       // AC48: a sheet opened over an event's own page closes back to it
       if (r.place.screen !== 'project' || !(r.place.sheet || r.place.reader)) under = null;
       else if (shownPlace && shownPlace.place.event && shownPlace.place.project === r.place.project && shownPlace.address !== r.address) under = { repo: r.place.project, address: shownPlace.address };
-      const closeTo = under && under.repo === r.place.project ? under.address : null;
       if (r.place.event && shownPlace && shownPlace.address !== r.address) pageView(r.place.project).shut.clear(); // opened afresh: its folds are open
-      const page = r.place.screen === 'project' ? pageOf(r.place, world, home, pageView(r.place.project), opened, closeTo) : null;
-      if (page) saveView();
+      const page = r.place.screen === 'project' ? pageOf(r.place, world, home, pageView(r.place.project), opened) : null;
       if (page) page.bell = bell;
       shownPlace = { address: r.address, place: r.place, page };
       drawnAround = page ? page.around : null;
+      if (page) {
+        page.closeTo = under && under.repo === r.place.project ? under.address : null;
+        saveView();
+      }
       if (tapped && tapped.address !== r.address) tapped = null;
       if (landing && landing.address !== r.address) landing = null;
       if (page && page.noList) desk.noList = true;

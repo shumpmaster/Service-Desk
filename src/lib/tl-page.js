@@ -429,7 +429,7 @@ export function pageModel(input) {
   }
   // AC11 ("opening a fold … loads earlier events in pages, … never all at once"): a fold the owner opened shows its own
   // newest page, and `view.foldPages` pages of it as they ask for more, wherever the window is; the list between is not
-  // drawn for it. `foldHidden` is each such fold's own rows not drawn yet.
+  // drawn for it. `window.foldHidden` is each such fold's own rows not drawn yet.
   const kept = new Set();
   const foldHidden = new Map();
   if (view.open instanceof Set && view.open.size) {
@@ -447,7 +447,7 @@ export function pageModel(input) {
       const rest = xs.slice(k).filter((x) => x.row.time < win.from || x.row.time > win.to);
       if (rest.length) foldHidden.set(h, rest);
     }
-    win = { ...win, hidden: win.hidden.filter((x) => !kept.has(x.row)), later: win.later.filter((x) => !kept.has(x.row)) };
+    win = { ...win, foldHidden, hidden: win.hidden.filter((x) => !kept.has(x.row)), later: win.later.filter((x) => !kept.has(x.row)) };
   }
   if (target && open !== 'all') for (const h of target.holders) if (shut.has(h)) open.delete(h);
   const visible = rows.filter((x) => x.holders.every(isOpen));
@@ -469,15 +469,13 @@ export function pageModel(input) {
   const mm = noList ? null : mapModel(mapBaseV, mapState(view), { auto, waiting });
   return { now, tz, project, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line, mm, lpRows: rows, noList,
     lastMoved: noList && Number.isFinite(ms(input.lastMoved)) ? ms(input.lastMoved) : null,
-    read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, tree, window: win, foldHidden, isOpen, auto, inWindow, target: target ? target.row.event.id : null,
+    read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, tree, window: win, isOpen, auto, inWindow, target: target ? target.row.event.id : null,
     waiting, quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
     projects: list(input.projects), phase, sheet: input.sheet || null, reader: typeof input.reader === 'string' ? input.reader : null,
     more: input.more === true && parts.main, events, allSessions: list(input.sessions), files: input.files && typeof input.files === 'object' ? input.files : {},
     runName: typeof input.runName === 'function' ? input.runName : null, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null,
     version: typeof input.version === 'string' ? input.version : null, pointer: typeof input.event === 'string' ? input.event : null,
     pullChecks: typeof input.pullChecks === 'function' ? input.pullChecks : null,
-    // where a sheet opened over an event's own page closes to (AC48): that event, else the project's page
-    closeTo: typeof input.closeTo === 'string' ? input.closeTo : null,
     opener: input.opener && typeof input.opener === 'object' ? input.opener : null,
     // J14: the bell and what is new here since the last look (tl-bell.js bellModel), null where none is handed in
     bell: input.bell && typeof input.bell === 'object' ? input.bell : null,
@@ -501,7 +499,7 @@ export function pageModel(input) {
  * sheet (AC57; J4's entry by its id), the project's sessions (SessionList, AC49, AC51) and the reader.
  */
 export function overlayOf(m) {
-  const closeHref = m.closeTo || pageHref(m.project);
+  const closeHref = m.closeTo || pageHref(m.project); // AC48: over an event's own page, back to it (timeline.js)
   const ctx = { now: m.now, tz: m.tz, closeHref, sessions: m.allSessions, files: m.files, url: m.url,
     runName: m.runName, pullHead: m.pullHead, pullChecks: m.pullChecks };
   if (m.reader) {
@@ -971,7 +969,7 @@ function levelNode(r, m) {
   const evs = countEvents(r);
   const open = m.isOpen(r.number);
   // a folded row holds nothing until it is opened: opening it draws its newest page, and a row above them the page before
-  const more = open && m.foldHidden ? m.foldHidden.get(r.number) : null;
+  const more = open && m.window.foldHidden ? m.window.foldHidden.get(r.number) : null;
   const moreW = more ? foldMoreWords(more, m) : null;
   // a fold the page opens itself (the newest event's, an address's event's) says so (`data-auto`), and every fold says how
   // the page drew it (`data-drawn`): the browser's own word that a fold opened as it was drawn is not the owner's tap

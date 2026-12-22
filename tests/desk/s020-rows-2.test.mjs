@@ -12,7 +12,7 @@ import { pageModel, pageNode, pagePlaces, drawnRows, overlayOf, questionPut, DON
 import { homeModel } from '../../src/lib/tl-home.js';
 import { textOf } from '../../src/lib/tl-shell.js';
 import { resolvePlace, addressOf, place } from '../../src/lib/tl-address.js';
-import { centreY } from '../../src/lib/tl-map.js';
+import { centreY, toPointer } from '../../src/lib/tl-map.js';
 import { numberEvents } from '../../src/lib/eventnumbers.js';
 import { readTimeline } from '../../src/lib/eventreader.js';
 import { deskWorld, pageOf } from '../../src/public/timeline.js';
@@ -386,6 +386,22 @@ test('AC10, AC48: a kept row the newest page no longer draws has the list drawn 
     open(PAGE, worldOf([...MANY.filter((e) => e !== at && e !== MANY[287]), ...newer]));
     assert.ok(off(`.tl-list [data-event="${MANY[289].id}"]`) <= 1, 'its nearest in time, at the pointer');
   }, { fresh: false });
+});
+
+test('FixedCentre, AC48: a row taller than the list\'s window lands with its top just under the map card, the pointer inside it; any other at the pointer', () => {
+  const land = (height, y) => {
+    const win = { innerHeight: 896, scrollY: 0, scrollBy(_, by) { this.scrollY += by; } };
+    const box = (top, h) => ({ getBoundingClientRect: () => ({ top, bottom: top + h, height: h }) });
+    const doc = { querySelector: (q) => (q === '.tl-band' ? box(0, 240) : q === '.tl-tabbar' ? box(822, 74) : null) };
+    const el = { children: [], getBoundingClientRect: () => ({ top: y - win.scrollY, bottom: y - win.scrollY + height, height }) };
+    toPointer(el, win, doc);
+    const r = el.getBoundingClientRect();
+    return { top: r.top, middle: r.top + height / 2, holds: r.top <= centreY(win, doc) && r.bottom >= centreY(win, doc) };
+  };
+  assert.deepEqual(land(700, 5000), { top: 256, middle: 606, holds: true });
+  assert.deepEqual(land(700, 100), { top: 256, middle: 606, holds: true }, 'from above too');
+  assert.equal(land(560, 5000).top, 256, 'nor is its top left in the card\'s fade');
+  assert.deepEqual(land(200, 5000), { top: 431, middle: 531, holds: true });
 });
 
 test('AC19, AC48: a reload, and the browser\'s Back from another site, is no fresh opening of the desk', async () => {

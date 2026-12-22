@@ -15,7 +15,7 @@ import { keepAt, keptAt, readKept, rowKeptAt } from './lib/tl-place.js';
 import { homeModel, homeNode, needsNode, bannerNodes, badgeOf, phaseOf, stripEvents } from './lib/tl-home.js';
 import { GATE_CASE_RE } from './lib/j11.js';
 import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting, addedFileOf, reachedMainOf } from './lib/tl-waiting.js';
-import { pageModel, pageNode, mapCardNode, pageLabelPhase, hasStep, PAGE_SIZE } from './lib/tl-page.js';
+import { pageModel, pageNode, mapCardNode, pageLabelPhase, hasStep, PAGE_SIZE, drawnRows, heldRow, timeOf } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
 import { bodyOfWords, openList, PULLS_MAX } from './lib/pulls.js';
@@ -103,11 +103,11 @@ export function saidLine(v) {
   return { words: v.words, code: typeof v.code === 'string' ? v.code : null };
 }
 
-/** Whether this opening of the page is a fresh open, not a reload (the browser's navigation entry; unknown counts as fresh). */
+/** Whether this opening of the page is a fresh open, not a reload or the browser's Back from another site (its navigation entry; unknown counts as fresh). */
 export function freshOpen() {
   try {
     const nav = typeof performance !== 'undefined' && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
-    return !(nav && nav.type === 'reload');
+    return !(nav && (nav.type === 'reload' || nav.type === 'back_forward'));
   } catch {
     return true;
   }
@@ -913,8 +913,16 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       const r = el.getBoundingClientRect();
       if (r.top <= y && r.bottom >= y && r.height && (!best || r.height < best.height)) best = { row: keyOf(el), off: r.top - y, height: r.height };
     }
-    return best ? { row: best.row, off: best.off } : {};
+    if (!best) return {};
+    // its time finds its nearest neighbour once the list no longer holds it; a heading's is the first event's under it
+    const evs = [...document.querySelectorAll('.tl-list [data-row]')];
+    const at = evs.findIndex((x) => keyOf(x) === best.row);
+    const near = evs.slice(Math.max(0, at)).find((x) => x.getAttribute('data-event')) || evs.slice(0, Math.max(0, at)).reverse().find((x) => x.getAttribute('data-event'));
+    const e = near && shownPlace.page.events.find((x) => x.id === near.getAttribute('data-event'));
+    const t = e ? timeOf(e) : null;
+    return { row: best.row, off: best.off, ...(t == null ? {} : { t }) };
   };
+  const heldOf = (page, kept) => heldRow(page, { id: kept.row.startsWith('event ') ? kept.row.slice(6) : null, t: kept.t });
   /** Puts a kept row back where it stood; false where the list does not draw it. A row now shorter than that keeps to the pointer. */
   const putBack = ({ row, off }) => {
     const el = [...document.querySelectorAll('.tl-list [data-row]')].find((x) => keyOf(x) === row);
@@ -941,6 +949,22 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     if (rows.length) return rows.find((x) => x.getAttribute('data-wait') === at.wait) || rows[0];
     return page.hasPlan || at.round ? nowLine() : null;
   };
+  /** How a project's page now opened lands: afresh, or { kept }, the row it was left at; null where only a scroll, or nothing, says. */
+  const landingFor = (address, pl) => {
+    // with a line of what can't be found over it, the page lands at the top, not here
+    if (pl.sheet || pl.reader || placeKey(address) !== address) return null;
+    const kept = readKept(store);
+    // a fresh opening of the desk opens each project's page afresh too (AC19): only Back, a tab or a reload puts it back
+    if ((tapped && tapped.address === address) || !kept.at[address] || (fresh && !drawnHere.has(address))) return { address, wait: tapped && tapped.address === address ? tapped.wait : null };
+    const row = rowKeptAt(kept, address);
+    return row ? { address, kept: { ...row, y: keptAt(kept, address).y } } : null;
+  };
+  /** Whether the page draws the kept row itself: an event's own row, a heading by its number, or one of the lines it always has. */
+  const drawsKept = (page, { row }) => {
+    if (row.startsWith('event ')) { const to = heldOf(page, { row }); return Boolean(to && to.drawn); }
+    const num = row.slice(4);
+    return !/^\d/.test(num) || drawnRows(page).some((x) => x.number === num);
+  };
   /** Lands the place shown, again at each drawing until its rows are all in; then the place is the owner's. */
   const land = () => {
     const at = landing;
@@ -948,8 +972,15 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     const { place, page } = shownPlace;
     const settled = page.parts.events && page.state !== 'checking';
     if (at.kept) {
-      // a place kept: its row, held where it stood until the read is all in; its scroll where the row is not drawn
-      if (!putBack(at.kept) && !short(at.address)) { window.scrollTo(0, at.kept.y); landedY = window.scrollY; }
+      // a place kept: its row, held where it stood until the read is all in; else the row that holds it now, or its nearest
+      // in time (heldRow); its scroll only where no row is known (kept by an earlier desk, or a list with no row)
+      if (!putBack(at.kept)) {
+        const to = heldOf(page, at.kept);
+        const el = to ? document.querySelector(`.tl-list [data-event="${CSS.escape(to.id)}"]`) : /^row (now|checking)$/.test(at.kept.row) ? nowLine() : null;
+        if (el) toPointer(el, window, document);
+        else if (!short(at.address)) window.scrollTo(0, at.kept.y);
+        landedY = window.scrollY;
+      }
     } else if (landOn(at)) bring(() => landOn(at), () => shownPlace.address === at.address && (landing === at || (landing === null && at.settled && !at.over)));
     else if (!place.event) { window.scrollTo(0, 0); landedY = window.scrollY; }
     if (settled) { at.settled = true; landing = null; restored.set(at.address, true); }
@@ -1201,6 +1232,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         // ends with while it is read)
         if (e.target && e.target.closest && e.target.closest('[data-tonow]')) {
           landing = shownPlace && shownPlace.page ? { address: shownPlace.address, round: true } : null;
+          if (landing && pageView(projectShown()).near) redrawHere(null, '[data-tonow]'); // the newest page again
           land();
         }
         // TopPills: the phase pill's menu goes to a phase's row, at the centre (FixedCentre)
@@ -1413,7 +1445,21 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       else if (shownPlace && shownPlace.place.event && shownPlace.place.project === r.place.project && shownPlace.address !== r.address) under = { repo: r.place.project, address: shownPlace.address };
       if (r.place.event && shownPlace && shownPlace.address !== r.address) pageView(r.place.project).shut.clear(); // opened afresh: its folds are open
       if (r.place.screen === 'project' && world && typeof world.opened === 'function') world.opened(r.place.project, r.place.reader || null);
-      const page = r.place.screen === 'project' ? pageOf(r.place, world, home, pageView(r.place.project), opened) : null;
+      let page = r.place.screen === 'project' ? pageOf(r.place, world, home, pageView(r.place.project), opened) : null;
+      const next = !page ? null : landing && landing.address === r.address ? landing : restored.get(r.address) === true ? null : landingFor(r.address, r.place);
+      if (next && !next.kept) {
+        if (pageView(r.place.project).near) { pageView(r.place.project).near = null; page = pageOf(r.place, world, home, pageView(r.place.project), opened); }
+      } else if (next && !r.place.event && page.parts.main && !drawsKept(page, next.kept)) {
+        // the row the owner was left at is older than the newest page: the list is drawn around it, as around an event an
+        // address names (J13, AC11), until they ask for Now or open the page afresh
+        const to = heldOf(page, next.kept);
+        if (to && !to.drawn) {
+          const v = pageView(r.place.project);
+          v.near = to.id;
+          for (const h of to.holders) v.closed.delete(h);
+          page = pageOf(r.place, world, home, v, opened);
+        }
+      }
       if (page) page.bell = bell;
       shownPlace = { address: r.address, place: r.place, page };
       drawnAround = page ? page.around : null;
@@ -1479,13 +1525,9 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         // a project's page, or an event on it, with no sheet over it: opened afresh, or by an address this device keeps no
         // place for, it lands; Back, the tabs and a reload bring back the place kept
         const on = shownPlace && shownPlace.address === address && shownPlace.page && !shownPlace.place.sheet && !shownPlace.place.reader;
-        const key = placeKey(address); // with a line of what can't be found over it, the page lands at the top, not here
+        const key = placeKey(address);
         if (on && key === address && typeof window !== 'undefined' && typeof window.scrollBy === 'function') {
-          // a fresh opening of the desk opens each project's page afresh too (AC19): only Back, a tab or a reload puts it back
-          const kept = readKept(store);
-          const row = rowKeptAt(kept, address);
-          if (!landing && ((tapped && tapped.address === address) || !kept.at[address] || (fresh && !drawnHere.has(address)))) landing = { address, wait: tapped ? tapped.wait : null };
-          else if (!landing && row) landing = { address, kept: { ...row, y: keptAt(kept, address).y } };
+          if (!landing) landing = landingFor(address, shownPlace.place);
           tapped = null;
           drawnHere.add(address);
           if (landing) { land(); return; }

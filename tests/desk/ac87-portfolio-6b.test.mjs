@@ -436,7 +436,7 @@ test('AC87 (review round 1, B1): a first read still filling in its blobs (more t
     assert.doesNotMatch(block(app).textContent, /Can't read/);
     assert.equal(bt1(app), '30 need you', 'every card waits, read or not');
     await app.go('#/waiting');
-    assert.equal(findKeyed(app, 'ql:cant:portfolio'), null);
+    assert.ok(findKeyed(app, 'ql:cant:portfolio') === null, 'drawn, and it should not be: findKeyed(app, \'ql:cant:portfolio\')');
     await app.advance(5 * 60_000);
     assert.equal(app.desk.portfolio().checking, false);
     assert.ok(app.desk.portfolio().lastSuccessAt != null);

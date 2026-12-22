@@ -337,7 +337,7 @@ test('J6 (S-033): the key is not desk-blobs-v5, which is among the old keys; a p
   // specs/S-001.md:7008; the cache key names the parse's shape, src/lib/scheduler.js:22-28); v5
   // stays among the old keys, as this case checks. Rewritten in VT1 of M3B (forced: the key moved to v8, docs/PROJECT.md's
   // parse gaining section 6's quoted miss and stop rule, AC97); the case's own check is unchanged.
-  assert.equal(BLOB_CACHE_KEY, 'desk-blobs-v9');
+  assert.equal(BLOB_CACHE_KEY, 'desk-blobs-v10');
   assert.notEqual(BLOB_CACHE_KEY, 'desk-blobs-v5');
   assert.ok(OLD_BLOB_CACHE_KEYS.includes('desk-blobs-v5'));
   const doc = readFileSync(join(FIX, 'j11-reached', 'docs', 'PROJECT.md'), 'utf8');

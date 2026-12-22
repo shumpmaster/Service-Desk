@@ -57,7 +57,7 @@ test('AC25 + AC82 (changed): Home\'s line between the portfolio\'s block and "Mo
   const plainApp = await vt3Open(st);
   let without;
   try {
-    assert.equal(weeklyLine(plainApp), null, 'no notes: no line');
+    assert.ok(weeklyLine(plainApp) === null, 'no notes: no line');
     without = { keys: homeKeys(plainApp), brief: byClass(plainApp.view, 'v2-brief')[0].textContent, title: document.title, calls: plainApp.server.calls.length };
     await plainApp.go('#/waiting');
     without.badge = (byClass(plainApp.view, 'v2-badge')[0] || { textContent: '' }).textContent;
@@ -101,9 +101,9 @@ test('AC25: Home\'s line only from Monday 00:00 in Chicago (ownerTimeZone): at S
   const sunday = MONDAY('2026-11-16') - 2 * MIN; // Sun 15 Nov, 23:58 in Chicago
   const app = await vt3Open(vt3State(), { store: j5Store(), now: sunday - 62_000 });
   try {
-    assert.equal(weeklyLine(app), null, 'Sunday 23:58: the week of 9 Nov still running');
+    assert.ok(weeklyLine(app) === null, 'Sunday 23:58: the week of 9 Nov still running');
     await app.advance(61_000);
-    assert.equal(weeklyLine(app), null, 'Sunday 23:59');
+    assert.ok(weeklyLine(app) === null, 'Sunday 23:59');
     await app.advance(2 * 61_000);
     assert.ok(app.now >= MONDAY('2026-11-16'));
     assert.equal(weeklyLine(app).textContent, "Last week's desk figures are ready to save", 'Monday 00:00: offered');
@@ -132,7 +132,7 @@ test('AC25: a tap on Home\'s line opens Service-Desk\'s page with the targets\' 
     assert.ok(sh, 'the targets\' sheet over it');
     const parts = sh.children.filter((c) => !/\bv2-grab\b/.test(c.className || ''));
     const blk = weeklyBlock(app);
-    assert.equal(parts.at(-1), blk, 'the sheet\'s last block');
+    assert.ok(parts.at(-1) === blk, 'the sheet\'s last block');
     assert.match(parts.at(-2).className, /\bv2-vstop\b/, 'after the stop rule');
     assert.equal(blk.children[0].textContent, 'Your weekly figures');
     assert.equal(blk.children.at(-1).textContent, 'Notes are kept on this device for 8 weeks, then dropped.');
@@ -141,7 +141,7 @@ test('AC25: a tap on Home\'s line opens Service-Desk\'s page with the targets\' 
     // Closed: Service-Desk's page.
     await app.key('Escape');
     assert.equal(app.loc.hash, '#/p/Service-Desk');
-    assert.equal(sheetOf(app), null);
+    assert.ok(sheetOf(app) === null, 'drawn, and it should not be: sheetOf(app)');
     // Its sheet opened from the page's own row shows the block too, unscrolled.
     await app.go('#/p/Service-Desk/values');
     assert.ok(weeklyBlock(app));
@@ -203,9 +203,9 @@ test('AC25: the offer by its one condition on the page — gone once the portfol
     assert.equal(weeklyLine(app).textContent, '2 weeks of desk figures are ready to save', 'another device\'s files end nothing here');
     st.pf.commit(files);
     await app.advance(PF_POLL + 61_000);
-    assert.equal(weeklyLine(app), null, 'gone once the tree holds both');
+    assert.ok(weeklyLine(app) === null, 'gone once the tree holds both');
     await app.go('#/p/Service-Desk/values');
-    assert.equal(weeklyBlock(app), null, 'and the block');
+    assert.ok(weeklyBlock(app) === null, 'and the block');
     await app.go('#/');
     st.pf.commit({ 'metrics/service-desk/2026-W45-d3fa2.md': null });
     await app.advance(PF_POLL + 61_000);
@@ -222,7 +222,7 @@ test('AC25: the offer by its one condition on the page — gone once the portfol
   // Past the notes' 8 weeks a deleted file is not offered again: the week's notes are gone (made up: 8 Jan 2027).
   const late = await vt3Open(vt3State(), { store: storeWith(notesOf({ from: '2026-11-01', windows: weeksOfWindows(mondays) })), now: chi('2027-01-11', '10:00') });
   try {
-    assert.equal(weeklyLine(late), null, 'the weeks of 2 and 9 Nov dropped from the device after 8 weeks from their end');
+    assert.ok(weeklyLine(late) === null, 'the weeks of 2 and 9 Nov dropped from the device after 8 weeks from their end');
   } finally {
     late.restore();
   }
@@ -233,11 +233,11 @@ test('AC25 + J5: storage throwing — neither Home\'s line nor the sheet\'s bloc
   store.throws = true;
   const app = await vt3Open(vt3State(), { store });
   try {
-    assert.equal(weeklyLine(app), null);
+    assert.ok(weeklyLine(app) === null, 'drawn, and it should not be: weeklyLine(app)');
     assert.deepEqual(homeKeys(app).slice(-3), ['hgroups', 'portfolio', 'home-more-detail'], 'Home as before');
     await app.go('#/p/Service-Desk/values/weekly');
     assert.ok(sheetOf(app), 'the targets\' sheet');
-    assert.equal(weeklyBlock(app), null, 'no block');
+    assert.ok(weeklyBlock(app) === null, 'no block');
     assert.ok(sheetOf(app).textContent.includes('Not noted on this device'));
     assert.ok(byClass(sheetOf(app), 'v2-vstop')[0], 'the sheet as before, its stop rule last');
   } finally {
@@ -245,7 +245,7 @@ test('AC25 + J5: storage throwing — neither Home\'s line nor the sheet\'s bloc
   }
   const none = await vt3Open(vt3State({ portfolio: false }), { store: j5Store() });
   try {
-    assert.equal(weeklyLine(none), null, 'no portfolio repository: nowhere to save');
+    assert.ok(weeklyLine(none) === null, 'no portfolio repository: nowhere to save');
   } finally {
     none.restore();
   }
@@ -384,10 +384,10 @@ test('AC25 (VT3\'s review, N2): nothing offered — neither Home\'s line nor the
   st.repos.Alpha.fail = { kind: 'network' };
   const app = await vt3Open(st, { store: j5Store() });
   try {
-    assert.equal(weeklyLine(app), null, 'Alpha not read: no line');
+    assert.ok(weeklyLine(app) === null, 'Alpha not read: no line');
     await app.go('#/p/Service-Desk/values/weekly');
     assert.ok(sheetOf(app));
-    assert.equal(weeklyBlock(app), null, 'and no block');
+    assert.ok(weeklyBlock(app) === null, 'and no block');
     await app.go('#/');
     st.repos.Alpha.fail = null;
     await app.advance(3 * 61_000);
@@ -405,9 +405,9 @@ test('AC25 (VT3\'s review, N2): nothing offered — neither Home\'s line nor the
     const real = b.desk.model;
     b.desk.model = (name) => (name === 'Service-Desk' ? { ...real(name), logLoaded: false } : real(name));
     await b.visibility('visible'); // a drawing
-    assert.equal(weeklyLine(b), null, 'the dispatch log not loaded: no line');
+    assert.ok(weeklyLine(b) === null, 'the dispatch log not loaded: no line');
     await b.go('#/p/Service-Desk/values/weekly');
-    assert.equal(weeklyBlock(b), null, 'and no block');
+    assert.ok(weeklyBlock(b) === null, 'and no block');
     b.desk.model = real;
     await b.go('#/');
     assert.equal(weeklyLine(b).textContent, "Last week's desk figures are ready to save", 'the log loaded: offered');
@@ -421,9 +421,9 @@ test('AC25 (VT3\'s review, N3): a truncated portfolio tree is unread, as the por
   st.pf.truncated = true;
   const app = await vt3Open(st, { store: j5Store() });
   try {
-    assert.equal(weeklyLine(app), null, 'a truncated tree: no line');
+    assert.ok(weeklyLine(app) === null, 'a truncated tree: no line');
     await app.go('#/p/Service-Desk/values/weekly');
-    assert.equal(weeklyBlock(app), null, 'and no block');
+    assert.ok(weeklyBlock(app) === null, 'and no block');
     await app.go('#/');
     st.pf.truncated = false;
     st.pf.commit({ 'README.md': 'A made-up change (NOT real).\n' });
@@ -499,7 +499,7 @@ test('AC25 (VT3\'s review, B27): "Your weekly figures" on the planning project\'
     await app.go('#/p/Alpha/values');
     assert.ok(sheetOf(app), 'Alpha\'s targets\' sheet');
     assert.ok(byClass(sheetOf(app), 'v2-tgt').length >= 1);
-    assert.equal(weeklyBlock(app), null, 'no block on Alpha\'s');
+    assert.ok(weeklyBlock(app) === null, 'no block on Alpha\'s');
     await app.go('#/p/Service-Desk/values');
     assert.ok(weeklyBlock(app), 'Service-Desk\'s (the planning project\'s) has it');
   } finally {

@@ -125,7 +125,7 @@ test('AC91 (c), G7b: one project that can\'t be read since a time, the list hold
   const s = unreadState();
   const app = await open(s, { looked: Date.parse('2026-10-18T00:00:00Z') });
   try {
-    assert.equal(box(app), null, 'every project read: no line');
+    assert.ok(box(app) === null, 'every project read: no line');
     const before = byClass(keyed(app, 'since'), 'v2-ev').length;
     assert.equal(before, 2);
     s.fail();
@@ -135,7 +135,7 @@ test('AC91 (c), G7b: one project that can\'t be read since a time, the list hold
     assert.deepEqual(words(app), [MISS(SD.name, `since ${at}`)]);
     assert.deepEqual(sinceKeys(app), ['since-h', 'since', 'since-miss'], 'under the list\'s last line');
     assert.equal(byClass(keyed(app, 'since'), 'v2-ev').length, before, 'the list\'s lines as they were');
-    assert.equal(keyed(app, 'since-none'), null);
+    assert.ok(keyed(app, 'since-none') === null, 'drawn, and it should not be: keyed(app, \'since-none\')');
     assertGrey(app, 'one since a time');
   } finally {
     app.restore();
@@ -253,7 +253,7 @@ test('AC91 (c), G7b: a project still "Checking…" (its first read pending, none
   s.fail();
   const app = await loadSandbox({ ...s, hash: '#/', now: NOW, store: lookedAt(SINCE_LATE) });
   try {
-    assert.equal(box(app), null, 'first paint: every project checking, no line');
+    assert.ok(box(app) === null, 'first paint: every project checking, no line');
     await app.advance(1000);
     await app.advance(POLL_MS);
     const corner = byClass(keyed(app, `card:${SD.name}`), 'v2-wt')[0];
@@ -287,7 +287,7 @@ test('AC91 (c), G7b: a read that then succeeds — its line goes on the first dr
       await app.advance(1000);
       assert.ok(++steps < 6 * POLL_MS / 1000, 'Service-Desk read again');
     }
-    assert.equal(box(app), null, 'every project read: no line and no box');
+    assert.ok(box(app) === null, 'every project read: no line and no box');
     assert.match(keyed(app, 'since-none').textContent, /^Nothing new since /, 'the list as built');
   } finally {
     app.restore();
@@ -342,7 +342,7 @@ test('AC91 (c), G7b: `ext`, two made-up projects that can\'t be read, the long n
     s.repos.Beta.fail = { kind: 'network' };
     await off.advance(3 * POLL_MS);
     assert.ok(keyed(off, 'since-off'), 'markers off');
-    assert.equal(box(off), null);
+    assert.ok(box(off) === null, 'drawn, and it should not be: box(off)');
   } finally {
     off.restore();
   }

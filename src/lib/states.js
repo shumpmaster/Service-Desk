@@ -46,7 +46,7 @@ export function stateToken(state) {
 const WORDS = {
   queued: 'Queued',
   running: 'Running',
-  'waiting on you': 'Yours · waiting',
+  'waiting on you': 'Waiting on you',
   passed: 'Passed',
   failed: 'Failed',
   stalled: 'Stalled',

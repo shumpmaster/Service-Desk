@@ -347,7 +347,7 @@ test('Page N5 (AC16, AC56; the desk from stage 8): while the note is being typed
     await app.flush();
     assert.equal(answerLinksIn(sheetOf(app)).length, 5);
     await app.advance(60_000);
-    assert.equal(sbFindAll(sheetOf(app), (e) => e.tag === 'textarea')[0], note, 'the same note box, text and caret untouched');
+    assert.ok(sbFindAll(sheetOf(app), (e) => e.tag === 'textarea')[0] === note, 'the same note box, text and caret untouched');
     assert.equal(note.value, 'half-typed');
     assert.ok(answerLinksIn(sheetOf(app)).every((a) => a.attrs.href.includes('half-typed')), 'the note is in every answer');
     // The answer lands on main while the owner is still typing: the sheet follows the records.

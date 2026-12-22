@@ -133,7 +133,7 @@ test('AC24: the oracle — `v3_checks.py trace` at 77bfeae puts each project mil
 test('AC24 (from stage 2, AC82; from stage 5, AC86): Home has no "Work ahead" control; the bar\'s Plan tab opens the screen: "Plan" and its line, "Service-Desk · milestones ahead" with its 6, "Reached · 3", the bar\'s Home', async () => {
   const app = await open({ hash: '#/' });
   try {
-    assert.equal(findKeyed(app, 'work-ahead'), null, 'no control on Home');
+    assert.ok(findKeyed(app, 'work-ahead') === null, 'no control on Home');
     assert.doesNotMatch(byClass(app.view, 'v2-home')[0].textContent, /Work ahead/, 'nor its words');
     const tab = findKeyed(app, 'tab:plan');
     assert.ok(tab, 'the bar\'s Plan tab');
@@ -479,7 +479,7 @@ test('AC24: moving rows by tap, Enter and Space — the ends disabled, focus kep
     assert.equal(shownWord(rowOf(app, 'M3A'))[0].attrs['aria-hidden'], 'true', 'said once: the place\'s words say it');
     const col = byClass(rowOf(app, 'M3A'), 'v2-plm')[0].parent;
     const inCol = col.children.filter((c) => c.tag);
-    assert.equal(inCol[inCol.indexOf(byClass(rowOf(app, 'M3A'), 'v2-plm')[0]) + 1], shownWord(rowOf(app, 'M3A'))[0], 'directly under the code line');
+    assert.ok(inCol[inCol.indexOf(byClass(rowOf(app, 'M3A'), 'v2-plm')[0]) + 1] === shownWord(rowOf(app, 'M3A'))[0], 'directly under the code line');
     assert.equal(byClass(app.view, 'v2-plmoved').length, 1, 'on no other row');
     // Rewritten in G7 of "After the glance audit" (AC24's note; P-001-glance-plan-gold.md, A: "Plan's "moved" edge becomes the
     // light line grey, with its word "moved" kept"): the edge is drawn in --line2 and never --gold, so gold means only "next
@@ -923,8 +923,8 @@ test('AC24 (build review round 1, E and F): J15\'s ask and "Record plan" show AC
   const plain = await open({ extra: { 'intake/later-work.md': LATER } });
   try {
     await ordering(plain);
-    assert.equal(fallback(plain, 'wa-ask:W1'), null);
-    assert.equal(fallback(plain, 'wa-record'), null);
+    assert.ok(fallback(plain, 'wa-ask:W1') === null, 'drawn, and it should not be: fallback(plain, \'wa-ask:W1\')');
+    assert.ok(fallback(plain, 'wa-record') === null, 'drawn, and it should not be: fallback(plain, \'wa-record\')');
   } finally {
     plain.restore();
   }

@@ -1736,3 +1736,48 @@ options_considered: none; the owner ruled the form
 decided_by: chief-of-staff (carrying out L-0121 (1), decided by the owner)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0127 — The device's kept records move to a new key once more, so every ended session shows; and how the second merge's list settles its open points
+date: 2026-12-22
+type: reading
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: L-0125 names the kept records' key as desk-blobs-v9. The second merge reads one more fact from each session file, so a device that already used the first merge would never show 8 of Service-Desk's 63 placed sessions (reviews/P-005/_reviewer-m7-sessions-rollup-round1.md, B5). The builds and reviews also met points where the frozen plan and the library's notes differ.
+decision: The key moves to desk-blobs-v10 and v9 joins the keys removed on load; each device reads its records once more after the second merge's deploy (about 500 record texts, 584 requests in the first 5 minutes, reviews/P-005/_reviewer-m7-sessions-rollup-round2.md, point 1), and L-0125 stands otherwise. The older desk still opens on such a device. Settled from the frozen plan and the owner's own later answers, as built: a finished decision keeps the state's own word "Done" (J3), not the library's "Answered"; the owner's words are quoted only where the record's "The owner's words, verbatim" section is one whole quotation, never from its second line; the branch map follows the phase in view, as the phase pill does (AC9; TopPills, answers 20 to 23); a merge into a branch other than main takes the middle weight (EventWeight); "What it changed: not recorded" stays on a row (AC55); an open session's start stays out of the list and the bell (S-025 AC8), while its handover, a finished record, stands in both; a rolled commit is counted where its merge is (J3), so one whose merge names no milestone leaves its milestone. Left for after M7: one role named both "the Critic" and "the reviewer" on spec reviews.
+licenses_next: the second merge of item/P-005, whose card names this entry
+options_considered: keeping the key, so that sessions fill in only as their files change; the library's notes over the frozen plan
+decided_by: chief-of-staff (build choices under L-0070, reported to the owner on the merge card)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0128 — AC47's locked order check is corrected: a merge may be numbered after the commits folded into it
+date: 2026-12-22
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: tests/acceptance/S-018/d2-ac47-numbers.test.mjs reads a merge's number, then those of the commits folded into it, and wants them to rise in that order. A merge comes after its commits, and the plan numbers an event "by its time" (specs/S-020.md, AC47; specs/S-022.md, AC3), so with folding the check could never pass (questions/P-005-merge-numbers.md, #606).
+decision: The test is corrected in that one file (commit 82aefd6e, by the Check author). It no longer asks a folded commit's number to be higher than its merge's; the list's own rows still rise, the lines folded into one row rise among themselves, and, newly, no event is numbered before an earlier one.
+licenses_next: the join of 82aefd6e, unchanged, into the second merge of M7
+options_considered: keeping the test and showing the commits as separate rows (a list nearly twice as long, and M7 without the folding the plan asks for)
+decided_by: owner (decisions/questions/P-005-merge-numbers.md, 2026-12-22, "Correct the test (Recommended)")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0129 — Home's calm line without the sessions at work or the count of quiet projects is a recorded gap in M7
+date: 2026-12-22
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: AC54 has home say, when nothing waits on the owner, what the AI team is at work on and how many projects are quiet. An AI session that ended without saying so looks the same as one still running, so the desk names only the automatic work it sees running on GitHub and calls no project quiet (questions/P-005-calm-line.md, #606).
+decision: M7 may be accepted without the sessions at work and the count of quiet projects. The gap joins the next item after M7, beside L-0121, L-0122 and L-0123, with a rule for when an open session counts as ended.
+licenses_next: the second merge of M7, whose card names this gap
+options_considered: before M7 (a plan revision and its review, new locked tests, a builder round, two reviews and another full test run)
+decided_by: owner (decisions/questions/P-005-calm-line.md, 2026-12-22, "Next item after M7 (Recommended)")
+proposed_by: chief-of-staff
+reversibility: reversible

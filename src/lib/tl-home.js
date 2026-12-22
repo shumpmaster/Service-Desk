@@ -258,7 +258,7 @@ export function homeModel(input) {
     return { project: p.project, name: repoName(p.project), state, ok: p.read ? p.read.ok : null, failed: p.read ? p.read.failed : null,
       keptAt: typeof p.keptAt === 'string' ? p.keptAt : null,
       events, strip: p.strip === undefined ? undefined : p.strip && { events: list(p.strip.events), at: ms(p.strip.at) }, newest: newestOf(events) ?? (state !== 'checking' && Number.isFinite(p.newest) ? p.newest : null),
-      phase: p.phase || null, url: p.url || `https://github.com/${p.project}` };
+      runs: list(p.runs), phase: p.phase || null, url: p.url || `https://github.com/${p.project}` };
   });
   const byRepo = new Map(projects.map((p) => [p.project, p]));
   const rows = list(input.waiting).filter((e) => {
@@ -327,7 +327,8 @@ function labelNode(m) {
   const s = m.status;
   const word = s.stopped ? HOME_WORDS.stopped : s.late ? HOME_WORDS.late : HOME_WORDS.live;
   const asOf = s.asOf != null ? clockWords(s.asOf, m.now, m.tz) : null;
-  return n('p', { class: 'lab' }, n('i', { 'aria-hidden': 'true' }), asOf ? `${word} · as of ${asOf}` : `${word} · not read yet`);
+  // green only once a read has worked: before it, nothing is known to be live
+  return n('p', { class: `lab${asOf ? '' : ' unread'}` }, n('i', { 'aria-hidden': 'true' }), asOf ? `${word} · as of ${asOf}` : `${word} · not read yet`);
 }
 
 /** AC15's no-check line, beside the live label. */
@@ -424,7 +425,7 @@ function stripNode(p, m) {
     const t = Number.isFinite(ms(e.occurred_at)) ? ms(e.occurred_at) : ms(e.recorded_at);
     if (!Number.isFinite(t) || t < from || t > nowMs) continue;
     if (e.kind === 'merge') dots.push(n('circle', { class: 'ev merge', cx: x(t).toFixed(1), cy: '14', r: '3' }));
-    else if (e.waits_on_owner) dots.push(n('circle', { class: `ev ${e.kind === 'stop' || e.kind === 'gate' ? 'bad' : 'wait'}`, cx: x(t).toFixed(1), cy: '14', r: '4.5' }));
+    else if (e.waits_on_owner) dots.push(n('circle', { class: 'ev wait', cx: x(t).toFixed(1), cy: '14', r: '4.5' }));
   }
   // a read within the last minutes reaches now; an older one leaves the line short of it
   const end = p.strip && Number.isFinite(p.strip.at) && x(p.strip.at) < W - 8 - 6 ? x(p.strip.at) : W - 8;
@@ -491,13 +492,19 @@ function cantNode(p, m) {
 /** When the desk last read, in the calm line's words, or nothing where no read is held. */
 const readWords = (m) => (m.status.asOf != null ? ` Read ${agoWords(m.status.asOf, m.now)}, as of ${clockWords(m.status.asOf, m.now, m.tz)}.` : '');
 
-/** The calm line (AC54): nothing needs you, how many projects are quiet, when the desk last read. */
+/**
+ * The calm line (AC54): nothing needs you, in how many projects, the runs at work that the desk has read, and
+ * when it last read. Which project an open AI session works on is not on record (S-025 AC8), so none is called quiet,
+ * and no page is said to tell it: a session placed in no project is on no page, and the portfolio's page reads none.
+ */
 function calmNode(m) {
   const k = m.projects.length;
-  const quiet = k === 1 ? 'Your one project is quiet.' : `All ${k} projects are quiet.`;
+  const waits = k === 1 ? 'Nothing waits on you in your one project.' : `Nothing waits on you in any of your ${k} projects.`;
+  const at = m.projects.filter((p) => p.runs.length).map((p) => `in ${p.name}: ${p.runs.length === 1 ? p.runs[0] : `${p.runs.length} runs`}`);
+  const pipe = at.length ? ` The pipeline is at work ${at.join('; ')}.` : '';
   const read = readWords(m);
   return n('div', { class: 'tl-npcalm', role: 'status', 'data-k': 'tl-calm' }, n('i', { class: 'd', 'aria-hidden': 'true' }),
-    n('div', {}, n('p', { class: 'a' }, HOME_WORDS.calm), n('p', { class: 'b' }, `${quiet}${read}`)));
+    n('div', {}, n('p', { class: 'a' }, HOME_WORDS.calm), n('p', { class: 'b' }, `${waits}${pipe}${read}`)));
 }
 
 /** "Nothing waits on you in …", naming the projects read and quiet (AC54). */

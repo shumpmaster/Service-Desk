@@ -58,7 +58,7 @@ test('AC81: the trial view opens on Home; every screen carries the one bar Home 
       assert.equal(byClass(app.view, 'sb-dock').length + byClass(app.view, 'sb-tab').length, 0, `${hash}: no Status · Timeline · Team · Queue bar`);
       assert.equal(byClass(app.view, 'v2-row').length + byClass(app.view, 'v2-rl').length, row ? 1 : 0, `${hash}: ${row ? 'the' : 'no'} top row`);
       assert.doesNotMatch(bar(app)[0].textContent, /Projects|Portfolio/);
-      assert.equal(app.view.children[app.view.children.length - 1], bar(app)[0], `${hash}: the bar last, at the foot`);
+      assert.ok(app.view.children[app.view.children.length - 1] === bar(app)[0], `${hash}: the bar last, at the foot`);
     }
   } finally {
     app.restore();

@@ -111,7 +111,7 @@ test('AC83 (AC92 (e), rewritten in G9): the one sentence (--t-lead), first in th
     await app.go('#/p/Personal-Org-Operating-Model');
     assert.equal(keyed(app, 'sentence').textContent, 'Sprint m1.4 is open. Nothing waits on you.');
     assert.deepEqual(keyed(app, 'anchor').children.map((c) => c.dataset.k), ['sentence'], 'a v2.5 page: the sentence alone in its box, no milestones to tally');
-    assert.equal(keyed(app, 'tally'), null);
+    assert.ok(keyed(app, 'tally') === null, 'drawn, and it should not be: keyed(app, \'tally\')');
   } finally {
     app.restore();
   }
@@ -251,7 +251,7 @@ test('AC83 (AC91 (j), rewritten in G4): the two rows, each a tap — "◆ <n> wa
     assert.match(rule('.v2-prtt.soft, .v2-prow.soft .v2-prtt'), /color: var\(--ink2\); font-weight: 400;/, '400 13 px --ink2');
     assert.equal(iconOf(quiet), 'st-check', 'with a ✓');
     assert.match(byClass(quiet, 'v2-small')[0].textContent, /^checked \d+ s ago$/, 'and "checked <age> ago" (frame 8)');
-    assert.equal(keyed(app, 'page-work'), null, 'no "At work now" for a v2.5 project (frame 8)');
+    assert.ok(keyed(app, 'page-work') === null, 'no "At work now" for a v2.5 project (frame 8)');
   } finally {
     app.restore();
   }
@@ -359,11 +359,11 @@ test('AC83 (frame 6; notes 2, 12, 15, 19; AC92 (d), rewritten in G6; AC92 (b), r
     assert.match(rule('.v2-id'), /font: var\(--t-mono\);/);
     // Folding or opening one line never moves another; a refresh keeps each as left (AC56).
     await app.tap(fold(app, 'Launch'));
-    assert.equal(keyed(app, 'stdl:Design'), open, 'Design stays open, the same element');
+    assert.ok(keyed(app, 'stdl:Design') === open, 'Design stays open, the same element');
     app.module.refresh();
     await app.flush();
     assert.equal(fold(app, 'Launch').attrs['aria-expanded'], 'true');
-    assert.equal(keyed(app, 'stdl:Design'), open);
+    assert.ok(keyed(app, 'stdl:Design') === open, 'not the element expected: keyed(app, \'stdl:Design\') is not open');
   } finally {
     app.restore();
   }
@@ -416,7 +416,7 @@ test('AC83 (P-001-why-line.md, A; AC92 (e), rewritten in G9): the why line once,
       assert.equal(w.length, 1, `${ph}: once`);
       assert.equal(w[0].textContent, "Why each is taken on or skipped: not written yet. Service-Desk's Chief of Staff writes its lines (your ruling, P-001-standard-milestones).");
       assert.match(w[0].className, /\bgap\b/);
-      assert.equal(keyed(app, `stdl:${ph}`).children.at(-1), w[0], 'at the foot of its list');
+      assert.ok(keyed(app, `stdl:${ph}`).children.at(-1) === w[0], 'at the foot of its list');
       // G9: a plain line — a paragraph whose first child is the eye icon and whose words are the agents' gap.
       assert.equal(w[0].tag, 'p', `${ph}: a line`);
       assert.match(w[0].children[0].getAttribute('class'), /\bvi-eye\b/, `${ph}: its eye icon first (AC69)`);
@@ -496,7 +496,7 @@ test('AC83 (frame 5; changed for M3B): the rest — "Value targets V1 to V5", it
   // No section 6 targets (made up): no row.
   const none = await openPage('#/p/Service-Desk', { extra: { 'docs/PROJECT.md': PROJECT_DOC.replace(/^V(\d+):/gm, 'Target $1:') } });
   try {
-    assert.equal(keyed(none, 'rest:values'), null);
+    assert.ok(keyed(none, 'rest:values') === null, 'drawn, and it should not be: keyed(none, \'rest:values\')');
     assert.ok(keyed(none, 'rest:experiments'));
   } finally {
     none.restore();
@@ -511,8 +511,8 @@ test('AC83 (frame 8): a v2.5 project\'s page — the top, the sprint strip, the 
     assert.deepEqual(rows.map((r) => byClass(r, 'v2-prtt')[0].textContent), ['Nothing waiting on you', 'CI on main: none · workflow and date not read', 'Latest in the ledger', 'Records']);
     assert.equal(byClass(rows[2], 'v2-mono')[0].textContent, "L-0124 · 5 Oct · Continue Service-Desk under the full process, with a checkpoint; S-017's supersession covers two more token pins");
     assert.equal(byClass(rows[3], 'v2-mono')[0].textContent, '2 ledger entries · 0 specs', 'the placeholder ledger\'s two entries; no specs/ in its tree');
-    assert.equal(keyed(app, 'page-switch'), null, 'no Overview | Timeline for the older pipeline (frame 8)');
-    assert.equal(keyed(app, 'ms-lines'), null, 'no milestones by phase');
+    assert.ok(keyed(app, 'page-switch') === null, 'no Overview | Timeline for the older pipeline (frame 8)');
+    assert.ok(keyed(app, 'ms-lines') === null, 'no milestones by phase');
     const h = keyed(app, 'notused-h');
     assert.deepEqual([byClass(h, 'v2-shw')[0].textContent, byClass(h, 'v2-mono')[0].textContent], ['Not used by this project', 'older pipeline']);
     assert.deepEqual(findAll(keyed(app, 'notused'), (e) => e.tag === 'li').map((li) => [byClass(li, 'v2-nt')[0].textContent, byClass(li, 'v2-nw')[0].textContent, iconOf(li)]), [

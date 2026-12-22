@@ -67,7 +67,7 @@ test('AC56 back (changed by AC81 and AC84): Home → the page → Waiting (this 
     back().click();
     await app.flush();
     assert.equal(app.loc.hash, '#/waiting/Alpha', 'Back goes one screen back: the sheet was not a screen');
-    assert.equal(sheetEl(app), null, 'and Waiting shows without the sheet');
+    assert.ok(sheetEl(app) === null, 'and Waiting shows without the sheet');
     // Waiting has no project header: the bar's Home and the browser's back serve it; the history goes on.
     await app.go('#/p/Alpha/team');
     byClass(app.view, 'sb-prev')[0].click();
@@ -122,13 +122,13 @@ test('AC56 close (changed by AC80): a Done row\'s sheet has "Close" at its top (
       assert.match(sh.textContent, /P-001-design-lab-open/);
       const close = byClass(byClass(sh, 'v2-shead')[0], 'v2-x44')[0];
       assert.equal(close.attrs['aria-label'], 'Close');
-      assert.equal(document.activeElement, close);
+      assert.ok(document.activeElement === close, 'not the element expected: document.activeElement is not close');
       if (how === 'control') await app.tap(close);
       else if (how === 'outside') await app.tap(byClass(app.view, 'v2-scrim')[0]);
       else await app.key('Escape');
-      assert.equal(sheetEl(app), null, `closed by ${how}`);
+      assert.ok(sheetEl(app) === null, `closed by ${how}`);
       assert.equal(app.loc.hash, '#/waiting/Alpha');
-      assert.equal(document.activeElement, keyed(app, `drowlink:${DONE_ID}`), `focus back on its row (${how})`);
+      assert.ok(document.activeElement === keyed(app, `drowlink:${DONE_ID}`), `focus back on its row (${how})`);
     }
   } finally {
     app.restore();
@@ -166,18 +166,18 @@ test('AC56 close: every sheet has "Close" at its top (44 px), and the control, a
         // The board's sheet (AC85's look): its grab handle, then its head with the 44 px close at its top right.
         const board = / sheet \(/.test(what) || /\(v2\)$/.test(what);
         const top = board ? byClass(sh, 'v2-shead')[0] : byClass(sh, 'sb-sheet-top')[0];
-        assert.equal(sh.children[board ? 1 : 0], top, `${what}: the close control sits at the top`);
+        assert.ok((sh.children[board ? 1 : 0]) === top, `${what}: the close control sits at the top`);
         const close = byClass(top, board ? 'v2-x44' : 'sb-close')[0];
         assert.equal(close.attrs['aria-label'], 'Close');
         if (board) assert.match(readFileSync(`${SRC}/public/sandbox.css`, 'utf8'), /\.v2-x44 \{ width: 44px; height: 44px;/, 'its target is 44 by 44');
-        assert.equal(document.activeElement, close, `${what}: focus moves into the sheet`);
+        assert.ok(document.activeElement === close, `${what}: focus moves into the sheet`);
         if (how === 'control') await app.tap(close);
         else if (how === 'outside') await app.tap(byClass(app.view, board ? 'v2-scrim' : 'sb-scrim')[0]); // a real tap: the press takes focus off the sheet first
         else await app.key('Escape');
         await app.flush();
-        assert.equal(sheetEl(app), null, `${what}: closed by ${how}`);
+        assert.ok(sheetEl(app) === null, `${what}: closed by ${how}`);
         assert.equal(app.loc.hash, screen, `${what}: back on its screen`);
-        assert.equal(document.activeElement, keyed(app, openerKey), `${what}: focus back on its opener (${how})`);
+        assert.ok(document.activeElement === keyed(app, openerKey), `${what}: focus back on its opener (${how})`);
       }
     }
   } finally {
@@ -206,9 +206,9 @@ test('AC56 close (changed by AC82): the "Since you last looked" sheet ("<n> more
       else if (how === 'outside') await app.tap(keyed(app, 'v2-scrim'));
       else await app.key('Escape');
       await app.flush();
-      assert.equal(keyed(app, 'since-sheet'), null, `closed by ${how}`);
+      assert.ok(keyed(app, 'since-sheet') === null, `closed by ${how}`);
       assert.equal(app.loc.hash, '#/', `Home (${how})`);
-      assert.equal(document.activeElement, keyed(app, 'since-more'), `focus back on its opener (${how})`);
+      assert.ok(document.activeElement === keyed(app, 'since-more'), `focus back on its opener (${how})`);
     }
   } finally {
     app.restore();
@@ -237,15 +237,15 @@ test('AC56 close: the whole-summary bubble has "Close" at its top, and the contr
       await app.tap(ctl);
       const bub = keyed(app, 'sumbubble:Alpha');
       assert.ok(bub, `open (${how})`);
-      assert.equal(bub.children[0], byClass(bub, 'sb-bubble-top')[0], 'the close control sits at the top');
+      assert.ok(bub.children[0] === byClass(bub, 'sb-bubble-top')[0], 'the close control sits at the top');
       const close = byClass(bub.children[0], 'sb-close')[0];
       assert.equal(close.attrs['aria-label'], 'Close');
       assert.match(readFileSync(`${SRC}/public/sandbox.css`, 'utf8'), /\.sb-close \{[^}]*min-width: 44px; min-height: 44px;/, 'its target is 44 by 44');
       if (how === 'control') await app.tap(close);
       else if (how === 'outside') await app.tap(app.view);
       else await app.key('Escape');
-      assert.equal(keyed(app, 'sumbubble:Alpha'), null, `closed by ${how}`);
-      assert.equal(document.activeElement, keyed(app, 'sum:Alpha'), `focus back on the summary control (${how})`);
+      assert.ok(keyed(app, 'sumbubble:Alpha') === null, `closed by ${how}`);
+      assert.ok(document.activeElement === keyed(app, 'sum:Alpha'), `focus back on the summary control (${how})`);
     }
   } finally {
     app.restore();
@@ -273,15 +273,15 @@ for (const [where, hash, id] of [['"Your last action"', '#/p/Alpha', 'last']]) {
         const bub = keyed(app, `linebubble:${id}`);
         assert.ok(bub, `open (${how})`);
         assert.equal(bub.attrs.role, 'dialog');
-        assert.equal(bub.children[0], byClass(bub, 'sb-bubble-top')[0], 'the close control sits at the top');
+        assert.ok(bub.children[0] === byClass(bub, 'sb-bubble-top')[0], 'the close control sits at the top');
         const close = byClass(bub.children[0], 'sb-close')[0];
         assert.equal(close.attrs['aria-label'], 'Close');
         assert.match(readFileSync(`${SRC}/public/sandbox.css`, 'utf8'), /\.sb-close \{[^}]*min-width: 44px; min-height: 44px;/, 'its target is 44 by 44');
         if (how === 'control') await app.tap(close);
         else if (how === 'outside') await app.tap(app.view);
         else await app.key('Escape');
-        assert.equal(keyed(app, `linebubble:${id}`), null, `closed by ${how}`);
-        assert.equal(document.activeElement, keyed(app, `line:${id}`), `focus back on its control (${how})`);
+        assert.ok(keyed(app, `linebubble:${id}`) === null, `closed by ${how}`);
+        assert.ok(document.activeElement === keyed(app, `line:${id}`), `focus back on its control (${how})`);
       }
       assert.equal(app.loc.hash, hash, 'a bubble is not a screen: nothing moved');
     } finally {
@@ -301,11 +301,11 @@ test('AC56 refresh, Status (step 2b, 2026-10-16): "Your last action"\'s whole-li
     app.scrolls.length = 0;
     await everyRefresh(app, setup);
     assert.ok(onPage(app), 'the same screen (the page, in the Status screen\'s place from stage 3)');
-    assert.equal(keyed(app, 'linebubble:last'), bub, 'the same bubble, still open');
+    assert.ok(keyed(app, 'linebubble:last') === bub, 'the same bubble, still open');
     assert.equal(bub.scrollTop, 300, 'scrolled where it was');
-    assert.equal(keyed(app, 'line:last'), ctl, 'on the same control');
+    assert.ok(keyed(app, 'line:last') === ctl, 'on the same control');
     assert.equal(ctl.attrs['aria-expanded'], 'true');
-    assert.equal(document.activeElement, ctl, 'which keeps the focus');
+    assert.ok(document.activeElement === ctl, 'which keeps the focus');
     assert.deepEqual(app.scrolls, [], 'no refresh moves the screen\'s scroll');
   } finally {
     app.restore();
@@ -329,17 +329,17 @@ test('AC56 refresh, Status (step 2b, draft 4): with that bubble open and scrolle
     await app.tick(); // the 15-second tick
     app.module.refresh(); // a redraw with nothing new
     await app.flush();
-    assert.equal(keyed(app, 'linebubble:last'), bub, 'the same bubble, still open');
+    assert.ok(keyed(app, 'linebubble:last') === bub, 'the same bubble, still open');
     assert.equal(bub.scrollTop, 300, 'at the same scroll position');
     assert.equal(byClass(bub, 'sb-bubble-t')[0].textContent, words, 'unchanged');
     assert.equal(byClass(bub, 'sb-bubble-note')[0].textContent, 'This has changed since you opened it. Close this to see the latest.');
-    assert.equal(keyed(app, 'line:last'), ctl);
+    assert.ok(keyed(app, 'line:last') === ctl, 'not the element expected: keyed(app, \'line:last\') is not ctl');
     assert.deepEqual(app.scrolls, []);
     await app.key('Escape');
-    assert.equal(keyed(app, 'linebubble:last'), null, 'closed only by the owner');
+    assert.ok(keyed(app, 'linebubble:last') === null, 'closed only by the owner');
     assert.match(byClass(app.view, 'sb-last')[0].textContent, /^Your last action: not available yet/);
-    assert.equal(keyed(app, 'line:last'), null, 'its control gone');
-    assert.equal(document.activeElement, keyed(app, 'last-action'), 'focus on the "Your last action" line (draft 5)');
+    assert.ok(keyed(app, 'line:last') === null, 'its control gone');
+    assert.ok(document.activeElement === keyed(app, 'last-action'), 'focus on the "Your last action" line (draft 5)');
     app.server.call = call;
     await app.advance(POLL_MS); // its history read arrives
     await app.advance(POLL_MS);
@@ -371,7 +371,7 @@ test('AC56 refresh, Waiting (step 3b, changed by AC80): a Done group opened past
     sh.scrollTop = 300;
     app.scrolls.length = 0;
     await everyRefresh(app, setup);
-    assert.equal(sheetEl(app), sh, 'the same sheet, still open');
+    assert.ok(sheetEl(app) === sh, 'the same sheet, still open');
     assert.equal(sh.scrollTop, 300, 'scrolled part way, where it was');
     assert.equal(keyed(app, 'more:Alpha').attrs['aria-expanded'], 'true', 'the group stays open');
     assert.deepEqual(app.scrolls, []);
@@ -393,8 +393,8 @@ test('AC56 close (draft 5): a held "Your last action" bubble closed onto a new, 
     lineLines(app, 'last', 1); // the browser measures the new line: one line
     await app.resize(360);
     assert.match(byClass(app.view, 'sb-last')[0].textContent, /^Your last action: a later short one · /);
-    assert.equal(keyed(app, 'line:last'), null, 'no control for a short line');
-    assert.equal(document.activeElement, keyed(app, 'last-action'), 'focus on the "Your last action" line, not lost');
+    assert.ok(keyed(app, 'line:last') === null, 'no control for a short line');
+    assert.ok(document.activeElement === keyed(app, 'last-action'), 'focus on the "Your last action" line, not lost');
   } finally {
     app.restore();
   }
@@ -422,7 +422,7 @@ for (const how of ['Close', 'Escape', 'outside']) {
       app.module.refresh();
       await app.flush();
       assert.ok(Date.now() > NOW, 'the clock is past midnight');
-      assert.equal(sheetEl(app), sh, 'the same sheet, still open');
+      assert.ok(sheetEl(app) === sh, 'the same sheet, still open');
       assert.equal(sh.scrollTop, 300, 'at the same scroll position');
       assert.ok(sh.textContent.startsWith(words.slice(0, 40)), 'unchanged');
       assert.match(sh.textContent, /This has changed since you opened it\. Close this to see the latest\./);
@@ -431,9 +431,9 @@ for (const how of ['Close', 'Escape', 'outside']) {
       if (how === 'Close') await app.tap(byClass(sh, 'v2-x44')[0]);
       else if (how === 'Escape') await app.key('Escape');
       else await app.tap(byClass(app.view, 'v2-scrim')[0]);
-      assert.equal(sheetEl(app), null, `closed by the owner (${how})`);
+      assert.ok(sheetEl(app) === null, `closed by the owner (${how})`);
       assert.match(row().textContent, / · yesterday, 23:50$/, 'the row shows its new words: still in Done, within its 24 hours');
-      assert.equal(document.activeElement, keyed(app, `drowlink:${DONE_ID}`), 'focus back on the row');
+      assert.ok(document.activeElement === keyed(app, `drowlink:${DONE_ID}`), 'focus back on the row');
       // Opened again: the latest, and no notice.
       keyed(app, `drowlink:${DONE_ID}`).click();
       await app.go(waitingCard(DONE_ID));
@@ -459,25 +459,25 @@ test('AC56 refresh, Waiting (step 3b, changed by AC80): a Done row\'s sheet open
     setup.repos.Alpha.history['decisions/questions/P-001-later.md'] = [{ commit: { committer: { date: new Date(app.now).toISOString() } } }];
     await app.advance(POLL_MS);
     await app.advance(POLL_MS);
-    assert.equal(sheetEl(app), sh, 'the same sheet, still open');
+    assert.ok(sheetEl(app) === sh, 'the same sheet, still open');
     assert.doesNotMatch(sh.textContent, /This has changed/, 'no notice: its own row has not changed');
     // Now the open row's own record changes.
     const CHANGED = `Ruling: ${'a reworded design-lab ruling, '.repeat(4)}end`;
     setup.repos.Alpha.commit({ [DESIGN_LAB_PATH]: `${CHANGED}\n` });
     await app.advance(POLL_MS);
     await app.advance(POLL_MS);
-    assert.equal(sheetEl(app), sh, 'still the same sheet');
+    assert.ok(sheetEl(app) === sh, 'still the same sheet');
     assert.match(sh.textContent, /This has changed since you opened it\. Close this to see the latest\./);
     assert.doesNotMatch(sh.textContent, /a reworded design-lab ruling/, 'unchanged words');
     await app.key('Escape');
-    assert.equal(sheetEl(app), null, 'closed by the owner');
+    assert.ok(sheetEl(app) === null, 'closed by the owner');
     keyed(app, `drowlink:${DONE_ID}`).click();
     await app.go(waitingCard(DONE_ID));
     const again = sheetEl(app);
     assert.match(again.textContent, /a reworded design-lab ruling/, 'the new words, not the held ones');
     assert.doesNotMatch(again.textContent, /This has changed/, 'and no notice');
     await app.advance(POLL_MS);
-    assert.equal(sheetEl(app), again, 'a refresh with nothing changed keeps it');
+    assert.ok(sheetEl(app) === again, 'a refresh with nothing changed keeps it');
     assert.doesNotMatch(again.textContent, /This has changed/);
   } finally {
     app.restore();
@@ -501,7 +501,7 @@ test('AC56 refresh, Home (changed by AC82): the Done group opened, the active gr
     await everyRefresh(app, setup);
     assert.equal(keyed(app, 'hgroup-btn:done').attrs['aria-expanded'], 'true', 'Done stays open');
     assert.equal(keyed(app, 'hgroup-btn:active').attrs['aria-expanded'], 'false', 'the active group stays closed');
-    assert.equal(keyed(app, 'since-sheet'), sheet, 'the same sheet, still open');
+    assert.ok(keyed(app, 'since-sheet') === sheet, 'the same sheet, still open');
     assert.match(byClass(app.view, 'v2-brief')[0].textContent, /need you/, 'with the changed data shown');
     assert.deepEqual(app.scrolls, []);
   } finally {
@@ -530,10 +530,10 @@ test('AC56 refresh, Home (step 1b): the same groups, with a tile\'s whole-summar
     await everyRefresh(app, setup);
     assert.equal(keyed(app, 'hgroup-btn:done').attrs['aria-expanded'], 'true', 'Done stays open');
     assert.equal(keyed(app, 'hgroup-btn:active').attrs['aria-expanded'], 'false', 'the active group stays closed');
-    assert.equal(keyed(app, 'sumbubble:Done-one'), bub, 'the same bubble, still open');
-    assert.equal(keyed(app, 'sum:Done-one'), ctl, 'on the same control');
+    assert.ok(keyed(app, 'sumbubble:Done-one') === bub, 'the same bubble, still open');
+    assert.ok(keyed(app, 'sum:Done-one') === ctl, 'on the same control');
     assert.equal(ctl.attrs['aria-expanded'], 'true');
-    assert.equal(document.activeElement, ctl, 'which keeps the focus');
+    assert.ok(document.activeElement === ctl, 'which keeps the focus');
     assert.match(byClass(app.view, 'v2-brief')[0].textContent, /need you/, 'with the changed data shown');
     assert.deepEqual(app.scrolls, []);
   } finally {
@@ -551,7 +551,7 @@ test('AC56 refresh, Status: the screen scrolled and focus on "More detail" stay 
     app.scrolls.length = 0;
     await everyRefresh(app, setup);
     assert.ok(onPage(app), 'the same screen (the page, in the Status screen\'s place from stage 3)');
-    assert.equal(document.activeElement, more, 'focus stays on the same control');
+    assert.ok(document.activeElement === more, 'focus stays on the same control');
     assert.ok(app.view.contains(more));
     assert.deepEqual(app.scrolls, [], 'no refresh moves the scroll');
   } finally {
@@ -582,9 +582,9 @@ test('AC56 refresh, Waiting (changed by AC80): an open, scrolled card sheet with
     box.setSelectionRange(5, 5);
     app.scrolls.length = 0;
     await everyRefresh(app, setup);
-    assert.equal(sheetEl(app), sh, 'the same sheet, still open');
+    assert.ok(sheetEl(app) === sh, 'the same sheet, still open');
     assert.equal(sh.scrollTop, 240, 'scrolled where it was');
-    assert.equal(document.activeElement, box, 'focus stays in the box');
+    assert.ok(document.activeElement === box, 'focus stays in the box');
     assert.equal(box.value, typed);
     assert.equal(box.selectionStart, 5, 'the cursor stays mid-text');
     assert.match(byClass(sh, 'v2-abtn').find((a) => a.textContent === 'Answer A ↗').attrs.href, /My%20own%20words%2C%20typed%20here\./, 'in each button');
@@ -593,11 +593,11 @@ test('AC56 refresh, Waiting (changed by AC80): an open, scrolled card sheet with
     // A poll in which its item is answered: the sheet stays open, says so, and keeps the text.
     setup.repos.Alpha.commit({ 'decisions/questions/Alpha-pick.md': 'Ruling: B\n\nQuestion: questions/Alpha-pick.md\n' });
     await app.advance(POLL_MS);
-    assert.equal(sheetEl(app), sh, 'still open');
+    assert.ok(sheetEl(app) === sh, 'still open');
     assert.match(sh.textContent, /That no longer waits on you/);
-    assert.equal(findAll(sh, (e) => e.tag === 'textarea')[0], box);
+    assert.ok(findAll(sh, (e) => e.tag === 'textarea')[0] === box, 'not the element expected: findAll(sh, (e) => e.tag === \'textarea\')[0] is not box');
     assert.equal(box.value, typed, 'what was typed stays');
-    assert.equal(document.activeElement, box);
+    assert.ok(document.activeElement === box, 'not the element expected: document.activeElement is not box');
   } finally {
     app.restore();
   }
@@ -633,7 +633,7 @@ test('AC56 refresh, Timeline (step 4, 2026-10-16: AC59, AC60): scrolled away fro
     await everyRefresh(app, setup);
     assert.equal(fold('Build-i1:M2B:run1').attrs['aria-expanded'], 'true', 'the milestone\'s sprints stay open');
     assert.equal(fold('Design-i2:untied:run2').attrs['aria-expanded'], 'true', 'and the untied ones');
-    assert.equal(keyed(app, 'tasks:Build-i1:M2B'), tasks, 'the same element');
+    assert.ok(keyed(app, 'tasks:Build-i1:M2B') === tasks, 'the same element');
     assert.deepEqual(app.scrolls, [], 'no scroll back to Now on a refresh');
   } finally {
     app.restore();
@@ -660,7 +660,7 @@ test('AC56 refresh, the page (AC83, in the Status screen\'s place): one phase li
     await everyRefresh(app, setup);
     assert.equal(line('Launch').attrs['aria-expanded'], 'false', 'Launch stays folded');
     assert.equal(line('Discovery').attrs['aria-expanded'], 'true', 'Discovery stays open');
-    assert.equal(keyed(app, 'stdl:Design'), design, 'Design stays open, the same element');
+    assert.ok(keyed(app, 'stdl:Design') === design, 'Design stays open, the same element');
     assert.ok(keyed(app, 'old:Design-i1:run1'), 'its earlier run still listed');
   } finally {
     app.restore();
@@ -682,7 +682,7 @@ test('AC56: the 15-second tick changes only the time-dependent text; every other
       await app.tick();
       const after = all(app.view);
       assert.equal(after.length, mid.length, `${hash}: no element added or removed`);
-      after.forEach((e, i) => assert.equal(e, mid[i], `${hash}: element ${i} is the same element`));
+      after.forEach((e, i) => assert.ok(e === mid[i], `${hash}: element ${i} is the same element`));
       const changed = after.filter((e, i) => e.textContent !== midTexts[i]);
       for (const e of changed) {
         const self = e._live || findAll(e, (x) => x._live).length;
@@ -964,11 +964,11 @@ test('AC56 reload + AC89 (i): a Done row\'s sheet, its row under the group\'s "<
     app = await fullReload(app, setup, store);
     assert.ok(sheetEl(app), 'back after the reload');
     assert.equal(keyed(app, 'more:Alpha').attrs['aria-expanded'], 'false', 'the group\'s "<n> more" closed after the reload');
-    assert.equal(keyed(app, `drowlink:${HIDDEN}`), null, 'its row not drawn');
+    assert.ok(keyed(app, `drowlink:${HIDDEN}`) === null, 'its row not drawn');
     await app.key('Escape');
     await app.flush();
     assert.equal(app.loc.hash, '#/waiting/Alpha');
-    assert.equal(document.activeElement, keyed(app, 'more:Alpha'), 'focus on the fold\'s own control');
+    assert.ok(document.activeElement === keyed(app, 'more:Alpha'), 'focus on the fold\'s own control');
   } finally {
     app.restore();
   }

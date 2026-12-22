@@ -71,7 +71,7 @@ test('AC86: the Plan tab\'s title line — "Plan", "⇅" named "Change the order
 test('AC86: Home has no "Work ahead ›" control (AC82, AC81 "Until stage 3"); the bar\'s Plan tab is the way in', async () => {
   const app = await open({ hash: '#/' });
   try {
-    assert.equal(findKeyed(app, 'work-ahead'), null);
+    assert.ok(findKeyed(app, 'work-ahead') === null, 'drawn, and it should not be: findKeyed(app, \'work-ahead\')');
     assert.doesNotMatch(byClass(app.view, 'v2-home')[0].textContent, /Work ahead/);
     assert.equal(findAll(app.view, (e) => e.tag === 'a' && e.attrs.href === '#/work').length, 1, 'only the bar\'s Plan tab');
     assert.equal(findKeyed(app, 'tab:plan').attrs.href, '#/work');
@@ -88,8 +88,8 @@ test('AC86: "⇅" opens AC24\'s ordering — the state line, the card, one list 
   const moves = () => findAll(app.view, (e) => e.tag === 'button' && /^wa-(up|down):/.test(e.dataset.k || ''));
   try {
     assert.equal(moves().length, 0, 'Plan itself: no move controls');
-    assert.equal(findKeyed(app, 'wa-card'), null);
-    assert.equal(findKeyed(app, 'wa-bar'), null, 'no bar while nothing has changed');
+    assert.ok(findKeyed(app, 'wa-card') === null, 'drawn, and it should not be: findKeyed(app, \'wa-card\')');
+    assert.ok(findKeyed(app, 'wa-bar') === null, 'no bar while nothing has changed');
     await app.tap(findKeyed(app, 'plan-order'));
     assert.equal(findKeyed(app, 'plan-order').attrs['aria-pressed'], 'true');
     assert.equal(moves().length, 12, 'move up and move down on each of six rows');
@@ -111,7 +111,7 @@ test('AC86: "⇅" opens AC24\'s ordering — the state line, the card, one list 
     await app.flush();
     assert.equal(findKeyed(app, 'plan-order').attrs['aria-pressed'], 'false');
     assert.equal(moves().length, 0);
-    assert.equal(findKeyed(app, 'wa-card'), null);
+    assert.ok(findKeyed(app, 'wa-card') === null, 'drawn, and it should not be: findKeyed(app, \'wa-card\')');
     findKeyed(app, 'plan-order').dispatch('keydown', { key: ' ' });
     await app.flush();
     assert.equal(moves().length, 12, 'Space opens it too');
@@ -248,7 +248,7 @@ test('AC86 (B1), rewritten in G3 (AC91 (h)): a gate card in the model\'s real fo
     const g = gateRows(app);
     assert.equal(g.length, 1, 'exactly one gate row');
     const list = byClass(findKeyed(app, 'wa-grp:Service-Desk'), 'v2-rows')[0];
-    assert.equal(list.children[0], g[0], 'at the top of its project\'s group');
+    assert.ok(list.children[0] === g[0], 'at the top of its project\'s group');
     assert.equal(g[0].attrs['data-gate'], GATE_ID);
     // Rewritten in G3 (AC91 (h); AC86's note "Changed after the glance audit": "a gate row's title is the gate's short
     // title, so two gates read apart"): the card's section 1's second line without its full stop, " · ", its `item:`.

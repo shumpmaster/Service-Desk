@@ -398,7 +398,7 @@ test('AC91 (c), G9c: the can\'t-draw project (`BAD_PR`, NOT real) with its parts
     assert.equal(lastSuccess(app, MIX_PROJECT) ?? null, null, 'no read of it succeeded');
     assert.equal(app.desk.states.get(MIX_PROJECT).failure ?? null, null, 'none failed');
     assert.deepEqual(qlines(app), [NOTHING(SD.name, POOM.name), [`ql:show:${MIX_PROJECT}`, `Can't show ${MIX_PROJECT}`]]);
-    assert.equal(keyed(app, `ql:reading:${MIX_PROJECT}`), null);
+    assert.ok(keyed(app, `ql:reading:${MIX_PROJECT}`) === null, 'drawn, and it should not be: keyed(app, `ql:reading:${MIX_PROJECT}`)');
   } finally {
     s.release();
     app.restore();
@@ -512,7 +512,7 @@ test('AC91 (c), G9c: the portfolio\'s read held (made up) — "Still reading the
     assert.deepEqual(got.map(([k]) => k), ['ql:nothing', 'ql:cant:portfolio'], JSON.stringify(got));
     assert.deepEqual(got[0], NOTHING(SD.name, POOM.name));
     assert.match(got[1][1], /^Can't read your portfolio since \d\d:\d\d$/, 'J23\'s words, as built');
-    assert.equal(keyed(failing, 'ql:reading:portfolio'), null, 'the two never together');
+    assert.ok(keyed(failing, 'ql:reading:portfolio') === null, 'the two never together');
   } finally {
     f.release();
     failing.restore();
@@ -614,7 +614,7 @@ test('AC91 (c), G9c: signed out, a held read not yet refused keeps its "Still re
     assert.deepEqual(qlines(app), [SO], 'the portfolio\'s refused: gone, no red line');
     await app.go(`#/waiting/${enc(POOM.name)}`);
     assert.match(keyed(app, 'quiet-cant').textContent, /^Can't read Personal-Org-Operating-Model since \d\d:\d\d: Signed out — reload to sign in$/, 'one project shown: G8d\'s line, kept');
-    assert.equal(keyed(app, 'ql:signed-out'), null, 'no signed-out line of its own');
+    assert.ok(keyed(app, 'ql:signed-out') === null, 'no signed-out line of its own');
   } finally {
     s.release();
     app.restore();
@@ -813,7 +813,7 @@ test('AC91 (c), AC88, G9c, on G9C_OPENS (made up, NOT real), in light and dark: 
           assert.equal(plain(c.get(so).style.get('color')).toLowerCase(), BAD[theme], `${where}, ${theme}: --bad`);
           const svg = findAll(so, (e) => e.tag === 'svg');
           assert.equal(svg.length, 1, 'its ✕');
-          assert.equal(so.children[0], svg[0], 'the ✕ before the words');
+          assert.ok(so.children[0] === svg[0], 'the ✕ before the words');
         }
         const row = keyed(app, 'page-waits');
         if (row) {

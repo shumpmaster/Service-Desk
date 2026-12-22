@@ -102,7 +102,7 @@ test('EventWeight, AC5: a turning point\'s icon is larger and a merge\'s in full
 test('RolledUp: each rolled-up step draws its kind\'s icon too', () => {
   const host = ev(9, { kind: 'review' });
   const steps = [ev(1, { rolls_into: host.id }), ev(2, { kind: 'check', rolls_into: host.id })];
-  const items = all(page([host, ...steps]), (x) => x.tag === 'li' && x.attrs['data-event']);
+  const items = all(page([host, ...steps], { view: { rolls: new Map([[host.id, 1]]) } }), (x) => cls(x).includes('rolled'));
   assert.deepEqual(items.map((x) => x.attrs['data-event']).sort(), steps.map((e) => e.id).sort());
   for (const li of items) {
     const e = steps.find((x) => x.id === li.attrs['data-event']);
@@ -125,7 +125,7 @@ test('the icons are filled: each says so itself, and no stylesheet rule empties 
       if (!/(^|[;\s])(fill|stroke)\s*:/.test(body)) continue;
       for (const s of sel.split(',')) {
         // it can reach a row's icon only where every class it names is one the icon or what holds it wears
-        const worn = ['tl-page', 'tl', 'tl-pp', 'reading', 'tl-list', 'tl-lv', 'tl-ev', 'session', 'is-centre', 'tl-rolled', 'tl-ki', 'ki', 'turn', 'main'];
+        const worn = ['tl-page', 'tl', 'tl-pp', 'reading', 'tl-list', 'tl-lv', 'tl-ev', 'session', 'is-centre', 'rolled', 'routine', 'tl-rolls', 'tl-ki', 'ki', 'turn', 'main'];
         const last = s.trim().split(/[\s>+~]+/).pop();
         const reaches = [...s.matchAll(/\.([\w-]+)/g)].every(([, c]) => worn.includes(c)) && (/\.(tl-ki|ki)\b/.test(last) || /^(\*|svg|path|i)\b/.test(last));
         assert.ok(!reaches, `${f}: "${s.trim()}" would set a row icon's fill or stroke`);

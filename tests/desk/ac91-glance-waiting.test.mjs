@@ -490,7 +490,7 @@ test('AC91 (g), rewritten in QW1: "new" on a card in "Waiting on you" raised aft
     assert.ok(findAll(keyed(app, 'qsec'), (e) => e === q).length, 'the question in the section');
     assert.deepEqual([kindText(q), isShownNew(q)], ['Question', false], 'raised before "last looked": none in the section');
     const fresh = newOf(cardOf(app, CARD.card(MIX_PROJECT)));
-    assert.equal(fresh.parent, byClass(cardOf(app, CARD.card(MIX_PROJECT)), 'v2-kd')[0], 'in the kind line, beside the kind label');
+    assert.ok(fresh.parent === byClass(cardOf(app, CARD.card(MIX_PROJECT)), 'v2-kd')[0], 'in the kind line, beside the kind label');
     assert.equal(fresh.parent.children.indexOf(fresh), 2, 'after the icon and the label');
     for (const theme of THEMES) {
       const L = looks(app, theme);
@@ -517,9 +517,9 @@ test('AC91 (g), rewritten in QW1: none in the Kicked back strip or in Done, even
     assert.ok(waitCards(app).filter(isShownNew).length >= 3, 'in "Waiting on you": new');
     const inSection = (id) => findAll(keyed(app, 'qsec'), (e) => e.attrs && e.attrs['data-card'] === id)[0];
     assert.equal(isShownNew(inSection(CARD.question(MIX_PROJECT))), true, 'in the section: new');
-    assert.equal(newOf(inSection(CARD.question(MIX_PROJECT2))), null, 'a kicked-back question in the section: none, as in the strip');
-    for (const c of stripCards(app)) assert.equal(newOf(c), null, `${c.attrs['data-card']}: none in the strip`);
-    for (const c of byClass(lane(app, 'done'), 'v2-card')) assert.equal(newOf(c), null, 'none in Done');
+    assert.ok(newOf(inSection(CARD.question(MIX_PROJECT2))) === null, 'a kicked-back question in the section: none, as in the strip');
+    for (const c of stripCards(app)) assert.ok(newOf(c) === null, `${c.attrs['data-card']}: none in the strip`);
+    for (const c of byClass(lane(app, 'done'), 'v2-card')) assert.ok(newOf(c) === null, 'none in Done');
     assert.doesNotMatch(strip(app).textContent + lane(app, 'done').textContent, /\bnew\b/);
     // "Mark as seen" on Home moves "last looked" to now: none is new.
     await app.go('#/');
@@ -571,8 +571,8 @@ test('AC91 (g) with AC56\'s tick: "new" is worked out again from "last looked" o
     await app.visibility('hidden');
     await app.visibility('visible');
     await app.tick();
-    assert.equal(cardOf(app, CARD.card(MIX_PROJECT)), c, 'the same card');
-    assert.equal(newOf(c), fresh, 'the same "new" place, changed in place');
+    assert.ok(cardOf(app, CARD.card(MIX_PROJECT)) === c, 'the same card');
+    assert.ok(newOf(c) === fresh, 'the same "new" place, changed in place');
     assert.deepEqual([fresh.className, fresh.textContent, kd.textContent], ['v2-new none', '', 'Decision'], 'not new');
   } finally {
     app.restore();
@@ -603,7 +603,7 @@ test('AC91 (f) with AC80\'s drag, rewritten in QW1: a card lifted from a scrolle
     // A redraw by hand, then the board's own at its next poll: the carry is kept through each.
     app.module.refresh();
     await app.flush();
-    assert.equal(cardOf(app, id), c, 'the same card');
+    assert.ok(cardOf(app, id) === c, 'the same card');
     assert.deepEqual([c.className.split(' ').includes('lifted'), row.className, c.style.transform], [true, 'v2-krow carrying', there], 'N1: kept through a redraw');
     await app.advance(POLL_MS);
     assert.deepEqual([c.className.split(' ').includes('lifted'), row.className, c.style.transform], [true, 'v2-krow carrying', there], 'N1: kept through a poll\'s redraw');

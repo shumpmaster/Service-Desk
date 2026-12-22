@@ -207,7 +207,7 @@ test('AC80: a lettered question\'s sheet — one button per letter, "Answer <let
     // Closes on "Close", Escape and a tap outside; the close is a 44 × 44 px control.
     assert.ok(byClass(sh, 'v2-x44').length, 'the 44 px close');
     await app.key('Escape');
-    assert.equal(sheet(app), null);
+    assert.ok(sheet(app) === null, 'drawn, and it should not be: sheet(app)');
     assert.equal(app.loc.hash, '#/waiting');
   } finally {
     app.restore();
@@ -417,7 +417,7 @@ test('AC80: an answer is confirmed when its answer file is on the default branch
     assert.ok(row(), 'at 23 h 59 m');
     assert.match(byClass(row(), 'v2-m')[0].textContent, /^P-001-m3a-done-when · yesterday, 16:0\d$/);
     await app.advance(3 * 60e3);
-    assert.equal(row(), undefined, 'gone at 24 hours');
+    assert.ok(row() === undefined, 'gone at 24 hours');
   } finally {
     app.restore();
   }
@@ -528,7 +528,7 @@ test('AC80 (2026-10-20, J22 rule 0): a pull request missing a required reviewer\
     await app.advance(POLL_MS);
     await app.advance(POLL_MS);
     assert.ok(titles(app, 'wait').includes('A made-up code change'), 'a card again');
-    assert.equal(keyed(app, 'ql:agents'), null);
+    assert.ok(keyed(app, 'ql:agents') === null, 'drawn, and it should not be: keyed(app, \'ql:agents\')');
     assert.equal(badge(app), '9');
   } finally {
     app.restore();
@@ -634,7 +634,7 @@ test('AC80, rewritten in G2: a press and hold with a finger (350 ms) lifts a car
     let c = await press();
     assert.ok(c.className.includes('lifted'), 'lifted at 350 ms');
     assert.equal(c.parent.className, 'v2-kslot');
-    assert.equal(c.parent.parent, row);
+    assert.ok(c.parent.parent === row, 'not the element expected: c.parent.parent is not row');
     assert.equal(row.className, 'v2-krow carrying', 'its row clipped sideways only while it is carried');
     await k.docEvent('pointermove', { clientX: 200, clientY: 300 });
     assert.equal(c.style.transform, 'translate(20px, 180px)', 'carried with the finger, the row\'s 120 px of scroll made up');
@@ -879,7 +879,7 @@ test('AC80 (settled after stage 1a\'s build review, round 1, finding 2): no pull
       assert.ok(blk.contains(keyed(app, 'own-checks')), 'under AC29\'s line, in "What was checked"');
     }
     await openSheet(app, Q('P-001-board-answer'));
-    assert.equal(keyed(app, 'own-checks'), null, 'a question\'s sheet: not said');
+    assert.ok(keyed(app, 'own-checks') === null, 'a question\'s sheet: not said');
   } finally {
     app.restore();
   }
@@ -972,7 +972,7 @@ test('AC80 + J22: rule 0 is never kept across heads — with the agents at head 
     r.filesFail = [140];
     await app.advance(POLL_MS);
     assert.ok(titles(app, 'wait').includes('A made-up code change'), 'a card at once');
-    assert.equal(keyed(app, 'ql:agents'), null);
+    assert.ok(keyed(app, 'ql:agents') === null, 'drawn, and it should not be: keyed(app, \'ql:agents\')');
     assert.equal(badge(app), '9', 'counted');
   } finally {
     app.restore();
@@ -1005,7 +1005,7 @@ test('AC80: a marked "Merge ↗" card whose pull request goes to the agents leav
     await app.advance(POLL_MS);
     await app.advance(POLL_MS);
     assert.ok(titles(app, 'wait').includes('A made-up code change'));
-    assert.equal(keyed(app, 'ql:agents'), null);
+    assert.ok(keyed(app, 'ql:agents') === null, 'drawn, and it should not be: keyed(app, \'ql:agents\')');
   } finally {
     app.restore();
   }

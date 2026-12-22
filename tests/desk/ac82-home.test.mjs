@@ -140,14 +140,14 @@ test('AC82: Home, top to bottom (frame H1): the title, "checked <age> ago", the 
     const fold = keyed(app, 'home-more-detail');
     assert.equal(fold.tag, 'details');
     assert.ok(!('open' in fold.attrs), 'closed until opened');
-    assert.equal(home.children[home.children.length - 1], fold, 'below everything else on Home, stage 6a\'s block included (specs/S-001.md:6696-6700)');
+    assert.ok(home.children[home.children.length - 1] === fold, 'below everything else on Home, stage 6a\'s block included (specs/S-001.md:6696-6700)');
     assert.match(fold.textContent, /^More detail/);
     assert.ok(byClass(fold, 'sb-notify-line').length && byClass(fold, 'sb-actions-usage').length, 'the notifications switch and the usage bar (AC75, AC78)');
-    assert.equal(keyed(app, 'work-ahead'), null, 'no "Work ahead ›" control (AC24\'s way in is the Plan tab)');
+    assert.ok(keyed(app, 'work-ahead') === null, 'no "Work ahead ›" control (AC24\'s way in is the Plan tab)');
     assert.doesNotMatch(home.textContent, /Work ahead/);
     assert.equal(findAll(home, (e) => e.attrs && /^(More|Latest)$/.test(e.attrs['aria-label'] || '')).length, 0, 'no "⋯ More" pill and no "Latest" control');
     assert.equal(byClass(app.view, 'sb-latest').length + byClass(app.view, 'sb-pc').length + byClass(app.view, 'sb-top').length, 0, 'today\'s Home is gone');
-    assert.equal(keyed(app, 'home-weekly'), null, 'no week to save: no weekly line');
+    assert.ok(keyed(app, 'home-weekly') === null, 'no week to save: no weekly line');
   } finally {
     app.restore();
   }
@@ -160,7 +160,7 @@ test('AC82: Home, top to bottom (frame H1): the title, "checked <age> ago", the 
     const order = home.children.map((c) => (c.dataset.k || c.className.split(' ')[0]));
     assert.deepEqual(order.filter((k) => k !== 'notify:top' && k !== 'since-more'), ['v2-top', 'home-checked', 'brief', 'since-h', 'since', 'hgroups', 'portfolio', 'home-weekly', 'home-more-detail']);
     assert.equal(keyed(wk, 'home-weekly').textContent, "Last week's desk figures are ready to save");
-    assert.equal(home.children[home.children.length - 1], keyed(wk, 'home-more-detail'), '"More detail" still last');
+    assert.ok(home.children[home.children.length - 1] === keyed(wk, 'home-more-detail'), '"More detail" still last');
   } finally {
     wk.restore();
   }
@@ -221,8 +221,8 @@ test('AC82: "Since you last looked" — its heading with the time, "Mark as seen
     try {
       assert.equal(byClass(keyed(off, 'since-h'), 'v2-shw')[0].textContent, 'Since you last looked');
       assert.equal(keyed(off, 'since-off').textContent, MARKERS_OFF);
-      assert.equal(keyed(off, 'mark-seen'), null);
-      assert.equal(keyed(off, 'since'), null, 'no lines');
+      assert.ok(keyed(off, 'mark-seen') === null, 'drawn, and it should not be: keyed(off, \'mark-seen\')');
+      assert.ok(keyed(off, 'since') === null, 'no lines');
       assert.doesNotMatch(off.text(), /Can't show/);
     } finally {
       off.restore();
@@ -244,7 +244,7 @@ test('AC82 (AC40\'s no-reorder rule): a new line arrives at the top only while t
     assert.equal(newer.textContent, '1 newer');
     await app.tap(newer);
     assert.equal(words()[0], 'Opened: A made-up new pull request', 'at the top once asked for');
-    assert.equal(keyed(app, 'since-newer'), null);
+    assert.ok(keyed(app, 'since-newer') === null, 'drawn, and it should not be: keyed(app, \'since-newer\')');
     window.scrollY = 0;
     setup.repos.Alpha.pulls = [...setup.repos.Alpha.pulls, pr(92, 'Another', { head: 'cos/b', headRepo: 'shumpmaster/Alpha', createdAt: iso(app.now) })];
     await app.advance(POLL_MS);
@@ -261,7 +261,7 @@ test('AC82 + AC40 (changed): "Mark as seen" sets "last looked" to now on this de
     assert.ok(byClass(keyed(app, 'since'), 'v2-ev').length);
     await app.tap(keyed(app, 'mark-seen'));
     assert.equal(JSON.parse(store.m.get('desk-seen-v1')).lastLooked, app.now);
-    assert.equal(keyed(app, 'since'), null);
+    assert.ok(keyed(app, 'since') === null, 'drawn, and it should not be: keyed(app, \'since\')');
     assert.equal(keyed(app, 'since-none').textContent, 'Nothing new since 10:01');
   } finally {
     app.restore();
@@ -304,7 +304,7 @@ test('AC82: each tile, top to bottom (frame H5) — Service-Desk (a second run, 
       assert.equal(here.length, 1, `${n}: one arrow on its drawing`);
       assert.deepEqual([here[0].tag, here[0].className, here[0].attrs['aria-hidden']], ['span', 'v2-here r', 'true'], n);
       assert.match(here[0].parent.className, /^v2-c .* s-now\b/, `${n}: in the now cell`);
-      assert.equal(here[0].parent.children[here[0].parent.children.length - 1], here[0], `${n}: after the cell's icon`);
+      assert.ok(here[0].parent.children[here[0].parent.children.length - 1] === here[0], `${n}: after the cell's icon`);
     }
     assert.deepEqual(lines('Delta'), ['Now: sprint m1.4 · older pipeline: sprints, not phases', 'No dispatch log: not used here', 'Next: sprint m1.4 · no estimate filed']);
     for (const n of ['Service-Desk', 'Alpha', 'Delta']) {

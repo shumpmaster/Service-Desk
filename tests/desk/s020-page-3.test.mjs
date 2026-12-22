@@ -204,6 +204,31 @@ test('7, S-020:553 as S-025 AC5 settles it: the whole commit list is read in the
   desk.stop();
 });
 
+test('AC54, J15: home names the runs at work from the page\'s list only while the newest poll brought it; a held run is never at work', async () => {
+  const of = (id, name, status) => ({ id, name, status, run_started_at: NOW });
+  const list = (...r) => JSON.stringify({ workflow_runs: r });
+  const { desk, clock, SD } = pageDesk({ files: {}, mainList: [C(H, NOW)], activeFor: () => ({ etags: {},
+    runs: { queued: list(), in_progress: list(of(5, 'ci', 'in_progress')), waiting: list(of(6, 'desk-deploy', 'waiting')) } }) });
+  const { deskWorld } = await import('../../src/public/timeline.js');
+  const runs = () => deskWorld([{ project: SD, model: desk.model(SD.name), snap: desk.snapshot(SD.name) }], desk, clock.now()).home.projects[0].runs;
+  desk.start();
+  await clock.runUntil(Date.parse(NOW) + 1000);
+  desk.wantPage(SD.name);
+  await clock.runUntil(Date.parse(NOW) + 5000);
+  assert.deepEqual(runs(), ['ci']);
+  assert.equal(desk.pageReads(SD.name).active.length, 2, 'the page itself still has the held run');
+  await desk.recheck(SD.name, null);
+  assert.deepEqual(runs(), [], 'the re-read before an answer opens is a newer poll, without the list');
+  await clock.runUntil(clock.now() + 60_000);
+  assert.deepEqual(runs(), ['ci'], 'the next poll brings it again');
+  desk.leavePage(SD.name);
+  assert.deepEqual(runs(), ['ci'], 'no poll since');
+  const was = desk.snapshot(SD.name).lastSuccessAt;
+  while (desk.snapshot(SD.name).lastSuccessAt === was) await clock.runUntil(clock.now() + 1000);
+  assert.deepEqual(runs(), [], 'the first poll after the page is left did not bring the list');
+  desk.stop();
+});
+
 test('9, J15: a failed runs-at-work read makes the pipeline unknown; a read over the limit replaces the list, never keeping it', async () => {
   const ok = { runs: { queued: JSON.stringify({ workflow_runs: [{ id: 5, name: 'ci', status: 'queued', run_started_at: NOW }] }), in_progress: '{"workflow_runs":[]}', waiting: '{"workflow_runs":[]}' }, etags: {} };
   const answers = [ok, null, { runs: { queued: false, in_progress: '{"workflow_runs":[]}', waiting: '{"workflow_runs":[]}' }, etags: {} }];
@@ -273,7 +298,7 @@ test('Design B3: each tap on "Earlier" shows more rows than before, from the fir
     assert.ok(auto && auto.open, 'the newest event\'s fold is open, marked as the page\'s own');
     const s0 = dom.document.querySelector('section.tl');
     dom.document.dispatch('toggle', { target: auto });
-    assert.equal(dom.document.querySelector('section.tl'), s0, 'no redraw');
+    assert.ok(dom.document.querySelector('section.tl') === s0, 'no redraw');
     const counts = [drawn()];
     for (let k = 0; k < 6 && dom.document.querySelector('[data-earlier]'); k += 1) {
       dom.document.querySelector('[data-earlier]').click();

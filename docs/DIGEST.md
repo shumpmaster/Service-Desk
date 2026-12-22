@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-22: 110 active rulings and 0 kills, from 125 ledger entries.
+As of 2026-12-22: 112 active rulings and 0 kills, from 128 ledger entries.
 
 ## Active rulings
 
@@ -82,6 +82,8 @@ As of 2026-12-22: 110 active rulings and 0 kills, from 125 ledger entries.
 | L-0122 | The portfolio's events are a recorded gap in M7. Until they are read, its page says plainly that the desk keeps no list of its … | 2026-12-21 | never |
 | L-0123 | Recorded gaps in M7, joined as the next item after it: checks and deploys; library facts being filed; the separate commits on branches not yet … | 2026-12-22 | never |
 | L-0124 | Two merges. The first brings what is ready, the icons included, so the owner can try the desk on the phone from the preview while … | 2026-12-22 | never |
+| L-0128 | The test is corrected in that one file (commit 82aefd6e, by the Check author). It no longer asks a folded commit's number to be higher … | 2026-12-22 | never |
+| L-0129 | M7 may be accepted without the sessions at work and the count of quiet projects. The gap joins the next item after M7, beside L-0121, … | 2026-12-22 | never |
 
 ### project
 | ID | Decision | Since | Expires |

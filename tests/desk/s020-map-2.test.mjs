@@ -113,7 +113,7 @@ test('1 (Reviewer B1): through createDesk → deskWorld → pageOf, a minute wit
     assert.equal(b.events, a.events, `minute ${b.m}: the list is the same read`);
     assert.notEqual(b.lookup, a.lookup, `minute ${b.m}: the desk hands a new lookup (so the check below can fail)`);
     assert.equal(b.base, a.base, `minute ${b.m}: the map's base is kept`);
-    assert.equal(b.svg, a.svg, `minute ${b.m}: the map's drawing is kept`);
+    assert.ok(b.svg === a.svg, `minute ${b.m}: the map's drawing is kept`);
     assert.equal(b.vp.attrs['data-sig'], a.vp.attrs['data-sig'], `minute ${b.m}: its frame keeps its name`);
   }
 });
@@ -199,7 +199,7 @@ test('2 (Reviewer B2): a minute\'s redraw through timeline.js makes the map\'s f
     const nv = next.querySelector('.tl-bm-vp');
     assert.ok(nv !== vp && nv.getAttribute('data-sig') === vp.getAttribute('data-sig'), 'the same name');
     assert.ok(typeof vp._html === 'string' && nv._html === vp._html, 'the same markup, the very same string: compared at once');
-    assert.equal(nv.querySelector('svg.tl-bm'), null, 'no map made again');
+    assert.ok(nv.querySelector('svg.tl-bm') === null, 'no map made again');
     const stand = nv.querySelector('svg.tl-bm-stand');
     assert.ok(stand && stand.getAttribute('width') === svg.getAttribute('width') && stand.getAttribute('height') === svg.getAttribute('height'), 'a stand-in as big as the map');
     // a redraw that replaces the place (timeline.js redrawHere): the map moves into the stand-in before the screen is painted
@@ -208,7 +208,7 @@ test('2 (Reviewer B2): a minute\'s redraw through timeline.js makes the map\'s f
     await Promise.resolve();
     assert.ok(dom.document.querySelector('svg.tl-bm') === svg, 'the very same map, moved in');
     assert.ok(dom.document.querySelector('svg.tl-bm g.st').classList.contains('vis'), 'with what the page placed on it');
-    assert.equal(dom.document.querySelector('svg.tl-bm-stand'), null, 'the stand-in gone');
+    assert.ok(dom.document.querySelector('svg.tl-bm-stand') === null, 'the stand-in gone');
     assert.equal(dom.document.querySelectorAll('.tl-bm-vp').length, 1);
     const svg2 = svg;
     // a cut picked: the map is drawn anew
@@ -311,7 +311,7 @@ test('6 (Design B4): the card draws no summary line while the desk\'s own read o
   const row = (m) => find(find(pageNode(m), byK('tl-map')), byK('tl-summary'));
   const m = pageModel(base({ read: { ok: null, failed: null }, unfinished: true }));
   assert.equal(m.parts.events, true, 'the list is read');
-  assert.equal(row(m), null, 'piece 14\'s line is "Checking", which ProjectStates says once');
+  assert.ok(row(m) === null, 'piece 14\'s line is "Checking", which ProjectStates says once');
   assert.equal(textOf(find(row(pageModel(base())), (x) => x.attrs && /\blong\b/.test(x.attrs.class || ''))).trim(), 'Build · nothing waits on you', 'once both are read: the page\'s phase');
 });
 
@@ -326,11 +326,11 @@ test('Main\'s switch hides every event drawn on main\'s line: a merge and an eve
 
 test('The chip is hidden while the map is greyed; the filter button stays with no event in the phase; main\'s word sits in the frame', () => {
   const reading = pageNode(pageModel(base({ unreadParts: { plan: true } })));
-  assert.equal(find(reading, cls('tl-mchip')), null, 'no chip over the greyed map');
+  assert.ok(find(reading, cls('tl-mchip')) === null, 'no chip over the greyed map');
   const node = pageNode(pageModel(base()));
   const vp = find(node, cls('tl-bm-vp'));
   assert.equal(textOf(find(vp, cls('tl-bm-main'))) || find(vp, cls('tl-bm-main')).children[0], 'main');
-  assert.equal(find(find(node, byK('tl-branch-map')), (x) => x.tag === 'text' && x.children.includes('main')), null, 'not in the panned map');
+  assert.ok(find(find(node, byK('tl-branch-map')), (x) => x.tag === 'text' && x.children.includes('main')) === null, 'not in the panned map');
   // the svg reaches below main's line far enough for the word, clear of the selection's outline
   const m = pageModel(base());
   const sel = find(find(node, byK('tl-branch-map')), cls('sel'));

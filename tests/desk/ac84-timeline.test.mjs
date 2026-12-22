@@ -100,7 +100,7 @@ test('AC84: the header — one compact bar, pinned at the top: the back control,
     assert.equal(byClass(bar, 'v2-tn')[0].textContent, 'Service-Desk');
     assert.equal(keyed(app, 'nav-back').attrs['aria-label'], 'Back');
     assert.deepEqual(findAll(byClass(bar, 'v2-seg')[0], (e) => e.tag === 'a').map((a) => [a.textContent, a.attrs['aria-current'] || null]), [['Overview', null], ['Timeline', 'page']]);
-    assert.equal(head.children[1], byClass(head, 'v2-phl')[0], 'the phase line under it, in the same pinned bar');
+    assert.ok(head.children[1] === byClass(head, 'v2-phl')[0], 'the phase line under it, in the same pinned bar');
     assert.match(rule('.v2-tlhead'), /position: sticky; top: 0; z-index: 3; background: var\(--bg\);/);
     assert.match(rule('.v2-tn'), /font: 600 15px\/1\.3 var\(--font\);/, 'desk-v2.html:279');
     assert.match(rule('.v2-thead'), /grid-template-columns: 44px minmax\(0, 1fr\) auto;/);
@@ -398,7 +398,7 @@ test('AC84 + AC81: the Timeline\'s type is the tokens\' or desk-v2.html\'s pairs
   const app = await openSD('#/p/Service-Desk/timeline');
   try {
     const key = keyed(app, 'feed-keys');
-    assert.equal(key, byClass(app.view, 'v2-timeline')[0].children.at(-1), 'at the foot');
+    assert.ok(key === byClass(app.view, 'v2-timeline')[0].children.at(-1), 'at the foot');
     const f = byClass(key, 'v2-fold')[0];
     assert.equal(f.attrs['aria-expanded'], 'false', 'folded (frame 7b draws no key)');
     await app.tap(f);

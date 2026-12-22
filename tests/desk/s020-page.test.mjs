@@ -10,6 +10,7 @@
 //  - the live page's wiring (src/public/timeline.js): a project's page drawn from the desk's state.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { pageModel, pageNode, sessionsNode, drawnRows, listTree, windowOf, earlierWords, writerWords, sessionName, planNames, PAGE_SIZE, NR } from '../../src/lib/tl-page.js';
 import { textOf, toHtml, shellTree } from '../../src/lib/tl-shell.js';
 import { place } from '../../src/lib/tl-address.js';
@@ -119,7 +120,7 @@ test('J3: each row draws its record\'s fields; the writer in the card map\'s wor
   assert.deepEqual(rows[1].marks, ['recorded at']);
   const t = textOf(pageNode(m));
   assert.ok(t.includes('the scheduler') && !/Orchestrator/.test(t), 'the Orchestrator is the scheduler on screen (AC53)');
-  assert.ok(t.includes('1 more step: its commit'));
+  assert.ok(t.includes('1 change: its commit'));
   assert.equal(writerWords('agent chief-of-staff'), 'the Chief of Staff');
   assert.equal(writerWords('agent definer'), 'the spec writer');
 });
@@ -138,6 +139,22 @@ test('AC49, J15: At work now names the open session with its "Set out to:" line 
   assert.ok(t.includes('Set out to: Building the page'));
   assert.ok(t.includes('deploy · waiting since 11:00 am'));
   assert.ok(!t.includes('no AI session here'));
+});
+
+test('AC5, AC49: with every run held for the owner\'s approval and no session, At work now\'s dot is amber and still, its words the same; anything moving keeps it green', () => {
+  const desk = 'shumpmaster/Service-Desk';
+  const run = (id, status) => ({ id, name: 'desk-deploy', status, run_started_at: '2026-12-10T17:00:00Z', html_url: `u${id}` });
+  const page = ({ events = [], ...over } = {}) => pageNode(model(events, { project: desk, runsActive: [run(1, 'waiting')], ...over }));
+  const dot = (over) => /data-k="tl-at-work"[^>]*><i class="([^"]*)"/.exec(toHtml(page(over)))[1];
+  assert.equal(dot(), 'd held');
+  assert.ok(textOf(page()).includes('desk-deploy · waiting since 11:00 am'));
+  assert.equal(dot({ runsActive: [run(1, 'waiting'), run(2, 'in_progress')] }), 'd');
+  assert.equal(dot({ events: [startOf(SESSION, { project: desk })], sessions: [{ ...SESSION, projects: [desk] }] }), 'd', 'a session is at work');
+  assert.equal(dot({ project: 'shumpmaster/Model-Lab' }), 'd', 'a project whose deploys do not need the owner');
+  assert.equal(dot({ runsActive: [] }), 'd idle');
+  const css = readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
+  assert.match(css, /\.tl-work \.d\.held \{ background: var\(--status-wait-dot\); \}/);
+  assert.match(css, /\.tl-work \.d:not\(\.idle, \.unknown, \.held\) \{ animation: tl-pulse/);
 });
 
 test('AC49: with no run and no open session, "At work now · no AI session here", naming the session last there by its role and day', () => {
@@ -163,6 +180,10 @@ test('J15: a failed read makes the pipeline "unknown", shows the can\'t-read blo
   assert.deepEqual(m.atWork.runs, []);
   const t = textOf(pageNode(m));
   assert.match(t, /Can’t read since 11:40 am/);
+  // AC5: no green dot beside what can't be read; it stays where a session is known to be at work
+  const dot = (x) => /class="(d[^"]*)"/.exec(toHtml(pageNode(x)).split('data-k="tl-at-work"')[1])[1];
+  assert.equal(dot(m), 'd unknown');
+  assert.equal(dot(model([ev(1)], { sessions: [{ ...SESSION, projects: [REPO] }], runsActive: null, runsFailed: true })), 'd');
   assert.ok(!t.includes('no AI session here'));
 });
 

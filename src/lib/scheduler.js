@@ -31,9 +31,9 @@ const MAX_BLOB_CALLS_PER_CYCLE = 6;
 // 2026-10-17: a milestone's ` · reached:` part, an answer record's `Milestone:` line and the Chief of
 // Staff's session files, J2, J6, J11 and J13; v7, stage 4 of mockup v2, 2026-10-22: a gate case's
 // proposer's recommendation, AC85; v8, stage VT1 of M3B, 2026-10-27: section 6's miss and stop rule quoted from
-// docs/PROJECT.md, AC97; v9, S-020: a gate case's text, for its plain words, AC55 and AC57), and list the old keys here so their entries are dropped, not left to fill storage.
-export const BLOB_CACHE_KEY = 'desk-blobs-v9';
-export const OLD_BLOB_CACHE_KEYS = ['desk-blobs-v1', 'desk-blobs-v2', 'desk-blobs-v3', 'desk-blobs-v4', 'desk-blobs-v5', 'desk-blobs-v6', 'desk-blobs-v7', 'desk-blobs-v8'];
+// docs/PROJECT.md, AC97; v9, S-020: a gate case's text, for its plain words, AC55 and AC57; v10, S-020: a session file's lines as written, `written`, AC51), and list the old keys here so their entries are dropped, not left to fill storage.
+export const BLOB_CACHE_KEY = 'desk-blobs-v10';
+export const OLD_BLOB_CACHE_KEYS = ['desk-blobs-v1', 'desk-blobs-v2', 'desk-blobs-v3', 'desk-blobs-v4', 'desk-blobs-v5', 'desk-blobs-v6', 'desk-blobs-v7', 'desk-blobs-v8', 'desk-blobs-v9'];
 // v2 (S-020 piece 10): a history entry keeps its oldest commit's sha, so the page can tell it is on the main line.
 const HISTORY_CACHE_KEY = 'desk-history-v2';
 const OLD_HISTORY_CACHE_KEYS = ['desk-history-v1'];
@@ -729,7 +729,7 @@ export function createDesk(opts) {
   const pageOf_ = (st) => {
     if (!st.page) {
       st.page = createPageReader({ classOf: pageFileClass, now: () => clock.now() });
-      st.pageActive = { runs: {}, etags: {}, at: null, failed: false };
+      st.pageActive = { runs: {}, etags: {}, at: null, failed: false, newest: false };
     }
     return st.page;
   };
@@ -967,6 +967,7 @@ export function createDesk(opts) {
   function applyActive(st, part) {
     const pa = st.pageActive;
     pa.at = clock.now();
+    pa.newest = true;
     // J15: "Nothing is stored; the next read replaces it". A part answered null (it would take the call past 30) leaves
     // the runs unread, never the list of an earlier read; a status whose read failed makes the pipeline unknown.
     pa.failed = false;
@@ -995,7 +996,8 @@ export function createDesk(opts) {
    * S-025: a project's page reads, as read in this opening and kept on the device: { head (the head the page reads at),
    * done (every part read), drawable (a whole read held to draw from: a kept one, or this one once done), version (counts
    * the reads that brought a change, AC5), form() (J1's read form for the event reader), active (J15's runs at work, or
-   * null until all three statuses are read), activeFailed, keptAt (when the kept read was made, AC11) }.
+   * null until all three statuses are read), activeNewest (the
+   * newest poll GitHub answered carried it: a page left, or no room, leaves it older), activeFailed, keptAt (when the kept read was made, AC11) }.
    */
   desk.pageReads = (name) => {
     const st = states.get(name);
@@ -1014,7 +1016,7 @@ export function createDesk(opts) {
     return { head: reader.cur, done, drawable, version: reader.version,
       // the commits main holds are all read, to the head the page reads at: what the main line says is whole
       lineWhole: reader.state.list.done && !reader.state.compares.length,
-      form: () => reader.form(st.project.repo), commits: reader.state.commits, active: act, activeFailed: pa.failed,
+      form: () => reader.form(st.project.repo), commits: reader.state.commits, active: act, activeNewest: pa.newest, activeFailed: pa.failed,
       keptAt,
       // AC11, AC5: the as-of time of the read the list is drawn from: the last finished read at which this opening found
       // it whole, else the kept read's time (a restored read is not a new read). L-0093 (B3): none while no list is held
@@ -1386,6 +1388,7 @@ export function createDesk(opts) {
   }
 
   function applyPoll(st, r) {
+    st.pageActive.newest = false; // until this answer's own runs at work are taken (applyActive): a re-read brings none
     for (const [url, tag] of Object.entries(r.etags || {})) st.etags[url] = tag;
     const takeList = (pages, urls, next) => {
       const out = [];

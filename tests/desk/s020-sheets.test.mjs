@@ -207,6 +207,9 @@ test('pageExtras: the run\'s workflow name, the pull request\'s head and the ver
   // a pull request's checks: the runs already read on its head commit, matched by sha; none of them on it, false
   assert.deepEqual(x.pullChecks(3).map((r) => [r.name, r.word]), [['tests', 'Running'], ['governance', 'Passed']]);
   assert.equal(x.pullChecks(4), false);
+  // a run held for approval, in a project whose deploys need the owner and in one whose do not
+  const held = { checkPages: [JSON.stringify({ workflow_runs: [run(11, 'desk-deploy', H, 'waiting', null)] })], pullPages: [JSON.stringify([{ number: 3, head: { ref: 'b', sha: H } }])] };
+  assert.deepEqual(['shumpmaster/Service-Desk', 'shumpmaster/Model-Lab'].map((r) => pageExtras(r, held, null).pullChecks(3).map((c) => c.word)), [['Waiting on you'], ['Queued']]);
   assert.equal(x.pullChecks(5), false);
 });
 
@@ -249,7 +252,7 @@ for (const [what, at, k, back] of SHEETS) {
       assert.equal(went, false, 'Escape is taken');
       assert.equal(`#${dom.location.hash.replace(/^#/, '')}`, back);
       draw();
-      assert.equal(dom.document.querySelector(`[data-k="${k}"]`), null, 'closed');
+      assert.ok(dom.document.querySelector(`[data-k="${k}"]`) === null, 'closed');
       // the close mark, and the scrim
       for (const sel of k === 'tl-reader' ? ['.tl-sheet-close'] : ['.tl-sheet-close', '.tl-scrim']) {
         dom.location.hash = at.replace(/^#/, '');
@@ -259,7 +262,7 @@ for (const [what, at, k, back] of SHEETS) {
         follow(dom, el);
         assert.equal(`#${dom.location.hash.replace(/^#/, '')}`, back, `${sel} closes it`);
         draw();
-        assert.equal(dom.document.querySelector(`[data-k="${k}"]`), null, `closed by ${sel}`);
+        assert.ok(dom.document.querySelector(`[data-k="${k}"]`) === null, `closed by ${sel}`);
       }
     } finally {
       dom.restore();

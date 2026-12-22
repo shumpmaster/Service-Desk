@@ -91,7 +91,7 @@ test('AC66: each Context fold, in the card\'s sheet — closed to start, opened 
     await sheetOf(app, 'q:Alpha-ms');
     const f = () => keyed(app, 'fold:ctx:q:Alpha-ms');
     assert.equal(f().attrs['aria-expanded'], 'false');
-    assert.equal(keyed(app, 'facts:q:Alpha-ms'), null);
+    assert.ok(keyed(app, 'facts:q:Alpha-ms') === null, 'drawn, and it should not be: keyed(app, \'facts:q:Alpha-ms\')');
     await app.tap(f());
     const facts = findAll(keyed(app, 'facts:q:Alpha-ms'), (e) => e.tag === 'li').map((x) => x.textContent);
     assert.deepEqual(facts, ['The owner picked the look on 16 Octdecisions/questions/P-001-design-lab-open.md', 'A fact with no sourcesource not recorded']);
@@ -99,7 +99,7 @@ test('AC66: each Context fold, in the card\'s sheet — closed to start, opened 
     assert.equal(f().attrs['aria-expanded'], 'true', 'kept through a refresh (AC56)');
     f().dispatch('keydown', { key: 'Enter', preventDefault() {} });
     await app.flush();
-    assert.equal(keyed(app, 'facts:q:Alpha-ms'), null);
+    assert.ok(keyed(app, 'facts:q:Alpha-ms') === null, 'drawn, and it should not be: keyed(app, \'facts:q:Alpha-ms\')');
     f().dispatch('keydown', { key: ' ', preventDefault() {} });
     await app.flush();
     assert.ok(keyed(app, 'facts:q:Alpha-ms'));
@@ -176,7 +176,7 @@ test('AC66 (changed by AC80): each confirmed Done row\'s sheet links "On the Tim
     assert.equal((await sheetLink('Alpha|question|questions/P-001-ms-pick.md')).link.href, '#/p/Alpha/timeline/ms/MD2', 'a ruling: the milestone its question names');
     for (const id of ['Alpha|gate|queue/P-002-criteria-1.md', 'Alpha|question|questions/P-001-plain-pick.md']) {
       const { sh, link } = await sheetLink(id);
-      assert.equal(link, undefined, id);
+      assert.ok(link === undefined, id);
       assert.match(sh.textContent, / · sprint: not recorded/, id);
     }
     // The link opens the Timeline at that sprint, its milestone's sprints opened.
@@ -351,7 +351,7 @@ test('AC68, changed by AC84 (rewrites "a tap, Enter and Space on the marker"): a
       // One step: Back returns to Team, and no further.
       await app.tap(keyed(app, 'nav-back'));
       assert.equal(app.loc.hash, '#/p/Service-Desk/team', `${how}: back to Team`);
-      assert.equal(keyed(app, 'nav-back'), null, `${how}: one step only`);
+      assert.ok(keyed(app, 'nav-back') === null, `${how}: one step only`);
       // On the Timeline itself, it scrolls back to Now.
       await app.go('#/p/Service-Desk/timeline');
       app.scrolls.length = 0;
@@ -374,8 +374,8 @@ test('AC68: "More detail" offers no Pipeline link for v3 and keeps "Reduced view
   const clean = await opened(setup, '#/p/Alpha/info');
   try {
     await clean.advance(POLL_MS);
-    assert.equal(keyed(clean, 'more:pipeline'), null, 'no Pipeline link for a v3 project');
-    assert.equal(keyed(clean, 'more:notes'), null, 'no notes: no Record notes');
+    assert.ok(keyed(clean, 'more:pipeline') === null, 'no Pipeline link for a v3 project');
+    assert.ok(keyed(clean, 'more:notes') === null, 'no notes: no Record notes');
     assert.ok(keyed(clean, 'more:asked') && keyed(clean, 'more:agents'), 'Time asked and Agents');
   } finally {
     clean.restore();

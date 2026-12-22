@@ -75,7 +75,7 @@ test('AC90, Plan: with no estimate file, "6 milestones · no estimates yet" and 
     assert.equal(byClass(sheet, 'v2-plest')[0].textContent, 'Estimate: not made yet');
     assert.equal(byClass(sheet, 'v2-plfin')[0].textContent, 'not available: MD1 has no estimate yet');
     // The operating-model project (poom/'s placeholder form) has no milestones here: no head line for it.
-    assert.equal(keyed(app, 'wa-once:Personal-Org-Operating-Model'), null);
+    assert.ok(keyed(app, 'wa-once:Personal-Org-Operating-Model') === null, 'drawn, and it should not be: keyed(app, \'wa-once:Personal-Org-Operating-Model\')');
   } finally {
     app.restore();
   }
@@ -94,7 +94,7 @@ test('AC90, Plan: estimates for some rows — "3 of 6 milestones · no estimate 
   }
   app = await openPlan({ 'intake/estimates.jsonl': WORKED() });
   try {
-    assert.equal(keyed(app, 'wa-once:Service-Desk'), null, 'no shared reason: no line');
+    assert.ok(keyed(app, 'wa-once:Service-Desk') === null, 'no shared reason: no line');
   } finally {
     app.restore();
   }
@@ -152,7 +152,7 @@ test('AC90, Home: in a group of tiles, "<k> projects · why their run went back:
     assert.equal(nowOf('Service-Desk'), 'Now: Design, run 2');
     assert.equal(nowOf('Alpha'), 'Now: Design, run 2');
     assert.ok(!/why it went back/.test(keyed(app, 'tiles:active').textContent), 'no tile repeats it');
-    assert.equal(keyed(app, 'hgonce:closed'), null, 'a group of one (the v2.5 project): no line');
+    assert.ok(keyed(app, 'hgonce:closed') === null, 'a group of one (the v2.5 project): no line');
   } finally {
     app.restore();
   }

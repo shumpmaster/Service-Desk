@@ -148,7 +148,7 @@ test('AC54 (a) (2026-10-15), as AC82 keeps it: at 360 px the 600-character summa
   const app = await openHome(config, repos);
   try {
     const long = readmeSummary(tv('README-600.md'));
-    assert.equal(sumCtl(app, 'Alpha'), null, 'until the browser has measured it, the summary is plain text');
+    assert.ok(sumCtl(app, 'Alpha') === null, 'until the browser has measured it, the summary is plain text');
     clipLines(app, 'Alpha', 31);
     clipLines(app, 'Beta', 1);
     await app.resize(360);
@@ -163,14 +163,14 @@ test('AC54 (a) (2026-10-15), as AC82 keeps it: at 360 px the 600-character summa
     assert.ok(a.className.split(' ').includes('sb-sum'));
     assert.ok(sumClip(app, 'Alpha').className.split(' ').includes('over'), 'the fade at the cut');
     // Three lines or fewer: whole, no fade, no control.
-    assert.equal(sumCtl(app, 'Beta'), null, 'a one-line summary has no control');
+    assert.ok(sumCtl(app, 'Beta') === null, 'a one-line summary has no control');
     assert.equal(byClass(card(app, 'Beta'), 'sb-sum')[0].tag, 'p');
     assert.equal(byClass(card(app, 'Beta'), 'sb-sum')[0].textContent, 'A one-line summary.');
     assert.ok(!sumClip(app, 'Beta').className.split(' ').includes('over'), 'and no fade');
     // The tiles (AC82; P-001-home-tiles.md, A): full width below 720 px, one a row; two a row from 720 px,
     // where "every tile the same height" holds within a row: the grid stretches its tiles, and the
     // summary box takes exactly three lines' height there.
-    assert.equal(card(app, 'Alpha').parent, card(app, 'Beta').parent, 'one group\'s tiles');
+    assert.ok(card(app, 'Alpha').parent === card(app, 'Beta').parent, 'one group\'s tiles');
     const css = readFileSync(`${SRC}/public/sandbox.css`, 'utf8');
     assert.match(css, /\n\.v2-tiles \{ display: grid; grid-template-columns: minmax\(0, 1fr\); gap: 8px; \}/, 'one column');
     const wide = /@media \(min-width: 720px\) \{([\s\S]*?)\n\}/.exec(css);
@@ -203,8 +203,8 @@ test('AC54 (a) (2026-10-15): a tap, Enter and Space open the whole summary in a 
     await app.resize(360);
     const ctl = () => sumCtl(app, 'Alpha');
     const closedWithFocus = (how) => {
-      assert.equal(sumBubble(app, 'Alpha'), null, `closed by ${how}`);
-      assert.equal(document.activeElement, ctl(), `focus back on the summary (${how})`);
+      assert.ok(sumBubble(app, 'Alpha') === null, `closed by ${how}`);
+      assert.ok(document.activeElement === ctl(), `focus back on the summary (${how})`);
       assert.equal(ctl().attrs['aria-expanded'], 'false');
     };
     for (const how of ['second tap', 'Close', 'outside', 'Escape']) {
@@ -216,7 +216,7 @@ test('AC54 (a) (2026-10-15): a tap, Enter and Space open the whole summary in a 
       assert.equal(ctl().attrs['aria-controls'], bub.attrs.id);
       assert.equal(bub.attrs.role, 'dialog');
       assert.equal(byClass(bub, 'sb-bubble-t')[0].textContent, long, 'the whole summary, word for word');
-      assert.equal(bub.children[0], byClass(bub, 'sb-bubble-top')[0], 'its Close sits at its top');
+      assert.ok(bub.children[0] === byClass(bub, 'sb-bubble-top')[0], 'its Close sits at its top');
       const close = byClass(bub.children[0], 'sb-close')[0];
       assert.equal(close.attrs['aria-label'], 'Close');
       if (how === 'second tap') await app.tap(ctl());
@@ -282,14 +282,14 @@ test('AC54 (a) (2026-10-15): judged again when the width changes: a summary past
     assert.ok(sumBubble(app, 'Gamma'), 'its bubble open');
     clipLines(app, 'Gamma', 3);
     await app.resize(414);
-    assert.equal(sumCtl(app, 'Gamma'), null, 'at 414 px: no control');
+    assert.ok(sumCtl(app, 'Gamma') === null, 'at 414 px: no control');
     assert.ok(!sumClip(app, 'Gamma').className.includes('over'), 'at 414 px: no fade');
-    assert.equal(sumBubble(app, 'Gamma'), null, 'and the bubble of a summary that now fits is gone');
+    assert.ok(sumBubble(app, 'Gamma') === null, 'and the bubble of a summary that now fits is gone');
     assert.equal(byClass(card(app, 'Gamma'), 'sb-sum')[0].textContent, crossing, 'the whole text');
     clipLines(app, 'Gamma', 4);
     await app.resize(360);
     assert.ok(sumCtl(app, 'Gamma') && sumClip(app, 'Gamma').className.includes('over'), 'back at 360 px: the fade and the control again');
-    assert.equal(sumBubble(app, 'Gamma'), null, 'and the bubble closed at 414 px stays closed');
+    assert.ok(sumBubble(app, 'Gamma') === null, 'and the bubble closed at 414 px stays closed');
     // Nothing measured (no width yet): the last answer stands, the screen is not redrawn for it.
     const c = sumClip(app, 'Gamma');
     delete c.clientHeight;
@@ -312,7 +312,7 @@ test('AC54 (a) (2026-10-15): "no summary in this project\'s README" and "summary
     }
     await app.resize(360);
     for (const n of ['Alpha', 'Beta']) {
-      assert.equal(sumCtl(app, n), null, `${n}: no control for the desk's own words`);
+      assert.ok(sumCtl(app, n) === null, `${n}: no control for the desk's own words`);
       assert.match(byClass(card(app, n), 'sb-sum')[0].textContent, /no summary in this project's README|summary not available/);
     }
   } finally {
@@ -402,11 +402,11 @@ test('AC54 (a) + AC56 (build review B1), on AC82\'s tiles: one tap on another ti
     for (const n of ['Alpha', 'Gamma']) {
       await app.tap(sumCtl(app, n));
       assert.deepEqual(open(), [n], `one tap opens ${n}'s, straight from the open one`);
-      assert.equal(document.activeElement, sumCtl(app, n));
+      assert.ok(document.activeElement === sumCtl(app, n), 'not the element expected: document.activeElement is not sumCtl(app, n)');
     }
     await app.tap(app.view);
     assert.deepEqual(open(), [], 'a tap outside closes it');
-    assert.equal(document.activeElement, sumCtl(app, 'Gamma'), 'with focus back on its control (AC56)');
+    assert.ok(document.activeElement === sumCtl(app, 'Gamma'), 'with focus back on its control (AC56)');
     await app.tap(sumCtl(app, 'Beta'));
     assert.deepEqual(open(), ['Beta'], 'and one tap on Beta\'s then opens it');
   } finally {

@@ -17,7 +17,7 @@ import { homeModel, homeNode, bannerNodes, badgeOf, deskStatus, readStateOf, clo
 import { drawnWaiting } from './S-018/drawn.mjs';
 import { shellTree, textOf, controlsOf, toHtml, SHELL_WORDS } from '../../src/lib/tl-shell.js';
 import { place } from '../../src/lib/tl-address.js';
-import { saidLine, SAID_KEY } from '../../src/public/timeline.js';
+import { saidLine, SAID_KEY, runsAtWork } from '../../src/public/timeline.js';
 import { PLACE_KEY } from '../../src/lib/tl-place.js';
 import { run } from './S-018/adapter.mjs';
 
@@ -155,7 +155,15 @@ test('AC54: nothing waits and every project read: the calm line, its as-of time 
   const m = homeModel({ now: NOW, projects: okAll(), waiting: [], feed: { feed: 'desk-notify', state: 'up', since: ago(9) } });
   assert.ok(m.calm);
   const t = textOf(drawHome(m));
-  assert.match(t, /Nothing needs you\. All 3 projects are quiet\. Read 1 min ago, as of 11:24 am\./);
+  assert.match(t, /Nothing needs you\. Nothing waits on you in any of your 3 projects\. Read 1 min ago, as of 11:24 am\./);
+  // home reads no session and no run, so it calls no project quiet; before a read has worked it is not green "Live" either
+  assert.doesNotMatch(t, /\bquiet\b/);
+  const one = homeModel({ now: NOW, projects: projects([{ ok: ago(1), failed: null }]).slice(0, 1), waiting: [], feed: null });
+  assert.match(textOf(drawHome(one)), /Nothing waits on you in your one project\. Read /);
+  for (const x of [t, textOf(drawHome(one))]) assert.doesNotMatch(x, /page says|AI team/, 'no page tells all that is at work');
+  const lab = (x) => byTag(drawHome(x), (y) => /^lab\b/.test(y.attrs.class || ''))[0].attrs.class;
+  assert.equal(lab(m), 'lab');
+  assert.equal(lab(homeModel({ now: NOW, projects: projects([{ ok: null }, { ok: null }, { ok: null }]), waiting: [], feed: null })), 'lab unread');
   assert.match(t, /Live · as of 11:24 am/);
   assert.doesNotMatch(t, /Your actions|Stopped since|Late:|cannot tell a stopped feed/);
   assert.deepEqual(badgeOf(m), { count: 0, label: 'Needs you, nothing waiting' });
@@ -544,4 +552,30 @@ test('Design round 2, 2: the dark Needs-you badge is the library\'s (bundle.css:
   const { readFileSync: rf } = await import('node:fs');
   const css = rf(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
   assert.match(css, /@media \(prefers-color-scheme: dark\) \{\n  \.tl-tbadge \{ color: #1c1c1e; background: #e5e5ea; box-shadow: 0 0 0 2px #2c2c2e; \}/);
+});
+
+test('AC5: on home\'s strip a stop or a gate that waits on the owner is amber, as a question is, never the red of failed', () => {
+  const ps = okAll();
+  const at = (kind) => ({ id: `e-${kind}`, project: ps[0].project, kind, waits_on_owner: true, state: 'waiting on you', occurred_at: ago(600), recorded_at: ago(600) });
+  ps[0].strip = { events: ['stop', 'gate', 'question'].map(at), at: ago(1) };
+  const h = toHtml(drawHome(homeModel({ now: NOW, projects: ps, waiting: ranked([entry({ id: 'question:q', due_at: ago(600) })]) })));
+  assert.equal(h.split('class="ev wait"').length, 4);
+  assert.doesNotMatch(h, /class="ev bad"/);
+  assert.match(readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8'), /\.tl-strip \.ev\.wait \{ fill: var\(--status-wait-dot\); \}/);
+});
+
+test('AC54: the calm line names a run at work by its workflow and project, several as a count, from what the desk has read, and calls nothing quiet', () => {
+  const line = (...runs) => { const ps = okAll(); runs.forEach((r, i) => { ps[i].runs = r; }); return textOf(drawHome(homeModel({ now: NOW, projects: ps, waiting: [], feed: null }))); };
+  const [a, b] = okAll().map((p) => p.project.split('/')[1]);
+  assert.match(line(['Governance']), new RegExp(`any of your 3 projects\\. The pipeline is at work in ${a}: Governance\\. Read `));
+  assert.match(line(['Governance', 'Build'], ['Tests']), new RegExp(`at work in ${a}: 2 runs; in ${b}: Tests\\. Read `));
+  assert.doesNotMatch(line(), /pipeline|(is|are) quiet/);
+  // the runs on main's head, which every poll reads; J15's list only where the newest poll brought it
+  const run_ = (id, name, status) => ({ id, name, status, path: `.github/workflows/${name}.yml`, run_number: id, event: 'push', head_sha: 'a' });
+  const snap = { lastSuccessAt: NOWMS, checkPages: [JSON.stringify({ workflow_runs: [run_(1, 'Governance', 'in_progress'), run_(2, 'Build', 'completed'), run_(3, 'desk-deploy', 'waiting')] })] };
+  assert.deepEqual(runsAtWork(snap, null), ['Governance'], 'desk-deploy is held for approval: not at work');
+  const active = [run_(9, 'Orchestrator', 'queued'), run_(10, 'desk-deploy', 'waiting')];
+  assert.deepEqual(runsAtWork(snap, { active, activeNewest: true }), ['Orchestrator']);
+  assert.deepEqual(runsAtWork(snap, { active, activeNewest: false }), ['Governance'], 'a page left since: its runs may have ended');
+  assert.deepEqual(runsAtWork({ lastSuccessAt: NOWMS, checkPages: null }, null), []);
 });

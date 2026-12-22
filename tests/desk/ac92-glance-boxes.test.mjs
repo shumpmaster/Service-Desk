@@ -268,7 +268,7 @@ function pageBox(app, name, tally) {
       const t = nodeOf(tree, keyed(app, 'tally'));
       assert.deepEqual([plain(t.style.get('font-size')), plain(t.style.get('font-weight')), plain(t.style.get('color'))], ['12px', '400', T[theme].ink2], `${name}, ${theme}: the tally --t-small --ink2`);
       const b = t.kids.find((x) => x.tag === 'b');
-      if (/^no milestones tracked yet/.test(tally)) assert.equal(b, undefined, `${name}: nothing bold, never "0 of 0"`);
+      if (/^no milestones tracked yet/.test(tally)) assert.ok(b === undefined, `${name}: nothing bold, never "0 of 0"`);
       else assert.deepEqual([plain(b.style.get('font-size')), plain(b.style.get('font-weight')), plain(b.style.get('color'))], ['12px', '500', T[theme].ink], `${name}, ${theme}: "<R> of <T>" 500 12 px ink`);
     }
     // Never vermilion, green or red in it (AC92 (a) and (e)).

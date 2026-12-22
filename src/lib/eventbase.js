@@ -77,9 +77,14 @@ export function trailers(msg) {
 /** A role as a trailer or a line names it: the id the roster writes, as given. */
 export const roleOf = (v) => String(v).trim().replace(/^agent\s+/i, '');
 
-/** J1's writer for a record an agent wrote: `the Orchestrator`, or `agent <role>`. */
+/**
+ * J1's writer for a record an agent wrote: `the Orchestrator`, or `agent <role>`. A name that is no role of any roster
+ * (a commit's author name, as `Claude`) is none of AC3's writers: `not recorded`.
+ */
 export function writerOfRole(role) {
-  return roleOf(role).toLowerCase() === 'orchestrator' ? 'the Orchestrator' : `agent ${roleOf(role)}`;
+  const id = roleOf(role);
+  if (id.toLowerCase() === 'orchestrator') return 'the Orchestrator';
+  return Object.values(ROSTERS).some((r) => r.includes(id)) ? `agent ${id}` : NR;
 }
 
 /** The session a commit's `Agent-Session:` trailer names; a headless run's (`gha-<run>`) names none (J1). */
@@ -163,8 +168,8 @@ export function writtenBy(c) {
 /**
  * A commit's files as the record readers take them: J1's `files` (what GitHub's commit read lists), and the record files
  * the page's reads found it adds (S-025 AC1: `adds`, each path's adding commit by its history on main) or changes
- * (`changes`: a spec's whole history on main, read with its adding commit, for "A spec is frozen", :120). `adds` and
- * `changes` date and attribute records only; AC51's placing of sessions reads `files` alone (S-025 AC8).
+ * (`changes`: a spec's whole history on main, read with its adding commit, for "A spec is frozen", :120). AC51 places a
+ * session that has ended by either; one still open by `files` alone (S-025 AC8; sessionevents.js).
  */
 export function filesOf(c) {
   const own = list(c && c.files);

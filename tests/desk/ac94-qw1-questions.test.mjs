@@ -304,7 +304,7 @@ test('AC94 (P-001-m3g-length, B): the first three questions in the section\'s or
       const fourth = qcards(app)[3];
       await app.tap(findAll(fourth, (e) => e.dataset && /^fold:qchoices:/.test(e.dataset.k || ''))[0]);
       const again = qcard(app, fourth.attrs['data-card']);
-      assert.equal(again, fourth, 'in place');
+      assert.ok(again === fourth, 'in place');
       assert.ok(byClass(again, 'v2-abtn').length > 0, 'its choices open');
       assert.equal(findAll(again, (e) => e.dataset && /^fold:qchoices:/.test(e.dataset.k || ''))[0].attrs['aria-expanded'], 'true');
     } finally {
@@ -367,7 +367,7 @@ test('AC94 (C, (a)): a kicked-back question in the section — "Kicked back · Q
     await app.advance(HOLD_MS + 50);
     assert.equal(byClass(app.view, 'lifted').length, 0, 'never dragged from the section');
     await app.tap(keyed(app, `qdone:${id}`));
-    assert.equal(qcard(app, id), null, 'out of the section');
+    assert.ok(qcard(app, id) === null, 'out of the section');
     assert.ok(byClass(lane(app, 'done'), 'v2-card conf').some((x) => x.textContent.includes('How long should Done keep its cards?')), 'in Done, confirming');
     assert.equal(badge(app), before - 1, 'left the count at once');
     await app.tap(findAll(lane(app, 'done'), (e) => e.tag === 'button' && e.textContent === 'Undo')[0]);
@@ -391,21 +391,21 @@ test('AC94 + AC95\'s "A held question" (answer 3; until QW3 at the head of its g
     // round 1", N1, corrects AC94's "Settled from QW1's build", 5): the line is .v2-heldl, --t-small --ink, under the title.
     const heldLine = byClass(c, 'v2-heldl')[0];
     assert.equal(heldLine.textContent, SECTION_WORDS.heldLine);
-    assert.equal(c.children[c.children.indexOf(byClass(c, 'v2-t')[0]) + 1], heldLine, 'under its title');
+    assert.ok(c.children[c.children.indexOf(byClass(c, 'v2-t')[0]) + 1] === heldLine, 'under its title');
     assert.equal(byClass(c, 'v2-body').filter((x) => x.textContent === SECTION_WORDS.heldLine).length, 0, 'no longer --t-body');
     assert.equal(SECTION_WORDS.heldLine, 'Also asked in your session: answer in one place');
     assert.equal(choiceLinks(c).length, 4, 'its choices live');
-    assert.equal(keyed(app, `qdone:${id}`), null, 'no "Done ✓"');
+    assert.ok(keyed(app, `qdone:${id}`) === null, 'no "Done ✓"');
     assert.deepEqual(byClass(c, 'v2-step').map((s) => s.textContent), ['More about it ›']);
     assert.equal(keyed(app, 'qhead').textContent, 'Questions for you · 1 · 1 being asked in your session');
-    assert.equal(keyed(app, 'ql:asking'), null);
+    assert.ok(keyed(app, 'ql:asking') === null, 'drawn, and it should not be: keyed(app, \'ql:asking\')');
     await app.go('#/waiting');
     assert.equal(keyed(app, 'grp:qsec:Beta').textContent, 'Beta1', 'its group counts the kicked-back one only');
     assert.equal(keyed(app, 'qhead').textContent, 'Questions for you · 5 · 1 being asked in your session');
     // Its sheet, from "More about it ›": its choices, no "Move to Done".
     await app.go(keyed(app, `qmore:${id}`).attrs.href);
     assert.equal(choiceLinks(sheet(app)).length, 4);
-    assert.equal(keyed(app, 'sheet-done'), null, 'nothing to mark');
+    assert.ok(keyed(app, 'sheet-done') === null, 'nothing to mark');
   } finally {
     app.restore();
   }
@@ -612,7 +612,7 @@ test('AC94 (C, (f)): a question stays in the section after a tap on its choice; 
     s.repos[KINDS].pulls.push(answer);
     s.repos[KINDS].prFiles = { 70: [{ filename: 'decisions/questions/Kinds-lettered.md', status: 'added' }, { filename: K.lettered, status: 'removed' }] };
     await app.advance(2 * POLL_MS);
-    assert.equal(qcard(app, id), null, 'its answer\'s pull request open: out of the section');
+    assert.ok(qcard(app, id) === null, 'its answer\'s pull request open: out of the section');
     assert.equal(keyed(app, 'ql:answerRecording').textContent, 'Your answer is being recorded: 1');
   } finally {
     app.restore();
@@ -622,7 +622,7 @@ test('AC94 (C, (f)): a question stays in the section after a tap on its choice; 
   try {
     s2.repos[KINDS].commit({ 'decisions/questions/Kinds-lettered.md': 'Ruling: A\n\nMade up, NOT real.\n' });
     await app2.advance(2 * POLL_MS);
-    assert.equal(qcard(app2, id), null, 'the answer on the default branch: gone');
+    assert.ok(qcard(app2, id) === null, 'the answer on the default branch: gone');
     assert.equal(headCount(app2), 6);
   } finally {
     app2.restore();
@@ -643,7 +643,7 @@ test('AC94 ("Before and around a link"): AC77\'s re-read before a section link, 
     await app.flush();
     assert.equal(prevented, true, 'held back for the re-read');
     assert.deepEqual(opened, [], 'nothing opens');
-    assert.equal(qcard(app, id), null, 'answered: it has left the section');
+    assert.ok(qcard(app, id) === null, 'answered: it has left the section');
     assert.deepEqual(byClass(section(app), 'v2-recheck').map((x) => x.textContent), ["Which colour should a kicked-back card's icon take?: Already answered: Ruling: B — made up, NOT real"],
       'said in the section, once, with no link');
   } finally {
@@ -757,7 +757,7 @@ test('AC94: each control a target of at least 24 × 24 px ("Done ✓" a 28 px `.
     for (const el of [...byClass(c, 'v2-abtn'), ...byClass(c, 'v2-fold'), ...byClass(c, 'v2-step')]) {
       let n = el;
       while (n && n !== body) n = n.parent;
-      assert.equal(n, body, `${el.textContent}: inside the raised part`);
+      assert.ok(n === body, `${el.textContent}: inside the raised part`);
     }
     // Focus order: the first focusable element after the title is in the section.
     const all = findAll(app.view, () => true);
@@ -1008,7 +1008,7 @@ test('AC94 (settled, 2; round 2, B1): a question that leaves the section by "Don
   try {
     const id = await failedReread(s, app);
     await app.tap(keyed(app, `qdone:${id}`));
-    assert.equal(qcard(app, id), null, 'marked: out of the section');
+    assert.ok(qcard(app, id) === null, 'marked: out of the section');
     assert.doesNotMatch(section(app).textContent, /couldn't check|anyway/i);
     assert.deepEqual(byClass(section(app), 'v2-recheck'), [], 'nothing said for it');
     await app.advance(POLL_MS);
@@ -1026,7 +1026,7 @@ test('AC94 (settled, 2; round 2, B1): a question answered by an ordinary read af
     s.repos[KINDS].commit({ 'decisions/questions/Kinds-lettered.md': 'Ruling: A — made up, NOT real\n' });
     await app.advance(POLL_MS);
     await app.advance(POLL_MS);
-    assert.equal(qcard(app, id), null, 'answered: out of the section');
+    assert.ok(qcard(app, id) === null, 'answered: out of the section');
     assert.doesNotMatch(section(app).textContent, /couldn't check|anyway/i);
     assert.deepEqual(byClass(section(app), 'v2-recheck'), [], 'nothing said: no re-read found it answered');
   } finally {
@@ -1045,7 +1045,7 @@ test('AC94 (settled, 2; round 2, B1): a re-read that couldn\'t check, then one t
     s.repos[KINDS].commit({ 'decisions/questions/Kinds-lettered.md': 'Ruling: A — made up, NOT real\n' });
     choiceLinks(qcard(app, id))[0].dispatch('click', { preventDefault() {} });
     await app.flush();
-    assert.equal(qcard(app, id), null, 'answered: out of the section');
+    assert.ok(qcard(app, id) === null, 'answered: out of the section');
     assert.deepEqual(byClass(section(app), 'v2-recheck').map((x) => x.textContent),
       ["Which colour should a kicked-back card's icon take?: Already answered: Ruling: A — made up, NOT real"], 'alone');
     await app.advance(POLL_MS);
@@ -1246,7 +1246,7 @@ test('AC94 (settled, 2) + AC56 (round 3, N2 (b)): a sheet open over Waiting keep
     assert.ok(sheet(app), 'the sheet still open');
     assert.equal(couldnt(sheet(app)), 1, 'its words kept while it is open');
     await app.go('#/waiting');
-    assert.equal(qcard(app, id), null, 'closed: out of the section');
+    assert.ok(qcard(app, id) === null, 'closed: out of the section');
     assert.equal(couldnt(app.view), 0, 'and its words dropped');
   } finally {
     app.restore();
@@ -1261,7 +1261,7 @@ test('AC94 (settled, 2; round 3, N2 (c)): a "couldn\'t check" is dropped when it
     await failedTap(s, app, () => qcard(app, id));
     s.repos[KINDS].fail = null;
     await app.tap(keyed(app, `qdone:${id}`));
-    assert.equal(qcard(app, id), null, 'marked: out of the section');
+    assert.ok(qcard(app, id) === null, 'marked: out of the section');
     await app.tap(findAll(lane(app, 'done'), (e) => e.tag === 'button' && e.textContent === 'Undo')[0]);
     assert.ok(qcard(app, id), '"Undo": back in the section');
     assert.equal(couldnt(qcard(app, id)), 0, 'without its old words');

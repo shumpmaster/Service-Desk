@@ -165,7 +165,7 @@ test('AC91 (h): the sheet\'s opening is the card\'s section 1\'s whole first lin
     measure(lead, 3, 21.75, 3);
     await app.resize(360);
     assert.doesNotMatch(keyed(app, `clip:gopen:${G4}`).className, /\bover\b/);
-    assert.equal(keyed(app, `clipbtn:gopen:${G4}`), null);
+    assert.ok(keyed(app, `clipbtn:gopen:${G4}`) === null, 'drawn, and it should not be: keyed(app, `clipbtn:gopen:${G4}`)');
     // Past three: faded at the cut, "Read it all" opening the whole in place.
     measure(keyed(app, `clip:gopen:${G4}`), 5, 21.75, 3);
     await app.resize(360);
@@ -265,7 +265,7 @@ test('AC91 (h), from G4: a gate card not read yet (its file listed, its read sti
     assert.equal(sheetTitle(app), 'The Launch gate · P-004', 'as its sheet\'s title');
     const unread = keyed(app, 'gopen-reading');
     assert.equal(unread.textContent, "The card's file: not available", 'an unknown said in words (part A item 5)');
-    assert.equal(keyed(app, `clip:gopen:${G4}`), null, 'no opening drawn for a card not read');
+    assert.ok(keyed(app, `clip:gopen:${G4}`) === null, 'no opening drawn for a card not read');
     const parts = sheet(app).children.map((c) => c.attrs && c.attrs['data-k']);
     assert.ok(parts.indexOf('gopen-reading') > -1, 'in the opening\'s place');
     assert.ok(byClass(sheet(app), 'v2-stitle')[0].textContent === 'The Launch gate · P-004');
@@ -284,7 +284,7 @@ test('AC91 (h), from G4: a gate card not read yet (its file listed, its read sti
   try {
     await read.go(route(G4));
     assert.equal(sheetTitle(read), 'The Launch gate, case 1 · P-004');
-    assert.equal(keyed(read, 'gopen-reading'), null);
+    assert.ok(keyed(read, 'gopen-reading') === null, 'drawn, and it should not be: keyed(read, \'gopen-reading\')');
     assert.equal(keyed(read, `clip:gopen:${G4}`).textContent, FIRST);
   } finally {
     read.restore();

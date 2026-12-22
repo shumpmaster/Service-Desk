@@ -157,7 +157,7 @@ test('AC74 (2026-10-19): the tap is followed once the project is read, not befor
     await app.go('#/');
     await app.advance(60_000);
     assert.equal(app.loc.hash, '#/', 'followed once only');
-    assert.equal(banner(app), null, 'its line stays with the screen it opened');
+    assert.ok(banner(app) === null, 'its line stays with the screen it opened');
   } finally {
     app.restore();
   }

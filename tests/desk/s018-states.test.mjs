@@ -27,7 +27,7 @@ test('AC5: waiting on you never takes the colour of failed or stalled; a name ou
 });
 
 test('words: the desk\'s own, and `other` keeps the record\'s word', () => {
-  assert.equal(stateWord('waiting on you'), 'Yours · waiting');
+  assert.equal(stateWord('waiting on you'), 'Waiting on you');
   assert.equal(stateWord('passed'), 'Passed');
   assert.equal(stateWord('other', 'neutral'), 'neutral');
   assert.equal(stateWord('other'), 'Other');

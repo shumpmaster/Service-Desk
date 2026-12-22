@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-22: 115 active rulings and 0 kills, from 131 ledger entries.
+As of 2026-12-22: 116 active rulings and 0 kills, from 132 ledger entries.
 
 ## Active rulings
 
@@ -87,6 +87,7 @@ As of 2026-12-22: 115 active rulings and 0 kills, from 131 ledger entries.
 | L-0130 | Four pieces of work. (1) A new device's timeline shows quickly; the first open of about 40 minutes with no list, accepted at S-025's freeze, … | 2026-12-22 | never |
 | L-0131 | Neither 40 nor 20 minutes is acceptable. The changed plan aims for as near no wait as possible on a new device, and whatever research … | 2026-12-22 | never |
 | L-0132 | Look A. The bar and panel must read as glass, which they did not on the owner's phone, so the mockup is redone and shown … | 2026-12-22 | never |
+| L-0133 | All three approved. The ready-made file is the way a new device's list shows first; how it is confirmed, what stands in when it is … | 2026-12-22 | never |
 
 ### project
 | ID | Decision | Since | Expires |

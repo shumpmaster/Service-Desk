@@ -1826,3 +1826,18 @@ options_considered: B, a sheet from the bottom
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-22: "A looks great, the glass isn't really there though")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0133 — A ready-made file kept in each project shows a new device's timeline; "not recorded" lines leave the cards; the Needs you tab stays
+date: 2026-12-22
+type: ruling
+supersedes: []
+spec: S-025
+scope: P-005
+expires: never
+asked: A ready-made file in each project's own repository, holding its finished list, showed a new device's rows in 2.1 to 2.7 seconds in a phone-like browser on normal signal (docs/reports/P-005-fast-first-open-index-test.md). It needs a small automatic job in each project to keep it current. Also put again: leave card lines that only say "not recorded" off, and keep the Needs you tab for what was sent and answered (L-0132).
+decision: All three approved. The ready-made file is the way a new device's list shows first; how it is confirmed, what stands in when it is missing, where it is stored and how it is protected are the draft plan's to settle. The job's workflow and permissions still come to the owner as a change of their own before they run (R3).
+licenses_next: the draft plan built on the ready-made file; the cards and the tab as recommended
+options_considered: direct reading alone, newest first (about 5 seconds to first rows and up to 3 minutes for the rest, estimated); Git's own download (being tested, may confirm the list and stand in for a missing file)
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-22: "I approve your recs. And the ready made file")
+proposed_by: chief-of-staff
+reversibility: reversible

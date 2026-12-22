@@ -137,8 +137,9 @@ test('J12: the kept fields only — number, title, state, the times, head branch
   const k = keptPull(n, 'FAILURE');
   // Rewritten in VT1 of M3B (forced: J12, changed for M3B, adds `valueCheck` and `valueCheckLine` to the kept entry).
   assert.deepEqual(Object.keys(k).sort(), ['checks', 'createdAt', 'estimate', 'estimateLine', 'head', 'job', 'mergeCommit', 'mergedAt', 'number', 'parts', 'state', 'title',
-    'valueCheck', 'valueCheckLine'],
+    'valueCheck', 'valueCheckLine', 'words'],
     'from 2026-10-17 the job\'s yes or no, never the merge commit\'s message; from 2026-10-19 the estimate-only yes or no, never the paths; from VT1 the weekly value check\'s two');
+  assert.deepEqual(k.words, { milestone: 'MD3' }, 'forced by S-020 (M7): what the timeline\'s event reader takes, none of the opening paragraph with no `## Purpose`');
   assert.equal(k.valueCheck, false);
   assert.equal(k.valueCheckLine, false);
   assert.equal(k.job, false);

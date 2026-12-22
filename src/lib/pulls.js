@@ -14,9 +14,11 @@ export const PULLS_MAX_PAGES = 3;
 // ahead by milestones"): each kept entry also holds whether it is estimate-only (AC60), so the key
 // moved on again and v2 is removed on load too. v4 from stage VT1 of M3B (J12 and AC60, changed for M3B): each kept
 // entry also holds whether it is a weekly value check (`valueCheck` and `valueCheckLine`), so the key moved on again and
-// v3 is removed on load, every entry read again from J12, so none lacks them.
-export const PULLS_KEY = 'desk-pulls-v4';
-export const OLD_PULLS_KEYS = ['desk-pulls-v1', 'desk-pulls-v2', 'desk-pulls-v3'];
+// v3 is removed on load, every entry read again from J12, so none lacks them. v5 from S-020 (M7; AC55, J17): each kept
+// entry also holds what the timeline's event reader takes from a body (`words`, bodyWords below), so the key moved on
+// again and v4 is removed on load.
+export const PULLS_KEY = 'desk-pulls-v5';
+export const OLD_PULLS_KEYS = ['desk-pulls-v1', 'desk-pulls-v2', 'desk-pulls-v3', 'desk-pulls-v4'];
 /** AC60's estimate-only exception (J14): the one path such a pull request changes. */
 export const ESTIMATE_PATH = 'intake/estimates.jsonl';
 /** AC60: an estimate pull request's `Milestone:` line, exactly, after trimming. */
@@ -165,6 +167,53 @@ export function prBodyParts(body) {
 }
 
 // ---------------------------------------------------------------------------
+// S-020 (M7; AC55, J17, AC12): what the timeline takes from a body, and nothing more of it is kept.
+
+/** The `## Purpose` section's first paragraph (AGENTS.md §4: one sentence), on one line: '' where the section is empty, null with no such heading. */
+function purposeOf(body) {
+  const lines = String(body == null ? '' : body).replace(/\r\n?/g, '\n').split('\n');
+  const i = lines.findIndex((l) => /^## Purpose[ \t]*$/.test(l));
+  if (i < 0) return null;
+  const out = [];
+  for (const l of lines.slice(i + 1)) {
+    if (l.startsWith('#') || (!l.trim() && out.length)) break;
+    if (l.trim()) out.push(l.trim());
+  }
+  return out.join(' ');
+}
+
+/**
+ * The parts of a body the event reader (events.js) reads, each as it finds it: { milestone, the first `Milestone:` line's
+ * value; session, the id in the body's first session link; purpose, purposeOf's; opening, the paragraph under "What this
+ * means for you", from which the outcome comes }, a part the body lacks left out. The reader takes an outcome only from a
+ * body with a `## Purpose` section, so the paragraph is kept only for one. null for a pull request with no body.
+ */
+export function bodyWords(body) {
+  if (!body) return null;
+  const b = String(body).replace(/\r\n?/g, '\n');
+  const out = {};
+  const ms = /^Milestone:[ \t]*(.+?)\s*$/m.exec(b);
+  if (ms) out.milestone = ms[1];
+  const link = /claude\.ai\/code\/(session_[A-Za-z0-9]+)/.exec(b);
+  if (link) out.session = link[1];
+  const purpose = purposeOf(b);
+  if (purpose != null) {
+    out.purpose = purpose;
+    const o = /^## What this means for you[ \t]*\n+([\s\S]*?)(?:\n[ \t]*\n|$(?![\s\S]))/m.exec(b);
+    if (o && o[1].trim()) out.opening = o[1];
+  }
+  return out;
+}
+
+/** A body of only the parts kept (bodyWords), in the form the event reader reads: it gives the event the whole body gives. */
+export function bodyOfWords(w) {
+  if (!w) return '';
+  const parts = [w.milestone != null ? `Milestone: ${w.milestone}` : null, w.session ? `https://claude.ai/code/${w.session}` : null,
+    w.opening ? `## What this means for you\n\n${w.opening}` : null, w.purpose != null ? `## Purpose\n\n${w.purpose}` : null];
+  return `${parts.filter((x) => x != null).join('\n\n')}\n`;
+}
+
+// ---------------------------------------------------------------------------
 // J12, the asks-merge job's merges (from 2026-10-17; the owner's answer "B. Off the Timeline
 // (Recommended)", decisions/questions/P-001-asks-merge-on-desk.md).
 
@@ -298,7 +347,8 @@ export const estimateLine = (body) => milestoneLineValue(body) === ESTIMATE_MILE
  * 2026-10-19; never the paths); and `estimateLine`, whether its `Milestone:` line, trimmed as a whole,
  * is exactly `none (a rough estimate)` (AC60's exact match, worked out here since the body is not
  * kept); from VT1 (J12 changed for M3B), `valueCheck` and `valueCheckLine`, worked out the same way for
- * `intake/value-checks.jsonl` and `none (a weekly value check)`. `filesUnread`: the answer's field error on its changed paths.
+ * `intake/value-checks.jsonl` and `none (a weekly value check)`; and `words`, what the timeline's event reader takes from
+ * the body (S-020; bodyWords). `filesUnread`: the answer's field error on its changed paths.
  */
 export function keptPull(n, checks, filesUnread = false) {
   const out = {
@@ -308,6 +358,7 @@ export function keptPull(n, checks, filesUnread = false) {
     checks, parts: prBodyParts(n.body), estimate: estimateOnly(n, filesUnread), estimateLine: estimateLine(n.body),
     // J12, changed for M3B (VT1): whether it is a weekly value check's, never the paths or the line itself.
     valueCheck: valueCheckOnly(n, filesUnread), valueCheckLine: valueCheckLine(n.body),
+    words: bodyWords(n.body),
   };
   const job = isJobMerge(n.mergeCommit);
   if (job !== null) out.job = job;

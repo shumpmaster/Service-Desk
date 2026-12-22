@@ -70,8 +70,8 @@ test('J12 (value checks): one changed path, intake/value-checks.jsonl, gives yes
 });
 
 test('J12 (value checks): the kept list moves to desk-pulls-v4; an entry kept under desk-pulls-v3 is removed on load and read again from J12, so none lacks the two yes or nos; the requests per J12 read are unchanged', async () => {
-  assert.equal(PULLS_KEY, 'desk-pulls-v4');
-  assert.deepEqual(OLD_PULLS_KEYS, ['desk-pulls-v1', 'desk-pulls-v2', 'desk-pulls-v3']);
+  assert.equal(PULLS_KEY, 'desk-pulls-v5'); // forced by S-020 (M7): the words the timeline reads moved the key on
+  assert.deepEqual(OLD_PULLS_KEYS, ['desk-pulls-v1', 'desk-pulls-v2', 'desk-pulls-v3', 'desk-pulls-v4']);
   // A v3 entry, as a device that loaded the desk before VT1 holds it: no value-check yes or no.
   const v3 = { [SD3.name]: { day: '2026-10-18', head: null, tooMany: false, pulls: judgePulls(answerOf([chk(990)])).pulls.map((p) => { const q = { ...p }; delete q.valueCheck; delete q.valueCheckLine; return q; }) } };
   const backing = new Map([['desk-pulls-v3', JSON.stringify(v3)]]);
@@ -86,7 +86,7 @@ test('J12 (value checks): the kept list moves to desk-pulls-v4; an entry kept un
   await clock.runUntil(clock.now() + 3 * POLL_MS);
   desk.stop();
   assert.equal(server.calls.filter((c) => c.path === '/api/blobs' && c.body.pulls).length, 1, 'one J12 read, as before');
-  const kept = JSON.parse(backing.get('desk-pulls-v4'))[SD3.name].pulls;
+  const kept = JSON.parse(backing.get(PULLS_KEY))[SD3.name].pulls;
   assert.ok(kept.every((p) => typeof p.valueCheck === 'boolean' && typeof p.valueCheckLine === 'boolean'), 'every entry read again, with both');
   assert.deepEqual(kept.filter((p) => p.valueCheck && p.valueCheckLine).map((p) => p.number), [990]);
 });

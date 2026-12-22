@@ -2119,7 +2119,9 @@ export function createDesk(opts) {
       // J12: the pull requests kept (null until a read has answered on this device), and how the reads stand.
       // current: the kept list is today's read at this head, with no failure since and no cold read under way (AC72).
       pulls: { list: j.pulls, failure: j.failure, rate: j.rate === true, tooMany: j.tooMany, fieldError: j.fieldError, reading: Boolean(j.cold),
-        current: Boolean(j.pulls) && !j.failure && !j.cold && j.head === st.head } };
+        current: Boolean(j.pulls) && !j.failure && !j.cold && j.head === st.head,
+        // S-020: the device's first read of them is due or under way and none has failed, so what they say is not read yet
+        unread: Boolean(opts.j11) && st.project.model === 'v3' && j.day == null && !j.failure } };
   };
   return desk;
 }

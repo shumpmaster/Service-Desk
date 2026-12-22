@@ -17,6 +17,7 @@ import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting
 import { pageModel, pageNode, pageLabelPhase, PAGE_SIZE } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
+import { bodyOfWords, bodyWords } from './lib/pulls.js';
 // piece 13: the bell, its sheet and the last look, kept on this device only (J14, AC50)
 import { readLook, markSeen, bellModel, homeBell, bellSheetNode } from './lib/tl-bell.js';
 import { centreY, installMap } from './lib/tl-map.js';
@@ -122,12 +123,63 @@ export function pageForm(repo, pr, snap) {
   const base = pr.form();
   const files = { ...base.files };
   const { read: sessionsRead } = sessionFiles(snap, files);
-  const kept = snap.pulls && Array.isArray(snap.pulls.list) ? snap.pulls.list : [];
-  const pulls = kept.filter((x) => x && Number.isInteger(x.number)).map((x) => ({ number: x.number, title: x.title || '', body: '',
+  const pulls = pullsOf(snap).map((x) => ({ number: x.number, title: x.title || '', body: bodyOfWords(x.words),
     state: typeof x.state === 'string' ? x.state.toLowerCase() : null, created_at: x.createdAt || null, merged_at: x.mergedAt || null,
-    merge_commit_sha: x.mergeCommit || null, head: { ref: x.head || null }, html_url: `https://github.com/${repo}/pull/${x.number}` }));
+    merge_commit_sha: x.mergeCommit || null, head: { ref: x.head || null, ...(x.headSha ? { sha: x.headSha } : {}) }, html_url: `https://github.com/${repo}/pull/${x.number}` }));
   return { form: { ...base, files, pulls }, sessionsRead, branchesUnread: false };
 }
+
+const openCache = new WeakMap();
+const pullsCache = new WeakMap();
+const pullsKeys = new WeakMap();
+/**
+ * The pull requests the timeline draws: those J12 keeps, and GitHub's open list as each poll reads it, from which an open
+ * one's title and words come (S-001 J12: "An open pull request's body and title come from J1's open list on every poll"),
+ * one opened since J12's last read among them. Only the parts of a body the event reader takes are held (pulls.js
+ * bodyWords). Worked out once for each list read.
+ */
+function openPulls(pages) {
+  if (!Array.isArray(pages)) return [];
+  if (openCache.has(pages)) return openCache.get(pages);
+  const out = [];
+  for (const raw of pages) {
+    let list = null;
+    try { list = JSON.parse(raw); } catch { /* a page that can't be parsed adds nothing: J12's entries stand */ }
+    for (const p of Array.isArray(list) ? list : []) {
+      if (!p || !Number.isInteger(p.number) || typeof p.title !== 'string' || !p.head) continue;
+      const main = p.base && p.base.repo && p.base.repo.default_branch;
+      if (main && p.base.ref !== main) continue; // J12's rule: those into the default branch
+      out.push({ number: p.number, title: p.title, state: 'OPEN', createdAt: p.created_at || null, head: p.head.ref || null, headSha: p.head.sha || null, words: bodyWords(p.body) });
+    }
+  }
+  openCache.set(pages, out);
+  return out;
+}
+function pullsOf(snap) {
+  const list = snap.pulls && Array.isArray(snap.pulls.list) ? snap.pulls.list : [];
+  const hit = pullsCache.get(list);
+  if (hit && hit.pages === snap.pullPages) return hit.out;
+  const by = new Map(list.filter((x) => x && Number.isInteger(x.number)).map((x) => [x.number, x]));
+  for (const x of openPulls(snap.pullPages)) {
+    const k = by.get(x.number);
+    if (!k || !k.mergedAt) by.set(x.number, { ...k, ...x });
+  }
+  const out = [...by.values()];
+  pullsCache.set(list, { pages: snap.pullPages, out });
+  return out;
+}
+/** What the list draws of the pull requests, as one short key: a body or a title edited has the list built again (S-025 AC5). */
+function pullsKeyOf(pulls) {
+  if (pullsKeys.has(pulls)) return pullsKeys.get(pulls);
+  let h = 5381;
+  const t = JSON.stringify(pulls.map((x) => [x.number, x.state, x.mergedAt || null, x.title, x.head, x.headSha || null, x.words || null]));
+  for (let i = 0; i < t.length; i += 1) h = (Math.imul(h, 33) ^ t.charCodeAt(i)) >>> 0;
+  pullsKeys.set(pulls, `${pulls.length}:${t.length}:${h}`);
+  return pullsKeys.get(pulls);
+}
+
+/** Whether the device's first read of the pull requests is still to come (scheduler.js snapshot): what they say is not read, never "not recorded" (S-020:553). */
+const pullsUnread = (snap) => Boolean(snap.pulls && snap.pulls.unread);
 
 /** The session lines the desk has read (J16), into `files`; `read` false while any is unread. */
 function sessionFiles(snap, files = null) {
@@ -201,8 +253,9 @@ export function withOldestMain(history, pr) {
 // change, never each minute; on a first open not until every part is read; on a later open never for the kept read,
 // whose list was kept as built (AC4) and is drawn unchanged until the new read is whole, then replaced whole (AC6).
 export const pageBuilds = { n: 0 };
-// The kept list's form: a kept list of another form is built again from the kept reads.
-export const BUILT_FORM = 1;
+// The kept list's form: a kept list of another form is built again from the kept reads. 2 from S-020-pull-words: a list
+// of form 1 was built with no pull request's own words.
+export const BUILT_FORM = 2;
 const pageReadCache = new WeakMap();
 
 // S-025 AC5: in a browser the list is built off the main thread, in a worker (tl-build.js), so no build is one long task;
@@ -254,11 +307,11 @@ function readPage(desk, repo, pr, snap, nowMs) {
     if (byRepo) byRepo.set(repo, hit);
   }
   const sessions = sessionFiles(snap);
-  const kept = snap.pulls && Array.isArray(snap.pulls.list) ? snap.pulls.list : [];
-  const pullsKey = kept.map((x) => `${x && x.number}:${x && x.state}:${x && x.mergedAt}`).join(',');
-  const key = [pr.head, pr.version, pullsKey, sessions.read, sessions.key].join('|');
+  const key = [pr.head, pr.version, pullsKeyOf(pullsOf(snap)), sessions.read, sessions.key].join('|');
   if (hit && (hit.key === key || !pr.done)) return { value: hit.value, building: false };
   if (hit && hit.pending === key) return { value: hit.value || null, building: true };
+  // a first open, the pull requests not read yet: the list is built once they are
+  if (!hit && pr.keptAt == null && pullsUnread(snap)) return null;
   const pf_ = pageForm(repo, pr, snap);
   if (!pf_) return hit ? { value: hit.value, building: false } : null;
   const plans = Object.fromEntries(Object.entries(pf_.form.files).filter(([p]) => /^docs\/projects\/[^/]+\.md$/.test(p)));
@@ -368,7 +421,7 @@ export function deskWorld(built, desk, nowMs) {
       const r = readPage(desk, repo, pr, snap, nowMs);
       const v = r && r.value;
       if (v) Object.assign(pages[repo], { events: v.events, levels: v.levels, sessions: v.sessions, files: pageFiles(desk, repo, pr, v.plans) });
-      const whole = Boolean(pr && pr.done && v && !r.building);
+      const whole = Boolean(pr && pr.done && v && !r.building && !pullsUnread(snap));
       Object.assign(unread, { plan: !whole, records: !whole, branches: !whole });
       // L-0097: once the page's list is read whole, home's PhaseSeries takes the phase the page's own label names, so the
       // two never disagree; until then home keeps its reading of the project's status file

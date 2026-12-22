@@ -412,7 +412,8 @@ export function deskWorld(built, desk, nowMs) {
       if (k) { waiting.push(...k.entries); projects[projects.length - 1].keptAt = isoOf(k.at); }
     } else if (pf.lastSuccessAt != null) {
       const pfHistory = pf.history instanceof Map ? pf.history : new Map();
-      const { dated, needs } = splitWaiting([...portfolioEntries(pf.repo, paths, { history: pfHistory, records: pf.records instanceof Map ? pf.records : new Map() }), ...questionEntries(pf.repo, paths, { history: pfHistory })]);
+      const ctx = { history: pfHistory, records: pf.records instanceof Map ? pf.records : new Map() };
+      const { dated, needs } = splitWaiting([...portfolioEntries(pf.repo, paths, ctx), ...questionEntries(pf.repo, paths, ctx)]);
       if (needs.length) projects[projects.length - 1].unfinished = true;
       else {
         kept.set(pf.repo, { entries: dated, at: pf.lastSuccessAt });

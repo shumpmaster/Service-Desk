@@ -476,7 +476,7 @@ test('Reviewer 3, as S-023 AC1 settles it: a pull request holds up its Spec: tra
   const [pr2] = entriesOfModel(SD, { flagged: [prFlag] }, { pullEvents: { 9: [{ event: 'ready_for_review', created_at: ago(20) }] } });
   assert.equal(Date.parse(pr2.changed_at), Date.parse(ago(20)));
   // on the page: no file text, the spec's parsed record
-  const records = new Map([['status/P-005.toml', { ok: true, fields: { spec: 'S-031' } }], ['specs/S-031-x.md', { milestones: { state: 'ok', ids: ['M6', 'M7'] } }], ...logRecords()]);
+  const records = new Map([['status/P-005.toml', { ok: true, fields: { spec: 'S-031' } }], ['specs/S-031-x.md', { milestones: { state: 'ok', ids: ['M6', 'M7'] } }], ['queue/P-005-stop-6.md', { text: '# P-005 stop-6\n' }], ...logRecords()]);
   const tree = new Map([['queue/P-005-stop-6.md', {}], [LOG, {}]]);
   const [card] = entriesOfModel(SD, { flagged: [stopFlag] }, { records, tree });
   assert.deepEqual(card.holds_up, { phase: null, milestones: ['M6', 'M7'] });

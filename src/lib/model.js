@@ -277,36 +277,52 @@ export function specNamed(name) {
   return ids.size === 1 ? [...ids][0] : null;
 }
 
+/** A record's text as the read holds it: the file's, else the parsed record's (the page's), else null. */
+export const heldText = (path, { files = {}, records = new Map() }) => (typeof files[path] === 'string' ? files[path] : (records.get(path) || {}).text ?? null);
+
 /**
- * The milestones a waiting step holds up: { ids, needs }. `own` is its card's or question's own `Milestone:` line, which
- * decides whenever there is one (the owner's ruling, decisions/questions/P-005-s018-spec-gaps.md, C, point d3-4), so
+ * The milestones a waiting step holds up: { ids, needs }. `file` is its card's or question's own file, whose `Milestone:`
+ * line (`cardMilestoneLine` for a decision card, `firstMilestoneLine` for any other: `line`) decides whenever there is one (the owner's ruling, decisions/questions/P-005-s018-spec-gaps.md, C, point d3-4), so
  * one naming no `M<id>` (`none (<why>)`, or only a standard milestone's place, which J4's form does not hold) leaves
  * `ids` null. With no line of its own: its piece's spec's `milestones:` line (`spec`, else the spec its `name` names,
  * else the one its `item`'s status file names), then its plan's milestone lines (the item's own plan; else
  * docs/PROJECT.md's lines marked ` · for: <item>`, or its unmarked lines for the first item, whose plan it is). `ids`
- * is null where none names one. `needs` is a file on main (`paths`) the answer waits for because the read (`files`, texts;
- * `records`, parsed) does not hold it yet; until it does, `ids` is null and never a later record's.
+ * is null where none names one. No record is ever passed over for a later one: `needs` is the file on main (`paths`) the
+ * answer waits for because the read (`files`, texts; `records`, parsed) does not hold it yet, and until it does `ids` is
+ * null; a status file the desk refuses, or a spec whose `milestones:` line is out of form, leaves `ids` null too.
  */
-export function heldMilestones({ own = null, spec = null, name = null, item = null }, { paths = [], files = {}, records = new Map() }) {
+export function heldMilestones({ file = null, line = firstMilestoneLine, spec = null, name = null, item = null }, { paths = [], files = {}, records = new Map() }) {
   const none = { ids: null, needs: null };
   const some = (ids) => (ids.length ? { ids: [...new Set(ids)], needs: null } : none);
+  const waits = (path) => ({ ids: null, needs: path });
+  const text = file ? heldText(file, { files, records }) : null;
+  if (file && text == null) return waits(file);
+  const own = file ? line(text) : null;
   if (own != null) return some(String(own).replace(/^Milestone:/, '').split(',').map((x) => x.trim()).filter((x) => MS_ID_RE.test(x)));
   const on = new Set([...paths, ...Object.keys(files), ...records.keys()]);
   const got = (path, parse, field) => (typeof files[path] === 'string' ? parse(files[path]) : (records.get(path) || {})[field]);
-  const st = item ? records.get(`status/${item}.toml`) : null;
-  const named = spec || specNamed(name) || (st && st.ok && st.fields ? st.fields.spec : null);
+  let named = spec || specNamed(name);
+  const status = `status/${item}.toml`;
+  if (!named && item && on.has(status)) {
+    const st = records.get(status);
+    if (!st) return waits(status);
+    if (!st.ok || !st.fields) return none;
+    named = st.fields.spec;
+    // a `spec` line the reader skipped names a spec the desk can't tell
+    if (!named && (st.notes || []).some((n) => /(?: field |: )spec\b/.test(n))) return none;
+  }
   const specPath = named ? [...on].find((x) => x === `specs/${named}.md` || x.startsWith(`specs/${named}-`)) : null;
   if (specPath) {
     const m = got(specPath, specMilestones, 'milestones');
-    if (!m) return { ids: null, needs: specPath };
-    if (m.state === 'ok' && m.ids.length) return some(m.ids);
+    if (!m) return waits(specPath);
+    if (m.state !== 'missing') return some(m.ids);
   }
   if (!item) return none;
   const ownPlan = `docs/projects/${item}.md`;
   const planPath = on.has(ownPlan) ? ownPlan : on.has(PROJECT_DOC_PATH) ? PROJECT_DOC_PATH : null;
   if (!planPath) return none;
   const lines = got(planPath, (t) => milestoneLines(t).milestones, 'milestones');
-  if (!lines) return { ids: null, needs: planPath };
+  if (!lines) return waits(planPath);
   const first = [...on].map((x) => (/^(?:status|queue|decisions)\/(P-\d{3,})\b/.exec(x) || [])[1]).filter(Boolean).sort()[0];
   return some(lines.filter((l) => planPath === ownPlan || l.forItem === item || (!l.forItem && item === first)).map((l) => l.id));
 }
@@ -451,15 +467,15 @@ export function neededReads(project, tree, records, now, ctx = {}) {
       {
         const held = (step) => {
           const { needs } = heldMilestones(step, { paths: tree.keys(), records });
-          if (needs) opt(needs);
+          if (needs && !want.some((w) => w.path === needs)) opt(needs);
         };
         for (const card of openCards(tree)) {
           const rec = DECISION_GATES.includes(card.gate) ? records.get(card.path) : null;
-          if (rec) held({ own: cardMilestoneLine(rec.text), item: card.item });
+          if (rec) held({ file: card.path, line: cardMilestoneLine, item: card.item });
         }
         for (const q of openQuestions(tree, project.model)) {
           const rec = records.get(q.path);
-          if (rec) held({ own: firstMilestoneLine(rec.text), name: q.name, item: (/^(P-\d{3})-/.exec(q.name) || [])[1] });
+          if (rec) held({ file: q.path, name: q.name, item: (/^(P-\d{3})-/.exec(q.name) || [])[1] });
         }
         const merges = (records.get(MERGES_PATH) || {}).merges || [];
         for (const card of [...tree.keys()].map(parseMergeCardPath).filter(Boolean)) {

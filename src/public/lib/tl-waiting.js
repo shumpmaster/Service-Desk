@@ -17,7 +17,7 @@
 import config from './config.js';
 import { buildModel, recordKind, parseRecord, heldMilestones } from './model.js';
 import { flaggedWait, waitKey } from './waiting.js';
-import { parseCardPath, questionName, parseQuestion, cardMilestoneLine, firstMilestoneLine } from './records.js';
+import { parseCardPath, questionName, parseQuestion, cardMilestoneLine } from './records.js';
 import { commitIndex } from './eventbase.js';
 
 export const NR = 'not recorded';
@@ -193,8 +193,6 @@ function holdsUpOf({ gate = null, ...step }, ctx) {
   const { ids } = heldMilestones(step, ctx);
   return ids ? { phase: null, milestones: ids } : NR;
 }
-/** A record's text as the read holds it: the file's, else the parsed record's (the page's), else null. */
-const textOf = (path, { files, records }) => (typeof files[path] === 'string' ? files[path] : (records.get(path) || {}).text ?? null);
 
 const DAY_MS = 24 * 3600 * 1000;
 const hOf = (history, path) => (path && history.get(path)) || null;
@@ -346,7 +344,7 @@ export function entriesOfModel(repo, model, ctx = {}) {
       // card when S-009's rule first shows it (S-023 AC1)
       const d = kind === 'gate' ? byAdding(history, c.path) : decisionCardDue(c, { history, logs, has });
       out.push(withDue({ id, project: repo, kind, name: GATE_NAMES[c.gate] || NR, title: (c.parsed && c.parsed.title) || f.title,
-        open_key: waitKey(repo, 'card', c.path), holds_up: holdsUpOf({ gate: c.gate, own: cardMilestoneLine(textOf(c.path, c2)), item: c.item }, c2) },
+        open_key: waitKey(repo, 'card', c.path), holds_up: holdsUpOf({ gate: c.gate, file: c.path, line: cardMilestoneLine, item: c.item }, c2) },
       d, [c.path, ...(has(notes) && kind === 'card' ? [notes] : [])], history));
     } else if (f.kind === 'hold') {
       // of several hold cards, the newest is told only once every one's adding commit is read; until then none is
@@ -478,7 +476,7 @@ export function questionEntries(repo, paths, ctx = {}) {
     const title = rec && rec.title ? rec.title : typeof text === 'string' ? parseQuestion(text, name).title : name;
     const item = (/^([PQ]-\d{3})-/.exec(name) || [])[1] || null;
     return withDue({ id: `question:${name}`, project: repo, kind: 'question', name: 'Question', title,
-      open_key: waitKey(repo, 'question', path), holds_up: holdsUpOf({ own: firstMilestoneLine(textOf(path, { files, records })), name, item }, { files, records, paths }) }, byAdding(history, path), [path], history);
+      open_key: waitKey(repo, 'question', path), holds_up: holdsUpOf({ file: path, name, item }, { files, records, paths }) }, byAdding(history, path), [path], history);
   });
 }
 
@@ -496,7 +494,7 @@ export function portfolioEntries(repo, paths, { files = {}, records = new Map(),
     out.push(withDue({ id: m[1], project: repo, kind: gate && GATE_KINDS.includes(gate) ? 'gate' : 'card', name: (gate && GATE_NAMES[gate]) || NR,
       title, open_key: waitKey(repo, 'card', path),
       // its own `Milestone:` line, its first one (a portfolio card has no `answer:` line for it to follow, portfolio.js)
-      holds_up: holdsUpOf({ gate, own: firstMilestoneLine(textOf(path, { files, records })) }, {}) }, byAdding(history, path), [path], history));
+      holds_up: holdsUpOf({ gate, file: path }, { files, records }) }, byAdding(history, path), [path], history));
   }
   return out;
 }

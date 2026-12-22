@@ -17,10 +17,12 @@ const shaOf = (k) => k.toString(16).padStart(40, '0');
  * `now` the moment; `files` the project's main; `message` its head commit's message; `portfolio` the portfolio's files (none:
  * no portfolio); `name` the project (Service-Desk); `portfolioCall(path, body)` answers the portfolio's calls in this file's
  * place; `deploys` { runs(), deployments(sha), statuses(id) } the head's workflow runs, and the raw answers for a commit's
- * deployments and a deployment's statuses (null: that read fails). Every record came in three hours before `now`. Returns {
- * desk, clock, project, calls, world, open (the project's page shown and read whole), sheet(kind, id) }.
+ * deployments and a deployment's statuses (null: that read fails); `history(path)` a file's raw history pages in place of the
+ * one commit three hours before `now` (null: GitHub does not give it, which stops the call as the desk's function stops it:
+ * six reads at once, none begun after). Returns { desk, clock, project, calls, world, open (the project's page shown and read
+ * whole), sheet(kind, id), push(files) (main moves to these files) }.
  */
-export function liveDesk({ now, files, message = 'A commit', portfolio = null, name = 'Service-Desk', fail = () => false, deploys = null, portfolioCall = null, store = createStore(null) }) {
+export function liveDesk({ now, files, message = 'A commit', portfolio = null, name = 'Service-Desk', fail = () => false, deploys = null, history = null, portfolioCall = null, store = createStore(null) }) {
   const start = Date.parse(now);
   const clock = fakeClock(start);
   const project = CONFIG.projects.find((p) => p.name === name);
@@ -29,13 +31,14 @@ export function liveDesk({ now, files, message = 'A commit', portfolio = null, n
     commit: { message: text, author: { name: 'orchestrator', email: 'orchestrator@agents.invalid', date }, committer: { name: 'orchestrator', email: 'orchestrator@agents.invalid', date } } });
   const line = [commit(HEAD, at(1), [ROOT], message), commit(ROOT, at(3), [], 'The records')];
   const treeOf = (fs, base) => Object.keys(fs).map((path, i) => ({ path, type: 'blob', mode: '100644', sha: shaOf(base + i), size: fs[path].length }));
-  const tree = treeOf(files, 1000);
+  let head_ = HEAD;
+  let tree = treeOf(files, 1000);
   const pfTree = portfolio ? treeOf(portfolio, 900000) : [];
   const text = new Map([...tree.map((e) => [e.sha, files[e.path]]), ...pfTree.map((e) => [e.sha, portfolio[e.path]])]);
   const calls = [];
   const deployAnswers = (body) => (!deploys ? {} : { deployments: Object.fromEntries((body.deployments || []).map((s) => [s, deploys.deployments(s)])),
     deploymentStatuses: Object.fromEntries((body.deploymentStatuses || []).map((s) => [s, deploys.statuses(s)])) });
-  const head = (body) => (body.head ? null : { sha: HEAD, treeSha: TREE, committedAt: at(1) });
+  const head = (body) => (body.head === (body.target ? HEAD : head_) ? null : { sha: body.target ? HEAD : head_, treeSha: TREE, committedAt: at(1) });
   const raw = (t) => JSON.stringify({ sha: TREE, truncated: false, tree: t });
   const call = async (path, body) => {
     calls.push({ path, body });
@@ -47,12 +50,15 @@ export function liveDesk({ now, files, message = 'A commit', portfolio = null, n
     if (path === '/api/poll') {
       const none = '{"workflow_runs":[]}';
       return ok({ project: body.project, head: head(body), etags: {}, pulls: [], pullUrls: [], pullNext: [], checks: deploys ? [JSON.stringify({ workflow_runs: deploys.runs() })] : [], checkUrls: deploys ? ['runs'] : [], checkNext: deploys ? [false] : [], checksState: 'ok',
-        tree: body.head ? null : raw(tree), ...(body.active ? { active: { runs: { queued: none, in_progress: none, waiting: none }, etags: {} } } : {}) });
+        tree: body.head === head_ ? null : raw(tree), ...(body.active ? { active: { runs: { queued: none, in_progress: none, waiting: none }, etags: {} } } : {}) });
     }
     const item = (it) => (it.k === 'list' ? { ok: true, last: 1, commits: line } : it.k === 'branches' ? { ok: true, next: null, list: [] }
       : it.k === 'tree' ? { ok: true, truncated: false, blobs: tree.map((e) => [e.path, e.sha]) } : it.k === 'history' ? { ok: true, last: 1, oldest: line[1] }
         : it.k === 'blob' && text.has(it.sha) ? { ok: true, text: text.get(it.sha) } : { ok: false, status: 404 });
-    return ok({ project: body.project, history: Object.fromEntries((body.history || []).map((h) => [typeof h === 'string' ? h : h.path, [JSON.stringify([line[1]])]])), compare: {}, blobs, ...deployAnswers(body),
+    const pages = (body.history || []).map((p) => (history ? history(p) : undefined));
+    const stop = pages.indexOf(null);
+    const histories = Object.fromEntries((body.history || []).map((p, i) => [p, stop >= 0 && i > stop + 5 ? null : pages[i] === undefined ? [JSON.stringify([line[1]])] : pages[i]]));
+    return ok({ project: body.project, ...(stop >= 0 ? { state: 'cant-read', reason: 'github' } : {}), history: histories, compare: {}, blobs, ...deployAnswers(body),
       ...(Array.isArray(body.page) ? { page: body.page.map(item) } : {}) });
   };
   const kept = new Map();
@@ -75,5 +81,12 @@ export function liveDesk({ now, files, message = 'A commit', portfolio = null, n
     for (let k = 0; k < 40 && !desk.pageReads(project.name).done; k += 1) await clock.runUntil(clock.now() + 60_000);
     if (!desk.pageReads(project.name).done) throw new Error('the page was not read whole');
   };
-  return { desk, clock, project, calls, world, sheet, reader, begin, open };
+  let pushes = 0;
+  const push = (next) => {
+    pushes += 1;
+    head_ = pushes.toString(16).padStart(40, 'e');
+    tree = treeOf(next, 1000 * (pushes + 1));
+    for (const e of tree) text.set(e.sha, next[e.path]);
+  };
+  return { desk, clock, project, calls, world, sheet, reader, begin, open, push };
 }

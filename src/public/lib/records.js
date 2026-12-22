@@ -392,7 +392,8 @@ export function defaultLabel(q, raisedAt, fmt) {
 
 /**
  * From the raw history pages [page1, lastPage?], the oldest and newest commit times, or nulls.
- * Oldest: the last entry of the last page (or of page 1 when there is no last page).
+ * Oldest: the last entry of the last page (or of page 1 when there is no last page). A last page that came back empty holds
+ * no oldest commit, and page 1's last entry is never taken for it (S-023 AC1).
  */
 export function parseHistory(pages) {
   const parse = (raw) => {
@@ -411,7 +412,8 @@ export function parseHistory(pages) {
     const d = c && c.commit && c.commit.committer && c.commit.committer.date;
     return d ? new Date(d) : null;
   };
-  const tail = last && last.length ? last : p1;
+  if (pages.length > 1 && !last) return { oldest: null, newest: null, ok: false };
+  const tail = last || p1;
   const o = tail.length ? tail[tail.length - 1] : null;
   return {
     ok: true,

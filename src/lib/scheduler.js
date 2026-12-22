@@ -249,7 +249,8 @@ export function createDesk(opts) {
   saveWaits();
   if (store && store.remove) for (const k of [...OLD_BLOB_CACHE_KEYS, ...OLD_HISTORY_CACHE_KEYS]) store.remove(k);
   const blobCache = new Map(Object.entries((store && store.getJSON(BLOB_CACHE_KEY, {})) || {}));
-  const historyCache = new Map(Object.entries((store && store.getJSON(HISTORY_CACHE_KEY, {})) || {}));
+  // a history kept with no commit is not one read (S-023 AC3): it is dropped, and asked for again
+  const historyCache = new Map(Object.entries((store && store.getJSON(HISTORY_CACHE_KEY, {})) || {}).filter(([, h]) => h && h.oldest));
   // AC47: compare answers. `<project>:<tip>` → 'merged' is final (the tip is an ancestor of the
   // head, and stays one); `<project>:<tip>@<head>` → the answer at that head ('behind', 'diverged'
   // or 'failed'), asked again only when the head changes.
@@ -1188,7 +1189,7 @@ export function createDesk(opts) {
     const keep = {};
     for (const [k, v] of blobCache) if (live.has(k)) keep[k] = v;
     store.setJSON(BLOB_CACHE_KEY, keep);
-    store.setJSON(HISTORY_CACHE_KEY, Object.fromEntries(historyCache));
+    store.setJSON(HISTORY_CACHE_KEY, Object.fromEntries([...historyCache].filter(([, h]) => h.oldest)));
     const heads = new Set([...states.values()].map((x) => `${x.project.name}:${x.head}`));
     const compares = {};
     for (const [k, v] of compareCache) {
@@ -1282,6 +1283,9 @@ export function createDesk(opts) {
     return records;
   }
 
+  /** The project's histories asked for and not had, a failed read's or one answered with no commit: path -> { since, at, turn }, the first and last such try and its place in the next (S-023 AC3). */
+  const historyWaits = (st) => (st.historyWaits = st.historyWaits || new Map());
+
   function historyFor(st) {
     const out = new Map();
     for (const [k, v] of historyCache) {
@@ -1323,6 +1327,15 @@ export function createDesk(opts) {
     const unread = (paths) => paths.filter((p) => !historyCache.has(`${st.project.name}:${p}`));
     const shas = shasOf(need.blobs);
     const optional = { shas: shasOf(need.optional.blobs).filter((x) => !shas.includes(x)), history: unread(need.optional.history) };
+    // S-023 AC3: those asked for and not had yet go after the others and take turns, so those GitHub cannot give never keep
+    // the rest back; one GitHub answered with no commit is asked for again FILES_RETRY_MS later, an optional read whatever it is of
+    const waits = historyWaits(st);
+    for (const path of [...waits.keys()]) if (!st.tree.has(path)) waits.delete(path);
+    optional.history.sort((a, b) => (waits.has(a) ? waits.get(a).turn : 0) - (waits.has(b) ? waits.get(b).turn : 0));
+    for (const [path, w] of waits) {
+      const h = historyCache.get(`${st.project.name}:${path}`);
+      if (h && !h.oldest && clock.now() - w.at >= FILES_RETRY_MS) optional.history.push(path);
+    }
     return { shas, history: unread(need.history), byPath, compare: need.compare, optional };
   }
 
@@ -1454,6 +1467,13 @@ export function createDesk(opts) {
       if (r0 && r0.state === 'ok' && r0.blobs && r0.blobs[sha] != null) st.blobFailed.delete(sha);
       else st.blobFailed.add(sha);
     }
+    batch.history.forEach((path, i) => {
+      const h = r0 && r0.history && r0.history[path] ? parseHistory(r0.history[path]) : null;
+      const waits = historyWaits(st);
+      if (h && h.ok && h.oldest) waits.delete(path);
+      // a failed read stops the call: the first six, read at once, were asked of GitHub; the others may not have been, so they go first
+      else waits.set(path, { since: waits.has(path) ? waits.get(path).since : clock.now(), at: clock.now(), turn: 1 + i + (i < 6 ? batch.history.length : 0) });
+    });
     let extras = false;
     // J20: each answer kept by the head sha it was asked at; a failed one tried again later.
     for (const n of batch.files || []) {
@@ -2160,7 +2180,10 @@ export function createDesk(opts) {
   desk.snapshot = (name) => {
     const st = states.get(name);
     const j = st.j12;
-    return { tree: st.tree, records: recordsFor(st), history: historyFor(st), head: st.head, headAt: st.headAt,
+    return { tree: st.tree, records: recordsFor(st), history: historyFor(st),
+      // S-023 AC3: since when a file's history, asked for, has not been had (AC16's can't-read state): path -> time
+      historyFailed: new Map([...historyWaits(st)].map(([path, w]) => [path, w.since])),
+      head: st.head, headAt: st.headAt,
       pullPages: st.pullRaws || [], checkPages: st.checksRead ? st.checkRaws : null, lastSuccessAt: st.lastSuccessAt,
       // J25 (VT1): whether a blob's last read failed (`blobFailed(sha)`), for an optional record's "not available".
       blobFailed: (sha) => st.blobFailed.has(sha),

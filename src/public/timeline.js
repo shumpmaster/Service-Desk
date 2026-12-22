@@ -14,7 +14,7 @@ import { shellTree } from './lib/tl-shell.js';
 import { keepAt, keptAt, readKept } from './lib/tl-place.js';
 import { homeModel, homeNode, needsNode, bannerNodes, badgeOf, phaseOf } from './lib/tl-home.js';
 import { GATE_CASE_RE } from './lib/j11.js';
-import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting } from './lib/tl-waiting.js';
+import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting, addedFileOf } from './lib/tl-waiting.js';
 import { pageModel, pageNode, pageLabelPhase, PAGE_SIZE } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
@@ -418,9 +418,10 @@ export function deskWorld(built, desk, nowMs) {
     const ctx = { records, history, tree, runs: runsOf(snap.checkPages), deployments: dp.deployments, deploymentStatuses: dp.deploymentStatuses, deploymentsMore: dp.more };
     const { dated, needs } = splitWaiting([...entriesOfModel(repo, b.model, { ...ctx, deploys: true }), ...questionEntries(repo, paths, ctx)]);
     if (needs.length) {
-      // S-023 AC3, S-020 :553: a waiting deploy whose record was asked for and could not be read is AC16's can't-read
-      // state, never "Checking" for as long as it lasts
-      if (dp.failedAt != null && needs.every((x) => x.kind === 'deploy')) cantDate(repo, dated, st.lastSuccessAt, dp.failedAt);
+      // S-023 AC3, S-020 :553: with every record still needed asked for and not had (a waiting deploy's, a file's
+      // history), it is AC16's can't-read state, never "Checking" for as long as it lasts
+      const since = needs.flatMap((x) => (x.kind === 'deploy' ? [dp.failedAt] : x.needs.map((n) => (snap.historyFailed instanceof Map ? snap.historyFailed.get(addedFileOf(n)) : null))));
+      if (since.every((t) => t != null)) cantDate(repo, dated, st.lastSuccessAt, Math.min(...since));
       else projects[projects.length - 1].unfinished = true;
       continue;
     }

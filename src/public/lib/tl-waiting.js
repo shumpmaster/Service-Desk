@@ -212,7 +212,10 @@ const short = (sha) => String(sha || '').slice(0, 8);
 // before the entry can be dated (S-023 AC3). Never both.
 const dated = (t) => (t ? { due: t, needs: null } : null);
 const needing = (...needs) => ({ due: null, needs });
-const addingCommit = (path) => `the main-line commit adding ${path}`;
+const ADDING = 'the main-line commit adding ';
+const addingCommit = (path) => `${ADDING}${path}`;
+/** The file whose adding commit a need names, or null for a need of another kind. */
+export const addedFileOf = (need) => (String(need).startsWith(ADDING) ? String(need).slice(ADDING.length) : null);
 /** The commit adding a file, as a due time, or what the read needs to find it. */
 const byAdding = (history, path) => dated(addedAt(history, path)) || needing(addingCommit(path));
 

@@ -1147,7 +1147,7 @@ const markNodes = (e) => marksOf(e).map((x) => n('span', { class: `tl-mark${x ==
 function rolledNode(event, m) {
   const y = asListed(event, m);
   const at = y.id === m.pointer;
-  return n('div', { class: `tl-ev rolled${weightOf(y)}${at ? ' is-centre' : ''}`, 'data-row': y.number || y.id, 'data-event': y.id },
+  return n('div', { class: `tl-ev rolled${weightOf(y)}${at ? ' is-centre' : ''}`, 'data-row': y.number || y.id, 'data-event': y.id, 'data-k': `tl-ev ${y.id}` },
     kindMark({ item: 'event', event }, m),
     n('div', { class: 'tx' }, eventHead(y, timeOf(y), m),
       n('a', { class: 't', href: pageHref(m.project, { sheet: { kind: 'event', id: y.id } }) }, titleOf(y)),
@@ -1194,7 +1194,7 @@ function eventNode(r, m) {
         n('span', { class: 'w' }, rolledWords(r.rolled)), n('b', {}, roll.on ? PAGE_WORDS.hide : PAGE_WORDS.show)) : null));
   if (!roll.on) return row;
   const more = roll.hidden ? n('button', { type: 'button', class: 'tl-earlier', 'data-roll-more': e.id }, icon('up'), n('span', {}, `${PAGE_WORDS.show} ${plural(roll.hidden, 'more step', 'more steps')}`)) : null;
-  return [row, n('div', { class: 'tl-rolls', role: 'group', 'aria-label': `Rolled into ${titleOf(e)}` }, roll.runs[0].map((y) => rolledNode(y, m)), more, roll.runs[1].map((y) => rolledNode(y, m)))];
+  return [row, n('div', { class: 'tl-rolls', role: 'group', 'data-k': `tl-rolls ${e.id}`, 'aria-label': `Rolled into ${titleOf(e)}` }, roll.runs[0].map((y) => rolledNode(y, m)), more, roll.runs[1].map((y) => rolledNode(y, m)))];
 }
 
 /**

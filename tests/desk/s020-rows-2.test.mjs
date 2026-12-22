@@ -767,6 +767,7 @@ test('a newer event moves the list along by one, through sandbox.js\'s own redra
     row().querySelector('[data-roll]').click(); // the owner opens it
     assert.equal(steps(), 1);
     const was = row();
+    const step = dom.document.querySelector('.tl-rolls [data-event]');
     // a move of a kept row would take the focus: count the moves the redraw makes of the rows already there
     const kept = new Set(dom.document.querySelectorAll('.tl-list .tl-ev'));
     const parent = was.parentNode;
@@ -777,6 +778,7 @@ test('a newer event moves the list along by one, through sandbox.js\'s own redra
     assert.deepEqual(ids(), [...at.slice(1), ev(301).id], 'along by one');
     assert.ok(row() === was, 'the same row');
     assert.equal(steps(), 1, 'its step still shown');
+    assert.ok(dom.document.querySelector('.tl-rolls [data-event]') === step, 'and is the same row, so focus stays on it');
     assert.equal(moved, 0, 'no row already there is moved');
   }, { morph: realMorph() });
 });

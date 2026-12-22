@@ -40,7 +40,7 @@ import { STANDARD_MILESTONES } from './timeline.js';
 import { planMilestones } from './eventnumbers.js';
 import { bellNode, newCountNode, newDotNode, isNew, holdsNew } from './tl-bell.js';
 import { textOf } from './tl-shell.js';
-import { summaryNode, summaryLine, aboutSheet, aheadNode, milestoneSheet, planOf, purposeOf, cantSinceOf, noListName } from './tl-ahead.js';
+import { summaryNode, summaryLine, aboutSheet, aheadNode, aheadHeadId, GATE_AFTER, milestoneSheet, planOf, purposeOf, cantSinceOf, noListName } from './tl-ahead.js';
 import { eventSheet, handoverCard, waitSheet, readerNode, keyNode, sessionPlaces, sessionNameOf, sessionTagOf, itTookOf, kindWord, refOf, NR as SNR,
   sheetFrame, recordRows, recordsOf, recordPathOf, readerAddress, kindIcon, kindWhat, writerWords, ownerMark, ownerMarkNode, ownerWordsOf, ownerWordsNode, recordedBy, STATE_CLASS, fileWords, rolledWords, SHEET_WORDS } from './tl-sheets.js';
 export { writerWords };
@@ -865,6 +865,28 @@ const icon = (name, cls = 'i') => n('svg', { class: cls, 'aria-hidden': 'true', 
 const code = (s) => (s ? n('span', { class: 'code' }, s) : null);
 const pageHref = (project, extra = {}) => addressOf(place('project', { project, ...extra }));
 
+/**
+ * The phase pill's menu (TopPills): the phases, top down, with the gates between them. Each goes to its row in the list;
+ * one after the current phase to its heading in Ahead (v53). Each phase's percent is on no record yet, so none is drawn.
+ */
+function phaseMenu(m, rows, ph) {
+  const cur = PHASES.indexOf(ph);
+  const a = cur >= 0 && m.parts.events ? aheadNode(m).model : null;
+  const ahead = new Set(a && a.hasPlan ? a.later.filter((b) => b.kind === 'phase').map((b) => b.phase) : []);
+  const own = PHASES.map((p, i) => {
+    const row = rows.find((r) => r.number === String(i + 1));
+    return ahead.has(p) ? { p, i, to: aheadHeadId(p) } : row ? { p: row.title, i, to: `row-${row.number}` } : null;
+  }).filter(Boolean);
+  const rest = rows.filter((r) => !PHASES[Number(r.number) - 1]);
+  const item = (to, no, words, sub) => n('button', { type: 'button', class: 'tl-menu-row', role: 'menuitem', 'data-goto': to },
+    n('span', { class: 'code' }, no), n('span', {}, words), sub ? n('span', { class: 'sub' }, sub) : null);
+  return [own.map((x, k) => {
+    const gate = a && a.hasPlan && k < own.length - 1 ? GATE_AFTER[PHASES[x.i]] : null;
+    return [item(x.to, String(x.i + 1), x.p, x.i === cur ? 'now' : null),
+      gate ? n('p', { class: `tl-menu-gate${x.i < cur ? ' ok' : ''}` }, n('i', { 'aria-hidden': 'true' }), `${gate}${x.i < cur ? ' · passed' : x.i === cur ? ' · yours' : ''}`) : null];
+  }), rest.map((r) => item(`row-${r.number}`, r.number, r.title, null))];
+}
+
 /** TopPills: the project's pill (its name and what waits there) and the phase pill. */
 function pillsNode(m) {
   const count = m.waiting.length;
@@ -878,8 +900,7 @@ function pillsNode(m) {
   // S-025 AC6: "Checking <project>…" is said once on the page (its read state above the list); the pill says "Checking",
   // and its menu says what is being read in its own words, never the pill's word again (piece 10, N5: "Checking Checking")
   const menu = !m.parts.main || !m.parts.plan ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.menuReading)
-    : phaseRows.length ? [...phaseRows.map((r) => n('button', { type: 'button', class: 'tl-menu-row', role: 'menuitem', 'data-goto': `row-${r.number}` },
-      n('span', { class: 'code' }, r.number), n('span', {}, r.title))), reading ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.menuMore) : null]
+    : phaseRows.length ? [phaseMenu(m, phaseRows, ph), reading ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.menuMore) : null]
       : reading ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.menuReading)
         // the pill says "No phases yet", the menu why (v56), whether or not the desk keeps a list of the project's events
         : n('p', { class: 'tl-menu-none' }, ph ? `No work is on record in a phase yet; the plan begins with ${ph}.` : PAGE_WORDS.menuNone);
@@ -891,7 +912,8 @@ function pillsNode(m) {
       n('div', { class: 'tl-menu', role: 'menu' }, others.length ? others.map((p) => n('a', { class: 'tl-menu-row', role: 'menuitem', href: pageHref(p.project) },
         n('span', {}, p.name), p.count ? n('span', { class: 'tl-badge' }, String(p.count)) : null)) : n('p', { class: 'tl-menu-none' }, 'No other project is connected.'))),
     // below 370 points wide the phase pill shows its ring and number alone (v45), or "No phases", never cut
-    n('details', { class: `tl-pill phase${ph ? '' : reading ? ' none reading' : ' none'}` },
+    // `data-phase`: the project's phase, which the pill names in Ahead; above it the pill follows the row at the pointer (tl-map.js)
+    n('details', { class: `tl-pill phase${ph ? '' : reading ? ' none reading' : ' none'}`, 'data-phase': ph },
       n('summary', { 'aria-label': ph ? `Phase ${phNum}, ${ph}: go to a phase` : reading ? `Checking ${m.name}: the phases` : `${PAGE_WORDS.noPhases}: the phases` },
         n('i', { class: `ring${ph ? '' : ' hollow'}`, 'aria-hidden': 'true' }, ph ? n('span', { class: 'pn' }, phNum) : null),
         ph ? n('span', { class: 'nm' }, ph) : reading ? n('span', { class: 'nm' }, PAGE_WORDS.checking)
@@ -1361,13 +1383,14 @@ export function pageNode(m, banners = []) {
   items.push(atWorkNode(m));
   // the timeline's key (AC4) where the events it explains end, above what is ahead; a page that keeps no list has none
   if (!m.noList) items.push(keyNode());
-  items.push(aheadNode(m).node);
+  const ah = aheadNode(m);
+  items.push(ah.node);
   const ov = overlayOf(m);
   const sheet = ov ? ov.node : null;
   // the floating band (BranchMap, MapFold: "still floating, with the top row"): the top row and the map card
   const at = m.target ? (m.events.find((e) => e.id === m.target) || {}).number : null;
   const band = n('div', { class: 'tl-band', 'data-k': 'tl-band' }, pillsNode(m),
-    m.mm ? mapNode(m, m.mm, cutCounts(m.mm, m.lpRows), typeof at === 'string' ? at : null) : null);
+    m.mm ? mapNode(m, m.mm, cutCounts(m.mm, m.lpRows), typeof at === 'string' ? at : null, ah.model) : null);
   return n('div', { class: `tl-pp${m.line ? ' reading' : ''}`, 'data-k': 'tl-page', 'data-project': m.project },
     // ProjectSummary's line (AC52): once the project is read, in the map card (tl-map.js `summaryShown`), in its own slot
     // under the top row only where no card is drawn; being read or unreadable, ProjectStates' block says its words once

@@ -23,6 +23,7 @@
 
 import { kindIcon, kindWord } from './tl-sheets.js';
 import { summaryLine, summaryNode } from './tl-ahead.js';
+import { planFrame } from './tl-planmap.js';
 import { toHtml } from './tl-shell.js';
 
 export const NR = 'not recorded';
@@ -526,9 +527,11 @@ function frameNode(mm) {
 
 /**
  * MapCard: ProjectSummary's line (piece 14's row, where the page draws it), the branch map (or, folded, its one line),
- * MapFilter's button, the selected milestone's chip and MapFold's handle.
+ * MapFilter's button, the selected milestone's chip and MapFold's handle. `ahead` is Ahead's model (tl-ahead.js): the plan
+ * past Now is drawn beside the branch map and shown in its place while Ahead is at the fixed centre (PlanAheadMap;
+ * installMap sets `tl-ahead-on` on the document, timeline.css).
  */
-export function mapNode(m, mm, counts, atNumber = null) {
+export function mapNode(m, mm, counts, atNumber = null, ahead = null) {
   const st = mm.state;
   const reading = !m.parts.events;
   const line = summaryShown(m) ? summaryNode(m) : null;
@@ -546,7 +549,7 @@ export function mapNode(m, mm, counts, atNumber = null) {
     reading ? n('div', { class: 'tl-bm-vp shim', 'aria-hidden': 'true' })
       // the frame keeps its elements across a redraw that draws the same (data-sig, and its markup as `keep`;
       // timeline.js domOf; S-025 AC5)
-      : [frameNode(mm), filterNode(mm, counts)],
+      : [frameNode(mm), ahead && !ahead.reading ? planFrame(ahead, mm.base, m.name) : null, filterNode(mm, counts)],
     chip, handle);
 }
 
@@ -658,9 +661,10 @@ function numberAt(el) {
  * The map's behaviour on the page: the window over the rows in view and the pan that centres it, the stations in view
  * drawn as icons, the arrow at the pointer's station, the folded line's number, and the owner's taps. `viewOf(repo)` is
  * the opening's view of a project's page (its `map` holds the choices); `redraw(anchor)` draws the place again, keeping
- * the row `anchor` where it is. Returns { sync }.
+ * the row `anchor` where it is; `mark()` marks the row at the pointer anew after the page was drawn (a drawing takes the
+ * mark off). Returns { sync }.
  */
-export function installMap({ doc, win, viewOf, redraw }) {
+export function installMap({ doc, win, viewOf, redraw, mark = null }) {
   // the page's own document; a document that cannot be searched (a core screen's, or none) has no map to place
   const q = (sel) => (doc && typeof doc.querySelector === 'function' ? doc.querySelector(sel) : null);
   const qa = (sel) => (doc && typeof doc.querySelectorAll === 'function' ? [...doc.querySelectorAll(sel)] : []);
@@ -672,7 +676,7 @@ export function installMap({ doc, win, viewOf, redraw }) {
     return v.map;
   };
   const shown = () => { const el = q('[data-k="tl-page"]'); return el ? el.getAttribute('data-project') : null; };
-  const anchor = () => { const c = q('.tl-list .is-centre'); return c ? c.getAttribute('data-row') : null; };
+  const anchor = () => anchorRow(q('.tl-list .is-centre'));
   const sync = () => {
     raf = 0;
     try {
@@ -682,11 +686,66 @@ export function installMap({ doc, win, viewOf, redraw }) {
       if (typeof console !== 'undefined') console.error('timeline: placing the map', err);
     }
   };
+  let drawn = true; // the page was drawn since the map was last placed
+  const anchorRow = (el) => (el ? el.getAttribute('data-row') || (el.closest && el.closest('[data-row]') ? el.closest('[data-row]').getAttribute('data-row') : null) : null);
+  /** TopPills: the phase pill names the phase of the row at the pointer; in Ahead, and where a row is in none, the project's own (v54). */
+  const followPill = (at) => {
+    const pill = q('.tl-pill.phase[data-phase]');
+    if (!pill) return;
+    const p = at && at.hasAttribute('data-row') ? partsOf(at.getAttribute('data-row')) : null;
+    const ph = (p && PHASES[p[0] - 1]) || pill.getAttribute('data-phase');
+    const nm = pill.querySelector('summary .nm');
+    if (!nm || nm.textContent === ph) return;
+    nm.textContent = ph;
+    const no = String(PHASES.indexOf(ph) + 1);
+    const pn = pill.querySelector('summary .pn');
+    if (pn) pn.textContent = no;
+    pill.querySelector('summary').setAttribute('aria-label', `Phase ${no}, ${ph}: go to a phase`);
+  };
+  /** PlanAheadMap: the window over the stations whose rows are in the list's window, the pan that centres it, the arrow. */
+  const placePlan = (vp, at, top, bottom) => {
+    const svg = vp.querySelector('svg.tl-pm');
+    const inner = vp.querySelector('.tl-pm-in');
+    if (!svg || !inner) return;
+    const seen = new Set();
+    for (const el of qa('.tl-ahead [data-ahk]')) {
+      const r = el.getBoundingClientRect();
+      if (r.height > 0 && r.bottom > top + 8 && r.top < bottom - 8) seen.add(el.getAttribute('data-ahk'));
+    }
+    const sts = [...svg.querySelectorAll('g.ps')].map((g) => ({ x: Number(g.getAttribute('data-x')), y: Number(g.getAttribute('data-y')), keys: g.getAttribute('data-in').split(' ') }));
+    const xs = sts.filter((s) => s.keys.some((k) => seen.has(k))).map((s) => s.x);
+    const W = Number(svg.getAttribute('width')) || 0;
+    const width = vp.clientWidth || 0;
+    const w = svg.querySelector('rect.win');
+    let tx = 0;
+    if (xs.length) {
+      const [a, b] = [Math.max(1, Math.min(...xs) - 16), Math.max(...xs) + 16];
+      if (w) { w.setAttribute('x', String(a)); w.setAttribute('width', String(b - a)); w.setAttribute('opacity', '1'); }
+      if (W > width) tx = Math.max(width - W, Math.min(0, width / 2 - (a + b) / 2));
+    } else if (w) w.setAttribute('opacity', '0');
+    const key = at ? at.getAttribute('data-ahk') : null;
+    const g = key ? sts.find((s) => s.keys.includes(key)) : null;
+    // a window wider than the card (a phase's heading stands for all its milestones) never leaves the pointer's own station,
+    // or its name, at the card's edge
+    if (g && W > width) tx = Math.max(width - W, Math.min(0, Math.min(width - 60 - g.x, Math.max(60 - g.x, tx))));
+    if (inner.style) inner.style.transform = `translateX(${Math.round(tx)}px)`;
+    const arw = svg.querySelector('path.arw');
+    if (arw) arw.setAttribute('transform', g && g.x + tx >= 0 && g.x + tx <= width ? `translate(${g.x} ${g.y})` : 'translate(-99 0)');
+  };
   const place_ = () => {
+    if (drawn) { drawn = false; if (typeof mark === 'function') mark(); }
     const card = q('[data-k="tl-map"]');
+    // the card turns as Ahead's divider passes the pointer; the mark is the document's, so no redraw of the page takes it off
+    const root = doc && doc.documentElement ? doc.documentElement : null;
+    const cy = centreY(win, doc);
+    const plan = card ? card.querySelector('.tl-pm-vp') : null;
+    const dv = plan ? q('.tl-ahead .dv') : null;
+    const dr = dv ? dv.getBoundingClientRect() : null;
+    const turned = Boolean(dr && dr.height > 0 && dr.top <= cy);
+    if (root && root.classList && root.classList.contains('tl-ahead-on') !== turned) root.classList[turned ? 'add' : 'remove']('tl-ahead-on');
+    followPill(q('.tl-list .is-centre'));
     if (!card) return;
     const centre = q('.tl-centre');
-    const cy = centreY(win, doc);
     if (centre && centre.style) centre.style.top = `${Math.round(cy)}px`;
     const at = q('.tl-list .is-centre');
     const atNo = card.querySelector('[data-k="tl-map-at"]');
@@ -702,6 +761,7 @@ export function installMap({ doc, win, viewOf, redraw }) {
     const bottom = bar ? bar.getBoundingClientRect().top : win.innerHeight;
     const byId = new Map();
     for (const g of svg.querySelectorAll('g.st[data-n]')) byId.set(g.getAttribute('data-n'), g);
+    if (turned) { placePlan(plan, at, top, bottom); return; }
     const xs = [];
     const vis = new Set();
     for (const el of qa('.tl-list [data-event]')) {
@@ -874,7 +934,7 @@ export function installMap({ doc, win, viewOf, redraw }) {
   win.addEventListener('scroll', later, { passive: true });
   win.addEventListener('resize', later);
   try {
-    const obs = new win.MutationObserver(() => { fill(); later(); });
+    const obs = new win.MutationObserver(() => { fill(); drawn = true; later(); });
     obs.observe(doc.body, { childList: true, subtree: true });
   } catch {
     // no observer: the map is placed at each scroll

@@ -770,7 +770,7 @@ html.tl-page .tl .tl-mhd { position: absolute; left: 50%; bottom: -11px; width: 
 /* the map card's motion, only where reduced motion is not asked for */
 @media (prefers-reduced-motion: no-preference) {
   .tl-bm-in[data-placed] { transition: transform 450ms cubic-bezier(.2, .8, .2, 1); } .tl-bm-in[data-placed] .tl-bm .win { transition: x 450ms cubic-bezier(.2, .8, .2, 1), width 450ms cubic-bezier(.2, .8, .2, 1), opacity 200ms; }
-  .tl-bm .arw { transition: transform 200ms ease-out; }
+  .tl-bm .arw, .tl-pm .arw { transition: transform 200ms ease-out; }
   .tl-bm-vp.shim { animation: tl-mpulse 2.4s ease-in-out infinite; }
 }
 
@@ -856,3 +856,53 @@ html.tl-page .tl .tl-ah-mv { flex: none; width: var(--size-hit); height: var(--s
 .tl-ab-ph .m { flex: none; width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; border: 2px dashed var(--text-3); }
 .tl-ab-ph .done .m { border: 0; background: var(--status-ok-arc); }
 .tl-ab-ph .now .m { border: 0; background: var(--status-wait-dot); }
+
+/* ---------- the map card past Now (S-020 AC52: PlanAheadMap, v53 to v56; docs/design/library/components/bundle.css .dk-ahmap):
+   drawn beside the branch map and shown in its place while Ahead is at the fixed centre (tl-map.js sets `tl-ahead-on` on
+   the document). The card keeps its height: the filter button and the chip step aside but keep their room ---------- */
+.tl-pm-vp { display: none; position: relative; overflow: hidden; margin: var(--space-4) 0 0; }
+html.tl-page.tl-ahead-on .tl-pm-vp { display: block; }
+html.tl-page.tl-ahead-on .tl-pm-vp ~ .tl-mf, html.tl-page.tl-ahead-on .tl-pm-vp ~ .tl-mchip { visibility: hidden; }
+html.tl-page.tl-ahead-on .tl-bm-vp:has(+ .tl-pm-vp) { display: none; }
+.tl-pm { display: block; min-width: 100%; }
+.tl-pm .win { fill: var(--map-window); stroke: var(--accent); stroke-opacity: .35; stroke-width: 1; }
+.tl-pm .past { stroke: var(--map-main); stroke-width: 4; }
+.tl-pm .fut { fill: none; stroke: var(--icon); stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; }
+.tl-pm .ring { fill: var(--surface); stroke: var(--icon); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.tl-pm .ps.now .ring { fill: var(--status-wait-wash); stroke: var(--status-wait-arc); stroke-width: 2.5; stroke-dasharray: none; }
+.tl-pm .ps.reached .ring { fill: var(--status-ok-wash); stroke: var(--status-ok-arc); stroke-width: 2.5; stroke-dasharray: none; }
+.tl-pm .nowdot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.tl-pm .gl { fill: none; stroke: var(--icon); stroke-width: 1; stroke-dasharray: 3 3; }
+.tl-pm .gd { fill: var(--icon); }
+.tl-pm .mine .gl { stroke: var(--accent); stroke-width: 1.5; } .tl-pm .mine .gd { fill: var(--accent); }
+/* the words' white edge under their letters (paint order stroke first), so a name on a dashed ring reads at full strength */
+.tl-pm text { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; font: 400 11px/1 var(--font-sans); fill: var(--map-card-word); text-anchor: middle; }
+.tl-pm .cap, .tl-pm .capb { text-anchor: start; }
+.tl-pm .capb { font-weight: 600; font-size: 12px; fill: var(--text-1); }
+.tl-pm .lb { font-weight: 500; }
+.tl-pm .n { font-weight: 600; font-size: 10px; fill: var(--text-1); stroke: none; }
+.tl-pm .gt { font-weight: 600; } .tl-pm .mine .gt { fill: var(--accent-text); }
+.tl-pm text.now { font-weight: 700; fill: var(--accent-text); }
+.tl-pm .arw { fill: var(--accent-select); }
+/* the fixed centre's wash on Ahead's rows (FixedCentre v53) */
+.tl-ahead .is-centre:not(.dv) { border-radius: var(--radius-10); }
+
+/* the phase pill's menu (TopPills): the current phase's "now", and the gates between the phases */
+.tl-menu-row .sub { margin-left: auto; font: 400 13px/18px var(--font-sans); color: var(--text-2-on-field); }
+.tl-menu-gate { display: flex; align-items: center; gap: 8px; margin: 0; min-height: 28px; padding: 0 14px; font: 400 13px/18px var(--font-sans); color: var(--text-2-on-field); }
+.tl-menu-gate i { flex: none; width: 8px; height: 8px; margin: 0 1px; border-radius: 2px; transform: rotate(45deg); box-shadow: inset 0 0 0 1.5px var(--icon); }
+.tl-menu-gate.ok i { background: var(--status-ok-arc); box-shadow: none; }
+
+/* AC17: 44 px to the finger, by touch area and not by growing what is drawn: a menu's rows (42), the summary line (36), an event's title */
+html.tl-page .tl .tl-menu-row, html.tl-page .tl a.tl-sum, html.tl-page .tl .tl-ev a.t { position: relative; }
+.tl-menu-row::after, .tl a.tl-sum::after, .tl-ev a.t::after { content: ""; position: absolute; left: 0; right: 0; top: min(0px, calc((100% - var(--size-hit)) / 2)); bottom: min(0px, calc((100% - var(--size-hit)) / 2)); }
+
+/* the push (Motion M4, v34): the place left, beside the one that comes in, while both move (timeline.js startPush) */
+.tl-leaving { position: fixed; top: 0; bottom: 0; z-index: 10; min-height: 0; padding: 0; overflow: hidden; pointer-events: none; background: none; }
+.tl-leaving-in { position: absolute; left: 0; right: 0; min-height: 100vh; background: var(--ground); }
+html.tl-page.tl-pushing .tl-centre { visibility: hidden; } /* fixed to the screen, it would ride with the page: it comes back as the page stands */
+@media (prefers-reduced-motion: no-preference) {
+  .tl-pm-in { transition: transform 450ms cubic-bezier(.2, .8, .2, 1); } .tl-pm .win { transition: x 450ms cubic-bezier(.2, .8, .2, 1), width 450ms cubic-bezier(.2, .8, .2, 1), opacity 200ms; }
+  html.tl-page.tl-ahead-on .tl-pm-vp { animation: tl-turn 150ms ease-out; }
+  @keyframes tl-turn { from { opacity: 0; } }
+}

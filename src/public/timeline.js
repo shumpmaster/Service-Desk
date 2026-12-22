@@ -979,15 +979,26 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       b.nextElementSibling.hidden = true;
     }
   };
-  /** FixedCentre: the smallest row the centre line crosses takes the light wash. */
+  /** FixedCentre: the smallest row the centre line crosses takes the light wash; in Ahead, its own rows do (v53), the nearest between two. */
   const markCentre = () => {
-    const list = document.querySelector('.tl-list');
+    const list = typeof document === 'undefined' ? null : document.querySelector('.tl-list');
     if (!list) return;
     const y = centreY(window, document); // between the floating band and the tab bar (FixedCentre; piece 11)
     let best = null;
     for (const el of list.querySelectorAll('[data-row]')) {
       const r = el.getBoundingClientRect();
       if (r.top <= y && r.bottom >= y && (!best || r.height < best.h)) best = { el, h: r.height };
+    }
+    if (best && best.el.classList.contains('tl-ahead')) {
+      let near = null;
+      for (const el of best.el.querySelectorAll('[data-ahk]')) {
+        const r = el.getBoundingClientRect();
+        if (r.height > 0) {
+          const off = r.top <= y && r.bottom >= y ? 0 : Math.min(Math.abs(r.top - y), Math.abs(r.bottom - y));
+          if (!near || off < near.off || (off === near.off && r.height < near.h)) near = { el, off, h: r.height };
+        }
+      }
+      best = near;
     }
     for (const el of list.querySelectorAll('.is-centre')) if (!best || el !== best.el) el.classList.remove('is-centre');
     if (best) best.el.classList.add('is-centre');
@@ -1216,7 +1227,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       window.addEventListener('scroll', () => {
         const y = window.scrollY || 0;
         const [up, down] = [y < lastY, y > lastY];
-        lastY = y;
+        lastY = lastScroll = y;
         if (y === landedY) { markCentre(); return; } // the desk's own landing loads no page
         landedY = null;
         const btn = document.querySelector('[data-earlier]');
@@ -1227,11 +1238,90 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       }, { passive: true });
       window.addEventListener('resize', markLong, { passive: true });
       // piece 11: the map card's window, pan, arrow and taps (src/lib/tl-map.js), kept in this opening's page view
-      installMap({ doc: document, win: window, viewOf: pageView, redraw: redrawHere });
+      installMap({ doc: document, win: window, viewOf: pageView, redraw: redrawHere, mark: markCentre });
     }
   } catch {
     // no page: nothing to listen to
   }
+  // ---------- the push (Motion M4, v34; AC9): opening a project from home or Needs you is one movement from the right, both
+  // layers together on the spring; Back to home reverses it, at once if it is still running. The place is drawn first and
+  // whole, on the screen's edge, and only then moves: nothing waits for the movement. None with reduced motion on.
+  const PUSH_MS = 420;
+  const spring = (t) => Math.exp(-15 * t) * (Math.cos(8.66 * t) + (15 / 8.66) * Math.sin(8.66 * t)); // what is left at `t` s (300, 30, 1)
+  let cameFrom = null; // the timeline's place last drawn, null once a core screen was opened
+  let lastScroll = 0; // the page's last scroll, for the layer that leaves
+  let push = null; // the movement running or about to: { back, from, layer, anims, started }
+  const pushLeft = () => {
+    const t = push && push.started && push.anims[0] ? Number(push.anims[0].currentTime) : NaN;
+    return Number.isFinite(t) && t < PUSH_MS ? Math.max(0, spring(t / 1000) * push.from) : 0;
+  };
+  const endPush = () => {
+    if (!push) return;
+    const p = push;
+    push = null;
+    clearTimeout(p.timer);
+    for (const a of p.anims) { a.onfinish = null; a.cancel(); }
+    p.layer.remove();
+    document.documentElement.classList.remove('tl-pushing');
+  };
+  /** The place about to be drawn over the one shown: where that is a push or its reverse, the one shown is set aside as the layer that leaves. */
+  const readyPush = (was, now) => {
+    try {
+      if (push && !push.started) return; // the same opening, its address written anew: its layer is already aside
+      const bare = now.screen === 'home' || (now.screen === 'project' && !now.sheet && !now.reader); // a sheet is fixed to the screen: it is not moved
+      const back = Boolean(was) && was.screen === 'project' && now.screen === 'home';
+      const into = Boolean(was) && ['home', 'needs'].includes(was.screen) && now.screen === 'project';
+      const same = was && was.screen === now.screen && was.project === now.project;
+      let from = 1;
+      if (push && !same) {
+        if (back !== push.back) from = 1 - pushLeft(); // reversed from where it stands
+        endPush();
+      }
+      if (!bare || !(back || into) || typeof document === 'undefined' || typeof matchMedia !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const old = document.querySelector('section.tl');
+      const frame = old && old.querySelector('.tl-frame');
+      if (!frame || typeof frame.animate !== 'function' || [...frame.querySelectorAll('.tl-sheet')].some((x) => !x.hasAttribute('hidden'))) return;
+      const at = old.getBoundingClientRect();
+      const layer = document.createElement('div');
+      layer.className = 'tl tl-leaving';
+      layer.setAttribute('aria-hidden', 'true');
+      layer.setAttribute('inert', '');
+      layer.style.left = `${at.left}px`;
+      layer.style.width = `${at.width}px`;
+      const inner = document.createElement('div');
+      inner.className = 'tl-leaving-in';
+      inner.style.top = `${-lastScroll}px`;
+      const head = old.querySelector('.tl-top');
+      inner.append(...[head, frame].filter(Boolean));
+      // a picture of the place left, no longer a place: nothing on the page finds its rows or its parts by name
+      for (const el of inner.querySelectorAll('[data-k], [data-row], [data-event], [data-sig], [data-wait], [id]')) for (const k of ['data-k', 'data-row', 'data-event', 'data-sig', 'data-wait', 'id']) el.removeAttribute(k);
+      layer.append(inner);
+      document.body.append(layer);
+      document.documentElement.classList.add('tl-pushing');
+      push = { back, from, layer, anims: [], started: false, timer: 0 };
+    } catch (err) {
+      // the place still opens, without the movement; the failure is said, never swallowed
+      endPush();
+      if (typeof console !== 'undefined') console.error('timeline: the push', err);
+    }
+  };
+  const startPush = () => {
+    if (!push || push.started) return;
+    try {
+      const { back, from, layer } = push;
+      const els = [...document.querySelectorAll('section.tl > .tl-top, section.tl > .tl-frame')];
+      const at = Array.from({ length: 22 }, (_, i) => (i < 21 ? Math.max(0, spring((PUSH_MS / 1000) * (i / 21))) * from : 0));
+      const move = (el, x) => el.animate(at.map((left) => ({ transform: `translateX(${x(left) * 100}%)` })), { duration: PUSH_MS, fill: 'backwards' });
+      const p = push;
+      p.anims = [...els.map((el) => move(el, (l) => (back ? -l : l))), move(layer.children[0], (l) => (back ? 1 - l : l - 1))];
+      p.started = true;
+      p.anims[0].onfinish = () => { if (push === p) endPush(); };
+      p.timer = setTimeout(() => { if (push === p) endPush(); }, PUSH_MS + 300); // a page put away mid-movement
+    } catch (err) {
+      endPush();
+      if (typeof console !== 'undefined') console.error('timeline: the push', err);
+    }
+  };
   // the project whose page was last shown, until the owner leaves it (piece 15)
   let wanted = null;
   // What BellSheet is drawn over: the project's page it was opened from, else home (piece 15: never an empty frame).
@@ -1311,6 +1401,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       if (leaving && world && typeof world.left === 'function') world.left(wanted);
       if (page) wanted = r.place.project;
       else if (leaving) wanted = null;
+      readyPush(cameFrom, r.place);
+      cameFrom = r.place;
       const tree = shellTree({ place: r.place, notFound, desk }, { home: (pl, banners) => homeNode(home, banners),
         // Needs you (AC18, AC20, AC54): the rows and count of home's own model, never a second list
         needs: (pl, banners) => needsNode(home, banners),
@@ -1348,6 +1440,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
      * as it gets; a shorter one keeps the browser's nearest place), as the core's restoreScroll does.
      */
     restorePlace(address) {
+      startPush();
       if (shownPlace && shownPlace.page) markLong(); // the place is drawn: its rows are as tall as they get
       if (landing && landing.address === address) { land(); return; }
       const tries = restored.get(address);
@@ -1391,6 +1484,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
      * it, so the page last shown is no longer wanted (`world.left`), as going home does: its later reads stop.
      */
     leftTimeline(world = lastWorld) {
+      endPush();
+      cameFrom = null;
       if (wanted && world && typeof world.left === 'function') world.left(wanted);
       wanted = null;
     },

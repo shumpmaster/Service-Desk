@@ -130,11 +130,11 @@ export const OWNER_WORDS = { yours: 'Your decision', proxy: 'Decided for you', w
   none: `Who decided: ${NR}`, said: 'You chose:', said_proxy: 'Chosen for you, under your standing instruction:' };
 /**
  * Whose decision it was, by the rule "Who decided" as the reader applied it to the event's `who` and `on_behalf_of`:
- * { words, waits }, or null for a kind that is no decision. Never worked out from who wrote the record.
+ * { words, waits }, or null for a kind that is no decision, unless it waits on the owner (AC8). Never worked out from who wrote the record.
  */
 export function ownerMark(e) {
-  if (!isDecision(e)) return null;
   if (e.waits_on_owner === true) return { words: OWNER_WORDS.waits, waits: true };
+  if (!isDecision(e)) return null;
   if (e.on_behalf_of != null && isOwnerName(e.on_behalf_of)) return { words: OWNER_WORDS.proxy, waits: false };
   if (isOwnerName(e.who)) return { words: OWNER_WORDS.yours, waits: false };
   const who = whoWords(e.who);

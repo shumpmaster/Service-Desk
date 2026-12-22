@@ -112,3 +112,17 @@ test('AC8: a step still waiting reads "Waiting for your decision" once; a gate\'
   assert.deepEqual(has(node, 'tl-you'), ['Your decision to make']);
   assert.ok(textOf(node).includes('Waiting on you'));
 });
+
+test('AC8, open question 37: a pull request on the waiting list says so on its own row and sheet; another does not', () => {
+  const pull = (k) => ev(k, { kind: 'pull request', id: `${REPO}/pull/${k}`, state: 'other', state_word: 'open', source: `https://github.com/${REPO}/pull/${k}` });
+  const input = { now: NOW, project: REPO, events: [pull(12), pull(1)], levels: [], files: {}, sessions: [], runsActive: [], read: { ok: NOW, failed: null },
+    waiting: [{ id: 'pr:12', project: REPO, kind: 'pull request', name: 'Pull request', title: 'Event 12' }] };
+  const tree = pageNode(pageModel(input));
+  const row = (k) => all(tree, (x) => x.attrs['data-event'] === `${REPO}/pull/${k}` && cls(x).includes('tl-ev'))[0];
+  assert.deepEqual(has(row(12), 'tl-you'), ['Waiting for your decision']);
+  assert.equal(all(row(12), (x) => cls(x).includes('mk') && cls(x).includes('wait')).length, 1, 'the hourglass on its icon');
+  assert.ok(cls(row(12)).includes('turn') && !has(row(12), 'num')[0].includes('open'));
+  assert.deepEqual([has(row(1), 'tl-you'), has(row(1), 'num')[0].includes('open')], [[], true]);
+  const sheet = pageNode(pageModel({ ...input, sheet: { kind: 'event', id: `${REPO}/pull/12` } }));
+  assert.ok(all(sheet, (x) => cls(x).includes('tl-sheet')).map(textOf).join(' ').includes('Waiting on you'));
+});

@@ -402,6 +402,8 @@ html.tl-page .tl .tl-earlier { display: flex; align-items: center; gap: 8px; min
 .tl-ki.main { color: var(--text-1); }
 /* StatusMark's round mark on its corner (v56 craft :1090-1095, :1679-1680) */
 .tl-ki .mk { position: absolute; right: -3px; bottom: -2px; display: grid; place-items: center; width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--ground); }
+/* off a magnifier's handle, which the usual place covers: 3 further right and 4 lower than v56 draws it, the least that clears it */
+.tl-ki.research .mk { right: -6px; bottom: -6px; }
 .tl-ki .mk svg { width: 7px; height: 7px; }
 .tl-ki .mk.ok { background: var(--status-ok-mark); color: var(--status-ok); }
 .tl-ki .mk.bad { background: var(--status-bad-mark); color: var(--status-bad); }

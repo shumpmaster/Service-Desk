@@ -45,6 +45,7 @@ import { eventSheet, handoverCard, waitSheet, readerNode, keyNode, sessionPlaces
   sheetFrame, recordRows, recordsOf, recordPathOf, readerAddress, kindIcon, kindWhat, writerWords, ownerMark, ownerMarkNode, ownerWordsOf, ownerWordsNode, recordedBy, stateWordOf, STATE_CLASS, fileWords, SHEET_WORDS } from './tl-sheets.js';
 export { writerWords };
 import { GATE_NAMES, GATE_KINDS } from './tl-waiting.js';
+import { stateWord } from './states.js';
 import { HOLD_RE, parseCardPath, parseMergeCardPath, parseCard, parseQuestion } from './records.js';
 import { mapBase, mapState, mapModel, mapNode, cutCounts, summaryShown } from './tl-map.js';
 
@@ -531,7 +532,7 @@ export function overlayOf(m) {
       const r = handoverCard(e, ctx);
       return { kind: 'handover', node: r.node, places: r.places };
     }
-    const r = eventSheet(e, ctx);
+    const r = eventSheet(asListed(e, m), ctx);
     return { kind: 'event', node: r.node, places: r.places, records: r.records, tag: r.tag, session: r.session };
   }
   // an id names its step whatever kind the address gives it: a step that still waits opens its own sheet, never nothing
@@ -633,7 +634,7 @@ export function drawnRows(m) {
   if (m.window.hidden.length || m.more) row({ item: 'earlier', title: earlierWords(m) });
   walkDrawn(m, (r) => row({ item: r.item, number: r.number, title: r.title, code: r.code || null, marks: r.item !== 'phase' && dotOf(r, m) ? ['new'] : [] }), (r) => {
     const e = r.event;
-    row({ item: r.item, event: e.id, number: e.number ?? null, title: titleOf(e), kind: e.kind, state_word: stateWordOf(e), writer: e.writer,
+    row({ item: r.item, event: e.id, number: e.number ?? null, title: titleOf(e), kind: e.kind, state_word: stateWordOf(asListed(e, m)), writer: e.writer,
       time: r.time == null ? NR : clockWords(r.time, m.now, m.tz), marks: isNew(m.bell, m.project, e.id) ? [...marksOf(e), 'new'] : marksOf(e),
       rolled_up: r.rolled.map((y) => y.id) });
   });
@@ -1009,6 +1010,15 @@ function longWords(words, key, open) {
 // EventWeight's turning points: a stop, a decision, a gate, a merge, or anything waiting on the owner
 const TURNING = new Set(['stop', 'card', 'decision', 'question', 'answer', 'ruling', 'gate', 'merge']);
 /**
+ * An event as it is drawn: one that J4's list says waits on the owner reads so on its own row and sheet (AC8; open
+ * question 37 (i)): GitHub's own record of a pull request or a deploy says only that it is open or waiting.
+ */
+function asListed(e, m) {
+  if (e.waits_on_owner === true || (e.kind !== 'pull request' && e.kind !== 'deploy')) return e;
+  const on = m.waiting.some((w) => { const x = /^(pr|deploy):(\d+)/.exec(String(w.id)); return x && (x[1] === 'pr') === (e.kind === 'pull request') && new RegExp(`/(?:pull|actions/runs)/${x[2]}(?:/|$)`).test(String(e.source)); });
+  return on ? { ...e, state: 'waiting on you', state_word: stateWord('waiting on you'), waits_on_owner: true } : e;
+}
+/**
  * How heavy an event's row is (EventWeight, the owner's option A; v56 :6172-6178), as its class: a turning point, a
  * commit's quiet line, or a check's plain row (every other kind).
  */
@@ -1023,19 +1033,19 @@ const STATE_MARK = { ok: 'ok', bad: 'close', wait: 'wait', moving: 'wait' };
  * answer 10), a little larger on a turning point (EventWeight), in full ink for a merge; a session's own mark in a ring
  * (SessionItem). On its corner the state's round mark (AC5), which a routine row, a commit, does not wear (EventWeight).
  */
-function kindMark(r) {
-  const e = r.event;
+function kindMark(r, m) {
+  const e = asListed(r.event, m);
   const tone = STATE_CLASS[String(e.state || '').toLowerCase()];
   const weight = r.item === 'event' ? weightOf(e) : '';
   const plain = r.item !== 'event' || weight === ' routine';
-  return n('i', { class: `tl-ki${weight === ' turn' ? ' turn' : ''}${e.kind === 'merge' ? ' main' : ''}`, 'aria-hidden': 'true' }, kindIcon(e.kind),
+  return n('i', { class: `tl-ki${weight === ' turn' ? ' turn' : ''}${e.kind === 'merge' ? ' main' : e.kind === 'research' ? ' research' : ''}`, 'aria-hidden': 'true' }, kindIcon(e.kind),
     !plain && STATE_MARK[tone] ? n('i', { class: `mk ${tone}` }, icon(STATE_MARK[tone])) : null);
 }
 
 /** An event's row (J3): its number on its small line; kind, time and writer; the title; what it changed; the state word; marks; the rolled-up line. */
 function eventNode(r, m) {
   if (!m.inWindow(r) || !keeps(m, r.event)) return null;
-  const e = r.event;
+  const e = asListed(r.event, m);
   const st = String(e.state || '').toLowerCase();
   const marks = marksOf(e).map((x) => n('span', { class: `tl-mark${x === 'no longer kept' || x === 'time not recorded' ? ' q' : ''}` }, x));
   const time = r.time == null ? null : clockWords(r.time, m.now, m.tz);
@@ -1052,7 +1062,7 @@ function eventNode(r, m) {
   const plain = r.item === 'event';
   const centre = m.target === e.id || r.rolled.some((y) => y.id === m.target);
   return n('div', { class: `tl-ev${plain ? weightOf(e) : ' session'}${centre ? ' is-centre' : ''}`, 'data-row': e.number || e.id, 'data-event': e.id, 'data-k': `tl-ev ${e.id}` },
-    kindMark(r),
+    kindMark(r, m),
     n('div', { class: 'tx' },
       // NewMark: a new row's dot before its small line
       plain ? n('span', { class: 'num' }, isNew(m.bell, m.project, e.id) ? newDotNode() : null, small, e.number ? [' · ', n('span', { class: 'code' }, e.number)] : null)

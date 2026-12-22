@@ -476,7 +476,7 @@ export function deskWorld(built, desk, nowMs) {
     const unread = { plan: true, records: true, branches: true };
     pages[repo] = { events: null, levels: [], files: {}, sessions: null, unread, listAt: pr ? isoOf(pr.at) : null, lists: true,
       runsActive: pr && Array.isArray(pr.active) ? pr.active : null, runsFailed: Boolean(pr && pr.activeFailed), more: false,
-      ...pageExtras(repo, snap, pr) };
+      ...pageExtras(repo, snap, pr, pullsOf(snap)) };
     // S-025 AC3: a commit-list page, branches page or compare that keeps failing shows AC16's can't-read state, once the
     // device holds a read of the project (AC9)
     if (pr && Number.isFinite(pr.failing) && (st.lastSuccessAt != null || keptAt != null)) pages[repo].failing = isoOf(pr.failing);

@@ -227,6 +227,10 @@ test('S-001 J12: an open pull request\'s title and words come from GitHub\'s ope
   const w = d.world();
   assert.deepEqual([pullOf(d.events(w), 901).plain_title, pullOf(d.events(w), 901).outcome], ['Open at once', evil], 'edited since');
   assert.deepEqual([pullOf(d.events(w), 902).outcome, pullOf(d.events(w), 902).milestones], ['It is new.', ['M7']], 'opened since');
+  // S-020:553, AC55: its branch too, on its sheet and for the map
+  const fresh = d.page(pullOf(d.events(w), 902).id, w);
+  assert.match(textOf(pageNode(fresh)), /Its branch: b902/);
+  assert.equal(fresh.pullHead(902), 'b902');
   assert.equal(pullOf(d.events(w), 903), undefined, 'J12\'s: into the default branch');
   const html = toHtml(pageNode(d.page(pullOf(d.events(w), 901).id, w)));
   assert.ok(html.includes('It shows &lt;img') && !html.includes('<img src=x'), 'drawn as text');

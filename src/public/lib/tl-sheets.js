@@ -954,14 +954,14 @@ export function runRow(r) {
 
 /**
  * From a project's reads: the workflow's name for a run id (the check pages read for J4), GitHub's head branch for a
- * pull request (J12's kept list), a pull request's checks (the runs already read on its head commit, matched by sha;
+ * pull request (`pulls`: those the page draws, GitHub's open list among them), a pull request's checks (the runs already read on its head commit, matched by sha;
  * null where none is read), and the version the page read (the main line's head). Nothing is read for them.
  */
-export function pageExtras(repo, snap, pr) {
+export function pageExtras(repo, snap, pr, pulls = snap && snap.pulls && snap.pulls.list) {
   const names = new Map();
   const runs = snap && snap.checkPages ? parseWorkflowRuns(snap.checkPages).runs : [];
   for (const r of runs) if (r.id != null && str(r.name)) names.set(String(r.id), r.name);
-  const heads = new Map(list(snap && snap.pulls && snap.pulls.list).filter((x) => x && Number.isInteger(x.number) && str(x.head)).map((x) => [x.number, x.head]));
+  const heads = new Map(list(pulls).filter((x) => x && Number.isInteger(x.number) && str(x.head)).map((x) => [x.number, x.head]));
   const shas = new Map(snap && snap.pullPages ? parsePulls(snap.pullPages).pulls.filter((x) => x && str(x.headSha)).map((x) => [x.number, x.headSha]) : []);
   return { runName: (id) => names.get(String(id)) || null, pullHead: (k) => heads.get(k) || null,
     pullChecks: (k) => { const sha = shas.get(k); const on = sha ? runs.filter((r) => r.headSha === sha) : []; return on.length ? on.map(runRow) : null; },

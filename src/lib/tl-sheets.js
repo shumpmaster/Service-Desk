@@ -50,34 +50,42 @@ const ICONS = {
   back: 'M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z',
   doc: 'M216.49,79.52l-56-56A12,12,0,0,0,152,20H56A20,20,0,0,0,36,40V216a20,20,0,0,0,20,20H200a20,20,0,0,0,20-20V88A12,12,0,0,0,216.49,79.52ZM160,57l23,23H160ZM60,212V44h76V92a12,12,0,0,0,12,12h48V212Z',
   ext: 'M228,104a12,12,0,0,1-24,0V69l-59.51,59.51a12,12,0,0,1-17-17L187,52H152a12,12,0,0,1,0-24h64a12,12,0,0,1,12,12Zm-44,24a12,12,0,0,0-12,12v64H52V84h64a12,12,0,0,0,0-24H48A20,20,0,0,0,28,80V208a20,20,0,0,0,20,20H176a20,20,0,0,0,20-20V140A12,12,0,0,0,184,128Z',
-  session: 'M128,20A108,108,0,1,0,236,128,108.12,108.12,0,0,0,128,20Zm0,192a84,84,0,1,1,84-84A84.09,84.09,0,0,1,128,212Zm40-84a12,12,0,0,1-12,12H128a12,12,0,0,1-12-12V80a12,12,0,0,1,24,0v36h16A12,12,0,0,1,168,128Z',
 };
 const icon = (name, cls = 'i') => n('svg', { class: cls, 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 256 256', fill: 'currentColor' }, n('path', { d: ICONS[name] }));
 /** The close icon every sheet's close mark draws (piece 14's own sheets draw it too). */
 export const closeIcon = () => icon('close');
-// The kinds' own marks, as v56 draws them on a sheet's top line (timeline-v56-craft.html:3636-3648: 16 by 16, stroked).
-const K16 = {
-  commit: [['circle', { cx: 8, cy: 8, r: 2.8 }], ['path', { d: 'M1 8h4.2M10.8 8H15' }]],
-  pr: [['circle', { cx: 4, cy: 3.5, r: 1.6 }], ['circle', { cx: 4, cy: 12.5, r: 1.6 }], ['circle', { cx: 12, cy: 12.5, r: 1.6 }], ['path', { d: 'M4 5.1v5.8M12 10.9V6a2 2 0 0 0-2-2H7.5M9 2.5L7.5 4 9 5.5' }]],
-  check: [['path', { d: 'M5 3.2v9.6L12.8 8z' }]],
-  review: [['path', { d: 'M1.2 8S3.8 3.5 8 3.5 14.8 8 14.8 8 12.2 12.5 8 12.5 1.2 8 1.2 8z' }], ['circle', { cx: 8, cy: 8, r: 2 }]],
-  merge: [['circle', { cx: 4, cy: 3, r: 1.6 }], ['circle', { cx: 4, cy: 13, r: 1.6 }], ['circle', { cx: 12, cy: 9, r: 1.6 }], ['path', { d: 'M4 4.6v6.8M4.6 4.4c1 3 4 4.6 5.8 4.6' }]],
-  deploy: [['path', { d: 'M8 10.5V2M4.8 5.2L8 2l3.2 3.2M2.5 10v3.5h11V10' }]],
-  gate: [['path', { d: 'M3.5 14.5V2M3.5 2.5h8.5l-2 3 2 3H3.5' }]],
-  decision: [['path', { d: 'M2 3h12v8H7l-3 2.5V11H2z' }], ['path', { d: 'M5.5 7l1.8 1.6L10.5 5.5' }]],
-  research: [['circle', { cx: 7, cy: 7, r: 4.2 }], ['path', { d: 'M10.2 10.2L14 14' }]],
-  stop: [['path', { d: 'M5.5 1.8h5l3.7 3.7v5l-3.7 3.7h-5l-3.7-3.7v-5z' }], ['path', { d: 'M5.5 8h5' }]],
-  branch: [['circle', { cx: 4, cy: 3, r: 1.6 }], ['circle', { cx: 4, cy: 13, r: 1.6 }], ['circle', { cx: 12, cy: 5, r: 1.6 }], ['path', { d: 'M4 4.6v6.8M12 6.6c0 3-8 2-8 4.8' }]],
+// The kinds' own icons, one source for the list, the map and the sheets: Phosphor's, as v56 shows them
+// (timeline-v56-craft.html:4492-4493, `V9K`, which replaces the stroked set of its lines 3636-3648; KindRows:
+// chat-circle-text, magnifying-glass, hand-palm).
+const KIND_PATHS = {
+  branch: 'M232,64a32,32,0,1,0-40,31v17a8,8,0,0,1-8,8H96a23.84,23.84,0,0,0-8,1.38V95a32,32,0,1,0-16,0v66a32,32,0,1,0,16,0V144a8,8,0,0,1,8-8h88a24,24,0,0,0,24-24V95A32.06,32.06,0,0,0,232,64ZM64,64A16,16,0,1,1,80,80,16,16,0,0,1,64,64ZM96,192a16,16,0,1,1-16-16A16,16,0,0,1,96,192ZM200,80a16,16,0,1,1,16-16A16,16,0,0,1,200,80Z',
+  commit: 'M248,120H183.42a56,56,0,0,0-110.84,0H8a8,8,0,0,0,0,16H72.58a56,56,0,0,0,110.84,0H248a8,8,0,0,0,0-16ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z',
+  pr: 'M104,64A32,32,0,1,0,64,95v66a32,32,0,1,0,16,0V95A32.06,32.06,0,0,0,104,64ZM56,64A16,16,0,1,1,72,80,16,16,0,0,1,56,64ZM88,192a16,16,0,1,1-16-16A16,16,0,0,1,88,192Zm120-31V110.63a23.85,23.85,0,0,0-7-17L163.31,56H192a8,8,0,0,0,0-16H144a8,8,0,0,0-8,8V96a8,8,0,0,0,16,0V67.31L189.66,105a8,8,0,0,1,2.34,5.66V161a32,32,0,1,0,16,0Zm-8,47a16,16,0,1,1,16-16A16,16,0,0,1,200,208Z',
+  check: 'M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm48.24-94.78-64-40A8,8,0,0,0,100,88v80a8,8,0,0,0,12.24,6.78l64-40a8,8,0,0,0,0-13.56ZM116,153.57V102.43L156.91,128Z',
+  review: 'M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z',
+  merge: 'M208,112a32.05,32.05,0,0,0-30.69,23l-42.21-6a8,8,0,0,1-4.95-2.71L94.43,84.55A32,32,0,1,0,72,87v82a32,32,0,1,0,16,0V101.63l30,35a24,24,0,0,0,14.83,8.14l44,6.28A32,32,0,1,0,208,112ZM64,56A16,16,0,1,1,80,72,16,16,0,0,1,64,56ZM96,200a16,16,0,1,1-16-16A16,16,0,0,1,96,200Zm112-40a16,16,0,1,1,16-16A16,16,0,0,1,208,160Z',
+  deploy: 'M223.85,47.12a16,16,0,0,0-15-15c-12.58-.75-44.73.4-71.41,27.07L132.69,64H74.36A15.91,15.91,0,0,0,63,68.68L28.7,103a16,16,0,0,0,9.07,27.16l38.47,5.37,44.21,44.21,5.37,38.49a15.94,15.94,0,0,0,10.78,12.92,16.11,16.11,0,0,0,5.1.83A15.91,15.91,0,0,0,153,227.3L187.32,193A15.91,15.91,0,0,0,192,181.64V123.31l4.77-4.77C223.45,91.86,224.6,59.71,223.85,47.12ZM74.36,80h42.33L77.16,119.52,40,114.34Zm74.41-9.45a76.65,76.65,0,0,1,59.11-22.47,76.46,76.46,0,0,1-22.42,59.16L128,164.68,91.32,128ZM176,181.64,141.67,216l-5.19-37.17L176,139.31Zm-74.16,9.5C97.34,201,82.29,224,40,224a8,8,0,0,1-8-8c0-42.29,23-57.34,32.86-61.85a8,8,0,0,1,6.64,14.56c-6.43,2.93-20.62,12.36-23.12,38.91,26.55-2.5,36-16.69,38.91-23.12a8,8,0,1,1,14.56,6.64Z',
+  gate: 'M42.76,50A8,8,0,0,0,40,56V224a8,8,0,0,0,16,0V179.77c26.79-21.16,49.87-9.75,76.45,3.41,16.4,8.11,34.06,16.85,53,16.85,13.93,0,28.54-4.75,43.82-18a8,8,0,0,0,2.76-6V56A8,8,0,0,0,218.76,50c-28,24.23-51.72,12.49-79.21-1.12C111.07,34.76,78.78,18.79,42.76,50ZM216,172.25c-26.79,21.16-49.87,9.74-76.45-3.41-25-12.35-52.81-26.13-83.55-8.4V59.79c26.79-21.16,49.87-9.75,76.45,3.4,25,12.35,52.82,26.13,83.55,8.4Z',
+  decision: 'M168,112a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,112Zm-8,24H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm72-8A104,104,0,0,1,79.12,219.82L45.07,231.17a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Zm-16,0A88,88,0,1,0,51.81,172.06a8,8,0,0,1,.66,6.54L40,216,77.4,203.53a7.85,7.85,0,0,1,2.53-.42,8,8,0,0,1,4,1.08A88,88,0,0,0,216,128Z',
+  research: 'M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z',
+  stop: 'M188,88a27.75,27.75,0,0,0-12,2.71V60a28,28,0,0,0-41.36-24.6A28,28,0,0,0,80,44v6.71A27.75,27.75,0,0,0,68,48,28,28,0,0,0,40,76v76a88,88,0,0,0,176,0V116A28,28,0,0,0,188,88Zm12,64a72,72,0,0,1-144,0V76a12,12,0,0,1,24,0v44a8,8,0,0,0,16,0V44a12,12,0,0,1,24,0v68a8,8,0,0,0,16,0V60a12,12,0,0,1,24,0v68.67A48.08,48.08,0,0,0,120,176a8,8,0,0,0,16,0,32,32,0,0,1,32-32,8,8,0,0,0,8-8V116a12,12,0,0,1,24,0Z',
+};
+// SessionItem's own marks: a small play mark for a start, an arrow to a bar for a handover (v56 :11356-11357, `SEI`).
+const SESSION_MARKS = {
+  start: { path: 'M5.5 3.6v8.8L12.4 8z', line: false },
+  handover: { path: 'M2.5 8h7.5M7.5 4.8 10.7 8l-3.2 3.2M13.5 3v10', line: true },
 };
 const KIND_ICON = { branch: 'branch', commit: 'commit', merge: 'merge', 'pull request': 'pr', check: 'check', deploy: 'deploy', review: 'review', gate: 'gate',
   question: 'decision', answer: 'decision', decision: 'decision', ruling: 'decision', research: 'research', stop: 'stop', card: 'stop',
-  hold: 'check', 'missing card': 'doc', 'session start': 'session', handover: 'session' };
-/** A kind's mark for a sheet's top line (KindSheet: "the kind's icon and word"); a J4 `name` where the step has one. */
+  hold: 'check', 'missing card': 'doc', 'session start': 'start', handover: 'handover' };
+/** A kind's icon, wherever the timeline draws one; a J4 `name` where the step has one; a kind outside these, the plain document. */
 export function kindIcon(kind, name = null) {
   const key = name === 'Readiness card' ? 'gate' : kind === 'merge' && name ? 'branch' : KIND_ICON[kind] || 'doc';
-  if (!K16[key]) return icon(key, 'ki');
-  return n('svg', { class: 'ki', 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' },
-    K16[key].map(([t, a]) => n(t, Object.fromEntries(Object.entries(a).map(([k, v]) => [k, String(v)])))));
+  const attrs = { class: 'ki', 'aria-hidden': 'true', focusable: 'false' };
+  const own = SESSION_MARKS[key];
+  // `stroke: none` on the filled ones: the core screens' `.ic` strokes what it holds (sandbox.css), the map's station among them
+  if (own) return n('svg', { ...attrs, viewBox: '0 0 16 16', ...(own.line ? { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.7', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } : { fill: 'currentColor', stroke: 'none' }) }, n('path', { d: own.path }));
+  return n('svg', { ...attrs, viewBox: '0 0 256 256', fill: 'currentColor', stroke: 'none' }, n('path', { d: KIND_PATHS[key] || ICONS[key] }));
 }
 
 // The key (S-020 AC4; the owner's ruling 2A, decisions/questions/P-005-s015-rulings.md): the seven GitHub kinds, then the four of the records

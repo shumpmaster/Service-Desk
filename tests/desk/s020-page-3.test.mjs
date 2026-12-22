@@ -333,7 +333,7 @@ test('Design B4, B5: being read, only icons fade; tags keep their words; words o
   const reading = rules.filter((r) => /\.reading/.test(r.sel));
   const faded = reading.filter((r) => r.decls.some((d) => d.prop === 'opacity'));
   for (const r of faded) assert.ok(!/tl-state|tl-mark|tl-flag|tl-ktag/.test(r.sel), `a tag fades: ${r.sel}`);
-  assert.ok(faded.some((r) => /\.ic\b/.test(r.sel)), 'icons fade');
+  assert.ok(faded.some((r) => /\.tl-ki\b/.test(r.sel)), 'icons fade');
   const spec = (s) => specificity(parseSelector(s));
   const gt = (a, b) => a[0] !== b[0] ? a[0] > b[0] : a[1] !== b[1] ? a[1] > b[1] : a[2] > b[2];
   const titleRule = reading.find((r) => /\.tl-ev a\.t/.test(r.sel) && r.decls.some((d) => d.prop === 'color' && /text-2\)/.test(d.value)));

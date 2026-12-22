@@ -23,7 +23,7 @@
 
 import { kindIcon, kindWord } from './tl-sheets.js';
 import { summaryLine, summaryNode } from './tl-ahead.js';
-import { planFrame } from './tl-planmap.js';
+import { planFrame, shortNames } from './tl-planmap.js';
 import { toHtml } from './tl-shell.js';
 
 export const NR = 'not recorded';
@@ -580,10 +580,10 @@ export function mapNode(m, mm, counts, atNumber = null, ahead = null) {
   if (st.folded) {
     return n('section', { class: `tl-mc folded${line ? '' : ' noline'}`, 'data-k': 'tl-map', 'aria-label': 'The map, folded' }, line, foldLine(mm, atNumber), handle);
   }
-  // MilestoneSelect v56: "2.2 M6 ×", the number and the code (its name where no code is on record), its whole name
+  // MilestoneSelect v56: "2.2 M6 ×", the number and the code (its short name where no code is on record), its whole name
   // in the chip's title; none while the map is greyed for reading
   const chip = mm.chip && !reading ? n('p', { class: 'tl-mchip', title: [mm.chip.number, mm.chip.title, mm.chip.code].filter(Boolean).join(' ') },
-    n('span', { class: 'cw' }, n('span', { class: 'no' }, `${mm.chip.number} `), mm.chip.code ? n('span', { class: 'code' }, mm.chip.code) : mm.chip.title),
+    n('span', { class: 'cw' }, n('span', { class: 'no' }, `${mm.chip.number} `), mm.chip.code ? n('span', { class: 'code' }, mm.chip.code) : shortNames([mm.chip.title])[0]),
     n('button', { type: 'button', 'data-map-sel': 'none', 'aria-label': `${MAP_WORDS.clearSel}, ${mm.chip.number}` }, icon('close'))) : null;
   return n('section', { class: `tl-mc${line ? '' : ' noline'}${reading ? ' reading' : ''}${st.cut !== 'all' || st.off.size ? ' filtering' : ''}`, 'data-k': 'tl-map', 'aria-label': 'The map' },
     line,

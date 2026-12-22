@@ -3,31 +3,40 @@
 <head>
 <meta charset="utf-8">
 <title>Needs you, floating: a mockup</title>
-<meta name="claude:search" content="A phone mockup of a project desk. A thin glass bar at the right edge opens a floating list of what is waiting, over a scrolling timeline, from any place on the page. Try two looks, a side panel and a bottom sheet, and see the bar draw back while scrolling. Sample content.">
+<meta name="claude:search" content="A phone mockup of a project desk. A thin glass bar at the right edge opens a floating list of what is waiting, over a scrolling timeline, from any place on the page. See the list slide in from the side, and the bar draw back while scrolling. Sample content.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
 <style>
 /* Colours are the desk's own tokens (docs/design/library/tokens.json), light then dark. */
 :root{
-  --ground:#f6f7fa;--surface:#fff;--floating:#ffffff61;--sheet:#eff0f5d1;--sheet-solid:#eff0f5;--fill:#eae9ee;--selected:#e7e9ed;
+  --ground:#f6f7fa;--surface:#fff;--floating:#ffffff61;--sheet-solid:#eff0f5;--fill:#eae9ee;--selected:#e7e9ed;
   --sep:#3c3c432e;--t1:#1c1d21;--t1s:#36383c;--t2:#5a5c60;--t3:#a4a5a9;--ink:#1c1d21;--on-ink:#fff;--press:#7878801f;
   --accent:#0a6cff;--accent-t:#0759bd;--wait:#90600a;--wait-bg:#f6eddb;--ok:#1a6e3e;--ok-bg:#e3f1e8;--bad:#c4321f;--bad-bg:#f9eae9;
-  --groove:#cfcfd5;--grab:#b9b9c0;--scrim:#1c1d2133;--sliver:#1c1d218c;--out:#e2e4ea;
+  --groove:#cfcfd5;--grab:#b9b9c0;--scrim:#1c1d211a;--sliver:#1c1d218c;--out:#e2e4ea;
   --float:0 6px 20px #1c1d211f,0 1px 3px #1c1d2114,inset 0 0 0 1px #ffffffb3;
   --card:0 0 0 .5px #3c3c4333,0 1px 2px #1c1d2114,0 6px 16px -6px #1c1d2129;
-  --panel:0 10px 40px #1c1d2133,0 1px 3px #1c1d210d,inset 0 0 0 1px #ffffffcc;
-  --strip:76px;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
+  --wait-line:#ddb773;--bad-wash:#faefed;
+  /* the glass: a slight cool tint, light falling from the top left, a rim, a lit inner edge and a dark lower one */
+  --g-tint:linear-gradient(135deg,#ffffff8c 0%,#ffffff1f 34%,#e1e8fa14 62%,#ffffff4d 100%),#b9c6e63d;
+  --g-rim:linear-gradient(135deg,#fff 0%,#fffffff2 22%,#ffffff40 48%,#ffffff33 62%,#ffffffd9 100%);
+  --g-in:inset 2px 2px 3px -1px #fffffff2,inset -2px -3px 7px -2px #28375f61,inset 0 0 0 .5px #28375f1f;
+  --g-out:0 0 0 .5px #28375f4d,0 2px 5px #1c284824,0 12px 30px -4px #1c284852;
+  --strip:56px;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
   --ease:cubic-bezier(.2,.8,.2,1);
 }
 @media (prefers-color-scheme:dark){:root{
-  --ground:#000;--surface:#1c1c1e;--floating:#2c2c3270;--sheet:#101013d9;--sheet-solid:#101013;--fill:#2c2c2e;--selected:#3a3a3c;
+  --ground:#000;--surface:#1c1c1e;--floating:#2c2c3270;--sheet-solid:#101013;--fill:#2c2c2e;--selected:#3a3a3c;
   --sep:#5454589a;--t1:#f2f2f7;--t1s:#d1d1d6;--t2:#a3a3aa;--t3:#636366;--ink:#f2f2f7;--on-ink:#000;--press:#7878803d;
   --accent-t:#6cb4ff;--wait:#fcca6f;--wait-bg:#ffc04d2e;--ok:#5cd68e;--ok-bg:#4cd18224;--bad:#ff8a7c;--bad-bg:#ff6b5a2e;
-  --groove:#48484a;--grab:#6a6a6f;--scrim:#00000080;--sliver:#f2f2f78c;--out:#0b0b0d;
+  --groove:#48484a;--grab:#6a6a6f;--scrim:#00000047;--sliver:#f2f2f78c;--out:#0b0b0d;
   --float:0 6px 20px #00000066,inset 0 0 0 1px #ffffff2e;
   --card:inset 0 0 0 1px #ffffff1c;
-  --panel:0 10px 40px #00000099,inset 0 0 0 1px #ffffff24;
+  --wait-line:#997638;--bad-wash:#2e2223;
+  --g-tint:linear-gradient(135deg,#ffffff38 0%,#ffffff0d 36%,#ffffff08 62%,#ffffff24 100%),#6f7ea83d;
+  --g-rim:linear-gradient(135deg,#ffffffc7 0%,#ffffff80 20%,#ffffff1f 48%,#ffffff1a 64%,#ffffff80 100%);
+  --g-in:inset 2px 2px 4px -1px #ffffff52,inset -2px -3px 8px -2px #000000a6;
+  --g-out:0 0 0 .5px #000000b3,0 2px 6px #00000080,0 14px 34px -4px #000000cc;
 }}
 *,*::before,*::after{box-sizing:border-box}
 html{background:var(--out);-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -44,12 +53,10 @@ svg{display:block;fill:currentColor}
 .strip{position:sticky;top:0;z-index:60;height:calc(var(--strip) + var(--st));padding:calc(var(--st) + 6px) 12px 0;background:#d5d7dd;color:#26272b;border-bottom:1px solid #9a9ca3}
 .strip>div{max-width:406px;margin:0 auto}
 .strip p{font:400 12px/16px ui-monospace,Menlo,monospace}
-.strip .r{display:flex;gap:6px;align-items:center}
+.strip .r{display:flex;gap:6px;align-items:center;justify-content:space-between}
 .strip button{height:44px;display:grid;align-items:center}
 .strip button span{display:block;padding:0 10px;font:400 13px/28px ui-monospace,Menlo,monospace;border:1px solid #6d6f76;border-radius:4px;white-space:nowrap}
-.strip button[aria-pressed=true] span{background:#26272b;color:#fff;border-color:#26272b}
-.strip .st{margin-left:auto}
-@media (prefers-color-scheme:dark){.strip{background:#35363b;color:#e4e4e8;border-color:#6d6f76}.strip button span{border-color:#9a9ca3}.strip button[aria-pressed=true] span{background:#e4e4e8;color:#1c1d21;border-color:#e4e4e8}}
+@media (prefers-color-scheme:dark){.strip{background:#35363b;color:#e4e4e8;border-color:#6d6f76}.strip button span{border-color:#9a9ca3}}
 
 /* ---- the phone's screen ---- */
 .phone{max-width:430px;margin:0 auto;background:var(--ground);min-height:calc(100vh - var(--strip));min-height:calc(100dvh - var(--strip) - var(--st));padding-bottom:calc(120px + var(--sb));overflow-x:clip}
@@ -61,9 +68,10 @@ h1{margin-top:4px;font-size:34px;line-height:38px;font-weight:800;letter-spacing
 .count{width:100%;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 4px;font-size:15px}
 .count b{font-weight:600}.count svg{width:14px;height:14px;color:var(--t2)}
 .caps{margin:18px 4px 8px;font-size:13px;line-height:18px;font-weight:600;color:var(--t2)}
-.proj{display:block;width:100%;padding:14px 26px 14px 14px;margin-bottom:12px;border-radius:20px;background:var(--surface);box-shadow:var(--card)}
+.proj{display:block;width:100%;padding:14px;margin-bottom:12px;border-radius:20px;background:var(--surface);box-shadow:var(--card)}
 .proj .h{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:16px;line-height:21px}
 .proj .h em{font-style:normal;font-weight:400;font-size:13px;color:var(--wait)}
+.proj .h{padding-right:12px}
 .proj .h em.q{color:var(--t2)}
 .proj .ph{display:flex;gap:4px;margin:10px 0 6px}.proj .ph i{flex:1;height:5px;border-radius:3px;background:var(--fill)}
 .proj .ph i.d{background:#58ad7c}.proj .ph i.cu{background:#d3a147}
@@ -74,23 +82,31 @@ h1{margin-top:4px;font-size:34px;line-height:38px;font-weight:800;letter-spacing
 .pill svg{width:16px;height:16px}.tl .top h1{margin:0;font-size:17px;line-height:22px;font-weight:600;letter-spacing:0}
 .tl .top small{margin-left:auto;padding-right:14px;font-size:13px;color:var(--t2)}
 .tl .day{margin:20px 0 6px 38px;font-size:13px;line-height:18px;font-weight:600;color:var(--t2)}
-.evs{position:relative;padding-right:14px}
+.evs{position:relative}
 .evs::before{content:"";position:absolute;left:13px;top:0;bottom:12px;width:2px;border-radius:1px;background:var(--groove)}
-.ev{position:relative;display:flex;gap:10px;padding:9px 0;border-radius:12px}
+.ev{position:relative;display:flex;gap:10px;padding:9px 0}
 .ev .k{flex:none;position:relative;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--surface);box-shadow:0 0 0 1px var(--sep),0 0 0 4px var(--ground);color:var(--t2)}
-.ev .k svg{width:15px;height:15px}.ev.w .k{background:var(--wait-bg);color:var(--wait);background-color:var(--surface)}
+.ev .k svg{width:15px;height:15px}
+/* a row that waits: the desk's amber, from edge to edge; one that failed: its red */
+.ev.w,.ev.no{margin:4px -16px;padding:11px 16px;background:var(--wait-bg);box-shadow:inset 0 1px 0 var(--wait-line),inset 0 -1px 0 var(--wait-line)}
+.ev.no{background:var(--bad-wash);box-shadow:none}
+.ev.w .k{color:var(--wait);box-shadow:0 0 0 1px var(--wait-line)}.ev.no .k{color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
 .ev.ok .k{color:var(--ok)}
 .ev .x{flex:1;min-width:0}.ev .t{display:block;font-size:15px;line-height:20px;overflow-wrap:anywhere}.ev.w .t,.ev.big .t{font-weight:600}
 .ev .m{display:block;margin-top:1px;font-size:13px;line-height:18px;color:var(--t2)}
-.tag{display:inline-block;margin-top:4px;padding:0 7px;border-radius:6px;font-size:13px;line-height:19px;font-weight:600;color:var(--wait);background:var(--wait-bg)}
-.ev.at::after{content:"";position:absolute;inset:0 -2px 0 -4px;border-radius:12px;box-shadow:0 0 0 2px var(--accent);pointer-events:none}
+.tag{display:inline-block;margin-top:4px;padding:0 7px;border-radius:6px;font-size:13px;line-height:19px;font-weight:600;color:var(--wait);background:var(--surface)}
+.tag.ok{color:var(--ok);background:var(--ok-bg)}.tag.bad{color:var(--bad);background:var(--bad-bg)}
+.ev.at::after{content:"";position:absolute;inset:0 3px;border-radius:12px;box-shadow:inset 0 0 0 2px var(--accent);pointer-events:none}
 .now{display:flex;align-items:center;gap:10px;padding:14px 0 4px;font-weight:600;color:var(--accent-t)}
 .now i{position:relative;width:28px;height:28px;display:grid;place-items:center}.now i::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--ground)}
 .now small{font-weight:400;font-size:13px;color:var(--t2)}
 
 /* ---- what floats: held to the phone's own width, below the strip ---- */
-.over{position:fixed;z-index:40;top:calc(var(--strip) + var(--st));bottom:0;left:50%;width:100%;max-width:430px;transform:translateX(-50%);overflow:hidden;overflow:clip;pointer-events:none}
+/* No transform, clipping, opacity, filter or mask on anything that holds the glass, so it always sees the page. */
+.over{position:fixed;z-index:40;top:calc(var(--strip) + var(--st));bottom:0;left:0;right:0;max-width:430px;margin:0 auto;pointer-events:none}
 .over>*{pointer-events:auto}
+.g{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:var(--g-tint);box-shadow:var(--g-in);-webkit-backdrop-filter:blur(9px) saturate(2.1);backdrop-filter:blur(9px) saturate(2.1)}
+.g::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:var(--g-rim);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .glass{background:var(--floating);box-shadow:var(--float);-webkit-backdrop-filter:blur(30px) saturate(2.4);backdrop-filter:blur(30px) saturate(2.4)}
 .tabs{position:absolute;left:20px;bottom:calc(20px + var(--sb));height:62px;padding:4px;border-radius:31px;display:flex}
 .tabs button{position:relative;width:68px;height:54px;border-radius:27px;display:grid;place-items:center}
@@ -102,40 +118,35 @@ h1{margin-top:4px;font-size:34px;line-height:38px;font-weight:800;letter-spacing
 
 /* ---- the bar. The button is 44 wide and 120 high to touch; what is drawn is thin ---- */
 .bar{position:absolute;right:env(safe-area-inset-right,0px);bottom:max(calc(112px + var(--sb)),38%);width:44px;height:120px;touch-action:pan-y;z-index:3}
-.bar .b{position:absolute;right:4px;top:12px;width:22px;height:96px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--t1);
-  transition:width .24s var(--ease),height .24s var(--ease),top .24s var(--ease),right .24s var(--ease),background-color .24s}
-.bar .b svg{width:15px;height:15px}.bar .b strong{font-size:13px;line-height:16px;font-weight:700;font-variant-numeric:tabular-nums}
-.bar .b>*{transition:opacity .16s}
-.bar.back .b{width:5px;height:64px;top:28px;right:3px;background:var(--sliver);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-.bar.back .b>*{opacity:0}
+.bar .b{position:absolute;right:4px;top:8px;width:28px;height:104px;border-radius:14px;color:var(--t1);box-shadow:var(--g-out);
+  transition:width .24s var(--ease),height .24s var(--ease),top .24s var(--ease),right .24s var(--ease)}
+.bar .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;transition:opacity .16s}
+.bar svg{width:17px;height:17px}.bar strong{min-width:20px;height:20px;padding:0 5px;border-radius:10px;text-align:center;font-size:13px;line-height:20px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--ink);color:var(--on-ink)}
+.bar.back .b{width:5px;height:64px;top:28px;right:3px;background:var(--sliver);box-shadow:none}
+.bar.back .g{display:none}.bar.back .in{opacity:0}
 .bar:focus{outline:0}.bar:focus-visible .b{outline:2px solid var(--accent);outline-offset:2px}
-.bar:active .b{background:var(--selected)}
-.bar .new{position:absolute;right:32px;top:44px;padding:0 10px;border-radius:16px;white-space:nowrap;font-size:13px;line-height:32px;font-weight:600;background:var(--ink);color:var(--on-ink);opacity:0;transform:translateX(12px);transition:opacity .2s,transform .32s var(--ease);pointer-events:none;visibility:hidden}
+.bar:active .in{opacity:.6}
+.bar .new{position:absolute;right:38px;top:44px;padding:0 10px;border-radius:16px;white-space:nowrap;font-size:13px;line-height:32px;font-weight:600;background:var(--ink);color:var(--on-ink);opacity:0;transform:translateX(12px);transition:opacity .2s,transform .32s var(--ease);pointer-events:none;visibility:hidden}
 .bar.nudge .new{opacity:1;transform:none;visibility:visible}
-/* open: A keeps the bar beside the panel, so the same spot closes it; B covers it */
-.over[data-look=B].on .bar{visibility:hidden}
+/* open: the bar stays beside the panel, so the same spot closes it */
 
 /* ---- the panel ---- */
 .scrim{position:absolute;inset:0;background:var(--scrim);opacity:0;visibility:hidden;transition:opacity .28s,visibility 0s .28s;z-index:2;touch-action:none}
 .on .scrim{opacity:1;visibility:visible;transition:opacity .28s}
-.panel{position:absolute;z-index:3;display:flex;flex-direction:column;visibility:hidden;border-radius:28px;overflow:hidden;background:var(--sheet);box-shadow:var(--panel);
-  -webkit-backdrop-filter:blur(40px) saturate(2);backdrop-filter:blur(40px) saturate(2);transform:var(--away);transition:transform .28s cubic-bezier(.4,0,1,1),visibility 0s .28s}
-.on .panel{visibility:visible;transform:translate(var(--dx,0px),var(--dy,0px));transition:transform .42s var(--ease)}
+.panel{--away:translateX(calc(100% + 40px));position:absolute;z-index:3;top:10px;bottom:calc(12px + var(--sb));right:calc(38px + env(safe-area-inset-right,0px));width:min(calc(100% - 60px),360px);display:flex;flex-direction:column;visibility:hidden;border-radius:28px;box-shadow:var(--g-out);touch-action:pan-y;
+  transform:var(--away);transition:transform .28s cubic-bezier(.4,0,1,1),visibility 0s .28s}
+.panel>:not(.g){position:relative}
+.on .panel{visibility:visible;transform:translateX(var(--dx,0px));transition:transform .42s var(--ease)}
 .on .panel.drag{transition:none}
-[data-look=A] .panel{--away:translateX(calc(100% + 40px));top:10px;bottom:calc(12px + var(--sb));right:calc(32px + env(safe-area-inset-right,0px));width:min(calc(100% - 56px),360px);touch-action:pan-y}
-[data-look=B] .panel{--away:translateY(calc(100% + 20px));left:8px;right:8px;bottom:calc(8px + var(--sb));max-height:82%}
-.ph0{flex:none;position:relative;padding:14px 60px 8px 18px;touch-action:none}
-[data-look=A] .ph0{touch-action:pan-y}
-[data-look=B] .ph0{padding-top:22px}
-[data-look=B] .ph0::before{content:"";position:absolute;top:8px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--grab)}
+.ph0{flex:none;position:relative;padding:14px 60px 8px 18px}
 .ph0 h2{font-size:18px;line-height:23px;font-weight:700;letter-spacing:-.01em;outline:0}
-.ph0 h2 span{margin-left:4px;font-weight:400;color:var(--t2)}
-.ph0 p{font-size:13px;line-height:18px;color:var(--t2)}
-.x0{position:absolute;right:8px;top:8px;width:44px;height:44px;display:grid;place-items:center}
-[data-look=B] .x0{top:14px}
-.x0 i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--press);color:var(--t1)}
+.ph0 h2 span{margin-left:4px;font-weight:400}
+.ph0 p{font-size:13px;line-height:18px;font-weight:500;color:var(--t1)}
+.panel .x0{position:absolute;right:8px;top:8px;width:44px;height:44px;display:grid;place-items:center}
+.x0 i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--t1);box-shadow:var(--card)}
 .x0 svg{width:14px;height:14px}
-.list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:6px 10px 14px;display:flex;flex-direction:column;gap:14px;touch-action:pan-y}
+.list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 10px 10px;padding:8px 0 2px;border-radius:0 0 18px 18px;display:flex;flex-direction:column;gap:14px;touch-action:pan-y;
+  -webkit-mask-image:linear-gradient(transparent,#000 9px);mask-image:linear-gradient(transparent,#000 9px)}
 
 /* ---- the waiting card ---- */
 .c{flex:none;padding:11px 14px 4px;border-radius:18px;background:var(--surface);box-shadow:var(--card)}
@@ -145,14 +156,13 @@ h1{margin-top:4px;font-size:34px;line-height:38px;font-weight:800;letter-spacing
 .c h3{margin:7px 0 9px;font-size:14px;line-height:18px;font-weight:650;color:var(--t1);overflow-wrap:anywhere;text-wrap:pretty}
 .c dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 10px;padding-top:8px;border-top:1px solid var(--sep);font-size:13px;line-height:17px;color:var(--t2)}
 .c dt{font-weight:400}.c dd{color:var(--t1s);overflow-wrap:anywhere}
-.c dd.nr{color:var(--t2)}
 .c dd.w{display:flex;align-items:center;gap:4px;color:var(--wait)}.c dd.w svg{width:13px;height:13px}
 .c .id{grid-column:1/-1;font-size:12px;color:var(--t2)}
 .c .irr{display:inline-block;margin-top:7px;padding:0 7px;border-radius:6px;font-size:13px;line-height:19px;color:var(--bad);background:var(--bad-bg)}
-.c .a{display:flex;flex-wrap:wrap;gap:0 8px;margin-top:2px}
+.c .a{display:flex;flex-wrap:wrap;gap:0 6px;margin-top:2px}
 /* 44 to touch, 34 drawn */
 .c .a button{min-height:44px;display:grid;align-items:center}
-.c .a span{display:block;padding:0 12px;border-radius:17px;font-size:13px;line-height:34px;font-weight:600;white-space:nowrap;background:var(--press);color:var(--t1)}
+.c .a span{display:block;padding:0 11px;border-radius:17px;font-size:13px;line-height:34px;font-weight:600;white-space:nowrap;background:var(--press);color:var(--t1)}
 .c .a .main span{background:var(--ink);color:var(--on-ink)}
 .c .a button:active span{opacity:.7}
 .none{padding:8px 8px 16px;font-size:15px}
@@ -160,23 +170,23 @@ h1{margin-top:4px;font-size:34px;line-height:38px;font-weight:800;letter-spacing
 .toast{position:absolute;z-index:4;left:16px;right:16px;bottom:calc(96px + var(--sb));padding:12px 14px;border-radius:14px;background:var(--ink);color:var(--on-ink);font-size:13px;line-height:18px;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s;pointer-events:none}
 .toast.s{opacity:1;visibility:visible;transition:opacity .2s}
 
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:var(--surface)}.panel{background:var(--sheet-solid)}}
-.solid .glass{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}.solid .panel{background:var(--sheet-solid);-webkit-backdrop-filter:none;backdrop-filter:none}
-@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.glass{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}.panel{background:var(--sheet-solid);-webkit-backdrop-filter:none;backdrop-filter:none}.bar.back .b{background:var(--t1)}}
+/* in dark a bright title can pass behind the header: the glass dims what it blurs, so the words on it keep their contrast */
+@media (prefers-color-scheme:dark){.g{-webkit-backdrop-filter:blur(10px) saturate(2.1) brightness(.74);backdrop-filter:blur(10px) saturate(2.1) brightness(.74)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:var(--surface)}.g{background:var(--sheet-solid)}}
+.solid .glass{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}.solid .g{background:var(--sheet-solid);-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.glass{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}.g{background:var(--sheet-solid);-webkit-backdrop-filter:none;backdrop-filter:none}.bar.back .b{background:var(--t1)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;transition-delay:0s!important}}
 @media (forced-colors:active){.bar .b,.c,.panel{border:1px solid}}
 /* a 360 phone: the two buttons still share a line */
-@media (max-width:379px){[data-look=A] .panel{width:calc(100% - 52px)}[data-look=A] .list{padding-left:8px;padding-right:8px}.c .a span{padding:0 9px}.c .a{gap:0 6px}}
-@media (min-width:600px){html{scrollbar-gutter:stable}}
+@media (max-width:379px){.panel{width:calc(100% - 54px)}.list{margin-left:8px;margin-right:8px}.c .a span{padding:0 9px}.c .a{gap:0 6px}}
+@media (min-width:600px){html{scrollbar-gutter:stable}.over{overflow:clip}}
 </style>
 </head>
 <body>
 <aside class="strip" aria-label="The mockup's own controls, not part of the desk"><div>
-  <p>Mockup’s own controls. Sample content.</p>
   <div class="r">
-    <button data-set="A" aria-pressed="true"><span>A: side</span></button>
-    <button data-set="B" aria-pressed="false"><span>B: below</span></button>
-    <button class="st" id="st"><span></span></button>
+    <p>Mockup’s own control. Sample content.</p>
+    <button id="st"><span></span></button>
   </div>
 </div></aside>
 
@@ -185,7 +195,7 @@ h1{margin-top:4px;font-size:34px;line-height:38px;font-weight:800;letter-spacing
   <section class="view tl" id="tl" hidden></section>
 </main>
 
-<div class="over" id="over" data-look="A">
+<div class="over" id="over">
   <nav class="tabs glass" id="tabs" aria-label="Sections">
     <button class="cur" id="tDesk" aria-label="Desk" aria-current="page"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z"/></svg></button>
     <button id="tNeeds" aria-haspopup="dialog"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M208,28H48A20,20,0,0,0,28,48V208a20,20,0,0,0,20,20H208a20,20,0,0,0,20-20V48A20,20,0,0,0,208,28Zm-4,24v92H179.31a19.86,19.86,0,0,0-14.14,5.86L147,168H109L90.83,149.86A19.86,19.86,0,0,0,76.69,144H52V52ZM52,204V168H75l18.14,18.14A19.86,19.86,0,0,0,107.31,192h41.38a19.86,19.86,0,0,0,14.14-5.86L181,168h23v36Z"/></svg><span class="badge" id="badge" aria-hidden="true"></span></button>
@@ -194,9 +204,10 @@ h1{margin-top:4px;font-size:34px;line-height:38px;font-weight:800;letter-spacing
   <div class="scrim" id="scrim"></div>
   <button class="bar" id="bar" aria-haspopup="dialog" aria-expanded="false" aria-controls="panel">
     <span class="new" id="new" aria-hidden="true">1 new</span>
-    <span class="b glass" aria-hidden="true"><svg viewBox="0 0 256 256"><path d="M208,28H48A20,20,0,0,0,28,48V208a20,20,0,0,0,20,20H208a20,20,0,0,0,20-20V48A20,20,0,0,0,208,28Zm-4,24v92H179.31a19.86,19.86,0,0,0-14.14,5.86L147,168H109L90.83,149.86A19.86,19.86,0,0,0,76.69,144H52V52ZM52,204V168H75l18.14,18.14A19.86,19.86,0,0,0,107.31,192h41.38a19.86,19.86,0,0,0,14.14-5.86L181,168h23v36Z"/></svg><strong id="bn"></strong></span>
+    <span class="b" aria-hidden="true"><i class="g"></i><span class="in"><svg viewBox="0 0 256 256"><path d="M208,28H48A20,20,0,0,0,28,48V208a20,20,0,0,0,20,20H208a20,20,0,0,0,20-20V48A20,20,0,0,0,208,28Zm-4,24v92H179.31a19.86,19.86,0,0,0-14.14,5.86L147,168H109L90.83,149.86A19.86,19.86,0,0,0,76.69,144H52V52ZM52,204V168H75l18.14,18.14A19.86,19.86,0,0,0,107.31,192h41.38a19.86,19.86,0,0,0,14.14-5.86L181,168h23v36Z"/></svg><strong id="bn"></strong></span></span>
   </button>
   <section class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="ph" inert>
+    <i class="g" aria-hidden="true"></i>
     <div class="ph0" id="head"><h2 id="ph" tabindex="-1">Needs you<span id="pn"></span></h2><p>Your actions, most important first</p>
       <button class="x0" id="x" aria-label="Close Needs you"><i><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg></i></button></div>
     <ol class="list" id="list"></ol>
@@ -222,10 +233,10 @@ const SIX = [
 const NEW = { id: 'question:sample-words-page', p: SD, k: 'Question', t: 'Keep the page of word meanings, or fold it into each screen?', y: 'One fewer page, if you fold it', h: 'nothing else', w: '1 min', b: 'Answer' };
 /* Events: [title, line under it, kind, the waiting card's id]; a string is a day. */
 const TL = {
-  [SD]: ['Thursday 5 November', ['Project document sent for its readiness check', '9:12 am · by the planner', 'doc'], ['The check read all 14 rules', '9:40 am · 13 passed, 1 did not', 'check'],
+  [SD]: ['Thursday 5 November', ['Project document sent for its readiness check', '9:12 am · by the planner', 'doc'], ['The check read all 14 rules', '9:40 am · 13 passed, 1 did not', 'check', '', 'Failed'],
     'Friday 6 November', ['The project failed the definition-of-ready check', '12:05 pm · Readiness card', 'q', 'P-004-dor-fail-1'],
     'Monday 30 November', ['Work on the timeline’s list begins', '8:30 am · session of 3 h 10 min', 'play'], ['Rows drawn oldest first, with their days', '11:02 am · 4 commits', 'merge'], ['All tests pass', '11:20 am · 212 of 212', 'check'],
-    'Wednesday 2 December', ['The map follows the list as you scroll', '2:15 pm · 6 commits', 'merge'], ['Review asks for one change', '3:40 pm · the marker jumped at a phase’s edge', 'doc'], ['Changed, and passed on the second review', '5:05 pm', 'check'],
+    'Wednesday 2 December', ['The map follows the list as you scroll', '2:15 pm · 6 commits', 'merge'], ['Review asks for one change', '3:40 pm · the marker jumped at a phase’s edge', 'doc', '', 'Changes asked'], ['Changed, and passed on the second review', '5:05 pm', 'check'],
     'Monday 7 December', ['Home shows every project at once', '10:18 am · merged', 'merge'], ['Quiet projects fold into one row', '1:44 pm · 2 commits', 'merge'], ['Session ends with a handover', '4:30 pm · what is done, what is next', 'doc'],
     'Friday 11 December', ['The bell keeps what you have not seen', '9:50 am · 5 commits', 'merge'], ['Tests on a small and a large phone', '11:35 am · nothing scrolls sideways', 'check'], ['Colours checked in light and dark', '2:20 pm', 'check'],
     'Wednesday 16 December', ['Long lists open at the step you left', '8:55 am · 3 commits', 'merge'], ['Sessions show who did what', '12:10 pm · merged', 'merge'], ['Review passed', '4:02 pm · no changes asked', 'check'],
@@ -249,9 +260,10 @@ const ICON = {
   right: 'M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z',
   left: 'M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z',
 };
+ICON.no = 'M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z';
 const ic = (k) => `<svg viewBox="0 0 256 256" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
 
-let rows = SIX.slice(), look = 'A', open = false, view = 'home', cur = null, homeY = 0, opener = null, keepY = 0;
+let rows = SIX.slice(), open = false, view = 'home', cur = null, homeY = 0, opener = null, keepY = 0;
 const over = $('over'), panel = $('panel'), bar = $('bar'), list = $('list'), root = document.documentElement;
 const words = (n) => `${n} thing${n === 1 ? '' : 's'}`;
 const still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -259,7 +271,7 @@ const still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ---------- drawing ---------- */
 const card = (e, i) => `<li class="c" data-id="${e.id}"><div class="e"><span class="n">${i + 1}</span><span class="p">${e.p}</span><span>${e.k}</span></div>
 <h3>${e.t}</h3>
-<dl><dt>Your answer brings:</dt><dd${e.y === NR ? ' class="nr"' : ''}>${e.y}</dd><dt>Holds up:</dt><dd${e.h === NR ? ' class="nr"' : ''}>${e.h}</dd><dt>Waiting:</dt><dd class="w">${ic('clock')}${e.w}</dd><dt class="sr">Record:</dt><dd class="id">${e.id}</dd></dl>
+<dl>${e.y === NR ? '' : `<dt>Your answer brings:</dt><dd>${e.y}</dd>`}${e.h === NR ? '' : `<dt>Holds up:</dt><dd>${e.h}</dd>`}<dt>Waiting:</dt><dd class="w">${ic('clock')}${e.w}</dd><dt class="sr">Record:</dt><dd class="id">${e.id}</dd></dl>
 ${e.irr ? '<span class="irr">Can’t be undone</span>' : ''}
 <div class="a"><button class="main" data-do="act"><span>${e.b}</span></button><button data-do="show"><span>Show on timeline</span></button></div></li>`;
 
@@ -287,8 +299,8 @@ function drawTl() {
   let out = '', on = false;
   for (const e of TL[cur]) {
     if (typeof e === 'string') { if (on) out += '</ol>'; out += `<h2 class="day">${e}</h2><ol class="evs">`; on = true; continue; }
-    const w = e[3] && waits.has(e[3]);
-    out += `<li class="ev ${w ? 'w' : e[2] === 'check' ? 'ok' : ''}" ${e[3] ? `data-ev="${e[3]}"` : ''}><span class="k">${ic(e[2] === 'q' ? (w ? 'clock' : 'check') : e[2])}</span><span class="x"><span class="t">${e[0]}</span><span class="m">${e[1]}</span>${w ? '<span class="tag">Waiting on you</span>' : ''}</span></li>`;
+    const w = e[3] && waits.has(e[3]), no = e[4], done = !w && !no && (e[2] === 'check' || e[2] === 'merge');
+    out += `<li class="ev ${w ? 'w' : no ? 'no' : e[2] === 'check' ? 'ok' : ''}" ${e[3] ? `data-ev="${e[3]}"` : ''}><span class="k">${ic(no ? 'no' : e[2] === 'q' ? (w ? 'clock' : 'check') : e[2])}</span><span class="x"><span class="t">${e[0]}</span><span class="m">${e[1]}</span>${w ? '<span class="tag">Waiting on you</span>' : no ? `<span class="tag bad">${no}</span>` : done ? '<span class="tag ok">Done</span>' : ''}</span></li>`;
   }
   $('tl').setAttribute('aria-label', `${cur}, timeline`);
   $('tl').innerHTML = `<div class="top"><button class="pill" id="back">${ic('left')}Desk</button><h1>${cur}</h1><small>Build</small></div>${out}</ol><p class="now" id="now"><i></i>Now <small>Read 1 min ago</small></p>`;
@@ -331,7 +343,7 @@ function show(from) {
 function hide(refocus = true) {
   if (!open) return;
   open = false; panel.classList.remove('drag');
-  over.classList.remove('on'); root.classList.remove('open'); panel.style.removeProperty('--dx'); panel.style.removeProperty('--dy');
+  over.classList.remove('on'); root.classList.remove('open'); panel.style.removeProperty('--dx');
   panel.inert = true; others().forEach((e) => { e.inert = false; });
   bar.setAttribute('aria-expanded', 'false'); bar.setAttribute('aria-label', `Needs you, ${rows.length} waiting`);
   if (Math.abs(scrollY - keepY) > .5) scrollTo({ top: keepY, behavior: 'instant' });
@@ -350,23 +362,23 @@ addEventListener('keydown', (e) => {
   else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
 });
 
-/* a swipe toward the edge it came from: right for A, down for B */
+/* a swipe toward the edge it came from */
 let s = null;
-panel.addEventListener('touchstart', (e) => { const t = e.touches[0]; s = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, at: Date.now(), on: null, top: list.scrollTop <= 0 || $('head').contains(e.target) } : null; }, { passive: true });
+panel.addEventListener('touchstart', (e) => { const t = e.touches[0]; s = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, at: Date.now(), on: null } : null; }, { passive: true });
 panel.addEventListener('touchmove', (e) => {
   if (!s) return;
   const t = e.touches[0], dx = t.clientX - s.x, dy = t.clientY - s.y;
-  if (s.on === null && Math.hypot(dx, dy) > 8) s.on = look === 'A' ? dx > 0 && Math.abs(dx) > Math.abs(dy) * 1.3 : s.top && dy > 0 && dy > Math.abs(dx);
+  if (s.on === null && Math.hypot(dx, dy) > 8) s.on = dx > 0 && dx > Math.abs(dy) * 1.3;
   if (s.on === null || s.on === false) return;
   if (e.cancelable) e.preventDefault();
-  panel.classList.add('drag'); s.d = Math.max(0, look === 'A' ? dx : dy);
-  panel.style.setProperty(look === 'A' ? '--dx' : '--dy', `${s.d}px`);
+  panel.classList.add('drag'); s.d = Math.max(0, dx);
+  panel.style.setProperty('--dx', `${s.d}px`);
 }, { passive: false });
 const end = () => {
   if (!s) return;
-  const go = s.on && (s.d > (look === 'A' ? panel.offsetWidth : panel.offsetHeight) / 3 || (s.d > 30 && s.d / (Date.now() - s.at) > .45));
+  const go = s.on && (s.d > panel.offsetWidth / 3 || (s.d > 30 && s.d / (Date.now() - s.at) > .45));
   s = null; panel.classList.remove('drag');
-  if (go) hide(); else { panel.style.removeProperty('--dx'); panel.style.removeProperty('--dy'); }
+  if (go) hide(); else { panel.style.removeProperty('--dx'); }
 };
 panel.addEventListener('touchend', end); panel.addEventListener('touchcancel', end);
 $('scrim').addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
@@ -393,7 +405,6 @@ document.addEventListener('click', (e) => {
   else if (b.id === 'round') { if (view === 'tl') goTo(root.scrollHeight, true); }
   else if (b.dataset.do === 'show') { const row = rows.find((r) => r.id === b.closest('.c').dataset.id); hide(false); go('tl', row.p, row.id); bar.focus({ preventScroll: true }); }
   else if (b.dataset.do === 'act') toast('A mockup: on the desk, this opens the choices for this card.');
-  else if (b.dataset.set) { hide(); look = b.dataset.set; panel.style.transition = 'none'; over.dataset.look = look; panel.offsetWidth; panel.style.transition = ''; document.querySelectorAll('[data-set]').forEach((x) => x.setAttribute('aria-pressed', x === b)); }
   else if (b.id === 'st') { hide(); const n = rows.length; rows = n === 6 ? [...SIX, NEW] : n ? [] : SIX.slice(); draw(); if (n === 6) comeForward(); else { clearTimeout(nudge); nudge = 0; bar.classList.remove('nudge'); } }
 });
 $('round').setAttribute('aria-disabled', 'true');

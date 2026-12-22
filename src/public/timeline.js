@@ -38,6 +38,26 @@ export function ensureStyles() {
   }
 }
 
+/**
+ * A list's rows the next drawing no longer holds, taken out before the desk's redraw (sandbox.js's morph, which puts what
+ * is left where it goes): with the oldest row still at the top it would move every other one down past it, and a moved
+ * element loses the keyboard's focus. Only on the same list, one that shares a row with the next drawing.
+ */
+function dropGone(tree) {
+  if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return;
+  const old = [...document.querySelectorAll('.tl-list .tl-ev')];
+  if (!old.length) return;
+  const has = new Set();
+  const walk = (x) => {
+    if (!x || typeof x === 'string') return;
+    if (x.attrs && x.attrs['data-row'] && x.attrs['data-k']) has.add(x.attrs['data-k']);
+    for (const c of x.children || []) walk(c);
+  };
+  walk(tree);
+  const gone = old.filter((x) => !has.has(x.getAttribute('data-k')));
+  if (gone.length < old.length) for (const x of gone) x.parentNode.removeChild(x);
+}
+
 /** A shell tree's node as an element (svg in its own namespace); text as text. */
 export function domOf(node, inSvg = false) {
   if (typeof node === 'string') return document.createTextNode(node);
@@ -1078,6 +1098,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         opened.lit = true;
         requestAnimationFrame(() => { const h = document.querySelector('[data-k="tl-words-hit"]'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'center' }); });
       }
+      if (page) dropGone(tree);
       return { ...r, notFound, home, page, node: domOf(tree) };
     },
     /** Keep where the owner was on this place (its scroll, `y`), on this device only (AC10). */

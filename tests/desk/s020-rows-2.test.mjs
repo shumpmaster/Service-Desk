@@ -705,3 +705,45 @@ test('At work now names the last commit or merge by its writer, never a run or a
   assert.match(work(model(events)), /The last: a commit by the Builder/i);
   assert.match(work(model(events.slice(1))), /The list’s events name 2 AI sessions/);
 });
+
+// ---------- a row and its steps fold, through the redraw ----------
+test('a newer event moves the list along by one, through sandbox.js\'s own redraw: a row keeps its place, its steps fold as the owner left it, the focus', async () => {
+  const host = (n) => ev(n, { kind: 'review' });
+  const listOf = (n) => Array.from({ length: n }, (_, k) => (k === 290 ? host(291) : k === 270 ? ev(271, { rolls_into: host(291).id }) : ev(k + 1)));
+  await live(memoryStore(), async ({ dom, open }) => {
+    open(PAGE, worldOf(listOf(300)));
+    const row = () => dom.document.querySelector(`.tl-ev[data-event="${host(291).id}"]`);
+    const ids = () => dom.document.querySelectorAll('.tl-list .tl-ev').map((x) => x.getAttribute('data-event'));
+    const [was, at] = [row(), ids()];
+    const fold = was.querySelector('details.tl-rolled');
+    assert.equal(fold.open, false);
+    fold.open = true; // the owner opens it
+    // a move of a kept row would take the focus: count the moves the redraw makes of the rows already there
+    const kept = new Set(dom.document.querySelectorAll('.tl-list .tl-ev'));
+    const parent = was.parentNode;
+    const put = parent.insertBefore;
+    let moved = 0;
+    parent.insertBefore = function insertBefore(x, y) { if (kept.has(x)) moved += 1; return put.call(this, x, y); };
+    open(PAGE, worldOf(listOf(301)));
+    assert.deepEqual(ids(), [...at.slice(1), ev(301).id], 'along by one');
+    assert.ok(row() === was, 'the same row');
+    assert.ok(row().querySelector('details.tl-rolled') === fold && fold.open, 'its fold still open');
+    assert.equal(moved, 0, 'no row already there is moved');
+  }, { morph: realMorph() });
+});
+
+test('AC48, through sandbox.js\'s own redraw: a step\'s address opens the row it is rolled into, and leaving it shuts the row again', async () => {
+  const host = ev(291, { kind: 'review' });
+  const step = ev(271, { rolls_into: host.id });
+  const w = worldOf(Array.from({ length: 300 }, (_, k) => (k === 290 ? host : k === 270 ? step : ev(k + 1))));
+  const at = addressOf(place('project', { project: REPO, event: step.id }));
+  await live(memoryStore(), async ({ dom, open }) => {
+    const fold = () => dom.document.querySelector(`.tl-ev[data-event="${host.id}"]`).querySelector('details.tl-rolled');
+    open(PAGE, w);
+    assert.equal(fold().open, false);
+    open(at, w);
+    assert.equal(fold().open, true, 'to the step');
+    open(PAGE, w);
+    assert.equal(fold().open, false, 'and from it');
+  }, { morph: realMorph() });
+});

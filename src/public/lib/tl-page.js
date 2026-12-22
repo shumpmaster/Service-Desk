@@ -1049,7 +1049,7 @@ function eventNode(r, m) {
   const time = r.time == null ? null : clockWords(r.time, m.now, m.tz);
   const meta = [kindWords(e), time, writerWords(e.writer)].filter(Boolean).join(' · ');
   const centre = m.target === e.id || r.rolled.some((y) => y.id === m.target);
-  return n('div', { class: `tl-ev${r.item !== 'event' ? ' session' : ''}${centre ? ' is-centre' : ''}`, 'data-row': e.number || e.id, 'data-event': e.id },
+  return n('div', { class: `tl-ev${r.item !== 'event' ? ' session' : ''}${centre ? ' is-centre' : ''}`, 'data-row': e.number || e.id, 'data-event': e.id, 'data-k': `tl-ev ${e.id}` },
     kindMark(r),
     n('div', { class: 'tx' },
       // NewMark: a new row's dot before its number

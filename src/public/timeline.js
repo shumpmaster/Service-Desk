@@ -410,7 +410,6 @@ export function deskWorld(built, desk, nowMs) {
   }
   const pf = desk && typeof desk.portfolio === 'function' ? desk.portfolio() : null;
   if (pf && pf.repo) {
-    const pfHeld = heldTexts(pf.records);
     const pfFailing = Boolean(pf.failure && pf.failure.reason !== 'pending');
     projects.push({ project: pf.repo, url: `https://github.com/${pf.repo}`,
       read: { ok: isoOf(pf.lastSuccessAt), failed: pfFailing ? isoOf(pf.failure.since) : null, failing: pfFailing },
@@ -424,15 +423,14 @@ export function deskWorld(built, desk, nowMs) {
       if (k) { waiting.push(...k.entries); projects[projects.length - 1].keptAt = isoOf(k.at); }
     } else if (pf.lastSuccessAt != null) {
       const pfHistory = pf.history instanceof Map ? pf.history : new Map();
-      const ctx = { files: pfHeld, history: pfHistory };
-      const { dated, needs } = splitWaiting([...portfolioEntries(pf.repo, paths, ctx), ...questionEntries(pf.repo, paths, ctx)]);
+      const { dated, needs } = splitWaiting([...portfolioEntries(pf.repo, paths, { history: pfHistory }), ...questionEntries(pf.repo, paths, { history: pfHistory })]);
       if (needs.length) projects[projects.length - 1].unfinished = true;
       else {
         kept.set(pf.repo, { entries: dated, at: pf.lastSuccessAt });
         waiting.push(...dated);
       }
     }
-    Object.assign(pages[pf.repo], { held: pfHeld, heldAt: pf.head || null });
+    Object.assign(pages[pf.repo], { held: heldTexts(pf.records), heldAt: pf.head || null });
   }
   // AC11: the owner asked for earlier events than the main line read holds: the desk reads its next page (by repo)
   const names = new Map((built || []).map((b) => [b.project.repo, b.project.name]));

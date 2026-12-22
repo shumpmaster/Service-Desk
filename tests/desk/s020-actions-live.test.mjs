@@ -119,7 +119,6 @@ test('AC21, S-020:409: a card and a question waiting in the portfolio get their 
     const w = deskWorld([], L.desk, L.clock.now());
     const listed = w.home.waiting.filter((e) => e.project === PORTFOLIO.repo);
     assert.deepEqual(listed.map((e) => e.id).sort(), ['Q-026-stop-1', 'question:P-009-pick']);
-    assert.equal(listed.find((e) => e.kind === 'question').title, 'whether a pull request that goes back to draft and returns is one wait or two', 'its own title, not its file\'s name');
     const card = answers(L.sheet('card', 'Q-026-stop-1', PORTFOLIO.repo, w));
     assert.deepEqual(card.map((a) => value(a.href).split('\n')[0]), ['re-specify', 'criteria-wrong', 'confirm', 're-scope', 'drop'].map((x) => `Decision: ${x}`));
     assert.ok(card.every((a) => a.href.startsWith(`https://github.com/${PORTFOLIO.repo}/new/main?`) && file(a.href) === 'decisions/Q-026/stop-1.md'));

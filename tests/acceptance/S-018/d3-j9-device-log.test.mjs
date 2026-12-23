@@ -32,7 +32,7 @@ function writeLog() {
   return r.lines;
 }
 
-test('J9/AC26: the log\'s lines are J9\'s form, and hold only visible, hidden, shown, stopped and resumed (never the last look)', () => {
+test('J9/AC26: the log\'s lines are J9\'s form, and hold only visible, hidden, shown, stopped, resumed and list (never the last look)', () => {
   const errs = [];
   for (const l of writeLog()) {
     if (!RFC3339.test(String(l.at))) errs.push(`${show(l)}: at`);

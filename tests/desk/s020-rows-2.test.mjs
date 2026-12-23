@@ -180,6 +180,14 @@ async function live(store, run, { fresh = true, morph = null } = {}) {
     dom.restore();
   }
 }
+/** The list's row at the pointer, or the nearest to it: its event or number, and where its top stands from the pointer. */
+const atPointer = (dom) => {
+  const y = centreY(dom.window, dom.document);
+  const [near] = dom.document.querySelectorAll('.tl-list [data-row]').map((x) => [x.getAttribute('data-event') || x.getAttribute('data-row'), Math.round(x.getBoundingClientRect().top + 20 - y)])
+    .sort((a, b) => Math.abs(a[1]) - Math.abs(b[1]));
+  assert.ok(Math.abs(near[1]) < 400, 'a row is in sight');
+  return near;
+};
 /** sandbox.js's own morph, taken from its source as written (as s020-ahead.test.mjs does). */
 function realMorph() {
   const src = readFileSync(new URL('../../src/public/sandbox.js', import.meta.url), 'utf8');
@@ -192,7 +200,7 @@ function realMorph() {
 const MANY = Array.from({ length: 300 }, (_, k) => ev(k + 1));
 const waits = [1, 2, 3].map((k) => ({ id: `question:P-001-q${k}`, project: REPO, kind: 'question', name: 'Question', title: `Which ${k}?`, due_at: NOW, holds_up: NR }));
 
-test('FixedCentre, AC19: a page opened from home lands on what waits there, else on Now; with no plan, at the top; Back brings back the place kept', async () => {
+test('S-027 AC11, AC19: a page opened from home lands on Now, whatever waits there, with a plan or none; Back brings back the place kept', async () => {
   await live(memoryStore(), async ({ dom, tl, open, off }) => {
     const tap = (href, wait) => {
       const a = dom.document.createElement('a');
@@ -221,21 +229,20 @@ test('FixedCentre, AC19: a page opened from home lands on what waits there, else
     tap(PAGE);
     open(PAGE, w);
     assert.ok(off('[data-row="now"]') <= 1, 'afresh again');
-    // what waits comes first, the row tapped where there are several
+    // the same where steps wait there (S-027 AC11)
     const held = worldOf(MANY, PLAN, waits);
     open('#/t/', held);
     tap(PAGE, waits[2].id);
     dom.window.scrollY = 5000;
     open(PAGE, held);
-    const row = `.tl-pwait [data-wait="${waits[2].id}"]`;
-    assert.ok(off(row) <= 1 || dom.window.scrollY === 0, `the step tapped, ${off(row)} from the pointer`);
-    // no plan on record: the top of the list
+    assert.ok(off('[data-row="now"]') <= 1, 'Now, with three steps waiting');
+    // no plan on record: Now too
     const bare = worldOf(MANY, {});
     open('#/t/', bare);
     tap(PAGE);
     dom.window.scrollY = 5000;
     open(PAGE, bare);
-    assert.equal(dom.window.scrollY, 0);
+    assert.ok(off('[data-row="now"]') <= 1, 'Now, with no plan');
   });
 });
 
@@ -257,9 +264,9 @@ test('AC48: an event\'s address lands that event at the pointer, again as rows c
     open(at, reading(worldOf(MANY)));
     dom.document.dispatch('wheel', { target: dom.document.body });
     dom.window.scrollY += 333;
-    const y = dom.window.scrollY;
+    const was = atPointer(dom);
     open(at, worldOf(MANY));
-    assert.equal(dom.window.scrollY, y, 'the owner\'s own place');
+    assert.deepEqual(atPointer(dom), was, 'the owner\'s own place: the row at the pointer (S-027 AC2)');
   });
 });
 
@@ -332,9 +339,9 @@ test('AC10, AC48: the place kept is the row at the pointer, so a list a line lon
     open(PAGE, reading);
     dom.document.dispatch('wheel', { target: dom.document.body });
     dom.window.scrollY += 333;
-    const y = dom.window.scrollY;
+    const was = atPointer(dom);
     open(PAGE, w);
-    assert.equal(dom.window.scrollY, y);
+    assert.deepEqual(atPointer(dom), was, 'the row at the pointer, though the map came in above it (S-027 AC2)');
   }, { fresh: false });
   // a new opening of the desk is no reload: the page opens afresh (AC19), and only then does Back find the place kept
   await live(store, async ({ dom, open, off }) => {
@@ -433,14 +440,13 @@ test('RoundButton: Now tapped while rows are still coming in lands again once th
   }
 });
 
-test('RoundButton v55, FixedCentre v34 and v36: its tap lands on what waits on the owner, on an event\'s page too, else on Now', async () => {
-  const wait = `.tl-pwait [data-wait="${waits[0].id}"]`;
+test('RoundButton v55, FixedCentre v34 and v36: its tap lands on Now, on an event\'s page too, whatever waits (S-027 AC11)', async () => {
   for (const at of [PAGE, addressOf(place('project', { project: REPO, event: MANY[40].id }))]) {
     await live(memoryStore(), async ({ dom, open, off }) => {
       open(at, worldOf(MANY, PLAN, waits));
       dom.window.scrollY = 9000;
       dom.document.querySelector('.tl-round').click();
-      assert.ok(off(wait) <= 1 || dom.window.scrollY === 0, `${off(wait)} from the pointer`);
+      assert.ok(off('[data-row="now"]') <= 1, 'three steps wait: Now');
     });
     await live(memoryStore(), async ({ dom, open, off }) => {
       open(at, worldOf(MANY));
@@ -826,7 +832,7 @@ test('At work now names the last commit or merge by its writer, never a run or a
 });
 
 // ---------- a row and its steps fold, through the redraw ----------
-test('a newer event moves the list along by one, through sandbox.js\'s own redraw: a row keeps its place, its steps fold as the owner left it, the focus', async () => {
+test('a newer event joins the list, which loses no row the owner is reading among (S-027 AC2), through sandbox.js\'s own redraw: a row keeps its place, its steps fold as the owner left it, the focus', async () => {
   const host = (n) => ev(n, { kind: 'review' });
   const listOf = (n) => Array.from({ length: n }, (_, k) => (k === 290 ? host(291) : k === 270 ? ev(271, { rolls_into: host(291).id }) : ev(k + 1)));
   await live(memoryStore(), async ({ dom, open }) => {
@@ -847,7 +853,7 @@ test('a newer event moves the list along by one, through sandbox.js\'s own redra
     let moved = 0;
     parent.insertBefore = function insertBefore(x, y) { if (kept.has(x)) moved += 1; return put.call(this, x, y); };
     open(PAGE, worldOf(listOf(301)));
-    assert.deepEqual(ids(), [...at.slice(1), ev(301).id], 'along by one');
+    assert.deepEqual(ids(), [...at, ev(301).id], 'one more');
     assert.ok(row() === was, 'the same row');
     assert.equal(steps(), 1, 'its step still shown');
     assert.ok(dom.document.querySelector('.tl-rolls [data-event]') === step, 'and is the same row, so focus stays on it');

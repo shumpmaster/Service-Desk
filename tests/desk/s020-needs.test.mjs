@@ -202,7 +202,7 @@ test('AC10, AC48: a reload at #/t/needs keeps the address and the place; Back fr
 
 test('RoundButton: Now is drawn on a project\'s page alone, takes a tap there, and is not on home or Needs you (S-020: "No dead control ships")', async () => {
   const app = await loadSandbox({ config: CONFIG, repos: repos(), hash: '#/t/' });
-  const now = () => findAll(app.view, (e) => e.tag === 'button' && e.attrs['aria-label'] === 'Now');
+  const now = () => findAll(app.view, (e) => e.tag === 'button' && e.attrs['aria-label'] === 'Go to now');
   try {
     await app.advance(1000);
     assert.equal(now().length, 0, 'home');

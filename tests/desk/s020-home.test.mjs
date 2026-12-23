@@ -393,7 +393,8 @@ test('Design 1: a read that fails keeps its project\'s waiting steps as last rea
   const failed = [{ project: project('Service-Desk'), model: { flagged: [] }, snap: snapOf() }]; // the core empties its model
   const m = homeModel(deskWorld(failed, desk, NOWMS).home);
   assert.deepEqual(m.rows.map((r) => [r.id, r.as_of]), [['P-005-stop-6', new Date(NOWMS - 5 * 60000).toISOString()]]);
-  assert.deepEqual(badgeOf(m), { count: 1, label: 'Needs you, 1 waiting' });
+  // S-027 AC6: with its project not to be read or shown, there may be more
+  assert.deepEqual(badgeOf(m), { count: 1, more: true, label: 'Needs you, 1 so far, may be more' });
   assert.match(textOf(drawHome(m)), /As last read, at 11:20 am: the desk can’t read Service-Desk now/);
 });
 
@@ -535,7 +536,8 @@ test('Design round 2, 1: a row kept on a project the desk can\'t show is as of t
   assert.match(t, /As last read, at 11:05 am: the desk can’t show Service-Desk now/);
   assert.match(t, /Can’t show this project So nothing from Service-Desk after 11:05 am shows, even something that waits on you\./);
   assert.doesNotMatch(t, /can’t read Service-Desk/);
-  assert.deepEqual(badgeOf(m), { count: 1, label: 'Needs you, 1 waiting' });
+  // S-027 AC6: with its project not to be read or shown, there may be more
+  assert.deepEqual(badgeOf(m), { count: 1, more: true, label: 'Needs you, 1 so far, may be more' });
 });
 
 test('Reviewer round 2, 1: changed_at is due_at when no record in the read changed the entry, a later commit when one did; an entry with no due time is not listed', () => {

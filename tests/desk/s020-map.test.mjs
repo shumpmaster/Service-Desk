@@ -109,7 +109,8 @@ test('ProjectSummary: being read or unreadable, the card draws no line: ProjectS
   const r = pageModel(base({ events: null, levels: [], runsActive: null }));
   assert.ok(sumRow(r) === null, 'drawn, and it should not be: sumRow(r)');
   assert.equal((textOf(pageNode(r)).match(/Checking Desk…/g) || []).length, 1);
-  assert.ok(cls('noline')(find(pageNode(r), byK('tl-map'))), 'the card is marked so its button keeps to the frame');
+  const card = find(pageNode(r), byK('tl-map'));
+  assert.ok(!cls('noline')(card) && find(card, byK('tl-summary-room')), 'the line\'s room is kept, so nothing moves when it comes (S-027 AC2)');
   assert.ok(!cls('noline')(find(pageNode(pageModel(base())), byK('tl-map'))));
   // the page's own reads failing while the desk's read finishes: the time the list was last read whole, held
   const kept = '2026-12-10T14:00:00Z';

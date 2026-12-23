@@ -35,7 +35,7 @@
 //  - a step that no longer waits, opened at its address: its sheet as done, with its record (J13, AC24).
 
 import { addressOf, place, repoName } from './tl-address.js';
-import { clockWords, agoWords, holdsUpWords, readStateOf, waitRowNode, TZ, HOME_WORDS } from './tl-home.js';
+import { clockWords, countWords, agoWords, holdsUpWords, readStateOf, waitRowNode, TZ, HOME_WORDS } from './tl-home.js';
 import { STANDARD_MILESTONES } from './timeline.js';
 import { planMilestones } from './eventnumbers.js';
 import { bellNode, newCountNode, newDotNode, isNew, holdsNew } from './tl-bell.js';
@@ -68,11 +68,18 @@ export const PAGE_WORDS = {
   now: 'Now',
   nothingNewer: 'Nothing newer',
   checkingNewer: 'Checking for anything newer…',
+  cantNewer: 'Can’t check for anything newer',
+  checkingAsOf: ', checking for anything newer', cantWithdrawn: '. Can’t check whether this list was withdrawn, so it stays grey.',
+  everyRecord: 'Reading every record, which can take', halfHour: 'over half an hour', fiveMinutes: 'about 5 minutes',
+  slow: 'The connection is slow, and the desk is still trying.', offline: 'There is no connection. The desk goes on once there is one.',
   cantRead: 'Can’t read',
   atWork: 'At work now',
   noSession: 'At work now · no AI session here',
   noSessionEver: 'No AI session has worked here in the records read',
   setOut: 'Set out to:',
+  filed: 'Filed here, and waiting on you:',
+  unfiltered: 'The map\'s filter is off now: it hid this row.',
+  noRow: 'has no row on the timeline, so this is Now.',
   pipeline: 'The pipeline',
   handover: 'Handover needed',
   ahead: 'Ahead',
@@ -347,12 +354,34 @@ export function windowAround(timed, i, { earlier = 0, later = 0 } = {}) {
   const from = hi < timed.length - 1 ? timed[hi].row.time : -Infinity;
   return { from, to, hidden: timed.filter((x) => x.row.time < from), later: timed.filter((x) => x.row.time > to) };
 }
+/** A window that still reaches as far as the one drawn before it did (`hold`: { from, to }), over the rows sorted newest first. */
+function windowKept(timed, win, hold) {
+  const [from, to] = [Math.min(win.from, hold.from), Math.max(win.to, hold.to)];
+  return { from, to, hidden: timed.filter((x) => x.row.time < from), later: timed.filter((x) => x.row.time > to) };
+}
 /** windowOf over rows already timed and sorted newest first. */
 function windowSorted(timed, pages = 1, reach = null) {
   const k = Math.max(1, pages) * PAGE_SIZE;
   let from = timed.length > k ? timed[k - 1].row.time : -Infinity;
   if (Number.isFinite(reach) && reach < from) from = reach;
   return { from, to: Infinity, hidden: timed.filter((x) => x.row.time < from), later: [] };
+}
+
+const idsOf = new WeakMap(); // a list's events -> their ids
+/**
+ * The event a list holds for an id an address names, or null: the event itself; for a commit that is a merge or a pull
+ * request's merge commit, that merge; for a card whose file left queue/ once answered, its ruling (S-027 AC10: a step
+ * that no longer waits still shows its row).
+ */
+export function heldEvent(events, id) {
+  if (!Array.isArray(events) || typeof id !== 'string') return null;
+  if (!idsOf.has(events)) idsOf.set(events, new Set(events.map((e) => e && e.id)));
+  const ids = idsOf.get(events);
+  if (ids.has(id)) return id;
+  const c = /^(.+)\/commit\/([0-9a-f]{40})$/.exec(id);
+  const card = /^(.+)\/(?:gate|stop|decision)\/queue\/([PQ]-\d{3})-([a-z-]+?-\d+)\.md$/.exec(id);
+  const other = c ? `${c[1]}/merge/${c[2]}` : card ? `${card[1]}/decision/decisions/${card[2]}/${card[3]}.md` : null;
+  return other && ids.has(other) ? other : null;
 }
 
 /**
@@ -436,6 +465,8 @@ export function pageModel(input) {
   // S-025 AC6: ProjectStates' "Checking <project>…" line under the pills shows while the list (or the desk's own read of
   // the project) is being read; once the list is read, At work now says it for its own unread parts, the only such line
   const line = state === 'checking' && (!parts.events || input.unfinished === true);
+  // S-027 AC2: a list from a ready-made set stays greyed, whatever else the desk can or can't read, until it is confirmed
+  const asOf = !noList && input.asOf && Number.isFinite(ms(input.asOf.at)) ? { at: input.asOf.at, cant: input.asOf.cant === true } : null;
   const { events, tree, rows } = lp;
   const view = input.view || {};
   // the folds open: every one ("open folds"), the ones the owner opened, and the one holding the newest event, unless
@@ -443,13 +474,19 @@ export function pageModel(input) {
   const newest = lp.timed[0];
   const closed = view.closed instanceof Set ? view.closed : new Set();
   let auto = new Set((newest ? newest.holders : []).filter((h) => !closed.has(h)));
+  // S-027 AC2: what the page was drawing around the row being read (`view.hold`, timeline.js): its folds stay open, and
+  // the window never loses a row it showed, however many newer ones join
+  const hold = view.hold && typeof view.hold === 'object' ? view.hold : null;
+  const holdFolds = () => { if (hold && open !== 'all') for (const h of hold.folds) { if (!open.has(h)) auto.add(h); open.add(h); } };
   const open = view.open === 'all' ? 'all' : new Set([...(view.open instanceof Set ? view.open : []), ...auto]);
+  holdFolds();
   const isOpen = (num) => open === 'all' || open.has(num);
   const seen = () => lp.timed.filter((x) => x.holders.every(isOpen));
   // the event the list is drawn around: the one an address names, else the row the owner was left at where the newest
   // page no longer draws it (`view.near`; AC10, AC48), which is no step at the pointer
   const named = typeof input.event === 'string';
-  const aim = named ? input.event : typeof view.near === 'string' ? view.near : null;
+  const pointer = named ? heldEvent(lp.events, input.event) || input.event : null;
+  const aim = named ? pointer : typeof view.near === 'string' ? view.near : null;
   const target = aim ? rows.find((x) => x.row.event.id === aim || x.row.rolled.some((y) => y.id === aim)) : null;
   // the folds holding the event an address names are opened by the page too, unless the owner closed one there (`view.shut`)
   const shut = !named ? closed : view.shut instanceof Set ? view.shut : new Set();
@@ -462,6 +499,7 @@ export function pageModel(input) {
   // scroll up past it, shows more rows than before, from the first tap
   let timed = seen();
   let win = windowSorted(timed, view.pages || 1);
+  if (hold && hold.to === Infinity) win = windowKept(timed, win, hold);
   // J13, AC11: an event's address before the newest page opens a page of rows around it, with earlier and later ones
   // loading from there
   const back = target && target.row.time != null && target.row.time < win.from;
@@ -469,10 +507,13 @@ export function pageModel(input) {
     // the newest event's fold is left shut there, unless it holds the event or the owner opened it
     if (open !== 'all') for (const h of auto) if (!target.holders.includes(h) && !(view.open instanceof Set && view.open.has(h))) open.delete(h);
     auto = new Set(held);
+    holdFolds();
     timed = seen();
     const a = view.around && view.around.id === aim ? view.around : {};
     win = windowAround(timed, timed.indexOf(target), { earlier: a.earlier || 0, later: a.later || 0 });
+    if (hold && hold.to !== Infinity) win = windowKept(timed, win, hold);
   }
+  win.first = timed.length ? Math.max(win.from, timed[timed.length - 1].row.time) : null; // the earliest it reaches
   // AC11 ("opening a fold … loads earlier events in pages, … never all at once"): a fold the owner opened shows its own
   // newest page, and `view.foldPages` pages of it as they ask for more, wherever the window is; the list between is not
   // drawn for it. `window.foldHidden` is each such fold's own rows not drawn yet.
@@ -492,7 +533,8 @@ export function pageModel(input) {
       for (const x of xs.slice(0, PAGE_SIZE)) kept.add(x.row);
       // the pages after the first are counted from the rows the list does not draw already, so each tap shows more
       const left = xs.slice(PAGE_SIZE).filter((x) => x.row.time < win.from || x.row.time > win.to);
-      const k = ((pagesOf.get(h) || 1) - 1) * PAGE_SIZE;
+      // the rows of the fold the page was showing stay with it too (`hold`)
+      const k = Math.max(((pagesOf.get(h) || 1) - 1) * PAGE_SIZE, hold ? 1 + left.findLastIndex((x) => hold.ids.has(x.row.event.id)) : 0);
       for (const x of left.slice(0, k)) kept.add(x.row);
       if (left.length > k) foldHidden.set(h, left.slice(k));
       for (const x of left.slice(k)) inFolds.add(x.row);
@@ -506,7 +548,8 @@ export function pageModel(input) {
   const inWindow = (r) => r.time == null || (r.time >= win.from && r.time <= win.to) || kept.has(r);
   // what waits on the owner here (J4's rows, as home ranks and words them)
   const waiting = list(input.waiting).filter((e) => e.project === project).map((e) => ({ ...e, holds: e.holds || holdsUpWords(e.holds_up) }));
-  const quiet = waiting.length === 0 && state === 'ok';
+  const soFar = input.soFar === true; // S-027 AC6: a source of what waits here is not in yet, or it can't be read
+  const quiet = waiting.length === 0 && state === 'ok' && !soFar;
   // J15: GitHub's own status of the project's runs, read live; a failed read is "unknown", never "no AI session here"
   const runs = state === 'cant' ? [] : list(input.runsActive).filter((r) => r && ACTIVE.includes(r.status)).map((r) => ({
     workflow: r.name || NR, status: r.status, since: r.run_started_at || r.created_at || NR, html_url: r.html_url || NR }));
@@ -519,15 +562,15 @@ export function pageModel(input) {
   // the map card (piece 11): its drawing worked out once for each list built, the owner's choices kept for the opening
   const mapBaseV = mapBase({ lp: { ...lp, rows: lp.stations }, phase, plan: plans.size > 0, from: win.from, to: win.to, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null, plans });
   const mm = noList ? null : mapModel(mapBaseV, mapState(view), { auto, waiting });
-  return { now, tz, project, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line, mm, lpRows: rows, noList,
+  return { now, tz, project, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line, asOf, net: input.net || null, readsAll: input.readsAll === true, mm, lpRows: rows, noList,
     lastMoved: noList && Number.isFinite(ms(input.lastMoved)) ? ms(input.lastMoved) : null,
     read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, pullsFailed: input.pullsFailed || null, tree, window: win, isOpen, auto, inWindow, target: named && target ? target.row.event.id : null,
-    waiting, offMain: new Set(list(input.offMain)), quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
+    waiting, soFar, offMain: new Set(list(input.offMain)), quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
     projects: list(input.projects), phase, sheet: input.sheet || null, reader: typeof input.reader === 'string' ? input.reader : null, opened: input.opened || null,
     rolls: view.rolls instanceof Map ? view.rolls : new Map(),
     more: input.more === true && parts.main, events, allSessions: list(input.sessions), files: input.files && typeof input.files === 'object' ? input.files : {},
     runName: typeof input.runName === 'function' ? input.runName : null, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null,
-    version: typeof input.version === 'string' ? input.version : null, pointer: typeof input.event === 'string' ? input.event : null,
+    version: typeof input.version === 'string' ? input.version : null, pointer,
     pullChecks: typeof input.pullChecks === 'function' ? input.pullChecks : null,
     // the waiting steps' own records as the desk's list read them, and the head it read them at (timeline.js heldTexts)
     held: input.held && typeof input.held === 'object' ? input.held : {}, heldAt: typeof input.heldAt === 'string' ? input.heldAt : null,
@@ -557,7 +600,7 @@ export function pageModel(input) {
 export function overlayOf(m) {
   const closeHref = m.closeTo || pageHref(m.project); // AC48: over an event's own page, back to it (timeline.js)
   const ctx = { now: m.now, tz: m.tz, closeHref, sessions: m.allSessions, files: { ...m.held, ...m.files, ...Object.fromEntries(Object.entries(m.held).filter(([, t]) => typeof t === 'string')) }, url: m.url,
-    runName: m.runName, pullHead: m.pullHead, pullChecks: m.pullChecks, holdPage: m.holdPage };
+    runName: m.runName, pullHead: m.pullHead, pullChecks: m.pullChecks, holdPage: m.holdPage, jumped: m.jumped === true };
   if (m.reader) {
     // the event that recorded the file, where the desk read one: who wrote it and when, and the version it was read at
     const own = m.events.find((e) => { const r = refOf(e.project, e.source); return r && r.path === m.reader; }) || null;
@@ -702,7 +745,7 @@ export function drawnRows(m) {
   });
   // S-025 AC6: no Now row while a first open's list is unread, only its "Checking for anything newer…" line
   if (m.parts.main) row({ item: 'now', title: nowWords(m).title });
-  else row({ item: 'checking', title: PAGE_WORDS.checkingNewer });
+  else row({ item: 'checking', title: cantCheck(m) ? PAGE_WORDS.cantNewer : PAGE_WORDS.checkingNewer });
   row({ item: 'at work', title: atWorkWords(m).title });
   row({ item: 'ahead', title: PAGE_WORDS.ahead });
   return out;
@@ -760,6 +803,11 @@ function spanWords(rows, m) {
   return { k, span, thisMonth: nowD && a.y === nowD.y && a.mo === nowD.mo };
 }
 
+/** The checking can't finish as things stand, so nothing on the page says or shows that it goes on (S-027 AC2, AC3): no stop record, no pull requests, or no connection. */
+const cantCheck = (m) => Boolean(m.asOf && (m.asOf.cant || m.pullsFailed)) || m.net === 'offline';
+/** Whether Now can't say yet that nothing is newer: the page is being read, or its list is a ready-made one not confirmed. */
+const nowReading = (m) => m.state === 'checking' || (m.state === 'ok' && Boolean(m.asOf));
+
 /**
  * Now, with the page's as-of time (AC14): "Now · <the last good read's time>" and the read line (how long since it was
  * read), or the being-read and can't-read lines (timeline-v56-craft.html:10078-10080).
@@ -775,7 +823,7 @@ function nowWords(m) {
   const ago = agoWords(listAt || at, m.now);
   // a page that keeps no list (the portfolio) compares nothing: it says when the project last moved, by home's read
   const moved = m.noList ? (m.lastMoved != null ? `Last moved ${agoWords(m.lastMoved, m.now)}. ` : '') : null;
-  const sub = m.state === 'checking' ? PAGE_WORDS.checkingNewer : m.state === 'cant' ? PAGE_WORDS.cantRead
+  const sub = nowReading(m) ? (cantCheck(m) ? PAGE_WORDS.cantNewer : PAGE_WORDS.checkingNewer) : m.state === 'cant' ? PAGE_WORDS.cantRead
     : m.state === 'error' ? HOME_WORDS.cantShow : moved != null ? `${moved}Read ${ago}.` : `${PAGE_WORDS.nothingNewer}. Read ${ago}.`;
   return { title, sub };
 }
@@ -907,10 +955,10 @@ function pillsNode(m) {
   const others = m.projects.filter((p) => p.project !== m.project);
   return n('div', { class: 'tl-pills', 'data-k': 'tl-pills' },
     n('details', { class: 'tl-pill proj' },
-      n('summary', { 'aria-label': `${m.name}${count ? `, ${plural(count, 'thing waits', 'things wait')} on you` : ''}: switch project` },
-        n('span', { class: 'nm' }, m.name), count ? n('span', { class: 'tl-badge' }, String(count)) : null, icon('down', 'cv')),
+      n('summary', { 'aria-label': `${m.name}${count ? `, ${plural(count, 'thing waits', 'things wait')} on you${m.soFar ? ' so far, may be more' : ''}` : ''}: switch project` },
+        n('span', { class: 'nm' }, m.name), count ? n('span', { class: 'tl-badge' }, countWords(count, m.soFar)) : null, icon('down', 'cv')),
       n('div', { class: 'tl-menu', role: 'menu' }, others.length ? others.map((p) => n('a', { class: 'tl-menu-row', role: 'menuitem', href: pageHref(p.project) },
-        n('span', {}, p.name), p.count ? n('span', { class: 'tl-badge' }, String(p.count)) : null)) : n('p', { class: 'tl-menu-none' }, 'No other project is connected.'))),
+        n('span', {}, p.name), p.count ? n('span', { class: 'tl-badge' }, countWords(p.count, p.more)) : null)) : n('p', { class: 'tl-menu-none' }, 'No other project is connected.'))),
     // below 370 points wide the phase pill shows its ring and number alone (v45), or "No phases", never cut
     // `data-phase`: the project's phase, which the pill names in Ahead; above it the pill follows the row at the pointer (tl-map.js)
     n('details', { class: `tl-pill phase${ph ? '' : reading ? ' none reading' : ' none'}`, 'data-phase': ph },
@@ -1166,6 +1214,36 @@ function eventHead(e, t, m) {
 }
 const markNodes = (e) => marksOf(e).map((x) => n('span', { class: `tl-mark${x === 'no longer kept' || x === 'time not recorded' ? ' q' : ''}` }, x));
 
+/**
+ * What a waiting step asks, in the record's own words where it gives any (S-027 AC10): its kind and its title. A commit's
+ * 40-character name, and a title that only repeats the step's code, are no words; a deploy with none asks for approval.
+ */
+function stepWords(e) {
+  const bare = (t) => t.replace(/\b[0-9a-f]{40}\b/g, '').replace(/\s+([:,.])/g, '$1').replace(/\s+/g, ' ').trim();
+  const title = typeof e.title === 'string' ? bare(e.title) : '';
+  const code_ = String(e.id || '').replace(/^[a-z ]+:/, '');
+  if (e.kind === 'deploy') {
+    const what = title.replace(/: waiting for your approval$/, '');
+    return !what || /^(a )?deploy$/i.test(what) ? 'A deploy waiting for your approval' : `A deploy waiting for your approval, “${what}”`;
+  }
+  return title && title !== e.name && title !== code_ && title !== e.id ? `${e.name}, “${title}”` : e.name;
+}
+
+/**
+ * S-027 AC10: the waiting steps a row stands for where the row itself does not name them (the commit that filed them),
+ * said on the row while it is the one at the pointer; and that the map's filter was taken off to show it, where it was.
+ */
+function filedNode(id, m) {
+  const steps = id === m.pointer && /\/(?:commit|merge)\/[0-9a-f]{40}$/.test(id) ? m.waiting.filter((x) => x.event && heldEvent(m.events, x.event) === id) : [];
+  steps.sort((a, b) => (b.id === m.tappedStep) - (a.id === m.tappedStep)); // the one tapped first
+  return [
+    steps.length ? n('p', { class: 'tl-filed', 'data-k': 'tl-filed' }, `${PAGE_WORDS.filed} `, steps.map((x, i) => [i ? '; ' : null, stepWords(x), ' ', code(x.id)])) : null,
+    m.unfiltered && id === m.pointer ? n('p', { class: 'tl-filed', role: 'status', 'data-k': 'tl-unfiltered' }, PAGE_WORDS.unfiltered) : null];
+}
+/** S-027 AC10: the one line, beside Now, for a step with no row (`m.noRow`, its J4 entry): its plain words, its id after them in grey. */
+const noRowNode = (m) => (m.noRow ? n('p', { class: 'tl-norow', role: 'status', 'data-k': 'tl-no-row' },
+  `${stepWords(m.noRow).replace(/”$/, '”,')} ${PAGE_WORDS.noRow} `, code(m.noRow.id)) : null);
+
 /** A step brought back in place under the row it is rolled into, in its own weight (EventWeight), its title opening its own sheet. */
 function rolledNode(event, m) {
   const y = asListed(event, m);
@@ -1174,7 +1252,7 @@ function rolledNode(event, m) {
     kindMark({ item: 'event', event }, m),
     n('div', { class: 'tx' }, eventHead(y, timeOf(y), m),
       n('a', { class: 't', href: pageHref(m.project, { sheet: { kind: 'event', id: y.id } }) }, titleOf(y)),
-      at ? outcomeNode(y, m) : null));
+      at ? outcomeNode(y, m) : null, filedNode(y.id, m)));
 }
 
 /** SessionItem's handover (AC51): the full card in the list, its title opening the card's own sheet. */
@@ -1210,7 +1288,7 @@ function eventNode(r, m) {
       r.item === 'session start' ? sessionItemNode(e, m) : r.item === 'handover' ? handoverItemNode(e, m)
         : n('a', { class: 't', href: pageHref(m.project, { sheet: { kind: 'event', id: e.id } }) }, titleOf(e)),
       words ? ownerWordsNode(words, longWords(words.words, `words ${e.id}`, m.long)) : null,
-      outcomeNode(e, m),
+      outcomeNode(e, m), filedNode(e.id, m),
       plain ? null : n('span', { class: 'st' }, n('span', { class: `tl-state ${STATE_CLASS[st] || 'q'}` }, e.state_word || NR), markNodes(e)),
       // RolledUp's line: what is rolled into this step, and Show or Hide at its end
       r.rolled.length ? n('button', { type: 'button', class: 'tl-roll', 'data-roll': e.id, 'data-k': `tl-roll ${e.id}`, 'aria-expanded': roll.on ? 'true' : 'false' },
@@ -1241,16 +1319,33 @@ function sessionItemNode(e, m) {
 function waitingNode(m) {
   if (!m.waiting.length) return null;
   return n('section', { class: 'tl-pwait', 'data-k': 'tl-page-waiting' },
-    n('h2', { class: 'tl-prl-h' }, PAGE_WORDS.waits, n('small', {}, String(m.waiting.length))),
+    n('h2', { class: 'tl-prl-h' }, PAGE_WORDS.waits, n('small', {}, countWords(m.waiting.length, m.soFar))),
     n('ol', { class: 'tl-prl' }, m.waiting.map((e, i) => waitRowNode(e, i, m))));
 }
 
 /** The page's read state above the list (ProjectStates): being read, or can't read with what that means. */
 function stateNode(m) {
-  if (m.state === 'checking' && m.line) return n('p', { class: 'tl-checking', 'data-k': 'tl-page-checking' }, n('i', { class: 'd', 'aria-hidden': 'true' }), `Checking ${m.name}…`);
+  if (m.state === 'cant' && m.asOf) return [checkingNode(m), cantNode(m)];
+  if (m.asOf || (m.state === 'checking' && m.line)) return checkingNode(m);
   // ProjectStates' line, for a page that keeps no list: said once, with no being-read dot
   if (m.noList && m.state !== 'cant' && m.state !== 'error') return n('p', { class: 'tl-pstate', 'data-k': 'tl-page-nolist' }, `The desk keeps no list of ${noListName(m)}’s events.`);
   if (m.state !== 'cant' && m.state !== 'error') return pullsCantNode(m);
+  return cantNode(m);
+}
+
+/**
+ * The one line that says the page is being read: a ready-made list's own time while it is greyed (S-027 AC2, AC9), else
+ * "Checking <project>…", with how long every record can take once the desk reads them one by one (AC5); and how the
+ * connection stands where nothing comes (AC3).
+ */
+function checkingNode(m) {
+  const said = m.asOf ? `As of ${clockWords(m.asOf.at, m.now, m.tz)}${m.asOf.cant ? PAGE_WORDS.cantWithdrawn : m.pullsFailed ? `. ${cantPullsWords(m)}, so it stays grey.` : PAGE_WORDS.checkingAsOf}`
+    : `Checking ${m.name}…${m.readsAll ? ` ${PAGE_WORDS.everyRecord} ${m.name === 'Service-Desk' ? PAGE_WORDS.halfHour : PAGE_WORDS.fiveMinutes}` : ''}`;
+  const net = m.net === 'offline' ? PAGE_WORDS.offline : m.net === 'slow' ? PAGE_WORDS.slow : null;
+  return n('p', { class: 'tl-checking', 'data-k': 'tl-page-checking' }, n('i', { class: 'd', 'aria-hidden': 'true' }), net ? `${said.replace(/([^.…])$/, '$1.')} ${net}` : said);
+}
+
+function cantNode(m) {
   const shown = m.state === 'error';
   const since = cantSinceOf(m);
   return n('section', { class: 'tl-npcant', 'data-k': 'tl-page-cant' },
@@ -1261,11 +1356,12 @@ function stateNode(m) {
       n('a', { class: 'tl-npbtn', href: m.url, target: '_blank', rel: 'noopener' }, HOME_WORDS.github)));
 }
 
+const cantPullsWords = (m) => `Can’t read ${m.name}’s pull requests${typeof m.pullsFailed === 'string' ? ` since ${clockWords(m.pullsFailed, m.now, m.tz)}` : ''}`;
+
 /** AC16's can't-read state for one part of the list, its pull requests: one line, the list as last read under it (S-020:553). */
 function pullsCantNode(m) {
   if (!m.pullsFailed) return null;
-  const since = typeof m.pullsFailed === 'string' ? ` since ${clockWords(m.pullsFailed, m.now, m.tz)}` : '';
-  return n('p', { class: 'tl-pstate', 'data-k': 'tl-page-pulls-cant' }, `Can’t read ${m.name}’s pull requests${since}, so some may not show here.`);
+  return n('p', { class: 'tl-pstate', 'data-k': 'tl-page-pulls-cant' }, `${cantPullsWords(m)}, so some may not show here.`);
 }
 
 /** HandoverFlag as the session's own record raises it (J16's `handover_needed`), with the reason the record gives (AC51). */
@@ -1373,14 +1469,15 @@ export function pageNode(m, banners = []) {
     items.push(n('button', { type: 'button', class: 'tl-earlier later', 'data-later': m.project, 'data-k': 'tl-later', 'aria-label': `${laterWords(m)}: ${PAGE_WORDS.later}` },
       icon('down'), n('span', {}, laterWords(m))));
   }
+  items.push(noRowNode(m)); // right above Now, so it is in view where the page opens
   // Now: a hairline line, the blue dot and "Now · <time>" in blue, then the read line (timeline-v56-craft.html:3183-3185).
   // S-025 AC6: on a first open, while any part is unread, the list draws no row: it ends "Checking for anything newer…"
   // (the page's read state above it says "Checking <project>…" once)
   if (!m.parts.main) {
-    items.push(n('p', { class: 'tl-checking tl-list-checking', 'data-row': 'checking', 'data-k': 'tl-list-checking' }, n('i', { class: 'spin', 'aria-hidden': 'true' }), PAGE_WORDS.checkingNewer));
+    items.push(n('p', { class: 'tl-checking tl-list-checking', 'data-row': 'checking', 'data-k': 'tl-list-checking' }, n('i', { class: cantCheck(m) ? 'dot' : 'spin', 'aria-hidden': 'true' }), cantCheck(m) ? PAGE_WORDS.cantNewer : PAGE_WORDS.checkingNewer));
   } else {
     items.push(n('div', { class: `tl-now${m.state === 'cant' ? ' bad' : ''}`, 'data-row': 'now', 'data-k': 'tl-now' },
-      m.state === 'checking' ? n('i', { class: 'spin', 'aria-hidden': 'true' }) : n('i', { class: 'dot', 'aria-hidden': 'true' }),
+      nowReading(m) && !cantCheck(m) ? n('i', { class: 'spin', 'aria-hidden': 'true' }) : n('i', { class: 'dot', 'aria-hidden': 'true' }),
       n('b', {}, nowW.title), n('span', { class: 's' }, nowW.sub)));
   }
   items.push(atWorkNode(m));
@@ -1393,13 +1490,13 @@ export function pageNode(m, banners = []) {
   // the floating band (BranchMap, MapFold: "still floating, with the top row"): the top row and the map card
   m.aheadModel = ah.model;
   const band = n('div', { class: 'tl-band', 'data-k': 'tl-band' }, pillsNode(m), mapCardNode(m));
-  return n('div', { class: `tl-pp${m.line ? ' reading' : ''}`, 'data-k': 'tl-page', 'data-project': m.project },
+  return n('div', { class: `tl-pp${m.line || m.asOf ? ' reading' : ''}`, 'data-k': 'tl-page', 'data-project': m.project },
     // ProjectSummary's line (AC52): once the project is read, in the map card (tl-map.js `summaryShown`), in its own slot
     // under the top row only where no card is drawn; being read or unreadable, ProjectStates' block says its words once
     band, m.mm ? null : summaryShown(m) ? summaryNode(m) : null, banners, stateNode(m), waitingNode(m),
     n('div', { class: 'tl-list', 'data-k': 'tl-list' }, items),
     n('i', { class: 'tl-centre', 'aria-hidden': 'true' }),
-    sheet ? [n('a', { class: 'tl-scrim', href: pageHref(m.project), 'aria-label': 'Close the sheet', tabindex: '-1' }), sheet] : null);
+    sheet ? [n('a', { class: 'tl-scrim', href: m.closeTo || pageHref(m.project), 'aria-label': 'Close the sheet', tabindex: '-1' }), sheet] : null);
 }
 
 /** The map card of the page's model; with `look`, the map of that phase (its number, or null for the project's own). */

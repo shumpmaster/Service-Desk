@@ -307,14 +307,15 @@ test('AC17: text 4.5:1 and marks 3:1 on what the shell draws, light and dark', (
   for (const theme of ['light', 'dark']) {
     const c = (n) => rgba(tok[n][theme]);
     const ground = c('ground');
-    const glass = over(c('surface-floating'), ground);
+    // S-028 AC8: the one glass, at its plainest, the tint alone; over what passes behind, its locked checks look
+    const glass = over(rgba(GLASS[theme].tint), ground);
     const pairs = [
       ['text-1 on ground', c('text-1'), ground, 4.5],
       ['the core home link (accent-text) on ground', c('accent-text'), ground, 4.5],
       ['AC48\'s line (text-1) on status-bad-wash', c('text-1'), over(c('status-bad-wash'), ground), 4.5],
       ['a tab\'s icon (text-1) on the glass', c('text-1'), glass, 3],
       ['the lit tab\'s icon (accent) on fill-selected', c('accent'), over(c('fill-selected'), glass), theme === 'dark' ? KNOWN_DARK_TAB : 3],
-      ['Back\'s icon (text-1) on the solid fallback (surface)', c('text-1'), c('surface'), 3],
+      ['Back\'s icon (text-1) on the solid fallback', c('text-1'), rgba(GLASS[theme].solid), 3],
     ];
     for (const [what, fg, bg, min] of pairs) {
       const r = ratio(over(fg, bg), bg);
@@ -326,6 +327,7 @@ test('AC17: text 4.5:1 and marks 3:1 on what the shell draws, light and dark', (
 
 // ---------- round 1's findings (the Design reviewer's 1, 2, 4, 5, 7, 8, 9, 11; the Reviewer's 2 and 8) ----------
 import { notFoundParts } from '../../src/lib/tl-address.js';
+import { GLASS } from '../acceptance/S-028/s028-values.mjs';
 import { memStore } from './wa-fixtures.mjs';
 
 test('AC48: a part the address leaves out is said in plain words, never quoted; ids follow the words, in grey; one apostrophe', () => {

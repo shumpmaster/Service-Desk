@@ -638,7 +638,7 @@ export function overlayOf(m) {
       return { kind: 'handover', node: r.node, places: r.places };
     }
     const host = m.lpRows.find((x) => x.row.event.id === e.id);
-    const r = eventSheet(asListed(e, m), { ...ctx, rolled: host ? host.row.rolled : [] });
+    const r = eventSheet(asListed(e, m), { ...ctx, rolled: host ? host.row.rolled.map((y) => asListed(y, m)) : [] });
     return { kind: 'event', node: r.node, places: r.places, records: r.records, tag: r.tag, session: r.session };
   }
   // an id names its step whatever kind the address gives it: a step that still waits opens its own sheet, never nothing
@@ -1152,6 +1152,18 @@ function asListed(e, m) {
   return on ? { ...e, state: 'waiting on you', state_word: stateWord('waiting on you'), waits_on_owner: true } : e;
 }
 /**
+ * An event's colour on its row (S-028 AC7, J2), as a class: amber where it waits on the owner, red where a check or a deploy
+ * failed, none for any other. Of an event as it is listed (asListed), whose state already says what is on the waiting list.
+ * `owner-verdict` is the owner's own word on a pull request, mostly nothing broken: that one status is never red.
+ */
+export function rowColour(e) {
+  const state = String(e.state || '').toLowerCase();
+  if (e.waits_on_owner === true || state === 'waiting on you') return ' c-wait';
+  if (state !== 'failed' || (e.kind !== 'check' && e.kind !== 'deploy')) return '';
+  const verdict = e.kind === 'check' && String(e.id).startsWith(`${e.project}/check/status-`) && /^owner-verdict(: |$)/.test(String(e.title));
+  return verdict ? '' : ' c-bad';
+}
+/**
  * How heavy an event's row is (EventWeight, the owner's option A; v56 :6172-6178), as its class: a turning point, a
  * commit's quiet line, or a check's plain row (every other kind). A merge into another branch, no turning point, takes the
  * plain row (`offMain`, the reader's; eventreader.js).
@@ -1247,7 +1259,7 @@ const noRowNode = (m) => (m.noRow ? n('p', { class: 'tl-norow', role: 'status', 
 function rolledNode(event, m) {
   const y = asListed(event, m);
   const at = y.id === m.pointer;
-  return n('div', { class: `tl-ev rolled${weightOf(y, m)}${at ? ' is-centre' : ''}`, 'data-row': y.number || y.id, 'data-event': y.id, 'data-k': `tl-ev ${y.id}` },
+  return n('div', { class: `tl-ev rolled${weightOf(y, m)}${rowColour(y)}${at ? ' is-centre' : ''}`, 'data-row': y.number || y.id, 'data-event': y.id, 'data-k': `tl-ev ${y.id}` },
     kindMark({ item: 'event', event }, m),
     n('div', { class: 'tx' }, eventHead(y, timeOf(y), m),
       n('a', { class: 't', href: pageHref(m.project, { sheet: { kind: 'event', id: y.id } }) }, titleOf(y)),
@@ -1277,7 +1289,7 @@ function eventNode(r, m) {
   const roll = rollOf(r, m);
   // the step an address opens is at the pointer itself where its row is drawn, else the row it is rolled into
   const centre = m.target === e.id && !(roll.on && r.rolled.some((y) => y.id === m.pointer));
-  const row = n('div', { class: `tl-ev${plain ? weightOf(e, m) : ' session'}${centre ? ' is-centre' : ''}`, 'data-row': e.number || e.id, 'data-event': e.id, 'data-k': `tl-ev ${e.id}` },
+  const row = n('div', { class: `tl-ev${plain ? weightOf(e, m) : ' session'}${rowColour(e)}${centre ? ' is-centre' : ''}`, 'data-row': e.number || e.id, 'data-event': e.id, 'data-k': `tl-ev ${e.id}` },
     kindMark(r, m),
     n('div', { class: 'tx' },
       plain ? eventHead(e, r.time, m)
@@ -1291,7 +1303,7 @@ function eventNode(r, m) {
       plain ? null : n('span', { class: 'st' }, n('span', { class: `tl-state ${STATE_CLASS[st] || 'q'}` }, e.state_word || NR), markNodes(e)),
       // RolledUp's line: what is rolled into this step, and Show or Hide at its end
       r.rolled.length ? n('button', { type: 'button', class: 'tl-roll', 'data-roll': e.id, 'data-k': `tl-roll ${e.id}`, 'aria-expanded': roll.on ? 'true' : 'false' },
-        n('span', { class: 'w' }, rolledWords(r.rolled)), n('b', {}, roll.on ? PAGE_WORDS.hide : PAGE_WORDS.show)) : null));
+        n('span', { class: 'w' }, rolledWords(r.rolled.map((y) => asListed(y, m)))), n('b', {}, roll.on ? PAGE_WORDS.hide : PAGE_WORDS.show)) : null));
   if (!roll.on) return row;
   const more = roll.hidden ? n('button', { type: 'button', class: 'tl-earlier', 'data-roll-more': e.id }, icon('up'), n('span', {}, `${PAGE_WORDS.show} ${plural(roll.hidden, 'more step', 'more steps')}`)) : null;
   return [row, n('div', { class: 'tl-rolls', role: 'group', 'data-k': `tl-rolls ${e.id}`, 'aria-label': `Rolled into ${titleOf(e)}` }, roll.runs[0].map((y) => rolledNode(y, m)), more, roll.runs[1].map((y) => rolledNode(y, m)))];

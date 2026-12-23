@@ -143,7 +143,25 @@ test('AC1, on the phone: a first visit counts its reads of main: answered cards,
     assert.equal(due['question:P-009-first'], merged);
     assert.equal(due['P-004-stop-1'], '2026-12-19T10:00:00.000Z');
     assert.deepEqual(Object.keys(due).filter((x) => /^(P-012|ci-hold)/.test(x)), ['ci-hold-000000000009']);
-    assert.deepEqual(lists(L).map((x) => x.page), [1, 2]);
+    assert.deepEqual(lists(L).map((x) => x.page), [1, 2, 3, 4, 5, 6, 7]);
+  } finally { L.desk.stop(); }
+});
+
+test('S-027 AC6: on a first visit a step ten pages back is placed in three calls, so the final count stands within seconds, not at the next minute', async () => {
+  const { line, merged, branch } = lineOf(5600, 30, 20);
+  const files = { [QUESTION]: '# The first question\n' };
+  for (let n = 1; n <= 10; n += 1) files[`queue/ci-hold-${String(n).padStart(12, '0')}.md`] = '# Hold card\n';
+  const at = (path) => (path === QUESTION ? branch : line[/ci-hold-0{10}10/.test(path) ? 945 : 1000 + 200 * Number(/(\d+)\.md$/.exec(path)[1])]);
+  const L = liveDesk({ now: NOW, files, history: (path) => [JSON.stringify([at(path)])], main: line });
+  const sd = () => homeModel(L.world().home).projects[0];
+  L.desk.start();
+  try {
+    let secs = 0;
+    for (; secs < 90 && !(sd().state === 'ok' && L.desk.countIn(L.project.name)); secs += 1) await L.clock.runUntil(L.clock.now() + 1000);
+    const asked = L.calls.map((c) => (c.body.page || []).filter((x) => x.k === 'list').map((x) => x.page)).filter((x) => x.length);
+    assert.deepEqual(asked, [[1], [2, 3, 4, 5, 6, 7], [8, 9, 10, 11, 12, 13]]);
+    assert.ok(secs <= 5, `the final count after ${secs} s`);
+    assert.deepEqual(Object.fromEntries(sd().waiting.map((e) => [e.id, iso(e.due_at)])), { 'question:P-009-first': merged, 'ci-hold-000000000010': iso(line[945].commit.committer.date) });
   } finally { L.desk.stop(); }
 });
 
@@ -156,8 +174,8 @@ test('AC1, on the phone: with nothing waiting that main dates, a first visit rea
   } finally { L.desk.stop(); }
 });
 
-test('AC1, on the phone: a question past page 30 of main is placed too, and main is read hardly further than its commit', async () => {
-  for (const [n, at, by, most] of [[5600, 3300, 3250, 34], [1000, 250, 220, 3]]) {
+test('AC1, on the phone: a question past page 30 of main is placed too, and main is read at most five pages past its commit\'s', async () => {
+  for (const [n, at, by, most] of [[5600, 3300, 3250, 39], [1000, 250, 220, 7]]) {
     const { line, merged, branch } = lineOf(n, at, by);
     const L = await opened({ files: { [QUESTION]: '# The first question\n' }, history: () => [JSON.stringify([branch])], main: line });
     try {

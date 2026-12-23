@@ -852,12 +852,12 @@ export function createDesk(opts) {
    */
   const keptWhole = (st) => Boolean(st.page.restored && st.page.drawable() && (st.page.keptAt != null || st.pageAsOf != null));
   /**
-   * Whether that list gave up on a file (`short`): the ready-made one is asked for, and it is drawn only while there is no
-   * connection, or once none is to be had. One from a ready-made list counts whatever it gave up on since, so a file
+   * Whether that list gave up on a file (`short`): the ready-made one is asked for, and it is drawn only once there is no
+   * connection, or none is to be had; drawn, it stays until the ready-made one takes its place (`st.shortDrawn`). One from a ready-made list counts whatever it gave up on since, so a file
    * GitHub can never give does not have that list read again at every opening.
    */
   const keptShort = (st) => Boolean(opts.ready && st.page.short && !st.page.set && st.pageAsOf == null);
-  const mayDraw = (st) => keptWhole(st) && (!keptShort(st) || setAsk(st).fallback || !isOnline());
+  const mayDraw = (st) => keptWhole(st) && (!keptShort(st) || setAsk(st).fallback || st.shortDrawn || !isOnline());
   /** Whether the device holds a list of the project it may use (AC4: it asks for no first part). */
   const holdsList = (st) => st.page.done() || (keptWhole(st) && !keptShort(st) && Boolean(st.page.built));
 
@@ -1024,6 +1024,7 @@ export function createDesk(opts) {
       const later = typeof value.later === 'string' ? { 'intake/later-work.md': value.later } : {};
       st.firstBuilt = { ...value.built, value: { ...value.built.value, plans: { ...value.built.value.plans, ...later } }, turns: value.turns };
       st.gen = (st.gen || 0) + 1;
+      st.shortDrawn = false;
       st.filled = false;
       if (st.log) st.log.set = st.ask.z.first.commit;
       painted(() => { if (setAsk(st).first) savePage(st, true); });
@@ -1474,6 +1475,7 @@ export function createDesk(opts) {
     // confirmed and drawn in this opening: one kept from an earlier opening is checked again
     const sure = Boolean(!first && reader.set && st.sureOf === reader.set.commit);
     const drawable = Boolean(first) || whole || mayDraw(st);
+    if (drawable && !first && !whole && st.pageWanted && keptShort(st)) st.shortDrawn = true;
     const listAt = first ? Date.parse(first.at) : st.pageAsOf != null ? st.pageAsOf : reader.restored ? reader.keptAt : null;
     return { head: reader.cur, done: done && !first, drawable, version: reader.version,
       // the commits main holds are all read, to the head the page reads at: what the main line says is whole

@@ -2083,3 +2083,217 @@ options_considered: raising the pack's word limit
 decided_by: orchestrator (consolidation only, no decision changed; the owner's rulings are those of the four entries)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0151 — The desk takes the operating model's version 3.11.0: asks-merge also starts the ready-made list's job
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: S-046 (Personal-Org-Operating-Model L-0175, its pull request #74, merged on the owner's PASS) is taken by each project with its own ledger entry.
+decision: Taken: asks_merge.py is the model's file unchanged, and the list's job runs every six hours as a backstop, not every 15 minutes. After a missed start a list can be about six hours old, longer if that run fails too. A copy of any list still needed is saved before its withdrawal is filed.
+licenses_next: nothing until the owner's verdict on the workflow change, in pull request #614
+options_considered: keeping the 15-minute schedule beside the new start
+decided_by: owner ("Yes, approve it (Recommended)" to S-046, L-0149); the workflow change waits for the owner's verdict
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0152 — The weekly check's notes go with S-027's areas, and V9's sample is recorded as owed
+date: 2026-12-23
+type: ruling
+supersedes: []
+spec: S-027
+scope: P-005
+expires: never
+asked: The weekly comparison (L-0142) is built, and its steps stand in the operating notes, which S-027's areas do not list. The Reviewer found that AC9's other half, V9's sample of 20 events (S-020 AC42), has no script.
+decision: The areas take the notes. The sample's script is built as a small change of its own; until then it is a recorded gap.
+extends_scope: docs/handover/P-005/ready-made-lists.md
+licenses_next: the pull request for the weekly check, under the owner's verdict
+options_considered: holding the comparison until the sample is built
+decided_by: chief-of-staff (L-0070)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0153 — The config check refuses any link under src/
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: The deploy tool follows links, so a link under src/ could send another file of GitHub's machine to the site, in the step that holds the Cloudflare key (found in S-029's review).
+decision: desk_config_check.py refuses any link at or under src/, one more refusal than S-001's Workflow 1 lists (specs/S-001.md:17709). Its test joins desk-build.yml after S-029.
+licenses_next: the owner's verdict, in the next pull request
+options_considered: leaving it to the reviews
+decided_by: chief-of-staff (L-0070)
+proposed_by: reviewer
+reversibility: reversible
+
+## L-0154 — Three finished freezes in one entry
+date: 2026-12-23
+type: ruling
+supersedes: [L-0085, L-0086, L-0087]
+scope: P-005
+expires: never
+asked: digest/p-005.md reached 1,621 of its 1,600 words with L-0153. Consolidate, changing no decision.
+decision: S-022, S-023 and S-024 stand frozen as their files say, and their work is on main. What else those entries say, the owner's answers included, still holds where it was written.
+licenses_next: none
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0155 — The owner's second phone try: Model-Lab is quick, Service-Desk is not; the empty At work now row reads oddly
+date: 2026-12-23
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: The owner tried S-027 on the preview (docs/design/requests/2026-12-23-phone-try-2.md, their words).
+decision: Both points are open. Whether Service-Desk was slow or stuck is asked of the owner; new words for the row wait for their yes.
+licenses_next: finding the cause on Service-Desk; no production deploy before it is known
+options_considered: none
+decided_by: chief-of-staff (a record of what the owner said)
+proposed_by: owner
+reversibility: reversible
+
+## L-0156 — V9's weekly sample is built; the gap L-0152 recorded is closed
+date: 2026-12-23
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: L-0152 left V9's sample (S-020 AC42) owed.
+decision: Built and reviewed (reviews/S-027/_weekly-sample-review.md). Its first run found two faults in the desk, mended apart: questions dated by the branch's commit instead of the one that brought them to main (S-023 AC1), and an outcome missed after a blank line.
+licenses_next: the two mends
+options_considered: none
+decided_by: chief-of-staff (L-0070)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0157 — Service-Desk's missing map: a half-read list kept from an older preview stopped the ready-made one
+date: 2026-12-23
+type: ruling
+supersedes: []
+spec: S-027
+scope: P-005
+expires: never
+asked: The owner's screenshot (docs/design/requests/2026-12-23-phone-try-2.md): undated rows, phase "Checking", no map, 24 minutes on. Reproduced: such a phone counts its unfinished read as a list it holds, so it never asks for the set.
+decision: "A list it may use" (S-027 AC4) means one read whole or drawn from a set. An unfinished read never counts: the desk asks for the set and replaces it. No criterion changes. Nothing goes to production before this is on the preview and the owner's phone shows Service-Desk whole.
+licenses_next: the mend, its reviews and its merge to the owner
+options_considered: asking the owner to clear the phone's data, which would leave the fault for the next such phone
+decided_by: chief-of-staff (L-0070)
+proposed_by: builder
+reversibility: reversible
+
+## L-0158 — The map shows almost no branch, because it draws the plan's sprints and the plans name one
+date: 2026-12-23
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: The owner, on the private tab: "Private tab worked, but the branches weren't showing in totality" (docs/design/requests/2026-12-23-phone-try-2.md).
+decision: The private tab holds no kept list and opened whole, so something the phone kept was the cause. That it was an unfinished read (L-0157) is proved only when the owner's own tab shows Service-Desk whole. The missing branches are the plan as frozen, not a fault in the build. A change that gives each pull request's branch its own lane is drafted for the owner's yes.
+licenses_next: the draft, not its build
+options_considered: naming every pull request as a sprint in the plan, which would renumber the whole list
+decided_by: chief-of-staff (a record of what the owner said)
+proposed_by: owner
+reversibility: reversible
+
+## L-0159 — An Outcome line after a blank line stays unread until the lists' version next moves
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: L-0156 found review files whose Outcome the timeline shows as "not recorded", because a blank line stands before it. Mend it now, or later?
+decision: Later, with the next change that moves the lists' version. The outcomes are stored in the lists, so a mend alone means a new version and a workflow approval in three projects. Until then a review's Outcome stands on the line under its Verdict. "Waiting since" (every question's time was too early) needs no new version and goes ahead by itself.
+licenses_next: the "Waiting since" mend's review and pull request
+options_considered: a release of its own now, for 20 files on Service-Desk's main
+decided_by: chief-of-staff (under L-0070)
+proposed_by: builder
+reversibility: reversible
+
+## L-0160 — M7's finished mends, in one entry: the known limit on frozen dates stands
+date: 2026-12-23
+type: ruling
+supersedes: [L-0112, L-0114, L-0115, L-0119, L-0128]
+scope: P-005
+expires: never
+asked: The scope pack is full. Five rulings whose work is merged can stand as one.
+decision: Their work is on main, and the owner's words stand in them. Still in force: a frozen spec's date can be wrong, on a kept device or a fresh one, where GitHub's file history skips the freeze or a merge hides a change and its undoing. Reading such a history again, a revision of S-025, stays an item for after M7.
+licenses_next: nothing new
+decided_by: chief-of-staff (housekeeping; the rulings are the owner's, named in each entry)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0161 — "Waiting since" is the time the question reached main, and starts anew if it is asked again
+date: 2026-12-23
+type: reading
+supersedes: []
+spec: S-023
+scope: P-005
+expires: never
+asked: S-023 names the commit that brought a record to main, but not what holds when a question is answered and later asked again (tests/acceptance/S-023/README.md on build/check-author/S-023-waiting-since).
+decision: It waits since the merge that brought back the file main holds today. Known limits: a device that was shut while a question was answered and asked again keeps the first time; the portfolio's cards show the time they were written, since the desk may not read its commits; the board keeps S-001's older time. One of 384 files was ever brought back.
+licenses_next: the "Waiting since" mend's pull request, after #615
+decided_by: chief-of-staff (under L-0070)
+proposed_by: check-author
+reversibility: reversible
+
+## L-0162 — A session opened again after it ended stays told as ended until the lists' version next moves
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: The event reader takes a session file's last end line and passes over a start after it. Seven of Service-Desk's 84 session files have one. Mend it now?
+decision: With L-0159's Outcome lines, when the lists' version next moves, since the lists hold what the reader says. A new phone's lost session rows, and "At work now" staying on "Checking" there, need no new version and go ahead after #615.
+licenses_next: one pull request after #615 with "Waiting since", the session rows and "At work now"
+options_considered: a release of its own now, with three workflow approvals
+decided_by: chief-of-staff (under L-0070)
+proposed_by: builder
+reversibility: reversible
+
+## L-0163 — The owner approves S-030, a line on the map for each pull request, and new words for an empty "At work now"
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: (1) "Do you approve the branches plan (S-030) with A for all three choices": the 298 older pull requests with no milestone stay off the map with their number told; the agents' own branches show on their pull request's line; the map is as tall as it needs, told that the list loses about a third of its room. (2) "the new wording for the empty "At work now" row": "No AI session at work", with the last one under it, as "Last one: the Chief of Staff, ended 10 Nov, 8:26 pm".
+decision: Yes to both. S-030 (draft 4) is frozen, and built after S-028 and S-029. The words replace S-020 AC49's "At work now · no AI session here" where no session is at work; they come with S-028, and the locked check on the old words is corrected.
+licenses_next: S-030's freeze and its locked tests; the words' change with S-028
+options_considered: choice B for each of the three; keeping the old words
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-23: "I approve", to the two questions above)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0164 — A card's top line wraps rather than cuts a long name, and L-0163's words reach every locked check on the old ones
+date: 2026-12-23
+type: reading
+supersedes: []
+spec: S-028
+scope: P-005
+expires: never
+asked: S-028 AC1 wants a card's number, project and kind "on one line", and "nothing cut at 360 px, or at 200% text size". "Personal-Org-Operating-Model" doesn't fit beside its kind on a narrow phone, so one of the two must give. And two locked files, not one, hold the old empty "At work now" words.
+decision: Nothing is cut: the line stays one line wherever it fits, and otherwise takes a second. The kind is never split. L-0163 covers every locked check that names the old words; their Check author corrects each, and nothing else in them.
+licenses_next: the mend of the top line; the words in tests/acceptance/S-018/d2-j15-at-work.test.mjs and S-025's page test
+options_considered: cutting the project's name with an ellipsis
+decided_by: chief-of-staff (under L-0070)
+proposed_by: builder
+reversibility: reversible
+
+## L-0165 — A phone that already holds an older history keeps a reopened question's first time
+date: 2026-12-23
+type: reading
+supersedes: []
+spec: S-023
+scope: P-005
+expires: never
+asked: The Design reviewer found a limit L-0161 doesn't name: a phone whose kept history dates from before this change says "waiting 2 days" for a question asked again, where a new phone says "2 min".
+decision: Accepted as a known limit beside L-0161's. No question or card now on main in Service-Desk, Model-Lab or Personal-Org-Operating-Model was ever brought back, so nothing waiting today is affected. The pull request tells the owner. Mended after M7 if one is ever reopened.
+licenses_next: the pull request with "Waiting since"
+options_considered: throwing away every phone's kept history, which costs each a full reading again
+decided_by: chief-of-staff (under L-0070)
+proposed_by: design-reviewer
+reversibility: reversible

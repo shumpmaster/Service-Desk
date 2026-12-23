@@ -1,6 +1,7 @@
 // The first part of a project's ready-made list, asked for as the page starts, before the desk's own code has loaded
 // (spec S-027, AC4). A script of its own, with nothing to import, so nothing goes before its request. Only where the
-// address names a project's page and this device keeps no list of it. The desk takes it over (lib/readyset.js).
+// address names a project's page and this device keeps no read of it, whole or not: where it keeps one never finished, the
+// desk asks for the list itself once its code runs. The desk takes this request over (lib/readyset.js).
 // VERSION, the store's name and the kept lists' names are lib/ready.js's, lib/store.js's and lib/scheduler.js's own;
 // tests/desk/s027-loading.test.mjs fails where they differ.
 (function () {

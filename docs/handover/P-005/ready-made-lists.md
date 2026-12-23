@@ -17,22 +17,27 @@ For S-027 AC9 (specs/S-027.md). The rest of the timeline's notes (S-020 AC45) co
 | "3+", or "so far, may be more" | Three things are known to need you, and some projects are still being checked. What needs you always comes from GitHub, never from a ready-made list. |
 
 ## Where the lists are
-Each project's repository has a job, `desk-ready-list`, and a release of the same name that holds two files a set, named `<version>-<commit>-list.json.gz` and `<version>-<commit>-reads.json.gz`. The newest three sets of each of the two newest versions are kept. Making one is expected to take about a minute. The job runs after a push to main and, in Service-Desk and Model-Lab, also every 15 minutes, because the agents' own merges don't start it. When main has not moved since its set was made, the job makes nothing.
+Each project's repository has a job, `desk-ready-list`, and a release of the same name that holds two files a set, named `<version>-<commit>-list.json.gz` and `<version>-<commit>-reads.json.gz`. The newest three sets of each of the two newest versions are kept. Making one is expected to take about a minute. The job runs after a push to main. The agents' own merges are no such push, so:
+- **Service-Desk:** the agents' merge starts the job itself. It also runs by itself every six hours, as a backstop.
+- **Model-Lab:** it also runs by itself every 15 minutes.
+- **Personal-Org-Operating-Model:** a push to main or a run by hand only.
+
+When main has not moved since its set was made, the job makes nothing.
 
 ## For the Chief of Staff
 
 ### Make a list again
-On the project's Actions page: `desk-ready-list`, then Run workflow, on main. A run started by hand also deletes the files the stop record withdraws.
+On the project's Actions page: `desk-ready-list`, then Run workflow, on main. A run started by hand, or in Service-Desk by the agents' merge, also deletes the files the stop record withdraws.
 
 **Running it does nothing while the release still holds a set of main's newest commit.** To have that same set made afresh, delete its two files from the release first. A set the stop record withdraws is never made again: the next list comes once main has moved.
 
 ### Withdraw a list
-1. **Save a copy of its two files first,** if they are needed to find the fault.
+1. **You must save a copy of its two files before you file anything,** if they are still needed to find the fault. Once the withdrawal is on main, the next run started by hand or by the agents' merge deletes them, and that can be minutes later.
 2. Add it to `intake/desk-ready-list.json` on Service-Desk's main. Its version and its whole commit are in the files' names:
    `{ "stopped": [], "withdrawn": [ { "project": "<owner>/<repo>", "version": <n>, "commit": "<sha>" } ] }`
    Keep what the record already holds, and its form: one mistake in it counts as a record that can't be read.
 3. Phones stop using it once they have read the record: the desk checks Service-Desk's main every minute while it is open.
-4. Run the project's job by hand, to delete the files. GitHub keeps only one run waiting, and a newer one replaces it. So look afterwards that the files are gone, and run it again if they are not.
+4. Run the project's job by hand, to delete the files, unless a merge by the agents has already done it. GitHub keeps only one run waiting, and a newer one replaces it. So look afterwards that the files are gone, and run it again if they are not.
 5. Tell the owner the same day what was wrong and which rows it touched.
 
 **Never take an entry out of `withdrawn`.** A phone closed for months must still meet it.
@@ -49,7 +54,49 @@ It counts as stopped for every project. Every job fails with "No list was made",
 The desk sends no alert today. The project's older list stays in use and phones read more from GitHub, so opening gets slower but nothing on it is untrue. Look at the run on the project's Actions page.
 
 ### The weekly check
-Its rule is specs/_S-027-weekly-comparison.md (docs/LEDGER.md L-0142). **It is not built yet, and must be before the timeline goes live.**
+Once a week, every set on the three releases is made again as things stood when it was made, and compared whole. The rule is specs/_S-027-weekly-comparison.md (docs/LEDGER.md L-0142). Run it once for each project, with `gh` signed in and a full copy of the project and of Service-Desk:
+
+`node src/tools/ready-weekly.mjs --project <owner>/<repo> --clone <the project's copy> --desk <Service-Desk's copy> --report <file>`
+
+It only reads GitHub, and leaves both copies as they were. On 23 December 2026 it took 7 to 29 seconds and 10 to 15 calls a project.
+
+**Personal-Org-Operating-Model is private.** What the check prints and its `--report` file hold that project's own words, so never put either in Service-Desk or Model-Lab, which are public. File there only how it ended and the counts.
+
+The last line says how it ended:
+
+| It ends with | What to do |
+|---|---|
+| **PASSED** (0) | Every set is the same. Write down the date: this is the project's last clean check. |
+| **NOT PASSED YET** (3) | The only differences rest on pull requests that changed after the set was made. Check each `CHECK` line by hand, as below. |
+| **DIFFERENT** (1) | Withdraw every set made since the last clean check, unless you can show which are right. Check any `CHECK` lines too. |
+| **NOT DONE** (2) | The check did not finish. The line gives the reason, such as GitHub's hourly limit, a copy of the wrong repository, or a job still putting its files up. It is not a pass, so run it again. **A difference listed above that line still stands:** act on it the same day. |
+
+**Checking by hand:**
+1. Open the pull request named in the line. The list gives the time of each change GitHub shows, but it can't say when the words changed. So always open "edited" on its description too, and look for a new title in its history.
+2. Ask whether the set's value was right at the time the set was made. One changed while the job ran may rightly be held as before or as after.
+3. A row's number or an order can move because of a changed pull request elsewhere in the list. It is right only if that pull request's own lines are right **and explain the move**: say which of its changes moved this row, and why to this place. If you can't, it is a difference. A new title moves no number by itself; a changed milestone can. A pull request that was only commented on moves nothing, and the check already counts a move beside one as a difference.
+4. The line `list > built > key` is a fingerprint of what the list was made from. It is right only if the pull request's title, text, state or commits really changed after the set was made.
+5. Write down what you found for every line. One you can't show right is a difference.
+
+Report every difference to the owner the same day, those shown right included. A set whose commit, or a branch's, GitHub no longer has also reads as different, which may be a false alarm.
+
+The record of the last clean check is kept by hand.
+
+**Then the sample, checked by a person (V9).** The check above makes each set again with the desk's own code, so it can't see a fault in that code. The sample can (S-020 AC42). It lists 20 of the week's events and every step that waited on the owner in it, each with every field the timeline shows and a link to the record it names. The Chief of Staff makes it; someone who did not build the timeline checks it.
+
+1. Have a full copy of each of the four repositories in one folder, under its own name (`Service-Desk`, `Personal-Org-Operating-Model`, `Model-Lab`, `portfolio`), and `gh` signed in.
+2. Run it with any day of the week you want, Monday to Sunday in Chicago time, and a folder outside every repository:
+
+   `node src/tools/weekly-sample.mjs --week <YYYY-MM-DD> --clones <the folder of copies> --out <a folder>`
+
+   It only reads GitHub, and leaves the copies as they were. On 23 December 2026 it took about a minute and 66 calls. It ends with **DONE** (0), or with **NOT DONE** (2) and the reason, and then it writes no file: run it again.
+3. It writes two plain text files. **The one with PRIVATE in its name holds the rows of the projects GitHub does not call public. Never put it, or words from it, in Service-Desk or Model-Lab.** File there only its counts.
+4. Give both files to the reviewer. For each row they open the record it names and compare each field. "not recorded" is right only where no record says. They write down every field that differs, and any step they know waited on the owner that is not listed.
+5. Count for V9 what the plan counts: a wrong kind, state, who or time; an event no record supports; a reconstructed step not marked as one; a value shown where the records say nothing. The target is 0 over the first 30 days. The Chief of Staff reports each miss to the owner the same week, and any other field that differs beside it.
+
+**How the 20 are drawn:** by a seed named in the file, the week's Monday unless you give `--seed <words>`. The same seed and records draw the same events. Each turn goes to the project with the fewest drawn, then to the kind with the fewest, so a small project's events are likelier to be drawn than a large one's. The file says how many there were to choose from.
+
+**What it can't show:** it is what today's code shows for that week's records, not a picture of the phone that week, and a pull request's words are today's. The file lists the rest.
 
 ### The server's processor time
 Cloudflare's free plan allows 10 ms a call. While someone opens a project's page several times on a device that holds no list of it, run `npx wrangler pages deployment tail <deployment id> --project-name <project> --format json > tail.json`, then `node src/tools/ready-cpu.mjs tail.json`. It needs the Cloudflare sign-in. **Delete `tail.json` afterwards: it holds sign-in headers.** Cloudflare documents the figure for Workers; whether it gives it for Pages is not confirmed.

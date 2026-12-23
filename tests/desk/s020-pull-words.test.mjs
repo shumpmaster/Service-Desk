@@ -212,6 +212,32 @@ test('S-020:553, S-025: a read of the pull requests that fails does not hold the
   d.stop();
 });
 
+test('S-020 AC16, S-027: a phone with its own list whose kept pull requests are lost draws no list without them while they are still to come; refused, it shows main\'s new steps and says so', async () => {
+  const one = live({ pulls: () => T11.pulls.map(nodeOf), commits: T11.commits });
+  await one.start(5);
+  const held = one.events().map((e) => e.id).sort();
+  assert.ok(T11.pulls.every((x) => pullOf(one.events(), x.number)));
+  one.stop();
+
+  const [head] = T11.commits;
+  const later = { ...head, sha: 'c'.repeat(40), parents: [{ sha: head.sha }], commit: { ...head.commit, message: 'A new step on main' } };
+  let answer = null;
+  const d = live({ pulls: () => answer, commits: [later, ...T11.commits], pageStore: one.pageStore, start: '2026-12-10T19:00:00Z' });
+  await d.start(3);
+  assert.deepEqual(d.events().map((e) => e.id).sort(), held, 'still to come: the list as it was, whole');
+  assert.match(textOf(pageNode(d.page())), /Checking/);
+  answer = 'fails';
+  await d.release();
+  const w = d.world();
+  assert.ok(d.events(w).some((e) => e.id.endsWith(later.sha)), 'the new step');
+  assert.match(textOf(pageNode(d.page(null, w))), /Can’t read [^.]*pull requests since [^,]+, so some may not show here\./);
+  answer = T11.pulls.map(nodeOf);
+  await d.minutes(65);
+  assert.ok(T11.pulls.every((x) => pullOf(d.events(), x.number)), 'back once GitHub answers');
+  assert.ok(d.events().some((e) => e.id.endsWith(later.sha)));
+  d.stop();
+});
+
 test('S-001 J12: an open pull request\'s title and words come from GitHub\'s open list on each poll, one opened since the last read among them; its text is drawn as text (made up)', async () => {
   const rest = (number, title, body) => ({ number, title, body, state: 'open', draft: false, created_at: '2026-12-10T12:00:00Z', merged_at: null, html_url: `https://github.com/${SD.repo}/pull/${number}`,
     head: { ref: `b${number}`, sha: sha(number) }, base: { ref: 'main', repo: { default_branch: 'main' } } });

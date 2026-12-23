@@ -3,7 +3,7 @@
 // join-test: S-029/J1
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -122,5 +122,47 @@ test('AC2: it refuses what the tool warns of, a file from outside src/public/, a
     const { errors } = await d.sync();
     assert.ok(errors.some((e) => said.test(e)), `${said}: ${errors.join('; ')}`);
     assert.equal(d.run('--write', '--tool', TOOL).code, 1, 'and so does the deploy\'s command');
+  }
+});
+
+test('AC3: a link, or a file that is not its own, where the page\'s files or folders should be: it stops before it joins, and writes nothing there or beyond', async () => {
+  const away = (d, f) => { const to = join(d.src, '..', `away-${f.replace(/\W/g, '-')}`); renameSync(join(d.src, f), to); return to; };
+  const linked = (f) => (d) => { const to = away(d, f); symlinkSync(to, join(d.src, f)); return to; };
+  const ways = {
+    ...Object.fromEntries(FOUR.map((f) => [`public/${f}`, linked(`public/${f}`)])),
+    'public': linked('public'), 'public/lib': linked('public/lib'), 'public/late.js': linked('public/late.js'), 'joined.json': linked('joined.json'),
+    // a link to another file of the page's own folder, and one to nothing
+    'public/index.html (to sw.js)': (d) => { rmSync(join(d.src, 'public/index.html')); symlinkSync('sw.js', join(d.src, 'public/index.html')); },
+    'public/early.js (to nothing)': (d) => { rmSync(join(d.src, 'public/early.js')); symlinkSync('../../none', join(d.src, 'public/early.js')); },
+    'public/index.html (the same file under two names)': (d) => linkSync(join(d.src, 'public/index.html'), join(d.src, '..', 'second')),
+    'public/tl-build.js (a folder)': (d) => { rmSync(join(d.src, 'public/tl-build.js')); mkdirSync(join(d.src, 'public/tl-build.js')); },
+  };
+  const all = (at) => readdirSync(at, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => [join(e.parentPath, e.name), readFileSync(join(e.parentPath, e.name), 'utf8')]);
+  for (const [what, change] of Object.entries(ways)) {
+    const d = await desk();
+    await d.sync();
+    change(d);
+    const was = all(join(d.src, '..'));
+    const r = d.run('--write', '--tool', TOOL);
+    assert.equal(r.code, 1, `${what}: ${r.out}`);
+    assert.match(r.out, new RegExp(`^join: src/${what.split(' ')[0].replace(/\./g, '\\.')} is not a plain (file|folder) of its own`, 'm'), what);
+    assert.deepEqual(all(join(d.src, '..')), was, what);
+    await assert.rejects(d.join(), /is not a plain (file|folder) of its own/, `${what}: nor does sync join it`);
+  }
+});
+
+test('AC3: a link put in the place of one of the four after the check is not written through, and none of the four is written', async () => {
+  const swaps = {
+    'the file': (d) => { const to = join(d.src, '..', 'beyond'); renameSync(join(d.src, 'public/index.html'), to); symlinkSync(to, join(d.src, 'public/index.html')); },
+    'the folder': (d) => { const to = join(d.src, '..', 'beyond'); renameSync(join(d.src, 'public'), to); cpSync(to, join(d.src, '..', 'copy'), { recursive: true }); symlinkSync('../copy', join(d.src, 'public')); },
+  };
+  for (const [what, swap] of Object.entries(swaps)) {
+    const d = await desk();
+    const { bytes } = await d.sync();
+    const m = await import(pathToFileURL(join(d.src, 'tools/join.mjs')).href);
+    const own = m.ownFiles();
+    swap(d);
+    assert.throws(() => m.writeJoined(bytes, own), what);
+    for (const f of FOUR) assert.equal(d.read(`public/${f}`), FILES[f], `${what}: ${f}`);
   }
 });

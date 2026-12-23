@@ -243,6 +243,36 @@ test('AC1, AC3: while main\'s commits can\'t be read the project is "Checking", 
   } finally { L.desk.stop(); }
 });
 
+for (const [name, first] of [['the page opened first', true], ['home opened first', false]]) {
+  test(`S-025 AC3, S-023 AC1, ${name}: a page of main's commits that fails is asked for once a cycle, by "Waiting since" and the project's page together`, async () => {
+    const L = liveDesk({ now: NOW, files: { [QUESTION]: '# The first question\n' }, history, main: [MERGE, BRANCH, old] });
+    try {
+      let fails = 4;
+      const asked = []; // the page of the list, and the project's polls before it: its cycle
+      L.block((it) => {
+        if (it.k !== 'list') return false;
+        const bad = fails > 0;
+        if (bad) fails -= 1;
+        asked.push({ page: it.page, bad, cycle: L.calls.filter((c) => c.path === '/api/poll' && c.body.project).length });
+        return bad;
+      });
+      L.desk.start();
+      if (first) L.world().shown(L.project.repo);
+      const later = async (sec) => { for (let k = 0; k < sec / 5; k += 1) { await L.clock.runUntil(L.clock.now() + 5000); L.world(); } };
+      await later(5);
+      L.world().shown(L.project.repo);
+      for (let k = 0; k < 200 && !asked.some((x) => !x.bad); k += 1) await later(5);
+      const cycles = asked.map((x) => x.cycle);
+      assert.equal(new Set(cycles).size, cycles.length, `asked in cycles ${cycles}`);
+      assert.deepEqual(cycles.map((c) => c - cycles[0]), [0, 1, 2, 3, 4]);
+      assert.equal(asked.filter((x) => x.bad).length, 4);
+      await later(120);
+      const [q] = homeModel(L.world().home).projects[0].waiting;
+      assert.deepEqual([q.id, iso(q.due_at)], ['question:P-009-first', iso(Date.parse('2026-12-12T09:00:00Z'))]);
+    } finally { L.desk.stop(); }
+  });
+}
+
 test('AC1: the read model\'s own question time (S-001 J2, the oldest commit) is not changed', () => {
   const p = { project: 'shumpmaster/Service-Desk', main: id('e'), files: { [GATE]: card }, commits: [commit(id('e'), '2026-12-12T09:00:00Z', [], [{ filename: GATE, status: 'added' }])] };
   const input = modelInputOf(p, NOW);

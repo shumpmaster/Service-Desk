@@ -228,11 +228,19 @@ test('S-025 AC4: a read that gave up on some files, and no set to be had: it is 
 
 test('S-027 AC4: with no connection a whole list that gave up on some files is drawn, not yet confirmed, and the set takes its place once there is one; a read never finished is not drawn', async () => {
   const phone = await gaveUpPhone();
-  const o = await opening(at, github(NEW, merged, answersAll()), phone, null, null, { on: false });
+  const q = asks();
+  const o = await opening(at, github(NEW, merged, answersAll()), phone, null, q.answer, { on: false });
   const v = await o.look(120);
   assert.deepEqual([v.grey, v.rows.length > 0], [true, true]);
   o.online(true);
-  const w = await o.look(70);
+  // the clock is held back while the set comes: with a minute gone at once, a busy machine would have the 30 seconds pass
+  // first, and the device's own reading of so small a project end before it
+  const until = async (seen, step, most) => { for (let n = 0; n < most && !(await seen()); n++) await o.look(step); };
+  await until(() => q.parts.length > 0, 1, 70);
+  await until(() => q.parts.length > 1, 0.01, 1000);
+  await until(async () => !(await o.look(0)).grey, 1, 70);
+  assert.deepEqual(q.parts, ['list', 'reads']);
+  const w = await o.look(0);
   assert.deepEqual([w.grey, w.pull, undated(o)], [false, true, 0]);
   await o.stop();
   assert.ok(phone.pages.load(NAME).set);
@@ -329,4 +337,35 @@ test('the fixture is the store 9eb18f03 leaves: commits, branches and files whol
   const k = phone.pages.load(NAME);
   assert.deepEqual([k.v, k.keptAt, k.list.done, Array.isArray(k.branches.list), Boolean(k.built), Object.keys(k.adding).length], [4, null, true, true, true, 2]);
   assert.ok(files > 4);
+});
+
+test('S-027 AC2: a list this opening read by itself stays on the screen while a later commit\'s records are read', async () => {
+  const say = { pulls: 'answers', hold: encodeURIComponent('research/Q-002.md') };
+  const [a, b] = [github(OLD, before, answersAll()), github(NEW, merged, say)];
+  let gh = a;
+  const o = await opening(at, { f: (u, i) => gh.f(u, i) }, phoneOf(), null, NONE);
+  const whole = await o.look(600);
+  assert.equal(whole.grey, false);
+  const had = o.events().map((e) => e.id);
+  assert.ok(had.length > 0);
+  gh = b;
+  for (let k = 0; k < 40 && !say.held; k++) {
+    await o.look(5);
+    assert.ok(had.every((id) => o.events().some((e) => e.id === id)), `${k * 5} s on, a row of the list is gone`);
+  }
+  assert.ok(say.held, 'the setting: the later commit\'s records were being read');
+  b.free();
+  await o.stop();
+});
+
+test('S-027 AC4: with no list built yet, none is built from a read whose records are only part in; one built stays', async () => {
+  const o = await opening(at, github(NEW, merged, answersAll()), phoneOf(), null, NONE);
+  assert.equal((await o.look(600)).grey, false);
+  // the pull requests answered only after a new commit had come: whole once, drawable, and no list built meanwhile
+  const drawn = (over) => o.world((pr) => ({ ...pr, built: null, ...over })).pages[SD.repo].events;
+  assert.ok(drawn({}).length > 0, 'the setting: a whole read is built');
+  assert.equal(drawn({ done: false, whole: false }), null);
+  assert.ok(drawn({ done: false, whole: true }).length > 0, 'whole, not confirmed yet in this opening: built');
+  assert.ok(o.world((pr) => ({ ...pr, done: false, whole: false })).pages[SD.repo].events.length > 0, 'the list built with it stays');
+  await o.stop();
 });

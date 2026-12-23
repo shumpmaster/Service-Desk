@@ -75,7 +75,7 @@ async function live(run) {
       scroll(Math.round(r.top + 13 - centreY(dom.window, dom.document)));
       assert.equal(row().row, id);
     };
-    await run({ dom, q, open, row, ids, to, scroll });
+    await run({ dom, q, open, row, ids, to, scroll, tl });
   } finally {
     dom.restore();
   }
@@ -141,6 +141,61 @@ test('AC2: a row the whole list no longer holds gives its place to its nearest i
     open(PAGE, worldOf(MANY));
     assert.deepEqual(row(), was);
   });
+});
+
+// the list gone for one drawing: main rewritten, or a ready-made set withdrawn
+const gone = () => { const w = worldOf(MANY); Object.assign(w.pages[REPO], { events: null, levels: null, unread: { main: true, plan: true, records: true, branches: true, events: true } }); return w; };
+test('AC2: where a drawing has no list, the row being read is back at the pointer with the list; not once the owner has moved', async () => {
+  for (const address of [PAGE, at(MANY[60].id)]) {
+    for (const moved of [false, 'touchmove', 'scroll']) {
+      await live(async ({ dom, open, row, ids, to, tl }) => {
+        open(address, worldOf(MANY));
+        to(MANY[address === PAGE ? 290 : 63].id);
+        const [was, had] = [row(), ids()];
+        open(address, gone());
+        assert.equal(row(), null, 'the setting: no list is drawn');
+        dom.window.scrollY = 40; // the page is short, and the browser stops at its end
+        open(address, gone());
+        if (moved === 'touchmove') { dom.document.dispatch('touchmove', { target: dom.document.body }); dom.window.scrollY = 30; }
+        if (moved === 'scroll') { dom.window.dispatch('scroll'); dom.window.scrollY = 30; dom.window.dispatch('scroll'); }
+        tl.keepPlace(address, dom.window.scrollY);
+        open(address, worldOf([...MANY, ev(301)]));
+        if (!moved) {
+          assert.deepEqual(row(), was, `${address}: back where it was`);
+          assert.ok(had.every((id) => ids().includes(id)), 'with every row shown around it');
+        } else assert.notDeepEqual(row(), was, `${address}, ${moved}: the page is the owner's`);
+      });
+    }
+  }
+});
+
+test('AC10: on the way back to a place kept, on a page still too short for it, the owner\'s own move ends the desk\'s', async () => {
+  for (const how of ['touchmove', 'wheel', 'pointerdown', 'scroll', null]) {
+    await live(async ({ dom, open, tl }) => {
+      const set = (y) => { dom.window.scrollY = y; };
+      const { scrollTo } = dom.window;
+      let end = 900;
+      dom.window.scrollTo = (x, y) => set(Math.min(end, y));
+      try {
+        open('#/t/', worldOf(MANY));
+        set(800);
+        tl.keepPlace('#/t/', 800);
+        open(PAGE, worldOf(MANY));
+        end = 100;
+        set(0);
+        open('#/t/', worldOf(MANY));
+        assert.equal(dom.window.scrollY, 100, 'as far as the page goes');
+        dom.window.dispatch('scroll');
+        if (how && how !== 'scroll') dom.document.dispatch(how, { target: dom.document.body });
+        if (how) { set(60); dom.window.dispatch('scroll'); }
+        end = 900;
+        open('#/t/', worldOf(MANY));
+        assert.equal(dom.window.scrollY, how ? 60 : 800, `${how}`);
+      } finally {
+        dom.window.scrollTo = scrollTo;
+      }
+    });
+  }
 });
 
 test('AC2: the desk\'s own move to hold the row is not the owner\'s scroll: it loads no earlier page', async () => {

@@ -128,6 +128,15 @@ export async function gunzipText(bytes) {
   return new Response(stream).text();
 }
 
+/** Whether every [sha, text] is a text of that Git fingerprint: many at once, so a phone waits for few of them. */
+async function allMatch(list) {
+  for (let i = 0; i < list.length; i += 64) {
+    const ok = await Promise.all(list.slice(i, i + 64).map(async ([sha, text]) => typeof text === 'string' && await gitShaOf(text) === sha));
+    if (ok.includes(false)) return false;
+  }
+  return true;
+}
+
 class Refused extends Error {}
 const must = (ok, why) => { if (!ok) throw new Refused(why); };
 
@@ -154,10 +163,10 @@ export async function checkReady(bytes, named) {
     }
     const k = v.keep;
     must(plain(k) && k.cur === v.commit && plain(k.texts) && plain(k.files) && plain(k.ledger) && plain(k.ledgerTexts), 'its records are not in their form');
-    for (const [sha, text] of Object.entries(k.texts)) must(typeof text === 'string' && await gitShaOf(text) === sha, 'a record does not match its fingerprint');
+    must(await allMatch(Object.entries(k.texts)), 'a record does not match its fingerprint');
     let ledger;
     try { ledger = unpackLedger(k.ledgerTexts); } catch { throw new Refused('its ledger is not in its form'); }
-    for (const x of Object.values(ledger)) must(await gitShaOf(x.text) === x.sha, 'a ledger version does not match its fingerprint');
+    must(await allMatch(Object.values(ledger).map((x) => [x.sha, x.text])), 'a ledger version does not match its fingerprint');
     return { ok: true, value: v };
   } catch (e) {
     return { ok: false, why: e instanceof Refused ? e.message : 'it could not be checked' };

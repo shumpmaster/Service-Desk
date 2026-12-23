@@ -34,7 +34,10 @@ function breakText(set, sha, keepSha) {
 }
 function textOf(o, sha) { let t = null; strings(o, (x) => { if (t === null && gitBlob(x) === sha) t = x; }); return t; }
 
-describe('S-027 AC5', { concurrency: 5 }, () => {
+const listAsks = (w) => w.ready().filter((c) => c.query.part === 'list').map((c) => c.at);
+const gaps = (a) => a.slice(1).map((x, i) => Math.round((x - a[i]) / 100) / 10);
+
+describe('S-027 AC5', { concurrency: 3 }, () => {
     const FIRST = {
     'a first part that is not a gzipped file': (s) => ({ set: { list: Buffer.from('not a list') } }),
     'a first part that is not JSON inside': (s) => ({ set: { list: zlib.gzipSync('{"project":') } }),
@@ -81,18 +84,10 @@ describe('S-027 AC5', { concurrency: 5 }, () => {
   });
 
   // asking again
-  const listAsks = (w) => w.ready().filter((c) => c.query.part === 'list').map((c) => c.at);
-  const gaps = (a) => a.slice(1).map((x, i) => Math.round((x - a[i]) / 100) / 10);
   test('a failed request for the first part is made again at once, then every 15 seconds; none while the page is hidden', async (t) => {
     const w = await world(t, { speed: 5, onCall: (r) => (r.path === '/api/ready' ? { status: 502 } : null) }); const s = await (await w.phone()).open(P(ML)); await sleep(6000);
     const a = listAsks(w); assert.ok(a.length >= 3, `asked ${a.length} time(s) in 30 seconds`); const ran = Math.max(a[0], ...w.desk.files.filter((f) => /\.js$/.test(f.path)).map((f) => f.done)); assert.ok(a[1] - ran < 5000, `the second ask came ${Math.round(a[1] - ran)} ms after the page could make it`); const g = gaps(a)[1]; assert.ok(g >= 13 && g <= 19, `the third came ${g} s after the second`);
     await s.hide(true); await sleep(150); const n = listAsks(w).length; await sleep(5000); assert.equal(listAsks(w).length, n, 'asked while hidden');
-  });
-  test('the second part fails once, then takes a minute to come: it is asked for again at once and waited for, the grey goes, and no first part is asked for again', async (t) => {
-    let failed = 0; const w = await world(t, { speed: 10, onCall: (r) => (r.path === '/api/ready' && r.query.part === 'reads' && !failed ? (failed = r.at, { status: 502 }) : null), pace: (r) => (r.path === '/api/ready' && r.query.part === 'reads' ? { pieces: 12, every: 500 } : null) });
-    await w.putSet(ML); const s = await (await w.phone()).open(P(ML)); await s.greyed(); await s.listed(25000); const r = w.ready().filter((c) => c.query.part === 'reads');
-    assert.ok(failed, 'the second part was never failed'); assert.equal(r.length, 2, `the second part was asked for ${r.length} times`); assert.ok(r[1].at - failed < 6000, `asked again after ${Math.round((r[1].at - failed) / 1000)} s, not at once`); assert.ok(r[1].done - r[1].at >= 55000, 'the stand-in did not take its minute');
-    assert.equal(listAsks(w).length, 1, 'the first part was asked for again'); const f = await s.frames(); assert.ok(f.slice(f.findIndex((x) => x.ids.length)).every((x) => x.ids.length), 'the rows were taken away');
   });
   test('GitHub refuses the part for its rate limit: the page waits the time GitHub names', async (t) => {
     const w = await world(t, { speed: 10 }); await w.putSet(ML); const stop = w.gh.fail((e) => release(e) && e.repo === ML, { left: 1e9, status: 429, headers: { 'retry-after': '24' }, message: 'You have exceeded a secondary rate limit' }); await (await w.phone()).open(P(ML)); const till = async (n, ms) => { const end = Date.now() + ms; while (listAsks(w).length < n && Date.now() < end) await sleep(30); }; await till(1, 9000); await till(2, 12000); stop();
@@ -102,14 +97,6 @@ describe('S-027 AC5', { concurrency: 5 }, () => {
     await Promise.all([[SD, /over half an hour/], [ML, /about 5 minutes/], [PO, /about 5 minutes/]].map(async ([repo, how]) => {
       const w = await world(t, { speed: 5 }); const free = w.gh.hold((e) => e.repo === repo && /\/commits\?path=research/.test(e.url)); const s = await (await w.phone()).open(P(repo));
       const o = await s.until(`${repo}'s line`, (x) => /Reading every record/.test(x.text), 4000); const l = o.text.split('\n').find((x) => /Reading every record/.test(x)); assert.ok(l.startsWith(`Checking ${repo}… Reading every record, which can take`), l); assert.match(l, how); assert.equal(o.ids.length, 0); free(); await s.listed(40000);
-    }));
-  });
-  test('none within 30 seconds: today\'s reading starts then, not before; time offline and time hidden do not count', async (t) => {
-    await Promise.all(['shown', 'offline', 'hidden'].map(async (how) => {
-      const w = await world(t, { speed: 5 }); const set = await w.putSet(ML); w.gh.hold(part(w, ML, set.commit, 'list')); w.gh.hold(ofRepo(ML, /path=research/)); const p = await w.phone(); const s = await p.open(P(ML)); await s.until('the project being checked', (o) => o.project);
-      const end = Date.now() + 4000; while (!w.ready().length && Date.now() < end) await sleep(20); assert.ok(w.ready().length, 'the first part was never asked for'); await s.wait(8000); let out = 0;
-      const off = async (x) => { if (how === 'offline') await p.context.setOffline(x); if (how === 'hidden') await s.hide(x); }; if (how !== 'shown') { out = w.now(); await off(true); await s.wait(40000); await off(false); out = w.now() - out; }
-      await s.until(`${how}: today's reading`, (o) => o.reading, 9000); const f = (await s.frames()).find((x) => x.reading); const took = (f.t - w.ready()[0].at - out) / 1000; assert.ok(took >= 26 && took <= 42, `${how}: today's reading began ${took.toFixed(1)} s after the file was asked for, ${how === 'shown' ? '' : `the ${Math.round(out / 1000)} s ${how} left out`}`);
     }));
   });
   test('the file lands late, over today\'s reading: the greyed list takes the line\'s place in one draw, at Now; the reading stops, and what it had read is not read again', async (t) => {
@@ -134,5 +121,25 @@ describe('S-027 AC5', { concurrency: 5 }, () => {
   test('the second part does not come: the rows stay, greyed; its set gone from the release, the newest set takes the list\'s place in one draw', async (t) => {
     const w = await world(t, { speed: 10 }); const old = await w.putSet(ML, { at: GOOD, put: { only: 'list' } }); w.good = old; const s = await (await w.phone()).open(P(ML)); await s.greyed(); await s.wait(20000); let o = await s.look(); assert.equal(o.grey, true); assert.ok(o.ids.length > 0);
     w.lastSha = w.push(ML, 1); w.gh.dropSet(ML, old.commit); w.set2 = await w.putSet(ML, { at: BAD }); await s.until('the newest set\'s record', (x) => /newer.*memo 1/i.test(x.text), 9000); const f = await s.frames(); assert.deepEqual(f.slice(f.findIndex((x) => x.ids.length)).filter((x) => !x.ids.length).map((x) => x.hash), [], 'a blank between the two lists'); await s.listed(15000);
+  });
+});
+
+// Two tests of the desk's own times, one after the other once the rest are done, on a clock only twice as fast as the
+// wall's: a second the machine loses then counts as two, not five or ten. The limits are as they were (README.md).
+const SLOW = 2;
+describe('S-027 AC5, the times', { concurrency: 1 }, () => {
+  test('the second part fails once, then takes a minute to come: it is asked for again at once and waited for, the grey goes, and no first part is asked for again', async (t) => {
+    let failed = 0; const w = await world(t, { speed: SLOW, onCall: (r) => (r.path === '/api/ready' && r.query.part === 'reads' && !failed ? (failed = r.at, { status: 502 }) : null), pace: (r) => (r.path === '/api/ready' && r.query.part === 'reads' ? { pieces: 12, every: 5000 / SLOW } : null) });
+    await w.putSet(ML); const s = await (await w.phone()).open(P(ML)); await s.greyed(); await s.listed(150000 / SLOW); const r = w.ready().filter((c) => c.query.part === 'reads');
+    assert.ok(failed, 'the second part was never failed'); if (process.env.S027_TELL && r[1]) console.log(`TOOK again ${((r[1].at - failed) / 1000).toFixed(1)}`); assert.equal(r.length, 2, `the second part was asked for ${r.length} times`); assert.ok(r[1].at - failed < 6000, `asked again after ${Math.round((r[1].at - failed) / 1000)} s, not at once`); assert.ok(r[1].done - r[1].at >= 55000, 'the stand-in did not take its minute');
+    assert.equal(listAsks(w).length, 1, 'the first part was asked for again'); const f = await s.frames(); assert.ok(f.slice(f.findIndex((x) => x.ids.length)).every((x) => x.ids.length), 'the rows were taken away');
+  });
+  test('none within 30 seconds: today\'s reading starts then, not before; time offline and time hidden do not count', async (t) => {
+    await Promise.all(['shown', 'offline', 'hidden'].map(async (how) => {
+      const w = await world(t, { speed: SLOW }); const set = await w.putSet(ML); w.gh.hold(part(w, ML, set.commit, 'list')); w.gh.hold(ofRepo(ML, /path=research/)); const p = await w.phone(); const s = await p.open(P(ML)); await s.until('the project being checked', (o) => o.project);
+      const end = Date.now() + 20000; while (!w.ready().length && Date.now() < end) await sleep(20); assert.ok(w.ready().length, 'the first part was never asked for'); await s.wait(8000); let out = 0;
+      const off = async (x) => { if (how === 'offline') await p.context.setOffline(x); if (how === 'hidden') await s.hide(x); }; if (how !== 'shown') { out = w.now(); await off(true); await s.wait(40000); await off(false); out = w.now() - out; }
+      await s.until(`${how}: today's reading`, (o) => o.reading, 90000 / SLOW); let f; for (const by = Date.now() + 20000; !(f = (await s.frames()).find((x) => x.reading)) && Date.now() < by;) await sleep(30); /* the frame that showed it, once the page has noted it */ const ahead = w.now() - p.now(); /* the page's clock starts when the browser is up, the desk's before */ const took = (f.t + ahead - w.ready()[0].at - out) / 1000; if (process.env.S027_TELL) console.log(`TOOK ${how} ${took.toFixed(1)}`); assert.ok(took >= 26 && took <= 42, `${how}: today's reading began ${took.toFixed(1)} s after the file was asked for, ${how === 'shown' ? '' : `the ${Math.round(out / 1000)} s ${how} left out`}`);
+    }));
   });
 });

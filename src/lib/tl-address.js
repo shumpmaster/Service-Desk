@@ -148,7 +148,9 @@ export const notFoundLine = (what) => lineText(notFoundParts(what));
  *
  * `world` is { projects: [<the desk's own project names>], hasEvent(project, id), hasSheet(project, kind, id) }, the
  * last two answering true, false, or null where this build cannot yet tell (that place opens as asked; its own screen
- * says what it holds). Returns { address, place, notFound, notFoundParts }: the line as one string and as { words, code }.
+ * says what it holds), and `stepAt(project, id)`, the waiting step whose event an id names, or null. Returns { address,
+ * place, notFound, notFoundParts }: the line as one string and as { words, code }; with `step` where a waiting step's
+ * event has no row (S-027 AC10).
  */
 export function resolvePlace(hash, world) {
   const parsed = parseTimeline(hash);
@@ -167,7 +169,11 @@ export function resolvePlace(hash, world) {
   }
   const page = place('project', { project: own });
   if (pl.event != null) {
-    if (world.hasEvent && world.hasEvent(own, pl.event) === false) return done(page, notFoundParts({ kind: 'event', id: pl.event }));
+    if (world.hasEvent && world.hasEvent(own, pl.event) === false) {
+      // S-027 AC10: a waiting step's event the whole list does not hold: the page, which says the step has no row
+      const step = world.stepAt ? world.stepAt(own, pl.event) : null;
+      return step ? { ...done(page, null), step } : done(page, notFoundParts({ kind: 'event', id: pl.event }));
+    }
     return done({ ...page, event: pl.event }, line);
   }
   if (pl.sheet) {

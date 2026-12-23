@@ -5,6 +5,7 @@ import { onRequest } from '../../src/functions/api/ready.js';
 import { _resetKeyCache } from '../../src/lib/access.js';
 import { READY_HEADERS as H } from '../../src/lib/ready.js';
 import { handleReady } from '../../src/lib/readyserve.js';
+import { cpuOf, objectsOf } from '../../src/tools/ready-cpu.mjs';
 import { CONFIG, ENV, NOW, certsRoute, goodClaims, makeKey, request, signJwt } from './helpers.mjs';
 
 const key = await makeKey('kid-1');
@@ -137,4 +138,23 @@ test('S-027 J2, AC5: each way GitHub can fail has its own reason, its limit with
 test('S-027 J2: a file whose label does not say its run and time is handed on with neither, for the phone to refuse', async () => {
   const { res } = await ask(LIST, { assets: [asset(`1-${A}-list.json.gz`, { label: null })] });
   assert.deepEqual([res.status, res.headers.get(H.run), res.headers.get(H.at)], [200, '', '']);
+});
+
+test('S-027 AC8: the live log read for this address alone, by part, however the log is printed', () => {
+  const e = (path, cpuTime) => ({ cpuTime, event: { request: { url: `https://desk.example/api/${path}`, headers: { x: 'a } "quoted" { brace' } } } });
+  const log = `Connected {\n${[e('ready?part=list', 3), e('ready?part=list', 5), e('ready?part=list', 4)].map((x) => JSON.stringify(x, null, 2)).join('\n')}`.replace('Connected {', 'Connected');
+  const more = [e('ready?part=reads', 2), e('ready?part=reads'), e('poll', 40), { event: { request: { url: 'https://desk.example/app.js' } } }].map((x) => JSON.stringify(x)).join('\n');
+  assert.deepEqual(cpuOf(objectsOf(`${log}\n${more}`)), { '/api/poll': { calls: 1, middle: 40, highest: 40, untimed: 0 },
+    '/api/ready list': { calls: 3, middle: 4, highest: 5, untimed: 0 }, '/api/ready reads': { calls: 2, middle: 2, highest: 2, untimed: 1 } });
+});
+
+test('S-027 AC8: the address\'s own work on the server, the sign-in check included, is well inside 10 ms', async () => {
+  const many = Array.from({ length: 13 }, (_, i) => asset(`1-${String(i).repeat(40).slice(0, 40)}-${i % 2 ? 'list' : 'reads'}.json.gz`, { notes: 'x'.repeat(1500) }));
+  for (let i = 0; i < 30; i++) await ask(LIST, { assets: many });
+  const from = process.cpuUsage();
+  for (let i = 0; i < 100; i++) assert.equal((await ask(LIST, { assets: many })).res.status, 200);
+  const { user, system } = process.cpuUsage(from);
+  const ms = (user + system) / 1000 / 100;
+  console.log(`# /api/ready: ${ms.toFixed(2)} ms of processor time a call here, the stand-in's own work in it`);
+  assert.ok(ms < 10, `${ms.toFixed(2)} ms`);
 });

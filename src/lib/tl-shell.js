@@ -27,7 +27,7 @@ export const SHELL_WORDS = {
   // words are the ones open question 35 used for that home as it was put to the owner.
   coreHome: 'Today’s home',
   tabs: 'Tabs',
-  now: 'Now',
+  now: 'Go to now', // the round button's name to a screen reader (S-027 AC11)
   back: 'Back',
 };
 
@@ -49,14 +49,14 @@ export function notFoundNode(line) {
 
 /**
  * The tab bar (TabBar: Desk and Needs you) and, on a project's page, the round Now button (RoundButton). `badge` is home's count of what waits
- * (tl-home.js badgeOf: { count, label }): Needs you carries it as its badge and in its label for screen readers (AC18,
+ * (tl-home.js badgeOf: { count, more, label }): Needs you carries it as its badge and in its label for screen readers (AC18,
  * AC54: "Needs you, nothing waiting" once nothing waits and every project is read; no badge then).
  */
 export function tabBarNodes(pl, badge = null, hasList = true) {
   const tabs = tabsOf(pl).map((t) => {
     const b = t.id === 'needs' && badge ? badge : null;
     return n('a', { class: 'tl-tab', href: t.href, 'aria-label': b ? b.label : t.label, 'aria-current': t.current ? 'page' : 'false', 'data-k': `tl-tab-${t.id}` },
-      icon(`${t.id}-off`, 'i off'), icon(`${t.id}-on`, 'i on'), b && b.count ? n('span', { class: 'tl-tbadge', 'aria-hidden': 'true' }, String(b.count)) : null);
+      icon(`${t.id}-off`, 'i off'), icon(`${t.id}-on`, 'i on'), b && b.count ? n('span', { class: 'tl-tbadge', 'aria-hidden': 'true' }, `${b.count}${b.more ? '+' : ''}`) : null);
   });
   // Now centres a project's list on its Now line (RoundButton; timeline.js takes the tap). It is drawn only where it does
   // that: v56 hides it on Needs you, and on home it does nothing, so none is drawn ("No dead control ships", S-020), nor on

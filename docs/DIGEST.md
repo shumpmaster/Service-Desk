@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-23: 116 active rulings and 0 kills, from 138 ledger entries.
+As of 2026-12-23: 117 active rulings and 0 kills, from 139 ledger entries.
 
 ## Active rulings
 
@@ -88,6 +88,7 @@ As of 2026-12-23: 116 active rulings and 0 kills, from 138 ledger entries.
 | L-0137 | C. It narrows L-0136's red rows. Amber rows for what waits on the owner stay as approved. | 2026-12-23 | never |
 | L-0138 | Yes, both. | 2026-12-23 | never |
 | L-0139 | Yes, all of it. Some older locked checks in tests/acceptance/S-020/ change meaning as S-028 lists them. | 2026-12-23 | never |
+| L-0140 | Yes to both, as recommended. Any other locked test S-028 does not name still comes to the owner. | 2026-12-23 | never |
 
 ### project
 | ID | Decision | Since | Expires |

@@ -1925,3 +1925,17 @@ options_considered: not asked for
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-23 UTC: "I approve the second plan.")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0140 — Two older checks that S-028 does not name may change with it
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: S-028's stop rule sends any locked test it does not name to the owner. Approve both? (1) tests/acceptance/S-020/s020-ledger.test.mjs:80, the list of lines allowed to differ from S-018's copy, gains 41, 54 and 72, for the three edits S-028 already names. (2) tests/acceptance/S-018/d2-j15-at-work.test.mjs:107-114 looks for the waiting step in the panel instead of on the page, its text unchanged.
+decision: Yes to both, as recommended. Any other locked test S-028 does not name still comes to the owner.
+licenses_next: those two changes with S-028's locked tests
+options_considered: no; leaving the work on them stopped
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-23 UTC: "Go with your suggestion on the older checks, additionally every verdict applied and merge completed")
+proposed_by: chief-of-staff
+reversibility: reversible

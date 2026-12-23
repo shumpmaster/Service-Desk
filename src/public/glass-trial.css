@@ -1,0 +1,104 @@
+/* The glass trial's own look (spec S-028, "The Builder's first step"); it goes with the page. The glass is the approved
+   mockup's, value for value (docs/design/mockups/needs-you-floating.html :21-24, :36-39, :108, :173). Nothing that holds
+   the glass has opacity, a filter, a mask or a clip. The colours not given here are the timeline's own tokens. */
+html.gt {
+  --gt-tint: #b9c6e63d;
+  --gt-sheen: linear-gradient(135deg, #ffffff8c 0%, #ffffff1f 34%, #e1e8fa14 62%, #ffffff4d 100%);
+  --gt-blur: blur(9px) saturate(2.1);
+  --gt-rim: linear-gradient(135deg, #fff 0%, #fffffff2 22%, #ffffff40 48%, #ffffff33 62%, #ffffffd9 100%);
+  --gt-in: inset 2px 2px 3px -1px #fffffff2, inset -2px -3px 7px -2px #28375f61, inset 0 0 0 .5px #28375f1f;
+  --gt-out: 0 0 0 .5px #28375f4d, 0 2px 5px #1c284824, 0 12px 30px -4px #1c284852;
+  --gt-scrim: #1c1d211a; --gt-solid: #eff0f5; --gt-sliver: #1c1d218c; --gt-ease: cubic-bezier(.2, .8, .2, 1);
+  --gt-sb: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  html.gt {
+    --gt-tint: #6f7ea83d;
+    --gt-sheen: linear-gradient(135deg, #ffffff38 0%, #ffffff0d 36%, #ffffff08 62%, #ffffff24 100%);
+    --gt-blur: blur(10px) saturate(2.1) brightness(.74);
+    --gt-rim: linear-gradient(135deg, #ffffffc7 0%, #ffffff80 20%, #ffffff1f 48%, #ffffff1a 64%, #ffffff80 100%);
+    --gt-in: inset 2px 2px 4px -1px #ffffff52, inset -2px -3px 8px -2px #000000a6;
+    --gt-out: 0 0 0 .5px #000000b3, 0 2px 6px #00000080, 0 14px 34px -4px #000000cc;
+    --gt-scrim: #00000047; --gt-solid: #101013; --gt-sliver: #f2f2f78c;
+  }
+}
+
+/* the four that blur: the bar and the panel (.g inside each), and the desk's own tab bar and round button */
+#gt .g { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+#gt .g, html.gt .tl .tl-tabbar, html.gt .tl .tl-round { background: var(--gt-sheen), var(--gt-tint); -webkit-backdrop-filter: var(--gt-blur); backdrop-filter: var(--gt-blur); }
+#gt .g { box-shadow: var(--gt-in); }
+html.gt .tl .tl-tabbar, html.gt .tl .tl-round { box-shadow: var(--gt-out), var(--gt-in); }
+#gt .g::before, html.gt .tl .tl-tabbar::before, html.gt .tl .tl-round::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; background: var(--gt-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+/* the top row: the same tint, rim and shadow, no blur (AC8) */
+html.gt .tl .tl-circ, html.gt .tl .tl-pill > summary { background: var(--gt-sheen), var(--gt-tint); box-shadow: var(--gt-out), var(--gt-in); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* solid: where no blur can be drawn, where the phone asks for it, and for the scrolling measure's other half */
+html.gt-solid #gt .g, html.gt-solid .tl .tl-tabbar, html.gt-solid .tl .tl-round { background: var(--gt-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #gt .g, html.gt .tl .tl-tabbar, html.gt .tl .tl-round { background: var(--gt-solid); }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  #gt .g, html.gt .tl .tl-tabbar, html.gt .tl .tl-round, html.gt .tl .tl-circ, html.gt .tl .tl-pill > summary { background: var(--gt-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { html.gt { --gt-sliver: var(--text-1); } }
+
+#gt, #gt * { box-sizing: border-box; }
+#gt { font: 400 13px/17px var(--font-sans, -apple-system, system-ui, sans-serif); color: var(--text-1); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+#gt button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; min-width: 0; min-height: 0; }
+#gt p, #gt h2, #gt h3, #gt ol { margin: 0; padding: 0; }
+#gt svg { display: block; fill: currentColor; }
+
+/* the bar: 44 by 120 to touch, 28 by 104 drawn, drawn back to a line 5 by 64 */
+#gt .bar { position: fixed; z-index: 44; right: env(safe-area-inset-right, 0px); bottom: max(calc(112px + var(--gt-sb)), 38%); width: 44px; height: 120px; touch-action: pan-y; }
+#gt.on .bar { z-index: 48; }
+#gt .bar .b { position: absolute; right: 4px; top: 8px; width: 28px; height: 104px; border-radius: 14px; box-shadow: var(--gt-out);
+  transition: width .24s var(--gt-ease), height .24s var(--gt-ease), top .24s var(--gt-ease), right .24s var(--gt-ease); }
+#gt .bar .in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; transition: opacity .16s; }
+#gt .bar svg { width: 17px; height: 17px; }
+#gt .bar strong { min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; text-align: center; font: 700 13px/20px var(--font-sans); font-variant-numeric: tabular-nums; background: var(--text-1); color: var(--ground); }
+#gt .bar strong:empty { display: none; }
+#gt .bar.back .b { width: 5px; height: 64px; top: 28px; right: 3px; background: var(--gt-sliver); box-shadow: none; }
+#gt .bar.back .g { display: none; }
+#gt .bar.back .in { opacity: 0; }
+#gt .bar:focus { outline: 0; }
+#gt .bar:focus-visible .b { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* the panel */
+html.gt-open { overflow: hidden; }
+#gt .scrim { position: fixed; inset: 0; z-index: 47; background: var(--gt-scrim); opacity: 0; visibility: hidden; transition: opacity .28s, visibility 0s .28s; touch-action: none; }
+#gt.on .scrim { opacity: 1; visibility: visible; transition: opacity .28s; }
+#gt .panel { position: fixed; z-index: 48; top: calc(10px + env(safe-area-inset-top, 0px)); bottom: calc(12px + var(--gt-sb)); right: calc(38px + env(safe-area-inset-right, 0px)); width: min(calc(100% - 60px), 360px);
+  display: flex; flex-direction: column; visibility: hidden; border-radius: 28px; box-shadow: var(--gt-out); touch-action: pan-y; transform: translateX(calc(100% + 40px)); transition: transform .28s cubic-bezier(.4, 0, 1, 1), visibility 0s .28s; }
+#gt .panel > :not(.g) { position: relative; }
+#gt.on .panel { visibility: visible; transform: translateX(var(--dx, 0px)); transition: transform .42s var(--gt-ease); }
+#gt.on .panel.drag { transition: none; }
+#gt .head { flex: none; padding: 12px 60px 6px 18px; }
+#gt .head h2 { font: 700 18px/23px var(--font-sans); outline: 0; }
+#gt .head p { font-weight: 500; }
+#gt .x { position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; display: grid; place-items: center; }
+#gt .x i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); box-shadow: var(--shadow-card); }
+#gt .x svg { width: 14px; height: 14px; }
+#gt .list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 10px 10px; padding: 4px 0 2px; list-style: none; display: flex; flex-direction: column; gap: 14px; touch-action: pan-y; }
+#gt .list.short { gap: 8px; }
+#gt .list.short .c { padding-block: 7px; }
+#gt .c { flex: none; padding: 9px 14px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-card); }
+#gt .c h3 { font: 650 14px/18px var(--font-sans); }
+#gt .c p { margin-top: 3px; overflow-wrap: anywhere; }
+#gt .soft { color: var(--text-2); }
+#gt .good { color: var(--status-ok-tag, #1a6e3e); font-weight: 600; }
+#gt .bad { color: var(--status-bad-tag, #c4321f); font-weight: 600; }
+#gt .q { display: flex; align-items: center; gap: 6px; }
+#gt .q + .q { margin-top: 6px; }
+#gt .c p + .q { margin-top: 10px; }
+#gt .q > span { flex: 1; }
+#gt .q button, #gt .go { min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+#gt .q button span, #gt .go span { display: block; padding: 0 11px; border-radius: 17px; font: 600 13px/34px var(--font-sans); white-space: nowrap; background: var(--press-fill, #7878801f); }
+#gt .go span, #gt .q button[aria-pressed="true"] span { background: var(--ink-button); color: var(--ink-button-text); }
+#gt .two { display: flex; flex-wrap: wrap; gap: 6px; }
+#gt .go[disabled] span { background: var(--press-fill, #7878801f); color: var(--text-2); }
+#gt .note { position: fixed; z-index: 49; left: 50%; top: calc(56px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); padding: 0 14px; border-radius: 18px; font: 600 13px/36px var(--font-sans); white-space: nowrap; background: var(--text-1); color: var(--ground); pointer-events: none; }
+#gt .note[hidden] { display: none; }
+@media (max-width: 379px) { #gt .panel { width: calc(100% - 54px); } }
+@media (prefers-reduced-motion: reduce) { #gt *, #gt *::before { transition-duration: 0s !important; transition-delay: 0s !important; } }

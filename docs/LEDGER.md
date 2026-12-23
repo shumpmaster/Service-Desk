@@ -1883,3 +1883,17 @@ options_considered: small tags only; the older glass kept on the tab bar and rou
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-22: "Glass looks right now, yes to both recs")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0137 — A timeline row turns red only when something breaks, not when a review sends work back
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: L-0136 approved red rows from a mockup that had two. On the real records 294 rows failed, 291 of them review rounds or source checks (docs/reports/P-005-red-rows-count.md). Which turn red: C, only when something breaks, such as an automatic check or a deploy, with a failed review keeping its small red "Failed" tag (3 rows today); A, any failure until the desk can match it to a later pass (105 rows); or B, every failure for good (294 rows)?
+decision: C. It narrows L-0136's red rows. Amber rows for what waits on the owner stay as approved.
+licenses_next: S-028 written for C, its plan review, then the owner's freeze
+options_considered: A, which could show a failure as answered when it is not (reviews/S-028/_plan-review-round2-critic.md); B
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-23 UTC: "C")
+proposed_by: chief-of-staff
+reversibility: reversible

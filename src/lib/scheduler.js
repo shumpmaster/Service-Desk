@@ -32,6 +32,8 @@ const FILL_CALLS = 12;
 const ALL_CALLS = 24;
 const FILL_WINDOW_MS = 61_000;
 const SLOW_MS = 15_000; // S-027 AC3: no answer for this long, and the page says the connection is slow
+const SET_SAVE_MS = 20_000; // a set's records wait this long at most for their list's confirmation before they are kept
+const NEWER_CALLS = 3; // the calls that read what is newer than a set before the desk's other reads
 export const LOG_KEY = 'desk-device-log-v1'; // S-020 J9's log on this device; its first event is S-027 AC9's "list"
 const LOG_LINES = 200;
 // The blob cache holds parsed records, so its key names the parse's shape: bump it whenever a
@@ -235,8 +237,9 @@ export function createDesk(opts) {
   // S-026 AC1: every call's answer says what GitHub reported of the key's hour (api.js rateWatch)
   const call = async (path, body) => {
     // S-027 AC4: nothing more is asked while a project's first part is coming; AC8: the blob calls of the last minute
-    if (opts.ready) await held();
+    // (counted before the wait, so two asked for together never both take the last one)
     const made = path === '/api/blobs' && body.project ? noteCall(body.project) : null;
+    if (opts.ready) await held();
     noteSent();
     let res;
     try { res = await opts.call(path, body); } finally { if (made) made.at = clock.now(); }
@@ -276,12 +279,17 @@ export function createDesk(opts) {
   // either: a write at the opening finds out before any waited read is decided (round 2, N3).
   saveWaits();
   if (store && store.remove) for (const k of [...OLD_BLOB_CACHE_KEYS, ...OLD_HISTORY_CACHE_KEYS]) store.remove(k);
-  const blobCache = new Map(Object.entries((store && store.getJSON(BLOB_CACHE_KEY, {})) || {}));
-  const historyCache = new Map(Object.entries((store && store.getJSON(HISTORY_CACHE_KEY, {})) || {}).filter(([, h]) => h));
+  let readsAt = 0; // counts every change of what is held, so what is still to read is worked out once for each (missing)
+  class Held extends Map {
+    set(k, v) { readsAt += 1; return super.set(k, v); }
+    delete(k) { readsAt += 1; return super.delete(k); }
+  }
+  const blobCache = new Held(Object.entries((store && store.getJSON(BLOB_CACHE_KEY, {})) || {}));
+  const historyCache = new Held(Object.entries((store && store.getJSON(HISTORY_CACHE_KEY, {})) || {}).filter(([, h]) => h));
   // AC47: compare answers. `<project>:<tip>` → 'merged' is final (the tip is an ancestor of the
   // head, and stays one); `<project>:<tip>@<head>` → the answer at that head ('behind', 'diverged'
   // or 'failed'), asked again only when the head changes.
-  const compareCache = new Map(Object.entries((store && store.getJSON(COMPARE_CACHE_KEY, {})) || {}));
+  const compareCache = new Held(Object.entries((store && store.getJSON(COMPARE_CACHE_KEY, {})) || {}));
   // J12: kept on the device under their own key, in a store of their own (opts.pullsStore), so that a
   // write that fails there turns off only this key, never the blob cache.
   const pullsStore = opts.pullsStore || null;
@@ -778,6 +786,9 @@ export function createDesk(opts) {
     const first = setAsk(st).first;
     if (!pageStore || !reader || !(reader.pinned || first)) return;
     const whole = reader.done();
+    // S-027: the second part is megabytes, and the first is kept already: it is written once the list is confirmed, on
+    // the page's hiding (keepPages), or after SET_SAVE_MS
+    if (!force && reader.set && !reader.set.sure && !reader.restored && clock.now() - (st.setAt || 0) < SET_SAVE_MS) return;
     if (!force && reader.version === st.pageSavedVersion && reader.built === st.pageSavedBuilt) return;
     if (!force && !whole && st.pageSavedAt != null && clock.now() - st.pageSavedAt < PAGE_SAVE_MS) return;
     // AC11: the kept read's time is the as-of time of the read it holds (the last finished read it was confirmed at).
@@ -795,7 +806,7 @@ export function createDesk(opts) {
       // a store that refuses writes keeps nothing: the next opening reads as a first open
     }
   }
-  desk.keepPages = () => { for (const st of states.values()) savePage(st, true); };
+  desk.keepPages = () => { if (unwritten) persist(); for (const st of states.values()) savePage(st, true); };
   /** Whether the page reads now: shown in this opening, or a missing card's status file needs the commit list (S-023 AC2). */
   // S-025 AC6: a whole read (a kept one at a later open) still reads until this opening's first branches round has
   // answered to its last page, since the list is not read before then. AC4, AC7, AC2: once it has, a page shown in this
@@ -871,9 +882,12 @@ export function createDesk(opts) {
   /** How many more blob calls the project may make now: today's 6 a cycle, or 12 in any 60 seconds while its page fills. */
   function callsLeft(st) {
     const today = MAX_BLOB_CALLS_PER_CYCLE - (st.cycleBlobCalls || 0);
-    if (!opts.ready || ![...states.values()].some(filling)) return today;
+    if (!opts.ready) return today;
+    const mine = FILL_CALLS - lately(st.project.name).length;
+    // a page just filled: its next cycle's calls count with those that filled it
+    if (![...states.values()].some(filling)) return setOf(st) ? Math.max(0, Math.min(today, mine)) : today;
     const all = ALL_CALLS - [...states.keys()].reduce((n, name) => n + lately(name).length, 0);
-    return Math.max(0, Math.min(all, filling(st) ? FILL_CALLS - lately(st.project.name).length : today));
+    return Math.max(0, Math.min(all, filling(st) ? mine : today));
   }
 
   // AC3: how the connection stands, for a page being read
@@ -995,7 +1009,7 @@ export function createDesk(opts) {
       st.gen = (st.gen || 0) + 1;
       st.filled = false;
       if (st.log) st.log.set = st.ask.z.first.commit;
-      savePage(st, true);
+      painted(() => { if (setAsk(st).first) savePage(st, true); });
       obeyStop();
       readStop();
     } else if (what === 'second') {
@@ -1005,9 +1019,12 @@ export function createDesk(opts) {
       reader.fromSet(idOf(first), st.page.state);
       Object.assign(st, { page: reader, pageAsOf: null, pageAsOfVersion: reader.version, firstBuilt: null });
       st.ask.end();
+      st.setAt = clock.now();
       if (st.head && st.treeGot) reader.head(st.head);
-      savePage(st, true);
-      moreFill(st);
+      takeOpening(st);
+      if (st.page !== reader) return; // main no longer holds its commit, or not those records
+      // a check under way goes on to it once what waits on the owner is read (AC4)
+      if (!st.pending) moreFill(st); else if (desk.countIn(st.project.name)) comparePhase(st);
     } else if (what === 'dropped') {
       // its rows go, and all that was read on top of them
       Object.assign(st, { firstBuilt: null, gen: (st.gen || 0) + 1, pageAsOf: null, pageAsOfVersion: null, pageSavedVersion: null, sureOf: null });
@@ -1025,6 +1042,7 @@ export function createDesk(opts) {
     if (st.page !== reader) return;
     if (reader.refused) askOf(st).refuse(reader.refused, idOf(reader.set));
     else if (!reader.set && st.ask && !setAsk(st).first && reader.done() && reader.checked) st.ask.end();
+    else if (reader.set && !reader.set.sure && reader.done() && reader.branchesChecked) desk.redraw(); // the list with what is newer is made now, not at the cycle's end
   }
   /** A list from a set, confirmed between two checks: true as of the newest check, whose head it was read to. */
   function asOfNow(st) {
@@ -1034,16 +1052,90 @@ export function createDesk(opts) {
   }
 
   /**
-   * A list from a set compared with main (its tree, main's newer commits, the branches) in calls of the page's own.
-   * Returns the answer where GitHub or the sign-in refused one, else null.
+   * A list from a set compared with main (its tree, main's newer commits, the branches), then what is newer read in, in
+   * calls of the page's own; the pull requests' list, which the grey waits for too, beside the first. While the second
+   * part is still coming, the comparison is made all the same and its answers wait for it. Returns the answer where GitHub
+   * or the sign-in refused a call, else null. One at a time for a project.
    */
-  async function comparePhase(st) {
-    while (st.page && st.page.set && st.page.opening && st.pageWanted && callsLeft(st) > 0) {
-      const own = await pageOnlyCall(st, missing(st));
-      if (own && !own.ok && refused(own)) return own;
-      if (!own || !own.ok) return null;
+  function comparePhase(st) {
+    if (!opts.ready || !setOf(st) || !st.pageWanted || !st.head || !st.treeGot) return null;
+    st.comparing = st.comparing || compare_(st).finally(() => { st.comparing = null; });
+    return st.comparing;
+  }
+  async function compare_(st) {
+    const no = (x) => (x && !x.ok && refused(x) ? x : null);
+    const pl = callsLeft(st) > 1 && !st.pullsOut ? pullsDue(st) : null;
+    let pulls = null;
+    if (pl) {
+      st.pullsOut = true;
+      pulls = blobCall(st, missing(st), { blobs: [], history: [], compare: [], pulls: pl }).then(({ res }) => {
+        if (!res.ok || res.json.state === 'ok') return res;
+        return { ok: false, reason: res.json.reason || 'github', retryAfter: res.json.retryAfter };
+      }).finally(() => { st.pullsOut = false; });
     }
-    return null;
+    let bad = null;
+    while (!bad && setAsk(st).first && st.pageWanted && callsLeft(st) > 0) {
+      const items = openingItems(st);
+      if (!items.length) break;
+      const got = await openingCall(st, items);
+      bad = no(got);
+      if (!got.ok) break;
+    }
+    // what is newer is read here while it is little (AC4: then the rest); a set far behind goes on with the page's reads
+    let more = NEWER_CALLS;
+    while (!bad && st.page && st.page.set && st.pageWanted && callsLeft(st) > 0 && (st.page.opening || (!st.page.set.sure && !st.page.done() && more > 0))) {
+      if (!st.page.opening) more -= 1;
+      const own = await pageOnlyCall(st, missing(st));
+      bad = no(own);
+      if (!own || !own.ok) break;
+    }
+    if (pulls) bad = bad || no(await pulls);
+    return bad;
+  }
+  /** What a set's comparison with main still asks GitHub, before the set's records are here: main's tree at its commit, main's commits since, the branches. */
+  function openingItems(st) {
+    const { commit } = st.ask.z.first;
+    const o = opening(st, commit);
+    const out = [];
+    const want = (it) => { if (!o.got.has(itemKey(it))) out.push(it); };
+    want({ k: 'tree', sha: commit });
+    if (commit !== st.head) {
+      const one = o.got.get(itemKey({ k: 'compare', base: commit, head: st.head, page: 1 }));
+      for (let n = 1; n <= (one ? one.last || 1 : 1); n++) want({ k: 'compare', base: commit, head: st.head, page: n });
+    }
+    let after = null;
+    for (let a; (a = o.got.get(itemKey({ k: 'branches', after }))) && a.next;) after = a.next;
+    want({ k: 'branches', after });
+    return out.slice(0, BLOB_BATCH);
+  }
+  const itemKey = (it) => (it.k === 'tree' ? `tree:${it.sha}` : it.k === 'compare' ? `cmp:${it.base}:${it.head}:${it.page}` : it.k === 'branches' ? `branches:${it.after || ''}` : null);
+  /** The comparison's answers held for the set at `commit`; another set's, or an earlier opening's, are not used. */
+  function opening(st, commit) {
+    if (!st.opening || st.opening.commit !== commit) st.opening = { commit, got: new Map() };
+    return st.opening;
+  }
+  async function openingCall(st, items) {
+    const o = opening(st, st.ask.z.first.commit);
+    const into = { apply(own, answers) { let any = false; own.forEach((it, i) => { const a = answers && answers[i]; if (a && a.ok) { o.got.set(itemKey(it), a); any = true; } }); into.any = any; return any; } };
+    const { res } = await blobCall(st, missing(st), { blobs: [], history: [], compare: [], page: items, into });
+    // the set's records came meanwhile: these answers join its comparison
+    if (st.page.set) takeOpening(st);
+    if (!res.ok) return res;
+    if (res.json.state !== 'ok') return { ok: false, reason: res.json.reason || 'github', retryAfter: res.json.retryAfter };
+    return { ok: into.any };
+  }
+  /** The comparison's answers held, given to the set's own reader as it asks for them. */
+  function takeOpening(st) {
+    const o = st.opening;
+    const reader = st.page;
+    if (!o || !reader.set || o.commit !== reader.set.commit) return;
+    while (!reader.refused) {
+      const items = reader.plan(BLOB_BATCH, { cycle: st.polls, head: st.head, tree: st.tree }).filter((it) => o.got.has(itemKey(it)));
+      if (!items.length) break;
+      reader.apply(items, items.map((it) => o.got.get(itemKey(it))), st.polls);
+      for (const it of items) o.got.delete(itemKey(it));
+    }
+    afterPage(st, reader);
   }
   /** The page's reads go on between checks, within the calls left (AC8), waiting for no next minute (AC4, AC7). */
   function moreFill(st) {
@@ -1265,13 +1357,15 @@ export function createDesk(opts) {
     }
     const shas = new Set([...need.shas, ...need.optional.shas]);
     const hist = new Set([...need.history, ...need.optional.history]);
+    // S-027: what is newer than a ready-made set waits for none of the desk's other reads, so the grey goes
+    const alone_ = st.page.set && !st.page.set.sure;
     const items = st.page.plan(units, { cycle: st.polls, head: st.head, tree: st.tree,
       deskHistory: (path) => {
         const h = historyCache.get(`${st.project.name}:${path}`);
         if (h && h.oldestSha) return h.oldestSha;
-        return hist.has(path) ? 'pending' : null;
+        return !alone_ && hist.has(path) ? 'pending' : null;
       },
-      deskBlob: (sha) => (shas.has(sha) ? 'pending' : null) });
+      deskBlob: (sha) => (!alone_ && shas.has(sha) ? 'pending' : null) });
     // while the page waits for a ready-made list, only what a missing card needs of main's list is read
     if (waitsForSet(st)) return items.some(ofMain) ? items.filter(ofMain) : null;
     return items.length ? items : null;
@@ -1342,6 +1436,8 @@ export function createDesk(opts) {
     // makes it "Can't read since"
     const keptAt = reader.restored && !(reader.set && !reader.set.sure) ? reader.keptAt : null;
     const first = setAsk(st).first;
+    // confirmed and drawn in this opening: one kept from an earlier opening is checked again
+    const sure = Boolean(!first && reader.set && st.sureOf === reader.set.commit);
     const drawable = Boolean(first) || whole || (reader.restored && reader.drawable());
     const listAt = first ? Date.parse(first.at) : st.pageAsOf != null ? st.pageAsOf : reader.restored ? reader.keptAt : null;
     return { head: reader.cur, done: done && !first, drawable, version: reader.version,
@@ -1362,7 +1458,7 @@ export function createDesk(opts) {
       // S-027: which list this is (one taken away or replaced counts up); a ready-made one not confirmed yet, with the
       // time it is true as of and whether the stop record can't be read; whether the page reads every record itself; how
       // the connection stands; and the drawing's word that the list is on the screen (AC9's line in the log)
-      gen: st.gen || 0, asOf: (first || (reader.set && !done)) && drawable ? { at: listAt, cant: stopState() === 'cant' } : null,
+      gen: st.gen || 0, asOf: (first || (reader.set && !sure)) && drawable ? { at: reader.set && reader.set.sure ? reader.keptAt : Date.parse((first || reader.set).at), cant: stopState() === 'cant' } : null, sure,
       readsAll: setAsk(st).fallback === true, net: netState(), drew: (sure) => drew(st, sure),
       more: false };
   };
@@ -1551,7 +1647,9 @@ export function createDesk(opts) {
 
   const cacheKey = (kind, sha) => `${kind}:${sha}`;
 
+  let unwritten = false;
   function persist() {
+    unwritten = false;
     if (!store) return;
     const live = new Set();
     for (const st of states.values()) {
@@ -1663,7 +1761,7 @@ export function createDesk(opts) {
   }
 
   /** The project's histories asked for and not had, a failed read's or one answered with no commit: path -> { since, at, turn }, the first and last such try and its place in the next (S-023 AC3). */
-  const historyWaits = (st) => (st.historyWaits = st.historyWaits || new Map());
+  const historyWaits = (st) => (st.historyWaits = st.historyWaits || new Held());
 
   function historyFor(st) {
     const out = new Map();
@@ -1689,6 +1787,14 @@ export function createDesk(opts) {
   }
 
   function missing(st) {
+    const m = st.missing;
+    // asked for many times in one drawing; what its answer depends on beside what is held is the hour's, so it stands a second
+    if (m && m.tree === st.tree && m.head === st.head && m.reads === readsAt && clock.now() - m.at < 1000) return { ...m.need, byPath: new Map(m.need.byPath) };
+    const need = stillMissing(st);
+    st.missing = { tree: st.tree, head: st.head, reads: readsAt, at: clock.now(), need: { ...need, byPath: new Map(need.byPath) } };
+    return need;
+  }
+  function stillMissing(st) {
     const now = new Date(clock.now());
     const records = recordsFor(st);
     // a history with no commit, answered while its file was not on main, says nothing of the file once it is there
@@ -1851,7 +1957,7 @@ export function createDesk(opts) {
     if (batch.deployments) body.deployments = batch.deployments;
     if (batch.deploymentStatuses) body.deploymentStatuses = batch.deploymentStatuses;
     const own = batch.page || [];
-    const reader = st.page; // a ready-made list may take its place while the call is out
+    const reader = batch.into || st.page; // a ready-made list may take its place while the call is out
     if (own.length || (batch.cards && batch.cards.length)) body.page = [...own, ...(batch.cards || [])];
     st.cycleBlobCalls = (st.cycleBlobCalls || 0) + 1;
     const res = await call('/api/blobs', body);
@@ -1968,7 +2074,8 @@ export function createDesk(opts) {
       else compareCache.set(`${st.project.name}:${c.base}@${c.head}`, status || 'failed');
       progress = true;
     }
-    persist();
+    // a page filling from a ready-made set makes many calls one after another: they are written together (settled, keepPages)
+    if (setOf(st) && filling(st)) unwritten = true; else persist();
     return { res, progress, pulled: Boolean(batch.pulls), extras, pageGot };
   }
 
@@ -2378,6 +2485,7 @@ export function createDesk(opts) {
     for (; callsLeft(st) > 0;) {
       const no_ = await comparePhase(st);
       if (no_) return no_;
+      if (callsLeft(st) <= 0) break; // the comparison took the last
       const need = missing(st);
       if (callsLeft(st) === 1 && !pageCalls) {
         const own = await pageOnlyCall(st, need);
@@ -2664,6 +2772,7 @@ export function createDesk(opts) {
   }
   /** A cycle, or a page's further calls, at their end: what is read is kept and drawn, and the next is set. */
   function settled(st) {
+    if (unwritten) persist();
     savePage(st);
     st.pending = false;
     st.polling = false;

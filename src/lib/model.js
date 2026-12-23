@@ -54,6 +54,15 @@ const ITEM_PLAN_RE = /^docs\/projects\/(P-\d{3,})\.md$/;
 
 /** The kind of record a path holds, for parsing and caching (null: not read by the desk). */
 export function recordKind(path, model) {
+  // asked of every path of a project's tree at each reading of its records: worked out once for each
+  let of = kinds.get(model);
+  if (!of || of.size > 50_000) kinds.set(model, (of = new Map()));
+  let kind = of.get(path);
+  if (kind === undefined) of.set(path, (kind = kindOfPath(path, model)));
+  return kind;
+}
+const kinds = new Map();
+function kindOfPath(path, model) {
   if (questionName(path)) return 'question';
   if (model === 'v3') {
     if (NOTES_RE.test(path)) return 'notes'; // S-014 (J2, J8): a decision card's Chief of Staff notes

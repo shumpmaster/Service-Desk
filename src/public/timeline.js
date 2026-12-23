@@ -421,6 +421,14 @@ function pageBuilder() {
   return builder;
 }
 
+/** The worker is made ready while a ready-made list is compared with main: what is newer is built the sooner. */
+let warmed = false;
+function warmBuilder() {
+  if (warmed || typeof window === 'undefined' || typeof setTimeout !== 'function') return;
+  warmed = true;
+  setTimeout(pageBuilder, 0);
+}
+
 /**
  * A list as it stands now: a ready-made one's states that change with time alone ("Running" to "Stalled"), worked out from
  * the times it holds (S-027 AC2). The same value until one of them turns, so what is drawn from it is not made again.
@@ -616,6 +624,7 @@ export function deskWorld(built, desk, nowMs) {
       held: heldTexts(records, paths), heldAt: snap.head || null, ...pageExtras(repo, snap, pr, pullsOf(snap)) };
     // S-027 AC2, AC3, AC5: a ready-made list not confirmed yet, the connection, and today's reading of every record
     if (pr) Object.assign(pages[repo], { asOf: pr.asOf ? { at: isoOf(pr.asOf.at), cant: pr.asOf.cant } : null, net: pr.net || null, readsAll: pr.readsAll === true });
+    if (pr && pr.asOf) warmBuilder();
     // S-025 AC3: a commit-list page, branches page or compare that keeps failing shows AC16's can't-read state, once the
     // device holds a read of the project (AC9)
     if (pr && Number.isFinite(pr.failing) && (st.lastSuccessAt != null || keptAt != null)) pages[repo].failing = isoOf(pr.failing);
@@ -629,7 +638,11 @@ export function deskWorld(built, desk, nowMs) {
       // AC9: home's strip takes the dots of the list the device holds, as of its read
       if (v) projects[projects.length - 1].strip = { events: stripEvents(v.events), at: pages[repo].listAt };
       const whole = Boolean(pr && pr.done && v && !r.building && !pullsUnread(snap));
-      Object.assign(unread, { plan: !whole, records: !whole, branches: !whole });
+      // a ready-made list once confirmed is the desk's own from then on, whatever of the desk's other reads is still to come
+      const sure = Boolean(pr && pr.asOf && whole) || Boolean(pr && pr.sure);
+      if (whole) pages[repo].asOf = null;
+      pages[repo].sure = sure;
+      Object.assign(unread, { plan: !whole && !sure, records: !whole && !sure, branches: !whole && !sure });
       if (v && typeof pr.drew === 'function') pr.drew(whole);
       // L-0097: once the page's list is read whole, home's PhaseSeries takes the phase the page's own label names, so the
       // two never disagree; until then home keeps its reading of the project's status file
@@ -771,7 +784,7 @@ export function pageOf(pl, world, home, view, opener = null) {
     held: pg.held, heldAt: pg.heldAt,
     reader: pl.reader, opened: pg.opened || null, runName: pg.runName, pullHead: pg.pullHead, pullChecks: pg.pullChecks, holdPage: pg.holdPage, version: pg.version,
     opener: opener && opener.from ? { href: opener.from, label: opener.label } : null,
-    unfinished: hp.state === 'checking', cantShow: hp.state === 'error', keptAt: hp.keptAt || (pg.failing ? pg.listAt : undefined),
+    unfinished: hp.state === 'checking' && pg.sure !== true, cantShow: hp.state === 'error', keptAt: hp.keptAt || (pg.failing ? pg.listAt : undefined),
     waiting: home.rows.filter((e) => e.project === pl.project), status: home.status,
     soFar: hp.soFar === true, projects: home.projects.map((p) => ({ project: p.project, name: p.name, count: p.waiting.length, more: p.soFar })),
     view, event: pl.event, sheet: pl.sheet });

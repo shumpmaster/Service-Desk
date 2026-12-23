@@ -2141,3 +2141,17 @@ options_considered: raising the pack's word limit
 decided_by: orchestrator (consolidation only, no decision changed)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0155 — The owner's second phone try: Model-Lab is quick, Service-Desk is not; the empty At work now row reads oddly
+date: 2026-12-23
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: The owner tried S-027 on the preview (docs/design/requests/2026-12-23-phone-try-2.md, their words).
+decision: Both points are open. Whether Service-Desk was slow or stuck is asked of the owner; new words for the row wait for their yes.
+licenses_next: finding the cause on Service-Desk; no production deploy before it is known
+options_considered: none
+decided_by: chief-of-staff (a record of what the owner said)
+proposed_by: owner
+reversibility: reversible

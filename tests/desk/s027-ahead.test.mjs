@@ -234,6 +234,22 @@ for (const [how, second] of [
   });
 }
 
+test('F1: another list in the old one\'s place while the page is checking: the plan kept from the old one goes, though a list is still drawn', async () => {
+  await reading(async ({ d, q, draw, push, land }) => {
+    const rows = () => q('main').querySelectorAll('[data-event]').length;
+    await push();
+    assert.ok(q('[data-ahgate="Launch gate"]'), 'the setting: the plan is kept while the page is checking');
+    // the desk counts each list it takes away: the one drawn now is not the one the plan was read with
+    const reads = d.desk.pageReads;
+    d.desk.pageReads = (name) => { const pr = reads(name); return { ...pr, gen: (pr.gen || 0) + 1 }; };
+    draw();
+    assert.ok(q('.tl-pp.reading') && rows() > 0, 'the setting: a list is on the page, and it is checking');
+    assert.ok(!q('[data-ahgate]'), 'the plan of a list no longer drawn is gone');
+    await land();
+    assert.ok(q('[data-ahgate="Launch gate"]'), 'and the plan of the new list comes once it is read whole');
+  });
+});
+
 test('F4: over many made-up lists the redraw ends as it did before it took out first what goes, on the same elements, and never moves more of them', () => {
   // the redraw's children as they were patched until then
   const old = (oldP, newP, patch) => {

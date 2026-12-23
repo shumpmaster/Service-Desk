@@ -42,6 +42,8 @@ html.gt-solid #gt .g, html.gt-solid .tl .tl-tabbar, html.gt-solid .tl .tl-round 
   #gt .g, html.gt .tl .tl-tabbar, html.gt .tl .tl-round, html.gt .tl .tl-circ, html.gt .tl .tl-pill > summary { background: var(--gt-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { html.gt { --gt-sliver: var(--text-1); } }
+
 #gt, #gt * { box-sizing: border-box; }
 #gt { font: 400 13px/17px var(--font-sans, -apple-system, system-ui, sans-serif); color: var(--text-1); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 #gt button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; min-width: 0; min-height: 0; }
@@ -88,6 +90,7 @@ html.gt-open { overflow: hidden; }
 #gt .good { color: var(--status-ok-tag, #1a6e3e); font-weight: 600; }
 #gt .bad { color: var(--status-bad-tag, #c4321f); font-weight: 600; }
 #gt .q { display: flex; align-items: center; gap: 6px; }
+#gt .q + .q { margin-top: 6px; }
 #gt .q > span { flex: 1; }
 #gt .q button, #gt .go { min-width: 44px; min-height: 44px; display: grid; place-items: center; }
 #gt .q button span, #gt .go span { display: block; padding: 0 11px; border-radius: 17px; font: 600 13px/34px var(--font-sans); white-space: nowrap; background: var(--press-fill, #7878801f); }

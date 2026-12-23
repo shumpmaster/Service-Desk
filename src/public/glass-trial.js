@@ -23,8 +23,9 @@ const KEY = 'desk-glass-trial';
 const TRAY = 'M208,28H48A20,20,0,0,0,28,48V208a20,20,0,0,0,20,20H208a20,20,0,0,0,20-20V48A20,20,0,0,0,208,28Zm-4,24v92H179.31a19.86,19.86,0,0,0-14.14,5.86L147,168H109L90.83,149.86A19.86,19.86,0,0,0,76.69,144H52V52ZM52,204V168H75l18.14,18.14A19.86,19.86,0,0,0,107.31,192h41.38a19.86,19.86,0,0,0,14.14-5.86L181,168h23v36Z';
 const CROSS = 'M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z';
 const QUESTIONS = [
-  { id: 'blur', ask: 'Is the page blurred behind the glass?', answers: ['Yes', 'No'], good: 'Yes', short: 'Blurred behind the glass' },
-  { id: 'flash', ask: 'Did the panel’s glass flash, go blank or show only in part?', answers: ['No', 'Yes'], good: 'No', short: 'Flashed, blank or in part' },
+  { id: 'blur', ask: 'Is the page blurred behind this panel?', answers: ['Yes', 'No'], good: 'Yes', short: 'Blurred behind the panel' },
+  { id: 'others', ask: 'Now close this panel. Is the page blurred behind the bar, the tab bar and the round button, all three?', answers: ['Yes', 'No'], good: 'Yes', short: 'Blurred behind the other three' },
+  { id: 'flash', ask: 'Did the panel’s glass flash, go blank or show only in part?', answers: ['Yes', 'No'], good: 'No', short: 'Flashed, blank or in part' },
   { id: 'reduce', ask: 'With Reduce Transparency on, is the glass solid?', answers: ['Yes', 'No'], short: 'Solid with Reduce Transparency' },
   { id: 'contrast', ask: 'With Increase Contrast on, is the glass solid?', answers: ['Yes', 'No'], short: 'Solid with Increase Contrast' },
 ];
@@ -187,53 +188,114 @@ panel.addEventListener('touchcancel', swiped);
 // ---------- the scrolling measure (AC8) ----------
 const median = (xs) => { const a = [...xs].sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : 0; };
 
+const UNFAIR = 'Not a fair comparison: the list changed. Please scroll again.';
+const OFF = 200; // where a named row stands on the screen as a run starts and ends
+const wait = (ms) => new Promise((f) => setTimeout(f, ms));
+const rowsOf = () => [...document.querySelectorAll('.tl-list [data-event]')].filter((e) => e.getClientRects().length).map((e) => ({ id: e.getAttribute('data-event'), y: e.getBoundingClientRect().top + window.scrollY }));
+/** The rows drawn, and how far apart: the same for every run, or the runs can't be compared. */
+const drawing = () => { const l = rowsOf(); return JSON.stringify([l.map((x) => x.id), l.length ? Math.round(l[l.length - 1].y - l[0].y) : 0]); };
+/** The page at rest: nothing drawn, and nothing of it moved, for 0.8 s. */
+async function atRest() {
+  const until = performance.now() + 15_000;
+  let was = '';
+  let since = performance.now();
+  while (performance.now() < until) {
+    const now = `${drawing()} ${root.scrollHeight} ${window.scrollY}`;
+    if (now !== was) { was = now; since = performance.now(); } else if (performance.now() - since > 800) return true;
+    await wait(50);
+  }
+  return false;
+}
+let stretch = null; // { from, to, drawing }: the two rows every run starts and ends on, and the rows drawn then
 /**
- * Scrolls the same stretch of the list, 10 seconds a part, glass and solid, and counts the late frames. With one part
+ * Chooses the stretch: the list's last 10 seconds of scrolling, earlier rows loaded first where there are too few, and far
+ * enough from the row that loads them that no run loads any. Null where the list is too short.
+ */
+async function choose() {
+  for (let k = 0; k < 12; k++) {
+    await atRest();
+    const rows = rowsOf();
+    const more = document.querySelector('[data-earlier]');
+    const later = document.querySelector('[data-later]');
+    const least = more ? more.getBoundingClientRect().bottom + window.scrollY + window.innerHeight : 0;
+    const most = Math.min(root.scrollHeight - window.innerHeight, later ? later.getBoundingClientRect().top + window.scrollY - 2 * window.innerHeight : Infinity) + OFF;
+    const to = rows.filter((x) => x.y <= most).pop();
+    if (!to) return null;
+    const far = (SPEED * PART_MS) / 1000;
+    const can = rows.filter((x) => x.y >= least + OFF && x.y < to.y);
+    const from = can.filter((x) => x.y <= to.y - far).pop();
+    if (from) return { from: from.id, to: to.id, drawing: drawing() };
+    if (!more) return can.length && to.y - can[0].y > 1000 ? { from: can[0].id, to: to.id, drawing: drawing() } : null;
+    more.click();
+    await wait(400);
+  }
+  return null;
+}
+/** One run down the stretch, 10 seconds: { gaps, back, frames, from, to, rows, px, fair }. */
+async function scrollOnce(kind, still) {
+  root.classList.toggle('gt-solid', kind === 'solid');
+  const yOf = (id) => { const x = rowsOf().find((y) => y.id === id); return x ? Math.round(x.y - OFF) : null; };
+  const go = yOf(stretch.from);
+  if (go !== null) window.scrollTo({ top: go, behavior: 'instant' });
+  await atRest(); // the jump's own work is over, and the bar is full again
+  const [top, end] = [yOf(stretch.from), yOf(stretch.to)];
+  const before = drawing();
+  const out = { kind, gaps: [], back: 0, frames: 0, rows: JSON.parse(before)[0].length, fair: false };
+  if (top === null || end === null || before !== stretch.drawing || Math.abs(window.scrollY - top) > 2) return out;
+  const near = (y) => { const l = rowsOf(); return l.reduce((a, x) => (Math.abs(x.y - OFF - y) < Math.abs(a.y - OFF - y) ? x : a), l[0]).id; };
+  out.from = near(window.scrollY);
+  const from = await frame();
+  let last = from;
+  while (still()) {
+    const t = await frame();
+    // the first tenth of a second is the start's own work
+    if (t - from > 100) out.gaps.push(t - last);
+    last = t;
+    out.frames += 1;
+    if (bar.classList.contains('back')) out.back += 1;
+    const part = Math.min(1, (t - from) / PART_MS);
+    window.scrollTo({ top: top + (end - top) * part, behavior: 'instant' });
+    if (part === 1) break;
+  }
+  await frame();
+  out.to = near(window.scrollY);
+  out.px = Math.round(window.scrollY - top);
+  out.fair = drawing() === before && out.from === stretch.from && out.to === stretch.to && Math.abs(yOf(stretch.from) - top) <= 1 && Math.abs(yOf(stretch.to) - end) <= 1;
+  return out;
+}
+
+/**
+ * Scrolls the same stretch of the list, 10 seconds a run, glass and solid, and counts the late frames. With one run
  * alone (`film`) it only scrolls, for the owner's own screen recording, and counts nothing.
  */
 async function measure(order = ORDER, film = false) {
   if (running) return;
-  const list = document.querySelector('.tl-list');
   const at = window.scrollY;
-  const top = list ? Math.max(0, list.getBoundingClientRect().top + window.scrollY - 200) : 0;
-  const far = Math.min(top + (SPEED * PART_MS) / 1000, root.scrollHeight - window.innerHeight);
-  if (!list || far - top < 1000) { found[film ? 'film' : 'scroll'] = { cant: 'The list is too short yet. Open a phase in it, then start again.' }; keep(); draw(); return; }
-  if (film) delete found.film;
   hide();
   running = true;
   let stopped = null;
   const touched = () => { stopped = 'The screen was touched, so this doesn’t count. Please start again.'; };
   const left = () => { if (document.visibilityState !== 'visible') stopped = 'The page was left, so this doesn’t count. Please start again.'; };
-  const gaps = { glass: [], solid: [] };
   const reading = () => Boolean(document.querySelector('[data-k="tl-page-checking"]'));
   let read = reading();
+  const runs = [];
   try {
     bar.blur();
-    await new Promise((f) => setTimeout(f, 700)); // the panel's own slide is over, and the tap that began this
+    await wait(700); // the panel's own slide is over, and the tap that began this
     document.addEventListener('pointerdown', touched, true);
     document.addEventListener('wheel', touched, { capture: true, passive: true });
     document.addEventListener('visibilitychange', left);
     left();
-    note.hidden = film; // nothing over the page in a recording
+    note.textContent = 'Getting ready. Don’t touch.';
+    note.hidden = false;
+    if (!stretch || stretch.drawing !== drawing()) stretch = await choose();
+    if (!stretch) stopped = 'The list is too short yet. Open a phase in it, then start again.';
     for (let i = 0; i < order.length && !stopped; i++) {
       note.textContent = `Scrolling ${i + 1} of ${order.length}. Don’t touch.`;
-      root.classList.toggle('gt-solid', order[i] === 'solid');
-      window.scrollTo({ top, behavior: 'instant' });
-      await new Promise((f) => setTimeout(f, film ? 1000 : 500));
-      const from = await frame();
-      let last = from;
-      while (!stopped) {
-        const t = await frame();
-        if (t - from > PART_MS) break;
-        // the first tenth of a second is the start's own work
-        if (t - from > 100) gaps[order[i]].push(t - last);
-        last = t;
-        const gone = (SPEED * (t - from)) / 1000;
-        const span = far - top;
-        const lap = gone % (2 * span);
-        window.scrollTo({ top: top + (lap > span ? 2 * span - lap : lap), behavior: 'instant' });
-      }
+      note.hidden = film; // nothing over the page in a recording
+      runs.push(await scrollOnce(order[i], () => !stopped));
       read = read || reading();
+      if (!stopped && !runs[i].fair) stopped = UNFAIR;
     }
   } finally {
     document.removeEventListener('pointerdown', touched, true);
@@ -243,16 +305,25 @@ async function measure(order = ORDER, film = false) {
     root.classList.remove('gt-solid');
     running = false;
   }
+  const figures = runs.map(({ gaps, ...x }) => x);
   if (film) {
-    found.film = stopped ? { cant: stopped } : { last: order[0] };
-    keep();
-    window.scrollTo({ top: at, behavior: 'instant' });
-    show(false);
-    return;
+    const had = (found.film && found.film.runs) || {};
+    if (stopped === UNFAIR) { stretch = null; found.film = { cant: 'Not a fair comparison: the list changed. Please delete the recordings and scroll again with both.' }; }
+    else if (stopped) found.film = { cant: stopped, runs: had };
+    else {
+      const all = { ...had, [order[0]]: figures[0] };
+      const [g, h] = [all.glass, all.solid];
+      const same = !g || !h || ['from', 'to', 'rows'].every((k) => g[k] === h[k]) && Math.abs(g.px - h.px) <= 1;
+      found.film = same ? { last: order[0], runs: all } : { cant: 'Not a fair comparison: the two went different ways. Please delete the recordings and scroll again with both.' };
+    }
+  } else {
+    if (stopped === UNFAIR) stretch = null;
+    const gaps = { glass: [], solid: [] };
+    for (const x of runs) gaps[x.kind].push(...x.gaps);
+    const usual = median([...gaps.glass, ...gaps.solid]);
+    const late = (xs) => (xs.length ? (100 * xs.filter((g) => g > 1.5 * usual).length) / xs.length : 0);
+    found.scroll = stopped ? { cant: stopped, runs: figures } : { glass: late(gaps.glass), solid: late(gaps.solid), usual, frames: gaps.glass.length + gaps.solid.length, read, runs: figures };
   }
-  const usual = median([...gaps.glass, ...gaps.solid]);
-  const late = (xs) => (xs.length ? (100 * xs.filter((g) => g > 1.5 * usual).length) / xs.length : 0);
-  found.scroll = stopped ? { cant: stopped } : { glass: late(gaps.glass), solid: late(gaps.solid), usual, frames: gaps.glass.length + gaps.solid.length, read };
   keep();
   window.scrollTo({ top: at, behavior: 'instant' });
   show(false);
@@ -358,13 +429,13 @@ function draw() {
       said(n >= OPENINGS ? true : null, n >= OPENINGS ? `Done: ${n} times.` : `${n} of ${OPENINGS}. Tap the bar at the right edge, and watch the glass.`),
       found.slowest ? el('p', { class: 'soft' }, `Longest wait for a frame while it slid: ${Math.round(found.slowest)} ms.`) : null),
     el('li', { class: 'c' }, el('h3', {}, '2. Scrolling, glass against solid'),
-      !x ? el('p', {}, 'The list scrolls by itself for about 45 seconds. Don’t touch the screen.') : x.cant ? said(false, x.cant)
+      !x ? el('p', {}, 'The list scrolls by itself for about a minute. Don’t touch the screen.') : x.cant ? said(false, x.cant)
         : said(over <= LIMIT, `Late frames: ${p1(x.glass)} in 100 with glass, ${p1(x.solid)} with solid. ${over <= LIMIT ? 'Within' : 'Over'} the limit of ${LIMIT} more.`),
       x && !x.cant ? el('p', { class: 'soft' }, `${x.frames} frames, usually ${p1(x.usual)} ms apart.${short ? '' : ' These are the page’s own frames; the screen’s can’t be seen from here.'}${x.read ? ' The list was still being read.' : ''}`) : null, short ? null : go),
-    el('li', { class: 'c' }, el('h3', {}, '3. What you see'), ...(short ? QUESTIONS.map((q) => el('p', { class: q.good && q.good !== found.answers[q.id] ? 'bad' : '' }, `${q.short}: ${found.answers[q.id]}`)) : [...QUESTIONS.slice(0, 2).map(ask),
-      el('p', { class: 'soft' }, 'The next two are in Settings, Accessibility, Display & Text Size. Turn each on by itself, come back, look, then turn it off.'), ...QUESTIONS.slice(2).map(ask)])),
+    el('li', { class: 'c' }, el('h3', {}, '3. What you see'), ...(short ? QUESTIONS.map((q) => el('p', { class: q.good && q.good !== found.answers[q.id] ? 'bad' : '' }, `${q.short}: ${found.answers[q.id]}`)) : [...QUESTIONS.slice(0, 3).map(ask),
+      el('p', { class: 'soft' }, 'The next two are in Settings, Accessibility, Display & Text Size. Turn each on by itself, come back, look, then turn it off.'), ...QUESTIONS.slice(3).map(ask)])),
     el('li', { class: 'c' }, el('h3', {}, '4. What the page can tell'),
-      said(supported, supported ? 'Safari takes the blur.' : 'This browser can’t draw the blur, so the glass is solid.'),
+      said(supported, supported ? 'Safari accepts the blur. Whether it draws it is part 3’s to say.' : 'This browser can’t draw the blur, so the glass is solid.'),
       el('p', {}, `Reduce Transparency: ${told(REDUCE.matches, found.told.reduce, reduceKnown)}. Increase Contrast: ${told(CONTRAST.matches, found.told.contrast, true)}.`),
       el('p', {}, !r ? 'Coloured rows: not counted yet. Open this panel again in a minute.' : `${short ? 'Coloured rows' : 'Coloured rows on Service-Desk’s list'}: ${r.wait + r.bad} of ${r.all}${r.so ? ' so far' : ''} (${r.wait} amber, ${r.bad} red), and ${r.under} more inside rolled-up lines.`),
       el('p', { class: 'soft' }, `${phone()}.`)),
@@ -372,8 +443,9 @@ function draw() {
       el('p', {}, short ? 'The screenshot, and in your message:' : 'When parts 1 to 4 are filled in, the top of this panel says so. Then send one screenshot of it, and in your message:'),
       el('p', {}, el('b', {}, 'Your iPhone’s model and iOS version.'), ' The page can’t see them. They are in Settings, General, About.'),
       el('p', {}, el('b', {}, 'Two short screen recordings, one with glass and one with solid.'), ' They are the plan’s own measure of scrolling: only they show the frames your screen really drew. Part 2 is a first look, not that measure.'),
-      el('p', { class: 'soft' }, 'For each one: open Control Center and tap Screen Recording (if it isn’t there, add it to Control Center first). Wait for its countdown, come back here, and tap one of the buttons below. The list scrolls by itself for 10 seconds, then this panel opens again. Stop the recording, then do the same with the other button. Don’t cut the videos.'),
-      found.film ? said(!found.film.cant, found.film.cant || `The scrolling with ${found.film.last} is over. Stop the recording now.`) : null,
+      el('p', { class: 'soft' }, 'For each one: open Control Center and tap Screen Recording (if it isn’t there, add it to Control Center first). Wait for its countdown, come back here, and tap one of the buttons below. After a moment the list scrolls by itself for 10 seconds, then this panel opens again. Stop the recording, then do the same with the other button. Don’t cut the videos.'),
+      el('p', {}, 'Send these to your Chief of Staff’s chat. If it won’t take a video, keep both on your phone and say so.'),
+      found.film ? said(!found.film.cant, found.film.cant || found.film.runs.glass && found.film.runs.solid ? `The scrolling with ${found.film.last} is over, over the same rows as the other. Stop the recording now.` : `The scrolling with ${found.film.last} is over. Stop the recording now.`) : null,
       el('div', { class: 'two' }, reel('glass', 'Scroll with glass'), reel('solid', 'Scroll with solid'))),
     short ? el('li', {}, press('change', 'Change something', () => { found.changing = true; }))
       : done ? el('li', {}, press('done', 'Done', () => { found.changing = false; }))

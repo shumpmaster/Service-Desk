@@ -36,6 +36,8 @@ export const NEW = git(['rev-parse', 'main']).trim();
 const MERGE = git(['rev-parse', 'main~1']).trim();
 export const OLD = git(['rev-parse', 'main~2']).trim();
 export const STOP_BLOB = git(['rev-parse', 'main:intake/desk-ready-list.json']).trim();
+/** The files of main under `path`, by their fingerprints. */
+export const filesOf = (path) => new Map(git(['ls-tree', '-r', 'main', path]).split('\n').filter(Boolean).map((l) => [l.split(/\s/)[2], l.split('\t')[1]]));
 export const Q2_BLOB = git(['rev-parse', 'main:research/Q-002.md']).trim();
 const main = (sha) => git(['update-ref', 'refs/remotes/origin/main', sha]);
 main(OLD);
@@ -84,8 +86,8 @@ export function github(head, given, say) {
 const key = await makeKey('pulls');
 const walk = (n) => (Array.isArray(n) ? n.map(walk).join('') : n == null || typeof n !== 'object' ? String(n ?? '') : walk(n.children || []));
 
-/** One opening of Service-Desk's page on a phone (`phone` keeps what the last left). */
-export async function opening(start, gh, phone, before_ = null, answer = null, net = { on: true }) {
+/** One opening of Service-Desk's page on a phone (`phone` keeps what the last left); `onPage`, at the page's own address: else the desk's first check may begin before the page is shown. */
+export async function opening(start, gh, phone, before_ = null, answer = null, net = { on: true }, onPage = false) {
   _resetKeyCache();
   const jwt = await signJwt(key, goodClaims({ exp: Math.floor(start / 1000) + 864000, iat: Math.floor(start / 1000) - 60 }));
   const certs = certsRoute([key]);
@@ -109,6 +111,7 @@ export async function opening(start, gh, phone, before_ = null, answer = null, n
   const world = () => deskWorld([{ project: SD, model: desk.model(SD.name), snap: desk.snapshot(SD.name) }], desk, clock.now());
   const settle = async () => { for (let still = 0, c = calls; still < 6; c = calls) { await new Promise((r) => setTimeout(r, 5)); world(); still = c === calls ? still + 1 : 0; } };
   desk.start();
+  if (onPage) world().shown(SD.repo); // opened at the project's page, not on home first
   await clock.runUntil(start + 10);
   world().shown(SD.repo);
   await settle();

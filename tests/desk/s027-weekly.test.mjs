@@ -21,8 +21,8 @@ after(() => rmSync(root, { recursive: true, force: true }));
 const sh = (dir, args, input) => execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@agents.invalid', ...args], { encoding: 'utf8', input, stdio: ['pipe', 'pipe', 'pipe'] }).trim();
 
 // ---------- the desk's code: as it is, then the same with another version's number ----------
-const DESK = join(root, 'desk');
-mkdirSync(DESK);
+const DESK = join(root, 'desk', SD.repo);
+mkdirSync(DESK, { recursive: true });
 sh(DESK, ['init', '-q', '-b', 'main']);
 cpSync(SRC, join(DESK, 'src'), { recursive: true, filter: (f) => !f.includes('node_modules') });
 const commitDesk = (m) => { sh(DESK, ['add', '-A', '-f']); sh(DESK, ['commit', '-q', '-m', m]); return sh(DESK, ['rev-parse', 'HEAD']); };
@@ -48,7 +48,7 @@ function world(project = SD) {
   mkdirSync(dir);
   const git = makeRepo(dir, [{ on: 'main', by: 'orchestrator', at: '2026-10-06T11:00:00Z', message: 'The job', files: { [WORKFLOW]: yml(V1) } },
     { on: 'build/gone', from: 'main', by: 'builder', at: '2026-10-06T11:10:00Z', message: 'A branch to be deleted', files: { 'src/gone.js': '1;\n' } }]);
-  const hub = join(root, `hub${n}`);
+  const hub = join(root, `hub${n}`, project.repo); // its address ends as GitHub's does
   execFileSync('git', ['clone', '-q', '--bare', dir, hub], { stdio: 'pipe' });
   sh(hub, ['config', 'uploadpack.allowAnySHA1InWant', 'true']);
   const clone = join(root, `clone${n}`);
@@ -60,7 +60,7 @@ function world(project = SD) {
     merge_commit_sha: p.mergeCommit ? p.mergeCommit.oid : 'e'.repeat(40), head: { ref: p.headRefName, sha: sh(dir, ['rev-parse', p.headRefName]), repo: repos }, base: { ref: 'main', repo: repos } }));
   // what the job read holds the checks and changed files too, which GitHub's REST list does not
   given.pages = given.pages.map((x) => { const v = JSON.parse(x); for (const p of v.data.repository.pullRequests.nodes) p.commits = { nodes: [{ commit: { statusCheckRollup: { state: 'SUCCESS' } } }] }; return JSON.stringify(v); });
-  const w = { project, dir, git, hub, clone, given, pulls, assets: [], files: new Map(), runs: {}, pushes: [], asked: [], over: null };
+  const w = { project, dir, git, hub, clone, given, pulls, assets: [], files: new Map(), runs: {}, pushes: [], asked: [], over: null, jobs: [{ status: 'completed', updated_at: UP }] };
   w.push = (name, sha, at) => {
     let before = '0'.repeat(40);
     try { before = sh(hub, ['rev-parse', '--verify', '-q', `refs/heads/${name}`]); } catch { /* a new branch */ }
@@ -85,6 +85,7 @@ function world(project = SD) {
     if (p === 'rate_limit') return ok({ resources: { core: { remaining: 4000 } } });
     if (at === `releases/tags/${READY_TAG}`) return ok({ assets: w.assets });
     if (at.startsWith('releases/assets/')) return ok(w.files.get(Number(at.split('/').pop())));
+    if (at === `actions/workflows/${WORKFLOW.split('/').pop()}/runs`) return ok({ workflow_runs: w.jobs });
     if (at.startsWith('actions/runs/')) return ok(w.runs[at.split('/').pop()]);
     if (at === 'activity') return ok(w.pushes);
     if (at === 'pulls') {
@@ -123,7 +124,7 @@ function job(w, { pin = V1, version = 1, run = '7', made = MADE, up = UP, spoil 
 }
 async function check(w, over = {}) {
   const lines = [];
-  const code = await main(['--project', w.project.repo, '--clone', over.clone || w.clone, '--desk', DESK], { get: w.get, log: (x) => lines.push(x) });
+  const code = await main(['--project', w.project.repo, '--clone', over.clone || w.clone, '--desk', over.desk || DESK, ...(over.report ? ['--report', over.report] : [])], { get: w.get, log: (x) => lines.push(x) });
   return { code, said: lines.join('\n') };
 }
 const event = (v, kind) => v.built.value.events.find((e) => e.kind === kind);
@@ -246,7 +247,7 @@ test('AC9, point 5: what GitHub no longer has, or does not bear out, is a differ
   sh(w.hub, ['reflog', 'expire', '--expire=now', '--all']);
   sh(w.hub, ['prune', '--expire=now']);
   // a hub that no longer holds it: made afresh from what its branches reach
-  const fresh = join(root, `fresh${n += 1}`);
+  const fresh = join(root, `fresh${n += 1}`, SD.repo);
   execFileSync('git', ['clone', '-q', '--mirror', `file://${w.hub}`, fresh], { stdio: 'pipe' });
   sh(fresh, ['config', 'uploadpack.allowAnySHA1InWant', 'true']);
   const clone = join(root, `clone${n += 1}`);
@@ -297,7 +298,7 @@ test('AC9: a check that can\'t be done or finished says so, never that it passed
   w.over = null;
   const gone = join(root, `nowhere${n += 1}`);
   execFileSync('git', ['clone', '-q', w.hub, gone], { stdio: 'pipe' });
-  sh(gone, ['remote', 'set-url', 'origin', 'file://x:ghp_secretsecret@/nowhere']);
+  sh(gone, ['remote', 'set-url', 'origin', `file://x:ghp_secretsecret@/nowhere/${SD.repo}`]);
   const r = await check(w, { clone: gone });
   assert.equal(r.code, 2, r.said);
   assert.match(r.said, /could not fetch/);
@@ -349,4 +350,97 @@ test('the parts: the heads at a moment, older pull requests in the place of newe
   assert.deepEqual(differences(list('a', 'b'), list('b', 'a')).map((d) => d.at.join('.')), ['(order)']);
   assert.deepEqual(differences([1, 2], [1, 2, 3]).map((d) => d.at.join('.')), ['2']);
   assert.deepEqual(differences({ a: 1, b: undefined }, { a: 1 }), []);
+});
+
+test('AC9, point 4: a false number beside a pull request only commented on is a difference, never one to check by hand; so is a false order', async () => {
+  const plants = {
+    number: (part, v) => { if (part === 'list') v.built.value.events.find((e) => e.kind === 'commit' && !JSON.stringify(e).includes('/pull')).number = '99'; },
+    'its own number': (part, v) => { if (part === 'list') event(v, 'pull request').number = '99'; },
+    order: (part, v) => { if (part === 'list') { const e = v.built.value.events; [e[0], e[1]] = [e[1], e[0]]; } },
+  };
+  for (const [what, spoil] of Object.entries(plants)) for (const comment of [false, true]) {
+    const w = world();
+    job(w, { spoil });
+    if (comment) for (const p of w.pulls) p.updated_at = '2026-10-07T09:00:00Z';
+    const r = await check(w);
+    assert.equal(r.code, 1, `${what}, ${comment}: ${r.said}`);
+    assert.doesNotMatch(r.said, /CHECK \(/, what);
+  }
+});
+
+test('AC9, point 4: an open pull request pushed to since, its words as they were', async () => {
+  const w = world();
+  job(w);
+  const sha = w.commit('build/bell', 'More of the bell');
+  w.push('build/bell', sha, '2026-10-07T09:00:00Z');
+  const p = w.pulls.find((x) => x.number === 2);
+  p.head.sha = sha; p.updated_at = '2026-10-07T09:00:00Z';
+  const r = await check(w);
+  assert.equal(r.code, 3, r.said);
+  assert.match(r.said, /its branch moved at 2026-10-07T09:00:00Z/);
+  assert.doesNotMatch(r.said, / {2}DIFFERENT: /);
+});
+
+test('AC9, point 4: beside a pull request whose own row differs, a number it moves is checked by hand and one it can\'t move is a difference', async () => {
+  // Build-1 has a phase of its own, so the pull request leaves the count that every row after it is in
+  const w = world();
+  job(w);
+  const p = w.pulls.find((x) => x.number === 2);
+  Object.assign(p, { body: p.body.replace('Milestone: M1', 'Milestone: Build-1'), updated_at: '2026-10-07T09:00:00Z' });
+  const r = await check(w);
+  assert.equal(r.code, 3, r.said);
+  assert.match(r.said, /CHECK \(#2\): \S+ > built > value > events > \S+\/pull request\/2 > milestones/);
+  assert.match(r.said, /CHECK \(#2\): .* > number: /, 'the case has a number that moves');
+  const x = world();
+  job(x, { spoil: (part, v) => { if (part === 'list') v.built.value.events.at(-1).number = '99'; } });
+  Object.assign(x.pulls.find((y) => y.number === 2), { body: p.body, updated_at: p.updated_at });
+  const got = await check(x);
+  assert.equal(got.code, 1, got.said);
+  assert.match(got.said, / {2}DIFFERENT: .* > number: the set has "99"/);
+});
+
+test('AC9: a fault already found is told, on the screen and in the report, though the check then can\'t be finished', async () => {
+  const w = world();
+  job(w, { spoil: (part, v) => { if (part === 'list') event(v, 'commit').title = 'Other words'; } });
+  w.push('main', w.commit('main', 'Main goes on'), '2026-10-06T13:00:00Z');
+  job(w, { run: '8', made: '2026-10-06T13:01:00Z', up: '2026-10-06T13:02:00Z' });
+  w.over = (p) => (p.endsWith('/runs/8') ? { status: 404 } : null);
+  const report = join(root, 'report.json');
+  const r = await check(w, { report });
+  assert.equal(r.code, 2, r.said);
+  assert.match(r.said, / {2}DIFFERENT: .* > title: the set has "Other words"/);
+  assert.match(r.said, /NOT FINISHED; so far nothing found, which says nothing of it/);
+  assert.match(r.said, /NOT DONE: .*WHAT IS LISTED ABOVE STANDS.*answered 404/);
+  assert.doesNotMatch(r.said, /PASSED|same as made again/);
+  assert.deepEqual(JSON.parse(readFileSync(report, 'utf8')).map((x) => [x.done, x.real.length]), [[true, 1], [false, 0]]);
+});
+
+test('AC9: a copy of another repository is no check at all, and is seen before GitHub is asked anything', async () => {
+  const w = world();
+  job(w);
+  const other = world(POOM);
+  for (const over of [{ clone: other.clone }, { desk: other.clone }]) {
+    w.asked.length = 0;
+    const r = await check(w, over);
+    assert.equal(r.code, 2, r.said);
+    assert.match(r.said, /is a copy of \S+Personal-Org-Operating-Model, not of shumpmaster\/Service-Desk/);
+    assert.doesNotMatch(r.said, /DIFFERENT|PASSED/);
+    assert.deepEqual(w.asked, []);
+  }
+});
+
+test('AC9: a set that lacks a part while the job is at work is not finished, never different; with no run at work it is', async () => {
+  const now = new Date().toISOString();
+  const cases = [[[{ status: 'in_progress', updated_at: UP }], 2], [[{ status: 'queued', updated_at: UP }], 2], [[{ status: 'completed', updated_at: now }], 2], [[{ status: 'completed', updated_at: UP }], 1], [[], 1]];
+  for (const [jobs, code] of cases) {
+    const w = world();
+    job(w);
+    w.assets.pop();
+    w.jobs = jobs;
+    const r = await check(w);
+    assert.equal(r.code, code, r.said);
+    assert.match(r.said, /list part is not on the release/);
+    assert.match(r.said, code === 2 ? /[Ll]ook again in some minutes/ : /DIFFERENT: its list part/);
+    if (code === 2) assert.doesNotMatch(r.said, /DIFFERENT|PASSED/);
+  }
 });

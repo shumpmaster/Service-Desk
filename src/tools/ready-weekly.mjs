@@ -88,15 +88,17 @@ const text = (dir, args, input) => run(dir, args, input).toString('utf8');
 const holds = (dir, sha) => { try { run(dir, ['cat-file', '-e', `${sha}^{commit}`]); return true; } catch { return false; } };
 
 /** An empty repository that reads `clone`'s objects and fetches from its origin; `clone` itself is never written to. */
-function besides(clone, dir) {
+function besides(clone, dir, repo) {
   let shallow;
   let origin;
   let objects;
   try {
     shallow = text(clone, ['rev-parse', '--is-shallow-repository']).trim();
-    origin = text(clone, ['remote', 'get-url', 'origin']).trim();
+    origin = text(clone, ['config', '--get', 'remote.origin.url']).trim();
     objects = resolve(clone, text(clone, ['rev-parse', '--git-path', 'objects']).trim());
   } catch { throw new NotDone(`${clone} is not a copy of a repository with its origin`); }
+  // a copy of another repository would read every true set as different: its owner and name end the address, on whatever host
+  if (origin.replace(/(?:\.git)?\/*$/, '').toLowerCase().split(/[/:]/).slice(-2).join('/') !== repo.toLowerCase()) throw new NotDone(`${clone} is a copy of ${clean(origin)}, not of ${repo}`);
   if (shallow !== 'false') throw new NotDone(`${clone} is not a full copy (its history is cut)`);
   mkdirSync(dir, { recursive: true });
   run(dir, ['init', '-q', '--bare']);
@@ -207,12 +209,25 @@ const pullsIn = (v, repo) => {
   return new Set([...s.matchAll(new RegExp(`${esc}/(?:pull|pull request)/(\\d+)(?!\\d)`, 'g'))].map((m) => Number(m[1])));
 };
 
+/** Whether a difference is of a row's number or of an order: what a change elsewhere in the list can move, and what no pull request says of itself. */
+const isPlace = (d) => d.at[d.at.length - 1] === '(order)' || (d.at[3] === 'events' && d.at[5] === 'number');
+
+/** Of the changed pull requests, those whose own row differs in more than its number: only these can have moved anything else. */
+export function changedRows(diffs, changed, repo) {
+  const rows = new Set(diffs.filter((d) => d.at[0] === 'list' && d.at[3] === 'events' && !isPlace(d)).map((d) => d.at[4]));
+  return changed.filter((p) => rows.has(`${repo}/pull request/${p.number}`));
+}
+
 /**
- * Splits a set's differences (the rule, points 4 and 5) into { hand: [{ ...d, pulls }], real }. One rests on a changed pull
- * request where its event names one, in the list alone, or where the set made again without the changed ones, or with
- * other words in them, comes out otherwise at that very place (`moved`, their differences from `again`). All else is real.
+ * Splits a set's differences (the rule, points 4 and 5) into { hand: [{ ...d, pulls }], real }. `rows`: changedRows's.
+ * What rests on a changed pull request, and so is checked by hand:
+ * - what a row says, where the row names one that changed;
+ * - a row's number, an order, or anything else, only where the own row of one differs (`rows`) and the set made again
+ *   without those, or with other words in them, comes out otherwise at that very place (`moved`, the differences from `again`);
+ * - the list's key, which holds a fingerprint of every pull request's words and no row.
+ * All else is real: a pull request only commented on moves nothing.
  */
-export function sortDifferences(diffs, { there, again, changed, repo, moved }) {
+export function sortDifferences(diffs, { there, again, changed, rows, repo, moved }) {
   const numbers = changed.map((p) => p.number);
   const eventsOf = (set) => new Map(set.list.built.value.events.map((e) => [e.id, e]));
   const events = [eventsOf(there), eventsOf(again)];
@@ -222,29 +237,28 @@ export function sortDifferences(diffs, { there, again, changed, repo, moved }) {
   const real = [];
   for (const d of diffs) {
     const pulls = new Set();
-    if (d.at[0] === 'list' && d.at[3] === 'events' && typeof d.at[4] === 'string') {
+    if (d.at[0] === 'list' && d.at[3] === 'events' && typeof d.at[4] === 'string' && !isPlace(d)) {
       for (const m of events) {
         const e = m.get(d.at[4]);
         for (const n of e ? pullsIn(e, repo) : []) if (numbers.includes(n)) pulls.add(n);
         for (const [id, n] of merges) if (e && (e.id === id || e.rolls_into === id)) pulls.add(n);
       }
     }
+    if (!pulls.size && pathOf(d) === 'list > built > key') for (const n of rows.length ? rows.map((p) => p.number) : numbers) pulls.add(n);
     // a place inside one that moves, or that holds one, is the same place
-    const p = pathOf(d);
-    const rests = pulls.size || places.has(p) || d.at.some((_, i) => places.has(d.at.slice(0, i).join(' > ')));
-    if (rests) hand.push({ ...d, pulls: pulls.size ? [...pulls].sort((x, y) => x - y) : numbers }); else real.push(d);
+    if (!pulls.size && rows.length && d.at.some((_, i) => places.has(d.at.slice(0, i + 1).join(' > ')))) for (const p of rows) pulls.add(p.number);
+    if (pulls.size) hand.push({ ...d, pulls: [...pulls].sort((x, y) => x - y) }); else real.push(d);
   }
   return { hand, real };
 }
 
 // ---------- a set ----------
-/** One set of the release, opened and held against what GitHub says of it: { there, faults }. */
-function opened(set, read, project) {
-  const faults = [];
+/** One set of the release, opened and held against what GitHub says of it: its parts, what is wrong added to `faults`. */
+function opened(set, read, project, faults) {
   const there = {};
   for (const part of ['reads', 'list']) {
     const a = set[part];
-    if (!a) { faults.push(`its ${part} part is not on the release (if the job is running now, look again in some minutes)`); continue; }
+    if (!a) continue; // compareSets says so, once it knows whether the job is running
     if (!a.uploader || a.uploader.login !== READY_UPLOADER) faults.push(`GitHub does not record its ${part} part as put up by the job`);
     const { body } = read.ask(`repos/${project.repo}/releases/assets/${a.id}`, `the file ${a.name}`, 'application/octet-stream');
     if (a.digest && `sha256:${createHash('sha256').update(body).digest('hex')}` !== a.digest) throw new NotDone(`the file ${a.name} did not come whole`);
@@ -257,20 +271,25 @@ function opened(set, read, project) {
     there[part] = v;
   }
   if (there.list && there.reads && (there.list.run !== there.reads.run || there.list.made_at !== there.reads.made_at)) faults.push('its two parts are of different runs');
-  return { there, faults };
+  return there;
 }
 
 /**
  * The comparison of every set of one project. opts: { project (J7's entry), clone, desk, get (ghGet), say, work (a folder
- * of its own) }. Returns [{ version, commit, made_at, run, faults, real, hand, changed, notes }].
+ * of its own), out (the list to fill) }. Fills and returns [{ version, commit, made_at, run, done, faults, real, hand,
+ * changed, notes, wait }], so that what was found stands though a later read fails: `done` once a set is compared whole;
+ * `wait` where it can't be yet, the job being at work on it.
  */
-export async function compareSets({ project, clone, desk, get = ghGet, say = () => {}, work }) {
+export async function compareSets({ project, clone, desk, get = ghGet, say = () => {}, work, out = [] }) {
+  const git = besides(clone, join(work, 'project.git'), project.repo);
+  const code = besides(desk, join(work, 'desk.git'), STOP_REPO);
   const read = reader(get);
   const repo = `repos/${project.repo}`;
   const { v: limit } = read.json('rate_limit', 'its limit');
   const left = limit?.resources?.core?.remaining;
   if (!(left >= NEEDS_CALLS)) throw new NotDone(`GitHub's hourly limit is too near: ${left ?? 'an unknown number of'} calls are left`);
 
+  const asked = Date.now();
   const { v: release } = read.json(`${repo}/releases/tags/${READY_TAG}`, `the release ${READY_TAG}`);
   const sets = new Map();
   for (const a of Array.isArray(release.assets) ? release.assets : []) {
@@ -281,13 +300,25 @@ export async function compareSets({ project, clone, desk, get = ghGet, say = () 
     sets.get(k)[f.part] = a;
   }
   if (!sets.size) throw new NotDone('there is no set on the release to compare');
-  const all = [...sets.values()].map((s) => ({ ...s, ...opened(s, read, project) }));
+  const all = [];
+  let running = null;
+  for (const s of sets.values()) {
+    const r = { version: s.version, commit: s.commit, made_at: null, run: null, done: false, faults: [], real: [], hand: [], changed: [], notes: [] };
+    out.push(r);
+    const there = opened(s, read, project, r.faults);
+    Object.assign(r, { made_at: (there.list || there.reads)?.made_at ?? null, run: (there.list || there.reads)?.run ?? null });
+    const missing = ['reads', 'list'].filter((part) => !s[part]);
+    if (missing.length) {
+      running ??= atWork(read, repo, asked);
+      const words = `its ${missing[0]} part is not on the release`;
+      if (running) r.wait = `${words}, and the job is at work: look again in some minutes`; else r.faults.push(`${words}, and the job is not running`);
+    }
+    all.push({ ...s, there, r });
+  }
   const from = (s) => ms((s.there.list || s.there.reads)?.made_at);
   const oldest = Math.min(...all.map(from).filter((t) => t != null));
 
   // the runs that made them, then today's branches, then what moved since the oldest set: a push between the two reads is in the second
-  const git = besides(clone, join(work, 'project.git'));
-  const code = besides(desk, join(work, 'desk.git'));
   try { run(git, ['fetch', '-q', '--no-tags', 'origin', '+refs/heads/*:refs/today/*']); } catch (e) { throw new NotDone(`Git could not fetch from GitHub (${clean(e.stderr)})`); }
   const today = new Map(text(git, ['for-each-ref', '--format=%(refname:lstrip=2) %(objectname)', 'refs/today']).split('\n').filter(Boolean).map((l) => l.split(' ')));
   const pushes = [];
@@ -320,11 +351,10 @@ export async function compareSets({ project, clone, desk, get = ghGet, say = () 
     for (let i = 0; i + 2 < f.length; i += 3) merges.set(f[i], { message: f[i + 2].trimEnd(), author: { name: f[i + 1] } });
   }
 
-  const out = [];
-  for (const s of all) {
-    const r = { version: s.version, commit: s.commit, made_at: (s.there.list || s.there.reads)?.made_at ?? null, run: (s.there.list || s.there.reads)?.run ?? null, faults: s.faults, real: [], hand: [], changed: [], notes: [] };
-    out.push(r);
-    if (r.faults.length || !timeOf(r.made_at)) { if (!r.faults.length) r.faults.push('it does not say when it was made'); continue; }
+  const finish = (r) => { r.done = true; delete r.unsorted; };
+  for (const { r, ...s } of all) {
+    if (r.wait) continue;
+    if (r.faults.length || !timeOf(r.made_at)) { if (!r.faults.length) r.faults.push('it does not say when it was made'); finish(r); continue; }
     say(`Making ${s.version}-${s.commit.slice(0, 7)} again, as at ${r.made_at}.`);
     const start = from(s);
     const end = ms(s.reads.created_at); // both parts had been made before the first of them was put up
@@ -333,20 +363,20 @@ export async function compareSets({ project, clone, desk, get = ghGet, say = () 
     if (!(ms(job.created_at) <= start && start <= end && end <= ms(job.updated_at))) r.faults.push(`its time is not within its run's (${job.created_at} to ${job.updated_at})`);
 
     // point 6: the code that made it
-    if (!have(git, job.head_sha)) { r.faults.push(`GitHub no longer has the run's commit ${job.head_sha}`); continue; }
+    if (!have(git, job.head_sha)) { r.faults.push(`GitHub no longer has the run's commit ${job.head_sha}`); finish(r); continue; }
     let pinned = null;
     try { pinned = /^\s*DESK_COMMIT:\s*["']?([0-9a-f]{40})["']?\s*(?:#.*)?$/m.exec(text(git, ['show', `${job.head_sha}:${WORKFLOW}`]))?.[1] ?? null; } catch { /* no such file there */ }
-    if (!pinned || !have(code, pinned)) { r.faults.push(pinned ? `GitHub no longer has the desk's code that made it, ${pinned}` : 'its workflow file names no commit of the desk\'s code'); continue; }
+    if (!pinned || !have(code, pinned)) { r.faults.push(pinned ? `GitHub no longer has the desk's code that made it, ${pinned}` : 'its workflow file names no commit of the desk\'s code'); finish(r); continue; }
     r.code = pinned;
     const at = join(work, `desk-${pinned}`);
     mkdirSync(at, { recursive: true });
     execFileSync('tar', ['-x', '-C', at], { input: run(code, ['archive', pinned, 'src']) });
     const config = (await import(pathToFileURL(join(at, 'src/lib/config.js')).href)).default;
     const then = config.projects.find((p) => p.repo === project.repo);
-    if (!then) { r.faults.push('the desk\'s code that made it does not know this project'); continue; }
+    if (!then) { r.faults.push('the desk\'s code that made it does not know this project'); finish(r); continue; }
 
     // points 1 and 2: main and the branches
-    if (!have(git, s.commit)) { r.faults.push('GitHub no longer has its commit'); continue; }
+    if (!have(git, s.commit)) { r.faults.push('GitHub no longer has its commit'); finish(r); continue; }
     const heads = headsAt(today, pushes, start, end);
     if (!(heads.get(project.defaultBranch) || []).includes(s.commit)) r.faults.push('GitHub does not record its commit as main\'s head when it was made');
     const own = new Map(s.there.reads.keep.branches.list.map((b) => [b?.name, b?.commit?.sha]));
@@ -382,20 +412,30 @@ export async function compareSets({ project, clone, desk, get = ghGet, say = () 
       if (!best || diffs.length < best.diffs.length) best = { keep, again, diffs };
       if (!diffs.length) break;
     }
-    if (!best.diffs.length) continue;
+    if (!best.diffs.length) { finish(r); continue; }
+    r.unsorted = best.diffs; // told as they are if what follows can't be done
     const changed = r.changed.filter(best.keep);
-    const numbers = new Set(changed.map((p) => p.number));
+    const rows = changedRows(best.diffs, changed, project.repo);
+    const numbers = new Set(rows.map((p) => p.number));
     const moved = [];
-    if (changed.length) {
+    if (rows.length) {
       const words = 'Milestone: M1\n\nhttps://claude.ai/code/session_0\n\n## What this means for you\n\nOther words.\n\n## Purpose\n\nOther words.\n';
       const other = (p) => (numbers.has(p.number) ? { ...p, title: 'Other words', body: words } : p);
       moved.push(...setDifferences(best.again, make(pullsFor(then, pulls, (p) => best.keep(p) && !numbers.has(p.number), merges))),
         ...setDifferences(best.again, make(pullsFor(then, { all: pulls.all.map(other), open: pulls.open.map(other) }, best.keep, merges))));
     }
-    Object.assign(r, sortDifferences(best.diffs, { there: s.there, again: best.again, changed, repo: project.repo, moved }));
+    Object.assign(r, sortDifferences(best.diffs, { there: s.there, again: best.again, changed, rows, repo: project.repo, moved }));
     r.changed = changed.map((p) => ({ number: p.number, url: `https://github.com/${project.repo}/pull/${p.number}`, updated_at: p.updated_at, during: ms(p.updated_at) <= end, what: whatChanged(p, pushes, start) }));
+    finish(r);
   }
   return Object.assign(out, { calls: read.seen.calls, left: read.seen.left });
+}
+
+/** Whether a run of the job is under way, or ended since `asked` (when the release was read), so that it may be half way through the files. */
+function atWork(read, repo, asked) {
+  const { v } = read.json(`${repo}/actions/workflows/${WORKFLOW.split('/').pop()}/runs?per_page=20`, 'the job\'s runs');
+  if (!Array.isArray(v.workflow_runs)) throw new NotDone('GitHub\'s answer for the job\'s runs is not a list');
+  return v.workflow_runs.some((x) => x.status !== 'completed' || ms(x.updated_at) >= asked - 60_000);
 }
 
 /** What GitHub shows changed of a pull request since `start`, each with its time, and what is left to look for. A branch used again after its pull request closed is no change of it. */
@@ -414,7 +454,7 @@ const short = (v) => { const s = v === undefined ? 'nothing' : JSON.stringify(v)
 /** One set's outcome in lines. Nothing is left out: the list is as long as it has to be. */
 export function linesOf(r) {
   const n = (k, what) => `${k} ${what}${k === 1 ? '' : 's'}`;
-  const out = [`Set ${r.version}-${r.commit}, made ${r.made_at ?? 'at an unknown time'} by run ${r.run ?? 'unknown'}: ${r.faults.length + r.real.length + r.hand.length ? `${n(r.faults.length + r.real.length, 'difference')}, and ${r.hand.length} more to check by hand` : 'the same as made again'}.`];
+  const out = [`Set ${r.version}-${r.commit}, made ${r.made_at ?? 'at an unknown time'} by run ${r.run ?? 'unknown'}: ${r.done ? '' : 'NOT FINISHED; so far '}${!r.done && !r.faults.length && !r.unsorted ? 'nothing found, which says nothing of it' : r.unsorted ? `${n(r.unsorted.length, 'difference')} found` : r.faults.length + r.real.length + r.hand.length ? `${n(r.faults.length + r.real.length, 'difference')}, and ${r.hand.length} more to check by hand` : 'the same as made again'}.`];
   for (const f of r.faults) out.push(`  DIFFERENT: ${f}`);
   const line = (d) => `${pathOf(d)}: the set has ${short(d.there)}, made again it has ${short(d.again)}`;
   for (const d of r.real) out.push(`  DIFFERENT: ${line(d)}`);
@@ -423,6 +463,8 @@ export function linesOf(r) {
     for (const p of r.changed.filter((x) => r.hand.some((d) => d.pulls.includes(x.number)))) out.push(`  #${p.number} ${p.url}: ${p.what.join('; ')}${p.during ? '. This was while the job ran, so the set may rightly hold it as before or as after' : ''}`);
     for (const d of r.hand) out.push(`  CHECK (${d.pulls.map((x) => `#${x}`).join(', ')}): ${line(d)}`);
   }
+  if (r.unsorted) { out.push(`  ${n(r.unsorted.length, 'difference')} found, not yet told apart by what they rest on:`); for (const d of r.unsorted) out.push(`  FOUND: ${line(d)}`); }
+  if (r.wait) out.push(`  NOT FINISHED: ${r.wait}.`);
   for (const x of r.notes) out.push(`  Note: ${x}.`);
   return out;
 }
@@ -432,6 +474,9 @@ export const endOf = (rs) => (rs.some((r) => r.faults.length || r.real.length) ?
 export async function main(argv, { get = ghGet, log = console.log, projects = null } = {}) {
   const o = {};
   let work = null;
+  const rs = [];
+  // what was found is told though the check then stops: a fault already seen must not be lost
+  const told = () => { for (const r of rs) for (const l of linesOf(r)) log(l); if (o.report) writeFileSync(o.report, `${JSON.stringify(rs, null, 1)}\n`); };
   try {
     for (let i = 0; i < argv.length; i += 2) {
       const k = /^--(project|clone|desk|report)$/.exec(argv[i]);
@@ -443,16 +488,18 @@ export async function main(argv, { get = ghGet, log = console.log, projects = nu
     if (!project) throw new NotDone(`${o.project} is not one of the desk's projects`);
     work = mkdtempSync(join(tmpdir(), 'ready-weekly-'));
     const t0 = performance.now();
-    const rs = await compareSets({ project, clone: resolve(o.clone), desk: resolve(o.desk), get, say: log, work });
-    for (const r of rs) for (const l of linesOf(r)) log(l);
-    if (o.report) writeFileSync(o.report, `${JSON.stringify(rs, null, 1)}\n`);
+    await compareSets({ project, clone: resolve(o.clone), desk: resolve(o.desk), get, say: log, work, out: rs });
+    if (rs.some((r) => r.wait)) throw new NotDone('a set lacks a part while the job is at work. Look again in some minutes');
+    told();
     const code = endOf(rs);
     const count = (f) => rs.reduce((k, r) => k + f(r), 0);
     log(`${o.project}: ${rs.length} ${rs.length === 1 ? 'set' : 'sets'} compared; ${count((r) => r.faults.length + r.real.length)} different, ${count((r) => r.hand.length)} to check by hand; ${Math.round((performance.now() - t0) / 1000)} seconds, ${rs.calls} calls to GitHub${rs.left == null ? '' : `, ${rs.left} left this hour`}.`);
     log(code === 0 ? 'PASSED: every set is the same as made again.' : code === 3 ? 'NOT PASSED YET: check each one above by hand and write down what you found. One you can\'t show right is a difference.' : `DIFFERENT: withdraw every set made since the last clean check, unless you can show which are right (AC9), and report it today. The record of withdrawn sets is ${STOP_REPO}'s.`);
     return code;
   } catch (e) {
-    log(`NOT DONE: the check of ${o.project || 'the project'} was not done, so it says nothing of its lists: ${e instanceof NotDone ? e.message : clean(e.message)}.`);
+    try { told(); } catch { log('The report could not be written.'); }
+    const found = endOf(rs) !== 0 || rs.some((r) => r.unsorted);
+    log(`NOT DONE: the check of ${o.project || 'the project'} was not finished, so ${found ? 'it passes nothing. WHAT IS LISTED ABOVE STANDS: act on it as on a finished check, and run it again for the rest' : 'it says nothing of its lists'}: ${e instanceof NotDone ? e.message : clean(e.message)}.`);
     return 2;
   } finally {
     if (work) rmSync(work, { recursive: true, force: true });

@@ -193,14 +193,24 @@ const LEFT = 'The page was left, so this doesn’t count. Please start again.';
 const TOO_SHORT = 'The list is too short yet. Open a phase in it, then start again.';
 const UNFAIR = 'Not a fair comparison: the list changed. Please scroll again.';
 // the touch that stops a run is no tap on the page under it: its click goes nowhere. A later touch is the owner's own
-let swallow = false;
-document.addEventListener('pointerdown', () => { if (!running) swallow = false; }, true);
+let swallow = 0; // until when: a press with no touch before it (a keyboard's, VoiceOver's) is never taken for that click
+document.addEventListener('pointerdown', () => { if (!running) swallow = 0; }, true);
 window.addEventListener('click', (e) => {
-  if (!swallow || !e.isTrusted) return;
-  swallow = false;
+  if (performance.now() > swallow || !e.isTrusted) return;
+  swallow = 0;
   e.preventDefault();
   e.stopImmediatePropagation();
 }, true);
+/** Why there is no glass on the page to measure, or null where there is: then solid would be compared with solid. */
+function noGlass() {
+  if (CONTRAST.matches) return 'Increase Contrast is on, so there is no glass to measure. Turn it off and start again.';
+  if (REDUCE.matches) return 'Reduce Transparency is on, so there is no glass to measure. Turn it off and start again.';
+  if (!BLURS) return 'This browser can’t draw the blur, so there is no glass to measure here.';
+  if (root.classList.contains('gt-solid')) return null; // the other half, solid as it should be
+  const blur = (e) => { const css = getComputedStyle(e); return css.backdropFilter || css.webkitBackdropFilter || 'none'; };
+  const solid = [...document.querySelectorAll('#gt .g, .tl-tabbar, .tl-round')].some((e) => blur(e) === 'none' && getComputedStyle(e).display !== 'none');
+  return solid ? 'The glass is solid on this page, so there is none to measure. Open the page again and start again.' : null;
+}
 const OFF = 200; // where a named row stands on the screen as a run starts and ends
 const wait = (ms) => new Promise((f) => setTimeout(f, ms));
 const rowsOf = () => [...document.querySelectorAll('.tl-list [data-event]')].filter((e) => e.getClientRects().length).map((e) => ({ id: e.getAttribute('data-event'), y: e.getBoundingClientRect().top + window.scrollY }));
@@ -287,7 +297,8 @@ async function measure(order = ORDER, film = false) {
   running = true;
   let stopped = null;
   const stop = (why) => { stopped = stopped || why; }; // the first reason is the one told
-  const touched = (e) => { stop(TOUCHED); if (e.type === 'pointerdown') swallow = true; };
+  const touched = (e) => { stop(TOUCHED); if (e.type === 'pointerdown') swallow = performance.now() + 1000; };
+  const looks = () => { const why = noGlass(); if (why) stop(why); };
   const left = () => { if (document.visibilityState !== 'visible') stop(LEFT); };
   const reading = () => Boolean(document.querySelector('[data-k="tl-page-checking"]'));
   let read = reading();
@@ -297,16 +308,22 @@ async function measure(order = ORDER, film = false) {
     document.addEventListener('pointerdown', touched, true);
     document.addEventListener('wheel', touched, { capture: true, passive: true });
     document.addEventListener('visibilitychange', left);
+    for (const m of [REDUCE, CONTRAST]) if (m.addEventListener) m.addEventListener('change', looks);
     left();
+    looks();
     note.textContent = 'Getting ready. Don’t touch.';
     note.hidden = false;
-    await wait(700); // the panel's own slide is over
-    if (!stretch || stretch.drawing !== drawing()) stretch = await choose(() => !stopped);
+    if (!stopped) await wait(700); // the panel's own slide is over
+    if (!stopped && (!stretch || stretch.drawing !== drawing())) stretch = await choose(() => !stopped);
     if (!stretch) stop(TOO_SHORT);
     for (let i = 0; i < order.length && !stopped; i++) {
       note.textContent = `Scrolling ${i + 1} of ${order.length}. Don’t touch.`;
       note.hidden = film; // nothing over the page in a recording
+      root.classList.toggle('gt-solid', order[i] === 'solid');
+      looks();
+      if (stopped) break;
       runs.push(await scrollOnce(order[i], () => !stopped));
+      looks();
       read = read || reading();
       if (!runs[i].fair) stop(UNFAIR);
     }
@@ -314,6 +331,7 @@ async function measure(order = ORDER, film = false) {
     document.removeEventListener('pointerdown', touched, true);
     document.removeEventListener('wheel', touched, { capture: true });
     document.removeEventListener('visibilitychange', left);
+    for (const m of [REDUCE, CONTRAST]) if (m.removeEventListener) m.removeEventListener('change', looks);
     note.hidden = true;
     root.classList.remove('gt-solid');
     running = false;
@@ -384,6 +402,7 @@ async function countRows() {
 // ---------- the cards ----------
 const REDUCE = media('(prefers-reduced-transparency: reduce)');
 const CONTRAST = media('(prefers-contrast: more)');
+const BLURS = Boolean(window.CSS && CSS.supports && (CSS.supports('backdrop-filter', 'blur(1px)') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)')));
 /** What the phone tells the page of the two settings, and whether the glass on the page is solid then. */
 function look() {
   const css = getComputedStyle(panel.querySelector('.g'));
@@ -414,7 +433,6 @@ function draw() {
     b.addEventListener('click', () => { measure([kind], true).catch(() => { found.film = { cant: 'The scrolling failed. Please start again.' }; keep(); show(false); }); });
     return b;
   };
-  const supported = Boolean(window.CSS && CSS.supports && (CSS.supports('backdrop-filter', 'blur(1px)') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)')));
   const reduceKnown = REDUCE.matches || media('(prefers-reduced-transparency: no-preference)').matches;
   const over = x && !x.cant ? x.glass - x.solid : 0;
   const r = found.rows;
@@ -452,7 +470,7 @@ function draw() {
     el('li', { class: 'c' }, el('h3', {}, '3. What you see'), ...(short ? QUESTIONS.map((q) => el('p', { class: q.good && q.good !== found.answers[q.id] ? 'bad' : '' }, `${q.short}: ${found.answers[q.id]}`)) : [...QUESTIONS.slice(0, 3).map(ask),
       el('p', { class: 'soft' }, 'The next two are in Settings, Accessibility, Display & Text Size. Turn each on by itself, come back, look, then turn it off.'), ...QUESTIONS.slice(3).map(ask)])),
     el('li', { class: 'c' }, el('h3', {}, '4. What the page can tell'),
-      said(supported, supported ? 'Safari accepts the blur. Whether it draws it is part 3’s to say.' : 'This browser can’t draw the blur, so the glass is solid.'),
+      said(BLURS, BLURS ? 'Safari accepts the blur. Whether it draws it is part 3’s to say.' : 'This browser can’t draw the blur, so the glass is solid.'),
       el('p', {}, `Reduce Transparency: ${told(REDUCE.matches, found.told.reduce, reduceKnown)}. Increase Contrast: ${told(CONTRAST.matches, found.told.contrast, true)}.`),
       el('p', {}, !r ? 'Coloured rows: not counted yet. Open this panel again in a minute.' : `${short ? 'Coloured rows' : 'Coloured rows on Service-Desk’s list'}: ${r.wait + r.bad} of ${r.all}${r.so ? ' so far' : ''} (${r.wait} amber, ${r.bad} red), and ${r.under} more inside rolled-up lines.`),
       el('p', { class: 'soft' }, `${phone()}.`)),
@@ -463,6 +481,7 @@ function draw() {
       el('p', { class: 'soft' }, 'For each one: open Control Center and tap Screen Recording (if it isn’t there, add it to Control Center first). Wait for its countdown, come back here, and tap one of the buttons below. After a moment the list scrolls by itself for 10 seconds, then this panel opens again. Stop the recording, then do the same with the other button. Don’t cut the videos.'),
       el('p', {}, 'Then close this panel and scroll back up the list a few times: does it stutter? Say so in your message.'),
       el('p', {}, 'Send these to your Chief of Staff’s chat. If it won’t take a video, keep both on your phone and say so.'),
+      el('p', {}, 'Both settings from part 3 must be off.'),
       reeled,
       el('div', { class: 'two' }, reel('glass', 'Scroll with glass'), reel('solid', 'Scroll with solid'))),
     short ? el('li', {}, press('change', 'Change something', () => { found.changing = true; }))

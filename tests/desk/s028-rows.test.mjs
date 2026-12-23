@@ -69,3 +69,11 @@ test('S-028 AC7: the row of the commit that filed a step is amber, with its word
   assert.match(of(r, 3), /1 waiting on you · 1 change: Work 2/);
   assert.deepEqual(look(html([wait('a', 'question', 2)], { rolls: new Map([[`${REPO}/merge/${sha(3)}`, 1]]) }), 2), [true, 1], 'shown, it takes its own');
 });
+
+test('S-028 AC1, L-0164: in a card\'s top line nothing is cut: a long project\'s name takes a second line, and the kind is never split', () => {
+  const css = readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
+  const rule = (part) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((x) => x[1].trim().endsWith(`.tl-prl-row ${part}`)).map((x) => x[2]).join(' ');
+  assert.match(rule('.top'), /flex-wrap: wrap/);
+  assert.doesNotMatch(rule('.top') + rule('.chip'), /nowrap|ellipsis|overflow: hidden/);
+  assert.match(rule('.ev'), /white-space: nowrap/);
+});

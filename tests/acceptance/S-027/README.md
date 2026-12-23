@@ -18,7 +18,7 @@ No job runs them: the desk's own build runs only the Builder's tests in tests/de
 
 It needs Node 22, Python 3 with PyYAML, Git, Playwright (beside `node`, or its folder in `S027_PLAYWRIGHT`) and Chromium (/opt/pw-browsers/chromium, Playwright's own, or `S027_CHROMIUM`). Samples are small repositories made in `TMPDIR` and removed at the end. S-025's runner (tests/acceptance/S-025/run.cjs) stands beside this one, unchanged, and is still the run for AC12.
 
-**AC1's two times are measured, not tested, once before the release and not with the rest:** `S018_CLONES=<folder> node tests/acceptance/S-027/s027-measure.mjs`, on a machine doing nothing else, about 15 to 25 minutes. It holds AC1's exact setting, prints each median, limit and spread and whether the slowing reached the page's worker, and ends with 1 if a median misses. `--code one` uses the column for the code in one file.
+**AC1's two times are measured, not tested, once before the release and not with the rest:** `S018_CLONES=<folder> node tests/acceptance/S-027/s027-measure.mjs`, on a machine doing nothing else, about 15 to 25 minutes. It holds AC1's exact setting, prints each median, limit and spread and whether the slowing reached the page's worker, and ends with 1 if a median misses. `--code one` uses the column for the code in one file. The desk is served as Cloudflare serves it, over HTTP/2 and with its compression (s027-edge.mjs, with the sources), as the trial behind AC1's limits served it; the ready-made file is gzip already and goes out as it is. Each line gives the bytes sent. Before 23 December 2026 it sent the code uncompressed over HTTP/1.1, 2.4 MB where the site sends about 0.8. No limit, delay, speed or sample changed. It needs `openssl`.
 
 ## Files
 
@@ -38,7 +38,7 @@ It needs Node 22, Python 3 with PyYAML, Git, Playwright (beside `node`, or its f
 
 These pass before the build and must go on passing: the judge's own test (jumps), "its row is rolled into another" and "Could not be found" (jumps), "Nothing needs you" and "on home nothing asks" (count), "within a second" (set), the guard for a list with no set (stop), and the workflow check's own test (job).
 
-Not test files: s027-desk.mjs (the desk served), s027-github.mjs (GitHub), s027-projects.mjs (the sample projects), s027-phone.mjs (the browser, its clock, what is read off the screen), s027-set.mjs (sets made and damaged), s027-world.mjs (all of it put together), s027-steps.mjs (the named steps), s027-jumps-lib.mjs (AC10's judge), and the proof's: s027-standin*.mjs and s027-patch.mjs. While the maker does not exist, s027-set.mjs puts placeholder files on the release, so a check fails on what the owner would see and not on a missing file.
+Not test files: s027-desk.mjs (the desk served), s027-edge.mjs (Cloudflare's edge in front of it, for the measuring alone), s027-github.mjs (GitHub), s027-projects.mjs (the sample projects), s027-phone.mjs (the browser, its clock, what is read off the screen), s027-set.mjs (sets made and damaged), s027-world.mjs (all of it put together), s027-steps.mjs (the named steps), s027-jumps-lib.mjs (AC10's judge), and the proof's: s027-standin*.mjs and s027-patch.mjs. While the maker does not exist, s027-set.mjs puts placeholder files on the release, so a check fails on what the owner would see and not on a missing file.
 
 ## What the Builder provides
 

@@ -54,6 +54,15 @@ const ITEM_PLAN_RE = /^docs\/projects\/(P-\d{3,})\.md$/;
 
 /** The kind of record a path holds, for parsing and caching (null: not read by the desk). */
 export function recordKind(path, model) {
+  // asked of every path of a project's tree at each reading of its records: worked out once for each
+  let of = kinds.get(model);
+  if (!of || of.size > 50_000) kinds.set(model, (of = new Map()));
+  let kind = of.get(path);
+  if (kind === undefined) of.set(path, (kind = kindOfPath(path, model)));
+  return kind;
+}
+const kinds = new Map();
+function kindOfPath(path, model) {
   if (questionName(path)) return 'question';
   if (model === 'v3') {
     if (NOTES_RE.test(path)) return 'notes'; // S-014 (J2, J8): a decision card's Chief of Staff notes
@@ -363,6 +372,7 @@ export function neededReads(project, tree, records, now, ctx = {}) {
   const compare = [];
   const optBlobs = [];
   const optHist = [];
+  const dates = { blobs: [], history: [] };
   const addTo = (list, path) => {
     const e = tree.get(path);
     const kind = recordKind(path, project.model);
@@ -450,6 +460,10 @@ export function neededReads(project, tree, records, now, ctx = {}) {
       }
       if (open.some((c) => DECISION_GATES.includes(c.gate))) for (const path of [...tree.keys()].sort()) if (LOG_RE.test(path)) addTo(optBlobs, path);
     }
+
+    // S-027 AC6: the optional reads asked for up to here are those that date what waits, so the count needs them
+    dates.blobs = optBlobs.map((b) => b.path);
+    dates.history = [...optHist];
 
     // Rulings (AC20): each ruling's answered time; for those inside the 30 days, its question's
     // raised time; for those whose question has a history, the ruling's `Ruling:` line. These feed
@@ -564,7 +578,7 @@ export function neededReads(project, tree, records, now, ctx = {}) {
     for (const path of tree.keys()) if (isSprintPath(path)) add(path);
   }
   // S-023 (AC1, AC3): the commit adding each hold card, one alone too, in a project of either model (round 2, finding 3).
-  for (const p of holdPaths(tree)) if (!history.has(p) && !hist.includes(p) && !optHist.includes(p)) optHist.push(p);
+  for (const p of holdPaths(tree)) if (!history.has(p) && !hist.includes(p) && !optHist.includes(p)) { optHist.push(p); dates.history.push(p); }
   // AC54 (the MD sandbox only): README.md's first paragraph, for every project, a v2.5 one too.
   // Optional like J11's other reads: it never holds a read back or makes it fail.
   if (ctx.j11) addTo(optBlobs, README_PATH);
@@ -588,7 +602,8 @@ export function neededReads(project, tree, records, now, ctx = {}) {
     const sid = project.model === 'v3' && rec && typeof rec.text === 'string' ? askedInSession(rec.text, 'v3') : null;
     if (sid) add(sessionPathOf(sid));
   }
-  return { blobs: want, history: hist, compare, optional: { blobs: optBlobs, history: optHist.filter((p) => !hist.includes(p)) } };
+  // `dates` (S-027 AC6): of the optional reads, the paths whose reads date what waits
+  return { blobs: want, history: hist, compare, dates, optional: { blobs: optBlobs, history: optHist.filter((p) => !hist.includes(p)) } };
 }
 
 /** The Chief of Staff's session file for a session id (J13). */

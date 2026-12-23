@@ -63,7 +63,7 @@ describe('S-029 the join', { concurrency: 1 }, () => {
   });
 
   test('J1: where the joining tool\'s version is not the record\'s, the deploy\'s command stops', async () => {
-    const dir = await copy({ src: false }); passes(await join(dir), 'the join as it is'); const d2 = await copy({ src: false }); const r = record(d2); r.tool = 'esbuild 0.28.0'; assert.notEqual(r.tool, record(dir).tool); write(d2, 'src/joined.json', `${JSON.stringify(r, null, 2)}\n`);
+    const dir = await copy({ src: false }); passes(await join(dir), 'the join as it is'); const d2 = await copy({ src: false }); const r = record(d2); r.tool = 'esbuild 0.0.1'; assert.notEqual(r.tool, record(dir).tool); write(d2, 'src/joined.json', `${JSON.stringify(r, null, 2)}\n`);
     stops(await join(d2), 'the record names another version');
   });
   test('AC3, J1: where a fingerprint differs, the deploy\'s command stops: for each of the four files, changed or misnamed, and with no record', async () => {
@@ -105,7 +105,7 @@ describe('S-029 the build', { concurrency: 1 }, () => {
   });
   test('J1: a record that differs from the join in any way fails the build: its tool, a fingerprint, a list of files, a file more or fewer, no record', async () => {
     const dir = await copy(); record(dir); passes(await build(dir), 'the build as it is'); const kept = read(dir, 'src/joined.json'); const errs = [];
-    const ways = { 'another version of the tool': (r) => { r.tool = 'esbuild 0.28.0'; }, 'another fingerprint': (r) => { r.files['tl-build.js'].sha256 = sha('x'); }, 'a file left out of a list': (r) => { r.files['app.js'].from.pop(); }, 'a file more': (r) => { r.files['sw.js'] = { from: ['sw.js'], sha256: shaOf(dir, 'sw.js') }; }, 'a file fewer': (r) => { delete r.files[EARLY]; } };
+    const ways = { 'another version of the tool': (r) => { r.tool = 'esbuild 0.0.1'; }, 'another fingerprint': (r) => { r.files['tl-build.js'].sha256 = sha('x'); }, 'a file left out of a list': (r) => { r.files['app.js'].from.pop(); }, 'a file more': (r) => { r.files['sw.js'] = { from: ['sw.js'], sha256: shaOf(dir, 'sw.js') }; }, 'a file fewer': (r) => { delete r.files[EARLY]; } };
     for (const [what, f] of Object.entries(ways)) { const r = JSON.parse(kept); f(r); write(dir, 'src/joined.json', `${JSON.stringify(r, null, 2)}\n`); if ((await build(dir)).code === 0) errs.push(`${what}: the build passes`); }
     fs.rmSync(path.join(dir, 'src/joined.json')); if ((await build(dir)).code === 0) errs.push('no record: the build passes');
     assert.deepEqual(errs, []);
@@ -114,6 +114,11 @@ describe('S-029 the build', { concurrency: 1 }, () => {
     const dir = await copy(); record(dir); plant(dir, 'globalThis.s029Order = joined;'); stops(await build(dir), 'a new page file, not synced');
     passes(await sync(dir), 'sync'); passes(await build(dir), 'the build after sync'); assert.ok(record(dir).files['app.js'].from.includes('s029-plant.js'));
     const old = await copy(); const r = record(dir); assert.notEqual(r.files['app.js'].sha256, record(old).files['app.js'].sha256);
+  });
+  test('J1: an index.html with no early lines: the build fails and the deploy\'s command stops; one sync puts the lines and the record right', async () => {
+    const dir = await copy(); const [html, kept] = [read(dir, 'src/public/index.html'), read(dir, 'src/joined.json')]; const none = html.replace(/^.*rel="modulepreload".*\n/gm, ''); assert.notEqual(none, html);
+    write(dir, 'src/public/index.html', none); stops(await build(dir), 'the build'); stops(await join(dir), 'the join'); write(dir, 'src/public/index.html', none);
+    passes(await sync(dir), 'sync'); passes(await build(dir), 'the build after one sync'); assert.equal(read(dir, 'src/public/index.html'), html); assert.equal(read(dir, 'src/joined.json'), kept);
   });
   // Each of these is planted beside a fair twin, which the same build passes: so the build stops at the fault itself.
   const FAULTS = {

@@ -47,7 +47,8 @@ describe('S-029 the workflows', { concurrency: 1 }, () => {
     const rest = structuredClone(is); rest.jobs.build.steps = steps.slice(0, -2).map((s, k) => { if (k) return s; const w = { ...s.with }; delete w['fetch-depth']; return { ...s, with: w }; }); assert.deepEqual(rest, WAS.build);
     assert.ok(look.run.includes(LOOK), `the step runs \`${LOOK}\``); assert.equal(check.name, 'Browser check'); assert.equal(String(check.run).trim(), 'node tests/desk/browser/s029-joined.mjs');
     for (const s of [look, check]) { assert.ok(!('continue-on-error' in s), `${s.name}: its failure must fail the job`); assert.doesNotMatch(JSON.stringify(s), /secrets\./); assert.ok(!('uses' in s)); }
-    assert.ok(!('working-directory' in check));
+    // Nothing else may be on them: with `working-directory: src`, git would find no changed file and the check would be skipped each time, unseen.
+    for (const s of [look, check]) { assert.deepEqual(Object.keys(s).filter((k) => !['name', 'id', 'if', 'run', 'shell'].includes(k)), [], `"${s.name}" carries more than a name, an id, a condition, its command and its shell`); assert.ok(s.shell === undefined || s.shell === 'bash', `"${s.name}": shell`); }
   });
   test('AC2: the browser check runs on a pull request that changes src/** or tests/**, and is skipped, the job passing, on any other and on a push to main', async () => {
     const [look, check] = build().jobs.build.steps.slice(-2); assert.equal(check.name, 'Browser check'); const errs = [];

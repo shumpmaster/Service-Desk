@@ -38,6 +38,8 @@ The plan fixes most names. These it leaves open, or they come from S-027's build
 - **`src/tools/join.mjs`** stops by ending with a code other than 0. What it leaves in the four files when it stops is not checked.
 - **Sync and build find the joining tool in `src/node_modules/esbuild`,** where `npm --prefix src ci` puts it. The deploy has none there, and passes `--tool`.
 - **`tests/desk/browser/s029-joined.mjs`** is run as `node tests/desk/browser/s029-joined.mjs` from the repository root, after `npm --prefix src ci`. It ends with 0 or not. **`S029_CHROME`, if set, is the browser's path, and it uses no other.** It prints the browser's version ("Chrome/158.0.1.2" will do). With `GITHUB_ACTIONS=true` and no browser there, it fails and says that Chrome or the browser is at fault. It may use S-027's files that load no package, but not s027-phone.mjs, which loads Playwright.
+- **One `npm --prefix src run sync` settles everything:** index.html's early lines first, then the record, which is made from them.
+- **The two new steps in desk-build.yml** carry only `name`, `id`, `if`, `run` and, if wanted, `shell: bash`. The first hands its note on through `GITHUB_OUTPUT` (`steps.<id>.outputs.<name>`) or `GITHUB_ENV` (`env.<name>`). The check reads an `if:` made of `github.event_name`, those two, strings in single quotes, `==`, `!=`, `&&`, `||`, `!`, brackets, `true`, `false` and `success()`, with or without `${{ }}`. Any other form it refuses by name; that says the check cannot read it, not that it is wrong.
 - **Marks the page keeps:** `[data-screen="home"]`, `[data-k="tl-page"]` with `reading` while greyed, `[data-k="tl-now"]`, `[data-screen="needs"]`, `#view`, and S-027's own named steps.
 
 **S-027's tests and AC1's times on a joined copy** (AC1, AC2's last point) are run by hand, once, before the merge:
@@ -46,7 +48,19 @@ The plan fixes most names. These it leaves open, or they come from S-027's build
     S018_CLONES=<clones> node --test <new folder>/tests/acceptance/S-027/
     S018_CLONES=<clones> node <new folder>/tests/acceptance/S-027/s027-measure.mjs --code one
 
+Once S-028 has merged, its locked checks are run on the joined copy too: `node --test <new folder>/tests/acceptance/S-028/`.
+
 The second is S-027's own run, with its own clocks and limits; the third wants a machine doing nothing else. The copy has no `.git`.
+
+## If main changes first
+
+A red for one of these reasons is not the build's fault, and the Builder changes nothing here for it. The Check author does, in a commit of its own:
+
+- **desk-build.yml or desk-deploy.yml changes on main for another plan.** s029-workflows.json is made again from main's two files as they stand without S-029's steps, read by PyYAML, with the key `on` written as text:
+
+      python3 -c 'import json, yaml; print(json.dumps({k: {("on" if a is True else a): b for a, b in yaml.safe_load(open(f".github/workflows/desk-{k}.yml")).items()} for k in ("build", "deploy")}, indent=1, ensure_ascii=False))' > tests/acceptance/S-029/s029-workflows.json
+
+- **The wrangler version changes.** s029-join.test.mjs names 4.148.0 in "the desk gains no package", and that line follows. If a new wrangler brings another esbuild, `src/joined.json` changes too: that part is the change's own, by one sync. The checks read the tool's version from the tool.
 
 ## The proof
 
@@ -70,18 +84,21 @@ The second is S-027's own run, with its own clocks and limits; the third wants a
 | `commits` | sync writes the joined files into src/public/ | join |
 | `from-unread` | the build does not compare the lists of files | join |
 | `from-short`, `unsorted` | a list is short, or not sorted | join |
+| `sync-twice` | one sync does not settle the record, only a second | join |
 | `timed` | "couldn't load" after a minute | page |
 | `silent` | it is never said | page |
 | `start-silent` | it is not said where app.js fails as it starts | page |
 | `any-file` | it is said when any file fails | page |
 | `any-time` | it is said for an error on a drawn page | page |
 | `no-reload`, `small-button` | Reload does nothing, or is too small | page |
+| `desk-silent` | app.js says nothing when sandbox.js throws as it starts | page |
 | `ask-twice` | the early request is not taken over | page |
 | `early-needed` | app.js cannot do without the early file | page |
 | `blind-home`, `blind-project`, `blind-needs`, `blind-worker`, `blind-files`, `blind-rules` | the browser check does not look at that one thing | check, each its own test |
 | `skips` | a missing browser is skipped on GitHub | check |
 | `no-chrome-version` | the browser's version is not printed | check |
 | `job-skipped`, `shallow`, `may-fail` | the job is skipped; no fetch-depth; a failed check passes the job | workflows |
+| `in-src` | the step that looks for changed files runs in src/, where git finds none | workflows |
 | `swallowed` | a failure of git is hidden | workflows |
 | `renames` | files that left src/ or were moved are missed | workflows |
 | `every-pull`, `on-push` | the browser check runs on every pull request, or on a push | workflows |
@@ -92,7 +109,7 @@ The second is S-027's own run, with its own clocks and limits; the third wants a
 
 - **"Every name kept"** is checked on a planted function and its parameter, whose names must stand in the joined file. Functions nothing uses may be left out.
 - **"Still asks for a code file"** is checked for `import(` of a name worked out as the page runs, and for a worker other than `tl-build.js`. A script tag made by the page cannot be seen in the text; the browser check must catch it, and s029-check.test.mjs plants one.
-- **J2's "`app.js` arrives first".** Chromium itself holds `app.js` back until the early file, which stands first in the page's head, has come, so this did not happen here in five seconds of holding. The check shows the late early file, and would show the other order in a page that allows it.
+- **J2's "`app.js` arrives first".** Chromium itself holds `app.js` back until the early file, which stands first in the page's head, has come, so this did not happen here in five seconds of holding. The check shows the late early file. The gap is safe by the web's own rules: `early.js` is a plain script in the head, which the page waits for, and `app.js` is a module, which runs only once the page is read, so the order cannot turn while src/public/index.html:9 stays as it is. tests/desk/md-sandbox.test.mjs:650 holds that line.
 - **AC4's "nothing else"** (S-001 AC91 (k)): the screen reads only the words and "Reload"; a cross beside them may be drawn or typed. Its colours are the Design reviewer's.
 
 ## Not covered here

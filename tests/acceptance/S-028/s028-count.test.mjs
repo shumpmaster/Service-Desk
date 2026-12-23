@@ -11,9 +11,10 @@ const counted = async (w, hash, n = '10') => { const s = await (await phone(w)).
 const both = async (s) => { const o = await s.look(); const b = await s.bar(); return { bar: b.there ? b.count : 'gone', badge: o.badge, name: b.name, label: o.badgeLabel }; };
 const agree = async (s) => { let e; for (const end = Date.now() + 4000; ;) { e = same(await both(s)); if (!e.length || Date.now() > end) return e; await sleep(80); } };
 const same = (x) => { const e = []; if ((x.bar || '') !== (x.badge || '')) e.push(`the bar counts ${x.bar} and the badge ${x.badge}`); if (x.name !== x.label) e.push(`the bar is named "${x.name}" and the badge "${x.label}"`); return e; };
+const went = (f) => { const l = f.filter((x, i) => i && x.face && f[i - 1].face && (x.face.w !== f[i - 1].face.w || Math.abs(x.y - f[i - 1].y) > 0.5)).slice(0, 6).map((x) => `${Math.round(x.face.w)} wide at ${Math.round(x.y)}`); return l.length ? `: the bar and the page's place, ${l.join(', ')}` : ''; };
 const NEW = (f) => f.filter((x) => x.news);
 
-test('S-028 J1, AC3: the count, and what newly waits', { concurrency: 3 }, async (t) => {
+test('S-028 J1, AC3: the count, and what newly waits', { concurrency: 2 }, async (t) => {
   const all = []; const sub = (...a) => all.push(t.test(...a));
 
   // join-test: S-028/J1
@@ -40,7 +41,7 @@ test('S-028 J1, AC3: the count, and what newly waits', { concurrency: 3 }, async
 
   sub('AC3: something newly waits: the bar is full, once, with "1 new" for 3 seconds; a screen reader hears "1 new thing needs you, 11 in all"; nothing opens', async (u) => {
     const w = await world(u); const s = await counted(w, P(SD)); await s.record(); await s.ask('P-001-brand-new'); await s.pace(8); await s.see('eleven', (x) => x.bar.count === '11', 90000); await s.page.waitForTimeout(12000); const f = await s.stopped(); const n = NEW(f);
-    assert.ok(n.length > 0, '"1 new" never showed'); assert.deepEqual([...new Set(n.map((x) => x.news))], ['1 new']); const thin = n.filter((x) => !x.full); assert.ok(!thin.length || thin[thin.length - 1].real - n[0].real < 250, `it was not full with it, for ${thin.length} of ${n.length} frames, the last ${Math.round((thin.at(-1) || n[0]).real - n[0].real)} ms after it came`); const long = (n[n.length - 1].t - n[0].t) / 1000; assert.ok(long > 1.8 && long < 4.6, `it stood ${long.toFixed(1)} s, or came twice`); assert.ok(f.some((x) => x.said.includes('1 new thing needs you, 11 in all')), `a screen reader heard: ${[...new Set(f.map((x) => x.said))].join(' / ')}`); assert.ok(f.every((x) => x.panel === null), 'the panel opened by itself');
+    assert.ok(n.length > 0, '"1 new" never showed'); assert.deepEqual([...new Set(n.map((x) => x.news))], ['1 new']); assert.ok(n.every((x) => x.full), `it was not full with it${went(f)}`); const long = (n[n.length - 1].t - n[0].t) / 1000; assert.ok(long > 1.8 && long < 4.6, `it stood ${long.toFixed(1)} s, or came twice`); assert.ok(f.some((x) => x.said.includes('1 new thing needs you, 11 in all')), `a screen reader heard: ${[...new Set(f.map((x) => x.said))].join(' / ')}`); assert.ok(f.every((x) => x.panel === null), 'the panel opened by itself');
   });
 
   sub('AC3: a step found while the desk was hidden is told when it is shown again, for 3 seconds of a phone\'s own time', async (u) => {
@@ -49,7 +50,7 @@ test('S-028 J1, AC3: the count, and what newly waits', { concurrency: 3 }, async
   });
 
   sub('AC3: a read that changes nothing never moves it', async (u) => {
-    const w = await world(u); const s = await counted(w, P(SD)); await w.quietly(); const polls = w.api('poll').length; await s.record(); w.push(SD, 1); await s.pace(20); const end = Date.now() + 40000; while (Date.now() < end && w.api('poll').length < polls + 2) await sleep(100); await sleep(1500); const f = await s.stopped(); assert.ok(w.api('poll').length >= polls + 2, 'no read came'); assert.deepEqual([...new Set(f.map((x) => JSON.stringify(x.face)))].length, 1, 'the bar moved'); assert.equal(NEW(f).length, 0);
+    const w = await world(u); const s = await counted(w, P(SD)); await w.quietly(); const polls = w.api('poll').length; await s.record(); w.push(SD, 1); await s.pace(20); const end = Date.now() + 40000; while (Date.now() < end && w.api('poll').length < polls + 2) await sleep(100); await sleep(1500); const f = await s.stopped(); assert.ok(w.api('poll').length >= polls + 2, 'no read came'); assert.deepEqual([...new Set(f.map((x) => JSON.stringify(x.face)))].length, 1, `the bar moved${went(f)}`); assert.equal(NEW(f).length, 0);
   });
 
   await Promise.all(all);

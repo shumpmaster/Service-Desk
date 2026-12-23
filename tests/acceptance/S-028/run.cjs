@@ -1,8 +1,8 @@
 // join-test: S-028/J1
 // join-test: S-028/J2
 // Runs S-028's locked checks: `node --test tests/acceptance/S-028/`. Each *.test.mjs here is a part of its own, in a
-// process of its own: the one that times the panel first, alone, then the rest, S028_PARTS side by side (3 when not
-// set), the longest first. Check author, from specs/S-028.md (frozen 2026-12-23). Stdlib only.
+// process of its own: the one that times the panel first, alone, then the rest, S028_PARTS side by side (one at a
+// time when not set), the longest first. Check author, from specs/S-028.md (frozen 2026-12-23). Stdlib only.
 const { test, describe } = require('node:test');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
@@ -19,7 +19,7 @@ const run = async (f) => {
 };
 describe('S-028', () => {
   for (const f of files.filter((x) => ALONE.test(x))) test(f, () => run(f));
-  describe('side by side', { concurrency: Math.max(1, Number(process.env.S028_PARTS) || 3) }, () => {
+  describe('side by side', { concurrency: Math.max(1, Number(process.env.S028_PARTS) || 1) }, () => {
     for (const f of files.filter((x) => !ALONE.test(x))) test(f, () => run(f));
   });
 });

@@ -8,7 +8,7 @@ import { world, phone, SD, ML, PF, P, repo, STEPS, sleep, still, answered } from
 const STOP = `${repo(SD)}/stop/queue/P-001-stop-1.md`;
 const lanes = (t) => { const all = []; return { sub: (...a) => { all.push(t.test(...a)); }, done: () => Promise.all(all) }; };
 
-test('S-028 AC4: the panel', { concurrency: 3 }, async (t) => {
+test('S-028 AC4: the panel', { concurrency: 2 }, async (t) => {
   const w = await world(t); const ph = await phone(w); await (await ph.open('#/t/')).page.close(); const order = STEPS(w); // the sample's ten, in S-020 J4's rank
   const { sub, done } = lanes(t);
 
@@ -94,7 +94,7 @@ test('S-028 AC4: the panel', { concurrency: 3 }, async (t) => {
   await done(); assert.deepEqual(ph.errors, []);
 });
 
-test('S-028 AC4: a read while it is open', { concurrency: 3 }, async (t) => {
+test('S-028 AC4: a read while it is open', { concurrency: 2 }, async (t) => {
   const { sub, done } = lanes(t);
   sub('a step answered and one newly asked: the cards change, the panel stays, and the card under the owner\'s finger does not move', async (u) => {
     const w = await world(u); const ph = await phone(w); const s = await ph.open('#/t/'); await s.full(); await s.openPanel(); const id = 'status:P-003'; await s.x((x) => { const e = window.__x.panel().querySelector(`[data-wait="${x}"]`); e.scrollIntoView({ block: 'center' }); }, id); await still(s); await s.page.waitForTimeout(200);

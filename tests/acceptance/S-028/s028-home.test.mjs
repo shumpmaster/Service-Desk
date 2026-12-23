@@ -9,7 +9,7 @@ const EV = [`${OWNER}/${SD}/gate/queue/P-002-criteria-2.md`, `${OWNER}/${SD}/sto
 const cardsOnPage = (s) => s.x(() => [...document.querySelectorAll('main [data-wait]')].filter((e) => window.__x.shown(e) && !e.closest('[role="dialog"]')).map((e) => e.dataset.wait));
 const focus = (s) => s.x(() => { const e = document.activeElement; const p = window.__x.panel(); return { bar: e === window.__x.bars()[0], inside: !!(p && p.contains(e)), heading: !!(p && e === window.__x.heading(p)), what: `${e.tagName} "${window.__x.name(e).slice(0, 40)}"` }; });
 
-test('S-028 AC5, AC6: names, keyboard, comfort settings, and home', { concurrency: 3 }, async (t) => {
+test('S-028 AC5, AC6: names, keyboard, comfort settings, and home', { concurrency: 2 }, async (t) => {
   const w = await world(t); const ph = await phone(w); await (await ph.open('#/t/')).page.close(); const all = []; const sub = (...a) => all.push(t.test(...a));
 
   sub('AC5: the bar is a button named as the badge is, says whether the panel is open, and drawn back is still there by name', async () => {
@@ -33,12 +33,11 @@ test('S-028 AC5, AC6: names, keyboard, comfort settings, and home', { concurrenc
   });
 
   sub('AC5: with reduced motion the panel and the bar change at once, with no slide; without it the panel slides from the right', async () => {
-    for (const [reduced, last] of [[true, true], [false, false], [false, false], [false, true]]) { // the slide: three looks, since a busy machine can paint too few frames of one
+    for (const reduced of [true, false]) {
       const s = await ph.open(P(SD), { media: reduced ? { reducedMotion: 'reduce' } : {} }); await s.full(); await s.record(); await s.tapBar(); await s.see('the panel', (o) => o.panel.open); await s.page.waitForTimeout(700); const f = (await s.stopped()).filter((x) => x.panel !== null); const xs = [...new Set(f.map((x) => Math.round(x.panel)))];
-      if (!last && xs.length <= 2) { await s.page.close(); continue; }
       if (reduced) assert.ok(xs.length <= 2, `it slid, through ${xs.join(', ')}`); else { assert.ok(xs.length > 2, `it stood at ${xs.join(', ')} only`); assert.ok(xs[0] > xs[xs.length - 1], 'it did not come from the right'); }
       if (reduced) { await s.tapBar(); await s.shut(); await s.page.waitForTimeout(700); await s.record(); const drew = async () => { for (const end = Date.now() + 5000; Date.now() < end && !(await s.x(() => { const r = window.__x.rec; return r.length > 0 && r[r.length - 1].full; }));) await s.page.waitForTimeout(50); }; await drew(); const stop = await s.keepScrolling(3); await s.see('the bar drawn back', (o) => o.bar.back, 10000); await s.page.waitForTimeout(200); await stop(); await s.see('the bar full', (o) => o.bar.full); await drew(); const sizes = [...new Set((await s.stopped()).map((x) => `${Math.round(x.face.w)}x${Math.round(x.face.h)}`))]; assert.deepEqual(sizes.sort(), ['28x104', '5x64'], 'the bar passed through other sizes'); }
-      await s.page.close(); if (!reduced) break;
+      await s.page.close();
     }
   });
 

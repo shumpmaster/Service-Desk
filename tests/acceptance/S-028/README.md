@@ -8,7 +8,7 @@ They open the real desk in Chromium at 390 by 844, tap it and read the screen an
 
 `node --test tests/acceptance/S-028/` from the repository root. No job runs it: the Builder runs the part a step touches and the whole before handing over, the Orchestrator the whole before a merge, the Reviewer once with no `S028_DESK` set.
 
-- The part that times the panel runs first, alone; the rest run three side by side (`S028_PARTS=1` or `2` on a busy machine). Two side by side on S-027's build, on a machine shared with other work, it took 4 min 16 s to 5 min 30 s.
+- The part that times the panel runs first, then the rest one at a time, two tests at once in each: several browsers side by side made a busy machine look like a late desk. `S028_PARTS=2` or `3` runs parts side by side on a quiet machine. On S-027's build it takes 6 to 9 minutes.
 - One part: `node --test tests/acceptance/S-028/s028-bar.test.mjs`.
 - It needs what S-027's does (its README). Samples are made in `TMPDIR` and removed.
 - **On a busy machine a time can fail for nothing.** The checks look again before they count a colour, hold AC4's 100 and 600 ms by the median of five openings, done once more if missed, and AC3's 0.6 s by the middle of three. If one part alone fails on a time, run that part by itself before believing it.
@@ -36,6 +36,7 @@ Not test files: run.cjs (the runner), s028-lib.mjs (the phone's reading of the b
 - Each waiting card: `[data-wait]` with its step, in the panel and on the tab. Each row: `[data-event]`; the pointer: `.tl-centre`; a greyed list: S-027's `reading` class.
 - **An icon is drawn in `currentColor`**, as today's are: the icon check finds its pixels by giving it another colour.
 - Names of today's desk that must stay: `.tl-tabbar`, `.tl-mc`, `.tl-pill.proj`, `.tl-lv`, `[data-row]`, `[data-k="tl-round-now"]` (the round button, whatever its spoken name) and `[data-k="tl-list"]`; the spoken names Back, Bell, More, "What the words mean", ": switch project" and ": go to a phase".
+- **The owner's scroll and the desk's own.** S-027's desk moves the page by itself to hold the reader's row as a read lands (16 px in the samples). That is no scroll of the owner's, so it may not draw the bar back: AC3, "A read that changes nothing never moves it". A check's own scroll begins with a touch and reports a wheel turn with each step.
 - Made-up rows go through `node tests/desk/S-018/adapter.mjs`, its `view` case.
 - **S-027's named steps.** tests/desk/S-027/steps.mjs must open the panel when S-028 is built: on home, go home first, then tap home's line or the bar; on a project's page, tap the bar. It exports only the named steps and counts.
 
@@ -66,7 +67,7 @@ Meaning only, words unchanged ("home's rows", or the project's, are the rows of 
 `S028_DESK=right` lays a small desk of the Check author's own over the page; it passes. `S028_DESK=<fault>` breaks one thing in it, and the matching test fails for that reason:
 
 - **bar:** neverback late rest noup sliverglass sliverfaint secondtap barleaves tapfull jumpback focusback pointer oversheet sheets onneeds whennone nobar barsize touch covers
-- **count:** badgeapart zero hundred noplus plusnew nonudge say nudgelong hiddennew opensitself rereadmoves
+- **count:** badgeapart zero hundred noplus plusnew nonudge say nudgelong hiddennew opensitself rereadmoves ownscroll
 - **panel:** outside noswipe noescape swapfold jump scrolls noreload backpage staysdialog shortdialog closesonread fingermoves oneless order oneproject nobanner noparts decidetop decidecloses sheetpage
 - **timing:** ownread slow oftenslow
 - **cards:** notrecorded noundo codefirst smalltitle gap bigbuttons smalltouch cut needsold
@@ -74,10 +75,28 @@ Meaning only, words unchanged ("home's rows", or the project's, are the rows of 
 - **rows:** norows indent movewords rollwords hidefail tagbg handover allfailed nolisted verdict mention nodeploy washring noline contrastline forced greyfade
 - **glass:** topblur oldtabs noquestion glassvalue glassopacity contrastglass notokens badtoken nohalo dimtext
 
+## Changed since the Critic's first review
+
+**Stricter than the first version:** AC4's 100 and 600 ms, by the median of five openings (all five done once more if missed), not the best of up to 24; AC3's 0.6 s, the middle of three stops within 520 to 760 ms, not one of four within 400 to 1,300; "99+" only; focus stays inside the panel; the "?" button; no dialog by the second frame after Show on timeline, not within 200 ms; a failed step among the others of a rolled-up line; session starts and handovers.
+
+**Asks less than an earlier version did:**
+
+| Check | Before | Now | What it no longer catches |
+| --- | --- | --- | --- |
+| The cards' buttons on a narrow screen (cards) | 320 px | 360 px, the width the plan names (AC1) | buttons that break between 320 and 360 px |
+| "A scroll of 30 px draws it back" (bar; not in the first version) | seen within 0.3 s of the scroll | seen within 2.5 s, on a clock five times slower: half a second of the desk's | a bar that draws back up to half a second late after a short scroll |
+| The bar's look on each screen (bar) | as soon as it is full | once its number is in, waiting 8 s at most | a number that comes late there; one that never comes still fails |
+| The cards as drawn (cards) | at once | once they have stood still for half a second | a card drawn wrong for a moment, then right |
+| Every scroll a check makes (all) | one touch as it starts | a wheel turn reported with each step too | a desk that loses a long scroll because no touch follows the first, as in the glide after a flick; try that on the iPhone |
+| A handover row's colour (rows; not in the first version) | - | judged at both edges, not in the middle, where its own card stands | a colour missing in the middle alone |
+
+The step answered with the panel open (count) waits 90 s at 4 times the pace, not 60 at 6: the same six minutes of the desk's time.
+
 ## Only an iPhone shows
 
 Try AC2 to AC5, AC7 and AC8 on a real one, with VoiceOver, before the owner is asked:
 
+- a hard flick down and the glide after it: the bar stays drawn back until the page stops
 - a swipe in from the screen's left or right edge, and Safari's own Back swipe, with the panel open and shut
 - VoiceOver: the bar's name, "1 new thing needs you" spoken once, moving inside the panel, its two-finger scrub to close
 - the phone's keyboard: the bar gone while it is up, and back after

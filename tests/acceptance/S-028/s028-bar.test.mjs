@@ -12,7 +12,7 @@ const meet = (a, b) => a.x < b.r - 0.5 && b.x < a.r - 0.5 && a.y < b.b - 0.5 && 
 // The controls the bar must stand clear of: the round button, the tab bar and the top row.
 const fixed = (s) => s.x(() => [['the round button', '[data-k="tl-round-now"],[data-tonow]'], ['the tab bar', '.tl-tabbar'], ['the top row', '.tl-top a,.tl-top button,.tl-pills summary,.tl-pills a,.tl-hh-top a']].flatMap(([n, q]) => [...document.querySelectorAll(q)].filter((e) => window.__x.shown(e)).map((e) => [n, window.__x.box(e.getBoundingClientRect())])));
 
-test('S-028 AC2, AC3: the bar', { concurrency: 3 }, async (t) => {
+test('S-028 AC2, AC3: the bar', { concurrency: 2 }, async (t) => {
   const w = await world(t); const ph = await phone(w); await (await ph.open('#/t/')).page.close(); const all = []; const sub = (...a) => { all.push(t.test(...a)); };
 
   for (const [name, hash] of Object.entries(SCREENS)) {
@@ -90,11 +90,8 @@ test('S-028 AC2, AC3: the bar', { concurrency: 3 }, async (t) => {
   sub('AC3: drawn back, it takes the first touch: on home and on a project\'s page one tap on it opens the panel', async () => {
     const errs = [];
     for (const [n, hash] of [['home', '#/t/'], ['a project\'s page', P(SD)]]) {
-      let miss = null; for (let k = 0; k < 2; k += 1) { // a busy machine can let the bar fill out between the look and the tap: once more, then it counts
-        const s = await ph.open(hash); await s.page.setViewportSize({ width: 390, height: 600 }); await s.full(); const stop = await s.keepScrolling(1); await s.see(`the bar drawn back on ${n}`, (o) => o.bar.back, 10000); await s.tapBar(); await stop();
-        miss = await s.see('the panel', (o) => o.panel.open, 3000).then(() => null, (e) => `${n}: ${e.message}`); await s.page.close(); if (!miss) break;
-      }
-      if (miss) errs.push(miss);
+      const s = await ph.open(hash); await s.page.setViewportSize({ width: 390, height: 600 }); await s.full(); const stop = await s.keepScrolling(1); await s.see(`the bar drawn back on ${n}`, (o) => o.bar.back, 10000); await s.tapBar(); await stop();
+      await s.see('the panel', (o) => o.panel.open, 3000).catch((e) => errs.push(`${n}: ${e.message}`)); await s.page.close();
     }
     assert.deepEqual(errs, []);
   });

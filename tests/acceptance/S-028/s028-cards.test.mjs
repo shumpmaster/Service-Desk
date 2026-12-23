@@ -28,7 +28,7 @@ async function at(ph, where, opts = {}) { const s = await ph.open(where === 'pan
 // Until every step is drawn and its cards have stood as they are for half a second, so none is measured half drawn.
 async function rest(s) { const look = () => s.x(() => JSON.stringify([...document.querySelectorAll('[data-wait],[data-wait] button,[data-wait] a')].filter((e) => window.__x.shown(e)).map((e) => { const b = e.getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height)]; }))); let k = ''; let n = 0; for (const end = Date.now() + 8000; Date.now() < end && n < 5;) { const v = await look(); n = v === k && v !== '[]' ? n + 1 : 0; k = v; await s.page.waitForTimeout(100); } }
 
-test('S-028 AC1: the waiting cards', { concurrency: 3 }, async (t) => {
+test('S-028 AC1: the waiting cards', { concurrency: 2 }, async (t) => {
   const w = await world(t); const ph = await phone(w); await (await ph.open('#/t/')).page.close(); const all = []; const sub = (...a) => all.push(t.test(...a));
 
   for (const where of ['panel', 'Needs you tab']) {

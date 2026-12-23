@@ -63,7 +63,8 @@ const reader = () => {
   const panel = () => dialogs().filter(shown).find((d) => heading(d) && /^Needs you\b/.test(name(d))) || null;
   const bars = () => all('button,[role="button"]').filter((e) => shown(e) && !e.closest('[role="dialog"],nav,summary') && /^(Close )?Needs you\b/.test(name(e)));
   const finger = (d) => { const t = document.elementFromPoint(150, 420) || document.body; for (const k of ['touchstart', 'touchmove', 'touchend']) t.dispatchEvent(new Event(k, { bubbles: true })); t.dispatchEvent(new WheelEvent('wheel', { bubbles: true, deltaY: d })); }; // so the desk knows the owner moved the page
-  const X = window.__x = { finger, all, box, words, cs, shown, name, boxes, dialogs, heading, panel, bars, clear };
+  const wheel = (d) => document.body.dispatchEvent(new WheelEvent('wheel', { bubbles: true, deltaY: d })); // and goes on knowing it, step by step, as a real one goes on telling it
+  const X = window.__x = { finger, wheel, all, box, words, cs, shown, name, boxes, dialogs, heading, panel, bars, clear };
   const news = (e) => all('*', e).concat(e.nextElementSibling ? [e.nextElementSibling] : [], e.previousElementSibling ? [e.previousElementSibling] : []).filter((x) => shown(x) && x.getClientRects().length && /^\d+ new$/.test(words(x))).map(words)[0] || null;
   X.face = (e) => { let best = null; for (const b of boxes(e)) { if (/\bnew\b/.test(b.words) && !b.e.contains(e) && !b.e.querySelector('svg')) continue; const a = b.r.width * b.r.height; if (!best || a > best.a + 0.01) best = { a, ...b }; } return best; };
   X.bar = () => {
@@ -123,17 +124,17 @@ function more(s, w) {
     panel: () => page.evaluate(() => window.__x.panelNow()),
     async see(what, f, ms = 4000) { const end = Date.now() + ms; let o; for (;;) { o = { bar: await s.bar(), panel: await s.panel() }; if (f(o)) return o; if (Date.now() > end) throw new Error(`never saw ${what}: the bar ${short(o.bar)}; the panel ${o.panel.open ? `open, "${o.panel.heading}", ${o.panel.waits.length} cards` : 'not open'}; at ${await page.evaluate(() => location.hash)}`); await page.waitForTimeout(25); } },
     // The bar, full and still.
-    async full(ms = 4000) { for (const end = Date.now() + ms; ;) { await s.see('the bar at its full 28 by 104 px', (o) => o.bar.there && o.bar.full, Math.max(500, end - Date.now())); await still(s); const b = await s.bar(); if (b.full || Date.now() > end) return b; } }, // still full once the page has come to rest
+    async full(ms = 4000) { await s.see('the bar at its full 28 by 104 px', (o) => o.bar.there && o.bar.full, ms); await still(s); return s.bar(); },
     // Nothing of the page moving any more: every project read, the scroll at rest, and the bar full.
     async rested(ms = 12000) { const end = Date.now() + ms; let k = ''; let since = Date.now(); for (;;) { const n = JSON.stringify([await s.stand(), (await s.bar()).full, /Checking [\w-]+…/.test(await s.text())]); if (n !== k || !/true,false\]$/.test(n)) { k = n; since = Date.now(); } else if (Date.now() - since > 800) return; if (Date.now() > end) return; await page.waitForTimeout(80); } },
     async tapBar() { const r = await page.evaluate(() => { const e = window.__x.bars()[0]; return e ? window.__x.box(e.getBoundingClientRect()) : null; }); if (!r) throw new Error('there is no bar to tap: no button named as the badge is ("Needs you, 10 waiting") outside the tab bar (AC2, AC5)'); await page.touchscreen.tap(r.x + r.w / 2, r.y + r.h / 2); },
     async openPanel() { await s.tapBar(); await s.see('the panel open', (o) => o.panel.open, 5000); await still(s); return s.panel(); },
     async shut(ms = 5000) { await s.see('the panel closed', (o) => !o.panel.open && !o.panel.dialog, ms); await still(s); },
     // The page scrolled by the page's own scroll, a step at a time, as a finger's drag moves it.
-    async drag(dy, step = 6) { await page.evaluate(([d, k]) => new Promise((done) => { window.__x.finger(d); let left = Math.abs(d); const one = () => { const n = Math.min(k, left); window.scrollBy(0, Math.sign(d) * n); left -= n; if (left > 0) requestAnimationFrame(one); else requestAnimationFrame(() => requestAnimationFrame(done)); }; requestAnimationFrame(one); }), [dy, step]); },
+    async drag(dy, step = 6) { await page.evaluate(([d, k]) => new Promise((done) => { window.__x.finger(d); let left = Math.abs(d); const one = () => { const n = Math.min(k, left); window.__x.wheel(Math.sign(d) * n); window.scrollBy(0, Math.sign(d) * n); left -= n; if (left > 0) requestAnimationFrame(one); else requestAnimationFrame(() => requestAnimationFrame(done)); }; requestAnimationFrame(one); }), [dy, step]); },
     // Scrolling that goes on, for a look while it does; `stop()` ends it. The page's own clock runs at a fifth meanwhile, so
     // a slow machine's pause between two steps is not taken for the 0.6 s of rest; `real` leaves it be.
-    async keepScrolling(per = 4, real = false) { await page.evaluate(([n, r]) => { if (!r) window.__s027.pace(0.2); window.__go = true; window.__x.finger(n); const f = () => { if (!window.__go) return; window.scrollBy(0, n); requestAnimationFrame(f); }; requestAnimationFrame(f); }, [per, real]); return () => page.evaluate((r) => { window.__go = false; if (!r) window.__s027.pace(1); }, real); },
+    async keepScrolling(per = 4, real = false) { await page.evaluate(([n, r]) => { if (!r) window.__s027.pace(0.2); window.__go = true; window.__x.finger(n); const f = () => { if (!window.__go) return; window.__x.wheel(n); window.scrollBy(0, n); requestAnimationFrame(f); }; requestAnimationFrame(f); }, [per, real]); return () => page.evaluate((r) => { window.__go = false; if (!r) window.__s027.pace(1); }, real); },
     record: () => page.evaluate(() => window.__x.record()), stopped: () => page.evaluate(() => window.__x.stop()),
     // The page put somewhere at once, as the owner's own scroll.
     async to(y) { await page.evaluate((v) => { window.__x.finger(v - scrollY); scrollTo({ top: v, behavior: 'instant' }); return new Promise((k) => { requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(k))); }); }, y); await page.waitForTimeout(60); },

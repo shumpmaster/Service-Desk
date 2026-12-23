@@ -47,7 +47,7 @@ async function edges(s, inks) {
   return out;
 }
 
-test('S-028 AC8, AC5: the glass', { concurrency: 3 }, async (t) => {
+test('S-028 AC8, AC5: the glass', { concurrency: 2 }, async (t) => {
   const w = await world(t); const ph = await phone(w); await (await ph.open('#/t/')).page.close(); const all = []; const sub = (...a) => all.push(t.test(...a));
 
   for (const dark of [false, true]) {
@@ -83,7 +83,7 @@ test('S-028 AC8, AC5: the glass', { concurrency: 3 }, async (t) => {
     sub(`AC8: solid, #eff0f5 light and #101013 dark, with ${why}: every piece, no blur anywhere on it`, async () => {
       const errs = []; for (const dark of [false, true]) for (const h of [P(SD), '#/t/']) {
         const s = await ph.open(h, { dark, ...o }); await s.full(); await s.to(0); await s.full(); const solid = hex(GLASS[dark ? 'dark' : 'light'].solid); const m = dark ? 'dark' : 'light';
-        for (const open of h === '#/t/' ? [false] : [false, true]) { if (open) await s.openPanel(); const had = errs.length; for (let k = 0; k < 4; k += 1) { errs.length = had; const l = await made(s, dark); const img = await s.pixels(); for (const p of l.pieces) { if (open ? p.name !== 'the panel' : false) continue; if (!p.there) { errs.push(`${m}: ${p.name} is not there`); continue; } if (p.blurs.length && !o.noblur) errs.push(`${m}, ${p.name}: it still blurs by ${p.blurs.join()}`); const b = p.name === 'the panel' ? { ...p.box, b: p.box.y + 60, r: p.box.r - 60 } : p.name === 'the bell' || p.name === 'Back' || p.name === 'the question button' || p.name === 'the round button' ? { x: p.box.x + 8, r: p.box.r - 8, y: p.box.y + 5, b: p.box.y + 12 } : p.name === 'the tab bar' ? { ...p.box, x: p.box.x + 82, r: p.box.r - 14 } : p.name === 'the bar' ? { x: p.box.x + 3, r: p.box.r - 3, y: p.box.y + 8, b: p.box.y + 24 } : p.box; if (Math.min(b.r, 390) - Math.max(b.x, 0) < 6 || Math.min(b.b, 844) - Math.max(b.y, 0) < 5) continue; /* off the screen: nothing of it to see */ const g = mode(img, b); if (far(g, solid) > 4) errs.push(`${m}, ${p.name}: it is ${g.join()}, not ${solid.slice(0, 3).join()}`); } if (errs.length === had) break; await s.page.waitForTimeout(500); } }
+        for (const open of h === '#/t/' ? [false] : [false, true]) { if (open) await s.openPanel(); const had = errs.length; for (let k = 0; k < 4; k += 1) { errs.length = had; const l = await made(s, dark); const img = await s.pixels(); for (const p of l.pieces) { if (open ? p.name !== 'the panel' : false) continue; if (!p.there) { errs.push(`${m}: ${p.name} is not there`); continue; } if (p.blurs.length && !o.noblur) errs.push(`${m}, ${p.name}: it still blurs by ${p.blurs.join()}`); const b = p.name === 'the panel' ? { ...p.box, b: p.box.y + 60, r: p.box.r - 60 } : p.name === 'the bell' || p.name === 'Back' || p.name === 'the question button' || p.name === 'the round button' ? { x: p.box.x + 8, r: p.box.r - 8, y: p.box.y + 5, b: p.box.y + 12 } : p.name === 'the tab bar' ? { ...p.box, x: p.box.x + 82, r: p.box.r - 14 } : p.name === 'the bar' ? { x: p.box.x + 3, r: p.box.r - 3, y: p.box.y + 8, b: p.box.y + 24 } : p.box; const g = mode(img, b); if (far(g, solid) > 4) errs.push(`${m}, ${p.name}: it is ${g.join()}, not ${solid.slice(0, 3).join()}`); } if (errs.length === had) break; await s.page.waitForTimeout(500); } }
         await s.page.close();
       }
       assert.deepEqual(errs, []);

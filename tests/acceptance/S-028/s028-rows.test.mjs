@@ -32,9 +32,9 @@ function drawn(events) {
 }
 // The desk's page as it stands, its styles kept and its scripts taken out, so nothing draws over what is handed.
 async function handed(ph, events, o = {}) {
-  if (!ph.shell) { const d = await ph.open(P(ML)); ph.shell = await d.x(() => { const at = (e) => [...e.attributes].map((a) => `${a.name}="${a.value.replace(/"/g, '&quot;')}"`).join(' '); const m = document.querySelector('main'); return { html: at(document.documentElement), body: at(document.body), main: at(m), links: [...document.querySelectorAll('link[rel="stylesheet"],meta[name]')].map((l) => l.outerHTML).join(''), more: [...document.querySelectorAll('style')].map((e) => e.textContent).join('\n') }; }); await d.page.close(); }
+  ph.ready ||= (async () => { const d = await ph.open(P(ML)); ph.shell = await d.x(() => { const at = (e) => [...e.attributes].map((a) => `${a.name}="${a.value.replace(/"/g, '&quot;')}"`).join(' '); const m = document.querySelector('main'); return { html: at(document.documentElement), body: at(document.body), main: at(m), links: [...document.querySelectorAll('link[rel="stylesheet"],meta[name]')].map((l) => l.outerHTML).join(''), more: [...document.querySelectorAll('style')].map((e) => e.textContent).join('\n') }; }); await d.page.close(); ph.bodies = new Map(); await ph.context.route('**/handed-*', (r) => r.fulfill({ contentType: 'text/html', body: ph.bodies.get(new URL(r.request().url()).pathname.slice(1)) })); })(); await ph.ready; // once: two tests share this browser, and a page closing under a new route breaks both
   const k = ph.shell; const body = `<!doctype html><html ${k.html}><head><meta charset="utf-8">${k.links}<style>${k.more}</style></head><body ${k.body}><main ${k.main}>${drawn(events)}</main></body></html>`;
-  at += 1; const name = `handed-${at}`; await ph.context.route(`**/${name}`, (r) => r.fulfill({ contentType: 'text/html', body })); const s = await ph.open(name, { ...o, wait: false, speed: 1, events }); if (o.size) await s.page.setViewportSize(o.size); await s.page.waitForLoadState('load'); await s.page.waitForTimeout(400); return s;
+  at += 1; const name = `handed-${at}`; ph.bodies.set(name, body); const s = await ph.open(name, { ...o, wait: false, speed: 1, events }); if (o.size) await s.page.setViewportSize(o.size); await s.page.waitForLoadState('load'); await s.page.waitForTimeout(400); return s;
 }
 
 // ---------- a row, off the picture ----------
@@ -67,7 +67,7 @@ const SPECIAL = () => [
   rec('new kind', 'failed', { expect: null }), rec('deploy', 'waiting on you', { expect: 'amber' }), rec('check', 'passed', { source: 'run-19', expect: null }), rec('check', 'waiting on you', { source: 'status-20', title: 'owner-verdict', expect: 'amber' }),
 ].flatMap((e) => [e, rec('commit', 'done')]);
 
-test('S-028 AC7, J2: the coloured rows', { concurrency: 3 }, async (t) => {
+test('S-028 AC7, J2: the coloured rows', { concurrency: 2 }, async (t) => {
   const line = (item, session, time, verdict) => JSON.stringify({ item, prev: '0'.repeat(64), record: 'reviews/S-001/checks.txt', result: 'ok', role: 'checks', session, time, trigger: 'outcome', verdict });
   const w = await world(t, { before: ({ samples, gh }) => {
     const r = samples[SD]; const log = 'dispatch-log/2026-12.jsonl'; const old = execFileSync('git', ['-C', r.dir, 'show', `main:${log}`], { encoding: 'utf8' });

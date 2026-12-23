@@ -2485,7 +2485,8 @@ export function createDesk(opts) {
     for (; callsLeft(st) > 0;) {
       const no_ = await comparePhase(st);
       if (no_) return no_;
-      if (callsLeft(st) <= 0) break; // the comparison took the last
+      // the calls that read what is newer than a set are kept for it until its list is confirmed: its records land last
+      if (callsLeft(st) <= (filling(st) && !(st.page.set && st.page.done()) ? NEWER_CALLS : 0)) break;
       const need = missing(st);
       if (callsLeft(st) === 1 && !pageCalls) {
         const own = await pageOnlyCall(st, need);

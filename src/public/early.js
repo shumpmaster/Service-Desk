@@ -17,7 +17,7 @@
     // an address may name a project by its name alone (J13)
     if (repo.indexOf('/') < 0) repo = OWNER + '/' + repo;
     if (!/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(repo)) return;
-    var early = { repo: repo, at: Date.now(), last: null, onBytes: null, done: null };
+    var early = { repo: repo, at: Date.now(), last: null, onBytes: null, kept: null, done: null };
     var name = repo.split('/')[1];
     // whether a list is kept: only that it is there is looked at, so it takes a few milliseconds
     var kept = new Promise(function (ok) {
@@ -36,6 +36,7 @@
       } catch (e) { ok(false); }
     });
     var bytes = function () { early.last = Date.now(); if (early.onBytes) early.onBytes(); };
+    early.kept = kept;
     early.done = kept.then(function (is) {
       if (is) return null;
       var ctl = new AbortController();

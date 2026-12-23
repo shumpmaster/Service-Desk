@@ -48,7 +48,7 @@ export function runsAtWork(snap, pr) {
 /** The timeline's stylesheet, added once, the first time a timeline place is drawn (index.html stays as it is). */
 export function ensureStyles() {
   try {
-    if (document.querySelector('link[href="timeline.css"]')) return;
+    if (document.querySelector('link[rel="stylesheet"][href="timeline.css"]')) return;
     const link = document.createElement('link');
     link.setAttribute('rel', 'stylesheet');
     link.setAttribute('href', 'timeline.css');

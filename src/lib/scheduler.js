@@ -17,7 +17,7 @@ import { RISK_PATHS_PATH, OWNER, listAt, ownerCheckHeads, ownerChecksApply, owne
 import { portfolioKind, parsePortfolioRecord, PORTFOLIO_BLOB_MAX } from './portfolio.js';
 import { portfolioWaitingPaths } from './tl-waiting.js';
 import { STOP_PATH, STOP_REPO, READY_VERSION, isWithdrawn, keptReadOf, stopRecordOf } from './ready.js';
-import { createReadySet } from './readyset.js';
+import { createReadySet, HOLD_MS } from './readyset.js';
 
 // J12 (2026-10-16): the pull-request read counts 5 of a blob call's budget of 25.
 export const PULLS_COST = 5;
@@ -834,7 +834,17 @@ export function createDesk(opts) {
   // AC4: what waits for a first part that is coming
   let wakers = [];
   const wake = () => { const w = wakers; wakers = []; for (const f of w) f(); };
+  // the project early.js asks a first part of, until its page is drawn: the first check may come before that
+  let early = (opts.ready && opts.ready.early) || null;
   async function held() {
+    if (early) {
+      const { repo, kept } = early;
+      const st = [...states.values()].find((x) => x.project.repo === repo);
+      if (st && !(await kept)) {
+        for (let b; !st.pageWanted && isVisible() && (b = opts.ready.begun(repo)) && clock.now() - (b.last || b.at) < HOLD_MS;) await new Promise((k) => { wakers.push(k); clock.setTimeout(k, 50); });
+      }
+      early = null;
+    }
     for (const st of states.values()) if (st.pageWanted && st.setOpen) await st.setOpen;
     while ([...states.values()].some((st) => st.pageWanted && st.ask && st.ask.holds)) await new Promise((k) => { wakers.push(k); });
   }
@@ -1364,6 +1374,7 @@ export function createDesk(opts) {
     st.filled = false;
     pageOf_(st);
     openSet(st);
+    wake();
     if (desk.running && isVisible() && !st.pending && clock.now() >= st.retryUntil) {
       if (st.timer != null) clock.clearTimeout(st.timer);
       st.timer = null;

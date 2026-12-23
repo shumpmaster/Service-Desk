@@ -14,8 +14,9 @@ const MAX_REFUSED = 10; // readyserve.js takes no more
 
 /**
  * The page's own reader of GET /api/ready (never a poll or a blob call). `early` is what early.js began before this code
- * had loaded: { repo, at (when it began), last (when its newest bytes came), done: promise of { status, headers, bytes } or
- * null }, used once.
+ * had loaded: { repo, at (when it began), last (when its newest bytes came), kept: promise of whether
+ * the device holds a list of it, so that nothing was asked, done: promise of { status, headers, bytes } or null }, used
+ * once.
  * ask({ repo, part, commit, refused, have, onBytes }) answers { ok, named, bytes }, { same } (the set `have`, not read
  * again), { none }, { gone }, { bad } or { failed, retryAfter, lost } (`lost`: no answer came at all).
  */
@@ -62,6 +63,7 @@ export function createReadyReader({ fetch, early = null, setTimeout, clearTimeou
     return { failed: true, retryAfter: r.status === 429 ? (Number.isFinite(after) && after > 0 ? after : 60) : null };
   };
   /** When a first part already asked for began, and when anything of it last came: { at, last } or null. */
+  ask.early = early;
   ask.begun = (repo) => (first && first.repo === repo ? { at: first.at, last: first.last } : null);
   return ask;
 }

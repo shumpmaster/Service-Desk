@@ -225,7 +225,7 @@ function morphChildren(oldP, newP) {
   }
   const used = new Set();
   let cursor = 0;
-  news.forEach((n, i) => {
+  const matches = news.map((n) => {
     let match = null;
     const k = keyOf(n);
     if (k != null) {
@@ -239,16 +239,18 @@ function morphChildren(oldP, newP) {
         cursor++;
       }
     }
-    let node = n;
-    if (match) {
-      used.add(match);
-      morphNode(match, n);
-      node = match;
-    }
+    if (match) used.add(match);
+    return match;
+  });
+  // What goes is taken out first: left in place, everything after it would be moved up past it, and an element moved
+  // loses the keyboard's focus (the "Checking" line above a project's list, S-027 AC2).
+  for (const o of olds) if (!used.has(o)) oldP.removeChild(o);
+  news.forEach((n, i) => {
+    const node = matches[i] || n;
+    if (matches[i]) morphNode(node, n);
     const at = oldP.childNodes[i];
     if (at !== node) oldP.insertBefore(node, at || null);
   });
-  while (oldP.childNodes.length > news.length) oldP.removeChild(oldP.childNodes[oldP.childNodes.length - 1]);
 }
 
 /** Every element under `root`, depth first. */

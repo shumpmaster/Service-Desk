@@ -471,6 +471,8 @@ function readPage(desk, repo, pr, snap, nowMs) {
     ...(pullsOf(snap).some((x) => x.left) ? [`left ${leftUnread(pr, snap)} ${leftKey(snap.pulls.left || [])}`] : [])].join('|');
   if (hit && (hit.key === key || !pr.done)) return { value: valueAt(hit, nowMs), building: false, behind: hit.key !== key };
   if (hit && hit.pending === key) return { value: valueAt(hit, nowMs), building: true };
+  // L-0157: nor is a first list ever built from a read whose records are only part in
+  if (!hit && pr.whole === false) return null;
   // a first open, the pull requests not read yet: the list is built once they are
   if (!hit && pr.keptAt == null && pullsUnread(snap)) return null;
   // S-027: nor is a list that holds them built again without them. Refused, it is: main's new steps show, and the page says why

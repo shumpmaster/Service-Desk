@@ -324,3 +324,15 @@ test('S-027 AC2: a list this opening read by itself stays on the screen while a 
   b.free();
   await o.stop();
 });
+
+test('S-027 AC4: with no list built yet, none is built from a read whose records are only part in; one built stays', async () => {
+  const o = await opening(at, github(NEW, merged, answersAll()), phoneOf(), null, NONE);
+  assert.equal((await o.look(600)).grey, false);
+  // the pull requests answered only after a new commit had come: whole once, drawable, and no list built meanwhile
+  const drawn = (over) => o.world((pr) => ({ ...pr, built: null, ...over })).pages[SD.repo].events;
+  assert.ok(drawn({}).length > 0, 'the setting: a whole read is built');
+  assert.equal(drawn({ done: false, whole: false }), null);
+  assert.ok(drawn({ done: false, whole: true }).length > 0, 'whole, not confirmed yet in this opening: built');
+  assert.ok(o.world((pr) => ({ ...pr, done: false, whole: false })).pages[SD.repo].events.length > 0, 'the list built with it stays');
+  await o.stop();
+});

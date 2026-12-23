@@ -108,7 +108,8 @@ export async function opening(start, gh, phone, before_ = null, answer = null, n
   ready.begun = () => null;
   const desk = createDesk({ config, call, clock, store: phone.store, pageStore: phone.pages, pullsStore: phone.pulls, isVisible: () => true, isOnline: () => net.on, onChange: () => {}, j11: true,
     ready, builtForm: BUILT_FORM, startedAt: start });
-  const world = () => deskWorld([{ project: SD, model: desk.model(SD.name), snap: desk.snapshot(SD.name) }], desk, clock.now());
+  /** The world drawn from the desk, or from one whose page reads stand as `reads(what they are)` says, with nothing built yet. */
+  const world = (reads = null) => deskWorld([{ project: SD, model: desk.model(SD.name), snap: desk.snapshot(SD.name) }], reads ? { ...desk, pageReads: (n) => reads(desk.pageReads(n)) } : desk, clock.now());
   const settle = async () => { for (let still = 0, c = calls; still < 6; c = calls) { await new Promise((r) => setTimeout(r, 5)); world(); still = c === calls ? still + 1 : 0; } };
   desk.start();
   if (onPage) world().shown(SD.repo); // opened at the project's page, not on home first

@@ -967,7 +967,8 @@ export function createDesk(opts) {
    * part-way holds every commit but few of its records' times, and its kept time is null (savePage, L-0093 (B3)): it is
    * never drawn, and only goes on where no ready-made list is to be had.
    * The same holds of a read this opening made itself, once it was whole (`pageAsOf`): its list stays while a later commit is read.
-   * Not covered: main rewritten under a list of the device's own, whose rows lose their times until it is read again.
+   * Not covered: main rewritten under a list of the device's own. One kept from an earlier opening loses its rows' times until it is
+   * read again; one drawn in this opening stays as it was, the old main's, under "checking" until everything is read again.
    */
   const keptWhole = (st) => Boolean(st.page.drawable() && ((st.page.restored && st.page.keptAt != null) || st.pageAsOf != null));
   /**
@@ -1582,7 +1583,7 @@ export function createDesk(opts) {
   }
   /**
    * S-025: a project's page reads, as read in this opening and kept on the device: { head (the head the page reads at),
-   * done (every part read), drawable (a whole read held to draw from: a kept one, or this one once done), version (counts
+   * done (every part read, and confirmed in this opening), whole (every part read of the head it reads at), drawable (a whole read held to draw from: a kept one, or this one once done), version (counts
    * the reads that brought a change, AC5), form() (J1's read form for the event reader), active (J15's runs at work, or
    * null until all three statuses are read), activeNewest (the
    * newest poll GitHub answered carried it: a page left, or no room, leaves it older), activeFailed, keptAt (when the kept read was made, AC11) }.
@@ -1609,7 +1610,7 @@ export function createDesk(opts) {
     const drawable = Boolean(first) || whole || mayDraw(st);
     if (drawable && !first && !whole && st.pageWanted && keptShort(st)) st.shortDrawn = true;
     const listAt = first ? Date.parse(first.at) : st.pageAsOf != null ? st.pageAsOf : reader.restored ? reader.keptAt : null;
-    return { head: reader.cur, done: done && !first, drawable, version: reader.version,
+    return { head: reader.cur, done: done && !first, whole, drawable, version: reader.version,
       // the commits main holds are all read, to the head the page reads at: what the main line says is whole
       lineWhole: reader.state.list.done && !reader.state.compares.length,
       placed: reader.placed,

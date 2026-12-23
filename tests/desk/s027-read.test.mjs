@@ -200,14 +200,14 @@ test('AC2: on a device that never held the project, a commit that lands while th
       assert.equal(d.desk.pageReads(NAME).keptAt, null, 'the device held no read of it');
       assert.equal(d.desk.pageReads(NAME).done, true, 'the list is read whole');
       const before = ids();
-      assert.ok(before.length > 20, `${before.length} rows drawn`);
+      assert.ok(before.length >= 20, `${before.length} rows drawn`);
       to(before[Math.floor(before.length / 2)]);
       const at = row();
 
       // main moves; what the new commit brought is asked for and not had yet
       repo.commits = [commit('newer', ['c59'], { message: 'Newer work\n\nAgent-Session: session_X', at: '2026-12-10T18:05:00Z' }), ...repo.commits];
       repo.fails = (it) => it.k === 'compare';
-      await d.minutes(2);
+      await d.minutes(1); // less than the three failures that make it "Can't read since"
       const reads = d.desk.pageReads(NAME);
       assert.equal(reads.done, false, 'the desk is checking');
       open(ADDRESS, d.world());

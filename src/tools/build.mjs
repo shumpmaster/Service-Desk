@@ -23,7 +23,7 @@ const WRITE = process.argv.includes('--write');
 // The modules the page loads; each is copied to public/lib/ unchanged.
 export const PAGE_LIB = ['asked.js', 'asking.js', 'board.js', 'config.js', 'cos.js', 'eventbase.js', 'eventnumbers.js', 'eventreader.js', 'events.js', 'exp001.js', 'feed.js', 'home.js', 'j11.js', 'j22.js', 'jobcand.js', 'jobwatch.js',
   'ledgergrant.js', 'links.js', 'markdown.js', 'metrics.js', 'model.js', 'notifyview.js', 'page.js', 'portfolio.js', 'prfiles.js', 'pullcommits.js', 'pulls.js', 'recordevents.js',
-  'ready.js', 'reviewrounds.js', 'records.js',
+  'ready.js', 'readyset.js', 'reviewrounds.js', 'records.js',
   'projectpage.js', 'sandbox.js', 'scheduler.js', 'seen.js', 'sessionevents.js', 'sheets.js', 'states.js', 'store.js', 'summaryrounds.js', 'timefmt.js', 'timeline.js', 'tl-address.js', 'tl-ahead.js', 'tl-bell.js', 'tl-home.js', 'tl-map.js', 'tl-page.js', 'tl-place.js', 'tl-planmap.js', 'tl-sheets.js', 'tl-shell.js', 'tl-waiting.js', 'universe.js', 'usage.js', 'waiting.js',
   'values.js', 'versions.js', 'weekly.js', 'workahead.js', 'workview.js'];
 const DEPENDENCY_BLOCKS = ['dependencies', 'optionalDependencies', 'peerDependencies', 'bundleDependencies',
@@ -117,6 +117,29 @@ for (const root of ['functions', 'lib', 'public']) {
         errors.push(`${rel} imports ${spec}, which doesn't exist`);
       }
     }
+  }
+}
+
+// S-027 AC4: index.html asks for every file of the page's code at once, not each only after the one that imports it.
+{
+  const dir = join(SRC, 'public');
+  const code = new Set();
+  const add = (f) => {
+    if (code.has(f) || !existsSync(join(dir, f))) return;
+    code.add(f);
+    for (const m of read(`public/${f}`).matchAll(IMPORT_RE)) add(relative(dir, resolve(dirname(join(dir, f)), m[1] || m[2] || m[3])).replaceAll('\\', '/'));
+  };
+  // the page's own code, and that of the worker which builds a list (timeline.js pageBuilder)
+  for (const f of ['app.js', 'tl-build.js']) add(f);
+  const [from, to] = ['<!-- the page\'s code, all at once: written by tools/build.mjs -->\n', '<!-- /code -->\n'];
+  const links = [...['sandbox.css', 'timeline.css'].map((f) => `<link rel="preload" as="style" href="${f}">\n`), ...[...code].sort().map((f) => `<link rel="modulepreload" href="${f}">\n`)].join('');
+  const html = read('public/index.html');
+  const [i, k] = [html.indexOf(from), html.indexOf(to)];
+  if (i < 0 || k < i) errors.push('public/index.html has no place for the page\'s code (its two comments)');
+  else {
+    const next = html.slice(0, i + from.length) + links + html.slice(k);
+    if (next !== html && WRITE) writeFileSync(join(dir, 'index.html'), next);
+    else if (next !== html) errors.push('public/index.html does not ask for all of the page\'s code; run `npm --prefix src run sync`');
   }
 }
 

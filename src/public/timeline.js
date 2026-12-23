@@ -22,6 +22,7 @@ import { bodyOfWords, openList, PULLS_MAX } from './lib/pulls.js';
 import { parseWorkflowRuns } from './lib/records.js';
 import { lineMerges, mergesOf, pullsOfMerges } from './lib/pullcommits.js';
 import { openedFile } from './lib/scheduler.js';
+import { eventsAt } from './lib/ready.js';
 // piece 13: the bell, its sheet and the last look, kept on this device only (J14, AC50)
 import { readLook, markSeen, bellModel, homeBell, bellSheetNode } from './lib/tl-bell.js';
 import { centreY, installMap, toPointer } from './lib/tl-map.js';
@@ -421,6 +422,17 @@ function pageBuilder() {
 }
 
 /**
+ * A list as it stands now: a ready-made one's states that change with time alone ("Running" to "Stalled"), worked out from
+ * the times it holds (S-027 AC2). The same value until one of them turns, so what is drawn from it is not made again.
+ */
+function valueAt(hit, nowMs) {
+  if (!hit.turns || !hit.value) return hit.value || null;
+  const n = hit.turns.filter((t) => nowMs > Date.parse(t.after)).length;
+  if (!hit.turned || hit.turned.n !== n) hit.turned = { n, value: n ? { ...hit.value, events: eventsAt(hit.value.events, hit.turns, nowMs) } : hit.value };
+  return hit.turned.value;
+}
+
+/**
  * The page's list as read: { value: { events, sessions, levels, offMain, plans } or null, building (a newer read is being built,
  * the value drawn meanwhile is the earlier one) }.
  */
@@ -429,40 +441,43 @@ function readPage(desk, repo, pr, snap, nowMs) {
   let byRepo = desk && typeof desk === 'object' ? pageReadCache.get(desk) : null;
   if (!byRepo && desk && typeof desk === 'object') pageReadCache.set(desk, (byRepo = new Map()));
   let hit = byRepo ? byRepo.get(repo) : null;
+  // S-027 AC5: a list taken away, or another ready-made one in its place: nothing of the last one is drawn
+  const gen = pr.gen || 0;
+  if (hit && (hit.gen || 0) !== gen) hit = null;
   // AC4: the list kept with the read is drawn as it was built
   if (!hit && pr.built && pr.built.form === BUILT_FORM && pr.built.value && typeof pr.built.key === 'string') {
-    hit = { key: pr.built.key, value: pr.built.value };
+    hit = { key: pr.built.key, value: pr.built.value, turns: pr.built.turns || null, gen };
     if (byRepo) byRepo.set(repo, hit);
   }
   const sessions = sessionFiles(snap);
   const key = [pr.head, pr.version, pullsKeyOf(pullsOf(snap)), (snap.pulls && snap.pulls.reach) || '', sessions.read, sessions.key,
     // a pull request that left the open list is told by the reads still to come (settleLeft)
     ...(pullsOf(snap).some((x) => x.left) ? [`left ${leftUnread(pr, snap)} ${leftKey(snap.pulls.left || [])}`] : [])].join('|');
-  if (hit && (hit.key === key || !pr.done)) return { value: hit.value, building: false };
-  if (hit && hit.pending === key) return { value: hit.value || null, building: true };
+  if (hit && (hit.key === key || !pr.done)) return { value: valueAt(hit, nowMs), building: false };
+  if (hit && hit.pending === key) return { value: valueAt(hit, nowMs), building: true };
   // a first open, the pull requests not read yet: the list is built once they are
   if (!hit && pr.keptAt == null && pullsUnread(snap)) return null;
   const pf_ = pageForm(repo, pr, snap);
-  if (!pf_) return hit ? { value: hit.value, building: false } : null;
+  if (!pf_) return hit ? { value: valueAt(hit, nowMs), building: false } : null;
   const plans = Object.fromEntries(Object.entries(pf_.form.files).filter(([p]) => /^docs\/projects\/[^/]+\.md$/.test(p)));
   const input = { now: isoOf(nowMs), projects: [pf_.form] };
   const keep = (value) => {
-    if (byRepo) byRepo.set(repo, { key, value });
+    if (byRepo) byRepo.set(repo, { key, value, gen });
     try { if (typeof pr.setBuilt === 'function') pr.setBuilt({ form: BUILT_FORM, key, value }); } catch { /* kept for this opening only */ }
   };
   const b = hit && hit.inPlace === key ? null : pageBuilder();
   if (b && byRepo) {
     pageBuilds.n += 1;
-    byRepo.set(repo, { key: hit ? hit.key : null, value: hit ? hit.value : null, pending: key });
+    byRepo.set(repo, { ...(hit || { key: null, value: null, gen }), pending: key });
     b.build(input, (d) => {
       const now_ = byRepo.get(repo);
-      if (!now_ || now_.pending !== key) return;
+      if (!now_ || now_.pending !== key || (now_.gen || 0) !== gen) return;
       // the worker could not build it: built in place at the next drawing
-      if (!d) { byRepo.set(repo, { key: now_.key, value: now_.value, inPlace: key }); if (desk && typeof desk.redraw === 'function') desk.redraw(); return; }
+      if (!d) { byRepo.set(repo, { ...now_, pending: null, inPlace: key }); if (desk && typeof desk.redraw === 'function') desk.redraw(); return; }
       keep({ events: d.events, levels: d.levels, offMain: d.offMain, sessions: pf_.sessionsRead ? d.sessions : null, plans });
       if (desk && typeof desk.redraw === 'function') desk.redraw();
     });
-    return { value: hit ? hit.value : null, building: true };
+    return { value: hit ? valueAt(hit, nowMs) : null, building: true };
   }
   const levels = [];
   const offMain = [];
@@ -482,7 +497,7 @@ function pageFiles(desk, repo, pr, plans) {
   if (!pr || !pr.drawable || typeof pr.form !== 'function') return plans;
   let byRepo = desk && typeof desk === 'object' ? pageFilesCache.get(desk) : null;
   if (!byRepo && desk && typeof desk === 'object') pageFilesCache.set(desk, (byRepo = new Map()));
-  const key = [pr.head, pr.version, pr.keptAt].join('|');
+  const key = [pr.head, pr.version, pr.keptAt, pr.gen || 0].join('|');
   const hit = byRepo ? byRepo.get(repo) : null;
   if (hit && hit.key === key && hit.plans === plans) return hit.files;
   const read = hit && hit.key === key ? hit.read : pr.form().files;
@@ -599,6 +614,8 @@ export function deskWorld(built, desk, nowMs) {
     pages[repo] = { events: null, levels: [], files: {}, paths, listHeld: false, sessions: null, unread, listAt: pr ? isoOf(pr.at) : null, lists: true,
       runsActive: pr && Array.isArray(pr.active) ? pr.active : null, runsFailed: Boolean(pr && pr.activeFailed), more: false,
       held: heldTexts(records, paths), heldAt: snap.head || null, ...pageExtras(repo, snap, pr, pullsOf(snap)) };
+    // S-027 AC2, AC3, AC5: a ready-made list not confirmed yet, the connection, and today's reading of every record
+    if (pr) Object.assign(pages[repo], { asOf: pr.asOf ? { at: isoOf(pr.asOf.at), cant: pr.asOf.cant } : null, net: pr.net || null, readsAll: pr.readsAll === true });
     // S-025 AC3: a commit-list page, branches page or compare that keeps failing shows AC16's can't-read state, once the
     // device holds a read of the project (AC9)
     if (pr && Number.isFinite(pr.failing) && (st.lastSuccessAt != null || keptAt != null)) pages[repo].failing = isoOf(pr.failing);
@@ -613,6 +630,7 @@ export function deskWorld(built, desk, nowMs) {
       if (v) projects[projects.length - 1].strip = { events: stripEvents(v.events), at: pages[repo].listAt };
       const whole = Boolean(pr && pr.done && v && !r.building && !pullsUnread(snap));
       Object.assign(unread, { plan: !whole, records: !whole, branches: !whole });
+      if (v && typeof pr.drew === 'function') pr.drew(whole);
       // L-0097: once the page's list is read whole, home's PhaseSeries takes the phase the page's own label names, so the
       // two never disagree; until then home keeps its reading of the project's status file
       const label = whole ? pageLabelPhase({ project: repo, events: v.events, levels: v.levels, files: pages[repo].files, sessions: v.sessions }) : null;
@@ -747,6 +765,7 @@ export function pageOf(pl, world, home, view, opener = null) {
     // L-0093: the list's read, never the desk's, so `page` marks it)
     read: pg.failing && hp.state !== 'cant' ? { ok: hp.ok ?? null, failed: pg.failing, failing: true, page: true } : { ok: hp.ok ?? null, failed: hp.failed ?? null, failing: hp.state === 'cant' },
     listAt: pg.listAt || null, pullsFailed: pg.pullsFailed || null,
+    asOf: pg.asOf || null, net: pg.net || null, readsAll: pg.readsAll === true,
     // a page that keeps no list (the portfolio): what home's read holds of it, its last move (M7 audit B2)
     lists: pg.lists !== false, lastMoved: pg.lists === false && hp.newest != null ? hp.newest : null,
     held: pg.held, heldAt: pg.heldAt,

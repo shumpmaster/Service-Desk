@@ -645,7 +645,12 @@ test('AC42: no packages, the security headers and CSP unchanged, nothing from an
   // From stage 6b of "After MD3" (AC89 (m), specs/S-001.md:7964): the old header and footer hidden while the desk loads,
   // their `hidden` the only other change; the CSP and every other line still the accepted page's.
   assert.ok(html.includes('<header id="top" hidden>') && html.includes('<footer id="foot" hidden>'));
-  assert.equal(html.replace(AC75_LINKS, '').replace('<header id="top" hidden>', '<header id="top">').replace('<footer id="foot" hidden>', '<footer id="foot">'), at('index.html'));
+  // From S-027 (AC4): the first part's early request, and every code file asked for at once (tools/build.mjs writes the
+  // list and `build.mjs` alone checks it), its files the desk's own.
+  const early = '<script src="early.js"></script>\n';
+  const files = /<!-- the page's code, all at once: written by tools\/build\.mjs -->\n((?:<link rel="(?:preload" as="style|modulepreload)" href="[a-z0-9/-]+\.(?:css|js)">\n)+)<!-- [^\n]* -->\n/;
+  assert.ok(html.includes(early) && files.test(html), 'the early request and the list of code files');
+  assert.equal(html.replace(early, '').replace(files, '').replace(AC75_LINKS, '').replace('<header id="top" hidden>', '<header id="top">').replace('<footer id="foot" hidden>', '<footer id="foot">'), at('index.html'));
   const css = readFileSync(`${SRC}/public/sandbox.css`, 'utf8');
   const page = readFileSync(`${SRC}/public/sandbox.js`, 'utf8');
   // From stage 1a (AC81): IBM Plex, served by the desk itself; no font, image or stylesheet from another origin.

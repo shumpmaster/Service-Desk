@@ -68,6 +68,9 @@ export const PAGE_WORDS = {
   now: 'Now',
   nothingNewer: 'Nothing newer',
   checkingNewer: 'Checking for anything newer…',
+  checkingAsOf: ', checking for anything newer', cantWithdrawn: '. Can’t check whether this list was withdrawn, so it stays grey.',
+  everyRecord: 'Reading every record, which can take', halfHour: 'over half an hour', fiveMinutes: 'about 5 minutes',
+  slow: 'The connection is slow, and the desk is still trying.', offline: 'There is no connection. The desk goes on once there is one.',
   cantRead: 'Can’t read',
   atWork: 'At work now',
   noSession: 'At work now · no AI session here',
@@ -436,6 +439,8 @@ export function pageModel(input) {
   // S-025 AC6: ProjectStates' "Checking <project>…" line under the pills shows while the list (or the desk's own read of
   // the project) is being read; once the list is read, At work now says it for its own unread parts, the only such line
   const line = state === 'checking' && (!parts.events || input.unfinished === true);
+  // S-027 AC2: a list from a ready-made set stays greyed, whatever else the desk can or can't read, until it is confirmed
+  const asOf = !noList && input.asOf && Number.isFinite(ms(input.asOf.at)) ? { at: input.asOf.at, cant: input.asOf.cant === true } : null;
   const { events, tree, rows } = lp;
   const view = input.view || {};
   // the folds open: every one ("open folds"), the ones the owner opened, and the one holding the newest event, unless
@@ -520,7 +525,7 @@ export function pageModel(input) {
   // the map card (piece 11): its drawing worked out once for each list built, the owner's choices kept for the opening
   const mapBaseV = mapBase({ lp: { ...lp, rows: lp.stations }, phase, plan: plans.size > 0, from: win.from, to: win.to, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null, plans });
   const mm = noList ? null : mapModel(mapBaseV, mapState(view), { auto, waiting });
-  return { now, tz, project, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line, mm, lpRows: rows, noList,
+  return { now, tz, project, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line, asOf, net: input.net || null, readsAll: input.readsAll === true, mm, lpRows: rows, noList,
     lastMoved: noList && Number.isFinite(ms(input.lastMoved)) ? ms(input.lastMoved) : null,
     read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, pullsFailed: input.pullsFailed || null, tree, window: win, isOpen, auto, inWindow, target: named && target ? target.row.event.id : null,
     waiting, soFar, offMain: new Set(list(input.offMain)), quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
@@ -1248,10 +1253,27 @@ function waitingNode(m) {
 
 /** The page's read state above the list (ProjectStates): being read, or can't read with what that means. */
 function stateNode(m) {
-  if (m.state === 'checking' && m.line) return n('p', { class: 'tl-checking', 'data-k': 'tl-page-checking' }, n('i', { class: 'd', 'aria-hidden': 'true' }), `Checking ${m.name}…`);
+  if (m.state === 'cant' && m.asOf) return [checkingNode(m), cantNode(m)];
+  if (m.asOf || (m.state === 'checking' && m.line)) return checkingNode(m);
   // ProjectStates' line, for a page that keeps no list: said once, with no being-read dot
   if (m.noList && m.state !== 'cant' && m.state !== 'error') return n('p', { class: 'tl-pstate', 'data-k': 'tl-page-nolist' }, `The desk keeps no list of ${noListName(m)}’s events.`);
   if (m.state !== 'cant' && m.state !== 'error') return pullsCantNode(m);
+  return cantNode(m);
+}
+
+/**
+ * The one line that says the page is being read: a ready-made list's own time while it is greyed (S-027 AC2, AC9), else
+ * "Checking <project>…", with how long every record can take once the desk reads them one by one (AC5); and how the
+ * connection stands where nothing comes (AC3).
+ */
+function checkingNode(m) {
+  const said = m.asOf ? `As of ${clockWords(m.asOf.at, m.now, m.tz)}${m.asOf.cant ? PAGE_WORDS.cantWithdrawn : PAGE_WORDS.checkingAsOf}`
+    : `Checking ${m.name}…${m.readsAll ? ` ${PAGE_WORDS.everyRecord} ${m.name === 'Service-Desk' ? PAGE_WORDS.halfHour : PAGE_WORDS.fiveMinutes}` : ''}`;
+  const net = m.net === 'offline' ? PAGE_WORDS.offline : m.net === 'slow' ? PAGE_WORDS.slow : null;
+  return n('p', { class: 'tl-checking', 'data-k': 'tl-page-checking' }, n('i', { class: 'd', 'aria-hidden': 'true' }), net ? `${said.replace(/([^.…])$/, '$1.')} ${net}` : said);
+}
+
+function cantNode(m) {
   const shown = m.state === 'error';
   const since = cantSinceOf(m);
   return n('section', { class: 'tl-npcant', 'data-k': 'tl-page-cant' },
@@ -1394,7 +1416,7 @@ export function pageNode(m, banners = []) {
   // the floating band (BranchMap, MapFold: "still floating, with the top row"): the top row and the map card
   m.aheadModel = ah.model;
   const band = n('div', { class: 'tl-band', 'data-k': 'tl-band' }, pillsNode(m), mapCardNode(m));
-  return n('div', { class: `tl-pp${m.line ? ' reading' : ''}`, 'data-k': 'tl-page', 'data-project': m.project },
+  return n('div', { class: `tl-pp${m.line || m.asOf ? ' reading' : ''}`, 'data-k': 'tl-page', 'data-project': m.project },
     // ProjectSummary's line (AC52): once the project is read, in the map card (tl-map.js `summaryShown`), in its own slot
     // under the top row only where no card is drawn; being read or unreadable, ProjectStates' block says its words once
     band, m.mm ? null : summaryShown(m) ? summaryNode(m) : null, banners, stateNode(m), waitingNode(m),

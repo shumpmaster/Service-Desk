@@ -2108,7 +2108,7 @@ comp("SessionItem", "Desk", 1300, '<div class="dk-stage col" style="max-width:39
   + '<div class="dk-prl-h" style="margin-top:18px">The operating model: the same session’s part there, and Now</div>'
   + '<div class="dk-selist">' + sestart("5:20 pm", _C1N, "Step 2 of your ruling on the doubled spec number, then stop card 4 (on the timeline).", "Started 7 min after handover part 10", "session_01QBwHGKbJwQiq23S3G2JJet",
                                      "Here: the spec-number fix drafted, reviewed twice, built tests first and merged as 3.7.3 (PR #58); then two lessons (PR #59), 5:36 to 10:56 pm.")
-  + '<div class="dk-work dk-seidle"><span class="d" aria-hidden="true"></span><span class="t"><b>At work now · no AI session here</b><small>The last: “' + _C1N + '”, at work on the timeline’s mockups since handing over at 6:05 am · all sessions here</small></span></div></div>'
+  + '<div class="dk-work dk-seidle"><span class="d" aria-hidden="true"></span><span class="t"><b>No AI session at work</b><small>Last one: the Chief of Staff, ended 6:05 am</small></span></div></div>'
   + '<p class="dk-note">A tap on a start opens the project’s sessions on that session (SessionList); a tap on a handover card, or Read the handover, opens it whole in the record reader.</p></div>',
  f"""# SessionItem
 
@@ -2364,9 +2364,12 @@ S28 = {
  "StatusMark": "- **S-028 AC7:** on a coloured row the state's tag stands on `surface`.",
  "FixedCentre": "- **S-028 AC7:** a coloured row at the pointer keeps its colour and takes a 2 px `accent` ring in place of the wash.",
  "RolledUp": "- **S-028 AC7:** the line says \"1 failed\" or \"1 waiting on you\" before the rest, after the checks where it gives them. The row keeps its own colour, never a step's inside it.",
- "PriorityList": "- **S-028 (AC1, AC6):** the numbered cards stand in the side panel (SidePanel) and on Needs you, no longer on home or a project's page. \"Start at the top.\" is gone. The code comes last. A part that would only say \"not recorded\" is left off. The card above is drawn as it was before S-028.",
+ "PriorityList": "- **S-028 (AC1, AC6):** the numbered cards stand in the side panel (SidePanel) and on Needs you, no longer on home or a project's page. \"Start at the top.\" is gone. The code comes last. The top line (number, project, kind) takes a second line only where a long project name does not fit; nothing is cut (L-0164). A part that would only say \"not recorded\" is left off. The card above is drawn as it was before S-028.",
  "ShortCard": "- **S-028 AC1:** on the waiting cards, a line with nothing recorded is left off.",
  "NeedsTab": "- **S-028:** its rows are the panel's cards. The floating bar isn't drawn here: the page is that list.",
+ "AtWork": "- **L-0163 (S-028):** with no session at work, the row says \"No AI session at work\", and under it \"Last one: the Chief of Staff, ended 10 Nov, 8:26 pm\", in place of \"At work now · no AI session here\".",
+ "SessionItem": "- **L-0163 (S-028):** with no session at work, the row says \"No AI session at work\", and under it \"Last one: the Chief of Staff, ended 10 Nov, 8:26 pm\", in place of \"At work now · no AI session here\".",
+ "ProjectStates": "- **L-0163 (S-028):** with no session at work, the row says \"No AI session at work\", and under it \"Last one: the Chief of Staff, ended 10 Nov, 8:26 pm\", in place of \"At work now · no AI session here\".",
  "DeskHome": "- **S-028 AC6:** one line (\"6 things need you, in 2 projects.\") opens the side panel, then Projects follows. The preview above is drawn as it was before S-028.",
  "TopButton": "- **S-028 AC8:** the one glass without the blur, since nothing passes behind the top row. It covers Back, the bell, More, the pills and home's ? button. The menus are unchanged.",
  "TopCapsule": "- **S-028 AC8:** the one glass without the blur, since nothing passes behind the top row. It covers Back, the bell, More, the pills and home's ? button. The menus are unchanged.",

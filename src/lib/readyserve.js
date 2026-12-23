@@ -1,7 +1,7 @@
 // The ready-made list's address (spec S-027, J2): GET /api/ready, handled on the desk's server.
-//   ?project=<name>&version=<n>&part=list                      the newest set's first part
-//   ?project=<name>&version=<n>&part=list&refused=<sha>,<sha>  the newest set not among those
-//   ?project=<name>&version=<n>&part=<list|reads>&commit=<sha> that set's part (the second part always so)
+//   ?project=<owner/name>&version=<n>&part=list                      the newest set's first part
+//   ?project=<owner/name>&version=<n>&part=list&refused=<sha>,<sha>  the newest set not among those
+//   ?project=<owner/name>&version=<n>&part=<list|reads>&commit=<sha> that set's part (the second part always so)
 //
 // The order: the Access check (403, before anything else and before any GitHub call), the method (405), the Origin (403),
 // then what is asked (400). The project is one of the desk's own (J7), never an address from the page. Then two or three
@@ -40,7 +40,7 @@ export function readyAsked(url, config) {
   const q = new URL(url).searchParams;
   const keys = [...q.keys()];
   if (keys.some((k) => !ASKED.includes(k)) || new Set(keys).size !== keys.length) return { error: 'bad question' };
-  const project = config.projects.find((p) => p.name === q.get('project'));
+  const project = config.projects.find((p) => p.repo === q.get('project'));
   if (!project) return { error: 'unknown project' };
   const version = /^[1-9][0-9]{0,3}$/.test(q.get('version') || '') ? Number(q.get('version')) : null;
   if (!isVersion(version)) return { error: 'bad version' };
@@ -76,6 +76,9 @@ export function pickReady(assets, asked) {
   if (good) return good;
   return { refusal: byTheJob(left[0].asset) ? 'no-fingerprint' : 'not-the-job' };
 }
+
+/** Whether an address is GitHub's own file store: https on githubusercontent.com or a name under it, with no user name and no port. */
+const isStore = (u) => u.protocol === 'https:' && /^(?:[a-z0-9-]+\.)*githubusercontent\.com$/.test(u.hostname) && !u.port && !u.username && !u.password;
 
 /** Handle one request. deps (tests): { fetch, now, config }. */
 export async function handleReady(context, deps = {}) {
@@ -133,7 +136,7 @@ export async function handleReady(context, deps = {}) {
     let to = null;
     try { to = new URL(body.headers.get('Location') || ''); } catch { /* no address given */ }
     drop(body);
-    if (!to || to.protocol !== 'https:') return refuse('store');
+    if (!to || !isStore(to)) return refuse('store');
     store = await get(to.href, { 'Accept-Encoding': 'identity' });
     body = store.res;
     via = to.hostname;

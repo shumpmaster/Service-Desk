@@ -2282,3 +2282,18 @@ options_considered: cutting the project's name with an ellipsis
 decided_by: chief-of-staff (under L-0070)
 proposed_by: builder
 reversibility: reversible
+
+## L-0165 — A phone that already holds an older history keeps a reopened question's first time
+date: 2026-12-23
+type: reading
+supersedes: []
+spec: S-023
+scope: P-005
+expires: never
+asked: The Design reviewer found a limit L-0161 doesn't name: a phone whose kept history dates from before this change says "waiting 2 days" for a question asked again, where a new phone says "2 min".
+decision: Accepted as a known limit beside L-0161's. No question or card now on main in Service-Desk, Model-Lab or Personal-Org-Operating-Model was ever brought back, so nothing waiting today is affected. The pull request tells the owner. Mended after M7 if one is ever reopened.
+licenses_next: the pull request with "Waiting since"
+options_considered: throwing away every phone's kept history, which costs each a full reading again
+decided_by: chief-of-staff (under L-0070)
+proposed_by: design-reviewer
+reversibility: reversible

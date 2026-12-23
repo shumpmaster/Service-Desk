@@ -2253,3 +2253,17 @@ options_considered: a release of its own now, with three workflow approvals
 decided_by: chief-of-staff (under L-0070)
 proposed_by: builder
 reversibility: reversible
+
+## L-0163 — The owner approves S-030, a line on the map for each pull request, and new words for an empty "At work now"
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: (1) "Do you approve the branches plan (S-030) with A for all three choices": the 298 older pull requests with no milestone stay off the map with their number told; the agents' own branches show on their pull request's line; the map is as tall as it needs, told that the list loses about a third of its room. (2) "the new wording for the empty "At work now" row": "No AI session at work", with the last one under it, as "Last one: the Chief of Staff, ended 10 Nov, 8:26 pm".
+decision: Yes to both. S-030 (draft 4) is frozen, and built after S-028 and S-029. The words replace S-020 AC49's "At work now · no AI session here" where no session is at work; they come with S-028, and the locked check on the old words is corrected.
+licenses_next: S-030's freeze and its locked tests; the words' change with S-028
+options_considered: choice B for each of the three; keeping the old words
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-23: "I approve", to the two questions above)
+proposed_by: chief-of-staff
+reversibility: reversible

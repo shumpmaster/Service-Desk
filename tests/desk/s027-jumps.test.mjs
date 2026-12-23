@@ -256,3 +256,70 @@ test('AC10, J1: a step with no event opens the page at Now with the line; the li
     assert.equal(q('[data-k="tl-no-row"]'), null);
   });
 });
+
+test('AC10: a scroll with no wheel or touch before it is the owner\'s; the desk\'s own, and the browser\'s as a drawing changes the page\'s height, are not', async () => {
+  const cases = [
+    ['a tap on the status bar, a dragged scrollbar, a screen reader', (w) => { w.scrollY = 180; }, true],
+    ['the desk\'s own landing told late', () => {}, false],
+    ['the page grew or shrank under it', (w, d) => { d.documentElement.scrollHeight += 500; w.scrollY = 180; }, false],
+  ];
+  for (const [what, move, over] of cases) {
+    await live(async ({ dom, q, open, show, off }) => {
+      show(STEP, reading(null, [STEP]));
+      dom.document.dispatch('pointerdown', { target: q(`${CARD} .tl-sheet-close`) });
+      q(`${CARD} .tl-sheet-close`).click();
+      move(dom.window, dom.document);
+      dom.window.dispatch('scroll');
+      const y = dom.window.scrollY;
+      open(showHref(STEP), worldOf(MANY, [STEP]));
+      if (over) assert.equal(dom.window.scrollY, y, what); else assert.ok(off(ROW) <= 1, what);
+    });
+  }
+  // the page's new height is known once that scroll is told: the owner's next one counts
+  await live(async ({ dom, open, show }) => {
+    show(STEP, reading(null, [STEP]));
+    dom.document.documentElement.scrollHeight += 500;
+    dom.window.scrollY = 180;
+    dom.window.dispatch('scroll');
+    dom.window.scrollY = 90;
+    dom.window.dispatch('scroll');
+    open(showHref(STEP), worldOf(MANY, [STEP]));
+    assert.equal(dom.window.scrollY, 90);
+  });
+});
+
+test('AC10: a jump that takes the map\'s filter off says so in one line on the row; with no filter, and once the owner filters again, nothing', async () => {
+  const line = '[data-k="tl-unfiltered"]';
+  const w = worldOf(MANY, [STEP]);
+  await live(async ({ q, open, show, off }) => {
+    show(STEP, w);
+    assert.equal(q(line), null, 'no filter was on');
+    open(PAGE, w);
+    q('[data-map-cut="you"]').click();
+    assert.ok(q('.tl-mc').classList.contains('filtering'), 'the filter is on');
+    show(STEP, w);
+    assert.ok(off(ROW) <= 1);
+    assert.ok(!q('.tl-mc').classList.contains('filtering'));
+    assert.equal(q(`${ROW} ${line}`).textContent, 'The map\'s filter is off now: it hid this row.');
+    q('[data-map-cut="you"]').click();
+    q('[data-map-cut="all"]').click();
+    assert.equal(q(line), null);
+  });
+});
+
+test('AC10: of two steps one commit filed, the one tapped is named first on their row, and is the one named where the whole list lacks the commit', async () => {
+  const [a, b] = [wait('a', STEP.event), wait('b', STEP.event)];
+  for (const [step, first, then] of [[a, 'a', 'b'], [b, 'b', 'a']]) {
+    await live(async ({ q, show }) => {
+      show(step, worldOf(MANY, [a, b]));
+      assert.equal(q('[data-k="tl-filed"]').textContent, `Filed here, and waiting on you: Question question:${first}, Question question:${then}`);
+    });
+    await live(async ({ q, open, show }) => {
+      // the desk's own answers for such a list (deskWorld): the event is not in it, and the first of the two is its step
+      const without = { ...worldOf(MANY.filter((e) => e.id !== STEP.event), [a, b]), hasEvent: () => false, stepAt: () => a };
+      show(step, without);
+      open(PAGE, without); // as sandbox.js puts the address the page resolved to
+      assert.match(q('[data-k="tl-no-row"]').textContent, new RegExp(`question:${first}$`));
+    });
+  }
+});

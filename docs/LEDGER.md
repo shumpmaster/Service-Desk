@@ -1939,3 +1939,17 @@ options_considered: no; leaving the work on them stopped
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-23 UTC: "Go with your suggestion on the older checks, additionally every verdict applied and merge completed")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0141 — S-027's first step passes on the owner's iPhone; the full build starts
+date: 2026-12-23
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: S-027 stops the build if a file cannot be read through the desk's server or a time cannot be met. Does either hold?
+decision: No, so the build starts. On Wi-Fi all six files came in 0.5 to 0.7 seconds each and matched. Today's count was whole only after 27.5 seconds. Not shown: weak signal, and the 10 ms of processor time a call (AC8), which the build must measure for the file's address alone before its merge is put to the owner (docs/reports/P-005-S-027-first-step-iphone.md).
+licenses_next: the full build of S-027
+options_considered: a second phone run first
+decided_by: chief-of-staff, under S-027's own stop condition and L-0070
+proposed_by: chief-of-staff
+reversibility: reversible

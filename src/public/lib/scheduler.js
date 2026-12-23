@@ -966,9 +966,10 @@ export function createDesk(opts) {
    * Whether the read kept on the device was whole once: only then is it a list, however much is newer since. A read closed
    * part-way holds every commit but few of its records' times, and its kept time is null (savePage, L-0093 (B3)): it is
    * never drawn, and only goes on where no ready-made list is to be had.
+   * The same holds of a read this opening made itself, once it was whole (`pageAsOf`): its list stays while a later commit is read.
    * Not covered: main rewritten under a list of the device's own, whose rows lose their times until it is read again.
    */
-  const keptWhole = (st) => Boolean(st.page.restored && st.page.drawable() && (st.page.keptAt != null || st.pageAsOf != null));
+  const keptWhole = (st) => Boolean(st.page.drawable() && ((st.page.restored && st.page.keptAt != null) || st.pageAsOf != null));
   /**
    * Whether that list gave up on a file (`short`): the ready-made one is asked for, and it is drawn only once there is no
    * connection, or none is to be had; drawn, it stays until the ready-made one takes its place (`st.shortDrawn`). One from a ready-made list counts whatever it gave up on since, so a file

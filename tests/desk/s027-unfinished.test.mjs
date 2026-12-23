@@ -305,3 +305,22 @@ test('the fixture is the store 9eb18f03 leaves: commits, branches and files whol
   assert.deepEqual([k.v, k.keptAt, k.list.done, Array.isArray(k.branches.list), Boolean(k.built), Object.keys(k.adding).length], [4, null, true, true, true, 2]);
   assert.ok(files > 4);
 });
+
+test('S-027 AC2: a list this opening read by itself stays on the screen while a later commit\'s records are read', async () => {
+  const say = { pulls: 'answers', hold: encodeURIComponent('research/Q-002.md') };
+  const [a, b] = [github(OLD, before, answersAll()), github(NEW, merged, say)];
+  let gh = a;
+  const o = await opening(at, { f: (u, i) => gh.f(u, i) }, phoneOf(), null, NONE);
+  const whole = await o.look(600);
+  assert.equal(whole.grey, false);
+  const had = o.events().map((e) => e.id);
+  assert.ok(had.length > 0);
+  gh = b;
+  for (let k = 0; k < 40 && !say.held; k++) {
+    await o.look(5);
+    assert.ok(had.every((id) => o.events().some((e) => e.id === id)), `${k * 5} s on, a row of the list is gone`);
+  }
+  assert.ok(say.held, 'the setting: the later commit\'s records were being read');
+  b.free();
+  await o.stop();
+});

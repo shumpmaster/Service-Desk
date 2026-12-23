@@ -76,6 +76,7 @@ export const PAGE_WORDS = {
   atWork: 'At work now',
   noSession: 'No AI session at work', // L-0163
   noSessionEver: 'No AI session has worked here in the records read',
+  cantSessions: 'AI sessions: can’t check',
   setOut: 'Set out to:',
   filed: 'Filed here, and waiting on you:',
   unfiltered: 'The map\'s filter is off now: it hid this row.',
@@ -879,6 +880,12 @@ function atWorkWords(m) {
     // the green dot only where a session is known to be at work
     unknown: !m.openSessions.length };
   if (m.noList) return { title: PAGE_WORDS.atWork, sub: noRunsWords(m), idle: true };
+  // Where the check can't finish as things stand (cantCheck), the session lines not read are said to be so, with a still
+  // mark: never "Checking" for as long as it lasts, never that nobody is at work. Runs still to come are left out till then
+  if (m.parts.main && !m.parts.sessions && cantCheck(m)) {
+    const pipe = m.parts.runs ? `The pipeline: ${w.runs.length ? plural(w.runs.length, 'run', 'runs') : 'no run'} on GitHub · ` : '';
+    return { title: PAGE_WORDS.atWork, sub: `${pipe}${PAGE_WORDS.cantSessions}`, idle: false, unknown: !w.runs.length };
+  }
   // S-025 AC6: while the page's line says "Checking <project>…", At work now draws its unread parts as its being-read
   // row: "At work now", the pulsing grey dot, no words of its own
   const unreadHere = !m.parts.main || !m.parts.runs || !m.parts.sessions;
@@ -1455,7 +1462,7 @@ export function sessionsNode(m, on = null) {
     : 'No session here has ended with work open on record.';
   const asOf = m.read && m.read.ok ? clockWords(m.read.ok, m.now, m.tz) : null;
   return sheet(
-    n('p', { class: 'by' }, !m.parts.sessions ? checking : `${k ? `${k} at work now` : 'None at work here now'} · newest first${asOf ? ` · as of ${asOf}` : ''}. Each is a Claude conversation.`),
+    n('p', { class: 'by' }, !m.parts.sessions ? (cantCheck(m) ? `${PAGE_WORDS.cantSessions}.` : checking) : `${k ? `${k} at work now` : 'None at work here now'} · newest first${asOf ? ` · as of ${asOf}` : ''}. Each is a Claude conversation.`),
     // the sessions unread: said once, in the line above (Reviewer 11), not again for the list or the handovers
     rows.length ? n('ol', { class: 'tl-ses-list' }, rows) : m.parts.sessions ? n('p', { class: 'by' }, sessionsNone(m)) : null,
     n('h3', {}, PAGE_WORDS.pipeline), n('p', { class: 'pipe' }, pipe),

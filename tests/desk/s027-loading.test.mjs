@@ -68,6 +68,10 @@ test('S-027 AC4: the desk takes the early request over, and asks again where it 
   assert.deepEqual(await two({ repo: SD.repo, part: 'list' }), { failed: true, lost: true });
   assert.equal((await two({ repo: SD.repo, part: 'list' })).ok, true);
   assert.equal(calls.length, 1);
+  // early.js looks only at whether a read is kept; the desk, finding it never finished, asks at once, with none lost
+  const kept = createReadyReader({ fetch, setTimeout, clearTimeout, early: { repo: SD.repo, at: 1, last: null, onBytes: null, kept: Promise.resolve(true), done: Promise.resolve(null) } });
+  assert.equal((await kept({ repo: SD.repo, part: 'list' })).ok, true);
+  assert.equal(calls.length, 2);
 });
 
 /** The asking of one project over a clock, `answer(q)` giving each request's answer: { asked: [[second, part]], said, ask, at }. */

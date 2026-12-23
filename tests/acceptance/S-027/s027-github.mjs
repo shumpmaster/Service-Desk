@@ -19,6 +19,8 @@ export function run(repo, o) {
   const r = { name: 'governance', path: '.github/workflows/governance.yml', event: 'push', status: 'completed', conclusion: 'success', run_number: 7, run_attempt: 1, head_branch: 'main', ...o };
   return { ...r, display_title: r.display_title || r.name, workflow_id: r.path.length, created_at: r.at, updated_at: r.at, run_started_at: r.at, pull_requests: [], actor: user(OWNER), triggering_actor: user(OWNER), html_url: `https://github.com/${OWNER}/${repo}/actions/runs/${r.id}`, url: `${API}/repos/${OWNER}/${repo}/actions/runs/${r.id}`, repository: { name: repo, full_name: `${OWNER}/${repo}`, private: false } };
 }
+// A merged pull request as GitHub's GraphQL gives it (the fields the desk names), and as its REST list does.
+const node = (r) => ({ number: r.number, title: r.title, body: r.body, state: 'MERGED', createdAt: r.created_at, mergedAt: r.merged_at, closedAt: r.closed_at, headRefName: r.head.ref, mergeCommit: { oid: r.merge_commit_sha, message: r.merge_message, author: { name: OWNER } }, changedFiles: 1, files: { nodes: r.files.map((f) => ({ path: f.filename })) }, commits: { nodes: [{ commit: { statusCheckRollup: { state: 'SUCCESS' } } }] } });
 const sha256 = (b) => crypto.createHash('sha256').update(b).digest('hex');
 
 // projects: { "<name>": sample }. Returns { fetch, log, projects, hold, fail, release … }.
@@ -26,7 +28,7 @@ export function makeGitHub(samples, { now, rate = null }) {
   const clock = { now };
   const p = {};
   for (const [name, s] of Object.entries(samples)) {
-    p[name] = { s, fake: createFakeGitHub({ clone: s.dir, ref: head(s), repo: name, clock }), at: head(s), pulls: [], runs: [], deployments: [], statuses: {}, releases: [], older: [], spent: 0 };
+    p[name] = { s, fake: createFakeGitHub({ clone: s.dir, ref: head(s), repo: name, clock }), at: head(s), pulls: [], runs: [], deployments: [], statuses: {}, merged: [], releases: [], older: [], spent: 0 };
   }
   const log = []; const holds = new Set(); const rules = [];
   let id = 5000;
@@ -56,7 +58,7 @@ export function makeGitHub(samples, { now, rate = null }) {
       const res = await p[name].fake.fetch(u.href, init);
       const body = await res.json();
       const q = body.data && body.data.repository;
-      if (q && /pullRequests/.test(text)) q.pullRequests = { totalCount: 0, pageInfo: { hasNextPage: false, endCursor: null }, nodes: [] };
+      if (q && /pullRequests/.test(text)) q.pullRequests = { totalCount: p[name].merged.length, pageInfo: { hasNextPage: false, endCursor: null }, nodes: p[name].merged.map(node) }; // none, unless a check merged one
       return json(body);
     }
     if (!m || m[1] !== OWNER || !p[m[2]]) return json({ message: 'Not Found' }, 404);
@@ -66,7 +68,7 @@ export function makeGitHub(samples, { now, rate = null }) {
       const st = q('state') || 'open'; let l = [...x.pulls, ...x.older].filter((r) => st === 'all' || (st === 'open' ? r.state === 'open' : r.state !== 'open'));
       if (q('head')) l = l.filter((r) => `${OWNER}:${r.head.ref}` === q('head')); return json(...page2(u, l));
     }
-    if ((k = rest.match(/^\/pulls\/(\d+)$/))) { const r = [...x.pulls, ...x.older].find((y) => y.number === Number(k[1])); return r ? json({ ...r, merged: false, commits: 1, changed_files: 1 }) : json({ message: 'Not Found' }, 404); }
+    if ((k = rest.match(/^\/pulls\/(\d+)$/))) { const r = [...x.pulls, ...x.older].find((y) => y.number === Number(k[1])); return r ? json({ ...r, merged: x.merged.includes(r), commits: 1, changed_files: 1 }) : json({ message: 'Not Found' }, 404); }
     if ((k = rest.match(/^\/pulls\/(\d+)\/files$/))) { const r = [...x.pulls, ...x.older].find((y) => y.number === Number(k[1])); return json((r && r.files) || [{ sha: 'c'.repeat(40), filename: 'src/sample.txt', status: 'added', additions: 1, deletions: 0, changes: 1 }]); }
     if (/^\/pulls\/\d+\/(commits|reviews|comments)$/.test(rest) || /^\/issues\//.test(rest)) return json([]);
     if (rest === '/actions/runs' || /^\/actions\/workflows\/[^/]+\/runs$/.test(rest)) {
@@ -138,6 +140,8 @@ export function makeGitHub(samples, { now, rate = null }) {
     key,
     // main moves to the sample's head as it now is
     move(name) { const x = p[name]; x.at = head(x.s); x.fake = createFakeGitHub({ clone: x.s.dir, ref: x.at, repo: name, clock }); return x.at; },
+    // A pull request merged on GitHub: `sha` its branch's tip, `merge` its merge commit on main, `file` what it adds.
+    mergePull(name, { number, title, branch, sha, merge, message, at, file }) { const r = { ...pull(name, { number, title, branch, sha, at: new Date(at).toISOString().replace(/\.\d+Z/, 'Z'), state: 'closed' }), merged_at: new Date(at + 60000).toISOString().replace(/\.\d+Z/, 'Z'), merge_commit_sha: merge, merge_message: message, files: [{ sha: 'c'.repeat(40), filename: file, status: 'added', additions: 1, deletions: 0, changes: 1 }] }; r.closed_at = r.merged_at; r.updated_at = r.merged_at; p[name].older.push(r); p[name].merged.unshift(r); return r; },
     // main rewritten: `sha` is main, and `gone` commits are no longer held by main
     rewrite(name, sha) { const x = p[name]; git(x.s.dir, ['update-ref', 'refs/heads/main', sha]); git(x.s.dir, ['update-ref', 'refs/remotes/origin/main', sha]); return this.move(name); },
     hold(match) { let open; const g = { match, seen: 0, gate: new Promise((k) => { open = k; }) }; holds.add(g); const release = () => { holds.delete(g); open(); }; release.seen = () => g.seen; return release; },

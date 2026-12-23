@@ -209,8 +209,10 @@ test('AC18: the priority list, in rank, each row numbered with its chip, its nam
   const m = homeModel({ now: NOW, projects: okAll(), waiting: es });
   const tree = drawHome(m);
   const t = textOf(tree);
-  assert.match(t, /2 things need you ?, in 1 project\. Start at the top\. Your actions, most important first 2 Service-Desk Stop card P-005-stop-6 What next\? Your answer brings: not recorded Holds up 2 milestones \(M6, M7\) · waiting 9 days Can’t be undone Decide what’s next Show on timeline Service-Desk Question question:P-005-q Which colour\? Your answer brings: not recorded Holds up 1 milestone \(M7\) · waiting 1 h 43 min Answer Show on timeline/);
-  // the sweep: the short form's "Your answer brings:" reads "not recorded" until the batch 1 record for T23 (AC55)
+  assert.match(t, /2 things need you ?, in 1 project\. Start at the top\. Your actions, most important first 2 Service-Desk Stop card What next\? Holds up 2 milestones \(M6, M7\) waiting 9 days Can’t be undone P-005-stop-6 Decide what’s next Show on timeline Service-Desk Question Which colour\? Holds up 1 milestone \(M7\) waiting 1 h 43 min question:P-005-q Answer Show on timeline/);
+  // S-028 AC1: a line whose only value is "not recorded" is left off the card, and only that one
+  const bare = textOf(byTag(drawHome(homeModel({ now: NOW, projects: okAll(), waiting: ranked([entry({ id: 'P-005-stop-7', kind: 'card', name: 'Stop card', title: 'And now?', due_at: null })]) })), (x) => x.attrs.class === 'tl-prl-row')[0]);
+  assert.equal(bare, 'Service-Desk Stop card And now? Can’t be undone P-005-stop-7 Decide what’s next Show on timeline');
   const html = toHtml(tree);
   assert.ok(html.includes(`href="#/t/p/${encodeURIComponent(SD)}/s/card/P-005-stop-6"`), 'Decide what’s next opens the step\'s sheet');
   assert.ok(html.includes(`href="#/t/p/${encodeURIComponent(SD)}/s/question/question%3AP-005-q"`), 'Answer opens the question\'s sheet');

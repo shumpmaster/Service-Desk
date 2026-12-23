@@ -182,36 +182,28 @@ html.tl-page .tl a.tl-textbtn { display: inline-flex; align-items: center; min-h
 .tl-prl-sum b { font-weight: 600; }
 .tl-prl-h { margin: 14px 6px 4px; font: 600 13px/18px var(--font-sans); letter-spacing: .04em; text-transform: uppercase; color: var(--text-2-on-field); display: flex; justify-content: space-between; }
 .tl-prl-h small { font: 400 13px/18px var(--font-sans); letter-spacing: 0; text-transform: none; }
-.tl-prl { list-style: none; margin: 0; padding: 4px 14px; border-radius: var(--radius-20); background: var(--surface); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 0 0 .5px var(--separator), 0 8px 24px rgba(30,40,80,.08); }
-.tl-prl-row { display: flex; gap: 12px; padding: 12px 0; }
-.tl-prl-row + .tl-prl-row { border-top: 1px solid var(--separator); }
-.tl-prl-row .n { flex: none; width: 26px; height: 26px; border-radius: 13px; display: grid; place-items: center; font: 700 14px/1 var(--font-sans); background: var(--ink-button); color: var(--ink-button-text); }
-.tl-prl-row .b { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.tl-prl-row .chip { align-self: flex-start; font: 600 12px/20px var(--font-sans); padding: 0 8px; border-radius: 10px; background: var(--press-fill); color: var(--text-2); }
-.tl-prl-row .ev { font: 400 13px/18px var(--font-sans); color: var(--text-2); }
-.tl-prl-row .ev b { color: var(--text-1); font-weight: 600; }
+/* the waiting cards (S-028 AC1): one for each step, on a surface of its own, the page between them */
+.tl-prl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.tl-prl-row { flex: none; padding: 11px 14px 4px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-card); }
+.tl-prl-row .top { display: flex; flex-wrap: wrap; align-items: center; gap: 0 7px; font: 400 12px/20px var(--font-sans); color: var(--text-2); }
+.tl-prl-row .n { flex: none; min-width: 20px; height: 20px; padding: 0 3px; border-radius: 10px; text-align: center; font: 700 12px/20px var(--font-sans); background: var(--ink-button); color: var(--ink-button-text); }
+.tl-prl-row .chip { flex: none; padding: 0 8px; border-radius: 10px; font-weight: 600; color: var(--text-1-soft); background: var(--fill); }
+.tl-prl-row h3.q { margin: 7px 0 9px; font: 650 14px/18px var(--font-sans); letter-spacing: 0; color: var(--text-1); overflow-wrap: anywhere; text-wrap: pretty; }
+.tl-prl-row .b { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding-top: 8px; border-top: 1px solid var(--separator); font: 400 13px/17px var(--font-sans); color: var(--text-2); }
+.tl-prl-row .b p { margin: 0; max-width: 100%; }
+.tl-prl-row .tl-irr { margin: 3px 0; padding: 0 7px; border-radius: var(--radius-6); font: 500 13px/19px var(--font-sans); color: var(--status-bad-tag); background: var(--status-bad-tag-bg); }
 .tl-prl-row .code { font: 400 12px/16px var(--font-sans); color: var(--text-2); }
-.tl-prl-row .q { font: 600 16px/21px var(--font-sans); color: var(--text-1); }
-/* what it holds up and how long it waited, on one line, or two where they don't fit: the "·" between them sits in the
-   12 before the wait, and the row's first 12 is cut, so a line never begins or ends with it */
-.tl-prl-row .why { display: flex; flex-wrap: wrap; align-items: baseline; margin-left: -12px; clip-path: inset(0 0 0 12px); font: 400 13px/18px var(--font-sans); color: var(--text-2); }
-.tl-prl-row .why > * { padding-left: 12px; }
-.tl-prl-row .why .wt { position: relative; }
-.tl-prl-row .why .sep { position: absolute; left: 0; width: 12px; text-align: center; }
-/* the short form's "Your answer brings:" (ShortCard; v56 .dc-yield: 13/18 in the second ink, its label in the first) */
-.tl-prl-row .yield { font: 400 13px/18px var(--font-sans); color: var(--text-1-soft); }
-.tl-prl-row .yield b { font-weight: 600; color: var(--text-1); }
-.tl-prl-row .why b { font-weight: 600; color: var(--text-1); }
-.tl-prl-row .tl-asof { font: 400 13px/18px var(--font-sans); color: var(--text-2); }
-.tl-prl-row .tl-irr { align-self: flex-start; padding: 0 7px; border-radius: var(--radius-6); font: 600 13px/18px var(--font-sans); color: var(--status-bad-tag); background: var(--status-bad-tag-bg); }
-.tl-prl-row .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 /* WaitTime */
-.tl-wait { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; color: var(--text-2); }
+.tl-wait { display: flex; align-items: center; gap: 4px; color: var(--text-2); }
 .tl-wait.live { color: var(--status-wait-tag); }
-.tl-wait .i { width: 12px; height: 12px; }
-/* the row's buttons: 14 points, 10 of padding (v45), 44 high to tap */
-html.tl-page .tl a.tl-wbtn { min-height: var(--size-hit); padding: 0 12px; display: inline-flex; align-items: center; border-radius: 22px; font: 600 14px/16px var(--font-sans); color: var(--text-1); background: var(--press-fill); }
-html.tl-page .tl a.tl-wbtn.main { color: var(--ink-button-text); background: var(--ink-button); }
+.tl-wait .i { width: 13px; height: 13px; }
+/* a card's buttons: 34 drawn in 44 to touch, so faces stand 6 apart side by side and 10 stacked, and no two touch areas meet */
+.tl-prl-row .acts { display: flex; flex-wrap: wrap; gap: 0 6px; margin-top: 2px; }
+html.tl-page .tl a.tl-wbtn { display: grid; align-items: center; min-width: var(--size-hit); min-height: var(--size-hit); color: var(--text-1); }
+.tl-wbtn span { display: block; padding: 0 11px; border-radius: 17px; font: 600 13px/18px var(--font-sans); padding-block: 8px; background: var(--press-fill); }
+.tl-wbtn.main span { color: var(--ink-button-text); background: var(--ink-button); }
+@media (max-width: 379px) { .tl-wbtn span { padding-inline: 9px; } }
+@media (forced-colors: active) { .tl-prl-row { border: 1px solid; } }
 
 /* WaitGroup: a glass card for each project with something waiting; the quiet rows */
 .tl-wgroup { margin: 0 0 10px; padding: 4px 12px; border-radius: 18px; display: flex; flex-direction: column;

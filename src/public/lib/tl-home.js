@@ -33,7 +33,6 @@ export const TZ = 'America/Chicago';
 
 export const HOME_WORDS = {
   title: 'Timeline',
-  yields: 'Your answer brings:',
   live: 'Live', late: 'Late', stopped: 'Stopped',
   noCheck: 'This view cannot tell a stopped feed from a quiet one',
   calm: 'Nothing needs you.',
@@ -362,30 +361,40 @@ function headerNode(m) {
     n('i', { class: 'mk', 'aria-hidden': 'true' }));
 }
 
-/** WaitTime: how long a step has waited, in the waiting tag's colour while it waits. */
+/** WaitTime: how long a step has waited, in the waiting tag's colour while it waits; nothing where no time is on record (S-028 AC1). */
 function waitNode(e, now) {
   const t = ms(e.due_at);
-  if (!Number.isFinite(t)) return n('span', { class: 'tl-wait' }, 'waiting since: not recorded');
-  return n('span', { class: 'tl-wait live' }, icon('wait'), `waiting ${spanWords(ms(now) - t)}`);
+  if (!Number.isFinite(t)) return null;
+  return n('p', { class: 'tl-wait live' }, icon('wait'), `waiting ${spanWords(ms(now) - t)}`);
 }
 
-/** One PriorityList row (AC18; a project's page draws its own the same way): its number, its project's chip, the event it is, what is asked, what it holds up and how long it waited, and its two buttons. */
+/** What a step holds up, where that is recorded: a card leaves off a line whose only value is "not recorded" (S-028 AC1, L-0133). */
+const holdsKnown = (h) => Boolean(h && h !== NR && typeof h === 'object' && (h.phase || list(h.milestones).length));
+
+/**
+ * One waiting step's card (S-028 AC1), the same in the panel and on the Needs you tab: its number, project and kind on
+ * the top line; what is asked; under a thin line what it holds up and how long it has waited, then "Can't be undone" and
+ * the step's code; and its two buttons, each face drawn inside a taller touch area. What the answer brings is not on
+ * record until the batch 1 record for T23 exists (S-020 AC55), so no line says so.
+ */
 export function waitRowNode(e, i, m) {
   const can = e.kind === 'gate' || e.name === 'Stop card';
+  const button = (main, href, words, step) => n('a', { class: `tl-wbtn${main ? ' main' : ''}`, href, 'data-step': step }, n('span', {}, words));
   return n('li', { class: 'tl-prl-row', 'data-k': `tl-wait-${e.project}|${e.id}`, 'data-wait': e.id },
-    n('span', { class: 'n', 'aria-hidden': 'true' }, String(i + 1)),
-    n('div', { class: 'b' },
+    n('div', { class: 'top' },
+      n('span', { class: 'n', 'aria-hidden': 'true' }, String(i + 1)),
       n('span', { class: 'chip' }, repoName(e.project)),
-      n('span', { class: 'ev' }, n('b', {}, e.name), ' ', n('span', { class: 'code' }, e.id)),
-      n('span', { class: 'q' }, e.title || e.name),
-      // the short form's "Your answer brings:" (ShortCard; AC55): the batch 1 record for T23, not recorded until it exists
-      n('span', { class: 'yield' }, n('b', {}, HOME_WORDS.yields), ` ${NR}`),
-      n('span', { class: 'why' }, n('b', {}, e.holds), n('span', { class: 'wt' }, n('span', { class: 'sep' }, ' · '), waitNode(e, m.now))),
-      e.as_of ? n('span', { class: 'tl-asof' }, `As last read, at ${clockWords(e.as_of, m.now, m.tz)}: the desk can’t ${e.as_of_why === 'show' ? 'show' : 'read'} ${repoName(e.project)} now`) : null,
-      can ? n('span', { class: 'tl-irr' }, HOME_WORDS.cantUndo) : null,
-      n('span', { class: 'acts' },
-        n('a', { class: 'tl-wbtn main', href: sheetHref(e) }, e.kind === 'question' ? HOME_WORDS.answer : HOME_WORDS.decide),
-        n('a', { class: 'tl-wbtn', href: showHref(e), 'data-step': e.id }, HOME_WORDS.showOnTimeline))));
+      n('span', { class: 'ev' }, e.name)),
+    n('h3', { class: 'q' }, e.title || e.name),
+    n('div', { class: 'b' },
+      holdsKnown(e.holds_up) ? n('p', { class: 'why' }, e.holds) : null,
+      waitNode(e, m.now),
+      e.as_of ? n('p', { class: 'tl-asof' }, `As last read, at ${clockWords(e.as_of, m.now, m.tz)}: the desk can’t ${e.as_of_why === 'show' ? 'show' : 'read'} ${repoName(e.project)} now`) : null,
+      can ? n('p', { class: 'tl-irr' }, HOME_WORDS.cantUndo) : null,
+      n('p', { class: 'code' }, e.id)),
+    n('div', { class: 'acts' },
+      button(true, sheetHref(e), e.kind === 'question' ? HOME_WORDS.answer : HOME_WORDS.decide),
+      button(false, showHref(e), HOME_WORDS.showOnTimeline, e.id)));
 }
 
 /** PriorityList: J4's rows in `rank`, on home and in Needs you alike (AC18: "the same rows, in the same order and only those"). */

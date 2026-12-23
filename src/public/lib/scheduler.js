@@ -794,7 +794,10 @@ export function createDesk(opts) {
     // AC11: the kept read's time is the as-of time of the read it holds (the last finished read it was confirmed at).
     // L-0093 (B2): a restored read keeps its own time until this opening has read the list whole; it is never moved to
     // this opening's desk read. L-0093 (B3): a read never whole names no list, so it gives no time
-    const at = st.pageAsOf != null ? st.pageAsOf : reader.restored || !whole ? null : st.lastSuccessAt;
+    // S-027: a read never whole before, finished in this opening and kept before the next check, takes its newest
+    // commit's time, at which its list was true for certain: with none it would not count as a list at the next (keptWhole)
+    const head = whole && reader.restored && reader.keptAt == null ? reader.state.commits.get(reader.cur) : null;
+    const at = st.pageAsOf != null ? st.pageAsOf : head ? Date.parse(head.commit?.committer?.date) || null : reader.restored || !whole ? null : st.lastSuccessAt;
     if (at != null) reader.setKeptAt(at);
     st.pageSavedVersion = reader.version;
     st.pageSavedBuilt = reader.built;
@@ -841,8 +844,28 @@ export function createDesk(opts) {
   const usable = (v) => Boolean(v && typeof v === 'object' && v.store === PAGE_STORE_VERSION && v.built && v.built.value && (opts.builtForm == null || v.built.form === opts.builtForm));
   /** Whether the page's own reading of every record waits: a set may still come, or is only half here. */
   const waitsForSet = (st) => { const z = setAsk(st); return Boolean(z.on && !z.over && (z.first || !z.fallback)); };
-  /** Whether the device holds a list of the project it may draw (AC4: it asks for no first part). */
-  const holdsList = (st) => st.page.done() || Boolean(st.page.restored && st.page.drawable() && st.page.built);
+  /**
+   * Whether the read kept on the device was whole once: only then is it a list, however much is newer since. A read closed
+   * part-way holds every commit but few of its records' times, and its kept time is null (savePage, L-0093 (B3)): it is
+   * never drawn, and only goes on where no ready-made list is to be had.
+   * Not covered: main rewritten under a list of the device's own, whose rows lose their times until it is read again.
+   */
+  const keptWhole = (st) => Boolean(st.page.restored && st.page.drawable() && (st.page.keptAt != null || st.pageAsOf != null));
+  /**
+   * Whether that list gave up on a file (`short`): the ready-made one is asked for, and it is drawn only once there is no
+   * connection, or none is to be had; drawn, it stays until the ready-made one takes its place (`st.shortDrawn`). One from a ready-made list counts whatever it gave up on since, so a file
+   * GitHub can never give does not have that list read again at every opening.
+   */
+  const keptShort = (st) => Boolean(opts.ready && st.page.short && !st.page.set && st.pageAsOf == null);
+  /**
+   * Whether a list not whole at this moment is drawn (S-025 AC4). One this opening has itself read whole (`wasWhole`) stays
+   * while what is newer is read, on a device's first open as on a later one, whatever it gave up on: the owner is reading
+   * it. One kept from an earlier opening is drawn where it was whole then, a short one by the rule above.
+   */
+  const readWholeHere = (st) => Boolean(st.page.wasWhole && st.page.drawable());
+  const mayDraw = (st) => readWholeHere(st) || (keptWhole(st) && (!keptShort(st) || setAsk(st).fallback || st.shortDrawn || !isOnline()));
+  /** Whether the device holds a list of the project it may use (AC4: it asks for no first part). */
+  const holdsList = (st) => st.page.done() || (keptWhole(st) && !keptShort(st) && Boolean(st.page.built));
 
   // AC4: what waits for a first part that is coming
   let wakers = [];
@@ -1007,6 +1030,7 @@ export function createDesk(opts) {
       const later = typeof value.later === 'string' ? { 'intake/later-work.md': value.later } : {};
       st.firstBuilt = { ...value.built, value: { ...value.built.value, plans: { ...value.built.value.plans, ...later } }, turns: value.turns };
       st.gen = (st.gen || 0) + 1;
+      st.shortDrawn = false;
       st.filled = false;
       if (st.log) st.log.set = st.ask.z.first.commit;
       painted(() => { if (setAsk(st).first) savePage(st, true); });
@@ -1017,6 +1041,8 @@ export function createDesk(opts) {
       const reader = newReader();
       if (!reader.restore(keptReadOf(second, st.firstBuilt))) { st.ask.refuse('its records are not in their form'); return; }
       reader.fromSet(idOf(first), st.page.state);
+      // the device's own read, begun and not ended, waits in memory until the set is confirmed: refused, it goes on (AC5)
+      if (!st.page.set) st.ownRead = st.page.pinned ? st.page : null;
       Object.assign(st, { page: reader, pageAsOf: null, pageAsOfVersion: reader.version, firstBuilt: null });
       st.ask.end();
       st.setAt = clock.now();
@@ -1028,9 +1054,11 @@ export function createDesk(opts) {
     } else if (what === 'dropped') {
       // its rows go, and all that was read on top of them
       Object.assign(st, { firstBuilt: null, gen: (st.gen || 0) + 1, pageAsOf: null, pageAsOfVersion: null, pageSavedVersion: null, sureOf: null });
-      if (st.page.set) st.page = newReader();
+      if (st.page.set) st.page = st.ownRead || newReader();
+      st.ownRead = null;
       if (st.log) Object.assign(st.log, { rows: null, sure: null, set: null });
       try { if (pageStore && pageStore.remove) Promise.resolve(pageStore.remove(pageStoreName(st.project.name))).catch(() => {}); } catch { /* nothing kept to delete */ }
+      savePage(st, true); // the device's own read, where it had begun one
     } else if (what === 'fallback') {
       if (st.head && st.treeGot) st.page.head(st.head);
       moreFill(st);
@@ -1192,7 +1220,7 @@ export function createDesk(opts) {
   function drew(st, sure) {
     if (sure) {
       st.filled = true;
-      if (st.page.set && st.sureOf !== st.page.set.commit) { st.sureOf = st.page.set.commit; st.page.set.sure = true; }
+      if (st.page.set && st.sureOf !== st.page.set.commit) { st.sureOf = st.page.set.commit; st.page.set.sure = true; st.ownRead = null; }
     }
     if (st.log) painted(() => logDrawn(st, st.log, sure));
   }
@@ -1452,8 +1480,8 @@ export function createDesk(opts) {
     const first = setAsk(st).first;
     // confirmed and drawn in this opening: one kept from an earlier opening is checked again
     const sure = Boolean(!first && reader.set && st.sureOf === reader.set.commit);
-    // S-025 AC4: a list once whole stays drawn while what is newer is read, on a device's first open as on a later one
-    const drawable = Boolean(first) || whole || ((reader.restored || reader.wasWhole) && reader.drawable());
+    const drawable = Boolean(first) || whole || mayDraw(st);
+    if (drawable && !first && !whole && st.pageWanted && keptShort(st)) st.shortDrawn = true;
     const listAt = first ? Date.parse(first.at) : st.pageAsOf != null ? st.pageAsOf : reader.restored ? reader.keptAt : null;
     return { head: reader.cur, done: done && !first, drawable, version: reader.version,
       // the commits main holds are all read, to the head the page reads at: what the main line says is whole
@@ -3220,6 +3248,8 @@ export function createPageReader({ classOf, now }) {
     // tree), sure (confirmed once on this device) }), kept as long as the read holds anything of it; why it is refused;
     // whether GitHub has once answered that the head it gave is behind the read; and what today's reading had read before
     set: null, refused: null, behind: false, before: new Map(),
+    // whether the kept read, when last whole, had given up on a file
+    short: false,
   };
   const bump = () => { s.version += 1; };
 
@@ -3273,6 +3303,8 @@ export function createPageReader({ classOf, now }) {
       if (Number.isInteger(k.version) && k.version >= 0) s.version = k.version;
       if (k.built && typeof k.built === 'object' && typeof k.built.key === 'string' && k.built.value && typeof k.built.value === 'object') s.built = k.built;
       if (k.set && isSha(k.set.commit)) s.set = { ...k.set };
+      // an earlier build kept no word of it: its list holds records without a time
+      s.short = k.short === true || Boolean(s.built && (s.built.value.events || []).some((e) => e && e.occurred_at === 'not recorded' && e.recorded_at === 'not recorded'));
       s.restored = true;
       return true;
     } catch {
@@ -3292,7 +3324,7 @@ export function createPageReader({ classOf, now }) {
       changes: Object.fromEntries(s.changes), histFirst: Object.fromEntries(s.histFirst), grown: Object.fromEntries(s.grown), dirty: Object.fromEntries(s.dirty), readAt: Object.fromEntries(s.readAt),
       pushed: Object.fromEntries(s.pushed),
       ledger: { at: l.at, shas: l.shas, histDone: l.histDone, last: l.last, blob: l.blob, oldest: l.oldest, versions: l.versions, texts: Object.fromEntries(l.texts) },
-      compares: s.compares.map((c) => ({ base: c.base, head: c.head })), ...(s.set ? { set: s.set } : {}) };
+      compares: s.compares.map((c) => ({ base: c.base, head: c.head })), ...(s.set ? { set: s.set } : {}), ...((done() ? gaveUp() : s.short) ? { short: true } : {}) };
   }
 
   // ---------- the head ----------
@@ -3724,6 +3756,8 @@ export function createPageReader({ classOf, now }) {
     wasWhole = true;
     return true;
   }
+  /** Whether a read that is done gave up on a file: its history, its text or a version of the ledger. */
+  const gaveUp = () => s.givenUp.size > 0 || [...s.adding.values()].some((a) => !a.sha);
   /**
    * S-025 AC3: a commit-list page, a branches page or a compare (the page's tree is the desk's own poll's) whose read has
    * failed STRIKES times, and is not read since: the time of its first failure, the earliest of them; else null.
@@ -3863,6 +3897,7 @@ export function createPageReader({ classOf, now }) {
       for (const [p, a] of from.adding) if (a.sha && !s.adding.has(p) && classOf(p) !== 1) s.before.set(p, a.sha);
     },
     get set() { return s.set; },
+    get short() { return s.short; },
     get refused() { return s.refused; },
     /** Whether the reads that compare a set with main (its tree, main's newer commits, the branches) are still to come. */
     get opening() { return Boolean(s.compares.length || (s.set && !s.set.tree) || !s.branchesChecked); },

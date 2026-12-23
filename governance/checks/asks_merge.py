@@ -49,12 +49,15 @@ Then it calls GitHub's merge endpoint with `sha: H`, `merge_method: merge`, the 
 the message: the description, a blank line, and the trailers `Merged-By: orchestrator`, `Delegation: L-<n>`
 and `Merged-Head: H`. Any refusal (the head moved, a conflict, a read that fails) skips the pull request
 until the next run. Once at least one merge succeeded, it starts governance.yml on the default branch with
-`base` set to D as read before the first merge (orchestrator_git.py dispatch-governance).
+`base` set to D as read before the first merge (orchestrator_git.py dispatch-governance). It then starts
+desk-ready-list.yml, the job that makes the desk's ready-made list, on the default branch, once and with no
+inputs, where .github/workflows/desk-ready-list.yml is a regular file at the checkout's HEAD (model S-046).
+Each of the two starts is tried whatever the other did.
 
 record_checks merges uses `classify` and `grant_problem` to judge each `Merged-By:` merge after the fact.
 
-Exit 0 = done (merged or not), 1 = merges were made but the governance run could not be started, 2 = usage
-error.
+Exit 0 = done (merged or not), 1 = merges were made but the governance run or the ready-made list's job could
+not be started, 2 = usage error.
 """
 
 import argparse
@@ -73,6 +76,7 @@ import governance_checks as gc  # noqa: E402
 import record_checks as rc  # noqa: E402
 
 ORCH_WORKFLOW = ".github/workflows/orchestrator.yml"
+LIST_WORKFLOW = "desk-ready-list.yml"
 EXEMPT_STATUS = "owner-questions"
 BOT = "github-actions[bot]"
 ACCEPT = "Accept: application/vnd.github+json"
@@ -446,6 +450,13 @@ class GhApi(object):
             print("ERROR: %s" % exc, file=sys.stderr)
             return False
 
+    def dispatch_ready_list(self, ref):
+        proc = subprocess.run(["gh", "workflow", "run", LIST_WORKFLOW, "--ref", ref], timeout=self.timeout)
+        if proc.returncode != 0:
+            print("ERROR: gh workflow run failed (exit %d)" % proc.returncode, file=sys.stderr)
+            return False
+        return True
+
 
 def get_pages(api, path, key=None):
     """Every item of a paginated list (100 a page, at most PAGES pages), or None when a page cannot be read or
@@ -599,6 +610,24 @@ def judge(api, repo, default, grant, pr):
     return None, tip, (payload, "".join(kinds))
 
 
+def tried(start, *args):
+    """What `start` answers, or False when it raises: one start that breaks never stops the other (model S-046)."""
+    try:
+        return start(*args)
+    except Exception as exc:  # noqa: BLE001 - whatever it was, the other start is tried
+        print("ERROR: %s: %s" % (type(exc).__name__, exc), file=sys.stderr)
+        return False
+
+
+def start_ready_list(api, root, default):
+    """Start the ready-made list's job: True when started, False when it could not be, None when the checkout's
+    HEAD does not hold its workflow as a regular file (model S-046 AC1, AC2)."""
+    held = GitTree(root, "HEAD")(".github/workflows/" + LIST_WORKFLOW)
+    if held is None or held[0] != "file":
+        return None
+    return api.dispatch_ready_list(default)
+
+
 def run(api, root, repo, default=None, out=None):
     out = out or sys.stdout
 
@@ -646,11 +675,17 @@ def run(api, root, repo, default=None, out=None):
         say("PR #%d: merged (kinds %s) at %s under %s" % (n, ", ".join(kinds), payload["sha"][:12], grant.id))
     if not merged:
         return 0
-    if not api.dispatch_governance(default, first_base):
+    governance = tried(api.dispatch_governance, default, first_base)
+    if governance:
+        say("OK: %d merge(s); the governance run on %s starts from %s" % (merged, default, first_base))
+    else:
         say("ERROR: %d merge(s) made, but the governance run on %s could not be started" % (merged, default))
-        return 1
-    say("OK: %d merge(s); the governance run on %s starts from %s" % (merged, default, first_base))
-    return 0
+    ready_list = tried(start_ready_list, api, root, default)
+    if ready_list:
+        say("OK: the ready-made list's job on %s is started" % default)
+    elif ready_list is False:
+        say("ERROR: %d merge(s) made, but the ready-made list's job on %s could not be started" % (merged, default))
+    return 0 if governance and ready_list is not False else 1
 
 
 def main(argv=None):

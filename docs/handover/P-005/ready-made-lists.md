@@ -1,9 +1,9 @@
 # The ready-made lists: operating notes
 
-For S-027 AC9 (specs/S-027.md). The rest of the timeline's notes (S-020 AC45) come with its handover.
-
 ## What this means for you
 A new phone would need many minutes to read a project's whole history from GitHub. So each project has a ready-made list, and your phone draws that first. The rows are grey until your phone has checked with GitHub for anything newer. Nothing here needs you day to day: your Chief of Staff watches the lists and tells you the same day if one was wrong.
+
+For S-027 AC9 (specs/S-027.md). The rest of the timeline's notes (S-020 AC45) come with its handover.
 
 ## What the words on the page mean
 | You see | It means |

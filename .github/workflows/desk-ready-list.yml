@@ -1,0 +1,184 @@
+# The desk's ready-made list (spec S-027, J2 and J3): makes this project's two files from main and puts them on the
+# release `desk-ready-list`, where the desk's server reads them. Two jobs. The first may only read: it runs the desk's own
+# code from Service-Desk at the one reviewed commit named below, and reads the stop record (intake/desk-ready-list.json on
+# Service-Desk's main) with no key. The second may write to this repository: it checks out nothing, runs no project code,
+# and treats the files as data. Neither holds a secret or leaves a token on disk. Every action is pinned by commit, its
+# release tag in a comment. The same file serves each project; Personal-Org-Operating-Model's leaves out the schedule.
+name: desk-ready-list
+
+on:
+  push:
+    branches: [main]
+  # Until asks-merge starts this job after its own merges, which start nothing by themselves. GitHub may run it late.
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  # By hand it also deletes the files the stop record withdraws.
+  workflow_dispatch:
+
+permissions: {}
+
+# One at a time, one waiting, the newest wins; a run under way is never cut short.
+concurrency:
+  group: desk-ready-list
+  cancel-in-progress: false
+
+jobs:
+  make:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+    env:
+      # The reviewed commit of Service-Desk whose code makes the list. Moving it is a change the owner approves.
+      DESK_COMMIT: "9eb18f031a72396caf442b111a987bf933edb8b0"
+    outputs:
+      at: ${{ steps.at.outputs.at }}
+      made: ${{ steps.make.outputs.made }}
+      withdrawn: ${{ steps.stop.outputs.withdrawn }}
+    steps:
+      - name: Note the time, before anything is read
+        id: at
+        run: echo "at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+      # main as it now stands, with its whole history and every branch
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: main
+          path: project
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: shumpmaster/Service-Desk
+          ref: ${{ env.DESK_COMMIT }}
+          path: desk
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+      - name: Read the stop record, with no key
+        id: stop
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          mkdir -p set
+          commit=$(git -C project rev-parse origin/main)
+          node desk/src/tools/ready-list.mjs stop --project "$GITHUB_REPOSITORY" --commit "$commit" --out stop.json --record desk-ready-list.json
+          jq -r .words stop.json >> "$GITHUB_STEP_SUMMARY"
+          if [ "$(jq -r .read stop.json)" != true ]; then
+            echo "::error title=No list was made::$(jq -r .words stop.json)"
+            exit 1
+          fi
+          jq -c .withdrawn stop.json > set/withdrawn.json
+          withdrawn=false
+          if [ "$EVENT" = workflow_dispatch ] && [ "$(jq length set/withdrawn.json)" -gt 0 ]; then withdrawn=true; fi
+          { echo "commit=$commit"; echo "go=$(jq -r .go stop.json)"; echo "withdrawn=$withdrawn"; } >> "$GITHUB_OUTPUT"
+      - name: See whether main's set is already there
+        id: there
+        if: steps.stop.outputs.go == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ steps.stop.outputs.commit }}
+        run: |
+          set -euo pipefail
+          version=$(node --input-type=module -e 'const { READY_VERSION } = await import(process.cwd() + "/desk/src/lib/ready.js"); console.log(READY_VERSION);')
+          # no release yet, or no answer: make the set
+          here=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/desk-ready-list" 2>/dev/null || echo '{}')
+          n=$(jq --arg p "$version-$COMMIT-" '[.assets[]? | select(.state == "uploaded" and .uploader.login == "github-actions[bot]") | .name | select(. == $p + "list.json.gz" or . == $p + "reads.json.gz")] | length' <<< "$here")
+          if [ "$n" = 2 ]; then
+            echo "there=true" >> "$GITHUB_OUTPUT"
+            echo "Main has not moved since its set was made, so nothing was made again." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Read the pull requests
+        if: steps.stop.outputs.go == 'true' && steps.there.outputs.there != 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node desk/src/tools/ready-list.mjs pulls --project "$GITHUB_REPOSITORY" --out pulls.json
+      - name: Make the two files and check them
+        id: make
+        if: steps.stop.outputs.go == 'true' && steps.there.outputs.there != 'true'
+        env:
+          AT: ${{ steps.at.outputs.at }}
+          COMMIT: ${{ steps.stop.outputs.commit }}
+        run: |
+          set -euo pipefail
+          node desk/src/tools/ready-list.mjs --project "$GITHUB_REPOSITORY" --clone project --commit "$COMMIT" --pulls pulls.json \
+            --stop desk-ready-list.json --now "$AT" --run "$GITHUB_RUN_ID" --out set | tee made.json
+          # it ends well with nothing made where the stop record stops it
+          if [ ! -s made.json ]; then echo "Nothing was made: the stop record stops it." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          echo "Made: $(cat made.json)" >> "$GITHUB_STEP_SUMMARY"
+          echo "made=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: steps.make.outputs.made == 'true' || steps.stop.outputs.withdrawn == 'true'
+        with:
+          name: set
+          path: set/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: make
+    if: needs.make.outputs.made == 'true' || needs.make.outputs.withdrawn == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: desk-ready-list
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: set
+          path: set
+      - name: Put the set up
+        if: needs.make.outputs.made == 'true'
+        env:
+          MADE: ${{ needs.make.outputs.at }} # the time inside both files
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          cd set
+          lists=([1-9]*-list.json.gz)
+          reads=([1-9]*-reads.json.gz)
+          if [ "${#lists[@]}" != 1 ] || [ "${#reads[@]}" != 1 ]; then echo "::error::The set is not one pair of files."; exit 1; fi
+          list=${lists[0]}; read=${reads[0]}
+          if ! [[ $list =~ ^[1-9][0-9]{0,5}-([0-9a-f]{40})-list\.json\.gz$ ]] || [ "$read" != "${list%-list.json.gz}-reads.json.gz" ]; then echo "::error::The set's names are not in their form."; exit 1; fi
+          commit=${BASH_REMATCH[1]}
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            gh release create "$TAG" --prerelease --latest=false --target "$commit" --title "The desk's ready-made list" \
+              --notes "Made by the desk-ready-list job for the desk's timeline. Not a release of this project, so please leave it here."
+          fi
+          # what an earlier run left of this very set, its first part first
+          gh api "repos/$GH_REPO/releases/tags/$TAG" --jq '.assets[] | "\(.name) \(.id)"' > ../there.txt
+          for f in "$list" "$read"; do
+            while read -r name id; do
+              if [ "$name" = "$f" ]; then gh api -X DELETE "repos/$GH_REPO/releases/assets/$id"; fi
+            done < ../there.txt
+          done
+          # each with its label, <run id> <RFC 3339>, which the desk's server reads for the answer's headers;
+          # the second part first: the desk offers a set by its first part, which must never stand without the other
+          gh release upload "$TAG" "$read#$GITHUB_RUN_ID $MADE"
+          gh release upload "$TAG" "$list#$GITHUB_RUN_ID $MADE"
+          echo "Put up the set of ${commit:0:7}." >> "$GITHUB_STEP_SUMMARY"
+      # Kept: the newest three sets of each of the two newest versions. By hand, the withdrawn ones go too.
+      - name: Clear old files
+        env:
+          WITHDRAWN: ${{ needs.make.outputs.withdrawn }}
+        run: |
+          set -euo pipefail
+          if ! gh api "repos/$GH_REPO/releases/tags/$TAG" > release.json 2> /dev/null; then echo "There is no release yet, so nothing to clear."; exit 0; fi
+          jq -r --argjson hand "${WITHDRAWN:-false}" --slurpfile w set/withdrawn.json '
+            [.assets[] | . as $a | (.name | capture("^(?<v>[1-9][0-9]{0,5})-(?<c>[0-9a-f]{40})-(?<part>list|reads)\\.json\\.gz$")) | {v: (.v | tonumber), c, part, id: $a.id, name: $a.name, at: $a.created_at}] as $files
+            | ($files | map(select(. as $f | $hand and any($w[0][]; .version == $f.v and (.commit == "all" or .commit == $f.c))))) as $gone
+            | ($files - $gone) as $left
+            | ([$left[] | select(.part == "list")] | group_by(.v) | reverse | .[:2] | map(sort_by(.at, .id) | reverse | .[:3][]) | map("\(.v)-\(.c)")) as $keep
+            | ($gone + [$left[] | select("\(.v)-\(.c)" as $s | $keep | index($s) | not)])
+            | sort_by(.part)[] | "\(.id) \(.name)"' release.json > clear.txt
+          while read -r id name; do
+            gh api -X DELETE "repos/$GH_REPO/releases/assets/$id" < /dev/null
+            echo "Cleared $name." >> "$GITHUB_STEP_SUMMARY"
+          done < clear.txt

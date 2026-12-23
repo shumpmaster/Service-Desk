@@ -510,7 +510,7 @@ function readPage(desk, repo, pr, snap, nowMs) {
 }
 
 const lastWholeOf = new WeakMap();
-/** Per desk, by project: { gen, files } of the last read of its page that was whole. */
+/** Per desk, by project: { gen, files, waiting (J4's entries) } of the last read of its page that was whole. */
 function lastWhole(desk) {
   if (!desk || typeof desk !== 'object') return new Map();
   if (!lastWholeOf.has(desk)) lastWholeOf.set(desk, new Map());
@@ -577,6 +577,7 @@ export function deskWorld(built, desk, nowMs) {
   const sameRead = (a, b) => Boolean(a) && a.head === b.head && (a.head !== null || a.tree === b.tree) && same_(a.pulls, b.pulls) && same_(a.checks, b.checks);
   const projects = [];
   const waiting = [];
+  const wholeNow = []; // the projects whose page is read whole at this drawing
   const stateOf = (name) => (desk && desk.states && desk.states.get ? desk.states.get(name) : null);
   let kept = desk && typeof desk === 'object' ? lastGood.get(desk) : null;
   if (!kept && desk && typeof desk === 'object') lastGood.set(desk, (kept = new Map()));
@@ -667,12 +668,12 @@ export function deskWorld(built, desk, nowMs) {
       if (whole) pages[repo].asOf = null;
       pages[repo].sure = sure;
       Object.assign(unread, { plan: !whole && !sure, records: !whole && !sure, branches: !whole && !sure });
-      // S-027 AC2: the records the list was last read whole with in this opening: Ahead keeps their plan, greyed, while
-      // what is newer is read. A list taken away or replaced (`gen`) takes them with it
+      // S-027 AC2: the records the list was last read whole with in this opening, and what waited on the owner then: Ahead
+      // keeps their plan, greyed, while what is newer is read. A list taken away or replaced (`gen`) takes them with it
       const last = lastWhole(desk);
-      if (whole) last.set(repo, { gen: pr.gen || 0, files: pages[repo].files });
+      if (whole) { last.set(repo, { gen: pr.gen || 0, files: pages[repo].files, waiting: [] }); wholeNow.push(repo); }
       const was = last.get(repo);
-      pages[repo].lastFiles = v && was && was.gen === (pr.gen || 0) ? was.files : null;
+      pages[repo].lastWhole = v && was && was.gen === (pr.gen || 0) ? was : null;
       if (v && typeof pr.drew === 'function') pr.drew(whole);
       // L-0097: once the page's list is read whole, home's PhaseSeries takes the phase the page's own label names, so the
       // two never disagree; until then home keeps its reading of the project's status file
@@ -759,6 +760,7 @@ export function deskWorld(built, desk, nowMs) {
     }
     Object.assign(pages[pf.repo], { held: heldTexts(pf.records), heldAt: pf.head || null });
   }
+  for (const repo of wholeNow) lastWhole(desk).get(repo).waiting = waiting.filter((e) => e.project === repo);
   // AC11: the owner asked for earlier events than the main line read holds: the desk reads its next page (by repo)
   const names = new Map((built || []).map((b) => [b.project.repo, b.project.name]));
   const earlier = (repo) => (desk && typeof desk.wantEarlier === 'function' && names.has(repo) ? desk.wantEarlier(names.get(repo)) : null);
@@ -804,7 +806,7 @@ export function deskWorld(built, desk, nowMs) {
 export function pageOf(pl, world, home, view, opener = null) {
   const hp = home.projects.find((p) => p.project === pl.project) || {};
   const pg = (world && world.pages && world.pages[pl.project]) || { events: null, runsActive: null };
-  return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, levels: pg.levels, offMain: pg.offMain, files: pg.files, lastFiles: pg.lastFiles || null, paths: pg.paths, listHeld: pg.listHeld, sessions: pg.sessions, sessionsUnread: pg.sessionsUnread === true,
+  return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, levels: pg.levels, offMain: pg.offMain, files: pg.files, lastWhole: pg.lastWhole || null, paths: pg.paths, listHeld: pg.listHeld, sessions: pg.sessions, sessionsUnread: pg.sessionsUnread === true,
     runsActive: pg.runsActive, runsFailed: pg.runsFailed === true, more: pg.more === true, unreadParts: pg.unread || null,
     // S-025 AC3: the page's own reads failing past their third try: AC16's can't-read state, as of the read it shows (AC11;
     // L-0093: the list's read, never the desk's, so `page` marks it)

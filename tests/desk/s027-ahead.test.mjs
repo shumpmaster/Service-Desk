@@ -9,6 +9,10 @@ import { addressOf, place } from '../../src/lib/tl-address.js';
 import { memoryStore } from '../../src/lib/tl-place.js';
 import { FakeElement, installDom } from './fake-dom.mjs';
 import { commit, liveDesk, projectOf } from './live-desk-fixture.mjs';
+import { NEW, OLD, STOP_BLOB, at, before, github, merged, opening, phoneOf } from './s027-opening.mjs';
+import { READY_VERSION } from '../../src/lib/ready.js';
+import { pageNode } from '../../src/lib/tl-page.js';
+import { textOf } from '../../src/lib/tl-shell.js';
 
 const NAME = 'Service-Desk';
 const PAGE = addressOf(place('project', { project: projectOf(NAME).repo }));
@@ -30,8 +34,8 @@ function realMorph() {
 }
 
 /** The project's page read whole on a phone with no ready-made list, and what a later commit does to it: `push` lands one, whose records are asked for and not had until `land`. */
-async function reading(run) {
-  const repo = { commits: names.map((x, k) => work(x, k, k ? names[k - 1] : null)).reverse(), files: { [PLAN]: plan(), 'intake/later-work.md': LATER }, fails: null };
+async function reading(run, files = {}) {
+  const repo = { commits: names.map((x, k) => work(x, k, k ? names[k - 1] : null)).reverse(), files: { [PLAN]: plan(), 'intake/later-work.md': LATER, ...files }, fails: null };
   const d = liveDesk({ [NAME]: repo });
   const dom = installDom(PAGE);
   dom.document.documentElement.scrollHeight = 1e6;
@@ -159,5 +163,127 @@ test('while the page is checking, no colour of Ahead tells the next gate, or a m
   const css = readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
   for (const [what, rule] of [['tl-ah-gate', 'background: none'], ['tl-ah-ring', 'background: none'], ['tl-ah-next', 'color: var(--text-2)']]) {
     assert.ok([...css.matchAll(/([^{}]*)\{([^}]*)\}/g)].some(([, sel, body]) => sel.split(',').some((s) => s.trim().endsWith(`.tl-pp.reading .${what}`)) && body.includes(rule)), what);
+  }
+});
+
+test('F1: a gate the owner has just ruled stays as last read, open and theirs, on the plan kept: never "Not reached", which no read said', async () => {
+  const card = { 'dispatch-log/2026-12.jsonl': '{"action":"card","item":"P-001","gate":"launch","card":1,"time":"2026-12-05T11:00:00Z"}\n',
+    'queue/P-001-launch-1.md': '# Decision card — P-001 launch-1\n\nitem: P-001   kind: project   gate: launch   card: 1   route: gate\nMilestone: M2\n\n## 1. The decision\nMay it launch?\n' };
+  await reading(async ({ d, q, push, land }) => {
+    const gate = () => q('[data-ahgate="Launch gate"]');
+    const waits = () => d.world().home.waiting.filter((e) => e.kind === 'gate').length;
+    const words = gate().textContent;
+    assert.match(words, /Yours · open/, 'the setting: the gate waits on the owner');
+    assert.equal(waits(), 1);
+    await push({ 'decisions/P-001/launch-1.md': 'Decision: proceed\n\nYes.\n' });
+    assert.equal(waits(), 0, 'the setting: what waits on the owner has the ruling, the page\'s own read has not');
+    assert.equal(gate().textContent, words);
+    await land();
+    assert.doesNotMatch(gate().textContent, /open/, 'once the page is read whole, the gate waits no more');
+  }, card);
+});
+
+for (const [how, second] of [
+  ['withdrawn', (gh) => async (u, i) => {
+    // main's stop record, changed by the later commit, names the set
+    const sha = 'f'.repeat(40);
+    if (String(u).endsWith(`/git/blobs/${sha}`)) return new Response(JSON.stringify({ stopped: [], withdrawn: [{ project: projectOf(NAME).repo, version: READY_VERSION, commit: OLD }] }));
+    const r = await gh.f(u, i);
+    return /\/git\/trees\//.test(String(u)) ? new Response((await r.text()).replaceAll(STOP_BLOB, sha)) : r;
+  }],
+  ['refused, main no longer holding its commit', (gh) => (u, i) => (/\/compare\//.test(String(u))
+    ? new Response(JSON.stringify({ status: 'diverged', ahead_by: 1, behind_by: 1, total_commits: 0, commits: [], files: [] })) : gh.f(u, i))],
+]) {
+  test(`F1: a list ${how}: the plan kept from it goes with it`, async () => {
+    let n = 0;
+    let f = github(OLD, before, { pulls: 'answers' }).f;
+    const o = await opening(at, { f: (u, i) => f(u, i) }, phoneOf(), null, () => (n++ > 1 ? { none: true } : null));
+    const repo = projectOf(NAME).repo;
+    const ahead = () => {
+      const w = o.world();
+      const node = pageNode(o.model(w));
+      const find = (x) => (x && x.attrs && x.attrs['data-k'] === 'tl-ahead' ? x : (x && x.children ? x.children : []).map(find).find(Boolean));
+      return { last: w.pages[repo].lastWhole, words: textOf(find(node)) };
+    };
+    assert.equal((await o.look(30)).grey, false, 'the setting: the ready-made list is confirmed');
+    // the page checking, whatever for, the plan of that list stays
+    const reads = o.desk.pageReads;
+    o.desk.pageReads = (name) => ({ ...reads(name), done: false, whole: false, sure: false });
+    const kept = ahead();
+    assert.ok(kept.last && /No plan on record yet/.test(kept.words), kept.words);
+    const gen = () => reads(NAME).gen;
+    const was = gen();
+    f = second(github(NEW, merged, { pulls: 'answers', hold: 'path=' }));
+    for (let k = 0; k < 30 && gen() === was; k++) {
+      assert.ok(ahead().last, `${k * 5} s on, still on the screen`);
+      await o.look(5);
+    }
+    assert.notEqual(gen(), was, 'the setting: the list was taken away');
+    const gone = ahead();
+    assert.equal(gone.last, null);
+    assert.doesNotMatch(gone.words, /No plan on record yet|Not milestones yet/);
+    await o.stop();
+  });
+}
+
+test('F4: over many made-up lists the redraw ends as it did before it took out first what goes, on the same elements, and never moves more of them', () => {
+  // the redraw's children as they were patched until then
+  const old = (oldP, newP, patch) => {
+    const olds = [...oldP.childNodes];
+    const news = [...newP.childNodes];
+    const key = (x) => x.getAttribute('data-k');
+    const like = (a, b) => a.tagName === b.tagName && key(a) === key(b);
+    const keyed = new Map();
+    for (const o of olds) if (key(o) != null && !keyed.has(key(o))) keyed.set(key(o), o);
+    const used = new Set();
+    let cursor = 0;
+    news.forEach((n, i) => {
+      let match = null;
+      if (key(n) != null) {
+        const o = keyed.get(key(n));
+        if (o && !used.has(o) && like(o, n)) match = o;
+      } else {
+        while (cursor < olds.length && (used.has(olds[cursor]) || key(olds[cursor]) != null)) cursor++;
+        if (olds[cursor] && like(olds[cursor], n)) match = olds[cursor++];
+      }
+      if (match) { used.add(match); patch(match, n); }
+      const at_ = oldP.childNodes[i];
+      if (at_ !== (match || n)) oldP.insertBefore(match || n, at_ || null);
+    });
+    while (oldP.childNodes.length > news.length) oldP.removeChild(oldP.childNodes[oldP.childNodes.length - 1]);
+  };
+  const dom = installDom(PAGE);
+  const { insertBefore } = FakeElement.prototype;
+  let moved = 0;
+  FakeElement.prototype.insertBefore = function move(node, ref) { if (node.parentNode === this) moved += 1; return insertBefore.call(this, node, ref); };
+  try {
+    const now = realMorph();
+    let seed = 7;
+    const rnd = (k) => { seed = (seed * 48271) % 2147483647; return seed % k; };
+    const list = () => Array.from({ length: rnd(9) }, () => ({ tag: ['div', 'p'][rnd(2)], k: rnd(3) ? `k${rnd(10)}` : null, w: `w${rnd(50)}` }));
+    // half the time the new list is the old one with rows taken out, put in and changed, as a page's are
+    const next = (a) => (rnd(2) ? list() : [...a.filter(() => rnd(4)), ...list().slice(0, 2)].map((x) => (rnd(4) ? x : { ...x, w: 'new' })));
+    const make = (rows) => { const p = dom.document.createElement('main'); for (const r of rows) { const e = dom.document.createElement(r.tag); if (r.k) e.setAttribute('data-k', r.k); e.append(r.w); p.append(e); } return p; };
+    const run = (morph, a, b) => {
+      const p = make(a);
+      const had = [...p.childNodes];
+      moved = 0;
+      morph(p, make(b));
+      return { end: p.childNodes.map((x) => [x.tagName, x.getAttribute('data-k'), x.textContent, had.indexOf(x)]), moved };
+    };
+    let fewer = 0;
+    for (let k = 0; k < 20_000; k++) {
+      const a = list();
+      const b = next(a);
+      const [was, is] = [run((o, n) => old(o, n, (x, y) => { x.childNodes[0].textContent = y.textContent; }), a, b), run(now, a, b)];
+      const said = JSON.stringify([a, b]);
+      assert.deepEqual(is.end, was.end, said);
+      assert.ok(is.moved <= was.moved, `${is.moved} moves, ${was.moved} before: ${said}`);
+      if (is.moved < was.moved) fewer += 1;
+    }
+    assert.ok(fewer > 1000, `${fewer} lists with fewer moves`);
+  } finally {
+    FakeElement.prototype.insertBefore = insertBefore;
+    dom.restore();
   }
 });

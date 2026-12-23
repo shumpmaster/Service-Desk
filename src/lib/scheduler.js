@@ -2134,9 +2134,7 @@ export function createDesk(opts) {
 
   async function blobCall(st, need, batch) {
     st.blobCalls++;
-    // S-027 AC9: the stop record, after the call's own reads
-    const body = { project: st.project.name, blobs: batch.stop ? [...batch.blobs, batch.stop] : batch.blobs, history: batch.history };
-    if (batch.stop) stop.asking = true;
+    const body = { project: st.project.name, blobs: batch.blobs, history: batch.history };
     if (batch.compare.length) body.compare = batch.compare;
     if (batch.pulls) body.pulls = { after: batch.pulls.after };
     if (batch.files && batch.files.length) body.files = batch.files;
@@ -2165,6 +2163,9 @@ export function createDesk(opts) {
     const reader = batch.into || st.page; // a ready-made list may take its place while the call is out
     const ofLine = batch.main || [];
     if (own.length || (batch.cards && batch.cards.length) || ofLine.length) body.page = [...own, ...(batch.cards || []), ...ofLine];
+    // S-027 AC9: the stop record goes last, as an item of the page's part: one that can't be read stops none of the others,
+    // as a failed blob would
+    if (batch.stop) { body.page = [...(body.page || []), { k: 'blob', sha: batch.stop }]; stop.asking = true; }
     st.cycleBlobCalls = (st.cycleBlobCalls || 0) + 1;
     // S-027: the records asked for and not answered: the page asks for none of them a second time
     const asked = [...batch.blobs, ...batch.history.map((p) => `h:${p}`), ...own.filter((it) => it.k === 'blob').map((it) => it.sha), ...own.filter((it) => it.k === 'history').map((it) => `h:${it.path}`), ...ofLine.filter((it) => it.k === 'list').map((it) => listKey(it.sha, it.page))];
@@ -2173,10 +2174,12 @@ export function createDesk(opts) {
     let res;
     try { res = await call('/api/blobs', body); } finally { st.out.delete(mine); if (batch.stop) stop.asking = false; }
     const r0 = res.ok ? res.json : null;
-    // not had, it is asked for in a call of its own (readStop): another of these reads failing may have stopped the call before it
-    if (batch.stop && r0 && r0.blobs && typeof r0.blobs[batch.stop] === 'string') takeStop(batch.stop, r0.blobs[batch.stop]);
     // S-025: the page's part's answers (each null where the call stopped before it)
     const answers = r0 && Array.isArray(r0.page) ? r0.page : null;
+    // the stop record's answer: one GitHub did not give waits for the next check, one the call stopped before is asked for
+    // alone (readStop)
+    const ofStop = batch.stop && answers ? answers[body.page.length - 1] : null;
+    if (ofStop) { stop.polls = st.polls; takeStop(batch.stop, ofStop.ok ? ofStop.text : null); }
     const pageGot = own.length ? reader.apply(own, answers ? answers.slice(0, own.length) : null, st.polls) : false;
     // a ready-made list took the reader's place while the call was out: what it read is not read again
     if (own.length && !batch.into && reader !== st.page && st.page.set) st.page.inherit(reader.state);
@@ -2651,8 +2654,8 @@ export function createDesk(opts) {
       // these calls that has room for it, and where none has, one call is kept for it (readStop). On Service-Desk's own page,
       // which has calls to spare (callsLeft), it goes alone after them, so that GitHub slow to give it holds up nothing else
       const sha = st.project.repo === STOP_REPO && !st.pageWanted ? stopDue() : null;
-      // with others once a check: not had there, it is asked for alone, so it can't cost a second call its reads
-      const with_ = sha && stop.rode !== st.polls && first.slice(0, left).find((c) => !c.needed && c.cost < BLOB_BATCH);
+      // with others once a check: where that call stopped before it, it is asked for alone
+      const with_ = sha && stop.rode !== st.polls && room({ st, need }) >= 1 && first.slice(0, left).find((c) => c.cost < BLOB_BATCH);
       if (with_) { with_.stop = sha; stop.rode = st.polls; }
       const now_ = first.slice(0, sha && !with_ ? left - 1 : left);
       if (!now_.length) return null;

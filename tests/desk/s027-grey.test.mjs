@@ -23,7 +23,17 @@ function serviceDesk(start, open, { stop = '{"stopped":[],"withdrawn":[]}\n', ca
       if (path === '/api/blobs') calls.push({ at: (clock.now() - start) / 1000, body });
       const r = await L.call(path, body);
       if (path === '/api/poll' && r.json.tree) stopSha = JSON.parse(r.json.tree).tree.find((x) => x.path === STOP).sha;
-      if ((body.blobs || []).includes(stopSha)) { calls.stop = [...(calls.stop || []), (clock.now() - start) / 1000]; if (fail()) { r.json.state = 'cant-read'; r.json.reason = 'github'; r.json.blobs[stopSha] = null; } }
+      const at = (body.blobs || []).indexOf(stopSha);
+      const item = (body.page || []).findIndex((x) => x.k === 'blob' && x.sha === stopSha);
+      if (at < 0 && item < 0) return r;
+      calls.stop = [...(calls.stop || []), (clock.now() - start) / 1000];
+      if (!fail()) return r;
+      if (item >= 0) { r.json.page[item] = { ok: false, status: 502 }; return r; }
+      // as github.js readBlobs: a text it can't read stops the call, six reads at once, none begun after
+      const order = [...body.blobs.map((k) => ['blobs', k]), ...(body.history || []).map((k) => ['history', k]), ...(body.page || []).map((_, i) => ['page', i])];
+      for (const [part, k] of order.slice(at + 6)) r.json[part][k] = null;
+      Object.assign(r.json, { state: 'cant-read', reason: 'github' });
+      r.json.blobs[stopSha] = null;
       return r;
     };
   };
@@ -51,19 +61,27 @@ for (const name of ['Model-Lab', 'Personal-Org-Operating-Model']) {
   }
 }
 
-test('a stop record GitHub does not give is asked for twice at most a check, the grey stays, and Service-Desk\'s waiting steps are read all the same', async () => {
+test('a stop record GitHub does not give: the list stays grey, it is asked for once a check, and all 200 of Service-Desk\'s questions are known as soon as without it', async () => {
   const F = await import('./s027-opening.mjs?project=Model-Lab');
-  const calls = [];
-  let out = true;
-  const o = await F.opening(F.at, F.github(F.NEW, F.merged, { pulls: 'answers' }), F.phoneOf(), null, null, { on: true }, true, serviceDesk(F.at, 30, { calls, fail: () => out }));
-  await o.look(50);
-  assert.equal((await o.look()).grey, true);
-  assert.ok(calls.stop.length <= 2, `asked at ${calls.stop}`);
-  out = false;
-  let secs = 50;
-  for (; secs < 200 && (await o.look()).grey; secs += 5) await o.look(5);
-  assert.ok(secs <= 70, `grey for ${secs} s`);
-  await o.look(120);
-  assert.equal(homeModel(o.world().home).projects.find((p) => p.name === 'Service-Desk').waiting.length, 30);
-  await o.stop();
+  const known = [];
+  for (const failing of [false, true]) {
+    const calls = [];
+    let out = failing;
+    const o = await F.opening(F.at, F.github(F.NEW, F.merged, { pulls: 'answers' }), F.phoneOf(), null, null, { on: true }, true, serviceDesk(F.at, 200, { calls, fail: () => out }));
+    const waits = () => homeModel(o.world().home).projects.find((p) => p.name === 'Service-Desk').waiting.length;
+    const by = [];
+    for (let m = 0; m < 6; m += 1) { await o.look(m ? 60 : 50); by.push(waits()); if (failing) assert.equal((await o.look()).grey, true, 'a record not had never reads as "not stopped"'); }
+    known.push(by);
+    assert.ok(Object.values(minutes(calls)).every((n) => n <= 6), JSON.stringify(minutes(calls)));
+    if (failing) {
+      assert.ok(Object.values(minutes(calls.stop.map((at) => ({ at })))).every((n) => n === 1), `asked at ${calls.stop}`);
+      out = false;
+      let secs = 0;
+      for (; secs < 130 && (await o.look()).grey; secs += 5) await o.look(5);
+      assert.ok(secs <= 70, `given again, grey for ${secs} s`);
+    }
+    await o.stop();
+  }
+  assert.equal(known[0].at(-1), 200, `known by minute ${known[0]}`);
+  assert.deepEqual(known[1], known[0]);
 });

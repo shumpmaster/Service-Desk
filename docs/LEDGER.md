@@ -1995,3 +1995,17 @@ options_considered: raising the pack's word limit
 decided_by: orchestrator (consolidation only, no decision changed; the owner's rulings are those of L-0136, L-0137 and L-0140)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0145 — Correction: L-0126's run held 576 tests, not 580
+date: 2026-12-23
+type: correction
+supersedes: []
+scope: P-005
+expires: never
+asked: The Builder's run of tests/acceptance/S-025/ counts 576 tests where L-0126 says 580. Is one missing?
+decision: No. L-0126's run was split into five parts, and two of them ran the same four tests of s025-reads.test.mjs. The 68 allowed red tests stand; only the total is wrong (reviews/S-027/jumps-round1.md).
+licenses_next: none
+options_considered: none
+decided_by: chief-of-staff, on the Reviewer's trace
+proposed_by: reviewer
+reversibility: reversible

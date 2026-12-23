@@ -461,7 +461,7 @@ function draw() {
       el('p', {}, el('b', {}, 'Your iPhone’s model and iOS version.'), ' The page can’t see them. They are in Settings, General, About.'),
       el('p', {}, el('b', {}, 'Two short screen recordings, one with glass and one with solid.'), ' They are the plan’s own measure of scrolling: only they show the frames your screen really drew. Part 2 is a first look, not that measure.'),
       el('p', { class: 'soft' }, 'For each one: open Control Center and tap Screen Recording (if it isn’t there, add it to Control Center first). Wait for its countdown, come back here, and tap one of the buttons below. After a moment the list scrolls by itself for 10 seconds, then this panel opens again. Stop the recording, then do the same with the other button. Don’t cut the videos.'),
-      el('p', {}, 'Then flick up the list a few times: does it stutter? Say so in your message.'),
+      el('p', {}, 'Then close this panel and scroll back up the list a few times: does it stutter? Say so in your message.'),
       el('p', {}, 'Send these to your Chief of Staff’s chat. If it won’t take a video, keep both on your phone and say so.'),
       reeled,
       el('div', { class: 'two' }, reel('glass', 'Scroll with glass'), reel('solid', 'Scroll with solid'))),

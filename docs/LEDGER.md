@@ -2192,9 +2192,78 @@ supersedes: []
 scope: P-005
 expires: never
 asked: The owner, on the private tab: "Private tab worked, but the branches weren't showing in totality" (docs/design/requests/2026-12-23-phone-try-2.md).
-decision: L-0157's cause is confirmed on the owner's phone. The missing branches are the plan as frozen, not a fault in the build. A change that gives each pull request's branch its own lane is drafted for the owner's yes.
+decision: The private tab holds no kept list and opened whole, so something the phone kept was the cause. That it was an unfinished read (L-0157) is proved only when the owner's own tab shows Service-Desk whole. The missing branches are the plan as frozen, not a fault in the build. A change that gives each pull request's branch its own lane is drafted for the owner's yes.
 licenses_next: the draft, not its build
 options_considered: naming every pull request as a sprint in the plan, which would renumber the whole list
 decided_by: chief-of-staff (a record of what the owner said)
 proposed_by: owner
+reversibility: reversible
+
+## L-0159 — An Outcome line after a blank line stays unread until the lists' version next moves
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: L-0156 found review files whose Outcome the timeline shows as "not recorded", because a blank line stands before it. Mend it now, or later?
+decision: Later, with the next change that moves the lists' version. The outcomes are stored in the lists, so a mend alone means a new version and a workflow approval in three projects. Until then a review's Outcome stands on the line under its Verdict. "Waiting since" (every question's time was too early) needs no new version and goes ahead by itself.
+licenses_next: the "Waiting since" mend's review and pull request
+options_considered: a release of its own now, for 20 files on Service-Desk's main
+decided_by: chief-of-staff (under L-0070)
+proposed_by: builder
+reversibility: reversible
+
+## L-0160 — M7's finished mends, in one entry: the known limit on frozen dates stands
+date: 2026-12-23
+type: ruling
+supersedes: [L-0112, L-0114, L-0115, L-0119, L-0128]
+scope: P-005
+expires: never
+asked: The scope pack is full. Five rulings whose work is merged can stand as one.
+decision: Their work is on main, and the owner's words stand in them. Still in force: a frozen spec's date can be wrong, on a kept device or a fresh one, where GitHub's file history skips the freeze or a merge hides a change and its undoing. Reading such a history again, a revision of S-025, stays an item for after M7.
+licenses_next: nothing new
+decided_by: chief-of-staff (housekeeping; the rulings are the owner's, named in each entry)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0161 — "Waiting since" is the time the question reached main, and starts anew if it is asked again
+date: 2026-12-23
+type: reading
+supersedes: []
+spec: S-023
+scope: P-005
+expires: never
+asked: S-023 names the commit that brought a record to main, but not what holds when a question is answered and later asked again (tests/acceptance/S-023/README.md on build/check-author/S-023-waiting-since).
+decision: It waits since the merge that brought back the file main holds today. Known limits: a device that was shut while a question was answered and asked again keeps the first time; the portfolio's cards show the time they were written, since the desk may not read its commits; the board keeps S-001's older time. One of 384 files was ever brought back.
+licenses_next: the "Waiting since" mend's pull request, after #615
+decided_by: chief-of-staff (under L-0070)
+proposed_by: check-author
+reversibility: reversible
+
+## L-0162 — A session opened again after it ended stays told as ended until the lists' version next moves
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: The event reader takes a session file's last end line and passes over a start after it. Seven of Service-Desk's 84 session files have one. Mend it now?
+decision: With L-0159's Outcome lines, when the lists' version next moves, since the lists hold what the reader says. A new phone's lost session rows, and "At work now" staying on "Checking" there, need no new version and go ahead after #615.
+licenses_next: one pull request after #615 with "Waiting since", the session rows and "At work now"
+options_considered: a release of its own now, with three workflow approvals
+decided_by: chief-of-staff (under L-0070)
+proposed_by: builder
+reversibility: reversible
+
+## L-0163 — The owner approves S-030, a line on the map for each pull request, and new words for an empty "At work now"
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: (1) "Do you approve the branches plan (S-030) with A for all three choices": the 298 older pull requests with no milestone stay off the map with their number told; the agents' own branches show on their pull request's line; the map is as tall as it needs, told that the list loses about a third of its room. (2) "the new wording for the empty "At work now" row": "No AI session at work", with the last one under it, as "Last one: the Chief of Staff, ended 10 Nov, 8:26 pm".
+decision: Yes to both. S-030 (draft 4) is frozen, and built after S-028 and S-029. The words replace S-020 AC49's "At work now · no AI session here" where no session is at work; they come with S-028, and the locked check on the old words is corrected.
+licenses_next: S-030's freeze and its locked tests; the words' change with S-028
+options_considered: choice B for each of the three; keeping the old words
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-23: "I approve", to the two questions above)
+proposed_by: chief-of-staff
 reversibility: reversible

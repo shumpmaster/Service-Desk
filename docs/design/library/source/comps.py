@@ -2332,6 +2332,49 @@ S27 = {
 for _k, _v in S27.items():
     _h, _r = C[_k]; C[_k] = (_h, _r.rstrip() + '\n' + _v + '\n')
 
+# S-028 (specs/S-028.md): the one glass, coloured rows, and what floats what needs the owner
+G8 = '<style>.g8{position:absolute;box-sizing:border-box;border-radius:14px;background:var(--glass-sheen),var(--glass-tint);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:var(--glass-inner),var(--glass-outer)}.g8 .n{position:absolute;left:3px;bottom:14px;width:22px;height:22px;border-radius:11px;display:grid;place-items:center;font:700 12px/1 var(--font-body,system-ui);background:var(--text-1);color:var(--surface)}.g8 > .i{position:absolute;left:5px;top:22px;width:18px;height:18px}.g8 .dk-list{background:var(--surface);border-radius:16px;width:100%;min-width:0;max-width:100%;box-sizing:border-box}</style>'
+BAR8 = '<div class="g8" style="right:4px;top:%dpx;width:28px;height:104px">' + ic("tray", "bold") + '<span class="n">6</span></div>'
+ROWS8 = '<div class="dk-list">' + row("git-merge", "The job that makes the ready-made list") + row("flag", "Answer the colour question") + row("file-text", "Spec S-028 is frozen") + row("tray", "Stop card 5 for S-011") + '</div>'
+comp("NeedsBar", "Desk", 260, G8 + '<div class="dk-stage" style="display:block;position:relative;max-width:393px;height:220px;overflow:hidden">' + ROWS8 + BAR8 % 40 + '</div>',
+ """# NeedsBar
+
+The bar that floats what needs the owner, on every page of the timeline but Needs you (S-028; the mockup is docs/design/mockups/needs-you-floating.html).
+
+- **Drawn:** 28 by 104, 4 from the right edge, 44 by 120 to touch; a tray icon over the count on a solid disc; the one glass (the glass tokens). The count and name are the tab badge's.
+- **While scrolling:** down 14 px draws it back to a solid line of 5 by 64 (`glass-line`); up 6 px, or 0.6 s of rest, brings it back.
+- **Something new:** "1 new" stands beside it for 3 seconds when something newly waits.
+- **Gone** when nothing waits and every project is read, under the sheet of Decide what's next or Answer, and while the phone's keyboard is up.
+- Tapped, it opens SidePanel.
+""")
+comp("SidePanel", "Desk", 460, G8 + '<div class="dk-stage" style="display:block;position:relative;max-width:393px;height:420px;overflow:hidden">' + ROWS8 + ROWS8 + '<div style="position:absolute;inset:0;background:var(--glass-scrim)"></div><div class="g8" style="right:38px;top:10px;width:300px;height:390px;border-radius:28px;padding:18px 10px"><h2 class="dk-head" style="margin:0 8px 12px"><span>6 things need you</span></h2>' + ROWS8 + '</div>' + BAR8 % 150 + '</div>',
+ """# SidePanel
+
+What needs the owner, opened by NeedsBar or by home's line (S-028; the mockup is docs/design/mockups/needs-you-floating.html). The preview shows its place and glass; its rows are stand-ins for PriorityList's cards.
+
+- **Slides in from the right,** beside the bar: up to 360 wide, radius 28, the one glass on its frame, heading and gaps, over `glass-scrim`. With reduced motion there is no slide.
+- **Holds** the banners, the count, "Your actions, most important first", PriorityList's cards on solid ground, any project being checked or that can't be read, and "Open the Needs you page".
+- **Closes** by the bar, its close button, a tap outside, a swipe right, Escape or Back, which closes nothing else. The page behind stays where it was.
+- A step's sheet opens over it and returns to the same card.
+""")
+S28 = {
+ "TabBar": "- **S-028 AC8:** the one glass (the glass tokens) in place of v37's and v42's. Size, place, icons and the selected tab's solid pill are unchanged. A 1 px soft edge (`glass-halo`) round each icon keeps 3:1 over whatever passes behind. The badge reads 99+ from 100 on.",
+ "RoundButton": "- **S-028 AC8:** the one glass, as TabBar; size and place unchanged.",
+ "EventWeight": "- **S-028 AC7:** a kind alone still has no colour. A row that waits on the owner is amber (`status-wait-tag-bg`, a 1 px `status-wait-arc` line at top and bottom), and a check or deploy that failed is red (`status-bad-wash`), from edge to edge behind the level lines. The words don't move. The `owner-verdict` status is never red. Any other failed kind keeps only its tag and mark.",
+ "StatusMark": "- **S-028 AC7:** on a coloured row the state's tag stands on `surface`.",
+ "FixedCentre": "- **S-028 AC7:** a coloured row at the pointer keeps its colour and takes a 2 px `accent` ring in place of the wash.",
+ "RolledUp": "- **S-028 AC7:** the line says \"1 failed\" or \"1 waiting on you\" before the rest, after the checks where it gives them. The row keeps its own colour, never a step's inside it.",
+ "PriorityList": "- **S-028 (AC1, AC6):** the numbered cards stand in the side panel (SidePanel) and on Needs you, no longer on home or a project's page. \"Start at the top.\" is gone. The code comes last. A part that would only say \"not recorded\" is left off. The card above is drawn as it was before S-028.",
+ "ShortCard": "- **S-028 AC1:** on the waiting cards, a line with nothing recorded is left off.",
+ "NeedsTab": "- **S-028:** its rows are the panel's cards. The floating bar isn't drawn here: the page is that list.",
+ "DeskHome": "- **S-028 AC6:** one line (\"6 things need you, in 2 projects.\") opens the side panel, then Projects follows. The preview above is drawn as it was before S-028.",
+ "TopButton": "- **S-028 AC8:** the one glass without the blur, since nothing passes behind the top row. It covers Back, the bell, More, the pills and home's ? button. The menus are unchanged.",
+ "TopCapsule": "- **S-028 AC8:** the one glass without the blur, since nothing passes behind the top row. It covers Back, the bell, More, the pills and home's ? button. The menus are unchanged.",
+ "TopPills": "- **S-028 AC8:** the one glass without the blur, since nothing passes behind the top row. It covers Back, the bell, More, the pills and home's ? button. The menus are unchanged."
+}
+for _k, _v in S28.items():
+    _h, _r = C[_k]; C[_k] = (_h, _r.rstrip() + '\n' + _v + '\n')
+
 for name, (html, md) in C.items():
     d = os.path.join(OUT, "components", name); os.makedirs(d, exist_ok=True)
     open(os.path.join(d, "preview.html"), "w").write(html)

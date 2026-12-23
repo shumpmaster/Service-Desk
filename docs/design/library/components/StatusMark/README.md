@@ -8,3 +8,4 @@ The state of an event or a step, without a gauge. Chosen by the owner on 15 Nove
 - Red keeps meaning a problem (`status-bad` has the same value as `problem`).
 - How gate, decision, research and stop show (the model's own steps) is still to be discussed; they keep their own icons for now.
 - Icons: Phosphor (MIT), regular for rows, bold for controls and menus, fill for anything selected; Craft's own are Apple's SF Symbols, which a web page cannot use.
+- **S-028 AC7:** on a coloured row the state's tag stands on `surface`.

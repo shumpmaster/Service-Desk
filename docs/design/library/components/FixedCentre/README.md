@@ -12,3 +12,4 @@ A fixed point the list scrolls past, and its match on the branch map. Chosen by 
 - **v36 (round 8, answer 12):** with no Now card, the landing and the round button's tap find the waiting stop by its own mark; it wears a blue NOW tag (item 3). WaitSheet's Go to it lands a row at the pointer.
 - **v53 (round 9, answers 14 to 17, “I agree with your recommendations”):** the pointer and its wash reach Ahead's rows (AheadSection), and the map's arrow their stations on PlanAheadMap.
 - **S-027 AC10, AC11:** a project opened with no step named, and a tap on the round button, land on **Now**, whatever waits. This sets aside v34's and v36's landing on the waiting stop. Show on timeline, and WaitSheet's Go to it, land the step's own row at the pointer; a step with no row opens the page at Now, with one line above it that says so.
+- **S-028 AC7:** a coloured row at the pointer keeps its colour and takes a 2 px `accent` ring in place of the wash.

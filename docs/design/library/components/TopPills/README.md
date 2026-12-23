@@ -17,3 +17,4 @@ A project page's top: one row, and every phase kept in the list below it. Chosen
 - **v45:** below 370 points wide the phase pill shows its ring and number alone, so the project pill keeps its name.
 - **v53 (round 9, answers 14 to 17, “I agree with your recommendations”):** in the phase pill's menu, a phase after the current one goes to its heading in Ahead (AheadSection), and the map turns with it.
 - **v54 (round 9, answer 18, “I agree with your recommendations”; answer 19, “A”):** **the phase pill keeps the current phase** (Design) while Ahead's later phases are in view: unchanged, as ruled in answer 18.
+- **S-028 AC8:** the one glass without the blur, since nothing passes behind the top row. It covers Back, the bell, More, the pills and home's ? button. The menus are unchanged.

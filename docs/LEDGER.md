@@ -1781,3 +1781,119 @@ options_considered: before M7 (a plan revision and its review, new locked tests,
 decided_by: owner (decisions/questions/P-005-calm-line.md, 2026-12-22, "Next item after M7 (Recommended)")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0130 — The owner's phone try: M7 is not accepted yet; a new device's timeline must fill quickly, the jump goes to its place, the waiting cards are redrawn and Needs you floats
+date: 2026-12-22
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The owner tried the preview of 156ea7c7 on a phone. Their words, whole, are in docs/design/requests/2026-12-22-phone-try.md: "the timeline never actually populated"; the jump button "always brought me to the immediate "waiting on me cards"", "Not to the respective location on the timeline"; and two changes to how what waits is shown.
+decision: Four pieces of work. (1) A new device's timeline shows quickly; the first open of about 40 minutes with no list, accepted at S-025's freeze, is taken up again as a change to that plan. (2) Show on timeline opens the step it names (S-020 AC19, not met), and the round button goes to the timeline's place. (3) The waiting cards: smaller text, a clear split of title and body by font and spacing, more separation between cards. (4) Needs you opens at any point from a thin, semi-transparent, glass-like rounded bar at the right edge that shows and hides by itself, rather than sitting at the top of the scrolling page. (3) and (4) are drawn as a mockup for the owner before they are built.
+licenses_next: a draft plan for (1) to (4), for the owner's freeze; the mockup; no build beyond a frozen plan
+options_considered: none put; the owner's own request
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-22; docs/design/requests/2026-12-22-phone-try.md)
+proposed_by: owner
+reversibility: reversible
+
+## L-0131 — A new device's timeline fills in as near no time as can be; the 40-minute first open is withdrawn
+date: 2026-12-22
+type: ruling
+supersedes: []
+spec: S-025
+scope: P-005
+expires: never
+asked: L-0130 (1) takes up again the first open of about 40 minutes that the owner accepted at S-025's freeze.
+decision: Neither 40 nor 20 minutes is acceptable. The changed plan aims for as near no wait as possible on a new device, and whatever research and tests that needs may be dispatched. S-025's text stays as frozen until the changed plan is frozen by the owner.
+licenses_next: research on the ways to load; tests on real records of a ready-made index and of batched reads; the draft plan that follows from them
+options_considered: none put
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-22; docs/design/requests/2026-12-22-phone-try.md)
+proposed_by: owner
+reversibility: reversible
+
+## L-0132 — Needs you opens as a panel from the right side (look A); its glass is to be redone so it shows
+date: 2026-12-22
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: The mockup of L-0130 (3) and (4) offered two looks for the opened list: A, a panel from the right beside the bar, and B, a sheet from the bottom. It also asked whether to leave "not recorded" lines off the cards and whether to keep the Needs you tab.
+decision: Look A. The bar and panel must read as glass, which they did not on the owner's phone, so the mockup is redone and shown again. The two other questions were not answered: the mockup and the draft plan go by the recommendation, leave the lines off and keep the tab for what was sent and answered, and the owner is asked again with the plan.
+licenses_next: the redone mockup; look A in the draft plan
+options_considered: B, a sheet from the bottom
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-22: "A looks great, the glass isn't really there though")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0133 — A ready-made file kept in each project shows a new device's timeline; "not recorded" lines leave the cards; the Needs you tab stays
+date: 2026-12-22
+type: ruling
+supersedes: []
+spec: S-025
+scope: P-005
+expires: never
+asked: A ready-made file in each project's own repository, holding its finished list, showed a new device's rows in 2.1 to 2.7 seconds in a phone-like browser on normal signal (docs/reports/P-005-fast-first-open-index-test.md). It needs a small automatic job in each project to keep it current. Also put again: leave card lines that only say "not recorded" off, and keep the Needs you tab for what was sent and answered (L-0132).
+decision: All three approved. The ready-made file is the way a new device's list shows first; how it is confirmed, what stands in when it is missing, where it is stored and how it is protected are the draft plan's to settle. The job's workflow and permissions still come to the owner as a change of their own before they run (R3).
+licenses_next: the draft plan built on the ready-made file; the cards and the tab as recommended
+options_considered: direct reading alone, newest first (about 5 seconds to first rows and up to 3 minutes for the rest, estimated); Git's own download (being tested, may confirm the list and stand in for a missing file)
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-22: "I approve your recs. And the ready made file")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0134 — S-027 approved for the freeze: a new phone's timeline in seconds and jumps that land where they say, with yes to its four choices
+date: 2026-12-22
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: S-027 draft 5 (14d0ec7e) passed its plan review at round 4 after failing three (reviews/S-027/plan.md). Approve it with yes to all four choices, lock it and start the build? The choices: (1) a job in each project that writes its ready-made list; (2) asks-merge starts that job, a change to the operating model; (3) a project's page opens at Now; (4) the desk's code joined into one file at deploy. The owner was told that some times are not proven, that the slow read stays as a last resort, and that a wrong date or author in the file could show for up to a week.
+decision: Approved, yes to all four. S-027 is frozen at draft 5 with no criterion changed, and with it the changes to frozen criteria and to one locked test that its section "What this changes" lists. Three things still come to the owner as changes of their own before they take effect: the job in each project, the operating model's change, and the change to S-001 and the deploy workflow for the single code file.
+licenses_next: the Check author's locked tests; the Builder's first step, then the build; the three changes above prepared for the owner
+options_considered: a yes to fewer of the four; without the single code file the weak-signal targets are 10 and 7.5 seconds, not 8 and 5.5
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-22: "Yes proceed")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0135 — The rulings on the owner's phone try in one entry; L-0105 and L-0124 closed as complete
+date: 2026-12-22
+type: ruling
+supersedes: [L-0105, L-0124, L-0130, L-0131, L-0132, L-0133]
+scope: P-005
+expires: never
+asked: digest/p-005.md reached 1,624 of its 1,600 words when L-0134 was filed. Consolidate, changing no decision.
+decision: Still in force from the phone try: M7 is not accepted until the owner has tried the fix. S-027 covers the quick first open, by a ready-made file in each project, and the jumps. S-028, still a draft, covers the rest: Needs you opens from a thin glass bar at the right edge as a panel from the right (look A), and must read as glass on the owner's phone; the cards have smaller text, title and body clearly split, more room between cards and no line that only says "not recorded"; the Needs you tab stays for what was sent and answered. The job in each project comes to the owner as a change of its own before it runs. Complete: L-0105 (the two checks block again since #610) and L-0124 (both merges are on main). The owner's words stand in the entries superseded here and in docs/design/requests/2026-12-22-phone-try.md.
+licenses_next: as L-0134; S-028's freeze once the owner approves the glass
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the owner's rulings are those of L-0130 to L-0133)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0136 — The glass is approved; waiting and failed rows are coloured edge to edge; the tab bar and round button get the same glass
+date: 2026-12-22
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: The redone mockup (docs/design/mockups/needs-you-floating.html at d9894950), seen on the owner's phone. Does the glass look right? Colour the whole row on the timeline, amber where a step waits and red where one failed, instead of small tags only? Give the bottom tab bar and the round button the same glass?
+decision: The glass is approved as drawn there. Yes to the coloured rows and yes to one glass for everything that floats. S-028 takes in both, and is put to the owner for its freeze after its plan review.
+licenses_next: S-028 finished and reviewed; the mockup's tab bar and round button redrawn to match
+options_considered: small tags only; the older glass kept on the tab bar and round button
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-22: "Glass looks right now, yes to both recs")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0137 — A timeline row turns red only when something breaks, not when a review sends work back
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: L-0136 approved red rows from a mockup that had two. On the real records 294 rows failed, 291 of them review rounds or source checks (docs/reports/P-005-red-rows-count.md). Which turn red: C, only when something breaks, such as an automatic check or a deploy, with a failed review keeping its small red "Failed" tag (3 rows today); A, any failure until the desk can match it to a later pass (105 rows); or B, every failure for good (294 rows)?
+decision: C. It narrows L-0136's red rows. Amber rows for what waits on the owner stay as approved.
+licenses_next: S-028 written for C, its plan review, then the owner's freeze
+options_considered: A, which could show a failure as answered when it is not (reviews/S-028/_plan-review-round2-critic.md); B
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-23 UTC: "C")
+proposed_by: chief-of-staff
+reversibility: reversible

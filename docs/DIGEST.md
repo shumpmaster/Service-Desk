@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-22: 112 active rulings and 0 kills, from 128 ledger entries.
+As of 2026-12-23: 114 active rulings and 0 kills, from 136 ledger entries.
 
 ## Active rulings
 
@@ -67,7 +67,6 @@ As of 2026-12-22: 112 active rulings and 0 kills, from 128 ledger entries.
 | L-0102 | The Check author adds the four kinds of S-020's table rule (x) to the helper's exceptions, so they are held to S-020's main-line rule while … | 2026-12-21 | never |
 | L-0103 | S-020's areas are widened to the nine files the check flags and their src/public/lib copies, as L-0088, L-0091 and L-0092 did for others. Nothing is … | 2026-12-21 | never |
 | L-0104 | governance/SURFACES.md's exempt block names 751e0690238b334add2ddadf9efeb52d371f4276 with this entry, so the range guard skips it. The content of the commit stands as made; the fault is … | 2026-12-21 | never |
-| L-0105 | governance/enforcement.toml sets spec_check.frozen, spec_check.facts and v3_checks.joins to warn, citing this entry, for item/P-005's merge range only: the first change on main after that merge removes … | 2026-12-21 | never |
 | L-0107 | Where the main-line commit that dates a rule (x) event is a merge, the merge stays its own row, in every filter and on the … | 2026-12-21 | never |
 | L-0110 | Where rule (x)'s main-line commit is a merge, the event's who, writer and time follow J1's merge line, so a merge no agent signed gives … | 2026-12-21 | never |
 | L-0111 | A merge with no `Merged-By:` line whose merge commit carries an agent's `Agent-Session:` trailer is written by that agent (`the Orchestrator` for `orchestrator`); `who` stays … | 2026-12-21 | never |
@@ -81,9 +80,12 @@ As of 2026-12-22: 112 active rulings and 0 kills, from 128 ledger entries.
 | L-0121 | (1) A ledger entry lists by name every later-work test that may be red at M7; any red test not on it blocks the merge. … | 2026-12-21 | never |
 | L-0122 | The portfolio's events are a recorded gap in M7. Until they are read, its page says plainly that the desk keeps no list of its … | 2026-12-21 | never |
 | L-0123 | Recorded gaps in M7, joined as the next item after it: checks and deploys; library facts being filed; the separate commits on branches not yet … | 2026-12-22 | never |
-| L-0124 | Two merges. The first brings what is ready, the icons included, so the owner can try the desk on the phone from the preview while … | 2026-12-22 | never |
 | L-0128 | The test is corrected in that one file (commit 82aefd6e, by the Check author). It no longer asks a folded commit's number to be higher … | 2026-12-22 | never |
 | L-0129 | M7 may be accepted without the sessions at work and the count of quiet projects. The gap joins the next item after M7, beside L-0121, … | 2026-12-22 | never |
+| L-0134 | Approved, yes to all four. S-027 is frozen at draft 5 with no criterion changed, and with it the changes to frozen criteria and to … | 2026-12-22 | never |
+| L-0135 | Still in force from the phone try: M7 is not accepted until the owner has tried the fix. S-027 covers the quick first open, by … | 2026-12-22 | never |
+| L-0136 | The glass is approved as drawn there. Yes to the coloured rows and yes to one glass for everything that floats. S-028 takes in both, … | 2026-12-22 | never |
+| L-0137 | C. It narrows L-0136's red rows. Amber rows for what waits on the owner stay as approved. | 2026-12-23 | never |
 
 ### project
 | ID | Decision | Since | Expires |

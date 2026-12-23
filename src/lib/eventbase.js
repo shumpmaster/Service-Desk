@@ -332,7 +332,14 @@ export function itemOfPath(path) {
 
 /** A Markdown file's header field (`design_id: P-003`, `milestones: M6, M7`), from its first lines. */
 export function headerField(text, key) {
-  const head = String(text || '').split('\n').slice(0, 12).join('\n');
+  // the first 12 lines, found without splitting the whole text: a long record asked for its header costs its header (S-027)
+  const all = String(text || '');
+  let end = -1;
+  for (let i = 0; i < 12; i += 1) {
+    end = all.indexOf('\n', end + 1);
+    if (end < 0) break;
+  }
+  const head = end < 0 ? all : all.slice(0, end);
   const m = new RegExp(`(?:^|\\s)${key}:[ \\t]*([^\\n]*?)(?=\\s{3,}|\\s+[a-z_-]+:\\s|$)`, 'm').exec(head);
   return m ? m[1].trim() : null;
 }

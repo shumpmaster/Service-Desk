@@ -1,0 +1,152 @@
+// The ready-made list's address (spec S-027, J2): GET /api/ready, handled on the desk's server.
+//   ?project=<owner/name>&version=<n>&part=list                      the newest set's first part
+//   ?project=<owner/name>&version=<n>&part=list&refused=<sha>,<sha>  the newest set not among those
+//   ?project=<owner/name>&version=<n>&part=<list|reads>&commit=<sha> that set's part (the second part always so)
+//
+// The order: the Access check (403, before anything else and before any GitHub call), the method (405), the Origin (403),
+// then what is asked (400). The project is one of the desk's own (J7), never an address from the page. Then two or three
+// requests, none retried: the release's record, and the file, which GitHub answers itself or by a redirect to its file
+// store. The store is asked without the desk's key. The bytes are handed on as they come, unread and marked never to be
+// stored, so the work stays inside the server's 10 ms of processor time (AC8).
+
+import { checkAccess } from './access.js';
+import { API, SHA_RE, failureOf } from './github.js';
+import { READY_HEADERS as H, READY_PARTS, READY_TAG, READY_UPLOADER, isVersion, readyFileOf, readyLabelOf } from './ready.js';
+import CONFIG from './config.js';
+
+const ASKED = ['project', 'version', 'part', 'commit', 'refused'];
+export const MAX_REFUSED = 10;
+
+// Each refusal's status and words. `none`, `gone` and `not-the-job` are J2's; the rest say why GitHub gave nothing.
+const REFUSALS = {
+  none: [404, 'there is no ready-made list of this version for this project'],
+  gone: [404, 'that ready-made list is no longer kept'],
+  'not-the-job': [409, "GitHub does not record that file as put up by the project's job"],
+  'no-fingerprint': [409, 'GitHub records no SHA-256 for that file'],
+  'rate-limit': [429, "GitHub's limit is reached"],
+  token: [502, "the desk's key was refused"],
+  github: [502, 'GitHub did not answer as expected'],
+  store: [502, "GitHub's file store did not answer as expected"],
+};
+
+const BASE = { 'Cache-Control': 'no-store, no-transform', 'X-Content-Type-Options': 'nosniff' };
+const text = (status, words) => new Response(words, { status, headers: { ...BASE, 'Content-Type': 'text/plain; charset=utf-8' } });
+const json = (status, body, headers = {}) => new Response(JSON.stringify(body), { status, headers: { ...BASE, 'Content-Type': 'application/json; charset=utf-8', ...headers } });
+const refuse = (reason, retryAfter = null) => json(REFUSALS[reason][0], { reason, words: REFUSALS[reason][1], retryAfter },
+  { [H.refused]: reason, ...(retryAfter != null ? { 'Retry-After': String(retryAfter) } : {}) });
+
+/** What is asked: { project, version, part, commit, refused } or { error }. */
+export function readyAsked(url, config) {
+  const q = new URL(url).searchParams;
+  const keys = [...q.keys()];
+  if (keys.some((k) => !ASKED.includes(k)) || new Set(keys).size !== keys.length) return { error: 'bad question' };
+  const project = config.projects.find((p) => p.repo === q.get('project'));
+  if (!project) return { error: 'unknown project' };
+  const version = /^[1-9][0-9]{0,3}$/.test(q.get('version') || '') ? Number(q.get('version')) : null;
+  if (!isVersion(version)) return { error: 'bad version' };
+  const part = q.get('part');
+  if (!READY_PARTS.includes(part)) return { error: 'bad part' };
+  const commit = q.get('commit');
+  if (commit !== null && !SHA_RE.test(commit)) return { error: 'bad commit' };
+  const refused = q.get('refused') === null ? [] : q.get('refused').split(',');
+  if (refused.length > MAX_REFUSED || refused.some((s) => !SHA_RE.test(s))) return { error: 'bad refused' };
+  if (commit !== null && refused.length) return { error: 'a commit or those refused, not both' };
+  if (commit === null && part !== 'list') return { error: 'the second part is asked for by its commit' };
+  return { project, version, part, commit, refused };
+}
+
+const byTheJob = (a) => Boolean(a.uploader && a.uploader.login === READY_UPLOADER && a.uploader.type === 'Bot');
+const digestOf = (a) => { const m = /^sha256:([0-9a-f]{64})$/.exec(String(a.digest || '')); return m ? m[1] : null; };
+
+/** The file asked for among the release's: { asset, named } or { refusal }. Newest first: by when it was put up, then its id. */
+export function pickReady(assets, asked) {
+  const files = (Array.isArray(assets) ? assets : []).map((asset) => ({ asset, named: readyFileOf(asset && asset.name) }))
+    .filter((x) => x.named && x.asset.state === 'uploaded' && Number.isInteger(x.asset.id) && x.named.version === asked.version && x.named.part === asked.part);
+  if (asked.commit !== null) {
+    const hit = files.find((x) => x.named.commit === asked.commit);
+    if (!hit) return { refusal: 'gone' };
+    if (!byTheJob(hit.asset)) return { refusal: 'not-the-job' };
+    return digestOf(hit.asset) ? hit : { refusal: 'no-fingerprint' };
+  }
+  const left = files.filter((x) => !asked.refused.includes(x.named.commit))
+    .sort((a, b) => (Date.parse(b.asset.created_at) || 0) - (Date.parse(a.asset.created_at) || 0) || b.asset.id - a.asset.id);
+  if (!left.length) return { refusal: 'none' };
+  // a file the job did not put up is passed over: the next newest set stands (AC5)
+  const good = left.find((x) => byTheJob(x.asset) && digestOf(x.asset));
+  if (good) return good;
+  return { refusal: byTheJob(left[0].asset) ? 'no-fingerprint' : 'not-the-job' };
+}
+
+/** Whether an address is GitHub's own file store: https on githubusercontent.com or a name under it, with no user name and no port. */
+const isStore = (u) => u.protocol === 'https:' && /^(?:[a-z0-9-]+\.)*githubusercontent\.com$/.test(u.hostname) && !u.port && !u.username && !u.password;
+
+/** Handle one request. deps (tests): { fetch, now, config }. */
+export async function handleReady(context, deps = {}) {
+  const { request, env = {} } = context;
+  const fetchImpl = deps.fetch || ((url, init) => fetch(url, init));
+  const now = deps.now || Date.now;
+  const config = deps.config || CONFIG;
+
+  const access = await checkAccess(request, env, { fetch: fetchImpl, now });
+  if (!access.ok) return text(403, 'Forbidden');
+  if (request.method !== 'GET') return text(405, 'Method Not Allowed');
+  const origin = request.headers.get('Origin');
+  if (origin !== null && origin !== new URL(request.url).origin) return text(403, 'Forbidden');
+  const asked = readyAsked(request.url, config);
+  if (asked.error) return json(400, { error: asked.error });
+  const token = env.GITHUB_READ_TOKEN;
+  if (typeof token !== 'string' || token === '') return refuse('token');
+
+  // Every request is answered afresh, and no redirect is followed by the platform: the key must not travel with it.
+  const get = async (url, headers) => {
+    const from = now();
+    let res = null;
+    try {
+      res = await fetchImpl(url, { method: 'GET', headers: { 'User-Agent': 'service-desk', ...headers }, redirect: 'manual', cache: 'no-store' });
+    } catch {
+      // GitHub, or its store, could not be reached
+    }
+    return { res, took: now() - from };
+  };
+  const drop = (res) => { try { if (res && res.body) res.body.cancel().catch(() => {}); } catch { /* already read */ } };
+  const failed = (res) => {
+    if (!res) return refuse('github');
+    const f = failureOf(res, now());
+    drop(res);
+    return refuse(f.reason, f.retryAfter);
+  };
+  const withKey = { Authorization: `Bearer ${token}`, 'X-GitHub-Api-Version': '2022-11-28' };
+  const repo = `${API}/repos/${asked.project.repo.split('/').map(encodeURIComponent).join('/')}`;
+
+  const record = await get(`${repo}/releases/tags/${READY_TAG}`, { ...withKey, Accept: 'application/vnd.github+json' });
+  if (record.res && record.res.status === 404) { drop(record.res); return refuse('none'); }
+  if (!record.res || record.res.status !== 200) return failed(record.res);
+  let assets;
+  try { assets = (await record.res.json()).assets; } catch { return refuse('github'); }
+  const pick = pickReady(assets, asked);
+  if (pick.refusal) return refuse(pick.refusal);
+
+  // the file by its number in the project's own release, never by an address the record gives
+  const file = await get(`${repo}/releases/assets/${pick.asset.id}`, { ...withKey, Accept: 'application/octet-stream', 'Accept-Encoding': 'identity' });
+  if (file.res && file.res.status === 404) { drop(file.res); return refuse('gone'); }
+  let body = file.res;
+  let via = 'GitHub itself';
+  let store = null;
+  if (body && body.status >= 300 && body.status < 400) {
+    let to = null;
+    try { to = new URL(body.headers.get('Location') || ''); } catch { /* no address given */ }
+    drop(body);
+    if (!to || !isStore(to)) return refuse('store');
+    store = await get(to.href, { 'Accept-Encoding': 'identity' });
+    body = store.res;
+    via = to.hostname;
+    if (!body || body.status !== 200) { drop(body); return refuse('store'); }
+  }
+  if (!body || body.status !== 200) return failed(body);
+  const label = readyLabelOf(pick.asset.label);
+  return new Response(body.body, { status: 200, headers: { ...BASE, 'Content-Type': 'application/octet-stream',
+    [H.commit]: pick.named.commit, [H.run]: label ? label.run : '', [H.at]: label ? label.at : '', [H.size]: String(pick.asset.size),
+    [H.sha256]: digestOf(pick.asset), [H.uploader]: pick.asset.uploader.login, [H.via]: via,
+    // how long each request was waited for, in milliseconds: the record, the file, then the store
+    [H.waits]: [record.took, file.took, ...(store ? [store.took] : [])].join(' ') } });
+}

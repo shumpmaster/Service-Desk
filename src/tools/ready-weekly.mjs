@@ -1,0 +1,462 @@
+#!/usr/bin/env node
+// The weekly comparison of a project's ready-made lists (spec S-027, AC9; the rule: specs/_S-027-weekly-comparison.md,
+// docs/LEDGER.md L-0142). Every set on the project's release is made again as things stood when it was made, with the
+// desk's code that made it, and everything in it but its time and its run is compared.
+//
+//   node src/tools/ready-weekly.mjs --project <owner/repo> --clone <a full copy of it> --desk <a full copy of Service-Desk>
+//       [--report <file>]   every difference with both values, as JSON
+//
+// It ends with 0: every set is the same; 1: a difference that nothing explains, which withdraws sets as AC9 says; 3: the
+// only differences rest on pull requests GitHub shows have changed since, each to be checked by hand; 2: the check was
+// not done, or not finished, which is never a pass.
+//
+// It reads GitHub through `gh api` alone, with GET alone, so the sign-in stays with gh and nothing here can write; and by
+// REST alone, since a Claude session is given no GraphQL. The copies are read, never changed: what is fetched goes in a
+// folder of its own, deleted at the end.
+//
+// The points of the rule, by number: 1 main from Git at the set's commit; 2 the branches from GitHub's record of pushes,
+// either head taken for one that moved while the job ran; 3 no pull request opened after made_at, and older ones in their
+// place; 4 a pull request changed since is not guessed at: what rests on it is listed; 5 anything else is a difference;
+// 6 the desk's code at the commit named in the project's workflow file as it stood for that run.
+
+import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { gunzipSync } from 'node:zlib';
+import { PULLS_MAX } from '../lib/pulls.js';
+import { READY_TAG, READY_UPLOADER, STOP_REPO, readyFileOf, readyLabelOf, timeOf } from '../lib/ready.js';
+
+export const WORKFLOW = '.github/workflows/desk-ready-list.yml';
+const NEEDS_CALLS = 100; // a check takes some 20 calls a project; begun with fewer than this left, it might stop half way
+const MAX_ACTIVITY_PAGES = 50;
+const NONE = '0'.repeat(40);
+const SHA = /^[0-9a-f]{40}$/;
+const PAGE = 100;
+
+/** The check can't be done or finished: never a pass, and never a difference. */
+export class NotDone extends Error {}
+
+/** Words fit to print: a line, with no address's sign-in and nothing that looks like a token. */
+export const clean = (s) => String(s).replace(/\/\/[^/@\s]*@/g, '//').replace(/\b(?:gh[a-z]_|github_pat_)\w+/g, '(a token)').replace(/\b(authorization|bearer|token)\b[:= ]+\S+/gi, '$1 (left out)').split('\n').filter(Boolean).slice(-1)[0]?.slice(0, 300) || 'no words';
+
+// ---------- GitHub, by gh ----------
+/** `gh api`, GET alone: { status, headers, body (bytes) }. */
+export function ghGet(path, accept = 'application/vnd.github+json') {
+  const r = spawnSync('gh', ['api', '--method', 'GET', '-i', '-H', `Accept: ${accept}`, path], { maxBuffer: 1 << 28, timeout: 180_000 });
+  if (r.error) throw new NotDone(r.error.code === 'ENOENT' ? 'gh is not installed' : `gh did not answer (${r.error.code || 'an error'})`);
+  const crlf = r.stdout.indexOf('\r\n\r\n');
+  const lf = r.stdout.indexOf('\n\n');
+  const end = crlf >= 0 && (lf < 0 || crlf <= lf) ? [crlf, 4] : [lf, 2];
+  const m = /^HTTP\/\S+ (\d{3})/.exec(r.stdout.toString('latin1', 0, 32));
+  if (!m || end[0] < 0) throw new NotDone(`gh gave no answer from GitHub${r.status === 4 ? ': it is not signed in' : ''} (${clean(r.stderr)})`);
+  const headers = Object.fromEntries(r.stdout.toString('latin1', 0, end[0]).split(/\r?\n/).slice(1).map((l) => [l.slice(0, l.indexOf(':')).toLowerCase(), l.slice(l.indexOf(':') + 1).trim()]));
+  return { status: Number(m[1]), headers, body: r.stdout.subarray(end[0] + end[1]) };
+}
+
+/** Reads over `get`, each failure said as NotDone. */
+function reader(get) {
+  const seen = { calls: 0, left: null };
+  const ask = (path, what, accept) => {
+    seen.calls += 1;
+    const r = get(path, accept);
+    const left = Number(r.headers['x-ratelimit-remaining']);
+    if (r.headers['x-ratelimit-remaining'] !== undefined && Number.isFinite(left)) seen.left = left;
+    if (r.status === 200) return r;
+    if (r.status === 429 || (r.status === 403 && (left === 0 || r.headers['retry-after'] !== undefined))) throw new NotDone('GitHub\'s hourly limit is reached');
+    if (r.status === 401) throw new NotDone('GitHub refused the sign-in');
+    throw new NotDone(`GitHub answered ${r.status} for ${what}`);
+  };
+  const json = (path, what) => {
+    const r = ask(path, what);
+    try { return { v: JSON.parse(r.body.toString('utf8')), next: nextOf(r.headers.link) }; } catch { throw new NotDone(`GitHub's answer for ${what} is not JSON`); }
+  };
+  const list = (path, what) => { const r = json(path, what); if (!Array.isArray(r.v)) throw new NotDone(`GitHub's answer for ${what} is not a list`); return r; };
+  return { seen, ask, json, list };
+}
+/** The next page's path in a Link header, on GitHub's API alone, or null. */
+function nextOf(link) {
+  const m = /<https:\/\/api\.github\.com\/([^>]+)>;\s*rel="next"/.exec(link || '');
+  return m ? m[1] : null;
+}
+
+// ---------- Git ----------
+const run = (dir, args, input) => execFileSync('git', ['-C', dir, ...args], { input, maxBuffer: 1 << 30, stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } });
+const text = (dir, args, input) => run(dir, args, input).toString('utf8');
+const holds = (dir, sha) => { try { run(dir, ['cat-file', '-e', `${sha}^{commit}`]); return true; } catch { return false; } };
+
+/** An empty repository that reads `clone`'s objects and fetches from its origin; `clone` itself is never written to. */
+function besides(clone, dir) {
+  let shallow;
+  let origin;
+  let objects;
+  try {
+    shallow = text(clone, ['rev-parse', '--is-shallow-repository']).trim();
+    origin = text(clone, ['remote', 'get-url', 'origin']).trim();
+    objects = resolve(clone, text(clone, ['rev-parse', '--git-path', 'objects']).trim());
+  } catch { throw new NotDone(`${clone} is not a copy of a repository with its origin`); }
+  if (shallow !== 'false') throw new NotDone(`${clone} is not a full copy (its history is cut)`);
+  mkdirSync(dir, { recursive: true });
+  run(dir, ['init', '-q', '--bare']);
+  writeFileSync(join(dir, 'objects/info/alternates'), `${objects}\n`);
+  run(dir, ['remote', 'add', 'origin', origin]);
+  return dir;
+}
+/** A commit by its id, asked for where the copy lacks it: whether GitHub has it. Anything else that fails is NotDone. */
+function have(dir, sha) {
+  if (holds(dir, sha)) return true;
+  try { run(dir, ['fetch', '-q', '--no-tags', 'origin', sha]); } catch (e) {
+    if (/not our ref|unadvertised object|remote did not send all|no such remote ref|couldn't find remote ref/i.test(String(e.stderr))) return false;
+    throw new NotDone(`Git could not fetch from GitHub (${clean(e.stderr)})`);
+  }
+  return holds(dir, sha);
+}
+
+// ---------- as things stood ----------
+/**
+ * What each branch's head may have been for a set (the rule, point 2). `today`: name -> head as Git gives it now;
+ * `pushes`: GitHub's record, newest first; `from`, `to`: made_at and when the set was put up. Returns name -> [heads],
+ * null among them for "not there": the head at `from`, then those it moved to by `to`.
+ */
+export function headsAt(today, pushes, from, to) {
+  const out = new Map([...today].map(([name, sha]) => [name, [sha]]));
+  const by = new Map();
+  for (const p of [...pushes].reverse()) {
+    if (!String(p.ref).startsWith('refs/heads/') || Date.parse(p.timestamp) < from) continue;
+    const name = p.ref.slice('refs/heads/'.length);
+    if (!by.has(name)) by.set(name, []);
+    by.get(name).push(p);
+  }
+  const real = (sha) => (SHA.test(sha) && sha !== NONE ? sha : null);
+  for (const [name, moves] of by) {
+    // GitHub's times are whole seconds, so a move in made_at's own second may be on either side of it
+    out.set(name, [...new Set([real(moves[0].before), ...moves.filter((p) => Date.parse(p.timestamp) <= to).map((p) => real(p.after))])]);
+  }
+  return out;
+}
+
+/** The head taken for each branch: the set's own where it is one the branch may have had, else the one at made_at. */
+export function branchesFor(heads, own) {
+  const out = new Map();
+  for (const [name, may] of heads) {
+    const mine = own.get(name) ?? null;
+    const sha = may.includes(mine) ? mine : may[0];
+    if (sha) out.set(name, sha);
+  }
+  return out;
+}
+
+const ms = (v) => { const t = Date.parse(v); return Number.isFinite(t) ? t : null; };
+
+/** A pull request of GitHub's REST list as J12's query gives it, its merge commit's words from Git. Its checks and changed files, which no list holds, are left out. */
+function nodeOf(p, merges) {
+  const merged = p.merged_at != null;
+  const m = merged ? merges.get(p.merge_commit_sha) : null;
+  return { number: p.number, title: p.title, body: p.body ?? '', state: merged ? 'MERGED' : p.state === 'open' ? 'OPEN' : 'CLOSED', createdAt: p.created_at, mergedAt: p.merged_at ?? null, closedAt: p.closed_at ?? null,
+    headRefName: p.head.ref, mergeCommit: merged && p.merge_commit_sha ? { oid: p.merge_commit_sha, ...(m || {}) } : null, changedFiles: null, files: null, commits: { nodes: [] } };
+}
+
+/** The pull requests as the maker takes them (ready-list.mjs `pulls`), of `all` (newest first) and `open`, those `keep` passes alone. */
+export function pullsFor(project, { all, open }, keep, merges = new Map()) {
+  const nodes = all.filter(keep);
+  const kept = nodes.slice(0, PULLS_MAX);
+  const pages = [];
+  for (let i = 0; i === 0 || i < kept.length; i += PAGE) {
+    const more = i + PAGE < nodes.length;
+    pages.push(JSON.stringify({ data: { repository: { pullRequests: { pageInfo: { hasNextPage: more, endCursor: more ? String(i + PAGE) : null }, nodes: kept.slice(i, i + PAGE).map((p) => nodeOf(p, merges)) } } } }));
+  }
+  return { project: project.repo, open: [JSON.stringify(open.filter(keep))], pages: project.model === 'v3' ? pages : [] };
+}
+
+// ---------- what differs ----------
+const keyOf = (x) => { const k = x && typeof x === 'object' && !Array.isArray(x) ? x.id ?? x.sha ?? x.name ?? (x.session !== undefined ? x.session : undefined) : typeof x === 'string' ? x : undefined; return typeof k === 'string' ? k : undefined; };
+const kindOf = (v) => (Array.isArray(v) ? 'list' : v === null ? 'null' : typeof v);
+/** Every place two values differ: [{ at: [steps], there, again }], `undefined` for one that is not there. The things of a list are matched by their names where each has one of its own. */
+export function differences(there, again, at = [], out = []) {
+  if (Object.is(there, again)) return out;
+  const kind = kindOf(there);
+  if (kind !== kindOf(again) || (kind !== 'object' && kind !== 'list')) { out.push({ at, there, again }); return out; }
+  if (kind === 'object') {
+    for (const k of new Set([...Object.keys(there), ...Object.keys(again)])) differences(there[k], again[k], [...at, k], out);
+    return out;
+  }
+  const named = [there, again].map((l) => new Map(l.map((x) => [keyOf(x), x])));
+  if (named.some((m, i) => m.has(undefined) || m.size !== [there, again][i].length)) {
+    for (let i = 0; i < Math.max(there.length, again.length); i += 1) differences(there[i], again[i], [...at, i], out);
+    return out;
+  }
+  const [a, b] = named;
+  for (const k of new Set([...a.keys(), ...b.keys()])) differences(a.get(k), b.get(k), [...at, k], out);
+  const order = (m, o) => [...m.keys()].filter((k) => o.has(k));
+  const [x, y] = [order(a, b), order(b, a)];
+  const first = x.findIndex((k, i) => k !== y[i]);
+  if (first >= 0) out.push({ at: [...at, '(order)'], there: x[first], again: y[first] });
+  return out;
+}
+const pathOf = (d) => d.at.join(' > ');
+const bare = ({ made_at, run: _run, ...rest }) => rest;
+/** Two sets ({ list, reads }) compared whole but for their times and runs. */
+export const setDifferences = (there, again) => ['list', 'reads'].flatMap((part) => differences(bare(there[part]), bare(again[part]), [part]));
+
+/** The numbers of the pull requests a value names. */
+const pullsIn = (v, repo) => {
+  const s = JSON.stringify(v) || '';
+  const esc = repo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new Set([...s.matchAll(new RegExp(`${esc}/(?:pull|pull request)/(\\d+)(?!\\d)`, 'g'))].map((m) => Number(m[1])));
+};
+
+/**
+ * Splits a set's differences (the rule, points 4 and 5) into { hand: [{ ...d, pulls }], real }. One rests on a changed pull
+ * request where its event names one, in the list alone, or where the set made again without the changed ones, or with
+ * other words in them, comes out otherwise at that very place (`moved`, their differences from `again`). All else is real.
+ */
+export function sortDifferences(diffs, { there, again, changed, repo, moved }) {
+  const numbers = changed.map((p) => p.number);
+  const eventsOf = (set) => new Map(set.list.built.value.events.map((e) => [e.id, e]));
+  const events = [eventsOf(there), eventsOf(again)];
+  const merges = new Map(changed.filter((p) => p.merged_at && p.merge_commit_sha).map((p) => [`${repo}/merge/${p.merge_commit_sha}`, p.number]));
+  const places = new Set(moved.map(pathOf));
+  const hand = [];
+  const real = [];
+  for (const d of diffs) {
+    const pulls = new Set();
+    if (d.at[0] === 'list' && d.at[3] === 'events' && typeof d.at[4] === 'string') {
+      for (const m of events) {
+        const e = m.get(d.at[4]);
+        for (const n of e ? pullsIn(e, repo) : []) if (numbers.includes(n)) pulls.add(n);
+        for (const [id, n] of merges) if (e && (e.id === id || e.rolls_into === id)) pulls.add(n);
+      }
+    }
+    // a place inside one that moves, or that holds one, is the same place
+    const p = pathOf(d);
+    const rests = pulls.size || places.has(p) || d.at.some((_, i) => places.has(d.at.slice(0, i).join(' > ')));
+    if (rests) hand.push({ ...d, pulls: pulls.size ? [...pulls].sort((x, y) => x - y) : numbers }); else real.push(d);
+  }
+  return { hand, real };
+}
+
+// ---------- a set ----------
+/** One set of the release, opened and held against what GitHub says of it: { there, faults }. */
+function opened(set, read, project) {
+  const faults = [];
+  const there = {};
+  for (const part of ['reads', 'list']) {
+    const a = set[part];
+    if (!a) { faults.push(`its ${part} part is not on the release (if the job is running now, look again in some minutes)`); continue; }
+    if (!a.uploader || a.uploader.login !== READY_UPLOADER) faults.push(`GitHub does not record its ${part} part as put up by the job`);
+    const { body } = read.ask(`repos/${project.repo}/releases/assets/${a.id}`, `the file ${a.name}`, 'application/octet-stream');
+    if (a.digest && `sha256:${createHash('sha256').update(body).digest('hex')}` !== a.digest) throw new NotDone(`the file ${a.name} did not come whole`);
+    let v = null;
+    try { v = JSON.parse(gunzipSync(body).toString('utf8')); } catch { /* it does not open */ }
+    if (v === null || typeof v !== 'object' || (part === 'list' && !Array.isArray(v.built?.value?.events)) || (part === 'reads' && !Array.isArray(v.keep?.branches?.list))) { faults.push(`its ${part} part does not open as a ready-made list`); continue; }
+    const label = readyLabelOf(a.label);
+    if (v.commit !== set.commit || v.version !== set.version || v.part !== part || v.project !== project.repo) faults.push(`its ${part} part names another set than its file's name`);
+    if (!label || label.run !== v.run || label.at !== v.made_at) faults.push(`its ${part} part's run or time is not its label's`);
+    there[part] = v;
+  }
+  if (there.list && there.reads && (there.list.run !== there.reads.run || there.list.made_at !== there.reads.made_at)) faults.push('its two parts are of different runs');
+  return { there, faults };
+}
+
+/**
+ * The comparison of every set of one project. opts: { project (J7's entry), clone, desk, get (ghGet), say, work (a folder
+ * of its own) }. Returns [{ version, commit, made_at, run, faults, real, hand, changed, notes }].
+ */
+export async function compareSets({ project, clone, desk, get = ghGet, say = () => {}, work }) {
+  const read = reader(get);
+  const repo = `repos/${project.repo}`;
+  const { v: limit } = read.json('rate_limit', 'its limit');
+  const left = limit?.resources?.core?.remaining;
+  if (!(left >= NEEDS_CALLS)) throw new NotDone(`GitHub's hourly limit is too near: ${left ?? 'an unknown number of'} calls are left`);
+
+  const { v: release } = read.json(`${repo}/releases/tags/${READY_TAG}`, `the release ${READY_TAG}`);
+  const sets = new Map();
+  for (const a of Array.isArray(release.assets) ? release.assets : []) {
+    const f = readyFileOf(a.name);
+    if (!f || a.state !== 'uploaded') continue;
+    const k = `${f.version}-${f.commit}`;
+    if (!sets.has(k)) sets.set(k, { version: f.version, commit: f.commit });
+    sets.get(k)[f.part] = a;
+  }
+  if (!sets.size) throw new NotDone('there is no set on the release to compare');
+  const all = [...sets.values()].map((s) => ({ ...s, ...opened(s, read, project) }));
+  const from = (s) => ms((s.there.list || s.there.reads)?.made_at);
+  const oldest = Math.min(...all.map(from).filter((t) => t != null));
+
+  // the runs that made them, then today's branches, then what moved since the oldest set: a push between the two reads is in the second
+  const git = besides(clone, join(work, 'project.git'));
+  const code = besides(desk, join(work, 'desk.git'));
+  try { run(git, ['fetch', '-q', '--no-tags', 'origin', '+refs/heads/*:refs/today/*']); } catch (e) { throw new NotDone(`Git could not fetch from GitHub (${clean(e.stderr)})`); }
+  const today = new Map(text(git, ['for-each-ref', '--format=%(refname:lstrip=2) %(objectname)', 'refs/today']).split('\n').filter(Boolean).map((l) => l.split(' ')));
+  const pushes = [];
+  if (Number.isFinite(oldest)) {
+    let next = `${repo}/activity?per_page=100`;
+    for (let n = 1; next; n += 1) {
+      if (n > MAX_ACTIVITY_PAGES) throw new NotDone('GitHub\'s record of pushes is too long to read back to the oldest set');
+      const r = read.list(next, 'its record of pushes');
+      pushes.push(...r.v);
+      next = r.v.length && ms(r.v[r.v.length - 1].timestamp) >= oldest ? r.next : null;
+    }
+  }
+  // the pull requests: the open ones; those changed since the oldest set; and, as J12 reads them, the newest into main
+  const pulls = { all: [], open: [] };
+  const changedSince = new Map();
+  for (let next = `${repo}/pulls?state=open&per_page=100`, n = 0; next && n < 3; n += 1) { const r = read.list(next, 'the open pull requests'); pulls.open.push(...r.v); next = r.next; }
+  for (let next = `${repo}/pulls?state=all&sort=updated&direction=desc&per_page=100`; next;) {
+    const r = read.list(next, 'the pull requests changed since');
+    for (const p of r.v) if (ms(p.updated_at) >= oldest) changedSince.set(p.number, p);
+    next = r.v.length && ms(r.v[r.v.length - 1].updated_at) >= oldest ? r.next : null;
+  }
+  if (project.model === 'v3') {
+    const old = () => pulls.all.filter((p) => ms(p.created_at) < oldest).length;
+    for (let next = `${repo}/pulls?state=all&base=${encodeURIComponent(project.defaultBranch)}&sort=created&direction=desc&per_page=100`; next && old() <= PULLS_MAX;) { const r = read.list(next, 'its pull requests'); pulls.all.push(...r.v); next = r.next; }
+  }
+  const merges = new Map();
+  const ids = [...new Set(pulls.all.filter((p) => p.merged_at && SHA.test(p.merge_commit_sha)).map((p) => p.merge_commit_sha))].filter((sha) => holds(git, sha));
+  if (ids.length) {
+    const f = text(git, ['log', '-z', '--no-walk=unsorted', '--stdin', '--format=%H%x00%an%x00%B'], `${ids.join('\n')}\n`).split('\0');
+    for (let i = 0; i + 2 < f.length; i += 3) merges.set(f[i], { message: f[i + 2].trimEnd(), author: { name: f[i + 1] } });
+  }
+
+  const out = [];
+  for (const s of all) {
+    const r = { version: s.version, commit: s.commit, made_at: (s.there.list || s.there.reads)?.made_at ?? null, run: (s.there.list || s.there.reads)?.run ?? null, faults: s.faults, real: [], hand: [], changed: [], notes: [] };
+    out.push(r);
+    if (r.faults.length || !timeOf(r.made_at)) { if (!r.faults.length) r.faults.push('it does not say when it was made'); continue; }
+    say(`Making ${s.version}-${s.commit.slice(0, 7)} again, as at ${r.made_at}.`);
+    const start = from(s);
+    const end = ms(s.reads.created_at); // both parts had been made before the first of them was put up
+    const { v: job } = read.json(`${repo}/actions/runs/${r.run}`, `the run ${r.run}`);
+    if (String(job.path).split('@')[0] !== WORKFLOW || job.head_branch !== project.defaultBranch) r.faults.push('its run is not the job\'s, on main');
+    if (!(ms(job.created_at) <= start && start <= end && end <= ms(job.updated_at))) r.faults.push(`its time is not within its run's (${job.created_at} to ${job.updated_at})`);
+
+    // point 6: the code that made it
+    if (!have(git, job.head_sha)) { r.faults.push(`GitHub no longer has the run's commit ${job.head_sha}`); continue; }
+    let pinned = null;
+    try { pinned = /^\s*DESK_COMMIT:\s*["']?([0-9a-f]{40})["']?\s*(?:#.*)?$/m.exec(text(git, ['show', `${job.head_sha}:${WORKFLOW}`]))?.[1] ?? null; } catch { /* no such file there */ }
+    if (!pinned || !have(code, pinned)) { r.faults.push(pinned ? `GitHub no longer has the desk's code that made it, ${pinned}` : 'its workflow file names no commit of the desk\'s code'); continue; }
+    r.code = pinned;
+    const at = join(work, `desk-${pinned}`);
+    mkdirSync(at, { recursive: true });
+    execFileSync('tar', ['-x', '-C', at], { input: run(code, ['archive', pinned, 'src']) });
+    const config = (await import(pathToFileURL(join(at, 'src/lib/config.js')).href)).default;
+    const then = config.projects.find((p) => p.repo === project.repo);
+    if (!then) { r.faults.push('the desk\'s code that made it does not know this project'); continue; }
+
+    // points 1 and 2: main and the branches
+    if (!have(git, s.commit)) { r.faults.push('GitHub no longer has its commit'); continue; }
+    const heads = headsAt(today, pushes, start, end);
+    if (!(heads.get(project.defaultBranch) || []).includes(s.commit)) r.faults.push('GitHub does not record its commit as main\'s head when it was made');
+    const own = new Map(s.there.reads.keep.branches.list.map((b) => [b?.name, b?.commit?.sha]));
+    const taken = branchesFor(heads, own);
+    for (const [name, may] of heads) if (may.length > 1) r.notes.push(`${name} moved while the job ran; ${may.includes(own.get(name) ?? null) ? 'the set holds one of its heads' : 'the set holds none of its heads'}`);
+    for (const [name, sha] of taken) if (!have(git, sha)) { r.notes.push(`GitHub no longer has ${name}'s commit ${sha}`); taken.delete(name); }
+    const refs = text(git, ['for-each-ref', '--format=delete %(refname)', 'refs/remotes/origin']);
+    if (refs) run(git, ['update-ref', '--stdin'], refs);
+    run(git, ['update-ref', '--stdin'], [...taken].map(([name, sha]) => `create refs/remotes/origin/${name} ${sha}\n`).join(''));
+
+    // points 3 and 4: the pull requests
+    r.changed = [...changedSince.values()].filter((p) => ms(p.updated_at) >= start && ms(p.created_at) <= end).sort((a, b) => a.number - b.number);
+    const during = [...new Set([...pulls.all, ...pulls.open].map((p) => ms(p.created_at)).filter((t) => t >= start && t <= end))].sort((a, b) => a - b);
+    const make = (given) => {
+      const dir = mkdtempSync(join(work, 'made-'));
+      try {
+        writeFileSync(join(dir, 'pulls.json'), JSON.stringify(given));
+        writeFileSync(join(dir, 'stop.json'), '{ "stopped": [], "withdrawn": [] }');
+        const { GITHUB_TOKEN, GH_TOKEN, ...env } = process.env;
+        const m = spawnSync(process.execPath, [join(at, 'src/tools/ready-list.mjs'), '--project', project.repo, '--clone', git, '--commit', s.commit, '--pulls', join(dir, 'pulls.json'), '--stop', join(dir, 'stop.json'),
+          '--now', r.made_at, '--run', r.run, '--out', join(dir, 'set')], { env, maxBuffer: 1 << 26 });
+        if (m.status !== 0) throw new NotDone(`the desk's code could not make the set again (${clean(m.stderr)})`);
+        const part = (p) => { try { return JSON.parse(gunzipSync(readFileSync(join(dir, 'set', `${s.version}-${s.commit}-${p}.json.gz`))).toString('utf8')); } catch { throw new NotDone(`the desk's code at ${pinned.slice(0, 7)} made no set of version ${s.version}`); } };
+        return { list: part('list'), reads: part('reads') };
+      } finally { rmSync(dir, { recursive: true, force: true }); }
+    };
+    // one opened while the job ran may be in it or not (point 3): each moment it may have read them at is tried, and the nearest taken
+    let best = null;
+    for (const until of [start - 1, ...during]) {
+      const keep = (p) => ms(p.created_at) <= until;
+      const again = make(pullsFor(then, pulls, keep, merges));
+      const diffs = setDifferences(s.there, again);
+      if (!best || diffs.length < best.diffs.length) best = { keep, again, diffs };
+      if (!diffs.length) break;
+    }
+    if (!best.diffs.length) continue;
+    const changed = r.changed.filter(best.keep);
+    const numbers = new Set(changed.map((p) => p.number));
+    const moved = [];
+    if (changed.length) {
+      const words = 'Milestone: M1\n\nhttps://claude.ai/code/session_0\n\n## What this means for you\n\nOther words.\n\n## Purpose\n\nOther words.\n';
+      const other = (p) => (numbers.has(p.number) ? { ...p, title: 'Other words', body: words } : p);
+      moved.push(...setDifferences(best.again, make(pullsFor(then, pulls, (p) => best.keep(p) && !numbers.has(p.number), merges))),
+        ...setDifferences(best.again, make(pullsFor(then, { all: pulls.all.map(other), open: pulls.open.map(other) }, best.keep, merges))));
+    }
+    Object.assign(r, sortDifferences(best.diffs, { there: s.there, again: best.again, changed, repo: project.repo, moved }));
+    r.changed = changed.map((p) => ({ number: p.number, url: `https://github.com/${project.repo}/pull/${p.number}`, updated_at: p.updated_at, during: ms(p.updated_at) <= end, what: whatChanged(p, pushes, start) }));
+  }
+  return Object.assign(out, { calls: read.seen.calls, left: read.seen.left });
+}
+
+/** What GitHub shows changed of a pull request since `start`, each with its time, and what is left to look for. A branch used again after its pull request closed is no change of it. */
+function whatChanged(p, pushes, start) {
+  const out = [];
+  if (ms(p.merged_at) >= start) out.push(`merged at ${p.merged_at}`);
+  else if (ms(p.closed_at) >= start) out.push(`closed at ${p.closed_at}`);
+  if (p.head?.repo?.full_name === p.base?.repo?.full_name) for (const m of pushes) if (m.ref === `refs/heads/${p.head.ref}` && ms(m.timestamp) >= start && !(p.closed_at && ms(m.timestamp) > ms(p.closed_at))) out.push(`its branch moved at ${m.timestamp} (${String(m.before).slice(0, 7)} to ${String(m.after).slice(0, 7)})`);
+  // GitHub's lists do not say when its words were changed, so that is always left to look at
+  out.push(`last changed in any way at ${p.updated_at}; its words may have changed too: look at "edited" on its description, and for a new title in its history`);
+  return out;
+}
+
+// ---------- what is said ----------
+const short = (v) => { const s = v === undefined ? 'nothing' : JSON.stringify(v); return s.length > 160 ? `${s.slice(0, 157)}…` : s; };
+/** One set's outcome in lines. Nothing is left out: the list is as long as it has to be. */
+export function linesOf(r) {
+  const n = (k, what) => `${k} ${what}${k === 1 ? '' : 's'}`;
+  const out = [`Set ${r.version}-${r.commit}, made ${r.made_at ?? 'at an unknown time'} by run ${r.run ?? 'unknown'}: ${r.faults.length + r.real.length + r.hand.length ? `${n(r.faults.length + r.real.length, 'difference')}, and ${r.hand.length} more to check by hand` : 'the same as made again'}.`];
+  for (const f of r.faults) out.push(`  DIFFERENT: ${f}`);
+  const line = (d) => `${pathOf(d)}: the set has ${short(d.there)}, made again it has ${short(d.again)}`;
+  for (const d of r.real) out.push(`  DIFFERENT: ${line(d)}`);
+  if (r.hand.length) {
+    out.push('  To check by hand, against each pull request\'s own history on GitHub:');
+    for (const p of r.changed.filter((x) => r.hand.some((d) => d.pulls.includes(x.number)))) out.push(`  #${p.number} ${p.url}: ${p.what.join('; ')}${p.during ? '. This was while the job ran, so the set may rightly hold it as before or as after' : ''}`);
+    for (const d of r.hand) out.push(`  CHECK (${d.pulls.map((x) => `#${x}`).join(', ')}): ${line(d)}`);
+  }
+  for (const x of r.notes) out.push(`  Note: ${x}.`);
+  return out;
+}
+/** The way it ends: 0 the same, 1 a difference, 3 only what is to be checked by hand. */
+export const endOf = (rs) => (rs.some((r) => r.faults.length || r.real.length) ? 1 : rs.some((r) => r.hand.length) ? 3 : 0);
+
+export async function main(argv, { get = ghGet, log = console.log, projects = null } = {}) {
+  const o = {};
+  let work = null;
+  try {
+    for (let i = 0; i < argv.length; i += 2) {
+      const k = /^--(project|clone|desk|report)$/.exec(argv[i]);
+      if (!k || argv[i + 1] === undefined) throw new NotDone(`can't read ${argv[i]}`);
+      o[k[1]] = argv[i + 1];
+    }
+    for (const k of ['project', 'clone', 'desk']) if (!o[k]) throw new NotDone(`--${k} is needed`);
+    const project = (projects || (await import('../lib/config.js')).default.projects).find((p) => p.repo === o.project);
+    if (!project) throw new NotDone(`${o.project} is not one of the desk's projects`);
+    work = mkdtempSync(join(tmpdir(), 'ready-weekly-'));
+    const t0 = performance.now();
+    const rs = await compareSets({ project, clone: resolve(o.clone), desk: resolve(o.desk), get, say: log, work });
+    for (const r of rs) for (const l of linesOf(r)) log(l);
+    if (o.report) writeFileSync(o.report, `${JSON.stringify(rs, null, 1)}\n`);
+    const code = endOf(rs);
+    const count = (f) => rs.reduce((k, r) => k + f(r), 0);
+    log(`${o.project}: ${rs.length} ${rs.length === 1 ? 'set' : 'sets'} compared; ${count((r) => r.faults.length + r.real.length)} different, ${count((r) => r.hand.length)} to check by hand; ${Math.round((performance.now() - t0) / 1000)} seconds, ${rs.calls} calls to GitHub${rs.left == null ? '' : `, ${rs.left} left this hour`}.`);
+    log(code === 0 ? 'PASSED: every set is the same as made again.' : code === 3 ? 'NOT PASSED YET: check each one above by hand and write down what you found. One you can\'t show right is a difference.' : `DIFFERENT: withdraw every set made since the last clean check, unless you can show which are right (AC9), and report it today. The record of withdrawn sets is ${STOP_REPO}'s.`);
+    return code;
+  } catch (e) {
+    log(`NOT DONE: the check of ${o.project || 'the project'} was not done, so it says nothing of its lists: ${e instanceof NotDone ? e.message : clean(e.message)}.`);
+    return 2;
+  } finally {
+    if (work) rmSync(work, { recursive: true, force: true });
+  }
+}
+
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv.slice(2)).then((code) => { process.exitCode = code; });

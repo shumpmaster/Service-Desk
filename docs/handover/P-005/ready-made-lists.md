@@ -49,7 +49,28 @@ It counts as stopped for every project. Every job fails with "No list was made",
 The desk sends no alert today. The project's older list stays in use and phones read more from GitHub, so opening gets slower but nothing on it is untrue. Look at the run on the project's Actions page.
 
 ### The weekly check
-Its rule is specs/_S-027-weekly-comparison.md (docs/LEDGER.md L-0142). **It is not built yet, and must be before the timeline goes live.**
+Once a week, every set on the three releases is made again as things stood when it was made, and compared whole. The rule is specs/_S-027-weekly-comparison.md (docs/LEDGER.md L-0142). Run it once for each project, with `gh` signed in and a full copy of the project and of Service-Desk:
+
+`node src/tools/ready-weekly.mjs --project <owner>/<repo> --clone <the project's copy> --desk <Service-Desk's copy> --report <file>`
+
+It only reads GitHub, and leaves both copies as they were. On 23 December 2026 it took 7 to 16 seconds and 10 to 12 calls a project. The last line says how it ended:
+
+| It ends with | What to do |
+|---|---|
+| **PASSED** (0) | Every set is the same. Write down the date: this is the project's last clean check. |
+| **NOT PASSED YET** (3) | The only differences rest on pull requests that changed after the set was made. Check each `CHECK` line by hand, as below. |
+| **DIFFERENT** (1) | Withdraw every set made since the last clean check, unless you can show which are right. Check any `CHECK` lines too. |
+| **NOT DONE** (2) | The check says nothing about the lists. The line gives the reason, such as GitHub's hourly limit. Run it again; it is not a pass. |
+
+**Checking by hand:**
+1. Open the pull request named in the line. The list gives the time of each change GitHub shows, but it can't say when the words changed. So always open "edited" on its description too, and look for a new title in its history.
+2. Ask whether the set's value was right at the time the set was made. One changed while the job ran may rightly be held as before or as after.
+3. A row's number can move because of a changed pull request elsewhere in the list. It is right if that pull request's own lines are.
+4. Write down what you found for every line. One you can't show right is a difference.
+
+Report every difference to the owner the same day, those shown right included. A set whose commit, or a branch's, GitHub no longer has also reads as different, which may be a false alarm.
+
+This is the comparison alone. V9's sample and the record of the last clean check are the Chief of Staff's own weekly work (S-020 AC42).
 
 ### The server's processor time
 Cloudflare's free plan allows 10 ms a call. While someone opens a project's page several times on a device that holds no list of it, run `npx wrangler pages deployment tail <deployment id> --project-name <project> --format json > tail.json`, then `node src/tools/ready-cpu.mjs tail.json`. It needs the Cloudflare sign-in. **Delete `tail.json` afterwards: it holds sign-in headers.** Cloudflare documents the figure for Workers; whether it gives it for Pages is not confirmed.

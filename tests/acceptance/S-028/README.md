@@ -81,7 +81,7 @@ Changed on the owner's new words for an empty "At work now" (L-0163, L-0164): S-
 - **cards:** notrecorded noundo codefirst smalltitle gap stackgap bigbuttons smalltouch cut needsold topwraps topcut kindsplit
 - **home:** name expanded order2 nofocus notrap trapbar norefocus motion homecards startattop lineonly
 - **rows:** norows indent movewords rollwords hidefail tagbg handover allfailed nolisted verdict mention nodeploy washring noline contrastline forced greyfade noquestionrow noquestionwords questionstays noquestionline mergeamber
-- **glass:** topblur oldtabs noquestion glassvalue glassopacity contrastglass notokens badtoken nohalo dimtext
+- **glass:** topblur oldtabs noquestion glassvalue glassopacity contrastglass notokens badtoken nohalo dimtext footfaint
 
 ## Changed since the Critic's first review
 
@@ -111,6 +111,8 @@ Try AC2 to AC5, AC7 and AC8 on a real one, with VoiceOver, before the owner is a
 - Safari's drawing of the glass, its smoothness while scrolling, Reduce Transparency and Increase Contrast
 - whether the page behind really stays still under a hard flick past the list's end, and as Safari's own bars come and go
 - larger text set on the phone
+
+**The panel's icons (23 December 2026):** the first version called an icon at the foot of the panel's list, far below the screen, 0:1, since none of it was in the picture. Now each look measures the icons in sight, once with the list at its top and once at its end. Each icon of the panel must be whole on the screen in one of those looks, one that is there and can't be told from its ground still fails, and so does a panel in which none was measured. Fault: `footfaint`.
 
 ## Not covered
 

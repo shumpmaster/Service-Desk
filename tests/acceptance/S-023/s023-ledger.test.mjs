@@ -132,10 +132,11 @@ test('ledger: each completed copy keeps its case, holds every record of its lock
   }
   if (CASES.length !== 11) errs.push(`CASES names ${CASES.length} files, not eleven`);
   for (const u of UNCHANGED) if (CASES.some((c) => c.locked === u.locked)) errs.push(`${u.locked} (item 6) has a copy`);
-  // every file under cases/ is a copy CASES names
+  // every file under cases/ is a copy CASES names, or one of the two samples s023-waiting-since.test.mjs reads, which are new
+  const NEW = ['cases/waiting-since/S023-J4-waiting-since-sample.json', 'cases/waiting-since/service-desk-452.json'];
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.relative(HERE23, path.join(d, e.name))]));
   const onDisk = walk(path.join(HERE23, 'cases')).sort();
-  if (show(onDisk) !== show(CASES.map((c) => c.copy).sort())) errs.push(`cases/ holds ${show(onDisk)}`);
+  if (show(onDisk) !== show([...CASES.map((c) => c.copy), ...NEW].sort())) errs.push(`cases/ holds ${show(onDisk)}`);
   assert.deepEqual(errs, []);
 });
 

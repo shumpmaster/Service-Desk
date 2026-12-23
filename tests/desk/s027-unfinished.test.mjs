@@ -195,11 +195,19 @@ test('S-025 AC4: a read that gave up on some files, and no set to be had: it is 
 
 test('S-027 AC4: with no connection a whole list that gave up on some files is drawn, not yet confirmed, and the set takes its place once there is one; a read never finished is not drawn', async () => {
   const phone = await gaveUpPhone();
-  const o = await opening(at, github(NEW, merged, answersAll()), phone, null, null, { on: false });
+  const q = asks();
+  const o = await opening(at, github(NEW, merged, answersAll()), phone, null, q.answer, { on: false });
   const v = await o.look(120);
   assert.deepEqual([v.grey, v.rows.length > 0], [true, true]);
   o.online(true);
-  const w = await o.look(70);
+  // the clock is held back while the set comes: with a minute gone at once, a busy machine would have the 30 seconds pass
+  // first, and the device's own reading of so small a project end before it
+  const until = async (seen, step, most) => { for (let n = 0; n < most && !(await seen()); n++) await o.look(step); };
+  await until(() => q.parts.length > 0, 1, 70);
+  await until(() => q.parts.length > 1, 0.01, 1000);
+  await until(async () => !(await o.look(0)).grey, 1, 70);
+  assert.deepEqual(q.parts, ['list', 'reads']);
+  const w = await o.look(0);
   assert.deepEqual([w.grey, w.pull, undated(o)], [false, true, 0]);
   await o.stop();
   assert.ok(phone.pages.load(NAME).set);

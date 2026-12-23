@@ -1,0 +1,17 @@
+/* The trial page's own look (S-027, the Builder's first step): one phone screen, light and dark. It goes with the page. */
+:root { color-scheme: light dark; --line: #d5d4d9; --soft: #6b6d71; --good: #1a6e3e; --bad: #c4321f; }
+@media (prefers-color-scheme: dark) { :root { --line: #3a3b40; --soft: #a4a5a9; --good: #8fd19e; --bad: #ffb4ab; } }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 10px 14px; font: 14px/1.35 -apple-system, system-ui, sans-serif; }
+main { max-width: 480px; margin: 0 auto; }
+h1 { font-size: 18px; margin: 0 0 2px; }
+h2 { font-size: 15px; margin: 12px 0 2px; }
+p { margin: 2px 0; }
+.soft { color: var(--soft); font-size: 12px; }
+.state { font-weight: 600; }
+.good { color: var(--good); }
+.bad { color: var(--bad); font-weight: 600; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 3px 4px 3px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th { color: var(--soft); font-size: 12px; font-weight: 400; }
+tbody th { font-weight: 600; padding-top: 7px; border-bottom: 0; }

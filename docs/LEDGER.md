@@ -1897,3 +1897,17 @@ options_considered: A, which could show a failure as answered when it is not (re
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-23 UTC: "C")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0138 — S-028 gets one short check beyond its three plan rounds
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: S-028 failed its third plan review on two sentences (reviews/S-028/_plan-review-round3-critic.md), and each plan is allowed three rounds. Put in the Critic's exact words and run one short check that they landed?
+decision: Yes, both.
+licenses_next: the two corrections; the short check; then S-028 put to the owner for its freeze
+options_considered: stopping the second plan there
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-23 UTC: "Yes, put in the corrections and run the check")
+proposed_by: chief-of-staff
+reversibility: reversible

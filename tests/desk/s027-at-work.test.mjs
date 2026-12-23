@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { NEW, S, at, github, merged, opening, phoneOf, sessionBlobs } from './s027-opening.mjs?sessions';
+import * as few from './s027-opening.mjs';
 import { endedInList } from '../../src/lib/sessionevents.js';
 import { sessionsNode } from '../../src/lib/tl-page.js';
 import { textOf } from '../../src/lib/tl-shell.js';
@@ -12,7 +13,7 @@ const names = (call) => (call.body.blobs || []).map((b) => blobs.get(b)).filter(
 const ofSessions = (o) => o.asked.filter((c) => names(c).length);
 
 test('main moved on: the open, changed and new session files go in one of the first minute\'s calls, before most of the verdicts, and At work now is known at once', async () => {
-  const o = await opening(at, github(NEW, merged, { pulls: 'answers' }), phoneOf());
+  const o = await opening(at, github(NEW, merged, { pulls: 'answers' }), phoneOf(), null, null, { on: true }, true);
   await o.look(5);
   const m = o.model();
   assert.equal(m.parts.sessions, true, 'no longer checking');
@@ -26,6 +27,14 @@ test('main moved on: the open, changed and new session files go in one of the fi
   // no call more than AC8 allows a page filling from a set, and what waits was asked for before
   assert.ok(o.asked.length <= 12, `${o.asked.length} calls`);
   assert.ok(o.asked.indexOf(first) > 0);
+  await o.stop();
+});
+
+test('home opened first, so the desk\'s first calls may have gone to its own records: At work now is known with the next minute\'s', async () => {
+  const o = await opening(at, github(NEW, merged, { pulls: 'answers' }), phoneOf());
+  let secs = 0;
+  for (; secs < 130 && !o.model().parts.sessions; secs += 5) await o.look(5);
+  assert.ok(secs <= 125, `after ${secs} s`);
   await o.stop();
 });
 
@@ -54,4 +63,16 @@ test('ended by the list\'s word only where the file is still the one the set was
   const done = '2026-10-06T08:30:00Z';
   assert.equal(endedInList(value(done), { [path]: 'x' }, tree, path), true);
   for (const [v, shas] of [[value(done), { [path]: 'y' }], [value(done), {}], [value(done), null], [value(null), { [path]: 'x' }], [null, { [path]: 'x' }]]) assert.equal(endedInList(v, shas, tree, path), false);
+});
+
+test('a phone that holds no list keeps the order it had, however few the session files: the specs first', async () => {
+  const none = () => ({ failed: true });
+  const o = await few.opening(few.at, few.github(few.NEW, few.merged, { pulls: 'answers' }), few.phoneOf(), null, none);
+  await o.look(65);
+  const [specs, sessions] = [few.filesOf('specs/'), few.filesOf('sessions/')];
+  assert.ok(sessions.size > 0 && sessions.size <= 25);
+  const order = o.asked.flatMap(({ body }) => body.blobs || []);
+  const [spec, session] = [specs, sessions].map((files) => order.findIndex((b) => files.has(b)));
+  assert.ok(spec >= 0 && session > spec, `spec ${spec}, session ${session}`);
+  await o.stop();
 });

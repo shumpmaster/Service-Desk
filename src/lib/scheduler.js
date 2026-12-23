@@ -1993,12 +1993,13 @@ export function createDesk(opts) {
     // S-027 AC6: the optional reads that date what waits, of those still to make
     const dates = { shas: shasOf(need.optional.blobs.filter((b) => need.dates.blobs.includes(b.path))).filter((x) => !shas.includes(x)),
       history: optional.history.filter((p) => need.dates.history.includes(p)) };
-    // S-027: then the few session files that say who is at work and are not known (still open in the page's list, changed or
-    // new), at most a call's worth, before the many review verdicts; with more than that to read, they keep their place
+    // S-027: where the page has a list, the few session files that say who is at work and are not known (still open in it,
+    // changed or new), at most a call's worth, go before every other optional record but those that date what waits. With
+    // more than that to read, or no list, they keep their place
     const list = st.firstBuilt || (st.page && st.page.built);
     const from = setSessions(st);
     const at = shasOf(need.optional.blobs.filter((b) => b.kind === 'cos-session' && !(list && endedInList(list.value, from, st.tree, b.path)))).filter((x) => !shas.includes(x));
-    if (at.length <= BLOB_BATCH) optional.shas = [...new Set([...dates.shas, ...at, ...optional.shas])];
+    if (list && at.length <= BLOB_BATCH) optional.shas = [...new Set([...dates.shas, ...at, ...optional.shas])];
     return { shas, history: unread(need.history), byPath, compare: need.compare, optional, dates };
   }
 

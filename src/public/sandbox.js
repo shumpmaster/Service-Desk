@@ -5426,6 +5426,7 @@ export function startSandbox(opts = {}) {
     onPart: () => { if (nav.route.kind === 'tl') render(); },
     ready, builtForm: BUILT_FORM, logStore: store, isOnline: () => typeof navigator === 'undefined' || navigator.onLine !== false,
     startedAt: typeof performance === 'undefined' ? null : Date.now() - performance.now(),
+    painted: (f) => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => setTimeout(f, 0)) : f()),
     lastLooked: () => (seen.off ? null : seen.reference) });
   DESK = desk;
   // AC89 (l) (stage 7's review, round 1, B1): the reads already asked for marks kept on this device, still due, asked

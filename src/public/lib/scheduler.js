@@ -227,7 +227,8 @@ function newProjectState(project) {
  *   onChange(), j11 (true in the MD sandbox only: also read J11's optional records), lastLooked() (the MD
  *   sandbox only, J24: AC40's "last looked" in ms, or null with no record, when no commits are read);
  *   S-027 (J2): ready (readyset.js createReadyReader, the reader of ready-made lists: with none there is no set and no
- *   wait), builtForm (the form of a built list this page draws), isOnline(), startedAt (when the page began), logStore }
+ *   wait), builtForm (the form of a built list this page draws), isOnline(), startedAt (when the page began),
+ *   painted(f) (calls f once what is being drawn is on the screen), logStore }
  */
 export function createDesk(opts) {
   const { config, clock, store } = opts;
@@ -820,6 +821,7 @@ export function createDesk(opts) {
   // part is in; st.firstBuilt: the first part's list while the second is still to come; st.gen: counts the lists taken away
   // or replaced; st.filled: the page has caught up with main since it was shown; st.log: its line in the device's log.
   const isOnline = opts.isOnline || (() => true);
+  const painted = opts.painted || ((f) => f()); // calls `f` once what is being drawn is on the screen: the log's times are what the owner sees
   const NO_ASK = Object.freeze({ first: null, fallback: false });
   const setAsk = (st) => (st.ask ? st.ask.z : NO_ASK);
   const idOf = (x) => ({ commit: x.commit, version: x.version, run: x.run, at: x.at });
@@ -1086,7 +1088,9 @@ export function createDesk(opts) {
       st.filled = true;
       if (st.page.set && st.sureOf !== st.page.set.commit) { st.sureOf = st.page.set.commit; st.page.set.sure = true; }
     }
-    const l = st.log;
+    if (st.log) painted(() => logDrawn(st, st.log, sure));
+  }
+  function logDrawn(st, l, sure) {
     if (!l || !st.pageWanted || (l.sure != null) || (l.rows != null && !sure)) return;
     const now = clock.now();
     if (l.rows == null) l.rows = Math.round(now - l.from);

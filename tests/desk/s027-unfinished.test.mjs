@@ -189,6 +189,22 @@ test('S-025 AC4: a read that gave up on some files, and no set to be had: it is 
   await o.stop();
 });
 
+test('S-027 AC4: with no connection a whole list that gave up on some files is drawn, greyed, and the set takes its place once there is one; a read never finished is not drawn', async () => {
+  const phone = await gaveUpPhone();
+  const o = await opening(at, github(NEW, merged, answersAll()), phone, null, null, { on: false });
+  const v = await o.look(120);
+  assert.deepEqual([v.grey, v.rows.length > 0], [true, true]);
+  o.online(true);
+  const w = await o.look(70);
+  assert.deepEqual([w.grey, w.pull, undated(o)], [false, true, 0]);
+  await o.stop();
+  assert.ok(phone.pages.load(NAME).set);
+  const { phone: half } = await unfinishedPhone();
+  const b = await opening(at, github(NEW, merged, answersAll()), half, null, null, { on: false });
+  assert.deepEqual((await b.look(120)).rows, []);
+  await b.stop();
+});
+
 test('S-027 AC4: one newer file GitHub never gives, joined onto a list from a set: every later opening draws that list at once and asks for no set', async () => {
   const phone = phoneOf();
   const bad = () => without(github(NEW, merged, answersAll()), ['research/Q-002.md'], [Q2_BLOB]);

@@ -797,7 +797,7 @@ export function createDesk(opts) {
     // S-027: a read never whole before, finished in this opening and kept before the next check, takes its newest
     // commit's time, at which its list was true for certain: with none it would not count as a list at the next (keptWhole)
     const head = whole && reader.restored && reader.keptAt == null ? reader.state.commits.get(reader.cur) : null;
-    const at = st.pageAsOf != null ? st.pageAsOf : head ? Date.parse(head.commit.committer.date) : reader.restored || !whole ? null : st.lastSuccessAt;
+    const at = st.pageAsOf != null ? st.pageAsOf : head ? Date.parse(head.commit?.committer?.date) || null : reader.restored || !whole ? null : st.lastSuccessAt;
     if (at != null) reader.setKeptAt(at);
     st.pageSavedVersion = reader.version;
     st.pageSavedBuilt = reader.built;
@@ -847,14 +847,19 @@ export function createDesk(opts) {
   /**
    * Whether the read kept on the device was whole once: only then is it a list, however much is newer since. A read closed
    * part-way holds every commit but few of its records' times, and its kept time is null (savePage, L-0093 (B3)): it is
-   * never drawn, and only goes on where no ready-made list is to be had. Nor is one that gave up on a file (`short`):
-   * it is drawn only once no ready-made list is to be had. One from a ready-made list counts whatever it gave up on
-   * since, so a file GitHub can never give does not have that list read again at every opening.
+   * never drawn, and only goes on where no ready-made list is to be had.
+   * Not covered: main rewritten under a list of the device's own, whose rows lose their times until it is read again.
    */
-  const keptWhole = (st) => Boolean(st.page.restored && st.page.drawable() && (st.pageAsOf != null
-    || (st.page.keptAt != null && (st.page.set || !st.page.short || !opts.ready || setAsk(st).fallback))));
-  /** Whether the device holds a list of the project it may draw (AC4: it asks for no first part). */
-  const holdsList = (st) => st.page.done() || (keptWhole(st) && Boolean(st.page.built));
+  const keptWhole = (st) => Boolean(st.page.restored && st.page.drawable() && (st.page.keptAt != null || st.pageAsOf != null));
+  /**
+   * Whether that list gave up on a file (`short`): the ready-made one is asked for, and it is drawn only while there is no
+   * connection, or once none is to be had. One from a ready-made list counts whatever it gave up on since, so a file
+   * GitHub can never give does not have that list read again at every opening.
+   */
+  const keptShort = (st) => Boolean(opts.ready && st.page.short && !st.page.set && st.pageAsOf == null);
+  const mayDraw = (st) => keptWhole(st) && (!keptShort(st) || setAsk(st).fallback || !isOnline());
+  /** Whether the device holds a list of the project it may use (AC4: it asks for no first part). */
+  const holdsList = (st) => st.page.done() || (keptWhole(st) && !keptShort(st) && Boolean(st.page.built));
 
   // AC4: what waits for a first part that is coming
   let wakers = [];
@@ -1468,7 +1473,7 @@ export function createDesk(opts) {
     const first = setAsk(st).first;
     // confirmed and drawn in this opening: one kept from an earlier opening is checked again
     const sure = Boolean(!first && reader.set && st.sureOf === reader.set.commit);
-    const drawable = Boolean(first) || whole || keptWhole(st);
+    const drawable = Boolean(first) || whole || mayDraw(st);
     const listAt = first ? Date.parse(first.at) : st.pageAsOf != null ? st.pageAsOf : reader.restored ? reader.keptAt : null;
     return { head: reader.cur, done: done && !first, drawable, version: reader.version,
       // the commits main holds are all read, to the head the page reads at: what the main line says is whole

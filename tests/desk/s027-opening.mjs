@@ -74,7 +74,7 @@ const key = await makeKey('pulls');
 const walk = (n) => (Array.isArray(n) ? n.map(walk).join('') : n == null || typeof n !== 'object' ? String(n ?? '') : walk(n.children || []));
 
 /** One opening of Service-Desk's page on a phone (`phone` keeps what the last left). */
-export async function opening(start, gh, phone, before_ = null, answer = null) {
+export async function opening(start, gh, phone, before_ = null, answer = null, net = { on: true }) {
   _resetKeyCache();
   const jwt = await signJwt(key, goodClaims({ exp: Math.floor(start / 1000) + 864000, iat: Math.floor(start / 1000) - 60 }));
   const certs = certsRoute([key]);
@@ -83,14 +83,15 @@ export async function opening(start, gh, phone, before_ = null, answer = null) {
   let calls = 0;
   const call = async (path, body) => {
     calls += 1;
+    if (!net.on) return { ok: false, status: 0, reason: 'network' };
     const work = handle({ request: request(path, { jwt, body }), env: ENV }, path === '/api/poll' ? 'poll' : 'blobs', { config, now: () => clock.now(),
       fetch: async (u, i) => { const c = certs(String(u)); return c ? new Response(c.body) : gh.f(u, i); } })
       .then(async (res) => (res.status === 200 ? { ok: true, status: 200, json: await res.json() } : { ok: false, status: res.status, reason: 'cloudflare' }));
     try { return await work; } finally { calls += 1; }
   };
-  const ready = async ({ part }) => (answer && answer(part)) || (part === 'list' && before_ && await before_) || ({ ok: true, bytes: files[part].bytes || files[part], named: { project: SD.repo, version: READY_VERSION, part, commit: OLD, run: '7', made_at: FIXED_AT, sha256: files[part].sha256 } });
+  const ready = async ({ part }) => (!net.on ? { failed: true, lost: true } : null) || (answer && answer(part)) || (part === 'list' && before_ && await before_) || ({ ok: true, bytes: files[part].bytes || files[part], named: { project: SD.repo, version: READY_VERSION, part, commit: OLD, run: '7', made_at: FIXED_AT, sha256: files[part].sha256 } });
   ready.begun = () => null;
-  const desk = createDesk({ config, call, clock, store: phone.store, pageStore: phone.pages, pullsStore: phone.pulls, isVisible: () => true, onChange: () => {}, j11: true,
+  const desk = createDesk({ config, call, clock, store: phone.store, pageStore: phone.pages, pullsStore: phone.pulls, isVisible: () => true, isOnline: () => net.on, onChange: () => {}, j11: true,
     ready, builtForm: BUILT_FORM, startedAt: start });
   const world = () => deskWorld([{ project: SD, model: desk.model(SD.name), snap: desk.snapshot(SD.name) }], desk, clock.now());
   const settle = async () => { for (let still = 0, c = calls; still < 6; c = calls) { await new Promise((r) => setTimeout(r, 5)); world(); still = c === calls ? still + 1 : 0; } };
@@ -107,7 +108,7 @@ export async function opening(start, gh, phone, before_ = null, answer = null) {
     const text = walk(pageNode(m));
     return { grey: Boolean(pg.asOf) || !pg.events || Object.values(pg.unread).some(Boolean), rows: (pg.events || []).map((e) => e.kind), pull: (pg.events || []).some((e) => e.kind === 'pull request' && e.state_word === 'Merged' && /quieter bell/i.test(`${e.title}${JSON.stringify(e)}`)), text };
   };
-  return { look, events: () => world().pages[SD.repo].events || [], stop: async () => { desk.keepPages(); await settle(); desk.stop(); } };
+  return { look, online: (on) => { net.on = on; desk.onlineChanged(); }, events: () => world().pages[SD.repo].events || [], stop: async () => { desk.keepPages(); await settle(); desk.stop(); } };
 }
 /** A phone's own storage, which a later opening finds as the last left it. */
 const storage = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)); }, removeItem: (k) => { m.delete(k); } }; };

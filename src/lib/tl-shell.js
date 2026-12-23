@@ -27,7 +27,7 @@ export const SHELL_WORDS = {
   // words are the ones open question 35 used for that home as it was put to the owner.
   coreHome: 'Today’s home',
   tabs: 'Tabs',
-  now: 'Now',
+  now: 'Go to now', // the round button's name to a screen reader (S-027 AC11)
   back: 'Back',
 };
 

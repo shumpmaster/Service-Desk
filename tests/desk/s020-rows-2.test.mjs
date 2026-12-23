@@ -192,7 +192,7 @@ function realMorph() {
 const MANY = Array.from({ length: 300 }, (_, k) => ev(k + 1));
 const waits = [1, 2, 3].map((k) => ({ id: `question:P-001-q${k}`, project: REPO, kind: 'question', name: 'Question', title: `Which ${k}?`, due_at: NOW, holds_up: NR }));
 
-test('FixedCentre, AC19: a page opened from home lands on what waits there, else on Now; with no plan, at the top; Back brings back the place kept', async () => {
+test('S-027 AC11, AC19: a page opened from home lands on Now, whatever waits there, with a plan or none; Back brings back the place kept', async () => {
   await live(memoryStore(), async ({ dom, tl, open, off }) => {
     const tap = (href, wait) => {
       const a = dom.document.createElement('a');
@@ -221,21 +221,20 @@ test('FixedCentre, AC19: a page opened from home lands on what waits there, else
     tap(PAGE);
     open(PAGE, w);
     assert.ok(off('[data-row="now"]') <= 1, 'afresh again');
-    // what waits comes first, the row tapped where there are several
+    // the same where steps wait there (S-027 AC11)
     const held = worldOf(MANY, PLAN, waits);
     open('#/t/', held);
     tap(PAGE, waits[2].id);
     dom.window.scrollY = 5000;
     open(PAGE, held);
-    const row = `.tl-pwait [data-wait="${waits[2].id}"]`;
-    assert.ok(off(row) <= 1 || dom.window.scrollY === 0, `the step tapped, ${off(row)} from the pointer`);
-    // no plan on record: the top of the list
+    assert.ok(off('[data-row="now"]') <= 1, 'Now, with three steps waiting');
+    // no plan on record: Now too
     const bare = worldOf(MANY, {});
     open('#/t/', bare);
     tap(PAGE);
     dom.window.scrollY = 5000;
     open(PAGE, bare);
-    assert.equal(dom.window.scrollY, 0);
+    assert.ok(off('[data-row="now"]') <= 1, 'Now, with no plan');
   });
 });
 
@@ -433,14 +432,13 @@ test('RoundButton: Now tapped while rows are still coming in lands again once th
   }
 });
 
-test('RoundButton v55, FixedCentre v34 and v36: its tap lands on what waits on the owner, on an event\'s page too, else on Now', async () => {
-  const wait = `.tl-pwait [data-wait="${waits[0].id}"]`;
+test('RoundButton v55, FixedCentre v34 and v36: its tap lands on Now, on an event\'s page too, whatever waits (S-027 AC11)', async () => {
   for (const at of [PAGE, addressOf(place('project', { project: REPO, event: MANY[40].id }))]) {
     await live(memoryStore(), async ({ dom, open, off }) => {
       open(at, worldOf(MANY, PLAN, waits));
       dom.window.scrollY = 9000;
       dom.document.querySelector('.tl-round').click();
-      assert.ok(off(wait) <= 1 || dom.window.scrollY === 0, `${off(wait)} from the pointer`);
+      assert.ok(off('[data-row="now"]') <= 1, 'three steps wait: Now');
     });
     await live(memoryStore(), async ({ dom, open, off }) => {
       open(at, worldOf(MANY));

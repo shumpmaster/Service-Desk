@@ -158,7 +158,7 @@ test('The page: a bare open draws the timeline\'s shell at #/t/; #/ the core hom
     assert.deepEqual(links.slice(-3), [[SHELL_WORDS.coreHome, '#/'], ['Desk', '#/t/'], [links[links.length - 1][0], '#/t/needs']]);
     assert.match(links[links.length - 1][0], /^Needs you\b/);
     assert.equal(links.filter((l) => l[1] === '#/').length, 1, 'one link to the core home');
-    assert.equal(findAll(bare.view, (e) => e.tag === 'button' && e.attrs['aria-label'] === 'Now').length, 0, 'no round Now on home, where it would do nothing');
+    assert.equal(findAll(bare.view, (e) => e.tag === 'button' && e.attrs['aria-label'] === 'Go to now').length, 0, 'no round Now on home, where it would do nothing');
     await bare.go('#/');
     assert.ok(byClass(bare.view, 'v2-home').length, '#/: the core home');
     assert.equal(byClass(bare.view, 'tl').length, 0);
@@ -215,12 +215,12 @@ test('The shell: the frame, Desk and Needs you with the round Now, Back on a pro
   assert.doesNotMatch(toHtml(shellTree({ place: place('needs'), notFound: null })), /tl-round/, 'nor on Needs you (v56)');
   assert.equal(textOf(home), SHELL_WORDS.coreHome, 'no words but the link: the screens come in later pieces');
   const proj = shellTree({ place: place('project', { project: LONG }), notFound: 'Can’t find that event in what the desk has read: x' });
-  assert.deepEqual(controlsOf(proj).map((c) => c.label), ['Back', 'Desk', 'Needs you', 'Now']);
+  assert.deepEqual(controlsOf(proj).map((c) => c.label), ['Back', 'Desk', 'Needs you', 'Go to now']);
   assert.equal(textOf(proj), 'Can’t find that event in what the desk has read: x');
   const html = toHtml(proj);
   assert.match(html, /<div class="tl-cant" role="status" data-k="tl-not-found"><p>Can’t find/);
   assert.match(html, /<a class="tl-tab" href="#\/t\/" aria-label="Desk" aria-current="page"/);
-  assert.match(html, /<button class="tl-round" type="button" aria-label="Now" data-tonow/);
+  assert.match(html, /<button class="tl-round" type="button" aria-label="Go to now" data-tonow/);
   assert.match(toHtml(shellTree({ place: place('needs'), notFound: null })), /aria-label="Needs you" aria-current="page"/);
   assert.equal(toHtml({ tag: 'p', attrs: { title: 'a"<b>' }, children: ['<i>&'] }), '<p title="a&quot;&lt;b&gt;">&lt;i&gt;&amp;</p>');
 });

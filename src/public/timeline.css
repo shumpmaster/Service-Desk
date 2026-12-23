@@ -339,6 +339,9 @@ html.tl-page .tl .tl-menu-row { width: 100%; display: flex; align-items: center;
 /* ProjectStates' line for a page that keeps no list (the portfolio): .tl-checking's words, with no being-read dot */
 .tl-pstate { font: 400 13px/18px var(--font-sans); color: var(--text-2); }
 .tl-pp > .tl-pstate { margin: 4px 4px 8px; }
+/* S-027 AC10: the line right above Now for a step with no row, and the steps the commit at the pointer filed */
+.tl-norow { margin: 10px 4px 0 0; padding: 10px 12px; border-radius: var(--radius-12); background: var(--fill); font: 400 14px/19px var(--font-sans); color: var(--text-2-on-field); overflow-wrap: anywhere; }
+.tl-filed { font: 400 13px/18px var(--font-sans); color: var(--text-2); overflow-wrap: anywhere; }
 .tl-key { margin: var(--space-16) 0 var(--space-8); }
 html.tl-page .tl a.tl-keylink { display: flex; flex-direction: column; gap: 8px; min-height: var(--size-hit); padding: 6px 0; font: 400 11px/14px var(--font-sans); color: var(--text-2); }
 /* each mark over its name, closer on a narrow phone, so the seven stay on one row from 360 up (AC4's two rows) */

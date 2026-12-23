@@ -23,7 +23,7 @@
 //  - the Words sheet (Glossary): who does the work, the words, the codes, as v56 draws it (B3, B4).
 
 import { addressOf, place, repoName } from './tl-address.js';
-import { clockWords, TZ } from './tl-home.js';
+import { clockWords, showHref, TZ } from './tl-home.js';
 import { snapshotOk } from './sessionevents.js';
 import { parsePulls, parseWorkflowRuns, parseCardPath, parseCard, parseQuestion, GOVERNANCE_WORKFLOW } from './records.js';
 import { runState } from './states.js';
@@ -183,6 +183,7 @@ export const SHEET_WORDS = {
   rolled: 'Rolled up',
   links: 'Its links',
   openGitHub: 'Open on GitHub',
+  goToIt: 'Go to it',
   openClaude: 'Open in Claude',
   readHandover: 'Read the handover',
   cantUndo: 'Can’t be undone',
@@ -1079,7 +1080,10 @@ export function waitSheet(entry, ctx) {
       cause ? n('p', { class: 'by' }, cause) : null,
       unread ? null : [p.choices.length ? [line('How sure', p.sure), line('Would change it', p.would_change)] : null,
         line('Next', p.next), line('Heading', p.heading), line('What it took', NR)]),
-    n('p', { class: 'acts' }, n('a', { class: 'tl-ink', href: gh, target: '_blank', rel: 'noopener', 'data-k': 'tl-open-github' }, icon('ext'), SHEET_WORDS.openGitHub)),
+    n('p', { class: 'acts' },
+      // WaitSheet: closes the sheet and puts the step's row at the pointer; none on a sheet already opened over that place
+      ctx.jumped ? null : n('a', { class: 'tl-textbtn', href: showHref(entry), 'data-step': entry.id, 'data-k': 'tl-go-to-it' }, SHEET_WORDS.goToIt),
+      n('a', { class: 'tl-ink', href: gh, target: '_blank', rel: 'noopener', 'data-k': 'tl-open-github' }, icon('ext'), SHEET_WORDS.openGitHub)),
     recordRows(rows, SHEET_WORDS.records, name),
   ], 'tl-wait-sheet');
   return { node, places, card };

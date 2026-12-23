@@ -31,6 +31,7 @@ export const FAULTS = {
   'asks-import': [J, 'if (/\\bimport', 'if (false && /\\bimport'],
   'asks-worker': [J, 'if (!/^(\\.\\/)?tl-build', 'if (false && !/^(\\.\\/)?tl-build'],
   commits: [B, 'text(record));', 'text(record)), (await make(join(SRC, \'node_modules/esbuild\'))).out.forEach((b, f) => writeFileSync(join(SRC, \'public\', f), b));'],
+  'sync-twice': 'the record is made before index.html is put right', // laid by `lay` itself
   'from-unread': [B, 'readFileSync(join(SRC, \'joined.json\'), \'utf8\') !== text(record)', '((a, b) => a.tool !== b.tool || Object.keys(b.files).some((f) => a.files[f]?.sha256 !== b.files[f].sha256))(JSON.parse(readFileSync(join(SRC, \'joined.json\'), \'utf8\')), record)'],
   'from-short': [J, 'files[f] = { from,', 'files[f] = { from: from.slice(0, 1),'],
   unsorted: [J, 'const from = Object.keys(r.metafile.inputs).sort();', 'const from = Object.keys(r.metafile.inputs).sort().reverse();'],
@@ -43,6 +44,7 @@ export const FAULTS = {
   'no-reload': [E, 'location.reload();', ''],
   'small-button': [E, '44px', '12px'],
   'ask-twice': [E, 'window.deskEarly = early;', 'window.deskEarlier = early;'],
+  'desk-silent': ['src/public/app.js', 'view.replaceChildren(loadFailedScreen(words));', ''],
   'early-needed': ['src/public/app.js', '', 'if (/t\\/p\\//.test(location.hash) && !window.deskEarly) throw new Error(\'the early request is not there\');\n'],
   // the Builder's own browser check
   'blind-home': [C, 'if (a.words.home !==', 'if (false && a.words.home !=='],
@@ -60,6 +62,7 @@ export const FAULTS = {
   renames: [Y, 'git diff --no-renames --name-only HEAD^1 HEAD -- src tests', 'git diff --name-status --diff-filter=ACM HEAD^1 HEAD -- src tests'],
   'every-pull': [Y, 'if: steps.changed.outputs.desk == \'yes\'', 'if: github.event_name == \'pull_request\''],
   'on-push': [Y, 'if: steps.changed.outputs.desk == \'yes\'', 'if: github.event_name == \'push\' || steps.changed.outputs.desk == \'yes\''],
+  'in-src': [Y, '        id: changed\n', '        id: changed\n        working-directory: src\n'],
   'may-fail': [Y, '        run: node tests/desk/browser', '        continue-on-error: true\n        run: node tests/desk/browser'],
   'one-job': [D, STEP, '', 'last'],
   'after-deploy': [D, `${STEP}      - name: Deploy to service-desk-preview`, '      - name: Deploy to service-desk-preview', 'move'],
@@ -73,7 +76,7 @@ export async function lay(dir, fault) {
   if (fault !== 'right' && !FAULTS[fault]) throw new Error(`S029_DESK is ${fault}: not "right" and no fault of s029-standin.mjs`);
   const at = (f) => path.join(dir, f); const get = (f) => fs.readFileSync(at(f), 'utf8'); const put = (f, t) => { fs.mkdirSync(path.dirname(at(f)), { recursive: true }); fs.writeFileSync(at(f), t); }; const part = (f) => fs.readFileSync(path.join(HERE, 'standin', f), 'utf8');
   put(J, part('join.mjs')); put(C, part('check.mjs')); put(E, `${get(E)}\n${part('early-part.js')}`);
-  put(B, swap(get(B), 'if (errors.length) {\n', `${part('build-part.mjs')}if (errors.length) {\n`, B));
+  const end = fault === 'sync-twice' ? '// S-027 AC4: index.html asks' : 'if (errors.length) {\n'; put(B, swap(get(B), end, `${part('build-part.mjs')}${end}`, B));
   put('governance/risk-paths.toml', swap(get('governance/risk-paths.toml'), '  "src/notify/**",', '  "src/tools/join.mjs",\n  "src/notify/**",', 'risk-paths.toml'));
   let d = get(D); for (const name of ['      - name: Deploy to service-desk-preview\n', '      - name: Deploy to production\n']) d = swap(d, name, `${STEP}${name}`, D); put(D, d);
   put(Y, `${swap(get(Y), '          persist-credentials: false\n', '          persist-credentials: false\n          fetch-depth: 2\n', Y).trimEnd()}
@@ -89,7 +92,7 @@ export async function lay(dir, fault) {
         if: steps.changed.outputs.desk == 'yes'
         run: node tests/desk/browser/s029-joined.mjs
 `);
-  if (fault === 'right') return;
+  if (fault === 'right' || fault === 'sync-twice') return;
   const [f, was, is, how, is2] = FAULTS[fault]; const text = get(f);
   if (was === '') put(f, is + text);
   else if (how === 'last') { const i = text.lastIndexOf(was); put(f, text.slice(0, i) + is + text.slice(i + was.length)); }

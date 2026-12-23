@@ -6,7 +6,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { CODE, EARLY, copy, joinedCopy, read } from './s029-copy.mjs';
+import { CODE, EARLY, copy, joinedCopy, read, write } from './s029-copy.mjs';
 
 const from = (dir, f) => import(pathToFileURL(path.join(dir, 'tests/acceptance/S-027', f)).href);
 let J; let why = null; try { J = await joinedCopy(); } catch (e) { why = e; }
@@ -86,9 +86,12 @@ describe('S-029 on the screen', { concurrency: 1 }, () => {
   }
 
   const app = () => read(J, 'src/public/app.js'); const js = (body) => (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: body() });
+  let bad = null; // app.js of a joined copy whose sandbox.js, the code app.js loads on demand among the separate files, throws as it starts
+  const sandboxThrows = async (r) => { bad ??= joinedCopy({ plant: (d) => write(d, 'src/public/sandbox.js', `if (globalThis.document) throw new Error('S029: planted in sandbox.js');\n${read(d, 'src/public/sandbox.js')}`) }).then((d) => read(d, 'src/public/app.js')); const body = await bad; assert.ok(body.includes('S029: planted in sandbox.js')); await r.fulfill({ status: 200, contentType: 'text/javascript', body }); };
   const broken = {
     'is not found (404)': [HOME, (r) => r.fulfill({ status: 404, body: '' })], 'is refused by the server (500), on a project\'s address': [PROJECT, (r) => r.fulfill({ status: 500, body: '' })], 'is lost on the way': [HOME, (r) => r.abort('connectionreset')],
     'fails as it starts, by an error': [HOME, js(() => `throw new Error('S029: planted');\n${app()}`)], 'fails as it starts, cut short': [HOME, js(() => app().slice(0, Math.floor(app().length / 2)))],
+    'holds a sandbox.js that throws as it starts': [HOME, sandboxThrows],
   };
   for (const [what, [hash, f]] of Object.entries(broken)) {
     it(`AC4: app.js ${what}: the page says "The desk couldn't load." with Reload, which loads the desk again`, async (t) => {

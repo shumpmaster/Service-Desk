@@ -574,7 +574,7 @@ export function deskWorld(built, desk, nowMs) {
   kept = kept || new Map();
   // What a project's page needs of each read (tl-page.js pageModel): its events from the main line, the branches and
   // the session lines as read (J1, J16), and J15's runs at work. A part not read yet is null: the page says "Checking
-  // <project>…" for it, never quiet or "no AI session here" (S-020:553, AC14).
+  // <project>…" for it, never quiet or "No AI session at work" (S-020:553, AC14).
   const pages = {};
   // S-027 AC6: whether what waits in a project is known only so far: a source of it not in yet in this opening, or the
   // project not to be read or drawn. Once all are in, later reads change the plain count.

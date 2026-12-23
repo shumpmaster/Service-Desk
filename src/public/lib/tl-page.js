@@ -74,7 +74,7 @@ export const PAGE_WORDS = {
   slow: 'The connection is slow, and the desk is still trying.', offline: 'There is no connection. The desk goes on once there is one.',
   cantRead: 'Can’t read',
   atWork: 'At work now',
-  noSession: 'At work now · no AI session here',
+  noSession: 'No AI session at work', // L-0163
   noSessionEver: 'No AI session has worked here in the records read',
   setOut: 'Set out to:',
   filed: 'Filed here, and waiting on you:',
@@ -443,7 +443,7 @@ export function pageModel(input) {
   const plans = lp.plans;
   const state0 = readStateOf(input.read, input.cantShow === true);
   // a part the page needs and has not read (its events, the runs at work, the session lines: null) leaves the project
-  // being read, never quiet or "no AI session here" (S-020:553); so does an entry whose due record is not read yet (S-023
+  // being read, never quiet or "No AI session at work" (S-020:553); so does an entry whose due record is not read yet (S-023
   // AC3). Each place that draws a part says "Checking <project>…" for it while it is unread (Reviewer B1).
   // the sessions placed here depend on the events (AC51): unread events leave them unread too
   // Round 3 (Reviewer B3, Design B1, B2): the plans and spec headers (`plan`), the record files (`records`) and the
@@ -549,7 +549,7 @@ export function pageModel(input) {
   const waiting = list(input.waiting).filter((e) => e.project === project).map((e) => ({ ...e, holds: e.holds || holdsUpWords(e.holds_up) }));
   const soFar = input.soFar === true; // S-027 AC6: a source of what waits here is not in yet, or it can't be read
   const quiet = waiting.length === 0 && state === 'ok' && !soFar;
-  // J15: GitHub's own status of the project's runs, read live; a failed read is "unknown", never "no AI session here"
+  // J15: GitHub's own status of the project's runs, read live; a failed read is "unknown", never "No AI session at work"
   const runs = state === 'cant' ? [] : list(input.runsActive).filter((r) => r && ACTIVE.includes(r.status)).map((r) => ({
     workflow: r.name || NR, status: r.status, since: r.run_started_at || r.created_at || NR, html_url: r.html_url || NR }));
   const mine = lp.mine;
@@ -836,6 +836,13 @@ export function sessionName(s, m) {
   const role = s.role && s.role !== NR ? s.role : 'An AI session';
   return d ? `${/^the /i.test(role) ? role : `The ${role}`} · ${d.d} ${MONTHS[d.mo - 1]}` : role;
 }
+/** L-0163: its name inside a sentence that gives its time: "Spec reviews", else "the Chief of Staff", else "an AI session". */
+const plainName = (s) => (s.name && s.name !== NR ? s.name : s.role && s.role !== NR ? `the ${s.role.replace(/^the /i, '')}` : 'an AI session');
+/** The session last at work here: the one that ended last (one whose end has no time counts from when it began). */
+const lastSession = (m) => {
+  const at = (s) => { const t = ms(s.ended_at); return Number.isFinite(t) ? t : ms(s.started_at) || 0; };
+  return m.sessions.reduce((a, b) => (a && at(a) >= at(b) ? a : b), null);
+};
 const runWords = { queued: 'queued', in_progress: 'in progress', waiting: 'waiting' };
 
 /**
@@ -861,7 +868,7 @@ function trailerSessions(m) {
   return v;
 }
 
-/** A page that keeps no list reads no runs and no session lines: At work now and its sheet say so, never "no AI session here" (J15). */
+/** A page that keeps no list reads no runs and no session lines: At work now and its sheet say so, never "No AI session at work" (J15). */
 const noRunsWords = (m) => `The desk reads no runs or session lines for ${noListName(m)}`;
 
 /** The At-work-now row's words (AC49, J15). */
@@ -877,7 +884,7 @@ function atWorkWords(m) {
   const unreadHere = !m.parts.main || !m.parts.runs || !m.parts.sessions;
   if (unreadHere && m.line) return { title: PAGE_WORDS.atWork, sub: '', idle: false, reading: true };
   if (!m.parts.main) return { title: PAGE_WORDS.atWork, sub: '', idle: false, reading: true };
-  // a part unread (the runs at work, the session lines) is being read: never "no AI session here" (Reviewer B1)
+  // a part unread (the runs at work, the session lines) is being read: never "No AI session at work" (Reviewer B1)
   if (!m.parts.runs || !m.parts.sessions) {
     const k = m.openSessions.length;
     const sub = k ? `${plural(k, 'session', 'sessions')} at work here · the pipeline: ${checking}`
@@ -886,8 +893,11 @@ function atWorkWords(m) {
     return { title: PAGE_WORDS.atWork, sub, idle: false, reading: !k && !w.runs.length };
   }
   if (!w.runs.length && !m.openSessions.length) {
-    const last = m.sessions[0];
-    if (last) return { title: PAGE_WORDS.noSession, sub: `The last: “${sessionName(last, m)}”, ${last.ended_at ? `ended ${clockWords(last.ended_at, m.now, m.tz)}` : `began ${clockWords(last.started_at, m.now, m.tz)}`}`, idle: true };
+    const last = lastSession(m);
+    if (last) {
+      const when = [['ended', last.ended_at], ['began', last.started_at]].find((x) => Number.isFinite(ms(x[1])));
+      return { title: PAGE_WORDS.noSession, sub: `Last one: ${plainName(last)}${when ? `, ${when[0]} ${clockWords(when[1], m.now, m.tz)}` : ''}`, idle: true };
+    }
     // no session's own lines place one here, yet the list's commits may carry a session (their `Agent-Session:` trailer):
     // the last of those is named by its writer and its last commit, never "no AI session has worked here"
     const t = trailerSessions(m);
@@ -1388,7 +1398,7 @@ function atWorkNode(m) {
   for (const r of m.atWork.runs) {
     lines.push(n('p', { class: 'run' }, n('b', {}, r.workflow), ` · ${runWords[r.status] || r.status} since ${clockWords(r.since, m.now, m.tz)}`));
   }
-  const newest = m.sessions[0];
+  const newest = m.openSessions.length ? m.sessions[0] : lastSession(m); // the one the row names
   // AC5: with no session and every run held for an approval that is the owner's, nothing moves: amber and still
   const held = !m.openSessions.length && m.atWork.runs.length > 0 && m.atWork.runs.every((r) => r.status === 'waiting') && projectConfigOf(m.project).deploysNeedOwner === true;
   const body = [n('i', { class: `d${held ? ' held' : w.idle ? ' idle' : w.reading ? ' reading' : w.unknown ? ' unknown' : ''}`, 'aria-hidden': 'true' }),

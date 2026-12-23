@@ -138,7 +138,7 @@ test('AC49, J15: At work now names the open session with its "Set out to:" line 
   const t = textOf(pageNode(m));
   assert.ok(t.includes('Set out to: Building the page'));
   assert.ok(t.includes('deploy · waiting since 11:00 am'));
-  assert.ok(!t.includes('no AI session here'));
+  assert.ok(!/no AI session (here|at work)/i.test(t));
 });
 
 test('AC5, AC49: with every run held for the owner\'s approval and no session, At work now\'s dot is amber and still, its words the same; anything moving keeps it green', () => {
@@ -157,11 +157,21 @@ test('AC5, AC49: with every run held for the owner\'s approval and no session, A
   assert.match(css, /\.tl-work \.d:not\(\.idle, \.unknown, \.held\) \{ animation: tl-pulse/);
 });
 
-test('AC49: with no run and no open session, "At work now · no AI session here", naming the session last there by its role and day', () => {
+test('AC49, L-0163: with no run and no open session, "No AI session at work", and under it the last one there by its plain name, and when it ended', () => {
+  const row = (sessions) => { const find = (x) => (!x || typeof x !== 'object' ? null : Array.isArray(x) ? x.map(find).find(Boolean) : x.attrs && x.attrs['data-k'] === 'tl-at-work' ? x : find(x.children)); return find(pageNode(model(sessions.map((x) => startOf(x)), { sessions }))); };
+  const work = (...sessions) => textOf(row(sessions)).trim();
   const ended = { ...SESSION, ended_at: '2026-12-10T16:00:00Z' };
-  const t = textOf(pageNode(model([startOf(ended)], { sessions: [ended] })));
-  assert.ok(t.includes('At work now · no AI session here'));
-  assert.ok(t.includes('The Chief of Staff · 10 Dec'), t);
+  assert.match(work(ended), /No AI session at work\s*Last one: the Chief of Staff, ended 10:00 am$/);
+  assert.ok(!/At work now|no AI session here/.test(work(ended)), work(ended));
+  assert.match(work({ ...ended, name: 'Spec reviews' }), /Last one: Spec reviews, ended 10:00 am$/);
+  assert.match(work({ ...ended, role: NR }), /Last one: an AI session, ended 10:00 am$/);
+  // only what is known: an end line with no time says when it began, and with neither time its name alone
+  assert.match(work({ ...ended, ended_at: NR }), /Last one: the Chief of Staff, began /);
+  assert.match(work({ ...ended, ended_at: NR, started_at: NR }), /Last one: the Chief of Staff$/);
+  // the last at work is the one that ended last, not the one that began last
+  const long = { ...ended, session: 'session_long', name: 'The long one', started_at: '2026-12-08T10:00:00Z', ended_at: '2026-12-10T17:00:00Z' };
+  assert.match(work(ended, long), /Last one: The long one, ended 11:00 am$/);
+  assert.match(decodeURIComponent(row([ended, long]).attrs.href), /session_long/, 'the row opens the sheet at the one it names');
   assert.equal(sessionName({ ...SESSION, name: 'Spec reviews' }, { tz: 'America/Chicago' }), 'Spec reviews');
 });
 
@@ -184,7 +194,7 @@ test('J15: a failed read makes the pipeline "unknown", shows the can\'t-read blo
   const dot = (x) => /class="(d[^"]*)"/.exec(toHtml(pageNode(x)).split('data-k="tl-at-work"')[1])[1];
   assert.equal(dot(m), 'd unknown');
   assert.equal(dot(model([ev(1)], { sessions: [{ ...SESSION, projects: [REPO] }], runsActive: null, runsFailed: true })), 'd');
-  assert.ok(!t.includes('no AI session here'));
+  assert.ok(!/no AI session (here|at work)/i.test(t));
 });
 
 test('S-020:553, AC14: a page whose events or runs are unread says "Checking <project>…", never quiet or "no AI session here"', () => {
@@ -194,7 +204,7 @@ test('S-020:553, AC14: a page whose events or runs are unread says "Checking <pr
     const t = textOf(pageNode(m));
     assert.ok(t.includes('Checking Desk…'));
     assert.ok(t.includes('Checking for anything newer…'));
-    assert.ok(!t.includes('no AI session here'));
+    assert.ok(!/no AI session (here|at work)/i.test(t));
   }
 });
 

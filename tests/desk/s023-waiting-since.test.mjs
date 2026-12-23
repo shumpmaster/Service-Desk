@@ -99,14 +99,15 @@ test('AC1, on the phone: a question a later merge brings is dated by that merge'
   } finally { L.desk.stop(); }
 });
 
-const longLine = (n) => Array.from({ length: n }, (_, i) => commit((0xf00000 + i).toString(16).padStart(40, '0'), iso(Date.parse('2026-12-20T00:00:00Z') - i * 60_000), i < n - 1 ? [(0xf00000 + i + 1).toString(16).padStart(40, '0')] : []));
+const longLine = (n) => Array.from({ length: n }, (_, i) => commit((0xf00000 + i).toString(16).padEnd(40, '0'), iso(Date.parse('2026-12-20T00:00:00Z') - i * 60_000), i < n - 1 ? [(0xf00000 + i + 1).toString(16).padEnd(40, '0')] : []));
 const compares = (L) => L.calls.flatMap((c) => c.body.page || []).filter((x) => x.k === 'compare');
 /** The question's branch commit `at` commits back on a line of `n`, and the merge that brought it `by` commits back. */
 function lineOf(n, at, by) {
   const line = longLine(n);
-  line.splice(at, 0, BRANCH);
+  const branch = commit(BRANCH.sha, line[at].commit.committer.date, [line[at].sha]);
+  line.splice(at, 0, branch);
   line[by].parents.push({ sha: BRANCH.sha });
-  return { line, merged: iso(line[by].commit.committer.date) };
+  return { line, merged: iso(line[by].commit.committer.date), branch };
 }
 
 test('S-027 AC6, S-023 AC1: after 120 pushes with home open, a new question shows at the next read, for one page of main', async () => {
@@ -128,8 +129,8 @@ test('S-027 AC6, S-023 AC1: after 120 pushes with home open, a new question show
 test('AC1, on the phone: a first visit counts its reads of main: answered cards, old hold cards and a card its log entry dates ask for none', async () => {
   // 57 pages of main. The question's commit is on the second page, the newest hold card's on the first; past page 30, 50
   // answered cards, 9 replaced hold cards and an open decision card
-  const { line, merged } = lineOf(5600, 150, 130);
-  const back = (path) => (path === QUESTION ? BRANCH : line[/ci-hold-0{11}9/.test(path) ? 40 : 3500 + (path.length % 7) * 250]);
+  const { line, merged, branch } = lineOf(5600, 150, 130);
+  const back = (path) => (path === QUESTION ? branch : line[/ci-hold-0{11}9/.test(path) ? 40 : 3500 + (path.length % 7) * 250]);
   const files = { [QUESTION]: '# The first question\n', 'queue/P-004-stop-1.md': card.replace('gate: dor ', 'gate: stop ').replaceAll('P-012', 'P-004').replaceAll('dor-1', 'stop-1'),
     'dispatch-log/2026-12.jsonl': `${JSON.stringify({ time: '2026-12-18T10:00:00Z', action: 'card', item: 'P-004', gate: 'stop', card: 1, iteration: 1, phase: 'Build', role: 'critic', route: 'owner', prev: '0'.repeat(64), reason: 'x' })}\n` };
   for (let n = 1; n <= 50; n += 1) { files[`queue/P-012-dor-${n}.md`] = card.replaceAll('dor-1', `dor-${n}`); files[`decisions/P-012/dor-${n}.md`] = 'Decision: proceed\n'; }
@@ -155,10 +156,10 @@ test('AC1, on the phone: with nothing waiting that main dates, a first visit rea
   } finally { L.desk.stop(); }
 });
 
-test('AC1, on the phone: a question past page 30 of main is placed too, and main is read no further than twice as far', async () => {
-  for (const [n, at, by, most] of [[5600, 3300, 3250, 40], [1000, 250, 220, 4]]) {
-    const { line, merged } = lineOf(n, at, by);
-    const L = await opened({ files: { [QUESTION]: '# The first question\n' }, history, main: line });
+test('AC1, on the phone: a question past page 30 of main is placed too, and main is read hardly further than its commit', async () => {
+  for (const [n, at, by, most] of [[5600, 3300, 3250, 34], [1000, 250, 220, 3]]) {
+    const { line, merged, branch } = lineOf(n, at, by);
+    const L = await opened({ files: { [QUESTION]: '# The first question\n' }, history: () => [JSON.stringify([branch])], main: line });
     try {
       await L.later(6);
       assert.deepEqual([L.sd().state, L.due()], ['ok', { 'question:P-009-first': merged }]);

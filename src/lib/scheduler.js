@@ -899,9 +899,15 @@ export function createDesk(opts) {
     for (const x of shas) l.wants.add(x);
     const out = [];
     for (const { h } of waits) for (const t of adderOf(h) ? [] : h.touched) if (t.added == null) out.push({ k: 'compare', base: t.parent, head: t.sha, page: 1 });
-    // the newest page, then as many again as are held, so an old step's commit is reached in few calls
-    if ((shas.some((x) => !l.commits.has(x)) || (early && !l.got)) && !soon) {
-      const to = Math.min(l.got + Math.min(Math.max(1, l.got), LIST_AT_ONCE), l.last == null ? 1 : l.last);
+    // the newest page, then on towards the step's commit: as far as the days those held go back say it lies, in few calls
+    const far = waits.filter((x) => adderOf(x.h) && !l.commits.has(adderOf(x.h)));
+    if ((far.length || (early && !l.got)) && !soon) {
+      const at = (c) => Date.parse(c.commit.committer.date);
+      const held = [...l.commits.values()];
+      const top = held.length ? at(held[0]) : 0;
+      const spread = held.length ? top - at(held[held.length - 1]) : 0;
+      const guess = Math.max(0, ...far.map((x) => (spread > 0 ? Math.floor((l.got * (top - Date.parse(x.h.oldest))) / spread) : 0)));
+      const to = Math.min(Math.max(l.got + 1, Math.min(guess, l.got + LIST_AT_ONCE)), l.last == null ? 1 : l.last);
       for (let n = l.got + 1; n <= to; n++) out.push({ k: 'list', sha: l.head, page: n });
     }
     const R = room({ st, need: missing(st) });

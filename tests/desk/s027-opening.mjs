@@ -15,6 +15,10 @@ import { makeSet, packSet } from '../../src/tools/ready-list.mjs';
 import { FIXED_AT, fixedPulls, githubOver, makeRepo } from './ready-records.mjs';
 import { CONFIG, ENV, SD, certsRoute, fakeClock, goodClaims, makeKey, request, signJwt } from './helpers.mjs';
 
+// `?project=<name>`: the page is that project's, its repository the same small one, with Service-Desk beside it (`beside`)
+const ML = { name: 'Model-Lab', repo: 'shumpmaster/Model-Lab', defaultBranch: 'main', model: 'v3' }; // not in the locked checks' settings
+const named = new URL(import.meta.url).searchParams.get('project');
+const PAGE = named ? [...CONFIG.projects, ML].find((p) => p.name === named) : SD;
 const dir = mkdtempSync(join(tmpdir(), 'pulls-'));
 process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
 const STOP = { on: 'main', by: 'Owner', at: '2026-10-06T10:30:00Z', message: 'The stop record', files: { 'intake/desk-ready-list.json': '{"stopped":[],"withdrawn":[]}\n' } };
@@ -41,19 +45,19 @@ export const filesOf = (path) => new Map(git(['ls-tree', '-r', 'main', path]).sp
 export const Q2_BLOB = git(['rev-parse', 'main:research/Q-002.md']).trim();
 const main = (sha) => git(['update-ref', 'refs/remotes/origin/main', sha]);
 main(OLD);
-export const before = fixedPulls(SD, git);
-export const set = makeSet({ project: SD, dir, commit: OLD, pulls: before, at: FIXED_AT, run: '7' });
+export const before = fixedPulls(PAGE, git);
+export const set = makeSet({ project: PAGE, dir, commit: OLD, pulls: before, at: FIXED_AT, run: '7' });
 const files = await packSet(set);
-const now_ = JSON.parse(before.pages[0]);
-Object.assign(now_.data.repository.pullRequests.nodes.find((n) => n.number === 2), { state: 'MERGED', mergedAt: LAST.at, closedAt: LAST.at,
+const now_ = before.pages.length ? JSON.parse(before.pages[0]) : null;
+if (now_) Object.assign(now_.data.repository.pullRequests.nodes.find((n) => n.number === 2), { state: 'MERGED', mergedAt: LAST.at, closedAt: LAST.at,
   mergeCommit: { oid: MERGE, message: LAST.message, author: { name: 'orchestrator' } } });
-export const merged = { project: SD.repo, open: ['[]'], pages: [JSON.stringify(now_)] };
+export const merged = { project: PAGE.repo, open: ['[]'], pages: now_ ? [JSON.stringify(now_)] : [] };
 
 const json = (v) => new Response(JSON.stringify(v));
 /** GitHub with main at `head`; `pulls` tells how its pull requests' query goes: 'answers', 'out' or 'refused' (`say.pulls`). */
 export function github(head, given, say) {
   main(head);
-  const g = githubOver(dir, SD, given);
+  const g = githubOver(dir, PAGE, given);
   main(NEW);
   const tree = (sha) => git(['ls-tree', '-r', '-l', sha]).split('\n').filter(Boolean).map((l) => { const [m, path] = l.split('\t'); const [mode, type, s, size] = m.split(/\s+/); return { path, mode, type, sha: s, size: Number(size) || 0 }; });
   const waiting = [];
@@ -68,7 +72,7 @@ export function github(head, given, say) {
     }
     const c = /\/compare\/([0-9a-f]{40})\.\.\.([0-9a-f]{40})$/.exec(u.pathname);
     if (c) {
-      const all = await (await g(`https://api.github.com/repos/${SD.repo}/commits?sha=main&page=1`)).json();
+      const all = await (await g(`https://api.github.com/repos/${PAGE.repo}/commits?sha=main&page=1`)).json();
       const mine = new Set(git(['rev-list', `${c[1]}..${c[2]}`]).split('\n'));
       const side = git(['log', '--format=%H %P', `${c[1]}..${c[2]}`]).split('\n').filter(Boolean).map((l) => l.split(' ')[0]);
       const held = new Map(all.map((x) => [x.sha, x]));
@@ -86,46 +90,48 @@ export function github(head, given, say) {
 const key = await makeKey('pulls');
 const walk = (n) => (Array.isArray(n) ? n.map(walk).join('') : n == null || typeof n !== 'object' ? String(n ?? '') : walk(n.children || []));
 
-/** One opening of Service-Desk's page on a phone (`phone` keeps what the last left); `onPage`, at the page's own address: else the desk's first check may begin before the page is shown. */
-export async function opening(start, gh, phone, before_ = null, answer = null, net = { on: true }, onPage = false) {
+/** One opening of the project's page on a phone (`phone` keeps what the last left); `onPage`, at the page's own address: else the desk's first check may begin before the page is shown. */
+export async function opening(start, gh, phone, before_ = null, answer = null, net = { on: true }, onPage = false, beside = null) {
   _resetKeyCache();
   const jwt = await signJwt(key, goodClaims({ exp: Math.floor(start / 1000) + 864000, iat: Math.floor(start / 1000) - 60 }));
   const certs = certsRoute([key]);
   const clock = fakeClock(start);
-  const config = { ...CONFIG, projects: [SD] };
+  const other = beside ? beside(clock) : null; // Service-Desk's own calls, answered by live-desk.mjs
+  const config = { ...CONFIG, projects: [...(other ? [SD] : []), PAGE] };
   let calls = 0;
   const asked = []; // each call of the desk's for reads: { at (seconds since the opening), body }
   const call = async (path, body) => {
     calls += 1;
     if (path === '/api/blobs') asked.push({ at: (clock.now() - start) / 1000, body });
     if (!net.on) return { ok: false, status: 0, reason: 'network' };
+    if (other && body.project === SD.name) return other(path, body);
     const work = handle({ request: request(path, { jwt, body }), env: ENV }, path === '/api/poll' ? 'poll' : 'blobs', { config, now: () => clock.now(),
       fetch: async (u, i) => { const c = certs(String(u)); return c ? new Response(c.body) : gh.f(u, i); } })
       .then(async (res) => (res.status === 200 ? { ok: true, status: 200, json: await res.json() } : { ok: false, status: res.status, reason: 'cloudflare' }));
     try { return await work; } finally { calls += 1; }
   };
-  const ready = async ({ part }) => (!net.on ? { failed: true, lost: true } : null) || (answer && answer(part)) || (part === 'list' && before_ && await before_) || ({ ok: true, bytes: files[part].bytes || files[part], named: { project: SD.repo, version: READY_VERSION, part, commit: OLD, run: '7', made_at: FIXED_AT, sha256: files[part].sha256 } });
+  const ready = async ({ part }) => (!net.on ? { failed: true, lost: true } : null) || (answer && answer(part)) || (part === 'list' && before_ && await before_) || ({ ok: true, bytes: files[part].bytes || files[part], named: { project: PAGE.repo, version: READY_VERSION, part, commit: OLD, run: '7', made_at: FIXED_AT, sha256: files[part].sha256 } });
   ready.begun = () => null;
   const desk = createDesk({ config, call, clock, store: phone.store, pageStore: phone.pages, pullsStore: phone.pulls, isVisible: () => true, isOnline: () => net.on, onChange: () => {}, j11: true,
     ready, builtForm: BUILT_FORM, startedAt: start });
-  const world = () => deskWorld([{ project: SD, model: desk.model(SD.name), snap: desk.snapshot(SD.name) }], desk, clock.now());
+  const world = () => deskWorld(config.projects.map((project) => ({ project, model: desk.model(project.name), snap: desk.snapshot(project.name) })), desk, clock.now());
   const settle = async () => { for (let still = 0, c = calls; still < 6; c = calls) { await new Promise((r) => setTimeout(r, 5)); world(); still = c === calls ? still + 1 : 0; } };
   desk.start();
-  if (onPage) world().shown(SD.repo); // opened at the project's page, not on home first
+  if (onPage) world().shown(PAGE.repo); // opened at the project's page, not on home first
   await clock.runUntil(start + 10);
-  world().shown(SD.repo);
+  world().shown(PAGE.repo);
   await settle();
   const look = async (seconds = 0) => {
     await clock.runUntil(clock.now() + seconds * 1000);
     await settle();
     const w = world();
-    const pg = w.pages[SD.repo];
-    const m = pageOf({ project: SD.repo }, w, homeModel(w.home), {});
+    const pg = w.pages[PAGE.repo];
+    const m = pageOf({ project: PAGE.repo }, w, homeModel(w.home), {});
     const text = walk(pageNode(m));
     return { grey: Boolean(pg.asOf) || !pg.events || Object.values(pg.unread).some(Boolean), rows: (pg.events || []).map((e) => e.kind), pull: (pg.events || []).some((e) => e.kind === 'pull request' && e.state_word === 'Merged' && /quieter bell/i.test(`${e.title}${JSON.stringify(e)}`)), text };
   };
-  const model = () => { const w = world(); return pageOf({ project: SD.repo }, w, homeModel(w.home), {}); };
-  return { look, world, asked, model, online: (on) => { net.on = on; desk.onlineChanged(); }, events: () => world().pages[SD.repo].events || [], stop: async () => { desk.keepPages(); await settle(); desk.stop(); } };
+  const model = () => { const w = world(); return pageOf({ project: PAGE.repo }, w, homeModel(w.home), {}); };
+  return { look, world, asked, model, online: (on) => { net.on = on; desk.onlineChanged(); }, events: () => world().pages[PAGE.repo].events || [], stop: async () => { desk.keepPages(); await settle(); desk.stop(); } };
 }
 /** A phone's own storage, which a later opening finds as the last left it. */
 const storage = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)); }, removeItem: (k) => { m.delete(k); } }; };

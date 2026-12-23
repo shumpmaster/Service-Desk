@@ -1059,21 +1059,28 @@ export function createDesk(opts) {
   };
 
   // AC9: the stop record, on Service-Desk's main, read as its poll's tree names it: once for each text in an opening
-  const stop = { sha: null, state: 'unread', record: null, polls: null, asking: false };
+  const stop = { sha: null, state: 'unread', record: null, polls: null, rode: null, asking: false };
   const stopHome = () => [...states.values()].find((x) => x.project.repo === STOP_REPO) || null;
   function stopState() {
     const home = stopHome();
     if (!home || (!home.tree && home.failure)) return 'cant';
     return stop.state === 'read' && stop.record ? 'read' : stop.state === 'unread' ? 'unread' : 'cant';
   }
-  async function readStop() {
+  /** The stop record's fingerprint where it is to be read now, else null. */
+  function stopDue() {
     const home = stopHome();
-    if (!opts.ready || !home || !home.tree || stop.asking || ![...states.values()].some(setOf)) return;
+    if (!opts.ready || !home || !home.tree || stop.asking) return null;
     const e = home.tree.get(STOP_PATH);
     const sha = e ? e.sha : null;
-    if (!sha) { Object.assign(stop, { sha: null, state: 'missing', record: null }); return; }
+    if (!sha) { Object.assign(stop, { sha: null, state: 'missing', record: null }); return null; }
     if (stop.sha !== sha) Object.assign(stop, { sha, state: 'unread', polls: null });
-    if (stop.state === 'read' || stop.polls === home.polls || callsLeft(home) <= 0 || clock.now() < home.retryUntil) return;
+    return stop.state === 'read' || stop.polls === home.polls || clock.now() < home.retryUntil ? null : sha;
+  }
+  /** Reads it in a call of its own, where no call of Service-Desk's has brought it: once a ready-made list is held, or in the call the first reads of an opening `kept` for it. */
+  async function readStop(kept = false) {
+    const home = stopHome();
+    const sha = kept || [...states.values()].some(setOf) ? stopDue() : null;
+    if (!sha || callsLeft(home) <= 0) return;
     Object.assign(stop, { asking: true, polls: home.polls });
     home.cycleBlobCalls = (home.cycleBlobCalls || 0) + 1;
     let text = null;
@@ -1083,6 +1090,9 @@ export function createDesk(opts) {
     } finally {
       stop.asking = false;
     }
+    takeStop(sha, text);
+  }
+  function takeStop(sha, text) {
     if (stop.sha !== sha) return;
     // read and not in its form, it is not read again until it changes; not had, it is asked for at the next check
     if (typeof text === 'string') Object.assign(stop, { state: 'read', record: stopRecordOf(text) });
@@ -2153,16 +2163,23 @@ export function createDesk(opts) {
     const reader = batch.into || st.page; // a ready-made list may take its place while the call is out
     const ofLine = batch.main || [];
     if (own.length || (batch.cards && batch.cards.length) || ofLine.length) body.page = [...own, ...(batch.cards || []), ...ofLine];
+    // S-027 AC9: the stop record goes last, as an item of the page's part: one that can't be read stops none of the others,
+    // as a failed blob would
+    if (batch.stop) { body.page = [...(body.page || []), { k: 'blob', sha: batch.stop }]; stop.asking = true; }
     st.cycleBlobCalls = (st.cycleBlobCalls || 0) + 1;
     // S-027: the records asked for and not answered: the page asks for none of them a second time
     const asked = [...batch.blobs, ...batch.history.map((p) => `h:${p}`), ...own.filter((it) => it.k === 'blob').map((it) => it.sha), ...own.filter((it) => it.k === 'history').map((it) => `h:${it.path}`), ...ofLine.filter((it) => it.k === 'list').map((it) => listKey(it.sha, it.page))];
     const mine = { has: new Set(asked) };
     (st.out = st.out || new Set()).add(mine);
     let res;
-    try { res = await call('/api/blobs', body); } finally { st.out.delete(mine); }
+    try { res = await call('/api/blobs', body); } finally { st.out.delete(mine); if (batch.stop) stop.asking = false; }
     const r0 = res.ok ? res.json : null;
     // S-025: the page's part's answers (each null where the call stopped before it)
     const answers = r0 && Array.isArray(r0.page) ? r0.page : null;
+    // the stop record's answer: one GitHub did not give waits for the next check, one the call stopped before is asked for
+    // alone (readStop)
+    const ofStop = batch.stop && answers ? answers[body.page.length - 1] : null;
+    if (ofStop) { stop.polls = st.polls; takeStop(batch.stop, ofStop.ok ? ofStop.text : null); }
     const pageGot = own.length ? reader.apply(own, answers ? answers.slice(0, own.length) : null, st.polls) : false;
     // a ready-made list took the reader's place while the call was out: what it read is not read again
     if (own.length && !batch.into && reader !== st.page && st.page.set) st.page.inherit(reader.state);
@@ -2632,7 +2649,16 @@ export function createDesk(opts) {
       let progress = false;
       let needed = false;
       // the needed reads are placed first where the cap cannot take them all
-      const now_ = [...calls].sort((a, b) => b.needed - a.needed).slice(0, left);
+      const first = [...calls].sort((a, b) => b.needed - a.needed);
+      // every project's ready-made list stays grey until the stop record is read (S-027 AC2, AC9): it goes with the first of
+      // these calls that has room for it, and where none has, one call is kept for it (readStop). On Service-Desk's own page,
+      // which has calls to spare (callsLeft), it goes alone after them, so that GitHub slow to give it holds up nothing else
+      const sha = st.project.repo === STOP_REPO && !st.pageWanted ? stopDue() : null;
+      // with others once a check: where that call stopped before it, it is asked for alone
+      const with_ = sha && stop.rode !== st.polls && room({ st, need }) >= 1 && first.slice(0, left).find((c) => c.cost < BLOB_BATCH);
+      if (with_) { with_.stop = sha; stop.rode = st.polls; }
+      const now_ = first.slice(0, sha && !with_ ? left - 1 : left);
+      if (!now_.length) return null;
       await Promise.all(calls.filter((c) => now_.includes(c)).map(async (c) => {
         // what is asked for here and not had is asked for again by the reads after these, or at the next cycle
         for (const u of c.units) if (!u.needed) tried.add(`${u.key} ${JSON.stringify(u.value)}`);
@@ -2653,12 +2679,13 @@ export function createDesk(opts) {
   }
 
   async function blobPhase(st) {
-    if (opts.j11 && !desk.countIn(st.project.name)) {
+    const counting = opts.j11 && !desk.countIn(st.project.name);
+    if (counting) {
       const bad = await countPhase(st);
       if (bad) return bad;
     }
     // S-027 AC9, AC4: then the stop record, and the page's comparison with main and its branches, in calls of their own
-    if (st.project.repo === STOP_REPO) await readStop();
+    if (st.project.repo === STOP_REPO) await readStop(counting && !st.pageWanted);
     const no = await comparePhase(st);
     if (no) return no;
     // S-026 AC1: the desk's own reads are placed first in each call; the page's part takes what is left of the call's 25

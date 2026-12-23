@@ -2155,3 +2155,17 @@ options_considered: none
 decided_by: chief-of-staff (a record of what the owner said)
 proposed_by: owner
 reversibility: reversible
+
+## L-0156 — V9's weekly sample is built; the gap L-0152 recorded is closed
+date: 2026-12-23
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: L-0152 left V9's sample (S-020 AC42) owed.
+decision: Built and reviewed (reviews/S-027/_weekly-sample-review.md). Its first run found two faults in the desk, mended apart: questions dated by the branch's commit instead of the one that brought them to main (S-023 AC1), and an outcome missed after a blank line.
+licenses_next: the two mends
+options_considered: none
+decided_by: chief-of-staff (L-0070)
+proposed_by: chief-of-staff
+reversibility: reversible

@@ -512,7 +512,15 @@ function askSheets(m, a) {
  * waiting rows, the read state and the order), never because a minute passed.
  */
 const aheadMemo = new WeakMap();
-export function aheadNode(m) {
+/**
+ * S-027 AC2: while a later commit is read, Ahead stays as the list it goes with was last read whole (`m.lastFiles`), and
+ * the page greys the two together (timeline.css `.reading`) and says once that it is checking. So the owner reading the
+ * plan, or typing in its sheets, is left where they are. With no such read it draws its divider and line only.
+ */
+const asLastWhole = (m) => (m.parts && m.parts.events === false && m.parts.main === true && m.lastFiles
+  ? { ...m, state: m.state === 'checking' ? 'ok' : m.state, line: false, parts: { ...m.parts, events: true }, files: m.lastFiles, plan: null } : m);
+export function aheadNode(page) {
+  const m = asLastWhole(page);
   const key = m.tree && typeof m.tree === 'object' ? m.tree : null;
   const sig = JSON.stringify([m.project, m.name, m.state, m.parts && m.parts.events, m.line, m.phase && m.phase.current, m.order, m.aheadUi, m.state === 'cant' ? cantSinceOf(m) : null,
     list(m.waiting).map((e) => [e.id, e.kind, e.title, e.holds_up])]);

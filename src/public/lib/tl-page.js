@@ -570,6 +570,8 @@ export function pageModel(input) {
     projects: list(input.projects), phase, sheet: input.sheet || null, reader: typeof input.reader === 'string' ? input.reader : null, opened: input.opened || null,
     rolls: view.rolls instanceof Map ? view.rolls : new Map(),
     more: input.more === true && parts.main, events, allSessions: list(input.sessions), files: input.files && typeof input.files === 'object' ? input.files : {},
+    // the records of the list's last whole read, while what is newer is read (timeline.js): what Ahead keeps drawing
+    lastFiles: input.lastFiles && typeof input.lastFiles === 'object' ? input.lastFiles : null,
     runName: typeof input.runName === 'function' ? input.runName : null, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null,
     version: typeof input.version === 'string' ? input.version : null, pointer,
     pullChecks: typeof input.pullChecks === 'function' ? input.pullChecks : null,

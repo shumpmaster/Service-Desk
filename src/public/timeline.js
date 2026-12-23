@@ -509,6 +509,14 @@ function readPage(desk, repo, pr, snap, nowMs) {
   return { value, building: false };
 }
 
+const lastWholeOf = new WeakMap();
+/** Per desk, by project: { gen, files } of the last read of its page that was whole. */
+function lastWhole(desk) {
+  if (!desk || typeof desk !== 'object') return new Map();
+  if (!lastWholeOf.has(desk)) lastWholeOf.set(desk, new Map());
+  return lastWholeOf.get(desk);
+}
+
 // The record files the page's sheets and reader read (piece 12): every record file the desk's page reads hold, as read
 // or as kept (`pageReads(name).form()`'s files), the plans of the list drawn over them. Made once for each read that
 // brings a change and kept per desk, so the page's model, which keeps its work while its files are the same, is not
@@ -659,6 +667,12 @@ export function deskWorld(built, desk, nowMs) {
       if (whole) pages[repo].asOf = null;
       pages[repo].sure = sure;
       Object.assign(unread, { plan: !whole && !sure, records: !whole && !sure, branches: !whole && !sure });
+      // S-027 AC2: the records the list was last read whole with in this opening: Ahead keeps their plan, greyed, while
+      // what is newer is read. A list taken away or replaced (`gen`) takes them with it
+      const last = lastWhole(desk);
+      if (whole) last.set(repo, { gen: pr.gen || 0, files: pages[repo].files });
+      const was = last.get(repo);
+      pages[repo].lastFiles = v && was && was.gen === (pr.gen || 0) ? was.files : null;
       if (v && typeof pr.drew === 'function') pr.drew(whole);
       // L-0097: once the page's list is read whole, home's PhaseSeries takes the phase the page's own label names, so the
       // two never disagree; until then home keeps its reading of the project's status file
@@ -790,7 +804,7 @@ export function deskWorld(built, desk, nowMs) {
 export function pageOf(pl, world, home, view, opener = null) {
   const hp = home.projects.find((p) => p.project === pl.project) || {};
   const pg = (world && world.pages && world.pages[pl.project]) || { events: null, runsActive: null };
-  return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, levels: pg.levels, offMain: pg.offMain, files: pg.files, paths: pg.paths, listHeld: pg.listHeld, sessions: pg.sessions, sessionsUnread: pg.sessionsUnread === true,
+  return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, levels: pg.levels, offMain: pg.offMain, files: pg.files, lastFiles: pg.lastFiles || null, paths: pg.paths, listHeld: pg.listHeld, sessions: pg.sessions, sessionsUnread: pg.sessionsUnread === true,
     runsActive: pg.runsActive, runsFailed: pg.runsFailed === true, more: pg.more === true, unreadParts: pg.unread || null,
     // S-025 AC3: the page's own reads failing past their third try: AC16's can't-read state, as of the read it shows (AC11;
     // L-0093: the list's read, never the desk's, so `page` marks it)

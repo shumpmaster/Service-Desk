@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { world, phone, SD, ML, P, OWNER, ROOT, NOW, token, over, far, contrast, rgb, commitTo } from './s028-lib.mjs';
+import { world, phone, SD, ML, P, OWNER, ROOT, NOW, token, over, far, contrast, rgb, commitTo, answered, askedByMerge, git } from './s028-lib.mjs';
 import { KINDS, STATES } from './s028-values.mjs';
 
 const REPO = `${OWNER}/${SD}`; const FILL = { amber: 'status-wait-tag-bg', red: 'status-bad-wash' }; const TAG = { amber: 'status-wait-tag', red: 'status-bad-tag' };
@@ -136,6 +136,22 @@ test('S-028 AC7, J2: the coloured rows', { concurrency: 2 }, async (t) => {
       await s.page.close();
     }
     assert.deepEqual(errs, []);
+  });
+
+  // A question's step on the timeline is the commit that asked it, the row S-027's Show on timeline opens. Its own state is
+  // "done", so the waiting list alone says that it waits.
+  sub('AC7: a waiting question\'s row, the commit that asked it, is amber and says so in words; rolled into a merge it counts as "1 waiting on you" there; answered, it loses all three', async (u) => {
+    const v = await world(u); const { tip, merge } = askedByMerge(v, SD, 'P-001-merged-question', 733); v.all = 11; const by = (name) => git(v.sd.dir, ['log', '--diff-filter=A', '--format=%H', 'main', '--', `questions/${name}.md`]).trim().split('\n').pop(); const row = (sha) => `${REPO}/commit/${sha}`;
+    const first = row(by('P-001-first-question')); const second = row(by('P-001-second-question')); const old = row(by('P-001-answered-question')); const inside = row(tip); const holds = `${REPO}/merge/${merge}`; const p = await phone(v); const s = await p.open(P(SD));
+    await s.x((f) => { window.__s028filed = f; }, { 'P-001-first-question': { sha: first }, 'P-001-second-question': { sha: second }, 'P-001-merged-question': { sha: inside, into: holds } }); // for the stand-in alone
+    const errs = []; const says = /Waiting (on you|for your decision)/; const show = () => s.x((id) => { const b = [...document.querySelectorAll('main [data-event]')].find((e) => e.dataset.event === id).querySelector('button[aria-expanded]'); if (b.getAttribute('aria-expanded') === 'false') b.click(); }, holds);
+    const line = () => s.x((id) => { const b = [...document.querySelectorAll('main [data-event]')].find((e) => e.dataset.event === id).querySelector('button[aria-expanded]'); return window.__x.words(b); }, holds);
+    const judge = async (when, want) => {
+      await s.unfold(); await show(); await s.page.waitForTimeout(300); errs.push(...await look(s, Object.keys(want), (img, r, o) => { const n = `${when}, ${r.id === holds ? 'the merge that brought a question' : r.id === inside ? 'the question inside it' : r.id === first ? 'the first question' : r.id === second ? 'the second question' : 'a question answered long ago'}`; const e = judgeRow(seen(img, r.r, o.left, o.right), want[r.id], false, n); const own = r.id === holds ? r.runs.slice(0, 3).map((x) => x.t).join(' ') : r.words; if (says.test(own) !== (want[r.id] === 'amber')) e.push(`${n} ${want[r.id] ? 'does not say that it waits' : 'says that it waits'}: "${own.slice(0, 120)}"`); return e; }));
+    };
+    await judge('waiting', { [first]: 'amber', [second]: 'amber', [inside]: 'amber', [holds]: null, [old]: null }); const l1 = await line(); if (!/^1 waiting on you\b/.test(l1)) errs.push(`the merge's line reads "${l1}", with a question inside that waits`);
+    answered(v, SD, 'P-001-first-question'); answered(v, SD, 'P-001-merged-question'); await s.pace(8); const end = Date.now() + 60000; while ((await s.look()).badge !== '9' && Date.now() < end) await s.page.waitForTimeout(200); assert.equal((await s.look()).badge, '9', 'the setting: the two answers were never read'); await s.pace(1); await s.settled(8000);
+    await judge('answered', { [first]: null, [second]: 'amber', [inside]: null, [holds]: null, [old]: null }); const l2 = await line(); if (/waiting/i.test(l2)) errs.push(`answered, the merge's line still reads "${l2}"`); await s.page.close(); assert.deepEqual(errs, []); assert.deepEqual(p.errors, []);
   });
 
   sub('AC7: the row at the pointer keeps its colour and takes a 2 px accent ring, 3:1, in place of the blue wash; a row with no colour keeps the wash', async () => {

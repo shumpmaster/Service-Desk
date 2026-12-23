@@ -9,7 +9,8 @@ import { world as world27, SD, ML, PO, PF, OWNER, P, E, NOW, HOUR, sleep, git, h
 import { browser, screen, lookScript } from '../S-027/s027-phone.mjs';
 import { steps } from '../S-027/s027-steps.mjs';
 import { ROOT } from '../S-027/s027-desk.mjs';
-import { question, answer } from '../S-027/s027-projects.mjs';
+import { execFileSync } from 'node:child_process';
+import { question, answer, append, head as headOf } from '../S-027/s027-projects.mjs';
 import { STEPS } from '../S-027/s027-jumps-lib.mjs';
 export { SD, ML, PO, PF, OWNER, P, E, NOW, HOUR, sleep, git, history, commitTo, fileRead, ROOT, question, STEPS };
 export * from './s028-values.mjs';
@@ -152,6 +153,13 @@ function more(s, w) {
 }
 // A question answered on main: its file moves to decisions/questions/ with the owner's ruling.
 export const answered = (w, r, name) => w.commit(r, { [`questions/${name}.md`]: null, [`decisions/questions/${name}.md`]: answer(`Sample answer to ${name}`, 'Yes') }, `Record the answer to ${name}`);
+// A question asked on a branch and brought to main by a merged pull request: `tip` asked it, `merge` holds it on the list.
+export function askedByMerge(w, r, name, number) {
+  const x = w.samples[r]; const main = headOf(x); const at = w.now() - 240000; const file = `questions/${name}.md`; const branch = `ask/${name}`; const title = `Bring ${name}`; const message = `Merge pull request #${number}\n\n${title}`;
+  const [tip] = append(x.dir, [{ branch, from: main, at, who: 'chief-of-staff', message: `Ask ${name}`, files: { [file]: question(`Sample question, brought by a merge: ${name}?`) } }]); const as = (k) => ({ [`GIT_${k}_NAME`]: OWNER, [`GIT_${k}_EMAIL`]: `${OWNER}@agents.invalid`, [`GIT_${k}_DATE`]: `${Math.floor((at + 60000) / 1000)} +0000` });
+  const merge = execFileSync('git', ['-C', x.dir, 'commit-tree', `${tip}^{tree}`, '-p', main, '-p', tip, '-m', message], { encoding: 'utf8', env: { ...process.env, ...as('AUTHOR'), ...as('COMMITTER') } }).trim(); for (const ref of ['refs/heads/main', 'refs/remotes/origin/main']) git(x.dir, ['update-ref', ref, merge]);
+  w.gh.mergePull(r, { number, title, branch, sha: tip, merge, message, at, file }); w.moved(r); return { tip, merge };
+}
 export const short = (b) => (b.there ? `${b.name}, ${b.face ? `${Math.round(b.face.w)} by ${Math.round(b.face.h)}` : 'nothing drawn'}${b.news ? `, "${b.news}"` : ''}` : 'is not there');
 export async function still(s) { // two equal looks at the bar and the panel, a frame or more apart
   let k = ''; for (let i = 0; i < 60; i += 1) { const n = JSON.stringify(await s.page.evaluate(() => { const p = window.__x.panel(); const b = window.__x.bar(); return [b.face, p && p.getBoundingClientRect().x]; })); if (n === k) return; k = n; await s.page.waitForTimeout(50); }

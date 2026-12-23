@@ -18,6 +18,7 @@ They open the real desk in Chromium at 390 by 844, tap it and read the screen an
 | File | What it proves | Red before the build because |
 | --- | --- | --- |
 | s028-bar.test.mjs | AC2; every moment in AC3's table but "newly waits" | there is no bar |
+| s028-atwork.test.mjs | L-0163's words where no session is at work (Node alone, no browser) | the old words stand there |
 | s028-count.test.mjs | AC3, what newly waits and an empty read; `join-test: S-028/J1` | the same |
 | s028-panel.test.mjs | AC4: every waiting step in the panel, opened by the bar full and drawn back, on home and on a project's page; the page standing where it was, to the pixel, on every close | the same |
 | s028-timing.test.mjs | AC4's 100 and 600 ms, and no read of its own | the same |
@@ -62,6 +63,13 @@ Changed, as S-028 names them: tests/acceptance/S-020/s020-d2-ac12-13-53-56-words
 
 Meaning only, words unchanged ("home's rows", or the project's, are the rows of the panel opened there, by the adapter): s020-j4-waiting.test.mjs:128 and :183-190; s020-d2-ac12-13-53-56-words.test.mjs:145 (:159, :160); s020-d2-ac9-14-16-54-home.test.mjs:108 and :120; s020-d2-j7-outside-check.test.mjs:47; tests/acceptance/S-018/d2-j15-at-work.test.mjs:107-114 (L-0140).
 
+Changed on the owner's new words for an empty "At work now" (L-0163, L-0164): S-018/d2-j15-at-work.test.mjs:41, :53, :66, :77 and :82, S-025/s025-page.test.mjs:76 and :80, and checks/S-018/review-rubric-d2.md:29, the old words' places and nothing else, but that S-025's now also looks at every minute in which the list is unread.
+
+## Read here, not said in so many words
+
+- **A question's row** (rows, AC7) is the commit that asked it, the one S-027's Show on timeline opens. It is not the merge that brought it to main: that row's line counts it.
+- **The top line** (cards, AC1) as L-0164 reads it: one line wherever its parts fit, else a second, nothing cut and the kind never split.
+
 ## The proof
 
 `S028_DESK=right` lays a small desk of the Check author's own over the page; it passes. `S028_DESK=<fault>` breaks one thing in it, and the matching test fails for that reason:
@@ -70,9 +78,9 @@ Meaning only, words unchanged ("home's rows", or the project's, are the rows of 
 - **count:** badgeapart zero hundred noplus plusnew nonudge say nudgelong hiddennew opensitself rereadmoves ownscroll
 - **panel:** outside noswipe noescape swapfold jump scrolls noreload backpage staysdialog shortdialog closesonread fingermoves oneless order oneproject nobanner noparts decidetop decidecloses sheetpage
 - **timing:** ownread slow oftenslow
-- **cards:** notrecorded noundo codefirst smalltitle gap stackgap bigbuttons smalltouch cut needsold
+- **cards:** notrecorded noundo codefirst smalltitle gap stackgap bigbuttons smalltouch cut needsold topwraps topcut kindsplit
 - **home:** name expanded order2 nofocus notrap trapbar norefocus motion homecards startattop lineonly
-- **rows:** norows indent movewords rollwords hidefail tagbg handover allfailed nolisted verdict mention nodeploy washring noline contrastline forced greyfade
+- **rows:** norows indent movewords rollwords hidefail tagbg handover allfailed nolisted verdict mention nodeploy washring noline contrastline forced greyfade noquestionrow noquestionwords questionstays noquestionline mergeamber
 - **glass:** topblur oldtabs noquestion glassvalue glassopacity contrastglass notokens badtoken nohalo dimtext
 
 ## Changed since the Critic's first review

@@ -2225,3 +2225,17 @@ licenses_next: nothing new
 decided_by: chief-of-staff (housekeeping; the rulings are the owner's, named in each entry)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0161 — "Waiting since" is the time the question reached main, and starts anew if it is asked again
+date: 2026-12-23
+type: reading
+supersedes: []
+spec: S-023
+scope: P-005
+expires: never
+asked: S-023 names the commit that brought a record to main, but not what holds when a question is answered and later asked again (tests/acceptance/S-023/README.md on build/check-author/S-023-waiting-since).
+decision: It waits since the merge that brought back the file main holds today. Known limits: a device that was shut while a question was answered and asked again keeps the first time; the portfolio's cards show the time they were written, since the desk may not read its commits; the board keeps S-001's older time. One of 384 files was ever brought back.
+licenses_next: the "Waiting since" mend's pull request, after #615
+decided_by: chief-of-staff (under L-0070)
+proposed_by: check-author
+reversibility: reversible

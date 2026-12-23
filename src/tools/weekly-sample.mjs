@@ -99,6 +99,11 @@ export function recordsIn(git, model, repo) {
     for (let i = 0; i + 3 < f.length; i += 4) out.push({ sha: f[i], parents: f[i + 1].split(' ').filter(Boolean).map((sha) => ({ sha })), commit: { message: f[i + 3], committer: { date: iso(Number(f[i + 2]) * 1000) } } });
     return out;
   };
+  /** The commit of main that brought the file `head` holds at `path` (S-023 AC1): the newest on its first-parent line to add it. */
+  const broughtOn = (head, path) => {
+    const [sha, t] = text(git, ['log', '-1', '--first-parent', '-m', '--no-renames', '--diff-filter=A', '--format=%H %ct', head, '--', `:(literal)${path}`]).trim().split(' ');
+    return sha ? { at: iso(Number(t) * 1000), sha } : null;
+  };
   return {
     textsOf, texts, commitsOn,
     fileAt: (sha, path) => { try { return text(git, ['cat-file', 'blob', `${sha}:${path}`]); } catch { return null; } },
@@ -117,7 +122,7 @@ export function recordsIn(git, model, repo) {
       }
       return { tree, records };
     },
-    /** The histories of `paths` as the desk keeps GitHub's (its scheduler's: a path's oldest and newest commits). */
+    /** The histories of `paths` as the desk keeps GitHub's (its scheduler's: a path's oldest and newest commits, and the one of main that brought it). */
     histories(head, tree, paths, onMain) {
       for (const path of histories.keys()) if (!tree.has(path)) histories.delete(path); // one that comes back has a new history
       const out = new Map();
@@ -130,6 +135,8 @@ export function recordsIn(git, model, repo) {
           if (!all.length) throw new NotDone(`Git holds no history of a file of ${repo}`);
           const oldest = all[all.length - 1];
           histories.set(path, h = { sha: e.sha, oldest: oldest.commit.committer.date, newest: all[0].commit.committer.date, oldestSha: oldest.sha });
+          // the steps the desk dates by main: a project's own files (it reads no main line of the portfolio's)
+          if (model && /^(queue|questions|decisions)\//.test(path)) h.main = broughtOn(head, path);
         }
         const { sha, ...kept } = h;
         out.set(path, onMain.has(h.oldestSha) ? { ...kept, oldestMain: true } : kept);

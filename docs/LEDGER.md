@@ -2239,3 +2239,61 @@ licenses_next: the "Waiting since" mend's pull request, after #615
 decided_by: chief-of-staff (under L-0070)
 proposed_by: check-author
 reversibility: reversible
+
+## L-0162 — A session opened again after it ended stays told as ended until the lists' version next moves
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: The event reader takes a session file's last end line and passes over a start after it. Seven of Service-Desk's 84 session files have one. Mend it now?
+decision: With L-0159's Outcome lines, when the lists' version next moves, since the lists hold what the reader says. A new phone's lost session rows, and "At work now" staying on "Checking" there, need no new version and go ahead after #615.
+licenses_next: one pull request after #615 with "Waiting since", the session rows and "At work now"
+options_considered: a release of its own now, with three workflow approvals
+decided_by: chief-of-staff (under L-0070)
+proposed_by: builder
+reversibility: reversible
+
+## L-0163 — The owner approves S-030, a line on the map for each pull request, and new words for an empty "At work now"
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: (1) "Do you approve the branches plan (S-030) with A for all three choices": the 298 older pull requests with no milestone stay off the map with their number told; the agents' own branches show on their pull request's line; the map is as tall as it needs, told that the list loses about a third of its room. (2) "the new wording for the empty "At work now" row": "No AI session at work", with the last one under it, as "Last one: the Chief of Staff, ended 10 Nov, 8:26 pm".
+decision: Yes to both. S-030 (draft 4) is frozen, and built after S-028 and S-029. The words replace S-020 AC49's "At work now · no AI session here" where no session is at work; they come with S-028, and the locked check on the old words is corrected.
+licenses_next: S-030's freeze and its locked tests; the words' change with S-028
+options_considered: choice B for each of the three; keeping the old words
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-23: "I approve", to the two questions above)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0164 — A card's top line wraps rather than cuts a long name, and L-0163's words reach every locked check on the old ones
+date: 2026-12-23
+type: reading
+supersedes: []
+spec: S-028
+scope: P-005
+expires: never
+asked: S-028 AC1 wants a card's number, project and kind "on one line", and "nothing cut at 360 px, or at 200% text size". "Personal-Org-Operating-Model" doesn't fit beside its kind on a narrow phone, so one of the two must give. And two locked files, not one, hold the old empty "At work now" words.
+decision: Nothing is cut: the line stays one line wherever it fits, and otherwise takes a second. The kind is never split. L-0163 covers every locked check that names the old words; their Check author corrects each, and nothing else in them.
+licenses_next: the mend of the top line; the words in tests/acceptance/S-018/d2-j15-at-work.test.mjs and S-025's page test
+options_considered: cutting the project's name with an ellipsis
+decided_by: chief-of-staff (under L-0070)
+proposed_by: builder
+reversibility: reversible
+
+## L-0165 — A phone that already holds an older history keeps a reopened question's first time
+date: 2026-12-23
+type: reading
+supersedes: []
+spec: S-023
+scope: P-005
+expires: never
+asked: The Design reviewer found a limit L-0161 doesn't name: a phone whose kept history dates from before this change says "waiting 2 days" for a question asked again, where a new phone says "2 min".
+decision: Accepted as a known limit beside L-0161's. No question or card now on main in Service-Desk, Model-Lab or Personal-Org-Operating-Model was ever brought back, so nothing waiting today is affected. The pull request tells the owner. Mended after M7 if one is ever reopened.
+licenses_next: the pull request with "Waiting since"
+options_considered: throwing away every phone's kept history, which costs each a full reading again
+decided_by: chief-of-staff (under L-0070)
+proposed_by: design-reviewer
+reversibility: reversible

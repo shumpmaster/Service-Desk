@@ -18,7 +18,7 @@ const FIRST = { 'questions/P-009-first.md': '# The first question\n' };
 const NEXT = { gate: [GATE(12), card(12), 'P-012-dor-1'], question: ['questions/P-009-next.md', '# The next question\n', 'question:P-009-next'] };
 
 async function opened(files, history, over = {}) {
-  const L = liveDesk({ now: NOW, files, history, ...over });
+  const L = liveDesk({ now: NOW, files, history, main: [{ ...commit(ADDED), parents: [] }], ...over });
   const later = async (min) => { for (let k = 0; k < min * 2; k += 1) { await L.clock.runUntil(L.clock.now() + 30_000); L.world(); } };
   L.desk.start();
   await later(1);

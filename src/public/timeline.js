@@ -21,6 +21,7 @@ import { wordsNode, pageExtras } from './lib/tl-sheets.js';
 import { bodyOfWords, openList, PULLS_MAX } from './lib/pulls.js';
 import { parseWorkflowRuns } from './lib/records.js';
 import { lineMerges, mergesOf, pullsOfMerges } from './lib/pullcommits.js';
+import { endedInList, sessionFilesOf } from './lib/sessionevents.js';
 import { openedFile } from './lib/scheduler.js';
 import { eventsAt } from './lib/ready.js';
 // piece 13: the bell, its sheet and the last look, kept on this device only (J14, AC50)
@@ -304,19 +305,8 @@ function sessionFiles(snap, files = null) {
   return { read: !unread.length, unread, key: sizes.join(',') };
 }
 /** The sessions a list drawn earlier holds of the files `unread`, as the event reader takes them: [{ path, line, session }]. */
-function heldSessions(prior, unread) {
-  const held = new Map(((prior && (prior.sessions || prior.sessionsSoFar)) || []).map((s) => [s.session, s]));
-  if (!held.size || !unread.length) return [];
-  const want = new Set(unread);
-  const out = [];
-  for (const e of prior.events) {
-    const session = e.kind === 'session start' && e.session ? held.get(e.session.id) : null;
-    const at = session ? /^(.+):(\d+)@/.exec(e.source) : null;
-    if (at && want.has(at[1])) out.push({ path: at[1], line: Number(at[2]), session });
-  }
-  return out;
-}
-/** What a build keeps of the sessions: all of them once every file is read; until then those known so far, apart. */
+const heldSessions = (prior, unread) => { const held = sessionFilesOf(prior); return unread.map((path) => held.get(path)).filter(Boolean); };
+/** What a build keeps of the sessions: all of them once every file is read, or known to say no more (endedInList); until then those known so far, apart. */
 const sessionsOf = (read, sessions) => (read ? { sessions } : { sessions: null, sessionsSoFar: sessions });
 
 const timeMs = (c) => {
@@ -475,10 +465,11 @@ function readPage(desk, repo, pr, snap, nowMs) {
     if (byRepo) byRepo.set(repo, hit);
   }
   const sessions = sessionFiles(snap);
-  const key = [pr.head, pr.version, pullsKeyOf(pullsOf(snap)), (snap.pulls && snap.pulls.reach) || '', sessions.read, sessions.key,
+  const sessionsRead = sessions.unread.every((path) => endedInList(hit && hit.value, pr.setSessions, snap.tree, path));
+  const key = [pr.head, pr.version, pullsKeyOf(pullsOf(snap)), (snap.pulls && snap.pulls.reach) || '', sessionsRead, sessions.key,
     // a pull request that left the open list is told by the reads still to come (settleLeft)
     ...(pullsOf(snap).some((x) => x.left) ? [`left ${leftUnread(pr, snap)} ${leftKey(snap.pulls.left || [])}`] : [])].join('|');
-  if (hit && (hit.key === key || !pr.done)) return { value: valueAt(hit, nowMs), building: false };
+  if (hit && (hit.key === key || !pr.done)) return { value: valueAt(hit, nowMs), building: false, behind: hit.key !== key };
   if (hit && hit.pending === key) return { value: valueAt(hit, nowMs), building: true };
   // a first open, the pull requests not read yet: the list is built once they are
   if (!hit && pr.keptAt == null && pullsUnread(snap)) return null;
@@ -502,7 +493,7 @@ function readPage(desk, repo, pr, snap, nowMs) {
       if (!now_ || now_.pending !== key || (now_.gen || 0) !== gen) return;
       // the worker could not build it: built in place at the next drawing
       if (!d) { byRepo.set(repo, { ...now_, pending: null, inPlace: key }); if (desk && typeof desk.redraw === 'function') desk.redraw(); return; }
-      keep({ events: d.events, levels: d.levels, offMain: d.offMain, ...sessionsOf(pf_.sessionsRead, d.sessions), plans });
+      keep({ events: d.events, levels: d.levels, offMain: d.offMain, ...sessionsOf(sessionsRead, d.sessions), plans });
       if (desk && typeof desk.redraw === 'function') desk.redraw();
     });
     return { value: hit ? valueAt(hit, nowMs) : null, building: true };
@@ -511,7 +502,7 @@ function readPage(desk, repo, pr, snap, nowMs) {
   const offMain = [];
   pageBuilds.n += 1;
   const r = readTimeline(input, { levels, offMain });
-  const value = { events: r.events, ...sessionsOf(pf_.sessionsRead, r.sessions), levels, offMain, plans };
+  const value = { events: r.events, ...sessionsOf(sessionsRead, r.sessions), levels, offMain, plans };
   keep(value);
   return { value, building: false };
 }
@@ -652,7 +643,9 @@ export function deskWorld(built, desk, nowMs) {
     try {
       const r = readPage(desk, repo, pr, snap, nowMs);
       const v = r && r.value;
-      if (v) Object.assign(pages[repo], { events: v.events, levels: v.levels, offMain: v.offMain, sessions: v.sessions || v.sessionsSoFar || null, sessionsUnread: !v.sessions, files: pageFiles(desk, repo, pr, v.plans) });
+      if (v) Object.assign(pages[repo], { events: v.events, levels: v.levels, offMain: v.offMain, sessions: v.sessions || v.sessionsSoFar || null, 
+        // who is at work is never told on a ready-made list's word: only from one this phone has built with the files it read
+        sessionsUnread: !v.sessions || Boolean(pr.asOf && (r.behind || r.building)), files: pageFiles(desk, repo, pr, v.plans) });
       // AC16: the pull requests can't be read: the list is drawn all the same, and the page says so in one line
       if (v && snap.pulls && snap.pulls.failure) pages[repo].pullsFailed = isoOf(snap.pulls.failedAt) || true;
       // AC9: home's strip takes the dots of the list the device holds, as of its read

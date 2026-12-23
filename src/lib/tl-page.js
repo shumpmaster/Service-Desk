@@ -1422,7 +1422,7 @@ export function sessionsNode(m, on = null) {
     const at = s.ended_at == null && m.state !== 'cant' && m.parts.sessions;
     return n('li', { class: `tl-ses${s.session === on ? ' on' : ''}`, 'data-session': s.session, 'aria-current': s.session === on ? 'true' : null },
       n('p', { class: 'st' }, n('i', { class: `d${at ? '' : ' idle'}`, 'aria-hidden': 'true' }),
-        at ? `At work since ${clockWords(s.started_at, m.now, m.tz)}` : s.ended_at ? `Ended ${clockWords(s.ended_at, m.now, m.tz)}` : `Began ${clockWords(s.started_at, m.now, m.tz)}`),
+        at ? `At work since ${clockWords(s.started_at, m.now, m.tz)}` : s.ended_at && m.parts.sessions ? `Ended ${clockWords(s.ended_at, m.now, m.tz)}` : `Began ${clockWords(s.started_at, m.now, m.tz)}`),
       n('p', { class: 'nm' }, n('b', {}, sessionName(s, m)), ' · ', s.role && s.role !== NR ? s.role : NR,
         flagNode(s)),
       n('p', { class: 'sl' }, n('b', {}, PAGE_WORDS.setOut), ' ', s.doing && s.doing !== NR ? s.doing : NR),

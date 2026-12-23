@@ -18,6 +18,7 @@ import { portfolioKind, parsePortfolioRecord, PORTFOLIO_BLOB_MAX } from './portf
 import { portfolioWaitingPaths } from './tl-waiting.js';
 import { STOP_PATH, STOP_REPO, READY_VERSION, isWithdrawn, keptReadOf, stopRecordOf } from './ready.js';
 import { createReadySet, HOLD_MS } from './readyset.js';
+import { endedInList } from './sessionevents.js';
 
 // J12 (2026-10-16): the pull-request read counts 5 of a blob call's budget of 25.
 export const PULLS_COST = 5;
@@ -33,6 +34,7 @@ const ALL_CALLS = 24;
 const FILL_WINDOW_MS = 61_000;
 const SLOW_MS = 15_000; // S-027 AC3: no answer for this long, and the page says the connection is slow
 const SET_SAVE_MS = 20_000; // a set's records wait this long at most for their list's confirmation before they are kept
+const sessionShas = (answer) => Object.fromEntries((answer.blobs || []).filter(([path]) => recordKind(path, 'v3') === 'cos-session'));
 const NEWER_CALLS = 3; // the calls that read what is newer than a set before the desk's other reads
 export const LOG_KEY = 'desk-device-log-v1'; // S-020 J9's log on this device; its first event is S-027 AC9's "list"
 const LOG_LINES = 200;
@@ -1160,6 +1162,15 @@ export function createDesk(opts) {
     if (res.json.state !== 'ok') return { ok: false, reason: res.json.reason || 'github', retryAfter: res.json.retryAfter };
     return { ok: into.any };
   }
+  /** The session files main held at the set's commit, by their fingerprints: from its tree as soon as that is read, before the set's records are here too; null while it is not. */
+  function setSessions(st) {
+    const id = setOf(st);
+    if (!id) return null;
+    if (st.page && st.page.set && st.page.set.sessions) return st.page.set.sessions;
+    const a = st.opening && st.opening.commit === id.commit && st.opening.got.get(itemKey({ k: 'tree', sha: id.commit }));
+    if (!a) return null;
+    return (a.sessions = a.sessions || sessionShas(a));
+  }
   /** The comparison's answers held, given to the set's own reader as it asks for them. */
   function takeOpening(st) {
     const o = st.opening;
@@ -1495,6 +1506,7 @@ export function createDesk(opts) {
       // S-027: which list this is (one taken away or replaced counts up); a ready-made one not confirmed yet, with the
       // time it is true as of and whether the stop record can't be read; whether the page reads every record itself; how
       // the connection stands; and the drawing's word that the list is on the screen (AC9's line in the log)
+      setSessions: (reader.set && reader.set.sessions) || null,
       gen: st.gen || 0, asOf: (first || (reader.set && !sure)) && drawable ? { at: reader.set && reader.set.sure ? reader.keptAt : Date.parse((first || reader.set).at), cant: stopState() === 'cant' } : null, sure,
       readsAll: setAsk(st).fallback === true, net: netState(), drew: (sure) => drew(st, sure),
       more: false };
@@ -1871,6 +1883,12 @@ export function createDesk(opts) {
     // S-027 AC6: the optional reads that date what waits, of those still to make
     const dates = { shas: shasOf(need.optional.blobs.filter((b) => need.dates.blobs.includes(b.path))).filter((x) => !shas.includes(x)),
       history: optional.history.filter((p) => need.dates.history.includes(p)) };
+    // S-027: then the few session files that say who is at work and are not known (still open in the page's list, changed or
+    // new), at most a call's worth, before the many review verdicts; with more than that to read, they keep their place
+    const list = st.firstBuilt || (st.page && st.page.built);
+    const from = setSessions(st);
+    const at = shasOf(need.optional.blobs.filter((b) => b.kind === 'cos-session' && !(list && endedInList(list.value, from, st.tree, b.path)))).filter((x) => !shas.includes(x));
+    if (at.length <= BLOB_BATCH) optional.shas = [...new Set([...dates.shas, ...at, ...optional.shas])];
     return { shas, history: unread(need.history), byPath, compare: need.compare, optional, dates };
   }
 
@@ -3623,7 +3641,11 @@ export function createPageReader({ classOf, now }) {
     if (it.k === 'tree') {
       if (!s.set || s.set.commit !== it.sha) return;
       if (a.truncated === true || !treeMatches(a.blobs || [])) s.refused = 'its records are not the ones main holds';
-      else s.set.tree = true;
+      else {
+        s.set.tree = true;
+        // which session files the set was made from: a session it holds as ended is read again only where its file has changed
+        s.set.sessions = sessionShas(a);
+      }
       bump();
       return;
     }

@@ -222,6 +222,33 @@ function readProjectSessions(p) {
   return { events, sessions };
 }
 
+// ---------- the sessions a list drawn earlier holds, by their files (S-027) ----------
+const byFile = new WeakMap(); // a built list -> its sessions by file
+/** The sessions a built list ({ events, sessions or sessionsSoFar }) holds: path -> { path, line, session }, as `sessions_held` takes them. */
+export function sessionFilesOf(value) {
+  if (!value || !Array.isArray(value.events)) return new Map();
+  if (byFile.has(value)) return byFile.get(value);
+  const held = new Map((value.sessions || value.sessionsSoFar || []).map((s) => [s.session, s]));
+  const out = new Map();
+  for (const e of value.events) {
+    const session = e.kind === 'session start' && e.session ? held.get(e.session.id) : null;
+    const at = session ? /^(.+):(\d+)@/.exec(e.source) : null;
+    if (at) out.set(at[1], { path: at[1], line: Number(at[2]), session });
+  }
+  byFile.set(value, out);
+  return out;
+}
+/**
+ * Whether a list says of a session file, not read on this device, all there is to say: its session had ended, and the file on
+ * main (`tree`) is still the one the list's ready-made set was made from (`shas`, path -> fingerprint, from main's tree at
+ * the set's commit). One still open, changed since (it may have been opened again) or new is to be read.
+ */
+export function endedInList(value, shas, tree, path) {
+  const h = shas ? sessionFilesOf(value).get(path) : null;
+  const e = h ? tree.get(path) : null;
+  return Boolean(e && e.sha && e.sha === shas[path] && h.session.ended_at !== null);
+}
+
 // ---------- what a project's list holds (AC50, AC51): one rule for the list and the bell ----------
 const list_ = (v) => (Array.isArray(v) ? v : []);
 export const SESSION_ITEMS = new Set(['session start', 'handover']);

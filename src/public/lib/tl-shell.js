@@ -52,22 +52,22 @@ export function notFoundNode(line) {
  * (tl-home.js badgeOf: { count, more, label }): Needs you carries it as its badge and in its label for screen readers (AC18,
  * AC54: "Needs you, nothing waiting" once nothing waits and every project is read; no badge then).
  */
-export function tabBarNodes(pl, badge = null, hasList = true) {
+export function tabBarNodes(pl, badge = null, hasList = true, bar = null) {
   const tabs = tabsOf(pl).map((t) => {
     const b = t.id === 'needs' && badge ? badge : null;
     return n('a', { class: 'tl-tab', href: t.href, 'aria-label': b ? b.label : t.label, 'aria-current': t.current ? 'page' : 'false', 'data-k': `tl-tab-${t.id}` },
-      icon(`${t.id}-off`, 'i off'), icon(`${t.id}-on`, 'i on'), b && b.count ? n('span', { class: 'tl-tbadge', 'aria-hidden': 'true' }, `${b.count}${b.more ? '+' : ''}`) : null);
+      icon(`${t.id}-off`, 'i off'), icon(`${t.id}-on`, 'i on'), b && b.count ? n('span', { class: 'tl-tbadge', 'aria-hidden': 'true' }, b.count > 99 ? '99+' : `${b.count}${b.more ? '+' : ''}`) : null);
   });
   // Now centres a project's list on its Now line (RoundButton; timeline.js takes the tap). It is drawn only where it does
   // that: v56 hides it on Needs you, and on home it does nothing, so none is drawn ("No dead control ships", S-020), nor on
   // a page that keeps no list (the portfolio's: `hasList` false), whose Now is in sight as it opens.
   const now = pl && pl.screen === 'project' && hasList ? n('button', { class: 'tl-round', type: 'button', 'aria-label': SHELL_WORDS.now, 'data-tonow': true, 'data-k': 'tl-round-now' }, icon('now')) : null;
-  return [n('nav', { class: 'tl-tabbar', 'aria-label': SHELL_WORDS.tabs }, tabs), now];
+  return [n('nav', { class: 'tl-tabbar', 'aria-label': SHELL_WORDS.tabs }, tabs), bar, now];
 }
 
 /**
  * The shell for a place: { place, notFound, desk }, notFound as resolvePlace's notFoundParts (or plain words), desk what
- * every page shows of the desk's own state: { banners (tl-home.js bannerNodes: Late, Stopped), badge (badgeOf), noList (a project's page that keeps no list) }.
+ * every page shows of the desk's own state: { banners (tl-home.js bannerNodes: Late, Stopped), badge (badgeOf), bar (S-028's: tl-home.js barNode, next after the tab bar in reading order), noList (a project's page that keeps no list) }.
  * Returns the tree's root, a `section.tl`. `built` names the screens whose own drawing exists, each a function of
  * (place, banners) that draws the banners itself under its own header (home, Needs you); the others are drawn as
  * empty frames with the banners at their top, above anything that waits (AC14, AC15: "every page shows").
@@ -89,7 +89,7 @@ export function shellTree({ place, notFound, desk = null }, built = {}) {
   return n('section', { class: 'tl', 'data-screen': screen },
     top.length ? n('header', { class: 'tl-top' }, top) : null,
     n('div', { class: 'tl-frame' }, body),
-    tabBarNodes(place, desk ? desk.badge : null, !(desk && desk.noList)));
+    tabBarNodes(place, desk ? desk.badge : null, !(desk && desk.noList), desk ? desk.bar : null));
 }
 
 // ---------- reading a tree (the adapter; tests) ----------

@@ -37,6 +37,8 @@ export const HOME_WORDS = {
   noCheck: 'This view cannot tell a stopped feed from a quiet one',
   calm: 'Nothing needs you.',
   heading: 'Your actions, most important first',
+  needsPage: 'Open the Needs you page',
+  closePanel: 'Close',
   projects: 'Projects',
   tryAgain: 'Try again',
   github: 'Open on GitHub',
@@ -91,8 +93,8 @@ export function clockWords(t, now, tz = TZ) {
   }
   return `${z.d} ${MONTHS[z.mo - 1]}, ${clock}`;
 }
-/** A count as every badge, pill and heading draws it (S-027 AC6): "3", or "3+" while there may be more. */
-export const countWords = (count, more) => `${count}${more ? '+' : ''}`;
+/** A count as every badge, pill and heading draws it: "3", "3+" while there may be more (S-027 AC6), and "99+" from 100 on (S-028 J1). */
+export const countWords = (count, more) => (count > 99 ? '99+' : `${count}${more ? '+' : ''}`);
 /** Names in a sentence: "A", "A and B", "A, B and C". */
 const namesWords = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 /** A span in words: "1 min", "1 h 43 min", "9 days". */
@@ -298,9 +300,8 @@ export function homeModel(input) {
 export function sentenceParts(m) {
   if (!m.count) return null;
   const lead = `${plural(m.count, 'thing needs you', 'things need you')}${m.more ? ' so far' : ''}`;
-  const rest = [m.more ? `.${stillWords(m)} Start at the top.` : `, in ${plural(m.inProjects, 'project', 'projects')}. Start at the top.`];
-  for (const p of m.cant) rest.push(` ${cantSentence(p)}`);
-  return { lead, rest: rest.join('') };
+  const rest = m.more ? `.${stillWords(m)}` : `, in ${plural(m.inProjects, 'project', 'projects')}.`;
+  return { lead, rest, cant: m.cant.map((p) => ` ${cantSentence(p)}`).join('') };
 }
 
 /** S-027 AC6: " Still checking Model-Lab.", naming each project whose sources are not all in; nothing where none is. */
@@ -327,6 +328,8 @@ const ICONS = {
   chev: 'M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z',
   wait: 'M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z',
 };
+ICONS.tray = 'M208,28H48A20,20,0,0,0,28,48V208a20,20,0,0,0,20,20H208a20,20,0,0,0,20-20V48A20,20,0,0,0,208,28Zm-4,24v92H179.31a19.86,19.86,0,0,0-14.14,5.86L147,168H109L90.83,149.86A19.86,19.86,0,0,0,76.69,144H52V52ZM52,204V168H75l18.14,18.14A19.86,19.86,0,0,0,107.31,192h41.38a19.86,19.86,0,0,0,14.14-5.86L181,168h23v36Z';
+ICONS.close = 'M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z';
 const icon = (name, cls = 'i') => n('svg', { class: cls, 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 256 256', fill: 'currentColor' }, n('path', { d: ICONS[name] }));
 
 const projectHref = (p) => addressOf(place('project', { project: p }));
@@ -544,15 +547,51 @@ function quietNode(m) {
     n('div', { class: 'tl-quiet-list' }, m.quiet.map((p) => projectRowNode(p, m, true))));
 }
 
+/**
+ * The bar at the screen's right edge (S-028 AC2, AC3, AC5): a button named and numbered as the Needs-you badge is, from
+ * the same model (J1); null where nothing waits and every project is read. `st` is how it stands: `open` (the panel is),
+ * `back` (drawn back to a line), `news` (how many steps newly wait, while it says so) and `away` (gone for now, under the
+ * sheet of a step's choices or the phone's keyboard). The page moves it (src/public/tl-float.js).
+ */
+export function barNode(m, st = {}) {
+  if (m.calm) return null;
+  return n('button', { type: 'button', class: `tl-nbar${st.back ? ' back' : ''}`, 'aria-label': badgeOf(m).label, 'aria-haspopup': 'dialog', 'aria-expanded': st.open ? 'true' : 'false', hidden: st.away === true, 'data-k': 'tl-nbar' },
+    st.news ? n('span', { class: 'new', 'aria-hidden': 'true', 'data-k': 'tl-nbar-new' }, `${st.news} new`) : null,
+    n('span', { class: 'b', 'aria-hidden': 'true', 'data-k': 'tl-nbar-b' }, n('i', { class: 'tl-g' }),
+      n('span', { class: 'in' }, icon('tray'), m.count ? n('strong', {}, countWords(m.count, m.more)) : null)));
+}
+
+/**
+ * What the panel holds (S-028 AC4, J1), from home's one model: the count, the banners, every waiting step's card in
+ * `rank`, each project that can't be read or is being read, and the way to the Needs you page. "Nothing needs you." only
+ * with every project read (S-020 AC54).
+ */
+export function panelNodes(m) {
+  const checking = checkingNodes(m);
+  const still = m.stillChecking.filter((p) => p.state !== 'checking');
+  return [n('i', { class: 'tl-g', 'aria-hidden': 'true', 'data-k': 'tl-np-g' }),
+    n('div', { class: 'hd', 'data-k': 'tl-np-hd' },
+      n('h2', { id: 'tl-np-h', tabindex: '-1', 'data-k': 'tl-np-h' }, NEEDS_WORDS.title, m.count ? n('span', {}, ` ${countWords(m.count, m.more)}`) : null),
+      m.count ? n('p', {}, HOME_WORDS.heading) : null,
+      n('button', { type: 'button', class: 'x', 'aria-label': HOME_WORDS.closePanel, 'data-k': 'tl-np-x' }, n('i', {}, icon('close')))),
+    n('div', { class: 'tl-nlist', 'data-k': 'tl-np-list' },
+      bannerNodes(m.status, m.tz),
+      m.calm ? n('p', { class: 'none', role: 'status', 'data-k': 'tl-np-none' }, HOME_WORDS.calm) : null,
+      m.count ? priorityNode(m) : null,
+      m.cant.map((p) => cantNode(p, m)),
+      checking.length || still.length ? n('div', { class: 'tl-npquiet', 'data-k': 'tl-np-checking' }, checking,
+        still.map((p) => n('span', { class: 'tl-checking', 'data-k': `tl-checking-${p.project}` }, n('i', { class: 'd', 'aria-hidden': 'true' }), `Checking ${p.name}…`))) : null,
+      n('a', { class: 'tl-npall', href: addressOf(place('needs')), 'data-k': 'tl-np-all' }, HOME_WORDS.needsPage, icon('chev')))];
+}
+
 /** DeskHome: the whole of home inside the shell's frame. `banners` are the shell's (every page's), drawn under the band. */
 export function homeNode(m, banners = []) {
   const s = sentenceParts(m);
   const body = [m.bell ? m.bell.welcome : null];
   if (m.calm) body.push(calmNode(m));
   else if (s) {
-    body.push(n('p', { class: 'tl-prl-sum', 'data-k': 'tl-sentence' }, n('b', {}, s.lead), s.rest));
-    body.push(n('h2', { class: 'tl-prl-h' }, HOME_WORDS.heading, n('small', {}, countWords(m.count, m.more))));
-    body.push(priorityNode(m));
+    // S-028 AC6: one line, which opens the panel; no waiting card stands on home
+    body.push(n('p', { class: 'tl-prl-sum', 'data-k': 'tl-sentence' }, n('button', { type: 'button', 'aria-haspopup': 'dialog', 'data-needs-open': true, 'data-k': 'tl-needs-open' }, n('span', {}, n('b', {}, s.lead), s.rest), icon('chev')), s.cant));
   } else if (m.cant.length) {
     body.push(n('p', { class: 'tl-prl-sum', 'data-k': 'tl-sentence' }, m.cant.map(cantSentence).join(' ')));
   }

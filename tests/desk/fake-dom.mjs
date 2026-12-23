@@ -167,6 +167,7 @@ export class FakeElement {
   get textContent() { return this.childNodes.map((c) => c.textContent).join(''); }
   set textContent(v) { for (const c of this.childNodes) c.parentNode = null; this.childNodes = []; this.append(String(v)); }
   *descendants() { for (const c of this.children) { yield c; yield* c.descendants(); } }
+  contains(node) { for (let e = node; e; e = e.parentNode) if (e === this) return true; return false; }
   querySelectorAll(sel) { return [...this.descendants()].filter((e) => matches(e, sel)); }
   querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
   closest(sel) { for (let e = this; e && e.nodeType === 1; e = e.parentNode) if (matches(e, sel)) return e; return null; }

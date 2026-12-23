@@ -35,7 +35,7 @@
 //  - a step that no longer waits, opened at its address: its sheet as done, with its record (J13, AC24).
 
 import { addressOf, place, repoName } from './tl-address.js';
-import { clockWords, countWords, agoWords, holdsUpWords, readStateOf, waitRowNode, TZ, HOME_WORDS } from './tl-home.js';
+import { clockWords, countWords, agoWords, holdsUpWords, readStateOf, TZ, HOME_WORDS } from './tl-home.js';
 import { STANDARD_MILESTONES } from './timeline.js';
 import { planMilestones } from './eventnumbers.js';
 import { bellNode, newCountNode, newDotNode, isNew, holdsNew } from './tl-bell.js';
@@ -90,7 +90,6 @@ export const PAGE_WORDS = {
   menuMore: 'Any other phase shows here once the rest is read.',
   menuNone: 'None on record yet. When the AI team files a plan for this project, its phases and gates show here.', // v56's own line
   sessionsHead: 'At work now · all sessions',
-  waits: 'Waits on you here',
   changed: 'What it changed:',
   whatFor: 'what it is for:',
   whatIs: 'What it is:',
@@ -1315,14 +1314,6 @@ function sessionItemNode(e, m) {
   sid ? n('p', { class: 'sid' }, code(sid)) : null];
 }
 
-/** What waits on the owner in this project, where the page opens (FixedCentre v34): J4's rows as home draws them. */
-function waitingNode(m) {
-  if (!m.waiting.length) return null;
-  return n('section', { class: 'tl-pwait', 'data-k': 'tl-page-waiting' },
-    n('h2', { class: 'tl-prl-h' }, PAGE_WORDS.waits, n('small', {}, countWords(m.waiting.length, m.soFar))),
-    n('ol', { class: 'tl-prl' }, m.waiting.map((e, i) => waitRowNode(e, i, m))));
-}
-
 /** The page's read state above the list (ProjectStates): being read, or can't read with what that means. */
 function stateNode(m) {
   if (m.state === 'cant' && m.asOf) return [checkingNode(m), cantNode(m)];
@@ -1493,7 +1484,7 @@ export function pageNode(m, banners = []) {
   return n('div', { class: `tl-pp${m.line || m.asOf ? ' reading' : ''}`, 'data-k': 'tl-page', 'data-project': m.project },
     // ProjectSummary's line (AC52): once the project is read, in the map card (tl-map.js `summaryShown`), in its own slot
     // under the top row only where no card is drawn; being read or unreadable, ProjectStates' block says its words once
-    band, m.mm ? null : summaryShown(m) ? summaryNode(m) : null, banners, stateNode(m), waitingNode(m),
+    band, m.mm ? null : summaryShown(m) ? summaryNode(m) : null, banners, stateNode(m),
     n('div', { class: 'tl-list', 'data-k': 'tl-list' }, items),
     n('i', { class: 'tl-centre', 'aria-hidden': 'true' }),
     sheet ? [n('a', { class: 'tl-scrim', href: m.closeTo || pageHref(m.project), 'aria-label': 'Close the sheet', tabindex: '-1' }), sheet] : null);
@@ -1505,11 +1496,6 @@ export function mapCardNode(m, look) {
   if (look !== undefined) m.mm = m.mm.at(look);
   const at = m.target ? (m.events.find((e) => e.id === m.target) || {}).number : null;
   return mapNode(m, m.mm, cutCounts(m.mm, m.lpRows), typeof at === 'string' ? at : null, m.aheadModel || null);
-}
-
-/** The waiting rows the page draws, for the checks' adapter (d2-README `waiting`). */
-export function pageWaiting(m) {
-  return m.waiting.map((e) => ({ id: e.id, project: e.project, kind: e.kind, name: e.name, holds_up: e.holds, as_of: e.as_of ?? null }));
 }
 
 // ---------- a step that no longer waits on the owner (J13's "a step no longer waiting → its sheet as done", AC24, AC48) ----------

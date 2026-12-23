@@ -48,8 +48,22 @@ html.tl-page, .tl {
    tokens' --text-2-on-field (light #5a5c60; in dark the block below sets #98989f, the same), as v56 sets --text-2 for the whole page; the plain
    #6b6d71 gives 4.4:1 there, under AC's 4.5:1. */
 .tl, html.tl-page { --text-2: var(--text-2-on-field); }
+/* the one glass (S-028 AC8; the approved mockup's values): its tint under its sheen, its blur, its rim, its inner edge and
+   its shadow, what it is where it is solid, the scrim behind the panel, and the drawn-back bar's line */
+html.tl-page, .tl {
+  --glass-tint: #b9c6e63d; --glass-sheen: linear-gradient(135deg, #ffffff8c 0%, #ffffff1f 34%, #e1e8fa14 62%, #ffffff4d 100%); --glass-blur: blur(9px) saturate(2.1);
+  --glass-rim: linear-gradient(135deg, #fff 0%, #fffffff2 22%, #ffffff40 48%, #ffffff33 62%, #ffffffd9 100%);
+  --glass-inner: inset 2px 2px 3px -1px #fffffff2, inset -2px -3px 7px -2px #28375f61, inset 0 0 0 .5px #28375f1f;
+  --glass-outer: 0 0 0 .5px #28375f4d, 0 2px 5px #1c284824, 0 12px 30px -4px #1c284852;
+  --glass-scrim: #1c1d211a; --glass-solid: #eff0f5; --glass-line: #1c1d218c; --glass-ease: cubic-bezier(.2, .8, .2, 1);
+}
 @media (prefers-color-scheme: dark) {
 html.tl-page, .tl {
+  --glass-tint: #6f7ea83d; --glass-sheen: linear-gradient(135deg, #ffffff38 0%, #ffffff0d 36%, #ffffff08 62%, #ffffff24 100%); --glass-blur: blur(10px) saturate(2.1) brightness(.74);
+  --glass-rim: linear-gradient(135deg, #ffffffc7 0%, #ffffff80 20%, #ffffff1f 48%, #ffffff1a 64%, #ffffff80 100%);
+  --glass-inner: inset 2px 2px 4px -1px #ffffff52, inset -2px -3px 8px -2px #000000a6;
+  --glass-outer: 0 0 0 .5px #000000b3, 0 2px 6px #00000080, 0 14px 34px -4px #000000cc;
+  --glass-scrim: #00000047; --glass-solid: #101013; --glass-line: #f2f2f78c;
   --ground: #000000; --ground-document: #0b0b0c; --surface: #1c1c1e; --surface-floating: #2c2c3270;
   --glass-edge: #ffffff47; --glass-edge-low: #ffffff0f; --surface-sheet: #222228b3; --surface-popover: #2c2c2ee6;
   --fill: #2c2c2e; --chip-icon: #d1d1d6; --checkbox-fill: #2c2c2e; --segment-on: #0a84ff2e;
@@ -178,7 +192,10 @@ html.tl-page .tl a.tl-textbtn { display: inline-flex; align-items: center; min-h
 
 .tl-hb { padding: 14px var(--space-16) 8px; }
 /* PriorityList */
-.tl-prl-sum { margin: 4px 4px 2px; font: 400 17px/23px var(--font-sans); color: var(--text-1); }
+.tl-prl-sum { margin: 0 4px; font: 400 17px/23px var(--font-sans); color: var(--text-1); }
+/* home's one line, which opens the panel (S-028 AC6) */
+.tl .tl-prl-sum button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--size-hit); text-align: left; }
+.tl-prl-sum button .i { width: 14px; height: 14px; color: var(--text-2); }
 .tl-prl-sum b { font-weight: 600; }
 .tl-prl-h { margin: 14px 6px 4px; font: 600 13px/18px var(--font-sans); letter-spacing: .04em; text-transform: uppercase; color: var(--text-2-on-field); display: flex; justify-content: space-between; }
 .tl-prl-h small { font: 400 13px/18px var(--font-sans); letter-spacing: 0; text-transform: none; }
@@ -328,8 +345,6 @@ html.tl-page .tl .tl-npbtn.main { color: var(--ink-button-text); background: var
 html.tl-page .tl .tl-menu-row { width: 100%; display: flex; align-items: center; gap: 8px; min-height: var(--size-row-menu); padding: 0 14px; border-radius: 22px; font: 400 16px/21px var(--font-sans); color: var(--text-1); text-align: left; }
 .tl-menu-row .tl-badge { margin-left: auto; }
 .tl-menu-none { margin: 0; padding: 10px 14px; font: 400 14px/19px var(--font-sans); color: var(--text-2); }
-/* what waits on the owner here, where the page opens */
-.tl-pwait { margin: 0 0 var(--space-8); }
 /* ProjectStates: being read greys what was last read, with a slow sheen; can't read is a block above the list */
 .tl-pp > .tl-checking { margin: 4px 4px 8px; }
 /* ProjectStates' line for a page that keeps no list (the portfolio): .tl-checking's words, with no being-read dot */
@@ -921,3 +936,70 @@ html.tl-page.tl-pushing .tl-centre { visibility: hidden; } /* fixed to the scree
   html.tl-page.tl-ahead-on .tl-pm-vp { animation: tl-turn 150ms ease-out; }
   @keyframes tl-turn { from { opacity: 0; } }
 }
+
+/* ---------- the bar and the panel that float Needs you (S-028: AC2 to AC5, AC8; docs/design/mockups/needs-you-floating.html).
+   Nothing that holds the glass has opacity, a filter, a mask or a clip, so it always sees the page. The bar is the page's,
+   after the tab bar; the panel's layer stands beside the page (tl-float.js). Over everything but a sheet opened from the
+   panel: the bar 47, the panel's scrim 48, the panel and the bar beside it 49, that sheet 51 and 52 ---------- */
+.tl.tl-float { position: static; min-height: 0; padding: 0; background: none; overflow: visible; }
+.tl-g { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: var(--glass-sheen), var(--glass-tint); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-inner); }
+.tl-g::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; background: var(--glass-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+
+/* the bar: 44 by 120 to touch, 28 by 104 drawn 4 from the edge, drawn back to a line of 5 by 64 */
+.tl .tl-nbar { position: fixed; z-index: 47; right: env(safe-area-inset-right, 0px); bottom: max(calc(112px + env(safe-area-inset-bottom, 0px)), 38%); width: 44px; height: 120px; touch-action: pan-y; color: var(--text-1); }
+.tl .tl-nbar[aria-expanded="true"] { z-index: 49; }
+.tl .tl-nbar[hidden] { display: none; }
+.tl-nbar .b { position: absolute; right: 4px; top: 8px; width: 28px; height: 104px; border-radius: 14px; box-shadow: var(--glass-outer);
+  transition: width .24s var(--glass-ease), height .24s var(--glass-ease), top .24s var(--glass-ease), right .24s var(--glass-ease); }
+.tl-nbar .in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; transition: opacity .16s; }
+.tl-nbar .i { width: 17px; height: 17px; }
+.tl-nbar strong { flex: none; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; text-align: center; font: 700 13px/20px var(--font-sans); font-variant-numeric: tabular-nums; white-space: nowrap; background: var(--ink-button); color: var(--ink-button-text); }
+.tl-nbar.back .b { right: 3px; top: 28px; width: 5px; height: 64px; background: var(--glass-line); box-shadow: none; }
+.tl-nbar.back .tl-g { display: none; }
+.tl-nbar.back .in { opacity: 0; }
+.tl-nbar:active .in { opacity: .6; }
+.tl .tl-nbar:focus-visible { outline: 0; }
+.tl-nbar:focus-visible .b { outline: 2px solid var(--accent-select); outline-offset: 2px; }
+.tl-nbar .new { position: absolute; right: 38px; top: 44px; padding: 0 10px; border-radius: 16px; font: 600 13px/32px var(--font-sans); white-space: nowrap; background: var(--ink-button); color: var(--ink-button-text); pointer-events: none; }
+
+/* the panel, beside the bar, which closes it again */
+html.tl-page.tl-held { overflow: hidden; }
+html.tl-page.tl-held body { overflow: visible; }
+.tl-npscrim { position: fixed; inset: 0; z-index: 48; background: var(--glass-scrim); opacity: 0; visibility: hidden; transition: opacity .28s, visibility 0s .28s; touch-action: none; }
+.on > .tl-npscrim { opacity: 1; visibility: visible; transition: opacity .28s; }
+.tl-npanel { position: fixed; z-index: 49; top: calc(10px + env(safe-area-inset-top, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); right: calc(38px + env(safe-area-inset-right, 0px)); width: min(calc(100% - 60px), 360px);
+  display: flex; flex-direction: column; visibility: hidden; border-radius: 28px; box-shadow: var(--glass-outer); color: var(--text-1); touch-action: pan-y;
+  transform: translateX(calc(100% + 40px)); transition: transform .28s cubic-bezier(.4, 0, 1, 1), visibility 0s .28s; }
+.on > .tl-npanel { visibility: visible; transform: translateX(var(--dx, 0px)); transition: transform .42s var(--glass-ease); }
+.on.still > .tl-npanel, .on.still > .tl-npscrim, .on > .tl-npanel.drag { transition: none; }
+.tl-npanel .hd { position: relative; flex: none; padding: 14px 60px 8px 18px; }
+.tl-npanel .hd h2 { margin: 0; font: 700 18px/23px var(--font-sans); letter-spacing: -.01em; outline: 0; }
+.tl-npanel .hd h2 span { font-weight: 400; }
+.tl-npanel .hd p { margin: 0; font: 500 13px/18px var(--font-sans); }
+.tl .tl-npanel .x { position: absolute; right: 8px; top: 8px; width: var(--size-hit); height: var(--size-hit); display: grid; place-items: center; }
+.tl-npanel .x > i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); box-shadow: var(--shadow-card); }
+.tl-npanel .x .i { width: 14px; height: 14px; }
+/* its cards are moved by tl-float.js as some join and go, never by the browser as well */
+.tl-nlist { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; overflow-anchor: none; scrollbar-width: none; margin: 0 10px 10px; padding: 8px 0 2px; border-radius: 0 0 18px 18px; touch-action: pan-y;
+  -webkit-mask-image: linear-gradient(transparent, #000 9px); mask-image: linear-gradient(transparent, #000 9px); }
+.tl-nlist > * + * { margin-top: 14px; }
+.tl-nlist > .none { margin: 0; padding: 8px 8px 16px; font: 400 15px/20px var(--font-sans); }
+/* on the glass every line of words has a solid ground of its own */
+.tl-nlist .tl-banner { margin: 0; }
+.tl-nlist .tl-npquiet { background: var(--surface); }
+.tl-nlist .tl-npcant { background: linear-gradient(var(--status-bad-wash), var(--status-bad-wash)), var(--surface); }
+html.tl-page .tl a.tl-npall { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--size-hit); padding: 0 14px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-card); font: 600 13px/17px var(--font-sans); }
+.tl-npall .i { width: 14px; height: 14px; color: var(--text-2); }
+/* a step's own sheet, over the panel */
+html.tl-page .tl.tl-float a.tl-scrim { z-index: 51; }
+.tl-float .tl-sheet { z-index: 52; }
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .tl-g { background: var(--glass-solid); } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .tl-g { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .tl-nbar.back .b { background: var(--text-1); }
+}
+@media (forced-colors: active) { .tl-nbar .b, .tl-npanel { border: 1px solid; } }
+@media (max-width: 379px) { .tl-npanel { width: calc(100% - 54px); } .tl-nlist { margin-inline: 8px; } }
+@media (prefers-reduced-motion: reduce) { .tl-nbar .b, .tl-nbar .in, .tl-float > .tl-npscrim, .tl-float > .tl-npanel { transition: none; } }

@@ -81,7 +81,7 @@ Changed on the owner's new words for an empty "At work now" (L-0163, L-0164): S-
 - **cards:** notrecorded noundo codefirst smalltitle gap stackgap bigbuttons smalltouch cut needsold topwraps topcut kindsplit
 - **home:** name expanded order2 nofocus notrap trapbar norefocus motion homecards startattop lineonly
 - **rows:** norows indent movewords rollwords hidefail tagbg handover allfailed nolisted verdict mention nodeploy washring noline contrastline forced greyfade noquestionrow noquestionwords questionstays noquestionline mergeamber
-- **glass:** topblur oldtabs noquestion glassvalue glassopacity contrastglass notokens badtoken nohalo dimtext footfaint
+- **glass:** topblur oldtabs noquestion glassvalue glassopacity contrastglass notokens badtoken nohalo dimtext footfaint middlefaint
 
 ## Changed since the Critic's first review
 
@@ -112,7 +112,9 @@ Try AC2 to AC5, AC7 and AC8 on a real one, with VoiceOver, before the owner is a
 - whether the page behind really stays still under a hard flick past the list's end, and as Safari's own bars come and go
 - larger text set on the phone
 
-**The panel's icons (23 December 2026):** the first version called an icon at the foot of the panel's list, far below the screen, 0:1, since none of it was in the picture. Now each look measures the icons in sight, once with the list at its top and once at its end. Each icon of the panel must be whole on the screen in one of those looks, one that is there and can't be told from its ground still fails, and so does a panel in which none was measured. Fault: `footfaint`.
+**The panel's icons (23 December 2026):** the first version called an icon at the foot of the panel's list, far below the screen, 0:1, since none of it was in the picture. Now each look measures the icons in sight: with the list at its top, at its end, and with any icon not yet whole on the screen brought to its middle. Every icon of the panel must be whole in one of those looks, and one that is there and can't be told from its ground still fails. Icons inside a waiting card are not judged here. A panel with no icon passes: the spec lets its "×" be text, which is held to 4.5:1 with the words. Faults: `footfaint`, `middlefaint` (the icon stands after the fourth line of the list). Right desks that must pass: `midicon`, the same icon plain, and `texticon`, no icon in the panel.
+
+**The ring round the row at the pointer (23 December 2026):** it was called missing about once in ten looks, on a desk that draws it. The page can move for a single picture as a read lands, about 32 px, and the row was then looked for where it had been measured. Now two pictures in a row must show the row alike, and a row that never stands still fails as the setting. That the page moves at all is S-027 AC2's, held by s027-place.test.mjs.
 
 ## Not covered
 

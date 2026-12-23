@@ -37,7 +37,7 @@ const right = async (s, dark, where) => { let o; for (const end = Date.now() + 2
 // or an edge the Builder puts round it. The icon's own pixels, its soft edge among them, are those a second
 // picture shows changed, with the icon in another colour; the 1 px is the two picture points next to them. The badge that lies over an icon is left out.
 // The panel's list scrolls, so an icon of it may have no pixels to look at (`on`: all of it in sight, part or none, by the
-// screen and whatever clips it). Only one not wholly in sight is passed over, and each must be measured whole in one look.
+// screen and whatever clips it). Only one not wholly in sight is passed over, and each must be measured whole in one look. A panel may have none: its "×" may be text.
 async function edges(s, inks) {
   const drawn = await s.pixels(); await s.x(() => { const st = new CSSStyleSheet(); st.replaceSync('nav svg,button svg,[role="dialog"] svg{color:#f0f!important}'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, st]; window.__ink = st; }); const marked = await s.pixels(); await s.x(() => { document.adoptedStyleSheets = document.adoptedStyleSheets.filter((x) => x !== window.__ink); }); const words = inks.filter((q) => q.text); const out = [];
   for (const i of inks.filter((q) => !q.text)) {
@@ -77,8 +77,11 @@ test('S-028 AC8, AC5: the glass', { concurrency: 2 }, async (t) => {
       }
       for (const y of [0, end * 0.35, end * 0.7, end, ...amber.flatMap((a) => [a - 440, a - 480, a - 770])]) { await s.to(Math.max(0, Math.min(end, y))); await s.page.waitForTimeout(150); await s.full(); n += await measure(s, ['the bar', 'the tab bar', 'the round button']); } assert.ok(n > 30, `only ${n} words and icons looked at`);
       for (const y of [amber[0] - 60, amber[1] - 90, 0]) { await s.to(Math.max(0, y)); await s.full(); await s.openPanel(); assert.ok(await measure(s, ['the panel']) >= 3, 'no words on the panel\'s glass'); // then its list's end
-        await s.x((src) => { const e = (0, eval)(`(${src})`)().blur['the panel']; for (const q of [e, ...e.querySelectorAll('*')]) if (q.scrollHeight > q.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(q).overflowY)) q.scrollTop = q.scrollHeight; }, PIECES.toString()); await s.page.waitForTimeout(400); assert.ok(await measure(s, ['the panel']) >= 3, 'no words on the panel\'s glass at its list\'s end'); await s.page.keyboard.press('Escape'); await s.shut(); await s.page.waitForTimeout(400); }
-      await s.page.close(); if (!panel.size) errs.push('no icon of the panel was measured'); for (const [id, whole] of panel) if (!whole) errs.push(`${id} was never whole on the screen, so never measured`); assert.deepEqual([...new Set(errs)], []);
+        await s.x((src) => { const e = (0, eval)(`(${src})`)().blur['the panel']; for (const q of [e, ...e.querySelectorAll('*')]) if (q.scrollHeight > q.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(q).overflowY)) q.scrollTop = q.scrollHeight; }, PIECES.toString()); await s.page.waitForTimeout(400); assert.ok(await measure(s, ['the panel']) >= 3, 'no words on the panel\'s glass at its list\'s end');
+        for (const [id] of [...panel].filter(([, whole]) => !whole)) { // and each icon in the middle of a long list, brought into sight
+          await s.x(([src, k]) => { const e = (0, eval)(`(${src})`)().blur['the panel']; const v = [...e.querySelectorAll('svg')].filter((q) => window.__x.shown(q) && !q.closest('[data-wait]'))[k - 1]; if (v) v.scrollIntoView({ block: 'center' }); }, [PIECES.toString(), Number(id.split(' ').pop())]); await s.page.waitForTimeout(400); await measure(s, ['the panel']);
+        } await s.page.keyboard.press('Escape'); await s.shut(); await s.page.waitForTimeout(400); }
+      await s.page.close(); for (const [id, whole] of panel) if (!whole) errs.push(`${id} was never whole on the screen, so never measured`); assert.deepEqual([...new Set(errs)], []);
     });
   }
 

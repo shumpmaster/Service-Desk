@@ -2039,3 +2039,47 @@ options_considered: leaving the notes for a later change, which AC9 does not all
 decided_by: chief-of-staff (L-0070)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0148 — A greyed list tries a failed read of pull requests again after one minute, not five
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: S-001 J12 (specs/S-001.md:15975-15983) waits 5, 10, 20 and 40 minutes, then 60, after a failed read of a project's pull requests. S-027's build tries again after 1 minute, only while a greyed list from a set is on the screen; at most one request a minute more, and GitHub's own limit still waited out in full. Approve 1 minute?
+decision: Yes, 1 minute, there only. Everywhere else S-001 J12's waits stand.
+licenses_next: #613's last review and its merge, by the owner
+options_considered: keeping 5 minutes
+decided_by: owner (typed as a card answer in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-23 UTC: "Yes, 1 minute (Recommended)")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0149 — The owner approves S-029, one code file, and S-046, lists made right after automatic merges
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: (1) S-029: load the desk's code as one file, told that phones fetch all of it again after each deploy, that a script of the desk's runs just before the step with the Cloudflare key, that it is untried on an iPhone or a real deploy, and that undoing it takes about three approvals. (2) S-046 in Personal-Org-Operating-Model: asks-merge starts the lists' job, told that withdrawn lists are then deleted by themselves, that a failed job shows as failing checks, and that a list can be up to about six hours old when the job fails or the Orchestrator writes directly.
+decision: Yes to both. S-029 (draft 3) is frozen, built and merged after S-027, its merge put to the owner by itself. S-046 (draft 3) covers the shared rule only; each project's workflow change comes to the owner separately.
+licenses_next: both freezes; S-029's locked tests
+options_considered: not now, for each
+decided_by: owner (typed as a card answer in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-23 UTC: "Yes, approve it (Recommended)" to each)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0150 — S-020's widened areas in one entry
+date: 2026-12-23
+type: ruling
+supersedes: [L-0091, L-0092, L-0103, L-0118]
+spec: S-020
+scope: P-005
+expires: never
+asked: digest/p-005.md reached 1,622 of its 1,600 words when L-0148 and L-0149 were filed. Consolidate, changing no decision.
+decision: S-020's areas stay widened to every file the four entries superseded here name. Nothing else changes, and the owner's words stand in them.
+extends_scope: src/lib/eventnumbers.js, src/lib/eventreader.js, src/lib/events.js, src/lib/tl-page.js, src/lib/api.js, src/lib/scheduler.js, src/lib/records.js, src/lib/tl-sheets.js, src/lib/sessionevents.js, src/lib/tl-map.js, src/lib/tl-ahead.js, src/lib/tl-bell.js, src/lib/eventbase.js, src/lib/tl-shell.js, src/lib/reviewrounds.js, src/lib/tl-address.js, src/lib/summaryrounds.js, src/lib/tl-place.js, src/public/lib/tl-map.js, src/public/lib/tl-ahead.js, src/public/lib/tl-bell.js, src/public/lib/eventbase.js, src/public/lib/tl-shell.js, src/public/lib/reviewrounds.js, src/public/lib/tl-address.js, src/public/lib/summaryrounds.js, src/public/lib/tl-place.js, src/lib/store.js, src/public/lib/store.js
+licenses_next: none
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the owner's rulings are those of the four entries)
+proposed_by: chief-of-staff
+reversibility: reversible

@@ -15,8 +15,8 @@ const MAX_REFUSED = 10; // readyserve.js takes no more
 /**
  * The page's own reader of GET /api/ready (never a poll or a blob call). `early` is what early.js began before this code
  * had loaded: { repo, at (when it began), last (when its newest bytes came), kept: promise of whether
- * the device holds a list of it, so that nothing was asked, done: promise of { status, headers, bytes } or null }, used
- * once.
+ * the device keeps a read of it, whole or not, so that nothing was asked, done: promise of { status, headers, bytes } or
+ * null }, used once.
  * ask({ repo, part, commit, refused, have, onBytes }) answers { ok, named, bytes }, { same } (the set `have`, not read
  * again), { none }, { gone }, { bad } or { failed, retryAfter, lost } (`lost`: no answer came at all).
  */
@@ -45,7 +45,8 @@ export function createReadyReader({ fetch, early = null, setTimeout, clearTimeou
     if (began) {
       first = null;
       began.onBytes = onBytes;
-      r = await began.done;
+      // where it asked for nothing, as the device kept a read (one never finished, or this would not ask), it is asked now
+      r = (await began.kept) ? await get(`/api/ready?${q}`, have, onBytes) : await began.done;
     } else r = await get(`/api/ready?${q}`, have, onBytes);
     if (!r) return { failed: true, lost: true };
     if (r.same) return { same: true };
@@ -218,7 +219,7 @@ export function createReadySet(o) {
   }
   return {
     z, turn, refuse,
-    /** The page is shown on a device with no list: the first part is asked for; `kept`, a first part kept from an earlier opening, is drawn instead. */
+    /** The page is shown on a device that keeps no whole read: the first part is asked for; `kept`, a first part kept from an earlier opening, is drawn instead. */
     begin(kept = null) {
       if (z.on || z.over) { turn(); return; }
       z.on = true;

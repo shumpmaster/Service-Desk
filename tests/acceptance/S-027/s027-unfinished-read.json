@@ -1,0 +1,3221 @@
+{
+ "local": {
+  "desk-portfolio-history-v1": "{}",
+  "desk-pulls-v5": "{\"Service-Desk\":{\"day\":\"2026-12-20\",\"head\":\"77867d48f915ce51c310f8645c7bd20f08c5dfe3\",\"tooMany\":false,\"pulls\":[]},\"Model-Lab\":{\"day\":\"2026-12-20\",\"head\":\"aa3136c54cdd6ba5cfa0d44075518168559a56ab\",\"tooMany\":false,\"pulls\":[]}}",
+  "desk-scroll-v1": "{\"hash\":\"#/t/p/shumpmaster%2FService-Desk\",\"y\":2018,\"sheetY\":0}",
+  "desk-metrics-v1": "{\"v\":1,\"device\":\"dd535\",\"from\":\"2026-12-20\",\"windows\":[[1797789608267,1797789624694],[1797789609374,1797789705290],[1797789716774,1797789813290]],\"shown\":{\"Model-Lab|question|questions/P-001-ml-question.md\":1797789616156,\"Service-Desk|card|queue/P-001-stop-1.md\":1797789621373,\"Service-Desk|question|questions/P-001-first-question.md\":1797789621373,\"Service-Desk|question|questions/P-001-second-question.md\":1797789621373,\"Service-Desk|hold|queue/ci-hold-89fbfb4d6c8a.md\":1797789621373,\"Service-Desk|missing-card|status/P-003.toml\":1797789621373,\"Service-Desk|gate|queue/P-002-criteria-2.md\":1797789621373,\"Service-Desk|pr|701\":1797789621373,\"Service-Desk|merge|queue/Q-900-merge-by-hand.md\":1797789621373,\"Service-Desk|deploy|9002\":1797789621373},\"marks\":{}}",
+  "desk-history-v2": "{\"Model-Lab:questions/P-001-ml-question.md\":{\"oldest\":\"2026-12-15T06:00:00.000Z\",\"newest\":\"2026-12-15T06:00:00.000Z\",\"oldestSha\":\"aa3136c54cdd6ba5cfa0d44075518168559a56ab\"}}",
+  "desk-asking-v1": "{\"Service-Desk\":{\"recorded\":{},\"ended\":[],\"here\":[],\"seen\":{\"questions/P-001-first-question.md\":1797789615705,\"questions/P-001-second-question.md\":1797789615705}},\"Personal-Org-Operating-Model\":{\"recorded\":{},\"ended\":[],\"here\":[],\"seen\":{}},\"Model-Lab\":{\"recorded\":{},\"ended\":[],\"here\":[],\"seen\":{\"questions/P-001-ml-question.md\":1797789613534}}}",
+  "desk-compare-v1": "{\"Service-Desk:6b3b42489728a962051dc67bf83a3db398dedd1f@77867d48f915ce51c310f8645c7bd20f08c5dfe3\":\"diverged\"}",
+  "desk-board-waits-v1": "{}",
+  "desk-tl-view-v1": "{\"pages\":{\"shumpmaster/Service-Desk\":{\"open\":[],\"closed\":[],\"shut\":[],\"long\":[],\"rolls\":[],\"pages\":1,\"foldPages\":[],\"around\":null}},\"under\":null}",
+  "desk-blobs-v10": "{\"ledger:e8494bef6a16195271cf3e901aef91ecf175f7b4\":{\"id\":\"L-0001\",\"title\":\"The sample starts\",\"next\":null,\"date\":\"2026-12-01\",\"count\":1},\"status:83e316e10c99cf836a98c715fc96891bfce3f036\":{\"fields\":{\"kind\":\"project\",\"stage\":4,\"state\":\"waiting-owner\",\"role\":\"builder\",\"last_verdict\":\"none\",\"plan_round\":1,\"build_round\":0,\"confirm_used\":false,\"attempts\":0,\"sessions\":1,\"gate\":\"stop\",\"card\":1,\"spec\":\"S-001\"},\"notes\":[],\"ok\":true},\"status:333b8c26805d2a27855e7b3e05e5d2fff295d45f\":{\"fields\":{\"kind\":\"project\",\"stage\":3,\"state\":\"waiting-owner\",\"role\":\"critic\",\"last_verdict\":\"none\",\"plan_round\":1,\"build_round\":0,\"confirm_used\":false,\"attempts\":0,\"sessions\":1,\"gate\":\"criteria\",\"card\":2,\"gate_n\":1,\"spec\":\"S-002\"},\"notes\":[],\"ok\":true},\"status:7c67b896cd45fcccdfd13af7c22b5d0422286b38\":{\"fields\":{\"kind\":\"project\",\"stage\":2,\"state\":\"waiting-owner\",\"role\":\"critic\",\"last_verdict\":\"none\",\"plan_round\":1,\"build_round\":0,\"confirm_used\":false,\"attempts\":0,\"sessions\":1,\"gate\":\"stop\",\"card\":3},\"notes\":[],\"ok\":true},\"status:77bbb6936e45625a7ab9fea79f8eda7bb5df5d6f\":{\"fields\":{\"kind\":\"research\",\"stage\":6,\"state\":\"done\",\"role\":\"builder\",\"last_verdict\":\"none\",\"plan_round\":1,\"build_round\":0,\"confirm_used\":false,\"attempts\":0,\"sessions\":1},\"notes\":[],\"ok\":true},\"routing:d0efe334797f649278a91a03b246793946e550b9\":{\"limits\":{\"nudge_minutes\":60,\"owner_nudge_hours\":24},\"timeLimits\":{}},\"log:36bcd5eee0f56c1038819d4e5e61d727f0a0f04d\":{\"entries\":[{\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"action\":\"card\",\"card\":1,\"gate\":\"stop\",\"item\":\"P-001\",\"iteration\":1,\"phase\":\"Build\",\"reason\":\"a sample\",\"role\":\"builder\",\"route\":\"triage-return\",\"stage\":4,\"time\":\"2026-12-11T07:00:00Z\",\"trigger\":\"a sample\",\"shape\":\"card\",\"line\":1,\"label\":\"dispatch-log/2026-12.jsonl\"},{\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"action\":\"card\",\"card\":2,\"gate\":\"criteria\",\"item\":\"P-002\",\"iteration\":1,\"phase\":\"Design\",\"reason\":\"a sample\",\"role\":\"critic\",\"route\":\"gate-view\",\"stage\":3,\"time\":\"2026-12-12T00:00:00Z\",\"trigger\":\"a sample\",\"shape\":\"card\",\"line\":3,\"label\":\"dispatch-log/2026-12.jsonl\"}],\"notes\":[\"dispatch-log/2026-12.jsonl line 2 matches no known shape; skipped\"],\"rows\":[{\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"action\":\"card\",\"card\":1,\"gate\":\"stop\",\"item\":\"P-001\",\"iteration\":1,\"phase\":\"Build\",\"reason\":\"a sample\",\"role\":\"builder\",\"route\":\"triage-return\",\"stage\":4,\"time\":\"2026-12-11T07:00:00Z\",\"trigger\":\"a sample\"},{\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"action\":\"gate\",\"gate\":\"criteria\",\"gate_n\":1,\"item\":\"P-002\",\"iteration\":1,\"phase\":\"Design\",\"role\":\"critic\",\"route\":\"plan-pass\",\"spec\":\"S-002\",\"stage\":3,\"time\":\"2026-12-12T00:00:00Z\",\"trigger\":\"a sample\"},{\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"action\":\"card\",\"card\":2,\"gate\":\"criteria\",\"item\":\"P-002\",\"iteration\":1,\"phase\":\"Design\",\"reason\":\"a sample\",\"role\":\"critic\",\"route\":\"gate-view\",\"stage\":3,\"time\":\"2026-12-12T00:00:00Z\",\"trigger\":\"a sample\"}]},\"card:8714664902332002d453dc0a1cb42d556b57206d\":{\"text\":\"# Decision card — P-001 stop-1\\n\\nitem: P-001   kind: project   gate: stop   card: 1   route: triage-return\\nanswer: write `decisions/P-001/stop-1.md`, first line `Decision: <word>` (one of the words below).\\nMilestone: M1\\n\\n## 1. The decision\\nSample stop: the first piece of work reached its stop rule. What happens next?\\n\\n## 2. Why it's yours\\nRoute `triage-return` of governance/ROUTING.toml (model S-012) sends this card to the owner. A sample.\\n\\n## 3. Background\\n- stage 4, role builder, last verdict FAIL\\n\\n## 4. Options\\n- `retry` — try once more.\\n- `stop` — closed (stop).\\n\\n## 5. Recommendation\\nThe Chief of Staff's part: `decisions/P-001/stop-1-notes.md`.\\n\\n## 6. If you don't decide\\nNothing moves.\\n\\n## 7. Who has checked it\\n- the status file: `status/P-001.toml`\\n\\n## Context\\n- a sample (source: status/P-001.toml)\\n\",\"heading\":\"Decision card — P-001 stop-1\",\"title\":\"Sample stop: the first piece of work reached its stop rule. What happens next?\",\"options\":[{\"word\":\"retry\",\"text\":\"`retry` — try once more.\"},{\"word\":\"stop\",\"text\":\"`stop` — closed (stop).\"}],\"answerPath\":\"decisions/P-001/stop-1.md\",\"notes\":[]},\"card:de8ed2ff444462b70922efe7d1da5211a7fe946a\":{\"text\":\"# Decision card — P-002 criteria-2\\n\\nitem: P-002   kind: project   gate: criteria   card: 2   route: gate-view\\nanswer: write `decisions/P-002/criteria-2.md`, first line `Decision: <word>` (one of the words below).\\nMilestone: M3\\n\\n## 1. The decision\\nSample Build gate: the plan review passed. Proceed, hold, recycle or kill?\\n\\n## 2. Why it's yours\\nRoute `gate-view` of governance/ROUTING.toml (model S-012) sends this card to the owner. A sample.\\n\\n## 3. Background\\n- stage 4, role builder, last verdict FAIL\\n\\n## 4. Options\\n- `retry` — try once more.\\n- `stop` — closed (stop).\\n\\n## 5. Recommendation\\nThe Chief of Staff's part: `decisions/P-002/criteria-2-notes.md`.\\n\\n## 6. If you don't decide\\nNothing moves.\\n\\n## 7. Who has checked it\\n- the status file: `status/P-002.toml`\\n\\n## Context\\n- a sample (source: status/P-002.toml)\\n\",\"heading\":\"Decision card — P-002 criteria-2\",\"title\":\"Sample Build gate: the plan review passed. Proceed, hold, recycle or kill?\",\"options\":[{\"word\":\"retry\",\"text\":\"`retry` — try once more.\"},{\"word\":\"stop\",\"text\":\"`stop` — closed (stop).\"}],\"answerPath\":\"decisions/P-002/criteria-2.md\",\"notes\":[]},\"hold:0da8eafbc049cd5d2618d2f28adf1b4c62a7bd1a\":{\"text\":\"# Hold card — the default branch's governance run is not green\\n\\ntip: 89fbfb4d6c8a20a58941fe0e8e74019823841e3c   state: failed   held for: 90 minutes\\n\\n## 1. The decision\\nThe loop has held for over 60 minutes on this tip.\\n\\n## 2. What to do\\nOpen the governance run for this commit in the Actions tab: fix what fails, or re-run it. The loop reads no answer from this card.\\n\",\"title\":\"Hold card — the default branch's governance run is not green\",\"tip\":\"89fbfb4d6c8a20a58941fe0e8e74019823841e3c\",\"state\":\"failed\",\"heldFor\":90,\"whatToDo\":\"Open the governance run for this commit in the Actions tab: fix what fails, or re-run it. The loop reads no answer from this card.\",\"notes\":[]},\"merge-card:f0b08a342b985164aadec4848546de53bd75ae9f\":{\"text\":\"# Merge card — Q-900 (by-hand)\\n\\nitem: Q-900   tip: 6b3b42489728a962051dc67bf83a3db398dedd1f   step: by-hand\\n\\n## The decision\\nQ-900 is done, but the gate cannot satisfy what it needs, so the owner merges it by hand.\\n\\n## Why\\n(sample)\\n\\n## What to do\\nMerge item/Q-900 into the default branch by hand, or change the item and let the gate try again. The loop reads no answer from this card.\\n\",\"title\":\"Merge card — Q-900 (by-hand)\",\"tip\":\"6b3b42489728a962051dc67bf83a3db398dedd1f\",\"notes\":[],\"decision\":\"Q-900 is done, but the gate cannot satisfy what it needs, so the owner merges it by hand.\",\"why\":\"(sample)\",\"whatToDo\":\"Merge item/Q-900 into the default branch by hand, or change the item and let the gate try again. The loop reads no answer from this card.\"},\"question:b1b6dd00b14e87f635e2e858de9548ffe8d4528b\":{\"text\":\"# Sample question one: may the sample go on?\\n\\nMilestone: M1\\n\\n## In plain words\\n- The idea: a sample question.\\n- Established: nothing.\\n- Left open: the answer.\\n- Next: the sample goes on.\\n- Heading: the sample.\\n- Outlook: On plan.\\n\\nWHY: the checks need a question that waits.\\nOPTIONS:\\n  A. Yes (Recommended) — Brings: a yes. Asks of you: nothing. Costs: nothing.\\n  B. No — Brings: a no. Asks of you: nothing. Costs: nothing.\\nRECOMMENDATION: A, a sample. Sure: high. Would change it: nothing.\\nRISK CLASS: R1 (answers)   REVERSIBILITY: reversible   BLAST RADIUS: the sample\\nDEFAULT: none   TIMEOUT: none\\n\\n## Context\\n- a sample (source: docs/projects/P-001.md, section 3)\\n\",\"title\":\"P-001-first-question\",\"titleFromFile\":false,\"why\":\"the checks need a question that waits.\",\"options\":[{\"letter\":\"A\",\"text\":\"Yes (Recommended) — Brings: a yes. Asks of you: nothing. Costs: nothing.\"},{\"letter\":\"B\",\"text\":\"No — Brings: a no. Asks of you: nothing. Costs: nothing.\"}],\"recommendation\":\"A, a sample. Sure: high. Would change it: nothing.\",\"recommendationLetter\":\"A\",\"riskClass\":\"R1 (answers)\",\"reversibility\":\"reversible\",\"blastRadius\":\"the sample\",\"default\":\"none\",\"timeout\":\"none\"},\"question:8f43cab053c6b5b960721ea2e1b432ded1617577\":{\"text\":\"# Sample question two: which colour should the sample take?\\n\\nMilestone: M2\\n\\n## In plain words\\n- The idea: a sample question.\\n- Established: nothing.\\n- Left open: the answer.\\n- Next: the sample goes on.\\n- Heading: the sample.\\n- Outlook: On plan.\\n\\nWHY: the checks need a question that waits.\\nOPTIONS:\\n  A. Yes (Recommended) — Brings: a yes. Asks of you: nothing. Costs: nothing.\\n  B. No — Brings: a no. Asks of you: nothing. Costs: nothing.\\nRECOMMENDATION: A, a sample. Sure: high. Would change it: nothing.\\nRISK CLASS: R1 (answers)   REVERSIBILITY: reversible   BLAST RADIUS: the sample\\nDEFAULT: none   TIMEOUT: none\\n\\n## Context\\n- a sample (source: docs/projects/P-001.md, section 3)\\n\",\"title\":\"P-001-second-question\",\"titleFromFile\":false,\"why\":\"the checks need a question that waits.\",\"options\":[{\"letter\":\"A\",\"text\":\"Yes (Recommended) — Brings: a yes. Asks of you: nothing. Costs: nothing.\"},{\"letter\":\"B\",\"text\":\"No — Brings: a no. Asks of you: nothing. Costs: nothing.\"}],\"recommendation\":\"A, a sample. Sure: high. Would change it: nothing.\",\"recommendationLetter\":\"A\",\"riskClass\":\"R1 (answers)\",\"reversibility\":\"reversible\",\"blastRadius\":\"the sample\",\"default\":\"none\",\"timeout\":\"none\"},\"model-version:7b59a5caab64ba0eb4eacb12af7e3a55206788be\":{\"version\":\"3.10.2\",\"compared\":true},\"root-version:7b59a5caab64ba0eb4eacb12af7e3a55206788be\":{\"version\":\"3.10.2\",\"compared\":true},\"agents-tier:88b9f1ce20b3ee13bd08ec7c5c0c2345d408eb0b\":{\"tier\":null,\"line\":false},\"spec:4bbebb8d50e5cc7eae3eac110034f94e6d07176d\":{\"id\":\"S-001\",\"milestones\":{\"state\":\"ok\",\"ids\":[\"M1\"]},\"hasJoins\":false,\"factsOk\":false,\"status\":\"frozen\"},\"spec:f306da8841dfea95b4239a130738099c44b80711\":{\"id\":\"S-002\",\"milestones\":{\"state\":\"ok\",\"ids\":[\"M1\"]},\"hasJoins\":false,\"factsOk\":false,\"status\":\"frozen\"},\"project-doc:d3d003f260b129d3fd38d733481eec54e7a804db\":{\"milestones\":[{\"lineno\":15,\"id\":\"M4\",\"name\":\"The fourth sample milestone\",\"done\":\"the sample shows it\",\"phase\":\"Build\",\"forItem\":null,\"sprints\":[],\"reached\":null,\"dropped\":false,\"why\":\"the checks need it\"}],\"problems\":[],\"valueTargets\":[],\"valueLines\":[],\"stopRule\":null,\"scopeLimitsOwnersFilled\":true,\"section9\":[\"The owner.\"],\"ownerIsUser\":false,\"standard\":{},\"purpose\":{\"found\":\"no-intent\",\"items\":[]}},\"later-work:602485cc83ae32e2b7252423b7c9145e24d5381f\":{\"title\":\"Later work\",\"items\":[],\"notes\":[]},\"ruling:1573371dccf59809f595702df85db33dc7361815\":{\"ruling\":null,\"proxy\":false,\"line1\":\"# Sample question three: is the sample blue?\",\"line2Proxy\":false,\"milestone\":\"Milestone: M1\"}}",
+  "desk-portfolio-blobs-v2": "{\"pf-ideas:a8707ac1e84c9f11cee84d122de6928fa121c8c7\":{\"ideas\":[]}}",
+  "desk-seen-v1": "{\"lastLooked\":1797789813246}"
+ },
+ "db": {
+  "desk-page-reads": {
+   "version": 1,
+   "stores": {
+    "reads": [
+     [
+      "Service-Desk#page-v4",
+      {
+       "v": 4,
+       "keptAt": null,
+       "version": 70,
+       "built": {
+        "form": 5,
+        "key": "77867d48f915ce51c310f8645c7bd20f08c5dfe3|70|1:145:1123401856|whole|true|",
+        "value": {
+         "events": [
+          {
+           "id": "shumpmaster/Service-Desk/commit/77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Orchestrator run: a hold card",
+           "plain_title": "Orchestrator run: a hold card",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "orchestrator",
+           "on_behalf_of": null,
+           "writer": "the Orchestrator",
+           "occurred_at": "2026-12-13T00:00:00Z",
+           "recorded_at": "2026-12-13T00:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "46",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/89fbfb4d6c8a20a58941fe0e8e74019823841e3c",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Orchestrator run: a merge card",
+           "plain_title": "Orchestrator run: a merge card",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "orchestrator",
+           "on_behalf_of": null,
+           "writer": "the Orchestrator",
+           "occurred_at": "2026-12-12T18:00:00Z",
+           "recorded_at": "2026-12-12T18:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "45",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/89fbfb4d6c8a20a58941fe0e8e74019823841e3c",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/e7548dfb92601bfe040f0e771ffffecd8b9eab15",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Record the answer to the third sample question",
+           "plain_title": "Record the answer to the third sample question",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "chief-of-staff",
+           "on_behalf_of": null,
+           "writer": "agent chief-of-staff",
+           "occurred_at": "2026-12-12T13:00:00Z",
+           "recorded_at": "2026-12-12T13:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "40",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/e7548dfb92601bfe040f0e771ffffecd8b9eab15",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/bbbc0ad4731f4c21292fc164cfbfe67dea892b54",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Ask a sample question that is answered later",
+           "plain_title": "Ask a sample question that is answered later",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "chief-of-staff",
+           "on_behalf_of": null,
+           "writer": "agent chief-of-staff",
+           "occurred_at": "2026-12-12T09:00:00Z",
+           "recorded_at": "2026-12-12T09:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "39",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/bbbc0ad4731f4c21292fc164cfbfe67dea892b54",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/9cd9fb0b24ac885318fe625c5f048f8bb1730596",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Orchestrator run: P-003 waits",
+           "plain_title": "Orchestrator run: P-003 waits",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "orchestrator",
+           "on_behalf_of": null,
+           "writer": "the Orchestrator",
+           "occurred_at": "2026-12-12T06:00:00Z",
+           "recorded_at": "2026-12-12T06:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "38",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/9cd9fb0b24ac885318fe625c5f048f8bb1730596",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/b111f655adc783f3046029aaf8f4326871ada939",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Orchestrator run: open the Build gate",
+           "plain_title": "Orchestrator run: open the Build gate",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "orchestrator",
+           "on_behalf_of": null,
+           "writer": "the Orchestrator",
+           "occurred_at": "2026-12-12T00:00:00Z",
+           "recorded_at": "2026-12-12T00:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "36",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/b111f655adc783f3046029aaf8f4326871ada939",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/9334a1b8f59cd652080f587727e9f6dc2a74a698",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Ask the second sample question",
+           "plain_title": "Ask the second sample question",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "chief-of-staff",
+           "on_behalf_of": null,
+           "writer": "agent chief-of-staff",
+           "occurred_at": "2026-12-11T18:00:00Z",
+           "recorded_at": "2026-12-11T18:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "35",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/9334a1b8f59cd652080f587727e9f6dc2a74a698",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/5c2f9da9c44d002ec179e1c2a69f79051275b4ef",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Ask the first sample question",
+           "plain_title": "Ask the first sample question",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "chief-of-staff",
+           "on_behalf_of": null,
+           "writer": "agent chief-of-staff",
+           "occurred_at": "2026-12-11T12:00:00Z",
+           "recorded_at": "2026-12-11T12:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "34",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/5c2f9da9c44d002ec179e1c2a69f79051275b4ef",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/01462059af423f235febbd6e49ec7cfc1a609dd1",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Orchestrator run: raise a stop card",
+           "plain_title": "Orchestrator run: raise a stop card",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "orchestrator",
+           "on_behalf_of": null,
+           "writer": "the Orchestrator",
+           "occurred_at": "2026-12-11T07:00:00Z",
+           "recorded_at": "2026-12-11T07:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "32",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/01462059af423f235febbd6e49ec7cfc1a609dd1",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/6c4710799997983bad2c08b7076f5415002a6a44",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Add sample memo 24",
+           "plain_title": "Add sample memo 24",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "chief-of-staff",
+           "on_behalf_of": null,
+           "writer": "agent chief-of-staff",
+           "occurred_at": "2026-12-10T22:00:00Z",
+           "recorded_at": "2026-12-10T22:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "31",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/6c4710799997983bad2c08b7076f5415002a6a44",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/1715009abb255be854d3c004e1059cb189b67b6e",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Add sample memo 23",
+           "plain_title": "Add sample memo 23",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "agent researcher",
+           "occurred_at": "2026-12-10T13:00:00Z",
+           "recorded_at": "2026-12-10T13:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "30",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/1715009abb255be854d3c004e1059cb189b67b6e",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/63d1bc41713ddbec19578b3dbc10c8af34dd10da",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Add sample memo 22",
+           "plain_title": "Add sample memo 22",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "agent researcher",
+           "occurred_at": "2026-12-10T04:00:00Z",
+           "recorded_at": "2026-12-10T04:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "29",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/63d1bc41713ddbec19578b3dbc10c8af34dd10da",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/a43968e5cca6c182aff9598edbe6d3f56b806f67",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Add sample memo 21",
+           "plain_title": "Add sample memo 21",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "chief-of-staff",
+           "on_behalf_of": null,
+           "writer": "agent chief-of-staff",
+           "occurred_at": "2026-12-09T19:00:00Z",
+           "recorded_at": "2026-12-09T19:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "28",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/a43968e5cca6c182aff9598edbe6d3f56b806f67",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/44f209457181ce94b698d12fe36f14c21f4250b0",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Add sample memo 20",
+           "plain_title": "Add sample memo 20",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "agent researcher",
+           "occurred_at": "2026-12-09T10:00:00Z",
+           "recorded_at": "2026-12-09T10:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "27",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/44f209457181ce94b698d12fe36f14c21f4250b0",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/177392f96cf7c9540fc119c2d7fa4a756c6eb6ba",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Add sample memo 19",
+           "plain_title": "Add sample memo 19",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "agent researcher",
+           "occurred_at": "2026-12-09T01:00:00Z",
+           "recorded_at": "2026-12-09T01:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "26",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/177392f96cf7c9540fc119c2d7fa4a756c6eb6ba",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/319ace96f9a031fba4835b4344ebe3788535b52d",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Add sample memo 18",
+           "plain_title": "Add sample memo 18",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "chief-of-staff",
+           "on_behalf_of": null,
+           "writer": "agent chief-of-staff",
+           "occurred_at": "2026-12-08T16:00:00Z",
+           "recorded_at": "2026-12-08T16:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "25",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/319ace96f9a031fba4835b4344ebe3788535b52d",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/f678334e0537e1dfb2322bb7fc478113d663f4b4",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Add sample memo 17",
+           "plain_title": "Add sample memo 17",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "agent researcher",
+           "occurred_at": "2026-12-08T07:00:00Z",
+           "recorded_at": "2026-12-08T07:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "24",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/f678334e0537e1dfb2322bb7fc478113d663f4b4",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/44b503c896ed8ec2db06a176024003afed2bf3d4",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Add sample memo 16",
+           "plain_title": "Add sample memo 16",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "agent researcher",
+           "occurred_at": "2026-12-07T22:00:00Z",
+           "recorded_at": "2026-12-07T22:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "23",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/44b503c896ed8ec2db06a176024003afed2bf3d4",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/e1db1a7ac05969dba3206870a21054fc536fd937",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Add sample memo 15",
+           "plain_title": "Add sample memo 15",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "chief-of-staff",
+           "on_behalf_of": null,
+           "writer": "agent chief-of-staff",
+           "occurred_at": "2026-12-07T13:00:00Z",
+           "recorded_at": "2026-12-07T13:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "22",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/e1db1a7ac05969dba3206870a21054fc536fd937",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/c8ad1e082d8c09aab77cf617b693eb53d788acb0",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Add sample memo 14",
+           "plain_title": "Add sample memo 14",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "agent researcher",
+           "occurred_at": "2026-12-07T04:00:00Z",
+           "recorded_at": "2026-12-07T04:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "21",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/c8ad1e082d8c09aab77cf617b693eb53d788acb0",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/8cfdf01f1574918a85f16d74b9651f45eb3c0f34",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Add sample memo 13",
+           "plain_title": "Add sample memo 13",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "agent researcher",
+           "occurred_at": "2026-12-06T19:00:00Z",
+           "recorded_at": "2026-12-06T19:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "20",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/8cfdf01f1574918a85f16d74b9651f45eb3c0f34",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/0ae4a2ac2dbf0fdf40d130db4e20f239405a65ad",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Add sample memo 12",
+           "plain_title": "Add sample memo 12",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "chief-of-staff",
+           "on_behalf_of": null,
+           "writer": "agent chief-of-staff",
+           "occurred_at": "2026-12-06T10:00:00Z",
+           "recorded_at": "2026-12-06T10:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "19",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/0ae4a2ac2dbf0fdf40d130db4e20f239405a65ad",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/e5ff0a09169d1a1600325afc585c20c9553682ea",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Add sample memo 11",
+           "plain_title": "Add sample memo 11",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "agent researcher",
+           "occurred_at": "2026-12-06T01:00:00Z",
+           "recorded_at": "2026-12-06T01:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "18",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/e5ff0a09169d1a1600325afc585c20c9553682ea",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/5f6194e1b2b75b66010501a8c14938f6e55d7785",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Add sample memo 10",
+           "plain_title": "Add sample memo 10",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "agent researcher",
+           "occurred_at": "2026-12-05T16:00:00Z",
+           "recorded_at": "2026-12-05T16:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "17",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/5f6194e1b2b75b66010501a8c14938f6e55d7785",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/a160cc5e8118b791c652b8f405b0240e90ae97e2",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Add sample memo 9",
+           "plain_title": "Add sample memo 9",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "chief-of-staff",
+           "on_behalf_of": null,
+           "writer": "agent chief-of-staff",
+           "occurred_at": "2026-12-05T07:00:00Z",
+           "recorded_at": "2026-12-05T07:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "16",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/a160cc5e8118b791c652b8f405b0240e90ae97e2",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/c2035c5eed5b5cd3ecf6ba723c9d9cdf79957c62",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Add sample memo 8",
+           "plain_title": "Add sample memo 8",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "agent researcher",
+           "occurred_at": "2026-12-04T22:00:00Z",
+           "recorded_at": "2026-12-04T22:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "15",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/c2035c5eed5b5cd3ecf6ba723c9d9cdf79957c62",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/f7012e643a3766dd60b4d1186b5586d4f1f09ce7",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Add sample memo 7",
+           "plain_title": "Add sample memo 7",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "agent researcher",
+           "occurred_at": "2026-12-04T13:00:00Z",
+           "recorded_at": "2026-12-04T13:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "14",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/f7012e643a3766dd60b4d1186b5586d4f1f09ce7",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/0e0c4566dead2d0971203ed3411d82bf052a0319",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Add sample memo 6",
+           "plain_title": "Add sample memo 6",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "chief-of-staff",
+           "on_behalf_of": null,
+           "writer": "agent chief-of-staff",
+           "occurred_at": "2026-12-04T04:00:00Z",
+           "recorded_at": "2026-12-04T04:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "13",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/0e0c4566dead2d0971203ed3411d82bf052a0319",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/6fd1fe4fc0102b6cd3becb06de2973777b2dee21",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Add sample memo 5",
+           "plain_title": "Add sample memo 5",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "agent researcher",
+           "occurred_at": "2026-12-03T19:00:00Z",
+           "recorded_at": "2026-12-03T19:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "12",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/6fd1fe4fc0102b6cd3becb06de2973777b2dee21",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/b620fe219c3322e31182aaeaa83d40e75326e9f6",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Add sample memo 4",
+           "plain_title": "Add sample memo 4",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "agent researcher",
+           "occurred_at": "2026-12-03T10:00:00Z",
+           "recorded_at": "2026-12-03T10:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "11",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/b620fe219c3322e31182aaeaa83d40e75326e9f6",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/6dca55527defa358d20b111fe59488e56453b2e7",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Add sample memo 3",
+           "plain_title": "Add sample memo 3",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "chief-of-staff",
+           "on_behalf_of": null,
+           "writer": "agent chief-of-staff",
+           "occurred_at": "2026-12-03T01:00:00Z",
+           "recorded_at": "2026-12-03T01:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "10",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/6dca55527defa358d20b111fe59488e56453b2e7",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/4b89db1361bb03fa3f310b5249553c40ea605188",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Add sample memo 2",
+           "plain_title": "Add sample memo 2",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "agent researcher",
+           "occurred_at": "2026-12-02T16:00:00Z",
+           "recorded_at": "2026-12-02T16:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "9",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/4b89db1361bb03fa3f310b5249553c40ea605188",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/bc13fcf353c45f2c55c93dfa5b408311afab0b5e",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Add sample memo 1",
+           "plain_title": "Add sample memo 1",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "agent researcher",
+           "occurred_at": "2026-12-02T07:00:00Z",
+           "recorded_at": "2026-12-02T07:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "8",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/bc13fcf353c45f2c55c93dfa5b408311afab0b5e",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/eb245de9598bfe87b009dbf63e0d24fe6dd92665",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Record the first review",
+           "plain_title": "Record the first review",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "orchestrator",
+           "on_behalf_of": null,
+           "writer": "the Orchestrator",
+           "occurred_at": "2026-12-01T21:00:00Z",
+           "recorded_at": "2026-12-01T21:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "7",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/eb245de9598bfe87b009dbf63e0d24fe6dd92665",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/06ff69ac60e3def0f2e281ef91c67eff2a30d1f8",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "File the first sample spec",
+           "plain_title": "File the first sample spec",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "builder",
+           "on_behalf_of": null,
+           "writer": "agent builder",
+           "occurred_at": "2026-12-01T18:00:00Z",
+           "recorded_at": "2026-12-01T18:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "3.1.1",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/06ff69ac60e3def0f2e281ef91c67eff2a30d1f8",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": "shumpmaster/Service-Desk/other/specs/S-001.md@06ff69ac60e3def0f2e281ef91c67eff2a30d1f8#:120"
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/7262768c706e60697dae368409244ca562dc3ef1",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "File the sample plan",
+           "plain_title": "File the sample plan",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "builder",
+           "on_behalf_of": null,
+           "writer": "agent builder",
+           "occurred_at": "2026-12-01T15:00:00Z",
+           "recorded_at": "2026-12-01T15:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "6",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/7262768c706e60697dae368409244ca562dc3ef1",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/c85f429f03a5af566dca549eddeff7e70d041ab2",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Start the sample",
+           "plain_title": "Start the sample",
+           "outcome": "a sample",
+           "state": "done",
+           "state_word": "Done",
+           "who": "builder",
+           "on_behalf_of": null,
+           "writer": "agent builder",
+           "occurred_at": "2026-12-01T12:00:00Z",
+           "recorded_at": "2026-12-01T12:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "5",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/c85f429f03a5af566dca549eddeff7e70d041ab2",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/f92fdfccb9f2adbe9788ebb11145864bd092a97e",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Build the sample change",
+           "plain_title": "Build the sample change",
+           "outcome": "a sample",
+           "state": "unknown",
+           "state_word": "Unknown",
+           "who": "builder",
+           "on_behalf_of": null,
+           "writer": "agent builder",
+           "occurred_at": "2026-12-12T16:00:00Z",
+           "recorded_at": "2026-12-12T16:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "44",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/f92fdfccb9f2adbe9788ebb11145864bd092a97e",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": "shumpmaster/Service-Desk/branch/build/builder/sample"
+          },
+          {
+           "id": "shumpmaster/Service-Desk/commit/6b3b42489728a962051dc67bf83a3db398dedd1f",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "commit",
+           "kind_name": null,
+           "title": "Finish the sample by hand",
+           "plain_title": "Finish the sample by hand",
+           "outcome": "a sample",
+           "state": "unknown",
+           "state_word": "Unknown",
+           "who": "builder",
+           "on_behalf_of": null,
+           "writer": "agent builder",
+           "occurred_at": "2026-12-12T14:00:00Z",
+           "recorded_at": "2026-12-12T14:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "42",
+           "source": "https://github.com/shumpmaster/Service-Desk/commit/6b3b42489728a962051dc67bf83a3db398dedd1f",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": "shumpmaster/Service-Desk/branch/item/Q-900"
+          },
+          {
+           "id": "shumpmaster/Service-Desk/pull request/701",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "pull request",
+           "kind_name": null,
+           "title": "Sample pull request: change the sample",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "other",
+           "state_word": "open",
+           "who": "builder",
+           "on_behalf_of": null,
+           "writer": "GitHub",
+           "occurred_at": "2026-12-12T17:00:00Z",
+           "recorded_at": "2026-12-12T17:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": [
+            "M1"
+           ],
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "3.1.3",
+           "source": "https://github.com/shumpmaster/Service-Desk/pull/701",
+           "links": [
+            "https://github.com/shumpmaster/Service-Desk/commit/f92fdfccb9f2adbe9788ebb11145864bd092a97e"
+           ],
+           "reconstructed": true,
+           "supported_by": [
+            "https://github.com/shumpmaster/Service-Desk/commit/f92fdfccb9f2adbe9788ebb11145864bd092a97e"
+           ],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null,
+           "purpose": "not recorded"
+          },
+          {
+           "id": "shumpmaster/Service-Desk/branch/build/builder/sample",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "branch",
+           "kind_name": null,
+           "title": "Build the sample change",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "other",
+           "state_word": "open",
+           "who": "builder",
+           "on_behalf_of": null,
+           "writer": "agent builder",
+           "occurred_at": "not recorded",
+           "recorded_at": "2026-12-12T16:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "43",
+           "source": "https://github.com/shumpmaster/Service-Desk/tree/build/builder/sample",
+           "links": [
+            "https://github.com/shumpmaster/Service-Desk/pull/701",
+            "https://github.com/shumpmaster/Service-Desk/commit/f92fdfccb9f2adbe9788ebb11145864bd092a97e"
+           ],
+           "reconstructed": true,
+           "supported_by": [
+            "https://github.com/shumpmaster/Service-Desk/commit/f92fdfccb9f2adbe9788ebb11145864bd092a97e"
+           ],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/branch/item/Q-900",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "branch",
+           "kind_name": null,
+           "title": "Finish the sample by hand",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "unknown",
+           "state_word": "Unknown",
+           "who": "builder",
+           "on_behalf_of": null,
+           "writer": "agent builder",
+           "occurred_at": "not recorded",
+           "recorded_at": "2026-12-12T14:00:00Z",
+           "offset_known": true,
+           "piece": "not recorded",
+           "milestones": "not recorded",
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "41",
+           "source": "https://github.com/shumpmaster/Service-Desk/tree/item/Q-900",
+           "links": [
+            "https://github.com/shumpmaster/Service-Desk/commit/6b3b42489728a962051dc67bf83a3db398dedd1f"
+           ],
+           "reconstructed": true,
+           "supported_by": [
+            "https://github.com/shumpmaster/Service-Desk/commit/6b3b42489728a962051dc67bf83a3db398dedd1f"
+           ],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/stop/queue/P-001-stop-1.md",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "stop",
+           "kind_name": null,
+           "title": "Decision card — P-001 stop-1",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "waiting on you",
+           "state_word": "Waiting on you",
+           "who": "not recorded",
+           "on_behalf_of": null,
+           "writer": "not recorded",
+           "occurred_at": "not recorded",
+           "recorded_at": "2026-12-11T07:00:00Z",
+           "offset_known": true,
+           "piece": "P-001",
+           "milestones": "not recorded",
+           "session": "not recorded",
+           "number": "33",
+           "source": "queue/P-001-stop-1.md@77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "links": [
+            "dispatch-log/2026-12.jsonl:1@77867d48f915ce51c310f8645c7bd20f08c5dfe3"
+           ],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": true,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/gate/queue/P-002-criteria-2.md",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "gate",
+           "kind_name": null,
+           "title": "Decision card — P-002 criteria-2",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "waiting on you",
+           "state_word": "Waiting on you",
+           "who": "not recorded",
+           "on_behalf_of": null,
+           "writer": "not recorded",
+           "occurred_at": "not recorded",
+           "recorded_at": "2026-12-12T00:00:00Z",
+           "offset_known": true,
+           "piece": "P-002",
+           "milestones": "not recorded",
+           "session": "not recorded",
+           "number": "37",
+           "source": "queue/P-002-criteria-2.md@77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "links": [
+            "dispatch-log/2026-12.jsonl:3@77867d48f915ce51c310f8645c7bd20f08c5dfe3"
+           ],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": true,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/review/reviews/S-001/plan.md",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "review",
+           "kind_name": null,
+           "title": "not recorded",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "passed",
+           "state_word": "Passed",
+           "who": "critic",
+           "on_behalf_of": null,
+           "writer": "not recorded",
+           "occurred_at": "not recorded",
+           "recorded_at": "not recorded",
+           "offset_known": true,
+           "piece": "P-001",
+           "milestones": [
+            "M1"
+           ],
+           "session": "not recorded",
+           "number": "3.1.28",
+           "source": "reviews/S-001/plan.md@77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/research/research/Q-101-memo.md",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "research",
+           "kind_name": null,
+           "title": "Sample memo 1",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "not recorded",
+           "occurred_at": "not recorded",
+           "recorded_at": "not recorded",
+           "offset_known": true,
+           "piece": "Q-101",
+           "milestones": [
+            "M1"
+           ],
+           "session": "not recorded",
+           "number": "3.1.4",
+           "source": "research/Q-101-memo.md@77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/research/research/Q-102-memo.md",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "research",
+           "kind_name": null,
+           "title": "Sample memo 2",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "not recorded",
+           "occurred_at": "not recorded",
+           "recorded_at": "not recorded",
+           "offset_known": true,
+           "piece": "Q-102",
+           "milestones": [
+            "M1"
+           ],
+           "session": "not recorded",
+           "number": "3.1.5",
+           "source": "research/Q-102-memo.md@77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/research/research/Q-103-memo.md",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "research",
+           "kind_name": null,
+           "title": "Sample memo 3",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "not recorded",
+           "occurred_at": "not recorded",
+           "recorded_at": "not recorded",
+           "offset_known": true,
+           "piece": "Q-103",
+           "milestones": [
+            "M1"
+           ],
+           "session": "not recorded",
+           "number": "3.1.6",
+           "source": "research/Q-103-memo.md@77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/research/research/Q-104-memo.md",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "research",
+           "kind_name": null,
+           "title": "Sample memo 4",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "not recorded",
+           "occurred_at": "not recorded",
+           "recorded_at": "not recorded",
+           "offset_known": true,
+           "piece": "Q-104",
+           "milestones": [
+            "M1"
+           ],
+           "session": "not recorded",
+           "number": "3.1.7",
+           "source": "research/Q-104-memo.md@77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/research/research/Q-105-memo.md",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "research",
+           "kind_name": null,
+           "title": "Sample memo 5",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "not recorded",
+           "occurred_at": "not recorded",
+           "recorded_at": "not recorded",
+           "offset_known": true,
+           "piece": "Q-105",
+           "milestones": [
+            "M1"
+           ],
+           "session": "not recorded",
+           "number": "3.1.8",
+           "source": "research/Q-105-memo.md@77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/research/research/Q-106-memo.md",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "research",
+           "kind_name": null,
+           "title": "Sample memo 6",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "not recorded",
+           "occurred_at": "not recorded",
+           "recorded_at": "not recorded",
+           "offset_known": true,
+           "piece": "Q-106",
+           "milestones": [
+            "M1"
+           ],
+           "session": "not recorded",
+           "number": "3.1.9",
+           "source": "research/Q-106-memo.md@77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/research/research/Q-107-memo.md",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "research",
+           "kind_name": null,
+           "title": "Sample memo 7",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "not recorded",
+           "occurred_at": "not recorded",
+           "recorded_at": "not recorded",
+           "offset_known": true,
+           "piece": "Q-107",
+           "milestones": [
+            "M1"
+           ],
+           "session": "not recorded",
+           "number": "3.1.10",
+           "source": "research/Q-107-memo.md@77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/research/research/Q-108-memo.md",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "research",
+           "kind_name": null,
+           "title": "Sample memo 8",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "not recorded",
+           "occurred_at": "not recorded",
+           "recorded_at": "not recorded",
+           "offset_known": true,
+           "piece": "Q-108",
+           "milestones": [
+            "M1"
+           ],
+           "session": "not recorded",
+           "number": "3.1.11",
+           "source": "research/Q-108-memo.md@77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/research/research/Q-109-memo.md",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "research",
+           "kind_name": null,
+           "title": "Sample memo 9",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "not recorded",
+           "occurred_at": "not recorded",
+           "recorded_at": "not recorded",
+           "offset_known": true,
+           "piece": "Q-109",
+           "milestones": [
+            "M1"
+           ],
+           "session": "not recorded",
+           "number": "3.1.12",
+           "source": "research/Q-109-memo.md@77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/research/research/Q-110-memo.md",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "research",
+           "kind_name": null,
+           "title": "Sample memo 10",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "not recorded",
+           "occurred_at": "not recorded",
+           "recorded_at": "not recorded",
+           "offset_known": true,
+           "piece": "Q-110",
+           "milestones": [
+            "M1"
+           ],
+           "session": "not recorded",
+           "number": "3.1.13",
+           "source": "research/Q-110-memo.md@77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/research/research/Q-111-memo.md",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "research",
+           "kind_name": null,
+           "title": "Sample memo 11",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "not recorded",
+           "occurred_at": "not recorded",
+           "recorded_at": "not recorded",
+           "offset_known": true,
+           "piece": "Q-111",
+           "milestones": [
+            "M1"
+           ],
+           "session": "not recorded",
+           "number": "3.1.14",
+           "source": "research/Q-111-memo.md@77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/research/research/Q-112-memo.md",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "research",
+           "kind_name": null,
+           "title": "Sample memo 12",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "not recorded",
+           "occurred_at": "not recorded",
+           "recorded_at": "not recorded",
+           "offset_known": true,
+           "piece": "Q-112",
+           "milestones": [
+            "M1"
+           ],
+           "session": "not recorded",
+           "number": "3.1.15",
+           "source": "research/Q-112-memo.md@77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/research/research/Q-113-memo.md",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "research",
+           "kind_name": null,
+           "title": "Sample memo 13",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "not recorded",
+           "occurred_at": "not recorded",
+           "recorded_at": "not recorded",
+           "offset_known": true,
+           "piece": "Q-113",
+           "milestones": [
+            "M1"
+           ],
+           "session": "not recorded",
+           "number": "3.1.16",
+           "source": "research/Q-113-memo.md@77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/research/research/Q-114-memo.md",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "research",
+           "kind_name": null,
+           "title": "Sample memo 14",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "not recorded",
+           "occurred_at": "not recorded",
+           "recorded_at": "not recorded",
+           "offset_known": true,
+           "piece": "Q-114",
+           "milestones": [
+            "M1"
+           ],
+           "session": "not recorded",
+           "number": "3.1.17",
+           "source": "research/Q-114-memo.md@77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/research/research/Q-115-memo.md",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "research",
+           "kind_name": null,
+           "title": "Sample memo 15",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "not recorded",
+           "occurred_at": "not recorded",
+           "recorded_at": "not recorded",
+           "offset_known": true,
+           "piece": "Q-115",
+           "milestones": [
+            "M1"
+           ],
+           "session": "not recorded",
+           "number": "3.1.18",
+           "source": "research/Q-115-memo.md@77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/research/research/Q-116-memo.md",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "research",
+           "kind_name": null,
+           "title": "Sample memo 16",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "not recorded",
+           "occurred_at": "not recorded",
+           "recorded_at": "not recorded",
+           "offset_known": true,
+           "piece": "Q-116",
+           "milestones": [
+            "M1"
+           ],
+           "session": "not recorded",
+           "number": "3.1.19",
+           "source": "research/Q-116-memo.md@77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/research/research/Q-117-memo.md",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "research",
+           "kind_name": null,
+           "title": "Sample memo 17",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "not recorded",
+           "occurred_at": "not recorded",
+           "recorded_at": "not recorded",
+           "offset_known": true,
+           "piece": "Q-117",
+           "milestones": [
+            "M1"
+           ],
+           "session": "not recorded",
+           "number": "3.1.20",
+           "source": "research/Q-117-memo.md@77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/research/research/Q-118-memo.md",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "research",
+           "kind_name": null,
+           "title": "Sample memo 18",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "not recorded",
+           "occurred_at": "not recorded",
+           "recorded_at": "not recorded",
+           "offset_known": true,
+           "piece": "Q-118",
+           "milestones": [
+            "M1"
+           ],
+           "session": "not recorded",
+           "number": "3.1.21",
+           "source": "research/Q-118-memo.md@77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/research/research/Q-119-memo.md",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "research",
+           "kind_name": null,
+           "title": "Sample memo 19",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "not recorded",
+           "occurred_at": "not recorded",
+           "recorded_at": "not recorded",
+           "offset_known": true,
+           "piece": "Q-119",
+           "milestones": [
+            "M1"
+           ],
+           "session": "not recorded",
+           "number": "3.1.22",
+           "source": "research/Q-119-memo.md@77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/research/research/Q-120-memo.md",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "research",
+           "kind_name": null,
+           "title": "Sample memo 20",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "not recorded",
+           "occurred_at": "not recorded",
+           "recorded_at": "not recorded",
+           "offset_known": true,
+           "piece": "Q-120",
+           "milestones": [
+            "M1"
+           ],
+           "session": "not recorded",
+           "number": "3.1.23",
+           "source": "research/Q-120-memo.md@77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/research/research/Q-121-memo.md",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "research",
+           "kind_name": null,
+           "title": "Sample memo 21",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "not recorded",
+           "occurred_at": "not recorded",
+           "recorded_at": "not recorded",
+           "offset_known": true,
+           "piece": "Q-121",
+           "milestones": [
+            "M1"
+           ],
+           "session": "not recorded",
+           "number": "3.1.24",
+           "source": "research/Q-121-memo.md@77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/research/research/Q-122-memo.md",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "research",
+           "kind_name": null,
+           "title": "Sample memo 22",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "not recorded",
+           "occurred_at": "not recorded",
+           "recorded_at": "not recorded",
+           "offset_known": true,
+           "piece": "Q-122",
+           "milestones": [
+            "M1"
+           ],
+           "session": "not recorded",
+           "number": "3.1.25",
+           "source": "research/Q-122-memo.md@77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/research/research/Q-123-memo.md",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "research",
+           "kind_name": null,
+           "title": "Sample memo 23",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "not recorded",
+           "occurred_at": "not recorded",
+           "recorded_at": "not recorded",
+           "offset_known": true,
+           "piece": "Q-123",
+           "milestones": [
+            "M1"
+           ],
+           "session": "not recorded",
+           "number": "3.1.26",
+           "source": "research/Q-123-memo.md@77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/research/research/Q-124-memo.md",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "research",
+           "kind_name": null,
+           "title": "Sample memo 24",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "done",
+           "state_word": "Done",
+           "who": "researcher",
+           "on_behalf_of": null,
+           "writer": "not recorded",
+           "occurred_at": "not recorded",
+           "recorded_at": "not recorded",
+           "offset_known": true,
+           "piece": "Q-124",
+           "milestones": [
+            "M1"
+           ],
+           "session": "not recorded",
+           "number": "3.1.27",
+           "source": "research/Q-124-memo.md@77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "links": [],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          },
+          {
+           "id": "shumpmaster/Service-Desk/other/specs/S-001.md@06ff69ac60e3def0f2e281ef91c67eff2a30d1f8#:120",
+           "project": "shumpmaster/Service-Desk",
+           "kind": "other",
+           "kind_name": "A spec is frozen",
+           "title": "Spec S-001 — The first sample",
+           "plain_title": "not recorded",
+           "outcome": "not recorded",
+           "state": "unknown",
+           "state_word": "Unknown",
+           "who": "builder",
+           "on_behalf_of": null,
+           "writer": "agent builder",
+           "occurred_at": "2026-12-01T18:00:00Z",
+           "recorded_at": "2026-12-01T18:00:00Z",
+           "offset_known": true,
+           "piece": "P-001",
+           "milestones": [
+            "M1"
+           ],
+           "session": {
+            "id": "s027-sample",
+            "from": "trailer"
+           },
+           "number": "3.1.2",
+           "source": "specs/S-001.md@06ff69ac60e3def0f2e281ef91c67eff2a30d1f8",
+           "links": [
+            "specs/S-001.md@77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+            "https://github.com/shumpmaster/Service-Desk/commit/06ff69ac60e3def0f2e281ef91c67eff2a30d1f8"
+           ],
+           "reconstructed": false,
+           "supported_by": [],
+           "kept": "kept",
+           "waits_on_owner": false,
+           "follows": [],
+           "rolls_into": null
+          }
+         ],
+         "levels": [
+          {
+           "project": "shumpmaster/Service-Desk",
+           "item": "phase",
+           "number": "3",
+           "phase": "Build",
+           "code": null
+          },
+          {
+           "project": "shumpmaster/Service-Desk",
+           "item": "milestone",
+           "number": "3.1",
+           "phase": "Build",
+           "code": "M1"
+          }
+         ],
+         "offMain": [],
+         "sessions": [],
+         "plans": {
+          "docs/projects/P-001.md": "# Project document — the sample (P-001)\n\n# Part 1 — The brief\n\n## 1. Scope\nA sample project for the S-027 checks.\n\n## 2. Strategy\nSmall and whole.\n\n## 3. The 25,000-foot plan\nThe deliverables:\n- **D1 — The sample**: one thing.\n\n- The first sample milestone (M1) · done when the sample shows it · phase: Build · why: the checks need it\n- The second sample milestone (M2) · done when the sample shows it · phase: Build · why: the checks need it\n\n## 4. Owners\nThe owner.\n\n## 5. Limits\nNone.\n\n## 6. Value and stop rule\nNone.\n\n## 7. Solid foundation\nNone.\n\n## 8. Clear and consistent\nNone.\n\n## 9. The target user\nThe owner.\n",
+          "docs/projects/P-002.md": "# Project document — the second sample (P-002)\n\n# Part 1 — The brief\n\n## 1. Scope\nA sample project for the S-027 checks.\n\n## 2. Strategy\nSmall and whole.\n\n## 3. The 25,000-foot plan\nThe deliverables:\n- **D1 — The sample**: one thing.\n\n- The third sample milestone (M3) · done when the sample shows it · phase: Build · why: the checks need it\n\n## 4. Owners\nThe owner.\n\n## 5. Limits\nNone.\n\n## 6. Value and stop rule\nNone.\n\n## 7. Solid foundation\nNone.\n\n## 8. Clear and consistent\nNone.\n\n## 9. The target user\nThe owner.\n",
+          "docs/projects/P-003.md": "# Project document — the third sample (P-003)\n\n# Part 1 — The brief\n\n## 1. Scope\nA sample project for the S-027 checks.\n\n## 2. Strategy\nSmall and whole.\n\n## 3. The 25,000-foot plan\nThe deliverables:\n- **D1 — The sample**: one thing.\n\n- The fourth sample milestone (M4) · done when the sample shows it · phase: Build · why: the checks need it\n\n## 4. Owners\nThe owner.\n\n## 5. Limits\nNone.\n\n## 6. Value and stop rule\nNone.\n\n## 7. Solid foundation\nNone.\n\n## 8. Clear and consistent\nNone.\n\n## 9. The target user\nThe owner.\n"
+         }
+        }
+       },
+       "pinned": "77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+       "cur": "77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+       "queued": "77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+       "list": {
+        "sha": "77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+        "last": 1,
+        "got": [
+         1
+        ],
+        "done": true
+       },
+       "commits": [
+        {
+         "sha": "77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+         "parents": [
+          {
+           "sha": "89fbfb4d6c8a20a58941fe0e8e74019823841e3c"
+          }
+         ],
+         "commit": {
+          "message": "Orchestrator run: a hold card\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "orchestrator",
+           "date": "2026-12-13T00:00:00Z",
+           "email": "orchestrator@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-13T00:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "89fbfb4d6c8a20a58941fe0e8e74019823841e3c",
+         "parents": [
+          {
+           "sha": "e7548dfb92601bfe040f0e771ffffecd8b9eab15"
+          }
+         ],
+         "commit": {
+          "message": "Orchestrator run: a merge card\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "orchestrator",
+           "date": "2026-12-12T18:00:00Z",
+           "email": "orchestrator@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-12T18:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "e7548dfb92601bfe040f0e771ffffecd8b9eab15",
+         "parents": [
+          {
+           "sha": "bbbc0ad4731f4c21292fc164cfbfe67dea892b54"
+          }
+         ],
+         "commit": {
+          "message": "Record the answer to the third sample question\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "chief-of-staff",
+           "date": "2026-12-12T13:00:00Z",
+           "email": "chief-of-staff@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-12T13:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "bbbc0ad4731f4c21292fc164cfbfe67dea892b54",
+         "parents": [
+          {
+           "sha": "9cd9fb0b24ac885318fe625c5f048f8bb1730596"
+          }
+         ],
+         "commit": {
+          "message": "Ask a sample question that is answered later\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "chief-of-staff",
+           "date": "2026-12-12T09:00:00Z",
+           "email": "chief-of-staff@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-12T09:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "9cd9fb0b24ac885318fe625c5f048f8bb1730596",
+         "parents": [
+          {
+           "sha": "b111f655adc783f3046029aaf8f4326871ada939"
+          }
+         ],
+         "commit": {
+          "message": "Orchestrator run: P-003 waits\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "orchestrator",
+           "date": "2026-12-12T06:00:00Z",
+           "email": "orchestrator@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-12T06:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "b111f655adc783f3046029aaf8f4326871ada939",
+         "parents": [
+          {
+           "sha": "9334a1b8f59cd652080f587727e9f6dc2a74a698"
+          }
+         ],
+         "commit": {
+          "message": "Orchestrator run: open the Build gate\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "orchestrator",
+           "date": "2026-12-12T00:00:00Z",
+           "email": "orchestrator@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-12T00:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "9334a1b8f59cd652080f587727e9f6dc2a74a698",
+         "parents": [
+          {
+           "sha": "5c2f9da9c44d002ec179e1c2a69f79051275b4ef"
+          }
+         ],
+         "commit": {
+          "message": "Ask the second sample question\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "chief-of-staff",
+           "date": "2026-12-11T18:00:00Z",
+           "email": "chief-of-staff@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-11T18:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "5c2f9da9c44d002ec179e1c2a69f79051275b4ef",
+         "parents": [
+          {
+           "sha": "01462059af423f235febbd6e49ec7cfc1a609dd1"
+          }
+         ],
+         "commit": {
+          "message": "Ask the first sample question\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "chief-of-staff",
+           "date": "2026-12-11T12:00:00Z",
+           "email": "chief-of-staff@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-11T12:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "01462059af423f235febbd6e49ec7cfc1a609dd1",
+         "parents": [
+          {
+           "sha": "6c4710799997983bad2c08b7076f5415002a6a44"
+          }
+         ],
+         "commit": {
+          "message": "Orchestrator run: raise a stop card\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "orchestrator",
+           "date": "2026-12-11T07:00:00Z",
+           "email": "orchestrator@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-11T07:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "6c4710799997983bad2c08b7076f5415002a6a44",
+         "parents": [
+          {
+           "sha": "1715009abb255be854d3c004e1059cb189b67b6e"
+          }
+         ],
+         "commit": {
+          "message": "Add sample memo 24\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "chief-of-staff",
+           "date": "2026-12-10T22:00:00Z",
+           "email": "chief-of-staff@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-10T22:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "1715009abb255be854d3c004e1059cb189b67b6e",
+         "parents": [
+          {
+           "sha": "63d1bc41713ddbec19578b3dbc10c8af34dd10da"
+          }
+         ],
+         "commit": {
+          "message": "Add sample memo 23\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "researcher",
+           "date": "2026-12-10T13:00:00Z",
+           "email": "researcher@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-10T13:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "63d1bc41713ddbec19578b3dbc10c8af34dd10da",
+         "parents": [
+          {
+           "sha": "a43968e5cca6c182aff9598edbe6d3f56b806f67"
+          }
+         ],
+         "commit": {
+          "message": "Add sample memo 22\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "researcher",
+           "date": "2026-12-10T04:00:00Z",
+           "email": "researcher@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-10T04:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "a43968e5cca6c182aff9598edbe6d3f56b806f67",
+         "parents": [
+          {
+           "sha": "44f209457181ce94b698d12fe36f14c21f4250b0"
+          }
+         ],
+         "commit": {
+          "message": "Add sample memo 21\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "chief-of-staff",
+           "date": "2026-12-09T19:00:00Z",
+           "email": "chief-of-staff@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-09T19:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "44f209457181ce94b698d12fe36f14c21f4250b0",
+         "parents": [
+          {
+           "sha": "177392f96cf7c9540fc119c2d7fa4a756c6eb6ba"
+          }
+         ],
+         "commit": {
+          "message": "Add sample memo 20\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "researcher",
+           "date": "2026-12-09T10:00:00Z",
+           "email": "researcher@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-09T10:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "177392f96cf7c9540fc119c2d7fa4a756c6eb6ba",
+         "parents": [
+          {
+           "sha": "319ace96f9a031fba4835b4344ebe3788535b52d"
+          }
+         ],
+         "commit": {
+          "message": "Add sample memo 19\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "researcher",
+           "date": "2026-12-09T01:00:00Z",
+           "email": "researcher@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-09T01:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "319ace96f9a031fba4835b4344ebe3788535b52d",
+         "parents": [
+          {
+           "sha": "f678334e0537e1dfb2322bb7fc478113d663f4b4"
+          }
+         ],
+         "commit": {
+          "message": "Add sample memo 18\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "chief-of-staff",
+           "date": "2026-12-08T16:00:00Z",
+           "email": "chief-of-staff@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-08T16:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "f678334e0537e1dfb2322bb7fc478113d663f4b4",
+         "parents": [
+          {
+           "sha": "44b503c896ed8ec2db06a176024003afed2bf3d4"
+          }
+         ],
+         "commit": {
+          "message": "Add sample memo 17\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "researcher",
+           "date": "2026-12-08T07:00:00Z",
+           "email": "researcher@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-08T07:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "44b503c896ed8ec2db06a176024003afed2bf3d4",
+         "parents": [
+          {
+           "sha": "e1db1a7ac05969dba3206870a21054fc536fd937"
+          }
+         ],
+         "commit": {
+          "message": "Add sample memo 16\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "researcher",
+           "date": "2026-12-07T22:00:00Z",
+           "email": "researcher@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-07T22:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "e1db1a7ac05969dba3206870a21054fc536fd937",
+         "parents": [
+          {
+           "sha": "c8ad1e082d8c09aab77cf617b693eb53d788acb0"
+          }
+         ],
+         "commit": {
+          "message": "Add sample memo 15\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "chief-of-staff",
+           "date": "2026-12-07T13:00:00Z",
+           "email": "chief-of-staff@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-07T13:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "c8ad1e082d8c09aab77cf617b693eb53d788acb0",
+         "parents": [
+          {
+           "sha": "8cfdf01f1574918a85f16d74b9651f45eb3c0f34"
+          }
+         ],
+         "commit": {
+          "message": "Add sample memo 14\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "researcher",
+           "date": "2026-12-07T04:00:00Z",
+           "email": "researcher@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-07T04:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "8cfdf01f1574918a85f16d74b9651f45eb3c0f34",
+         "parents": [
+          {
+           "sha": "0ae4a2ac2dbf0fdf40d130db4e20f239405a65ad"
+          }
+         ],
+         "commit": {
+          "message": "Add sample memo 13\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "researcher",
+           "date": "2026-12-06T19:00:00Z",
+           "email": "researcher@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-06T19:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "0ae4a2ac2dbf0fdf40d130db4e20f239405a65ad",
+         "parents": [
+          {
+           "sha": "e5ff0a09169d1a1600325afc585c20c9553682ea"
+          }
+         ],
+         "commit": {
+          "message": "Add sample memo 12\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "chief-of-staff",
+           "date": "2026-12-06T10:00:00Z",
+           "email": "chief-of-staff@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-06T10:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "e5ff0a09169d1a1600325afc585c20c9553682ea",
+         "parents": [
+          {
+           "sha": "5f6194e1b2b75b66010501a8c14938f6e55d7785"
+          }
+         ],
+         "commit": {
+          "message": "Add sample memo 11\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "researcher",
+           "date": "2026-12-06T01:00:00Z",
+           "email": "researcher@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-06T01:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "5f6194e1b2b75b66010501a8c14938f6e55d7785",
+         "parents": [
+          {
+           "sha": "a160cc5e8118b791c652b8f405b0240e90ae97e2"
+          }
+         ],
+         "commit": {
+          "message": "Add sample memo 10\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "researcher",
+           "date": "2026-12-05T16:00:00Z",
+           "email": "researcher@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-05T16:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "a160cc5e8118b791c652b8f405b0240e90ae97e2",
+         "parents": [
+          {
+           "sha": "c2035c5eed5b5cd3ecf6ba723c9d9cdf79957c62"
+          }
+         ],
+         "commit": {
+          "message": "Add sample memo 9\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "chief-of-staff",
+           "date": "2026-12-05T07:00:00Z",
+           "email": "chief-of-staff@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-05T07:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "c2035c5eed5b5cd3ecf6ba723c9d9cdf79957c62",
+         "parents": [
+          {
+           "sha": "f7012e643a3766dd60b4d1186b5586d4f1f09ce7"
+          }
+         ],
+         "commit": {
+          "message": "Add sample memo 8\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "researcher",
+           "date": "2026-12-04T22:00:00Z",
+           "email": "researcher@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-04T22:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "f7012e643a3766dd60b4d1186b5586d4f1f09ce7",
+         "parents": [
+          {
+           "sha": "0e0c4566dead2d0971203ed3411d82bf052a0319"
+          }
+         ],
+         "commit": {
+          "message": "Add sample memo 7\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "researcher",
+           "date": "2026-12-04T13:00:00Z",
+           "email": "researcher@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-04T13:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "0e0c4566dead2d0971203ed3411d82bf052a0319",
+         "parents": [
+          {
+           "sha": "6fd1fe4fc0102b6cd3becb06de2973777b2dee21"
+          }
+         ],
+         "commit": {
+          "message": "Add sample memo 6\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "chief-of-staff",
+           "date": "2026-12-04T04:00:00Z",
+           "email": "chief-of-staff@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-04T04:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "6fd1fe4fc0102b6cd3becb06de2973777b2dee21",
+         "parents": [
+          {
+           "sha": "b620fe219c3322e31182aaeaa83d40e75326e9f6"
+          }
+         ],
+         "commit": {
+          "message": "Add sample memo 5\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "researcher",
+           "date": "2026-12-03T19:00:00Z",
+           "email": "researcher@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-03T19:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "b620fe219c3322e31182aaeaa83d40e75326e9f6",
+         "parents": [
+          {
+           "sha": "6dca55527defa358d20b111fe59488e56453b2e7"
+          }
+         ],
+         "commit": {
+          "message": "Add sample memo 4\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "researcher",
+           "date": "2026-12-03T10:00:00Z",
+           "email": "researcher@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-03T10:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "6dca55527defa358d20b111fe59488e56453b2e7",
+         "parents": [
+          {
+           "sha": "4b89db1361bb03fa3f310b5249553c40ea605188"
+          }
+         ],
+         "commit": {
+          "message": "Add sample memo 3\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "chief-of-staff",
+           "date": "2026-12-03T01:00:00Z",
+           "email": "chief-of-staff@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-03T01:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "4b89db1361bb03fa3f310b5249553c40ea605188",
+         "parents": [
+          {
+           "sha": "bc13fcf353c45f2c55c93dfa5b408311afab0b5e"
+          }
+         ],
+         "commit": {
+          "message": "Add sample memo 2\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "researcher",
+           "date": "2026-12-02T16:00:00Z",
+           "email": "researcher@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-02T16:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "bc13fcf353c45f2c55c93dfa5b408311afab0b5e",
+         "parents": [
+          {
+           "sha": "eb245de9598bfe87b009dbf63e0d24fe6dd92665"
+          }
+         ],
+         "commit": {
+          "message": "Add sample memo 1\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "researcher",
+           "date": "2026-12-02T07:00:00Z",
+           "email": "researcher@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-02T07:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "eb245de9598bfe87b009dbf63e0d24fe6dd92665",
+         "parents": [
+          {
+           "sha": "06ff69ac60e3def0f2e281ef91c67eff2a30d1f8"
+          }
+         ],
+         "commit": {
+          "message": "Record the first review\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "orchestrator",
+           "date": "2026-12-01T21:00:00Z",
+           "email": "orchestrator@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-01T21:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "06ff69ac60e3def0f2e281ef91c67eff2a30d1f8",
+         "parents": [
+          {
+           "sha": "7262768c706e60697dae368409244ca562dc3ef1"
+          }
+         ],
+         "commit": {
+          "message": "File the first sample spec\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "builder",
+           "date": "2026-12-01T18:00:00Z",
+           "email": "builder@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-01T18:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "7262768c706e60697dae368409244ca562dc3ef1",
+         "parents": [
+          {
+           "sha": "c85f429f03a5af566dca549eddeff7e70d041ab2"
+          }
+         ],
+         "commit": {
+          "message": "File the sample plan\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "builder",
+           "date": "2026-12-01T15:00:00Z",
+           "email": "builder@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-01T15:00:00Z"
+          }
+         }
+        },
+        {
+         "sha": "c85f429f03a5af566dca549eddeff7e70d041ab2",
+         "parents": [],
+         "commit": {
+          "message": "Start the sample\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "builder",
+           "date": "2026-12-01T12:00:00Z",
+           "email": "builder@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-01T12:00:00Z"
+          }
+         }
+        }
+       ],
+       "extra": [],
+       "branches": {
+        "list": [
+         {
+          "name": "build/builder/sample",
+          "commit": {
+           "sha": "f92fdfccb9f2adbe9788ebb11145864bd092a97e",
+           "parents": [
+            {
+             "sha": "e7548dfb92601bfe040f0e771ffffecd8b9eab15"
+            }
+           ],
+           "commit": {
+            "message": "Build the sample change\n\nOutcome: a sample\nAgent-Session: s027-sample",
+            "author": {
+             "name": "builder",
+             "date": "2026-12-12T16:00:00Z"
+            },
+            "committer": {
+             "date": "2026-12-12T16:00:00Z"
+            }
+           }
+          }
+         },
+         {
+          "name": "item/Q-900",
+          "commit": {
+           "sha": "6b3b42489728a962051dc67bf83a3db398dedd1f",
+           "parents": [
+            {
+             "sha": "4b89db1361bb03fa3f310b5249553c40ea605188"
+            }
+           ],
+           "commit": {
+            "message": "Finish the sample by hand\n\nOutcome: a sample\nAgent-Session: s027-sample",
+            "author": {
+             "name": "builder",
+             "date": "2026-12-12T14:00:00Z"
+            },
+            "committer": {
+             "date": "2026-12-12T14:00:00Z"
+            }
+           }
+          }
+         },
+         {
+          "name": "main",
+          "commit": {
+           "sha": "77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+           "parents": [
+            {
+             "sha": "89fbfb4d6c8a20a58941fe0e8e74019823841e3c"
+            }
+           ],
+           "commit": {
+            "message": "Orchestrator run: a hold card\n\nOutcome: a sample\nAgent-Session: s027-sample",
+            "author": {
+             "name": "orchestrator",
+             "date": "2026-12-13T00:00:00Z"
+            },
+            "committer": {
+             "date": "2026-12-13T00:00:00Z"
+            }
+           }
+          }
+         }
+        ],
+        "at": 1797789613032
+       },
+       "files": {
+        "decisions/questions/P-001-answered-question.md": "1573371dccf59809f595702df85db33dc7361815",
+        "dispatch-log/2026-12.jsonl": "36bcd5eee0f56c1038819d4e5e61d727f0a0f04d",
+        "docs/projects/P-001.md": "1a2321bd4b9765bf5071cbe68e4179e76c8b8921",
+        "docs/projects/P-002.md": "8d3ccb68a9a36a347b7c101cbf6dcd1d42bf07dc",
+        "docs/projects/P-003.md": "d3d003f260b129d3fd38d733481eec54e7a804db",
+        "governance/OPERATING_MODEL_VERSION": "7b59a5caab64ba0eb4eacb12af7e3a55206788be",
+        "intake/later-work.md": "602485cc83ae32e2b7252423b7c9145e24d5381f",
+        "queue/P-001-stop-1.md": "8714664902332002d453dc0a1cb42d556b57206d",
+        "queue/P-002-criteria-2.md": "de8ed2ff444462b70922efe7d1da5211a7fe946a",
+        "research/Q-101-memo.md": "eb39c16219b3d9ec1a34a836fe4ca2c00d0c0c38",
+        "research/Q-102-memo.md": "14d08030877beb2e591266368124400702fc54e4",
+        "research/Q-103-memo.md": "6c456d143b58b0715dab93ae4c2611e2944219e4",
+        "research/Q-104-memo.md": "06acba2a24b9cd97573c6bfb3576b9191c5c6d20",
+        "research/Q-105-memo.md": "86939d8693e2368b1c1988e027370e4ae02cded5",
+        "research/Q-106-memo.md": "8ead41fb69fe53d3535fcd83957457417da65ec3",
+        "research/Q-107-memo.md": "56839b4e559efaf828257d2defc37da40f188acb",
+        "research/Q-108-memo.md": "af393b4e40f435d019a6c5ec59f46af5862c754f",
+        "research/Q-109-memo.md": "0979646a61926c4ecf58d0bd9b943ef0fd59af77",
+        "research/Q-110-memo.md": "dabe6c5cf5b150d9137385097427511c4e90ae42",
+        "research/Q-111-memo.md": "cd177b844c61d27cae679e29fbbcdcffc600b3b9",
+        "research/Q-112-memo.md": "ffe86ce4f67f492ca4a7b2155ad4959c4d82ae39",
+        "research/Q-113-memo.md": "b129b708e319cda3816abba0d901a8d08aa3f356",
+        "research/Q-114-memo.md": "d2e75f408676427874de1e03d2c5028a6e9e12aa",
+        "research/Q-115-memo.md": "05ff968c76ff409f03dae8ced16eba100e310d91",
+        "research/Q-116-memo.md": "c8b0c30531750bf64e11b87fabed8181aa5cafbe",
+        "research/Q-117-memo.md": "1ecf99f7bd5477a7960549172eccf43dd56286d5",
+        "research/Q-118-memo.md": "93f13fda8346fa4c5baa19e63813cfacad7be791",
+        "research/Q-119-memo.md": "ed8cce1a4c98b0b36604be0e37f8b55731eab734",
+        "research/Q-120-memo.md": "25b247aeed872456de3e47a9344de93031a7077d",
+        "research/Q-121-memo.md": "a004d1d64b70eb740eb0b48e475739a4e139878b",
+        "research/Q-122-memo.md": "24a09f350b4e62784817d83597ceeeda7d454008",
+        "research/Q-123-memo.md": "66b99ac358a0fb53729467c57ce3b557d892fe87",
+        "research/Q-124-memo.md": "709cca82e63ac85d65f5d72dba85b7d6d8c7ba4e",
+        "reviews/S-001/plan.md": "531c2660a85bbf02841aa66a4c6f8b2c96105e7d",
+        "specs/S-001.md": "4bbebb8d50e5cc7eae3eac110034f94e6d07176d",
+        "specs/S-002.md": "f306da8841dfea95b4239a130738099c44b80711"
+       },
+       "filesAt": "77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+       "texts": {
+        "36bcd5eee0f56c1038819d4e5e61d727f0a0f04d": "{\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"action\":\"card\",\"card\":1,\"gate\":\"stop\",\"item\":\"P-001\",\"iteration\":1,\"phase\":\"Build\",\"reason\":\"a sample\",\"role\":\"builder\",\"route\":\"triage-return\",\"stage\":4,\"time\":\"2026-12-11T07:00:00Z\",\"trigger\":\"a sample\"}\n{\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"action\":\"gate\",\"gate\":\"criteria\",\"gate_n\":1,\"item\":\"P-002\",\"iteration\":1,\"phase\":\"Design\",\"role\":\"critic\",\"route\":\"plan-pass\",\"spec\":\"S-002\",\"stage\":3,\"time\":\"2026-12-12T00:00:00Z\",\"trigger\":\"a sample\"}\n{\"prev\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"action\":\"card\",\"card\":2,\"gate\":\"criteria\",\"item\":\"P-002\",\"iteration\":1,\"phase\":\"Design\",\"reason\":\"a sample\",\"role\":\"critic\",\"route\":\"gate-view\",\"stage\":3,\"time\":\"2026-12-12T00:00:00Z\",\"trigger\":\"a sample\"}\n",
+        "8714664902332002d453dc0a1cb42d556b57206d": "# Decision card — P-001 stop-1\n\nitem: P-001   kind: project   gate: stop   card: 1   route: triage-return\nanswer: write `decisions/P-001/stop-1.md`, first line `Decision: <word>` (one of the words below).\nMilestone: M1\n\n## 1. The decision\nSample stop: the first piece of work reached its stop rule. What happens next?\n\n## 2. Why it's yours\nRoute `triage-return` of governance/ROUTING.toml (model S-012) sends this card to the owner. A sample.\n\n## 3. Background\n- stage 4, role builder, last verdict FAIL\n\n## 4. Options\n- `retry` — try once more.\n- `stop` — closed (stop).\n\n## 5. Recommendation\nThe Chief of Staff's part: `decisions/P-001/stop-1-notes.md`.\n\n## 6. If you don't decide\nNothing moves.\n\n## 7. Who has checked it\n- the status file: `status/P-001.toml`\n\n## Context\n- a sample (source: status/P-001.toml)\n",
+        "de8ed2ff444462b70922efe7d1da5211a7fe946a": "# Decision card — P-002 criteria-2\n\nitem: P-002   kind: project   gate: criteria   card: 2   route: gate-view\nanswer: write `decisions/P-002/criteria-2.md`, first line `Decision: <word>` (one of the words below).\nMilestone: M3\n\n## 1. The decision\nSample Build gate: the plan review passed. Proceed, hold, recycle or kill?\n\n## 2. Why it's yours\nRoute `gate-view` of governance/ROUTING.toml (model S-012) sends this card to the owner. A sample.\n\n## 3. Background\n- stage 4, role builder, last verdict FAIL\n\n## 4. Options\n- `retry` — try once more.\n- `stop` — closed (stop).\n\n## 5. Recommendation\nThe Chief of Staff's part: `decisions/P-002/criteria-2-notes.md`.\n\n## 6. If you don't decide\nNothing moves.\n\n## 7. Who has checked it\n- the status file: `status/P-002.toml`\n\n## Context\n- a sample (source: status/P-002.toml)\n",
+        "1a2321bd4b9765bf5071cbe68e4179e76c8b8921": "# Project document — the sample (P-001)\n\n# Part 1 — The brief\n\n## 1. Scope\nA sample project for the S-027 checks.\n\n## 2. Strategy\nSmall and whole.\n\n## 3. The 25,000-foot plan\nThe deliverables:\n- **D1 — The sample**: one thing.\n\n- The first sample milestone (M1) · done when the sample shows it · phase: Build · why: the checks need it\n- The second sample milestone (M2) · done when the sample shows it · phase: Build · why: the checks need it\n\n## 4. Owners\nThe owner.\n\n## 5. Limits\nNone.\n\n## 6. Value and stop rule\nNone.\n\n## 7. Solid foundation\nNone.\n\n## 8. Clear and consistent\nNone.\n\n## 9. The target user\nThe owner.\n",
+        "8d3ccb68a9a36a347b7c101cbf6dcd1d42bf07dc": "# Project document — the second sample (P-002)\n\n# Part 1 — The brief\n\n## 1. Scope\nA sample project for the S-027 checks.\n\n## 2. Strategy\nSmall and whole.\n\n## 3. The 25,000-foot plan\nThe deliverables:\n- **D1 — The sample**: one thing.\n\n- The third sample milestone (M3) · done when the sample shows it · phase: Build · why: the checks need it\n\n## 4. Owners\nThe owner.\n\n## 5. Limits\nNone.\n\n## 6. Value and stop rule\nNone.\n\n## 7. Solid foundation\nNone.\n\n## 8. Clear and consistent\nNone.\n\n## 9. The target user\nThe owner.\n",
+        "1573371dccf59809f595702df85db33dc7361815": "# Sample question three: is the sample blue?\n\nRuling: \"Yes, blue\"\n\nMilestone: M1\n\nThe owner's words, in a sample.\n",
+        "eb39c16219b3d9ec1a34a836fe4ca2c00d0c0c38": "# Sample memo 1\n\nMilestone: M1\n\nA short sample memo, so the list has rows.\n",
+        "14d08030877beb2e591266368124400702fc54e4": "# Sample memo 2\n\nMilestone: M1\n\nA short sample memo, so the list has rows.\n",
+        "6c456d143b58b0715dab93ae4c2611e2944219e4": "# Sample memo 3\n\nMilestone: M1\n\nA short sample memo, so the list has rows.\n",
+        "06acba2a24b9cd97573c6bfb3576b9191c5c6d20": "# Sample memo 4\n\nMilestone: M1\n\nA short sample memo, so the list has rows.\n",
+        "86939d8693e2368b1c1988e027370e4ae02cded5": "# Sample memo 5\n\nMilestone: M1\n\nA short sample memo, so the list has rows.\n",
+        "8ead41fb69fe53d3535fcd83957457417da65ec3": "# Sample memo 6\n\nMilestone: M1\n\nA short sample memo, so the list has rows.\n",
+        "7b59a5caab64ba0eb4eacb12af7e3a55206788be": "3.10.2\n",
+        "56839b4e559efaf828257d2defc37da40f188acb": "# Sample memo 7\n\nMilestone: M1\n\nA short sample memo, so the list has rows.\n",
+        "af393b4e40f435d019a6c5ec59f46af5862c754f": "# Sample memo 8\n\nMilestone: M1\n\nA short sample memo, so the list has rows.\n",
+        "0979646a61926c4ecf58d0bd9b943ef0fd59af77": "# Sample memo 9\n\nMilestone: M1\n\nA short sample memo, so the list has rows.\n",
+        "dabe6c5cf5b150d9137385097427511c4e90ae42": "# Sample memo 10\n\nMilestone: M1\n\nA short sample memo, so the list has rows.\n",
+        "cd177b844c61d27cae679e29fbbcdcffc600b3b9": "# Sample memo 11\n\nMilestone: M1\n\nA short sample memo, so the list has rows.\n",
+        "ffe86ce4f67f492ca4a7b2155ad4959c4d82ae39": "# Sample memo 12\n\nMilestone: M1\n\nA short sample memo, so the list has rows.\n",
+        "b129b708e319cda3816abba0d901a8d08aa3f356": "# Sample memo 13\n\nMilestone: M1\n\nA short sample memo, so the list has rows.\n",
+        "d2e75f408676427874de1e03d2c5028a6e9e12aa": "# Sample memo 14\n\nMilestone: M1\n\nA short sample memo, so the list has rows.\n",
+        "05ff968c76ff409f03dae8ced16eba100e310d91": "# Sample memo 15\n\nMilestone: M1\n\nA short sample memo, so the list has rows.\n",
+        "4bbebb8d50e5cc7eae3eac110034f94e6d07176d": "# Spec S-001 — The first sample\n\nstatus: frozen   frozen_at: 2026-12-05   workstream: P-001 (the sample)\nwork-type: feature   design_id: P-001   lineage: []\nmechanism: a sample.\nproblem: a sample.\nmilestones: M1\n\n## Acceptance criteria\n- **AC1** — When a sample is read, then it shows.\n",
+        "f306da8841dfea95b4239a130738099c44b80711": "# Spec S-002 — The second sample\n\nstatus: frozen   frozen_at: 2026-12-05   workstream: P-001 (the sample)\nwork-type: feature   design_id: P-001   lineage: []\nmechanism: a sample.\nproblem: a sample.\nmilestones: M1\n\n## Acceptance criteria\n- **AC1** — When a sample is read, then it shows.\n",
+        "d3d003f260b129d3fd38d733481eec54e7a804db": "# Project document — the third sample (P-003)\n\n# Part 1 — The brief\n\n## 1. Scope\nA sample project for the S-027 checks.\n\n## 2. Strategy\nSmall and whole.\n\n## 3. The 25,000-foot plan\nThe deliverables:\n- **D1 — The sample**: one thing.\n\n- The fourth sample milestone (M4) · done when the sample shows it · phase: Build · why: the checks need it\n\n## 4. Owners\nThe owner.\n\n## 5. Limits\nNone.\n\n## 6. Value and stop rule\nNone.\n\n## 7. Solid foundation\nNone.\n\n## 8. Clear and consistent\nNone.\n\n## 9. The target user\nThe owner.\n",
+        "602485cc83ae32e2b7252423b7c9145e24d5381f": "# Later work\n",
+        "c8b0c30531750bf64e11b87fabed8181aa5cafbe": "# Sample memo 16\n\nMilestone: M1\n\nA short sample memo, so the list has rows.\n",
+        "1ecf99f7bd5477a7960549172eccf43dd56286d5": "# Sample memo 17\n\nMilestone: M1\n\nA short sample memo, so the list has rows.\n",
+        "93f13fda8346fa4c5baa19e63813cfacad7be791": "# Sample memo 18\n\nMilestone: M1\n\nA short sample memo, so the list has rows.\n",
+        "ed8cce1a4c98b0b36604be0e37f8b55731eab734": "# Sample memo 19\n\nMilestone: M1\n\nA short sample memo, so the list has rows.\n",
+        "25b247aeed872456de3e47a9344de93031a7077d": "# Sample memo 20\n\nMilestone: M1\n\nA short sample memo, so the list has rows.\n",
+        "a004d1d64b70eb740eb0b48e475739a4e139878b": "# Sample memo 21\n\nMilestone: M1\n\nA short sample memo, so the list has rows.\n",
+        "24a09f350b4e62784817d83597ceeeda7d454008": "# Sample memo 22\n\nMilestone: M1\n\nA short sample memo, so the list has rows.\n",
+        "66b99ac358a0fb53729467c57ce3b557d892fe87": "# Sample memo 23\n\nMilestone: M1\n\nA short sample memo, so the list has rows.\n",
+        "709cca82e63ac85d65f5d72dba85b7d6d8c7ba4e": "# Sample memo 24\n\nMilestone: M1\n\nA short sample memo, so the list has rows.\n",
+        "531c2660a85bbf02841aa66a4c6f8b2c96105e7d": "Reviewer: a fresh session, a sample\nReviewed: specs/S-001.md at aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\nVerdict: PASS\nOutcome: a sample\n"
+       },
+       "adding": {
+        "docs/projects/P-001.md": {
+         "sha": "7262768c706e60697dae368409244ca562dc3ef1"
+        },
+        "docs/projects/P-002.md": {
+         "sha": "b111f655adc783f3046029aaf8f4326871ada939"
+        },
+        "docs/projects/P-003.md": {
+         "sha": "9cd9fb0b24ac885318fe625c5f048f8bb1730596"
+        },
+        "dispatch-log/2026-12.jsonl": {
+         "sha": "01462059af423f235febbd6e49ec7cfc1a609dd1"
+        },
+        "governance/OPERATING_MODEL_VERSION": {
+         "sha": "c85f429f03a5af566dca549eddeff7e70d041ab2"
+        }
+       },
+       "histLast": {},
+       "changes": {
+        "specs/S-001.md": [
+         "06ff69ac60e3def0f2e281ef91c67eff2a30d1f8"
+        ],
+        "specs/S-002.md": [
+         "b111f655adc783f3046029aaf8f4326871ada939"
+        ]
+       },
+       "histFirst": {},
+       "grown": {},
+       "dirty": {},
+       "readAt": {
+        "specs/S-001.md": "77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+        "specs/S-002.md": "77867d48f915ce51c310f8645c7bd20f08c5dfe3"
+       },
+       "pushed": {},
+       "ledger": {
+        "at": "77867d48f915ce51c310f8645c7bd20f08c5dfe3",
+        "shas": [
+         "c85f429f03a5af566dca549eddeff7e70d041ab2"
+        ],
+        "histDone": true,
+        "last": 1,
+        "blob": "e8494bef6a16195271cf3e901aef91ecf175f7b4",
+        "oldest": {
+         "sha": "c85f429f03a5af566dca549eddeff7e70d041ab2",
+         "parents": [],
+         "commit": {
+          "message": "Start the sample\n\nOutcome: a sample\nAgent-Session: s027-sample",
+          "author": {
+           "name": "builder",
+           "date": "2026-12-01T12:00:00Z",
+           "email": "builder@agents.invalid"
+          },
+          "committer": {
+           "date": "2026-12-01T12:00:00Z"
+          }
+         }
+        },
+        "versions": [
+         "c85f429f03a5af566dca549eddeff7e70d041ab2"
+        ],
+        "texts": {
+         "c85f429f03a5af566dca549eddeff7e70d041ab2": "# Ledger\n\n## L-0001 — The sample starts\ndate: 2026-12-01\nThe sample project starts.\n"
+        }
+       },
+       "compares": []
+      }
+     ]
+    ]
+   }
+  }
+ }
+}

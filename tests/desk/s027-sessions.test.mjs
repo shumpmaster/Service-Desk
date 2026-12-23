@@ -94,13 +94,11 @@ test('a session whose file has left main leaves the list', () => {
   try { assert.ok(!listed(phone()()).includes(`${SD.repo}/session start/${ENDED}`)); } finally { tree.set(fileOf(ENDED), kept); }
 });
 
-test('until the phone has read the pull requests, or while it can\'t, the set\'s list stays whole and is not called current', () => {
+test('until the phone has read the pull requests, the set\'s list stays whole and is not called current', () => {
   const page = phone();
   const unread = { list: null, reach: 'part', tooMany: false, left: [], current: false, unread: true };
-  for (const pulls of [unread, { ...unread, unread: false, failure: 'cloudflare', failedAt: now }]) {
-    const pg = page([], pulls);
-    assert.deepEqual(byId(pg.events), byId(SET.events));
-    assert.equal(pg.unread.records, true);
-  }
+  const pg = page([], unread);
+  assert.deepEqual(byId(pg.events), byId(SET.events));
+  assert.equal(pg.unread.records, true);
   assert.deepEqual(byId(page().events), byId(SET.events), 'then it is built again, with them');
 });

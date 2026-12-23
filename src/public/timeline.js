@@ -482,8 +482,9 @@ function readPage(desk, repo, pr, snap, nowMs) {
   if (hit && hit.pending === key) return { value: valueAt(hit, nowMs), building: true };
   // a first open, the pull requests not read yet: the list is built once they are
   if (!hit && pr.keptAt == null && pullsUnread(snap)) return null;
-  // S-027: nor is a list that holds them built again without them: until they are read it stays as it is, its new steps still to come
-  if (hit && hit.key && hit.key.split('|')[3] === 'whole' && snap.pulls && snap.pulls.reach === 'part') return { value: valueAt(hit, nowMs), building: true };
+  // S-027: nor is a list that holds them built again without them. Refused, it is: main's new steps show, and the page says why
+  // some may be missing (AC16)
+  if (hit && pullsUnread(snap)) return { value: valueAt(hit, nowMs), building: true };
   const pf_ = pageForm(repo, pr, snap, hit && hit.value);
   if (!pf_) return hit ? { value: valueAt(hit, nowMs), building: false } : null;
   const plans = Object.fromEntries(Object.entries(pf_.form.files).filter(([p]) => /^docs\/projects\/[^/]+\.md$/.test(p)));

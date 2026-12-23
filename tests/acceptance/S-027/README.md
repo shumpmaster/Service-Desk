@@ -35,11 +35,12 @@ It needs Node 22, Python 3 with PyYAML, Git, Playwright (beside `node`, or its f
 | s027-server.test.mjs | J2, the server's address | `/api/ready` does not exist (404) |
 | s027-job.test.mjs | J2's maker, AC9's comparison; `join-test: S-027/J3` | the maker and the workflow do not exist |
 | s027-gaps.test.mjs | AC2, AC6: what the first checks let through ("Added after the build") | red on the build of 23 December 2026, not only before it |
+| s027-unfinished.test.mjs | AC4, as L-0157 reads it: a phone holding an unfinished read | red on main at 69906540: the set is never asked for |
 | s027-measure.mjs | AC1 | there is no set to measure (it says so and ends with 2) |
 
 These pass before the build and must go on passing: the judge's own test (jumps), "its row is rolled into another" and "Could not be found" (jumps), "Nothing needs you" and "on home nothing asks" (count), "within a second" (set), the guard for a list with no set (stop), and the workflow check's own test (job).
 
-Not test files: s027-desk.mjs (the desk served), s027-edge.mjs (Cloudflare's edge in front of it, for the measuring alone), s027-github.mjs (GitHub), s027-projects.mjs (the sample projects), s027-phone.mjs (the browser, its clock, what is read off the screen), s027-set.mjs (sets made and damaged), s027-world.mjs (all of it put together), s027-steps.mjs (the named steps), s027-jumps-lib.mjs (AC10's judge), and the proof's: s027-standin*.mjs and s027-patch.mjs. While the maker does not exist, s027-set.mjs puts placeholder files on the release, so a check fails on what the owner would see and not on a missing file.
+Not test files: s027-desk.mjs (the desk served), s027-edge.mjs (Cloudflare's edge in front of it, for the measuring alone), s027-github.mjs (GitHub), s027-projects.mjs (the sample projects), s027-phone.mjs (the browser, its clock, what is read off the screen), s027-set.mjs (sets made and damaged), s027-world.mjs (all of it put together), s027-steps.mjs (the named steps), s027-unfinished.mjs and s027-unfinished-read.json (the owner's phone: an unfinished read kept), s027-jumps-lib.mjs (AC10's judge), and the proof's: s027-standin*.mjs and s027-patch.mjs. While the maker does not exist, s027-set.mjs puts placeholder files on the release, so a check fails on what the owner would see and not on a missing file.
 
 ## What the Builder provides
 
@@ -129,6 +130,15 @@ The reviews of the build (#613, at 6aea603a) found faults these checks had let t
 - **AC6, the plus sign on the project's pill,** at 360 and 390 px, for Service-Desk and for the longest project name with a count of one digit and of two. Each character must be whole, on one line. The build drops the plus sign to a line of its own, out of sight, in five of six, and "13+" shows as "1"; Service-Desk at 390 px passes. With the count kept on one line, all six pass.
 
 **Two times in s027-refuse.test.mjs, measured apart from the crowd.** On #613's last runs "none within 30 seconds" and "the second part fails once" failed now and then on a desk that was not late: up to five tests ran at once in one process, on clocks 5 and 10 times the wall's, so a second the machine lost counted as five or ten. The two now run one after the other once the rest are done (which run three at once, not five), on a clock twice the wall's, and the first allows for the page's clock starting a moment after the desk's. The limits are the same: 26 to 42 seconds, and under 6. At the wall's own pace the build starts reading after 31 seconds, shown, hidden or offline, and asks again after 0.1. A desk that starts at 45, or asks again after 7, fails: the stand-in's `late-read` and `slow-again`, and the build itself slowed that much in the browser. `S027_TELL=1` prints the times.
+
+## An unfinished read (L-0157)
+
+On 23 December 2026 the owner's phone held an unfinished read of Service-Desk from an older preview, and the desk took it for "a list it may use": it never asked for the set. s027-unfinished.test.mjs puts such a store on the phone (how it was made: s027-unfinished.mjs) and holds the desk to AC4 as L-0157 reads it: a set on offer, by address and by way of home; a read the desk itself left unfinished; a read that gave up on some files, GitHub having refused their histories three times, which is unfinished too; its guard, that one file GitHub never gives does not make a phone with a list from a set ask again at each opening; and no set, where the desk's own read goes on. Browser cases, because what is wrong is what a phone's store makes the page do; only AC1's 3.5 seconds are on the phone's own clock.
+
+- **"Before any other read of the project", not "before the desk's code has loaded".** AC4 asks the second of a new device only. A phone with an unfinished read is neither new nor holding a list; L-0157 says only that it asks for the set and replaces its read, and the page cannot tell the two apart before its code has loaded without opening a store of megabytes. AC1's 3.5 seconds hold for it all the same.
+- **On main at 69906540 five are red**, each because the set was never asked for, and the guard is green, as it should be. In the last, the rest already holds there: with that one line out it passes.
+- **They can pass:** `S027_UNFINISHED=none` runs them on a phone that holds nothing, and on that same desk all pass. The guard was proved with `S027_UNFINISHED=forgets`, which empties the phone between openings: caught.
+- **The owner's undated rows do not show on main with the sample:** its kept list has 25 records with no date, and the page draws none of them. So the check that no such row is drawn was proved apart: `S027_UNFINISHED=undated` puts one under the newest row for a fifth of a second in the first two checks and the one that gave up, and all three catch it.
 
 ## Not covered here
 

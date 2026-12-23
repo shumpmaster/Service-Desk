@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-23: 115 active rulings and 0 kills, from 149 ledger entries.
+As of 2026-12-23: 116 active rulings and 0 kills, from 155 ledger entries.
 
 ## Active rulings
 
@@ -47,9 +47,6 @@ As of 2026-12-23: 115 active rulings and 0 kills, from 149 ledger entries.
 | L-0080 | Superseded as complete. The owner's answers in them stand where they were written: in S-019 as frozen and in their decision records (decisions/questions/P-005-s019-*.md). No rule … | 2026-12-05 | never |
 | L-0081 | status/P-005.toml names S-019, its superseded list gaining S-015 to S-018 (S-018 stays M6's record), nothing else changed; Build-1 and Build-3 go to the Build gate … | 2026-12-05 | never |
 | L-0083 | S-021 is frozen at draft 4 (frozen_at: 2026-12-06; the Definer's 56d100de, on draft 3 with item/P-005 merged in after S-020's freeze), changing no criterion: draft … | 2026-12-06 | never |
-| L-0085 | S-022 is frozen at draft 4 (frozen_at: 2026-12-07; the Definer's e2242037), changing no criterion: the freezing commit corrects only the citation slip round 3 named, … | 2026-12-07 | never |
-| L-0086 | S-023 is frozen at draft 2 (frozen_at: 2026-12-09; the Definer's 3ecdbcf8), changing no criterion's meaning: the freezing commit makes only the wording edits round 2 … | 2026-12-09 | never |
-| L-0087 | S-024 is frozen at draft 3 (frozen_at: 2026-12-12; the Definer's f57141b5), changing no criterion: the freezing commit sets its status and cites the review and … | 2026-12-12 | never |
 | L-0088 | This entry widens S-023's areas, for those commits, to the src/lib files the check flags, which S-023's own words already cover (src/lib/**). Nothing is rewritten … | 2026-12-12 | never |
 | L-0089 | S-025 is frozen at draft 5 (frozen_at: 2026-12-18; the Definer's 3f3dd6a0, after 9c5205a7 gave two Facts bullets their evidence), changing no criterion. The owner accepts … | 2026-12-18 | never |
 | L-0090 | S-026 extends S-025 and is frozen at draft 3 (frozen_at: 2026-12-19; the Definer's 6f136d1f), after plan review rounds 1 and 2 failed and round 3 … | 2026-12-19 | never |
@@ -87,6 +84,10 @@ As of 2026-12-23: 115 active rulings and 0 kills, from 149 ledger entries.
 | L-0148 | Yes, 1 minute, there only. Everywhere else S-001 J12's waits stand. | 2026-12-23 | never |
 | L-0149 | Yes to both. S-029 (draft 3) is frozen, built and merged after S-027, its merge put to the owner by itself. S-046 (draft 3) covers … | 2026-12-23 | never |
 | L-0150 | S-020's areas stay widened to every file the four entries superseded here name. Nothing else changes, and the owner's words stand in them. | 2026-12-23 | never |
+| L-0151 | Taken: asks_merge.py is the model's file unchanged, and the list's job runs every six hours as a backstop, not every 15 minutes. After a missed … | 2026-12-23 | never |
+| L-0152 | The areas take the notes. The sample's script is built as a small change of its own; until then it is a recorded gap. | 2026-12-23 | never |
+| L-0153 | desk_config_check.py refuses any link at or under src/, one more refusal than S-001's Workflow 1 lists (specs/S-001.md:17709). Its test joins desk-build.yml after S-029. | 2026-12-23 | never |
+| L-0154 | S-022, S-023 and S-024 stand frozen as their files say, and their work is on main. What else those entries say, the owner's answers included, … | 2026-12-23 | never |
 
 ### project
 | ID | Decision | Since | Expires |

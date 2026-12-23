@@ -1953,3 +1953,17 @@ options_considered: a second phone run first
 decided_by: chief-of-staff, under S-027's own stop condition and L-0070
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0142 — How S-027's weekly comparison is made, and when it must exist
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: S-027 AC9 withdraws every set the weekly comparison shows as different. Made against today's branches and pull requests, a true set reads as different once one has moved. What does "made again" mean?
+decision: Made again as things stood when the set was made, by specs/_S-027-weekly-comparison.md. A difference that can't be shown right still withdraws, as AC9 says. No frozen criterion changes. It must be built before the timeline goes live; if it is not, the owner decides on any lighter check until then.
+licenses_next: that comparison's build, before the timeline goes live
+options_considered: a lighter check as a stopgap, which would change AC9
+decided_by: chief-of-staff (L-0070; the Critic passed the rule in reviews/S-029/_plan-review-round2-critic.md)
+proposed_by: definer
+reversibility: reversible

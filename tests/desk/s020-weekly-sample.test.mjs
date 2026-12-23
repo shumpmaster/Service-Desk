@@ -3,10 +3,10 @@
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { addressOf, drawn, main, spellsOf } from '../../src/tools/weekly-sample.mjs';
+import { addressOf, drawn, main, recordsIn, spellsOf } from '../../src/tools/weekly-sample.mjs';
 import { NotDone } from '../../src/tools/ready-weekly.mjs';
 import { makeRepo } from './ready-records.mjs';
 import { POOM, SD } from './helpers.mjs';
@@ -183,6 +183,7 @@ test('the private project\'s rows are in the private file alone, and one GitHub 
   const r = await sample('2026-10-07');
   assert.match(r.hidden, /Nobody else may read this/);
   assert.match(rowOf(r.hidden, 2, 'Project: owner/portfolio')[0], /Its id: P-001-criteria-1/); // listed while its file is in the portfolio's queue
+  assert.match(r.hidden, /the desk then takes it off the owner's list, and this still lists it/);
   assert.match(r.hidden, /^THE TIMELINE'S WEEKLY SAMPLE \(V9\): PRIVATE\. Never put this file/);
   assert.doesNotMatch(r.open, /Nobody else|Personal-Org-Operating-Model/);
   assert.doesNotMatch(r.hidden, /shumpmaster\/Service-Desk, /);
@@ -227,4 +228,33 @@ test('NOT DONE, with no file, when a read fails, a copy is missing, the week is 
   }
   rmSync(join(clones, 'Service-Desk', 'out'), { recursive: true, force: true });
   assert.ok(NotDone.prototype instanceof Error);
+});
+
+test('--out is taken only where Git itself says "not a git repository": any other answer stops it', async () => {
+  const other = join(root, 'other-owner');
+  mkdirSync(other);
+  makeRepo(other);
+  const said = [];
+  process.env.GIT_TEST_ASSUME_DIFFERENT_OWNER = '1'; // Git's own switch: as if another user owned the folder
+  try {
+    const code = await main(['--week', '2026-10-07', '--clones', clones, '--out', join(other, 'out')], { get: () => assert.fail('GitHub was asked'), log: (l) => said.push(l), config: CONFIG, now: Date.parse('2026-10-20T12:00:00Z') });
+    assert.equal(code, 2);
+    assert.match(said.join('\n'), /NOT DONE: no sample was made: Git can't tell whether --out is inside a repository \(fatal: detected dubious ownership/);
+    assert.deepEqual(readdirSync(join(other, 'out')), []);
+  } finally { delete process.env.GIT_TEST_ASSUME_DIFFERENT_OWNER; }
+  // a worktree whose repository is gone is still a repository's folder
+  const gone = join(root, 'gone');
+  mkdirSync(gone);
+  writeFileSync(join(gone, '.git'), 'gitdir: /nowhere/at/all\n');
+  const r = await sample('2026-10-07', { out: gone });
+  assert.equal(r.code, 2, r.said);
+  assert.match(r.said, /Git can't tell whether --out is inside a repository/);
+});
+
+test('a file with no history in Git is told by its project alone, never by its path', () => {
+  const clone = join(clones, 'portfolio');
+  const head = execFileSync('git', ['-C', clone, 'rev-parse', 'HEAD']).toString().trim();
+  const path = 'queue/P-009-private-words.md';
+  assert.throws(() => recordsIn(clone, null, 'owner/portfolio').histories(head, new Map([[path, { sha: 'x' }]]), [path], new Set()),
+    (e) => e instanceof NotDone && e.message === 'Git holds no history of a file of owner/portfolio');
 });

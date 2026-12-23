@@ -18,6 +18,7 @@
 // The steps that waited are found by running the desk's own waiting list (lib/tl-waiting.js) on the records as they stood
 // at each moment of the week at which one of them changed, since a step answered within the week is on no list today.
 
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -75,7 +76,7 @@ export function drawn(events, seed, size = SAMPLE) {
 
 // ---------- the records as they stood ----------
 /** One repository's records at any of its commits, from Git: each file parsed once, by its fingerprint. */
-function recordsIn(git, model) {
+export function recordsIn(git, model, repo) {
   const parsed = new Map();
   const texts = new Map();
   const histories = new Map();
@@ -126,7 +127,7 @@ function recordsIn(git, model) {
         let h = histories.get(path);
         if (!h || h.sha !== e.sha) {
           const all = commitsOn(head, path);
-          if (!all.length) throw new NotDone(`Git holds no history of ${path}`);
+          if (!all.length) throw new NotDone(`Git holds no history of a file of ${repo}`);
           const oldest = all[all.length - 1];
           histories.set(path, h = { sha: e.sha, oldest: oldest.commit.committer.date, newest: all[0].commit.committer.date, oldestSha: oldest.sha });
         }
@@ -244,7 +245,7 @@ function waitsIn({ project, portfolio, git, read, from, to, config, tz }) {
   const before = line.filter((c) => c.t <= from).pop();
   const moves = line.filter((c) => c.t > from && c.t < to);
   const heads = [...(before ? [{ ...before, t: from }] : []), ...moves];
-  const held = recordsIn(git, portfolio ? null : project.model);
+  const held = recordsIn(git, portfolio ? null : project.model, project.repo);
   const holds = !portfolio && heads.some((h) => /^queue\/ci-hold-/m.test(text(git, ['ls-tree', '--name-only', h.sha, 'queue/'])));
   const hub = portfolio ? { pulls: [], deploys: [], governance: [] } : fromGitHub({ project, read, from, to, holds });
 
@@ -415,7 +416,8 @@ const NOTES = ['WHAT THIS CAN\'T SHOW',
   '- The rows are what the desk\'s code of today shows for that week\'s records, not a picture of the owner\'s screen that week.',
   '- A pull request\'s words are today\'s: GitHub\'s lists do not say what they were then.',
   '- A deploy that waited is looked for among the runs of desk-deploy.yml alone, and a run started again shows only its last start.',
-  '- A run on GitHub (a check, a deploy) is not an event of the list this reads, as on the owner\'s phone. A handover waiting to be started is no step of the desk\'s list yet.'];
+  '- A run on GitHub (a check, a deploy) is not an event of the list this reads, as on the owner\'s phone. A handover waiting to be started is no step of the desk\'s list yet.',
+  '- A question being asked in a session, or whose answer is being recorded: the desk then takes it off the owner\'s list, and this still lists it. So a step may look as if it waited longer than the owner saw.'];
 
 /** One week's sample. Returns { files: [{ name, body }], counts }. */
 export async function sampleOf({ week, clones, seed, get = ghGet, config, now = Date.now(), work, say = () => {}, code = 'at an unknown commit' }) {
@@ -508,8 +510,15 @@ export async function main(argv, { get = ghGet, log = console.log, config = null
     for (const k of ['week', 'clones', 'out']) if (!o[k]) throw new NotDone(`--${k} is needed`);
     const out = resolve(o.out);
     mkdirSync(out, { recursive: true });
+    // outside only where Git itself says there is no repository; any other failure (a folder of another user, a repository
+    // that is gone) doesn't tell
     let inside = true;
-    try { inside = text(out, ['rev-parse', '--is-inside-work-tree']).trim() !== 'false'; } catch { inside = false; }
+    try {
+      execFileSync('git', ['-C', out, 'rev-parse', '--git-dir'], { stdio: 'pipe', env: { ...process.env, LC_ALL: 'C' } });
+    } catch (e) {
+      if (!/^fatal: not a git repository \(or any /.test(String(e.stderr))) throw new NotDone(`Git can't tell whether --out is inside a repository (${clean((/^fatal: .*$/m.exec(String(e.stderr)) || [e.message])[0])})`);
+      inside = false;
+    }
     if (inside) throw new NotDone('--out is inside a repository. Choose a folder outside any, since one file is private');
     let code = 'at an unknown commit';
     try { code = `at ${text(dirname(fileURLToPath(import.meta.url)), ['rev-parse', 'HEAD']).trim()}`; } catch { /* not a repository's copy */ }

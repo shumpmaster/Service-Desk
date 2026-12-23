@@ -2003,7 +2003,7 @@ supersedes: []
 scope: P-005
 expires: never
 asked: The Builder's run of tests/acceptance/S-025/ counts 576 tests where L-0126 says 580. Is one missing?
-decision: No. L-0126's run was split into five parts, and two of them ran the same four tests of s025-reads.test.mjs. The 68 allowed red tests stand; only the total is wrong (reviews/S-027/jumps-round1.md).
+decision: No. L-0126's run was split into five parts, and two of them ran the same four tests of s025-reads.test.mjs. The 68 allowed red tests stand; only the total is wrong (reviews/S-027/_jumps-review-round1.md).
 licenses_next: none
 options_considered: none
 decided_by: chief-of-staff, on the Reviewer's trace

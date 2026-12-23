@@ -118,7 +118,7 @@ function run({ which, css: sheet }) {
     if (!F('nofocus')) q('#x8h').focus({ preventScroll: true }); if (F('jump')) scrollTo(0, keepY + 3); if (!F('noreload')) sessionStorage.setItem('x8', '1'); if (!(history.state && history.state.x8) && !F('backpage')) history.pushState({ x8: 1 }, '');
   }
   function hide(refocus = true, popped = false) {
-    if (!open) return; open = false; holdTo = Date.now() + 1500; for (const ms of [60, 500, 1100]) setTimeout(() => { if (!open) window.dispatchEvent(new Event('scroll')); }, ms); decide = null; box.classList.remove('on'); panel.style.removeProperty('--dx'); if (!F('staysdialog')) { panel.removeAttribute('role'); panel.inert = true; } else setTimeout(() => { panel.removeAttribute('role'); panel.inert = true; }, 900); if (F('shortdialog')) { panel.setAttribute('role', 'dialog'); setTimeout(() => { if (!open) panel.removeAttribute('role'); }, 120); }
+    if (!open) return; open = false; holdTo = Date.now() + 1500; for (const ms of [60, 500, 1100]) setTimeout(() => { if (!open) window.dispatchEvent(new Event('scroll')); }, ms); decide = null; box.classList.remove('on'); panel.style.removeProperty('--dx'); if (!F('staysdialog')) { panel.removeAttribute('role'); panel.inert = true; } else setTimeout(() => { panel.removeAttribute('role'); panel.inert = true; }, 900); if (F('shortdialog')) { panel.setAttribute('role', 'dialog'); panel.inert = false; setTimeout(() => { if (!open) { panel.removeAttribute('role'); panel.inert = true; } }, 120); }
     q('main').inert = false; document.documentElement.style.overflow = ''; bar.setAttribute('aria-expanded', 'false'); sessionStorage.removeItem('x8'); const to = F('jump') ? keepY + 3 : keepY; if (Math.abs(scrollY - to) > 0.5) scrollTo({ top: to, behavior: 'instant' }); quiet = Date.now() + 300;
     if (!popped && history.state && history.state.x8) history.back(); if (refocus && !F('norefocus')) bar.focus({ preventScroll: true }); back(false);
   }
@@ -128,9 +128,9 @@ function run({ which, css: sheet }) {
   function colour(e) { // J2, from what a row carries: its event's id, the state its mark shows, its title
     const id = e.dataset.event || ''; const m = id.match(/^[^/]+\/[^/]+\/([^/]+)\/(.*)$/); if (!m) return null; const [, kind, src] = m; const tag = txt(q('.num', e)) + txt(q('.st', e)); const title = txt(q('.t', e));
     const w = WAITS(); const step = src.replace(/^queue\//, '').replace(/\.md$/, ''); const listed = w.has(step) || (kind === 'pull request' && w.has(`pr:${src}`)) || (/questions\//.test(src) && w.has(`question:${step.replace(/^questions\//, '')}`));
-    const mark = q('.mk', e); const waiting = /Waiting (on you|for your decision)/.test(txt(e)) && !!(mark && /wait/.test(mark.className)); const failed = !!(mark && /bad/.test(mark.className)) || /\bFailed\b/.test(tag);
-    if ((listed && !F('nolisted')) || waiting) return 'amber';
-    if (F('allfailed') && failed) return 'red'; if (kind === 'check' && /^status-/.test(src) && /^owner-verdict(: |$)/.test(title) && !F('verdict')) return null; if (F('mention') && /owner-verdict/.test(title)) return null; if (F('nodeploy') && kind === 'deploy') return null; if (F('handover') && failed && /^(handover|session start)$/.test(kind)) return 'red'; return (kind === 'check' || kind === 'deploy') && failed ? 'red' : null;
+    const mark = q('.mk', e); const waiting = /Waiting (on you|for your decision)/.test(txt(e)) && (!!(mark && /wait/.test(mark.className)) || e.matches('.tl-ev.session')); const failed = !!(mark && /bad/.test(mark.className)) || /\bFailed\b/.test(tag);
+    if (F('nolisted') && kind === 'pull request') return null; if (listed || waiting) return 'amber';
+    if (F('allfailed') && failed) return 'red'; if (kind === 'check' && /^status-/.test(src) && /^owner-verdict(: |$)/.test(title) && !F('verdict')) return null; if (F('mention') && /owner-verdict/.test(title)) return null; if (F('nodeploy') && kind === 'deploy') return null; if (F('handover') && /failed/i.test(txt(e)) && /^(handover|session start)$/.test(kind)) return 'red'; return (kind === 'check' || kind === 'deploy') && failed ? 'red' : null;
   }
   function paint() {
     for (const e of all('[data-event]')) {

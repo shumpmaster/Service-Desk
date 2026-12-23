@@ -8,7 +8,7 @@ They open the real desk in Chromium at 390 by 844, tap it and read the screen an
 
 `node --test tests/acceptance/S-028/` from the repository root. No job runs it: the Builder runs the part a step touches and the whole before handing over, the Orchestrator the whole before a merge, the Reviewer once with no `S028_DESK` set.
 
-- The part that times the panel runs first, alone; the rest run three side by side (`S028_PARTS=1` or `2` on a busy machine). It takes about 4 to 5 minutes on a machine shared with other work; less on a quiet one.
+- The part that times the panel runs first, alone; the rest run three side by side (`S028_PARTS=1` or `2` on a busy machine). Two side by side on S-027's build, on a machine shared with other work, it took 4 min 16 s to 5 min 30 s.
 - One part: `node --test tests/acceptance/S-028/s028-bar.test.mjs`.
 - It needs what S-027's does (its README). Samples are made in `TMPDIR` and removed.
 - **On a busy machine a time can fail for nothing.** The checks look again before they count a colour, hold AC4's 100 and 600 ms by the median of five openings, done once more if missed, and AC3's 0.6 s by the middle of three. If one part alone fails on a time, run that part by itself before believing it.

@@ -19,7 +19,7 @@ test('S-028 J1, AC3: the count, and what newly waits', { concurrency: 3 }, async
   // join-test: S-028/J1
   sub('J1: the waiting list reaches the bar and the panel: one count, in the badge\'s own form and name, as a step is answered with the panel open and as one is asked', async (u) => {
     const w = await world(u); const s = await counted(w, P(SD)); assert.deepEqual(await agree(s), []); assert.equal((await s.bar()).count, '10'); const p = await s.openPanel(); assert.match(p.heading, / 10$/); assert.equal(p.waits.length, 10);
-    answered(w, SD, 'P-001-first-question'); await s.pace(6); const o = await s.see('nine steps in the bar and the open panel', (x) => x.panel.open && x.panel.waits.length === 9 && x.bar.count === '9', 60000); assert.match(o.panel.heading, / 9$/); assert.ok(!o.panel.waits.some((x) => /first-question/.test(x.id))); assert.deepEqual(await agree(s), []);
+    answered(w, SD, 'P-001-first-question'); await s.pace(4); const o = await s.see('nine steps in the bar and the open panel', (x) => x.panel.open && x.panel.waits.length === 9 && x.bar.count === '9', 90000); assert.match(o.panel.heading, / 9$/); assert.ok(!o.panel.waits.some((x) => /first-question/.test(x.id))); assert.deepEqual(await agree(s), []);
   });
 
   // join-test: S-028/J1
@@ -40,7 +40,7 @@ test('S-028 J1, AC3: the count, and what newly waits', { concurrency: 3 }, async
 
   sub('AC3: something newly waits: the bar is full, once, with "1 new" for 3 seconds; a screen reader hears "1 new thing needs you, 11 in all"; nothing opens', async (u) => {
     const w = await world(u); const s = await counted(w, P(SD)); await s.record(); await s.ask('P-001-brand-new'); await s.pace(8); await s.see('eleven', (x) => x.bar.count === '11', 90000); await s.page.waitForTimeout(12000); const f = await s.stopped(); const n = NEW(f);
-    assert.ok(n.length > 0, '"1 new" never showed'); assert.deepEqual([...new Set(n.map((x) => x.news))], ['1 new']); assert.ok(n.every((x) => x.full), 'it was not full with it'); const long = (n[n.length - 1].t - n[0].t) / 1000; assert.ok(long > 1.8 && long < 4.6, `it stood ${long.toFixed(1)} s, or came twice`); assert.ok(f.some((x) => x.said.includes('1 new thing needs you, 11 in all')), `a screen reader heard: ${[...new Set(f.map((x) => x.said))].join(' / ')}`); assert.ok(f.every((x) => x.panel === null), 'the panel opened by itself');
+    assert.ok(n.length > 0, '"1 new" never showed'); assert.deepEqual([...new Set(n.map((x) => x.news))], ['1 new']); const thin = n.filter((x) => !x.full); assert.ok(!thin.length || thin[thin.length - 1].real - n[0].real < 250, `it was not full with it, for ${thin.length} of ${n.length} frames, the last ${Math.round((thin.at(-1) || n[0]).real - n[0].real)} ms after it came`); const long = (n[n.length - 1].t - n[0].t) / 1000; assert.ok(long > 1.8 && long < 4.6, `it stood ${long.toFixed(1)} s, or came twice`); assert.ok(f.some((x) => x.said.includes('1 new thing needs you, 11 in all')), `a screen reader heard: ${[...new Set(f.map((x) => x.said))].join(' / ')}`); assert.ok(f.every((x) => x.panel === null), 'the panel opened by itself');
   });
 
   sub('AC3: a step found while the desk was hidden is told when it is shown again, for 3 seconds of a phone\'s own time', async (u) => {

@@ -24,7 +24,9 @@ const cards = (s, where) => s.x((inPanel) => {
 }, where === 'panel');
 const gaps = (s, where) => s.x((inPanel) => { const root = inPanel ? window.__x.panel() : document.querySelector('main'); const c = [...root.querySelectorAll('[data-wait]')].filter(window.__x.shown).map((e) => e.getBoundingClientRect()); return c.slice(1).map((r, i) => Math.round((r.y - c[i].bottom) * 10) / 10); }, where === 'panel');
 const on = (under, page) => under.map(rgb).reverse().reduce((b, c) => over(c, b), page);
-async function at(ph, where, opts = {}) { const s = await ph.open(where === 'panel' ? '#/t/' : '#/t/needs', opts); if (opts.size) { await s.page.setViewportSize(opts.size); await s.page.waitForTimeout(200); } if (where === 'panel') { await s.full(); await s.openPanel(); } return s; }
+async function at(ph, where, opts = {}) { const s = await ph.open(where === 'panel' ? '#/t/' : '#/t/needs', opts); if (opts.size) { await s.page.setViewportSize(opts.size); await s.page.waitForTimeout(200); } if (where === 'panel') { await s.full(); await s.openPanel(); } await rest(s); return s; }
+// Until every step is drawn and its cards have stood as they are for half a second, so none is measured half drawn.
+async function rest(s) { const look = () => s.x(() => JSON.stringify([...document.querySelectorAll('[data-wait],[data-wait] button,[data-wait] a')].filter((e) => window.__x.shown(e)).map((e) => { const b = e.getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height)]; }))); let k = ''; let n = 0; for (const end = Date.now() + 8000; Date.now() < end && n < 5;) { const v = await look(); n = v === k && v !== '[]' ? n + 1 : 0; k = v; await s.page.waitForTimeout(100); } }
 
 test('S-028 AC1: the waiting cards', { concurrency: 3 }, async (t) => {
   const w = await world(t); const ph = await phone(w); await (await ph.open('#/t/')).page.close(); const all = []; const sub = (...a) => all.push(t.test(...a));

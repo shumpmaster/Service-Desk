@@ -33,10 +33,10 @@ export async function putStore(phone, url, store) {
   }, store);
   await page.close();
 }
-/** The proof's fault (S027_UNFINISHED=undated): for a fifth of a second a row with no date stands as the newest. */
-export const undatedRow = () => {
+/** The proof's faults: for a fifth of a second a row of the phone's own read stands among the first drawn, with no date (S027_UNFINISHED=undated) or with one (=mixed). */
+export const extraRow = (words) => {
   let done = false; const put = () => { const l = [...document.querySelectorAll('[data-k="tl-list"] [data-event]')].filter((e) => e.getClientRects().length); if (done || !l.length) return; done = true;
-    const e = l[l.length - 1]; const c = document.createElement('div'); c.dataset.event = `${e.dataset.event}-half-read`; c.textContent = 'Review · time not recorded'; e.after(c); setTimeout(() => c.remove(), 200); };
+    const e = l[l.length - 1]; const c = document.createElement('div'); c.dataset.event = `${e.dataset.event}-half-read`; c.textContent = words; e.after(c); setTimeout(() => c.remove(), 200); };
   new MutationObserver(put).observe(document, { subtree: true, childList: true });
 };
 /** Empties a phone's store, so it is a new phone (S027_UNFINISHED=none). */

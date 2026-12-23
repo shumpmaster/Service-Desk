@@ -6,6 +6,77 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Service Desk</title>
+<script src="early.js"></script>
+<!-- the page's code, all at once: written by tools/build.mjs -->
+<link rel="preload" as="style" fetchpriority="low" href="sandbox.css">
+<link rel="preload" as="style" fetchpriority="low" href="timeline.css">
+<link rel="modulepreload" fetchpriority="low" href="app.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/asked.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/asking.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/board.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/config.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/cos.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/eventbase.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/eventnumbers.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/eventreader.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/events.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/exp001.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/feed.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/home.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/j11.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/j22.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/jobcand.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/jobwatch.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/ledgergrant.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/links.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/markdown.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/metrics.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/model.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/notifyview.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/page.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/portfolio.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/prfiles.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/projectpage.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/pullcommits.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/pulls.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/ready.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/readyset.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/recordevents.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/records.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/reviewrounds.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/sandbox.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/scheduler.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/seen.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/sessionevents.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/sheets.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/states.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/store.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/summaryrounds.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/timefmt.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/timeline.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/tl-address.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/tl-ahead.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/tl-bell.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/tl-home.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/tl-map.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/tl-page.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/tl-place.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/tl-planmap.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/tl-sheets.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/tl-shell.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/tl-waiting.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/universe.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/usage.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/values.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/versions.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/waiting.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/weekly.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/workahead.js">
+<link rel="modulepreload" fetchpriority="low" href="lib/workview.js">
+<link rel="modulepreload" fetchpriority="low" href="sandbox.js">
+<link rel="modulepreload" fetchpriority="low" href="timeline.js">
+<link rel="modulepreload" fetchpriority="low" href="tl-build.js">
+<!-- /code -->
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
 <link rel="apple-touch-icon" href="/icons/desk-180.png">

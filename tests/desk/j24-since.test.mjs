@@ -347,7 +347,7 @@ test('J24\'s awkward cases, in the reader: a fork\'s pull request, updated after
 
 const J12_NONE = JSON.stringify({ data: { repository: { pullRequests: { pageInfo: { hasNextPage: false, endCursor: null }, nodes: [] } } } });
 
-test('J24 (A3): at an opening, 6 open pull requests of 3 pages each: the reads past a call\'s 25 go in the cycle\'s next call, J20\'s read of their heads having been asked in this cycle; every one read at once, the only call holding commits alone that overflow (the Reviewer\'s N-1, probe p6-overflow, stage 2 round 2)', async () => {
+test('J24 (A3): at an opening, 6 open pull requests of 3 pages each: J20\'s read of their heads goes with what says what waits on the owner (S-027 AC6), and the commits, more than its call\'s 25 hold beside it, in the cycle\'s next call; every one read at once, in a call the desk makes anyway (the Reviewer\'s N-1, probe p6-overflow, stage 2 round 2)', async () => {
   const nums = [21, 22, 23, 24, 25, 26];
   const setup = readerSetup({ prs: nums, commits: 3 });
   setup.repos.Alpha.pullsAnswer = J12_NONE;
@@ -356,9 +356,11 @@ test('J24 (A3): at an opening, 6 open pull requests of 3 pages each: the reads p
     const withCommits = blobCalls(on.calls).filter((c) => c.b.commits);
     assert.deepEqual(withCommits.flatMap((c) => c.b.commits).sort(), nums, 'all six read in the opening\'s first cycle');
     assert.ok(nums.every((n) => on.desk.commits('Alpha').get(n).state === 'read'));
-    assert.equal(withCommits.length, 2, 'J20\'s call, then its overflow');
-    assert.ok(withCommits[0].b.files.length === nums.length && !withCommits[1].b.files, 'the overflow\'s heads were in the first call\'s J20 read');
-    assert.equal(on.desk.j24('Alpha').alone, 1, 'one call of commits alone: the overflow, in the opening\'s first cycle');
+    // S-027 AC6: the count's reads come first, with nothing beside them, so the commits follow them all in one call
+    assert.equal(withCommits.length, 1, 'one call, after J20\'s');
+    const files = blobCalls(on.calls).find((c) => c.b.files);
+    assert.ok(files.b.files.length === nums.length && !files.b.commits && !withCommits[0].b.files, 'their heads were in the call before it, J20\'s read');
+    assert.equal(on.desk.j24('Alpha').alone, 0, 'no call of commits alone: they ride the desk\'s next one');
     for (const c of withCommits) assert.ok(c.b.commits.length * COMMITS_COST + (c.b.files || []).length + (c.b.blobs || []).length + (c.b.pulls ? 5 : 0) <= 25);
   } finally {
     on.desk.stop();

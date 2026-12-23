@@ -1897,3 +1897,189 @@ options_considered: A, which could show a failure as answered when it is not (re
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-23 UTC: "C")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0138 — S-028 gets one short check beyond its three plan rounds
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: S-028 failed its third plan review on two sentences (reviews/S-028/_plan-review-round3-critic.md), and each plan is allowed three rounds. Put in the Critic's exact words and run one short check that they landed?
+decision: Yes, both.
+licenses_next: the two corrections; the short check; then S-028 put to the owner for its freeze
+options_considered: stopping the second plan there
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-23 UTC: "Yes, put in the corrections and run the check")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0139 — The owner approves S-028: the cards, the glass bar and the coloured rows
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: Do you approve the second plan, S-028, as written (draft 10), including the full stop on home's line and the older checks looking for waiting steps in the new panel?
+decision: Yes, all of it. Some older locked checks in tests/acceptance/S-020/ change meaning as S-028 lists them.
+licenses_next: the freeze of S-028; its locked tests; its build, which merges after S-027's
+options_considered: not asked for
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-23 UTC: "I approve the second plan.")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0140 — Two older checks that S-028 does not name may change with it
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: S-028's stop rule sends any locked test it does not name to the owner. Approve both? (1) tests/acceptance/S-020/s020-ledger.test.mjs:80, the list of lines allowed to differ from S-018's copy, gains 41, 54 and 72, for the three edits S-028 already names. (2) tests/acceptance/S-018/d2-j15-at-work.test.mjs:107-114 looks for the waiting step in the panel instead of on the page, its text unchanged.
+decision: Yes to both, as recommended. Any other locked test S-028 does not name still comes to the owner.
+licenses_next: those two changes with S-028's locked tests
+options_considered: no; leaving the work on them stopped
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-23 UTC: "Go with your suggestion on the older checks, additionally every verdict applied and merge completed")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0141 — S-027's first step passes on the owner's iPhone; the full build starts
+date: 2026-12-23
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: S-027 stops the build if a file cannot be read through the desk's server or a time cannot be met. Does either hold?
+decision: No, so the build starts. On Wi-Fi all six files came in 0.5 to 0.7 seconds each and matched. Today's count was whole only after 27.5 seconds. Not shown: weak signal, and the 10 ms of processor time a call (AC8), which the build must measure for the file's address alone before its merge is put to the owner (docs/reports/P-005-S-027-first-step-iphone.md).
+licenses_next: the full build of S-027
+options_considered: a second phone run first
+decided_by: chief-of-staff, under S-027's own stop condition and L-0070
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0142 — How S-027's weekly comparison is made, and when it must exist
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: S-027 AC9 withdraws every set the weekly comparison shows as different. Made against today's branches and pull requests, a true set reads as different once one has moved. What does "made again" mean?
+decision: Made again as things stood when the set was made, by specs/_S-027-weekly-comparison.md. A difference that can't be shown right still withdraws, as AC9 says. No frozen criterion changes. It must be built before the timeline goes live; if it is not, the owner decides on any lighter check until then.
+licenses_next: that comparison's build, before the timeline goes live
+options_considered: a lighter check as a stopgap, which would change AC9
+decided_by: chief-of-staff (L-0070; the Critic passed the rule in reviews/S-029/_plan-review-round2-critic.md)
+proposed_by: definer
+reversibility: reversible
+
+## L-0143 — Two owner's rulings on S-028 in one entry; L-0138 closed as complete
+date: 2026-12-23
+type: ruling
+supersedes: [L-0138, L-0140]
+scope: P-005
+expires: never
+asked: digest/p-005.md reached 1,607 of its 1,600 words when L-0142 was filed. Consolidate, changing no decision.
+decision: Any locked test S-028 does not name still comes to the owner, except the two the owner approved: tests/acceptance/S-020/s020-ledger.test.mjs:80 gains 41, 54 and 72, and tests/acceptance/S-018/d2-j15-at-work.test.mjs:107-114 looks for the waiting step in the panel, its text unchanged. Complete: L-0138 (the one extra check of S-028 passed at draft 7). The owner's words stand in the entries superseded here.
+licenses_next: as L-0140
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the owner's rulings are those of L-0138 and L-0140)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0144 — The owner's rulings on S-028's look and its older tests in one entry
+date: 2026-12-23
+type: ruling
+supersedes: [L-0136, L-0137, L-0143]
+scope: P-005
+expires: never
+asked: digest/p-005.md was still at 1,605 of its 1,600 words after L-0143. Consolidate, changing no decision.
+decision: S-028's glass is approved as drawn, one glass for everything that floats. Amber rows for what waits on the owner; red only when something breaks (choice C). Any locked test S-028 does not name comes to the owner, except the two approved: tests/acceptance/S-020/s020-ledger.test.mjs:80 gains 41, 54 and 72, and tests/acceptance/S-018/d2-j15-at-work.test.mjs:107-114 looks for the waiting step in the panel, its text unchanged. The owner's words stand in L-0136, L-0137 and L-0140.
+licenses_next: as L-0139
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the owner's rulings are those of L-0136, L-0137 and L-0140)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0145 — Correction: L-0126's run held 576 tests, not 580
+date: 2026-12-23
+type: correction
+supersedes: []
+scope: P-005
+expires: never
+asked: The Builder's run of tests/acceptance/S-025/ counts 576 tests where L-0126 says 580. Is one missing?
+decision: No. L-0126's run was split into five parts, and two of them ran the same four tests of s025-reads.test.mjs. The 68 allowed red tests stand; only the total is wrong (reviews/S-027/_jumps-review-round1.md).
+licenses_next: none
+options_considered: none
+decided_by: chief-of-staff, on the Reviewer's trace
+proposed_by: reviewer
+reversibility: reversible
+
+## L-0146 — S-027's build meets its times; the server's processor time is read on the preview, before production
+date: 2026-12-23
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: Are AC1's times met, and can the 10 ms of processor time a call (AC8) be measured before the merge, as L-0141 asked?
+decision: The times are met in tests, five openings each: Service-Desk's rows 2.7 s normal and 9.7 s weak (limits 3.5 and 10), its grey 14.6 and 56.3 s (20 and 60); the other two well inside (docs/reports/P-005-S-027-build.md). AC8's processor time can't be measured before the merge, since the preview deploys only from main. L-0141's condition moves: it is read on the preview, before any production deploy, and the owner is told so with the merge.
+licenses_next: S-027's reviews and its merge to the owner; no production deploy before that reading
+options_considered: asking the owner to measure on the trial now in the preview, whose way of asking for the file differs from the build's
+decided_by: chief-of-staff (its own condition in L-0141)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0147 — S-027's areas take its operating notes and build reports
+date: 2026-12-23
+type: ruling
+supersedes: []
+spec: S-027
+scope: P-005
+expires: never
+asked: The scope check refuses three files of S-027's build that its "Areas touched" does not list: the operating notes its own AC9 asks for, and two build reports.
+decision: The areas are widened to them. No criterion changes, and no code is let in.
+extends_scope: docs/handover/P-005/ready-made-lists.md, docs/reports/P-005-S-027-design-round-build.md, docs/reports/P-005-S-027-pulls-build.md
+licenses_next: the merge of #613, by the owner
+options_considered: leaving the notes for a later change, which AC9 does not allow
+decided_by: chief-of-staff (L-0070)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0148 — A greyed list tries a failed read of pull requests again after one minute, not five
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: S-001 J12 (specs/S-001.md:15975-15983) waits 5, 10, 20 and 40 minutes, then 60, after a failed read of a project's pull requests. S-027's build tries again after 1 minute, only while a greyed list from a set is on the screen; at most one request a minute more, and GitHub's own limit still waited out in full. Approve 1 minute?
+decision: Yes, 1 minute, there only. Everywhere else S-001 J12's waits stand.
+licenses_next: #613's last review and its merge, by the owner
+options_considered: keeping 5 minutes
+decided_by: owner (typed as a card answer in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-23 UTC: "Yes, 1 minute (Recommended)")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0149 — The owner approves S-029, one code file, and S-046, lists made right after automatic merges
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: (1) S-029: load the desk's code as one file, told that phones fetch all of it again after each deploy, that a script of the desk's runs just before the step with the Cloudflare key, that it is untried on an iPhone or a real deploy, and that undoing it takes about three approvals. (2) S-046 in Personal-Org-Operating-Model: asks-merge starts the lists' job, told that withdrawn lists are then deleted by themselves, that a failed job shows as failing checks, and that a list can be up to about six hours old when the job fails or the Orchestrator writes directly.
+decision: Yes to both. S-029 (draft 3) is frozen, built and merged after S-027, its merge put to the owner by itself. S-046 (draft 3) covers the shared rule only; each project's workflow change comes to the owner separately.
+licenses_next: both freezes; S-029's locked tests
+options_considered: not now, for each
+decided_by: owner (typed as a card answer in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-23 UTC: "Yes, approve it (Recommended)" to each)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0150 — S-020's widened areas in one entry
+date: 2026-12-23
+type: ruling
+supersedes: [L-0091, L-0092, L-0103, L-0118]
+spec: S-020
+scope: P-005
+expires: never
+asked: digest/p-005.md reached 1,622 of its 1,600 words when L-0148 and L-0149 were filed. Consolidate, changing no decision.
+decision: S-020's areas stay widened to every file the four entries superseded here name. Nothing else changes, and the owner's words stand in them.
+extends_scope: src/lib/eventnumbers.js, src/lib/eventreader.js, src/lib/events.js, src/lib/tl-page.js, src/lib/api.js, src/lib/scheduler.js, src/lib/records.js, src/lib/tl-sheets.js, src/lib/sessionevents.js, src/lib/tl-map.js, src/lib/tl-ahead.js, src/lib/tl-bell.js, src/lib/eventbase.js, src/lib/tl-shell.js, src/lib/reviewrounds.js, src/lib/tl-address.js, src/lib/summaryrounds.js, src/lib/tl-place.js, src/public/lib/tl-map.js, src/public/lib/tl-ahead.js, src/public/lib/tl-bell.js, src/public/lib/eventbase.js, src/public/lib/tl-shell.js, src/public/lib/reviewrounds.js, src/public/lib/tl-address.js, src/public/lib/summaryrounds.js, src/public/lib/tl-place.js, src/lib/store.js, src/public/lib/store.js
+licenses_next: none
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the owner's rulings are those of the four entries)
+proposed_by: chief-of-staff
+reversibility: reversible

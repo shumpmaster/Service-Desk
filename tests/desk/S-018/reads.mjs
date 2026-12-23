@@ -67,20 +67,24 @@ export async function readsOf(c) {
   let cycle = -1;
   let inflight = 0;
   const calls = [];
-  const call = async (path, body) => {
+  // Calls the desk makes side by side (S-027 AC6) are answered here one after another: the fake counts what is asked of it
+  // to the call begun last, so two at once would be counted as one.
+  let before = Promise.resolve();
+  const call = (path, body) => {
+    inflight += 1;
+    const mine = before.then(() => answer(path, body)).finally(() => { inflight -= 1; });
+    before = mine.catch(() => {});
+    return mine;
+  };
+  const answer = async (path, body) => {
     const kind = path === '/api/poll' ? 'poll' : 'blob';
     if (kind === 'poll') cycle += 1;
     const id = gh.beginCall({ cycle, kind });
     calls.push({ id, minute: Math.floor((clock.now() - T0) / 60000), cycle, kind });
-    inflight += 1;
-    try {
-      const res = await handle({ request: request(path, { jwt, body }), env: ENV }, kind === 'poll' ? 'poll' : 'blobs', { fetch: ghFetch, now: () => clock.now(), config });
-      const text = await res.text();
-      if (res.status !== 200) return { ok: false, status: res.status, reason: 'cloudflare', words: text };
-      return { ok: true, status: 200, json: JSON.parse(text) };
-    } finally {
-      inflight -= 1;
-    }
+    const res = await handle({ request: request(path, { jwt, body }), env: ENV }, kind === 'poll' ? 'poll' : 'blobs', { fetch: ghFetch, now: () => clock.now(), config });
+    const text = await res.text();
+    if (res.status !== 200) return { ok: false, status: res.status, reason: 'cloudflare', words: text };
+    return { ok: true, status: 200, json: JSON.parse(text) };
   };
   const desk = createDesk({ config, call, clock, store, pullsStore: store, waitsStore: store, pageStore, isVisible: () => true, onChange: () => {}, j11: true });
   const busy = () => inflight > 0 || [...desk.states.values()].some((s) => s.pending);

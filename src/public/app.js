@@ -163,7 +163,7 @@ else {
     if (foot) foot.hidden = true;
     try {
       document.documentElement.classList.add('sb', 'v2-page');
-      if (!document.querySelector('link[href="sandbox.css"]')) document.head.append(h('link', { rel: 'stylesheet', href: 'sandbox.css' }));
+      if (!document.querySelector('link[rel="stylesheet"][href="sandbox.css"]')) document.head.append(h('link', { rel: 'stylesheet', href: 'sandbox.css' }));
     } catch {
       // the words still show, in style.css's look
     }

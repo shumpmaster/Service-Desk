@@ -22,7 +22,7 @@
 // while it is being read or can't be read, ProjectStates' block above the list says the same words once (S-025 AC6).
 
 import { kindIcon, kindWord } from './tl-sheets.js';
-import { summaryLine, summaryNode } from './tl-ahead.js';
+import { summaryLine, summaryNode, summaryRoom } from './tl-ahead.js';
 import { planFrame, shortNames } from './tl-planmap.js';
 import { toHtml } from './tl-shell.js';
 
@@ -575,7 +575,7 @@ function frameNode(mm) {
 export function mapNode(m, mm, counts, atNumber = null, ahead = null) {
   const st = mm.state;
   const reading = !m.parts.events;
-  const line = summaryShown(m) ? summaryNode(m) : null;
+  const line = summaryShown(m) ? summaryNode(m) : summaryRoom(m);
   const handle = n('button', { type: 'button', class: 'tl-mhd', 'data-map-fold': 'yes', 'aria-label': MAP_WORDS.fold, 'aria-expanded': String(!st.folded) });
   if (st.folded) {
     return n('section', { class: `tl-mc folded${line ? '' : ' noline'}`, 'data-k': 'tl-map', 'aria-label': 'The map, folded' }, line, foldLine(mm, atNumber), handle);
@@ -587,7 +587,8 @@ export function mapNode(m, mm, counts, atNumber = null, ahead = null) {
     n('button', { type: 'button', 'data-map-sel': 'none', 'aria-label': `${MAP_WORDS.clearSel}, ${mm.chip.number}` }, icon('close'))) : null;
   return n('section', { class: `tl-mc${line ? '' : ' noline'}${reading ? ' reading' : ''}${st.cut !== 'all' || st.off.size ? ' filtering' : ''}`, 'data-k': 'tl-map', 'aria-label': 'The map' },
     line,
-    reading ? n('div', { class: 'tl-bm-vp shim', 'aria-hidden': 'true' })
+    // greyed, it is already as tall as the map of the rows shown, so that nothing under it moves as the map comes in (S-027 AC2)
+    reading ? n('div', { class: `tl-bm-vp shim${m.parts.main ? ' sized' : ''}`, 'aria-hidden': 'true' }, m.parts.main ? n('svg', { class: 'tl-bm-stand', width: '1', height: String(mm.base.h) }) : null)
       // the frame keeps its elements across a redraw that draws the same (data-sig, and its markup as `keep`;
       // timeline.js domOf; S-025 AC5)
       : [frameNode(mm), ahead && !ahead.reading ? planFrame(ahead, mm.base, m.name) : null, filterNode(mm, counts)],

@@ -1,0 +1,267 @@
+// S-027 AC2: the row being read stays at the pointer through every drawing while the list is reading and as the rest
+// joins; and what the page says while it can't finish checking, of a step with no words, and of a count still growing.
+// The Builder's own tests, over the fake document (every row 40 px high, no browser's own scroll anchoring). Every
+// record here is MADE UP.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { pageModel, pageNode, drawnRows } from '../../src/lib/tl-page.js';
+import { homeModel, homeNode } from '../../src/lib/tl-home.js';
+import { textOf } from '../../src/lib/tl-shell.js';
+import { addressOf, place } from '../../src/lib/tl-address.js';
+import { centreY } from '../../src/lib/tl-map.js';
+import { numberEvents } from '../../src/lib/eventnumbers.js';
+import { memoryStore } from '../../src/lib/tl-place.js';
+import { installDom } from './fake-dom.mjs';
+
+const REPO = 'acme/Desk';
+const NR = 'not recorded';
+const NOW = '2026-12-10T18:00:00Z';
+const iso = (k) => new Date(Date.parse('2026-12-01T12:00:00Z') + k * 60_000).toISOString().replace('.000Z', 'Z');
+const sha = (k) => String(k).padStart(40, '0');
+const ev = (k, over = {}) => ({
+  id: `${REPO}/commit/${sha(k)}`, project: REPO, kind: 'commit', kind_name: null, title: `Commit ${k}`, plain_title: NR,
+  outcome: NR, state: 'done', state_word: 'Done', who: 'builder', on_behalf_of: null, writer: 'agent builder', occurred_at: iso(k), recorded_at: iso(k),
+  offset_known: true, piece: NR, milestones: NR, session: NR, number: null, source: `https://github.com/${REPO}/commit/${k}`,
+  links: [], reconstructed: false, supported_by: [], kept: 'kept', waits_on_owner: false, follows: [], rolls_into: null, ...over });
+const PLAN = { 'docs/projects/P-001.md': '# P-001\n\n## 3. The plan\n- The first thing (M1) · done when it is · phase: Build\n- The second thing (M2) · done when it is · phase: Build\n\n## 4. Next\n' };
+const levelsOf = (events, files) => { const levels = []; numberEvents(events, () => files, () => [], levels); return levels; };
+const all = (node, pred, out = []) => {
+  if (!node || typeof node === 'string') return out;
+  if (pred(node)) out.push(node);
+  for (const c of node.children || []) all(c, pred, out);
+  return out;
+};
+const key = (node, k) => all(node, (x) => x.attrs['data-k'] === k)[0];
+const MANY = Array.from({ length: 300 }, (_, k) => ev(k + 1));
+const wait = (name, over = {}) => ({ id: `question:${name}`, project: REPO, kind: 'question', name: 'Question', title: `Which ${name}?`, due_at: NOW, holds_up: NR, event: null, ...over });
+const PAGE = addressOf(place('project', { project: REPO }));
+const at = (id) => addressOf(place('project', { project: REPO, event: id }));
+const worldOf = (events, { waiting = [], reading = false, files = {} } = {}) => ({ projects: [REPO],
+  pages: { [REPO]: { events, levels: levelsOf(events, files), files, sessions: [], runsActive: [], ...(reading ? { unread: { records: true } } : {}) } },
+  home: { now: NOW, openedAt: NOW, projects: [{ project: REPO, url: `https://github.com/${REPO}`, read: { ok: NOW, failed: null }, events: [], newest: null, phase: null }], waiting, feed: null } });
+
+/** The page over the fake document: `open` draws an address as sandbox.js does; `row` is the row at the pointer and how far its top stands from it. */
+async function live(run) {
+  const dom = installDom('#/t/');
+  dom.document.documentElement.scrollHeight = 1e6;
+  try {
+    const { createTimeline } = await import(`../../src/public/timeline.js?read=${Date.now()}${Math.random()}`);
+    const tl = createTimeline(memoryStore(), { fresh: true });
+    const q = (s) => dom.document.querySelector(s);
+    let was = null;
+    const open = (address, world) => {
+      dom.location.hash = address;
+      const { node } = tl.view(address, world);
+      const old = q('section.tl');
+      if (old) old.replaceWith(node); else dom.document.body.append(node);
+      if (was && was !== address) tl.leftPlace(was);
+      was = address;
+      tl.restorePlace(address);
+    };
+    const name = (el) => el.getAttribute('data-event') || el.getAttribute('data-row');
+    const row = () => {
+      const y = centreY(dom.window, dom.document);
+      const el = [...dom.document.querySelectorAll('.tl-list [data-row]')].find((x) => { const r = x.getBoundingClientRect(); return r.top <= y && r.bottom >= y; });
+      return el ? { row: name(el), off: Math.round(el.getBoundingClientRect().top - y) } : null;
+    };
+    const ids = () => [...dom.document.querySelectorAll('.tl-list [data-event]')].map(name);
+    const scroll = (by) => { dom.document.dispatch('touchmove', { target: dom.document.body }); dom.window.scrollY += by; dom.window.dispatch('scroll'); };
+    /** A scroll that leaves the pointer on an event's own row. */
+    const to = (id) => {
+      scroll(0);
+      const r = q(`.tl-list [data-event="${id}"]`).getBoundingClientRect();
+      scroll(Math.round(r.top + 13 - centreY(dom.window, dom.document)));
+      assert.equal(row().row, id);
+    };
+    await run({ dom, q, open, row, ids, to, scroll });
+  } finally {
+    dom.restore();
+  }
+}
+
+test('AC2: scrolled while the list is reading, the row at the pointer stays there as waiting cards and any number of newer rows join, and no row shown is dropped', async () => {
+  for (const newer of [0, 3, 30, 90]) {
+    for (const back of [16, 3]) { // near the top of the 20 rows, and near their end
+      await live(async ({ open, row, ids, to }) => {
+        open(PAGE, worldOf(MANY.slice(0, 200), { reading: true }));
+        to(MANY[200 - back].id);
+        const was = row();
+        const had = ids();
+        open(PAGE, worldOf(MANY.slice(0, 200), { reading: true, waiting: [wait('a'), wait('b')] }));
+        assert.deepEqual(row(), was, `${newer} newer, ${back} back: the waiting cards came above it`);
+        open(PAGE, worldOf(MANY.slice(0, 200 + newer), { waiting: [wait('a'), wait('b'), wait('c')] }));
+        assert.deepEqual(row(), was, `${newer} newer, ${back} back: the rest joined`);
+        assert.deepEqual(ids().slice(0, had.length), had, 'every row shown is still there');
+        assert.equal(ids().length, had.length + newer, 'and the newer ones under them, with none left out between');
+      });
+    }
+  }
+});
+
+test('AC2: a list drawn around an older event keeps its rows too, and does not run on to the newest', async () => {
+  await live(async ({ open, row, ids, to }) => {
+    const p = at(MANY[60].id);
+    open(p, worldOf(MANY.slice(0, 200), { reading: true }));
+    to(MANY[63].id);
+    const [was, had] = [row(), ids()];
+    open(p, worldOf(MANY));
+    assert.deepEqual([row(), ids()], [was, had]);
+  });
+});
+
+test('AC2: the fold the row is in stays open though the newer rows are in another', async () => {
+  const early = MANY.slice(0, 15).map((e) => ({ ...e, milestones: ['M1'] }));
+  const late = MANY.slice(15, 45).map((e) => ({ ...e, milestones: ['M2'] }));
+  await live(async ({ q, open, row, to }) => {
+    open(PAGE, worldOf(early, { reading: true, files: PLAN }));
+    to(early[4].id);
+    const was = row();
+    open(PAGE, worldOf([...early, ...late], { files: PLAN }));
+    assert.deepEqual(row(), was);
+    assert.ok(q(`.tl-list [data-event="${early[4].id}"]`).closest('details').open);
+  });
+});
+
+test('AC2: a row the whole list no longer holds gives its place to its nearest in time; at Now, Now stays', async () => {
+  await live(async ({ open, row, to }) => {
+    open(PAGE, worldOf(MANY.slice(0, 200), { reading: true }));
+    to(MANY[190].id);
+    const { off } = row();
+    open(PAGE, worldOf(MANY.slice(0, 230).filter((e) => e !== MANY[190])));
+    assert.ok([MANY[189].id, MANY[191].id].includes(row().row), row().row);
+    assert.equal(row().off, off);
+  });
+  await live(async ({ open, row, scroll }) => {
+    open(PAGE, worldOf(MANY.slice(0, 200), { reading: true }));
+    scroll(7);
+    const was = row();
+    assert.equal(was.row, 'now');
+    open(PAGE, worldOf(MANY));
+    assert.deepEqual(row(), was);
+  });
+});
+
+test('AC2: the desk\'s own move to hold the row is not the owner\'s scroll: it loads no earlier page', async () => {
+  await live(async ({ dom, open, ids, to }) => {
+    open(PAGE, worldOf(MANY.slice(0, 200), { reading: true }));
+    to(MANY[185].id);
+    const before = ids().length;
+    open(PAGE, worldOf(MANY.slice(0, 200), { reading: true, waiting: [wait('a')] }));
+    open(PAGE, worldOf(MANY.slice(0, 200), { reading: true }));
+    dom.window.dispatch('scroll');
+    assert.equal(ids().length, before);
+  });
+});
+
+test('AC2: while the owner\'s scroll still runs, a drawing sets no scroll of its own: the page is shifted, and the shift ends with their scroll', async () => {
+  const frames = [];
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'requestAnimationFrame');
+  globalThis.requestAnimationFrame = (f) => frames.push(f);
+  const frame = () => { for (const f of frames.splice(0)) f(0); };
+  try {
+    await live(async ({ dom, q, open, to, scroll }) => {
+      const page = () => { const el = q('[data-k="tl-page"]'); el.style ||= {}; return el; };
+      open(PAGE, worldOf(MANY.slice(0, 200), { reading: true }));
+      for (let i = 0; i < 5; i += 1) frame(); // the landing's own
+      to(MANY[190].id);
+      frame();
+      scroll(-3);
+      const y = dom.window.scrollY;
+      const real = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(page()), 'style');
+      Object.defineProperty(Object.getPrototypeOf(page()), 'style', { configurable: true, get() { this._style ||= {}; return this._style; }, set(v) { this._style = v; } });
+      try {
+        open(PAGE, worldOf(MANY.slice(0, 200), { waiting: [wait('a')] }));
+        assert.equal(dom.window.scrollY, y, 'no scroll while theirs runs');
+        assert.match(page().style.marginTop, /^-\d+px$/);
+        for (let i = 0; i < 12; i += 1) frame();
+        assert.equal(page().style.marginTop, '', 'at rest the shift is over');
+      } finally {
+        if (real) Object.defineProperty(Object.getPrototypeOf(page()), 'style', real); else delete Object.getPrototypeOf(page()).style;
+      }
+    });
+  } finally {
+    if (had) Object.defineProperty(globalThis, 'requestAnimationFrame', had); else delete globalThis.requestAnimationFrame;
+  }
+});
+
+test('AC10: an address typed, followed or set by a script lands as a tap does, the map\'s filter off and the row saying so; Back keeps the filter', async () => {
+  const [a, line] = [MANY[290].id, '[data-k="tl-unfiltered"]'];
+  await live(async ({ q, open, row }) => {
+    const w = worldOf(MANY);
+    open(PAGE, w);
+    q('[data-map-cut="you"]').click();
+    assert.ok(q('.tl-mc').classList.contains('filtering'));
+    open(at(a), w);
+    assert.equal(row().row, a);
+    assert.ok(!q('.tl-mc').classList.contains('filtering'));
+    assert.ok(q(`.tl-list [data-event="${a}"] ${line}`));
+    q('[data-map-cut="you"]').click();
+    open(at(a), w);
+    assert.equal(q(line), null, 'a drawing of the page the owner is on takes no filter off');
+    assert.ok(q('.tl-mc').classList.contains('filtering'));
+  });
+});
+
+// ---------- the words ----------
+const model = (over = {}) => pageModel({ now: NOW, project: REPO, events: MANY, levels: levelsOf(MANY, {}), files: {}, sessions: [], runsActive: [], read: { ok: NOW, failed: null }, waiting: [], ...over });
+
+test('AC2, AC3: where checking can\'t finish, with no stop record, pull requests or connection, Now has no spinner and does not say it goes on', () => {
+  const spins = (m) => all(pageNode(m), (x) => x.attrs.class === 'spin' && x.tag === 'i').length;
+  const reading = { unreadParts: { records: true } };
+  const nowOf = (m) => textOf(key(pageNode(m), 'tl-now'));
+  const on = model({ ...reading, asOf: { at: NOW, cant: false } });
+  assert.match(nowOf(on), /Checking for anything newer…/);
+  assert.ok(spins(on) > 0);
+  for (const over of [{ ...reading, asOf: { at: NOW, cant: true } }, { asOf: { at: NOW, cant: true } }, { ...reading, asOf: { at: NOW, cant: false }, pullsFailed: NOW }, { ...reading, asOf: { at: NOW, cant: false }, net: 'offline' }]) {
+    const m = model(over);
+    assert.match(nowOf(m), /Can’t check for anything newer$/);
+    assert.equal(key(pageNode(m), 'tl-now').children.filter((x) => x.attrs && x.attrs.class === 'spin').length, 0);
+  }
+  const none = model({ events: null, levels: [], net: 'offline' });
+  assert.equal(textOf(key(pageNode(none), 'tl-list-checking')), 'Can’t check for anything newer');
+  assert.ok(drawnRows(none).some((x) => x.title === 'Can’t check for anything newer'));
+  assert.match(nowOf(model({ ...reading, asOf: { at: NOW, cant: false }, net: 'slow' })), /Checking for anything newer…/, 'a slow connection is still trying');
+});
+
+test('AC10: a deploy with no row says what is asked, never a commit\'s 40-character name; a step is named by its words where the record gives any, else by its kind', () => {
+  const said = (over) => { const m = model(); m.noRow = wait('a', over); return textOf(key(pageNode(m), 'tl-no-row')); };
+  const deploy = (title) => said({ id: 'deploy:9002/1', kind: 'deploy', name: 'Deploy', title: `${title}: waiting for your approval` });
+  assert.equal(deploy(`deploy ${'7'.repeat(40)}`), 'A deploy waiting for your approval has no row on the timeline, so this is Now. deploy:9002/1');
+  assert.equal(deploy('Release the list'), 'A deploy waiting for your approval, “Release the list”, has no row on the timeline, so this is Now. deploy:9002/1');
+  assert.equal(said({ title: 'a' }), 'Question has no row on the timeline, so this is Now. question:a');
+  assert.equal(said({}), 'Question, “Which a?”, has no row on the timeline, so this is Now. question:a');
+});
+
+test('AC6: home\'s project row says aloud that its count may grow while the project is still being read', () => {
+  const label = (soFar) => {
+    const m = homeModel({ now: NOW, projects: [{ project: REPO, url: 'u', read: { ok: NOW, failed: null }, events: [], newest: null, phase: null, soFar }], waiting: [wait('a')], feed: null });
+    return all({ children: [homeNode(m, [])].flat() }, (x) => x.attrs && x.attrs['data-k'] === `tl-project-${REPO}`)[0].attrs['aria-label'];
+  };
+  assert.match(label(true), /^Open Desk, 1 thing waits on you so far, may be more, last moved/);
+  assert.match(label(false), /^Open Desk, 1 thing waits on you, last moved/);
+});
+
+test('AC6: a count and its plus sign neither break, shrink nor lose a line of larger text', () => {
+  const css = fs.readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
+  const rules = [...css.matchAll(/^(\.tl-badge[^{]*)\{([^}]*)\}/gm)].map((m) => m[2]).join(';');
+  for (const want of [/white-space: nowrap/, /flex: none/, /height: auto/]) assert.match(rules, want);
+});
+
+test('AC2: the map card has its full height from its first greyed drawing: the map\'s frame as tall as the map, and the summary line\'s room, whose words the page never says', () => {
+  const planned = MANY.slice(0, 60).map((e, i) => ({ ...e, milestones: [i % 2 ? 'M1' : 'M2'] }));
+  for (const [events, files] of [[MANY, {}], [planned, PLAN]]) for (const waiting of [[], [wait('a')]]) {
+    const drawn = (over) => { const m = model({ events, levels: levelsOf(events, files), files, waiting, ...over }); return { node: pageNode(m), h: m.mm.base.h }; };
+    const grey = drawn({ unreadParts: { records: true }, asOf: { at: NOW, cant: false } });
+    const read = drawn({});
+    const stand = all(key(grey.node, 'tl-map'), (x) => x.attrs.class === 'tl-bm-stand')[0];
+    assert.equal(stand.attrs.height, String(read.h));
+    const card = (d) => key(d.node, 'tl-map');
+    const words = textOf(all(card(read), (x) => /^l long$/.test(x.attrs.class || ''))[0]);
+    const room = key(grey.node, 'tl-summary-room');
+    assert.deepEqual([room.attrs['aria-hidden'], room.attrs.href, all(room, (x) => x.attrs['data-room'])[0].attrs['data-room']], ['true', undefined, words]);
+    assert.ok(!textOf(card(grey)).includes(words));
+    assert.equal(key(read.node, 'tl-summary-room'), undefined);
+    assert.equal(/ noline/.test(card(grey).attrs.class), / noline/.test(card(read).attrs.class));
+  }
+});

@@ -55,7 +55,8 @@ import {
 } from './lib/notifyview.js';
 // S-020 (M7): the timeline's places under `#/t/` (J13, AC48, AC10); the core screens keep every address they use today.
 import { isTimelineAddress, isBareOpen, TL_HOME } from './lib/tl-address.js';
-import { createTimeline, deskWorld } from './timeline.js';
+import { createTimeline, deskWorld, BUILT_FORM } from './timeline.js';
+import { createReadyReader, oncePainted } from './lib/readyset.js';
 
 let CONFIG = DEFAULT_CONFIG; // J7; the tests pass their own (AC42's five projects)
 
@@ -5417,7 +5418,15 @@ export function startSandbox(opts = {}) {
   // J24: the commits read is due only for a pull request updated since AC40's "last looked" (or whose head changed while open).
   // S-025 AC4: each project's page's read, kept on the device in IndexedDB (its record texts are megabytes).
   const pageStore = createPageStore();
+  // S-027 (J2): the reader of the ready-made lists, over what early.js asked for before this code had loaded; a page given
+  // its calls (the checks') and no reader has no list to wait for
+  const ready = opts.ready !== undefined ? opts.ready : opts.call ? null : createReadyReader({ fetch: (u, i) => fetch(u, i), early: window.deskEarly || null, setTimeout: clock.setTimeout, clearTimeout: clock.clearTimeout });
   const desk = createDesk({ config: CONFIG, call, clock, store, pullsStore, waitsStore, pageStore, isVisible, onChange: () => render(), j11: true,
+    // S-027 AC6: a step shows on the timeline's places as its own records land; the core's screens draw at each read's end
+    onPart: () => { if (nav.route.kind === 'tl') render(); },
+    ready, builtForm: BUILT_FORM, logStore: store, isOnline: () => typeof navigator === 'undefined' || navigator.onLine !== false,
+    startedAt: typeof performance === 'undefined' ? null : Date.now() - performance.now(),
+    painted: oncePainted,
     lastLooked: () => (seen.off ? null : seen.reference) });
   DESK = desk;
   // AC89 (l) (stage 7's review, round 1, B1): the reads already asked for marks kept on this device, still due, asked
@@ -5749,6 +5758,7 @@ export function startSandbox(opts = {}) {
     }
     desk.visibilityChanged();
   });
+  for (const t of ['online', 'offline']) window.addEventListener(t, () => desk.onlineChanged());
   window.addEventListener('pagehide', () => {
     seen.hidden();
     metrics.close();

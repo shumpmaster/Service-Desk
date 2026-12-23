@@ -14,7 +14,7 @@ No job runs them: the desk's own build runs only the Builder's tests in tests/de
 
 ## How to run
 
-`S018_CLONES=<folder of the clones> node --test tests/acceptance/S-027/` from the repository root. It runs each part in a process of its own, two side by side (`S027_PARTS=1` on a busy machine); a part takes about a minute, the whole two to four. One part: `node --test tests/acceptance/S-027/s027-jumps.test.mjs`. Without `S018_CLONES` J3's check of the other two projects' workflows and the whole of s027-grey.test.mjs are left out.
+`S018_CLONES=<folder of the clones> node --test tests/acceptance/S-027/` from the repository root. It runs each part in a process of its own, two side by side (`S027_PARTS=1` on a busy machine); a part takes about a minute, the whole two to four. One part: `node --test tests/acceptance/S-027/s027-jumps.test.mjs`. Without `S018_CLONES` J3's check of the other two projects' workflows is left out, and s027-grey.test.mjs fails, naming it.
 
 It needs Node 22, Python 3 with PyYAML, Git, Playwright (beside `node`, or its folder in `S027_PLAYWRIGHT`) and Chromium (/opt/pw-browsers/chromium, Playwright's own, or `S027_CHROMIUM`). Samples are small repositories made in `TMPDIR` and removed at the end. S-025's runner (tests/acceptance/S-025/run.cjs) stands beside this one, unchanged, and is still the run for AC12.
 
@@ -36,7 +36,7 @@ It needs Node 22, Python 3 with PyYAML, Git, Playwright (beside `node`, or its f
 | s027-job.test.mjs | J2's maker, AC9's comparison; `join-test: S-027/J3` | the maker and the workflow do not exist |
 | s027-gaps.test.mjs | AC2, AC6: what the first checks let through ("Added after the build") | red on the build of 23 December 2026, not only before it |
 | s027-unfinished.test.mjs | AC4, as L-0157 reads it: a phone holding an unfinished read | red on main at 69906540: the set is never asked for |
-| s027-grey.test.mjs | AC1, AC4: each project as it was at the freeze ends its grey within the first minute's calls | red on main at 15c9e231 for Model-Lab and Personal-Org-Operating-Model; green at 1d9bd2bd |
+| s027-grey.test.mjs | AC1, AC4: each project as it was at the freeze ends its grey within the first minute's calls | red on main at 15c9e231 for Model-Lab and Personal-Org-Operating-Model, green for all three at 1d9bd2bd; with 45 questions waiting in Service-Desk, red at both, and with 120 red at 1d9bd2bd |
 | s027-measure.mjs | AC1 | there is no set to measure (it says so and ends with 2) |
 
 These pass before the build and must go on passing: the judge's own test (jumps), "its row is rolled into another" and "Could not be found" (jumps), "Nothing needs you" and "on home nothing asks" (count), "within a second" (set), the guard for a list with no set (stop), and the workflow check's own test (job).
@@ -147,7 +147,9 @@ On 23 December 2026 the owner's phone held an unfinished read of Service-Desk fr
 
 On 23 December 2026 a change to the desk left Model-Lab grey for a minute on a new phone, where it had been about 8 seconds, and every check here passed. **Why none could see it:** they open small samples, on which that same desk still ends its grey in under a second (tried with 9 to 129 pushes, with and without a waiting question), and only s027-measure.mjs opens the real projects, which is run once before the release. The other checks would hardly have noticed a minute anyway: on their clock, 5 to 20 times the wall's, it passes in 3 to 12 seconds, about what they wait for a list.
 
-s027-grey.test.mjs opens each real project, at AC1's commits and one push behind, on a new phone at the wall's own clock, and holds one thing: the grey is gone before the desk's next check of that project, a minute on (AC8). It prints the seconds and the blob calls for each, and judges neither. It takes half a minute when right, up to two and a half when not. **It needs `S018_CLONES`:** without it it is left out, and nothing else here sees this fault.
+s027-grey.test.mjs opens each real project, at AC1's commits and one push behind, on a new phone at the wall's own clock, and holds one thing: the grey is gone without waiting for the next minute's calls. Calls come back a minute after they were made (AC8), so a grey that waits for them goes after 59 seconds or more; one that does not went within 6. The check parts the two at 50 seconds from the project's first check, and holds no time closer than that. **It needs `S018_CLONES`, and fails without it.**
+
+**With many steps waiting in Service-Desk,** made up, so it needs no clones: 45 and 120 questions wait there and Model-Lab's page opens on a new phone. Every project's grey waits for the stop record on Service-Desk's main (AC2), and the desk read that behind Service-Desk's own waiting steps, so enough of them put it off to the next minute. This is older than the change above: at 1d9bd2bd the 45 took 60 seconds and the 120 took 121. `S027_DESK=right` passes both.
 
 ## Not covered here
 

@@ -7,9 +7,9 @@ import { world, phone, wrongs, mainOf, label, lanesOf, ML, noPlan, REPO, P, BUIL
 
 test('S-030/J1, AC1: the list as built gives the map its lanes', { concurrency: 2 }, async (t) => {
   const w = await world(t); const p = await phone(w); const id = (n) => `/merge/${w.x.pulls[n].merge}`; const all = []; const sub = (...a) => all.push(t.test(...a));
-  assert.ok(lanesOf(w.truth, BUILD).size >= 9 && lanesOf(w.truth, LAUNCH).size === 2 && lanesOf(w.truth, BUILD).has(721) && lanesOf(w.truth, LAUNCH).has(721), 'the setting: the sample\'s pull requests are not in the two phases as meant');
+  assert.ok(lanesOf(w.truth, BUILD).size >= 9 && lanesOf(w.truth, LAUNCH).size === 3 && lanesOf(w.truth, BUILD).get(723).every((e) => e.merge) && lanesOf(w.truth, BUILD).has(721) && lanesOf(w.truth, LAUNCH).has(721), 'the setting: the sample\'s pull requests are not in the two phases as meant');
 
-  sub('each mark stands on the lane of the one pull request its record names, or on main; each lane runs whole from its first mark to its last; a merge into main curves down to main; one not merged here never does', async () => {
+  sub('each mark stands on the lane of the one pull request its record names, or on main; each lane runs whole from its first mark to its last; a merge into main curves down to main; one not merged here never does; one with its merge alone in the phase has its lane too', async () => {
     const s = await p.open(); const m = await s.atEvent(id(712)); assert.deepEqual(wrongs(m, w.truth, BUILD), []);
     const names = new Set(m.marks.map((k) => k.n)); const lost = w.truth.filter((e) => e.phase === BUILD && (e.pr || e.inner) && !names.has(e.n)); assert.deepEqual(lost.map((e) => `${e.n} ${e.title}`), [], 'events of a pull request with no mark on the map'); await s.page.close();
   });

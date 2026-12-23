@@ -31,5 +31,4 @@ Of the page as built, and to be kept: the map's card `[data-k="tl-map"]`, the ma
 
 - A deployment or a check of main that names a merge commit: the desk gives neither a phase today, so none is on a phase's map.
 - Main's history that does not reach the first commit: the sample's always does. The moment before main's commits come is covered.
-- A pull request with nothing but its merge into main in a phase: no sample has one, and the frozen words don't say whether it has a lane.
 - 172 lanes at once: the rubric's S30-1 and S30-4.

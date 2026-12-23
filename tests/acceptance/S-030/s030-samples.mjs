@@ -32,11 +32,11 @@ export function maker(r, gh, repo = SD) {
     work(branch, h, n, { from = head(r), ms = 'M2', who = 'builder', say = branch, spec = 'S-001' } = {}) { const out = []; let tip = from; const held = { ...(files.get(from) || {}) }; for (let i = 0; i < n; i += 1) { k += 1; const f = { [`research/s030-${k}-memo.md`]: memo(`Sample work ${k}`, ms) }; Object.assign(held, f); tip = commit(r.dir, { parents: [tip], files: f, message: `${say}: part ${i + 1}`, who, spec, at: at(h + i), ref: branch }); out.push(tip); files.set(tip, { ...held }); } return out; },
     // `other` merged into `branch`: an inner merge
     into(branch, tip, other, h, message, { ref = branch, who = 'orchestrator' } = {}) { const held = { ...(files.get(tip) || {}), ...(files.get(other) || {}) }; const sha = commit(r.dir, { parents: [tip, other], files: files.get(other) || {}, message, who, at: at(h), ref }); files.set(sha, held); return sha; },
-    // a pull request, open, a draft, closed or merged (by a merge commit, or squashed)
-    pull({ number, title, branch, tip, from, to = null, how = 'open', ms = 'M2', spec = 'S-001' }) {
-      const p = gh.stand.pull(repo, { number, title, branch, sha: tip, at: iso(at(from)), state: how === 'open' || how === 'draft' ? 'open' : 'closed', body: `## What this means for you\nA sample.\n${ms ? `\nMilestone: ${ms}\n` : ''}` }); p.draft = how === 'draft'; if (to !== null) p.updated_at = iso(at(to));
+    // a pull request (`bare`: an empty description, and the milestone its merge's message names), open, a draft, closed or merged (by a merge commit, or squashed)
+    pull({ number, title, branch, tip, from, to = null, how = 'open', ms = 'M2', spec = 'S-001', bare = null }) {
+      const p = gh.stand.pull(repo, { number, title, branch, sha: tip, at: iso(at(from)), state: how === 'open' || how === 'draft' ? 'open' : 'closed', body: bare ? '' : `## What this means for you\nA sample.\n${ms ? `\nMilestone: ${ms}\n` : ''}` }); p.draft = how === 'draft'; if (to !== null) p.updated_at = iso(at(to));
       if (how === 'closed') p.closed_at = iso(at(to));
-      let merge = null; if (how === 'merged' || how === 'squashed') { const message = how === 'merged' ? `Merge pull request #${number} from ${OWNER}/${branch}\n\n${title}` : `${title} (#${number})`; merge = commit(r.dir, { parents: how === 'merged' ? [head(r), tip] : [head(r)], files: files.get(tip) || {}, message, who: OWNER, spec, at: at(to), ref: 'main' }); Object.assign(p, { merged_at: iso(at(to)), closed_at: iso(at(to)), merge_commit_sha: merge, merge_message: message, files: Object.keys(files.get(tip) || {}).map((f) => ({ sha: 'c'.repeat(40), filename: f, status: 'added', additions: 1, deletions: 0 })) }); }
+      let merge = null; if (how === 'merged' || how === 'squashed') { const message = how === 'merged' ? `Merge pull request #${number} from ${OWNER}/${branch}\n\n${title}` : `${title} (#${number})`; const said = bare ? `${message}\n\nMilestone: ${bare}` : message; merge = commit(r.dir, { parents: how === 'merged' ? [head(r), tip] : [head(r)], files: files.get(tip) || {}, message: said, who: OWNER, spec, at: at(to), ref: 'main' }); Object.assign(p, { merged_at: iso(at(to)), closed_at: iso(at(to)), merge_commit_sha: merge, merge_message: said, files: Object.keys(files.get(tip) || {}).map((f) => ({ sha: 'c'.repeat(40), filename: f, status: 'added', additions: 1, deletions: 0 })) }); }
       const g = gh.p[repo]; (p.state === 'open' ? g.pulls : g.older).push(p); if (merge) g.merged.unshift(p); return { number, title, branch, tip, merge, how };
     },
     record(h, f, message, { who = 'orchestrator', spec = 'S-001' } = {}) { return commit(r.dir, { parents: [head(r)], files: f, message, who, spec, at: at(h), ref: 'main' }); },
@@ -74,8 +74,11 @@ export function branches({ sd, gh }) {
   const j = m.work('work/iota', 50, 2, { say: 'Iota' }); const J = m.pull({ number: 718, title: 'Iota sample branch', branch: 'work/iota', tip: j[1], from: 52, to: 54, how: 'closed' });
   // two that belong to no milestone
   const [n1] = m.work('work/lambda', 56, 1, { say: 'Lambda', spec: null, ms: null }); const L = m.pull({ number: 719, title: 'Lambda sample branch', branch: 'work/lambda', tip: n1, from: 57, to: 58, how: 'merged', ms: null, spec: null }); const [n2] = m.work('work/mu', 59, 1, { say: 'Mu', spec: null, ms: null }); const Mu = m.pull({ number: 720, title: 'Mu sample branch', branch: 'work/mu', tip: n2, from: 60, to: 61, how: 'merged', ms: null, spec: null });
+  // one with its merge alone in the Build phase: its work and its opening are Launch's, by their spec; its
+  // own description is empty, and its merge, squashed so that no commit of it is rolled in, names a milestone of Build
+  const o = m.work('work/omicron', 62, 1, { say: 'Omicron', spec: 'S-004', ms: 'M5' }); const O = m.pull({ number: 723, title: 'Omicron sample branch', branch: 'work/omicron', tip: o[0], from: 63, to: 65, how: 'squashed', spec: 'S-004', bare: 'M2' });
   m.done(); x.inner = { [k1]: 721, [b1]: 711, [b2]: 711, [d1]: 713, [h1]: null };
-  x.commits = { 710: a, 711: [...b, ...bi, b3], 712: c, 713: [...d, ...di], 714: e, 715: f, 716: g, 717: i, 718: j, 719: [n1], 720: [n2], 721: [...k, ...ki] }; x.pulls = Object.fromEntries([A, B, C, D, E, F, G, I, J, K, L, Mu].map((p) => [p.number, p])); x.main = { both, none, hand: hm }; x.after = { 710: af };
+  x.commits = { 710: a, 711: [...b, ...bi, b3], 712: c, 713: [...d, ...di], 714: e, 715: f, 716: g, 717: i, 718: j, 719: [n1], 720: [n2], 721: [...k, ...ki], 723: o }; x.pulls = Object.fromEntries([A, B, C, D, E, F, G, I, J, K, L, Mu, O].map((p) => [p.number, p])); x.main = { both, none, hand: hm }; x.after = { 710: af };
   return x;
 }
 export { NOW, planDoc };

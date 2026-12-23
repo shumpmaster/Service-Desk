@@ -9,6 +9,17 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT } from './s027-desk.mjs';
 
+// What is wrong with a Builder's steps file, from its text and what it exports: it may give the named steps and nothing
+// else, and may not reach the checks' own settings or files. Its text is looked at before it is run.
+const COUNTS = ['badge', 'badgeLabel', 'pill', 'heading', 'sentence'];
+export function wrongText(text) { return [...new Set(text.match(/\b(process|globalThis|global|import|require|eval|Function|constructor)\b/g) || [])].map((x) => `it uses "${x}"`); }
+export function wrongExports(x) {
+  const e = Object.keys(x).filter((k) => !['openWhatWaits', 'openNeedsYou', 'counts'].includes(k)).map((k) => `it exports "${k}", which is no named step`);
+  for (const k of ['openWhatWaits', 'openNeedsYou']) if (k in x && typeof x[k] !== 'function') e.push(`${k} is not a function`);
+  if ('counts' in x) for (const [k, v] of Object.entries(x.counts || { '': 0 })) if (!COUNTS.includes(k) || typeof v !== 'string') e.push(`counts.${k} is no place of a count`);
+  return e;
+}
+
 const today = {
   // Opens what waits on the owner, on home or on a project's page (`place` is "home" or a project's name), by the
   // owner's own taps. After it, each waiting step is on the screen as an element `[data-wait="<J4 id>"]`, holding its
@@ -26,5 +37,7 @@ const today = {
   },
 };
 const file = path.join(ROOT, 'tests/desk/S-027/steps.mjs');
-const theirs = fs.existsSync(file) ? await import(pathToFileURL(file).href) : {};
+const refuse = (e) => { if (e.length) throw new Error(`tests/desk/S-027/steps.mjs is refused: ${e.join('; ')} (README.md, "The named steps")`); };
+let theirs = {};
+if (fs.existsSync(file)) { refuse(wrongText(fs.readFileSync(file, 'utf8'))); const env = JSON.stringify(process.env); theirs = await import(pathToFileURL(file).href); refuse([...wrongExports(theirs), ...(JSON.stringify(process.env) === env ? [] : ['it changed the settings'])]); }
 export const steps = { ...today, ...theirs, counts: { ...today.counts, ...(theirs.counts || {}) } };

@@ -1,7 +1,7 @@
 // S-027 AC10's judge: where a jump landed, read off the screen, and whether that is the step's own place. Check author.
 // Not a test file.
-import { world, SD, ML, OWNER, P, E, part } from './s027-world.mjs';
-export { world, SD, ML, OWNER, P, E, part };
+import { world, SD, ML, PF, OWNER, P, E, part } from './s027-world.mjs';
+export { world, SD, ML, PF, OWNER, P, E, part };
 
 export const STEPS = (w) => ['P-002-criteria-2', 'P-001-stop-1', 'question:P-001-first-question', 'question:P-001-second-question', 'status:P-003', 'question:P-001-ml-question', 'pr:701', 'Q-900-merge-by-hand', w.sd.holdId, 'deploy:9002/1'];
 // `record`: its own record's name in an event's id, which a list that holds it would show.
@@ -16,6 +16,8 @@ export function own(w, id) {
     'question:P-001-first-question': { record: /P-001-first-question/, ids: /P-001-first-question/, names: /P-001-first-question|Sample question one|first sample question/ },
     'question:P-001-second-question': { record: /P-001-second-question/, ids: /P-001-second-question/, names: /P-001-second-question|Sample question two|second sample question/ },
     'question:P-001-ml-question': { record: /P-001-ml-question/, ids: /P-001-ml-question/, names: /P-001-ml-question|Model-Lab sample question/, repo: ML },
+    'Q-026-stop-1': { record: /Q-026-stop-1/, ids: /Q-026-stop-1/, names: /Q-026[ -]stop-1|Portfolio sample stop/, repo: PF },
+    'question:P-001-pf-question': { record: /P-001-pf-question/, ids: /P-001-pf-question/, names: /P-001-pf-question|Portfolio sample question/, repo: PF },
     'status:P-003': { record: /status\/P-003/, ids: /P-003/, names: /P-003/ },
     'Q-900-merge-by-hand': { record: /Q-900-merge-by-hand/, ids: /Q-900/, names: /Q-900/ },
     [w.sd.holdId]: { record: new RegExp(w.sd.holdId), ids: new RegExp(w.sd.holdId), names: /ci-hold|[Hh]old card/ },

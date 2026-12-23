@@ -17,7 +17,7 @@ export const sleep = (ms) => new Promise((k) => setTimeout(k, ms));
 // of it goes when the test ends. `quiet`: nothing waits anywhere. A new phone is `await w.phone()`.
 export async function world(t, o = {}) {
   const sd = serviceDesk({ waits: !o.quiet, ...(o.sd || {}) });
-  const samples = { [SD]: sd, [ML]: smallProject(ML, { ask: o.quiet ? null : 'P-001-ml-question', ...(o.ml || {}) }), [PO]: smallProject(PO, o.po || {}), [PF]: portfolio() };
+  const samples = { [SD]: sd, [ML]: smallProject(ML, { ask: o.quiet ? null : 'P-001-ml-question', ...(o.ml || {}) }), [PO]: smallProject(PO, o.po || {}), [PF]: portfolio(o.pf) };
   const speed = o.speed || 10; const start = o.start || NOW; const real0 = Date.now();
   const now = () => start + (Date.now() - real0) * speed;
   const gh = makeGitHub(samples, { now, rate: o.rate });

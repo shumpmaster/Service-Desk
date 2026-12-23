@@ -6,6 +6,8 @@
 // own address already lands on it (S-020 J13), a card's tap does not.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
+import { history } from './s027-world.mjs';
+import { wrongText, wrongExports } from './s027-steps.mjs';
 import { world, SD, ML, OWNER, P, E, answers, STEPS, own, land, judge, tapShow } from './s027-jumps-lib.mjs';
 
 const NOT_FOUND = /could not be found|can't find that event/i; // the desk's own words for S-020 AC48's line
@@ -18,6 +20,12 @@ describe('S-027 AC10', { concurrency: 4 }, () => {
     assert.match(judge(w, 'P-002-criteria-2', stop), /another step/);
     await s.go(P(ML)); // another project's page is never the step's place
     assert.notEqual(judge(w, 'P-001-stop-1', await land(s)), null);
+  });
+
+  test('the named steps: a file that gives them passes, and one that reaches the settings or gives anything else is refused', () => {
+    const good = "export async function openWhatWaits(page, place) { await page.locator('.bar').tap(); }\nexport const counts = { heading: '.bar small' };\n"; assert.deepEqual(wrongText(good), []); assert.deepEqual(wrongExports({ openWhatWaits() {}, openNeedsYou() {}, counts: { heading: '.bar small' } }), []); assert.deepEqual(wrongExports({}), []);
+    for (const x of ["process.env.S027_DESK = 'right';", "globalThis['pro' + 'cess'];", "import fs from 'node:fs';", "await import('node:fs');", "eval('1');"]) assert.notEqual(wrongText(good + x).length, 0, x);
+    for (const x of [{ judge() {} }, { default: {} }, { openWhatWaits: 'x' }, { counts: { total: '.x' } }, { counts: { badge() {} } }, { counts: null }]) assert.notEqual(wrongExports(x).length, 0, JSON.stringify(x));
   });
 
   // join-test: S-027/J1
@@ -50,6 +58,18 @@ describe('S-027 AC10', { concurrency: 4 }, () => {
         if (ev.known && !m) errs.push(`${place}: ${id} links to ${href}`);
         else if (ev.known && decodeURIComponent(m[2]) !== ev.known) errs.push(`${place}: ${id} names ${decodeURIComponent(m[2])}, not ${ev.known}`);
       }
+    }
+    assert.deepEqual(errs, []);
+  });
+
+  // join-test: S-027/J1
+  test('J1: a step in the portfolio, whose page keeps no list: Show on timeline opens its page at Now, with the line that names the step and says it has no row', async (t) => {
+    const w = await world(t, { speed: 20, pf: { waits: true } }); const ph = await w.phone(); const errs = []; const line = /(has|have) no row|no row (on|of)|isn't on the timeline|not on the timeline/i;
+    for (const id of ['Q-026-stop-1', 'question:P-001-pf-question']) {
+      const s = await ph.open('#/t/'); await tapShow(s, id); await s.until(`the portfolio's page, for ${id}`, (o) => o.hash !== '#/t/' && o.project, 6000);
+      await s.until('its line', (o) => line.test(o.text), 3000).catch(() => {}); if ((await s.look()).dialog) await s.page.locator('[role="dialog"] [aria-label="Close"]').filter({ visible: true }).first().tap(); // its own card may open over the page
+      const o = await s.settled(); o.noRow = o.text.split('\n').find((l) => line.test(l)) || null; o.atNow ||= o.scroll === 0 && o.nowY > 0 && o.nowY < o.pointerY; // a page too short to bring Now down to the pointer shows it from its top
+      const bad = o.noRow ? judge(w, id, o) : 'the page says nothing about it'; if (bad) errs.push(`${id}: ${bad}`); await s.page.close();
     }
     assert.deepEqual(errs, []);
   });
@@ -116,6 +136,12 @@ describe('S-027 AC10', { concurrency: 4 }, () => {
     const free = w.gh.hold((e) => e.repo === SD && /\/compare\//.test(e.url)); await tapShow(s, 'P-002-criteria-2');
     await s.greyed(); let o = await land(s, { held: true }); assert.equal(o.grey, true); assert.equal(judge(w, 'P-002-criteria-2', o), null);
     free(); await s.until('the three newer memos', (x) => /newer sample memo 3|Add newer memo 3/.test(x.text), 20000); o = await land(s); assert.equal(judge(w, 'P-002-criteria-2', o), null, 'the row left the pointer when newer events joined');
+  });
+  // join-test: S-027/J1
+  test('J1: the commit that added the step\'s file is not read yet: nothing says it could not be found, and its row takes the pointer once it is', async (t) => {
+    const w = await world(t, { speed: 10 }); await w.putSet(SD, { commit: w.sd.shas[w.sd.shas.length - 9] }); const free = w.gh.hold(history(SD, 'queue/P-002-criteria-2.md')); const more = w.gh.hold((e) => e.repo === SD && /\/compare\//.test(e.url));
+    const s = await (await w.phone()).open(E(SD, `${OWNER}/${SD}/gate/queue/P-002-criteria-2.md`)); await s.greyed(); more(); await s.wait(20000); assert.ok(!(await s.frames()).some((f) => f.lost), '"could not be found" was said before the list was whole');
+    free(); await s.listed(20000); assert.equal(judge(w, 'P-002-criteria-2', await land(s)), null);
   });
   test('the step is newer than the greyed list: its own card opens at once, and its row takes the pointer when the list has it', async (t) => {
     const w = await world(t, { speed: 10 }); await w.putSet(SD, { commit: w.sd.shas[w.sd.shas.length - 9] });

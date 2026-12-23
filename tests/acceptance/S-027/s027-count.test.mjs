@@ -41,11 +41,11 @@ const NAMES = Object.keys(SOURCES({ sd: {}, blobOf: () => 'x' }));
 describe('S-027 AC6', { concurrency: 5 }, () => {
   for (const name of NAMES) {
     test(`held back: ${name}; the count carries its plus sign everywhere until it is in, then the plain 10`, async (t) => {
-      const w = await world(t, { speed: 15 }); const free = w.gh.hold(SOURCES(w)[name]);
+      const w = await world(t, { speed: 10 }); const free = w.gh.hold(SOURCES(w)[name]);
       const s = await (await w.phone()).open('#/t/');
       const end = Date.now() + 9000; while (!free.seen() && Date.now() < end) await sleep(30);
       assert.ok(free.seen() > 0, `the desk never asked for ${name}, so nothing was held back`);
-      await w.quietly(350, 1400); // under the call's own 30 seconds
+      await w.quietly(500, 2300); // under the call's own 30 seconds
       const held = await s.frames(); assert.deepEqual(first(held, early), []); if (/project|portfolio/.test(name)) await s.openWhatWaits('home'); const now = await s.look(); free();
       await s.until('the plain 10', (o) => o.badge === '10' && /^10 things need you,/.test(o.sentence || ''), 15000);
       const all = await s.frames(); assert.deepEqual(first(all, odds), []);

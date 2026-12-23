@@ -10,6 +10,12 @@ const MADE = '2026-12-20T17:42:00Z'; // 11:42 am in Chicago, the time the spec's
 const gate = `${OWNER}/${SD}/gate/queue/P-002-criteria-2.md`;
 const newer = (o) => o.ids.filter((id) => /newer/.test((o.rows || []).find((r) => r.id === id)?.text || '')).length;
 
+// AC3's one second is timed, so this one runs alone, before the rest.
+test('within a second of the code running the page names the project and says "Checking Service-Desk…"', async (t) => {
+  const w = await world(t, { speed: 1 }); w.gh.hold(() => true); const s = await (await w.phone()).open(P(SD)); const o = await s.until('the project\'s name and its Checking line', (x) => /Checking Service-Desk…/.test(x.text), 9000);
+  const ran = Math.max(...w.desk.files.filter((f) => /\.js$/.test(f.path)).map((f) => f.done)); const f = (await s.frames()).find((x) => x.project && x.grey); assert.ok(f, 'the project\'s page was drawn'); assert.ok(f.t - ran < 1000, `drawn ${Math.round(f.t - ran)} ms after its last code file arrived`); assert.equal(o.late, false);
+});
+
 describe('S-027 AC2, AC3, AC4', { concurrency: 5 }, () => {
   // join-test: S-027/J2
   test('J2: a set goes from the project\'s job to a new phone: rows, greyed, with its time, before any other read of GitHub has ended', async (t) => {
@@ -64,10 +70,6 @@ describe('S-027 AC2, AC3, AC4', { concurrency: 5 }, () => {
   });
 
   // AC3
-  test('within a second of the code running the page names the project and says "Checking Service-Desk…"', async (t) => {
-    const w = await world(t, { speed: 1 }); w.gh.hold(() => true); const s = await (await w.phone()).open(P(SD)); const o = await s.until('the project\'s name and its Checking line', (x) => /Checking Service-Desk…/.test(x.text), 9000);
-    const ran = Math.max(...w.desk.files.filter((f) => /\.js$/.test(f.path)).map((f) => f.done)); const f = (await s.frames()).find((x) => x.project && x.grey); assert.ok(f, 'the project\'s page was drawn'); assert.ok(f.t - ran < 1000, `drawn ${Math.round(f.t - ran)} ms after its last code file arrived`); assert.equal(o.late, false);
-  });
   test('no answer for 15 seconds: it says the connection is slow and the desk is still trying; and never Late', async (t) => {
     const w = await world(t, { speed: 5, onCall: () => new Promise(() => {}) }); const s = await (await w.phone()).open(P(SD)); await s.until('the project being checked', (o) => /Checking Service-Desk/.test(o.text)); await s.wait(9000); assert.doesNotMatch((await s.look()).text, /still trying/i);
     const o = await s.until('the slow line', (x) => /slow/i.test(x.text) && /still trying/i.test(x.text), 2600); assert.equal(o.late, false); assert.ok(!(await s.frames()).some((f) => f.late), 'the Late banner was drawn');
@@ -96,7 +98,8 @@ describe('S-027 AC2, AC3, AC4', { concurrency: 5 }, () => {
   });
   test('after the first part: what waits on the owner first, then the comparison with main, in calls of its own that do not wait for the next minute', async (t) => {
     const w = await world(t, { speed: 5 }); await w.putSet(SD); w.push(SD, 3); const s = await (await w.phone()).open(P(SD)); await s.listed(20000); assert.ok(w.ready().length, 'the first part was never asked for'); const at = (re) => { const e = w.gh.log.find((x) => x.repo === SD && re.test(`${x.url} ${x.body || ''}`)); return e && e.at; };
-    const card = at(new RegExp(w.blobOf(SD, 'queue/P-001-stop-1.md'))); const compare = at(/\/compare\//); assert.ok(card && compare && card <= compare, 'the waiting card was read before the comparison'); assert.ok(compare - w.ready()[0].at < 30000, `the comparison went ${Math.round((compare - w.ready()[0].at) / 1000)} s after the page began`);
+    const card = at(new RegExp(w.blobOf(SD, 'queue/P-001-stop-1.md'))); const compare = at(/\/compare\//); assert.ok(card && compare && card <= compare, 'the waiting card was read before the comparison'); const own = w.gh.log.filter((x) => x.call === w.gh.log.find((y) => y.repo === SD && /\/compare\//.test(y.url)).call); const files = ['queue/P-001-stop-1.md', 'queue/P-002-criteria-2.md', 'questions/P-001-first-question.md', 'status/P-003.toml'].map((f) => w.blobOf(SD, f)); assert.deepEqual(own.filter((x) => files.some((f) => x.url.includes(f)) || /\/deployments|\/pulls/.test(x.url)).map((x) => x.url), [], 'the comparison shared a call with what waits on the owner');
+    assert.ok(compare - w.ready()[0].at < 30000, `the comparison went ${Math.round((compare - w.ready()[0].at) / 1000)} s after the page began`);
   });
   test('a phone that holds a list draws it before any answer from GitHub and asks for no first part, whether the list came from a set or not', async (t) => {
     for (const set of [true, false]) {

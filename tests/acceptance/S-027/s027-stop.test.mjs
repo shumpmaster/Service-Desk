@@ -35,8 +35,8 @@ describe('S-027 AC9, the stop record', { concurrency: 5 }, () => {
   });
   test('a phone that has caught up with main still obeys a later withdrawal, by commit and by "all", within its next check', async (t) => {
     await Promise.all(['commit', 'all'].map(async (how) => {
-      const w = await world(t, { speed: 20 }); const set = await w.putSet(ML, { at: BAD }); w.push(ML, 2); const s = await (await w.phone()).open(P(ML)); await s.greyed(); await s.listed(15000); await s.wait(70000); w.push(ML, 1, 'later'); await s.until('main\'s later record', (o) => /later.*memo 1/i.test(o.text), 9000);
-      const free = w.gh.hold(ofRepo(ML, /path=research/)); file(w, named(ML, set.version, how === 'all' ? 'all' : set.commit)); await s.until(`the list dropped (${how})`, (o) => o.ids.length === 0 && /Checking Model-Lab/.test(o.text), 9000); free(); await s.listed(40000);
+      const w = await world(t, { speed: 10 }); const set = await w.putSet(ML, { at: BAD }); w.push(ML, 2); const s = await (await w.phone()).open(P(ML)); await s.greyed(); await s.listed(15000); await s.wait(70000); w.push(ML, 1, 'later'); await s.until('main\'s later record', (o) => /later.*memo 1/i.test(o.text), 12000);
+      const free = w.gh.hold(ofRepo(ML, /path=research/)); file(w, named(ML, set.version, how === 'all' ? 'all' : set.commit)); const filed = w.now(); await s.until(`the list dropped (${how})`, (o) => o.ids.length === 0 && /Checking Model-Lab/.test(o.text), 12000); const took = (await s.frames()).findLast((x) => x.project && !x.ids.length).t - filed; assert.ok(took <= 75000, `the list was dropped ${Math.round(took / 1000)} s after the withdrawal was filed: more than one check later`); free(); await s.listed(40000);
     }));
   });
   test('a phone closed for months: its kept list, once from a withdrawn set, is dropped on its next opening', async (t) => {

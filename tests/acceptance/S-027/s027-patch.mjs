@@ -34,7 +34,7 @@ function run(which) {
     for (const a of document.querySelectorAll('[data-wait] a')) { const id = a.closest('[data-wait]').dataset.wait; if (/Show on timeline/.test(a.textContent) && ev[id]) { const h = `#/t/p/${encodeURIComponent(SD)}/e/${encodeURIComponent(ev[id])}`; if (a.getAttribute('href') !== h) a.setAttribute('href', h); } }
     const r = q('[data-tonow]'); if (r && r.getAttribute('aria-label') !== 'Go to now') r.setAttribute('aria-label', 'Go to now');
     const m = location.hash.match(/\/s\/wait\/(.+)$/); const d = [...document.querySelectorAll('[role=dialog]')].find((x) => x.getClientRects().length); if (m && d && !q('#proof-goto')) { const b = document.createElement('button'); b.id = 'proof-goto'; b.dataset.id = decodeURIComponent(m[1]); b.textContent = 'Go to it'; d.prepend(b); }
-    const page = q('[data-k="tl-page"]'); const rows = page && q('[data-k="tl-list"] [data-event]'); if (!page) return;
+    const page = q('[data-k="tl-page"]'); const rows = page && (q('[data-k="tl-list"] [data-event]') || (/portfolio$/.test(page.dataset.project) && q('[data-k="tl-now"]'))); if (!page) return;
     if (want && !rows && want.ev && !sheet && !moved) { sheet = want; location.hash = `#/t/p/${encodeURIComponent(want.repo)}/s/card/${want.id}`; }
     if (!rows || page.classList.contains('reading') || (d && d.getClientRects().length)) return;
     if (want) {

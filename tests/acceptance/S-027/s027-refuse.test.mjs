@@ -42,6 +42,8 @@ describe('S-027 AC5', { concurrency: 5 }, () => {
     'a first part of another project': (s) => ({ set: { list: changed(s, 'list', (o) => { o.project = `${OWNER}/${PO}`; }).list } }),
     'a first part of another version': (s) => ({ set: { list: changed(s, 'list', (o) => { o.version += 1; }).list } }),
     'a first part made at another commit than its name says': (s) => ({ set: { list: changed(s, 'list', (o) => { o.commit = 'a'.repeat(40); }).list } }),
+    'a first part whose run is not the one GitHub\'s record names': (s) => ({ list: { label: `1${s.run} ${s.at}` } }),
+    'a first part made at another time than GitHub\'s record names': (s) => ({ list: { label: `${s.run} 2026-12-20T17:41:00Z` } }),
     'bytes that do not match GitHub\'s SHA-256': () => ({ list: { digest: `sha256:${'0'.repeat(64)}` } }),
     'a file GitHub records no SHA-256 for': () => ({ list: { digest: null } }),
     'a file put up by someone other than the job\'s account': () => ({ list: { uploader: { login: OWNER, id: 7, type: 'User' } } }),
@@ -59,6 +61,7 @@ describe('S-027 AC5', { concurrency: 5 }, () => {
     'a second part with a text that does not match its own fingerprint': async (s, w) => ({ set: { reads: breakText(s, w.blobOf(ML, 'research/Q-103-memo.md'), true).reads } }),
     'a second part whose text main\'s tree does not hold at that path': async (s, w) => ({ set: { reads: breakText(s, w.blobOf(ML, 'research/Q-103-memo.md'), false).reads } }),
     'a second part of another commit': async (s) => ({ set: { reads: changed(s, 'reads', (o) => { o.commit = 'b'.repeat(40); }).reads } }),
+    'a second part of another run than GitHub\'s record names': async (s) => ({ reads: { label: `1${s.run} ${s.at}` } }),
     'a second part whose bytes do not match GitHub\'s SHA-256': async () => ({ reads: { digest: `sha256:${'1'.repeat(64)}` } }),
     'a set the stop record names': async (s, w) => { w.commit(SD, { [STOP_FILE]: stopRecord({ withdrawn: [{ project: `${OWNER}/${ML}`, version: s.version, commit: s.commit }] }) }, 'Withdraw a list'); return {}; },
   };
@@ -85,8 +88,14 @@ describe('S-027 AC5', { concurrency: 5 }, () => {
     const a = listAsks(w); assert.ok(a.length >= 3, `asked ${a.length} time(s) in 30 seconds`); const ran = Math.max(a[0], ...w.desk.files.filter((f) => /\.js$/.test(f.path)).map((f) => f.done)); assert.ok(a[1] - ran < 5000, `the second ask came ${Math.round(a[1] - ran)} ms after the page could make it`); const g = gaps(a)[1]; assert.ok(g >= 13 && g <= 19, `the third came ${g} s after the second`);
     await s.hide(true); await sleep(150); const n = listAsks(w).length; await sleep(5000); assert.equal(listAsks(w).length, n, 'asked while hidden');
   });
+  test('the second part fails once, then takes a minute to come: it is asked for again at once and waited for, the grey goes, and no first part is asked for again', async (t) => {
+    let failed = 0; const w = await world(t, { speed: 10, onCall: (r) => (r.path === '/api/ready' && r.query.part === 'reads' && !failed ? (failed = r.at, { status: 502 }) : null), pace: (r) => (r.path === '/api/ready' && r.query.part === 'reads' ? { pieces: 12, every: 500 } : null) });
+    await w.putSet(ML); const s = await (await w.phone()).open(P(ML)); await s.greyed(); await s.listed(25000); const r = w.ready().filter((c) => c.query.part === 'reads');
+    assert.ok(failed, 'the second part was never failed'); assert.equal(r.length, 2, `the second part was asked for ${r.length} times`); assert.ok(r[1].at - failed < 6000, `asked again after ${Math.round((r[1].at - failed) / 1000)} s, not at once`); assert.ok(r[1].done - r[1].at >= 55000, 'the stand-in did not take its minute');
+    assert.equal(listAsks(w).length, 1, 'the first part was asked for again'); const f = await s.frames(); assert.ok(f.slice(f.findIndex((x) => x.ids.length)).every((x) => x.ids.length), 'the rows were taken away');
+  });
   test('GitHub refuses the part for its rate limit: the page waits the time GitHub names', async (t) => {
-    const w = await world(t, { speed: 10 }); await w.putSet(ML); const stop = w.gh.fail((e) => release(e) && e.repo === ML, { left: 1e9, status: 429, headers: { 'retry-after': '24' }, message: 'You have exceeded a secondary rate limit' }); await (await w.phone()).open(P(ML)); const end = Date.now() + 8000; while (listAsks(w).length < 2 && Date.now() < end) await sleep(30); stop();
+    const w = await world(t, { speed: 10 }); await w.putSet(ML); const stop = w.gh.fail((e) => release(e) && e.repo === ML, { left: 1e9, status: 429, headers: { 'retry-after': '24' }, message: 'You have exceeded a secondary rate limit' }); await (await w.phone()).open(P(ML)); const till = async (n, ms) => { const end = Date.now() + ms; while (listAsks(w).length < n && Date.now() < end) await sleep(30); }; await till(1, 9000); await till(2, 12000); stop();
     const g = gaps(listAsks(w)); assert.ok(g.length >= 1, 'never asked again'); assert.ok(g[0] >= 23, `asked again after ${g[0]} s, though GitHub named 24`);
   });
   test('no set at all: today\'s reading starts at once, and its line says how long, by the project', async (t) => {
@@ -116,6 +125,11 @@ describe('S-027 AC5', { concurrency: 5 }, () => {
   test('while today\'s reading runs the page asks for the file once a minute, and stops when that reading is done', async (t) => {
     const w = await world(t, { speed: 30 }); const free = w.gh.hold((e) => e.repo === ML && /path=research%2FQ-108/.test(e.url)); const s = await (await w.phone()).open(P(ML)); await sleep(9000); const a = listAsks(w); const g = gaps(a).slice(1); assert.ok(a.length >= 3, `asked ${a.length} time(s) in four and a half minutes`); for (const x of g) assert.ok(x >= 50, `asked ${x} s apart: ${g}`);
     free(); await s.listed(20000); const n = listAsks(w).length; await sleep(5000); assert.equal(listAsks(w).length, n, 'asked after the reading was done');
+  });
+  test('the first part lands after today\'s reading is done: the confirmed list stays as it is, never greyed and never replaced', async (t) => {
+    const w = await world(t, { speed: 5 }); const set = await w.putSet(ML); const free = w.gh.hold(part(w, ML, set.commit, 'list')); const s = await (await w.phone()).open(P(ML)); const end = Date.now() + 6000; while (!w.ready().length && Date.now() < end) await sleep(20); const [ask] = w.ready(); assert.ok(ask, 'the first part was never asked for');
+    const a = await s.listed(25000); assert.ok(w.now() - ask.at < 88000, `today's reading took ${Math.round((w.now() - ask.at) / 1000)} s, so the request had run out before it could land`); assert.equal(ask.done, null, 'the first part had landed already'); free(); await s.wait(30000);
+    const f = await s.frames(); const after = f.slice(f.findIndex((x) => x.ids.length && x.grey === false)); assert.deepEqual(after.filter((x) => x.grey || x.asOf || !x.ids.length).map((x) => `${x.grey ? 'greyed' : 'not greyed'}, ${x.ids.length} rows, ${x.asOf}`), []); assert.deepEqual((await s.look()).ids, a.ids);
   });
   test('the second part does not come: the rows stay, greyed; its set gone from the release, the newest set takes the list\'s place in one draw', async (t) => {
     const w = await world(t, { speed: 10 }); const old = await w.putSet(ML, { at: GOOD, put: { only: 'list' } }); w.good = old; const s = await (await w.phone()).open(P(ML)); await s.greyed(); await s.wait(20000); let o = await s.look(); assert.equal(o.grey, true); assert.ok(o.ids.length > 0);

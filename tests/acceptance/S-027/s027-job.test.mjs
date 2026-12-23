@@ -14,6 +14,24 @@ import { fillServiceDesk, makeGitHub } from './s027-github.mjs';
 
 const W = '.github/workflows/desk-ready-list.yml';
 const py = 'import sys,yaml,json\nd=yaml.safe_load(sys.stdin)\nd["on"]=d.pop(True,d.get("on"))\nprint(json.dumps(d))';
+// The label on each file the second job puts up: `<run id> <RFC 3339>`, the run's own number and the time the first job
+// gave the maker (README.md, "What the Builder provides", 2), as `gh release upload <tag> "<file>#<label>"` or as
+// `label=` in GitHub's upload address. A time taken in the second job is not the one inside the file, so it is wrong.
+const TOKEN = /(?:"(?:[^"\\]|\\.)*"|'[^']*'|\$\{\{[^}]*\}\}|\$\((?:[^()]|\([^()]*\))*\)|[^\s"'])+/g; const bare = (x) => x.replace(/^(["'])([^]*)\1$/, '$2');
+export function labelErrors(run, env = {}) {
+  const vars = { ...env }; const text = run.replace(/\\\n\s*/g, ' '); for (const m of text.matchAll(/(?:^|[\s;])([A-Za-z_]\w*)=("(?:[^"\\]|\\.)*"|'[^']*'|\$\((?:[^()]|\([^()]*\))*\)|[^\s;]*)/g)) vars[m[1]] = bare(m[2]);
+  const full = (s) => { for (let i = 0; i < 5; i += 1) s = s.replace(/\$\{?(\w+)\}?/g, (x, k) => (k in vars && k !== 'GITHUB_RUN_ID' ? String(vars[k]) : x)); return s; };
+  const labels = [];
+  for (const c of text.split(/\n|;|&&|\|\|/)) {
+    const t = (c.match(TOKEN) || []).map(bare); const i = t.findIndex((x, k) => x === 'gh' && t[k + 1] === 'release' && /^(upload|create)$/.test(t[k + 2]));
+    if (i >= 0) {
+      const a = []; for (let k = i + 3; k < t.length; k += 1) { if (/^(-R|--repo|-t|--title|-n|--notes|-F|--notes-file|--target)$/.test(t[k])) k += 1; else if (!/^-|^\d?>/.test(t[k])) a.push(t[k]); }
+      for (const f of a.slice(1)) labels.push([f, f.includes('#') ? full(f.slice(f.indexOf('#') + 1)) : '']);
+    } else if (/uploads\.github\.com|\/assets\?[^"' ]*name=/.test(full(c))) labels.push([c.trim(), ((full(c).match(/[?&]label=((?:\$\{\{[^}]*\}\}|[^&"'\s])*)/) || [0, ''])[1]).replace(/\+|%20/g, ' ')]);
+  }
+  const right = /^(\$\{\{ *github\.run_id *\}\}|\$GITHUB_RUN_ID|\$\{GITHUB_RUN_ID\}) (\$\{\{[^}]+\}\}|\$\w+|\$\{\w+\}|\$\((?![^]*\bdate\b)[^]+\))$/;
+  return labels.length ? labels.filter(([, l]) => !right.test(l)).map(([f, l]) => `${f} goes up with the label "${l}", not "<run id> <RFC 3339>"`) : ['the second job puts no file up'];
+}
 // What is wrong with a project's workflow, by J3. `open`: a public project; `started`: its asks-merge starts the job.
 export function workflowErrors(textOf, { open, started }) {
   const e = []; const d = JSON.parse(execFileSync('python3', ['-c', py], { input: textOf, encoding: 'utf8' })); const on = typeof d.on === 'string' ? { [d.on]: null } : Array.isArray(d.on) ? Object.fromEntries(d.on.map((x) => [x, null])) : d.on || {};
@@ -28,6 +46,7 @@ export function workflowErrors(textOf, { open, started }) {
   const desk = steps(first[1]).filter((s) => /actions\/checkout@/.test(s.uses || '') && (/Service-Desk$/.test((s.with || {}).repository || ''))); if (!desk.some((s) => /^[0-9a-f]{40}$/.test(String(s.with.ref || '')) || /^\$\{\{ *env\./.test(String(s.with.ref || '')) && /[0-9a-f]{40}/.test(JSON.stringify([d.env, first[1].env])))) e.push('the desk\'s code is not taken from Service-Desk at one named commit');
   if (!/ready-list\.mjs/.test(JSON.stringify(first[1]))) e.push('the first job does not run the desk\'s maker'); if (!/desk-ready-list\.json/.test(JSON.stringify(first[1]))) e.push('the first job does not read the stop record');
   if (/actions\/checkout@/.test(JSON.stringify(second[1]))) e.push('the second job checks something out'); if (/\bnode\s+\S*\.m?js|python3? \S+\.py|npm |npx |src\/tools/.test(steps(second[1]).map((s) => s.run || '').join('\n'))) e.push('the second job runs project code'); if (!/desk-ready-list/.test(JSON.stringify(second[1]))) e.push('the second job names no release tag'); if (!/prerelease/.test(JSON.stringify(second[1]))) e.push('the release is not marked a pre-release');
+  e.push(...labelErrors(steps(second[1]).map((s) => s.run || '').join('\n'), Object.assign({}, d.env, second[1].env, ...steps(second[1]).map((s) => s.env))));
   if (/secrets\.(?!GITHUB_TOKEN)/.test(textOf)) e.push('it holds a secret'); const c = d.concurrency; if (!c || !(typeof c === 'string' || c.group)) e.push('two runs may go at once'); else if (c['cancel-in-progress'] === true || /true/.test(String(c['cancel-in-progress']))) e.push('a run under way is cut off by the next');
   return e;
 }
@@ -53,7 +72,8 @@ jobs:
     permissions: { contents: write }
     runs-on: ubuntu-24.04
     steps:
-      - run: gh release create desk-ready-list --prerelease; gh release upload desk-ready-list *-reads.json.gz; gh release upload desk-ready-list *-list.json.gz
+      - env: { MADE: '\${{ needs.make.outputs.made }}' }
+        run: gh release create desk-ready-list --prerelease; gh release upload desk-ready-list "$(ls *-reads.json.gz)#$GITHUB_RUN_ID $MADE"; gh release upload desk-ready-list "$(ls *-list.json.gz)#$GITHUB_RUN_ID $MADE"
 `;
 
 describe('S-027 J3 and the maker', { concurrency: 4 }, () => {
@@ -71,13 +91,27 @@ describe('S-027 J3 and the maker', { concurrency: 4 }, () => {
     for (const [a, b] of bad) { assert.ok(RIGHT.includes(a), a); assert.notEqual(workflowErrors(RIGHT.replace(a, () => b), at).length, 0, `${a} -> ${b}`); } assert.notEqual(workflowErrors(RIGHT, { open: false }).length, 0); assert.deepEqual(workflowErrors(RIGHT.replace("  schedule: [{ cron: '*/15 * * * *' }]\n", ''), { open: false }), []);
   });
 
-  const sd = serviceDesk({ rows: 6 }); const pulls = (() => { const gh = makeGitHub({ [SD]: sd }, { now: () => NOW }); fillServiceDesk(gh, sd); return gh.p[SD].pulls; })();
+  test('the workflow check itself: each file goes up with the label `<run id> <RFC 3339>`, however it is written, and never with another', () => {
+    const at = { open: true, started: false }; const up = (p) => `gh release upload desk-ready-list "$(ls *-${p}.json.gz)#$GITHUB_RUN_ID $MADE"`; const both = `${up('reads')}; ${up('list')}`; assert.ok(RIGHT.includes(both)); const put = (a, b) => workflowErrors(RIGHT.replace(a, () => b).replace(/( +)run: (gh release create[^\n]*)/, (_, i, x) => `${i}run: |\n${i}  ${x}`), at);
+    for (const x of ['label="$GITHUB_RUN_ID $MADE"; for f in *-reads.json.gz *-list.json.gz; do gh release upload --clobber desk-ready-list "$f#$label"; done', both.replaceAll('$GITHUB_RUN_ID $MADE', () => '${{ github.run_id }} $(cat made)'), 'for f in *.json.gz; do curl -fsS --data-binary @$f "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$ID/assets?name=$f&label=$GITHUB_RUN_ID%20$MADE"; done']) assert.deepEqual(put(both, x), [], x);
+    for (const p of ['reads', 'list']) for (const l of ['', '#$MADE', '#$GITHUB_RUN_ID', '#$MADE $GITHUB_RUN_ID', '#$GITHUB_SHA $MADE', '#$GITHUB_RUN_ID $(date -u +%FT%TZ)', '#$GITHUB_RUN_ID-$MADE']) assert.match(put(up(p), up(p).replace('#$GITHUB_RUN_ID $MADE', () => l)).join(), /goes up with the label/, `${p}: ${l}`);
+    assert.match(put(both, 'true').join(), /puts no file up/);
+  });
+
+  const sd = serviceDesk({ rows: 6 }); commitTo(sd, { 'triage/P-001.md': '# Triage sample\n', 'experiments/E-001-sample.md': '# Experiment sample\n', 'docs/handoff/2026-12-10-sample.md': '# Handoff sample\n', 'docs/PROJECT.md': '# Project sample\n' }, sd.at(sd.D + 42), 'Add one record of each other kind'); const pulls = (() => { const gh = makeGitHub({ [SD]: sd }, { now: () => NOW }); fillServiceDesk(gh, sd); return gh.p[SD].pulls; })();
   const need = () => assert.ok(makerThere(), `${path.relative(ROOT, MAKER)} does not exist`);
   test('the maker: two gzipped JSON files, both naming the project, the version, the commit, when and the run', async () => {
     need(); const s = await makeSet(sd, { pulls, run: '777', at: '2026-12-20T17:42:00Z' }); for (const p of ['list', 'reads']) { const o = read(s[p]); assert.deepEqual({ project: o.project, version: o.version, commit: o.commit, run: String(o.run), at: Date.parse(o.made_at) }, { project: `${OWNER}/${SD}`, version: s.version, commit: head(sd), run: '777', at: Date.parse('2026-12-20T17:42:00Z') }, p); } assert.ok(Number.isInteger(s.version) && s.version > 0);
   });
-  test('the second part: every current record\'s text under its Git fingerprint, no text of a branch, each ledger line once; the first holds the later-work list', async () => {
-    need(); const s = await makeSet(sd, { pulls }); const texts = new Set(); strings(read(s.reads), (x) => texts.add(gitBlob(x))); const tree = git(sd.dir, ['ls-tree', '-r', 'main']).trim().split('\n').map((l) => l.split(/\s+/)); const missing = tree.filter(([, , sha, f]) => /^(research|specs|status|queue|questions|decisions|docs\/projects)\//.test(f) && !texts.has(sha)).map((x) => x[3]); assert.deepEqual(missing, []);
+  // What a kept read holds of a project (J2, "everything else a kept read holds"): these files' texts and the ledger's.
+  // Not among them: what waits on the owner and is read again each time (questions, status files, hold and merge cards).
+  const KEPT = { plan: /^docs\/projects\/(?!_)[^/]*\.md$/, spec: /^specs\/S-\d+[^/]*\.md$/, card: /^queue\/[PQ]-\d+-[a-z-]+-\d+\.md$/, decision: /^decisions\/.*\.md$/, 'dispatch log': /^dispatch-log\/[^/]*\.jsonl$/, project: /^docs\/PROJECT\.md$/, 'model version': /^governance\/OPERATING_MODEL_VERSION$/, review: /^reviews\/.*\.md$/, memo: /^research\/[^/]*\.md$/, experiment: /^experiments\/(?!_)[^/]*\.md$/, triage: /^triage\/[^/]*\.md$/, handoff: /^docs\/handoff\/[^/]*\.md$/ };
+  const kept = () => { const tree = git(sd.dir, ['ls-tree', '-r', 'main']).trim().split('\n').map((l) => l.split(/\s+/)); return Object.fromEntries(Object.entries(KEPT).map(([k, re]) => [k, tree.filter((x) => re.test(x[3])).map((x) => ({ sha: x[2], file: x[3] }))])); };
+  const lacks = (o) => { const all = []; strings(o, (x) => all.push(x)); const have = new Set(all.map(gitBlob)); return [...Object.values(kept()).flat().filter((x) => !have.has(x.sha)).map((x) => x.file), ...(git(sd.dir, ['show', 'main:docs/LEDGER.md']).split('\n').every((l) => all.some((x) => x.includes(l))) ? [] : ['docs/LEDGER.md'])]; };
+  test('the second part: the text of every record a kept read holds, under its Git fingerprint, no text of a branch, each ledger line once; the first holds the later-work list', async () => {
+    need(); const s = await makeSet(sd, { pulls }); assert.deepEqual(lacks(read(s.reads)), []); const texts = new Set(); strings(read(s.reads), (x) => texts.add(gitBlob(x)));
+    for (const [kind, files] of Object.entries(kept())) { assert.ok(files.length, `the sample holds no ${kind}`); const o = read(s.reads); strings(o, (x, put) => { if (gitBlob(x) === files[0].sha) put(''); }); assert.ok(lacks(o).includes(files[0].file), `${files[0].file} taken out was not missed`); }
+    { const o = read(s.reads); strings(o, (x, put) => { if (x.includes('The sample project starts.')) put(''); }); assert.deepEqual(lacks(o), ['docs/LEDGER.md']); }
     const raw = JSON.stringify(read(s.reads)); assert.ok(!raw.includes('Sample memo 900') && !raw.includes('Q-900-memo.md\n') && !texts.has(gitBlob('a sample\n')), 'text from a branch'); assert.equal(raw.split('The sample project starts.').length - 1, 1, 'a ledger line is stored more than once'); assert.ok(JSON.stringify(read(s.list)).includes('Later work'), 'intake/later-work.md');
   });
   test('made twice at one commit the two sets are the same but for their run and time; never from the one before', async () => {

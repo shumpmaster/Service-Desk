@@ -113,7 +113,10 @@ export function smallProject(name, { rows = 8, ask = null } = {}) {
   if (ask) c.push({ at: at(330), who: 'chief-of-staff', message: 'Ask a sample question', files: { [`questions/${ask}.md`]: question(`${name} sample question: shall we?`) } });
   return makeRepo(name, c);
 }
-export const portfolio = () => makeRepo(PF, [{ at: T0, message: 'Start the portfolio', files: { 'README.md': '# Portfolio\n', 'ideas/IDEAS.md': '# Ideas\n' } }]);
+// `waits`: a stop card and a question wait in the portfolio, whose page keeps no list (J1).
+export const portfolio = ({ waits = false } = {}) => makeRepo(PF, [{ at: T0, message: 'Start the portfolio', files: { 'README.md': '# Portfolio\n', 'ideas/IDEAS.md': '# Ideas\n' } },
+  ...(waits ? [{ at: T0 + 300 * HOUR, who: 'orchestrator', message: 'Orchestrator run: raise a stop card', files: { 'queue/Q-026-stop-1.md': card('Q-026', 'stop', 1, 'Portfolio sample stop: what happens next?'), 'status/Q-026.toml': status({ kind: 'research', state: 'waiting-owner', stage: 2, gate: 'stop', card: 1 }) } },
+    { at: T0 + 310 * HOUR, who: 'chief-of-staff', message: 'Ask a sample question', files: { 'questions/P-001-pf-question.md': question('Portfolio sample question: shall we?') } }] : [])]);
 
 // One further push to main, `n` record files added: what is newer than a set.
 export const push = (r, n, atMs, tag = 'newer') => {

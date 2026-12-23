@@ -65,9 +65,10 @@ export async function phone({ url, start, speed = 1, storage = 'keep', init = nu
 export const lookScript = (where) => {
   const q = (sel, r = document) => r.querySelector(sel); const all = (sel, r = document) => [...r.querySelectorAll(sel)];
   const vis = (e) => !!(e && e.getClientRects().length);
+  const seen = (e) => vis(e) && [...e.getClientRects()].some((r) => r.width > 3 && r.height > 3); // not a word kept for a screen reader
   const words = (e) => (e ? (e.innerText || e.textContent || '').replace(/[’]/g, '\'').replace(/\u00a0/g, ' ').trim() : null);
   window.__look = (light) => {
-    const page = q('[data-k="tl-page"]'); const list = q('[data-k="tl-list"]'); const at0 = (sel) => all(sel).find(vis) || null; const said = (e) => (e ? e.textContent.replace(/\s+/g, ' ').trim() : null);
+    const page = q('[data-k="tl-page"]'); const list = q('[data-k="tl-list"]'); const at0 = (sel) => all(sel).find(seen) || null; const said = (e) => (e ? e.textContent.replace(/\s+/g, ' ').trim() : null);
     const rows = list ? all('[data-event]', list).filter(vis) : [];
     const o = {
       t: window.__s027 ? window.__s027.now() : Date.now(), hash: location.hash, project: page ? page.dataset.project : null, grey: page ? page.classList.contains('reading') : null,
@@ -78,7 +79,7 @@ export const lookScript = (where) => {
     o.nothing = /Nothing needs you|Nothing waits on you\.|nothing waiting|Nothing waits on you here/i.test(`${flat} ${o.badgeLabel || ''}`);
     o.asOf = (flat.match(/As of \d{1,2}:\d\d [ap]m(, checking for anything newer|\. Can't check[^.]*\.)?/) || [null])[0];
     o.slow = (flat.match(/Checking [\w-]+… Reading every record[^.]*?(half an hour|5 minutes)/) || [null])[0];
-    o.late = /Late: /.test(flat); o.reading = /Reading every record/.test(flat); o.sentence = ((said(at0(where.sentence)) || '').replace(/[’]/g, '\'').match(/(\d+ things? needs? you[^.]*\.( Still checking [^.]*\.)?|Nothing needs you\.)/) || [null])[0];
+    o.lost = /could not be found|can't find that event/i.test(flat); o.late = /Late: /.test(flat); o.reading = /Reading every record/.test(flat); o.sentence = ((said(at0(where.sentence)) || '').replace(/[’]/g, '\'').match(/(\d+ things? needs? you[^.]*\.( Still checking [^.]*\.)?|Nothing needs you\.)/) || [null])[0];
     if (light) return o;
     const c = q('.tl-centre'); const cr = c && c.getBoundingClientRect(); const y = cr ? cr.top + cr.height / 2 : null; o.pointerY = y;
     const crosses = (e) => { const r = e.getBoundingClientRect(); return r.height > 0 && r.top <= y && r.bottom >= y; };

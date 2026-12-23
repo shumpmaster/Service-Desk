@@ -14,13 +14,14 @@ import { shellTree } from './lib/tl-shell.js';
 import { keepAt, keptAt, readKept, rowKeptAt } from './lib/tl-place.js';
 import { homeModel, homeNode, needsNode, showHref, bannerNodes, badgeOf, phaseOf, stripEvents } from './lib/tl-home.js';
 import { GATE_CASE_RE } from './lib/j11.js';
-import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting, knownSoFar, addedFileOf, reachedMainOf } from './lib/tl-waiting.js';
+import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting, knownSoFar, addedFileOf, needsMain, reachedMainOf } from './lib/tl-waiting.js';
 import { pageModel, pageNode, mapCardNode, pageLabelPhase, hasStep, PAGE_SIZE, drawnRows, heldRow, heldEvent, timeOf, overlayOf } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
 import { bodyOfWords, openList, PULLS_MAX } from './lib/pulls.js';
 import { parseWorkflowRuns } from './lib/records.js';
 import { lineMerges, mergesOf, pullsOfMerges } from './lib/pullcommits.js';
+import { endedInList, sessionFilesOf } from './lib/sessionevents.js';
 import { openedFile } from './lib/scheduler.js';
 import { eventsAt } from './lib/ready.js';
 // piece 13: the bell, its sheet and the last look, kept on this device only (J14, AC50)
@@ -159,13 +160,15 @@ const SESSION_FILE = /^sessions\/chief-of-staff\/[^/]+\.jsonl$/;
  * (each record file's adding commit naming the file it adds, AC1), the open branches with each head commit (its title
  * and time from the same GraphQL query), the record files read for the page and the ledger's versions (the desk's
  * `pageReads(name).form()`), the pull requests J12 keeps, and the session lines as read (each parsed file keeps its lines
- * as written). Returns { form, sessionsRead, branchesUnread } or null while the page holds no whole read to draw from.
+ * as written). `prior` is the list drawn now, if any: a session it holds whose lines this device has not read yet goes in
+ * as it holds it (S-027: a list from a ready-made set loses no event as it is built again). Returns { form, sessionsRead, branchesUnread } or null while the page holds no whole read to draw from.
  */
-export function pageForm(repo, pr, snap) {
+export function pageForm(repo, pr, snap, prior = null) {
   if (!pr || !pr.drawable || typeof pr.form !== 'function') return null;
   const base = pr.form();
   const files = { ...base.files };
-  const { read: sessionsRead } = sessionFiles(snap, files);
+  const { read: sessionsRead, unread } = sessionFiles(snap, files);
+  const sessionsHeld = heldSessions(prior, unread);
   const line = lineMerges(base.commits, base.main);
   const pulls = settleLeft(pullsOf(snap), base, line, leftUnread(pr, snap)).map((x) => ({ number: x.number, title: x.title || '', body: bodyOfWords(x.words),
     state: typeof x.state === 'string' ? x.state.toLowerCase() : null, created_at: x.createdAt || null, merged_at: x.mergedAt || null,
@@ -175,7 +178,7 @@ export function pageForm(repo, pr, snap) {
   withMerges(line, pulls, pullCommits);
   // the files the list may name and does not read (a gate's case, a question's file): named here, read when opened (AC13)
   const known = [...(snap.tree instanceof Map ? snap.tree.keys() : [])].filter(openedFile);
-  return { form: { ...base, files, known_paths: known, pulls, pull_commits: pullCommits }, sessionsRead, branchesUnread: false };
+  return { form: { ...base, files, known_paths: known, pulls, pull_commits: pullCommits, ...(sessionsHeld.length ? { sessions_held: sessionsHeld } : {}) }, sessionsRead, branchesUnread: false };
 }
 
 /**
@@ -281,11 +284,11 @@ function pullsKeyOf(pulls) {
 /** Whether the device's first read of the pull requests is still to come (scheduler.js snapshot): what they say is not read, never "not recorded" (S-020:553). */
 const pullsUnread = (snap) => Boolean(snap.pulls && snap.pulls.unread);
 
-/** The session lines the desk has read (J16), into `files`; `read` false while any is unread. */
+/** The session lines the desk has read (J16), into `files`; `read` false while any is unread, `unread` naming those. */
 function sessionFiles(snap, files = null) {
   const tree = snap.tree instanceof Map ? snap.tree : new Map();
   const records = snap.records instanceof Map ? snap.records : new Map();
-  let read = true;
+  const unread = [];
   const sizes = [];
   for (const path of tree.keys()) {
     if (!SESSION_FILE.test(path)) continue;
@@ -298,10 +301,14 @@ function sessionFiles(snap, files = null) {
       const raws = later ? r.written : r.lines.map((l) => l.raw);
       if (files) files[path] = `${raws.join('\n')}\n`;
       sizes.push(`${path}:${raws.length}`);
-    } else read = false;
+    } else unread.push(path);
   }
-  return { read, key: sizes.join(',') };
+  return { read: !unread.length, unread, key: sizes.join(',') };
 }
+/** The sessions a list drawn earlier holds of the files `unread`, as the event reader takes them: [{ path, line, session }]. */
+const heldSessions = (prior, unread) => { const held = sessionFilesOf(prior); return unread.map((path) => held.get(path)).filter(Boolean); };
+/** What a build keeps of the sessions: all of them once every file is read, or known to say no more (endedInList); until then those known so far, apart. */
+const sessionsOf = (read, sessions) => (read ? { sessions } : { sessions: null, sessionsSoFar: sessions });
 
 const timeMs = (c) => {
   const k = c && c.commit ? c.commit : {};
@@ -459,14 +466,18 @@ function readPage(desk, repo, pr, snap, nowMs) {
     if (byRepo) byRepo.set(repo, hit);
   }
   const sessions = sessionFiles(snap);
-  const key = [pr.head, pr.version, pullsKeyOf(pullsOf(snap)), (snap.pulls && snap.pulls.reach) || '', sessions.read, sessions.key,
+  const sessionsRead = sessions.unread.every((path) => endedInList(hit && hit.value, pr.setSessions, snap.tree, path));
+  const key = [pr.head, pr.version, pullsKeyOf(pullsOf(snap)), (snap.pulls && snap.pulls.reach) || '', sessionsRead, sessions.key,
     // a pull request that left the open list is told by the reads still to come (settleLeft)
     ...(pullsOf(snap).some((x) => x.left) ? [`left ${leftUnread(pr, snap)} ${leftKey(snap.pulls.left || [])}`] : [])].join('|');
-  if (hit && (hit.key === key || !pr.done)) return { value: valueAt(hit, nowMs), building: false };
+  if (hit && (hit.key === key || !pr.done)) return { value: valueAt(hit, nowMs), building: false, behind: hit.key !== key };
   if (hit && hit.pending === key) return { value: valueAt(hit, nowMs), building: true };
   // a first open, the pull requests not read yet: the list is built once they are
   if (!hit && pr.keptAt == null && pullsUnread(snap)) return null;
-  const pf_ = pageForm(repo, pr, snap);
+  // S-027: nor is a list that holds them built again without them. Refused, it is: main's new steps show, and the page says why
+  // some may be missing (AC16)
+  if (hit && pullsUnread(snap)) return { value: valueAt(hit, nowMs), building: true };
+  const pf_ = pageForm(repo, pr, snap, hit && hit.value);
   if (!pf_) return hit ? { value: valueAt(hit, nowMs), building: false } : null;
   const plans = Object.fromEntries(Object.entries(pf_.form.files).filter(([p]) => /^docs\/projects\/[^/]+\.md$/.test(p)));
   const input = { now: isoOf(nowMs), projects: [pf_.form] };
@@ -483,7 +494,7 @@ function readPage(desk, repo, pr, snap, nowMs) {
       if (!now_ || now_.pending !== key || (now_.gen || 0) !== gen) return;
       // the worker could not build it: built in place at the next drawing
       if (!d) { byRepo.set(repo, { ...now_, pending: null, inPlace: key }); if (desk && typeof desk.redraw === 'function') desk.redraw(); return; }
-      keep({ events: d.events, levels: d.levels, offMain: d.offMain, sessions: pf_.sessionsRead ? d.sessions : null, plans });
+      keep({ events: d.events, levels: d.levels, offMain: d.offMain, ...sessionsOf(sessionsRead, d.sessions), plans });
       if (desk && typeof desk.redraw === 'function') desk.redraw();
     });
     return { value: hit ? valueAt(hit, nowMs) : null, building: true };
@@ -492,7 +503,7 @@ function readPage(desk, repo, pr, snap, nowMs) {
   const offMain = [];
   pageBuilds.n += 1;
   const r = readTimeline(input, { levels, offMain });
-  const value = { events: r.events, sessions: pf_.sessionsRead ? r.sessions : null, levels, offMain, plans };
+  const value = { events: r.events, ...sessionsOf(sessionsRead, r.sessions), levels, offMain, plans };
   keep(value);
   return { value, building: false };
 }
@@ -584,8 +595,8 @@ export function deskWorld(built, desk, nowMs) {
   };
   // With every record still needed asked for and not had (a waiting deploy's, a file's history or text), since when; null while one
   // of them is only not read yet ("Checking").
-  const notHad = (needs, failed, texts = null, deploysAt = null) => {
-    const since = needs.flatMap((x) => (x.kind === 'deploy' ? [deploysAt] : x.needs.map((n) => { const path = addedFileOf(n); const from = path ? failed : texts; return from instanceof Map ? from.get(path || n) : null; })));
+  const notHad = (needs, failed, texts = null, deploysAt = null, mainAt = null) => {
+    const since = needs.flatMap((x) => (x.kind === 'deploy' ? [deploysAt] : x.needs.map((n) => { if (needsMain(n)) return mainAt; const path = addedFileOf(n); const from = path ? failed : texts; return from instanceof Map ? from.get(path || n) : null; })));
     return since.length && since.every((t) => t != null) ? Math.min(...since) : null;
   };
   for (const b of built || []) {
@@ -595,7 +606,8 @@ export function deskWorld(built, desk, nowMs) {
     const tree = snap.tree instanceof Map ? snap.tree : new Map();
     const records = snap.records instanceof Map ? snap.records : new Map();
     const pr = desk && typeof desk.pageReads === 'function' ? desk.pageReads(b.project.name) : null;
-    const history = withOldestMain(snap.history instanceof Map ? snap.history : new Map(), pr);
+    // S-023 AC1: a waiting file's place on main, where the desk has read it; till then its step needs it, never a branch's time
+    const history = new Map([...withOldestMain(snap.history instanceof Map ? snap.history : new Map(), pr)].map(([path, h]) => [path, h && h.oldestSha && !h.main ? { ...h, main: null } : h]));
     const paths = [...tree.keys()];
     const statusOf = (path) => { const r = records.get(path); return r && r.ok ? r.fields : null; };
     const decisionOf = (path) => { const r = records.get(path); return r && typeof r.verdict === 'string' ? r.verdict : null; };
@@ -633,7 +645,9 @@ export function deskWorld(built, desk, nowMs) {
     try {
       const r = readPage(desk, repo, pr, snap, nowMs);
       const v = r && r.value;
-      if (v) Object.assign(pages[repo], { events: v.events, levels: v.levels, offMain: v.offMain, sessions: v.sessions, files: pageFiles(desk, repo, pr, v.plans) });
+      if (v) Object.assign(pages[repo], { events: v.events, levels: v.levels, offMain: v.offMain, sessions: v.sessions || v.sessionsSoFar || null, 
+        // who is at work is never told on a ready-made list's word: only from one this phone has built with the files it read
+        sessionsUnread: !v.sessions || Boolean(pr.asOf && (r.behind || r.building)), files: pageFiles(desk, repo, pr, v.plans) });
       // AC16: the pull requests can't be read: the list is drawn all the same, and the page says so in one line
       if (v && snap.pulls && snap.pulls.failure) pages[repo].pullsFailed = isoOf(snap.pulls.failedAt) || true;
       // AC9: home's strip takes the dots of the list the device holds, as of its read
@@ -647,7 +661,7 @@ export function deskWorld(built, desk, nowMs) {
       if (v && typeof pr.drew === 'function') pr.drew(whole);
       // L-0097: once the page's list is read whole, home's PhaseSeries takes the phase the page's own label names, so the
       // two never disagree; until then home keeps its reading of the project's status file
-      const label = whole ? pageLabelPhase({ project: repo, events: v.events, levels: v.levels, files: pages[repo].files, sessions: v.sessions }) : null;
+      const label = whole ? pageLabelPhase({ project: repo, events: v.events, levels: v.levels, files: pages[repo].files, sessions: pages[repo].sessions }) : null;
       if (whole && !cantShow) projects[projects.length - 1].phase = label;
     } catch (err) {
       // the page stays being read for its events; the error is said, never swallowed
@@ -680,7 +694,7 @@ export function deskWorld(built, desk, nowMs) {
     if (needs.length) {
       // S-023 AC3, S-020 :553: a record asked for and not had is AC16's can't-read state, never "Checking" for as long as
       // it lasts
-      const since = notHad(needs, snap.historyFailed, snap.textFailed, dp.failedAt);
+      const since = notHad(needs, snap.historyFailed, snap.textFailed, dp.failedAt, pr && Number.isFinite(pr.mainFailing) ? pr.mainFailing : null);
       if (since != null) cantDate(repo, dated, st.lastSuccessAt, since);
       else {
         projects[projects.length - 1].unfinished = true;
@@ -775,7 +789,7 @@ export function deskWorld(built, desk, nowMs) {
 export function pageOf(pl, world, home, view, opener = null) {
   const hp = home.projects.find((p) => p.project === pl.project) || {};
   const pg = (world && world.pages && world.pages[pl.project]) || { events: null, runsActive: null };
-  return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, levels: pg.levels, offMain: pg.offMain, files: pg.files, paths: pg.paths, listHeld: pg.listHeld, sessions: pg.sessions,
+  return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, levels: pg.levels, offMain: pg.offMain, files: pg.files, paths: pg.paths, listHeld: pg.listHeld, sessions: pg.sessions, sessionsUnread: pg.sessionsUnread === true,
     runsActive: pg.runsActive, runsFailed: pg.runsFailed === true, more: pg.more === true, unreadParts: pg.unread || null,
     // S-025 AC3: the page's own reads failing past their third try: AC16's can't-read state, as of the read it shows (AC11;
     // L-0093: the list's read, never the desk's, so `page` marks it)

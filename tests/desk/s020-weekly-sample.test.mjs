@@ -16,6 +16,8 @@ after(() => rmSync(root, { recursive: true, force: true }));
 const sh = (dir, ...args) => execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const CONFIG = { ownerLogin: 'owner', ownerTimeZone: 'America/Chicago', projects: [{ ...SD, deploysNeedOwner: true }, POOM], portfolio: { repo: 'owner/portfolio', defaultBranch: 'main' } };
 const HOLD = 'queue/ci-hold-0123456789ab.md';
+const LIGHT = 'questions/P-001-which-light.md';
+const DOOR = 'questions/P-001-which-door.md';
 const TOKEN = `ghp_${'a1B2'.repeat(9)}`;
 
 // Service-Desk: the fixed records, then a second week with a question answered within the day, a hold card, a commit late on
@@ -28,6 +30,13 @@ const MORE = [
   { on: 'main', by: 'orchestrator', at: '2026-10-09T16:00:00Z', message: 'P-002 goes on', files: { 'status/P-002.toml': 'item = "P-002"\nkind = "project"\nstage = 1\nstate = "ready"\nrole = "builder"\n' } },
   { on: 'main', by: 'builder', at: '2026-10-12T04:30:00Z', message: 'Late on Sunday', files: { 'src/late.js': '1;\n' } },
   { on: 'main', by: 'builder', at: '2026-10-12T05:30:00Z', message: `Early on Monday ${TOKEN}`, files: { 'src/early.js': '1;\n' } },
+  // a week on: a question written on a branch two days before its merge, and one that left main and came back by a merge
+  { on: 'main', by: 'chief-of-staff', at: '2026-10-19T15:00:00Z', message: 'Ask: which light', files: { [LIGHT]: '# Which light?\n' } },
+  { on: 'build/ask', from: 'main', by: 'chief-of-staff', at: '2026-10-19T16:00:00Z', message: 'Ask: which door', files: { [DOOR]: '# Which door?\n' } },
+  { on: 'main', by: 'chief-of-staff', at: '2026-10-20T15:00:00Z', message: 'The light can wait', gone: [LIGHT] },
+  { on: 'build/again', from: 'main', by: 'chief-of-staff', at: '2026-10-20T16:00:00Z', message: 'Ask again: which light', files: { [LIGHT]: '# Which light?\n' } },
+  { on: 'main', merge: 'build/ask', by: 'orchestrator', at: '2026-10-21T15:00:00Z', message: 'Merge the door' },
+  { on: 'main', merge: 'build/again', by: 'orchestrator', at: '2026-10-22T15:00:00Z', message: 'Merge the light' },
 ];
 const PRIVATE = [{ on: 'main', by: 'builder', at: '2026-10-08T12:00:00Z', message: 'Nobody else may read this', files: { 'src/x.js': '1;\n' } }];
 const clones = join(root, 'clones');
@@ -177,6 +186,13 @@ test('AC42: the week before, with a gate card raised and answered within it; the
   const cut = await sample('2026-10-07', { now: '2026-10-07T16:00:00Z' });
   assert.match(cut.open, /WHICH IS NOT OVER YET/);
   assert.match(rowOf(cut.open, 2, 'question:P-001-which-bell')[0], /still waiting when the week ended/);
+});
+
+test('S-023 AC1: a question waits from the commit of main that brought it, not from its branch\'s, also when it left main and came back', async () => {
+  const r = await sample('2026-10-21', { now: '2026-10-23T12:00:00Z' });
+  const since = (id) => rowOf(r.open, 2, `Its id: question:${id}`).map((row) => /Waiting since: .*\((.*?)\)/.exec(row)[1]);
+  assert.deepEqual(since('P-001-which-door'), ['2026-10-21T15:00:00Z']);
+  assert.deepEqual(since('P-001-which-light'), ['2026-10-22T15:00:00Z']);
 });
 
 test('the private project\'s rows are in the private file alone, and one GitHub does not call public is private', async () => {

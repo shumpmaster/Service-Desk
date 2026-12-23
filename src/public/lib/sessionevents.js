@@ -13,6 +13,9 @@
 //    ("Written by the Chief of Staff (<session id>) …"; README open point 14). A handover file no
 //    session's lines name is an event only where its path names the item (J16's awkward case), its piece
 //    of work that item (README open point 11: `p002` names P-002).
+//  - `sessions_held` (S-027): a session whose lines are on main and not read yet on this device, as an earlier list of the
+//    project held it ({ path, line, session: J16's object }): its start, and the handovers it wrote, are told from that until
+//    its lines are read. A path the read holds wins over it.
 //  - `helpers` are the session's `helper` lines as they record them; none recorded is an empty list.
 
 import { NR, map, list, makeEvent, commitIndex, commitInfo, writtenBy, fileSource, itemOfPath, filesOf } from './eventbase.js';
@@ -99,10 +102,11 @@ function readProjectSessions(p) {
   const handovers = Object.keys(files).filter((k) => /^docs\/handoff\/[^/]+\.md$/.test(k)).sort()
     .map((path) => ({ path, writer: handoverWriter(files[path]) }));
   const lineFiles = Object.keys(files).filter((k) => /^sessions\/chief-of-staff\/[^/]+\.jsonl$/.test(k)).sort();
+  const held = list(p.sessions_held).filter((h) => h && h.session && typeof h.path === 'string' && !(h.path in files));
   const named = new Set();
   // each session's commits, by their `Agent-Session:` trailer, found once
   const bySession = new Map();
-  if (lineFiles.length) {
+  if (lineFiles.length || held.length) {
     for (const c of idx.all()) {
       const id = String(commitInfo(c).tr['Agent-Session'] || '').trim().split('/')[0];
       if (!id) continue;
@@ -155,6 +159,18 @@ function readProjectSessions(p) {
       helpers,
       snapshot: end && has(end, 'snapshot') && snapshotOk(end.snapshot) ? end.snapshot : NR,
     });
+    startOf({ id, path, line: start._line, doing: start.doing, time: start.time, ended: Boolean(end), items, mine });
+  }
+  for (const { path, line, session: s } of held) {
+    if (named.has(s.session)) continue;
+    named.add(s.session);
+    const mine = handovers.filter((h) => h.writer === s.session);
+    sessions.push(s.handover === null && mine.length ? { ...s, handover: mine[mine.length - 1].path } : s);
+    startOf({ id: s.session, path, line, doing: s.doing, time: s.started_at, ended: s.ended_at !== null, items: list(s.projects).map((x) => x.project), mine });
+  }
+
+  /** A session's start, placed by its own record or by its commits. */
+  function startOf({ id, path, line, doing, time, ended, items, mine }) {
     const w = writtenBy(idx.addedBy(path));
     // AC51 (specs/S-020.md:448), AC2: until a session's own record names its project, it is placed in a
     // project only where its own commits (by their `Agent-Session:` trailer) touch that project's piece of
@@ -164,18 +180,18 @@ function readProjectSessions(p) {
     // commit that added each record file (S-025 AC1), which touched that file, so they place a session too. A session
     // still open is not placed by those: S-025 AC8 reads At work now as naming no such session.
     const mineC = bySession.get(id) || [];
-    const touched = (c) => itemsOf(end ? filesOf(c) : list(c.files));
+    const touched = (c) => itemsOf(ended ? filesOf(c) : list(c.files));
     const own = mineC.filter((c) => touched(c).length);
     const worked = [...new Set(own.flatMap(touched))].sort();
     // its own record names its piece of work (batch 1's `project`): placed by that record, not reconstructed (AC51)
     const byRecord = items.length > 0;
     const pieces = byRecord ? items : worked;
     events.push(makeEvent(repo, {
-      kind: 'session start', sourceId: id, source: fileSource(p, path, start._line),
-      title: typeof start.doing === 'string' && start.doing.trim() ? start.doing : NR,
-      state: end ? 'done' : 'running', word: stateWord(end ? 'done' : 'running'),
+      kind: 'session start', sourceId: id, source: fileSource(p, path, line),
+      title: typeof doing === 'string' && doing.trim() ? doing : NR,
+      state: ended ? 'done' : 'running', word: stateWord(ended ? 'done' : 'running'),
       who: ROLE_ID, writer: `agent ${ROLE_ID}`,
-      occurred_at: start.time || NR, recorded_at: w.recorded_at,
+      occurred_at: time || NR, recorded_at: w.recorded_at,
       session: { id, from: 'session lines' },
       piece: pieces.length === 1 ? pieces[0] : NR,
       reconstructed: !byRecord && own.length > 0,
@@ -204,6 +220,33 @@ function readProjectSessions(p) {
     }));
   }
   return { events, sessions };
+}
+
+// ---------- the sessions a list drawn earlier holds, by their files (S-027) ----------
+const byFile = new WeakMap(); // a built list -> its sessions by file
+/** The sessions a built list ({ events, sessions or sessionsSoFar }) holds: path -> { path, line, session }, as `sessions_held` takes them. */
+export function sessionFilesOf(value) {
+  if (!value || !Array.isArray(value.events)) return new Map();
+  if (byFile.has(value)) return byFile.get(value);
+  const held = new Map((value.sessions || value.sessionsSoFar || []).map((s) => [s.session, s]));
+  const out = new Map();
+  for (const e of value.events) {
+    const session = e.kind === 'session start' && e.session ? held.get(e.session.id) : null;
+    const at = session ? /^(.+):(\d+)@/.exec(e.source) : null;
+    if (at) out.set(at[1], { path: at[1], line: Number(at[2]), session });
+  }
+  byFile.set(value, out);
+  return out;
+}
+/**
+ * Whether a list says of a session file, not read on this device, all there is to say: its session had ended, and the file on
+ * main (`tree`) is still the one the list's ready-made set was made from (`shas`, path -> fingerprint, from main's tree at
+ * the set's commit). One still open, changed since (it may have been opened again) or new is to be read.
+ */
+export function endedInList(value, shas, tree, path) {
+  const h = shas ? sessionFilesOf(value).get(path) : null;
+  const e = h ? tree.get(path) : null;
+  return Boolean(e && e.sha && e.sha === shas[path] && h.session.ended_at !== null);
 }
 
 // ---------- what a project's list holds (AC50, AC51): one rule for the list and the bell ----------

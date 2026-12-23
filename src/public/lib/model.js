@@ -172,7 +172,7 @@ export function answerReason(text) {
 /** The gate words that send work back through a gate it did not pass (model S-023 AC6; orchestrator.py BOUNDARY_WORDS). */
 export const BOUNDARY_WORDS = { dor: ['recycle', 're-aim'], criteria: ['recycle', 'revise'], launch: ['recycle', 'revise'] };
 
-function openCards(tree) {
+export function openCards(tree) {
   const cards = [];
   for (const path of tree.keys()) {
     const card = parseCardPath(path);

@@ -457,7 +457,7 @@ export function pageModel(input) {
   const main = noList || input.events != null;
   const parts = noList ? { main, plan: true, records: true, branches: true, runs: true, sessions: true }
     : { main, plan: main && up.plan !== true, records: up.records !== true, branches: up.branches !== true,
-      runs: input.runsActive != null, sessions: input.sessions != null && main };
+      runs: input.runsActive != null, sessions: input.sessions != null && input.sessionsUnread !== true && main };
   parts.events = parts.main && parts.plan && parts.records && parts.branches;
   const unread = !parts.events || !parts.runs || !parts.sessions;
   const state = state0 === 'ok' && (input.unfinished === true || unread) ? 'checking' : state0;
@@ -553,7 +553,8 @@ export function pageModel(input) {
   const runs = state === 'cant' ? [] : list(input.runsActive).filter((r) => r && ACTIVE.includes(r.status)).map((r) => ({
     workflow: r.name || NR, status: r.status, since: r.run_started_at || r.created_at || NR, html_url: r.html_url || NR }));
   const mine = lp.mine;
-  const open_ = state === 'cant' ? [] : mine.filter((s) => s.ended_at == null);
+  // the lines of one still to be read may say it has ended (`sessionsUnread`: the sessions are those known so far)
+  const open_ = state === 'cant' || !parts.sessions ? [] : mine.filter((s) => s.ended_at == null);
   // J15: a failed read of the runs at work is "unknown", never "no run" nor the list of an earlier read
   const pipeline = state === 'cant' || state === 'error' || input.runsFailed === true ? 'unknown' : !parts.runs ? 'checking' : null;
   const atWork = { project, runs: pipeline === 'unknown' ? [] : runs, sessions: open_.map((s) => s.session), pipeline };
@@ -1421,10 +1422,10 @@ export function sessionsNode(m, on = null) {
   const k = m.openSessions.length;
   const checking = `Checking ${m.name}…`;
   const rows = m.sessions.map((s) => {
-    const at = s.ended_at == null && m.state !== 'cant';
+    const at = s.ended_at == null && m.state !== 'cant' && m.parts.sessions;
     return n('li', { class: `tl-ses${s.session === on ? ' on' : ''}`, 'data-session': s.session, 'aria-current': s.session === on ? 'true' : null },
       n('p', { class: 'st' }, n('i', { class: `d${at ? '' : ' idle'}`, 'aria-hidden': 'true' }),
-        at ? `At work since ${clockWords(s.started_at, m.now, m.tz)}` : s.ended_at ? `Ended ${clockWords(s.ended_at, m.now, m.tz)}` : `Began ${clockWords(s.started_at, m.now, m.tz)}`),
+        at ? `At work since ${clockWords(s.started_at, m.now, m.tz)}` : s.ended_at && m.parts.sessions ? `Ended ${clockWords(s.ended_at, m.now, m.tz)}` : `Began ${clockWords(s.started_at, m.now, m.tz)}`),
       n('p', { class: 'nm' }, n('b', {}, sessionName(s, m)), ' · ', s.role && s.role !== NR ? s.role : NR,
         flagNode(s)),
       n('p', { class: 'sl' }, n('b', {}, PAGE_WORDS.setOut), ' ', s.doing && s.doing !== NR ? s.doing : NR),

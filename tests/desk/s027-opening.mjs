@@ -20,7 +20,18 @@ process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
 const STOP = { on: 'main', by: 'Owner', at: '2026-10-06T10:30:00Z', message: 'The stop record', files: { 'intake/desk-ready-list.json': '{"stopped":[],"withdrawn":[]}\n' } };
 const LAST = { on: 'main', merge: 'build/bell', by: 'orchestrator', at: '2026-10-06T12:30:00Z', message: 'Merge pull request #2 from o/build/bell\n\nA quieter bell' };
 const NOTE = { on: 'main', by: 'chief-of-staff', at: '2026-10-06T12:40:00Z', message: 'More research', files: { 'research/Q-002.md': '# Research question Q-002 — which bell\n\nasked: 2026-10-06\n', 'research/Q-003.md': '# Research question Q-003 — how loud\n\nasked: 2026-10-06\n' } };
-const git = makeRepo(dir, [STOP, LAST, NOTE]);
+// imported as './s027-opening.mjs?sessions', the repository also holds AI sessions, two of which main has moved on, and more
+// review verdicts than the desk reads in its first minutes
+export const S = { ended: 'session_1EndedEndedEndedEnded0', again: 'session_2AgainAgainAgainAgain0', open: 'session_3OpenOpenOpenOpenOp0', fresh: 'session_4FreshFreshFreshFresh0' };
+const lines = (sid, ...of) => ({ [`sessions/chief-of-staff/${sid}.jsonl`]: of.map(([event, time, more]) => `${JSON.stringify({ event, session: sid, time: `2026-10-06T${time}:00Z`, ...(event === 'start' ? { doing: 'Asking' } : { usage: null }), ...more })}\n`).join('') });
+const own = { name: 'The bell', project: ['P-001'] };
+const many = Object.fromEntries(Array.from({ length: 200 }, (_, i) => [`reviews/${300 + i}/reviewer.md`, `# Review ${i}\n\nVerdict: PASS\nOutcome: Right.\n`]));
+const WITH = new URL(import.meta.url).search === '?sessions';
+const BEFORE = { on: 'main', by: 'chief-of-staff', at: '2026-10-06T12:20:00Z', message: 'Sessions', files: { ...many, ...lines(S.ended, ['start', '08:00', own], ['end', '08:30']), ...lines(S.again, ['start', '09:00', own], ['end', '09:30']), ...lines(S.open, ['start', '10:00', own]),
+  ...Object.assign({}, ...Array.from({ length: 30 }, (_, i) => lines(`session_9Past${String(i).padStart(20, '0')}`, ['start', '07:00', own], ['end', '07:30']))) } };
+if (WITH) Object.assign(NOTE.files, lines(S.again, ['start', '09:00', own], ['end', '09:30'], ['start', '12:35']), lines(S.open, ['start', '10:00', own], ['end', '12:36']), lines(S.fresh, ['start', '12:30'], ['end', '12:38']));
+const git = makeRepo(dir, [STOP, ...(WITH ? [BEFORE] : []), LAST, NOTE]);
+export const sessionBlobs = () => new Map(Object.entries(S).map(([k, sid]) => [git(['rev-parse', `main:sessions/chief-of-staff/${sid}.jsonl`]).trim(), k]));
 export const NEW = git(['rev-parse', 'main']).trim();
 const MERGE = git(['rev-parse', 'main~1']).trim();
 export const OLD = git(['rev-parse', 'main~2']).trim();
@@ -81,8 +92,10 @@ export async function opening(start, gh, phone, before_ = null, answer = null, n
   const clock = fakeClock(start);
   const config = { ...CONFIG, projects: [SD] };
   let calls = 0;
+  const asked = []; // each call of the desk's for reads: { at (seconds since the opening), body }
   const call = async (path, body) => {
     calls += 1;
+    if (path === '/api/blobs') asked.push({ at: (clock.now() - start) / 1000, body });
     if (!net.on) return { ok: false, status: 0, reason: 'network' };
     const work = handle({ request: request(path, { jwt, body }), env: ENV }, path === '/api/poll' ? 'poll' : 'blobs', { config, now: () => clock.now(),
       fetch: async (u, i) => { const c = certs(String(u)); return c ? new Response(c.body) : gh.f(u, i); } })
@@ -108,7 +121,8 @@ export async function opening(start, gh, phone, before_ = null, answer = null, n
     const text = walk(pageNode(m));
     return { grey: Boolean(pg.asOf) || !pg.events || Object.values(pg.unread).some(Boolean), rows: (pg.events || []).map((e) => e.kind), pull: (pg.events || []).some((e) => e.kind === 'pull request' && e.state_word === 'Merged' && /quieter bell/i.test(`${e.title}${JSON.stringify(e)}`)), text };
   };
-  return { look, world, online: (on) => { net.on = on; desk.onlineChanged(); }, events: () => world().pages[SD.repo].events || [], stop: async () => { desk.keepPages(); await settle(); desk.stop(); } };
+  const model = () => { const w = world(); return pageOf({ project: SD.repo }, w, homeModel(w.home), {}); };
+  return { look, world, asked, model, online: (on) => { net.on = on; desk.onlineChanged(); }, events: () => world().pages[SD.repo].events || [], stop: async () => { desk.keepPages(); await settle(); desk.stop(); } };
 }
 /** A phone's own storage, which a later opening finds as the last left it. */
 const storage = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)); }, removeItem: (k) => { m.delete(k); } }; };

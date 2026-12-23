@@ -21,14 +21,14 @@ const HEAD = 'a'.repeat(40);
 const OLD = 'b'.repeat(40);
 const caseOf = (path) => JSON.parse(readFileSync(new URL(`../acceptance/${path}.json`, import.meta.url), 'utf8'));
 /**
- * A locked J4 case, with one commit MADE UP that adds the records whose own adding commit the case leaves out (the
+ * A locked J4 case, with one commit MADE UP, older than the main line the case holds, that adds the records whose own adding commit the case leaves out (the
  * locked runner reads those from the repository's history, which this suite has not): with none the project would be
  * "Checking" and draw no rows. The records themselves are the case's own.
  */
 const whole = (path) => {
   const c = caseOf(path);
   const lacks = run({ ...c, kind: 'waiting-list' }).checking.flatMap((x) => x.needs.flatMap((n) => n.needs)).map((w) => (/^the main-line commit adding (\S+)$/.exec(w) || [])[1]);
-  const date = new Date(Date.parse(c.now) - 3 * 3600e3).toISOString();
+  const date = new Date(Math.min(Date.parse(c.now), ...c.projects[0].commits.map((x) => Date.parse(x.commit.committer.date))) - 3 * 3600e3).toISOString();
   const who = { name: 'made up', email: 'made-up@agents.invalid', date };
   c.projects[0].commits.push({ sha: 'c'.repeat(40), commit: { author: who, committer: who, message: 'Made up: the records the case leaves undated' }, parents: [{ sha: 'd'.repeat(40) }],
     files: lacks.map((filename) => ({ filename, status: 'added' })) });

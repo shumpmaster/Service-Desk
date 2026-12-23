@@ -6,7 +6,7 @@
 import { LATER_WORK_PATH } from './workahead.js';
 import { versionsNeeded, waitBegan, waitsOnCard } from './tl-waiting.js';
 import { GATE_CASE_RE } from './j11.js';
-import { missingCards, neededReads, parseRecord, recordKind, buildModel, canRecord, recordingAnswers } from './model.js';
+import { DECISION_GATES, missingCards, neededReads, newestHold, openCards, parseRecord, recordKind, buildModel, canRecord, recordingAnswers } from './model.js';
 import { parseTree, parseHistory, parseCardPath, compareStatus, parsePulls, questionName, questionAnswerName, classifyPull } from './records.js';
 import { parseFilePages, splitChanges, recordedAnswers, closedCanEnd, verdictFiles, parseCommitPages } from './prfiles.js';
 import { judgePulls, mergePulls, openList, pullsBackoffMs, PULLS_KEY, OLD_PULLS_KEYS, PULLS_MAX_PAGES, PULLS_RATE_MS } from './pulls.js';
@@ -15,9 +15,10 @@ import { usageEntry } from './usage.js';
 import { newJobsState, partDue, runPhase, pollPart, applyPollAnswer, jobsPossible, pathCandidates, MAX_CANDIDATES, TIMES_PER_CALL, LOGS_PER_CALL } from './jobwatch.js';
 import { RISK_PATHS_PATH, OWNER, listAt, ownerCheckHeads, ownerChecksApply, ownerCheckFrom, judgeFiles, verdictPath, ownBranch, verdictOf } from './j22.js';
 import { portfolioKind, parsePortfolioRecord, PORTFOLIO_BLOB_MAX } from './portfolio.js';
-import { portfolioWaitingPaths } from './tl-waiting.js';
+import { broughtBy, broughtNeed, entriesOfModel, openQuestionNames, portfolioWaitingPaths, questionEntries } from './tl-waiting.js';
 import { STOP_PATH, STOP_REPO, READY_VERSION, isWithdrawn, keptReadOf, stopRecordOf } from './ready.js';
 import { createReadySet, HOLD_MS } from './readyset.js';
+import { endedInList } from './sessionevents.js';
 
 // J12 (2026-10-16): the pull-request read counts 5 of a blob call's budget of 25.
 export const PULLS_COST = 5;
@@ -33,6 +34,7 @@ const ALL_CALLS = 24;
 const FILL_WINDOW_MS = 61_000;
 const SLOW_MS = 15_000; // S-027 AC3: no answer for this long, and the page says the connection is slow
 const SET_SAVE_MS = 20_000; // a set's records wait this long at most for their list's confirmation before they are kept
+const sessionShas = (answer) => Object.fromEntries((answer.blobs || []).filter(([path]) => recordKind(path, 'v3') === 'cos-session'));
 const NEWER_CALLS = 3; // the calls that read what is newer than a set before the desk's other reads
 export const LOG_KEY = 'desk-device-log-v1'; // S-020 J9's log on this device; its first event is S-027 AC9's "list"
 const LOG_LINES = 200;
@@ -830,6 +832,110 @@ export function createDesk(opts) {
     return [...historyFor(st)].some(([path, h]) => /^status\//.test(path) && h && h.oldestSha && h.oldest === h.newest);
   }
 
+  // ---------- when a waiting step's file reached main (S-023 AC1) ----------
+  // A step that waits on the owner is due at the main-line commit that brought its file. A file's history names the commit
+  // that added it, a branch's where a merge brought it; main's newest commits say which merge. Home reads those itself,
+  // apart from the project page's own read: from main's newest page back to the step's commit, at the head that has the
+  // step, held in memory only. So nothing is read for pushes that bring no step, and the device keeps no part of a list.
+  // What is found is kept with the file's history (`main`: { at, sha }), so it is worked out once a device.
+  /** The waiting steps' files whose main-line commit their own entry still needs, by the waiting list's own rule: [{ path, h }]. */
+  function unplaced(st) {
+    if (!opts.j11 || !st.tree || !st.treeGot) return [];
+    const m = st.toPlace;
+    if (m && m.tree === st.tree && m.reads === readsAt && m.checks === st.checksRead && clock.now() - m.at < 1000) return m.list.filter((x) => !x.h.main);
+    const list = [];
+    const history = historyFor(st);
+    const waits = [...history].filter(([path, h]) => /^(queue|questions|decisions)\//.test(path) && st.tree.has(path) && h && h.oldestSha && !h.main);
+    if (waits.length) {
+      for (const [path, h] of waits) history.set(path, { ...h, main: null });
+      const ctx = { records: recordsFor(st), history, tree: st.tree };
+      let steps = [];
+      try {
+        // which hold card is the newest, and whether it is cleared, is known only with every one's history and the checks
+        const holds = st.checksRead && !newestHold(st.tree, history).unknown.length;
+        steps = [...entriesOfModel(st.project.repo, desk.model(st.project.name), ctx).filter((e) => e.kind !== 'hold' || holds),
+          ...questionEntries(st.project.repo, [...st.tree.keys()], ctx)];
+      } catch {
+        // records the read model can't take: nothing of them is drawn
+      }
+      const needs = new Set(steps.flatMap((e) => e.needs || []));
+      for (const [path, h] of waits) if (needs.has(broughtNeed(h.oldestSha))) list.push({ path, h: historyCache.get(`${st.project.name}:${path}`) });
+    }
+    st.toPlace = { tree: st.tree, reads: readsAt, checks: st.checksRead, at: clock.now(), list };
+    return list;
+  }
+  /** The files whose steps main dates as soon as its tree is read: the open questions and gate cards. */
+  const datedByMain = (st) => (opts.j11 && st.tree ? [...openQuestionNames(st.tree.keys()), ...openCards(st.tree).filter((c) => !DECISION_GATES.includes(c.gate))].map((x) => x.path) : []);
+  /**
+   * The commit that added the file main holds today, or null while it is still to be asked: a file touched more than once
+   * may have left main and come back, so each later commit is asked whether it added it (its comparison with its parent).
+   */
+  function adderOf(h) {
+    for (const t of h.touched || []) {
+      if (t.added == null) return null;
+      if (t.added) return t.sha;
+    }
+    return h.oldestSha;
+  }
+  function placeWaits(st) {
+    for (const { h } of unplaced(st)) {
+      const sha = adderOf(h);
+      const pg = st.page;
+      const l = st.line;
+      const m = !sha ? null : pg && pg.pinned && pg.state.commits.has(sha) && pg.placed(sha) ? broughtBy(pg.state.commits, pg.cur, sha)
+        : l && l.commits.has(sha) ? broughtBy(l.commits, l.head, sha) : null;
+      if (m) h.main = { at: new Date(m.at).toISOString(), sha: m.sha };
+    }
+  }
+  /** What to ask for to place them, at most `left`: `early`, main's newest page beside the files' histories. */
+  function mainReads(st, left, early = false) {
+    const waits = unplaced(st);
+    if (!waits.length && !early) st.line = null; // nothing waits to be placed: what was read is let go
+    if (!(left > 0) || !(waits.length || early) || (st.line && st.line.cycle === st.polls)) return [];
+    const shas = waits.map((x) => adderOf(x.h)).filter(Boolean);
+    // a comparison the page is about to read says it too
+    const pg = st.page;
+    const soon = pageReading(st) && !waitsForSet(st) && pg.state.list.done && pg.state.compares.length === 1 && !pg.failing;
+    if (!st.line || (st.line.head !== st.head && shas.some((x) => !st.line.wants.has(x)))) st.line = { head: st.head, wants: new Set(), commits: new Map(), got: 0, last: null, n: 0, first: null, cycle: null, ...(st.line ? { n: st.line.n, first: st.line.first } : {}) };
+    const l = st.line;
+    for (const x of shas) l.wants.add(x);
+    const out = [];
+    for (const { h } of waits) for (const t of adderOf(h) ? [] : h.touched) if (t.added == null) out.push({ k: 'compare', base: t.parent, head: t.sha, page: 1 });
+    // the newest page, which holds what came of late; a commit further back, then six pages a call, so the first minute's
+    // calls reach it
+    if ((shas.some((x) => !l.commits.has(x)) || (early && !l.got)) && !soon) {
+      const to = l.got ? Math.min(l.got + LIST_AT_ONCE, l.last) : 1;
+      for (let n = l.got + 1; n <= to; n++) out.push({ k: 'list', sha: l.head, page: n });
+    }
+    const R = room({ st, need: missing(st) });
+    const units = Math.min(left, R === Infinity ? left : Math.floor(R));
+    if (out.length && units < 1) { noteWait(); return []; }
+    return out.slice(0, Math.max(0, units));
+  }
+  /** Their answers. One missing is one the call stopped before, for another read's failure: it is asked for again, alone. */
+  function applyMain(st, items, answers) {
+    const l = st.line;
+    let ok = true;
+    items.forEach((it, i) => {
+      const a = answers && answers[i];
+      if (!a) return;
+      if (a.ok !== true) { ok = false; return; }
+      if (it.k === 'compare') {
+        for (const { path, h } of unplaced(st)) for (const t of h.touched || []) if (t.sha === it.head) t.added = (a.files || []).some((f) => f && f.filename === path && (f.status === 'added' || f.status === 'renamed'));
+        return;
+      }
+      if (!l || l.head !== it.sha || it.page !== l.got + 1) return;
+      for (const c of a.commits || []) if (c && c.sha) l.commits.set(c.sha, c);
+      l.got = it.page;
+      l.last = Math.max(l.last || 1, a.last || 1, it.page);
+      // the page's own read at the same head asks for none of it again
+      const pg = st.page;
+      if (pg && pg.pinned && pg.state.list.sha === it.sha && !pg.state.list.done && !pg.state.list.got.has(it.page)) pg.apply([it], [a], st.polls);
+    });
+    if (l && (!ok || (answers || []).some(Boolean))) Object.assign(l, ok ? { n: 0, first: null } : { n: l.n + 1, first: l.first == null ? clock.now() : l.first, cycle: st.polls });
+    placeWaits(st);
+  }
+
   // ---------- the ready-made list (S-027) ----------
   // st.ask: this project's asking for a set (readyset.js); st.page.set: the set the page's read came from, once its second
   // part is in; st.firstBuilt: the first part's list while the second is still to come; st.gen: counts the lists taken away
@@ -1166,6 +1272,15 @@ export function createDesk(opts) {
     if (res.json.state !== 'ok') return { ok: false, reason: res.json.reason || 'github', retryAfter: res.json.retryAfter };
     return { ok: into.any };
   }
+  /** The session files main held at the set's commit, by their fingerprints: from its tree as soon as that is read, before the set's records are here too; null while it is not. */
+  function setSessions(st) {
+    const id = setOf(st);
+    if (!id) return null;
+    if (st.page && st.page.set && st.page.set.sessions) return st.page.set.sessions;
+    const a = st.opening && st.opening.commit === id.commit && st.opening.got.get(itemKey({ k: 'tree', sha: id.commit }));
+    if (!a) return null;
+    return (a.sessions = a.sessions || sessionShas(a));
+  }
   /** The comparison's answers held, given to the set's own reader as it asks for them. */
   function takeOpening(st) {
     const o = st.opening;
@@ -1496,11 +1611,14 @@ export function createDesk(opts) {
       // AC3: a commit-list page, branches page or compare that keeps failing: the time of its first failure, from its
       // third failure until it is read
       failing: reader.stuck(),
+      // S-023 AC3: the same of home's own read of main's commits (mainReads)
+      mainFailing: st.line && st.line.n >= STRIKES ? st.line.first : null,
       // AC4: the list as built from the kept read, with its key; setBuilt keeps a new one with the read
       built: first ? st.firstBuilt : reader.built, setBuilt: (b) => reader.setBuilt(b),
       // S-027: which list this is (one taken away or replaced counts up); a ready-made one not confirmed yet, with the
       // time it is true as of and whether the stop record can't be read; whether the page reads every record itself; how
       // the connection stands; and the drawing's word that the list is on the screen (AC9's line in the log)
+      setSessions: (reader.set && reader.set.sessions) || null,
       gen: st.gen || 0, asOf: (first || (reader.set && !sure)) && drawable ? { at: reader.set && reader.set.sure ? reader.keptAt : Date.parse((first || reader.set).at), cant: stopState() === 'cant' } : null, sure,
       readsAll: setAsk(st).fallback === true, net: netState(), drew: (sure) => drew(st, sure),
       more: false };
@@ -1851,7 +1969,11 @@ export function createDesk(opts) {
     // a history with no commit, answered while its file was not on main, says nothing of the file once it is there
     const waits = historyWaits(st);
     for (const path of [...waits.keys()]) if (!st.tree.has(path)) waits.delete(path);
-    for (const [path, h] of historyFor(st)) if (!h.oldest && st.tree.has(path) && !waits.has(path)) historyCache.delete(`${st.project.name}:${path}`);
+    for (const [path, h] of historyFor(st)) {
+      if (!h.oldest && st.tree.has(path) && !waits.has(path)) historyCache.delete(`${st.project.name}:${path}`);
+      // a step's file that left main: come back, it is another wait, whose history is read again (S-023 AC1)
+      else if (h.main && !st.tree.has(path)) { delete h.main; h.gone = true; } else if (h.gone && st.tree.has(path)) historyCache.delete(`${st.project.name}:${path}`);
+    }
     const need = neededReads(st.project, st.tree, records, now, { history: historyFor(st), head: st.head, compare: compareFor(st),
       j11: Boolean(opts.j11) });
     const byPath = new Map();
@@ -1877,6 +1999,12 @@ export function createDesk(opts) {
     // S-027 AC6: the optional reads that date what waits, of those still to make
     const dates = { shas: shasOf(need.optional.blobs.filter((b) => need.dates.blobs.includes(b.path))).filter((x) => !shas.includes(x)),
       history: optional.history.filter((p) => need.dates.history.includes(p)) };
+    // S-027: then the few session files that say who is at work and are not known (still open in the page's list, changed or
+    // new), at most a call's worth, before the many review verdicts; with more than that to read, they keep their place
+    const list = st.firstBuilt || (st.page && st.page.built);
+    const from = setSessions(st);
+    const at = shasOf(need.optional.blobs.filter((b) => b.kind === 'cos-session' && !(list && endedInList(list.value, from, st.tree, b.path)))).filter((x) => !shas.includes(x));
+    if (at.length <= BLOB_BATCH) optional.shas = [...new Set([...dates.shas, ...at, ...optional.shas])];
     return { shas, history: unread(need.history), byPath, compare: need.compare, optional, dates };
   }
 
@@ -2012,7 +2140,8 @@ export function createDesk(opts) {
     if (batch.deploymentStatuses) body.deploymentStatuses = batch.deploymentStatuses;
     const own = batch.page || [];
     const reader = batch.into || st.page; // a ready-made list may take its place while the call is out
-    if (own.length || (batch.cards && batch.cards.length)) body.page = [...own, ...(batch.cards || [])];
+    const ofLine = batch.main || [];
+    if (own.length || (batch.cards && batch.cards.length) || ofLine.length) body.page = [...own, ...(batch.cards || []), ...ofLine];
     st.cycleBlobCalls = (st.cycleBlobCalls || 0) + 1;
     // S-027: the records asked for and not answered: the page asks for none of them a second time
     const asked = [...batch.blobs, ...batch.history.map((p) => `h:${p}`), ...own.filter((it) => it.k === 'blob').map((it) => it.sha), ...own.filter((it) => it.k === 'history').map((it) => `h:${it.path}`)];
@@ -2028,6 +2157,7 @@ export function createDesk(opts) {
     if (own.length && !batch.into && reader !== st.page && st.page.set) st.page.inherit(reader.state);
     if (own.length) afterPage(st, reader);
     if (batch.cards && batch.cards.length) applyCards(st, batch.cards, answers ? answers.slice(own.length) : []);
+    if (ofLine.length) applyMain(st, ofLine, answers ? answers.slice(own.length + (batch.cards || []).length) : null);
     if (r0 && r0.state === 'ok') keepPageTexts(st, r0.blobs);
     // S-023 J1: each deployments read kept by its commit (when read, at which poll), each statuses read by its
     // deployment; a failed one (null) is asked again.
@@ -2123,10 +2253,11 @@ export function createDesk(opts) {
       const h = parseHistory(pages);
       if (h.ok) {
         historyCache.set(`${st.project.name}:${path}`, {
-          oldest: h.oldest ? h.oldest.toISOString() : null, newest: h.newest ? h.newest.toISOString() : null, ...(h.oldestSha ? { oldestSha: h.oldestSha } : {}) });
+          oldest: h.oldest ? h.oldest.toISOString() : null, newest: h.newest ? h.newest.toISOString() : null, ...(h.oldestSha ? { oldestSha: h.oldestSha } : {}), ...touchedOf(path, pages) });
         progress = true;
       }
     }
+    placeWaits(st);
     for (const c of batch.compare) {
       const key = `${c.base}...${c.head}`;
       if (!r.compare || !(key in r.compare)) continue; // not answered (the call stopped): ask again
@@ -2425,6 +2556,9 @@ export function createDesk(opts) {
     for (const x of cards) unit('cards', x, 1);
     if (cards.length && !st.page.pinned && st.treeGot) st.page.head(st.head);
     if (cards.length || cardUnplaced(st)) for (const x of listPages(st)) unit('page', x, 1);
+    // and when a waiting file reached main (S-023 AC1): main's newest page side by side with its history
+    const dating = need.dates.history.concat(need.history).filter((p) => !historyWaits(st).has(p));
+    for (const x of mainReads(st, BLOB_BATCH, datedByMain(st).some((p) => dating.includes(p)))) unit('main', x, 1);
     const finding = units.some((u) => u.key === 'deployments');
     for (const x of need.compare) unit('compare', x, 1, true);
     for (const x of need.history) unit('history', x, 2, true);
@@ -2593,10 +2727,11 @@ export function createDesk(opts) {
       const retries = [...cd.wait, ...cd.retry].slice(0, Math.max(0, Math.min(COMMITS_PER_CALL - firsts.length, Math.floor(room_ / COMMITS_COST))));
       if (firsts.length || retries.length) b.commits = [...firsts, ...retries];
       const deskAny = b.blobs.length || b.history.length || pl || ex.any || firsts.length || dp.deployments.length || dp.deploymentStatuses.length;
-      // then the page's reads (S-025), in what is left of the call
-      b.page = pagePart(st, room_ - retries.length * COMMITS_COST, need);
+      // then what says when a waiting file reached main (S-023 AC1), and the page's reads (S-025), in what is left of the call
+      b.main = mainReads(st, room_ - retries.length * COMMITS_COST);
+      b.page = pagePart(st, room_ - retries.length * COMMITS_COST - b.main.length, need);
       if (b.page) pageCalls += 1;
-      if (!deskAny && !b.page) break;
+      if (!deskAny && !b.page && !b.main.length) break;
       const { res, progress, pulled, extras, pageGot } = await blobCall(st, need, b);
       // An optional read that fails is tried again on a later cycle (a J12 read after its backoff);
       // it never fails the project, except a rate limit, which every read must respect.
@@ -2606,7 +2741,7 @@ export function createDesk(opts) {
       }
       const dpGot = dp.deployments.some((k) => (st.deploys.shas.get(k) || {}).poll === st.polls)
         || dp.deploymentStatuses.some((k) => (st.deploys.statuses.get(k) || {}).poll === st.polls);
-      if (!progress && !pulled && !extras && !dpGot && !pageGot && !b.page) break;
+      if (!progress && !pulled && !extras && !dpGot && !pageGot && !b.page && !b.main.length) break;
     }
     return { ok: true };
   }
@@ -2685,15 +2820,21 @@ export function createDesk(opts) {
   }
   /** Whether every version read of a status file shows the wait, so its start is further back. */
   const stillWaits = (c, x) => c.commits.every((k) => { const p = k.parents && k.parents[0]; return p && c.versions.has(p.sha) && waitsOnCard(c.versions.get(p.sha), x.gate, x.card); });
-  /** The further calls those reads make, within the cycle's cap; a read that fails is asked again at the next cycle. */
+  /**
+   * The further calls those reads make, and those that place a waiting step on main (mainReads), within the cycle's cap; a
+   * read that fails is asked again at the next cycle. No other record's read shares them, so none failing keeps them back.
+   */
   async function cardPhase(st) {
     while (callsLeft(st) > 0) {
       const items = cardReads(st);
-      if (!items.length) return;
+      const ofLine = mainReads(st, BLOB_BATCH - items.length);
+      if (!items.length && !ofLine.length) return;
       st.blobCalls++;
       st.cycleBlobCalls = (st.cycleBlobCalls || 0) + 1;
-      const res = await call('/api/blobs', { project: st.project.name, blobs: [], history: [], page: items });
-      applyCards(st, items, res.ok && res.json && Array.isArray(res.json.page) ? res.json.page : []);
+      const res = await call('/api/blobs', { project: st.project.name, blobs: [], history: [], page: [...items, ...ofLine] });
+      const got = res.ok && res.json && Array.isArray(res.json.page) ? res.json.page : [];
+      applyCards(st, items, got);
+      if (ofLine.length) applyMain(st, ofLine, ofLine.map((_, i) => got[items.length + i] || { ok: false }));
       if (!res.ok || res.json.state !== 'ok') return;
     }
   }
@@ -3165,6 +3306,14 @@ export const PAGE_LEDGER = 'docs/LEDGER.md';
 // commits it never saw, so it is deleted and never restored. v4 keeps the same form again, but a v3 store, written only
 // by this item's earlier builds, may hold a removed record file's history, so it is deleted and never restored.
 export const PAGE_STORE_VERSION = 4;
+/** The commits after the first that touched a waiting step's file, newest first ({ sha, parent }): one may have brought it back. */
+function touchedOf(path, pages) {
+  if (!/^(queue|questions)\//.test(path) || !Array.isArray(pages) || pages.length !== 1) return {};
+  let list = [];
+  try { list = JSON.parse(pages[0]); } catch { return {}; }
+  const touched = (Array.isArray(list) ? list : []).slice(0, -1).filter((c) => c && c.sha && c.parents && c.parents[0]).map((c) => ({ sha: c.sha, parent: c.parents[0].sha }));
+  return touched.length ? { touched } : {};
+}
 export const pageStoreName = (project) => `${project}#page-v${PAGE_STORE_VERSION}`;
 export const oldPageStoreNames = (project) => [String(project), `${project}#page-v2`, `${project}#page-v3`];
 // AC3: a record file's history read answered with an error this many times (in as many read cycles) ends it for this
@@ -3629,7 +3778,11 @@ export function createPageReader({ classOf, now }) {
     if (it.k === 'tree') {
       if (!s.set || s.set.commit !== it.sha) return;
       if (a.truncated === true || !treeMatches(a.blobs || [])) s.refused = 'its records are not the ones main holds';
-      else s.set.tree = true;
+      else {
+        s.set.tree = true;
+        // which session files the set was made from: a session it holds as ended is read again only where its file has changed
+        s.set.sessions = sessionShas(a);
+      }
       bump();
       return;
     }

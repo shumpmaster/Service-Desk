@@ -2169,3 +2169,73 @@ options_considered: none
 decided_by: chief-of-staff (L-0070)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0157 — Service-Desk's missing map: a half-read list kept from an older preview stopped the ready-made one
+date: 2026-12-23
+type: ruling
+supersedes: []
+spec: S-027
+scope: P-005
+expires: never
+asked: The owner's screenshot (docs/design/requests/2026-12-23-phone-try-2.md): undated rows, phase "Checking", no map, 24 minutes on. Reproduced: such a phone counts its unfinished read as a list it holds, so it never asks for the set.
+decision: "A list it may use" (S-027 AC4) means one read whole or drawn from a set. An unfinished read never counts: the desk asks for the set and replaces it. No criterion changes. Nothing goes to production before this is on the preview and the owner's phone shows Service-Desk whole.
+licenses_next: the mend, its reviews and its merge to the owner
+options_considered: asking the owner to clear the phone's data, which would leave the fault for the next such phone
+decided_by: chief-of-staff (L-0070)
+proposed_by: builder
+reversibility: reversible
+
+## L-0158 — The map shows almost no branch, because it draws the plan's sprints and the plans name one
+date: 2026-12-23
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: The owner, on the private tab: "Private tab worked, but the branches weren't showing in totality" (docs/design/requests/2026-12-23-phone-try-2.md).
+decision: The private tab holds no kept list and opened whole, so something the phone kept was the cause. That it was an unfinished read (L-0157) is proved only when the owner's own tab shows Service-Desk whole. The missing branches are the plan as frozen, not a fault in the build. A change that gives each pull request's branch its own lane is drafted for the owner's yes.
+licenses_next: the draft, not its build
+options_considered: naming every pull request as a sprint in the plan, which would renumber the whole list
+decided_by: chief-of-staff (a record of what the owner said)
+proposed_by: owner
+reversibility: reversible
+
+## L-0159 — An Outcome line after a blank line stays unread until the lists' version next moves
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: L-0156 found review files whose Outcome the timeline shows as "not recorded", because a blank line stands before it. Mend it now, or later?
+decision: Later, with the next change that moves the lists' version. The outcomes are stored in the lists, so a mend alone means a new version and a workflow approval in three projects. Until then a review's Outcome stands on the line under its Verdict. "Waiting since" (every question's time was too early) needs no new version and goes ahead by itself.
+licenses_next: the "Waiting since" mend's review and pull request
+options_considered: a release of its own now, for 20 files on Service-Desk's main
+decided_by: chief-of-staff (under L-0070)
+proposed_by: builder
+reversibility: reversible
+
+## L-0160 — M7's finished mends, in one entry: the known limit on frozen dates stands
+date: 2026-12-23
+type: ruling
+supersedes: [L-0112, L-0114, L-0115, L-0119, L-0128]
+scope: P-005
+expires: never
+asked: The scope pack is full. Five rulings whose work is merged can stand as one.
+decision: Their work is on main, and the owner's words stand in them. Still in force: a frozen spec's date can be wrong, on a kept device or a fresh one, where GitHub's file history skips the freeze or a merge hides a change and its undoing. Reading such a history again, a revision of S-025, stays an item for after M7.
+licenses_next: nothing new
+decided_by: chief-of-staff (housekeeping; the rulings are the owner's, named in each entry)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0161 — "Waiting since" is the time the question reached main, and starts anew if it is asked again
+date: 2026-12-23
+type: reading
+supersedes: []
+spec: S-023
+scope: P-005
+expires: never
+asked: S-023 names the commit that brought a record to main, but not what holds when a question is answered and later asked again (tests/acceptance/S-023/README.md on build/check-author/S-023-waiting-since).
+decision: It waits since the merge that brought back the file main holds today. Known limits: a device that was shut while a question was answered and asked again keeps the first time; the portfolio's cards show the time they were written, since the desk may not read its commits; the board keeps S-001's older time. One of 384 files was ever brought back.
+licenses_next: the "Waiting since" mend's pull request, after #615
+decided_by: chief-of-staff (under L-0070)
+proposed_by: check-author
+reversibility: reversible

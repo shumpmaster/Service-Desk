@@ -245,7 +245,7 @@ test('Design follow-up 1 (piece 9 round 3): a project first not shown, then not 
   assert.match(panel, /As last read, at 11:05 am: the desk can’t read Service-Desk now/);
   assert.match(t, /Can’t read since 11:05 am So nothing from Service-Desk after 11:05 am shows/);
   // the page-wide Late banner tells the desk's newest read (11:15 am); the project's rows and block never do
-  assert.doesNotMatch(panel.slice(panel.indexOf('Your actions')), /11:15 am/);
+  assert.doesNotMatch(panel.slice(panel.indexOf('As last read')), /11:15 am/);
   assert.doesNotMatch(t.slice(t.indexOf('Projects')), /11:15 am/);
 });
 

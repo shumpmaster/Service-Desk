@@ -292,7 +292,8 @@ test('the page: home draws from the desk\'s reads, Checking first, then each pro
     const t = byClass(app.view, 'tl-home')[0].textContent;
     assert.match(t, /Timeline/);
     assert.match(t, /as of/);
-    assert.match(t, /pick a colour/, 'the open question is on home\'s list');
+    assert.match(t, /1 thing needs you ?, in 1 project/, 'the open question is counted on home');
+    assert.doesNotMatch(t, /pick a colour/, 'its card is in the panel and on Needs you (S-028 AC6)');
     assert.doesNotMatch(t, /Nothing needs you/);
     const tab = findAll(app.view, (e) => e.tag === 'a' && /^Needs you/.test(e.attrs['aria-label'] || ''))[0];
     assert.equal(tab.attrs['aria-label'], 'Needs you, 1 waiting');

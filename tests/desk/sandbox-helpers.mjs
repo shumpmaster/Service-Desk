@@ -106,6 +106,9 @@ export class El0 extends Node0 {
     this.dispatch('focusout');
   }
   setSelectionRange(a, b) { this.selectionStart = a; this.selectionEnd = b; }
+  remove() { if (this.parent) this.parent.removeChild(this); }
+  querySelector() { return null; }
+  querySelectorAll() { return []; }
   closest(sel) {
     const m = /^\[data-([a-z-]+)\]$/.exec(sel);
     for (let n = this; n && n instanceof El0; n = n.parent) if (m ? m[1] in n.dataset : false) return n;
@@ -150,6 +153,8 @@ export async function loadSandbox({ config, repos, hash = '#/', search = '', now
   set('Node', Node0);
   set('document', {
     activeElement: null, title: '', visibilityState: visibility, head, documentElement: new El0('html'),
+    // what floats over the page is put here (S-028); this stand-in finds nothing by a selector
+    body: new El0('body'), querySelector: () => null, querySelectorAll: () => [],
     createElement: (t) => new El0(t), createElementNS: (ns, t) => new El0(t), createTextNode: (t) => new Text0(t),
     getElementById: (id) => els[id] || null,
     addEventListener: (t, fn, opt) => { ((opt === true || (opt && opt.capture)) ? (docCapture[t] ||= []) : (docListeners[t] ||= [])).push(fn); },

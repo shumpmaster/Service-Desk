@@ -252,6 +252,7 @@ test('AC17: the system font stack (ruling 2A) and every colour and shadow token 
   const LIBRARY_LITERALS = ['#4f5156', '#3d73f5', '#8b6cf2', '#b4b4ba', '#6ea2ff', '#b09cff', '#e3e4e8', '#83bf9d', '#d3a147', '#d56b5e', '#c7c7cc', '#5a5c60', '#3a3a3e', '#a7a7ad', '#1c1c1e', '#e5e5ea', '#2c2c2e'];
   const rules = CSS.slice(CSS.indexOf('html.tl-page, html.tl-page body'));
   let hexes = rules.replace(/@media \(prefers-color-scheme: dark\) \{[\s\S]*?\n\}\n\}/, '');
+  hexes = hexes.replace(/mask(-image)?: [^;]*;/g, ''); // a mask's black is what shows, no colour (S-028's glass rim and fade)
   for (const lit of LIBRARY_LITERALS) hexes = hexes.split(lit).join('');
   assert.doesNotMatch(hexes, /#[0-9a-f]{3,8}\b/i);
   // Only the timeline's own rules: everything under .tl or html.tl-page, so no core screen changes (a @keyframes block's

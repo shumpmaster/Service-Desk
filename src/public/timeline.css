@@ -961,9 +961,8 @@ html.tl-page.tl-pushing .tl-centre { visibility: hidden; } /* fixed to the scree
 .tl .tl-nbar { position: fixed; z-index: 47; right: env(safe-area-inset-right, 0px); bottom: max(calc(112px + env(safe-area-inset-bottom, 0px)), 38%); width: 44px; height: 120px; touch-action: pan-y; color: var(--text-1); }
 .tl .tl-nbar[aria-expanded="true"] { z-index: 49; }
 .tl .tl-nbar[hidden] { display: none; }
-.tl-nbar .b { position: absolute; right: 4px; top: 8px; width: 28px; height: 104px; border-radius: 14px; box-shadow: var(--glass-outer);
-  transition: width .24s var(--glass-ease), height .24s var(--glass-ease), top .24s var(--glass-ease), right .24s var(--glass-ease); }
-.tl-nbar .in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; transition: opacity .16s; }
+.tl-nbar .b { position: absolute; right: 4px; top: 8px; width: 28px; height: 104px; border-radius: 14px; box-shadow: var(--glass-outer); }
+.tl-nbar .in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; }
 .tl-nbar .i { width: 17px; height: 17px; }
 .tl-nbar strong { flex: none; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; text-align: center; font: 700 13px/20px var(--font-sans); font-variant-numeric: tabular-nums; white-space: nowrap; background: var(--ink-button); color: var(--ink-button-text); }
 .tl-nbar.back .b { right: 3px; top: 28px; width: 5px; height: 64px; background: var(--glass-line); box-shadow: none; }
@@ -977,13 +976,12 @@ html.tl-page.tl-pushing .tl-centre { visibility: hidden; } /* fixed to the scree
 /* the panel, beside the bar, which closes it again */
 html.tl-page.tl-held { overflow: hidden; }
 html.tl-page.tl-held body { overflow: visible; }
-.tl-npscrim { position: fixed; inset: 0; z-index: 48; background: var(--glass-scrim); opacity: 0; visibility: hidden; transition: opacity .28s, visibility 0s .28s; touch-action: none; }
-.on > .tl-npscrim { opacity: 1; visibility: visible; transition: opacity .28s; }
+.tl-npscrim { position: fixed; inset: 0; z-index: 48; background: var(--glass-scrim); opacity: 0; visibility: hidden; touch-action: none; }
+.tl-float.on > .tl-npscrim { opacity: 1; visibility: visible; }
 .tl-npanel { position: fixed; z-index: 49; top: calc(10px + env(safe-area-inset-top, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); right: calc(38px + env(safe-area-inset-right, 0px)); width: min(calc(100% - 60px), 360px);
   display: flex; flex-direction: column; visibility: hidden; border-radius: 28px; box-shadow: var(--glass-outer); color: var(--text-1); touch-action: pan-y;
-  transform: translateX(calc(100% + 40px)); transition: transform .28s cubic-bezier(.4, 0, 1, 1), visibility 0s .28s; }
-.on > .tl-npanel { visibility: visible; transform: translateX(var(--dx, 0px)); transition: transform .42s var(--glass-ease); }
-.on.still > .tl-npanel, .on.still > .tl-npscrim, .on > .tl-npanel.drag { transition: none; }
+  transform: translateX(calc(100% + 40px)); }
+.tl-float.on > .tl-npanel { visibility: visible; transform: translateX(var(--dx, 0px)); }
 .tl-npanel .hd { position: relative; flex: none; padding: 14px 60px 8px 18px; }
 .tl-npanel .hd h2 { margin: 0; font: 700 18px/23px var(--font-sans); letter-spacing: -.01em; outline: 0; }
 .tl-npanel .hd h2 span { font-weight: 400; }
@@ -1015,4 +1013,12 @@ html.tl-page .tl.tl-float a.tl-scrim { z-index: 51; }
 }
 @media (forced-colors: active) { .tl-nbar .b, .tl-npanel { border: 1px solid; } }
 @media (max-width: 379px) { .tl-npanel { width: calc(100% - 54px); } .tl-nlist { margin-inline: 8px; } }
-@media (prefers-reduced-motion: reduce) { .tl-nbar .b, .tl-nbar .in, .tl-float > .tl-npscrim, .tl-float > .tl-npanel { transition: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .tl-nbar .b { transition: width .24s var(--glass-ease), height .24s var(--glass-ease), top .24s var(--glass-ease), right .24s var(--glass-ease); }
+  .tl-nbar .in { transition: opacity .16s; }
+  .tl-float > .tl-npscrim { transition: opacity .28s, visibility 0s .28s; }
+  .tl-float.on > .tl-npscrim { transition: opacity .28s; }
+  .tl-float > .tl-npanel { transition: transform .28s cubic-bezier(.4, 0, 1, 1), visibility 0s .28s; }
+  .tl-float.on > .tl-npanel { transition: transform .42s var(--glass-ease); }
+  .tl-float.on.still > .tl-npanel, .tl-float.on.still > .tl-npscrim, .tl-float.on > .tl-npanel.drag { transition: none; }
+}

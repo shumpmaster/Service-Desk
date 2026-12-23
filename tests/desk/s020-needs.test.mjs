@@ -180,12 +180,15 @@ test('AC10, AC48: a reload at #/t/needs keeps the address and the place; Back fr
     assert.equal(app.loc.hash, '#/t/needs');
     assert.equal(byClass(app.view, 'tl-ny').length, 1);
     assert.equal(window.scrollY, 320, 'the reload ends where the owner was');
+    let first = null;
     for (const [at, y] of [['#/t/needs', 300], ['#/t/', 410]]) {
       await app.go(at);
       await app.advance(1000);
       w.to(y);
       await app.advance(50); // tapped before the 200 ms the scroll is kept after
-      const sheet = pageRows(app)[0][1][0];
+      const row = pageRows(app)[0]; // home draws no waiting card (S-028 AC6): its own address is used there
+      const sheet = row ? row[1][0] : first;
+      first = sheet;
       await app.go(sheet);
       assert.equal(window.scrollY, 0, `${at}: a place not seen before opens at its top`);
       await app.advance(1000);

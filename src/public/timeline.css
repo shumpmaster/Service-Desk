@@ -977,9 +977,8 @@ html.tl-page.tl-pushing .tl-centre { visibility: hidden; } /* fixed to the scree
 /* the panel, beside the bar, which closes it again */
 html.tl-page.tl-held { overflow: hidden; }
 html.tl-page.tl-held body { overflow: visible; }
-.tl-npscrim { position: fixed; inset: 0; z-index: 48; background: var(--glass-scrim); opacity: 0; visibility: hidden; pointer-events: none; touch-action: none; }
-/* fading out it takes no tap: one on the bar, as the panel goes, is the bar's */
-.tl-float.on > .tl-npscrim { opacity: 1; visibility: visible; pointer-events: auto; }
+.tl-npscrim { position: fixed; inset: 0; z-index: 48; background: var(--glass-scrim); opacity: 0; visibility: hidden; touch-action: none; }
+.tl-float.on > .tl-npscrim { opacity: 1; visibility: visible; }
 .tl-npanel { position: fixed; z-index: 49; top: calc(10px + env(safe-area-inset-top, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); right: calc(38px + env(safe-area-inset-right, 0px)); width: min(calc(100% - 60px), 360px);
   display: flex; flex-direction: column; visibility: hidden; border-radius: 28px; box-shadow: var(--glass-outer); color: var(--text-1); touch-action: pan-y;
   transform: translateX(calc(100% + 40px)); }
@@ -1018,6 +1017,9 @@ html.tl-page .tl.tl-float a.tl-scrim { z-index: 51; }
 @media (prefers-reduced-motion: no-preference) {
   .tl-nbar .b { transition: width .24s var(--glass-ease), height .24s var(--glass-ease), top .24s var(--glass-ease), right .24s var(--glass-ease); }
   .tl-nbar .in { transition: opacity .16s; }
+  /* over the shade until it has faded: a tap on the bar then is the bar's, and one beside it still the shade's */
+  .tl .tl-nbar { transition: z-index 0s .28s; }
+  .tl .tl-nbar[aria-expanded="true"] { transition: none; }
   .tl-float > .tl-npscrim { transition: opacity .28s, visibility 0s .28s; }
   .tl-float.on > .tl-npscrim { transition: opacity .28s; }
   .tl-float > .tl-npanel { transition: transform .28s cubic-bezier(.4, 0, 1, 1), visibility 0s .28s; }

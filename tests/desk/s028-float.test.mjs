@@ -8,7 +8,7 @@ import { homeModel, homeNode, barNode, panelNodes, badgeOf, countWords } from '.
 import { ranked, NR } from '../../src/lib/tl-waiting.js';
 import { textOf } from '../../src/lib/tl-shell.js';
 import { domOf } from '../../src/public/timeline.js';
-import { createFloat, sync } from '../../src/public/tl-float.js';
+import { createFloat, ownMove, sync } from '../../src/public/tl-float.js';
 
 const NOW = '2026-12-23T12:00:00Z';
 const SD = 'shumpmaster/Service-Desk';
@@ -223,11 +223,25 @@ test('S-028 AC4: drawing in place keeps each element that stays, in order, and t
   } finally { p.end(); }
 });
 
-test('S-028 AC8, AC4: the round button keeps its glass over the page\'s plain-button reset; the shade fading out takes no tap from the bar', () => {
+test('S-028 AC8, AC4: the round button keeps its glass over the page\'s plain-button reset; the bar stays over the shade until it has faded, and the shade keeps its taps', () => {
   const css = readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
   assert.match(css, /\n\.tl button \{[^}]*background: none/);
   assert.match(css, /\n\.tl \.tl-round \{[^}]*background: var\(--glass-sheen\), var\(--glass-tint\)/, 'as strong as the reset, or stronger');
   assert.equal((css.match(/\.tl \.tl-round, [^{]*\{ background: var\(--glass-solid\)/g) || []).length, 2, 'and solid where it is asked for');
-  assert.match(css, /\n\.tl-npscrim \{[^}]*pointer-events: none/);
-  assert.match(css, /\.tl-float\.on > \.tl-npscrim \{[^}]*pointer-events: auto/);
+  assert.match(css, /\n  \.tl \.tl-nbar \{ transition: z-index 0s \.28s; \}/);
+  assert.match(css, /\.tl-float > \.tl-npscrim \{ transition: opacity \.28s, visibility 0s \.28s; \}/, 'as long as the shade takes');
+  assert.doesNotMatch(css, /\.tl-npscrim \{[^}]*pointer-events/);
+});
+
+test('S-028 AC3: a scroll the browser makes as something above grows is no scroll of the owner\'s, at rest; in a glide every step is theirs, whatever height is noted on the way', () => {
+  const at = { moved: [100, 200], noted: 340, grew: false, finger: false, since: Infinity };
+  assert.equal(ownMove(200, at), true, 'where the desk left it');
+  assert.equal(ownMove(340, at), true, 'the browser\'s shift, its height noted before it is told');
+  assert.equal(ownMove(500, { ...at, grew: true }), true, 'the same, told first');
+  assert.equal(ownMove(500, at), false, 'the owner\'s');
+  for (const theirs of [{ since: 16 }, { finger: true }]) {
+    assert.equal(ownMove(340, { ...at, ...theirs }), false);
+    assert.equal(ownMove(500, { ...at, grew: true, ...theirs }), false);
+    assert.equal(ownMove(200, { ...at, ...theirs }), true);
+  }
 });

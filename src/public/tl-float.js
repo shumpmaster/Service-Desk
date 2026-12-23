@@ -57,6 +57,15 @@ export function fill(el, children, domOf) {
  * waiting step's own sheet at an address, or null; `sheetOff()` says that sheet is closed; `keep()` keeps whether the
  * panel is open for a reload, and `wasOpen` is what was kept. Returns { drawn, scrolled, landed, left, open }.
  */
+const GLIDE = 150; // ms from one of the owner's scrolls in which the next is still theirs: a finger on the page, or the glide after a flick
+/**
+ * Whether a scroll to `y` is none of the owner's: the desk's own, by where it left the page (`moved`), or, on a page at
+ * rest, the browser's, which keeps the words in sight still as something above them grows. That one is known by the page's
+ * height having changed (`grew`), or by the height noted since at that very place (`noted`); never while the owner's own
+ * scroll runs, `since` ms after its last step or with a `finger` down, for the heights are noted during a glide too.
+ */
+export const ownMove = (y, { moved, noted, grew, finger, since }) => moved.includes(y) || (!finger && !(since < GLIDE) && (grew || y === noted));
+
 export function createFloat({ domOf, sheetOf, sheetOff, keep, wasOpen = false }) {
   // where nothing can be opened (the checks' adapter, with no browser), the bar is still drawn
   const able = typeof document !== 'undefined' && Boolean(document.addEventListener) && typeof window !== 'undefined' && typeof history !== 'undefined';
@@ -92,7 +101,7 @@ export function createFloat({ domOf, sheetOf, sheetOff, keep, wasOpen = false })
     st.back = false;
     paint();
   };
-  /** The page scrolled to `y`; `own`, by the desk or the browser: that is no scroll of the owner's, and changes nothing. */
+  /** The page scrolled to `y`; `own` (ownMove): no scroll of the owner's, so it changes nothing. */
   const scrolled = (y, own) => {
     if (!able) return;
     const to = Math.max(0, Math.min(document.documentElement.scrollHeight - window.innerHeight, y)); // a phone's bounce past an end is no scroll back

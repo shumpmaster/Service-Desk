@@ -26,7 +26,7 @@ import { openedFile } from './lib/scheduler.js';
 import { eventsAt } from './lib/ready.js';
 // piece 13: the bell, its sheet and the last look, kept on this device only (J14, AC50)
 import { readLook, markSeen, bellModel, homeBell, bellSheetNode } from './lib/tl-bell.js';
-import { createFloat } from './tl-float.js'; // S-028: the bar and the panel
+import { createFloat, ownMove } from './tl-float.js'; // S-028: the bar and the panel
 import { centreY, installMap, toPointer } from './lib/tl-map.js';
 import { keptOrders, keepOrder } from './lib/tl-ahead.js';
 
@@ -1008,7 +1008,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   // dragged scrollbar or a screen reader sends nothing else. The desk's own are known by where they left the page (`landedY`,
   // `deskY`); the browser's own, as a drawing makes the page longer or shorter, by the page's height having changed.
   let deskY = null; // where the desk's last drawing left the page, or where it stood as its height was last noted
-  let movedY = null; // where the desk itself last drew or moved it: what the bar (tl-float.js) takes for no scroll of the owner's, a glide after a flick among the heights noted
+  let movedY = null; // where the desk itself last drew or moved it: never the owner's scroll to the bar (tl-float.js ownMove)
+  let ownerAt = -Infinity; // when the owner's scroll last moved the page
   let seenHeight = null; // the page's height and the window's, as last seen
   const heightNow = () => `${document.documentElement.scrollHeight} ${window.innerHeight}`;
   const noteHeight = () => { seenHeight = heightNow(); deskY = window.scrollY; };
@@ -1584,8 +1585,10 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         const y = window.scrollY || 0;
         const [up, down] = [y < lastY, y > lastY];
         lastY = lastScroll = y;
+        const own = Boolean(landing) || ownMove(y, { moved: [landedY, movedY], noted: deskY, grew: seenHeight !== null && heightNow() !== seenHeight, finger, since: performance.now() - ownerAt });
+        if (!own) ownerAt = performance.now();
         if (landing && scrolledByOwner(y)) ownerMoved();
-        float.scrolled(y, Boolean(landing) || y === landedY || y === movedY);
+        float.scrolled(y, own);
         if (y === landedY) { seeRow(); markCentre(); return; } // the desk's own landing loads no page
         landedY = null;
         if (y !== deskY && shownPlace && shownPlace.page) watchMoving();

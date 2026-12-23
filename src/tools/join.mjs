@@ -10,6 +10,8 @@
 // It runs on the machine that then holds the Cloudflare key, so it is class R3 (governance/risk-paths.toml): it loads
 // only Node's own parts and the joining tool, and writes only the four files named here. So that those names can lead
 // nowhere else, it stops before anything else where src/public/ holds a link (ownFiles), and writes through none.
+// It can't tell when src/ itself is a link: Node has then followed it already. The config check refuses that earlier in
+// the deploy.
 
 import { createHash } from 'node:crypto';
 import { closeSync, constants, existsSync, fstatSync, ftruncateSync, lstatSync, openSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';

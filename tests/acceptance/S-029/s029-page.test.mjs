@@ -88,9 +88,11 @@ describe('S-029 on the screen', { concurrency: 1 }, () => {
   const app = () => read(J, 'src/public/app.js'); const js = (body) => (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: body() });
   let bad = null; // app.js of a joined copy whose sandbox.js, the code app.js loads on demand among the separate files, throws as it starts
   const sandboxThrows = async (r) => { bad ??= joinedCopy({ plant: (d) => write(d, 'src/public/sandbox.js', `if (globalThis.document) throw new Error('S029: planted in sandbox.js');\n${read(d, 'src/public/sandbox.js')}`) }).then((d) => read(d, 'src/public/app.js')); const body = await bad; assert.ok(body.includes('S029: planted in sandbox.js')); await r.fulfill({ status: 200, contentType: 'text/javascript', body }); };
+  // Half a file can still be whole code, by where the half falls. The bracket after it is never closed, so wherever the cut
+  // falls (in code, a string, a template, a comment or a pattern) the browser cannot read the file.
   const broken = {
     'is not found (404)': [HOME, (r) => r.fulfill({ status: 404, body: '' })], 'is refused by the server (500), on a project\'s address': [PROJECT, (r) => r.fulfill({ status: 500, body: '' })], 'is lost on the way': [HOME, (r) => r.abort('connectionreset')],
-    'fails as it starts, by an error': [HOME, js(() => `throw new Error('S029: planted');\n${app()}`)], 'fails as it starts, cut short': [HOME, js(() => app().slice(0, Math.floor(app().length / 2)))],
+    'fails as it starts, by an error': [HOME, js(() => `throw new Error('S029: planted');\n${app()}`)], 'fails as it starts, cut short': [HOME, js(() => `${app().slice(0, Math.floor(app().length / 2))}\n(`)],
     'holds a sandbox.js that throws as it starts': [HOME, sandboxThrows],
   };
   for (const [what, [hash, f]] of Object.entries(broken)) {

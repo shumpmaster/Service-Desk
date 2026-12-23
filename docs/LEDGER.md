@@ -2113,3 +2113,31 @@ options_considered: holding the comparison until the sample is built
 decided_by: chief-of-staff (L-0070)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0153 — The config check refuses any link under src/
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: The deploy tool follows links, so a link under src/ could send another file of GitHub's machine to the site, in the step that holds the Cloudflare key (found in S-029's review).
+decision: desk_config_check.py refuses any link at or under src/, one more refusal than S-001's Workflow 1 lists (specs/S-001.md:17709). Its test joins desk-build.yml after S-029.
+licenses_next: the owner's verdict, in the next pull request
+options_considered: leaving it to the reviews
+decided_by: chief-of-staff (L-0070)
+proposed_by: reviewer
+reversibility: reversible
+
+## L-0154 — Three finished freezes in one entry
+date: 2026-12-23
+type: ruling
+supersedes: [L-0085, L-0086, L-0087]
+scope: P-005
+expires: never
+asked: digest/p-005.md reached 1,621 of its 1,600 words with L-0153. Consolidate, changing no decision.
+decision: S-022, S-023 and S-024 stand frozen as their files say, and their work is on main. What else those entries say, the owner's answers included, still holds where it was written.
+licenses_next: none
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed)
+proposed_by: chief-of-staff
+reversibility: reversible

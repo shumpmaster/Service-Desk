@@ -2311,3 +2311,45 @@ options_considered: "No AI session recorded at work here" (the Chief of Staff's 
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-23: "No ai session at work")
 proposed_by: reviewer
 reversibility: reversible
+
+## L-0167 — The owner likes the glass page, and asks for buttons that fade while scrolling, a map to the screen's top, and lighter glass
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: The owner's look at the preview on an iPhone, with two screenshots (docs/design/requests/2026-12-23-phone-try-3.md).
+decision: "It looks great." Wanted: the floating bar's way of coming and going for the bottom left buttons and the toggles at the top; the branch map extended to the top of the screen; less shadow round the buttons, and glass a little lighter and more transparent. A mockup is made first; what it changes in S-028's frozen AC3 and AC8 comes to the owner for a yes.
+licenses_next: the mockup
+options_considered: none yet
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-23)
+proposed_by: owner
+reversibility: reversible
+
+## L-0168 — S-030's approval and the empty row's words in one entry
+date: 2026-12-23
+type: ruling
+supersedes: [L-0163, L-0166]
+scope: P-005
+expires: never
+asked: digest/p-005.md was at 1,621 of its 1,600 words after L-0167. Consolidate, changing no decision.
+decision: S-030 (draft 4) is approved with A for all three choices, frozen, and built after S-028 and S-029. With no session at work, the row says "No AI session at work" and names the last one under it; it may stand while a session not yet recorded there is open. The owner's words stand in L-0163 and L-0166.
+licenses_next: as L-0163
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the owner's rulings are those of L-0163 and L-0166)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0169 — What waits for the next move of the lists' version, in one entry
+date: 2026-12-23
+type: reading
+supersedes: [L-0159, L-0162]
+scope: P-005
+expires: never
+asked: As L-0168: room in digest/p-005.md. Consolidate, changing no decision.
+decision: Two mends wait for the next change that moves the ready-made lists' version, since the lists hold what the reader says: an "Outcome:" line after a blank line, and a session told as ended after it was opened again. Their reasons and known limits stand in L-0159 and L-0162.
+licenses_next: as L-0159 and L-0162
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the readings are those of L-0159 and L-0162)
+proposed_by: chief-of-staff
+reversibility: reversible

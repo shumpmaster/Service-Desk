@@ -1,7 +1,7 @@
 # The Needs you bar and the coloured rows: operating notes
 
 ## What this means for you
-What needs you is one tap away on every page of the timeline: a thin bar at the right edge opens a list of it. In a project's list, an amber row waits on you and a red one failed.
+What needs you is one tap away on every page of the timeline: a thin bar at the right edge opens a list of it. In a project's list, an amber row waits on you, and a red row is a check or a deploy that failed.
 
 There is nothing to run or switch on: no job, no key, and no extra request to GitHub. It draws what the desk has already read. (S-028, specs/S-028.md.)
 

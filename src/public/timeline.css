@@ -195,9 +195,10 @@ html.tl-page .tl a.tl-textbtn { display: inline-flex; align-items: center; min-h
 /* the waiting cards (S-028 AC1): one for each step, on a surface of its own, the page between them */
 .tl-prl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
 .tl-prl-row { flex: none; padding: 11px 14px 4px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-card); }
-.tl-prl-row .top { display: flex; flex-wrap: wrap; align-items: center; gap: 0 7px; font: 400 12px/20px var(--font-sans); color: var(--text-2); }
+.tl-prl-row .top { display: flex; align-items: center; gap: 0 7px; white-space: nowrap; font: 400 12px/20px var(--font-sans); color: var(--text-2); }
 .tl-prl-row .n { flex: none; min-width: 20px; height: 20px; padding: 0 3px; border-radius: 10px; text-align: center; font: 700 12px/20px var(--font-sans); background: var(--ink-button); color: var(--ink-button-text); }
-.tl-prl-row .chip { flex: none; padding: 0 8px; border-radius: 10px; font-weight: 600; color: var(--text-1-soft); background: var(--fill); }
+/* the line stays one line (AC1): a long project's name gives way, whole for a screen reader; the kind never does */
+.tl-prl-row .chip { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; padding: 0 8px; border-radius: 10px; font-weight: 600; color: var(--text-1-soft); background: var(--fill); }
 .tl-prl-row h3.q { margin: 7px 0 9px; font: 650 14px/18px var(--font-sans); letter-spacing: 0; color: var(--text-1); overflow-wrap: anywhere; text-wrap: pretty; }
 .tl-prl-row .b { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding-top: 8px; border-top: 1px solid var(--separator); font: 400 13px/17px var(--font-sans); color: var(--text-2); }
 .tl-prl-row .b p { margin: 0; max-width: 100%; }

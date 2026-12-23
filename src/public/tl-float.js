@@ -118,23 +118,24 @@ export function createFloat({ domOf, sheetOf, sheetOff, keep, wasOpen = false })
   // ---------- what newly waits (AC3) ----------
   let known = null; // the steps this opening has seen wait
   let whole = false; // whether the count was whole when last drawn, with no plus sign
-  let untold = 0;
+  let untold = new Set(); // found and not said yet
   let newsOver = 0;
   const found = () => {
     const now = new Set(home.rows.map((e) => `${e.project}|${e.id}`));
     const sure = !home.more && (home.count > 0 || home.calm);
-    if (sure && whole) for (const id of now) if (!known.has(id)) untold += 1;
+    if (sure && whole) for (const id of now) if (!known.has(id)) untold.add(id);
+    if (sure) for (const id of untold) if (!now.has(id)) untold.delete(id); // answered before it was told
     known = sure ? now : new Set([...(known || []), ...now]);
     whole = sure;
-    if (home.calm) untold = st.news = 0;
+    if (home.calm) { untold.clear(); st.news = 0; }
   };
   /** Says so once, where it can be seen and heard: what was found while the desk was hidden is told when it is shown again. */
   const tell = () => {
-    if (!untold || !ui || document.visibilityState === 'hidden') return;
-    if (at.place.screen === 'needs') { untold = 0; return; } // the page is that list
+    if (!untold.size || !ui || document.visibilityState === 'hidden') return;
+    if (at.place.screen === 'needs') { untold.clear(); return; } // the page is that list
     if (!st.open && state().away) return;
-    st.news += untold;
-    untold = 0;
+    st.news += untold.size;
+    untold.clear();
     clearTimeout(newsOver);
     newsOver = setTimeout(() => { st.news = 0; ui.live.textContent = ''; paint(); }, NEWS);
     ui.live.textContent = `${st.news === 1 ? '1 new thing needs' : `${st.news} new things need`} you, ${countWords(home.count, home.more)} in all`;
@@ -235,7 +236,7 @@ export function createFloat({ domOf, sheetOf, sheetOff, keep, wasOpen = false })
   };
   /**
    * Closes the panel, which is a dialog no more at once. `to`: the address it closes for; `focus`: whether the bar takes
-   * the focus back; `back`: whether its entry of the history is still there to leave.
+   * the focus back (home's line where the last step went meanwhile, and the bar with it, else the Needs you tab); `back`: whether its entry of the history is still there to leave.
    */
   const shut = ({ to = null, focus = true, back = true } = {}) => {
     if (!st.open) return;
@@ -254,7 +255,7 @@ export function createFloat({ domOf, sheetOf, sheetOff, keep, wasOpen = false })
     y0 = window.scrollY;
     full();
     paint();
-    const b = focus && had ? bar() : null;
+    const b = focus && had ? [bar(), ...['[data-needs-open]', '[data-k="tl-tab-needs"]'].map((k) => document.querySelector(`section.tl ${k}`))].find((x) => x && !x.hidden) : null;
     if (b) b.focus({ preventScroll: true, focusVisible: keys });
     keep();
     setTimeout(() => { if (!st.open) history.scrollRestoration = 'auto'; }, 400); // the desk's own places are the browser's to put back again

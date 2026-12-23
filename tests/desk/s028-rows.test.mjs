@@ -3,7 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { rowColour } from '../../src/lib/tl-page.js';
+import { pageModel, pageNode, rowColour } from '../../src/lib/tl-page.js';
+import { toHtml } from '../../src/lib/tl-shell.js';
 import { rolledWords } from '../../src/lib/tl-sheets.js';
 import { GLASS, AMBER, RED, KINDS, STATES } from '../acceptance/S-028/s028-values.mjs';
 
@@ -41,4 +42,30 @@ test('S-028 AC7, AC8: the page\'s styles hold the approved glass and the rows\' 
     for (const [k, v] of Object.entries(GLASS[theme])) assert.equal(held(`glass-${k}`, from), flat(v), `${theme}: ${k}`);
     assert.deepEqual([held(AMBER.tokens[0], from), held(AMBER.tokens[1], from), held(RED.tokens[0], from)], [AMBER.fill[theme], AMBER.line[theme], RED.fill[theme]], theme);
   }
+});
+
+test('S-028 AC7: the row of the commit that filed a step is amber, with its words, for as long as a step it filed waits; rolled into another row, that row\'s line counts it', () => {
+  const at = (k) => new Date(Date.parse('2026-12-20T00:00:00Z') + k * 3_600_000).toISOString();
+  const sha = (k) => String(k).padStart(40, 'a');
+  const row = (kind, k, o = {}) => ({ id: `${REPO}/${kind}/${sha(k)}`, project: REPO, kind, state: 'done', state_word: 'done', title: `Work ${k}`, occurred_at: at(k), recorded_at: at(k), number: String(k), writer: 'Chief of Staff', source: `https://github.com/${REPO}/commit/${sha(k)}`, waits_on_owner: false, ...o });
+  const events = [row('commit', 1), row('commit', 2, { rolls_into: `${REPO}/merge/${sha(3)}` }), row('merge', 3), row('commit', 4), row('merge', 5)];
+  const wait = (id, kind, k) => ({ id, project: REPO, kind, name: 'Question', title: `About ${id}`, due_at: at(k), changed_at: at(k), open_key: id, holds_up: 'not recorded', event: `${REPO}/commit/${sha(k)}` });
+  const html = (waiting, view = {}) => toHtml(pageNode(pageModel({ now: at(30), project: REPO, events, levels: [], files: {}, sessions: [], runsActive: [], read: { ok: at(30), failed: null }, projects: [], waiting, view })));
+  const of = (h, k) => { const i = h.indexOf(`data-event="${REPO}/${[3, 5].includes(k) ? 'merge' : 'commit'}/${sha(k)}"`); const from = h.lastIndexOf('<div', i); const to = h.indexOf('data-row=', i); return h.slice(from, to < 0 ? undefined : to); };
+  const look = (h, k) => { const x = of(h, k); return [/class="[^"]*\bc-wait\b/.test(x.slice(0, x.indexOf('>'))), (x.match(/Waiting for your decision/g) || []).length]; };
+  const none = html([]);
+  for (const k of [1, 3, 4, 5]) assert.deepEqual(look(none, k), [false, 0], `${k}, nothing waiting`);
+  assert.doesNotMatch(none, /waiting on you ·/);
+
+  for (const kind of ['question', 'hold', 'merge', 'missing card']) assert.deepEqual(look(html([wait('a', kind, 1)]), 1), [true, 1], kind);
+  const h = html([wait('a', 'question', 1), wait('b', 'question', 1), wait('c', 'hold', 5)]);
+  assert.deepEqual([look(h, 1), look(h, 4), look(h, 5)], [[true, 1], [false, 0], [true, 1]]);
+  assert.doesNotMatch(of(h, 1), /· done ·/, 'one state on the row, not two');
+  assert.match(of(h, 5), /class="mk wait"/, 'a merge\'s mark says so too, never a check');
+  assert.deepEqual(look(html([wait('b', 'question', 1)]), 1), [true, 1], 'one of the two answered');
+
+  const r = html([wait('a', 'question', 2)]);
+  assert.deepEqual(look(r, 3)[0], false, 'the row it is rolled into keeps its own colour');
+  assert.match(of(r, 3), /1 waiting on you · 1 change: Work 2/);
+  assert.deepEqual(look(html([wait('a', 'question', 2)], { rolls: new Map([[`${REPO}/merge/${sha(3)}`, 1]]) }), 2), [true, 1], 'shown, it takes its own');
 });

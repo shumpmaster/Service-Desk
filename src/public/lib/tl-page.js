@@ -565,7 +565,7 @@ export function pageModel(input) {
   return { now, tz, project, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line, asOf, net: input.net || null, readsAll: input.readsAll === true, mm, lpRows: rows, noList,
     lastMoved: noList && Number.isFinite(ms(input.lastMoved)) ? ms(input.lastMoved) : null,
     read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, pullsFailed: input.pullsFailed || null, tree, window: win, isOpen, auto, inWindow, target: named && target ? target.row.event.id : null,
-    waiting, soFar, offMain: new Set(list(input.offMain)), quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
+    waiting, stepsAt: new Set(waiting.map((x) => heldEvent(events, x.event)).filter(Boolean)), soFar, offMain: new Set(list(input.offMain)), quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
     projects: list(input.projects), phase, sheet: input.sheet || null, reader: typeof input.reader === 'string' ? input.reader : null, opened: input.opened || null,
     rolls: view.rolls instanceof Map ? view.rolls : new Map(),
     more: input.more === true && parts.main, events, allSessions: list(input.sessions), files: input.files && typeof input.files === 'object' ? input.files : {},
@@ -1145,9 +1145,12 @@ function longWords(words, key, open) {
 const TURNING = new Set(['stop', 'card', 'decision', 'question', 'answer', 'ruling', 'gate', 'merge']);
 /**
  * An event as it is drawn: one that J4's list says waits on the owner reads so on its own row and sheet (AC8; open
- * question 37 (i)): GitHub's own record of a pull request or a deploy says only that it is open or waiting.
+ * question 37 (i)): GitHub's own record of a pull request or a deploy says only that it is open or waiting. So does the
+ * event a step names as its own (`m.stepsAt`; S-028 AC7): the commit that filed a question, a hold, a hand merge or a
+ * missing card is done, and keeps that state, while a step it filed waits.
  */
 function asListed(e, m) {
+  if (e.waits_on_owner !== true && m.stepsAt.has(e.id)) return { ...e, waits_on_owner: true };
   if (e.waits_on_owner === true || (e.kind !== 'pull request' && e.kind !== 'deploy')) return e;
   const on = m.waiting.some((w) => { const x = /^(pr|deploy):(\d+)/.exec(String(w.id)); return x && (x[1] === 'pr') === (e.kind === 'pull request') && new RegExp(`/(?:pull|actions/runs)/${x[2]}(?:/|$)`).test(String(e.source)); });
   return on ? { ...e, state: 'waiting on you', state_word: stateWord('waiting on you'), waits_on_owner: true } : e;
@@ -1167,10 +1170,11 @@ export function rowColour(e) {
 /**
  * How heavy an event's row is (EventWeight, the owner's option A; v56 :6172-6178), as its class: a turning point, a
  * commit's quiet line, or a check's plain row (every other kind). A merge into another branch, no turning point, takes the
- * plain row (`offMain`, the reader's; eventreader.js).
+ * plain row (`offMain`, the reader's; eventreader.js). A commit that filed what waits stays a commit's quiet line, with no
+ * mark: its tag and the row's colour say it (S-028 AC7).
  */
 function weightOf(e, m) {
-  if ((TURNING.has(e.kind) && !(e.kind === 'merge' && m.offMain.has(e.id))) || e.waits_on_owner === true || STATE_CLASS[String(e.state || '').toLowerCase()] === 'wait') return ' turn';
+  if ((TURNING.has(e.kind) && !(e.kind === 'merge' && m.offMain.has(e.id))) || (e.waits_on_owner === true && e.kind !== 'commit') || STATE_CLASS[String(e.state || '').toLowerCase()] === 'wait') return ' turn';
   return e.kind === 'commit' ? ' routine' : '';
 }
 // StatusMark's round mark, by the state word's own tone: a check, a cross, an hourglass; none for unknown or other
@@ -1182,7 +1186,7 @@ const STATE_MARK = { ok: 'ok', bad: 'close', wait: 'wait', moving: 'wait' };
  */
 function kindMark(r, m) {
   const e = asListed(r.event, m);
-  const tone = STATE_CLASS[String(e.state || '').toLowerCase()];
+  const tone = e.waits_on_owner === true ? 'wait' : STATE_CLASS[String(e.state || '').toLowerCase()];
   const weight = r.item === 'event' ? weightOf(e, m) : '';
   const plain = r.item !== 'event' || weight === ' routine';
   return n('i', { class: `tl-ki${weight === ' turn' ? ' turn' : ''}${e.kind === 'merge' && weight ? ' main' : e.kind === 'research' ? ' research' : ''}`, 'aria-hidden': 'true' }, kindIcon(e.kind),
@@ -1216,7 +1220,7 @@ function eventHead(e, t, m) {
   // EventWeight v37: the kind, a plain state, the time and the number on one small line; only a state that needs a look
   // (failed, stopped, waiting on the owner, stalled) is a tag, before the title. A decision's writer is named as its
   // writer, never as if it had decided (AC3)
-  const loud = tone === 'bad' || tone === 'wait' || st === 'stalled';
+  const loud = tone === 'bad' || tone === 'wait' || st === 'stalled' || Boolean(you && you.waits);
   const wrote = you ? (e.writer && e.writer !== NR ? `written by ${writerWords(e.writer)}` : `writer ${NR}`) : writerWords(e.writer);
   const small = [kindWords(e), loud ? null : e.state_word || NR, t == null ? null : clockWords(t, m.now, m.tz), wrote].filter(Boolean).join(' · ');
   const tags = [loud && !(you && you.waits) ? n('span', { class: `tl-state ${tone}` }, e.state_word || NR) : null, you ? ownerMarkNode(you) : null, markNodes(e)].flat().filter(Boolean);

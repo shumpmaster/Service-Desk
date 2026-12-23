@@ -130,6 +130,44 @@ test('S-028 AC3: a step that newly waits is told once, for 3 seconds, and said; 
   } finally { p.end(); }
 });
 
+test('S-028 AC3: a step found and answered while the desk was hidden is not told; what still waits is', () => {
+  const p = page();
+  const news = () => { const x = all(p.doc.body, '.new')[0]; return x ? x.textContent : null; };
+  const show = (v) => { p.doc.visibilityState = v; p.doc.dispatch('visibilitychange', {}); };
+  try {
+    p.draw(model(['a']));
+    show('hidden');
+    p.draw(model(['a', 'b']));
+    p.draw(model(['a']));
+    show('visible');
+    assert.deepEqual([news(), all(p.layer(), '[role="status"]').map((x) => x.textContent).join('')], [null, ''], 'answered meanwhile');
+    show('hidden');
+    p.draw(model(['a', 'b', 'c']));
+    p.draw(model(['a', 'c']));
+    show('visible');
+    assert.equal(news(), '1 new');
+  } finally { p.end(); }
+});
+
+test('S-028 AC5: the last step goes while the panel is open: on closing, the focus is on home\'s line, else on the Needs you tab, never on the hidden panel', () => {
+  for (const line of [true, false]) {
+    const p = page();
+    try {
+      p.draw(model(['a']));
+      p.tap(p.bar());
+      assert.equal(p.doc.activeElement.getAttribute('id'), 'tl-np-h');
+      p.draw(model([]));
+      assert.equal(p.bar(), null);
+      const el = (attrs) => { const x = domOf({ tag: 'button', attrs, children: ['x'] }); p.doc.querySelector('section.tl').append(x); return x; };
+      const tab = el({ 'data-k': 'tl-tab-needs' });
+      const home = line ? el({ 'data-needs-open': true }) : null;
+      p.doc.dispatch('click', { target: all(p.layer(), '.tl-npscrim')[0], defaultPrevented: false });
+      assert.equal(p.float.open, false);
+      assert.equal(p.doc.activeElement, home || tab, line ? 'home\'s line' : 'the tab');
+    } finally { p.end(); }
+  }
+});
+
 test('S-028 AC3: no bar on Needs you; gone under a waiting step\'s own sheet, there over any other', () => {
   const p = page();
   try {

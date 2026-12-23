@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-23: 118 active rulings and 0 kills, from 141 ledger entries.
+As of 2026-12-23: 117 active rulings and 0 kills, from 142 ledger entries.
 
 ## Active rulings
 
@@ -86,10 +86,9 @@ As of 2026-12-23: 118 active rulings and 0 kills, from 141 ledger entries.
 | L-0135 | Still in force from the phone try: M7 is not accepted until the owner has tried the fix. S-027 covers the quick first open, by … | 2026-12-22 | never |
 | L-0136 | The glass is approved as drawn there. Yes to the coloured rows and yes to one glass for everything that floats. S-028 takes in both, … | 2026-12-22 | never |
 | L-0137 | C. It narrows L-0136's red rows. Amber rows for what waits on the owner stay as approved. | 2026-12-23 | never |
-| L-0138 | Yes, both. | 2026-12-23 | never |
 | L-0139 | Yes, all of it. Some older locked checks in tests/acceptance/S-020/ change meaning as S-028 lists them. | 2026-12-23 | never |
-| L-0140 | Yes to both, as recommended. Any other locked test S-028 does not name still comes to the owner. | 2026-12-23 | never |
 | L-0142 | Made again as things stood when the set was made, by specs/_S-027-weekly-comparison.md. A difference that can't be shown right still withdraws, as AC9 says. No … | 2026-12-23 | never |
+| L-0143 | Any locked test S-028 does not name still comes to the owner, except the two the owner approved: tests/acceptance/S-020/s020-ledger.test.mjs:80 gains 41, 54 and 72, and … | 2026-12-23 | never |
 
 ### project
 | ID | Decision | Since | Expires |

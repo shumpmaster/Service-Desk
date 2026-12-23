@@ -1967,3 +1967,17 @@ options_considered: a lighter check as a stopgap, which would change AC9
 decided_by: chief-of-staff (L-0070; the Critic passed the rule in reviews/S-029/_plan-review-round2-critic.md)
 proposed_by: definer
 reversibility: reversible
+
+## L-0143 — Two owner's rulings on S-028 in one entry; L-0138 closed as complete
+date: 2026-12-23
+type: ruling
+supersedes: [L-0138, L-0140]
+scope: P-005
+expires: never
+asked: digest/p-005.md reached 1,607 of its 1,600 words when L-0142 was filed. Consolidate, changing no decision.
+decision: Any locked test S-028 does not name still comes to the owner, except the two the owner approved: tests/acceptance/S-020/s020-ledger.test.mjs:80 gains 41, 54 and 72, and tests/acceptance/S-018/d2-j15-at-work.test.mjs:107-114 looks for the waiting step in the panel, its text unchanged. Complete: L-0138 (the one extra check of S-028 passed at draft 7). The owner's words stand in the entries superseded here.
+licenses_next: as L-0140
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the owner's rulings are those of L-0138 and L-0140)
+proposed_by: chief-of-staff
+reversibility: reversible

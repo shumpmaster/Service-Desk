@@ -1,0 +1,652 @@
+{
+ "case": "S023-J4-waiting-since-sample",
+ "kind": "waiting-list",
+ "now": "2026-12-20T18:00:00Z",
+ "about": "Three sample questions waiting: one asked on a branch and brought to main by a merge seven hours later; one committed straight on main; one asked, answered and taken off the list, then opened again on a branch and brought back by a merge five hours later.",
+ "spec": [
+  "S-023 AC1, an owner question",
+  "S-020 J4, the question rule",
+  "S-020 \"due\""
+ ],
+ "note": "All sample records, made with git at fixed dates. `commits` is every commit main reaches, newest first, as GitHub lists them, a merge's `files` against its first parent. `file_history` is each question file's, as GitHub gives it: a merge that brings a file unchanged is left out, so only the branch's commit is named.",
+ "moments": {
+  "root": "f09063610970779ddc7edd9fa37a9ac7f7874d2c",
+  "reopened, first asked on its branch": "474fdc487ab91c289041746e51bf65b519c6ef14",
+  "reopened, first on main": "e487d8bf78635e775da8f1c9c7367f80b22a060c",
+  "reopened, answered": "428c274f0cfff33e0312869d5c3c397350b9a65e",
+  "merged, on its branch": "1a0a5fd8973f9d94d55217fe7acee2fc60982a22",
+  "direct": "32af367548c4497b7394b77b403bcb9b90959a96",
+  "merged, on main": "a9d84bc369c9d541cd6fc3ae941cd914d585f872",
+  "reopened, again on its branch": "703b2e138b9d8118c32cd0cf2ebe44ec05502386",
+  "reopened, again on main": "20ce1aad646363b41b37d388b01501652ed9e26a"
+ },
+ "projects": [
+  {
+   "project": "shumpmaster/Service-Desk",
+   "main": "20ce1aad646363b41b37d388b01501652ed9e26a",
+   "files": {
+    "decisions/questions/P-001-older-question.md": "Answer: A\n",
+    "docs/PROJECT.md": "# Sample\n",
+    "questions/P-001-direct-question.md": "# Which sample choice, straight on main?\n\nA sample question for the owner.\n\n- **A (Recommended):** the first sample choice.\n- **B:** the second sample choice.\n",
+    "questions/P-001-merged-question.md": "# Which sample choice, by a merge?\n\nA sample question for the owner.\n\n- **A (Recommended):** the first sample choice.\n- **B:** the second sample choice.\n",
+    "questions/P-001-reopened-question.md": "# Which sample choice, asked again?\n\nA sample question for the owner.\n\n- **A (Recommended):** the first sample choice.\n- **B:** the second sample choice.\n"
+   },
+   "commits": [
+    {
+     "sha": "20ce1aad646363b41b37d388b01501652ed9e26a",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-12-19T16:00:00Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-12-19T16:00:00Z"
+      },
+      "message": "Open the question again (#3)",
+      "tree": {
+       "sha": "f9fdfd0baa8a1c857a53ad2341ab4383abf76da8",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/f9fdfd0baa8a1c857a53ad2341ab4383abf76da8"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/20ce1aad646363b41b37d388b01501652ed9e26a",
+      "comment_count": 0
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/20ce1aad646363b41b37d388b01501652ed9e26a",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/20ce1aad646363b41b37d388b01501652ed9e26a",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "a9d84bc369c9d541cd6fc3ae941cd914d585f872",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/a9d84bc369c9d541cd6fc3ae941cd914d585f872",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/a9d84bc369c9d541cd6fc3ae941cd914d585f872"
+      },
+      {
+       "sha": "703b2e138b9d8118c32cd0cf2ebe44ec05502386",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/703b2e138b9d8118c32cd0cf2ebe44ec05502386",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/703b2e138b9d8118c32cd0cf2ebe44ec05502386"
+      }
+     ],
+     "files": [
+      {
+       "filename": "decisions/questions/P-001-reopened-question.md",
+       "status": "removed"
+      },
+      {
+       "filename": "questions/P-001-reopened-question.md",
+       "status": "added"
+      }
+     ]
+    },
+    {
+     "sha": "703b2e138b9d8118c32cd0cf2ebe44ec05502386",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-12-19T11:00:00Z"
+      },
+      "committer": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-12-19T11:00:00Z"
+      },
+      "message": "Open the question again",
+      "tree": {
+       "sha": "f9fdfd0baa8a1c857a53ad2341ab4383abf76da8",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/f9fdfd0baa8a1c857a53ad2341ab4383abf76da8"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/703b2e138b9d8118c32cd0cf2ebe44ec05502386",
+      "comment_count": 0
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/703b2e138b9d8118c32cd0cf2ebe44ec05502386",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/703b2e138b9d8118c32cd0cf2ebe44ec05502386",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "a9d84bc369c9d541cd6fc3ae941cd914d585f872",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/a9d84bc369c9d541cd6fc3ae941cd914d585f872",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/a9d84bc369c9d541cd6fc3ae941cd914d585f872"
+      }
+     ],
+     "files": [
+      {
+       "filename": "decisions/questions/P-001-reopened-question.md",
+       "status": "removed"
+      },
+      {
+       "filename": "questions/P-001-reopened-question.md",
+       "status": "added"
+      }
+     ]
+    },
+    {
+     "sha": "a9d84bc369c9d541cd6fc3ae941cd914d585f872",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-12-19T09:30:00Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-12-19T09:30:00Z"
+      },
+      "message": "Ask a question on a branch (#2)",
+      "tree": {
+       "sha": "dbbc04df0d1fd5e2f69df4fa0c49ca1d07049c6d",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/dbbc04df0d1fd5e2f69df4fa0c49ca1d07049c6d"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/a9d84bc369c9d541cd6fc3ae941cd914d585f872",
+      "comment_count": 0
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/a9d84bc369c9d541cd6fc3ae941cd914d585f872",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/a9d84bc369c9d541cd6fc3ae941cd914d585f872",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "32af367548c4497b7394b77b403bcb9b90959a96",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/32af367548c4497b7394b77b403bcb9b90959a96",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/32af367548c4497b7394b77b403bcb9b90959a96"
+      },
+      {
+       "sha": "1a0a5fd8973f9d94d55217fe7acee2fc60982a22",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/1a0a5fd8973f9d94d55217fe7acee2fc60982a22",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/1a0a5fd8973f9d94d55217fe7acee2fc60982a22"
+      }
+     ],
+     "files": [
+      {
+       "filename": "questions/P-001-merged-question.md",
+       "status": "added"
+      }
+     ]
+    },
+    {
+     "sha": "32af367548c4497b7394b77b403bcb9b90959a96",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-12-19T05:00:00Z"
+      },
+      "committer": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-12-19T05:00:00Z"
+      },
+      "message": "Ask a question straight on main",
+      "tree": {
+       "sha": "a3059bc1ff4b0cd609c0542b4ec52dfbfd1ce688",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/a3059bc1ff4b0cd609c0542b4ec52dfbfd1ce688"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/32af367548c4497b7394b77b403bcb9b90959a96",
+      "comment_count": 0
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/32af367548c4497b7394b77b403bcb9b90959a96",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/32af367548c4497b7394b77b403bcb9b90959a96",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "428c274f0cfff33e0312869d5c3c397350b9a65e",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/428c274f0cfff33e0312869d5c3c397350b9a65e",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/428c274f0cfff33e0312869d5c3c397350b9a65e"
+      }
+     ],
+     "files": [
+      {
+       "filename": "questions/P-001-direct-question.md",
+       "status": "added"
+      }
+     ]
+    },
+    {
+     "sha": "1a0a5fd8973f9d94d55217fe7acee2fc60982a22",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-12-19T02:10:00Z"
+      },
+      "committer": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-12-19T02:10:00Z"
+      },
+      "message": "Ask a question on a branch",
+      "tree": {
+       "sha": "144670f4ab19a996e9634594b6f92eaa2ae9837d",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/144670f4ab19a996e9634594b6f92eaa2ae9837d"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/1a0a5fd8973f9d94d55217fe7acee2fc60982a22",
+      "comment_count": 0
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/1a0a5fd8973f9d94d55217fe7acee2fc60982a22",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/1a0a5fd8973f9d94d55217fe7acee2fc60982a22",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "428c274f0cfff33e0312869d5c3c397350b9a65e",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/428c274f0cfff33e0312869d5c3c397350b9a65e",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/428c274f0cfff33e0312869d5c3c397350b9a65e"
+      }
+     ],
+     "files": [
+      {
+       "filename": "questions/P-001-merged-question.md",
+       "status": "added"
+      }
+     ]
+    },
+    {
+     "sha": "428c274f0cfff33e0312869d5c3c397350b9a65e",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-12-18T15:00:00Z"
+      },
+      "committer": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-12-18T15:00:00Z"
+      },
+      "message": "Record the answer, and take the question off the list",
+      "tree": {
+       "sha": "527ad2270f6162b2c042be8ff8b0b388bc64355a",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/527ad2270f6162b2c042be8ff8b0b388bc64355a"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/428c274f0cfff33e0312869d5c3c397350b9a65e",
+      "comment_count": 0
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/428c274f0cfff33e0312869d5c3c397350b9a65e",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/428c274f0cfff33e0312869d5c3c397350b9a65e",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "e487d8bf78635e775da8f1c9c7367f80b22a060c",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/e487d8bf78635e775da8f1c9c7367f80b22a060c",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/e487d8bf78635e775da8f1c9c7367f80b22a060c"
+      }
+     ],
+     "files": [
+      {
+       "filename": "decisions/questions/P-001-reopened-question.md",
+       "status": "added"
+      },
+      {
+       "filename": "questions/P-001-reopened-question.md",
+       "status": "removed"
+      }
+     ]
+    },
+    {
+     "sha": "e487d8bf78635e775da8f1c9c7367f80b22a060c",
+     "commit": {
+      "author": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-12-18T12:00:00Z"
+      },
+      "committer": {
+       "name": "orchestrator",
+       "email": "orchestrator@agents.invalid",
+       "date": "2026-12-18T12:00:00Z"
+      },
+      "message": "Ask the question that is opened again (#1)",
+      "tree": {
+       "sha": "7b771b17e2907197ad31883c9ba6ba210779e421",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/7b771b17e2907197ad31883c9ba6ba210779e421"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/e487d8bf78635e775da8f1c9c7367f80b22a060c",
+      "comment_count": 0
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/e487d8bf78635e775da8f1c9c7367f80b22a060c",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/e487d8bf78635e775da8f1c9c7367f80b22a060c",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "f09063610970779ddc7edd9fa37a9ac7f7874d2c",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f09063610970779ddc7edd9fa37a9ac7f7874d2c",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/f09063610970779ddc7edd9fa37a9ac7f7874d2c"
+      },
+      {
+       "sha": "474fdc487ab91c289041746e51bf65b519c6ef14",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/474fdc487ab91c289041746e51bf65b519c6ef14",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/474fdc487ab91c289041746e51bf65b519c6ef14"
+      }
+     ],
+     "files": [
+      {
+       "filename": "questions/P-001-reopened-question.md",
+       "status": "added"
+      }
+     ]
+    },
+    {
+     "sha": "474fdc487ab91c289041746e51bf65b519c6ef14",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-12-18T10:00:00Z"
+      },
+      "committer": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-12-18T10:00:00Z"
+      },
+      "message": "Ask the question that is opened again",
+      "tree": {
+       "sha": "7b771b17e2907197ad31883c9ba6ba210779e421",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/7b771b17e2907197ad31883c9ba6ba210779e421"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/474fdc487ab91c289041746e51bf65b519c6ef14",
+      "comment_count": 0
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/474fdc487ab91c289041746e51bf65b519c6ef14",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/474fdc487ab91c289041746e51bf65b519c6ef14",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "f09063610970779ddc7edd9fa37a9ac7f7874d2c",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f09063610970779ddc7edd9fa37a9ac7f7874d2c",
+       "html_url": "https://github.com/shumpmaster/Service-Desk/commit/f09063610970779ddc7edd9fa37a9ac7f7874d2c"
+      }
+     ],
+     "files": [
+      {
+       "filename": "questions/P-001-reopened-question.md",
+       "status": "added"
+      }
+     ]
+    },
+    {
+     "sha": "f09063610970779ddc7edd9fa37a9ac7f7874d2c",
+     "commit": {
+      "author": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-12-18T09:00:00Z"
+      },
+      "committer": {
+       "name": "chief-of-staff",
+       "email": "chief-of-staff@agents.invalid",
+       "date": "2026-12-18T09:00:00Z"
+      },
+      "message": "Start the sample",
+      "tree": {
+       "sha": "86c06ceb6173aa9c2b256da5c36d8b1f3312a916",
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/86c06ceb6173aa9c2b256da5c36d8b1f3312a916"
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/f09063610970779ddc7edd9fa37a9ac7f7874d2c",
+      "comment_count": 0
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f09063610970779ddc7edd9fa37a9ac7f7874d2c",
+     "html_url": "https://github.com/shumpmaster/Service-Desk/commit/f09063610970779ddc7edd9fa37a9ac7f7874d2c",
+     "author": null,
+     "committer": null,
+     "parents": [],
+     "files": [
+      {
+       "filename": "decisions/questions/P-001-older-question.md",
+       "status": "added"
+      },
+      {
+       "filename": "docs/PROJECT.md",
+       "status": "added"
+      }
+     ]
+    }
+   ],
+   "branches": [],
+   "pulls": [],
+   "runs": [],
+   "deployments": [],
+   "not_got": [],
+   "branch_commits": {},
+   "pull_commits": {},
+   "reviews": {},
+   "approvals": {},
+   "statuses": {},
+   "deployment_statuses": {},
+   "file_history": {
+    "questions/P-001-merged-question.md": [
+     {
+      "sha": "1a0a5fd8973f9d94d55217fe7acee2fc60982a22",
+      "commit": {
+       "author": {
+        "name": "chief-of-staff",
+        "email": "chief-of-staff@agents.invalid",
+        "date": "2026-12-19T02:10:00Z"
+       },
+       "committer": {
+        "name": "chief-of-staff",
+        "email": "chief-of-staff@agents.invalid",
+        "date": "2026-12-19T02:10:00Z"
+       },
+       "message": "Ask a question on a branch",
+       "tree": {
+        "sha": "144670f4ab19a996e9634594b6f92eaa2ae9837d",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/144670f4ab19a996e9634594b6f92eaa2ae9837d"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/1a0a5fd8973f9d94d55217fe7acee2fc60982a22",
+       "comment_count": 0
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/1a0a5fd8973f9d94d55217fe7acee2fc60982a22",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/1a0a5fd8973f9d94d55217fe7acee2fc60982a22",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "428c274f0cfff33e0312869d5c3c397350b9a65e",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/428c274f0cfff33e0312869d5c3c397350b9a65e",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/428c274f0cfff33e0312869d5c3c397350b9a65e"
+       }
+      ]
+     }
+    ],
+    "questions/P-001-direct-question.md": [
+     {
+      "sha": "32af367548c4497b7394b77b403bcb9b90959a96",
+      "commit": {
+       "author": {
+        "name": "chief-of-staff",
+        "email": "chief-of-staff@agents.invalid",
+        "date": "2026-12-19T05:00:00Z"
+       },
+       "committer": {
+        "name": "chief-of-staff",
+        "email": "chief-of-staff@agents.invalid",
+        "date": "2026-12-19T05:00:00Z"
+       },
+       "message": "Ask a question straight on main",
+       "tree": {
+        "sha": "a3059bc1ff4b0cd609c0542b4ec52dfbfd1ce688",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/a3059bc1ff4b0cd609c0542b4ec52dfbfd1ce688"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/32af367548c4497b7394b77b403bcb9b90959a96",
+       "comment_count": 0
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/32af367548c4497b7394b77b403bcb9b90959a96",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/32af367548c4497b7394b77b403bcb9b90959a96",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "428c274f0cfff33e0312869d5c3c397350b9a65e",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/428c274f0cfff33e0312869d5c3c397350b9a65e",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/428c274f0cfff33e0312869d5c3c397350b9a65e"
+       }
+      ]
+     }
+    ],
+    "questions/P-001-reopened-question.md": [
+     {
+      "sha": "703b2e138b9d8118c32cd0cf2ebe44ec05502386",
+      "commit": {
+       "author": {
+        "name": "chief-of-staff",
+        "email": "chief-of-staff@agents.invalid",
+        "date": "2026-12-19T11:00:00Z"
+       },
+       "committer": {
+        "name": "chief-of-staff",
+        "email": "chief-of-staff@agents.invalid",
+        "date": "2026-12-19T11:00:00Z"
+       },
+       "message": "Open the question again",
+       "tree": {
+        "sha": "f9fdfd0baa8a1c857a53ad2341ab4383abf76da8",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/f9fdfd0baa8a1c857a53ad2341ab4383abf76da8"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/703b2e138b9d8118c32cd0cf2ebe44ec05502386",
+       "comment_count": 0
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/703b2e138b9d8118c32cd0cf2ebe44ec05502386",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/703b2e138b9d8118c32cd0cf2ebe44ec05502386",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "a9d84bc369c9d541cd6fc3ae941cd914d585f872",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/a9d84bc369c9d541cd6fc3ae941cd914d585f872",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/a9d84bc369c9d541cd6fc3ae941cd914d585f872"
+       }
+      ]
+     },
+     {
+      "sha": "428c274f0cfff33e0312869d5c3c397350b9a65e",
+      "commit": {
+       "author": {
+        "name": "chief-of-staff",
+        "email": "chief-of-staff@agents.invalid",
+        "date": "2026-12-18T15:00:00Z"
+       },
+       "committer": {
+        "name": "chief-of-staff",
+        "email": "chief-of-staff@agents.invalid",
+        "date": "2026-12-18T15:00:00Z"
+       },
+       "message": "Record the answer, and take the question off the list",
+       "tree": {
+        "sha": "527ad2270f6162b2c042be8ff8b0b388bc64355a",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/527ad2270f6162b2c042be8ff8b0b388bc64355a"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/428c274f0cfff33e0312869d5c3c397350b9a65e",
+       "comment_count": 0
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/428c274f0cfff33e0312869d5c3c397350b9a65e",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/428c274f0cfff33e0312869d5c3c397350b9a65e",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "e487d8bf78635e775da8f1c9c7367f80b22a060c",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/e487d8bf78635e775da8f1c9c7367f80b22a060c",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/e487d8bf78635e775da8f1c9c7367f80b22a060c"
+       }
+      ]
+     },
+     {
+      "sha": "474fdc487ab91c289041746e51bf65b519c6ef14",
+      "commit": {
+       "author": {
+        "name": "chief-of-staff",
+        "email": "chief-of-staff@agents.invalid",
+        "date": "2026-12-18T10:00:00Z"
+       },
+       "committer": {
+        "name": "chief-of-staff",
+        "email": "chief-of-staff@agents.invalid",
+        "date": "2026-12-18T10:00:00Z"
+       },
+       "message": "Ask the question that is opened again",
+       "tree": {
+        "sha": "7b771b17e2907197ad31883c9ba6ba210779e421",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/7b771b17e2907197ad31883c9ba6ba210779e421"
+       },
+       "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/474fdc487ab91c289041746e51bf65b519c6ef14",
+       "comment_count": 0
+      },
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/474fdc487ab91c289041746e51bf65b519c6ef14",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/474fdc487ab91c289041746e51bf65b519c6ef14",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "f09063610970779ddc7edd9fa37a9ac7f7874d2c",
+        "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/f09063610970779ddc7edd9fa37a9ac7f7874d2c",
+        "html_url": "https://github.com/shumpmaster/Service-Desk/commit/f09063610970779ddc7edd9fa37a9ac7f7874d2c"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "sources": [],
+ "expect_waiting": [
+  {
+   "match": {
+    "id": "question:P-001-merged-question"
+   },
+   "present": true,
+   "fields": {
+    "kind": "question",
+    "name": "Question",
+    "due_at": {
+     "instant": "2026-12-19T09:30:00Z"
+    },
+    "changed_at": {
+     "instant": "2026-12-19T09:30:00Z"
+    }
+   },
+   "why": "S-023 AC1: \"the main-line commit holding its question file … whether or not a pull request carried it\": the merge, not the branch's commit at 02:10"
+  },
+  {
+   "match": {
+    "id": "question:P-001-direct-question"
+   },
+   "present": true,
+   "fields": {
+    "kind": "question",
+    "name": "Question",
+    "due_at": {
+     "instant": "2026-12-19T05:00:00Z"
+    },
+    "changed_at": {
+     "instant": "2026-12-19T05:00:00Z"
+    }
+   },
+   "why": "S-023 AC1: a direct commit is its own main-line commit"
+  },
+  {
+   "match": {
+    "id": "question:P-001-reopened-question"
+   },
+   "present": true,
+   "fields": {
+    "kind": "question",
+    "name": "Question",
+    "due_at": {
+     "instant": "2026-12-19T16:00:00Z"
+    },
+    "changed_at": {
+     "instant": "2026-12-19T16:00:00Z"
+    }
+   },
+   "why": "S-023 AC1 and the question rule (S-020 J4): the file main holds today came with this merge; the first wait, from 18 December 12:00, ended with its answer at 15:00, when the file left main"
+  }
+ ]
+}

@@ -1,0 +1,118 @@
+{
+ "about": "The branch's commit behind Service-Desk's merge 99560d9e (#452), and the two question files' histories on main at 02e5c964 as GitHub gives them: the branch's commit alone. Read with git from a clone of Service-Desk; laid over S-023's copy of S018-D3-J4-sd-2026-11-17 by s023-waiting-since.test.mjs.",
+ "commit": {
+  "sha": "17b1bf60fbce8fe6cb0d587c792b4c3d9713d6a8",
+  "commit": {
+   "author": {
+    "name": "chief-of-staff",
+    "email": "chief-of-staff@agents.invalid",
+    "date": "2026-11-16T00:33:36Z"
+   },
+   "committer": {
+    "name": "chief-of-staff",
+    "email": "chief-of-staff@agents.invalid",
+    "date": "2026-11-16T00:33:36Z"
+   },
+   "message": "P-005: two questions filed first, from S-012's third plan review\n\nAgent-Session: session_01QBwHGLS7KNezEJ9vEK469a",
+   "tree": {
+    "sha": "5443ba57c75b105d3941439032867e1ea8df3a05",
+    "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/5443ba57c75b105d3941439032867e1ea8df3a05"
+   },
+   "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/17b1bf60fbce8fe6cb0d587c792b4c3d9713d6a8",
+   "comment_count": 0
+  },
+  "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/17b1bf60fbce8fe6cb0d587c792b4c3d9713d6a8",
+  "html_url": "https://github.com/shumpmaster/Service-Desk/commit/17b1bf60fbce8fe6cb0d587c792b4c3d9713d6a8",
+  "author": null,
+  "committer": null,
+  "parents": [
+   {
+    "sha": "8db53ac70c0ed46a70ad273b23553d3510b9b31d",
+    "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/8db53ac70c0ed46a70ad273b23553d3510b9b31d",
+    "html_url": "https://github.com/shumpmaster/Service-Desk/commit/8db53ac70c0ed46a70ad273b23553d3510b9b31d"
+   }
+  ],
+  "files": [
+   {
+    "filename": "questions/P-005-s012-pr-counted.md",
+    "status": "added"
+   },
+   {
+    "filename": "questions/P-005-s012-pr-return.md",
+    "status": "added"
+   }
+  ]
+ },
+ "file_history": {
+  "questions/P-005-s012-pr-counted.md": [
+   {
+    "sha": "17b1bf60fbce8fe6cb0d587c792b4c3d9713d6a8",
+    "commit": {
+     "author": {
+      "name": "chief-of-staff",
+      "email": "chief-of-staff@agents.invalid",
+      "date": "2026-11-16T00:33:36Z"
+     },
+     "committer": {
+      "name": "chief-of-staff",
+      "email": "chief-of-staff@agents.invalid",
+      "date": "2026-11-16T00:33:36Z"
+     },
+     "message": "P-005: two questions filed first, from S-012's third plan review\n\nAgent-Session: session_01QBwHGLS7KNezEJ9vEK469a",
+     "tree": {
+      "sha": "5443ba57c75b105d3941439032867e1ea8df3a05",
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/5443ba57c75b105d3941439032867e1ea8df3a05"
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/17b1bf60fbce8fe6cb0d587c792b4c3d9713d6a8",
+     "comment_count": 0
+    },
+    "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/17b1bf60fbce8fe6cb0d587c792b4c3d9713d6a8",
+    "html_url": "https://github.com/shumpmaster/Service-Desk/commit/17b1bf60fbce8fe6cb0d587c792b4c3d9713d6a8",
+    "author": null,
+    "committer": null,
+    "parents": [
+     {
+      "sha": "8db53ac70c0ed46a70ad273b23553d3510b9b31d",
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/8db53ac70c0ed46a70ad273b23553d3510b9b31d",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/8db53ac70c0ed46a70ad273b23553d3510b9b31d"
+     }
+    ]
+   }
+  ],
+  "questions/P-005-s012-pr-return.md": [
+   {
+    "sha": "17b1bf60fbce8fe6cb0d587c792b4c3d9713d6a8",
+    "commit": {
+     "author": {
+      "name": "chief-of-staff",
+      "email": "chief-of-staff@agents.invalid",
+      "date": "2026-11-16T00:33:36Z"
+     },
+     "committer": {
+      "name": "chief-of-staff",
+      "email": "chief-of-staff@agents.invalid",
+      "date": "2026-11-16T00:33:36Z"
+     },
+     "message": "P-005: two questions filed first, from S-012's third plan review\n\nAgent-Session: session_01QBwHGLS7KNezEJ9vEK469a",
+     "tree": {
+      "sha": "5443ba57c75b105d3941439032867e1ea8df3a05",
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/trees/5443ba57c75b105d3941439032867e1ea8df3a05"
+     },
+     "url": "https://api.github.com/repos/shumpmaster/Service-Desk/git/commits/17b1bf60fbce8fe6cb0d587c792b4c3d9713d6a8",
+     "comment_count": 0
+    },
+    "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/17b1bf60fbce8fe6cb0d587c792b4c3d9713d6a8",
+    "html_url": "https://github.com/shumpmaster/Service-Desk/commit/17b1bf60fbce8fe6cb0d587c792b4c3d9713d6a8",
+    "author": null,
+    "committer": null,
+    "parents": [
+     {
+      "sha": "8db53ac70c0ed46a70ad273b23553d3510b9b31d",
+      "url": "https://api.github.com/repos/shumpmaster/Service-Desk/commits/8db53ac70c0ed46a70ad273b23553d3510b9b31d",
+      "html_url": "https://github.com/shumpmaster/Service-Desk/commit/8db53ac70c0ed46a70ad273b23553d3510b9b31d"
+     }
+    ]
+   }
+  ]
+ }
+}

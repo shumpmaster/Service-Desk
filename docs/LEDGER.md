@@ -2083,3 +2083,89 @@ options_considered: raising the pack's word limit
 decided_by: orchestrator (consolidation only, no decision changed; the owner's rulings are those of the four entries)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0151 — The desk takes the operating model's version 3.11.0: asks-merge also starts the ready-made list's job
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: S-046 (Personal-Org-Operating-Model L-0175, its pull request #74, merged on the owner's PASS) is taken by each project with its own ledger entry.
+decision: Taken: asks_merge.py is the model's file unchanged, and the list's job runs every six hours as a backstop, not every 15 minutes. After a missed start a list can be about six hours old, longer if that run fails too. A copy of any list still needed is saved before its withdrawal is filed.
+licenses_next: nothing until the owner's verdict on the workflow change, in pull request #614
+options_considered: keeping the 15-minute schedule beside the new start
+decided_by: owner ("Yes, approve it (Recommended)" to S-046, L-0149); the workflow change waits for the owner's verdict
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0152 — The weekly check's notes go with S-027's areas, and V9's sample is recorded as owed
+date: 2026-12-23
+type: ruling
+supersedes: []
+spec: S-027
+scope: P-005
+expires: never
+asked: The weekly comparison (L-0142) is built, and its steps stand in the operating notes, which S-027's areas do not list. The Reviewer found that AC9's other half, V9's sample of 20 events (S-020 AC42), has no script.
+decision: The areas take the notes. The sample's script is built as a small change of its own; until then it is a recorded gap.
+extends_scope: docs/handover/P-005/ready-made-lists.md
+licenses_next: the pull request for the weekly check, under the owner's verdict
+options_considered: holding the comparison until the sample is built
+decided_by: chief-of-staff (L-0070)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0153 — The config check refuses any link under src/
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: The deploy tool follows links, so a link under src/ could send another file of GitHub's machine to the site, in the step that holds the Cloudflare key (found in S-029's review).
+decision: desk_config_check.py refuses any link at or under src/, one more refusal than S-001's Workflow 1 lists (specs/S-001.md:17709). Its test joins desk-build.yml after S-029.
+licenses_next: the owner's verdict, in the next pull request
+options_considered: leaving it to the reviews
+decided_by: chief-of-staff (L-0070)
+proposed_by: reviewer
+reversibility: reversible
+
+## L-0154 — Three finished freezes in one entry
+date: 2026-12-23
+type: ruling
+supersedes: [L-0085, L-0086, L-0087]
+scope: P-005
+expires: never
+asked: digest/p-005.md reached 1,621 of its 1,600 words with L-0153. Consolidate, changing no decision.
+decision: S-022, S-023 and S-024 stand frozen as their files say, and their work is on main. What else those entries say, the owner's answers included, still holds where it was written.
+licenses_next: none
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0155 — The owner's second phone try: Model-Lab is quick, Service-Desk is not; the empty At work now row reads oddly
+date: 2026-12-23
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: The owner tried S-027 on the preview (docs/design/requests/2026-12-23-phone-try-2.md, their words).
+decision: Both points are open. Whether Service-Desk was slow or stuck is asked of the owner; new words for the row wait for their yes.
+licenses_next: finding the cause on Service-Desk; no production deploy before it is known
+options_considered: none
+decided_by: chief-of-staff (a record of what the owner said)
+proposed_by: owner
+reversibility: reversible
+
+## L-0156 — V9's weekly sample is built; the gap L-0152 recorded is closed
+date: 2026-12-23
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: L-0152 left V9's sample (S-020 AC42) owed.
+decision: Built and reviewed (reviews/S-027/_weekly-sample-review.md). Its first run found two faults in the desk, mended apart: questions dated by the branch's commit instead of the one that brought them to main (S-023 AC1), and an outcome missed after a blank line.
+licenses_next: the two mends
+options_considered: none
+decided_by: chief-of-staff (L-0070)
+proposed_by: chief-of-staff
+reversibility: reversible

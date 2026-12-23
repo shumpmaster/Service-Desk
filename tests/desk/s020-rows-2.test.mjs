@@ -727,6 +727,8 @@ test('AC24, AC16, through the desk\'s real reads: a poll brings a new question, 
   const heads = [{ sha: h('a'), files: { [OLD]: h('1') } }, { sha: h('b'), files: { [OLD]: h('1'), [NEW]: h('2') } }];
   const commit = JSON.stringify([{ sha: h('e'), parents: [], commit: { message: 'A commit', author: { name: 'b', date: '2026-12-10T10:00:00Z' }, committer: { date: '2026-12-10T10:00:00Z' } } }]);
   const none = '{"workflow_runs":[]}';
+  // main's commits, which say when a question reached main (S-023 AC1); nothing else of the page's is given
+  const main = (it) => (it.k === 'list' ? { ok: true, last: 1, commits: [{ ...JSON.parse(commit)[0], sha: it.sha, parents: [{ sha: h('e') }] }, ...JSON.parse(commit)] } : { ok: false, status: 404 });
   for (const mode of ['records', 'cut short', 'whole']) {
     const clock = fakeClock(T0);
     let at = 0;
@@ -742,7 +744,7 @@ test('AC24, AC16, through the desk\'s real reads: a poll brings a new question, 
       }
       if (at === 1 && mode === 'records') return { ok: false, status: 502, reason: 'github' };
       return { ok: true, status: 200, json: { project: body.project, state: 'ok', history: Object.fromEntries((body.history || []).map((x) => [typeof x === 'string' ? x : x.path, [commit]])), compare: {},
-        blobs: Object.fromEntries((body.blobs || []).map((x) => [x, text])), ...(Array.isArray(body.page) ? { page: body.page.map(() => ({ ok: false, status: 404 })) } : {}) } };
+        blobs: Object.fromEntries((body.blobs || []).map((x) => [x, text])), ...(Array.isArray(body.page) ? { page: body.page.map(main) } : {}) } };
     };
     const desk = createDesk({ config: { ...CONFIG, projects: [project] }, call, clock, store: createStore(null), isVisible: () => true, onChange: () => {}, j11: true });
     const settle = async () => { for (let i = 0; i < 30; i++) await new Promise((r) => setTimeout(r, 2)); };

@@ -67,3 +67,11 @@ J1 (:94-105) is covered, as the spec says, by `join-test: S-019/J4` as S-023's c
 
 - **S23-1.** `LOADERS` names one test more than the spec's list (:90): s020-ac62-fifth-project.test.mjs reads S018-D3-J4-sd-2026-11-17 through cases/ac62's `fifth_from`. Under the runner it reads the copy, whose change (item 5) is to `expect_waiting` only, which `ac62Reads` does not read, so nothing it checks changes.
 - **S23-2.** Item 2 offers the version at the first parent "or" the commit's patch; the copy holds the version (`files_at`) and the history (`file_history`), and keeps 2a09981a's commit object as the locked case holds it, without a `patch`.
+
+## Added 23 December 2026: a question waits since it reached main
+
+s023-waiting-since.test.mjs holds AC1's rule for an owner question where GitHub shows two commits adding its file: the branch's, hours earlier, and the merge that brings it to main. In the older cases the merge is the only one shown, so a desk that takes the branch's time passes them. The file's own history (`file_history`) names the branch's commit alone, as GitHub's does.
+
+- **cases/waiting-since/S023-J4-waiting-since-sample.json**: sample records made with git at fixed dates. A question brought by a merge, one committed straight on main, and one asked, answered and opened again, each with every commit main reaches.
+- **cases/waiting-since/service-desk-452.json**: the real branch commit 17b1bf60 and the real histories, laid over S-023's copy of S018-D3-J4-sd-2026-11-17, which holds only the merge, 99560d9e.
+- **The Check author's reading, for a question opened again:** it waits since the merge that brought back the file main holds today. AC1 names "the main-line commit holding its question file" and does not speak of a second one; the first wait ended when its answer landed and its file left main.

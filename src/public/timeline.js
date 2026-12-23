@@ -14,7 +14,7 @@ import { shellTree } from './lib/tl-shell.js';
 import { keepAt, keptAt, readKept, rowKeptAt } from './lib/tl-place.js';
 import { homeModel, homeNode, needsNode, showHref, bannerNodes, badgeOf, phaseOf, stripEvents } from './lib/tl-home.js';
 import { GATE_CASE_RE } from './lib/j11.js';
-import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting, knownSoFar, addedFileOf, reachedMainOf } from './lib/tl-waiting.js';
+import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting, knownSoFar, addedFileOf, needsMain, reachedMainOf } from './lib/tl-waiting.js';
 import { pageModel, pageNode, mapCardNode, pageLabelPhase, hasStep, PAGE_SIZE, drawnRows, heldRow, heldEvent, timeOf } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
@@ -594,8 +594,8 @@ export function deskWorld(built, desk, nowMs) {
   };
   // With every record still needed asked for and not had (a waiting deploy's, a file's history or text), since when; null while one
   // of them is only not read yet ("Checking").
-  const notHad = (needs, failed, texts = null, deploysAt = null) => {
-    const since = needs.flatMap((x) => (x.kind === 'deploy' ? [deploysAt] : x.needs.map((n) => { const path = addedFileOf(n); const from = path ? failed : texts; return from instanceof Map ? from.get(path || n) : null; })));
+  const notHad = (needs, failed, texts = null, deploysAt = null, mainAt = null) => {
+    const since = needs.flatMap((x) => (x.kind === 'deploy' ? [deploysAt] : x.needs.map((n) => { if (needsMain(n)) return mainAt; const path = addedFileOf(n); const from = path ? failed : texts; return from instanceof Map ? from.get(path || n) : null; })));
     return since.length && since.every((t) => t != null) ? Math.min(...since) : null;
   };
   for (const b of built || []) {
@@ -605,7 +605,8 @@ export function deskWorld(built, desk, nowMs) {
     const tree = snap.tree instanceof Map ? snap.tree : new Map();
     const records = snap.records instanceof Map ? snap.records : new Map();
     const pr = desk && typeof desk.pageReads === 'function' ? desk.pageReads(b.project.name) : null;
-    const history = withOldestMain(snap.history instanceof Map ? snap.history : new Map(), pr);
+    // S-023 AC1: a waiting file's place on main, where the desk has read it; till then its step needs it, never a branch's time
+    const history = new Map([...withOldestMain(snap.history instanceof Map ? snap.history : new Map(), pr)].map(([path, h]) => [path, h && h.oldestSha && !h.main ? { ...h, main: null } : h]));
     const paths = [...tree.keys()];
     const statusOf = (path) => { const r = records.get(path); return r && r.ok ? r.fields : null; };
     const decisionOf = (path) => { const r = records.get(path); return r && typeof r.verdict === 'string' ? r.verdict : null; };
@@ -692,7 +693,7 @@ export function deskWorld(built, desk, nowMs) {
     if (needs.length) {
       // S-023 AC3, S-020 :553: a record asked for and not had is AC16's can't-read state, never "Checking" for as long as
       // it lasts
-      const since = notHad(needs, snap.historyFailed, snap.textFailed, dp.failedAt);
+      const since = notHad(needs, snap.historyFailed, snap.textFailed, dp.failedAt, pr && Number.isFinite(pr.mainFailing) ? pr.mainFailing : null);
       if (since != null) cantDate(repo, dated, st.lastSuccessAt, since);
       else {
         projects[projects.length - 1].unfinished = true;

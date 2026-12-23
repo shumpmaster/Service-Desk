@@ -1981,3 +1981,17 @@ options_considered: raising the pack's word limit
 decided_by: orchestrator (consolidation only, no decision changed; the owner's rulings are those of L-0138 and L-0140)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0144 — The owner's rulings on S-028's look and its older tests in one entry
+date: 2026-12-23
+type: ruling
+supersedes: [L-0136, L-0137, L-0143]
+scope: P-005
+expires: never
+asked: digest/p-005.md was still at 1,605 of its 1,600 words after L-0143. Consolidate, changing no decision.
+decision: S-028's glass is approved as drawn, one glass for everything that floats. Amber rows for what waits on the owner; red only when something breaks (choice C). Any locked test S-028 does not name comes to the owner, except the two approved: tests/acceptance/S-020/s020-ledger.test.mjs:80 gains 41, 54 and 72, and tests/acceptance/S-018/d2-j15-at-work.test.mjs:107-114 looks for the waiting step in the panel, its text unchanged. The owner's words stand in L-0136, L-0137 and L-0140.
+licenses_next: as L-0139
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the owner's rulings are those of L-0136, L-0137 and L-0140)
+proposed_by: chief-of-staff
+reversibility: reversible

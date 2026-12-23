@@ -2097,3 +2097,19 @@ options_considered: keeping the 15-minute schedule beside the new start
 decided_by: owner ("Yes, approve it (Recommended)" to S-046, L-0149); the workflow change waits for the owner's verdict
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0152 — The weekly check's notes go with S-027's areas, and V9's sample is recorded as owed
+date: 2026-12-23
+type: ruling
+supersedes: []
+spec: S-027
+scope: P-005
+expires: never
+asked: The weekly comparison (L-0142) is built, and its steps stand in the operating notes, which S-027's areas do not list. The Reviewer found that AC9's other half, V9's sample of 20 events (S-020 AC42), has no script.
+decision: The areas take the notes. The sample's script is built as a small change of its own; until then it is a recorded gap.
+extends_scope: docs/handover/P-005/ready-made-lists.md
+licenses_next: the pull request for the weekly check, under the owner's verdict
+options_considered: holding the comparison until the sample is built
+decided_by: chief-of-staff (L-0070)
+proposed_by: chief-of-staff
+reversibility: reversible

@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-23: 116 active rulings and 0 kills, from 150 ledger entries.
+As of 2026-12-23: 117 active rulings and 0 kills, from 151 ledger entries.
 
 ## Active rulings
 
@@ -88,6 +88,7 @@ As of 2026-12-23: 116 active rulings and 0 kills, from 150 ledger entries.
 | L-0149 | Yes to both. S-029 (draft 3) is frozen, built and merged after S-027, its merge put to the owner by itself. S-046 (draft 3) covers … | 2026-12-23 | never |
 | L-0150 | S-020's areas stay widened to every file the four entries superseded here name. Nothing else changes, and the owner's words stand in them. | 2026-12-23 | never |
 | L-0151 | Taken: asks_merge.py is the model's file unchanged, and the list's job runs every six hours as a backstop, not every 15 minutes. After a missed … | 2026-12-23 | never |
+| L-0152 | The areas take the notes. The sample's script is built as a small change of its own; until then it is a recorded gap. | 2026-12-23 | never |
 
 ### project
 | ID | Decision | Since | Expires |

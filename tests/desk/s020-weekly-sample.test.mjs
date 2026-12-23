@@ -235,13 +235,17 @@ test('--out is taken only where Git itself says "not a git repository": any othe
   mkdirSync(other);
   makeRepo(other);
   const said = [];
-  process.env.GIT_TEST_ASSUME_DIFFERENT_OWNER = '1'; // Git's own switch: as if another user owned the folder
+  // Git's own switch, as if another user owned the folder; and none of the machine's Git settings, which may trust every
+  // folder (safe.directory = *, as GitHub's own machines do)
+  const env = { GIT_TEST_ASSUME_DIFFERENT_OWNER: '1', GIT_CONFIG_SYSTEM: '/dev/null', GIT_CONFIG_GLOBAL: '/dev/null' };
+  const was = Object.keys(env).map((k) => [k, process.env[k]]);
+  Object.assign(process.env, env);
   try {
     const code = await main(['--week', '2026-10-07', '--clones', clones, '--out', join(other, 'out')], { get: () => assert.fail('GitHub was asked'), log: (l) => said.push(l), config: CONFIG, now: Date.parse('2026-10-20T12:00:00Z') });
     assert.equal(code, 2);
     assert.match(said.join('\n'), /NOT DONE: no sample was made: Git can't tell whether --out is inside a repository \(fatal: detected dubious ownership/);
     assert.deepEqual(readdirSync(join(other, 'out')), []);
-  } finally { delete process.env.GIT_TEST_ASSUME_DIFFERENT_OWNER; }
+  } finally { for (const [k, v] of was) if (v === undefined) delete process.env[k]; else process.env[k] = v; }
   // a worktree whose repository is gone is still a repository's folder
   const gone = join(root, 'gone');
   mkdirSync(gone);

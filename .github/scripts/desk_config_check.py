@@ -7,7 +7,9 @@ Fails when src/wrangler.toml holds any key other than name, pages_build_output_d
 It also fails when any other file wrangler would read as its config exists in SRC_DIR or
 any directory above it (wrangler.json, wrangler.jsonc, a .wrangler/ directory holding the
 deploy redirect), since wrangler prefers those to wrangler.toml, and when SRC_DIR holds a
-node_modules/ the deploy-time bundle could import from. desk-build runs it on every pull request,
+node_modules/ the deploy-time bundle could import from. It fails when SRC_DIR is, or holds, a
+symbolic link: wrangler follows links, so one could send a file from outside src/ to the site, in
+the very step that holds the Cloudflare key. desk-build runs it on every pull request,
 and each desk-deploy job runs it again on the commit it is about to deploy.
 
   desk_config_check.py [--require] [SRC_DIR]
@@ -17,6 +19,7 @@ note (before M1 there is no src/). With --require (the deploy jobs), it fails.
 Python 3.11+ (tomllib). It reads files only and runs nothing from them.
 """
 import json
+import os
 import sys
 import tomllib
 from pathlib import Path
@@ -31,6 +34,17 @@ LIFECYCLE_SCRIPTS = {
     "prepack", "postpack",
     "prepublish", "prepublishOnly", "publish", "postpublish",
 }
+
+
+def links(src: Path) -> list[str]:
+    """SRC_DIR itself and everything under it that is a symbolic link, broken ones included; none is followed."""
+    found = [str(src)] if src.is_symlink() else []
+
+    def refuse(exc: OSError) -> None:
+        raise exc
+    for folder, dirs, files in os.walk(src, onerror=refuse, followlinks=False):
+        found += [os.path.join(folder, name) for name in dirs + files if os.path.islink(os.path.join(folder, name))]
+    return sorted(found)
 
 
 def check(src: Path, require: bool) -> list[str]:
@@ -53,6 +67,9 @@ def check(src: Path, require: bool) -> list[str]:
             errors.append(f"{directory / 'wrangler.toml'} exists; only {toml} may configure wrangler")
     if (src / "node_modules").exists():
         errors.append(f"{src / 'node_modules'} exists; nothing under {src} may be installed or committed as a package")
+
+    if src.exists():
+        errors += [f"{ascii(link)} is a link; wrangler would follow it out of {src}" for link in links(src)]
 
     if not pkg.is_file():
         errors.append(f"{pkg} is missing")

@@ -31,7 +31,7 @@ test('S-030/J1, AC1: the list as built gives the map its lanes', { concurrency: 
   });
 
   sub('a project with no plan keeps its map: its lanes named by the branch alone, no pull request\'s title or number', async (u) => {
-    let made; const v = await world(u, { before: ({ samples, gh }) => { made = noPlan(samples[ML], gh); } }); const q = await phone(v); const s = await q.open(P(ML)); await s.listed(60000); const m = await s.stillMap(); assert.ok(m, 'no map'); const said = m.names.map((n) => `${n.t} ${n.said}`); assert.ok(said.some((x) => x.includes('work/plain')), `its lanes are named ${said.join(' | ')}`); assert.ok(!said.some((x) => /#801|Plain sample branch/.test(x)), `a lane is named by its pull request: ${said.join(' | ')}`);
+    let made; const v = await world(u, { before: ({ samples, gh }) => { made = noPlan(samples[ML], gh); } }); v.plain = made.inner; const q = await phone(v); const s = await q.open(P(ML)); await s.listed(60000); const m = await s.stillMap(); assert.ok(m, 'no map'); const said = m.names.map((n) => `${n.t} ${n.said}`); assert.ok(said.some((x) => x.includes('work/plain')), `its lanes are named ${said.join(' | ')}`); assert.ok(!said.some((x) => /#801|Plain sample branch/.test(x)), `a lane is named by its pull request: ${said.join(' | ')}`);
     const y = (sha) => { const e = m.marks.find((k) => k.n && k.said.includes(sha)); return e && e.y; }; const inner = y("Merge branch 'build/builder/plain-1' into work/plain"); if (inner !== undefined) assert.ok(mainOf(m).y - inner > 20, 'AC2 holds here too: the inner merge stands on main'); await s.page.close(); assert.ok(made);
   });
   await Promise.all(all); assert.deepEqual(p.errors, []);

@@ -17,6 +17,10 @@ AC6's "no new read of GitHub" and the list's version also stand in S-025's and S
 
 Of the page as built, and to be kept: the map's card `[data-k="tl-map"]`, the map `[data-k="tl-branch-map"]`, the plan's map `[data-k="tl-plan-map"]`, a mark `[data-n]` with its event's number and a circle at its place, the filter's `[data-map-panel]` and `[data-map-cut]`, its switches (`role="switch"`), and the words "Show or hide the map" and "Clear the selected milestone". Everything else is read as drawn: a line is a stroked path, a name is SVG text, a lane is where the marks and the line are.
 
+## The proof
+
+`S030_DESK=right` lays s030-standin.mjs over today's map code as the browser loads it, and the checks should pass; `S030_DESK=<fault>` breaks one thing, and its check should fail. Unset, the checks read the desk as it is: red for S-030's missing parts until it is built. The stand-in is told by the test, from the sample's making, which pull request each mark belongs to, so it says nothing of whether the desk can work that out; only the build shows that.
+
 ## Read here, not said in so many words
 
 - "Cut to 22 letters": 22 letters, the "…" with them or after them.
@@ -27,4 +31,5 @@ Of the page as built, and to be kept: the map's card `[data-k="tl-map"]`, the ma
 
 - A deployment or a check of main that names a merge commit: the desk gives neither a phase today, so none is on a phase's map.
 - Main's history that does not reach the first commit: the sample's always does. The moment before main's commits come is covered.
+- A pull request with nothing but its merge into main in a phase: no sample has one, and the frozen words don't say whether it has a lane.
 - 172 lanes at once: the rubric's S30-1 and S30-4.

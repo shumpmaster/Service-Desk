@@ -4,6 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { homeModel } from '../../src/lib/tl-home.js';
+import { CALL_TIMEOUT_MS } from '../../src/lib/scheduler.js';
 import { liveDesk } from './live-desk.mjs';
 
 const STOP = 'intake/desk-ready-list.json';
@@ -20,6 +21,7 @@ function serviceDesk(start, open, { stop = '{"stopped":[],"withdrawn":[]}\n', ca
     const L = liveDesk({ now: new Date(start).toISOString(), files, main: line, history: (path) => [JSON.stringify([/^questions/.test(path) ? of(path) : line[0]])], clock });
     let stopSha = null;
     return async (path, body) => {
+      calls.polls = [...(calls.polls || []), ...(path === '/api/poll' ? [(clock.now() - start) / 1000] : [])];
       if (path === '/api/blobs') calls.push({ at: (clock.now() - start) / 1000, body });
       const r = await L.call(path, body);
       if (path === '/api/poll' && r.json.tree) stopSha = JSON.parse(r.json.tree).tree.find((x) => x.path === STOP).sha;
@@ -27,7 +29,13 @@ function serviceDesk(start, open, { stop = '{"stopped":[],"withdrawn":[]}\n', ca
       const item = (body.page || []).findIndex((x) => x.k === 'blob' && x.sha === stopSha);
       if (at < 0 && item < 0) return r;
       calls.stop = [...(calls.stop || []), (clock.now() - start) / 1000];
-      if (!fail()) return r;
+      const how = fail();
+      if (!how) return r;
+      if (how === 'never') return new Promise((done) => clock.setTimeout(() => done({ ok: false, status: 0, reason: 'network' }), CALL_TIMEOUT_MS)); // the phone gives up
+      if (how === 'rate') {
+        if (item >= 0) r.json.page[item] = { ok: false, status: 429 }; else r.json.blobs[stopSha] = null;
+        return Object.assign(r, { json: { ...r.json, state: 'cant-read', reason: 'rate-limit', retryAfter: 300 } });
+      }
       if (item >= 0) { r.json.page[item] = { ok: false, status: 502 }; return r; }
       // as github.js readBlobs: a text it can't read stops the call, six reads at once, none begun after
       const order = [...body.blobs.map((k) => ['blobs', k]), ...(body.history || []).map((k) => ['history', k]), ...(body.page || []).map((_, i) => ['page', i])];
@@ -85,3 +93,31 @@ test('a stop record GitHub does not give: the list stays grey, it is asked for o
   assert.equal(known[0].at(-1), 200, `known by minute ${known[0]}`);
   assert.deepEqual(known[1], known[0]);
 });
+
+for (const [how, name] of [['rate', 'a rate limit answered to the stop record alone: Service-Desk is asked for nothing until the time GitHub names'], ['never', 'a stop record never answered']]) {
+  test(`${name}; the list stays grey, and goes once the record is had`, async (t) => {
+    const F = await import('./s027-opening.mjs?project=Model-Lab');
+    const calls = [];
+    let out = how;
+    const o = await F.opening(F.at, F.github(F.NEW, F.merged, { pulls: 'answers' }), F.phoneOf(), null, null, { on: true }, true, serviceDesk(F.at, 30, { calls, fail: () => out }));
+    const waits = () => homeModel(o.world().home).projects.find((p) => p.name === 'Service-Desk').waiting.length;
+    const known = [];
+    for (let secs = 0; secs < 290; secs += 10) {
+      const seen = await o.look(10);
+      assert.equal(seen.grey, true, `the grey went at ${secs + 10} s`);
+      known.push(waits());
+    }
+    t.diagnostic(`questions known each 10 s: ${known}; calls at ${calls.map((c) => c.at)}; record at ${calls.stop}; polls ${calls.polls}`);
+    if (how === 'rate') {
+      const until = calls.stop[0] + 300;
+      assert.deepEqual([...calls.map((c) => c.at), ...calls.polls].filter((at) => at > calls.stop[0] + 1 && at < until), []);
+    }
+    out = false;
+    let secs = 0;
+    for (; secs < 200 && (await o.look()).grey; secs += 5) await o.look(5);
+    assert.ok(secs <= 100, `had again, grey for ${secs} s`);
+    await o.look(120);
+    assert.equal(waits(), 30);
+    await o.stop();
+  });
+}

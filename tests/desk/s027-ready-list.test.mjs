@@ -2,9 +2,11 @@
 // where S018_CLONES names full copies and READY_PULLS their pull requests, over the three projects themselves.
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { headerField } from '../../src/lib/eventbase.js';
 import { READY_VERSION, checkReady, eventsAt, isWithdrawn, keptReadOf, packLedger, readyFile, readyFileOf, readyLabel, readyLabelOf, sha256Of, stopRecordOf, unpackLedger } from '../../src/lib/ready.js';
@@ -13,13 +15,15 @@ import { makeSet, packSet, readPulls, readStop } from '../../src/tools/ready-lis
 import { FIXED_AT, deskRead, fixedPulls, makeRepo } from './ready-records.mjs';
 import { CONFIG, FIX, POOM, SD } from './helpers.mjs';
 
+const sha256Sync = (b) => createHash('sha256').update(b).digest('hex');
 const dir = mkdtempSync(join(tmpdir(), 'ready-'));
 after(() => rmSync(dir, { recursive: true, force: true }));
 const git = makeRepo(dir);
-const make = (project = SD, over = {}) => makeSet({ project, dir, pulls: fixedPulls(project, git), at: FIXED_AT, run: '7', ...over });
+const HEAD = git(['rev-parse', 'main']).trim();
+const make = (project = SD, over = {}) => makeSet({ project, dir, commit: HEAD, pulls: fixedPulls(project, git), at: FIXED_AT, run: '7', ...over });
 const set = make();
 const files = await packSet(set);
-const named = (part, f = files[part]) => ({ project: SD.repo, version: READY_VERSION, part, commit: set.commit, run: '7', at: FIXED_AT, sha256: f.sha256 });
+const named = (part, f = files[part]) => ({ project: SD.repo, version: READY_VERSION, part, commit: set.commit, run: '7', made_at: FIXED_AT, sha256: f.sha256 });
 
 /** What differs between a set and the desk's own read: the built list as it stands at `nowMs`, and the records, but for the bookkeeping. */
 function differences(made, read, nowMs) {
@@ -53,10 +57,11 @@ test('S-027 J2: the maker\'s list and records are the desk\'s own read of the sa
   }
 });
 
-test('S-027 J2: the same input gives the same bytes; the time and the run are part of the input', async () => {
+test('S-027 J2: the same input gives the same bytes; another time and run change those two fields alone', async () => {
   const again = await packSet(make());
   for (const part of ['list', 'reads']) assert.equal(again[part].sha256, files[part].sha256, part);
-  assert.notEqual((await packSet(make(SD, { run: '8' }))).list.sha256, files.list.sha256);
+  const later = make(SD, { run: '8', at: '2026-10-09T12:00:00Z' });
+  for (const part of ['list', 'reads']) assert.deepEqual({ ...later[part], run: '7', made_at: FIXED_AT }, set[part], part);
 });
 
 test('S-027 J2: over the fixed records the output changes only with the version number', async () => {
@@ -93,9 +98,6 @@ test('S-027 AC2: a step that will read Stalled with time alone is told with its 
   const of = (at) => eventsAt(built.value.events, turns, Date.parse(at)).find((e) => e.id === turns[0].id);
   assert.equal(of('2026-10-06T13:30:00Z').state, 'running');
   assert.equal(of('2026-10-06T13:30:01Z').state, 'stalled');
-  const later = make(SD, { at: '2026-10-06T14:00:00Z' }).list;
-  assert.deepEqual(later.turns, []);
-  assert.deepEqual(eventsAt(built.value.events, turns, Date.parse('2026-10-06T14:00:00Z')), later.built.value.events);
 });
 
 test('S-027 J2: the phone\'s check refuses a changed byte, a wrong name, a file cut short and a text that is not its fingerprint\'s', async () => {
@@ -104,7 +106,7 @@ test('S-027 J2: the phone\'s check refuses a changed byte, a wrong name, a file 
   assert.match((await checkReady(flipped, named('list'))).why, /bytes/);
   const cut = files.list.bytes.subarray(0, 900);
   assert.match((await checkReady(cut, { ...named('list'), sha256: await sha256Of(cut) })).why, /open/);
-  for (const [k, v] of Object.entries({ project: POOM.repo, version: 2, commit: 'a'.repeat(40), run: '8', at: '2026-10-06T12:00:01Z', part: 'reads' })) assert.match((await checkReady(files.list.bytes, { ...named('list'), [k]: v })).why, new RegExp(k));
+  for (const [k, v] of Object.entries({ project: POOM.repo, version: 2, commit: 'a'.repeat(40), run: '8', made_at: '2026-10-06T12:00:01Z', part: 'reads' })) assert.match((await checkReady(files.list.bytes, { ...named('list'), [k]: v })).why, new RegExp(k));
   for (const spoil of [(k) => { const s = Object.keys(k.texts)[0]; k.texts[s] += ' '; }, (k) => { k.ledgerTexts.lines[0] += ' '; }, (k) => { k.ledgerTexts.at[Object.keys(k.ledgerTexts.at)[0]][1][0] = 1e6; }]) {
     const v = structuredClone(set.reads); spoil(v.keep);
     const bytes = gzipSync(JSON.stringify(v));
@@ -112,21 +114,25 @@ test('S-027 J2: the phone\'s check refuses a changed byte, a wrong name, a file 
   }
 });
 
-test('S-027 J2: the maker refuses a copy with its history cut, another project\'s pull requests, and a time or run out of form', () => {
-  assert.throws(() => make(SD, { at: 'today' }), /--at/);
+test('S-027 J2: the maker refuses a copy with its history cut, another project\'s pull requests, a bare list with closed ones, and a commit, time or run out of form', () => {
+  assert.throws(() => make(SD, { at: 'today' }), /--now/);
+  assert.throws(() => make(SD, { commit: 'main' }), /--commit/);
+  assert.throws(() => make(SD, { pulls: [{ number: 1, state: 'closed' }] }), /open pull requests only/);
   assert.throws(() => make(SD, { run: 'x' }), /--run/);
   assert.throws(() => make(SD, { pulls: fixedPulls(POOM, git) }), /not this project/);
   const cut = join(dir, 'cut');
   git(['clone', '-q', '--depth', '1', `file://${dir}`, cut]);
-  assert.throws(() => make(SD, { dir: cut, ref: 'HEAD' }), /full/);
+  assert.throws(() => make(SD, { dir: cut }), /full/);
 });
 
 test('S-027 J2: names, labels and the ledger go there and back', () => {
   const sha = 'b'.repeat(40);
   assert.deepEqual(readyFileOf(readyFile(3, sha, 'reads')), { version: 3, commit: sha, part: 'reads' });
   for (const bad of ['desk.zip', `0-${sha}-list.json.gz`, `1-${sha}-other.json.gz`, `1-${sha}-list.json.gz.part`]) assert.equal(readyFileOf(bad), null);
+  assert.equal(readyLabel('7', FIXED_AT), `7 ${FIXED_AT}`);
   assert.deepEqual(readyLabelOf(readyLabel('7', FIXED_AT)), { run: '7', at: FIXED_AT });
-  assert.equal(readyLabelOf('by hand'), null);
+  assert.deepEqual(readyLabelOf('7 2026-10-06T07:00:00.5-05:00'), { run: '7', at: FIXED_AT });
+  assert.equal(readyLabelOf(`run 7 at ${FIXED_AT}`), null);
   const texts = { [sha]: { sha, text: 'a\nb\n' }, ['c'.repeat(40)]: { sha, text: 'a\nx\nb\n\n' }, ['d'.repeat(40)]: { sha, text: '' } };
   assert.deepEqual(unpackLedger(packLedger(texts)), texts);
 });
@@ -175,6 +181,42 @@ test('S-027 AC9: the stop record: its form, and what the job does and says as th
   assert.ok(!r.go && r.read); assert.match(r.words, /withdrawn/); assert.equal(r.withdrawn.length, 2);
 });
 
+test('S-027 J2, AC9: the command: it makes, is stopped, and compares; its ends say which, also through a link', () => {
+  const at = (n) => join(dir, n);
+  const maker = new URL('../../src/tools/ready-list.mjs', import.meta.url).pathname;
+  symlinkSync(maker, at('maker.mjs'));
+  writeFileSync(at('pulls.json'), JSON.stringify(fixedPulls(SD, git)));
+  writeFileSync(at('stop.json'), '{"stopped":[],"withdrawn":[]}');
+  const run = (over = {}, path = maker) => {
+    const o = { project: SD.repo, clone: dir, commit: HEAD, pulls: at('pulls.json'), stop: at('stop.json'), now: '2026-10-06T07:00:00-05:00', run: '7', ...over };
+    return spawnSync(process.execPath, [path, ...Object.entries(o).filter(([, v]) => v !== null).flatMap(([k, v]) => [`--${k}`, v])], { encoding: 'utf8' });
+  };
+  mkdirSync(at('o1'));
+  assert.equal(run({ out: at('o1') }, at('maker.mjs')).status, 0);
+  assert.deepEqual(readdirSync(at('o1')).map((n) => sha256Sync(readFileSync(join(at('o1'), n)))).sort(), Object.values(files).map((f) => f.sha256).sort());
+  // the comparison: at another time; with no stop record; a changed file; a lost one
+  const same = run({ against: at('o1'), now: '2026-10-09T00:00:00Z', run: '9', stop: null });
+  assert.deepEqual([same.status, same.stdout.trim()], [0, 'The same as the set made again.']);
+  cpSync(at('o1'), at('o2'), { recursive: true });
+  const f = join(at('o2'), files.list.name);
+  const v = JSON.parse(gunzipSync(readFileSync(f)).toString());
+  v.built.value.events[3].title = 'Another';
+  writeFileSync(f, gzipSync(JSON.stringify(v)));
+  const other = run({ against: at('o2') });
+  assert.equal(other.status, 1);
+  assert.match(other.stdout, /list: built\.value\.events\.3\.title/);
+  rmSync(f);
+  assert.equal(run({ against: at('o2') }).status, 2);
+  // stopped: nothing is written, no error, and why
+  for (const [text, why] of [[null, /missing/], ['{}', /can't be read/], [JSON.stringify({ stopped: [SD.repo], withdrawn: [] }), /stopped by/], [JSON.stringify({ stopped: [], withdrawn: [{ project: SD.repo, version: READY_VERSION, commit: HEAD }] }), /withdrawn/]]) {
+    if (text === null) rmSync(at('stop.json')); else writeFileSync(at('stop.json'), text);
+    const r = run({ out: at('o3') });
+    assert.deepEqual([r.status, existsSync(at('o3'))], [0, false]);
+    assert.match(r.stderr, why);
+  }
+  for (const bad of [{}, { out: at('o3'), against: at('o1') }, { out: at('o3'), ref: 'x' }, { out: at('o3'), commit: null }]) assert.equal(run(bad).status, 'against' in bad ? 2 : 1);
+});
+
 test('S-027: headerField reads the first 12 lines as before, without splitting the whole text', () => {
   const before = (text, key) => {
     const head = String(text || '').split('\n').slice(0, 12).join('\n');
@@ -195,7 +237,7 @@ for (const project of CONFIG.projects.concat(CONFIG.projects.some((p) => p.name 
   test(`S-027 J2: ${project.name} itself, the maker against the desk's own read`, { skip: !have && 'S018_CLONES and READY_PULLS hold no copy of it' }, async (t) => {
     const pulls = JSON.parse(readFileSync(pullsAt, 'utf8'));
     const at = '2026-12-22T00:00:00Z';
-    const mine = makeSet({ project, dir: clone, pulls, at, run: '1' });
+    const mine = makeSet({ project, dir: clone, commit: execFileSync('git', ['-C', clone, 'rev-parse', 'origin/main'], { encoding: 'utf8' }).trim(), pulls, at, run: '1' });
     const r = await deskRead(project, clone, pulls, Date.parse(at));
     const diff = differences(mine, r.read, r.nowMs);
     t.diagnostic(`${mine.list.built.value.events.length} events; the desk's own read took ${r.minutes} minutes on its clock; ${diff.length} different`);

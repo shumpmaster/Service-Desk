@@ -7,7 +7,8 @@
 //          levels and plans; which of its states change with time alone; and intake/later-work.md's text or null
 //   reads  the second part: { ...names, store, keep }: everything else a kept read holds (scheduler.js createPageReader's
 //          keep()), each text under its Git fingerprint, each ledger line stored once
-// Both carry the names: { made: "desk-ready-list", part, version, project, commit, at, run }.
+// Both carry the names: { kind: "desk-ready-list", part, project, version, commit, made_at, run }. Nothing else in either
+// depends on when or by which run it was made: the list stands as at its commit's own time, and `turns` carries it on.
 
 /**
  * The version of what a set holds and means (J2). Raise it with any change to either, and add the new version's line to
@@ -23,11 +24,15 @@ export const READY_UPLOADER = 'github-actions[bot]';
 const SHA = /^[0-9a-f]{40}$/;
 const RUN = /^[0-9]{1,20}$/;
 const ISO = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/;
+const RFC3339 = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/;
 const isSha = (v) => typeof v === 'string' && SHA.test(v);
 const plain = (v) => v != null && typeof v === 'object' && !Array.isArray(v);
 export const isVersion = (v) => Number.isInteger(v) && v >= 1 && v <= 9999;
 export const isRun = (v) => typeof v === 'string' && RUN.test(v);
 export const isTime = (v) => typeof v === 'string' && ISO.test(v) && Number.isFinite(Date.parse(v));
+
+/** An RFC 3339 time as the files hold it, in UTC to the second, or null. */
+export const timeOf = (v) => (typeof v === 'string' && RFC3339.test(v) && Number.isFinite(Date.parse(v)) ? new Date(Date.parse(v)).toISOString().replace(/\.\d+Z$/, 'Z') : null);
 
 // ---------- the files' names and labels on the release ----------
 export const readyFile = (version, commit, part) => `${version}-${commit}-${part}.json.gz`;
@@ -38,16 +43,17 @@ export function readyFileOf(name) {
   return m ? { version: Number(m[1]), commit: m[2], part: m[3] } : null;
 }
 
-/** The file's label on the release: the run that made it and when, so the server can say both without opening the file. */
-export const readyLabel = (run, at) => `run ${run} at ${at}`;
+/** The file's label on the release, `<run id> <RFC 3339>`: the run that made it and when, so the server can say both without opening the file. */
+export const readyLabel = (run, at) => `${run} ${at}`;
 export function readyLabelOf(label) {
-  const m = /^run ([0-9]{1,20}) at (\S+)$/.exec(String(label == null ? '' : label));
-  return m && isTime(m[2]) ? { run: m[1], at: m[2] } : null;
+  const m = /^([0-9]{1,20}) (\S+)$/.exec(String(label == null ? '' : label));
+  const at = m && timeOf(m[2]);
+  return at ? { run: m[1], at } : null;
 }
 
 // ---------- the answer's headers (J2, "Answered") ----------
-export const READY_HEADERS = Object.freeze({ commit: 'Ready-Commit', run: 'Ready-Run', at: 'Ready-Made', size: 'Ready-Size', sha256: 'Ready-Sha256',
-  uploader: 'Ready-Uploader', via: 'Ready-Via', waits: 'Ready-Waits', refused: 'Ready-Refused' });
+export const READY_HEADERS = Object.freeze({ commit: 'x-ready-commit', run: 'x-ready-run', at: 'x-ready-made', size: 'x-ready-size', sha256: 'x-ready-sha256',
+  uploader: 'x-ready-uploader', via: 'x-ready-via', waits: 'x-ready-waits', refused: 'x-ready-refused' });
 
 // ---------- a ledger's versions, each line stored once ----------
 /** `texts` is { <commit>: { sha: <the text's Git fingerprint>, text } }. Returns { lines, at: { <commit>: [sha, [start, count, …]] } }. */
@@ -88,7 +94,8 @@ export function unpackLedger(packed) {
 export function keptReadOf(reads, built = null) {
   const { ledgerTexts, ...keep } = reads.keep;
   const texts = Object.fromEntries(Object.entries(unpackLedger(ledgerTexts)).map(([c, x]) => [c, x.text]));
-  return { ...keep, built, ledger: { ...keep.ledger, texts } };
+  const at = Date.parse(reads.made_at);
+  return { ...keep, keptAt: at, branches: { ...keep.branches, at }, built, ledger: { ...keep.ledger, texts } };
 }
 
 // ---------- states that change with time alone (AC2) ----------
@@ -127,7 +134,7 @@ const must = (ok, why) => { if (!ok) throw new Refused(why); };
 /**
  * One file as it landed, checked in J2's order: its bytes against GitHub's SHA-256, then that it opens, then the names
  * inside against those asked for and the answer's headers, then its form, and every text of a second part against its own
- * fingerprint. `named` is { project, version, part, commit, run, at, sha256 } (the last five from the headers). Returns
+ * fingerprint. `named` is { project, version, part, commit, run, made_at, sha256 } (the last four from the headers). Returns
  * { ok: true, value } or { ok: false, why }. The last check, the files against main's tree, needs GitHub and is the page's.
  */
 export async function checkReady(bytes, named) {
@@ -135,9 +142,9 @@ export async function checkReady(bytes, named) {
     must(await sha256Of(bytes) === named.sha256, 'its bytes are not the ones GitHub recorded');
     let v;
     try { v = JSON.parse(await gunzipText(bytes)); } catch { throw new Refused('it does not open'); }
-    must(plain(v) && v.made === READY_TAG, 'it is not a ready-made list');
-    for (const k of ['project', 'version', 'part', 'commit', 'run', 'at']) must(v[k] === named[k], `it names another ${k}`);
-    must(isSha(v.commit) && isVersion(v.version) && isRun(v.run) && isTime(v.at) && Number.isInteger(v.store), 'its names are not in their form');
+    must(plain(v) && v.kind === READY_TAG, 'it is not a ready-made list');
+    for (const k of ['project', 'version', 'part', 'commit', 'run', 'made_at']) must(v[k] === named[k], `it names another ${k}`);
+    must(isSha(v.commit) && isVersion(v.version) && isRun(v.run) && isTime(v.made_at) && Number.isInteger(v.store), 'its names are not in their form');
     if (v.part === 'list') {
       const b = v.built;
       must(plain(b) && Number.isInteger(b.form) && typeof b.key === 'string' && plain(b.value) && Array.isArray(b.value.events) && Array.isArray(b.value.levels)

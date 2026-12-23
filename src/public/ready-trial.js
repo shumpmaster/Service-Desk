@@ -100,7 +100,7 @@ async function part(project, which, set) {
   const no = (words) => { r.came = { ok: false, words }; return null; };
   try {
     const from = now();
-    const q = new URLSearchParams({ project: project.name, version: String(READY_VERSION), part: which, ...(set ? { commit: set.commit } : {}) });
+    const q = new URLSearchParams({ project: project.repo, version: String(READY_VERSION), part: which, ...(set ? { commit: set.commit } : {}) });
     const res = await fetch(`/api/ready?${q}`, { credentials: 'same-origin', redirect: 'manual', cache: 'no-store', signal: ctl.signal });
     if (res.type === 'opaqueredirect' || (res.status === 403 && !res.headers.get(READY_HEADERS.refused))) return no('Signed out');
     if (!res.ok) return no(REFUSED[res.headers.get(READY_HEADERS.refused)] || `Failed (${res.status})`);
@@ -111,7 +111,7 @@ async function part(project, which, set) {
     r.redirect = h('via') === 'GitHub itself' ? { ok: true, words: 'None needed' } : h('via') ? { ok: true, words: 'Yes' } : { ok: false, words: 'Not told' };
     draw();
     const t = now();
-    const c = await checkReady(bytes, { project: project.repo, version: READY_VERSION, part: which, commit: set ? set.commit : h('commit'), run: h('run'), at: h('at'), sha256: h('sha256') });
+    const c = await checkReady(bytes, { project: project.repo, version: READY_VERSION, part: which, commit: set ? set.commit : h('commit'), run: h('run'), made_at: h('at'), sha256: h('sha256') });
     r.match = c.ok ? { ok: true, words: `Yes, ${secs(now() - t)}` } : { ok: false, words: `No: ${c.why}` };
     return { commit: h('commit') };
   } catch {

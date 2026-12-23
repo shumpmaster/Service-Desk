@@ -1,29 +1,36 @@
 // Makes a project's ready-made list (spec S-027, J2): the two files a new phone's timeline is filled from. Run by each
 // project's job (J3) from Service-Desk at one reviewed commit. Nothing but Node's standard library and the desk's code.
 //
-//   node src/tools/ready-list.mjs stop  --project <owner/repo> --out stop.json [--commit <sha>]
+//   node src/tools/ready-list.mjs --project <owner/repo> --clone <a full copy> --commit <sha> --pulls <file>
+//       --stop <the stop record's file> --now <RFC 3339> --run <the run's number> --out <folder>
+//       makes <version>-<commit>-reads.json.gz and -list.json.gz, checks both as the phone will, and prints a line of JSON.
+//       With the stop record missing or unreadable, or naming this project or set, it makes nothing and says so; that is no error
+//   … the same with --against <folder> in the place of --out (AC9's weekly comparison)
+//       makes both parts again and compares everything but `made_at` and `run` with the two files there: ends with 0 when
+//       they are the same, 1 when they are not (saying where), 2 when they could not be compared. It needs no stop record
+//
+// and, for the job (J3), the two reads that need the network:
+//   node src/tools/ready-list.mjs stop --project <owner/repo> --commit <sha> --out <what was found> --record <the record's file>
 //       reads the stop record (AC9) from Service-Desk's main with no key, and says whether a set may be made
 //   GITHUB_TOKEN=… node src/tools/ready-list.mjs pulls --project <owner/repo> --out pulls.json
 //       reads the project's pull requests, which Git does not hold, as the desk reads them
-//   node src/tools/ready-list.mjs make --project <owner/repo> --repo <a full copy> --pulls pulls.json
-//       --at <time, UTC, to the second> --run <the run's number> --out <folder> [--ref origin/main]
-//       makes <version>-<commit>-reads.json.gz and -list.json.gz, checks both as the phone will, and prints a line of JSON
 //
 // How it is made: the desk's own page reader (lib/scheduler.js createPageReader) says what it wants to read, as it does
 // on a phone; Git answers in place of GitHub; and the desk's own page code (public/timeline.js deskWorld) builds the list
-// from it. So nothing here decides what a list holds. The same copy, pull requests, time and run give the same bytes.
+// from it. So nothing here decides what a list holds. The same copy, commit, pull requests, time and run give the same bytes,
+// and another time or run changes only `made_at` and `run`.
 
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import CONFIG from '../lib/config.js';
-import { API, GRAPHQL_URL, MAX_PAGES, PULLS_QUERY, keptCommit, linkPage, pageUrl, pullsVariables, urlsFor } from '../lib/github.js';
+import { API, GRAPHQL_URL, MAX_PAGES, PULLS_QUERY, SHA_RE, keptCommit, linkPage, pageUrl, pullsVariables, urlsFor } from '../lib/github.js';
 import { readTimeline } from '../lib/eventreader.js';
 import { parseRecord, recordKind } from '../lib/model.js';
 import { PULLS_MAX_PAGES, judgePulls, mergePulls } from '../lib/pulls.js';
-import { READY_TAG, READY_VERSION, STOP_PATH, STOP_REPO, checkReady, isRun, isTime, isWithdrawn, keptReadOf, packLedger, readyFile, sha256Of, stopRecordOf } from '../lib/ready.js';
+import { READY_TAG, READY_VERSION, STOP_PATH, STOP_REPO, checkReady, isRun, isWithdrawn, keptReadOf, packLedger, readyFile, sha256Of, stopRecordOf, timeOf } from '../lib/ready.js';
 import { PAGE_LEDGER, PAGE_STORE_VERSION, createPageReader, pageFileClass, undatedPageFile } from '../lib/scheduler.js';
 import { deskWorld, pageForm } from '../public/timeline.js';
 
@@ -119,7 +126,7 @@ function historyOf(head, path, commits, changes) {
 }
 
 /** The page reader's requests (src/lib/api.js pageItemOf) answered from Git in the form the desk's server gives (github.js pageItem). */
-function gitAnswers(git, head, tree) {
+function gitAnswers(git, head, tree, mainBranch) {
   const list = commitsOf(git, [head]);
   const bySha = new Map(list.map((c) => [c.sha, c]));
   const light = new Map(list.map((c) => [c.sha, { at: Date.parse(c.commit.committer.date), parents: c.parents.map((p) => p.sha) }]));
@@ -131,7 +138,8 @@ function gitAnswers(git, head, tree) {
   const one = {
     list: (it) => { const { last, page } = pages(list, it.page); return { ok: true, last, commits: page }; },
     branches: () => {
-      const refs = git(['for-each-ref', '--format=%(refname:lstrip=3) %(objectname)', 'refs/remotes/origin']).toString('utf8').split('\n').filter((l) => l && !l.startsWith('HEAD ')).map((l) => l.split(' '));
+      const refs = git(['for-each-ref', '--format=%(refname:lstrip=3) %(objectname)', 'refs/remotes/origin']).toString('utf8').split('\n').filter((l) => l && !l.startsWith('HEAD ')).map((l) => l.split(' '))
+        .map(([name, sha]) => [name, name === mainBranch ? head : sha]); // main is at this set's commit, wherever it stands now
       const away = [...new Set(refs.map(([, sha]) => sha))].filter((sha) => !bySha.has(sha));
       const heads = new Map(away.length ? commitsOf(git, ['--no-walk=unsorted', '--stdin'], `${away.join('\n')}\n`).map((c) => [c.sha, c]) : []);
       return { ok: true, next: null, list: refs.map(([name, sha]) => {
@@ -168,18 +176,23 @@ function gitAnswers(git, head, tree) {
 
 // ---------- the set ----------
 /**
- * A project's set from a full copy of its repository. opts: { project (J7's entry), dir, ref, pulls (readPulls's answer),
- * at, run }. Returns { commit, list, reads, left }: the two parts as objects, and the texts left out because they are not
+ * A project's set from a full copy of its repository. opts: { project (J7's entry), dir, commit, pulls (readPulls's
+ * answer, or GitHub's own list), at, run }. Returns { commit, list, reads, left }: the two parts as objects, and the texts left out because they are not
  * UTF-8 as written (the phone reads those from GitHub itself, since it could not check them).
  */
-export function makeSet({ project, dir, ref = 'origin/main', pulls, at, run }) {
-  if (!isTime(at)) throw new Error('--at is a UTC time to the second, such as 2026-12-22T17:42:00Z');
+export function makeSet({ project, dir, commit, pulls: given, at, run }) {
+  const madeAt = timeOf(at);
+  if (!madeAt) throw new Error('--now is an RFC 3339 time, such as 2026-12-22T17:42:00Z');
+  if (!SHA_RE.test(String(commit))) throw new Error('--commit is a full commit');
+  const pulls = pullsGiven(project, given);
   if (!isRun(String(run))) throw new Error('--run is the run\'s number');
-  if (!pulls || pulls.project !== project.repo) throw new Error('the pull requests are not this project\'s');
   const git = gitIn(dir);
   if (git(['rev-parse', '--is-shallow-repository']).toString('utf8').trim() !== 'false') throw new Error('the copy is not a full one (its history is cut)');
-  const head = git(['rev-parse', '--verify', `${ref}^{commit}`]).toString('utf8').trim();
-  const nowMs = Date.parse(at);
+  const head = git(['rev-parse', '--verify', `${commit}^{commit}`]).toString('utf8').trim();
+  // The list stands as at its commit's own time, not the run's, so a set made again later is the same set; what time alone
+  // changes after that moment is in `turns`.
+  const asOf = timeOf(git(['log', '-1', '--format=%cI', head]).toString('utf8').trim());
+  const nowMs = Date.parse(asOf);
   const tree = new Map(git(['ls-tree', '-r', '-l', '-z', '--full-tree', head]).toString('utf8').split('\0').filter(Boolean).map((l) => {
     const t = l.indexOf('\t');
     const [, type, sha, size] = l.slice(0, t).split(/\s+/);
@@ -188,7 +201,7 @@ export function makeSet({ project, dir, ref = 'origin/main', pulls, at, run }) {
 
   // the desk's page reader, answered by Git until it wants nothing more
   const reader = createPageReader({ classOf: pageFileClass, now: () => nowMs });
-  const answers = gitAnswers(git, head, tree);
+  const answers = gitAnswers(git, head, tree, project.defaultBranch);
   reader.head(head);
   for (let cycle = 1; !reader.done(); cycle += 1) {
     const items = reader.plan(Infinity, { cycle, head, tree });
@@ -210,7 +223,7 @@ export function makeSet({ project, dir, ref = 'origin/main', pulls, at, run }) {
   // AC2: the steps that will read "Stalled" with time alone, each with the moment and what then changes
   const { form } = pageForm(project.repo, pr, snap);
   const turns = [];
-  readTimeline({ now: at, projects: [form] }, { turns });
+  readTimeline({ now: asOf, projects: [form] }, { turns });
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   if (turns.length) {
     const later = new Map(readTimeline({ now: new Date(Math.max(...turns.map((t) => Date.parse(t.after))) + 1000).toISOString(), projects: [form] }).events.map((e) => [e.id, e]));
@@ -220,8 +233,9 @@ export function makeSet({ project, dir, ref = 'origin/main', pulls, at, run }) {
     }
   }
 
-  const { built, texts: held, ledger, ...keep } = reader.keep();
-  const names = { made: READY_TAG, version: READY_VERSION, project: project.repo, commit: head, at, run: String(run) };
+  const { built, texts: held, ledger, keptAt, branches, ...keep } = reader.keep(); // keptAt, and the branches' time, are the names' made_at (keptReadOf)
+  const { at: read, ...branchList } = branches;
+  const names = { kind: READY_TAG, project: project.repo, version: READY_VERSION, commit: head, made_at: madeAt, run: String(run) };
   const versions = Object.keys(ledger.texts);
   const ledgerShas = filesOf(git, versions.map((c) => `${c}:${PAGE_LEDGER}`));
   const laterWork = [...tree].find(([path]) => undatedPageFile(path));
@@ -229,7 +243,7 @@ export function makeSet({ project, dir, ref = 'origin/main', pulls, at, run }) {
   const sorted = (o, keepIt = () => true) => Object.fromEntries(Object.entries(o).filter(([k]) => keepIt(k)).sort((a, b) => cmp(a[0], b[0])));
   return { commit: head, left: [...answers.odd].sort(),
     list: { ...names, part: 'list', store: PAGE_STORE_VERSION, built, turns, later: laterWork ? held[laterWork[1].sha] : null },
-    reads: { ...names, part: 'reads', store: PAGE_STORE_VERSION, keep: { ...keep, keptAt: nowMs, texts: sorted(held, (sha) => !answers.odd.has(sha)),
+    reads: { ...names, part: 'reads', store: PAGE_STORE_VERSION, keep: { ...keep, branches: branchList, texts: sorted(held, (sha) => !answers.odd.has(sha)),
       ledger: { ...ledger, texts: {} },
       ledgerTexts: packLedger(Object.fromEntries(versions.filter((c) => !answers.odd.has(c)).map((c) => [c, { sha: ledgerShas.get(`${c}:${PAGE_LEDGER}`).sha, text: ledger.texts[c] }]))) } } };
 }
@@ -240,17 +254,54 @@ export async function packSet(set) {
   for (const part of ['reads', 'list']) {
     const v = set[part];
     const bytes = gzipSync(JSON.stringify(v), { level: 9 });
-    const named = { project: v.project, version: v.version, part, commit: v.commit, run: v.run, at: v.at, sha256: await sha256Of(bytes) };
+    const named = { project: v.project, version: v.version, part, commit: v.commit, run: v.run, made_at: v.made_at, sha256: await sha256Of(bytes) };
     const r = await checkReady(bytes, named);
     if (!r.ok) throw new Error(`the ${part} part fails the phone's own check: ${r.why}`);
     files[part] = { name: readyFile(v.version, v.commit, part), bytes, sha256: named.sha256, value: r.value };
   }
-  const again = createPageReader({ classOf: pageFileClass, now: () => Date.parse(set.list.at) });
+  const again = createPageReader({ classOf: pageFileClass, now: () => Date.parse(set.list.made_at) });
   if (!again.restore(keptReadOf(files.reads.value, files.list.value.built)) || !again.drawable()) throw new Error('the set can\'t be restored as a kept read');
   return files;
 }
 
+// ---------- the weekly comparison (AC9) ----------
+/** Where two values differ, as paths ("built.value.events.3.title"), at most `most`; the order of an object's keys is no difference. */
+export function whereDifferent(a, b, most = 20, at = '', out = []) {
+  if (out.length >= most || Object.is(a, b)) return out;
+  const kind = (v) => (Array.isArray(v) ? 'list' : v === null ? 'null' : typeof v);
+  if (kind(a) !== kind(b) || (kind(a) !== 'object' && kind(a) !== 'list')) { out.push(at || 'the whole'); return out; }
+  if (Array.isArray(a) && a.length !== b.length) out.push(`${at} (${a.length} and ${b.length})`);
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) whereDifferent(a[k], b[k], most, at ? `${at}.${k}` : k, out);
+  return out;
+}
+
+/** The set made again, against the two files of it in `folder`: where they differ, none when they are the same. */
+export function against(set, folder) {
+  const bare = ({ made_at, run, ...rest }) => JSON.parse(JSON.stringify(rest));
+  return ['list', 'reads'].flatMap((part) => {
+    const bytes = readFileSync(join(folder, readyFile(READY_VERSION, set.commit, part)));
+    let there;
+    try { there = JSON.parse(gunzipSync(bytes).toString('utf8')); } catch { return [`${part}: it does not open`]; }
+    if (there === null || typeof there !== 'object') return [`${part}: it is not a ready-made list`];
+    return whereDifferent(bare(there), bare(set[part])).map((x) => `${part}: ${x}`);
+  });
+}
+
 // ---------- the pull requests ----------
+/**
+ * The pull requests as makeSet takes them: readPulls's answer as it stands, or GitHub's own list of the open ones, as its
+ * API gives it (an array). An array says nothing of those merged or closed that the desk also reads, so one that holds any
+ * is refused: it lacks what the desk takes from J12 for them.
+ */
+function pullsGiven(project, given) {
+  if (Array.isArray(given)) {
+    if (given.some((p) => !p || p.state !== 'open')) throw new Error('GitHub\'s own list is taken for the open pull requests only; for the others too, use the file `ready-list.mjs pulls` writes');
+    return { project: project.repo, open: [JSON.stringify(given)], pages: [] };
+  }
+  if (!given || given.project !== project.repo || !Array.isArray(given.open) || !Array.isArray(given.pages)) throw new Error('the pull requests are not this project\'s');
+  return given;
+}
+
 /** The desk's J12 judgement of the pull requests' pages: { list, reach, tooMany } (scheduler.js applyPulls and snapshot). */
 function pullsOf(project, pulls) {
   if (project.model !== 'v3') return { list: null, reach: 'never', tooMany: false };
@@ -296,7 +347,7 @@ export async function readPulls(project, { token, fetch: fetchImpl = fetch }) {
 /**
  * Reads the stop record with no key and says what follows. Service-Desk is public, so GitHub gives it to anyone, but it
  * limits keyless reads by the machine's address, which GitHub's own machines share. Its API is asked first; where that
- * gives nothing, its plain file address, which may be some minutes old. Returns { go, read, words, tries, withdrawn }:
+ * gives nothing, its plain file address, which may be some minutes old. Returns { go, read, words, tries, withdrawn, text }:
  * `go` whether a set may be made, `read` whether the record was read, `withdrawn` this project's withdrawn sets.
  */
 export async function readStop(project, { fetch: fetchImpl = fetch, commit = null } = {}) {
@@ -304,6 +355,7 @@ export async function readStop(project, { fetch: fetchImpl = fetch, commit = nul
     ['GitHub\'s plain file address', `https://raw.githubusercontent.com/${STOP_REPO}/main/${STOP_PATH}`, {}]];
   const tries = [];
   let record = null;
+  let text = null;
   for (const [where, url, headers] of from) {
     let said;
     try {
@@ -311,7 +363,7 @@ export async function readStop(project, { fetch: fetchImpl = fetch, commit = nul
       const h = (k) => res.headers.get(k);
       const limited = res.status === 429 || (res.status === 403 && (h('x-ratelimit-remaining') === '0' || h('retry-after') != null));
       const left = h('x-ratelimit-remaining') != null ? `, ${h('x-ratelimit-remaining')} of ${h('x-ratelimit-limit')} keyless reads left this hour` : '';
-      if (res.ok) record = stopRecordOf(await res.text());
+      if (res.ok) { text = await res.text(); record = stopRecordOf(text); }
       said = res.ok ? (record ? `read${left}` : 'read, but it is not in its form') : limited ? `limited by GitHub (${res.status}${left})` : res.status === 404 ? 'no such file (404)' : `GitHub answered ${res.status}`;
     } catch (e) {
       said = `no answer (${e && e.name === 'TimeoutError' ? 'over 20 seconds' : 'the connection failed'})`;
@@ -320,43 +372,68 @@ export async function readStop(project, { fetch: fetchImpl = fetch, commit = nul
     if (record) break;
   }
   const told = `The stop record, asked with no key. ${tries.join('. ')}.`;
-  if (!record) return { go: false, read: false, words: `Nothing was made: the stop record could not be read, which counts as stopped. ${told}`, tries, withdrawn: [] };
+  if (!record) return { go: false, read: false, words: `Nothing was made: the stop record could not be read, which counts as stopped. ${told}`, tries, withdrawn: [], text: null };
   const withdrawn = record.withdrawn.filter((w) => w.project === project.repo).map(({ version, commit: c }) => ({ version, commit: c }));
-  if (record.stopped.includes(project.repo)) return { go: false, read: true, words: `Nothing was made: this project's list is stopped by the stop record. ${told}`, tries, withdrawn };
-  if (commit && isWithdrawn(record, { project: project.repo, version: READY_VERSION, commit })) return { go: false, read: true, words: `Nothing was made: this version, or its set at this commit, is withdrawn. ${told}`, tries, withdrawn };
-  return { go: true, read: true, words: `This project's list is not stopped. ${told}`, tries, withdrawn };
+  if (record.stopped.includes(project.repo)) return { go: false, read: true, words: `Nothing was made: this project's list is stopped by the stop record. ${told}`, tries, withdrawn, text };
+  if (commit && isWithdrawn(record, { project: project.repo, version: READY_VERSION, commit })) return { go: false, read: true, words: `Nothing was made: this version, or its set at this commit, is withdrawn. ${told}`, tries, withdrawn, text };
+  return { go: true, read: true, words: `This project's list is not stopped. ${told}`, tries, withdrawn, text };
 }
 
 // ---------- the command ----------
+const NEEDED = { stop: ['project', 'commit', 'out', 'record'], pulls: ['project', 'out'], make: ['project', 'clone', 'commit', 'pulls', 'now', 'run'] };
+
 async function main(argv) {
-  const [command, ...rest] = argv;
+  const command = argv[0] === 'stop' || argv[0] === 'pulls' ? argv[0] : 'make';
+  const rest = command === 'make' ? argv : argv.slice(1);
   const o = {};
   for (let i = 0; i < rest.length; i += 2) {
-    if (!/^--[a-z]+$/.test(rest[i]) || rest[i + 1] === undefined) throw new Error(`can't read ${rest[i]}`);
-    o[rest[i].slice(2)] = rest[i + 1];
+    const k = /^--([a-z]+)$/.exec(rest[i]);
+    if (!k || rest[i + 1] === undefined || ![...NEEDED[command], ...(command === 'make' ? ['stop', 'out', 'against'] : [])].includes(k[1])) throw new Error(`can't read ${rest[i]}`);
+    o[k[1]] = rest[i + 1];
   }
+  for (const k of NEEDED[command]) if (o[k] === undefined) throw new Error(`--${k} is needed`);
   const project = projectOf(o.project);
-  if (!o.out) throw new Error('--out is needed');
   if (command === 'stop') {
-    const r = await readStop(project, { commit: o.commit || null });
+    const { text, ...r } = await readStop(project, { commit: o.commit });
+    if (r.read) writeFileSync(o.record, text);
     writeFileSync(o.out, `${JSON.stringify(r)}\n`);
     console.log(r.words);
-  } else if (command === 'pulls') {
+    return 0;
+  }
+  if (command === 'pulls') {
     if (!process.env.GITHUB_TOKEN) throw new Error('GITHUB_TOKEN is needed to read the pull requests');
     const r = await readPulls(project, { token: process.env.GITHUB_TOKEN });
     writeFileSync(o.out, JSON.stringify(r));
     console.log(`read ${r.open.length} pages of open pull requests and ${r.pages.length} of all`);
-  } else if (command === 'make') {
-    const t0 = performance.now();
-    const set = makeSet({ project, dir: o.repo, ref: o.ref, pulls: JSON.parse(readFileSync(o.pulls, 'utf8')), at: o.at, run: o.run });
-    const files = await packSet(set);
-    mkdirSync(o.out, { recursive: true });
-    for (const f of Object.values(files)) writeFileSync(join(o.out, f.name), f.bytes);
-    console.log(JSON.stringify({ version: READY_VERSION, commit: set.commit, events: set.list.built.value.events.length, list: files.list.bytes.length, reads: files.reads.bytes.length,
-      leftForThePhone: set.left.length, seconds: Math.round(performance.now() - t0) / 1000 }));
-  } else throw new Error('stop, pulls or make');
+    return 0;
+  }
+  if ((o.out === undefined) === (o.against === undefined)) throw new Error('--out or --against is needed, not both');
+  if (o.out !== undefined) {
+    // AC9: missing or unreadable counts as stopped
+    let text = null;
+    try { text = readFileSync(o.stop, 'utf8'); } catch { /* missing */ }
+    const record = text === null ? null : stopRecordOf(text);
+    const why = !record ? 'the stop record is missing or can\'t be read, which counts as stopped' : record.stopped.includes(project.repo) ? 'this project\'s list is stopped by the stop record'
+      : isWithdrawn(record, { project: project.repo, version: READY_VERSION, commit: o.commit }) ? 'this version, or its set at this commit, is withdrawn' : null;
+    if (why) { console.error(`Nothing was made: ${why}.`); return 0; }
+  }
+  const t0 = performance.now();
+  const pulls = JSON.parse(readFileSync(o.pulls, 'utf8'));
+  if (Array.isArray(pulls) && project.model === 'v3') console.error('These pull requests are GitHub\'s open list alone, so the set holds none that were merged or closed.');
+  const set = makeSet({ project, dir: o.clone, commit: o.commit, pulls, at: o.now, run: o.run });
+  if (o.against !== undefined) {
+    const bad = against(set, o.against);
+    console.log(bad.length ? `Different from the set made again, at:\n${bad.join('\n')}` : 'The same as the set made again.');
+    return bad.length ? 1 : 0;
+  }
+  const files = await packSet(set);
+  mkdirSync(o.out, { recursive: true });
+  for (const f of Object.values(files)) writeFileSync(join(o.out, f.name), f.bytes);
+  console.log(JSON.stringify({ version: READY_VERSION, commit: set.commit, events: set.list.built.value.events.length, list: files.list.bytes.length, reads: files.reads.bytes.length,
+    leftForThePhone: set.left.length, seconds: Math.round(performance.now() - t0) / 1000 }));
+  return 0;
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main(process.argv.slice(2)).catch((e) => { console.error(`ready-list: ${e.message}`); process.exit(1); });
+  main(process.argv.slice(2)).then((code) => { process.exitCode = code; }, (e) => { console.error(`ready-list: ${e.message}`); process.exitCode = process.argv.includes('--against') ? 2 : 1; });
 }

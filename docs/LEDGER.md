@@ -2169,3 +2169,18 @@ options_considered: none
 decided_by: chief-of-staff (L-0070)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0157 — Service-Desk's missing map: a half-read list kept from an older preview stopped the ready-made one
+date: 2026-12-23
+type: ruling
+supersedes: []
+spec: S-027
+scope: P-005
+expires: never
+asked: The owner's screenshot (docs/design/requests/2026-12-23-phone-try-2.md): undated rows, phase "Checking", no map, 24 minutes on. Reproduced: such a phone counts its unfinished read as a list it holds, so it never asks for the set.
+decision: "A list it may use" (S-027 AC4) means one read whole or drawn from a set. An unfinished read never counts: the desk asks for the set and replaces it. No criterion changes. Nothing goes to production before this is on the preview and the owner's phone shows Service-Desk whole.
+licenses_next: the mend, its reviews and its merge to the owner
+options_considered: asking the owner to clear the phone's data, which would leave the fault for the next such phone
+decided_by: chief-of-staff (L-0070)
+proposed_by: builder
+reversibility: reversible

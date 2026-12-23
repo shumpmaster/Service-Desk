@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-23: 116 active rulings and 0 kills, from 155 ledger entries.
+As of 2026-12-23: 117 active rulings and 0 kills, from 156 ledger entries.
 
 ## Active rulings
 
@@ -88,6 +88,7 @@ As of 2026-12-23: 116 active rulings and 0 kills, from 155 ledger entries.
 | L-0152 | The areas take the notes. The sample's script is built as a small change of its own; until then it is a recorded gap. | 2026-12-23 | never |
 | L-0153 | desk_config_check.py refuses any link at or under src/, one more refusal than S-001's Workflow 1 lists (specs/S-001.md:17709). Its test joins desk-build.yml after S-029. | 2026-12-23 | never |
 | L-0154 | S-022, S-023 and S-024 stand frozen as their files say, and their work is on main. What else those entries say, the owner's answers included, … | 2026-12-23 | never |
+| L-0157 | "A list it may use" (S-027 AC4) means one read whole or drawn from a set. An unfinished read never counts: the desk asks for … | 2026-12-23 | never |
 
 ### project
 | ID | Decision | Since | Expires |

@@ -108,7 +108,7 @@ export async function opening(start, gh, phone, before_ = null, answer = null, n
     const text = walk(pageNode(m));
     return { grey: Boolean(pg.asOf) || !pg.events || Object.values(pg.unread).some(Boolean), rows: (pg.events || []).map((e) => e.kind), pull: (pg.events || []).some((e) => e.kind === 'pull request' && e.state_word === 'Merged' && /quieter bell/i.test(`${e.title}${JSON.stringify(e)}`)), text };
   };
-  return { look, online: (on) => { net.on = on; desk.onlineChanged(); }, events: () => world().pages[SD.repo].events || [], stop: async () => { desk.keepPages(); await settle(); desk.stop(); } };
+  return { look, world, online: (on) => { net.on = on; desk.onlineChanged(); }, events: () => world().pages[SD.repo].events || [], stop: async () => { desk.keepPages(); await settle(); desk.stop(); } };
 }
 /** A phone's own storage, which a later opening finds as the last left it. */
 const storage = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)); }, removeItem: (k) => { m.delete(k); } }; };

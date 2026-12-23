@@ -7,6 +7,10 @@ import { NEW, OLD, Q2_BLOB, STOP_BLOB, at, before, github, merged, opening, phon
 import { READY_VERSION } from '../../src/lib/ready.js';
 import { pageStoreName } from '../../src/lib/scheduler.js';
 import { SD } from './helpers.mjs';
+import { centreY } from '../../src/lib/tl-map.js';
+import { addressOf, place } from '../../src/lib/tl-address.js';
+import { memoryStore } from '../../src/lib/tl-place.js';
+import { installDom } from './fake-dom.mjs';
 
 const NAME = pageStoreName(SD.name);
 const NONE = () => ({ none: true });
@@ -203,6 +207,59 @@ test('S-027 AC4: with no connection a whole list that gave up on some files is d
   const b = await opening(at, github(NEW, merged, answersAll()), half, null, null, { on: false });
   assert.deepEqual((await b.look(120)).rows, []);
   await b.stop();
+});
+
+test('S-025 AC4, S-027 AC2: such a list, once drawn, stays through every drop and return of the connection until the set takes its place in one draw, and the row being read holds', async () => {
+  // a commit with a row of its own in the whole list too: one that added a record gives its place to the record's row there
+  const all = await opening(at, github(NEW, merged, answersAll()), phoneOf());
+  await all.look(5);
+  const own = new Set(all.events().filter((e) => e.kind === 'commit' && !e.rolls_into).map((e) => e.id));
+  await all.stop();
+  const phone = await gaveUpPhone();
+  let land;
+  const o = await opening(at, github(NEW, merged, answersAll()), phone, new Promise((r) => { land = () => r(null); }), null, { on: false });
+  await o.look(5);
+  const dom = installDom('#/t/');
+  dom.document.documentElement.scrollHeight = 1e6;
+  try {
+    const { createTimeline } = await import(`../../src/public/timeline.js?flap=${Date.now()}`);
+    const tl = createTimeline(memoryStore(), { fresh: true });
+    const page = addressOf(place('project', { project: SD.repo }));
+    dom.location.hash = page;
+    const draw = () => {
+      const { node } = tl.view(page, o.world());
+      const old = dom.document.querySelector('section.tl');
+      if (old) old.replaceWith(node); else dom.document.body.append(node);
+      tl.restorePlace(page);
+    };
+    const rows = () => [...dom.document.querySelectorAll('.tl-list [data-event]')];
+    const y = () => centreY(dom.window, dom.document);
+    const pointer = () => { const el = rows().find((x) => { const b = x.getBoundingClientRect(); return b.top <= y() && b.bottom >= y(); }); return el && [el.getAttribute('data-event'), Math.round(el.getBoundingClientRect().top - y())]; };
+    const scroll = (by) => { dom.document.dispatch('touchmove', { target: dom.document.body }); dom.window.scrollY += by; dom.window.dispatch('scroll'); };
+    draw();
+    const commits = rows().filter((x) => own.has(x.getAttribute('data-event')));
+    scroll(0);
+    scroll(Math.round(commits[commits.length - 2].getBoundingClientRect().top + 13 - y()));
+    const was = pointer();
+    const n = rows().length;
+    assert.ok(was && n > 0);
+    for (const on of [true, false, true, false, true]) {
+      o.online(on);
+      draw();
+      assert.deepEqual([rows().length, pointer()], [n, was], `the connection ${on ? 'back' : 'gone'}`);
+      await o.look(3);
+      draw();
+      assert.deepEqual([rows().length, pointer()], [n, was], `3 seconds on, the connection ${on ? 'back' : 'gone'}`);
+    }
+    land();
+    await o.look(20);
+    draw();
+    assert.deepEqual([undated(o), pointer()], [0, was], 'the set in its place');
+  } finally {
+    dom.restore();
+  }
+  await o.stop();
+  assert.ok(phone.pages.load(NAME).set);
 });
 
 test('S-027 AC4: one newer file GitHub never gives, joined onto a list from a set: every later opening draws that list at once and asks for no set', async () => {

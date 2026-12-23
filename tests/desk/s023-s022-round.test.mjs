@@ -191,7 +191,8 @@ test('Round 2, finding 2: the page asks for a decision card\'s notes history, th
   // notes changed after they reached main: their earlier version is no read S-020:553 allows, so the entry stays undated (a stop)
   const changed = world(new Map([['decisions/P-001/stop-3-notes.md', { oldest: ago(30 * 60), newest: ago(60) }]]));
   assert.equal(changed.projects[0].unfinished, true);
-  assert.deepEqual(changed.waiting, []);
+  // S-027 AC6: read whole once in this opening, its steps stand as that read had them until it is whole again
+  assert.deepEqual(changed.waiting.map((e) => [e.id, e.due_at]), [['P-001-stop-3', ago(30 * 60)]]);
 });
 
 test('Round 2, finding 3: a single hold card\'s adding commit is asked for, as for several, in a project of either model (probe rev1/hold.mjs)', () => {

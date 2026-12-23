@@ -5418,6 +5418,8 @@ export function startSandbox(opts = {}) {
   // S-025 AC4: each project's page's read, kept on the device in IndexedDB (its record texts are megabytes).
   const pageStore = createPageStore();
   const desk = createDesk({ config: CONFIG, call, clock, store, pullsStore, waitsStore, pageStore, isVisible, onChange: () => render(), j11: true,
+    // S-027 AC6: a step shows on the timeline's places as its own records land; the core's screens draw at each read's end
+    onPart: () => { if (nav.route.kind === 'tl') render(); },
     lastLooked: () => (seen.off ? null : seen.reference) });
   DESK = desk;
   // AC89 (l) (stage 7's review, round 1, B1): the reads already asked for marks kept on this device, still due, asked

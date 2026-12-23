@@ -323,6 +323,17 @@ export function versionsNeeded(commits, versions, gate, card, more, max) {
   return out;
 }
 
+/** The commit of a status file's history whose reaching main began the wait, of the versions read; null while they don't tell. */
+export function waitBegan(commits, versions, gate, card, more) {
+  for (let i = 0; i < commits.length; i += 1) {
+    if (i === commits.length - 1 && !more) return commits[i].sha;
+    const parent = commits[i].parents && commits[i].parents[0] && commits[i].parents[0].sha;
+    if (!parent || !versions.has(parent)) return null;
+    if (!waitsOnCard(versions.get(parent), gate, card)) return commits[i].sha;
+  }
+  return null;
+}
+
 /**
  * `changed_at` (J4): the latest record in the read that changed the entry (a later commit to its file, and to a decision
  * card's notes, which carry S-009's flags); `due_at` when none in the read has.
@@ -558,6 +569,21 @@ export function splitWaiting(entries) {
   return { dated: dated_, needs };
 }
 
+/**
+ * S-027 AC6: the entries whose own records are read, of a project whose first read is not finished: a step shows as soon
+ * as those are in. `tree` and `records` as entriesOfModel takes them; `whole` whether every needed record is read, which
+ * a merge by hand waits for (its state is told from the merges on main and a compare).
+ */
+export function knownSoFar(entries, { tree = null, records = new Map(), whole = false } = {}) {
+  const read = (path) => !tree || !tree.has(path) || records.has(path);
+  return entries.filter((e) => {
+    if (whole) return true;
+    if (e.kind === 'question') return read(`questions/${String(e.id).replace(/^question:/, '')}.md`);
+    if (e.kind === 'missing card') return read(`status/${String(e.id).replace(/^status:/, '')}.toml`);
+    if (e.kind === 'card' || e.kind === 'gate') { const c = parseCardPath(`queue/${e.id}.md`); return read(`queue/${e.id}.md`) && (!c || read(`decisions/${c.item}/${c.gate}-${c.n}-notes.md`)); }
+    return e.kind === 'hold' || e.kind === 'deploy' || e.kind === 'pull request';
+  });
+}
 
 const phaseOf = (e) => (e.holds_up !== NR && e.holds_up && e.holds_up.phase ? 1 : 0);
 const msOf = (e) => (e.holds_up !== NR && e.holds_up ? list(e.holds_up.milestones).length : 0);

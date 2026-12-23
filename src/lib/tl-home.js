@@ -92,6 +92,10 @@ export function clockWords(t, now, tz = TZ) {
   }
   return `${z.d} ${MONTHS[z.mo - 1]}, ${clock}`;
 }
+/** A count as every badge, pill and heading draws it (S-027 AC6): "3", or "3+" while there may be more. */
+export const countWords = (count, more) => `${count}${more ? '+' : ''}`;
+/** Names in a sentence: "A", "A and B", "A, B and C". */
+const namesWords = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 /** A span in words: "1 min", "1 h 43 min", "9 days". */
 export function spanWords(span) {
   const m = Math.max(0, Math.floor(span / 60_000));
@@ -242,7 +246,9 @@ function newestOf(events) {
 
 /**
  * Home's model from what the desk knows: `input` is { now, tz, projects: [{ project, read: { ok, failed }, events,
- * phase, url }], waiting: [J4 entries, as last read], feed }. A project not yet read holds no events and no entries.
+ * phase, url, soFar }], waiting: [J4 entries, as last read], feed }. A project not yet read holds no events. `soFar`
+ * (S-027 AC6): a source of what waits there is not in yet, or the project can't be read, so its entries are those known
+ * so far; where it is not given (a read handed in whole), a project being read holds no entries, and none has more.
  */
 export function homeModel(input) {
   const now = input.now;
@@ -258,12 +264,12 @@ export function homeModel(input) {
     return { project: p.project, name: repoName(p.project), state, ok: p.read ? p.read.ok : null, failed: p.read ? p.read.failed : null,
       keptAt: typeof p.keptAt === 'string' ? p.keptAt : null,
       events, strip: p.strip === undefined ? undefined : p.strip && { events: list(p.strip.events), at: ms(p.strip.at) }, newest: newestOf(events) ?? (state !== 'checking' && Number.isFinite(p.newest) ? p.newest : null),
-      runs: list(p.runs), phase: p.phase || null, url: p.url || `https://github.com/${p.project}` };
+      soFar: p.soFar === true, partial: typeof p.soFar === 'boolean', runs: list(p.runs), phase: p.phase || null, url: p.url || `https://github.com/${p.project}` };
   });
   const byRepo = new Map(projects.map((p) => [p.project, p]));
   const rows = list(input.waiting).filter((e) => {
     const p = byRepo.get(e.project);
-    return p && p.state !== 'checking';
+    return p && (p.state !== 'checking' || p.partial);
   }).map((e) => {
     const p = byRepo.get(e.project);
     // a row kept from an earlier read is as of that read: the kept read's own time where the page gives it, else the
@@ -281,32 +287,37 @@ export function homeModel(input) {
   const cant = projects.filter((p) => p.state === 'cant' || p.state === 'error');
   const waitingProjects = projects.filter((p) => p.waiting.length && p.state === 'ok')
     .sort((a, b) => (a.waitSince ?? Infinity) - (b.waitSince ?? Infinity));
-  const quiet = read.filter((p) => !p.waiting.length);
-  const calm = rows.length === 0 && checking.length === 0 && cant.length === 0 && projects.length > 0;
+  const quiet = read.filter((p) => !p.waiting.length && !p.soFar);
+  const more = projects.some((p) => p.soFar);
+  const calm = rows.length === 0 && !more && checking.length === 0 && cant.length === 0 && projects.length > 0;
   return { now, tz, status, projects, rows, read, checking, cant, waitingProjects, quiet, calm, bell: input.bell || null,
-    count: rows.length, inProjects: new Set(rows.map((r) => r.project)).size };
+    // S-027 AC6: the one count, and whether there may be more; every place that draws it takes both from here
+    count: rows.length, more, stillChecking: projects.filter((p) => p.soFar && p.state !== 'cant' && p.state !== 'error'), inProjects: new Set(rows.map((r) => r.project)).size };
 }
 
 /** Home's sentence (AC18), with what a project that cannot be read may hold (AC16), or null with nothing waiting. */
 export function sentenceParts(m) {
   if (!m.count) return null;
-  const lead = plural(m.count, 'thing needs you', 'things need you');
-  const rest = [`, in ${plural(m.inProjects, 'project', 'projects')}. Start at the top.`];
+  const lead = `${plural(m.count, 'thing needs you', 'things need you')}${m.more ? ' so far' : ''}`;
+  const rest = [m.more ? `.${stillWords(m)} Start at the top.` : `, in ${plural(m.inProjects, 'project', 'projects')}. Start at the top.`];
   for (const p of m.cant) rest.push(` ${cantSentence(p)}`);
   return { lead, rest: rest.join('') };
 }
 
+/** S-027 AC6: " Still checking Model-Lab.", naming each project whose sources are not all in; nothing where none is. */
+const stillWords = (m) => (list(m.stillChecking).length ? ` Still checking ${namesWords(m.stillChecking.map((p) => p.name))}.` : '');
+
 const cantSentence = (p) => (p.state === 'error' ? `${p.name} can’t be shown right now, so it may hold more.` : `${p.name} can’t be read right now, so it may hold more.`);
 
 /**
- * The tab bar's count (the Needs-you badge, AC18, AC54): { count, label }. No badge with nothing known to wait; its label
+ * The tab bar's count (the Needs-you badge, AC18, AC54; S-027 AC6): { count, more, label }, `more` its plus sign. No badge with nothing known to wait; its label
  * says "nothing waiting" only with every project read and quiet, and "not known yet" while a project is being read, can't
  * be read or can't be shown (the design draws no badge for an unknown).
  */
 export function badgeOf(m) {
-  if (m.count) return { count: m.count, label: `Needs you, ${m.count} waiting` };
+  if (m.count) return m.more ? { count: m.count, more: true, label: `Needs you, ${m.count} so far, may be more` } : { count: m.count, label: `Needs you, ${m.count} waiting` };
   if (m.calm) return { count: 0, label: 'Needs you, nothing waiting' };
-  if (m.checking.length || m.cant.length) return { count: 0, label: HOME_WORDS.badgeUnknown };
+  if (m.checking.length || m.cant.length || m.more) return { count: 0, label: HOME_WORDS.badgeUnknown };
   return { count: 0, label: 'Needs you' };
 }
 
@@ -455,7 +466,7 @@ function projectRowNode(p, m, quiet) {
   return n('a', { class: `tl-prow${quiet ? ' quiet' : ''}`, href: projectHref(p.project), 'data-k': `tl-project-${p.project}`,
     'aria-label': `Open ${p.name}${p.waiting.length ? `, ${plural(p.waiting.length, 'thing waits', 'things wait')} on you` : ''}, last moved ${age}` },
     n('span', { class: 'tx' },
-      n('span', { class: 'l1' }, n('span', { class: 'nm' }, p.name), p.waiting.length ? n('span', { class: 'tl-badge' }, String(p.waiting.length)) : null,
+      n('span', { class: 'l1' }, n('span', { class: 'nm' }, p.name), p.waiting.length ? n('span', { class: 'tl-badge' }, countWords(p.waiting.length, p.soFar)) : null,
         n('span', { class: 'tm' }, age)),
       phaseNode(p),
       stripNode(p, m)),
@@ -529,7 +540,7 @@ export function homeNode(m, banners = []) {
   if (m.calm) body.push(calmNode(m));
   else if (s) {
     body.push(n('p', { class: 'tl-prl-sum', 'data-k': 'tl-sentence' }, n('b', {}, s.lead), s.rest));
-    body.push(n('h2', { class: 'tl-prl-h' }, HOME_WORDS.heading, n('small', {}, String(m.count))));
+    body.push(n('h2', { class: 'tl-prl-h' }, HOME_WORDS.heading, n('small', {}, countWords(m.count, m.more))));
     body.push(priorityNode(m));
   } else if (m.cant.length) {
     body.push(n('p', { class: 'tl-prl-sum', 'data-k': 'tl-sentence' }, m.cant.map(cantSentence).join(' ')));
@@ -550,15 +561,15 @@ export function homeNode(m, banners = []) {
 export function needsNode(m, banners = []) {
   const s = m.status;
   const cant = m.cant.map(cantSentence).join(' ');
-  const lead = m.calm ? NEEDS_WORDS.calm : m.count ? `${plural(m.count, 'thing waits', 'things wait')} on you.` : null;
+  const lead = m.calm ? NEEDS_WORDS.calm : m.count ? `${plural(m.count, 'thing waits', 'things wait')} on you${m.more ? ' so far' : ''}.` : null;
   const checking = checkingNodes(m);
   return n('div', { class: 'tl-ny', 'data-k': 'tl-needs' },
     n('header', { class: `tl-hh flat${s.stopped || s.late ? ' off' : ''}`, 'data-k': 'tl-needs-header' },
       labelNode(m), noCheckNode(m), n('h1', {}, NEEDS_WORDS.title), n('i', { class: 'mk', 'aria-hidden': 'true' })),
     banners,
     n('div', { class: 'tl-hb' },
-      lead || cant ? n('p', { class: 'tl-prl-sum', 'data-k': 'tl-sentence' }, lead ? n('b', {}, lead) : null, lead && cant ? ' ' : null, cant) : null,
-      n('h2', { class: 'tl-prl-h' }, NEEDS_WORDS.heading, m.count || m.calm ? n('small', {}, String(m.count)) : null),
+      lead || cant ? n('p', { class: 'tl-prl-sum', 'data-k': 'tl-sentence' }, lead ? n('b', {}, lead) : null, lead && m.count && m.more ? stillWords(m) : null, lead && cant ? ' ' : null, cant) : null,
+      n('h2', { class: 'tl-prl-h' }, NEEDS_WORDS.heading, m.count || m.calm ? n('small', {}, countWords(m.count, m.more)) : null),
       m.count ? priorityNode(m) : null,
       m.calm ? n('p', { class: 'tl-npquiet', 'data-k': 'tl-needs-calm' }, `${quietWords(m)}${readWords(m)}`) : null,
       m.cant.map((p) => cantNode(p, m)),

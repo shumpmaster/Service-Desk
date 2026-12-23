@@ -35,7 +35,7 @@
 //  - a step that no longer waits, opened at its address: its sheet as done, with its record (J13, AC24).
 
 import { addressOf, place, repoName } from './tl-address.js';
-import { clockWords, agoWords, holdsUpWords, readStateOf, waitRowNode, TZ, HOME_WORDS } from './tl-home.js';
+import { clockWords, countWords, agoWords, holdsUpWords, readStateOf, waitRowNode, TZ, HOME_WORDS } from './tl-home.js';
 import { STANDARD_MILESTONES } from './timeline.js';
 import { planMilestones } from './eventnumbers.js';
 import { bellNode, newCountNode, newDotNode, isNew, holdsNew } from './tl-bell.js';
@@ -506,7 +506,8 @@ export function pageModel(input) {
   const inWindow = (r) => r.time == null || (r.time >= win.from && r.time <= win.to) || kept.has(r);
   // what waits on the owner here (J4's rows, as home ranks and words them)
   const waiting = list(input.waiting).filter((e) => e.project === project).map((e) => ({ ...e, holds: e.holds || holdsUpWords(e.holds_up) }));
-  const quiet = waiting.length === 0 && state === 'ok';
+  const soFar = input.soFar === true; // S-027 AC6: a source of what waits here is not in yet, or it can't be read
+  const quiet = waiting.length === 0 && state === 'ok' && !soFar;
   // J15: GitHub's own status of the project's runs, read live; a failed read is "unknown", never "no AI session here"
   const runs = state === 'cant' ? [] : list(input.runsActive).filter((r) => r && ACTIVE.includes(r.status)).map((r) => ({
     workflow: r.name || NR, status: r.status, since: r.run_started_at || r.created_at || NR, html_url: r.html_url || NR }));
@@ -522,7 +523,7 @@ export function pageModel(input) {
   return { now, tz, project, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line, mm, lpRows: rows, noList,
     lastMoved: noList && Number.isFinite(ms(input.lastMoved)) ? ms(input.lastMoved) : null,
     read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, pullsFailed: input.pullsFailed || null, tree, window: win, isOpen, auto, inWindow, target: named && target ? target.row.event.id : null,
-    waiting, offMain: new Set(list(input.offMain)), quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
+    waiting, soFar, offMain: new Set(list(input.offMain)), quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
     projects: list(input.projects), phase, sheet: input.sheet || null, reader: typeof input.reader === 'string' ? input.reader : null, opened: input.opened || null,
     rolls: view.rolls instanceof Map ? view.rolls : new Map(),
     more: input.more === true && parts.main, events, allSessions: list(input.sessions), files: input.files && typeof input.files === 'object' ? input.files : {},
@@ -907,10 +908,10 @@ function pillsNode(m) {
   const others = m.projects.filter((p) => p.project !== m.project);
   return n('div', { class: 'tl-pills', 'data-k': 'tl-pills' },
     n('details', { class: 'tl-pill proj' },
-      n('summary', { 'aria-label': `${m.name}${count ? `, ${plural(count, 'thing waits', 'things wait')} on you` : ''}: switch project` },
-        n('span', { class: 'nm' }, m.name), count ? n('span', { class: 'tl-badge' }, String(count)) : null, icon('down', 'cv')),
+      n('summary', { 'aria-label': `${m.name}${count ? `, ${plural(count, 'thing waits', 'things wait')} on you${m.soFar ? ' so far, may be more' : ''}` : ''}: switch project` },
+        n('span', { class: 'nm' }, m.name), count ? n('span', { class: 'tl-badge' }, countWords(count, m.soFar)) : null, icon('down', 'cv')),
       n('div', { class: 'tl-menu', role: 'menu' }, others.length ? others.map((p) => n('a', { class: 'tl-menu-row', role: 'menuitem', href: pageHref(p.project) },
-        n('span', {}, p.name), p.count ? n('span', { class: 'tl-badge' }, String(p.count)) : null)) : n('p', { class: 'tl-menu-none' }, 'No other project is connected.'))),
+        n('span', {}, p.name), p.count ? n('span', { class: 'tl-badge' }, countWords(p.count, p.more)) : null)) : n('p', { class: 'tl-menu-none' }, 'No other project is connected.'))),
     // below 370 points wide the phase pill shows its ring and number alone (v45), or "No phases", never cut
     // `data-phase`: the project's phase, which the pill names in Ahead; above it the pill follows the row at the pointer (tl-map.js)
     n('details', { class: `tl-pill phase${ph ? '' : reading ? ' none reading' : ' none'}`, 'data-phase': ph },
@@ -1241,7 +1242,7 @@ function sessionItemNode(e, m) {
 function waitingNode(m) {
   if (!m.waiting.length) return null;
   return n('section', { class: 'tl-pwait', 'data-k': 'tl-page-waiting' },
-    n('h2', { class: 'tl-prl-h' }, PAGE_WORDS.waits, n('small', {}, String(m.waiting.length))),
+    n('h2', { class: 'tl-prl-h' }, PAGE_WORDS.waits, n('small', {}, countWords(m.waiting.length, m.soFar))),
     n('ol', { class: 'tl-prl' }, m.waiting.map((e, i) => waitRowNode(e, i, m))));
 }
 

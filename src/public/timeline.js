@@ -14,7 +14,7 @@ import { shellTree } from './lib/tl-shell.js';
 import { keepAt, keptAt, readKept, rowKeptAt } from './lib/tl-place.js';
 import { homeModel, homeNode, needsNode, bannerNodes, badgeOf, phaseOf, stripEvents } from './lib/tl-home.js';
 import { GATE_CASE_RE } from './lib/j11.js';
-import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting, addedFileOf, reachedMainOf } from './lib/tl-waiting.js';
+import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting, knownSoFar, addedFileOf, reachedMainOf } from './lib/tl-waiting.js';
 import { pageModel, pageNode, mapCardNode, pageLabelPhase, hasStep, PAGE_SIZE, drawnRows, heldRow, timeOf } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
@@ -364,11 +364,14 @@ function cardRecords(cards, pr) {
   const filesAt = {};
   for (const [path, c] of cards) for (const [sha, text] of c.versions) filesAt[sha] = { ...filesAt[sha], [path]: text };
   let reached = null;
-  if (pr && pr.lineWhole && pr.commits instanceof Map) {
+  if (pr && (pr.lineWhole || pr.placed) && pr.commits instanceof Map) {
     const hit = reachedCache.get(pr.commits);
     if (hit && hit.head === pr.head && hit.n === pr.commits.size) reached = hit.of;
     else { reached = reachedMainOf({ main: pr.head, commits: [...pr.commits.values()] }); reachedCache.set(pr.commits, { head: pr.head, n: pr.commits.size, of: reached }); }
   }
+  // while the list is not read whole, only a commit it can place is given a time (S-027 AC6)
+  const at = reached;
+  if (at && !pr.lineWhole) reached = (c) => (pr.placed(c.sha) ? at(c) : null);
   return { filesAt, reachedMain: reached || (() => null),
     fileHistory: (path) => { const c = cards.get(path); return c && c.commits ? Object.assign([...c.commits], { more: c.more }) : null; } };
 }
@@ -507,6 +510,13 @@ const n_ = (tag, attrs, ...children) => ({ tag, attrs: attrs || {}, children: ch
 // The waiting entries of each project's last good read, per desk: a read that fails keeps them, as last read (AC16:
 // "a failed read never empties the waiting list"), and a project the page could not draw keeps them too.
 const lastGood = new WeakMap();
+// The projects whose every source of what waits has been in once in this opening, per desk (S-027 AC6).
+const wholeSeen = new WeakMap();
+const wholeOnce = (desk) => {
+  if (!desk || typeof desk !== 'object') return new Set();
+  if (!wholeSeen.has(desk)) wholeSeen.set(desk, new Set());
+  return wholeSeen.get(desk);
+};
 
 /**
  * What the timeline needs of the desk's reads, at `nowMs`: { projects (the desk's own names, resolvePlace's), home
@@ -531,6 +541,13 @@ export function deskWorld(built, desk, nowMs) {
   // the session lines as read (J1, J16), and J15's runs at work. A part not read yet is null: the page says "Checking
   // <project>…" for it, never quiet or "no AI session here" (S-020:553, AC14).
   const pages = {};
+  // S-027 AC6: whether what waits in a project is known only so far: a source of it not in yet in this opening, or the
+  // project not to be read or drawn. Once all are in, later reads change the plain count.
+  const wholeOf = wholeOnce(desk);
+  const soFar = (repo, p, isIn) => {
+    if (isIn) wholeOf.add(repo);
+    p.soFar = !wholeOf.has(repo) || p.read.failing === true || p.cantShow === true;
+  };
   // A project (the last one listed) read but for a record that dates a step: "Can't read since" its last whole read, with
   // that read's entries kept; with none in this opening, the entries this read does date.
   const cantDate = (repo, entries, at, failedAt) => {
@@ -606,8 +623,9 @@ export function deskWorld(built, desk, nowMs) {
     }
     // L-0093 (B3): the list's time names only a read the drawn list holds: with no list drawn, there is none
     if (!pages[repo].events) pages[repo].listAt = null;
-    if (st.lastSuccessAt == null && !failing) continue;
-    if (failing || cantShow) {
+    const p_ = projects[projects.length - 1];
+    soFar(repo, p_, false);
+    if (failing || (cantShow && st.lastSuccessAt != null)) {
       const k = kept.get(repo);
       // the kept entries are as of the read they came from, not the newest read (which may be the one not drawn)
       if (k) { waiting.push(...k.entries); projects[projects.length - 1].keptAt = isoOf(k.at); }
@@ -616,16 +634,28 @@ export function deskWorld(built, desk, nowMs) {
     }
     // S-023: every due time from a record the page holds (the deployments the page has read among them); an entry
     // whose record is not read yet leaves its project being read (AC3), and the entries kept stay those of the last
-    // read that dated them all
+    // read that dated them all. S-027 AC6: on this opening's first read the entries known so far show meanwhile
+    if (cantShow || !(snap.tree instanceof Map)) continue;
     const dp = desk && typeof desk.deploymentsOf === 'function' ? desk.deploymentsOf(b.project.name) : snap;
     const ctx = { records, history, tree, runs: runsOf(snap.checkPages), deployments: dp.deployments, deploymentStatuses: dp.deploymentStatuses, deploymentsMore: dp.more, ...cardRecords(snap.cards, pr) };
     const { dated, needs } = splitWaiting([...entriesOfModel(repo, b.model, { ...ctx, deploys: true }), ...questionEntries(repo, paths, ctx)]);
+    const countIn = desk && typeof desk.countIn === 'function' ? desk.countIn(b.project.name) : st.lastSuccessAt != null;
+    soFar(repo, p_, countIn && !needs.length);
+    if (st.lastSuccessAt == null) {
+      waiting.push(...knownSoFar(dated, { tree, records, whole: desk && typeof desk.recordsIn === 'function' && desk.recordsIn(b.project.name) }));
+      continue;
+    }
     if (needs.length) {
       // S-023 AC3, S-020 :553: a record asked for and not had is AC16's can't-read state, never "Checking" for as long as
       // it lasts
       const since = notHad(needs, snap.historyFailed, snap.textFailed, dp.failedAt);
       if (since != null) cantDate(repo, dated, st.lastSuccessAt, since);
-      else projects[projects.length - 1].unfinished = true;
+      else {
+        projects[projects.length - 1].unfinished = true;
+        // the plain number stands at the last whole read's until this one is whole too
+        waiting.push(...(wholeOf.has(repo) && kept.has(repo) ? kept.get(repo).entries : dated));
+      }
+      if (since != null) soFar(repo, p_, false);
       continue;
     }
     kept.set(repo, { entries: dated, at: st.lastSuccessAt, made });
@@ -641,6 +671,8 @@ export function deskWorld(built, desk, nowMs) {
       events: [], strip: null, newest: Number.isFinite(Date.parse(pf.headAt)) ? Date.parse(pf.headAt) : null, phase: null });
     // the portfolio's page keeps no list of events: the bell says so plainly, by this flag (lists: false), never by a
     // missing list time
+    const p_ = projects[projects.length - 1];
+    soFar(pf.repo, p_, false);
     const paths = pf.tree instanceof Map ? [...pf.tree.keys()] : Array.isArray(pf.tree) ? pf.tree.map((x) => (x && x.path) || x) : [];
     const made = { head: pf.head ?? null, tree: pf.tree, pulls: [], checks: [] };
     pages[pf.repo] = { events: null, levels: [], files: {}, paths, listHeld: false, sessions: [], runsActive: null, lists: false };
@@ -648,14 +680,17 @@ export function deskWorld(built, desk, nowMs) {
       const k = kept.get(pf.repo);
       if (k) { waiting.push(...k.entries); projects[projects.length - 1].keptAt = isoOf(k.at); }
       pages[pf.repo].listHeld = Boolean(k) && sameRead(k.made, made);
-    } else if (pf.lastSuccessAt != null) {
+    } else if (pf.lastSuccessAt != null || pf.tree) {
       const pfHistory = pf.history instanceof Map ? pf.history : new Map();
       const ctx = { history: pfHistory, records: pf.records instanceof Map ? pf.records : new Map() };
       const { dated, needs } = splitWaiting([...portfolioEntries(pf.repo, paths, ctx), ...questionEntries(pf.repo, paths, ctx)]);
       const since = notHad(needs, pf.historyFailed);
-      if (since != null) cantDate(pf.repo, dated, pf.lastSuccessAt, since);
-      else if (needs.length || pf.checking) projects[projects.length - 1].unfinished = true;
-      else {
+      soFar(pf.repo, p_, pf.lastSuccessAt != null && !needs.length && !pf.checking);
+      if (since != null) { cantDate(pf.repo, dated, pf.lastSuccessAt, since); soFar(pf.repo, p_, false); } else if (needs.length || pf.checking || pf.lastSuccessAt == null) {
+        projects[projects.length - 1].unfinished = true;
+        waiting.push(...(wholeOf.has(pf.repo) && kept.has(pf.repo) ? kept.get(pf.repo).entries
+          : knownSoFar(dated, { tree: pf.tree instanceof Map ? pf.tree : null, records: ctx.records })));
+      } else {
         kept.set(pf.repo, { entries: dated, at: pf.lastSuccessAt, made });
         pages[pf.repo].listHeld = true;
         waiting.push(...dated);
@@ -719,7 +754,7 @@ export function pageOf(pl, world, home, view, opener = null) {
     opener: opener && opener.from ? { href: opener.from, label: opener.label } : null,
     unfinished: hp.state === 'checking', cantShow: hp.state === 'error', keptAt: hp.keptAt || (pg.failing ? pg.listAt : undefined),
     waiting: home.rows.filter((e) => e.project === pl.project), status: home.status,
-    projects: home.projects.map((p) => ({ project: p.project, name: p.name, count: p.waiting.length })),
+    soFar: hp.soFar === true, projects: home.projects.map((p) => ({ project: p.project, name: p.name, count: p.waiting.length, more: p.soFar })),
     view, event: pl.event, sheet: pl.sheet });
 }
 

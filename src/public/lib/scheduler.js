@@ -4,10 +4,10 @@
 // scheduled poll; a rate-limited project isn't polled again before its retryAfter.
 
 import { LATER_WORK_PATH } from './workahead.js';
-import { versionsNeeded, waitsOnCard } from './tl-waiting.js';
+import { versionsNeeded, waitBegan, waitsOnCard } from './tl-waiting.js';
 import { GATE_CASE_RE } from './j11.js';
 import { missingCards, neededReads, parseRecord, recordKind, buildModel, canRecord, recordingAnswers } from './model.js';
-import { parseTree, parseHistory, parseCardPath, compareStatus, parsePulls, questionName, classifyPull } from './records.js';
+import { parseTree, parseHistory, parseCardPath, compareStatus, parsePulls, questionName, questionAnswerName, classifyPull } from './records.js';
 import { parseFilePages, splitChanges, recordedAnswers, closedCanEnd, verdictFiles, parseCommitPages } from './prfiles.js';
 import { judgePulls, mergePulls, openList, pullsBackoffMs, PULLS_KEY, OLD_PULLS_KEYS, PULLS_MAX_PAGES, PULLS_RATE_MS } from './pulls.js';
 import { dayKey } from './timefmt.js';
@@ -387,7 +387,8 @@ export function createDesk(opts) {
     }
   };
   // A project's poll under way, or due now (its timer set for this moment or before): the portfolio's read goes after it.
-  const anyProjectPending = () => [...states.values()].some((s) => s.pending || (s.timer != null && s.dueAt != null && s.dueAt <= clock.now()));
+  // S-027 AC6: it goes once those polls have answered, not when their cycles' further calls have ended.
+  const anyProjectPending = () => [...states.values()].some((s) => s.polling || (s.timer != null && s.dueAt != null && s.dueAt <= clock.now()));
   function pfSchedule() {
     if (!pf) return;
     if (pf.timer != null) clock.clearTimeout(pf.timer);
@@ -416,7 +417,7 @@ export function createDesk(opts) {
     pfSchedule();
     return true;
   };
-  /** Called as each project's cycle ends: the portfolio's read, if it was waiting its turn, once no project's is under way. */
+  /** Called as each project's poll answers, and as its cycle ends: the portfolio's read, if it was waiting its turn, once no project's is under way. */
   function pfTurn() {
     if (!pf || !pf.turn || anyProjectPending() || pf.pending || !desk.running || !isVisible()) return;
     pf.turn = false;
@@ -1016,6 +1017,7 @@ export function createDesk(opts) {
     return { head: reader.cur, done, drawable, version: reader.version,
       // the commits main holds are all read, to the head the page reads at: what the main line says is whole
       lineWhole: reader.state.list.done && !reader.state.compares.length,
+      placed: reader.placed,
       form: () => reader.form(st.project.repo), commits: reader.state.commits, active: act, activeNewest: pa.newest, activeFailed: pa.failed,
       keptAt,
       // AC11, AC5: the as-of time of the read the list is drawn from: the last finished read at which this opening found
@@ -1375,7 +1377,10 @@ export function createDesk(opts) {
       const h = historyCache.get(`${st.project.name}:${path}`);
       if (h && !h.oldest && clock.now() - w.at >= FILES_RETRY_MS) optional.history.push(path);
     }
-    return { shas, history: unread(need.history), byPath, compare: need.compare, optional };
+    // S-027 AC6: the optional reads that date what waits, of those still to make
+    const dates = { shas: shasOf(need.optional.blobs.filter((b) => need.dates.blobs.includes(b.path))).filter((x) => !shas.includes(x)),
+      history: optional.history.filter((p) => need.dates.history.includes(p)) };
+    return { shas, history: unread(need.history), byPath, compare: need.compare, optional, dates };
   }
 
   // AC34: a run of failures keeps the time of its first ("since": the project hasn't been read
@@ -1505,12 +1510,15 @@ export function createDesk(opts) {
     for (const c of st.closed.pulls) if (!heads.has(c.number)) heads.set(c.number, c.headSha);
     if (batch.deployments) body.deployments = batch.deployments;
     if (batch.deploymentStatuses) body.deploymentStatuses = batch.deploymentStatuses;
-    if (batch.page && batch.page.length) body.page = batch.page;
+    const own = batch.page || [];
+    if (own.length || (batch.cards && batch.cards.length)) body.page = [...own, ...(batch.cards || [])];
     st.cycleBlobCalls = (st.cycleBlobCalls || 0) + 1;
     const res = await call('/api/blobs', body);
     const r0 = res.ok ? res.json : null;
     // S-025: the page's part's answers (each null where the call stopped before it)
-    const pageGot = batch.page && batch.page.length ? st.page.apply(batch.page, r0 && Array.isArray(r0.page) ? r0.page : null, st.polls) : false;
+    const answers = r0 && Array.isArray(r0.page) ? r0.page : null;
+    const pageGot = own.length ? st.page.apply(own, answers ? answers.slice(0, own.length) : null, st.polls) : false;
+    if (batch.cards && batch.cards.length) applyCards(st, batch.cards, answers ? answers.slice(own.length) : []);
     if (r0 && r0.state === 'ok') keepPageTexts(st, r0.blobs);
     // S-023 J1: each deployments read kept by its commit (when read, at which poll), each statuses read by its
     // deployment; a failed one (null) is asked again.
@@ -1835,7 +1843,162 @@ export function createDesk(opts) {
     return { ok: true };
   }
 
+  // ---------- what waits on the owner, read first (S-027 AC6) ----------
+  /** Whether a source of what waits in this project is still to come: until none is, the count there carries its plus sign. */
+  function countOut(st) {
+    if (!st.tree || !st.checksRead || st.failure || st.pollOk !== true) return true;
+    const need = missing(st);
+    if (need.shas.length || need.history.length || need.compare.length || need.dates.shas.length || need.dates.history.length) return true;
+    if (st.project.deploysNeedOwner === true && st.checksState !== 'ok') return true;
+    const dp = deploysDue(st);
+    if (dp.deployments.length || dp.deploymentStatuses.length || cardReads(st).length) return true;
+    // the open pull requests that may be recording an answer, by their files; the closed ones where a question is held
+    for (const pr of pullsOf(st)) if (canRecord(pr, st.project) && pr.headSha && (st.files.get(pr.number) || {}).headSha !== pr.headSha) return true;
+    if (st.closed.state !== 'done' && heldQuestions(st).length) return true;
+    const open = new Set(pullsOf(st).map((p) => p.number));
+    return [...st.asking.recorded].some(([n, num]) => st.tree.has(`questions/${n}.md`) && !open.has(num) && !['open', 'merged', 'closed'].includes((st.single.get(num) || {}).state));
+  }
+  /**
+   * Whether every source of what waits in a project has been in once in this opening (the plain number then stands, and
+   * later reads change it), and whether its records are all read now.
+   */
+  desk.countIn = (name) => {
+    const st = states.get(name);
+    if (!st) return false;
+    try {
+      if (!st.countWas && !countOut(st)) st.countWas = true;
+    } catch {
+      // records the read model can't take: not known to be whole
+    }
+    return st.countWas === true;
+  };
+  /** Whether a project's needed records are all read, those a merge card's state is told from among them. */
+  desk.recordsIn = (name) => {
+    const st = states.get(name);
+    if (!st || !st.tree) return false;
+    const need = missing(st);
+    return !need.shas.length && !need.history.length && !need.compare.length;
+  };
+  /** Whether a missing card's wait began at a commit whose place on main is not read yet (S-023 AC2). */
+  const cardUnplaced = (st) => Boolean(st.cards) && missingCards(st.tree, recordsFor(st)).some((x) => {
+    const c = st.cards.get(x.path);
+    const began = c && c.commits && waitBegan(c.commits, c.versions, x.gate, x.card, c.pages < c.last);
+    return Boolean(began) && !pageOf_(st).placed(began);
+  });
+  const LIST_AT_ONCE = 6;
+  /** Main's newest pages still to read, only until they hold that commit; none past the key's room. */
+  const listPages = (st) => (pagePart(st, LIST_AT_ONCE, missing(st)) || []).filter((x) => x.k === 'list' || x.k === 'compare');
+  // GitHub is asked six requests at a time in one call (github.js readBlobs), so a call of six answers in one wait
+  const AT_ONCE = 6;
+  // the answer records read in the room these calls leave: main's tree alone says that a question is answered
+  const ANSWERS_READ = 5;
+  /**
+   * The blob calls the sources of what waits still need, as the reads stand: { need, calls }, each call { cost, needed,
+   * units, … (blobCall's batch) }. The reads the project's read is made of (`needed`) and the others never share a call,
+   * so one of the others failing never fails a needed one. `tried` those asked for already.
+   */
+  function countPlan(st, tried) {
+    const need = missing(st);
+    const dp = deploysDue(st);
+    const ex = extrasDue(st);
+    const units = [];
+    const unit = (key, value, cost, needed = false) => { if (!tried.has(`${key} ${JSON.stringify(value)}`)) units.push({ key, value, cost, needed }); };
+    for (const x of dp.deployments) unit('deployments', x, 1);
+    for (const x of dp.deploymentStatuses) unit('deploymentStatuses', x, 1);
+    for (const x of need.dates.history) if (!historyWaits(st).has(x)) unit('history', x, 2);
+    for (const x of need.dates.shas) if (!st.blobFailed.has(x)) unit('blobs', x, 1);
+    for (const x of ex.files) unit('files', x, 1);
+    for (const x of ex.prs) unit('prs', x, PR_COST);
+    if (ex.closed) unit('closed', ex.closed, CLOSED_COST);
+    // a missing card's history, and main's newest commits, which say when the one that began the wait reached main
+    const cards = cardReads(st);
+    for (const x of cards) unit('cards', x, 1);
+    if (cards.length && !st.page.pinned && st.treeGot) st.page.head(st.head);
+    if (cards.length || cardUnplaced(st)) for (const x of listPages(st)) unit('page', x, 1);
+    const finding = units.some((u) => u.key === 'deployments');
+    for (const x of need.compare) unit('compare', x, 1, true);
+    for (const x of need.history) unit('history', x, 2, true);
+    for (const x of need.shas) unit('blobs', x, 1, true);
+    if (!units.length) return { need, calls: [] };
+    const start = (needed) => ({ cost: 0, needed, units: [], blobs: [], history: [], compare: [] });
+    const put = (c, u) => {
+      c.cost += u.cost;
+      c.units.push(u);
+      if (u.key === 'closed') c.closed = u.value;
+      else (c[u.key] = c[u.key] || []).push(u.value);
+    };
+    if (finding) {
+      // the deployments go first, in a call that answers in one wait, since their statuses can be asked for only then
+      const c = start(false);
+      for (const u of units) if (!u.needed && (u.key === 'deployments' || c.units.length < AT_ONCE) && c.cost + u.cost <= BLOB_BATCH) put(c, u);
+      return { need, calls: [c] };
+    }
+    const calls = [];
+    let cur = null;
+    for (const u of units) {
+      if (!cur || cur.needed !== u.needed || cur.cost + u.cost > BLOB_BATCH) calls.push((cur = start(u.needed)));
+      put(cur, u);
+    }
+    const spare = calls.filter((c) => !c.needed).pop();
+    if (spare) {
+      const items = new Set([...st.tree.keys()].map((p) => (/^(?:queue|questions)\/([PQ]-\d+)-/.exec(p) || [])[1]).filter(Boolean));
+      let n = 0;
+      for (const [path, e] of [...st.tree].reverse()) {
+        const name = questionAnswerName(path);
+        if (n >= ANSWERS_READ || spare.cost >= BLOB_BATCH) break;
+        if (!name || !items.has((/^([PQ]-\d+)-/.exec(name) || [])[1])) continue;
+        const kind = recordKind(path, st.project.model);
+        if (!kind || blobCache.has(cacheKey(kind, e.sha)) || need.byPath.has(path) || st.blobFailed.has(e.sha)) continue;
+        need.byPath.set(path, { path, sha: e.sha, kind });
+        spare.blobs.push(e.sha);
+        spare.cost += 1;
+        n += 1;
+      }
+    }
+    return { need, calls };
+  }
+  /**
+   * The first calls of an opening's reads of a project: those that say what waits on the owner there, and nothing beside
+   * them (S-027 AC6), side by side where one does not wait for another's answer, each answer drawn as it lands. Within
+   * the cycle's cap. Null once done or the cap is reached; a failure where a needed read's call failed, as blobPhase's.
+   */
+  async function countPhase(st) {
+    const tried = new Set();
+    const part = () => { try { if (opts.onPart) opts.onPart(); } catch { /* the cycle's end draws it */ } };
+    for (;;) {
+      const left = MAX_BLOB_CALLS_PER_CYCLE - (st.cycleBlobCalls || 0) - (st.pageWanted ? 1 : 0);
+      if (left <= 0) return null;
+      const { need, calls } = countPlan(st, tried);
+      if (!calls.length) break;
+      let failed = null;
+      let progress = false;
+      let needed = false;
+      // the needed reads are placed first where the cap cannot take them all
+      const now_ = [...calls].sort((a, b) => b.needed - a.needed).slice(0, left);
+      await Promise.all(calls.filter((c) => now_.includes(c)).map(async (c) => {
+        // what is asked for here and not had is asked for again by the reads after these, or at the next cycle
+        for (const u of c.units) if (!u.needed) tried.add(`${u.key} ${JSON.stringify(u.value)}`);
+        const r = await blobCall(st, need, c);
+        if (c.needed) needed = true;
+        if (c.needed && r.progress) progress = true;
+        const bad = !r.res.ok ? r.res : r.res.json.state !== 'ok' ? { ok: false, reason: r.res.json.reason || 'github', retryAfter: r.res.json.retryAfter } : null;
+        if (bad && (c.needed || refused(bad)) && !failed) failed = bad;
+        else if (!bad) part();
+      }));
+      if (failed) return failed;
+      if (needed && !progress) return { ok: false, reason: 'github' };
+      // which questions are held, and which of them a closed pull request answered, from what is read so far (AC77)
+      noteAsking(st);
+    }
+    desk.countIn(st.project.name);
+    return null;
+  }
+
   async function blobPhase(st) {
+    if (opts.j11 && !desk.countIn(st.project.name)) {
+      const bad = await countPhase(st);
+      if (bad) return bad;
+    }
     let calls = st.cycleBlobCalls || 0; // a call the owner's "Earlier" made since this cycle began counts (S-020:553)
     // S-026 AC1: the desk's own reads are placed first in each call; the page's part takes what is left of the call's 25
     // within the room above the raised floor
@@ -2013,29 +2176,33 @@ export function createDesk(opts) {
       st.blobCalls++;
       st.cycleBlobCalls = (st.cycleBlobCalls || 0) + 1;
       const res = await call('/api/blobs', { project: st.project.name, blobs: [], history: [], page: items });
-      const got = res.ok && res.json && Array.isArray(res.json.page) ? res.json.page : [];
-      items.forEach((it, i) => {
-        const c = st.cards.get(it.path);
-        const a = got[i];
-        // no such file at that commit is an answer: before it, no wait
-        const absent = it.k === 'fileAt' && a && a.status === 404;
-        if (!a || (!a.ok && !absent) || (it.k === 'history' && !Array.isArray(a.commits))) {
-          if (c.tries.cycle !== st.polls) c.tries = { n: c.tries.n + 1, cycle: st.polls, first: c.tries.first == null ? clock.now() : c.tries.first };
-          return;
-        }
-        if (c.tries.cycle !== st.polls) c.tries = { n: 0, cycle: null, first: null };
-        if (it.k === 'fileAt') { c.versions.set(it.ref, absent ? null : a.text); return; }
-        c.last = Math.max(it.page, a.last || 1);
-        c.commits = it.page === 1 ? a.commits : [...c.commits, ...a.commits];
-        c.pages = it.page;
-        c.head = it.sha;
-      });
+      applyCards(st, items, res.ok && res.json && Array.isArray(res.json.page) ? res.json.page : []);
       if (!res.ok || res.json.state !== 'ok') return;
     }
+  }
+  /** Those reads' answers: a missing card's history on main, or its status file as it stood at a commit. */
+  function applyCards(st, items, got) {
+    items.forEach((it, i) => {
+      const c = st.cards.get(it.path);
+      const a = got[i];
+      // no such file at that commit is an answer: before it, no wait
+      const absent = it.k === 'fileAt' && a && a.status === 404;
+      if (!a || (!a.ok && !absent) || (it.k === 'history' && !Array.isArray(a.commits))) {
+        if (c.tries.cycle !== st.polls) c.tries = { n: c.tries.n + 1, cycle: st.polls, first: c.tries.first == null ? clock.now() : c.tries.first };
+        return;
+      }
+      if (c.tries.cycle !== st.polls) c.tries = { n: 0, cycle: null, first: null };
+      if (it.k === 'fileAt') { c.versions.set(it.ref, absent ? null : a.text); return; }
+      c.last = Math.max(it.page, a.last || 1);
+      c.commits = it.page === 1 ? a.commits : [...c.commits, ...a.commits];
+      c.pages = it.page;
+      c.head = it.sha;
+    });
   }
 
   async function cycle(st) {
     st.pending = true;
+    st.polling = true;
     const gen = st.closedGen;
     const start = clock.now();
     st.lastPollStart = start;
@@ -2058,6 +2225,8 @@ export function createDesk(opts) {
       await loadPage(st);
       if (st.pageWanted && room() >= ACTIVE_PRICE) pollBody.active = activePart(st);
       res = await call('/api/poll', pollBody);
+      st.polling = false;
+      pfTurn();
       if (!res.ok || res.json.state === 'cant-read') st.treeGot = false;
       if (!res.ok) {
         outcome = res;
@@ -2066,6 +2235,7 @@ export function createDesk(opts) {
       } else {
         if (jobsSent) applyPollAnswer(st.jobs, new Set(pollBody.jobs.heads.map((x) => x.sha)), res.json.jobs);
         outcome = applyPoll(st, res.json);
+        st.pollOk = outcome.ok;
         if (outcome.ok) pruneWaits(st);
         if (pollBody.ownerChecks) applyOwnerChecks(st, pollBody.ownerChecks, res.json.ownerChecks, res.json.ownerCheckEtags);
         if (pollBody.active) applyActive(st, res.json.active);
@@ -2143,6 +2313,7 @@ export function createDesk(opts) {
     }
     savePage(st);
     st.pending = false;
+    st.polling = false;
     // A throw while the page renders (or builds the model it renders) must never stop polling
     // (review N4): the next poll is scheduled whatever onChange does.
     try {
@@ -2477,8 +2648,10 @@ export const BRANCH_ROUND_MS = 5 * 60_000;
 
 const isSha = (v) => typeof v === 'string' && /^[0-9a-f]{40}$/.test(v);
 
+// of the list's newest pages, the commits each held (AC6 of S-027: where a commit is on main, before the list is whole)
+const LIST_PAGES_HELD = 30;
 function freshList(sha) {
-  return { sha, last: null, got: new Set(), done: false };
+  return { sha, last: null, got: new Set(), done: false, on: new Map() };
 }
 function freshLedger(texts = new Map()) {
   // `at`: the head its history was read at; `shas`: the history's commits; `blob`: the ledger's blob in the tree read
@@ -2901,6 +3074,7 @@ export function createPageReader({ classOf, now }) {
       for (const c of a.commits || []) if (c && isSha(c.sha) && !s.commits.has(c.sha)) s.commits.set(c.sha, c);
       s.list.last = Math.max(s.list.last || 1, a.last || 1, it.page);
       s.list.got.add(it.page);
+      if (it.page <= LIST_PAGES_HELD) s.list.on.set(it.page, (a.commits || []).map((c) => c && c.sha));
       bump();
       return;
     }
@@ -2987,6 +3161,16 @@ export function createPageReader({ classOf, now }) {
   }
 
   // ---------- what the page draws from ----------
+  /**
+   * Whether main's list as read, newest first, tells where a commit is on main (S-027 AC6): it is held in an unbroken run
+   * of pages from the newest, so every commit newer than it, the merge that brought it among them, is held too.
+   */
+  function placed(sha) {
+    if (s.compares.length) return false;
+    if (s.list.done) return true;
+    for (let n = 1; s.list.got.has(n); n++) if ((s.list.on.get(n) || []).includes(sha)) return true;
+    return false;
+  }
   function done() {
     if (!s.pinned || !s.list.done || s.branches.list == null || s.compares.length || s.filesAt !== s.cur) return false;
     const l = s.ledger;
@@ -3126,7 +3310,7 @@ export function createPageReader({ classOf, now }) {
   }
 
   return {
-    state: s, restore, keep, head, plan, apply, done, drawable, form, stuck,
+    state: s, restore, keep, head, plan, apply, done, drawable, form, stuck, placed,
     get version() { return s.version; },
     get pinned() { return s.pinned; },
     get cur() { return s.cur; },

@@ -841,8 +841,14 @@ export function createDesk(opts) {
   const usable = (v) => Boolean(v && typeof v === 'object' && v.store === PAGE_STORE_VERSION && v.built && v.built.value && (opts.builtForm == null || v.built.form === opts.builtForm));
   /** Whether the page's own reading of every record waits: a set may still come, or is only half here. */
   const waitsForSet = (st) => { const z = setAsk(st); return Boolean(z.on && !z.over && (z.first || !z.fallback)); };
+  /**
+   * Whether the read kept on the device was whole once: only then is it a list, however much is newer since. A read closed
+   * part-way holds every commit but few of its records' times, and its kept time is null (savePage, L-0093 (B3)): it is
+   * never drawn, and only goes on where no ready-made list is to be had.
+   */
+  const keptWhole = (st) => Boolean(st.page.restored && st.page.drawable() && (st.page.keptAt != null || st.pageAsOf != null));
   /** Whether the device holds a list of the project it may draw (AC4: it asks for no first part). */
-  const holdsList = (st) => st.page.done() || Boolean(st.page.restored && st.page.drawable() && st.page.built);
+  const holdsList = (st) => st.page.done() || (keptWhole(st) && Boolean(st.page.built));
 
   // AC4: what waits for a first part that is coming
   let wakers = [];
@@ -1017,6 +1023,8 @@ export function createDesk(opts) {
       const reader = newReader();
       if (!reader.restore(keptReadOf(second, st.firstBuilt))) { st.ask.refuse('its records are not in their form'); return; }
       reader.fromSet(idOf(first), st.page.state);
+      // the device's own read, begun and not ended, waits in memory until the set is confirmed: refused, it goes on (AC5)
+      if (!st.page.set) st.ownRead = st.page.pinned ? st.page : null;
       Object.assign(st, { page: reader, pageAsOf: null, pageAsOfVersion: reader.version, firstBuilt: null });
       st.ask.end();
       st.setAt = clock.now();
@@ -1028,9 +1036,11 @@ export function createDesk(opts) {
     } else if (what === 'dropped') {
       // its rows go, and all that was read on top of them
       Object.assign(st, { firstBuilt: null, gen: (st.gen || 0) + 1, pageAsOf: null, pageAsOfVersion: null, pageSavedVersion: null, sureOf: null });
-      if (st.page.set) st.page = newReader();
+      if (st.page.set) st.page = st.ownRead || newReader();
+      st.ownRead = null;
       if (st.log) Object.assign(st.log, { rows: null, sure: null, set: null });
       try { if (pageStore && pageStore.remove) Promise.resolve(pageStore.remove(pageStoreName(st.project.name))).catch(() => {}); } catch { /* nothing kept to delete */ }
+      savePage(st, true); // the device's own read, where it had begun one
     } else if (what === 'fallback') {
       if (st.head && st.treeGot) st.page.head(st.head);
       moreFill(st);
@@ -1192,7 +1202,7 @@ export function createDesk(opts) {
   function drew(st, sure) {
     if (sure) {
       st.filled = true;
-      if (st.page.set && st.sureOf !== st.page.set.commit) { st.sureOf = st.page.set.commit; st.page.set.sure = true; }
+      if (st.page.set && st.sureOf !== st.page.set.commit) { st.sureOf = st.page.set.commit; st.page.set.sure = true; st.ownRead = null; }
     }
     if (st.log) painted(() => logDrawn(st, st.log, sure));
   }
@@ -1452,7 +1462,7 @@ export function createDesk(opts) {
     const first = setAsk(st).first;
     // confirmed and drawn in this opening: one kept from an earlier opening is checked again
     const sure = Boolean(!first && reader.set && st.sureOf === reader.set.commit);
-    const drawable = Boolean(first) || whole || (reader.restored && reader.drawable());
+    const drawable = Boolean(first) || whole || keptWhole(st);
     const listAt = first ? Date.parse(first.at) : st.pageAsOf != null ? st.pageAsOf : reader.restored ? reader.keptAt : null;
     return { head: reader.cur, done: done && !first, drawable, version: reader.version,
       // the commits main holds are all read, to the head the page reads at: what the main line says is whole

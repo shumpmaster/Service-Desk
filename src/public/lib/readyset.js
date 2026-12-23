@@ -45,7 +45,8 @@ export function createReadyReader({ fetch, early = null, setTimeout, clearTimeou
     if (began) {
       first = null;
       began.onBytes = onBytes;
-      r = await began.done;
+      // where it asked for nothing, as the device kept a read (one never finished, or this would not ask), it is asked now
+      r = (await began.kept) ? await get(`/api/ready?${q}`, have, onBytes) : await began.done;
     } else r = await get(`/api/ready?${q}`, have, onBytes);
     if (!r) return { failed: true, lost: true };
     if (r.same) return { same: true };

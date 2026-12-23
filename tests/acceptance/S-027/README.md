@@ -133,11 +133,12 @@ The reviews of the build (#613, at 6aea603a) found faults these checks had let t
 
 ## An unfinished read (L-0157)
 
-On 23 December 2026 the owner's phone held an unfinished read of Service-Desk from an older preview, and the desk took it for "a list it may use": it never asked for the set. s027-unfinished.test.mjs puts such a store on the phone (how it was made: s027-unfinished.mjs) and holds the desk to AC4 as L-0157 reads it: a set on offer, by address and by way of home; a read the desk itself left unfinished; and no set, where the desk's own read goes on. Browser cases, because what is wrong is what a phone's store makes the page do; only AC1's 3.5 seconds are on the phone's own clock.
+On 23 December 2026 the owner's phone held an unfinished read of Service-Desk from an older preview, and the desk took it for "a list it may use": it never asked for the set. s027-unfinished.test.mjs puts such a store on the phone (how it was made: s027-unfinished.mjs) and holds the desk to AC4 as L-0157 reads it: a set on offer, by address and by way of home; a read the desk itself left unfinished; a read that gave up on some files, GitHub having refused their histories three times, which is unfinished too; its guard, that one file GitHub never gives does not make a phone with a list from a set ask again at each opening; and no set, where the desk's own read goes on. Browser cases, because what is wrong is what a phone's store makes the page do; only AC1's 3.5 seconds are on the phone's own clock.
 
-- **On main at 69906540 all five are red**, each because the set was never asked for. In the last, the rest already holds there: with that one line out it passes.
-- **They can pass:** `S027_UNFINISHED=none` runs them on a phone that holds nothing, and on that same desk all five pass.
-- **The owner's undated rows do not show on main with the sample:** its kept list has 25 records with no date, and the page draws none of them. So the check that no such row is drawn was proved apart: `S027_UNFINISHED=undated` puts one under the newest row for a fifth of a second in the second and third checks, and both catch it.
+- **"Before any other read of the project", not "before the desk's code has loaded".** AC4 asks the second of a new device only. A phone with an unfinished read is neither new nor holding a list; L-0157 says only that it asks for the set and replaces its read, and the page cannot tell the two apart before its code has loaded without opening a store of megabytes. AC1's 3.5 seconds hold for it all the same.
+- **On main at 69906540 five are red**, each because the set was never asked for, and the guard is green, as it should be. In the last, the rest already holds there: with that one line out it passes.
+- **They can pass:** `S027_UNFINISHED=none` runs them on a phone that holds nothing, and on that same desk all pass. The guard was proved with `S027_UNFINISHED=forgets`, which empties the phone between openings: caught.
+- **The owner's undated rows do not show on main with the sample:** its kept list has 25 records with no date, and the page draws none of them. So the check that no such row is drawn was proved apart: `S027_UNFINISHED=undated` puts one under the newest row for a fifth of a second in the first two checks and the one that gave up, and all three catch it.
 
 ## Not covered here
 

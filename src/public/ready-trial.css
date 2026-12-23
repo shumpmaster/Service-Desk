@@ -13,5 +13,6 @@ p { margin: 2px 0; }
 .bad { color: var(--bad); font-weight: 600; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 3px 4px 3px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+td:first-child, thead th { white-space: nowrap; }
 thead th { color: var(--soft); font-size: 12px; font-weight: 400; }
 tbody th { font-weight: 600; padding-top: 7px; border-bottom: 0; }

@@ -28,6 +28,7 @@ import { T11_TAKEN } from './events.js';
 
 /** AC8: an agent step with no ending record for more than this long shows `stalled` (decisions/P-005/stop-4.md, answer 2). */
 export const STALL_MS = 2 * 60 * 60 * 1000;
+const LAST_MS = 8.64e15; // the last moment a JavaScript date can hold
 
 /** A step that waits on the owner never stalls (AC8); the automatic checks' step does (S-022 AC5). */
 const NOT_AGENTS_STALL = new Set(['owner']);
@@ -616,7 +617,8 @@ function logEvents(p, idx, log, files, now, make, logSrc, src, turns = null) {
       state: st, word: stateWord(st), who: roleWords[l.role] || l.role, writer: 'the Orchestrator',
       recorded_at: l.time, piece: l.item,
     }));
-    if (Array.isArray(turns) && st === 'running' && !NOT_AGENTS_STALL.has(String(l.role))) turns.push({ id: out[out.length - 1].id, after: new Date(last + STALL_MS).toISOString() });
+    // a time so late that JavaScript has none past it never comes, so the step never turns
+    if (Array.isArray(turns) && st === 'running' && !NOT_AGENTS_STALL.has(String(l.role)) && last + STALL_MS < LAST_MS - 1000) turns.push({ id: out[out.length - 1].id, after: new Date(last + STALL_MS).toISOString() });
   }
   return out;
 }

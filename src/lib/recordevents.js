@@ -286,7 +286,7 @@ function readProjectRecords(p, input, options) {
   if (!paths.some((k) => k.startsWith('decisions/'))) out.push(...ownerWordsEvents(p, idx, files, paths, make, src, uptake, [...known].sort()));
 
   // ---------- the dispatch log (iv), (viii), AC8 ----------
-  out.push(...logEvents(p, idx, log, files, now, make, logSrc, src));
+  out.push(...logEvents(p, idx, log, files, now, make, logSrc, src, options.turns));
 
   // ---------- verdict files (i), (ii), (vi) ----------
   out.push(...verdictFileEvents(p, idx, files, paths, make, src, caseRuledOn, out, known));
@@ -524,7 +524,9 @@ function ledgerRulings(p, idx, text, make, src) {
 }
 
 // ---------- the dispatch log ----------
-function logEvents(p, idx, log, files, now, make, logSrc, src) {
+// `turns`, where a caller hands one (S-027 J2's ready-made list): each step still `running` at `now` that will read
+// `stalled` with time alone is named there with the moment it does: { id, after }.
+function logEvents(p, idx, log, files, now, make, logSrc, src, turns = null) {
   const out = [];
   const nextForItem = (l) => {
     const i = log.indexOf(l);
@@ -614,6 +616,7 @@ function logEvents(p, idx, log, files, now, make, logSrc, src) {
       state: st, word: stateWord(st), who: roleWords[l.role] || l.role, writer: 'the Orchestrator',
       recorded_at: l.time, piece: l.item,
     }));
+    if (Array.isArray(turns) && st === 'running' && !NOT_AGENTS_STALL.has(String(l.role))) turns.push({ id: out[out.length - 1].id, after: new Date(last + STALL_MS).toISOString() });
   }
   return out;
 }

@@ -2239,3 +2239,17 @@ licenses_next: the "Waiting since" mend's pull request, after #615
 decided_by: chief-of-staff (under L-0070)
 proposed_by: check-author
 reversibility: reversible
+
+## L-0162 — A session opened again after it ended stays told as ended until the lists' version next moves
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: The event reader takes a session file's last end line and passes over a start after it. Seven of Service-Desk's 84 session files have one. Mend it now?
+decision: With L-0159's Outcome lines, when the lists' version next moves, since the lists hold what the reader says. A new phone's lost session rows, and "At work now" staying on "Checking" there, need no new version and go ahead after #615.
+licenses_next: one pull request after #615 with "Waiting since", the session rows and "At work now"
+options_considered: a release of its own now, with three workflow approvals
+decided_by: chief-of-staff (under L-0070)
+proposed_by: builder
+reversibility: reversible

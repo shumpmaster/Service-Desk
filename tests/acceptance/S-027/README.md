@@ -100,6 +100,8 @@ Each fault below was run on 23 December 2026 and failed the part named:
 | `hidden` | hidden and offline time count in the 30 seconds | refuse |
 | `late-lost` | a file that lands late is thrown away | refuse |
 | `late-over` | a file that lands after today's reading is done takes the confirmed list's place | refuse |
+| `late-read` | today's reading starts after 45 seconds without the file, not 30 | refuse |
+| `slow-again` | a failed second part is asked for again after 7 seconds, not at once | refuse |
 | `short` | a second part is given 30 seconds, not 90 | refuse |
 | `start-over` | a failed second part sends the page back to the first | refuse |
 | `no-run` | the run and the time inside a part are not checked against GitHub's record | refuse |
@@ -125,6 +127,8 @@ The reviews of the build (#613, at 6aea603a) found faults these checks had let t
   - **More than AC2, so not asked here:** that the map card, and the mark with it, holds still on the screen. On that build the card grows and the mark comes down 23 px as the list is confirmed. A still card is held by the Builder's own desk test (tests/desk/), by the Orchestrator's ruling of 23 December 2026.
   - **While the mark moves, a row held still on the screen fails here,** by those 23 px, though the mark may still point into it. With a still card the two are the same.
 - **AC6, the plus sign on the project's pill,** at 360 and 390 px, for Service-Desk and for the longest project name with a count of one digit and of two. Each character must be whole, on one line. The build drops the plus sign to a line of its own, out of sight, in five of six, and "13+" shows as "1"; Service-Desk at 390 px passes. With the count kept on one line, all six pass.
+
+**Two times in s027-refuse.test.mjs, measured apart from the crowd.** On #613's last runs "none within 30 seconds" and "the second part fails once" failed now and then on a desk that was not late: up to five tests ran at once in one process, on clocks 5 and 10 times the wall's, so a second the machine lost counted as five or ten. The two now run one after the other once the rest are done (which run three at once, not five), on a clock twice the wall's, and the first allows for the page's clock starting a moment after the desk's. The limits are the same: 26 to 42 seconds, and under 6. At the wall's own pace the build starts reading after 31 seconds, shown, hidden or offline, and asks again after 0.1. A desk that starts at 45, or asks again after 7, fails: the stand-in's `late-read` and `slow-again`, and the build itself slowed that much in the browser. `S027_TELL=1` prints the times.
 
 ## Not covered here
 

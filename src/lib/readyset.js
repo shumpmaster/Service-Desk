@@ -234,3 +234,6 @@ export function createReadySet(o) {
     get holds() { return z.on && !z.over && !released; },
   };
 }
+
+/** Calls `f` once what is being drawn now is on the screen: when a list was first seen is measured there (AC9's log). It moves nothing. */
+export const oncePainted = (f) => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => setTimeout(f, 0)) : f());

@@ -36,8 +36,8 @@ test('J9/AC26: the log\'s lines are J9\'s form, and hold only visible, hidden, s
   const errs = [];
   for (const l of writeLog()) {
     if (!RFC3339.test(String(l.at))) errs.push(`${show(l)}: at`);
-    if (!['visible', 'hidden', 'shown', 'stopped', 'resumed'].includes(l.event)) errs.push(`${show(l)}: event`);
-    const allowed = { visible: ['at', 'event'], hidden: ['at', 'event'], shown: ['at', 'event', 'project', 'id', 'changed_at'], stopped: ['at', 'event', 'scope'], resumed: ['at', 'event', 'scope'] }[l.event] || [];
+    if (!['visible', 'hidden', 'shown', 'stopped', 'resumed', 'list'].includes(l.event)) errs.push(`${show(l)}: event`);
+    const allowed = { visible: ['at', 'event'], hidden: ['at', 'event'], shown: ['at', 'event', 'project', 'id', 'changed_at'], stopped: ['at', 'event', 'scope'], resumed: ['at', 'event', 'scope'], list: ['at', 'event', 'project', 'rows_ms', 'confirmed_ms', 'set', 'refused'] }[l.event] || [];
     for (const k of Object.keys(l)) if (!allowed.includes(k)) errs.push(`${show(l)}: field "${k}" is not J9's for ${l.event} (the log never holds the last look)`);
   }
   assert.deepEqual(errs, []);

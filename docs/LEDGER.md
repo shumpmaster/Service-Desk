@@ -2083,3 +2083,17 @@ options_considered: raising the pack's word limit
 decided_by: orchestrator (consolidation only, no decision changed; the owner's rulings are those of the four entries)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0151 — The desk takes the operating model's version 3.11.0: asks-merge also starts the ready-made list's job
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: S-046 (Personal-Org-Operating-Model L-0175, its pull request #74, merged on the owner's PASS) is taken by each project with its own ledger entry.
+decision: Taken: asks_merge.py is the model's file unchanged, and the list's job runs every six hours as a backstop, not every 15 minutes. After a missed start a list can be about six hours old, longer if that run fails too. A copy of any list still needed is saved before its withdrawal is filed.
+licenses_next: nothing until the owner's verdict on the workflow change, in its own pull request
+options_considered: keeping the 15-minute schedule beside the new start
+decided_by: owner ("Yes, approve it (Recommended)" to S-046, L-0149); the workflow change waits for the owner's verdict
+proposed_by: chief-of-staff
+reversibility: reversible

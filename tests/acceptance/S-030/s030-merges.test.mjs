@@ -13,6 +13,8 @@ const record = (s, ns, row) => s.x(([l, r]) => {
     const o = { grey: page ? page.classList.contains('reading') : null, ys: l.map(y), h: svg ? Math.round(svg.getBoundingClientRect().height) : null, card: c ? Math.round(c.getBoundingClientRect().height) : null, row: at ? Math.round(at.getBoundingClientRect().y * 2) / 2 : null }; const k = JSON.stringify(o); if (!window.__seen.length || JSON.stringify(window.__seen[window.__seen.length - 1]) !== k) window.__seen.push(o); requestAnimationFrame(note); }; requestAnimationFrame(note);
 }, [ns, row]);
 const counts = (s) => s.x(() => Object.fromEntries([...document.querySelectorAll('[data-map-cut]')].map((b) => [b.dataset.mapCut, (b.textContent.match(/(\d+)\s*$/) || [])[1] || null])));
+// What each cut counts on this sample on the desk before S-030 (3caa09a6), read there on 23 December 2026.
+const TODAY = { all: null, you: '2', turn: '36', review: '3', research: '24', main: '30' };
 const openPanel = (s) => s.x(() => { const d = document.querySelector('[data-map-panel]'); if (!d.open) d.querySelector('summary').click(); });
 const cut = async (s, name) => { await openPanel(s); await s.x((n) => [...document.querySelectorAll('[data-map-cut]')].find((b) => b.textContent.trim().startsWith(n)).click(), name); await s.page.waitForTimeout(400); };
 // A new phone, greyed: the ready-made list's first part is here, its second and every live read are held back.
@@ -35,9 +37,10 @@ test('S-030/J2, AC2: main\'s commits say which pull request an inner merge belon
     const ys = seen.filter((f) => f.row !== null).map((f) => f.row); assert.ok(Math.max(...ys) - Math.min(...ys) <= 1, `the row at the pointer stood from ${Math.min(...ys)} to ${Math.max(...ys)} px as the grey ended (card ${seen[0].card} px, then ${end.card})`); assert.ok(end.h >= Math.max(...seen.map((f) => f.h || 0)) , 'the map grew shorter as the grey ended'); assert.deepEqual(p.errors, []);
   });
 
-  sub('"Only what was merged", switched on while greyed, keeps the same rows and the same counts once the inner merges have moved', async (u) => {
-    const { w, s, live, second } = await greyed(u); const before = await counts(s); await cut(s, 'Only what was merged'); await s.press('[data-map-panel] summary'); await s.unfoldAll(); const rows0 = (await s.look()).ids; second(); live(); await s.listed(60000); await s.stillMap(); await s.unfoldAll(); const after = await counts(s); const rows1 = (await s.look()).ids; assert.ok(before.main && Number(before.main) > 0, `the setting: no count beside the cut (${JSON.stringify(before)})`); assert.deepEqual(after, before, 'the cuts\' counts changed as the grey ended'); assert.deepEqual(rows1, rows0, 'the rows kept changed as the grey ended');
-    const kept = innerOf(w).filter((e) => rows1.includes(REPO + e.id)); assert.equal(kept.length, 5, `${kept.length} of the five inner merges are among the rows "Only what was merged" keeps`); await s.page.close();
+  sub('"Only what was merged" keeps the same rows and every cut the same counts as before S-030, the inner merges on their lanes; switched on while greyed, where the page offers it then, the same once the grey ends', async (u) => {
+    const { w, s, live, second } = await greyed(u); const offered = await s.x(() => !!document.querySelector('[data-map-panel]')); const errs = []; const want = w.truth.filter((e) => e.kind === 'merge').map((e) => REPO + e.id).sort(); assert.equal(want.length, 14, 'the setting: the merges in the phases are not the sample\'s fourteen'); const merged = async () => { await cut(s, 'Only what was merged'); await s.x(() => { const d = document.querySelector('[data-map-panel]'); if (d.open) d.querySelector('summary').click(); }); };
+    const check = async (when) => { const c = await counts(s); if (JSON.stringify(c) !== JSON.stringify(TODAY)) errs.push(`${when}: the cuts count ${JSON.stringify(c)}, not ${JSON.stringify(TODAY)}`); await s.unfoldAll(); const rows = [...new Set((await s.look()).ids)].filter((x) => x.startsWith(REPO)).sort(); for (const x of want) if (!rows.includes(x)) errs.push(`${when}: ${x.replace(REPO, '')} left the cut`); for (const x of rows) if (!want.includes(x)) errs.push(`${when}: ${x.replace(REPO, '')} came into the cut`); };
+    if (offered) { await merged(); await check('greyed'); } second(); live(); await s.listed(60000); await s.stillMap(); if (!offered) await merged(); await check('read'); assert.deepEqual(errs, []); await s.page.close();
   });
   await Promise.all(all);
 });

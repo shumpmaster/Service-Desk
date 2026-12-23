@@ -27,6 +27,11 @@ Of the page as built, and to be kept: the map's card `[data-k="tl-map"]`, the ma
 - What a mark belongs to is the sample's own making, never the desk's answer.
 - Main's switch hides a pull request's merge, which sits on main; the pull request's own switch may hide it or not.
 
+- A name shows as much as fits: a lane with 60 px or more in view, clear of its ends, has its name there, cut if need be. Today's rule hides a name longer than what is left of its lane.
+- A project with no plan keeps its lanes' names as they are today, the branch and "#801" (AC1); only its inner merges move (AC2) and its greys change (AC3).
+- What each cut counts, and the fourteen merges "Only what was merged" keeps, are the desk's before S-030 (3caa09a6), read there on this sample and locked in s030-merges.test.mjs.
+- While the page is greyed, that desk draws neither the map nor the filter. If the build draws them then, the checks look at them greyed too; if not, only at the draw that ends the grey.
+
 ## Not covered by a sample
 
 - A deployment or a check of main that names a merge commit: the desk gives neither a phase today, so none is on a phase's map.

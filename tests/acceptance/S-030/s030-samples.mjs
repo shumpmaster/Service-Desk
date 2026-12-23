@@ -45,7 +45,7 @@ export function maker(r, gh, repo = SD) {
   };
   return M;
 }
-export const review = (n, who = 'reviewer') => ({ [`reviews/${n}/${who}.md`]: `Reviewer: a fresh session, a sample\nReviewed: pull request #${n}\n\nVerdict: PASS\nOutcome: a sample\n` });
+export const review = (n, who = 'reviewer', verdict = 'PASS') => ({ [`reviews/${n}/${who}.md`]: `Reviewer: a fresh session, a sample\nReviewed: pull request #${n}\n\nVerdict: ${verdict}\nOutcome: a sample\n` });
 
 // The branches every check of S-030 looks at. `names` says each pull request's number; `inner`, each inner merge and the
 // pull request that brought it to main (null: none is known to).
@@ -69,6 +69,7 @@ export function branches({ sd, gh }) {
   // one whose work is in the Build phase and whose opening and merge are in Launch
   const f = m.work('work/zeta', 34, 2, { say: 'Zeta' }); const F = m.pull({ number: 715, title: 'Zeta sample branch', branch: 'work/zeta', tip: f[1], from: 36, to: 38, how: 'merged', ms: 'M5', spec: 'S-004' });
   const af = m.record(40, review(710), 'File a review'); const both = m.record(41, { 'research/s030-both-memo.md': `# A memo on two pull requests\n\nMilestone: M2\n\nIt weighs #710 and #711.\n` }, 'Weigh #710 against #711'); const none = m.record(42, { 'research/s030-none-memo.md': memo('A memo of no pull request', 'M2') }, 'Add a memo of no pull request');
+  m.record(43, review(710, 'critic', 'FAIL'), 'File a review that fails'); // a failed step on a lane, so a dot in a colour of its own
   const g = m.work('work/eta', 44, 2, { say: 'Eta' }); const G = m.pull({ number: 716, title: 'Eta sample branch', branch: 'work/eta', tip: g[1], from: 46, how: 'open' });
   const i = m.work('work/theta', 45, 2, { say: 'Theta' }); const I = m.pull({ number: 717, title: 'Theta sample branch', branch: 'work/theta', tip: i[1], from: 47, how: 'draft' });
   const j = m.work('work/iota', 50, 2, { say: 'Iota' }); const J = m.pull({ number: 718, title: 'Iota sample branch', branch: 'work/iota', tip: j[1], from: 52, to: 54, how: 'closed' });

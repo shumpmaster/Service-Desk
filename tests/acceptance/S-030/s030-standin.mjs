@@ -19,20 +19,23 @@ export function patched(file, text) {
   r("    const r = levels.get(num);\n    return { label: num, title: r ? r.title : NR, code: r ? r.code : null };", "    const p = S30.pulls[Number(num.slice(3))]; return { label: p.sprint && !F('nosprint') ? p.sprint : null, title: F('branchname') ? p.branch : p.title, code: `#${p.number}${p.word && !F('noword') ? ` ${p.word}` : ''}` };");
   r("if (e.kind === 'pull request') { const k = prOf(e.source); return k != null ? `pr:${k}` : null; }", "const told = S30.inner[String(e.id).split('/merge/')[1]]; if (told && !F('innermain')) return `pr:${told}`;\n    if (e.kind === 'pull request') { const k = prOf(e.source); return k != null ? `pr:${k}` : null; }");
   r("return { e, t: x.row.time, lane, main: e.kind === 'merge' || lane == null, holders: [...x.holders] };", "return { e, t: x.row.time, lane, main: (e.kind === 'merge' && !S30.inner[String(e.id).split('/merge/')[1]]) || lane == null, holders: [...x.holders] };");
-  r("return b ? { label: null, title: b, code: `#${k}` }", "return b ? { label: null, title: F('titleplain') ? 'Plain sample branch' : b, code: null }");
+  r("return b ? { label: null, title: b, code: `#${k}` }", "return b ? { label: null, title: F('titleplain') ? 'Plain sample branch' : b, code: `#${k}` }");
   r("words.length > 22 ? `${words.slice(0, 21).trimEnd()}…`", "words.length > (F('cut30') ? 30 : 22) ? `${words.slice(0, F('cut30') ? 29 : 21).trimEnd()}…`");
   r('order.forEach((s, i) => { s.x = pad + i * dx; });', "order.forEach((s, i) => { s.x = pad + i * (F('closer') ? 26 : dx); });");
   r('    while (busy[k] !== undefined && busy[k] > l.a - 16) k += 1;', "    while (busy[k] !== undefined && busy[k] > l.a - 16 && !F('onerow') && !(F('cap') && k >= 2)) k += 1; if (F('norows')) k = lanes.indexOf(l) + 1;");
   r('  const [ym, h] = [Math.max(', "  const [ym, h] = F('phaseheight') ? [own.ym, own.h] : [Math.max(");
   r('    Object.assign(b, { ym, h, own, all: drawn });', "    if (F('phaseheight')) { for (const x of [...b.stations, ...b.lanes]) x.y -= b.dy; b.dy = 0; Object.assign(b, { own, all: drawn }); } else Object.assign(b, { ym, h, own, all: drawn });");
   // "Only what was merged" goes by the kind, not by the place
-  r("if (cut === 'main') return onMain === true;", "if (cut === 'main') return onMain === true || (e.kind === 'merge' && !F('cutplace'));");
+  r("if (cut === 'main') return onMain === true;", "if (cut === 'main') return onMain === true || (e.kind === 'merge' && !!S30.truth[e.number] && !F('cutplace'));");
   r('    for (const l of b.lanes) {\n      const off', "    for (const l of b.lanes) {\n      if (F('broken') && l.key === 'pr:711') { l.x1 = l.x0 + 40; }\n      const off");
   r('      labels.push(laneText(l, off));', "      if (F('opendown') && !l.ss.some((x) => x.main)) paths.push(n('path', { class: cls, d: `M${l.x1} ${l.y} C${l.x1 + 15} ${l.y} ${l.x1 + 15} ${ym} ${l.x1 + 30} ${ym}` }));\n      labels.push(laneText(l, off)); if (F('twonames')) labels.push(laneText(l, off));");
   r("n('title', {}, [l.label, words, l.code].filter(Boolean).join(' ')),", "n('title', {}, F('nowhole') ? [short, l.code].join(' ') : [l.label, words, l.code].filter(Boolean).join(' ')),");
   // where room is short: the title first, the number last
   r('  if (code) code.textContent = \'\';', "  if (code && F('numberfirst')) code.textContent = '';");
   r("const order = [parts.find((c) => c.nodeType === 3), parts.find((c) => cls(c) === 'no')].filter(Boolean);", "const order = [parts.find((c) => c.nodeType === 3), parts.find((c) => cls(c) === 'no'), code].filter(Boolean);");
+  // a name beside no button is cut to its room too, where today it is hidden
+  r('const lo = Math.max(t.x0, Math.min(view.left + 4, t.x1 - t.w));', "const lo = Math.max(t.x0, F('hidename') ? Math.min(view.left + 4, t.x1 - t.w) : view.left + 4);");
+  r("if (beside && x + w > right + 0.5) w =", "if ((beside || !F('hidename')) && x + w > right + 0.5) w =");
   r("if (xs2[i] == null) {", "if (F('nonames') && width < 340) { t.classList.add('nr'); return; }\n        if (F('over') && xs2[i] == null) { t.classList.remove('nr'); t.setAttribute('x', String(Math.max(spec[i].x0, -tx + 4))); return; }\n        if (xs2[i] == null) {");
   r("arw.setAttribute('transform', seen ? `translate(${x} ${(Number.isFinite(y) ? y : 0) - 17})` : 'translate(-99 0)');", "const lane = g && !F('arrowdown') && Math.abs(y - Number((svg.querySelector('.g.main').getAttribute('d').match(/^M0 ([\\d.]+)/) || [])[1])) > 2; arw.setAttribute('transform', seen ? (lane ? `translate(${x} ${y + (F('arrowfar') ? 24 : 17)}) scale(1 ${F('arrowturn') ? 1 : -1})` : `translate(${x} ${(Number.isFinite(y) ? y : 0) - 17})`) : 'translate(-99 0)');\n      for (const li of card.querySelectorAll('.tl-br li[data-a]')) { const near = Number(li.dataset.b) > -tx && Number(li.dataset.a) < -tx + width; const off = li.querySelector('[aria-checked=\"false\"]'); const d = near || (off && !F('offgone')) || globalThis.__s030all || F('all') ? '' : 'none'; if (li.style.display !== d) li.style.display = d; }");
   // the switches: main, the lanes on the screen, the rest behind "List all"
@@ -50,11 +53,13 @@ const LOOK = (f) => `
 .tl-bm .g{stroke:${f('pale') ? 'var(--map-lane)' : 'var(--s30)'}!important;stroke-width:${f('thick') ? 3 : 2}!important}.tl-bm .g.main{stroke:${f('palemain') ? 'var(--map-main)' : 'var(--s30)'}!important;stroke-width:${f('mainthin') ? 2 : 3}!important}
 .tl-pm .past{stroke:${f('palepast') ? 'var(--map-main)' : 'var(--s30)'}!important;stroke-width:3!important}
 .tl-bm .st:not(.wait):not(.bad):not(.now) .dot{fill:${f('paledots') ? 'var(--map-dot)' : 'var(--s30d)'}!important}.tl-bm .st.main:not(.wait):not(.bad):not(.now) .dot{fill:${f('mergedots') ? 'var(--s30d)' : 'var(--s30m)'}!important}
-${f('greywait') ? '.tl-bm .st.wait .dot,.tl-bm .st.now .dot,.tl-bm .st.wait .disc,.tl-bm .st.now .disc{fill:var(--s30d)!important}' : ''}
+${f('greywait') ? '.tl-bm .st.wait .dot,.tl-bm .st.bad .dot,.tl-bm .st.now .dot,.tl-bm .st.wait .disc,.tl-bm .st.now .disc{fill:var(--s30d)!important}' : ''}
 .tl-bm .lb .cd{fill:${f('blacknumber') ? 'inherit' : 'var(--s30)'}}
+#s030bar{position:fixed;right:0;bottom:max(calc(112px + env(safe-area-inset-bottom,0px)),38%);width:44px;height:120px;z-index:900;font-size:0}
 ${f('chipright') ? '' : '.tl-mchip{right:auto!important;left:46px!important}'}`;
 export async function install(context, told) {
   const f = (...k) => k.includes(told.which);
-  await context.addInitScript((x) => { window.__s030 = x.told; const add = () => { const e = document.createElement('style'); e.textContent = x.css; document.documentElement.append(e); }; if (document.documentElement) add(); else addEventListener('DOMContentLoaded', add); }, { told, css: LOOK(f) });
+  await context.addInitScript((x) => { window.__s030 = x.told; const st = new CSSStyleSheet(); st.replaceSync(x.css); document.adoptedStyleSheets = [...document.adoptedStyleSheets, st]; /* the page refuses a style element */ addEventListener('DOMContentLoaded', () => { const b = document.createElement('button'); b.textContent = 'Needs you'; b.id = 's030bar'; document.documentElement.append(b); }); // S-028's bar, by its place and size alone
+  }, { told, css: LOOK(f) });
   await context.route(/\/lib\/tl-(map|page)\.js(\?.*)?$/, async (route) => { const res = await route.fetch(); const file = new URL(route.request().url()).pathname.split('/').pop(); await route.fulfill({ response: res, body: patched(file, await res.text()) }); });
 }

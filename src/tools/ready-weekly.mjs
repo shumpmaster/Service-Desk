@@ -57,7 +57,7 @@ export function ghGet(path, accept = 'application/vnd.github+json') {
 }
 
 /** Reads over `get`, each failure said as NotDone. */
-function reader(get) {
+export function reader(get) {
   const seen = { calls: 0, left: null };
   const ask = (path, what, accept) => {
     seen.calls += 1;
@@ -83,12 +83,12 @@ function nextOf(link) {
 }
 
 // ---------- Git ----------
-const run = (dir, args, input) => execFileSync('git', ['-C', dir, ...args], { input, maxBuffer: 1 << 30, stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } });
-const text = (dir, args, input) => run(dir, args, input).toString('utf8');
+export const run = (dir, args, input) => execFileSync('git', ['-C', dir, ...args], { input, maxBuffer: 1 << 30, stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } });
+export const text = (dir, args, input) => run(dir, args, input).toString('utf8');
 const holds = (dir, sha) => { try { run(dir, ['cat-file', '-e', `${sha}^{commit}`]); return true; } catch { return false; } };
 
 /** An empty repository that reads `clone`'s objects and fetches from its origin; `clone` itself is never written to. */
-function besides(clone, dir, repo) {
+export function besides(clone, dir, repo) {
   let shallow;
   let origin;
   let objects;
@@ -158,6 +158,17 @@ function nodeOf(p, merges) {
   const m = merged ? merges.get(p.merge_commit_sha) : null;
   return { number: p.number, title: p.title, body: p.body ?? '', state: merged ? 'MERGED' : p.state === 'open' ? 'OPEN' : 'CLOSED', createdAt: p.created_at, mergedAt: p.merged_at ?? null, closedAt: p.closed_at ?? null,
     headRefName: p.head.ref, mergeCommit: merged && p.merge_commit_sha ? { oid: p.merge_commit_sha, ...(m || {}) } : null, changedFiles: null, files: null, commits: { nodes: [] } };
+}
+
+/** The words and author of each pull request's merge commit `git` holds, of GitHub's REST list `pulls`: sha -> { message, author }. */
+export function mergeWords(git, pulls) {
+  const merges = new Map();
+  const ids = [...new Set(pulls.filter((p) => p.merged_at && SHA.test(p.merge_commit_sha)).map((p) => p.merge_commit_sha))].filter((sha) => holds(git, sha));
+  if (ids.length) {
+    const f = text(git, ['log', '-z', '--no-walk=unsorted', '--stdin', '--format=%H%x00%an%x00%B'], `${ids.join('\n')}\n`).split('\0');
+    for (let i = 0; i + 2 < f.length; i += 3) merges.set(f[i], { message: f[i + 2].trimEnd(), author: { name: f[i + 1] } });
+  }
+  return merges;
 }
 
 /** The pull requests as the maker takes them (ready-list.mjs `pulls`), of `all` (newest first) and `open`, those `keep` passes alone. */
@@ -344,12 +355,7 @@ export async function compareSets({ project, clone, desk, get = ghGet, say = () 
     const old = () => pulls.all.filter((p) => ms(p.created_at) < oldest).length;
     for (let next = `${repo}/pulls?state=all&base=${encodeURIComponent(project.defaultBranch)}&sort=created&direction=desc&per_page=100`; next && old() <= PULLS_MAX;) { const r = read.list(next, 'its pull requests'); pulls.all.push(...r.v); next = r.next; }
   }
-  const merges = new Map();
-  const ids = [...new Set(pulls.all.filter((p) => p.merged_at && SHA.test(p.merge_commit_sha)).map((p) => p.merge_commit_sha))].filter((sha) => holds(git, sha));
-  if (ids.length) {
-    const f = text(git, ['log', '-z', '--no-walk=unsorted', '--stdin', '--format=%H%x00%an%x00%B'], `${ids.join('\n')}\n`).split('\0');
-    for (let i = 0; i + 2 < f.length; i += 3) merges.set(f[i], { message: f[i + 2].trimEnd(), author: { name: f[i + 1] } });
-  }
+  const merges = mergeWords(git, pulls.all);
 
   const finish = (r) => { r.done = true; delete r.unsorted; };
   for (const { r, ...s } of all) {

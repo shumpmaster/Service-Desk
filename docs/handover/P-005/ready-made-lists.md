@@ -74,13 +74,29 @@ The last line says how it ended:
 **Checking by hand:**
 1. Open the pull request named in the line. The list gives the time of each change GitHub shows, but it can't say when the words changed. So always open "edited" on its description too, and look for a new title in its history.
 2. Ask whether the set's value was right at the time the set was made. One changed while the job ran may rightly be held as before or as after.
-3. A row's number or an order can move because of a changed pull request elsewhere in the list. It is right only if that pull request's own lines are right **and explain the move**: say which of its changes moved this row, and why to this place. If you can't, it is a difference. A pull request that was only commented on moves nothing, and the check already counts a move beside one as a difference.
+3. A row's number or an order can move because of a changed pull request elsewhere in the list. It is right only if that pull request's own lines are right **and explain the move**: say which of its changes moved this row, and why to this place. If you can't, it is a difference. A new title moves no number by itself; a changed milestone can. A pull request that was only commented on moves nothing, and the check already counts a move beside one as a difference.
 4. The line `list > built > key` is a fingerprint of what the list was made from. It is right only if the pull request's title, text, state or commits really changed after the set was made.
 5. Write down what you found for every line. One you can't show right is a difference.
 
 Report every difference to the owner the same day, those shown right included. A set whose commit, or a branch's, GitHub no longer has also reads as different, which may be a false alarm.
 
-**Still owed: V9's sample.** S-027 AC9 and S-020 AC42 ask for a script that also draws it, and it is not built yet. Without it, a fault in the desk's own code goes unseen, since the check makes each set again with that same code. The record of the last clean check is kept by hand.
+The record of the last clean check is kept by hand.
+
+**Then the sample, checked by a person (V9).** The check above makes each set again with the desk's own code, so it can't see a fault in that code. The sample can (S-020 AC42). It lists 20 of the week's events and every step that waited on the owner in it, each with every field the timeline shows and a link to the record it names. The Chief of Staff makes it; someone who did not build the timeline checks it.
+
+1. Have a full copy of each of the four repositories in one folder, under its own name (`Service-Desk`, `Personal-Org-Operating-Model`, `Model-Lab`, `portfolio`), and `gh` signed in.
+2. Run it with any day of the week you want, Monday to Sunday in Chicago time, and a folder outside every repository:
+
+   `node src/tools/weekly-sample.mjs --week <YYYY-MM-DD> --clones <the folder of copies> --out <a folder>`
+
+   It only reads GitHub, and leaves the copies as they were. On 23 December 2026 it took about a minute and 66 calls. It ends with **DONE** (0), or with **NOT DONE** (2) and the reason, and then it writes no file: run it again.
+3. It writes two plain text files. **The one with PRIVATE in its name holds the rows of the projects GitHub does not call public. Never put it, or words from it, in Service-Desk or Model-Lab.** File there only its counts.
+4. Give both files to the reviewer. For each row they open the record it names and compare each field. "not recorded" is right only where no record says. They write down every field that differs, and any step they know waited on the owner that is not listed.
+5. Count for V9 what the plan counts: a wrong kind, state, who or time; an event no record supports; a reconstructed step not marked as one; a value shown where the records say nothing. The target is 0 over the first 30 days. The Chief of Staff reports each miss to the owner the same week, and any other field that differs beside it.
+
+**How the 20 are drawn:** by a seed named in the file, the week's Monday unless you give `--seed <words>`. The same seed and records draw the same events. Each turn goes to the project with the fewest drawn, then to the kind with the fewest, so a small project's events are likelier to be drawn than a large one's. The file says how many there were to choose from.
+
+**What it can't show:** it is what today's code shows for that week's records, not a picture of the phone that week, and a pull request's words are today's. The file lists the rest.
 
 ### The server's processor time
 Cloudflare's free plan allows 10 ms a call. While someone opens a project's page several times on a device that holds no list of it, run `npx wrangler pages deployment tail <deployment id> --project-name <project> --format json > tail.json`, then `node src/tools/ready-cpu.mjs tail.json`. It needs the Cloudflare sign-in. **Delete `tail.json` afterwards: it holds sign-in headers.** Cloudflare documents the figure for Workers; whether it gives it for Pages is not confirmed.

@@ -115,8 +115,8 @@ test('AC10: a step with no row is said in one line right above Now, its id after
 test('AC10: the commit at the pointer names the steps it filed, every one; another row, and a card\'s own event, say nothing', () => {
   const at = MANY[290].id;
   const waiting = [wait('a', at), wait('b', at), wait('c', MANY[291].id)];
-  const said = (event) => all(pageNode(model(MANY, { event, waiting })), (x) => x.attrs['data-k'] === 'tl-filed').map((x) => textOf(x).replace(/ ,/g, ','));
-  assert.deepEqual(said(at), ['Filed here, and waiting on you: Question question:a, Question question:b']);
+  const said = (event) => all(pageNode(model(MANY, { event, waiting })), (x) => x.attrs['data-k'] === 'tl-filed').map((x) => textOf(x).replace(/ ([,;])/g, '$1'));
+  assert.deepEqual(said(at), ['Filed here, and waiting on you: Question, “Which a?” question:a; Question, “Which b?” question:b']);
   assert.deepEqual(said(undefined), []);
   assert.deepEqual(said(MANY[280].id), []);
 });
@@ -166,7 +166,13 @@ async function live(run, store = memoryStore()) {
       open(showHref(step), world);
     };
     const off = (sel) => { const r = q(sel).getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - centreY(dom.window, dom.document)); };
-    await run({ dom, q, open, show, off });
+    /** The row at the pointer, by its event or number, and where its top stands from the pointer. */
+    const at = () => {
+      const y = centreY(dom.window, dom.document);
+      const el = [...dom.document.querySelectorAll('.tl-list [data-row]')].find((x) => { const r = x.getBoundingClientRect(); return r.top <= y && r.bottom >= y; });
+      return el ? [el.getAttribute('data-event') || el.getAttribute('data-row'), Math.round(el.getBoundingClientRect().top - y)] : null;
+    };
+    await run({ dom, q, open, show, off, at });
   } finally {
     dom.restore();
   }
@@ -234,12 +240,13 @@ test('AC10: Escape closes that card too, and the page keeps its address', async 
 
 test('AC10: once the owner has scrolled, the row that comes in takes nothing from them; a tap on the page alone does not count', async () => {
   for (const [type, over] of [['wheel', true], ['touchmove', true], ['pointerdown', false]]) {
-    await live(async ({ dom, open, show, off }) => {
+    await live(async ({ dom, open, show, off, at }) => {
       show(STEP, reading(null, [STEP]));
       dom.document.dispatch(type, { type, target: dom.document.body });
       dom.window.scrollY = 77;
+      const was = at();
       open(showHref(STEP), worldOf(MANY, [STEP]));
-      if (over) assert.equal(dom.window.scrollY, 77, type); else assert.ok(off(ROW) <= 1, type);
+      if (over) assert.deepEqual(at(), was, type); else assert.ok(off(ROW) <= 1, type);
     });
   }
 });
@@ -264,27 +271,28 @@ test('AC10: a scroll with no wheel or touch before it is the owner\'s; the desk\
     ['the page grew or shrank under it', (w, d) => { d.documentElement.scrollHeight += 500; w.scrollY = 180; }, false],
   ];
   for (const [what, move, over] of cases) {
-    await live(async ({ dom, q, open, show, off }) => {
+    await live(async ({ dom, q, open, show, off, at }) => {
       show(STEP, reading(null, [STEP]));
       dom.document.dispatch('pointerdown', { target: q(`${CARD} .tl-sheet-close`) });
       q(`${CARD} .tl-sheet-close`).click();
       move(dom.window, dom.document);
       dom.window.dispatch('scroll');
-      const y = dom.window.scrollY;
+      const was = at();
       open(showHref(STEP), worldOf(MANY, [STEP]));
-      if (over) assert.equal(dom.window.scrollY, y, what); else assert.ok(off(ROW) <= 1, what);
+      if (over) assert.deepEqual(at(), was, what); else assert.ok(off(ROW) <= 1, what);
     });
   }
   // the page's new height is known once that scroll is told: the owner's next one counts
-  await live(async ({ dom, open, show }) => {
+  await live(async ({ dom, open, show, at }) => {
     show(STEP, reading(null, [STEP]));
     dom.document.documentElement.scrollHeight += 500;
     dom.window.scrollY = 180;
     dom.window.dispatch('scroll');
     dom.window.scrollY = 90;
     dom.window.dispatch('scroll');
+    const was = at();
     open(showHref(STEP), worldOf(MANY, [STEP]));
-    assert.equal(dom.window.scrollY, 90);
+    assert.deepEqual(at(), was);
   });
 });
 
@@ -312,7 +320,7 @@ test('AC10: of two steps one commit filed, the one tapped is named first on thei
   for (const [step, first, then] of [[a, 'a', 'b'], [b, 'b', 'a']]) {
     await live(async ({ q, show }) => {
       show(step, worldOf(MANY, [a, b]));
-      assert.equal(q('[data-k="tl-filed"]').textContent, `Filed here, and waiting on you: Question question:${first}, Question question:${then}`);
+      assert.equal(q('[data-k="tl-filed"]').textContent, `Filed here, and waiting on you: Question, “Which ${first}?” question:${first}; Question, “Which ${then}?” question:${then}`);
     });
     await live(async ({ q, open, show }) => {
       // the desk's own answers for such a list (deskWorld): the event is not in it, and the first of the two is its step

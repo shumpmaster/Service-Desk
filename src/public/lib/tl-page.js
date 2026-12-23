@@ -68,6 +68,7 @@ export const PAGE_WORDS = {
   now: 'Now',
   nothingNewer: 'Nothing newer',
   checkingNewer: 'Checking for anything newer…',
+  cantNewer: 'Can’t check for anything newer',
   checkingAsOf: ', checking for anything newer', cantWithdrawn: '. Can’t check whether this list was withdrawn, so it stays grey.',
   everyRecord: 'Reading every record, which can take', halfHour: 'over half an hour', fiveMinutes: 'about 5 minutes',
   slow: 'The connection is slow, and the desk is still trying.', offline: 'There is no connection. The desk goes on once there is one.',
@@ -353,6 +354,11 @@ export function windowAround(timed, i, { earlier = 0, later = 0 } = {}) {
   const from = hi < timed.length - 1 ? timed[hi].row.time : -Infinity;
   return { from, to, hidden: timed.filter((x) => x.row.time < from), later: timed.filter((x) => x.row.time > to) };
 }
+/** A window that still reaches as far as the one drawn before it did (`hold`: { from, to }), over the rows sorted newest first. */
+function windowKept(timed, win, hold) {
+  const [from, to] = [Math.min(win.from, hold.from), Math.max(win.to, hold.to)];
+  return { from, to, hidden: timed.filter((x) => x.row.time < from), later: timed.filter((x) => x.row.time > to) };
+}
 /** windowOf over rows already timed and sorted newest first. */
 function windowSorted(timed, pages = 1, reach = null) {
   const k = Math.max(1, pages) * PAGE_SIZE;
@@ -468,7 +474,12 @@ export function pageModel(input) {
   const newest = lp.timed[0];
   const closed = view.closed instanceof Set ? view.closed : new Set();
   let auto = new Set((newest ? newest.holders : []).filter((h) => !closed.has(h)));
+  // S-027 AC2: what the page was drawing around the row being read (`view.hold`, timeline.js): its folds stay open, and
+  // the window never loses a row it showed, however many newer ones join
+  const hold = view.hold && typeof view.hold === 'object' ? view.hold : null;
+  const holdFolds = () => { if (hold && open !== 'all') for (const h of hold.folds) { if (!open.has(h)) auto.add(h); open.add(h); } };
   const open = view.open === 'all' ? 'all' : new Set([...(view.open instanceof Set ? view.open : []), ...auto]);
+  holdFolds();
   const isOpen = (num) => open === 'all' || open.has(num);
   const seen = () => lp.timed.filter((x) => x.holders.every(isOpen));
   // the event the list is drawn around: the one an address names, else the row the owner was left at where the newest
@@ -488,6 +499,7 @@ export function pageModel(input) {
   // scroll up past it, shows more rows than before, from the first tap
   let timed = seen();
   let win = windowSorted(timed, view.pages || 1);
+  if (hold && hold.to === Infinity) win = windowKept(timed, win, hold);
   // J13, AC11: an event's address before the newest page opens a page of rows around it, with earlier and later ones
   // loading from there
   const back = target && target.row.time != null && target.row.time < win.from;
@@ -495,10 +507,13 @@ export function pageModel(input) {
     // the newest event's fold is left shut there, unless it holds the event or the owner opened it
     if (open !== 'all') for (const h of auto) if (!target.holders.includes(h) && !(view.open instanceof Set && view.open.has(h))) open.delete(h);
     auto = new Set(held);
+    holdFolds();
     timed = seen();
     const a = view.around && view.around.id === aim ? view.around : {};
     win = windowAround(timed, timed.indexOf(target), { earlier: a.earlier || 0, later: a.later || 0 });
+    if (hold && hold.to !== Infinity) win = windowKept(timed, win, hold);
   }
+  win.first = timed.length ? Math.max(win.from, timed[timed.length - 1].row.time) : null; // the earliest it reaches
   // AC11 ("opening a fold … loads earlier events in pages, … never all at once"): a fold the owner opened shows its own
   // newest page, and `view.foldPages` pages of it as they ask for more, wherever the window is; the list between is not
   // drawn for it. `window.foldHidden` is each such fold's own rows not drawn yet.
@@ -518,7 +533,8 @@ export function pageModel(input) {
       for (const x of xs.slice(0, PAGE_SIZE)) kept.add(x.row);
       // the pages after the first are counted from the rows the list does not draw already, so each tap shows more
       const left = xs.slice(PAGE_SIZE).filter((x) => x.row.time < win.from || x.row.time > win.to);
-      const k = ((pagesOf.get(h) || 1) - 1) * PAGE_SIZE;
+      // the rows of the fold the page was showing stay with it too (`hold`)
+      const k = Math.max(((pagesOf.get(h) || 1) - 1) * PAGE_SIZE, hold ? 1 + left.findLastIndex((x) => hold.ids.has(x.row.event.id)) : 0);
       for (const x of left.slice(0, k)) kept.add(x.row);
       if (left.length > k) foldHidden.set(h, left.slice(k));
       for (const x of left.slice(k)) inFolds.add(x.row);
@@ -729,7 +745,7 @@ export function drawnRows(m) {
   });
   // S-025 AC6: no Now row while a first open's list is unread, only its "Checking for anything newer…" line
   if (m.parts.main) row({ item: 'now', title: nowWords(m).title });
-  else row({ item: 'checking', title: PAGE_WORDS.checkingNewer });
+  else row({ item: 'checking', title: cantCheck(m) ? PAGE_WORDS.cantNewer : PAGE_WORDS.checkingNewer });
   row({ item: 'at work', title: atWorkWords(m).title });
   row({ item: 'ahead', title: PAGE_WORDS.ahead });
   return out;
@@ -787,6 +803,11 @@ function spanWords(rows, m) {
   return { k, span, thisMonth: nowD && a.y === nowD.y && a.mo === nowD.mo };
 }
 
+/** The checking can't finish as things stand, so nothing on the page says or shows that it goes on (S-027 AC2, AC3): no stop record, or no connection. */
+const cantCheck = (m) => Boolean(m.asOf && m.asOf.cant) || m.net === 'offline';
+/** Whether Now can't say yet that nothing is newer: the page is being read, or its list is a ready-made one not confirmed. */
+const nowReading = (m) => m.state === 'checking' || (m.state === 'ok' && Boolean(m.asOf));
+
 /**
  * Now, with the page's as-of time (AC14): "Now · <the last good read's time>" and the read line (how long since it was
  * read), or the being-read and can't-read lines (timeline-v56-craft.html:10078-10080).
@@ -802,7 +823,7 @@ function nowWords(m) {
   const ago = agoWords(listAt || at, m.now);
   // a page that keeps no list (the portfolio) compares nothing: it says when the project last moved, by home's read
   const moved = m.noList ? (m.lastMoved != null ? `Last moved ${agoWords(m.lastMoved, m.now)}. ` : '') : null;
-  const sub = m.state === 'checking' ? PAGE_WORDS.checkingNewer : m.state === 'cant' ? PAGE_WORDS.cantRead
+  const sub = nowReading(m) ? (cantCheck(m) ? PAGE_WORDS.cantNewer : PAGE_WORDS.checkingNewer) : m.state === 'cant' ? PAGE_WORDS.cantRead
     : m.state === 'error' ? HOME_WORDS.cantShow : moved != null ? `${moved}Read ${ago}.` : `${PAGE_WORDS.nothingNewer}. Read ${ago}.`;
   return { title, sub };
 }
@@ -1194,6 +1215,21 @@ function eventHead(e, t, m) {
 const markNodes = (e) => marksOf(e).map((x) => n('span', { class: `tl-mark${x === 'no longer kept' || x === 'time not recorded' ? ' q' : ''}` }, x));
 
 /**
+ * What a waiting step asks, in the record's own words where it gives any (S-027 AC10): its kind and its title. A commit's
+ * 40-character name, and a title that only repeats the step's code, are no words; a deploy with none asks for approval.
+ */
+function stepWords(e) {
+  const bare = (t) => t.replace(/\b[0-9a-f]{40}\b/g, '').replace(/\s+([:,.])/g, '$1').replace(/\s+/g, ' ').trim();
+  const title = typeof e.title === 'string' ? bare(e.title) : '';
+  const code_ = String(e.id || '').replace(/^[a-z ]+:/, '');
+  if (e.kind === 'deploy') {
+    const what = title.replace(/: waiting for your approval$/, '');
+    return !what || /^(a )?deploy$/i.test(what) ? 'A deploy waiting for your approval' : `A deploy waiting for your approval, “${what}”`;
+  }
+  return title && title !== e.name && title !== code_ && title !== e.id ? `${e.name}, “${title}”` : e.name;
+}
+
+/**
  * S-027 AC10: the waiting steps a row stands for where the row itself does not name them (the commit that filed them),
  * said on the row while it is the one at the pointer; and that the map's filter was taken off to show it, where it was.
  */
@@ -1201,12 +1237,12 @@ function filedNode(id, m) {
   const steps = id === m.pointer && /\/(?:commit|merge)\/[0-9a-f]{40}$/.test(id) ? m.waiting.filter((x) => x.event && heldEvent(m.events, x.event) === id) : [];
   steps.sort((a, b) => (b.id === m.tappedStep) - (a.id === m.tappedStep)); // the one tapped first
   return [
-    steps.length ? n('p', { class: 'tl-filed', 'data-k': 'tl-filed' }, `${PAGE_WORDS.filed} `, steps.map((x, i) => [i ? ', ' : null, x.name, ' ', code(x.id)])) : null,
+    steps.length ? n('p', { class: 'tl-filed', 'data-k': 'tl-filed' }, `${PAGE_WORDS.filed} `, steps.map((x, i) => [i ? '; ' : null, stepWords(x), ' ', code(x.id)])) : null,
     m.unfiltered && id === m.pointer ? n('p', { class: 'tl-filed', role: 'status', 'data-k': 'tl-unfiltered' }, PAGE_WORDS.unfiltered) : null];
 }
 /** S-027 AC10: the one line, beside Now, for a step with no row (`m.noRow`, its J4 entry): its plain words, its id after them in grey. */
 const noRowNode = (m) => (m.noRow ? n('p', { class: 'tl-norow', role: 'status', 'data-k': 'tl-no-row' },
-  `${m.noRow.name}${m.noRow.title && m.noRow.title !== m.noRow.name ? `, “${m.noRow.title}”,` : ''} ${PAGE_WORDS.noRow} `, code(m.noRow.id)) : null);
+  `${stepWords(m.noRow).replace(/”$/, '”,')} ${PAGE_WORDS.noRow} `, code(m.noRow.id)) : null);
 
 /** A step brought back in place under the row it is rolled into, in its own weight (EventWeight), its title opening its own sheet. */
 function rolledNode(event, m) {
@@ -1438,10 +1474,10 @@ export function pageNode(m, banners = []) {
   // S-025 AC6: on a first open, while any part is unread, the list draws no row: it ends "Checking for anything newer…"
   // (the page's read state above it says "Checking <project>…" once)
   if (!m.parts.main) {
-    items.push(n('p', { class: 'tl-checking tl-list-checking', 'data-row': 'checking', 'data-k': 'tl-list-checking' }, n('i', { class: 'spin', 'aria-hidden': 'true' }), PAGE_WORDS.checkingNewer));
+    items.push(n('p', { class: 'tl-checking tl-list-checking', 'data-row': 'checking', 'data-k': 'tl-list-checking' }, n('i', { class: cantCheck(m) ? 'dot' : 'spin', 'aria-hidden': 'true' }), cantCheck(m) ? PAGE_WORDS.cantNewer : PAGE_WORDS.checkingNewer));
   } else {
     items.push(n('div', { class: `tl-now${m.state === 'cant' ? ' bad' : ''}`, 'data-row': 'now', 'data-k': 'tl-now' },
-      m.state === 'checking' ? n('i', { class: 'spin', 'aria-hidden': 'true' }) : n('i', { class: 'dot', 'aria-hidden': 'true' }),
+      nowReading(m) && !cantCheck(m) ? n('i', { class: 'spin', 'aria-hidden': 'true' }) : n('i', { class: 'dot', 'aria-hidden': 'true' }),
       n('b', {}, nowW.title), n('span', { class: 's' }, nowW.sub)));
   }
   items.push(atWorkNode(m));

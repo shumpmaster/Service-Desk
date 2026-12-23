@@ -396,35 +396,74 @@ const pageReadCache = new WeakMap();
 
 // S-025 AC5: in a browser the list is built off the main thread, in a worker (tl-build.js), so no build is one long task;
 // where there is no worker (Node, or one that fails) it is built in place.
+// S-027 AC4: a phone short of memory may end the worker and tell the page nothing. One that has work and says nothing for
+// SILENT ms is ended, and a fresh one gets the same jobs; that one silent too, the page builds the lists itself.
+const SILENT = 20_000;
+const LATE = 5_000; // a timer this late was held up (the phone asleep): what it waited for had no time either
 let builder;
 function pageBuilder() {
   if (builder !== undefined) return builder;
   builder = null;
-  try {
-    if (typeof window === 'undefined' || typeof Worker === 'undefined') return builder;
-    const w = new Worker(new URL('./tl-build.js', import.meta.url), { type: 'module' });
-    const jobs = new Map();
-    let seq = 0;
-    const fail = () => { builder = null; for (const j of jobs.values()) j.done(null); jobs.clear(); try { w.terminate(); } catch { /* gone */ } };
-    w.onmessage = (e) => {
-      const d = e.data || {};
-      const j = jobs.get(d.id);
-      if (!j) return;
-      jobs.delete(d.id);
-      j.done(d.ok ? d : null);
-    };
-    w.onerror = fail;
-    w.onmessageerror = fail;
-    builder = {
-      build(input, done) {
-        const id = ++seq;
-        jobs.set(id, { done });
-        try { w.postMessage({ id, input }); } catch { jobs.delete(id); fail(); done(null); }
-      },
-    };
-  } catch {
+  if (typeof window === 'undefined' || typeof Worker === 'undefined') return builder;
+  const jobs = new Map(); // by number: { input, done }, each until its answer
+  let seq = 0;
+  let w = null;
+  let fresh = false; // it took an ended one's place, and has answered nothing yet
+  let timer = null;
+  const end = () => { if (w) try { w.terminate(); } catch { /* gone */ } w = null; };
+  const fail = () => {
     builder = null;
-  }
+    clearTimeout(timer);
+    end();
+    const left_ = [...jobs.values()];
+    jobs.clear();
+    for (const j of left_) j.done(null);
+  };
+  // the wait for the next answer, from now: only while there is work, and the page is seen (timers fire late when it is not)
+  const wait = () => {
+    clearTimeout(timer);
+    timer = null;
+    if (!jobs.size || document.visibilityState === 'hidden') return;
+    const from = Date.now();
+    timer = setTimeout(() => {
+      timer = null;
+      if (Date.now() - from > SILENT + LATE) wait();
+      else if (fresh) fail();
+      else { end(); fresh = true; if (start()) wait(); }
+    }, SILENT);
+  };
+  const start = () => {
+    try {
+      const mine = new Worker(new URL('./tl-build.js', import.meta.url), { type: 'module' });
+      w = mine;
+      // nothing an ended one still says is heard
+      mine.onmessage = (e) => {
+        const d = e.data || {};
+        const j = w === mine ? jobs.get(d.id) : null;
+        if (!j) return;
+        jobs.delete(d.id);
+        fresh = false;
+        wait();
+        j.done(d.ok ? d : null);
+      };
+      mine.onerror = mine.onmessageerror = () => { if (w === mine) fail(); };
+      for (const [id, j] of jobs) mine.postMessage({ id, input: j.input });
+      return true;
+    } catch {
+      fail();
+      return false;
+    }
+  };
+  if (!start()) return builder;
+  if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', () => { if (w) wait(); });
+  builder = {
+    build(input, done) {
+      const id = ++seq;
+      jobs.set(id, { input, done });
+      try { w.postMessage({ id, input }); } catch { fail(); return; }
+      if (timer == null) wait();
+    },
+  };
   return builder;
 }
 

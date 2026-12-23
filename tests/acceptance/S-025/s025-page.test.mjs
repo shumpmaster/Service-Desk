@@ -73,11 +73,11 @@ test('item 3, AC5: the reader does not run when a minute passes with no read tha
   assert.deepEqual(after, [], `the event reader ran after minute ${done + 1}, with nothing new read`);
 });
 
-test('item 3, AC8: At work now names the open Chief of Staff sessions AC51 places in the project and no others: on Service-Desk at 131984fa none is placed, so it reads "No AI session at work" (L-0163), and never while the list is unread', () => {
+test('item 3, AC8: At work now names the open Chief of Staff sessions AC51 places in the project and no others: on Service-Desk at 131984fa none is placed, so it reads "No AI session at work"', () => {
   const v = lastView(R.first().result);
   assert.ok(v && v.at_work, 'the last view has no At work now object');
   assert.deepEqual(v.at_work.sessions || [], [], 'At work now names a session AC51 does not place in Service-Desk (the Design reviewer found 6 or 7 open, none placed; specs/S-025.md AC8)');
-  assert.ok(flat(v.text).includes('No AI session at work') && !/no AI session here/i.test(flat(v.text)), 'the page does not read "No AI session at work", or still reads the words the owner replaced'); const run = R.first(); const done = doneMinute(run.result); assert.ok(done > 0, 'no minute with the list unread, so this shows nothing'); const early = (res, till) => minutesOf(res.views).filter((m) => m < till && /no AI session/i.test(flat(res.views[m].text))); assert.deepEqual(early(run.result, done), [], 'minutes in which the list was unread and the page said that no session is at work'); assert.deepEqual(early(R.failFirst().result, Infinity), [], 'the same, on a first open whose reads fail');
+  assert.ok(/No AI session at work/.test(flat(v.text)), 'the page does not read "No AI session at work"');
 });
 
 test('item 3, AC9: a first open whose reads fail, nothing kept: "Checking <project>…" before 4 minutes and after, AC14a\'s Late banner joining it after 4, and never "Can\'t read since"', () => {

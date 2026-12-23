@@ -38,7 +38,7 @@ test('J15, AC49: the session lines\' open session is beside the runs, with its "
   const start = JSON.parse(data.projects[0].files[`sessions/chief-of-staff/${SESSION}.jsonl`].split('\n')[0]);
   assert.ok(has(r, 'Set out to:'), 'no "Set out to:" line (AC49)');
   assert.ok(has(r, start.doing), `the session's doing line is not shown: ${JSON.stringify(start.doing)}`);
-  assert.ok(!has(r, 'No AI session at work'), 'At work now says "No AI session at work" while a session and runs are at work');
+  assert.ok(!/no AI session/i.test(flat(r.text)), 'At work now says "No AI session at work" while a session and runs are at work');
 });
 
 test('J15: a run started and finished between two reads is not at work, but is shown as its event', () => {
@@ -79,7 +79,7 @@ test('J15 awkward: the read fails -> the project\'s Can\'t read state and the pi
   failed.projects[0].read_at = { ok: iso(instant(data.now) - 10 * 60000), failed: iso(instant(data.now) - 60000) };
   const r = view(failed, { address: at() });
   assert.equal(r.at_work.pipeline, 'unknown', 'the pipeline is not "unknown" after a failed read');
-  assert.ok(!has(r, 'No AI session at work'), '"No AI session at work" shown after a failed read');
+  assert.ok(!/no AI session/i.test(flat(r.text)), '"No AI session at work" shown after a failed read');
   assert.ok(/can(no|')t read since/i.test(flat(r.text)), 'the project\'s Can\'t read state is not shown (AC16)');
 });
 

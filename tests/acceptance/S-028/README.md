@@ -63,11 +63,11 @@ Changed, as S-028 names them: tests/acceptance/S-020/s020-d2-ac12-13-53-56-words
 
 Meaning only, words unchanged ("home's rows", or the project's, are the rows of the panel opened there, by the adapter): s020-j4-waiting.test.mjs:128 and :183-190; s020-d2-ac12-13-53-56-words.test.mjs:145 (:159, :160); s020-d2-ac9-14-16-54-home.test.mjs:108 and :120; s020-d2-j7-outside-check.test.mjs:47; tests/acceptance/S-018/d2-j15-at-work.test.mjs:107-114 (L-0140).
 
-Changed on the owner's new words for an empty "At work now" (L-0163, L-0164): S-018/d2-j15-at-work.test.mjs:41, :53, :66, :77 and :82, S-025/s025-page.test.mjs:76 and :80, and checks/S-018/review-rubric-d2.md:29, the old words' places and nothing else, but that S-025's now also looks at every minute in which the list is unread.
+Changed on the owner's new words for an empty "At work now" (L-0163, L-0164): S-018/d2-j15-at-work.test.mjs:41, :53, :66, :77 and :82, S-025/s025-page.test.mjs:76 and :80, and checks/S-018/review-rubric-d2.md:29 (S-025/README.md:104 with them): the old words' places and nothing else. J15's two "never" checks (:41, :82) look for "no AI session" in any case, so they still hold if the words change once more. What L-0163 adds is in s028-atwork.test.mjs.
 
 ## Read here, not said in so many words
 
-- **A question's row** (rows, AC7) is the commit that asked it, the one S-027's Show on timeline opens. It is not the merge that brought it to main: that row's line counts it.
+- **A question's row** (rows, AC7) is the commit that asked it, the one S-027's Show on timeline opens. It is not the merge that brought it to main: that row's line counts it. Rolled into its merge, a waiting question is still "its own row at its place in the list" (AC6), as today: once the merge is opened its row is there, amber and saying so.
 - **The top line** (cards, AC1) as L-0164 reads it: one line wherever its parts fit, else a second, nothing cut and the kind never split.
 
 ## The proof
@@ -115,4 +115,4 @@ Try AC2 to AC5, AC7 and AC8 on a real one, with VoiceOver, before the owner is a
 ## Not covered
 
 - **A session's start that waits on the owner** is expected amber: AC7 lists session rows as uncoloured, and J2 puts `waiting on you` first; J2's order is followed. No such record exists today.
-- A rolled-up row with a failed or waiting step shown inside it: no record the desk reads today makes one, so only made-up records hold it.
+- A failed step shown inside a rolled-up row: no record the desk reads today makes one, so only made-up records hold it. A waiting one is covered by a real merge that brings a question (s028-rows.test.mjs).

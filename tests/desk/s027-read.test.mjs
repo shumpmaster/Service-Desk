@@ -206,14 +206,14 @@ test('AC10: an address typed, followed or set by a script lands as a tap does, t
 // ---------- the words ----------
 const model = (over = {}) => pageModel({ now: NOW, project: REPO, events: MANY, levels: levelsOf(MANY, {}), files: {}, sessions: [], runsActive: [], read: { ok: NOW, failed: null }, waiting: [], ...over });
 
-test('AC2, AC3: where checking can\'t finish, with no stop record or no connection, Now has no spinner and does not say it goes on', () => {
+test('AC2, AC3: where checking can\'t finish, with no stop record, pull requests or connection, Now has no spinner and does not say it goes on', () => {
   const spins = (m) => all(pageNode(m), (x) => x.attrs.class === 'spin' && x.tag === 'i').length;
   const reading = { unreadParts: { records: true } };
   const nowOf = (m) => textOf(key(pageNode(m), 'tl-now'));
   const on = model({ ...reading, asOf: { at: NOW, cant: false } });
   assert.match(nowOf(on), /Checking for anything newer…/);
   assert.ok(spins(on) > 0);
-  for (const over of [{ ...reading, asOf: { at: NOW, cant: true } }, { asOf: { at: NOW, cant: true } }, { ...reading, asOf: { at: NOW, cant: false }, net: 'offline' }]) {
+  for (const over of [{ ...reading, asOf: { at: NOW, cant: true } }, { asOf: { at: NOW, cant: true } }, { ...reading, asOf: { at: NOW, cant: false }, pullsFailed: NOW }, { ...reading, asOf: { at: NOW, cant: false }, net: 'offline' }]) {
     const m = model(over);
     assert.match(nowOf(m), /Can’t check for anything newer$/);
     assert.equal(key(pageNode(m), 'tl-now').children.filter((x) => x.attrs && x.attrs.class === 'spin').length, 0);

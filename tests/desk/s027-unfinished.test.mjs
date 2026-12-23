@@ -3,7 +3,7 @@
 // device may use: the ready-made one is asked for as on a new device, and the read goes on only where none is to be had.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { NEW, OLD, STOP_BLOB, at, before, github, merged, opening, phoneOf } from './s027-opening.mjs';
+import { NEW, OLD, Q2_BLOB, STOP_BLOB, at, before, github, merged, opening, phoneOf } from './s027-opening.mjs';
 import { READY_VERSION } from '../../src/lib/ready.js';
 import { pageStoreName } from '../../src/lib/scheduler.js';
 import { SD } from './helpers.mjs';
@@ -133,6 +133,77 @@ test('S-027 AC4: an older page still open keeps its unfinished read over the rea
   const got = await b.look(5);
   assert.deepEqual([q.parts, got.grey, got.rows], [['list', 'reads'], false, want.rows]);
   await b.stop();
+});
+
+test('S-027 AC4: a read finished only now and kept before the next check of GitHub is a whole one at the next opening, however much is newer by then', async () => {
+  const { phone } = await unfinishedPhone();
+  const o = await opening(at - 3_600_000, github(OLD, before, answersAll()), phone, null, () => LATE);
+  assert.equal((await o.look(40)).grey, false, 'whole between two checks: its reading began at 30 seconds');
+  await o.stop();
+  assert.ok(Number.isFinite(phone.pages.load(NAME).keptAt), 'kept with a time');
+  const q = asks();
+  const b = await opening(at, github(NEW, merged, { pulls: 'answers', hold: encodeURIComponent('research/Q-002.md') }), phone, null, q.answer);
+  assert.ok((await b.look(5)).rows.length > 0);
+  assert.deepEqual(q.parts, []);
+  await b.stop();
+});
+
+/** GitHub that never gives some files: their histories, and their texts, answered with an error each time. */
+const without = (gh, paths, blobs = []) => {
+  const f = gh.f;
+  gh.f = (u, i) => (paths.includes(new URL(String(u)).searchParams.get('path')) || blobs.some((b) => String(u).endsWith(`/git/blobs/${b}`)) ? Promise.resolve(new Response('{}', { status: 502 })) : f(u, i));
+  return gh;
+};
+const undated = (o) => o.events().filter((e) => e.occurred_at === 'not recorded' && e.recorded_at === 'not recorded').length;
+/** The phone after a whole read of its own in which GitHub never gave most files' histories. */
+async function gaveUpPhone() {
+  const k = (await wholePhone()).pages.load(NAME);
+  const phone = phoneOf();
+  const o = await opening(at - 7_200_000, without(github(OLD, before, answersAll()), Object.keys(k.adding).sort().slice(2)), phone, null, NONE);
+  for (let n = 0; n < 40 && !undated(o); n++) await o.look(60);
+  assert.ok(undated(o) > 0, 'rows without their times');
+  assert.equal((await o.look(60)).grey, false, 'whole, as far as GitHub gives it');
+  await o.stop();
+  assert.ok(Number.isFinite(phone.pages.load(NAME).keptAt));
+  return phone;
+}
+for (const which of ['this desk', '9eb18f03, which kept no word of it']) {
+  test(`S-027 AC4: a read that gave up on some files, kept by ${which}, is no whole one: the set is asked for, and no row without its time is drawn`, async () => {
+    const phone = await gaveUpPhone();
+    if (which !== 'this desk') { const { short, ...k } = phone.pages.load(NAME); phone.pages.save(NAME, k); }
+    let land;
+    const q = asks();
+    const o = await opening(at, github(NEW, merged, answersAll()), phone, new Promise((r) => { land = () => r(null); }), q.answer);
+    assert.deepEqual([(await o.look(1)).rows, q.parts], [[], ['list']]);
+    land();
+    const v = await o.look(5);
+    assert.deepEqual([v.grey, v.rows.length > 0, undated(o)], [false, true, 0]);
+    await o.stop();
+  });
+}
+
+test('S-025 AC4: a read that gave up on some files, and no set to be had: it is drawn all the same, as soon as that is known', async () => {
+  const phone = await gaveUpPhone();
+  const o = await opening(at, github(OLD, before, { pulls: 'answers', hold: 'path=' }), phone, null, NONE);
+  assert.ok((await o.look(1)).rows.length > 0);
+  await o.stop();
+});
+
+test('S-027 AC4: one newer file GitHub never gives, joined onto a list from a set: every later opening draws that list at once and asks for no set', async () => {
+  const phone = phoneOf();
+  const bad = () => without(github(NEW, merged, answersAll()), ['research/Q-002.md'], [Q2_BLOB]);
+  const a = await opening(at, bad(), phone);
+  for (let n = 0; n < 40 && (await a.look(60)).grey; n++);
+  await a.stop();
+  assert.ok(phone.pages.load(NAME).set);
+  for (const n of [1, 2, 3]) {
+    const q = asks();
+    const o = await opening(at + n * 3_600_000, bad(), phone, null, q.answer);
+    assert.ok((await o.look(0)).rows.length > 0, `opening ${n}`);
+    await o.look(900);
+    assert.deepEqual(q.parts, [], `opening ${n}`);
+    await o.stop();
+  }
 });
 
 test('S-025 AC4: a whole list with newer records still to read is a list all the same: it is drawn at once and no set is asked for', async () => {

@@ -25,6 +25,7 @@ export const NEW = git(['rev-parse', 'main']).trim();
 const MERGE = git(['rev-parse', 'main~1']).trim();
 export const OLD = git(['rev-parse', 'main~2']).trim();
 export const STOP_BLOB = git(['rev-parse', 'main:intake/desk-ready-list.json']).trim();
+export const Q2_BLOB = git(['rev-parse', 'main:research/Q-002.md']).trim();
 const main = (sha) => git(['update-ref', 'refs/remotes/origin/main', sha]);
 main(OLD);
 export const before = fixedPulls(SD, git);
@@ -106,7 +107,7 @@ export async function opening(start, gh, phone, before_ = null, answer = null) {
     const text = walk(pageNode(m));
     return { grey: Boolean(pg.asOf) || !pg.events || Object.values(pg.unread).some(Boolean), rows: (pg.events || []).map((e) => e.kind), pull: (pg.events || []).some((e) => e.kind === 'pull request' && e.state_word === 'Merged' && /quieter bell/i.test(`${e.title}${JSON.stringify(e)}`)), text };
   };
-  return { look, desk, stop: async () => { desk.keepPages(); await settle(); desk.stop(); } };
+  return { look, events: () => world().pages[SD.repo].events || [], stop: async () => { desk.keepPages(); await settle(); desk.stop(); } };
 }
 /** A phone's own storage, which a later opening finds as the last left it. */
 const storage = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)); }, removeItem: (k) => { m.delete(k); } }; };

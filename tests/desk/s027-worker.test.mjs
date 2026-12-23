@@ -48,12 +48,14 @@ async function phone(says, run, open = NAMES.slice(0, 1)) {
     const world = () => deskWorld(open.map((x) => ({ project: projectOf(x), model: d.desk.model(x), snap: d.desk.snapshot(x) })), d.desk, d.clock.now());
     const settle = () => new Promise((f) => { setImmediate(f); });
     /** The page drawn: whether it is grey or still has no list, its rows, and what it says it can't do. */
-    const draw = async (name = NAMES[0]) => {
-      await settle();
+    const paint = (name = NAMES[0]) => {
       const main = dom.document.createElement('main');
       main.append(tl.view(page(name), world()).node);
       return { rows: main.querySelectorAll('[data-event]').length, whole: !main.querySelector('.tl-pp.reading') && main.querySelectorAll('[data-event]').length > 0, cant: /can.t (read|build|show)|couldn.t/i.test(main.textContent) };
     };
+    const draw = async (name) => { await settle(); return paint(name); };
+    /** A screen of its own, which the desk's redraws paint over, as sandbox.js's do: what is on it, and how often it was painted. */
+    const screen = () => { const on = { times: 0 }; const over = () => { const v = paint(); on.times += 1; on.whole = v.whole; on.rows = v.rows; }; d.desk.redraw = over; over(); return on; };
     const state = async (name) => { const v = await draw(name); return v.whole ? 'whole' : v.cant ? 'said wrong' : 'waiting'; };
     const fire = () => { for (const [id, x] of [...timers]) if (x.at <= t && timers.delete(id)) x.f(); };
     /** Seconds go by, a second at a time, as on a phone awake. */
@@ -67,7 +69,7 @@ async function phone(says, run, open = NAMES.slice(0, 1)) {
     const given = new Set();
     const post = globalThis.Worker.prototype.postMessage;
     globalThis.Worker.prototype.postMessage = function noted(m) { given.add(m.id); return post.call(this, m); };
-    await run({ workers, state, draw, seconds, asleep, seen, push, inPage: () => pageBuilds.n - given.size });
+    await run({ workers, state, draw, screen, settle, seconds, asleep, seen, push, inPage: () => pageBuilds.n - given.size });
   } finally {
     Object.assign(globalThis, { setTimeout: kept.setTimeout, clearTimeout: kept.clearTimeout });
     if (kept.Worker === undefined) delete globalThis.Worker; else globalThis.Worker = kept.Worker;
@@ -293,6 +295,69 @@ test('a worker that says it failed: the page builds that list at once, and the n
     await push();
     await state();
     assert.equal(await state(), 'whole');
+  });
+});
+
+test('no worker to be had: the list is on the screen once the drawing that asked for it has ended, with no other to wait for, and so is each later one', async () => {
+  await phone(() => 'silent', async ({ screen, settle, push }) => {
+    globalThis.Worker = class { constructor() { throw new Error('not here'); } };
+    const on = screen();
+    await settle();
+    assert.deepEqual([on.whole, on.times], [true, 2]);
+    for (const k of [1, 2]) {
+      await push();
+      const again = screen();
+      await settle();
+      assert.deepEqual([again.whole, again.rows, again.times], [true, on.rows + k, 2]);
+    }
+  });
+  // nor is a list a worker won't take
+  await phone(() => 'answers', async ({ screen, settle }) => {
+    globalThis.Worker.prototype.postMessage = () => { throw new Error('can\'t be copied'); };
+    const on = screen();
+    await settle();
+    assert.deepEqual([on.whole, on.times], [true, 2]);
+  });
+});
+
+test('a project\'s newer list keeps the place in line of the one before it, and once built goes behind the other project\'s', async () => {
+  await phone(() => 'silent', async ({ workers, state, seconds, push }) => {
+    const [a, b] = NAMES;
+    const line = (w) => w.jobs.map((m) => m.input.projects[0].repo || m.input.projects[0].project);
+    await state(a);
+    const first = line(workers[0]);
+    assert.equal(new Set(first).size, 2, 'the setting: a list for each project');
+    await push(a);
+    await state(a);
+    await seconds(20);
+    assert.deepEqual(line(workers[1]), first, 'the newer one where the older one was');
+    await seconds(60);
+    assert.equal(await state(a), 'whole');
+    await push(a);
+    await state(a);
+    assert.deepEqual(line(workers[2]), [first[1], first[0]]);
+    await seconds(60);
+    assert.equal(await state(b), 'whole', 'however often the first has a new list');
+  }, NAMES);
+});
+
+test('after a list the page had to build, the next has one worker, not two, till one answers', async () => {
+  await phone((n) => (n === 3 ? 'answers' : 'silent'), async ({ workers, state, seconds, push, inPage }) => {
+    await state();
+    await seconds(80);
+    assert.deepEqual([await state(), workers.length, inPage()], ['whole', 2, 1]);
+    await push();
+    await state();
+    await seconds(59);
+    assert.equal(await state(), 'waiting');
+    await seconds(1);
+    assert.deepEqual([await state(), workers.length, inPage()], ['whole', 3, 2]);
+    await push();
+    await state();
+    assert.deepEqual([await state(), workers.length, inPage()], ['whole', 4, 2]);
+    await push();
+    await state();
+    assert.deepEqual([await state(), workers.length], ['whole', 4]);
   });
 });
 

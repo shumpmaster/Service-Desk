@@ -399,6 +399,7 @@ const pageReadCache = new WeakMap();
 // S-027 AC4: a phone short of memory may end the worker and tell the page nothing. One that has work and says nothing for
 // SILENT ms is ended, and a fresh one gets the same jobs. That one silent too, or one that fails, the page builds the list
 // first in line itself, and what comes after goes to a worker again: a build in the page holds it up for its whole length.
+// After such a list the next has one worker to wait for, not two, till one has answered.
 const SILENT = 20_000;
 const LONG = 60_000; // till its code has come, which a poor network can hold up; and for the second, whose build may be slow
 const LATE = 5_000; // a timer this late was held up (the phone asleep): what it waited for had no time either
@@ -407,11 +408,11 @@ function pageBuilder() {
   if (builder !== undefined) return builder;
   builder = null;
   if (typeof window === 'undefined' || typeof Worker === 'undefined') return builder;
-  const jobs = new Map(); // by number, in line: { of, input, done }, each until its answer, and a project's newest alone
+  const jobs = new Map(); // in line, by project: { id, input, done }, its newest list until the answer. A newer one keeps the place of the one before it
   let seq = 0;
   let w = null;
   let loaded = false; // its code has come: it has said so
-  let fresh = false; // it took a silent one's place, and has answered nothing yet
+  let last = false; // none has answered since one was silent or failed: this one silent too, the page builds
   let timer = null;
   const stop = () => {
     clearTimeout(timer);
@@ -426,14 +427,16 @@ function pageBuilder() {
     timer = null;
     if (!w || !jobs.size || document.visibilityState === 'hidden') return;
     const from = Date.now();
-    const most = loaded && !fresh ? SILENT : LONG;
+    const most = loaded && !last ? SILENT : LONG;
     timer = setTimeout(() => {
       timer = null;
       if (Date.now() - from > most + LATE) wait();
-      else if (fresh) toPage();
-      else { stop(); fresh = true; start(); }
+      else if (last) toPage();
+      else { stop(); last = true; start(); }
     }, most);
   };
+  // told once the drawing that may have asked for it has ended: the one it leads to is then the last
+  const refuse = (j) => { queueMicrotask(() => j.done(null)); };
   const start = () => {
     try {
       const mine = new Worker(new URL('./tl-build.js', import.meta.url), { type: 'module' });
@@ -442,42 +445,41 @@ function pageBuilder() {
       mine.onmessage = (e) => {
         if (w !== mine) return;
         const d = e.data || {};
-        const j = jobs.get(d.id);
         loaded = true;
-        if (d.id != null) fresh = false;
-        jobs.delete(d.id);
+        if (d.id != null) last = false;
+        const [of, j] = [...jobs].find((x) => x[1].id === d.id) || [];
+        jobs.delete(of);
         wait();
         if (j) j.done(d.ok ? d : null);
       };
       mine.onerror = mine.onmessageerror = () => { if (w === mine) toPage(); };
-      for (const [id, j] of jobs) mine.postMessage({ id, input: j.input });
+      for (const j of jobs.values()) mine.postMessage({ id: j.id, input: j.input });
       wait();
     } catch { // none can be had: the page builds what waits
       stop();
-      fresh = false;
+      last = true;
       const all = [...jobs.values()];
       jobs.clear();
-      for (const j of all) j.done(null);
+      for (const j of all) refuse(j);
     }
   };
   // the first in line is the page's own, the rest a new worker's
   const toPage = () => {
     stop();
-    fresh = false;
+    last = true;
     const [first] = jobs;
     if (first) jobs.delete(first[0]);
     if (jobs.size) start();
-    if (first) first[1].done(null);
+    if (first) refuse(first[1]);
   };
   start();
   if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', wait);
   builder = {
     build(of, input, done) {
-      const id = ++seq;
-      for (const [k, j] of jobs) if (j.of === of) jobs.delete(k); // overtaken: its answer would not be drawn
-      jobs.set(id, { of, input, done });
+      const j = { id: ++seq, input, done };
+      jobs.set(of, j);
       if (!w) { start(); return; }
-      try { w.postMessage({ id, input }); } catch { jobs.delete(id); done(null); return; }
+      try { w.postMessage({ id: j.id, input }); } catch { jobs.delete(of); refuse(j); return; }
       if (timer == null) wait();
     },
   };

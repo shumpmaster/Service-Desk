@@ -2092,7 +2092,7 @@ scope: P-005
 expires: never
 asked: S-046 (Personal-Org-Operating-Model L-0175, its pull request #74, merged on the owner's PASS) is taken by each project with its own ledger entry.
 decision: Taken: asks_merge.py is the model's file unchanged, and the list's job runs every six hours as a backstop, not every 15 minutes. After a missed start a list can be about six hours old, longer if that run fails too. A copy of any list still needed is saved before its withdrawal is filed.
-licenses_next: nothing until the owner's verdict on the workflow change, in its own pull request
+licenses_next: nothing until the owner's verdict on the workflow change, in pull request #614
 options_considered: keeping the 15-minute schedule beside the new start
 decided_by: owner ("Yes, approve it (Recommended)" to S-046, L-0149); the workflow change waits for the owner's verdict
 proposed_by: chief-of-staff

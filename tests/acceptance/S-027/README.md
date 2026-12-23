@@ -149,7 +149,16 @@ On 23 December 2026 a change to the desk left Model-Lab grey for a minute on a n
 
 s027-grey.test.mjs opens each real project, at AC1's commits and one push behind, on a new phone at the wall's own clock, and holds one thing: the grey is gone without waiting for the next minute's calls. Calls come back a minute after they were made (AC8), so a grey that waits for them goes after 59 seconds or more; one that does not went within 6. The check parts the two at 50 seconds from the project's first check, and holds no time closer than that. **It needs `S018_CLONES`, and fails without it.**
 
-**With many steps waiting in Service-Desk,** made up, so it needs no clones: 45 and 120 questions wait there and Model-Lab's page opens on a new phone. Every project's grey waits for the stop record on Service-Desk's main (AC2), and the desk read that behind Service-Desk's own waiting steps, so enough of them put it off to the next minute. This is older than the change above: at 1d9bd2bd the 45 took 60 seconds and the 120 took 121. `S027_DESK=right` passes both.
+**With many steps waiting in Service-Desk,** made up, so it needs no clones: 45 and 120 questions wait there and Model-Lab's page opens on a new phone. Every project's grey waits for the stop record on Service-Desk's main (AC2), and the desk read that behind Service-Desk's own waiting steps, so enough of them put it off to the next minute. This is older than the change above: at 1d9bd2bd the 45 took 60 seconds and the 120 took 121. `S027_DESK=right` passes both. The reading is L-0170: the stop record is read within the first minute's calls, however many steps wait.
+
+**What it can't see:**
+
+- a grey of 20 to 50 seconds, past AC1's limit but no wait for the next minute;
+- a weak signal, a slow phone or GitHub's own delays: it has none of them (s027-measure.mjs has all three);
+- pull requests: the clones hold none;
+- the projects as they grow after the freeze: it opens them at AC1's commits.
+
+`S027_DESK=right` has not been run on the three real projects, only on the made-up cases; that they can pass is shown by the desk at 1d9bd2bd. On a busy machine, run the file alone before believing a red.
 
 ## Not covered here
 

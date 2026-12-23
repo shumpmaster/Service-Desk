@@ -2198,3 +2198,30 @@ options_considered: naming every pull request as a sprint in the plan, which wou
 decided_by: chief-of-staff (a record of what the owner said)
 proposed_by: owner
 reversibility: reversible
+
+## L-0159 — An Outcome line after a blank line stays unread until the lists' version next moves
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: L-0156 found review files whose Outcome the timeline shows as "not recorded", because a blank line stands before it. Mend it now, or later?
+decision: Later, with the next change that moves the lists' version. The outcomes are stored in the lists, so a mend alone means a new version and a workflow approval in three projects. Until then a review's Outcome stands on the line under its Verdict. "Waiting since" (every question's time was too early) needs no new version and goes ahead by itself.
+licenses_next: the "Waiting since" mend's review and pull request
+options_considered: a release of its own now, for 20 files on Service-Desk's main
+decided_by: chief-of-staff (under L-0070)
+proposed_by: builder
+reversibility: reversible
+
+## L-0160 — M7's finished mends, in one entry: the known limit on frozen dates stands
+date: 2026-12-23
+type: ruling
+supersedes: [L-0112, L-0114, L-0115, L-0119, L-0128]
+scope: P-005
+expires: never
+asked: The scope pack is full. Five rulings whose work is merged can stand as one.
+decision: Their work is on main, and the owner's words stand in them. Still in force: a frozen spec's date can be wrong, on a kept device or a fresh one, where GitHub's file history skips the freeze or a merge hides a change and its undoing. Reading such a history again, a revision of S-025, stays an item for after M7.
+licenses_next: nothing new
+decided_by: chief-of-staff (housekeeping; the rulings are the owner's, named in each entry)
+proposed_by: chief-of-staff
+reversibility: reversible

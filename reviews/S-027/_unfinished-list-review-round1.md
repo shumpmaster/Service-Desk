@@ -1,5 +1,4 @@
 Verdict: PASS
-
 Outcome: 21c00f26 mends the fault: a phone holding a half-finished list now asks for the ready-made one and ends with the same list as a new phone. I found no mixing and nothing slower for the phones you asked about. One rare way to stay stuck remains, and we don't know that the owner's phone isn't in it.
 
 ## The hardest points

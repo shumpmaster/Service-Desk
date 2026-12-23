@@ -1,5 +1,4 @@
 Verdict: PASS
-
 Outcome: 2b54b3dc closes the "gave up" case, and one file GitHub never gives doesn't make a phone fetch the ready-made list at every opening. One side effect should be mended soon: a phone with a nearly whole list of its own shows nothing while it is offline.
 
 I read that commit only. This PASS does not stand in for the locked check or the browser steps, which I have not seen.

@@ -79,7 +79,7 @@ function refuse(p, w) { why(p).push({ commit: p.list ? p.list.from.commit : null
 const clockOf = () => { let t = 0; let last = now(); const id = setInterval(() => { const n = now(); if (F === 'hidden' || (!document.hidden && navigator.onLine)) t += n - last; last = n; }, 100); return { get ms() { return t; }, end: () => clearInterval(id) }; };
 async function first(p) {
   const run = (p.run1 = (p.run1 || 0) + 1); const live = () => p.run1 === run && !p.list; const c = clockOf(); let tries = 0; const wait = async (ms) => { const e = now() + ms; while (live() && now() < e) await sleep(150); }; let free; if (!firstWait) { firstWait = new Promise((k) => { free = k; }); (async () => { p.arrived = now(); while (live() && !(now() - Math.max(p.arrived, p.asked || 0) > 3000)) await sleep(60); free(); })(); }
-  (async () => { while (live() && c.ms < 30000) await sleep(60); if (live()) today(p); })(); if (p.noSets) { today(p); return; }
+  (async () => { while (live() && c.ms < (F === 'late-read' ? 45000 : 30000)) await sleep(60); if (live()) today(p); })(); if (p.noSets) { today(p); return; }
   while (live()) {
     if ((document.hidden || !navigator.onLine) && !window.__first) { await sleep(200); continue; }
     const r = await ask(p, 'list'); if (F === 'late-over' && r.o && p.list && !p.list.from) { show(p, { from: { version: r.o.version, commit: r.o.commit, run: r.o.run }, events: r.o.events, asOf: r.o.made_at, data: null, head: r.o.commit }); second(p); return; } if (!live()) break; if (F === 'late-lost' && p.reading) break;
@@ -92,7 +92,7 @@ async function first(p) {
 async function second(p) {
   const l = p.list; for (let i = 0; p.list === l && !l.data; i += 1) {
     if (document.hidden) { await sleep(300); continue; } const r = await ask(p, 'reads', l.from.commit); if (p.list !== l) return;
-    if (r.refused) { refuse(p, r.why); return; } if (r.none) { const n = await ask(p, 'list'); if (p.list !== l) return; if (n.o) { show(p, { from: { version: n.o.version, commit: n.o.commit, run: n.o.run }, events: n.o.events, asOf: n.o.made_at, data: null, head: n.o.commit }); second(p); return; } await sleep(15000); continue; } if (r.again) { if (F === 'start-over') { await ask(p, 'list'); if (p.list !== l) return; } await sleep(i ? r.again : 500); continue; }
+    if (r.refused) { refuse(p, r.why); return; } if (r.none) { const n = await ask(p, 'list'); if (p.list !== l) return; if (n.o) { show(p, { from: { version: n.o.version, commit: n.o.commit, run: n.o.run }, events: n.o.events, asOf: n.o.made_at, data: null, head: n.o.commit }); second(p); return; } await sleep(15000); continue; } if (r.again) { if (F === 'start-over') { await ask(p, 'list'); if (p.list !== l) return; } await sleep(i ? r.again : F === 'slow-again' ? 7000 : 500); continue; }
     if (F !== 'no-text') for (const [s, t] of Object.entries(r.o.texts)) if (await blobSha(t) !== s) { refuse(p, 'text'); return; } l.data = r.o; keep(p); await confirm(p).catch(() => {}); return;
   }
 }

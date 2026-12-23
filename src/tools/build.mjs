@@ -132,7 +132,7 @@ for (const root of ['functions', 'lib', 'public']) {
   // the page's own code, and that of the worker which builds a list (timeline.js pageBuilder)
   for (const f of ['app.js', 'tl-build.js']) add(f);
   const [from, to] = ['<!-- the page\'s code, all at once: written by tools/build.mjs -->\n', '<!-- /code -->\n'];
-  const links = [...['sandbox.css', 'timeline.css'].map((f) => `<link rel="preload" as="style" href="${f}">\n`), ...[...code].sort().map((f) => `<link rel="modulepreload" href="${f}">\n`)].join('');
+  const links = [...['sandbox.css', 'timeline.css'].map((f) => `<link rel="preload" as="style" fetchpriority="low" href="${f}">\n`), ...[...code].sort().map((f) => `<link rel="modulepreload" fetchpriority="low" href="${f}">\n`)].join('');
   const html = read('public/index.html');
   const [i, k] = [html.indexOf(from), html.indexOf(to)];
   if (i < 0 || k < i) errors.push('public/index.html has no place for the page\'s code (its two comments)');

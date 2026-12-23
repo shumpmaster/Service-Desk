@@ -648,7 +648,7 @@ test('AC42: no packages, the security headers and CSP unchanged, nothing from an
   // From S-027 (AC4): the first part's early request, and every code file asked for at once (tools/build.mjs writes the
   // list and `build.mjs` alone checks it), its files the desk's own.
   const early = '<script src="early.js"></script>\n';
-  const files = /<!-- the page's code, all at once: written by tools\/build\.mjs -->\n((?:<link rel="(?:preload" as="style|modulepreload)" href="[a-z0-9/-]+\.(?:css|js)">\n)+)<!-- [^\n]* -->\n/;
+  const files = /<!-- the page's code, all at once: written by tools\/build\.mjs -->\n((?:<link rel="(?:preload" as="style|modulepreload)" fetchpriority="low" href="[a-z0-9/-]+\.(?:css|js)">\n)+)<!-- [^\n]* -->\n/;
   assert.ok(html.includes(early) && files.test(html), 'the early request and the list of code files');
   assert.equal(html.replace(early, '').replace(files, '').replace(AC75_LINKS, '').replace('<header id="top" hidden>', '<header id="top">').replace('<footer id="foot" hidden>', '<footer id="foot">'), at('index.html'));
   const css = readFileSync(`${SRC}/public/sandbox.css`, 'utf8');

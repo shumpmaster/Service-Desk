@@ -42,7 +42,7 @@
       var ctl = new AbortController();
       var timer = setTimeout(function () { ctl.abort(); }, 90000);
       return fetch('/api/ready?project=' + encodeURIComponent(repo) + '&version=' + VERSION + '&part=list',
-        { credentials: 'same-origin', redirect: 'manual', cache: 'no-store', signal: ctl.signal }).then(function (res) {
+        { credentials: 'same-origin', redirect: 'manual', cache: 'no-store', priority: 'high', signal: ctl.signal }).then(function (res) {
         bytes();
         if (res.status !== 200) return { status: res.status, headers: res.headers, bytes: null };
         var parts = [];

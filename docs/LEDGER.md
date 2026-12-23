@@ -2267,3 +2267,18 @@ options_considered: choice B for each of the three; keeping the old words
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-23: "I approve", to the two questions above)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0164 — A card's top line wraps rather than cuts a long name, and L-0163's words reach every locked check on the old ones
+date: 2026-12-23
+type: reading
+supersedes: []
+spec: S-028
+scope: P-005
+expires: never
+asked: S-028 AC1 wants a card's number, project and kind "on one line", and "nothing cut at 360 px, or at 200% text size". "Personal-Org-Operating-Model" doesn't fit beside its kind on a narrow phone, so one of the two must give. And two locked files, not one, hold the old empty "At work now" words.
+decision: Nothing is cut: the line stays one line wherever it fits, and otherwise takes a second. The kind is never split. L-0163 covers every locked check that names the old words; their Check author corrects each, and nothing else in them.
+licenses_next: the mend of the top line; the words in tests/acceptance/S-018/d2-j15-at-work.test.mjs and S-025's page test
+options_considered: cutting the project's name with an ellipsis
+decided_by: chief-of-staff (under L-0070)
+proposed_by: builder
+reversibility: reversible

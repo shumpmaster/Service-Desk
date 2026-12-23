@@ -2009,3 +2009,17 @@ options_considered: none
 decided_by: chief-of-staff, on the Reviewer's trace
 proposed_by: reviewer
 reversibility: reversible
+
+## L-0146 — S-027's build meets its times; the server's processor time is read on the preview, before production
+date: 2026-12-23
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: Are AC1's times met, and can the 10 ms of processor time a call (AC8) be measured before the merge, as L-0141 asked?
+decision: The times are met in tests, five openings each: Service-Desk's rows 2.7 s normal and 9.7 s weak (limits 3.5 and 10), its grey 14.6 and 56.3 s (20 and 60); the other two well inside (docs/reports/P-005-S-027-build.md). AC8's processor time can't be measured before the merge, since the preview deploys only from main. L-0141's condition moves: it is read on the preview, before any production deploy, and the owner is told so with the merge.
+licenses_next: S-027's reviews and its merge to the owner; no production deploy before that reading
+options_considered: asking the owner to measure on the trial now in the preview, whose way of asking for the file differs from the build's
+decided_by: chief-of-staff (its own condition in L-0141)
+proposed_by: chief-of-staff
+reversibility: reversible

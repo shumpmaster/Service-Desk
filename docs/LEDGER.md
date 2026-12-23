@@ -2023,3 +2023,19 @@ options_considered: asking the owner to measure on the trial now in the preview,
 decided_by: chief-of-staff (its own condition in L-0141)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0147 — S-027's areas take its operating notes and build reports
+date: 2026-12-23
+type: ruling
+supersedes: []
+spec: S-027
+scope: P-005
+expires: never
+asked: The scope check refuses three files of S-027's build that its "Areas touched" does not list: the operating notes its own AC9 asks for, and two build reports.
+decision: The areas are widened to them. No criterion changes, and no code is let in.
+extends_scope: docs/handover/P-005/ready-made-lists.md, docs/reports/P-005-S-027-design-round-build.md, docs/reports/P-005-S-027-pulls-build.md
+licenses_next: the merge of #613, by the owner
+options_considered: leaving the notes for a later change, which AC9 does not allow
+decided_by: chief-of-staff (L-0070)
+proposed_by: chief-of-staff
+reversibility: reversible

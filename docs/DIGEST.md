@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-23: 115 active rulings and 0 kills, from 145 ledger entries.
+As of 2026-12-23: 116 active rulings and 0 kills, from 146 ledger entries.
 
 ## Active rulings
 
@@ -87,6 +87,7 @@ As of 2026-12-23: 115 active rulings and 0 kills, from 145 ledger entries.
 | L-0139 | Yes, all of it. Some older locked checks in tests/acceptance/S-020/ change meaning as S-028 lists them. | 2026-12-23 | never |
 | L-0142 | Made again as things stood when the set was made, by specs/_S-027-weekly-comparison.md. A difference that can't be shown right still withdraws, as AC9 says. No … | 2026-12-23 | never |
 | L-0144 | S-028's glass is approved as drawn, one glass for everything that floats. Amber rows for what waits on the owner; red only when something breaks … | 2026-12-23 | never |
+| L-0147 | The areas are widened to them. No criterion changes, and no code is let in. | 2026-12-23 | never |
 
 ### project
 | ID | Decision | Since | Expires |

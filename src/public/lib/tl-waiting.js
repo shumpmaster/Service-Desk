@@ -136,6 +136,28 @@ export function reachedMainOf(p) {
   };
 }
 
+/**
+ * The commit at which main first held what the commit `sha` brought (S-023 AC1): that commit where it is on main's
+ * first-parent line, else the merge that brought it. `commits` (by sha) hold main's newest commits from `head` back past
+ * `sha` (scheduler.js `holds`), so the merge is among them. Returns { at, sha }, or null where they don't show it.
+ */
+export function broughtBy(commits, head, sha) {
+  const line = [];
+  const on = new Set();
+  for (let c = commits.get(head); c && !on.has(c.sha); c = commits.get(c.parents && c.parents[0] && c.parents[0].sha)) { on.add(c.sha); line.push(c); }
+  const seen = new Set();
+  for (const m of line.reverse()) { // oldest first: the first that reaches it brought it
+    for (const stack = [m.sha]; stack.length;) {
+      const x = stack.pop();
+      if (x === sha) return { at: m.commit.committer.date, sha: m.sha };
+      if (seen.has(x)) continue;
+      seen.add(x);
+      for (const q of (commits.get(x) || {}).parents || []) if (q) stack.push(q.sha);
+    }
+  }
+  return null;
+}
+
 /** The read model's input for one project of J1's read form (`{ project, main, files, commits, pulls, runs, … }`). */
 export function modelInputOf(p, now) {
   const project = projectConfigOf(p.project);
@@ -153,6 +175,16 @@ export function modelInputOf(p, now) {
     }
   }
   const history = historyOf(p);
+  // each file's adding commit's place on main, where the read holds main's line
+  const reached = reachedMainOf(p);
+  const byShaOf = new Map(list(p.commits).map((c) => [c && c.sha, c]));
+  if (byShaOf.has(p.main)) {
+    for (const h of history.values()) {
+      const c = byShaOf.get(h.addedSha);
+      const at = c && c.sha && reached(c);
+      if (c && c.sha) h.main = at ? { at } : null;
+    }
+  }
   // The newest hold card is known only when the read holds every hold card's adding commit; otherwise the read model's
   // own rule for a newest it cannot tell applies (each hold card flagged), so none is chosen by a guess.
   const holds = [...tree.keys()].filter((x) => /^queue\/ci-hold-[0-9a-f]{12}\.md$/.test(x));
@@ -200,7 +232,7 @@ function holdsUpOf({ gate = null, ...step }, ctx) {
 
 const DAY_MS = 24 * 3600 * 1000;
 const hOf = (history, path) => (path && history.get(path)) || null;
-/** When the read shows a file reached main: its adding commit's time (J1's read), or its path history's first (the page's). */
+/** The time of the commit that added a file, on main or on a branch: J1's read's, or its path history's first (the page's). */
 function addedAt(history, path) {
   const h = hOf(history, path);
   if (!h) return null;
@@ -230,8 +262,23 @@ const ADDING = 'the main-line commit adding ';
 const addingCommit = (path) => `${ADDING}${path}`;
 /** The file whose adding commit a need names, or null for a need of another kind. */
 export const addedFileOf = (need) => (String(need).startsWith(ADDING) ? String(need).slice(ADDING.length) : null);
-/** The commit adding a file, as a due time, or what the read needs to find it. */
-const byAdding = (history, path) => dated(addedAt(history, path)) || needing(addingCommit(path));
+const BROUGHT = 'the main-line commit that brought ';
+const broughtTo = (sha) => `${BROUGHT}${short(sha)} to main`;
+/** Whether a need is for main's own commits: which of them brought a commit to main. */
+export const needsMain = (need) => String(need).startsWith(BROUGHT);
+/**
+ * A file's due time by the main-line commit holding it (S-023 AC1), or what the read needs to find it. A file's history
+ * names the commit that added it, which is a branch's where a merge brought it: `main` ({ at, sha }) is then the merge,
+ * `main: null` one the read can't name yet. A history that says nothing of it (the portfolio's, whose main's commits the
+ * desk doesn't read) gives its adding commit's own time.
+ */
+const byAdding = (history, path) => {
+  const h = hOf(history, path);
+  const added = addedAt(history, path);
+  if (!added) return needing(addingCommit(path));
+  if (h.main === undefined || h.oldestMain === true) return dated(added);
+  return h.main ? dated(h.main.at) : needing(broughtTo(h.addedSha || h.oldestSha));
+};
 
 /** The dispatch log's months on main (S-023 AC3: to find that no month holds a `card` entry, every one is read). */
 export const LOG_MONTH_RE = /^dispatch-log\/\d{4}-\d{2}\.jsonl$/;
@@ -274,7 +321,8 @@ function decisionCardDue(c, { history, logs, has }) {
   const added = addedAt(history, notes);
   if (!added) return needing(addingCommit(notes));
   if (ms(newestOf(hOf(history, notes))) !== ms(added)) return needing(`${notes} as it stood when it reached main`);
-  return dated(iso(new Date(Math.min(plus, ms(added)))));
+  const d = byAdding(history, notes);
+  return d.needs ? d : dated(iso(new Date(Math.min(plus, ms(d.due)))));
 }
 
 /** Whether a status file's text shows its item waiting on the owner on that card (`gate`, `card`). */
@@ -301,14 +349,14 @@ function missingCardDue(path, gate, card, { fileHistory, filesAt, history, reach
       const c = fh[i];
       if (i === fh.length - 1 && fh.more !== true) { // the file's first commit: before it, no file (`more`: older ones are not read yet)
         const t = at(c);
-        return t ? dated(t, c.sha) : needing(`the main-line commit that brought ${short(c.sha)} to main`);
+        return t ? dated(t, c.sha) : needing(broughtTo(c.sha));
       }
       const parent = c.parents && c.parents[0] && c.parents[0].sha;
       const was = parent && map(map(filesAt)[parent]);
       if (!was || !(path in was)) return needing(`${path} as it stood at ${parent ? short(parent) : `the first parent of ${short(c.sha)}`}`);
       if (!waitsOnCard(was[path], gate, card)) {
         const t = at(c);
-        return t ? dated(t, c.sha) : needing(`the main-line commit that brought ${short(c.sha)} to main`);
+        return t ? dated(t, c.sha) : needing(broughtTo(c.sha));
       }
     }
   }

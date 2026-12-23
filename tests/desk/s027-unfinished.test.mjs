@@ -193,7 +193,7 @@ test('S-025 AC4: a read that gave up on some files, and no set to be had: it is 
   await o.stop();
 });
 
-test('S-027 AC4: with no connection a whole list that gave up on some files is drawn, greyed, and the set takes its place once there is one; a read never finished is not drawn', async () => {
+test('S-027 AC4: with no connection a whole list that gave up on some files is drawn, not yet confirmed, and the set takes its place once there is one; a read never finished is not drawn', async () => {
   const phone = await gaveUpPhone();
   const o = await opening(at, github(NEW, merged, answersAll()), phone, null, null, { on: false });
   const v = await o.look(120);

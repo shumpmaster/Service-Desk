@@ -73,6 +73,9 @@ jobs:
       - name: Install the pinned wrangler
         run: npm ci --ignore-scripts --no-audit --no-fund --prefix .github/deploy-tools
 
+      - name: Join the desk's code
+        run: node src/tools/join.mjs --write --tool .github/deploy-tools/node_modules/esbuild
+
       - name: Deploy to service-desk-preview
         working-directory: src
         env:
@@ -140,6 +143,9 @@ jobs:
 
       - name: Install the pinned wrangler
         run: npm ci --ignore-scripts --no-audit --no-fund --prefix .github/deploy-tools
+
+      - name: Join the desk's code
+        run: node src/tools/join.mjs --write --tool .github/deploy-tools/node_modules/esbuild
 
       - name: Deploy to production
         working-directory: src

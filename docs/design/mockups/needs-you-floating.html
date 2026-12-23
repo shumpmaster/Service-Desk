@@ -10,7 +10,7 @@
 <style>
 /* Colours are the desk's own tokens (docs/design/library/tokens.json), light then dark. */
 :root{
-  --ground:#f6f7fa;--surface:#fff;--floating:#ffffff61;--sheet-solid:#eff0f5;--fill:#eae9ee;--selected:#e7e9ed;
+  --ground:#f6f7fa;--surface:#fff;--sheet-solid:#eff0f5;--fill:#eae9ee;--selected:#e7e9ed;
   --sep:#3c3c432e;--t1:#1c1d21;--t1s:#36383c;--t2:#5a5c60;--t3:#a4a5a9;--ink:#1c1d21;--on-ink:#fff;--press:#7878801f;
   --accent:#0a6cff;--accent-t:#0759bd;--wait:#90600a;--wait-bg:#f6eddb;--ok:#1a6e3e;--ok-bg:#e3f1e8;--bad:#c4321f;--bad-bg:#f9eae9;
   --groove:#cfcfd5;--grab:#b9b9c0;--scrim:#1c1d211a;--sliver:#1c1d218c;--out:#e2e4ea;
@@ -26,7 +26,7 @@
   --ease:cubic-bezier(.2,.8,.2,1);
 }
 @media (prefers-color-scheme:dark){:root{
-  --ground:#000;--surface:#1c1c1e;--floating:#2c2c3270;--sheet-solid:#101013;--fill:#2c2c2e;--selected:#3a3a3c;
+  --ground:#000;--surface:#1c1c1e;--sheet-solid:#101013;--fill:#2c2c2e;--selected:#3a3a3c;
   --sep:#5454589a;--t1:#f2f2f7;--t1s:#d1d1d6;--t2:#a3a3aa;--t3:#636366;--ink:#f2f2f7;--on-ink:#000;--press:#7878803d;
   --accent-t:#6cb4ff;--wait:#fcca6f;--wait-bg:#ffc04d2e;--ok:#5cd68e;--ok-bg:#4cd18224;--bad:#ff8a7c;--bad-bg:#ff6b5a2e;
   --groove:#48484a;--grab:#6a6a6f;--scrim:#00000047;--sliver:#f2f2f78c;--out:#0b0b0d;
@@ -107,14 +107,13 @@ h1{margin-top:4px;font-size:34px;line-height:38px;font-weight:800;letter-spacing
 .over>*{pointer-events:auto}
 .g{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:var(--g-tint);box-shadow:var(--g-in);-webkit-backdrop-filter:blur(9px) saturate(2.1);backdrop-filter:blur(9px) saturate(2.1)}
 .g::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:var(--g-rim);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.glass{background:var(--floating);box-shadow:var(--float);-webkit-backdrop-filter:blur(30px) saturate(2.4);backdrop-filter:blur(30px) saturate(2.4)}
-.tabs{position:absolute;left:20px;bottom:calc(20px + var(--sb));height:62px;padding:4px;border-radius:31px;display:flex}
+.tabs{position:absolute;left:20px;bottom:calc(20px + var(--sb));height:62px;padding:4px;border-radius:31px;display:flex;box-shadow:var(--g-out)}
 .tabs button{position:relative;width:68px;height:54px;border-radius:27px;display:grid;place-items:center}
 .tabs svg{width:27px;height:27px}.tabs .cur{width:74px;background:var(--selected);color:var(--accent)}
 @media (prefers-color-scheme:dark){.tabs .cur{color:var(--accent-t)}}
 .badge{position:absolute;top:4px;right:9px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;font-size:12px;line-height:20px;font-weight:700;text-align:center;background:var(--ink);color:var(--on-ink)}
-.round{position:absolute;right:16px;bottom:calc(23px + var(--sb));width:56px;height:56px;border-radius:50%;display:grid;place-items:center}
-.round svg{width:26px;height:26px}.round[aria-disabled=true] svg{opacity:.35}
+.round{position:absolute;right:16px;bottom:calc(23px + var(--sb));width:56px;height:56px;border-radius:50%;display:grid;place-items:center;box-shadow:var(--g-out)}
+.round svg{position:relative;width:26px;height:26px}.round[aria-disabled=true] svg{opacity:.35}
 
 /* ---- the bar. The button is 44 wide and 120 high to touch; what is drawn is thin ---- */
 .bar{position:absolute;right:env(safe-area-inset-right,0px);bottom:max(calc(112px + var(--sb)),38%);width:44px;height:120px;touch-action:pan-y;z-index:3}
@@ -172,9 +171,9 @@ h1{margin-top:4px;font-size:34px;line-height:38px;font-weight:800;letter-spacing
 
 /* in dark a bright title can pass behind the header: the glass dims what it blurs, so the words on it keep their contrast */
 @media (prefers-color-scheme:dark){.g{-webkit-backdrop-filter:blur(10px) saturate(2.1) brightness(.74);backdrop-filter:blur(10px) saturate(2.1) brightness(.74)}}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:var(--surface)}.g{background:var(--sheet-solid)}}
-.solid .glass{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}.solid .g{background:var(--sheet-solid);-webkit-backdrop-filter:none;backdrop-filter:none}
-@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.glass{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}.g{background:var(--sheet-solid);-webkit-backdrop-filter:none;backdrop-filter:none}.bar.back .b{background:var(--t1)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.g{background:var(--sheet-solid)}}
+.solid .g{background:var(--sheet-solid);-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.g{background:var(--sheet-solid);-webkit-backdrop-filter:none;backdrop-filter:none}.bar.back .b{background:var(--t1)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;transition-delay:0s!important}}
 @media (forced-colors:active){.bar .b,.c,.panel{border:1px solid}}
 /* a 360 phone: the two buttons still share a line */
@@ -196,11 +195,12 @@ h1{margin-top:4px;font-size:34px;line-height:38px;font-weight:800;letter-spacing
 </main>
 
 <div class="over" id="over">
-  <nav class="tabs glass" id="tabs" aria-label="Sections">
+  <nav class="tabs" id="tabs" aria-label="Sections">
+    <i class="g" aria-hidden="true"></i>
     <button class="cur" id="tDesk" aria-label="Desk" aria-current="page"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z"/></svg></button>
     <button id="tNeeds" aria-haspopup="dialog"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M208,28H48A20,20,0,0,0,28,48V208a20,20,0,0,0,20,20H208a20,20,0,0,0,20-20V48A20,20,0,0,0,208,28Zm-4,24v92H179.31a19.86,19.86,0,0,0-14.14,5.86L147,168H109L90.83,149.86A19.86,19.86,0,0,0,76.69,144H52V52ZM52,204V168H75l18.14,18.14A19.86,19.86,0,0,0,107.31,192h41.38a19.86,19.86,0,0,0,14.14-5.86L181,168h23v36Z"/></svg><span class="badge" id="badge" aria-hidden="true"></span></button>
   </nav>
-  <button class="round glass" id="round" aria-label="Jump to Now"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M128,20A108,108,0,1,0,236,128,108.12,108.12,0,0,0,128,20Zm0,192a84,84,0,1,1,84-84A84.09,84.09,0,0,1,128,212Zm0-148a64,64,0,1,0,64,64A64.07,64.07,0,0,0,128,64Zm0,104a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z"/></svg></button>
+  <button class="round" id="round" aria-label="Jump to Now"><i class="g" aria-hidden="true"></i><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M128,20A108,108,0,1,0,236,128,108.12,108.12,0,0,0,128,20Zm0,192a84,84,0,1,1,84-84A84.09,84.09,0,0,1,128,212Zm0-148a64,64,0,1,0,64,64A64.07,64.07,0,0,0,128,64Zm0,104a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z"/></svg></button>
   <div class="scrim" id="scrim"></div>
   <button class="bar" id="bar" aria-haspopup="dialog" aria-expanded="false" aria-controls="panel">
     <span class="new" id="new" aria-hidden="true">1 new</span>

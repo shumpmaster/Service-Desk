@@ -1911,3 +1911,17 @@ options_considered: stopping the second plan there
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-23 UTC: "Yes, put in the corrections and run the check")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0139 — The owner approves S-028: the cards, the glass bar and the coloured rows
+date: 2026-12-23
+type: approval
+supersedes: []
+scope: P-005
+expires: never
+asked: Do you approve the second plan, S-028, as written (draft 10), including the full stop on home's line and the older checks looking for waiting steps in the new panel?
+decision: Yes, all of it. Some older locked checks in tests/acceptance/S-020/ change meaning as S-028 lists them.
+licenses_next: the freeze of S-028; its locked tests; its build, which merges after S-027's
+options_considered: not asked for
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-23 UTC: "I approve the second plan.")
+proposed_by: chief-of-staff
+reversibility: reversible

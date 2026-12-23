@@ -15,7 +15,7 @@ const shaOf = (k) => k.toString(16).padStart(40, '0');
 
 /**
  * `now` the moment; `files` the project's main; `message` its head commit's message; `portfolio` the portfolio's files (none:
- * no portfolio); `name` the project (Service-Desk); `store` what the device keeps (nothing); `portfolioCall(path, body)` answers the portfolio's calls in this file's
+ * no portfolio); `clock` another desk's clock, where only its `call` is used; `name` the project (Service-Desk); `store` what the device keeps (nothing); `portfolioCall(path, body)` answers the portfolio's calls in this file's
  * place; `deploys` { runs(), deployments(sha), statuses(id) } the head's workflow runs, and the raw answers for a commit's
  * deployments and a deployment's statuses (null: that read fails); `history(path)` a file's raw history pages in place of the
  * one commit three hours before `now` (null: GitHub does not give it, which stops the call as the desk's function stops it:
@@ -23,9 +23,9 @@ const shaOf = (k) => k.toString(16).padStart(40, '0');
  * whole), sheet(kind, id), push(files, { merges }) (main moves to these files, by a merge of the commits `merges` where given) }.
  * `added(sha)` the files a commit adds against its parent. `kept` what the device keeps of a project's page. `main` commits of main older than its first two, newest first.
  */
-export function liveDesk({ now, files, message = 'A commit', portfolio = null, name = 'Service-Desk', fail = () => false, deploys = null, history = null, unread = () => [], main = [], portfolioCall = null, store = createStore(null), kept = new Map(), added = () => [] }) {
+export function liveDesk({ now, files, message = 'A commit', portfolio = null, name = 'Service-Desk', fail = () => false, deploys = null, history = null, unread = () => [], main = [], portfolioCall = null, clock: clock_ = null, store = createStore(null), kept = new Map(), added = () => [] }) {
   const start = Date.parse(now);
-  const clock = fakeClock(start);
+  const clock = clock_ || fakeClock(start);
   const project = CONFIG.projects.find((p) => p.name === name);
   const at = (h) => new Date(start - h * 3600e3).toISOString();
   const commit = (sha, date, parents, text) => ({ sha, html_url: `https://github.com/${project.repo}/commit/${sha}`, parents: parents.map((p) => ({ sha: p })),
@@ -96,5 +96,5 @@ export function liveDesk({ now, files, message = 'A commit', portfolio = null, n
     for (const e of tree) text.set(e.sha, next[e.path]);
     line.unshift(commit(head_, new Date(clock.now()).toISOString(), [was, ...merges.slice(0, 1).map((c) => c.sha)], 'A push'), ...merges);
   };
-  return { desk, clock, project, calls, world, sheet, reader, begin, open, push, block };
+  return { desk, clock, project, calls, call, world, sheet, reader, begin, open, push, block };
 }

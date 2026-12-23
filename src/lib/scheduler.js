@@ -969,7 +969,7 @@ export function createDesk(opts) {
     const id = st.page.set;
     if (!id) return true;
     if (!id.tree || st.page.refused) return false;
-    return st.sureOf === id.commit || (stop.state === 'read' && stop.record != null && !stop.record.stopped.includes(st.project.repo) && !withdrawn(st, id));
+    return st.sureOf === id.commit || (pullsIn(st) && stop.state === 'read' && stop.record != null && !stop.record.stopped.includes(st.project.repo) && !withdrawn(st, id));
   };
 
   function askOf(st) {
@@ -1042,7 +1042,7 @@ export function createDesk(opts) {
     if (st.page !== reader) return;
     if (reader.refused) askOf(st).refuse(reader.refused, idOf(reader.set));
     else if (!reader.set && st.ask && !setAsk(st).first && reader.done() && reader.checked) st.ask.end();
-    else if (reader.set && !reader.set.sure && reader.done() && reader.branchesChecked) desk.redraw(); // the list with what is newer is made now, not at the cycle's end
+    else if (unsure(st) && reader.done() && reader.branchesChecked) desk.redraw(); // the list with what is newer is made now, not at the cycle's end
   }
   /** A list from a set, confirmed between two checks: true as of the newest check, whose head it was read to. */
   function asOfNow(st) {
@@ -1050,6 +1050,9 @@ export function createDesk(opts) {
     st.pageAsOf = st.lastPollStart;
     st.pageAsOfVersion = st.page.version;
   }
+
+  /** Whether the page's list is from a set and not confirmed in this opening, one confirmed in an earlier opening too. */
+  const unsure = (st) => Boolean(st.page && st.page.set && st.sureOf !== st.page.set.commit);
 
   /**
    * A list from a set compared with main (its tree, main's newer commits, the branches), then what is newer read in, in
@@ -1064,15 +1067,7 @@ export function createDesk(opts) {
   }
   async function compare_(st) {
     const no = (x) => (x && !x.ok && refused(x) ? x : null);
-    const pl = callsLeft(st) > 1 && !st.pullsOut ? pullsDue(st) : null;
-    let pulls = null;
-    if (pl) {
-      st.pullsOut = true;
-      pulls = blobCall(st, missing(st), { blobs: [], history: [], compare: [], pulls: pl }).then(({ res }) => {
-        if (!res.ok || res.json.state === 'ok') return res;
-        return { ok: false, reason: res.json.reason || 'github', retryAfter: res.json.retryAfter };
-      }).finally(() => { st.pullsOut = false; });
-    }
+    const pulls = pullsBeside(st);
     let bad = null;
     while (!bad && setAsk(st).first && st.pageWanted && callsLeft(st) > 0) {
       const items = openingItems(st);
@@ -1083,14 +1078,33 @@ export function createDesk(opts) {
     }
     // what is newer is read here while it is little (AC4: then the rest); a set far behind goes on with the page's reads
     let more = NEWER_CALLS;
-    while (!bad && st.page && st.page.set && st.pageWanted && callsLeft(st) > 0 && (st.page.opening || (!st.page.set.sure && !st.page.done() && more > 0))) {
+    while (!bad && st.page && st.page.set && st.pageWanted && callsLeft(st) > 0 && (st.page.opening || (unsure(st) && !st.page.done() && more > 0))) {
       if (!st.page.opening) more -= 1;
       const own = await pageOnlyCall(st, missing(st));
       bad = no(own);
       if (!own || !own.ok) break;
     }
-    if (pulls) bad = bad || no(await pulls);
+    const pl = await pulls;
+    if (pl) bad = bad || no(pl);
     return bad;
+  }
+  /** The pull requests' list, page after page, in calls of its own beside the comparison: the last answer, or null. */
+  async function pullsBeside(st) {
+    if (st.pullsOut) return null;
+    st.pullsOut = true;
+    let last = null;
+    try {
+      for (let pl; st.pageWanted && callsLeft(st) > 1 && (pl = pullsDue(st));) {
+        const { res } = await blobCall(st, missing(st), { blobs: [], history: [], compare: [], pulls: pl });
+        last = !res.ok || res.json.state === 'ok' ? res : { ok: false, reason: res.json.reason || 'github', retryAfter: res.json.retryAfter };
+        if (!last.ok) break;
+      }
+      // the last thing the grey waited for: the list with them is made now, not at the cycle's end
+      if (last && last.ok && unsure(st) && st.page.done() && st.page.branchesChecked) desk.redraw();
+    } finally {
+      st.pullsOut = false;
+    }
+    return last;
   }
   /** What a set's comparison with main still asks GitHub, before the set's records are here: main's tree at its commit, main's commits since, the branches. */
   function openingItems(st) {
@@ -1358,14 +1372,14 @@ export function createDesk(opts) {
     const shas = new Set([...need.shas, ...need.optional.shas]);
     const hist = new Set([...need.history, ...need.optional.history]);
     // S-027: what is newer than a ready-made set waits for none of the desk's other reads, so the grey goes
-    const alone_ = st.page.set && !st.page.set.sure;
+    const alone_ = unsure(st);
     const items = st.page.plan(units, { cycle: st.polls, head: st.head, tree: st.tree,
       deskHistory: (path) => {
         const h = historyCache.get(`${st.project.name}:${path}`);
         if (h && h.oldestSha) return h.oldestSha;
-        return !alone_ && hist.has(path) ? 'pending' : null;
+        return (!alone_ && hist.has(path)) || out(st).has(`h:${path}`) ? 'pending' : null;
       },
-      deskBlob: (sha) => (!alone_ && shas.has(sha) ? 'pending' : null) });
+      deskBlob: (sha) => ((!alone_ && shas.has(sha)) || out(st).has(sha) ? 'pending' : null) });
     // while the page waits for a ready-made list, only what a missing card needs of main's list is read
     if (waitsForSet(st)) return items.some(ofMain) ? items.filter(ofMain) : null;
     return items.length ? items : null;
@@ -1701,14 +1715,22 @@ export function createDesk(opts) {
     if (!opts.j11 || st.project.model !== 'v3' || !st.head) return null;
     const j = st.j12;
     const now = clock.now();
-    if (j.wait && now < j.wait.until) return null;
-    if (j.cold) return { after: j.cold.after, cold: true };
-    if (j.pulls == null || j.day !== dayKey(new Date(now), config.ownerTimeZone)) return { after: null, cold: true };
-    if (j.head !== st.head) return { after: null, cold: false };
+    // S-027: a list from a set stays grey until they are read, so a failed read is tried again at the project's next check;
+    // GitHub's own limit is waited out all the same
+    const soon = !j.rate && j.wait && j.wait.polls !== st.polls && st.pageWanted && setOf(st) && st.sureOf !== setOf(st).commit;
+    if (j.wait && now < j.wait.until && !soon) return null;
+    if (j.cold) return { after: j.cold.after, cold: true, head: st.head };
+    if (j.pulls == null || j.day !== dayKey(new Date(now), config.ownerTimeZone)) return { after: null, cold: true, head: st.head };
+    if (j.head !== st.head) return { after: null, cold: false, head: st.head };
     return null;
   }
 
   /** One J12 answer (raw, or null), for the read `asked` made at the project's head. */
+  /** Whether the kept pull requests are read at the project's head, with no failure since and no cold read under way (AC72). */
+  const pullsCurrent = (st) => Boolean(st.j12.pulls) && !st.j12.failure && !st.j12.cold && st.j12.head === st.head;
+  /** S-027 AC2: whether the pull requests' part of what is newer than a ready-made list is read in, where this desk reads them. */
+  const pullsIn = (st) => !opts.j11 || st.project.model !== 'v3' || (pullsCurrent(st) && !pullsDue(st));
+
   function applyPulls(st, asked, raw) {
     const j = st.j12;
     const now = clock.now();
@@ -1723,7 +1745,7 @@ export function createDesk(opts) {
         j.wait = { until: now + PULLS_RATE_MS };
       } else {
         // Any other failed read: J12's backoff, one step further for each failure in a row.
-        j.wait = { until: now + pullsBackoffMs(j.step) };
+        j.wait = { until: now + pullsBackoffMs(j.step), polls: st.polls };
         j.step = (j.step || 0) + 1;
       }
       return;
@@ -1742,9 +1764,9 @@ export function createDesk(opts) {
         j.cold = null;
         j.day = dayKey(new Date(now), config.ownerTimeZone);
         j.tooMany = v.hasNext;
-        j.head = st.head;
+        j.head = asked.head;
       }
-    } else j.head = st.head;
+    } else j.head = asked.head;
     persistPulls();
   }
 
@@ -1929,6 +1951,9 @@ export function createDesk(opts) {
   }
 
   /** One blob call for these reads; returns { res, progress } (progress: anything asked arrived). */
+  /** The records the project's calls still out have asked for: { has(sha, or `h:<path>`) }. */
+  const out = (st) => ({ has: (k) => [...(st.out || [])].some((c) => c.has.has(k)) });
+
   async function blobCall(st, need, batch) {
     st.blobCalls++;
     const body = { project: st.project.name, blobs: batch.blobs, history: batch.history };
@@ -1960,11 +1985,18 @@ export function createDesk(opts) {
     const reader = batch.into || st.page; // a ready-made list may take its place while the call is out
     if (own.length || (batch.cards && batch.cards.length)) body.page = [...own, ...(batch.cards || [])];
     st.cycleBlobCalls = (st.cycleBlobCalls || 0) + 1;
-    const res = await call('/api/blobs', body);
+    // S-027: the records asked for and not answered: the page asks for none of them a second time
+    const asked = [...batch.blobs, ...batch.history.map((p) => `h:${p}`), ...own.filter((it) => it.k === 'blob').map((it) => it.sha), ...own.filter((it) => it.k === 'history').map((it) => `h:${it.path}`)];
+    const mine = { has: new Set(asked) };
+    (st.out = st.out || new Set()).add(mine);
+    let res;
+    try { res = await call('/api/blobs', body); } finally { st.out.delete(mine); }
     const r0 = res.ok ? res.json : null;
     // S-025: the page's part's answers (each null where the call stopped before it)
     const answers = r0 && Array.isArray(r0.page) ? r0.page : null;
     const pageGot = own.length ? reader.apply(own, answers ? answers.slice(0, own.length) : null, st.polls) : false;
+    // a ready-made list took the reader's place while the call was out: what it read is not read again
+    if (own.length && !batch.into && reader !== st.page && st.page.set) st.page.inherit(reader.state);
     if (own.length) afterPage(st, reader);
     if (batch.cards && batch.cards.length) applyCards(st, batch.cards, answers ? answers.slice(own.length) : []);
     if (r0 && r0.state === 'ok') keepPageTexts(st, r0.blobs);
@@ -3007,7 +3039,7 @@ export function createDesk(opts) {
       // J12: the pull requests kept (null until a read has answered on this device), and how the reads stand.
       // current: the kept list is today's read at this head, with no failure since and no cold read under way (AC72).
       pulls: { list: j.pulls, left: st.openSeen ? [...st.openSeen.left.values()].map((x) => (x.entry.state === 'OPEN' && x.head === st.head ? { ...x.entry, wait: true } : x.entry)) : [], failure: j.failure, failedAt: j.failure ? j.failedAt : null, rate: j.rate === true, tooMany: j.tooMany, fieldError: j.fieldError, reading: Boolean(j.cold),
-        current: Boolean(j.pulls) && !j.failure && !j.cold && j.head === st.head,
+        current: pullsCurrent(st),
         // S-020: the device's first read of them is due or under way and none has failed, so what they say is not read yet
         unread: Boolean(opts.j11) && st.project.model === 'v3' && j.day == null && !j.failure,
         // how far J12 reads them: never this way (a project of model v2.5), not to its end yet on this device, or to its end
@@ -3820,8 +3852,12 @@ export function createPageReader({ classOf, now }) {
     /** S-027: this read is a ready-made set's; `from` (another reader's state) is what the page had read by itself, which is not read again. */
     fromSet(id, from) {
       s.set = { ...id, tree: false, sure: false };
+      this.inherit(from);
+    },
+    /** What another reader of the project has read, its texts and each record's adding commit, taken where not held. */
+    inherit(from) {
       for (const [sha, text] of from.texts) if (!s.texts.has(sha)) s.texts.set(sha, text);
-      for (const [p, a] of from.adding) if (a.sha && !s.files.has(p) && classOf(p) !== 1) s.before.set(p, a.sha);
+      for (const [p, a] of from.adding) if (a.sha && !s.adding.has(p) && classOf(p) !== 1) s.before.set(p, a.sha);
     },
     get set() { return s.set; },
     get refused() { return s.refused; },

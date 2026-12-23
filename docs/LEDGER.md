@@ -2367,3 +2367,17 @@ options_considered: leaving it until a release measure finds it
 decided_by: chief-of-staff (under L-0070)
 proposed_by: critic
 reversibility: reversible
+
+## L-0171 — The top of the page is reworked once, with the owner's taller map
+date: 2026-12-23
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: The Design reviewer's points on #617 (reviews/617/design-reviewer.md). At a new commit the plan below Now vanishes, the map goes blank, the phase pill flips to "Checking", and a page at its very top moves up to 50 px. Which are mended now?
+decision: The plan below Now and the wish sheet at once, in a pull request of their own after #617: they interrupt reading and typing. The map and the phase, kept greyed while the desk checks, and the "Checking" line said inside the map's card go into the plan for L-0167, since that reworks the same place. Order: #617, the plan below Now, S-029, then S-028 with the owner's glass.
+licenses_next: the pull request for the plan below Now; the draft of L-0167's plan once the owner has chosen the glass and the map
+options_considered: all of it now, which would rework the top twice
+decided_by: chief-of-staff (under L-0070)
+proposed_by: design-reviewer
+reversibility: reversible

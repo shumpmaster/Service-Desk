@@ -38,7 +38,7 @@ test('J15, AC49: the session lines\' open session is beside the runs, with its "
   const start = JSON.parse(data.projects[0].files[`sessions/chief-of-staff/${SESSION}.jsonl`].split('\n')[0]);
   assert.ok(has(r, 'Set out to:'), 'no "Set out to:" line (AC49)');
   assert.ok(has(r, start.doing), `the session's doing line is not shown: ${JSON.stringify(start.doing)}`);
-  assert.ok(!has(r, 'no AI session here'), 'At work now says "no AI session here" while a session and runs are at work');
+  assert.ok(!has(r, 'No AI session at work'), 'At work now says "No AI session at work" while a session and runs are at work');
 });
 
 test('J15: a run started and finished between two reads is not at work, but is shown as its event', () => {
@@ -50,7 +50,7 @@ test('J15: a run started and finished between two reads is not at work, but is s
   assert.ok(r.rows.some((x) => ev.some((e) => e.id === x.event || x.rolled_up.includes(e.id))), `the finished run ${done.id}'s event is not in the list`);
 });
 
-test('J15, AC49: with no run and no open session, the row reads "At work now · no AI session here"', () => {
+test('J15, AC49: with no run and no open session, the row reads "No AI session at work"', () => {
   const quiet = JSON.parse(JSON.stringify(data));
   quiet.projects[0].runs_active = [];
   const path = `sessions/chief-of-staff/${SESSION}.jsonl`;
@@ -63,7 +63,7 @@ test('J15, AC49: with no run and no open session, the row reads "At work now · 
   const r = view(quiet, { address: at() });
   assert.equal(r.at_work.runs.length, 0);
   assert.equal(r.at_work.sessions.length, 0);
-  assert.ok(flat(r.text).includes('At work now · no AI session here'), 'the row does not read "At work now · no AI session here"');
+  assert.ok(flat(r.text).includes('No AI session at work'), 'the row does not read "No AI session at work"');
   // it names which session was last there: with no plain name recorded (S1), by its role and the day its
   // start line gives, in Chicago time (AC55: "the session's tag shows its role and the day it began")
   const t = flat(r.text);
@@ -74,12 +74,12 @@ test('J15, AC49: with no run and no open session, the row reads "At work now · 
     `the row does not name the session last there (the Chief of Staff, ${d} ${mon}): ${t.slice(0, 300)}`);
 });
 
-test('J15 awkward: the read fails -> the project\'s Can\'t read state and the pipeline "unknown", never "no AI session here"', () => {
+test('J15 awkward: the read fails -> the project\'s Can\'t read state and the pipeline "unknown", never "No AI session at work"', () => {
   const failed = JSON.parse(JSON.stringify(data));
   failed.projects[0].read_at = { ok: iso(instant(data.now) - 10 * 60000), failed: iso(instant(data.now) - 60000) };
   const r = view(failed, { address: at() });
   assert.equal(r.at_work.pipeline, 'unknown', 'the pipeline is not "unknown" after a failed read');
-  assert.ok(!has(r, 'no AI session here'), '"no AI session here" shown after a failed read');
+  assert.ok(!has(r, 'No AI session at work'), '"No AI session at work" shown after a failed read');
   assert.ok(/can(no|')t read since/i.test(flat(r.text)), 'the project\'s Can\'t read state is not shown (AC16)');
 });
 

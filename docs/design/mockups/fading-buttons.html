@@ -18,7 +18,8 @@
   --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--ease:cubic-bezier(.2,.8,.2,1);
   --top:calc(var(--st) + 10px);--map:calc(var(--st) + 262px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-/* the glass, three strengths. Today is S-028's, value for value */
+/* the glass, three strengths. Today is S-028's. In dark it dims what is behind, or icons get lost over a light button */
+:root{--dim:brightness(1)}@media (prefers-color-scheme:dark){:root{--dim:brightness(.74)}}:root[data-theme=light]{--dim:brightness(1)}:root[data-theme=dark]{--dim:brightness(.74)}
 :root{
   --tint:linear-gradient(135deg,light-dark(#ffffff8c,#ffffff38) 0%,light-dark(#ffffff1f,#ffffff0d) 34%,light-dark(#e1e8fa14,#ffffff08) 62%,light-dark(#ffffff4d,#ffffff24) 100%),light-dark(#b9c6e63d,#6f7ea83d);
   --in:inset 2px 2px 3px -1px light-dark(#fffffff2,#ffffff52),inset -2px -3px 7px -2px light-dark(#28375f61,#000000a6),inset 0 0 0 .5px light-dark(#28375f1f,#0000);
@@ -57,7 +58,7 @@ text{font:600 11px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;fill:va
 
 /* what floats. Shadow and blur sit on .g itself, so the glass sees the page until it has faded */
 .f{position:absolute;pointer-events:auto;transition:transform .28s var(--ease),visibility 0s}
-.f>.g{position:absolute;inset:0;border-radius:inherit;background:var(--tint);box-shadow:var(--in),var(--out);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);transition:opacity .24s}
+.f>.g{position:absolute;inset:0;border-radius:inherit;background:var(--tint);box-shadow:var(--in),var(--out);-webkit-backdrop-filter:var(--blur) var(--dim);backdrop-filter:var(--blur) var(--dim);transition:opacity .24s}
 .f>.g::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,light-dark(#fff,#ffffffc7) 0%,light-dark(#ffffff40,#ffffff1f) 48%,light-dark(#ffffffd9,#ffffff80) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .f>:not(.g){position:relative;transition:opacity .2s}
 .gone .f:not(.bar,.try){visibility:hidden;pointer-events:none;transform:translateY(12px);transition:transform .28s var(--ease),visibility 0s .28s}

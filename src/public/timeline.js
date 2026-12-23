@@ -1244,8 +1244,9 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   const ownerMoved = (e) => {
     if (e && ((e.target && e.target.closest && e.target.closest('.tl-sheet, .tl-scrim')) || (e.key === 'Escape' && jump && jump.sheet))) return;
     if (!landing) {
-      // nor does the desk go on to a row it could not show
+      // nor does the desk go on to a row it could not show, or to a place kept on a page still too short for it
       lost = null;
+      if (shownPlace && typeof restored.get(shownPlace.address) === 'number') restored.set(shownPlace.address, true);
       return;
     }
     if (landing.waits && e && (e.type === 'pointerdown' || (e.key !== undefined && !SCROLL_KEYS.has(e.key)))) return;
@@ -1581,7 +1582,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         const y = window.scrollY || 0;
         const [up, down] = [y < lastY, y > lastY];
         lastY = lastScroll = y;
-        if ((landing || lost) && scrolledByOwner(y)) ownerMoved();
+        if ((landing || lost || (shownPlace && typeof restored.get(shownPlace.address) === 'number')) && scrolledByOwner(y)) ownerMoved();
         if (y === landedY) { seeRow(); markCentre(); return; } // the desk's own landing loads no page
         landedY = null;
         if (y !== deskY && shownPlace && shownPlace.page) watchMoving();
@@ -1902,12 +1903,13 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
           if (landing) { land(); return; }
         }
         const k = keptAt(readKept(store), key);
-        if (!k.y && key !== address && typeof window !== 'undefined' && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+        if (!k.y && key !== address && typeof window !== 'undefined' && typeof window.scrollTo === 'function') { window.scrollTo(0, 0); deskY = window.scrollY; }
         if (!k.y || typeof window === 'undefined' || typeof window.scrollTo !== 'function') {
           restored.set(address, true);
           return;
         }
         window.scrollTo(0, k.y);
+        deskY = window.scrollY;
         // a page whose list is not read yet is still a few lines: a drawing of it is no try, and no place put back
         if (short(address)) { restored.set(address, tries || 0); return; }
         const n = (tries || 0) + (ready ? 1 : 0);

@@ -168,6 +168,35 @@ test('AC2: where a drawing has no list, the row being read is back at the pointe
   }
 });
 
+test('AC10: on the way back to a place kept, on a page still too short for it, the owner\'s own move ends the desk\'s', async () => {
+  for (const how of ['touchmove', 'wheel', 'pointerdown', 'scroll', null]) {
+    await live(async ({ dom, open, tl }) => {
+      const set = (y) => { dom.window.scrollY = y; };
+      const { scrollTo } = dom.window;
+      let end = 900;
+      dom.window.scrollTo = (x, y) => set(Math.min(end, y));
+      try {
+        open('#/t/', worldOf(MANY));
+        set(800);
+        tl.keepPlace('#/t/', 800);
+        open(PAGE, worldOf(MANY));
+        end = 100;
+        set(0);
+        open('#/t/', worldOf(MANY));
+        assert.equal(dom.window.scrollY, 100, 'as far as the page goes');
+        dom.window.dispatch('scroll');
+        if (how && how !== 'scroll') dom.document.dispatch(how, { target: dom.document.body });
+        if (how) { set(60); dom.window.dispatch('scroll'); }
+        end = 900;
+        open('#/t/', worldOf(MANY));
+        assert.equal(dom.window.scrollY, how ? 60 : 800, `${how}`);
+      } finally {
+        dom.window.scrollTo = scrollTo;
+      }
+    });
+  }
+});
+
 test('AC2: the desk\'s own move to hold the row is not the owner\'s scroll: it loads no earlier page', async () => {
   await live(async ({ dom, open, ids, to }) => {
     open(PAGE, worldOf(MANY.slice(0, 200), { reading: true }));

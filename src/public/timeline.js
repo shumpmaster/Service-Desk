@@ -510,7 +510,7 @@ function readPage(desk, repo, pr, snap, nowMs) {
 }
 
 const lastWholeOf = new WeakMap();
-/** Per desk, by project: { gen, files, waiting (J4's entries) } of the last read of its page that was whole. */
+/** Per desk, by project: { gen, files, waiting (J4's entries, ranked) } of the last read of its page that was whole. */
 function lastWhole(desk) {
   if (!desk || typeof desk !== 'object') return new Map();
   if (!lastWholeOf.has(desk)) lastWholeOf.set(desk, new Map());
@@ -760,7 +760,8 @@ export function deskWorld(built, desk, nowMs) {
     }
     Object.assign(pages[pf.repo], { held: heldTexts(pf.records), heldAt: pf.head || null });
   }
-  for (const repo of wholeNow) lastWhole(desk).get(repo).waiting = waiting.filter((e) => e.project === repo);
+  const inOrder = ranked(waiting); // J4's order, for home and for the rows a whole read keeps alike
+  for (const repo of wholeNow) lastWhole(desk).get(repo).waiting = inOrder.filter((e) => e.project === repo);
   // AC11: the owner asked for earlier events than the main line read holds: the desk reads its next page (by repo)
   const names = new Map((built || []).map((b) => [b.project.repo, b.project.name]));
   const earlier = (repo) => (desk && typeof desk.wantEarlier === 'function' && names.has(repo) ? desk.wantEarlier(names.get(repo)) : null);
@@ -796,7 +797,7 @@ export function deskWorld(built, desk, nowMs) {
   // S-027 AC10: the waiting step whose event an address names (J4's entry), or null
   const stepAt = (repo, id) => waiting.find((e) => e.project === repo && e.event === id) || null;
   return { projects: projects.map((p) => p.project), hasEvent, stepAt, hasSheet, pages, earlier, shown, left, opened,
-    home: { now: isoOf(nowMs), openedAt: isoOf(desk && desk.openedAt), projects, waiting: ranked(waiting), feed: null } };
+    home: { now: isoOf(nowMs), openedAt: isoOf(desk && desk.openedAt), projects, waiting: inOrder, feed: null } };
 }
 
 /**

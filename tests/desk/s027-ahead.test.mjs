@@ -34,8 +34,8 @@ function realMorph() {
 }
 
 /** The project's page read whole on a phone with no ready-made list, and what a later commit does to it: `push` lands one, whose records are asked for and not had until `land`. */
-async function reading(run, files = {}) {
-  const repo = { commits: names.map((x, k) => work(x, k, k ? names[k - 1] : null)).reverse(), files: { [PLAN]: plan(), 'intake/later-work.md': LATER, ...files }, fails: null };
+async function reading(run, files = {}, histories = {}) {
+  const repo = { commits: names.map((x, k) => work(x, k, k ? names[k - 1] : null)).reverse(), files: { [PLAN]: plan(), 'intake/later-work.md': LATER, ...files }, histories, fails: null };
   const d = liveDesk({ [NAME]: repo });
   const dom = installDom(PAGE);
   dom.document.documentElement.scrollHeight = 1e6;
@@ -51,6 +51,7 @@ async function reading(run, files = {}) {
     const n = this.classList.contains('tl-ahead') ? [...this.descendants()].length : 0;
     return n ? { ...r, bottom: r.bottom + n * 40, height: r.height + n * 40 } : r;
   };
+  let pushed = 0;
   try {
     await d.open(NAME, 5);
     const { createTimeline } = await import(`../../src/public/timeline.js?ahead=${Date.now()}${Math.random()}`);
@@ -68,7 +69,8 @@ async function reading(run, files = {}) {
     const scroll = (by) => { dom.document.dispatch('touchmove', { target: dom.document.body }); dom.window.scrollY += by; dom.window.dispatch('scroll'); };
     const to = (el) => { scroll(0); scroll(Math.round(el.getBoundingClientRect().top + 13 - y())); };
     const push = async (files = {}) => {
-      repo.commits = [work('newer', 66, 'c59'), ...repo.commits];
+      const k = 66 + pushed++;
+      repo.commits = [work(`newer${k}`, k, k > 66 ? `newer${k - 1}` : 'c59'), ...repo.commits];
       repo.files = { ...repo.files, ...files };
       repo.fails = (it) => it.k === 'compare';
       await d.minutes(1);
@@ -166,21 +168,27 @@ test('while the page is checking, no colour of Ahead tells the next gate, or a m
   }
 });
 
-test('F1: a gate the owner has just ruled stays as last read, open and theirs, on the plan kept: never "Not reached", which no read said', async () => {
-  const card = { 'dispatch-log/2026-12.jsonl': '{"action":"card","item":"P-001","gate":"launch","card":1,"time":"2026-12-05T11:00:00Z"}\n',
-    'queue/P-001-launch-1.md': '# Decision card — P-001 launch-1\n\nitem: P-001   kind: project   gate: launch   card: 1   route: gate\nMilestone: M2\n\n## 1. The decision\nMay it launch?\n' };
+test('F1: gates the owner has just ruled stay as last read, open and theirs, on the plan kept: never "Not reached", which no read said, and with two open the same one is named', async () => {
+  // the second card reached main first, so it ranks before the first, which the desk lists before it
+  const card = (n, asks) => `# Decision card — P-001 launch-${n}\n\nitem: P-001   kind: project   gate: launch   card: ${n}   route: gate\nMilestone: M2\n\n## 1. The decision\n${asks}\n`;
+  const cards = { 'dispatch-log/2026-12.jsonl': [1, 2].map((n) => `{"action":"card","item":"P-001","gate":"launch","card":${n},"time":"2026-12-05T11:00:00Z"}\n`).join(''),
+    'queue/P-001-launch-1.md': card(1, 'May it launch?'), 'queue/P-001-launch-2.md': card(2, 'May it launch to everyone?') };
   await reading(async ({ d, q, push, land }) => {
-    const gate = () => q('[data-ahgate="Launch gate"]');
-    const waits = () => d.world().home.waiting.filter((e) => e.kind === 'gate').length;
-    const words = gate().textContent;
-    assert.match(words, /Yours · open/, 'the setting: the gate waits on the owner');
-    assert.equal(waits(), 1);
-    await push({ 'decisions/P-001/launch-1.md': 'Decision: proceed\n\nYes.\n' });
-    assert.equal(waits(), 0, 'the setting: what waits on the owner has the ruling, the page\'s own read has not');
-    assert.equal(gate().textContent, words);
+    const gate = () => { const g = q('[data-ahgate="Launch gate"]'); return [g.textContent, g.getAttribute('href')]; };
+    const waits = () => d.world().home.waiting.filter((e) => e.kind === 'gate').map((e) => e.id);
+    const said = gate();
+    assert.match(said[0], /Yours · open: May it launch to everyone\?/, 'the setting: the gate waits on the owner');
+    assert.deepEqual(waits(), ['P-001-launch-2', 'P-001-launch-1']);
+    await push({ 'intake/other.md': '# Another thing\n' });
+    assert.deepEqual(gate(), said, 'a commit that rules nothing');
     await land();
-    assert.doesNotMatch(gate().textContent, /open/, 'once the page is read whole, the gate waits no more');
-  }, card);
+    assert.deepEqual(gate(), said);
+    await push({ 'decisions/P-001/launch-1.md': 'Decision: proceed\n\nYes.\n', 'decisions/P-001/launch-2.md': 'Decision: proceed\n\nYes.\n' });
+    assert.deepEqual(waits(), [], 'the setting: what waits on the owner has the rulings, the page\'s own read has not');
+    assert.deepEqual(gate(), said);
+    await land();
+    assert.doesNotMatch(gate()[0], /open/, 'once the page is read whole, the gate waits no more');
+  }, cards, { 'queue/P-001-launch-1.md': [work('c50', 50, 'c49')], 'queue/P-001-launch-2.md': [work('c40', 40, 'c39')] });
 });
 
 for (const [how, second] of [

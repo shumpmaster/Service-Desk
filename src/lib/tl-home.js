@@ -466,7 +466,7 @@ function stripNode(p, m) {
 function projectRowNode(p, m, quiet) {
   const age = p.newest != null ? agoWords(p.newest, m.now) : HOME_WORDS.ageUnknown;
   return n('a', { class: `tl-prow${quiet ? ' quiet' : ''}`, href: projectHref(p.project), 'data-k': `tl-project-${p.project}`,
-    'aria-label': `Open ${p.name}${p.waiting.length ? `, ${plural(p.waiting.length, 'thing waits', 'things wait')} on you` : ''}, last moved ${age}` },
+    'aria-label': `Open ${p.name}${p.waiting.length ? `, ${plural(p.waiting.length, 'thing waits', 'things wait')} on you${p.soFar ? ' so far, may be more' : ''}` : ''}, last moved ${age}` },
     n('span', { class: 'tx' },
       n('span', { class: 'l1' }, n('span', { class: 'nm' }, p.name), p.waiting.length ? n('span', { class: 'tl-badge' }, countWords(p.waiting.length, p.soFar)) : null,
         n('span', { class: 'tm' }, age)),

@@ -232,6 +232,10 @@ html.tl-page .tl a.tl-prow { width: 100%; display: flex; align-items: center; ga
 .tl-badge, .tl-tbadge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent-select); color: var(--on-accent); font: 700 11px/18px var(--font-sans); text-align: center; }
 /* TabBar: the Needs-you count is a small ink disc ringed in the bar's colour (library .dk-nybadge) */
 .tl-tbadge { box-sizing: border-box; font-variant-numeric: tabular-nums; color: var(--ink-button-text); background: var(--ink-dot); box-shadow: 0 0 0 2px var(--surface); }
+/* the number and its plus sign are one word that never breaks, shrinks or is cut: the name beside it gives way (S-027 AC6) */
+.tl-badge, .tl-tbadge { white-space: nowrap; }
+.tl-badge { flex: none; box-sizing: border-box; height: auto; min-height: 18px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+.tl-prow .l1 .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .tl-tab { position: relative; }
 .tl-tbadge { position: absolute; top: 3px; right: 9px; }
 .tl-tab[aria-current="page"] .tl-tbadge { right: 17px; }

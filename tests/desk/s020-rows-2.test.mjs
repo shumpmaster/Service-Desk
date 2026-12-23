@@ -180,6 +180,14 @@ async function live(store, run, { fresh = true, morph = null } = {}) {
     dom.restore();
   }
 }
+/** The list's row at the pointer, or the nearest to it: its event or number, and where its top stands from the pointer. */
+const atPointer = (dom) => {
+  const y = centreY(dom.window, dom.document);
+  const [near] = dom.document.querySelectorAll('.tl-list [data-row]').map((x) => [x.getAttribute('data-event') || x.getAttribute('data-row'), Math.round(x.getBoundingClientRect().top + 20 - y)])
+    .sort((a, b) => Math.abs(a[1]) - Math.abs(b[1]));
+  assert.ok(Math.abs(near[1]) < 400, 'a row is in sight');
+  return near;
+};
 /** sandbox.js's own morph, taken from its source as written (as s020-ahead.test.mjs does). */
 function realMorph() {
   const src = readFileSync(new URL('../../src/public/sandbox.js', import.meta.url), 'utf8');
@@ -256,9 +264,9 @@ test('AC48: an event\'s address lands that event at the pointer, again as rows c
     open(at, reading(worldOf(MANY)));
     dom.document.dispatch('wheel', { target: dom.document.body });
     dom.window.scrollY += 333;
-    const y = dom.window.scrollY;
+    const was = atPointer(dom);
     open(at, worldOf(MANY));
-    assert.equal(dom.window.scrollY, y, 'the owner\'s own place');
+    assert.deepEqual(atPointer(dom), was, 'the owner\'s own place: the row at the pointer (S-027 AC2)');
   });
 });
 
@@ -331,9 +339,9 @@ test('AC10, AC48: the place kept is the row at the pointer, so a list a line lon
     open(PAGE, reading);
     dom.document.dispatch('wheel', { target: dom.document.body });
     dom.window.scrollY += 333;
-    const y = dom.window.scrollY;
+    const was = atPointer(dom);
     open(PAGE, w);
-    assert.equal(dom.window.scrollY, y);
+    assert.deepEqual(atPointer(dom), was, 'the row at the pointer, though the map came in above it (S-027 AC2)');
   }, { fresh: false });
   // a new opening of the desk is no reload: the page opens afresh (AC19), and only then does Back find the place kept
   await live(store, async ({ dom, open, off }) => {
@@ -824,7 +832,7 @@ test('At work now names the last commit or merge by its writer, never a run or a
 });
 
 // ---------- a row and its steps fold, through the redraw ----------
-test('a newer event moves the list along by one, through sandbox.js\'s own redraw: a row keeps its place, its steps fold as the owner left it, the focus', async () => {
+test('a newer event joins the list, which loses no row the owner is reading among (S-027 AC2), through sandbox.js\'s own redraw: a row keeps its place, its steps fold as the owner left it, the focus', async () => {
   const host = (n) => ev(n, { kind: 'review' });
   const listOf = (n) => Array.from({ length: n }, (_, k) => (k === 290 ? host(291) : k === 270 ? ev(271, { rolls_into: host(291).id }) : ev(k + 1)));
   await live(memoryStore(), async ({ dom, open }) => {
@@ -845,7 +853,7 @@ test('a newer event moves the list along by one, through sandbox.js\'s own redra
     let moved = 0;
     parent.insertBefore = function insertBefore(x, y) { if (kept.has(x)) moved += 1; return put.call(this, x, y); };
     open(PAGE, worldOf(listOf(301)));
-    assert.deepEqual(ids(), [...at.slice(1), ev(301).id], 'along by one');
+    assert.deepEqual(ids(), [...at, ev(301).id], 'one more');
     assert.ok(row() === was, 'the same row');
     assert.equal(steps(), 1, 'its step still shown');
     assert.ok(dom.document.querySelector('.tl-rolls [data-event]') === step, 'and is the same row, so focus stays on it');

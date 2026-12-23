@@ -886,6 +886,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       markLong();
       const after = find(anchorKey);
       if (after && top != null) window.scrollBy(0, after.getBoundingClientRect().top - top);
+      else hold(heldRowNow);
+      heldRowNow = null;
       // the control the owner pressed is drawn anew: focus goes back to it, else to the row it kept in place, never
       // to the page's body (keyboard and screen-reader users keep their place)
       if (refocus) {
@@ -896,6 +898,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         }
       }
       noteDrawn();
+      seeRow();
     } catch (err) {
       // the next drawing of the page shows it; the failure is said, never swallowed
       if (typeof console !== 'undefined') console.error('timeline: redrawing the place', err);
@@ -978,6 +981,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   // S-027 AC10: the waiting step a Show on timeline or a Go to it was tapped for: { address (where it leads), project, id,
   // entry (J4's, as last read), sheet (null until its page is drawn, then whether its own sheet stands open over the page) }
   let jump = null;
+  let unfiltered = null; // the address whose landing took the map's filter off, while its row says so
   const drawnHere = new Set(); // the addresses drawn since the desk was opened
   let landedY = null; // the scroll a landing made itself: never taken as the owner's
   // S-027 AC10: whose a scroll is. A scroll says nothing of what moved the page, and a tap on the phone's status bar, a
@@ -989,7 +993,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   const noteHeight = () => { seenHeight = heightNow(); deskY = window.scrollY; };
   const watchesHeight = typeof ResizeObserver === 'function';
   /** The desk drew: where that left the page. Its new height is noted by the observer, after the scroll it may cause is told. */
-  const noteDrawn = () => { if (watchesHeight) deskY = window.scrollY; else noteHeight(); };
+  const noteDrawn = () => { drawnAt = typeof performance === 'undefined' ? 0 : performance.now(); pressed = false; if (watchesHeight) deskY = window.scrollY; else noteHeight(); };
   const scrolledByOwner = (y) => {
     const h = heightNow();
     const same = seenHeight === null || h === seenHeight;
@@ -1048,6 +1052,124 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     return true;
   };
   const nowLine = () => document.querySelector('[data-row="now"], [data-row="checking"]');
+  // ---------- the row being read (S-027 AC2) ----------
+  // Once a page is the owner's (no landing left), the row at the pointer stays there through every drawing, whatever joins
+  // above it. The desk measures where the row stood before the drawing and after it, and moves the page by the difference
+  // alone: none where the browser's own scroll anchoring has already made it up (Chrome; Safari from 27, September 2026,
+  // on iPhones as on Macs; no earlier Safari has it).
+  const listRows = () => (document.querySelectorAll ? [...document.querySelectorAll('.tl-pwait [data-wait], .tl-list [data-row]')] : []);
+  const readKey = (el) => (el.getAttribute('data-wait') ? `wait ${el.getAttribute('data-wait')}` : keyOf(el));
+  /** What of a row is measured: a level's heading stands for it, since the rows inside it come and go. */
+  const boxOf = (el) => ([...(el.children || [])].find((c) => c.classList && c.classList.contains('hd')) || el).getBoundingClientRect();
+  /** The row at the pointer (or the waiting card, above the list), or the nearest in sight where it stands between two: { row, off, t }, or null with none in sight. */
+  const rowRead = () => {
+    const y = centreY(window, document);
+    const els = listRows();
+    let best = null;
+    els.forEach((el, i) => {
+      const r = boxOf(el);
+      if (!r.height) return;
+      const far = r.top > y ? r.top - y : r.bottom < y ? y - r.bottom : 0;
+      if (!best || far < best.far || (far === best.far && r.height < best.height)) best = { i, far, height: r.height, off: r.top - y, row: readKey(el) };
+    });
+    if (!best || best.far > window.innerHeight / 2) return null;
+    if (best.row.startsWith('wait ')) return { row: best.row, off: best.off }; // a card gone gives its place to no row
+    // its time finds its nearest neighbour once the list no longer holds it; a heading's is the first event's under it
+    const id = (x) => x.getAttribute('data-event');
+    const near = els.slice(best.i).find(id) || els.slice(0, best.i).reverse().find(id);
+    const e = near && shownPlace.page.events.find((x) => x.id === id(near));
+    const t = e ? timeOf(e) : null;
+    return { row: best.row, off: best.off, ...(t == null ? {} : { t }) };
+  };
+  let moving = false; // the owner's scroll is still running: a finger on the page, or the glide after it
+  let finger = false;
+  let read = null; // the row being read, as last seen on a page at rest: { address, row, off, t }
+  let drawnAt = -Infinity; // when the page was last drawn, and whether the owner has tapped or typed since
+  let pressed = false;
+  const padded = () => document.querySelector('[data-k="tl-page"]');
+  const padOf = (el) => parseFloat((el && el.style && el.style.marginTop) || '') || 0;
+  /**
+   * Moves the page under the reader by `by`. A scroll set by a script stops one still running on a phone, so while the
+   * owner's runs the page itself is shifted instead, and the shift is turned into scroll once theirs has stopped.
+   */
+  const moveBy = (by) => {
+    const el = padded();
+    if (moving && el && el.style) el.style.marginTop = `${padOf(el) - by}px`;
+    else window.scrollBy(0, by);
+  };
+  /** Holds the row being read where it stood from the pointer; false where the page draws neither it nor its nearest. */
+  const hold = (was) => {
+    const page = shownPlace && shownPlace.page;
+    if (!was || !page) return false;
+    const find = (k) => listRows().find((x) => readKey(x) === k);
+    const to = () => heldOf(page, was);
+    const el = find(was.row) || (/^row (now|checking)$/.test(was.row) ? nowLine() : (to() && find(`event ${to().id}`)) || null);
+    if (!el) return false;
+    // moving the page moves the floating band, and with it the pointer: measured again until the two agree
+    for (let i = 0; i < 6; i++) {
+      const r = boxOf(el);
+      const by = Math.round(r.top - centreY(window, document) - was.off);
+      if (!by) break;
+      moveBy(by);
+      if (Math.round(boxOf(el).top - r.top) === 0) break; // the page's end stops it
+    }
+    if (!moving) landedY = deskY = window.scrollY;
+    return true;
+  };
+  const seeRow = () => {
+    const at = shownPlace;
+    const row = at && at.page && !landing && restored.get(at.address) === true ? rowRead() : null;
+    read = row ? { address: at.address, ...row } : null;
+  };
+  /** The owner's scroll has stopped: a shift made under it becomes the page's own scroll, and nothing moves in sight. */
+  const rest = () => {
+    moving = false;
+    const el = padded();
+    if (!padOf(el)) return;
+    const was = rowRead();
+    el.style.marginTop = '';
+    hold(was);
+    noteDrawn();
+    seeRow();
+  };
+  const STILL = 6; // frames with no scroll before it has stopped: a tenth of a second
+  let watching = false;
+  const watchMoving = () => {
+    if (watching || typeof requestAnimationFrame !== 'function') return;
+    watching = moving = true;
+    let [y, still] = [window.scrollY, 0];
+    const step = () => {
+      still = finger || window.scrollY !== y ? 0 : still + 1;
+      y = window.scrollY;
+      if (still < STILL) { requestAnimationFrame(step); return; }
+      watching = false;
+      rest();
+    };
+    requestAnimationFrame(step);
+  };
+  /**
+   * What fills in after a drawing (the map card's phase, a font) changes the page's height too: the row is held through it
+   * the same way, unless the owner tapped or typed since, whose own doing it may be.
+   */
+  const heldLate = () => {
+    if (pressed || landing || !read || !shownPlace || shownPlace.address !== read.address) return;
+    if (!(shownPlace.page.state === 'checking' || shownPlace.page.asOf || performance.now() - drawnAt < 2000)) return;
+    hold(read);
+    seeRow();
+  };
+  /** The page as it stands before a drawing: the row being read, and what the list was showing around it (tl-page.js `view.hold`). */
+  const beforeDrawing = (address) => {
+    const at = shownPlace;
+    if (landing || !at || at.address !== address || !at.page || at.page.noList || restored.get(address) !== true || typeof document === 'undefined' || !document.querySelectorAll) return null;
+    const row = rowRead();
+    if (!row) return null;
+    // at Now, or past it, the newest page is the one to show: nothing older is kept for it
+    const inList = row.row.startsWith('event ') || /^row \d/.test(row.row);
+    const { first, to } = at.page.window;
+    return { ...row, list: inList && first !== null ? { from: first, to, ids: new Set([...document.querySelectorAll('.tl-list [data-event]')].map((x) => x.getAttribute('data-event'))),
+      folds: [...document.querySelectorAll('.tl-list details[data-fold]')].filter((d) => d.open).map((d) => d.getAttribute('data-fold').split(' ').pop()) } : null };
+  };
+  let heldRowNow = null; // { address, row, off, t }: what the drawing being made has to hold
   const landOn = (at) => {
     const { place, page } = shownPlace;
     if (place.event && !at.round) {
@@ -1425,13 +1547,25 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       }, true);
       // AC11: scrolling up past the earliest event shown loads the page before it; FixedCentre marks the row at the centre
       let lastY = window.scrollY || 0;
+      const lifted = (e) => { finger = Boolean(e.touches && e.touches.length); };
+      document.addEventListener('touchstart', (e) => {
+        if (!e.touches || !e.touches.length) return;
+        finger = true;
+        // a drawing may take the touched element off the page, and its end is then told to that element alone
+        if (e.target && e.target !== document) for (const k of ['touchend', 'touchcancel']) e.target.addEventListener(k, lifted, { once: true, passive: true });
+        if (shownPlace && shownPlace.page) watchMoving();
+      }, { passive: true });
+      for (const k of ['touchend', 'touchcancel']) document.addEventListener(k, lifted, { passive: true });
+      for (const k of ['click', 'keydown', 'toggle']) document.addEventListener(k, () => { pressed = true; }, true);
       window.addEventListener('scroll', () => {
         const y = window.scrollY || 0;
         const [up, down] = [y < lastY, y > lastY];
         lastY = lastScroll = y;
         if (landing && scrolledByOwner(y)) ownerMoved();
-        if (y === landedY) { markCentre(); return; } // the desk's own landing loads no page
+        if (y === landedY) { seeRow(); markCentre(); return; } // the desk's own landing loads no page
         landedY = null;
+        if (y !== deskY && shownPlace && shownPlace.page) watchMoving();
+        seeRow();
         const btn = document.querySelector('[data-earlier]');
         if (up && btn && btn.getBoundingClientRect().bottom > 0 && btn.getBoundingClientRect().top < window.innerHeight / 3) loadEarlier();
         const next = document.querySelector('[data-later]');
@@ -1441,7 +1575,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       window.addEventListener('resize', markLong, { passive: true });
       window.addEventListener('resize', noteHeight, { passive: true });
       if (watchesHeight) {
-        const seen = new ResizeObserver(noteHeight);
+        const seen = new ResizeObserver(() => { heldLate(); noteHeight(); });
         for (const el of [document.documentElement, document.body]) if (el) seen.observe(el);
       }
       // piece 11: the map card's window, pan, arrow and taps (src/lib/tl-map.js), kept in this opening's page view
@@ -1606,7 +1740,21 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       else if (shownPlace && shownPlace.place.event && shownPlace.place.project === r.place.project && shownPlace.address !== r.address) under = { repo: r.place.project, address: shownPlace.address };
       if (r.place.event && shownPlace && shownPlace.address !== r.address) pageView(r.place.project).shut.clear(); // opened afresh: its folds are open
       if (r.place.screen === 'project' && world && typeof world.opened === 'function') world.opened(r.place.project, r.place.reader || null);
+      // S-027 AC2: the row being read, and the rows shown around it, stay through the drawing
+      const reader = r.place.screen === 'project' && !r.notFoundParts ? beforeDrawing(r.address) : null;
+      if (r.place.screen === 'project') pageView(r.place.project).hold = reader ? reader.list : null;
       let page = r.place.screen === 'project' ? pageOf(r.place, world, home, pageView(r.place.project), opened) : null;
+      if (reader && reader.list && page.parts.main && !drawsKept(page, reader)) {
+        // the row itself is gone, or stands under another now: what holds it, or its nearest, is drawn
+        const to = heldOf(page, reader);
+        const v = pageView(r.place.project);
+        if (to && !to.drawn) {
+          reader.list.folds.push(...to.holders.filter((h) => !v.closed.has(h) && !v.shut.has(h)));
+          const x = page.lpRows.find((y) => y.row.event.id === to.id);
+          if (x.row.time != null) Object.assign(reader.list, { from: Math.min(reader.list.from, x.row.time), to: Math.max(reader.list.to, x.row.time) });
+          page = pageOf(r.place, world, home, v, opened);
+        }
+      }
       const next = !page ? null : landing && landing.address === r.address ? landing : restored.get(r.address) === true ? null : landingFor(r.address, r.place);
       if (next && !next.kept) {
         if (pageView(r.place.project).near) { pageView(r.place.project).near = null; page = pageOf(r.place, world, home, pageView(r.place.project), opened); }
@@ -1621,19 +1769,24 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
           page = pageOf(r.place, world, home, v, opened);
         }
       }
-      if (page && page.target && jump && jump.address === r.address && (tapped === r.address || (landing && landing.address === r.address))
+      // an address typed, followed or set by a script lands the same way as a tap; Back and a reload keep the filter
+      const lands = tapped === r.address || (landing && landing.address === r.address && !landing.kept) || Boolean(next && !next.kept);
+      if (unfiltered !== null && unfiltered !== r.address && !(r.place.sheet || r.place.reader)) unfiltered = null;
+      if (page && page.target && lands
         && page.mm && page.mm.filtering && !page.mm.keep(page.events.find((e) => e.id === page.target))) {
         // the map's filter leaves the step's row out: it is taken off, so the row asked for is drawn
         Object.assign(pageView(r.place.project).map, { cut: 'all', off: new Set() });
-        jump.unfiltered = true;
+        unfiltered = r.address;
         page = pageOf(r.place, world, home, pageView(r.place.project), opened);
       }
       if (page) page.bell = bell;
+      if (page && unfiltered === r.address) {
+        // the row says its filter was taken off, until the owner puts one on again
+        if (page.mm && page.mm.filtering) unfiltered = null;
+        page.unfiltered = unfiltered === r.address;
+      }
       if (page && jump && jump.address === r.address) {
         page.tappedStep = jump.id;
-        // the row says its filter was taken off, until the owner puts one on again
-        if (page.mm && page.mm.filtering) jump.unfiltered = false;
-        page.unfiltered = jump.unfiltered === true;
         jump.entry = home.rows.find((x) => x.project === r.place.project && x.id === jump.id) || jump.entry;
         // no list yet, or a step newer than it: the step's own sheet opens at once over the page (S-027 AC10)
         if (jump.sheet === null) jump.sheet = Boolean(r.place.event && jump.entry && !page.target);
@@ -1675,6 +1828,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         requestAnimationFrame(() => { const h = document.querySelector('[data-k="tl-words-hit"]'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'center' }); });
       }
       if (page) dropGone(tree);
+      heldRowNow = page && reader ? { address: r.address, ...reader } : null;
       return { ...r, notFound, home, page, node: domOf(tree) };
     },
     /** Keep where the owner was on this place (its scroll, `y`), on this device only (AC10). */
@@ -1700,7 +1854,19 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       startPush();
       if (shownPlace && shownPlace.page) { markLong(); placeMark(); } // the place is drawn: its rows are as tall as they get
       if (typeof document !== 'undefined' && document.documentElement && typeof window !== 'undefined') noteDrawn();
+      const was = heldRowNow;
+      heldRowNow = null;
       if (landing && landing.address === address) { land(); return; }
+      if (was && was.address === address) {
+        try {
+          hold(was);
+          noteDrawn();
+          seeRow();
+        } catch (err) {
+          if (typeof console !== 'undefined') console.error('timeline: keeping the row in place', err);
+        }
+        return;
+      }
       const tries = restored.get(address);
       if (tries === true) return;
       try {

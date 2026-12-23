@@ -67,7 +67,7 @@ Two page actions joined in one 105.7 by 44 glass capsule at the top right. From 
 """)
 
 comp("TabBar", "Navigation", 120,
- f'<div class="dk-stage" style="justify-content:space-between;width:357px">\n  {tabbar()}\n  <button class="dk-round glass" aria-label="Now">{ic("record", "bold")}</button>\n</div>',
+ f'<div class="dk-stage" style="justify-content:space-between;width:357px">\n  {tabbar()}\n  <button class="dk-round glass" aria-label="Go to now">{ic("record", "bold")}</button>\n</div>',
  f"""# TabBar
 
 The main sections as icons only, in a floating 62-high glass capsule, with the round button beside it. From refs 11 and 12.
@@ -79,7 +79,7 @@ The main sections as icons only, in a floating 62-high glass capsule, with the r
 """, script=TABS)
 
 comp("RoundButton", "Navigation", 110,
- f'<div class="dk-stage">\n  <button class="dk-round glass" aria-label="Now">{ic("record", "bold")}</button>\n  <button class="dk-round glass" aria-label="New">{ic("plus", "bold")}</button>\n</div>',
+ f'<div class="dk-stage">\n  <button class="dk-round glass" aria-label="Go to now">{ic("record", "bold")}</button>\n  <button class="dk-round glass" aria-label="New">{ic("plus", "bold")}</button>\n</div>',
  """# RoundButton
 
 The one separate action beside the tab bar, in a 56-point glass circle. From refs 11 and 12.
@@ -922,7 +922,7 @@ HOME = f'''<div class="dk-stage phone">
   <div style="padding:12px 16px 0"><div class="dk-list">{row("tray", "Stop card 5 for S-011")}{row("flag", "Answer the colour question")}</div></div>
   <div style="padding:12px 16px 0"><h2 class="dk-head"><span>Projects</span>{ic("caret-right", "bold", "chev")}<span class="grow"></span>{ic("dots-three", "bold", "more")}</h2></div>
   <div style="padding:0 16px"><div class="dk-list">{row("squares-four", "Service-Desk", 2)}{row("squares-four", "Model-Lab")}</div></div>
-  <div class="dk-dock">{tabbar()}<button class="dk-round glass" aria-label="Now">{ic("record", "bold")}</button></div>
+  <div class="dk-dock">{tabbar()}<button class="dk-round glass" aria-label="Go to now">{ic("record", "bold")}</button></div>
 </div>'''
 comp("DeskHome", "Compositions", 852, HOME,
  """# DeskHome
@@ -2322,6 +2322,14 @@ V56 = {
  "MilestoneSelect": _V56H + "the chip names the milestone on a row of its own where the map has one lane, clear of the fold handle and the gate flag (B8).",
 }
 for _k, _v in V56.items():
+    _h, _r = C[_k]; C[_k] = (_h, _r.rstrip() + '\n' + _v + '\n')
+
+# S-027 (specs/S-027.md, AC10 and AC11): where the page lands
+S27 = {
+ "RoundButton": '- **S-027 AC11:** its tap goes to the list\'s Now line, whether or not anything waits on you, from any place and any number of taps. To a screen reader it is "Go to now". This sets aside v55\'s "what waits on you" for this button; the Needs-you tab alone leads there.',
+ "FixedCentre": "- **S-027 AC10, AC11:** a project opened with no step named, and a tap on the round button, land on **Now**, whatever waits. This sets aside v34's and v36's landing on the waiting stop. Show on timeline, and WaitSheet's Go to it, land the step's own row at the pointer; a step with no row opens the page at Now, with one line above it that says so.",
+}
+for _k, _v in S27.items():
     _h, _r = C[_k]; C[_k] = (_h, _r.rstrip() + '\n' + _v + '\n')
 
 for name, (html, md) in C.items():

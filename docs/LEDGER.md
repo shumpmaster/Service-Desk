@@ -1953,3 +1953,59 @@ options_considered: a second phone run first
 decided_by: chief-of-staff, under S-027's own stop condition and L-0070
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0142 — How S-027's weekly comparison is made, and when it must exist
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: S-027 AC9 withdraws every set the weekly comparison shows as different. Made against today's branches and pull requests, a true set reads as different once one has moved. What does "made again" mean?
+decision: Made again as things stood when the set was made, by specs/_S-027-weekly-comparison.md. A difference that can't be shown right still withdraws, as AC9 says. No frozen criterion changes. It must be built before the timeline goes live; if it is not, the owner decides on any lighter check until then.
+licenses_next: that comparison's build, before the timeline goes live
+options_considered: a lighter check as a stopgap, which would change AC9
+decided_by: chief-of-staff (L-0070; the Critic passed the rule in reviews/S-029/_plan-review-round2-critic.md)
+proposed_by: definer
+reversibility: reversible
+
+## L-0143 — Two owner's rulings on S-028 in one entry; L-0138 closed as complete
+date: 2026-12-23
+type: ruling
+supersedes: [L-0138, L-0140]
+scope: P-005
+expires: never
+asked: digest/p-005.md reached 1,607 of its 1,600 words when L-0142 was filed. Consolidate, changing no decision.
+decision: Any locked test S-028 does not name still comes to the owner, except the two the owner approved: tests/acceptance/S-020/s020-ledger.test.mjs:80 gains 41, 54 and 72, and tests/acceptance/S-018/d2-j15-at-work.test.mjs:107-114 looks for the waiting step in the panel, its text unchanged. Complete: L-0138 (the one extra check of S-028 passed at draft 7). The owner's words stand in the entries superseded here.
+licenses_next: as L-0140
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the owner's rulings are those of L-0138 and L-0140)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0144 — The owner's rulings on S-028's look and its older tests in one entry
+date: 2026-12-23
+type: ruling
+supersedes: [L-0136, L-0137, L-0143]
+scope: P-005
+expires: never
+asked: digest/p-005.md was still at 1,605 of its 1,600 words after L-0143. Consolidate, changing no decision.
+decision: S-028's glass is approved as drawn, one glass for everything that floats. Amber rows for what waits on the owner; red only when something breaks (choice C). Any locked test S-028 does not name comes to the owner, except the two approved: tests/acceptance/S-020/s020-ledger.test.mjs:80 gains 41, 54 and 72, and tests/acceptance/S-018/d2-j15-at-work.test.mjs:107-114 looks for the waiting step in the panel, its text unchanged. The owner's words stand in L-0136, L-0137 and L-0140.
+licenses_next: as L-0139
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the owner's rulings are those of L-0136, L-0137 and L-0140)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0145 — Correction: L-0126's run held 576 tests, not 580
+date: 2026-12-23
+type: correction
+supersedes: []
+scope: P-005
+expires: never
+asked: The Builder's run of tests/acceptance/S-025/ counts 576 tests where L-0126 says 580. Is one missing?
+decision: No. L-0126's run was split into five parts, and two of them ran the same four tests of s025-reads.test.mjs. The 68 allowed red tests stand; only the total is wrong (reviews/S-027/jumps-round1.md).
+licenses_next: none
+options_considered: none
+decided_by: chief-of-staff, on the Reviewer's trace
+proposed_by: reviewer
+reversibility: reversible

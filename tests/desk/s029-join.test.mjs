@@ -1,0 +1,126 @@
+// S-029 AC2, AC3, AC5 and J1: the join (src/tools/join.mjs) on a small page of its own. The build holds the desk's own
+// joined files to src/joined.json (tools/build.mjs), and the locked tests run both on the whole desk.
+// join-test: S-029/J1
+import test, { after } from 'node:test';
+import assert from 'node:assert/strict';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { SRC } from './helpers.mjs';
+
+const TOOL = join(SRC, 'node_modules/esbuild');
+const FOUR = ['app.js', 'early.js', 'index.html', 'tl-build.js'];
+const dir = mkdtempSync(join(tmpdir(), 's029-join-'));
+after(() => rmSync(dir, { recursive: true, force: true }));
+
+const early = (f) => `<link rel="modulepreload" fetchpriority="low" href="${f}">\n`;
+const PAGE = `<head>\n<script src="early.js"></script>\n<link rel="preload" as="style" href="a.css">\n${['app.js', 'lib/a.js', 'late.js', 'tl-build.js'].map(early).join('')}</head>\n<script type="module" src="app.js"></script>\n`;
+const FILES = {
+  'app.js': '// a comment\nimport { a } from \'./lib/a.js\';\nexport function start(  first  ) {\n  return a(first);\n}\nimport(\'./late.js\').then((m) => m.late(start));\n',
+  'lib/a.js': 'export const a = (x) => x;\n',
+  'late.js': 'export const late = () => new Worker(new URL(\'./tl-build.js\', import.meta.url), { type: \'module\' });\n',
+  'early.js': '(function () {\n  \'use strict\';\n  window.first = 1;\n}());\n',
+  'tl-build.js': 'import { a } from \'./lib/a.js\';\nself.onmessage = (e) => a(e.data);\n',
+  'index.html': PAGE,
+  'sw.js': 'self.x = 1;\n',
+};
+let n = 0;
+/** The small page with `more` laid over it: { src, join(), record(), sync(), run(...args), read(f) }. */
+async function desk(more = {}) {
+  const src = join(dir, `${'d'.repeat(n += 1)}`, 'src');
+  const put = (f, text) => { mkdirSync(dirname(join(src, f)), { recursive: true }); writeFileSync(join(src, f), text); };
+  for (const [f, text] of Object.entries({ ...FILES, ...more })) put(`public/${f}`, text);
+  put('package.json', '{ "type": "module" }\n');
+  mkdirSync(join(src, 'tools'));
+  cpSync(join(SRC, 'tools/join.mjs'), join(src, 'tools/join.mjs'));
+  const m = await import(pathToFileURL(join(src, 'tools/join.mjs')).href);
+  const d = { src, put, read: (f) => readFileSync(join(src, f), 'utf8'), join: () => m.joinPage(TOOL),
+    sync: async () => { const r = await d.join(); put('joined.json', m.recordText(r.record)); return r; },
+    run: (...args) => { const r = spawnSync(process.execPath, ['tools/join.mjs', ...args], { cwd: src, encoding: 'utf8' }); return { code: r.status, out: `${r.stdout}${r.stderr}` }; } };
+  return d;
+}
+
+test('J1: the record names the tool, the four files, what went into each and its fingerprint, sorted; a script loaded on demand is inside', async () => {
+  const { record, bytes, errors } = await (await desk()).join();
+  assert.deepEqual(errors, []);
+  assert.equal(record.tool, `esbuild ${JSON.parse(readFileSync(join(TOOL, 'package.json'), 'utf8')).version}`);
+  assert.deepEqual(Object.entries(record.files).map(([f, r]) => [f, r.from]), [['app.js', ['app.js', 'late.js', 'lib/a.js']], ['early.js', ['early.js']], ['index.html', undefined], ['tl-build.js', ['lib/a.js', 'tl-build.js']]]);
+  const app = String(bytes['app.js']);
+  assert.match(app, /function start\(first\)\{return a\(first\)\}/, 'names kept, spaces out');
+  assert.doesNotMatch(app, /a comment/);
+  assert.match(app, /new URL\("\.\/tl-build\.js",import\.meta\.url\)/, 'the worker\'s address is still worked out from the file\'s own');
+});
+
+test('AC2: the same files in another folder give the same bytes', async () => {
+  const [one, two] = [await (await desk()).join(), await (await desk()).join()];
+  assert.deepEqual(one.record, two.record);
+});
+
+test('AC5, J1: index.html loses only the early lines of files inside app.js, and one with none is left as it is', async () => {
+  const lines = String((await (await desk()).join()).bytes['index.html']);
+  assert.equal(lines, PAGE.replace(early('lib/a.js'), '').replace(early('late.js'), ''));
+  const bare = '<script src="early.js"></script>\n<script type="module" src="app.js"></script>\n';
+  const r = await (await desk({ 'index.html': bare })).join();
+  assert.deepEqual([r.errors, String(r.bytes['index.html'])], [[], bare]);
+});
+
+test('AC3: the deploy\'s command writes the four files and no other, and only where all of them are the record\'s', async () => {
+  const d = await desk();
+  const { bytes } = await d.sync();
+  assert.equal(d.run('--tool', TOOL).code, 0);
+  assert.equal(d.read('public/app.js'), FILES['app.js'], 'without --write nothing is written');
+  const r = d.run('--write', '--tool', TOOL);
+  assert.equal(r.code, 0, r.out);
+  for (const f of FOUR) assert.equal(d.read(`public/${f}`), String(bytes[f]), f);
+  for (const f of ['lib/a.js', 'late.js', 'sw.js']) assert.equal(d.read(`public/${f}`), FILES[f], f);
+  assert.deepEqual(readdirSync(join(d.src, 'public')).sort(), ['app.js', 'early.js', 'index.html', 'late.js', 'lib', 'sw.js', 'tl-build.js']);
+  assert.notEqual(d.run('--write', '--tool', TOOL).code, 0, 'a page already joined is not joined again');
+});
+
+test('AC3, J1: a file changed or added without sync, another version of the tool, a wrong record or none: it stops and writes nothing', async () => {
+  const ways = {
+    'a file inside app.js changed': (d) => d.put('public/late.js', `${FILES['late.js']}globalThis.y = 2;\n`),
+    'a new page file': (d) => { d.put('public/new.js', 'globalThis.z = 3;\n'); d.put('public/app.js', `${FILES['app.js']}import './new.js';\n`); },
+    'index.html changed': (d) => d.put('public/index.html', `${PAGE}<p>\n`),
+    'another version of the tool': (d) => d.put('joined.json', d.read('joined.json').replace(/esbuild [\d.]+/, 'esbuild 0.0.1')),
+    'a file more in the record': (d) => { const r = JSON.parse(d.read('joined.json')); r.files['sw.js'] = r.files['app.js']; d.put('joined.json', JSON.stringify(r)); },
+    'a record that is not JSON': (d) => d.put('joined.json', '<<<<<<< ours\n'),
+    'no record': (d) => rmSync(join(d.src, 'joined.json')),
+  };
+  for (const [what, change] of Object.entries(ways)) {
+    const d = await desk();
+    await d.sync();
+    change(d);
+    const was = FOUR.map((f) => d.read(`public/${f}`));
+    const r = d.run('--write', '--tool', TOOL);
+    assert.equal(r.code, 1, `${what}: ${r.out}`);
+    assert.match(r.out, /^join: .*joined\.json/m, what);
+    assert.deepEqual(FOUR.map((f) => d.read(`public/${f}`)), was, what);
+  }
+  const d = await desk();
+  await d.sync();
+  for (const args of [[], ['--write'], ['--tool'], ['--write', '--tool', TOOL, '--force']]) assert.match(d.run(...args).out, /usage/, args.join(' '));
+});
+
+test('AC2: it refuses what the tool warns of, a file from outside src/public/, and a joined file that still asks for code', async () => {
+  const add = (code) => ({ 'app.js': `${FILES['app.js']}${code}\n` });
+  const ways = [
+    [add('globalThis.o = { a: 1, a: 2 };'), /the joining tool warns: Duplicate key "a"/],
+    [{ ...add('import \'../outside.js\';'), '../outside.js': 'globalThis.o = 1;\n' }, /takes in \.\.\/outside\.js, from outside src\/public\//],
+    [add('globalThis.o = (f) => import(f);'), /app\.js, joined, still asks for a file by import\(\)/],
+    [add('import \'https://example.com/x.js\';'), /still asks for https:\/\/example\.com\/x\.js/],
+    [add('globalThis.o = () => new Worker(new URL(\'./sw.js\', import.meta.url));'), /still asks for a worker other than tl-build\.js/],
+    [add('globalThis.o = (f) => new SharedWorker(f);'), /still asks for a worker other than tl-build\.js/],
+    [{ 'tl-build.js': 'importScripts(\'sw.js\');\n' }, /tl-build\.js, joined, still asks for a file by importScripts\(\)/],
+    // a file only the worker takes in is not inside app.js, so its early line stays and the page would ask for it
+    [{ 'index.html': PAGE.replace('</head>', `${early('sw.js')}</head>`) }, /index\.html, joined, still asks for sw\.js/],
+  ];
+  for (const [more, said] of ways) {
+    const d = await desk(more);
+    const { errors } = await d.sync();
+    assert.ok(errors.some((e) => said.test(e)), `${said}: ${errors.join('; ')}`);
+    assert.equal(d.run('--write', '--tool', TOOL).code, 1, 'and so does the deploy\'s command');
+  }
+});

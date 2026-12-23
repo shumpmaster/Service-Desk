@@ -6,7 +6,7 @@
 
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,6 +16,7 @@ const SRC = resolve(dirname(fileURLToPath(import.meta.url)), '../../src');
 const dir = mkdtempSync(join(tmpdir(), 'notify-build-'));
 after(() => rmSync(dir, { recursive: true, force: true }));
 cpSync(SRC, join(dir, 'src'), { recursive: true, filter: (p) => !p.split(/[\\/]/).includes('node_modules') });
+symlinkSync(join(SRC, 'node_modules'), join(dir, 'src/node_modules')); // the build's joining tool (S-029), which `npm --prefix src ci` installs
 const WORDS = join(dir, 'src', 'notify', 'words.mjs');
 const clean = readFileSync(WORDS, 'utf8');
 

@@ -1,6 +1,6 @@
 # S-028 locked checks
 
-*Written by the Check author from specs/S-028.md, frozen 23 December 2026 (L-0139), and the approved mockup docs/design/mockups/needs-you-floating.html, before any work exists. S-028 is built on S-027, which was not built either.*
+*Written by the Check author from specs/S-028.md, frozen 23 December 2026 (L-0139), and the approved mockup docs/design/mockups/needs-you-floating.html, before any work exists, and corrected after the Critic's first review (reviews/S-028/tests-round1.md). S-028 is built on S-027; the proof is run on S-027's build.*
 
 They open the real desk in Chromium at 390 by 844, tap it and read the screen and its pixels. The desk, GitHub's stand-in and the phone are S-027's (tests/acceptance/S-027/). Nothing here uses the Builder's test adapter to open the panel: it proves nothing about the bar. Only AC7's made-up records go through an adapter's view case, to be drawn as rows.
 
@@ -11,7 +11,7 @@ They open the real desk in Chromium at 390 by 844, tap it and read the screen an
 - The part that times the panel runs first, alone; the rest run three side by side (`S028_PARTS=1` or `2` on a busy machine). It takes about 4 to 5 minutes on a machine shared with other work; less on a quiet one.
 - One part: `node --test tests/acceptance/S-028/s028-bar.test.mjs`.
 - It needs what S-027's does (its README). Samples are made in `TMPDIR` and removed.
-- **On a busy machine a time can fail for nothing.** The checks look again before they count a colour, and take the best of several openings for AC4's 100 and 600 ms. If one part alone fails on a time, run that part by itself before believing it.
+- **On a busy machine a time can fail for nothing.** The checks look again before they count a colour, hold AC4's 100 and 600 ms by the median of five openings, done once more if missed, and AC3's 0.6 s by the middle of three. If one part alone fails on a time, run that part by itself before believing it.
 
 ## Files
 
@@ -34,8 +34,16 @@ Not test files: run.cjs (the runner), s028-lib.mjs (the phone's reading of the b
 
 - The bar: a button named "Needs you, …" as the badge is, at the screen's right edge. The panel: `role="dialog"` while open and not after, with a heading "Needs you N".
 - Each waiting card: `[data-wait]` with its step, in the panel and on the tab. Each row: `[data-event]`; the pointer: `.tl-centre`; a greyed list: S-027's `reading` class.
+- **An icon is drawn in `currentColor`**, as today's are: the icon check finds its pixels by giving it another colour.
+- Names of today's desk that must stay: `.tl-tabbar`, `.tl-mc`, `.tl-pill.proj`, `.tl-lv`, `[data-row]`, `[data-k="tl-round-now"]` (the round button, whatever its spoken name) and `[data-k="tl-list"]`; the spoken names Back, Bell, More, "What the words mean", ": switch project" and ": go to a phase".
 - Made-up rows go through `node tests/desk/S-018/adapter.mjs`, its `view` case.
 - **S-027's named steps.** tests/desk/S-027/steps.mjs must open the panel when S-028 is built: on home, go home first, then tap home's line or the bar; on a project's page, tap the bar. It exports only the named steps and counts.
+
+**Home's "?" button** takes the top row's treatment, like the bell beside it: the same glass, no blur. AC8 gives anything that floats the one glass unless it names it as not, and does not name this one.
+
+**A rolled-up line that gives the checks that passed** keeps today's order, checks first. A failed step among its others must still show in it: "checks passed · 2 more steps" may not hide a failed review.
+
+**The panel at Show on timeline** is no dialog by the second frame after the tap, whatever its slide.
 
 **An icon's contrast** (S-020 AC17's 3:1) is measured against the 1 px (two picture points) just outside the icon's drawn edge, wherever the page stands, the project's solid "Change the order" button behind it included. The approved glass alone does not reach it there (2.1:1 to 2.6:1). How it is met is the Builder's choice; in the proof a soft 1 px halo in the surface colour does it, 3.7:1 at the least, light and dark. The glass's own values are held exactly, apart from that edge.
 
@@ -55,16 +63,16 @@ Meaning only, words unchanged ("home's rows", or the project's, are the rows of 
 
 ## The proof
 
-`S028_DESK=right` lays a small desk of the Check author's own over today's page; it passes. `S028_DESK=<fault>` breaks one thing in it, and the matching test fails for that reason:
+`S028_DESK=right` lays a small desk of the Check author's own over the page; it passes. `S028_DESK=<fault>` breaks one thing in it, and the matching test fails for that reason:
 
-- **bar:** neverback rest noup sliverglass sliverfaint secondtap barleaves tapfull jumpback focusback pointer oversheet sheets onneeds whennone nobar barsize touch covers
+- **bar:** neverback late rest noup sliverglass sliverfaint secondtap barleaves tapfull jumpback focusback pointer oversheet sheets onneeds whennone nobar barsize touch covers
 - **count:** badgeapart zero hundred noplus plusnew nonudge say nudgelong hiddennew opensitself rereadmoves
-- **panel:** outside noswipe noescape swapfold jump scrolls noreload backpage staysdialog closesonread fingermoves oneless order oneproject nobanner noparts decidetop decidecloses sheetpage
-- **timing:** ownread slow
+- **panel:** outside noswipe noescape swapfold jump scrolls noreload backpage staysdialog shortdialog closesonread fingermoves oneless order oneproject nobanner noparts decidetop decidecloses sheetpage
+- **timing:** ownread slow oftenslow
 - **cards:** notrecorded noundo codefirst smalltitle gap bigbuttons smalltouch cut needsold
-- **home:** name expanded order2 nofocus notrap norefocus motion homecards startattop lineonly
-- **rows:** norows indent movewords rollwords tagbg allfailed nolisted verdict mention nodeploy washring noline contrastline forced greyfade
-- **glass:** topblur oldtabs glassvalue glassopacity contrastglass notokens badtoken nohalo dimtext
+- **home:** name expanded order2 nofocus notrap trapbar norefocus motion homecards startattop lineonly
+- **rows:** norows indent movewords rollwords hidefail tagbg handover allfailed nolisted verdict mention nodeploy washring noline contrastline forced greyfade
+- **glass:** topblur oldtabs noquestion glassvalue glassopacity contrastglass notokens badtoken nohalo dimtext
 
 ## Only an iPhone shows
 
@@ -80,5 +88,3 @@ Try AC2 to AC5, AC7 and AC8 on a real one, with VoiceOver, before the owner is a
 ## Not covered
 
 - A rolled-up row with a failed or waiting step shown inside it: no record the desk reads today makes one, so only made-up records hold it.
-- The rule for a rolled-up line that gives the checks that passed and also "2 more steps": the spec does not say which words lead.
-- The "?" button on home: AC8's table does not name it, so its glass is not held either way.

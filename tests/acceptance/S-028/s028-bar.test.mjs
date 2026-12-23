@@ -67,12 +67,13 @@ test('S-028 AC2, AC3: the bar', { concurrency: 3 }, async (t) => {
     for (const dark of [false, true]) {
       const say = dark ? 'dark: ' : ''; s = await ph.open(P(SD), { dark }); await s.full(); await s.to(0); const full = await s.full();
       await s.record(); await s.drag(10, 2); await s.page.waitForTimeout(250); if ((await s.stopped()).some((f) => !f.full)) errs.push(`${say}a scroll of 10 px moved it`);
-      await s.page.waitForTimeout(800); await s.drag(-10, 5); await s.full();
+      await s.page.waitForTimeout(800); await s.drag(-10, 5); await s.full(); await s.pace(0.2); await s.record(); await s.drag(30, 10); await s.page.waitForTimeout(300); if (!(await s.stopped()).some((f) => f.back)) errs.push(`${say}a scroll of 30 px did not draw it back`); await s.pace(1); await s.to(0); await s.full();
       await s.keepScrolling(3); await s.see('the bar drawn back while the page scrolls down', (x) => x.bar.back, 10000); await still(s); const b = await s.bar();
       if (b.glass) errs.push(`${say}the sliver is glass`); if (!near(b.face.r, full.face.r, 2) || !near(b.face.y + 32, full.face.y + 52, 2)) errs.push(`${say}the sliver is not in the same place: ${JSON.stringify(b.face)} for ${JSON.stringify(full.face)}`);
-      const rest = async () => { await s.pace(1); await s.page.waitForTimeout(120); await s.record(); await s.x(() => { window.__go = false; }); await s.see('the bar full again', (x) => x.bar.full, 5000); const f = await s.stopped(); let moved = 0; f.forEach((x, i) => { if (i && x.y !== f[i - 1].y) moved = i; }); const back = f.slice(moved).find((x) => !x.back); return back ? Math.round(back.real - f[moved].real) : 0; }; const got = [await rest()];
-      while (got.length < 4 && !got.some((ms) => ms >= 400 && ms <= 1300)) { await s.to(0); await s.full(); await s.keepScrolling(2); await s.see('the bar drawn back', (x) => x.bar.back, 10000); got.push(await rest()); } // tried again: other work on this machine can hold a frame up
-      if (!got.some((ms) => ms >= 400 && ms <= 1300)) errs.push(`${say}it came back ${got.join(', ')} ms after the scrolling stopped, not 600`);
+      // On a clock five times slower, so that other work on the machine weighs little; the middle of three.
+      const rest = async () => { await s.record(); await s.x(() => { window.__go = false; }); await s.see('the bar full again', (x) => x.bar.full, 12000); const f = await s.stopped(); let moved = 0; f.forEach((x, i) => { if (i && x.y !== f[i - 1].y) moved = i; }); const back = f.slice(moved).find((x) => !x.back); return back ? Math.round((back.real - f[moved].real) * 0.2) : 0; }; const got = [await rest()];
+      while (got.length < 3) { await s.pace(1); await s.to(0); await s.full(); await s.keepScrolling(2); await s.see('the bar drawn back', (x) => x.bar.back, 10000); got.push(await rest()); } await s.pace(1);
+      const mid = [...got].sort((a, z) => a - z)[1]; if (mid < 520 || mid > 760) errs.push(`${say}it came back ${got.join(', ')} ms after the scrolling stopped, not 600`);
       // the sliver's contrast, on a picture taken while it is there
       const clip = { x: Math.round(b.face.x) - 8, y: Math.round(b.face.y) + 20, width: 14, height: 20 }; const go = await s.keepScrolling(3); await s.see('the sliver', (x) => x.bar.back, 10000); await still(s); const px = await s.pixels(clip); await go(); let least = 99; for (let y = 4; y < px.h - 4; y += 4) least = Math.min(least, contrast(px.at((b.face.x + 2.5 - clip.x) * 2, y), px.at(2, y))); if (least < 3) errs.push(`${say}the sliver is ${least.toFixed(2)}:1 on the page`);
       await s.page.close();
@@ -83,7 +84,7 @@ test('S-028 AC2, AC3: the bar', { concurrency: 3 }, async (t) => {
   sub('AC3: scrolling up past 6 px brings it back while the page still scrolls; at the page\'s top it is full', async () => {
     const s = await ph.open(P(SD)); await s.full(); await s.pace(0.05); await s.drag(600, 30); await s.see('the bar drawn back', (o) => o.bar.back, 10000); await s.record(); await s.drag(-60, 1); const f = await s.stopped();
     const top = f.reduce((a, x) => Math.max(a, x.y), 0); const up = f.find((x) => x.y < top && !x.back); assert.ok(up, 'it stayed drawn back while the page scrolled up'); const by = top - up.y; assert.ok(by >= 4 && by <= 45, `it came back after ${by} px up`);
-    await s.pace(1); await s.to(0); await s.page.waitForTimeout(80); await s.full(500); await s.page.close();
+    await s.pace(0.2); await s.to(0); await s.page.waitForTimeout(80); await s.full(2500); await s.page.close();
   });
 
   sub('AC3: drawn back, it takes the first touch: on home and on a project\'s page one tap on it opens the panel', async () => {

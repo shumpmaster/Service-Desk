@@ -30,7 +30,7 @@ test('S-028 J1, AC3: the count, and what newly waits', { concurrency: 3 }, async
 
   // join-test: S-028/J1
   sub('J1, awkward: 100 or more waiting: "99+" on the bar as on the badge, and every one of them in the panel', async (u) => {
-    const w = await world(u, { before: ({ samples, gh }) => { many(samples[ML]); gh.move(ML); } }); w.all = '99+'; const s = await counted(w, '#/t/', '99+'); const x = await both(s); assert.deepEqual(await agree(s), []); const p = await s.openPanel(); assert.equal(p.waits.length, 105); assert.match(p.heading, / (99\+|105)$/); assert.ok(p.box.r > 300);
+    const w = await world(u, { before: ({ samples, gh }) => { many(samples[ML]); gh.move(ML); } }); w.all = '99+'; const s = await counted(w, '#/t/', '99+'); const x = await both(s); assert.deepEqual(await agree(s), []); const p = await s.openPanel(); assert.equal(p.waits.length, 105); assert.match(p.heading, / 99\+$/); assert.ok(p.box.r > 300);
   });
 
   // join-test: S-028/J1

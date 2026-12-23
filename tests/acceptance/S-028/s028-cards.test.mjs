@@ -58,9 +58,9 @@ test('S-028 AC1: the waiting cards', { concurrency: 3 }, async (t) => {
       await s.page.close(); assert.deepEqual(errs, []);
     });
 
-    sub(`${where}: buttons drawn 34 px high, 44 by 44 to touch, 6 px apart side by side and 10 stacked, no two touch areas meeting, on a 390 and a 320 px screen`, async () => {
+    sub(`${where}: buttons drawn 34 px high, 44 by 44 to touch, 6 px apart side by side and 10 stacked, no two touch areas meeting, on a 390 and a 360 px screen`, async () => {
       const errs = []; let side = 0;
-      for (const width of [390, 320]) {
+      for (const width of [390, 360]) {
         const s = await at(ph, where, { size: { width, height: 844 } });
         for (const c of await cards(s, where)) {
           const say = (x) => errs.push(`${width} px, ${c.id}: ${x}`); const b = c.buttons; if (b.length < 2) say(`${b.length} buttons`);

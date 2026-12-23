@@ -78,8 +78,8 @@ test('S-028 AC4: the panel', { concurrency: 3 }, async (t) => {
   }
 
   sub('Show on timeline: the panel is no dialog from the tap on, not after its slide, and it closes', async () => {
-    const s = await ph.open('#/t/'); await s.full(); await s.openPanel(); await s.x(() => { window.__gone = null; document.addEventListener('click', () => { const t = window.__s027.real(); const look = () => { if (!window.__x.dialogs().length) window.__gone = window.__s027.real() - t; else if (window.__s027.real() - t < 3000) requestAnimationFrame(look); }; setTimeout(look, 0); }, { capture: true, once: true }); });
-    await s.page.locator('[role="dialog"]:visible [data-wait="P-002-criteria-2"]').getByText('Show on timeline', { exact: true }).tap(); await s.see('the panel closed', (o) => !o.panel.open && !o.panel.dialog); await s.page.waitForTimeout(150); const ms = await s.x(() => window.__gone); assert.ok(ms !== null && ms < 200, `it was a dialog for ${ms} ms after the tap`); await s.until('the project\'s page', (o) => o.project === repo(SD)); await s.page.close();
+    const s = await ph.open('#/t/'); await s.full(); await s.openPanel(); await s.x(() => { window.__gone = null; document.addEventListener('click', () => { let n = 0; const look = () => { if (!window.__x.dialogs().length) window.__gone = n; else if (n < 200) { n += 1; requestAnimationFrame(() => setTimeout(look, 0)); } }; setTimeout(look, 0); }, { capture: true, once: true }); });
+    await s.page.locator('[role="dialog"]:visible [data-wait="P-002-criteria-2"]').getByText('Show on timeline', { exact: true }).tap(); await s.see('the panel closed', (o) => !o.panel.open && !o.panel.dialog); await s.page.waitForTimeout(150); const n = await s.x(() => window.__gone); assert.ok(n !== null && n <= 2, `it was still a dialog ${n} frames after the tap`); await s.until('the project\'s page', (o) => o.project === repo(SD)); await s.page.close();
   });
 
   // S-027's part: the event's own address and the landing. Its own checks hold the rest of AC10.

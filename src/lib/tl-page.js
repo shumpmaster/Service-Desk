@@ -1303,7 +1303,7 @@ function stateNode(m) {
  * connection stands where nothing comes (AC3).
  */
 function checkingNode(m) {
-  const said = m.asOf ? `As of ${clockWords(m.asOf.at, m.now, m.tz)}${m.asOf.cant ? PAGE_WORDS.cantWithdrawn : PAGE_WORDS.checkingAsOf}`
+  const said = m.asOf ? `As of ${clockWords(m.asOf.at, m.now, m.tz)}${m.asOf.cant ? PAGE_WORDS.cantWithdrawn : m.pullsFailed ? `. ${cantPullsWords(m)}, so it stays grey.` : PAGE_WORDS.checkingAsOf}`
     : `Checking ${m.name}…${m.readsAll ? ` ${PAGE_WORDS.everyRecord} ${m.name === 'Service-Desk' ? PAGE_WORDS.halfHour : PAGE_WORDS.fiveMinutes}` : ''}`;
   const net = m.net === 'offline' ? PAGE_WORDS.offline : m.net === 'slow' ? PAGE_WORDS.slow : null;
   return n('p', { class: 'tl-checking', 'data-k': 'tl-page-checking' }, n('i', { class: 'd', 'aria-hidden': 'true' }), net ? `${said.replace(/([^.…])$/, '$1.')} ${net}` : said);
@@ -1320,11 +1320,12 @@ function cantNode(m) {
       n('a', { class: 'tl-npbtn', href: m.url, target: '_blank', rel: 'noopener' }, HOME_WORDS.github)));
 }
 
+const cantPullsWords = (m) => `Can’t read ${m.name}’s pull requests${typeof m.pullsFailed === 'string' ? ` since ${clockWords(m.pullsFailed, m.now, m.tz)}` : ''}`;
+
 /** AC16's can't-read state for one part of the list, its pull requests: one line, the list as last read under it (S-020:553). */
 function pullsCantNode(m) {
   if (!m.pullsFailed) return null;
-  const since = typeof m.pullsFailed === 'string' ? ` since ${clockWords(m.pullsFailed, m.now, m.tz)}` : '';
-  return n('p', { class: 'tl-pstate', 'data-k': 'tl-page-pulls-cant' }, `Can’t read ${m.name}’s pull requests${since}, so some may not show here.`);
+  return n('p', { class: 'tl-pstate', 'data-k': 'tl-page-pulls-cant' }, `${cantPullsWords(m)}, so some may not show here.`);
 }
 
 /** HandoverFlag as the session's own record raises it (J16's `handover_needed`), with the reason the record gives (AC51). */

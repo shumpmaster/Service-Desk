@@ -1914,7 +1914,7 @@ reversibility: reversible
 
 ## L-0139 — The owner approves S-028: the cards, the glass bar and the coloured rows
 date: 2026-12-23
-type: approval
+type: ruling
 supersedes: []
 scope: P-005
 expires: never

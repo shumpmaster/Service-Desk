@@ -34,6 +34,7 @@ It needs Node 22, Python 3 with PyYAML, Git, Playwright (beside `node`, or its f
 | s027-limits.test.mjs | AC8 | the same |
 | s027-server.test.mjs | J2, the server's address | `/api/ready` does not exist (404) |
 | s027-job.test.mjs | J2's maker, AC9's comparison; `join-test: S-027/J3` | the maker and the workflow do not exist |
+| s027-gaps.test.mjs | AC2, AC6: what the first checks let through ("Added after the build") | red on the build of 23 December 2026, not only before it |
 | s027-measure.mjs | AC1 | there is no set to measure (it says so and ends with 2) |
 
 These pass before the build and must go on passing: the judge's own test (jumps), "its row is rolled into another" and "Could not be found" (jumps), "Nothing needs you" and "on home nothing asks" (count), "within a second" (set), the guard for a list with no set (stop), and the workflow check's own test (job).
@@ -114,6 +115,16 @@ Each fault below was run on 23 December 2026 and failed the part named:
 | `not-kept` | nothing is kept between the parts | keep |
 | `no-log` | no line in the device's log | keep |
 | `page-start` | the log's times run from the page's start, not from the tap | keep |
+
+## Added after the build
+
+The reviews of the build (#613, at 6aea603a) found faults these checks had let through. s027-gaps.test.mjs adds them; no earlier check changed. What each showed on that build:
+
+- **AC2, "never sooner".** A pull request is merged after the set was made. While the read that tells of merged ones is still out (45 seconds, past a call's own 30) or refused, the build lets the grey go without it, on a first opening and a later one: four red. With the read answering, the merge and its pull request are there when the grey goes: two pass, and hold it to that. The stand-in GitHub had always answered "none"; it now answers with what a check merges (`gh.mergePull`), and "none" otherwise.
+- **AC2, "the row at the pointer stays there, its folds open".** A reader scrolls to a row, or to a fold they opened, while the list is grey; then 0, 3 or 17 newer events join, with the waiting cards arriving above or mostly there already, and the browser's scroll anchoring off (Safari on an iPhone has none) or on. The build moves it in all sixteen, by 5 to 2,465 px from the pointer's mark. **Allowed: 1 px, measured from the mark.** "There" is the pointer, the one place the sentence names; "stays" allows no movement a person could see, and 1 px is only the rounding of a scroll. On a page made to keep the row level with the mark, all sixteen pass.
+  - **More than AC2, so not asked here:** that the map card, and the mark with it, holds still on the screen. On that build the card grows and the mark comes down 23 px as the list is confirmed. A still card is held by the Builder's own desk test (tests/desk/), by the Orchestrator's ruling of 23 December 2026.
+  - **While the mark moves, a row held still on the screen fails here,** by those 23 px, though the mark may still point into it. With a still card the two are the same.
+- **AC6, the plus sign on the project's pill,** at 360 and 390 px, for Service-Desk and for the longest project name with a count of one digit and of two. Each character must be whole, on one line. The build drops the plus sign to a line of its own, out of sight, in five of six, and "13+" shows as "1"; Service-Desk at 390 px passes. With the count kept on one line, all six pass.
 
 ## Not covered here
 

@@ -895,6 +895,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
           to.focus({ preventScroll: true });
         }
       }
+      noteDrawn();
     } catch (err) {
       // the next drawing of the page shows it; the failure is said, never swallowed
       if (typeof console !== 'undefined') console.error('timeline: redrawing the place', err);
@@ -979,6 +980,22 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   let jump = null;
   const drawnHere = new Set(); // the addresses drawn since the desk was opened
   let landedY = null; // the scroll a landing made itself: never taken as the owner's
+  // S-027 AC10: whose a scroll is. A scroll says nothing of what moved the page, and a tap on the phone's status bar, a
+  // dragged scrollbar or a screen reader sends nothing else. The desk's own are known by where they left the page (`landedY`,
+  // `deskY`); the browser's own, as a drawing makes the page longer or shorter, by the page's height having changed.
+  let deskY = null; // where the desk's last drawing left the page
+  let seenHeight = null; // the page's height and the window's, as last seen
+  const heightNow = () => `${document.documentElement.scrollHeight} ${window.innerHeight}`;
+  const noteHeight = () => { seenHeight = heightNow(); deskY = window.scrollY; };
+  const watchesHeight = typeof ResizeObserver === 'function';
+  /** The desk drew: where that left the page. Its new height is noted by the observer, after the scroll it may cause is told. */
+  const noteDrawn = () => { if (watchesHeight) deskY = window.scrollY; else noteHeight(); };
+  const scrolledByOwner = (y) => {
+    const h = heightNow();
+    const same = seenHeight === null || h === seenHeight;
+    seenHeight = h;
+    return same && y !== landedY && y !== deskY;
+  };
   /** The pointer's own mark at the pointer, with the drawing that moved it: tl-map.js places it again a frame later, and a busy phone can be long in giving one. */
   const placeMark = () => {
     const c = typeof document.querySelector === 'function' ? document.querySelector('.tl-centre') : null;
@@ -1412,6 +1429,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         const y = window.scrollY || 0;
         const [up, down] = [y < lastY, y > lastY];
         lastY = lastScroll = y;
+        if (landing && scrolledByOwner(y)) ownerMoved();
         if (y === landedY) { markCentre(); return; } // the desk's own landing loads no page
         landedY = null;
         const btn = document.querySelector('[data-earlier]');
@@ -1421,6 +1439,11 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         markCentre();
       }, { passive: true });
       window.addEventListener('resize', markLong, { passive: true });
+      window.addEventListener('resize', noteHeight, { passive: true });
+      if (watchesHeight) {
+        const seen = new ResizeObserver(noteHeight);
+        for (const el of [document.documentElement, document.body]) if (el) seen.observe(el);
+      }
       // piece 11: the map card's window, pan, arrow and taps (src/lib/tl-map.js), kept in this opening's page view
       installMap({ doc: document, win: window, viewOf: pageView, redraw: redrawHere, mark: markCentre, drawMap });
     }
@@ -1550,7 +1573,9 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       } else if (said.address !== r.address) api.forgetSaid();
       if (r.step) {
         // a waiting step whose event the whole list does not hold: the page at Now, saying it has no row (S-027 AC10)
-        jump = { address: r.address, project: r.step.project, id: r.step.id, entry: r.step, sheet: false };
+        // the one tapped, where one commit filed several
+        const step = jump && jump.entry && jump.entry.project === r.step.project && jump.entry.event === r.step.event ? jump.entry : r.step;
+        jump = { address: r.address, project: step.project, id: step.id, entry: step, sheet: false };
         tapped = r.address;
       }
       const notFound = said.address === r.address ? said.line : null;
@@ -1600,10 +1625,15 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         && page.mm && page.mm.filtering && !page.mm.keep(page.events.find((e) => e.id === page.target))) {
         // the map's filter leaves the step's row out: it is taken off, so the row asked for is drawn
         Object.assign(pageView(r.place.project).map, { cut: 'all', off: new Set() });
+        jump.unfiltered = true;
         page = pageOf(r.place, world, home, pageView(r.place.project), opened);
       }
       if (page) page.bell = bell;
       if (page && jump && jump.address === r.address) {
+        page.tappedStep = jump.id;
+        // the row says its filter was taken off, until the owner puts one on again
+        if (page.mm && page.mm.filtering) jump.unfiltered = false;
+        page.unfiltered = jump.unfiltered === true;
         jump.entry = home.rows.find((x) => x.project === r.place.project && x.id === jump.id) || jump.entry;
         // no list yet, or a step newer than it: the step's own sheet opens at once over the page (S-027 AC10)
         if (jump.sheet === null) jump.sheet = Boolean(r.place.event && jump.entry && !page.target);
@@ -1669,6 +1699,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     restorePlace(address) {
       startPush();
       if (shownPlace && shownPlace.page) { markLong(); placeMark(); } // the place is drawn: its rows are as tall as they get
+      if (typeof document !== 'undefined' && document.documentElement && typeof window !== 'undefined') noteDrawn();
       if (landing && landing.address === address) { land(); return; }
       const tries = restored.get(address);
       if (tries === true) return;

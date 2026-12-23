@@ -77,6 +77,7 @@ export const PAGE_WORDS = {
   noSessionEver: 'No AI session has worked here in the records read',
   setOut: 'Set out to:',
   filed: 'Filed here, and waiting on you:',
+  unfiltered: 'The map\'s filter is off now: it hid this row.',
   noRow: 'has no row on the timeline, so this is Now.',
   pipeline: 'The pipeline',
   handover: 'Handover needed',
@@ -1194,11 +1195,14 @@ const markNodes = (e) => marksOf(e).map((x) => n('span', { class: `tl-mark${x ==
 
 /**
  * S-027 AC10: the waiting steps a row stands for where the row itself does not name them (the commit that filed them),
- * said on the row while it is the one at the pointer.
+ * said on the row while it is the one at the pointer; and that the map's filter was taken off to show it, where it was.
  */
 function filedNode(id, m) {
   const steps = id === m.pointer && /\/(?:commit|merge)\/[0-9a-f]{40}$/.test(id) ? m.waiting.filter((x) => x.event && heldEvent(m.events, x.event) === id) : [];
-  return steps.length ? n('p', { class: 'tl-filed', 'data-k': 'tl-filed' }, `${PAGE_WORDS.filed} `, steps.map((x, i) => [i ? ', ' : null, x.name, ' ', code(x.id)])) : null;
+  steps.sort((a, b) => (b.id === m.tappedStep) - (a.id === m.tappedStep)); // the one tapped first
+  return [
+    steps.length ? n('p', { class: 'tl-filed', 'data-k': 'tl-filed' }, `${PAGE_WORDS.filed} `, steps.map((x, i) => [i ? ', ' : null, x.name, ' ', code(x.id)])) : null,
+    m.unfiltered && id === m.pointer ? n('p', { class: 'tl-filed', role: 'status', 'data-k': 'tl-unfiltered' }, PAGE_WORDS.unfiltered) : null];
 }
 /** S-027 AC10: the one line, beside Now, for a step with no row (`m.noRow`, its J4 entry): its plain words, its id after them in grey. */
 const noRowNode = (m) => (m.noRow ? n('p', { class: 'tl-norow', role: 'status', 'data-k': 'tl-no-row' },

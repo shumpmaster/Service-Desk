@@ -724,6 +724,7 @@ html.tl-page .tl .tl-mc > a.tl-sum { margin: 0 0 var(--space-4); padding: 0 2px 
 .tl-bm .fl .no { font-weight: 600; }
 .tl-bm .arw { fill: var(--accent-select); }
 .tl-bm-vp.shim { height: 88px; border-radius: var(--radius-10); background: var(--fill); opacity: .6; }
+.tl-bm-vp.shim.sized { height: auto; } /* as tall as the map to come: its own stand-in inside */
 /* MapFilter's button in the card's top corner, under the summary line, and its panel with BranchToggle's switches */
 .tl-mf { position: absolute; z-index: 2; top: calc(var(--map-card-pad) + 44px); right: var(--map-card-pad); display: flex; align-items: center; gap: var(--space-4); }
 /* with no summary line in the card (being read, or can't be read: ProjectStates' block says it), the button keeps to the
@@ -798,6 +799,9 @@ html.tl-page .tl a.tl-sum { display: flex; align-items: center; gap: 8px; min-he
 .tl-sum.bad .d { background: var(--status-bad-dot); }
 .tl-sum .l { flex: 1; overflow-wrap: anywhere; }
 .tl-sum .l.short { display: none; }
+/* the line's room while the project is read: its words unseen, a soft bar in their place */
+.tl-sum.room .d, .tl-sum.room .cv { visibility: hidden; }
+.tl-sum.room .l::before { content: attr(data-room); color: transparent; border-radius: var(--radius-10); background: var(--fill); opacity: .6; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .tl-sum .cv { flex: none; width: 12px; height: 12px; color: var(--icon); }
 /* below 380 points the line takes its short form where it has one (`two`), else its one form: never cut, never empty */
 @media (max-width: 379px) { .tl-sum.two .l.long { display: none; } .tl-sum.two .l.short { display: block; } }

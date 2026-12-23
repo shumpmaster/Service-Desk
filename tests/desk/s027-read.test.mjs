@@ -247,3 +247,21 @@ test('AC6: a count and its plus sign neither break, shrink nor lose a line of la
   const rules = [...css.matchAll(/^(\.tl-badge[^{]*)\{([^}]*)\}/gm)].map((m) => m[2]).join(';');
   for (const want of [/white-space: nowrap/, /flex: none/, /height: auto/]) assert.match(rules, want);
 });
+
+test('AC2: the map card has its full height from its first greyed drawing: the map\'s frame as tall as the map, and the summary line\'s room, whose words the page never says', () => {
+  const planned = MANY.slice(0, 60).map((e, i) => ({ ...e, milestones: [i % 2 ? 'M1' : 'M2'] }));
+  for (const [events, files] of [[MANY, {}], [planned, PLAN]]) for (const waiting of [[], [wait('a')]]) {
+    const drawn = (over) => { const m = model({ events, levels: levelsOf(events, files), files, waiting, ...over }); return { node: pageNode(m), h: m.mm.base.h }; };
+    const grey = drawn({ unreadParts: { records: true }, asOf: { at: NOW, cant: false } });
+    const read = drawn({});
+    const stand = all(key(grey.node, 'tl-map'), (x) => x.attrs.class === 'tl-bm-stand')[0];
+    assert.equal(stand.attrs.height, String(read.h));
+    const card = (d) => key(d.node, 'tl-map');
+    const words = textOf(all(card(read), (x) => /^l long$/.test(x.attrs.class || ''))[0]);
+    const room = key(grey.node, 'tl-summary-room');
+    assert.deepEqual([room.attrs['aria-hidden'], room.attrs.href, all(room, (x) => x.attrs['data-room'])[0].attrs['data-room']], ['true', undefined, words]);
+    assert.ok(!textOf(card(grey)).includes(words));
+    assert.equal(key(read.node, 'tl-summary-room'), undefined);
+    assert.equal(/ noline/.test(card(grey).attrs.class), / noline/.test(card(read).attrs.class));
+  }
+});

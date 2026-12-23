@@ -87,7 +87,7 @@ Meaning only, words unchanged ("home's rows", or the project's, are the rows of 
 | "A scroll of 30 px draws it back" (bar; not in the first version) | seen within 0.3 s of the scroll | seen within 2.5 s, on a clock five times slower: half a second of the desk's | a bar that draws back up to half a second late after a short scroll |
 | The bar's look on each screen (bar) | as soon as it is full | once its number is in, waiting 8 s at most | a number that comes late there; one that never comes still fails |
 | The cards as drawn (cards) | at once | once they have stood still for half a second | a card drawn wrong for a moment, then right |
-| Every scroll a check makes (all) | one touch as it starts | a wheel turn reported with each step too | nothing more: the glide after a flick, one touch and then only scrolling, has a check of its own (bar) |
+| Every scroll a check makes (all) | one touch as it starts | a wheel turn reported with each step too | a desk that forgets the touch only after more than 1.5 s: the glide after a flick, one touch and then only scrolling, has a check of its own (bar), and it lasts that long |
 | A handover row's colour (rows; not in the first version) | - | judged at both edges, not in the middle, where its own card stands | a colour missing in the middle alone |
 
 The step answered with the panel open (count) waits 90 s at 4 times the pace, not 60 at 6: the same six minutes of the desk's time.

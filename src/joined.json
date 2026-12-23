@@ -69,7 +69,7 @@
         "sandbox.js",
         "timeline.js"
       ],
-      "sha256": "5649e2b71a0294d231b73dfbe9c8f2d99f6e450c41c353a49c8067693101853d"
+      "sha256": "ecb1c5a25880223abe5f9c816ccbc8a1b20d0edc895512a1e1302bacc1cf37c3"
     },
     "early.js": {
       "from": [

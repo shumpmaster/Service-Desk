@@ -2192,7 +2192,7 @@ supersedes: []
 scope: P-005
 expires: never
 asked: The owner, on the private tab: "Private tab worked, but the branches weren't showing in totality" (docs/design/requests/2026-12-23-phone-try-2.md).
-decision: L-0157's cause is confirmed on the owner's phone. The missing branches are the plan as frozen, not a fault in the build. A change that gives each pull request's branch its own lane is drafted for the owner's yes.
+decision: The private tab holds no kept list and opened whole, so something the phone kept was the cause. That it was an unfinished read (L-0157) is proved only when the owner's own tab shows Service-Desk whole. The missing branches are the plan as frozen, not a fault in the build. A change that gives each pull request's branch its own lane is drafted for the owner's yes.
 licenses_next: the draft, not its build
 options_considered: naming every pull request as a sprint in the plan, which would renumber the whole list
 decided_by: chief-of-staff (a record of what the owner said)

@@ -200,12 +200,17 @@ function morphNode(o, n) {
     if (o.value !== n.value) o.value = n.value; // the draft is the truth; equal text leaves the cursor alone
     return;
   }
-  if (n._html != null || o._html != null) {
+  if (n._html != null) {
     if (o._html !== n._html) {
-      o.innerHTML = n._html || '';
+      o.innerHTML = n._html;
       o._html = n._html;
     }
     return;
+  }
+  if (o._html != null) {
+    // markup gives way to elements: the map's frame to its greyed stand-in
+    o.innerHTML = '';
+    o._html = null;
   }
   morphChildren(o, n);
 }

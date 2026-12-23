@@ -2353,3 +2353,17 @@ options_considered: raising the pack's word limit
 decided_by: orchestrator (consolidation only, no decision changed; the readings are those of L-0159 and L-0162)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0170 — The stop record is read within the first minute, however many steps wait
+date: 2026-12-23
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: Since #616, Model-Lab's and Personal-Org-Operating-Model's pages stay grey for about 64 seconds on the preview. Their grey waits for the stop record on Service-Desk's main, asked for after Service-Desk's own waiting steps within its 6 calls a minute. S-027 doesn't say where that read comes, or how many steps may wait.
+decision: The stop record is read within the first minute's calls, however many steps wait on Service-Desk. AC1's 20 seconds and AC4's "nothing holds the rest up for long" ask for it, and AC8's limits stand. The locked check calls a grey of 50 seconds or more a fault; the 20 seconds stay with the measure before a release. Production waits for the mend.
+licenses_next: the mend's pull request, joined with the mend of the page that jumps
+options_considered: leaving it until a release measure finds it
+decided_by: chief-of-staff (under L-0070)
+proposed_by: critic
+reversibility: reversible

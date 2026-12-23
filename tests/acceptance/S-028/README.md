@@ -1,6 +1,6 @@
 # S-028 locked checks
 
-*Written by the Check author from specs/S-028.md, frozen 23 December 2026 (L-0139), and the approved mockup docs/design/mockups/needs-you-floating.html, before any work exists, and corrected after the Critic's first review (reviews/S-028/tests-round1.md). S-028 is built on S-027; the proof is run on S-027's build.*
+*Written by the Check author from specs/S-028.md, frozen 23 December 2026 (L-0139), and the approved mockup docs/design/mockups/needs-you-floating.html, before any work exists, and corrected after the Critic's first review (reviews/S-028/_tests-review-round1-critic.md). S-028 is built on S-027; the proof is run on S-027's build.*
 
 They open the real desk in Chromium at 390 by 844, tap it and read the screen and its pixels. The desk, GitHub's stand-in and the phone are S-027's (tests/acceptance/S-027/). Nothing here uses the Builder's test adapter to open the panel: it proves nothing about the bar. Only AC7's made-up records go through an adapter's view case, to be drawn as rows.
 
@@ -36,7 +36,7 @@ Not test files: run.cjs (the runner), s028-lib.mjs (the phone's reading of the b
 - Each waiting card: `[data-wait]` with its step, in the panel and on the tab. Each row: `[data-event]`; the pointer: `.tl-centre`; a greyed list: S-027's `reading` class.
 - **An icon is drawn in `currentColor`**, as today's are: the icon check finds its pixels by giving it another colour.
 - Names of today's desk that must stay: `.tl-tabbar`, `.tl-mc`, `.tl-pill.proj`, `.tl-lv`, `[data-row]`, `[data-k="tl-round-now"]` (the round button, whatever its spoken name) and `[data-k="tl-list"]`; the spoken names Back, Bell, More, "What the words mean", ": switch project" and ": go to a phase".
-- **The owner's scroll and the desk's own.** S-027's desk moves the page by itself to hold the reader's row as a read lands (16 px in the samples). That is no scroll of the owner's, so it may not draw the bar back: AC3, "A read that changes nothing never moves it". A check's own scroll begins with a touch and reports a wheel turn with each step.
+- **The owner's scroll and the desk's own.** S-027's desk moves the page by itself to hold the reader's row as a read lands (16 px in the samples). That is no scroll of the owner's, so it may not draw the bar back: AC3, "A read that changes nothing never moves it". Tell the two apart by where the desk itself put the page, which S-027's code already notes (`landedY` and `deskY`, src/public/timeline.js:986-1001), not by how long ago the owner touched it: after a flick an iPhone tells the page only of its scrolling, for a second or more, and the bar stays drawn back all that while. Two checks hold this, one each way: a read that lands, and a glide.
 - Made-up rows go through `node tests/desk/S-018/adapter.mjs`, its `view` case.
 - **S-027's named steps.** tests/desk/S-027/steps.mjs must open the panel when S-028 is built: on home, go home first, then tap home's line or the bar; on a project's page, tap the bar. It exports only the named steps and counts.
 
@@ -66,11 +66,11 @@ Meaning only, words unchanged ("home's rows", or the project's, are the rows of 
 
 `S028_DESK=right` lays a small desk of the Check author's own over the page; it passes. `S028_DESK=<fault>` breaks one thing in it, and the matching test fails for that reason:
 
-- **bar:** neverback late rest noup sliverglass sliverfaint secondtap barleaves tapfull jumpback focusback pointer oversheet sheets onneeds whennone nobar barsize touch covers
+- **bar:** neverback late rest noup glide sliverglass sliverfaint secondtap barleaves tapfull jumpback focusback pointer oversheet sheets onneeds whennone nobar barsize touch covers
 - **count:** badgeapart zero hundred noplus plusnew nonudge say nudgelong hiddennew opensitself rereadmoves ownscroll
 - **panel:** outside noswipe noescape swapfold jump scrolls noreload backpage staysdialog shortdialog closesonread fingermoves oneless order oneproject nobanner noparts decidetop decidecloses sheetpage
 - **timing:** ownread slow oftenslow
-- **cards:** notrecorded noundo codefirst smalltitle gap bigbuttons smalltouch cut needsold
+- **cards:** notrecorded noundo codefirst smalltitle gap stackgap bigbuttons smalltouch cut needsold
 - **home:** name expanded order2 nofocus notrap trapbar norefocus motion homecards startattop lineonly
 - **rows:** norows indent movewords rollwords hidefail tagbg handover allfailed nolisted verdict mention nodeploy washring noline contrastline forced greyfade
 - **glass:** topblur oldtabs noquestion glassvalue glassopacity contrastglass notokens badtoken nohalo dimtext
@@ -83,11 +83,11 @@ Meaning only, words unchanged ("home's rows", or the project's, are the rows of 
 
 | Check | Before | Now | What it no longer catches |
 | --- | --- | --- | --- |
-| The cards' buttons on a narrow screen (cards) | 320 px | 360 px, the width the plan names (AC1) | buttons that break between 320 and 360 px |
+| The cards' buttons on a narrow screen (cards) | 320 px | 360 px, the width the plan names (AC1) | buttons that break between 320 and 360 px, but for the 10 px between stacked ones and their touch areas: where neither 390 nor 360 px stacks them, a narrower screen does, for those two alone |
 | "A scroll of 30 px draws it back" (bar; not in the first version) | seen within 0.3 s of the scroll | seen within 2.5 s, on a clock five times slower: half a second of the desk's | a bar that draws back up to half a second late after a short scroll |
 | The bar's look on each screen (bar) | as soon as it is full | once its number is in, waiting 8 s at most | a number that comes late there; one that never comes still fails |
 | The cards as drawn (cards) | at once | once they have stood still for half a second | a card drawn wrong for a moment, then right |
-| Every scroll a check makes (all) | one touch as it starts | a wheel turn reported with each step too | a desk that loses a long scroll because no touch follows the first, as in the glide after a flick; try that on the iPhone |
+| Every scroll a check makes (all) | one touch as it starts | a wheel turn reported with each step too | nothing more: the glide after a flick, one touch and then only scrolling, has a check of its own (bar) |
 | A handover row's colour (rows; not in the first version) | - | judged at both edges, not in the middle, where its own card stands | a colour missing in the middle alone |
 
 The step answered with the panel open (count) waits 90 s at 4 times the pace, not 60 at 6: the same six minutes of the desk's time.
@@ -106,4 +106,5 @@ Try AC2 to AC5, AC7 and AC8 on a real one, with VoiceOver, before the owner is a
 
 ## Not covered
 
+- **A session's start that waits on the owner** is expected amber: AC7 lists session rows as uncoloured, and J2 puts `waiting on you` first; J2's order is followed. No such record exists today.
 - A rolled-up row with a failed or waiting step shown inside it: no record the desk reads today makes one, so only made-up records hold it.

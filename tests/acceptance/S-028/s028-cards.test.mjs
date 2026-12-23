@@ -60,18 +60,20 @@ test('S-028 AC1: the waiting cards', { concurrency: 2 }, async (t) => {
       await s.page.close(); assert.deepEqual(errs, []);
     });
 
-    sub(`${where}: buttons drawn 34 px high, 44 by 44 to touch, 6 px apart side by side and 10 stacked, no two touch areas meeting, on a 390 and a 360 px screen`, async () => {
-      const errs = []; let side = 0;
-      for (const width of [390, 360]) {
+    sub(`${where}: buttons drawn 34 px high, 44 by 44 to touch, 6 px apart side by side and 10 stacked, no two touch areas meeting, on a 390 and a 360 px screen, and stacked on a narrower one where neither stacks them`, async () => {
+      const errs = []; let side = 0; let stacked = 0;
+      // The plan's own widths, 390 and 360, judged whole. Where no card stacks its buttons there, a narrower screen forces it, for the 10 px and the touch areas alone.
+      for (const width of [390, 360, 320, 280]) {
+        const forced = width < 360; if (forced && stacked) break;
         const s = await at(ph, where, { size: { width, height: 844 } });
         for (const c of await cards(s, where)) {
           const say = (x) => errs.push(`${width} px, ${c.id}: ${x}`); const b = c.buttons; if (b.length < 2) say(`${b.length} buttons`);
-          for (const x of b) { if (Math.abs(x.face.h - 34) > 0.6) say(`"${x.t}" is drawn ${x.face.h} px high`); if (x.reach.w < 43.4 || x.reach.h < 43.4) say(`"${x.t}" takes a tap over ${x.reach.w} by ${x.reach.h}`); }
-          for (let i = 1; i < b.length; i += 1) { const [p, q] = [b[i - 1], b[i]]; if (p.reach.x < q.reach.r - 0.6 && q.reach.x < p.reach.r - 0.6 && p.reach.y < q.reach.b - 0.6 && q.reach.y < p.reach.b - 0.6) say('two touch areas meet'); if (Math.abs(p.face.y - q.face.y) < 2) { side += 1; const d = q.face.x - p.face.r; if (Math.abs(d - 6) > 0.6) say(`side by side, ${d.toFixed(1)} px apart`); } else { const d = q.face.y - p.face.b; if (Math.abs(d - 10) > 0.6) say(`stacked, ${d.toFixed(1)} px apart`); } }
+          for (const x of b) { if (!forced && Math.abs(x.face.h - 34) > 0.6) say(`"${x.t}" is drawn ${x.face.h} px high`); if (x.reach.w < 43.4 || x.reach.h < 43.4) say(`"${x.t}" takes a tap over ${x.reach.w} by ${x.reach.h}`); }
+          for (let i = 1; i < b.length; i += 1) { const [p, q] = [b[i - 1], b[i]]; if (p.reach.x < q.reach.r - 0.6 && q.reach.x < p.reach.r - 0.6 && p.reach.y < q.reach.b - 0.6 && q.reach.y < p.reach.b - 0.6) say('two touch areas meet'); if (Math.abs(p.face.y - q.face.y) < 2) { if (forced) continue; side += 1; const d = q.face.x - p.face.r; if (Math.abs(d - 6) > 0.6) say(`side by side, ${d.toFixed(1)} px apart`); } else { stacked += 1; const d = q.face.y - p.face.b; if (Math.abs(d - 10) > 0.6) say(`stacked, ${d.toFixed(1)} px apart`); } }
         }
         await s.page.close();
       }
-      assert.ok(side > 0, 'no two buttons stand side by side at 390 px'); assert.deepEqual(errs, []);
+      assert.ok(side > 0, 'no two buttons stand side by side at 390 or 360 px'); assert.ok(stacked > 0, 'no two buttons were stacked, at 280 px either: the 10 px between them was not measured'); assert.deepEqual(errs, []);
     });
 
     sub(`${where}: words at least 4.5:1 and marks 3:1, light and dark, and no text under 12 px`, async () => {

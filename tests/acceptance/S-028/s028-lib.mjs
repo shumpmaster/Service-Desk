@@ -135,6 +135,10 @@ function more(s, w) {
     // Scrolling that goes on, for a look while it does; `stop()` ends it. The page's own clock runs at a fifth meanwhile, so
     // a slow machine's pause between two steps is not taken for the 0.6 s of rest; `real` leaves it be.
     async keepScrolling(per = 4, real = false) { await page.evaluate(([n, r]) => { if (!r) window.__s027.pace(0.2); window.__go = true; window.__x.finger(n); const f = () => { if (!window.__go) return; window.__x.wheel(n); window.scrollBy(0, n); requestAnimationFrame(f); }; requestAnimationFrame(f); }, [per, real]); return () => page.evaluate((r) => { window.__go = false; if (!r) window.__s027.pace(1); }, real); },
+    // A flick: one touch, then the page gliding down by itself for `ms` of the desk's time, telling the page of nothing but its
+    // scrolling. On a clock five times slower, as `keepScrolling`. It gives when the first and the last step were made, on the
+    // desk's clock, and how far they went; the clock stays slow.
+    glide: (ms, per = 2) => page.evaluate(([m, n]) => new Promise((done) => { window.__s027.pace(0.2); const e = document.elementFromPoint(150, 420) || document.body; for (const k of ['touchstart', 'touchmove', 'touchend']) e.dispatchEvent(new Event(k, { bubbles: true })); const y0 = scrollY; const t0 = window.__s027.now(); let last = t0; const f = () => { const t = window.__s027.now(); if (t - t0 >= m) { done({ from: t0, to: last, by: scrollY - y0 }); return; } const was = scrollY; window.scrollBy(0, n); if (scrollY !== was) last = t; requestAnimationFrame(f); }; requestAnimationFrame(f); }), [ms, per]),
     record: () => page.evaluate(() => window.__x.record()), stopped: () => page.evaluate(() => window.__x.stop()),
     // The page put somewhere at once, as the owner's own scroll.
     async to(y) { await page.evaluate((v) => { window.__x.finger(v - scrollY); scrollTo({ top: v, behavior: 'instant' }); return new Promise((k) => { requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(k))); }); }, y); await page.waitForTimeout(60); },

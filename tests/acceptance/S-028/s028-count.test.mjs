@@ -49,7 +49,7 @@ test('S-028 J1, AC3: the count, and what newly waits', { concurrency: 2 }, async
     assert.equal((await s.panel()).open, false); assert.equal((await s.bar()).count, '11');
   });
 
-  sub('AC3: a read that changes nothing never moves it', async (u) => {
+  sub('AC3: a read that brings nothing new that waits never moves it', async (u) => {
     const w = await world(u); const s = await counted(w, P(SD)); await w.quietly(); const polls = w.api('poll').length; await s.record(); w.push(SD, 1); await s.pace(20); const end = Date.now() + 40000; while (Date.now() < end && w.api('poll').length < polls + 2) await sleep(100); await sleep(1500); const f = await s.stopped(); assert.ok(w.api('poll').length >= polls + 2, 'no read came'); assert.deepEqual([...new Set(f.map((x) => JSON.stringify(x.face)))].length, 1, `the bar moved${went(f)}`); assert.equal(NEW(f).length, 0);
   });
 

@@ -81,6 +81,12 @@ test('S-028 AC2, AC3: the bar', { concurrency: 2 }, async (t) => {
     assert.deepEqual(errs, []);
   });
 
+  sub('AC3: through the glide after a flick, one touch and then only the page scrolling down, it stays drawn back until the page stops, and then comes back', async () => {
+    const s = await ph.open(P(SD)); await s.full(); await s.to(0); await s.page.waitForTimeout(900); await s.full(); await s.record(); const g = await s.glide(1500); await s.see('the bar full again after the glide', (o) => o.bar.full, 12000).catch(() => {}); const f = await s.stopped();
+    assert.ok(g.to - g.from > 1400 && g.by > 300, `the page glided for ${g.to - g.from} ms and ${g.by} px only`); const first = f.findIndex((x) => x.t >= g.from && x.back); assert.ok(first >= 0 && f[first].t < g.to, 'the glide never drew it back');
+    const early = f.slice(first).find((x) => x.t <= g.to && !x.back); assert.ok(!early, early && `it came back ${early.t - g.from} ms into a glide of ${g.to - g.from} ms`); assert.ok(f[f.length - 1].full, 'it did not come back after the page stopped'); await s.page.close();
+  });
+
   sub('AC3: scrolling up past 6 px brings it back while the page still scrolls; at the page\'s top it is full', async () => {
     const s = await ph.open(P(SD)); await s.full(); await s.pace(0.05); await s.drag(600, 30); await s.see('the bar drawn back', (o) => o.bar.back, 10000); await s.record(); await s.drag(-60, 1); const f = await s.stopped();
     const top = f.reduce((a, x) => Math.max(a, x.y), 0); const up = f.find((x) => x.y < top && !x.back); assert.ok(up, 'it stayed drawn back while the page scrolled up'); const by = top - up.y; assert.ok(by >= 4 && by <= 45, `it came back after ${by} px up`);

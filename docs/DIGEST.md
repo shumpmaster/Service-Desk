@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-23: 116 active rulings and 0 kills, from 164 ledger entries.
+As of 2026-12-23: 117 active rulings and 0 kills, from 165 ledger entries.
 
 ## Active rulings
 
@@ -88,6 +88,7 @@ As of 2026-12-23: 116 active rulings and 0 kills, from 164 ledger entries.
 | L-0160 | Their work is on main, and the owner's words stand in them. Still in force: a frozen spec's date can be wrong, on a kept … | 2026-12-23 | never |
 | L-0162 | With L-0159's Outcome lines, when the lists' version next moves, since the lists hold what the reader says. A new phone's lost session rows, and … | 2026-12-23 | never |
 | L-0163 | Yes to both. S-030 (draft 4) is frozen, and built after S-028 and S-029. The words replace S-020 AC49's "At work now · no AI … | 2026-12-23 | never |
+| L-0166 | Keep "No AI session at work", as approved in L-0163, with the last one under it. Known limit, accepted: it can stand while a session … | 2026-12-23 | never |
 
 ### project
 | ID | Decision | Since | Expires |

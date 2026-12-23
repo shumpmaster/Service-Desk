@@ -2297,3 +2297,17 @@ options_considered: throwing away every phone's kept history, which costs each a
 decided_by: chief-of-staff (under L-0070)
 proposed_by: design-reviewer
 reversibility: reversible
+
+## L-0166 — The empty "At work now" row keeps "No AI session at work"
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: "Do you want the empty row to say "No AI session recorded at work here" instead of "No AI session at work"?", told that the row knows only what the project's records hold, so an open session not yet recorded there, such as this one, would make the shorter words untrue nearly every time.
+decision: Keep "No AI session at work", as approved in L-0163, with the last one under it. Known limit, accepted: it can stand while a session is open and not yet in that project's records. Showing sessions live is on the list for after M7.
+licenses_next: none beyond L-0163's
+options_considered: "No AI session recorded at work here" (the Chief of Staff's suggestion)
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-23: "No ai session at work")
+proposed_by: reviewer
+reversibility: reversible

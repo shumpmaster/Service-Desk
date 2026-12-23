@@ -139,7 +139,7 @@ export function reachedMainOf(p) {
 /**
  * The commit at which main first held what the commit `sha` brought (S-023 AC1): that commit where it is on main's
  * first-parent line, else the merge that brought it. `commits` (by sha) hold main's newest commits from `head` back past
- * `sha` (scheduler.js `holds`), so the merge is among them. Returns { at, sha }, or null where they don't show it.
+ * `sha` (scheduler.js mainReads), so the merge is among them. Returns { at, sha }, or null where they don't show it.
  */
 export function broughtBy(commits, head, sha) {
   const line = [];
@@ -179,7 +179,16 @@ export function modelInputOf(p, now) {
   const reached = reachedMainOf(p);
   const byShaOf = new Map(list(p.commits).map((c) => [c && c.sha, c]));
   if (byShaOf.has(p.main)) {
-    for (const h of history.values()) {
+    // the file main holds today came with the newest main-line commit that adds it: one taken off main and brought back
+    // waits anew
+    const back = new Map();
+    const seen = new Set();
+    for (let c = byShaOf.get(p.main); c && !seen.has(c.sha); c = byShaOf.get(((c.parents || [])[0] || {}).sha)) {
+      seen.add(c.sha);
+      for (const f of list(c.files)) if (f && (f.status === 'added' || f.status === 'renamed') && !back.has(f.filename)) back.set(f.filename, c.commit.committer.date);
+    }
+    for (const [path, h] of history) {
+      if (back.has(path)) { h.main = { at: back.get(path) }; continue; }
       const c = byShaOf.get(h.addedSha);
       const at = c && c.sha && reached(c);
       if (c && c.sha) h.main = at ? { at } : null;
@@ -263,7 +272,8 @@ const addingCommit = (path) => `${ADDING}${path}`;
 /** The file whose adding commit a need names, or null for a need of another kind. */
 export const addedFileOf = (need) => (String(need).startsWith(ADDING) ? String(need).slice(ADDING.length) : null);
 const BROUGHT = 'the main-line commit that brought ';
-const broughtTo = (sha) => `${BROUGHT}${short(sha)} to main`;
+/** The need for the main-line commit that brought this one to main. */
+export const broughtNeed = (sha) => `${BROUGHT}${short(sha)} to main`;
 /** Whether a need is for main's own commits: which of them brought a commit to main. */
 export const needsMain = (need) => String(need).startsWith(BROUGHT);
 /**
@@ -276,8 +286,8 @@ const byAdding = (history, path) => {
   const h = hOf(history, path);
   const added = addedAt(history, path);
   if (!added) return needing(addingCommit(path));
-  if (h.main === undefined || h.oldestMain === true) return dated(added);
-  return h.main ? dated(h.main.at) : needing(broughtTo(h.addedSha || h.oldestSha));
+  if (h.main === undefined || (!h.main && h.oldestMain === true && !h.touched)) return dated(added);
+  return h.main ? dated(h.main.at) : needing(broughtNeed(h.addedSha || h.oldestSha));
 };
 
 /** The dispatch log's months on main (S-023 AC3: to find that no month holds a `card` entry, every one is read). */
@@ -349,14 +359,14 @@ function missingCardDue(path, gate, card, { fileHistory, filesAt, history, reach
       const c = fh[i];
       if (i === fh.length - 1 && fh.more !== true) { // the file's first commit: before it, no file (`more`: older ones are not read yet)
         const t = at(c);
-        return t ? dated(t, c.sha) : needing(broughtTo(c.sha));
+        return t ? dated(t, c.sha) : needing(broughtNeed(c.sha));
       }
       const parent = c.parents && c.parents[0] && c.parents[0].sha;
       const was = parent && map(map(filesAt)[parent]);
       if (!was || !(path in was)) return needing(`${path} as it stood at ${parent ? short(parent) : `the first parent of ${short(c.sha)}`}`);
       if (!waitsOnCard(was[path], gate, card)) {
         const t = at(c);
-        return t ? dated(t, c.sha) : needing(broughtTo(c.sha));
+        return t ? dated(t, c.sha) : needing(broughtNeed(c.sha));
       }
     }
   }

@@ -21,9 +21,9 @@ const shaOf = (k) => k.toString(16).padStart(40, '0');
  * one commit three hours before `now` (null: GitHub does not give it, which stops the call as the desk's function stops it:
  * six reads at once, none begun after); `unread()` the project's files whose text it does not give, stopping the call too. Returns { desk, clock, project, calls, world, open (the project's page shown and read
  * whole), sheet(kind, id), push(files, { merges }) (main moves to these files, by a merge of the commits `merges` where given) }.
- * `kept` what the device keeps of a project's page. `main` commits of main older than its first two, newest first.
+ * `added(sha)` the files a commit adds against its parent. `kept` what the device keeps of a project's page. `main` commits of main older than its first two, newest first.
  */
-export function liveDesk({ now, files, message = 'A commit', portfolio = null, name = 'Service-Desk', fail = () => false, deploys = null, history = null, unread = () => [], main = [], portfolioCall = null, store = createStore(null), kept = new Map() }) {
+export function liveDesk({ now, files, message = 'A commit', portfolio = null, name = 'Service-Desk', fail = () => false, deploys = null, history = null, unread = () => [], main = [], portfolioCall = null, store = createStore(null), kept = new Map(), added = () => [] }) {
   const start = Date.parse(now);
   const clock = fakeClock(start);
   const project = CONFIG.projects.find((p) => p.name === name);
@@ -55,7 +55,7 @@ export function liveDesk({ now, files, message = 'A commit', portfolio = null, n
         tree: body.head === head_ ? null : raw(tree), ...(body.active ? { active: { runs: { queued: none, in_progress: none, waiting: none }, etags: {} } } : {}) });
     }
     const item = (it) => (blocked(it) ? { ok: false, status: 502 } : it.k === 'list' ? { ok: true, last: Math.ceil(line.length / 100), commits: line.slice((it.page - 1) * 100, it.page * 100) } : it.k === 'branches' ? { ok: true, next: null, list: [] }
-      : it.k === 'compare' ? { ok: true, status: 'ahead', last: 1, commits: line.slice(0, line.findIndex((c) => c.sha === it.base)) }
+      : it.k === 'compare' ? { ok: true, status: 'ahead', last: 1, commits: line.slice(0, line.findIndex((c) => c.sha === it.base)), files: added(it.head).map((filename) => ({ filename, status: 'added', sha: null })) }
       : it.k === 'tree' ? { ok: true, truncated: false, blobs: tree.map((e) => [e.path, e.sha]) } : it.k === 'history' ? { ok: true, last: 1, oldest: line[1] }
         : it.k === 'blob' && text.has(it.sha) ? { ok: true, text: text.get(it.sha) } : { ok: false, status: 404 });
     const pages = (body.history || []).map((p) => (history ? history(p) : undefined));

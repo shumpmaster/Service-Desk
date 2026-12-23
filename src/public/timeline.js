@@ -680,7 +680,7 @@ export function deskWorld(built, desk, nowMs) {
     if (needs.length) {
       // S-023 AC3, S-020 :553: a record asked for and not had is AC16's can't-read state, never "Checking" for as long as
       // it lasts
-      const since = notHad(needs, snap.historyFailed, snap.textFailed, dp.failedAt, pr && Number.isFinite(pr.failing) ? pr.failing : null);
+      const since = notHad(needs, snap.historyFailed, snap.textFailed, dp.failedAt, pr && Number.isFinite(pr.mainFailing) ? pr.mainFailing : null);
       if (since != null) cantDate(repo, dated, st.lastSuccessAt, since);
       else {
         projects[projects.length - 1].unfinished = true;

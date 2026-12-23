@@ -13,7 +13,7 @@ const certs = certsRoute([key]);
 const [A, B, C] = ['a', 'b', 'c'].map((x) => x.repeat(40));
 const BYTES = new Uint8Array([31, 139, 8, 0, 255, 254, 0, 1]);
 const REPO = 'https://api.github.com/repos/shumpmaster/Service-Desk';
-const STORE = 'https://release-assets.example/file?sig=secret';
+const STORE = 'https://release-assets.githubusercontent.com/file?sig=secret';
 const JOB = { login: 'github-actions[bot]', type: 'Bot' };
 let ids = 0;
 const asset = (name, over = {}) => ({ id: ids += 1, name, label: '41 2026-10-06T21:00:00Z', state: 'uploaded', size: BYTES.length, digest: `sha256:${'9'.repeat(64)}`, uploader: JOB, created_at: '2026-10-06T21:00:00Z',
@@ -61,7 +61,7 @@ test('S-027 J2: a set\'s part is handed on as it came, with its record in the he
   const { res, calls } = await ask(LIST, { assets: [asset(`1-${A}-list.json.gz`)] });
   assert.equal(res.status, 200);
   assert.deepEqual(new Uint8Array(await res.arrayBuffer()), BYTES);
-  assert.deepEqual(['commit', 'run', 'at', 'size', 'sha256', 'uploader', 'via'].map((k) => res.headers.get(H[k])), [A, '41', '2026-10-06T21:00:00Z', '8', '9'.repeat(64), JOB.login, 'release-assets.example']);
+  assert.deepEqual(['commit', 'run', 'at', 'size', 'sha256', 'uploader', 'via'].map((k) => res.headers.get(H[k])), [A, '41', '2026-10-06T21:00:00Z', '8', '9'.repeat(64), JOB.login, 'release-assets.githubusercontent.com']);
   assert.match(res.headers.get(H.waits), /^\d+ \d+ \d+$/);
   assert.match(res.headers.get('Cache-Control'), /no-store/);
   assert.equal(res.headers.get('Access-Control-Allow-Origin'), null);
@@ -126,8 +126,12 @@ test('S-027 J2, AC5: each way GitHub can fail has its own reason, its limit with
   assert.deepEqual(await say({ [file]: st(500) }), [502, 'github', null]);
   assert.deepEqual(await say({ [file]: to(null) }), [502, 'store', null]);
   assert.deepEqual(await say({ [file]: to('http://plain.example/x') }), [502, 'store', null]);
+  for (const x of ['https://evil.example/x', 'https://169.254.169.254/x', 'https://api.github.com/user', 'https://githubusercontent.com.evil.example/x', 'https://evilgithubusercontent.com/x', 'https://release-assets.githubusercontent.com:8443/x', 'https://u@release-assets.githubusercontent.com/x', 'https://u:p@release-assets.githubusercontent.com/x']) {
+    const { res, calls } = await ask(LIST, { assets: [one], routes: { [file]: to(x), [x]: () => new Response(BYTES) } });
+    assert.deepEqual([res.status, res.headers.get(H.refused), calls.length], [502, 'store', 2], `${x} is never asked`);
+  }
   assert.deepEqual(await say({ [STORE]: st(403) }), [502, 'store', null]);
-  assert.deepEqual(await say({ [STORE]: to('https://again.example/') }), [502, 'store', null], 'one redirect only');
+  assert.deepEqual(await say({ [STORE]: to('https://objects.githubusercontent.com/') }), [502, 'store', null], 'one redirect only');
 });
 
 test('S-027 J2: a file whose label does not say its run and time is handed on with neither, for the phone to refuse', async () => {

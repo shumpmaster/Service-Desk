@@ -77,6 +77,9 @@ export function pickReady(assets, asked) {
   return { refusal: byTheJob(left[0].asset) ? 'no-fingerprint' : 'not-the-job' };
 }
 
+/** Whether an address is GitHub's own file store: https on githubusercontent.com or a name under it, with no user name and no port. */
+const isStore = (u) => u.protocol === 'https:' && /^(?:[a-z0-9-]+\.)*githubusercontent\.com$/.test(u.hostname) && !u.port && !u.username && !u.password;
+
 /** Handle one request. deps (tests): { fetch, now, config }. */
 export async function handleReady(context, deps = {}) {
   const { request, env = {} } = context;
@@ -133,7 +136,7 @@ export async function handleReady(context, deps = {}) {
     let to = null;
     try { to = new URL(body.headers.get('Location') || ''); } catch { /* no address given */ }
     drop(body);
-    if (!to || to.protocol !== 'https:') return refuse('store');
+    if (!to || !isStore(to)) return refuse('store');
     store = await get(to.href, { 'Accept-Encoding': 'identity' });
     body = store.res;
     via = to.hostname;

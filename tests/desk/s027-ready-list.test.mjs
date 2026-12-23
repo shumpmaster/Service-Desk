@@ -181,6 +181,62 @@ test('S-027 AC9: the stop record: its form, and what the job does and says as th
   assert.ok(!r.go && r.read); assert.match(r.words, /withdrawn/); assert.equal(r.withdrawn.length, 2);
 });
 
+// What a person writes may hold any character but NUL: none of it may pass for Git's own words (the Reviewer, #611).
+test('S-027 J2: odd file names, control characters in a message or a name, a forged commit and a wild log date: the list is still the desk\'s own read', async () => {
+  const ghost = 'f'.repeat(40);
+  const forged = `\u001e${ghost}\u001f\u001fGhost\u001fghost@agents.invalid\u001f2026-10-06T11:00:00Z\u001f2026-10-06T11:00:00Z\u001fA forged commit\u001e\n${ghost} ${ghost}\n:100644 100644 ${ghost} ${ghost} M\tspecs/S-001.md`;
+  const names = ['reviews/2/a"b.md', 'reviews/2/a\\b.md', 'reviews/2/a\tb.md', 'specs/S-002-a\nb.md', `specs/S-003-${ghost} ${ghost}\n:100644.md`, 'reviews/2/café.md'];
+  const at = (n) => `2026-10-07T0${n}:00:00Z`;
+  const verdict = 'Verdict: PASS\nOutcome: x\n';
+  for (const named of [true, false]) {
+    const odd = join(dir, `odd ${named}`);
+    mkdirSync(odd);
+    const git2 = makeRepo(odd, [
+      ...(named ? names : []).map((name, i) => ({ on: 'main', by: 'reviewer', at: at(i), message: `Odd name ${i}`, files: { [name]: name.startsWith('specs') ? '# Spec — odd\n\nstatus: draft   frozen_at: —   workstream: P-001 (the desk)\nmilestones: M1\n' : verdict } })),
+      { on: 'main', by: 'definer', at: at(6), message: `One record\u001e two\u001f three${forged}`, files: { 'research/Q-4.md': '# Four\n' } },
+      { on: 'main', by: 'Odd\u001e\u001fName', at: at(7), message: 'An odd writer', files: { 'research/Q-5.md': '# Five\n' } },
+      { on: 'main', by: 'orchestrator', at: at(8), message: 'Wild dates', files: { 'dispatch-log/2026-11.jsonl': ['+275760-09-12T23:59:59Z', '9999-12-31T23:59:59Z', 'never']
+        .map((time, i) => `${JSON.stringify({ action: 'dispatch', gate: null, item: `P-01${i}`, iteration: 1, role: 'builder', route: 'checks-pass', spec: 'S-001', stage: 5, time, trigger: 'step' })}\n`).join('') } },
+      { on: 'build/odd', from: 'main', by: 'Odd\u001e\u001fBuilder', at: at(9), message: `A branch${forged}`, files: { 'src/odd.js': '1;\n' } },
+    ]);
+    const heads = git2(['rev-parse', 'main', 'build/odd']).trim().split('\n');
+    const mine = makeSet({ project: SD, dir: odd, commit: heads[0], pulls: fixedPulls(SD, git2), at: '2026-10-07T12:00:00Z', run: '7' });
+    await packSet(mine);
+    const kept = new Map(mine.reads.keep.commits.map((c) => [c.sha, c]));
+    assert.deepEqual([...kept.keys()].sort(), git2(['rev-list', 'main']).trim().split('\n').sort(), 'the commits Git has, and no other');
+    for (const [sha, c] of [...kept, [heads[1], mine.reads.keep.branches.list.find((b) => b.name === 'build/odd').commit]]) {
+      const raw = git2(['cat-file', 'commit', sha]);
+      assert.equal(c.commit.message, raw.slice(raw.indexOf('\n\n') + 2).trimEnd());
+      assert.equal(c.commit.author.name, /^author (.*) </m.exec(raw)[1]);
+    }
+    for (const [i, name] of (named ? names : []).entries()) {
+      const e = mine.list.built.value.events.filter((x) => JSON.stringify(x).includes(JSON.stringify(name).slice(1, -1)));
+      assert.ok(e.length && e.some((x) => x.recorded_at === at(i)), `${JSON.stringify(name)} has its commit's time`);
+    }
+    // the desk's own server asks GitHub nothing about a file name with other characters than letters, digits and ._@+-/ (api.js
+    // PAGE_PATH_RE), and its read then never ends: for those names Git's own time, above, is what the maker is held to
+    if (named) continue;
+    const r = await deskRead(SD, odd, fixedPulls(SD, git2), Date.parse('2026-10-07T12:00:00Z'));
+    assert.ok(r.done);
+    assert.deepEqual(differences(mine, r.read, r.nowMs), []);
+  }
+});
+
+test('S-027 J2: a commit whose dates no one can write, or whose message holds a NUL, does not stop the maker', () => {
+  const far = join(dir, 'far');
+  mkdirSync(far);
+  const git2 = makeRepo(far);
+  const [tree, parent] = git2(['rev-parse', 'main^{tree}', 'main']).trim().split('\n');
+  let last = parent;
+  for (const when of ['99999999999999 +0000', '253402300800 +0000', '1791331200 +0000']) {
+    writeFileSync(join(dir, 'raw'), `tree ${tree}\nparent ${last}\nauthor A <a@agents.invalid> ${when}\ncommitter A <a@agents.invalid> ${when}\n\nOne\0two\n`);
+    last = git2(['hash-object', '-t', 'commit', '-w', '--literally', join(dir, 'raw')]).trim();
+    git2(['update-ref', 'refs/remotes/origin/main', last]);
+    const s = makeSet({ project: SD, dir: far, commit: last, pulls: fixedPulls(SD, git2), at: FIXED_AT, run: '7' });
+    assert.equal(s.reads.keep.commits.length, Number(git2(['rev-list', '--count', last]).trim()));
+  }
+});
+
 test('S-027 J2, AC9: the command: it makes, is stopped, and compares; its ends say which, also through a link', () => {
   const at = (n) => join(dir, n);
   const maker = new URL('../../src/tools/ready-list.mjs', import.meta.url).pathname;

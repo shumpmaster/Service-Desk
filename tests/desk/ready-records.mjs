@@ -44,19 +44,19 @@ const STEPS = [
 ];
 export const FIXED_AT = '2026-10-06T12:00:00Z';
 
-/** Makes the fixed repository in `dir`, its branches where a full copy holds them (refs/remotes/origin). */
-export function makeRepo(dir) {
+/** Makes the fixed repository in `dir`, with any steps in `more` after its own, its branches where a full copy holds them (refs/remotes/origin). */
+export function makeRepo(dir, more = []) {
   const git = (args, env = {}) => execFileSync('git', ['-C', dir, ...args], { env: { ...GIT_ENV, ...env }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   git(['init', '-q', '-b', 'main']);
-  for (const s of STEPS) {
-    const who = { GIT_AUTHOR_NAME: s.by, GIT_AUTHOR_EMAIL: `${s.by.toLowerCase()}@agents.invalid`, GIT_AUTHOR_DATE: s.at, GIT_COMMITTER_NAME: s.by, GIT_COMMITTER_EMAIL: `${s.by.toLowerCase()}@agents.invalid`, GIT_COMMITTER_DATE: s.at };
+  for (const s of [...STEPS, ...more]) {
+    const who = { GIT_AUTHOR_NAME: s.by, GIT_AUTHOR_EMAIL: `${s.by.toLowerCase().replace(/[^a-z-]/g, '')}@agents.invalid`, GIT_AUTHOR_DATE: s.at, GIT_COMMITTER_NAME: s.by, GIT_COMMITTER_EMAIL: `${s.by.toLowerCase().replace(/[^a-z-]/g, '')}@agents.invalid`, GIT_COMMITTER_DATE: s.at };
     if (s.from) git(['checkout', '-q', '-b', s.on, s.from]); else if (s !== STEPS[0]) git(['checkout', '-q', s.on]);
     if (s.merge) { git(['merge', '-q', '--no-ff', '-m', s.message, s.merge], who); continue; }
     for (const [path, body] of [...Object.entries(s.files || {}), ...Object.entries(s.bytes || {})]) { mkdirSync(dirname(join(dir, path)), { recursive: true }); writeFileSync(join(dir, path), body); }
     git(['add', '-A']);
     git(['commit', '-q', '-m', s.message], who);
   }
-  for (const b of ['main', 'build/times', 'build/bell']) git(['update-ref', `refs/remotes/origin/${b}`, b]);
+  for (const b of new Set([...STEPS, ...more].map((s) => s.on))) git(['update-ref', `refs/remotes/origin/${b}`, b]);
   return git;
 }
 
@@ -75,21 +75,22 @@ export function fixedPulls(project, git) {
 
 /** GitHub over a full copy at `dir` (its origin/main), for one project: its records from Git, its pull requests as given, everything else empty. */
 export function githubOver(dir, project, pulls) {
-  const run = (args) => execFileSync('git', ['-C', dir, '-c', 'core.quotePath=false', ...args], { maxBuffer: 1 << 30 });
+  const run = (args) => execFileSync('git', ['-C', dir, '--literal-pathspecs', ...args], { maxBuffer: 1 << 30 });
   const git = (...args) => run(args).toString('utf8');
   const head = git('rev-parse', 'origin/main').trim();
   const treeSha = git('rev-parse', 'origin/main^{tree}').trim();
   const at = git('log', '-1', '--format=%cI', head).trim();
-  const S = '\u001f';
   const z = (d) => new Date(d).toISOString().replace('.000Z', 'Z');
-  const commits = (args) => git('log', `--format=%H${S}%P${S}%an${S}%ae${S}%aI${S}%cI${S}%B%x1e`, ...args).split('\u001e').map((x) => x.replace(/^\n/, '')).filter(Boolean).map((x) => {
-    const [sha, parents, name, email, a, c, ...m] = x.split(S);
-    return { sha, parents: parents.split(' ').filter(Boolean).map((p) => ({ sha: p })), commit: { message: m.join(S).trimEnd(), author: { name, email, date: z(a) }, committer: { name: 'x', email: 'x', date: z(c) } } };
-  });
+  // each commit's own fields, ended by a NUL, which none of them can hold
+  const commits = (args) => {
+    const all = git('log', '-z', '--format=%H%x00%P%x00%an%x00%ae%x00%aI%x00%cI%x00%B', ...args).split('\0');
+    return Array.from({ length: Math.floor(all.length / 7) }, (_, i) => all.slice(i * 7, i * 7 + 7)).map(([sha, parents, name, email, a, c, m]) => (
+      { sha, parents: parents.split(' ').filter(Boolean).map((x) => ({ sha: x })), commit: { message: m.trimEnd(), author: { name, email, date: z(a) }, committer: { name: 'x', email: 'x', date: z(c) } } }));
+  };
   const main = commits([head]);
   const refs = git('for-each-ref', '--format=%(refname:lstrip=3) %(objectname)', 'refs/remotes/origin').split('\n').filter((l) => l && !l.startsWith('HEAD ')).map((l) => l.split(' '));
   const tips = new Map([...main, ...commits(['--no-walk', ...new Set(refs.map((r) => r[1]))])].map((c) => [c.sha, c]));
-  const entries = git('ls-tree', '-r', '-l', head).split('\n').filter(Boolean).map((l) => { const [meta, path] = l.split('\t'); const [mode, type, sha, size] = meta.split(/\s+/); return { path, mode, type, sha, size: Number(size) || 0 }; });
+  const entries = git('ls-tree', '-r', '-l', '-z', head).split('\0').filter(Boolean).map((l) => { const t = l.indexOf('\t'); const [meta, path] = [l.slice(0, t), l.slice(t + 1)]; const [mode, type, sha, size] = meta.split(/\s+/); return { path, mode, type, sha, size: Number(size) || 0 }; });
   const J = (v, h = {}) => new Response(typeof v === 'string' ? v : JSON.stringify(v), { headers: h });
   return async (url, init = {}) => {
     const u = new URL(String(url));

@@ -35,8 +35,7 @@ import { PAGE_LEDGER, PAGE_STORE_VERSION, createPageReader, pageFileClass, undat
 import { deskWorld, pageForm } from '../public/timeline.js';
 
 const PAGE = 100;
-const SEP = '\u001f';
-const END = '\u001e';
+const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904'; // Git's own name for a tree that holds nothing
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const projectOf = (repo) => {
   const p = CONFIG.projects.find((x) => x.repo === repo);
@@ -45,17 +44,32 @@ const projectOf = (repo) => {
 };
 
 // ---------- a repository's records, from Git ----------
-const gitIn = (dir) => (args, input) => execFileSync('git', ['-C', dir, '-c', 'core.quotePath=false', ...args], { input, maxBuffer: 1 << 30 });
+// Whatever a person writes in a repository (a message, a name, a file's name) may hold any character but NUL, which Git
+// keeps out of all three. So every such field is ended by a NUL (`-z`, `%x00`) and read by its place, never looked for.
+const gitIn = (dir) => (args, input) => execFileSync('git', ['-C', dir, '-c', 'core.quotePath=false', '-c', 'i18n.logOutputEncoding=UTF-8', '-c', 'log.showSignature=false', ...args], { input, maxBuffer: 1 << 30 });
+
+/** `git log`'s commits as lists of `fields` (its placeholders), each field ended by a NUL. */
+function logOf(git, fields, args, input) {
+  const all = git(['log', '-z', `--format=${fields.join('%x00')}`, ...args], input).toString('utf8').split('\0');
+  if (all.pop() !== '' || all.length % fields.length) throw new Error('Git\'s list of commits is not in its form');
+  const out = [];
+  for (let i = 0; i < all.length; i += fields.length) out.push(all.slice(i, i + fields.length));
+  return out;
+}
+
+/** Git's seconds as GitHub writes a time, or null for one outside the years GitHub can write. */
+function atOf(seconds) {
+  const ms = /^-?\d+$/.test(seconds) ? Number(seconds) * 1000 : NaN;
+  return ms >= Date.UTC(1, 0, 1) && ms <= Date.UTC(9999, 11, 31) ? timeOf(new Date(ms).toISOString()) : null;
+}
 
 /** Commits as GitHub's list gives them (REST's form), in the order asked, cut to what the desk keeps. */
 function commitsOf(git, args, input) {
-  const z = (d) => new Date(d).toISOString().replace('.000Z', 'Z');
-  return git(['log', `--format=%H${SEP}%P${SEP}%an${SEP}%ae${SEP}%aI${SEP}%cI${SEP}%B%x1e`, ...args], input).toString('utf8').split(END)
-    .map((x) => x.replace(/^\n/, '')).filter(Boolean).map((x) => {
-      const [sha, parents, name, email, at, committed, ...message] = x.split(SEP);
-      return keptCommit({ sha, parents: parents.split(' ').filter(Boolean).map((p) => ({ sha: p })),
-        commit: { message: message.join(SEP).trimEnd(), author: { name, email, date: z(at) }, committer: { date: z(committed) } } });
-    });
+  return logOf(git, ['%H', '%P', '%an', '%ae', '%at', '%ct', '%B'], args, input).map(([sha, parents, name, email, at, committed, message]) => {
+    if (!SHA_RE.test(sha)) throw new Error('Git\'s list of commits is not in its form');
+    return keptCommit({ sha, parents: parents.split(' ').filter(Boolean).map((p) => ({ sha: p })),
+      commit: { message: message.trimEnd(), author: { name, email, date: atOf(at) }, committer: { date: atOf(committed) } } });
+  });
 }
 
 /** Files by their fingerprints or `<commit>:<path>` names: name -> { sha, text, whole }, `whole` false where the text is not the file's own bytes. */
@@ -78,22 +92,29 @@ function filesOf(git, names) {
 
 /** What each commit changed against each of its parents, of the paths wanted, in one pass: sha -> [{ parent, paths }]. */
 function changesOf(git, head, wanted) {
-  const by = new Map();
+  const commits = logOf(git, ['%H', '%T', '%P'], [head]).map(([sha, tree, parents]) => ({ sha, tree, parents: parents.split(' ').filter(Boolean) }));
+  const treeOf = new Map(commits.map((c) => [c.sha, c.tree]));
+  // Git compares each pair of trees once, and heads its answer with the two asked for: nothing in it but the files' names is a person's
+  const pairOf = (c, parent) => `${parent == null ? EMPTY_TREE : treeOf.get(parent)} ${c.tree}`;
+  const pairs = new Map(commits.flatMap((c) => (c.parents.length ? c.parents : [null]).map((p) => [pairOf(c, p), new Set()])));
+  const all = git(['diff-tree', '--stdin', '-r', '-z', '--raw', '--no-renames', '--no-abbrev'], `${[...pairs.keys()].join('\n')}\n`).toString('utf8');
+  const upTo = (end, from) => { const k = all.indexOf(end, from); if (k < 0) throw new Error('Git\'s list of changes is not in its form'); return k; };
   let paths = null;
-  for (const l of git(['log', '--format=oneline', '--raw', '-m', '--root', '--no-renames', '--no-abbrev', head]).toString('utf8').split('\n')) {
-    if (!l) continue;
-    if (l[0] === ':') {
-      const path = l.slice(l.indexOf('\t') + 1);
+  for (let i = 0; i < all.length;) {
+    if (all[i] === ':') {
+      const from = upTo('\0', i) + 1;
+      const to = upTo('\0', from);
+      const path = all.slice(from, to);
       if (wanted.has(path)) paths.add(path);
-      continue;
+      i = to + 1;
+    } else {
+      const nl = upTo('\n', i);
+      paths = pairs.get(all.slice(i, nl));
+      if (!paths) throw new Error('Git\'s list of changes is not in its form');
+      i = nl + 1;
     }
-    const sha = l.slice(0, 40);
-    const from = /^[0-9a-f]{40} \(from ([0-9a-f]{40})\)/.exec(l);
-    paths = new Set();
-    if (!by.has(sha)) by.set(sha, []);
-    by.get(sha).push({ parent: from ? from[1] : null, paths });
   }
-  return by;
+  return new Map(commits.map((c) => [c.sha, (c.parents.length ? c.parents : [null]).map((parent) => ({ parent, paths: pairs.get(pairOf(c, parent)) }))]));
 }
 
 /**
@@ -106,7 +127,7 @@ function historyOf(head, path, commits, changes) {
   const seen = new Set([head]);
   const queue = [{ sha: head, n: 0 }];
   let n = 0;
-  const later = (a, b) => commits.get(a.sha).at - commits.get(b.sha).at || b.n - a.n;
+  const later = (a, b) => (commits.get(a.sha).at || 0) - (commits.get(b.sha).at || 0) || b.n - a.n;
   while (queue.length) {
     let k = 0;
     for (let i = 1; i < queue.length; i += 1) if (later(queue[i], queue[k]) > 0) k = i;
@@ -191,7 +212,7 @@ export function makeSet({ project, dir, commit, pulls: given, at, run }) {
   const head = git(['rev-parse', '--verify', `${commit}^{commit}`]).toString('utf8').trim();
   // The list stands as at its commit's own time, not the run's, so a set made again later is the same set; what time alone
   // changes after that moment is in `turns`.
-  const asOf = timeOf(git(['log', '-1', '--format=%cI', head]).toString('utf8').trim());
+  const asOf = atOf(git(['log', '-1', '--format=%ct', head]).toString('utf8').trim()) || '1970-01-01T00:00:00Z';
   const nowMs = Date.parse(asOf);
   const tree = new Map(git(['ls-tree', '-r', '-l', '-z', '--full-tree', head]).toString('utf8').split('\0').filter(Boolean).map((l) => {
     const t = l.indexOf('\t');

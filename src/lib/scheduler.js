@@ -887,6 +887,17 @@ export function createDesk(opts) {
       if (m) h.main = { at: new Date(m.at).toISOString(), sha: m.sha };
     }
   }
+  /**
+   * S-025 AC3: the pages of main's commits (`{sha}:{n}`) that failed in this cycle, for these reads or for the project's
+   * page: one failure counts for both, and neither asks again before the next cycle.
+   */
+  function listFails(st) {
+    if (!st.listFails || st.listFails.cycle !== st.polls) st.listFails = { cycle: st.polls, pages: new Set() };
+    return st.listFails.pages;
+  }
+  const listKey = (sha, n) => `list:${sha}:${n}`;
+  /** Counts a cycle in which main's commits could not be read for these waits. */
+  const lineFailed = (st, l) => Object.assign(l, { n: l.n + 1, first: l.first == null ? clock.now() : l.first, cycle: st.polls });
   /** What to ask for to place them, at most `left`: `early`, main's newest page beside the files' histories. */
   function mainReads(st, left, early = false) {
     const waits = unplaced(st);
@@ -905,6 +916,7 @@ export function createDesk(opts) {
     // calls reach it
     if ((shas.some((x) => !l.commits.has(x)) || (early && !l.got)) && !soon) {
       const to = l.got ? Math.min(l.got + LIST_AT_ONCE, l.last) : 1;
+      if (listFails(st).has(listKey(l.head, l.got + 1))) { lineFailed(st, l); return []; }
       for (let n = l.got + 1; n <= to; n++) out.push({ k: 'list', sha: l.head, page: n });
     }
     const R = room({ st, need: missing(st) });
@@ -919,7 +931,7 @@ export function createDesk(opts) {
     items.forEach((it, i) => {
       const a = answers && answers[i];
       if (!a) return;
-      if (a.ok !== true) { ok = false; return; }
+      if (a.ok !== true) { ok = false; if (it.k === 'list') listFails(st).add(listKey(it.sha, it.page)); return; }
       if (it.k === 'compare') {
         for (const { path, h } of unplaced(st)) for (const t of h.touched || []) if (t.sha === it.head) t.added = (a.files || []).some((f) => f && f.filename === path && (f.status === 'added' || f.status === 'renamed'));
         return;
@@ -932,7 +944,7 @@ export function createDesk(opts) {
       const pg = st.page;
       if (pg && pg.pinned && pg.state.list.sha === it.sha && !pg.state.list.done && !pg.state.list.got.has(it.page)) pg.apply([it], [a], st.polls);
     });
-    if (l && (!ok || (answers || []).some(Boolean))) Object.assign(l, ok ? { n: 0, first: null } : { n: l.n + 1, first: l.first == null ? clock.now() : l.first, cycle: st.polls });
+    if (l && (!ok || (answers || []).some(Boolean))) { if (ok) Object.assign(l, { n: 0, first: null }); else lineFailed(st, l); }
     placeWaits(st);
   }
 
@@ -1496,7 +1508,7 @@ export function createDesk(opts) {
    * The page's part of a blob call: at most `left` of the call's 25, within the room above the raised floor; null when
    * there is none. A page that would read and has no room waits at the floor (`desk.waits`).
    */
-  function pagePart(st, left, need, alone = false) {
+  function pagePart(st, left, need, alone = false, beside = []) {
     if (left <= 0 || !pageReading(st)) return null;
     // S-027 AC4: a ready-made list's comparison with main goes in calls of its own
     if (!alone && st.page.set && st.page.opening) return null;
@@ -1510,7 +1522,11 @@ export function createDesk(opts) {
     const hist = new Set([...need.history, ...need.optional.history]);
     // S-027: what is newer than a ready-made set waits for none of the desk's other reads, so the grey goes
     const alone_ = unsure(st);
+    // a page of main's commits these waits ask for now (`beside`, in this call) is the page's too, once it is in
+    const lists = new Set(beside.filter((x) => x.k === 'list').map((x) => listKey(x.sha, x.page)));
     const items = st.page.plan(units, { cycle: st.polls, head: st.head, tree: st.tree,
+      listAsked: (sha, n) => lists.has(listKey(sha, n)) || out(st).has(listKey(sha, n)),
+      listFailed: (sha, n) => listFails(st).has(listKey(sha, n)),
       deskHistory: (path) => {
         const h = historyCache.get(`${st.project.name}:${path}`);
         if (h && h.oldestSha) return h.oldestSha;
@@ -2139,7 +2155,7 @@ export function createDesk(opts) {
     if (own.length || (batch.cards && batch.cards.length) || ofLine.length) body.page = [...own, ...(batch.cards || []), ...ofLine];
     st.cycleBlobCalls = (st.cycleBlobCalls || 0) + 1;
     // S-027: the records asked for and not answered: the page asks for none of them a second time
-    const asked = [...batch.blobs, ...batch.history.map((p) => `h:${p}`), ...own.filter((it) => it.k === 'blob').map((it) => it.sha), ...own.filter((it) => it.k === 'history').map((it) => `h:${it.path}`)];
+    const asked = [...batch.blobs, ...batch.history.map((p) => `h:${p}`), ...own.filter((it) => it.k === 'blob').map((it) => it.sha), ...own.filter((it) => it.k === 'history').map((it) => `h:${it.path}`), ...ofLine.filter((it) => it.k === 'list').map((it) => listKey(it.sha, it.page))];
     const mine = { has: new Set(asked) };
     (st.out = st.out || new Set()).add(mine);
     let res;
@@ -2151,6 +2167,7 @@ export function createDesk(opts) {
     // a ready-made list took the reader's place while the call was out: what it read is not read again
     if (own.length && !batch.into && reader !== st.page && st.page.set) st.page.inherit(reader.state);
     if (own.length) afterPage(st, reader);
+    own.forEach((it, i) => { if (it.k === 'list' && answers && answers[i] && answers[i].ok !== true) listFails(st).add(listKey(it.sha, it.page)); });
     if (batch.cards && batch.cards.length) applyCards(st, batch.cards, answers ? answers.slice(own.length) : []);
     if (ofLine.length) applyMain(st, ofLine, answers ? answers.slice(own.length + (batch.cards || []).length) : null);
     if (r0 && r0.state === 'ok') keepPageTexts(st, r0.blobs);
@@ -2550,10 +2567,12 @@ export function createDesk(opts) {
     const cards = cardReads(st);
     for (const x of cards) unit('cards', x, 1);
     if (cards.length && !st.page.pinned && st.treeGot) st.page.head(st.head);
-    if (cards.length || cardUnplaced(st)) for (const x of listPages(st)) unit('page', x, 1);
-    // and when a waiting file reached main (S-023 AC1): main's newest page side by side with its history
+    // and when a waiting file reached main (S-023 AC1): main's newest page side by side with its history, asked for once
     const dating = need.dates.history.concat(need.history).filter((p) => !historyWaits(st).has(p));
-    for (const x of mainReads(st, BLOB_BATCH, datedByMain(st).some((p) => dating.includes(p)))) unit('main', x, 1);
+    const ofLine = mainReads(st, BLOB_BATCH, datedByMain(st).some((p) => dating.includes(p)));
+    const twice = (x) => x.k === 'list' && ofLine.some((y) => y.k === 'list' && y.sha === x.sha && y.page === x.page);
+    if (cards.length || cardUnplaced(st)) for (const x of listPages(st)) if (!twice(x)) unit('page', x, 1);
+    for (const x of ofLine) unit('main', x, 1);
     const finding = units.some((u) => u.key === 'deployments');
     for (const x of need.compare) unit('compare', x, 1, true);
     for (const x of need.history) unit('history', x, 2, true);
@@ -2724,7 +2743,7 @@ export function createDesk(opts) {
       const deskAny = b.blobs.length || b.history.length || pl || ex.any || firsts.length || dp.deployments.length || dp.deploymentStatuses.length;
       // then what says when a waiting file reached main (S-023 AC1), and the page's reads (S-025), in what is left of the call
       b.main = mainReads(st, room_ - retries.length * COMMITS_COST);
-      b.page = pagePart(st, room_ - retries.length * COMMITS_COST - b.main.length, need);
+      b.page = pagePart(st, room_ - retries.length * COMMITS_COST - b.main.length, need, false, b.main);
       if (b.page) pageCalls += 1;
       if (!deskAny && !b.page && !b.main.length) break;
       const { res, progress, pulled, extras, pageGot } = await blobCall(st, need, b);
@@ -3625,9 +3644,14 @@ export function createPageReader({ classOf, now }) {
     if (s.set && !s.set.tree && !tried('tree', cy)) add({ k: 'tree', sha: s.set.commit });
     // the commit list at the pinned head, to its end
     if (!s.list.done) {
-      if (s.list.last == null) { if (!tried('list:1', cy)) add({ k: 'list', sha: s.list.sha, page: 1 }); } else {
-        for (let n = 1; n <= s.list.last && out.length < units; n++) if (!s.list.got.has(n) && !tried(`list:${n}`, cy)) add({ k: 'list', sha: s.list.sha, page: n });
-      }
+      // a page that failed this cycle for what waits on home (S-023 AC1) has failed here too; one being asked for there is
+      // taken from its answer
+      const free = (n) => {
+        if (s.list.got.has(n) || tried(`list:${n}`, cy)) return false;
+        if (ctx.listFailed && ctx.listFailed(s.list.sha, n)) { strike(`list:${n}`, cy); return false; }
+        return !(ctx.listAsked && ctx.listAsked(s.list.sha, n));
+      };
+      for (let n = 1; n <= (s.list.last || 1) && out.length < units; n++) if (free(n)) add({ k: 'list', sha: s.list.sha, page: n });
     }
     // the branches: a first read, then a round every BRANCH_ROUND_MS (one page a call: each asks the cursor before it)
     const b = s.branches;

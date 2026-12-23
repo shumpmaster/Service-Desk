@@ -76,6 +76,8 @@ export const PAGE_WORDS = {
   noSession: 'At work now · no AI session here',
   noSessionEver: 'No AI session has worked here in the records read',
   setOut: 'Set out to:',
+  filed: 'Filed here, and waiting on you:',
+  noRow: 'has no row on the timeline, so this is Now.',
   pipeline: 'The pipeline',
   handover: 'Handover needed',
   ahead: 'Ahead',
@@ -358,6 +360,23 @@ function windowSorted(timed, pages = 1, reach = null) {
   return { from, to: Infinity, hidden: timed.filter((x) => x.row.time < from), later: [] };
 }
 
+const idsOf = new WeakMap(); // a list's events -> their ids
+/**
+ * The event a list holds for an id an address names, or null: the event itself; for a commit that is a merge or a pull
+ * request's merge commit, that merge; for a card whose file left queue/ once answered, its ruling (S-027 AC10: a step
+ * that no longer waits still shows its row).
+ */
+export function heldEvent(events, id) {
+  if (!Array.isArray(events) || typeof id !== 'string') return null;
+  if (!idsOf.has(events)) idsOf.set(events, new Set(events.map((e) => e && e.id)));
+  const ids = idsOf.get(events);
+  if (ids.has(id)) return id;
+  const c = /^(.+)\/commit\/([0-9a-f]{40})$/.exec(id);
+  const card = /^(.+)\/(?:gate|stop|decision)\/queue\/([PQ]-\d{3})-([a-z-]+?-\d+)\.md$/.exec(id);
+  const other = c ? `${c[1]}/merge/${c[2]}` : card ? `${card[1]}/decision/decisions/${card[2]}/${card[3]}.md` : null;
+  return other && ids.has(other) ? other : null;
+}
+
 /**
  * The page's model: `input` is { now, tz, project, url, events (this project's J1 events), levels, files, sessions
  * (J16), read: { ok, failed, failing, page (only the page's own reads fail: L-0093) }, unfinished, cantShow, keptAt,
@@ -454,7 +473,8 @@ export function pageModel(input) {
   // the event the list is drawn around: the one an address names, else the row the owner was left at where the newest
   // page no longer draws it (`view.near`; AC10, AC48), which is no step at the pointer
   const named = typeof input.event === 'string';
-  const aim = named ? input.event : typeof view.near === 'string' ? view.near : null;
+  const pointer = named ? heldEvent(lp.events, input.event) || input.event : null;
+  const aim = named ? pointer : typeof view.near === 'string' ? view.near : null;
   const target = aim ? rows.find((x) => x.row.event.id === aim || x.row.rolled.some((y) => y.id === aim)) : null;
   // the folds holding the event an address names are opened by the page too, unless the owner closed one there (`view.shut`)
   const shut = !named ? closed : view.shut instanceof Set ? view.shut : new Set();
@@ -533,7 +553,7 @@ export function pageModel(input) {
     rolls: view.rolls instanceof Map ? view.rolls : new Map(),
     more: input.more === true && parts.main, events, allSessions: list(input.sessions), files: input.files && typeof input.files === 'object' ? input.files : {},
     runName: typeof input.runName === 'function' ? input.runName : null, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null,
-    version: typeof input.version === 'string' ? input.version : null, pointer: typeof input.event === 'string' ? input.event : null,
+    version: typeof input.version === 'string' ? input.version : null, pointer,
     pullChecks: typeof input.pullChecks === 'function' ? input.pullChecks : null,
     // the waiting steps' own records as the desk's list read them, and the head it read them at (timeline.js heldTexts)
     held: input.held && typeof input.held === 'object' ? input.held : {}, heldAt: typeof input.heldAt === 'string' ? input.heldAt : null,
@@ -563,7 +583,7 @@ export function pageModel(input) {
 export function overlayOf(m) {
   const closeHref = m.closeTo || pageHref(m.project); // AC48: over an event's own page, back to it (timeline.js)
   const ctx = { now: m.now, tz: m.tz, closeHref, sessions: m.allSessions, files: { ...m.held, ...m.files, ...Object.fromEntries(Object.entries(m.held).filter(([, t]) => typeof t === 'string')) }, url: m.url,
-    runName: m.runName, pullHead: m.pullHead, pullChecks: m.pullChecks, holdPage: m.holdPage };
+    runName: m.runName, pullHead: m.pullHead, pullChecks: m.pullChecks, holdPage: m.holdPage, jumped: m.jumped === true };
   if (m.reader) {
     // the event that recorded the file, where the desk read one: who wrote it and when, and the version it was read at
     const own = m.events.find((e) => { const r = refOf(e.project, e.source); return r && r.path === m.reader; }) || null;
@@ -1172,6 +1192,18 @@ function eventHead(e, t, m) {
 }
 const markNodes = (e) => marksOf(e).map((x) => n('span', { class: `tl-mark${x === 'no longer kept' || x === 'time not recorded' ? ' q' : ''}` }, x));
 
+/**
+ * S-027 AC10: the waiting steps a row stands for where the row itself does not name them (the commit that filed them),
+ * said on the row while it is the one at the pointer.
+ */
+function filedNode(id, m) {
+  const steps = id === m.pointer && /\/(?:commit|merge)\/[0-9a-f]{40}$/.test(id) ? m.waiting.filter((x) => x.event && heldEvent(m.events, x.event) === id) : [];
+  return steps.length ? n('p', { class: 'tl-filed', 'data-k': 'tl-filed' }, `${PAGE_WORDS.filed} `, steps.map((x, i) => [i ? ', ' : null, x.name, ' ', code(x.id)])) : null;
+}
+/** S-027 AC10: the one line, beside Now, for a step with no row (`m.noRow`, its J4 entry): its plain words, its id after them in grey. */
+const noRowNode = (m) => (m.noRow ? n('p', { class: 'tl-norow', role: 'status', 'data-k': 'tl-no-row' },
+  `${m.noRow.name}${m.noRow.title && m.noRow.title !== m.noRow.name ? `, “${m.noRow.title}”,` : ''} ${PAGE_WORDS.noRow} `, code(m.noRow.id)) : null);
+
 /** A step brought back in place under the row it is rolled into, in its own weight (EventWeight), its title opening its own sheet. */
 function rolledNode(event, m) {
   const y = asListed(event, m);
@@ -1180,7 +1212,7 @@ function rolledNode(event, m) {
     kindMark({ item: 'event', event }, m),
     n('div', { class: 'tx' }, eventHead(y, timeOf(y), m),
       n('a', { class: 't', href: pageHref(m.project, { sheet: { kind: 'event', id: y.id } }) }, titleOf(y)),
-      at ? outcomeNode(y, m) : null));
+      at ? outcomeNode(y, m) : null, filedNode(y.id, m)));
 }
 
 /** SessionItem's handover (AC51): the full card in the list, its title opening the card's own sheet. */
@@ -1216,7 +1248,7 @@ function eventNode(r, m) {
       r.item === 'session start' ? sessionItemNode(e, m) : r.item === 'handover' ? handoverItemNode(e, m)
         : n('a', { class: 't', href: pageHref(m.project, { sheet: { kind: 'event', id: e.id } }) }, titleOf(e)),
       words ? ownerWordsNode(words, longWords(words.words, `words ${e.id}`, m.long)) : null,
-      outcomeNode(e, m),
+      outcomeNode(e, m), filedNode(e.id, m),
       plain ? null : n('span', { class: 'st' }, n('span', { class: `tl-state ${STATE_CLASS[st] || 'q'}` }, e.state_word || NR), markNodes(e)),
       // RolledUp's line: what is rolled into this step, and Show or Hide at its end
       r.rolled.length ? n('button', { type: 'button', class: 'tl-roll', 'data-roll': e.id, 'data-k': `tl-roll ${e.id}`, 'aria-expanded': roll.on ? 'true' : 'false' },
@@ -1396,6 +1428,7 @@ export function pageNode(m, banners = []) {
     items.push(n('button', { type: 'button', class: 'tl-earlier later', 'data-later': m.project, 'data-k': 'tl-later', 'aria-label': `${laterWords(m)}: ${PAGE_WORDS.later}` },
       icon('down'), n('span', {}, laterWords(m))));
   }
+  items.push(noRowNode(m)); // right above Now, so it is in view where the page opens
   // Now: a hairline line, the blue dot and "Now · <time>" in blue, then the read line (timeline-v56-craft.html:3183-3185).
   // S-025 AC6: on a first open, while any part is unread, the list draws no row: it ends "Checking for anything newer…"
   // (the page's read state above it says "Checking <project>…" once)
@@ -1422,7 +1455,7 @@ export function pageNode(m, banners = []) {
     band, m.mm ? null : summaryShown(m) ? summaryNode(m) : null, banners, stateNode(m), waitingNode(m),
     n('div', { class: 'tl-list', 'data-k': 'tl-list' }, items),
     n('i', { class: 'tl-centre', 'aria-hidden': 'true' }),
-    sheet ? [n('a', { class: 'tl-scrim', href: pageHref(m.project), 'aria-label': 'Close the sheet', tabindex: '-1' }), sheet] : null);
+    sheet ? [n('a', { class: 'tl-scrim', href: m.closeTo || pageHref(m.project), 'aria-label': 'Close the sheet', tabindex: '-1' }), sheet] : null);
 }
 
 /** The map card of the page's model; with `look`, the map of that phase (its number, or null for the project's own). */

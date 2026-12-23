@@ -2,7 +2,7 @@
 // no store; the moment of the read is handed in.
 //
 // J4's list is one list, made once per read by the desk's card-making code. This module makes it in J4's form,
-// { id, project, kind, name, title, due_at, changed_at, open_key, holds_up, order, rank }, from what the desk already
+// { id, project, kind, name, title, due_at, changed_at, open_key, holds_up, event, order, rank }, from what the desk already
 // lists today: the read model's waiting items (src/lib/model.js buildModel's `flagged`, S-009's one rule for decision
 // cards, gate and pull-request cards as the desk lists them, the hold, merge and missing cards), with owner questions
 // taken by J4's question rule instead of the read model's (the rule's path tests, below), and the portfolio's queue/
@@ -19,6 +19,7 @@ import { buildModel, recordKind, parseRecord, heldMilestones } from './model.js'
 import { flaggedWait, waitKey } from './waiting.js';
 import { parseCardPath, questionName, parseQuestion, cardMilestoneLine } from './records.js';
 import { commitIndex } from './eventbase.js';
+import { cardEventKind } from './recordevents.js';
 import { parseCard } from './records.js';
 
 export const NR = 'not recorded';
@@ -68,12 +69,13 @@ function historyOf(p) {
     if (!Number.isFinite(ms(t))) continue;
     for (const f of list(c.files)) {
       if (!f || typeof f.filename !== 'string') continue;
-      const cur = h.get(f.filename) || { oldest: null, newest: null, added: null, touches: [], pr: null };
+      const cur = h.get(f.filename) || { oldest: null, newest: null, added: null, addedSha: null, touches: [], pr: null };
       cur.touches.push(t);
       if (!cur.newest || ms(t) > ms(cur.newest)) cur.newest = t;
       if (f.status === 'added' || (f.status === 'renamed' && f.previous_filename !== f.filename)) {
         if (!cur.added || ms(t) < ms(cur.added)) {
           cur.added = t;
+          cur.addedSha = c.sha || null;
           const m = /\(#(\d+)\)\s*$/m.exec(String((c.commit && c.commit.message) || '').split('\n')[0]) || /^Merge pull request #(\d+)/.exec(String((c.commit && c.commit.message) || ''));
           cur.pr = m ? Number(m[1]) : null;
         }
@@ -208,9 +210,21 @@ function addedAt(history, path) {
 const newestOf = (h) => (h ? (typeof h.newest === 'string' ? h.newest : iso(h.newest)) : null);
 const short = (sha) => String(sha || '').slice(0, 8);
 
+/**
+ * The event a step stands at on its project's list (S-027 J1), or null where the list has none for it. A decision or gate
+ * card and a pull request have an event of their own; a question, a hold card, a merge card and a missing card have none,
+ * and stand at the commit that filed them (`sha`), so two filed by one commit share its event. The page's list holds no
+ * event for a run that waits (its read asks for no runs), so a deploy has none; nor has any step of the portfolio, whose
+ * page keeps no list.
+ */
+const eventId = (repo, kind, source) => (source == null || projectConfigOf(repo).portfolio ? null : `${repo}/${kind}/${source}`);
+const filedAt = (repo, sha) => eventId(repo, 'commit', sha);
+/** The commit that added a file, as the read's history of it names it, or null. */
+const addedShaOf = (history, path) => { const h = hOf(history, path); return (h && ('added' in h ? h.addedSha : h.oldestSha)) || null; };
+
 // A due time worked out (S-023 AC1, AC2): `due` a time from a record, or `needs`, the records the read must still hold
-// before the entry can be dated (S-023 AC3). Never both.
-const dated = (t) => (t ? { due: t, needs: null } : null);
+// before the entry can be dated (S-023 AC3). Never both. `sha` the commit it is the time of, where that is what says it.
+const dated = (t, sha = null) => (t ? { due: t, needs: null, ...(sha ? { sha } : {}) } : null);
 const needing = (...needs) => ({ due: null, needs });
 const ADDING = 'the main-line commit adding ';
 const addingCommit = (path) => `${ADDING}${path}`;
@@ -287,21 +301,21 @@ function missingCardDue(path, gate, card, { fileHistory, filesAt, history, reach
       const c = fh[i];
       if (i === fh.length - 1 && fh.more !== true) { // the file's first commit: before it, no file (`more`: older ones are not read yet)
         const t = at(c);
-        return t ? dated(t) : needing(`the main-line commit that brought ${short(c.sha)} to main`);
+        return t ? dated(t, c.sha) : needing(`the main-line commit that brought ${short(c.sha)} to main`);
       }
       const parent = c.parents && c.parents[0] && c.parents[0].sha;
       const was = parent && map(map(filesAt)[parent]);
       if (!was || !(path in was)) return needing(`${path} as it stood at ${parent ? short(parent) : `the first parent of ${short(c.sha)}`}`);
       if (!waitsOnCard(was[path], gate, card)) {
         const t = at(c);
-        return t ? dated(t) : needing(`the main-line commit that brought ${short(c.sha)} to main`);
+        return t ? dated(t, c.sha) : needing(`the main-line commit that brought ${short(c.sha)} to main`);
       }
     }
   }
   const h = hOf(history, path);
   // The page's history read keeps a path's oldest and newest commits; its oldest may be a branch's commit, older than
   // the merge that brought it to main, so it dates the card only where the read says that commit is on the main line.
-  if (!fh && h && !('added' in h) && h.oldest && h.oldestMain === true && newestOf(h) && ms(h.oldest) === ms(newestOf(h))) return dated(addedAt(history, path));
+  if (!fh && h && !('added' in h) && h.oldest && h.oldestMain === true && newestOf(h) && ms(h.oldest) === ms(newestOf(h))) return dated(addedAt(history, path), addedShaOf(history, path));
   return needing(`the history of ${path} on main`);
 }
 
@@ -372,24 +386,26 @@ export function entriesOfModel(repo, model, ctx = {}) {
     if (f.kind === 'card') {
       const c = f.card;
       const kind = GATE_KINDS.includes(c.gate) ? 'gate' : 'card';
+      const own = cardEventKind(c.path, textAt(c.path, c2.files, c2.records));
       const id = c.path.replace(/^queue\//, '').replace(/\.md$/, '');
       const notes = `decisions/${c.item}/${c.gate}-${c.n}-notes.md`;
       // a gate is due at the main-line commit holding its card in queue/ (the owner's "When first listed"); a decision
       // card when S-009's rule first shows it (S-023 AC1)
       const d = kind === 'gate' ? byAdding(history, c.path) : decisionCardDue(c, { history, logs, has });
       out.push(withDue({ id, project: repo, kind, name: GATE_NAMES[c.gate] || NR, title: (c.parsed && c.parsed.title) || f.title,
-        open_key: waitKey(repo, 'card', c.path), holds_up: holdsUpOf({ gate: c.gate, file: c.path, line: cardMilestoneLine, item: c.item }, c2) },
+        open_key: waitKey(repo, 'card', c.path), holds_up: holdsUpOf({ gate: c.gate, file: c.path, line: cardMilestoneLine, item: c.item }, c2),
+        event: own ? eventId(repo, own, c.path) : filedAt(repo, addedShaOf(history, c.path)) },
       d, [c.path, ...(has(notes) && kind === 'card' ? [notes] : [])], history));
     } else if (f.kind === 'hold') {
       // of several hold cards, the newest is told only once every one's adding commit is read; until then none is
       // dated (S-023 AC3): the read model flags each whose time it lacks, and each needs its adding commit
       const id = f.hold.path.replace(/^queue\//, '').replace(/\.md$/, '');
       out.push(withDue({ id, project: repo, kind: 'hold', name: STEP_NAMES.hold, title: f.title,
-        open_key: w ? w.key : waitKey(repo, 'hold', f.hold.path), holds_up: NR }, byAdding(history, f.hold.path), [f.hold.path], history));
+        open_key: w ? w.key : waitKey(repo, 'hold', f.hold.path), holds_up: NR, event: filedAt(repo, addedShaOf(history, f.hold.path)) }, byAdding(history, f.hold.path), [f.hold.path], history));
     } else if (f.kind === 'merge') {
       const id = f.merge.path.replace(/^queue\//, '').replace(/\.md$/, '');
       out.push(withDue({ id, project: repo, kind: 'merge', name: STEP_NAMES[f.merge.step], title: f.title,
-        open_key: w ? w.key : waitKey(repo, 'merge', f.merge.path), holds_up: holdsUpOf({ item: f.merge.item }, c2) },
+        open_key: w ? w.key : waitKey(repo, 'merge', f.merge.path), holds_up: holdsUpOf({ item: f.merge.item }, c2), event: filedAt(repo, addedShaOf(history, f.merge.path)) },
       byAdding(history, f.merge.path), [f.merge.path], history));
     } else if (f.kind === 'status-card') {
       const item = String(f.key).replace(/^status:/, '');
@@ -398,19 +414,19 @@ export function entriesOfModel(repo, model, ctx = {}) {
       const fields = st && st.ok && st.fields ? st.fields : {};
       const d = missingCardDue(path, fields.gate, fields.card, { fileHistory: ctx.fileHistory, filesAt: ctx.filesAt, history, reachedMain: ctx.reachedMain });
       out.push(withDue({ id: `status:${item}`, project: repo, kind: 'missing card', name: STEP_NAMES['missing-card'], title: f.title,
-        open_key: waitKey(repo, 'missing-card', path), holds_up: holdsUpOf({ item }, c2) }, d, [path], history));
+        open_key: waitKey(repo, 'missing-card', path), holds_up: holdsUpOf({ item }, c2), event: filedAt(repo, d && d.sha) }, d, [path], history));
     } else if (f.kind === 'deploy' && f.deploy && f.deploy.id != null) {
       const r = list(runs).find((x) => x && x.id === f.deploy.id);
       const attempt = r && Number.isInteger(r.run_attempt) ? r.run_attempt : null;
       const d = attempt == null ? needing(`run ${f.deploy.id}'s attempt`)
         : deployDue({ ...r, id: f.deploy.id, run_attempt: attempt }, ctx.deployments, ctx.deploymentStatuses, ctx.deploymentsMore);
       out.push(withDue({ id: `deploy:${f.deploy.id}/${attempt == null ? NR : attempt}`, project: repo, kind: 'deploy', name: 'Deploy', title: f.title,
-        open_key: waitKey(repo, 'deploy', f.deploy.id), holds_up: NR }, d, [], history));
+        open_key: waitKey(repo, 'deploy', f.deploy.id), holds_up: NR, event: null }, d, [], history));
     } else if (f.kind === 'pr') {
       const due = iso(f.raisedAt);
       const d = due ? dated(due) : needing(`pull request #${f.pr.number}'s opening`);
       const e = withDue({ id: `pr:${f.pr.number}`, project: repo, kind: 'pull request', name: 'Pull request', title: f.title,
-        open_key: waitKey(repo, 'pr', f.pr.number), holds_up: holdsUpOf({ spec: specTrailer(f.pr, ctx.pullCommits) }, c2) }, d, [], history);
+        open_key: waitKey(repo, 'pr', f.pr.number), holds_up: holdsUpOf({ spec: specTrailer(f.pr, ctx.pullCommits) }, c2), event: eventId(repo, 'pull request', f.pr.number) }, d, [], history);
       if (!e.needs) e.changed_at = prChangedAt(f.pr, e.due_at, ctx.pullEvents);
       out.push(e);
     }
@@ -493,7 +509,7 @@ export function deployEntries(repo, p) {
     if (seen.has(id)) continue;
     seen.add(id);
     out.push(withDue({ id, project: repo, kind: 'deploy', name: 'Deploy', title: `${r.display_title || r.name || 'A deploy'}: waiting for your approval`,
-      open_key: waitKey(repo, 'deploy', r.id), holds_up: NR }, deployDue(r, p.deployments, p.deployment_statuses), [], new Map()));
+      open_key: waitKey(repo, 'deploy', r.id), holds_up: NR, event: null }, deployDue(r, p.deployments, p.deployment_statuses), [], new Map()));
   }
   return out;
 }
@@ -523,7 +539,7 @@ export function questionEntries(repo, paths, ctx = {}) {
     const title = stepTitle(textAt(path, files, records), name);
     const item = (/^([PQ]-\d{3})-/.exec(name) || [])[1] || null;
     return withDue({ id: `question:${name}`, project: repo, kind: 'question', name: 'Question', title,
-      open_key: waitKey(repo, 'question', path), holds_up: holdsUpOf({ file: path, name, item }, { files, records, paths }) }, byAdding(history, path), [path], history);
+      open_key: waitKey(repo, 'question', path), holds_up: holdsUpOf({ file: path, name, item }, { files, records, paths }), event: filedAt(repo, addedShaOf(history, path)) }, byAdding(history, path), [path], history);
   });
 }
 
@@ -549,7 +565,7 @@ export function portfolioEntries(repo, paths, { files = {}, records = new Map(),
     out.push(withDue({ id: m[1], project: repo, kind: gate && GATE_KINDS.includes(gate) ? 'gate' : 'card', name: (gate && GATE_NAMES[gate]) || NR,
       title, open_key: waitKey(repo, 'card', path),
       // its own `Milestone:` line, its first one (a portfolio card has no `answer:` line for it to follow, portfolio.js)
-      holds_up: holdsUpOf({ gate, file: path }, { files, records }) }, byAdding(history, path), [path], history));
+      holds_up: holdsUpOf({ gate, file: path }, { files, records }), event: null }, byAdding(history, path), [path], history));
   }
   return out;
 }

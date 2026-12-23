@@ -34,6 +34,15 @@ const LAST_MS = 8.64e15; // the last moment a JavaScript date can hold
 const NOT_AGENTS_STALL = new Set(['owner']);
 
 const GATE_KINDS = { dor: 'gate', criteria: 'gate', launch: 'gate', 'dor-fail': 'decision', failure: 'decision', stop: 'stop' };
+/** What a card file in queue/ is the card of: its own first line says, else its name; null for a file that is no card's. */
+const cardOf = (path, text) => {
+  const m = /^queue\/([PQ]-\d{3})-([a-z-]+?)-(\d+)\.md$/.exec(path);
+  if (!m) return null;
+  const [, item, gate, n] = /^item:\s*(\S+)\s+kind:\s*\S+\s+gate:\s*(\S+)\s+card:\s*(\d+)/m.exec(text || '') || m;
+  return { item, gate, n };
+};
+/** The kind of the event a card file makes (one a card, its id `<project>/<kind>/<path>`), or null where it makes none (S-027 J1). */
+export const cardEventKind = (path, text) => { const c = cardOf(path, text); return (c && GATE_KINDS[c.gate]) || null; };
 const GATE_WORDS = { proceed: 'A gate passed: proceed', build: 'A gate passed: proceed', hold: 'A gate held', recycle: 'A gate recycled', kill: 'A gate killed' };
 
 const lines = (t) => String(t || '').replace(/^﻿/, '').replace(/\r\n?/g, '\n').split('\n');
@@ -196,12 +205,9 @@ function readProjectRecords(p, input, options) {
     .sort((a, b) => (ms(a.time) - ms(b.time)) || (a._path < b._path ? -1 : a._path > b._path ? 1 : a._line - b._line))[0] || null;
   const cards = new Map(); // ruling path -> card
   for (const path of paths) {
-    const m = /^queue\/([PQ]-\d{3})-([a-z-]+?)-(\d+)\.md$/.exec(path);
-    if (!m) continue;
-    const head = /^item:\s*(\S+)\s+kind:\s*\S+\s+gate:\s*(\S+)\s+card:\s*(\d+)/m.exec(files[path]);
-    const item = head ? head[1] : m[1];
-    const gate = head ? head[2] : m[2];
-    const n = head ? head[3] : m[3];
+    const c = cardOf(path, files[path]);
+    if (!c) continue;
+    const { item, gate, n } = c;
     const kind = GATE_KINDS[gate];
     if (!kind) continue;
     const ruling = `decisions/${item}/${gate}-${n}.md`;

@@ -331,6 +331,8 @@ const ICONS = {
 const icon = (name, cls = 'i') => n('svg', { class: cls, 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 256 256', fill: 'currentColor' }, n('path', { d: ICONS[name] }));
 
 const projectHref = (p) => addressOf(place('project', { project: p }));
+/** Where a waiting step's Show on timeline and Go to it lead (S-027 J1): its own event on its project's page, or the page where it has none. */
+export const showHref = (e) => addressOf(place('project', { project: e.project, event: e.event || null }));
 const sheetHref = (e) => addressOf(place('project', { project: e.project, sheet: { kind: kindOfSheet(e), id: e.id } }));
 
 /** The live label: Live, Late or Stopped, and when what is shown was read. */
@@ -383,7 +385,7 @@ export function waitRowNode(e, i, m) {
       can ? n('span', { class: 'tl-irr' }, HOME_WORDS.cantUndo) : null,
       n('span', { class: 'acts' },
         n('a', { class: 'tl-wbtn main', href: sheetHref(e) }, e.kind === 'question' ? HOME_WORDS.answer : HOME_WORDS.decide),
-        n('a', { class: 'tl-wbtn', href: projectHref(e.project) }, HOME_WORDS.showOnTimeline))));
+        n('a', { class: 'tl-wbtn', href: showHref(e), 'data-step': e.id }, HOME_WORDS.showOnTimeline))));
 }
 
 /** PriorityList: J4's rows in `rank`, on home and in Needs you alike (AC18: "the same rows, in the same order and only those"). */

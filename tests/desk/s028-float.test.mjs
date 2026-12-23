@@ -2,6 +2,7 @@
 // clock; the locked checks (tests/acceptance/S-028/) see them on the real page in a browser.
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { installDom, FakeElement } from './fake-dom.mjs';
 import { homeModel, homeNode, barNode, panelNodes, badgeOf, countWords } from '../../src/lib/tl-home.js';
 import { ranked, NR } from '../../src/lib/tl-waiting.js';
@@ -220,4 +221,13 @@ test('S-028 AC4: drawing in place keeps each element that stays, in order, and t
     assert.equal(ol.children[2], c);
     assert.deepEqual(ol.getAttributeNames(), ['data-n']);
   } finally { p.end(); }
+});
+
+test('S-028 AC8, AC4: the round button keeps its glass over the page\'s plain-button reset; the shade fading out takes no tap from the bar', () => {
+  const css = readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
+  assert.match(css, /\n\.tl button \{[^}]*background: none/);
+  assert.match(css, /\n\.tl \.tl-round \{[^}]*background: var\(--glass-sheen\), var\(--glass-tint\)/, 'as strong as the reset, or stronger');
+  assert.equal((css.match(/\.tl \.tl-round, [^{]*\{ background: var\(--glass-solid\)/g) || []).length, 2, 'and solid where it is asked for');
+  assert.match(css, /\n\.tl-npscrim \{[^}]*pointer-events: none/);
+  assert.match(css, /\.tl-float\.on > \.tl-npscrim \{[^}]*pointer-events: auto/);
 });

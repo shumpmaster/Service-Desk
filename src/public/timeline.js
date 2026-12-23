@@ -1007,13 +1007,14 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   // S-027 AC10: whose a scroll is. A scroll says nothing of what moved the page, and a tap on the phone's status bar, a
   // dragged scrollbar or a screen reader sends nothing else. The desk's own are known by where they left the page (`landedY`,
   // `deskY`); the browser's own, as a drawing makes the page longer or shorter, by the page's height having changed.
-  let deskY = null; // where the desk's last drawing left the page
+  let deskY = null; // where the desk's last drawing left the page, or where it stood as its height was last noted
+  let movedY = null; // where the desk itself last drew or moved it: what the bar (tl-float.js) takes for no scroll of the owner's, a glide after a flick among the heights noted
   let seenHeight = null; // the page's height and the window's, as last seen
   const heightNow = () => `${document.documentElement.scrollHeight} ${window.innerHeight}`;
   const noteHeight = () => { seenHeight = heightNow(); deskY = window.scrollY; };
   const watchesHeight = typeof ResizeObserver === 'function';
   /** The desk drew: where that left the page. Its new height is noted by the observer, after the scroll it may cause is told. */
-  const noteDrawn = () => { drawnAt = typeof performance === 'undefined' ? 0 : performance.now(); pressed = false; if (watchesHeight) deskY = window.scrollY; else noteHeight(); };
+  const noteDrawn = () => { drawnAt = typeof performance === 'undefined' ? 0 : performance.now(); pressed = false; if (watchesHeight) deskY = window.scrollY; else noteHeight(); movedY = window.scrollY; };
   const scrolledByOwner = (y) => {
     const h = heightNow();
     const same = seenHeight === null || h === seenHeight;
@@ -1133,7 +1134,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       moveBy(by);
       if (Math.round(boxOf(el).top - r.top) === 0) break; // the page's end stops it
     }
-    if (!moving) landedY = deskY = window.scrollY;
+    if (!moving) landedY = deskY = movedY = window.scrollY;
     return true;
   };
   const seeRow = () => {
@@ -1584,7 +1585,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         const [up, down] = [y < lastY, y > lastY];
         lastY = lastScroll = y;
         if (landing && scrolledByOwner(y)) ownerMoved();
-        float.scrolled(y, Boolean(landing) || y === landedY || y === deskY);
+        float.scrolled(y, Boolean(landing) || y === landedY || y === movedY);
         if (y === landedY) { seeRow(); markCentre(); return; } // the desk's own landing loads no page
         landedY = null;
         if (y !== deskY && shownPlace && shownPlace.page) watchMoving();
@@ -1925,13 +1926,13 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
           if (landing) { land(); return; }
         }
         const k = keptAt(readKept(store), key);
-        if (!k.y && key !== address && typeof window !== 'undefined' && typeof window.scrollTo === 'function') { window.scrollTo(0, 0); deskY = window.scrollY; }
+        if (!k.y && key !== address && typeof window !== 'undefined' && typeof window.scrollTo === 'function') { window.scrollTo(0, 0); deskY = movedY = window.scrollY; }
         if (!k.y || typeof window === 'undefined' || typeof window.scrollTo !== 'function') {
           restored.set(address, true);
           return;
         }
         window.scrollTo(0, k.y);
-        deskY = window.scrollY;
+        deskY = movedY = window.scrollY;
         float.landed();
         // a page whose list is not read yet is still a few lines: a drawing of it is no try, and no place put back
         if (short(address)) { restored.set(address, tries || 0); return; }

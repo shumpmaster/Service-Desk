@@ -138,7 +138,7 @@ html.tl-page .tl a.tl-textbtn { display: inline-flex; align-items: center; min-h
 @media (prefers-color-scheme: dark) { .tl-tab[aria-current="page"] { color: var(--accent-text); } }
 .tl-tab[aria-current="page"] .on { display: block; }
 .tl-tab[aria-current="page"] .off { display: none; }
-.tl-round { position: fixed; z-index: 40; right: max(var(--space-16), env(safe-area-inset-right, 0px)); bottom: calc(23px + env(safe-area-inset-bottom, 0px));
+.tl .tl-round { position: fixed; z-index: 40; right: max(var(--space-16), env(safe-area-inset-right, 0px)); bottom: calc(23px + env(safe-area-inset-bottom, 0px));
   width: var(--size-round); height: var(--size-round); border-radius: var(--radius-full); display: grid; place-items: center; color: var(--text-1);
   background: var(--glass-sheen), var(--glass-tint); box-shadow: var(--glass-inner), var(--glass-outer); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
 .tl-round .i { width: 26px; height: 26px; }
@@ -195,7 +195,7 @@ html.tl-page .tl a.tl-textbtn { display: inline-flex; align-items: center; min-h
 /* the waiting cards (S-028 AC1): one for each step, on a surface of its own, the page between them */
 .tl-prl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
 .tl-prl-row { flex: none; padding: 11px 14px 4px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-card); }
-.tl-prl-row .top { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 7px; font: 400 12px/20px var(--font-sans); color: var(--text-2); }
+.tl-prl-row .top { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 6px; font: 400 12px/20px var(--font-sans); color: var(--text-2); }
 .tl-prl-row .n { flex: none; min-width: 20px; height: 20px; padding: 0 3px; border-radius: 10px; text-align: center; font: 700 12px/20px var(--font-sans); background: var(--ink-button); color: var(--ink-button-text); }
 /* one line wherever it fits (AC1, L-0164): else a long project's name takes a second line beside the kind, and where even
    that has no room, at large text, the kind goes below it, whole. Nothing is cut */
@@ -977,8 +977,9 @@ html.tl-page.tl-pushing .tl-centre { visibility: hidden; } /* fixed to the scree
 /* the panel, beside the bar, which closes it again */
 html.tl-page.tl-held { overflow: hidden; }
 html.tl-page.tl-held body { overflow: visible; }
-.tl-npscrim { position: fixed; inset: 0; z-index: 48; background: var(--glass-scrim); opacity: 0; visibility: hidden; touch-action: none; }
-.tl-float.on > .tl-npscrim { opacity: 1; visibility: visible; }
+.tl-npscrim { position: fixed; inset: 0; z-index: 48; background: var(--glass-scrim); opacity: 0; visibility: hidden; pointer-events: none; touch-action: none; }
+/* fading out it takes no tap: one on the bar, as the panel goes, is the bar's */
+.tl-float.on > .tl-npscrim { opacity: 1; visibility: visible; pointer-events: auto; }
 .tl-npanel { position: fixed; z-index: 49; top: calc(10px + env(safe-area-inset-top, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); right: calc(38px + env(safe-area-inset-right, 0px)); width: min(calc(100% - 60px), 360px);
   display: flex; flex-direction: column; visibility: hidden; border-radius: 28px; box-shadow: var(--glass-outer); color: var(--text-1); touch-action: pan-y;
   transform: translateX(calc(100% + 40px)); }
@@ -1006,10 +1007,10 @@ html.tl-page .tl.tl-float a.tl-scrim { z-index: 51; }
 .tl-float .tl-sheet { z-index: 52; }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .tl-g, .tl-tabbar, .tl-round, .tl-circ, .tl-pill > summary, html.tl-page .tl a.tl-qbtn, html.tl-page .tl a.tl-bell { background: var(--glass-solid); }
+  .tl-g, .tl-tabbar, .tl .tl-round, .tl-circ, .tl-pill > summary, html.tl-page .tl a.tl-qbtn, html.tl-page .tl a.tl-bell { background: var(--glass-solid); }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .tl-g, .tl-tabbar, .tl-round, .tl-circ, .tl-pill > summary, html.tl-page .tl a.tl-qbtn, html.tl-page .tl a.tl-bell { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .tl-g, .tl-tabbar, .tl .tl-round, .tl-circ, .tl-pill > summary, html.tl-page .tl a.tl-qbtn, html.tl-page .tl a.tl-bell { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .tl-nbar.back .b { background: var(--text-1); }
 }
 @media (forced-colors: active) { .tl-nbar .b, .tl-npanel { border: 1px solid; } }

@@ -803,8 +803,8 @@ function spanWords(rows, m) {
   return { k, span, thisMonth: nowD && a.y === nowD.y && a.mo === nowD.mo };
 }
 
-/** The checking can't finish as things stand, so nothing on the page says or shows that it goes on (S-027 AC2, AC3): no stop record, or no connection. */
-const cantCheck = (m) => Boolean(m.asOf && m.asOf.cant) || m.net === 'offline';
+/** The checking can't finish as things stand, so nothing on the page says or shows that it goes on (S-027 AC2, AC3): no stop record, no pull requests, or no connection. */
+const cantCheck = (m) => Boolean(m.asOf && (m.asOf.cant || m.pullsFailed)) || m.net === 'offline';
 /** Whether Now can't say yet that nothing is newer: the page is being read, or its list is a ready-made one not confirmed. */
 const nowReading = (m) => m.state === 'checking' || (m.state === 'ok' && Boolean(m.asOf));
 

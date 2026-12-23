@@ -188,18 +188,30 @@ panel.addEventListener('touchcancel', swiped);
 // ---------- the scrolling measure (AC8) ----------
 const median = (xs) => { const a = [...xs].sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : 0; };
 
+const TOUCHED = 'The screen was touched, so this doesn’t count. Please start again.';
+const LEFT = 'The page was left, so this doesn’t count. Please start again.';
+const TOO_SHORT = 'The list is too short yet. Open a phase in it, then start again.';
 const UNFAIR = 'Not a fair comparison: the list changed. Please scroll again.';
+// the touch that stops a run is no tap on the page under it: its click goes nowhere. A later touch is the owner's own
+let swallow = false;
+document.addEventListener('pointerdown', () => { if (!running) swallow = false; }, true);
+window.addEventListener('click', (e) => {
+  if (!swallow || !e.isTrusted) return;
+  swallow = false;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+}, true);
 const OFF = 200; // where a named row stands on the screen as a run starts and ends
 const wait = (ms) => new Promise((f) => setTimeout(f, ms));
 const rowsOf = () => [...document.querySelectorAll('.tl-list [data-event]')].filter((e) => e.getClientRects().length).map((e) => ({ id: e.getAttribute('data-event'), y: e.getBoundingClientRect().top + window.scrollY }));
 /** The rows drawn, and how far apart: the same for every run, or the runs can't be compared. */
 const drawing = () => { const l = rowsOf(); return JSON.stringify([l.map((x) => x.id), l.length ? Math.round(l[l.length - 1].y - l[0].y) : 0]); };
 /** The page at rest: nothing drawn, and nothing of it moved, for 0.8 s. */
-async function atRest() {
+async function atRest(still = () => true) {
   const until = performance.now() + 15_000;
   let was = '';
   let since = performance.now();
-  while (performance.now() < until) {
+  while (performance.now() < until && still()) {
     const now = `${drawing()} ${root.scrollHeight} ${window.scrollY}`;
     if (now !== was) { was = now; since = performance.now(); } else if (performance.now() - since > 800) return true;
     await wait(50);
@@ -211,9 +223,9 @@ let stretch = null; // { from, to, drawing }: the two rows every run starts and 
  * Chooses the stretch: the list's last 10 seconds of scrolling, earlier rows loaded first where there are too few, and far
  * enough from the row that loads them that no run loads any. Null where the list is too short.
  */
-async function choose() {
-  for (let k = 0; k < 12; k++) {
-    await atRest();
+async function choose(still) {
+  for (let k = 0; k < 12 && still(); k++) {
+    await atRest(still);
     const rows = rowsOf();
     const more = document.querySelector('[data-earlier]');
     const later = document.querySelector('[data-later]');
@@ -237,7 +249,7 @@ async function scrollOnce(kind, still) {
   const yOf = (id) => { const x = rowsOf().find((y) => y.id === id); return x ? Math.round(x.y - OFF) : null; };
   const go = yOf(stretch.from);
   if (go !== null) window.scrollTo({ top: go, behavior: 'instant' });
-  await atRest(); // the jump's own work is over, and the bar is full again
+  await atRest(still); // the jump's own work is over, and the bar is full again
   const [top, end] = [yOf(stretch.from), yOf(stretch.to)];
   const before = drawing();
   const out = { kind, gaps: [], back: 0, frames: 0, rows: JSON.parse(before)[0].length, fair: false };
@@ -274,28 +286,29 @@ async function measure(order = ORDER, film = false) {
   hide();
   running = true;
   let stopped = null;
-  const touched = () => { stopped = 'The screen was touched, so this doesn’t count. Please start again.'; };
-  const left = () => { if (document.visibilityState !== 'visible') stopped = 'The page was left, so this doesn’t count. Please start again.'; };
+  const stop = (why) => { stopped = stopped || why; }; // the first reason is the one told
+  const touched = (e) => { stop(TOUCHED); if (e.type === 'pointerdown') swallow = true; };
+  const left = () => { if (document.visibilityState !== 'visible') stop(LEFT); };
   const reading = () => Boolean(document.querySelector('[data-k="tl-page-checking"]'));
   let read = reading();
   const runs = [];
   try {
     bar.blur();
-    await wait(700); // the panel's own slide is over, and the tap that began this
     document.addEventListener('pointerdown', touched, true);
     document.addEventListener('wheel', touched, { capture: true, passive: true });
     document.addEventListener('visibilitychange', left);
     left();
     note.textContent = 'Getting ready. Don’t touch.';
     note.hidden = false;
-    if (!stretch || stretch.drawing !== drawing()) stretch = await choose();
-    if (!stretch) stopped = 'The list is too short yet. Open a phase in it, then start again.';
+    await wait(700); // the panel's own slide is over
+    if (!stretch || stretch.drawing !== drawing()) stretch = await choose(() => !stopped);
+    if (!stretch) stop(TOO_SHORT);
     for (let i = 0; i < order.length && !stopped; i++) {
       note.textContent = `Scrolling ${i + 1} of ${order.length}. Don’t touch.`;
       note.hidden = film; // nothing over the page in a recording
       runs.push(await scrollOnce(order[i], () => !stopped));
       read = read || reading();
-      if (!stopped && !runs[i].fair) stopped = UNFAIR;
+      if (!runs[i].fair) stop(UNFAIR);
     }
   } finally {
     document.removeEventListener('pointerdown', touched, true);
@@ -309,7 +322,7 @@ async function measure(order = ORDER, film = false) {
   if (film) {
     const had = (found.film && found.film.runs) || {};
     if (stopped === UNFAIR) { stretch = null; found.film = { cant: 'Not a fair comparison: the list changed. Please delete the recordings and scroll again with both.' }; }
-    else if (stopped) found.film = { cant: stopped, runs: had };
+    else if (stopped) found.film = { cant: `${stopped} Delete this recording.`, runs: had };
     else {
       const all = { ...had, [order[0]]: figures[0] };
       const [g, h] = [all.glass, all.solid];
@@ -422,6 +435,10 @@ function draw() {
     b.addEventListener('click', () => { f(); keep(); draw(); });
     return b;
   };
+  const f = found.film;
+  let reeled = null;
+  if (f && f.cant) reeled = said(false, f.cant);
+  else if (f) reeled = said(true, `The scrolling with ${f.last} is over${f.runs.glass && f.runs.solid ? ', over the same rows as the other' : ''}. Stop the recording now.`);
   cards.classList.toggle('short', Boolean(short));
   cards.replaceChildren(...[
     ...(short ? [el('li', { class: 'c' }, said(true, 'Done. Take a screenshot, then see part 5.'))] : []),
@@ -444,15 +461,17 @@ function draw() {
       el('p', {}, el('b', {}, 'Your iPhone’s model and iOS version.'), ' The page can’t see them. They are in Settings, General, About.'),
       el('p', {}, el('b', {}, 'Two short screen recordings, one with glass and one with solid.'), ' They are the plan’s own measure of scrolling: only they show the frames your screen really drew. Part 2 is a first look, not that measure.'),
       el('p', { class: 'soft' }, 'For each one: open Control Center and tap Screen Recording (if it isn’t there, add it to Control Center first). Wait for its countdown, come back here, and tap one of the buttons below. After a moment the list scrolls by itself for 10 seconds, then this panel opens again. Stop the recording, then do the same with the other button. Don’t cut the videos.'),
+      el('p', {}, 'Then flick up the list a few times: does it stutter? Say so in your message.'),
       el('p', {}, 'Send these to your Chief of Staff’s chat. If it won’t take a video, keep both on your phone and say so.'),
-      found.film ? said(!found.film.cant, found.film.cant || found.film.runs.glass && found.film.runs.solid ? `The scrolling with ${found.film.last} is over, over the same rows as the other. Stop the recording now.` : `The scrolling with ${found.film.last} is over. Stop the recording now.`) : null,
+      reeled,
       el('div', { class: 'two' }, reel('glass', 'Scroll with glass'), reel('solid', 'Scroll with solid'))),
     short ? el('li', {}, press('change', 'Change something', () => { found.changing = true; }))
       : done ? el('li', {}, press('done', 'Done', () => { found.changing = false; }))
         : null].filter(Boolean));
   cards.scrollTop = short === wasShort ? at : 0;
   wasShort = short;
-  if (focus) { const f = [...cards.querySelectorAll('[data-id]')].find((b) => b.getAttribute('data-id') === focus); if (f) f.focus({ preventScroll: true }); }
+  const again = focus && [...cards.querySelectorAll('[data-id]')].find((b) => b.getAttribute('data-id') === focus);
+  if (again) again.focus({ preventScroll: true });
 }
 
 function start() {

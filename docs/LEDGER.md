@@ -2184,3 +2184,17 @@ options_considered: asking the owner to clear the phone's data, which would leav
 decided_by: chief-of-staff (L-0070)
 proposed_by: builder
 reversibility: reversible
+
+## L-0158 — The map shows almost no branch, because it draws the plan's sprints and the plans name one
+date: 2026-12-23
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: The owner, on the private tab: "Private tab worked, but the branches weren't showing in totality" (docs/design/requests/2026-12-23-phone-try-2.md).
+decision: L-0157's cause is confirmed on the owner's phone. The missing branches are the plan as frozen, not a fault in the build. A change that gives each pull request's branch its own lane is drafted for the owner's yes.
+licenses_next: the draft, not its build
+options_considered: naming every pull request as a sprint in the plan, which would renumber the whole list
+decided_by: chief-of-staff (a record of what the owner said)
+proposed_by: owner
+reversibility: reversible

@@ -1452,7 +1452,8 @@ export function createDesk(opts) {
     const first = setAsk(st).first;
     // confirmed and drawn in this opening: one kept from an earlier opening is checked again
     const sure = Boolean(!first && reader.set && st.sureOf === reader.set.commit);
-    const drawable = Boolean(first) || whole || (reader.restored && reader.drawable());
+    // S-025 AC4: a list once whole stays drawn while what is newer is read, on a device's first open as on a later one
+    const drawable = Boolean(first) || whole || ((reader.restored || reader.wasWhole) && reader.drawable());
     const listAt = first ? Date.parse(first.at) : st.pageAsOf != null ? st.pageAsOf : reader.restored ? reader.keptAt : null;
     return { head: reader.cur, done: done && !first, drawable, version: reader.version,
       // the commits main holds are all read, to the head the page reads at: what the main line says is whole
@@ -3709,6 +3710,7 @@ export function createPageReader({ classOf, now }) {
     for (let n = 1; s.list.got.has(n); n++) if ((s.list.on.get(n) || []).includes(sha)) return true;
     return false;
   }
+  let wasWhole = false; // whether the read has been whole in this opening: what comes after it is read over a list held
   function done() {
     if (!s.pinned || !s.list.done || s.branches.list == null || s.compares.length || s.filesAt !== s.cur || (s.set && !s.set.tree)) return false;
     const l = s.ledger;
@@ -3719,6 +3721,7 @@ export function createPageReader({ classOf, now }) {
       if (!s.adding.has(p) && !undatedPageFile(p)) return false;
       if (!s.texts.has(b) && !s.givenUp.has(b)) return false;
     }
+    wasWhole = true;
     return true;
   }
   /**
@@ -3865,6 +3868,7 @@ export function createPageReader({ classOf, now }) {
     get opening() { return Boolean(s.compares.length || (s.set && !s.set.tree) || !s.branchesChecked); },
     get version() { return s.version; },
     get pinned() { return s.pinned; },
+    get wasWhole() { return wasWhole; },
     get cur() { return s.cur; },
     /** A whole minute the read was kept at (AC11's "the kept read's time"). */
     setKeptAt(t) { s.keptAt = t; },

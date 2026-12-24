@@ -65,3 +65,5 @@ The extra is real but small:
 - The newest-300 limit, already going to the owner as its own question.
 
 My scratch copies are deleted and the repository is unchanged.
+
+**Added after the verdict, for 72f1afa5 over 15cc7c77: PASS still stands.** Only tests and the handover note changed, and no page code. A new test holds main's older commits to six pages at a time on home, where no page is filling. It fails when twelve are asked for everywhere. A new line in an existing test holds the pull requests' page to riding in the comparison's calls after the first minute, and it fails when that is undone. Of the parts I undid, only the guard against asking for two pages at once still has no failing test. The handover note now names its exception: where very much waits on the owner, the grey can last about two minutes. That matches my trial with 200 questions waiting (123 seconds). I ran s027-pull-pages (17 passed), and the ownership check is OK. No browser, no whole suite.

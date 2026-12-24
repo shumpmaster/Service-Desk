@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>List trial</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="list-trial.css">
+</head>
+<body>
+<main>
+  <h1>List trial</h1>
+  <p>This reads Service Desk's list three times, to see whether your phone can read it while it is still arriving. Turn Wi-Fi off first, and keep this page open until it finishes.</p>
+  <button id="go" type="button">Try it</button>
+  <p id="answer" role="status" aria-live="polite"></p>
+  <ol id="tries"></ol>
+</main>
+<script type="module" src="list-trial.js"></script>
+</body>
+</html>

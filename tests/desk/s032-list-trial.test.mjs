@@ -1,0 +1,161 @@
+// S-032's first step: the list trial's page (src/public/list-trial.*), on a stand-in for the desk's address that gives
+// the file in pieces, whole, or not at all. The page and these tests go with S-032's build.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { ADDRESS, FAST, FIRST, LIMIT_MS, NO, TRIES, YES, answerOf, oneTry, refusedWords, shows, start } from '../../src/public/list-trial.js';
+import { readyAsked } from '../../src/lib/readyserve.js';
+import CONFIG from '../../src/lib/config.js';
+import { FakeElement } from './fake-dom.mjs';
+
+const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../../src/public');
+const FILE = gzipSync(randomBytes(400_000).toString('hex')); // about 460 KB, 800 KB unpacked
+const wait = (ms) => new Promise((k) => setTimeout(k, ms));
+
+/**
+ * The desk's address as the page sees it, on a clock that moves only when the stand-in moves it. Each try begins to
+ * answer after 500 ms; `arrive(give, pass, fail)` then hands pieces over and lets time pass.
+ */
+function desk(arrive, { status = 200, headers = {}, type } = {}) {
+  let clock = 0;
+  const asked = [];
+  // a moment of real time first, for the page to unpack what it has; then the clock moves
+  const pass = async (ms) => { await wait(20); clock += ms; };
+  return { asked, now: () => clock, fetch: async (url, init) => {
+    asked.push([url, init]);
+    await pass(500);
+    if (type) return { type, status: 0, headers: new Headers(), body: null };
+    if (status !== 200) return new Response('{}', { status, headers });
+    return new Response(new ReadableStream({ async start(c) {
+      let cut = false;
+      await arrive((b) => c.enqueue(new Uint8Array(b)), pass, (e) => { cut = true; c.error(e); });
+      if (!cut) c.close();
+    } }), { headers });
+  } };
+}
+const parts = (n) => Array.from({ length: n }, (_, i) => FILE.subarray(Math.floor(i * FILE.length / n), Math.floor((i + 1) * FILE.length / n)));
+const inPieces = (every) => async (give, pass) => { for (const [i, p] of parts(10).entries()) { if (i) await pass(every); give(p); } };
+// a phone that holds the file back: the answer has begun, and all of it is handed over at the end
+const whole = (after, n = 1) => async (give, pass) => { await pass(after); for (const p of parts(n)) give(p); };
+
+/** The page itself, its button tapped. */
+async function page(d) {
+  const heard = new Map();
+  const els = {};
+  const doc = { visibilityState: 'visible', createElement: (t) => new FakeElement(t, doc), getElementById: (id) => els[id],
+    addEventListener: (t, fn) => heard.set(t, fn), removeEventListener: (t) => heard.delete(t) };
+  for (const [id, tag] of [['go', 'button'], ['answer', 'p'], ['tries', 'ol']]) els[id] = new FakeElement(tag, doc);
+  const run = start(doc, d);
+  return { doc, els, heard, run, cards: () => els.tries.children.map((li) => li.textContent) };
+}
+
+test('S-032 trial: a file handed over in pieces is a yes, in all three tries, each with its times', async () => {
+  const d = desk(inPieces(800));
+  const p = await page(d);
+  const done = p.run();
+  assert.equal(p.els.go.disabled, true);
+  await p.run(); // a second tap while it runs does nothing
+  await done;
+  assert.equal(p.els.answer.textContent, YES);
+  assert.equal(p.els.go.disabled, false);
+  assert.equal(d.asked.length, TRIES);
+  const cards = p.cards();
+  assert.equal(cards.length, TRIES);
+  cards.forEach((c, i) => {
+    assert.match(c, new RegExp(`^Try ${i + 1}The answer began0\\.50 sFirst piece came0\\.50 sFirst 100 KB could be read(\\d\\.\\d\\d) sLast piece could be read7\\.70 sCame in 10 pieces$`));
+    assert.ok(Number(/read(\d\.\d\d) s/.exec(c)[1]) < 4.1, c);
+  });
+});
+
+test('S-032 trial: a file handed over whole, in one piece or many at once, is a no', async () => {
+  for (const n of [1, 10]) {
+    const p = await page(desk(whole(6000, n)));
+    await p.run();
+    assert.equal(p.els.answer.textContent, NO);
+    assert.match(p.cards()[0], /The answer began0\.50 sFirst piece came6\.50 sFirst 100 KB could be read6\.50 sLast piece could be read6\.50 s/);
+  }
+});
+
+test('S-032 trial: pieces that all came within a second are too fast to tell', async () => {
+  for (const arrive of [inPieces(50), whole(200)]) {
+    const p = await page(desk(arrive));
+    await p.run();
+    assert.equal(p.els.answer.textContent, FAST);
+  }
+});
+
+test('S-032 trial: the pass mark, at its edges', () => {
+  const t = (o) => ({ answered: 500, first: 600, read: 1000, came: 4600, last: 4600, pieces: 9, ...o });
+  assert.equal(shows(t()), 'yes');
+  assert.equal(shows(t({ read: 2599 })), 'yes');
+  assert.equal(shows(t({ read: 2600 })), 'no', 'half the time had gone');
+  assert.equal(shows(t({ read: 4600 })), 'no', 'pieces came, but nothing could be read until the end');
+  assert.equal(shows(t({ came: 1600 })), 'fast');
+  assert.equal(shows(t({ came: 1500 })), 'fast');
+  assert.equal(shows(t({ answered: 500, first: 4500, read: 4600 })), 'no');
+  assert.equal(answerOf([t(), t(), t()]), YES);
+  assert.equal(answerOf([t(), t(), t({ came: 1500 })]), FAST, 'a yes needs all three');
+  assert.equal(answerOf([t({ came: 1500 }), t({ read: 4000 }), t()]), NO);
+});
+
+test('S-032 trial: a failure is said in plain words, with no answer given', async () => {
+  const cut = async (give, pass, fail) => { give(parts(10)[0]); await pass(500); fail(new Error('gone')); };
+  const spoilt = async (give) => give(Buffer.from('<html>not a list</html>'));
+  const short = async (give) => give(gzipSync('a short file'));
+  const half = async (give) => give(FILE.subarray(0, FILE.length / 2));
+  for (const [d, words] of [
+    [desk(null, { type: 'opaqueredirect' }), /sign-in has run out/],
+    [desk(null, { status: 403 }), /sign-in has run out/],
+    [desk(null, { status: 404 }), /no list to read just now/],
+    [desk(null, { status: 429, headers: { 'Retry-After': '600' } }), /limit is reached\. Try again in 10 minutes/],
+    [desk(null, { status: 502 }), /couldn't get the list \(answer 502\)/],
+    [{ now: () => 0, fetch: async () => { throw new TypeError('Load failed'); } }, /connection dropped/],
+    [desk(cut), /connection dropped/],
+    [desk(spoilt), /couldn't be unpacked/],
+    [desk(short), /couldn't be unpacked/],
+    [desk(half), /couldn't be unpacked/],
+  ]) {
+    const p = await page(d);
+    await p.run();
+    assert.match(p.els.answer.textContent, words);
+    assert.equal(p.els.answer.className, 'failed');
+    assert.equal(p.cards().length, 0);
+    assert.equal(p.els.go.disabled, false, 'it can be tried again');
+  }
+  assert.match(refusedWords(429, null), /in a minute/);
+  const never = { now: () => 0, fetch: (u, { signal }) => new Promise((_, no) => { signal.addEventListener('abort', () => no(signal.reason)); }) };
+  await assert.rejects(oneTry({ ...never, limit: 30 }), /hadn't all come/);
+});
+
+test('S-032 trial: a page left while it runs gives no answer', async () => {
+  const d = desk(inPieces(800));
+  const p = await page(d);
+  const done = p.run();
+  p.doc.visibilityState = 'hidden';
+  p.heard.get('visibilitychange')();
+  p.doc.visibilityState = 'visible';
+  await done;
+  assert.match(p.els.answer.textContent, /page was left/);
+  assert.equal(d.asked.length, 1);
+});
+
+test('S-032 trial: it asks as the desk does, keeps nothing, and nothing of the desk names it', async () => {
+  const d = desk(inPieces(200));
+  await oneTry(d);
+  const [url, init] = d.asked[0];
+  assert.deepEqual([init.cache, init.credentials, init.redirect], ['no-store', 'same-origin', 'manual']);
+  const asked = readyAsked(`https://desk.example${url}`, CONFIG);
+  assert.deepEqual([asked.error, asked.project?.repo, asked.part], [undefined, 'shumpmaster/Service-Desk', 'list']);
+  assert.equal(url, ADDRESS);
+  assert.deepEqual([FIRST, LIMIT_MS], [102400, 90000]);
+  for (const f of readdirSync(PUBLIC, { recursive: true, withFileTypes: true })) {
+    if (f.isFile() && /\.(html|js|css|webmanifest)$/.test(f.name) && !f.name.startsWith('list-trial.')) assert.doesNotMatch(readFileSync(join(f.parentPath, f.name), 'utf8'), /list-trial/, f.name);
+  }
+  const html = readFileSync(join(PUBLIC, 'list-trial.html'), 'utf8');
+  assert.doesNotMatch(html, /<script(?![^>]*\ssrc=)|\sstyle=|\son\w+=/, 'the page allows no code or style written into it');
+  for (const id of ['go', 'answer', 'tries']) assert.ok(html.includes(`id="${id}"`));
+});

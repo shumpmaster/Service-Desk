@@ -1,0 +1,13 @@
+/* The list trial's own look (spec S-032, the first step); it goes with the page. The colours, light and dark, are style.css's. */
+main { padding: max(16px, env(safe-area-inset-top)) 4px 24px; }
+h1 { margin: 0; font-size: 1.1rem; }
+#go { min-height: 48px; min-width: 140px; font-weight: 600; }
+#go:disabled { color: var(--muted); }
+#answer { margin: 20px 0; font-size: 1.7rem; line-height: 1.25; font-weight: 700; }
+#answer.busy { font-size: 1.1rem; font-weight: 400; color: var(--muted); }
+#answer.failed { font-size: 1.3rem; color: var(--warn); }
+#tries { list-style: none; margin: 0; padding: 0; }
+#tries li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
+#tries h2 { margin: 0 0 4px; font-size: 1rem; }
+#tries p { display: flex; justify-content: space-between; gap: 12px; margin: 2px 0; font-size: .95rem; }
+#tries b { white-space: nowrap; font-variant-numeric: tabular-nums; }

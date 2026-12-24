@@ -29,7 +29,7 @@ html.tl-page, .tl {
   --on-accent: #ffffff; --accent-select: #0a6cff; --accent-text: #0759bd; --accent-tint: #eaf2fe;
   --accent-tint-edge: #d4dae2; --accent-on-tint: #0759bd; --now-block: #0a6cff1a; --now-halo: #eaf2fe;
   --now-text: #0759bd; --bell-filled: #1c1d21; --selection-frame: #a0d0e8; --groove: #e3e3e8;
-  --map-lane: #e3e3e8; --map-main: #cfcfd5; --map-dot: #b9b9c0; --ink-button: #1c1d21;
+  --map-lane: #e3e3e8; --map-main: #cfcfd5; --map-dot: #b9b9c0; --map-line: #6b6d71; --ink-button: #1c1d21;
   --ink-button-text: #ffffff; --ink-dot: #3a3b40; --ground-field-a: #0a6cff2e; --ground-field-b: #8c6eff2b;
   --ground-field-c: #1eb4961f; --text-2-on-field: #5a5c60; --map-card: #ffffff57; --map-card-edge: #3c3c4324;
   --map-card-word: #46484d; --status-moving-dot: #34a853; --groove-edge: #ffffffe6; --groove-main: #c9c9ce;
@@ -73,7 +73,7 @@ html.tl-page, .tl {
   --on-accent: #ffffff; --accent-select: #0a6cff; --accent-text: #6cb4ff; --accent-tint: #0a84ff24;
   --accent-tint-edge: #24435f; --accent-on-tint: #6cb4ff; --now-block: #0a84ff2e; --now-halo: #0a84ff24;
   --now-text: #6cb4ff; --bell-filled: #ffffff; --selection-frame: #2a5f7d; --groove: #2c2c2e;
-  --map-lane: #252528; --map-main: #38383c; --map-dot: #4a4a4f; --ink-button: #f2f2f7;
+  --map-lane: #252528; --map-main: #38383c; --map-dot: #4a4a4f; --map-line: #98989f; --ink-button: #f2f2f7;
   --ink-button-text: #000000; --ink-dot: #d1d1d6; --ground-field-a: #0a84ff3d; --ground-field-b: #8c6eff36;
   --ground-field-c: #1eb49624; --text-2-on-field: #98989f; --map-card: #282e2e6b; --map-card-edge: #ffffff1f;
   --map-card-word: #bdbdc3; --status-moving-dot: #30d158; --groove-edge: #ffffff12; --groove-main: #48484a;
@@ -720,14 +720,15 @@ html.tl-page .tl .tl-mc > a.tl-sum { margin: 0 0 var(--space-4); padding: 0 2px 
 .tl-bm-vp { position: relative; overflow: hidden; margin: var(--space-4) 0 0; }
 .tl-bm-in { width: max-content; }
 .tl-bm, .tl-bm-stand { display: block; overflow: visible; }
-.tl-bm .g { fill: none; stroke: var(--map-lane); stroke-width: 3; stroke-linecap: round; }
-.tl-bm .g.main { stroke: var(--map-main); stroke-width: 4; }
+/* S-030 AC3: the lines in the library's own text-2 (`--map-line`; the page's --text-2 is darker), 3:1 or more on all they cross */
+.tl-bm .g { fill: none; stroke: var(--map-line); stroke-width: 2; stroke-linecap: round; }
+.tl-bm .g.main { stroke-width: 3; }
 .tl-bm .g.plan { stroke: var(--map-main); stroke-width: 2; stroke-dasharray: 1 6; }
 .tl-bm .g.off { opacity: .14; }
 .tl-bm .win { fill: var(--map-window); stroke: var(--map-card-edge); stroke-width: 1; }
 .tl-bm .sel { fill: var(--now-block); stroke: var(--accent-text); stroke-width: 1.2; stroke-dasharray: 4 3; }
-.tl-bm .dot { fill: var(--map-dot); }
-.tl-bm .st.main .dot { fill: var(--main-mark); }
+.tl-bm .dot { fill: var(--text-2-on-field); }
+.tl-bm .st.main .dot { fill: var(--ink-dot); }
 .tl-bm .st.wait .dot { fill: var(--status-wait-dot); } .tl-bm .st.bad .dot { fill: var(--status-bad-dot); }
 .tl-bm .st.now .dot { fill: var(--accent-select); stroke: var(--now-block); stroke-width: 3; }
 .tl-bm .ic { display: none; }
@@ -740,7 +741,7 @@ html.tl-page .tl .tl-mc > a.tl-sum { margin: 0 0 var(--space-4); padding: 0 2px 
 .tl-bm .st.out { opacity: .14; } .tl-bm .st.off { opacity: .08; }
 .tl-bm .st.plan .ring { fill: var(--map-card); stroke: var(--map-dot); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .tl-bm .lb { font: 600 11px var(--font-sans); fill: var(--map-card-word); paint-order: stroke; stroke: var(--map-card); stroke-width: 3px; stroke-linejoin: round; }
-.tl-bm .lb .cd { font-weight: 400; }
+.tl-bm .lb .cd { font-weight: 400; fill: var(--map-line); }
 .tl-bm .lb.nr { visibility: hidden; }
 .tl-bm .lb.off { text-decoration: line-through; }
 /* main's word inside the frame at its left, under main's line, clear of the selection's outline (MapCard) */
@@ -780,6 +781,8 @@ html.tl-page .tl .tl-fpanel .chips button[aria-pressed="true"] { color: var(--ac
 html.tl-page .tl .tl-br h4 .all { min-height: var(--size-hit); padding: 0 4px; color: var(--accent-text); font: 600 13px/18px var(--font-sans); }
 .tl-br ul { list-style: none; margin: 0; padding: 0; }
 .tl-br li { display: flex; align-items: center; gap: 10px; min-height: var(--size-hit); }
+.tl-br li[hidden], .tl-br .more[hidden] { display: none; }
+html.tl-page .tl .tl-br .more { min-height: var(--size-hit); padding: 0 4px; text-align: left; color: var(--accent-text); font: 600 14px/18px var(--font-sans); }
 .tl-br .t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .tl-br .t b { font: 600 14px/18px var(--font-sans); color: var(--text-1); overflow-wrap: anywhere; }
 .tl-br .t small { font: 400 12px/16px var(--font-sans); color: var(--text-2); }
@@ -791,7 +794,8 @@ html.tl-page .tl .tl-br .sw { flex: none; display: grid; place-items: center; wi
 /* MilestoneSelect's chip, on a row of its own (v56), with the cross that clears it */
 /* laid over the card on the row beneath main's line, across from main's word (v56 .sl-chip), so that selecting, clearing or
    crossing into a phase without the milestone never changes the card's height, and with it the pointer */
-.tl-mchip { position: absolute; right: var(--map-card-pad); bottom: 14px; display: flex; align-items: center; gap: 2px; margin: 0; white-space: nowrap; }
+/* beside "main", at the card's left: its right corner lies under the Needs you bar (S-030 AC4) */
+.tl-mchip { position: absolute; left: calc(var(--map-card-pad) + 34px); bottom: 14px; display: flex; align-items: center; gap: 2px; margin: 0; white-space: nowrap; }
 .tl-mchip .cw { font: 600 11px/16px var(--font-sans); color: var(--accent-text); padding: 1px 8px; border-radius: 9px; background: var(--surface); box-shadow: 0 0 0 1px var(--accent-text); }
 .tl-mchip .code { font: 600 11px/16px var(--font-sans); color: var(--accent-text); }
 html.tl-page .tl .tl-mchip button { display: grid; place-items: center; width: var(--size-hit); height: var(--size-hit); margin: -10px -10px -10px 0; color: var(--accent-text); }
@@ -910,7 +914,7 @@ html.tl-page.tl-ahead-on .tl-pm-vp ~ .tl-mf, html.tl-page.tl-ahead-on .tl-pm-vp 
 html.tl-page.tl-ahead-on .tl-bm-vp:has(+ .tl-pm-vp) { display: none; }
 .tl-pm { display: block; min-width: 100%; }
 .tl-pm .win { fill: var(--map-window); stroke: var(--accent); stroke-opacity: .35; stroke-width: 1; }
-.tl-pm .past { stroke: var(--map-main); stroke-width: 4; }
+.tl-pm .past { stroke: var(--map-line); stroke-width: 3; }
 .tl-pm .fut { fill: none; stroke: var(--icon); stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; }
 .tl-pm .ring { fill: var(--surface); stroke: var(--icon); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .tl-pm .ps.now .ring { fill: var(--status-wait-wash); stroke: var(--status-wait-arc); stroke-width: 2.5; stroke-dasharray: none; }

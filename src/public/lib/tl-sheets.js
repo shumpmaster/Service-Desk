@@ -1166,7 +1166,7 @@ export function runRow(r, ownerRequired = false) {
 
 /**
  * From a project's reads: the workflow's name for a run id (the check pages read for J4), GitHub's head branch for a
- * pull request (`pulls`: those the page draws, GitHub's open list among them), a pull request's checks (the runs already
+ * pull request (`pulls`: those the page draws, GitHub's open list among them), the numbers of the drafts, a pull request's checks (the runs already
  * read on its head commit, matched by sha; false where none of those read is on it, null while the first read is to come), a hold card's
  * page (J6: the latest governance run on the head, already read), and the version the page read (the main line's head).
  * Nothing is read for them.
@@ -1176,8 +1176,11 @@ export function pageExtras(repo, snap, pr, pulls = snap && snap.pulls && snap.pu
   const runs = snap && snap.checkPages ? parseWorkflowRuns(snap.checkPages).runs : [];
   for (const r of runs) if (r.id != null && str(r.name)) names.set(String(r.id), r.name);
   const heads = new Map(list(pulls).filter((x) => x && Number.isInteger(x.number) && str(x.head)).map((x) => [x.number, x.head]));
-  const shas = new Map(snap && snap.pullPages ? parsePulls(snap.pullPages).pulls.filter((x) => x && str(x.headSha)).map((x) => [x.number, x.headSha]) : []);
+  const open = snap && snap.pullPages ? parsePulls(snap.pullPages).pulls.filter(Boolean) : [];
+  const shas = new Map(open.filter((x) => str(x.headSha)).map((x) => [x.number, x.headSha]));
   return { runName: (id) => names.get(String(id)) || null, pullHead: (k) => heads.get(k) || null,
+    // the open ones GitHub calls a draft, whose events say "open" as their state is (S-030 AC3)
+    drafts: open.filter((x) => x.draft === true).map((x) => x.number),
     // the runs read are those on main's head commit and the newest, never one pull request's: none of them on its head is no "yet"
     pullChecks: (k) => { if (!snap || !snap.checkPages) return null; const sha = shas.get(k); const on = sha ? runs.filter((r) => r.headSha === sha) : []; return on.length ? on.map((r) => runRow(r, projectConfigOf(repo).deploysNeedOwner === true)) : false; },
     holdPage: holdPageOf(repo, runs, snap && str(snap.head)),

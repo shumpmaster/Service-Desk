@@ -1,0 +1,165 @@
+// S-030: each pull request of a phase on a lane of its own, and each merge into another branch on the lane of the one that
+// carried it to main. The drawn page is the locked checks'; here are the rules and their awkward cases.
+// join-test: S-030/J1
+// join-test: S-030/J2
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { NR, pageModel } from '../../src/lib/tl-page.js';
+import { carriersOf } from '../../src/lib/pullcommits.js';
+import { numberEvents } from '../../src/lib/eventnumbers.js';
+import { centreY, cutCounts, keepCentre, mapNode } from '../../src/lib/tl-map.js';
+import { toHtml } from '../../src/lib/tl-shell.js';
+
+const REPO = 'acme/Desk';
+const BASE = `https://github.com/${REPO}`;
+const NOW = '2026-12-10T18:00:00Z';
+const at = (k) => new Date(Date.parse('2026-12-01T12:00:00Z') + k * 1800_000).toISOString().replace('.000Z', 'Z');
+const sha = (k) => String(k).padStart(40, '0');
+const pull = (...ks) => ks.map((k) => `${BASE}/pull/${k}`);
+const commit = (k) => `${BASE}/commit/${sha(k)}`;
+const ev = (k, kind, over = {}) => ({ id: `${REPO}/${kind}/${sha(k)}`, project: REPO, kind, kind_name: null, title: `${kind} ${k}`, plain_title: NR, outcome: NR, state: 'done', state_word: 'Done',
+  who: 'builder', on_behalf_of: null, writer: 'agent builder', occurred_at: at(k), recorded_at: at(k), offset_known: true, piece: NR, milestones: ['M1'], session: NR, number: null,
+  source: commit(k), links: [], reconstructed: false, supported_by: [], kept: 'kept', waits_on_owner: false, follows: [], rolls_into: null, ...over });
+const opened = (k, n, over = {}) => ev(k, 'pull request', { id: `${REPO}/pull request/${n}`, source: pull(n)[0], title: `Title of ${n}`, state_word: 'Merged', ...over });
+const PLAN = { 'docs/projects/P-001.md': '# P-001\n\n## 3. The plan\n- Build it (M1) · done when it is · phase: Build · sprints: PR #10\n- Ship it (M2) · done when it ships · phase: Launch\n\n## 4. Next\n' };
+const SPRINTS = [{ code: 'PR #10', milestone: 'M1', pull: '10', holds: (e) => e.links.includes(pull(10)[0]) || e.source === pull(10)[0] }];
+function modelOf(events, over = {}) {
+  const levels = [];
+  numberEvents(events, () => PLAN, () => SPRINTS, levels);
+  const input = { now: NOW, project: REPO, events, levels, files: PLAN, sessions: [], runsActive: [], read: { ok: NOW, failed: null }, waiting: [], view: { open: 'all' }, ...over };
+  return Object.assign(pageModel(input), { input });
+}
+const mapOf = (m, phase) => (m.mm.base.all || [m.mm.base]).find((b) => b.phaseNumber === phase);
+/** Where a phase's map puts each event: its lane's pull request ("main" for main's line), by the event's title. */
+const placesOf = (b) => Object.fromEntries(b.stations.map((s) => {
+  const l = b.lanes.find((x) => x.key === s.lane);
+  return [s.e.title, s.y === b.ym ? 'main' : l && s.y === l.y ? l.pull ?? l.key : 'nowhere'];
+}));
+
+test('J1: a mark stands on the lane of the one pull request its record names, or a commit of; what names none or two, on main', () => {
+  const m = modelOf([
+    ev(1, 'commit', { links: pull(20) }), ev(2, 'commit', { links: pull(21) }), opened(3, 20), opened(4, 21),
+    ev(5, 'review', { source: `${BASE}/blob/${sha(90)}/reviews/20/reviewer.md`, links: pull(20) }),
+    ev(6, 'other', { title: 'a spec', source: `${BASE}/blob/${sha(1)}/specs/S-001.md`, links: [commit(1)] }),
+    ev(7, 'research', { title: 'names two', links: pull(20, 21) }),
+    ev(8, 'research', { title: 'names a commit of each', links: [commit(1), commit(2)] }),
+    ev(9, 'decision', { title: 'names none', source: `${BASE}/blob/${sha(90)}/docs/LEDGER.md` }),
+    ev(10, 'commit', { title: 'in no pull request' }),
+    ev(11, 'research', { title: 'another repository\'s', links: ['https://github.com/acme/Other/pull/20'] }),
+    ev(12, 'merge', { title: 'merge of 20', links: pull(20), supported_by: [commit(12)] }),
+    ev(13, 'deploy', { title: 'deploys the merge', source: `${BASE}/deployments/production`, links: [commit(12)] }),
+    ev(14, 'check', { title: 'checks the merge', source: `${BASE}/actions/runs/1`, links: [commit(12)] }),
+    ev(15, 'check', { title: 'checks a commit', source: `${BASE}/actions/runs/2`, links: [commit(2)] }),
+    ev(16, 'review', { title: 'filed after the merge', source: `${BASE}/blob/${sha(90)}/reviews/20/critic.md`, links: pull(20) }),
+  ]);
+  const b = mapOf(m, 3);
+  assert.deepEqual(placesOf(b), { 'commit 1': 20, 'commit 2': 21, 'Title of 20': 20, 'Title of 21': 21, 'review 5': 20, 'a spec': 20, 'names two': 'main', 'names a commit of each': 'main', 'names none': 'main',
+    'in no pull request': 'main', 'another repository\'s': 'main', 'merge of 20': 'main', 'deploys the merge': 'main', 'checks the merge': 'main', 'checks a commit': 21, 'filed after the merge': 20 });
+  assert.deepEqual(b.lanes.map((l) => [l.pull, l.x0, l.x1]), [[20, b.stations[0].x, b.stations[15].x], [21, b.stations[1].x, b.stations[14].x]], 'from the first mark to the last');
+});
+
+test('J1: a sprint the plan names is its pull request\'s one lane, with its number; the same pull request in another phase has a lane there', () => {
+  const m = modelOf([ev(1, 'commit', { links: pull(10) }), opened(2, 10), ev(3, 'merge', { links: pull(10) }), ev(4, 'commit', { links: pull(22) }), opened(5, 22, { milestones: ['M2'] }), ev(6, 'merge', { links: pull(22), milestones: ['M2'] })]);
+  const [build, launch] = [mapOf(m, 3), mapOf(m, 4)];
+  assert.deepEqual(build.lanes.map((l) => [l.label, l.pull, l.title]), [['3.1.1', 10, 'Title of 10'], [null, 22, 'Title of 22']]);
+  assert.deepEqual(launch.lanes.map((l) => [l.pull, l.ss.length]), [[22, 2]]);
+  assert.deepEqual([build.h, build.ym], [launch.h, launch.ym], 'one height');
+});
+
+test('J1: with its merge alone in the phase, a pull request has a lane that comes down to it; its name is its merge\'s where no row of its own is here', () => {
+  const m = modelOf([ev(1, 'commit'), ev(2, 'merge', { title: 'Squashed', links: pull(23) })]);
+  const [l] = mapOf(m, 3).lanes;
+  assert.deepEqual([l.pull, l.title, l.code, l.word], [23, 'Squashed', '#23', null]);
+  assert.ok(l.x0 < l.x1 && l.x1 < l.ss[0].x, 'a line before its curve');
+  // and as the first mark of the map, still inside its frame
+  const first = mapOf(modelOf([ev(1, 'merge', { links: pull(23) })]), 3).lanes[0];
+  assert.ok(first.x0 >= 10 && first.x1 >= first.x0);
+});
+
+test('AC3: a lane\'s name is the title cut to 22 letters, the number, and GitHub\'s word for one not merged; the whole title for a screen reader', () => {
+  const m = modelOf([opened(1, 30, { title: 'The job that makes Service-Desk lists', state: 'other', state_word: 'open' }), opened(2, 31, { state: 'other', state_word: 'closed' }), opened(3, 32, { state: 'other', state_word: NR })]);
+  const html = toHtml(mapNode(m, m.mm, cutCounts(m.mm, m.lpRows)));
+  assert.match(html, /<title>The job that makes Service-Desk lists #30 open<\/title>The job that makes Se…<tspan class="cd"> #30<\/tspan><tspan class="cd w"> open<\/tspan>/);
+  assert.match(html, /Title of 31<tspan class="cd"> #31<\/tspan><tspan class="cd w"> closed<\/tspan>/);
+  const drafts = toHtml(mapNode(...((d) => [d, d.mm, cutCounts(d.mm, d.lpRows)])(pageModel({ ...m.input, drafts: [30, 31] }))));
+  assert.match(drafts, /#30<\/tspan><tspan class="cd w"> draft<\/tspan>/, 'an open one GitHub calls a draft');
+  assert.match(drafts, /#31<\/tspan><tspan class="cd w"> closed<\/tspan>/, 'and no other');
+  assert.match(html, /Title of 32<tspan class="cd"> #32<\/tspan><\/text>/, 'a state no record gives is not made up');
+});
+
+// main: root - A(merge of 40, by its message) - B(merge of 41) - D(a merge by hand) - E(a squash)
+const C = (k, parents, message = `commit ${k}`) => ({ sha: sha(k), parents: parents.map((p) => ({ sha: sha(p) })), commit: { message } });
+const LINE = [C(1, []), C(2, [1]), C(3, [2]), C(4, [2, 3], 'Merge branch build/builder/x'), C(5, [1, 4], 'Merge pull request #40 from acme/work\n\nWork'),
+  C(6, [4]), C(7, [6, 5], 'Merge branch main into work'), C(8, [5, 7], 'Work, again'), C(9, [8]), C(10, [9]), C(11, [9, 10], 'Merge branch build/builder/y'), C(12, [8, 11], 'Merge branch by-hand'), C(13, [12], 'Squashed (#42)')];
+test('J2: main\'s commits say which pull request carried a merge to main: the first to bring it; none by a hand\'s merge; nothing while they don\'t reach the first commit', () => {
+  const by = (cs, numberOf) => Object.fromEntries([...carriersOf(cs, sha(13), numberOf).of].map(([k, v]) => [Number(k), v]));
+  const known = (k) => (k === sha(8) ? 41 : null);
+  assert.deepEqual(by(LINE, known), { 4: 40, 7: 41 }, 'the merge both brought is the first one\'s; the hand\'s merge and what it brought are no pull request\'s');
+  assert.deepEqual(by(LINE), { 4: 40 }, 'a merge no pull request is known for says nothing');
+  assert.equal(carriersOf(LINE, sha(13)).whole, true);
+  const short = carriersOf(LINE.slice(1), sha(13), known);
+  assert.deepEqual([short.of.size, short.whole], [0, false]);
+  assert.deepEqual([carriersOf([], sha(13)).of.size, carriersOf([], sha(13)).whole], [0, false]);
+});
+
+const inner = [ev(1, 'commit', { links: pull(20) }), ev(2, 'merge', { title: 'inner' }), ev(3, 'merge', { title: 'inner, of none' }), ev(4, 'merge', { title: 'merge of 20', links: pull(20) }), ev(5, 'merge', { title: 'inner, of 24', links: pull(25) })];
+const OFF = [2, 3, 5].map((k) => `${REPO}/merge/${sha(k)}`);
+test('J2: an inner merge stands on main until it is known who carried it, then on that lane; the cuts keep the same rows and counts before and after', () => {
+  const a = modelOf(inner, { offMain: OFF, view: { open: 'all', map: { cut: 'main' } } });
+  const b = pageModel({ ...a.input, carriers: new Map([[sha(2), 20], [sha(5), 24]]) });
+  assert.deepEqual(placesOf(mapOf(a, 3)), { 'commit 1': 20, inner: 'main', 'inner, of none': 'main', 'merge of 20': 'main', 'inner, of 24': 'main' });
+  assert.ok(!mapOf(a, 3).lanes.some((l) => l.pull === 25), 'one merged into another branch never comes down to main');
+  assert.deepEqual(placesOf(mapOf(b, 3)), { 'commit 1': 20, inner: 20, 'inner, of none': 'main', 'merge of 20': 'main', 'inner, of 24': 24 });
+  assert.notEqual(a.mm.base, b.mm.base, 'drawn again');
+  assert.deepEqual(cutCounts(b.mm, b.lpRows), cutCounts(a.mm, a.lpRows));
+  const kept = (m) => m.events.filter((e) => m.mm.keep(e)).map((e) => e.title);
+  assert.deepEqual(kept(b), kept(a));
+  assert.equal(kept(b).length, 4);
+  // the same answer from another reading of the commits draws nothing again
+  assert.equal(pageModel({ ...a.input, carriers: new Map([[sha(5), 24], [sha(2), 20]]) }).mm.base, b.mm.base);
+});
+
+test('J2: the move that needs one more row makes every phase\'s map 40 taller', () => {
+  const evs = [ev(1, 'commit', { links: pull(20) }), ev(2, 'commit', { links: pull(21) }), ev(3, 'merge', { title: 'inner' }), ev(4, 'merge', { links: pull(20) }), ev(5, 'merge', { links: pull(21) }), ev(6, 'commit', { links: pull(26), milestones: ['M2'] })];
+  const a = modelOf(evs, { offMain: [`${REPO}/merge/${sha(3)}`] });
+  const b = pageModel({ ...a.input, carriers: new Map([[sha(3), 27]]) });
+  assert.deepEqual([3, 4].map((p) => mapOf(b, p).h - mapOf(a, p).h), [40, 40]);
+});
+
+test('AC5: Main, then every branch newest first, those off the screen hidden until "List all"; one switched off is always listed, another phase\'s too', () => {
+  const evs = [ev(1, 'commit', { links: pull(20) }), ev(2, 'commit', { links: pull(21) }), ev(3, 'commit', { links: pull(22) }), opened(4, 28, { milestones: NR }), opened(5, 29, { milestones: NR }), ev(6, 'commit', { links: pull(26), milestones: ['M2'] })];
+  const switches = (map) => {
+    const m = modelOf(evs, { view: { open: 'all', map: { look: 3, ...map } } });
+    const html = toHtml(mapNode(m, m.mm, cutCounts(m.mm, m.lpRows)));
+    return { list: [...html.matchAll(/<li([^>]*)>.*?data-map-lane="([^"]+)"/g)].map((x) => `${x[2]}${/ hidden/.test(x[1]) ? ' hidden' : ''}`), more: /List all (\d+) branches/.exec(html), note: /2 more pull requests belong to no milestone\. Their rows are in the list\./.test(html) };
+  };
+  const a = switches({});
+  assert.deepEqual(a.list, ['main', 'pr:22 hidden', 'pr:21 hidden', 'pr:20 hidden']);
+  assert.equal(a.more[1], '3');
+  assert.ok(a.note);
+  assert.deepEqual(switches({ off: new Set(['pr:20', 'pr:26']) }).list, ['main', 'pr:22 hidden', 'pr:21 hidden', 'pr:20', 'pr:26']);
+  const all = switches({ listed: true });
+  assert.deepEqual([all.list, all.more], [['main', 'pr:22', 'pr:21', 'pr:20'], null]);
+});
+
+test('AC5: a switch hides its lane\'s rows and marks alone; Main\'s what sits on main\'s line', () => {
+  const evs = inner.concat(ev(6, 'commit', { links: pull(21) }));
+  const kept = (off) => { const m = modelOf(evs, { offMain: OFF, carriers: new Map([[sha(2), 20]]), view: { open: 'all', map: { off: new Set(off) } } }); return m.events.filter((e) => m.mm.keep(e)).map((e) => e.title).sort(); };
+  assert.deepEqual(kept(['pr:20']), ['commit 6', 'inner, of 24', 'inner, of none', 'merge of 20']);
+  assert.deepEqual(kept(['main']), ['commit 1', 'commit 6', 'inner']);
+});
+
+test('AC4: the pointer\'s line is the middle of the list\'s window, or where it is kept while that is inside it', () => {
+  const at = (sel) => ({ '.tl-band': { bottom: 400 }, '.tl-tabbar': { top: 700 } })[sel];
+  const doc = { querySelector: (sel) => (at(sel) ? { getBoundingClientRect: () => at(sel) } : null) };
+  const y = () => centreY({ innerHeight: 800 }, doc);
+  try {
+    assert.equal(y(), 550);
+    keepCentre(530);
+    assert.equal(y(), 530, 'the map grew by a row under it: the pointer stays');
+    keepCentre(390);
+    assert.equal(y(), 550, 'a line the card now covers is no place for it');
+    keepCentre(null);
+    assert.equal(y(), 550);
+  } finally { keepCentre(null); }
+});

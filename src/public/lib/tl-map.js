@@ -37,6 +37,9 @@ export const MAP_WORDS = {
   showAll: 'Show all',
   main: 'Main',
   mainWhat: 'where merged work lands',
+  listAll: (k) => `List all ${k} branches`,
+  // S-030, the owner's answer 1: the pull requests that feed no milestone are on no phase's map
+  noMilestone: (k) => (k === 1 ? '1 more pull request belongs to no milestone. Its rows are in the list.' : `${k} more pull requests belong to no milestone. Their rows are in the list.`),
   branchNote: 'A branch is a separate line of work; once merged, it joins main. Switching one off hides it on the map and in the list.',
   fold: 'Show or hide the map',
   clearSel: 'Clear the selected milestone',
@@ -54,6 +57,7 @@ const CUT_NAME = new Map(DRAWN_CUTS);
 
 // the map's measures (BranchMap: 30 between events, 26 at each end; MilestoneSelect: lanes 40 apart; v56: one lane keeps
 // main 64 below it; MapFilter: the button's corner, 30 high, kept clear: the map starts below it)
+const BEND = 16; // how far a lane's curve up from main, or down to it, runs along the map
 export const MAP_SIZES = Object.freeze({ dx: 30, pad: 26, lane: 40, oneLane: 64, top: 48, below: 30 });
 // a lane name's width, as drawn (600 11px; the digits and letters average under 6.6 px), before the page measures it
 export const nameWidth = (text) => Math.ceil(String(text).length * 6.6) + 4;
@@ -77,7 +81,10 @@ const icon = (name, cls = 'i') => n('svg', { class: cls, 'aria-hidden': 'true', 
 // ---------- which rows a cut and the branch switches keep ----------
 /** Whether an event is the owner's (Your decisions): it waits on them, or it is a decision or gate the owner made. */
 const isYours = (e) => e.waits_on_owner === true || ((e.kind === 'decision' || e.kind === 'gate') && /\bowner\b/i.test(String(e.who || '')));
-/** Whether an event row fits a cut (the mockup's fhMatch, on the records' own kinds). `onMain`: drawn on main. */
+/**
+ * Whether an event row fits a cut (the mockup's fhMatch, on the records' own kinds). `onMain`: what "Only what was merged"
+ * keeps, whatever line it is drawn on (S-030 AC5: a merge into another branch stands on a lane and stays in the cut).
+ */
 export function cutOf(cut, e, onMain) {
   if (cut === 'all' || !cut) return true;
   if (!e || SESSION_ITEMS.has(e.kind)) return false;
@@ -97,6 +104,8 @@ export function mapState(view) {
     off: v.off instanceof Set ? v.off : new Set(),
     folded: v.folded === true,
     panel: v.panel === true,
+    // "List all": every branch's switch is listed, not only those on the screen (S-030 AC5)
+    listed: v.listed === true,
     // undefined: the milestone the page opened on (the one in progress); null: cleared; a number: the one opened last
     sel: v.sel === null ? null : typeof v.sel === 'string' ? v.sel : undefined,
     // the phase at the pointer, where it is not the project's own (TopPills: the map follows it; installMap)
@@ -110,21 +119,77 @@ const baseMemo = new WeakMap();
  * The map's drawing, before the owner's choices: { mode, phase, stations, lanes, laneOf, ym, w, h, rings, milestones }.
  * `lp` is tl-page.js's list parts ({ tree, rows, events }); `phase` the current phase ({ current, number }) or null;
  * `plan` whether a plan is on record; `from` the earliest time the list draws (a project with no plan maps what it draws);
- * `pullHead(n)` a pull request's branch name where the read holds it; `plans` the plan's milestones (id -> { name, phase, order }).
+ * `pullHead(n)` a pull request's branch name where the read holds it; `offMain` the ids of the merges into another branch,
+ * and `carriers` (sha -> pull request) which one carried each to main, once that is known (S-030 AC2); `drafts` the numbers of the open ones that are drafts; `plans` the plan's milestones (id -> { name, phase, order }).
  * With a plan, `all` holds every phase's drawing, each as tall as the tallest, so the list stays where it is as the map
  * follows the phase at the pointer (TopPills; MilestoneSelect's "never zooms"); `dy` is how far down that moved this one.
  */
-export function mapBase({ lp, phase, plan, from = -Infinity, to = Infinity, pullHead = null, plans = new Map() }) {
+export function mapBase({ lp, phase, plan, from = -Infinity, to = Infinity, pullHead = null, offMain = new Set(), carriers = null, drafts = [], plans = new Map() }) {
   const key = lp && lp.tree ? lp.tree : null;
   const pn = phase && Number.isInteger(phase.number) ? phase.number : null;
   // the desk hands a new pull-request lookup at each drawing (tl-sheets.js pageExtras): the cache is keyed on what it
   // answers for this list's pull requests, never on the function itself; a phase's map does not use it at all
-  const sig = `${plan ? 'p' : 'b'}|${pn}|${plan ? '' : `${from}|${to}|${headsOf(lp, pullHead)}`}`;
+  const sig = `${plan ? 'p' : 'b'}|${pn}|${plan ? '' : `${from}|${to}|${headsOf(lp, pullHead)}`}|${carriedKey(carriers)}|${plan ? drafts.join(',') : ''}`;
   const hit = key ? baseMemo.get(key) : null;
   if (hit && hit.sig === sig) return hit.v;
-  const v = plan ? phaseMaps(lp, pn, plans) : branchMap(lp, from, to, pullHead);
+  const carried = (e) => (carriers && e.kind === 'merge' && carriers.get(shaOf(e.id))) || null;
+  const v = plan ? phaseMaps(lp, pn, plans, pullsOfList(lp, offMain, carried, new Set(drafts))) : branchMap(lp, from, to, pullHead, carried);
   if (key) baseMemo.set(key, { sig, v });
   return v;
+}
+
+// what the carriers say, as a short name, worked out once for each reading of main's commits
+const carriedMemo = new WeakMap();
+function carriedKey(carriers) {
+  if (!carriers || !carriers.size) return '';
+  if (!carriedMemo.has(carriers)) carriedMemo.set(carriers, hashOf([...carriers].map((x) => x.join('=')).sort().join(',')));
+  return carriedMemo.get(carriers);
+}
+
+const shaOf = (id) => { const m = /\/(?:merge|commit)\/([0-9a-f]{7,40})$/.exec(String(id || '')); return m ? m[1] : null; };
+/**
+ * S-030 AC1: which pull request each event of a list belongs to, by its own record: { of(e), carried(e), into(e), info(n),
+ * numbers }. `of` is the one pull request the record names (its source, its links, what it rests on), or the one a commit
+ * it names is of; undefined where it names none, and null where it names two: the desk never guesses. A deployment or a
+ * check that names a pull request's merge commit is main's own.
+ */
+function pullsOfList(lp, offMain, carried, drafts) {
+  const all = list(lp.events);
+  // every address an event names, and the one value they give (`f`): undefined for none, null for two
+  const one = (e, f) => {
+    let v;
+    const see = (u) => { const k = f(u, e); if (k !== undefined) v = v === undefined || v === k ? k : null; };
+    see(e.source);
+    for (const u of list(e.links)) see(u);
+    for (const u of list(e.supported_by)) see(u);
+    return v;
+  };
+  const pullIn = (u, e) => (typeof u === 'string' && u.includes('/pull/') && u.startsWith(`https://github.com/${e.project}/pull/`) ? prOf(u) ?? undefined : undefined);
+  const byCommit = new Map();
+  const info = new Map();
+  const merges = new Set();
+  const landed = [];
+  for (const e of all) {
+    if (e.kind === 'pull request') { const k = prOf(e.source); if (k != null) info.set(k, { title: titleOf(e), word: String(e.state) === 'done' || !e.state_word || e.state_word === NR ? null : e.state_word }); }
+    if (e.kind !== 'commit' && e.kind !== 'merge') continue;
+    const [k, sha] = [one(e, pullIn), shaOf(e.id)];
+    if (k === undefined || !sha) continue;
+    byCommit.set(sha, k);
+    if (e.kind === 'merge') { merges.add(sha); landed.push([k, e]); }
+  }
+  const numbers = new Set(info.keys());
+  // a merged pull request with no row of its own is named by its merge
+  for (const [k, e] of landed) if (k != null && !info.has(k)) info.set(k, { title: titleOf(e), word: null });
+  const of = (e) => {
+    if (e.kind === 'pull request') return prOf(e.source) ?? undefined;
+    const k = one(e, pullIn);
+    if (k !== undefined || e.kind === 'merge' || e.kind === 'commit') return k;
+    const live = e.kind === 'deploy' || e.kind === 'check';
+    return one(e, (u) => { const sha = shaOf(u); return sha && !(live && merges.has(sha)) ? byCommit.get(sha) : undefined; });
+  };
+  return { of, carried, into: (e) => offMain.has(e.id), numbers,
+    // an open draft's record says "open"; GitHub's page calls it a draft
+    info: (k) => { const x = info.get(k); return !x ? { title: NR, word: null } : x.word === 'open' && drafts.has(k) ? { ...x, word: 'draft' } : x; } };
 }
 
 // the pull requests a list names (worked out once for each list built), and what the lookup answers for them now
@@ -155,7 +220,7 @@ function levelsOf(tree) {
 }
 
 /** Each phase's map, the project's own given back with them all (`all`), main at one height in every one. */
-function phaseMaps(lp, pn, plans) {
+function phaseMaps(lp, pn, plans, who) {
   const levels = levelsOf(lp.tree);
   const rows = new Map();
   for (const x of lp.rows) {
@@ -164,33 +229,53 @@ function phaseMaps(lp, pn, plans) {
     if (!rows.has(p[0])) rows.set(p[0], []);
     rows.get(p[0]).push(x);
   }
-  const all = PHASES.map((_, i) => phaseMap(levels, rows.get(i + 1) || [], i + 1, plans));
-  const own = all[pn - 1] || phaseMap(levels, [], pn, plans);
+  const all = PHASES.map((_, i) => phaseMap(levels, rows.get(i + 1) || [], i + 1, plans, who));
+  const own = all[pn - 1] || phaseMap(levels, [], pn, plans, who);
   const drawn = [own, ...all.filter((b) => b !== own && (b.stations.length || b.rings.length))];
+  // the pull requests on no phase's map (S-030, the owner's answer 1)
+  const on = new Set(all.flatMap((b) => b.lanes.map((l) => l.pull)));
+  const none = [...who.numbers].filter((k) => !on.has(k)).length;
   const [ym, h] = [Math.max(...drawn.map((b) => b.ym)), Math.max(...drawn.map((b) => b.h))];
   for (const b of drawn) {
     b.dy = ym - b.ym;
     for (const x of [...b.stations, ...b.lanes]) x.y += b.dy;
-    Object.assign(b, { ym, h, own, all: drawn });
+    Object.assign(b, { ym, h, own, all: drawn, none });
   }
   return own;
 }
 
-/** A whole phase (BranchMap): each sprint a lane above main, a merge on main, oldest on the left. */
-function phaseMap(levels, rows, pn, plans) {
+/**
+ * A whole phase (BranchMap; S-030): each pull request with an event in it a lane above main, and each sprint a plan names,
+ * which is its pull request's one lane; a merge into main on main, one into another branch on the lane of the pull request
+ * that carried it there; oldest on the left.
+ */
+function phaseMap(levels, rows, pn, plans, who) {
   // an event whose time is not recorded has no turn in time, so no station: J3 places such a record in the list by its
   // number, not by a time, and the map orders by time alone. At its row FixedCentre's arrow points at no station (it is
   // hidden), and the window covers only the timed rows in view.
   const ph = pn ? levels.get(String(pn)) : null;
+  // a sprint's lane goes by the sprint's number, in every phase its pull request has events in
+  const sprintOf = new Map();
+  for (const [num, r] of levels) { const m = r.item === 'sprint' ? /^PR #(\d+)$/.exec(r.code || '') : null; if (m) sprintOf.set(Number(m[1]), num); }
   const evs = rows.map((x) => {
     const p = partsOf(x.row.number);
     const sprint = p.length >= 4 ? p.slice(0, 3).join('.') : null;
     const e = x.row.event;
-    return { e, t: x.row.time, lane: sprint, main: e.kind === 'merge', holders: [String(pn), ...x.holders] };
+    const merge = e.kind === 'merge';
+    const by = who.carried(e);
+    const k = by || (merge && who.into(e) ? null : who.of(e));
+    // what names no pull request and stands in a sprint the plan names is on that sprint's lane
+    const lane = k == null ? (k === undefined ? sprint : null) : sprintOf.get(k) || `pr:${k}`;
+    return { e, t: x.row.time, lane, main: merge && !by, landed: merge, holders: [String(pn), ...x.holders] };
   });
-  const laneName = (num) => {
-    const r = levels.get(num);
-    return { label: num, title: r ? r.title : NR, code: r ? r.code : null };
+  const laneName = (key) => {
+    const r = levels.get(key);
+    const code = r ? /^PR #(\d+)$/.exec(r.code || '') : null;
+    const pull = r ? (code ? Number(code[1]) : null) : Number(key.slice(3));
+    const x = pull == null ? { title: NR, word: null } : who.info(pull);
+    // its number in the plan only in that sprint's own phase
+    if (r) return { pull, label: key.startsWith(`${pn}.`) ? key : null, title: r.title, code: r.code, word: x.word };
+    return { pull, label: null, title: x.title !== NR ? x.title : 'Pull request', code: `#${pull}`, word: x.word };
   };
   const out = drawLanes(evs, laneName);
   // the phase's milestones as the folded map's squares, in the list's order
@@ -206,7 +291,7 @@ function phaseMap(levels, rows, pn, plans) {
 }
 
 /** A project with no plan (BranchMap v50): main and its recent branches, each lane named by its branch alone. */
-function branchMap(lp, from, to, pullHead) {
+function branchMap(lp, from, to, pullHead, carried) {
   const rows = lp.rows.filter((x) => x.row.time != null && x.row.time >= from && x.row.time <= to && !SESSION_ITEMS.has(x.row.item));
   const head = (k) => (typeof pullHead === 'function' ? pullHead(k) : null);
   // a branch is drawn on its pull request's lane where that pull request names it as its head
@@ -231,7 +316,9 @@ function branchMap(lp, from, to, pullHead) {
   const evs = rows.map((x) => {
     const e = x.row.event;
     const lane = laneOfEvent(e);
-    return { e, t: x.row.time, lane, main: e.kind === 'merge' || lane == null, holders: [...x.holders] };
+    const landed = e.kind === 'merge' || lane == null;
+    const by = carried(e);
+    return { e, t: x.row.time, lane: by ? `pr:${by}` : lane, main: landed && !by, landed, holders: [...x.holders] };
   });
   const laneName = (key) => {
     if (key.startsWith('br:')) return { label: null, title: key.slice(3), code: null };
@@ -249,14 +336,15 @@ function branchMap(lp, from, to, pullHead) {
 function shortName(l) {
   const words = String(l.title || NR);
   l.short = words.length > 22 ? `${words.slice(0, 21).trimEnd()}…` : words;
-  l.wName = nameWidth([l.label, l.short, l.code].filter(Boolean).join(' '));
+  l.wName = nameWidth([l.label, l.short, l.code, l.word].filter(Boolean).join(' '));
   return l;
 }
 
 /**
  * Places the stations and lanes (the mockup's mapData and mapSVG): each event a station at its turn in time, 30 apart;
  * each lane above main from its first event to its last, curving down to main at each merge; a lane freed by its last
- * event takes the next one.
+ * event takes the next one. A lane whose first event is its merge starts a little before it, so that it has a line to come
+ * down from (S-030 AC1).
  */
 function drawLanes(evs, laneName) {
   const order = evs.slice().sort((a, b) => a.t - b.t || String(a.e.id).localeCompare(String(b.e.id)));
@@ -268,7 +356,7 @@ function drawLanes(evs, laneName) {
     if (!byLane.has(s.lane)) byLane.set(s.lane, []);
     byLane.get(s.lane).push(s);
   }
-  const lanes = [...byLane.entries()].map(([key, ss]) => shortName({ key, ss, a: ss[0].x, ...laneName(key) }))
+  const lanes = [...byLane.entries()].map(([key, ss]) => shortName({ key, ss, a: ss[0].main ? Math.max(10, ss[0].x - dx) : ss[0].x, ...laneName(key) }))
     .sort((p, q) => p.a - q.a || String(p.key).localeCompare(String(q.key)));
   // a row is taken from a lane's start to past its last event and past the end of its name (MapCard v56 B8: nothing
   // sits on anything), with a station's width between them
@@ -287,9 +375,8 @@ function drawLanes(evs, laneName) {
   const laneOf = new Map();
   for (const l of lanes) {
     l.y = laneY(l.row);
-    const on = l.ss.filter((s) => !s.main);
-    l.x0 = l.ss[0].x;
-    l.x1 = on.length ? on[on.length - 1].x : l.x0;
+    l.x0 = l.a;
+    l.x1 = Math.max(l.x0, ...l.ss.map((s) => (s.main ? s.x - BEND : s.x)));
     for (const s of l.ss) { s.y = s.main ? ym : l.y; laneOf.set(s.e.id, l.key); }
   }
   for (const s of order) if (!s.lane) s.y = ym;
@@ -322,9 +409,9 @@ function wholeOf(base) {
   const key = base.all || base;
   let v = wholeMemo.get(key);
   if (!v) {
-    v = { onMain: new Set(), drawn: new Set(), laneOf: new Map(), counts: null };
+    v = { onMain: new Set(), landed: new Set(), drawn: new Set(), laneOf: new Map(), counts: null };
     for (const b of all) {
-      for (const s of b.stations) { v.drawn.add(s.e.id); if (s.main) v.onMain.add(s.e.id); }
+      for (const s of b.stations) { v.drawn.add(s.e.id); if (s.main) v.onMain.add(s.e.id); if (s.landed) v.landed.add(s.e.id); }
       for (const [k, l] of b.laneOf) v.laneOf.set(k, l);
     }
     wholeMemo.set(key, v);
@@ -350,14 +437,14 @@ function hashOf(s) {
 export function mapModel(base0, state, m) {
   // the phase at the pointer, where it has a map; else the project's own
   const base = (state.look && base0.all && base0.all.find((b) => b.phaseNumber === state.look)) || base0;
-  const { onMain, drawn, laneOf } = wholeOf(base0);
-  // a station on main's line is main's, a merge or an event no sprint holds (BranchToggle: switching Main off hides
+  const { onMain, landed, drawn, laneOf } = wholeOf(base0);
+  // a station on main's line is main's, a merge into it or an event of no one pull request (BranchToggle: switching Main off hides
   // every event drawn on it); an event the map does not draw belongs to no lane
   const laneKey = (e) => (onMain.has(e.id) ? 'main' : laneOf.get(e.id) || (drawn.has(e.id) ? 'main' : null));
   const off = state.off;
   const keep = (e) => {
     if (!e) return true;
-    if (!cutOf(state.cut, e, onMain.has(e.id))) return false;
+    if (!cutOf(state.cut, e, landed.has(e.id))) return false;
     const k = laneKey(e);
     return !(k && off.has(k));
   };
@@ -372,7 +459,7 @@ export function mapModel(base0, state, m) {
   // the now station: what waits on the owner here, newest (FixedCentre v36); none with nothing waiting (BranchMap v50)
   const waits = baseParts(base).waits;
   const now = m.waiting && m.waiting.length && waits.length ? waits[waits.length - 1].e.id : null;
-  return { base, state, at: (look) => mapModel(base0, { ...state, look }, m), keep, filtering, laneKey, onMain: (id) => onMain.has(id), sel, selRange, chip, now, cutName: CUT_NAME.get(state.cut) };
+  return { base, state, at: (look) => mapModel(base0, { ...state, look }, m), keep, filtering, laneKey, onMain: (id) => onMain.has(id), landed: (id) => landed.has(id), sel, selRange, chip, now, cutName: CUT_NAME.get(state.cut) };
 }
 
 /** Each cut's count of the list's event rows it keeps (MapFilter's panel), with the branch switches as they are. */
@@ -388,7 +475,7 @@ export function cutCounts(mm, rows) {
       if (SESSION_ITEMS.has(x.row.item) && id !== 'all') continue;
       const lk = mm.laneKey(e);
       if (lk && mm.state.off.has(lk)) continue;
-      if (cutOf(id, e, mm.onMain(e.id))) k += 1 + x.row.rolled.length;
+      if (cutOf(id, e, mm.landed(e.id))) k += 1 + x.row.rolled.length;
     }
     out[id] = k;
   }
@@ -421,15 +508,18 @@ function stationNode(s, mm) {
     n('g', { class: 'ic' }, n('circle', { class: 'disc', cx: String(s.x), cy: String(s.y), r: '10.5' }), nested));
 }
 
-/** A lane's name: its number, its plain words, and its code after them in grey (PlainTitle); a long name is shortened. */
+/**
+ * A lane's name: its sprint's number, its plain words, and after them in grey its code and, where it is not merged, GitHub's
+ * own word for it (S-030 AC3); a long name is shortened.
+ */
 function laneText(l, off) {
   const words = String(l.title || NR);
   const short = l.short || words;
   // its place along the lane is set on the page (installMap): in sight while any of the lane is, inside the frame, and
   // stepped left of the filter button; drawn from its first event until then
-  return n('text', { class: `lb${off ? ' off' : ''}`, x: String(l.x0), y: String(l.y - 13), 'data-lane': l.key, 'data-x0': String(l.x0), 'data-x1': String(Math.max(l.x0, l.x1)), 'data-w': String(l.wName) },
-    n('title', {}, [l.label, words, l.code].filter(Boolean).join(' ')),
-    l.label ? n('tspan', { class: 'no' }, `${l.label} `) : null, short, l.code ? n('tspan', { class: 'cd' }, ` ${l.code}`) : null);
+  return n('text', { class: `lb${off ? ' off' : ''}`, x: String(l.x0), y: String(l.y - 13), 'data-lane': l.key, 'data-x0': String(l.x0), 'data-x1': String(l.x1), 'data-w': String(l.wName) },
+    n('title', {}, [l.label, words, l.code, l.word].filter(Boolean).join(' ')),
+    l.label ? n('tspan', { class: 'no' }, `${l.label} `) : null, short, l.code ? n('tspan', { class: 'cd' }, ` ${l.code}`) : null, l.word ? n('tspan', { class: 'cd w' }, ` ${l.word}`) : null);
 }
 
 /**
@@ -475,12 +565,8 @@ function branchSvg(mm) {
     for (const l of b.lanes) {
       const off = mm.state.off.has(l.key);
       const cls = `g${off ? ' off' : ''}`;
-      paths.push(n('path', { class: cls, d: `M${l.x0 - 16} ${ym} C${l.x0 - 8} ${ym} ${l.x0 - 8} ${l.y} ${l.x0} ${l.y} H${l.x1}` }));
-      l.ss.forEach((s, j) => {
-        if (!s.main) return;
-        const px = j ? l.ss[j - 1].x : s.x - 16;
-        paths.push(n('path', { class: cls, d: `M${px} ${l.y} C${(px + s.x) / 2} ${l.y} ${(px + s.x) / 2} ${ym} ${s.x} ${ym}` }));
-      });
+      paths.push(n('path', { class: cls, d: `M${l.x0 - BEND} ${ym} C${l.x0 - BEND / 2} ${ym} ${l.x0 - BEND / 2} ${l.y} ${l.x0} ${l.y} H${l.x1}` }));
+      for (const s of l.ss) if (s.main) paths.push(n('path', { class: cls, d: `M${s.x - BEND} ${l.y} C${s.x - BEND / 2} ${l.y} ${s.x - BEND / 2} ${ym} ${s.x} ${ym}` }));
       labels.push(laneText(l, off));
     }
     for (const s of b.stations) stations.push(stationNode(s, mm));
@@ -488,7 +574,7 @@ function branchSvg(mm) {
   const top = MAP_SIZES.top - 18 + (b.dy || 0);
   const sel = mm.selRange ? n('rect', { class: 'sel', x: String(mm.selRange.a - 16), y: String(top), width: String(mm.selRange.b - mm.selRange.a + 32), height: String(ym - top + 14), rx: '10' }) : null;
   const label = b.mode === 'phase' ? `Branch map of the ${b.phase || NR} phase` : 'Branch map of main and its recent branches';
-  return n('svg', { class: 'tl-bm', 'data-k': 'tl-branch-map', width: String(Math.max(w, 1)), height: String(h), viewBox: `0 0 ${Math.max(w, 1)} ${h}`, role: 'img', 'aria-label': label },
+  return n('svg', { class: 'tl-bm', 'data-k': 'tl-branch-map', 'data-main': String(ym), width: String(Math.max(w, 1)), height: String(h), viewBox: `0 0 ${Math.max(w, 1)} ${h}`, role: 'img', 'aria-label': label },
     n('rect', { class: 'win', x: '0', y: String(top), width: '0', height: String(ym - top + 14), rx: '10', opacity: '0' }),
     sel, paths, stations, labels,
     n('path', { class: 'arw', d: 'M-5 0 L5 0 L0 6 Z', transform: 'translate(-99 0)' }));
@@ -514,7 +600,7 @@ function filterNode(mm, counts) {
 function panelNode(mm, counts) {
   const st = mm.state;
   const bp = baseParts(mm.base);
-  const sig = JSON.stringify([st.cut, [...st.off].sort(), DRAWN_CUTS.map(([id]) => counts[id])]);
+  const sig = JSON.stringify([st.cut, st.listed, [...st.off].sort(), DRAWN_CUTS.map(([id]) => counts[id])]);
   if (!bp.panel || bp.panel.sig !== sig) {
     const children = panelParts(mm, counts);
     bp.panel = { sig, key: `p${bp.id}-${hashOf(sig)}`, children, html: children.map(toHtml).join('') };
@@ -526,9 +612,20 @@ function panelNode(mm, counts) {
   return node;
 }
 
+/**
+ * BranchToggle's switches (S-030 AC5): Main, then the branches, newest first. Those switched off are always listed, one of
+ * another phase's map too; the others carry where their lane runs (`data-a`, `data-b`), hidden until the page shows those
+ * on the screen (installMap), or every one once "List all" is pressed.
+ */
 function panelParts(mm, counts) {
   const st = mm.state;
-  const lanes = [{ key: 'main', title: MAP_WORDS.main, sub: MAP_WORDS.mainWhat }, ...mm.base.lanes.map((l) => ({ key: l.key, title: l.title, sub: [l.label, l.code].filter(Boolean).join(' · ') }))];
+  const last = (l) => l.ss[l.ss.length - 1].t;
+  const here = mm.base.lanes.slice().sort((p, q) => last(q) - last(p) || q.a - p.a);
+  const has = new Set(here.map((l) => l.key));
+  const away = (mm.base.all || []).flatMap((b) => b.lanes).filter((l) => st.off.has(l.key) && !has.has(l.key) && has.add(l.key));
+  const row = (l) => ({ key: l.key, title: l.title, sub: [l.label, [l.code, l.word].filter(Boolean).join(' ')].filter(Boolean).join(' · ') });
+  const lanes = [{ key: 'main', title: MAP_WORDS.main, sub: MAP_WORDS.mainWhat },
+    ...here.map((l) => ({ ...row(l), at: st.off.has(l.key) ? null : { 'data-a': String(l.x0), 'data-b': String(l.x1), hidden: !st.listed } })), ...away.map(row)];
   return [
     n('h4', {}, MAP_WORDS.panelHead),
     n('div', { class: 'chips' }, DRAWN_CUTS.map(([id, name]) => n('button', { type: 'button', 'data-map-cut': id, 'aria-pressed': String(st.cut === id) },
@@ -538,10 +635,12 @@ function panelParts(mm, counts) {
       n('h4', {}, MAP_WORDS.branches, n('button', { type: 'button', class: 'all', 'data-map-lanes': 'all' }, MAP_WORDS.showAll)),
       n('ul', {}, lanes.map((l) => {
         const on = !st.off.has(l.key);
-        return n('li', {}, n('span', { class: 't' }, n('b', {}, l.title), l.sub ? n('small', { class: 'code' }, l.sub) : null),
+        return n('li', l.at || {}, n('span', { class: 't' }, n('b', {}, l.title), l.sub ? n('small', { class: 'code' }, l.sub) : null),
           n('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(on), 'data-map-lane': l.key, 'aria-label': `${on ? 'Hide' : 'Show'} ${l.title}` }, n('i', {})));
       })),
-      n('p', {}, MAP_WORDS.branchNote))];
+      !st.listed && here.length > 1 ? n('button', { type: 'button', class: 'more', 'data-map-list': 'all' }, MAP_WORDS.listAll(here.length)) : null,
+      n('p', {}, MAP_WORDS.branchNote),
+      mm.base.none ? n('p', {}, MAP_WORDS.noMilestone(mm.base.none)) : null)];
 }
 
 /** MapFold's one line: the row at the pointer's number, the phase's name, a square per milestone in its colour, Now blue. */
@@ -609,10 +708,19 @@ function listWindow(win, doc) {
     return { top: 0, bottom: h };
   }
 }
-/** FixedCentre's centre line: the middle of the list's window. */
+let kept = null;
+/**
+ * Keeps the centre line where it is on the screen (`y`), or lets it go back to the middle (null). S-030 AC4: a drawing that
+ * makes the map a row or more taller moves the middle of what is left under it; the row being read and the pointer on it
+ * stay where they are until the owner moves the page.
+ */
+export function keepCentre(y) {
+  kept = Number.isFinite(y) ? y : null;
+}
+/** FixedCentre's centre line: the middle of the list's window, or where it is kept. */
 export function centreY(win, doc) {
   const { top, bottom } = listWindow(win, doc);
-  return (top + bottom) / 2;
+  return kept !== null && kept > top && kept < bottom ? kept : (top + bottom) / 2;
 }
 const UNDER_BAND = 16; // the band's fade over the list (timeline.css .tl-band::after)
 /**
@@ -623,7 +731,7 @@ const UNDER_BAND = 16; // the band's fade over the list (timeline.css .tl-band::
 const offPointer = (el, win, doc) => {
   const r = ([...(el.children || [])].find((c) => c.classList && c.classList.contains('hd')) || el).getBoundingClientRect();
   const { top, bottom } = listWindow(win, doc);
-  return r.height > bottom - top - 2 * UNDER_BAND ? r.top - top - UNDER_BAND : r.top + r.height / 2 - (top + bottom) / 2;
+  return r.height > bottom - top - 2 * UNDER_BAND ? r.top - top - UNDER_BAND : r.top + r.height / 2 - centreY(win, doc);
 };
 /**
  * Brings one element to the pointer (FixedCentre). Scrolling moves the floating band, and with it the pointer, so it
@@ -639,67 +747,84 @@ export function toPointer(el, win, doc) {
   }
 }
 /**
- * Where each lane's name goes along its lane, in the map's own units (the mockup's v13sync and v33Lanes): in sight
- * while any of its lane is (from the frame's left edge, never before the lane's first event, never past its last), then
- * kept inside the frame's right edge, and stepped left of the filter button where it sits beside it, never before its
- * lane's first station (where there is no room from there, it is cut beside the button, else hidden); a name that would
- * still sit on one before it on its line steps right of it. `names` are { x0, x1, w, y, top } (top: the name's upper
- * edge); `view` is { left, right, button: { left, bottom } | null } in the map's units. Returns each name's x; { x, w }
- * for a name beside the button that fits only cut to `w` (cutName); or null for a name with no room left on its line,
- * even cut (it is hidden rather than drawn on another, or cut at the frame's edge).
+ * Where each lane's name goes along its lane, in the map's own units (the mockup's v13sync and v33Lanes; S-030 AC4): in
+ * sight while any of its lane is, from the frame's left edge and never before the lane's start; inside the frame's right
+ * edge, and left of the filter button where it sits beside it; and never past the room its line keeps for it (its lane's
+ * end, or a whole name's width from its start where the lane is shorter). A name that would still sit on one before it on
+ * its line steps right of it. `names` are { x0, x1, w, y, top } (top: the name's upper edge); `view` is { left, right,
+ * button: { left, bottom } | null } in the map's units. Returns each name's x; { x, w } for a name that fits only cut to
+ * `w` (cutName); or null for one with no room even cut, or whose lane is out of sight.
  */
 export function placeLabels(names, view) {
   const out = [];
-  const placed = [];
+  const placed = new Map(); // a line -> the names on it so far
+  const from = view.left + 4;
   for (const t of names) {
-    const lo = Math.max(t.x0, Math.min(view.left + 4, t.x1 - t.w));
-    let right = view.right - 6;
-    const beside = !!view.button && t.top < view.button.bottom && view.button.left - 8 < right;
-    if (beside) right = view.button.left - 8;
-    // stepped left to fit, but never before the lane's first station (its name names a lane that starts there)
-    let x = lo + t.w > right ? Math.max(view.left + 4, t.x0, right - t.w) : lo;
-    for (const p of placed) if (p.y === t.y && x < p.x + p.w + 8 && x + t.w > p.x - 8) x = p.x + p.w + 8;
-    // beside the button, a name stepped as far left as the frame allows and still too long is cut to the room left
-    // (MapFilter), its whole name in its title; hidden only when even a cut name has no room
-    let w = t.w;
-    if (beside && x + w > right + 0.5) w = Math.floor(right - x);
-    if (w < Math.min(t.w, CUT_MIN) || x + w > right + 0.5 || x < view.left + 4 - 0.5 || x < t.x0 - 0.5) { out.push(null); continue; }
-    placed.push({ x, w, y: t.y });
+    const beside = !!view.button && t.top < view.button.bottom;
+    const right = Math.min(view.right - 6, beside ? view.button.left - 8 : Infinity);
+    let x = Math.max(t.x0, from);
+    const on = placed.get(t.y) || [];
+    for (const p of on) if (x < p.x + p.w + 8 && x + t.w > p.x - 8) x = p.x + p.w + 8;
+    const w = Math.min(t.w, Math.floor(Math.min(right, Math.max(t.x1, t.x0 + t.w)) - x + 0.5));
+    if (w < Math.min(t.w, CUT_MIN)) { out.push(null); continue; }
+    placed.set(t.y, [...on, { x, w }]);
     out.push(w < t.w ? { x: Math.round(x), w } : Math.round(x));
   }
   return out;
 }
 
-/** The narrowest a cut name is drawn: its number and a letter or two before the "…"; narrower, it is hidden. */
+/** The narrowest a cut name is drawn: its pull request's number, or a letter or two before the "…"; narrower, it is hidden. */
 export const CUT_MIN = 40;
+const DOTS = 10; // the "…", as drawn
+
+/** How wide each part of a name is drawn, letter by letter from its start; measured once, while it is drawn whole. */
+function widthsOf(t, parts) {
+  if (t._widths) return t._widths;
+  const guess = (text) => [...Array(text.length + 1).keys()].map((k) => k * 6.6);
+  let at = 0;
+  t._widths = parts.map((c) => {
+    const text = c.textContent;
+    let v = guess(text);
+    if (typeof t.getSubStringLength === 'function') {
+      try { v = v.map((_, k) => (k ? t.getSubStringLength(at, k) : 0)); } catch { /* the page can't measure it now: the usual width */ }
+    }
+    at += text.length;
+    return v;
+  });
+  return t._widths;
+}
 
 /**
- * A lane's name cut to `w` of the map's units with "…" (its code first, then its words from the end), or drawn whole
- * again (`w` null). Its title keeps the whole name. The words drawn whole are kept on the element for the next time.
+ * A lane's name cut to `w` of the map's units, or drawn whole again (`w` null): its words from the end with "…", then its
+ * sprint's number, then GitHub's word for it, and its pull request's number last (S-030 AC3). Its title keeps the whole
+ * name. The words drawn whole, and their widths, are kept on the element for the next time.
  */
 export function cutName(t, w) {
   const want = w == null ? '' : String(Math.floor(w));
   if ((t.getAttribute('data-cut') || '') === want) return;
   const parts = [...t.childNodes].filter((c) => String(c.nodeName || c.tagName || '').toLowerCase() !== 'title');
   if (!t._whole) t._whole = parts.map((c) => c.textContent);
-  parts.forEach((c, i) => { if (c.textContent !== t._whole[i]) c.textContent = t._whole[i]; });
-  if (w == null) { t.removeAttribute('data-cut'); return; }
-  t.setAttribute('data-cut', want);
-  const len = () => (typeof t.getComputedTextLength === 'function' ? t.getComputedTextLength() : nameWidth(parts.map((c) => c.textContent).join('')));
-  if (len() <= w) return;
-  const cls = (c) => (c.getAttribute ? String(c.getAttribute('class') || '') : '');
-  const code = parts.find((c) => cls(c) === 'cd');
-  if (code) code.textContent = '';
-  // the words (the text between the number and the code), then the number itself, shortened with "…" until it fits
-  const order = [parts.find((c) => c.nodeType === 3), parts.find((c) => cls(c) === 'no')].filter(Boolean);
-  for (const c of order) {
-    let s = String(c.textContent).trimEnd();
-    while (len() > w && s.length) {
-      s = s.slice(0, -1).trimEnd();
-      c.textContent = s ? `${s}…` : '';
+  const wide = widthsOf(t, parts);
+  const cls = (c) => ` ${c.getAttribute ? String(c.getAttribute('class') || '') : ''} `;
+  const texts = [...t._whole];
+  if (w != null) {
+    const size = texts.map((x, i) => wide[i][x.length]);
+    const words = parts.findIndex((c) => c.nodeType === 3);
+    const order = [words, parts.findIndex((c) => cls(c).includes(' no ')), parts.findIndex((c) => cls(c).includes(' w ')), parts.findIndex((c) => cls(c).includes(' cd '))].filter((i) => i >= 0);
+    for (const i of order) {
+      const over = size.reduce((a, b) => a + b, 0) - w;
+      if (over <= 0) break;
+      // only the words end in "…"; a number is there whole or not at all, but where it is all there is
+      const alone = i === order[order.length - 1] || (i !== words && size.every((v, j) => j === i || !v));
+      let k = 0;
+      if (i === words || alone) for (let j = 1; j < texts[i].length; j += 1) if (wide[i][j] + DOTS <= size[i] - over) k = j;
+      const kept = texts[i].slice(0, k).trimEnd();
+      texts[i] = kept ? `${kept}…` : '';
+      size[i] = kept ? wide[i][k] + DOTS : 0;
     }
-    if (len() <= w) return;
   }
+  parts.forEach((c, i) => { if (c.textContent !== texts[i]) c.textContent = texts[i]; });
+  if (w == null) t.removeAttribute('data-cut'); else t.setAttribute('data-cut', want);
 }
 
 /** The number of the row at the pointer, as its small line draws it (LevelRails), or its level's number. */
@@ -873,11 +998,13 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
       const br = fb ? fb.getBoundingClientRect() : null;
       const button = br && br.width ? { left: br.left - left0, bottom: br.bottom - sr.top } : null;
       const spec = names.map((t) => {
-        // a cut name is placed by its whole width, measured before it was cut
-        if (!t.hasAttribute('data-cut')) t._fullW = typeof t.getComputedTextLength === 'function' ? t.getComputedTextLength() : 0;
-        const measured = t._fullW || 0;
+        // a name is placed by its whole width, measured once, before it is cut
+        if (t._spec) return t._spec;
+        const measured = typeof t.getComputedTextLength === 'function' ? t.getComputedTextLength() : 0;
         const y = Number(t.getAttribute('y'));
-        return { x0: Number(t.getAttribute('data-x0')), x1: Number(t.getAttribute('data-x1')), w: measured || Number(t.getAttribute('data-w')) || 60, y, top: y - 11 };
+        const v = { x0: Number(t.getAttribute('data-x0')), x1: Number(t.getAttribute('data-x1')), w: measured || Number(t.getAttribute('data-w')) || 60, y, top: y - 11 };
+        if (measured) t._spec = v;
+        return v;
       });
       const xs2 = placeLabels(spec, { left: -tx, right: -tx + width, button });
       names.forEach((t, i) => {
@@ -891,6 +1018,17 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
     }
     // MapFilter's panel stays above the tab bar, with a scroll of its own (BranchToggle: every switch in reach)
     const panel = card.querySelector('details[open] .tl-fpanel');
+    if (panel && panel.querySelector('[data-map-list]')) {
+      // S-030 AC5: the switches of the lanes on the screen, until "List all" is pressed
+      let left = 0;
+      for (const li of panel.querySelectorAll('li[data-a]')) {
+        const there = Number(li.getAttribute('data-b')) > -tx && Number(li.getAttribute('data-a')) < -tx + width;
+        if (li.hasAttribute('hidden') === there) { if (there) li.removeAttribute('hidden'); else li.setAttribute('hidden', ''); }
+        if (!there) left += 1;
+      }
+      const more = panel.querySelector('[data-map-list]');
+      if (more.hasAttribute('hidden') !== !left) { if (left) more.removeAttribute('hidden'); else more.setAttribute('hidden', ''); }
+    }
     if (panel && panel.style) {
       const pr = panel.getBoundingClientRect();
       const max = Math.max(120, Math.floor(bottom - pr.top - 8));
@@ -902,7 +1040,9 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
       const x = g ? Number(g.getAttribute('data-x')) : NaN;
       const y = g ? Number(g.getAttribute('data-y') || svg.getAttribute('height') - 22) : NaN;
       const seen = Number.isFinite(x) && x + tx >= 0 && x + tx <= width;
-      arw.setAttribute('transform', seen ? `translate(${x} ${(Number.isFinite(y) ? y : 0) - 17})` : 'translate(-99 0)');
+      // on main it stands over the mark and points down; on a lane under it, pointing up, clear of the names (S-030 AC3)
+      const under = Number.isFinite(y) && y < Number(svg.getAttribute('data-main')) - 1;
+      arw.setAttribute('transform', !seen ? 'translate(-99 0)' : under ? `translate(${x} ${y + 17}) scale(1 -1)` : `translate(${x} ${(Number.isFinite(y) ? y : 0) - 17})`);
     }
   };
   // a frame (or the filter's panel) drawn while the same one was on the screen comes as a stand-in (timeline.js domOf):
@@ -953,13 +1093,20 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
     const cut = t.closest('[data-map-cut]');
     const lane = t.closest('[data-map-lane]');
     const all = t.closest('[data-map-lanes]');
+    const listed = t.closest('[data-map-list]');
     const clear = t.closest('[data-map-clear]');
     const fold = t.closest('[data-map-fold]');
     const sel = t.closest('[data-map-sel]');
     if (cut) act(repo, (s) => { s.cut = cut.getAttribute('data-map-cut'); s.panel = false; if (s.cut === 'all') s.off = new Set(); });
     else if (lane) act(repo, (s) => { const k = lane.getAttribute('data-map-lane'); if (s.off.has(k)) s.off.delete(k); else s.off.add(k); s.panel = true; });
     else if (all) act(repo, (s) => { s.off = new Set(); s.panel = true; });
-    else if (clear) act(repo, (s) => { s.cut = 'all'; s.off = new Set(); s.panel = false; });
+    else if (listed) {
+      const shownNow = new Set(qa('.tl-br li:not([hidden]) [data-map-lane]').map((x) => x.getAttribute('data-map-lane')));
+      act(repo, (s) => { s.listed = true; s.panel = true; });
+      // the button goes once it has done its work: the focus moves on to the first switch it brought
+      const next = qa('.tl-br [data-map-lane]').find((x) => !shownNow.has(x.getAttribute('data-map-lane')));
+      if (next && typeof next.focus === 'function') next.focus({ preventScroll: true });
+    } else if (clear) act(repo, (s) => { s.cut = 'all'; s.off = new Set(); s.panel = false; });
     else if (fold) act(repo, (s) => { s.folded = !s.folded; });
     else if (sel) act(repo, (s) => { s.sel = null; });
     else {

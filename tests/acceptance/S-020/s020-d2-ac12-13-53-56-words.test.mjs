@@ -27,7 +27,7 @@ const j1 = (id) => part1Cases('j1').find((x) => x.data.case === id).data;
 // row's `code`) above the piece's events, and the "Holds up …" line of a waiting row on home and in
 // Needs you (the `holds_up` words of each `waiting` entry).
 
-test('AC12: on home and in Needs you, a waiting row\'s line on what it holds up names its milestones ("Holds up 3 milestones (M6, M7, M8)"), a gate\'s its phase, or "not recorded" (part 3\'s S018-D3-J4-sd-2026-11-17 and -11-13)', () => {
+test('AC12: on home and in Needs you, a waiting row\'s line on what it holds up names its milestones ("Holds up 3 milestones (M6, M7, M8)"), a gate\'s its phase, and one that holds up nothing on record has no such line (part 3\'s S018-D3-J4-sd-2026-11-17 and -11-13)', () => {
   const errs = [];
   const { data: d17 } = loadD2('from-d3/S018-D3-J4-sd-2026-11-17');
   const THREE = d17.holds_up_three;
@@ -40,7 +40,7 @@ test('AC12: on home and in Needs you, a waiting row\'s line on what it holds up 
     for (const e of j4) {
       const w = r.waiting.find((x) => x.id === e.id);
       if (!w) { errs.push(`${address}: ${e.id} is not drawn`); continue; }
-      if (typeof w.holds_up !== 'string') { errs.push(`${address}: ${e.id} has no line on what it holds up`); continue; }
+      if (typeof w.holds_up !== 'string') { if (e.id === THREE.id || (e.holds_up !== NR && (e.holds_up.phase || (e.holds_up.milestones || []).length))) errs.push(`${address}: ${e.id} has no line on what it holds up`); continue; }
       const ms = e.holds_up !== NR && Array.isArray(e.holds_up.milestones) ? e.holds_up.milestones : null;
       const phase = e.holds_up !== NR && e.holds_up.phase ? e.holds_up.phase : null;
       if (e.id === THREE.id) {
@@ -58,7 +58,7 @@ test('AC12: on home and in Needs you, a waiting row\'s line on what it holds up 
       if (ms && ms.length) {
         const want = `Holds up ${ms.length} milestone${ms.length === 1 ? '' : 's'} (${ms.join(', ')})`;
         if (!flat(w.holds_up).includes(want)) errs.push(`${address}: ${e.id}: ${JSON.stringify(w.holds_up)} does not read "${want}"`);
-      } else if (!flat(w.holds_up).includes(NR)) errs.push(`${address}: ${e.id} names no milestone in J4 (${JSON.stringify(e.holds_up)}), yet its line reads ${JSON.stringify(w.holds_up)}, not "not recorded"`);
+      } else errs.push(`${address}: ${e.id} names no milestone in J4 (${JSON.stringify(e.holds_up)}), yet it has a line on what it holds up: ${JSON.stringify(w.holds_up)}`);
     }
   }
   }

@@ -15,7 +15,7 @@ import { keepAt, keptAt, readKept, rowKeptAt } from './lib/tl-place.js';
 import { homeModel, homeNode, needsNode, showHref, bannerNodes, badgeOf, phaseOf, stripEvents } from './lib/tl-home.js';
 import { GATE_CASE_RE } from './lib/j11.js';
 import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting, knownSoFar, addedFileOf, needsMain, reachedMainOf } from './lib/tl-waiting.js';
-import { pageModel, pageNode, mapCardNode, pageLabelPhase, hasStep, PAGE_SIZE, drawnRows, heldRow, heldEvent, timeOf } from './lib/tl-page.js';
+import { pageModel, pageNode, mapCardNode, pageLabelPhase, hasStep, PAGE_SIZE, drawnRows, heldRow, heldEvent, timeOf, overlayOf } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
 import { bodyOfWords, openList, PULLS_MAX } from './lib/pulls.js';
@@ -26,6 +26,7 @@ import { openedFile } from './lib/scheduler.js';
 import { eventsAt } from './lib/ready.js';
 // piece 13: the bell, its sheet and the last look, kept on this device only (J14, AC50)
 import { readLook, markSeen, bellModel, homeBell, bellSheetNode } from './lib/tl-bell.js';
+import { createFloat, ownMove } from './tl-float.js'; // S-028: the bar and the panel
 import { centreY, installMap, toPointer } from './lib/tl-map.js';
 import { keptOrders, keepOrder } from './lib/tl-ahead.js';
 
@@ -584,7 +585,7 @@ export function deskWorld(built, desk, nowMs) {
   kept = kept || new Map();
   // What a project's page needs of each read (tl-page.js pageModel): its events from the main line, the branches and
   // the session lines as read (J1, J16), and J15's runs at work. A part not read yet is null: the page says "Checking
-  // <project>…" for it, never quiet or "no AI session here" (S-020:553, AC14).
+  // <project>…" for it, never quiet or "No AI session at work" (S-020:553, AC14).
   const pages = {};
   // S-027 AC6: whether what waits in a project is known only so far: a source of it not in yet in this opening, or the
   // project not to be read or drawn. Once all are in, later reads change the plain count.
@@ -876,11 +877,13 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   };
   const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
   let keptViews = {}; // the pages as a reload left them: { [repo]: the lists of pageView's sets }, and `under` below
+  let panelWas = false; // S-028 AC4: whether the panel was open as the page was left
   let under = null; // { repo, address }: the event's page a sheet was opened over, where the sheet closes to
   try {
     const v = store ? store.getJSON(VIEW_KEY, null) : null;
     if (isObject(v) && !fresh) {
       keptViews = isObject(v.pages) ? v.pages : {};
+      panelWas = v.panel === true;
       if (isObject(v.under) && typeof v.under.repo === 'string' && typeof v.under.address === 'string') under = { repo: v.under.repo, address: v.under.address };
     } else if (v != null && store) store.remove(VIEW_KEY);
   } catch {
@@ -893,7 +896,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       for (const [repo, v] of pageViews) {
         pages[repo] = { open: [...v.open], closed: [...v.closed], shut: [...v.shut], long: [...v.long], rolls: [...v.rolls], pages: v.pages, foldPages: [...v.foldPages], around: v.around };
       }
-      const now = { pages, under };
+      const now = { pages, under, panel: float.open };
       const s = JSON.stringify(now);
       if (s === savedView || !store) return;
       store.setJSON(VIEW_KEY, now);
@@ -903,6 +906,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     }
   };
   let lastWorld = null;
+  let lastHome = null;
   let loadingEarlier = false;
   /** Draws the place shown again at once (a fold opened, a page loaded), keeping `anchor` where it was on the screen. */
   const redrawHere = (anchorKey, refocus) => {
@@ -913,6 +917,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       const find = (k) => (k ? document.querySelector(`[data-row="${CSS.escape(k)}"]`) : null);
       const before = find(anchorKey);
       const top = before ? before.getBoundingClientRect().top : null;
+      const onBar = Boolean(document.activeElement && document.activeElement.closest && document.activeElement.closest('.tl-nbar'));
       // view's node is already an element (Design 1): it replaces the place as it is
       old.replaceWith(api.view(location.hash, lastWorld).node);
       startPush(); // a slide still running goes on in the place just drawn
@@ -921,6 +926,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       if (after && top != null) window.scrollBy(0, after.getBoundingClientRect().top - top);
       else hold(heldRowNow);
       heldRowNow = null;
+      if (onBar && !refocus) refocus = '.tl-nbar';
       // the control the owner pressed is drawn anew: focus goes back to it, else to the row it kept in place, never
       // to the page's body (keyboard and screen-reader users keep their place)
       if (refocus) {
@@ -1020,13 +1026,15 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   // S-027 AC10: whose a scroll is. A scroll says nothing of what moved the page, and a tap on the phone's status bar, a
   // dragged scrollbar or a screen reader sends nothing else. The desk's own are known by where they left the page (`landedY`,
   // `deskY`); the browser's own, as a drawing makes the page longer or shorter, by the page's height having changed.
-  let deskY = null; // where the desk's last drawing left the page
+  let deskY = null; // where the desk's last drawing left the page, or where it stood as its height was last noted
+  let movedY = null; // where the desk itself last drew or moved it: never the owner's scroll to the bar (tl-float.js ownMove)
+  let ownerAt = -Infinity; // when the owner's scroll last moved the page
   let seenHeight = null; // the page's height and the window's, as last seen
   const heightNow = () => `${document.documentElement.scrollHeight} ${window.innerHeight}`;
   const noteHeight = () => { seenHeight = heightNow(); deskY = window.scrollY; };
   const watchesHeight = typeof ResizeObserver === 'function';
   /** The desk drew: where that left the page. Its new height is noted by the observer, after the scroll it may cause is told. */
-  const noteDrawn = () => { drawnAt = typeof performance === 'undefined' ? 0 : performance.now(); pressed = false; if (watchesHeight) deskY = window.scrollY; else noteHeight(); };
+  const noteDrawn = () => { drawnAt = typeof performance === 'undefined' ? 0 : performance.now(); pressed = false; if (watchesHeight) deskY = window.scrollY; else noteHeight(); movedY = window.scrollY; };
   const scrolledByOwner = (y) => {
     const h = heightNow();
     const same = seenHeight === null || h === seenHeight;
@@ -1090,11 +1098,10 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   // above it. The desk measures where the row stood before the drawing and after it, and moves the page by the difference
   // alone: none where the browser's own scroll anchoring has already made it up (Chrome; Safari from 27, September 2026,
   // on iPhones as on Macs; no earlier Safari has it).
-  const listRows = () => (document.querySelectorAll ? [...document.querySelectorAll('.tl-pwait [data-wait], .tl-list [data-row]')] : []);
-  const readKey = (el) => (el.getAttribute('data-wait') ? `wait ${el.getAttribute('data-wait')}` : keyOf(el));
+  const listRows = () => (document.querySelectorAll ? [...document.querySelectorAll('.tl-list [data-row]')] : []);
   /** What of a row is measured: a level's heading stands for it, since the rows inside it come and go. */
   const boxOf = (el) => ([...(el.children || [])].find((c) => c.classList && c.classList.contains('hd')) || el).getBoundingClientRect();
-  /** The row at the pointer (or the waiting card, above the list), or the nearest in sight where it stands between two: { row, off, t }, or null with none in sight. */
+  /** The row at the pointer, or the nearest in sight where it stands between two: { row, off, t }, or null with none in sight. */
   const rowRead = () => {
     const y = centreY(window, document);
     const els = listRows();
@@ -1103,10 +1110,9 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       const r = boxOf(el);
       if (!r.height) return;
       const far = r.top > y ? r.top - y : r.bottom < y ? y - r.bottom : 0;
-      if (!best || far < best.far || (far === best.far && r.height < best.height)) best = { i, far, height: r.height, off: r.top - y, row: readKey(el) };
+      if (!best || far < best.far || (far === best.far && r.height < best.height)) best = { i, far, height: r.height, off: r.top - y, row: keyOf(el) };
     });
     if (!best || best.far > window.innerHeight / 2) return null;
-    if (best.row.startsWith('wait ')) return { row: best.row, off: best.off }; // a card gone gives its place to no row
     // its time finds its nearest neighbour once the list no longer holds it; a heading's is the first event's under it
     const id = (x) => x.getAttribute('data-event');
     const near = els.slice(best.i).find(id) || els.slice(0, best.i).reverse().find(id);
@@ -1128,14 +1134,16 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
    */
   const moveBy = (by) => {
     const el = padded();
-    if (moving && el && el.style) el.style.marginTop = `${padOf(el) - by}px`;
-    else window.scrollBy(0, by);
+    if (moving && el && el.style) { el.style.marginTop = `${padOf(el) - by}px`; return; }
+    const was = window.scrollY;
+    window.scrollBy(0, by);
+    float.shifted(window.scrollY - was);
   };
   /** Holds the row being read where it stood from the pointer; false where the page draws neither it nor its nearest. */
   const hold = (was) => {
     const page = shownPlace && shownPlace.page;
     if (!was || !page) return false;
-    const find = (k) => listRows().find((x) => readKey(x) === k);
+    const find = (k) => listRows().find((x) => keyOf(x) === k);
     const to = () => heldOf(page, was);
     const el = find(was.row) || (/^row (now|checking)$/.test(was.row) ? nowLine() : (to() && find(`event ${to().id}`)) || null);
     if (!el) return false;
@@ -1147,7 +1155,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       moveBy(by);
       if (Math.round(boxOf(el).top - r.top) === 0) break; // the page's end stops it
     }
-    if (!moving) landedY = deskY = window.scrollY;
+    if (!moving) landedY = deskY = movedY = window.scrollY;
     return true;
   };
   const seeRow = () => {
@@ -1252,6 +1260,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       bring(() => landOn(at) || nowLine(), () => shownPlace.address === at.address && (landing === at || (landing === null && at.settled && !at.over)));
     }
     if (settled) { at.settled = true; landing = null; restored.set(at.address, true); }
+    float.landed();
   };
   /** A project's page whose list is not read yet: a few lines, no place of the owner's to keep or to be put back at. */
   const short = (address) => Boolean(shownPlace && shownPlace.address === address && shownPlace.page && !shownPlace.page.parts.main && !shownPlace.page.noList);
@@ -1261,7 +1270,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
    */
   const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
   const ownerMoved = (e) => {
-    if (e && ((e.target && e.target.closest && e.target.closest('.tl-sheet, .tl-scrim')) || (e.key === 'Escape' && jump && jump.sheet))) return;
+    if (e && ((e.target && e.target.closest && e.target.closest('.tl-sheet, .tl-scrim, .tl-nbar, .tl-float')) || (e.key === 'Escape' && jump && jump.sheet))) return;
     if (!landing) {
       // nor does the desk go on to a row it could not show, or to a place kept on a page still too short for it
       lost = null;
@@ -1552,6 +1561,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
           if (menu) menu.open = false;
           toPointer(to, window, document);
           landedY = window.scrollY;
+          float.landed();
         }
       });
       // SessionList: Escape closes the sheet, as its close mark does (Design 2)
@@ -1589,7 +1599,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       let lastY = window.scrollY || 0;
       const lifted = (e) => { finger = Boolean(e.touches && e.touches.length); };
       document.addEventListener('touchstart', (e) => {
-        if (!e.touches || !e.touches.length) return;
+        if (!e.touches || !e.touches.length || (e.target && e.target.closest && e.target.closest('.tl-float'))) return; // the panel's scroll is not the page's
         finger = true;
         // a drawing may take the touched element off the page, and its end is then told to that element alone
         if (e.target && e.target !== document) for (const k of ['touchend', 'touchcancel']) e.target.addEventListener(k, lifted, { once: true, passive: true });
@@ -1601,7 +1611,10 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         const y = window.scrollY || 0;
         const [up, down] = [y < lastY, y > lastY];
         lastY = lastScroll = y;
+        const own = Boolean(landing) || ownMove(y, { moved: [landedY, movedY], noted: deskY, grew: seenHeight !== null && heightNow() !== seenHeight, finger, since: performance.now() - ownerAt });
+        if (!own) ownerAt = performance.now();
         if ((landing || lost || (shownPlace && typeof restored.get(shownPlace.address) === 'number')) && scrolledByOwner(y)) ownerMoved();
+        float.scrolled(y, own);
         if (y === landedY) { seeRow(); markCentre(); return; } // the desk's own landing loads no page
         landedY = null;
         if (y !== deskY && shownPlace && shownPlace.page) watchMoving();
@@ -1624,6 +1637,25 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   } catch {
     // no page: nothing to listen to
   }
+  // ---------- the bar and the panel (S-028; tl-float.js), after the page's own taps, which note what a link asks for ----------
+  let overProject = null; // the project whose waiting step's sheet is open over the panel, read as a page shown is
+  const float = createFloat({
+    domOf, keep: () => saveView(), wasOpen: panelWas,
+    sheetOf: (href) => {
+      const { place, notFoundParts } = resolvePlace(href, lastWorld);
+      if (notFoundParts || place.screen !== 'project' || !place.sheet) return null;
+      if (overProject !== place.project) {
+        overProject = place.project;
+        if (typeof lastWorld.shown === 'function') lastWorld.shown(overProject);
+      }
+      const over = overlayOf(pageOf(place, lastWorld, lastHome, pageView(place.project), null));
+      return over ? over.node : null;
+    },
+    sheetOff: () => {
+      if (overProject && overProject !== wanted && typeof lastWorld.left === 'function') lastWorld.left(overProject);
+      overProject = null;
+    },
+  });
   // ---------- the push (Motion M4, v34; AC9): opening a project from home or Needs you is one movement from the right, both
   // layers together on the spring; Back to home reverses it, at once if it is still running. The place is drawn first and
   // whole, on the screen's edge, and only then moves: nothing waits for the movement. None with reduced motion on.
@@ -1760,6 +1792,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       const wp = world && world.home && Array.isArray(world.home.projects) ? world.home.projects : [];
       ready = home.projects.length > 0 && (home.checking.length === 0 || (wp.length > 0 && wp.every((p) => p && p.read && (p.read.ok || p.read.tried))));
       lastWorld = world;
+      lastHome = home;
       const desk = { banners: bannerNodes(home.status), badge: badgeOf(home) };
       const opened = came && came.to === r.address ? came : null;
       // the bell (AC50, J14, L-0094): what is new since each project's last look, in each project whose list the desk holds
@@ -1853,6 +1886,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       else if (leaving) wanted = null;
       readyPush(cameFrom, page && page.jumped ? { ...r.place, sheet: page.sheet } : r.place);
       cameFrom = r.place;
+      desk.bar = float.drawn(home, { address: r.address, place: r.place, sheet: (page && page.sheet) || r.place.sheet || null });
       const tree = shellTree({ place: r.place, notFound, desk }, { home: (pl, banners) => homeNode(home, banners),
         // Needs you (AC18, AC20, AC54): the rows and count of home's own model, never a second list
         needs: (pl, banners) => needsNode(home, banners),
@@ -1922,13 +1956,14 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
           if (landing) { land(); return; }
         }
         const k = keptAt(readKept(store), key);
-        if (!k.y && key !== address && typeof window !== 'undefined' && typeof window.scrollTo === 'function') { window.scrollTo(0, 0); deskY = window.scrollY; }
+        if (!k.y && key !== address && typeof window !== 'undefined' && typeof window.scrollTo === 'function') { window.scrollTo(0, 0); deskY = movedY = window.scrollY; }
         if (!k.y || typeof window === 'undefined' || typeof window.scrollTo !== 'function') {
           restored.set(address, true);
           return;
         }
         window.scrollTo(0, k.y);
-        deskY = window.scrollY;
+        deskY = movedY = window.scrollY;
+        float.landed();
         // a page whose list is not read yet is still a few lines: a drawing of it is no try, and no place put back
         if (short(address)) { restored.set(address, tries || 0); return; }
         const n = (tries || 0) + (ready ? 1 : 0);
@@ -1947,6 +1982,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
      */
     leftTimeline(world = lastWorld) {
       endPush();
+      float.left();
       cameFrom = null;
       if (wanted && world && typeof world.left === 'function') world.left(wanted);
       wanted = null;

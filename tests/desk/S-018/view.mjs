@@ -33,10 +33,10 @@
 import { readTimeline } from '../../../src/lib/eventreader.js';
 import { resolvePlace, isTimelineAddress, isBareOpen, TL_HOME, repoName, addressOf, place } from '../../../src/lib/tl-address.js';
 import { shellTree, toHtml, textOf, controlsOf } from '../../../src/lib/tl-shell.js';
-import { homeModel, homeNode, needsNode, bannerNodes, badgeOf, phaseOfFiles } from '../../../src/lib/tl-home.js';
+import { homeModel, homeNode, needsNode, bannerNodes, badgeOf, barNode, panelNodes, phaseOfFiles } from '../../../src/lib/tl-home.js';
 import { drawnWaiting } from './drawn.mjs';
 import { waitingRead } from '../../../src/lib/tl-waiting.js';
-import { pageModel, pageNode, drawnRows, pageWaiting, overlayOf, pagePlaces, pageLabelPhase } from '../../../src/lib/tl-page.js';
+import { pageModel, pageNode, drawnRows, overlayOf, pagePlaces, pageLabelPhase } from '../../../src/lib/tl-page.js';
 import { wordsNode, runRow, pageExtras } from '../../../src/lib/tl-sheets.js';
 import { PLACE_KEY, memoryStore, readKept, keptAt } from '../../../src/lib/tl-place.js';
 import { LOOK_KEY, readLook, markSeen, bellModel, homeBell, bellSheetNode, bellPlaces } from '../../../src/lib/tl-bell.js';
@@ -152,13 +152,17 @@ function timelinePlace(address, world, home, c, read, view, bell) {
   const r = resolvePlace(address, world);
   const desk = { banners: bannerNodes(home.status), badge: badgeOf(home) };
   const page = r.place.screen === 'project' ? pageOf(c, read, home, r.place, view, bell) : null;
-  const tree = shellTree({ place: r.place, notFound: r.notFoundParts, desk }, { home: (pl, banners) => homeNode(home, banners), needs: (pl, banners) => needsNode(home, banners),
+  if (r.place.screen !== 'needs') desk.bar = barNode(home);
+  const drawn = shellTree({ place: r.place, notFound: r.notFoundParts, desk }, { home: (pl, banners) => homeNode(home, banners), needs: (pl, banners) => needsNode(home, banners),
     project: page ? (pl, banners) => pageNode(page, banners) : undefined, words: (pl, banners) => [banners, wordsNode({ closeHref: TL_HOME })],
     bell: (pl, banners) => [banners, bellSheetNode(bell, { closeHref: TL_HOME })] });
+  // S-028 AC4, AC6: what waits is reached on home and on a project's page by the panel, opened there
+  const tree = home.count && ['home', 'project'].includes(r.place.screen) ? { ...drawn, children: [...drawn.children, { tag: 'section', attrs: { class: 'tl-npanel', role: 'dialog', 'data-k': 'tl-npanel' }, children: panelNodes(home) }] } : drawn;
+  const waits = ['home', 'needs', 'project'].includes(r.place.screen) ? drawnWaiting(tree, home).filter((x) => !page || x.project === page.project) : [];
   const ov = page ? overlayOf(page) : null;
   return { surface: 'timeline', address: r.address, screen: r.place.screen, project: r.place.project, sheet: r.place.sheet,
     reader: r.place.reader, not_found: r.notFound, centre: r.place.event, tree,
-    waiting: r.place.screen === 'home' || r.place.screen === 'needs' ? drawnWaiting(tree, home) : page ? pageWaiting(page) : [],
+    waiting: waits,
     rows: page ? drawnRows(page) : [], at_work: page ? page.atWork : null, codes: page ? codesOf(tree) : [],
     records: ov && ov.records ? ov.records.map((x) => ({ title: x.title, file: x.file, opens: x.opens })) : null,
     session_tag: ov && ov.kind === 'event' ? ov.tag : null, session: ov && ov.kind === 'event' ? ov.session : null,

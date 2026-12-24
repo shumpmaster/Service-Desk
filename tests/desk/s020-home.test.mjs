@@ -13,7 +13,7 @@ import { loadSandbox, byClass, findAll } from './sandbox-helpers.mjs';
 import { memStore } from './wa-fixtures.mjs';
 import { openQuestionNames, waitingList, waitingRead, ranked, rankCompare, deployEntries, splitWaiting, NR } from '../../src/lib/tl-waiting.js';
 import { homeModel, homeNode, bannerNodes, badgeOf, deskStatus, readStateOf, clockWords, spanWords, agoWords, holdsUpWords,
-  phaseOfFiles, HOME_WORDS } from '../../src/lib/tl-home.js';
+  phaseOfFiles, panelNodes, HOME_WORDS } from '../../src/lib/tl-home.js';
 import { drawnWaiting } from './S-018/drawn.mjs';
 import { shellTree, textOf, controlsOf, toHtml, SHELL_WORDS } from '../../src/lib/tl-shell.js';
 import { place } from '../../src/lib/tl-address.js';
@@ -30,6 +30,8 @@ const ML = 'shumpmaster/Model-Lab';
 const PF = 'shumpmaster/portfolio';
 const entry = (o) => ({ project: SD, kind: 'question', name: 'Question', title: 'A question', due_at: ago(60), changed_at: ago(60), open_key: 'k', holds_up: NR, ...o });
 const drawHome = (m) => shellTree({ place: place('home'), notFound: null, desk: { banners: bannerNodes(m.status), badge: badgeOf(m) } }, { home: (pl, b) => homeNode(m, b) });
+// S-028 AC4: what waits, in the panel
+const drawPanel = (m) => ({ tag: 'section', attrs: {}, children: panelNodes(m) });
 
 // ---------- J4's list, as home needs it ----------
 test('J4\'s question rule: an open question is listed; one answered on main, a template and one answered by its owner-answer file in a project with no decisions/ are not', () => {
@@ -188,13 +190,13 @@ test('AC16: a project that can\'t be read leaves the quiet group for a line of i
   const m = homeModel({ now: NOW, projects: ps, waiting: ranked([entry({ project: ML, id: 'question:Q-1' }), entry({ id: 'question:Q-2' })]) });
   const tree = drawHome(m);
   const t = textOf(tree);
-  assert.match(t, /2 things need you ?, in 2 projects\. Start at the top\. Model-Lab can’t be read right now, so it may hold more\./);
+  assert.match(t, /2 things need you ?, in 2 projects\. Model-Lab can’t be read right now, so it may hold more\./);
   assert.match(t, /Model-Lab Can’t read since 10:55 am So nothing from Model-Lab after 10:55 am shows, even something that waits on you\. What waits on you there: Unknown while the desk can’t read it\. Try again Open on GitHub/);
   assert.match(t, /Nothing waits on you in portfolio\./);
   assert.doesNotMatch(t, /Nothing waits on you in [^.]*Model-Lab/);
-  const w = drawnWaiting(tree, m);
+  const w = drawnWaiting(drawPanel(m), m);
   assert.deepEqual(w.map((x) => [x.id, x.as_of]), [['question:Q-1', ago(30)], ['question:Q-2', null]]);
-  assert.match(t, /As last read, at 10:55 am: the desk can’t read Model-Lab now/);
+  assert.match(textOf(drawPanel(m)), /As last read, at 10:55 am: the desk can’t read Model-Lab now/);
   // with nothing waiting and a project unreadable, home still never says nothing needs you
   const none = homeModel({ now: NOW, projects: ps, waiting: [] });
   assert.doesNotMatch(textOf(drawHome(none)), /Nothing needs you/);
@@ -209,9 +211,14 @@ test('AC18: the priority list, in rank, each row numbered with its chip, its nam
   const m = homeModel({ now: NOW, projects: okAll(), waiting: es });
   const tree = drawHome(m);
   const t = textOf(tree);
-  assert.match(t, /2 things need you ?, in 1 project\. Start at the top\. Your actions, most important first 2 Service-Desk Stop card P-005-stop-6 What next\? Your answer brings: not recorded Holds up 2 milestones \(M6, M7\) · waiting 9 days Can’t be undone Decide what’s next Show on timeline Service-Desk Question question:P-005-q Which colour\? Your answer brings: not recorded Holds up 1 milestone \(M7\) · waiting 1 h 43 min Answer Show on timeline/);
-  // the sweep: the short form's "Your answer brings:" reads "not recorded" until the batch 1 record for T23 (AC55)
-  const html = toHtml(tree);
+  // S-028 AC6: home keeps one line and no card, then goes straight on to Projects; the cards are the panel's
+  assert.match(t, /2 things need you ?, in 1 project\. Projects Service-Desk /);
+  assert.equal(drawnWaiting(tree, m).length, 0);
+  assert.match(textOf(drawPanel(m)), /^Needs you 2 Your actions, most important first Service-Desk Stop card What next\? Holds up 2 milestones \(M6, M7\) waiting 9 days Can’t be undone P-005-stop-6 Decide what’s next Show on timeline Service-Desk Question Which colour\? Holds up 1 milestone \(M7\) waiting 1 h 43 min question:P-005-q Answer Show on timeline/);
+  // S-028 AC1: a line whose only value is "not recorded" is left off the card, and only that one
+  const bare = textOf(byTag(drawPanel(homeModel({ now: NOW, projects: okAll(), waiting: ranked([entry({ id: 'P-005-stop-7', kind: 'card', name: 'Stop card', title: 'And now?', due_at: null })]) })), (x) => x.attrs.class === 'tl-prl-row')[0]);
+  assert.equal(bare, 'Service-Desk Stop card And now? Can’t be undone P-005-stop-7 Decide what’s next Show on timeline');
+  const html = toHtml(drawPanel(m));
   assert.ok(html.includes(`href="#/t/p/${encodeURIComponent(SD)}/s/card/P-005-stop-6"`), 'Decide what’s next opens the step\'s sheet');
   assert.ok(html.includes(`href="#/t/p/${encodeURIComponent(SD)}/s/question/question%3AP-005-q"`), 'Answer opens the question\'s sheet');
   assert.deepEqual(badgeOf(m), { count: 2, label: 'Needs you, 2 waiting' });
@@ -273,7 +280,7 @@ test('the adapter: view draws home on the checks\' four projects, and waiting-li
   assert.deepEqual(j4.waiting.map((e) => [e.id, e.kind, e.name]), [['question:Q-033-approve-s041', 'question', 'Question']]);
   const v = run({ ...q, kind: 'view', address: '#/t/' });
   assert.deepEqual(v.waiting.map((e) => e.id), ['question:Q-033-approve-s041']);
-  assert.match(v.text, /1 thing needs you ?, in 1 project\. Start at the top\./);
+  assert.match(v.text, /1 thing needs you ?, in 1 project\./);
 });
 
 // ---------- on the page ----------
@@ -285,7 +292,8 @@ test('the page: home draws from the desk\'s reads, Checking first, then each pro
     const t = byClass(app.view, 'tl-home')[0].textContent;
     assert.match(t, /Timeline/);
     assert.match(t, /as of/);
-    assert.match(t, /pick a colour/, 'the open question is on home\'s list');
+    assert.match(t, /1 thing needs you ?, in 1 project/, 'the open question is counted on home');
+    assert.doesNotMatch(t, /pick a colour/, 'its card is in the panel and on Needs you (S-028 AC6)');
     assert.doesNotMatch(t, /Nothing needs you/);
     const tab = findAll(app.view, (e) => e.tag === 'a' && /^Needs you/.test(e.attrs['aria-label'] || ''))[0];
     assert.equal(tab.attrs['aria-label'], 'Needs you, 1 waiting');
@@ -395,7 +403,7 @@ test('Design 1: a read that fails keeps its project\'s waiting steps as last rea
   assert.deepEqual(m.rows.map((r) => [r.id, r.as_of]), [['P-005-stop-6', new Date(NOWMS - 5 * 60000).toISOString()]]);
   // S-027 AC6: with its project not to be read or shown, there may be more
   assert.deepEqual(badgeOf(m), { count: 1, more: true, label: 'Needs you, 1 so far, may be more' });
-  assert.match(textOf(drawHome(m)), /As last read, at 11:20 am: the desk can’t read Service-Desk now/);
+  assert.match(textOf(drawPanel(m)), /As last read, at 11:20 am: the desk can’t read Service-Desk now/);
 });
 
 test('Reviewer 5 / Design 2, as S-025 AC9 and AC11 settle it: "Can\'t read since" is the device\'s read of the project, never the moment drawn; a project never read stays being read', () => {
@@ -533,7 +541,7 @@ test('Design round 2, 1: a row kept on a project the desk can\'t show is as of t
   const m = homeModel(deskWorld([{ project: project('Service-Desk'), box: {}, error: new Error('boom') }], desk, NOWMS).home);
   assert.deepEqual(m.rows.map((r) => [r.id, r.as_of]), [['P-005-stop-6', new Date(NOWMS - 20 * 60000).toISOString()]]);
   const t = textOf(drawHome(m));
-  assert.match(t, /As last read, at 11:05 am: the desk can’t show Service-Desk now/);
+  assert.match(textOf(drawPanel(m)), /As last read, at 11:05 am: the desk can’t show Service-Desk now/);
   assert.match(t, /Can’t show this project So nothing from Service-Desk after 11:05 am shows, even something that waits on you\./);
   assert.doesNotMatch(t, /can’t read Service-Desk/);
   // S-027 AC6: with its project not to be read or shown, there may be more

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { NEW, S, at, github, merged, opening, phoneOf, sessionBlobs } from './s027-opening.mjs?sessions';
 import * as few from './s027-opening.mjs';
 import { endedInList } from '../../src/lib/sessionevents.js';
-import { sessionsNode } from '../../src/lib/tl-page.js';
+import { pageNode, sessionsNode } from '../../src/lib/tl-page.js';
 import { textOf } from '../../src/lib/tl-shell.js';
 
 const blobs = sessionBlobs();
@@ -53,6 +53,27 @@ test('their read fails: nobody is told as at work or as ended on the set\'s word
   refuse = false;
   await o.look(240);
   assert.equal(o.model().parts.sessions, true);
+  await o.stop();
+});
+
+test('S-020 AC49, S-027 AC2: the pull requests refused, the list can\'t be built again: the row says what is known and what can\'t be checked, with a still mark, for as long as it lasts; answered, it says who was last', async () => {
+  const say = { pulls: 'refused' };
+  const o = await opening(at, github(NEW, merged, say), phoneOf(), null, null, { on: true }, true);
+  const find = (x) => (!x || typeof x !== 'object' ? null : x.attrs && x.attrs['data-k'] === 'tl-at-work' ? x : x.children.map(find).find(Boolean));
+  const row = () => { const x = find(pageNode(o.model())); return [x.children[0].attrs.class, textOf(x).trim()]; };
+  for (const [secs, words] of [[5, 'AI sessions: can’t check'], [60, 'The pipeline: no run on GitHub · AI sessions: can’t check'], [600, 'The pipeline: no run on GitHub · AI sessions: can’t check']]) {
+    await o.look(secs);
+    const [dot, text] = row();
+    assert.deepEqual([dot, text.replace(/^At work now\s*/, '')], ['d unknown', words]);
+    const sheet = textOf(sessionsNode(o.model()));
+    assert.match(sheet, /AI sessions: can’t check/);
+    assert.doesNotMatch(sheet, /At work since|Ended \d|None at work/);
+    if (secs > 5) assert.doesNotMatch(sheet, /Checking/);
+  }
+  say.pulls = 'answers';
+  for (let n = 0; n < 70 && !o.model().parts.sessions; n++) await o.look(60);
+  assert.equal(row()[0], 'd idle');
+  assert.match(row()[1], /Last one: The bell, ended /);
   await o.stop();
 });
 

@@ -58,7 +58,8 @@ export function parseCss(text, sheet = 'sheet') {
       const prelude = src.slice(i, open).trim();
       const close = block(open + 1);
       if (prelude.startsWith('@media')) walk(open + 1, close - 1, [...media, prelude.slice(6).trim()]);
-      else if (/^@(font-face|keyframes|-webkit-keyframes)\b/.test(prelude)) { /* no element styles */ } else if (prelude.startsWith('@')) {
+      // what only a browser without the backdrop filter draws: the phones the checks stand for have it
+      else if (/^@supports not \(\(backdrop-filter\b/.test(prelude)) { /* not drawn */ } else if (/^@(font-face|keyframes|-webkit-keyframes)\b/.test(prelude)) { /* no element styles */ } else if (prelude.startsWith('@')) {
         throw new Error(`css-cascade: the at-rule ${prelude.split(/\s/)[0]} is not read (${sheet})`);
       } else if (prelude && !/^(from|to|\d+%)$/.test(prelude)) {
         const body = src.slice(open + 1, close - 1);

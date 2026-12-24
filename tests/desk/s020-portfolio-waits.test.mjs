@@ -9,7 +9,7 @@ import { handle } from '../../src/lib/api.js';
 import { _resetKeyCache } from '../../src/lib/access.js';
 import { portfolioUrls } from '../../src/lib/github.js';
 import { createStore } from '../../src/lib/store.js';
-import { homeModel, homeNode, needsNode } from '../../src/lib/tl-home.js';
+import { homeModel, homeNode, needsNode, panelNodes } from '../../src/lib/tl-home.js';
 import { portfolioWaitingPaths } from '../../src/lib/tl-waiting.js';
 import { textOf } from '../../src/lib/tl-shell.js';
 import { liveDesk } from './live-desk.mjs';
@@ -96,7 +96,7 @@ test('S-020:409, J4, S-023 AC1: on the real desk a card and a question waiting i
       { id: 'question:P-009-pick', kind: 'question', name: 'Question', title: rows.find((r) => r.kind === 'question').title, due_at: '2026-11-16T12:00:00.000Z' }]);
     assert.notEqual(rows.find((r) => r.kind === 'question').title, 'P-009-pick', 'the question\'s own title');
     const m = L.home();
-    for (const node of [homeNode(m), needsNode(m)]) {
+    for (const node of [{ tag: 'section', attrs: {}, children: panelNodes(m) }, needsNode(m)]) {
       const t = textOf(node);
       assert.ok(t.includes(CARD_TITLE) && !/Checking portfolio/.test(t), t.slice(0, 300));
     }

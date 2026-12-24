@@ -13,6 +13,7 @@ import { centreY } from '../../src/lib/tl-map.js';
 import { numberEvents } from '../../src/lib/eventnumbers.js';
 import { memoryStore } from '../../src/lib/tl-place.js';
 import { installDom } from './fake-dom.mjs';
+import { commit, liveDesk, projectOf } from './live-desk-fixture.mjs';
 
 const REPO = 'acme/Desk';
 const NR = 'not recorded';
@@ -237,6 +238,47 @@ test('AC2: while the owner\'s scroll still runs, a drawing sets no scroll of its
     });
   } finally {
     if (had) Object.defineProperty(globalThis, 'requestAnimationFrame', had); else delete globalThis.requestAnimationFrame;
+  }
+});
+
+test('AC2: on a device that never held the project, a commit that lands while the owner reads leaves the list drawn and the row where it was', async () => {
+  const NAME = 'Service-Desk';
+  const names = Array.from({ length: 60 }, (_, k) => `c${k}`);
+  const when = (k) => new Date(Date.parse('2026-12-08T00:00:00Z') + k * 3_600_000).toISOString();
+  const repo = { commits: names.map((x, k) => commit(x, k ? [names[k - 1]] : [], { message: `Work ${k}\n\nAgent-Session: session_X`, at: when(k) })).reverse(), files: {}, fails: null };
+  const d = liveDesk({ [NAME]: repo });
+  const ADDRESS = addressOf(place('project', { project: projectOf(NAME).repo }));
+  try {
+    await d.open(NAME, 5);
+    await live(async ({ q, open, row, ids, to }) => {
+      open(ADDRESS, d.world());
+      assert.equal(d.desk.pageReads(NAME).keptAt, null, 'the device held no read of it');
+      assert.equal(d.desk.pageReads(NAME).done, true, 'the list is read whole');
+      const before = ids();
+      assert.ok(before.length >= 20, `${before.length} rows drawn`);
+      to(before[Math.floor(before.length / 2)]);
+      const at = row();
+
+      // main moves; what the new commit brought is asked for and not had yet
+      repo.commits = [commit('newer', ['c59'], { message: 'Newer work\n\nAgent-Session: session_X', at: '2026-12-10T18:05:00Z' }), ...repo.commits];
+      repo.fails = (it) => it.k === 'compare';
+      await d.minutes(1); // less than the three failures that make it "Can't read since"
+      const reads = d.desk.pageReads(NAME);
+      assert.equal(reads.done, false, 'the desk is checking');
+      open(ADDRESS, d.world());
+      assert.ok(q('.tl-pp.reading'), 'the page says so, its list greyed');
+      assert.deepEqual(before.filter((x) => !ids().includes(x)), [], 'every row stays drawn while the desk checks');
+      assert.deepEqual(row(), at, 'the row being read stays put');
+
+      repo.fails = null;
+      await d.minutes(4);
+      open(ADDRESS, d.world());
+      assert.equal(d.desk.pageReads(NAME).done, true);
+      assert.ok(d.events(NAME).some((e) => /Newer work/.test(e.title)), 'the new commit is on the list');
+      assert.deepEqual(row(), at, 'and still, once it has joined');
+    });
+  } finally {
+    d.stop();
   }
 });
 

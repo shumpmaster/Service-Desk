@@ -76,8 +76,9 @@ const COPIES = fs.readdirSync(HERE20).filter((f) => f.endsWith('.test.mjs')).map
 // The lines the section changes beyond the address, by S-018 line: d2-ac12 :190 and :193 (specs/S-020.md:783) and
 // :153-154 (the cases :193's sample reads, README open point S19-4); d3-ac45 :32 and :34 (:781). Also d2-ac12 :223,
 // which the section does not name: the owner's answer "Correct the one (Recommended)"
-// (decisions/questions/P-005-research-cut.md) changes its label test to the whole word "search".
-const HAND = { 'd2-ac12-13-53-56-words.test.mjs': [153, 154, 155, 190, 193, 223], 'd3-ac45-notes.test.mjs': [32, 34] };
+// (decisions/questions/P-005-research-cut.md) changes its label test to the whole word "search"; and :41, :54 and :72,
+// S-028's three edits (specs/S-028.md "Locked tests"; the owner's ruling L-0140).
+const HAND = { 'd2-ac12-13-53-56-words.test.mjs': [41, 54, 72, 153, 154, 155, 190, 193, 223], 'd3-ac45-notes.test.mjs': [32, 34] };
 
 test('ledger: each S-020 copy is its S-018 file with only the superseded tests kept, its addresses under #/t/ and nothing else but the lines the section names', () => {
   assert.ok(COPIES.length >= 8, `only ${COPIES.length} copies found`);

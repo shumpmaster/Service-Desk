@@ -9,7 +9,7 @@ import { loadOpened } from './opened-helpers.mjs';
 import { loadSandbox, byClass, findAll } from './sandbox-helpers.mjs';
 import { memStore } from './wa-fixtures.mjs';
 import { ranked, NR } from '../../src/lib/tl-waiting.js';
-import { homeModel, homeNode, needsNode, bannerNodes, badgeOf } from '../../src/lib/tl-home.js';
+import { homeModel, homeNode, needsNode, panelNodes, bannerNodes, badgeOf } from '../../src/lib/tl-home.js';
 import { shellTree, textOf, controlsOf, toHtml } from '../../src/lib/tl-shell.js';
 import { place } from '../../src/lib/tl-address.js';
 import { PLACE_KEY } from '../../src/lib/tl-place.js';
@@ -23,6 +23,7 @@ const entry = (o) => ({ project: SD, kind: 'question', name: 'Question', title: 
 const projects = (reads) => [SD, ML, PF].map((p, i) => ({ project: p, url: `https://github.com/${p}`, read: { ok: ago(1), failed: null, ...(reads && reads[i]) }, events: [], newest: null, phase: null }));
 const draw = (m, screen) => shellTree({ place: place(screen), notFound: null, desk: { banners: bannerNodes(m.status), badge: badgeOf(m) } },
   { home: (pl, b) => homeNode(m, b), needs: (pl, b) => needsNode(m, b) });
+const panel = (m) => ({ tag: 'section', attrs: {}, children: panelNodes(m) }); // S-028 AC4
 const find = (node, pred, out = []) => {
   if (!node || typeof node === 'string') return out;
   if (pred(node)) out.push(node);
@@ -48,12 +49,12 @@ const nine = () => ranked([
 ]);
 
 // join-test: S-020/J4
-test('AC18, AC20: Needs you\'s Waiting on you is home\'s rows, the same markup in the same order, and its sentence, heading and badge carry home\'s count', () => {
+test('AC18, AC20: Needs you\'s Waiting on you is the panel\'s rows, the same markup in the same order, and its sentence, heading and badge carry home\'s count', () => {
   const m = homeModel({ now: NOW, projects: projects(), waiting: nine() });
   const home = draw(m, 'home');
   const needs = draw(m, 'needs');
   assert.equal(rowsOf(needs).length, 9);
-  assert.deepEqual(rowsOf(needs), rowsOf(home), 'each row whole: its number, words, state and buttons with where they go');
+  assert.deepEqual(rowsOf(needs), rowsOf(panel(m)), 'each row whole: its number, words, state and buttons with where they go');
   assert.deepEqual(headingOf(needs), ['Waiting on you 9'], 'the only section: nothing else of the tab is drawn (M8)');
   assert.deepEqual([badges(needs), badges(home)], [['9'], ['9']]);
   const t = textOf(needs);
@@ -94,7 +95,7 @@ test('AC16, AC54: a project that can\'t be read, or can\'t be shown: its rows st
   const ps = projects([{}, { ok: ago(30), failed: ago(1) }]);
   const m = homeModel({ now: NOW, projects: ps, waiting: ranked([entry({ project: ML, id: 'question:Q-1' }), entry({ id: 'question:Q-2' })]) });
   const needs = draw(m, 'needs');
-  assert.deepEqual(rowsOf(needs), rowsOf(draw(m, 'home')));
+  assert.deepEqual(rowsOf(needs), rowsOf(panel(m)));
   const t = textOf(needs);
   assert.match(t, /2 things wait on you\. +Model-Lab can’t be read right now, so it may hold more\. Waiting on you 2 /);
   assert.match(t, /As last read, at 10:55 am: the desk can’t read Model-Lab now/);
@@ -121,15 +122,17 @@ test('AC14, AC15: the Stopped and Late banners are drawn once, above what waits,
 const repos = () => ({ 'Service-Desk': repo({ 'questions/P-005-open.md': '# Ruling needed: pick a colour\n', 'questions/P-005-two.md': '# Ruling needed: pick a size\n' }), 'Personal-Org-Operating-Model': repo({}), 'Model-Lab': repo({}) });
 const pageRows = (app) => byClass(app.view, 'tl-prl-row').map((r) => [r.textContent, findAll(r, (e) => e.tag === 'a').map((a) => a.attrs.href)]);
 
-test('the page: Needs you draws home\'s rows from the desk\'s reads, a row opens its sheet, and going back to it finds it at its own address', async () => {
+test('the page: Needs you draws what waits from the desk\'s reads, a row opens its sheet, and going back to it finds it at its own address', async () => {
   const app = await loadSandbox({ config: CONFIG, repos: repos(), hash: '#/t/' });
   try {
     await app.advance(1000);
-    const home = pageRows(app);
-    assert.equal(home.length, 2);
+    assert.equal(pageRows(app).length, 0, 'home draws no waiting card (S-028 AC6)');
+    assert.equal(byClass(app.view, 'tl-nbar').length, 1, 'the bar stands on it');
     await app.go('#/t/needs');
     assert.equal(app.loc.hash, '#/t/needs');
-    assert.deepEqual(pageRows(app), home);
+    assert.equal(byClass(app.view, 'tl-nbar').length, 0, 'and not on the page that is that list');
+    const home = pageRows(app);
+    assert.equal(home.length, 2);
     assert.equal(byClass(app.view, 'tl-empty').length, 0, 'no empty frame');
     const href = home[0][1][0];
     await app.go(href);
@@ -177,12 +180,15 @@ test('AC10, AC48: a reload at #/t/needs keeps the address and the place; Back fr
     assert.equal(app.loc.hash, '#/t/needs');
     assert.equal(byClass(app.view, 'tl-ny').length, 1);
     assert.equal(window.scrollY, 320, 'the reload ends where the owner was');
+    let first = null;
     for (const [at, y] of [['#/t/needs', 300], ['#/t/', 410]]) {
       await app.go(at);
       await app.advance(1000);
       w.to(y);
       await app.advance(50); // tapped before the 200 ms the scroll is kept after
-      const sheet = pageRows(app)[0][1][0];
+      const row = pageRows(app)[0]; // home draws no waiting card (S-028 AC6): its own address is used there
+      const sheet = row ? row[1][0] : first;
+      first = sheet;
       await app.go(sheet);
       assert.equal(window.scrollY, 0, `${at}: a place not seen before opens at its top`);
       await app.advance(1000);

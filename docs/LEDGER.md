@@ -2572,3 +2572,18 @@ options_considered: count the 3½ minutes from when the records are asked for; p
 decided_by: chief-of-staff (L-0070)
 proposed_by: check-author
 reversibility: reversible
+
+## L-0185 — S-033 J1: a set without its packed file is not made again for that
+date: 2026-12-24
+type: ruling
+supersedes: []
+spec: S-033
+scope: P-005
+expires: never
+asked: S-033 leaves open whether the list's job makes main's set again when its packed file was left out, or when the set dates from before the change. S-033's locked checks test it neither way.
+decision: It does not. The plan's words that the job "must know the new name where it looks for a set" (specs/S-033.md:84) are read as: it may find that file there or not, and a set with its list and today's records is whole. Today's file serves the phone until the next push to main makes a new set. Otherwise a packed file that always differed would be made again on every run.
+licenses_next: S-033's second part
+options_considered: make the set again until its packed file is there
+decided_by: chief-of-staff (L-0070)
+proposed_by: check-author
+reversibility: reversible

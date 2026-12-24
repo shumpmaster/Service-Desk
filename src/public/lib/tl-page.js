@@ -561,12 +561,14 @@ export function pageModel(input) {
   const atWork = { project, runs: pipeline === 'unknown' ? [] : runs, sessions: open_.map((s) => s.session), pipeline };
   const phase = phaseOfList(lp);
   // the map card (piece 11): its drawing worked out once for each list built, the owner's choices kept for the opening
-  const mapBaseV = mapBase({ lp: { ...lp, rows: lp.stations }, phase, plan: plans.size > 0, from: win.from, to: win.to, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null, plans });
+  const offMain = new Set(list(input.offMain));
+  const mapBaseV = mapBase({ lp: { ...lp, rows: lp.stations }, phase, plan: plans.size > 0, from: win.from, to: win.to, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null,
+    offMain, carriers: input.carriers instanceof Map ? input.carriers : null, drafts: list(input.drafts), plans });
   const mm = noList ? null : mapModel(mapBaseV, mapState(view), { auto, waiting });
   return { now, tz, project, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line, asOf, net: input.net || null, readsAll: input.readsAll === true, mm, lpRows: rows, noList,
     lastMoved: noList && Number.isFinite(ms(input.lastMoved)) ? ms(input.lastMoved) : null,
     read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, pullsFailed: input.pullsFailed || null, tree, window: win, isOpen, auto, inWindow, target: named && target ? target.row.event.id : null,
-    waiting, stepsAt: new Set(waiting.map((x) => heldEvent(events, x.event)).filter(Boolean)), soFar, offMain: new Set(list(input.offMain)), quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
+    waiting, stepsAt: new Set(waiting.map((x) => heldEvent(events, x.event)).filter(Boolean)), soFar, offMain, quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
     projects: list(input.projects), phase, sheet: input.sheet || null, reader: typeof input.reader === 'string' ? input.reader : null, opened: input.opened || null,
     rolls: view.rolls instanceof Map ? view.rolls : new Map(),
     more: input.more === true && parts.main, events, allSessions: list(input.sessions), files: input.files && typeof input.files === 'object' ? input.files : {},
@@ -1532,7 +1534,8 @@ export function mapCardNode(m, look) {
   if (!m.mm) return null;
   if (look !== undefined) m.mm = m.mm.at(look);
   const at = m.target ? (m.events.find((e) => e.id === m.target) || {}).number : null;
-  return mapNode(m, m.mm, cutCounts(m.mm, m.lpRows), typeof at === 'string' ? at : null, m.aheadModel || null);
+  // greyed for reading, the card draws no filter: its cuts' counts wait for the drawing that has one (S-030 AC6)
+  return mapNode(m, m.mm, m.parts.events ? cutCounts(m.mm, m.lpRows) : null, typeof at === 'string' ? at : null, m.aheadModel || null);
 }
 
 // ---------- a step that no longer waits on the owner (J13's "a step no longer waiting → its sheet as done", AC24, AC48) ----------

@@ -16,6 +16,10 @@ For S-027 AC9 (specs/S-027.md). The rest of the timeline's notes (S-020 AC45) co
 | "Reading every record, which can take …" | No ready-made list could be used, so your phone is reading everything itself. It switches to a list if one arrives before it is done. |
 | "3+", or "so far, may be more" | Three things are known to need you, and some projects are still being checked. What needs you always comes from GitHub, never from a ready-made list. |
 
+**How long the grey lasts.** On a normal signal it should go within about 20 seconds. The desk makes at most 12 calls a minute while a page fills, and the pull requests' pages ride in the same calls as the check of main and its branches. If those calls run out, the rest goes about a minute later, as calls come free. Grey for about two minutes, with no line saying why, is a fault: tell your Chief of Staff. The one exception is a project where very much waits on you, since that is read first: with 200 questions waiting in a trial, the grey lasted about two minutes.
+
+**A known limit.** The desk reads the newest 300 pull requests in full (S-001 J12). Of an older one it sees whether it is open, and its merge on main. If an older one was renamed after its merge, or closed without merging, the page does not say so.
+
 ## Where the lists are
 Each project's repository has a job, `desk-ready-list`, and a release of the same name that holds two files a set, named `<version>-<commit>-list.json.gz` and `<version>-<commit>-reads.json.gz`. The newest three sets of each of the two newest versions are kept. Making one is expected to take about a minute. The job runs after a push to main. The agents' own merges are no such push, so:
 - **Service-Desk:** the agents' merge starts the job itself. It also runs by itself every six hours, as a backstop.

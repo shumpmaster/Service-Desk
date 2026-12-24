@@ -3,6 +3,7 @@
 // It writes down when each request was made, when each piece went out, and when the page gave the request up. Check
 // author, written from specs/S-033.md (frozen 2026-12-24) before any work exists. Stdlib only. Not a test file.
 import http from 'node:http';
+import { Readable } from 'node:stream';
 import zlib from 'node:zlib';
 
 // startLine(url, { now, speed, plan, change, mbit, readsMbit })
@@ -11,20 +12,21 @@ import zlib from 'node:zlib';
 //             given), 'quiet' (half the file is shared out so, then nothing more ever comes), 'cut' (the same, but the
 //             connection is lost at the last of them).
 //   change(path, text)   the proof's hand on a page file
+//   serve(u)  an answer in the place of the desk's server, or null: an older server's, or the proof's
 //   mbit      one line's speed, shared by everything that comes down; readsMbit(bytes): the records' own, if another
 // `sent` lists what went down a slow line, packed: { path, at, bytes }. `asks` lists the ready-made files asked for: { part, at, pieces: [when], done, ended }: `ended` is when the page let
 // go of a request that was not done.
-export async function startLine(url, { now, speed, plan = () => null, change = null, mbit = null, readsMbit = null }) {
+export async function startLine(url, { now, speed, plan = () => null, change = null, mbit = null, readsMbit = null, serve = () => null }) {
   const asks = []; const sent = []; const to = new URL(url); let free = 0; let open = true;
   const until = (ms) => new Promise((k) => setTimeout(k, Math.max(0, (ms - now()) / speed)));
   // The shared line: each chunk takes its turn, so two downloads at once share it.
   // A timer that fires late is made up for, by up to half a second, so the line is no slower than it says.
   const turn = async (bytes, rate) => { free = Math.max(free, now() - 500) + (bytes * 8) / (rate * 1000); await until(free); };
-  const server = http.createServer((req, res) => {
+  const server = http.createServer(async (req, res) => {
     const u = new URL(req.url, url); const ready = u.pathname === '/api/ready'; const at = now(); let gone = false;
     const a = ready ? { part: u.searchParams.get('part'), project: u.searchParams.get('project'), query: Object.fromEntries(u.searchParams), at, pieces: [], done: null, ended: null } : null; if (a) { a.n = asks.filter((x) => x.part === a.part).length + 1; asks.push(a); }
     res.on('close', () => { gone = true; if (a && a.done === null) a.ended = now(); });
-    const up = http.request({ host: to.hostname, port: to.port, path: req.url, method: req.method, headers: req.headers /* its host too: the desk takes no POST whose origin is not its own */ }, (r) => {
+    const own = await serve(u); const send = (r) => {
       const c = []; r.on('data', (d) => c.push(d)); r.on('error', () => res.destroy());
       r.on('end', async () => {
         let b = Buffer.concat(c); const h = { ...r.headers }; delete h['content-length']; delete h['transfer-encoding']; delete h.connection;
@@ -48,7 +50,9 @@ export async function startLine(url, { now, speed, plan = () => null, change = n
           if (a) a.done = now(); res.end();
         } catch { res.destroy(); }
       });
-    });
+    };
+    if (own) { req.resume(); send(Object.assign(Readable.from([Buffer.from(await own.arrayBuffer())]), { statusCode: own.status, headers: Object.fromEntries(own.headers) })); return; }
+    const up = http.request({ host: to.hostname, port: to.port, path: req.url, method: req.method, headers: req.headers /* its host too: the desk takes no POST whose origin is not its own */ }, send);
     up.on('error', () => res.destroy()); req.pipe(up);
   });
   await new Promise((k) => server.listen(0, '127.0.0.1', k));

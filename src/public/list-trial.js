@@ -1,0 +1,150 @@
+// The list trial (spec S-032, the first step): whether a phone hands a gzipped file over while it is still arriving. A
+// page linked from nowhere, for one try on the owner's iPhone; S-032's build takes it away. It reads today's list three
+// times from the desk's own address and keeps nothing. All times are milliseconds since that try asked.
+
+export const ADDRESS = '/api/ready?project=shumpmaster%2FService-Desk&version=1&part=list'; // as early.js asks for it
+export const TRIES = 3;
+export const FIRST = 100 * 1024; // the first 100 KB, counted after unpacking
+export const QUICK_MS = 1_000; // a try whose pieces all came within this doesn't count
+export const LIMIT_MS = 90_000; // as long as the desk itself waits for a list
+
+export const YES = 'Yes. Your phone can read the list while it is still arriving';
+export const NO = 'No. Your phone could only read it once all of it had come';
+export const FAST = 'Too fast to tell. Try again on a weaker signal';
+
+/** A failure in words for the page. */
+class Told extends Error {}
+const SIGN_IN = 'Your sign-in has run out. Reload this page, sign in, and try again.';
+
+/** Why an answer other than the list came, in plain words. */
+export function refusedWords(status, retryAfter = null) {
+  // an address that sends the page on to the sign-in page answers 0 here
+  if (status === 0 || status === 401 || status === 403) return SIGN_IN;
+  if (status === 404) return 'There is no list to read just now. Try again in 15 minutes.';
+  if (status === 429) {
+    const s = Number(retryAfter);
+    return `GitHub's limit is reached. Try again in ${s > 60 ? `${Math.ceil(s / 60)} minutes` : 'a minute'}.`;
+  }
+  return `The desk couldn't get the list (answer ${status}). Try again in a minute.`;
+}
+
+/**
+ * One try: { answered, first, read, last, came, pieces }. `answered` is when the answer began, `first` and `came` when the
+ * first and the newest piece of the file came, `read` when its first 100 KB could be read, `last` when all of it could.
+ */
+export async function oneTry({ fetch, now, limit = LIMIT_MS }) {
+  const ctl = new AbortController();
+  let late = false;
+  const timer = setTimeout(() => { late = true; ctl.abort(); }, limit);
+  const began = now();
+  const since = () => now() - began;
+  try {
+    const res = await fetch(ADDRESS, { credentials: 'same-origin', redirect: 'manual', cache: 'no-store', signal: ctl.signal });
+    const t = { answered: since(), first: null, read: null, last: null, came: null, pieces: 0 };
+    if (res.status !== 200) throw new Told(refusedWords(res.status, res.headers.get('retry-after')));
+    if (!res.body || typeof DecompressionStream !== 'function') throw new Told("This browser can't unpack a file as it arrives. The trial needs iOS 16.4 or later.");
+    const unpack = new DecompressionStream('gzip');
+    const into = unpack.writable.getWriter();
+    let spoilt = false;
+    const spoil = () => { spoilt = true; };
+    const arriving = (async () => {
+      for (const r = res.body.getReader(); ;) {
+        const { done, value } = await r.read();
+        if (done) break;
+        t.came = since();
+        if (t.first === null) t.first = t.came;
+        t.pieces += 1;
+        // not waited for, so that unpacking never holds up the next piece's time
+        into.write(value).catch(spoil);
+      }
+      into.close().catch(spoil);
+    })();
+    const reading = (async () => {
+      let n = 0;
+      for (const r = unpack.readable.getReader(); ;) {
+        const { done, value } = await r.read();
+        if (done) break;
+        n += value.length;
+        if (t.read === null && n >= FIRST) t.read = since();
+      }
+      t.last = since();
+      if (t.read === null) throw new Error('too short');
+    })().catch(() => { spoilt = true; });
+    await arriving;
+    await reading;
+    if (spoilt) throw new Told("The list came, but it couldn't be unpacked. Try again.");
+    return t;
+  } catch (e) {
+    if (e instanceof Told) throw e;
+    throw new Told(late ? `The list hadn't all come after ${Math.round(limit / 1000)} seconds. Try again on a stronger signal.` : 'The connection dropped before all of the list came. Try again.');
+  } finally {
+    clearTimeout(timer);
+    ctl.abort(); // nothing of a try that failed goes on arriving during the next
+  }
+}
+
+/**
+ * What one try shows: 'yes', 'no' or 'fast' (it doesn't count). The pass mark: the first 100 KB could be read before half
+ * the time from the first piece to the last had gone. Pieces that all came within a second don't count, unless the
+ * answer itself had begun more than a second before the first: then the phone held the file back until it had it all.
+ */
+export function shows(t) {
+  if (t.came - t.first <= QUICK_MS) return t.first - t.answered > QUICK_MS ? 'no' : 'fast';
+  return t.read - t.first < (t.came - t.first) / 2 ? 'yes' : 'no';
+}
+
+/** The answer over all the tries: any that failed the mark is a no; a yes needs every one of them. */
+export function answerOf(tries) {
+  const all = tries.map(shows);
+  if (all.includes('no')) return NO;
+  return all.length === TRIES && all.every((s) => s === 'yes') ? YES : FAST;
+}
+
+const seconds = (ms) => `${(ms / 1000).toFixed(2)} s`;
+
+/** The page: its button, its answer in large words and a card for each try. */
+export function start(doc, { fetch, now }) {
+  const [go, answer, list] = ['go', 'answer', 'tries'].map((id) => doc.getElementById(id));
+  const make = (tag, words) => { const el = doc.createElement(tag); el.textContent = words; return el; };
+  const say = (words, look = '') => { answer.textContent = words; answer.className = look; };
+  const card = (t, i) => {
+    const li = doc.createElement('li');
+    li.append(make('h2', `Try ${i}`));
+    for (const [words, ms] of [['The answer began', t.answered], ['First piece came', t.first], ['First 100 KB could be read', t.read], ['Last piece could be read', t.last]]) {
+      const p = doc.createElement('p');
+      p.append(make('span', words), make('b', seconds(ms)));
+      li.append(p);
+    }
+    li.append(make('p', `Came in ${t.pieces} ${t.pieces === 1 ? 'piece' : 'pieces'}`));
+    list.append(li);
+  };
+  const run = async () => {
+    if (go.disabled) return;
+    go.disabled = true;
+    list.textContent = '';
+    let left = false;
+    const look = () => { if (doc.visibilityState === 'hidden') left = true; };
+    doc.addEventListener('visibilitychange', look);
+    try {
+      const tries = [];
+      while (tries.length < TRIES) {
+        say(`Try ${tries.length + 1} of ${TRIES}…`, 'busy');
+        const t = await oneTry({ fetch, now });
+        // a phone slows a page nobody is looking at, so its times would say nothing
+        if (left) throw new Told('The page was left before it finished. Try again, and keep it open.');
+        tries.push(t);
+        card(t, tries.length);
+      }
+      say(answerOf(tries));
+    } catch (e) {
+      say(left ? 'The page was left before it finished. Try again, and keep it open.' : e instanceof Told ? e.message : 'Something went wrong on this page. Reload it and try again.', 'failed');
+    } finally {
+      doc.removeEventListener('visibilitychange', look);
+      go.disabled = false;
+    }
+  };
+  go.addEventListener('click', run);
+  return run;
+}
+
+if (typeof document !== 'undefined' && document.getElementById('go')) start(document, { fetch: (u, i) => window.fetch(u, i), now: () => performance.now() });

@@ -5,17 +5,22 @@
 //   node tools/build.mjs --write  regenerate lib/config.js and public/lib/ from their sources
 //
 // The deploy job runs no build and installs nothing under src/, so every file it serves is
-// committed. Two kinds are generated, and the check fails when either is stale:
+// committed, or joined from committed files with its fingerprint committed. The joined files are
+// app.js, early.js, tl-build.js and index.html (spec S-029, tools/join.mjs). Three kinds are
+// generated, and the check fails when any is stale:
 //   - lib/config.js, from config/projects.json (J7), which the Functions and the page import;
 //   - public/lib/<file>, byte-identical copies of the page's modules in lib/, because only
-//     public/ is served.
-// It uses nothing but Node's standard library.
+//     public/ is served;
+//   - joined.json, which names the joined files' fingerprints and what went into each. The check
+//     joins again and compares; the joined files themselves are never written here.
+// It uses Node's standard library and, for the join, the esbuild that `npm --prefix src ci` installs.
 
 import { readFileSync, writeFileSync, readdirSync, existsSync, statSync, mkdirSync, unlinkSync } from 'node:fs';
 import { join, dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateConfig } from '../lib/configcheck.js';
 import { drawIcon, SIZES as ICON_SIZES } from './icons.mjs';
+import { joinPage, recordErrors, recordText } from './join.mjs';
 
 const SRC = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const WRITE = process.argv.includes('--write');
@@ -180,6 +185,16 @@ try {
 for (const size of ICON_SIZES) {
   const f = join(SRC, 'public', 'icons', `desk-${size}.png`);
   if (!existsSync(f) || !readFileSync(f).equals(drawIcon(size))) errors.push(`public/icons/desk-${size}.png is stale or missing; run \`node src/tools/icons.mjs\``);
+}
+
+// S-029 AC2: the join, made again from these files, is the one joined.json names. Last, as it reads what sync wrote.
+try {
+  const { record, errors: wrong } = await joinPage(join(SRC, 'node_modules/esbuild'));
+  errors.push(...wrong);
+  if (WRITE && errors.length === 0) writeFileSync(join(SRC, 'joined.json'), recordText(record));
+  for (const e of recordErrors(record)) errors.push(`${e}; run \`npm --prefix src run sync\``);
+} catch (e) {
+  errors.push(e.code === 'MODULE_NOT_FOUND' ? 'the joining tool is not installed; run `npm --prefix src ci`' : `the page's code can't be joined: ${e.message}`);
 }
 
 if (errors.length) {

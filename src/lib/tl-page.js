@@ -1169,7 +1169,7 @@ const TURNING = new Set(['stop', 'card', 'decision', 'question', 'answer', 'ruli
  * missing card is done, and keeps that state, while a step it filed waits.
  */
 function asListed(e, m) {
-  if (e.waits_on_owner !== true && m.stepsAt.has(e.id)) return { ...e, waits_on_owner: true };
+  if (e.waits_on_owner !== true && m.stepsAt.has(e.id)) return { ...e, waits_on_owner: true, filed: e.kind === 'commit' || e.kind === 'merge' };
   if (e.waits_on_owner === true || (e.kind !== 'pull request' && e.kind !== 'deploy')) return e;
   const on = m.waiting.some((w) => { const x = /^(pr|deploy):(\d+)/.exec(String(w.id)); return x && (x[1] === 'pr') === (e.kind === 'pull request') && new RegExp(`/(?:pull|actions/runs)/${x[2]}(?:/|$)`).test(String(e.source)); });
   return on ? { ...e, state: 'waiting on you', state_word: stateWord('waiting on you'), waits_on_owner: true } : e;
@@ -1238,9 +1238,10 @@ function eventHead(e, t, m) {
   const you = ownerMark(e);
   // EventWeight v37: the kind, a plain state, the time and the number on one small line; only a state that needs a look
   // (failed, stopped, waiting on the owner, stalled) is a tag, before the title. A decision's writer is named as its
-  // writer, never as if it had decided (AC3)
-  const loud = tone === 'bad' || tone === 'wait' || st === 'stalled' || Boolean(you && you.waits);
-  const wrote = you ? (e.writer && e.writer !== NR ? `written by ${writerWords(e.writer)}` : `writer ${NR}`) : writerWords(e.writer);
+  // writer, never as if it had decided (AC3). A commit that filed what waits keeps its small line and gains the tag: a
+  // ready-made list, greyed, can't know that the step waits, and may say nothing the confirmed row doesn't (S-027 AC2)
+  const loud = tone === 'bad' || tone === 'wait' || st === 'stalled' || Boolean(you && you.waits && !e.filed);
+  const wrote = you && !e.filed ? (e.writer && e.writer !== NR ? `written by ${writerWords(e.writer)}` : `writer ${NR}`) : writerWords(e.writer);
   const small = [kindWords(e), loud ? null : e.state_word || NR, t == null ? null : clockWords(t, m.now, m.tz), wrote].filter(Boolean).join(' · ');
   const tags = [loud && !(you && you.waits) ? n('span', { class: `tl-state ${tone}` }, e.state_word || NR) : null, you ? ownerMarkNode(you) : null, markNodes(e)].flat().filter(Boolean);
   // NewMark: a new row's dot before its small line

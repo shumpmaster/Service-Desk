@@ -162,20 +162,31 @@ $('list').innerHTML = D.map((e) => typeof e === 'string' ? `<h2 class="day">${e}
 const L = [['#601', 1, 7, 1, 3], ['#603', 3, 12, 2, 4], ['#605', 8, 15, 1, 3], ['#608', 10, 21, 3, 5], ['#610', 16, 24, 1, 4], ['#611', 18, 31, 2, 6], ['#613', 23, 34, 4, 4], ['#614', 26, 36, 1, 4], ['#615', 32, 41, 3, 4], ['#616', 35, 44, 2, 4], ['#617', 38, 47, 1, 3], ['open', 42, 49, 4, 3], ['#612', 19, 30, 5, 3]];
 const TITLES = ['Rows keep their place', 'The bell remembers', 'Opening screen', 'Faster first rows', 'Smaller cards', 'A thin bar'], STEP = 26, W = 50 * STEP;
 function map() {
-  const h = 278, m = 248, y = (n) => m - n * 40;
+  NAMES.length = 0; const h = 278, m = 248, y = (n) => m - n * 40;
   let cs = `<path d="M0 ${m}H${W}" stroke="var(--card)" stroke-width="8"/>`, s = `<path d="M0 ${m}H${W}" stroke="var(--lane)" stroke-width="3"/>`;
-  L.forEach(([n, a, b, l, k], i) => { const x = a * STEP, z = b * STEP, open = n === 'open', c = 'var(--lane)', title = open ? 'Branch map in glass' : TITLES[i % 6], top = l > 4;
+  L.forEach(([n, a, b, l, k], i) => { const x = a * STEP, z = b * STEP, open = n === 'open', c = 'var(--lane)', title = open ? 'Branch map in glass' : TITLES[i % 6], top = l > 4 && opt.map === 'fills';
     const d = `M${x} ${m}C${x + 12} ${m} ${x + 8} ${y(l)} ${x + 24} ${y(l)}H${z - 24}${open ? '' : `C${z - 8} ${y(l)} ${z - 12} ${m} ${z} ${m}`}`;
     cs += `<path d="${d}" fill="none" stroke="var(--card)" stroke-width="7"/>`; for (let j = 0; j < k; j++) cs += `<circle cx="${x + 30 + j * (z - x - 60) / (k - 1)}" cy="${y(l)}" r="7" fill="var(--card)"/>`; if (!open) cs += `<circle cx="${z}" cy="${m}" r="8" fill="var(--card)"/>`;
     s += `<path d="M${x} ${m}C${x + 12} ${m} ${x + 8} ${y(l)} ${x + 24} ${y(l)}H${z - 24}${open ? '' : `C${z - 8} ${y(l)} ${z - 12} ${m} ${z} ${m}`}" fill="none" stroke="${c}" stroke-width="2" ${open ? 'stroke-dasharray="4 4"' : ''}/>`;
     for (let j = 0; j < k; j++) s += `<circle cx="${x + 30 + j * (z - x - 60) / (k - 1)}" cy="${y(l)}" r="4" fill="${open && j === k - 1 ? 'light-dark(#d3a147,#bf9240)' : i === 2 && j === 1 ? 'light-dark(#d56b5e,#bf5549)' : c}"${open && j === k - 1 ? ' stroke="light-dark(#90600a,#fcca6f)" stroke-width="1.5"' : i === 2 && j === 1 ? ' stroke="light-dark(#c4321f,#ff6b5a)" stroke-width="1.5"' : ''}/>`;
     if (!open) s += `<circle cx="${z}" cy="${m}" r="5" fill="var(--mdot)"/>`;
-    s += `<text x="${x + 26}" y="${y(l) + (top ? 12 : -13)}">${title} <tspan font-weight="400" fill="var(--lane)">${n}</tspan></text>`; });
-  $('lanes').innerHTML = `<svg class="cs" width="${W + 40}" height="${h}" aria-hidden="true">${cs}<circle cx="${W - 10}" cy="${m}" r="8.5" fill="var(--card)"/></svg><svg width="${W + 40}" height="${h}" aria-hidden="true">${s}<text x="6" y="${m + 18}">main</text><circle cx="${W - 10}" cy="${m}" r="6" fill="var(--nowc)" stroke="var(--nowr)" stroke-width="1.5"/><text x="${W - 22}" y="${m + 20}">Now</text></svg>`;
+    NAMES.push([x + 26, z - 6, title, n]); s += `<text class="nm" y="${y(l) + (top ? 12 : -13)}"><tspan></tspan><tspan font-weight="400" fill="var(--lane)"></tspan></text>`; });
+  $('lanes').innerHTML = `<svg class="cs" width="${W + 40}" height="${h}" aria-hidden="true">${cs}<circle cx="${W - 10}" cy="${m}" r="8.5" fill="var(--card)"/></svg><svg width="${W + 40}" height="${h}" aria-hidden="true">${s}<text id="main" y="${m + 18}">main</text><circle cx="${W - 10}" cy="${m}" r="6" fill="var(--nowc)" stroke="var(--nowr)" stroke-width="1.5"/><text id="nowt" text-anchor="end" x="${W}" y="${m + 20}">Now</text></svg>`;
   follow();
 }
 const end = () => root.scrollHeight - innerHeight;
-function follow() { const p = Math.max(0, Math.min(1, scrollY / Math.max(1, end()))), w = over.clientWidth; $('lanes').style.transform = `translate3d(${20 - p * (W + 40 - w)}px,0,0)`; }
+function follow() { const p = Math.max(0, Math.min(1, scrollY / Math.max(1, end()))), w = over.clientWidth; const dx = 20 - p * (W + 40 - w); $('lanes').style.transform = `translate3d(${dx}px,0,0)`; names(8 - dx, w - 8 - dx); }
+/* each name in sight while any of its lane is */
+const NAMES = [], pen = document.createElement('canvas').getContext('2d'), wide = (s, f) => { pen.font = `${f} 11px -apple-system,BlinkMacSystemFont,system-ui,sans-serif`; return pen.measureText(s).width * 1.02; };
+function names(a, b) {
+  document.querySelectorAll('.nm').forEach((e, i) => {
+    const [x0, x1, title, n] = NAMES[i], x = Math.max(x0, a), room = Math.min(x1, b) - x, num = wide(n, 400), gap = 3; let t = title;
+    if (wide(t, 600) + gap + num > room) { let k = t.length; do t = title.slice(0, --k).trimEnd() + '…'; while (k > 2 && wide(t, 600) + gap + num > room); if (k <= 2) t = ''; }
+    const show = num <= room, [p, q] = e.children; e.style.visibility = show ? '' : 'hidden'; if (!show) return;
+    e.setAttribute('x', x); if (p.textContent !== t) p.textContent = t; q.setAttribute('dx', t ? gap : 0); if (q.textContent !== n) q.textContent = n;
+  });
+  $('main').setAttribute('x', Math.max(6, a)); $('nowt').style.visibility = W <= b ? '' : 'hidden';
+}
 
 /* the floating bar's rule, now for every button: down 14 px hides, up 6 px or 0.6 s of rest shows */
 let last = 0, run = 0, rest = 0, quiet = 0;

@@ -2470,3 +2470,19 @@ options_considered: an entry each, which the digest has no room for
 decided_by: chief-of-staff (L-0070)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0178 — S-030's areas take its operating notes and the sheets' file, and its pull request carries S-031's trial page
+date: 2026-12-24
+type: ruling
+supersedes: []
+spec: S-030
+scope: P-005
+expires: never
+asked: S-030 AC7 asks for operating notes and a step in the weekly hand check, and the page's words about what the map leaves out stand in src/lib/tl-sheets.js; its "Areas touched" names none of the three. S-031's first step is a trial page for the owner's iPhone, which needs a preview.
+decision: S-030's areas are widened to the three files. S-031's trial page rides in its pull request, linked from nowhere and touching nothing of the desk's, so the owner has one merge and one deploy fewer. No criterion changes. The trial page of S-032 stays out until the owner has approved that plan.
+extends_scope: docs/handover/P-005/branch-map.md, docs/handover/P-005/ready-made-lists.md, src/lib/tl-sheets.js
+licenses_next: S-030's pull request, under the owner's verdict
+options_considered: a pull request of its own for the trial page, one more round for the owner
+decided_by: chief-of-staff (L-0070)
+proposed_by: chief-of-staff
+reversibility: reversible

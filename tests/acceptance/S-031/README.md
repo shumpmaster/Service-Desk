@@ -33,7 +33,7 @@ Left out, as no reader would see them: the dots of a shortened name's "…" and 
 
 ## The proof
 
-`S031_DESK=right` lays s031-standin.mjs over a desk on which S-028 and S-030 are built, and the checks should pass; `S031_DESK=other` is a second right desk, which makes other choices the plan leaves open (below), and the glass files should pass on it too; `S031_DESK=<fault>` breaks one thing, and its check should fail. The faults: `never`, `late`, `slowfade`, `nofade`, `noslip`, `bigslip`, `taps`, `hidden`, `backfades`, `motion`, `pillstays`, `menufades`, `sheetshows`, `focusfades`, `mousefades`, `stripstays`, `nostrip`, `thinveil`, `thickveil`, `thintop`, `mapflat`, `contrastglass`, `glassmenu`, `round`, `nodown`, `widehandle`, `underbar`, `panelruns`, `nocasings`, `thincasing`, `fullcase`, `mainbare`, `nameup`, `namesmeet`, `pointerslips`, `rowgoes`, `rowtaps`, `redrawn`, `nonamecase`, `casingsheard`, `casingslag`, `noring`, `oldarrow`, `greyline`, `blank`, `blankline`, `jumps`, `twice`, `pillchecks`, `plancolour`, `selfscroll`, `nobar`, `thinedge`, `dimname`, `emptyline`.
+`S031_DESK=right` lays s031-standin.mjs over a desk on which S-028 and S-030 are built, and the checks should pass; `S031_DESK=other` is a second right desk, which makes other choices the plan leaves open (below), and the glass files should pass on it too; `S031_DESK=<fault>` breaks one thing, and its check should fail. The faults: `never`, `late`, `slowfade`, `nofade`, `noslip`, `bigslip`, `taps`, `hidden`, `backfades`, `motion`, `pillstays`, `menufades`, `sheetshows`, `focusfades`, `mousefades`, `stripstays`, `nostrip`, `thinveil`, `thickveil`, `thintop`, `mapflat`, `contrastglass`, `glassmenu`, `round`, `nodown`, `widehandle`, `underbar`, `panelruns`, `nocasings`, `thincasing`, `fullcase`, `mainbare`, `nameup`, `namesmeet`, `pointerslips`, `rowgoes`, `rowtaps`, `redrawn`, `nonamecase`, `casingsheard`, `casingslag`, `noring`, `oldarrow`, `greyline`, `blank`, `blankline`, `jumps`, `twice`, `pillchecks`, `plancolour`, `selfscroll`, `nobar`, `thinedge`, `dimname`, `emptyline`, `longline`, `deadline`, `lateplain`.
 
 Run on the joined desk of S-028 and S-030 (0ed69e87) on 24 December. With the right stand-in every file but s031-broken passes whole, and each fault turns its own check red. s031-broken is red on that desk without a stand-in, for its own reason: where the map can't be drawn the page says "Can't show the desk" and shows nothing else.
 
@@ -41,7 +41,7 @@ The pointer's place is held to the pixel. The page rounds the middle of the list
 
 The stand-in can't show a page that stands while its map is broken: today's page draws nothing at all then. So AC8's checks have no right desk to pass on before the build, only today's desk to fail on.
 
-The stand-in says only what the page itself says at that moment, moved to the card's row, so a check that asks for words too early fails on it too. Where a check waits for an answer that must arrive, the page's clock runs at 5 times, not 20: at 20 the page's 30 s limit on a read is 1.5 s, which a busy machine misses. Making a desk stops the test's own process, which also answers the page's reads, for seconds; so files that make one in each case (s031-broken, s031-checking, s031-glass-foot, s031-glass-grey) run their cases one at a time, and s031-fade draws one page at a time.
+The stand-in says only what the page itself says at that moment, moved to the card's row, so a check that asks for words too early fails on it too. Where a check waits for an answer that must arrive, the page's clock runs at 5 times, not 20: at 20 the page's 30 s limit on a read is 1.5 s, which a busy machine misses. Making a desk stops the test's own process, which also answers the page's reads, for seconds; so files that make one in each case (s031-broken, s031-checking, s031-glass-foot, s031-glass-grey) run their cases one at a time, and s031-fade draws one page at a time. A check that only needs the desk to be checking takes the slow connection's words too, which rightly come after 15 s.
 
 ## Open to the build
 
@@ -53,8 +53,8 @@ The stand-in says only what the page itself says at that moment, moved to the ca
 
 ## Read here, not said in so many words
 
-- While the project can't be read, the row reads "Can't read since <time> · tap for what to do" with the red dot (L-0195, S-020 AC16).
-- A fade is timed from the picture before it to the first one after it, so two pictures' length is allowed on top of 380 ms.
+- While the project can't be read, the row reads "Can't read since <time> · tap for what to do" with the red dot, and below 380 px "Can't read since <time>" (L-0195, S-020 AC16 and AC17); the time is that of the last whole read, and the line still opens About this project.
+- A fade is timed from the picture before it to the first one after it, so two pictures' length is allowed on top of 380 ms, up to 150 ms.
 - "At the same moment" as the bar: within 60 ms, the middle of three tries. "A quarter of a second": 170 to 380 ms, as pictures are drawn.
 - A mouse pointer "on" an away button is one over the place where it stands.
 - The card's words and controls keep 16 px from the sides. The names on the lanes, and "main", are not held to it: they belong to the lanes, which run on past the sides, and the mockup has them at 8 px. "main" is held to those 8 px, and to a casing of 3 px like any name.

@@ -4,7 +4,7 @@
 // join-test: S-030/J2
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { NR, pageModel } from '../../src/lib/tl-page.js';
+import { NR, mapCardNode, pageModel } from '../../src/lib/tl-page.js';
 import { carriersOf } from '../../src/lib/pullcommits.js';
 import { numberEvents } from '../../src/lib/eventnumbers.js';
 import { centreY, cutCounts, keepCentre, mapNode } from '../../src/lib/tl-map.js';
@@ -266,4 +266,23 @@ test('AC4: the window\'s size changes just after a drawing: the pointer goes to 
     keepOnPage(null);
     assert.equal(now, middle(), 'not put back at the line it had in the old window');
   });
+});
+
+test('AC6: while the map is grey its filter is not drawn, so its cuts are not counted; they are in the drawing that ends the grey', () => {
+  const events = [ev(1, 'commit', { links: pull(20) }), opened(2, 20), ev(3, 'review', { links: pull(20) })];
+  const card = (over) => {
+    const m = modelOf(events, over);
+    const rows = m.lpRows;
+    let counted = 0;
+    m.lpRows = { [Symbol.iterator]() { counted += 1; return rows[Symbol.iterator](); } };
+    return { html: toHtml(mapCardNode(m)), counted };
+  };
+  const grey = card({ unreadParts: { plan: true, records: true, branches: true } });
+  assert.match(grey.html, /class="tl-mc[^"]* reading/);
+  assert.match(grey.html, /class="tl-bm-stand"[^>]*height="\d+"/, 'as tall as its lanes need');
+  assert.doesNotMatch(grey.html, /data-map-panel/);
+  assert.equal(grey.counted, 0);
+  const drawn = card({});
+  assert.match(drawn.html, /Reviews and checks<span> 1<\/span>/);
+  assert.ok(drawn.counted > 0);
 });

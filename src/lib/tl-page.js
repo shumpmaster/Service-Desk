@@ -1534,7 +1534,8 @@ export function mapCardNode(m, look) {
   if (!m.mm) return null;
   if (look !== undefined) m.mm = m.mm.at(look);
   const at = m.target ? (m.events.find((e) => e.id === m.target) || {}).number : null;
-  return mapNode(m, m.mm, cutCounts(m.mm, m.lpRows), typeof at === 'string' ? at : null, m.aheadModel || null);
+  // greyed for reading, the card draws no filter: its cuts' counts wait for the drawing that has one (S-030 AC6)
+  return mapNode(m, m.mm, m.parts.events ? cutCounts(m.mm, m.lpRows) : null, typeof at === 'string' ? at : null, m.aheadModel || null);
 }
 
 // ---------- a step that no longer waits on the owner (J13's "a step no longer waiting → its sheet as done", AC24, AC48) ----------

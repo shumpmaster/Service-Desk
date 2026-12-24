@@ -49,9 +49,12 @@ async function page(d) {
   const els = {};
   const doc = { visibilityState: 'visible', createElement: (t) => new FakeElement(t, doc), getElementById: (id) => els[id],
     addEventListener: (t, fn) => heard.set(t, fn), removeEventListener: (t) => heard.delete(t) };
-  for (const [id, tag] of [['go', 'button'], ['answer', 'p'], ['tries', 'ol']]) els[id] = new FakeElement(tag, doc);
+  for (const [id, tag] of [['go', 'button'], ['answer', 'p'], ['tries', 'table']]) els[id] = new FakeElement(tag, doc);
   const run = start(doc, d);
-  return { doc, els, heard, run, cards: () => els.tries.children.map((li) => li.textContent) };
+  // each try's column of the table, read down: every row's words, then its figure
+  const rows = () => els.tries.children.map((tr) => tr.children.map((c) => c.textContent));
+  const cards = () => (rows()[0] || ['']).slice(1).map((_, i) => rows().map((x) => x[0] + x[i + 1]).join(''));
+  return { doc, els, heard, run, cards };
 }
 
 test('S-032 trial: a file handed over in pieces is a yes, in all three tries, each with its times', async () => {
@@ -66,8 +69,10 @@ test('S-032 trial: a file handed over in pieces is a yes, in all three tries, ea
   assert.equal(d.asked.length, TRIES);
   const cards = p.cards();
   assert.equal(cards.length, TRIES);
+  assert.equal(p.els.tries.hidden, false);
+  assert.equal(p.els.tries.children.length, 7, 'one small table, so that one screenshot holds all three');
   cards.forEach((c, i) => {
-    assert.match(c, new RegExp(`^Try ${i + 1}The desk waited on GitHub0\\.40 sThe answer began0\\.50 sFirst piece came0\\.50 sFirst eighth of the list could be read(\\d\\.\\d\\d) sLast piece could be read7\\.70 sCame in 10 pieces$`));
+    assert.match(c, new RegExp(`^Try ${i + 1}The desk waited on GitHub0\\.40 sThe answer began0\\.50 sFirst piece came0\\.50 sFirst eighth of the list could be read(\\d\\.\\d\\d) sLast piece could be read7\\.70 sPieces it came in10$`));
     // an eighth of the text is in the second of the ten pieces, not in the first
     const read = Number(/read(\d\.\d\d) s/.exec(c)[1]);
     assert.ok(read >= 1.3 && read < 4.1, c);
@@ -154,7 +159,7 @@ test('S-032 trial: a failure is said in plain words, with no answer given', asyn
     await p.run();
     assert.match(p.els.answer.textContent, words);
     assert.equal(p.els.answer.className, 'failed');
-    assert.equal(p.cards().length, 0);
+    assert.deepEqual([p.cards().length, p.els.tries.hidden], [0, true]);
     assert.equal(p.els.go.disabled, false, 'it can be tried again');
   }
   assert.match(refusedWords(429, null), /in a minute/);

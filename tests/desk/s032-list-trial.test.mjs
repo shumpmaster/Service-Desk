@@ -7,27 +7,27 @@ import { randomBytes } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ADDRESS, FAST, FIRST, LIMIT_MS, NO, TRIES, YES, answerOf, oneTry, refusedWords, shows, start } from '../../src/public/list-trial.js';
+import { ADDRESS, FAST, LIMIT_MS, NO, TRIES, YES, answerOf, oneTry, refusedWords, shows, start } from '../../src/public/list-trial.js';
 import { readyAsked } from '../../src/lib/readyserve.js';
 import CONFIG from '../../src/lib/config.js';
 import { FakeElement } from './fake-dom.mjs';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../../src/public');
-const FILE = gzipSync(randomBytes(400_000).toString('hex')); // about 460 KB, 800 KB unpacked
+const FILE = gzipSync(randomBytes(800_000).toString('hex')); // about 900 KB, 1.6 MB of text
 const wait = (ms) => new Promise((k) => setTimeout(k, ms));
 
 /**
  * The desk's address as the page sees it, on a clock that moves only when the stand-in moves it. Each try begins to
- * answer after 500 ms; `arrive(give, pass, fail)` then hands pieces over and lets time pass.
+ * answer after `begins` ms; `arrive(give, pass, fail)` then hands pieces over and lets time pass.
  */
-function desk(arrive, { status = 200, headers = {}, type } = {}) {
+function desk(arrive, { status = 200, headers = {}, type, begins = 500 } = {}) {
   let clock = 0;
   const asked = [];
   // a moment of real time first, for the page to unpack what it has; then the clock moves
   const pass = async (ms) => { await wait(20); clock += ms; };
   return { asked, now: () => clock, fetch: async (url, init) => {
     asked.push([url, init]);
-    await pass(500);
+    await pass(begins);
     if (type) return { type, status: 0, headers: new Headers(), body: null };
     if (status !== 200) return new Response('{}', { status, headers });
     return new Response(new ReadableStream({ async start(c) {
@@ -66,8 +66,10 @@ test('S-032 trial: a file handed over in pieces is a yes, in all three tries, ea
   const cards = p.cards();
   assert.equal(cards.length, TRIES);
   cards.forEach((c, i) => {
-    assert.match(c, new RegExp(`^Try ${i + 1}The answer began0\\.50 sFirst piece came0\\.50 sFirst 100 KB could be read(\\d\\.\\d\\d) sLast piece could be read7\\.70 sCame in 10 pieces$`));
-    assert.ok(Number(/read(\d\.\d\d) s/.exec(c)[1]) < 4.1, c);
+    assert.match(c, new RegExp(`^Try ${i + 1}The answer began0\\.50 sFirst piece came0\\.50 sFirst eighth of the list could be read(\\d\\.\\d\\d) sLast piece could be read7\\.70 sCame in 10 pieces$`));
+    // an eighth of the text is in the second of the ten pieces, not in the first
+    const read = Number(/read(\d\.\d\d) s/.exec(c)[1]);
+    assert.ok(read >= 1.3 && read < 4.1, c);
   });
 });
 
@@ -76,7 +78,16 @@ test('S-032 trial: a file handed over whole, in one piece or many at once, is a 
     const p = await page(desk(whole(6000, n)));
     await p.run();
     assert.equal(p.els.answer.textContent, NO);
-    assert.match(p.cards()[0], /The answer began0\.50 sFirst piece came6\.50 sFirst 100 KB could be read6\.50 sLast piece could be read6\.50 s/);
+    assert.match(p.cards()[0], /The answer began0\.50 sFirst piece came6\.50 sFirst eighth of the list could be read6\.50 sLast piece could be read6\.50 s/);
+  }
+});
+
+test('S-032 trial: an answer that begins only after seconds, with all of it at once, is a no with its times as they are', async () => {
+  for (const arrive of [whole(0), whole(0, 10), inPieces(50)]) {
+    const p = await page(desk(arrive, { begins: 6000 }));
+    await p.run();
+    assert.equal(p.els.answer.textContent, NO);
+    assert.match(p.cards()[0], /The answer began6\.00 sFirst piece came6\.00 s/);
   }
 });
 
@@ -94,18 +105,22 @@ test('S-032 trial: the pass mark, at its edges', () => {
   assert.equal(shows(t({ read: 2599 })), 'yes');
   assert.equal(shows(t({ read: 2600 })), 'no', 'half the time had gone');
   assert.equal(shows(t({ read: 4600 })), 'no', 'pieces came, but nothing could be read until the end');
-  assert.equal(shows(t({ came: 1600 })), 'fast');
-  assert.equal(shows(t({ came: 1500 })), 'fast');
+  assert.equal(shows(t({ came: 1600, last: 1600 })), 'fast');
+  assert.equal(shows(t({ came: 1601, last: 1601 })), 'yes', 'just over a second counts');
+  const at = (last) => t({ answered: last - 200, first: last - 100, read: last, came: last, last });
+  assert.equal(shows(at(3000)), 'fast');
+  assert.equal(shows(at(3001)), 'no', 'over three seconds, and all of it at once');
+  assert.equal(shows(t({ answered: 500, first: 1501, read: 1600, came: 1600, last: 1600 })), 'no', 'held for over a second');
   assert.equal(shows(t({ answered: 500, first: 4500, read: 4600 })), 'no');
   assert.equal(answerOf([t(), t(), t()]), YES);
-  assert.equal(answerOf([t(), t(), t({ came: 1500 })]), FAST, 'a yes needs all three');
-  assert.equal(answerOf([t({ came: 1500 }), t({ read: 4000 }), t()]), NO);
+  assert.equal(answerOf([t(), t(), t({ came: 1500, last: 1500 })]), FAST, 'a yes needs all three');
+  assert.equal(answerOf([t({ came: 1500, last: 1500 }), t({ read: 4000 }), t()]), NO);
 });
 
 test('S-032 trial: a failure is said in plain words, with no answer given', async () => {
   const cut = async (give, pass, fail) => { give(parts(10)[0]); await pass(500); fail(new Error('gone')); };
   const spoilt = async (give) => give(Buffer.from('<html>not a list</html>'));
-  const short = async (give) => give(gzipSync('a short file'));
+  const empty = async (give) => give(gzipSync(''));
   const half = async (give) => give(FILE.subarray(0, FILE.length / 2));
   for (const [d, words] of [
     [desk(null, { type: 'opaqueredirect' }), /sign-in has run out/],
@@ -116,7 +131,7 @@ test('S-032 trial: a failure is said in plain words, with no answer given', asyn
     [{ now: () => 0, fetch: async () => { throw new TypeError('Load failed'); } }, /connection dropped/],
     [desk(cut), /connection dropped/],
     [desk(spoilt), /couldn't be unpacked/],
-    [desk(short), /couldn't be unpacked/],
+    [desk(empty), /couldn't be unpacked/],
     [desk(half), /couldn't be unpacked/],
   ]) {
     const p = await page(d);
@@ -151,7 +166,7 @@ test('S-032 trial: it asks as the desk does, keeps nothing, and nothing of the d
   const asked = readyAsked(`https://desk.example${url}`, CONFIG);
   assert.deepEqual([asked.error, asked.project?.repo, asked.part], [undefined, 'shumpmaster/Service-Desk', 'list']);
   assert.equal(url, ADDRESS);
-  assert.deepEqual([FIRST, LIMIT_MS], [102400, 90000]);
+  assert.equal(LIMIT_MS, 90_000);
   for (const f of readdirSync(PUBLIC, { recursive: true, withFileTypes: true })) {
     if (f.isFile() && /\.(html|js|css|webmanifest)$/.test(f.name) && !f.name.startsWith('list-trial.')) assert.doesNotMatch(readFileSync(join(f.parentPath, f.name), 'utf8'), /list-trial/, f.name);
   }

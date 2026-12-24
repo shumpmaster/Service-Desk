@@ -4,8 +4,11 @@
 
 export const ADDRESS = '/api/ready?project=shumpmaster%2FService-Desk&version=1&part=list'; // as early.js asks for it
 export const TRIES = 3;
-export const FIRST = 100 * 1024; // the first 100 KB, counted after unpacking
+// The part of the list's text whose moment is taken. Of today's list, 769 KB packed and 8.2 MB of text, an eighth is
+// about 1 MB, which takes the first 100 KB or so of the packed file: more than the head S-032 would make.
+export const PART = 1 / 8;
 export const QUICK_MS = 1_000; // a try whose pieces all came within this doesn't count
+export const HELD_MS = 3_000; // unless the whole try took longer than this
 export const LIMIT_MS = 90_000; // as long as the desk itself waits for a list
 
 export const YES = 'Yes. Your phone can read the list while it is still arriving';
@@ -30,7 +33,7 @@ export function refusedWords(status, retryAfter = null) {
 
 /**
  * One try: { answered, first, read, last, came, pieces }. `answered` is when the answer began, `first` and `came` when the
- * first and the newest piece of the file came, `read` when its first 100 KB could be read, `last` when all of it could.
+ * first and the newest piece of the file came, `read` when the first eighth of its text could be read, `last` when all could.
  */
 export async function oneTry({ fetch, now, limit = LIMIT_MS }) {
   const ctl = new AbortController();
@@ -61,14 +64,15 @@ export async function oneTry({ fetch, now, limit = LIMIT_MS }) {
     })();
     const reading = (async () => {
       let n = 0;
+      const had = []; // how much text there was, and when: how much an eighth is, is known only at the end
       for (const r = unpack.readable.getReader(); ;) {
         const { done, value } = await r.read();
         if (done) break;
         n += value.length;
-        if (t.read === null && n >= FIRST) t.read = since();
+        had.push([n, since()]);
       }
       t.last = since();
-      if (t.read === null) throw new Error('too short');
+      t.read = had.find(([m]) => m >= n * PART)[1];
     })().catch(() => { spoilt = true; });
     await arriving;
     await reading;
@@ -84,12 +88,13 @@ export async function oneTry({ fetch, now, limit = LIMIT_MS }) {
 }
 
 /**
- * What one try shows: 'yes', 'no' or 'fast' (it doesn't count). The pass mark: the first 100 KB could be read before half
- * the time from the first piece to the last had gone. Pieces that all came within a second don't count, unless the
- * answer itself had begun more than a second before the first: then the phone held the file back until it had it all.
+ * What one try shows: 'yes', 'no' or 'fast' (it doesn't count). The pass mark: the first eighth could be read before half
+ * the time from the first piece to the last had gone. Pieces that all came within a second don't count, unless the phone
+ * held the file back until it had it all: the answer had begun more than a second before the first piece, or the whole
+ * try took more than three seconds (a phone may hold back the answer's beginning too).
  */
 export function shows(t) {
-  if (t.came - t.first <= QUICK_MS) return t.first - t.answered > QUICK_MS ? 'no' : 'fast';
+  if (t.came - t.first <= QUICK_MS) return t.first - t.answered > QUICK_MS || t.last > HELD_MS ? 'no' : 'fast';
   return t.read - t.first < (t.came - t.first) / 2 ? 'yes' : 'no';
 }
 
@@ -110,7 +115,7 @@ export function start(doc, { fetch, now }) {
   const card = (t, i) => {
     const li = doc.createElement('li');
     li.append(make('h2', `Try ${i}`));
-    for (const [words, ms] of [['The answer began', t.answered], ['First piece came', t.first], ['First 100 KB could be read', t.read], ['Last piece could be read', t.last]]) {
+    for (const [words, ms] of [['The answer began', t.answered], ['First piece came', t.first], ['First eighth of the list could be read', t.read], ['Last piece could be read', t.last]]) {
       const p = doc.createElement('p');
       p.append(make('span', words), make('b', seconds(ms)));
       li.append(p);

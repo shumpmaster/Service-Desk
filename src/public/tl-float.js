@@ -17,10 +17,10 @@ const REST = 600; // ms after the scrolling stops
 const NEWS = 3000; // ms "1 new" stands
 const SLIDE = 320; // ms: the panel's way out, after which its rows go
 const SCROLL_KEYS = { ArrowDown: 40, ArrowUp: -40, PageDown: 0.85, PageUp: -0.85, ' ': 0.85, Home: -Infinity, End: Infinity };
-// the kinds of sheet the bar stays over (AC3); any other sheet is a waiting step's own, where the bar goes
 // what floats over the page and goes with the bar; and the screens that are a sheet over it
 const BUTTONS = '.tl-tabbar, .tl-round, .tl-pills > *';
 const SHEET_SCREENS = new Set(['bell', 'words', 'more']);
+// the kinds of sheet the bar stays over (AC3); any other sheet is a waiting step's own, where the bar goes
 const OTHER_SHEETS = new Set(['event', 'handover', 'sessions', 'about', 'milestone']);
 
 /** Makes `el` say what the tree `node` says, keeping each element that stays: a card under the finger, a focused control. */

@@ -9,6 +9,9 @@ import { carriersOf } from '../../src/lib/pullcommits.js';
 import { numberEvents } from '../../src/lib/eventnumbers.js';
 import { centreY, cutCounts, keepCentre, mapNode } from '../../src/lib/tl-map.js';
 import { toHtml } from '../../src/lib/tl-shell.js';
+import { addressOf, place } from '../../src/lib/tl-address.js';
+import { centreY as centreOnPage, keepCentre as keepOnPage } from '../../src/public/lib/tl-map.js';
+import { installDom } from './fake-dom.mjs';
 
 const REPO = 'acme/Desk';
 const BASE = `https://github.com/${REPO}`;
@@ -131,7 +134,7 @@ test('AC5: Main, then every branch newest first, those off the screen hidden unt
   const switches = (map) => {
     const m = modelOf(evs, { view: { open: 'all', map: { look: 3, ...map } } });
     const html = toHtml(mapNode(m, m.mm, cutCounts(m.mm, m.lpRows)));
-    return { list: [...html.matchAll(/<li([^>]*)>.*?data-map-lane="([^"]+)"/g)].map((x) => `${x[2]}${/ hidden/.test(x[1]) ? ' hidden' : ''}`), more: /List all (\d+) branches/.exec(html), note: /2 more pull requests belong to no milestone\. Their rows are in the list\./.test(html) };
+    return { list: [...html.matchAll(/<li([^>]*)>.*?data-map-lane="([^"]+)"/g)].map((x) => `${x[2]}${/ hidden/.test(x[1]) ? ' hidden' : ''}`), more: /<button(?![^>]* hidden)[^>]*>List all (\d+) branches/.exec(html), note: /2 more pull requests belong to no milestone\. Their rows are in the list\./.test(html) };
   };
   const a = switches({});
   assert.deepEqual(a.list, ['main', 'pr:22 hidden', 'pr:21 hidden', 'pr:20 hidden']);
@@ -162,4 +165,103 @@ test('AC4: the pointer\'s line is the middle of the list\'s window, or where it 
     keepCentre(null);
     assert.equal(y(), 550);
   } finally { keepCentre(null); }
+});
+
+test('J1: a deployment or check that names the merge of a sprint the plan names is on main\'s line, as main\'s own; a check of the sprint\'s commit on its lane', () => {
+  const events = [
+    ev(1, 'commit', { links: pull(10) }), opened(2, 10), ev(3, 'merge', { links: pull(10), supported_by: [commit(3)] }),
+    ev(4, 'deploy', { title: 'deploys the merge', source: `${BASE}/deployments/production`, links: [commit(3)] }),
+    ev(5, 'check', { title: 'checks the merge', source: `${BASE}/actions/runs/1`, links: [commit(3)] }),
+    ev(6, 'check', { title: 'checks a commit', source: `${BASE}/actions/runs/2`, links: [commit(1)] }),
+  ];
+  const levels = [];
+  // the plan's sprint holds its merge's deployment and check too, as the desk's own sprints do
+  const sprints = [{ ...SPRINTS[0], holds: () => true }];
+  numberEvents(events, () => PLAN, () => sprints, levels);
+  assert.ok(events.every((e) => /^3\.1\.1\./.test(e.number)), `all in sprint 3.1.1: ${events.map((e) => e.number)}`);
+  const m = pageModel({ now: NOW, project: REPO, events, levels, files: PLAN, sessions: [], runsActive: [], read: { ok: NOW, failed: null }, waiting: [], view: { open: 'all' } });
+  assert.deepEqual(placesOf(mapOf(m, 3)), { 'commit 1': 10, 'Title of 10': 10, 'merge 3': 'main', 'deploys the merge': 'main', 'checks the merge': 'main', 'checks a commit': 10 });
+});
+
+test('J1: a commit status, whose address is the commit\'s with its own part after it, is on the lane of that commit\'s pull request; one on a merge on main', () => {
+  const status = (k, of, title) => ev(k, 'check', { id: `${REPO}/check/status-${k}`, title, source: `${commit(of)}#status-9${k}` });
+  const m = modelOf([ev(1, 'commit', { links: pull(20) }), opened(2, 20), ev(3, 'merge', { links: pull(20) }), status(4, 1, 'on its commit'), status(5, 3, 'on its merge'), status(6, 77, 'on a commit of none')]);
+  assert.deepEqual(placesOf(mapOf(m, 3)), { 'commit 1': 20, 'Title of 20': 20, 'merge 3': 'main', 'on its commit': 20, 'on its merge': 'main', 'on a commit of none': 'main' });
+});
+
+test('AC5: a branch alone on the map has its switch shown, with no "List all" to press', () => {
+  const m = modelOf([ev(1, 'commit', { links: pull(20) }), opened(2, 20)]);
+  const html = toHtml(mapNode(m, m.mm, cutCounts(m.mm, m.lpRows)));
+  assert.deepEqual([...html.matchAll(/<li([^>]*)>.*?data-map-lane="([^"]+)"/g)].map((x) => [x[2], / hidden/.test(x[1])]), [['main', false], ['pr:20', false]]);
+  assert.doesNotMatch(html, /List all/);
+});
+
+/** Service-Desk's page live over a stand-in DOM, with `events`. */
+async function live(events, fn) {
+  const dom = installDom(addressOf(place('project', { project: REPO })));
+  const seen = [];
+  const saved = Object.getOwnPropertyDescriptor(globalThis, 'ResizeObserver');
+  globalThis.ResizeObserver = class { constructor(cb) { this.cb = cb; seen.push(cb); } observe() {} disconnect() {} };
+  try {
+    const { createTimeline } = await import(`../../src/public/timeline.js?s030=${Math.random()}`);
+    const { input } = modelOf(events);
+    const data = { projects: [REPO], pages: { [REPO]: { events: input.events, levels: input.levels, files: PLAN, sessions: [], runsActive: [] } },
+      home: { now: NOW, openedAt: NOW, projects: [{ project: REPO, url: BASE, read: { ok: NOW, failed: null }, events: [], newest: null, phase: null }], waiting: [], feed: null } };
+    const tl = createTimeline(null, { fresh: true });
+    dom.document.documentElement.scrollHeight = 1e6;
+    dom.document.body.append(tl.view(dom.location.hash, data).node);
+    tl.restorePlace(dom.location.hash);
+    await fn({ dom, q: (s) => dom.document.querySelector(s), qa: (s) => dom.document.querySelectorAll(s), sized: () => { for (const cb of seen) cb(); } });
+  } finally {
+    keepOnPage(null);
+    if (saved) Object.defineProperty(globalThis, 'ResizeObserver', saved); else delete globalThis.ResizeObserver;
+    dom.restore();
+  }
+}
+const THREE = () => [ev(1, 'commit', { links: pull(20) }), ev(2, 'commit', { links: pull(21) }), ev(3, 'commit', { links: pull(22) })];
+
+test('AC5: once the panel closes, by any way, it opens again with the short list, and "List all" works again', async () => {
+  const ways = [
+    ['its own button', ({ dom, q }) => { const d = q('details[data-map-panel]'); d.open = false; dom.window.dispatch('toggle', { target: d }); }],
+    ['a tap outside', ({ q }) => q('.tl-list').click()],
+    ['Escape', ({ dom }) => dom.document.dispatch('keydown', { key: 'Escape' })],
+    ['a cut', ({ q }) => q('[data-map-cut="all"]').click()],
+  ];
+  for (const [what, close] of ways) {
+    await live(THREE(), async (w) => {
+      const { dom, q, qa } = w;
+      const open = () => { const d = q('details[data-map-panel]'); d.open = true; dom.window.dispatch('toggle', { target: d }); };
+      const left = () => qa('.tl-br li[data-a]').filter((x) => x.hidden).length;
+      open();
+      assert.equal(left(), 3, `${what}: as drawn, before the page shows those on the screen`);
+      q('[data-map-list]').click();
+      assert.deepEqual([left(), q('[data-map-list]').hidden], [0, true], `${what}: every branch listed`);
+      q('[data-map-lane="pr:20"]').click();
+      assert.equal(left(), 0, `${what}: a switch leaves the panel open and the list whole`);
+      q('[data-map-lane="pr:20"]').click();
+      close(w);
+      assert.equal(q('details[data-map-panel]').open, false, what);
+      open();
+      assert.deepEqual([left(), q('[data-map-list]').hidden], [3, false], `${what}: the short list again`);
+      q('[data-map-list]').click();
+      assert.deepEqual([left(), q('[data-map-list]').hidden], [0, true], `${what}: "List all" again`);
+    });
+  }
+});
+
+test('AC4: the window\'s size changes just after a drawing: the pointer goes to the new middle and stays there as the page settles', async () => {
+  await live(THREE(), async ({ dom, sized }) => {
+    dom.document.dispatch('pointerdown', { target: dom.document.body });
+    dom.window.scrollY += 40; // the owner reads on
+    dom.window.dispatch('scroll');
+    const middle = () => centreOnPage(dom.window, dom.document);
+    const before = middle();
+    dom.window.innerHeight = 500;
+    dom.window.dispatch('resize');
+    assert.notEqual(middle(), before, 'the new middle is another line');
+    sized();
+    const now = middle();
+    keepOnPage(null);
+    assert.equal(now, middle(), 'not put back at the line it had in the old window');
+  });
 });

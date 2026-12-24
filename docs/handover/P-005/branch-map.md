@@ -23,9 +23,15 @@ There is nothing to run or switch on. It draws what the desk has already read, a
 
 ## Good to know
 - **The map is as tall as its lines need,** and the same height for every phase of a project, so the list stays put. The handle under it folds it to one line.
-- **The filter's panel** lists the branches on the screen. "List all 172 branches" shows the rest.
+- **The filter's panel** lists the branches on the screen. "List all 172 branches" shows the rest, until you close the panel.
 
 ## For the Chief of Staff
 - **The weekly hand check looks at the map too:** ready-made-lists.md, "Then the sample, checked by a person (V9)", step 5.
 - **More than seven rows of lines?** Bring it to the owner: the map would take over half the screen.
 - **A mark on the wrong line?** `pullsOfList` in src/lib/tl-map.js decides which pull request an event belongs to, and `carriersOf` in src/lib/pullcommits.js which one carried a merge into another branch.
+
+## For the Builder who moves the map's frame (S-031)
+- **The pointer has one kept line for the whole page.** `keepCentre(y)` in src/lib/tl-map.js holds it where it stood, so a map that grows moves neither the row being read nor the pointer. `keepCentre(null)` puts it back in the middle of the list's window.
+- **Clear it wherever you move the frame yourself:** a slide, a fade that changes the height, a fold. If you don't, the pointer stays at the old line until the owner's next scroll.
+- **Where it is cleared today,** all in src/public/timeline.js: the owner's scroll, a change of the window's size, a tap that draws the page again, a landing, and another page.
+- **The row held has its own copy of the line,** `y` in `read` and `lost`. After a change of the window's size it is null, so that `hold` keeps the row and lets the pointer move. Do the same where you clear the line outside a drawing.

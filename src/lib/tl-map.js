@@ -146,12 +146,12 @@ function carriedKey(carriers) {
   return carriedMemo.get(carriers);
 }
 
-const shaOf = (id) => { const m = /\/(?:merge|commit)\/([0-9a-f]{7,40})$/.exec(String(id || '')); return m ? m[1] : null; };
+const shaOf = (id) => { const m = /\/(?:merge|commit)\/([0-9a-f]{7,40})(?:#status-\w+)?$/.exec(String(id || '')); return m ? m[1] : null; };
 /**
  * S-030 AC1: which pull request each event of a list belongs to, by its own record: { of(e), carried(e), into(e), info(n),
  * numbers }. `of` is the one pull request the record names (its source, its links, what it rests on), or the one a commit
  * it names is of; undefined where it names none, and null where it names two: the desk never guesses. A deployment or a
- * check that names a pull request's merge commit is main's own.
+ * check that names a pull request's merge into main is main's own (null), in a sprint the plan names too.
  */
 function pullsOfList(lp, offMain, carried, drafts) {
   const all = list(lp.events);
@@ -167,7 +167,7 @@ function pullsOfList(lp, offMain, carried, drafts) {
   const pullIn = (u, e) => (typeof u === 'string' && u.includes('/pull/') && u.startsWith(`https://github.com/${e.project}/pull/`) ? prOf(u) ?? undefined : undefined);
   const byCommit = new Map();
   const info = new Map();
-  const merges = new Set();
+  const merges = new Map(); // a merge's commit -> whether it went into main
   const landed = [];
   for (const e of all) {
     if (e.kind === 'pull request') { const k = prOf(e.source); if (k != null) info.set(k, { title: titleOf(e), word: String(e.state) === 'done' || !e.state_word || e.state_word === NR ? null : e.state_word }); }
@@ -175,7 +175,7 @@ function pullsOfList(lp, offMain, carried, drafts) {
     const [k, sha] = [one(e, pullIn), shaOf(e.id)];
     if (k === undefined || !sha) continue;
     byCommit.set(sha, k);
-    if (e.kind === 'merge') { merges.add(sha); landed.push([k, e]); }
+    if (e.kind === 'merge') { merges.set(sha, !offMain.has(e.id)); landed.push([k, e]); }
   }
   const numbers = new Set(info.keys());
   // a merged pull request with no row of its own is named by its merge
@@ -185,7 +185,14 @@ function pullsOfList(lp, offMain, carried, drafts) {
     const k = one(e, pullIn);
     if (k !== undefined || e.kind === 'merge' || e.kind === 'commit') return k;
     const live = e.kind === 'deploy' || e.kind === 'check';
-    return one(e, (u) => { const sha = shaOf(u); return sha && !(live && merges.has(sha)) ? byCommit.get(sha) : undefined; });
+    let main = false;
+    const by = one(e, (u) => {
+      const sha = shaOf(u);
+      if (!sha || !(live && merges.has(sha))) return byCommit.get(sha);
+      if (merges.get(sha)) main = true;
+      return undefined;
+    });
+    return by === undefined && main ? null : by;
   };
   return { of, carried, into: (e) => offMain.has(e.id), numbers,
     // an open draft's record says "open"; GitHub's page calls it a draft
@@ -615,7 +622,8 @@ function panelNode(mm, counts) {
 /**
  * BranchToggle's switches (S-030 AC5): Main, then the branches, newest first. Those switched off are always listed, one of
  * another phase's map too; the others carry where their lane runs (`data-a`, `data-b`), hidden until the page shows those
- * on the screen (installMap), or every one once "List all" is pressed.
+ * on the screen (installMap), or every one once "List all" is pressed, until the panel closes. A branch alone on the map
+ * has no "List all", so its switch is never hidden.
  */
 function panelParts(mm, counts) {
   const st = mm.state;
@@ -625,7 +633,7 @@ function panelParts(mm, counts) {
   const away = (mm.base.all || []).flatMap((b) => b.lanes).filter((l) => st.off.has(l.key) && !has.has(l.key) && has.add(l.key));
   const row = (l) => ({ key: l.key, title: l.title, sub: [l.label, [l.code, l.word].filter(Boolean).join(' ')].filter(Boolean).join(' · ') });
   const lanes = [{ key: 'main', title: MAP_WORDS.main, sub: MAP_WORDS.mainWhat },
-    ...here.map((l) => ({ ...row(l), at: st.off.has(l.key) ? null : { 'data-a': String(l.x0), 'data-b': String(l.x1), hidden: !st.listed } })), ...away.map(row)];
+    ...here.map((l) => ({ ...row(l), at: st.off.has(l.key) ? null : { 'data-a': String(l.x0), 'data-b': String(l.x1), hidden: !st.listed && here.length > 1 } })), ...away.map(row)];
   return [
     n('h4', {}, MAP_WORDS.panelHead),
     n('div', { class: 'chips' }, DRAWN_CUTS.map(([id, name]) => n('button', { type: 'button', 'data-map-cut': id, 'aria-pressed': String(st.cut === id) },
@@ -638,7 +646,7 @@ function panelParts(mm, counts) {
         return n('li', l.at || {}, n('span', { class: 't' }, n('b', {}, l.title), l.sub ? n('small', { class: 'code' }, l.sub) : null),
           n('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(on), 'data-map-lane': l.key, 'aria-label': `${on ? 'Hide' : 'Show'} ${l.title}` }, n('i', {})));
       })),
-      !st.listed && here.length > 1 ? n('button', { type: 'button', class: 'more', 'data-map-list': 'all' }, MAP_WORDS.listAll(here.length)) : null,
+      here.length > 1 ? n('button', { type: 'button', class: 'more', 'data-map-list': 'all', hidden: st.listed }, MAP_WORDS.listAll(here.length)) : null,
       n('p', {}, MAP_WORDS.branchNote),
       mm.base.none ? n('p', {}, MAP_WORDS.noMilestone(mm.base.none)) : null)];
 }
@@ -1018,7 +1026,8 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
     }
     // MapFilter's panel stays above the tab bar, with a scroll of its own (BranchToggle: every switch in reach)
     const panel = card.querySelector('details[open] .tl-fpanel');
-    if (panel && panel.querySelector('[data-map-list]')) {
+    const more = panel ? panel.querySelector('[data-map-list]') : null;
+    if (more && !state(shown()).listed) {
       // S-030 AC5: the switches of the lanes on the screen, until "List all" is pressed
       let left = 0;
       for (const li of panel.querySelectorAll('li[data-a]')) {
@@ -1026,7 +1035,6 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
         if (li.hasAttribute('hidden') === there) { if (there) li.removeAttribute('hidden'); else li.setAttribute('hidden', ''); }
         if (!there) left += 1;
       }
-      const more = panel.querySelector('[data-map-list]');
       if (more.hasAttribute('hidden') !== !left) { if (left) more.removeAttribute('hidden'); else more.setAttribute('hidden', ''); }
     }
     if (panel && panel.style) {
@@ -1086,6 +1094,19 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
     }
     later();
   };
+  /** The panel closed: it opens next with the short list again (S-030 AC5), here at once, so that opening it shows no longer one first. */
+  const closed = (repo) => {
+    const s = state(repo);
+    s.panel = false;
+    if (!s.listed) return;
+    s.listed = false;
+    const panel = q('.tl-fpanel');
+    const more = panel ? panel.querySelector('[data-map-list]') : null;
+    if (!more) return;
+    for (const li of panel.querySelectorAll('li[data-a]')) li.setAttribute('hidden', '');
+    more.removeAttribute('hidden');
+    panel.setAttribute('data-sig', 'short'); // no longer what its name says: the next drawing makes its own
+  };
   doc.addEventListener('click', (e) => {
     const t = e.target && e.target.closest ? e.target : null;
     const repo = shown();
@@ -1097,22 +1118,22 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
     const clear = t.closest('[data-map-clear]');
     const fold = t.closest('[data-map-fold]');
     const sel = t.closest('[data-map-sel]');
-    if (cut) act(repo, (s) => { s.cut = cut.getAttribute('data-map-cut'); s.panel = false; if (s.cut === 'all') s.off = new Set(); });
+    if (cut) act(repo, (s) => { s.cut = cut.getAttribute('data-map-cut'); s.panel = s.listed = false; if (s.cut === 'all') s.off = new Set(); });
     else if (lane) act(repo, (s) => { const k = lane.getAttribute('data-map-lane'); if (s.off.has(k)) s.off.delete(k); else s.off.add(k); s.panel = true; });
     else if (all) act(repo, (s) => { s.off = new Set(); s.panel = true; });
     else if (listed) {
-      const shownNow = new Set(qa('.tl-br li:not([hidden]) [data-map-lane]').map((x) => x.getAttribute('data-map-lane')));
+      const shownNow = new Set(qa('.tl-br [data-map-lane]').filter((x) => !x.closest('li[hidden]')).map((x) => x.getAttribute('data-map-lane')));
       act(repo, (s) => { s.listed = true; s.panel = true; });
       // the button goes once it has done its work: the focus moves on to the first switch it brought
       const next = qa('.tl-br [data-map-lane]').find((x) => !shownNow.has(x.getAttribute('data-map-lane')));
       if (next && typeof next.focus === 'function') next.focus({ preventScroll: true });
-    } else if (clear) act(repo, (s) => { s.cut = 'all'; s.off = new Set(); s.panel = false; });
+    } else if (clear) act(repo, (s) => { s.cut = 'all'; s.off = new Set(); s.panel = s.listed = false; });
     else if (fold) act(repo, (s) => { s.folded = !s.folded; });
     else if (sel) act(repo, (s) => { s.sel = null; });
     else {
       // a tap outside the open panel closes it, as a popover does
       const open = q('details.tl-mfd[open]');
-      if (open && t.closest('[data-map-panel]') !== open) { open.open = false; state(repo).panel = false; }
+      if (open && t.closest('[data-map-panel]') !== open) { open.open = false; closed(repo); }
     }
   });
   // the panel's own opening and closing is kept for the opening (a redraw keeps it as it was); a milestone opened in the
@@ -1122,7 +1143,7 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
     const d = e.target;
     const repo = shown();
     if (!d || !d.getAttribute || !repo) return;
-    if (d.getAttribute('data-map-panel') === 'yes') { state(repo).panel = d.open; later(); return; }
+    if (d.getAttribute('data-map-panel') === 'yes') { if (d.open) state(repo).panel = true; else closed(repo); later(); return; }
     const key = d.getAttribute('data-fold');
     if (!key || !d.classList.contains('milestone')) return;
     const num = key.slice(key.lastIndexOf(' ') + 1);
@@ -1141,7 +1162,7 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
     e.preventDefault();
     open.open = false;
     const repo = shown();
-    if (repo) state(repo).panel = false;
+    if (repo) closed(repo);
     const btn = open.querySelector('summary');
     if (btn && btn.focus) btn.focus();
   });

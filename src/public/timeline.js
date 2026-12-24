@@ -1229,7 +1229,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     const to = () => heldOf(page, was);
     const el = find(was.row) || (/^row (now|checking)$/.test(was.row) ? nowLine() : (to() && find(`event ${to().id}`)) || null);
     if (!el) return false;
-    if (Math.abs(was.y - centreY(window, document)) >= 1) { keepCentre(was.y); placeMark(); }
+    if (was.y !== null && Math.abs(was.y - centreY(window, document)) >= 1) { keepCentre(was.y); placeMark(); }
     // moving the page moves the floating band, and with it the pointer: measured again until the two agree
     for (let i = 0; i < 6; i++) {
       const r = boxOf(el);
@@ -1708,7 +1708,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         if (down && next && next.getBoundingClientRect().top < window.innerHeight && next.getBoundingClientRect().bottom > window.innerHeight * 2 / 3) loadLater();
         markCentre();
       }, { passive: true });
-      window.addEventListener('resize', () => { keepCentre(null); markLong(); }, { passive: true });
+      // the window's own change puts the pointer in the middle: what is held through it keeps its row, not its old line
+      window.addEventListener('resize', () => { keepCentre(null); for (const x of [read, lost]) if (x) x.y = null; markLong(); }, { passive: true });
       window.addEventListener('resize', noteHeight, { passive: true });
       if (watchesHeight) {
         const seen = new ResizeObserver(() => { heldLate(); noteHeight(); });

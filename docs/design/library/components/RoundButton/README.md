@@ -11,3 +11,4 @@ The one separate action beside the tab bar, in a 56-point glass circle. From ref
 - **v55 (round 9, answer 20, “Go with all of your recommendations”):** unchanged; the bell beside the title no longer leads to what waits on you (the Needs-you tab and this button's Now do).
 - **S-027 AC11:** its tap goes to the list's Now line, whether or not anything waits on you, from any place and any number of taps. To a screen reader it is "Go to now". This sets aside v55's "what waits on you" for this button; the Needs-you tab alone leads there.
 - **S-028 AC8:** the one glass, as TabBar; size and place unchanged.
+- **S-031:** it fades with the tab bar, by the same rules (TopPills).

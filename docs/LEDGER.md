@@ -2486,3 +2486,18 @@ options_considered: a pull request of its own for the trial page, one more round
 decided_by: chief-of-staff (L-0070)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0179 — S-031 AC4: the top lane's name stands 16 px under its line, not 12
+date: 2026-12-24
+type: ruling
+supersedes: []
+spec: S-031
+scope: P-005
+expires: never
+asked: S-031 AC4 has the top lane's name "12 px down, just below the buttons' edge" and every word at 4.5 to 1 or more. At 12 px the buttons' own shadow, whose values S-028 AC8 fixes, falls on the name, and its grey number measures 4.24 in light. The table's 5.1 left the shadow out.
+decision: The name stands 16 px down and may end up to 22 px under its line. "Just below the buttons' edge" and 4.5 to 1 stand, so what the owner approved is kept and only the number that could not meet it gives way. Where the second row's name leaves no room, AC4's own rule holds: the title is shortened first and the number goes last.
+licenses_next: S-031's locked checks at 16 px, then its build
+options_considered: keep 12 px and draw the number in the name's darker colour there
+decided_by: chief-of-staff (L-0070)
+proposed_by: check-author
+reversibility: reversible

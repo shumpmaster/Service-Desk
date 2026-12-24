@@ -7,7 +7,7 @@ import { randomBytes } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ADDRESS, FAST, LIMIT_MS, NO, TRIES, YES, answerOf, oneTry, refusedWords, shows, start, waitedOf, WAITS } from '../../src/public/list-trial.js';
+import { ADDRESS, FAST, LIMIT_MS, NO, TRIES, UNCLEAR, YES, answerOf, oneTry, refusedWords, shows, start, waitedOf, WAITS } from '../../src/public/list-trial.js';
 import { readyAsked } from '../../src/lib/readyserve.js';
 import { READY_HEADERS } from '../../src/lib/ready.js';
 import CONFIG from '../../src/lib/config.js';
@@ -135,7 +135,22 @@ test('S-032 trial: the pass mark, at its edges', () => {
   assert.equal(shows(t({ answered: 500, first: 4500, read: 4600 })), 'no');
   assert.equal(answerOf([t(), t(), t()]), YES);
   assert.equal(answerOf([t(), t(), t({ came: 1500, last: 1500 })]), FAST, 'a yes needs all three');
-  assert.equal(answerOf([t({ came: 1500, last: 1500 }), t({ read: 4000 }), t()]), NO);
+});
+
+test('S-032 trial: a no needs all three tries too; one or two of them is not clear yet, with the table shown', async () => {
+  const yes = { answered: 500, first: 600, read: 1000, came: 4600, last: 4600, pieces: 9 };
+  const no = { ...yes, read: 4000 };
+  const fast = { ...yes, came: 1500, last: 1500 };
+  assert.equal(UNCLEAR, 'Not clear yet. Tap Try it again');
+  assert.equal(answerOf([no, no, no]), NO);
+  for (const mixed of [[no, yes, yes], [yes, yes, no], [no, no, yes], [no, no, fast], [fast, no, yes], [no, fast, fast]]) assert.equal(answerOf(mixed), UNCLEAR);
+  for (const quick of [[fast, fast, fast], [yes, yes, fast], [fast, yes, fast]]) assert.equal(answerOf(quick), FAST);
+  // on the page: the first try comes whole, the other two in pieces
+  let n = 0;
+  const p = await page(desk((...a) => (n++ === 0 ? whole(6000) : inPieces(800))(...a)));
+  await p.run();
+  assert.equal(p.els.answer.textContent, UNCLEAR);
+  assert.deepEqual([p.cards().length, p.els.tries.hidden, p.els.go.disabled], [TRIES, false, false]);
 });
 
 test('S-032 trial: a failure is said in plain words, with no answer given', async () => {

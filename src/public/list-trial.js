@@ -14,6 +14,7 @@ export const LIMIT_MS = 90_000; // as long as the desk itself waits for a list
 
 export const YES = 'Yes. Your phone can read the list while it is still arriving';
 export const NO = 'No. Your phone could only read it once all of it had come';
+export const UNCLEAR = 'Not clear yet. Tap Try it again';
 export const FAST = 'Too fast to tell. Try again on a weaker signal';
 
 /** A failure in words for the page. */
@@ -104,11 +105,13 @@ export function shows(t) {
   return t.read - t.first < (t.came - t.first) / 2 ? 'yes' : 'no';
 }
 
-/** The answer over all the tries: any that failed the mark is a no; a yes needs every one of them. */
+/** The answer over all the tries: a yes or a no needs every one of them; a no among others is not clear; the rest was too fast. */
 export function answerOf(tries) {
   const all = tries.map(shows);
-  if (all.includes('no')) return NO;
-  return all.length === TRIES && all.every((s) => s === 'yes') ? YES : FAST;
+  const every = (word) => all.length === TRIES && all.every((s) => s === word);
+  if (every('yes')) return YES;
+  if (every('no')) return NO;
+  return all.includes('no') ? UNCLEAR : FAST;
 }
 
 const seconds = (ms) => `${(ms / 1000).toFixed(2)} s`;

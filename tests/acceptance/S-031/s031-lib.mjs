@@ -2,7 +2,6 @@
 // stay away while they are looked at, and what is read of the buttons, the map's card and the row at the pointer, frame by
 // frame. The buttons are found by their role and name, never by a name of the Builder's. Check author, from
 // specs/S-031.md (frozen 2026-12-24) before any work exists. Not a test file. README.md says what the page must go on having.
-import './s031-env.mjs';
 import assert from 'node:assert/strict';
 import { world as world28, phone as phone28, SD, ML, PO, PF, OWNER, P, E, NOW, HOUR, sleep, repo, question, STEPS } from '../S-028/s028-lib.mjs';
 import { phone as phone30, truthOf, mainOf, rowsOf, lanesOf, label, flatRun, png, rgb, hex, far, contrast, token, hues, BUILD } from '../S-030/s030-lib.mjs';

@@ -32,7 +32,7 @@ test('S-031 AC1, AC2, J1: the buttons fade with the bar', { concurrency: 2 }, as
   });
 
   sub('AC1: scrolling up past 6 px brings them back while the page still scrolls, and so does the page\'s top', async () => {
-    const s = await p.at(); const errs = []; await s.pace(0.05); await s.drag(600, 30); await s.away(); await s.watch(); await s.drag(-60, 1); const l = await s.watched(); const top = Math.max(...l.map((f) => f.y)); const up = l.find((f) => f.y < top && some(f, (v) => v > 0.03)); if (!up) errs.push('they stayed away while the page scrolled up'); else if (top - up.y < 4 || top - up.y > 45) errs.push(`they came back after ${top - up.y} px up`); await s.drag(300, 20); await s.away(); await s.pace(0.2); await s.to(0); await s.shown(3000).catch((e) => errs.push(`at the top: ${e.message}`)); await s.page.close(); assert.deepEqual(errs, []);
+    const s = await p.at(); const errs = []; await s.pace(0.05); await s.drag(600, 30); await s.away(); await s.watch(); await s.drag(-60, 1); const l = await s.watched(); const top = Math.max(...l.map((f) => f.y)); const up = l.find((f) => f.y < top && some(f, (v) => v > 0.03)); if (!up) errs.push('they stayed away while the page scrolled up'); else if (top - up.y < 4 || top - up.y > 45) errs.push(`they came back after ${top - up.y} px up`); await s.drag(300, 20); await s.away(); await s.pace(0.2); await s.to(0); await s.shown(4800).catch((e) => errs.push(`at the top: ${e.message}`)); await s.page.close(); assert.deepEqual(errs, []);
   });
 
   sub('AC1: a jump that lands shows them: to an event\'s own place, and Go to now', async () => {

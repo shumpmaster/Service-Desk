@@ -31,9 +31,9 @@ A kind of word or mark is painted in another colour and photographed again. The 
 
 ## The proof
 
-`S031_DESK=right` lays s031-standin.mjs over S-028's and S-030's right desks, and the checks should pass; `S031_DESK=<fault>` breaks one thing, and its check should fail. The faults: `never`, `late`, `slowfade`, `nofade`, `noslip`, `bigslip`, `taps`, `hidden`, `backfades`, `motion`, `pillstays`, `menufades`, `sheetshows`, `focusfades`, `mousefades`, `stripstays`, `nostrip`, `thinveil`, `thickveil`, `thintop`, `mapflat`, `contrastglass`, `glassmenu`, `round`, `nodown`, `widehandle`, `underbar`, `panelruns`, `nocasings`, `thincasing`, `fullcase`, `mainbare`, `nameup`, `pointerslips`, `rowgoes`, `rowtaps`, `redrawn`, `nonamecase`, `casingsheard`, `casingslag`, `noring`, `oldarrow`, `greyline`, `blank`, `blankline`, `jumps`, `twice`, `pillchecks`, `plancolour`.
+`S031_DESK=right` lays s031-standin.mjs over a desk on which S-028 and S-030 are built, and the checks should pass; `S031_DESK=<fault>` breaks one thing, and its check should fail. The faults: `never`, `late`, `slowfade`, `nofade`, `noslip`, `bigslip`, `taps`, `hidden`, `backfades`, `motion`, `pillstays`, `menufades`, `sheetshows`, `focusfades`, `mousefades`, `stripstays`, `nostrip`, `thinveil`, `thickveil`, `thintop`, `mapflat`, `contrastglass`, `glassmenu`, `round`, `nodown`, `widehandle`, `underbar`, `panelruns`, `nocasings`, `thincasing`, `fullcase`, `mainbare`, `nameup`, `pointerslips`, `rowgoes`, `rowtaps`, `redrawn`, `nonamecase`, `casingsheard`, `casingslag`, `noring`, `oldarrow`, `greyline`, `blank`, `blankline`, `jumps`, `twice`, `pillchecks`, `plancolour`, `selfscroll`, `nobar`.
 
-**None of this has been run yet.** The stand-in was written from the frozen plan, the approved mockup and the hooks above, and will need mending when it first meets the desk.
+**Unfinished.** On the joined desk of S-028 and S-030 (1dadd8d2), with the right stand-in, s031-checking, -fade, -map and -screens have passed whole. Not yet run there: the eight glass files, s031-broken, and any of the faults.
 
 The stand-in can't show a page that stands while its map is broken: today's page draws nothing at all then. So AC8's checks have no right desk to pass on before the build, only today's desk to fail on.
 
@@ -45,6 +45,8 @@ The stand-in can't show a page that stands while its map is broken: today's page
 - 20 px of clear page under the card: at the start of the list, from the card's foot to the first words; at its end, at Now, from the card's foot to the last row, which stands at the pointer then. Where a tall row stands at the pointer its upper part passes under the card, as rows do, so no other place at the end can be measured.
 - Folding keeps the row that was at the pointer where it stands. The pointer itself moves, as the list's window grows, so another row may then be at it.
 - With a slow connection the card's row says it is slow and that the desk is still trying (S-027 AC3's words), at 15 seconds without an answer.
+- The page's top shows the buttons within 0.9 s of reaching it: S-028's bar is full once the page rests there.
+- A scroll the owner didn't make is one that no touch, wheel or key began. S-028's bar draws back on it; the buttons may not.
 - The pointer stands within 12 px of the middle of the list's window, and at the same distance from it in every state but one: when a later read makes the map taller, the pointer keeps its line, with the same row at it, until the owner scrolls (S-030 AC4, S-027 AC2).
 - More (`#/t/more`) opens no sheet on the sample desk today, only the tab bar on an empty page, so nothing stands behind it to hold; if it has one, it is checked as the others are.
 - The desk's own scroll in a finger's glide is a jump begun just after a short scroll: a read that moves the page by itself in the same moment can't be timed.

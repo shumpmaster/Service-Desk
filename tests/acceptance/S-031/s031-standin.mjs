@@ -1,4 +1,4 @@
-// S-031's proof: S-028's and S-030's right desks, with S-031's looks laid over them in the browser, and one fault of them at
+// S-031's proof: a desk on which S-028 and S-030 are built, with S-031's looks laid over it in the browser, and one fault of them at
 // a time, so each check is seen to pass the one and fail the other before the build exists. Used only when S031_DESK is
 // set ("right", or a fault's name). Its looks are the approved mockup's (docs/design/mockups/fading-buttons.html). It
 // finds today's parts by their role, their name and the hooks README.md lists; it moves them, and works nothing out: when
@@ -63,9 +63,13 @@ function run({ which, css: sheet }) {
   const pieces = () => { const top = (re) => all('main a,main button,main summary').find((e) => there(e) && re.test(name(e)) && !e.closest('[data-k="tl-map"],[role="dialog"]')); const pill = (e) => e && (e.closest('details') || e); const bell = top(/^(Bell\b|Since you last looked)/i); const onPage = !!q('[data-k="tl-page"]');
     return { b: [q('nav[aria-label="Tabs"]'), onPage && q('main [data-k="tl-round-now"]')].filter(Boolean), t: onPage ? [pill(top(/: switch project$/)), F('pillstays') ? null : pill(top(/: go to a phase$/)) || all('main .tl-pill:not(.proj)').find(there), bell && (bell.closest('.tl-capsule') || bell)].filter(Boolean) : [] }; };
   addEventListener('pointermove', (e) => { mouse = e.pointerType === 'mouse' && [...all('.x31b,.x31t'), ...all('.tl-nbar')].some((x) => { const r = x.getBoundingClientRect(); return e.clientX >= r.x && e.clientX <= r.right && e.clientY >= r.y && e.clientY <= r.bottom; }); }, true);
+  // whose scroll it is: the owner's from a touch, a wheel or a key until it rests; and the bar's rule by itself, where no bar stands
+  let mine = false; let y0 = 0; let run31 = 0; let lone = false; let rest = 0; for (const k of ['touchstart', 'touchmove', 'wheel', 'keydown']) addEventListener(k, () => { mine = true; }, true); addEventListener('hashchange', () => { mine = false; run31 = 0; lone = false; }, true);
+  addEventListener('scroll', () => { const d = scrollY - y0; y0 = scrollY; if (mine) { run31 = Math.sign(d) === Math.sign(run31) ? run31 + d : d; if (run31 > 14) lone = true; else if (run31 < -6) lone = false; } if (scrollY <= 0) lone = false; clearTimeout(rest); rest = setTimeout(() => { lone = false; run31 = 0; mine = false; }, 600); }, { passive: true });
   // when the buttons are away: the bar's own answer, but for what AC2 keeps
+  let drew = false; // the bar drew back on a scroll of the owner's
   function away() {
-    const bar = q('.tl-nbar'); if (!bar) return false; const menu = q('.tl-pill[open],[data-map-panel][open]'); const now = !!all('[role="dialog"],dialog[open]').find(there) || /\/s\//.test(location.hash); const was = document.documentElement.hasAttribute('data-x31gone');
+    const real = q('.tl-nbar'); const back = real ? real.classList.contains('back') : lone; drew = back && (drew || mine || F('selfscroll')); const bar = { classList: { contains: () => drew, remove: () => { if (real) real.classList.remove('back'); lone = false; drew = false; } } }; if (!real && F('nobar')) return false; const menu = q('.tl-pill[open],[data-map-panel][open]'); const now = !!all('[role="dialog"],dialog[open]').find(there) || /\/s\//.test(location.hash); const was = document.documentElement.hasAttribute('data-x31gone');
     if (now) { if (!cover) { cover = true; heldState = was; } if (!F('sheetshows')) return heldState; } else if (cover) { cover = false; bar.classList.remove('back'); return false; }
     if (menu && !F('menufades')) return false; const f = document.activeElement; if (!F('focusfades') && f && f.matches(':focus-visible') && f.closest('.x31b,.x31t,.tl-nbar')) return false; if (mouse && !F('mousefades')) return false;
     if (F('never')) return false; if (F('late')) return bar.classList.contains('back') && scrollY > 400; return bar.classList.contains('back');

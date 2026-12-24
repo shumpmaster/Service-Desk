@@ -2662,3 +2662,18 @@ options_considered: 5B
 decided_by: owner (chat, 2026-12-24)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0191 — The file's own calls: most need 3 to 6 ms, the slowest 11.9, so the 10 ms stop goes to the owner
+date: 2026-12-24
+type: reading
+supersedes: []
+spec: S-033
+scope: P-005
+expires: never
+asked: L-0189's clean reading: the server's time for the file's calls alone, from the list trial tapped twice.
+decision: The owner's chart (12:21) shows two moments two minutes apart. In the first every call took 5.7 ms or less; in the second half took 3.3 or less, three in four 6.4 or less, and the slowest 11.9. That is over the plan's 10, so the agents stop and the owner decides, with #626. For it: this is today's cost, not the change's; the smaller file is handed on the same way and is 44% smaller. Cloudflare says a server that "infrequently runs over" is let through, and one that does so "consistently" is stopped (its limits page, read 24 December); none of the 139 calls counted that morning failed. Against it: the chart holds few calls, and if Cloudflare did refuse one, the page would fall back to its slow reading.
+licenses_next: the owner's verdict on #626, which settles whether an occasional call over 10 ms is accepted
+options_considered: lower the desk's own work a call first, which holds the smaller file back
+decided_by: chief-of-staff (L-0070); the acceptance is the owner's
+proposed_by: chief-of-staff
+reversibility: reversible

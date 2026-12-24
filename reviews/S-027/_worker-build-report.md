@@ -23,3 +23,17 @@ Branch build/builder/P-005-worker at 93f08bb3, on main 75d446e0.
 **On the joined page, with a bad worker.** Silent every time: the whole list stands 80 s after the worker began, and a later commit shows after 99 s. The worker's file held back 45 s: that worker is kept, the list stands at 107 s, and a later commit shows in 13 s. No page errors in either.
 
 **Not proven.** Nothing was run on a phone. The machine was shared (load 4 to 8), so the times are rough.
+
+## Added by the Orchestrator from the Builder's earlier reports
+
+**How it was found.** On real copies of the projects, the list's worker was made silent, and closed without a word, on purpose (4164d901). Both times the page still stood in grey after 60 seconds with the map an empty block, on a new phone and a half-read one. By the code, only a reload would have ended it.
+
+**The longest freeze.** Where the page builds Service-Desk's list itself (7,941 events), the longest freeze was 1.5 s, and 9.3 s with the processor slowed six times.
+
+**The locked files on e9f4f78a**, whose page code is the same as 93f08bb3's:
+
+| Run | Result |
+| --- | --- |
+| S-027's fourteen locked files | all green; s027-set was red under load (1 to 4 tests, limits on time), then 5 of 5 runs green on a quiet machine, as before the mend |
+| S-025's five files | 42 pass, 1 red, which L-0126 allows |
+| Older locked files (S-018 to S-024) | 538 tests: 391 pass, 67 red, all on L-0126's list, 80 skipped |

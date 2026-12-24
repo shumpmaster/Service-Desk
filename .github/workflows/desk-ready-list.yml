@@ -1,4 +1,5 @@
-# The desk's ready-made list (spec S-027, J2 and J3): makes this project's two files from main and puts them on the
+# The desk's ready-made list (spec S-027, J2 and J3): makes this project's two files from main, and the second one
+# packed tighter as a third (S-033), and puts them on the
 # release `desk-ready-list`, where the desk's server reads them. Two jobs. The first may only read: it runs the desk's own
 # code from Service-Desk at the one reviewed commit named below, and reads the stop record (intake/desk-ready-list.json on
 # Service-Desk's main) with no key. The second may write to this repository: it checks out nothing, runs no project code,
@@ -33,7 +34,7 @@ jobs:
       pull-requests: read
     env:
       # The reviewed commit of Service-Desk whose code makes the list. Moving it is a change the owner approves.
-      DESK_COMMIT: "9eb18f031a72396caf442b111a987bf933edb8b0"
+      DESK_COMMIT: "3cfe4c7e1b38582adcb015dcf95263b29dd1cb14"
     outputs:
       at: ${{ steps.at.outputs.at }}
       made: ${{ steps.make.outputs.made }}
@@ -85,7 +86,7 @@ jobs:
         run: |
           set -euo pipefail
           version=$(node --input-type=module -e 'const { READY_VERSION } = await import(process.cwd() + "/desk/src/lib/ready.js"); console.log(READY_VERSION);')
-          # no release yet, or no answer: make the set
+          # no release yet, or no answer: make the set. A set without its packed records is whole (L-0185): it isn't made again for that
           here=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/desk-ready-list" 2>/dev/null || echo '{}')
           n=$(jq --arg p "$version-$COMMIT-" '[.assets[]? | select(.state == "uploaded" and .uploader.login == "github-actions[bot]") | .name | select(. == $p + "list.json.gz" or . == $p + "reads.json.gz")] | length' <<< "$here")
           if [ "$n" = 2 ]; then
@@ -97,7 +98,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node desk/src/tools/ready-list.mjs pulls --project "$GITHUB_REPOSITORY" --out pulls.json
-      - name: Make the two files and check them
+      - name: Make the files and check them
         id: make
         if: steps.stop.outputs.go == 'true' && steps.there.outputs.there != 'true'
         env:
@@ -107,7 +108,7 @@ jobs:
           set -euo pipefail
           node desk/src/tools/ready-list.mjs --project "$GITHUB_REPOSITORY" --clone project --commit "$COMMIT" --pulls pulls.json \
             --stop desk-ready-list.json --now "$AT" --run "$GITHUB_RUN_ID" --out set | tee made.json
-          # it ends well with nothing made where the stop record stops it
+          # it ends well with nothing made where the stop record stops it; what is wrong with the packed records alone it says in the summary itself
           if [ ! -s made.json ]; then echo "Nothing was made: the stop record stops it." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           echo "Made: $(cat made.json)" >> "$GITHUB_STEP_SUMMARY"
           echo "made=true" >> "$GITHUB_OUTPUT"
@@ -138,31 +139,41 @@ jobs:
       - name: Put the set up
         if: needs.make.outputs.made == 'true'
         env:
-          MADE: ${{ needs.make.outputs.at }} # the time inside both files
+          MADE: ${{ needs.make.outputs.at }} # the time inside the files
         run: |
           set -euo pipefail
           shopt -s nullglob
           cd set
           lists=([1-9]*-list.json.gz)
           reads=([1-9]*-reads.json.gz)
+          packs=([1-9]*-reads.json.br) # none where the maker left it out
           if [ "${#lists[@]}" != 1 ] || [ "${#reads[@]}" != 1 ]; then echo "::error::The set is not one pair of files."; exit 1; fi
           list=${lists[0]}; read=${reads[0]}
           if ! [[ $list =~ ^[1-9][0-9]{0,5}-([0-9a-f]{40})-list\.json\.gz$ ]] || [ "$read" != "${list%-list.json.gz}-reads.json.gz" ]; then echo "::error::The set's names are not in their form."; exit 1; fi
           commit=${BASH_REMATCH[1]}
+          pack=${read%.gz}.br
+          if [ "${#packs[@]}" -gt 1 ] || [ "${packs[0]:-$pack}" != "$pack" ]; then echo "::error::The packed records' name is not in its form."; exit 1; fi
           if ! gh release view "$TAG" > /dev/null 2>&1; then
             gh release create "$TAG" --prerelease --latest=false --target "$commit" --title "The desk's ready-made list" \
               --notes "Made by the desk-ready-list job for the desk's timeline. Not a release of this project, so please leave it here."
           fi
-          # what an earlier run left of this very set, its first part first
+          # what an earlier run left of this very set, its first part first, its packed records too though this one has none
           gh api "repos/$GH_REPO/releases/tags/$TAG" --jq '.assets[] | "\(.name) \(.id)"' > ../there.txt
-          for f in "$list" "$read"; do
+          for f in "$list" "$read" "$pack"; do
             while read -r name id; do
               if [ "$name" = "$f" ]; then gh api -X DELETE "repos/$GH_REPO/releases/assets/$id"; fi
             done < ../there.txt
           done
           # each with its label, <run id> <RFC 3339>, which the desk's server reads for the answer's headers;
-          # the second part first: the desk offers a set by its first part, which must never stand without the other
+          # the second part first, in both its forms: the desk offers a set by its first part, which must never stand without the
+          # other. One at a time, since gh sends the files of one command side by side. The packed records may fail: phones then
+          # get the others, and the set stands
           gh release upload "$TAG" "$read#$GITHUB_RUN_ID $MADE"
+          for f in "${packs[@]}"; do
+            if ! gh release upload "$TAG" "$f#$GITHUB_RUN_ID $MADE"; then
+              echo "The packed records could not be put up, so today's two files go up alone." | tee -a "$GITHUB_STEP_SUMMARY"
+            fi
+          done
           gh release upload "$TAG" "$list#$GITHUB_RUN_ID $MADE"
           echo "Put up the set of ${commit:0:7}." >> "$GITHUB_STEP_SUMMARY"
       # Kept: the newest three sets of each of the two newest versions. By hand, the withdrawn ones go too.
@@ -173,7 +184,7 @@ jobs:
           set -euo pipefail
           if ! gh api "repos/$GH_REPO/releases/tags/$TAG" > release.json 2> /dev/null; then echo "There is no release yet, so nothing to clear."; exit 0; fi
           jq -r --argjson hand "${WITHDRAWN:-false}" --slurpfile w set/withdrawn.json '
-            [.assets[] | . as $a | (.name | capture("^(?<v>[1-9][0-9]{0,5})-(?<c>[0-9a-f]{40})-(?<part>list|reads)\\.json\\.gz$")) | {v: (.v | tonumber), c, part, id: $a.id, name: $a.name, at: $a.created_at}] as $files
+            [.assets[] | . as $a | (.name | capture("^(?<v>[1-9][0-9]{0,5})-(?<c>[0-9a-f]{40})-(?<part>list|reads)\\.json\\.(gz|br)$")) | {v: (.v | tonumber), c, part, id: $a.id, name: $a.name, at: $a.created_at}] as $files
             | ($files | map(select(. as $f | $hand and any($w[0][]; .version == $f.v and (.commit == "all" or .commit == $f.c))))) as $gone
             | ($files - $gone) as $left
             | ([$left[] | select(.part == "list")] | group_by(.v) | reverse | .[:2] | map(sort_by(.at, .id) | reverse | .[:3][]) | map("\(.v)-\(.c)")) as $keep

@@ -2632,3 +2632,48 @@ options_considered: hold the second part for the lasting change (main's desk is 
 decided_by: chief-of-staff (L-0070)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0189 — Cloudflare's chart can't show the file's own processor time, so one clean reading comes before the workflow change
+date: 2026-12-24
+type: ruling
+supersedes: [L-0186, L-0187]
+spec: S-033
+scope: P-005
+expires: never
+asked: L-0187 has the server's time for today's records read before Service-Desk's workflow change is put to the owner. The owner's screenshots (11:28 and 11:29) mix every call of the desk: in the shorter range half took 4.9 ms or less, three in four 7.5 or less, the slowest about 21; over the past day the slowest took about 100; of 139 calls none failed. (The label says ms, but the figures are thousandths of one.) Run here, the file's call needs under 1 ms for the 7.1 MB file as for the small one, and about 8 in a fresh start.
+decision: The chart is not proof either way, so the owner is asked for one of the list trial alone, which makes only the file's calls. The slow calls are likely the desk's others; that those pass 10 ms is not new, and is settled before anything goes live (L-0157). L-0187's order and its stop at 10 ms stand as it words them, and so do L-0186's findings: the owner's iPhone opens the smaller file, S-032's build waits for the owner's word on "Too fast to tell", and the plain map's recording is still owed.
+licenses_next: the owner's clean reading, then Service-Desk's workflow change
+options_considered: put the change to the owner on the mixed chart (L-0187's stop could not then be judged)
+decided_by: chief-of-staff (L-0070)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0190 — The list test counts as a yes, so S-032 is built
+date: 2026-12-24
+type: ruling
+supersedes: []
+spec: S-032
+scope: P-005
+expires: never
+asked: S-032's trial on the owner's iPhone said "Too fast to tell" (L-0186). 5A: count it as a yes, since in all three tries the first part could be read well before half way. 5B: try once more on a weaker signal.
+decision: 5A. The owner's words: "Yes 5a". The trial counts as a yes and S-032 is built, in its plan's order. If the phone turns out to hold the list back on a slow line, the page waits for the whole list, as today.
+licenses_next: S-032's build, after S-031's, as its plan says
+options_considered: 5B
+decided_by: owner (chat, 2026-12-24)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0191 — The file's own calls: most need 3 to 6 ms, the slowest 11.9, so the 10 ms stop goes to the owner
+date: 2026-12-24
+type: reading
+supersedes: []
+spec: S-033
+scope: P-005
+expires: never
+asked: L-0189's clean reading: the server's time for the file's calls alone, from the list trial tapped twice.
+decision: The owner's chart (12:21) shows two moments two minutes apart. In the first every call took 5.7 ms or less; in the second half took 3.3 or less, three in four 6.4 or less, and the slowest 11.9. That is over the plan's 10, so the agents stop and the owner decides, with #626. For it: this is today's cost, not the change's; the smaller file is handed on the same way and is 44% smaller. Cloudflare says a server that "infrequently runs over" is let through, and one that does so "consistently" is stopped (its limits page, read 24 December); none of the 139 calls counted that morning failed. Against it: the chart holds few calls, and if Cloudflare did refuse one, the page would fall back to its slow reading.
+licenses_next: the owner's verdict on #626, which settles whether an occasional call over 10 ms is accepted
+options_considered: lower the desk's own work a call first, which holds the smaller file back
+decided_by: chief-of-staff (L-0070); the acceptance is the owner's
+proposed_by: chief-of-staff
+reversibility: reversible

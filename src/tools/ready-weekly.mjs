@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // The weekly comparison of a project's ready-made lists (spec S-027, AC9; the rule: specs/_S-027-weekly-comparison.md,
 // docs/LEDGER.md L-0142). Every set on the project's release is made again as things stood when it was made, with the
-// desk's code that made it, and everything in it but its time and its run is compared.
+// desk's code that made it, and everything in it but its time and its run is compared. Where a set has its packed records
+// too (S-033 AC5), they are held against today's file of that set, byte for byte once opened; a set may stand without them.
 //
 //   node src/tools/ready-weekly.mjs --project <owner/repo> --clone <a full copy of it> --desk <a full copy of Service-Desk>
 //       [--report <file>]   every difference with both values, as JSON
@@ -27,7 +28,8 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { PULLS_MAX } from '../lib/pulls.js';
-import { READY_TAG, READY_UPLOADER, STOP_REPO, readyFileOf, readyLabelOf, timeOf } from '../lib/ready.js';
+import { READY_TAG, READY_UPLOADER, STOP_REPO, packedFile, readyFileOf, readyLabelOf, timeOf } from '../lib/ready.js';
+import { firstPiece, opensTo } from './ready-pack.mjs';
 
 export const WORKFLOW = '.github/workflows/desk-ready-list.yml';
 const NEEDS_CALLS = 100; // a check takes some 20 calls a project; begun with fewer than this left, it might stop half way
@@ -264,17 +266,29 @@ export function sortDifferences(diffs, { there, again, changed, rows, repo, move
 }
 
 // ---------- a set ----------
-/** One set of the release, opened and held against what GitHub says of it: its parts, what is wrong added to `faults`. */
+/** One set of the release, opened and held against what GitHub says of it: its parts, what is wrong added to `faults`, and its packed records' size as `packed`. */
 function opened(set, read, project, faults) {
   const there = {};
+  const whole = (a, what) => {
+    if (!a.uploader || a.uploader.login !== READY_UPLOADER) faults.push(`GitHub does not record its ${what} as put up by the job`);
+    const { body } = read.ask(`repos/${project.repo}/releases/assets/${a.id}`, `the file ${a.name}`, 'application/octet-stream');
+    if (a.digest && `sha256:${createHash('sha256').update(body).digest('hex')}` !== a.digest) throw new NotDone(`the file ${a.name} did not come whole`);
+    return body;
+  };
   for (const part of ['reads', 'list']) {
     const a = set[part];
     if (!a) continue; // compareSets says so, once it knows whether the job is running
-    if (!a.uploader || a.uploader.login !== READY_UPLOADER) faults.push(`GitHub does not record its ${part} part as put up by the job`);
-    const { body } = read.ask(`repos/${project.repo}/releases/assets/${a.id}`, `the file ${a.name}`, 'application/octet-stream');
-    if (a.digest && `sha256:${createHash('sha256').update(body).digest('hex')}` !== a.digest) throw new NotDone(`the file ${a.name} did not come whole`);
+    const body = whole(a, `${part} part`);
+    let text = null;
+    try { text = gunzipSync(body); } catch { /* it does not open */ }
+    if (part === 'reads' && set.packed) {
+      const packed = whole(set.packed, 'packed records');
+      there.packed = packed.length;
+      if (text && !opensTo(packed, text)) faults.push('its packed records do not open to the text of its reads part');
+      if (set.packed.label !== a.label) faults.push("its packed records' run or time is not its reads part's");
+    }
     let v = null;
-    try { v = JSON.parse(gunzipSync(body).toString('utf8')); } catch { /* it does not open */ }
+    try { v = JSON.parse(text.toString('utf8')); } catch { /* it does not open */ }
     if (v === null || typeof v !== 'object' || (part === 'list' && !Array.isArray(v.built?.value?.events)) || (part === 'reads' && !Array.isArray(v.keep?.branches?.list))) { faults.push(`its ${part} part does not open as a ready-made list`); continue; }
     const label = readyLabelOf(a.label);
     if (v.commit !== set.commit || v.version !== set.version || v.part !== part || v.project !== project.repo) faults.push(`its ${part} part names another set than its file's name`);
@@ -285,10 +299,16 @@ function opened(set, read, project, faults) {
   return there;
 }
 
+/** What readyFileOf says of a file's name, for a packed file. */
+const packedOf = (name) => {
+  const f = readyFileOf(String(name).replace(/\.br$/, '.gz'));
+  return f && name === packedFile(f.version, f.commit) ? { ...f, part: 'packed' } : null;
+};
+
 /**
  * The comparison of every set of one project. opts: { project (J7's entry), clone, desk, get (ghGet), say, work (a folder
  * of its own), out (the list to fill) }. Fills and returns [{ version, commit, made_at, run, done, faults, real, hand,
- * changed, notes, wait }], so that what was found stands though a later read fails: `done` once a set is compared whole;
+ * changed, notes, packed (its packed records' bytes, where it has them), wait }], so that what was found stands though a later read fails: `done` once a set is compared whole;
  * `wait` where it can't be yet, the job being at work on it.
  */
 export async function compareSets({ project, clone, desk, get = ghGet, say = () => {}, work, out = [] }) {
@@ -304,7 +324,7 @@ export async function compareSets({ project, clone, desk, get = ghGet, say = () 
   const { v: release } = read.json(`${repo}/releases/tags/${READY_TAG}`, `the release ${READY_TAG}`);
   const sets = new Map();
   for (const a of Array.isArray(release.assets) ? release.assets : []) {
-    const f = readyFileOf(a.name);
+    const f = readyFileOf(a.name) || packedOf(a.name);
     if (!f || a.state !== 'uploaded') continue;
     const k = `${f.version}-${f.commit}`;
     if (!sets.has(k)) sets.set(k, { version: f.version, commit: f.commit });
@@ -317,7 +337,7 @@ export async function compareSets({ project, clone, desk, get = ghGet, say = () 
     const r = { version: s.version, commit: s.commit, made_at: null, run: null, done: false, faults: [], real: [], hand: [], changed: [], notes: [] };
     out.push(r);
     const there = opened(s, read, project, r.faults);
-    Object.assign(r, { made_at: (there.list || there.reads)?.made_at ?? null, run: (there.list || there.reads)?.run ?? null });
+    Object.assign(r, { made_at: (there.list || there.reads)?.made_at ?? null, run: (there.list || there.reads)?.run ?? null, ...(there.packed ? { packed: there.packed } : {}) });
     const missing = ['reads', 'list'].filter((part) => !s[part]);
     if (missing.length) {
       running ??= atWork(read, repo, asked);
@@ -401,7 +421,8 @@ export async function compareSets({ project, clone, desk, get = ghGet, say = () 
       try {
         writeFileSync(join(dir, 'pulls.json'), JSON.stringify(given));
         writeFileSync(join(dir, 'stop.json'), '{ "stopped": [], "withdrawn": [] }');
-        const { GITHUB_TOKEN, GH_TOKEN, ...env } = process.env;
+        const { GITHUB_TOKEN, GH_TOKEN, ...rest } = process.env;
+        const env = { ...rest, DESK_PACK: 'no' }; // its packed records are compared as they are, not packed again, which takes a minute a set
         const m = spawnSync(process.execPath, [join(at, 'src/tools/ready-list.mjs'), '--project', project.repo, '--clone', git, '--commit', s.commit, '--pulls', join(dir, 'pulls.json'), '--stop', join(dir, 'stop.json'),
           '--now', r.made_at, '--run', r.run, '--out', join(dir, 'set')], { env, maxBuffer: 1 << 26 });
         if (m.status !== 0) throw new NotDone(`the desk's code could not make the set again (${clean(m.stderr)})`);
@@ -482,7 +503,12 @@ export async function main(argv, { get = ghGet, log = console.log, projects = nu
   let work = null;
   const rs = [];
   // what was found is told though the check then stops: a fault already seen must not be lost
-  const told = () => { for (const r of rs) for (const l of linesOf(r)) log(l); if (o.report) writeFileSync(o.report, `${JSON.stringify(rs, null, 1)}\n`); };
+  const told = () => {
+    for (const r of rs) for (const l of linesOf(r)) log(l);
+    const sign = firstPiece(o.project, Math.max(0, ...rs.map((r) => r.packed ?? 0)));
+    if (sign) log(sign);
+    if (o.report) writeFileSync(o.report, `${JSON.stringify(rs, null, 1)}\n`);
+  };
   try {
     for (let i = 0; i < argv.length; i += 2) {
       const k = /^--(project|clone|desk|report)$/.exec(argv[i]);

@@ -6,7 +6,8 @@
 //   list   the first part: { ...names, store, built, turns, later }: the built list with every number, its sessions,
 //          levels and plans; which of its states change with time alone; and intake/later-work.md's text or null
 //   reads  the second part: { ...names, store, keep }: everything else a kept read holds (scheduler.js createPageReader's
-//          keep()), each text under its Git fingerprint, each ledger line stored once
+//          keep()), each text under its Git fingerprint, each ledger line stored once. Where the job could make it, the same
+//          text packed with Brotli as well (S-033 J1), for a phone that can open that: some half the size
 // Both carry the names: { kind: "desk-ready-list", part, project, version, commit, made_at, run }. Nothing else in either
 // depends on when or by which run it was made: the list stands as at its commit's own time, and `turns` carries it on.
 
@@ -43,6 +44,9 @@ export function readyFileOf(name) {
   return m ? { version: Number(m[1]), commit: m[2], part: m[3] } : null;
 }
 
+/** The second part's packed file (S-033 J1). readyFileOf knows it not, so whatever takes a set by its two files passes over it. */
+export const packedFile = (version, commit) => `${version}-${commit}-reads.json.br`;
+
 /** The file's label on the release, `<run id> <RFC 3339>`: the run that made it and when, so the server can say both without opening the file. */
 export const readyLabel = (run, at) => `${run} ${at}`;
 export function readyLabelOf(label) {
@@ -53,7 +57,7 @@ export function readyLabelOf(label) {
 
 // ---------- the answer's headers (J2, "Answered") ----------
 export const READY_HEADERS = Object.freeze({ commit: 'x-ready-commit', run: 'x-ready-run', at: 'x-ready-made', size: 'x-ready-size', sha256: 'x-ready-sha256',
-  uploader: 'x-ready-uploader', via: 'x-ready-via', waits: 'x-ready-waits', refused: 'x-ready-refused' });
+  uploader: 'x-ready-uploader', via: 'x-ready-via', waits: 'x-ready-waits', packed: 'x-ready-packed', refused: 'x-ready-refused' });
 
 // ---------- a ledger's versions, each line stored once ----------
 /** `texts` is { <commit>: { sha: <the text's Git fingerprint>, text } }. Returns { lines, at: { <commit>: [sha, [start, count, …]] } }. */
@@ -123,8 +127,13 @@ export async function gitShaOf(text) {
   return hex(await crypto.subtle.digest('SHA-1', all));
 }
 
-export async function gunzipText(bytes) {
-  const stream = new Response(bytes).body.pipeThrough(new DecompressionStream('gzip'));
+/** Whether this browser can open the packed file: Safari from 18.4. One that can't throws here. */
+export function opensPacked() {
+  try { return Boolean(new DecompressionStream('brotli')); } catch { return false; }
+}
+
+async function openText(bytes, form) {
+  const stream = new Response(bytes).body.pipeThrough(new DecompressionStream(form));
   return new Response(stream).text();
 }
 
@@ -143,14 +152,17 @@ const must = (ok, why) => { if (!ok) throw new Refused(why); };
 /**
  * One file as it landed, checked in J2's order: its bytes against GitHub's SHA-256, then that it opens, then the names
  * inside against those asked for and the answer's headers, then its form, and every text of a second part against its own
- * fingerprint. `named` is { project, version, part, commit, run, made_at, sha256 } (the last four from the headers). Returns
- * { ok: true, value } or { ok: false, why }. The last check, the files against main's tree, needs GitHub and is the page's.
+ * fingerprint. `named` is { project, version, part, commit, run, made_at, sha256, packed } (the last five from the headers).
+ * Returns { ok: true, value } or { ok: false, why, shut }: `shut` where the packed file came as GitHub holds it and won't open,
+ * so today's file of the same set may be asked for in its place (S-033 AC4). The last check, the files against main's tree, needs GitHub and is the page's.
  */
 export async function checkReady(bytes, named) {
   try {
     must(await sha256Of(bytes) === named.sha256, 'its bytes are not the ones GitHub recorded');
+    let text;
+    try { text = await openText(bytes, named.packed ? 'brotli' : 'gzip'); } catch { return { ok: false, why: 'it does not open', shut: Boolean(named.packed) }; }
     let v;
-    try { v = JSON.parse(await gunzipText(bytes)); } catch { throw new Refused('it does not open'); }
+    try { v = JSON.parse(text); } catch { throw new Refused('it does not open'); }
     must(plain(v) && v.kind === READY_TAG, 'it is not a ready-made list');
     for (const k of ['project', 'version', 'part', 'commit', 'run', 'made_at']) must(v[k] === named[k], `it names another ${k}`);
     must(isSha(v.commit) && isVersion(v.version) && isRun(v.run) && isTime(v.made_at) && Number.isInteger(v.store), 'its names are not in their form');

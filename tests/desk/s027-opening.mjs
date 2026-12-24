@@ -34,7 +34,10 @@ const WITH = new URL(import.meta.url).search === '?sessions';
 const BEFORE = { on: 'main', by: 'chief-of-staff', at: '2026-10-06T12:20:00Z', message: 'Sessions', files: { ...many, ...lines(S.ended, ['start', '08:00', own], ['end', '08:30']), ...lines(S.again, ['start', '09:00', own], ['end', '09:30']), ...lines(S.open, ['start', '10:00', own]),
   ...Object.assign({}, ...Array.from({ length: 30 }, (_, i) => lines(`session_9Past${String(i).padStart(20, '0')}`, ['start', '07:00', own], ['end', '07:30']))) } };
 if (WITH) Object.assign(NOTE.files, lines(S.again, ['start', '09:00', own], ['end', '09:30'], ['start', '12:35']), lines(S.open, ['start', '10:00', own], ['end', '12:36']), lines(S.fresh, ['start', '12:30'], ['end', '12:38']));
-const git = makeRepo(dir, [STOP, ...(WITH ? [BEFORE] : []), LAST, NOTE]);
+// `?waiting=<n>`: n open questions wait on the owner there, whose texts and dates are read before the comparison with main
+const asks = Number(new URL(import.meta.url).searchParams.get('waiting')) || 0;
+const ASKS = { on: 'main', by: 'orchestrator', at: '2026-10-06T12:10:00Z', message: 'Ask', files: Object.fromEntries(Array.from({ length: asks }, (_, i) => [`questions/P-${500 + i}-a.md`, `# Question ${i}\n`])) };
+const git = makeRepo(dir, [STOP, ...(asks ? [ASKS] : []), ...(WITH ? [BEFORE] : []), LAST, NOTE]);
 export const sessionBlobs = () => new Map(Object.entries(S).map(([k, sid]) => [git(['rev-parse', `main:sessions/chief-of-staff/${sid}.jsonl`]).trim(), k]));
 export const NEW = git(['rev-parse', 'main']).trim();
 const MERGE = git(['rev-parse', 'main~1']).trim();

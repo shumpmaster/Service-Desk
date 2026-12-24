@@ -6,7 +6,7 @@ import { world, phone, SD, P, sleep, not, release, stopRead } from './s031-lib.m
 import { looks, verdict } from './s031-ink.mjs';
 
 const FOOT = { foot: { need: 4.5, color: ['text-1'] }, footdot: { need: 3 } };
-const down = async (s, dark, worst, where, kinds = FOOT) => { await s.stripe(dark); const y0 = Math.max(300, await s.x(() => scrollY)); for (let k = 0; k < 11; k += 1) { await s.to(y0 - 20 * k); await s.shown(); await looks(s, kinds, worst, { dark, where }); } };
+const down = async (s, dark, worst, where, kinds = FOOT) => { await s.pace(0.1); /* a held read ends after 30 s of the page's clock */ await s.stripe(dark); const y0 = Math.max(300, await s.x(() => scrollY)); for (let k = 0; k < 11; k += 1) { await s.to(y0 - 20 * k); await s.shown(); await looks(s, kinds, worst, { dark, where }); } await s.pace(1); };
 
 test('S-031 AC4, s031-glass-foot', { concurrency: 1 /* making a case's desk stops this process, which answers the other's reads */ }, async (t) => {
   for (const dark of [false, true]) {

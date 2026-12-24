@@ -58,3 +58,11 @@ s027-set's "the other reads wait for the first part, but not past 3 seconds" wan
 - Nothing was run on an iPhone, in Safari or with VoiceOver. AC8's scrolling limit still needs the two recordings on the owner's iPhone.
 - The times were not taken again after 1e821c7e.
 - The ready-made list was not checked against the three real projects in the desk suite (3 of its 4 skipped tests).
+
+## Added by the Orchestrator: S-027's nine other files on the final code, 24 December
+
+Eight are green on 20862e2f, whose code is c4bd8417's: gaps 28, job 9, keep 5, limits 6, place 1, refuse 29, server 8, stop 12. **s027-count is 23 of 24:** part 16 (the portfolio held back) was red in four whole-file runs of four, and green in three of three on main 5fc253f3.
+
+**The Builder's finding: the check's margin, not the page.** The check runs ten times faster than real time and must let the portfolio go within the read's 30 seconds. With S-028 it first opens the panel by a real tap, which takes up to 2 of the 3 real seconds it has. Past 30 seconds the read counts as failed, and the portfolio is next read 5 minutes after its last read. Held for 36, 60 and 100 seconds on purpose, the plain 10 came 263, 239 and 200 seconds after letting go with S-028, and 264, 239 and 199 on main. Held under 30 seconds it came after 1 second on both. Run alone, part 16 passes.
+
+**What the owner sees when this read fails:** the count keeps its plus sign and the page says the project can't be read right now, with "Try again", until the next read, at most 5 minutes later. That is as before S-028.

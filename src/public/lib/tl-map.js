@@ -18,11 +18,15 @@
 // Where the design draws something no record holds, nothing is drawn rather than an example: the gate lines and their
 // captions, the words under main and in the window (no record yet places a gate on a phase's map, and the merge words
 // are the list's own). ProjectSummary's line is piece 14's (AC52; tl-ahead.js `summaryLine`, drawn as its row,
-// `summaryNode`, which opens About this project): the card carries it where the page draws it, once the project is read;
-// while it is being read or can't be read, ProjectStates' block above the list says the same words once (S-025 AC6).
+// `summaryNode`, which opens About this project): the card carries it in the row at its foot once the project is read;
+// while it is being read, ProjectStates' words stand in its place (S-031 AC6), and where it can't be read, its block above
+// the list says so once (S-025 AC6).
+//
+// S-031 AC4: the card is glass from the page's top edge, under the buttons. So every line and mark lies on a casing: its own
+// shape, a little wider, in the card's solid colour, in a drawing of its own just under the map's (`casingSvg`).
 
 import { kindIcon, kindWord } from './tl-sheets.js';
-import { summaryLine, summaryNode, summaryRoom } from './tl-ahead.js';
+import { summaryLine, summaryNode } from './tl-ahead.js';
 import { planFrame, shortNames } from './tl-planmap.js';
 import { toHtml } from './tl-shell.js';
 
@@ -56,9 +60,15 @@ export const DRAWN_CUTS = CUTS;
 const CUT_NAME = new Map(DRAWN_CUTS);
 
 // the map's measures (BranchMap: 30 between events, 26 at each end; MilestoneSelect: lanes 40 apart; v56: one lane keeps
-// main 64 below it; MapFilter: the button's corner, 30 high, kept clear: the map starts below it)
+// main 64 below it)
 const BEND = 16; // how far a lane's curve up from main, or down to it, runs along the map
 export const MAP_SIZES = Object.freeze({ dx: 30, pad: 26, lane: 40, oneLane: 64, top: 48, below: 30 });
+// S-031 AC4: the foot of the top row of buttons, from the card's top; and how much lower a map of three rows of lanes or
+// fewer starts, so that none of them is ever behind the buttons
+export const ROW_EDGE = 52;
+const LOWER = 28;
+/** How far under the card's top a map starts: 0 where its tallest phase has four rows of lanes or more. */
+export const downOf = (base) => (base.ym >= MAP_SIZES.top + 4 * MAP_SIZES.lane ? 0 : LOWER);
 // a lane name's width, as drawn (600 11px; the digits and letters average under 6.6 px), before the page measures it
 export const nameWidth = (text) => Math.ceil(String(text).length * 6.6) + 4;
 
@@ -338,7 +348,7 @@ function branchMap(lp, from, to, pullHead, carried) {
 
 /**
  * A lane's name as drawn: its plain words cut to 22 letters (the whole name in its title, and in its switch), so that
- * with its number and code it fits a 360-wide screen's map beside the filter button; and its width.
+ * with its number and code it fits a 360-wide screen's map; and its width.
  */
 function shortName(l) {
   const words = String(l.title || NR);
@@ -493,18 +503,27 @@ export function cutCounts(mm, rows) {
 // ---------- ProjectSummary's line ----------
 /**
  * Whether the card carries ProjectSummary's line (piece 14's, tl-ahead.js): once the project is read, waiting or quiet.
- * Being read or unreadable, ProjectStates' block above the list says the line's words once (S-025 AC6, AC16).
+ * Being read, ProjectStates' words stand in its place; unreadable, its block above the list says so once (S-025 AC6, AC16).
  */
 export const summaryShown = (m) => ['waiting', 'quiet'].includes(summaryLine(m).state);
 
 // ---------- the drawing ----------
 
+/** What a station is drawn as: main's, Now's or one that waits or failed, left out by the cut, its branch switched off. */
+function stationClass(s, mm) {
+  const e = s.e;
+  const st = String(e.state || '').toLowerCase();
+  const k = mm.laneKey(e);
+  return [s.main ? 'main' : '', e.id === mm.now ? 'now' : e.waits_on_owner ? 'wait' : BAD.has(st) ? 'bad' : '', mm.filtering && !mm.keep(e) ? 'out' : '', k && mm.state.off.has(k) ? 'off' : ''].filter(Boolean);
+}
+
+/** How big a station's casing is: 2.5 px wider all round than the mark as it is drawn now, its dot or its icon's disc. */
+const casingR = (has) => (has('now') ? 13.75 : has('vis') ? 13 : has('wait') || has('bad') ? 7.25 : 6.5);
+
 /** A station: its dot, and its kind's icon on a disc for when it is in view (BranchMap). */
 function stationNode(s, mm) {
   const e = s.e;
-  const st = String(e.state || '').toLowerCase();
-  const cls = [s.main ? 'main' : '', e.id === mm.now ? 'now' : e.waits_on_owner ? 'wait' : BAD.has(st) ? 'bad' : '', mm.filtering && !mm.keep(e) ? 'out' : '',
-    (() => { const k = mm.laneKey(e); return k && mm.state.off.has(k) ? 'off' : ''; })()].filter(Boolean).join(' ');
+  const cls = stationClass(s, mm).join(' ');
   const ic = kindIcon(e.kind);
   const nested = { ...ic, attrs: { ...ic.attrs, class: 'k', x: String(s.x - 6), y: String(s.y - 6), width: '12', height: '12' } };
   // keyed by the event's number, as its row is (data-row), never by its record's id; its title names the event's kind
@@ -519,12 +538,13 @@ function stationNode(s, mm) {
  * A lane's name: its sprint's number, its plain words, and after them in grey its code and, where it is not merged, GitHub's
  * own word for it (S-030 AC3); a long name is shortened.
  */
-function laneText(l, off) {
+function laneText(l, off, under) {
   const words = String(l.title || NR);
   const short = l.short || words;
-  // its place along the lane is set on the page (installMap): in sight while any of the lane is, inside the frame, and
-  // stepped left of the filter button; drawn from its first event until then
-  return n('text', { class: `lb${off ? ' off' : ''}`, x: String(l.x0), y: String(l.y - 13), 'data-lane': l.key, 'data-x0': String(l.x0), 'data-x1': String(l.x1), 'data-w': String(l.wName) },
+  // its place along the lane is set on the page (installMap): in sight while any of the lane is, and inside the frame; drawn
+  // from its first event until then. Over its line, but for a lane behind the top row of buttons: under it, just below the
+  // buttons' edge (S-031 AC4)
+  return n('text', { class: `lb${off ? ' off' : ''}`, x: String(l.x0), y: String(under ? l.y + 19 : l.y - 13), 'data-under': under ? 'yes' : null, 'data-lane': l.key, 'data-x0': String(l.x0), 'data-x1': String(l.x1), 'data-w': String(l.wName) },
     n('title', {}, [l.label, words, l.code, l.word].filter(Boolean).join(' ')),
     l.label ? n('tspan', { class: 'no' }, `${l.label} `) : null, short, l.code ? n('tspan', { class: 'cd' }, ` ${l.code}`) : null, l.word ? n('tspan', { class: 'cd w' }, ` ${l.word}`) : null);
 }
@@ -540,7 +560,7 @@ function frameOf(mm) {
   const bp = baseParts(mm.base);
   const sig = sigOf(mm);
   if (!bp.svg || bp.svg.sig !== sig) {
-    const children = [n('div', { class: 'tl-bm-in' }, branchSvg(mm)),
+    const children = [n('div', { class: 'tl-bm-in' }, casingSvg(mm), branchSvg(mm)),
       // main's word, inside the frame at its left, under main's line and clear of the selection's outline (MapCard)
       mm.base.rings.length ? null : n('span', { class: 'tl-bm-main', 'aria-hidden': 'true' }, MAP_WORDS.mainLabel)].filter(Boolean);
     // its stand-in: as wide and tall as the map, for the moment between a redraw and the page filling it (installMap)
@@ -551,10 +571,41 @@ function frameOf(mm) {
   return bp.svg.v;
 }
 
+// the shapes the map and its casing share: a lane's line, and its curve down to main at a merge
+const laneD = (l, ym) => `M${l.x0 - BEND} ${ym} C${l.x0 - BEND / 2} ${ym} ${l.x0 - BEND / 2} ${l.y} ${l.x0} ${l.y} H${l.x1}`;
+const mergeD = (l, s, ym) => `M${s.x - BEND} ${l.y} C${s.x - BEND / 2} ${l.y} ${s.x - BEND / 2} ${ym} ${s.x} ${ym}`;
+const ARROW = { class: 'arw', d: 'M-5 0 L5 0 L0 6 Z', transform: 'translate(-99 0)' };
+/** The chosen milestone's outline, as big as its stations and main. */
+const selBox = (mm) => {
+  const top = MAP_SIZES.top - 18 + (mm.base.dy || 0);
+  return mm.selRange ? { x: String(mm.selRange.a - 16), y: String(top), width: String(mm.selRange.b - mm.selRange.a + 32), height: String(mm.base.ym - top + 14), rx: '10' } : null;
+};
+
+/**
+ * The casings (S-031 AC4): under each line, mark and edge its own shape in the card's solid colour, 2.5 or 3 px wider all
+ * round (timeline.css), so that it reads the same over whatever the list brings behind the glass. They lie under all lines,
+ * move with the map, and hold no words: a name's casing is its own stroke. A mark left out has its casing as faint as it is.
+ */
+function casingSvg(mm) {
+  const { ym, w, h, rings, lanes, stations } = mm.base;
+  const off = (k) => (mm.state.off.has(k) ? ' off' : '');
+  const line = (cls, d) => n('path', { class: cls, d });
+  const dot = (cls, x, y, r) => n('circle', { class: cls || null, cx: String(x), cy: String(y), r: String(r) });
+  const sel = selBox(mm);
+  return n('svg', { class: 'tl-cs', 'aria-hidden': 'true', focusable: 'false', width: String(Math.max(w, 1)), height: String(h) },
+    sel ? n('rect', { class: 'sel', ...sel }) : null,
+    rings.length ? [line('g', `M0 ${ym} H${w}`), rings.map((r) => dot('', r.x, ym, 12.25))]
+      : [line(`g main${off('main')}`, `M0 ${ym} H${Math.max(w, 1)}`),
+        lanes.map((l) => [line(`g${off(l.key)}`, laneD(l, ym)), l.ss.filter((s) => s.main).map((s) => line(`g${off(l.key)}`, mergeD(l, s, ym)))]),
+        stations.map((s) => { const c = stationClass(s, mm); return dot(`c ${c.filter((x) => x === 'out' || x === 'off').join(' ')}`.trim(), s.x, s.y, casingR((x) => c.includes(x))); })],
+    n('path', ARROW));
+}
+
 /** The branch map's svg (BranchMap, MilestoneSelect's outline, the window and the arrow FixedCentre places). */
-function branchSvg(mm) {
+export function branchSvg(mm) {
   const b = mm.base;
   const { ym, w, h } = b;
+  const down = downOf(b);
   const paths = [];
   const stations = [];
   const labels = [];
@@ -572,19 +623,19 @@ function branchSvg(mm) {
     for (const l of b.lanes) {
       const off = mm.state.off.has(l.key);
       const cls = `g${off ? ' off' : ''}`;
-      paths.push(n('path', { class: cls, d: `M${l.x0 - BEND} ${ym} C${l.x0 - BEND / 2} ${ym} ${l.x0 - BEND / 2} ${l.y} ${l.x0} ${l.y} H${l.x1}` }));
-      for (const s of l.ss) if (s.main) paths.push(n('path', { class: cls, d: `M${s.x - BEND} ${l.y} C${s.x - BEND / 2} ${l.y} ${s.x - BEND / 2} ${ym} ${s.x} ${ym}` }));
-      labels.push(laneText(l, off));
+      paths.push(n('path', { class: cls, d: laneD(l, ym) }));
+      for (const s of l.ss) if (s.main) paths.push(n('path', { class: cls, d: mergeD(l, s, ym) }));
+      labels.push(laneText(l, off, l.y + down < ROW_EDGE));
     }
     for (const s of b.stations) stations.push(stationNode(s, mm));
   }
   const top = MAP_SIZES.top - 18 + (b.dy || 0);
-  const sel = mm.selRange ? n('rect', { class: 'sel', x: String(mm.selRange.a - 16), y: String(top), width: String(mm.selRange.b - mm.selRange.a + 32), height: String(ym - top + 14), rx: '10' }) : null;
+  const sel = mm.selRange ? n('rect', { class: 'sel', ...selBox(mm) }) : null;
   const label = b.mode === 'phase' ? `Branch map of the ${b.phase || NR} phase` : 'Branch map of main and its recent branches';
   return n('svg', { class: 'tl-bm', 'data-k': 'tl-branch-map', 'data-main': String(ym), width: String(Math.max(w, 1)), height: String(h), viewBox: `0 0 ${Math.max(w, 1)} ${h}`, role: 'img', 'aria-label': label },
     n('rect', { class: 'win', x: '0', y: String(top), width: '0', height: String(ym - top + 14), rx: '10', opacity: '0' }),
     sel, paths, stations, labels,
-    n('path', { class: 'arw', d: 'M-5 0 L5 0 L0 6 Z', transform: 'translate(-99 0)' }));
+    n('path', ARROW));
 }
 
 /** MapFilter's button and panel, with BranchToggle's switches below the cuts. */
@@ -673,36 +724,64 @@ function frameNode(mm) {
   return node;
 }
 
+/** The card's own grounds, under all it holds: the one glass, and the thin veil of the card's colour over it (S-031 AC4). */
+const grounds = () => [n('i', { class: 'tl-mg', 'aria-hidden': 'true' }), n('i', { class: 'tl-mv', 'aria-hidden': 'true' })];
+
 /**
- * MapCard: ProjectSummary's line (piece 14's row, where the page draws it), the branch map (or, folded, its one line),
- * MapFilter's button, the selected milestone's chip and MapFold's handle. `ahead` is Ahead's model (tl-ahead.js): the plan
- * past Now is drawn beside the branch map and shown in its place while Ahead is at the fixed centre (PlanAheadMap;
- * installMap sets `tl-ahead-on` on the document, timeline.css).
+ * The card for a map that can't be drawn (S-031 AC8): `words` in the map's place, and `row` at the foot as it was. `was`
+ * is the last map drawn here ({ h, down }), whose height the card keeps; with none, or folded, it is as low as when folded.
+ * Drawn apart from the map's own code, which has just failed.
  */
-export function mapNode(m, mm, counts, atNumber = null, ahead = null) {
+export function brokenCard(words, row, was) {
+  const said = n('p', { class: 'tl-mbroken', 'data-k': 'tl-map-broken' }, words);
+  if (!was) return n('section', { class: 'tl-mc folded', 'data-k': 'tl-map', 'aria-label': 'The map' }, grounds(), rowNode(row, null), said);
+  return n('section', { class: `tl-mc${was.down ? ' lower' : ''}`, 'data-k': 'tl-map', 'aria-label': 'The map' }, grounds(),
+    n('div', { class: 'tl-bm-vp' }, n('svg', { class: 'tl-bm-stand', width: '1', height: String(was.h), 'aria-hidden': 'true' }), said), n('i', { class: 'tl-mt', 'aria-hidden': 'true' }), rowNode(row, null));
+}
+
+/** The row at the card's foot, 44 high: the line (or what is being read, in its place), and the filter. */
+const rowNode = (line, filter) => n('div', { class: 'tl-mrow' }, line, filter);
+
+/**
+ * MapCard: the branch map (or, folded, its one line), the row under it with ProjectSummary's line (piece 14's) and
+ * MapFilter's button, the selected milestone's chip and MapFold's handle. `said` is what the desk is reading, which stands
+ * in the line's place (S-031 AC6). `ahead` is Ahead's model (tl-ahead.js): the plan past Now is drawn beside the branch map
+ * and shown in its place while Ahead is at the fixed centre (PlanAheadMap; installMap sets `tl-ahead-on` on the document,
+ * timeline.css). While the desk checks, the same map is drawn: the page's `reading` greys it, by colour alone, in one place
+ * (timeline.css, "the greyed map").
+ */
+export function mapNode(m, mm, counts, atNumber = null, ahead = null, said = null) {
   const st = mm.state;
-  const reading = !m.parts.events;
-  const line = summaryShown(m) ? summaryNode(m) : summaryRoom(m);
+  const line = said || (summaryShown(m) ? summaryNode(m) : null);
   const handle = n('button', { type: 'button', class: 'tl-mhd', 'data-map-fold': 'yes', 'aria-label': MAP_WORDS.fold, 'aria-expanded': String(!st.folded) });
-  if (st.folded) {
-    return n('section', { class: `tl-mc folded${line ? '' : ' noline'}`, 'data-k': 'tl-map', 'aria-label': 'The map, folded' }, line, foldLine(mm, atNumber), handle);
-  }
+  // a first open with nothing read yet: the row alone, under the buttons
+  if (!m.parts.main) return n('section', { class: 'tl-mc bare', 'data-k': 'tl-map', 'aria-label': 'The map' }, grounds(), n('i', { class: 'tl-mt', 'aria-hidden': 'true' }), rowNode(line, null));
+  if (st.folded) return n('section', { class: 'tl-mc folded', 'data-k': 'tl-map', 'aria-label': 'The map, folded' }, grounds(), rowNode(line, null), foldLine(mm, atNumber), handle);
   // MilestoneSelect v56: "2.2 M6 ×", the number and the code (its short name where no code is on record), its whole name
-  // in the chip's title; none while the map is greyed for reading
-  const chip = mm.chip && !reading ? n('p', { class: 'tl-mchip', title: [mm.chip.number, mm.chip.title, mm.chip.code].filter(Boolean).join(' ') },
+  // in the chip's title
+  const chip = mm.chip ? n('p', { class: 'tl-mchip', title: [mm.chip.number, mm.chip.title, mm.chip.code].filter(Boolean).join(' ') },
     n('span', { class: 'cw' }, n('span', { class: 'no' }, `${mm.chip.number} `), mm.chip.code ? n('span', { class: 'code' }, mm.chip.code) : shortNames([mm.chip.title])[0]),
     n('button', { type: 'button', 'data-map-sel': 'none', 'aria-label': `${MAP_WORDS.clearSel}, ${mm.chip.number}` }, icon('close'))) : null;
-  return n('section', { class: `tl-mc${line ? '' : ' noline'}${reading ? ' reading' : ''}${st.cut !== 'all' || st.off.size ? ' filtering' : ''}`, 'data-k': 'tl-map', 'aria-label': 'The map' },
-    line,
-    // greyed, it is already as tall as the map of the rows shown, so that nothing under it moves as the map comes in (S-027 AC2)
-    reading ? n('div', { class: `tl-bm-vp shim${m.parts.main ? ' sized' : ''}`, 'aria-hidden': 'true' }, m.parts.main ? n('svg', { class: 'tl-bm-stand', width: '1', height: String(mm.base.h) }) : null)
-      // the frame keeps its elements across a redraw that draws the same (data-sig, and its markup as `keep`;
-      // timeline.js domOf; S-025 AC5)
-      : [frameNode(mm), ahead && !ahead.reading ? planFrame(ahead, mm.base, m.name) : null, filterNode(mm, counts)],
-    chip, handle);
+  const down = downOf(mm.base);
+  return n('section', { class: `tl-mc${down ? ' lower' : ''}${st.cut !== 'all' || st.off.size ? ' filtering' : ''}${said ? ' says' : ''}`, 'data-k': 'tl-map', 'aria-label': 'The map' }, grounds(),
+    // the frame keeps its elements across a redraw that draws the same (data-sig, and its markup as `keep`;
+    // timeline.js domOf; S-025 AC5)
+    frameNode(mm), ahead && !ahead.reading ? planFrame(ahead, mm.base, m.name, down) : null,
+    n('i', { class: 'tl-mt', 'aria-hidden': 'true' }), rowNode(line, filterNode(mm, counts)), chip, handle);
 }
 
 // ---------- on the page ----------
+/**
+ * Where a floating piece stands when it is shown. A button on its way out or in is a few px off its place (S-031 AC1); the
+ * pointer and the list's window are counted from the place itself, so nothing moves with the buttons (J2).
+ */
+export function shownPlace(el, win) {
+  const r = el.getBoundingClientRect();
+  const slip = win && typeof win.getComputedStyle === 'function' ? /^\S+ (-?[\d.e-]+)px/.exec(String(win.getComputedStyle(el).translate || '')) : null;
+  const by = slip ? Number(slip[1]) : 0;
+  const at = (v) => Math.round((v - by) * 100) / 100;
+  return { left: r.left, right: r.right, top: at(r.top), bottom: at(r.bottom) };
+}
 /** The list's window: from the floating band's foot to the tab bar's top. */
 function listWindow(win, doc) {
   const h = win && Number.isFinite(win.innerHeight) ? win.innerHeight : 0;
@@ -710,7 +789,7 @@ function listWindow(win, doc) {
     const band = doc && doc.querySelector ? doc.querySelector('.tl-band') : null;
     const bar = doc && doc.querySelector ? doc.querySelector('.tl-tabbar') : null;
     const top = band ? Math.max(0, band.getBoundingClientRect().bottom) : 0;
-    const bottom = bar ? Math.min(h, bar.getBoundingClientRect().top) : h;
+    const bottom = bar ? Math.min(h, shownPlace(bar, win).top) : h;
     return bottom > top ? { top, bottom } : { top: 0, bottom: h };
   } catch {
     return { top: 0, bottom: h };
@@ -730,7 +809,7 @@ export function centreY(win, doc) {
   const { top, bottom } = listWindow(win, doc);
   return kept !== null && kept > top && kept < bottom ? kept : (top + bottom) / 2;
 }
-const UNDER_BAND = 16; // the band's fade over the list (timeline.css .tl-band::after)
+const UNDER_BAND = 20; // the clear page under the card (S-031 AC4)
 /**
  * How far down the page an element stands from where it lands: its middle from the pointer (FixedCentre), a level's heading
  * standing for it; one taller than the room there its top just under the band, so its first words are in view and the
@@ -757,29 +836,62 @@ export function toPointer(el, win, doc) {
 /**
  * Where each lane's name goes along its lane, in the map's own units (the mockup's v13sync and v33Lanes; S-030 AC4): in
  * sight while any of its lane is, from the frame's left edge and never before the lane's start; inside the frame's right
- * edge, and left of the filter button where it sits beside it; and never past the room its line keeps for it (its lane's
- * end, or a whole name's width from its start where the lane is shorter), and none once its lane's end has left the frame. A name that would still sit on one before it on
- * its line steps right of it. `names` are { x0, x1, w, y, top } (top: the name's upper edge); `view` is { left, right,
- * button: { left, bottom } | null } in the map's units. Returns each name's x; { x, w } for a name that fits only cut to
- * `w` (cutName); or null for one with no room even cut, or whose lane is out of sight.
+ * edge; and never past the room its line keeps for it (its lane's end, or a whole name's width from its start where the
+ * lane is shorter), and none once its lane's end has left the frame. A name that would still sit on one before it on its
+ * line steps right of it.
+ *
+ * `under` (S-031 AC4): the name of a lane behind the top row stands under its line, where the next lane's names are. They
+ * keep their places, and it takes the first room left beside them and beside the arrow under a mark of its own lane
+ * (`view.arrow`, its x), whole or cut; where there is none, the name in its way is cut to half, and it follows that one.
+ *
+ * `names` are { x0, x1, w, y, under }; `view` is { left, right, arrow } in the map's units. Returns each name's x; { x, w }
+ * for a name that fits only cut to `w` (cutName); or null for one with no room even cut, or whose lane is out of sight.
  */
 export function placeLabels(names, view) {
-  const out = [];
-  const placed = new Map(); // a line -> the names on it so far
+  const at = names.map(() => null);
   const from = view.left + 4;
-  for (const t of names) {
-    const beside = !!view.button && t.top < view.button.bottom;
-    const right = Math.min(view.right - 6, beside ? view.button.left - 8 : Infinity);
-    let x = Math.max(t.x0, from);
+  // from where a name may start to where it must end
+  const room = (t) => [Math.max(t.x0, from), Math.min(view.right - 6, Math.max(t.x1, t.x0 + t.w)) + 0.5];
+  const least = (t) => Math.min(t.w, CUT_MIN);
+  const placed = new Map(); // a line -> the names on it so far
+  names.forEach((t, i) => {
+    if (t.under || t.x1 <= view.left) return;
+    let [x, end] = room(t);
     const on = placed.get(t.y) || [];
-    for (const p of on) if (x < p.x + p.w + 8 && x + t.w > p.x - 8) x = p.x + p.w + 8;
-    const w = Math.min(t.w, Math.floor(Math.min(right, Math.max(t.x1, t.x0 + t.w)) - x + 0.5));
-    if (t.x1 <= view.left || w < Math.min(t.w, CUT_MIN)) { out.push(null); continue; }
-    placed.set(t.y, [...on, { x, w }]);
-    out.push(w < t.w ? { x: Math.round(x), w } : Math.round(x));
-  }
-  return out;
+    for (const p of on) if (x < p.x + p.w + GAP && x + t.w > p.x - GAP) x = p.x + p.w + GAP;
+    const w = Math.min(t.w, Math.floor(end - x));
+    if (w < least(t)) return;
+    at[i] = { x, w };
+    placed.set(t.y, [...on, at[i]]);
+  });
+  names.forEach((t, i) => {
+    if (!t.under || t.x1 <= view.left) return;
+    const [start, end] = room(t);
+    const beside = names.flatMap((o, k) => (at[k] && Math.abs(o.y - t.y) < NAME_H ? [at[k]] : []));
+    const arrow = view.arrow == null ? [] : [{ x: view.arrow - ARROW_HALF, w: 2 * ARROW_HALF }];
+    const gaps = () => {
+      const out = [];
+      let x = start;
+      for (const p of [...beside, ...arrow].sort((a, b) => a.x - b.x)) {
+        if (p.x + p.w + GAP <= x) continue;
+        out.push([x, Math.min(end, p.x - GAP)]);
+        x = Math.max(x, p.x + p.w + GAP);
+      }
+      return [...out, [x, end]].map(([a, b]) => ({ x: a, w: Math.min(t.w, Math.floor(b - a)) }));
+    };
+    const best = () => { const g = gaps(); return g.find((x) => x.w >= t.w) || g.reduce((a, b) => (b.w > a.w ? b : a)); };
+    let to = best();
+    if (to.w < least(t)) {
+      const inWay = beside.find((p) => p.x < end && p.x + p.w > start && p.w >= 2 * CUT_MIN + GAP);
+      if (inWay) { inWay.w = Math.floor((inWay.w - GAP) / 2); to = best(); }
+    }
+    if (to.w >= least(t)) at[i] = to;
+  });
+  return at.map((p, i) => (!p ? null : p.w < names[i].w ? { x: Math.round(p.x), w: p.w } : Math.round(p.x)));
 }
+const GAP = 8; // between two names on a line
+const NAME_H = 14; // two names nearer than this, one above the other, are on one line
+const ARROW_HALF = 8; // half the arrow, with its casing
 
 /** The narrowest a cut name is drawn: its pull request's number, or a letter or two before the "…"; narrower, it is hidden. */
 export const CUT_MIN = 40;
@@ -929,9 +1041,10 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
     // or its name, at the card's edge
     if (g && W > width) tx = Math.max(width - W, Math.min(0, Math.min(width - 60 - g.x, Math.max(60 - g.x, tx))));
     if (inner.style) inner.style.transform = `translateX(${Math.round(tx)}px)`;
-    const arw = svg.querySelector('path.arw');
-    if (arw) arw.setAttribute('transform', g && g.x + tx >= 0 && g.x + tx <= width ? `translate(${g.x} ${g.y})` : 'translate(-99 0)');
+    pointArrow(inner, g && g.x + tx >= 0 && g.x + tx <= width ? `translate(${g.x} ${g.y})` : 'translate(-99 0)');
   };
+  /** The arrow, and its casing with it. */
+  const pointArrow = (inner, to) => { for (const a of inner.querySelectorAll('path.arw')) if (a.getAttribute('transform') !== to) a.setAttribute('transform', to); };
   const place_ = () => {
     if (drawn) { drawn = false; if (typeof mark === 'function') mark(); }
     const card = q('[data-k="tl-map"]');
@@ -955,10 +1068,7 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
     const vp = card.querySelector('.tl-bm-vp');
     const inner = card.querySelector('.tl-bm-in');
     if (!svg || !vp || !inner) return;
-    const band = q('.tl-band');
-    const bar = q('.tl-tabbar');
-    const top = band ? band.getBoundingClientRect().bottom : 0;
-    const bottom = bar ? bar.getBoundingClientRect().top : win.innerHeight;
+    const { top, bottom } = listWindow(win, doc);
     const byId = new Map();
     for (const g of svg.querySelectorAll('g.st[data-n]')) byId.set(g.getAttribute('data-n'), g);
     if (turned) { placePlan(plan, at, top, bottom); return; }
@@ -974,6 +1084,12 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
       if (vis.has(g)) g.classList.add('vis');
       else if (g.classList.contains('vis')) g.classList.remove('vis');
     }
+    // each mark's casing is as big as the mark is now
+    const under = inner.querySelectorAll('.tl-cs circle.c');
+    if (under.length) svg.querySelectorAll('g.st').forEach((g, i) => {
+      const size = String(casingR((c) => g.classList.contains(c)));
+      if (under[i] && under[i].getAttribute('r') !== size) under[i].setAttribute('r', size);
+    });
     // FixedCentre: the station of the row at the pointer (an event itself; a level's first event)
     const num = at ? at.getAttribute('data-row') : null;
     const station = num ? byId.get(num) || [...svg.querySelectorAll('g.st[data-in]')].find((x) => x.getAttribute('data-in').split(' ').includes(num)) || null : null;
@@ -997,25 +1113,26 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
       const mark = () => inner.setAttribute('data-placed', 'yes');
       if (typeof win.requestAnimationFrame === 'function') win.requestAnimationFrame(mark); else mark();
     }
-    // the lanes' names: in sight, inside the frame, stepped left of the filter button (MapFilter; BranchMap v33 R4)
+    // the arrow at the pointer's station: on main it stands over the mark and points down; on a lane under it, pointing up,
+    // clear of the names (S-030 AC3)
+    const ax = station ? Number(station.getAttribute('data-x')) : NaN;
+    const ay = station ? Number(station.getAttribute('data-y') || svg.getAttribute('height') - 22) : NaN;
+    const seen = Number.isFinite(ax) && Number.isFinite(ay) && ax + tx >= 0 && ax + tx <= width;
+    const onLane = seen && ay < Number(svg.getAttribute('data-main')) - 1;
+    pointArrow(inner, !seen ? 'translate(-99 0)' : onLane ? `translate(${ax} ${ay + 17}) scale(1 -1)` : `translate(${ax} ${ay - 17})`);
+    // the lanes' names: in sight and inside the frame, in the map's own units, from where the pan is going, not where its
+    // easing has it now (BranchMap v33 R4)
     const names = [...svg.querySelectorAll('text.lb[data-x0]')];
     if (names.length) {
-      const fb = card.querySelector('.tl-fbtn');
-      // in the map's own units, from where the pan is going, not where its easing has it now
-      const sr = svg.getBoundingClientRect();
-      const left0 = vp.getBoundingClientRect().left + tx;
-      const br = fb ? fb.getBoundingClientRect() : null;
-      const button = br && br.width ? { left: br.left - left0, bottom: br.bottom - sr.top } : null;
       const spec = names.map((t) => {
         // a name is placed by its whole width, measured once, before it is cut
         if (t._spec) return t._spec;
         const measured = typeof t.getComputedTextLength === 'function' ? t.getComputedTextLength() : 0;
-        const y = Number(t.getAttribute('y'));
-        const v = { x0: Number(t.getAttribute('data-x0')), x1: Number(t.getAttribute('data-x1')), w: measured || Number(t.getAttribute('data-w')) || 60, y, top: y - 11 };
+        const v = { x0: Number(t.getAttribute('data-x0')), x1: Number(t.getAttribute('data-x1')), w: measured || Number(t.getAttribute('data-w')) || 60, y: Number(t.getAttribute('y')), under: t.getAttribute('data-under') === 'yes' };
         if (measured) t._spec = v;
         return v;
       });
-      const xs2 = placeLabels(spec, { left: -tx, right: -tx + width, button });
+      const xs2 = placeLabels(spec, { left: -tx, right: -tx + width, arrow: onLane && spec.some((v) => v.under && v.y === ay + 19) ? ax : null });
       names.forEach((t, i) => {
         // a name with no room in sight is hidden (its lane's switch and its title still name it), never cut or on another
         if (xs2[i] == null) { if (!t.classList.contains('nr')) t.classList.add('nr'); return; }
@@ -1049,16 +1166,6 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
     if (panel !== scrolled.panel || repo !== scrolled.repo) {
       if (panel) panel.scrollTop = scrolled.panel && repo === scrolled.repo ? scrolled.top : 0;
       scrolled = { panel, repo, top: panel ? panel.scrollTop : 0 };
-    }
-    const arw = svg.querySelector('path.arw');
-    if (arw) {
-      const g = station;
-      const x = g ? Number(g.getAttribute('data-x')) : NaN;
-      const y = g ? Number(g.getAttribute('data-y') || svg.getAttribute('height') - 22) : NaN;
-      const seen = Number.isFinite(x) && x + tx >= 0 && x + tx <= width;
-      // on main it stands over the mark and points down; on a lane under it, pointing up, clear of the names (S-030 AC3)
-      const under = Number.isFinite(y) && y < Number(svg.getAttribute('data-main')) - 1;
-      arw.setAttribute('transform', !seen ? 'translate(-99 0)' : under ? `translate(${x} ${y + 17}) scale(1 -1)` : `translate(${x} ${(Number.isFinite(y) ? y : 0) - 17})`);
     }
   };
   // a frame (or the filter's panel) drawn while the same one was on the screen comes as a stand-in (timeline.js domOf):

@@ -49,6 +49,7 @@ html.tl-page, .tl {
   --glass-rim: linear-gradient(135deg,#fff 0%,#fffffff2 22%,#ffffff40 48%,#ffffff33 62%,#ffffffd9 100%);
   --glass-inner: inset 1px 1px 2px -1px #fffffff2,inset -1px -2px 4px -2px #28375f38,inset 0 0 0 .5px #28375f14;
   --glass-outer: 0 0 0 .5px #28375f33,0 1px 3px #1c284814,0 6px 16px -6px #1c28482e;
+  --map-veil: #ffffff66; --map-veil-top: #ffffffcc; /* the card's own colour over its glass, and between the lanes and the top row (S-031 AC4) */
   --glass-scrim: #1c1d211a; --glass-solid: #eff0f5; --glass-halo: #fffc; --glass-line: #1c1d218c; --glass-ease: cubic-bezier(.2, .8, .2, 1);
 }
 /* S-020 sweep (contrast): the page's words sit on the ground's field (its three washes), where the second ink is the
@@ -61,6 +62,7 @@ html.tl-page, .tl {
   --glass-rim: linear-gradient(135deg,#ffffffc7 0%,#ffffff80 20%,#ffffff1f 48%,#ffffff1a 64%,#ffffff80 100%);
   --glass-inner: inset 1px 1px 2px -1px #ffffff52,inset -1px -2px 4px -2px #00000073;
   --glass-outer: 0 0 0 .5px #00000080,0 1px 3px #00000059,0 6px 16px -6px #00000080;
+  --map-veil: #1c1c1e80; --map-veil-top: #1c1c1ecc;
   --glass-scrim: #00000047; --glass-solid: #101013; --glass-halo: #1c1c1ecc; --glass-line: #f2f2f78c;
   --ground: #000000; --ground-document: #0b0b0c; --surface: #1c1c1e; --surface-floating: #2c2c3270;
   --glass-edge: #ffffff47; --glass-edge-low: #ffffff0f; --surface-sheet: #222228b3; --surface-popover: #2c2c2ee6;
@@ -142,6 +144,19 @@ html.tl-page .tl a.tl-textbtn { display: inline-flex; align-items: center; min-h
   width: var(--size-round); height: var(--size-round); border-radius: var(--radius-full); display: grid; place-items: center; color: var(--text-1);
   background: var(--glass-sheen), var(--glass-tint); box-shadow: var(--glass-inner), var(--glass-outer); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
 .tl-round .i { width: 26px; height: 26px; }
+
+/* the buttons go and come with the bar (S-031 AC1, AC2; tl-float.js sets `tl-gone`): a quarter of a second, 12 px towards
+   their own edge. Away they take no taps, and keep their place in the reading order. Their place itself never changes: the
+   pointer is counted from it (tl-map.js shownPlace) */
+.tl-gone .tl-tabbar, .tl-gone .tl .tl-round { opacity: 0; translate: 0 12px; pointer-events: none; }
+.tl-gone .tl-band > .tl-pills { opacity: 0; translate: 0 -12px; pointer-events: none; }
+.tl-gone .tl-band > .tl-pills > *, .tl-gone .tl-tabbar > * { pointer-events: none; }
+.tl-gone .tl-mt, .tl-gone .tl-band:not(.full)::before, .tl-gone .tl-band::after { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .tl-tabbar, .tl .tl-round, .tl-band > .tl-pills { transition: opacity .25s ease-in-out, translate .25s ease-in-out; }
+  .tl-mt, .tl-band::before, .tl-band::after { transition: opacity .25s ease-in-out; }
+}
+@media (prefers-reduced-motion: reduce) { .tl-gone .tl-tabbar, .tl-gone .tl .tl-round, .tl-gone .tl-band > .tl-pills { translate: none; } }
 
 /* presses: controls dip to .96 (duration-press, ease); with reduced motion, none */
 @media (prefers-reduced-motion: no-preference) {
@@ -327,7 +342,7 @@ html.tl-page .tl .tl-npbtn.main { color: var(--ink-button-text); background: var
    v34: "a long project name ... is still cut"; M7 audit B3), its whole name kept in the pill's accessible name */
 .tl-pill.proj > summary .nm { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .tl-pill.phase { flex: none; }
-.tl-pill .cv { width: 12px; height: 12px; flex: none; color: var(--text-2); }
+.tl-pill .cv { width: 12px; height: 12px; flex: none; color: var(--map-card-word); }
 .tl-pill .ring { flex: none; display: grid; place-items: center; width: 18px; height: 18px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--status-ok-arc);
   font: 600 11px/1 var(--font-sans); font-style: normal; color: var(--text-1); }
 .tl-pill .ring.hollow { width: 14px; height: 14px; border: 1.5px solid var(--text-3); }
@@ -366,13 +381,15 @@ html.tl-page .tl .tl-pp.reading .tl-list .tl-what b, html.tl-page .tl .tl-pp.rea
 html.tl-page .tl .tl-pp.reading .tl-list a.tl-work, html.tl-page .tl .tl-pp.reading .tl-list .tl-work .t, html.tl-page .tl .tl-pp.reading .tl-list .tl-work .t > b,
 html.tl-page .tl .tl-pp.reading .tl-list .tl-work p b { color: var(--text-2-on-field); }
 /* Ahead, kept while a later commit is read (tl-ahead.js asLastWhole): the same, and the gate, the ring and the wash that say
-   where the project stands now lose their colours until that is known. Colours alone: nothing changes its size. */
-html.tl-page .tl .tl-pp.reading .tl-ah-phh h3, html.tl-page .tl .tl-pp.reading a.tl-ah-ms, html.tl-page .tl .tl-pp.reading .tl-ah-ms .t,
-html.tl-page .tl .tl-pp.reading .tl-ah-gate, html.tl-page .tl .tl-pp.reading .tl-ah-gate .t, html.tl-page .tl .tl-pp.reading .tl-ah-gate .gi,
-html.tl-page .tl .tl-pp.reading .tl-ah-next, html.tl-page .tl .tl-pp.reading .tl-ah-p, html.tl-page .tl .tl-pp.reading .tl-ah-ny { color: var(--text-2); }
-html.tl-page .tl .tl-pp.reading .tl-ah-gate { background: none; box-shadow: inset 0 0 0 1px var(--separator); }
-html.tl-page .tl .tl-pp.reading .tl-ah-ring { border-color: var(--text-3); background: none; }
-html.tl-page .tl .tl-pp.reading .tl-ahead .cv, html.tl-page .tl .tl-pp.reading .tl-ahead .gi { opacity: .55; }
+   where the project stands now lose their colours until that is known, the first milestone's tag among them; after failed
+   reads they stay so until one works (`asread`; S-031 AC7). Colours alone: nothing changes its size. */
+html.tl-page .tl .tl-pp:is(.reading, .asread) .tl-ah-phh h3, html.tl-page .tl .tl-pp:is(.reading, .asread) a.tl-ah-ms, html.tl-page .tl .tl-pp:is(.reading, .asread) .tl-ah-ms .t,
+html.tl-page .tl .tl-pp:is(.reading, .asread) .tl-ah-gate, html.tl-page .tl .tl-pp:is(.reading, .asread) .tl-ah-gate .t, html.tl-page .tl .tl-pp:is(.reading, .asread) .tl-ah-gate .gi,
+html.tl-page .tl .tl-pp:is(.reading, .asread) .tl-ah-next, html.tl-page .tl .tl-pp:is(.reading, .asread) .tl-ah-p, html.tl-page .tl .tl-pp:is(.reading, .asread) .tl-ah-ny { color: var(--text-2); }
+html.tl-page .tl .tl-pp:is(.reading, .asread) .tl-ah-gate { background: none; box-shadow: inset 0 0 0 1px var(--separator); }
+html.tl-page .tl .tl-pp:is(.reading, .asread) .tl-ah-ring { border-color: var(--text-3); background: none; }
+html.tl-page .tl .tl-pp:is(.reading, .asread) .tl-ah-ms .tl-state { color: var(--text-2-on-field); background: var(--fill); }
+html.tl-page .tl .tl-pp:is(.reading, .asread) .tl-ahead .cv, html.tl-page .tl .tl-pp:is(.reading, .asread) .tl-ahead .gi { opacity: .55; }
 /* the list */
 /* room under the list for its Now line to reach the pointer on a tall screen (RoundButton v53, FixedCentre) */
 .tl-pp > .tl-list { padding-bottom: max(0px, 50vh - 325px); }
@@ -698,79 +715,124 @@ html.tl-page .tl a.tl-bllink { display: inline-flex; align-items: center; gap: 2
 .tl-blacts { margin-top: 14px; }
 .tl .tl-blmain { display: inline-flex; align-items: center; min-height: var(--size-hit); padding: 0 18px; border-radius: 22px; background: var(--ink-button); color: var(--ink-button-text); font: 600 15px/20px var(--font-sans); }
 /* Piece 11: the map card (MapCard v39 to v56, ProjectSummary, BranchMap v37 to v56, MilestoneSelect, MapFilter,
-   BranchToggle, MapFold, FixedCentre's arrow on the map). The band floats with the top row; the card is glass over the
-   ground, 16 from the screen's sides (the page's own margin), 14 under the top row, 20 above the list, 12 of padding with
-   the whole map inside it. Tokens only. */
-.tl-band { position: sticky; top: 0; z-index: 15; margin: 0 calc(-1 * var(--space-16)); padding: var(--safe-top) var(--space-16) 0; background: var(--ground); }
-.tl-band::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: var(--space-16); pointer-events: none; background: linear-gradient(var(--ground), transparent); }
-.tl-band > .tl-pills { margin: 0; padding-top: var(--space-8); }
-.tl-mc { position: relative; margin: 14px 0 var(--space-20); padding: var(--map-card-pad) var(--map-card-pad) 22px; border-radius: var(--radius-20); color: var(--map-card-word);
-  background: linear-gradient(165deg, var(--glass-edge-low), transparent 40%), var(--map-card); -webkit-backdrop-filter: blur(34px) saturate(2.6); backdrop-filter: blur(34px) saturate(2.6);
-  box-shadow: inset 0 0 0 1px var(--map-card-edge), inset 0 1px 0 var(--glass-edge), var(--shadow-map-card); }
-/* the open panel draws above the band's fade, clean across the card's edge (MapFilter v56): the card, a stacking context
-   of its own (its backdrop filter), is lifted over the fade while its panel is open */
-.tl-mc:has(.tl-mfd[open]) { z-index: 1; }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .tl-mc { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface); } }
-@media (prefers-contrast: more) { .tl-mc { box-shadow: inset 0 0 0 1px var(--control-border), var(--shadow-map-card); } }
-/* ProjectSummary's line in the card (piece 14's row, tl-ahead.js summaryNode): set to the card's top, over its hairline,
-   the line in ink, never cut */
-html.tl-page .tl .tl-mc > a.tl-sum { margin: 0 0 var(--space-4); padding: 0 2px var(--space-8); box-sizing: border-box; border-bottom: 1px solid var(--map-card-edge); font: 600 14px/18px var(--font-sans); }
-@keyframes tl-mpulse { 50% { opacity: .35; } }
+   BranchToggle, MapFold, FixedCentre's arrow on the map), as S-031 AC3 and AC4 have it: the one glass from the page's top
+   edge, the top row of buttons over it, the list 20 under it. The band takes no taps of its own: where a button is away, or
+   beside the slim card, what lies under it does. Tokens only. */
+.tl-band { position: sticky; top: 0; z-index: 15; margin: 0 calc(-1 * var(--space-16)); padding: var(--safe-top) 0 0; pointer-events: none; }
+.tl-band > * { pointer-events: auto; }
+.tl-band > .tl-pills { position: relative; z-index: 2; margin: 0; padding: var(--space-8) var(--space-16) 0; pointer-events: none; }
+.tl-band > .tl-pills > * { pointer-events: auto; }
+.tl-band.full { padding: 0; }
+.tl-band:not(.full, .slim) { margin-bottom: var(--space-8); }
+.tl-band.full > .tl-pills { position: absolute; top: var(--safe-top); left: 0; right: 0; }
+/* with no map, or a folded one, the row stands on a solid strip of the page's ground, which goes with it (AC3) */
+.tl-band:not(.full)::before { content: ""; position: absolute; inset: 0 0 auto; height: calc(var(--safe-top) + 60px); background: var(--ground); }
+.tl-band:not(.full, .slim)::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% + 8px); height: var(--space-16); pointer-events: none; background: linear-gradient(var(--ground), transparent); }
+.tl-mc { position: relative; margin: 0 0 var(--space-20); padding: var(--safe-top) 0 22px; border-radius: 0 0 26px 26px; color: var(--map-card-word); }
+.tl-mc.lower { padding-top: calc(var(--safe-top) + 28px); }
+.tl-mc.bare { padding-top: calc(var(--safe-top) + 52px); }
+.tl-mc.folded { margin: var(--space-8) var(--space-16) var(--space-20); padding: 0 var(--space-16) 22px; border-radius: var(--radius-20); }
+/* its grounds: the glass, whose top and sides lie on the screen's own edge, so its rim and shadow show at its foot alone;
+   the thin veil of the card's colour over all of it; and the strong one, only as tall as the top row, which goes with it */
+.tl-mg, .tl-mv, .tl-mt { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.tl-mg { inset: 0 -1px; background: var(--glass-sheen), var(--glass-tint); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-inner), var(--glass-outer); }
+.tl-mg::before { content: ""; position: absolute; inset: -1px 0 0; border-radius: inherit; padding: 1px; background: var(--glass-rim);
+  -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0); -webkit-mask-composite: xor; mask: linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0); }
+.tl-mc.folded > .tl-mg, .tl-mc.folded > .tl-mg::before { inset: 0; }
+.tl-mv { background: var(--map-veil); }
+.tl-mt { inset: 0 0 auto; height: calc(var(--safe-top) + 52px); border-radius: 0; background: var(--map-veil-top); }
+/* solid, in the card's own colour: a pill's menu or the panel open (so that no more than four pieces blur at once, AC5), and
+   where the phone or the browser asks for it */
+.tl-under .tl-mg, .tl-band:has(.tl-pill[open]) .tl-mg { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .tl-mg { background: var(--surface); } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .tl-mg { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (prefers-contrast: more) { .tl-mg { box-shadow: 0 0 0 1px var(--control-border), var(--glass-outer); } }
+/* the row at the card's foot (AC4): the line or what is being read, then the filter's button; the last 52 px at the right are
+   the Needs you bar's. In ink, which reads on the bare glass; the marks' soft edge is the floating icons' own */
+.tl-mrow { position: relative; display: flex; align-items: center; gap: var(--space-8); min-height: 44px; margin: 0 52px 0 var(--space-16); }
+.tl-mc.folded > .tl-mrow { margin: 0; }
+html.tl-page .tl .tl-mc.folded > .tl-mrow > a.tl-sum, .tl-mc.folded > .tl-mrow > .tl-checking { box-sizing: border-box; min-height: 44px; padding-top: var(--space-16); }
+.tl-mc.folded > .tl-mbroken { min-height: 20px; }
+html.tl-page .tl .tl-mrow > a.tl-sum { flex: 1; min-width: 0; min-height: 44px; margin: 0; padding: 0; border: 0; box-sizing: border-box; color: var(--text-1); font: 600 14px/18px var(--font-sans); }
+.tl-mrow > .tl-checking { flex: 1; min-width: 0; gap: var(--space-8); margin: 0; font: 600 12px/14px var(--font-sans); color: var(--text-1); }
+.tl-mrow .d { flex: none; box-sizing: border-box; width: 10px; height: 10px; border: 1.5px solid transparent; background: var(--map-line); background-clip: border-box; box-shadow: 0 0 0 2px var(--surface); }
+.tl-mrow .tl-sum.wait .d { background: var(--status-wait-dot); border-color: var(--status-wait-tag); }
+.tl-mrow .tl-sum.bad .d { background: var(--status-bad-dot); border-color: var(--status-bad); }
+.tl-mrow .cv { color: var(--text-1); }
+.tl-mrow .cv, .tl-fbtn .i, .tl-mhd::after { filter: drop-shadow(0 0 1px var(--glass-halo)) drop-shadow(0 0 1px var(--glass-halo)); }
+/* a map that can't be drawn (AC8): the words in its place, below the buttons' edge */
+.tl-mbroken { position: relative; margin: 0; font: 600 13px/18px var(--font-sans); color: var(--text-1); }
+.tl-bm-vp > .tl-mbroken { position: absolute; top: 64px; left: var(--space-16); right: 52px; }
 /* the branch map, drawn to the card's inner box and panned inside it */
-.tl-bm-vp { position: relative; overflow: hidden; margin: var(--space-4) 0 0; }
-.tl-bm-in { width: max-content; }
-.tl-bm, .tl-bm-stand { display: block; overflow: visible; }
+.tl-bm-vp { position: relative; overflow: hidden; }
+.tl-bm-in { position: relative; width: max-content; }
+/* the casings (S-031 AC4): each line's and mark's own shape in the card's solid colour, 2.5 px wider all round, 3 the dashed
+   edge's and the arrow's, in a drawing of their own under the map's, so that no line is cut where two cross */
+.tl-cs { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.tl-cs .g, .tl-cs .gl, .tl-cs .sel { fill: none; stroke: var(--surface); stroke-width: 7px; stroke-linecap: round; }
+.tl-cs .g.main { stroke-width: 8px; }
+.tl-cs .sel { stroke-width: 7.2px; }
+.tl-cs circle { fill: var(--surface); }
+.tl-cs .arw { fill: var(--surface); stroke: var(--surface); stroke-width: 6px; stroke-linejoin: round; }
+.tl-cs .off { opacity: .14; } .tl-cs .c.out { opacity: .14; } .tl-cs .c.off { opacity: .08; }
+.tl-cs.plan { min-width: 100%; }
+.tl-cs .gl { stroke-width: 6px; stroke-linecap: butt; } .tl-cs .gl.mine { stroke-width: 6.5px; }
+.tl-bm, .tl-bm-stand { position: relative; display: block; overflow: visible; }
 /* S-030 AC3: the lines in the library's own text-2 (`--map-line`; the page's --text-2 is darker), 3:1 or more on all they cross */
 .tl-bm .g { fill: none; stroke: var(--map-line); stroke-width: 2; stroke-linecap: round; }
 .tl-bm .g.main { stroke-width: 3; }
-.tl-bm .g.plan { stroke: var(--map-main); stroke-width: 2; stroke-dasharray: 1 6; }
+.tl-bm .g.plan { stroke: var(--map-line); stroke-width: 2; stroke-dasharray: 1 6; }
 .tl-bm .g.off { opacity: .14; }
 .tl-bm .win { fill: var(--map-window); stroke: var(--map-card-edge); stroke-width: 1; }
 .tl-bm .sel { fill: var(--now-block); stroke: var(--accent-text); stroke-width: 1.2; stroke-dasharray: 4 3; }
 .tl-bm .dot { fill: var(--text-2-on-field); }
 .tl-bm .st.main .dot { fill: var(--ink-dot); }
-.tl-bm .st.wait .dot { fill: var(--status-wait-dot); } .tl-bm .st.bad .dot { fill: var(--status-bad-dot); }
+.tl-bm .st.wait .dot { fill: var(--status-wait-dot); stroke: var(--status-wait-tag); stroke-width: 1.5; } .tl-bm .st.bad .dot { fill: var(--status-bad-dot); stroke: var(--status-bad); stroke-width: 1.5; }
 .tl-bm .st.now .dot { fill: var(--accent-select); stroke: var(--now-block); stroke-width: 3; }
 .tl-bm .ic { display: none; }
 .tl-bm .st.vis .ic, .tl-bm .st.now .ic { display: inline; } .tl-bm .st.vis .dot, .tl-bm .st.now .dot { display: none; }
-.tl-bm .disc { fill: var(--fill); stroke: var(--map-card); stroke-width: 2.5; }
+.tl-bm .disc { fill: var(--fill); stroke: var(--surface); stroke-width: 2.5; }
 .tl-bm .st.main .disc { fill: var(--main-mark); } .tl-bm .st.bad .disc { fill: var(--status-bad-track); } .tl-bm .st.wait .disc { fill: var(--status-wait-tag-bg); }
-.tl-bm .st.now .disc { fill: var(--accent-select); stroke: var(--now-block); stroke-width: 3; }
+.tl-bm .st.now .disc { fill: var(--accent-select); stroke: var(--accent-text); stroke-width: 1.5; }
 .tl-bm .k { color: var(--text-1); }
 .tl-bm .st.main .k { color: var(--on-main-mark); } .tl-bm .st.bad .k { color: var(--status-bad); } .tl-bm .st.wait .k { color: var(--status-wait-tag); } .tl-bm .st.now .k { color: var(--on-accent); }
 .tl-bm .st.out { opacity: .14; } .tl-bm .st.off { opacity: .08; }
-.tl-bm .st.plan .ring { fill: var(--map-card); stroke: var(--map-dot); stroke-width: 1.5; stroke-dasharray: 3 3; }
-.tl-bm .lb { font: 600 11px var(--font-sans); fill: var(--map-card-word); paint-order: stroke; stroke: var(--map-card); stroke-width: 3px; stroke-linejoin: round; }
-/* stronger than the lines: as words they keep 4.5:1 also where the window lies over the chosen milestone (S-030). `--map-code`
-   is text-2-on-field in light; in dark that is 4.4:1 there, so it is v56's one step further, as the sheet's kind line takes:
-   5:1, and still greyer than the name */
-.tl-bm .lb .cd { font-weight: 400; fill: var(--map-code); }
+.tl-bm .st.plan .ring { fill: none; stroke: var(--map-line); stroke-width: 1.5; stroke-dasharray: 3 3; }
+/* a name's casing is its own stroke, painted first: 3 px all round */
+.tl-bm .lb, .tl-bm .fl { paint-order: stroke; stroke: var(--surface); stroke-width: 6px; stroke-linejoin: round; }
+.tl-bm .lb { font: 600 11px var(--font-sans); fill: var(--map-card-word); }
+.tl-bm .lb .cd { font-weight: 400; }
+.tl-bm .lb .cd:not(.w) { fill: var(--map-line); }
 .tl-bm .lb.nr { visibility: hidden; }
 .tl-bm .lb.off { text-decoration: line-through; }
 /* main's word inside the frame at its left, under main's line, clear of the selection's outline (MapCard) */
-.tl-bm-main { position: absolute; left: 2px; bottom: 0; font: 400 11px/14px var(--font-sans); color: var(--map-card-word); pointer-events: none; }
+.tl-bm-main { position: absolute; left: 8px; bottom: 0; font: 400 11px/14px var(--font-sans); color: var(--map-card-word); -webkit-text-stroke: 6px var(--surface); paint-order: stroke fill; stroke-linejoin: round; pointer-events: none; }
 .tl-bm .fl { font: 400 10px var(--font-sans); fill: var(--map-card-word); text-anchor: middle; }
 .tl-bm .fl .no { font-weight: 600; }
-.tl-bm .arw { fill: var(--accent-select); }
-.tl-bm-vp.shim { height: 88px; border-radius: var(--radius-10); background: var(--fill); opacity: .6; }
-.tl-bm-vp.shim.sized { height: auto; } /* as tall as the map to come: its own stand-in inside */
-/* MapFilter's button in the card's top corner, under the summary line, and its panel with BranchToggle's switches */
-.tl-mf { position: absolute; z-index: 2; top: calc(var(--map-card-pad) + 44px); right: var(--map-card-pad); display: flex; align-items: center; gap: var(--space-4); }
-/* with no summary line in the card (being read, or can't be read: ProjectStates' block says it), the button keeps to the
-   frame's top */
-.tl-mc.noline .tl-mf { top: calc(var(--map-card-pad) + var(--space-4)); }
+.tl-bm .arw { fill: var(--accent-text); }
+/* MapFilter's button in the card's row, 44 square, and its panel with BranchToggle's switches. With a filter on, its words and
+   the cross take the line's place, unless the desk is checking: then the row says that */
+.tl-mf { flex: none; display: flex; align-items: center; }
 .tl-mfd > summary { list-style: none; }
 .tl-mfd > summary::-webkit-details-marker { display: none; }
-.tl-fbtn { position: relative; box-sizing: border-box; display: flex; align-items: center; gap: 5px; height: 30px; min-width: 30px; padding: 0 7px; border-radius: 15px; font: 600 13px/1 var(--font-sans);
-  color: var(--text-1); background: var(--map-card); box-shadow: inset 0 0 0 1px var(--map-card-edge), inset 0 1px 0 var(--glass-edge); cursor: pointer; }
-.tl-fbtn::after, .tl .tl-fx::after { content: ""; position: absolute; inset: -7px; }
+.tl-fbtn { position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 44px; min-height: 44px; font: 600 13px/15px var(--font-sans); color: var(--text-1); cursor: pointer; }
+.tl-fbtn > * { position: relative; }
 .tl-fbtn .i { width: 16px; height: 16px; }
-.tl-fbtn.on { color: var(--accent-text); background: var(--accent-tint); box-shadow: inset 0 0 0 1px var(--accent-tint-edge); }
-html.tl-page .tl .tl-fx { position: relative; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 15px; color: var(--accent-text); background: var(--accent-tint); box-shadow: inset 0 0 0 1px var(--accent-tint-edge); }
-.tl-fx .i { width: 12px; height: 12px; }
-/* the panel: opaque (the popover's colour over the surface), so nothing under it shows through where it hangs below the
-   card; at most as tall as the screen above the tab bar allows (installMap sets it), with a scroll of its own */
-.tl-fpanel { position: absolute; right: 0; top: 38px; width: 262px; max-width: calc(100vw - 2 * var(--space-16)); max-height: 60vh; overflow-y: auto; overscroll-behavior: contain;
+.tl-fbtn.on { color: var(--accent-text); }
+.tl-fbtn.on::before, .tl .tl-fx::before { content: ""; position: absolute; inset: 7px 0; border-radius: 15px; background: linear-gradient(var(--accent-tint), var(--accent-tint)), var(--surface); box-shadow: inset 0 0 0 1px var(--accent-tint-edge); }
+html.tl-page .tl .tl-fx { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; color: var(--accent-text); }
+.tl .tl-fx::before { inset: 7px; }
+.tl-fx .i { position: relative; width: 12px; height: 12px; }
+html.tl-page:not(.tl-ahead-on) .tl .tl-mc.filtering:not(.says) .tl-mrow > a.tl-sum { display: none; }
+.tl-mc.filtering:not(.says) .tl-mf { flex: 1; min-width: 0; }
+.tl-mc.filtering:not(.says) .tl-mfd { min-width: 0; }
+.tl-mc.filtering:not(.says) .tl-fbtn { padding: 0 10px; }
+.tl-mc.says .tl-fbtn span, html.tl-page .tl .tl-mc.says .tl-fx { display: none; }
+/* the panel: opaque (the popover's colour over the surface), so nothing under it shows through. It opens under the top row of
+   buttons, over the map and the list, at most as tall as the screen above the tab bar allows (installMap sets it), with a scroll of
+   its own, so the whole of it is on the screen wherever its button stands (S-031 AC4) */
+.tl-mrow:has(.tl-mfd[open]) { position: static; }
+.tl-fpanel { position: absolute; z-index: 5; right: 36px; top: calc(var(--safe-top) + 58px); width: 262px; max-width: calc(100% - 48px); max-height: 60vh; overflow-y: auto; overscroll-behavior: contain;
   box-sizing: border-box; padding: var(--space-12); border-radius: 22px; display: flex; flex-direction: column; gap: 10px;
   background: linear-gradient(var(--surface-popover), var(--surface-popover)), var(--surface); box-shadow: var(--shadow-float); }
 .tl-fpanel h4 { display: flex; justify-content: space-between; align-items: center; margin: 0 4px; font: 600 13px/18px var(--font-sans); color: var(--text-2); }
@@ -797,29 +859,44 @@ html.tl-page .tl .tl-br .sw { flex: none; display: grid; place-items: center; wi
 /* MilestoneSelect's chip, on a row of its own (v56), with the cross that clears it */
 /* laid over the card on the row beneath main's line, across from main's word (v56 .sl-chip), so that selecting, clearing or
    crossing into a phase without the milestone never changes the card's height, and with it the pointer */
-/* beside "main", at the card's left: its right corner lies under the Needs you bar (S-030 AC4) */
-.tl-mchip { position: absolute; left: calc(var(--map-card-pad) + 34px); bottom: 14px; display: flex; align-items: center; gap: 2px; margin: 0; white-space: nowrap; }
-.tl-mchip .cw { font: 600 11px/16px var(--font-sans); color: var(--accent-text); padding: 1px 8px; border-radius: 9px; background: var(--surface); box-shadow: 0 0 0 1px var(--accent-text); }
-.tl-mchip .code { font: 600 11px/16px var(--font-sans); color: var(--accent-text); }
-html.tl-page .tl .tl-mchip button { display: grid; place-items: center; width: var(--size-hit); height: var(--size-hit); margin: -10px -10px -10px 0; color: var(--accent-text); }
+/* beside "main", on one solid ground; its cross is touched from the row's edge up, never in the row (S-031 AC4) */
+.tl-mchip { position: absolute; left: 46px; bottom: 66px; display: flex; align-items: center; height: 18px; margin: 0; border-radius: 9px; white-space: nowrap; background: var(--surface); box-shadow: 0 0 0 1px var(--accent-text); }
+.tl-mchip .cw, .tl-mchip .code { font: 600 11px/16px var(--font-sans); color: var(--accent-text); }
+.tl-mchip .cw { padding: 1px 2px 1px 8px; }
+html.tl-page .tl .tl-mchip button { align-self: flex-end; display: grid; place-items: end center; width: var(--size-hit); height: var(--size-hit); margin: 0 -10px 0 -12px; padding: 0 0 3px; color: var(--accent-text); }
 .tl-mchip .i { width: 12px; height: 12px; }
 /* MapFold's handle in the card's foot, and the folded card's one line */
-html.tl-page .tl .tl-mhd { position: absolute; left: 50%; bottom: -11px; width: 64px; height: var(--size-hit); margin-left: -32px; display: flex; align-items: center; justify-content: center; }
-.tl-mhd::after { content: ""; width: 36px; height: 5px; border-radius: 3px; background: var(--text-2); opacity: .45; }
-.tl-mfold { white-space: nowrap; display: flex; align-items: center; gap: 4px; margin: 0; min-height: 22px; font: 400 13px/18px var(--font-sans); color: var(--map-card-word); }
+html.tl-page .tl .tl-mhd { position: absolute; z-index: 1; left: 50%; bottom: -22px; width: var(--size-hit); height: var(--size-hit); margin-left: -22px; display: flex; align-items: flex-start; justify-content: center; padding: 9px 0 0; }
+.tl-mhd::after { content: ""; width: 36px; height: 5px; border-radius: 3px; background: var(--text-1); }
+.tl-mfold { position: relative; white-space: nowrap; display: flex; align-items: center; gap: 4px; margin: 0; min-height: 20px; font: 400 13px/18px var(--font-sans); color: var(--text-1); }
 .tl-mfold b { font-weight: 600; color: var(--text-1); font-variant-numeric: tabular-nums; }
-.tl-mfold .sq { margin-left: auto; min-width: 0; overflow: hidden; display: flex; gap: 3px; }
-.tl-mfold .sq i { flex: none; width: 7px; height: 7px; border-radius: 2px; background: var(--map-dot); }
-.tl-mfold .sq i.on { background: var(--accent-select); } .tl-mfold .sq i.wait { background: var(--status-wait-dot); } .tl-mfold .sq i.bad { background: var(--status-bad-dot); }
-.tl-mfold .sq i.plan { background: none; box-shadow: inset 0 0 0 1px var(--map-dot); }
+.tl-mfold .sq { margin-left: auto; min-width: 0; overflow: hidden; display: flex; gap: 3px; padding: 4px; border-radius: 6px; background: var(--surface); }
+.tl-mfold .sq i { flex: none; box-sizing: border-box; width: 8px; height: 8px; border-radius: 2px; background: var(--map-line); }
+.tl-mfold .sq i.on { background: var(--accent-text); } .tl-mfold .sq i.wait { background: var(--status-wait-dot); border: 1.5px solid var(--status-wait-tag); } .tl-mfold .sq i.bad { background: var(--status-bad-dot); border: 1.5px solid var(--status-bad); }
+.tl-mfold .sq i.plan { background: none; border: 1.5px solid var(--map-line); }
+/* the greyed map (S-031 AC6, AC7): while the desk checks, the same drawing in greys, by colour alone, never see-through; what
+   waits or failed on a lane keeps its colour, as its own row in the list does, and the words at the foot and on the folded
+   card their ink. The plan's map stays grey after failed reads too. All of it is here, and nowhere else */
+.tl-pp.reading :is(.tl-bm .lb, .tl-bm .lb .cd, .tl-bm .fl, .tl-bm .arw) { fill: var(--map-line); }
+.tl-pp.reading .tl-bm .st:not(.wait, .bad) .dot { fill: var(--map-line); stroke: none; }
+.tl-pp.reading .tl-bm .disc { fill: var(--fill); }
+.tl-pp.reading .tl-bm .st.now .disc { stroke: var(--map-line); }
+.tl-pp.reading .tl-bm .st .k { color: var(--map-line); }
+.tl-pp.reading :is(.tl-bm-main, .tl-mchip .cw, .tl-mchip .code), html.tl-page .tl .tl-pp.reading .tl-mchip button, .tl-pp.reading .tl-pill.phase > summary .nm { color: var(--map-line); }
+.tl-pp.reading .tl-mchip { box-shadow: 0 0 0 1px var(--map-line); }
+.tl-pp.reading .tl-mfold .sq i.on { background: var(--map-line); }
+.tl-pp:is(.reading, .asread) .tl-pm :is(.nowdot, .gd, .arw) { fill: var(--map-line); }
+.tl-pp:is(.reading, .asread) .tl-pm .ps :is(.ring, .gl) { stroke: var(--map-line); }
+.tl-pp:is(.reading, .asread) .tl-pm .ps .ring { fill: var(--surface); }
+.tl-pp:is(.reading, .asread) .tl-pm text { fill: var(--map-line); }
+.tl-pp:is(.reading, .asread) .tl-pm .win { stroke: var(--map-line); }
 /* the list as a cut leaves it (MapFilter v41, v45) */
 .tl-hid { margin-left: 6px; font: 400 12px/16px var(--font-sans); color: var(--text-2); }
 .tl-mempty { margin: 4px 4px 8px; font: 400 13px/18px var(--font-sans); color: var(--text-2); }
 /* the map card's motion, only where reduced motion is not asked for */
 @media (prefers-reduced-motion: no-preference) {
   .tl-bm-in[data-placed] { transition: transform 450ms cubic-bezier(.2, .8, .2, 1); } .tl-bm-in[data-placed] .tl-bm .win { transition: x 450ms cubic-bezier(.2, .8, .2, 1), width 450ms cubic-bezier(.2, .8, .2, 1), opacity 200ms; }
-  .tl-bm .arw, .tl-pm .arw { transition: transform 200ms ease-out; }
-  .tl-bm-vp.shim { animation: tl-mpulse 2.4s ease-in-out infinite; }
+  .tl-bm .arw, .tl-pm .arw, .tl-cs .arw { transition: transform 200ms ease-out; }
 }
 
 /* ---------- piece 14 (S-020 AC52): ProjectSummary's line, About this project, Ahead and its sheets (AheadSection,
@@ -831,9 +908,6 @@ html.tl-page .tl a.tl-sum { display: flex; align-items: center; gap: 8px; min-he
 .tl-sum.bad .d { background: var(--status-bad-dot); }
 .tl-sum .l { flex: 1; overflow-wrap: anywhere; }
 .tl-sum .l.short { display: none; }
-/* the line's room while the project is read: its words unseen, a soft bar in their place */
-.tl-sum.room .d, .tl-sum.room .cv { visibility: hidden; }
-.tl-sum.room .l::before { content: attr(data-room); color: transparent; border-radius: var(--radius-10); background: var(--fill); opacity: .6; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .tl-sum .cv { flex: none; width: 12px; height: 12px; color: var(--icon); }
 /* below 380 points the line takes its short form where it has one (`two`), else its one form: never cut, never empty */
 @media (max-width: 379px) { .tl-sum.two .l.long { display: none; } .tl-sum.two .l.short { display: block; } }
@@ -910,31 +984,33 @@ html.tl-page .tl .tl-ah-mv { flex: none; width: var(--size-hit); height: var(--s
 
 /* ---------- the map card past Now (S-020 AC52: PlanAheadMap, v53 to v56; docs/design/library/components/bundle.css .dk-ahmap):
    drawn beside the branch map and shown in its place while Ahead is at the fixed centre (tl-map.js sets `tl-ahead-on` on
-   the document). The card keeps its height: the filter button and the chip step aside but keep their room ---------- */
-.tl-pm-vp { display: none; position: relative; overflow: hidden; margin: var(--space-4) 0 0; }
+   the document). The card keeps its height: the filter button and the chip step aside but keep their room; a filter's words give the line its place back ---------- */
+.tl-pm-vp { display: none; position: relative; overflow: hidden; }
+.tl-pm-in { position: relative; }
 html.tl-page.tl-ahead-on .tl-pm-vp { display: block; }
-html.tl-page.tl-ahead-on .tl-pm-vp ~ .tl-mf, html.tl-page.tl-ahead-on .tl-pm-vp ~ .tl-mchip { visibility: hidden; }
+html.tl-page.tl-ahead-on .tl-pm-vp ~ .tl-mrow .tl-mf, html.tl-page.tl-ahead-on .tl-pm-vp ~ .tl-mchip { visibility: hidden; }
+html.tl-page.tl-ahead-on .tl .tl-pm-vp ~ .tl-mrow .tl-mf { flex: none; } html.tl-page.tl-ahead-on .tl .tl-pm-vp ~ .tl-mrow :is(.tl-fbtn span, .tl-fx) { display: none; }
 html.tl-page.tl-ahead-on .tl-bm-vp:has(+ .tl-pm-vp) { display: none; }
-.tl-pm { display: block; min-width: 100%; }
+.tl-pm { position: relative; display: block; min-width: 100%; }
 .tl-pm .win { fill: var(--map-window); stroke: var(--accent); stroke-opacity: .35; stroke-width: 1; }
 .tl-pm .past { stroke: var(--map-line); stroke-width: 3; }
 .tl-pm .fut { fill: none; stroke: var(--icon); stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; }
 .tl-pm .ring { fill: var(--surface); stroke: var(--icon); stroke-width: 1.5; stroke-dasharray: 3 3; }
-.tl-pm .ps.now .ring { fill: var(--status-wait-wash); stroke: var(--status-wait-arc); stroke-width: 2.5; stroke-dasharray: none; }
-.tl-pm .ps.reached .ring { fill: var(--status-ok-wash); stroke: var(--status-ok-arc); stroke-width: 2.5; stroke-dasharray: none; }
-.tl-pm .nowdot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.tl-pm .ps.now .ring { fill: var(--status-wait-wash); stroke: var(--status-wait-tag); stroke-width: 2.5; stroke-dasharray: none; }
+.tl-pm .ps.reached .ring { fill: var(--status-ok-wash); stroke: var(--status-ok); stroke-width: 2.5; stroke-dasharray: none; }
+.tl-pm .nowdot { fill: var(--accent-text); stroke: var(--surface); stroke-width: 2; }
 .tl-pm .gl { fill: none; stroke: var(--icon); stroke-width: 1; stroke-dasharray: 3 3; }
 .tl-pm .gd { fill: var(--icon); }
-.tl-pm .mine .gl { stroke: var(--accent); stroke-width: 1.5; } .tl-pm .mine .gd { fill: var(--accent); }
-/* the words' white edge under their letters (paint order stroke first), so a name on a dashed ring reads at full strength */
-.tl-pm text { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; font: 400 11px/1 var(--font-sans); fill: var(--map-card-word); text-anchor: middle; }
+.tl-pm .mine .gl { stroke: var(--accent-text); stroke-width: 1.5; } .tl-pm .mine .gd { fill: var(--accent-text); }
+/* the words' solid edge under their letters (paint order stroke first), 3 px all round: a name's casing (S-031 AC4) */
+.tl-pm text { paint-order: stroke; stroke: var(--surface); stroke-width: 6px; stroke-linejoin: round; font: 400 11px/1 var(--font-sans); fill: var(--map-card-word); text-anchor: middle; }
 .tl-pm .cap, .tl-pm .capb { text-anchor: start; }
 .tl-pm .capb { font-weight: 600; font-size: 12px; fill: var(--text-1); }
 .tl-pm .lb { font-weight: 500; }
 .tl-pm .n { font-weight: 600; font-size: 10px; fill: var(--text-1); stroke: none; }
 .tl-pm .gt { font-weight: 600; } .tl-pm .mine .gt { fill: var(--accent-text); }
 .tl-pm text.now { font-weight: 700; fill: var(--accent-text); }
-.tl-pm .arw { fill: var(--accent-select); }
+.tl-pm .arw { fill: var(--accent-text); }
 /* the fixed centre's wash on Ahead's rows (FixedCentre v53) */
 .tl-ahead .is-centre:not(.dv) { border-radius: var(--radius-10); }
 

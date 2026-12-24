@@ -110,7 +110,7 @@ test('F1: the plan kept is the one last read whole, "Not milestones yet" with it
     await push({ [PLAN]: plan('- A third thing (M3) · done later · phase: Launch\n'), 'intake/later-work.md': LATER.replace('quieter', 'louder') });
     const text = q('.tl-ahead').textContent;
     assert.ok(/A quieter bell/.test(text) && !/louder|third/.test(text), text);
-    assert.match(q('details.tl-pill.phase').textContent, /Checking/, 'the phase pill as before');
+    assert.match(q('details.tl-pill.phase').textContent, /Build/, 'the phase pill keeps the phase\'s name, greyed (S-031 AC6)');
     await land();
     assert.match(q('.tl-ahead').textContent, /third thing[\s\S]*A louder bell/);
   });
@@ -163,8 +163,8 @@ test('F1: reads that keep failing say "as last read" on the plan kept, and take 
 
 test('while the page is checking, no colour of Ahead tells the next gate, or a milestone, as current', () => {
   const css = readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
-  for (const [what, rule] of [['tl-ah-gate', 'background: none'], ['tl-ah-ring', 'background: none'], ['tl-ah-next', 'color: var(--text-2)']]) {
-    assert.ok([...css.matchAll(/([^{}]*)\{([^}]*)\}/g)].some(([, sel, body]) => sel.split(',').some((s) => s.trim().endsWith(`.tl-pp.reading .${what}`)) && body.includes(rule)), what);
+  for (const [what, rule] of [['tl-ah-gate', 'background: none'], ['tl-ah-ring', 'background: none'], ['tl-ah-next', 'color: var(--text-2)'], ['tl-ah-ms .tl-state', 'color: var(--text-2-on-field)']]) {
+    assert.ok([...css.matchAll(/([^{}]*)\{([^}]*)\}/g)].some(([, sel, body]) => sel.split(/,\s*(?=html)/).some((s) => s.trim().endsWith(`.tl-pp:is(.reading, .asread) .${what}`)) && body.includes(rule)), what);
   }
 });
 

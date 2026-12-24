@@ -297,7 +297,8 @@ test('MilestoneSelect, FixedCentre: at a phase\'s edge with a milestone selected
   // what comes and goes with the phase, the selection or the filter is laid over the card, never in its flow
   const css = fs.readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
   const laidOver = (sel) => new RegExp(`^\\${sel} \\{ position: absolute;`, 'm').test(css);
-  for (const sel of ['.tl-mchip', '.tl-mf']) assert.ok(laidOver(sel), sel);
+  for (const sel of ['.tl-mchip', '.tl-fpanel']) assert.ok(laidOver(sel), sel);
+  assert.match(css, /^\.tl-mrow \{ position: relative; display: flex; align-items: center; gap: var\(--space-8\); min-height: 44px;/m, 'the filter stands in the row at the card\'s foot, 44 high with or without it (S-031 AC4)');
   const m = model({ events: LANED, levels: LANED_LEVELS, view: { open: new Set(), pages: 1, map: { sel: '1.1' } } });
   const flow = (card) => card.children.filter((c) => !cls('tl-mchip')(c) && !cls('tl-mf')(c)).map((c) => [c.attrs.class, (all(c, (x) => x.tag === 'svg' && x.attrs.height)[0] || { attrs: {} }).attrs.height]);
   const [own, other] = [mapCardNode(m), mapCardNode(m, 1)];

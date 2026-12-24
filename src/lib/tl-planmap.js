@@ -83,10 +83,17 @@ export function planStations(a) {
   return out;
 }
 
-/** The stations placed for a map `h` high with main at `ym` (the branch map's own, so the card keeps its height). */
-export function planLayout(stations, ym) {
+// S-031 AC4: the top row of buttons ends this far under the card's top, and the plan's words stand below it
+const ROW_EDGE = 52;
+/**
+ * The stations placed for a map `h` high with main at `ym` (the branch map's own, so the card keeps its height), which
+ * starts `down` under the card's top. `cap` is the line the gates' names stand on, just below the buttons' edge.
+ */
+export function planLayout(stations, ym, down = 0) {
   const short = ym < 100; // a branch map with no lane: every name below its ring, so the rings stand further apart
   const y = short ? ym - 32 : ym - Math.min(78, Math.max(40, Math.round(ym * 0.36)));
+  const cap = ROW_EDGE - down + 13;
+  const close = !short && y - 28 - cap < 14; // so few lanes that a name above its ring is level with the gates' names
   let x = PLAN_SIZES.now;
   let was = null;
   let up = true;
@@ -96,15 +103,18 @@ export function planLayout(stations, ym) {
   const placed = stations.map((s) => {
     const o = { ...s };
     if (was) x += short ? 78 : s.t === 'gate' || was.t === 'gate' ? PLAN_SIZES.gate : was.t === 'now' ? PLAN_SIZES.first : PLAN_SIZES.step;
-    // on a short map the arrow over a ring stands level with the gates' names: a ring keeps clear of one
-    if (short && s.t !== 'gate') x = Math.max(x, capEnd + 12);
+    // on a short map a ring stands level with the gates' names: they keep clear of each other
+    if (short && s.t !== 'gate') x = Math.max(x, capEnd + PLAN_SIZES.ring + 8);
     if (s.t === 'gate') {
       // its name level at the top, clear of the gate's before it
       o.cap = s.mine ? `${s.name} · ${PLAN_WORDS.yours}` : s.name;
       const half = (o.cap.length * 5.8) / 2;
       x = Math.max(x, capEnd + 10 + half, half + 4, ends.true + 5, ends.false + 5); // and its line clear of the rings' names
-      ends.true = ends.false = Math.round(x) - 2;
+      if (short && was) x = Math.max(x, was.x + PLAN_SIZES.ring + 8 + half);
+      if (close) x = Math.max(x, ends.true + 8 + half);
       capEnd = x + half;
+      ends.false = Math.round(x) - 2;
+      ends.true = close ? Math.ceil(capEnd) : ends.false;
     }
     if (s.t === 'ms') {
       up = short ? false : !up;
@@ -117,54 +127,67 @@ export function planLayout(stations, ym) {
     o.x = Math.round(x);
     // where the fixed centre's arrow stands, clear of the station's own word above it
     o.ay = s.t === 'now' ? ym - 30 : s.t === 'gate' ? y - 13 : y - 23;
-    was = s;
+    was = o;
     return o;
   });
   const last = placed[placed.length - 1];
-  return { stations: placed, y, w: Math.max(last.x + PLAN_SIZES.end, Math.ceil(Math.max(capEnd, ends.true, ends.false)) + 4) };
+  return { stations: placed, y, cap, w: Math.max(last.x + PLAN_SIZES.end, Math.ceil(Math.max(capEnd, ends.true, ends.false)) + 4) };
 }
 
-function stationNode(o, y, ym) {
+// the shapes the plan and its casing share: a gate's line, from under its name, and its mark's place on it
+const gateD = (o, ym, cap) => `M${o.x} ${cap + 7} V${ym + 8}`;
+const gateY = (y, cap) => Math.max(y, cap + 14);
+const lineD = (x0, ym, y, last) => `M${x0} ${ym} C${x0 + 14} ${ym} ${x0 + 4} ${y} ${x0 + 26} ${y} H${last}`;
+const ARROW = { class: 'arw', d: 'M-5 0 L5 0 L0 6 Z', transform: 'translate(-99 0)' };
+
+function stationNode(o, y, ym, cap) {
   const at = { class: `ps ${o.t}${o.st ? ` ${o.st}` : ''}${o.mine ? ' mine' : ''}`, 'data-x': String(o.x), 'data-y': String(o.ay), 'data-in': o.keys.join(' ') };
   if (o.t === 'now') return n('g', at, n('circle', { class: 'nowdot', cx: String(o.x), cy: String(ym), r: '6' }), n('text', { class: 'now', x: String(o.x), y: String(ym - 12) }, PLAN_WORDS.now));
   if (o.t === 'gate') {
-    return n('g', at, n('title', {}, o.cap), n('path', { class: 'gl', d: `M${o.x} 20 V${ym + 8}` }), n('circle', { class: 'gd', cx: String(o.x), cy: String(y), r: '3' }),
-      n('text', { class: 'gt', x: String(o.x), y: '13' }, o.cap));
+    return n('g', at, n('title', {}, o.cap), n('path', { class: 'gl', d: gateD(o, ym, cap) }), n('circle', { class: 'gd', cx: String(o.x), cy: String(gateY(y, cap)), r: '3' }),
+      n('text', { class: 'gt', x: String(o.x), y: String(cap) }, o.cap));
   }
   return n('g', at, n('title', {}, [o.name, o.code, o.state].filter(Boolean).join(' · ')), n('circle', { class: 'ring', cx: String(o.x), cy: String(y), r: String(PLAN_SIZES.ring) }),
     o.code ? n('text', { class: 'n', x: String(o.x), y: String(y + 3.5) }, o.code) : null,
     n('text', { class: 'lb', x: String(o.x), y: String(o.up ? y - 28 : y + 26) }, o.label));
 }
 
-/** The drawing: { w, h, svg }. The lines past the last station run on to the card's edge, however wide it is. */
-export function planSvg(a, { ym, h, name }) {
-  const { stations, y, w } = planLayout(planStations(a), ym);
+/** The drawing: { w, h, svg, under }. The lines past the last station run on to the card's edge, however wide it is. `under` is the casings (tl-map.js casingSvg). */
+export function planSvg(a, { ym, h, name, down = 0 }) {
+  const { stations, y, w, cap } = planLayout(planStations(a), ym, down);
   const x0 = PLAN_SIZES.now;
   const last = stations[stations.length - 1].x;
   const none = !a.hasPlan;
   // no viewBox: the svg is as wide as the card where its stations are fewer than fill it (timeline.css), drawn at its own size
-  return { w, h, svg: n('svg', { class: 'tl-pm', 'data-k': 'tl-plan-map', width: String(w), height: String(h), role: 'img', 'aria-label': `What is ahead of Now in ${name}${none ? `: ${PLAN_WORDS.noPlan}` : ''}` },
+  const under = n('svg', { class: 'tl-cs plan', 'aria-hidden': 'true', focusable: 'false', width: String(w), height: String(h) },
+    n('line', { class: 'g', x1: String(x0), y1: String(ym), x2: '100%', y2: String(ym) }),
+    n('line', { class: 'g main', x1: '0', y1: String(ym), x2: String(x0), y2: String(ym) }),
+    none ? null : n('path', { class: 'g', d: lineD(x0, ym, y, last) }),
+    stations.map((o) => (o.t === 'gate' ? [n('path', { class: `gl${o.mine ? ' mine' : ''}`, d: gateD(o, ym, cap) }), n('circle', { cx: String(o.x), cy: String(gateY(y, cap)), r: '5.5' })]
+      : n('circle', { cx: String(o.x), cy: String(o.t === 'now' ? ym : y), r: o.t === 'now' ? '8.5' : o.st === 'planned' ? '15.25' : '15.75' }))),
+    n('path', ARROW));
+  return { w, h, under, svg: n('svg', { class: 'tl-pm', 'data-k': 'tl-plan-map', width: String(w), height: String(h), role: 'img', 'aria-label': `What is ahead of Now in ${name}${none ? `: ${PLAN_WORDS.noPlan}` : ''}` },
     n('rect', { class: 'win', x: '0', y: String(Math.max(18, y - 40)), width: '0', height: String(ym + 14 - Math.max(18, y - 40)), rx: '10', opacity: '0' }),
     n('line', { class: 'fut', x1: String(x0), y1: String(ym), x2: '100%', y2: String(ym) }),
     n('line', { class: 'past', x1: '0', y1: String(ym), x2: String(x0), y2: String(ym) }),
     n('text', { class: 'cap', x: '6', y: String(ym + 20) }, PLAN_WORDS.done),
     none ? [n('text', { class: 'capb', x: String(x0 + 26), y: String(ym - 30) }, PLAN_WORDS.noPlan), n('text', { class: 'cap', x: String(x0 + 26), y: String(ym - 14) }, PLAN_WORDS.noPlanWhere)]
-      : n('path', { class: 'fut', d: `M${x0} ${ym} C${x0 + 14} ${ym} ${x0 + 4} ${y} ${x0 + 26} ${y} H${last}` }),
-    stations.map((o) => stationNode(o, y, ym)),
-    n('path', { class: 'arw', d: 'M-5 0 L5 0 L0 6 Z', transform: 'translate(-99 0)' })) };
+      : n('path', { class: 'fut', d: lineD(x0, ym, y, last) }),
+    stations.map((o) => stationNode(o, y, ym, cap)),
+    n('path', ARROW)) };
 }
 
 // made once for Ahead's model and the branch map's size (S-025 AC5): a minute's redraw takes it from here, and the page
 // keeps its elements by its name and markup, as it does the branch map's frame (tl-map.js frameOf; timeline.js domOf)
 const memo = new WeakMap();
 let seq = 0;
-/** The plan's frame in the map card, for a page model's name, Ahead's model `a` and the branch map's base. */
-export function planFrame(a, base, name) {
-  const sig = `${base.ym}|${base.h}|${name}`;
+/** The plan's frame in the map card, for a page model's name, Ahead's model `a`, the branch map's base and how far under the card's top it starts. */
+export function planFrame(a, base, name, down = 0) {
+  const sig = `${base.ym}|${base.h}|${down}|${name}`;
   let v = memo.get(a);
   if (!v || v.sig !== sig) {
-    const d = planSvg(a, { ym: base.ym, h: base.h, name });
-    const children = [n('div', { class: 'tl-pm-in' }, d.svg)];
+    const d = planSvg(a, { ym: base.ym, h: base.h, name, down });
+    const children = [n('div', { class: 'tl-pm-in' }, d.under, d.svg)];
     const html = children.map(toHtml).join('');
     v = { sig, key: `h${(seq += 1)}`, children, html, stand: n('div', { class: 'tl-pm-in' }, n('svg', { width: String(d.w), height: String(d.h), 'aria-hidden': 'true' })) };
     memo.set(a, v);

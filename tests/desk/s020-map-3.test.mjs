@@ -69,13 +69,11 @@ async function page(fn) {
 // ---------- 1: the panel over the band's fade ----------
 const CSS = fs.readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
 const MAP_CSS = CSS.slice(CSS.indexOf('/* Piece 11: the map card'));
-test('1 (Design N-B1): while its panel is open the card, a stacking context of its own, is lifted above the band\'s fade', () => {
-  // the fade: positioned, no z-index of its own, so it paints over the band's later positioned children at level 0
-  const fade = MAP_CSS.slice(MAP_CSS.indexOf('.tl-band::after {'), MAP_CSS.indexOf('}', MAP_CSS.indexOf('.tl-band::after {')));
-  assert.match(fade, /position: absolute;/);
-  assert.doesNotMatch(fade, /z-index/);
-  const m = /\.tl-mc:has\(\.tl-mfd\[open\]\) \{ z-index: (\d+); \}/.exec(MAP_CSS);
-  assert.ok(m && Number(m[1]) >= 1, 'the card with its panel open is drawn above the fade');
+test('1 (Design N-B1; S-031 AC4): the filter\'s panel opens over the map, the top row and the list', () => {
+  // the top row stands over the card, the panel over both: the card is no stacking context of its own, nor is the row it is in
+  const [pills, panel] = [/\.tl-band > \.tl-pills \{ position: relative; z-index: (\d+);/, /\.tl-fpanel \{ position: absolute; z-index: (\d+);/].map((re) => Number((re.exec(MAP_CSS) || [])[1]));
+  assert.ok(panel > pills && pills >= 1, `the panel at ${panel}, the top row at ${pills}`);
+  assert.match(MAP_CSS, /\.tl-mrow:has\(\.tl-mfd\[open\]\) \{ position: static; \}/, 'open, the panel is placed by the card, not by the row at its foot');
   assert.match(MAP_CSS, /\.tl-mc \{ position: relative;/, 'positioned, so its z-index applies');
   // the card's own rule leaves the order alone while the panel is closed: nothing else of the card moves over the fade
   const card = MAP_CSS.slice(MAP_CSS.indexOf('.tl-mc { position'), MAP_CSS.indexOf('}', MAP_CSS.indexOf('.tl-mc { position')));
@@ -83,24 +81,21 @@ test('1 (Design N-B1): while its panel is open the card, a stacking context of i
 });
 
 // ---------- 2: names beside a wide filter button ----------
-test('2 (Design 2): beside a wide filter button a name steps left and is cut to the room left; hidden only when even a cut name has none', () => {
-  // a 360-wide frame, the button "Big moments · 2 branches hidden" reaching from 150 to its right
-  const view = { left: 0, right: 330, button: { left: 150, bottom: 30 } };
-  // a lane fully in view, its name 160 wide on the button's line: stepped to the frame's left and cut to the room before the button
+test('2 (Design 2): in a narrow frame a name steps left and is cut to the room left; hidden only when even a cut name has none', () => {
+  const view = { left: 0, right: 148 };
+  // its name 160 wide: stepped to the frame's left and cut to the room before its right edge
   const [a] = placeLabels([{ x0: 0, x1: 300, w: 160, y: 35, top: 24 }], view);
   assert.ok(a && typeof a === 'object', `cut, not hidden: ${JSON.stringify(a)}`);
   assert.equal(a.x, 4);
-  assert.equal(a.w, 150 - 8 - 4, 'cut to the room left of the button');
+  assert.equal(a.w, 148 - 6 - 4, 'cut to the room there is');
   // a name that fits beside it is only stepped, never cut
   const [b] = placeLabels([{ x0: 30, x1: 300, w: 100, y: 35, top: 24 }], view);
   assert.equal(typeof b, 'number');
   assert.ok(b + 100 <= 142);
-  // a button so wide that a cut name would be narrower than CUT_MIN: hidden
-  assert.deepEqual(placeLabels([{ x0: 0, x1: 300, w: 160, y: 35, top: 24 }], { ...view, button: { left: 4 + CUT_MIN + 8 - 1, bottom: 30 } }), [null]);
-  assert.ok(placeLabels([{ x0: 0, x1: 300, w: 160, y: 35, top: 24 }], { ...view, button: { left: 4 + CUT_MIN + 8, bottom: 30 } })[0].w >= CUT_MIN);
-  // below the button's line too a name is cut to its room, inside the frame's edge (S-030 AC4)
-  assert.deepEqual(placeLabels([{ x0: 0, x1: 900, w: 400, y: 75, top: 64 }], view), [{ x: 4, w: 320 }]);
-  // two on the button's line: the second, after the first, takes what is left, cut
+  // a frame so narrow that a cut name would be narrower than CUT_MIN: hidden
+  assert.deepEqual(placeLabels([{ x0: 0, x1: 300, w: 160, y: 35, top: 24 }], { left: 0, right: 4 + CUT_MIN + 6 - 1 }), [null]);
+  assert.ok(placeLabels([{ x0: 0, x1: 300, w: 160, y: 35, top: 24 }], { left: 0, right: 4 + CUT_MIN + 6 })[0].w >= CUT_MIN);
+  // two on one line: the second, after the first, takes what is left, cut
   const two = placeLabels([{ x0: 0, x1: 300, w: 60, y: 35, top: 24 }, { x0: 20, x1: 300, w: 120, y: 35, top: 24 }], view);
   assert.equal(two[0], 4);
   assert.ok(two[1] && two[1].x >= 4 + 60 + 8 && two[1].x + two[1].w <= 142, JSON.stringify(two));

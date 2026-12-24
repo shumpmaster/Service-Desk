@@ -31,6 +31,7 @@ function splitSelector(sel) {
 
 function compound(s) {
   const out = { tag: null, classes: [], attrs: [], id: null };
+  if (s === '*') return out;
   const re = /^([a-zA-Z][\w-]*)|\.([\w-]+)|#([\w-]+)|\[([\w-]+)(?:=(?:"([^"]*)"|'([^']*)'|([^\]]*)))?\]/y;
   let i = 0;
   while (i < s.length) {

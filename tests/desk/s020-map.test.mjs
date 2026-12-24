@@ -105,13 +105,13 @@ test('ProjectSummary: its row\'s state as piece 14 gives it: waiting, else quiet
   assert.equal(state(pageModel(base({ files: {}, levels: [] }))), 'tl-sum quiet');
 });
 
-test('ProjectSummary: being read or unreadable, the card draws no line: ProjectStates\' block says it once (S-025 AC6, AC16, L-0093)', () => {
+test('ProjectSummary: being read, the card\'s row says so in the line\'s place, once; unreadable, it draws no line (S-025 AC6, S-031 AC6, L-0093)', () => {
   const r = pageModel(base({ events: null, levels: [], runsActive: null }));
   assert.ok(sumRow(r) === null, 'drawn, and it should not be: sumRow(r)');
   assert.equal((textOf(pageNode(r)).match(/Checking Desk…/g) || []).length, 1);
   const card = find(pageNode(r), byK('tl-map'));
-  assert.ok(!cls('noline')(card) && find(card, byK('tl-summary-room')), 'the line\'s room is kept, so nothing moves when it comes (S-027 AC2)');
-  assert.ok(!cls('noline')(find(pageNode(pageModel(base())), byK('tl-map'))));
+  assert.match(textOf(find(card, cls('tl-mrow'))), /^Checking Desk…/, 'in the row at the card\'s foot');
+  assert.ok(find(card, byK('tl-branch-map')) === null, 'no map to grey on a first open');
   // the page's own reads failing while the desk's read finishes: the time the list was last read whole, held
   const kept = '2026-12-10T14:00:00Z';
   for (const now of ['2026-12-10T14:05:00Z', '2026-12-10T14:09:00Z']) {
@@ -382,17 +382,17 @@ test('Stylesheet: the map card uses tokens only, and every word on the card, its
   ];
   for (const T of [LIGHT, DARK]) for (const p of pairs) assert.ok(ratio(T, ...p) >= 4.5, `${p.join(' on ')}: ${ratio(T, ...p).toFixed(2)}`);
   // the words drawn on the glass take map-card-word or text-1 (MapCard), never a lighter grey
-  for (const sel of ['.tl-bm .lb {', '.tl-bm .fl {', '.tl-mfold {']) assert.match(MAP_CSS.slice(MAP_CSS.indexOf(sel)).split('\n')[0], /map-card-word/, sel);
+  for (const sel of ['.tl-bm .lb { font', '.tl-mfold {', '.tl-bm .fl { font']) assert.match(MAP_CSS.slice(MAP_CSS.indexOf(sel)).split('\n')[0], /map-card-word|text-1/, sel);
 });
 
 test('Stylesheet: every control of the card is 44 by 44 to tap: the fold handle, the chip\'s cross, the cuts, the switches; the filter button by its hit area', () => {
   const rule = (sel) => { const i = MAP_CSS.indexOf(`${sel} {`); assert.ok(i >= 0, sel); return MAP_CSS.slice(i, MAP_CSS.indexOf('}', i)); };
-  assert.match(rule('html.tl-page .tl .tl-mhd'), /width: 64px; height: var\(--size-hit\)/);
+  assert.match(rule('html.tl-page .tl .tl-mhd'), /width: var\(--size-hit\); height: var\(--size-hit\)/);
   assert.match(rule('html.tl-page .tl .tl-mchip button'), /width: var\(--size-hit\); height: var\(--size-hit\)/);
   assert.match(rule('html.tl-page .tl .tl-fpanel .chips button'), /min-height: var\(--size-hit\)/);
   assert.match(rule('html.tl-page .tl .tl-br .sw'), /height: var\(--size-hit\)/);
   assert.match(rule('html.tl-page .tl .tl-br h4 .all'), /min-height: var\(--size-hit\)/);
-  // the 30-high filter button and its cross reach 44 by a hit area 7 out on every side
-  assert.match(MAP_CSS, /\.tl-fbtn::after, \.tl \.tl-fx::after \{ content: ""; position: absolute; inset: -7px; \}/);
-  assert.match(rule('.tl-fbtn'), /height: 30px; min-width: 30px/);
+  // the filter's button and its cross are 44 themselves, what is drawn of them 30 (S-031 AC4)
+  assert.match(rule('.tl-fbtn'), /min-width: 44px; min-height: 44px/);
+  assert.match(rule('html.tl-page .tl .tl-fx'), /width: 44px; height: 44px/);
 });

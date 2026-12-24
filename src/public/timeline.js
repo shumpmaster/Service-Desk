@@ -1031,6 +1031,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     const node = page && page.project === repo && card ? mapCardNode(page, look) : null;
     if (!node) return;
     const fresh = domOf(node);
+    if (!node.children.some((c) => c.attrs['data-sig'] || /tl-mfold/.test(c.attrs.class))) { card.replaceWith(fresh); return; } // it can't be drawn: its place says so (S-031 AC8)
     const inCard = () => { const a = document.activeElement; return Boolean(a && a.closest && a.closest('[data-k="tl-map"]')); };
     const focused = inCard();
     for (const sel of ['.tl-bm-vp', '.tl-mfold', '.tl-fpanel', '.tl-mchip']) {
@@ -1097,7 +1098,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   let drawnAround = null; // the event the list is drawn around, or null
   let shownPlace = null; // the place last drawn: { address, place, page }
   let tapped = null; // the address a link was tapped to open
-  let landing = null; // { address, round, kept, waits }: a landing not yet settled: the rows are still coming in; `waits` while the row it is for is not drawn
+  let landing = null; // { address, round, kept, waits, y }: a landing not yet settled: the rows are still coming in; `waits` while the row it is for is not drawn; `y` the pointer's line, once the list is whole
   // S-027 AC10: the waiting step a Show on timeline or a Go to it was tapped for: { address (where it leads), project, id,
   // entry (J4's, as last read), sheet (null until its page is drawn, then whether its own sheet stands open over the page) }
   let jump = null;
@@ -1127,8 +1128,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     const c = typeof document.querySelector === 'function' ? document.querySelector('.tl-centre') : null;
     if (c && c.style) c.style.top = `${Math.round(centreY(window, document))}px`;
   };
-  const bring = (find, alive) => {
-    keepCentre(null);
+  const bring = (find, alive, y = null) => {
+    keepCentre(y);
     let frames = 3;
     const step = () => {
       const el = alive() ? find() : null;
@@ -1340,7 +1341,9 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     } else {
       // a step whose row the list does not hold yet: at Now until it does, and then at its row
       at.waits = !landOn(at);
-      bring(() => landOn(at) || nowLine(), () => shownPlace.address === at.address && (landing === at || (landing === null && at.settled && !at.over)));
+      bring(() => landOn(at) || nowLine(), () => shownPlace.address === at.address && (landing === at || (landing === null && at.settled && !at.over)), at.y);
+      // once its list is whole, a later drawing that makes the map taller moves neither the row nor the pointer (S-030 AC4)
+      at.y = (page.parts.events || at.y) && !at.waits ? centreY(window, document) : null;
     }
     if (settled) { at.settled = true; landing = null; restored.set(at.address, true); }
     float.landed();

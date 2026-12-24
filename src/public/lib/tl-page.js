@@ -48,7 +48,7 @@ export { writerWords };
 import { GATE_NAMES, GATE_KINDS, projectConfigOf } from './tl-waiting.js';
 import { stateWord } from './states.js';
 import { HOLD_RE, parseCardPath, parseMergeCardPath, parseCard, parseQuestion } from './records.js';
-import { mapBase, mapState, mapModel, mapNode, cutCounts, summaryShown } from './tl-map.js';
+import { mapBase, mapState, mapModel, mapNode, cutCounts, summaryShown, brokenCard, downOf } from './tl-map.js';
 import { aheadHeadId, GATE_AFTER } from './tl-ahead.js';
 
 export const NR = 'not recorded';
@@ -69,6 +69,7 @@ export const PAGE_WORDS = {
   nothingNewer: 'Nothing newer',
   checkingNewer: 'Checking for anything newer…',
   cantNewer: 'Can’t check for anything newer',
+  cantMap: 'Can’t show the map. The list below still works.', filterOff: 'The filter is off.', // S-031 AC8
   checkingAsOf: ', checking for anything newer', cantWithdrawn: '. Can’t check whether this list was withdrawn, so it stays grey.',
   everyRecord: 'Reading every record, which can take', halfHour: 'over half an hour', fiveMinutes: 'about 5 minutes',
   slow: 'The connection is slow, and the desk is still trying.', offline: 'There is no connection. The desk goes on once there is one.',
@@ -436,6 +437,20 @@ export function pageLabelPhase(input) {
   return ph && PHASES.includes(ph.current) ? { current: ph.current } : null;
 }
 
+/**
+ * The map can't be drawn (S-031 AC8): the fault goes to the browser's log, and a filter of the owner's is dropped, as the
+ * page can't say what it hides, or take it off again. `view.map.dropped` has the card say so until a map is drawn.
+ */
+function mapFault(err, view) {
+  if (typeof console !== 'undefined') console.error('timeline: drawing the map', err);
+  const v = view.map;
+  if (!v || typeof v !== 'object') return;
+  if ((v.cut && v.cut !== 'all') || (v.off instanceof Set && v.off.size)) v.dropped = true;
+  v.cut = 'all';
+  v.off = new Set();
+  v.panel = v.listed = false;
+}
+
 export function pageModel(input) {
   const now = input.now;
   const tz = input.tz || TZ;
@@ -562,10 +577,16 @@ export function pageModel(input) {
   const phase = phaseOfList(lp);
   // the map card (piece 11): its drawing worked out once for each list built, the owner's choices kept for the opening
   const offMain = new Set(list(input.offMain));
-  const mapBaseV = mapBase({ lp: { ...lp, rows: lp.stations }, phase, plan: plans.size > 0, from: win.from, to: win.to, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null,
-    offMain, carriers: input.carriers instanceof Map ? input.carriers : null, drafts: list(input.drafts), plans });
-  const mm = noList ? null : mapModel(mapBaseV, mapState(view), { auto, waiting });
-  return { now, tz, project, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line, asOf, net: input.net || null, readsAll: input.readsAll === true, mm, lpRows: rows, noList,
+  // S-031 AC8: a fault in the map alone leaves the rest of the page standing (`mapCardNode` says so in its place)
+  let [mm, mapFailed] = [null, false];
+  try {
+    if (!noList) mm = mapModel(mapBase({ lp: { ...lp, rows: lp.stations }, phase, plan: plans.size > 0, from: win.from, to: win.to, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null,
+    offMain, carriers: input.carriers instanceof Map ? input.carriers : null, drafts: list(input.drafts), plans }), mapState(view), { auto, waiting });
+  } catch (err) {
+    mapFailed = true;
+    mapFault(err, view);
+  }
+  return { now, tz, project, view, mapFailed, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line, asOf, net: input.net || null, readsAll: input.readsAll === true, mm, lpRows: rows, noList,
     lastMoved: noList && Number.isFinite(ms(input.lastMoved)) ? ms(input.lastMoved) : null,
     read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, pullsFailed: input.pullsFailed || null, tree, window: win, isOpen, auto, inWindow, target: named && target ? target.row.event.id : null,
     waiting, stepsAt: new Set(waiting.map((x) => heldEvent(events, x.event)).filter(Boolean)), soFar, offMain, quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
@@ -962,7 +983,9 @@ function pillsNode(m) {
   // while the events are unread (the main line, the plans, the record files, the branches) the pill is being read: it
   // says "Checking", never "No phases" (Design B6)
   const reading = !m.parts.events;
-  const ph = !reading && !m.noList && m.phase && PHASES.includes(m.phase.current) ? m.phase.current : null;
+  // a list read whole before keeps its phase's name while a newer one is read, greyed (S-031 AC6)
+  const known = !reading || m.lastWhole !== null || m.asOf !== null;
+  const ph = known && !m.noList && m.phase && PHASES.includes(m.phase.current) ? m.phase.current : null;
   const phNum = ph ? String(PHASES.indexOf(ph) + 1) : null;
   // the phase pill's menu: the list's phases; while the plans or the list are unread, it is being read (Reviewer B3)
   const phaseRows = m.tree.filter((r) => r.item === 'phase');
@@ -1355,8 +1378,10 @@ function sessionItemNode(e, m) {
 
 /** The page's read state above the list (ProjectStates): being read, or can't read with what that means. */
 function stateNode(m) {
-  if (m.state === 'cant' && m.asOf) return [checkingNode(m), cantNode(m)];
-  if (m.asOf || (m.state === 'checking' && m.line)) return checkingNode(m);
+  // what is being read is said in the map card's row (S-031 AC6); here only on a page with no map
+  const said = m.noList ? checkingNode(m) : null;
+  if (m.state === 'cant' && m.asOf) return [said, cantNode(m)];
+  if (said) return said;
   // ProjectStates' line, for a page that keeps no list: said once, with no being-read dot
   if (m.noList && m.state !== 'cant' && m.state !== 'error') return n('p', { class: 'tl-pstate', 'data-k': 'tl-page-nolist' }, `The desk keeps no list of ${noListName(m)}’s events.`);
   if (m.state !== 'cant' && m.state !== 'error') return pullsCantNode(m);
@@ -1364,15 +1389,22 @@ function stateNode(m) {
 }
 
 /**
- * The one line that says the page is being read: a ready-made list's own time while it is greyed (S-027 AC2, AC9), else
- * "Checking <project>…", with how long every record can take once the desk reads them one by one (AC5); and how the
- * connection stands where nothing comes (AC3).
+ * The one line that says the page is being read, or null: a ready-made list's own time while it is greyed (S-027 AC2, AC9),
+ * else "Checking <project>…", with how long every record can take once the desk reads them one by one (AC5); and how the
+ * connection stands where nothing comes (AC3), in place of "checking for anything newer" (S-031 AC6).
  */
 function checkingNode(m) {
-  const said = m.asOf ? `As of ${clockWords(m.asOf.at, m.now, m.tz)}${m.asOf.cant ? PAGE_WORDS.cantWithdrawn : m.pullsFailed ? `. ${cantPullsWords(m)}, so it stays grey.` : PAGE_WORDS.checkingAsOf}`
-    : `Checking ${m.name}…${m.readsAll ? ` ${PAGE_WORDS.everyRecord} ${m.name === 'Service-Desk' ? PAGE_WORDS.halfHour : PAGE_WORDS.fiveMinutes}` : ''}`;
+  if (!m.asOf && !(m.state === 'checking' && m.line)) return null;
   const net = m.net === 'offline' ? PAGE_WORDS.offline : m.net === 'slow' ? PAGE_WORDS.slow : null;
-  return n('p', { class: 'tl-checking', 'data-k': 'tl-page-checking' }, n('i', { class: 'd', 'aria-hidden': 'true' }), net ? `${said.replace(/([^.…])$/, '$1.')} ${net}` : said);
+  let said;
+  if (m.asOf) {
+    const as = `As of ${clockWords(m.asOf.at, m.now, m.tz)}`;
+    said = m.asOf.cant ? `${as}${PAGE_WORDS.cantWithdrawn}` : m.pullsFailed ? `${as}. ${cantPullsWords(m)}, so it stays grey.` : net ? `${as}. ${net}` : `${as}${PAGE_WORDS.checkingAsOf}`;
+  } else {
+    const long = m.readsAll ? ` ${PAGE_WORDS.everyRecord} ${m.name === 'Service-Desk' ? PAGE_WORDS.halfHour : PAGE_WORDS.fiveMinutes}` : '';
+    said = `Checking ${m.name}…${long}${net ? `${long ? '.' : ''} ${net}` : ''}`;
+  }
+  return n('p', { class: 'tl-checking', 'data-k': 'tl-page-checking' }, n('i', { class: 'd', 'aria-hidden': 'true' }), n('span', {}, said));
 }
 
 function cantNode(m) {
@@ -1478,6 +1510,10 @@ export function sessionsNode(m, on = null) {
 export function pageNode(m, banners = []) {
   const nowW = nowWords(m);
   const hidden = m.window.hidden.length;
+  // the map card first: where the map can't be drawn, the list under it is drawn with no filter (S-031 AC8)
+  const ah = aheadNode(m);
+  m.aheadModel = ah.model;
+  const card = mapCardNode(m);
   const items = [projectLineNode(m)];
   // MapFilter v41: nothing open matches the cut: one line says so and where the rows are, at the head of the list (v56
   // puts it first, before every row), so on every project it comes before the new count (piece 15, N7-1)
@@ -1513,29 +1549,46 @@ export function pageNode(m, banners = []) {
   items.push(atWorkNode(m));
   // the timeline's key (AC4) where the events it explains end, above what is ahead; a page that keeps no list has none
   if (!m.noList) items.push(keyNode());
-  const ah = aheadNode(m);
   items.push(ah.node);
   const ov = overlayOf(m);
   const sheet = ov ? ov.node : null;
   // the floating band (BranchMap, MapFold: "still floating, with the top row"): the top row and the map card
-  m.aheadModel = ah.model;
-  const band = n('div', { class: 'tl-band', 'data-k': 'tl-band' }, pillsNode(m), mapCardNode(m));
-  return n('div', { class: `tl-pp${m.line || m.asOf ? ' reading' : ''}`, 'data-k': 'tl-page', 'data-project': m.project },
+  // with the map open its card reaches the page's top, under the row; else the row stands on a strip of the page's ground (S-031 AC3)
+  const full = card && !card.attrs.class.includes(' folded');
+  const band = n('div', { class: `tl-band${full ? ' full' : card ? ' slim' : ''}`, 'data-k': 'tl-band' }, pillsNode(m), card);
+  // `asread`: the desk could not read the project, so the plan below Now claims nothing newer than its last read (AC7)
+  return n('div', { class: `tl-pp${m.line || m.asOf ? ' reading' : ''}${m.state === 'cant' || m.state === 'error' ? ' asread' : ''}`, 'data-k': 'tl-page', 'data-project': m.project },
     // ProjectSummary's line (AC52): once the project is read, in the map card (tl-map.js `summaryShown`), in its own slot
-    // under the top row only where no card is drawn; being read or unreadable, ProjectStates' block says its words once
-    band, m.mm ? null : summaryShown(m) ? summaryNode(m) : null, banners, stateNode(m),
+    // under the top row only where no card is drawn
+    band, card ? null : summaryShown(m) ? summaryNode(m) : null, banners, stateNode(m),
     n('div', { class: 'tl-list', 'data-k': 'tl-list' }, items),
     n('i', { class: 'tl-centre', 'aria-hidden': 'true' }),
     sheet ? [n('a', { class: 'tl-scrim', href: m.closeTo || pageHref(m.project), 'aria-label': 'Close the sheet', tabindex: '-1' }), sheet] : null);
 }
 
-/** The map card of the page's model; with `look`, the map of that phase (its number, or null for the project's own). */
+/**
+ * The map card of the page's model; with `look`, the map of that phase (its number, or null for the project's own). Null
+ * for a page with no map. A map that can't be drawn leaves its place saying so, as tall as the last one (S-031 AC8).
+ */
 export function mapCardNode(m, look) {
-  if (!m.mm) return null;
-  if (look !== undefined) m.mm = m.mm.at(look);
-  const at = m.target ? (m.events.find((e) => e.id === m.target) || {}).number : null;
-  // greyed for reading, the card draws no filter: its cuts' counts wait for the drawing that has one (S-030 AC6)
-  return mapNode(m, m.mm, m.parts.events ? cutCounts(m.mm, m.lpRows) : null, typeof at === 'string' ? at : null, m.aheadModel || null);
+  if (m.noList) return null;
+  const v = m.view.map && typeof m.view.map === 'object' ? m.view.map : (m.view.map = {});
+  const said = checkingNode(m);
+  if (m.mm) {
+    try {
+      if (look !== undefined) m.mm = m.mm.at(look);
+      const at = m.target ? (m.events.find((e) => e.id === m.target) || {}).number : null;
+      const node = mapNode(m, m.mm, cutCounts(m.mm, m.lpRows), typeof at === 'string' ? at : null, m.aheadModel || null, said);
+      v.dropped = false;
+      if (m.parts.main) v.drawn = { h: m.mm.base.h, down: downOf(m.mm.base) };
+      return node;
+    } catch (err) {
+      m.mm = null;
+      m.mapFailed = true;
+      mapFault(err, m.view);
+    }
+  }
+  return brokenCard(`${PAGE_WORDS.cantMap}${v.dropped ? ` ${PAGE_WORDS.filterOff}` : ''}`, said || (summaryShown(m) ? summaryNode(m) : null), v.folded === true ? null : v.drawn || null);
 }
 
 // ---------- a step that no longer waits on the owner (J13's "a step no longer waiting → its sheet as done", AC24, AC48) ----------

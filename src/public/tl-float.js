@@ -2,10 +2,14 @@
 // and goes, how the panel opens, closes, holds the page behind it and the keyboard inside it, and what newly waits. What
 // they draw is src/lib/tl-home.js's (barNode, panelNodes), from home's one model; nothing here reads or counts.
 //
+// The buttons go and come with the bar, by its one rule (spec S-031 AC1, AC2): the tab bar, the round button and the top
+// row. Whether they are away is one class on the document (timeline.css, `tl-gone`), so no drawing of the page changes it.
+//
 // The bar is part of the page (tl-shell.js draws it after the tab bar), so a drawing never drops it; the panel, its scrim,
 // the sheet of a step opened from it and the words a screen reader hears live in a layer of their own, beside the page.
 
 import { barNode, panelNodes, countWords } from './lib/tl-home.js';
+import { shownPlace } from './lib/tl-map.js';
 
 const DOWN = 14; // px scrolled down before the bar draws back, and up before it comes again (AC3)
 const UP = 6;
@@ -14,6 +18,9 @@ const NEWS = 3000; // ms "1 new" stands
 const SLIDE = 320; // ms: the panel's way out, after which its rows go
 const SCROLL_KEYS = { ArrowDown: 40, ArrowUp: -40, PageDown: 0.85, PageUp: -0.85, ' ': 0.85, Home: -Infinity, End: Infinity };
 // the kinds of sheet the bar stays over (AC3); any other sheet is a waiting step's own, where the bar goes
+// what floats over the page and goes with the bar; and the screens that are a sheet over it
+const BUTTONS = '.tl-tabbar, .tl-round, .tl-pills > *';
+const SHEET_SCREENS = new Set(['bell', 'words', 'more']);
 const OTHER_SHEETS = new Set(['event', 'handover', 'sessions', 'about', 'milestone']);
 
 /** Makes `el` say what the tree `node` says, keeping each element that stays: a card under the finger, a focused control. */
@@ -88,6 +95,31 @@ export function createFloat({ domOf, sheetOf, sheetOff, keep, wasOpen = false })
     if (node) sync(el, node, domOf);
   };
 
+  // ---------- the buttons go and come with it (S-031 AC1, AC2) ----------
+  let gone = false;
+  let touching = false; // a finger is on the page
+  let ownerAt = -Infinity; // the owner's last touch, turn of the wheel or scroll key, or the last scroll that one of them began
+  const theirs = () => touching || performance.now() - ownerAt < REST;
+  const setGone = (v) => {
+    if (gone === v) return;
+    gone = v;
+    document.documentElement.classList.toggle('tl-gone', v);
+  };
+  const inButtons = (el) => Boolean(el && el.closest && el.closest(`${BUTTONS}, .tl-nbar`));
+  /** Whether a sheet or the panel lies over the page: the buttons behind it are held as they are. */
+  const covered = () => st.open || Boolean(sheet) || Boolean(at && (at.sheet || at.place.reader || SHEET_SCREENS.has(at.place.screen))) || [...document.querySelectorAll('.tl-ah-sheet')].some((x) => !x.hidden);
+  /** Whether they stay however far the page scrolls: a menu open from one, the keyboard's focus on one, or a mouse. */
+  const kept = () => mouse || Boolean(document.querySelector('.tl-pill[open], [data-map-panel][open]'))
+    || Boolean(document.activeElement && inButtons(document.activeElement) && document.activeElement.matches(':focus-visible'));
+  let mouse = false; // a mouse is on one, or on the place where one stands
+  let was = false; // whether the page was covered, as last looked at
+  /** What covered the page may have closed: then they are shown. */
+  const uncovered = () => {
+    const now = covered();
+    if (was && !now) setGone(false);
+    was = now;
+  };
+
   // ---------- the bar comes and goes (AC3) ----------
   let y0 = 0; // the page's last scroll
   let low = 0; // the highest place on the page since the bar came, and the lowest since it drew back
@@ -97,6 +129,7 @@ export function createFloat({ domOf, sheetOf, sheetOff, keep, wasOpen = false })
   const full = () => {
     clearTimeout(resting);
     low = high = y0;
+    if (!covered()) setGone(false);
     if (!st.back) return;
     st.back = false;
     paint();
@@ -119,6 +152,11 @@ export function createFloat({ domOf, sheetOf, sheetOff, keep, wasOpen = false })
       st.back = true;
       high = to;
       paint();
+    }
+    if (theirs()) ownerAt = performance.now(); // its glide is theirs too
+    if (!covered()) {
+      if (!st.back) setGone(false);
+      else if (theirs() && !kept()) setGone(true);
     }
     clearTimeout(resting);
     resting = setTimeout(full, REST);
@@ -236,6 +274,7 @@ export function createFloat({ domOf, sheetOf, sheetOff, keep, wasOpen = false })
     root.classList.toggle('still', still);
     if (!still) panel.getBoundingClientRect(); // it slides from where it stands
     root.classList.add('on');
+    document.documentElement.classList.add('tl-under'); // the map's card is solid while the panel is seen (S-031 AC5)
     hold(true);
     if (!depth()) put(1);
     full();
@@ -260,7 +299,7 @@ export function createFloat({ domOf, sheetOf, sheetOff, keep, wasOpen = false })
     root.classList.remove('on');
     root.classList.remove('still');
     hold(false);
-    emptied = setTimeout(() => { shown = null; fill(panel, [], domOf); }, SLIDE);
+    emptied = setTimeout(() => { shown = null; fill(panel, [], domOf); document.documentElement.classList.remove('tl-under'); }, SLIDE);
     y0 = window.scrollY;
     full();
     paint();
@@ -383,13 +422,38 @@ export function createFloat({ domOf, sheetOf, sheetOff, keep, wasOpen = false })
     window.addEventListener('keydown', pressed, true);
     window.addEventListener('popstate', popped);
     document.addEventListener('pointerdown', () => { keys = false; }, { passive: true, capture: true });
+    // whose scroll it is: only one that a finger, a wheel or a key began takes the buttons away
+    const touch = (e) => { touching = Boolean(e.touches && e.touches.length); ownerAt = performance.now(); };
+    for (const k of ['touchmove', 'touchend', 'touchcancel']) window.addEventListener(k, touch, { passive: true, capture: true });
+    window.addEventListener('touchstart', (e) => {
+      touch(e);
+      // a drawing may take the touched element off the page, and its end is then told to that element alone
+      for (const k of ['touchend', 'touchcancel']) e.target.addEventListener(k, touch, { once: true, passive: true });
+    }, { passive: true, capture: true });
+    window.addEventListener('wheel', () => { ownerAt = performance.now(); }, { passive: true, capture: true });
+    window.addEventListener('keydown', (e) => { if (e.key in SCROLL_KEYS) ownerAt = performance.now(); }, true);
+    window.addEventListener('hashchange', () => { ownerAt = -Infinity; }, true);
+    // a mouse on the place of one brings them back; away, they feel no pointer themselves
+    document.addEventListener('pointermove', (e) => {
+      const over_ = e.pointerType === 'mouse' && [...document.querySelectorAll(BUTTONS)].some((el) => {
+        const r = shownPlace(el, window);
+        return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      });
+      if (over_ && !mouse && !covered()) setGone(false);
+      mouse = over_;
+    }, { passive: true });
+    // a menu opened from one that is going, or by a screen reader while they are away (a toggle is told to its own element alone)
+    document.addEventListener('toggle', (e) => { if (e.target.open && e.target.matches('.tl-pill, [data-map-panel]') && !covered()) setGone(false); }, true);
+    // a sheet of the page's own (Ahead's) opens and closes with no address
+    for (const k of ['click', 'keydown']) document.addEventListener(k, () => setTimeout(uncovered, 0));
     document.addEventListener('pointerover', (e) => {
       const on = e.pointerType === 'mouse' && Boolean(e.target.closest && e.target.closest('.tl-nbar'));
-      if (on && !over) full();
+      if (on && !over) full(); // and the buttons with it
       over = on;
     }, { passive: true });
     document.addEventListener('focusin', (e) => {
       if (keys && e.target === bar()) full();
+      if (inButtons(e.target) && (keys || e.target.matches(':focus-visible')) && !covered()) setGone(false);
       typesNow(types(e.target));
     });
     document.addEventListener('focusout', (e) => { if (typing && !types(e.relatedTarget)) typesNow(false); });
@@ -413,6 +477,8 @@ export function createFloat({ domOf, sheetOf, sheetOff, keep, wasOpen = false })
           st.back = false;
           y0 = low = high = window.scrollY || 0;
           if (st.open) shut({ back: false, focus: false });
+          if (!covered()) setGone(false); // a sheet over the page holds them as they were
+          was = covered();
         }
         found();
         if (st.open) { draw(); if (sheet) drawSheet(); }
@@ -436,6 +502,8 @@ export function createFloat({ domOf, sheetOf, sheetOff, keep, wasOpen = false })
       if (st.open) shut({ back: false, focus: false });
       ui.root.remove();
       at = null;
+      setGone(false);
+      document.documentElement.classList.remove('tl-under');
     },
     get open() { return st.open || reopen; },
   };

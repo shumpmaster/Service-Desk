@@ -471,6 +471,8 @@ function readPage(desk, repo, pr, snap, nowMs) {
     ...(pullsOf(snap).some((x) => x.left) ? [`left ${leftUnread(pr, snap)} ${leftKey(snap.pulls.left || [])}`] : [])].join('|');
   if (hit && (hit.key === key || !pr.done)) return { value: valueAt(hit, nowMs), building: false, behind: hit.key !== key };
   if (hit && hit.pending === key) return { value: valueAt(hit, nowMs), building: true };
+  // L-0157: nor is a first list ever built from a read whose records are only part in
+  if (!hit && pr.whole === false) return null;
   // a first open, the pull requests not read yet: the list is built once they are
   if (!hit && pr.keptAt == null && pullsUnread(snap)) return null;
   // S-027: nor is a list that holds them built again without them. Refused, it is: main's new steps show, and the page says why
@@ -1098,6 +1100,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   let moving = false; // the owner's scroll is still running: a finger on the page, or the glide after it
   let finger = false;
   let read = null; // the row being read, as last seen on a page at rest: { address, row, off, t }
+  let lost = null; // the row being read, where a drawing could show neither it nor its nearest: held for the drawing that can, unless the owner moves first
   let drawnAt = -Infinity; // when the page was last drawn, and whether the owner has tapped or typed since
   let pressed = false;
   const padded = () => document.querySelector('[data-k="tl-page"]');
@@ -1132,7 +1135,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   };
   const seeRow = () => {
     const at = shownPlace;
-    const row = at && at.page && !landing && restored.get(at.address) === true ? rowRead() : null;
+    const row = at && at.page && !landing && !lost && restored.get(at.address) === true ? rowRead() : null;
     read = row ? { address: at.address, ...row } : null;
   };
   /** The owner's scroll has stopped: a shift made under it becomes the page's own scroll, and nothing moves in sight. */
@@ -1175,6 +1178,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   const beforeDrawing = (address) => {
     const at = shownPlace;
     if (landing || !at || at.address !== address || !at.page || at.page.noList || restored.get(address) !== true || typeof document === 'undefined' || !document.querySelectorAll) return null;
+    if (lost) return lost.address === address ? lost : null;
     const row = rowRead();
     if (!row) return null;
     // at Now, or past it, the newest page is the one to show: nothing older is kept for it
@@ -1240,8 +1244,13 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
    */
   const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
   const ownerMoved = (e) => {
-    if (!landing) return;
     if (e && ((e.target && e.target.closest && e.target.closest('.tl-sheet, .tl-scrim')) || (e.key === 'Escape' && jump && jump.sheet))) return;
+    if (!landing) {
+      // nor does the desk go on to a row it could not show, or to a place kept on a page still too short for it
+      lost = null;
+      if (shownPlace && typeof restored.get(shownPlace.address) === 'number') restored.set(shownPlace.address, true);
+      return;
+    }
     if (landing.waits && e && (e.type === 'pointerdown' || (e.key !== undefined && !SCROLL_KEYS.has(e.key)))) return;
     landing.over = true;
     restored.set(landing.address, true);
@@ -1575,7 +1584,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         const y = window.scrollY || 0;
         const [up, down] = [y < lastY, y > lastY];
         lastY = lastScroll = y;
-        if (landing && scrolledByOwner(y)) ownerMoved();
+        if ((landing || lost || (shownPlace && typeof restored.get(shownPlace.address) === 'number')) && scrolledByOwner(y)) ownerMoved();
         if (y === landedY) { seeRow(); markCentre(); return; } // the desk's own landing loads no page
         landedY = null;
         if (y !== deskY && shownPlace && shownPlace.page) watchMoving();
@@ -1850,7 +1859,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       try {
         // while the place is being put back on a page not yet as long as it was, the scroll is the page's end, not the
         // owner's: keeping it would lose the place before the page is long enough to hold it
-        if ((landing && landing.address === address) || short(address)) return; // nor while the page is still landing
+        if ((landing && landing.address === address) || (lost && lost.address === address) || short(address)) return; // nor while the page is still landing
         const end = document.documentElement.scrollHeight - window.innerHeight;
         if (typeof restored.get(address) === 'number' && y >= end - 1) return;
         const here = shownPlace && shownPlace.address === address && shownPlace.page && window.scrollY === y;
@@ -1870,10 +1879,11 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       if (typeof document !== 'undefined' && document.documentElement && typeof window !== 'undefined') noteDrawn();
       const was = heldRowNow;
       heldRowNow = null;
+      lost = null;
       if (landing && landing.address === address) { land(); return; }
       if (was && was.address === address) {
         try {
-          hold(was);
+          if (!hold(was)) lost = was;
           noteDrawn();
           seeRow();
         } catch (err) {
@@ -1895,12 +1905,13 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
           if (landing) { land(); return; }
         }
         const k = keptAt(readKept(store), key);
-        if (!k.y && key !== address && typeof window !== 'undefined' && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+        if (!k.y && key !== address && typeof window !== 'undefined' && typeof window.scrollTo === 'function') { window.scrollTo(0, 0); deskY = window.scrollY; }
         if (!k.y || typeof window === 'undefined' || typeof window.scrollTo !== 'function') {
           restored.set(address, true);
           return;
         }
         window.scrollTo(0, k.y);
+        deskY = window.scrollY;
         // a page whose list is not read yet is still a few lines: a drawing of it is no try, and no place put back
         if (short(address)) { restored.set(address, tries || 0); return; }
         const n = (tries || 0) + (ready ? 1 : 0);

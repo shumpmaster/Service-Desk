@@ -878,3 +878,20 @@ test('AC48, through sandbox.js\'s own redraw: a step\'s address opens the row it
     assert.equal(shown(), 0, 'and from it');
   }, { morph: realMorph() });
 });
+
+test('S-027 AC2, through sandbox.js\'s own redraw: while a later read runs, the map\'s room stays as tall as the map it stands for', async () => {
+  await live(memoryStore(), async ({ dom, open }) => {
+    const reading = worldOf(MANY);
+    reading.pages[REPO] = { ...reading.pages[REPO], unread: { plan: true, records: true, branches: true } };
+    open(PAGE, worldOf(MANY));
+    const q = (s) => dom.document.querySelector(s);
+    const h = q('.tl-bm').getAttribute('height');
+    assert.ok(Number(h) > 0, 'the map is drawn');
+    open(PAGE, reading);
+    const stand = q('.tl-bm-vp.shim .tl-bm-stand');
+    assert.ok(stand, 'the greyed map has its stand-in');
+    assert.equal(stand.getAttribute('height'), h);
+    open(PAGE, worldOf(MANY));
+    assert.ok(!q('.tl-bm-vp.shim') && /tl-bm/.test(q('.tl-bm-vp')._html), 'and the map is back');
+  }, { morph: realMorph() });
+});

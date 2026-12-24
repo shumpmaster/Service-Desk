@@ -14,7 +14,7 @@ No job runs them: the desk's own build runs only the Builder's tests in tests/de
 
 ## How to run
 
-`S018_CLONES=<folder of the clones> node --test tests/acceptance/S-027/` from the repository root. It runs each part in a process of its own, two side by side (`S027_PARTS=1` on a busy machine); a part takes about a minute, the whole two to four. One part: `node --test tests/acceptance/S-027/s027-jumps.test.mjs`. Without `S018_CLONES` only J3's check of the other two projects' workflows is left out.
+`S018_CLONES=<folder of the clones> node --test tests/acceptance/S-027/` from the repository root. It runs each part in a process of its own, two side by side (`S027_PARTS=1` on a busy machine); a part takes about a minute, the whole two to four. One part: `node --test tests/acceptance/S-027/s027-jumps.test.mjs`. Without `S018_CLONES` J3's check of the other two projects' workflows is left out, and s027-grey.test.mjs fails, naming it.
 
 It needs Node 22, Python 3 with PyYAML, Git, Playwright (beside `node`, or its folder in `S027_PLAYWRIGHT`) and Chromium (/opt/pw-browsers/chromium, Playwright's own, or `S027_CHROMIUM`). Samples are small repositories made in `TMPDIR` and removed at the end. S-025's runner (tests/acceptance/S-025/run.cjs) stands beside this one, unchanged, and is still the run for AC12.
 
@@ -36,6 +36,8 @@ It needs Node 22, Python 3 with PyYAML, Git, Playwright (beside `node`, or its f
 | s027-job.test.mjs | J2's maker, AC9's comparison; `join-test: S-027/J3` | the maker and the workflow do not exist |
 | s027-gaps.test.mjs | AC2, AC6: what the first checks let through ("Added after the build") | red on the build of 23 December 2026, not only before it |
 | s027-unfinished.test.mjs | AC4, as L-0157 reads it: a phone holding an unfinished read | red on main at 69906540: the set is never asked for |
+| s027-grey.test.mjs | AC1, AC4: each project as it was at the freeze ends its grey within the first minute's calls | red on main at 15c9e231 for Model-Lab and Personal-Org-Operating-Model, green for all three at 1d9bd2bd; with 45 questions waiting in Service-Desk, red at both, and with 120 red at 1d9bd2bd |
+| s027-place.test.mjs | AC2: the row at the pointer stays through a later read, on a page left alone | red on main at 15c9e231: some reads take the row away |
 | s027-measure.mjs | AC1 | there is no set to measure (it says so and ends with 2) |
 
 These pass before the build and must go on passing: the judge's own test (jumps), "its row is rolled into another" and "Could not be found" (jumps), "Nothing needs you" and "on home nothing asks" (count), "within a second" (set), the guard for a list with no set (stop), and the workflow check's own test (job).
@@ -141,6 +143,33 @@ On 23 December 2026 the owner's phone held an unfinished read of Service-Desk fr
 - **Two settings read the store by its own field names** (`filesAt`, `adding`, `keptAt`, `texts`), to be sure the phone holds what the check is about. If a field is renamed, "the setting: …" fails or the kept store has to be made again: that is the check's fault, not the desk's.
 - **The 3.5 seconds are on the phone's own clock.** On a busy machine, run that check alone before calling it red: `node --test --test-name-pattern="good set on offer" tests/acceptance/S-027/s027-unfinished.test.mjs`.
 - **The owner's undated rows do not show on main with the sample:** its kept list has 25 records with no date, and the page draws none of them. So the check that no such row is drawn was proved apart: `S027_UNFINISHED=undated` puts one under the newest row for a fifth of a second in the first two checks and the one that gave up, and all three catch it.
+
+## The grey and the minute's calls (AC1, AC4)
+
+On 23 December 2026 a change to the desk left Model-Lab grey for a minute on a new phone, where it had been about 8 seconds, and every check here passed. **Why none could see it:** they open small samples, on which that same desk still ends its grey in under a second (tried with 9 to 129 pushes, with and without a waiting question), and only s027-measure.mjs opens the real projects, which is run once before the release. The other checks would hardly have noticed a minute anyway: on their clock, 5 to 20 times the wall's, it passes in 3 to 12 seconds, about what they wait for a list.
+
+s027-grey.test.mjs opens each real project, at AC1's commits and one push behind, on a new phone at the wall's own clock, and holds one thing: the grey is gone without waiting for the next minute's calls. Calls come back a minute after they were made (AC8), so a grey that waits for them goes after 59 seconds or more; one that does not went within 6. The check parts the two at 50 seconds from the project's first check, and holds no time closer than that. **It needs `S018_CLONES`, and fails without it.**
+
+**With many steps waiting in Service-Desk,** made up, so it needs no clones: 45 and 120 questions wait there and Model-Lab's page opens on a new phone. Every project's grey waits for the stop record on Service-Desk's main (AC2), and the desk read that behind Service-Desk's own waiting steps, so enough of them put it off to the next minute. This is older than the change above: at 1d9bd2bd the 45 took 60 seconds and the 120 took 121. `S027_DESK=right` passes both. The reading is L-0170: the stop record is read within the first minute's calls, however many steps wait.
+
+**What it can't see:**
+
+- a grey of 20 to 50 seconds, past AC1's limit but no wait for the next minute;
+- a weak signal, a slow phone or GitHub's own delays: it has none of them (s027-measure.mjs has all three);
+- pull requests: the clones hold none;
+- the projects as they grow after the freeze: it opens them at AC1's commits.
+
+`S027_DESK=right` has not been run on the three real projects, only on the made-up cases; that they can pass is shown by the desk at 1d9bd2bd. On a busy machine, run the file alone before believing a red.
+## A page left alone (AC2)
+
+On 23 December 2026 S-030's checks found the desk losing its place: a page opened at an event and left untouched scrolled itself about 2,500 px away when a later read brought a new commit, at some reads and not at others. s027-place.test.mjs opens four phones at events up and down the list, six times over, each round resting half a second longer before the commit, and follows every page through two such reads: 48 in all. The row must end within 3 px of where it stood from the pointer's mark, and marked.
+
+**It must not move in between either.** AC2 says the row stays, not that it comes back, and S-028's checks caught a page drawn about 32 px off for a moment. So the row is read just after each picture the phone draws, from the commit until the page is still, and must be in its place and marked in every one. While the page draws no pointer's mark, the row is measured from the top of the screen. The two kinds are told apart in the message: "moved" is where it ended, "of N pictures drawn" is on the way. No finger touches the page; s027-gaps.test.mjs has the reader who scrolls.
+
+- **What it can't see:** a picture the browser draws between two of the page's own turns, as a real iPhone's own scrolling may.
+- **What it showed on 23 December 2026:** on main's desk (15c9e231) 41 of 48 reads left the row somewhere else, 66 to 1,621 px away. On the desk mended for it (fb5163c8) none did, and no picture showed the row out of place.
+- **The proof** is laid over the desk under test, so it needs one that passes. `S027_PLACE=right` holds the row from outside and must still pass; `drift` lets it slip 8 px and `blink` moves the page 32 px for a moment and back, and each fails in all 48 reads. `unmarked` takes the row's mark away: 48 of 48, tried on main's desk. There `right` cures where the row ends, in all 48, but not the pictures on the way: main's desk draws no list at all in up to 8 of them, which 42 reads showed.
+- Each round has a project of its own, or the later memos are rolled up and the check can't tell that a read has come. `S027_PLACE_PHONES` sets how many phones a round has. It takes about two and a half minutes.
 
 ## Not covered here
 

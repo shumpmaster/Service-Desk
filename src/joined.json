@@ -67,9 +67,10 @@
         "lib/workahead.js",
         "lib/workview.js",
         "sandbox.js",
-        "timeline.js"
+        "timeline.js",
+        "tl-float.js"
       ],
-      "sha256": "09d99386975222c1346cf0a77476e47f32add256efc859e7b55b7c2ac94fdb3b"
+      "sha256": "938015e15ac938e22f27979c09f8537c011d4e5b353a639942d09001b62adef5"
     },
     "early.js": {
       "from": [

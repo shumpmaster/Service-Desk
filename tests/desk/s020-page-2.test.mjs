@@ -56,7 +56,7 @@ test('B1: while the runs at work are unread, the sessions sheet\'s pipeline and 
   assert.ok(!/No run is queued/.test(sheet));
   assert.equal(m.atWork.pipeline, 'checking');
   const t = textOf(pageNode(m));
-  assert.ok(!t.includes('no AI session here'), 'At work now is being read');
+  assert.ok(!/no AI session (here|at work)/i.test(t), 'At work now is being read');
 });
 
 test('B1: while the session lines are unread, every session section says "Checking", never "None at work", "No AI session" or "No session"', () => {
@@ -66,7 +66,7 @@ test('B1: while the session lines are unread, every session section says "Checki
   // round 3 (Reviewer 11): the sheet says it once, in its line, not again for the list and the handovers
   assert.equal((sheet.match(/Checking Desk…/g) || []).length, 1, sheet);
   const t = textOf(pageNode(m));
-  assert.ok(t.includes('At work now') && t.includes('Checking Desk…') && !t.includes('no AI session here'));
+  assert.ok(t.includes('At work now') && t.includes('Checking Desk…') && !/no AI session (here|at work)/i.test(t));
   // with a run at work, the run is named and only the sessions are being read
   const r = pageModel(base([ev(1)], { sessions: null, runsActive: [{ name: 'ci', status: 'queued', created_at: NOW }] }));
   assert.match(textOf(pageNode(r)), /The pipeline: 1 run on GitHub · sessions: Checking Desk…/);

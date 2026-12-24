@@ -249,7 +249,7 @@ test('9, J15: a failed runs-at-work read makes the pipeline unknown; a read over
   const m = pageModel(base([ev(1)], { runsActive: null, runsFailed: true, sheet: { kind: 'sessions', id: 'x' } }));
   assert.equal(m.atWork.pipeline, 'unknown');
   assert.match(textOf(pageNode(m)), /The pipeline: unknown/);
-  assert.ok(!/no AI session here/.test(textOf(pageNode(m))));
+  assert.ok(!/no AI session (here|at work)/i.test(textOf(pageNode(m))));
   desk.stop();
 });
 

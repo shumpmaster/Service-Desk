@@ -59,7 +59,7 @@ test('At work now and the sessions sheet name the last session the list\'s commi
   const events = [ev(1, { session: { id: 'session_A', from: 'trailer' } }), ev(2, { session: { id: 'session_B', from: 'trailer' }, writer: 'agent chief-of-staff' }), ev(3)];
   const m = pageModel(base(events, {}, { sheet: { kind: 'sessions', id: 'x' } }));
   const page = textOf(pageNode(m));
-  assert.ok(page.includes('At work now · no AI session here'), page);
+  assert.ok(page.includes('No AI session at work'), page);
   assert.ok(page.includes('The last: a commit by the Chief of Staff, '), page);
   assert.ok(!page.includes('No AI session has worked here'), page);
   const sheet = textOf(sessionsNode(m));

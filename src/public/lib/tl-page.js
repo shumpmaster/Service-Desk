@@ -35,7 +35,7 @@
 //  - a step that no longer waits, opened at its address: its sheet as done, with its record (J13, AC24).
 
 import { addressOf, place, repoName } from './tl-address.js';
-import { clockWords, countWords, agoWords, holdsUpWords, readStateOf, waitRowNode, TZ, HOME_WORDS } from './tl-home.js';
+import { clockWords, countWords, agoWords, holdsUpWords, readStateOf, TZ, HOME_WORDS } from './tl-home.js';
 import { STANDARD_MILESTONES } from './timeline.js';
 import { planMilestones } from './eventnumbers.js';
 import { bellNode, newCountNode, newDotNode, isNew, holdsNew } from './tl-bell.js';
@@ -74,8 +74,9 @@ export const PAGE_WORDS = {
   slow: 'The connection is slow, and the desk is still trying.', offline: 'There is no connection. The desk goes on once there is one.',
   cantRead: 'Can’t read',
   atWork: 'At work now',
-  noSession: 'At work now · no AI session here',
+  noSession: 'No AI session at work', // L-0163
   noSessionEver: 'No AI session has worked here in the records read',
+  cantSessions: 'AI sessions: can’t check',
   setOut: 'Set out to:',
   filed: 'Filed here, and waiting on you:',
   unfiltered: 'The map\'s filter is off now: it hid this row.',
@@ -90,7 +91,6 @@ export const PAGE_WORDS = {
   menuMore: 'Any other phase shows here once the rest is read.',
   menuNone: 'None on record yet. When the AI team files a plan for this project, its phases and gates show here.', // v56's own line
   sessionsHead: 'At work now · all sessions',
-  waits: 'Waits on you here',
   changed: 'What it changed:',
   whatFor: 'what it is for:',
   whatIs: 'What it is:',
@@ -444,7 +444,7 @@ export function pageModel(input) {
   const plans = lp.plans;
   const state0 = readStateOf(input.read, input.cantShow === true);
   // a part the page needs and has not read (its events, the runs at work, the session lines: null) leaves the project
-  // being read, never quiet or "no AI session here" (S-020:553); so does an entry whose due record is not read yet (S-023
+  // being read, never quiet or "No AI session at work" (S-020:553); so does an entry whose due record is not read yet (S-023
   // AC3). Each place that draws a part says "Checking <project>…" for it while it is unread (Reviewer B1).
   // the sessions placed here depend on the events (AC51): unread events leave them unread too
   // Round 3 (Reviewer B3, Design B1, B2): the plans and spec headers (`plan`), the record files (`records`) and the
@@ -550,7 +550,7 @@ export function pageModel(input) {
   const waiting = list(input.waiting).filter((e) => e.project === project).map((e) => ({ ...e, holds: e.holds || holdsUpWords(e.holds_up) }));
   const soFar = input.soFar === true; // S-027 AC6: a source of what waits here is not in yet, or it can't be read
   const quiet = waiting.length === 0 && state === 'ok' && !soFar;
-  // J15: GitHub's own status of the project's runs, read live; a failed read is "unknown", never "no AI session here"
+  // J15: GitHub's own status of the project's runs, read live; a failed read is "unknown", never "No AI session at work"
   const runs = state === 'cant' ? [] : list(input.runsActive).filter((r) => r && ACTIVE.includes(r.status)).map((r) => ({
     workflow: r.name || NR, status: r.status, since: r.run_started_at || r.created_at || NR, html_url: r.html_url || NR }));
   const mine = lp.mine;
@@ -566,7 +566,7 @@ export function pageModel(input) {
   return { now, tz, project, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line, asOf, net: input.net || null, readsAll: input.readsAll === true, mm, lpRows: rows, noList,
     lastMoved: noList && Number.isFinite(ms(input.lastMoved)) ? ms(input.lastMoved) : null,
     read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, pullsFailed: input.pullsFailed || null, tree, window: win, isOpen, auto, inWindow, target: named && target ? target.row.event.id : null,
-    waiting, soFar, offMain: new Set(list(input.offMain)), quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
+    waiting, stepsAt: new Set(waiting.map((x) => heldEvent(events, x.event)).filter(Boolean)), soFar, offMain: new Set(list(input.offMain)), quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
     projects: list(input.projects), phase, sheet: input.sheet || null, reader: typeof input.reader === 'string' ? input.reader : null, opened: input.opened || null,
     rolls: view.rolls instanceof Map ? view.rolls : new Map(),
     more: input.more === true && parts.main, events, allSessions: list(input.sessions), files: input.files && typeof input.files === 'object' ? input.files : {},
@@ -642,7 +642,7 @@ export function overlayOf(m) {
       return { kind: 'handover', node: r.node, places: r.places };
     }
     const host = m.lpRows.find((x) => x.row.event.id === e.id);
-    const r = eventSheet(asListed(e, m), { ...ctx, rolled: host ? host.row.rolled : [] });
+    const r = eventSheet(asListed(e, m), { ...ctx, rolled: host ? host.row.rolled.map((y) => asListed(y, m)) : [] });
     return { kind: 'event', node: r.node, places: r.places, records: r.records, tag: r.tag, session: r.session };
   }
   // an id names its step whatever kind the address gives it: a step that still waits opens its own sheet, never nothing
@@ -839,6 +839,13 @@ export function sessionName(s, m) {
   const role = s.role && s.role !== NR ? s.role : 'An AI session';
   return d ? `${/^the /i.test(role) ? role : `The ${role}`} · ${d.d} ${MONTHS[d.mo - 1]}` : role;
 }
+/** L-0163: its name inside a sentence that gives its time: "Spec reviews", else "the Chief of Staff", else "an AI session". */
+const plainName = (s) => (s.name && s.name !== NR ? s.name : s.role && s.role !== NR ? `the ${s.role.replace(/^the /i, '')}` : 'an AI session');
+/** The session last at work here: the one that ended last (one whose end has no time counts from when it began). */
+const lastSession = (m) => {
+  const at = (s) => { const t = ms(s.ended_at); return Number.isFinite(t) ? t : ms(s.started_at) || 0; };
+  return m.sessions.reduce((a, b) => (a && at(a) >= at(b) ? a : b), null);
+};
 const runWords = { queued: 'queued', in_progress: 'in progress', waiting: 'waiting' };
 
 /**
@@ -864,7 +871,7 @@ function trailerSessions(m) {
   return v;
 }
 
-/** A page that keeps no list reads no runs and no session lines: At work now and its sheet say so, never "no AI session here" (J15). */
+/** A page that keeps no list reads no runs and no session lines: At work now and its sheet say so, never "No AI session at work" (J15). */
 const noRunsWords = (m) => `The desk reads no runs or session lines for ${noListName(m)}`;
 
 /** The At-work-now row's words (AC49, J15). */
@@ -875,12 +882,18 @@ function atWorkWords(m) {
     // the green dot only where a session is known to be at work
     unknown: !m.openSessions.length };
   if (m.noList) return { title: PAGE_WORDS.atWork, sub: noRunsWords(m), idle: true };
+  // Where the check can't finish as things stand (cantCheck), the session lines not read are said to be so, with a still
+  // mark: never "Checking" for as long as it lasts, never that nobody is at work. Runs still to come are left out till then
+  if (m.parts.main && !m.parts.sessions && cantCheck(m)) {
+    const pipe = m.parts.runs ? `The pipeline: ${w.runs.length ? plural(w.runs.length, 'run', 'runs') : 'no run'} on GitHub · ` : '';
+    return { title: PAGE_WORDS.atWork, sub: `${pipe}${PAGE_WORDS.cantSessions}`, idle: false, unknown: !w.runs.length };
+  }
   // S-025 AC6: while the page's line says "Checking <project>…", At work now draws its unread parts as its being-read
   // row: "At work now", the pulsing grey dot, no words of its own
   const unreadHere = !m.parts.main || !m.parts.runs || !m.parts.sessions;
   if (unreadHere && m.line) return { title: PAGE_WORDS.atWork, sub: '', idle: false, reading: true };
   if (!m.parts.main) return { title: PAGE_WORDS.atWork, sub: '', idle: false, reading: true };
-  // a part unread (the runs at work, the session lines) is being read: never "no AI session here" (Reviewer B1)
+  // a part unread (the runs at work, the session lines) is being read: never "No AI session at work" (Reviewer B1)
   if (!m.parts.runs || !m.parts.sessions) {
     const k = m.openSessions.length;
     const sub = k ? `${plural(k, 'session', 'sessions')} at work here · the pipeline: ${checking}`
@@ -889,8 +902,11 @@ function atWorkWords(m) {
     return { title: PAGE_WORDS.atWork, sub, idle: false, reading: !k && !w.runs.length };
   }
   if (!w.runs.length && !m.openSessions.length) {
-    const last = m.sessions[0];
-    if (last) return { title: PAGE_WORDS.noSession, sub: `The last: “${sessionName(last, m)}”, ${last.ended_at ? `ended ${clockWords(last.ended_at, m.now, m.tz)}` : `began ${clockWords(last.started_at, m.now, m.tz)}`}`, idle: true };
+    const last = lastSession(m);
+    if (last) {
+      const when = [['ended', last.ended_at], ['began', last.started_at]].find((x) => Number.isFinite(ms(x[1])));
+      return { title: PAGE_WORDS.noSession, sub: `Last one: ${plainName(last)}${when ? `, ${when[0]} ${clockWords(when[1], m.now, m.tz)}` : ''}`, idle: true };
+    }
     // no session's own lines place one here, yet the list's commits may carry a session (their `Agent-Session:` trailer):
     // the last of those is named by its writer and its last commit, never "no AI session has worked here"
     const t = trailerSessions(m);
@@ -1148,20 +1164,36 @@ function longWords(words, key, open) {
 const TURNING = new Set(['stop', 'card', 'decision', 'question', 'answer', 'ruling', 'gate', 'merge']);
 /**
  * An event as it is drawn: one that J4's list says waits on the owner reads so on its own row and sheet (AC8; open
- * question 37 (i)): GitHub's own record of a pull request or a deploy says only that it is open or waiting.
+ * question 37 (i)): GitHub's own record of a pull request or a deploy says only that it is open or waiting. So does the
+ * event a step names as its own (`m.stepsAt`; S-028 AC7): the commit that filed a question, a hold, a hand merge or a
+ * missing card is done, and keeps that state, while a step it filed waits.
  */
 function asListed(e, m) {
+  if (e.waits_on_owner !== true && m.stepsAt.has(e.id)) return { ...e, waits_on_owner: true, filed: e.kind === 'commit' || e.kind === 'merge' };
   if (e.waits_on_owner === true || (e.kind !== 'pull request' && e.kind !== 'deploy')) return e;
   const on = m.waiting.some((w) => { const x = /^(pr|deploy):(\d+)/.exec(String(w.id)); return x && (x[1] === 'pr') === (e.kind === 'pull request') && new RegExp(`/(?:pull|actions/runs)/${x[2]}(?:/|$)`).test(String(e.source)); });
   return on ? { ...e, state: 'waiting on you', state_word: stateWord('waiting on you'), waits_on_owner: true } : e;
 }
 /**
+ * An event's colour on its row (S-028 AC7, J2), as a class: amber where it waits on the owner, red where a check or a deploy
+ * failed, none for any other. Of an event as it is listed (asListed), whose state already says what is on the waiting list.
+ * `owner-verdict` is the owner's own word on a pull request, mostly nothing broken: that one status is never red.
+ */
+export function rowColour(e) {
+  const state = String(e.state || '').toLowerCase();
+  if (e.waits_on_owner === true || state === 'waiting on you') return ' c-wait';
+  if (state !== 'failed' || (e.kind !== 'check' && e.kind !== 'deploy')) return '';
+  const verdict = e.kind === 'check' && String(e.id).startsWith(`${e.project}/check/status-`) && /^owner-verdict(: |$)/.test(String(e.title));
+  return verdict ? '' : ' c-bad';
+}
+/**
  * How heavy an event's row is (EventWeight, the owner's option A; v56 :6172-6178), as its class: a turning point, a
  * commit's quiet line, or a check's plain row (every other kind). A merge into another branch, no turning point, takes the
- * plain row (`offMain`, the reader's; eventreader.js).
+ * plain row (`offMain`, the reader's; eventreader.js). A commit that filed what waits stays a commit's quiet line, with no
+ * mark: its tag and the row's colour say it (S-028 AC7).
  */
 function weightOf(e, m) {
-  if ((TURNING.has(e.kind) && !(e.kind === 'merge' && m.offMain.has(e.id))) || e.waits_on_owner === true || STATE_CLASS[String(e.state || '').toLowerCase()] === 'wait') return ' turn';
+  if ((TURNING.has(e.kind) && !(e.kind === 'merge' && m.offMain.has(e.id))) || (e.waits_on_owner === true && e.kind !== 'commit') || STATE_CLASS[String(e.state || '').toLowerCase()] === 'wait') return ' turn';
   return e.kind === 'commit' ? ' routine' : '';
 }
 // StatusMark's round mark, by the state word's own tone: a check, a cross, an hourglass; none for unknown or other
@@ -1173,7 +1205,7 @@ const STATE_MARK = { ok: 'ok', bad: 'close', wait: 'wait', moving: 'wait' };
  */
 function kindMark(r, m) {
   const e = asListed(r.event, m);
-  const tone = STATE_CLASS[String(e.state || '').toLowerCase()];
+  const tone = e.waits_on_owner === true ? 'wait' : STATE_CLASS[String(e.state || '').toLowerCase()];
   const weight = r.item === 'event' ? weightOf(e, m) : '';
   const plain = r.item !== 'event' || weight === ' routine';
   return n('i', { class: `tl-ki${weight === ' turn' ? ' turn' : ''}${e.kind === 'merge' && weight ? ' main' : e.kind === 'research' ? ' research' : ''}`, 'aria-hidden': 'true' }, kindIcon(e.kind),
@@ -1206,9 +1238,10 @@ function eventHead(e, t, m) {
   const you = ownerMark(e);
   // EventWeight v37: the kind, a plain state, the time and the number on one small line; only a state that needs a look
   // (failed, stopped, waiting on the owner, stalled) is a tag, before the title. A decision's writer is named as its
-  // writer, never as if it had decided (AC3)
-  const loud = tone === 'bad' || tone === 'wait' || st === 'stalled';
-  const wrote = you ? (e.writer && e.writer !== NR ? `written by ${writerWords(e.writer)}` : `writer ${NR}`) : writerWords(e.writer);
+  // writer, never as if it had decided (AC3). A commit that filed what waits keeps its small line and gains the tag: a
+  // ready-made list, greyed, can't know that the step waits, and may say nothing the confirmed row doesn't (S-027 AC2)
+  const loud = tone === 'bad' || tone === 'wait' || st === 'stalled' || Boolean(you && you.waits && !e.filed);
+  const wrote = you && !e.filed ? (e.writer && e.writer !== NR ? `written by ${writerWords(e.writer)}` : `writer ${NR}`) : writerWords(e.writer);
   const small = [kindWords(e), loud ? null : e.state_word || NR, t == null ? null : clockWords(t, m.now, m.tz), wrote].filter(Boolean).join(' · ');
   const tags = [loud && !(you && you.waits) ? n('span', { class: `tl-state ${tone}` }, e.state_word || NR) : null, you ? ownerMarkNode(you) : null, markNodes(e)].flat().filter(Boolean);
   // NewMark: a new row's dot before its small line
@@ -1251,7 +1284,7 @@ const noRowNode = (m) => (m.noRow ? n('p', { class: 'tl-norow', role: 'status', 
 function rolledNode(event, m) {
   const y = asListed(event, m);
   const at = y.id === m.pointer;
-  return n('div', { class: `tl-ev rolled${weightOf(y, m)}${at ? ' is-centre' : ''}`, 'data-row': y.number || y.id, 'data-event': y.id, 'data-k': `tl-ev ${y.id}` },
+  return n('div', { class: `tl-ev rolled${weightOf(y, m)}${rowColour(y)}${at ? ' is-centre' : ''}`, 'data-row': y.number || y.id, 'data-event': y.id, 'data-k': `tl-ev ${y.id}` },
     kindMark({ item: 'event', event }, m),
     n('div', { class: 'tx' }, eventHead(y, timeOf(y), m),
       n('a', { class: 't', href: pageHref(m.project, { sheet: { kind: 'event', id: y.id } }) }, titleOf(y)),
@@ -1281,7 +1314,7 @@ function eventNode(r, m) {
   const roll = rollOf(r, m);
   // the step an address opens is at the pointer itself where its row is drawn, else the row it is rolled into
   const centre = m.target === e.id && !(roll.on && r.rolled.some((y) => y.id === m.pointer));
-  const row = n('div', { class: `tl-ev${plain ? weightOf(e, m) : ' session'}${centre ? ' is-centre' : ''}`, 'data-row': e.number || e.id, 'data-event': e.id, 'data-k': `tl-ev ${e.id}` },
+  const row = n('div', { class: `tl-ev${plain ? weightOf(e, m) : ' session'}${rowColour(e)}${centre ? ' is-centre' : ''}`, 'data-row': e.number || e.id, 'data-event': e.id, 'data-k': `tl-ev ${e.id}` },
     kindMark(r, m),
     n('div', { class: 'tx' },
       plain ? eventHead(e, r.time, m)
@@ -1295,7 +1328,7 @@ function eventNode(r, m) {
       plain ? null : n('span', { class: 'st' }, n('span', { class: `tl-state ${STATE_CLASS[st] || 'q'}` }, e.state_word || NR), markNodes(e)),
       // RolledUp's line: what is rolled into this step, and Show or Hide at its end
       r.rolled.length ? n('button', { type: 'button', class: 'tl-roll', 'data-roll': e.id, 'data-k': `tl-roll ${e.id}`, 'aria-expanded': roll.on ? 'true' : 'false' },
-        n('span', { class: 'w' }, rolledWords(r.rolled)), n('b', {}, roll.on ? PAGE_WORDS.hide : PAGE_WORDS.show)) : null));
+        n('span', { class: 'w' }, rolledWords(r.rolled.map((y) => asListed(y, m)))), n('b', {}, roll.on ? PAGE_WORDS.hide : PAGE_WORDS.show)) : null));
   if (!roll.on) return row;
   const more = roll.hidden ? n('button', { type: 'button', class: 'tl-earlier', 'data-roll-more': e.id }, icon('up'), n('span', {}, `${PAGE_WORDS.show} ${plural(roll.hidden, 'more step', 'more steps')}`)) : null;
   return [row, n('div', { class: 'tl-rolls', role: 'group', 'data-k': `tl-rolls ${e.id}`, 'aria-label': `Rolled into ${titleOf(e)}` }, roll.runs[0].map((y) => rolledNode(y, m)), more, roll.runs[1].map((y) => rolledNode(y, m)))];
@@ -1316,14 +1349,6 @@ function sessionItemNode(e, m) {
   n('p', { ...long.attrs, class: `sl${long.attrs.class ? ` ${long.attrs.class}` : ''}` }, n('b', {}, PAGE_WORDS.setOut), ' ', doing), long.more,
   from ? n('p', { class: 'sl' }, `Started from ${from}`) : null,
   sid ? n('p', { class: 'sid' }, code(sid)) : null];
-}
-
-/** What waits on the owner in this project, where the page opens (FixedCentre v34): J4's rows as home draws them. */
-function waitingNode(m) {
-  if (!m.waiting.length) return null;
-  return n('section', { class: 'tl-pwait', 'data-k': 'tl-page-waiting' },
-    n('h2', { class: 'tl-prl-h' }, PAGE_WORDS.waits, n('small', {}, countWords(m.waiting.length, m.soFar))),
-    n('ol', { class: 'tl-prl' }, m.waiting.map((e, i) => waitRowNode(e, i, m))));
 }
 
 /** The page's read state above the list (ProjectStates): being read, or can't read with what that means. */
@@ -1383,7 +1408,7 @@ function atWorkNode(m) {
   for (const r of m.atWork.runs) {
     lines.push(n('p', { class: 'run' }, n('b', {}, r.workflow), ` · ${runWords[r.status] || r.status} since ${clockWords(r.since, m.now, m.tz)}`));
   }
-  const newest = m.sessions[0];
+  const newest = m.openSessions.length ? m.sessions[0] : lastSession(m); // the one the row names
   // AC5: with no session and every run held for an approval that is the owner's, nothing moves: amber and still
   const held = !m.openSessions.length && m.atWork.runs.length > 0 && m.atWork.runs.every((r) => r.status === 'waiting') && projectConfigOf(m.project).deploysNeedOwner === true;
   const body = [n('i', { class: `d${held ? ' held' : w.idle ? ' idle' : w.reading ? ' reading' : w.unknown ? ' unknown' : ''}`, 'aria-hidden': 'true' }),
@@ -1440,7 +1465,7 @@ export function sessionsNode(m, on = null) {
     : 'No session here has ended with work open on record.';
   const asOf = m.read && m.read.ok ? clockWords(m.read.ok, m.now, m.tz) : null;
   return sheet(
-    n('p', { class: 'by' }, !m.parts.sessions ? checking : `${k ? `${k} at work now` : 'None at work here now'} · newest first${asOf ? ` · as of ${asOf}` : ''}. Each is a Claude conversation.`),
+    n('p', { class: 'by' }, !m.parts.sessions ? (cantCheck(m) ? `${PAGE_WORDS.cantSessions}.` : checking) : `${k ? `${k} at work now` : 'None at work here now'} · newest first${asOf ? ` · as of ${asOf}` : ''}. Each is a Claude conversation.`),
     // the sessions unread: said once, in the line above (Reviewer 11), not again for the list or the handovers
     rows.length ? n('ol', { class: 'tl-ses-list' }, rows) : m.parts.sessions ? n('p', { class: 'by' }, sessionsNone(m)) : null,
     n('h3', {}, PAGE_WORDS.pipeline), n('p', { class: 'pipe' }, pipe),
@@ -1496,7 +1521,7 @@ export function pageNode(m, banners = []) {
   return n('div', { class: `tl-pp${m.line || m.asOf ? ' reading' : ''}`, 'data-k': 'tl-page', 'data-project': m.project },
     // ProjectSummary's line (AC52): once the project is read, in the map card (tl-map.js `summaryShown`), in its own slot
     // under the top row only where no card is drawn; being read or unreadable, ProjectStates' block says its words once
-    band, m.mm ? null : summaryShown(m) ? summaryNode(m) : null, banners, stateNode(m), waitingNode(m),
+    band, m.mm ? null : summaryShown(m) ? summaryNode(m) : null, banners, stateNode(m),
     n('div', { class: 'tl-list', 'data-k': 'tl-list' }, items),
     n('i', { class: 'tl-centre', 'aria-hidden': 'true' }),
     sheet ? [n('a', { class: 'tl-scrim', href: m.closeTo || pageHref(m.project), 'aria-label': 'Close the sheet', tabindex: '-1' }), sheet] : null);
@@ -1508,11 +1533,6 @@ export function mapCardNode(m, look) {
   if (look !== undefined) m.mm = m.mm.at(look);
   const at = m.target ? (m.events.find((e) => e.id === m.target) || {}).number : null;
   return mapNode(m, m.mm, cutCounts(m.mm, m.lpRows), typeof at === 'string' ? at : null, m.aheadModel || null);
-}
-
-/** The waiting rows the page draws, for the checks' adapter (d2-README `waiting`). */
-export function pageWaiting(m) {
-  return m.waiting.map((e) => ({ id: e.id, project: e.project, kind: e.kind, name: e.name, holds_up: e.holds, as_of: e.as_of ?? null }));
 }
 
 // ---------- a step that no longer waits on the owner (J13's "a step no longer waiting → its sheet as done", AC24, AC48) ----------

@@ -188,7 +188,7 @@ test('RolledUp: Show brings the rolled rows back in place, a page at a time, eac
     waiting: [{ id: 'pr:51', project: REPO, kind: 'pull request', name: 'Pull request', title: 'x' }], view: { rolls: new Map([[host.id, 1]]) } });
   const drawn = toHtml(pageNode(with_));
   assert.equal((drawn.match(/class="tl-ev rolled routine"/g) || []).length, 20);
-  assert.equal(drawn.includes(`class="tl-ev turn" data-row="56" data-event="${pr.id}"`), true);
+  assert.equal(drawn.includes(`class="tl-ev turn c-wait" data-row="56" data-event="${pr.id}"`), true);
   assert.equal(/50 changes/.test(drawn), true, 'and it is not counted there');
   // an address naming a rolled commit draws the page of rows around it, at the pointer, never the whole branch
   const deep = pageModel({ now: NOW, project: REPO, events, levels: [], files: {}, sessions: [], runsActive: [], read: { ok: NOW, failed: null }, waiting: [], projects: [], event: `${REPO}/commit/5` });

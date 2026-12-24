@@ -186,6 +186,39 @@ for (const which of ['this desk', '9eb18f03, which kept no word of it']) {
   });
 }
 
+test('S-025 AC4, S-027 AC4: a list read whole in this opening stays drawn while a newer commit is read, though it gave up on some files; the next opening does not draw it while the set comes', async () => {
+  const held = Object.keys((await wholePhone()).pages.load(NAME).adding).sort().slice(2);
+  const phone = phoneOf();
+  const gh = without(github(OLD, before, answersAll()), held);
+  const o = await opening(at, gh, phone, null, NONE);
+  for (let n = 0; n < 40 && !undated(o); n++) await o.look(60);
+  const was = await o.look(60);
+  assert.deepEqual([was.grey, was.rows.length > 0, undated(o) > 0], [false, true, true], 'whole, as far as GitHub gives it');
+  const ids = o.events().map((e) => e.id);
+  // main moves on, and what the new commits brought is asked for and not had yet
+  const say = { pulls: 'answers', hold: '' };
+  const newer = without(github(NEW, merged, say), [...held, 'research/Q-002.md'], [Q2_BLOB]);
+  const f = newer.f;
+  let stuck = true;
+  gh.f = (u, i) => (stuck && String(u).includes('/compare/') ? Promise.resolve(new Response('{}', { status: 502 })) : f(u, i));
+  for (let n = 0; n < 6; n++) {
+    const v = await o.look(30);
+    const now = new Set(o.events().map((e) => e.id));
+    assert.deepEqual([v.rows.length > 0, ids.filter((x) => !now.has(x))], [true, []], `${(n + 1) * 30} seconds on`);
+  }
+  assert.equal((await o.look(0)).grey, true, 'the desk is checking');
+  stuck = false;
+  await o.stop();
+  const q = asks();
+  let land;
+  const b = await opening(at + 3_600_000, github(NEW, merged, answersAll()), phone, new Promise((r) => { land = () => r(null); }), q.answer);
+  assert.deepEqual([(await b.look(1)).rows, q.parts], [[], ['list']], 'the next opening');
+  land();
+  const w = await b.look(5);
+  assert.deepEqual([w.grey, w.rows.length > 0, undated(b)], [false, true, 0]);
+  await b.stop();
+});
+
 test('S-025 AC4: a read that gave up on some files, and no set to be had: it is drawn all the same, as soon as that is known', async () => {
   const phone = await gaveUpPhone();
   const o = await opening(at, github(OLD, before, { pulls: 'answers', hold: 'path=' }), phone, null, NONE);

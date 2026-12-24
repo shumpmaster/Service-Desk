@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { recordsOf, linksOf, sessionLinkOf, eventSheet, handoverCard, waitSheet, decodedCard, choicesOf, plainWordsOf, readRecord, readerNode,
   readerAddress, wordsNode, GLOSSARY, sessionPlaces, firstUnder, KIND_LINES, pageExtras, NR } from '../../src/lib/tl-sheets.js';
 import { pageModel, pageNode, overlayOf, pagePlaces } from '../../src/lib/tl-page.js';
-import { homeModel, homeNode } from '../../src/lib/tl-home.js';
+import { homeModel, homeNode, panelNodes } from '../../src/lib/tl-home.js';
 import { textOf, toHtml } from '../../src/lib/tl-shell.js';
 import { addressOf, place } from '../../src/lib/tl-address.js';
 import { installDom } from './fake-dom.mjs';
@@ -181,7 +181,7 @@ test('AC53: a waiting step\'s own sheet and its wait sheet carry J4\'s name, the
   assert.ok(textOf(w.node).includes('Stop card'));
   assert.equal(textOf(overlayOf({ ...m, sheet: { kind: 'gate', id: ENTRY.id } }).node), textOf(ov.node), 'an address with the wrong kind opens the step\'s own sheet, never nothing');
   const home = homeModel({ now: NOW, projects: [{ project: REPO, read: { ok: NOW, failed: null }, events: [], phase: null }], waiting: [ENTRY] });
-  assert.ok(textOf(homeNode(home)).includes('Stop card'));
+  assert.ok(textOf({ tag: 'section', attrs: {}, children: panelNodes(home) }).includes('Stop card'));
   assert.equal(ov.places['choice drop'], 'Close this work', 'v56\'s plain words for the key (PWANS)');
 });
 

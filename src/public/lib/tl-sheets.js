@@ -614,6 +614,8 @@ export function eventSheet(e, ctx) {
 /**
  * RolledUp's line for the steps rolled into one, in its README's words: "12 changes", "1 change: <its plain words>",
  * "checks passed", and "12 changes · checks passed" where both are; any other step by its own words, several counted.
+ * A step that failed or waits on the owner is said before the rest, "1 failed" (S-028 AC7); the checks stay first and
+ * say themselves how many passed.
  */
 export function rolledWords(rolled) {
   const xs = list(rolled);
@@ -621,8 +623,14 @@ export function rolledWords(rolled) {
   const checks = xs.filter((e) => e.kind === 'check');
   const rest = xs.filter((e) => e.kind !== 'commit' && e.kind !== 'check');
   const passed = checks.filter((e) => /^(passed|done)$/i.test(String(e.state)));
-  return [changes.length ? (changes.length === 1 ? `1 change: ${titleOf(changes[0])}` : `${changes.length} changes`) : null,
-    checks.length ? (passed.length === checks.length ? 'checks passed' : `${passed.length} of ${checks.length} checks passed`) : null,
+  const waits = (e) => e.waits_on_owner === true || /^waiting on you$/i.test(String(e.state));
+  const untold = checks.length ? [...changes, ...rest] : xs; // by the checks' own words
+  const waiting = xs.filter(waits).length;
+  const failed = untold.filter((e) => !waits(e) && /^failed$/i.test(String(e.state))).length;
+  const look = [failed ? `${failed} failed` : null, waiting ? `${waiting} waiting on you` : null];
+  const passes = checks.length ? (passed.length === checks.length ? 'checks passed' : `${passed.length} of ${checks.length} checks passed`) : null;
+  return [...(passes ? [] : look), changes.length ? (changes.length === 1 ? `1 change: ${titleOf(changes[0])}` : `${changes.length} changes`) : null,
+    passes, ...(passes ? look : []),
     rest.length ? (rest.length === 1 ? titleOf(rest[0]) : `${rest.length} more steps`) : null].filter(Boolean).join(' · ');
 }
 

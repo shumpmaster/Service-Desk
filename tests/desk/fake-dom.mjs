@@ -9,6 +9,7 @@ class FakeText {
   get textContent() { return this.data; }
   set textContent(v) { this.data = String(v); }
   cloneNode() { return new FakeText(this.data); }
+  remove() { if (this.parentNode) this.parentNode.removeChild(this); }
 }
 
 function splitSelector(sel) {
@@ -121,6 +122,10 @@ export class FakeElement {
     node.parentNode = null;
     return node;
   }
+  remove() { if (this.parentNode) this.parentNode.removeChild(this); }
+  /** Heard only of what a test sends the element itself (`send`). */
+  addEventListener(type, fn) { if (!this.heard) this.heard = new Map(); this.heard.set(type, [...(this.heard.get(type) || []), fn]); }
+  send(type, init = {}) { for (const fn of (this.heard && this.heard.get(type)) || []) fn({ type, target: this, preventDefault() {}, ...init }); }
   get open() { return this.hasAttribute('open'); }
   set open(v) { if (v) this.setAttribute('open', ''); else this.removeAttribute('open'); }
   get id() { return this.getAttribute('id') || ''; }
@@ -167,6 +172,7 @@ export class FakeElement {
   get textContent() { return this.childNodes.map((c) => c.textContent).join(''); }
   set textContent(v) { for (const c of this.childNodes) c.parentNode = null; this.childNodes = []; this.append(String(v)); }
   *descendants() { for (const c of this.children) { yield c; yield* c.descendants(); } }
+  contains(node) { for (let e = node; e; e = e.parentNode) if (e === this) return true; return false; }
   querySelectorAll(sel) { return [...this.descendants()].filter((e) => matches(e, sel)); }
   querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
   closest(sel) { for (let e = this; e && e.nodeType === 1; e = e.parentNode) if (matches(e, sel)) return e; return null; }

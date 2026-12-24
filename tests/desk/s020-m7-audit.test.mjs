@@ -42,7 +42,7 @@ test('B2: the portfolio\'s page says plainly that the desk keeps no list of its 
   // Now: home's read of the portfolio, its last move; At work: what the desk does not read, never "no AI session here"
   assert.ok(text.includes('Last moved 3 h ago. Read just now.'), text);
   assert.ok(!/Nothing newer/.test(text));
-  assert.ok(text.includes('The desk reads no runs or session lines for the portfolio') && !/no AI session here/.test(text), text);
+  assert.ok(text.includes('The desk reads no runs or session lines for the portfolio') && !/no AI session (here|at work)/i.test(text), text);
   // with home still reading the portfolio, home's own read is said as being read, and only that
   const reading = pageNode(pageModel(pfInput({ unfinished: true })));
   assert.ok(textOf(reading).includes('Checking portfolio…'));

@@ -9,7 +9,7 @@ const ICONS = { icons: { need: 3 }, filter: { need: 3, color: ['text-1'] }, foot
 
 test('S-031 AC4, s031-glass-icons', { concurrency: 2 }, async (t) => {
   const w = await world(t); const p = await phone(w); await Promise.all([false, true].map((dark) => t.test(`${dark ? 'dark' : 'light'}: every icon on the map's glass, at least 3:1`, async (u) => {
-    const s = await p.at(P(SD), { dark }); await s.stripe(dark); const worst = {}; await sweep(s, places(w).filter((x) => /734|critic|stop/.test(x.id)), (where) => looks(s, ICONS, worst, { dark, where })); verdict(u, worst, ['icons', 'filter', 'handle'], 5);
+    const s = await p.at(P(SD), { dark }); await s.stripe(dark); const worst = {}; await sweep(s, places(w).filter((x) => /734|critic|stop/.test(x.id)), (where) => looks(s, ICONS, worst, { dark, where })); verdict(u, worst, ['icons', 'filter', 'footicons', 'handle'], 5);
     const on = {}; await s.pick('Only what was merged'); await s.stripe(dark); const y0 = await s.x(() => scrollY); for (let k = 0; k < 11; k += 1) { await s.to(Math.max(0, y0 - 20 * k)); await s.shown(); await looks(s, { filter: { need: 4.5, color: ['accent-text'] } }, on, { dark, where: 'a filter on' }); } verdict(u, on, ['filter'], 5); await s.page.close();
   }))); assert.deepEqual(p.errors, []);
 });

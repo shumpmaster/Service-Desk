@@ -19,7 +19,7 @@ export const readCard = ([G]) => {
       const c = getComputedStyle(e, p); if (p && /^(none|normal)$/.test(c.content)) continue; const r = e.getBoundingClientRect(); const n = (v) => parseFloat(v) || 0;
       const b = p && c.position === 'absolute' ? box(new DOMRect(r.x + n(c.left), r.y + n(c.top), n(c.width), n(c.height))) : box(r);
       const m = c.backgroundColor.match(/[\d.]+/g).map(Number); const color = /^color\(/.test(c.backgroundColor) ? [m[0] * 255, m[1] * 255, m[2] * 255, m[3] ?? 1] : [m[0], m[1], m[2], m[3] ?? 1];
-      parts.push({ box: b, color, tint: c.backgroundColor, img: c.backgroundImage, blur: c.backdropFilter, shadow: c.boxShadow, border: c.borderImageSource, radius: [c.borderTopLeftRadius, c.borderTopRightRadius, c.borderBottomRightRadius, c.borderBottomLeftRadius].map(parseFloat), alpha: alpha(e) });
+      parts.push({ box: b, color, tint: c.backgroundColor, img: c.backgroundImage, blur: c.backdropFilter, shadow: c.boxShadow, border: c.borderImageSource, radius: [c.borderTopLeftRadius, c.borderTopRightRadius, c.borderBottomRightRadius, c.borderBottomLeftRadius].map(parseFloat), alpha: alpha(e) * (p ? (c.visibility === 'visible' ? Number(c.opacity) : 0) : 1) });
     }
   }
   return { box: box(card.getBoundingClientRect()), want, parts };
@@ -37,6 +37,6 @@ export function glassErrs(o, dark, where = '') {
   if (!g) say('no gradient of the one glass'); else { if (g.tint !== o.want.tint) say(`its tint is ${g.tint}, not ${o.want.tint}`); if (!covers(g.box, o.box)) say('its glass does not fill it'); if (g.blur !== o.want.blur) say(`its glass blurs by ${g.blur}, not ${o.want.blur}`); }
   const blurs = o.parts.filter((p) => p.blur !== 'none'); if (blurs.length !== 1) say(`${blurs.length} parts of it blur, not one`);
   if (!o.parts.some((p) => p.img.includes(o.want.rim) || p.border.includes(o.want.rim))) say('no rim of the one glass'); for (const k of ['inner', 'outer']) if (!o.parts.some((p) => p.shadow.includes(o.want[k]))) say(`no ${k === 'inner' ? 'inner edge' : 'shadow'} of the one glass`);
-  const v = veilOf(o, dark); const [a, b] = VEIL[dark ? 'dark' : 'light']; if (!v) say('no veil of the card\'s own colour over the whole of it'); else if (v.color[3] < a - 0.005 || v.color[3] > b + 0.005) say(`its veil is ${(v.color[3] * 100).toFixed(0)}%, not ${a * 100} to ${b * 100}%`);
+  const v = veilOf(o, dark); const [a, b] = VEIL[dark ? 'dark' : 'light']; if (!v) say('no veil of the card\'s own colour over the whole of it'); else if (v.color[3] < a - 0.005 || v.color[3] > b + 0.005) say(`its veil is ${(v.color[3] * 100).toFixed(0)}%, not ${a * 100} to ${b * 100}%`); if (v && v.alpha < 0.985) say(`its veil is drawn at ${Math.round(v.alpha * 100)}%`);
   return e;
 }

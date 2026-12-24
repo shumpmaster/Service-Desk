@@ -13,6 +13,12 @@
 | s032-head.test.mjs | AC2, AC3, the file: what the head holds, when there is one, the job's own proof; `join-test: S-032/J1` | the maker gives no list a head | 15 s |
 | s032-year.test.mjs | AC1's 94 KB and AC2's 200 KB, on the real Service-Desk's list, and on one five times as long | the same | 12 s |
 | s032-weekly.test.mjs | AC3, the weekly comparison, by its own script | the same | 8 s |
+| s032-front.test.mjs | AC3, AC4: what the page shows with only the head there, and what it may not | no row shows until the whole file is in | 40 s |
+| s032-land.test.mjs | AC5; `join-test: S-032/J2`: the whole list landing | the same | 40 s |
+| s032-wrong.test.mjs | AC6: a head that may not be drawn, a file that fails behind one, what is kept and logged | the same | 65 s |
+| s032-ninety.test.mjs | AC6: the 90 seconds, with a file still arriving, none, no connection, the page hidden | the same | 95 s |
+
+**Not finished.** Still to come: a measuring script for AC1's and AC2's times; the older desk reading a file with a head; a plan opened to be read; the list of what must be looked at again on S-031's page; and the proof's faults `gives-up`, `early-reading`, `again` and `newest-lost`, and a full run of s032-wrong and s032-ninety on today's desk.
 
 **It passes today, and must go on passing:** a set made by a job not moved yet has no head, and that is no difference (weekly).
 

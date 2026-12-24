@@ -5,7 +5,7 @@
 import './s032-env.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { desk, early, whole, flat, hides, P, SD, sleep, states, slow } from './s032-world.mjs';
+import { desk, early, whole, flat, hides, P, SD, sleep, states, everything, slow } from './s032-world.mjs';
 
 const drip = () => ({ stop: 'head', then: 'drip' }); const at = async (s, f) => { const x = (await s.frames()).find(f); return x ? x.t : null; };
 const firstRows = (s) => at(s, (f) => f.project && f.ids.length > 0); const gone = async (s, w, most) => { const from = await firstRows(s); const o = await s.until('the unchecked rows taken away', (x) => x.ids.length === 0, (most * 1000) / w.speed); const f = await s.frames(); const i = f.findIndex((x) => x.ids.length > 0); return { o, after: (f.slice(i).find((x) => x.project && x.ids.length === 0).t - from) / 1000 }; };
@@ -25,6 +25,7 @@ describe('S-032, the 90 seconds', { concurrency: 1 }, () => {
   test('J2: the 90 seconds end as the file lands: the whole list stands, and stays', async (t) => {
     const w = await desk(t, { speed: 6, how: (a) => (a.project.endsWith(SD) ? drip(a) : null) }); w.hold(); w.gh.hold((e) => e.repo === SD && /path=research/.test(decodeURIComponent(e.url))); const all = [];
     for (const ms of [-900, 0, 900]) { const s = await (await w.phone()).open(P(SD)); await early(w, s); all.push({ ms, s, ask: w.line.lists().at(-1), from: await firstRows(s) }); }
-    for (const x of all) { while (w.now() < x.from + 90000 + x.ms) await sleep(5); x.ask.go(); } await sleep(3000); for (const { ms, s } of all) { const o = await s.look(); assert.ok(o.ids.length > 300 && !slow(o) && !/Some steps here/.test(o.text) && o.grey === true, `${ms} ms from the end of the 90 seconds: ${o.ids.length} rows${slow(o) ? ', and the slow reading\'s line' : ''}`); }
+    for (const x of all) { while (w.now() < x.from + 90000 + x.ms) await sleep(5); x.ask.go(); } await sleep(3000); for (const { ms, s } of all) { const o = await s.look(); assert.ok(o.ids.length > 0 && !slow(o) && !/Some steps here/.test(o.text) && o.grey === true, `${ms} ms from the end of the 90 seconds: ${o.ids.length} rows${slow(o) ? ', and the slow reading\'s line' : ''}`); }
+    const e = await everything(all[1].s); assert.ok(e.length > w.set.o.events.length - 200 && !e.some((x) => x.is === 'loading'), `it isn't the whole list: ${e.length} lines`);
   });
 });

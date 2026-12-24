@@ -121,9 +121,10 @@ test('2 (Design 2): cutName cuts the drawn name with "…", the words first and 
     assert.ok(nameWidth(drawn) <= 154, `${drawn}: within the room`);
     assert.equal(at(90).replace(/\s+/g, ' '), '3.1.2 PR #11', 'the words are gone before either number');
     assert.equal(at(60).trim(), 'PR #11', 'then the sprint\'s, and the pull request\'s number is the last to go');
-    assert.equal(at(40).trim(), 'PR…');
+    assert.equal(at(40).trim(), 'PR #11', 'the space before it is not drawn, and takes no room');
+    assert.equal(at(36).trim(), 'PR…');
     assert.equal(title.textContent, '3.1.2 Draw the map card PR #11', 'the whole name stays in its title');
-    assert.equal(t.getAttribute('data-cut'), '40');
+    assert.equal(t.getAttribute('data-cut'), '36');
     cutName(t, null);
     assert.equal(t.textContent, whole, 'drawn whole again');
     assert.equal(t.hasAttribute('data-cut'), false);

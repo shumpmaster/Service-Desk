@@ -131,7 +131,7 @@ export async function opening(start, gh, phone, before_ = null, answer = null, n
       .then(async (res) => (res.status === 200 ? { ok: true, status: 200, json: await res.json() } : { ok: false, status: res.status, reason: 'cloudflare' }));
     try { return await work; } finally { calls += 1; }
   };
-  const ready = async ({ part }) => (!net.on ? { failed: true, lost: true } : null) || (answer && await answer(part, clock)) || (part === 'list' && before_ && await before_) || ({ ok: true, bytes: files[part].bytes || files[part], named: { project: PAGE.repo, version: READY_VERSION, part, commit: OLD, run: '7', made_at: FIXED_AT, sha256: files[part].sha256 } });
+  const ready = async ({ part, signal }) => (!net.on ? { failed: true, lost: true } : null) || (answer && await answer(part, clock, signal)) || (part === 'list' && before_ && await before_) || ({ ok: true, bytes: files[part].bytes || files[part], named: { project: PAGE.repo, version: READY_VERSION, part, commit: OLD, run: '7', made_at: FIXED_AT, sha256: files[part].sha256 } });
   ready.begun = () => null;
   const desk = createDesk({ config, call, clock, store: phone.store, pageStore: phone.pages, pullsStore: phone.pulls, isVisible: () => true, isOnline: () => net.on, onChange: () => { if (phone.onDraw) phone.onDraw(); }, j11: true,
     ready, builtForm: BUILT_FORM, startedAt: start });

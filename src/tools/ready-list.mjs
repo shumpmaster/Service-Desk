@@ -1,13 +1,17 @@
-// Makes a project's ready-made list (spec S-027, J2): the two files a new phone's timeline is filled from. Run by each
+// Makes a project's ready-made list (spec S-027, J2): the files a new phone's timeline is filled from. Run by each
 // project's job (J3) from Service-Desk at one reviewed commit. Nothing but Node's standard library and the desk's code.
 //
 //   node src/tools/ready-list.mjs --project <owner/repo> --clone <a full copy> --commit <sha> --pulls <file>
 //       --stop <the stop record's file> --now <RFC 3339> --run <the run's number> --out <folder>
-//       makes <version>-<commit>-reads.json.gz and -list.json.gz, checks both as the phone will, and prints a line of JSON.
+//       makes <version>-<commit>-reads.json.gz and -list.json.gz, checks both as the phone will, and prints a line of JSON;
+//       and -reads.json.br, the same second part packed tighter (S-033, ready-pack.mjs), opened again and compared. Without
+//       it the set stands: whatever is wrong with it is said, and in the job's summary too. DESK_PACK=no leaves it out unsaid
+//       (the weekly check, which makes each set again only to compare its two parts).
 //       With the stop record missing or unreadable, or naming this project or set, it makes nothing and says so; that is no error
 //   … the same with --against <folder> in the place of --out (AC9's weekly comparison)
 //       makes both parts again and compares everything but `made_at` and `run` with the two files there: ends with 0 when
-//       they are the same, 1 when they are not (saying where), 2 when they could not be compared. It needs no stop record
+//       they are the same, 1 when they are not (saying where), 2 when they could not be compared. It needs no stop record.
+//       A packed file there is held against the second part beside it
 //
 // and, for the job (J3), the two reads that need the network:
 //   node src/tools/ready-list.mjs stop --project <owner/repo> --commit <sha> --out <what was found> --record <the record's file>
@@ -21,7 +25,7 @@
 // and another time or run changes only `made_at` and `run`.
 
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
@@ -30,9 +34,10 @@ import { API, GRAPHQL_URL, MAX_PAGES, PULLS_QUERY, SHA_RE, keptCommit, linkPage,
 import { readTimeline } from '../lib/eventreader.js';
 import { parseRecord, recordKind } from '../lib/model.js';
 import { PULLS_MAX_PAGES, judgePulls, mergePulls } from '../lib/pulls.js';
-import { READY_TAG, READY_VERSION, STOP_PATH, STOP_REPO, checkReady, isRun, isWithdrawn, keptReadOf, packLedger, readyFile, sha256Of, stopRecordOf, timeOf } from '../lib/ready.js';
+import { READY_TAG, READY_VERSION, STOP_PATH, STOP_REPO, checkReady, isRun, isWithdrawn, keptReadOf, packLedger, packedFile, readyFile, sha256Of, stopRecordOf, timeOf } from '../lib/ready.js';
 import { PAGE_LEDGER, PAGE_STORE_VERSION, createPageReader, pageFileClass, undatedPageFile } from '../lib/scheduler.js';
 import { deskWorld, pageForm } from '../public/timeline.js';
+import { firstPiece, opensTo, packRecords } from './ready-pack.mjs';
 
 const PAGE = 100;
 const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904'; // Git's own name for a tree that holds nothing
@@ -296,17 +301,22 @@ export function whereDifferent(a, b, most = 20, at = '', out = []) {
   return out;
 }
 
-/** The set made again, against the two files of it in `folder`: where they differ, none when they are the same. */
+/** The set made again, against the files of it in `folder`, the packed one where it is there: where they differ, none when they are the same. */
 export function against(set, folder) {
   const bare = ({ made_at, run, ...rest }) => JSON.parse(JSON.stringify(rest));
+  const packed = packedThere(set, folder);
   return ['list', 'reads'].flatMap((part) => {
     const bytes = readFileSync(join(folder, readyFile(READY_VERSION, set.commit, part)));
+    let text;
     let there;
-    try { there = JSON.parse(gunzipSync(bytes).toString('utf8')); } catch { return [`${part}: it does not open`]; }
+    try { text = gunzipSync(bytes); there = JSON.parse(text.toString('utf8')); } catch { return [`${part}: it does not open`]; }
     if (there === null || typeof there !== 'object') return [`${part}: it is not a ready-made list`];
-    return whereDifferent(bare(there), bare(set[part])).map((x) => `${part}: ${x}`);
+    return [...whereDifferent(bare(there), bare(set[part])).map((x) => `${part}: ${x}`),
+      ...(part === 'reads' && packed && !opensTo(packed, text) ? ['the packed records: they do not open to the text of the second part beside them'] : [])];
   });
 }
+/** The set's packed file in `folder`, or null: a set may stand without one (S-033 AC5). */
+const packedThere = (set, folder) => { const f = join(folder, packedFile(READY_VERSION, set.commit)); return existsSync(f) ? readFileSync(f) : null; };
 
 // ---------- the pull requests ----------
 /**
@@ -444,13 +454,24 @@ async function main(argv) {
   const set = makeSet({ project, dir: o.clone, commit: o.commit, pulls, at: o.now, run: o.run });
   if (o.against !== undefined) {
     const bad = against(set, o.against);
+    const sign = firstPiece(project.repo, packedThere(set, o.against)?.length ?? 0);
+    if (sign) console.log(sign);
     console.log(bad.length ? `Different from the set made again, at:\n${bad.join('\n')}` : 'The same as the set made again.');
     return bad.length ? 1 : 0;
   }
   const files = await packSet(set);
   mkdirSync(o.out, { recursive: true });
   for (const f of Object.values(files)) writeFileSync(join(o.out, f.name), f.bytes);
+  const packed = process.env.DESK_PACK === 'no' ? null : packRecords(files.reads.bytes);
+  if (packed) {
+    if (packed.bytes) writeFileSync(join(o.out, packedFile(READY_VERSION, set.commit)), packed.bytes);
+    for (const words of [...packed.words, firstPiece(project.repo, packed.bytes?.length ?? 0)].filter(Boolean)) {
+      console.error(words);
+      if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${words}\n\n`);
+    }
+  }
   console.log(JSON.stringify({ version: READY_VERSION, commit: set.commit, events: set.list.built.value.events.length, list: files.list.bytes.length, reads: files.reads.bytes.length,
+    ...(packed ? { packed: packed.bytes?.length ?? null, level: packed.level, packing: packed.seconds } : {}),
     leftForThePhone: set.left.length, seconds: Math.round(performance.now() - t0) / 1000 }));
   return 0;
 }

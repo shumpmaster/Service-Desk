@@ -9,7 +9,7 @@ import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeF
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gunzipSync, gzipSync } from 'node:zlib';
+import { brotliCompressSync, gunzipSync, gzipSync } from 'node:zlib';
 import { READY_TAG } from '../../src/lib/ready.js';
 import { WORKFLOW, clean, differences, ghGet, headsAt, main, pullsFor } from '../../src/tools/ready-weekly.mjs';
 import { fixedPulls, makeRepo } from './ready-records.mjs';
@@ -101,8 +101,8 @@ const codeOf = (pin) => {
   if (!deskAt.has(pin)) { const d = join(root, `code-${pin}`); mkdirSync(d); execFileSync('tar', ['-x', '-C', d], { input: execFileSync('git', ['-C', DESK, 'archive', pin, 'src'], { maxBuffer: 1 << 28 }) }); deskAt.set(pin, d); }
   return deskAt.get(pin);
 };
-/** The job runs: a set of the branches in `w.dir`'s copy of GitHub as they stand, put up on the release. `spoil(part, value)` plants a fault. */
-function job(w, { pin = V1, version = 1, run = '7', made = MADE, up = UP, spoil = null, pulls = w.given } = {}) {
+/** The job runs: a set of the branches in `w.dir`'s copy of GitHub as they stand, put up on the release. `spoil(part, value)` plants a fault; `packed(text)` gives its packed records, else it has none. */
+function job(w, { pin = V1, version = 1, run = '7', made = MADE, up = UP, spoil = null, packed = null, pulls = w.given } = {}) {
   const dir = join(root, `job${n += 1}`);
   execFileSync('git', ['clone', '-q', '-b', 'main', w.hub, dir], { stdio: 'pipe' });
   const head = sh(dir, ['rev-parse', 'HEAD']);
@@ -111,10 +111,10 @@ function job(w, { pin = V1, version = 1, run = '7', made = MADE, up = UP, spoil 
   writeFileSync(pullsAt, JSON.stringify(pulls));
   writeFileSync(stop, '{ "stopped": [], "withdrawn": [] }');
   execFileSync(process.execPath, [join(codeOf(pin), 'src/tools/ready-list.mjs'), '--project', w.project.repo, '--clone', dir, '--commit', head, '--pulls', pullsAt, '--stop', stop, '--now', made, '--run', run, '--out', join(dir, 'set')], { stdio: 'pipe' });
-  for (const part of ['reads', 'list']) {
-    const name = `${version}-${head}-${part}.json.gz`;
-    let bytes = readFileSync(join(dir, 'set', name));
-    if (spoil) { const v = JSON.parse(gunzipSync(bytes)); spoil(part, v); bytes = gzipSync(JSON.stringify(v)); }
+  for (const part of ['reads', ...(packed ? ['packed'] : []), 'list']) {
+    const name = `${version}-${head}-${part === 'packed' ? 'reads.json.br' : `${part}.json.gz`}`;
+    let bytes = part === 'packed' ? packed(gunzipSync(w.files.get(n))) : readFileSync(join(dir, 'set', name));
+    if (spoil && part !== 'packed') { const v = JSON.parse(gunzipSync(bytes)); spoil(part, v); bytes = gzipSync(JSON.stringify(v)); }
     const id = n += 1;
     w.files.set(id, bytes);
     w.assets.push({ id, name, label: `${run} ${made}`, state: 'uploaded', created_at: up, uploader: { login: 'github-actions[bot]' }, digest: `sha256:${createHash('sha256').update(bytes).digest('hex')}` });
@@ -442,5 +442,19 @@ test('AC9: a set that lacks a part while the job is at work is not finished, nev
     assert.match(r.said, /list part is not on the release/);
     assert.match(r.said, code === 2 ? /[Ll]ook again in some minutes/ : /DIFFERENT: its list part/);
     if (code === 2) assert.doesNotMatch(r.said, /DIFFERENT|PASSED/);
+  }
+});
+
+test('S-033 AC5, AC6: a set\'s packed records are held against its second part; a set may stand without them; made again, nothing is packed', async () => {
+  const good = (t) => brotliCompressSync(t);
+  const ended = async (packed, touch = () => {}) => { const w = world(); job(w, { packed }); touch(w.assets.find((a) => a.name.endsWith('.br'))); return check(w); };
+  const right = await ended(good);
+  assert.equal(right.code, 0, right.said);
+  assert.doesNotMatch(right.said, /first piece/);
+  for (const [why, packed, touch, words] of [['another text', (t) => good(`${t} `), undefined, /DIFFERENT: its packed records do not open/], ['cut short', (t) => good(t).subarray(0, 900), undefined, /DIFFERENT: its packed records do not open/],
+    ['put up by another', good, (a) => { a.uploader = { login: 'someone' }; }, /DIFFERENT: GitHub does not record its packed records/], ['of another run', good, (a) => { a.label = `8 ${MADE}`; }, /DIFFERENT: its packed records' run or time/]]) {
+    const r = await ended(packed, touch);
+    assert.equal(r.code, 1, `${why}: ${r.said}`);
+    assert.match(r.said, words, why);
   }
 });

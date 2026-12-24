@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { headerField } from '../../src/lib/eventbase.js';
-import { READY_VERSION, checkReady, eventsAt, isWithdrawn, keptReadOf, packLedger, readyFile, readyFileOf, readyLabel, readyLabelOf, sha256Of, stopRecordOf, unpackLedger } from '../../src/lib/ready.js';
+import { READY_VERSION, checkReady, eventsAt, isWithdrawn, keptReadOf, packLedger, packedFile, readyFile, readyFileOf, readyLabel, readyLabelOf, sha256Of, stopRecordOf, unpackLedger } from '../../src/lib/ready.js';
 import { createPageReader, pageFileClass } from '../../src/lib/scheduler.js';
 import { makeSet, packSet, readPulls, readStop } from '../../src/tools/ready-list.mjs';
 import { FIXED_AT, deskRead, fixedPulls, makeRepo } from './ready-records.mjs';
@@ -243,12 +243,12 @@ test('S-027 J2, AC9: the command: it makes, is stopped, and compares; its ends s
   symlinkSync(maker, at('maker.mjs'));
   writeFileSync(at('pulls.json'), JSON.stringify(fixedPulls(SD, git)));
   writeFileSync(at('stop.json'), '{"stopped":[],"withdrawn":[]}');
-  const run = (over = {}, path = maker) => {
+  const run = (over = {}, path = maker, env = {}) => {
     const o = { project: SD.repo, clone: dir, commit: HEAD, pulls: at('pulls.json'), stop: at('stop.json'), now: '2026-10-06T07:00:00-05:00', run: '7', ...over };
-    return spawnSync(process.execPath, [path, ...Object.entries(o).filter(([, v]) => v !== null).flatMap(([k, v]) => [`--${k}`, v])], { encoding: 'utf8' });
+    return spawnSync(process.execPath, [path, ...Object.entries(o).filter(([, v]) => v !== null).flatMap(([k, v]) => [`--${k}`, v])], { encoding: 'utf8', env: { ...process.env, ...env } });
   };
   mkdirSync(at('o1'));
-  assert.equal(run({ out: at('o1') }, at('maker.mjs')).status, 0);
+  assert.equal(run({ out: at('o1') }, at('maker.mjs'), { DESK_PACK: 'no' }).status, 0);
   assert.deepEqual(readdirSync(at('o1')).map((n) => sha256Sync(readFileSync(join(at('o1'), n)))).sort(), Object.values(files).map((f) => f.sha256).sort());
   // the comparison: at another time; with no stop record; a changed file; a lost one
   const same = run({ against: at('o1'), now: '2026-10-09T00:00:00Z', run: '9', stop: null });
@@ -263,6 +263,16 @@ test('S-027 J2, AC9: the command: it makes, is stopped, and compares; its ends s
   assert.match(other.stdout, /list: built\.value\.events\.3\.title/);
   rmSync(f);
   assert.equal(run({ against: at('o2') }).status, 2);
+  // S-033 AC5: with the packed records beside the two, which are held against the second part there
+  mkdirSync(at('o4'));
+  const made = JSON.parse(run({ out: at('o4') }).stdout);
+  const br = join(at('o4'), packedFile(READY_VERSION, HEAD));
+  assert.deepEqual([readdirSync(at('o4')).length, made.packed, made.level], [3, readFileSync(br).length, 11]);
+  assert.equal(run({ against: at('o4'), run: '9' }).status, 0);
+  writeFileSync(br, readFileSync(br).subarray(0, 500));
+  const cut = run({ against: at('o4') });
+  assert.equal(cut.status, 1);
+  assert.match(cut.stdout, /the packed records: they do not open/);
   // stopped: nothing is written, no error, and why
   for (const [text, why] of [[null, /missing/], ['{}', /can't be read/], [JSON.stringify({ stopped: [SD.repo], withdrawn: [] }), /stopped by/], [JSON.stringify({ stopped: [], withdrawn: [{ project: SD.repo, version: READY_VERSION, commit: HEAD }] }), /withdrawn/]]) {
     if (text === null) rmSync(at('stop.json')); else writeFileSync(at('stop.json'), text);

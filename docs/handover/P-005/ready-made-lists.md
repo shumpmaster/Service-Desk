@@ -21,7 +21,14 @@ For S-027 AC9 (specs/S-027.md). The rest of the timeline's notes (S-020 AC45) co
 **A known limit.** The desk reads the newest 300 pull requests in full (S-001 J12). Of an older one it sees whether it is open, and its merge on main. If an older one was renamed after its merge, or closed without merging, the page does not say so.
 
 ## Where the lists are
-Each project's repository has a job, `desk-ready-list`, and a release of the same name that holds two files a set, named `<version>-<commit>-list.json.gz` and `<version>-<commit>-reads.json.gz`. The newest three sets of each of the two newest versions are kept. Making one is expected to take about a minute. The job runs after a push to main. The agents' own merges are no such push, so:
+Each project's repository has a job, `desk-ready-list`, and a release of the same name that holds two or three files a set:
+- `<version>-<commit>-list.json.gz`, the list;
+- `<version>-<commit>-reads.json.gz`, the records;
+- `<version>-<commit>-reads.json.br`, the same records packed tighter (S-033). An iPhone from iOS 18.4 on gets this one, about 56% of the size for Service-Desk; any other phone gets the one above. A project has it once its job's change for S-033 is merged.
+
+**A set without the third file is a good one:** phones get the second. It is not made again for that (L-0185).
+
+The newest three sets of each of the two newest versions are kept. Making one is expected to take about a minute, and packing Service-Desk's records tighter about another. The job runs after a push to main. The agents' own merges are no such push, so:
 - **Service-Desk:** the agents' merge starts the job itself. It also runs by itself every six hours, as a backstop.
 - **Model-Lab:** it also runs by itself every 15 minutes.
 - **Personal-Org-Operating-Model:** a push to main or a run by hand only.
@@ -33,10 +40,10 @@ When main has not moved since its set was made, the job makes nothing.
 ### Make a list again
 On the project's Actions page: `desk-ready-list`, then Run workflow, on main. A run started by hand, or in Service-Desk by the agents' merge, also deletes the files the stop record withdraws.
 
-**Running it does nothing while the release still holds a set of main's newest commit.** To have that same set made afresh, delete its two files from the release first. A set the stop record withdraws is never made again: the next list comes once main has moved.
+**Running it does nothing while the release still holds a set of main's newest commit.** To have that same set made afresh, delete its files from the release first, the list before the others. A set the stop record withdraws is never made again: the next list comes once main has moved.
 
 ### Withdraw a list
-1. **You must save a copy of its two files before you file anything,** if they are still needed to find the fault. Once the withdrawal is on main, the next run started by hand or by the agents' merge deletes them, and that can be minutes later.
+1. **You must save a copy of its files before you file anything,** if they are still needed to find the fault. Once the withdrawal is on main, the next run started by hand or by the agents' merge deletes them, and that can be minutes later.
 2. Add it to `intake/desk-ready-list.json` on Service-Desk's main. Its version and its whole commit are in the files' names:
    `{ "stopped": [], "withdrawn": [ { "project": "<owner>/<repo>", "version": <n>, "commit": "<sha>" } ] }`
    Keep what the record already holds, and its form: one mistake in it counts as a record that can't be read.
@@ -57,10 +64,24 @@ It counts as stopped for every project. Every job fails with "No list was made",
 ### If a job fails
 The desk sends no alert today. The project's older list stays in use and phones read more from GitHub, so opening gets slower but nothing on it is untrue. Look at the run on the project's Actions page.
 
+### What the job's summary may say of the packed records
+None of these stops the job, and the set is good in each case.
+
+| It says | What to do |
+|---|---|
+| "Level 11 took over 2 minutes, so the records were packed at level 9." | Nothing for one run. That file is about an eighth larger, so Service-Desk's grey lasts some 3 seconds longer on a weak signal. If most runs say it, tell the owner. |
+| "The packed records differ from today's file once opened …", "… could not be packed …" or "… could not be put up …" | Only the two older files went up. Phones get those, and the grey lasts as long as before S-033. If the next run says it too, it is a fault to look into. |
+| "Time for the first piece" | Service-Desk's packed records have passed 5 MB, and the grey is nearing 60 seconds again on a weak signal. Propose the plan for the first piece now, if nobody has (S-033, "Kept for later"). The weekly check says it too. |
+
+### Go back to two files
+Undo the desk's change (S-033, part 2): phones then get the older files. If a project's job is put back as well, first delete its `-reads.json.br` files from the release by hand, since the old job doesn't clear them.
+
 ### The weekly check
 Once a week, every set on the three releases is made again as things stood when it was made, and compared whole. The rule is specs/_S-027-weekly-comparison.md (docs/LEDGER.md L-0142). Run it once for each project, with `gh` signed in and a full copy of the project and of Service-Desk:
 
 `node src/tools/ready-weekly.mjs --project <owner>/<repo> --clone <the project's copy> --desk <Service-Desk's copy> --report <file>`
+
+It also opens each set's packed records and holds them against the records beside them. One that differs or won't open is a difference like any other.
 
 It only reads GitHub, and leaves both copies as they were. On 23 December 2026 it took 7 to 29 seconds and 10 to 15 calls a project.
 

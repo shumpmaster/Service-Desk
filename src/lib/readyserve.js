@@ -2,6 +2,8 @@
 //   ?project=<owner/name>&version=<n>&part=list                      the newest set's first part
 //   ?project=<owner/name>&version=<n>&part=list&refused=<sha>,<sha>  the newest set not among those
 //   ?project=<owner/name>&version=<n>&part=<list|reads>&commit=<sha> that set's part (the second part always so)
+//   … &part=reads&commit=<sha>&packed=1                              its second part from a phone that can open Brotli: the packed
+//                                                                    file where the job put one up, else today's (S-033 J1)
 //
 // The order: the Access check (403, before anything else and before any GitHub call), the method (405), the Origin (403),
 // then what is asked (400). The project is one of the desk's own (J7), never an address from the page. Then two or three
@@ -11,10 +13,10 @@
 
 import { checkAccess } from './access.js';
 import { API, SHA_RE, failureOf } from './github.js';
-import { READY_HEADERS as H, READY_PARTS, READY_TAG, READY_UPLOADER, isVersion, readyFileOf, readyLabelOf } from './ready.js';
+import { READY_HEADERS as H, READY_PARTS, READY_TAG, READY_UPLOADER, isVersion, packedFile, readyFileOf, readyLabelOf } from './ready.js';
 import CONFIG from './config.js';
 
-const ASKED = ['project', 'version', 'part', 'commit', 'refused'];
+const ASKED = ['project', 'version', 'part', 'commit', 'refused', 'packed'];
 export const MAX_REFUSED = 10;
 
 // Each refusal's status and words. `none`, `gone` and `not-the-job` are J2's; the rest say why GitHub gave nothing.
@@ -35,7 +37,7 @@ const json = (status, body, headers = {}) => new Response(JSON.stringify(body), 
 const refuse = (reason, retryAfter = null) => json(REFUSALS[reason][0], { reason, words: REFUSALS[reason][1], retryAfter },
   { [H.refused]: reason, ...(retryAfter != null ? { 'Retry-After': String(retryAfter) } : {}) });
 
-/** What is asked: { project, version, part, commit, refused } or { error }. */
+/** What is asked: { project, version, part, commit, refused, packed } or { error }. */
 export function readyAsked(url, config) {
   const q = new URL(url).searchParams;
   const keys = [...q.keys()];
@@ -52,14 +54,25 @@ export function readyAsked(url, config) {
   if (refused.length > MAX_REFUSED || refused.some((s) => !SHA_RE.test(s))) return { error: 'bad refused' };
   if (commit !== null && refused.length) return { error: 'a commit or those refused, not both' };
   if (commit === null && part !== 'list') return { error: 'the second part is asked for by its commit' };
-  return { project, version, part, commit, refused };
+  const packed = q.get('packed') === '1';
+  if (q.get('packed') !== null && !(packed && part === 'reads')) return { error: 'bad packed' };
+  return { project, version, part, commit, refused, packed };
 }
 
 const byTheJob = (a) => Boolean(a.uploader && a.uploader.login === READY_UPLOADER && a.uploader.type === 'Bot');
 const digestOf = (a) => { const m = /^sha256:([0-9a-f]{64})$/.exec(String(a.digest || '')); return m ? m[1] : null; };
 
-/** The file asked for among the release's: { asset, named } or { refusal }. Newest first: by when it was put up, then its id. */
+/** The packed file asked for, or null where today's is to be sent: none there, or not one GitHub records as put up by the job (S-033 AC4). It goes by its name alone; nothing here opens a file. */
+function pickPacked(assets, asked) {
+  if (!asked.packed || !Array.isArray(assets)) return null;
+  const asset = assets.find((a) => a && a.name === packedFile(asked.version, asked.commit) && a.state === 'uploaded' && Number.isInteger(a.id) && byTheJob(a) && digestOf(a));
+  return asset ? { asset, named: { version: asked.version, commit: asked.commit, part: asked.part }, packed: true } : null;
+}
+
+/** The file asked for among the release's: { asset, named, packed } or { refusal }. Newest first: by when it was put up, then its id. */
 export function pickReady(assets, asked) {
+  const packed = pickPacked(assets, asked);
+  if (packed) return packed;
   const files = (Array.isArray(assets) ? assets : []).map((asset) => ({ asset, named: readyFileOf(asset && asset.name) }))
     .filter((x) => x.named && x.asset.state === 'uploaded' && Number.isInteger(x.asset.id) && x.named.version === asked.version && x.named.part === asked.part);
   if (asked.commit !== null) {
@@ -146,7 +159,7 @@ export async function handleReady(context, deps = {}) {
   const label = readyLabelOf(pick.asset.label);
   return new Response(body.body, { status: 200, headers: { ...BASE, 'Content-Type': 'application/octet-stream',
     [H.commit]: pick.named.commit, [H.run]: label ? label.run : '', [H.at]: label ? label.at : '', [H.size]: String(pick.asset.size),
-    [H.sha256]: digestOf(pick.asset), [H.uploader]: pick.asset.uploader.login, [H.via]: via,
+    [H.sha256]: digestOf(pick.asset), [H.uploader]: pick.asset.uploader.login, [H.via]: via, ...(pick.packed ? { [H.packed]: '1' } : {}),
     // how long each request was waited for, in milliseconds: the record, the file, then the store
     [H.waits]: [record.took, file.took, ...(store ? [store.took] : [])].join(' ') } });
 }

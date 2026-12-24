@@ -5,7 +5,14 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+export const HERE = path.dirname(fileURLToPath(import.meta.url));
+export const ROOT = path.resolve(HERE, '../../..');
 export const DESK = process.env.S033D_DESK || null;
 export const LIFTED = DESK === 'lifted';
-const s027 = path.join(path.dirname(fileURLToPath(import.meta.url)), '../S-027');
-if (DESK && !LIFTED) { process.env.S027_DESK = DESK === 'slow-again' ? DESK : 'right'; process.env.S027_MAKER = path.join(s027, 's027-standin-maker.mjs'); }
+// Faults of S-027's own stand-in that these checks use too.
+export const THEIRS = ['slow-again', 'no-sha', 'no-names', 'no-run', 'no-text', 'no-tree', 'grey-second', 'grey-stop', 'grey-newer'];
+if (DESK && !LIFTED) { process.env.S027_DESK = THEIRS.includes(DESK) ? DESK : 'right'; process.env.S027_MAKER = path.join(HERE, '../S-027/s027-standin-maker.mjs'); }
+// The maker that packs the records too: the desk's own, or for the proof today's with a packing of ours behind it.
+export const MAKER = DESK && !LIFTED ? path.join(HERE, 's033d-standin-maker.mjs') : path.join(ROOT, 'src/tools/ready-list.mjs');
+// The weekly script: likewise.
+export const WEEKLY = DESK && !LIFTED ? path.join(HERE, 's033d-standin-weekly.mjs') : path.join(ROOT, 'src/tools/ready-weekly.mjs');

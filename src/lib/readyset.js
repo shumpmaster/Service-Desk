@@ -3,7 +3,7 @@
 // desk's (scheduler.js); the checks of a file itself are ready.js's. No storage, and of the DOM only whether the page is
 // hidden; the network only by `ask`.
 
-import { READY_VERSION, checkReady, READY_HEADERS as H } from './ready.js';
+import { READY_VERSION, checkReady, opensPacked, READY_HEADERS as H } from './ready.js';
 
 export const QUIET_MS = 30_000; // S-033 AC1: a request ends only once this long has passed with nothing of it arriving
 export const ONCE_MORE_MS = 1_000; // and it is looked at once more this long after, as a timer may run before what came while the page was frozen or busy
@@ -47,10 +47,12 @@ function quietFor(end, { page, now, setTimeout, clearTimeout }) {
  * null, end(): lets it go }, used once.
  * ask({ repo, part, commit, refused, have, onBytes, signal }) answers { ok, named, bytes }, { same } (the set `have`, not read
  * again), { none }, { gone }, { bad } or { failed, retryAfter, lost } (`lost`: no answer came at all). `signal`
- * lets the request go once nobody wants it. `page` is the document, for whether it is hidden.
+ * lets the request go once nobody wants it. `ask.plain()`: a packed file would not open, so no other is asked for in this
+ * opening, of any project (S-033 AC4). `page` is the document, for whether it is hidden.
  */
 export function createReadyReader({ fetch, early = null, page = null, now = Date.now, setTimeout, clearTimeout }) {
   let first = early;
+  let packs = opensPacked(); // whether the second part is asked for in its packed file
   const get = async (url, have, came, signal) => {
     if (signal && signal.aborted) return null;
     const ctl = new AbortController();
@@ -80,12 +82,17 @@ export function createReadyReader({ fetch, early = null, page = null, now = Date
       if (signal && began.end) signal.addEventListener('abort', began.end);
       // where it asked for nothing, as the device kept a read (one never finished, or this would not ask), it is asked now
       r = (await began.kept) ? await get(`/api/ready?${q}`, have, onBytes, signal) : await began.done;
-    } else r = await get(`/api/ready?${q}`, have, onBytes, signal);
+    } else {
+      const packed = part === 'reads' && packs;
+      r = await get(`/api/ready?${q}${packed ? '&packed=1' : ''}`, have, onBytes, signal);
+      // a server from before S-033 refuses the question: it is asked once more without it
+      if (packed && r && r.status === 400) { packs = false; r = await get(`/api/ready?${q}`, have, onBytes, signal); }
+    }
     if (!r) return { failed: true, lost: true };
     if (r.same) return { same: true };
     if (r.status === 200) {
       const h = (k) => r.headers.get(k) || '';
-      return { ok: true, bytes: r.bytes, named: { project: repo, version: READY_VERSION, part, commit: h(H.commit), run: h(H.run), made_at: h(H.at), sha256: h(H.sha256) } };
+      return { ok: true, bytes: r.bytes, named: { project: repo, version: READY_VERSION, part, commit: h(H.commit), run: h(H.run), made_at: h(H.at), sha256: h(H.sha256), packed: h(H.packed) === '1' } };
     }
     const why = r.headers.get(H.refused);
     // of a set already begun, its second part: one the job did not put up is a fault of the set; one not there is a set gone
@@ -98,6 +105,7 @@ export function createReadyReader({ fetch, early = null, page = null, now = Date
   };
   /** When a first part already asked for began, and when anything of it last came: { at, last } or null. */
   ask.early = early;
+  ask.plain = () => { packs = false; };
   ask.begun = (repo) => (first && first.repo === repo ? { at: first.at, last: first.last } : null);
   return ask;
 }
@@ -192,7 +200,8 @@ export function createReadySet(o) {
         have: part === 'list' && id ? id.commit : null, onBytes: () => { moved = clock.now(); }, signal: token.signal });
       if (r.ok) {
         const c = await checkReady(r.bytes, r.named);
-        r = c.ok && (part !== 'list' || o.usable(c.value)) ? { value: c.value, named: r.named } : { bad: c.why || 'it is not of a form this desk draws', named: r.named };
+        if (c.shut) r = { shut: true };
+        else r = c.ok && (part !== 'list' || o.usable(c.value)) ? { value: c.value, named: r.named } : { bad: c.why || 'it is not of a form this desk draws', named: r.named };
       }
     } catch {
       r = { failed: true };
@@ -213,6 +222,10 @@ export function createReadySet(o) {
       z.newest = false;
       next = Math.max(now, started + LATE_MS);
       if (!z.first) startFallback();
+    } else if (r.shut) {
+      // the packed file is as GitHub holds it and won't open here: today's file of the same set (S-033 AC4)
+      o.ask.plain();
+      next = now;
     } else if (r.gone) {
       // its set is no longer kept: the newest one takes the list's place when it lands (AC5)
       z.newest = true;

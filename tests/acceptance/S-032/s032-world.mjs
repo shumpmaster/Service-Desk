@@ -1,7 +1,8 @@
 // S-032's world: S-027's, with a Service-Desk whose list is long enough for a head, and a line of our own between the
 // phone and the desk that sends the list's file as a slow signal does (s032-line.mjs). Check author, from
 // specs/S-032.md (frozen 2026-12-24), before any work exists. Not a test file.
-import { DESK, HERE, HEAD } from './s032-env.mjs';
+import { execFileSync } from 'node:child_process';
+import { DESK, HERE, HEAD, ROOT } from './s032-env.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { world, part, sleep, SD, ML, OWNER, P, E, NOW, HOUR, stopRead, clock, listLines, stopRecord, STOP_FILE } from '../S-027/s027-world.mjs';
@@ -14,12 +15,14 @@ import { file } from './s032-standin-head.mjs';
 export { part, sleep, SD, ML, OWNER, P, E, NOW, HOUR, stopRead, clock, listLines, stopRecord, STOP_FILE, LONE, DESK, open, read, rowsOf, stepsOf, newestOf, round, time, lengthen, waiting };
 export const LOADING = 'Some steps here are still loading…'; export const HAVENT = 'Some steps here haven\'t loaded.'; const page = path.join(HERE, 's032-standin-page.mjs');
 export const COMMIT = (sha) => `${OWNER}/${SD}/commit/${sha}`; export const LONE_STEP = `${OWNER}/${SD}/stop/queue/${LONE}-stop-1.md`;
-// desk(t, { how, speed, sd, more, before, init, sets }): the world, the line, a phone, and Service-Desk's set with a head
+// A page file of the desk as it was before any of S-032's work, at 85c101a4 (`old`). None for the server's own answers.
+const oldFile = (p) => { if (p.startsWith('/api/')) return null; try { return execFileSync('git', ['-C', ROOT, 'show', `85c101a4:src/public${p === '/' ? '/index.html' : p}`], { maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return Buffer.from(''); } };
+// desk(t, { how, speed, sd, before, init, set, old }): the world, the line, a phone, and Service-Desk's set with a head
 // on its release. `how` is the line's (s032-line.mjs); by default the file stops right after its head until `w.line.go()`.
 // Where the desk's maker makes no head yet, one of the Check author's is put in, so that what is red is the page's own.
 export async function desk(t, o = {}) {
   const w = await world(t, { speed: o.speed || 1, ...o, before: async (x) => { lengthen(x.sd, o.long); if (o.before) await o.before(x); x.gh.move(SD); } });
-  w.line = await startLine(w.desk.url, { now: w.now, speed: w.speed, headEnd: bytesToHead, change: DESK ? (p) => (p === '/app.js' ? fs.readFileSync(page, 'utf8').replace('__FAULT__', DESK) : null) : null }); t.after(() => w.line.close());
+  w.line = await startLine(w.desk.url, { now: w.now, speed: w.speed, headEnd: bytesToHead, change: o.old ? (p) => oldFile(p) : DESK ? (p) => (p === '/app.js' ? fs.readFileSync(page, 'utf8').replace('__FAULT__', DESK) : null) : null }); t.after(() => w.line.close());
   w.line.how = o.how === undefined ? (a) => (a.project.endsWith(SD) ? { stop: 'head', then: 'wait' } : null) : o.how;
   // Puts a set on Service-Desk's release. `damage(set)` gives other bytes, or what GitHub records of the file.
   w.put = async ({ at, damage = null } = {}) => { const s = { ...await w.makeSet(SD, at ? { at } : {}) }; if (!open(s.list).line && !fs.existsSync(HEAD)) s.list = file(read(s.list)); s.o = open(s.list); if (!s.o.line || !s.o.head) throw new Error('the setting: the set\'s list has no head'); const d = damage ? damage(s) : {}; w.gh.putSet(SD, { ...s, ...(d.set || {}) }, { at: Date.parse(s.at), ...(d.list ? { list: d.list } : {}) }); return s; };

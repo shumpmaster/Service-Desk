@@ -22,7 +22,7 @@ export async function startLine(url, { now, speed, change = null, headEnd }) {
     const up = http.request({ host: to.hostname, port: to.port, path: req.url, method: req.method, headers: req.headers }, (r) => {
       const c = []; r.on('data', (d) => c.push(d)); r.on('error', () => res.destroy());
       r.on('end', async () => {
-        let b = Buffer.concat(c); const h = { ...r.headers }; for (const k of ['content-length', 'transfer-encoding', 'connection']) delete h[k]; if (change && !ready) { const x = change(u.pathname, b); if (x !== null) { b = Buffer.from(x); if (/js$/.test(u.pathname)) h['content-type'] = 'text/javascript'; } }
+        let b = Buffer.concat(c); const h = { ...r.headers }; for (const k of ['content-length', 'transfer-encoding', 'connection']) delete h[k]; if (change && !ready) { const x = change(u.pathname, b); if (x !== null) { b = Buffer.from(x); r.statusCode = 200; h['content-type'] = /js$/.test(u.pathname) ? 'text/javascript' : /css$/.test(u.pathname) ? 'text/css' : /svg$/.test(u.pathname) ? 'image/svg+xml' : /\/$|html$/.test(u.pathname) ? 'text/html; charset=utf-8' : h['content-type'] || 'application/octet-stream'; } }
         if (a) { a.status = r.statusCode; a.commit = h['x-ready-commit']; a.size = b.length; } const p = a && a.part === 'list' && a.status === 200 ? line.how(a) : null;
         const send = async (x) => { while (line.off && open && !gone) await rest(200); if (!gone && open) res.write(x); }; while (line.off && open && !gone) await rest(200); if (gone) return; res.writeHead(r.statusCode, h);
         if (p) {

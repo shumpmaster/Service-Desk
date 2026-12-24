@@ -755,7 +755,6 @@ html.tl-page .tl .tl-mc.folded > .tl-mrow > a.tl-sum, .tl-mc.folded > .tl-mrow >
 /* folded, a line in two forms takes its short one where the long one would not stand on one line: the slim card keeps its height */
 @media (max-width: 419px) { .tl-mc.folded .tl-sum.two .l.long { display: none; } .tl-mc.folded .tl-sum.two .l.short { display: block; } }
 /* a project the desk can't show has no line, and no row to stand empty */
-.tl-mc.norow > .tl-mchip { bottom: 22px; }
 .tl-mc.folded.norow { padding-top: var(--space-16); }
 .tl-mc.folded > .tl-mbroken { min-height: 20px; }
 html.tl-page .tl .tl-mrow > a.tl-sum { flex: 1; min-width: 0; min-height: 44px; margin: 0; padding: 0; border: 0; box-sizing: border-box; color: var(--text-1); font: 600 14px/18px var(--font-sans); }
@@ -837,9 +836,11 @@ html.tl-page:not(.tl-ahead-on) .tl .tl-mc.filtering:not(.says) .tl-mrow > a.tl-s
    buttons, over the map and the list, at most as tall as the screen above the tab bar allows (installMap sets it), with a scroll of
    its own, so the whole of it is on the screen wherever its button stands (S-031 AC4) */
 .tl-mrow:has(.tl-mfd[open]) { position: static; }
-.tl-fpanel { position: absolute; z-index: 5; right: 36px; top: calc(var(--safe-top) + 58px); width: 262px; max-width: calc(100% - 48px); max-height: 60vh; overflow-y: auto; overscroll-behavior: contain;
+.tl-fpanel { position: absolute; z-index: 5; right: 36px; top: calc(var(--safe-top) + 58px); width: 262px; max-width: calc(100% - 48px); max-height: 60vh; overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: 52px;
   box-sizing: border-box; padding: var(--space-12); border-radius: 22px; display: flex; flex-direction: column; gap: 10px;
   background: linear-gradient(var(--surface-popover), var(--surface-popover)), var(--surface); box-shadow: var(--shadow-float); }
+.tl-fpanel > .hd { position: sticky; z-index: 1; top: calc(-1 * var(--space-12)); flex: none; display: flex; align-items: center; justify-content: space-between; margin: calc(-1 * var(--space-12)) calc(-1 * var(--space-12)) -6px; padding: 4px 4px 0 var(--space-12);
+  background: linear-gradient(var(--surface-popover), var(--surface-popover)), var(--surface); }
 .tl-fpanel h4 { display: flex; justify-content: space-between; align-items: center; margin: 0 4px; font: 600 13px/18px var(--font-sans); color: var(--text-2); }
 .tl-fpanel .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 html.tl-page .tl .tl-fpanel .chips button { min-height: var(--size-hit); padding: 0 12px; border-radius: 22px; font: 400 15px/20px var(--font-sans); color: var(--text-1); background: var(--fill); }
@@ -864,8 +865,9 @@ html.tl-page .tl .tl-br .sw { flex: none; display: grid; place-items: center; wi
 /* MilestoneSelect's chip, on a row of its own (v56), with the cross that clears it */
 /* laid over the card on the row beneath main's line, across from main's word (v56 .sl-chip), so that selecting, clearing or
    crossing into a phase without the milestone never changes the card's height, and with it the pointer */
-/* beside "main", on one solid ground; its cross is touched from the row's edge up, never in the row (S-031 AC4) */
-.tl-mchip { position: absolute; left: 46px; bottom: 66px; display: flex; align-items: center; height: 18px; margin: 0; border-radius: 9px; white-space: nowrap; background: var(--surface); box-shadow: 0 0 0 1px var(--accent-text); }
+/* beside "main", on one solid ground; its cross is touched from the row's edge up, never in the row (S-031 AC4). It stands on
+   the row whatever the row's height (larger text), and is pulled up by its own height, so it adds none to the card */
+.tl-mchip { position: relative; display: flex; align-items: center; width: max-content; height: 18px; margin: -18px 0 0 46px; border-radius: 9px; white-space: nowrap; background: var(--surface); box-shadow: 0 0 0 1px var(--accent-text); }
 .tl-mchip .cw, .tl-mchip .code { font: 600 11px/16px var(--font-sans); color: var(--accent-text); }
 .tl-mchip .cw { padding: 1px 2px 1px 8px; }
 html.tl-page .tl .tl-mchip button { align-self: flex-end; display: grid; place-items: end center; width: var(--size-hit); height: var(--size-hit); margin: 0 -10px 0 -12px; padding: 0 0 3px; color: var(--accent-text); }
@@ -1083,9 +1085,10 @@ html.tl-page.tl-held body { overflow: visible; }
 .tl-npanel .hd h2 { margin: 0; font: 700 18px/23px var(--font-sans); letter-spacing: -.01em; outline: 0; }
 .tl-npanel .hd h2 span { font-weight: 400; }
 .tl-npanel .hd p { margin: 0; font: 500 13px/18px var(--font-sans); }
-.tl .tl-npanel .x { position: absolute; right: 8px; top: 8px; width: var(--size-hit); height: var(--size-hit); display: grid; place-items: center; }
-.tl-npanel .x > i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); box-shadow: var(--shadow-card); }
-.tl-npanel .x .i { width: 14px; height: 14px; }
+.tl .tl-npanel .x { position: absolute; right: 8px; top: 8px; }
+.tl :is(.tl-npanel, .tl-fpanel) .x { flex: none; width: var(--size-hit); height: var(--size-hit); display: grid; place-items: center; }
+:is(.tl-npanel, .tl-fpanel) .x > i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); box-shadow: var(--shadow-card); }
+:is(.tl-npanel, .tl-fpanel) .x .i { width: 14px; height: 14px; }
 /* its cards are moved by tl-float.js as some join and go, never by the browser as well */
 .tl-nlist { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; overflow-anchor: none; scrollbar-width: none; margin: 0 10px 10px; padding: 8px 0 2px; border-radius: 0 0 18px 18px; touch-action: pan-y;
   -webkit-mask-image: linear-gradient(transparent, black 9px); mask-image: linear-gradient(transparent, black 9px); }

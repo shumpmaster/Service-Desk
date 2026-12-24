@@ -1045,7 +1045,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       const [was, now] = [card.querySelector(sel), fresh.querySelector(sel)];
       if (was && now) was.replaceWith(now);
       else if (was) was.parentNode.removeChild(was);
-      else if (now) card.insertBefore(now, card.querySelector('.tl-mhd'));
+      else if (now) card.insertBefore(now, (sel === '.tl-mchip' && card.querySelector('.tl-mrow')) || card.querySelector('.tl-mhd'));
     }
     // a control of the parts drawn anew had the focus: it goes to the filter's button, never to the page's body
     const btn = focused && !inCard() ? card.querySelector('.tl-fbtn') : null;

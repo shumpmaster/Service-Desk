@@ -687,7 +687,8 @@ function panelParts(mm, counts) {
   const lanes = [{ key: 'main', title: MAP_WORDS.main, sub: MAP_WORDS.mainWhat },
     ...here.map((l) => ({ ...row(l), at: st.off.has(l.key) ? null : { 'data-a': String(l.x0), 'data-b': String(l.x1), hidden: !st.listed && here.length > 1 } })), ...away.map(row)];
   return [
-    n('h4', {}, MAP_WORDS.panelHead),
+    // its first line stays in place while the panel scrolls, with SidePanel's close button: the panel lies over its own button (L-0196)
+    n('div', { class: 'hd' }, n('h4', {}, MAP_WORDS.panelHead), n('button', { type: 'button', class: 'x', 'data-map-close': 'yes', 'aria-label': 'Close' }, n('i', {}, icon('close')))),
     n('div', { class: 'chips' }, DRAWN_CUTS.map(([id, name]) => n('button', { type: 'button', 'data-map-cut': id, 'aria-pressed': String(st.cut === id) },
       name, id === 'all' ? null : n('span', {}, ` ${counts[id]}`)))),
     n('p', {}, MAP_WORDS.panelNote),
@@ -773,7 +774,7 @@ export function mapNode(m, mm, counts, atNumber = null, ahead = null, said = nul
     // the frame keeps its elements across a redraw that draws the same (data-sig, and its markup as `keep`;
     // timeline.js domOf; S-025 AC5)
     frameNode(mm), ahead && !ahead.reading ? planFrame(ahead, mm.base, m.name, down) : null,
-    n('i', { class: 'tl-mt', 'aria-hidden': 'true' }), rowNode(line, filterNode(mm, counts), on), chip, handle);
+    n('i', { class: 'tl-mt', 'aria-hidden': 'true' }), chip, rowNode(line, filterNode(mm, counts), on), handle);
 }
 
 // ---------- on the page ----------
@@ -1229,10 +1230,19 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
     more.removeAttribute('hidden');
     panel.setAttribute('data-sig', 'short'); // no longer what its name says: the next drawing makes its own
   };
+  /** The panel closed by its close button or Escape: the focus goes back to the filter's button. */
+  const shut = (open) => {
+    open.open = false;
+    const repo = shown();
+    if (repo) closed(repo);
+    const btn = open.querySelector('summary');
+    if (btn && btn.focus) btn.focus({ preventScroll: true });
+  };
   doc.addEventListener('click', (e) => {
     const t = e.target && e.target.closest ? e.target : null;
     const repo = shown();
     if (!t || !repo) return;
+    if (t.closest('[data-map-close]')) { shut(t.closest('details')); return; }
     const cut = t.closest('[data-map-cut]');
     const lane = t.closest('[data-map-lane]');
     const all = t.closest('[data-map-lanes]');
@@ -1282,11 +1292,7 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
     const open = q('details.tl-mfd[open]');
     if (!open) return;
     e.preventDefault();
-    open.open = false;
-    const repo = shown();
-    if (repo) closed(repo);
-    const btn = open.querySelector('summary');
-    if (btn && btn.focus) btn.focus();
+    shut(open);
   });
   win.addEventListener('scroll', later, { passive: true });
   // the open panel's own scroll, which reaches the page only on its way down

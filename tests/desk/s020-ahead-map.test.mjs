@@ -294,9 +294,10 @@ test('TopPills: a row with no number (a session\'s start, a handover) names the 
 });
 
 test('MilestoneSelect, FixedCentre: at a phase\'s edge with a milestone selected the card keeps its height, so the pointer rests: one redraw for one crossing', async () => {
-  // what comes and goes with the phase, the selection or the filter is laid over the card, never in its flow
+  // what comes and goes with the phase, the selection or the filter adds nothing to the card's height: the panel is laid over it,
+  // the chip pulled up by its own height
   const css = fs.readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
-  const laidOver = (sel) => new RegExp(`^\\${sel} \\{ position: absolute;`, 'm').test(css);
+  const laidOver = (sel) => new RegExp(`^\\${sel} \\{ position: absolute;`, 'm').test(css) || new RegExp(`^\\${sel} \\{ position: relative; [^}]*height: 18px; margin: -18px 0 0 46px;`, 'm').test(css);
   for (const sel of ['.tl-mchip', '.tl-fpanel']) assert.ok(laidOver(sel), sel);
   assert.match(css, /^\.tl-mrow \{ position: relative; display: flex; align-items: center; gap: var\(--space-8\); min-height: 44px;/m, 'the filter stands in the row at the card\'s foot, 44 high with or without it (S-031 AC4)');
   const m = model({ events: LANED, levels: LANED_LEVELS, view: { open: new Set(), pages: 1, map: { sel: '1.1' } } });

@@ -191,6 +191,15 @@ function brokenToo(cant, line, forms) {
   } finally { error.mock.restore(); }
 }
 
+test('S-031 AC4, AC6: the milestone\'s chip stands on the row at the card\'s foot, whatever the row\'s height, and adds nothing to the card\'s', () => {
+  const kids = card(model({ view: { open: new Set(), pages: 1, map: { sel: '3.1' } } })).children;
+  const at = (c) => kids.findIndex(has(c));
+  assert.ok(at('tl-mchip') > at('tl-bm-vp') && at('tl-mchip') === at('tl-mrow') - 1, kids.map((k) => k.attrs.class).join(', '));
+  const rule = /^\.tl-mchip \{([^}]*)\}/m.exec(CSS)[1];
+  assert.match(rule, /position: relative;.* height: 18px; margin: -18px 0 0 46px;/);
+  assert.doesNotMatch(rule, /bottom:/, 'never counted from the card\'s foot');
+});
+
 test('S-031 AC6: pull requests that can\'t be read are said once: in the card while a ready-made list stays grey for them, else above the list', () => {
   const times = (m) => (textOf(pageNode(m)).match(/Can[’']t read Service-Desk[’']s pull requests/g) || []).length;
   const grey = model({ pullsFailed: NOW, asOf: { at: '2026-12-10T17:00:00Z', cant: false } });

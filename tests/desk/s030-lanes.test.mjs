@@ -350,6 +350,26 @@ test('AC5: the filter\'s panel stays where it was scrolled as "List all", a swit
   });
 });
 
+test('S-031 AC4, L-0196: the filter\'s panel has a close button in its first line, which stays while it scrolls; it closes the panel, and the focus goes back to the filter\'s button, as with Escape', async () => {
+  await live(THREE(), async ({ dom, q, sync }) => {
+    const box = () => q('details[data-map-panel]');
+    for (const how of ['its button', 'Escape']) {
+      const d = box(); d.open = true; dom.window.dispatch('toggle', { target: d });
+      await sync();
+      const x = q('.tl-fpanel').children[0].querySelector('[data-map-close]');
+      assert.equal(x.getAttribute('aria-label'), 'Close');
+      assert.match(q('.tl-fpanel').children[0].textContent, /^Show on the map and in the list/);
+      if (how === 'its button') x.click(); else dom.document.dispatch('keydown', { key: 'Escape', preventDefault() {} });
+      await sync();
+      assert.equal(box().open, false, how);
+      assert.equal(dom.document.activeElement, q('details.tl-mfd > summary'), how);
+    }
+  });
+  const rule = (re) => (re.exec(fs.readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8')) || [''])[0];
+  assert.match(rule(/^\.tl-fpanel > \.hd \{[^}]*\}/m), /position: sticky; z-index: 1; top: calc\(-1 \* var\(--space-12\)\);[^}]*background: [^}]*var\(--surface\)/);
+  assert.match(rule(/^\.tl :is\(\.tl-npanel, \.tl-fpanel\) \.x \{[^}]*\}/m), /width: var\(--size-hit\); height: var\(--size-hit\)/, 'the side panel\'s own');
+});
+
 test('AC5: where the panel was scrolled is forgotten as it closes, and on another project\'s page', async () => {
   await live(THREE(), async ({ dom, q, sync }) => {
     const box = () => q('details[data-map-panel]');

@@ -358,15 +358,29 @@ test('AC5: where the panel was scrolled is forgotten as it closes, and on anothe
   });
 });
 
-test('AC3: a lane\'s number and GitHub\'s word are in the ink that keeps 4.5:1 on the milestone\'s tint and the window, in light and dark', () => {
+test('AC3: a lane\'s number and GitHub\'s word read at 4.5:1 or more on the lightest and darkest the map gets behind them, in light and dark, and are greyer than the name', () => {
   const css = fs.readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
-  assert.match(css, /\.tl-bm \.lb \.cd \{[^}]*fill: var\(--text-2-on-field\)/);
-  const inks = [...css.matchAll(/--text-2-on-field: (#[0-9a-f]{6})/g)].map((x) => x[1]);
-  assert.equal(inks.length, 2);
-  const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((a, c, i) => a + c * [0.2126, 0.7152, 0.0722][i], 0);
+  const cut = css.indexOf('@media (prefers-color-scheme: dark)');
+  const name = (text, v) => new RegExp(`--${v}: (#[0-9a-f]{6,8})\\b`).exec(text)[1];
+  const rgba = (h) => [1, 3, 5, 7].map((i) => (h.length > i ? parseInt(h.slice(i, i + 2), 16) : 255));
+  const over = (ground, h) => { const c = rgba(h); return ground.map((g, i) => g + (c[i] - g) * (c[3] / 255)); };
+  const lum = (c) => c.map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, r) => r - p); return (x + 0.05) / (y + 0.05); };
-  // light, on the palest ground the review measured the old grey (#6b6d71) at 3.80 on
-  const ground = (lum('#6b6d71') + 0.05) * 3.80;
-  assert.ok(ground / (lum(inks[0]) + 0.05) >= 4.5, `${ground / (lum(inks[0]) + 0.05)}`);
-  assert.ok(ratio(inks[1], '#98989f') === 1, 'dark as it was');
+  const inks = [...css.matchAll(/\.tl-bm \.lb \.cd \{[^}]*?fill: (?:var\(--([\w-]+)\)|(#[0-9a-f]{6}))/g)];
+  assert.equal(inks.length, 2, 'one rule, and dark\'s own');
+  assert.match(css.slice(0, inks[1].index).split('\n').pop(), /prefers-color-scheme: dark/);
+  // over the band's solid ground: the card, its sheen from none to its brightest corner, the chosen milestone's tint and
+  // the reader's window; and over the plain surface, which the card has where the phone asks for less see-through
+  const grounds = (v) => [[over(rgba(v('ground')).slice(0, 3), v('map-card'))], [over(over(rgba(v('ground')).slice(0, 3), v('map-card')), v('glass-edge-low'))], [rgba(v('surface')).slice(0, 3)]]
+    .flatMap(([card]) => [card, over(card, v('map-window')), over(card, v('now-block')), over(over(card, v('now-block')), v('map-window'))]);
+  for (const [theme, text, ink] of [['light', css.slice(0, cut), inks[0]], ['dark', css.slice(cut), inks[1]]]) {
+    const v = (x) => name(text, x);
+    const c = rgba(ink[2] || v(ink[1])).slice(0, 3);
+    for (const g of grounds(v)) assert.ok(ratio(c, g) >= 4.5, `${theme}: ${ratio(c, g).toFixed(2)} on ${g.map(Math.round)}`);
+    const words = rgba(v('map-card-word')).slice(0, 3);
+    assert.ok(Math.max(...c.map((x, i) => Math.abs(x - words[i]))) >= 20, `${theme}: told from the name`);
+    assert.ok(ratio(c, grounds(v)[0]) < ratio(words, grounds(v)[0]), `${theme}: quieter than the name`);
+  }
+  // the ground the check measured in dark, with room
+  assert.ok(ratio(rgba(inks[1][2]).slice(0, 3), [17, 53, 87]) >= 5);
 });

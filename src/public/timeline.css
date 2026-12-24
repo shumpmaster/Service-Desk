@@ -743,6 +743,8 @@ html.tl-page .tl .tl-mc > a.tl-sum { margin: 0 0 var(--space-4); padding: 0 2px 
 .tl-bm .lb { font: 600 11px var(--font-sans); fill: var(--map-card-word); paint-order: stroke; stroke: var(--map-card); stroke-width: 3px; stroke-linejoin: round; }
 /* darker than the lines: as words they keep 4.5:1 also where the window lies over the chosen milestone (S-030) */
 .tl-bm .lb .cd { font-weight: 400; fill: var(--text-2-on-field); }
+/* in dark that ink is 4.4:1 there, so these take v56's one step further, as the sheet's kind line does: 5:1, and still greyer than the name */
+@media (prefers-color-scheme: dark) { .tl-bm .lb .cd { fill: #a7a7ad; } }
 .tl-bm .lb.nr { visibility: hidden; }
 .tl-bm .lb.off { text-decoration: line-through; }
 /* main's word inside the frame at its left, under main's line, clear of the selection's outline (MapCard) */

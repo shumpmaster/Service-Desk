@@ -19,11 +19,11 @@ class Told extends Error {}
 export function versionOf(agent) {
   const phone = /\((iPhone|iPad|iPod)[^)]*? OS (\d+(?:_\d+)*)/.exec(agent);
   const safari = /\bVersion\/(\d+(?:\.\d+)*)(?: Mobile\/\w+)? Safari\//.exec(agent);
-  if (phone && safari) return `iOS ${safari[1]}, by Safari's version`;
-  if (phone) return `iOS ${phone[2].replaceAll('_', '.')} or later, not in Safari itself`;
-  if (safari) return `Safari ${safari[1]}, not on an iPhone`;
+  if (phone && safari) return `iOS ${safari[1]}`;
+  if (phone) return `iOS ${phone[2].replaceAll('_', '.')} or later`;
+  if (safari) return `Safari ${safari[1]}`; // an iPhone that asks for desktop pages calls itself a Mac
   const other = /\b(Firefox|Edg|Chrome)\/(\d+)/.exec(agent);
-  return other ? `${other[1] === 'Edg' ? 'Edge' : other[1]} ${other[2]}, not on an iPhone` : 'not known';
+  return other ? `${other[1] === 'Edg' ? 'Edge' : other[1]} ${other[2]}` : 'not known';
 }
 
 /** Whether the sample opens here: { can, why }, `why` in words where it can't. Throws a Told where the sample didn't come. */
@@ -49,17 +49,23 @@ export async function opens({ fetch, sha256, Opener, limit = LIMIT_MS }) {
     const text = await new Response(new Blob([bytes]).stream().pipeThrough(opener)).arrayBuffer();
     return await sha256(text) === TEXT ? { can: true, why: '' } : { can: false, why: 'It opened, but not to what was packed.' };
   } catch {
-    return { can: false, why: 'It knows this packing, but stopped while opening the sample.' };
+    // it may only have been short of memory
+    return { can: false, why: 'It knows this packing, but stopped while opening the sample. Close other tabs and try once more.' };
   }
 }
 
-/** The second line: its button, its answer in large words, and the versions under it. */
-export function start(doc, { agent, ...use }) {
-  const [go, answer, more] = ['open', 'opened', 'version'].map((id) => doc.getElementById(id));
+/**
+ * The second line: its button, its answer in large words, and the version under it. Each trial's button rests while the
+ * other trial runs, so that this download never spoils the list trial's times (`go` is that trial's button).
+ */
+export function start(doc, { agent, Watch, ...use }) {
+  const [go, answer, more, other] = ['open', 'opened', 'version', 'go'].map((id) => doc.getElementById(id));
   const say = (words, look = '') => { answer.textContent = words; answer.className = look; };
+  let running = false;
+  new Watch(() => { if (!running) go.disabled = other.disabled; }).observe(other, { attributes: true, attributeFilter: ['disabled'] });
   const run = async () => {
-    if (go.disabled) return;
-    go.disabled = true;
+    if (running || other.disabled) return;
+    running = go.disabled = other.disabled = true;
     more.textContent = '';
     say('Trying…', 'busy');
     try {
@@ -69,7 +75,7 @@ export function start(doc, { agent, ...use }) {
     } catch (e) {
       say(e instanceof Told ? e.message : 'Something went wrong on this page. Reload it and try again.', 'failed');
     } finally {
-      go.disabled = false;
+      running = go.disabled = other.disabled = false;
     }
   };
   go.addEventListener('click', run);
@@ -77,6 +83,6 @@ export function start(doc, { agent, ...use }) {
 }
 
 if (typeof document !== 'undefined' && document.getElementById('open')) {
-  start(document, { agent: navigator.userAgent, fetch: (u, i) => window.fetch(u, i), Opener: window.DecompressionStream,
+  start(document, { agent: navigator.userAgent, Watch: window.MutationObserver, fetch: (u, i) => window.fetch(u, i), Opener: window.DecompressionStream,
     sha256: async (b) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map((x) => x.toString(16).padStart(2, '0')).join('') });
 }

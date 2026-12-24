@@ -1,0 +1,24 @@
+// S-033 AC2, the size: the packed records are at most 60% of today's file for Service-Desk and at most 70% for the other
+// two, made by the desk's own maker from the projects' real records. Check author, from specs/S-033.md (frozen
+// 2026-12-24), before any work exists. Red today because nothing is packed. It needs S018_CLONES, and a minute and a half.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import zlib from 'node:zlib';
+import { make } from './s033d-make.mjs';
+import { scratch, git, SD, ML, PO } from '../S-027/s027-projects.mjs';
+
+const clones = process.env.S018_CLONES;
+// Each project's main as the clones have it, 22 December 2026: two days before the freeze.
+const PINS = { [SD]: ['3b53cb35d6c64d4b09192277fcb0890e1208a8f4', 60], [ML]: ['ddd904b8d75671be4956e7d4974fa7d73f567a6a', 70], [PO]: ['c555d6f19179ff0b7151462656357b7fc160b5ee', 70] };
+test('AC2: the packed records are at most 60% of today\'s file for Service-Desk, 70% for the other two', { concurrency: 3 }, async (t) => {
+  assert.ok(clones, 'set S018_CLONES to the folder that holds the clones of the three projects: without them this goes unseen (README.md)');
+  await Promise.all(Object.entries(PINS).map(([name, [pin, most]]) => t.test(name, async (u) => {
+    const dir = path.join(fs.mkdtempSync(path.join(scratch(), 'sz-')), name); execFileSync('git', ['clone', '-q', '--shared', '--no-checkout', path.join(clones, name), dir]); git(dir, ['checkout', '-q', '--detach', pin]);
+    const m = await make({ name, dir }, { commit: pin }); assert.equal(m.code, 0, m.said.slice(-600)); assert.ok(m.br, 'there is no packed file'); const share = (100 * m.br.length) / m.gz.length;
+    u.diagnostic(`${name}: ${(m.gz.length / 1000).toFixed(0)} KB, packed ${(m.br.length / 1000).toFixed(0)}: ${share.toFixed(1)}%, in ${m.seconds.toFixed(0)} s, at level and window ${JSON.stringify(m.levels.at(-1))}`);
+    assert.ok(share <= most, `${share.toFixed(1)}%, over ${most}`); assert.ok(zlib.brotliDecompressSync(m.br).equals(zlib.gunzipSync(m.gz)), 'not the text of today\'s file'); assert.ok(m.seconds < 300, 'over 5 minutes');
+  })));
+});

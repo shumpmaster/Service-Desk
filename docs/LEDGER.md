@@ -2572,3 +2572,63 @@ options_considered: count the 3½ minutes from when the records are asked for; p
 decided_by: chief-of-staff (L-0070)
 proposed_by: check-author
 reversibility: reversible
+
+## L-0185 — S-033 J1: a set without its packed file is not made again for that
+date: 2026-12-24
+type: ruling
+supersedes: []
+spec: S-033
+scope: P-005
+expires: never
+asked: S-033 leaves open whether the list's job makes main's set again when its packed file was left out, or when the set dates from before the change. S-033's locked checks test it neither way.
+decision: It does not. The plan's words that the job "must know the new name where it looks for a set" (specs/S-033.md:84) are read as: it may find that file there or not, and a set with its list and today's records is whole. Today's file serves the phone until the next push to main makes a new set. Otherwise a packed file that always differed would be made again on every run.
+licenses_next: S-033's second part
+options_considered: make the set again until its packed file is there
+decided_by: chief-of-staff (L-0070)
+proposed_by: check-author
+reversibility: reversible
+
+## L-0186 — The owner's iPhone can open the smaller file, so S-033's second part is built
+date: 2026-12-24
+type: ruling
+supersedes: []
+spec: S-033
+scope: P-005
+expires: never
+asked: S-033's trial, on the preview after #624: can the owner's iPhone open the tighter file? S-032's trial on the same page: can it read the list while it is still arriving?
+decision: The owner's screenshot (8:59, 5G, iOS 27.3) says "Your phone can open the tighter file", so the second part of S-033 is built. S-032's trial says "Too fast to tell": all pieces came within a second, which its plan does not count. In each of the three tries the first eighth could be read well before half the time had gone (at 1.04, 0.63 and 0.59 s; first piece 1.01, 0.57, 0.57; last 1.17, 0.81, 0.76), in 62, 149 and 117 pieces. S-032's build waits for the owner's word on that. The owner also sent the glass map's recording with the glass on; the page counted 0.7 in 100 frames late at 59 a second. The one with the plain map is still owed.
+licenses_next: S-033's second part, under the owner's verdict
+options_considered: none; the plan says what each answer leads to
+decided_by: chief-of-staff (L-0070), on the owner's screenshot and recording of 2026-12-24
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0187 — S-033's second part: Service-Desk's workflow first, the server measured at once, then the other two projects
+date: 2026-12-24
+type: ruling
+supersedes: []
+spec: S-033
+scope: P-005
+expires: never
+asked: specs/S-033.md:91 has the server's processor time for a real packed file noted on the preview "before any workflow change is put to the owner". The server sends only a packed file that a project's job put up, and no job packs until its workflow changes, so this can't be done as written.
+decision: The desk's code is merged first; phones then ask for the packed file and get today's. The time the server needs for today's records, which are larger and handled the same way, is read before Service-Desk's workflow change is put to the owner. That change comes next, and the time for the packed file is read at once. Only at 10 ms or under are the other two projects' changes put to the owner. Over 10 ms, the packed files are taken off the release and Service-Desk's workflow goes back. The rule "over 10 ms, stop" stands. s033d-job is red until Service-Desk's change is in.
+licenses_next: the desk's pull request for the second part, then Service-Desk's workflow change, each under the owner's verdict
+options_considered: a packed file put up by hand, which the server rightly refuses to send
+decided_by: chief-of-staff (L-0070)
+proposed_by: builder
+reversibility: reversible
+
+## L-0188 — Measured: the smaller file takes Service-Desk's grey on weak from 63 seconds to 48, not the 41 of the plan's sum
+date: 2026-12-24
+type: ruling
+supersedes: []
+spec: S-033
+scope: P-005
+expires: never
+asked: S-033 AC2's times, measured alone on the machine with the desk's code joined as it is deployed, on Service-Desk's main at 0640a1fe. The plan told the owner "about 41 seconds, not 60".
+decision: Medians, five openings each with the smaller file and three each with main's desk, same setting. Service-Desk on weak: grey 48.3 s, was 63.3 (limit 60); on a normal signal 18.5 s, was 22.0 (limit 20). The other two projects are inside every limit: grey 20.6 and 18.9 s on weak, 7.0 and 7.3 on normal. First rows for Service-Desk on weak: 9.0 s against a limit of 8, as with main's desk (8.9); S-032 is for that. So S-033's grey limits are met, and the plan's saving of 19 seconds is 15. By the plan's own growth, 60 comes back around 25 January, or 14 January at December's pace, not mid-February or the end of January. Level 11 takes 38 s on GitHub's machines, so level 9 stays the exception. The owner is told before the verdict.
+licenses_next: the second part's pull request, put to the owner with these figures
+options_considered: hold the second part for the lasting change (main's desk is over both grey limits today)
+decided_by: chief-of-staff (L-0070)
+proposed_by: chief-of-staff
+reversibility: reversible

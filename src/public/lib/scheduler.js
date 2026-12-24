@@ -1127,9 +1127,9 @@ export function createDesk(opts) {
         ask: opts.ready && Object.assign(async (q) => {
           noteSent();
           let r = { lost: true };
-          try { r = await opts.ready({ ...q, onBytes: () => { q.onBytes(); heard(); } }); } finally { noteAnswer(!r.lost); }
+          try { r = await opts.ready({ ...q, onBytes: () => { q.onBytes(); heard(); } }); } finally { noteAnswer(!r.lost || q.signal.aborted); } // one the page let go says nothing of the connection
           return r;
-        }, { begun: opts.ready.begun }),
+        }, { begun: opts.ready.begun, plain: opts.ready.plain }),
         change: (what) => setChanged(st, what) });
     }
     return st.ask;

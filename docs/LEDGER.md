@@ -2587,3 +2587,18 @@ options_considered: make the set again until its packed file is there
 decided_by: chief-of-staff (L-0070)
 proposed_by: check-author
 reversibility: reversible
+
+## L-0186 — The owner's iPhone can open the smaller file, so S-033's second part is built
+date: 2026-12-24
+type: ruling
+supersedes: []
+spec: S-033
+scope: P-005
+expires: never
+asked: S-033's trial, on the preview after #624: can the owner's iPhone open the tighter file? S-032's trial on the same page: can it read the list while it is still arriving?
+decision: The owner's screenshot (8:59, 5G, iOS 27.3) says "Your phone can open the tighter file", so the second part of S-033 is built. S-032's trial says "Too fast to tell": all pieces came within a second, which its plan does not count. In each of the three tries the first eighth could be read well before half the time had gone (at 1.04, 0.63 and 0.59 s; first piece 1.01, 0.57, 0.57; last 1.17, 0.81, 0.76), in 62, 149 and 117 pieces. S-032's build waits for the owner's word on that. The owner also sent the glass map's recording with the glass on; the page counted 0.7 in 100 frames late at 59 a second. The one with the plain map is still owed.
+licenses_next: S-033's second part, under the owner's verdict
+options_considered: none; the plan says what each answer leads to
+decided_by: chief-of-staff (L-0070), on the owner's screenshot and recording of 2026-12-24
+proposed_by: chief-of-staff
+reversibility: reversible

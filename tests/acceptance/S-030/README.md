@@ -27,6 +27,8 @@ The Needs you bar is S-028's own, found by its accessible name as S-028's checks
 
 - "Cut to 22 letters": 22 letters, the "…" with them or after them.
 - What a mark belongs to is the sample's own making, never the desk's answer.
+- Every word of a lane's name, with its number and "open", "draft" or "closed", reads at 4.5 to 1 or more. AC3's own 3 to 1 is for the lines; for words S-020 AC17 stands: "text has at least 4.5:1 contrast" (specs/S-020.md:443). It is measured on the screen as painted, the names hidden for the second picture, so against what truly lies there: the card, the reader's window, the milestone's tint and the two together. Each piece of a name, its title, its number and its word, is measured over its own place. **The names' own 3 px outline in the card's colour is not counted as ground:** it goes with the letters in the second picture. So a grey that reads at 4.5 to 1 on the outline alone, and not on the tint around it, is red. Also left out: lines, marks, the arrow and the milestone's dashed outline where they pass behind a name, and the worst tenth of what is left. No rounding: 4.39 is red.
+- No name stands on the map for a lane whose line, curve and all, is out of the map's sight (AC1, AC3): looked at from 60 places down the list, 360 px wide, on a project with no plan whose branches are short and their names long.
 - Main's switch hides a pull request's merge, which sits on main; the pull request's own switch may hide it or not.
 
 - A name shows as much as fits: a lane with 60 px or more in view, clear of its ends, has its name there, cut if need be. Today's rule hides a name longer than what is left of its lane.
@@ -34,10 +36,11 @@ The Needs you bar is S-028's own, found by its accessible name as S-028's checks
 - What each cut counts, and the fourteen merges "Only what was merged" keeps, are the desk's before S-030 (3caa09a6), read there on this sample and locked in s030-merges.test.mjs.
 - While the page is greyed, that desk draws neither the map nor the filter. If the build draws them then, the checks look at them greyed too; if not, only at the draw that ends the grey.
 
-- When a later read makes the map taller, the pointer keeps its line on the screen, with the same row at it (S-027 AC2). At the owner's next scroll it stands in the middle of the list's window again.
+- When a later read makes the map taller, the pointer keeps its line on the screen, with the same row at it (S-027 AC2), and so it does in the draw that ends the grey. At the owner's next scroll it stands in the middle of the list's window again.
 
 ## Not covered by a sample
 
-- A deployment or a check of main that names a merge commit: the desk gives neither a phase today, so none is on a phase's map.
+- A deployment or a check of main that names a merge commit, and a commit status on a pull request's own commit: today's desk draws none of them (S-028: "Checks and deploys from GitHub are not in M7's list") and says so on the page, by the owner's ruling (L-0123, decisions/questions/P-005-checks-deploys.md). s030-lanes.test.mjs makes a deployment naming a sprint's merge and a status on #716's commit, and is skipped, with that reason, while the page says so. Once the desk shows them it runs by itself. Until then its two wrong desks, `deploylane` and `statusmain`, can't be told from the right one, and the rows' addresses it looks for (`/deploy/…7002`, `/check/status-9101`) are a guess.
+- Inner merges standing on lanes before the grey ends (the wrong desk `early`): on a new phone today's desk draws no map while it is greyed, so there is nothing to see and `early` passes. s030-merges.test.mjs looks at the greyed map too, wherever one is drawn.
 - Main's history that does not reach the first commit: the sample's always does. The moment before main's commits come is covered.
 - 172 lanes at once: the rubric's S30-1 and S30-4.

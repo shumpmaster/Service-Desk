@@ -9,9 +9,9 @@ import { world as world27, SD, ML, PO, OWNER, P, E, NOW, HOUR, sleep, git, part,
 import { makeSet, read } from '../S-027/s027-set.mjs';
 import { ROOT } from '../S-027/s027-desk.mjs';
 import { install } from './s030-standin.mjs';
-import { branches, everyPull, pullsFor, maker, FIRST } from './s030-samples.mjs';
+import { branches, everyPull, pullsFor, maker, deployed, FIRST } from './s030-samples.mjs';
 
-export { SD, ML, PO, OWNER, P, E, NOW, HOUR, sleep, git, part, not, release, maker, FIRST, ROOT, pullsFor };
+export { SD, ML, PO, OWNER, P, E, NOW, HOUR, sleep, git, part, not, release, maker, deployed, FIRST, ROOT, pullsFor };
 export const REPO = `${OWNER}/${SD}`;
 export const BUILD = '3'; export const LAUNCH = '4'; // the phases' numbers, by the model's order of phases
 
@@ -32,7 +32,10 @@ export function truthOf(events, x) {
 export const lanesOf = (truth, phase) => { const m = new Map(); for (const e of truth) if (e.phase === phase && e.pr) { if (!m.has(e.pr)) m.set(e.pr, []); m.get(e.pr).push(e); } return m; };
 
 // Model-Lab with no plan, one pull request merged into it, an agent's branch merged inside that.
-export function noPlan(r, gh) { const m = maker(r, gh, ML); m.record(-9, { 'docs/projects/P-001.md': null }, 'Take the plan away', { spec: null }); const a = m.work('work/plain', 0, 2, { say: 'Plain', spec: null, ms: null }); const b = m.work('build/builder/plain-1', 2, 1, { from: a[1], say: 'Plain, an agent', spec: null, ms: null }); const c = m.into('work/plain', a[1], b[0], 4, "Merge branch 'build/builder/plain-1' into work/plain"); const x = m.pull({ number: 801, title: 'Plain sample branch', branch: 'work/plain', tip: c, from: 5, to: 7, how: 'merged', ms: null, spec: null }); m.done(); x.inner = { [c]: 801 }; return x; }
+export function noPlan(r, gh, more = null) { const m = maker(r, gh, ML); m.record(-9, { 'docs/projects/P-001.md': null }, 'Take the plan away', { spec: null }); const a = m.work('work/plain', 0, 2, { say: 'Plain', spec: null, ms: null }); const b = m.work('build/builder/plain-1', 2, 1, { from: a[1], say: 'Plain, an agent', spec: null, ms: null }); const c = m.into('work/plain', a[1], b[0], 4, "Merge branch 'build/builder/plain-1' into work/plain"); const x = m.pull({ number: 801, title: 'Plain sample branch', branch: 'work/plain', tip: c, from: 5, to: 7, how: 'merged', ms: null, spec: null }); if (more) more(m); m.done(); x.inner = { [c]: 801 }; x.commits = [...a, ...b]; return x; }
+// The same with three more merged branches of one commit each, and ten of main's own commits before each, so on a narrow
+// phone a lane is often wholly out of sight. Their branches' names are longer than their lines.
+export function shorts(r, gh) { const numbers = [801]; const x = noPlan(r, gh, (m) => { let h = 8; for (const n of [802, 803, 804]) { for (let i = 0; i < 10; i += 1) { h += 0.5; m.record(h, { [`research/s030-short-${n}-${i}-memo.md`]: `# Sample note ${n} ${i}\n\nA short sample record.\n` }, `Add sample note ${n} ${i + 1}`, { spec: null }); } const c = m.work(`work/short-lane-long-name-${n - 801}`, h + 0.5, 1, { say: `Short ${n - 801}`, spec: null, ms: null }); m.pull({ number: n, title: `Short sample branch ${n - 801}`, branch: `work/short-lane-long-name-${n - 801}`, tip: c[0], from: h + 1, to: h + 1.5, how: 'merged', ms: null, spec: null }); numbers.push(n); h += 2; } }); x.numbers = numbers; return x; }
 
 // ---------- the page ----------
 export const SEL = { card: '[data-k="tl-map"]', map: '[data-k="tl-branch-map"]', plan: '[data-k="tl-plan-map"]', mark: '[data-n]' };
@@ -57,6 +60,9 @@ const script = (SEL) => {
       const arrow = blue.map(({ e, r }) => { const k = e.getScreenCTM().inverse(); const at = (px, py) => { const q = new DOMPoint(px, py).matrixTransform(k); const s = svg.createSVGPoint(); s.x = q.x; s.y = q.y; return e.isPointInFill(s); }; const wide = (py) => { let n = 0; for (let i = 0; i <= 40; i += 1) if (at(r.x + (r.width * i) / 40, py)) n += 1; return n; }; const top = wide(r.y + r.height * 0.2); const foot = wide(r.y + r.height * 0.8); return { ...rel(r), up: foot > top, seen: faint(e, svg) > 0.3 && r.x >= frame.x - 1 && r.right <= frame.right + 1 }; });
       return { w: o.width, h: o.height, view: { a: frame.x - o.x, b: frame.right - o.x }, at: { x: o.x, y: o.y }, marks, lines, names, arrow };
     },
+    // A lane's name as its inks: each piece of the text with its colour, how solid it is, and where that piece stands (the whole name, where the browser doesn't say).
+    inks() { const svg = document.querySelector(SEL.map); const o = svg.getBoundingClientRect(); return [...svg.querySelectorAll('text')].filter((e) => !e.closest(SEL.mark) && shown(e) && /#\d/.test(strip(e))).flatMap((e) => { const own = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); const l = []; while (own.nextNode()) { const t = own.currentNode; const x = t.parentElement; if (x.closest('title') || !t.textContent.trim()) continue; const cs = getComputedStyle(x); if (cs.display === 'none' || cs.visibility === 'hidden') continue; const range = document.createRange(); range.selectNodeContents(t); const mine = range.getBoundingClientRect(); const r = mine.width > 0 && mine.height > 0 ? mine : e.getBoundingClientRect(); l.push({ t: t.textContent, fill: cs.fill, o: faint(x, svg) * parseFloat(cs.fillOpacity || '1') * Number((cs.fill.match(/[\d.]+/g) || [])[3] ?? 1), box: { x: r.x - o.x, y: r.y - o.y, r: r.right - o.x, b: r.bottom - o.y } }); } return l; }).filter((k) => k.o > 0.05); },
+    hideNames(on) { for (const e of document.querySelectorAll(`${SEL.map} text`)) if (!e.closest(SEL.mark)) e.style.setProperty('opacity', on ? '0' : ''); },
     // The pointer's own line, and how far it stands from the middle of the list's window: from the card's foot to the tab bar's top.
     pointer() { const y = (e) => { const q = Element.prototype.getBoundingClientRect.call(e); /* the stand-in answers otherwise for some */ return [q.y, q.bottom, q.y + q.height / 2]; }; const p = y([...document.querySelectorAll('.tl-centre')].find((e) => e.getClientRects().length))[2]; const foot = y(document.querySelector('[data-k="tl-map"]'))[1]; const tab = y([...document.querySelectorAll('nav')].find((e) => e.getAttribute('aria-label') === 'Tabs'))[0]; return { y: p, off: p - (foot + tab) / 2 }; },
     centre() { const c = document.querySelector('.is-centre'); const r = c && c.closest('[data-row]'); return c ? { n: (r || c).dataset.row || null, y: (r || c).getBoundingClientRect().y } : null; },
@@ -68,7 +74,8 @@ export async function phone(w, o = {}) {
 // What the stand-in is told (s030-standin.mjs): each mark's pull request, by the sample's making.
 function told(w) {
   const x = w.x; const merged = new Set(Object.values(x.pulls).map((p) => p.merge)); const truth = Object.fromEntries(w.truth.map((e) => { const sha = e.id.split('/').pop(); return [e.id, { pr: e.pr, inner: e.inner, none: sha === x.main.none, both: sha === x.main.both, hand: e.inner && !e.pr, review: e.kind === 'review' && e.pr === 710, merge: merged.has(sha) }]; }));
-  const pulls = Object.fromEntries([...Object.values(x.pulls).map((p) => ({ number: p.number, title: p.title, branch: p.branch, word: { open: 'open', draft: 'draft', closed: 'closed' }[p.how] || '', sprint: p.number === 710 ? '3.2.1' : null })), { number: 701, title: 'Sample pull request: change the sample', branch: 'build/builder/sample', word: 'open', sprint: null }].map((p) => [p.number, p]));
+  const pulls = Object.fromEntries([...Object.values(x.pulls).map((p) => ({ number: p.number, title: p.title, branch: p.branch, word: { open: 'open', draft: 'draft', closed: 'closed' }[p.how] || '', sprint: p.number === 710 ? '3.2.1' : p.sprint || null })), { number: 701, title: 'Sample pull request: change the sample', branch: 'build/builder/sample', word: 'open', sprint: null }].map((p) => [p.number, p]));
+  if (x.late) { truth[`/check/status-${x.late.status.id}`] = { pr: x.late.status.of, status: true }; truth[`/deploy/deployment-${x.late.deploy.id}`] = { pr: null, deploy: x.late.deploy.of }; }
   return { which: process.env.S030_DESK, truth, pulls, none: 2, inner: w.plain || {} };
 }
 // Pull requests opened while the page stands, told to the stand-in before the desk can read them. The real desk is told nothing.

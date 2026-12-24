@@ -1,10 +1,10 @@
 // S-030 AC3: the lanes' names, greys and widths, and the blue arrow that never covers a name.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { world, phone, label, mainOf, flatRun, lanesOf, png, rgb, far, contrast, token, hues, SD, ML, P, BUILD, REPO, noPlan } from './s030-lib.mjs';
+import { world, phone, label, mainOf, flatRun, lanesOf, png, rgb, far, contrast, token, hues, SD, ML, P, BUILD, REPO, OWNER, noPlan, shorts } from './s030-lib.mjs';
 
 const TITLE = { 710: 'The first sample branch, with a title longer than its place', 711: 'Beta sample branch', 712: 'Gamma sample branch', 701: 'Sample pull request: change the sample', 717: 'Theta sample branch', 718: 'Iota sample branch', 722: 'A longer sample title than twenty-two letters' };
-const long = ({ m, x }) => { const c = m.work('work/nu', 54.2, 3, { say: 'Nu' }); x.pulls[722] = m.pull({ number: 722, title: TITLE[722], branch: 'work/nu', tip: c[2], from: 57.5, to: 59.5, how: 'merged' }); x.commits[722] = c; m.done(); };
+const long = ({ m, x }) => { const c = m.work('work/nu', 54.2, 9, { say: 'Nu' }); x.pulls[722] = m.pull({ number: 722, title: TITLE[722], branch: 'work/nu', tip: c[8], from: 63.5, to: 64, how: 'merged' }); x.commits[722] = c; m.done(); };
 
 test('S-030 AC3: the lanes\' names and look', { concurrency: 2 }, async (t) => {
   const w = await world(t, { more: long }); const p = await phone(w); const all = []; const sub = (...a) => all.push(t.test(...a)); const idOf = (n) => `/pull request/${n}`;
@@ -13,7 +13,7 @@ test('S-030 AC3: the lanes\' names and look', { concurrency: 2 }, async (t) => {
     const s = await p.open(P(SD), { size: { width: 900, height: 900 } }); const errs = [];
     for (const [n, word] of [[711, ''], [712, ''], [722, ''], [701, 'open'], [717, 'draft'], [718, 'closed']]) {
       const m = await s.atEvent(idOf(n)); const l = label(m, n).filter((x) => x.seen); if (l.length !== 1) { errs.push(`#${n}: ${l.length} names in sight`); continue; } const { t, said, parts } = l[0]; const title = TITLE[n]; const k = t.match(/^(.*?)\s*#(\d+)\s*(.*)$/); if (!k) { errs.push(`#${n} reads "${t}"`); continue; }
-      const cut = k[1].replace(/…$/, '').trimEnd(); const roomy = [711, 712, 722].includes(n); /* the others stand by the map's end, where a name may be shortened to its room */ if (!roomy && /…$/.test(k[1]) ? !title.startsWith(cut) || cut.length < 3 : title.length <= 22 ? k[1] !== title : !(/…$/.test(k[1]) && title.startsWith(cut) && k[1].length <= 23 && cut.length >= 18)) errs.push(`#${n} reads "${t}", not its title cut to 22 letters and its number`); if (k[3].trim() !== word) errs.push(`#${n} has "${k[3]}" after its number, not "${word}"`); if (!said.includes(title)) errs.push(`#${n}: a screen reader hears "${said}", not the whole title`); if (/work\//.test(`${t} ${said}`)) errs.push(`#${n}'s name shows its branch: "${t}" "${said}"`);
+      const cut = k[1].replace(/…$/, '').trimEnd(); const roomy = [711, 712, 722].includes(n); /* the others stand by the map's end, where a name may be shortened to its room */ if (!roomy && /…$/.test(k[1]) ? !title.startsWith(cut) || cut.length < 3 || k[1].length > 23 : title.length <= 22 ? k[1] !== title : !(/…$/.test(k[1]) && title.startsWith(cut) && k[1].length <= 23 && cut.length >= 18)) errs.push(`#${n} reads "${t}", not its title cut to 22 letters and its number`); if (k[3].trim() !== word) errs.push(`#${n} has "${k[3]}" after its number, not "${word}"`); if (!said.includes(title)) errs.push(`#${n}: a screen reader hears "${said}", not the whole title`); if (/work\//.test(`${t} ${said}`)) errs.push(`#${n}'s name shows its branch: "${t}" "${said}"`);
       const num = parts.find((x) => x.t.includes(`#${n}`)); const ink = parts.find((x) => x.t.includes(cut.slice(0, 4))); if (num && ink && (num === ink || far(rgb(num.fill), rgb(ink.fill)) < 20 || hues(rgb(num.fill)) > 24)) errs.push(`#${n}'s number is not in grey beside its title (${num.fill}, ${ink.fill})`);
     }
     assert.deepEqual(errs, []); await s.page.close();
@@ -32,6 +32,29 @@ test('S-030 AC3: the lanes\' names and look', { concurrency: 2 }, async (t) => {
       const bad = later.marks.find((k) => /reviews\/710\/critic/.test((kind.get(k.n) || {}).id)); if (!bad) errs.push('the failed review has no mark'); else if (hues(rgb(bad.fill)) < 40) errs.push(`the failed review's dot is ${bad.fill}, no longer in a colour of its own`); assert.deepEqual([...new Set(errs)].slice(0, 12), [], `least ${least.toFixed(2)}`); await s.page.close();
     });
   }
+
+  // Each word against what is really painted behind it: the same picture taken again with the names hidden.
+  for (const dark of [false, true]) {
+    sub(`${dark ? 'dark' : 'light'}: every word of a lane's name, its number and "open", "draft" and "closed" with it, reads at 4.5:1 or more, on the card, the window, the milestone's tint and the two together`, async () => {
+      const s = await p.open(P(SD), { dark }); await s.listed(60000); const errs = new Map(); const grounds = new Set(); const words = new Set(); let least = 99; let tinted = 0;
+      for (const n of [null, 710, 711, 712, 713, 716, 722, 717, 718, 701]) {
+        if (n === 717) await s.page.setViewportSize({ width: 900, height: 900 }); // room for the last lanes' whole names
+        const m = n === null ? await s.stillMap() : await s.atEvent(idOf(n)); const inks = (await s.x(() => window.__m.inks())).filter((k) => k.box.r > m.view.a && k.box.x < m.view.b); await s.x(() => window.__m.hideNames(true)); const img = png(await s.page.screenshot()); await s.x(() => window.__m.hideNames(false));
+        const clear = (x, y) => !m.marks.some((k) => Math.abs(k.x - x) < 14 && Math.abs(k.y - y) < 14) && !m.lines.some((l) => l.o > 0.05 && l.pts.some((q) => Math.abs(q[0] - x) < 4 && Math.abs(q[1] - y) < 4)) && !m.arrow.some((a) => x > a.x - 2 && x < a.r + 2 && y > a.y - 2 && y < a.b + 2); const card = img.at((m.at.x + m.view.a + 3) * 2, (m.at.y + 4) * 2);
+        for (const k of inks) { const seen = []; for (let y = k.box.y + 1; y < k.box.b; y += 2) for (let x = Math.max(k.box.x, m.view.a + 2); x < Math.min(k.box.r, m.view.b - 2); x += 3) if (clear(x, y)) { const px = (a, b) => img.at((m.at.x + a) * 2, (m.at.y + b) * 2); const g = px(x, y); if ([[2, 0], [-2, 0], [0, 2], [0, -2]].some(([a, b]) => far(px(x + a, y + b), g) > 5)) continue; /* an edge or the milestone's dashed outline, not a ground */ const f = rgb(k.fill).slice(0, 3).map((v, i) => v * k.o + g[i] * (1 - k.o)); seen.push([contrast(f, g), g]); }
+          if (seen.length < 4) continue; words.add(k.t.trim()); seen.sort((a, b) => a[0] - b[0]); const [c, g] = seen[Math.floor(seen.length * 0.1)]; for (const [, h] of seen) { grounds.add(h.map((v) => Math.round(v / 3)).join()); } if (far(g, card) > 6) tinted += 1; if (c < least) least = c; const key = `"${k.t.trim()}"`; if (c < 4.5 && !(errs.has(key) && errs.get(key)[0] <= c)) errs.set(key, [c, `${key}, ${k.fill} at ${k.o.toFixed(2)}, reads at ${c.toFixed(2)}:1 against rgb(${g})`]); }
+      }
+      const all = [...words].join(' '); for (const w2 of ['open', 'draft', 'closed', '#711']) assert.ok(all.includes(w2), `the setting: no name with "${w2}" was looked at`); assert.ok(grounds.size >= 3 && tinted >= 6, `the setting: ${grounds.size} grounds, ${tinted} words on a tint`); assert.deepEqual([...errs.values()].map((e) => e[1]).slice(0, 12), [], `least ${least.toFixed(2)}`); await s.page.close();
+    });
+  }
+
+  sub('at 360 wide, on a project with no plan and short branches: no name is drawn for a lane whose line is out of the map\'s sight', async (u) => {
+    let made; const v = await world(u, { before: ({ samples, gh }) => { made = shorts(samples[ML], gh); } }); v.plain = made.inner; const q = await phone(v); const s = await q.open(P(ML), { size: { width: 360, height: 740 } }); await s.listed(60000); await s.unfoldAll();
+    const own = new Map((await s.look()).rows.filter((x) => x.id.startsWith(`${OWNER}/${ML}/pull request/`)).map((x) => [Number(x.id.split('/').pop()), x.row])); for (const n of made.numbers) assert.ok(own.get(n), `the setting: #${n} has no numbered row`); const errs = []; let away = 0; let near = 0; const tall = await s.x(() => document.documentElement.scrollHeight - innerHeight);
+    for (let i = 0; i < 60; i += 1) { await s.x((y) => window.scrollTo({ top: y, behavior: 'instant' }), (tall * i) / 59); await s.page.waitForTimeout(120); const m = await s.stillMap(); if (!m) continue;
+      for (const n of made.numbers) { const k = m.marks.find((y) => y.n === own.get(n)); if (!k) continue; const l = m.lines.filter((y) => y.o > 0.05 && y !== mainOf(m).l && y.pts.some((z) => Math.abs(z[0] - k.x) < 3 && Math.abs(z[1] - k.y) < 2)); if (!l.length) continue; const inSight = l.some((y) => y.pts.some((z) => z[0] > m.view.a && z[0] < m.view.b)); if (inSight) { near += 1; continue; } away += 1; for (const x of label(m, n)) if (x.seen && x.box.r > m.view.a && x.box.x < m.view.b) errs.push(`at ${Math.round((tall * i) / 59)} px down: "${x.t}" stands ${Math.round(x.box.x - m.view.a)} px in, and its line runs from ${Math.round(Math.min(...l[0].pts.map((z) => z[0])) - m.view.a)} to ${Math.round(Math.max(...l[0].pts.map((z) => z[0])) - m.view.a)} px of ${Math.round(m.view.b - m.view.a)}`); } }
+    assert.ok(away >= 40 && near >= 10, `the setting: ${away} looks at a lane out of sight, ${near} at one in sight`); assert.deepEqual(errs.slice(0, 12), [], `${errs.length} names over empty space in ${away} looks`); await s.page.close();
+  });
 
   sub('a project with no plan has the same greys and widths, and so has the past\'s line on the plan\'s map at Ahead', async (u) => {
     let made; const v = await world(u, { before: ({ samples, gh }) => { made = noPlan(samples[ML], gh); } }); v.plain = made.inner; const q = await phone(v); const s = await q.open(P(ML)); await s.listed(60000); const m = await s.stillMap(); const errs = []; const grey = token('text-2', false); const main = mainOf(m); for (const l of m.lines) { if (l.o <= 0.05 || (l.dash && l.dash !== 'none')) continue; if (far(rgb(l.stroke), grey) > 1 || l.o < 0.99) errs.push(`no plan: a line is ${l.stroke} at ${l.o}`); if (Math.abs(l.width - (l === main.l ? 3 : 2)) > 0.1) errs.push(`no plan: ${l === main.l ? 'main' : 'a lane'} is ${l.width} px wide`); }

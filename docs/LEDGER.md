@@ -2677,3 +2677,18 @@ options_considered: lower the desk's own work a call first, which holds the smal
 decided_by: chief-of-staff (L-0070); the acceptance is the owner's
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0192 — The owner accepts an occasional file call over 10 ms, and Service-Desk's smaller file is on
+date: 2026-12-24
+type: ruling
+supersedes: [L-0191]
+spec: S-033
+scope: P-005
+expires: never
+asked: With one of the file's calls at 11.9 ms against the plan's 10 (L-0191), does Service-Desk's workflow change go in?
+decision: The owner's PASS on #626, whose first words were that one limit is missed and that a PASS accepts it: an occasional call over 10 ms is accepted. "626 verdict applied and merged". Calls that go over consistently, or one that Cloudflare refuses, are still a stop. The job then made its first smaller file: 4.02 MB against 7.12, the same text once opened, its fingerprint as GitHub records it. The other two projects' changes go to the owner after one reading with the smaller file (L-0187's order).
+licenses_next: that reading, then Model-Lab's and Personal-Org-Operating-Model's workflow changes
+options_considered: FAIL, and lower the server's work first
+decided_by: owner (reviews/626/owner.md; chat, 2026-12-24)
+proposed_by: chief-of-staff
+reversibility: reversible

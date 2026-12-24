@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-24: 117 active rulings and 0 kills, from 190 ledger entries.
+As of 2026-12-24: 118 active rulings and 0 kills, from 191 ledger entries.
 
 ## Active rulings
 
@@ -89,6 +89,7 @@ As of 2026-12-24: 117 active rulings and 0 kills, from 190 ledger entries.
 | L-0188 | Medians, five openings each with the smaller file and three each with main's desk, same setting. Service-Desk on weak: grey 48.3 s, was 63.3 (limit … | 2026-12-24 | never |
 | L-0189 | The chart is not proof either way, so the owner is asked for one of the list trial alone, which makes only the file's calls. … | 2026-12-24 | never |
 | L-0190 | 5A. The owner's words: "Yes 5a". The trial counts as a yes and S-032 is built, in its plan's order. If the phone turns out … | 2026-12-24 | never |
+| L-0192 | The owner's PASS on #626, whose first words were that one limit is missed and that a PASS accepts it: an occasional call over 10 … | 2026-12-24 | never |
 
 ### project
 | ID | Decision | Since | Expires |

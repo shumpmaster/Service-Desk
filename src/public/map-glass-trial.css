@@ -31,7 +31,10 @@ html.mt .tl-mc .tl-mf { top: auto; right: 52px; bottom: 22px; height: 44px; }
 html.mt .tl-fbtn:not(.on) { background: none; box-shadow: none; }
 html.mt .tl-fbtn .i, html.mt .tl-sum .cv { filter: drop-shadow(0 0 1px var(--glass-halo)) drop-shadow(0 0 1px var(--glass-halo)); }
 html.mt .tl-fpanel { right: -36px; top: 44px; }
-html.mt .tl-mchip { left: 50px; bottom: 78px; }
+/* the chip beside "main", on one solid ground; its × is touched from the row's edge up, never in the row */
+html.mt .tl-mchip { left: 46px; bottom: 64px; height: 18px; border-radius: 9px; background: var(--mt-card); }
+html.mt .tl-mchip .cw { background: none; }
+html.mt.tl-page .tl .tl-mchip button { place-items: end center; padding: 0 0 1px; margin: -28px -10px 2px 0; }
 html.mt.tl-page .tl .tl-mhd { bottom: -22px; width: 44px; margin-left: -22px; }
 html.mt .tl-mhd::after { background: var(--text-1); opacity: 1; filter: drop-shadow(0 0 1px var(--glass-halo)); }
 
@@ -82,8 +85,10 @@ html.mt-away .tl-mc:not(.folded)::after, html.mt-away .tl-band:has(.tl-mc.folded
 #mt [hidden] { display: none; }
 #mt button { min-width: 0; min-height: 44px; margin: 0; padding: 0 6px; border: 1px solid var(--text-1); border-radius: 10px; background: var(--surface); color: var(--text-1); font: 600 14px/18px var(--font-sans); }
 #mt button:disabled { opacity: 1; border-style: dashed; }
-#ctl { position: fixed; z-index: 46; left: 176px; right: 80px; bottom: calc(27px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; gap: 4px; margin: 0; }
-#mt #ctl button { flex: 1 1 0; max-width: 72px; padding: 0; white-space: nowrap; }
+#ctl { position: fixed; z-index: 46; left: 176px; right: 80px; bottom: calc(27px + env(safe-area-inset-bottom, 0px)); display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 0; pointer-events: none; }
+#mt #ctl button { flex: 1 1 0; max-width: 72px; padding: 0; white-space: nowrap; pointer-events: auto; }
+#mt #ctl #help { flex: none; width: 60px; margin: 0 calc(50% - 30px); }
+#mt .told:not([hidden]) ~ #ctl #help { visibility: hidden; } /* the result has a button of its own for the steps */
 #mt #kind[aria-pressed="false"] { background: var(--text-1); color: var(--surface); }
 #mt .card { position: fixed; z-index: 60; left: 8px; right: 8px; max-width: 420px; margin: 0 auto; padding: 14px 16px; border-radius: 18px; background: var(--surface); box-shadow: 0 0 0 1px var(--control-border), 0 10px 30px #0005; }
 #mt .steps { top: calc(8px + var(--safe-top)); }

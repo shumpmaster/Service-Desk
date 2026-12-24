@@ -18,8 +18,8 @@
     <ol>
       <li>Start a <b>screen recording</b>, come back and tap <b>Begin</b>, then <b>Count</b>.</li>
       <li>Scroll down steadily for 10 seconds, until a result shows. Stop the recording.</li>
-      <li>Tap <b>Glass</b> so it says <b>Solid</b>, and do 1 and 2 again.</li>
-      <li>On <b>Glass</b>, scroll down, up and stop, in light and in dark. Do the buttons flash? Does the strip by the clock match the map?</li>
+      <li>Tap <b>Glass</b> so it says <b>Solid</b>. Start a new recording, tap <b>Count</b> and scroll again.</li>
+      <li>Tap <b>Solid</b> so it says <b>Glass</b>. Scroll down, up and stop, in light and in dark. Do the buttons flash? Does the strip by the clock match the map?</li>
       <li>Send both recordings, your two answers, and your iPhone’s model and iOS version.</li>
     </ol>
     <button id="begin" type="button">Begin</button>
@@ -27,10 +27,11 @@
   <section class="card told" id="told" hidden>
     <p id="answer" role="status" aria-live="polite"></p>
     <p id="both"></p>
+    <p id="ask" hidden>Next, on <b>Glass</b>, scroll down, up and stop, in light and in dark. Do the buttons flash? Does the strip by the clock match the map?</p>
     <p class="soft">This is the page’s own count, a first look. Your recordings decide.</p>
     <p class="two"><button id="again" type="button">See the steps</button><button id="close" type="button">Close</button></p>
   </section>
-  <p id="ctl"><button id="kind" type="button">Glass</button><button id="count" type="button">Count</button></p>
+  <p id="ctl"><button id="help" type="button">Steps</button><button id="kind" type="button">Glass</button><button id="count" type="button">Count</button></p>
 </div>
 <script type="module" src="map-glass-trial.js"></script>
 </body>

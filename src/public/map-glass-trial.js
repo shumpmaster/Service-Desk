@@ -183,10 +183,10 @@ export function start(doc = document, win = window) {
   };
   $('kind').addEventListener('click', () => { kind = kind === 'glass' ? 'solid' : 'glass'; name(); });
   name();
-  const tell = (words) => { $('answer').textContent = words; $('both').textContent = bothOf(found); $('told').hidden = false; };
+  const tell = (words) => { $('answer').textContent = words; $('both').textContent = bothOf(found); $('ask').hidden = !(found.glass && found.solid); $('told').hidden = false; };
   $('begin').addEventListener('click', () => { $('steps').hidden = true; });
   $('close').addEventListener('click', () => { $('told').hidden = true; });
-  $('again').addEventListener('click', () => { $('told').hidden = true; $('steps').hidden = false; });
+  for (const id of ['again', 'help']) $(id).addEventListener('click', () => { $('told').hidden = true; $('steps').hidden = false; });
 
   /** Why there is no glass to compare, or null. */
   const noGlass = () => (media('(prefers-reduced-transparency: reduce)') ? 'Reduce Transparency is on, so there is no glass to try. Turn it off and count again.'
@@ -201,7 +201,7 @@ export function start(doc = document, win = window) {
     if (!doc.querySelector('.tl-list')) { win.location.hash = PLACE; return; }
     home();
     const mine = kind;
-    $('count').disabled = $('kind').disabled = true;
+    $('count').disabled = $('kind').disabled = $('help').disabled = true;
     $('count').textContent = 'Scroll';
     const frames = [];
     // no frame is drawn while the page is hidden, so leaving it is heard here and told in the first frame back
@@ -216,7 +216,7 @@ export function start(doc = document, win = window) {
       if (from !== null) frames.push({ t, y });
       if (!left && (from === null || t - from < COUNT_MS)) { win.requestAnimationFrame(step); return; }
       doc.removeEventListener('visibilitychange', leave);
-      $('count').disabled = $('kind').disabled = false;
+      $('count').disabled = $('kind').disabled = $('help').disabled = false;
       $('count').textContent = 'Count';
       const v = left ? null : lateOf(frames);
       if (v) found[mine] = v;

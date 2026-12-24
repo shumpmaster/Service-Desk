@@ -72,5 +72,5 @@ test('S-031 trial: nothing of the desk names it, and the page allows no code or 
   const view = /<meta name="viewport"[^>]*>/;
   assert.equal(html.match(view)[0], read('index.html').match(view)[0], 'the strip by the clock is the desk\'s own');
   assert.equal(html.match(/<li>/g).length, 5);
-  for (const id of ['view', 'mt', 'steps', 'begin', 'told', 'answer', 'both', 'again', 'close', 'kind', 'count']) assert.ok(html.includes(`id="${id}"`), id);
+  for (const id of ['view', 'mt', 'steps', 'begin', 'told', 'answer', 'both', 'ask', 'help', 'again', 'close', 'kind', 'count']) assert.ok(html.includes(`id="${id}"`), id);
 });

@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { NR, mapCardNode, pageModel } from '../../src/lib/tl-page.js';
 import { carriersOf } from '../../src/lib/pullcommits.js';
 import { numberEvents } from '../../src/lib/eventnumbers.js';
+import { readGithubEvents } from '../../src/lib/events.js';
 import fs from 'node:fs';
 import { centreY, cutCounts, keepCentre, mapNode, placeLabels } from '../../src/lib/tl-map.js';
 import { toHtml } from '../../src/lib/tl-shell.js';
@@ -188,6 +189,30 @@ test('J1: a commit status, whose address is the commit\'s with its own part afte
   const status = (k, of, title) => ev(k, 'check', { id: `${REPO}/check/status-${k}`, title, source: `${commit(of)}#status-9${k}` });
   const m = modelOf([ev(1, 'commit', { links: pull(20) }), opened(2, 20), ev(3, 'merge', { links: pull(20) }), status(4, 1, 'on its commit'), status(5, 3, 'on its merge'), status(6, 77, 'on a commit of none')]);
   assert.deepEqual(placesOf(mapOf(m, 3)), { 'commit 1': 20, 'Title of 20': 20, 'merge 3': 'main', 'on its commit': 20, 'on its merge': 'main', 'on a commit of none': 'main' });
+});
+
+test('AC1: made-up deployments, commit statuses and runs, read as the desk reads GitHub\'s own, stand on main\'s line where they are of main, a pull request\'s merge too; one of its own commit on its lane', () => {
+  // no locked check can show this: today's timeline draws neither a deployment nor a commit status
+  const by = (k, parents, message) => ({ sha: sha(k), parents: parents.map((x) => ({ sha: sha(x) })), commit: { message, author: { name: 'builder', date: at(k) }, committer: { name: 'builder', date: at(k) } } });
+  const work = by(1, [90], 'Work of 20\n\nAgent-Session: session_1');
+  const merge = by(2, [90, 1], 'Merge pull request #20 from acme/work\n\nAgent-Session: session_1');
+  const direct = by(3, [2], 'Straight to main');
+  const status = (id, k, context) => [sha(k), [{ id, state: 'success', context, created_at: at(id), updated_at: at(id), target_url: 'https://ci.example/run' }]];
+  const run = (id, k, name) => ({ id, name, path: '.github/workflows/check.yml', status: 'completed', conclusion: 'success', head_sha: sha(k), run_started_at: at(id), updated_at: at(id) });
+  const events = readGithubEvents({ now: NOW, projects: [{ project: REPO, commits: [direct, merge],
+    pulls: [{ number: 20, title: 'Title of 20', state: 'closed', body: 'Milestone: M1', created_at: at(1), updated_at: at(2), merged_at: at(2), merge_commit_sha: sha(2), head: { ref: 'work', sha: sha(1) }, base: { ref: 'main' }, user: { login: 'x' } }],
+    pull_commits: { 20: [work] },
+    deployments: [[10, 2, 'deploys the merge'], [11, 3, 'deploys the commit after it'], [12, 1, 'deploys its own commit']].map(([id, k, description]) => ({ id, sha: sha(k), environment: 'production', description, created_at: at(id), updated_at: at(id) })),
+    deployment_statuses: { 10: [{ id: 1, state: 'success', created_at: at(10), target_url: `${BASE}/actions/runs/77/job/1` }] },
+    statuses: Object.fromEntries([status(13, 2, 'status of the merge'), status(14, 3, 'status of the commit after it'), status(15, 1, 'status of its own commit')]),
+    runs: [run(16, 2, 'checks the merge'), run(17, 1, 'checks its own commit')] }] }).map((e) => ({ ...e, milestones: ['M1'] }));
+  const kinds = (k) => events.filter((e) => e.kind === k).length;
+  assert.deepEqual([kinds('deploy'), kinds('check'), kinds('merge')], [3, 5, 1], 'the setting');
+  const b = mapOf(modelOf(events), 3);
+  const places = placesOf(b);
+  for (const t of ['deploys the merge', 'deploys the commit after it', 'status of the merge', 'status of the commit after it', 'checks the merge']) assert.equal(places[t], 'main', t);
+  for (const t of ['deploys its own commit', 'status of its own commit', 'checks its own commit']) assert.equal(places[t], 20, t);
+  assert.deepEqual(b.lanes.map((l) => l.pull), [20], 'and none of them makes a lane');
 });
 
 test('AC5: a branch alone on the map has its switch shown, with no "List all" to press', () => {

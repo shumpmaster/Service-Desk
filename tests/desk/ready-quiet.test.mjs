@@ -7,11 +7,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
-import { QUIET_MS, createReadyReader } from '../../src/lib/readyset.js';
+import { ONCE_MORE_MS, QUIET_MS, createReadyReader, createReadySet } from '../../src/lib/readyset.js';
 import { SD, SRC, fakeClock } from './helpers.mjs';
 
 const EARLY = readFileSync(join(SRC, 'public/early.js'), 'utf8');
 const S = 1000;
+const END = 31; // seconds: 30 with nothing arriving, and one more look a second later
 
 /** A page that can be hidden, or locked with its timers standing still, over a clock; a fetch whose pieces the test hands over. */
 function world() {
@@ -26,7 +27,8 @@ function world() {
     hide(on) { page.hidden = on; for (const f of [...heard]) f(); },
     /** `told`: whether the page heard that it was hidden before its timers stopped. */
     lock(told) { if (told) w.hide(true); else page.hidden = true; locked = true; },
-    unlock() { locked = false; w.hide(false); for (const [id, f] of [...held]) if (held.delete(id)) f(); } };
+    thaw() { locked = false; for (const [id, f] of [...held]) if (held.delete(id)) f(); },
+    unlock() { w.hide(false); w.thaw(); } };
   w.fetch = (url, { signal }) => {
     const a = { url, ended: null };
     w.asks.push(a);
@@ -69,16 +71,16 @@ for (const who of Object.keys(WHO)) {
   });
 
   test(`S-033 AC1: nothing arriving ends it 30 seconds after it was made, or after the newest piece (${who})`, async () => {
-    assert.equal(QUIET_MS, 30 * S);
+    assert.deepEqual([QUIET_MS, ONCE_MORE_MS], [30 * S, END * S - 30 * S]);
     const none = await begin(who);
     await at(none.w, 29.9);
     assert.equal(none.a.ended, null);
     await at(none.w, 60);
-    assert.deepEqual([none.a.ended, await none.got, none.w.heard.size], [30 * S, null, 0]);
+    assert.deepEqual([none.a.ended, await none.got, none.w.heard.size], [END * S, null, 0]);
     const half = await begin(who);
     for (const s of [8, 37, 41]) await at(half.w, s, () => half.a.piece(Uint8Array.of(1)));
     await at(half.w, 200);
-    assert.deepEqual([half.a.ended, await half.got], [71 * S, null]);
+    assert.deepEqual([half.a.ended, await half.got], [(41 + END) * S, null]);
   });
 
   test(`S-033 AC1: hidden, nothing is counted; shown again, the 30 seconds start afresh (${who})`, async () => {
@@ -92,7 +94,7 @@ for (const who of Object.keys(WHO)) {
     await at(w, 629.9);
     assert.equal(a.ended, null);
     await at(w, 700);
-    assert.deepEqual([a.ended, await got], [630 * S, null]);
+    assert.deepEqual([a.ended, await got], [(600 + END) * S, null]);
     // a page hidden from the start asks, and is counted only once it is shown
     const b = world();
     b.page.hidden = true;
@@ -100,7 +102,7 @@ for (const who of Object.keys(WHO)) {
     await at(b, 100);
     b.hide(false);
     await at(b, 200);
-    assert.equal(b.asks[0].ended, 130 * S);
+    assert.equal(b.asks[0].ended, (100 + END) * S);
   });
 
   test(`S-033 AC1: a locked phone, its timers held and run only after the page is shown: the 30 seconds start afresh (${who})`, async () => {
@@ -116,8 +118,30 @@ for (const who of Object.keys(WHO)) {
       await at(w, 629.9);
       assert.equal(a.ended, null);
       await at(w, 700);
-      assert.equal(a.ended, 630 * S);
+      assert.equal(a.ended, (600 + END) * S);
     }
+  });
+
+  test(`S-033 AC1: a held timer that runs before the page hears it is shown, or before a piece that came: neither ends the request (${who})`, async () => {
+    const { w, a, got } = await begin(who);
+    await at(w, 5, () => a.piece(Uint8Array.of(1)));
+    w.lock(false);
+    await at(w, 600);
+    w.thaw(); // the held timer first
+    await at(w, 600.5);
+    w.hide(false);
+    await at(w, 625);
+    assert.equal(a.ended, null);
+    // the page is busy: the time is up before it looks at what came
+    w.lock(false);
+    w.page.hidden = false;
+    await at(w, 660);
+    w.thaw();
+    await at(w, 660.2, () => a.piece(Uint8Array.of(2)));
+    await at(w, 690);
+    assert.equal(a.ended, null);
+    a.done();
+    assert.deepEqual([...(await got).bytes], [1, 2]);
   });
 }
 
@@ -130,5 +154,45 @@ test('S-033 AC1: the desk takes the early request over half way: its 30 seconds 
   await at(w, 35, () => a.piece(Uint8Array.of(2)));
   assert.equal(came, 1);
   await at(w, 100);
-  assert.deepEqual([a.ended, w.asks.length, await r], [65 * S, 1, { failed: true, lost: true }]);
+  assert.deepEqual([a.ended, w.asks.length, await r], [(35 + END) * S, 1, { failed: true, lost: true }]);
+});
+
+/** One project's asking over the page's own reader, `usable` as the desk has it. */
+const setOver = (w, early = null, over = {}) => createReadySet({ repo: SD.repo, clock: { now: w.clock.now, setTimeout: w.setTimeout, clearTimeout: w.clearTimeout }, ask: reader(w, early), shown: () => true, online: () => true,
+  usable: () => true, withdrawn: () => false, noSets: () => false, change() {}, ...over });
+
+test('S-033 AC1: a request whose set is dropped is let go, so it shares a slow line with no other; the next is asked for', async () => {
+  const w = world();
+  const set = setOver(w);
+  // the list was kept from an earlier opening, and its records are coming
+  set.begin({ version: 1, commit: 'a'.repeat(40), run: '1', at: 'x', landed: 0, value: {} });
+  await w.clock.flush();
+  assert.match(w.asks[0].url, /part=reads/);
+  await at(w, 10, () => w.asks[0].piece(Uint8Array.of(1)));
+  set.refuse('withdrawn');
+  await w.clock.flush();
+  assert.deepEqual([w.asks[0].ended, w.asks.length, w.asks[1].ended], [10 * S, 2, null]);
+  assert.match(w.asks[1].url, /part=list/);
+  // and once today's reading is done first, the list still arriving is let go too, and nothing more is asked for
+  await at(w, 15, () => w.asks[1].piece(Uint8Array.of(1)));
+  set.end();
+  await at(w, 200);
+  assert.deepEqual([w.asks[1].ended, w.asks.length], [15 * S, 2]);
+});
+
+test('S-033 AC1: the early request is let go the same way; while today\'s reading only goes on beside it, it is kept', async () => {
+  const { w, a, early } = await begin('early.js');
+  const said = [];
+  const set = setOver(w, early, { change: (x) => said.push(x) });
+  set.begin();
+  for (let i = 1; i <= 4; i++) await at(w, i * 20, () => a.piece(Uint8Array.of(i)));
+  assert.deepEqual([said.includes('fallback'), a.ended, w.asks.length], [true, null, 1]);
+  set.end();
+  await at(w, 200);
+  assert.deepEqual([a.ended, w.asks.length], [80 * S, 1]);
+  // let go before it was even asked for, it never is
+  const b = world();
+  WHO['early.js'](b).early.end();
+  await at(b, 5);
+  assert.equal(b.asks.length, 0);
 });

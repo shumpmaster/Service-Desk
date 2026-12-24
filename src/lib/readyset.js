@@ -6,6 +6,7 @@
 import { READY_VERSION, checkReady, READY_HEADERS as H } from './ready.js';
 
 export const QUIET_MS = 30_000; // S-033 AC1: a request ends only once this long has passed with nothing of it arriving
+export const ONCE_MORE_MS = 1_000; // and it is looked at once more this long after, as a timer may run before what came while the page was frozen or busy
 export const HOLD_MS = 3_000; // AC4: the other reads wait no longer than this with none of the first part arriving
 const LOOK_MS = 60;
 export const FALLBACK_MS = 30_000; // AC5: none within this, today's reading starts
@@ -21,13 +22,17 @@ const MAX_REFUSED = 10; // readyserve.js takes no more
 function quietFor(end, { page, now, setTimeout, clearTimeout }) {
   let last;
   let timer = null;
+  let up = false; // the time was up at the last look
   const look = () => {
     const left = last + QUIET_MS - now();
-    if (left > 0) timer = setTimeout(look, left); else end();
+    if (left <= 0 && up) { end(); return; }
+    up = left <= 0;
+    timer = setTimeout(look, up ? ONCE_MORE_MS : left);
   };
   const turn = () => {
     clearTimeout(timer);
     last = now();
+    up = false;
     if (!page || !page.hidden) look();
   };
   if (page) page.addEventListener('visibilitychange', turn);
@@ -39,15 +44,17 @@ function quietFor(end, { page, now, setTimeout, clearTimeout }) {
  * The page's own reader of GET /api/ready (never a poll or a blob call). `early` is what early.js began before this code
  * had loaded: { repo, at (when it began), last (when its newest bytes came), kept: promise of whether
  * the device keeps a read of it, whole or not, so that nothing was asked, done: promise of { status, headers, bytes } or
- * null }, used once.
- * ask({ repo, part, commit, refused, have, onBytes }) answers { ok, named, bytes }, { same } (the set `have`, not read
- * again), { none }, { gone }, { bad } or { failed, retryAfter, lost } (`lost`: no answer came at all). `page` is the
- * document, for whether it is hidden.
+ * null, end(): lets it go }, used once.
+ * ask({ repo, part, commit, refused, have, onBytes, signal }) answers { ok, named, bytes }, { same } (the set `have`, not read
+ * again), { none }, { gone }, { bad } or { failed, retryAfter, lost } (`lost`: no answer came at all). `signal`
+ * lets the request go once nobody wants it. `page` is the document, for whether it is hidden.
  */
 export function createReadyReader({ fetch, early = null, page = null, now = Date.now, setTimeout, clearTimeout }) {
   let first = early;
-  const get = async (url, have, came) => {
+  const get = async (url, have, came, signal) => {
+    if (signal && signal.aborted) return null;
     const ctl = new AbortController();
+    if (signal) signal.addEventListener('abort', () => ctl.abort());
     const quiet = quietFor(() => ctl.abort(), { page, now, setTimeout, clearTimeout });
     const onBytes = () => { quiet.piece(); came(); };
     try {
@@ -62,7 +69,7 @@ export function createReadyReader({ fetch, early = null, page = null, now = Date
       quiet.stop();
     }
   };
-  const ask = async ({ repo, part, commit = null, refused = [], have = null, onBytes = () => {} }) => {
+  const ask = async ({ repo, part, commit = null, refused = [], have = null, onBytes = () => {}, signal = null }) => {
     const q = new URLSearchParams({ project: repo, version: String(READY_VERSION), part });
     if (commit) q.set('commit', commit); else if (refused.length) q.set('refused', refused.join(','));
     const began = first && first.repo === repo && part === 'list' && !refused.length ? first : null;
@@ -70,9 +77,10 @@ export function createReadyReader({ fetch, early = null, page = null, now = Date
     if (began) {
       first = null;
       began.onBytes = onBytes;
+      if (signal && began.end) signal.addEventListener('abort', began.end);
       // where it asked for nothing, as the device kept a read (one never finished, or this would not ask), it is asked now
-      r = (await began.kept) ? await get(`/api/ready?${q}`, have, onBytes) : await began.done;
-    } else r = await get(`/api/ready?${q}`, have, onBytes);
+      r = (await began.kept) ? await get(`/api/ready?${q}`, have, onBytes, signal) : await began.done;
+    } else r = await get(`/api/ready?${q}`, have, onBytes, signal);
     if (!r) return { failed: true, lost: true };
     if (r.same) return { same: true };
     if (r.status === 200) {
@@ -136,6 +144,8 @@ export function createReadySet(o) {
   const counts = () => z.on && !z.over && !z.first && !z.fallback && o.shown() && o.online();
   const settle = () => { const now = clock.now(); if (mark != null) waited += now - mark; mark = counts() ? now : null; };
   const due = () => (!z.first || z.newest ? 'list' : !z.second ? 'reads' : null);
+  /** The request under way is let go: its set was dropped, or today's reading was done first. Else it would share a slow line with the next. */
+  const drop = () => { const was = busy; busy = null; if (was) was.abort(); };
   const free = () => { if (!released) { released = true; o.change('free'); } };
 
   function turn() {
@@ -170,7 +180,7 @@ export function createReadySet(o) {
   }
 
   async function go(part) {
-    const token = (busy = {});
+    const token = (busy = new AbortController());
     const id = z.first;
     const started = clock.now();
     asked = started;
@@ -179,7 +189,7 @@ export function createReadySet(o) {
     try {
       if (part === 'list' && o.noSets()) r = { none: true };
       else r = await o.ask({ repo: o.repo, part, commit: part === 'reads' ? id.commit : null, refused: z.refused.map((x) => x.commit).slice(-MAX_REFUSED),
-        have: part === 'list' && id ? id.commit : null, onBytes: () => { moved = clock.now(); } });
+        have: part === 'list' && id ? id.commit : null, onBytes: () => { moved = clock.now(); }, signal: token.signal });
       if (r.ok) {
         const c = await checkReady(r.bytes, r.named);
         r = c.ok && (part !== 'list' || o.usable(c.value)) ? { value: c.value, named: r.named } : { bad: c.why || 'it is not of a form this desk draws', named: r.named };
@@ -234,7 +244,7 @@ export function createReadySet(o) {
   function refuse(why, id = z.first) {
     if (id && !z.refused.some((x) => x.commit === id.commit)) z.refused.push({ commit: id.commit, why });
     Object.assign(z, { on: true, over: false, first: null, second: null, newest: false, fallback: false });
-    busy = null;
+    drop();
     next = clock.now();
     fails = 0;
     waited = 0;
@@ -255,7 +265,7 @@ export function createReadySet(o) {
       turn();
     },
     /** Nothing more is asked for: a list is held, or today's reading is done first. */
-    end() { Object.assign(z, { over: true, first: null, second: null, fallback: false, newest: false }); busy = null; settle(); free(); if (timer != null) clock.clearTimeout(timer); timer = null; },
+    end() { Object.assign(z, { over: true, first: null, second: null, fallback: false, newest: false }); drop(); settle(); free(); if (timer != null) clock.clearTimeout(timer); timer = null; },
     /** AC4: whether the desk's other reads still wait for the first part. */
     get holds() { return z.on && !z.over && !released; },
   };

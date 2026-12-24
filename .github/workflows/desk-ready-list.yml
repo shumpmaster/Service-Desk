@@ -9,10 +9,11 @@ name: desk-ready-list
 on:
   push:
     branches: [main]
-  # Until asks-merge starts this job after its own merges, which start nothing by themselves. GitHub may run it late.
+  # A backstop: asks-merge starts this job after its own merges (governance/checks/asks_merge.py), but nothing does when
+  # that start fails or the Orchestrator pushes to main itself. GitHub may run it late.
   schedule:
-    - cron: "7,22,37,52 * * * *"
-  # By hand it also deletes the files the stop record withdraws.
+    - cron: "7 */6 * * *"
+  # Started by hand or by asks-merge, it also deletes the files the stop record withdraws.
   workflow_dispatch:
 
 permissions: {}

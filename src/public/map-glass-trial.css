@@ -46,6 +46,7 @@ html.mt .tl-bm .lb { stroke: var(--mt-card); stroke-width: 6px; }
 html.mt .tl-bm .lb[y="35"] { transform: translateY(25px); } /* the lane behind the top row has its name under its line */
 html.mt .tl-bm-main { text-shadow: 0 0 2px var(--mt-card), 0 0 2px var(--mt-card), 0 0 3px var(--mt-card); }
 html.mt .tl-bm .disc { stroke: var(--mt-card); }
+html.mt .tl-bm .st.now .disc { stroke: var(--accent-text); stroke-width: 1.5px; }
 html.mt .tl-bm .st.wait .dot { stroke: var(--status-wait-tag); stroke-width: 1.5; } html.mt .tl-bm .st.bad .dot { stroke: var(--status-bad); stroke-width: 1.5; }
 html.mt .tl-bm .arw { fill: var(--accent-text); paint-order: stroke; stroke: var(--mt-card); stroke-width: 6px; }
 

@@ -94,8 +94,16 @@ export function lateOf(frames) {
   const usual = [...gaps].sort((a, b) => a - b)[Math.floor(gaps.length / 2)];
   return { late: (100 * gaps.filter((g) => g > 1.5 * usual).length) / gaps.length, usual, frames: gaps.length };
 }
-/** Both versions' figures in one line, those that have one. */
-export const bothOf = (found) => ['glass', 'solid'].filter((k) => found[k]).map((k) => `${k === 'glass' ? 'Glass' : 'Solid'}: ${found[k].late.toFixed(1)} in 100 late, of ${found[k].frames} frames.`).join(' ');
+/** How many frames a second a run usually drew: a run drawn steadily at half the rate has no late frame of its own. */
+export const rateOf = (v) => Math.round(1000 / v.usual);
+const said = (k, v) => `${k === 'glass' ? 'Glass' : 'Solid'}: ${v.late.toFixed(1)} in 100 frames late, at ${rateOf(v)} frames a second`;
+/** Both versions' figures, once both have one; where their rates are more than a tenth apart, that is said first. */
+export function bothOf({ glass, solid }) {
+  if (!glass || !solid) return '';
+  const [g, s] = [rateOf(glass), rateOf(solid)];
+  const apart = Math.abs(g - s) > Math.max(g, s) / 10 ? `${g < s ? 'Glass' : 'Solid'} drew fewer frames: ${Math.min(g, s)} a second, not ${Math.max(g, s)}. That counts for more than the late frames. ` : '';
+  return `${apart}${said('glass', glass)}. ${said('solid', solid)}.`;
+}
 
 /** Lays the casings under the map's drawing: its lines and dots alone, no words, hidden from a screen reader (AC4). */
 export function casings(doc) {
@@ -105,8 +113,17 @@ export function casings(doc) {
   const make = (tag, attrs) => { const e = doc.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
   const under = make('svg', { class: 'mt-cs', 'aria-hidden': 'true', width: svg.getAttribute('width'), height: svg.getAttribute('height') });
   for (const p of svg.querySelectorAll('path.g')) under.append(make('path', { d: p.getAttribute('d'), class: p.classList.contains('main') ? 'main' : 'lane' }));
-  for (const g of svg.querySelectorAll('g.st[data-x]')) under.append(make('circle', { cx: g.getAttribute('data-x'), cy: g.getAttribute('data-y'), r: g.classList.contains('now') ? '9' : '6.5' }));
+  const dots = new Map();
+  // 2.5 px more than what it stands under: the icon's disc where the icon shows, else the dot
+  const size = (g) => { const r = g.matches('.vis, .now') ? '13' : '6.5'; const c = dots.get(g); if (c && c.getAttribute('r') !== r) c.setAttribute('r', r); };
+  for (const g of svg.querySelectorAll('g.st[data-x]')) {
+    const c = make('circle', { cx: g.getAttribute('data-x'), cy: g.getAttribute('data-y') });
+    dots.set(g, c);
+    size(g);
+    under.append(c);
+  }
   inner.insertBefore(under, svg);
+  new doc.defaultView.MutationObserver((seen) => { for (const m of seen) size(m.target); }).observe(svg, { subtree: true, attributes: true, attributeFilter: ['class'] });
 }
 
 // ---------- the page ----------
@@ -187,20 +204,23 @@ export function start(doc = document, win = window) {
     $('count').disabled = $('kind').disabled = true;
     $('count').textContent = 'Scroll';
     const frames = [];
-    let left = false;
+    // no frame is drawn while the page is hidden, so leaving it is heard here and told in the first frame back
+    let left = doc.visibilityState !== 'visible';
+    const leave = () => { if (doc.visibilityState !== 'visible') left = true; };
+    doc.addEventListener('visibilitychange', leave);
     let from = null;
     const y0 = win.scrollY;
     const step = (t) => {
       const y = win.scrollY;
-      if (doc.visibilityState !== 'visible') left = true;
       if (from === null && Math.abs(y - y0) > 2) from = t; // the ten seconds begin as the scroll does
       if (from !== null) frames.push({ t, y });
       if (!left && (from === null || t - from < COUNT_MS)) { win.requestAnimationFrame(step); return; }
+      doc.removeEventListener('visibilitychange', leave);
       $('count').disabled = $('kind').disabled = false;
       $('count').textContent = 'Count';
       const v = left ? null : lateOf(frames);
       if (v) found[mine] = v;
-      tell(left ? 'The page was left, so this doesn’t count. Try again.' : v ? `${mine === 'glass' ? 'Glass' : 'Solid'}: ${v.late.toFixed(1)} in 100 frames late` : `${TOO_FEW}.`);
+      tell(left ? 'The page was left, so this doesn’t count. Try again.' : v ? said(mine, v) : `${TOO_FEW}.`);
     };
     win.requestAnimationFrame(() => win.requestAnimationFrame(step));
   });

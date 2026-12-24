@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LEAST, PULLS, REPO, TOO_FEW, bothOf, lateOf, sample, world } from '../../src/public/map-glass-trial.js';
+import { LEAST, PULLS, REPO, TOO_FEW, bothOf, lateOf, rateOf, sample, world } from '../../src/public/map-glass-trial.js';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../../src/public');
 const read = (f) => readFileSync(join(PUBLIC, f), 'utf8');
@@ -36,8 +36,17 @@ test('S-031 trial: too short a scroll gives no figure; a page standing still is 
   const v = lateOf(frames(600, { moves: (i) => i <= 420, slow: (i) => i > 440 && i % 2 === 0 }));
   assert.equal(v.late, 0);
   assert.ok(v.frames >= 420 && v.frames < 440, String(v.frames));
-  assert.equal(bothOf({}), '');
-  assert.equal(bothOf({ solid: { late: 1, frames: 500 }, glass: { late: 2.34, frames: 600 } }), 'Glass: 2.3 in 100 late, of 600 frames. Solid: 1.0 in 100 late, of 500 frames.');
+});
+
+test('S-031 trial: glass drawn at half the rate has no late frame of its own, so the rate is said, first of all where the two differ', () => {
+  const [full, half] = [lateOf(frames(600)), lateOf(frames(300, { gap: 33.4 }))];
+  const other = lateOf(frames(400, { slow: (i) => i % 2 === 0 })); // every other frame late
+  assert.deepEqual([full.late, half.late, rateOf(full), rateOf(half), rateOf(other)], [0, 0, 60, 30, 30]);
+  assert.deepEqual([bothOf({}), bothOf({ glass: full })], ['', '']);
+  assert.equal(bothOf({ glass: half, solid: full }), 'Glass drew fewer frames: 30 a second, not 60. That counts for more than the late frames. Glass: 0.0 in 100 frames late, at 30 frames a second. Solid: 0.0 in 100 frames late, at 60 frames a second.');
+  assert.match(bothOf({ glass: other, solid: full }), /^Glass drew fewer frames/);
+  assert.match(bothOf({ glass: full, solid: half }), /^Solid drew fewer frames/);
+  assert.equal(bothOf({ glass: { late: 2.34, usual: 17 }, solid: { late: 1, usual: 16.7 } }), 'Glass: 2.3 in 100 frames late, at 59 frames a second. Solid: 1.0 in 100 frames late, at 60 frames a second.');
 });
 
 test('S-031 trial: the project is made up, long, and has four branches or more at once', () => {

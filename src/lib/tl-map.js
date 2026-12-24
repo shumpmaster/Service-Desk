@@ -849,9 +849,10 @@ export function toPointer(el, win, doc) {
  *
  * `under` (S-031 AC4): the name of a lane behind the top row stands under its line, where the next lane's names are. They
  * keep their places, and it takes the first room left beside them and beside the arrow under a mark of its own lane
- * (`view.arrow`, its x), whole or cut; where there is none, the name in its way is cut to half, and it follows that one.
+ * (`view.arrow`, its x), whole or cut; where even its number has none, the title in its way gives up what that number
+ * needs and no more (L-0197).
  *
- * `names` are { x0, x1, w, y, under }; `view` is { left, right, arrow } in the map's units. Returns each name's x; { x, w }
+ * `names` are { x0, x1, w, y, under, num }, `num` the width of its pull request's number; `view` is { left, right, arrow } in the map's units. Returns each name's x; { x, w }
  * for a name that fits only cut to `w` (cutName); or null for one with no room even cut, or whose lane is out of sight.
  */
 export function placeLabels(names, view) {
@@ -860,6 +861,7 @@ export function placeLabels(names, view) {
   // from where a name may start to where it must end
   const room = (t) => [Math.max(t.x0, from), Math.min(view.right - 6, Math.max(t.x1, t.x0 + t.w)) + 0.5];
   const least = (t) => Math.min(t.w, CUT_MIN);
+  const number = (t) => Math.min(t.w, Math.ceil(t.num || CUT_MIN)); // the room its number needs, and no letter of its title
   const placed = new Map(); // a line -> the names on it so far
   names.forEach((t, i) => {
     if (t.under || t.x1 <= view.left) return;
@@ -874,7 +876,7 @@ export function placeLabels(names, view) {
   names.forEach((t, i) => {
     if (!t.under || t.x1 <= view.left) return;
     const [start, end] = room(t);
-    const beside = names.flatMap((o, k) => (at[k] && Math.abs(o.y - t.y) < NAME_H ? [at[k]] : []));
+    const beside = names.flatMap((o, k) => (at[k] && Math.abs(o.y - t.y) < NAME_H ? [{ ...at[k], k }] : []));
     const arrow = view.arrow == null ? [] : [{ x: view.arrow - ARROW_HALF, w: 2 * ARROW_HALF }];
     const gaps = () => {
       const out = [];
@@ -888,11 +890,23 @@ export function placeLabels(names, view) {
     };
     const best = () => { const g = gaps(); return g.find((x) => x.w >= t.w) || g.reduce((a, b) => (b.w > a.w ? b : a)); };
     let to = best();
-    if (to.w < least(t)) {
-      const inWay = beside.find((p) => p.x < end && p.x + p.w > start && p.w >= 2 * CUT_MIN + GAP);
-      if (inWay) { inWay.w = Math.floor((inWay.w - GAP) / 2); to = best(); }
+    if (to.w < number(t)) {
+      // the one that has to give up the least, down to its own number; the others are left as they are
+      let most = null;
+      for (const p of beside) {
+        if (p.x >= end || p.x + p.w <= start) continue;
+        const whole = p.w;
+        for (p.w = Math.floor(whole); p.w >= number(names[p.k]); p.w -= 1) {
+          const freed = best();
+          if (freed.w < number(t)) continue;
+          if (!most || whole - p.w < most.lost) most = { k: p.k, w: p.w, lost: whole - p.w, to: freed };
+          break;
+        }
+        p.w = whole;
+      }
+      if (most) { at[most.k].w = most.w; to = most.to; }
     }
-    if (to.w >= least(t)) at[i] = to;
+    if (to.w >= number(t)) at[i] = to;
   });
   return at.map((p, i) => (!p ? null : p.w < names[i].w ? { x: Math.round(p.x), w: p.w } : Math.round(p.x)));
 }
@@ -903,6 +917,18 @@ const ARROW_HALF = 8; // half the arrow, with its casing
 /** The narrowest a cut name is drawn: its pull request's number, or a letter or two before the "…"; narrower, it is hidden. */
 export const CUT_MIN = 40;
 const DOTS = 10; // the "…", as drawn
+
+/** How wide a name's pull request number is drawn, or null for a name without one. */
+function numberWidth(t) {
+  const parts = partsOfName(t);
+  const i = parts.findIndex((c) => ` ${c.getAttribute ? String(c.getAttribute('class') || '') : ''} `.includes(' cd '));
+  if (i < 0) return null;
+  const wide = widthsOf(t, parts)[i];
+  return wide.at(-1) - wide[spaceAt(parts[i].textContent)];
+}
+/** How many spaces a part starts with: at the start of a name they are not drawn. */
+const spaceAt = (text) => text.length - text.trimStart().length;
+const partsOfName = (t) => [...t.childNodes].filter((c) => String(c.nodeName || c.tagName || '').toLowerCase() !== 'title');
 
 /** How wide each part of a name is drawn, letter by letter from its start; measured once, while it is drawn whole. */
 function widthsOf(t, parts) {
@@ -929,7 +955,7 @@ function widthsOf(t, parts) {
 export function cutName(t, w) {
   const want = w == null ? '' : String(Math.floor(w));
   if ((t.getAttribute('data-cut') || '') === want) return;
-  const parts = [...t.childNodes].filter((c) => String(c.nodeName || c.tagName || '').toLowerCase() !== 'title');
+  const parts = partsOfName(t);
   if (!t._whole) t._whole = parts.map((c) => c.textContent);
   const wide = widthsOf(t, parts);
   const cls = (c) => ` ${c.getAttribute ? String(c.getAttribute('class') || '') : ''} `;
@@ -939,7 +965,8 @@ export function cutName(t, w) {
     const words = parts.findIndex((c) => c.nodeType === 3);
     const order = [words, parts.findIndex((c) => cls(c).includes(' no ')), parts.findIndex((c) => cls(c).includes(' w ')), parts.findIndex((c) => cls(c).includes(' cd '))].filter((i) => i >= 0);
     for (const i of order) {
-      const over = size.reduce((a, b) => a + b, 0) - w;
+      const first = texts.findIndex(Boolean);
+      const over = size.reduce((a, b) => a + b, 0) - (first < 0 ? 0 : wide[first][spaceAt(texts[first])]) - w;
       if (over <= 0) break;
       // only the words end in "…"; a number is there whole or not at all, but where it is all there is
       const alone = i === order[order.length - 1] || (i !== words && size.every((v, j) => j === i || !v));
@@ -1136,7 +1163,7 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
         if (t._spec) return t._spec;
         const measured = typeof t.getComputedTextLength === 'function' ? t.getComputedTextLength() : 0;
         const v = { x0: Number(t.getAttribute('data-x0')), x1: Number(t.getAttribute('data-x1')), w: measured || Number(t.getAttribute('data-w')) || 60, y: Number(t.getAttribute('y')), under: t.getAttribute('data-under') === 'yes' };
-        if (measured) t._spec = v;
+        if (measured) { v.num = numberWidth(t); t._spec = v; }
         return v;
       });
       const xs2 = placeLabels(spec, { left: -tx, right: -tx + width, arrow: onLane && spec.some((v) => v.under && v.y === ay + 19) ? ax : null });

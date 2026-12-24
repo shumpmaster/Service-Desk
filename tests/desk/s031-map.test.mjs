@@ -117,6 +117,32 @@ test('S-031 AC4: a name under its line takes the room the next lane\'s names lea
   assert.ok(cx >= 84 || cx + cw <= 76, `${cx} to ${cx + cw}: on the arrow at 80`);
 });
 
+test('L-0197: a lower lane\'s title gives up only what the top lane\'s number needs, and nothing where both fit', () => {
+  const view = { left: 0, right: 360 };
+  const low = { x0: 0, x1: 300, w: 131, y: 80, num: 27 };
+  const wide = (p, t) => (p && typeof p === 'object' ? p.w : p == null ? null : t.w);
+  const from = (p) => (p && typeof p === 'object' ? p.x : p);
+  // the top lane ends at 125: its number, 28 px, fits only if the title below ends 8 px before it
+  const top = { x0: 20, x1: 125, w: 100, y: 79, under: true, num: 27.4 };
+  const [a, b] = placeLabels([low, top], view);
+  assert.deepEqual([from(b), wide(b, top)], [97, 28], 'the top lane\'s number, and no more');
+  assert.deepEqual([from(a), wide(a, low)], [4, 85], 'one px wider and the number would have no room');
+  // room for the number beside it, though not for the title: the lower one stays whole
+  const beside = { ...top, x1: 172 };
+  const [c, d] = placeLabels([low, beside], view);
+  assert.deepEqual([wide(c, low), from(d), wide(d, beside)], [131, 143, 29]);
+  // room for both names whole: neither is cut
+  assert.deepEqual(placeLabels([low, { ...top, x1: 300 }], view), [4, 143]);
+  // no room even for both numbers: the lower one is left whole
+  assert.deepEqual(placeLabels([low, { ...top, x1: 55, w: 40 }], view), [4, null]);
+  // the lower name never goes under its own number's width
+  const [e, f] = placeLabels([low, { ...top, x1: 60, w: 47 }], view);
+  assert.deepEqual([wide(e, low), wide(f, top)], [27, 28]);
+  // a number longer than most ("PR #710") gets all of its room too
+  const [g, h] = placeLabels([low, { ...top, num: 45 }], view);
+  assert.deepEqual([wide(g, low), wide(h, top)], [68, 45]);
+});
+
 test('S-031 AC1: a button on its way out or in is counted at its own place, whatever its slip', () => {
   const el = { getBoundingClientRect: () => ({ left: 20, right: 90, top: 781, bottom: 843 }) };
   const win = (translate) => ({ getComputedStyle: () => ({ translate }) });

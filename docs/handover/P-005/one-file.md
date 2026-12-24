@@ -1,7 +1,7 @@
 # The desk's code in one file: operating notes
 
 ## What this means for you
-Your phone fetches the desk's code as one file instead of 67, so the first rows come sooner on a weak signal. After each deploy your phone fetches that whole file again, about 370 KB. If it can't be fetched, the desk says "The desk couldn't load." with a Reload button.
+Your phone fetches the desk's code as one file instead of 68, so the first rows come sooner on a weak signal. After each deploy your phone fetches that whole file again, about 370 KB. If it can't be fetched, the desk says "The desk couldn't load." with a Reload button.
 
 For S-029 (specs/S-029.md). The repository keeps the separate files: they are what is written, read and tested. A deploy joins them on GitHub's machine, just before it sends the page.
 

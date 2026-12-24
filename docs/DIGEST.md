@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-24: 111 active rulings and 0 kills, from 181 ledger entries.
+As of 2026-12-24: 113 active rulings and 0 kills, from 183 ledger entries.
 
 ## Active rulings
 
@@ -83,6 +83,8 @@ As of 2026-12-24: 111 active rulings and 0 kills, from 181 ledger entries.
 | L-0180 | 1A and 2A. S-032 is frozen. Its first step is one trial page on the owner's iPhone; if the answer is No, nothing more is … | 2026-12-24 | never |
 | L-0181 | 3A. The page reads the newest 300 pull requests in full; one older than those that is renamed after its merge, or closed without merging, … | 2026-12-24 | never |
 | L-0182 | The readings of AC11, AC50, AC52, J1, J14 and rule (x) in the eight older entries superseded here still hold as those entries word them. … | 2026-12-24 | never |
+| L-0183 | 4A. S-033 is frozen. The mend for slow downloads goes first and by itself, with a trial page that asks one thing: can the owner's … | 2026-12-24 | never |
+| L-0184 | The limit is 4 minutes, counted from the tap, for Service-Desk's files as they stand at the freeze. That the records land and the grey … | 2026-12-24 | never |
 
 ### project
 | ID | Decision | Since | Expires |

@@ -17,7 +17,7 @@ test('S-031 AC4, s031-glass-foot', { concurrency: 2 }, async (t) => {
     });
     await t.test(`${dark ? 'dark' : 'light'}: a ready-made list's "As of…", and one that can't be checked for withdrawal`, async (u) => {
       const w = await world(u); w.ready(); const live = w.gh.hold(not(release)); const p = await phone(w); const s = await p.at(P(SD), { dark, wait: false }); await s.greyed(30000); await s.pace(1); await s.rest(); const worst = {}; assert.match((await s.line() || {}).t || '', /As of 11:42 am, checking for anything newer/); await down(s, dark, worst, 'a ready-made list');
-      w.gh.fail(stopRead(w), { left: 1e9, status: 502 }); live(); await s.pace(20); await s.until('the line that says it cannot check', (o) => /Can't check whether this list was withdrawn/.test(o.text), 60000); await s.pace(1); await s.rest(); assert.match((await s.line() || {}).t || '', /As of 11:42 am\. Can't check whether this list was withdrawn, so it stays grey\./); await down(s, dark, worst, 'withdrawn or not'); verdict(u, worst, ['foot', 'footdot'], 15); assert.deepEqual(p.errors, []);
+      w.gh.fail(stopRead(w), { left: 1e9, status: 502 }); live(); await s.pace(20); await s.until('the line that says it cannot check', (o) => /Can't check whether this list was withdrawn/.test(o.text), 60000); await s.pace(1); await s.rest(); assert.match((await s.line() || {}).t || '', /As of 11:42 am\. Can't check whether this list was withdrawn, so it stays grey\./); await down(s, dark, worst, 'withdrawn or not'); verdict(u, worst, ['foot', 'footdot'], 10); assert.deepEqual(p.errors, []);
     });
   }
 });

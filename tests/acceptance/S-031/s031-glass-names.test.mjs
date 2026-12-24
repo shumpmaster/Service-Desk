@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { world, phone, SD, P, token, rgb, far } from './s031-lib.mjs';
 import { sweep, places, looks, verdict } from './s031-ink.mjs';
 
-const PLAN = { names: { need: 4.5 }, lines: { need: 3, but: ['names', 'rings', 'points', 'arrow', 'ahead', 'dots', 'now', 'icons', 'discs'] }, ahead: { need: 3, but: ['names', 'rings', 'points', 'arrow', 'lines', 'dots', 'now', 'icons', 'discs'] }, rings: { need: 3, but: ['names', 'lines', 'ahead', 'points', 'arrow'] }, points: { need: 3, but: ['names', 'lines', 'ahead', 'rings', 'arrow'] }, arrow: { need: 3, but: ['names', 'lines', 'ahead', 'rings', 'points'] } };
+const DRAWN = ['names', 'lines', 'ahead', 'edge', 'rings', 'points', 'win', 'arrow', 'dots', 'now', 'icons', 'discs']; const but = (k) => DRAWN.filter((n) => n !== k);
+const PLAN = { names: { need: 4.5, but: but('names') }, lines: { need: 3, but: but('lines') }, ahead: { need: 3, but: but('ahead') }, edge: { need: 3, but: but('edge'), color: ['accent-text'] }, rings: { need: 3, but: but('rings') }, points: { need: 3, but: but('points'), color: ['accent-text'] }, arrow: { need: 3, but: but('arrow'), color: ['accent-text'] } };
 
 test('S-031 AC4, s031-glass-names', { concurrency: 2 }, async (t) => {
   const w = await world(t); const p = await phone(w); await Promise.all([false, true].map((dark) => t.test(`${dark ? 'dark' : 'light'}: every word on the lanes and on the plan's map, at least 4.5:1`, async (u) => {
@@ -17,6 +18,6 @@ test('S-031 AC4, s031-glass-names', { concurrency: 2 }, async (t) => {
     // The chip's three parts stand on one solid ground in the card's colour.
     const ground = await s.x(() => { const c = window.__b.chip(); if (!c) return null; for (let e = c; e && e !== window.__b.card(); e = e.parentElement) { const q = getComputedStyle(e).backgroundColor; if (!window.__x.clear(q)) return q; } return 'none'; }); if (!ground) errs.push('the setting: no milestone\'s chip'); else if (!/^rgb\(/.test(ground) || far(rgb(ground), dark ? [28, 28, 30] : [255, 255, 255]) > 2) errs.push(`the chip's ground is ${ground}`);
     const plan = {}; await s.ahead(); const y0 = await s.x(() => scrollY); for (let k = 0; k < 11; k += 1) { await s.to(y0 - 20 * k); await s.shown(); if (!(await s.map('plan'))) break; await looks(s, PLAN, plan, { dark, where: 'the plan\'s map' }); }
-    if (Object.values(met).some((n) => !n)) errs.push(`the setting: ${JSON.stringify(met)} read`); verdict(u, worst, ['names', 'chip'], 5); verdict(u, plan, ['names', 'lines', 'ahead', 'rings'], 2); assert.deepEqual([...new Set(errs)].slice(0, 10), []); await s.page.close();
+    if (Object.values(met).some((n) => !n)) errs.push(`the setting: ${JSON.stringify(met)} read`); verdict(u, worst, ['names', 'chip'], 5); verdict(u, plan, ['names', 'lines', 'ahead', 'edge', 'rings', 'points', 'arrow'], 2); assert.deepEqual([...new Set(errs)].slice(0, 10), []); await s.page.close();
   }))); assert.deepEqual(p.errors, []);
 });

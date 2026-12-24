@@ -5,14 +5,14 @@ import { execFileSync } from 'node:child_process';
 import { DESK, HERE, HEAD, ROOT } from './s032-env.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import { world, part, sleep, SD, ML, OWNER, P, E, NOW, HOUR, stopRead, clock, listLines, stopRecord, STOP_FILE } from '../S-027/s027-world.mjs';
+import { world, part, sleep, SD, ML, OWNER, P, E, NOW, HOUR, stopRead, clock, listLines, stopRecord, STOP_FILE, not, release } from '../S-027/s027-world.mjs';
 import { read } from '../S-027/s027-set.mjs';
 import { longDesk, lengthen, waiting, LONE } from './s032-samples.mjs';
 import { bytesToHead, open, rowsOf, stepsOf, newestOf, round, time } from './s032-file.mjs';
 import { startLine } from './s032-line.mjs';
 import { file } from './s032-standin-head.mjs';
 
-export { part, sleep, SD, ML, OWNER, P, E, NOW, HOUR, stopRead, clock, listLines, stopRecord, STOP_FILE, LONE, DESK, open, read, rowsOf, stepsOf, newestOf, round, time, lengthen, waiting };
+export { not, release, part, sleep, SD, ML, OWNER, P, E, NOW, HOUR, stopRead, clock, listLines, stopRecord, STOP_FILE, LONE, DESK, open, read, rowsOf, stepsOf, newestOf, round, time, lengthen, waiting };
 export const LOADING = 'Some steps here are still loading…'; export const HAVENT = 'Some steps here haven\'t loaded.'; const page = path.join(HERE, 's032-standin-page.mjs');
 export const COMMIT = (sha) => `${OWNER}/${SD}/commit/${sha}`; export const LONE_STEP = `${OWNER}/${SD}/stop/queue/${LONE}-stop-1.md`;
 // A page file of the desk as it was before any of S-032's work, at 85c101a4 (`old`). None for the server's own answers.
@@ -38,7 +38,7 @@ export const hides = (w, on) => { w.line.off = on; return w.device.context.setOf
 // Everything the list draws, top to bottom, with every fold open and every earlier step brought up. In the page:
 // `open()` opens what is shut, one round, and says whether it opened anything; `read()` reads the lines.
 const reader = () => {
-  const list = () => document.querySelector('[data-k="tl-list"]'); const all = (s, r) => [...r.querySelectorAll(s)]; const vis = (e) => e.getClientRects().length > 0; const words = (e) => (e.innerText || '').replace(/[’]/g, '\'').replace(/\s+/g, ' ').trim();
+  const list = () => document.querySelector('[data-k="tl-list"]'); const all = (s, r) => [...r.querySelectorAll(s)]; const vis = (e) => e.getClientRects().length > 0; const kind = (e) => [...e.classList].filter((c) => c !== 'is-centre').sort().join(' '); const words = (e) => (e.innerText || '').replace(/[’]/g, '\'').replace(/\s+/g, ' ').trim();
   window.__s032 = {
     open() {
       const l = list(); if (!l) return 0; let n = 0; const e = l.querySelector('[data-k="tl-earlier"]'); if (e && vis(e) && !e.disabled) { e.click(); n += 1; }
@@ -46,11 +46,20 @@ const reader = () => {
     },
     read() {
       const l = list(); if (!l) return []; const out = []; const deep = (e) => { const up = []; for (let p = e.parentElement; p && p !== l; p = p.parentElement) if (p.matches('.tl-lv,[data-event]')) up.push(p.dataset.event || p.dataset.row); return up.reverse().join(' > '); };
-      const walk = (e) => { if (!vis(e)) return; if (e.dataset.event) { const c = e.cloneNode(true); for (const x of all('[data-event]', c)) x.remove(); out.push({ is: 'row', id: e.dataset.event, row: e.dataset.row, in: deep(e), text: (c.textContent || '').replace(/[’]/g, '\'').replace(/\s+/g, ' ').trim() }); } else if (e.classList.contains('tl-lv')) { const h = e.querySelector(':scope > .hd'); out.push({ is: 'level', row: e.dataset.row, in: deep(e), text: h ? words(h) : '' }); } else if (/^Some steps here (are still loading…|haven't loaded\.)$/.test(words(e))) { out.push({ is: 'loading', in: deep(e), text: words(e) }); return; } for (const x of e.children) walk(x); };
+      const walk = (e) => { if (!vis(e)) return; if (e.dataset.event) { const c = e.cloneNode(true); for (const x of all('[data-event]', c)) x.remove(); out.push({ is: 'row', id: e.dataset.event, row: e.dataset.row, kind: kind(e), in: deep(e), text: (c.textContent || '').replace(/[’]/g, '\'').replace(/\s+/g, ' ').trim() }); } else if (e.classList.contains('tl-lv')) { const h = e.querySelector(':scope > .hd'); out.push({ is: 'level', row: e.dataset.row, in: deep(e), text: h ? words(h) : '' }); } else if (/^Some steps here (are still loading…|haven't loaded\.)$/.test(words(e))) { out.push({ is: 'loading', in: deep(e), text: words(e) }); return; } for (const x of e.children) walk(x); };
       for (const x of l.children) walk(x); return out;
     },
   };
 };
+// The loading lines on the page, by their words, whatever stands inside them: the innermost element that reads so. Put
+// in the page as `window.__still()`.
+export const stills = (s) => s.page.evaluate(() => { const says = (e) => /^Some steps here (are still loading…|haven't loaded\.)$/.test((e.textContent || '').replace(/[’]/g, '\'').replace(/\s+/g, ' ').trim()); window.__still = () => [...document.querySelectorAll('[data-k="tl-list"] *')].filter((e) => says(e) && e.getClientRects().length && ![...e.children].some(says)); });
+// The words of the tab that says what waits on the owner, and the wait until the desk's own reads have all come: the page
+// then tags the commits that filed it. Nothing of this comes from the list's file (S-027 AC6).
+export const needs = (s) => s.page.evaluate(() => { const e = document.querySelector('[data-k="tl-tab-needs"]'); return e ? e.getAttribute('aria-label') : ''; });
+export async function known(s) { await s.until('what waits on the owner, all read', async () => /^Needs you, (\d+ waiting|nothing)/i.test(await needs(s)), 15000); await s.page.waitForTimeout(800); }
+// No frame, from the head's first rows until the list's file was all in, had rows and no grey.
+export async function staysGrey(w, s) { const a = w.line.lists().filter((x) => x.project.endsWith(SD) && x.done !== null).map((x) => x.done); const until = a.length ? Math.min(...a) : Infinity; const bad = (await s.frames()).filter((f) => f.project && f.project.endsWith(SD) && f.ids.length && f.grey === false && f.t < until); if (bad.length) throw new Error(`the head's rows lost their grey at ${new Date(bad[0].t).toISOString().slice(11, 19)}, with the list's file not all in`); }
 export async function everything(s) { await s.page.evaluate(reader); let still = 0; for (let i = 0; i < 200 && still < 4; i += 1) { const n = await s.page.evaluate(() => window.__s032.open()); await s.page.waitForTimeout(n ? 60 : 50); still = n ? 0 : still + 1; } return s.page.evaluate(() => window.__s032.read()); }
 // What the page drew, one after another: the rows of which set, or none.
 export const states = async (s) => { const out = []; for (const f of await s.frames()) if (f.project) { const k = f.ids.length ? `rows as of ${(f.asOf || '').slice(6, 14).trim()}` : 'none'; if (out.at(-1) !== k) out.push(k); } return out; };

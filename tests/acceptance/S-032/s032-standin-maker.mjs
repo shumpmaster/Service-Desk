@@ -12,7 +12,7 @@ const F = process.env.S032_DESK; const a = {}; for (let i = 2; i < process.argv.
 const run = (o) => { const r = spawnSync(process.execPath, [tool, ...Object.entries(o).flatMap(([k, v]) => [`--${k}`, v])], { stdio: ['inherit', 'inherit', 'inherit'], env: { ...process.env, NODE_OPTIONS: '' } }); if (r.status !== 0) process.exit(r.status ?? 1); };
 const list = (d) => fs.readdirSync(d).find((f) => f.includes(a.commit) && f.endsWith('-list.json.gz')); const open = (f) => zlib.gunzipSync(fs.readFileSync(f)).toString();
 if (a.out) {
-  run(a); const n = list(a.out); if (n) { const f = path.join(a.out, n); fs.writeFileSync(f, file(JSON.parse(open(f)), headOf, (t) => console.log(t))); } process.exit(0);
+  run(a); const n = list(a.out); if (n) { const f = path.join(a.out, n); fs.writeFileSync(f, file(JSON.parse(open(f)), headOf, (t) => { console.log(t); if (F !== 'prints-only' && process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${t}\n`); })); } process.exit(0);
 }
 const theirs = open(path.join(a.against, list(a.against))); const o = JSON.parse(theirs); const { head, ...bare } = o;
 { // today's comparison, over the same set without its head

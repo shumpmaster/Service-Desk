@@ -14,7 +14,7 @@ export const run = (file, args, env = {}) => new Promise((k) => { const c = spaw
 export async function make(sample, { commit = tip(sample), pulls = [], fault = null, against = null } = {}) {
   const dir = fs.mkdtempSync(path.join(scratch(), 'hd-')); const f = (n) => path.join(dir, n); const out = against || f('out'); if (!against) fs.mkdirSync(out); fs.writeFileSync(f('pulls.json'), JSON.stringify(pulls)); fs.writeFileSync(f('stop.json'), stopRecord()); fs.writeFileSync(f('summary'), '');
   const r = await run(MAKER, ['--project', `${OWNER}/${sample.name}`, '--clone', sample.dir, '--commit', commit, '--pulls', f('pulls.json'), '--stop', f('stop.json'), '--now', '2026-12-20T17:42:00Z', '--run', '77', against ? '--against' : '--out', out], { GITHUB_STEP_SUMMARY: f('summary'), ...(fault ? { S032_FAULT: fault, NODE_OPTIONS: `--import=${pathToFileURL(path.join(HERE, 's032-hook.mjs')).href}` } : {}) });
-  const n = fs.readdirSync(out).find((x) => x.endsWith('-list.json.gz')); return { code: r.code, said: `${r.said}\n${fs.readFileSync(f('summary'), 'utf8')}`, dir: out, commit, name: n, files: fs.readdirSync(out).sort(), ...(n ? open(fs.readFileSync(path.join(out, n))) : {}) };
+  const n = fs.readdirSync(out).find((x) => x.endsWith('-list.json.gz')); const summary = fs.readFileSync(f('summary'), 'utf8'); return { code: r.code, summary, said: `${r.said}\n${summary}`, dir: out, commit, name: n, files: fs.readdirSync(out).sort(), ...(n ? open(fs.readFileSync(path.join(out, n))) : {}) };
 }
 // The list's file, taken apart. `line`: its first line, if a line break ends it and a brace closes it; `head`: its head.
 export function open(bytes) {

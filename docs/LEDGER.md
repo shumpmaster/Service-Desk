@@ -2470,3 +2470,19 @@ options_considered: an entry each, which the digest has no room for
 decided_by: chief-of-staff (L-0070)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0178 — S-030's areas take its operating notes, and its pull request carries two trial pages
+date: 2026-12-24
+type: ruling
+supersedes: []
+spec: S-030
+scope: P-005
+expires: never
+asked: S-030 AC7 asks for operating notes and a step in the weekly hand check, and its "Areas touched" names no handover file. S-031's and S-032's first steps are trial pages for the owner's iPhone, which need a preview.
+decision: S-030's areas are widened to the two notes. The trial pages ride in its pull request, linked from nowhere and touching nothing of the desk's, so the owner has one merge and one deploy fewer. No criterion changes. S-032 is not frozen by this.
+extends_scope: docs/handover/P-005/branch-map.md, docs/handover/P-005/ready-made-lists.md
+licenses_next: S-030's pull request, under the owner's verdict
+options_considered: a pull request of its own for the trial pages, one more round for the owner
+decided_by: chief-of-staff (L-0070)
+proposed_by: chief-of-staff
+reversibility: reversible

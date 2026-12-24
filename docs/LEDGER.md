@@ -2636,12 +2636,12 @@ reversibility: reversible
 ## L-0189 — Cloudflare's chart can't show the file's own processor time, so one clean reading comes before the workflow change
 date: 2026-12-24
 type: ruling
-supersedes: []
+supersedes: [L-0186, L-0187]
 spec: S-033
 scope: P-005
 expires: never
 asked: L-0187 has the server's time for today's records read before Service-Desk's workflow change is put to the owner. The owner's screenshots (11:28 and 11:29) mix every call of the desk: in the shorter range half took 4.9 ms or less, three in four 7.5 or less, the slowest about 21; over the past day the slowest took about 100; of 139 calls none failed. (The label says ms, but the figures are thousandths of one.) Run here, the file's call needs under 1 ms for the 7.1 MB file as for the small one, and about 8 in a fresh start.
-decision: The chart is not proof either way, so the owner is asked for one of the list trial alone, which makes only the file's calls. The slow calls are likely the desk's others; that those pass 10 ms is not new, and is settled before anything goes live (L-0157).
+decision: The chart is not proof either way, so the owner is asked for one of the list trial alone, which makes only the file's calls. The slow calls are likely the desk's others; that those pass 10 ms is not new, and is settled before anything goes live (L-0157). L-0187's order and its stop at 10 ms stand as it words them, and so do L-0186's findings: the owner's iPhone opens the smaller file, S-032's build waits for the owner's word on "Too fast to tell", and the plain map's recording is still owed.
 licenses_next: the owner's clean reading, then Service-Desk's workflow change
 options_considered: put the change to the owner on the mixed chart (L-0187's stop could not then be judged)
 decided_by: chief-of-staff (L-0070)

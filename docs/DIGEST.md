@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-24: 118 active rulings and 0 kills, from 188 ledger entries.
+As of 2026-12-24: 116 active rulings and 0 kills, from 188 ledger entries.
 
 ## Active rulings
 
@@ -86,8 +86,6 @@ As of 2026-12-24: 118 active rulings and 0 kills, from 188 ledger entries.
 | L-0183 | 4A. S-033 is frozen. The mend for slow downloads goes first and by itself, with a trial page that asks one thing: can the owner's … | 2026-12-24 | never |
 | L-0184 | The limit is 4 minutes, counted from the tap, for Service-Desk's files as they stand at the freeze. That the records land and the grey … | 2026-12-24 | never |
 | L-0185 | It does not. The plan's words that the job "must know the new name where it looks for a set" (specs/S-033.md:84) are read as: it … | 2026-12-24 | never |
-| L-0186 | The owner's screenshot (8:59, 5G, iOS 27.3) says "Your phone can open the tighter file", so the second part of S-033 is built. S-032's trial … | 2026-12-24 | never |
-| L-0187 | The desk's code is merged first; phones then ask for the packed file and get today's. The time the server needs for today's records, which … | 2026-12-24 | never |
 | L-0188 | Medians, five openings each with the smaller file and three each with main's desk, same setting. Service-Desk on weak: grey 48.3 s, was 63.3 (limit … | 2026-12-24 | never |
 | L-0189 | The chart is not proof either way, so the owner is asked for one of the list trial alone, which makes only the file's calls. … | 2026-12-24 | never |
 

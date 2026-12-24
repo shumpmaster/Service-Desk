@@ -14,11 +14,11 @@ No job runs them: the desk's own build runs only the Builder's tests in tests/de
 
 ## How to run
 
-`S018_CLONES=<folder of the clones> node --test tests/acceptance/S-027/` from the repository root. It runs each part in a process of its own, two side by side (`S027_PARTS=1` on a busy machine); a part takes about a minute, the whole two to four. One part: `node --test tests/acceptance/S-027/s027-jumps.test.mjs`. Without `S018_CLONES` J3's check of the other two projects' workflows is left out, and s027-grey.test.mjs fails, naming it.
+`S018_CLONES=<folder of the clones> node --test tests/acceptance/S-027/` from the repository root. It runs each part in a process of its own, two side by side (`S027_PARTS=1` on a busy machine); a part takes about a minute, the whole two to four. One part: `node --test tests/acceptance/S-027/s027-jumps.test.mjs`. Without `S018_CLONES` J3's check of the other two projects' workflows is left out, and s027-grey.test.mjs and s027-pulls.test.mjs fail, naming it.
 
 It needs Node 22, Python 3 with PyYAML, Git, Playwright (beside `node`, or its folder in `S027_PLAYWRIGHT`) and Chromium (/opt/pw-browsers/chromium, Playwright's own, or `S027_CHROMIUM`). Samples are small repositories made in `TMPDIR` and removed at the end. S-025's runner (tests/acceptance/S-025/run.cjs) stands beside this one, unchanged, and is still the run for AC12.
 
-**AC1's two times are measured, not tested, once before the release and not with the rest:** `S018_CLONES=<folder> node tests/acceptance/S-027/s027-measure.mjs`, on a machine doing nothing else, about 15 to 25 minutes. It holds AC1's exact setting, prints each median, limit and spread and whether the slowing reached the page's worker, and ends with 1 if a median misses. `--code one` uses the column for the code in one file. The desk is served as Cloudflare serves it, over HTTP/2 and with its compression (s027-edge.mjs, with the sources), as the trial behind AC1's limits served it; the ready-made file is gzip already and goes out as it is. Each line gives the bytes sent. Before 23 December 2026 it sent the code uncompressed over HTTP/1.1, 2.4 MB where the site sends about 0.8. No limit, delay, speed or sample changed. It needs `openssl`.
+**AC1's two times are measured, not tested, once before the release and not with the rest:** `S018_CLONES=<folder> node tests/acceptance/S-027/s027-measure.mjs`, on a machine doing nothing else, about 15 to 25 minutes. It holds AC1's exact setting, prints each median, limit and spread and whether the slowing reached the page's worker, and ends with 1 if a median misses. `--code one` uses the column for the code in one file. The desk is served as Cloudflare serves it, over HTTP/2 and with its compression (s027-edge.mjs, with the sources), as the trial behind AC1's limits served it; the ready-made file is gzip already and goes out as it is. Each line gives the bytes sent. Before 23 December 2026 it sent the code uncompressed over HTTP/1.1, 2.4 MB where the site sends about 0.8. No limit, delay, speed or sample changed. **Before 24 December 2026 it opened the projects without their pull requests, so every time given for the grey till then was too short for the live desk.** Now it holds every one main's history tells of; `--pulls <folder>` adds the open ones and those closed without merging, from pages of GitHub's `/pulls?state=all` kept there. It needs `openssl`.
 
 ## Files
 
@@ -38,6 +38,7 @@ It needs Node 22, Python 3 with PyYAML, Git, Playwright (beside `node`, or its f
 | s027-unfinished.test.mjs | AC4, as L-0157 reads it: a phone holding an unfinished read | red on main at 69906540: the set is never asked for |
 | s027-grey.test.mjs | AC1, AC4: each project as it was at the freeze ends its grey within the first minute's calls | red on main at 15c9e231 for Model-Lab and Personal-Org-Operating-Model, green for all three at 1d9bd2bd; with 45 questions waiting in Service-Desk, red at both, and with 120 red at 1d9bd2bd |
 | s027-place.test.mjs | AC2: the row at the pointer stays through a later read, on a page left alone | red on main at 15c9e231: some reads take the row away |
+| s027-pulls.test.mjs | AC1's grey, AC2, AC8's 12 calls | not only before the build: a third page of pull requests waits for a later minute |
 | s027-measure.mjs | AC1 | there is no set to measure (it says so and ends with 2) |
 
 These pass before the build and must go on passing: the judge's own test (jumps), "its row is rolled into another" and "Could not be found" (jumps), "Nothing needs you" and "on home nothing asks" (count), "within a second" (set), the guard for a list with no set (stop), and the workflow check's own test (job).
@@ -156,10 +157,23 @@ s027-grey.test.mjs opens each real project, at AC1's commits and one push behind
 
 - a grey of 20 to 50 seconds, past AC1's limit but no wait for the next minute;
 - a weak signal, a slow phone or GitHub's own delays: it has none of them (s027-measure.mjs has all three);
-- pull requests: the clones hold none;
+- pull requests: this one opens the projects without them (s027-pulls.test.mjs has them);
 - the projects as they grow after the freeze: it opens them at AC1's commits.
 
 `S027_DESK=right` has not been run on the three real projects, only on the made-up cases; that they can pass is shown by the desk at 1d9bd2bd. On a busy machine, run the file alone before believing a red.
+## As many pull requests as a real project has (AC1, AC2)
+
+Service-Desk has 566 pull requests on 24 December 2026, 555 of them opened by the freeze. With them, a new phone's grey went after about 128 seconds, not 20, and no check here saw it: the clones hold none, and the stand-in GitHub gave the few a check merged on one page. s027-pulls.mjs now pages them as GitHub does, for whatever order, states and page size the desk asks with (forwards: it refuses `last` and `before`, and says so), and s027-pulls.test.mjs holds two things.
+
+- **The grey goes within AC1's 20 seconds of the tap,** with 555 of them (AC1: "each project at its size at the freeze"), on the real Service-Desk at AC1's commits (needs `S018_CLONES`, and fails without it) and on a made-up project with 45 questions waiting. The setting is no harder than AC1's normal signal: GitHub's delays as AC1 has them, the second part landing 8 seconds after the tap, as its 5.2 MB would (specs/S-027.md, Facts), a phone that isn't slowed and no limit on the line. So a red here is past AC1 too; a green says nothing of a slow phone or a weak signal, which s027-measure.mjs measures. No minute before the grey goes holds more than AC8's 12 calls for the project's files and pull requests.
+- **It never goes sooner than what those pages tell** (AC2). The newest pull request was opened and closed since the list was made, and an older one closed since: the 291st from the newest and the 266th from the oldest, so on the third page of a hundred whichever come first. With every page after the first held for 45 seconds of the page's clock, or refused for 60, or all after the first two hundred held, the grey may go only if the page knows both. So a desk that reads or waits for two pages alone is red. A desk that asks for the last changed first, and so needs no later page, passes too.
+
+**The oldest one waits for a ruling, and is skipped until then.** S-027's J2 has "pull requests that are open or have changed since" read again before the grey goes, with no limit; S-001's J12 has the desk read the newest 300 by opening date. The two frozen texts disagree on two cases, both older than those 300 and changed since the list was made: a pull request open then and closed without merging since, and one closed already and changed since, as by new words in its description. The test holds the first. What the page showed of it when run, before the mend (cab277a7) and on it (fd4eeef8): once the grey had gone, nothing at all. Its row was gone from the list, and its own address said "Can't find that event in what the desk has read". The second was not run. The last test in the file holds J2's words on it. `S027_OLDEST=1` runs it; without that it is skipped, with this reason. The ruling says whether it is then run always or goes.
+
+Growth past the freeze's size is not held to the 20 seconds: AC1 doesn't speak of it.
+
+**Where they come from.** The real project's 541 merged ones are read from main's own history: number, title, description, files, tip and time. Git holds neither a branch's name nor the time it was opened, so those are made up, and so are the rest: closed without merging, each with a description as long as the project's mean, 1,700 letters. Nothing recorded from GitHub is kept here.
+
 ## A page left alone (AC2)
 
 On 23 December 2026 S-030's checks found the desk losing its place: a page opened at an event and left untouched scrolled itself about 2,500 px away when a later read brought a new commit, at some reads and not at others. s027-place.test.mjs opens four phones at events up and down the list, six times over, each round resting half a second longer before the commit, and follows every page through two such reads: 48 in all. The row must end within 3 px of where it stood from the pointer's mark, and marked.
@@ -173,7 +187,7 @@ On 23 December 2026 S-030's checks found the desk losing its place: a page opene
 
 ## Not covered here
 
-- **AC1**, measured apart (above). The clones hold no pull requests, so the measured lists have none.
+- **AC1**, measured apart (above); its 20 seconds for the grey also stand in s027-pulls.test.mjs, on an easier setting.
 - **Only a real iPhone shows** AC1's times, AC6's wait, AC7's closing and hiding by iOS, and AC10's and AC11's taps with Safari's own scrolling. Chromium stands in for it here.
 - **Only GitHub and Cloudflare show** that the job runs, puts the second part up first, keeps the newest three sets of two versions, deletes withdrawn files when run by hand and reads the stop record with no key; the desk's key on a release's file; the processor time a call; and AC9's 30 and 5 minutes. J3's check reads the workflow, no more.
 - **AC9's weekly report, its rule for withdrawing back to the last clean check, and the operating notes** are records and work of the Chief of Staff's. `--against` is the part that is code.

@@ -1,4 +1,4 @@
-// S-028's own values, copied from the frozen spec (specs/S-028.md AC7, AC8 with the Lighter glass, L-0172): the one list the checks compare the desk
+// S-028's own values, copied from the frozen spec (specs/S-028.md AC7, AC8, whose glass is now the Lighter one of specs/S-031.md, part A, by L-0172): the one list the checks compare the desk
 // and the design library with. Check author. Not a test file.
 export const GLASS = {
   light: {

@@ -35,7 +35,7 @@ Not test files: run.cjs (the runner), s028-lib.mjs (the phone's reading of the b
 
 - The bar: a button named "Needs you, …" as the badge is, at the screen's right edge. The panel: `role="dialog"` while open and not after, with a heading "Needs you N".
 - Each waiting card: `[data-wait]` with its step, in the panel and on the tab. Each row: `[data-event]`; the pointer: `.tl-centre`; a greyed list: S-027's `reading` class.
-- **An icon is drawn in `currentColor`**, as today's are: the icon check finds its pixels by giving it another colour.
+- **An icon is an `svg` drawn in `currentColor`**, as today's are: the icon check finds its pixels by giving it another colour.
 - Names of today's desk that must stay: `.tl-tabbar`, `.tl-mc`, `.tl-pill.proj`, `.tl-lv`, `[data-row]`, `[data-k="tl-round-now"]` (the round button, whatever its spoken name) and `[data-k="tl-list"]`; the spoken names Back, Bell, More, "What the words mean", ": switch project" and ": go to a phase".
 - **The owner's scroll and the desk's own.** S-027's desk moves the page by itself to hold the reader's row as a read lands (16 px in the samples). That is no scroll of the owner's, so it may not draw the bar back: AC3, "A read that changes nothing never moves it". Tell the two apart by where the desk itself put the page, which S-027's code already notes (`landedY` and `deskY`, src/public/timeline.js:986-1001), not by how long ago the owner touched it: after a flick an iPhone tells the page only of its scrolling, for a second or more, and the bar stays drawn back all that while. Two checks hold this, one each way: a read that lands, and a glide.
 - Made-up rows go through `node tests/desk/S-018/adapter.mjs`, its `view` case.
@@ -47,7 +47,7 @@ Not test files: run.cjs (the runner), s028-lib.mjs (the phone's reading of the b
 
 **The panel at Show on timeline** is no dialog by the second frame after the tap, whatever its slide.
 
-**An icon's contrast** (S-020 AC17's 3:1) is measured against the 1 px (two picture points) just outside the icon's drawn edge, wherever the page stands, the project's solid "Change the order" button behind it included. The approved glass alone does not reach it there (2.1:1 to 2.6:1). How it is met is the Builder's choice; in the proof a soft 1 px halo in the surface colour does it, 3.7:1 at the least, light and dark. The glass's own values are held exactly, apart from that edge.
+**An icon's contrast** (S-020 AC17's 3:1) is measured against the 1 px (two picture points) just outside the icon's drawn edge, wherever the page stands, the project's solid "Change the order" button behind it included. The glass alone does not reach it there: 2.1:1 to 2.6:1, measured here on the first glass, before the Lighter one of specs/S-031.md, part A. How it is met is the Builder's choice; in the proof a soft 1 px halo in the surface colour does it. On the first glass that gave 3.7:1 at the least. For the Lighter one the figures are the Definer's, from this check on a copy of the build: 3.90:1 in light and 3.25:1 in dark (specs/S-031.md, part A). The glass's own values are held exactly, apart from that edge.
 
 ## Tests that need S-027's parts
 

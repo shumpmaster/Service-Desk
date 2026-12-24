@@ -2454,3 +2454,19 @@ options_considered: none put
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-24: "keep going and bring me the fix when it's ready")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0177 — S-027's and S-028's areas take their operating notes and the joined desk's fingerprints
+date: 2026-12-24
+type: ruling
+supersedes: [L-0152, L-0175]
+spec: S-027
+scope: P-005
+expires: never
+asked: The long grey's mend (L-0176) changes S-027's operating notes and src/joined.json, which its "Areas touched" does not list, as S-028's build did (L-0175) and the weekly check's (L-0152).
+decision: S-027's areas are widened to the two. What L-0175 and L-0152 widened stays so, and V9's sample script stays owed (L-0152). No criterion changes; src/joined.json is written by the join, never by hand.
+extends_scope: docs/handover/P-005/ready-made-lists.md, src/joined.json
+licenses_next: the long grey's pull request, under the owner's verdict; V9's sample before M7 is accepted
+options_considered: an entry each, which the digest has no room for
+decided_by: chief-of-staff (L-0070)
+proposed_by: chief-of-staff
+reversibility: reversible

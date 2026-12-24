@@ -276,16 +276,20 @@ test('3 (Design B1): on the page a name is in sight while its lane is, inside th
   // below the button's line, only the frame's edge holds it
   const [x3] = placeLabels([{ x0: 304, x1: 700, w: 120, y: 75, top: 64 }], view);
   assert.ok(x3 + 120 <= 660 - 6 && x3 >= 304, `${x3}: inside the frame`);
-  // never stepped before its lane's first station (sweep): beside the button it is cut to the room from there, else
-  // hidden while the frame has no room for it
+  // never stepped before its lane's first station (sweep): it is cut to the room from there (S-030 AC4: as much of each as
+  // fits), else hidden while even a cut name has none
   assert.deepEqual(placeLabels([{ x0: 500, x1: 900, w: 120, y: 35, top: 24 }], view), [{ x: 500, w: 92 }]);
   assert.deepEqual(placeLabels([{ x0: 560, x1: 900, w: 120, y: 35, top: 24 }], view), [null]);
-  assert.deepEqual(placeLabels([{ x0: 600, x1: 900, w: 120, y: 75, top: 64 }], view), [null]);
+  assert.deepEqual(placeLabels([{ x0: 600, x1: 900, w: 120, y: 75, top: 64 }], view), [{ x: 600, w: 54 }]);
+  assert.deepEqual(placeLabels([{ x0: 620, x1: 900, w: 120, y: 75, top: 64 }], view), [null]);
   // two on one line that would touch: the second steps right of the first
   const [a, b] = placeLabels([{ x0: 304, x1: 900, w: 120, y: 75, top: 64 }, { x0: 330, x1: 900, w: 80, y: 75, top: 64 }], view);
   assert.ok(b >= a + 120 + 8, `${a}, ${b}: not on each other`);
-  // a name with no room on its line is hidden, never cut at the edge or drawn on another
-  assert.deepEqual(placeLabels([{ x0: 304, x1: 900, w: 400, y: 75, top: 64 }], view), [null]);
+  // a name wider than the frame is cut inside its edge, never by it
+  assert.deepEqual(placeLabels([{ x0: 304, x1: 900, w: 400, y: 75, top: 64 }], view), [{ x: 304, w: 350 }]);
+  // as its lane leaves at the left, the name is cut to what is left of the lane, then hidden, and never without its lane
+  const leaving = (x1) => placeLabels([{ x0: 0, x1, w: 120, y: 75, top: 64 }], view)[0];
+  assert.deepEqual([leaving(500), leaving(380), leaving(330), leaving(250)], [304, { x: 304, w: 76 }, null, null]);
   // the width before the page measures it
   assert.equal(nameWidth('3.1.2 Sprint PR #11'), Math.ceil(19 * 6.6) + 4);
 });

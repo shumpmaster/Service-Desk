@@ -98,15 +98,15 @@ test('2 (Design 2): beside a wide filter button a name steps left and is cut to 
   // a button so wide that a cut name would be narrower than CUT_MIN: hidden
   assert.deepEqual(placeLabels([{ x0: 0, x1: 300, w: 160, y: 35, top: 24 }], { ...view, button: { left: 4 + CUT_MIN + 8 - 1, bottom: 30 } }), [null]);
   assert.ok(placeLabels([{ x0: 0, x1: 300, w: 160, y: 35, top: 24 }], { ...view, button: { left: 4 + CUT_MIN + 8, bottom: 30 } })[0].w >= CUT_MIN);
-  // below the button's line a name is never cut at the frame's edge: hidden where it has no room, as before
-  assert.deepEqual(placeLabels([{ x0: 0, x1: 900, w: 400, y: 75, top: 64 }], view), [null]);
+  // below the button's line too a name is cut to its room, inside the frame's edge (S-030 AC4)
+  assert.deepEqual(placeLabels([{ x0: 0, x1: 900, w: 400, y: 75, top: 64 }], view), [{ x: 4, w: 320 }]);
   // two on the button's line: the second, after the first, takes what is left, cut
   const two = placeLabels([{ x0: 0, x1: 300, w: 60, y: 35, top: 24 }, { x0: 20, x1: 300, w: 120, y: 35, top: 24 }], view);
   assert.equal(two[0], 4);
   assert.ok(two[1] && two[1].x >= 4 + 60 + 8 && two[1].x + two[1].w <= 142, JSON.stringify(two));
 });
 
-test('2 (Design 2): cutName cuts the drawn name with "…", the code first, keeps the title, and draws it whole again', () => {
+test('2 (Design 2): cutName cuts the drawn name with "…", the words first and the number last (S-030 AC3), keeps the title, and draws it whole again', () => {
   const dom = installDom();
   try {
     const t = new FakeElement('text', dom.document);
@@ -120,14 +120,15 @@ test('2 (Design 2): cutName cuts the drawn name with "…", the code first, keep
     cd.append(' PR #11');
     t.append(title, no, 'Draw the map card', cd);
     const whole = t.textContent;
-    cutName(t, 90);
-    const drawn = t.childNodes.filter((c) => c !== title).map((c) => c.textContent).join('');
-    assert.ok(drawn.endsWith('…'), drawn);
-    assert.ok(drawn.startsWith('3.1.2 Draw'), drawn);
-    assert.ok(!drawn.includes('PR #11'), 'the code goes first');
-    assert.ok(nameWidth(drawn) <= 90, `${drawn}: within the room`);
+    const at = (w) => { cutName(t, w); return t.childNodes.filter((c) => c !== title).map((c) => c.textContent).join(''); };
+    const drawn = at(150);
+    assert.match(drawn, /^3\.1\.2 Draw[^…]*… PR #11$/, drawn);
+    assert.ok(nameWidth(drawn) <= 154, `${drawn}: within the room`);
+    assert.equal(at(90).replace(/\s+/g, ' '), '3.1.2 PR #11', 'the words are gone before either number');
+    assert.equal(at(60).trim(), 'PR #11', 'then the sprint\'s, and the pull request\'s number is the last to go');
+    assert.equal(at(40).trim(), 'PR…');
     assert.equal(title.textContent, '3.1.2 Draw the map card PR #11', 'the whole name stays in its title');
-    assert.equal(t.getAttribute('data-cut'), '90');
+    assert.equal(t.getAttribute('data-cut'), '40');
     cutName(t, null);
     assert.equal(t.textContent, whole, 'drawn whole again');
     assert.equal(t.hasAttribute('data-cut'), false);

@@ -20,14 +20,14 @@ import { readTimeline } from './lib/eventreader.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
 import { bodyOfWords, openList, PULLS_MAX } from './lib/pulls.js';
 import { parseWorkflowRuns } from './lib/records.js';
-import { lineMerges, mergesOf, pullsOfMerges } from './lib/pullcommits.js';
+import { carriersOf, lineMerges, mergesOf, pullsOfMerges } from './lib/pullcommits.js';
 import { endedInList, sessionFilesOf } from './lib/sessionevents.js';
 import { openedFile } from './lib/scheduler.js';
 import { eventsAt } from './lib/ready.js';
 // piece 13: the bell, its sheet and the last look, kept on this device only (J14, AC50)
 import { readLook, markSeen, bellModel, homeBell, bellSheetNode } from './lib/tl-bell.js';
 import { createFloat, ownMove } from './tl-float.js'; // S-028: the bar and the panel
-import { centreY, installMap, toPointer } from './lib/tl-map.js';
+import { centreY, installMap, keepCentre, toPointer } from './lib/tl-map.js';
 import { keptOrders, keepOrder } from './lib/tl-ahead.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -568,6 +568,26 @@ function readPage(desk, repo, pr, snap, nowMs) {
   return { value, building: false };
 }
 
+const carriedCache = new WeakMap();
+/**
+ * S-030 AC2: which pull request carried each merge into another branch to main (sha -> number), from the commits of main
+ * the page holds: worked out once for each list drawn, when its map is first drawn, and again after a read only while they
+ * do not reach the first commit yet. No read of its own.
+ */
+function carriers(events, pr, repo) {
+  const hit = carriedCache.get(events);
+  if (hit && (hit.whole || hit.version === pr.version)) return hit.of;
+  const numbers = new Map();
+  for (const e of events) {
+    if (e.kind !== 'merge' || e.project !== repo) continue;
+    const m = (e.links || []).map((l) => /\/pull\/(\d+)$/.exec(l)).find(Boolean);
+    if (m) numbers.set(e.id.slice(e.id.lastIndexOf('/') + 1), Number(m[1]));
+  }
+  const v = { ...carriersOf([...(pr.commits instanceof Map ? pr.commits.values() : [])], pr.head, (sha) => numbers.get(sha)), version: pr.version };
+  carriedCache.set(events, v);
+  return v.of;
+}
+
 const lastWholeOf = new WeakMap();
 /** Per desk, by project: { gen, files, waiting (J4's entries, ranked) } of the last read of its page that was whole. */
 function lastWhole(desk) {
@@ -726,6 +746,8 @@ export function deskWorld(built, desk, nowMs) {
       const sure = Boolean(pr && pr.asOf && whole) || Boolean(pr && pr.sure);
       if (whole) pages[repo].asOf = null;
       pages[repo].sure = sure;
+      // a ready-made list's merges move to their lanes in the one draw that ends its grey, never before it (S-030 AC2)
+      if (v && !pages[repo].asOf) pages[repo].carriers = () => carriers(v.events, pr, repo);
       Object.assign(unread, { plan: !whole && !sure, records: !whole && !sure, branches: !whole && !sure });
       // S-027 AC2: the records the list was last read whole with in this opening, and what waited on the owner then: Ahead
       // keeps their plan, greyed, while what is newer is read. A list taken away or replaced (`gen`) takes them with it
@@ -866,7 +888,7 @@ export function deskWorld(built, desk, nowMs) {
 export function pageOf(pl, world, home, view, opener = null) {
   const hp = home.projects.find((p) => p.project === pl.project) || {};
   const pg = (world && world.pages && world.pages[pl.project]) || { events: null, runsActive: null };
-  return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, levels: pg.levels, offMain: pg.offMain, files: pg.files, lastWhole: pg.lastWhole || null, paths: pg.paths, listHeld: pg.listHeld, sessions: pg.sessions, sessionsUnread: pg.sessionsUnread === true,
+  return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, levels: pg.levels, offMain: pg.offMain, carriers: pg.carriers ? pg.carriers() : null, files: pg.files, lastWhole: pg.lastWhole || null, paths: pg.paths, listHeld: pg.listHeld, sessions: pg.sessions, sessionsUnread: pg.sessionsUnread === true,
     runsActive: pg.runsActive, runsFailed: pg.runsFailed === true, more: pg.more === true, unreadParts: pg.unread || null,
     // S-025 AC3: the page's own reads failing past their third try: AC16's can't-read state, as of the read it shows (AC11;
     // L-0093: the list's read, never the desk's, so `page` marks it)
@@ -876,7 +898,7 @@ export function pageOf(pl, world, home, view, opener = null) {
     // a page that keeps no list (the portfolio): what home's read holds of it, its last move (M7 audit B2)
     lists: pg.lists !== false, lastMoved: pg.lists === false && hp.newest != null ? hp.newest : null,
     held: pg.held, heldAt: pg.heldAt,
-    reader: pl.reader, opened: pg.opened || null, runName: pg.runName, pullHead: pg.pullHead, pullChecks: pg.pullChecks, holdPage: pg.holdPage, version: pg.version,
+    reader: pl.reader, opened: pg.opened || null, runName: pg.runName, pullHead: pg.pullHead, drafts: pg.drafts, pullChecks: pg.pullChecks, holdPage: pg.holdPage, version: pg.version,
     opener: opener && opener.from ? { href: opener.from, label: opener.label } : null,
     unfinished: hp.state === 'checking' && pg.sure !== true, cantShow: hp.state === 'error', keptAt: hp.keptAt || (pg.failing ? pg.listAt : undefined),
     waiting: home.rows.filter((e) => e.project === pl.project), status: home.status,
@@ -975,6 +997,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       const find = (k) => (k ? document.querySelector(`[data-row="${CSS.escape(k)}"]`) : null);
       const before = find(anchorKey);
       const top = before ? before.getBoundingClientRect().top : null;
+      if (before) keepCentre(null); // the owner's own tap: the pointer goes back to the middle
       const onBar = Boolean(document.activeElement && document.activeElement.closest && document.activeElement.closest('.tl-nbar'));
       // view's node is already an element (Design 1): it replaces the place as it is
       old.replaceWith(api.view(location.hash, lastWorld).node);
@@ -1105,6 +1128,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     if (c && c.style) c.style.top = `${Math.round(centreY(window, document))}px`;
   };
   const bring = (find, alive) => {
+    keepCentre(null);
     let frames = 3;
     const step = () => {
       const el = alive() ? find() : null;
@@ -1159,7 +1183,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   const listRows = () => (document.querySelectorAll ? [...document.querySelectorAll('.tl-list [data-row]')] : []);
   /** What of a row is measured: a level's heading stands for it, since the rows inside it come and go. */
   const boxOf = (el) => ([...(el.children || [])].find((c) => c.classList && c.classList.contains('hd')) || el).getBoundingClientRect();
-  /** The row at the pointer, or the nearest in sight where it stands between two: { row, off, t }, or null with none in sight. */
+  /** The row at the pointer, or the nearest in sight where it stands between two: { row, off, y, t } (`y` the pointer's line), or null with none in sight. */
   const rowRead = () => {
     const y = centreY(window, document);
     const els = listRows();
@@ -1168,7 +1192,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       const r = boxOf(el);
       if (!r.height) return;
       const far = r.top > y ? r.top - y : r.bottom < y ? y - r.bottom : 0;
-      if (!best || far < best.far || (far === best.far && r.height < best.height)) best = { i, far, height: r.height, off: r.top - y, row: keyOf(el) };
+      if (!best || far < best.far || (far === best.far && r.height < best.height)) best = { i, far, height: r.height, off: r.top - y, y, row: keyOf(el) };
     });
     if (!best || best.far > window.innerHeight / 2) return null;
     // its time finds its nearest neighbour once the list no longer holds it; a heading's is the first event's under it
@@ -1176,7 +1200,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     const near = els.slice(best.i).find(id) || els.slice(0, best.i).reverse().find(id);
     const e = near && shownPlace.page.events.find((x) => x.id === id(near));
     const t = e ? timeOf(e) : null;
-    return { row: best.row, off: best.off, ...(t == null ? {} : { t }) };
+    return { row: best.row, off: best.off, y: best.y, ...(t == null ? {} : { t }) };
   };
   let moving = false; // the owner's scroll is still running: a finger on the page, or the glide after it
   let finger = false;
@@ -1197,7 +1221,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     window.scrollBy(0, by);
     float.shifted(window.scrollY - was);
   };
-  /** Holds the row being read where it stood from the pointer; false where the page draws neither it nor its nearest. */
+  /** Holds the row being read, and the pointer on it, where they stood on the screen (S-030 AC4: a taller map moves neither); false where the page draws neither it nor its nearest. */
   const hold = (was) => {
     const page = shownPlace && shownPlace.page;
     if (!was || !page) return false;
@@ -1205,6 +1229,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     const to = () => heldOf(page, was);
     const el = find(was.row) || (/^row (now|checking)$/.test(was.row) ? nowLine() : (to() && find(`event ${to().id}`)) || null);
     if (!el) return false;
+    if (was.y !== null && Math.abs(was.y - centreY(window, document)) >= 1) { keepCentre(was.y); placeMark(); }
     // moving the page moves the floating band, and with it the pointer: measured again until the two agree
     for (let i = 0; i < 6; i++) {
       const r = boxOf(el);
@@ -1670,7 +1695,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         const [up, down] = [y < lastY, y > lastY];
         lastY = lastScroll = y;
         const own = Boolean(landing) || ownMove(y, { moved: [landedY, movedY], noted: deskY, grew: seenHeight !== null && heightNow() !== seenHeight, finger, since: performance.now() - ownerAt });
-        if (!own) ownerAt = performance.now();
+        if (!own) { ownerAt = performance.now(); keepCentre(null); }
         if ((landing || lost || (shownPlace && typeof restored.get(shownPlace.address) === 'number')) && scrolledByOwner(y)) ownerMoved();
         float.scrolled(y, own);
         if (y === landedY) { seeRow(); markCentre(); return; } // the desk's own landing loads no page
@@ -1683,7 +1708,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         if (down && next && next.getBoundingClientRect().top < window.innerHeight && next.getBoundingClientRect().bottom > window.innerHeight * 2 / 3) loadLater();
         markCentre();
       }, { passive: true });
-      window.addEventListener('resize', markLong, { passive: true });
+      // the window's own change puts the pointer in the middle: what is held through it keeps its row, not its old line
+      window.addEventListener('resize', () => { keepCentre(null); for (const x of [read, lost]) if (x) x.y = null; markLong(); }, { passive: true });
       window.addEventListener('resize', noteHeight, { passive: true });
       if (watchesHeight) {
         const seen = new ResizeObserver(() => { heldLate(); noteHeight(); });
@@ -1989,6 +2015,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       const was = heldRowNow;
       heldRowNow = null;
       lost = null;
+      if (!was || was.address !== address) keepCentre(null); // another place, or one that still lands: the pointer is in the middle
       if (landing && landing.address === address) { land(); return; }
       if (was && was.address === address) {
         try {

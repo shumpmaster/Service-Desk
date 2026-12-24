@@ -2681,14 +2681,28 @@ reversibility: reversible
 ## L-0192 — The owner accepts an occasional file call over 10 ms, and Service-Desk's smaller file is on
 date: 2026-12-24
 type: ruling
-supersedes: [L-0191]
+supersedes: [L-0188, L-0189, L-0191]
 spec: S-033
 scope: P-005
 expires: never
 asked: With one of the file's calls at 11.9 ms against the plan's 10 (L-0191), does Service-Desk's workflow change go in?
-decision: The owner's PASS on #626, whose first words were that one limit is missed and that a PASS accepts it: an occasional call over 10 ms is accepted. "626 verdict applied and merged". Calls that go over consistently, or one that Cloudflare refuses, are still a stop. The job then made its first smaller file: 4.02 MB against 7.12, the same text once opened, its fingerprint as GitHub records it. The other two projects' changes go to the owner after one reading with the smaller file (L-0187's order).
+decision: The owner's PASS on #626, whose first words were that one limit is missed and that a PASS accepts it: an occasional call over 10 ms is accepted. "626 verdict applied and merged". Calls that go over consistently, or one that Cloudflare refuses, are still a stop. The job then made its first smaller file: 4.02 MB against 7.12, the same text once opened, its fingerprint as GitHub records it. The other two projects' changes go to the owner after one reading with the smaller file (L-0187's order). Still in force from the entries superseded here: L-0188's measured times and dates; from L-0189, that the desk's other calls over 10 ms are settled before anything goes live (L-0157) and that the plain map's recording is owed.
 licenses_next: that reading, then Model-Lab's and Personal-Org-Operating-Model's workflow changes
 options_considered: FAIL, and lower the server's work first
 decided_by: owner (reviews/626/owner.md; chat, 2026-12-24)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0193 — Five finished entries in one, to make room in the digest
+date: 2026-12-24
+type: ruling
+supersedes: [L-0080, L-0102, L-0139, L-0154, L-0173]
+scope: P-005
+expires: never
+asked: digest/p-005.md is close to its 1,600 words. Consolidate finished entries, changing no decision.
+decision: Their work is on main, and the owner's words stand in them. Still in force: S-019, S-022, S-023, S-024 and S-028 stay frozen as approved, with the older locked checks S-028 lists changed in meaning; the four record kinds of S-020's table rule (x) are held to its main-line rule; L-0157's proof stays open.
+licenses_next: none
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the rulings are those of the five entries)
 proposed_by: chief-of-staff
 reversibility: reversible

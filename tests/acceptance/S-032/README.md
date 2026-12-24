@@ -72,17 +72,17 @@ S-032 J1 asks that S-027's refusal tests and S-030's and S-031's greyed-map chec
 
 `S018_CLONES=<folder> node tests/acceptance/S-032/s032-rerun.mjs`
 
-It runs those locked files as they are, one after the other: S-027/s027-refuse (`refuse`), S-030/s030-merges (`merges`), S-031/s031-checking (`checking`) and S-031/s031-glass-grey (`grey`). Name some to run only those. A hook puts a head, made by the Builder's own function, at the front of every list, and holds back the list's last tenth for 60 ms, so that the head is there some frames before the whole. It ends with 1 if a check fails, a file isn't there, or no list with a head went out. `node --test` doesn't start it: it is run by hand, on the desk with S-031 merged. About nine minutes for all four. Checks of S-027 and S-031 that wait on the clock can go red on a busy machine: run that part again, and the locked file without the hook, before believing it.
+It runs those locked files as they are, one after the other: S-027/s027-refuse (`refuse`), S-030/s030-merges (`merges`), S-031/s031-checking (`checking`) and S-031/s031-glass-grey (`grey`). Name some to run only those. A hook puts a head, made by the Builder's own function, at the front of every list, and holds back the list's last tenth for 60 ms, so that the head is there some frames before the whole. It ends with 1 if a check fails, a file isn't there, or no list with a head went out. `node --test` doesn't start it: it is run by hand, on the desk with S-031 merged. About thirteen minutes for all four. Checks of S-027 and S-031 that wait on the clock can go red on a busy machine: run that part again, and the locked file without the hook, before believing it.
 
-`grey` measures two pages, since no plan is drawn from a list: the map, open and folded, on a page whose rows came from a list with a head and stay greyed; the greyed plan at Ahead on a second page, as S-031 has it.
+`grey` measures two pages, since no plan is drawn from a list: the map, open and folded, on a page whose rows came from a list with a head and stay greyed through every part of the file; the greyed plan at Ahead on a second page, as S-031 has it.
 
 Two of the refusal tests are left out, and it says so each time: "a first part cut short" and "bytes that do not match GitHub's SHA-256". They ask that no row of a refused list is ever painted, though only the whole file can tell. S-032 changes those words: a head's rows may show, greyed, and go. s032-wrong holds the new ones, with a wrong fingerprint, a broken file and one cut short after its head, and that the refusal is in the device's log. Without a head both still hold, in S-027's own run.
 
-Tried on 24 December 2026 on the desk before S-031 and S-032, which passes over a head, with the Check author's own head and, for S-031's files, S-031's stand-in (`S031_DESK=right`, never set in the real run):
+Tried on 24 December 2026, before S-032, so on a desk that passes over a head, with the Check author's own head:
 
-- `refuse` 27 of 27 and `merges` pass.
-- `checking` passes. On a machine with other work three of its checks went red by turns, with the hook and without it.
-- **`grey` is red there and has not been seen green:** from a ready-made list S-031's stand-in draws a map of its own, with no names, icons or arrow on it, so those five are "looked at 0 times". Everything else in it ran to the end. Its first real proof is on the joined build; a red there is to be read with that in mind.
+- `refuse`, on the desk before S-031: 27 of 27.
+- `merges`, `checking` and `grey`, on S-031's own build with its checks at 7c0ad13f: all pass. With the names on the greyed map in a paler grey, `grey` is red, light and dark.
+- What this can't show is how the greyed map looks while only the head is there: that is for the joined build, and for s032-front.
 
 ## What no check holds
 

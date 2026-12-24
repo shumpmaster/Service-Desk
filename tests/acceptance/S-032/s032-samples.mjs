@@ -16,12 +16,12 @@ const memo = (t, ms) => `# ${t}\n\nMilestone: ${ms}\n\nA sample memo.\n`;
 // A long history on a sample: `n` commits from `from` to `to`, every one its own step; every fifth files a memo, so a
 // record under a milestone (`ms` in turn) with its commit rolled into nothing; every fiftieth a spec, whose commit is
 // folded into its row. `wide`: characters of each title that don't pack.
-export function lengthen(s, { n = 900, wide = 170, from = NOW - 190 * HOUR, to = NOW - 6 * HOUR, ms = ['M1', 'M2', 'M3'], lone = 150, tag = 'long', id = LONE } = {}) {
+export function lengthen(s, { n = 900, wide = 170, from = NOW - 190 * HOUR, to = NOW - 6 * HOUR, ms = ['M1', 'M2', 'M3'], lone = 150, tag = 'long', id = LONE, specs = true } = {}) {
   const w = words(n + wide); const step = (to - from) / n; const c = [];
   for (let i = 0; i < n; i += 1) {
     const files = {}; const t = `${tag} step ${i + 1} ${w(wide)}`; const m = ms[i % ms.length];
     if (i === lone) Object.assign(files, waiting(id, 'M2'));
-    else if (i % 50 === 7) files[`specs/S-${200 + s.shas.length + i}.md`] = spec(`S-${200 + s.shas.length + i}`, `${tag} spec ${i + 1}`).replace('milestones: M1', `milestones: ${m}`);
+    else if (specs && i % 50 === 7) files[`specs/S-${200 + s.shas.length + i}.md`] = spec(`S-${200 + s.shas.length + i}`, `${tag} spec ${i + 1}`).replace('milestones: M1', `milestones: ${m}`);
     else if (i % 5 === 0) files[`research/Q-${1000 + i}-${tag}-memo.md`] = memo(`${tag} memo ${i + 1} ${w(60)}`, m);
     c.push({ at: from + i * step, who: ['builder', 'orchestrator', 'researcher'][i % 3], message: t, files, session: `${tag}-session-${i / 60 | 0}` });
   }

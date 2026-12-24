@@ -9,4 +9,4 @@ export const MAKER = path.join(...(DESK ? [HERE, 's032-standin-maker.mjs'] : [RO
 export const WEEKLY = path.join(ROOT, 'src/tools/ready-weekly.mjs'); // the proof runs it too: it compares whole files
 // The one function that makes the head from a list (specs/S-032.md, J1): README.md, "What the Builder provides", 1.
 export const HEAD = path.join(...(DESK ? [HERE, 's032-standin-head.mjs'] : [ROOT, 'src/lib/ready-head.js']));
-if (DESK) process.env.S027_MAKER = MAKER;
+if (DESK) { process.env.S027_MAKER = MAKER; process.env.S027_DESK = 'right'; } // its page is s032-standin-page.mjs, over S-027's stand-in server

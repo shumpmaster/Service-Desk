@@ -1,0 +1,54 @@
+// S-032's world: S-027's, with a Service-Desk whose list is long enough for a head, and a line of our own between the
+// phone and the desk that sends the list's file as a slow signal does (s032-line.mjs). Check author, from
+// specs/S-032.md (frozen 2026-12-24), before any work exists. Not a test file.
+import { DESK, HERE, HEAD } from './s032-env.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { world, part, sleep, SD, ML, OWNER, P, E, NOW, HOUR, stopRead, clock, listLines, stopRecord, STOP_FILE } from '../S-027/s027-world.mjs';
+import { read } from '../S-027/s027-set.mjs';
+import { longDesk, lengthen, waiting, LONE } from './s032-samples.mjs';
+import { bytesToHead, open, rowsOf, stepsOf, newestOf, round, time } from './s032-file.mjs';
+import { startLine } from './s032-line.mjs';
+import { file } from './s032-standin-head.mjs';
+
+export { part, sleep, SD, ML, OWNER, P, E, NOW, HOUR, stopRead, clock, listLines, stopRecord, STOP_FILE, LONE, DESK, open, read, rowsOf, stepsOf, newestOf, round, time, lengthen, waiting };
+export const LOADING = 'Some steps here are still loading…'; export const HAVENT = 'Some steps here haven\'t loaded.'; const page = path.join(HERE, 's032-standin-page.mjs');
+export const COMMIT = (sha) => `${OWNER}/${SD}/commit/${sha}`; export const LONE_STEP = `${OWNER}/${SD}/stop/queue/${LONE}-stop-1.md`;
+// desk(t, { how, speed, sd, more, before, init, sets }): the world, the line, a phone, and Service-Desk's set with a head
+// on its release. `how` is the line's (s032-line.mjs); by default the file stops right after its head until `w.line.go()`.
+// Where the desk's maker makes no head yet, one of the Check author's is put in, so that what is red is the page's own.
+export async function desk(t, o = {}) {
+  const w = await world(t, { speed: o.speed || 1, ...o, before: async (x) => { lengthen(x.sd, o.long); if (o.before) await o.before(x); x.gh.move(SD); } });
+  w.line = await startLine(w.desk.url, { now: w.now, speed: w.speed, headEnd: bytesToHead, change: DESK ? (p) => (p === '/app.js' ? fs.readFileSync(page, 'utf8').replace('__FAULT__', DESK) : null) : null }); t.after(() => w.line.close());
+  w.line.how = o.how === undefined ? (a) => (a.project.endsWith(SD) ? { stop: 'head', then: 'wait' } : null) : o.how;
+  // Puts a set on Service-Desk's release. `damage(set)` gives other bytes, or what GitHub records of the file.
+  w.put = async ({ at, damage = null } = {}) => { const s = { ...await w.makeSet(SD, at ? { at } : {}) }; if (!open(s.list).line && !fs.existsSync(HEAD)) s.list = file(read(s.list)); s.o = open(s.list); if (!s.o.line || !s.o.head) throw new Error('the setting: the set\'s list has no head'); const d = damage ? damage(s) : {}; w.gh.putSet(SD, { ...s, ...(d.set || {}) }, { at: Date.parse(s.at), ...(d.list ? { list: d.list } : {}) }); return s; };
+  if (o.set !== false) w.set = await w.put(); w.hold = (s) => w.gh.hold(part(w, SD, (s || w.set).commit, 'reads')); w.phone0 = w.phone; w.phone = (x = {}) => w.phone0({ url: w.line.url, init: o.init, ...x }); w.device = await w.phone(); return w;
+}
+// The rows a head brings, on the screen while the rest of its file has yet to come.
+export const early = async (w, s, ms = 9000) => { const o = await s.until('the newest rows, greyed, while the rest of the list\'s file is still coming', (x) => x.ids.length > 0, ms); const a = w.line.lists().at(-1); if (a && a.done !== null) throw new Error('the setting: the whole file had come'); if (o.grey !== true) throw new Error('the head\'s rows are not greyed'); return o; };
+// The whole list, on the page: its file has come, and a moment later no line says that something is still loading. (A line
+// may stand out of sight, behind "Earlier", so its absence alone proves nothing.)
+export async function whole(w, s, ms = 12000) { const end = Date.now() + ms; while (!w.line.lists().some((a) => a.project.endsWith(SD) && a.done !== null)) { if (Date.now() > end) throw new Error('the setting: the list\'s file has not all come'); await sleep(30); } await s.page.waitForTimeout(700); return s.until('the whole list', (x) => x.ids.length > 0 && !/Some steps here/.test(x.text), ms); }
+export const flat = async (s) => (await s.text()).replace(/\s+/g, ' ');
+export const hides = (w, on) => { w.line.off = on; return w.device.context.setOffline(on); }; // no connection
+// Everything the list draws, top to bottom, with every fold open and every earlier step brought up. In the page:
+// `open()` opens what is shut, one round, and says whether it opened anything; `read()` reads the lines.
+const reader = () => {
+  const list = () => document.querySelector('[data-k="tl-list"]'); const all = (s, r) => [...r.querySelectorAll(s)]; const vis = (e) => e.getClientRects().length > 0; const words = (e) => (e.innerText || '').replace(/[’]/g, '\'').replace(/\s+/g, ' ').trim();
+  window.__s032 = {
+    open() {
+      const l = list(); if (!l) return 0; let n = 0; const e = l.querySelector('[data-k="tl-earlier"]'); if (e && vis(e) && !e.disabled) { e.click(); n += 1; }
+      for (const d of all('details:not([open])', l)) if (d.querySelector('[data-event], summary') && vis(d)) { d.querySelector('summary').click(); n += 1; } for (const b of all('[data-roll][aria-expanded="false"], [data-event] [aria-expanded="false"]', l)) if (vis(b)) { b.click(); n += 1; } return n;
+    },
+    read() {
+      const l = list(); if (!l) return []; const out = []; const deep = (e) => { const up = []; for (let p = e.parentElement; p && p !== l; p = p.parentElement) if (p.matches('.tl-lv,[data-event]')) up.push(p.dataset.event || p.dataset.row); return up.reverse().join(' > '); };
+      const walk = (e) => { if (!vis(e)) return; if (e.dataset.event) { const c = e.cloneNode(true); for (const x of all('[data-event]', c)) x.remove(); out.push({ is: 'row', id: e.dataset.event, row: e.dataset.row, in: deep(e), text: (c.textContent || '').replace(/[’]/g, '\'').replace(/\s+/g, ' ').trim() }); } else if (e.classList.contains('tl-lv')) { const h = e.querySelector(':scope > .hd'); out.push({ is: 'level', row: e.dataset.row, in: deep(e), text: h ? words(h) : '' }); } else if (/^Some steps here (are still loading…|haven't loaded\.)$/.test(words(e))) { out.push({ is: 'loading', in: deep(e), text: words(e) }); return; } for (const x of e.children) walk(x); };
+      for (const x of l.children) walk(x); return out;
+    },
+  };
+};
+export async function everything(s) { await s.page.evaluate(reader); let still = 0; for (let i = 0; i < 200 && still < 4; i += 1) { const n = await s.page.evaluate(() => window.__s032.open()); await s.page.waitForTimeout(n ? 60 : 50); still = n ? 0 : still + 1; } return s.page.evaluate(() => window.__s032.read()); }
+// What the page drew, one after another: the rows of which set, or none.
+export const states = async (s) => { const out = []; for (const f of await s.frames()) if (f.project) { const k = f.ids.length ? `rows as of ${(f.asOf || '').slice(6, 14).trim()}` : 'none'; if (out.at(-1) !== k) out.push(k); } return out; };
+export const slow = (o) => /Reading every record/.test(o.text); // today's slow reading has started

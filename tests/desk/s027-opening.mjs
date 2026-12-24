@@ -40,7 +40,13 @@ const asks = Number(new URL(import.meta.url).searchParams.get('waiting')) || 0;
 const newer = Number(new URL(import.meta.url).searchParams.get('newer')) || 0;
 for (let i = 0; i < newer; i += 1) NOTE.files[`research/Q-${100 + i}.md`] = `# Research question Q-${100 + i} — sample ${i}\n\nasked: 2026-10-06\n`;
 const ASKS = { on: 'main', by: 'orchestrator', at: '2026-10-06T12:10:00Z', message: 'Ask', files: Object.fromEntries(Array.from({ length: asks }, (_, i) => [`questions/P-${500 + i}-a.md`, `# Question ${i}\n`])) };
-const git = makeRepo(dir, [STOP, ...(asks ? [ASKS] : []), ...(WITH ? [BEFORE] : []), LAST, NOTE]);
+// `?inner`: pull request 3, merged before the ready-made list was made, held a merge of its own from another branch
+const INNER = new URL(import.meta.url).searchParams.has('inner') ? [
+  { on: 'build/lamp', from: 'main', by: 'builder', at: '2026-10-06T10:02:00Z', message: 'A lamp', files: { 'src/lamp.js': '1;\n' } },
+  { on: 'build/shade', from: 'build/lamp', by: 'builder', at: '2026-10-06T10:04:00Z', message: 'Its shade', files: { 'src/shade.js': '1;\n' } },
+  { on: 'build/lamp', merge: 'build/shade', by: 'builder', at: '2026-10-06T10:06:00Z', message: "Merge branch 'build/shade' into build/lamp" },
+  { on: 'main', merge: 'build/lamp', by: 'orchestrator', at: '2026-10-06T10:08:00Z', message: 'Merge pull request #3 from o/build/lamp\n\nA lamp' }] : [];
+const git = makeRepo(dir, [...INNER, STOP, ...(asks ? [ASKS] : []), ...(WITH ? [BEFORE] : []), LAST, NOTE]);
 export const sessionBlobs = () => new Map(Object.entries(S).map(([k, sid]) => [git(['rev-parse', `main:sessions/chief-of-staff/${sid}.jsonl`]).trim(), k]));
 export const NEW = git(['rev-parse', 'main']).trim();
 const MERGE = git(['rev-parse', 'main~1']).trim();
@@ -52,6 +58,15 @@ export const Q2_BLOB = git(['rev-parse', 'main:research/Q-002.md']).trim();
 const main = (sha) => git(['update-ref', 'refs/remotes/origin/main', sha]);
 main(OLD);
 export const before = fixedPulls(PAGE, git);
+export const INNER_MERGE = INNER.length ? git(['rev-parse', 'build/lamp']).trim() : null;
+if (INNER.length) {
+  const page = JSON.parse(before.pages[0]);
+  const { nodes } = page.data.repository.pullRequests;
+  const [, , , last] = INNER;
+  const oid = git(['log', '--merges', '--first-parent', '-1', '--format=%H', OLD]).trim();
+  nodes.unshift({ ...nodes.find((n) => n.number === 1), number: 3, title: 'A lamp', headRefName: 'build/lamp', createdAt: '2026-10-06T10:07:00Z', mergedAt: last.at, closedAt: last.at, files: { nodes: [{ path: 'src/lamp.js' }] }, mergeCommit: { oid, message: last.message, author: { name: 'orchestrator' } } });
+  before.pages = [JSON.stringify(page)];
+}
 export const set = makeSet({ project: PAGE, dir, commit: OLD, pulls: before, at: FIXED_AT, run: '7' });
 const files = await packSet(set);
 const now_ = before.pages.length ? JSON.parse(before.pages[0]) : null;

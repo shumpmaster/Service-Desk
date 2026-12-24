@@ -9,7 +9,8 @@ const parentsOf = (c) => (Array.isArray(c && c.parents) ? c.parents : []).map((x
  * its second parent (the head commit the pull request was merged at) and `brought` the commits the merge brought in, the
  * ones its first parent does not reach, each after its parents, so the head is last. A commit with one parent (a squash, or
  * a direct commit) is no such merge. Where the commits held do not reach back to a first commit, an earlier commit could
- * be missing from what a merge's first parent reaches, so `brought` is the head alone: never a guess.
+ * be missing from what a merge's first parent reaches, so `brought` is the head alone: never a guess. The list's own
+ * `whole` says whether they do.
  */
 export function lineMerges(commits, main) {
   const bySha = new Map((Array.isArray(commits) ? commits : []).filter((c) => c && typeof c.sha === 'string').map((c) => [c.sha, c]));
@@ -43,7 +44,25 @@ export function lineMerges(commits, main) {
     }
     seen.add(c.sha);
   }
-  return out;
+  return Object.defineProperty(out, 'whole', { value: whole });
+}
+
+/**
+ * S-030 AC2: which pull request carried each merge into another branch to main, by main's own commits: { of: Map from the
+ * merge's sha to the pull request's number, whole }. The first merge on main's line that brought it has it; one brought by
+ * a merge that no pull request is known for is left out. `numberOf(sha)` gives the pull request whose merge commit that is,
+ * where the list knows it; else the merge's own message may name it. Where the commits held do not reach back to the first
+ * one (`whole` false) nothing is said of any: never a guess.
+ */
+export function carriersOf(commits, main, numberOf = () => null) {
+  const of = new Map();
+  const line = lineMerges(commits, main);
+  if (!line.length || !line.whole) return { of, whole: line.whole === true };
+  for (const { merge, brought } of line) {
+    const named = numberOf(merge.sha) || (pullOfMessage(merge.commit && merge.commit.message) || {}).number;
+    if (named) for (const c of brought) if (parentsOf(c).length > 1) of.set(c.sha, named);
+  }
+  return { of, whole: true };
 }
 
 /** The `build/<id>/<task>` branch a merge commit's message says it merged ("Merge build/builder/x: …", "Merge branch 'build/…'"), or null. */

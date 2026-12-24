@@ -2640,8 +2640,8 @@ supersedes: []
 spec: S-033
 scope: P-005
 expires: never
-asked: L-0187 has the server's time for today's records read before Service-Desk's workflow change is put to the owner. The owner's screenshots (11:28 and 11:29) mix every call of the desk.
-decision: In the shorter range half the calls took 4.9 ms or less and three in four 7.5 or less, but the slowest about 21; over the past day the slowest took about 100. Of 139 calls none failed. The chart's label says ms, but its figures are thousandths of one: 7,909 ms can't fit in a call that lasts 0.137 s. Run here, the file's call needs under 1 ms of work for the 7.1 MB file as for the small one, and about 8 in a fresh start, so the slow calls are likely the desk's others. That is not proof, so the owner is asked for a chart of the list trial alone, which makes only the file's calls. That the desk's other calls pass 10 ms is not new, and is settled before anything goes live (L-0157).
+asked: L-0187 has the server's time for today's records read before Service-Desk's workflow change is put to the owner. The owner's screenshots (11:28 and 11:29) mix every call of the desk: in the shorter range half took 4.9 ms or less, three in four 7.5 or less, the slowest about 21; over the past day the slowest took about 100; of 139 calls none failed. (The label says ms, but the figures are thousandths of one.) Run here, the file's call needs under 1 ms for the 7.1 MB file as for the small one, and about 8 in a fresh start.
+decision: The chart is not proof either way, so the owner is asked for one of the list trial alone, which makes only the file's calls. The slow calls are likely the desk's others; that those pass 10 ms is not new, and is settled before anything goes live (L-0157).
 licenses_next: the owner's clean reading, then Service-Desk's workflow change
 options_considered: put the change to the owner on the mixed chart (L-0187's stop could not then be judged)
 decided_by: chief-of-staff (L-0070)

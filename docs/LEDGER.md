@@ -2706,3 +2706,18 @@ options_considered: raising the pack's word limit
 decided_by: orchestrator (consolidation only, no decision changed; the rulings are those of the five entries)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0194 — The glass map scrolls smoothly on the owner's iPhone, so S-031 is built
+date: 2026-12-24
+type: ruling
+supersedes: []
+spec: S-031
+scope: P-005
+expires: never
+asked: S-031's first step on the owner's iPhone: do the buttons flash, does the strip by the clock match the map, and is scrolling with the glass map at most 3 frames in 100 worse than with a solid one?
+decision: The owner: "1. Looks perfect 2. Yes 3. 17 pro max" (iOS 27.3). Both recordings sent (8:59 and 12:42) show the map as glass; the solid one was not recorded, and is not needed. The page counted 0.7 and 0.5 in 100 late at 59 a second. In the 12:42 recording, over 10.5 seconds of scrolling, no frame came late, and the only repeated ones (45 of 630) stand where the finger stopped between two swipes. With none late, the glass can't be 3 in 100 worse than a solid map, whatever that one shows. The first step passes and the build starts.
+licenses_next: S-031's build, against its locked checks
+options_considered: ask the owner for the solid recording once more
+decided_by: chief-of-staff (L-0070), on the owner's answers and recordings of 2026-12-24
+proposed_by: chief-of-staff
+reversibility: reversible

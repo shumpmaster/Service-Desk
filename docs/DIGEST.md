@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-24: 112 active rulings and 0 kills, from 192 ledger entries.
+As of 2026-12-24: 113 active rulings and 0 kills, from 193 ledger entries.
 
 ## Active rulings
 
@@ -84,6 +84,7 @@ As of 2026-12-24: 112 active rulings and 0 kills, from 192 ledger entries.
 | L-0190 | 5A. The owner's words: "Yes 5a". The trial counts as a yes and S-032 is built, in its plan's order. If the phone turns out … | 2026-12-24 | never |
 | L-0192 | The owner's PASS on #626, whose first words were that one limit is missed and that a PASS accepts it: an occasional call over 10 … | 2026-12-24 | never |
 | L-0193 | Their work is on main, and the owner's words stand in them. Still in force: S-019, S-022, S-023, S-024 and S-028 stay frozen as approved, … | 2026-12-24 | never |
+| L-0194 | The owner: "1. Looks perfect 2. Yes 3. 17 pro max" (iOS 27.3). Both recordings sent (8:59 and 12:42) show the map as glass; the … | 2026-12-24 | never |
 
 ### project
 | ID | Decision | Since | Expires |

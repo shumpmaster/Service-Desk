@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-24: 116 active rulings and 0 kills, from 171 ledger entries.
+As of 2026-12-24: 117 active rulings and 0 kills, from 172 ledger entries.
 
 ## Active rulings
 
@@ -88,6 +88,7 @@ As of 2026-12-24: 116 active rulings and 0 kills, from 171 ledger entries.
 | L-0167 | "It looks great." Wanted: the floating bar's way of coming and going for the bottom left buttons and the toggles at the top; the branch … | 2026-12-23 | never |
 | L-0168 | S-030 (draft 4) is approved with A for all three choices, frozen, and built after S-028 and S-029. With no session at work, the row … | 2026-12-23 | never |
 | L-0172 | 1A and 2A. S-028 AC8 takes the Lighter values. S-031 is frozen and built after S-028 and S-030. Its first step is two short scrolling … | 2026-12-24 | never |
+| L-0173 | "It looks good let's proceed!" The work goes on in that order. No times and no word on the normal tab came with it, so … | 2026-12-24 | never |
 
 ### project
 | ID | Decision | Since | Expires |

@@ -2395,3 +2395,17 @@ options_considered: Lightest and today's glass; branches below the buttons; a ma
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-24: "1A and 2A", to the two questions above)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0173 — The three-file desk looks good on the owner's preview; the next builds go ahead
+date: 2026-12-24
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: After #619 reached the preview, the Chief of Staff asked the owner to open it on the iPhone, to time Service-Desk in a new private tab and to open it in the normal Safari tab, and showed what comes next: the smaller cards, the grey-page fix, the branches on the map, the fading buttons.
+decision: "It looks good let's proceed!" The work goes on in that order. No times and no word on the normal tab came with it, so L-0157's proof stays open.
+licenses_next: the smaller cards' pull request, then the grey-page fix, S-030 and S-031
+options_considered: none put
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-24: "It looks good let's proceed!")
+proposed_by: chief-of-staff
+reversibility: reversible

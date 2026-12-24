@@ -19,7 +19,9 @@ Of the page as built, and to be kept: the map's card `[data-k="tl-map"]`, the ma
 
 ## The proof
 
-`S030_DESK=right` lays s030-standin.mjs over today's map code as the browser loads it, and the checks should pass; `S030_DESK=<fault>` breaks one thing, and its check should fail. Unset, the checks read the desk as it is: red for S-030's missing parts until it is built. The stand-in is told by the test, from the sample's making, which pull request each mark belongs to, so it says nothing of whether the desk can work that out; only the build shows that.
+`S030_DESK=right` lays s030-standin.mjs over today's map code as the browser loads it, and the checks should pass; `S030_DESK=<fault>` breaks one thing, and its check should fail. Unset, the checks read the desk as it is: red for S-030's missing parts until it is built. The stand-in is told by the test, from the sample's making, which pull request each mark belongs to, so it says nothing of whether the desk can work that out; only the build shows that. It is told by the event, and of a pull request opened while the page stands as it is opened, so a later read adds its lane; `rowjumps` is the right desk whose list goes down with the map as it grows.
+
+The Needs you bar is S-028's own, found by its accessible name as S-028's checks find it. So s030-room.test.mjs's part on the chip and the bar has a right desk only where S-028 is built; elsewhere it ends at "the setting: no Needs you bar on the page".
 
 ## Read here, not said in so many words
 

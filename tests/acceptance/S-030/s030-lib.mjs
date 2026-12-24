@@ -43,6 +43,9 @@ const script = (SEL) => {
   const said = (e) => [e.getAttribute('aria-label'), ...[...e.querySelectorAll('title')].map((t) => t.textContent), e.getAttribute('title')].filter(Boolean).join(' ').replace(/\s+/g, ' ');
   window.__m = {
     shown, box, faint, strip, said,
+    // S-028's Needs you bar, found as its own checks find it: a button outside the tab bar and any dialog, by its
+    // accessible name ("Needs you, 11 waiting"); on it stands only the number. And how far a tap reaches it.
+    bar() { const e = [...document.querySelectorAll('button,[role="button"]')].find((x) => shown(x) && !x.closest('[role="dialog"],nav,summary') && /^(Close )?Needs you\b/.test((x.getAttribute('aria-label') || x.textContent).replace(/\s+/g, ' ').trim())); if (!e) return null; const c = e.getBoundingClientRect(); const [x, y] = [c.x + c.width / 2, c.y + c.height / 2]; const on = (a, z) => { const h = document.elementFromPoint(a, z); return !!h && (h === e || e.contains(h)); }; const far = (dx, dy) => { let k = 0; while (k < 200 && on(x + dx * (k + 1), y + dy * (k + 1))) k += 1; return k; }; return on(x, y) ? { w: far(-1, 0) + far(1, 0) + 1, h: far(0, -1) + far(0, 1) + 1 } : { w: 0, h: 0 }; },
     // The map as drawn, in the map's own pixels: marks, lines (as points along them), names, the arrow.
     map(which) {
       const svg = document.querySelector(which === 'plan' ? SEL.plan : SEL.map); if (!shown(svg)) return null; const o = svg.getBoundingClientRect(); const frame = (() => { let f = svg.parentElement; while (f && f.parentElement && getComputedStyle(f).overflowX === 'visible') f = f.parentElement; return f.getBoundingClientRect(); })();
@@ -62,9 +65,13 @@ export async function phone(w, o = {}) {
 }
 // What the stand-in is told (s030-standin.mjs): each mark's pull request, by the sample's making.
 function told(w) {
-  const x = w.x; const merged = new Set(Object.values(x.pulls).map((p) => p.merge)); const truth = Object.fromEntries(w.truth.map((e) => { const sha = e.id.split('/').pop(); return [e.n, { pr: e.pr, inner: e.inner, none: sha === x.main.none, both: sha === x.main.both, hand: e.inner && !e.pr, review: e.kind === 'review' && e.pr === 710, merge: merged.has(sha) }]; }));
+  const x = w.x; const merged = new Set(Object.values(x.pulls).map((p) => p.merge)); const truth = Object.fromEntries(w.truth.map((e) => { const sha = e.id.split('/').pop(); return [e.id, { pr: e.pr, inner: e.inner, none: sha === x.main.none, both: sha === x.main.both, hand: e.inner && !e.pr, review: e.kind === 'review' && e.pr === 710, merge: merged.has(sha) }]; }));
   const pulls = Object.fromEntries([...Object.values(x.pulls).map((p) => ({ number: p.number, title: p.title, branch: p.branch, word: { open: 'open', draft: 'draft', closed: 'closed' }[p.how] || '', sprint: p.number === 710 ? '3.2.1' : null })), { number: 701, title: 'Sample pull request: change the sample', branch: 'build/builder/sample', word: 'open', sprint: null }].map((p) => [p.number, p]));
   return { which: process.env.S030_DESK, truth, pulls, none: 2, inner: w.plain || {} };
+}
+// Pull requests opened while the page stands, told to the stand-in before the desk can read them. The real desk is told nothing.
+export async function tell(s, list) {
+  if (process.env.S030_DESK) await s.x((l) => { for (const p of l) { window.__s030.pulls[p.number] = { number: p.number, title: p.title, branch: p.branch, word: 'open', sprint: null }; for (const id of [`/pull request/${p.number}`, `/branch/${p.branch}`, ...p.commits.map((c) => `/commit/${c}`)]) window.__s030.truth[id] = { pr: p.number }; } }, list);
 }
 function add(s) {
   s.x = (f, a) => s.page.evaluate(f, a); s.map = (which) => s.x((k) => window.__m.map(k), which);

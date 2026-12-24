@@ -7,8 +7,9 @@ import { randomBytes } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ADDRESS, FAST, LIMIT_MS, NO, TRIES, YES, answerOf, oneTry, refusedWords, shows, start } from '../../src/public/list-trial.js';
+import { ADDRESS, FAST, LIMIT_MS, NO, TRIES, YES, answerOf, oneTry, refusedWords, shows, start, waitedOf, WAITS } from '../../src/public/list-trial.js';
 import { readyAsked } from '../../src/lib/readyserve.js';
+import { READY_HEADERS } from '../../src/lib/ready.js';
 import CONFIG from '../../src/lib/config.js';
 import { FakeElement } from './fake-dom.mjs';
 
@@ -54,7 +55,7 @@ async function page(d) {
 }
 
 test('S-032 trial: a file handed over in pieces is a yes, in all three tries, each with its times', async () => {
-  const d = desk(inPieces(800));
+  const d = desk(inPieces(800), { headers: { [WAITS]: '150 200 50' } });
   const p = await page(d);
   const done = p.run();
   assert.equal(p.els.go.disabled, true);
@@ -66,7 +67,7 @@ test('S-032 trial: a file handed over in pieces is a yes, in all three tries, ea
   const cards = p.cards();
   assert.equal(cards.length, TRIES);
   cards.forEach((c, i) => {
-    assert.match(c, new RegExp(`^Try ${i + 1}The answer began0\\.50 sFirst piece came0\\.50 sFirst eighth of the list could be read(\\d\\.\\d\\d) sLast piece could be read7\\.70 sCame in 10 pieces$`));
+    assert.match(c, new RegExp(`^Try ${i + 1}The desk waited on GitHub0\\.40 sThe answer began0\\.50 sFirst piece came0\\.50 sFirst eighth of the list could be read(\\d\\.\\d\\d) sLast piece could be read7\\.70 sCame in 10 pieces$`));
     // an eighth of the text is in the second of the ten pieces, not in the first
     const read = Number(/read(\d\.\d\d) s/.exec(c)[1]);
     assert.ok(read >= 1.3 && read < 4.1, c);
@@ -89,6 +90,21 @@ test('S-032 trial: an answer that begins only after seconds, with all of it at o
     assert.equal(p.els.answer.textContent, NO);
     assert.match(p.cards()[0], /The answer began6\.00 sFirst piece came6\.00 s/);
   }
+});
+
+test('S-032 trial: a slow GitHub is not taken for a phone that holds the file back', async () => {
+  for (const [waits, words, shown] of [['1000 2000 1000', FAST, '4\\.00 s'], ['500 500', NO, '1\\.00 s'], [null, NO, 'not known']]) {
+    const p = await page(desk(whole(0), { begins: 5000, headers: waits ? { [WAITS]: waits } : {} }));
+    await p.run();
+    assert.equal(p.els.answer.textContent, words);
+    assert.match(p.cards()[0], new RegExp(`The desk waited on GitHub${shown}The answer began5\\.00 s`));
+  }
+  // the pieces' own mark is not moved by it, nor is the wait between the answer and its first piece
+  const t = { waited: 4000, answered: 4500, first: 4600, read: 8000, came: 8600, last: 8600, pieces: 9 };
+  assert.equal(shows(t), 'no');
+  assert.equal(shows({ ...t, first: 5600, read: 5700, came: 5700, last: 5700 }), 'no');
+  assert.deepEqual([waitedOf('12 30 5'), waitedOf('0 0'), waitedOf(''), waitedOf(null), waitedOf('soon')], [47, 0, null, null, null]);
+  assert.equal(WAITS, READY_HEADERS.waits);
 });
 
 test('S-032 trial: pieces that all came within a second are too fast to tell', async () => {

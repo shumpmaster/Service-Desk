@@ -3,12 +3,13 @@
 // times from the desk's own address and keeps nothing. All times are milliseconds since that try asked.
 
 export const ADDRESS = '/api/ready?project=shumpmaster%2FService-Desk&version=1&part=list'; // as early.js asks for it
+export const WAITS = 'x-ready-waits'; // lib/ready.js's READY_HEADERS.waits
 export const TRIES = 3;
 // The part of the list's text whose moment is taken. Of today's list, 769 KB packed and 8.2 MB of text, an eighth is
 // about 1 MB, which takes the first 100 KB or so of the packed file: more than the head S-032 would make.
 export const PART = 1 / 8;
 export const QUICK_MS = 1_000; // a try whose pieces all came within this doesn't count
-export const HELD_MS = 3_000; // unless the whole try took longer than this
+export const HELD_MS = 3_000; // unless the whole try took longer than this, less the desk's own wait on GitHub
 export const LIMIT_MS = 90_000; // as long as the desk itself waits for a list
 
 export const YES = 'Yes. Your phone can read the list while it is still arriving';
@@ -31,8 +32,13 @@ export function refusedWords(status, retryAfter = null) {
   return `The desk couldn't get the list (answer ${status}). Try again in a minute.`;
 }
 
+/** How long the desk itself waited on GitHub, all its requests together, from the answer's header; null where it doesn't say. */
+export function waitedOf(header) {
+  return /^\d+( \d+)*$/.test(header || '') ? header.split(' ').reduce((n, ms) => n + Number(ms), 0) : null;
+}
+
 /**
- * One try: { answered, first, read, last, came, pieces }. `answered` is when the answer began, `first` and `came` when the
+ * One try: { waited, answered, first, read, last, came, pieces }. `waited` is waitedOf's; `answered` is when the answer began, `first` and `came` when the
  * first and the newest piece of the file came, `read` when the first eighth of its text could be read, `last` when all could.
  */
 export async function oneTry({ fetch, now, limit = LIMIT_MS }) {
@@ -43,7 +49,7 @@ export async function oneTry({ fetch, now, limit = LIMIT_MS }) {
   const since = () => now() - began;
   try {
     const res = await fetch(ADDRESS, { credentials: 'same-origin', redirect: 'manual', cache: 'no-store', signal: ctl.signal });
-    const t = { answered: since(), first: null, read: null, last: null, came: null, pieces: 0 };
+    const t = { waited: waitedOf(res.headers.get(WAITS)), answered: since(), first: null, read: null, last: null, came: null, pieces: 0 };
     if (res.status !== 200) throw new Told(refusedWords(res.status, res.headers.get('retry-after')));
     if (!res.body || typeof DecompressionStream !== 'function') throw new Told("This browser can't unpack a file as it arrives. The trial needs iOS 16.4 or later.");
     const unpack = new DecompressionStream('gzip');
@@ -91,10 +97,10 @@ export async function oneTry({ fetch, now, limit = LIMIT_MS }) {
  * What one try shows: 'yes', 'no' or 'fast' (it doesn't count). The pass mark: the first eighth could be read before half
  * the time from the first piece to the last had gone. Pieces that all came within a second don't count, unless the phone
  * held the file back until it had it all: the answer had begun more than a second before the first piece, or the whole
- * try took more than three seconds (a phone may hold back the answer's beginning too).
+ * try took more than three seconds beyond the desk's own wait on GitHub (a phone may hold back the answer's beginning too).
  */
 export function shows(t) {
-  if (t.came - t.first <= QUICK_MS) return t.first - t.answered > QUICK_MS || t.last > HELD_MS ? 'no' : 'fast';
+  if (t.came - t.first <= QUICK_MS) return t.first - t.answered > QUICK_MS || t.last - (t.waited || 0) > HELD_MS ? 'no' : 'fast';
   return t.read - t.first < (t.came - t.first) / 2 ? 'yes' : 'no';
 }
 
@@ -115,9 +121,9 @@ export function start(doc, { fetch, now }) {
   const card = (t, i) => {
     const li = doc.createElement('li');
     li.append(make('h2', `Try ${i}`));
-    for (const [words, ms] of [['The answer began', t.answered], ['First piece came', t.first], ['First eighth of the list could be read', t.read], ['Last piece could be read', t.last]]) {
+    for (const [words, ms] of [['The desk waited on GitHub', t.waited], ['The answer began', t.answered], ['First piece came', t.first], ['First eighth of the list could be read', t.read], ['Last piece could be read', t.last]]) {
       const p = doc.createElement('p');
-      p.append(make('span', words), make('b', seconds(ms)));
+      p.append(make('span', words), make('b', ms === null ? 'not known' : seconds(ms)));
       li.append(p);
     }
     li.append(make('p', `Came in ${t.pieces} ${t.pieces === 1 ? 'piece' : 'pieces'}`));

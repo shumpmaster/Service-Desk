@@ -25,6 +25,8 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          # The pull request's trial merge and its two parents, so the base is there to compare with (S-029 AC2).
+          fetch-depth: 2
           persist-credentials: false
 
       # wrangler 4 needs Node 22 or later.
@@ -50,3 +52,18 @@ jobs:
           npm --prefix src ci --ignore-scripts
           npm --prefix src run build
           npm --prefix src test
+
+      # Only this step and the next are skipped, never the job: asks-merge waits on a skipped job. Git's answer stands
+      # on a line of its own, so a failure of git fails the job.
+      - name: Did the desk's code or tests change
+        id: changed
+        if: github.event_name == 'pull_request'
+        run: |
+          files=$(git diff --no-renames --name-only HEAD^1 HEAD -- src tests)
+          if [ -n "$files" ]; then
+            echo "desk=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Browser check
+        if: steps.changed.outputs.desk == 'yes'
+        run: node tests/desk/browser/s029-joined.mjs

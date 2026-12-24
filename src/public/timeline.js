@@ -1028,10 +1028,17 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   const drawMap = (repo, look) => {
     const page = shownPlace && shownPlace.page;
     const card = document.querySelector('[data-k="tl-map"]');
+    const v = page && page.view.map;
+    const filtered = Boolean(v && ((v.cut && v.cut !== 'all') || (v.off instanceof Set && v.off.size)));
     const node = page && page.project === repo && card ? mapCardNode(page, look) : null;
     if (!node) return;
     const fresh = domOf(node);
-    if (!node.children.some((c) => c.attrs['data-sig'] || /tl-mfold/.test(c.attrs.class))) { card.replaceWith(fresh); return; } // it can't be drawn: its place says so (S-031 AC8)
+    if (!node.children.some((c) => c.attrs['data-sig'] || /tl-mfold/.test(c.attrs.class))) {
+      // it can't be drawn: its place says so, and a filter that went with it is off in the list too, at once (S-031 AC8)
+      card.replaceWith(fresh);
+      if (filtered && v.dropped) redrawHere(null);
+      return;
+    }
     const inCard = () => { const a = document.activeElement; return Boolean(a && a.closest && a.closest('[data-k="tl-map"]')); };
     const focused = inCard();
     for (const sel of ['.tl-bm-vp', '.tl-mfold', '.tl-fpanel', '.tl-mchip']) {

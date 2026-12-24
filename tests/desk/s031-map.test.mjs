@@ -191,6 +191,16 @@ function brokenToo(cant, line, forms) {
   } finally { error.mock.restore(); }
 }
 
+test('S-031 AC6: pull requests that can\'t be read are said once: in the card while a ready-made list stays grey for them, else above the list', () => {
+  const times = (m) => (textOf(pageNode(m)).match(/Can[’']t read Service-Desk[’']s pull requests/g) || []).length;
+  const grey = model({ pullsFailed: NOW, asOf: { at: '2026-12-10T17:00:00Z', cant: false } });
+  assert.equal(times(grey), 1);
+  assert.match(textOf(all(card(grey), has('tl-mrow'))[0]), /pull requests since .*, so it stays grey\./);
+  const own = model({ pullsFailed: NOW });
+  assert.equal(times(own), 1);
+  assert.match(textOf(all(pageNode(own), byK('tl-page-pulls-cant'))[0]), /so some may not show here\./);
+});
+
 test('S-031 AC4: a project the desk can\'t show has no line, so the card has no row; with a filter on it has one, to take it off', () => {
   const error = (map) => model({ cantShow: true, view: { open: new Set(), pages: 1, map } });
   for (const map of [{}, { folded: true }]) {

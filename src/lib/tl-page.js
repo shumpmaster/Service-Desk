@@ -1384,7 +1384,8 @@ function stateNode(m) {
   if (said) return said;
   // ProjectStates' line, for a page that keeps no list: said once, with no being-read dot
   if (m.noList && m.state !== 'cant' && m.state !== 'error') return n('p', { class: 'tl-pstate', 'data-k': 'tl-page-nolist' }, `The desk keeps no list of ${noListName(m)}’s events.`);
-  if (m.state !== 'cant' && m.state !== 'error') return pullsCantNode(m);
+  // a greyed ready-made list says in the card's row that its pull requests can't be read, so not here as well
+  if (m.state !== 'cant' && m.state !== 'error') return m.asOf ? null : pullsCantNode(m);
   return cantNode(m);
 }
 

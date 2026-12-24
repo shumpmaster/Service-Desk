@@ -113,26 +113,24 @@ export function answerOf(tries) {
 
 const seconds = (ms) => `${(ms / 1000).toFixed(2)} s`;
 
-/** The page: its button, its answer in large words and a card for each try. */
+/** The page: its button, its answer in large words and a table of the tries. */
 export function start(doc, { fetch, now }) {
   const [go, answer, list] = ['go', 'answer', 'tries'].map((id) => doc.getElementById(id));
   const make = (tag, words) => { const el = doc.createElement(tag); el.textContent = words; return el; };
   const say = (words, look = '') => { answer.textContent = words; answer.className = look; };
-  const card = (t, i) => {
-    const li = doc.createElement('li');
-    li.append(make('h2', `Try ${i}`));
-    for (const [words, ms] of [['The desk waited on GitHub', t.waited], ['The answer began', t.answered], ['First piece came', t.first], ['First eighth of the list could be read', t.read], ['Last piece could be read', t.last]]) {
-      const p = doc.createElement('p');
-      p.append(make('span', words), make('b', ms === null ? 'not known' : seconds(ms)));
-      li.append(p);
-    }
-    li.append(make('p', `Came in ${t.pieces} ${t.pieces === 1 ? 'piece' : 'pieces'}`));
-    list.append(li);
+  // all three tries side by side, so that one screenshot holds them and the answer
+  const table = (tries) => {
+    const row = (words, cells, tag) => { const tr = doc.createElement('tr'); tr.append(make('th', words), ...cells.map((c) => make(tag, c))); return tr; };
+    const time = (key) => tries.map((t) => (t[key] === null ? 'not known' : seconds(t[key])));
+    list.textContent = '';
+    list.hidden = !tries.length;
+    if (tries.length) list.append(row('', tries.map((_, i) => `Try ${i + 1}`), 'th'), ...[['waited', 'The desk waited on GitHub'], ['answered', 'The answer began'], ['first', 'First piece came'],
+      ['read', 'First eighth of the list could be read'], ['last', 'Last piece could be read']].map(([key, words]) => row(words, time(key), 'td')), row('Pieces it came in', tries.map((t) => String(t.pieces)), 'td'));
   };
   const run = async () => {
     if (go.disabled) return;
     go.disabled = true;
-    list.textContent = '';
+    table([]);
     let left = false;
     const look = () => { if (doc.visibilityState === 'hidden') left = true; };
     doc.addEventListener('visibilitychange', look);
@@ -144,7 +142,7 @@ export function start(doc, { fetch, now }) {
         // a phone slows a page nobody is looking at, so its times would say nothing
         if (left) throw new Told('The page was left before it finished. Try again, and keep it open.');
         tries.push(t);
-        card(t, tries.length);
+        table(tries);
       }
       say(answerOf(tries));
     } catch (e) {

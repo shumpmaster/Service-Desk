@@ -1,13 +1,18 @@
-/* The list trial's own look (spec S-032, the first step); it goes with the page. The colours, light and dark, are style.css's. */
-main { padding: max(16px, env(safe-area-inset-top)) 4px 24px; }
+/* The list trial's own look (spec S-032, the first step); it goes with the page. The colours, light and dark, are style.css's.
+   The answer and all three tries fit one screenshot at 393 by 660. */
+main { padding: max(12px, env(safe-area-inset-top)) 4px 0; }
 h1 { margin: 0; font-size: 1.1rem; }
+main > p { margin: 8px 0 12px; font-size: .95rem; line-height: 1.35; }
 #go { min-height: 48px; min-width: 140px; font-weight: 600; }
 #go:disabled { color: var(--muted); }
-#answer { margin: 20px 0; font-size: 1.7rem; line-height: 1.25; font-weight: 700; }
-#answer.busy { font-size: 1.1rem; font-weight: 400; color: var(--muted); }
-#answer.failed { font-size: 1.3rem; color: var(--warn); }
-#tries { list-style: none; margin: 0; padding: 0; }
-#tries li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
-#tries h2 { margin: 0 0 4px; font-size: 1rem; }
-#tries p { display: flex; justify-content: space-between; gap: 12px; margin: 2px 0; font-size: .95rem; }
-#tries b { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+main > #answer { margin: 12px 0; font-size: 1.5rem; line-height: 1.25; font-weight: 700; }
+main > #answer.busy { font-size: 1.1rem; font-weight: 400; color: var(--muted); }
+main > #answer.failed { font-size: 1.3rem; color: var(--warn); }
+#tries { font-size: .875rem; line-height: 1.3; background: var(--card); }
+#tries[hidden] { display: none; }
+#tries th, #tries td { padding: 5px 6px; }
+#tries th { font-weight: 400; }
+#tries tr:first-child th { font-weight: 600; white-space: nowrap; }
+#tries td, #tries tr:first-child th { width: 62px; text-align: right; }
+#tries tr > :first-child { width: auto; text-align: left; }
+#tries td { white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }

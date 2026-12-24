@@ -5,10 +5,10 @@ import assert from 'node:assert/strict';
 import { world, phone, SD, P, EV, hues, rgb } from './s031-lib.mjs';
 import { looks, verdict, wait } from './s031-ink.mjs';
 
-const ALL = ['lines', 'ahead', 'dots', 'ringed', 'icons', 'discs', 'arrow', 'edge', 'names', 'rings', 'points', 'win']; const but = (k) => ALL.filter((n) => n !== k);
+const ALL = ['lines', 'ahead', 'dots', 'ringed', 'icons', 'discs', 'arrow', 'edge', 'names', 'rings', 'points', 'gates', 'win']; const but = (k) => ALL.filter((n) => n !== k);
 const GREY = { names: { need: 4.5, color: ['text-2'] }, chip: { need: 4.5, color: ['text-2'] }, lines: { need: 3, but: but('lines'), color: ['text-2'] }, dots: { need: 3, but: but('dots'), color: ['text-2'] }, ringed: { need: 3, but: but('ringed'), color: ['status-wait-tag', 'status-bad'] }, arrow: { need: 3, but: but('arrow'), color: ['text-2'] }, icons: { need: 3, color: ['text-2'] }, nowgrey: { need: 3, but: but('nowgrey'), color: ['text-2'] } };
 
-test('S-031 AC4, s031-glass-grey', { concurrency: 2 }, async (t) => {
+test('S-031 AC4, s031-glass-grey', { concurrency: 1 /* making a case's desk stops this process, which answers the other's reads */ }, async (t) => {
   for (const dark of [false, true]) await t.test(`${dark ? 'dark' : 'light'}: the greyed map, open, at the plan and folded`, async (u) => {
     const w = await world(u); const p = await phone(w); const s = await p.at(P(SD), { dark }); await s.ahead(); await s.go(P(SD)); await s.ready(); await s.stillMap(); await wait(s); const free = await s.check(); await s.stripe(dark); const worst = {}; const y0 = await s.x(() => scrollY);
     const faint = await s.x(() => { const m = window.__b.map(); return m ? window.__b.faint(m) : 0; }); assert.ok(faint > 0.985, `the greyed map is drawn at ${Math.round(faint * 100)}%`);

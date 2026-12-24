@@ -14,6 +14,8 @@ export * from './s031-card.mjs';
 
 export const REPO = repo(SD); export const ENC = encodeURIComponent(REPO); export const EV = (id) => E(SD, REPO + id);
 export const STOP = '/stop/queue/P-001-stop-1.md'; const FAST = 20;
+// The clock while an answer is waited for that must not fail: at 20 times the page's 30 s limit on a read is 1.5 s, which a busy machine misses.
+export const EASY = 5;
 
 // Five lanes at once, after every other pull request of the sample (two of S-030's are still open): the upper two, behind the top row of buttons, hold
 // open pull requests, which wait.
@@ -114,6 +116,8 @@ function add(s, w, p) {
     async ready(ms = 90000) { const h = await s.x(() => location.hash); if (/^#\/t\/p\//.test(h)) { await s.until('the page read', (o) => o.project && o.grey === false && (o.ids.length > 0 || /portfolio$/.test(o.project)), ms); await s.settled(6000); } else if (/^#\/t/.test(h)) await s.until('every project read', (o) => o.text && !/Checking [\w-]+…/.test(o.text), ms); },
     // Nothing of the page moving, the buttons shown.
     async rest(ms = 12000) { let k = ''; let same = 0; for (const end = Date.now() + ms; Date.now() < end;) { const o = await s.x(() => JSON.stringify([window.__b.stand(), Object.values(window.__b.state()).map((q) => q && [q.o, q.y])])); same = o === k ? same + 1 : 0; k = o; if (same >= 4) return; await wait(90); } },
+    // The page's rows drawn: it can scroll by `px`, and has stood at one height for half a second.
+    async roomy(px = 90, ms = 30000) { let h = -1; let since = 0; for (const end = Date.now() + ms; Date.now() < end; await wait(80)) { const r = await s.x(() => document.documentElement.scrollHeight - innerHeight); if (r !== h) { h = r; since = Date.now(); } if (r >= px && Date.now() - since >= 500) return true; } return false; },
     // Scrolls down until the buttons are away, on a clock so slow that the 0.6 s of rest does not come; `back()` ends it.
     async leave(dy = 60) { await s.pace(0.02); await s.drag(dy, 12); await s.away(); await wait(350); return async () => { await s.pace(1); await s.shown(6000); }; },
     watch: (o = {}) => s.x((q) => window.__b.record(q), o), watched: () => s.x(() => window.__b.stop()),
@@ -127,7 +131,7 @@ function add(s, w, p) {
     tapAt: (x, y) => page.touchscreen.tap(x, y),
     async swipe(x, y, dy = -180) { const c = await p.context.newCDPSession(page); await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); for (let k = 1; k <= 12; k += 1) { await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y + (dy * k) / 12 }] }); await wait(16); } await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await wait(500); },
     // The desk checking this project again: main moves and every answer about it is held. `free()` lets them come.
-    async check(n = 1) { const free = w.gh.hold((e) => e.repo === SD && /\/(commits\?|compare\/|git\/blobs)|graphql/.test(e.url)); w.commit(SD, { [`research/s031-${n}-memo.md`]: `# A later memo, ${n}\n\nMilestone: M2\n\nLater.\n` }, `Add later memo ${n}`); await s.pace(FAST); await s.until('the page being checked', (o) => o.grey === true, 60000); await s.pace(1); await wait(500); return async () => { free(); await s.pace(FAST); await s.listed(60000); await s.pace(1); await s.rest(); }; },
+    async check(n = 1) { const free = w.gh.hold((e) => e.repo === SD && /\/(commits\?|compare\/|git\/blobs)|graphql/.test(e.url)); w.commit(SD, { [`research/s031-${n}-memo.md`]: `# A later memo, ${n}\n\nMilestone: M2\n\nLater.\n` }, `Add later memo ${n}`); await s.pace(EASY); for (const end = Date.now() + 40000; Date.now() < end && !free.seen();) await wait(40); /* then at its own pace, so that 15 s without an answer, a slow connection, are not up */ await s.pace(1); await s.until('the page being checked', (o) => o.grey === true, 4000).catch(async () => { await s.pace(EASY); await s.until('the page being checked', (o) => o.grey === true, 60000); }); await s.pace(1); await wait(500); return async () => { free(); await s.pace(EASY); await s.listed(90000); await s.pace(1); await s.rest(); }; },
     // The page at the plan below Now, its map turned to the plan.
     async ahead() { for (let i = 0; i < 40; i += 1) { await s.x(() => window.scrollTo(0, document.documentElement.scrollHeight)); await s.scrollBy(40); const m = await s.map('plan'); if (m && m.lines.length) { await s.rest(); return m; } } throw new Error('the plan\'s map never came at Ahead'); },
   });

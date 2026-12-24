@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-24: 115 active rulings and 0 kills, from 174 ledger entries.
+As of 2026-12-24: 116 active rulings and 0 kills, from 175 ledger entries.
 
 ## Active rulings
 
@@ -87,6 +87,7 @@ As of 2026-12-24: 115 active rulings and 0 kills, from 174 ledger entries.
 | L-0173 | "It looks good let's proceed!" The work goes on in that order. No times and no word on the normal tab came with it, so … | 2026-12-24 | never |
 | L-0174 | Still in force: S-021 (draft 4) is frozen and built only after M7 is accepted; Build-1 and Build-3 stand skipped, with their reasons; the areas … | 2026-12-24 | never |
 | L-0175 | The areas are widened to the three. No criterion changes, and src/joined.json is written by the join, never by hand; desk-build joins again and compares. | 2026-12-24 | never |
+| L-0176 | "keep going and bring me the fix when it's ready". The fix is built, reviewed and brought as a pull request. AC1's times are measured … | 2026-12-24 | never |
 
 ### project
 | ID | Decision | Since | Expires |

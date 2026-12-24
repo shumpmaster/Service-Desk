@@ -2439,3 +2439,18 @@ options_considered: leaving the notes and the fingerprints for a later change, w
 decided_by: chief-of-staff (L-0070)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0176 — Service-Desk's long grey, seen once its pull requests are in the test, is mended next
+date: 2026-12-24
+type: ruling
+supersedes: []
+spec: S-027
+scope: P-005
+expires: never
+asked: The owner was told that with Service-Desk's real 566 pull requests in the test the grey went after about 128 s on a normal signal, against 20, one opening; that the times given for #619 and #621 came from lists without pull requests; and that a fix or a choice would follow.
+decision: "keep going and bring me the fix when it's ready". The fix is built, reviewed and brought as a pull request. AC1's times are measured with the pull requests in from now on. A change to a frozen criterion still goes to the owner first.
+licenses_next: the cause, the smallest mend within S-027's rules, its pull request
+options_considered: none put
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-24: "keep going and bring me the fix when it's ready")
+proposed_by: chief-of-staff
+reversibility: reversible

@@ -2543,3 +2543,17 @@ options_considered: raising the pack's word limit
 decided_by: orchestrator (consolidation only, no decision changed; the rulings are those of the nine entries)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0183 — The owner approves S-033: the records are packed tighter now, slow downloads are no longer thrown away, and the lasting change is planned after M7
+date: 2026-12-24
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: "How should Service-Desk's grey get shorter on a weak signal?" 4A. Pack the big download smaller now: about 41 seconds, a sum not yet tried on a phone, and back at 60 around mid-February, or the end of January at December's pace; 4B. Build the lasting change now: about 23 seconds, with older steps checked after the newest; 4C. Leave it. All three include that a download is dropped only after 30 seconds with nothing arriving, not after 90 in total.
+decision: 4A. S-033 is frozen. The mend for slow downloads goes first and by itself, with a trial page that asks one thing: can the owner's iPhone open the smaller file? If it can't, the packing stops and comes back to the owner. S-027's 60 seconds stays the limit. The lasting change is proposed as the first plan after M7.
+licenses_next: S-033's freeze, its locked checks and its first part
+options_considered: the lasting change now; leaving the grey as it is
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-24: "4A", to the question above)
+proposed_by: chief-of-staff
+reversibility: reversible

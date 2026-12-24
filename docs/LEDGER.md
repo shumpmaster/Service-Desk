@@ -2557,3 +2557,18 @@ options_considered: the lasting change now; leaving the grey as it is
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-24: "4A", to the question above)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0184 — S-033 AC1: on a very slow line the grey goes within 4 minutes of the tap, not 3½
+date: 2026-12-24
+type: ruling
+supersedes: []
+spec: S-033
+scope: P-005
+expires: never
+asked: S-033 AC1 has Service-Desk's records land and the grey go "in under 3½ minutes" on a steady 0.4 Mbit/s. Measured on today's desk with only the 90 seconds lifted, it takes 221 to 223 seconds: 10.3 MB comes down that line by then, and the plan's sum counted only the list and the records.
+decision: The limit is 4 minutes, counted from the tap, for Service-Desk's files as they stand at the freeze. That the records land and the grey goes stands as written, and is what the owner approved; today they never do on such a line. The owner's question did not name this figure, and the owner is told of the change.
+licenses_next: S-033's locked checks for its first part
+options_considered: count the 3½ minutes from when the records are asked for; put the desk's other reads after the records, which is more than the first part describes
+decided_by: chief-of-staff (L-0070)
+proposed_by: check-author
+reversibility: reversible

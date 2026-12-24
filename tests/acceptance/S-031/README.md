@@ -29,9 +29,11 @@ Everything else is found by what it is or read as drawn.
 
 A kind of word or mark is painted in another colour and photographed again. The points that change are its ink, and the two picture points (1 px) beside them, clear of any other mark, are what it is seen against. So a casing, a disc or the bare glass is judged by what is there. The rows of the list are painted, in turn, as a solid button, an amber row and a red row, right across, and the page goes up by 20 px a step, so each of them passes behind every part of the card. This is harsher than the real list, whose solid button is narrower.
 
+Left out, as no reader would see them: the dots of a shortened name's "…" and of a "·", because Chromium leaves a hole in a wide edge beside a dot so small, and up to four device pixels round any one word or mark. A dot that pulses is stopped and read in its full colour. The window's own thin edge counts as a mark where a line crosses it, not as the line's ground.
+
 ## The proof
 
-`S031_DESK=right` lays s031-standin.mjs over a desk on which S-028 and S-030 are built, and the checks should pass; `S031_DESK=<fault>` breaks one thing, and its check should fail. The faults: `never`, `late`, `slowfade`, `nofade`, `noslip`, `bigslip`, `taps`, `hidden`, `backfades`, `motion`, `pillstays`, `menufades`, `sheetshows`, `focusfades`, `mousefades`, `stripstays`, `nostrip`, `thinveil`, `thickveil`, `thintop`, `mapflat`, `contrastglass`, `glassmenu`, `round`, `nodown`, `widehandle`, `underbar`, `panelruns`, `nocasings`, `thincasing`, `fullcase`, `mainbare`, `nameup`, `pointerslips`, `rowgoes`, `rowtaps`, `redrawn`, `nonamecase`, `casingsheard`, `casingslag`, `noring`, `oldarrow`, `greyline`, `blank`, `blankline`, `jumps`, `twice`, `pillchecks`, `plancolour`, `selfscroll`, `nobar`.
+`S031_DESK=right` lays s031-standin.mjs over a desk on which S-028 and S-030 are built, and the checks should pass; `S031_DESK=<fault>` breaks one thing, and its check should fail. The faults: `never`, `late`, `slowfade`, `nofade`, `noslip`, `bigslip`, `taps`, `hidden`, `backfades`, `motion`, `pillstays`, `menufades`, `sheetshows`, `focusfades`, `mousefades`, `stripstays`, `nostrip`, `thinveil`, `thickveil`, `thintop`, `mapflat`, `contrastglass`, `glassmenu`, `round`, `nodown`, `widehandle`, `underbar`, `panelruns`, `nocasings`, `thincasing`, `fullcase`, `mainbare`, `nameup`, `namesmeet`, `pointerslips`, `rowgoes`, `rowtaps`, `redrawn`, `nonamecase`, `casingsheard`, `casingslag`, `noring`, `oldarrow`, `greyline`, `blank`, `blankline`, `jumps`, `twice`, `pillchecks`, `plancolour`, `selfscroll`, `nobar`.
 
 **Unfinished.** On the joined desk of S-028 and S-030 (1dadd8d2), with the right stand-in, s031-checking, -fade, -map and -screens have passed whole. Not yet run there: the eight glass files, s031-broken, and any of the faults.
 
@@ -44,6 +46,7 @@ The stand-in can't show a page that stands while its map is broken: today's page
 - The card's words and controls keep 16 px from the sides. The names on the lanes, and "main", are not held to it: they belong to the lanes, which run on past the sides, and the mockup has them at 8 px. "main" is held to those 8 px, and to a casing of 3 px like any name.
 - 20 px of clear page under the card: at the start of the list, from the card's foot to the first words; at its end, at Now, from the card's foot to the last row, which stands at the pointer then. Where a tall row stands at the pointer its upper part passes under the card, as rows do, so no other place at the end can be measured.
 - Folding keeps the row that was at the pointer where it stands. The pointer itself moves, as the list's window grows, so another row may then be at it.
+- The name of a lane behind the top row starts just below the buttons' edge: 16 px down, not the plan's 12, where the buttons' shadow greys its number to 4.24 to 1. It ends up to 22 px under its line (L-0179). The next lane's name stands at the same height then, so where the two come to one place they are shortened by AC4's rule.
 - With a slow connection the card's row says it is slow and that the desk is still trying (S-027 AC3's words), at 15 seconds without an answer.
 - The page's top shows the buttons within 0.9 s of reaching it: S-028's bar is full once the page rests there.
 - A scroll the owner didn't make is one that no touch, wheel or key began. S-028's bar draws back on it; the buttons may not.
@@ -53,6 +56,7 @@ The stand-in can't show a page that stands while its map is broken: today's page
 
 ## Not covered here
 
+- **A dot that waits, and Now's mark, as the page's own data draws them on the lanes.** The desk draws neither for any event of the sample: an open pull request the list calls "Waiting for your decision" is a plain grey dot on the map. So the checks give plain dots the page's own classes for them, `wait` and `now`, on `[data-n]`, and read the colours the drawing then has. The page must go on having these two classes.
 - **The planned rings on the branch map, and their names.** They are drawn only for a phase that holds no event with a time, and the map shows the phase that holds the newest such event, so that phase always has a mark. Five plans, a gate and a list whose times could not be read were tried on the sample desk, and none drew a ring. The rubric has a line (S31-11), and the Builder holds the ring's colour and its names in a desk test on the drawing itself (`branchSvg`). The rings of the plan's own map, below Now, are checked here.
 - The bounce past the page's ends, which Chromium does not draw: a push past the end that moves nothing stands in for it.
 - Safari's own drawing of a fading glass, and how smoothly the iPhone scrolls: the rubric.

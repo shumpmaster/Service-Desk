@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { world, phone, SD, P, EV, token, rgb, far } from './s031-lib.mjs';
 import { sweep, places, looks, verdict, wait } from './s031-ink.mjs';
 
-const ALL = ['lines', 'dots', 'ringed', 'now', 'icons', 'discs', 'arrow', 'edge', 'names', 'rings', 'points', 'win'];
+const ALL = ['lines', 'ahead', 'dots', 'ringed', 'now', 'icons', 'discs', 'arrow', 'edge', 'names', 'rings', 'points', 'win'];
 const but = (k) => ALL.filter((n) => n !== k);
 const KINDS = { lines: { need: 3, but: but('lines'), color: ['text-2'] }, dots: { need: 3, but: but('dots'), color: ['text-2-on-field', 'ink-dot'] }, ringed: { need: 3, but: but('ringed'), color: ['status-wait-tag', 'status-bad'] }, now: { need: 3, but: but('now'), color: ['accent-text'] }, arrow: { need: 3, but: but('arrow'), color: ['accent-text'] }, edge: { need: 3, but: but('edge'), color: ['accent-text'] } };
 

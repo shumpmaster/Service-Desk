@@ -3,7 +3,7 @@
 // tall as the row, and goes and comes with the buttons. Check author, from specs/S-031.md (frozen 2026-12-24), before any work exists.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { world, phone, SD, P, EV, cardOf, topVeilOf, TOPVEIL, hues, rgb } from './s031-lib.mjs';
+import { world, phone, SD, P, EV, cardOf, topVeilOf, TOPVEIL, hues, rgb, meet } from './s031-lib.mjs';
 import { looks, verdict, wait } from './s031-ink.mjs';
 
 const PILLS = { pillwords: { need: 4.5, but: ['pillicons'] }, pillicons: { need: 3, but: ['pillwords'] } };

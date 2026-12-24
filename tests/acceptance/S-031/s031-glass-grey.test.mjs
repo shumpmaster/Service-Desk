@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { world, phone, SD, P, EV, hues, rgb } from './s031-lib.mjs';
 import { looks, verdict, wait } from './s031-ink.mjs';
 
-const ALL = ['lines', 'dots', 'ringed', 'icons', 'discs', 'arrow', 'edge', 'names', 'rings', 'points', 'win']; const but = (k) => ALL.filter((n) => n !== k);
+const ALL = ['lines', 'ahead', 'dots', 'ringed', 'icons', 'discs', 'arrow', 'edge', 'names', 'rings', 'points', 'win']; const but = (k) => ALL.filter((n) => n !== k);
 const GREY = { names: { need: 4.5, color: ['text-2'] }, chip: { need: 4.5, color: ['text-2'] }, lines: { need: 3, but: but('lines'), color: ['text-2'] }, dots: { need: 3, but: but('dots'), color: ['text-2'] }, ringed: { need: 3, but: but('ringed'), color: ['status-wait-tag', 'status-bad'] }, arrow: { need: 3, but: but('arrow'), color: ['text-2'] }, icons: { need: 3, color: ['text-2'] }, nowgrey: { need: 3, but: but('nowgrey'), color: ['text-2'] } };
 
 test('S-031 AC4, s031-glass-grey', { concurrency: 2 }, async (t) => {
@@ -17,6 +17,6 @@ test('S-031 AC4, s031-glass-grey', { concurrency: 2 }, async (t) => {
     const plan = {}; await s.ahead(); await looks(s, { names: { need: 4.5 }, lines: { need: 3, but: but('lines') }, rings: { need: 3, but: but('rings') } }, plan, { dark, where: 'the plan, greyed' });
     const hot = await s.x(() => [...window.__b.map().querySelectorAll('path,line,circle,text,tspan')].filter((e) => window.__b.there(e)).flatMap((e) => { const c = getComputedStyle(e); return [c.fill, ...(parseFloat(c.strokeWidth) > 0 ? [c.stroke] : [])].filter((x) => /^rgb/.test(x) && !/, 0(\.\d+)?\)$/.test(x)).map((x) => [e.tagName, x]); })); const errs = hot.filter(([, c]) => hues(rgb(c)) > 24).map(([n, c]) => `the plan's map, greyed, has a ${n} in ${c}`);
     await s.go(EV('/pull request/717')); await s.page.waitForTimeout(800); await s.fold(); const slim = {}; for (let k = 0; k < 11; k += 1) { await s.to((await s.x(() => scrollY)) - 20); await s.shown(); await looks(s, { folded: { need: 4.5, color: ['text-1'] }, handle: { need: 3 }, squares: { need: 3, color: ['text-2', 'text-2-on-field', 'accent-text', 'status-wait-tag', 'status-bad'] } }, slim, { dark, where: 'folded, greyed', top: 0 }); }
-    await free(); verdict(u, worst, ['names', 'chip', 'lines', 'dots', 'ringed', 'arrow', 'icons', 'nowgrey'], 5); verdict(u, plan, ['names', 'lines']); verdict(u, slim, ['folded', 'squares', 'handle'], 5); assert.deepEqual([...new Set(errs)].slice(0, 8), []); assert.deepEqual(p.errors, []);
+    await free(); verdict(u, worst, ['names', 'chip', 'lines', 'dots', 'ringed', 'arrow', 'icons', 'nowgrey'], 3); verdict(u, plan, ['names', 'lines']); verdict(u, slim, ['folded', 'squares', 'handle'], 5); assert.deepEqual([...new Set(errs)].slice(0, 8), []); assert.deepEqual(p.errors, []);
   });
 });

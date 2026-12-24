@@ -96,7 +96,7 @@ export function github(head, given, say) {
 const key = await makeKey('pulls');
 const walk = (n) => (Array.isArray(n) ? n.map(walk).join('') : n == null || typeof n !== 'object' ? String(n ?? '') : walk(n.children || []));
 
-/** One opening of the project's page on a phone (`phone` keeps what the last left; its `onDraw` is called each time the desk has the page drawn); `onPage`, at the page's own address: else the desk's first check may begin before the page is shown. */
+/** One opening of the project's page on a phone (`phone` keeps what the last left; its `onDraw` is called each time the desk has the page drawn); `onPage`, at the page's own address: else the desk's first check may begin before the page is shown; 'home': the page is never opened. */
 export async function opening(start, gh, phone, before_ = null, answer = null, net = { on: true }, onPage = false, beside = null) {
   _resetKeyCache();
   const jwt = await signJwt(key, goodClaims({ exp: Math.floor(start / 1000) + 864000, iat: Math.floor(start / 1000) - 60 }));
@@ -124,9 +124,9 @@ export async function opening(start, gh, phone, before_ = null, answer = null, n
   const world = (reads = null) => deskWorld(config.projects.map((project) => ({ project, model: desk.model(project.name), snap: desk.snapshot(project.name) })), reads ? { ...desk, pageReads: (n) => reads(desk.pageReads(n)) } : desk, clock.now());
   const settle = async () => { for (let still = 0, c = calls; still < 6; c = calls) { await new Promise((r) => setTimeout(r, 5)); world(); still = c === calls ? still + 1 : 0; } };
   desk.start();
-  if (onPage) world().shown(PAGE.repo); // opened at the project's page, not on home first
+  if (onPage === true) world().shown(PAGE.repo); // opened at the project's page, not on home first
   await clock.runUntil(start + 10);
-  world().shown(PAGE.repo);
+  if (onPage !== 'home') world().shown(PAGE.repo);
   await settle();
   const look = async (seconds = 0) => {
     await clock.runUntil(clock.now() + seconds * 1000);

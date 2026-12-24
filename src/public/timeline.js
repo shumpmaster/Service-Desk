@@ -396,35 +396,93 @@ const pageReadCache = new WeakMap();
 
 // S-025 AC5: in a browser the list is built off the main thread, in a worker (tl-build.js), so no build is one long task;
 // where there is no worker (Node, or one that fails) it is built in place.
+// S-027 AC4: a phone short of memory may end the worker and tell the page nothing. One that has work and says nothing for
+// SILENT ms is ended, and a fresh one gets the same jobs. That one silent too, or one that fails, the page builds the list
+// first in line itself, and what comes after goes to a worker again: a build in the page holds it up for its whole length.
+// After such a list the next has one worker to wait for, not two, till one has answered.
+const SILENT = 20_000;
+const LONG = 60_000; // till its code has come, which a poor network can hold up; and for the second, whose build may be slow
+const LATE = 5_000; // a timer this late was held up (the phone asleep): what it waited for had no time either
 let builder;
 function pageBuilder() {
   if (builder !== undefined) return builder;
   builder = null;
-  try {
-    if (typeof window === 'undefined' || typeof Worker === 'undefined') return builder;
-    const w = new Worker(new URL('./tl-build.js', import.meta.url), { type: 'module' });
-    const jobs = new Map();
-    let seq = 0;
-    const fail = () => { builder = null; for (const j of jobs.values()) j.done(null); jobs.clear(); try { w.terminate(); } catch { /* gone */ } };
-    w.onmessage = (e) => {
-      const d = e.data || {};
-      const j = jobs.get(d.id);
-      if (!j) return;
-      jobs.delete(d.id);
-      j.done(d.ok ? d : null);
-    };
-    w.onerror = fail;
-    w.onmessageerror = fail;
-    builder = {
-      build(input, done) {
-        const id = ++seq;
-        jobs.set(id, { done });
-        try { w.postMessage({ id, input }); } catch { jobs.delete(id); fail(); done(null); }
-      },
-    };
-  } catch {
-    builder = null;
-  }
+  if (typeof window === 'undefined' || typeof Worker === 'undefined') return builder;
+  const jobs = new Map(); // in line, by project: { id, input, done }, its newest list until the answer. A newer one keeps the place of the one before it
+  let seq = 0;
+  let w = null;
+  let loaded = false; // its code has come: it has said so
+  let last = false; // none has answered since one was silent or failed: this one silent too, the page builds
+  let timer = null;
+  const stop = () => {
+    clearTimeout(timer);
+    timer = null;
+    if (w) try { w.terminate(); } catch { /* gone */ }
+    w = null;
+    loaded = false;
+  };
+  // the wait for its next word, from now: only while there is work, and the page is seen (timers fire late when it is not)
+  const wait = () => {
+    clearTimeout(timer);
+    timer = null;
+    if (!w || !jobs.size || document.visibilityState === 'hidden') return;
+    const from = Date.now();
+    const most = loaded && !last ? SILENT : LONG;
+    timer = setTimeout(() => {
+      timer = null;
+      if (Date.now() - from > most + LATE) wait();
+      else if (last) toPage();
+      else { stop(); last = true; start(); }
+    }, most);
+  };
+  // told once the drawing that may have asked for it has ended: the one it leads to is then the last
+  const refuse = (j) => { queueMicrotask(() => j.done(null)); };
+  const start = () => {
+    try {
+      const mine = new Worker(new URL('./tl-build.js', import.meta.url), { type: 'module' });
+      w = mine;
+      // nothing an ended one still says is heard
+      mine.onmessage = (e) => {
+        if (w !== mine) return;
+        const d = e.data || {};
+        loaded = true;
+        if (d.id != null) last = false;
+        const [of, j] = [...jobs].find((x) => x[1].id === d.id) || [];
+        jobs.delete(of);
+        wait();
+        if (j) j.done(d.ok ? d : null);
+      };
+      mine.onerror = mine.onmessageerror = () => { if (w === mine) toPage(); };
+      for (const j of jobs.values()) mine.postMessage({ id: j.id, input: j.input });
+      wait();
+    } catch { // none can be had: the page builds what waits
+      stop();
+      last = true;
+      const all = [...jobs.values()];
+      jobs.clear();
+      for (const j of all) refuse(j);
+    }
+  };
+  // the first in line is the page's own, the rest a new worker's
+  const toPage = () => {
+    stop();
+    last = true;
+    const [first] = jobs;
+    if (first) jobs.delete(first[0]);
+    if (jobs.size) start();
+    if (first) refuse(first[1]);
+  };
+  start();
+  if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', wait);
+  builder = {
+    build(of, input, done) {
+      const j = { id: ++seq, input, done };
+      jobs.set(of, j);
+      if (!w) { start(); return; }
+      try { w.postMessage({ id: j.id, input }); } catch { jobs.delete(of); refuse(j); return; }
+      if (timer == null) wait();
+    },
+  };
   return builder;
 }
 
@@ -490,7 +548,7 @@ function readPage(desk, repo, pr, snap, nowMs) {
   if (b && byRepo) {
     pageBuilds.n += 1;
     byRepo.set(repo, { ...(hit || { key: null, value: null, gen }), pending: key });
-    b.build(input, (d) => {
+    b.build(repo, input, (d) => {
       const now_ = byRepo.get(repo);
       if (!now_ || now_.pending !== key || (now_.gen || 0) !== gen) return;
       // the worker could not build it: built in place at the next drawing

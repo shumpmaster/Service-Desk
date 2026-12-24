@@ -15,3 +15,6 @@ self.onmessage = (e) => {
     self.postMessage({ id, ok: false, error: String((err && err.message) || err) });
   }
 };
+
+// its code has come: from now on the page gives it less time for each job (S-027 AC4, timeline.js pageBuilder)
+self.postMessage({ ready: true });

@@ -84,7 +84,8 @@ async function startChrome(dir) {
   }
 }
 
-/** Laid into the page before its code: the time stands still, and the worker's answers and broken content rules are noted. */
+/** Laid into the page before its code: the time stands still, and the worker's answers and broken content rules are noted.
+ * Only a list it built, which carries its job's number, is an answer: `ready`, or a refusal, is not. */
 function watch(at) {
   const Real = Date;
   window.Date = class extends Real { constructor(...a) { if (a.length) super(...a); else super(at); } static now() { return at; } };
@@ -92,7 +93,7 @@ function watch(at) {
   addEventListener('securitypolicyviolation', (e) => window.checked.broken.push(`${e.violatedDirective}: ${e.blockedURI || 'code in the page'}`));
   const RealWorker = window.Worker;
   window.Worker = class extends RealWorker {
-    constructor(...a) { super(...a); this.addEventListener('message', () => { window.checked.answers += 1; }); }
+    constructor(...a) { super(...a); this.addEventListener('message', ({ data }) => { if (data?.id && data.ok) window.checked.answers += 1; }); }
   };
 }
 
@@ -181,7 +182,7 @@ try {
   const joined = await open(chrome, await joinedCopy(join(tmp, 'joined')), world);
   if (apart.code.length <= CODE.length) errors.push(`the separate files are not separate: the page asked only for ${apart.code.join(', ')}`);
   for (const [name] of SCREENS) if (joined.words[name] !== apart.words[name]) errors.push(`${name} reads otherwise once joined, ${difference(apart.words[name], joined.words[name])}`);
-  if (!joined.answers) errors.push('joined, the worker never answered');
+  if (!joined.answers) errors.push('joined, the worker never built a list');
   const more = joined.code.filter((f) => !CODE.includes(f) && !NOT_JOINED.includes(f));
   if (more.length) errors.push(`joined, the page asked for more code files: ${more.join(', ')}`);
   const never = CODE.filter((f) => !joined.code.includes(f));

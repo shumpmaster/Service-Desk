@@ -2282,3 +2282,116 @@ options_considered: cutting the project's name with an ellipsis
 decided_by: chief-of-staff (under L-0070)
 proposed_by: builder
 reversibility: reversible
+
+## L-0165 — A phone that already holds an older history keeps a reopened question's first time
+date: 2026-12-23
+type: reading
+supersedes: []
+spec: S-023
+scope: P-005
+expires: never
+asked: The Design reviewer found a limit L-0161 doesn't name: a phone whose kept history dates from before this change says "waiting 2 days" for a question asked again, where a new phone says "2 min".
+decision: Accepted as a known limit beside L-0161's. No question or card now on main in Service-Desk, Model-Lab or Personal-Org-Operating-Model was ever brought back, so nothing waiting today is affected. The pull request tells the owner. Mended after M7 if one is ever reopened.
+licenses_next: the pull request with "Waiting since"
+options_considered: throwing away every phone's kept history, which costs each a full reading again
+decided_by: chief-of-staff (under L-0070)
+proposed_by: design-reviewer
+reversibility: reversible
+
+## L-0166 — The empty "At work now" row keeps "No AI session at work"
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: "Do you want the empty row to say "No AI session recorded at work here" instead of "No AI session at work"?", told that the row knows only what the project's records hold, so an open session not yet recorded there, such as this one, would make the shorter words untrue nearly every time.
+decision: Keep "No AI session at work", as approved in L-0163, with the last one under it. Known limit, accepted: it can stand while a session is open and not yet in that project's records. Showing sessions live is on the list for after M7.
+licenses_next: none beyond L-0163's
+options_considered: "No AI session recorded at work here" (the Chief of Staff's suggestion)
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-23: "No ai session at work")
+proposed_by: reviewer
+reversibility: reversible
+
+## L-0167 — The owner likes the glass page, and asks for buttons that fade while scrolling, a map to the screen's top, and lighter glass
+date: 2026-12-23
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: The owner's look at the preview on an iPhone, with two screenshots (docs/design/requests/2026-12-23-phone-try-3.md).
+decision: "It looks great." Wanted: the floating bar's way of coming and going for the bottom left buttons and the toggles at the top; the branch map extended to the top of the screen; less shadow round the buttons, and glass a little lighter and more transparent. A mockup is made first; what it changes in S-028's frozen AC3 and AC8 comes to the owner for a yes.
+licenses_next: the mockup
+options_considered: none yet
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-23)
+proposed_by: owner
+reversibility: reversible
+
+## L-0168 — S-030's approval and the empty row's words in one entry
+date: 2026-12-23
+type: ruling
+supersedes: [L-0163, L-0166]
+scope: P-005
+expires: never
+asked: digest/p-005.md was at 1,621 of its 1,600 words after L-0167. Consolidate, changing no decision.
+decision: S-030 (draft 4) is approved with A for all three choices, frozen, and built after S-028 and S-029. With no session at work, the row says "No AI session at work" and names the last one under it; it may stand while a session not yet recorded there is open. The owner's words stand in L-0163 and L-0166.
+licenses_next: as L-0163
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the owner's rulings are those of L-0163 and L-0166)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0169 — What waits for the next move of the lists' version, in one entry
+date: 2026-12-23
+type: reading
+supersedes: [L-0159, L-0162]
+scope: P-005
+expires: never
+asked: As L-0168: room in digest/p-005.md. Consolidate, changing no decision.
+decision: Two mends wait for the next change that moves the ready-made lists' version, since the lists hold what the reader says: an "Outcome:" line after a blank line, and a session told as ended after it was opened again. Their reasons and known limits stand in L-0159 and L-0162.
+licenses_next: as L-0159 and L-0162
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the readings are those of L-0159 and L-0162)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0170 — The stop record is read within the first minute, however many steps wait
+date: 2026-12-23
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: Since #616, Model-Lab's and Personal-Org-Operating-Model's pages stay grey for about 64 seconds on the preview. Their grey waits for the stop record on Service-Desk's main, asked for after Service-Desk's own waiting steps within its 6 calls a minute. S-027 doesn't say where that read comes, or how many steps may wait.
+decision: The stop record is read within the first minute's calls, however many steps wait on Service-Desk. AC1's 20 seconds and AC4's "nothing holds the rest up for long" ask for it, and AC8's limits stand. The locked check calls a grey of 50 seconds or more a fault; the 20 seconds stay with the measure before a release. Production waits for the mend.
+licenses_next: the mend's pull request, joined with the mend of the page that jumps
+options_considered: leaving it until a release measure finds it
+decided_by: chief-of-staff (under L-0070)
+proposed_by: critic
+reversibility: reversible
+
+## L-0171 — The top of the page is reworked once, with the owner's taller map
+date: 2026-12-23
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: The Design reviewer's points on #617 (reviews/617/design-reviewer.md). At a new commit the plan below Now vanishes, the map goes blank, the phase pill flips to "Checking", and a page at its very top moves up to 50 px. Which are mended now?
+decision: The plan below Now and the wish sheet at once, in a pull request of their own after #617: they interrupt reading and typing. The map and the phase, kept greyed while the desk checks, and the "Checking" line said inside the map's card go into the plan for L-0167, since that reworks the same place. Order: #617, the plan below Now, S-029, then S-028 with the owner's glass.
+licenses_next: the pull request for the plan below Now; the draft of L-0167's plan once the owner has chosen the glass and the map
+options_considered: all of it now, which would rework the top twice
+decided_by: chief-of-staff (under L-0070)
+proposed_by: design-reviewer
+reversibility: reversible
+
+## L-0172 — The owner chooses the Lighter glass and approves S-031: fading buttons, and the map in glass to the top with its branches behind the buttons
+date: 2026-12-24
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: (1) "Which glass?" A. Lighter; B. Lightest; C. Today's. It goes in with the smaller cards (S-028), whatever the answer to 2. (2) "Do you approve the fading buttons and the taller map, and where should the branches go?" A. Yes, behind the top buttons; B. Yes, below the buttons; C. Yes, "Slides up"; D. Not yet. A yes also means: the filter button moves to the map's foot; the map is glass, slightly more solid than today, touches the top and sides, and turns plain while a menu or the Needs you panel is open; it greys instead of going blank while it is checked; the list still shows if the map breaks.
+decision: 1A and 2A. S-028 AC8 takes the Lighter values. S-031 is frozen and built after S-028 and S-030. Its first step is two short scrolling recordings on the owner's iPhone; if the glass map scrolls less smoothly, the work stops and the owner is asked.
+licenses_next: S-028 finished with the Lighter glass; S-031's freeze and its locked tests
+options_considered: Lightest and today's glass; branches below the buttons; a map that slides up; not yet
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-24: "1A and 2A", to the two questions above)
+proposed_by: chief-of-staff
+reversibility: reversible

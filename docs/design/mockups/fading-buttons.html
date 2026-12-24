@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fading buttons mockup</title>
+<meta name="claude:search" content="A phone mockup of a project timeline. Scroll the list and the glass buttons at the top and bottom fade out, then come back when it stops, while a map of branches fills the top of the screen. A Try button switches between three strengths of glass and two ways the map can use the space. Sample content.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<style>
+/* Colours are the desk's own (docs/design/library/tokens.json) */
+:root{color-scheme:light dark;
+  --ground:light-dark(#f6f7fa,#000);--surface:light-dark(#fff,#1c1c1e);--t1:light-dark(#1c1d21,#f2f2f7);--t2:light-dark(#5a5c60,#a3a3aa);
+  --fill:light-dark(#eae9ee,#2c2c2e);--sel:light-dark(#e7e9ed,#3a3a3c);--sep:light-dark(#3c3c432e,#5454589a);--groove:light-dark(#cfcfd5,#48484a);
+  --accent:#0a6cff;--accent-t:light-dark(#0759bd,#6cb4ff);--ink:light-dark(#1c1d21,#f2f2f7);--on:light-dark(#fff,#000);
+  --wait:light-dark(#90600a,#fcca6f);--wait-bg:light-dark(#f6eddb,#3a2f1c);--wait-l:light-dark(#ddb773,#997638);
+  --ok:light-dark(#1a6e3e,#5cd68e);--ok-bg:light-dark(#e3f1e8,#17301f);--sliver:light-dark(#1c1d218c,#f2f2f78c);--dot:light-dark(#a4a5a9,#7d7d82);
+  --card:light-dark(#fff,#1c1c1e);--card-s:0 0 0 .5px light-dark(#3c3c4333,#ffffff1c),0 6px 16px -6px light-dark(#1c1d2129,#000);
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--ease:cubic-bezier(.2,.8,.2,1);
+  --top:calc(var(--st) + 8px);--map:calc(var(--st) + 344px);--lane:light-dark(#6b6d71,#98989f);--word:light-dark(#46484d,#bdbdc3);--halo:light-dark(#ffffffcc,#1c1c1ecc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* the glass, three strengths. Today is S-028's. In dark it dims what is behind, or icons get lost over a light button */
+:root{--dim:brightness(1)}@media (prefers-color-scheme:dark){:root{--dim:brightness(.74)}}:root[data-theme=light]{--dim:brightness(1)}:root[data-theme=dark]{--dim:brightness(.74)}
+:root{
+  --tint:linear-gradient(135deg,light-dark(#ffffff8c,#ffffff38) 0%,light-dark(#ffffff1f,#ffffff0d) 34%,light-dark(#e1e8fa14,#ffffff08) 62%,light-dark(#ffffff4d,#ffffff24) 100%),light-dark(#b9c6e63d,#6f7ea83d);
+  --in:inset 2px 2px 3px -1px light-dark(#fffffff2,#ffffff52),inset -2px -3px 7px -2px light-dark(#28375f61,#000000a6),inset 0 0 0 .5px light-dark(#28375f1f,#0000);
+  --out:0 0 0 .5px light-dark(#28375f4d,#000000b3),0 2px 5px light-dark(#1c284824,#00000080),0 12px 30px -4px light-dark(#1c284852,#000000cc);
+  --blur:blur(9px) saturate(2.1)}
+:root[data-glass=lighter]{
+  --tint:linear-gradient(135deg,light-dark(#ffffff70,#ffffff29) 0%,light-dark(#ffffff1f,#ffffff0a) 40%,light-dark(#ffffff33,#ffffff1a) 100%),light-dark(#d3dcf01f,#8792b026);
+  --in:inset 1px 1px 2px -1px light-dark(#fffffff2,#ffffff52),inset -1px -2px 4px -2px light-dark(#28375f38,#00000073),inset 0 0 0 .5px light-dark(#28375f14,#0000);
+  --out:0 0 0 .5px light-dark(#28375f33,#00000080),0 1px 3px light-dark(#1c284814,#00000059),0 6px 16px -6px light-dark(#1c28482e,#00000080)}
+:root[data-glass=lightest]{
+  --tint:linear-gradient(135deg,light-dark(#ffffff52,#ffffff1f) 0%,light-dark(#ffffff0f,#ffffff05) 45%,light-dark(#ffffff24,#ffffff14) 100%);
+  --in:inset 1px 1px 1.5px -1px light-dark(#fffffff2,#ffffff52),inset 0 0 0 .5px light-dark(#28375f14,#0000);
+  --out:0 0 0 .5px light-dark(#28375f30,#00000066),0 1px 2px light-dark(#1c28480f,#00000040);
+  --blur:blur(8px) saturate(1.8)}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html{background:var(--ground);-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--t1);background:var(--ground);font:400 15px/20px -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h2,p,ol{margin:0;padding:0;list-style:none}svg{display:block}
+.over{position:fixed;inset:0;max-width:430px;margin:0 auto;pointer-events:none;z-index:5}
+
+/* the map: to the top of the screen, the buttons float over it */
+.map{position:absolute;inset:0 0 auto;height:var(--map);border-radius:0 0 26px 26px;pointer-events:auto;transition:transform .3s var(--ease)}
+/* the map's glass: the buttons' own, then a veil of the card's colour, thinner at the foot where no lane runs */
+.map .g{position:absolute;inset:0;border-radius:inherit;background:var(--tint);box-shadow:var(--in),var(--out);-webkit-backdrop-filter:var(--blur) var(--dim);backdrop-filter:var(--blur) var(--dim)}
+.map .veil{position:absolute;inset:0;border-radius:inherit;background:light-dark(#ffffff66,#1c1c1e80)}
+.map .lanes svg{display:block}.map .lanes svg.cs{position:absolute;left:0;top:0}.map .lanes svg+svg{position:relative}
+.map .clip{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+/* under the top buttons, over the lanes; it goes with them */
+.map .top{position:absolute;inset:0 0 auto;height:calc(var(--top) + 44px);background:light-dark(#ffffffcc,#1c1c1ecc);transition:opacity .24s}.gone .map .top{opacity:0}
+.map .lanes{position:absolute;left:0;top:var(--st);height:278px;will-change:transform}
+.map .line{position:absolute;left:16px;right:104px;bottom:22px;height:44px;display:flex;align-items:center;gap:9px;font-weight:600;font-size:14px}
+.map .filter{position:absolute;right:52px;bottom:22px;width:44px;height:44px;display:grid;place-items:center}.map .filter svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.map .line i{width:8px;height:8px;border-radius:50%;background:#d3a147}
+.map .line b{margin-left:auto;font-weight:400;color:var(--t2)}
+.map .fold{position:absolute;left:50%;bottom:-22px;width:44px;height:44px;margin-left:-22px}.map .fold::after{content:"";position:absolute;left:4px;top:12px;width:36px;height:4px;border-radius:2px;background:var(--ink);filter:drop-shadow(0 0 1px var(--halo))}
+.map .at{position:absolute;left:50%;top:0;bottom:94px;width:0;border-left:1.5px dashed var(--accent);opacity:.35}
+[data-map=slides] .map{height:calc(var(--st) + 372px)}
+[data-map=slides] .map .lanes{top:calc(var(--st) + 28px)}
+[data-map=slides] .map .at{top:calc(var(--st) + 56px)}
+[data-map=slides] .gone .map{transform:translateY(-28px)}
+text{font:600 11px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;fill:var(--word);paint-order:stroke;stroke:var(--card);stroke-width:6px;stroke-linejoin:round}
+
+.map .fl{display:none;position:absolute;left:16px;right:16px;top:12px;font-size:13px;line-height:18px;align-items:center;gap:4px}.map .fl i{width:8px;height:8px;border-radius:2px;background:var(--word)}.map .fl i.on{background:var(--accent)}
+/* folded: the slim card under the top row, a strip of the page's ground behind the row, gone with it */
+.strip{display:none;position:absolute;inset:0 0 auto;height:calc(var(--top) + 58px);background:var(--ground);transition:opacity .24s}.gone .strip{opacity:0}
+[data-fold=yes] .strip{display:block}[data-fold=yes] .map{top:calc(var(--top) + 58px);left:16px;right:16px;height:94px;border-radius:20px;transform:none!important}
+[data-fold=yes] .map :is(.clip,.top,.filter){display:none}[data-fold=yes] .map .fl{display:flex}[data-fold=yes] .map .line{right:16px;bottom:18px}[data-fold=yes] .map .veil{background:light-dark(#ffffff66,#1c1c1e80)}
+
+.map .line i{box-sizing:border-box;width:10px;height:10px;background:light-dark(#d3a147,#bf9240);border:1.5px solid light-dark(#90600a,#fcca6f);box-shadow:0 0 0 2px var(--card)}
+.map .line,.map .line b,.map .filter,.map .fl{color:var(--ink)}
+.map .fl i{background:var(--lane);box-shadow:0 0 0 2px var(--card)}.map .fl i.on{background:var(--accent)}.map .fl i:first-of-type{margin-left:auto}
+
+/* checking: the map greys by colour, and its words stand in the row at the foot */
+:root{--mdot:var(--ink);--nowc:var(--accent);--nowr:var(--accent-t)}
+:root[data-check=yes]{--word:var(--lane);--mdot:var(--lane);--nowc:var(--lane);--nowr:var(--lane)}
+.line .c{display:none}[data-check=yes] .line .c{display:inline}[data-check=yes] .line :is(.r,b){display:none}
+[data-check=yes] .map .line i{background:var(--lane);border-color:var(--lane)}[data-check=yes] .p2 span{color:var(--t2)}
+[data-check=yes] .map .fl i.on{background:var(--lane)}
+
+/* what floats. Shadow and blur sit on .g itself, so the glass sees the page until it has faded */
+.f{position:absolute;pointer-events:auto;transition:transform .28s var(--ease),visibility 0s}
+.f>.g{position:absolute;inset:0;border-radius:inherit;background:var(--tint);box-shadow:var(--in),var(--out);-webkit-backdrop-filter:var(--blur) var(--dim);backdrop-filter:var(--blur) var(--dim);transition:opacity .24s}
+.f>.g::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,light-dark(#fff,#ffffffc7) 0%,light-dark(#ffffff40,#ffffff1f) 48%,light-dark(#ffffffd9,#ffffff80) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.f>:not(.g){position:relative;transition:opacity .2s}
+.gone .f:not(.bar,.try){visibility:hidden;pointer-events:none;transform:translateY(12px);transition:transform .28s var(--ease),visibility 0s .28s}
+.gone .f.t:not(.bar){transform:translateY(-12px)}
+.gone .f:not(.bar,.try)>*{opacity:0}
+.f.t>.g{-webkit-backdrop-filter:none;backdrop-filter:none}
+.f svg,.map .filter svg,.map .line b{filter:drop-shadow(0 0 1px var(--halo)) drop-shadow(0 0 1px var(--halo))}
+.t{top:var(--top);height:44px;border-radius:22px;display:flex;align-items:center;gap:7px;font-weight:600;font-size:16px}
+.p1{left:14px;right:174px;padding:0 13px}.p2{right:68px;width:98px;padding:0 12px;justify-content:center}.p3{right:14px;width:46px;justify-content:center}
+.t svg,.tabs svg,.round svg,.bar svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.n{min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--ink);color:var(--on);font:700 12px/20px system-ui;text-align:center}
+.tabs{left:18px;bottom:calc(18px + var(--sb));height:58px;padding:4px;border-radius:29px;display:flex}
+.tabs button{width:62px;height:50px;border-radius:25px;display:grid;place-items:center}.tabs .c{background:var(--sel);color:var(--accent-t)}.tabs .c svg{fill:currentColor}
+.tabs .n{position:absolute;right:6px;top:-2px}
+.round{right:14px;bottom:calc(19px + var(--sb));width:56px;height:56px;border-radius:50%;display:grid;place-items:center}
+.bar{right:4px;bottom:36%;width:28px;height:104px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;transition:width .24s var(--ease),height .24s var(--ease),bottom .24s var(--ease)}
+.bar::after{content:"";position:absolute;inset:-8px -4px -8px -12px}
+.gone .bar{width:5px;height:64px;bottom:calc(36% + 20px);background:var(--sliver)}.gone .bar>*{opacity:0}
+/* the mockup's own control */
+.try{left:50%;bottom:calc(25px + var(--sb));transform:translateX(-50%);margin-left:36px;height:44px;padding:0 14px;border-radius:8px;border:1px dashed var(--t2);background:var(--ground);font:500 13px/42px ui-monospace,Menlo,monospace;color:var(--t2)}
+dialog{position:fixed;inset:auto 0 0;width:100%;max-width:430px;margin:0 auto;padding:18px 18px calc(18px + var(--sb));border:0;border-radius:24px 24px 0 0;background:var(--surface);color:var(--t1);box-shadow:0 0 40px #0004}
+dialog::backdrop{background:#0002}
+dialog h2{font-size:17px;line-height:22px}dialog p{margin:2px 0 14px;font-size:14px;color:var(--t2)}
+fieldset{margin:0 0 14px;padding:0;border:0}legend{padding:0 0 6px;font-weight:600}
+.seg{display:flex;gap:4px;padding:3px;border-radius:14px;background:var(--fill)}
+.seg button{flex:1;min-height:44px;border-radius:11px;font-weight:500}.seg button[aria-pressed=true]{background:var(--surface);box-shadow:0 1px 3px #0003;font-weight:650}
+.done{width:100%;min-height:46px;border-radius:23px;background:var(--ink);color:var(--on);font-weight:600}
+
+/* the list */
+main{max-width:430px;margin:0 auto;padding:calc(var(--map) + 8px) 20px calc(130px + var(--sb))}
+.day{margin:20px 0 4px;font-size:13px;line-height:18px;font-weight:600;color:var(--t2)}
+.ev{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 6px;padding:11px 0}
+.ev>i{width:22px;height:22px;margin-top:2px;border-radius:50%;border:1.6px solid var(--t2)}.ev.m>i{background:var(--ink);border-color:var(--ink)}
+.ev small{display:block;font-size:13px;line-height:18px;color:var(--t2)}.ev b{font-weight:500;font-size:16px;line-height:21px}
+.tag{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:6px;font-size:13px;line-height:19px;font-weight:600;color:var(--ok);background:var(--ok-bg)}
+.ev.w{margin:4px -20px;padding:11px 20px;background:var(--wait-bg);box-shadow:inset 0 1px var(--wait-l),inset 0 -1px var(--wait-l)}.ev.w b{font-weight:650}.ev.w .tag{color:var(--wait);background:var(--surface)}
+.ev.w>i{border-color:var(--wait)}
+.now{padding:16px 0;font-weight:600;color:var(--accent-t)}
+.note{font-size:13px;line-height:18px;color:var(--t2)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.f>.g,.map .g{background:var(--fill)}}
+@media (prefers-contrast:more),(prefers-reduced-transparency:reduce){.f>.g,.map .g{background:var(--fill);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-motion:reduce){*,*::before{transition-duration:0s!important;transition-delay:0s!important}.gone .f:not(.bar,.try){transform:none!important}}
+</style>
+</head>
+<body>
+<main id="list"></main>
+<div class="over" id="over">
+  <i class="strip"></i><section class="map" aria-label="Branch map, sample"><i class="g"></i><i class="veil"></i><div class="clip"><div class="lanes" id="lanes"></div><i class="at"></i></div><i class="top"></i><p class="line"><i></i><span class="r">Build · 4 things wait on you</span><span class="c">Checking Service-Desk…</span><b>›</b></p><p class="fl"><b>3.3.1125</b> · Build <i></i><i></i><i class="on"></i></p><button class="fold" id="fold" aria-label="Show or hide the map"></button><button class="filter" aria-label="Filter the map and the list"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg></button></section>
+  <button class="f t p1"><i class="g"></i><span>Service-Desk</span><span class="n">4</span></button>
+  <button class="f t p2"><i class="g"></i><span>Build</span></button>
+  <button class="f t p3" aria-label="Notices"><i class="g"></i><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 1.5h-15zM10 21h4"/></svg></button>
+  <button class="f bar" aria-label="Needs you, 6 waiting"><i class="g"></i><svg width="17" height="17" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 14h4l2 3h4l2-3h4"/></svg><span class="n">6</span></button>
+  <nav class="f tabs" aria-label="Sections"><i class="g"></i><button class="c" aria-label="Desk"><svg width="25" height="25" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></button><button aria-label="Needs you, 6 waiting"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 14h4l2 3h4l2-3h4"/></svg></button><span class="n">6</span></nav>
+  <button class="f round" id="round" aria-label="Go to Now"><i class="g"></i><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></button>
+  <button class="f try" id="try">Try</button>
+</div>
+<dialog id="dlg" aria-labelledby="dt">
+  <h2 id="dt">What to compare</h2><p>These switches belong to the mockup, not the desk. The events are samples.</p>
+  <fieldset><legend>Glass</legend><div class="seg" data-k="glass"><button data-v="today">Today</button><button data-v="lighter">Lighter</button><button data-v="lightest">Lightest</button></div></fieldset>
+  <fieldset><legend>When the buttons fade</legend><div class="seg" data-k="map"><button data-v="fills">Map fills the top</button><button data-v="slides">Map slides up</button></div></fieldset>
+  <fieldset><legend>The map</legend><div class="seg" data-k="check"><button data-v="no">Settled</button><button data-v="yes">Checking</button></div></fieldset>
+  <button class="done" id="done">Done</button>
+</dialog>
+<script>
+{
+const $ = (i) => document.getElementById(i), root = document.documentElement, over = $('over');
+/* sample events: day, or [time, kind, title, state] */
+const D = ['Saturday 19 December', ['9:12 am', 'Commit', 'Rows keep their place as the list grows'], ['10:40 am', 'Check', 'All tests pass'], ['11:05 am', 'Merge', 'The bell keeps what you have not seen', 'm'],
+ 'Sunday 20 December', ['8:30 am', 'Branch', 'Work on the opening screen begins'], ['9:18 am', 'Commit', 'The first rows show sooner on weak signal'], ['1:44 pm', 'Review', 'Passed, with one note for later'], ['2:02 pm', 'Merge', 'A new phone opens in seconds', 'm'],
+ 'Monday 21 December', ['9:02 am', 'Commit', 'The map keeps its height while it loads'], ['11:48 am', 'Question', 'When should the daily summary come?', 'w'], ['3:26 pm', 'Merge', 'Jumps land where they say', 'm'], ['3:41 pm', 'Deploy', 'The preview is updated'],
+ 'Tuesday 22 December', ['7:09 am', 'Commit', 'Cards are smaller and stand apart'], ['9:30 am', 'Check', 'Colours checked in light and dark'], ['12:31 pm', 'Pull request', 'One thin bar for what needs you'], ['4:50 pm', 'Review', 'Asks for one change'], ['5:35 pm', 'Commit', 'The bar draws back while you scroll'],
+ 'Wednesday 23 December', ['8:15 am', 'Commit', 'A half-finished list is read again'], ['11:45 am', 'Merge', 'The page opens on a phone that kept an old list', 'm'], ['1:20 pm', 'Question', 'Is the glass light enough now?', 'w'], ['1:45 pm', 'Merge', 'Waiting times start at the right moment', 'm'], ['1:46 pm', 'Deploy', 'The preview is updated']];
+$('list').innerHTML = D.map((e) => typeof e === 'string' ? `<h2 class="day">${e}</h2>` : `<div class="ev ${e[3] || ''}"><i></i><div><small>${e[1]} · ${e[0]}</small><b>${e[2]}</b>${e[3] === 'w' ? '<br><span class="tag">Waiting for your decision</span>' : e[3] ? '<br><span class="tag">Merged</span>' : ''}</div></div>`).join('') + '<p class="now" id="now">Now · nothing newer</p><p class="note">A mockup with sample events. Scroll down and the buttons fade; stop, or scroll up, and they come back.</p>';
+
+/* the map: main, and a line for each pull request [name, from, to, lane, marks] */
+const L = [['#601', 1, 7, 1, 3], ['#603', 3, 12, 2, 4], ['#605', 8, 15, 1, 3], ['#608', 10, 21, 3, 5], ['#610', 16, 24, 1, 4], ['#611', 18, 31, 2, 6], ['#613', 23, 34, 4, 4], ['#614', 26, 36, 1, 4], ['#615', 32, 41, 3, 4], ['#616', 35, 44, 2, 4], ['#617', 38, 47, 1, 3], ['open', 42, 49, 4, 3], ['#612', 19, 30, 5, 3]];
+const TITLES = ['Rows keep their place', 'The bell remembers', 'Opening screen', 'Faster first rows', 'Smaller cards', 'A thin bar'], STEP = 26, W = 50 * STEP;
+function map() {
+  NAMES.length = 0; const h = 278, m = 248, y = (n) => m - n * 40;
+  let cs = `<path d="M0 ${m}H${W}" stroke="var(--card)" stroke-width="8"/>`, s = `<path d="M0 ${m}H${W}" stroke="var(--lane)" stroke-width="3"/>`;
+  L.forEach(([n, a, b, l, k], i) => { const x = a * STEP, z = b * STEP, open = n === 'open', c = 'var(--lane)', title = open ? 'Branch map in glass' : TITLES[i % 6], top = l > 4 && opt.map === 'fills';
+    const d = `M${x} ${m}C${x + 12} ${m} ${x + 8} ${y(l)} ${x + 24} ${y(l)}H${z - 24}${open ? '' : `C${z - 8} ${y(l)} ${z - 12} ${m} ${z} ${m}`}`;
+    cs += `<path d="${d}" fill="none" stroke="var(--card)" stroke-width="7"/>`; for (let j = 0; j < k; j++) cs += `<circle cx="${x + 30 + j * (z - x - 60) / (k - 1)}" cy="${y(l)}" r="7" fill="var(--card)"/>`; if (!open) cs += `<circle cx="${z}" cy="${m}" r="8" fill="var(--card)"/>`;
+    s += `<path d="M${x} ${m}C${x + 12} ${m} ${x + 8} ${y(l)} ${x + 24} ${y(l)}H${z - 24}${open ? '' : `C${z - 8} ${y(l)} ${z - 12} ${m} ${z} ${m}`}" fill="none" stroke="${c}" stroke-width="2" ${open ? 'stroke-dasharray="4 4"' : ''}/>`;
+    for (let j = 0; j < k; j++) s += `<circle cx="${x + 30 + j * (z - x - 60) / (k - 1)}" cy="${y(l)}" r="4" fill="${open && j === k - 1 ? 'light-dark(#d3a147,#bf9240)' : i === 2 && j === 1 ? 'light-dark(#d56b5e,#bf5549)' : c}"${open && j === k - 1 ? ' stroke="light-dark(#90600a,#fcca6f)" stroke-width="1.5"' : i === 2 && j === 1 ? ' stroke="light-dark(#c4321f,#ff6b5a)" stroke-width="1.5"' : ''}/>`;
+    if (!open) s += `<circle cx="${z}" cy="${m}" r="5" fill="var(--mdot)"/>`;
+    NAMES.push([x + 26, z - 6, title, n]); s += `<text class="nm" y="${y(l) + (top ? 12 : -13)}"><tspan></tspan><tspan font-weight="400" fill="var(--lane)"></tspan></text>`; });
+  $('lanes').innerHTML = `<svg class="cs" width="${W + 40}" height="${h}" aria-hidden="true">${cs}<circle cx="${W - 10}" cy="${m}" r="8.5" fill="var(--card)"/></svg><svg width="${W + 40}" height="${h}" aria-hidden="true">${s}<text id="main" y="${m + 18}">main</text><circle cx="${W - 10}" cy="${m}" r="6" fill="var(--nowc)" stroke="var(--nowr)" stroke-width="1.5"/><text id="nowt" text-anchor="end" x="${W}" y="${m + 20}">Now</text></svg>`;
+  follow();
+}
+const end = () => root.scrollHeight - innerHeight;
+function follow() { const p = Math.max(0, Math.min(1, scrollY / Math.max(1, end()))), w = over.clientWidth; const dx = 20 - p * (W + 40 - w); $('lanes').style.transform = `translate3d(${dx}px,0,0)`; names(8 - dx, w - 8 - dx); }
+/* each name in sight while any of its lane is */
+const NAMES = [], pen = document.createElement('canvas').getContext('2d'), wide = (s, f) => { pen.font = `${f} 11px -apple-system,BlinkMacSystemFont,system-ui,sans-serif`; return pen.measureText(s).width * 1.02; };
+function names(a, b) {
+  document.querySelectorAll('.nm').forEach((e, i) => {
+    const [x0, x1, title, n] = NAMES[i], x = Math.max(x0, a), room = Math.min(x1, b) - x, num = wide(n, 400), gap = 3; let t = title;
+    if (wide(t, 600) + gap + num > room) { let k = t.length; do t = title.slice(0, --k).trimEnd() + '…'; while (k > 2 && wide(t, 600) + gap + num > room); if (k <= 2) t = ''; }
+    const show = num <= room, [p, q] = e.children; e.style.visibility = show ? '' : 'hidden'; if (!show) return;
+    e.setAttribute('x', x); if (p.textContent !== t) p.textContent = t; q.setAttribute('dx', t ? gap : 0); if (q.textContent !== n) q.textContent = n;
+  });
+  $('main').setAttribute('x', Math.max(6, a)); $('nowt').style.visibility = W <= b ? '' : 'hidden';
+}
+
+/* the floating bar's rule, now for every button: down 14 px hides, up 6 px or 0.6 s of rest shows */
+let last = 0, run = 0, rest = 0, quiet = 0;
+const gone = (v) => over.classList.toggle('gone', v);
+addEventListener('scroll', () => {
+  const y = Math.max(0, Math.min(end(), scrollY)), d = y - last; last = y; follow();
+  if (Date.now() < quiet) return;
+  if (d) run = Math.sign(d) === Math.sign(run) ? run + d : d;
+  if (run > 14 && !over.querySelector(':focus-visible')) gone(true);
+  if (run < -6 || y < 4) gone(false);
+  clearTimeout(rest); rest = setTimeout(() => { run = 0; gone(false); }, 600);
+}, { passive: true });
+over.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) gone(false); });
+$('round').onclick = () => { quiet = Date.now() + 900; gone(false); scrollTo({ top: end(), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' }); };
+
+const opt = { glass: 'lighter', map: 'fills', check: 'no' };
+try { Object.assign(opt, JSON.parse(localStorage.getItem('fade-mock') || '{}')); } catch { }
+function set() { for (const k in opt) { root.dataset[k] = opt[k]; document.querySelectorAll(`[data-k=${k}] button`).forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === opt[k])); } map(); try { localStorage.setItem('fade-mock', JSON.stringify(opt)); } catch { } }
+document.querySelectorAll('.seg').forEach((g) => g.onclick = (e) => { const b = e.target.closest('button'); if (b) { opt[g.dataset.k] = b.dataset.v; set(); } });
+$('fold').onclick = () => { root.dataset.fold = root.dataset.fold === 'yes' ? 'no' : 'yes'; };
+$('try').onclick = () => $('dlg').showModal(); $('done').onclick = () => $('dlg').close();
+$('dlg').onclick = (e) => { if (e.target === $('dlg')) $('dlg').close(); };
+addEventListener('resize', map);
+set(); scrollTo(0, end() * .45); last = scrollY; quiet = Date.now() + 300;
+}
+</script>
+</body>
+</html>

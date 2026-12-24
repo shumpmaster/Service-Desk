@@ -2,7 +2,7 @@
 // writers all given, so its fingerprints are the same on every machine; its pull requests; and GitHub over any such copy
 // (this one's, or a real project's), answering the desk's own scheduler and server as GitHub does.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { handle } from '../../src/lib/api.js';
 import { _resetKeyCache } from '../../src/lib/access.js';
@@ -53,6 +53,7 @@ export function makeRepo(dir, more = []) {
     if (s.from) git(['checkout', '-q', '-b', s.on, s.from]); else if (s !== STEPS[0]) git(['checkout', '-q', s.on]);
     if (s.merge) { git(['merge', '-q', '--no-ff', '-m', s.message, s.merge], who); continue; }
     for (const [path, body] of [...Object.entries(s.files || {}), ...Object.entries(s.bytes || {})]) { mkdirSync(dirname(join(dir, path)), { recursive: true }); writeFileSync(join(dir, path), body); }
+    for (const path of s.gone || []) rmSync(join(dir, path));
     git(['add', '-A']);
     git(['commit', '-q', '-m', s.message], who);
   }

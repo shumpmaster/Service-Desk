@@ -1087,8 +1087,8 @@ html.tl-page.tl-held body { overflow: visible; }
 .tl-npanel .hd p { margin: 0; font: 500 13px/18px var(--font-sans); }
 .tl .tl-npanel .x { position: absolute; right: 8px; top: 8px; }
 .tl :is(.tl-npanel, .tl-fpanel) .x { flex: none; width: var(--size-hit); height: var(--size-hit); display: grid; place-items: center; }
-:is(.tl-npanel, .tl-fpanel) .x > i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); box-shadow: var(--shadow-card); }
-:is(.tl-npanel, .tl-fpanel) .x .i { width: 14px; height: 14px; }
+.tl :is(.tl-npanel, .tl-fpanel) .x > i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); box-shadow: var(--shadow-card); }
+.tl :is(.tl-npanel, .tl-fpanel) .x .i { width: 14px; height: 14px; }
 /* its cards are moved by tl-float.js as some join and go, never by the browser as well */
 .tl-nlist { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; overflow-anchor: none; scrollbar-width: none; margin: 0 10px 10px; padding: 8px 0 2px; border-radius: 0 0 18px 18px; touch-action: pan-y;
   -webkit-mask-image: linear-gradient(transparent, black 9px); mask-image: linear-gradient(transparent, black 9px); }

@@ -2650,7 +2650,7 @@ reversibility: reversible
 
 ## L-0190 — The list test counts as a yes, so S-032 is built
 date: 2026-12-24
-type: decision
+type: ruling
 supersedes: []
 spec: S-032
 scope: P-005

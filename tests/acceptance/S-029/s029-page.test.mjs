@@ -15,8 +15,9 @@ const it = (name, f) => test(name, async (t) => { if (why) throw new Error(`ther
 
 const START = Date.parse('2026-12-20T18:00:00Z');
 // Laid into the page before its code: time stands still at START and is moved on only by __pass(ms), which runs every
-// timer that falls due; the timers run at the wall's own pace too. It also notes the workers that answer and every
-// break of the content rules.
+// timer that falls due; the timers run at the wall's own pace too. It also notes the workers and every break of the
+// content rules. A worker's answer is a message that carries the number of a job the page gave it: a word it says of
+// itself, that it has loaded, is none.
 const watch = (start) => {
   const R = Date; let now = start; const timers = new Map(); let n = 1e6; const [st, ct] = [window.setTimeout.bind(window), window.clearTimeout.bind(window)];
   window.Date = class extends R { constructor(...a) { if (a.length) super(...a); else super(now); } static now() { return now; } };
@@ -25,7 +26,8 @@ const watch = (start) => {
   window.setTimeout = (f, ms, ...a) => set(f, ms, null, a); window.setInterval = (f, ms, ...a) => set(f, ms, Math.max(1, Number(ms) || 0), a);
   window.clearTimeout = window.clearInterval = (id) => { const x = timers.get(id); if (x) { ct(x.h); timers.delete(id); } else ct(id); };
   window.__pass = async (ms) => { const end = now + ms; for (;;) { const next = [...timers].filter(([, x]) => x.due <= end).sort((a, b) => a[1].due - b[1].due)[0]; if (!next) break; now = Math.max(now, next[1].due); fire(next[0]); await Promise.resolve(); } now = end; };
-  const K = window.Worker; window.__workers = []; window.Worker = class extends K { constructor(u, o) { super(u, o); const r = { url: new URL(u, location.href).pathname, answers: 0 }; window.__workers.push(r); this.addEventListener('message', () => { r.answers += 1; }); } };
+  const jobOf = (m) => (m && typeof m === 'object' ? Object.entries(m).filter(([, v]) => typeof v === 'number').map(String) : []);
+  const K = window.Worker; window.__workers = []; window.Worker = class extends K { constructor(u, o) { super(u, o); const r = { url: new URL(u, location.href).pathname, answers: 0, said: 0, jobs: new Set() }; window.__workers.push(r); this.addEventListener('message', (e) => { r.said += 1; if (jobOf(e.data).some((j) => r.jobs.has(j))) r.answers += 1; }); this.jobs = r.jobs; } postMessage(m, ...a) { for (const j of jobOf(m)) this.jobs.add(j); super.postMessage(m, ...a); } };
   window.__said = false; new MutationObserver(() => { if (!window.__said && document.body && /The desk couldn['’]t load/.test(document.body.textContent)) window.__said = true; }).observe(document, { subtree: true, childList: true, characterData: true }); // said even for a moment
   window.__broke = []; addEventListener('securitypolicyviolation', (e) => window.__broke.push(`${e.violatedDirective} ${e.blockedURI}`));
 };
@@ -55,7 +57,7 @@ describe('S-029 on the screen', { concurrency: 1 }, () => {
     const D = await copy({ src: false }); const S = await from(D, 's027-world.mjs'); const a = await S.world(t, { speed: 1 }); await a.putSet(S.SD); const x = await open(t, a, HOME); const apart = await tour(x, a);
     assert.ok(codeAsked(a).length > CODE.length + 5, `the separate files were not what was opened: ${codeAsked(a)}`); assert.match(apart.project, /Service-Desk/); await x.page.close(); await (await from(D, 's027-phone.mjs')).closeBrowser();
     const w = await W.world(t, { speed: 1 }); await w.putSet(W.SD); const s = await open(t, w, HOME); const one = await tour(s, w); for (const k of Object.keys(SCREENS)) assert.equal(one[k], apart[k], `${k}, joined, reads otherwise`);
-    const got = await s.page.evaluate(() => ({ workers: window.__workers, broke: window.__broke })); assert.ok(got.workers.some((k) => k.url === '/tl-build.js' && k.answers > 0), `no worker of tl-build.js answered: ${JSON.stringify(got.workers)}`); assert.ok(got.workers.every((k) => k.url === '/tl-build.js'));
+    const got = await s.page.evaluate(() => ({ workers: window.__workers.map(({ url, answers, said }) => ({ url, answers, said })), broke: window.__broke })); assert.ok(got.workers.some((k) => k.url === '/tl-build.js' && k.answers > 0), `no worker of tl-build.js answered: ${JSON.stringify(got.workers)}`); assert.ok(got.workers.every((k) => k.url === '/tl-build.js'));
     for (const h of ['#/', '#/p/Service-Desk', HOME]) { await s.go(h); await s.settled(); } // the desk's older screens too: the code once loaded on demand
     joinedOnly(w); for (const f of CODE) assert.ok(codeAsked(w).includes(`/${f}`), `${f} was never asked for`); assert.deepEqual((await s.page.evaluate(() => window.__broke)), []); assert.deepEqual(s.p.errors, []);
   });

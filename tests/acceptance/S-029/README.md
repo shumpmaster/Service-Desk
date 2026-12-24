@@ -64,7 +64,7 @@ A red for one of these reasons is not the build's fault, and the Builder changes
 
 ## The proof
 
-`S029_DESK=right` lays a small build of S-029, the Check author's own (standin/), over today's desk in every copy: every check passes. `S029_DESK=<fault>` is the same with one fault, each run on 23 December 2026:
+`S029_DESK=right` lays a small build of S-029, the Check author's own (standin/), over today's desk in every copy: every check passes. `S029_DESK=<fault>` is the same with one fault, each run on 23 December 2026 (`word-worker` on 24 December). Since S-029 was built, the stand-in lies only over the desk before it (b3a84ac3), so the proof is run there, with these files copied in:
 
 | Fault | What is wrong | Fails in |
 | --- | --- | --- |
@@ -76,6 +76,7 @@ A red for one of these reasons is not the build's fault, and the Builder changes
 | `by-record` | the join writes whatever the record names | join |
 | `own-import` | join.mjs loads a file of the desk's | join |
 | `worker-line` | index.html no longer asks early for the worker | join, page |
+| `word-worker` | the joined worker says one word, that it has loaded, and fails without building anything, so the page builds the list itself | page, check |
 | `lines-kept` | index.html still asks for the files now inside app.js | join |
 | `in-page` | code written into the page, and the rule loosened for it | join |
 | `loaded-apart` | sandbox.js and timeline.js are still loaded apart | join, page |

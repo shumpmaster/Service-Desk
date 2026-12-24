@@ -8,11 +8,10 @@ main > p { margin: 8px 0 12px; font-size: .95rem; line-height: 1.35; }
 main > #answer { margin: 12px 0; font-size: 1.5rem; line-height: 1.25; font-weight: 700; }
 main > #answer.busy { font-size: 1.1rem; font-weight: 400; color: var(--muted); }
 main > #answer.failed { font-size: 1.3rem; color: var(--warn); }
-#tries { font-size: .875rem; line-height: 1.3; background: var(--card); }
+/* the columns are as wide as the first row says: 68 px for each try, the rest for the rows' names */
+#tries { table-layout: fixed; font-size: .875rem; line-height: 1.3; background: var(--card); }
 #tries[hidden] { display: none; }
 #tries th, #tries td { padding: 5px 6px; }
 #tries th { font-weight: 400; }
-#tries tr:first-child th { font-weight: 600; white-space: nowrap; }
-#tries td, #tries tr:first-child th { width: 62px; text-align: right; }
-#tries tr > :first-child { width: auto; text-align: left; }
-#tries td { white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
+#tries td { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+#tries th + th { width: 68px; text-align: right; font-weight: 600; white-space: nowrap; }

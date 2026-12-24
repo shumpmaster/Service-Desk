@@ -25,8 +25,8 @@ export const pullsFor = (gh, repo) => ({ project: `${OWNER}/${repo}`, open: [JSO
 const memo = (words, ms) => `# ${words}\n${ms ? `\nMilestone: ${ms}\n` : ''}\nA short sample record.\n`;
 
 // Builds pull requests on a project's sample, at hours after FIRST, and tells GitHub's stand-in.
-export function maker(r, gh, repo = SD) {
-  const at = (h) => FIRST + h * HOUR; const files = new Map(); let k = 0; const M = {
+export function maker(r, gh, repo = SD, first = 0) { // `first`: where its memos' numbers begin
+  const at = (h) => FIRST + h * HOUR; const files = new Map(); let k = first; const M = {
     at, main: () => head(r),
     // `n` commits on a branch, one an hour
     work(branch, h, n, { from = head(r), ms = 'M2', who = 'builder', say = branch, spec = 'S-001' } = {}) { const out = []; let tip = from; const held = { ...(files.get(from) || {}) }; for (let i = 0; i < n; i += 1) { k += 1; const f = { [`research/s030-${k}-memo.md`]: memo(`Sample work ${k}`, ms) }; Object.assign(held, f); tip = commit(r.dir, { parents: [tip], files: f, message: `${say}: part ${i + 1}`, who, spec, at: at(h + i), ref: branch }); out.push(tip); files.set(tip, { ...held }); } return out; },
@@ -81,5 +81,15 @@ export function branches({ sd, gh }) {
   m.done(); x.inner = { [k1]: 721, [b1]: 711, [b2]: 711, [d1]: 713, [h1]: null };
   x.commits = { 710: a, 711: [...b, ...bi, b3], 712: c, 713: [...d, ...di], 714: e, 715: f, 716: g, 717: i, 718: j, 719: [n1], 720: [n2], 721: [...k, ...ki], 723: o }; x.pulls = Object.fromEntries([A, B, C, D, E, F, G, I, J, K, L, Mu, O].map((p) => [p.number, p])); x.main = { both, none, hand: hm }; x.after = { 710: af };
   return x;
+}
+// AC1's two of GitHub's own marks, both later than all else, so every other number stays: main's head is the merge of a second
+// sprint the plan names, #724, and a deployment names it; and a commit status stands on the last commit of #716, still open.
+export function deployed({ sd, gh, x }) {
+  const m = maker(sd, gh, SD, 500); const plan = git(sd.dir, ['show', 'main:docs/projects/P-001.md']); m.record(65, { 'docs/projects/P-001.md': plan.replace('sprints: PR #710', 'sprints: PR #710, PR #724') }, 'Name a second sprint', { spec: null });
+  const p = m.work('work/pi', 66, 1, { say: 'Pi' }); x.pulls[724] = { ...m.pull({ number: 724, title: 'Pi sample branch', branch: 'work/pi', tip: p[0], from: 67, to: 68, how: 'merged' }), sprint: '3.2.2' }; x.commits[724] = p; const to = m.done(); const g = gh.p[SD]; const t = (h) => iso(m.at(h));
+  const old = g.deployments[0]; const swap = (o) => JSON.parse(JSON.stringify(o).replaceAll('7001', '7002')); g.deployments.push({ ...swap(old), sha: to, created_at: t(69), updated_at: t(69) }); g.statuses[7002] = [{ ...swap(g.statuses[7001][0]), id: 2, state: 'success', created_at: t(69), updated_at: t(69) }];
+  const sha = x.commits[716][1]; const one = { id: 9101, node_id: 'SC_9101', state: 'success', context: 'sample-status', description: 'A sample status', target_url: null, creator: old.creator, created_at: t(70), updated_at: t(70), url: `${old.url.split('/deployments')[0]}/statuses/${sha}` };
+  const plain = gh.fetch; gh.fetch = async (u, init = {}) => { const res = await plain(u, init); const k = String(u && u.url ? u.url : u).match(new RegExp(`/${SD}/commits/${sha}/(status|statuses)(\\?|$)`)); if (!k) return res; return new Response(JSON.stringify(k[1] === 'status' ? { state: 'success', sha, total_count: 1, statuses: [one] } : [one]), { status: 200, headers: res.headers }); };
+  x.late = { deploy: { id: 7002, of: 724 }, status: { id: 9101, of: 716 } }; return x;
 }
 export { NOW, planDoc };

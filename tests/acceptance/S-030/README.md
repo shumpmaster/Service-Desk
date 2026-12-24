@@ -34,10 +34,10 @@ The Needs you bar is S-028's own, found by its accessible name as S-028's checks
 - What each cut counts, and the fourteen merges "Only what was merged" keeps, are the desk's before S-030 (3caa09a6), read there on this sample and locked in s030-merges.test.mjs.
 - While the page is greyed, that desk draws neither the map nor the filter. If the build draws them then, the checks look at them greyed too; if not, only at the draw that ends the grey.
 
-- When a later read makes the map taller, the pointer keeps its line on the screen, with the same row at it (S-027 AC2). At the owner's next scroll it stands in the middle of the list's window again.
+- When a later read makes the map taller, the pointer keeps its line on the screen, with the same row at it (S-027 AC2), and so it does in the draw that ends the grey. At the owner's next scroll it stands in the middle of the list's window again.
 
 ## Not covered by a sample
 
-- A deployment or a check of main that names a merge commit: the desk gives neither a phase today, so none is on a phase's map.
+- A deployment or a check of main that names a merge commit, and a commit status on a pull request's own commit: today's desk draws none of them (S-028: "Checks and deploys from GitHub are not in M7's list") and says so on the page. s030-lanes.test.mjs makes a deployment naming a sprint's merge and a status on #716's commit, and is skipped, with that reason, while the page says so. Once the desk shows them it runs by itself. Until then its two wrong desks, `deploylane` and `statusmain`, can't be told from the right one, and the rows' addresses it looks for (`/deploy/…7002`, `/check/status-9101`) are a guess.
 - Main's history that does not reach the first commit: the sample's always does. The moment before main's commits come is covered.
 - 172 lanes at once: the rubric's S30-1 and S30-4.

@@ -9,9 +9,9 @@ import { world as world27, SD, ML, PO, OWNER, P, E, NOW, HOUR, sleep, git, part,
 import { makeSet, read } from '../S-027/s027-set.mjs';
 import { ROOT } from '../S-027/s027-desk.mjs';
 import { install } from './s030-standin.mjs';
-import { branches, everyPull, pullsFor, maker, FIRST } from './s030-samples.mjs';
+import { branches, everyPull, pullsFor, maker, deployed, FIRST } from './s030-samples.mjs';
 
-export { SD, ML, PO, OWNER, P, E, NOW, HOUR, sleep, git, part, not, release, maker, FIRST, ROOT, pullsFor };
+export { SD, ML, PO, OWNER, P, E, NOW, HOUR, sleep, git, part, not, release, maker, deployed, FIRST, ROOT, pullsFor };
 export const REPO = `${OWNER}/${SD}`;
 export const BUILD = '3'; export const LAUNCH = '4'; // the phases' numbers, by the model's order of phases
 
@@ -32,7 +32,7 @@ export function truthOf(events, x) {
 export const lanesOf = (truth, phase) => { const m = new Map(); for (const e of truth) if (e.phase === phase && e.pr) { if (!m.has(e.pr)) m.set(e.pr, []); m.get(e.pr).push(e); } return m; };
 
 // Model-Lab with no plan, one pull request merged into it, an agent's branch merged inside that.
-export function noPlan(r, gh) { const m = maker(r, gh, ML); m.record(-9, { 'docs/projects/P-001.md': null }, 'Take the plan away', { spec: null }); const a = m.work('work/plain', 0, 2, { say: 'Plain', spec: null, ms: null }); const b = m.work('build/builder/plain-1', 2, 1, { from: a[1], say: 'Plain, an agent', spec: null, ms: null }); const c = m.into('work/plain', a[1], b[0], 4, "Merge branch 'build/builder/plain-1' into work/plain"); const x = m.pull({ number: 801, title: 'Plain sample branch', branch: 'work/plain', tip: c, from: 5, to: 7, how: 'merged', ms: null, spec: null }); m.done(); x.inner = { [c]: 801 }; return x; }
+export function noPlan(r, gh) { const m = maker(r, gh, ML); m.record(-9, { 'docs/projects/P-001.md': null }, 'Take the plan away', { spec: null }); const a = m.work('work/plain', 0, 2, { say: 'Plain', spec: null, ms: null }); const b = m.work('build/builder/plain-1', 2, 1, { from: a[1], say: 'Plain, an agent', spec: null, ms: null }); const c = m.into('work/plain', a[1], b[0], 4, "Merge branch 'build/builder/plain-1' into work/plain"); const x = m.pull({ number: 801, title: 'Plain sample branch', branch: 'work/plain', tip: c, from: 5, to: 7, how: 'merged', ms: null, spec: null }); m.done(); x.inner = { [c]: 801 }; x.commits = [...a, ...b]; return x; }
 
 // ---------- the page ----------
 export const SEL = { card: '[data-k="tl-map"]', map: '[data-k="tl-branch-map"]', plan: '[data-k="tl-plan-map"]', mark: '[data-n]' };
@@ -68,7 +68,8 @@ export async function phone(w, o = {}) {
 // What the stand-in is told (s030-standin.mjs): each mark's pull request, by the sample's making.
 function told(w) {
   const x = w.x; const merged = new Set(Object.values(x.pulls).map((p) => p.merge)); const truth = Object.fromEntries(w.truth.map((e) => { const sha = e.id.split('/').pop(); return [e.id, { pr: e.pr, inner: e.inner, none: sha === x.main.none, both: sha === x.main.both, hand: e.inner && !e.pr, review: e.kind === 'review' && e.pr === 710, merge: merged.has(sha) }]; }));
-  const pulls = Object.fromEntries([...Object.values(x.pulls).map((p) => ({ number: p.number, title: p.title, branch: p.branch, word: { open: 'open', draft: 'draft', closed: 'closed' }[p.how] || '', sprint: p.number === 710 ? '3.2.1' : null })), { number: 701, title: 'Sample pull request: change the sample', branch: 'build/builder/sample', word: 'open', sprint: null }].map((p) => [p.number, p]));
+  const pulls = Object.fromEntries([...Object.values(x.pulls).map((p) => ({ number: p.number, title: p.title, branch: p.branch, word: { open: 'open', draft: 'draft', closed: 'closed' }[p.how] || '', sprint: p.number === 710 ? '3.2.1' : p.sprint || null })), { number: 701, title: 'Sample pull request: change the sample', branch: 'build/builder/sample', word: 'open', sprint: null }].map((p) => [p.number, p]));
+  if (x.late) { truth[`/check/status-${x.late.status.id}`] = { pr: x.late.status.of, status: true }; truth[`/deploy/deployment-${x.late.deploy.id}`] = { pr: null, deploy: x.late.deploy.of }; }
   return { which: process.env.S030_DESK, truth, pulls, none: 2, inner: w.plain || {} };
 }
 // Pull requests opened while the page stands, told to the stand-in before the desk can read them. The real desk is told nothing.

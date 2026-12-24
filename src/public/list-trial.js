@@ -10,7 +10,7 @@ export const TRIES = 3;
 export const PART = 1 / 8;
 export const QUICK_MS = 1_000; // a try whose pieces all came within this doesn't count
 export const HELD_MS = 3_000; // unless the whole try took longer than this, less the desk's own wait on GitHub
-export const LIMIT_MS = 90_000; // as long as the desk itself waits for a list
+export const LIMIT_MS = 90_000; // a try that takes longer says nothing more
 
 export const YES = 'Yes. Your phone can read the list while it is still arriving';
 export const NO = 'No. Your phone could only read it once all of it had come';

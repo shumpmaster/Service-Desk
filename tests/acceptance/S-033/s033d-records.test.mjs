@@ -3,7 +3,7 @@
 // made, whatever has come or not (README.md).
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { slow, seen, tell, secs, LEAST, MOST, ML, P } from './s033d-world.mjs';
+import { slow, seen, tell, secs, LOCKS, lock, LEAST, MOST, ML, P } from './s033d-world.mjs';
 
 const recs = (w) => w.line.of('reads').filter((a) => a.project.endsWith(ML));
 const inTime = (w, q, why) => assert.ok(q >= LEAST && q <= MOST, `the request ended ${q.toFixed(1)} s after ${why}, not 30: ${tell(w)}`);
@@ -23,9 +23,9 @@ describe('S-033 AC1, the records', { concurrency: 3 }, () => {
   test('a stop half way: the request ends 30 seconds after the last piece and is made again at once', async (t) => {
     const { w, s, a } = await start(t, (x) => (x.n === 1 ? { at: [8, 16, 24, 32, 40], end: 'quiet' } : null)); await seen(w, 'that request ended', () => a.ended, 110); assert.equal(a.pieces.length, 5, tell(w)); inTime(w, secs(a.pieces.at(-1), a.ended), 'its last piece'); await again(w, a, s);
   });
-  test('the phone locked for a minute, 10 seconds after the last piece, and opened again: the 30 seconds start afresh when the page shows', async (t) => {
-    const { w, s, a } = await start(t, (x) => (x.n === 1 ? { at: [5, 10], end: 'quiet' } : null)); await seen(w, 'the second piece', () => a.pieces[1], 30); await s.wait(10000); await s.hide(true); await s.wait(60000); assert.equal(a.ended, null, `ended while the page was hidden: ${tell(w)}`);
-    await s.hide(false); const shown = w.now(); await seen(w, 'that request ended', () => a.ended, 60); inTime(w, secs(shown, a.ended), 'the page was shown again'); await again(w, a, s);
+  for (const [how, held] of Object.entries(LOCKS)) test(`the phone locked for a minute, 10 seconds after the last piece, ${how}, and opened again: the 30 seconds start afresh when the page shows`, async (t) => {
+    const { w, s, a } = await start(t, (x) => (x.n === 1 ? { at: [5, 10], end: 'quiet' } : null)); await seen(w, 'the second piece', () => a.pieces[1], 30); await s.wait(10000); await lock(s, true, held); await s.wait(60000); assert.equal(a.ended, null, `ended while the page was hidden: ${tell(w)}`);
+    const shown = w.now(); await lock(s, false); await seen(w, 'that request ended', () => a.ended, 60); inTime(w, secs(shown, a.ended), 'the page was shown again'); await again(w, a, s);
   });
   test('a guard: the connection lost half way ends the request then and there, and it is made again at once', async (t) => {
     const { w, s, a } = await start(t, (x) => (x.n === 1 ? { at: [5, 10], end: 'cut' } : null)); await seen(w, 'the connection lost', () => a.cut, 40); await again(w, a, s);

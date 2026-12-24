@@ -4,15 +4,19 @@
 export const FAULTS = {
   ninety: 'a request ends 90 seconds after it was made, whatever comes (today\'s)', 'ninety-early': 'the same, only for the request made before the desk\'s code has loaded', 'ninety-late': 'the same, only for the requests the desk\'s code makes',
   never: 'a request with nothing arriving never ends', 'from-start': 'the 30 seconds run from the request and no piece sets them back', 'first-piece': 'only the first piece sets them back', soon: '20 seconds, not 30', late: '45 seconds, not 30',
-  'hidden-counts': 'time hidden counts', 'hidden-resumes': 'after hiding, the 30 seconds go on where they were', 'taken-afresh': 'the 30 seconds start afresh when the code takes the early request over', 'taken-again': 'the code makes the early request again instead of taking it over',
+  'hidden-counts': 'time hidden counts', 'clock-watcher': 'hidden time is left out only by a timer that looks while the page is hidden', 'pagehide-only': 'only pagehide and pageshow are heard, not visibilitychange', 'shown-only': 'the 30 seconds start afresh when the page shows, but the request may end while it is hidden', 'hidden-resumes': 'after hiding, the 30 seconds go on where they were', 'taken-afresh': 'the 30 seconds start afresh when the code takes the early request over', 'taken-again': 'the code makes the early request again instead of taking it over',
   'slow-again': 'the records are asked for again after 7 seconds, not at once', 'line-waits': 'today\'s slow reading does not start while the list still arrives',
 };
 // In the page: a request that ends only after 30 seconds with nothing arriving, the hidden time left out.
 const quiet = (fault) => {
   window.__quiet = (url, early) => {
     const old = fault === 'ninety' || fault === (early === true ? 'ninety-early' : 'ninety-late'); const most = old ? 90000 : fault === 'soon' ? 20000 : fault === 'late' ? 45000 : fault === 'never' ? Infinity : 30000;
-    const ctl = new AbortController(); let last = Date.now(); let seen = last; let out = false; let n = 0; const end = () => clearInterval(id);
-    const id = setInterval(() => { const t = Date.now(); if (!old && document.hidden && fault !== 'hidden-counts') { if (fault === 'hidden-resumes') last += t - seen; else last = t; } seen = t; if (t - last >= most) { end(); out = true; ctl.abort(); } }, 100);
+    const ctl = new AbortController(); let last = Date.now(); let out = false; let n = 0; const end = () => clearInterval(id);
+    // Hidden, nothing is counted; shown again, the 30 seconds start afresh. The page's own word for it is what counts,
+    // since its timers may not run at all while the phone is locked.
+    let away = document.hidden ? last : null; const goes = () => { away = Date.now(); }; const comes = () => { if (away !== null) { if (fault === 'hidden-resumes') last += Date.now() - away; else last = Date.now(); away = null; } };
+    const deaf = old || fault === 'hidden-counts' || fault === 'clock-watcher'; if (fault === 'pagehide-only') { addEventListener('pagehide', goes); addEventListener('pageshow', comes); } else if (!deaf) document.addEventListener('visibilitychange', () => (document.hidden ? goes() : comes()));
+    const id = setInterval(() => { const t = Date.now(); if (fault === 'clock-watcher' && document.hidden) last = t; if (!deaf && away !== null && fault !== 'shown-only') return; if (t - last >= most) { end(); out = true; ctl.abort(); } }, 100);
     const piece = () => { n += 1; if (!old && fault !== 'from-start' && !(fault === 'first-piece' && n > 1)) last = Date.now(); };
     const p = fetch(url, { signal: ctl.signal }).then((r) => {
       if (!r.body) { end(); return r; } const rd = r.body.getReader();

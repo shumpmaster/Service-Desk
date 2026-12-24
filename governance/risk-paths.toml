@@ -18,6 +18,7 @@ R3 = [                    # irreversible or gate-bearing: owner approval (A4)
   "package.json",
   "package-lock.json",
   "src/notify/**",          # the notification sender: runs unattended with the notification secrets (S-001, CS18)
+  "src/tools/join.mjs",        # joins the code on the machine that then deploys with the Cloudflare key (S-029, AC3)
   "src/config/projects.json",  # names the push key, the tap's address and the usage account (S-001, CS18)
   "src/lib/jobcand.js",        # the job-candidate judgment the sender runs with the notification secrets (S-001, CS23)
   "src/lib/ledgergrant.js",    # the ledger grant reading the sender runs with the notification secrets (S-001, CS23)

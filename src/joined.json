@@ -1,0 +1,102 @@
+{
+  "tool": "esbuild 0.28.1",
+  "files": {
+    "app.js": {
+      "from": [
+        "app.js",
+        "lib/asked.js",
+        "lib/asking.js",
+        "lib/board.js",
+        "lib/config.js",
+        "lib/cos.js",
+        "lib/eventbase.js",
+        "lib/eventnumbers.js",
+        "lib/eventreader.js",
+        "lib/events.js",
+        "lib/exp001.js",
+        "lib/feed.js",
+        "lib/home.js",
+        "lib/j11.js",
+        "lib/j22.js",
+        "lib/jobcand.js",
+        "lib/jobwatch.js",
+        "lib/ledgergrant.js",
+        "lib/links.js",
+        "lib/markdown.js",
+        "lib/metrics.js",
+        "lib/model.js",
+        "lib/notifyview.js",
+        "lib/page.js",
+        "lib/portfolio.js",
+        "lib/prfiles.js",
+        "lib/projectpage.js",
+        "lib/pullcommits.js",
+        "lib/pulls.js",
+        "lib/ready.js",
+        "lib/readyset.js",
+        "lib/recordevents.js",
+        "lib/records.js",
+        "lib/reviewrounds.js",
+        "lib/sandbox.js",
+        "lib/scheduler.js",
+        "lib/seen.js",
+        "lib/sessionevents.js",
+        "lib/sheets.js",
+        "lib/states.js",
+        "lib/store.js",
+        "lib/summaryrounds.js",
+        "lib/timefmt.js",
+        "lib/timeline.js",
+        "lib/tl-address.js",
+        "lib/tl-ahead.js",
+        "lib/tl-bell.js",
+        "lib/tl-home.js",
+        "lib/tl-map.js",
+        "lib/tl-page.js",
+        "lib/tl-place.js",
+        "lib/tl-planmap.js",
+        "lib/tl-sheets.js",
+        "lib/tl-shell.js",
+        "lib/tl-waiting.js",
+        "lib/universe.js",
+        "lib/usage.js",
+        "lib/values.js",
+        "lib/versions.js",
+        "lib/waiting.js",
+        "lib/weekly.js",
+        "lib/workahead.js",
+        "lib/workview.js",
+        "sandbox.js",
+        "timeline.js",
+        "tl-float.js"
+      ],
+      "sha256": "6c561acadb10f156a0e61519343eafa71a84787cee4f84151cab8ee45cf55325"
+    },
+    "early.js": {
+      "from": [
+        "early.js"
+      ],
+      "sha256": "20549318312ce43e0363b1c51335dfadf0bc863ba76c587c5e8655cff2858ce6"
+    },
+    "index.html": {
+      "sha256": "d9148437af36d209fa927377f5f700eba89c09d87541cd192f245dd660e8bcf2"
+    },
+    "tl-build.js": {
+      "from": [
+        "lib/config.js",
+        "lib/eventbase.js",
+        "lib/eventnumbers.js",
+        "lib/eventreader.js",
+        "lib/events.js",
+        "lib/pullcommits.js",
+        "lib/recordevents.js",
+        "lib/reviewrounds.js",
+        "lib/sessionevents.js",
+        "lib/states.js",
+        "lib/summaryrounds.js",
+        "tl-build.js"
+      ],
+      "sha256": "68ab6cfac93b77f728f5ad4c07de4f8ff1e90b39dc1b5c825237c894de63928a"
+    }
+  }
+}

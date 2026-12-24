@@ -20,6 +20,7 @@ Like S-027's, these checks open the real desk in a real browser and read the scr
 | s033d-page.test.mjs | AC2 to AC4 on the phone; `join-test: S-033/J1` | the page never asks for the packed file | 20 s, red 70 s |
 | s033d-server.test.mjs | AC4, which form the server sends; `join-test: S-033/J1` | the server refuses the new question | 2 s |
 | s033d-maker.test.mjs | AC5 and AC6; `join-test: S-033/J1` | nothing is packed | 30 s |
+| s033d-weekly.test.mjs | AC5 and AC6, the weekly check's own script over a release | the script reads the two gzipped files alone | 7 s |
 | s033d-size.test.mjs | AC2's 60% and 70%, on the three projects' real records | nothing is packed | 60 s |
 | s033d-job.test.mjs | the order, a run that dies, clearing, a withdrawn set; `join-test: S-033/J1` | the job knows two files, not three | 6 s |
 
@@ -27,7 +28,7 @@ Like S-027's, these checks open the real desk in a real browser and read the scr
 
 The page's clock runs 6 times the wall's (4 in the last), timers and all, so nobody waits 90 real seconds. "30 seconds" is held as 28 to 37 on that clock: a second the machine loses counts as six. **On a busy machine run a red file alone before believing it.**
 
-**These pass today, and must go on passing:** a connection lost half way ends the request then and there (records); a phone that can't open the packed file asks for today's (page); a phone that doesn't ask gets today's (server); a set with no packed file goes up as two files (job).
+**These pass today, and must go on passing:** a connection lost half way ends the request then and there (records); a phone that can't open the packed file asks for today's (page); a phone that doesn't ask gets today's (server); a set with no packed file goes up as two files (job); the weekly check finds nothing in a true set, with a packed file or without (weekly).
 
 ## Measured, not tested
 
@@ -42,7 +43,8 @@ The spec leaves these names open, so the checks fix them:
 3. **The page opens it** with the browser's own `DecompressionStream('brotli')`, in the page or in a worker. That is also how it finds out whether it can: the constructor throws where it can't.
 4. **The maker's third file** is `<version>-<commit>-reads.json.br`, in `--out` beside the two. It packs with Node's own `node:zlib`, in its own process or one it starts that inherits `NODE_OPTIONS`.
 5. **What it says** may be printed or written to `GITHUB_STEP_SUMMARY`, and holds: "level 9" when it used it; "packed" and "differ" on one line when the packed file is left out; "Time for the first piece" (AC6). In a good run it says none of them.
-6. **`--against`** ends with 1 if a packed file is there and doesn't open to the text it should, passes if none is there, and gives AC6's sign too.
+6. **The weekly check** (src/tools/ready-weekly.mjs) finds a packed file that opens to another text, or won't open, as it finds any difference: "DIFFERENT", 1 at the end, no "PASSED". It says "Time for the first piece" on its screen, which alone is no difference. It reads GitHub through `gh api` as it does today; a new kind of question to GitHub would stop the check, which says so.
+7. **`--against`** ends with 1 if a packed file is there and doesn't open to the text it should, passes if none is there, and gives AC6's sign too.
 
 ## How the words are read
 
@@ -109,8 +111,14 @@ Each fault was run on 24 December 2026 and failed the checks named; every other 
 | `patient`, `still` | level 11 is waited for; level 9 is used and nothing said | level 9's |
 | `against` | the weekly comparison passes over it | the weekly comparison |
 | `no-sign`, `week-sign`, `soon-sign`, `any-sign` | no sign; none from the weekly comparison; at 4 MB; for any project | the sign's own three |
+| **The weekly script** (`wk-`) | | |
+| `none` | it passes over the packed file (today's) | the two that must be found, the sign |
+| `no-sign` | no sign | the sign |
+| `missing` | a set with no packed file is a different one | no packed file at all |
 | **The job** (`job-`) | | |
-| `list-first`, `packed-last` | the list goes up before the records, or before the packed ones | the order, the lost run, the same set again |
+| `list-first`, `packed-last` | the list goes up before the records; before the packed ones | the order, the lost run, the same set again, clearing; for the first also the two-file set |
+| `at-once` | all three files in one command, which `gh` sends side by side: here the list lands first, the worst case | all but the withdrawn set |
+| `records-first` | clearing takes the records away before the list | clearing, the withdrawn set |
 | `no-label` | no run and time as its label | the order, the lost run |
 | `old-kept` | clearing passes over packed files | clearing, the withdrawn set |
 | `left-there` | an earlier run's packed file isn't taken away first | the lost run, the same set again |
@@ -123,7 +131,7 @@ Each fault was run on 24 December 2026 and failed the checks named; every other 
 - **A real iPhone:** whether iOS keeps a download alive while the phone is locked. If it cuts it, that is a lost connection.
 - **AC2's times** are measured, not tested (above). Nobody has measured them with the packed records on a built desk.
 - **The first step's trial page,** which part 2's build takes away: whether the owner's iPhone opens the packed file is answered on the phone.
-- **The weekly check's own script** (src/tools/ready-weekly.mjs). Its comparison is held here through `--against`; that the script fetches the packed file, hands it over and passes AC6's sign on is for the Builder's own tests in tests/desk.
+- **How often the weekly check is run,** and what the Chief of Staff does with what it finds: records, not code.
 - **GitHub's and Cloudflare's machines:** what level 11 takes there, the server's processor time, and whether Cloudflare leaves the bytes alone. The spec has the Builder note the first two before the owner is asked.
-- **Whether the job makes main's set again** when the two files are there and the packed one isn't. The spec doesn't say.
+- **Main's set isn't made again for want of its packed file:** ruled so in L-0185, on which no check rests. The plan touches it where it says that the job "must know the new name where it looks for a set" (specs/S-033.md:84), and L-0185 says how that is read.
 - **The text of the workflow** beyond the job that writes to the release.

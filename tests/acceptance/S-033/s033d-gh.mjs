@@ -12,7 +12,9 @@ const by = { login: 'github-actions[bot]', type: 'Bot' };
 if (a[0] === 'release' && a[1] === 'view') { if (!s.there) no('release not found'); process.exit(0); }
 if (a[0] === 'release' && a[1] === 'create') { s.there = true; save(); process.exit(0); }
 if (a[0] === 'release' && a[1] === 'upload') {
-  for (const f of a.slice(3).filter((x) => !x.startsWith('-'))) {
+  // Files named in one command go up side by side, so which lands first is chance: here the worst, a list before its records.
+  const files = a.slice(3).filter((x) => !x.startsWith('-')).sort((x, y) => Number(/-list\.json/.test(y)) - Number(/-list\.json/.test(x)));
+  for (const f of files) {
     if (s.dies !== null && s.up >= s.dies) { fs.writeFileSync(S, JSON.stringify({ ...s, dead: true })); process.kill(process.ppid, 'SIGKILL'); process.exit(1); }
     const [file, label = ''] = [f.split('#')[0], f.split('#').slice(1).join('#')]; const name = path.basename(file); if (!fs.existsSync(file)) no(`no matches found for ${file}`);
     if (s.assets.some((x) => x.name === name)) { if (!has('--clobber')) no(`asset under the same name already exists: ${name}`); s.assets = s.assets.filter((x) => x.name !== name); save(); }

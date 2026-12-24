@@ -59,7 +59,8 @@ const reader = () => {
     // A row by its event, whose number may change as newer work comes in; Now, Ahead and a heading by their own.
     key: (r) => { const e = r.dataset.event ? r : r.querySelector('[data-event]'); return (e && e.dataset.event) || r.dataset.row || X.words(r).slice(0, 30); },
     rowOf: (n) => [...document.querySelectorAll('[data-row]')].find((r) => B.key(r) === n) || null,
-    row() { const c = document.querySelector('.is-centre'); const r = c && (c.closest('[data-row]') || c); return r ? { n: B.key(r), y: r.getBoundingClientRect().y } : null; },
+    // The row at the pointer. A page drawn anew marks it a picture later: until then, the row that was there last.
+    row() { const c = document.querySelector('.is-centre'); const r = c ? c.closest('[data-row]') || c : B.was && B.rowOf(B.was); if (r) B.was = B.key(r); return r ? { n: B.was, y: r.getBoundingClientRect().y } : null; },
     pointer() { const c = all('.tl-centre').find(there); if (!c) return null; const r = c.getBoundingClientRect(); return r.y + r.height / 2; },
     blurs: () => all('body *').filter((e) => there(e) && !e.closest('details:not([open]) > :not(summary)') && !(e.closest('[role="dialog"]') && !X.shown(e.closest('[role="dialog"]')))).flatMap((e) => [null, '::before', '::after'].filter((q) => { const c = getComputedStyle(e, q); return c.backdropFilter !== 'none' && (!q || !/^(none|normal)$/.test(c.content)) && X.shown(e); }).map(() => e)).filter((e) => { for (let x = e; x && x !== document.body; x = x.parentElement) if (/fixed|sticky/.test(getComputedStyle(x).position)) return true; return false; }),
     // The controls and words of the card, without its drawings and without what the filter's panel holds.

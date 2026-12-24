@@ -20,7 +20,7 @@ Branch build/builder/P-005-worker at 93f08bb3, on main 75d446e0.
 | Whole desk suite, two workers | 2,466 tests: 2,462 pass, 0 fail, 4 skipped (no frozen clones in that run) |
 | Build, surface guard, governance checks | pass |
 
-**On the joined page, with a bad worker.** Silent every time: the whole list stands 80 s after the worker began, and a later commit shows after 99 s. The worker's file held back 45 s: that worker is kept, the list stands at 107 s, and a later commit shows in 13 s. No page errors in either.
+**On the joined page, with a bad worker.** Silent every time: the whole list stands 80 s after the worker began, and a later commit shows after 99 s. The worker's file held back 45 s: that worker is kept, and the list stands 45 s after the worker began (107 s after the page opened, the first 62 s being the reading of the records); a later commit shows in 13 s. (Corrected by the Builder on 24 December: it first mixed the two clocks.) No page errors in either.
 
 **Not proven.** Nothing was run on a phone. The machine was shared (load 4 to 8), so the times are rough.
 

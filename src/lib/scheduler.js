@@ -912,10 +912,10 @@ export function createDesk(opts) {
     for (const x of shas) l.wants.add(x);
     const out = [];
     for (const { h } of waits) for (const t of adderOf(h) ? [] : h.touched) if (t.added == null) out.push({ k: 'compare', base: t.parent, head: t.sha, page: 1 });
-    // the newest page, which holds what came of late; a commit further back, then six pages a call, so the first minute's
+    // the newest page, which holds what came of late; a commit further back, then six pages a call (twelve while the page fills), so the first minute's
     // calls reach it
     if ((shas.some((x) => !l.commits.has(x)) || (early && !l.got)) && !soon) {
-      const to = l.got ? Math.min(l.got + LIST_AT_ONCE, l.last) : 1;
+      const to = l.got ? Math.min(l.got + listAtOnce(st), l.last) : 1;
       if (listFails(st).has(listKey(l.head, l.got + 1))) { lineFailed(st, l); return []; }
       for (let n = l.got + 1; n <= to; n++) out.push({ k: 'list', sha: l.head, page: n });
     }
@@ -1208,7 +1208,7 @@ export function createDesk(opts) {
 
   /**
    * A list from a set compared with main (its tree, main's newer commits, the branches), then what is newer read in, in
-   * calls of the page's own; the pull requests' list, which the grey waits for too, beside the first. While the second
+   * calls of the page's own; the pull requests' list, which the grey waits for too, rides in those calls. While the second
    * part is still coming, the comparison is made all the same and its answers wait for it. Returns the answer where GitHub
    * or the sign-in refused a call, else null. One at a time for a project.
    */
@@ -1219,7 +1219,6 @@ export function createDesk(opts) {
   }
   async function compare_(st) {
     const no = (x) => (x && !x.ok && refused(x) ? x : null);
-    const pulls = pullsBeside(st);
     let bad = null;
     while (!bad && setAsk(st).first && st.pageWanted && callsLeft(st) > 0) {
       const items = openingItems(st);
@@ -1232,29 +1231,25 @@ export function createDesk(opts) {
     let more = NEWER_CALLS;
     while (!bad && st.page && st.page.set && st.pageWanted && callsLeft(st) > 0 && (st.page.opening || (unsure(st) && !st.page.done() && more > 0))) {
       if (!st.page.opening) more -= 1;
-      const own = await pageOnlyCall(st, missing(st));
+      const own = await pageOnlyCall(st, missing(st), pullsRide(st));
       bad = no(own);
       if (!own || !own.ok) break;
     }
-    const pl = await pulls;
-    if (pl) bad = bad || no(pl);
-    return bad;
+    return bad || no(await pullsAlone(st));
   }
-  /** The pull requests' list, page after page, in calls of its own beside the comparison: the last answer, or null. */
-  async function pullsBeside(st) {
-    if (st.pullsOut) return null;
-    st.pullsOut = true;
+  /** The pull requests' next page to read, or null: none while a call that asks for one is out. */
+  const pullsNext = (st) => (st.pullsOut ? null : pullsDue(st));
+  /** That page where it may ride in a call of the page's own reads: not after a failed read, so that no comparison waits on it twice. */
+  const pullsRide = (st) => (st.j12.wait ? null : pullsNext(st));
+  /** Whether a list from a set still waits for a page of the pull requests that may be asked for now. */
+  const pullsWait = (st) => Boolean(st.pageWanted && setOf(st) && st.sureOf !== setOf(st).commit && pullsNext(st));
+  /** The pages of the pull requests' list that the comparison's calls did not carry, in calls of their own: the last answer, or null. */
+  async function pullsAlone(st) {
     let last = null;
-    try {
-      for (let pl; st.pageWanted && callsLeft(st) > 1 && (pl = pullsDue(st));) {
-        const { res } = await blobCall(st, missing(st), { blobs: [], history: [], compare: [], pulls: pl });
-        last = !res.ok || res.json.state === 'ok' ? res : { ok: false, reason: res.json.reason || 'github', retryAfter: res.json.retryAfter };
-        if (!last.ok) break;
-      }
-      // the last thing the grey waited for: the list with them is made now, not at the cycle's end
-      if (last && last.ok && unsure(st) && st.page.done() && st.page.branchesChecked) desk.redraw();
-    } finally {
-      st.pullsOut = false;
+    for (let pl; st.pageWanted && callsLeft(st) > 0 && (pl = pullsNext(st));) {
+      const { res } = await blobCall(st, missing(st), { blobs: [], history: [], compare: [], pulls: pl });
+      last = !res.ok || res.json.state === 'ok' ? res : { ok: false, reason: res.json.reason || 'github', retryAfter: res.json.retryAfter };
+      if (!last.ok) break;
     }
     return last;
   }
@@ -1272,7 +1267,7 @@ export function createDesk(opts) {
     let after = null;
     for (let a; (a = o.got.get(itemKey({ k: 'branches', after }))) && a.next;) after = a.next;
     want({ k: 'branches', after });
-    return out.slice(0, BLOB_BATCH);
+    return out;
   }
   const itemKey = (it) => (it.k === 'tree' ? `tree:${it.sha}` : it.k === 'compare' ? `cmp:${it.base}:${it.head}:${it.page}` : it.k === 'branches' ? `branches:${it.after || ''}` : null);
   /** The comparison's answers held for the set at `commit`; another set's, or an earlier opening's, are not used. */
@@ -1283,7 +1278,9 @@ export function createDesk(opts) {
   async function openingCall(st, items) {
     const o = opening(st, st.ask.z.first.commit);
     const into = { apply(own, answers) { let any = false; own.forEach((it, i) => { const a = answers && answers[i]; if (a && a.ok) { o.got.set(itemKey(it), a); any = true; } }); into.any = any; return any; } };
-    const { res } = await blobCall(st, missing(st), { blobs: [], history: [], compare: [], page: items, into });
+    const pl = pullsRide(st);
+    const own = items.slice(0, BLOB_BATCH - (pl ? PULLS_COST : 0));
+    const { res } = await blobCall(st, missing(st), { blobs: [], history: [], compare: [], page: own, into, ...(pl ? { pulls: pl } : {}) });
     // the set's records came meanwhile: these answers join its comparison
     if (st.page.set) takeOpening(st);
     if (!res.ok) return res;
@@ -1312,14 +1309,14 @@ export function createDesk(opts) {
     }
     afterPage(st, reader);
   }
-  /** The page's reads go on between checks, within the calls left (AC8), waiting for no next minute (AC4, AC7). */
+  /** The page's reads, and the pull requests' pages its grey waits for, go on between checks, within the calls left (AC8), waiting for no next minute (AC4, AC7). */
   function moreFill(st) {
     if (!opts.ready || st.pending || !st.pageWanted || !desk.running || !isVisible() || !st.head || !st.treeGot || clock.now() < st.retryUntil || !(filling(st) || setAsk(st).fallback)) return;
     if (st.fillTimer != null) clock.clearTimeout(st.fillTimer);
     st.fillTimer = null;
-    if (!pageReading(st) || waitsForSet(st)) return;
+    if (!(pageReading(st) && !waitsForSet(st)) && !pullsWait(st)) return;
     if (callsLeft(st) > 0) {
-      if (pagePart(st, 1, missing(st), true)) fill(st);
+      if (pullsWait(st) || pagePart(st, 1, missing(st), true)) fill(st);
       return;
     }
     if (!filling(st)) return;
@@ -1330,10 +1327,16 @@ export function createDesk(opts) {
   async function fill(st) {
     st.pending = true;
     try {
+      // what waits on the owner first, after the first minute too (AC4, AC6)
+      if (opts.j11 && !desk.countIn(st.project.name)) await countPhase(st);
       while (callsLeft(st) > 0 && isVisible() && pageReading(st) && !waitsForSet(st)) {
-        const own = await pageOnlyCall(st, missing(st));
+        const own = await pageOnlyCall(st, missing(st), pullsWait(st) ? pullsRide(st) : null);
         if (own && !own.ok && own.reason === 'rate-limit' && own.retryAfter) st.retryUntil = clock.now() + own.retryAfter * 1000;
         if (!own || !own.ok) break;
+      }
+      if (pullsWait(st) && isVisible() && clock.now() >= st.retryUntil) {
+        const last = await pullsAlone(st);
+        if (last && !last.ok && last.reason === 'rate-limit' && last.retryAfter) st.retryUntil = clock.now() + last.retryAfter * 1000;
       }
       asOfNow(st);
     } catch {
@@ -1928,12 +1931,14 @@ export function createDesk(opts) {
     j.pulls = mergePulls(j.pulls || [], v.pulls);
     if (asked.cold) {
       const page = (j.cold ? j.cold.page : 0) + 1;
-      if (v.hasNext && v.cursor && page < PULLS_MAX_PAGES) j.cold = { after: v.cursor, page };
+      // main may move between two pages: the list then stands at the first page's head, and that page is read once more
+      const head = j.cold ? j.cold.head : asked.head;
+      if (v.hasNext && v.cursor && page < PULLS_MAX_PAGES) j.cold = { after: v.cursor, page, head };
       else {
         j.cold = null;
         j.day = dayKey(new Date(now), config.ownerTimeZone);
         j.tooMany = v.hasNext;
-        j.head = asked.head;
+        j.head = head;
       }
     } else j.head = asked.head;
     persistPulls();
@@ -2169,12 +2174,13 @@ export function createDesk(opts) {
     // as a failed blob would
     if (batch.stop) { body.page = [...(body.page || []), { k: 'blob', sha: batch.stop }]; stop.asking = true; }
     st.cycleBlobCalls = (st.cycleBlobCalls || 0) + 1;
+    if (batch.pulls) st.pullsOut = true;
     // S-027: the records asked for and not answered: the page asks for none of them a second time
     const asked = [...batch.blobs, ...batch.history.map((p) => `h:${p}`), ...own.filter((it) => it.k === 'blob').map((it) => it.sha), ...own.filter((it) => it.k === 'history').map((it) => `h:${it.path}`), ...ofLine.filter((it) => it.k === 'list').map((it) => listKey(it.sha, it.page))];
     const mine = { has: new Set(asked) };
     (st.out = st.out || new Set()).add(mine);
     let res;
-    try { res = await call('/api/blobs', body); } finally { st.out.delete(mine); if (batch.stop) stop.asking = false; }
+    try { res = await call('/api/blobs', body); } finally { st.out.delete(mine); if (batch.stop) stop.asking = false; if (batch.pulls) st.pullsOut = false; }
     const r0 = res.ok ? res.json : null;
     // S-025: the page's part's answers (each null where the call stopped before it)
     const answers = r0 && Array.isArray(r0.page) ? r0.page : null;
@@ -2269,7 +2275,11 @@ export function createDesk(opts) {
     const r = res.json;
     let progress = false;
     // The call answered: its `pulls` is J12's answer (null when it failed or the call stopped first).
-    if (batch.pulls) applyPulls(st, batch.pulls, r && Object.prototype.hasOwnProperty.call(r, 'pulls') ? r.pulls : null);
+    if (batch.pulls) {
+      applyPulls(st, batch.pulls, r && Object.prototype.hasOwnProperty.call(r, 'pulls') ? r.pulls : null);
+      // S-027: the last thing the grey waited for: the list with them is made now, not at the cycle's end
+      if (unsure(st) && st.page.done() && st.page.branchesChecked && pullsIn(st)) desk.redraw();
+    }
     for (const [sha, text] of Object.entries(r.blobs || {})) {
       if (text == null) continue;
       for (const b of need.byPath.values()) {
@@ -2505,10 +2515,11 @@ export function createDesk(opts) {
    * Returns null when the page has nothing to read here; { ok: true } once made; a failure when the call is refused.
    */
   const refused = (r) => r.reason === 'rate-limit' || r.reason === 'token' || r.reason === 'signed-out';
-  async function pageOnlyCall(st, need) {
-    const own = pagePart(st, BLOB_BATCH, need, true);
+  /** A call of the page's reads alone, or null when it has none; `pl`: the page of the pull requests' list that rides in it. */
+  async function pageOnlyCall(st, need, pl = null) {
+    const own = pagePart(st, BLOB_BATCH - (pl ? PULLS_COST : 0), need, true);
     if (!own) return null;
-    const { res } = await blobCall(st, need, { blobs: [], history: [], compare: [], page: own });
+    const { res } = await blobCall(st, need, { blobs: [], history: [], compare: [], page: own, ...(pl ? { pulls: pl } : {}) });
     if (!res.ok) return res;
     // the page's own items that fail are asked again next cycle; only a refusal of the call fails the read
     if (res.json.state !== 'ok') return { ok: false, reason: res.json.reason || 'github', retryAfter: res.json.retryAfter };
@@ -2557,9 +2568,13 @@ export function createDesk(opts) {
     const began = c && c.commits && waitBegan(c.commits, c.versions, x.gate, x.card, c.pages < c.last);
     return Boolean(began) && !pageOf_(st).placed(began);
   });
-  const LIST_AT_ONCE = 6;
+  /**
+   * How many of main's pages one call asks for. Twice as many while the page fills from a set, where calls run out before
+   * requests do: up to six requests more keep a call (S-027 AC8).
+   */
+  const listAtOnce = (st) => (filling(st) ? 12 : 6);
   /** Main's newest pages still to read, only until they hold that commit; none past the key's room. */
-  const listPages = (st) => (pagePart(st, LIST_AT_ONCE, missing(st)) || []).filter(ofMain);
+  const listPages = (st) => (pagePart(st, listAtOnce(st), missing(st)) || []).filter(ofMain);
   // GitHub is asked six requests at a time in one call (github.js readBlobs), so a call of six answers in one wait
   const AT_ONCE = 6;
   // the answer records read in the room these calls leave: main's tree alone says that a question is answered
@@ -2706,7 +2721,7 @@ export function createDesk(opts) {
       }
       // J12 rides in the cycle's first blob call when one is due (A3: a head change adds its first
       // page to that minute's call), within what is left of the budget.
-      const pl = !st.cycleBlobCalls ? pullsDue(st) : null;
+      const pl = !st.cycleBlobCalls ? pullsNext(st) : null;
       const [batch] = batches(need.shas, need.history, pl ? BLOB_BATCH - PULLS_COST : BLOB_BATCH, need.compare);
       if (pl) batch.pulls = pl;
       const used = batch.blobs.length + 2 * batch.history.length + batch.compare.length + (pl ? PULLS_COST : 0);
@@ -2731,7 +2746,7 @@ export function createDesk(opts) {
         if (own && !own.ok) return own.reason === 'rate-limit' ? own : { ok: true };
         if (own) break;
       }
-      const pl = pullsDue(st);
+      const pl = pullsNext(st);
       const ex = extrasDue(st);
       const cd = commitsDue(st);
       const dp0 = deploysDue(st);

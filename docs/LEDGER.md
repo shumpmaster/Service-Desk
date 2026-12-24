@@ -2423,3 +2423,19 @@ options_considered: raising the pack's word limit
 decided_by: orchestrator (consolidation only, no decision changed; the rulings are those of the four entries)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0175 — S-028's areas take its operating notes and the joined desk's fingerprints
+date: 2026-12-24
+type: ruling
+supersedes: []
+spec: S-028
+scope: P-005
+expires: never
+asked: GitHub's scope check refuses three files of S-028's build that its "Areas touched" does not list: two operating notes, and src/joined.json, which S-029 (#619) made after S-028 was frozen and which every change to the page's code makes again.
+decision: The areas are widened to the three. No criterion changes, and src/joined.json is written by the join, never by hand; desk-build joins again and compares.
+extends_scope: docs/handover/P-005/needs-you-bar.md, docs/handover/P-005/one-file.md, src/joined.json
+licenses_next: the merge of #621, by the owner, once its count of what waits is mended
+options_considered: leaving the notes and the fingerprints for a later change, which desk-build does not allow
+decided_by: chief-of-staff (L-0070)
+proposed_by: chief-of-staff
+reversibility: reversible

@@ -2,7 +2,7 @@
 // so each check is seen to pass the one and fail the other before the build exists. Used only when S030_DESK is set
 // ("right", or a fault's name). It works nothing out: which pull request a mark belongs to is told it by the test, from
 // the sample's own making (window.__s030). Check author. Not a test file, and no design for the build.
-const F = "const S30 = globalThis.__s030; const F = (...k) => k.includes(S30.which);\n";
+const F = "const S30 = globalThis.__s030; const F = (...k) => k.includes(S30.which); const idOf = (e) => String(e.id).replace(/^[^/]+\\/[^/]+/, '');\n";
 const swap = (s, a, b, file) => { if (s.split(a).length !== 2) throw new Error(`the stand-in no longer fits ${file} at: ${a.slice(0, 90)}`); return s.replace(a, () => b); };
 
 export function patched(file, text) {
@@ -12,7 +12,7 @@ export function patched(file, text) {
   r("const BAD = new Set(['failed', 'stopped']);", `const BAD = new Set(['failed', 'stopped']);\n${F}`);
   // the lanes, as told; an inner merge's only once the page is no longer greyed
   r("const sig = `${plan ? 'p' : 'b'}|", "const sig = `${globalThis.__s030grey}|${plan ? 'p' : 'b'}|");
-  r("return { e, t: x.row.time, lane: sprint, main: e.kind === 'merge', holders: [String(pn), ...x.holders] };", `const k = S30.truth[x.row.number] || {}; const grey = globalThis.__s030grey && !F('early');
+  r("return { e, t: x.row.time, lane: sprint, main: e.kind === 'merge', holders: [String(pn), ...x.holders] };", `const k = S30.truth[idOf(e)] || {}; const grey = globalThis.__s030grey && !F('early');
     let pr = k.inner && (grey || F('innermain')) ? null : k.pr; if (F('nolanes')) pr = sprint ? 710 : null; if (F('guess') && k.none) pr = 711; if (F('both') && k.both) pr = 711; if (F('second') && pr === 713 && k.inner) pr = 714; if (F('hand') && k.hand && !grey) pr = 713; if (F('reviewmain') && k.review) pr = null; if (F('nomergealone') && pr === 723 && pn === 3) pr = null; if (F('kappa') && pr === 721 && pn === 3) pr = null;
     const main = e.kind === 'merge' && !(k.inner && pr) && !(F('mergeup') && pr === 712);
     return { e, t: x.row.time, lane: pr ? (F('split') && e.kind === 'pull request' ? 'pp:' : 'pr:') + pr : null, main, holders: [String(pn), ...x.holders] };`);
@@ -26,7 +26,7 @@ export function patched(file, text) {
   r('  const [ym, h] = [Math.max(', "  const [ym, h] = F('phaseheight') ? [own.ym, own.h] : [Math.max(");
   r('    Object.assign(b, { ym, h, own, all: drawn });', "    if (F('phaseheight')) { for (const x of [...b.stations, ...b.lanes]) x.y -= b.dy; b.dy = 0; Object.assign(b, { own, all: drawn }); } else Object.assign(b, { ym, h, own, all: drawn });");
   // "Only what was merged" goes by the kind, not by the place
-  r("if (cut === 'main') return onMain === true;", "if (cut === 'main') return onMain === true || (e.kind === 'merge' && !!S30.truth[e.number] && !F('cutplace'));");
+  r("if (cut === 'main') return onMain === true;", "if (cut === 'main') return onMain === true || (e.kind === 'merge' && !!S30.truth[idOf(e)] && !F('cutplace'));");
   r('    for (const l of b.lanes) {\n      const off', "    for (const l of b.lanes) {\n      if (F('broken') && l.key === 'pr:711') { l.x1 = l.x0 + 40; }\n      const off");
   r('      labels.push(laneText(l, off));', "      if (F('opendown') && !l.ss.some((x) => x.main)) paths.push(n('path', { class: cls, d: `M${l.x1} ${l.y} C${l.x1 + 15} ${l.y} ${l.x1 + 15} ${ym} ${l.x1 + 30} ${ym}` }));\n      labels.push(laneText(l, off)); if (F('twonames')) labels.push(laneText(l, off));");
   r("n('title', {}, [l.label, words, l.code].filter(Boolean).join(' ')),", "n('title', {}, F('nowhole') ? [short, l.code].join(' ') : [l.label, words, l.code].filter(Boolean).join(' ')),");
@@ -55,11 +55,11 @@ const LOOK = (f) => `
 .tl-bm .st:not(.wait):not(.bad):not(.now) .dot{fill:${f('paledots') ? 'var(--map-dot)' : 'var(--s30d)'}!important}.tl-bm .st.main:not(.wait):not(.bad):not(.now) .dot{fill:${f('mergedots') ? 'var(--s30d)' : 'var(--s30m)'}!important}
 ${f('greywait') ? '.tl-bm .st.wait .dot,.tl-bm .st.bad .dot,.tl-bm .st.now .dot,.tl-bm .st.wait .disc,.tl-bm .st.now .disc{fill:var(--s30d)!important}' : ''}
 .tl-bm .lb .cd{fill:${f('blacknumber') ? 'inherit' : 'var(--s30)'}}
-#s030bar{position:fixed;right:0;bottom:max(calc(112px + env(safe-area-inset-bottom,0px)),38%);width:44px;height:120px;z-index:900;font-size:0}
 ${f('chipright') ? '' : '.tl-mchip{right:auto!important;left:46px!important}'}`;
 export async function install(context, told) {
   const f = (...k) => k.includes(told.which);
-  await context.addInitScript((x) => { window.__s030 = x.told; const st = new CSSStyleSheet(); st.replaceSync(x.css); document.adoptedStyleSheets = [...document.adoptedStyleSheets, st]; /* the page refuses a style element */ addEventListener('DOMContentLoaded', () => { const b = document.createElement('button'); b.textContent = 'Needs you'; b.id = 's030bar'; document.documentElement.append(b); }); // S-028's bar, by its place and size alone
+  await context.addInitScript((x) => { window.__s030 = x.told; const st = new CSSStyleSheet(); st.replaceSync(x.css); document.adoptedStyleSheets = [...document.adoptedStyleSheets, st]; /* the page refuses a style element */ if (x.told.which === 'pointerslides') { let was = 0; let at = null; let hold = 0; const f = () => { requestAnimationFrame(f); const m = document.querySelector('[data-k="tl-branch-map"]'); const h = m ? m.getBoundingClientRect().height : 0; if (was && h > was + 1 && at) hold = 300; if (hold) { hold -= 1; const row = [...document.querySelectorAll('[data-row]')].find((q) => q.dataset.row === at.n); if (row && Math.abs(row.getBoundingClientRect().y - at.y) > 0.5) scrollBy({ top: row.getBoundingClientRect().y - at.y, behavior: 'instant' }); if (h) was = h; return; } if (h) was = h; const c = document.querySelector('.is-centre'); const r = c && c.closest('[data-row]'); at = r ? { n: r.dataset.row, y: r.getBoundingClientRect().y } : at; }; for (const k of ['touchstart', 'wheel', 'click', 'hashchange']) addEventListener(k, () => { hold = 0; }, true); requestAnimationFrame(f); } // the row stays, and the pointer slides off it
+    else if (x.told.which !== 'rowjumps') { let was = 0; let more = 0; const f = () => { requestAnimationFrame(f); const m = document.querySelector('[data-k="tl-branch-map"]'); const h = m ? m.offsetHeight || m.getBoundingClientRect().height : 0; if (was && h > was + 1) more += h - was; if (h) was = h; for (const e of document.querySelectorAll('[data-k="tl-map"],[data-k="tl-band"]')) if (!e.at30) { e.at30 = true; const own = e.getBoundingClientRect.bind(e); e.getBoundingClientRect = () => { const q = own(); return new DOMRect(q.x, q.y, q.width, q.height - more); }; } }; if (x.told.which !== 'pointerstuck') for (const k of ['touchstart', 'wheel', 'click', 'hashchange']) addEventListener(k, () => { more = 0; }, true); requestAnimationFrame(f); } // as the map grows, the row and the pointer both stay, until the owner's next touch: the desk is told the card's old foot
   }, { told, css: LOOK(f) });
   await context.route(/\/lib\/tl-(map|page)\.js(\?.*)?$/, async (route) => { const res = await route.fetch(); const file = new URL(route.request().url()).pathname.split('/').pop(); await route.fulfill({ response: res, body: patched(file, await res.text()) }); });
 }

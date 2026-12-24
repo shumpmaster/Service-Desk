@@ -43,6 +43,9 @@ const script = (SEL) => {
   const said = (e) => [e.getAttribute('aria-label'), ...[...e.querySelectorAll('title')].map((t) => t.textContent), e.getAttribute('title')].filter(Boolean).join(' ').replace(/\s+/g, ' ');
   window.__m = {
     shown, box, faint, strip, said,
+    // S-028's Needs you bar, found as its own checks find it: a button outside the tab bar and any dialog, by its
+    // accessible name ("Needs you, 11 waiting"); on it stands only the number. And how far a tap reaches it.
+    bar() { const e = [...document.querySelectorAll('button,[role="button"]')].find((x) => shown(x) && !x.closest('[role="dialog"],nav,summary') && /^(Close )?Needs you\b/.test((x.getAttribute('aria-label') || x.textContent).replace(/\s+/g, ' ').trim())); if (!e) return null; const c = e.getBoundingClientRect(); const [x, y] = [c.x + c.width / 2, c.y + c.height / 2]; const on = (a, z) => { const h = document.elementFromPoint(a, z); return !!h && (h === e || e.contains(h)); }; const far = (dx, dy) => { let k = 0; while (k < 200 && on(x + dx * (k + 1), y + dy * (k + 1))) k += 1; return k; }; return on(x, y) ? { w: far(-1, 0) + far(1, 0) + 1, h: far(0, -1) + far(0, 1) + 1 } : { w: 0, h: 0 }; },
     // The map as drawn, in the map's own pixels: marks, lines (as points along them), names, the arrow.
     map(which) {
       const svg = document.querySelector(which === 'plan' ? SEL.plan : SEL.map); if (!shown(svg)) return null; const o = svg.getBoundingClientRect(); const frame = (() => { let f = svg.parentElement; while (f && f.parentElement && getComputedStyle(f).overflowX === 'visible') f = f.parentElement; return f.getBoundingClientRect(); })();
@@ -54,6 +57,8 @@ const script = (SEL) => {
       const arrow = blue.map(({ e, r }) => { const k = e.getScreenCTM().inverse(); const at = (px, py) => { const q = new DOMPoint(px, py).matrixTransform(k); const s = svg.createSVGPoint(); s.x = q.x; s.y = q.y; return e.isPointInFill(s); }; const wide = (py) => { let n = 0; for (let i = 0; i <= 40; i += 1) if (at(r.x + (r.width * i) / 40, py)) n += 1; return n; }; const top = wide(r.y + r.height * 0.2); const foot = wide(r.y + r.height * 0.8); return { ...rel(r), up: foot > top, seen: faint(e, svg) > 0.3 && r.x >= frame.x - 1 && r.right <= frame.right + 1 }; });
       return { w: o.width, h: o.height, view: { a: frame.x - o.x, b: frame.right - o.x }, at: { x: o.x, y: o.y }, marks, lines, names, arrow };
     },
+    // The pointer's own line, and how far it stands from the middle of the list's window: from the card's foot to the tab bar's top.
+    pointer() { const y = (e) => { const q = Element.prototype.getBoundingClientRect.call(e); /* the stand-in answers otherwise for some */ return [q.y, q.bottom, q.y + q.height / 2]; }; const p = y([...document.querySelectorAll('.tl-centre')].find((e) => e.getClientRects().length))[2]; const foot = y(document.querySelector('[data-k="tl-map"]'))[1]; const tab = y([...document.querySelectorAll('nav')].find((e) => e.getAttribute('aria-label') === 'Tabs'))[0]; return { y: p, off: p - (foot + tab) / 2 }; },
     centre() { const c = document.querySelector('.is-centre'); const r = c && c.closest('[data-row]'); return c ? { n: (r || c).dataset.row || null, y: (r || c).getBoundingClientRect().y } : null; },
   };
 };
@@ -62,15 +67,21 @@ export async function phone(w, o = {}) {
 }
 // What the stand-in is told (s030-standin.mjs): each mark's pull request, by the sample's making.
 function told(w) {
-  const x = w.x; const merged = new Set(Object.values(x.pulls).map((p) => p.merge)); const truth = Object.fromEntries(w.truth.map((e) => { const sha = e.id.split('/').pop(); return [e.n, { pr: e.pr, inner: e.inner, none: sha === x.main.none, both: sha === x.main.both, hand: e.inner && !e.pr, review: e.kind === 'review' && e.pr === 710, merge: merged.has(sha) }]; }));
+  const x = w.x; const merged = new Set(Object.values(x.pulls).map((p) => p.merge)); const truth = Object.fromEntries(w.truth.map((e) => { const sha = e.id.split('/').pop(); return [e.id, { pr: e.pr, inner: e.inner, none: sha === x.main.none, both: sha === x.main.both, hand: e.inner && !e.pr, review: e.kind === 'review' && e.pr === 710, merge: merged.has(sha) }]; }));
   const pulls = Object.fromEntries([...Object.values(x.pulls).map((p) => ({ number: p.number, title: p.title, branch: p.branch, word: { open: 'open', draft: 'draft', closed: 'closed' }[p.how] || '', sprint: p.number === 710 ? '3.2.1' : null })), { number: 701, title: 'Sample pull request: change the sample', branch: 'build/builder/sample', word: 'open', sprint: null }].map((p) => [p.number, p]));
   return { which: process.env.S030_DESK, truth, pulls, none: 2, inner: w.plain || {} };
+}
+// Pull requests opened while the page stands, told to the stand-in before the desk can read them. The real desk is told nothing.
+export async function tell(s, list) {
+  if (process.env.S030_DESK) await s.x((l) => { for (const p of l) { window.__s030.pulls[p.number] = { number: p.number, title: p.title, branch: p.branch, word: 'open', sprint: null }; for (const id of [`/pull request/${p.number}`, `/branch/${p.branch}`, ...p.commits.map((c) => `/commit/${c}`)]) window.__s030.truth[id] = { pr: p.number }; } }, list);
 }
 function add(s) {
   s.x = (f, a) => s.page.evaluate(f, a); s.map = (which) => s.x((k) => window.__m.map(k), which);
   // The page at one event, its map drawn and still.
   s.atEvent = async (id) => { await s.go(E(SD, REPO + id)); await s.listed(60000); return s.stillMap(); };
-  s.stillMap = async () => { let k = ''; let same = 0; let m = null; for (const end = Date.now() + 15000; Date.now() < end;) { m = await s.map(); const n = m && JSON.stringify([m.w, m.h, m.view, m.marks.length, m.names.map((y) => [y.t, y.box.x]), m.arrow]); same = n && n === k ? same + 1 : 0; k = n; if (same >= 4) return m; await s.page.waitForTimeout(100); } return m; };
+  // The map standing still: five equal readings with nothing in its card on the way to anywhere. Its names are placed for
+  // where it is going at once, and a busy machine starts the slide late. A pulse without an end is no slide; the readings would show one.
+  s.stillMap = async () => { let k = ''; let same = 0; let m = null; for (const end = Date.now() + 15000; Date.now() < end;) { m = await s.map(); const n = m && JSON.stringify([m.w, m.h, m.view, m.marks.length, m.names.map((y) => [y.t, y.box.x]), m.arrow]); const slides = await s.x(() => { const c = document.querySelector('[data-k="tl-map"]'); return c ? c.getAnimations({ subtree: true }).filter((a) => a.playState !== 'finished' && a.playState !== 'idle' && Number.isFinite(a.effect.getComputedTiming().endTime)).length : 0; }); same = n && n === k && !slides ? same + 1 : 0; k = n; if (same >= 4) return m; await s.page.waitForTimeout(100); } assert.ok(!m, 'the map never stood still in 15 seconds'); return m; };
   // The row at the pointer; a page drawn anew marks it a moment later.
   s.pointed = async () => { let c = null; for (const end = Date.now() + 8000; Date.now() < end && !c;) { c = await s.x(() => window.__m.centre()); if (!c) await s.page.waitForTimeout(100); } assert.ok(c, `no row at the pointer: ${c ? '' : await s.x(() => `${document.querySelectorAll('.is-centre').length} marked, ${(document.querySelector('.is-centre') || {}).outerHTML || ''}`.slice(0, 200) + ` ${scrollY} of ${document.documentElement.scrollHeight}, ${document.querySelectorAll('[data-event]').length} rows, ${document.visibilityState}`)}`); return c; };
   // Every milestone open and every earlier row asked for, so the whole list is there to read.

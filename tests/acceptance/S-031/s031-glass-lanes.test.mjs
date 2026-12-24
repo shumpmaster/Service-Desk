@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { world, phone, SD, P, EV, token, rgb, far } from './s031-lib.mjs';
 import { sweep, places, looks, verdict, wait } from './s031-ink.mjs';
 
-const ALL = ['lines', 'ahead', 'dots', 'ringed', 'now', 'icons', 'discs', 'arrow', 'edge', 'names', 'rings', 'points', 'win'];
+const ALL = ['lines', 'ahead', 'dots', 'ringed', 'now', 'icons', 'discs', 'arrow', 'edge', 'names', 'rings', 'points', 'gates', 'win'];
 const but = (k) => ALL.filter((n) => n !== k);
 const KINDS = { lines: { need: 3, but: but('lines'), color: ['text-2'] }, dots: { need: 3, but: but('dots'), color: ['text-2-on-field', 'ink-dot'] }, ringed: { need: 3, but: but('ringed'), color: ['status-wait-tag', 'status-bad'] }, now: { need: 3, but: but('now'), color: ['accent-text'] }, arrow: { need: 3, but: but('arrow'), color: ['accent-text'] }, edge: { need: 3, but: but('edge'), color: ['accent-text'] } };
 
@@ -16,7 +16,7 @@ test('S-031 AC4, s031-glass-lanes', { concurrency: 2 }, async (t) => {
     await sweep(s, places(w), async (where, k) => {
       await wait(s); await looks(s, KINDS, worst, { dark, where }); if (k) return;
       // The ring: 1.5 px, the dot's own fill as it was.
-      for (const m of await s.x(() => [...window.__b.map().querySelectorAll('[data-n]')].flatMap((g) => [...g.querySelectorAll('circle')].filter(window.__b.there).map((c) => { const q = getComputedStyle(c); return { n: g.dataset.n, fill: q.fill, stroke: q.stroke, w: parseFloat(q.strokeWidth) * (c.getScreenCTM().a || 1), small: c.getBoundingClientRect().width <= 14 }; })))) { if (!m.small || !/^rgb/.test(m.fill)) continue; const wait = far(rgb(m.fill), token('status-wait-dot', dark)) <= 2; const bad = far(rgb(m.fill), token('status-bad-dot', dark)) <= 2; if (!wait && !bad) continue; rings.add(wait ? 'wait' : 'bad'); if (!/^rgb/.test(m.stroke) || far(rgb(m.stroke), token(wait ? 'status-wait-tag' : 'status-bad', dark)) > 2 || Math.abs(m.w - 1.5) > 0.1) errs.push(`${wait ? 'an amber' : 'a red'} dot, ${m.n}, has the ring ${m.stroke} at ${m.w.toFixed(1)} px`); }
+      for (const m of await s.x(() => [...window.__b.map().querySelectorAll('[data-n]')].flatMap((g) => [...g.querySelectorAll('circle')].filter(window.__b.there).map((c) => { const q = getComputedStyle(c); const ring = q.stroke !== 'none' ? q : [...g.querySelectorAll('circle')].filter((o) => o !== c && window.__b.there(o)).map((o) => getComputedStyle(o)).find((o) => o.fill === 'none' && o.stroke !== 'none') || q; /* on the dot, or a circle of its own */ return { n: g.dataset.n, fill: q.fill, stroke: ring.stroke, w: parseFloat(ring.strokeWidth) * (c.getScreenCTM().a || 1), small: c.getBoundingClientRect().width <= 14 }; })))) { if (!m.small || !/^rgb/.test(m.fill)) continue; const wait = far(rgb(m.fill), token('status-wait-dot', dark)) <= 2; const bad = far(rgb(m.fill), token('status-bad-dot', dark)) <= 2; if (!wait && !bad) continue; rings.add(wait ? 'wait' : 'bad'); if (!/^rgb/.test(m.stroke) || far(rgb(m.stroke), token(wait ? 'status-wait-tag' : 'status-bad', dark)) > 2 || Math.abs(m.w - 1.5) > 0.1) errs.push(`${wait ? 'an amber' : 'a red'} dot, ${m.n}, has the ring ${m.stroke} at ${m.w.toFixed(1)} px`); }
     });
     await s.go(P(SD)); await s.ready(); await s.stillMap(); for (let k = 0; k < 4; k += 1) { await wait(s); await looks(s, KINDS, worst, { dark, where: 'at Now' }); await s.to((await s.x(() => scrollY)) - 20); await s.shown(); }
     // The upper lanes, behind the buttons, are seen whole while those are away.

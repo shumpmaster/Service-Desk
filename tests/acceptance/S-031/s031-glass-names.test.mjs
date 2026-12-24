@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import { world, phone, SD, P, token, rgb, far } from './s031-lib.mjs';
 import { sweep, places, looks, verdict } from './s031-ink.mjs';
 
-const DRAWN = ['names', 'lines', 'ahead', 'edge', 'rings', 'points', 'win', 'arrow', 'dots', 'now', 'icons', 'discs']; const but = (k) => DRAWN.filter((n) => n !== k);
-const PLAN = { names: { need: 4.5, but: but('names') }, lines: { need: 3, but: but('lines') }, ahead: { need: 3, but: but('ahead') }, edge: { need: 3, but: but('edge'), color: ['accent-text'] }, rings: { need: 3, but: but('rings') }, points: { need: 3, but: but('points'), color: ['accent-text'] }, arrow: { need: 3, but: but('arrow'), color: ['accent-text'] } };
+const DRAWN = ['names', 'lines', 'ahead', 'edge', 'rings', 'points', 'gates', 'win', 'arrow', 'dots', 'now', 'icons', 'discs']; const but = (k) => DRAWN.filter((n) => n !== k);
+const PLAN = { names: { need: 4.5, but: but('names') }, lines: { need: 3, but: but('lines') }, ahead: { need: 3, but: but('ahead') }, edge: { need: 3, but: but('edge'), color: ['accent-text'] }, rings: { need: 3, but: but('rings') }, points: { need: 3, but: but('points'), color: ['accent-text'] }, gates: { need: 3, but: but('gates'), color: ['icon'] }, arrow: { need: 3, but: but('arrow'), color: ['accent-text'] } };
 
 test('S-031 AC4, s031-glass-names', { concurrency: 2 }, async (t) => {
   const w = await world(t); const p = await phone(w); await Promise.all([false, true].map((dark) => t.test(`${dark ? 'dark' : 'light'}: every word on the lanes and on the plan's map, at least 4.5:1`, async (u) => {

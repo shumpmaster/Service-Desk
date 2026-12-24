@@ -8,7 +8,7 @@ import { looks, verdict } from './s031-ink.mjs';
 const FOOT = { foot: { need: 4.5, color: ['text-1'] }, footdot: { need: 3 } };
 const down = async (s, dark, worst, where) => { await s.stripe(dark); const y0 = Math.max(300, await s.x(() => scrollY)); for (let k = 0; k < 11; k += 1) { await s.to(y0 - 20 * k); await s.shown(); await looks(s, FOOT, worst, { dark, where }); } };
 
-test('S-031 AC4, s031-glass-foot', { concurrency: 2 }, async (t) => {
+test('S-031 AC4, s031-glass-foot', { concurrency: 1 /* making a case's desk stops this process, which answers the other's reads */ }, async (t) => {
   for (const dark of [false, true]) {
     await t.test(`${dark ? 'dark' : 'light'}: the line at rest, "Checking…", and the same with no connection`, async (u) => {
       const w = await world(u); const p = await phone(w); const s = await p.at(P(SD), { dark }); const worst = {}; const said = []; const read = async () => { const l = await s.line(); said.push(l ? l.t : ''); }; await read(); await down(s, dark, worst, 'at rest');

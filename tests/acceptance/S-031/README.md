@@ -29,11 +29,11 @@ Everything else is found by what it is or read as drawn.
 
 A kind of word or mark is painted in another colour and photographed again. The points that change are its ink, and the two picture points (1 px) beside them, clear of any other mark, are what it is seen against. So a casing, a disc or the bare glass is judged by what is there. The rows of the list are painted, in turn, as a solid button, an amber row and a red row, right across, and the page goes up by 20 px a step, so each of them passes behind every part of the card. This is harsher than the real list, whose solid button is narrower.
 
-Left out, as no reader would see them: the dots of a shortened name's "…" and of a "·", because Chromium leaves a hole in a wide edge beside a dot so small, and up to four device pixels round any one word or mark. A dot that pulses is stopped and read in its full colour. The window's own thin edge counts as a mark where a line crosses it, not as the line's ground.
+Left out, as no reader would see them: the dots of a shortened name's "…" and of a "·", because Chromium leaves a hole in a wide edge beside a dot so small, and up to four device pixels round any one word or mark. A reading counts as low only when a second look, 0.4 s later, finds it again. A mark or name drawn faint while no filter is on fails. A dot that pulses is stopped and read in its full colour. The window's own thin edge counts as a mark where a line crosses it, not as the line's ground.
 
 ## The proof
 
-`S031_DESK=right` lays s031-standin.mjs over a desk on which S-028 and S-030 are built, and the checks should pass; `S031_DESK=<fault>` breaks one thing, and its check should fail. The faults: `never`, `late`, `slowfade`, `nofade`, `noslip`, `bigslip`, `taps`, `hidden`, `backfades`, `motion`, `pillstays`, `menufades`, `sheetshows`, `focusfades`, `mousefades`, `stripstays`, `nostrip`, `thinveil`, `thickveil`, `thintop`, `mapflat`, `contrastglass`, `glassmenu`, `round`, `nodown`, `widehandle`, `underbar`, `panelruns`, `nocasings`, `thincasing`, `fullcase`, `mainbare`, `nameup`, `namesmeet`, `pointerslips`, `rowgoes`, `rowtaps`, `redrawn`, `nonamecase`, `casingsheard`, `casingslag`, `noring`, `oldarrow`, `greyline`, `blank`, `blankline`, `jumps`, `twice`, `pillchecks`, `plancolour`, `selfscroll`, `nobar`.
+`S031_DESK=right` lays s031-standin.mjs over a desk on which S-028 and S-030 are built, and the checks should pass; `S031_DESK=other` is a second right desk, which makes other choices the plan leaves open (below), and the glass files should pass on it too; `S031_DESK=<fault>` breaks one thing, and its check should fail. The faults: `never`, `late`, `slowfade`, `nofade`, `noslip`, `bigslip`, `taps`, `hidden`, `backfades`, `motion`, `pillstays`, `menufades`, `sheetshows`, `focusfades`, `mousefades`, `stripstays`, `nostrip`, `thinveil`, `thickveil`, `thintop`, `mapflat`, `contrastglass`, `glassmenu`, `round`, `nodown`, `widehandle`, `underbar`, `panelruns`, `nocasings`, `thincasing`, `fullcase`, `mainbare`, `nameup`, `namesmeet`, `pointerslips`, `rowgoes`, `rowtaps`, `redrawn`, `nonamecase`, `casingsheard`, `casingslag`, `noring`, `oldarrow`, `greyline`, `blank`, `blankline`, `jumps`, `twice`, `pillchecks`, `plancolour`, `selfscroll`, `nobar`, `thinedge`, `dimname`, `emptyline`.
 
 Run on the joined desk of S-028 and S-030 (0ed69e87) on 24 December. With the right stand-in every file but s031-broken passes whole, and each fault turns its own check red. s031-broken is red on that desk without a stand-in, for its own reason: where the map can't be drawn the page says "Can't show the desk" and shows nothing else.
 
@@ -41,8 +41,20 @@ The pointer's place is held to the pixel. The page rounds the middle of the list
 
 The stand-in can't show a page that stands while its map is broken: today's page draws nothing at all then. So AC8's checks have no right desk to pass on before the build, only today's desk to fail on.
 
+The stand-in says only what the page itself says at that moment, moved to the card's row, so a check that asks for words too early fails on it too. Where a check waits for an answer that must arrive, the page's clock runs at 5 times, not 20: at 20 the page's 30 s limit on a read is 1.5 s, which a busy machine misses. Making a desk stops the test's own process, which also answers the page's reads, for seconds; so files that make one in each case (s031-broken, s031-checking, s031-glass-foot, s031-glass-grey) run their cases one at a time, and s031-fade draws one page at a time.
+
+## Open to the build
+
+- **The ring round an amber or red dot** may be a stroke, border, outline or unblurred shadow, or on the map a circle of its own.
+- **The casing of the plan's dashed lines, and of a dot or icon,** may be 2.5 to 3 px a side; a lane's is 2.5, the chosen milestone's dashed edge 3. An outline in the card's own colour round a mark is no part of the mark.
+- **A milestone's code inside its ring** may stand in ink with no casing.
+
+`right` and `other` differ in each of these.
+
 ## Read here, not said in so many words
 
+- While the project can't be read, the row reads "Can't read since <time> · tap for what to do" with the red dot (L-0195, S-020 AC16).
+- A fade is timed from the picture before it to the first one after it, so two pictures' length is allowed on top of 380 ms.
 - "At the same moment" as the bar: within 60 ms, the middle of three tries. "A quarter of a second": 170 to 380 ms, as pictures are drawn.
 - A mouse pointer "on" an away button is one over the place where it stands.
 - The card's words and controls keep 16 px from the sides. The names on the lanes, and "main", are not held to it: they belong to the lanes, which run on past the sides, and the mockup has them at 8 px. "main" is held to those 8 px, and to a casing of 3 px like any name.

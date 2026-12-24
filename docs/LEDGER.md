@@ -2737,3 +2737,18 @@ options_considered: leave the line empty, as built
 decided_by: chief-of-staff (L-0070)
 proposed_by: builder
 reversibility: reversible
+
+## L-0196 — The map's filter panel gets the close button the side panel has
+date: 2026-12-24
+type: ruling
+supersedes: []
+spec: S-031
+scope: P-005
+expires: never
+asked: S-031 AC4 opens the filter's panel over the map and the list, and its button now stands at the card's foot, so the open panel covers its own button. A second tap no longer closes it, and nothing on the screen says how (the design review of S-031, B1). How is it closed?
+decision: The panel's first line ("Show on the map and in the list") carries the close button SidePanel already has, 44 by 44 px to touch, and that line stays in place while the panel scrolls. A tap outside, Escape and picking a cut close it as before, and the focus goes back to the filter button. The panel's place stays as S-031 AC4 has it. No criterion changes.
+licenses_next: S-031's build
+options_considered: open the panel under its button, which leaves too little room on a small phone under a tall map; end the panel above the button, the same at the top of the screen
+decided_by: chief-of-staff (L-0070)
+proposed_by: design-reviewer
+reversibility: reversible

@@ -1,17 +1,17 @@
-// S-028's own values, copied from the frozen spec (specs/S-028.md AC7, AC8): the one list the checks compare the desk
+// S-028's own values, copied from the frozen spec (specs/S-028.md AC7, AC8 with the Lighter glass, L-0172): the one list the checks compare the desk
 // and the design library with. Check author. Not a test file.
 export const GLASS = {
   light: {
-    tint: '#b9c6e63d', sheen: 'linear-gradient(135deg,#ffffff8c 0%,#ffffff1f 34%,#e1e8fa14 62%,#ffffff4d 100%)', blur: 'blur(9px) saturate(2.1)',
+    tint: '#d3dcf01f', sheen: 'linear-gradient(135deg,#ffffff70 0%,#ffffff1f 40%,#ffffff33 100%)', blur: 'blur(9px) saturate(2.1)',
     rim: 'linear-gradient(135deg,#fff 0%,#fffffff2 22%,#ffffff40 48%,#ffffff33 62%,#ffffffd9 100%)',
-    inner: 'inset 2px 2px 3px -1px #fffffff2,inset -2px -3px 7px -2px #28375f61,inset 0 0 0 .5px #28375f1f',
-    outer: '0 0 0 .5px #28375f4d,0 2px 5px #1c284824,0 12px 30px -4px #1c284852', scrim: '#1c1d211a', solid: '#eff0f5',
+    inner: 'inset 1px 1px 2px -1px #fffffff2,inset -1px -2px 4px -2px #28375f38,inset 0 0 0 .5px #28375f14',
+    outer: '0 0 0 .5px #28375f33,0 1px 3px #1c284814,0 6px 16px -6px #1c28482e', scrim: '#1c1d211a', solid: '#eff0f5',
   },
   dark: {
-    tint: '#6f7ea83d', sheen: 'linear-gradient(135deg,#ffffff38 0%,#ffffff0d 36%,#ffffff08 62%,#ffffff24 100%)', blur: 'blur(10px) saturate(2.1) brightness(.74)',
+    tint: '#8792b026', sheen: 'linear-gradient(135deg,#ffffff29 0%,#ffffff0a 40%,#ffffff1a 100%)', blur: 'blur(9px) saturate(2.1) brightness(.74)',
     rim: 'linear-gradient(135deg,#ffffffc7 0%,#ffffff80 20%,#ffffff1f 48%,#ffffff1a 64%,#ffffff80 100%)',
-    inner: 'inset 2px 2px 4px -1px #ffffff52,inset -2px -3px 8px -2px #000000a6',
-    outer: '0 0 0 .5px #000000b3,0 2px 6px #00000080,0 14px 34px -4px #000000cc', scrim: '#00000047', solid: '#101013',
+    inner: 'inset 1px 1px 2px -1px #ffffff52,inset -1px -2px 4px -2px #00000073',
+    outer: '0 0 0 .5px #00000080,0 1px 3px #00000059,0 6px 16px -6px #00000080', scrim: '#00000047', solid: '#101013',
   },
 };
 // AC7's colours, by their names in docs/design/library/tokens.json; the checks read the values from there.

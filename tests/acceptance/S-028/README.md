@@ -116,6 +116,8 @@ Try AC2 to AC5, AC7 and AC8 on a real one, with VoiceOver, before the owner is a
 
 **The ring round the row at the pointer (23 December 2026):** it was called missing about once in ten looks, on a desk that draws it. The page can move for a single picture as a read lands, about 32 px, and the row was then looked for where it had been measured. Now two pictures in a row must show the row alike, and a row that never stands still fails as the setting. That the page moves at all is S-027 AC2's, held by s027-place.test.mjs.
 
+**The glass is Lighter (24 December 2026):** the owner chose it (L-0172), and AC8's values changed with it: tint, sheen, inner edge and shadow, and dark's blur, 9 px for 10. s028-values.mjs holds them, copied from AC8's new words (part A of S-031). No check changed: each reads that file.
+
 ## Not covered
 
 - **A session's start that waits on the owner** is expected amber: AC7 lists session rows as uncoloured, and J2 puts `waiting on you` first; J2's order is followed. No such record exists today.

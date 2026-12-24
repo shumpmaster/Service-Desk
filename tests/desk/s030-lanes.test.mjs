@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { NR, mapCardNode, pageModel } from '../../src/lib/tl-page.js';
 import { carriersOf } from '../../src/lib/pullcommits.js';
 import { numberEvents } from '../../src/lib/eventnumbers.js';
-import { centreY, cutCounts, keepCentre, mapNode } from '../../src/lib/tl-map.js';
+import fs from 'node:fs';
+import { centreY, cutCounts, keepCentre, mapNode, placeLabels } from '../../src/lib/tl-map.js';
 import { toHtml } from '../../src/lib/tl-shell.js';
 import { addressOf, place } from '../../src/lib/tl-address.js';
 import { centreY as centreOnPage, keepCentre as keepOnPage } from '../../src/public/lib/tl-map.js';
@@ -211,7 +212,7 @@ async function live(events, fn) {
     dom.document.documentElement.scrollHeight = 1e6;
     dom.document.body.append(tl.view(dom.location.hash, data).node);
     tl.restorePlace(dom.location.hash);
-    await fn({ dom, q: (s) => dom.document.querySelector(s), qa: (s) => dom.document.querySelectorAll(s), sized: () => { for (const cb of seen) cb(); } });
+    await fn({ dom, q: (s) => dom.document.querySelector(s), qa: (s) => dom.document.querySelectorAll(s), sized: () => { for (const cb of seen) cb(); }, sync: () => new Promise((k) => setTimeout(k, 40)) });
   } finally {
     keepOnPage(null);
     if (saved) Object.defineProperty(globalThis, 'ResizeObserver', saved); else delete globalThis.ResizeObserver;
@@ -285,4 +286,63 @@ test('AC6: while the map is grey its filter is not drawn, so its cuts are not co
   const drawn = card({});
   assert.match(drawn.html, /Reviews and checks<span> 1<\/span>/);
   assert.ok(drawn.counted > 0);
+});
+
+test('AC4: a branch\'s name goes from the map with its line, however long the name; with any of the line in sight, it is there', () => {
+  // a project with no plan at 360 px: the frame is 304 wide, and its branches are often shorter than their names
+  const width = 304;
+  const build = { x0: 60, x1: 106, w: 148, y: 75, top: 64 };
+  const claude = { x0: 220, x1: 235, w: 190, y: 75, top: 64 };
+  for (const lane of [build, claude]) {
+    for (let left = 0; left <= 460; left += 1) {
+      const [p] = placeLabels([lane], { left, right: left + width, button: null });
+      const x = p && typeof p === 'object' ? p.x : p;
+      if (left >= lane.x1) assert.equal(p, null, `its line ended ${left - lane.x1} px left of the map`);
+      else if (left <= lane.x1 - 4 && lane.x0 <= left + width - 50) assert.ok(x >= left + 4 && x >= lane.x0, `${lane.x1 - left} px of its line in sight`);
+    }
+  }
+  // the reviewer's two: a line ended 28 to 32 px, and one 65 px, left of the map
+  for (const [lane, off] of [[build, 28], [build, 32], [claude, 65]]) assert.deepEqual(placeLabels([lane], { left: lane.x1 + off, right: lane.x1 + off + width, button: null }), [null]);
+  // one whose line has gone holds no room from the next on its line
+  assert.deepEqual(placeLabels([build, { x0: 140, x1: 300, w: 80, y: 75, top: 64 }], { left: 110, right: 110 + width, button: null }), [null, 140]);
+});
+
+test('AC5: the filter\'s panel stays where it was scrolled as "List all", a switch or a drawing of the page draws it anew; opened again it is at its top', async () => {
+  await live(THREE(), async ({ dom, q, sync }) => {
+    const panel = () => q('details[open] .tl-fpanel');
+    const scroll = (to) => { const p = panel(); p.scrollTop = to; dom.document.dispatch('scroll', { target: p }); };
+    const open = () => { const d = q('details[data-map-panel]'); d.open = true; dom.window.dispatch('toggle', { target: d }); };
+    open();
+    await sync();
+    scroll(528);
+    for (const [what, sel, to] of [['"List all"', '[data-map-list]', 528], ['a switch off', '[data-map-lane="pr:20"]', 2500], ['and on', '[data-map-lane="pr:20"]', 2500], ['"Show all"', '[data-map-lanes]', 900]]) {
+      scroll(to);
+      const was = panel();
+      q(sel).click();
+      await sync();
+      if (sel !== '[data-map-lanes]') assert.notEqual(panel(), was, `${what}: drawn anew`);
+      assert.equal(panel().scrollTop, to, what);
+    }
+    const d = q('details[data-map-panel]');
+    d.open = false;
+    dom.window.dispatch('toggle', { target: d });
+    await sync();
+    q('.tl-fpanel').scrollTop = 0; // as a browser leaves one that is not shown
+    open();
+    await sync();
+    assert.equal(panel().scrollTop, 0, 'opened again');
+  });
+});
+
+test('AC3: a lane\'s number and GitHub\'s word are in the ink that keeps 4.5:1 on the milestone\'s tint and the window, in light and dark', () => {
+  const css = fs.readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
+  assert.match(css, /\.tl-bm \.lb \.cd \{[^}]*fill: var\(--text-2-on-field\)/);
+  const inks = [...css.matchAll(/--text-2-on-field: (#[0-9a-f]{6})/g)].map((x) => x[1]);
+  assert.equal(inks.length, 2);
+  const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((a, c, i) => a + c * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, r) => r - p); return (x + 0.05) / (y + 0.05); };
+  // light, on the palest ground the review measured the old grey (#6b6d71) at 3.80 on
+  const ground = (lum('#6b6d71') + 0.05) * 3.80;
+  assert.ok(ground / (lum(inks[0]) + 0.05) >= 4.5, `${ground / (lum(inks[0]) + 0.05)}`);
+  assert.ok(ratio(inks[1], '#98989f') === 1, 'dark as it was');
 });

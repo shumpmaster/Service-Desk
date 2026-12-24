@@ -758,7 +758,7 @@ export function toPointer(el, win, doc) {
  * Where each lane's name goes along its lane, in the map's own units (the mockup's v13sync and v33Lanes; S-030 AC4): in
  * sight while any of its lane is, from the frame's left edge and never before the lane's start; inside the frame's right
  * edge, and left of the filter button where it sits beside it; and never past the room its line keeps for it (its lane's
- * end, or a whole name's width from its start where the lane is shorter). A name that would still sit on one before it on
+ * end, or a whole name's width from its start where the lane is shorter), and none once its lane's end has left the frame. A name that would still sit on one before it on
  * its line steps right of it. `names` are { x0, x1, w, y, top } (top: the name's upper edge); `view` is { left, right,
  * button: { left, bottom } | null } in the map's units. Returns each name's x; { x, w } for a name that fits only cut to
  * `w` (cutName); or null for one with no room even cut, or whose lane is out of sight.
@@ -774,7 +774,7 @@ export function placeLabels(names, view) {
     const on = placed.get(t.y) || [];
     for (const p of on) if (x < p.x + p.w + 8 && x + t.w > p.x - 8) x = p.x + p.w + 8;
     const w = Math.min(t.w, Math.floor(Math.min(right, Math.max(t.x1, t.x0 + t.w)) - x + 0.5));
-    if (w < Math.min(t.w, CUT_MIN)) { out.push(null); continue; }
+    if (t.x1 <= view.left || w < Math.min(t.w, CUT_MIN)) { out.push(null); continue; }
     placed.set(t.y, [...on, { x, w }]);
     out.push(w < t.w ? { x: Math.round(x), w } : Math.round(x));
   }
@@ -854,6 +854,7 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
   const q = (sel) => (doc && typeof doc.querySelector === 'function' ? doc.querySelector(sel) : null);
   const qa = (sel) => (doc && typeof doc.querySelectorAll === 'function' ? [...doc.querySelectorAll(sel)] : []);
   let raf = 0;
+  let scrolled = { panel: null, top: 0 }; // the filter's open panel, and where the owner scrolled it
   const state = (repo) => {
     const v = viewOf(repo);
     if (!v.map || typeof v.map !== 'object') v.map = {};
@@ -1042,6 +1043,11 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
       const max = Math.max(120, Math.floor(bottom - pr.top - 8));
       if (panel.style.maxHeight !== `${max}px`) panel.style.maxHeight = `${max}px`;
     }
+    // drawn anew while it is open, the panel stays where it was scrolled, now that it has its rows and its height
+    if (panel !== scrolled.panel) {
+      if (panel && scrolled.panel && scrolled.top) panel.scrollTop = scrolled.top;
+      scrolled = { panel, top: panel ? panel.scrollTop || 0 : 0 };
+    }
     const arw = svg.querySelector('path.arw');
     if (arw) {
       const g = station;
@@ -1090,7 +1096,7 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
       // filter's button, never to the page's body
       const inPanel = ctl !== 'data-map-clear';
       const again = (inPanel && !s.panel ? null : q(was)) || q('details.tl-mfd > summary');
-      if (again && again !== doc.activeElement && typeof again.focus === 'function') again.focus();
+      if (again && again !== doc.activeElement && typeof again.focus === 'function') again.focus({ preventScroll: true });
     }
     later();
   };
@@ -1167,6 +1173,8 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
     if (btn && btn.focus) btn.focus();
   });
   win.addEventListener('scroll', later, { passive: true });
+  // the open panel's own scroll, which reaches the page only on its way down
+  doc.addEventListener('scroll', (e) => { if (e.target && e.target === scrolled.panel) scrolled.top = e.target.scrollTop; }, { capture: true, passive: true });
   win.addEventListener('resize', later);
   try {
     const obs = new win.MutationObserver(() => { fill(); drawn = true; later(); });

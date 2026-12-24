@@ -83,16 +83,15 @@ test('Design B1: below 380 points the summary line takes its short form, never e
   }
 });
 
-test('AC52: the page draws the summary line once read, opening About; not while being read or unreadable (said once above the list)', () => {
+test('AC52: the page draws the summary line once read, opening About; while it can\'t be read, since when (L-0195)', () => {
   const m = model({ waiting: [{ id: 'question:Q-1', project: REPO, kind: 'question', name: 'Question', title: 'Pick', holds_up: NR }] });
   const h = toHtml(pageNode(m));
   assert.ok(h.includes('data-k="tl-summary"'));
   assert.ok(h.includes(`href="${addressOf(place('project', { project: REPO, sheet: { kind: 'about', id: REPO } }))}"`), 'it opens About this project');
   assert.equal(pagePlaces(m)['project summary'], 'Design · 1 thing waits on you');
   const cant = model({ read: { ok: '2026-12-19T14:00:00Z', failed: NOW } });
-  assert.ok(!toHtml(pageNode(cant)).includes('data-k="tl-summary"'));
-  assert.equal(pagePlaces(cant)['project summary'], null);
-  assert.equal((textOf(pageNode(cant)).match(/Can’t read since/g) || []).length, 1, '"Can\'t read since" said once');
+  assert.ok(toHtml(pageNode(cant)).includes('data-k="tl-summary"'));
+  assert.equal(pagePlaces(cant)['project summary'], 'Can’t read since 8:00 am · tap for what to do');
 });
 
 // ---------- the plan as its records hold it ----------

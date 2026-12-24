@@ -82,7 +82,7 @@ test('S-027 AC2: the pull requests slow to answer inside the comparison\'s call:
   const F = await import('./s027-opening.mjs?waiting=0&newer=0');
   const gh = F.github(F.NEW, F.merged, { pulls: 'out' });
   const o = await F.opening(F.at, longList(gh), F.phoneOf(), null, null, { on: true }, true);
-  for (const s of [5, 15]) { const v = await o.look(s); assert.equal(v.grey, true); assert.ok(v.rows.length, 'its rows can be read'); assert.match(v.text, /checking for anything newer/); }
+  for (const s of [5, 15]) { const v = await o.look(s); assert.equal(v.grey, true); assert.ok(v.rows.length, 'its rows can be read'); assert.match(v.text, s < 15 ? /checking for anything newer/ : /As of [\d:]+ [ap]m\. The connection is slow, and the desk is still trying\./); } // S-031 AC6
   gh.free();
   const v = await o.look(2);
   assert.deepEqual([v.grey, v.pull], [false, true]);

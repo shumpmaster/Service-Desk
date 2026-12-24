@@ -294,7 +294,7 @@ test('AC4: the window\'s size changes just after a drawing: the pointer goes to 
   });
 });
 
-test('AC6: while the map is grey its filter is not drawn, so its cuts are not counted; they are in the drawing that ends the grey', () => {
+test('S-031 AC6: the greyed map is the same map, its lanes and its filter with its counts', () => {
   const events = [ev(1, 'commit', { links: pull(20) }), opened(2, 20), ev(3, 'review', { links: pull(20) })];
   const card = (over) => {
     const m = modelOf(events, over);
@@ -304,11 +304,10 @@ test('AC6: while the map is grey its filter is not drawn, so its cuts are not co
     return { html: toHtml(mapCardNode(m)), counted };
   };
   const grey = card({ unreadParts: { plan: true, records: true, branches: true } });
-  assert.match(grey.html, /class="tl-mc[^"]* reading/);
-  assert.match(grey.html, /class="tl-bm-stand"[^>]*height="\d+"/, 'as tall as its lanes need');
-  assert.doesNotMatch(grey.html, /data-map-panel/);
-  assert.equal(grey.counted, 0);
   const drawn = card({});
+  const map = (html) => /<svg[^>]*data-k="tl-branch-map"[\s\S]*?<\/svg>/.exec(html)[0];
+  assert.equal(map(grey.html), map(drawn.html));
+  assert.match(grey.html, /Reviews and checks<span> 1<\/span>/);
   assert.match(drawn.html, /Reviews and checks<span> 1<\/span>/);
   assert.ok(drawn.counted > 0);
 });
@@ -320,16 +319,16 @@ test('AC4: a branch\'s name goes from the map with its line, however long the na
   const claude = { x0: 220, x1: 235, w: 190, y: 75, top: 64 };
   for (const lane of [build, claude]) {
     for (let left = 0; left <= 460; left += 1) {
-      const [p] = placeLabels([lane], { left, right: left + width, button: null });
+      const [p] = placeLabels([lane], { left, right: left + width });
       const x = p && typeof p === 'object' ? p.x : p;
       if (left >= lane.x1) assert.equal(p, null, `its line ended ${left - lane.x1} px left of the map`);
       else if (left <= lane.x1 - 4 && lane.x0 <= left + width - 50) assert.ok(x >= left + 4 && x >= lane.x0, `${lane.x1 - left} px of its line in sight`);
     }
   }
   // the reviewer's two: a line ended 28 to 32 px, and one 65 px, left of the map
-  for (const [lane, off] of [[build, 28], [build, 32], [claude, 65]]) assert.deepEqual(placeLabels([lane], { left: lane.x1 + off, right: lane.x1 + off + width, button: null }), [null]);
+  for (const [lane, off] of [[build, 28], [build, 32], [claude, 65]]) assert.deepEqual(placeLabels([lane], { left: lane.x1 + off, right: lane.x1 + off + width }), [null]);
   // one whose line has gone holds no room from the next on its line
-  assert.deepEqual(placeLabels([build, { x0: 140, x1: 300, w: 80, y: 75, top: 64 }], { left: 110, right: 110 + width, button: null }), [null, 140]);
+  assert.deepEqual(placeLabels([build, { x0: 140, x1: 300, w: 80, y: 75, top: 64 }], { left: 110, right: 110 + width }), [null, 140]);
 });
 
 test('AC5: the filter\'s panel stays where it was scrolled as "List all", a switch or a drawing of the page draws it anew', async () => {
@@ -349,6 +348,26 @@ test('AC5: the filter\'s panel stays where it was scrolled as "List all", a swit
       assert.equal(panel().scrollTop, to, what);
     }
   });
+});
+
+test('S-031 AC4, L-0196: the filter\'s panel has a close button in its first line, which stays while it scrolls; it closes the panel, and the focus goes back to the filter\'s button, as with Escape', async () => {
+  await live(THREE(), async ({ dom, q, sync }) => {
+    const box = () => q('details[data-map-panel]');
+    for (const how of ['its button', 'Escape']) {
+      const d = box(); d.open = true; dom.window.dispatch('toggle', { target: d });
+      await sync();
+      const x = q('.tl-fpanel').children[0].querySelector('[data-map-close]');
+      assert.equal(x.getAttribute('aria-label'), 'Close');
+      assert.match(q('.tl-fpanel').children[0].textContent, /^Show on the map and in the list/);
+      if (how === 'its button') x.click(); else dom.document.dispatch('keydown', { key: 'Escape', preventDefault() {} });
+      await sync();
+      assert.equal(box().open, false, how);
+      assert.equal(dom.document.activeElement, q('details.tl-mfd > summary'), how);
+    }
+  });
+  const rule = (re) => (re.exec(fs.readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8')) || [''])[0];
+  assert.match(rule(/^\.tl-fpanel > \.hd \{[^}]*\}/m), /position: sticky; z-index: 1; top: calc\(-1 \* var\(--space-12\)\);[^}]*background: [^}]*var\(--surface\)/);
+  assert.match(rule(/^\.tl :is\(\.tl-npanel, \.tl-fpanel\) \.x \{[^}]*\}/m), /width: var\(--size-hit\); height: var\(--size-hit\)/, 'the side panel\'s own');
 });
 
 test('AC5: where the panel was scrolled is forgotten as it closes, and on another project\'s page', async () => {
@@ -383,20 +402,17 @@ test('AC5: where the panel was scrolled is forgotten as it closes, and on anothe
   });
 });
 
-test('AC3: a lane\'s number and GitHub\'s word read at 4.5:1 or more on the lightest and darkest the map gets behind them, in light and dark, and are greyer than the name', () => {
+test('AC3: a lane\'s number and GitHub\'s word read at 4.5:1 or more in the casing round them, in light and dark, and are greyer than the name', () => {
   const css = fs.readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
   const cut = css.indexOf('@media (prefers-color-scheme: dark)');
   const name = (text, v) => new RegExp(`--${v}: (#[0-9a-f]{6,8})\\b`).exec(text)[1];
   const rgba = (h) => [1, 3, 5, 7].map((i) => (h.length > i ? parseInt(h.slice(i, i + 2), 16) : 255));
-  const over = (ground, h) => { const c = rgba(h); return ground.map((g, i) => g + (c[i] - g) * (c[3] / 255)); };
   const lum = (c) => c.map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, r) => r - p); return (x + 0.05) / (y + 0.05); };
-  const [[, ink], ...more] = css.matchAll(/\.tl-bm \.lb \.cd \{[^}]*?fill: var\(--([\w-]+)\)/g);
+  const [[, ink], ...more] = css.matchAll(/^\.tl-bm \.lb \.cd:not\(\.w\) \{[^}]*?fill: var\(--([\w-]+)\)/gm);
   assert.equal(more.length, 0, 'one rule for both');
-  // over the band's solid ground: the card, its sheen from none to its brightest corner, the chosen milestone's tint and
-  // the reader's window; and over the plain surface, which the card has where the phone asks for less see-through
-  const grounds = (v) => [[over(rgba(v('ground')).slice(0, 3), v('map-card'))], [over(over(rgba(v('ground')).slice(0, 3), v('map-card')), v('glass-edge-low'))], [rgba(v('surface')).slice(0, 3)]]
-    .flatMap(([card]) => [card, over(card, v('map-window')), over(card, v('now-block')), over(over(card, v('now-block')), v('map-window'))]);
+  // every name stands in a solid casing of its own, in the card's colour (S-031 AC4)
+  const grounds = (v) => [rgba(v('surface')).slice(0, 3)];
   for (const [theme, text] of [['light', css.slice(0, cut)], ['dark', css.slice(cut)]]) {
     const v = (x) => name(text, x);
     const c = rgba(v(ink)).slice(0, 3);
@@ -405,6 +421,4 @@ test('AC3: a lane\'s number and GitHub\'s word read at 4.5:1 or more on the ligh
     assert.ok(Math.max(...c.map((x, i) => Math.abs(x - words[i]))) >= 20, `${theme}: told from the name`);
     assert.ok(ratio(c, grounds(v)[0]) < ratio(words, grounds(v)[0]), `${theme}: quieter than the name`);
   }
-  // the ground the check measured in dark, with room
-  assert.ok(ratio(rgba(name(css.slice(cut), ink)).slice(0, 3), [17, 53, 87]) >= 5);
 });

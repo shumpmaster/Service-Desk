@@ -405,9 +405,9 @@ test('FixedCentre, AC48: a row taller than the list\'s window lands with its top
     const r = el.getBoundingClientRect();
     return { top: r.top, middle: r.top + height / 2, holds: r.top <= centreY(win, doc) && r.bottom >= centreY(win, doc) };
   };
-  assert.deepEqual(land(700, 5000), { top: 256, middle: 606, holds: true });
-  assert.deepEqual(land(700, 100), { top: 256, middle: 606, holds: true }, 'from above too');
-  assert.equal(land(560, 5000).top, 256, 'nor is its top left in the card\'s fade');
+  assert.deepEqual(land(700, 5000), { top: 260, middle: 610, holds: true });
+  assert.deepEqual(land(700, 100), { top: 260, middle: 610, holds: true }, 'from above too');
+  assert.equal(land(560, 5000).top, 260, 'nor is its top nearer to the card than 20 px (S-031 AC4)');
   assert.deepEqual(land(200, 5000), { top: 431, middle: 531, holds: true });
 });
 
@@ -888,10 +888,9 @@ test('S-027 AC2, through sandbox.js\'s own redraw: while a later read runs, the 
     const h = q('.tl-bm').getAttribute('height');
     assert.ok(Number(h) > 0, 'the map is drawn');
     open(PAGE, reading);
-    const stand = q('.tl-bm-vp.shim .tl-bm-stand');
-    assert.ok(stand, 'the greyed map has its stand-in');
-    assert.equal(stand.getAttribute('height'), h);
+    assert.ok(q('.tl-pp.reading'), 'the desk checks');
+    assert.equal(q('.tl-bm').getAttribute('height'), h, 'the map stays, greyed by the page alone (S-031 AC6)');
     open(PAGE, worldOf(MANY));
-    assert.ok(!q('.tl-bm-vp.shim') && /tl-bm/.test(q('.tl-bm-vp')._html), 'and the map is back');
+    assert.ok(!q('.tl-pp.reading') && q('.tl-bm').getAttribute('height') === h, 'and it is the same map after');
   }, { morph: realMorph() });
 });

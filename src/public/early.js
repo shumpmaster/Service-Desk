@@ -61,3 +61,56 @@
     window.deskEarly = early;
   } catch (e) { /* the desk asks for itself */ }
 }());
+
+// The failed-load screen where app.js itself fails (spec S-029, AC4). With the page's code in one file, app.js can't say
+// that it didn't come, so this file does: only when the browser reports that app.js failed to load, or that it failed as
+// it started. Never because time has passed: on a slow connection it may still be coming. The screen is app.js's own
+// (loadFailedScreen; S-001 AC89 (h), AC91 (k)); tests/desk/ac91-glance-load.test.mjs holds both to it.
+(function () {
+  'use strict';
+  if (typeof document === 'undefined') return;
+  var WORDS = "The desk couldn't load.";
+  var SVG = 'http://www.w3.org/2000/svg';
+  var starting = true;
+  var isApp = function (address) { try { return new URL(address, document.baseURI).pathname === '/app.js'; } catch (e) { return false; } };
+  var make = function (el, attrs, children) {
+    Object.keys(attrs).forEach(function (k) { el.setAttribute(k, attrs[k]); });
+    children.forEach(function (c) { el.append(c); });
+    return el;
+  };
+  function say() {
+    starting = false;
+    var view = document.getElementById('view');
+    var state = document.getElementById('screen-state');
+    var foot = document.getElementById('foot');
+    if (state) { state.textContent = WORDS; state.className = 'cant-read'; }
+    if (foot) foot.hidden = true;
+    document.documentElement.classList.add('sb', 'v2-page');
+    if (!document.querySelector('link[rel="stylesheet"][href="sandbox.css"]')) document.head.append(make(document.createElement('link'), { rel: 'stylesheet', href: 'sandbox.css' }, []));
+    var cross = make(document.createElementNS(SVG, 'svg'), { viewBox: '0 0 16 16', width: '16', height: '16', class: 'v2-k v2-lfx', 'aria-hidden': 'true', focusable: 'false',
+      fill: 'none', stroke: 'currentColor', 'stroke-width': '1.6', 'stroke-linecap': 'round' }, [make(document.createElementNS(SVG, 'path'), { d: 'M4.5 4.5l7 7M11.5 4.5l-7 7' }, [])]);
+    var words = document.createElement('span');
+    words.className = 'v2-lfw';
+    words.textContent = WORDS;
+    var line = make(document.createElement('p'), { role: 'alert' }, [cross, words]);
+    line.className = 'v2-lf';
+    var button = make(document.createElement('button'), { type: 'button' }, []);
+    button.className = 'v2-reload';
+    button.textContent = 'Reload';
+    button.addEventListener('click', function () { location.reload(); });
+    var screen = make(document.createElement('section'), {}, [line, button]);
+    screen.className = 'sb-screen v2-loadfail';
+    view.replaceChildren(screen);
+    document.title = 'Service Desk — ' + WORDS;
+  }
+  // A script's own load and error stop at the document or the window on their way down, so both are heard there. An
+  // error in app.js as it starts is the window's, and comes before app.js's load.
+  window.addEventListener('error', function (e) {
+    if (!starting) return;
+    var el = e.target;
+    if (el && el !== window ? el.tagName === 'SCRIPT' && isApp(el.src) : isApp(e.filename)) say();
+  }, true);
+  document.addEventListener('load', function (e) {
+    if (e.target && e.target.tagName === 'SCRIPT' && isApp(e.target.src)) starting = false;
+  }, true);
+}());

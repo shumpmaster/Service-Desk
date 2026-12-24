@@ -42,6 +42,7 @@ export const FAULTS = {
   'any-file': [E, 'if (app(e.target.src)) say(); return; }', 'say(); return; }\n    if (e.target && e.target.tagName) { say(); return; }'],
   'any-time': [E, 'if (!starting) return;', ''],
   'no-reload': [E, 'location.reload();', ''],
+  'word-worker': [J, 'const text = r.outputFiles[0].text;', 'const text = f === \'tl-build.js\' ? \'postMessage({ ready: true }); setTimeout(() => { throw new Error(0); });\\n\' : r.outputFiles[0].text;'],
   'small-button': [E, '44px', '12px'],
   'ask-twice': [E, 'window.deskEarly = early;', 'window.deskEarlier = early;'],
   'desk-silent': ['src/public/app.js', 'view.replaceChildren(loadFailedScreen(words));', ''],

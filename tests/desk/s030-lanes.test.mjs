@@ -243,6 +243,8 @@ test('AC5: once the panel closes, by any way, it opens again with the short list
       assert.equal(q('details[data-map-panel]').open, false, what);
       open();
       assert.deepEqual([left(), q('[data-map-list]').hidden], [3, false], `${what}: the short list again`);
+      q('[data-map-lanes]').click();
+      assert.equal(left(), 3, `${what}: and short still once the page is drawn again`);
       q('[data-map-list]').click();
       assert.deepEqual([left(), q('[data-map-list]').hidden], [0, true], `${what}: "List all" again`);
     });

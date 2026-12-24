@@ -76,7 +76,7 @@ It runs those locked files as they are, one after the other: S-027/s027-refuse (
 
 `grey` measures two pages, since no plan is drawn from a list: the map, open and folded, on a page whose rows came from a list with a head and stay greyed; the greyed plan at Ahead on a second page, as S-031 has it.
 
-Two of the refusal tests are left out, and it says so each time: "a first part cut short" and "bytes that do not match GitHub's SHA-256". They ask that no row of a refused list is ever painted, though only the whole file can tell. S-032 changes those words: a head's rows may show, greyed, and go. s032-wrong holds the new ones. Without a head both still hold, in S-027's own run.
+Two of the refusal tests are left out, and it says so each time: "a first part cut short" and "bytes that do not match GitHub's SHA-256". They ask that no row of a refused list is ever painted, though only the whole file can tell. S-032 changes those words: a head's rows may show, greyed, and go. s032-wrong holds the new ones, with a wrong fingerprint, a broken file and one cut short after its head, and that the refusal is in the device's log. Without a head both still hold, in S-027's own run.
 
 Tried on 24 December 2026 on the desk before S-031 and S-032, which passes over a head, with the Check author's own head and, for S-031's files, S-031's stand-in (`S031_DESK=right`, never set in the real run):
 
@@ -125,6 +125,7 @@ Tried on 24 December 2026 on the desk before S-031 and S-032, which passes over 
 | `offline-words` | with no connection it still says "loading" | front: no connection |
 | `ungreys` | the head's rows are not greyed | nearly all of front |
 | `lost`, `unnamed`, `lands-now` | a jump to an older step: "not found"; no name; it stays at Now | front: the jump |
+| `no-tap` | a scroll keeps the page where the owner is, a tap doesn't | front: the tap |
 | `no-card`, `grabs`, `pill-dead` | the waiting step's card is missing; the page is pulled back; the pill goes nowhere | front: the card; the scroll and the tap; the pill |
 | `sessions-whole`, `plan-whole`, `no-ahead` | nothing said of the rest; what lies ahead is missing | front: the sessions; the plan |
 | `bell-counts`, `home-counts`, `marks-all` | counts from a head; Mark as seen takes it in | front: the bell |
@@ -134,7 +135,9 @@ Tried on 24 December 2026 on the desk before S-031 and S-032, which passes over 
 | `shuts-sheet` | the open sheet closes | land: the sheet |
 | `head-names` | the head's names are not held against the server's | wrong: the names |
 | `stop-blind` | a stop record is passed over | wrong: both stops |
-| `keeps-bad` | the rows of a file that fails stay | wrong: the fingerprint, the broken file |
+| `keeps-bad` | the rows of a file that fails stay | wrong: the fingerprint, the broken file, the cut one |
+| `redraws` | the refused head comes again later | wrong: the same three |
+| `unlogged` | the refusal is not in the device's log | wrong: the broken file, the cut one |
 | `stall-blank`, `no-reason` | a stall takes the rows; says nothing | wrong: the stalled rest |
 | `newest-lost` | the set is gone, and the newest is not taken | wrong: the set gone |
 | `keeps-head`, `log-whole` | a head is kept; the log has the whole list's time | wrong: the last two |

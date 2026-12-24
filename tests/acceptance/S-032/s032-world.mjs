@@ -33,6 +33,18 @@ export const early = async (w, s, ms = 9000) => { const o = await s.until('the n
 // The whole list, on the page: its file has come, and a moment later no line says that something is still loading. (A line
 // may stand out of sight, behind "Earlier", so its absence alone proves nothing.)
 export async function whole(w, s, ms = 12000) { const end = Date.now() + ms; while (!w.line.lists().some((a) => a.project.endsWith(SD) && a.done !== null)) { if (Date.now() > end) throw new Error('the setting: the list\'s file has not all come'); await sleep(30); } await s.page.waitForTimeout(700); return s.until('the whole list', (x) => x.ids.length > 0 && !/Some steps here/.test(x.text), ms); }
+// A tap on a plain part of the page that is on the screen already, 28 px or more from anything that answers one (Chromium
+// takes a tap to the nearest link). (Playwright's own `.tap()` first scrolls to what it taps, and that counts as a scroll.)
+// The scroll is read as the finger lands, before the page has heard of it. After it the list's last row stands where it
+// stood; the scroll's own number may differ then, where a line above went and the page kept the rows in place.
+export async function tapHere(s) {
+  const was = await s.page.evaluate(() => {
+    const own = 'a,button,summary,input,label,nav,svg,[role="button"],[role="dialog"],[tabindex="0"],[data-k="tl-map"]'; const plain = (x, y) => { const e = document.elementFromPoint(x, y); return e && !e.closest(own) && getComputedStyle(e).cursor !== 'pointer' && e.closest('main, [data-k="tl-page"]'); }; const near = [-28, 0, 28]; let at = null;
+    for (let y = 230; y < innerHeight - 110 && !at; y += 6) for (let x = 60; x < innerWidth - 40 && !at; x += 12) if (near.every((a) => near.every((b) => plain(x + a, y + b)))) at = { x, y };
+    window.__tap = []; addEventListener('pointerdown', () => window.__tap.push(scrollY), { capture: true, once: true }); window.__last = () => { const e = [...document.querySelectorAll('[data-k="tl-list"] [data-event]')].at(-1); return e ? e.getBoundingClientRect().top : null; }; return { at, scroll: scrollY, top: window.__last() };
+  }); if (!was.at) throw new Error('the setting: nothing plain is on the screen to tap');
+  await s.page.touchscreen.tap(was.at.x, was.at.y); const is = await s.page.evaluate(() => ({ at: window.__tap, top: window.__last() })); if (is.at.length !== 1) throw new Error('the setting: the page got no tap'); if (is.at[0] !== was.scroll) throw new Error(`the setting: the page scrolled before the tap, from ${was.scroll} to ${is.at[0]}`); if (is.top === null || Math.abs(is.top - was.top) > 3) throw new Error(`the rows moved with the tap, from ${was.top} to ${is.top}`);
+}
 export const flat = async (s) => (await s.text()).replace(/\s+/g, ' ');
 export const hides = (w, on) => { w.line.off = on; return w.device.context.setOffline(on); }; // no connection
 // Everything the list draws, top to bottom, with every fold open and every earlier step brought up. In the page:

@@ -5,7 +5,7 @@
 import './s032-env.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { desk, early, whole, everything, flat, hides, P, E, SD, ML, OWNER, LOADING, HAVENT, LONE_STEP, COMMIT, rowsOf, newestOf, round, stepsOf, sleep, known, needs, not, release } from './s032-world.mjs';
+import { desk, early, whole, everything, flat, hides, P, E, SD, ML, OWNER, LOADING, HAVENT, LONE_STEP, COMMIT, rowsOf, newestOf, round, stepsOf, sleep, known, needs, not, release, tapHere } from './s032-world.mjs';
 
 const key = (x) => `${x.is} ${x.id || x.row}`; const said = (x) => `${x.is} ${x.row || ''} "${x.text.slice(0, 60)}"`;
 // What is wrong with the rows of a head against those of its whole list, both read top to bottom.
@@ -42,8 +42,8 @@ describe('S-032, the page with only the head', () => {
   test('AC4, J2: a jump to an older commit: the page at Now with a line that names it and says it is still loading; its row takes the pointer when the list lands', async (t) => {
     const w = await desk(t); const e = old(w); const s = await w.device.open(E(SD, e.id)); await early(w, s); const o = await s.settled(); assert.ok(o.atNow, `the page is not at Now: Now stands at ${o.nowY}, the pointer at ${o.pointerY}`); assert.equal(o.dialog, null); assert.equal(o.lost, false, '"could not be found" is said'); names(o.text, e); w.line.go(); const y = await s.until('its row at the pointer', (x) => (x.at || []).some((a) => a.id === e.id)); assert.ok(!(await s.frames()).some((f) => f.lost), '"could not be found" was said'); assert.ok(!y.text.split('\n').some((l) => /still loading/.test(l)), 'a line still says it is loading');
   });
-  for (const [what, act] of [['scrolled', (s) => s.scrollBy(-900)], ['tapped', (s) => s.page.locator('.tl-lv.milestone > summary').first().tap()]]) test(`AC4, J2: the same, but the owner has ${what} since: the page stays where they are`, async (t) => {
-    const w = await desk(t); const e = old(w); const s = await w.device.open(E(SD, e.id)); await early(w, s); await s.settled(); await act(s); const a = await s.settled(); const id = held(a); const y = await top(s, id); w.line.go(); await whole(w, s); await s.settled(); const b = await top(s, id); assert.ok(b !== null && Math.abs(b - y) <= 3, `the row at the pointer moved from ${y} to ${b}`);
+  for (const [what, act] of [['scrolled', (s) => s.scrollBy(-900)], ['tapped', tapHere]]) test(`AC4, J2: the same, but the owner has ${what} since: the page stays where they are`, async (t) => {
+    const w = await desk(t); const e = old(w); const s = await w.device.open(E(SD, e.id)); await early(w, s); await s.settled(); await act(s); const a = await s.settled(); assert.equal(a.dialog, null, 'the setting: a sheet opened'); const id = held(a); const y = await top(s, id); w.line.go(); await whole(w, s); await s.settled(); const b = await top(s, id); assert.ok(b !== null && Math.abs(b - y) <= 3, `the row at the pointer moved from ${y} to ${b}`);
   });
   test('AC4: a jump to an older step that has a card: its card at once', async (t) => {
     const w = await desk(t); const e = w.set.o.events.find((x) => /research\/Q-1\d\d-memo\.md$/.test(x.id) && !stepsOf(w.set.o.head).some((y) => y.id === x.id)); assert.ok(e, 'the setting: no old record outside the head'); const s = await w.device.open(E(SD, e.id)); await early(w, s); const o = await s.until('its card, with only the head there (a line may stand till main\'s files are known)', (x) => x.dialog, 6000); assert.equal(o.lost, false); assert.equal(w.line.lists()[0].done, null, 'the setting: the whole file had come'); assert.ok(o.dialog.includes(e.title) || /Q-1\d\d/.test(o.dialog), `the card is another step's: ${o.dialog.slice(0, 200)}`);

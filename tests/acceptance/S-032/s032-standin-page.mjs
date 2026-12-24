@@ -38,12 +38,12 @@ async function load(p) {
   let t = 0; let last = now(); (async () => { while (!p.whole && !p.reading) { await sleep(100); const n = now(); if (!document.hidden && online() && (!p.list || F === 'early-reading')) t += n - last; else if (p.list) t = 0; last = n; if (t > 30000) today(p); } })(); let tries = 0;
   for (;;) {
     while ((!online() || document.hidden) && !window.__first) await sleep(200); const mine = p.list && p.list.head ? p.list.commit : null; let r = await get(p, 'list', mine); if (r.none && mine && F !== 'newest-lost') r = await get(p, 'list');
-    if (r.o) { const l = model(p, r.o, r.o, false); p.whole = r.o.commit; p.log.rows ??= Math.round(performance.now() - p.tap); if (F === 'log-whole') p.log.rows = Math.round(performance.now() - p.tap); if (F === 'two-draws' && p.list) { const half = { ...l, rows: l.rows.slice(400) }; show(p, half); await sleep(600); } show(p, l); rowsUp(); p.reading = false; if (F !== 'unkept') store.set(`kept-${p.n}`, r.o); second(p); return; }
-    if (r.refused) { p.refused.push(r.refused); if (p.list && F !== 'keeps-bad') away(p); continue; } if (r.none) { today(p); await sleep(60000); continue; }
+    if (r.o) { const l = model(p, r.o, r.o, false); p.whole = r.o.commit; p.log.rows ??= Math.round(performance.now() - p.tap); if (F === 'log-whole') p.log.rows = Math.round(performance.now() - p.tap); if (F === 'two-draws' && p.list) { const half = { ...l, rows: l.rows.slice(400) }; show(p, half); await sleep(600); } show(p, l); rowsUp(); if (F === 'redraws' && p.bad) setTimeout(() => { p.list = p.bad; draw(); setTimeout(() => { p.list = l; draw(); }, 1500); }, 5000); p.reading = false; if (F !== 'unkept') store.set(`kept-${p.n}`, r.o); second(p); return; }
+    if (r.refused) { p.refused.push(r.refused); p.bad = p.list; if (p.list && F !== 'keeps-bad') away(p); continue; } if (r.none) { today(p); await sleep(60000); continue; }
     if (F === 'stall-blank' && p.list) away(p); tries += 1; draw(); await sleep(tries === 1 ? 500 : p.reading ? 60000 : 15000);
   }
 }
-async function second(p) { for (;;) { const r = await get(p, 'reads', p.whole); if (r.o) { p.list = { ...p.list, grey: false }; p.log.done = true; store.set('device-log', [{ at: new Date(now()).toISOString(), event: 'list', project: `${O}/${p.n}`, rows_ms: p.log.rows, set: p.whole }]); draw(); return; } await sleep(15000); } }
+async function second(p) { for (;;) { const r = await get(p, 'reads', p.whole); if (r.o) { p.list = { ...p.list, grey: false }; p.log.done = true; store.set('device-log', [{ at: new Date(now()).toISOString(), event: 'list', project: `${O}/${p.n}`, rows_ms: p.log.rows, set: p.whole, ...(p.refused.length && F !== 'unlogged' ? { refused: p.refused } : {}) }]); draw(); return; } await sleep(15000); } }
 
 // What the page draws, from a head or a whole list: rows in their boxes, oldest first, and where some are missing.
 const boxOf = (e) => (/^\d+\.\d+\./.test(e.number) ? e.number.split('.').slice(0, 2).join('.') : 'top');
@@ -65,7 +65,7 @@ function mapOf(l) {
 }
 
 // The screen.
-let want = null; let moved = false; let asked = null; let closed = null; const taps = (e) => { if (!(e.target.closest && e.target.closest('nav'))) moved = true; }; for (const k of ['touchstart', 'wheel', 'pointerdown']) addEventListener(k, taps, true);
+let want = null; let moved = false; let asked = null; let closed = null; const taps = (e) => { if (!(e.target.closest && e.target.closest('nav'))) moved = true; }; for (const k of F === 'no-tap' ? ['wheel'] : ['touchstart', 'wheel', 'pointerdown']) addEventListener(k, taps, true);
 const CENTRE = 500; const mid = (e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; }; const byId = (id) => all('[data-event]').find((x) => x.dataset.event === id);
 function hold() { const c = all('[data-k=tl-list] [data-event], [data-k=tl-list] .hd, [data-k=tl-now]').filter((e) => e.getClientRects().length); if (!c.length) return null; const on = c.filter((e) => { const r = e.getBoundingClientRect(); return r.top <= CENTRE && r.bottom >= CENTRE; }).pop() || c.find((e) => e.getBoundingClientRect().top > CENTRE) || c.at(-1); return { id: on.dataset.event, row: on.parentElement.dataset.row || on.closest('[data-row]')?.dataset.row, y: on.getBoundingClientRect().top }; }
 let due = false; function draw(held) { if (held) { paint(held); return; } if (due) return; due = true; Promise.resolve().then(() => { due = false; paint(hold()); }); }

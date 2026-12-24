@@ -29,7 +29,7 @@ html.tl-page, .tl {
   --on-accent: #ffffff; --accent-select: #0a6cff; --accent-text: #0759bd; --accent-tint: #eaf2fe;
   --accent-tint-edge: #d4dae2; --accent-on-tint: #0759bd; --now-block: #0a6cff1a; --now-halo: #eaf2fe;
   --now-text: #0759bd; --bell-filled: #1c1d21; --selection-frame: #a0d0e8; --groove: #e3e3e8;
-  --map-lane: #e3e3e8; --map-main: #cfcfd5; --map-dot: #b9b9c0; --map-line: #6b6d71; --ink-button: #1c1d21;
+  --map-lane: #e3e3e8; --map-main: #cfcfd5; --map-dot: #b9b9c0; --map-line: #6b6d71; --map-code: #5a5c60; --ink-button: #1c1d21;
   --ink-button-text: #ffffff; --ink-dot: #3a3b40; --ground-field-a: #0a6cff2e; --ground-field-b: #8c6eff2b;
   --ground-field-c: #1eb4961f; --text-2-on-field: #5a5c60; --map-card: #ffffff57; --map-card-edge: #3c3c4324;
   --map-card-word: #46484d; --status-moving-dot: #34a853; --groove-edge: #ffffffe6; --groove-main: #c9c9ce;
@@ -73,7 +73,7 @@ html.tl-page, .tl {
   --on-accent: #ffffff; --accent-select: #0a6cff; --accent-text: #6cb4ff; --accent-tint: #0a84ff24;
   --accent-tint-edge: #24435f; --accent-on-tint: #6cb4ff; --now-block: #0a84ff2e; --now-halo: #0a84ff24;
   --now-text: #6cb4ff; --bell-filled: #ffffff; --selection-frame: #2a5f7d; --groove: #2c2c2e;
-  --map-lane: #252528; --map-main: #38383c; --map-dot: #4a4a4f; --map-line: #98989f; --ink-button: #f2f2f7;
+  --map-lane: #252528; --map-main: #38383c; --map-dot: #4a4a4f; --map-line: #98989f; --map-code: #a7a7ad; --ink-button: #f2f2f7;
   --ink-button-text: #000000; --ink-dot: #d1d1d6; --ground-field-a: #0a84ff3d; --ground-field-b: #8c6eff36;
   --ground-field-c: #1eb49624; --text-2-on-field: #98989f; --map-card: #282e2e6b; --map-card-edge: #ffffff1f;
   --map-card-word: #bdbdc3; --status-moving-dot: #30d158; --groove-edge: #ffffff12; --groove-main: #48484a;
@@ -741,10 +741,10 @@ html.tl-page .tl .tl-mc > a.tl-sum { margin: 0 0 var(--space-4); padding: 0 2px 
 .tl-bm .st.out { opacity: .14; } .tl-bm .st.off { opacity: .08; }
 .tl-bm .st.plan .ring { fill: var(--map-card); stroke: var(--map-dot); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .tl-bm .lb { font: 600 11px var(--font-sans); fill: var(--map-card-word); paint-order: stroke; stroke: var(--map-card); stroke-width: 3px; stroke-linejoin: round; }
-/* darker than the lines: as words they keep 4.5:1 also where the window lies over the chosen milestone (S-030) */
-.tl-bm .lb .cd { font-weight: 400; fill: var(--text-2-on-field); }
-/* in dark that ink is 4.4:1 there, so these take v56's one step further, as the sheet's kind line does: 5:1, and still greyer than the name */
-@media (prefers-color-scheme: dark) { .tl-bm .lb .cd { fill: #a7a7ad; } }
+/* stronger than the lines: as words they keep 4.5:1 also where the window lies over the chosen milestone (S-030). `--map-code`
+   is text-2-on-field in light; in dark that is 4.4:1 there, so it is v56's one step further, as the sheet's kind line takes:
+   5:1, and still greyer than the name */
+.tl-bm .lb .cd { font-weight: 400; fill: var(--map-code); }
 .tl-bm .lb.nr { visibility: hidden; }
 .tl-bm .lb.off { text-decoration: line-through; }
 /* main's word inside the frame at its left, under main's line, clear of the selection's outline (MapCard) */

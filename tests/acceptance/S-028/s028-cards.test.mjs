@@ -3,7 +3,7 @@
 // today: one shared panel with thin lines, titles of 16 on 21, "not recorded" lines and no panel to open.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { world, phone, STEPS, contrast, rgb, over, token } from './s028-lib.mjs';
+import { world, phone, STEPS, PO, contrast, rgb, over, token } from './s028-lib.mjs';
 
 const TITLES = { 'P-002-criteria-2': 'Sample Build gate: the plan review passed. Proceed, hold, recycle or kill?', 'P-001-stop-1': 'Sample stop: the first piece of work reached its stop rule. What happens next?', 'question:P-001-first-question': 'Sample question one: may the sample go on?', 'question:P-001-second-question': 'Sample question two: which colour should the sample take?', 'question:P-001-ml-question': 'Model-Lab sample question: shall we?', 'pr:701': 'PR #701: Sample pull request: change the sample' };
 // What S-020 AC18 names and the sample records, for the steps whose words the sample fixes.
@@ -92,6 +92,25 @@ test('S-028 AC1: the waiting cards', { concurrency: 2 }, async (t) => {
       assert.deepEqual([...new Set(errs)].slice(0, 12), []);
     });
   }
+
+  // L-0164: the top line stays one line wherever its number, project and kind fit; where they don't it takes a second, with
+  // nothing cut and the kind never split. The eleventh step is a question of the project with the longest name.
+  sub('the top line is one line wherever number, project and kind fit, Personal-Org-Operating-Model\'s too; where they don\'t it takes a second, nothing cut and the kind never split', async (u) => {
+    const v = await world(u, { po: { ask: 'P-001-po-question' } }); v.all = 11; const p = await phone(v); const errs = []; const BIG = '*{-webkit-text-size-adjust:200%!important;text-size-adjust:200%!important}'; let one = 0; let two = 0;
+    for (const [n, o] of [['390 px', { size: { width: 390, height: 844 } }], ['360 px', { size: { width: 360, height: 740 } }], ['360 px and 200% text', { css: BIG, size: { width: 360, height: 740 } }]]) for (const where of ['panel', 'Needs you tab']) {
+      const s = await at(p, where, o); const list = await cards(s, where); assert.equal(list.length, 11, `${n}, ${where}: ${list.length} cards`); assert.equal(list.filter((c) => c.text.includes(PO)).length, 1, `${n}, ${where}: no card of ${PO}`);
+      for (const c of list) {
+        const say = (x) => errs.push(`${n}, ${where}, ${c.id}: ${x}`); const body = c.runs.filter((r) => !r.button); const ti = body.findIndex((r) => r.weight === 650); const top = body.slice(0, Math.max(ti, 0)); const words = HAS[c.id] ? HAS[c.id][0] : /^question:/.test(c.id) ? 'Question' : ''; const kind = [...top].reverse().find((r) => r.t.includes(words)); if (!kind) { say(`no "${words}" whole in its top line: "${top.map((r) => r.t).join(' ')}"`); continue; }
+        if (kind.lines !== 1) say(`its kind, "${kind.t}", is split over ${kind.lines} lines`); for (const r of top) { if (r.clip) say(`"${r.t}" is cut`); if (r.box.r > c.box.r + 0.5 || r.box.b > c.box.b + 0.5) say(`"${r.t}" runs out of its card`); if (/…|\.\.\.$/.test(r.t)) say(`"${r.t}" is shortened`); }
+        // parts are on one line where they share at least half their height
+        const rows = []; for (const r of [...top].sort((x, y) => x.box.y - y.box.y)) { const q = rows[rows.length - 1]; if (q && Math.min(q.b, r.box.b) - Math.max(q.y, r.box.y) >= Math.min(q.b - q.y, r.box.h) / 2) q.b = Math.max(q.b, r.box.b); else rows.push({ y: r.box.y, b: r.box.b }); } const lines = Math.max(rows.length, ...top.map((r) => r.lines)); if (lines === 1) { one += 1; continue; } two += 1;
+        // did it have to? Each part's width on one line, 8 px between them, in the card's width less its edges
+        const plain = await s.x((l) => { const k = document.createElement('canvas').getContext('2d'); return l.map((r) => { k.font = `${r.weight} ${r.size}px ${getComputedStyle(document.body).fontFamily}`; return k.measureText(r.t).width; }); }, top.map(({ t, size, weight }) => ({ t, size, weight }))); const wide = top.map((r, k) => (r.lines === 1 ? r.box.w : plain[k])); const need = wide.reduce((m, x) => m + x, 0) + 8 * top.length + 12; const room = c.box.w - 2 * (body[ti].box.x - c.box.x); if (need <= room - 4) say(`its top line takes ${lines} lines, though its parts need ${need.toFixed(0)} px of ${room.toFixed(0)}`); if (lines > 2 && Math.max(...wide) <= room) say(`its top line takes ${lines} lines`); // a name wider than the card by itself, at 200% text, may take a line more
+      }
+      await s.page.close();
+    }
+    if (!one || !two) errs.push(`${one} top lines of one line and ${two} of two, so one of the two rules was not tried`); assert.deepEqual(errs, []);
+  });
 
   sub('the panel shows two whole cards on a 390 by 844 screen when their titles take two lines or fewer', async () => {
     const s = await at(ph, 'panel'); const list = (await s.panel()).waits; const measured = await cards(s, 'panel'); const top = list[0].box.y; const p = (await s.panel()).box;

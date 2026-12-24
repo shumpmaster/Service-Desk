@@ -4,7 +4,7 @@
 // made, whatever has come or not (README.md).
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { slow, holdReading, seen, tell, secs, WAYS, LEAST, MOST, ML, P } from './s033d-world.mjs';
+import { slow, holdReading, seen, tell, secs, WAYS, LOCKS, lock, LEAST, MOST, ML, P } from './s033d-world.mjs';
 
 const TRICKLE = [25, 50, 75, 100, 125, 150]; // one small piece every 25 seconds (J2)
 const lists = (w) => w.line.of('list').filter((a) => a.project.endsWith(ML));
@@ -32,9 +32,9 @@ describe('S-033 AC1, the list', { concurrency: 3 }, () => {
       const a = await seen(w, 'the list asked for', () => lists(w)[0], 60); await seen(w, 'that request ended', () => a.ended, 110); assert.equal(a.pieces.length, 5, tell(w)); inTime(w, quietFor(a), 'its last piece');
       await seen(w, 'the list asked for again', () => lists(w)[1], 75); await s.greyed(60000 / w.speed); free();
     });
-    test(`the phone locked for a minute, 10 seconds after the last piece, and opened again: the 30 seconds start afresh when the page shows (asked for ${way})`, async (t) => {
+    for (const [how, held] of Object.entries(LOCKS)) test(`the phone locked for a minute, 10 seconds after the last piece, ${how}, and opened again: the 30 seconds start afresh when the page shows (asked for ${way})`, async (t) => {
       const w = await slow(t, (a) => (a.part === 'list' && a.n === 1 ? { at: [5, 10], end: 'quiet' } : null)); holdReading(w); const s = await open(w); const a = await seen(w, 'the list\'s second piece', () => lists(w)[0] && lists(w)[0].pieces[1] && lists(w)[0], 60);
-      await s.wait(10000); await s.hide(true); await s.wait(60000); assert.equal(a.ended, null, `ended while the page was hidden: ${tell(w)}`); await s.hide(false); const shown = w.now(); await seen(w, 'that request ended', () => a.ended, 60); inTime(w, secs(shown, a.ended), 'the page was shown again');
+      await s.wait(10000); await lock(s, true, held); await s.wait(60000); assert.equal(a.ended, null, `ended while the page was hidden: ${tell(w)}`); const shown = w.now(); await lock(s, false); await seen(w, 'that request ended', () => a.ended, 60); inTime(w, secs(shown, a.ended), 'the page was shown again');
     });
   }
   // The early request, taken over half way by the desk's code, which is held back here.

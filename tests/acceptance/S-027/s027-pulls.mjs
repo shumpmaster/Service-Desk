@@ -1,6 +1,6 @@
 // A project's pull requests on S-027's stand-in for GitHub, as many as a real project has: S-027's own stand-in answers
 // one page of the few a check merged. Here GitHub's list is paged as GitHub pages it, in GraphQL and in REST, for whatever
-// states, order, page size and cursor the desk asks with. Check author. Stdlib only. Not a test file. README.md, "As many
+// states, order and page size the desk asks with, forwards only: `last` and `before` are refused. Check author. Stdlib only. Not a test file. README.md, "As many
 // pull requests as a real project has".
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -25,7 +25,7 @@ export function ofMain(dir, ref = 'main') {
 // `n` made-up ones, closed without merging, opened evenly between two times: a description of 1,700 letters, the mean of
 // Service-Desk's own on 23 December 2026.
 const PLAIN = 'This is a sample description. It says what the change is for, and what it leaves as it was. ';
-export const madeUp = (n, { from, to, first, tip, ms = null }) => Array.from({ length: n }, (_, i) => { const at = from + ((to - from) * i) / n; return { number: first + i, title: `Sample pull request ${first + i}, closed without merging`, body: `## What this means for you\n${PLAIN.repeat(19).slice(0, 1660)}\n${ms ? `\nMilestone: ${ms}\n` : ''}`, branch: `work/closed-${first + i}`, tip, opened: at, updated: at + 36e5, closed: at + 36e5, files: ['src/sample.txt'] }; });
+export const madeUp = (n, { from, to, first, tip, ms = null }) => Array.from({ length: n }, (_, i) => { const at = from + ((to - from) * i) / n; return { number: first + i, title: `Sample pull request ${first + i}, closed without merging`, body: `## What this means for you\n${PLAIN.repeat(19).slice(0, 1660)}\n${ms ? `\nMilestone: ${ms}\n` : ''}`, branch: `work/sample-${first + i}`, tip, opened: at, updated: at + 36e5, closed: at + 36e5, files: ['src/sample.txt'] }; });
 
 // ---------- on the stand-in ----------
 // One pull request as GitHub's REST list has it, its merge and files beside it for GraphQL's form.
@@ -41,11 +41,12 @@ const KEY = { CREATED_AT: 'created_at', UPDATED_AT: 'updated_at' };
 // oldest opened first; it refuses more than 100 a page.
 export function connection(records, { query = '', variables = {} }) {
   const said = (query.match(/\bpullRequests\s*\(([\s\S]*?)\)\s*\{/) || [])[1] || ''; const arg = (n) => { const m = said.match(new RegExp(`\\b${n}\\s*:\\s*(\\$\\w+|"[^"]*"|\\[[^\\]]*\\]|\\{[^}]*\\}|[\\w.]+)`)); if (!m) return null; return m[1][0] === '$' ? variables[m[1].slice(1)] ?? null : m[1].replace(/^"|"$/g, ''); };
-  const first = Number(arg('first') ?? arg('last') ?? 0); if (!(first >= 1 && first <= 100)) return { error: `Requesting ${first || 'no number of'} records on the \`pullRequests\` connection: \`first\` must be from 1 to 100.` };
+  for (const n of ['last', 'before']) if (arg(n) !== null) { const e = new Error(`the setting: the desk pages pull requests backwards, by \`${n}\`, which this stand-in doesn't do (s027-pulls.mjs, connection)`); console.error(e.message); throw e; }
+  const first = Number(arg('first') ?? 0); if (!(first >= 1 && first <= 100)) return { error: `Requesting ${first || 'no number of'} records on the \`pullRequests\` connection: \`first\` must be from 1 to 100.` };
   const states = arg('states'); const by = arg('orderBy'); const order = typeof by === 'string' ? { field: (by.match(/field\s*:\s*(\w+)/) || [])[1], direction: (by.match(/direction\s*:\s*(\w+)/) || [])[1] } : by || {}; const key = KEY[order.field] || 'created_at'; const down = order.direction === 'DESC' ? -1 : 1;
   const st = (r) => (r.merged_at ? 'MERGED' : r.state.toUpperCase()); const list = records.filter((r) => !states || String(states).match(/\w+/g).includes(st(r))).sort((a, b) => down * (Date.parse(a[key]) - Date.parse(b[key]) || a.number - b.number));
-  const after = arg('after'); const i = after && after !== 'null' ? list.findIndex((r) => r.number === Number(Buffer.from(String(after), 'base64').toString().split(':')[1])) + 1 : 0; const l = list.slice(i, i + first); const files = Number((query.match(/\bfiles\s*\(\s*first\s*:\s*(\d+)/) || [])[1] || 100); const cursor = (r) => (r ? Buffer.from(`pull:${r.number}`).toString('base64') : null);
-  return { totalCount: list.length, pageInfo: { hasNextPage: i + l.length < list.length, endCursor: cursor(l.at(-1)), hasPreviousPage: i > 0, startCursor: cursor(l[0]) }, nodes: l.map((r) => node(r, files)) };
+  const after = arg('after'); const i = after && after !== 'null' ? list.findIndex((r) => r.number === Number(Buffer.from(String(after), 'base64').toString().split(':')[1])) + 1 : 0; const l = list.slice(i, i + first); const files = Number((query.match(/\bfiles\s*\(\s*first\s*:\s*(\d+)/) || [])[1] || 100); const cursor = (r, at) => (r ? Buffer.from(`pull:${r.number}:${at}`).toString('base64') : null); // `at`: how many come up to it, itself counted
+  return { totalCount: list.length, pageInfo: { hasNextPage: i + l.length < list.length, endCursor: cursor(l.at(-1), i + l.length), hasPreviousPage: i > 0, startCursor: cursor(l[0], i + 1) }, nodes: l.map((r) => node(r, files)) };
 }
 // GitHub's answers from now on hold every pull request put there. The REST list takes the order asked for, the newest first
 // where none is, as GitHub's does.
@@ -58,8 +59,12 @@ export function paged(gh) {
     const c = connection(every(gh, repo), ask); if (c.error) return new Response(JSON.stringify({ data: null, errors: [{ type: 'EXCESSIVE_PAGINATION', message: c.error }] }), { status: 200, headers: res.headers }); q.pullRequests = c; return new Response(JSON.stringify(b), { status: 200, headers: res.headers });
   }; return gh;
 }
-// A read of the project's pull requests past the first page, however it is asked for.
-export const laterPage = (repo) => (e) => { if (e.repo !== repo) return false; if (/\/pulls\?/.test(e.url)) return Number(new URLSearchParams(e.url.split('?')[1]).get('page') || 1) > 1; if (!/\bpullRequests\b/.test(e.body || '')) return false; let q = {}; try { q = JSON.parse(e.body); } catch { return false; } const c = (String(q.query).match(/\bpullRequests\s*\([^)]*\bafter\s*:\s*(\$\w+|"[^"]*"|null)/) || [])[1]; const v = c && c[0] === '$' ? (q.variables || {})[c.slice(1)] : c && c !== 'null' ? c : null; return !!v; };
+// A read of the project's pull requests past the first page, however it is asked for; or past the first `known` of them.
+export const laterPage = (repo, known = 1) => (e) => {
+  if (e.repo !== repo) return false; if (/\/pulls\?/.test(e.url)) { const q = new URLSearchParams(e.url.split('?')[1]); return (Number(q.get('page') || 1) - 1) * Number(q.get('per_page') || 30) >= known; }
+  if (!/\bpullRequests\b/.test(e.body || '')) return false; let q = {}; try { q = JSON.parse(e.body); } catch { return false; }
+  const c = (String(q.query).match(/\bpullRequests\s*\([^)]*\bafter\s*:\s*(\$\w+|"[^"]*"|null)/) || [])[1]; const v = c && c[0] === '$' ? (q.variables || {})[c.slice(1)] : c && c !== 'null' ? c.replace(/"/g, '') : null; return !!v && Number(Buffer.from(String(v), 'base64').toString().split(':')[2]) >= known;
+};
 // GitHub's answers as the job hands them to the maker (`--pulls`), as they were at the set's commit: what was merged after
 // it was still open then.
 export function forMaker(gh, repo, dir, commit) {

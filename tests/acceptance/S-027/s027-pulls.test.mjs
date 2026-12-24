@@ -1,4 +1,4 @@
-// S-027 AC1 and AC2: a project with as many pull requests as Service-Desk had at the freeze, on a new phone with a ready-made
+// S-027 AC1, AC2 and AC8's 12 calls: a project with as many pull requests as Service-Desk had at the freeze, on a new phone with a ready-made
 // list. The grey goes within AC1's 20 seconds of the tap, and never without what GitHub's later pages tell. Everything
 // here is no harder than AC1's normal signal: GitHub's delays are AC1's, the second part lands no later than its 5.2 MB would
 // (specs/S-027.md, Facts, "The grey"), and the phone isn't slowed. So a time past 20 seconds is past AC1's too. Check author, 24
@@ -15,6 +15,7 @@ import { ofMain, madeUp, put, every, paged, laterPage, forMaker, frozen } from '
 const GREY = 20000; // AC1: normal signal, the grey goes, every project
 const PART = 8000; // the second part of Service-Desk's set: asked for once the rows are in (3 s), about 5 s to fetch
 const MANY = 555; // Service-Desk's at the freeze (AC1, "at its size at the freeze"): 566 on 24 December, 11 of them opened since
+const MINUTE = 58000; // AC8's 60 s, as s027-limits.test.mjs counts them: a call may be 2 s late on its way
 const clones = process.env.S018_CLONES;
 const delay = (u) => (/\/graphql$/.test(u) ? 600 : /\/git\/trees\//.test(u) ? 400 : 200); // AC1's
 // Opened and closed since the list was made: only GitHub's list of closed pull requests tells of it. The newest by every
@@ -29,9 +30,9 @@ async function opened(t, samples, commit, list, ms) {
   const free = gh.hold(part({ asset: (r, c, k) => gh.p[r].releases.flatMap((x) => x.assets).find((a) => a.name.includes(c) && a.name.includes(k)) }, SD, commit, 'reads'));
   const t0 = Date.now(); const s = await p.open(P(SD)); const late = sleep(Math.max(0, t0 + PART - Date.now())).then(free); let gone = null; let rows = null;
   for (const end = t0 + 200000; Date.now() < end && !gone; await sleep(100)) { const f = await s.frames().catch(() => []); rows ||= f.find((x) => x.project && x.ids.length && x.now) || null; gone = f.find((x) => x.project && x.ids.length && x.grey === false) || null; } await late;
-  assert.ok(rows, 'no row was drawn'); assert.notEqual(rows.grey, false, 'the setting: the first rows weren\'t the ready-made list\'s'); const calls = desk.calls.filter((c) => c.path === '/api/blobs' && c.body && String(c.body.project).endsWith(SD) && (!gone || c.at < gone.t)).length; const pages = gh.log.filter((e) => e.repo === SD && /\bpullRequests\b/.test(e.body || '') && (!gone || e.at < gone.t)).length;
+  assert.ok(rows, 'no row was drawn'); assert.notEqual(rows.grey, false, 'the setting: the first rows weren\'t the ready-made list\'s'); const at = desk.calls.filter((c) => c.path === '/api/blobs' && c.body && String(c.body.project).endsWith(SD) && (!gone || c.at < gone.t)).map((c) => c.at); const calls = at.length; const most = Math.max(0, ...at.map((a) => at.filter((b) => b >= a && b < a + MINUTE).length)); const pages = gh.log.filter((e) => e.repo === SD && /\bpullRequests\b/.test(e.body || '') && (!gone || e.at < gone.t)).length;
   const said = `${every(gh, SD).length} pull requests: rows ${((rows.t - t0) / 1000).toFixed(1)} s after the tap, grey ${gone ? `gone at ${((gone.t - t0) / 1000).toFixed(1)}` : 'never gone in 200'} s, with ${calls} calls and ${pages} pages of pull requests`; t.diagnostic(said);
-  assert.ok(gone && gone.ids.some((i) => i.endsWith(`/pull request/${n}`)), gone ? `the grey went without pull request ${n}, opened and closed since the list was made (${said})` : said); assert.ok(gone.t - t0 <= GREY, `past AC1's 20 s: ${said}`); assert.deepEqual(p.errors, []);
+  assert.ok(gone && gone.ids.some((i) => i.endsWith(`/pull request/${n}`)), gone ? `the grey went without pull request ${n}, opened and closed since the list was made (${said})` : said); assert.ok(gone.t - t0 <= GREY, `past AC1's 20 s: ${said}`); assert.ok(most <= 12, `${most} calls for the project's files and pull requests in one minute, where AC8 has at most 12: ${said}`); assert.deepEqual(p.errors, []);
 }
 
 test(`AC1, AC2: Service-Desk as it was at the freeze, with ${MANY} pull requests: a new phone's grey goes within 20 seconds, and with what they tell`, async (t) => {
@@ -55,11 +56,13 @@ const sinceThen = async (t, n) => {
   return { w, missed };
 };
 // The later pages held, or refused, whatever order they come in and however many the desk needs: the grey may go only if the
-// page knows both. The older one, 480, is on the second page of the newest first and the fourth of the oldest first.
-for (const how of ['still out', 'refused']) {
-  test(`AC2, "never sooner": with ${MANY} pull requests and every page of them after the first ${how}, the grey doesn't go without what those pages tell; let come, it goes with it`, async (t) => {
-    const { w, missed } = await sinceThen(t, 480); const later = laterPage(SD); const free = how === 'refused' ? w.gh.fail(later, { left: 1e9, status: 502 }) : w.gh.hold(later); const s = await (await w.phone()).open(P(SD)); await s.greyed(30000); await s.wait(how === 'refused' ? 60000 : 45000);
-    const early = await missed(s); assert.deepEqual(early || [], [], `the grey went while the later pages were ${how}`); if (early) { free(); return; } // it knew both without them
+// page knows both. The older one, 365, is the 291st of the newest first and the 266th of the oldest first: on the third page
+// of a hundred either way. So a desk that waits for two pages alone tells it as it was. In the third case the first two
+// hundred are answered as soon as they are asked for.
+for (const [how, known, what] of [['still out', 1, 'every page of them after the first still out'], ['refused', 1, 'every page of them after the first refused'], ['still out', 200, 'all of them after the first two hundred still out']]) {
+  test(`AC2, "never sooner": with ${MANY} pull requests and ${what}, the grey doesn't go without what those pages tell; let come, it goes with it`, async (t) => {
+    const { w, missed } = await sinceThen(t, 365); const later = laterPage(SD, known); const free = how === 'refused' ? w.gh.fail(later, { left: 1e9, status: 502 }) : w.gh.hold(later); const s = await (await w.phone()).open(P(SD)); await s.greyed(30000); await s.wait(how === 'refused' ? 60000 : 45000);
+    const early = await missed(s); assert.deepEqual(early || [], [], `the grey went with ${what}`); if (early) { free(); return; } // it knew both without them
     assert.ok(w.gh.log.some(later), 'the setting: the later pages were never asked for, and the grey stays'); free(); await s.until('the grey gone', (o) => o.ids.length > 0 && o.grey === false, 45000); assert.deepEqual(await missed(s), []);
   });
 }

@@ -307,7 +307,7 @@ test('AC4: a branch\'s name goes from the map with its line, however long the na
   assert.deepEqual(placeLabels([build, { x0: 140, x1: 300, w: 80, y: 75, top: 64 }], { left: 110, right: 110 + width, button: null }), [null, 140]);
 });
 
-test('AC5: the filter\'s panel stays where it was scrolled as "List all", a switch or a drawing of the page draws it anew; opened again it is at its top', async () => {
+test('AC5: the filter\'s panel stays where it was scrolled as "List all", a switch or a drawing of the page draws it anew', async () => {
   await live(THREE(), async ({ dom, q, sync }) => {
     const panel = () => q('details[open] .tl-fpanel');
     const scroll = (to) => { const p = panel(); p.scrollTop = to; dom.document.dispatch('scroll', { target: p }); };
@@ -323,14 +323,38 @@ test('AC5: the filter\'s panel stays where it was scrolled as "List all", a swit
       if (sel !== '[data-map-lanes]') assert.notEqual(panel(), was, `${what}: drawn anew`);
       assert.equal(panel().scrollTop, to, what);
     }
-    const d = q('details[data-map-panel]');
-    d.open = false;
-    dom.window.dispatch('toggle', { target: d });
+  });
+});
+
+test('AC5: where the panel was scrolled is forgotten as it closes, and on another project\'s page', async () => {
+  await live(THREE(), async ({ dom, q, sync }) => {
+    const box = () => q('details[data-map-panel]');
+    const panel = () => q('details[open] .tl-fpanel');
+    const turn = (open) => { const d = box(); d.open = open; dom.window.dispatch('toggle', { target: d }); };
+    const scroll = (to) => { const p = panel(); p.scrollTop = to; dom.document.dispatch('scroll', { target: p }); };
+    // the page draws the panel anew, as another project's page would: a panel of its own, at its top
+    const anew = async () => { const p = panel(); p.replaceWith(p.cloneNode(true)); assert.notEqual(panel(), p); panel().scrollTop = 0; await sync(); };
+    turn(true);
     await sync();
-    q('.tl-fpanel').scrollTop = 0; // as a browser leaves one that is not shown
-    open();
-    await sync();
-    assert.equal(panel().scrollTop, 0, 'opened again');
+    // closed, and opened at once or after the map was placed: the same panel, which this browser leaves scrolled
+    for (const wait of [false, true]) {
+      scroll(528);
+      turn(false);
+      if (wait) await sync();
+      assert.equal(q('.tl-fpanel').scrollTop, 528);
+      turn(true);
+      await sync();
+      assert.equal(panel().scrollTop, 0, `opened again${wait ? '' : ' at once'}`);
+    }
+    scroll(528);
+    await anew();
+    assert.equal(panel().scrollTop, 528, 'the same project: kept');
+    q('[data-k="tl-page"]').setAttribute('data-project', 'acme/Other');
+    await anew();
+    assert.equal(panel().scrollTop, 0, 'another project: at its top');
+    q('[data-k="tl-page"]').setAttribute('data-project', REPO);
+    await anew();
+    assert.equal(panel().scrollTop, 0, 'and back: forgotten');
   });
 });
 

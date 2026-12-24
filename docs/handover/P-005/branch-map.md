@@ -23,7 +23,7 @@ There is nothing to run or switch on. It draws what the desk has already read, a
 
 ## Good to know
 - **The map is as tall as its lines need,** and the same height for every phase of a project, so the list stays put. The handle under it folds it to one line.
-- **The filter's panel** lists the branches on the screen. "List all 172 branches" shows the rest, until you close the panel.
+- **The filter's panel** lists the branches on the screen. "List all N branches" shows the rest, until you close the panel.
 
 ## For the Chief of Staff
 - **The weekly hand check looks at the map too:** ready-made-lists.md, "Then the sample, checked by a person (V9)", step 5.

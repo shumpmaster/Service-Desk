@@ -854,7 +854,7 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
   const q = (sel) => (doc && typeof doc.querySelector === 'function' ? doc.querySelector(sel) : null);
   const qa = (sel) => (doc && typeof doc.querySelectorAll === 'function' ? [...doc.querySelectorAll(sel)] : []);
   let raf = 0;
-  let scrolled = { panel: null, top: 0 }; // the filter's open panel, and where the owner scrolled it
+  let scrolled = { panel: null, repo: null, top: 0 }; // the filter's open panel, its project, and where the owner scrolled it
   const state = (repo) => {
     const v = viewOf(repo);
     if (!v.map || typeof v.map !== 'object') v.map = {};
@@ -1043,10 +1043,12 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
       const max = Math.max(120, Math.floor(bottom - pr.top - 8));
       if (panel.style.maxHeight !== `${max}px`) panel.style.maxHeight = `${max}px`;
     }
-    // drawn anew while it is open, the panel stays where it was scrolled, now that it has its rows and its height
-    if (panel !== scrolled.panel) {
-      if (panel && scrolled.panel && scrolled.top) panel.scrollTop = scrolled.top;
-      scrolled = { panel, top: panel ? panel.scrollTop || 0 : 0 };
+    // drawn anew while it is open, the panel stays where it was scrolled, now that it has its rows and its height; one just
+    // opened, or another project's, is at its top (set here, as a panel that is not shown can't be scrolled)
+    const repo = shown();
+    if (panel !== scrolled.panel || repo !== scrolled.repo) {
+      if (panel) panel.scrollTop = scrolled.panel && repo === scrolled.repo ? scrolled.top : 0;
+      scrolled = { panel, repo, top: panel ? panel.scrollTop : 0 };
     }
     const arw = svg.querySelector('path.arw');
     if (arw) {
@@ -1100,10 +1102,11 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
     }
     later();
   };
-  /** The panel closed: it opens next with the short list again (S-030 AC5), here at once, so that opening it shows no longer one first. */
+  /** The panel closed: it opens next at its top, with the short list again (S-030 AC5), here at once, so that opening it shows no longer one first. */
   const closed = (repo) => {
     const s = state(repo);
     s.panel = false;
+    scrolled = { panel: null, repo: null, top: 0 };
     if (!s.listed) return;
     s.listed = false;
     const panel = q('.tl-fpanel');

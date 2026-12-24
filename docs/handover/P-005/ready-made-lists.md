@@ -70,7 +70,7 @@ None of these stops the job, and the set is good in each case.
 | It says | What to do |
 |---|---|
 | "Level 11 took over 2 minutes, so the records were packed at level 9." | Nothing for one run. That file is about an eighth larger, so Service-Desk's grey lasts some 3 seconds longer on a weak signal. If most runs say it, tell the owner. |
-| "The packed records differ from today's file once opened …" or "… could not be packed …" | Only the two older files went up. Phones get those, and the grey lasts as long as before S-033. If the next run says it too, it is a fault to look into. |
+| "The packed records differ from today's file once opened …", "… could not be packed …" or "… could not be put up …" | Only the two older files went up. Phones get those, and the grey lasts as long as before S-033. If the next run says it too, it is a fault to look into. |
 | "Time for the first piece" | Service-Desk's packed records have passed 5 MB, and the grey is nearing 60 seconds again on a weak signal. Propose the plan for the first piece now, if nobody has (S-033, "Kept for later"). The weekly check says it too. |
 
 ### Go back to two files

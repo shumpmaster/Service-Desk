@@ -38,18 +38,23 @@ const SOURCES = (w) => ({
 });
 const NAMES = Object.keys(SOURCES({ sd: {}, blobOf: () => 'x' }));
 
+// The page gives a read up after 30 seconds on its own clock and asks again 5 minutes after the last. So these parts run on
+// a clock 4 times the wall's, and 2 times where the panel is opened while held: 7.5 and 15 seconds of the wall's for what
+// needs at most 4.5 and 8, and a tap. The quiet waited for is 5 seconds of the page's, as it was at 10 times. A hold that ran past the 30 all the same is told as the setting, not as the desk's.
+const GIVES_UP = 30000;
 describe('S-027 AC6', { concurrency: 5 }, () => {
   for (const name of NAMES) {
     test(`held back: ${name}; the count carries its plus sign everywhere until it is in, then the plain 10`, async (t) => {
-      const w = await world(t, { speed: 10 }); const free = w.gh.hold(SOURCES(w)[name]);
+      const opens = /project|portfolio/.test(name); const speed = opens ? 2 : 4; const w = await world(t, { speed }); const source = SOURCES(w)[name]; const free = w.gh.hold(source);
       const s = await (await w.phone()).open('#/t/');
       const end = Date.now() + 9000; while (!free.seen() && Date.now() < end) await sleep(30);
       assert.ok(free.seen() > 0, `the desk never asked for ${name}, so nothing was held back`);
-      await w.quietly(500, 2300); // under the call's own 30 seconds
-      const held = await s.frames(); assert.deepEqual(first(held, early), []); if (/project|portfolio/.test(name)) await s.openWhatWaits('home'); const now = await s.look(); free();
+      await w.quietly(5000 / speed, opens ? 8000 : 4500);
+      const held = await s.frames(); assert.deepEqual(first(held, early), []); if (opens) await s.openWhatWaits('home'); const now = await s.look();
+      const asked = Math.min(...w.gh.log.filter((e) => e.call && source(e)).map((e) => w.desk.calls.find((c) => c.n === e.call).at)); const long = w.now() - asked; free(); assert.ok(long < GIVES_UP, `the setting: ${name} was held for ${(long / 1000).toFixed(0)} s of the page's clock, and the page gives a read up at 30`);
       await s.until('the plain 10', (o) => o.badge === '10' && /^10 things need you,/.test(o.sentence || ''), 15000);
       const all = await s.frames(); assert.deepEqual(first(all, odds), []);
-      if (/project|portfolio/.test(name)) assert.ok(num(now.badge) && num(now.badge).more && now.waits.length > 0, `the steps already known are shown with a plus sign; the badge read "${now.badge}", ${now.waits.length} steps listed`);
+      if (opens) assert.ok(num(now.badge) && num(now.badge).more && now.waits.length > 0, `the steps already known are shown with a plus sign; the badge read "${now.badge}", ${now.waits.length} steps listed`);
     });
   }
   test('the words: "9 things need you so far. Still checking Model-Lab.", "9+", and "Needs you, 9 so far, may be more"; Service-Desk\'s own pill is whole', async (t) => {

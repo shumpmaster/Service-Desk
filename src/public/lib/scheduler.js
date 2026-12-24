@@ -912,10 +912,10 @@ export function createDesk(opts) {
     for (const x of shas) l.wants.add(x);
     const out = [];
     for (const { h } of waits) for (const t of adderOf(h) ? [] : h.touched) if (t.added == null) out.push({ k: 'compare', base: t.parent, head: t.sha, page: 1 });
-    // the newest page, which holds what came of late; a commit further back, then six pages a call, so the first minute's
+    // the newest page, which holds what came of late; a commit further back, then six pages a call (twelve while the page fills), so the first minute's
     // calls reach it
     if ((shas.some((x) => !l.commits.has(x)) || (early && !l.got)) && !soon) {
-      const to = l.got ? Math.min(l.got + LIST_AT_ONCE, l.last) : 1;
+      const to = l.got ? Math.min(l.got + listAtOnce(st), l.last) : 1;
       if (listFails(st).has(listKey(l.head, l.got + 1))) { lineFailed(st, l); return []; }
       for (let n = l.got + 1; n <= to; n++) out.push({ k: 'list', sha: l.head, page: n });
     }
@@ -1327,6 +1327,8 @@ export function createDesk(opts) {
   async function fill(st) {
     st.pending = true;
     try {
+      // what waits on the owner first, after the first minute too (AC4, AC6)
+      if (opts.j11 && !desk.countIn(st.project.name)) await countPhase(st);
       while (callsLeft(st) > 0 && isVisible() && pageReading(st) && !waitsForSet(st)) {
         const own = await pageOnlyCall(st, missing(st), pullsWait(st) ? pullsRide(st) : null);
         if (own && !own.ok && own.reason === 'rate-limit' && own.retryAfter) st.retryUntil = clock.now() + own.retryAfter * 1000;
@@ -1929,12 +1931,14 @@ export function createDesk(opts) {
     j.pulls = mergePulls(j.pulls || [], v.pulls);
     if (asked.cold) {
       const page = (j.cold ? j.cold.page : 0) + 1;
-      if (v.hasNext && v.cursor && page < PULLS_MAX_PAGES) j.cold = { after: v.cursor, page };
+      // main may move between two pages: the list then stands at the first page's head, and that page is read once more
+      const head = j.cold ? j.cold.head : asked.head;
+      if (v.hasNext && v.cursor && page < PULLS_MAX_PAGES) j.cold = { after: v.cursor, page, head };
       else {
         j.cold = null;
         j.day = dayKey(new Date(now), config.ownerTimeZone);
         j.tooMany = v.hasNext;
-        j.head = asked.head;
+        j.head = head;
       }
     } else j.head = asked.head;
     persistPulls();
@@ -2564,9 +2568,13 @@ export function createDesk(opts) {
     const began = c && c.commits && waitBegan(c.commits, c.versions, x.gate, x.card, c.pages < c.last);
     return Boolean(began) && !pageOf_(st).placed(began);
   });
-  const LIST_AT_ONCE = 6;
+  /**
+   * How many of main's pages one call asks for. Twice as many while the page fills from a set, where calls run out before
+   * requests do: up to six requests more keep a call (S-027 AC8).
+   */
+  const listAtOnce = (st) => (filling(st) ? 12 : 6);
   /** Main's newest pages still to read, only until they hold that commit; none past the key's room. */
-  const listPages = (st) => (pagePart(st, LIST_AT_ONCE, missing(st)) || []).filter(ofMain);
+  const listPages = (st) => (pagePart(st, listAtOnce(st), missing(st)) || []).filter(ofMain);
   // GitHub is asked six requests at a time in one call (github.js readBlobs), so a call of six answers in one wait
   const AT_ONCE = 6;
   // the answer records read in the room these calls leave: main's tree alone says that a question is answered

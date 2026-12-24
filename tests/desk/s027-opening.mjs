@@ -36,6 +36,9 @@ const BEFORE = { on: 'main', by: 'chief-of-staff', at: '2026-10-06T12:20:00Z', m
 if (WITH) Object.assign(NOTE.files, lines(S.again, ['start', '09:00', own], ['end', '09:30'], ['start', '12:35']), lines(S.open, ['start', '10:00', own], ['end', '12:36']), lines(S.fresh, ['start', '12:30'], ['end', '12:38']));
 // `?waiting=<n>`: n open questions wait on the owner there, whose texts and dates are read before the comparison with main
 const asks = Number(new URL(import.meta.url).searchParams.get('waiting')) || 0;
+// `?newer=<n>`: n more research questions are newer than the ready-made list
+const newer = Number(new URL(import.meta.url).searchParams.get('newer')) || 0;
+for (let i = 0; i < newer; i += 1) NOTE.files[`research/Q-${100 + i}.md`] = `# Research question Q-${100 + i} — sample ${i}\n\nasked: 2026-10-06\n`;
 const ASKS = { on: 'main', by: 'orchestrator', at: '2026-10-06T12:10:00Z', message: 'Ask', files: Object.fromEntries(Array.from({ length: asks }, (_, i) => [`questions/P-${500 + i}-a.md`, `# Question ${i}\n`])) };
 const git = makeRepo(dir, [STOP, ...(asks ? [ASKS] : []), ...(WITH ? [BEFORE] : []), LAST, NOTE]);
 export const sessionBlobs = () => new Map(Object.entries(S).map(([k, sid]) => [git(['rev-parse', `main:sessions/chief-of-staff/${sid}.jsonl`]).trim(), k]));
@@ -93,7 +96,7 @@ export function github(head, given, say) {
 const key = await makeKey('pulls');
 const walk = (n) => (Array.isArray(n) ? n.map(walk).join('') : n == null || typeof n !== 'object' ? String(n ?? '') : walk(n.children || []));
 
-/** One opening of the project's page on a phone (`phone` keeps what the last left); `onPage`, at the page's own address: else the desk's first check may begin before the page is shown. */
+/** One opening of the project's page on a phone (`phone` keeps what the last left; its `onDraw` is called each time the desk has the page drawn); `onPage`, at the page's own address: else the desk's first check may begin before the page is shown. */
 export async function opening(start, gh, phone, before_ = null, answer = null, net = { on: true }, onPage = false, beside = null) {
   _resetKeyCache();
   const jwt = await signJwt(key, goodClaims({ exp: Math.floor(start / 1000) + 864000, iat: Math.floor(start / 1000) - 60 }));
@@ -113,9 +116,9 @@ export async function opening(start, gh, phone, before_ = null, answer = null, n
       .then(async (res) => (res.status === 200 ? { ok: true, status: 200, json: await res.json() } : { ok: false, status: res.status, reason: 'cloudflare' }));
     try { return await work; } finally { calls += 1; }
   };
-  const ready = async ({ part }) => (!net.on ? { failed: true, lost: true } : null) || (answer && answer(part)) || (part === 'list' && before_ && await before_) || ({ ok: true, bytes: files[part].bytes || files[part], named: { project: PAGE.repo, version: READY_VERSION, part, commit: OLD, run: '7', made_at: FIXED_AT, sha256: files[part].sha256 } });
+  const ready = async ({ part }) => (!net.on ? { failed: true, lost: true } : null) || (answer && await answer(part, clock)) || (part === 'list' && before_ && await before_) || ({ ok: true, bytes: files[part].bytes || files[part], named: { project: PAGE.repo, version: READY_VERSION, part, commit: OLD, run: '7', made_at: FIXED_AT, sha256: files[part].sha256 } });
   ready.begun = () => null;
-  const desk = createDesk({ config, call, clock, store: phone.store, pageStore: phone.pages, pullsStore: phone.pulls, isVisible: () => true, isOnline: () => net.on, onChange: () => {}, j11: true,
+  const desk = createDesk({ config, call, clock, store: phone.store, pageStore: phone.pages, pullsStore: phone.pulls, isVisible: () => true, isOnline: () => net.on, onChange: () => { if (phone.onDraw) phone.onDraw(); }, j11: true,
     ready, builtForm: BUILT_FORM, startedAt: start });
   /** The world drawn from the desk, or from one whose page reads stand as `reads(what they are)` says, with nothing built yet. */
   const world = (reads = null) => deskWorld(config.projects.map((project) => ({ project, model: desk.model(project.name), snap: desk.snapshot(project.name) })), reads ? { ...desk, pageReads: (n) => reads(desk.pageReads(n)) } : desk, clock.now());

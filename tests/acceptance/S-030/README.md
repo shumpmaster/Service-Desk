@@ -27,6 +27,8 @@ The Needs you bar is S-028's own, found by its accessible name as S-028's checks
 
 - "Cut to 22 letters": 22 letters, the "…" with them or after them.
 - What a mark belongs to is the sample's own making, never the desk's answer.
+- Every word of a lane's name, with its number and "open", "draft" or "closed", reads at 4.5 to 1 or more. AC3's own 3 to 1 is for the lines; the design pack's part A item 10 holds the words (docs/design/audit-2026-12-21-m7.md:95). It is measured on the screen as painted, the names hidden for the second picture, so against what truly lies there: the card, the reader's window, the milestone's tint and the two together. Left out: lines, marks, the arrow and the milestone's dashed outline where they pass behind a name, and the worst tenth of what is left. No rounding: 4.39 is red.
+- No name stands on the map for a lane whose line, curve and all, is out of the map's sight (AC1, AC3): looked at from 60 places down the list, 360 px wide, on a project with no plan whose branches are short and their names long.
 - Main's switch hides a pull request's merge, which sits on main; the pull request's own switch may hide it or not.
 
 - A name shows as much as fits: a lane with 60 px or more in view, clear of its ends, has its name there, cut if need be. Today's rule hides a name longer than what is left of its lane.
@@ -39,5 +41,6 @@ The Needs you bar is S-028's own, found by its accessible name as S-028's checks
 ## Not covered by a sample
 
 - A deployment or a check of main that names a merge commit, and a commit status on a pull request's own commit: today's desk draws none of them (S-028: "Checks and deploys from GitHub are not in M7's list") and says so on the page. s030-lanes.test.mjs makes a deployment naming a sprint's merge and a status on #716's commit, and is skipped, with that reason, while the page says so. Once the desk shows them it runs by itself. Until then its two wrong desks, `deploylane` and `statusmain`, can't be told from the right one, and the rows' addresses it looks for (`/deploy/…7002`, `/check/status-9101`) are a guess.
+- Inner merges standing on lanes before the grey ends (the wrong desk `early`): on a new phone today's desk draws no map while it is greyed, so there is nothing to see and `early` passes. s030-merges.test.mjs looks at the greyed map too, wherever one is drawn.
 - Main's history that does not reach the first commit: the sample's always does. The moment before main's commits come is covered.
 - 172 lanes at once: the rubric's S30-1 and S30-4.

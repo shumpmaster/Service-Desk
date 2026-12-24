@@ -16,7 +16,7 @@ const counts = (s) => s.x(() => Object.fromEntries([...document.querySelectorAll
 // What each cut counts on this sample on the desk before S-030 (3caa09a6), read there on 23 December 2026.
 const TODAY = { all: null, you: '2', turn: '36', review: '3', research: '24', main: '30' };
 const openPanel = (s) => s.x(() => { const d = document.querySelector('[data-map-panel]'); if (!d.open) d.querySelector('summary').click(); });
-const cut = async (s, name) => { await openPanel(s); await s.x((n) => [...document.querySelectorAll('[data-map-cut]')].find((b) => b.textContent.trim().startsWith(n)).click(), name); await s.page.waitForTimeout(400); };
+const cut = async (s, name) => { await openPanel(s); await s.x((n) => [...document.querySelectorAll('[data-map-cut]')].find((b) => b.textContent.trim().startsWith(n)).click(), name); let was = null; let since = 0; for (const end = Date.now() + 5000; Date.now() < end && !(was && Date.now() - since >= 500);) { const k = JSON.stringify([(await s.look()).ids, await counts(s)]); if (k !== was) { was = k; since = Date.now(); } await s.page.waitForTimeout(50); } }; // till the rows and the counts have stood still for half a second
 // A new phone, greyed: the ready-made list's first part is here, its second and every live read are held back.
 async function greyed(t) {
   const w = await world(t); w.ready(); const live = w.gh.hold(not(release)); const second = w.gh.hold(part(w, SD, w.set.commit, 'reads')); const p = await phone(w); const s = await p.open(); await s.greyed(30000); return { w, p, s, live, second };

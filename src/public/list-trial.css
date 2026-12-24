@@ -10,4 +10,4 @@ h1 { margin: 0; font-size: 1.1rem; }
 #tries li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
 #tries h2 { margin: 0 0 4px; font-size: 1rem; }
 #tries p { display: flex; justify-content: space-between; gap: 12px; margin: 2px 0; font-size: .95rem; }
-#tries b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+#tries b { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }

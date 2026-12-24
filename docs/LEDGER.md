@@ -2617,3 +2617,18 @@ options_considered: a packed file put up by hand, which the server rightly refus
 decided_by: chief-of-staff (L-0070)
 proposed_by: builder
 reversibility: reversible
+
+## L-0188 — Measured: the smaller file takes Service-Desk's grey on weak from 63 seconds to 48, not the 41 of the plan's sum
+date: 2026-12-24
+type: ruling
+supersedes: []
+spec: S-033
+scope: P-005
+expires: never
+asked: S-033 AC2's times, measured alone on the machine with the desk's code joined as it is deployed, on Service-Desk's main at 0640a1fe. The plan told the owner "about 41 seconds, not 60".
+decision: Medians, five openings each with the smaller file and three each with main's desk, same setting. Service-Desk on weak: grey 48.3 s, was 63.3 (limit 60); on a normal signal 18.5 s, was 22.0 (limit 20). The other two projects are inside every limit: grey 20.6 and 18.9 s on weak, 7.0 and 7.3 on normal. First rows for Service-Desk on weak: 9.0 s against a limit of 8, as with main's desk (8.9); S-032 is for that. So S-033's grey limits are met, and the plan's saving of 19 seconds is 15. By the plan's own growth, 60 comes back around 25 January, or 14 January at December's pace, not mid-February or the end of January. Level 11 takes 38 s on GitHub's machines, so level 9 stays the exception. The owner is told before the verdict.
+licenses_next: the second part's pull request, put to the owner with these figures
+options_considered: hold the second part for the lasting change (main's desk is over both grey limits today)
+decided_by: chief-of-staff (L-0070)
+proposed_by: chief-of-staff
+reversibility: reversible

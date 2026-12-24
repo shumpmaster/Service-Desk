@@ -61,6 +61,7 @@ test('S-027 AC1, AC8: what waits on the owner takes the minute\'s calls: the pag
     assert.ok(r.secs > 5 && r.secs <= 66, `${waiting} questions: grey for ${r.secs} s: ${r.said}`);
     assert.equal(r.pulls.length, PAGES, r.said);
     assert.ok(most(r.asked) <= 12, `${most(r.asked)} calls in a minute`);
+    assert.ok(r.pulls.some((c) => c.at > 60 && c.body.page), `a page rides in the comparison's calls after the first minute too: ${r.said}`);
   }
 });
 
@@ -212,4 +213,14 @@ test('S-027 AC1, AC6, AC8: a deploy waiting for approval, 30 questions far back 
   assert.deepEqual(lists, [1, 12], `main's older commits in one call: ${said}`);
   assert.equal(v.grey, false, said);
   assert.ok(most(o.asked) <= 12, said);
+});
+
+test('S-027 AC8: on home, with no page to fill, main\'s older commits are asked for six pages at a time, as before', async () => {
+  const F = await import('./s027-opening.mjs?waiting=5&newer=0');
+  const gh = deployWaiting(longList(F.github(F.NEW, F.merged, { pulls: 'answers' })), F.NEW);
+  const o = await F.opening(F.at, gh, F.phoneOf(), null, null, { on: true }, 'home');
+  await o.look(5);
+  await o.stop();
+  const lists = o.asked.map((c) => (c.body.page || []).filter((x) => x.k === 'list').length).filter(Boolean);
+  assert.deepEqual(lists, [1, 6, 6]);
 });

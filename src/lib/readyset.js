@@ -1,10 +1,11 @@
 // A project's page asking for its ready-made list (spec S-027, AC4, AC5, AC9): which part is asked for, when it is asked
 // for again, which sets were refused, and when today's reading takes over. What is done with a set that landed is the
-// desk's (scheduler.js); the checks of a file itself are ready.js's. No storage and no DOM; the network only by `ask`.
+// desk's (scheduler.js); the checks of a file itself are ready.js's. No storage, and of the DOM only whether the page is
+// hidden; the network only by `ask`.
 
 import { READY_VERSION, checkReady, READY_HEADERS as H } from './ready.js';
 
-export const PART_TIMEOUT_MS = 90_000; // J2: a part may take 90 seconds
+export const QUIET_MS = 30_000; // S-033 AC1: a request ends only once this long has passed with nothing of it arriving
 export const HOLD_MS = 3_000; // AC4: the other reads wait no longer than this with none of the first part arriving
 const LOOK_MS = 60;
 export const FALLBACK_MS = 30_000; // AC5: none within this, today's reading starts
@@ -13,18 +14,42 @@ export const LATE_MS = 60_000; // AC5: once today's reading has started
 const MAX_REFUSED = 10; // readyserve.js takes no more
 
 /**
+ * Calls `end` once QUIET_MS have passed with nothing arriving (S-033 AC1): counted from now, and again from each piece()
+ * and from each time the page is shown again. While it is hidden nothing is counted. early.js counts its own request the
+ * same way, and goes on counting it once the desk has taken it over.
+ */
+function quietFor(end, { page, now, setTimeout, clearTimeout }) {
+  let last;
+  let timer = null;
+  const look = () => {
+    const left = last + QUIET_MS - now();
+    if (left > 0) timer = setTimeout(look, left); else end();
+  };
+  const turn = () => {
+    clearTimeout(timer);
+    last = now();
+    if (!page || !page.hidden) look();
+  };
+  if (page) page.addEventListener('visibilitychange', turn);
+  turn();
+  return { piece() { last = now(); }, stop() { clearTimeout(timer); if (page) page.removeEventListener('visibilitychange', turn); } };
+}
+
+/**
  * The page's own reader of GET /api/ready (never a poll or a blob call). `early` is what early.js began before this code
  * had loaded: { repo, at (when it began), last (when its newest bytes came), kept: promise of whether
  * the device keeps a read of it, whole or not, so that nothing was asked, done: promise of { status, headers, bytes } or
  * null }, used once.
  * ask({ repo, part, commit, refused, have, onBytes }) answers { ok, named, bytes }, { same } (the set `have`, not read
- * again), { none }, { gone }, { bad } or { failed, retryAfter, lost } (`lost`: no answer came at all).
+ * again), { none }, { gone }, { bad } or { failed, retryAfter, lost } (`lost`: no answer came at all). `page` is the
+ * document, for whether it is hidden.
  */
-export function createReadyReader({ fetch, early = null, setTimeout, clearTimeout }) {
+export function createReadyReader({ fetch, early = null, page = null, now = Date.now, setTimeout, clearTimeout }) {
   let first = early;
-  const get = async (url, have, onBytes) => {
+  const get = async (url, have, came) => {
     const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), PART_TIMEOUT_MS);
+    const quiet = quietFor(() => ctl.abort(), { page, now, setTimeout, clearTimeout });
+    const onBytes = () => { quiet.piece(); came(); };
     try {
       const res = await fetch(url, { credentials: 'same-origin', redirect: 'manual', cache: 'no-store', signal: ctl.signal });
       onBytes();
@@ -34,7 +59,7 @@ export function createReadyReader({ fetch, early = null, setTimeout, clearTimeou
     } catch {
       return null;
     } finally {
-      clearTimeout(timer);
+      quiet.stop();
     }
   };
   const ask = async ({ repo, part, commit = null, refused = [], have = null, onBytes = () => {} }) => {

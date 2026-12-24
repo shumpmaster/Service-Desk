@@ -3,13 +3,16 @@
 // address names a project's page and this device keeps no read of it, whole or not: where it keeps one never finished, the
 // desk asks for the list itself once its code runs. The desk takes this request over (lib/readyset.js).
 // VERSION, the store's name and the kept lists' names are lib/ready.js's, lib/store.js's and lib/scheduler.js's own;
-// tests/desk/s027-loading.test.mjs fails where they differ.
+// tests/desk/s027-loading.test.mjs fails where they differ. The request ends only once 30 seconds have passed with nothing
+// of it arriving, the page's hidden time left out (S-033 AC1), as lib/readyset.js's own do; tests/desk/ready-quiet.test.mjs
+// holds both to it.
 (function () {
   'use strict';
   var VERSION = 1;
   var DB = 'desk-page-reads';
   var STORE = 'reads';
   var FORM = 4;
+  var QUIET_MS = 30000; // lib/readyset.js's own
   var OWNER = 'shumpmaster';
   try {
     var m = /^#\/t\/p\/([^/?]+)/.exec(location.hash);
@@ -36,12 +39,25 @@
         };
       } catch (e) { ok(false); }
     });
-    var bytes = function () { early.last = Date.now(); if (early.onBytes) early.onBytes(); };
+    var since = 0; // when the 30 seconds last began
+    var bytes = function () { since = early.last = Date.now(); if (early.onBytes) early.onBytes(); };
     early.kept = kept;
     early.done = kept.then(function (is) {
       if (is) return null;
       var ctl = new AbortController();
-      var timer = setTimeout(function () { ctl.abort(); }, 90000);
+      var page = typeof document === 'undefined' ? null : document;
+      var timer = null;
+      var look = function () {
+        var left = since + QUIET_MS - Date.now();
+        if (left > 0) timer = setTimeout(look, left); else ctl.abort();
+      };
+      var turn = function () {
+        clearTimeout(timer);
+        since = Date.now();
+        if (!page || !page.hidden) look();
+      };
+      if (page) page.addEventListener('visibilitychange', turn);
+      turn();
       return fetch('/api/ready?project=' + encodeURIComponent(repo) + '&version=' + VERSION + '&part=list',
         { credentials: 'same-origin', redirect: 'manual', cache: 'no-store', priority: 'high', signal: ctl.signal }).then(function (res) {
         bytes();
@@ -56,7 +72,11 @@
           parts.forEach(function (p) { out.set(p, at); at += p.length; });
           return { status: 200, headers: res.headers, bytes: out };
         });
-      }).catch(function () { return null; }).then(function (r) { clearTimeout(timer); return r; });
+      }).catch(function () { return null; }).then(function (r) {
+        clearTimeout(timer);
+        if (page) page.removeEventListener('visibilitychange', turn);
+        return r;
+      });
     });
     window.deskEarly = early;
   } catch (e) { /* the desk asks for itself */ }

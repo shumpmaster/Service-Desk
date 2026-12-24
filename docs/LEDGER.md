@@ -2409,3 +2409,17 @@ options_considered: none put
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-24: "It looks good let's proceed!")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0174 — Three finished steps before S-027, and the wider areas of its notes, in one entry
+date: 2026-12-24
+type: ruling
+supersedes: [L-0081, L-0083, L-0088, L-0147]
+scope: P-005
+expires: never
+asked: digest/p-005.md was at 1,587 of its 1,600 words after L-0173. Consolidate, changing no decision.
+decision: Still in force: S-021 (draft 4) is frozen and built only after M7 is accepted; Build-1 and Build-3 stand skipped, with their reasons; the areas S-023 and S-027 were widened by stay so. The owner's words stand in the four entries superseded here.
+licenses_next: as L-0083
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the rulings are those of the four entries)
+proposed_by: chief-of-staff
+reversibility: reversible

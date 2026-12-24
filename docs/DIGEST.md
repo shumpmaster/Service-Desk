@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-24: 115 active rulings and 0 kills, from 176 ledger entries.
+As of 2026-12-24: 111 active rulings and 0 kills, from 181 ledger entries.
 
 ## Active rulings
 
@@ -47,20 +47,12 @@ As of 2026-12-24: 115 active rulings and 0 kills, from 176 ledger entries.
 | L-0080 | Superseded as complete. The owner's answers in them stand where they were written: in S-019 as frozen and in their decision records (decisions/questions/P-005-s019-*.md). No rule … | 2026-12-05 | never |
 | L-0089 | S-025 is frozen at draft 5 (frozen_at: 2026-12-18; the Definer's 3f3dd6a0, after 9c5205a7 gave two Facts bullets their evidence), changing no criterion. The owner accepts … | 2026-12-18 | never |
 | L-0090 | S-026 extends S-025 and is frozen at draft 3 (frozen_at: 2026-12-19; the Definer's 6f136d1f), after plan review rounds 1 and 2 failed and round 3 … | 2026-12-19 | never |
-| L-0093 | When only the page's own reads fail and the desk's own read of the project still finishes, AC11's "the read the page shows" is the … | 2026-12-19 | never |
-| L-0094 | AC50's "across projects" reads as across the projects the desk holds a list for (read in this opening, or kept on the device). The bell … | 2026-12-20 | never |
-| L-0095 | J14's "one value" reads as one value per project, kept on the device only, as AC38 and J14 keep it (never sent, committed or logged). … | 2026-12-20 | never |
-| L-0096 | J14's "the moment" reads as the moment the bell's count was true: for each project the bell counted, Mark as seen records the earlier of … | 2026-12-20 | never |
-| L-0097 | AC52's "from its status file" reads as the phase the project page's own label shows, read from the project's records on its page. The summary … | 2026-12-20 | never |
 | L-0098 | The pipeline stays off (orchestrator.yml stays disabled). It is turned back on only with the owner's yes, asked again once the checks it runs can … | 2026-12-20 | never |
 | L-0099 | The branch map keeps no height cap, as v56 draws it; the filter panel hides lanes. A reached milestone keeps "No estimate yet" until the … | 2026-12-20 | never |
 | L-0100 | (1) The Check author corrects the two S-018 tests to S-022 AC1 and AC2. (2) AC53's "the card map's order (v56, B3)" reads as v56's … | 2026-12-20 | never |
 | L-0101 | (1) S-020's areas are widened to the 9 files (src/lib/tl-map.js, tl-ahead.js, tl-bell.js, eventbase.js, tl-shell.js, reviewrounds.js, tl-address.js, summaryrounds.js, tl-place.js and their src/public/lib copies) by a ledger … | 2026-12-21 | never |
 | L-0102 | The Check author adds the four kinds of S-020's table rule (x) to the helper's exceptions, so they are held to S-020's main-line rule while … | 2026-12-21 | never |
 | L-0104 | governance/SURFACES.md's exempt block names 751e0690238b334add2ddadf9efeb52d371f4276 with this entry, so the range guard skips it. The content of the commit stands as made; the fault is … | 2026-12-21 | never |
-| L-0107 | Where the main-line commit that dates a rule (x) event is a merge, the merge stays its own row, in every filter and on the … | 2026-12-21 | never |
-| L-0110 | Where rule (x)'s main-line commit is a merge, the event's who, writer and time follow J1's merge line, so a merge no agent signed gives … | 2026-12-21 | never |
-| L-0111 | A merge with no `Merged-By:` line whose merge commit carries an agent's `Agent-Session:` trailer is written by that agent (`the Orchestrator` for `orchestrator`); `who` stays … | 2026-12-21 | never |
 | L-0117 | The next session starts on the model the owner chooses and every helper runs on it: no agent file in .claude/agents names a model, none … | 2026-12-21 | never |
 | L-0120 | The Builder builds Needs you now: Waiting on you, from the waiting list home's priority list draws, and AC54's empty case. Its answered list and … | 2026-12-21 | never |
 | L-0121 | (1) A ledger entry lists by name every later-work test that may be red at M7; any red test not on it blocks the merge. … | 2026-12-21 | never |
@@ -85,8 +77,12 @@ As of 2026-12-24: 115 active rulings and 0 kills, from 176 ledger entries.
 | L-0172 | 1A and 2A. S-028 AC8 takes the Lighter values. S-031 is frozen and built after S-028 and S-030. Its first step is two short scrolling … | 2026-12-24 | never |
 | L-0173 | "It looks good let's proceed!" The work goes on in that order. No times and no word on the normal tab came with it, so … | 2026-12-24 | never |
 | L-0174 | Still in force: S-021 (draft 4) is frozen and built only after M7 is accepted; Build-1 and Build-3 stand skipped, with their reasons; the areas … | 2026-12-24 | never |
-| L-0176 | "keep going and bring me the fix when it's ready". The fix is built, reviewed and brought as a pull request. AC1's times are measured … | 2026-12-24 | never |
 | L-0177 | S-027's areas are widened to the two. What L-0175 and L-0152 widened stays so, and V9's sample script stays owed (L-0152). No criterion changes; src/joined.json … | 2026-12-24 | never |
+| L-0178 | S-030's areas are widened to the three files. S-031's trial page rides in its pull request, linked from nowhere and touching nothing of the desk's, … | 2026-12-24 | never |
+| L-0179 | The name stands 16 px down and may end up to 22 px under its line. "Just below the buttons' edge" and 4.5 to 1 … | 2026-12-24 | never |
+| L-0180 | 1A and 2A. S-032 is frozen. Its first step is one trial page on the owner's iPhone; if the answer is No, nothing more is … | 2026-12-24 | never |
+| L-0181 | 3A. The page reads the newest 300 pull requests in full; one older than those that is renamed after its merge, or closed without merging, … | 2026-12-24 | never |
+| L-0182 | The readings of AC11, AC50, AC52, J1, J14 and rule (x) in the eight older entries superseded here still hold as those entries word them. … | 2026-12-24 | never |
 
 ### project
 | ID | Decision | Since | Expires |

@@ -1,0 +1,103 @@
+/* The map glass trial's own look (spec S-031, AC5 and the Builder's first step); it goes with the page. S-031's values
+   for the map's card and the fading buttons are laid over the desk's own timeline.css, which stays as it is. */
+html.mt { --mt-card: #fff; --mt-veil: #ffffff66; --mt-top: #ffffffcc; --mt-row: calc(var(--safe-top) + 52px); }
+@media (prefers-color-scheme: dark) { html.mt { --mt-card: #1c1c1e; --mt-veil: #1c1c1e80; --mt-top: #1c1c1ecc; } }
+
+/* ---------- the map's card: the one glass under a veil of the card's colour, from the page's top edge (AC4) ---------- */
+html.mt .tl-band { padding: 0; background: none; }
+html.mt .tl-band::after { display: none; }
+html.mt .tl-band > .tl-pills { position: absolute; z-index: 2; left: var(--space-16); right: var(--space-16); top: calc(var(--safe-top) + 8px); padding: 0; }
+html.mt .tl-mc { isolation: isolate; display: flex; flex-direction: column; margin: 0 0 var(--space-20); padding: var(--safe-top) 0 22px; border-radius: 0 0 26px 26px;
+  background: linear-gradient(var(--mt-veil), var(--mt-veil)), var(--glass-sheen), var(--glass-tint); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-inner), var(--glass-outer); }
+/* the rim shows at the foot alone: the top and the sides are the screen's */
+html.mt .tl-mc::before { content: ""; position: absolute; inset: -1px -1px 0; border-radius: inherit; padding: 1px; pointer-events: none; background: var(--glass-rim);
+  -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0); -webkit-mask-composite: xor; mask: linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0); }
+/* the second veil, between the lanes and the top row; it fades with the buttons */
+html.mt .tl-mc:not(.folded)::after { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: var(--mt-row); pointer-events: none; background: var(--mt-top); }
+/* solid: the trial's other version, a menu or the filter's panel open, and where the phone or the browser asks for it */
+html.mt-solid .tl-mc, html.mt .tl-mc:has(.tl-mfd[open]), html.mt .tl-band:has(.tl-pill[open]) .tl-mc { background: var(--mt-card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { html.mt .tl-mc { background: var(--mt-card); } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { html.mt .tl-mc { background: var(--mt-card); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* from the top: the lanes, then a row of 44 with the line and the filter's button, then 22 for the handle */
+html.mt .tl-mc .tl-bm-vp { order: 0; margin: 0; }
+html.mt .tl-bm-main { left: 16px; }
+html.mt.tl-page .tl .tl-mc > a.tl-sum { order: 1; box-sizing: border-box; min-height: 44px; margin: 0 104px 0 16px; padding: 0; border: 0; color: var(--text-1); }
+html.mt .tl-sum .d { width: 10px; height: 10px; border: 1.5px solid transparent; box-shadow: 0 0 0 2px var(--mt-card); }
+html.mt .tl-sum.wait .d { border-color: var(--status-wait-tag); }
+html.mt .tl-sum .cv { color: var(--text-1); }
+html.mt .tl-mc .tl-mf { top: auto; right: 52px; bottom: 22px; height: 44px; }
+html.mt .tl-fbtn:not(.on) { background: none; box-shadow: none; }
+html.mt .tl-fbtn .i, html.mt .tl-sum .cv { filter: drop-shadow(0 0 1px var(--glass-halo)) drop-shadow(0 0 1px var(--glass-halo)); }
+html.mt .tl-fpanel { right: -36px; top: 44px; }
+/* the chip beside "main", on one solid ground; its × is touched from the row's edge up, never in the row */
+html.mt .tl-mchip { left: 46px; bottom: 64px; height: 18px; border-radius: 9px; background: var(--mt-card); }
+html.mt .tl-mchip .cw { background: none; }
+html.mt.tl-page .tl .tl-mchip button { place-items: end center; padding: 0 0 1px; margin: -28px -10px 2px 0; }
+html.mt.tl-page .tl .tl-mhd { bottom: -22px; width: 44px; margin-left: -22px; }
+html.mt .tl-mhd::after { background: var(--text-1); opacity: 1; filter: drop-shadow(0 0 1px var(--glass-halo)); }
+
+/* the casings: the lines' and dots' own shapes in the card's solid colour, just under the map and moving with it */
+html.mt .tl-bm-in { position: relative; }
+html.mt .mt-cs { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+html.mt .mt-cs path { fill: none; stroke: var(--mt-card); stroke-width: 7px; stroke-linecap: round; }
+html.mt .mt-cs path.main { stroke-width: 8px; }
+html.mt .mt-cs circle { fill: var(--mt-card); }
+html.mt .tl-bm { position: relative; }
+html.mt .tl-bm .lb { stroke: var(--mt-card); stroke-width: 6px; }
+html.mt .tl-bm .lb[y="35"] { transform: translateY(25px); } /* the lane behind the top row has its name under its line */
+html.mt .tl-bm-main { text-shadow: 0 0 2px var(--mt-card), 0 0 2px var(--mt-card), 0 0 3px var(--mt-card); }
+html.mt .tl-bm .disc { stroke: var(--mt-card); }
+html.mt .tl-bm .st.now .disc { stroke: var(--accent-text); stroke-width: 1.5px; }
+html.mt .tl-bm .st.wait .dot { stroke: var(--status-wait-tag); stroke-width: 1.5; } html.mt .tl-bm .st.bad .dot { stroke: var(--status-bad); stroke-width: 1.5; }
+html.mt .tl-bm .arw { fill: var(--accent-text); paint-order: stroke; stroke: var(--mt-card); stroke-width: 6px; }
+
+/* folded: the slim card under the top row, and a solid strip behind that row, gone with it */
+html.mt .tl-band:has(.tl-mc.folded) { padding-top: calc(var(--mt-row) + 6px); }
+html.mt .tl-mc.folded { margin: 0 var(--space-16) var(--space-20); padding: 12px 12px 18px; border-radius: 20px; }
+html.mt .tl-mc.folded .tl-mfold { color: var(--text-1); }
+html.mt.tl-page .tl .tl-mc.folded > a.tl-sum { margin: 0; }
+html.mt .tl-band:has(.tl-mc.folded)::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: var(--mt-row); background: var(--ground); }
+
+/* ---------- the buttons come and go with the bar (AC1) ----------
+   the tab bar's and the round button's glass is a layer inside each, so that the page's pointer, which is counted from
+   the tab bar's edge, stands still while the glass slips and fades */
+html.mt .tl .tl-tabbar, html.mt .tl .tl-round { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.mt .tl .tl-tabbar::after, html.mt .tl .tl-round::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none;
+  background: var(--glass-sheen), var(--glass-tint); box-shadow: var(--glass-inner), var(--glass-outer); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { html.mt .tl .tl-tabbar::after, html.mt .tl .tl-round::after { background: var(--glass-solid); } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { html.mt .tl .tl-tabbar::after, html.mt .tl .tl-round::after { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+html.mt-away .tl .tl-tabbar, html.mt-away .tl .tl-round, html.mt-away .tl-band > .tl-pills { pointer-events: none; }
+html.mt-away .tl-tabbar > *, html.mt-away .tl-tabbar::before, html.mt-away .tl .tl-tabbar::after,
+html.mt-away .tl-round > *, html.mt-away .tl-round::before, html.mt-away .tl .tl-round::after { opacity: 0; transform: translateY(12px); }
+html.mt-away .tl-band > .tl-pills { opacity: 0; transform: translateY(-12px); }
+html.mt-away .tl-mc:not(.folded)::after, html.mt-away .tl-band:has(.tl-mc.folded)::before { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  html.mt .tl-tabbar > *, html.mt .tl-tabbar::before, html.mt .tl .tl-tabbar::after, html.mt .tl-round > *, html.mt .tl-round::before, html.mt .tl .tl-round::after,
+  html.mt .tl-band > .tl-pills, html.mt .tl-mc::after, html.mt .tl-band::before { transition: opacity .25s var(--glass-ease), transform .25s var(--glass-ease); }
+}
+@media (prefers-reduced-motion: reduce) { html.mt-away .tl :is(.tl-tabbar, .tl-round) > *, html.mt-away .tl :is(.tl-tabbar, .tl-round)::before, html.mt-away .tl :is(.tl-tabbar, .tl-round)::after, html.mt-away .tl-band > .tl-pills { transform: none; } }
+
+/* ---------- the trial's own controls: plain, solid, and never faded ---------- */
+#mt, #mt * { box-sizing: border-box; }
+#mt { font: 400 14px/19px var(--font-sans); color: var(--text-1); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+#mt [hidden] { display: none; }
+#mt button { min-width: 0; min-height: 44px; margin: 0; padding: 0 6px; border: 1px solid var(--text-1); border-radius: 10px; background: var(--surface); color: var(--text-1); font: 600 14px/18px var(--font-sans); }
+#mt button:disabled { opacity: 1; border-style: dashed; }
+#ctl { position: fixed; z-index: 46; left: 176px; right: 80px; bottom: calc(27px + env(safe-area-inset-bottom, 0px)); display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 0; pointer-events: none; }
+#mt #ctl button { flex: 1 1 0; max-width: 72px; padding: 0; white-space: nowrap; pointer-events: auto; }
+#mt #ctl #help { flex: none; width: 60px; margin: 0 calc(50% - 30px); }
+#mt .told:not([hidden]) ~ #ctl #help { visibility: hidden; } /* the result has a button of its own for the steps */
+#mt #kind[aria-pressed="false"] { background: var(--text-1); color: var(--surface); }
+#mt .card { position: fixed; z-index: 60; left: 8px; right: 8px; max-width: 420px; margin: 0 auto; padding: 14px 16px; border-radius: 18px; background: var(--surface); box-shadow: 0 0 0 1px var(--control-border), 0 10px 30px #0005; }
+#mt .steps { top: calc(8px + var(--safe-top)); }
+#mt .told { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+#mt h1 { margin: 0 0 6px; font: 700 17px/22px var(--font-sans); }
+#mt ol { margin: 0 0 12px; padding: 0 0 0 20px; }
+#mt li + li { margin-top: 6px; }
+#mt .card p { margin: 0 0 6px; }
+#mt #answer { font: 700 17px/22px var(--font-sans); }
+#mt .soft { color: var(--text-2-on-field); }
+#mt .card p.two { display: flex; gap: 8px; margin: 10px 0 0; }
+#mt .two button, #mt #begin { flex: 1; width: 100%; }

@@ -2470,3 +2470,76 @@ options_considered: an entry each, which the digest has no room for
 decided_by: chief-of-staff (L-0070)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0178 — S-030's areas take its operating notes and the sheets' file, and its pull request carries S-031's trial page
+date: 2026-12-24
+type: ruling
+supersedes: []
+spec: S-030
+scope: P-005
+expires: never
+asked: S-030 AC7 asks for operating notes and a step in the weekly hand check, and the page's words about what the map leaves out stand in src/lib/tl-sheets.js; its "Areas touched" names none of the three. S-031's first step is a trial page for the owner's iPhone, which needs a preview.
+decision: S-030's areas are widened to the three files. S-031's trial page rides in its pull request, linked from nowhere and touching nothing of the desk's, so the owner has one merge and one deploy fewer. No criterion changes. The trial page of S-032 stays out until the owner has approved that plan.
+extends_scope: docs/handover/P-005/branch-map.md, docs/handover/P-005/ready-made-lists.md, src/lib/tl-sheets.js
+licenses_next: S-030's pull request, under the owner's verdict
+options_considered: a pull request of its own for the trial page, one more round for the owner
+decided_by: chief-of-staff (L-0070)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0179 — S-031 AC4: the top lane's name stands 16 px under its line, not 12
+date: 2026-12-24
+type: ruling
+supersedes: []
+spec: S-031
+scope: P-005
+expires: never
+asked: S-031 AC4 has the top lane's name "12 px down, just below the buttons' edge" and every word at 4.5 to 1 or more. At 12 px the buttons' own shadow, whose values S-028 AC8 fixes, falls on the name, and its grey number measures 4.24 in light. The table's 5.1 left the shadow out.
+decision: The name stands 16 px down and may end up to 22 px under its line. "Just below the buttons' edge" and 4.5 to 1 stand, so what the owner approved is kept and only the number that could not meet it gives way. Where the second row's name leaves no room, AC4's own rule holds: the title is shortened first and the number goes last.
+licenses_next: S-031's locked checks at 16 px, then its build
+options_considered: keep 12 px and draw the number in the name's darker colour there
+decided_by: chief-of-staff (L-0070)
+proposed_by: check-author
+reversibility: reversible
+
+## L-0180 — The owner approves S-032: the newest steps show first, tried on the iPhone before it is built, and the grey's own plan comes next
+date: 2026-12-24
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: (1) "May the page show the newest steps first, and the rest a few seconds later?" 1A. Yes; 1B. No, keep today's way. A yes also approves the changed words of S-027 and S-031 in the plan. Said with it: on a weak signal the grey, already past its 60 seconds, goes about 0.3 seconds later; the first rows show greyed before their file is fully checked, and go if the check fails; whether the owner's iPhone can read the file while it arrives is not known. (2) "Should shortening the grey be the next plan after this one?" 2A. Yes; 2B. Wait, and accept that the limit of 60 seconds stays missed until then.
+decision: 1A and 2A. S-032 is frozen. Its first step is one trial page on the owner's iPhone; if the answer is No, nothing more is built and it comes back to the owner. The trial page joins S-030's pull request, which L-0178 kept it out of until this yes. The grey on a weak signal gets its own plan next.
+licenses_next: S-032's freeze and its trial page; a plan for the grey on a weak signal
+options_considered: keep today's way; wait with the grey
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-24: "Merged and accept all as proposed", to the three questions with 1A, 2A and 3A proposed)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0181 — Pull requests older than the newest 300: the limit is accepted for now and mended after M7
+date: 2026-12-24
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: "Pull requests older than your newest 300." 3A. Accept the limit for now and fix it after M7; 3B. Fix it before M7 finishes.
+decision: 3A. The page reads the newest 300 pull requests in full; one older than those that is renamed after its merge, or closed without merging, keeps its old words on the page. It is mended after M7, and the locked check that waits on it stays skipped until then.
+licenses_next: M7's acceptance with this limit named
+options_considered: mend it before M7 finishes
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-24: "Merged and accept all as proposed", to the three questions with 1A, 2A and 3A proposed)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0182 — S-020's and S-025's readings, and the long grey's request, in one entry
+date: 2026-12-24
+type: ruling
+supersedes: [L-0093, L-0094, L-0095, L-0096, L-0097, L-0107, L-0110, L-0111, L-0176]
+scope: P-005
+expires: never
+asked: digest/p-005.md passed its 1,600 words with L-0180 and L-0181. Consolidate, changing no decision.
+decision: The readings of AC11, AC50, AC52, J1, J14 and rule (x) in the eight older entries superseded here still hold as those entries word them. The long grey's fix (L-0176) is merged with the owner's PASS (#622).
+licenses_next: S-030's pull request
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the rulings are those of the nine entries)
+proposed_by: chief-of-staff
+reversibility: reversible

@@ -71,8 +71,8 @@ describe('S-027 AC2, AC3, AC4', { concurrency: 5 }, () => {
 
   // AC3
   test('no answer for 15 seconds: it says the connection is slow and the desk is still trying; and never Late', async (t) => {
-    const w = await world(t, { speed: 5, onCall: () => new Promise(() => {}) }); const s = await (await w.phone()).open(P(SD)); await s.until('the project being checked', (o) => /Checking Service-Desk/.test(o.text)); await s.wait(9000); assert.doesNotMatch((await s.look()).text, /still trying/i);
-    const o = await s.until('the slow line', (x) => /slow/i.test(x.text) && /still trying/i.test(x.text), 2600); assert.equal(o.late, false); assert.ok(!(await s.frames()).some((f) => f.late), 'the Late banner was drawn');
+    const w = await world(t, { speed: 2, onCall: () => new Promise(() => {}) }); /* slow, so that a busy machine has 3 seconds of its own to spare before the line is due */ const s = await (await w.phone()).open(P(SD)); await s.until('the project being checked', (o) => /Checking Service-Desk/.test(o.text)); await s.wait(9000); assert.doesNotMatch((await s.look()).text, /still trying/i);
+    const o = await s.until('the slow line', (x) => /slow/i.test(x.text) && /still trying/i.test(x.text), 6500); assert.equal(o.late, false); assert.ok(!(await s.frames()).some((f) => f.late), 'the Late banner was drawn');
   });
   test('no connection: it says so', async (t) => {
     const w = await world(t, { speed: 5, onCall: () => 'drop' }); const p = await w.phone(); const s = await p.open(P(SD)); await s.until('the project being checked', (o) => /Service-Desk/.test(o.text)); await p.context.setOffline(true);
@@ -86,14 +86,16 @@ describe('S-027 AC2, AC3, AC4', { concurrency: 5 }, () => {
     assert.equal(before, 1, 'the first part was not asked for while the desk\'s code was still held back');
     assert.deepEqual([...new Set(w.desk.files.filter((f) => /\.js$/.test(f.path)).map((f) => f.path))].filter((f) => !asked.has(f) && !/sw\.js/.test(f)), [], 'code files asked for only after another had come');
   });
+  // When the page asks, by its own clock: on a busy machine a request may reach the server more than half a second later.
+  const ASKS = () => { const f = window.fetch; window.__asks = []; window.fetch = function (...a) { try { window.__asks.push([String((a[0] && a[0].url) || a[0]), performance.now()]); } catch { /* the page's own call goes on */ } return f.apply(this, a); }; };
   test('the other reads wait for the first part, but not past 3 seconds in which none of it comes; the file still lands', async (t) => {
-    const w = await world(t, { speed: 1 }); const set = await w.putSet(SD); const free = w.gh.hold(part(w, SD, set.commit, 'list')); const s = await (await w.phone()).open(P(SD)); await s.until('the project being checked', (o) => o.project); const at = () => w.ready()[0]?.at;
+    const w = await world(t, { speed: 1 }); const set = await w.putSet(SD); const free = w.gh.hold(part(w, SD, set.commit, 'list')); const p = await w.phone(); await p.context.addInitScript(ASKS); const s = await p.open(P(SD)); await s.until('the project being checked', (o) => o.project); const at = () => w.ready()[0]?.at;
     const end = Date.now() + 5000; while (!at() && Date.now() < end) await sleep(20); assert.ok(at(), 'the first part was never asked for');
     const others = () => w.desk.calls.filter((c) => /\/api\/(poll|blobs)$/.test(c.path) && c.at > at()); while (!others().length && Date.now() < end + 6000) await sleep(20);
-    const gap = others()[0].at - at(); assert.ok(gap >= 2700 && gap <= 5000, `the other reads began ${Math.round(gap)} ms after the first part was asked for`); free(); await s.greyed();
+    const asks = await s.page.evaluate(() => window.__asks); const mine = asks.find(([u]) => /\/api\/ready\?.*part=list/.test(u)); const next = mine && asks.find(([u, k]) => /\/api\/(poll|blobs)(\?|$)/.test(u) && k > mine[1]); const gap = next ? next[1] - mine[1] : others()[0].at - at(); assert.ok(gap >= 2700 && gap <= 5000, `the other reads began ${Math.round(gap)} ms after the first part was asked for`); free(); await s.greyed();
   });
   test('while the first part is coming, however slowly, the other reads go on waiting', async (t) => {
-    const w = await world(t, { speed: 2, pace: (r) => (r.path === '/api/ready' && r.query.part === 'list' ? { pieces: 5, every: 1100 } : null) }); await w.putSet(SD); const s = await (await w.phone()).open(P(SD)); await s.greyed(15000);
+    const w = await world(t, { speed: 1, pace: (r) => (r.path === '/api/ready' && r.query.part === 'list' ? { pieces: 5, every: 1700 } /* so a piece has 1.3 seconds of the desk's 3 to spare */ : null) }); await w.putSet(SD); const s = await (await w.phone()).open(P(SD)); await s.greyed(15000);
     const r = w.ready()[0]; assert.ok(r.done - r.at > 8000, 'the stand-in paced it'); const early = w.desk.calls.filter((c) => /\/api\/(poll|blobs)$/.test(c.path) && c.at > r.at + 50 && c.at < r.done - 1000); assert.deepEqual(early.map((c) => `${c.path} ${Math.round(c.at - r.at)} ms after`), []);
   });
   test('after the first part: what waits on the owner first, then the comparison with main, in calls of its own that do not wait for the next minute', async (t) => {

@@ -2602,3 +2602,18 @@ options_considered: none; the plan says what each answer leads to
 decided_by: chief-of-staff (L-0070), on the owner's screenshot and recording of 2026-12-24
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0187 — S-033's second part: Service-Desk's workflow first, the server measured at once, then the other two projects
+date: 2026-12-24
+type: ruling
+supersedes: []
+spec: S-033
+scope: P-005
+expires: never
+asked: specs/S-033.md:91 has the server's processor time for a real packed file noted on the preview "before any workflow change is put to the owner". The server sends only a packed file that a project's job put up, and no job packs until its workflow changes, so this can't be done as written.
+decision: The desk's code is merged first; phones then ask for the packed file and get today's. The time the server needs for today's records, which are larger and handled the same way, is read before Service-Desk's workflow change is put to the owner. That change comes next, and the time for the packed file is read at once. Only at 10 ms or under are the other two projects' changes put to the owner. Over 10 ms, the packed files are taken off the release and Service-Desk's workflow goes back. The rule "over 10 ms, stop" stands. s033d-job is red until Service-Desk's change is in.
+licenses_next: the desk's pull request for the second part, then Service-Desk's workflow change, each under the owner's verdict
+options_considered: a packed file put up by hand, which the server rightly refuses to send
+decided_by: chief-of-staff (L-0070)
+proposed_by: builder
+reversibility: reversible

@@ -752,6 +752,11 @@ html.tl-page .tl a.tl-bllink { display: inline-flex; align-items: center; gap: 2
 .tl-mrow { position: relative; display: flex; align-items: center; gap: var(--space-8); min-height: 44px; margin: 0 52px 0 var(--space-16); }
 .tl-mc.folded > .tl-mrow { margin: 0; }
 html.tl-page .tl .tl-mc.folded > .tl-mrow > a.tl-sum, .tl-mc.folded > .tl-mrow > .tl-checking { box-sizing: border-box; min-height: 44px; padding-top: var(--space-16); }
+/* folded, a line in two forms takes its short one where the long one would not stand on one line: the slim card keeps its height */
+@media (max-width: 419px) { .tl-mc.folded .tl-sum.two .l.long { display: none; } .tl-mc.folded .tl-sum.two .l.short { display: block; } }
+/* a project the desk can't show has no line, and no row to stand empty */
+.tl-mc.norow > .tl-mchip { bottom: 22px; }
+.tl-mc.folded.norow { padding-top: var(--space-16); }
 .tl-mc.folded > .tl-mbroken { min-height: 20px; }
 html.tl-page .tl .tl-mrow > a.tl-sum { flex: 1; min-width: 0; min-height: 44px; margin: 0; padding: 0; border: 0; box-sizing: border-box; color: var(--text-1); font: 600 14px/18px var(--font-sans); }
 .tl-mrow > .tl-checking { flex: 1; min-width: 0; gap: var(--space-8); margin: 0; font: 600 12px/14px var(--font-sans); color: var(--text-1); }

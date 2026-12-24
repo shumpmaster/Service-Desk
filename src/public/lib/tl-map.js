@@ -502,10 +502,11 @@ export function cutCounts(mm, rows) {
 
 // ---------- ProjectSummary's line ----------
 /**
- * Whether the card carries ProjectSummary's line (piece 14's, tl-ahead.js): once the project is read, waiting or quiet.
- * Being read, ProjectStates' words stand in its place; unreadable, its block above the list says so once (S-025 AC6, AC16).
+ * Whether the card carries ProjectSummary's line (piece 14's, tl-ahead.js): once the project is read, waiting or quiet, and
+ * while it can't be read, "Can't read since <time> · tap for what to do" (S-020 AC16, L-0195), what that means in the block
+ * above the list. Being read, ProjectStates' words stand in its place (S-025 AC6).
  */
-export const summaryShown = (m) => ['waiting', 'quiet'].includes(summaryLine(m).state);
+export const summaryShown = (m) => { const { state } = summaryLine(m); return state === 'waiting' || state === 'quiet' || (state === 'cant' && !m.noList); };
 
 // ---------- the drawing ----------
 
@@ -734,13 +735,17 @@ const grounds = () => [n('i', { class: 'tl-mg', 'aria-hidden': 'true' }), n('i',
  */
 export function brokenCard(words, row, was) {
   const said = n('p', { class: 'tl-mbroken', 'data-k': 'tl-map-broken' }, words);
-  if (!was) return n('section', { class: 'tl-mc folded', 'data-k': 'tl-map', 'aria-label': 'The map' }, grounds(), rowNode(row, null), said);
-  return n('section', { class: `tl-mc${was.down ? ' lower' : ''}`, 'data-k': 'tl-map', 'aria-label': 'The map' }, grounds(),
+  const bare = row ? '' : ' norow';
+  if (!was) return n('section', { class: `tl-mc folded${bare}`, 'data-k': 'tl-map', 'aria-label': 'The map' }, grounds(), rowNode(row, null), said);
+  return n('section', { class: `tl-mc${was.down ? ' lower' : ''}${bare}`, 'data-k': 'tl-map', 'aria-label': 'The map' }, grounds(),
     n('div', { class: 'tl-bm-vp' }, n('svg', { class: 'tl-bm-stand', width: '1', height: String(was.h), 'aria-hidden': 'true' }), said), n('i', { class: 'tl-mt', 'aria-hidden': 'true' }), rowNode(row, null));
 }
 
-/** The row at the card's foot, 44 high: the line (or what is being read, in its place), and the filter. */
-const rowNode = (line, filter) => n('div', { class: 'tl-mrow' }, line, filter);
+/**
+ * The row at the card's foot, 44 high: the line (or what is being read, in its place), and the filter. Never empty: null for
+ * a project the desk can't show, which has no line, and the card then ends without it, unless a filter is on, to be taken off.
+ */
+const rowNode = (line, filter, on = false) => (line || on ? n('div', { class: 'tl-mrow' }, line, filter) : null);
 
 /**
  * MapCard: the branch map (or, folded, its one line), the row under it with ProjectSummary's line (piece 14's) and
@@ -756,18 +761,19 @@ export function mapNode(m, mm, counts, atNumber = null, ahead = null, said = nul
   const handle = n('button', { type: 'button', class: 'tl-mhd', 'data-map-fold': 'yes', 'aria-label': MAP_WORDS.fold, 'aria-expanded': String(!st.folded) });
   // a first open with nothing read yet: the row alone, under the buttons
   if (!m.parts.main) return n('section', { class: 'tl-mc bare', 'data-k': 'tl-map', 'aria-label': 'The map' }, grounds(), n('i', { class: 'tl-mt', 'aria-hidden': 'true' }), rowNode(line, null));
-  if (st.folded) return n('section', { class: 'tl-mc folded', 'data-k': 'tl-map', 'aria-label': 'The map, folded' }, grounds(), rowNode(line, null), foldLine(mm, atNumber), handle);
+  if (st.folded) return n('section', { class: `tl-mc folded${line ? '' : ' norow'}`, 'data-k': 'tl-map', 'aria-label': 'The map, folded' }, grounds(), rowNode(line, null), foldLine(mm, atNumber), handle);
   // MilestoneSelect v56: "2.2 M6 ×", the number and the code (its short name where no code is on record), its whole name
   // in the chip's title
   const chip = mm.chip ? n('p', { class: 'tl-mchip', title: [mm.chip.number, mm.chip.title, mm.chip.code].filter(Boolean).join(' ') },
     n('span', { class: 'cw' }, n('span', { class: 'no' }, `${mm.chip.number} `), mm.chip.code ? n('span', { class: 'code' }, mm.chip.code) : shortNames([mm.chip.title])[0]),
     n('button', { type: 'button', 'data-map-sel': 'none', 'aria-label': `${MAP_WORDS.clearSel}, ${mm.chip.number}` }, icon('close'))) : null;
   const down = downOf(mm.base);
-  return n('section', { class: `tl-mc${down ? ' lower' : ''}${st.cut !== 'all' || st.off.size ? ' filtering' : ''}${said ? ' says' : ''}`, 'data-k': 'tl-map', 'aria-label': 'The map' }, grounds(),
+  const on = st.cut !== 'all' || st.off.size > 0;
+  return n('section', { class: `tl-mc${down ? ' lower' : ''}${line || on ? '' : ' norow'}${on ? ' filtering' : ''}${said ? ' says' : ''}`, 'data-k': 'tl-map', 'aria-label': 'The map' }, grounds(),
     // the frame keeps its elements across a redraw that draws the same (data-sig, and its markup as `keep`;
     // timeline.js domOf; S-025 AC5)
     frameNode(mm), ahead && !ahead.reading ? planFrame(ahead, mm.base, m.name, down) : null,
-    n('i', { class: 'tl-mt', 'aria-hidden': 'true' }), rowNode(line, filterNode(mm, counts)), chip, handle);
+    n('i', { class: 'tl-mt', 'aria-hidden': 'true' }), rowNode(line, filterNode(mm, counts), on), chip, handle);
 }
 
 // ---------- on the page ----------

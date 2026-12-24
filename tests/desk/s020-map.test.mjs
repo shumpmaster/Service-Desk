@@ -105,7 +105,7 @@ test('ProjectSummary: its row\'s state as piece 14 gives it: waiting, else quiet
   assert.equal(state(pageModel(base({ files: {}, levels: [] }))), 'tl-sum quiet');
 });
 
-test('ProjectSummary: being read, the card\'s row says so in the line\'s place, once; unreadable, it draws no line (S-025 AC6, S-031 AC6, L-0093)', () => {
+test('ProjectSummary: being read, the card\'s row says so in the line\'s place, once; unreadable, it says since when (S-025 AC6, S-031 AC6, L-0093, L-0195)', () => {
   const r = pageModel(base({ events: null, levels: [], runsActive: null }));
   assert.ok(sumRow(r) === null, 'drawn, and it should not be: sumRow(r)');
   assert.equal((textOf(pageNode(r)).match(/Checking Desk…/g) || []).length, 1);
@@ -116,9 +116,9 @@ test('ProjectSummary: being read, the card\'s row says so in the line\'s place, 
   const kept = '2026-12-10T14:00:00Z';
   for (const now of ['2026-12-10T14:05:00Z', '2026-12-10T14:09:00Z']) {
     const c = pageModel(base({ now, read: { ok: now, failed: kept, failing: true }, keptAt: kept }));
-    assert.ok(sumRow(c) === null, `at ${now}`);
-    assert.equal(pagePlaces(c)['project summary'], null);
-    assert.equal((textOf(pageNode(c)).match(/Can’t read since 8:00 am/g) || []).length, 1, 'said once, by the block');
+    assert.ok(sumRow(c) !== null, `at ${now}`);
+    assert.equal(pagePlaces(c)['project summary'], 'Can’t read since 8:00 am · tap for what to do');
+    assert.match(textOf(find(pageNode(c), byK('tl-page-cant'))), /^Can’t read since 8:00 am/, 'the block above the list keeps its own words');
   }
   assert.ok(sumRow(pageModel(base({ cantShow: true }))) === null, 'drawn, and it should not be: sumRow(pageModel(base({ cantShow: true })))');
 });

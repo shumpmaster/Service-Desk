@@ -1395,6 +1395,8 @@ function stateNode(m) {
  */
 function checkingNode(m) {
   if (!m.asOf && !(m.state === 'checking' && m.line)) return null;
+  // a read that failed says so itself, in the summary's line (L-0195); but why a ready-made list stays grey, and no connection, first
+  if (m.state === 'cant' && !m.asOf.cant && !m.pullsFailed && m.net !== 'offline') return null;
   const net = m.net === 'offline' ? PAGE_WORDS.offline : m.net === 'slow' ? PAGE_WORDS.slow : null;
   let said;
   if (m.asOf) {

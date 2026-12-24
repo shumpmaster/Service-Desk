@@ -156,6 +156,52 @@ test('S-031 AC8: a map that can\'t be drawn says so in its place, as tall as it 
   assert.ok(all(card(model({ view })), byK('tl-branch-map')).length === 1, 'mended, the next drawing has it');
 });
 
+test('S-020 AC16, L-0195: while a project can\'t be read the card\'s row says since when, with the bad dot, its tap to About; the block above the list keeps its own words', () => {
+  const kept = '2026-12-10T14:00:00Z';
+  const cant = (over = {}) => model({ read: { ok: kept, failed: NOW, failing: true }, keptAt: kept, ...over });
+  const line = (m) => all(all(card(m), has('tl-mrow'))[0], byK('tl-summary'))[0];
+  const forms = (a) => ['long', 'short'].map((k) => textOf(all(a, has(k))[0]));
+  for (const over of [{}, { asOf: { at: kept, cant: false } }, { net: 'slow', asOf: { at: kept, cant: false } }, { view: { open: new Set(), pages: 1, map: { folded: true } } }]) {
+    const m = cant(over);
+    const a = line(m);
+    const [long, short] = forms(a);
+    assert.match(long, /^Can.t read since 8:00 am · tap for what to do$/, JSON.stringify(over));
+    assert.match(short, /^Can.t read since 8:00 am$/);
+    assert.ok(has('bad')(a) && has('two')(a));
+    assert.match(a.attrs.href, /\/s\/about\//);
+    const block = textOf(all(pageNode(m), byK('tl-page-cant'))[0]);
+    assert.match(block, /^Can.t read since 8:00 am .*even something that waits on you/);
+    assert.match(block, /Try again.*Open on GitHub/);
+  }
+  // why a ready-made list stays grey, and no connection, are said first
+  const row = (m) => textOf(all(card(m), has('tl-mrow'))[0]);
+  assert.match(row(cant({ asOf: { at: kept, cant: true } })), /Can.t check whether this list was withdrawn, so it stays grey\./);
+  assert.match(row(cant({ asOf: { at: kept, cant: false }, net: 'offline' })), /There is no connection\./);
+  // with the map broken too, the same line at its foot
+  brokenToo(cant, line, forms);
+});
+
+/** The map failing on a page that can't be read either: the line is there all the same. */
+function brokenToo(cant, line, forms) {
+  const error = mock.method(console, 'error', () => {});
+  try {
+    const m = cant();
+    Object.defineProperty(m.mm, 'base', { get() { throw new Error('the map is broken'); } });
+    assert.match(forms(line(m))[0], /^Can.t read since 8:00 am/);
+  } finally { error.mock.restore(); }
+}
+
+test('S-031 AC4: a project the desk can\'t show has no line, so the card has no row; with a filter on it has one, to take it off', () => {
+  const error = (map) => model({ cantShow: true, view: { open: new Set(), pages: 1, map } });
+  for (const map of [{}, { folded: true }]) {
+    const c = card(error(map));
+    assert.equal(all(c, has('tl-mrow')).length, 0);
+    assert.ok(has('norow')(c));
+  }
+  const on = card(error({ cut: 'review' }));
+  assert.ok(all(on, has('tl-mrow')).length === 1 && all(on, has('tl-fx')).length === 1 && !has('norow')(on));
+});
+
 // ---------- the buttons go and come with the bar ----------
 const step = (id) => ({ project: REPO, id, kind: 'question', name: 'Question', title: `About ${id}`, due_at: NOW, changed_at: NOW, open_key: id, holds_up: NR });
 const home = (ids) => homeModel({ now: NOW, projects: [{ project: REPO, read: { ok: NOW, failed: null }, events: [] }], waiting: ranked(ids.map(step)) });

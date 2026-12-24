@@ -2,7 +2,7 @@
 
 Measured and run on build/builder/S-030-join at 0ed69e87: S-030's build (e52076e3 and the mend of the grey's name), the long grey's mend (#622, 72f1afa5) and S-032's trial page (7d8f0ebe), over main cab277a7.
 
-What this pull request holds is build/builder/S-031-clean at 25aad8c3: the same build without S-032's trial page, whose plan is not approved yet, and with S-031's. In src/ and tests/ nothing else differs, src/joined.json included. The reviews name commits of the earlier join; they were passed on the same files.
+What this pull request holds is build/builder/S-032-first at 56458ede: the same build on main with #622, with S-031's trial page, and with S-032's again after the owner approved that plan (L-0180); its page now says No only when all three tries fail. In src/ and tests/ nothing else differs, src/joined.json included. The reviews name commits of the earlier join; they were passed on the same files.
 
 ## Opening times, 24 December
 Joined copies in Chromium on a phone slowed four times, nothing else running. Service-Desk's real list with its pull requests; the branches in turns with #622 alone.

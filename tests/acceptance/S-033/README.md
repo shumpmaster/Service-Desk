@@ -17,7 +17,7 @@ Like S-027's, these checks open the real desk in a real browser and read the scr
 | s033d-records.test.mjs | AC1 for the records; `join-test: S-033/J2` | the same | 45 s |
 | s033d-steady.test.mjs | AC1, Service-Desk's own records at 0.4 Mbit/s | the records are given up after 90 seconds, still arriving | 65 s |
 | **Part 2** | | | |
-| s033d-page.test.mjs | AC2 to AC4 on the phone; `join-test: S-033/J1` | the page never asks for the packed file | 20 s, red 70 s |
+| s033d-page.test.mjs | AC2 to AC4 on the phone; `join-test: S-033/J1` | the page never asks for the packed file | 27 s, red longer |
 | s033d-server.test.mjs | AC4, which form the server sends; `join-test: S-033/J1` | the server refuses the new question | 2 s |
 | s033d-maker.test.mjs | AC5 and AC6; `join-test: S-033/J1` | nothing is packed | 30 s |
 | s033d-weekly.test.mjs | AC5 and AC6, the weekly check's own script over a release | the script reads the two gzipped files alone | 7 s |
@@ -26,7 +26,7 @@ Like S-027's, these checks open the real desk in a real browser and read the scr
 
 **s033d-job stays red until Service-Desk's workflow change is in,** and that is the owner's to approve (.github/workflows is outside the Builder's lane). It runs the workflow's own steps with a stand-in for `gh`. `S033D_WORKFLOW=<file>` runs it on another project's workflow, for the other two approvals. It needs `jq` and Python's `yaml`.
 
-The page's clock runs 6 times the wall's (4 in the last), timers and all, so nobody waits 90 real seconds. "30 seconds" is held as 28 to 37 on that clock: a second the machine loses counts as six. **On a busy machine run a red file alone before believing it.**
+The page's clock runs 6 times the wall's (4 in the last, 5 on the phone's checks of the packed file, 3 with an older server), timers and all, so nobody waits 90 real seconds. "30 seconds" is held as 28 to 37 on that clock: a second the machine loses counts as six. **On a busy machine run a red file alone before believing it.**
 
 **These pass today, and must go on passing:** a connection lost half way ends the request then and there (records); a phone that can't open the packed file asks for today's (page); a phone that doesn't ask gets today's (server); a set with no packed file goes up as two files (job); the weekly check finds nothing in a true set, with a packed file or without (weekly).
 

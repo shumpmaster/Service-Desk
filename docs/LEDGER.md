@@ -2647,3 +2647,18 @@ options_considered: put the change to the owner on the mixed chart (L-0187's sto
 decided_by: chief-of-staff (L-0070)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0190 — The list test counts as a yes, so S-032 is built
+date: 2026-12-24
+type: decision
+supersedes: []
+spec: S-032
+scope: P-005
+expires: never
+asked: S-032's trial on the owner's iPhone said "Too fast to tell" (L-0186). 5A: count it as a yes, since in all three tries the first part could be read well before half way. 5B: try once more on a weaker signal.
+decision: 5A. The owner's words: "Yes 5a". The trial counts as a yes and S-032 is built, in its plan's order. If the phone turns out to hold the list back on a slow line, the page waits for the whole list, as today.
+licenses_next: S-032's build, after S-031's, as its plan says
+options_considered: 5B
+decided_by: owner (chat, 2026-12-24)
+proposed_by: chief-of-staff
+reversibility: reversible

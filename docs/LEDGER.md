@@ -2752,3 +2752,19 @@ options_considered: open the panel under its button, which leaves too little roo
 decided_by: chief-of-staff (L-0070)
 proposed_by: design-reviewer
 reversibility: reversible
+
+## L-0197 — S-030's name and line checks follow S-031's map, and a lower lane's title gives way so the top lane keeps its number
+date: 2026-12-24
+type: reading
+supersedes: []
+spec: S-031
+scope: P-005
+expires: never
+extends_scope: tests/acceptance/S-030/s030-lib.mjs, tests/acceptance/S-030/s030-names.test.mjs
+asked: Eight cases in three of S-030's locked files are red on S-031's build and green without it (s030-lanes, s030-merges, s030-names). S-031's plan said, by reading only, that one line would change. May the checks change further? And at 900 px wide, may #711's title in the second row be cut so that #721 above it shows its number at all?
+decision: The Check author changes s030-lib.mjs and s030-names.test.mjs only where S-031 changes what they measure. The top lane's name may end up to 22 px under its line (L-0179). A lane behind the top row's buttons is a faint trace there, by AC4, and isn't held to 3 to 1. A name is read against its own casing, as AC4's table has it. Everything else those files hold stays, and the Critic reads the change. On the two names: yes. S-030 AC3 shortens a title first and drops the number last, and AC4 shows as much of each name as fits, so no lane loses its number while a neighbour keeps a long title. The lower title gives up only what the top lane's number needs. Where both fit, nothing is cut.
+licenses_next: the mend of the two files, then S-031's pull request
+options_considered: keep the lower title whole and leave the top lane without a name there
+decided_by: chief-of-staff (L-0070)
+proposed_by: builder
+reversibility: reversible

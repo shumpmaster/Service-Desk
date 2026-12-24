@@ -2381,3 +2381,17 @@ options_considered: all of it now, which would rework the top twice
 decided_by: chief-of-staff (under L-0070)
 proposed_by: design-reviewer
 reversibility: reversible
+
+## L-0172 — The owner chooses the Lighter glass and approves S-031: fading buttons, and the map in glass to the top with its branches behind the buttons
+date: 2026-12-24
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: (1) "Which glass?" A. Lighter; B. Lightest; C. Today's. It goes in with the smaller cards (S-028), whatever the answer to 2. (2) "Do you approve the fading buttons and the taller map, and where should the branches go?" A. Yes, behind the top buttons; B. Yes, below the buttons; C. Yes, "Slides up"; D. Not yet. A yes also means: the filter button moves to the map's foot; the map is glass, slightly more solid than today, touches the top and sides, and turns plain while a menu or the Needs you panel is open; it greys instead of going blank while it is checked; the list still shows if the map breaks.
+decision: 1A and 2A. S-028 AC8 takes the Lighter values. S-031 is frozen and built after S-028 and S-030. Its first step is two short scrolling recordings on the owner's iPhone; if the glass map scrolls less smoothly, the work stops and the owner is asked.
+licenses_next: S-028 finished with the Lighter glass; S-031's freeze and its locked tests
+options_considered: Lightest and today's glass; branches below the buttons; a map that slides up; not yet
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-24: "1A and 2A", to the two questions above)
+proposed_by: chief-of-staff
+reversibility: reversible

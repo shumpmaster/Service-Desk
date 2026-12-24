@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-24: 113 active rulings and 0 kills, from 193 ledger entries.
+As of 2026-12-24: 114 active rulings and 0 kills, from 194 ledger entries.
 
 ## Active rulings
 
@@ -85,6 +85,7 @@ As of 2026-12-24: 113 active rulings and 0 kills, from 193 ledger entries.
 | L-0192 | The owner's PASS on #626, whose first words were that one limit is missed and that a PASS accepts it: an occasional call over 10 … | 2026-12-24 | never |
 | L-0193 | Their work is on main, and the owner's words stand in them. Still in force: S-019, S-022, S-023, S-024 and S-028 stay frozen as approved, … | 2026-12-24 | never |
 | L-0194 | The owner: "1. Looks perfect 2. Yes 3. 17 pro max" (iOS 27.3). Both recordings sent (8:59 and 12:42) show the map as glass; the … | 2026-12-24 | never |
+| L-0195 | The line says what S-020 AC16 and the approved drawings (ProjectStates, ProjectSummary) give it: "Can't read since 9:14 am · tap for what to do", … | 2026-12-24 | never |
 
 ### project
 | ID | Decision | Since | Expires |

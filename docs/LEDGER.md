@@ -2721,3 +2721,19 @@ options_considered: ask the owner for the solid recording once more
 decided_by: chief-of-staff (L-0070), on the owner's answers and recordings of 2026-12-24
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0195 — When a project can't be read, the line in the map's card says so; S-031's areas take in the joined file's record
+date: 2026-12-24
+type: ruling
+supersedes: []
+spec: S-031
+scope: P-005
+expires: never
+extends_scope: src/joined.json
+asked: S-031 keeps the line at the foot of the map's card 44 px tall at all times, so while a project can't be read it stands empty: the build leaves the words to the block above the list. What does it say? And may S-031's build change src/joined.json, which its areas don't name?
+decision: The line says what S-020 AC16 and the approved drawings (ProjectStates, ProjectSummary) give it: "Can't read since 9:14 am · tap for what to do", with the red dot. The block above the list keeps its own words on what that means, with Try again and Open on GitHub. That both hold the time is as approved, and L-0093 still says which time. S-031's areas are widened to src/joined.json, which the build tool writes whenever the page's code changes. No criterion changes.
+licenses_next: S-031's build
+options_considered: leave the line empty, as built
+decided_by: chief-of-staff (L-0070)
+proposed_by: builder
+reversibility: reversible

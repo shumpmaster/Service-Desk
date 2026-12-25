@@ -3,6 +3,7 @@
 // truly does not read, and one its reads gave up says so. Every record here is made up.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { homeModel } from '../../src/lib/tl-home.js';
 import { overlayOf, PAGE_WORDS } from '../../src/lib/tl-page.js';
 import { SHEET_WORDS } from '../../src/lib/tl-sheets.js';
@@ -202,3 +203,40 @@ for (const [way, [address, go]] of Object.entries(WAYS)) {
     }
   });
 }
+
+/** sandbox.js's own patch in place, by which every redraw reaches the screen, taken from its source as written. */
+function realMorph() {
+  const src = readFileSync(new URL('../../src/public/sandbox.js', import.meta.url), 'utf8');
+  const onAt = src.indexOf('function on(el, type, fn) {');
+  const [from, to] = [src.indexOf('const tagOf = (n) =>'), src.indexOf('/** Every element under `root`')];
+  assert.ok(onAt > 0 && from > 0 && to > from, 'the patch is where sandbox.js keeps it');
+  // eslint-disable-next-line no-new-func
+  return new Function(`${src.slice(onAt, src.indexOf('\n}\n', onAt) + 3)}\n${src.slice(from, to)}\nreturn morphChildren;`)();
+}
+test('"Open on GitHub" keeps the keyboard\'s place when the open card changes its words, and when its text arrives', async () => {
+  const morphChildren = realMorph();
+  const TEXT = '# Which bell?\n\n*Written by the Chief of Staff (session_1).*\n\n## Why\n\nAll of its words.\n';
+  const states = { coming: {}, offline: { net: 'offline' }, failed: { state: 'failed' }, notRead: { state: null } };
+  const dom = installDom(AT_FILE);
+  try {
+    const { createTimeline } = await import(`../../src/public/timeline.js?s032f=${Date.now()}`);
+    const link = () => [...dom.document.querySelectorAll('[data-k="tl-reader"] a')].find((a) => a.textContent.includes(SHEET_WORDS.openGitHub));
+    for (const [from, first] of Object.entries(states)) {
+      for (const [to, next] of Object.entries({ ...states, text: { text: TEXT }, 'text and the whole list': { head: false, text: TEXT } })) {
+        const tl = createTimeline(memoryStore(), { fresh: true });
+        const page = dom.document.createElement('main');
+        const drawn = (over) => { const m = dom.document.createElement('main'); m.append(tl.view(AT_FILE, worldOf(over)).node); return m; };
+        dom.document.body.append(page);
+        morphChildren(page, drawn(first));
+        const was = link();
+        was.focus();
+        morphChildren(page, drawn(next));
+        assert.equal(link() === was && dom.document.activeElement === was, true, `${from} to ${to}: the keyboard's place is lost`);
+        only(dom.document.querySelector('[data-k="tl-reader"]').textContent, to.startsWith('text') ? null : to, `${from} to ${to}`);
+        dom.document.body.removeChild(page);
+      }
+    }
+  } finally {
+    dom.restore();
+  }
+});

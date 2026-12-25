@@ -145,12 +145,14 @@ export async function bytesOf(res, onBytes, piece = null) {
   return out;
 }
 
+const FAILS = 3; // failed so many times running, what is asked for can't be had now
+
 /**
  * One project's asking. `o`: { repo, ask, clock, shown() (its page is on the screen), online(), usable(value) (a first
  * part this desk can draw), withdrawn(id) (the stop record, as read so far, names it), noSets() (it withdraws them all),
  * headAllowed(id, head) (a list's head may be drawn), change(what) }, `what` being
  * 'head' (the head of a first part to draw while the rest of it comes, S-032), 'headless' (its rows go), 'first' (a first part to draw), 'second' (its second part landed), 'dropped' (its rows go), 'fallback' (today's
- * reading starts) or 'free' (the other reads wait no longer).
+ * reading starts), 'failing' (what is asked for can't be had now) or 'free' (the other reads wait no longer).
  */
 export function createReadySet(o) {
   const { clock } = o;
@@ -271,6 +273,7 @@ export function createReadySet(o) {
       next = r.retryAfter != null ? now + r.retryAfter * 1000 : fails === 1 && !z.fallback ? now : now + (z.fallback && !z.first ? LATE_MS : AGAIN_MS);
       // a request lost with the connection is made again as soon as it is back
       if (!o.online()) { next = now; fails = 0; }
+      if (fails === FAILS) o.change('failing');
       turn();
       return;
     }
@@ -327,6 +330,8 @@ export function createReadySet(o) {
   }
   return {
     z, turn, refuse,
+    /** What it still needs was asked for three times running and not had, though it is asked for again. */
+    failing: () => fails >= FAILS && z.on && !z.over && due() !== null,
     /** The stop record, read since, names the set whose head is drawn: its rows go, and the request for it is let go. */
     refuseHead(why) {
       if (!z.head) return;

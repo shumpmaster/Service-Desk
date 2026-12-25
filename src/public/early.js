@@ -21,7 +21,7 @@
     // an address may name a project by its name alone (J13)
     if (repo.indexOf('/') < 0) repo = OWNER + '/' + repo;
     if (!/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(repo)) return;
-    var early = { repo: repo, at: Date.now(), last: null, onBytes: null, kept: null, done: null, end: null };
+    var early = { repo: repo, at: Date.now(), last: null, onBytes: null, headers: null, parts: null, onPart: null, kept: null, done: null, end: null };
     var name = repo.split('/')[1];
     // whether a list is kept: only that it is there is looked at, so it takes a few milliseconds
     var kept = new Promise(function (ok) {
@@ -69,11 +69,13 @@
         { credentials: 'same-origin', redirect: 'manual', cache: 'no-store', priority: 'high', signal: ctl.signal }).then(function (res) {
         bytes();
         if (res.status !== 200) return { status: res.status, headers: res.headers, bytes: null };
-        var parts = [];
+        // S-032: the desk reads the list's head from the pieces, those that came before it had loaded too
+        var parts = early.parts = [];
+        early.headers = res.headers;
         var n = 0;
         var r = res.body.getReader();
         return r.read().then(function next(x) {
-          if (!x.done) { bytes(); parts.push(x.value); n += x.value.length; return r.read().then(next); }
+          if (!x.done) { bytes(); parts.push(x.value); n += x.value.length; if (early.onPart) early.onPart(x.value); return r.read().then(next); }
           var out = new Uint8Array(n);
           var at = 0;
           parts.forEach(function (p) { out.set(p, at); at += p.length; });

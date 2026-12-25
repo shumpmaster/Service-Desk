@@ -9,6 +9,8 @@ For S-027 AC9 (specs/S-027.md). The rest of the timeline's notes (S-020 AC45) co
 | You see | It means |
 |---|---|
 | "As of 11:42 am, checking for anything newer", grey rows | This is the ready-made list, true at that time. Your phone is reading what came after it. |
+| "Some steps here are still loading…" | Only the front of a long list is here: its newest steps, and those round each step that waits on you. The rest is on its way, and takes its place by itself. Every count on the page is already the whole list's. |
+| "still loading", on home, the bell, a plan or the AI sessions | The same: what is missing comes with the rest of the list. Nothing is counted until then. |
 | Rows no longer grey | Everything newer has been read in, and the list has not been withdrawn. |
 | "As of 11:42 am. Can't check whether this list was withdrawn, so it stays grey." | The desk can't read the record that says which lists to distrust. The rows were true at that time; don't rely on them for what is newest. |
 | "As of 11:42 am. Can't read Service-Desk's pull requests since 11:43 am, so it stays grey." | GitHub is not giving the desk that project's pull requests, so one merged since may be missing. The desk keeps asking, and the grey goes once it has them. |
@@ -25,6 +27,13 @@ Each project's repository has a job, `desk-ready-list`, and a release of the sam
 - `<version>-<commit>-list.json.gz`, the list;
 - `<version>-<commit>-reads.json.gz`, the records;
 - `<version>-<commit>-reads.json.br`, the same records packed tighter (S-033). An iPhone from iOS 18.4 on gets this one, about 56% of the size for Service-Desk; any other phone gets the one above. A project has it once its job's change for S-033 is merged.
+
+**A long list starts with a head** (S-032): its newest 300 steps, and what else the page needs to draw them right. A phone draws it, grey, while the rest of the same file arrives. If the rest has not come and passed its checks after 90 seconds, the phone takes those rows away and reads every record itself. A list under 150 KB has no head, and needs none. A project has heads once its job's change for S-032 is merged.
+
+**Don't move a project's job to code that makes a head before that project's first rows have been measured with one** (L-0199). On a weak signal a head adds up to 45 KB, about a quarter of a second, before the first rows, and a list this small gains nothing from it: the whole list is already there when the page starts.
+- **Model-Lab:** with a head, 5.7 seconds against a limit of 5.5. Without one, as its job makes its list today, 5.4. Its job stays on its present code.
+- **Personal-Org-Operating-Model:** the same rule holds for its job.
+- **Either job may move** once its first rows with a head are inside the limit, or the owner changes the 150 KB from which a list gets a head.
 
 **A set without the third file is a good one:** phones get the second. It is not made again for that (L-0185).
 
@@ -72,6 +81,20 @@ None of these stops the job, and the set is good in each case.
 | "Level 11 took over 2 minutes, so the records were packed at level 9." | Nothing for one run. That file is about an eighth larger, so Service-Desk's grey lasts some 3 seconds longer on a weak signal. If most runs say it, tell the owner. |
 | "The packed records differ from today's file once opened …", "… could not be packed …" or "… could not be put up …" | Only the two older files went up. Phones get those, and the grey lasts as long as before S-033. If the next run says it too, it is a fault to look into. |
 | "Time for the first piece" | Service-Desk's packed records have passed 5 MB, and the grey is nearing 60 seconds again on a weak signal. Propose the plan for the first piece now, if nobody has (S-033, "Kept for later"). The weekly check says it too. |
+
+### What the job's summary may say of the head
+None of these stops the job, and the list is good in each case. Without a head a phone shows its rows once the whole list has come, as before S-032.
+
+| It says the list has no head, because | What to do |
+|---|---|
+| "its head does not draw what the whole list draws (…)" | The job draws the page from both and compares them before it puts a file up, and they differed. It is a fault in the desk's code: give the Builder the words in the brackets. |
+| "making the head failed (…)" | The same. |
+| "even the smallest head passes 200 KB" | Very much waits on you at once, or the newest steps are very large. If the next runs say it too, tell the owner: the list needs another way of being cut. |
+
+The weekly check finds a head that differs, one that should be there and isn't, and one that should not be. Where the job's own code can't make or prove a head, the weekly check says so as a difference, with the reason. A head left out for its size is only a note.
+
+### Go back to a list without a head
+Undo the desk's change (S-032): its page then takes the same files as before, head or none, so nothing on a release needs deleting.
 
 ### Go back to two files
 Undo the desk's change (S-033, part 2): phones then get the older files. If a project's job is put back as well, first delete its `-reads.json.br` files from the release by hand, since the old job doesn't clear them.

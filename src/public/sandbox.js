@@ -5457,14 +5457,17 @@ export function startSandbox(opts = {}) {
   // S-020: the timeline on this opening, over the device's store (its kept place and AC48's line).
   const timeline = createTimeline(store);
   /** Every redraw patches the screen in place (AC56), so a refresh keeps it as the owner left it. */
-  const show = (nodes) => {
+  const show = (nodes, timelinePage = false) => {
     const fresh = document.createElement('main');
     for (const n of [nodes].flat(Infinity)) if (n) fresh.append(n);
     morphChildren(view, fresh);
     keepDrag(); // a card being carried stays carried through the redraw (AC80, AC91 (f))
-    fitBranches();
-    fitTimelineHead();
-    measureClips();
+    // what these measure stands on the core's screens alone: a timeline page, thousands of nodes, is not walked for it (S-032)
+    if (!timelinePage) {
+      fitBranches();
+      fitTimelineHead();
+      measureClips();
+    }
     // AC89 (i): a sheet a reload brought back takes the focus on its close, once it is drawn.
     if (nav.reopened && nav.route.sheet && findKey(view, 'sheet-close')) {
       nav.reopened = false;
@@ -5548,7 +5551,7 @@ export function startSandbox(opts = {}) {
       } catch {
         // the shell still draws
       }
-      show([tl.node]);
+      show([tl.node], true);
       timeline.restorePlace(tl.address);
       return;
     }

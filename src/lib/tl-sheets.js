@@ -484,7 +484,7 @@ export function readRecord(text) {
  * read, `back` { href, label } what opened it, `by` { writer, at } the event that recorded it, where the desk read one
  * (its writer's words and its time), `now` and `tz` for that time's words. Returns the reader's node.
  */
-export function readerNode({ project, path, text, state = null, version = null, back, by = null, now = null, tz = TZ, handover = null }) {
+export function readerNode({ project, path, text, rest = null, state = null, version = null, back, by = null, now = null, tz = TZ, handover = null }) {
   const ghUrl = `https://github.com/${project}/blob/${version || 'main'}/${String(path).split('/').map(enc).join('/')}`;
   const kind = fileWords(path);
   // ‹ back names what opened it and returns there; Escape does the same (the page's Escape follows `.tl-sheet .tl-sheet-close`)
@@ -511,7 +511,7 @@ export function readerNode({ project, path, text, state = null, version = null, 
     r.openingIsSummary ? n('p', { class: 'nt' }, SHEET_WORDS.noOpening) : null,
     r.preamble ? n('p', { class: 'nt pre' }, r.preamble.join(' ')) : null,
     handover ? handoverReaderParts(path, text, handover.session, handover.item) : null,
-    r.sections.map((s) => n('section', { class: 'sc' }, s.heading ? n('h3', {}, s.heading) : null, s.lines.map((l) => n('p', {}, l)))),
+    r.sections.map((s) => n('section', { class: 'sc' }, s.heading ? n('h3', {}, s.heading) : null, s.lines.map((l) => n('p', {}, l)))), rest,
     n('p', { class: 'ft' }, n('a', { class: 'tl-ink', href: ghUrl, target: '_blank', rel: 'noopener', 'data-k': 'tl-reader-github' }, icon('ext'), SHEET_WORDS.openGitHub)));
 }
 

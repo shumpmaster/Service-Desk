@@ -419,3 +419,26 @@ test('AC48, AC10: the line is kept across a reload until the owner moves on, and
     app.restore();
   }
 });
+
+test('S-032: a timeline page is not walked for what stands on the core screens alone; a core screen still is, one opened from the timeline too', async () => {
+  const app = await loadSandbox({ config: CONFIG, repos: { 'Service-Desk': repo({}), 'Personal-Org-Operating-Model': repo({}), 'Model-Lab': repo({}) }, hash: `#/t/p/${enc(LONG)}` });
+  try {
+    await app.advance(1000);
+    // the branch lines' fit asks for its boxes; the long texts' measure asks every node on the page for its mark
+    let asked = [];
+    const proto = Object.getPrototypeOf(app.view);
+    const get = proto.getAttribute;
+    const counted = function getAttribute(k) { if (k === 'data-bt') asked.push(k); return get.call(this, k); };
+    app.view.querySelectorAll = (q) => { asked.push(q); return []; };
+    proto.getAttribute = counted;
+    try {
+      const drawn = async (hash) => { await app.go(hash); await app.advance(1000); asked = []; await app.advance(61_000); return [asked.includes('.sb-branch'), asked.includes('data-bt')]; };
+      assert.deepEqual(await drawn(`#/t/p/${enc(LONG)}`), [false, false], 'the timeline\'s project page');
+      assert.deepEqual(await drawn('#/p/Service-Desk/timeline'), [true, true], 'the core\'s Timeline');
+      assert.deepEqual(await drawn('#/t/'), [false, false], 'the timeline\'s home');
+      assert.deepEqual(await drawn('#/'), [true, true], 'the core\'s home');
+    } finally { proto.getAttribute = get; delete app.view.querySelectorAll; }
+  } finally {
+    app.restore();
+  }
+});

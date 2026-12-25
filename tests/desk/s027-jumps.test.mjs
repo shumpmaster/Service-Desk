@@ -15,6 +15,7 @@ import { centreY } from '../../src/lib/tl-map.js';
 import { numberEvents } from '../../src/lib/eventnumbers.js';
 import { memoryStore, keepAt } from '../../src/lib/tl-place.js';
 import config from '../../src/lib/config.js';
+import { headOf } from '../../src/lib/ready-head.js';
 import { installDom } from './fake-dom.mjs';
 
 const REPO = 'acme/Desk';
@@ -328,6 +329,32 @@ test('AC10: of two steps one commit filed, the one tapped is named first on thei
       show(step, without);
       open(PAGE, without); // as sandbox.js puts the address the page resolved to
       assert.match(q('[data-k="tl-no-row"]').textContent, new RegExp(`question:${first}$`));
+    });
+  }
+});
+
+test('S-032 AC4: an older step the head of the list does not hold takes the pointer when its row comes; a tap before that, or a scroll, and it takes nothing', async () => {
+  const long = Array.from({ length: 900 }, (_, k) => ev(k + 1));
+  const step = long[40];
+  const row = `.tl-list [data-event="${step.id}"]`;
+  const address = addressOf(place('project', { project: REPO, event: step.id }));
+  const head = headOf({ project: REPO, turns: [], built: { form: 1, value: { events: long, levels: levelsOf(long), offMain: [], plans: {}, sessions: [] } } });
+  assert.ok(!head.built.value.events.some((e) => e.id === step.id), 'the setting');
+  const some = { ...reading(head.built.value.events, []), hasEvent: () => null };
+  Object.assign(some.pages[REPO], { facts: head.facts, levels: head.built.value.levels });
+  const whole = { ...reading(long, []), hasEvent: (p, id) => long.some((e) => e.id === id) };
+  for (const type of [null, 'pointerdown', 'wheel']) {
+    await live(async ({ dom, q, open, off, at }) => {
+      open(address, some);
+      assert.ok(q('[data-k="tl-step-loading"]'), 'the line that names it');
+      assert.ok(off('[data-row="now"]') <= 1, 'the page is at Now');
+      if (type) dom.document.dispatch(type, { type, target: dom.document.body });
+      const was = at();
+      open(address, whole);
+      if (!type) { assert.ok(off(row) <= 1, `${off(row)} from the pointer`); return; }
+      assert.deepEqual(at(), was, type);
+      open(address, whole); // nor at the next drawing
+      assert.deepEqual(at(), was, `${type}, drawn again`);
     });
   }
 });

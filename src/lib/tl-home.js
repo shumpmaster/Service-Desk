@@ -544,7 +544,7 @@ function quietNode(m) {
   if (!m.quiet.length) return checking.length ? n('div', { class: 'tl-npquiet' }, checking) : null;
   return n('details', { class: 'tl-quiet', 'data-k': 'tl-quiet' },
     n('summary', { class: 'tl-npquiet' }, n('b', {}, quietWords(m)), checking),
-    n('div', { class: 'tl-quiet-list' }, m.quiet.map((p) => projectRowNode(p, m, true))));
+    n('div', { class: 'tl-quiet-list' }, m.quiet.map((p) => [projectRowNode(p, m, true), m.bell && m.bell.loading(p.project) ? m.bell.line(p.project) : null])));
 }
 
 /**

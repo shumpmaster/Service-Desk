@@ -222,12 +222,14 @@ const pullsIn = (v, repo) => {
   return new Set([...s.matchAll(new RegExp(`${esc}/(?:pull|pull request)/(\\d+)(?!\\d)`, 'g'))].map((m) => Number(m[1])));
 };
 
+/** Where a difference stands in the list, one in the list's head (S-032) as in the list itself: the head holds the list's own rows. */
+const inList = (d) => (d.at[0] === 'list' && d.at[1] === 'head' ? ['list', ...d.at.slice(2)] : d.at);
 /** Whether a difference is of a row's number or of an order: what a change elsewhere in the list can move, and what no pull request says of itself. */
-const isPlace = (d) => d.at[d.at.length - 1] === '(order)' || (d.at[3] === 'events' && d.at[5] === 'number');
+const isPlace = (d) => { const at = inList(d); return at[at.length - 1] === '(order)' || (at[3] === 'events' && at[5] === 'number'); };
 
 /** Of the changed pull requests, those whose own row differs in more than its number: only these can have moved anything else. */
 export function changedRows(diffs, changed, repo) {
-  const rows = new Set(diffs.filter((d) => d.at[0] === 'list' && d.at[3] === 'events' && !isPlace(d)).map((d) => d.at[4]));
+  const rows = new Set(diffs.map((d) => [inList(d), d]).filter(([at, d]) => at[0] === 'list' && at[3] === 'events' && !isPlace(d)).map(([at]) => at[4]));
   return changed.filter((p) => rows.has(`${repo}/pull request/${p.number}`));
 }
 
@@ -250,9 +252,10 @@ export function sortDifferences(diffs, { there, again, changed, rows, repo, move
   const real = [];
   for (const d of diffs) {
     const pulls = new Set();
-    if (d.at[0] === 'list' && d.at[3] === 'events' && typeof d.at[4] === 'string' && !isPlace(d)) {
+    const at = inList(d);
+    if (at[0] === 'list' && at[3] === 'events' && typeof at[4] === 'string' && !isPlace(d)) {
       for (const m of events) {
-        const e = m.get(d.at[4]);
+        const e = m.get(at[4]);
         for (const n of e ? pullsIn(e, repo) : []) if (numbers.includes(n)) pulls.add(n);
         for (const [id, n] of merges) if (e && (e.id === id || e.rolls_into === id)) pulls.add(n);
       }

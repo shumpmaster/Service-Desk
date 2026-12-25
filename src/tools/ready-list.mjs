@@ -7,6 +7,8 @@
 //       and -reads.json.br, the same second part packed tighter (S-033, ready-pack.mjs), opened again and compared. Without
 //       it the set stands: whatever is wrong with it is said, and in the job's summary too. DESK_PACK=no leaves it out unsaid
 //       (the weekly check, which makes each set again only to compare its two parts).
+//       A list of 150 KB or more, as sent, gets a head at its front (S-032, lib/ready-head.js), held against the whole list
+//       first (ready-proof.mjs); without a head the set stands, and it is said, in the job's summary too.
 //       With the stop record missing or unreadable, or naming this project or set, it makes nothing and says so; that is no error
 //   … the same with --against <folder> in the place of --out (AC9's weekly comparison)
 //       makes both parts again and compares everything but `made_at` and `run` with the two files there: ends with 0 when
@@ -37,9 +39,12 @@ import { PULLS_MAX_PAGES, judgePulls, mergePulls } from '../lib/pulls.js';
 import { READY_TAG, READY_VERSION, STOP_PATH, STOP_REPO, checkReady, isRun, isWithdrawn, keptReadOf, packLedger, packedFile, readyFile, sha256Of, stopRecordOf, timeOf } from '../lib/ready.js';
 import { PAGE_LEDGER, PAGE_STORE_VERSION, createPageReader, pageFileClass, undatedPageFile } from '../lib/scheduler.js';
 import { deskWorld, pageForm } from '../public/timeline.js';
+import { headOf } from '../lib/ready-head.js';
 import { firstPiece, opensTo, packRecords } from './ready-pack.mjs';
+import { headDiffers } from './ready-proof.mjs';
 
 const PAGE = 100;
+export const HEAD_FROM = 150_000; // S-032 AC2: a list of fewer bytes than this, as sent, needs no head
 const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904'; // Git's own name for a tree that holds nothing
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const projectOf = (repo) => {
@@ -274,12 +279,36 @@ export function makeSet({ project, dir, commit, pulls: given, at, run }) {
       ledgerTexts: packLedger(Object.fromEntries(versions.filter((c) => !answers.odd.has(c)).map((c) => [c, { sha: ledgerShas.get(`${c}:${PAGE_LEDGER}`).sha, text: ledger.texts[c] }]))) } } };
 }
 
-/** The set as its two files' bytes, each checked as the phone checks it, and the kept read restored as a phone restores it. */
+/**
+ * A list's head (S-032 J1): { head, why }. `head` is null where the list is small, which needs none, and where the head is
+ * too large or doesn't draw what the whole list draws (ready-proof.mjs): then `why` is what the job says of it.
+ */
+export function headFor(list) {
+  if (gzipSync(JSON.stringify(list), { level: 9 }).length < HEAD_FROM) return { head: null, why: null };
+  const none = (words) => ({ head: null, why: `The list of ${list.project} has no head, so a phone shows its rows once the whole list has come: ${words}.` });
+  let head;
+  try { head = headOf(list, (text) => gzipSync(text).length); } catch (e) { return none(`making the head failed (${String(e && e.message).slice(0, 200)})`); }
+  if (!head) return none('even the smallest head passes 200 KB');
+  head = JSON.parse(JSON.stringify(head)); // as the phone reads it
+  const differs = headDiffers(list, head);
+  return differs ? none(`its head does not draw what the whole list draws (${differs})`) : { head, why: null };
+}
+
+/** The first part's file: its names and the head on a line of their own, so that a phone can read them before the rest has come, then the list as it is without a head. */
+export function listText(list, head) {
+  if (!head) return JSON.stringify(list);
+  const { store, built, turns, later, ...names } = list;
+  return `${JSON.stringify({ ...names, head }).slice(0, -1)},\n${JSON.stringify({ store, built, turns, later }).slice(1)}`;
+}
+
+/** The set as its two files' bytes, each checked as the phone checks it, and the kept read restored as a phone restores it; and `why` its list has no head, where one was due. */
 export async function packSet(set) {
   const files = {};
   for (const part of ['reads', 'list']) {
     const v = set[part];
-    const bytes = gzipSync(JSON.stringify(v), { level: 9 });
+    const { head, why } = part === 'list' ? headFor(v) : {};
+    if (why) files.why = why;
+    const bytes = gzipSync(part === 'list' ? listText(v, head) : JSON.stringify(v), { level: 9 });
     const named = { project: v.project, version: v.version, part, commit: v.commit, run: v.run, made_at: v.made_at, sha256: await sha256Of(bytes) };
     const r = await checkReady(bytes, named);
     if (!r.ok) throw new Error(`the ${part} part fails the phone's own check: ${r.why}`);
@@ -311,7 +340,8 @@ export function against(set, folder) {
     let there;
     try { text = gunzipSync(bytes); there = JSON.parse(text.toString('utf8')); } catch { return [`${part}: it does not open`]; }
     if (there === null || typeof there !== 'object') return [`${part}: it is not a ready-made list`];
-    return [...whereDifferent(bare(there), bare(set[part])).map((x) => `${part}: ${x}`),
+    const { head } = part === 'list' ? headFor(set.list) : {};
+    return [...whereDifferent(bare(there), bare(head ? { ...set.list, head } : set[part])).map((x) => `${part}: ${x}`),
       ...(part === 'reads' && packed && !opensTo(packed, text) ? ['the packed records: they do not open to the text of the second part beside them'] : [])];
   });
 }
@@ -459,16 +489,15 @@ async function main(argv) {
     console.log(bad.length ? `Different from the set made again, at:\n${bad.join('\n')}` : 'The same as the set made again.');
     return bad.length ? 1 : 0;
   }
-  const files = await packSet(set);
+  const { why, ...files } = await packSet(set);
+  const say = (words) => { console.error(words); if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${words}\n\n`); };
+  if (why) say(why);
   mkdirSync(o.out, { recursive: true });
   for (const f of Object.values(files)) writeFileSync(join(o.out, f.name), f.bytes);
   const packed = process.env.DESK_PACK === 'no' ? null : packRecords(files.reads.bytes);
   if (packed) {
     if (packed.bytes) writeFileSync(join(o.out, packedFile(READY_VERSION, set.commit)), packed.bytes);
-    for (const words of [...packed.words, firstPiece(project.repo, packed.bytes?.length ?? 0)].filter(Boolean)) {
-      console.error(words);
-      if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${words}\n\n`);
-    }
+    for (const words of [...packed.words, firstPiece(project.repo, packed.bytes?.length ?? 0)].filter(Boolean)) say(words);
   }
   console.log(JSON.stringify({ version: READY_VERSION, commit: set.commit, events: set.list.built.value.events.length, list: files.list.bytes.length, reads: files.reads.bytes.length,
     ...(packed ? { packed: packed.bytes?.length ?? null, level: packed.level, packing: packed.seconds } : {}),

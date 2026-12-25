@@ -2903,3 +2903,18 @@ options_considered: none
 decided_by: owner (reviews/629/owner.md: "Verdict: PASS"; typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-25: "629 verdict applied and merged")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0207 — A frozen spec and a registered experiment show their own word, and an opener read from a later commit is within the rule
+date: 2026-12-25
+type: reading
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: V9's first sample, 20 events of the week of 21 December, left four rows unsettled (reviews/S-027/_weekly-2026-12-21.md). (1) A spec whose file says "status: frozen" and an experiment whose file says "status: registered" show the state "Unknown". (2) A pull request's opener is taken from its newest commit's author, which can be a commit made after it was opened.
+decision: (1) A fault, three rows of the 20. S-020 AC5 gives "unknown" only to a record that holds no state; one outside J2's list shows its own word. It is mended before M7 is put to the owner, so V9 is not reported as 0 on this sample. (2) Within the rule: S-020's table takes the head commit's author and marks it "reconstructed", which the row did. The better reading, the newest commit at the opening, joins the later list. No criterion changes.
+licenses_next: the mend of (1), then a new sample
+options_considered: calling the three rows a matter of taste, which AC5's words don't allow
+decided_by: chief-of-staff (L-0070)
+proposed_by: reviewer
+reversibility: reversible

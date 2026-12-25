@@ -31,7 +31,7 @@ Each project's repository has a job, `desk-ready-list`, and a release of the sam
 **A long list starts with a head** (S-032): its newest 300 steps, and what else the page needs to draw them right. A phone draws it, grey, while the rest of the same file arrives. If the rest has not come and passed its checks after 90 seconds, the phone takes those rows away and reads every record itself. A list under 150 KB has no head, and needs none. A project has heads once its job's change for S-032 is merged.
 
 **Don't move a project's job to code that makes a head before that project's first rows have been measured with one** (L-0199). On a weak signal a head adds up to 45 KB, about a quarter of a second, before the first rows, and a list this small gains nothing from it: the whole list is already there when the page starts.
-- **Model-Lab:** with a head, 5.7 seconds against a limit of 5.5. Without one, as its job makes its list today, 5.4. Its job stays on its present code.
+- **Model-Lab:** over the limit of 5.5 seconds either way (L-0201). With a head, about 5.7 to 5.9. Without one, as its job makes its list today, the median of 17 openings is 5.6; the page before S-032 took 5.5. Whether that is set aside is the owner's answer, not given yet. Its job stays on its present code.
 - **Personal-Org-Operating-Model:** the same rule holds for its job.
 - **Either job may move** once its first rows with a head are inside the limit, or the owner changes the 150 KB from which a list gets a head.
 

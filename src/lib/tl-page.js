@@ -419,10 +419,21 @@ export function heldEvent(events, id) {
 // S-025 AC5: the list's rows are made once for each list built (the reader's events, levels, plans and sessions as handed
 // in), never because a minute passed: a minute's drawing takes them from here and draws only the rows in view.
 const listMemo = new WeakMap();
+// Of the files only the plans are read for the rows, so files handed in anew with the same plans keep them: while a greyed
+// list's records come in, each piece makes the files anew (S-032). The plans' paths and texts are noted as the rows are made.
+const planTexts = (files) => Object.keys(files && typeof files === 'object' ? files : {}).filter((x) => x.startsWith('docs/projects/')).sort().flatMap((x) => [x, files[x]]);
 export function listParts(input, project = input.project) {
   const key = Array.isArray(input.events) ? input.events : null;
   const m = key ? listMemo.get(key) : null;
-  if (m && m.project === project && m.levelsIn === input.levels && m.filesIn === input.files && m.sessionsIn === input.sessions) return m;
+  let texts = null;
+  if (m && m.project === project && m.levelsIn === input.levels && m.sessionsIn === input.sessions) {
+    if (m.filesIn === input.files) return m;
+    texts = planTexts(input.files);
+    if (texts.length === m.texts.length && texts.every((x, i) => x === m.texts[i])) {
+      m.filesIn = input.files;
+      return m;
+    }
+  }
   const plans = planNames(input.files);
   const events = list(input.events).filter((e) => e && e.project === project);
   const facts = input.facts || null;
@@ -431,7 +442,7 @@ export function listParts(input, project = input.project) {
   const timed = rows.filter((x) => x.row.time != null).sort((a, b) => b.row.time - a.row.time);
   // RolledUp: a rolled step leaves the list and keeps its station on the branch map, in the folds of the row holding it
   const stations = rows.flatMap((x) => (x.row.rolled.length ? [x, ...x.row.rolled.map((e) => ({ row: { item: 'event', event: e, number: e.number ?? null, time: timeOf(e), rolled: [] }, holders: x.holders }))] : [x]));
-  const v = { project, levelsIn: input.levels, filesIn: input.files, sessionsIn: input.sessions, plans, plan: planOf(input.files), events, tree, rows, stations, timed, facts,
+  const v = { project, levelsIn: input.levels, filesIn: input.files, texts: texts || planTexts(input.files), sessionsIn: input.sessions, plans, plan: planOf(input.files), events, tree, rows, stations, timed, facts,
     mine: facts ? newestFirst(list(input.sessions).filter((s) => s && list(facts.here).includes(s.session))) : sessionsHere(input.sessions, events) };
   if (key) listMemo.set(key, v);
   return v;

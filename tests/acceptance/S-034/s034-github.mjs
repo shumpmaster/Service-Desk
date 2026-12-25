@@ -5,7 +5,8 @@
 // The case's `fetch.pulls` is a list, one entry for each pull request:
 //   { number, shows: [ { from, <the fields GitHub's record has from that minute on>, events, refuse } ] }
 // `from` is a minute of the clock. `events` is the whole list issues/<n>/events gives from then on, oldest first, as
-// GitHub gives it. `refuse` answers that list with this status instead. A show with `state: 'closed'` leaves the open list.
+// GitHub gives it. `refuse` answers that list with this status instead,
+// and `refuse_last` its last page alone. A show with `state: 'closed'` leaves the open list.
 // `fetch.blobs` ({ sha: text }) and `fetch.statuses` ({ sha: [status] }) are the verdict files and the owner's checks of
 // those pull requests, which the clone does not hold. `hold(what)` keeps back every answer of one kind (`events`) until
 // the function it gives is called.
@@ -16,7 +17,7 @@ import { createFakeGitHub as base } from '../S-025/s025-github.mjs';
 export function createFakeGitHub(opts) {
   const gh = base(opts); const { pulls = [], blobs = {}, statuses = {}, owner, repo } = opts; const holds = new Map(); let call = 0; let cycle = null; let callKind = null; let began = 0;
   const showing = (p) => { const l = p.shows.filter((s) => s.from <= gh.minute()); return l[l.length - 1] || null; };
-  const record = (p, s) => { const { from, events, refuse, files, ...r } = s; return { number: p.number, ...r }; };
+  const record = (p, s) => { const { from, events, refuse, refuse_last: half, files, ...r } = s; return { number: p.number, ...r }; };
   const say = (e) => { gh.log.push(e); if (opts.log_file) fs.appendFileSync(opts.log_file, `${JSON.stringify(e)}\n`); };
   const root = `/repos/${owner}/${repo}`;
   // What this file answers: { status, body, link, meta } or null.
@@ -36,7 +37,7 @@ export function createFakeGitHub(opts) {
     if ((m = rest.match(/^\/(pulls|issues)\/(\d+)(?:\/(\w+))?$/))) {
       const p = pulls.find((x) => x.number === Number(m[2])); const s = p && showing(p);
       if (!s) return { status: 404, body: { message: 'Not Found' }, meta: {} };
-      if (m[1] === 'issues' && m[3] === 'events') { const w = { what: 'events', number: p.number }; return s.refuse ? { status: s.refuse, body: { message: 'Refused' }, meta: { ...w, page, refused: true } } : paged(s.events || [], w); }
+      if (m[1] === 'issues' && m[3] === 'events') { const w = { what: 'events', number: p.number }; const a = paged(s.events || [], w); const no = s.refuse || (page > 1 && page === a.meta.last && s.refuse_last); return no ? { status: no, body: { message: 'Refused' }, meta: { ...w, page, refused: true } } : a; }
       if (m[1] === 'pulls' && m[3] === 'files') return paged(s.files || [{ sha: 'c'.repeat(40), filename: 'src/sample.txt', status: 'added', additions: 1, deletions: 0, changes: 1 }], { what: 'files', number: p.number });
       if (m[1] === 'pulls' && !m[3]) return { status: 200, body: record(p, s), meta: { what: 'pull', number: p.number } };
       return { status: 200, body: [], meta: {} };

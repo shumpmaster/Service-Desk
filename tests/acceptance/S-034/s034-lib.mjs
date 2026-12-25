@@ -30,13 +30,13 @@ export function at628(moment, { from = 0, ref = RELEASE, files = (l) => l, ...ov
     updated_at: iso(till), head: { ...R628.pull.head, ref, sha: R628.heads[k] }, files: files(R628.files[k]), events: R628.events.filter((e) => Date.parse(e.created_at) <= till), ...over,
   };
 }
-// A made-up pull request. o: { ref, base, headRepo, opened, updated, draft, events, refuse, from, ms, state }
+// A made-up pull request. o: { ref, base, headRepo, opened, updated, draft, events, refuse, refuse_last, from, ms, state }
 export function show(n, o = {}) {
   const repo = o.repo || SD; const full = `${OWNER}/${repo}`; const opened = o.opened ?? NOW - 30 * HOUR;
   return {
     from: o.from || 0, number: n, id: n * 10, title: `Sample pull request ${n}`, body: `## What this means for you\nA sample.\n\nMilestone: ${o.ms || 'none'}\n`, state: o.state || 'open', draft: o.draft === true, user: { login: OWNER }, author_association: 'OWNER',
     html_url: `https://github.com/${full}/pull/${n}`, created_at: iso(opened), updated_at: iso(o.updated ?? opened), closed_at: o.state === 'closed' ? iso(o.updated) : null, merged_at: null, labels: [],
-    head: { ref: o.ref || ORDINARY, sha: String(n).padStart(40, 'a'), repo: { full_name: o.headRepo || full, private: false } }, base: { ref: o.base || 'main', sha: 'b'.repeat(40), repo: { full_name: full, private: false } }, events: o.events || [], files: [{ sha: 'c'.repeat(40), filename: 'docs/sample.md', status: 'added', additions: 1, deletions: 0, changes: 1 }], ...(o.refuse ? { refuse: o.refuse } : {}),
+    head: { ref: o.ref || ORDINARY, sha: String(n).padStart(40, 'a'), repo: { full_name: o.headRepo || full, private: false } }, base: { ref: o.base || 'main', sha: 'b'.repeat(40), repo: { full_name: full, private: false } }, events: o.events || [], files: [{ sha: 'c'.repeat(40), filename: 'docs/sample.md', status: 'added', additions: 1, deletions: 0, changes: 1 }], ...(o.refuse ? { refuse: o.refuse } : {}), ...(o.refuse_last ? { refuse_last: o.refuse_last } : {}),
   };
 }
 export const ready = (t) => ({ event: 'ready_for_review', created_at: iso(t) }); export const drafted = (t) => ({ event: 'convert_to_draft', created_at: iso(t) });

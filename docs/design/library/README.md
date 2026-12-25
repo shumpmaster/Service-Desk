@@ -4,6 +4,9 @@ The quiet, round, neutral look for the whole desk, taken from the owner's Craft 
 
 This library holds every element seen in the owner's seven Craft screenshots (references 11 to 17 in Service-Desk `docs/design/references/`). The measures come from the external audit of those screenshots (`docs/design/audit-2026-11-14-craft-v7.md`, Part 2). Mockup v8 (`docs/design/mockups/timeline-v8-craft.html`) is the first desk screen built from them. The palette is neutral only for now; the owner will add colour later.
 
+## Change, 25 December 2026 (S-032: the newest steps show first)
+The frozen S-032; the owner approved it (docs/LEDGER.md L-0180). **ProjectStates**: the quiet "still loading" line where steps are missing. **BranchMap**: a dotted break in the lines there. No token changed, and the previews don't draw them; the words are in each element's README. Library version 77.
+
 ## Change, 24 December 2026 (S-031: the map reaches the top, and the buttons fade)
 The frozen S-031; the owner approved the fade and the glass map as drawn, and tried the map on their phone (docs/LEDGER.md L-0178, L-0179, L-0194). **MapCard**, **MapFilter**, **MapFold**, **ProjectSummary**: the card starts at the top of the page in the one glass, with the project's line and the filter in a row at its foot. **BranchMap**, **PlanAheadMap**: solid casings, rings round amber and red, stronger blues and greys. **TopPills**, **TabBar**, **RoundButton**: they fade with the Needs you bar. **ProjectStates**, **AheadSection**: checking and can't read said once, in the card, and nothing moves. **FixedCentre**: counted from fixed places. The usage words of `map-card`, `map-card-pad` and `map-dot` changed; no token's value did. The previews of these elements still show the look before S-031; each element's README holds what is new. Library version 76.
 

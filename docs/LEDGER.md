@@ -2828,3 +2828,18 @@ options_considered: call it met by the first five openings, which the later ones
 decided_by: chief-of-staff (L-0070)
 proposed_by: builder
 reversibility: reversible
+
+## L-0202 — When steps fill in above the row at the pointer, the map follows the pointer
+date: 2026-12-25
+type: reading
+supersedes: []
+spec: S-032
+scope: P-005
+expires: never
+asked: S-032 AC5 says the held row and the part of the map on the screen stay where they are when the whole list lands. When a "still loading" line stands at the pointer, AC4 holds the nearest row below it, and the steps that fill in above that row then stand at the pointer. Does the map stay, or go to the step now at the pointer (the design review of S-032, N1)?
+decision: It goes to the step at the pointer, in this one case. S-032 leaves S-020's rule standing, that the map shows the step the pointer is on, and a map that stayed would point at another step than the list. The held row doesn't move, as AC4 says, and in every other case the map stays as AC5 says. The pull request tells the owner. No criterion changes.
+licenses_next: S-032's build
+options_considered: keep the map still, and let the map and the list name two different steps until the next scroll
+decided_by: chief-of-staff (L-0070)
+proposed_by: design-reviewer
+reversibility: reversible

@@ -247,18 +247,6 @@ export function summaryNode(m) {
     n('span', { class: 'l long' }, s.long), two ? n('span', { class: 'l short' }, s.short) : null, chev());
 }
 
-/**
- * The room ProjectSummary's line takes in the map card, kept for it while the project is being read, so that nothing under
- * the card moves when the line comes (S-027 AC2): the line it would be from what is known so far, for its width and its
- * lines at any size of text. Its words are never shown, read out or part of the page's text: the page doesn't know them
- * yet. Null where the page is not being read.
- */
-export function summaryRoom(m) {
-  if (summaryLine(m).state !== 'checking') return null;
-  const s = summaryLine({ ...m, state: 'ok', parts: { ...m.parts, events: m.parts && m.parts.main !== false } });
-  return n('a', { class: 'tl-sum room', 'data-k': 'tl-summary-room', 'aria-hidden': 'true' }, n('i', { class: 'd' }), n('span', { class: 'l', 'data-room': s.long }), chev());
-}
-
 // ---------- the Gauge ----------
 /**
  * A milestone's Gauge (criteria met of criteria): until the batch 1 record for T4 exists, the ring is dashed and empty,

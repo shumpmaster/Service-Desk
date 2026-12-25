@@ -27,7 +27,7 @@ for (const which of ['first', 'second']) {
 
   test(`S-027 AC2, a ${which} opening: the pull requests still out: the list stays grey, and goes once they are in`, async () => {
     const { gh, o } = await begin('out');
-    for (const s of [5, 10]) { const v = await o.look(s); assert.equal(v.grey, true, `after ${s} s more`); assert.match(v.text, /As of .*checking for anything newer/); }
+    for (const s of [5, 10]) { const v = await o.look(s); assert.equal(v.grey, true, `after ${s} s more`); assert.match(v.text, /As of [\d:]+ [ap]m(, checking for anything newer|\. The connection is slow, and the desk is still trying\.)/); } // the slow connection's words in their place, S-031 AC6
     gh.free();
     const v = await o.look(1);
     assert.deepEqual([v.grey, v.pull], [false, true]);

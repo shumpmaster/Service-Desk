@@ -251,7 +251,8 @@ test('3 (Design B1): lanes take a row only where their names have room; the map 
   const svg = find(pageNode(m), byK('tl-branch-map'));
   const W = Number(svg.attrs.width);
   for (const t of all(svg, (x) => x.tag === 'text' && x.attrs['data-x0'])) assert.ok(Number(t.attrs['data-x0']) + Number(t.attrs['data-w']) <= W, 'every name fits the map');
-  // a name sits over its own lane, clear of its stations' discs (10.5 round its line) and of the lane above
+  // a name sits over its own lane, clear of its stations' discs (10.5 round its line) and of the lane above; one of the top
+  // lane, whose place would be behind the buttons, just under its line, its marks in the lane left to themselves (S-031 AC4)
   const st = all(svg, cls('st'));
   for (const t of all(svg, (x) => x.tag === 'text' && x.attrs['data-x0'])) {
     const y = Number(t.attrs.y);
@@ -259,27 +260,24 @@ test('3 (Design B1): lanes take a row only where their names have room; the map 
       const gy = Number(g.attrs['data-y']);
       const gx = Number(g.attrs['data-x']);
       const x0 = Number(t.attrs['data-x0']);
+      if (t.attrs['data-under'] && gy === y - 19) continue;
       if (gx + 10.5 < x0 || gx - 10.5 > x0 + Number(t.attrs['data-w'])) continue;
       assert.ok(gy - 10.5 >= y + 2 || gy + 10.5 <= y - 11, `the name at y ${y} on the station at (${gx}, ${gy})`);
     }
   }
 });
 
-test('3 (Design B1): on the page a name is in sight while its lane is, inside the frame, stepped left of the filter button, never on another', () => {
-  const view = { left: 300, right: 660, button: { left: 600, bottom: 30 } };
-  // a lane from 100 to 900, its name 120 wide, on the button's line: in sight from the frame's left
+test('3 (Design B1): on the page a name is in sight while its lane is, inside the frame, never on another', () => {
+  const view = { left: 300, right: 660 };
+  // a lane from 100 to 900, its name 120 wide: in sight from the frame's left
   const [x1] = placeLabels([{ x0: 100, x1: 900, w: 120, y: 35, top: 24 }], view);
   assert.equal(x1, 304);
-  // a lane in sight from the frame's left, beside the button: its name clear of the button
-  const [x2] = placeLabels([{ x0: 304, x1: 640, w: 120, y: 35, top: 24 }], view);
-  assert.ok(x2 + 120 <= 600 - 8 && x2 >= 304, `${x2}: clear of the button`);
-  // below the button's line, only the frame's edge holds it
+  // on every line alike: no button stands on the map any more (S-031 AC4)
+  assert.deepEqual(placeLabels([{ x0: 500, x1: 900, w: 120, y: 35, top: 24 }], view), [500]);
   const [x3] = placeLabels([{ x0: 304, x1: 700, w: 120, y: 75, top: 64 }], view);
   assert.ok(x3 + 120 <= 660 - 6 && x3 >= 304, `${x3}: inside the frame`);
   // never stepped before its lane's first station (sweep): it is cut to the room from there (S-030 AC4: as much of each as
   // fits), else hidden while even a cut name has none
-  assert.deepEqual(placeLabels([{ x0: 500, x1: 900, w: 120, y: 35, top: 24 }], view), [{ x: 500, w: 92 }]);
-  assert.deepEqual(placeLabels([{ x0: 560, x1: 900, w: 120, y: 35, top: 24 }], view), [null]);
   assert.deepEqual(placeLabels([{ x0: 600, x1: 900, w: 120, y: 75, top: 64 }], view), [{ x: 600, w: 54 }]);
   assert.deepEqual(placeLabels([{ x0: 620, x1: 900, w: 120, y: 75, top: 64 }], view), [null]);
   // two on one line that would touch: the second steps right of the first
@@ -298,12 +296,12 @@ test('3 (Design B1): on the page a name is in sight while its lane is, inside th
 const CSS = fs.readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
 const MAP_CSS = CSS.slice(CSS.indexOf('/* Piece 11: the map card'));
 const rule = (sel) => { const i = MAP_CSS.indexOf(`${sel} {`); assert.ok(i >= 0, sel); return MAP_CSS.slice(i, MAP_CSS.indexOf('}', i)); };
-test('4, 5 (Design B2, B3): the panel scrolls within the screen above the tab bar and is opaque; the names have a halo in the card\'s colour', () => {
+test('4, 5 (Design B2, B3): the panel scrolls within the screen above the tab bar and is opaque; the names are cased in the card\'s solid colour', () => {
   const p = rule('.tl-fpanel');
   assert.match(p, /max-height: 60vh; overflow-y: auto; overscroll-behavior: contain;/, 'its own scroll, and a height the page sets above the tab bar');
   assert.match(p, /background: linear-gradient\(var\(--surface-popover\), var\(--surface-popover\)\), var\(--surface\);/, 'the popover\'s colour over the solid surface');
   assert.doesNotMatch(p, /backdrop-filter/, 'no blur that sees only the card');
-  assert.match(rule('.tl-bm .lb'), /paint-order: stroke; stroke: var\(--map-card\); stroke-width: 3px; stroke-linejoin: round;/);
+  assert.match(rule('.tl-bm .lb, .tl-bm .fl'), /^\.tl-bm \.lb, \.tl-bm \.fl \{ paint-order: stroke; stroke: var\(--surface\); stroke-width: 6px; stroke-linejoin: round;/);
   // the pan eases only once placed: it never slides in from the start
   assert.match(MAP_CSS, /\.tl-bm-in\[data-placed\] \{ transition: transform/);
   assert.doesNotMatch(MAP_CSS, /\.tl-bm-in \{ transition/);
@@ -328,9 +326,9 @@ test('Main\'s switch hides every event drawn on main\'s line: a merge and an eve
   assert.ok(evs.includes('review') && evs.includes('stop'), 'the sprints\' own stay');
 });
 
-test('The chip is hidden while the map is greyed; the filter button stays with no event in the phase; main\'s word sits in the frame', () => {
+test('The chip stays while the map is greyed, as the map does (S-031 AC6); the filter button stays with no event in the phase; main\'s word sits in the frame', () => {
   const reading = pageNode(pageModel(base({ unreadParts: { plan: true } })));
-  assert.ok(find(reading, cls('tl-mchip')) === null, 'no chip over the greyed map');
+  assert.ok(find(reading, byK('tl-branch-map')) && find(reading, byK('tl-map-filter')), 'the greyed map keeps its lanes and its filter');
   const node = pageNode(pageModel(base()));
   const vp = find(node, cls('tl-bm-vp'));
   assert.equal(textOf(find(vp, cls('tl-bm-main'))) || find(vp, cls('tl-bm-main')).children[0], 'main');

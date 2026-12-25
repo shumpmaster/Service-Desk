@@ -257,7 +257,7 @@ test('AC17: the system font stack (ruling 2A) and every colour and shadow token 
   // Only the timeline's own rules: everything under .tl or html.tl-page, so no core screen changes (a @keyframes block's
   // own steps are not selectors).
   for (const m of rules.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@keyframes [\w-]+ \{[^{}]*\{[^{}]*\}\s*\}/g, '').matchAll(/(^|\})\s*([^{}@]+)\{/g)) {
-    for (const sel of m[2].split(',').map((s) => s.trim()).filter(Boolean)) assert.match(sel, /^(\.tl\b|html\.tl-page\b)/, `selector ${sel}`);
+    for (const sel of m[2].replace(/\([^()]*\)/g, '()').split(',') /* a list inside :is() is one selector's */.map((s) => s.trim()).filter(Boolean)) assert.match(sel, /^(\.tl\b|html\.tl-page\b)/, `selector ${sel}`);
   }
   // Motion only where reduced motion is not asked for.
   const anim = [...CSS.matchAll(/transition:|animation:/g)].length;

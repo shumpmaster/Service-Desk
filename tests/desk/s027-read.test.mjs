@@ -55,7 +55,11 @@ async function live(run) {
       dom.location.hash = address;
       const { node } = tl.view(address, world);
       const old = q('section.tl');
-      if (old) old.replaceWith(node); else dom.document.body.append(node);
+      if (old) {
+        // as sandbox.js's morph does: a part drawn the same under the same name (`data-sig`) keeps its element on the screen
+        for (const part of node.querySelectorAll('[data-sig]')) { const kept = part._from && old.querySelector(`[data-sig="${part.getAttribute('data-sig')}"]`); if (kept) part.replaceWith(kept); }
+        old.replaceWith(node);
+      } else dom.document.body.append(node);
       if (was && was !== address) tl.leftPlace(was);
       was = address;
       tl.restorePlace(address);
@@ -345,20 +349,18 @@ test('AC6: a count and its plus sign neither break, shrink nor lose a line of la
   for (const want of [/white-space: nowrap/, /flex: none/, /height: auto/]) assert.match(rules, want);
 });
 
-test('AC2: the map card has its full height from its first greyed drawing: the map\'s frame as tall as the map, and the summary line\'s room, whose words the page never says', () => {
+test('AC2: the map card has its full height from its first greyed drawing: the same map, and the row at its foot, which says what is being read in place of the line', () => {
   const planned = MANY.slice(0, 60).map((e, i) => ({ ...e, milestones: [i % 2 ? 'M1' : 'M2'] }));
   for (const [events, files] of [[MANY, {}], [planned, PLAN]]) for (const waiting of [[], [wait('a')]]) {
     const drawn = (over) => { const m = model({ events, levels: levelsOf(events, files), files, waiting, ...over }); return { node: pageNode(m), h: m.mm.base.h }; };
     const grey = drawn({ unreadParts: { records: true }, asOf: { at: NOW, cant: false } });
     const read = drawn({});
-    const stand = all(key(grey.node, 'tl-map'), (x) => x.attrs.class === 'tl-bm-stand')[0];
-    assert.equal(stand.attrs.height, String(read.h));
     const card = (d) => key(d.node, 'tl-map');
-    const words = textOf(all(card(read), (x) => /^l long$/.test(x.attrs.class || ''))[0]);
-    const room = key(grey.node, 'tl-summary-room');
-    assert.deepEqual([room.attrs['aria-hidden'], room.attrs.href, all(room, (x) => x.attrs['data-room'])[0].attrs['data-room']], ['true', undefined, words]);
-    assert.ok(!textOf(card(grey)).includes(words));
-    assert.equal(key(read.node, 'tl-summary-room'), undefined);
-    assert.equal(/ noline/.test(card(grey).attrs.class), / noline/.test(card(read).attrs.class));
+    const map = (d) => key(card(d), 'tl-branch-map');
+    assert.ok(map(grey) && grey.h === read.h);
+    assert.deepEqual(map(grey), map(read), 'the page greys it by colour alone (S-031 AC6)');
+    const row = (d) => textOf(all(card(d), (x) => x.attrs.class === 'tl-mrow')[0]);
+    assert.match(row(grey), /^As of .*, checking for anything newer/);
+    assert.ok(!row(read).includes('As of') && row(read).length > 0);
   }
 });

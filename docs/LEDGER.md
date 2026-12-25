@@ -2677,3 +2677,94 @@ options_considered: lower the desk's own work a call first, which holds the smal
 decided_by: chief-of-staff (L-0070); the acceptance is the owner's
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0192 — The owner accepts an occasional file call over 10 ms, and Service-Desk's smaller file is on
+date: 2026-12-24
+type: ruling
+supersedes: [L-0188, L-0189, L-0191]
+spec: S-033
+scope: P-005
+expires: never
+asked: With one of the file's calls at 11.9 ms against the plan's 10 (L-0191), does Service-Desk's workflow change go in?
+decision: The owner's PASS on #626, whose first words were that one limit is missed and that a PASS accepts it: an occasional call over 10 ms is accepted. "626 verdict applied and merged". Calls that go over consistently, or one that Cloudflare refuses, are still a stop. The job then made its first smaller file: 4.02 MB against 7.12, the same text once opened, its fingerprint as GitHub records it. The other two projects' changes go to the owner after one reading with the smaller file (L-0187's order). Still in force from the entries superseded here: L-0188's measured times and dates; from L-0189, that the desk's other calls over 10 ms are settled before anything goes live (L-0157) and that the plain map's recording is owed.
+licenses_next: that reading, then Model-Lab's and Personal-Org-Operating-Model's workflow changes
+options_considered: FAIL, and lower the server's work first
+decided_by: owner (reviews/626/owner.md; chat, 2026-12-24)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0193 — Five finished entries in one, to make room in the digest
+date: 2026-12-24
+type: ruling
+supersedes: [L-0080, L-0102, L-0139, L-0154, L-0173]
+scope: P-005
+expires: never
+asked: digest/p-005.md is close to its 1,600 words. Consolidate finished entries, changing no decision.
+decision: Their work is on main, and the owner's words stand in them. Still in force: S-019, S-022, S-023, S-024 and S-028 stay frozen as approved, with the older locked checks S-028 lists changed in meaning; the four record kinds of S-020's table rule (x) are held to its main-line rule; L-0157's proof stays open.
+licenses_next: none
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the rulings are those of the five entries)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0194 — The glass map scrolls smoothly on the owner's iPhone, so S-031 is built
+date: 2026-12-24
+type: ruling
+supersedes: []
+spec: S-031
+scope: P-005
+expires: never
+asked: S-031's first step on the owner's iPhone: do the buttons flash, does the strip by the clock match the map, and is scrolling with the glass map at most 3 frames in 100 worse than with a solid one?
+decision: The owner: "1. Looks perfect 2. Yes 3. 17 pro max" (iOS 27.3). Both recordings sent (8:59 and 12:42) show the map as glass; the solid one was not recorded, and is not needed. The page counted 0.7 and 0.5 in 100 late at 59 a second. In the 12:42 recording, over 10.5 seconds of scrolling, no frame came late, and the only repeated ones (45 of 630) stand where the finger stopped between two swipes. With none late, the glass can't be 3 in 100 worse than a solid map, whatever that one shows. The first step passes and the build starts.
+licenses_next: S-031's build, against its locked checks
+options_considered: ask the owner for the solid recording once more
+decided_by: chief-of-staff (L-0070), on the owner's answers and recordings of 2026-12-24
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0195 — When a project can't be read, the line in the map's card says so; S-031's areas take in the joined file's record
+date: 2026-12-24
+type: ruling
+supersedes: []
+spec: S-031
+scope: P-005
+expires: never
+extends_scope: src/joined.json
+asked: S-031 keeps the line at the foot of the map's card 44 px tall at all times, so while a project can't be read it stands empty: the build leaves the words to the block above the list. What does it say? And may S-031's build change src/joined.json, which its areas don't name?
+decision: The line says what S-020 AC16 and the approved drawings (ProjectStates, ProjectSummary) give it: "Can't read since 9:14 am · tap for what to do", with the red dot. The block above the list keeps its own words on what that means, with Try again and Open on GitHub. That both hold the time is as approved, and L-0093 still says which time. S-031's areas are widened to src/joined.json, which the build tool writes whenever the page's code changes. No criterion changes.
+licenses_next: S-031's build
+options_considered: leave the line empty, as built
+decided_by: chief-of-staff (L-0070)
+proposed_by: builder
+reversibility: reversible
+
+## L-0196 — The map's filter panel gets the close button the side panel has
+date: 2026-12-24
+type: ruling
+supersedes: []
+spec: S-031
+scope: P-005
+expires: never
+asked: S-031 AC4 opens the filter's panel over the map and the list, and its button now stands at the card's foot, so the open panel covers its own button. A second tap no longer closes it, and nothing on the screen says how (the design review of S-031, B1). How is it closed?
+decision: The panel's first line ("Show on the map and in the list") carries the close button SidePanel already has, 44 by 44 px to touch, and that line stays in place while the panel scrolls. A tap outside, Escape and picking a cut close it as before, and the focus goes back to the filter button. The panel's place stays as S-031 AC4 has it. No criterion changes.
+licenses_next: S-031's build
+options_considered: open the panel under its button, which leaves too little room on a small phone under a tall map; end the panel above the button, the same at the top of the screen
+decided_by: chief-of-staff (L-0070)
+proposed_by: design-reviewer
+reversibility: reversible
+
+## L-0197 — S-030's name and line checks follow S-031's map, and a lower lane's title gives way so the top lane keeps its number
+date: 2026-12-24
+type: reading
+supersedes: []
+spec: S-031
+scope: P-005
+expires: never
+extends_scope: tests/acceptance/S-030/s030-lib.mjs, tests/acceptance/S-030/s030-names.test.mjs
+asked: Eight cases in three of S-030's locked files are red on S-031's build and green without it (s030-lanes, s030-merges, s030-names). S-031's plan said, by reading only, that one line would change. May the checks change further? And at 900 px wide, may #711's title in the second row be cut so that #721 above it shows its number at all?
+decision: The Check author changes s030-lib.mjs and s030-names.test.mjs only where S-031 changes what they measure. The top lane's name may end up to 22 px under its line (L-0179). A lane behind the top row's buttons is a faint trace there, by AC4, and isn't held to 3 to 1. A name is read against its own casing, as AC4's table has it. Everything else those files hold stays, and the Critic reads the change. On the two names: yes. S-030 AC3 shortens a title first and drops the number last, and AC4 shows as much of each name as fits, so no lane loses its number while a neighbour keeps a long title. The lower title gives up only what the top lane's number needs. Where both fit, nothing is cut.
+licenses_next: the mend of the two files, then S-031's pull request
+options_considered: keep the lower title whole and leave the top lane without a name there
+decided_by: chief-of-staff (L-0070)
+proposed_by: builder
+reversibility: reversible

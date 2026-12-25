@@ -270,7 +270,11 @@ test('S-025 AC4, S-027 AC2: such a list, once drawn, stays through every drop an
     const draw = () => {
       const { node } = tl.view(page, o.world());
       const old = dom.document.querySelector('section.tl');
-      if (old) old.replaceWith(node); else dom.document.body.append(node);
+      if (old) {
+        // as sandbox.js's morph does: a part drawn the same under the same name (`data-sig`) keeps its element on the screen
+        for (const part of node.querySelectorAll('[data-sig]')) { const kept = part._from && old.querySelector(`[data-sig="${part.getAttribute('data-sig')}"]`); if (kept) part.replaceWith(kept); }
+        old.replaceWith(node);
+      } else dom.document.body.append(node);
       tl.restorePlace(page);
     };
     const rows = () => [...dom.document.querySelectorAll('.tl-list [data-event]')];

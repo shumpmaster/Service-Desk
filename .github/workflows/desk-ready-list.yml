@@ -34,7 +34,7 @@ jobs:
       pull-requests: read
     env:
       # The reviewed commit of Service-Desk whose code makes the list. Moving it is a change the owner approves.
-      DESK_COMMIT: "3cfe4c7e1b38582adcb015dcf95263b29dd1cb14"
+      DESK_COMMIT: "70bc863cf5c6772d84de87056e7107b55e4b84f6"
     outputs:
       at: ${{ steps.at.outputs.at }}
       made: ${{ steps.make.outputs.made }}

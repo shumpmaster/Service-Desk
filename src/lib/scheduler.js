@@ -787,6 +787,7 @@ export function createDesk(opts) {
     const reader = st.page;
     const first = setAsk(st).first;
     if (!pageStore || !reader || !(reader.pinned || first)) return;
+    if (setAsk(st).head) return; // S-032 AC6: while only a list's head is drawn, nothing is kept: the next opening asks for the list as this one did
     const whole = reader.done();
     // S-027: the second part is megabytes, and the first is kept already: it is written once the list is confirmed, on
     // the page's hiding (keepPages), or after SET_SAVE_MS
@@ -951,10 +952,10 @@ export function createDesk(opts) {
   // ---------- the ready-made list (S-027) ----------
   // st.ask: this project's asking for a set (readyset.js); st.page.set: the set the page's read came from, once its second
   // part is in; st.firstBuilt: the first part's list while the second is still to come; st.gen: counts the lists taken away
-  // or replaced; st.filled: the page has caught up with main since it was shown; st.log: its line in the device's log.
+  // or replaced; st.headBuilt: a first part's head, drawn while the rest of it comes (S-032); st.filled: the page has caught up with main since it was shown; st.log: its line in the device's log.
   const isOnline = opts.isOnline || (() => true);
   const painted = opts.painted || ((f) => f()); // calls `f` once what is being drawn is on the screen: the log's times are what the owner sees
-  const NO_ASK = Object.freeze({ first: null, fallback: false });
+  const NO_ASK = Object.freeze({ head: null, first: null, fallback: false });
   const setAsk = (st) => (st.ask ? st.ask.z : NO_ASK);
   const idOf = (x) => ({ commit: x.commit, version: x.version, run: x.run, at: x.at });
   const setOf = (st) => setAsk(st).first || (st.page && st.page.set) || null;
@@ -1104,9 +1105,10 @@ export function createDesk(opts) {
     desk.redraw();
   }
   const withdrawn = (st, id) => Boolean(stop.record && isWithdrawn(stop.record, { project: st.project.repo, version: id.version, commit: id.commit }));
-  /** Every list whose set the record withdraws goes, with all that was read on top of it. */
+  /** Every list whose set the record withdraws goes, with all that was read on top of it; a list's head too. */
   function obeyStop() {
     for (const st of states.values()) {
+      if (setAsk(st).head && withdrawn(st, setAsk(st).head)) st.ask.refuseHead('withdrawn');
       const id = setOf(st);
       if (id && withdrawn(st, id)) askOf(st).refuse('withdrawn', idOf(id));
     }
@@ -1119,10 +1121,15 @@ export function createDesk(opts) {
     return st.sureOf === id.commit || (pullsIn(st) && stop.state === 'read' && stop.record != null && !stop.record.stopped.includes(st.project.repo) && !withdrawn(st, id));
   };
 
+  /** Whether a list's head may be drawn (S-032 AC5): the stop record, as read so far, allows its set, this desk draws its form, and no list the device holds is on the page. */
+  const headAllowed = (st, id, h) => !withdrawn(st, id) && !(stop.record && stop.record.stopped.includes(st.project.repo))
+    && (opts.builtForm == null || h.built.form === opts.builtForm) && !st.page.done() && !mayDraw(st);
+
   function askOf(st) {
     if (!st.ask) {
       st.ask = createReadySet({ repo: st.project.repo, clock, shown: () => st.pageWanted === true && isVisible(), online: isOnline, usable,
         withdrawn: (id) => withdrawn(st, id),
+        headAllowed: (id, h) => headAllowed(st, id, h),
         noSets: () => Boolean(stop.record && stop.record.withdrawn.some((w) => w.project === st.project.repo && w.version === READY_VERSION && w.commit === 'all')),
         ask: opts.ready && Object.assign(async (q) => {
           noteSent();
@@ -1147,12 +1154,23 @@ export function createDesk(opts) {
       askOf(st).begin(kept);
     }).catch(() => {});
   }
+  /** A first part's list, or its head's, as the page reads it: its plans with intake/later-work.md, and its turns. */
+  const builtOf = ({ built, later, turns }) => ({ ...built, value: { ...built.value, plans: { ...built.value.plans, ...(typeof later === 'string' ? { 'intake/later-work.md': later } : {}) } }, turns });
   function setChanged(st, what) {
     if (what === 'free') { wake(); return; }
-    if (what === 'first') {
-      const { value } = st.ask.z.first;
-      const later = typeof value.later === 'string' ? { 'intake/later-work.md': value.later } : {};
-      st.firstBuilt = { ...value.built, value: { ...value.built.value, plans: { ...value.built.value.plans, ...later } }, turns: value.turns };
+    if (what === 'failing') { desk.redraw(); return; }
+    if (what === 'head') {
+      const { value: h, commit } = st.ask.z.head;
+      const b = builtOf(h);
+      Object.assign(st, { headBuilt: { ...b, key: 'head', value: { ...b.value, facts: h.facts } }, gen: (st.gen || 0) + 1, shortDrawn: false });
+      if (st.log) st.log.set = commit;
+    } else if (what === 'headless') {
+      // its rows go; nothing was kept of it, and nothing read on top of it
+      Object.assign(st, { headBuilt: null, gen: (st.gen || 0) + 1 });
+      if (st.log) Object.assign(st.log, { rows: null, sure: null, set: null });
+    } else if (what === 'first') {
+      st.firstBuilt = builtOf(st.ask.z.first.value);
+      st.headBuilt = null;
       st.gen = (st.gen || 0) + 1;
       st.shortDrawn = false;
       st.filled = false;
@@ -1193,7 +1211,10 @@ export function createDesk(opts) {
   function afterPage(st, reader) {
     if (st.page !== reader) return;
     if (reader.refused) askOf(st).refuse(reader.refused, idOf(reader.set));
-    else if (!reader.set && st.ask && !setAsk(st).first && reader.done() && reader.checked) st.ask.end();
+    else if (!reader.set && st.ask && !setAsk(st).first && reader.done() && reader.checked) {
+      if (st.headBuilt) Object.assign(st, { headBuilt: null, gen: (st.gen || 0) + 1 });
+      st.ask.end();
+    }
     else if (unsure(st) && reader.done() && reader.branchesChecked) desk.redraw(); // the list with what is newer is made now, not at the cycle's end
   }
   /** A list from a set, confirmed between two checks: true as of the newest check, whose head it was read to. */
@@ -1617,7 +1638,9 @@ export function createDesk(opts) {
     // S-027: a ready-made list this device has not confirmed is no read of its own: the project's reads failing never
     // makes it "Can't read since"
     const keptAt = reader.restored && !(reader.set && !reader.set.sure) ? reader.keptAt : null;
-    const first = setAsk(st).first;
+    // S-032: with only a list's head here, it is drawn, and nothing of it is confirmed or taken for a read
+    const { head } = setAsk(st);
+    const first = setAsk(st).first || head;
     // confirmed and drawn in this opening: one kept from an earlier opening is checked again
     const sure = Boolean(!first && reader.set && st.sureOf === reader.set.commit);
     const drawable = Boolean(first) || whole || mayDraw(st);
@@ -1636,16 +1659,19 @@ export function createDesk(opts) {
       // AC3: a commit-list page, branches page or compare that keeps failing: the time of its first failure, from its
       // third failure until it is read
       failing: reader.stuck(),
+      // whether a record's text can't be had now: asked for three times and not had, or in a ready-made set's file that
+      // keeps failing, which the page's own reads wait for
+      gaveUp: (path) => reader.state.givenUp.has(reader.state.files.get(path)) || Boolean(waitsForSet(st) && st.ask.failing()),
       // S-023 AC3: the same of home's own read of main's commits (mainReads)
       mainFailing: st.line && st.line.n >= STRIKES ? st.line.first : null,
       // AC4: the list as built from the kept read, with its key; setBuilt keeps a new one with the read
-      built: first ? st.firstBuilt : reader.built, setBuilt: (b) => reader.setBuilt(b),
+      built: head ? st.headBuilt : first ? st.firstBuilt : reader.built, setBuilt: (b) => reader.setBuilt(b),
       // S-027: which list this is (one taken away or replaced counts up); a ready-made one not confirmed yet, with the
       // time it is true as of and whether the stop record can't be read; whether the page reads every record itself; how
       // the connection stands; and the drawing's word that the list is on the screen (AC9's line in the log)
       setSessions: (reader.set && reader.set.sessions) || null,
       gen: st.gen || 0, asOf: (first || (reader.set && !sure)) && drawable ? { at: reader.set && reader.set.sure ? reader.keptAt : Date.parse((first || reader.set).at), cant: stopState() === 'cant' } : null, sure,
-      readsAll: setAsk(st).fallback === true, net: netState(), drew: (sure) => drew(st, sure),
+      readsAll: setAsk(st).fallback === true && !head, net: netState(), drew: (sure) => drew(st, sure),
       more: false };
   };
   /**

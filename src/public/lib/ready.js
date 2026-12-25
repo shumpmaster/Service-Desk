@@ -4,7 +4,9 @@
 //
 // A set is two gzipped JSON files made at one commit:
 //   list   the first part: { ...names, store, built, turns, later }: the built list with every number, its sessions,
-//          levels and plans; which of its states change with time alone; and intake/later-work.md's text or null
+//          levels and plans; which of its states change with time alone; and intake/later-work.md's text or null. A long
+//          one has a head before all that (S-032, ready-head.js): its names and `head` stand on a first line of their own,
+//          so that the page can draw the newest rows while the rest is still coming
 //   reads  the second part: { ...names, store, keep }: everything else a kept read holds (scheduler.js createPageReader's
 //          keep()), each text under its Git fingerprint, each ledger line stored once. Where the job could make it, the same
 //          text packed with Brotli as well (S-033 J1), for a phone that can open that: some half the size
@@ -171,6 +173,7 @@ export async function checkReady(bytes, named) {
       must(plain(b) && Number.isInteger(b.form) && typeof b.key === 'string' && plain(b.value) && Array.isArray(b.value.events) && Array.isArray(b.value.levels)
         && Array.isArray(b.value.offMain) && plain(b.value.plans) && (b.value.sessions === null || Array.isArray(b.value.sessions))
         && Array.isArray(v.turns) && (v.later === null || typeof v.later === 'string'), 'its list is not in its form');
+      delete v.head; // all it says is in the list itself, now whole
       return { ok: true, value: v };
     }
     const k = v.keep;
@@ -183,6 +186,66 @@ export async function checkReady(bytes, named) {
   } catch (e) {
     return { ok: false, why: e instanceof Refused ? e.message : 'it could not be checked' };
   }
+}
+
+// ---------- a long list's head (S-032) ----------
+const HEAD_ON = '"head":{';
+const HEAD_NAMES = 2000; // the names, and so the word `head`, stand within this many characters of the file's start
+const HEAD_LONG = 20_000_000; // a first line longer than this is none
+
+/**
+ * The head of a first part, read from its pieces as they come: piece(bytes) for each, in order, and stop() once no more is
+ * wanted. `onHead({ built, turns, later, facts })` is called once, as soon as the head is whole; never for a file with none,
+ * nor for one whose names are not those asked for and the answer's headers (`named`, as checkReady's), nor for one not in its
+ * form: the page then waits for the whole file, which is checked on its own.
+ */
+export function createHeadReader(named, onHead) {
+  let over = false;
+  let writer;
+  const stop = () => { if (!over) { over = true; if (writer) writer.abort().catch(() => {}); } };
+  try {
+    const stream = new DecompressionStream('gzip');
+    writer = stream.writable.getWriter();
+    writer.closed.catch(() => {});
+    read(stream.readable.getReader()).catch(() => {}).then(stop);
+  } catch {
+    over = true;
+  }
+  async function read(from) {
+    const words = new TextDecoder();
+    let text = '';
+    for (;;) {
+      const { done, value } = await from.read();
+      if (done || over) return;
+      const more = words.decode(value, { stream: true });
+      const end = more.indexOf('\n');
+      text += end < 0 ? more : more.slice(0, end);
+      if (text.length >= HEAD_NAMES || end >= 0) { const at = text.indexOf(HEAD_ON); if (at < 0 || at > HEAD_NAMES) return; }
+      if (end >= 0) {
+        const head = headIn(text, named);
+        if (head && !over) onHead(head);
+        return;
+      }
+      if (text.length > HEAD_LONG) return;
+    }
+  }
+  return { piece(bytes) { if (!over) writer.write(bytes).catch(() => {}); }, stop };
+}
+
+/** The head in a file's first line, or null. */
+function headIn(line, named) {
+  let v;
+  try { v = JSON.parse(`${line.trimEnd().replace(/,$/, '')}}`); } catch { return null; }
+  if (!plain(v) || v.kind !== READY_TAG || !['project', 'version', 'part', 'commit', 'run', 'made_at'].every((k) => v[k] === named[k])) return null;
+  if (!isSha(v.commit) || !isVersion(v.version) || !isRun(v.run) || !isTime(v.made_at)) return null;
+  const h = v.head;
+  if (!plain(h) || !plain(h.built) || !Number.isInteger(h.built.form) || !plain(h.built.value) || !plain(h.facts)) return null;
+  const { events, levels, offMain, plans, sessions } = h.built.value;
+  const f = h.facts;
+  const ok = Array.isArray(events) && events.length > 0 && events.every((e) => plain(e) && typeof e.id === 'string') && Array.isArray(levels) && Array.isArray(offMain) && plain(plans)
+    && (sessions === null || Array.isArray(sessions)) && Array.isArray(h.turns) && (h.later === null || typeof h.later === 'string')
+    && ['counts', 'gaps', 'seats', 'lanes', 'breaks', 'on', 'names'].every((k) => plain(f[k])) && (f.phase === null || Number.isInteger(f.phase)) && Array.isArray(f.unlisted) && Array.isArray(f.here) && (f.height === null || plain(f.height));
+  return ok ? h : null;
 }
 
 // ---------- the stop record (AC9) ----------

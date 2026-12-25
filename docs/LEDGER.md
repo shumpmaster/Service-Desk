@@ -2768,3 +2768,94 @@ options_considered: keep the lower title whole and leave the top lane without a 
 decided_by: chief-of-staff (L-0070)
 proposed_by: builder
 reversibility: reversible
+
+## L-0198 — Once a head's 90 seconds have run out, no other head is drawn in that opening
+date: 2026-12-25
+type: reading
+supersedes: []
+spec: S-032
+scope: P-005
+expires: never
+asked: S-032 AC6 lets rows that haven't been checked stay 90 seconds at most, and draws a head once for each set in an opening. If a newer set goes up as the 90 seconds end, may its head be drawn, for 90 seconds more (the code review of S-032, B1)? And may what lies ahead be drawn under a greyed list that has no head, which the plan doesn't name?
+decision: No to the first. The same sentence goes on "so after that only the whole list, checked, may show", so once the 90 seconds have run out, only a whole, checked list may show for the rest of the opening. After a refused file the next newest set's head may still be drawn, as AC6 says. Yes to the second: AC4 has it "All there" with a head, and AC5 lets nothing move when the whole list lands, so the whole greyed list draws it too. No criterion changes.
+licenses_next: S-032's build
+options_considered: 90 seconds for each set, which lets unchecked rows come back after they were taken away
+decided_by: chief-of-staff (L-0070)
+proposed_by: reviewer
+reversibility: reversible
+
+## L-0199 — Model-Lab's times are judged on the list its job makes, and its job makes no head until that meets the limit
+date: 2026-12-25
+type: reading
+supersedes: []
+spec: S-032
+scope: P-005
+expires: never
+asked: S-032 AC1 keeps S-027's limits for the other two projects. On a weak signal Model-Lab's first rows come at 5.4 seconds with the list its job makes today, which has no head, and at 5.7 with a head, against 5.5 (medians of five). Which one is held to the limit, and may its job start making a head?
+decision: The list its job makes: 5.4, met. The plan leaves the other two projects' jobs as they are until their next change, so no phone gets a head from them with this build. Neither job may move to code that makes a head until that project's first rows with a head are inside the limit, or the owner changes the 150 KB under which a list gets none. The 5.7 is told to the owner beside the 5.4. No criterion or limit changes.
+licenses_next: S-032's build
+options_considered: raise the 150 KB now, which is the owner's to choose and not needed for this build; shorter names in the joined code, which S-029's frozen words don't allow
+decided_by: chief-of-staff (L-0070)
+proposed_by: builder
+reversibility: reversible
+
+## L-0200 — S-032's build also shortens Service-Desk's grey, by dropping wasted work
+date: 2026-12-25
+type: reading
+supersedes: []
+spec: S-032
+scope: P-005
+expires: never
+asked: S-032 lists the time until the grey goes under "What stays out", and says it does not go sooner by this plan. AC1 also stops the build if Service-Desk's grey passes 20 seconds on a normal signal, and it does: a median of 21.5 on the build and 22.7 on main (24 to 25 December, five openings each, in turns; with two earlier rounds, run beside another browser and left out, 23.2 and 23.5). May this build mend it?
+decision: Yes, by dropping work whose result is the same without it, and only that: a spec's header read once for each set of files, no search on a timeline page for parts only the older screens have, and the greyed list and map not built again while the plans they read are the same. The limit stays 20 seconds and stays a stop. The lasting plan for the grey, the owner's answer 2A (L-0180), stays the next item after M7. The pull request says that the grey goes sooner, and why. No criterion changes.
+licenses_next: S-032's build
+options_considered: ask the owner to set the limit aside for this build, as the weak signal's 60 seconds were
+decided_by: chief-of-staff (L-0070)
+proposed_by: reviewer
+reversibility: reversible
+
+## L-0201 — Model-Lab's first rows are just over their limit with S-032's build, so L-0199's "met" is taken back
+date: 2026-12-25
+type: correction
+supersedes: []
+spec: S-032
+scope: P-005
+expires: never
+asked: L-0199 says that Model-Lab's first rows on a weak signal are inside S-027's 5.5 seconds with the list its job makes today: 5.4, a median of five. Timed again on the finished code (068c2988), does that hold?
+decision: No. Seventeen openings with that list have a median of 5.6, and twelve of them are over 5.5. Main, in the same rounds, has a median of 5.5, right on the limit. On the last code (c556b875), ten openings have a median of 5.55, five of them over, and main's ten 5.4. So the limit is missed by 0.05 to 0.1 second, and by S-032 AC1 that is a stop. Setting it aside is the owner's to decide and is put to them. The rest of L-0199 stands: the list its job makes is the one judged, and neither job moves to code that makes a head until its times allow it.
+licenses_next: the owner's answer on Model-Lab's limit
+options_considered: call it met by the first five openings, which the later ones don't bear out
+decided_by: chief-of-staff (L-0070)
+proposed_by: builder
+reversibility: reversible
+
+## L-0202 — When steps fill in above the row at the pointer, the map follows the pointer
+date: 2026-12-25
+type: reading
+supersedes: []
+spec: S-032
+scope: P-005
+expires: never
+asked: S-032 AC5 says the held row and the part of the map on the screen stay where they are when the whole list lands. When a "still loading" line stands at the pointer, AC4 holds the nearest row below it, and the steps that fill in above that row then stand at the pointer. Does the map stay, or go to the step now at the pointer (the design review of S-032, N1)?
+decision: It goes to the step at the pointer, in this one case. S-032 leaves S-020's rule standing, that the map shows the step the pointer is on, and a map that stayed would point at another step than the list. The held row doesn't move, as AC4 says, and in every other case the map stays as AC5 says. The pull request tells the owner. No criterion changes.
+licenses_next: S-032's build
+options_considered: keep the map still, and let the map and the list name two different steps until the next scroll
+decided_by: chief-of-staff (L-0070)
+proposed_by: design-reviewer
+reversibility: reversible
+
+## L-0203 — The owner accepts Model-Lab's first rows at about 5.55 seconds for S-032's build, and the locked Close button test may be corrected
+date: 2026-12-25
+type: ruling
+supersedes: []
+spec: S-032
+scope: P-005
+expires: never
+extends_scope: tests/acceptance/S-027/s027-jumps.test.mjs, tests/acceptance/S-027/README.md
+asked: "Do you accept Model-Lab's 5.55 seconds for this build (1A), and may I correct that one line of the locked Close button test if the browser check confirms the cause (2A)?" Both were asked in one sentence. 1B: hold the build until Model-Lab is inside its 5.5 seconds. 2B: leave the test and change the page.
+decision: 1A and 2A. "I do accept" is read as a yes to both halves of the question, and the pull request names both, so the owner's verdict there confirms or corrects that reading. 1A: S-027's 5.5 seconds for Model-Lab's first rows on a weak signal is set aside for this build alone; it stays the limit, and shrinking the page's code goes into the grey's plan after M7. 2A: tests/acceptance/S-027/s027-jumps.test.mjs:152 may look for the Close button the reader can see, as its neighbour at :70 does, once runs in a browser confirm that hidden panels are why it fails. Nothing else in that test changes.
+licenses_next: S-032's pull request put to the owner; the Check author's one line, once the cause is confirmed
+options_considered: hold the build; change the page so that the hidden panels are drawn only when opened
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-25: "I do accept")
+proposed_by: chief-of-staff
+reversibility: reversible

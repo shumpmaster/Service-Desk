@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-24: 115 active rulings and 0 kills, from 196 ledger entries.
+As of 2026-12-25: 116 active rulings and 0 kills, from 202 ledger entries.
 
 ## Active rulings
 
@@ -87,6 +87,7 @@ As of 2026-12-24: 115 active rulings and 0 kills, from 196 ledger entries.
 | L-0194 | The owner: "1. Looks perfect 2. Yes 3. 17 pro max" (iOS 27.3). Both recordings sent (8:59 and 12:42) show the map as glass; the … | 2026-12-24 | never |
 | L-0195 | The line says what S-020 AC16 and the approved drawings (ProjectStates, ProjectSummary) give it: "Can't read since 9:14 am · tap for what to do", … | 2026-12-24 | never |
 | L-0196 | The panel's first line ("Show on the map and in the list") carries the close button SidePanel already has, 44 by 44 px to touch, … | 2026-12-24 | never |
+| L-0203 | 1A and 2A. "I do accept" is read as a yes to both halves of the question, and the pull request names both, so the … | 2026-12-25 | never |
 
 ### project
 | ID | Decision | Since | Expires |

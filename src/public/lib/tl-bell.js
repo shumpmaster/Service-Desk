@@ -45,6 +45,8 @@ export const BELL_WORDS = {
   welcomeStarts: 'The count of what’s new starts from a project’s page, once you open it.',
   nothing: 'nothing new',
   notCounted: 'not counted yet',
+  // S-032 AC4: only the head of the project's list is here
+  loading: 'still loading',
   noCompare: 'nothing to compare yet',
   // L-0094: a project the desk holds no list of is named, with how to count it; no read is made for it
   howToCount: 'Open a project to count it.',
@@ -186,10 +188,15 @@ function newestOf(events) {
   return best;
 }
 
+/** A project the bell counts once its page is opened: not one whose list is still loading, nor one that keeps none. */
+const toOpen = (p) => p.lists && !p.loading;
+/** "Still loading: Service-Desk", the projects with only the head of their list here (S-032 AC4), or null. */
+const stillLoading = (uncounted) => { const xs = uncounted.filter((p) => p.loading); return xs.length ? `Still loading: ${xs.map((p) => p.name).join(', ')}` : null; };
+
 /**
  * The bell's model: { first, cantKeep, dot, label, total, counts, fresh, groups, quiet, fresh0, uncounted, counted, looks,
  * now, tz, alerts }. `looks` are the device's last looks per project (readLook). `projects` are the connected projects in
- * home's order, each { project, name, events (null while the desk holds no list of it: not counted), sessions (J16's, to know which
+ * home's order, each { project, name, events (null while the desk holds no list of it: not counted), loading (only its list's head is here), sessions (J16's, to know which
  * session items its list holds), newest, listAt (the
  * time the list was read), kept (a list kept from an earlier visit), lists (false where the project's page keeps no list
  * of events at all, the portfolio's: opening it counts nothing) }; `alerts` the run counts J5's log keeps in the clear
@@ -215,7 +222,7 @@ export function bellModel({ now, tz = TZ, looks = {}, cantKeep = false, projects
     const asOf = isMoment(p.listAt) ? p.listAt : null;
     const age = p.kept === true ? asOf : null;
     counts[p.project] = 0;
-    if (!Array.isArray(p.events)) { uncounted.push({ project: p.project, name, lists: p.lists !== false }); continue; }
+    if (!Array.isArray(p.events)) { uncounted.push({ project: p.project, name, lists: p.lists !== false, loading: p.loading === true }); continue; }
     counted_.push(p.project);
     seen.push({ project: p.project, upTo: asOf });
     if (first) continue;
@@ -239,9 +246,9 @@ export function bellModel({ now, tz = TZ, looks = {}, cantKeep = false, projects
   }
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   // L-0094: the projects a tap on their page would count, named with how; the ones whose page keeps no list, said plainly
-  const yet = uncounted.filter((p) => p.lists);
+  const yet = uncounted.filter(toOpen);
   const names = yet.map((p) => p.name).join(', ');
-  const notYet = [yet.length ? `Not counted yet: ${names}` : null, noListWords(uncounted.filter((p) => !p.lists))].filter(Boolean).join('. ') || null;
+  const notYet = [stillLoading(uncounted), yet.length ? `Not counted yet: ${names}` : null, noListWords(uncounted.filter((p) => !p.lists))].filter(Boolean).join('. ') || null;
   // with nothing new: while a project is not counted, or one counted has nothing to compare yet, the words "Nothing new"
   // are never said (B4, L-0094 read strictly): the projects compared are named, then the others; a quiet project counted
   // from a kept list says how old that list is (N1)
@@ -325,12 +332,12 @@ export const ageWords = (age, b) => `counted from the list kept from an earlier 
  * "not counted yet" for a project the desk holds no list of (L-0094), never "nothing new"; and how old a kept list is.
  */
 export function projectLineNode(b, project) {
-  if (!b || b.first) return null;
+  const unp = b && b.uncounted.find((p) => p.project === project);
+  if (!b || (b.first && !(unp && unp.loading))) return null;
   const k = newCountOf(b, project);
-  const unp = b.uncounted.find((p) => p.project === project);
   const none = b.fresh0.some((p) => p.project === project);
   const g = b.groups.find((x) => x.project === project) || b.quiet.find((x) => x.project === project);
-  const words = unp ? (unp.lists ? BELL_WORDS.notCounted : BELL_WORDS.noList) : none ? BELL_WORDS.noCompare : k ? [n('i', { 'aria-hidden': 'true' }), `${k} new since you looked`] : BELL_WORDS.nothing;
+  const words = unp ? (unp.loading ? BELL_WORDS.loading : unp.lists ? BELL_WORDS.notCounted : BELL_WORDS.noList) : none ? BELL_WORDS.noCompare : k ? [n('i', { 'aria-hidden': 'true' }), `${k} new since you looked`] : BELL_WORDS.nothing;
   return n('p', { class: 'tl-pline', 'data-k': `tl-pline-${project}` },
     n('span', { class: 'new' }, words), g && g.age ? n('span', { class: 'age' }, ageWords(g.age, b)) : null);
 }
@@ -350,7 +357,7 @@ export function welcomeNode(b) {
   // never a promise that a count starts (R4); with no project counted the sheet offers no Mark as seen: the welcome says
   // where the count starts instead
   const words = b.cantKeep ? `${BELL_WORDS.welcomeAll} ${cantKeepWords(b)}` : b.counted.length ? BELL_WORDS.welcome
-    : [BELL_WORDS.welcomeAll, b.uncounted.some((p) => p.lists) ? BELL_WORDS.welcomeStarts : null].filter(Boolean).join(' ');
+    : [BELL_WORDS.welcomeAll, b.uncounted.some(toOpen) ? BELL_WORDS.welcomeStarts : null].filter(Boolean).join(' ');
   return n('p', { class: 'tl-welcome', 'data-k': 'tl-welcome' }, n('b', {}, 'Welcome.'), ' ', words);
 }
 
@@ -386,10 +393,11 @@ function alertsLine(b) {
  * look, no count ever comes, so they are named without the call to open them (R5).
  */
 function uncountedLine(b) {
-  const yet = b.uncounted.filter((p) => p.lists);
+  const yet = b.uncounted.filter(toOpen);
+  const still = stillLoading(b.uncounted);
   const none = noListWords(b.uncounted.filter((p) => !p.lists));
   return b.uncounted.length ? n('p', { class: 'tl-blquiet', 'data-k': 'tl-bell-uncounted' },
-    [yet.length ? `Not counted yet: ${yet.map((p) => p.name).join(', ')}.${b.counted.length && !b.cantKeep ? ` ${BELL_WORDS.howToCount}` : ''}` : null, none ? `${none}.` : null].filter(Boolean).join(' ')) : null;
+    [still ? `${still}.` : null, yet.length ? `Not counted yet: ${yet.map((p) => p.name).join(', ')}.${b.counted.length && !b.cantKeep ? ` ${BELL_WORDS.howToCount}` : ''}` : null, none ? `${none}.` : null].filter(Boolean).join(' ')) : null;
 }
 /** Since when the sheet reads: the one last look, or each project's where they differ. */
 // N5-2: times are told apart by the instant they name, never by how the string writes it ("…Z" and "…+00:00" are one look)
@@ -417,7 +425,7 @@ export function bellSheetNode(b, { closeHref = '#/t/' } = {}) {
   // starts (B3)
   const none = !b.counted.length;
   // where the device can't keep a look the count never starts: only the can't-keep words are said (R4)
-  const startLine = none && !b.cantKeep && b.uncounted.some((p) => p.lists) ? n('p', { class: 'tl-blsince', 'data-k': 'tl-bell-start' }, BELL_WORDS.starts) : null;
+  const startLine = none && !b.cantKeep && b.uncounted.some(toOpen) ? n('p', { class: 'tl-blsince', 'data-k': 'tl-bell-start' }, BELL_WORDS.starts) : null;
   // Mark as seen is offered only where it would change a stored look (N-A); the can't-keep words stand in its place
   const offer = b.cantKeep || b.changes ? seenBtn : null;
   const body = [];
@@ -514,5 +522,6 @@ export function holdsNew(b, project, r) {
 
 /** What home draws of the bell (handed to tl-home.js as nodes, so home needs no import of this module): the bell, the welcome, each project's line. */
 export function homeBell(b) {
-  return { capsule: bellNode(b), welcome: welcomeNode(b), line: (project) => projectLineNode(b, project) };
+  return { capsule: bellNode(b), welcome: welcomeNode(b), line: (project) => projectLineNode(b, project),
+    loading: (project) => Boolean(b) && b.uncounted.some((p) => p.project === project && p.loading) };
 }

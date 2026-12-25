@@ -505,9 +505,13 @@ const aheadMemo = new WeakMap();
  * records and what waited on the owner then, never one read's with another's), and the page greys the two together
  * (timeline.css `.reading`) and says once that it is checking. So the owner reading the plan, or typing in its sheets, is
  * left where they are. With no such read it draws its divider and line only.
+ * S-032 AC4: a greyed ready-made list not read whole here yet, or its head, holds the plans itself: Ahead is drawn from those.
  */
-const asLastWhole = (m) => (m.parts && m.parts.events === false && m.parts.main === true && m.lastWhole
-  ? { ...m, state: m.state === 'checking' ? 'ok' : m.state, line: false, parts: { ...m.parts, events: true }, files: m.lastWhole.files, waiting: m.lastWhole.waiting, plan: null } : m);
+const asLastWhole = (m) => {
+  const from = m.lastWhole || (m.asOf ? { files: m.files, waiting: m.waiting } : null);
+  return m.parts && m.parts.events === false && m.parts.main === true && from
+    ? { ...m, state: m.state === 'checking' ? 'ok' : m.state, line: false, parts: { ...m.parts, events: true }, files: from.files, waiting: from.waiting, plan: null } : m;
+};
 export function aheadNode(page) {
   const m = asLastWhole(page);
   const key = m.tree && typeof m.tree === 'object' ? m.tree : null;

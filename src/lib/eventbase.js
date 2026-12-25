@@ -344,23 +344,33 @@ export function headerField(text, key) {
   return m ? m[1].trim() : null;
 }
 
-/** A spec's piece of work, the `design_id` of its header, where the read holds the spec. */
-export function specPiece(p, specId) {
+// Many commits name the same spec, so its file is looked up, and its header read, once for each set of files read
+// (S-032: on Service-Desk that was half of building its list). What is kept holds only while that path still holds that text.
+const specsRead = new WeakMap(); // the files -> spec id -> { path, text, fields }
+function specField(p, specId, key) {
   if (!specId) return null;
   const files = map(p.files);
-  const path = Object.keys(files).find((k) => k === `specs/${specId}.md` || k.startsWith(`specs/${specId}-`));
-  if (!path) return null;
-  const v = headerField(files[path], 'design_id');
+  if (!specsRead.has(files)) specsRead.set(files, new Map());
+  const held = specsRead.get(files);
+  let spec = held.get(specId);
+  if (!spec || !(spec.path in files) || files[spec.path] !== spec.text) {
+    const path = Object.keys(files).find((k) => k === `specs/${specId}.md` || k.startsWith(`specs/${specId}-`));
+    if (!path) return null;
+    held.set(specId, (spec = { path, text: files[path], fields: {} }));
+  }
+  if (!(key in spec.fields)) spec.fields[key] = headerField(spec.text, key);
+  return spec.fields[key];
+}
+
+/** A spec's piece of work, the `design_id` of its header, where the read holds the spec. */
+export function specPiece(p, specId) {
+  const v = specField(p, specId, 'design_id');
   return v && /^[A-Za-z0-9][\w.-]*$/.test(v) && !/^(none|n\/a|tbd)$/i.test(v) ? v : null; // an id, never the template's `<id>`
 }
 
 /** A spec's milestones, from the `milestones:` line of its header (AC12), or null. */
 export function specMilestones(p, specId) {
-  if (!specId) return null;
-  const files = map(p.files);
-  const path = Object.keys(files).find((k) => k === `specs/${specId}.md` || k.startsWith(`specs/${specId}-`));
-  if (!path) return null;
-  const v = headerField(files[path], 'milestones');
+  const v = specField(p, specId, 'milestones');
   if (!v) return null;
   const ms2 = v.replace(/[[\]]/g, '').split(/[,\s]+/).map((x) => x.trim()).filter((x) => /^(M[0-9A-Z]+|[A-Z][a-z]+-\d+)$/.test(x));
   return ms2.length ? ms2 : null;

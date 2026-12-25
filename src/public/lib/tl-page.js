@@ -82,6 +82,12 @@ export const PAGE_WORDS = {
   filed: 'Filed here, and waiting on you:',
   unfiltered: 'The map\'s filter is off now: it hid this row.',
   noRow: 'has no row on the timeline, so this is Now.',
+  someLoading: 'Some steps here are still loading…', // S-032 AC3
+  someHavent: 'Some steps here haven’t loaded.',
+  stepLoading: 'is still loading, so this is Now.', // S-032 AC4
+  stepHavent: 'hasn’t loaded, so this is Now.',
+  restLoading: 'The rest is still loading…',
+  restHavent: 'The rest hasn’t loaded.',
   pipeline: 'The pipeline',
   handover: 'Handover needed',
   ahead: 'Ahead',
@@ -171,10 +177,13 @@ function marksOf(e) {
 /**
  * The project's list, whole, before folding and paging: [{ item, number, code, title, …, children }] in reading
  * order (ReadingOrder). `events` are this project's (J1); `levels` the reader's level rows for it (eventnumbers.js).
+ * `facts` (S-032 J1; ready-head.js) where the list is only the head of a longer one: each level then carries `count`, how
+ * many steps the whole list holds there, and `gaps`, the places among its rows where others are missing.
  */
-export function listTree({ events, levels = [], plans = new Map(), sessions = [] }) {
-  // AC51: a session's items only where they are placed, by the rule the bell reads too (sessionevents.js)
-  const evs = listedEvents(events, sessions);
+export function listTree({ events, levels = [], plans = new Map(), sessions = [], facts = null }) {
+  // AC51: a session's items only where they are placed, by the rule the bell reads too (sessionevents.js); a head says
+  // which of its own the whole list leaves out (S-032)
+  const evs = facts ? list(events).filter((e) => !list(facts.unlisted).includes(e.id)) : listedEvents(events, sessions);
   const ids = new Set(evs.map((e) => e.id));
   const rolled = new Map(); // host id -> [rolled events], in number order
   const own = [];
@@ -242,6 +251,7 @@ export function listTree({ events, levels = [], plans = new Map(), sessions = []
         reached: plans.get(id).reached || null });
     }
   }
+  const partial = (num) => (facts ? { count: facts.counts[num], gaps: list(facts.gaps[num]) } : null);
   const flatten = (node) => {
     const kids = [...node.children.values()].map((c) => ({ kind: 'level', number: c.number, node: c }));
     const evRows = node.events.map((r) => ({ kind: 'event', number: r.number, row: r }));
@@ -254,13 +264,13 @@ export function listTree({ events, levels = [], plans = new Map(), sessions = []
         const head = c.item === 'sprint' ? { ...c, title: sprintTitle(c) } : c;
         out.push({ item: c.item, number: c.number, title: head.title || (c.item === 'phase' ? c.phase : NR), code: c.item === 'phase' ? null : (c.item === 'milestone' ? c.code : c.code),
           planned: c.planned === true, ...(c.planned === true ? { reached: c.reached || null } : {}),
-          id: c.item === 'milestone' ? c.id || null : undefined, children: flatten(c) });
+          id: c.item === 'milestone' ? c.id || null : undefined, ...partial(c.number), children: flatten(c) });
       }
     }
     return out;
   };
   const tree = [...phases.values()].sort((a, b) => cmpNum(a.number, b.number))
-    .map((ph) => ({ item: 'phase', number: ph.number, title: ph.phase, code: null, children: flatten(ph) }));
+    .map((ph) => ({ item: 'phase', number: ph.number, title: ph.phase, code: null, ...partial(ph.number), children: flatten(ph) }));
   // AC51: a session's items stand among the events of the sprint it worked in: the innermost level that holds all its own
   // commits the list numbers (the start's support, where its commits placed it); at the project's own level where they
   // share none, or no commit of its own is numbered in a phase
@@ -271,6 +281,7 @@ export function listTree({ events, levels = [], plans = new Map(), sessions = []
     return at;
   };
   const inLevels = new Set();
+  if (facts) return seated(tree, projectLevel, sessionItems, facts.seats, nodeOf);
   for (const s of sessionItems.sort((a, b) => (a.time ?? Infinity) - (b.time ?? Infinity))) {
     const num = levelOfSession(s.event);
     const node = num.length ? nodeOf(num) : null;
@@ -290,6 +301,19 @@ export function listTree({ events, levels = [], plans = new Map(), sessions = []
     else pl.splice(at, 0, s);
   }
   return [...tree, ...pl];
+}
+
+/** A head's rows (S-032 J1): each session item at the level and the place among the rows there that the whole list gives it. */
+function seated(tree, projectLevel, items, seats, nodeOf) {
+  const root = [...tree, ...projectLevel.sort((a, b) => cmpNum(a.number, b.number) || ((a.time ?? Infinity) - (b.time ?? Infinity)))];
+  const seat = (s) => list(seats[s.event.id]);
+  for (const s of items.sort((a, b) => (seat(a)[1] ?? Infinity) - (seat(b)[1] ?? Infinity))) {
+    const [num, at] = seat(s);
+    const node = num ? nodeOf(num.split('.')) : null;
+    const rows = node ? node.children : root;
+    rows.splice(at ?? rows.length, 0, s);
+  }
+  return root;
 }
 
 /** The time a row starts at: an event row's own, a level's first event's; null where none is recorded. */
@@ -395,19 +419,31 @@ export function heldEvent(events, id) {
 // S-025 AC5: the list's rows are made once for each list built (the reader's events, levels, plans and sessions as handed
 // in), never because a minute passed: a minute's drawing takes them from here and draws only the rows in view.
 const listMemo = new WeakMap();
-function listParts(input, project) {
+// Of the files only the plans are read for the rows, so files handed in anew with the same plans keep them: while a greyed
+// list's records come in, each piece makes the files anew (S-032). The plans' paths and texts are noted as the rows are made.
+const planTexts = (files) => Object.keys(files && typeof files === 'object' ? files : {}).filter((x) => x.startsWith('docs/projects/')).sort().flatMap((x) => [x, files[x]]);
+export function listParts(input, project = input.project) {
   const key = Array.isArray(input.events) ? input.events : null;
   const m = key ? listMemo.get(key) : null;
-  if (m && m.project === project && m.levelsIn === input.levels && m.filesIn === input.files && m.sessionsIn === input.sessions) return m;
+  let texts = null;
+  if (m && m.project === project && m.levelsIn === input.levels && m.sessionsIn === input.sessions) {
+    if (m.filesIn === input.files) return m;
+    texts = planTexts(input.files);
+    if (texts.length === m.texts.length && texts.every((x, i) => x === m.texts[i])) {
+      m.filesIn = input.files;
+      return m;
+    }
+  }
   const plans = planNames(input.files);
   const events = list(input.events).filter((e) => e && e.project === project);
-  const tree = listTree({ events, levels: list(input.levels).filter((l) => !l.project || l.project === project), plans, sessions: input.sessions });
+  const facts = input.facts || null;
+  const tree = listTree({ events, levels: list(input.levels).filter((l) => !l.project || l.project === project), plans, sessions: input.sessions, facts });
   const rows = eventRows(tree);
   const timed = rows.filter((x) => x.row.time != null).sort((a, b) => b.row.time - a.row.time);
   // RolledUp: a rolled step leaves the list and keeps its station on the branch map, in the folds of the row holding it
   const stations = rows.flatMap((x) => (x.row.rolled.length ? [x, ...x.row.rolled.map((e) => ({ row: { item: 'event', event: e, number: e.number ?? null, time: timeOf(e), rolled: [] }, holders: x.holders }))] : [x]));
-  const v = { project, levelsIn: input.levels, filesIn: input.files, sessionsIn: input.sessions, plans, plan: planOf(input.files), events, tree, rows, stations, timed,
-    mine: sessionsHere(input.sessions, events) };
+  const v = { project, levelsIn: input.levels, filesIn: input.files, texts: texts || planTexts(input.files), sessionsIn: input.sessions, plans, plan: planOf(input.files), events, tree, rows, stations, timed, facts,
+    mine: facts ? newestFirst(list(input.sessions).filter((s) => s && list(facts.here).includes(s.session))) : sessionsHere(input.sessions, events) };
   if (key) listMemo.set(key, v);
   return v;
 }
@@ -417,10 +453,10 @@ function listParts(input, project) {
  * event (the fold opened at load), else the newest event placed in a phase; with a plan and no event in a phase yet, the
  * plan's first phase. None only when the read shows there is no plan. { current, number } or null.
  */
-function phaseOfList(lp) {
+export function phaseOfList(lp) {
   const phaseOfRow = (x) => { const p = partsOf(x.row.number); return p && p[0] >= 1 && p[0] <= PHASES.length ? p[0] : null; };
   const placed = lp.timed.find((x) => phaseOfRow(x));
-  const pn = placed ? phaseOfRow(placed) : null;
+  const pn = lp.facts ? lp.facts.phase : placed ? phaseOfRow(placed) : null; // a head may hold no step placed in a phase (S-032)
   const firstPlanned = [...lp.plans.values()].filter((p) => PHASES.includes(p.phase)).sort((a, b) => a.order - b.order)[0];
   return pn ? { current: (lp.tree.find((r) => r.item === 'phase' && r.number === String(pn)) || {}).title || PHASES[pn - 1], number: pn }
     : firstPlanned ? { current: firstPlanned.phase, number: PHASES.indexOf(firstPlanned.phase) + 1 } : null;
@@ -499,7 +535,8 @@ export function pageModel(input) {
   const seen = () => lp.timed.filter((x) => x.holders.every(isOpen));
   // the event the list is drawn around: the one an address names, else the row the owner was left at where the newest
   // page no longer draws it (`view.near`; AC10, AC48), which is no step at the pointer
-  const named = typeof input.event === 'string';
+  // a landing the owner ended before its row was here: the page is theirs, and its row draws no list round itself (S-032 AC4)
+  const named = typeof input.event === 'string' && view.passed !== input.event;
   const pointer = named ? heldEvent(lp.events, input.event) || input.event : null;
   const aim = named ? pointer : typeof view.near === 'string' ? view.near : null;
   const target = aim ? rows.find((x) => x.row.event.id === aim || x.row.rolled.some((y) => y.id === aim)) : null;
@@ -581,7 +618,8 @@ export function pageModel(input) {
   let [mm, mapFailed] = [null, false];
   try {
     if (!noList) mm = mapModel(mapBase({ lp: { ...lp, rows: lp.stations }, phase, plan: plans.size > 0, from: win.from, to: win.to, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null,
-    offMain, carriers: input.carriers instanceof Map ? input.carriers : null, drafts: list(input.drafts), plans }), mapState(view), { auto, waiting });
+    offMain, carriers: input.carriers instanceof Map ? input.carriers : null, drafts: list(input.drafts), plans, facts: lp.facts }), mapState(lp.facts ? { map: { ...view.map, cut: 'all', off: new Set(), panel: false, listed: false } } : view), // a filter waits for the whole list (S-032 AC4)
+    { auto, waiting });
   } catch (err) {
     mapFailed = true;
     mapFault(err, view);
@@ -590,9 +628,10 @@ export function pageModel(input) {
     lastMoved: noList && Number.isFinite(ms(input.lastMoved)) ? ms(input.lastMoved) : null,
     read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, pullsFailed: input.pullsFailed || null, tree, window: win, isOpen, auto, inWindow, target: named && target ? target.row.event.id : null,
     waiting, stepsAt: new Set(waiting.map((x) => heldEvent(events, x.event)).filter(Boolean)), soFar, offMain, quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
-    projects: list(input.projects), phase, sheet: input.sheet || null, reader: typeof input.reader === 'string' ? input.reader : null, opened: input.opened || null,
+    projects: list(input.projects), phase, sheet: input.sheet || null, reader: typeof input.reader === 'string' ? input.reader : null, opened: input.opened || null, fileState: typeof input.fileState === 'function' ? input.fileState : () => null,
     rolls: view.rolls instanceof Map ? view.rolls : new Map(),
-    more: input.more === true && parts.main, events, allSessions: list(input.sessions), files: input.files && typeof input.files === 'object' ? input.files : {},
+    // only the head of a ready-made list is here (S-032): its facts of the whole; the lines say what is missing
+    head: lp.facts, more: input.more === true && parts.main && !lp.facts, events, allSessions: list(input.sessions), files: input.files && typeof input.files === 'object' ? input.files : {},
     // the list's last whole read ({ files, waiting }), while what is newer is read (timeline.js): what Ahead keeps drawing
     lastWhole: input.lastWhole && typeof input.lastWhole === 'object' ? input.lastWhole : null,
     runName: typeof input.runName === 'function' ? input.runName : null, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null,
@@ -639,7 +678,15 @@ export function overlayOf(m) {
     const opened = m.opened && m.opened.path === m.reader ? m.opened : null;
     // ‹ back names and returns to what opened it (the sheet a record row was tapped on), else the page
     const back = m.opener && m.opener.href ? { href: m.opener.href, label: m.opener.label || m.name } : { href: closeHref, label: m.name };
-    return { kind: 'reader', node: readerNode({ project: m.project, path: m.reader, text: [m.files[m.reader], m.held[m.reader], opened && opened.state === 'read' ? opened.text : null].find((x) => typeof x === 'string') ?? null, state: opened ? opened.state : null,
+    // of a plan, a list's head holds only what the page draws of it (S-032)
+    const cut = m.head && /^docs\/projects\/[^/]+\.md$/.test(m.reader) && typeof m.files[m.reader] === 'string';
+    const text = [m.files[m.reader], m.held[m.reader], opened && opened.state === 'read' ? opened.text : null].find((x) => typeof x === 'string') ?? null;
+    // only with none of its text here: on its way, with what else is still to come, or not to be had now (S-032 AC4); asked
+    // here, of the file drawn, whichever way its card was opened
+    const state = text === null ? m.fileState(m.reader) : null;
+    const due = state === 'coming' && !m.parts.records;
+    const stuck = text === null && (state === 'failed' || (due && m.state === 'cant' && m.net !== 'offline'));
+    return { kind: 'reader', node: readerNode({ rest: cut || (due && !stuck) ? restNode(m) : null, project: m.project, path: m.reader, text, state: opened ? opened.state : stuck ? 'failed' : null,
       version: (ref && ref.version) || (typeof m.files[m.reader] !== 'string' && typeof m.held[m.reader] === 'string' && m.heldAt) || m.version, back, by, now: m.now, tz: m.tz, handover: wrote ? { session: wrote, item } : null }), places: {} };
   }
   const sh = m.sheet;
@@ -728,8 +775,9 @@ const sessionOf = sessionIdOf;
 /** The sessions that worked in this project, newest first: those placed in its list (AC51; J16). */
 export function sessionsHere(sessions, events) {
   const here = placedSessions(events, sessions);
-  return list(sessions).filter((s) => s && here.has(s.session)).sort((a, b) => (ms(b.started_at) || 0) - (ms(a.started_at) || 0));
+  return newestFirst(list(sessions).filter((s) => s && here.has(s.session)));
 }
+const newestFirst = (sessions) => sessions.sort((a, b) => (ms(b.started_at) || 0) - (ms(a.started_at) || 0));
 
 // ---------- the rows as drawn (for the checks' adapter: d2-README's `rows`) ----------
 /** Every row the list draws, top down, under the folds, the window and the cut: `level` for a heading, `event` for an event. */
@@ -801,7 +849,8 @@ function dayOf(t, tz) {
 /** The earlier line (AC11; ProjectStates: on a quiet project, the month's earlier work as one line that opens it). */
 export function earlierWords(m) {
   // none hidden, and the desk's read of the main line reaches further back: the row loads it (AC11)
-  if (!m.window.hidden.length) return PAGE_WORDS.earlier;
+  // and a head can't tell how many are earlier (S-032 AC3: no number that is not the whole list's)
+  if (!m.window.hidden.length || m.head) return PAGE_WORDS.earlier;
   const { k, span, thisMonth } = spanWords(m.window.hidden, m);
   const lead = m.quiet && thisMonth ? 'Earlier this month' : 'Earlier';
   const fresh = newHidden(m);
@@ -809,11 +858,13 @@ export function earlierWords(m) {
 }
 /** The later line, where the list is drawn around an event an address names: the rows between it and Now. */
 export function laterWords(m) {
+  if (m.head) return PAGE_WORDS.later;
   const { k, span } = spanWords(m.window.later, m);
   return `Later: ${plural(k, 'more event', 'more events')}, ${span}`;
 }
 /** The earlier line inside a fold the owner opened: its own rows not drawn yet. */
 function foldMoreWords(rows, m) {
+  if (m.head) return PAGE_WORDS.earlier;
   const { k, span } = spanWords(rows, m);
   return `Earlier here: ${plural(k, 'more event', 'more events')}, ${span}`;
 }
@@ -991,7 +1042,8 @@ function pillsNode(m) {
   const phaseRows = m.tree.filter((r) => r.item === 'phase');
   // S-025 AC6: "Checking <project>…" is said once on the page (its read state above the list); the pill says "Checking",
   // and its menu says what is being read in its own words, never the pill's word again (piece 10, N5: "Checking Checking")
-  const menu = !m.parts.main || !m.parts.plan ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.menuReading)
+  // a ready-made list, greyed, holds its phases, its head too (S-032 AC4)
+  const menu = !m.parts.main || (!m.parts.plan && !m.asOf) ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.menuReading)
     : phaseRows.length ? [phaseMenu(m, phaseRows, ph), reading ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.menuMore) : null]
       : reading ? n('p', { class: 'tl-menu-none' }, PAGE_WORDS.menuReading)
         // the pill says "No phases yet", the menu why (v56), whether or not the desk keeps a list of the project's events
@@ -1133,7 +1185,7 @@ function levelNode(r, m) {
     const cur = m.phase && String(m.phase.number) === r.number;
     return n('section', { class: 'tl-lv phase', 'data-row': r.number, id: `row-${r.number}` }, n('div', { class: 'hd' }, head, cur ? newCountNode(m.bell, m.project) : null),
       PHASE_WORDS[r.title] ? n('p', { class: 'tl-phw', 'data-k': `tl-phase-words-${r.number}` }, n('b', {}, `${r.title}:`), ` ${PHASE_WORDS[r.title]}`) : null,
-      r.children.map((c) => (c.children ? levelNode(c, m) : eventNode(c, m))));
+      rowsNodes(r.children, r.gaps, m, r.number));
   }
   const evs = countEvents(r);
   const open = m.isOpen(r.number);
@@ -1150,16 +1202,34 @@ function levelNode(r, m) {
       r.item === 'sprint' ? sprintLines(r, m) : null),
     open ? n('div', { class: 'kids' },
       more ? n('button', { type: 'button', class: 'tl-earlier', 'data-fold-earlier': r.number, 'aria-label': `${r.number}: ${moreW}` }, icon('up'), n('span', {}, moreW)) : null,
-      r.children.map((c) => (c.children ? levelNode(c, m) : eventNode(c, m)))) : null);
+      rowsNodes(r.children, r.gaps, m, r.number)) : null);
 }
 // S-025 AC5: a level row's count is worked out once for each list built (its rows are kept across minutes)
 const counted = new WeakMap();
-const countEvents = (r) => {
+export const countEvents = (r) => {
+  if (Number.isFinite(r.count)) return r.count; // the whole list's, where only its head is here (S-032)
   if (counted.has(r)) return counted.get(r);
   const v = r.children.reduce((a, c) => a + (c.children ? countEvents(c) : 1 + c.rolled.length), 0);
   counted.set(r, v);
   return v;
 };
+
+/**
+ * A level's rows as drawn, and in each place where steps are missing (a head's `gaps`, S-032 AC3) the line that says so. A
+ * place earlier than the list draws yet has none, as "Earlier" stands for it: it is drawn with the nearest step below it,
+ * toward Now, or the nearest above where none is below.
+ */
+function rowsNodes(rows, gaps, m, where) {
+  const nodes = rows.map((r) => (r.children ? levelNode(r, m) : eventNode(r, m)));
+  if (!m.head || !list(gaps).length) return nodes;
+  const steps = rows.map((r, i) => (r.children ? null : i)).filter((i) => i !== null);
+  const drawn = (k) => { const i = steps.find((x) => x >= k) ?? steps[steps.length - 1]; return i === undefined || m.inWindow(rows[i]); };
+  const at = new Set(gaps.filter(drawn));
+  const line = (k) => (at.has(k) ? stillNode(m, `${where} ${k}`) : null);
+  return [...nodes.map((x, i) => [line(i), x]), line(rows.length)];
+}
+const stillNode = (m, key) => n('p', { class: 'tl-checking tl-still', 'data-k': `tl-still ${key}` },
+  n('i', { class: m.net === 'offline' ? 'dot' : 'spin', 'aria-hidden': 'true' }), n('span', {}, m.net === 'offline' ? PAGE_WORDS.someHavent : PAGE_WORDS.someLoading));
 
 /** ShortCard's second line on the list (AC55, T11): what the event changed, in its record's one plain sentence. */
 function outcomeNode(e, m) {
@@ -1302,8 +1372,17 @@ function filedNode(id, m) {
     m.unfiltered && id === m.pointer ? n('p', { class: 'tl-filed', role: 'status', 'data-k': 'tl-unfiltered' }, PAGE_WORDS.unfiltered) : null];
 }
 /** S-027 AC10: the one line, beside Now, for a step with no row (`m.noRow`, its J4 entry): its plain words, its id after them in grey. */
-const noRowNode = (m) => (m.noRow ? n('p', { class: 'tl-norow', role: 'status', 'data-k': 'tl-no-row' },
+const noRowNode = (m) => (m.stepLoading ? stepLoadingNode(m) : m.noRow ? n('p', { class: 'tl-norow', role: 'status', 'data-k': 'tl-no-row' },
   `${stepWords(m.noRow).replace(/”$/, '”,')} ${PAGE_WORDS.noRow} `, code(m.noRow.id)) : null);
+/** S-032 AC4: the same line for a step an address names while only the list's head is here (`m.stepLoading`, its id): all that is known of it is what its address says. */
+function stepLoadingNode(m) {
+  const [kind, ...at] = m.stepLoading.slice(m.project.length + 1).split('/');
+  const source = at.join('/');
+  return n('p', { class: 'tl-norow', role: 'status', 'data-k': 'tl-step-loading' }, `${kindWord({ kind })} `, code(/^[0-9a-f]{40}$/.test(source) ? source.slice(0, 7) : source),
+    ` ${m.net === 'offline' ? PAGE_WORDS.stepHavent : PAGE_WORDS.stepLoading}`);
+}
+/** The line under what is opened to be read, where the rest of it comes with the whole list (S-032 AC4). */
+const restNode = (m) => n('p', { class: 'tl-checking tl-still', 'data-k': 'tl-rest' }, n('i', { class: m.net === 'offline' ? 'dot' : 'spin', 'aria-hidden': 'true' }), n('span', {}, m.net === 'offline' ? PAGE_WORDS.restHavent : PAGE_WORDS.restLoading));
 
 /** A step brought back in place under the row it is rolled into, in its own weight (EventWeight), its title opening its own sheet. */
 function rolledNode(event, m) {
@@ -1395,15 +1474,18 @@ function stateNode(m) {
  * connection stands where nothing comes (AC3), in place of "checking for anything newer" (S-031 AC6).
  */
 function checkingNode(m) {
-  if (!m.asOf && !(m.state === 'checking' && m.line)) return null;
+  // no list to draw, and nothing to read one with, beside the summary's word on the desk's own read (S-032 AC6)
+  const cut = m.state === 'cant' && !m.asOf && !m.parts.main && m.readsAll && m.net === 'offline';
+  if (!m.asOf && !cut && !(m.state === 'checking' && m.line)) return null;
   // a read that failed says so itself, in the summary's line (L-0195); but why a ready-made list stays grey, and no connection, first
-  if (m.state === 'cant' && !m.asOf.cant && !m.pullsFailed && m.net !== 'offline') return null;
+  if (m.state === 'cant' && !cut && !m.asOf.cant && !m.pullsFailed && m.net !== 'offline') return null;
   const net = m.net === 'offline' ? PAGE_WORDS.offline : m.net === 'slow' ? PAGE_WORDS.slow : null;
   let said;
   if (m.asOf) {
     const as = `As of ${clockWords(m.asOf.at, m.now, m.tz)}`;
     said = m.asOf.cant ? `${as}${PAGE_WORDS.cantWithdrawn}` : m.pullsFailed ? `${as}. ${cantPullsWords(m)}, so it stays grey.` : net ? `${as}. ${net}` : `${as}${PAGE_WORDS.checkingAsOf}`;
-  } else {
+  } else if (cut) said = PAGE_WORDS.offline;
+  else {
     const long = m.readsAll ? ` ${PAGE_WORDS.everyRecord} ${m.name === 'Service-Desk' ? PAGE_WORDS.halfHour : PAGE_WORDS.fiveMinutes}` : '';
     said = `Checking ${m.name}…${long}${net ? `${long ? '.' : ''} ${net}` : ''}`;
   }
@@ -1504,7 +1586,8 @@ export function sessionsNode(m, on = null) {
   return sheet(
     n('p', { class: 'by' }, !m.parts.sessions ? (cantCheck(m) ? `${PAGE_WORDS.cantSessions}.` : checking) : `${k ? `${k} at work now` : 'None at work here now'} · newest first${asOf ? ` · as of ${asOf}` : ''}. Each is a Claude conversation.`),
     // the sessions unread: said once, in the line above (Reviewer 11), not again for the list or the handovers
-    rows.length ? n('ol', { class: 'tl-ses-list' }, rows) : m.parts.sessions ? n('p', { class: 'by' }, sessionsNone(m)) : null,
+    rows.length ? n('ol', { class: 'tl-ses-list' }, rows) : m.parts.sessions && !m.head ? n('p', { class: 'by' }, sessionsNone(m)) : null,
+    m.head ? restNode(m) : null,
     n('h3', {}, PAGE_WORDS.pipeline), n('p', { class: 'pipe' }, pipe),
     m.parts.sessions ? [n('h3', {}, PAGE_WORDS.handover), n('p', { class: 'pipe' }, hand)] : null);
 }
@@ -1526,16 +1609,16 @@ export function pageNode(m, banners = []) {
   }
   if (hidden || m.more) {
     items.push(n('button', { type: 'button', class: 'tl-earlier', 'data-earlier': m.project, 'data-hidden': hidden ? 'yes' : 'no', 'data-shown': String(m.shown), 'data-around': m.around,
-      'data-k': 'tl-earlier', 'aria-label': hidden ? `${earlierWords(m)}: ${PAGE_WORDS.earlier}` : PAGE_WORDS.earlier },
+      'data-k': 'tl-earlier', 'aria-label': hidden && !m.head ? `${earlierWords(m)}: ${PAGE_WORDS.earlier}` : PAGE_WORDS.earlier },
       icon('up'), n('span', {}, earlierWords(m))));
   }
   // J14: with no current phase's heading drawn on the page (a project with no plan, or a cut that leaves that phase
   // empty, which levelNode then does not draw), NewMark's count heads the list on a line of its own
   if (!m.tree.some((r) => r.item === 'phase' && m.phase && String(m.phase.number) === r.number && matchOf(r, m).any)) items.push(newCountNode(m.bell, m.project));
-  for (const r of m.tree) items.push(r.children ? levelNode(r, m) : eventNode(r, m));
+  items.push(...rowsNodes(m.tree, m.head && m.head.gaps[''], m, 'project').flat());
   // J13, AC11: the list drawn around an event an address names: the events after it load a page at a time from here
   if (m.window.later.length) {
-    items.push(n('button', { type: 'button', class: 'tl-earlier later', 'data-later': m.project, 'data-k': 'tl-later', 'aria-label': `${laterWords(m)}: ${PAGE_WORDS.later}` },
+    items.push(n('button', { type: 'button', class: 'tl-earlier later', 'data-later': m.project, 'data-k': 'tl-later', 'aria-label': m.head ? PAGE_WORDS.later : `${laterWords(m)}: ${PAGE_WORDS.later}` },
       icon('down'), n('span', {}, laterWords(m))));
   }
   items.push(noRowNode(m)); // right above Now, so it is in view where the page opens
@@ -1560,7 +1643,7 @@ export function pageNode(m, banners = []) {
   const full = card && !card.attrs.class.includes(' folded');
   const band = n('div', { class: `tl-band${full ? ' full' : card ? ' slim' : ''}`, 'data-k': 'tl-band' }, pillsNode(m), card);
   // `asread`: the desk could not read the project, so the plan below Now claims nothing newer than its last read (AC7)
-  return n('div', { class: `tl-pp${m.line || m.asOf ? ' reading' : ''}${m.state === 'cant' || m.state === 'error' ? ' asread' : ''}`, 'data-k': 'tl-page', 'data-project': m.project },
+  return n('div', { class: `tl-pp${m.line || m.asOf ? ' reading' : ''}${m.state === 'cant' || m.state === 'error' ? ' asread' : ''}`, 'data-k': 'tl-page', 'data-project': m.project, 'data-head': m.head ? 'yes' : null },
     // ProjectSummary's line (AC52): once the project is read, in the map card (tl-map.js `summaryShown`), in its own slot
     // under the top row only where no card is drawn
     band, card ? null : summaryShown(m) ? summaryNode(m) : null, banners, stateNode(m),

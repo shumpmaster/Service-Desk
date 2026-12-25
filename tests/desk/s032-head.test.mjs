@@ -5,7 +5,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { gzipSync } from 'node:zlib';
-import { NR, pageModel, pageNode } from '../../src/lib/tl-page.js';
+import { NR, PAGE_WORDS, overlayOf, pageModel, pageNode } from '../../src/lib/tl-page.js';
+import { SHEET_WORDS } from '../../src/lib/tl-sheets.js';
 import { numberEvents } from '../../src/lib/eventnumbers.js';
 import { bellModel, bellNode, bellSheetNode, homeBell } from '../../src/lib/tl-bell.js';
 import { headOf } from '../../src/lib/ready-head.js';
@@ -333,4 +334,23 @@ test('AC4: the bell counts nothing from a head, says the project is still loadin
   assert.match(text(homeBell(b).line(REPO)), /still loading/);
   // on a first look too, where nothing else is counted
   assert.match(text(homeBell(bellModel({ now: NOW, looks: {}, projects })).line(REPO)), /still loading/);
+});
+
+test('AC4: under a record whose whole text is here nothing says that more is to come, or can\'t be read, greyed or with only the head; a plan the head cut short keeps its line', () => {
+  const MEMO = 'research/Q-001.md';
+  const plan = Object.keys(PLAN)[0];
+  const words = [PAGE_WORDS.restLoading, PAGE_WORDS.restHavent, SHEET_WORDS.cantReadFile, SHEET_WORDS.notRead];
+  const card = (list, facts, reader, over = {}) => text(overlayOf({ ...model(list, facts, { reader, fileState: () => 'coming', files: { ...list.built.value.plans, [MEMO]: '# A memo\n\nAll of its words.\n' }, ...over.input }), ...over.model }).node);
+  const said = (t) => words.filter((w) => t.includes(w));
+  for (const [what, list, facts] of [['the whole list, greyed', LIST, null], ['only the head', { built: HEAD.built }, HEAD.facts]]) {
+    for (const over of [{}, { input: { net: 'offline' } }, { model: { state: 'cant' } }, { input: { fileState: () => 'failed' } }]) {
+      const t = card(list, facts, MEMO, over);
+      assert.ok(t.includes('All of its words.'), what);
+      assert.deepEqual(said(t), [], `${what}, ${JSON.stringify(over)}`);
+    }
+    const cut = facts !== null;
+    assert.deepEqual(said(card(list, facts, plan)), cut ? [PAGE_WORDS.restLoading] : [], `${what}: a plan`);
+    assert.deepEqual(said(card(list, facts, plan, { input: { net: 'offline' } })), cut ? [PAGE_WORDS.restHavent] : [], `${what}: a plan, with no connection`);
+    assert.deepEqual(said(card(list, facts, 'research/Q-002.md')), [PAGE_WORDS.restLoading], `${what}: one with none of its text here`);
+  }
 });

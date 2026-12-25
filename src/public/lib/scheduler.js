@@ -1158,6 +1158,7 @@ export function createDesk(opts) {
   const builtOf = ({ built, later, turns }) => ({ ...built, value: { ...built.value, plans: { ...built.value.plans, ...(typeof later === 'string' ? { 'intake/later-work.md': later } : {}) } }, turns });
   function setChanged(st, what) {
     if (what === 'free') { wake(); return; }
+    if (what === 'failing') { desk.redraw(); return; }
     if (what === 'head') {
       const { value: h, commit } = st.ask.z.head;
       const b = builtOf(h);
@@ -1658,8 +1659,9 @@ export function createDesk(opts) {
       // AC3: a commit-list page, branches page or compare that keeps failing: the time of its first failure, from its
       // third failure until it is read
       failing: reader.stuck(),
-      // whether a record's text was asked for three times and not had: it is not asked for again in this opening
-      gaveUp: (path) => reader.state.givenUp.has(reader.state.files.get(path)),
+      // whether a record's text can't be had now: asked for three times and not had, or in a ready-made set's file that
+      // keeps failing, which the page's own reads wait for
+      gaveUp: (path) => reader.state.givenUp.has(reader.state.files.get(path)) || Boolean(waitsForSet(st) && st.ask.failing()),
       // S-023 AC3: the same of home's own read of main's commits (mainReads)
       mainFailing: st.line && st.line.n >= STRIKES ? st.line.first : null,
       // AC4: the list as built from the kept read, with its key; setBuilt keeps a new one with the read

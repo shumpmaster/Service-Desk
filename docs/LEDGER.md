@@ -2992,3 +2992,18 @@ options_considered: count from the reopening, which AC4's frozen words don't say
 decided_by: chief-of-staff (L-0070)
 proposed_by: check-author
 reversibility: reversible
+
+## L-0213 — "Done" leaves out merged release pull requests only among the rows made from the records
+date: 2026-12-25
+type: reading
+supersedes: []
+spec: S-034
+scope: P-005
+expires: never
+asked: S-034 says "Done" still leaves out merged item/ pull requests (specs/S-034.md, "Areas touched"). S-001 also moves to Done a card seen to stop waiting while the page is open, and one marked on the device, and has no exception for item/ branches there. Which holds?
+decision: Both, each in its place. The rows made from the records stay without them, as src/lib/board.js:961 has it. A release pull request that was a waiting card is treated in Done like any other, by S-001's words: it shows there when it is seen to go or is marked, and one only seen to go is gone after a reload. No criterion changes.
+licenses_next: S-034's build, with a test of the records' rows
+options_considered: keep them out of Done altogether, which S-001's words don't allow
+decided_by: chief-of-staff (L-0070)
+proposed_by: critic
+reversibility: reversible

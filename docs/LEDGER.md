@@ -2806,7 +2806,7 @@ supersedes: []
 spec: S-032
 scope: P-005
 expires: never
-asked: S-032 lists the time until the grey goes under "What stays out", and says it does not go sooner by this plan. AC1 also stops the build if Service-Desk's grey passes 20 seconds on a normal signal, and it does: a median of 21.5 on the build and 22.7 on main (24 to 25 December, five openings each, in turns). May this build mend it?
+asked: S-032 lists the time until the grey goes under "What stays out", and says it does not go sooner by this plan. AC1 also stops the build if Service-Desk's grey passes 20 seconds on a normal signal, and it does: a median of 21.5 on the build and 22.7 on main (24 to 25 December, five openings each, in turns; with two earlier rounds, run beside another browser and left out, 23.2 and 23.5). May this build mend it?
 decision: Yes, by dropping work whose result is the same without it, and only that: a spec's header read once for each set of files, no search on a timeline page for parts only the older screens have, and the greyed list and map not built again while the plans they read are the same. The limit stays 20 seconds and stays a stop. The lasting plan for the grey, the owner's answer 2A (L-0180), stays the next item after M7. The pull request says that the grey goes sooner, and why. No criterion changes.
 licenses_next: S-032's build
 options_considered: ask the owner to set the limit aside for this build, as the weak signal's 60 seconds were

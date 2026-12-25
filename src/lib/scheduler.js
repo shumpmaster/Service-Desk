@@ -1658,6 +1658,8 @@ export function createDesk(opts) {
       // AC3: a commit-list page, branches page or compare that keeps failing: the time of its first failure, from its
       // third failure until it is read
       failing: reader.stuck(),
+      // whether a record's text was asked for three times and not had: it is not asked for again in this opening
+      gaveUp: (path) => reader.state.givenUp.has(reader.state.files.get(path)),
       // S-023 AC3: the same of home's own read of main's commits (mainReads)
       mainFailing: st.line && st.line.n >= STRIKES ? st.line.first : null,
       // AC4: the list as built from the kept read, with its key; setBuilt keeps a new one with the read

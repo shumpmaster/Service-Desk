@@ -83,7 +83,7 @@ export const PAGE_WORDS = {
   unfiltered: 'The map\'s filter is off now: it hid this row.',
   noRow: 'has no row on the timeline, so this is Now.',
   someLoading: 'Some steps here are still loading…', // S-032 AC3
-  someHavent: 'Some steps here haven\'t loaded.',
+  someHavent: 'Some steps here haven’t loaded.',
   stepLoading: 'is still loading, so this is Now.', // S-032 AC4
   stepHavent: 'hasn’t loaded, so this is Now.',
   restLoading: 'The rest is still loading…',
@@ -628,7 +628,7 @@ export function pageModel(input) {
     lastMoved: noList && Number.isFinite(ms(input.lastMoved)) ? ms(input.lastMoved) : null,
     read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, pullsFailed: input.pullsFailed || null, tree, window: win, isOpen, auto, inWindow, target: named && target ? target.row.event.id : null,
     waiting, stepsAt: new Set(waiting.map((x) => heldEvent(events, x.event)).filter(Boolean)), soFar, offMain, quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
-    projects: list(input.projects), phase, sheet: input.sheet || null, reader: typeof input.reader === 'string' ? input.reader : null, opened: input.opened || null,
+    projects: list(input.projects), phase, sheet: input.sheet || null, reader: typeof input.reader === 'string' ? input.reader : null, opened: input.opened || null, fileState: input.fileState || null,
     rolls: view.rolls instanceof Map ? view.rolls : new Map(),
     // only the head of a ready-made list is here (S-032): its facts of the whole; the lines say what is missing
     head: lp.facts, more: input.more === true && parts.main && !lp.facts, events, allSessions: list(input.sessions), files: input.files && typeof input.files === 'object' ? input.files : {},
@@ -680,7 +680,10 @@ export function overlayOf(m) {
     const back = m.opener && m.opener.href ? { href: m.opener.href, label: m.opener.label || m.name } : { href: closeHref, label: m.name };
     // of a plan, a list's head holds only what the page draws of it (S-032)
     const cut = m.head && /^docs\/projects\/[^/]+\.md$/.test(m.reader) && typeof m.files[m.reader] === 'string';
-    return { kind: 'reader', node: readerNode({ rest: cut ? restNode(m) : null, project: m.project, path: m.reader, text: [m.files[m.reader], m.held[m.reader], opened && opened.state === 'read' ? opened.text : null].find((x) => typeof x === 'string') ?? null, state: opened ? opened.state : null,
+    // with none of its text here: on its way, with what else is still to come, or not to be had now (S-032 AC4)
+    const stuck = m.fileState === 'failed' || (m.fileState === 'coming' && !m.parts.records && m.state === 'cant' && m.net !== 'offline');
+    const coming = !stuck && m.fileState === 'coming' && !m.parts.records;
+    return { kind: 'reader', node: readerNode({ rest: cut || coming ? restNode(m) : null, project: m.project, path: m.reader, text: [m.files[m.reader], m.held[m.reader], opened && opened.state === 'read' ? opened.text : null].find((x) => typeof x === 'string') ?? null, state: opened ? opened.state : stuck ? 'failed' : null,
       version: (ref && ref.version) || (typeof m.files[m.reader] !== 'string' && typeof m.held[m.reader] === 'string' && m.heldAt) || m.version, back, by, now: m.now, tz: m.tz, handover: wrote ? { session: wrote, item } : null }), places: {} };
   }
   const sh = m.sheet;

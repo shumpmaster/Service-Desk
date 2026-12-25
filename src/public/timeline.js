@@ -987,6 +987,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       // the device can't keep it: a reload starts at the newest page
     }
   };
+  let map = null; // the map card's own hold on the page (tl-map.js installMap)
   let lastWorld = null;
   let lastHome = null;
   let loadingEarlier = false;
@@ -1002,6 +1003,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       if (before) keepCentre(null); // the owner's own tap: the pointer goes back to the middle
       const onBar = Boolean(document.activeElement && document.activeElement.closest && document.activeElement.closest('.tl-nbar'));
       // view's node is already an element (Design 1): it replaces the place as it is
+      noteTaps();
       old.replaceWith(api.view(location.hash, lastWorld).node);
       startPush(); // a slide still running goes on in the place just drawn
       markLong();
@@ -1312,6 +1314,35 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     hold(read);
     seeRow();
   };
+  /**
+   * A fold that stands otherwise than the page drew it is the owner's tap: noted, its number returned. Null where it stands
+   * as drawn: the browser says "toggle" of every fold drawn open, one the page opened itself among them (AC11, Design B3).
+   * One the page opened itself, closed by the owner, stays closed.
+   */
+  const foldTapped = (d) => {
+    if ((d.getAttribute('data-drawn') === 'open') === d.open) return null;
+    const key = d.getAttribute('data-fold');
+    const [repo, num] = [key.slice(0, key.lastIndexOf(' ')), key.slice(key.lastIndexOf(' ') + 1)];
+    const v = pageView(repo);
+    if (map) map.tapped(d);
+    if (d.open) {
+      v.open.add(num);
+      v.shut.delete(num);
+    } else {
+      v.open.delete(num);
+      if (d.getAttribute('data-auto') === 'yes') (shownPlace && shownPlace.place.event && shownPlace.page && shownPlace.page.target ? v.shut : v.closed).add(num);
+    }
+    return num;
+  };
+  /**
+   * The browser tells of a tapped fold a moment after the tap. A drawing of the whole desk leaves the fold where it is, as
+   * the owner has it, and hears of it then (sandbox.js); redrawHere puts another in its place, and the word is lost with
+   * it: so the taps not heard of yet are noted first.
+   */
+  const noteTaps = () => {
+    if (typeof document === 'undefined' || !document.querySelectorAll) return;
+    for (const d of document.querySelectorAll('.tl-list details[data-fold]')) foldTapped(d);
+  };
   /** The page as it stands before a drawing: the row being read, and what the list was showing around it (tl-page.js `view.hold`). */
   const beforeDrawing = (address) => {
     const at = shownPlace;
@@ -1323,7 +1354,9 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     const inList = row.row.startsWith('event ') || /^row \d/.test(row.row);
     const { first, to } = at.page.window;
     return { ...row, list: inList && first !== null ? { from: first, to, ids: new Set([...document.querySelectorAll('.tl-list [data-event]')].map((x) => x.getAttribute('data-event'))),
-      folds: [...document.querySelectorAll('.tl-list details[data-fold]')].filter((d) => d.open).map((d) => d.getAttribute('data-fold').split(' ').pop()) } : null };
+      // those the page drew open and the owner has not shut. One only just opened is not among them: it was drawn open with
+      // nothing in it, in the place of the one tapped, whose word was then lost (S-032)
+      folds: [...document.querySelectorAll('.tl-list details[data-fold]')].filter((d) => d.open && d.getAttribute('data-drawn') === 'open').map((d) => d.getAttribute('data-fold').split(' ').pop()) } : null };
   };
   let heldRowNow = null; // { address, row, off, t }: what the drawing being made has to hold
   const landOn = (at) => {
@@ -1700,20 +1733,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       // AC11: opening a fold draws its newest page of rows; closing it folds them
       document.addEventListener('toggle', (e) => {
         const d = e.target;
-        const key = d && d.getAttribute ? d.getAttribute('data-fold') : null;
-        if (!key) return;
-        const [repo, num] = [key.slice(0, key.lastIndexOf(' ')), key.slice(key.lastIndexOf(' ') + 1)];
-        const v = pageView(repo);
-        // the browser says so of every fold drawn open, whoever opened it: one that is as the page drew it is not the
-        // owner's tap (AC11, Design B3). A fold the page opened itself, closed by the owner, stays closed
-        if ((d.getAttribute('data-drawn') === 'open') === d.open) return;
-        if (d.open) {
-          v.open.add(num);
-          v.shut.delete(num);
-        } else {
-          v.open.delete(num);
-          if (d.getAttribute('data-auto') === 'yes') (shownPlace && shownPlace.place.event && shownPlace.page && shownPlace.page.target ? v.shut : v.closed).add(num);
-        }
+        const num = d && d.getAttribute && d.getAttribute('data-fold') ? foldTapped(d) : null;
+        if (num === null) return;
         ownerMoved({ type: 'pointerdown', target: d }); // a tap, however it was made (a screen reader sends no other word of it)
         redrawHere(num);
       }, true);
@@ -1755,7 +1776,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         for (const el of [document.documentElement, document.body]) if (el) seen.observe(el);
       }
       // piece 11: the map card's window, pan, arrow and taps (src/lib/tl-map.js), kept in this opening's page view
-      installMap({ doc: document, win: window, viewOf: pageView, redraw: redrawHere, mark: markCentre, drawMap });
+      map = installMap({ doc: document, win: window, viewOf: pageView, redraw: redrawHere, mark: markCentre, drawMap });
     }
   } catch {
     // no page: nothing to listen to

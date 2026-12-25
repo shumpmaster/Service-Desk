@@ -1344,16 +1344,11 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
       if (open && t.closest('[data-map-panel]') !== open) { open.open = false; closed(repo); }
     }
   });
-  // the panel's own opening and closing is kept for the opening (a redraw keeps it as it was); a milestone opened in the
-  // list is the selected one, and folding the selected one clears it (MilestoneSelect v34). Taken at the window, before
-  // the page draws the fold again.
-  win.addEventListener('toggle', (e) => {
-    const d = e.target;
+  /** A milestone the owner opened in the list is the selected one; folding the selected one clears it. Saying it twice of one tap changes nothing. */
+  const tapped = (d) => {
     const repo = shown();
-    if (!d || !d.getAttribute || !repo) return;
-    if (d.getAttribute('data-map-panel') === 'yes') { if (d.open) state(repo).panel = true; else closed(repo); later(); return; }
     const key = d.getAttribute('data-fold');
-    if (!key || !d.classList.contains('milestone')) return;
+    if (!repo || !key || !d.classList.contains('milestone')) return;
     const num = key.slice(key.lastIndexOf(' ') + 1);
     // a fold drawn as it already was (a redraw) is no tap: only a change from how it was drawn selects (timeline.js)
     const auto = d.getAttribute('data-auto') === 'yes';
@@ -1362,6 +1357,16 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
     const cur = s.sel === undefined ? (auto ? num : null) : s.sel;
     if (d.open) s.sel = num;
     else if (cur === num) s.sel = null;
+  };
+  // the panel's own opening and closing is kept for the opening (a redraw keeps it as it was); a milestone opened in the
+  // list is the selected one, and folding the selected one clears it (MilestoneSelect v34). Taken at the window, before
+  // the page draws the fold again.
+  win.addEventListener('toggle', (e) => {
+    const d = e.target;
+    const repo = shown();
+    if (!d || !d.getAttribute || !repo) return;
+    if (d.getAttribute('data-map-panel') === 'yes') { if (d.open) state(repo).panel = true; else closed(repo); later(); return; }
+    tapped(d);
   }, true);
   doc.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
@@ -1381,5 +1386,5 @@ export function installMap({ doc, win, viewOf, redraw, mark = null, drawMap = nu
     // no observer: the map is placed at each scroll
   }
   later();
-  return { sync, fill };
+  return { sync, fill, tapped };
 }

@@ -149,6 +149,6 @@ describe('S-027 AC10', { concurrency: 4 }, () => {
     const s = await (await w.phone()).open('#/t/'); await s.until('all ten steps', (o) => o.badge === '10', 20000);
     const free = w.gh.hold((e) => e.repo === SD && /\/compare\//.test(e.url)); await tapShow(s, 'P-002-criteria-2'); await s.greyed();
     const o = await s.until('the gate\'s own card over the greyed list', (x) => x.dialog, 4000); assert.match(o.dialog, /Sample Build gate/);
-    await s.page.locator('[role="dialog"] [aria-label="Close"]').first().tap(); free(); await s.listed(20000); assert.equal(judge(w, 'P-002-criteria-2', await land(s)), null);
+    await s.page.locator('[role="dialog"] [aria-label="Close"]').filter({ visible: true }).first().tap(); free(); await s.listed(20000); assert.equal(judge(w, 'P-002-criteria-2', await land(s)), null);
   });
 });

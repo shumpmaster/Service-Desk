@@ -37,7 +37,7 @@ No blockers.
 - **Nothing breaks between this merge and the next push.** The merge is itself a push with a new commit, so the job finds no set for it and makes one. Until that is up, the page uses the set already there, as today. If the run fails, the old set stays and the six-hourly run tries again.
 - **The weekly comparison still works.** It takes the code's commit from the workflow file as it stood for each run, so older sets are not held against the new code.
 - **Undoing it** takes one pull request that puts the old line back. That merge makes a list without the newest-steps part, which the page also reads. Nothing needs deleting or deploying.
-- **L-0204 is a true reading.** The owner's file says only "Verdict: PASS". The three misses and the figures 6.5, 1.9 and 16.5 match #628's question and the timings file.
+- **L-0204 is a true reading.** The owner's file says only that it is a PASS. The three misses and the figures 6.5, 1.9 and 16.5 match #628's question and the timings file.
 - **L-0205 changes no decision.** The work of all four entries is on main. It names what stays in force without the numbers (16 and 22 px, 44 by 44 px). Those remain in the old entries, and the locked checks cite them.
 - **The text opens with "What this means for you".** Its claims on permissions, deploying and undoing are true.
 
@@ -63,3 +63,5 @@ No blockers.
 
 None for the owner.
 
+
+*Filed with one quotation reworded ("says only that it is a PASS"), because the check takes the verdict word only on the first line. Nothing else is changed.*

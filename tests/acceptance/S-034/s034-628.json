@@ -1,0 +1,1540 @@
+{
+"pull": {
+"number": 628,
+"title": "Service-Desk's newest steps show first (S-032)",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/628",
+"created_at": "2026-12-25T05:02:55Z",
+"updated_at": "2026-12-25T14:29:44Z",
+"closed_at": "2026-12-25T14:29:42Z",
+"merged_at": "2026-12-25T14:29:42Z",
+"merge_commit_sha": "70bc863cf5c6772d84de87056e7107b55e4b84f6",
+"body": "## What this means for you\n**Two things fall short, and your PASS accepts both.** First, Model-Lab's first rows take about 5.55 seconds on a weak signal; its limit is 5.5, and you accepted that for this build. Second, Service-Desk's newest steps don't show first until one more small approval, a one-line change to the job making its list. Until that line is in, it misses three limits: first rows on a weak signal, about 8.5 seconds as today (limit 7); first rows on a normal one, 4.0 (limit 3.5; today 3.8); and the grey on a normal one, just over 20 (limit 20; today 25.9). Times are from a test browser, not your iPhone. **What you gain:** the grey goes about 6 seconds sooner at once, and with that line the first rows on a weak signal come in about 6.5 seconds. After merging, approve the preview deploy only. The merge can be undone.\n\nMilestone: M7\n\n## Context\n- You approved showing the newest steps first, with the rest a few seconds later (source: docs/LEDGER.md L-0180)\n- **Service-Desk's grey on a normal signal, limit 20 seconds, every set of five openings with the measuring script as it is, oldest first:** 25.7 and 21.5 on the first build (23.2 with two rounds left out, because another browser was running beside them); 17.6 and 18.7 after the first saving (and 17.5 with a small addition to the script); 21.8, 19.3 and 18.5 with the mend for taps; 17.0 with the last saving. Those were timed with the newest steps sent first. On the finished code, with the list as it is made today, five openings gave 20.0, a hair over, against 25.9 for the version you have now. On the same finished code with the newest steps sent first, the state you get after the one-line change, five gave 16.5. The version you have now took 21 to 27 on the same days, so the machine itself moves these figures. A short set of three on the first build gave 20.5 (source: docs/LEDGER.md L-0200)\n- The grey goes sooner because the page drops work that changed nothing: it read each plan's heading again for every commit, looked for parts only the older screens have, and built the greyed list again for nothing. The plan had left the grey for later; its own stop rule on the 20 seconds is why this is here (source: docs/LEDGER.md L-0200)\n- Model-Lab opened ten times each way on nearly the last code: 5.55 seconds with this build, 5.4 without. Over 17 openings on an earlier code it was 5.6, twelve of them over the limit, against 5.5 without. Its list stays as it is made today, because sending its newest steps first would be slower still, 5.7 to 5.9 (source: docs/LEDGER.md L-0201, L-0199)\n- If the check of the list isn't done in 90 seconds, the first rows are taken away and don't come back unchecked. If a list is refused before that, the next one gets its own 90 seconds (source: docs/LEDGER.md L-0198)\n- What lies ahead is now drawn, greyed, while the desk checks. Before, only its heading showed until everything was read (source: docs/LEDGER.md L-0198)\n- When steps fill in right above the row at the pointer, the map moves to the step now at the pointer (source: docs/LEDGER.md L-0202)\n- A milestone tapped just as the page drew itself again could stay open and empty. That is mended (source: reviews/S-032/_code-round3.md)\n- Left for later: with a keyboard, and perhaps with VoiceOver, your place on the GitHub button is lost when a record's card changes its words. Touch is not affected (source: reviews/S-032/_design-round3.md)\n- One line of a locked check is changed, as you allowed (\"I do accept\", read as a yes to both questions): it now looks for the Close button a reader can see. The page holds two hidden panels sooner than before, and the old line picked one of those. It failed five times of five on this build; the corrected one passes five of five on this build and on the version you have now (source: docs/LEDGER.md L-0203)\n- One older check can still fail now and then, on this build and on the version you have now: with the list over 30 seconds late, the desk can ask GitHub again for up to 25 files from a call it had given up. Logged five times each, it failed three times on both; in five runs each without the log, twice on this build and never on yours. In every failure logged, the second request went out before the list had been taken in, so it is the test's timing. The check is left as it is (source: reviews/S-032/_red-runs.md)\n- **The checks flag this for your verdict:** the trial page your iPhone opened is taken away, and its own test file with it. A new folder of browser tests brings a small settings file, with nothing to download. Three flags about skipped tests are false: the check reads the word \"exit\" as a skip mark (source: specs/S-032.md, tests/acceptance/S-032/README.md)\n\n## Why\nYou asked for \"as near 0 time requirement as possible\" when the page opens (docs/design/requests/2026-12-22-phone-try.md).\n\n## Tasks\n- [x] Show the newest steps while the rest arrives\n- [x] Take unchecked rows away after 90 seconds\n- [x] Tell you which limits are not met at this merge: the four in the first paragraph\n- [x] Service-Desk inside every limit on the finished code, with its newest steps sent first\n- [x] Say that the 8.5 seconds is the version you have now, not timed again on the finished code\n- [x] The locked checks of this plan and of the three it builds on, run on the finished build: all green but the two explained above, one corrected and one a matter of timing\n- [x] The code review and the design review of the last change\n\n## Purpose\nRead what is new in a project without waiting for all of it.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "item/P-005",
+"sha": "f23ff44acd97001f22a9799c942dabb0e5eb3431",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "bc72bc911e65a624eb69ec93f0fcc9ca53f4b47d",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "referenced",
+"created_at": "2026-12-25T14:04:40Z"
+},
+{
+"event": "ready_for_review",
+"created_at": "2026-12-25T14:05:26Z"
+},
+{
+"event": "merged",
+"created_at": "2026-12-25T14:29:42Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-25T14:29:42Z"
+},
+{
+"event": "head_ref_deleted",
+"created_at": "2026-12-25T14:29:44Z"
+}
+],
+"heads": {
+"draft": "e5748405bc2da3119617f5490c4c4bfc86985ee0",
+"ready": "27f612966437d40d83d2dabf12e29cd29b4a1347",
+"verdict": "f23ff44acd97001f22a9799c942dabb0e5eb3431"
+},
+"files": {
+"draft": [
+{
+"filename": "digest/p-005.md",
+"status": "modified",
+"sha": "b9855ec46011743b8675cafbb618bcb0ade6c6e4"
+},
+{
+"filename": "docs/DIGEST.md",
+"status": "modified",
+"sha": "6f4181b115a4203aab6768baf86beae0b9d5d726"
+},
+{
+"filename": "docs/LEDGER.md",
+"status": "modified",
+"sha": "d7f8847af7f731d82a518f4f18caadf4dc970c0c"
+},
+{
+"filename": "docs/design/library/README.md",
+"status": "modified",
+"sha": "589352b6b5e0b7e62fd7a9fa0e9e424175ba38bf"
+},
+{
+"filename": "docs/design/library/components/BranchMap/README.md",
+"status": "modified",
+"sha": "ca5d87087ab71aad3aff6af6d5bc830ce4bd7de0"
+},
+{
+"filename": "docs/design/library/components/ProjectStates/README.md",
+"status": "modified",
+"sha": "00bd3916219df3e20f8caddd31c51d7a97345e8d"
+},
+{
+"filename": "docs/design/library/components/ProjectSummary/README.md",
+"status": "modified",
+"sha": "53190cbf8f8774fd14c47d7608c140ee3f643c2d"
+},
+{
+"filename": "docs/design/library/design-system.json",
+"status": "modified",
+"sha": "15fa46169dd12b2b5ef769ae2b6c484c96aec185"
+},
+{
+"filename": "docs/handover/P-005/ready-made-lists.md",
+"status": "modified",
+"sha": "067f74443d51227a0657f1470c17dcabbe4a0458"
+},
+{
+"filename": "reviews/S-032/_checks-round4.md",
+"status": "added",
+"sha": "b0b359cde00a3c50e7b6c8918c384fc728c6c218"
+},
+{
+"filename": "reviews/S-032/_code-round1.md",
+"status": "added",
+"sha": "69a948d65eba5e42eb205a93687e4db2d91fd097"
+},
+{
+"filename": "reviews/S-032/_code-round2.md",
+"status": "added",
+"sha": "4c5a97fdb06a43b9d963f6f6f798056e46646909"
+},
+{
+"filename": "reviews/S-032/_code-round3.md",
+"status": "added",
+"sha": "51cf49c02d9158767da958767d3214220c013e6d"
+},
+{
+"filename": "reviews/S-032/_code-round4.md",
+"status": "added",
+"sha": "ffe381849e516dd5e1bed3d7c7975bbdf2e5c391"
+},
+{
+"filename": "reviews/S-032/_code-round5.md",
+"status": "added",
+"sha": "7d8b677d13abf4c81ce279f3fa0ffb26c9dab3e4"
+},
+{
+"filename": "reviews/S-032/_code-round6.md",
+"status": "added",
+"sha": "db639d933edc1a4f7d8de8bc9a0665406cb426c7"
+},
+{
+"filename": "reviews/S-032/_code-round7.md",
+"status": "added",
+"sha": "fdba8d0d6d7f34753fed272a2856e6e03413572c"
+},
+{
+"filename": "reviews/S-032/_code-round8.md",
+"status": "added",
+"sha": "86d8860439fd4f4579ed7bb84223664a3b04063d"
+},
+{
+"filename": "reviews/S-032/_design-round1.md",
+"status": "added",
+"sha": "745f35daa5cad7804d42d8e5c2b5ec8378dfd62f"
+},
+{
+"filename": "reviews/S-032/_design-round2.md",
+"status": "added",
+"sha": "4ff90d3d754034ffec26d9d7094e3ca332806ffb"
+},
+{
+"filename": "reviews/S-032/_design-round3.md",
+"status": "added",
+"sha": "ee812ac2c8b4be77a8b347a1304fedfe7b8dd9fd"
+},
+{
+"filename": "src/joined.json",
+"status": "modified",
+"sha": "3ccb3539199c1c2c9e14b470045bc2a07541fdbe"
+},
+{
+"filename": "src/lib/eventbase.js",
+"status": "modified",
+"sha": "2a38fa894c9733b2ac7e1b78ce426f5250a9f179"
+},
+{
+"filename": "src/lib/ready-head.js",
+"status": "added",
+"sha": "0e9c3d96e31e30be02841bb02093a9ca05dd06b7"
+},
+{
+"filename": "src/lib/ready.js",
+"status": "modified",
+"sha": "0c59a4751155a03a364d65b5b46b9fd357684b03"
+},
+{
+"filename": "src/lib/readyset.js",
+"status": "modified",
+"sha": "f0410ffe8070e45c068f6d5343e6f9dc79ac30b2"
+},
+{
+"filename": "src/lib/scheduler.js",
+"status": "modified",
+"sha": "286dbbcfad3e3c550d9e120442b0c086f7c73a4c"
+},
+{
+"filename": "src/lib/tl-ahead.js",
+"status": "modified",
+"sha": "1375d929cdee375aa301bc2b44ca657c8f958f1f"
+},
+{
+"filename": "src/lib/tl-bell.js",
+"status": "modified",
+"sha": "557c6d7310dca0b331270bb3846d626bbfe383cd"
+},
+{
+"filename": "src/lib/tl-home.js",
+"status": "modified",
+"sha": "5ac488370f47d9f1b065cc2d503bb0862e610b19"
+},
+{
+"filename": "src/lib/tl-map.js",
+"status": "modified",
+"sha": "ff544b68cc3e1b0bfd6f188c80886e248dd67529"
+},
+{
+"filename": "src/lib/tl-page.js",
+"status": "modified",
+"sha": "df3e56dded78b8114e533c0e57674562355066b0"
+},
+{
+"filename": "src/lib/tl-sheets.js",
+"status": "modified",
+"sha": "e1d4595c8ee391c012a7a4ef6a08e6a19e5f9b7c"
+},
+{
+"filename": "src/public/early.js",
+"status": "modified",
+"sha": "76be133891f0b97f5dc53bdacda23a871551e593"
+},
+{
+"filename": "src/public/lib/eventbase.js",
+"status": "modified",
+"sha": "2a38fa894c9733b2ac7e1b78ce426f5250a9f179"
+},
+{
+"filename": "src/public/lib/ready.js",
+"status": "modified",
+"sha": "0c59a4751155a03a364d65b5b46b9fd357684b03"
+},
+{
+"filename": "src/public/lib/readyset.js",
+"status": "modified",
+"sha": "f0410ffe8070e45c068f6d5343e6f9dc79ac30b2"
+},
+{
+"filename": "src/public/lib/scheduler.js",
+"status": "modified",
+"sha": "286dbbcfad3e3c550d9e120442b0c086f7c73a4c"
+},
+{
+"filename": "src/public/lib/tl-ahead.js",
+"status": "modified",
+"sha": "1375d929cdee375aa301bc2b44ca657c8f958f1f"
+},
+{
+"filename": "src/public/lib/tl-bell.js",
+"status": "modified",
+"sha": "557c6d7310dca0b331270bb3846d626bbfe383cd"
+},
+{
+"filename": "src/public/lib/tl-home.js",
+"status": "modified",
+"sha": "5ac488370f47d9f1b065cc2d503bb0862e610b19"
+},
+{
+"filename": "src/public/lib/tl-map.js",
+"status": "modified",
+"sha": "ff544b68cc3e1b0bfd6f188c80886e248dd67529"
+},
+{
+"filename": "src/public/lib/tl-page.js",
+"status": "modified",
+"sha": "df3e56dded78b8114e533c0e57674562355066b0"
+},
+{
+"filename": "src/public/lib/tl-sheets.js",
+"status": "modified",
+"sha": "e1d4595c8ee391c012a7a4ef6a08e6a19e5f9b7c"
+},
+{
+"filename": "src/public/list-trial.css",
+"status": "removed",
+"sha": "7c62d1884749d4d444019437c79cb4ffeaee5d23"
+},
+{
+"filename": "src/public/list-trial.html",
+"status": "removed",
+"sha": "8f4c5ba9853327a7ed6f6f97bda6c70e58b9f17e"
+},
+{
+"filename": "src/public/list-trial.js",
+"status": "removed",
+"sha": "617298ba79b5498f6704379c509263fb35725561"
+},
+{
+"filename": "src/public/sandbox.js",
+"status": "modified",
+"sha": "96ad81ffc142ed6ffec14e36d4e3d7135ee52ad2"
+},
+{
+"filename": "src/public/timeline.css",
+"status": "modified",
+"sha": "6fd4596eebafcfcbb3920b0944d3957845cf7880"
+},
+{
+"filename": "src/public/timeline.js",
+"status": "modified",
+"sha": "25f3763ac11719991c6993e06461e35fc5a48ff4"
+},
+{
+"filename": "src/tools/ready-list.mjs",
+"status": "modified",
+"sha": "0846a06b2f9e8584744427181c5dc75a4ebf6b9b"
+},
+{
+"filename": "src/tools/ready-proof.mjs",
+"status": "added",
+"sha": "cde1e0d7d34286e243452bce24c1e99eb2636588"
+},
+{
+"filename": "src/tools/ready-weekly.mjs",
+"status": "modified",
+"sha": "77048296067853857b2cf21abf2a2f00bf1bc967"
+},
+{
+"filename": "tests/acceptance/S-027/README.md",
+"status": "modified",
+"sha": "abf9140168358413a13c59a08fed76933c0a0604"
+},
+{
+"filename": "tests/acceptance/S-027/s027-jumps.test.mjs",
+"status": "modified",
+"sha": "b50d80ea630d0d1b397c0e7026ae45343d4c6045"
+},
+{
+"filename": "tests/acceptance/S-032/README.md",
+"status": "added",
+"sha": "6418d80350a1be4e2f44930bc12ea34f2084180b"
+},
+{
+"filename": "tests/acceptance/S-032/package.json",
+"status": "added",
+"sha": "91798ee564b147d3b8c8e3bd9583e8b970dba79b"
+},
+{
+"filename": "tests/acceptance/S-032/run.cjs",
+"status": "added",
+"sha": "bc1bed4764d11885f1a757aabffeb9334fac9292"
+},
+{
+"filename": "tests/acceptance/S-032/s032-env.mjs",
+"status": "added",
+"sha": "f254c775d3fae20c1ed71b104ea4b960aa965d66"
+},
+{
+"filename": "tests/acceptance/S-032/s032-file.mjs",
+"status": "added",
+"sha": "bdf22f48c8a357ea87bd2946b884d032f337c90b"
+},
+{
+"filename": "tests/acceptance/S-032/s032-front.test.mjs",
+"status": "added",
+"sha": "7fc4722a2135c2a31f3dc6a54db1f35d68c7b5dd"
+},
+{
+"filename": "tests/acceptance/S-032/s032-head.test.mjs",
+"status": "added",
+"sha": "9589e85ba5f2517e265722ef7d151ad4bea63f48"
+},
+{
+"filename": "tests/acceptance/S-032/s032-hook.mjs",
+"status": "added",
+"sha": "915912eed2d3ff86edea23d9822b9afdecf9db96"
+},
+{
+"filename": "tests/acceptance/S-032/s032-land.test.mjs",
+"status": "added",
+"sha": "9b38ecceb8b4cc0f2cea5f0d2af5c9addc42327d"
+},
+{
+"filename": "tests/acceptance/S-032/s032-line.mjs",
+"status": "added",
+"sha": "7babbe746de415ac69facd641c74e47a3c4bea50"
+},
+{
+"filename": "tests/acceptance/S-032/s032-measure.mjs",
+"status": "added",
+"sha": "2b82dc31902f0987cb03b21f11981995bb47696c"
+},
+{
+"filename": "tests/acceptance/S-032/s032-measured.mjs",
+"status": "added",
+"sha": "3fe51abd682723f957345cd59c9f8ae7bae21bd3"
+},
+{
+"filename": "tests/acceptance/S-032/s032-ninety.test.mjs",
+"status": "added",
+"sha": "34a24536cb2508226794c5ad3f4edd9e1ce4d19f"
+},
+{
+"filename": "tests/acceptance/S-032/s032-older.test.mjs",
+"status": "added",
+"sha": "f4b90c96ea4503bad73242f178c5535c2e7d77ea"
+},
+{
+"filename": "tests/acceptance/S-032/s032-rerun-desk.mjs",
+"status": "added",
+"sha": "2bfc6f382d6d2cd08feddf2c2eb8c72dc12dcfc8"
+},
+{
+"filename": "tests/acceptance/S-032/s032-rerun-hook.mjs",
+"status": "added",
+"sha": "b579a155c694a560cff42855cf4eae65de516907"
+},
+{
+"filename": "tests/acceptance/S-032/s032-rerun-lib31.mjs",
+"status": "added",
+"sha": "780698be14e1d81dfa6b9a2f918bacc789b36063"
+},
+{
+"filename": "tests/acceptance/S-032/s032-rerun-set.mjs",
+"status": "added",
+"sha": "70fe0d626efb6bbe1e8265fed79068f070252fc2"
+},
+{
+"filename": "tests/acceptance/S-032/s032-rerun.mjs",
+"status": "added",
+"sha": "4113acfbae1d901121817800db806e0523637114"
+},
+{
+"filename": "tests/acceptance/S-032/s032-samples.mjs",
+"status": "added",
+"sha": "8e210f25d2eb34a2f9abbca7a40e38aecbbafbbb"
+},
+{
+"filename": "tests/acceptance/S-032/s032-standin-head.mjs",
+"status": "added",
+"sha": "0c95089fe467983c4e116ce401cdba114e337ead"
+},
+{
+"filename": "tests/acceptance/S-032/s032-standin-maker.mjs",
+"status": "added",
+"sha": "1745b18509e1ebfa993c59b5ec621693c7689e68"
+},
+{
+"filename": "tests/acceptance/S-032/s032-standin-page.mjs",
+"status": "added",
+"sha": "7fa522c175f023145f614ee96863fd8470709779"
+},
+{
+"filename": "tests/acceptance/S-032/s032-weekly.test.mjs",
+"status": "added",
+"sha": "09606976600b87dfa07c2c59b058745db12e6237"
+},
+{
+"filename": "tests/acceptance/S-032/s032-world.mjs",
+"status": "added",
+"sha": "09f3d66ee307ce084381af86952f760744ca6cce"
+},
+{
+"filename": "tests/acceptance/S-032/s032-wrong.test.mjs",
+"status": "added",
+"sha": "944ad8eff2c478c4673408347f4b1a8fd689e839"
+},
+{
+"filename": "tests/acceptance/S-032/s032-year.test.mjs",
+"status": "added",
+"sha": "e8c9427bf54f3d951e2f5fe7dfcb3f6414b7fd3b"
+},
+{
+"filename": "tests/desk/s018-events.test.mjs",
+"status": "modified",
+"sha": "615deab86f0a8550127fcdf64a68237d8b1b7aed"
+},
+{
+"filename": "tests/desk/s020-shell.test.mjs",
+"status": "modified",
+"sha": "abfaa0719502291e6ee09fe19b8d5144953ed7d7"
+},
+{
+"filename": "tests/desk/s027-jumps.test.mjs",
+"status": "modified",
+"sha": "adf0e98407c7a8237df5c689b6175f180cebac0d"
+},
+{
+"filename": "tests/desk/s027-weekly.test.mjs",
+"status": "modified",
+"sha": "e796dbf519223fdeaee99aec77f10f506164a6a2"
+},
+{
+"filename": "tests/desk/s032-head.test.mjs",
+"status": "added",
+"sha": "f811be80566f243218f125253c4ecdee706b0b91"
+},
+{
+"filename": "tests/desk/s032-list-trial.test.mjs",
+"status": "removed",
+"sha": "82717940b68c24c36215d6966aab4217c682fc9d"
+},
+{
+"filename": "tests/desk/s032-plans.test.mjs",
+"status": "added",
+"sha": "41c854b70dfd7f20d9e571df476dbafcf7986caf"
+},
+{
+"filename": "tests/desk/s032-reader.test.mjs",
+"status": "added",
+"sha": "914b2ca2ef5752f441458220ab270b5ed6a9a817"
+},
+{
+"filename": "tests/desk/s032-taps.test.mjs",
+"status": "added",
+"sha": "20bc786b248cf72dbd8c6e6e9bc1f356117de82f"
+}
+],
+"ready": [
+{
+"filename": "digest/p-005.md",
+"status": "modified",
+"sha": "b9855ec46011743b8675cafbb618bcb0ade6c6e4"
+},
+{
+"filename": "docs/DIGEST.md",
+"status": "modified",
+"sha": "6f4181b115a4203aab6768baf86beae0b9d5d726"
+},
+{
+"filename": "docs/LEDGER.md",
+"status": "modified",
+"sha": "d7f8847af7f731d82a518f4f18caadf4dc970c0c"
+},
+{
+"filename": "docs/design/library/README.md",
+"status": "modified",
+"sha": "589352b6b5e0b7e62fd7a9fa0e9e424175ba38bf"
+},
+{
+"filename": "docs/design/library/components/BranchMap/README.md",
+"status": "modified",
+"sha": "ca5d87087ab71aad3aff6af6d5bc830ce4bd7de0"
+},
+{
+"filename": "docs/design/library/components/ProjectStates/README.md",
+"status": "modified",
+"sha": "00bd3916219df3e20f8caddd31c51d7a97345e8d"
+},
+{
+"filename": "docs/design/library/components/ProjectSummary/README.md",
+"status": "modified",
+"sha": "53190cbf8f8774fd14c47d7608c140ee3f643c2d"
+},
+{
+"filename": "docs/design/library/design-system.json",
+"status": "modified",
+"sha": "15fa46169dd12b2b5ef769ae2b6c484c96aec185"
+},
+{
+"filename": "docs/handover/P-005/ready-made-lists.md",
+"status": "modified",
+"sha": "067f74443d51227a0657f1470c17dcabbe4a0458"
+},
+{
+"filename": "reviews/628/design-reviewer.md",
+"status": "added",
+"sha": "ab0ab4c15210e6505b477c6be66a26c68464777b"
+},
+{
+"filename": "reviews/628/reviewer.md",
+"status": "added",
+"sha": "856646c733aba01cd33c882dca264bfa96aa114e"
+},
+{
+"filename": "reviews/S-032/_checks-round4.md",
+"status": "added",
+"sha": "b0b359cde00a3c50e7b6c8918c384fc728c6c218"
+},
+{
+"filename": "reviews/S-032/_checks-round5.md",
+"status": "added",
+"sha": "9ebbad7a70147c39149dd144bc6399ad25e1d152"
+},
+{
+"filename": "reviews/S-032/_code-round1.md",
+"status": "added",
+"sha": "69a948d65eba5e42eb205a93687e4db2d91fd097"
+},
+{
+"filename": "reviews/S-032/_code-round2.md",
+"status": "added",
+"sha": "4c5a97fdb06a43b9d963f6f6f798056e46646909"
+},
+{
+"filename": "reviews/S-032/_code-round3.md",
+"status": "added",
+"sha": "51cf49c02d9158767da958767d3214220c013e6d"
+},
+{
+"filename": "reviews/S-032/_code-round4.md",
+"status": "added",
+"sha": "ffe381849e516dd5e1bed3d7c7975bbdf2e5c391"
+},
+{
+"filename": "reviews/S-032/_code-round5.md",
+"status": "added",
+"sha": "7d8b677d13abf4c81ce279f3fa0ffb26c9dab3e4"
+},
+{
+"filename": "reviews/S-032/_code-round6.md",
+"status": "added",
+"sha": "db639d933edc1a4f7d8de8bc9a0665406cb426c7"
+},
+{
+"filename": "reviews/S-032/_code-round7.md",
+"status": "added",
+"sha": "fdba8d0d6d7f34753fed272a2856e6e03413572c"
+},
+{
+"filename": "reviews/S-032/_code-round8.md",
+"status": "added",
+"sha": "86d8860439fd4f4579ed7bb84223664a3b04063d"
+},
+{
+"filename": "reviews/S-032/_design-round1.md",
+"status": "added",
+"sha": "745f35daa5cad7804d42d8e5c2b5ec8378dfd62f"
+},
+{
+"filename": "reviews/S-032/_design-round2.md",
+"status": "added",
+"sha": "4ff90d3d754034ffec26d9d7094e3ca332806ffb"
+},
+{
+"filename": "reviews/S-032/_design-round3.md",
+"status": "added",
+"sha": "ee812ac2c8b4be77a8b347a1304fedfe7b8dd9fd"
+},
+{
+"filename": "reviews/S-032/_red-runs.md",
+"status": "added",
+"sha": "7a5b5e1c4c45b00e23ccb530d7301227936a8565"
+},
+{
+"filename": "reviews/S-032/_timings-72e5caff.md",
+"status": "added",
+"sha": "f7e4d14b52472826614f71a38cdd3d53a85fa133"
+},
+{
+"filename": "src/joined.json",
+"status": "modified",
+"sha": "3ccb3539199c1c2c9e14b470045bc2a07541fdbe"
+},
+{
+"filename": "src/lib/eventbase.js",
+"status": "modified",
+"sha": "2a38fa894c9733b2ac7e1b78ce426f5250a9f179"
+},
+{
+"filename": "src/lib/ready-head.js",
+"status": "added",
+"sha": "0e9c3d96e31e30be02841bb02093a9ca05dd06b7"
+},
+{
+"filename": "src/lib/ready.js",
+"status": "modified",
+"sha": "0c59a4751155a03a364d65b5b46b9fd357684b03"
+},
+{
+"filename": "src/lib/readyset.js",
+"status": "modified",
+"sha": "f0410ffe8070e45c068f6d5343e6f9dc79ac30b2"
+},
+{
+"filename": "src/lib/scheduler.js",
+"status": "modified",
+"sha": "286dbbcfad3e3c550d9e120442b0c086f7c73a4c"
+},
+{
+"filename": "src/lib/tl-ahead.js",
+"status": "modified",
+"sha": "1375d929cdee375aa301bc2b44ca657c8f958f1f"
+},
+{
+"filename": "src/lib/tl-bell.js",
+"status": "modified",
+"sha": "557c6d7310dca0b331270bb3846d626bbfe383cd"
+},
+{
+"filename": "src/lib/tl-home.js",
+"status": "modified",
+"sha": "5ac488370f47d9f1b065cc2d503bb0862e610b19"
+},
+{
+"filename": "src/lib/tl-map.js",
+"status": "modified",
+"sha": "ff544b68cc3e1b0bfd6f188c80886e248dd67529"
+},
+{
+"filename": "src/lib/tl-page.js",
+"status": "modified",
+"sha": "df3e56dded78b8114e533c0e57674562355066b0"
+},
+{
+"filename": "src/lib/tl-sheets.js",
+"status": "modified",
+"sha": "e1d4595c8ee391c012a7a4ef6a08e6a19e5f9b7c"
+},
+{
+"filename": "src/public/early.js",
+"status": "modified",
+"sha": "76be133891f0b97f5dc53bdacda23a871551e593"
+},
+{
+"filename": "src/public/lib/eventbase.js",
+"status": "modified",
+"sha": "2a38fa894c9733b2ac7e1b78ce426f5250a9f179"
+},
+{
+"filename": "src/public/lib/ready.js",
+"status": "modified",
+"sha": "0c59a4751155a03a364d65b5b46b9fd357684b03"
+},
+{
+"filename": "src/public/lib/readyset.js",
+"status": "modified",
+"sha": "f0410ffe8070e45c068f6d5343e6f9dc79ac30b2"
+},
+{
+"filename": "src/public/lib/scheduler.js",
+"status": "modified",
+"sha": "286dbbcfad3e3c550d9e120442b0c086f7c73a4c"
+},
+{
+"filename": "src/public/lib/tl-ahead.js",
+"status": "modified",
+"sha": "1375d929cdee375aa301bc2b44ca657c8f958f1f"
+},
+{
+"filename": "src/public/lib/tl-bell.js",
+"status": "modified",
+"sha": "557c6d7310dca0b331270bb3846d626bbfe383cd"
+},
+{
+"filename": "src/public/lib/tl-home.js",
+"status": "modified",
+"sha": "5ac488370f47d9f1b065cc2d503bb0862e610b19"
+},
+{
+"filename": "src/public/lib/tl-map.js",
+"status": "modified",
+"sha": "ff544b68cc3e1b0bfd6f188c80886e248dd67529"
+},
+{
+"filename": "src/public/lib/tl-page.js",
+"status": "modified",
+"sha": "df3e56dded78b8114e533c0e57674562355066b0"
+},
+{
+"filename": "src/public/lib/tl-sheets.js",
+"status": "modified",
+"sha": "e1d4595c8ee391c012a7a4ef6a08e6a19e5f9b7c"
+},
+{
+"filename": "src/public/list-trial.css",
+"status": "removed",
+"sha": "7c62d1884749d4d444019437c79cb4ffeaee5d23"
+},
+{
+"filename": "src/public/list-trial.html",
+"status": "removed",
+"sha": "8f4c5ba9853327a7ed6f6f97bda6c70e58b9f17e"
+},
+{
+"filename": "src/public/list-trial.js",
+"status": "removed",
+"sha": "617298ba79b5498f6704379c509263fb35725561"
+},
+{
+"filename": "src/public/sandbox.js",
+"status": "modified",
+"sha": "96ad81ffc142ed6ffec14e36d4e3d7135ee52ad2"
+},
+{
+"filename": "src/public/timeline.css",
+"status": "modified",
+"sha": "6fd4596eebafcfcbb3920b0944d3957845cf7880"
+},
+{
+"filename": "src/public/timeline.js",
+"status": "modified",
+"sha": "25f3763ac11719991c6993e06461e35fc5a48ff4"
+},
+{
+"filename": "src/tools/ready-list.mjs",
+"status": "modified",
+"sha": "0846a06b2f9e8584744427181c5dc75a4ebf6b9b"
+},
+{
+"filename": "src/tools/ready-proof.mjs",
+"status": "added",
+"sha": "cde1e0d7d34286e243452bce24c1e99eb2636588"
+},
+{
+"filename": "src/tools/ready-weekly.mjs",
+"status": "modified",
+"sha": "77048296067853857b2cf21abf2a2f00bf1bc967"
+},
+{
+"filename": "tests/acceptance/S-027/README.md",
+"status": "modified",
+"sha": "abf9140168358413a13c59a08fed76933c0a0604"
+},
+{
+"filename": "tests/acceptance/S-027/s027-jumps.test.mjs",
+"status": "modified",
+"sha": "b50d80ea630d0d1b397c0e7026ae45343d4c6045"
+},
+{
+"filename": "tests/acceptance/S-032/README.md",
+"status": "added",
+"sha": "6418d80350a1be4e2f44930bc12ea34f2084180b"
+},
+{
+"filename": "tests/acceptance/S-032/package.json",
+"status": "added",
+"sha": "91798ee564b147d3b8c8e3bd9583e8b970dba79b"
+},
+{
+"filename": "tests/acceptance/S-032/run.cjs",
+"status": "added",
+"sha": "bc1bed4764d11885f1a757aabffeb9334fac9292"
+},
+{
+"filename": "tests/acceptance/S-032/s032-env.mjs",
+"status": "added",
+"sha": "f254c775d3fae20c1ed71b104ea4b960aa965d66"
+},
+{
+"filename": "tests/acceptance/S-032/s032-file.mjs",
+"status": "added",
+"sha": "bdf22f48c8a357ea87bd2946b884d032f337c90b"
+},
+{
+"filename": "tests/acceptance/S-032/s032-front.test.mjs",
+"status": "added",
+"sha": "7fc4722a2135c2a31f3dc6a54db1f35d68c7b5dd"
+},
+{
+"filename": "tests/acceptance/S-032/s032-head.test.mjs",
+"status": "added",
+"sha": "9589e85ba5f2517e265722ef7d151ad4bea63f48"
+},
+{
+"filename": "tests/acceptance/S-032/s032-hook.mjs",
+"status": "added",
+"sha": "915912eed2d3ff86edea23d9822b9afdecf9db96"
+},
+{
+"filename": "tests/acceptance/S-032/s032-land.test.mjs",
+"status": "added",
+"sha": "9b38ecceb8b4cc0f2cea5f0d2af5c9addc42327d"
+},
+{
+"filename": "tests/acceptance/S-032/s032-line.mjs",
+"status": "added",
+"sha": "7babbe746de415ac69facd641c74e47a3c4bea50"
+},
+{
+"filename": "tests/acceptance/S-032/s032-measure.mjs",
+"status": "added",
+"sha": "2b82dc31902f0987cb03b21f11981995bb47696c"
+},
+{
+"filename": "tests/acceptance/S-032/s032-measured.mjs",
+"status": "added",
+"sha": "3fe51abd682723f957345cd59c9f8ae7bae21bd3"
+},
+{
+"filename": "tests/acceptance/S-032/s032-ninety.test.mjs",
+"status": "added",
+"sha": "34a24536cb2508226794c5ad3f4edd9e1ce4d19f"
+},
+{
+"filename": "tests/acceptance/S-032/s032-older.test.mjs",
+"status": "added",
+"sha": "f4b90c96ea4503bad73242f178c5535c2e7d77ea"
+},
+{
+"filename": "tests/acceptance/S-032/s032-rerun-desk.mjs",
+"status": "added",
+"sha": "2bfc6f382d6d2cd08feddf2c2eb8c72dc12dcfc8"
+},
+{
+"filename": "tests/acceptance/S-032/s032-rerun-hook.mjs",
+"status": "added",
+"sha": "b579a155c694a560cff42855cf4eae65de516907"
+},
+{
+"filename": "tests/acceptance/S-032/s032-rerun-lib31.mjs",
+"status": "added",
+"sha": "780698be14e1d81dfa6b9a2f918bacc789b36063"
+},
+{
+"filename": "tests/acceptance/S-032/s032-rerun-set.mjs",
+"status": "added",
+"sha": "70fe0d626efb6bbe1e8265fed79068f070252fc2"
+},
+{
+"filename": "tests/acceptance/S-032/s032-rerun.mjs",
+"status": "added",
+"sha": "4113acfbae1d901121817800db806e0523637114"
+},
+{
+"filename": "tests/acceptance/S-032/s032-samples.mjs",
+"status": "added",
+"sha": "8e210f25d2eb34a2f9abbca7a40e38aecbbafbbb"
+},
+{
+"filename": "tests/acceptance/S-032/s032-standin-head.mjs",
+"status": "added",
+"sha": "0c95089fe467983c4e116ce401cdba114e337ead"
+},
+{
+"filename": "tests/acceptance/S-032/s032-standin-maker.mjs",
+"status": "added",
+"sha": "1745b18509e1ebfa993c59b5ec621693c7689e68"
+},
+{
+"filename": "tests/acceptance/S-032/s032-standin-page.mjs",
+"status": "added",
+"sha": "7fa522c175f023145f614ee96863fd8470709779"
+},
+{
+"filename": "tests/acceptance/S-032/s032-weekly.test.mjs",
+"status": "added",
+"sha": "09606976600b87dfa07c2c59b058745db12e6237"
+},
+{
+"filename": "tests/acceptance/S-032/s032-world.mjs",
+"status": "added",
+"sha": "09f3d66ee307ce084381af86952f760744ca6cce"
+},
+{
+"filename": "tests/acceptance/S-032/s032-wrong.test.mjs",
+"status": "added",
+"sha": "944ad8eff2c478c4673408347f4b1a8fd689e839"
+},
+{
+"filename": "tests/acceptance/S-032/s032-year.test.mjs",
+"status": "added",
+"sha": "e8c9427bf54f3d951e2f5fe7dfcb3f6414b7fd3b"
+},
+{
+"filename": "tests/desk/s018-events.test.mjs",
+"status": "modified",
+"sha": "615deab86f0a8550127fcdf64a68237d8b1b7aed"
+},
+{
+"filename": "tests/desk/s020-shell.test.mjs",
+"status": "modified",
+"sha": "abfaa0719502291e6ee09fe19b8d5144953ed7d7"
+},
+{
+"filename": "tests/desk/s027-jumps.test.mjs",
+"status": "modified",
+"sha": "adf0e98407c7a8237df5c689b6175f180cebac0d"
+},
+{
+"filename": "tests/desk/s027-weekly.test.mjs",
+"status": "modified",
+"sha": "e796dbf519223fdeaee99aec77f10f506164a6a2"
+},
+{
+"filename": "tests/desk/s032-head.test.mjs",
+"status": "added",
+"sha": "f811be80566f243218f125253c4ecdee706b0b91"
+},
+{
+"filename": "tests/desk/s032-list-trial.test.mjs",
+"status": "removed",
+"sha": "82717940b68c24c36215d6966aab4217c682fc9d"
+},
+{
+"filename": "tests/desk/s032-plans.test.mjs",
+"status": "added",
+"sha": "41c854b70dfd7f20d9e571df476dbafcf7986caf"
+},
+{
+"filename": "tests/desk/s032-reader.test.mjs",
+"status": "added",
+"sha": "914b2ca2ef5752f441458220ab270b5ed6a9a817"
+},
+{
+"filename": "tests/desk/s032-taps.test.mjs",
+"status": "added",
+"sha": "20bc786b248cf72dbd8c6e6e9bc1f356117de82f"
+}
+],
+"verdict": [
+{
+"filename": "digest/p-005.md",
+"status": "modified",
+"sha": "b9855ec46011743b8675cafbb618bcb0ade6c6e4"
+},
+{
+"filename": "docs/DIGEST.md",
+"status": "modified",
+"sha": "6f4181b115a4203aab6768baf86beae0b9d5d726"
+},
+{
+"filename": "docs/LEDGER.md",
+"status": "modified",
+"sha": "d7f8847af7f731d82a518f4f18caadf4dc970c0c"
+},
+{
+"filename": "docs/design/library/README.md",
+"status": "modified",
+"sha": "589352b6b5e0b7e62fd7a9fa0e9e424175ba38bf"
+},
+{
+"filename": "docs/design/library/components/BranchMap/README.md",
+"status": "modified",
+"sha": "ca5d87087ab71aad3aff6af6d5bc830ce4bd7de0"
+},
+{
+"filename": "docs/design/library/components/ProjectStates/README.md",
+"status": "modified",
+"sha": "00bd3916219df3e20f8caddd31c51d7a97345e8d"
+},
+{
+"filename": "docs/design/library/components/ProjectSummary/README.md",
+"status": "modified",
+"sha": "53190cbf8f8774fd14c47d7608c140ee3f643c2d"
+},
+{
+"filename": "docs/design/library/design-system.json",
+"status": "modified",
+"sha": "15fa46169dd12b2b5ef769ae2b6c484c96aec185"
+},
+{
+"filename": "docs/handover/P-005/ready-made-lists.md",
+"status": "modified",
+"sha": "067f74443d51227a0657f1470c17dcabbe4a0458"
+},
+{
+"filename": "reviews/628/design-reviewer.md",
+"status": "added",
+"sha": "ab0ab4c15210e6505b477c6be66a26c68464777b"
+},
+{
+"filename": "reviews/628/owner.md",
+"status": "added",
+"sha": "d0189e12c53ac46ddbcf1c115f33eda3a9b54c48"
+},
+{
+"filename": "reviews/628/reviewer.md",
+"status": "added",
+"sha": "856646c733aba01cd33c882dca264bfa96aa114e"
+},
+{
+"filename": "reviews/S-032/_checks-round4.md",
+"status": "added",
+"sha": "b0b359cde00a3c50e7b6c8918c384fc728c6c218"
+},
+{
+"filename": "reviews/S-032/_checks-round5.md",
+"status": "added",
+"sha": "9ebbad7a70147c39149dd144bc6399ad25e1d152"
+},
+{
+"filename": "reviews/S-032/_code-round1.md",
+"status": "added",
+"sha": "69a948d65eba5e42eb205a93687e4db2d91fd097"
+},
+{
+"filename": "reviews/S-032/_code-round2.md",
+"status": "added",
+"sha": "4c5a97fdb06a43b9d963f6f6f798056e46646909"
+},
+{
+"filename": "reviews/S-032/_code-round3.md",
+"status": "added",
+"sha": "51cf49c02d9158767da958767d3214220c013e6d"
+},
+{
+"filename": "reviews/S-032/_code-round4.md",
+"status": "added",
+"sha": "ffe381849e516dd5e1bed3d7c7975bbdf2e5c391"
+},
+{
+"filename": "reviews/S-032/_code-round5.md",
+"status": "added",
+"sha": "7d8b677d13abf4c81ce279f3fa0ffb26c9dab3e4"
+},
+{
+"filename": "reviews/S-032/_code-round6.md",
+"status": "added",
+"sha": "db639d933edc1a4f7d8de8bc9a0665406cb426c7"
+},
+{
+"filename": "reviews/S-032/_code-round7.md",
+"status": "added",
+"sha": "fdba8d0d6d7f34753fed272a2856e6e03413572c"
+},
+{
+"filename": "reviews/S-032/_code-round8.md",
+"status": "added",
+"sha": "86d8860439fd4f4579ed7bb84223664a3b04063d"
+},
+{
+"filename": "reviews/S-032/_design-round1.md",
+"status": "added",
+"sha": "745f35daa5cad7804d42d8e5c2b5ec8378dfd62f"
+},
+{
+"filename": "reviews/S-032/_design-round2.md",
+"status": "added",
+"sha": "4ff90d3d754034ffec26d9d7094e3ca332806ffb"
+},
+{
+"filename": "reviews/S-032/_design-round3.md",
+"status": "added",
+"sha": "ee812ac2c8b4be77a8b347a1304fedfe7b8dd9fd"
+},
+{
+"filename": "reviews/S-032/_red-runs.md",
+"status": "added",
+"sha": "7a5b5e1c4c45b00e23ccb530d7301227936a8565"
+},
+{
+"filename": "reviews/S-032/_timings-72e5caff.md",
+"status": "added",
+"sha": "f7e4d14b52472826614f71a38cdd3d53a85fa133"
+},
+{
+"filename": "src/joined.json",
+"status": "modified",
+"sha": "3ccb3539199c1c2c9e14b470045bc2a07541fdbe"
+},
+{
+"filename": "src/lib/eventbase.js",
+"status": "modified",
+"sha": "2a38fa894c9733b2ac7e1b78ce426f5250a9f179"
+},
+{
+"filename": "src/lib/ready-head.js",
+"status": "added",
+"sha": "0e9c3d96e31e30be02841bb02093a9ca05dd06b7"
+},
+{
+"filename": "src/lib/ready.js",
+"status": "modified",
+"sha": "0c59a4751155a03a364d65b5b46b9fd357684b03"
+},
+{
+"filename": "src/lib/readyset.js",
+"status": "modified",
+"sha": "f0410ffe8070e45c068f6d5343e6f9dc79ac30b2"
+},
+{
+"filename": "src/lib/scheduler.js",
+"status": "modified",
+"sha": "286dbbcfad3e3c550d9e120442b0c086f7c73a4c"
+},
+{
+"filename": "src/lib/tl-ahead.js",
+"status": "modified",
+"sha": "1375d929cdee375aa301bc2b44ca657c8f958f1f"
+},
+{
+"filename": "src/lib/tl-bell.js",
+"status": "modified",
+"sha": "557c6d7310dca0b331270bb3846d626bbfe383cd"
+},
+{
+"filename": "src/lib/tl-home.js",
+"status": "modified",
+"sha": "5ac488370f47d9f1b065cc2d503bb0862e610b19"
+},
+{
+"filename": "src/lib/tl-map.js",
+"status": "modified",
+"sha": "ff544b68cc3e1b0bfd6f188c80886e248dd67529"
+},
+{
+"filename": "src/lib/tl-page.js",
+"status": "modified",
+"sha": "df3e56dded78b8114e533c0e57674562355066b0"
+},
+{
+"filename": "src/lib/tl-sheets.js",
+"status": "modified",
+"sha": "e1d4595c8ee391c012a7a4ef6a08e6a19e5f9b7c"
+},
+{
+"filename": "src/public/early.js",
+"status": "modified",
+"sha": "76be133891f0b97f5dc53bdacda23a871551e593"
+},
+{
+"filename": "src/public/lib/eventbase.js",
+"status": "modified",
+"sha": "2a38fa894c9733b2ac7e1b78ce426f5250a9f179"
+},
+{
+"filename": "src/public/lib/ready.js",
+"status": "modified",
+"sha": "0c59a4751155a03a364d65b5b46b9fd357684b03"
+},
+{
+"filename": "src/public/lib/readyset.js",
+"status": "modified",
+"sha": "f0410ffe8070e45c068f6d5343e6f9dc79ac30b2"
+},
+{
+"filename": "src/public/lib/scheduler.js",
+"status": "modified",
+"sha": "286dbbcfad3e3c550d9e120442b0c086f7c73a4c"
+},
+{
+"filename": "src/public/lib/tl-ahead.js",
+"status": "modified",
+"sha": "1375d929cdee375aa301bc2b44ca657c8f958f1f"
+},
+{
+"filename": "src/public/lib/tl-bell.js",
+"status": "modified",
+"sha": "557c6d7310dca0b331270bb3846d626bbfe383cd"
+},
+{
+"filename": "src/public/lib/tl-home.js",
+"status": "modified",
+"sha": "5ac488370f47d9f1b065cc2d503bb0862e610b19"
+},
+{
+"filename": "src/public/lib/tl-map.js",
+"status": "modified",
+"sha": "ff544b68cc3e1b0bfd6f188c80886e248dd67529"
+},
+{
+"filename": "src/public/lib/tl-page.js",
+"status": "modified",
+"sha": "df3e56dded78b8114e533c0e57674562355066b0"
+},
+{
+"filename": "src/public/lib/tl-sheets.js",
+"status": "modified",
+"sha": "e1d4595c8ee391c012a7a4ef6a08e6a19e5f9b7c"
+},
+{
+"filename": "src/public/list-trial.css",
+"status": "removed",
+"sha": "7c62d1884749d4d444019437c79cb4ffeaee5d23"
+},
+{
+"filename": "src/public/list-trial.html",
+"status": "removed",
+"sha": "8f4c5ba9853327a7ed6f6f97bda6c70e58b9f17e"
+},
+{
+"filename": "src/public/list-trial.js",
+"status": "removed",
+"sha": "617298ba79b5498f6704379c509263fb35725561"
+},
+{
+"filename": "src/public/sandbox.js",
+"status": "modified",
+"sha": "96ad81ffc142ed6ffec14e36d4e3d7135ee52ad2"
+},
+{
+"filename": "src/public/timeline.css",
+"status": "modified",
+"sha": "6fd4596eebafcfcbb3920b0944d3957845cf7880"
+},
+{
+"filename": "src/public/timeline.js",
+"status": "modified",
+"sha": "25f3763ac11719991c6993e06461e35fc5a48ff4"
+},
+{
+"filename": "src/tools/ready-list.mjs",
+"status": "modified",
+"sha": "0846a06b2f9e8584744427181c5dc75a4ebf6b9b"
+},
+{
+"filename": "src/tools/ready-proof.mjs",
+"status": "added",
+"sha": "cde1e0d7d34286e243452bce24c1e99eb2636588"
+},
+{
+"filename": "src/tools/ready-weekly.mjs",
+"status": "modified",
+"sha": "77048296067853857b2cf21abf2a2f00bf1bc967"
+},
+{
+"filename": "tests/acceptance/S-027/README.md",
+"status": "modified",
+"sha": "abf9140168358413a13c59a08fed76933c0a0604"
+},
+{
+"filename": "tests/acceptance/S-027/s027-jumps.test.mjs",
+"status": "modified",
+"sha": "b50d80ea630d0d1b397c0e7026ae45343d4c6045"
+},
+{
+"filename": "tests/acceptance/S-032/README.md",
+"status": "added",
+"sha": "6418d80350a1be4e2f44930bc12ea34f2084180b"
+},
+{
+"filename": "tests/acceptance/S-032/package.json",
+"status": "added",
+"sha": "91798ee564b147d3b8c8e3bd9583e8b970dba79b"
+},
+{
+"filename": "tests/acceptance/S-032/run.cjs",
+"status": "added",
+"sha": "bc1bed4764d11885f1a757aabffeb9334fac9292"
+},
+{
+"filename": "tests/acceptance/S-032/s032-env.mjs",
+"status": "added",
+"sha": "f254c775d3fae20c1ed71b104ea4b960aa965d66"
+},
+{
+"filename": "tests/acceptance/S-032/s032-file.mjs",
+"status": "added",
+"sha": "bdf22f48c8a357ea87bd2946b884d032f337c90b"
+},
+{
+"filename": "tests/acceptance/S-032/s032-front.test.mjs",
+"status": "added",
+"sha": "7fc4722a2135c2a31f3dc6a54db1f35d68c7b5dd"
+},
+{
+"filename": "tests/acceptance/S-032/s032-head.test.mjs",
+"status": "added",
+"sha": "9589e85ba5f2517e265722ef7d151ad4bea63f48"
+},
+{
+"filename": "tests/acceptance/S-032/s032-hook.mjs",
+"status": "added",
+"sha": "915912eed2d3ff86edea23d9822b9afdecf9db96"
+},
+{
+"filename": "tests/acceptance/S-032/s032-land.test.mjs",
+"status": "added",
+"sha": "9b38ecceb8b4cc0f2cea5f0d2af5c9addc42327d"
+},
+{
+"filename": "tests/acceptance/S-032/s032-line.mjs",
+"status": "added",
+"sha": "7babbe746de415ac69facd641c74e47a3c4bea50"
+},
+{
+"filename": "tests/acceptance/S-032/s032-measure.mjs",
+"status": "added",
+"sha": "2b82dc31902f0987cb03b21f11981995bb47696c"
+},
+{
+"filename": "tests/acceptance/S-032/s032-measured.mjs",
+"status": "added",
+"sha": "3fe51abd682723f957345cd59c9f8ae7bae21bd3"
+},
+{
+"filename": "tests/acceptance/S-032/s032-ninety.test.mjs",
+"status": "added",
+"sha": "34a24536cb2508226794c5ad3f4edd9e1ce4d19f"
+},
+{
+"filename": "tests/acceptance/S-032/s032-older.test.mjs",
+"status": "added",
+"sha": "f4b90c96ea4503bad73242f178c5535c2e7d77ea"
+},
+{
+"filename": "tests/acceptance/S-032/s032-rerun-desk.mjs",
+"status": "added",
+"sha": "2bfc6f382d6d2cd08feddf2c2eb8c72dc12dcfc8"
+},
+{
+"filename": "tests/acceptance/S-032/s032-rerun-hook.mjs",
+"status": "added",
+"sha": "b579a155c694a560cff42855cf4eae65de516907"
+},
+{
+"filename": "tests/acceptance/S-032/s032-rerun-lib31.mjs",
+"status": "added",
+"sha": "780698be14e1d81dfa6b9a2f918bacc789b36063"
+},
+{
+"filename": "tests/acceptance/S-032/s032-rerun-set.mjs",
+"status": "added",
+"sha": "70fe0d626efb6bbe1e8265fed79068f070252fc2"
+},
+{
+"filename": "tests/acceptance/S-032/s032-rerun.mjs",
+"status": "added",
+"sha": "4113acfbae1d901121817800db806e0523637114"
+},
+{
+"filename": "tests/acceptance/S-032/s032-samples.mjs",
+"status": "added",
+"sha": "8e210f25d2eb34a2f9abbca7a40e38aecbbafbbb"
+},
+{
+"filename": "tests/acceptance/S-032/s032-standin-head.mjs",
+"status": "added",
+"sha": "0c95089fe467983c4e116ce401cdba114e337ead"
+},
+{
+"filename": "tests/acceptance/S-032/s032-standin-maker.mjs",
+"status": "added",
+"sha": "1745b18509e1ebfa993c59b5ec621693c7689e68"
+},
+{
+"filename": "tests/acceptance/S-032/s032-standin-page.mjs",
+"status": "added",
+"sha": "7fa522c175f023145f614ee96863fd8470709779"
+},
+{
+"filename": "tests/acceptance/S-032/s032-weekly.test.mjs",
+"status": "added",
+"sha": "09606976600b87dfa07c2c59b058745db12e6237"
+},
+{
+"filename": "tests/acceptance/S-032/s032-world.mjs",
+"status": "added",
+"sha": "09f3d66ee307ce084381af86952f760744ca6cce"
+},
+{
+"filename": "tests/acceptance/S-032/s032-wrong.test.mjs",
+"status": "added",
+"sha": "944ad8eff2c478c4673408347f4b1a8fd689e839"
+},
+{
+"filename": "tests/acceptance/S-032/s032-year.test.mjs",
+"status": "added",
+"sha": "e8c9427bf54f3d951e2f5fe7dfcb3f6414b7fd3b"
+},
+{
+"filename": "tests/desk/s018-events.test.mjs",
+"status": "modified",
+"sha": "615deab86f0a8550127fcdf64a68237d8b1b7aed"
+},
+{
+"filename": "tests/desk/s020-shell.test.mjs",
+"status": "modified",
+"sha": "abfaa0719502291e6ee09fe19b8d5144953ed7d7"
+},
+{
+"filename": "tests/desk/s027-jumps.test.mjs",
+"status": "modified",
+"sha": "adf0e98407c7a8237df5c689b6175f180cebac0d"
+},
+{
+"filename": "tests/desk/s027-weekly.test.mjs",
+"status": "modified",
+"sha": "e796dbf519223fdeaee99aec77f10f506164a6a2"
+},
+{
+"filename": "tests/desk/s032-head.test.mjs",
+"status": "added",
+"sha": "f811be80566f243218f125253c4ecdee706b0b91"
+},
+{
+"filename": "tests/desk/s032-list-trial.test.mjs",
+"status": "removed",
+"sha": "82717940b68c24c36215d6966aab4217c682fc9d"
+},
+{
+"filename": "tests/desk/s032-plans.test.mjs",
+"status": "added",
+"sha": "41c854b70dfd7f20d9e571df476dbafcf7986caf"
+},
+{
+"filename": "tests/desk/s032-reader.test.mjs",
+"status": "added",
+"sha": "914b2ca2ef5752f441458220ab270b5ed6a9a817"
+},
+{
+"filename": "tests/desk/s032-taps.test.mjs",
+"status": "added",
+"sha": "20bc786b248cf72dbd8c6e6e9bc1f356117de82f"
+}
+]
+},
+"blobs": {
+"ab0ab4c15210e6505b477c6be66a26c68464777b": "Verdict: PASS\nOutcome: S-032 can go ahead at e5748405. The newest steps show first and say plainly what is still to come, nothing untrue is left, and rows hold their place when the rest lands. One small fault is left for later (N1); touch is not affected.\n\n**Reviewed:** item/P-005 at e5748405. Its `src/public` and `src/lib` are the same, by git tree, as at 72e5caff, where I last looked at the page. For this confirmation I only read; I opened no browser.\n**How:** Chromium on sample projects, at 390 light and dark, 375, and 320 with large text. Questions 1 to 5 were looked at in full at c556b875 and spot-checked at 72e5caff. Pictures: scratch/dr34/out32/\n\n**Must fix:** none. B1 (a record's card said the desk had not read a file that was still on its way) is mended.\n\n| | Result |\n|---|---|\n| 1. Loading lines, map break, wording | Pass. Quiet, readable in light and dark, and they wrap well. |\n| 2. Greyed rows | Pass. Nothing see-through, no filter button until the whole list is here, row height unchanged. |\n| 3. Movement as the list lands | Pass. The held row stays. The map moves only in the one case L-0202 rules on. |\n| 4. Rows taken away after 90 seconds or a refused file | Pass, with N2. |\n| 5. What lies ahead | Pass. All there, greyed, and it does not move. |\n| 6. An older step's file | Pass. The card is right by step address, record address and a tap: still to come, no connection, \"can’t read\", and its text. |\n\n- **The change to \"can’t read\":** the reader's place and open folds stay. Focus is lost only on the GitHub button (N1).\n- **One refused file:** it says \"still loading\" for about 200 seconds with a stuck list. That is acceptable: the desk is still trying, and GitHub is one tap away.\n- **Projects:** I looked at the greyed newest steps on Service-Desk only. Model-Lab's cards are right too. The other projects use the same code, but I did not open their cards.\n\n**The pull request's text:** I found nothing untrue in what it says about how the page looks or moves, and N1 is told fairly. Two limits: I did not see for myself that main showed only the heading of what lies ahead, and I did not judge its times.\n\n**Not blocking**\n- **N1.** Focus on \"Open on GitHub\" falls to the page when the card changes to \"can’t read\", or when its text arrives. By the code, main already does the second. This affects keyboard use, and perhaps VoiceOver. Cause: the button has no `data-k` name in the card without text (`src/lib/tl-sheets.js:499`), and neither does the \"can’t read\" paragraph (`:498`). Mend both together, with a test that holds focus there.\n- **N2.** When greyed rows are taken away, nothing says why they went.\n- **N3.** Mended in 82d31c05. ProjectStates/README.md:19 now puts the named-step line just above the Now line, uses the curly apostrophe, and gives the record card's states as I saw them.\n- **N4.** At 320 with large text, the \"Needs you\" tab at the right edge covers the ends of some lines in a card. The tab is not part of S-032.\n\n**Not tried on an iPhone, any of it:**\n- Safari taking the list in pieces on the real page (only the trial page was tried)\n- how the greyed rows, the landing and the map's slide look and feel\n- a card changing its words while open\n- VoiceOver\n- the iPhone's own larger text\n- really losing and regaining a signal\n\n**Also not checked:** the real Service-Desk list with breaks across several lanes, the slow-connection line, and a ready-made set deleted while the page is open. I did not run the checks or tests.\n\n**Open questions:** none.\n\n",
+"856646c733aba01cd33c882dca264bfa96aa114e": "Verdict: PASS\nOutcome: S-032 at e5748405 does what the plan asks, and I found no fault that should hold it. Four time limits are missed at this merge. The pull request says so, and only the owner's PASS can accept them. **One figure is still to come:** Service-Desk on a normal signal, on the finished code, with its newest steps sent first. It was running as I wrote this, so this verdict doesn't cover it. If its middle value is over a limit (rows 3.5 seconds, whole list 4, grey 20), the owner must be told before giving a verdict.\n\nReviewed: the merge line bc72bc91..e5748405, against specs/S-032.md and L-0198 to L-0203, with reviews/S-032/_red-runs.md and the pull request's text. This replaces my earlier verdicts. Later pushes are covered only if they change nothing outside reviews/ and the timing's figure in the text.\n\n## The head\n- **The code is the code I reviewed:** src/ and .github/ at e5748405 are the same as at 72e5caff. Only two files under tests/ differ: the corrected line in s027-jumps.test.mjs and its note in the README.\n- **The merges I opened** (the six on the orchestrator's line) hold no change of their own.\n- **Ownership:** each of the builder's six commits passes, and so does the Check author's 9723e8c2.\n- **main has moved on** to cc2b10fd, which adds an owner verdict from an earlier pull request. It merges without a conflict.\n- **GitHub's checks:** the tests pass. Governance is red only because the three verdict files for 628 are not there yet: this one, the design reviewer's and the owner's.\n\n## The code\nMy seventh review (72e5caff) stands: 82 desk test files with 933 passes and no fails, the join check, the library copies, and trials of the last change. The browser trials are in my fifth review (c556b875). I ran nothing again for this verdict.\n\n## The locked checks, from the builder's logs\nAll green on 72e5caff but two: the eight S-032 files, s032-land ten times more, three of the four reruns, and the S-027, S-030 and S-031 files. Two tests in those files are skipped, each with its reason written in the test. The two reds:\n\n| Check | Cause | Judgement |\n| --- | --- | --- |\n| s027-jumps, the Close button | S-032 puts two hidden panels before the step's card. The old line tapped the first Close, hidden or not. | Corrected as L-0203 allows. The new line still fails if the card or its Close can't be seen. Green five of five on both versions. |\n| s027-refuse on a list with a head, \"read twice\" | The test holds a call past the desk's own 30 seconds, then counts the retry. | A race in the test that main has too. It is not a fault in S-032. |\n\n**_red-runs.md agrees with the logs.** I worked q.log out again:\n- In all six red runs, three on each version, the second request starts before the page has taken the whole list.\n- From the list's arrival to that moment is a median of 0.43 desk seconds on both versions.\n- **I was wrong on one point:** I had supposed that drawing the head makes the list land later. These runs don't show it.\n- Without the log it was red 2 of 5 on this build and 0 of 5 on main. The file rightly says the counts are too few to compare.\n\n**L-0203 fits what was done.** It names the file, the line and the README, and its condition was met before the change. It reads \"I do accept\" as a yes to two questions, and the pull request says so, so the owner can correct that.\n\n## The pull request's text\nIt opens with \"What this means for you\", names all four misses first, and tells the owner that a PASS accepts them. Its figures match the logs and the ledger. The three \"exit\" flags are false, as it says: the check finds \"xit(\" inside \"exit(\".\n\n## Small points, none blocking\n- **docs/handover/P-005/ready-made-lists.md, the Model-Lab line,** still says the owner's answer is \"not given yet\". L-0203 gives it. Correct it in the next change.\n- **L-0203 sets aside Model-Lab's limit only.** Service-Desk's three misses, until its one-line change is in, rest on the owner's PASS alone. Put that in the ledger after the verdict.\n- **s027-refuse can go red again by chance.** Until it is mended, a red \"read twice\" there should be checked against _red-runs.md, not just run again.\n- **A record's card:** if its texts have failed three times and the phone then goes offline, it keeps \"can't read this file right now\". True, but it doesn't name the connection.\n\n## Not checked\n- Anything on an iPhone, and how it looks, which is the design reviewer's.\n- First rows on a weak signal without a head, on the finished code. The text says that its 8.5 seconds is the version live now.\n- The builder's browser runs, which I read in the logs and did not repeat.\n\n## Open question\nFor the owner: do you accept the four missed limits for this merge?\n\nI changed nothing.\n\n\n\n---\n\n## Added by the reviewer after the last timing (68a654fb)\n\n**Yes, my PASS covers it, and I found nothing untrue in the text.**\n\n- **The timing:** 16.5 is the middle of your five (15.6, 16.3, 16.5, 17.1, 18.4). Rows at 1.9 and the whole list at 3.6 are inside their limits too. The one opening at 4.1 doesn't matter, as AC1 goes by the middle of five. last.log is gone, so this rests on the figures you sent, not on a log I read. Please keep them in a filed note under reviews/.\n- **\"Service-Desk inside every limit … with its newest steps sent first\"** may stay ticked. With the weak-signal runs in ab.log, all its AC1 limits are met on 72e5caff with a head. The three misses hold only until the one-line change is in, as the text says.\n- **The 90 seconds:** the sentence is true, and it is within AC6 and L-0198.\n  - AC6 counts from when \"the head was drawn\", and has the next newest set tried after a refusal. L-0198 says that set's head may still be drawn.\n  - So several refusals in a row can keep heads up for longer than 90 seconds in all. But no list's unchecked rows stay longer than that, each list's head is drawn only once, and rows of a refused list go at once.\n  - Once any head has stood its full 90 seconds, none is drawn again in that opening (src/lib/readyset.js:171, :218 and :234).\n\nYou can put this in place of my verdict's \"one figure is still to come\": it came, 16.5 of 20, inside the limit. The rest of the verdict stands, including the open question to the owner on the four missed limits.\n\nI ran nothing heavy, and nothing of mine is running.\n\n",
+"d0189e12c53ac46ddbcf1c115f33eda3a9b54c48": "Verdict: PASS\n"
+},
+"statuses": {
+"draft": [
+{
+"context": "owner-questions",
+"state": "success",
+"description": "No open questions",
+"created_at": "2026-12-25T13:48:35Z"
+},
+{
+"context": "owner-verdict",
+"state": "error",
+"description": "CI code changed · check the PR",
+"created_at": "2026-12-25T13:48:34Z"
+}
+],
+"ready": [
+{
+"context": "owner-questions",
+"state": "success",
+"description": "No open questions",
+"created_at": "2026-12-25T14:13:25Z"
+},
+{
+"context": "owner-verdict",
+"state": "error",
+"description": "CI code changed · check the PR",
+"created_at": "2026-12-25T14:13:25Z"
+}
+],
+"verdict": [
+{
+"context": "owner-questions",
+"state": "success",
+"description": "No open questions",
+"created_at": "2026-12-25T14:34:58Z"
+},
+{
+"context": "owner-verdict",
+"state": "error",
+"description": "CI code changed · check the PR",
+"created_at": "2026-12-25T14:34:58Z"
+}
+]
+},
+"risk": "# Path → risk class and required reviews (OPERATING_MODEL §3). CODEOWNERS-protected at T2+.\n# A path takes the highest class any rule gives it; a change takes the highest class of its\n# paths. Agents never choose it. Read by governance/checks/review_check.py (Python 3.11+).\n\nunmatched = \"R1\"          # class for a path no rule matches\n\n[classes]\nR3 = [                    # irreversible or gate-bearing: owner approval (A4)\n  \"AGENTS.md\",\n  \"governance/**\",\n  \".claude/**\",\n  \".github/**\",\n  \"tests/acceptance/**\",\n  \"**/migrations/**\",\n  \"infra/**\",\n  \"requirements*.txt\",\n  \"pyproject.toml\",\n  \"package.json\",\n  \"package-lock.json\",\n  \"src/notify/**\",          # the notification sender: runs unattended with the notification secrets (S-001, CS18)\n  \"src/tools/join.mjs\",        # joins the code on the machine that then deploys with the Cloudflare key (S-029, AC3)\n  \"src/config/projects.json\",  # names the push key, the tap's address and the usage account (S-001, CS18)\n  \"src/lib/jobcand.js\",        # the job-candidate judgment the sender runs with the notification secrets (S-001, CS23)\n  \"src/lib/ledgergrant.js\",    # the ledger grant reading the sender runs with the notification secrets (S-001, CS23)\n  \"src/lib/j22.js\",            # the \"with the agents\" rule (J22 rule 0) the sender runs with the notification secrets (S-001, CS24)\n]\nR2 = [\"src/ui/**\", \"config/**\"]            # user-facing behavior, config, compatible schema\nR1 = [\"src/**\", \"tests/**\"]                # ordinary source with tests\nR0 = [\"docs/**\", \"digest/**\", \"specs/**\", \"experiments/**\", \"questions/**\", \"reviews/**\", \"triage/**\",\n      \"research/**\", \"library/**\", \"intake/**\", \"status/**\", \"dispatch-log/**\", \"queue/**\", \"decisions/**\", \"sessions/**\",\n      \"README.md\", \"CLAUDE.md\"]\n\n[reviews]                 # verdicts a change needs, by its class: reviews/<PR>/<reviewer-id>.md\nR0 = []\nR1 = [\"reviewer\"]\nR2 = [\"reviewer\"]         # + a cross-vendor reviewer if §11 experiment 1 shows it pays\nR3 = [\"reviewer\", \"owner\"]\n\n# Domains add to (never replace) the defaults. See governance/domains/security/.\n\n# Domain reviewers (e.g. a security reviewer for auth and payments paths) are added per project,\n# with their roster row, agent file and a [paths.\"<glob>\"] table here (v3 template, S-010).\n\n# Design (governance/domains/design/README.md): the page the owner sees. src/public/ is everything the\n# site serves. The page's modules are written in src/lib/ but served from byte-identical copies in\n# src/public/lib/, and the home-screen icons drawn by src/tools/icons.mjs are served from\n# src/public/icons/; src/tools/build.mjs fails a change whose copies are stale, so this one glob\n# also catches those changes. No `risk`: the domain adds a verdict, not a higher class.\n[paths.\"src/public/**\"]\nreviews = [\"design-reviewer\"]\n"
+}

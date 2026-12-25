@@ -69,6 +69,16 @@ test('AC4: a refused read is asked again no more than every 15 minutes; when it 
   const d = await deskWith({ pulls: TWO([{ refuse: 403 }, { from: 34 }]) }); assert.deepEqual(await prs(d), ['pr:841', 'pr:840']); await d.to(33); const a = d.asks(840).map((x) => x.minute); assert.ok(a.length >= 2 && a.length <= 3, `asked at ${a}`); for (let i = 1; i < a.length; i += 1) assert.ok(a[i] - a[i - 1] >= 14.9, `asked at ${a}`);
   assert.equal((await d.row(840)).wait, null); await d.to(52); assert.ok(since(await d.row(840), NOW - 3 * HOUR), lineOf(await d.row(840))); assert.deepEqual(await prs(d), ['pr:840', 'pr:841']);
 });
+test('AC4 (L-0212, 1): a refused read waits its 15 minutes even when updated_at moves, and the last time stays meanwhile', async () => {
+  const e = [ready(NOW - 5 * HOUR)]; const moved = NOW + 10 * MIN - 20000; const more = [...e, drafted(moved - 20000), ready(moved)];
+  const d = await only([{ events: e, updated: NOW - 5 * HOUR }, { from: 5, events: more, updated: NOW + 5 * MIN - 20000, refuse: 403 }, { from: 10, events: more, updated: moved }]); await d.to(8); const asked = () => d.asks(830).map((x) => x.minute); assert.equal(asked().length, 2, `asked at ${asked()}: once when first listed, once refused`);
+  await d.to(18); assert.equal(asked().length, 2, `asked at ${asked()}: not again within 15 minutes, though updated_at moved at 10`); assert.ok(since(await d.row(830), NOW - 5 * HOUR), `the last time stays: ${lineOf(await d.row(830))}`);
+  await d.to(38); const a = asked(); assert.equal(a.length, 3, `asked at ${a}`); assert.ok(a[2] - a[1] >= 14.9, `asked at ${a}`); assert.ok(since(await d.row(830), moved), lineOf(await d.row(830)));
+});
+test('AC4, J2 (L-0212, 3): the first page answers with a move and the last is refused: a refused read, so no line, and no new ask for 15 minutes', async () => {
+  const events = [ready(NOW - 4 * HOUR), ...other(150, NOW - 3 * HOUR)]; const d = await only([{ events, updated: NOW - HOUR, refuse_last: 502 }, { from: 5, events, updated: NOW - HOUR }]); const r = await d.row(830); assert.ok(r, 'it is listed'); assert.equal(r.wait, null, lineOf(r)); never(d);
+  await d.to(12); const pages = () => d.asks(830).map((x) => x.page); assert.deepEqual(pages(), [1, 2]); assert.equal((await d.row(830)).wait, null); await d.to(34); assert.deepEqual(pages(), [1, 2, 1, 2]); assert.ok(since(await d.row(830), NOW - 4 * HOUR), lineOf(await d.row(830)));
+});
 test('AC4, J1 of S-020: before the first answer is in, nothing is held up: the list stands with the row in it and no line, and then the line appears', async () => {
   let free; const d = await deskWith({ pulls: TWO([{}]), first: 0, before: (x) => { free = x.gh.hold('events'); } }); await d.pass(20000, { held: true }); const r = await d.row(840, { held: true }); assert.ok(r, `listed while its moves are out: "${d.words().slice(0, 300)}"`); assert.equal(r.wait, null, lineOf(r)); assert.ok((await d.needs()).length === 9); assert.doesNotMatch(d.words(), /Checking Service-Desk/); never(d, NOW - 40 * 24 * HOUR);
   free(); await d.settle(); await d.to(2); assert.ok(since(await d.row(840), NOW - 3 * HOUR), lineOf(await d.row(840))); assert.deepEqual(await prs(d), ['pr:840', 'pr:841']);

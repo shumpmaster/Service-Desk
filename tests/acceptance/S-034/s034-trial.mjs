@@ -8,7 +8,9 @@ export const KIND = process.env.S034_TRIAL || null;
 export const WRONG = {
   opening: 'every wait counts from the opening', shown: 'the opening time stands in while the moves are not read', firstmove: 'the first move to ready counts, not the last',
   once: 'asked once, and never again when updated_at moves', often: 'a refused read is asked again at every read', always: 'asked at every read', guess: 'a move on the first page counts although pages were skipped',
-  every: 'every page of events is read', forgets: 'the last time goes while a new answer is out', holds: 'a pull request is not listed until its moves are read', keeps: 'a merged, closed or draft one stays listed', gap: 'the line that is not known leaves its place empty (the phone file alone)',
+  every: 'every page of events is read', forgets: 'the last time goes while a new answer is out', holds: 'a pull request is not listed until its moves are read', hurries: 'a refused read is asked again at once when updated_at moves', half: 'the first page stands when the last is refused',
+  keeps: 'a merged, closed or draft one stays listed', gap: 'the line that is not known leaves its place empty (the phone file alone)',
+  twice: 'the notice counts as a new one once the verdict is in (the notice file alone)', early: 'a draft counts as ready (the notice file alone)', leaks: 'the ready-made list takes in the new start of the wait (the ready file alone)',
 };
 const FAR = '2099-01-01T00:00:00Z'; const QUARTER = 15 * 60000;
 const is = (...k) => k.includes(KIND);
@@ -19,7 +21,7 @@ export function trial(ask, owner) {
   const events = async (repo, n) => {
     const get = async (page) => { const r = await ask(`https://api.github.com/repos/${owner}/${repo}/issues/${n}/events?per_page=100${page > 1 ? `&page=${page}` : ''}`); if (r.status !== 200) throw new Error(String(r.status)); return [await r.json(), r.headers.get('link') || '']; };
     const [first, link] = await get(1); const last = Number((link.match(/[?&]page=(\d+)>; rel="last"/) || [])[1] || 1);
-    const pages = [first]; if (is('every')) for (let p = 2; p <= last; p += 1) pages.push((await get(p))[0]); else if (last > 1) pages.push((await get(last))[0]);
+    const pages = [first]; if (is('every')) for (let p = 2; p <= last; p += 1) pages.push((await get(p))[0]); else if (last > 1) { try { pages.push((await get(last))[0]); } catch (e) { if (!is('half')) throw e; } }
     const move = (l) => { const m = l.filter((e) => e.event === 'ready_for_review'); return m.length ? (is('firstmove') ? m[0] : m.at(-1)).created_at : null; };
     const at = move(pages.at(-1)); if (at) return at; if (last > 2 && !is('guess', 'every')) return null; return move(pages.slice(0, -1).flat()) || 'never';
   };
@@ -31,7 +33,7 @@ export function trial(ask, owner) {
       const now = Date.now();
       l = l.map((p) => {
         const m = known.get(p.number) || { asked: null, seen: null, at: null, out: false }; known.set(p.number, m);
-        const due = !m.out && (m.seen !== p.updated_at ? !(is('once') && m.seen) && !(m.failed && now - m.asked < QUARTER) : m.failed ? is('often') || now - m.asked >= QUARTER : is('always'));
+        const due = !m.out && (m.seen !== p.updated_at ? !(is('once') && m.seen) && !(m.failed && !is('hurries') && now - m.asked < QUARTER) : m.failed ? is('often') || now - m.asked >= QUARTER : is('always'));
         if (due && !p.draft) {
           if (is('forgets') && m.seen !== p.updated_at) m.at = null;
           m.asked = now; m.seen = p.updated_at; m.out = true; m.failed = false;

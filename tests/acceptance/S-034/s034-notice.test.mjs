@@ -15,7 +15,7 @@ async function sent(moments, ref = RELEASE) {
   const h = harness({ clock: clock(READY - 20 * MIN), checkout: checkoutOf({ base: { 'questions/_TEMPLATE.md': '# Ruling needed: <title>\n', 'governance/risk-paths.toml': R628.risk } }) });
   const w = h.world; w.gitBlobs = { ...R628.blobs }; w.statuses = Object.fromEntries(Object.entries(STATUSES).map(([k, l]) => [k, { state: 'failure', statuses: l }]));
   const out = [];
-  for (const m of moments) { const p = m && at628(m[0], { ref: KIND ? ORDINARY : ref, ...m[1] }); w.pulls = p ? [p] : []; if (p) w.files[628] = p.files; const r = await h.run(); assert.equal(r.code, 0, r.logs.join('\n')); out.push(r.payloads.map((x) => x.notification)); }
+  for (const m of moments) { const p = m && at628(m[0], { ref: KIND ? ORDINARY : ref, ...m[1] }); if (p && KIND === 'twice' && m[0] === 'verdict') { p.number = 629; p.files = p.files.map((f) => ({ ...f, filename: f.filename.replace('reviews/628/', 'reviews/629/') })); } if (p && KIND === 'early' && out.length) { p.draft = false; p.files = at628('ready').files; } w.pulls = p ? [p] : []; if (p) w.files[p.number] = p.files; const r = await h.run(); assert.equal(r.code, 0, r.logs.join('\n')); out.push(r.payloads.map((x) => x.notification)); }
   assert.match(out[0][0]?.body || '', /nothing waits on you now/, 'the job\'s first run says only that it is on'); return out.slice(1);
 }
 // join-test: S-034/J1

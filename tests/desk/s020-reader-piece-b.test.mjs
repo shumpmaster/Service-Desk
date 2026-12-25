@@ -119,7 +119,8 @@ test('table rule (x): a spec drafted and frozen, a library entry and an experime
   assert.equal(by('A fact is filed in the library')[0].rolls_into, null);
   assert.deepEqual(by('An experiment is registered').map((e) => e.source), [`experiments/EXP-009-thing.md@${reg.sha}`]);
   for (const e of other) {
-    assert.equal(e.state, 'unknown');
+    // the freeze is the spec's own word; the draft's version isn't read, and the other two hold no state (s020-own-words)
+    assert.deepEqual([e.state, e.state_word], e.kind_name === 'A spec is frozen' ? ['other', 'frozen'] : ['unknown', 'Unknown']);
     assert.equal(e.who === 'definer' || e.who === 'source-checker', true);
     assert.ok(e.links.includes(`https://github.com/${REPO}/commit/${e.source.split('@')[1]}`));
   }

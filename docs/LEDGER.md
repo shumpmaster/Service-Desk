@@ -2962,3 +2962,18 @@ options_considered: raising the pack's word limit
 decided_by: orchestrator (consolidation only, no decision changed; the rulings are those of the three entries)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0211 — The owner approves S-034 as option A: release pull requests show as waiting on them, with the right waiting time
+date: 2026-12-25
+type: ruling
+supersedes: [L-0208]
+spec: S-034
+scope: P-005
+expires: never
+asked: "Do you approve plan S-034 as option A, including the changes to earlier approved wording that it lists?" B: list them, but leave the time for later. C: leave it, and accept M7 with a known gap. Told with it: up to 22 more notices in a busy week; notices start at the merge and may open the old desk until the next production deploy; the timeline may say "Waiting on you" while a reviewer is still finishing; whether the desk's key can read when a pull request was marked ready isn't known, and if it can't, no time shows.
+decision: "Option A - approved". S-034 (draft 3) is frozen, with the changed words in its "What this changes". Built and merged before M7 is offered (L-0208).
+licenses_next: S-034's freeze, its locked checks and its build
+options_considered: B and C above
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-25: "Option A - approved")
+proposed_by: chief-of-staff
+reversibility: reversible

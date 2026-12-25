@@ -2977,3 +2977,18 @@ options_considered: B and C above
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-25: "Option A - approved")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0212 — Three small cases S-034 leaves open: a refused read waits its 15 minutes, a reopening keeps the ready time, half an answer is a refusal
+date: 2026-12-25
+type: reading
+supersedes: []
+spec: S-034
+scope: P-005
+expires: never
+asked: From the Check author of S-034. (1) A read of the ready time is refused, and the pull request changes within the next 15 minutes: ask at once, as AC4 says of a change, or wait, as it says of a refusal? (2) A pull request is closed and reopened with no draft in between: AC4's words count from when it was last marked ready, while the weekly sample starts a new wait at the reopening. (3) The first page answers and the last is refused.
+decision: (1) Wait: "no more than every 15 minutes" is the stricter of the two and keeps the desk inside GitHub's limits. (2) AC4's words stand on the timeline, and the sample goes on as it does today; the difference is a known limit, told in the build's pull request. No release pull request of the week sampled was reopened. (3) A refused read: no time shows. No criterion changes.
+licenses_next: S-034's build
+options_considered: count from the reopening, which AC4's frozen words don't say
+decided_by: chief-of-staff (L-0070)
+proposed_by: check-author
+reversibility: reversible

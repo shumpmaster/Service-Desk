@@ -48,3 +48,22 @@ For the owner: do you accept the four missed limits for this merge?
 
 I changed nothing.
 
+
+
+---
+
+## Added by the reviewer after the last timing (68a654fb)
+
+**Yes, my PASS covers it, and I found nothing untrue in the text.**
+
+- **The timing:** 16.5 is the middle of your five (15.6, 16.3, 16.5, 17.1, 18.4). Rows at 1.9 and the whole list at 3.6 are inside their limits too. The one opening at 4.1 doesn't matter, as AC1 goes by the middle of five. last.log is gone, so this rests on the figures you sent, not on a log I read. Please keep them in a filed note under reviews/.
+- **"Service-Desk inside every limit … with its newest steps sent first"** may stay ticked. With the weak-signal runs in ab.log, all its AC1 limits are met on 72e5caff with a head. The three misses hold only until the one-line change is in, as the text says.
+- **The 90 seconds:** the sentence is true, and it is within AC6 and L-0198.
+  - AC6 counts from when "the head was drawn", and has the next newest set tried after a refusal. L-0198 says that set's head may still be drawn.
+  - So several refusals in a row can keep heads up for longer than 90 seconds in all. But no list's unchecked rows stay longer than that, each list's head is drawn only once, and rows of a refused list go at once.
+  - Once any head has stood its full 90 seconds, none is drawn again in that opening (src/lib/readyset.js:171, :218 and :234).
+
+You can put this in place of my verdict's "one figure is still to come": it came, 16.5 of 20, inside the limit. The rest of the verdict stands, including the open question to the owner on the four missed limits.
+
+I ran nothing heavy, and nothing of mine is running.
+

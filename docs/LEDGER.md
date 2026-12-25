@@ -2962,3 +2962,79 @@ options_considered: raising the pack's word limit
 decided_by: orchestrator (consolidation only, no decision changed; the rulings are those of the three entries)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0211 — The owner approves S-034 as option A: release pull requests show as waiting on them, with the right waiting time
+date: 2026-12-25
+type: ruling
+supersedes: [L-0208]
+spec: S-034
+scope: P-005
+expires: never
+asked: "Do you approve plan S-034 as option A, including the changes to earlier approved wording that it lists?" B: list them, but leave the time for later. C: leave it, and accept M7 with a known gap. Told with it: up to 22 more notices in a busy week; notices start at the merge and may open the old desk until the next production deploy; the timeline may say "Waiting on you" while a reviewer is still finishing; whether the desk's key can read when a pull request was marked ready isn't known, and if it can't, no time shows.
+decision: "Option A - approved". S-034 (draft 3) is frozen, with the changed words in its "What this changes". Built and merged before M7 is offered (L-0208).
+licenses_next: S-034's freeze, its locked checks and its build
+options_considered: B and C above
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-25: "Option A - approved")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0212 — Three small cases S-034 leaves open: a refused read waits its 15 minutes, a reopening keeps the ready time, half an answer is a refusal
+date: 2026-12-25
+type: reading
+supersedes: []
+spec: S-034
+scope: P-005
+expires: never
+asked: From the Check author of S-034. (1) A read of the ready time is refused, and the pull request changes within the next 15 minutes: ask at once, as AC4 says of a change, or wait, as it says of a refusal? (2) A pull request is closed and reopened with no draft in between: AC4's words count from when it was last marked ready, while the weekly sample starts a new wait at the reopening. (3) The first page answers and the last is refused.
+decision: (1) Wait: "no more than every 15 minutes" is the stricter of the two and keeps the desk inside GitHub's limits. (2) AC4's words stand on the timeline, and the sample goes on as it does today; the difference is a known limit, told in the build's pull request. No release pull request of the week sampled was reopened. (3) A refused read: no time shows. No criterion changes.
+licenses_next: S-034's build
+options_considered: count from the reopening, which AC4's frozen words don't say
+decided_by: chief-of-staff (L-0070)
+proposed_by: check-author
+reversibility: reversible
+
+## L-0213 — "Done" leaves out merged release pull requests only among the rows made from the records
+date: 2026-12-25
+type: reading
+supersedes: []
+spec: S-034
+scope: P-005
+expires: never
+asked: S-034 says "Done" still leaves out merged item/ pull requests (specs/S-034.md, "Areas touched"). S-001 also moves to Done a card seen to stop waiting while the page is open, and one marked on the device, and has no exception for item/ branches there. Which holds?
+decision: Both, each in its place. The rows made from the records stay without them, as src/lib/board.js:961 has it. A release pull request that was a waiting card is treated in Done like any other, by S-001's words: it shows there when it is seen to go or is marked, and one only seen to go is gone after a reload. No criterion changes.
+licenses_next: S-034's build, with a test of the records' rows
+options_considered: keep them out of Done altogether, which S-001's words don't allow
+decided_by: chief-of-staff (L-0070)
+proposed_by: critic
+reversibility: reversible
+
+## L-0214 — Of the 21 steps that stay "Unknown", 9 do have a word: L-0209 gave the owner the wrong reason
+date: 2026-12-25
+type: correction
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+extends_scope: src/joined.json
+asked: L-0209 says that 21 steps stay "Unknown" because their files give no word that can be used. Does that hold? And the mend touches src/joined.json, the record that joins the page's code with the server's, which S-020's areas don't name.
+decision: The reason holds for 12, experiments with no status line. The other 9 are drafted specs whose file said "status: draft" at that commit; the desk doesn't read that older version of the file. By S-020 AC5 those 9 are wrong, as are the four Model-Lab source checks that say "Unknown" over a PASS or FAIL. In V9 each counts as wrong if drawn, and the owner hears of them with M7's acceptance. Mending them changes a list again, which L-0209 doesn't cover. src/joined.json joins S-020's areas for this mend; it is made by the join tool and holds nothing else.
+licenses_next: the corrected words in the mend's pull request; the 9 and the 4 on the later list
+options_considered: count the 9 as "not known" in V9, which AC5's words don't allow
+decided_by: chief-of-staff (L-0070)
+proposed_by: reviewer
+reversibility: reversible
+
+## L-0215 — S-034's filing is done again in the right order, and #630's branch is overwritten with it
+date: 2026-12-25
+type: ruling
+supersedes: []
+spec: S-034
+scope: P-005
+expires: never
+asked: "May I overwrite the branch behind pull request #630 in Service-Desk with the plan's filing redone in the right order, keeping the old commits on my backup branch?" Told with it: the plan's review had passed before the freeze, but stood under a name the freeze check doesn't read, and L-0211 named S-034 one commit before the freeze; both checks read the first commits, so later ones can't mend them; without a yes the two checks stay red on #630.
+decision: Yes. The review is filed as reviews/S-034/plan.md, then S-034 is frozen again (7730fee0, first da8b3842) with one sentence added that says so, then L-0211 to L-0214 are entered word for word. All carry their real times. The code is the reviewed commits, unchanged. The first line ends at fe17b66d and is kept in claude/happy-hypatia-m52noj (f76f753a).
+licenses_next: #630's second look; the same new base for S-034's checks and build
+options_considered: leave the two checks red for the owner to weigh at the merge
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-25: "Go ahead and proceed")
+proposed_by: chief-of-staff
+reversibility: reversible

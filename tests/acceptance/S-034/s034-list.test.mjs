@@ -13,11 +13,12 @@ const SCREENS = {
   'the core Waiting screen': ['#/waiting', (t) => t],
   'the core home': ['#/', (t) => t.slice(0, t.indexOf('Your projects'))],
 };
-// Each screen, word for word, against the same pull request on an ordinary branch.
+// Each screen, word for word, against the same pull request on an ordinary branch; but for the seconds since the desk
+// last checked, which a busy machine moves on between the two.
 for (const [moment, at] of [['ready', READY + 5 * MIN], ['verdict', VERDICT + 7000]]) {
   test(`AC1: #628, ${moment === 'ready' ? 'ready' : 'its verdict in and the merge left'}: every screen says of it what it says of the same pull request on an ordinary branch`, async () => {
     const said = {};
-    for (const ref of [ORDINARY, RELEASE]) { const d = await deskWith({ at, pulls: [[628, at628(moment, { ref })]] }); said[ref] = {}; for (const [name, [hash, part]] of Object.entries(SCREENS)) said[ref][name] = plain(part(await d.see(hash))); }
+    for (const ref of [ORDINARY, RELEASE]) { const d = await deskWith({ at, pulls: [[628, at628(moment, { ref })]] }); said[ref] = {}; for (const [name, [hash, part]] of Object.entries(SCREENS)) said[ref][name] = plain(part(await d.see(hash))).replace(/checked \d+ s ago/g, 'checked'); }
     for (const name of Object.keys(SCREENS)) { assert.match(said[ORDINARY][name], /newest steps|8 (things )?(need|wait)/, `the ordinary one is on ${name}`); assert.equal(said[RELEASE][name], said[ORDINARY][name], name); }
   });
 }

@@ -298,7 +298,7 @@ test('AC3: where steps are missing one line says so, and with no connection that
   assert.ok(still.length >= 2, `${still.length} lines`);
   for (const x of still) assert.equal(text(x), 'Some steps here are still loading…');
   assert.equal(tree.attrs['data-head'], 'yes');
-  assert.equal(text(all(pageNode(model(head, HEAD.facts, { ...open, net: 'offline' })), 'tl-still')[0]), 'Some steps here haven\'t loaded.');
+  assert.equal(text(all(pageNode(model(head, HEAD.facts, { ...open, net: 'offline' })), 'tl-still')[0]), 'Some steps here haven’t loaded.');
   const whole = pageNode(model(LIST, null, open));
   assert.deepEqual([all(whole, 'tl-still').length, whole.attrs['data-head']], [0, null]);
   const heads = (x) => { const out = []; walk(all(x, 'tl-list')[0], (y) => { if (y.attrs && y.attrs.class === 'hd') out.push(text(y)); }); return out; };

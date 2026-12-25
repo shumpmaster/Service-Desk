@@ -481,7 +481,7 @@ export function readRecord(text) {
 
 /**
  * RecordReader on a file: `text` the file as the desk read it (null: not read, a short reader), `version` the version
- * read, `back` { href, label } what opened it, `by` { writer, at } the event that recorded it, where the desk read one
+ * read, `rest` the line that says the rest is still to come, `back` { href, label } what opened it, `by` { writer, at } the event that recorded it, where the desk read one
  * (its writer's words and its time), `now` and `tz` for that time's words. Returns the reader's node.
  */
 export function readerNode({ project, path, text, rest = null, state = null, version = null, back, by = null, now = null, tz = TZ, handover = null }) {
@@ -493,8 +493,9 @@ export function readerNode({ project, path, text, rest = null, state = null, ver
     return n('article', { class: 'tl-sheet tl-reader', role: 'dialog', 'aria-label': kind, 'data-k': 'tl-reader', 'data-path': path }, head,
       n('p', { class: 'kd' }, icon('doc', 'dm'), kind),
       n('h2', {}, repoName(path)), n('p', { class: 'fl' }, code(path)),
-      // being read since it was opened (S-020:553), or it can't be read (AC16); else a file the desk does not read
-      n('p', { class: 'op' }, state === 'reading' ? `Checking ${repoName(project)}…` : state === 'failed' ? SHEET_WORDS.cantReadFile : SHEET_WORDS.notRead),
+      // still to come with the project's other records (S-032 AC4), being read since it was opened (S-020:553), or it can't be
+      // read (AC16); else a file the desk does not read
+      rest && !state ? rest : n('p', { class: 'op' }, state === 'reading' ? `Checking ${repoName(project)}…` : state === 'failed' ? SHEET_WORDS.cantReadFile : SHEET_WORDS.notRead),
       n('p', { class: 'ft' }, n('a', { class: 'tl-ink', href: ghUrl, target: '_blank', rel: 'noopener' }, icon('ext'), SHEET_WORDS.openGitHub)));
   }
   const r = readRecord(text);

@@ -22,7 +22,7 @@ import { bodyOfWords, openList, PULLS_MAX } from './lib/pulls.js';
 import { parseWorkflowRuns } from './lib/records.js';
 import { carriersOf, lineMerges, mergesOf, pullsOfMerges } from './lib/pullcommits.js';
 import { endedInList, sessionFilesOf } from './lib/sessionevents.js';
-import { openedFile } from './lib/scheduler.js';
+import { openedFile, pageFileClass } from './lib/scheduler.js';
 import { eventsAt } from './lib/ready.js';
 // piece 13: the bell, its sheet and the last look, kept on this device only (J14, AC50)
 import { readLook, markSeen, bellModel, homeBell, bellSheetNode } from './lib/tl-bell.js';
@@ -722,6 +722,9 @@ export function deskWorld(built, desk, nowMs) {
     // is not whole, and while reads fail with a list kept that was made from other files (AC16, AC24: a poll brings the
     // new file list before the records it names are read, and moves no read time until all are)
     pages[repo] = { events: null, levels: [], files: {}, paths, listHeld: false, sessions: null, unread, listAt: pr ? isoOf(pr.at) : null, lists: true,
+      // what the page can say of a record's file with no text here: 'coming' where its reads take it, 'failed' once they gave it
+      // up, null for a file it reads none of or main does not hold; one read only when opened says so itself (`opened`)
+      fileState: (path) => (paths.length ? !paths.includes(path) || pageFileClass(path) == null : pageFileClass(path) == null && !openedFile(path)) ? null : pr && pr.gaveUp && pr.gaveUp(path) ? 'failed' : 'coming',
       runsActive: pr && Array.isArray(pr.active) ? pr.active : null, runsFailed: Boolean(pr && pr.activeFailed), more: false,
       held: heldTexts(records, paths), heldAt: snap.head || null, ...pageExtras(repo, snap, pr, pullsOf(snap)) };
     // S-027 AC2, AC3, AC5: a ready-made list not confirmed yet, the connection, and today's reading of every record
@@ -900,7 +903,7 @@ export function pageOf(pl, world, home, view, opener = null) {
     // a page that keeps no list (the portfolio): what home's read holds of it, its last move (M7 audit B2)
     lists: pg.lists !== false, lastMoved: pg.lists === false && hp.newest != null ? hp.newest : null,
     held: pg.held, heldAt: pg.heldAt,
-    reader: pl.reader, opened: pg.opened || null, runName: pg.runName, pullHead: pg.pullHead, drafts: pg.drafts, pullChecks: pg.pullChecks, holdPage: pg.holdPage, version: pg.version,
+    reader: pl.reader, fileState: pl.reader && pg.fileState ? pg.fileState(pl.reader) : null, opened: pg.opened || null, runName: pg.runName, pullHead: pg.pullHead, drafts: pg.drafts, pullChecks: pg.pullChecks, holdPage: pg.holdPage, version: pg.version,
     opener: opener && opener.from ? { href: opener.from, label: opener.label } : null,
     unfinished: hp.state === 'checking' && pg.sure !== true, cantShow: hp.state === 'error', keptAt: hp.keptAt || (pg.failing ? pg.listAt : undefined),
     waiting: home.rows.filter((e) => e.project === pl.project), status: home.status,

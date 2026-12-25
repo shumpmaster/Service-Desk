@@ -2822,7 +2822,7 @@ spec: S-032
 scope: P-005
 expires: never
 asked: L-0199 says that Model-Lab's first rows on a weak signal are inside S-027's 5.5 seconds with the list its job makes today: 5.4, a median of five. Timed again on the finished code (068c2988), does that hold?
-decision: No. Seventeen openings with that list have a median of 5.6, and twelve of them are over 5.5. Main, in the same rounds, has a median of 5.5, right on the limit. So the limit is missed by about 0.1 second, and by S-032 AC1 that is a stop. Setting it aside is the owner's to decide and is put to them. The rest of L-0199 stands: the list its job makes is the one judged, and neither job moves to code that makes a head until its times allow it.
+decision: No. Seventeen openings with that list have a median of 5.6, and twelve of them are over 5.5. Main, in the same rounds, has a median of 5.5, right on the limit. On the last code (c556b875), ten openings have a median of 5.55, five of them over, and main's ten 5.4. So the limit is missed by 0.05 to 0.1 second, and by S-032 AC1 that is a stop. Setting it aside is the owner's to decide and is put to them. The rest of L-0199 stands: the list its job makes is the one judged, and neither job moves to code that makes a head until its times allow it.
 licenses_next: the owner's answer on Model-Lab's limit
 options_considered: call it met by the first five openings, which the later ones don't bear out
 decided_by: chief-of-staff (L-0070)

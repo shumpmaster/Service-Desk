@@ -198,3 +198,28 @@ test('AC7: a run GitHub no longer gives takes who from the commit its status nam
   assert.ok(k.supported_by.some((u) => u.includes(sha)));
   assert.equal(one(evs, 'deploy', 'deployment-3').title, NR);
 });
+
+test('S-032: a commit\'s milestones follow its spec\'s text as each read holds it, though a header is read once: changed, renamed, deleted, brought in, two versions in turns', () => {
+  const at = (i) => `2026-12-01T1${i}:00:00Z`;
+  const commits = [0, 1, 2].map((i) => commit(String(i).repeat(40), 'builder', at(i), `Step ${i}\n\nAgent-Session: s1\nSpec: S-7`));
+  const says = (files) => { const got = read({ commits, files }).filter((e) => e.kind === 'commit').map((e) => (e.milestones === NR ? NR : e.milestones.join(' '))); assert.equal(new Set(got).size, 1, got.join(', ')); assert.equal(got.length, 3); return got[0]; };
+  const spec = (m) => `# S-7 a spec\ndesign_id: P-001\nmilestones: ${m}\n`;
+  const [name, long] = ['specs/S-007.md', 'specs/S-7-the-old-name.md'];
+  // the same files, changed in place between two reads
+  const files = { [name]: spec('M8'), [long]: spec('M1') };
+  assert.equal(says(files), 'M1', 'S-007 is another spec');
+  files[long] = spec('M2, M3');
+  assert.equal(says(files), 'M2 M3', 'changed');
+  delete files[long];
+  assert.equal(says(files), NR, 'deleted');
+  files['specs/S-7-another-name.md'] = spec('M4');
+  assert.equal(says(files), 'M4', 'brought in under another name');
+  files['specs/S-7.md'] = spec('M5');
+  delete files['specs/S-7-another-name.md'];
+  assert.equal(says(files), 'M5', 'renamed');
+  files['specs/S-7.md'] = '# S-7 a spec with no header\n';
+  assert.equal(says(files), NR, 'its line taken away');
+  // two reads of the project at commits holding two versions of it, in turns
+  const [older, newer] = [{ [long]: spec('M1') }, { [long]: spec('M6') }];
+  assert.deepEqual([older, newer, older, newer].map(says), ['M1', 'M6', 'M1', 'M6']);
+});

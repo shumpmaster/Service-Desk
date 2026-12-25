@@ -27,6 +27,23 @@ sh(DESK, ['init', '-q', '-b', 'main']);
 cpSync(SRC, join(DESK, 'src'), { recursive: true, filter: (f) => !f.includes('node_modules') });
 const commitDesk = (m) => { sh(DESK, ['add', '-A', '-f']); sh(DESK, ['commit', '-q', '-m', m]); return sh(DESK, ['rev-parse', 'HEAD']); };
 const V1 = commitDesk('one');
+/** The desk's code with one place in a file reading otherwise, as a commit of its own. */
+const variant = (m, edits) => {
+  const was = edits.map(([f]) => [f, readFileSync(join(DESK, f), 'utf8')]);
+  for (const [f, from, to] of edits) { const s = readFileSync(join(DESK, f), 'utf8'); assert.ok(s.includes(from), `${f}: ${from}`); writeFileSync(join(DESK, f), s.replace(from, to)); }
+  const sha = commitDesk(m);
+  for (const [f, s] of was) writeFileSync(join(DESK, f), s);
+  return sha;
+};
+// S-032: these take the fixed records' small list for one that needs a head, but the last, which gives no list one, as a job not moved yet
+const NEEDS = ['src/tools/ready-list.mjs', 'const HEAD_FROM = 150_000;', 'const HEAD_FROM = 1;'];
+const HEADS = {
+  good: variant('a head for every list', [NEEDS]),
+  fails: variant('no head can be made', [NEEDS, ['src/lib/ready-head.js', 'export function headOf(list, sizeOf = null) {', 'export function headOf(list, sizeOf = null) {\n  throw new Error(\'a planted fault\');']]),
+  differs: variant('no head can be proved', [NEEDS, ['src/tools/ready-proof.mjs', 'export function headDiffers(list, head) {', 'export function headDiffers(list, head) {\n  return \'a planted difference\';']]),
+  large: variant('every head is too large', [NEEDS, ['src/lib/ready-head.js', 'const HEAD_MOST = 200_000;', 'const HEAD_MOST = 1;']]),
+  old: variant('no list has a head', [['src/tools/ready-list.mjs', 'const HEAD_FROM = 150_000;', 'const HEAD_FROM = Infinity;']]),
+};
 for (const f of ['src/lib/ready.js', 'src/public/lib/ready.js']) {
   const s = readFileSync(join(DESK, f), 'utf8');
   assert.match(s, /export const READY_VERSION = 1;/);
@@ -456,5 +473,31 @@ test('S-033 AC5, AC6: a set\'s packed records are held against its second part; 
     const r = await ended(packed, touch);
     assert.equal(r.code, 1, `${why}: ${r.said}`);
     assert.match(r.said, words, why);
+  }
+});
+
+test('S-032 AC3: a list that should have a head and has none is a difference, with the reason, though the same made again has none either; one too large is a note', async () => {
+  const at = async (pin) => {
+    const w = world();
+    w.push('main', w.commit('main', 'The job, at this code', { [WORKFLOW]: yml(pin) }), '2026-10-06T11:59:30Z');
+    job(w, { pin });
+    const has = 'head' in JSON.parse(gunzipSync(w.files.get(w.assets.at(-1).id)));
+    return { has, ...await check(w) };
+  };
+  for (const [pin, words] of [[HEADS.fails, /DIFFERENT: The list of \S+ has no head, .*making the head failed \(a planted fault\)/], [HEADS.differs, /DIFFERENT: The list of \S+ has no head, .*does not draw what the whole list draws \(a planted difference\)/]]) {
+    const r = await at(pin);
+    assert.deepEqual([r.has, r.code], [false, 1], r.said);
+    assert.match(r.said, words);
+    assert.doesNotMatch(r.said, /PASSED/);
+  }
+  const large = await at(HEADS.large);
+  assert.deepEqual([large.has, large.code], [false, 0], large.said);
+  assert.match(large.said, /Note: The list of \S+ has no head, .*even the smallest head passes 200 KB\./);
+  assert.match(large.said, /PASSED/);
+  for (const [pin, has] of [[HEADS.old, false], [HEADS.good, true]]) {
+    const r = await at(pin);
+    assert.deepEqual([r.has, r.code], [has, 0], r.said);
+    assert.match(r.said, /PASSED/);
+    assert.doesNotMatch(r.said, /no head/);
   }
 });

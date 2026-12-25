@@ -430,7 +430,7 @@ export async function compareSets({ project, clone, desk, get = ghGet, say = () 
           '--now', r.made_at, '--run', r.run, '--out', join(dir, 'set')], { env, maxBuffer: 1 << 26 });
         if (m.status !== 0) throw new NotDone(`the desk's code could not make the set again (${clean(m.stderr)})`);
         const part = (p) => { try { return JSON.parse(gunzipSync(readFileSync(join(dir, 'set', `${s.version}-${s.commit}-${p}.json.gz`))).toString('utf8')); } catch { throw new NotDone(`the desk's code at ${pinned.slice(0, 7)} made no set of version ${s.version}`); } };
-        return { list: part('list'), reads: part('reads') };
+        return { list: part('list'), reads: part('reads'), noHead: noHeadOf(m.stdout) };
       } finally { rmSync(dir, { recursive: true, force: true }); }
     };
     // one opened while the job ran may be in it or not (point 3): each moment it may have read them at is tried, and the nearest taken
@@ -442,6 +442,9 @@ export async function compareSets({ project, clone, desk, get = ghGet, say = () 
       if (!best || diffs.length < best.diffs.length) best = { keep, again, diffs };
       if (!diffs.length) break;
     }
+    // S-032 AC3: the code that made it can't make or prove a head for it, so the set and the same made again both lack one
+    const { noHead } = best.again;
+    if (noHead) (noHead.fault ? r.faults : r.notes).push(noHead.why.replace(/\.$/, ''));
     if (!best.diffs.length) { finish(r); continue; }
     r.unsorted = best.diffs; // told as they are if what follows can't be done
     const changed = r.changed.filter(best.keep);
@@ -459,6 +462,11 @@ export async function compareSets({ project, clone, desk, get = ghGet, say = () 
     finish(r);
   }
   return Object.assign(out, { calls: read.seen.calls, left: read.seen.left });
+}
+
+/** What the desk's code said of a list of 150 KB or more that it gave no head ({ why, fault }), or null; code from before S-032 says nothing. */
+function noHeadOf(stdout) {
+  try { const { noHead } = JSON.parse(String(stdout).trim().split('\n').pop()); return noHead && typeof noHead.why === 'string' ? noHead : null; } catch { return null; }
 }
 
 /** Whether a run of the job is under way, or ended since `asked` (when the release was read), so that it may be half way through the files. */

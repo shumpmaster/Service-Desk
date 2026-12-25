@@ -280,18 +280,19 @@ export function makeSet({ project, dir, commit, pulls: given, at, run }) {
 }
 
 /**
- * A list's head (S-032 J1): { head, why }. `head` is null where the list is small, which needs none, and where the head is
- * too large or doesn't draw what the whole list draws (ready-proof.mjs): then `why` is what the job says of it.
+ * A list's head (S-032 J1): { head, why, fault }. `head` is null where the list is small, which needs none, and where the
+ * head is too large or doesn't draw what the whole list draws (ready-proof.mjs): then `why` is what the job says of it, and
+ * `fault` whether it should have had one: AC2 allows a list whose smallest head is too large to have none.
  */
 export function headFor(list) {
-  if (gzipSync(JSON.stringify(list), { level: 9 }).length < HEAD_FROM) return { head: null, why: null };
-  const none = (words) => ({ head: null, why: `The list of ${list.project} has no head, so a phone shows its rows once the whole list has come: ${words}.` });
+  if (gzipSync(JSON.stringify(list), { level: 9 }).length < HEAD_FROM) return { head: null, why: null, fault: false };
+  const none = (words, fault = true) => ({ head: null, fault, why: `The list of ${list.project} has no head, so a phone shows its rows once the whole list has come: ${words}.` });
   let head;
   try { head = headOf(list, (text) => gzipSync(text).length); } catch (e) { return none(`making the head failed (${String(e && e.message).slice(0, 200)})`); }
-  if (!head) return none('even the smallest head passes 200 KB');
+  if (!head) return none('even the smallest head passes 200 KB', false);
   head = JSON.parse(JSON.stringify(head)); // as the phone reads it
   const differs = headDiffers(list, head);
-  return differs ? none(`its head does not draw what the whole list draws (${differs})`) : { head, why: null };
+  return differs ? none(`its head does not draw what the whole list draws (${differs})`) : { head, why: null, fault: false };
 }
 
 /** The first part's file: its names and the head on a line of their own, so that a phone can read them before the rest has come, then the list as it is without a head. */
@@ -301,13 +302,13 @@ export function listText(list, head) {
   return `${JSON.stringify({ ...names, head }).slice(0, -1)},\n${JSON.stringify({ store, built, turns, later }).slice(1)}`;
 }
 
-/** The set as its two files' bytes, each checked as the phone checks it, and the kept read restored as a phone restores it; and `why` its list has no head, where one was due. */
+/** The set as its two files' bytes, each checked as the phone checks it, and the kept read restored as a phone restores it; and `noHead` ({ why, fault }) where its list has no head and is not a small one. */
 export async function packSet(set) {
   const files = {};
   for (const part of ['reads', 'list']) {
     const v = set[part];
-    const { head, why } = part === 'list' ? headFor(v) : {};
-    if (why) files.why = why;
+    const { head, why, fault } = part === 'list' ? headFor(v) : {};
+    if (why) files.noHead = { why, fault };
     const bytes = gzipSync(part === 'list' ? listText(v, head) : JSON.stringify(v), { level: 9 });
     const named = { project: v.project, version: v.version, part, commit: v.commit, run: v.run, made_at: v.made_at, sha256: await sha256Of(bytes) };
     const r = await checkReady(bytes, named);
@@ -330,8 +331,8 @@ export function whereDifferent(a, b, most = 20, at = '', out = []) {
   return out;
 }
 
-/** The set made again, against the files of it in `folder`, the packed one where it is there: where they differ, none when they are the same. */
-export function against(set, folder) {
+/** The set made again, against the files of it in `folder`, the packed one where it is there: where they differ, none when they are the same. A head that can't be made or proved is told as one (S-032 AC3); one too large, which may be left out, goes to `note`. */
+export function against(set, folder, note = () => {}) {
   const bare = ({ made_at, run, ...rest }) => JSON.parse(JSON.stringify(rest));
   const packed = packedThere(set, folder);
   return ['list', 'reads'].flatMap((part) => {
@@ -340,8 +341,9 @@ export function against(set, folder) {
     let there;
     try { text = gunzipSync(bytes); there = JSON.parse(text.toString('utf8')); } catch { return [`${part}: it does not open`]; }
     if (there === null || typeof there !== 'object') return [`${part}: it is not a ready-made list`];
-    const { head } = part === 'list' ? headFor(set.list) : {};
-    return [...whereDifferent(bare(there), bare(head ? { ...set.list, head } : set[part])).map((x) => `${part}: ${x}`),
+    const { head, why, fault } = part === 'list' ? headFor(set.list) : {};
+    if (why && !fault) note(why);
+    return [...(fault ? [`list: ${why}`] : []), ...whereDifferent(bare(there), bare(head ? { ...set.list, head } : set[part])).map((x) => `${part}: ${x}`),
       ...(part === 'reads' && packed && !opensTo(packed, text) ? ['the packed records: they do not open to the text of the second part beside them'] : [])];
   });
 }
@@ -483,15 +485,15 @@ async function main(argv) {
   if (Array.isArray(pulls) && project.model === 'v3') console.error('These pull requests are GitHub\'s open list alone, so the set holds none that were merged or closed.');
   const set = makeSet({ project, dir: o.clone, commit: o.commit, pulls, at: o.now, run: o.run });
   if (o.against !== undefined) {
-    const bad = against(set, o.against);
+    const bad = against(set, o.against, (words) => console.log(`Note: ${words}`));
     const sign = firstPiece(project.repo, packedThere(set, o.against)?.length ?? 0);
     if (sign) console.log(sign);
     console.log(bad.length ? `Different from the set made again, at:\n${bad.join('\n')}` : 'The same as the set made again.');
     return bad.length ? 1 : 0;
   }
-  const { why, ...files } = await packSet(set);
+  const { noHead, ...files } = await packSet(set);
   const say = (words) => { console.error(words); if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${words}\n\n`); };
-  if (why) say(why);
+  if (noHead) say(noHead.why);
   mkdirSync(o.out, { recursive: true });
   for (const f of Object.values(files)) writeFileSync(join(o.out, f.name), f.bytes);
   const packed = process.env.DESK_PACK === 'no' ? null : packRecords(files.reads.bytes);
@@ -501,6 +503,7 @@ async function main(argv) {
   }
   console.log(JSON.stringify({ version: READY_VERSION, commit: set.commit, events: set.list.built.value.events.length, list: files.list.bytes.length, reads: files.reads.bytes.length,
     ...(packed ? { packed: packed.bytes?.length ?? null, level: packed.level, packing: packed.seconds } : {}),
+    ...(noHead ? { noHead } : {}), // read by the weekly comparison
     leftForThePhone: set.left.length, seconds: Math.round(performance.now() - t0) / 1000 }));
   return 0;
 }

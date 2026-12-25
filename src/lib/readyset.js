@@ -166,6 +166,7 @@ export function createReadySet(o) {
   let released = false;
   let looked = null;
   const heads = new Set(); // the sets whose heads were drawn: each once in an opening (S-032 AC5)
+  let ranOut = false; // a head stood its 90 seconds with no list: no head is drawn again in this opening, of any set (AC6)
   let gone = false; // the set whose head is drawn is no longer kept
   let stood = 0; // the time the head drawn has been shown
   let seen = null; // while that time runs, since when
@@ -210,9 +211,9 @@ export function createReadySet(o) {
     o.change('fallback');
   }
 
-  /** The head of the list under way is whole: its rows are drawn, unless a list or another head is, or its set was refused. */
+  /** The head of the list under way is whole: its rows are drawn, unless a list or another head is, its set was refused, or a head's time ran out. */
   function takeHead({ named, head }) {
-    if (!z.on || z.over || z.first || z.head || heads.has(named.commit) || z.refused.some((x) => x.commit === named.commit)) return;
+    if (!z.on || z.over || z.first || z.head || ranOut || heads.has(named.commit) || z.refused.some((x) => x.commit === named.commit)) return;
     const id = { version: named.version, commit: named.commit, run: named.run, at: named.made_at };
     if (!o.headAllowed || !o.headAllowed(id, head)) return;
     heads.add(id.commit);
@@ -228,6 +229,7 @@ export function createReadySet(o) {
   /** The whole file has not come in the time its head may stand (S-032 AC5): its rows go and today's reading starts. The request goes on. */
   function endHead() {
     noHead();
+    ranOut = true;
     const was = z.fallback;
     z.fallback = true;
     if (asked != null) next = Math.max(next, asked + LATE_MS);

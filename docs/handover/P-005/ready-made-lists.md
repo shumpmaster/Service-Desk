@@ -30,6 +30,11 @@ Each project's repository has a job, `desk-ready-list`, and a release of the sam
 
 **A long list starts with a head** (S-032): its newest 300 steps, and what else the page needs to draw them right. A phone draws it, grey, while the rest of the same file arrives. If the rest has not come and passed its checks after 90 seconds, the phone takes those rows away and reads every record itself. A list under 150 KB has no head, and needs none. A project has heads once its job's change for S-032 is merged.
 
+**Don't move a project's job to code that makes a head before that project's first rows have been measured with one** (L-0199). On a weak signal a head adds up to 45 KB, about a quarter of a second, before the first rows, and a list this small gains nothing from it: the whole list is already there when the page starts.
+- **Model-Lab:** with a head, 5.7 seconds against a limit of 5.5. Without one, as its job makes its list today, 5.4. Its job stays on its present code.
+- **Personal-Org-Operating-Model:** the same rule holds for its job.
+- **Either job may move** once its first rows with a head are inside the limit, or the owner changes the 150 KB from which a list gets a head.
+
 **A set without the third file is a good one:** phones get the second. It is not made again for that (L-0185).
 
 The newest three sets of each of the two newest versions are kept. Making one is expected to take about a minute, and packing Service-Desk's records tighter about another. The job runs after a push to main. The agents' own merges are no such push, so:
@@ -86,7 +91,7 @@ None of these stops the job, and the list is good in each case. Without a head a
 | "making the head failed (…)" | The same. |
 | "even the smallest head passes 200 KB" | Very much waits on you at once, or the newest steps are very large. If the next runs say it too, tell the owner: the list needs another way of being cut. |
 
-The weekly check finds a head that differs, one that should be there and isn't, and one that should not be.
+The weekly check finds a head that differs, one that should be there and isn't, and one that should not be. Where the job's own code can't make or prove a head, the weekly check says so as a difference, with the reason. A head left out for its size is only a note.
 
 ### Go back to a list without a head
 Undo the desk's change (S-032): its page then takes the same files as before, head or none, so nothing on a release needs deleting.

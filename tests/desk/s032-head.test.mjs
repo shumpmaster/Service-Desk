@@ -63,6 +63,32 @@ test('J1: the head draws what the whole list draws, and the proof finds each num
   assert.equal(headDiffers(LIST, HEAD), null);
 });
 
+test('J1: words in the facts that are wrong are found too: a lane\'s name, a mark\'s lane, a step with no row, a session that worked here', () => {
+  const pull = (n) => `https://github.com/${REPO}/pull/${n}`;
+  const session = (k, id, kind) => step(k, { id: `${REPO}/${kind}/${id}`, kind, session: { id }, source: `https://claude.ai/code/${id}`, milestones: NR });
+  const events = Array.from({ length: 900 }, (_, k) => step(k));
+  events[10] = step(10, { id: `${REPO}/pull request/20`, kind: 'pull request', source: pull(20), title: 'The title of 20', state_word: 'Merged' });
+  events[20] = step(20, { links: [pull(21)] }); // the check below is of this commit, which the head does not hold
+  events[880] = step(880, { links: [pull(20)] });
+  events[885] = step(885, { id: `${REPO}/check/885`, kind: 'check', source: `https://github.com/${REPO}/actions/runs/885`, links: [events[20].source] });
+  events[890] = session(890, 'session_nowhere', 'session start');
+  const sessions = [{ session: 'session_nowhere', started_at: at(890), ended_at: null, projects: [] }, { session: 'session_here', started_at: at(891), ended_at: at(892), projects: [REPO], project: REPO }];
+  const levels = [];
+  numberEvents(events, () => PLAN, () => [], levels);
+  const list = { ...LIST, built: { ...LIST.built, value: { ...LIST.built.value, events, levels, sessions } } };
+  const head = JSON.parse(JSON.stringify(headOf(list))); // as the phone reads it, and as the proof is given it
+  assert.equal(headDiffers(list, head), null);
+  const { facts } = head;
+  assert.deepEqual([Object.keys(facts.names), Object.keys(facts.on), facts.unlisted, facts.here], [['pr:20'], [events[885].id], [events[890].id], ['session_here']], 'the setting');
+  const wrong = {
+    'a lane\'s title': (f) => { f.names['pr:20'][0] += ' x'; }, 'its number': (f) => { f.names['pr:20'][1] = '#99'; }, 'its state': (f) => { f.names['pr:20'][2] = 'Open'; }, 'no name for it': (f) => { delete f.names['pr:20']; },
+    'a mark on another lane': (f) => { f.on[events[885].id] = 'pr:20'; }, 'a mark on main': (f) => { f.on[events[885].id] = null; }, 'no lane said for it': (f) => { delete f.on[events[885].id]; },
+    'a step with no row, not said': (f) => { f.unlisted = []; }, 'a step with a row, said to have none': (f) => { f.unlisted.push(events[899].id); },
+    'a session that worked here, not said': (f) => { f.here = []; }, 'one that did not, said to have': (f) => { f.here.push('session_nowhere'); },
+  };
+  for (const [what, change] of Object.entries(wrong)) { const h = structuredClone(head); change(h.facts); assert.ok(headDiffers(list, h), `${what}: not found`); }
+});
+
 test('J1: a phase none of the head\'s steps is in is still the one the page names', () => {
   const events = Array.from({ length: 700 }, (_, k) => step(k, k < 60 ? {} : { milestones: NR }));
   const levels = [];
@@ -79,7 +105,7 @@ test('J1: where a size is given, no more steps than fit; none at all where even 
   assert.ok(small.built.value.events.length <= 100);
   assert.equal(headDiffers(LIST, small), null);
   assert.equal(headOf(LIST, () => 1e6), null);
-  assert.deepEqual(headFor(listOf(30)), { head: null, why: null }); // a small list needs none, and nothing is said of it
+  assert.deepEqual(headFor(listOf(30)), { head: null, why: null, fault: false }); // a small list needs none, and nothing is said of it
 });
 
 const read = async (bytes, named = NAMES, size = 1) => {
@@ -189,6 +215,36 @@ test('AC6: the rows stand 90 seconds of the time the page is shown, connection o
   assert.equal(w.asks.length, 1, 'the request was let go');
   await w.file();
   assert.equal(w.said.at(-1), 'first');
+});
+
+test('AC6: once a head\'s 90 seconds ran out, no head is drawn again in that opening, a newer set\'s neither; a whole list that passes its checks is', async () => {
+  const w = world();
+  await w.at(1);
+  w.head(SETS[0]);
+  await w.at(1 + HEAD_MS / 1000 + 1);
+  assert.equal(w.said.at(-1), 'fallback', 'the setting');
+  await w.answer({ failed: true, lost: true }); // the request ends; the next names no set, so the newest answers
+  await w.at(300);
+  assert.deepEqual([w.asks.length > 1, w.asks.at(-1).q.commit], [true, null]);
+  w.head(SETS[1]);
+  assert.deepEqual([w.s.z.head, w.said.filter((x) => x === 'head').length], [null, 1], 'a newer set\'s head was drawn');
+  // nor after that set is refused
+  await w.file(SETS[1], true);
+  w.head('c'.repeat(40));
+  assert.equal(w.s.z.head, null, 'a head was drawn after a refusal');
+  await w.file('c'.repeat(40));
+  assert.deepEqual([w.said.at(-1), w.s.z.first.commit], ['first', 'c'.repeat(40)]);
+});
+
+test('AC6: a set refused before its head\'s time ran out: the next newest one\'s head is drawn', async () => {
+  const w = world();
+  w.head(SETS[0]);
+  await w.at(30);
+  await w.file(SETS[0], true);
+  w.head(SETS[1]);
+  assert.deepEqual([w.s.z.head.commit, w.said], [SETS[1], ['free', 'head', 'headless', 'head']]);
+  await w.at(30 + HEAD_MS / 1000 + 1);
+  assert.deepEqual([w.s.z.head, w.said.at(-1)], [null, 'fallback']);
 });
 
 test('AC6: the file fails its check: the head\'s rows go, and the next newest is asked for with 30 seconds of its own', async () => {

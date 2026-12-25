@@ -2843,3 +2843,19 @@ options_considered: keep the map still, and let the map and the list name two di
 decided_by: chief-of-staff (L-0070)
 proposed_by: design-reviewer
 reversibility: reversible
+
+## L-0203 — The owner accepts Model-Lab's first rows at about 5.55 seconds for S-032's build, and the locked Close button test may be corrected
+date: 2026-12-25
+type: ruling
+supersedes: []
+spec: S-032
+scope: P-005
+expires: never
+extends_scope: tests/acceptance/S-027/s027-jumps.test.mjs
+asked: "Do you accept Model-Lab's 5.55 seconds for this build (1A), and may I correct that one line of the locked Close button test if the browser check confirms the cause (2A)?" Both were asked in one sentence. 1B: hold the build until Model-Lab is inside its 5.5 seconds. 2B: leave the test and change the page.
+decision: 1A and 2A. "I do accept" is read as a yes to both halves of the question, and the pull request names both, so the owner's verdict there confirms or corrects that reading. 1A: S-027's 5.5 seconds for Model-Lab's first rows on a weak signal is set aside for this build alone; it stays the limit, and shrinking the page's code goes into the grey's plan after M7. 2A: tests/acceptance/S-027/s027-jumps.test.mjs:152 may look for the Close button the reader can see, as its neighbour at :70 does, once runs in a browser confirm that hidden panels are why it fails. Nothing else in that test changes.
+licenses_next: S-032's pull request put to the owner; the Check author's one line, once the cause is confirmed
+options_considered: hold the build; change the page so that the hidden panels are drawn only when opened
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-25: "I do accept")
+proposed_by: chief-of-staff
+reversibility: reversible

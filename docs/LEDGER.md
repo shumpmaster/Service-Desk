@@ -3007,3 +3007,19 @@ options_considered: keep them out of Done altogether, which S-001's words don't 
 decided_by: chief-of-staff (L-0070)
 proposed_by: critic
 reversibility: reversible
+
+## L-0214 — Of the 21 steps that stay "Unknown", 9 do have a word: L-0209 gave the owner the wrong reason
+date: 2026-12-25
+type: correction
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+extends_scope: src/joined.json
+asked: L-0209 says that 21 steps stay "Unknown" because their files give no word that can be used. Does that hold? And the mend touches src/joined.json, the record that joins the page's code with the server's, which S-020's areas don't name.
+decision: The reason holds for 12, experiments with no status line. The other 9 are drafted specs whose file said "status: draft" at that commit; the desk doesn't read that older version of the file. By S-020 AC5 those 9 are wrong, as are the four Model-Lab source checks that say "Unknown" over a PASS or FAIL. In V9 each counts as wrong if drawn, and the owner hears of them with M7's acceptance. Mending them changes a list again, which L-0209 doesn't cover. src/joined.json joins S-020's areas for this mend; it is made by the join tool and holds nothing else.
+licenses_next: the corrected words in the mend's pull request; the 9 and the 4 on the later list
+options_considered: count the 9 as "not known" in V9, which AC5's words don't allow
+decided_by: chief-of-staff (L-0070)
+proposed_by: reviewer
+reversibility: reversible

@@ -2888,3 +2888,18 @@ options_considered: raising the pack's word limit
 decided_by: orchestrator (consolidation only, no decision changed; the rulings are those of the four entries)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0206 — Service-Desk's list job sends the newest steps first, and its first run did
+date: 2026-12-25
+type: ruling
+supersedes: []
+spec: S-032
+scope: P-005
+expires: never
+asked: #629: may Service-Desk's list job move to #628's merge commit (70bc863c), so that its list starts with the newest steps?
+decision: PASS, merged as 21375b97. The job's first run after it put up all three files, and the list holds the newest-steps part (850 KB, 8,484 steps, read back from the release). By L-0204 the three limits accepted as missed hold again from here. The other two projects' jobs stay on their code (L-0199).
+licenses_next: the owner's look on the iPhone, with one processor chart
+options_considered: none
+decided_by: owner (reviews/629/owner.md: "Verdict: PASS"; typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-25: "629 verdict applied and merged")
+proposed_by: chief-of-staff
+reversibility: reversible

@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-25: 114 active rulings and 0 kills, from 204 ledger entries.
+As of 2026-12-25: 115 active rulings and 0 kills, from 205 ledger entries.
 
 ## Active rulings
 
@@ -86,6 +86,7 @@ As of 2026-12-25: 114 active rulings and 0 kills, from 204 ledger entries.
 | L-0203 | 1A and 2A. "I do accept" is read as a yes to both halves of the question, and the pull request names both, so the … | 2026-12-25 | never |
 | L-0204 | PASS. The three misses are accepted until the job's line is in, and no longer: with the newest steps sent first the same code met … | 2026-12-25 | never |
 | L-0205 | Their work is on main, and the owner's words stand in them. Still in force: where the branch names stand on the map, the filter … | 2026-12-25 | never |
+| L-0206 | PASS, merged as 21375b97. The job's first run after it put up all three files, and the list holds the newest-steps part (850 KB, 8,484 … | 2026-12-25 | never |
 
 ### project
 | ID | Decision | Since | Expires |

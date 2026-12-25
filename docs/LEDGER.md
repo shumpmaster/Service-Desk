@@ -2918,3 +2918,32 @@ options_considered: calling the three rows a matter of taste, which AC5's words 
 decided_by: chief-of-staff (L-0070)
 proposed_by: reviewer
 reversibility: reversible
+
+## L-0208 — The desk is to show the owner's release pull requests as waiting on them, before M7 is accepted
+date: 2026-12-25
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: The desk leaves pull requests from an item/ branch off "Waiting on you", because S-001's Terms say the Orchestrator merges those. The owner merges them: 22 this week, none listed (reviews/S-027/_weekly-2026-12-21.md). "Should I plan the "Waiting on you" fix now, before you accept M7 (1A)", or 1B, accept M7 with it as a known gap and fix it in the next item?
+decision: 1A. A small plan for it comes to the owner, then its build; M7 is offered after that.
+licenses_next: the plan, S-001's words in question named in it
+options_considered: a known gap in M7
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-25: "Yes to both, plan the waiting fix and correct the word")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0209 — S-027's rule on the list's version number is set aside for one change: the word on frozen specs and registered experiments
+date: 2026-12-25
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: S-027 J2 (specs/S-027.md:117) says the ready-made list's version number rises with any change to what a list holds or means, and then all three projects' jobs move. The mend of L-0207 changes the state and word of 115 steps from "Unknown" to the record's own word. "May I set the list version rule aside for this one word correction (2A)?" 2B: keep "Unknown" until the next list version after M7.
+decision: 2A. The number stays 1 and version 1's recorded line in tests/desk/fixtures/ready-list/versions.json is replaced, for this change alone. Told with it: some steps may say "Unknown" on a phone until that project next changes or its job moves, and 21 steps stay so because their files give no word that can be used. The rule stands for every later change.
+licenses_next: the mend's reviews and its pull request to the owner
+options_considered: raise the number and move the three jobs, which L-0199 rules out for now; give the word where the screen draws it, which S-020 J3 rules out
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-25: "Yes to both, plan the waiting fix and correct the word")
+proposed_by: builder
+reversibility: reversible

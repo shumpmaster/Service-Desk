@@ -2783,3 +2783,18 @@ options_considered: 90 seconds for each set, which lets unchecked rows come back
 decided_by: chief-of-staff (L-0070)
 proposed_by: reviewer
 reversibility: reversible
+
+## L-0199 — Model-Lab's times are judged on the list its job makes, and its job makes no head until that meets the limit
+date: 2026-12-25
+type: reading
+supersedes: []
+spec: S-032
+scope: P-005
+expires: never
+asked: S-032 AC1 keeps S-027's limits for the other two projects. On a weak signal Model-Lab's first rows come at 5.4 seconds with the list its job makes today, which has no head, and at 5.7 with a head, against 5.5 (medians of five). Which one is held to the limit, and may its job start making a head?
+decision: The list its job makes: 5.4, met. The plan leaves the other two projects' jobs as they are until their next change, so no phone gets a head from them with this build. Neither job may move to code that makes a head until that project's first rows with a head are inside the limit, or the owner changes the 150 KB under which a list gets none. The 5.7 is told to the owner beside the 5.4. No criterion or limit changes.
+licenses_next: S-032's build
+options_considered: raise the 150 KB now, which is the owner's to choose and not needed for this build; shorter names in the joined code, which S-029's frozen words don't allow
+decided_by: chief-of-staff (L-0070)
+proposed_by: builder
+reversibility: reversible

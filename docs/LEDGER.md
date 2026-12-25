@@ -2768,3 +2768,18 @@ options_considered: keep the lower title whole and leave the top lane without a 
 decided_by: chief-of-staff (L-0070)
 proposed_by: builder
 reversibility: reversible
+
+## L-0198 — Once a head's 90 seconds have run out, no other head is drawn in that opening
+date: 2026-12-25
+type: reading
+supersedes: []
+spec: S-032
+scope: P-005
+expires: never
+asked: S-032 AC6 lets rows that haven't been checked stay 90 seconds at most, and draws a head once for each set in an opening. If a newer set goes up as the 90 seconds end, may its head be drawn, for 90 seconds more (the code review of S-032, B1)? And may what lies ahead be drawn under a greyed list that has no head, which the plan doesn't name?
+decision: No to the first. The same sentence goes on "so after that only the whole list, checked, may show", so once the 90 seconds have run out, only a whole, checked list may show for the rest of the opening. After a refused file the next newest set's head may still be drawn, as AC6 says. Yes to the second: AC4 has it "All there" with a head, and AC5 lets nothing move when the whole list lands, so the whole greyed list draws it too. No criterion changes.
+licenses_next: S-032's build
+options_considered: 90 seconds for each set, which lets unchecked rows come back after they were taken away
+decided_by: chief-of-staff (L-0070)
+proposed_by: reviewer
+reversibility: reversible

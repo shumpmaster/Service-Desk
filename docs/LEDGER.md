@@ -2859,3 +2859,18 @@ options_considered: hold the build; change the page so that the hidden panels ar
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-25: "I do accept")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0204 — The owner passes S-032's build, with three Service-Desk limits missed until its job moves to the new code
+date: 2026-12-25
+type: ruling
+supersedes: []
+spec: S-032
+scope: P-005
+expires: never
+asked: #628's first paragraph: until one more small approval, a one-line change to the job making its list, Service-Desk misses three limits: first rows on a weak signal, about 8.5 seconds (limit 7); first rows on a normal one, 4.0 (limit 3.5); and the grey on a normal one, just over 20 (limit 20). "Your PASS accepts both" (this, and Model-Lab's 5.55 seconds of L-0203).
+decision: PASS. The three misses are accepted until the job's line is in, and no longer: with the newest steps sent first the same code met all three (6.5, 1.9 and 16.5; reviews/S-032/_timings-72e5caff.md). The limits stand. The verdict names no correction to L-0203's reading of "I do accept".
+licenses_next: the job's one line, to the owner as its own pull request
+options_considered: hold the build
+decided_by: owner (reviews/628/owner.md, 2026-12-25: "Verdict: PASS")
+proposed_by: chief-of-staff
+reversibility: reversible

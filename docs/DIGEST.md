@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-25: 116 active rulings and 0 kills, from 202 ledger entries.
+As of 2026-12-25: 117 active rulings and 0 kills, from 203 ledger entries.
 
 ## Active rulings
 
@@ -88,6 +88,7 @@ As of 2026-12-25: 116 active rulings and 0 kills, from 202 ledger entries.
 | L-0195 | The line says what S-020 AC16 and the approved drawings (ProjectStates, ProjectSummary) give it: "Can't read since 9:14 am · tap for what to do", … | 2026-12-24 | never |
 | L-0196 | The panel's first line ("Show on the map and in the list") carries the close button SidePanel already has, 44 by 44 px to touch, … | 2026-12-24 | never |
 | L-0203 | 1A and 2A. "I do accept" is read as a yes to both halves of the question, and the pull request names both, so the … | 2026-12-25 | never |
+| L-0204 | PASS. The three misses are accepted until the job's line is in, and no longer: with the newest steps sent first the same code met … | 2026-12-25 | never |
 
 ### project
 | ID | Decision | Since | Expires |

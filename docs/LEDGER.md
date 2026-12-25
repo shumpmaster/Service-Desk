@@ -2874,3 +2874,17 @@ options_considered: hold the build
 decided_by: owner (reviews/628/owner.md, 2026-12-25: "Verdict: PASS")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0205 — Four finished entries in one, to make room in the digest
+date: 2026-12-25
+type: ruling
+supersedes: [L-0179, L-0190, L-0194, L-0196]
+scope: P-005
+expires: never
+asked: digest/p-005.md is over its 1,600 words. Consolidate finished entries, changing no decision.
+decision: Their work is on main, and the owner's words stand in them. Still in force: where the branch names stand on the map, the filter panel's close button, S-031's glass map, and S-032 built on the iPhone trial's yes.
+licenses_next: none
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the rulings are those of the four entries)
+proposed_by: chief-of-staff
+reversibility: reversible

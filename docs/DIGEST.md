@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-25: 117 active rulings and 0 kills, from 208 ledger entries.
+As of 2026-12-25: 115 active rulings and 0 kills, from 209 ledger entries.
 
 ## Active rulings
 
@@ -83,12 +83,10 @@ As of 2026-12-25: 117 active rulings and 0 kills, from 208 ledger entries.
 | L-0192 | The owner's PASS on #626, whose first words were that one limit is missed and that a PASS accepts it: an occasional call over 10 … | 2026-12-24 | never |
 | L-0193 | Their work is on main, and the owner's words stand in them. Still in force: S-019, S-022, S-023, S-024 and S-028 stay frozen as approved, … | 2026-12-24 | never |
 | L-0195 | The line says what S-020 AC16 and the approved drawings (ProjectStates, ProjectSummary) give it: "Can't read since 9:14 am · tap for what to do", … | 2026-12-24 | never |
-| L-0203 | 1A and 2A. "I do accept" is read as a yes to both halves of the question, and the pull request names both, so the … | 2026-12-25 | never |
-| L-0204 | PASS. The three misses are accepted until the job's line is in, and no longer: with the newest steps sent first the same code met … | 2026-12-25 | never |
 | L-0205 | Their work is on main, and the owner's words stand in them. Still in force: where the branch names stand on the map, the filter … | 2026-12-25 | never |
-| L-0206 | PASS, merged as 21375b97. The job's first run after it put up all three files, and the list holds the newest-steps part (850 KB, 8,484 … | 2026-12-25 | never |
 | L-0208 | 1A. A small plan for it comes to the owner, then its build; M7 is offered after that. | 2026-12-25 | never |
 | L-0209 | 2A. The number stays 1 and version 1's recorded line in tests/desk/fixtures/ready-list/versions.json is replaced, for this change alone. Told with it: some steps may say … | 2026-12-25 | never |
+| L-0210 | S-032 is on main and its list starts with the newest steps (#628, #629). Still in force: Model-Lab's 5.5 seconds stays the limit, set aside … | 2026-12-25 | never |
 
 ### project
 | ID | Decision | Since | Expires |

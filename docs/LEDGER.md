@@ -2947,3 +2947,18 @@ options_considered: raise the number and move the three jobs, which L-0199 rules
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-25: "Yes to both, plan the waiting fix and correct the word")
 proposed_by: builder
 reversibility: reversible
+
+## L-0210 — S-032's three finished rulings in one, to make room in the digest
+date: 2026-12-25
+type: ruling
+supersedes: [L-0203, L-0204, L-0206]
+spec: S-032
+scope: P-005
+expires: never
+asked: digest/p-005.md is over its 1,600 words. Consolidate finished entries, changing no decision.
+decision: S-032 is on main and its list starts with the newest steps (#628, #629). Still in force: Model-Lab's 5.5 seconds stays the limit, set aside for S-032's build alone, and shrinking the page's code goes into the grey's plan after M7; Service-Desk's limits all hold again.
+licenses_next: none
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the rulings are those of the three entries)
+proposed_by: chief-of-staff
+reversibility: reversible

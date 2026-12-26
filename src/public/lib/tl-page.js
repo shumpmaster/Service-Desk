@@ -1378,7 +1378,7 @@ const noRowNode = (m) => (m.stepLoading ? stepLoadingNode(m) : m.noRow ? n('p', 
 function stepLoadingNode(m) {
   const [kind, ...at] = m.stepLoading.slice(m.project.length + 1).split('/');
   const source = at.join('/');
-  return n('p', { class: 'tl-norow', role: 'status', 'data-k': 'tl-step-loading' }, `${kindWord({ kind })} `, code(/^[0-9a-f]{40}$/.test(source) ? source.slice(0, 7) : source),
+  return n('p', { class: 'tl-norow', role: 'status', 'data-k': 'tl-step-loading' }, `${kindWord({ kind, id: m.stepLoading })} `, code(/^[0-9a-f]{40}$/.test(source) ? source.slice(0, 7) : source),
     ` ${m.net === 'offline' ? PAGE_WORDS.stepHavent : PAGE_WORDS.stepLoading}`);
 }
 /** The line under what is opened to be read, where the rest of it comes with the whole list (S-032 AC4). */

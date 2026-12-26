@@ -36,7 +36,7 @@ export async function world(t, o = {}) {
 // In the page: how each row is drawn, so that a check can tell a greyed row from one that has lost its grey, whatever
 // marks it. `__s037()` gives for each row its look: the colours of its words, its icon, its tags and its ground, and what
 // every element above and in it takes away (opacity, filter). A step's number, which stays grey, is left out by its text.
-const lookAt = () => {
+export const lookAt = () => {
   const vis = (e) => e.getClientRects().length > 0; const clear = (c) => /rgba\(0, 0, 0, 0\)|transparent/.test(c);
   window.__s037 = () => {
     const l = document.querySelector('[data-k="tl-list"]'); if (!l) return []; const fades = (e, top) => { const f = []; for (let x = e; x && x !== top && x.nodeType === 1; x = x.parentElement) { const c = getComputedStyle(x); if (c.opacity !== '1') f.push(`o${Number(c.opacity).toFixed(2)}`); if (c.filter !== 'none') f.push(c.filter); } return f.join(' '); };

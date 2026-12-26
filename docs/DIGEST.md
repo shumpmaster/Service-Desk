@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-26: 115 active rulings and 0 kills, from 219 ledger entries.
+As of 2026-12-26: 116 active rulings and 0 kills, from 223 ledger entries.
 
 ## Active rulings
 
@@ -87,6 +87,7 @@ As of 2026-12-26: 115 active rulings and 0 kills, from 219 ledger entries.
 | L-0218 | Yes. While such a list is on the screen, three approved sentences give way: S-034 AC4 (a pull request without a time stands after those … | 2026-12-26 | never |
 | L-0219 | Option C, planned right after M7. The mockup is "Timeline list: clearer sections", 26 December 2026. | 2026-12-26 | never |
 | L-0220 | Their work is on main (#630 the last), and the owner's words stand in them. Still in force: S-027 J2's list version rule for every … | 2026-12-26 | never |
+| L-0223 | "A". "Spec review" stays for a review of a plan; every other review says "Review", with a line on its sheet that is true of … | 2026-12-26 | never |
 
 ### project
 | ID | Decision | Since | Expires |

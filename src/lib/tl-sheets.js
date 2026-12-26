@@ -203,11 +203,11 @@ export const SHEET_WORDS = {
 };
 
 // ---------- the key: the desk's one word for each kind, and the line on what each kind is ----------
-// The kinds the list draws (J1's `kind`), each with the key's word (PlainTitle; the card map's glossary words: a spec
-// review, never a plan review).
+// The kinds the list draws (J1's `kind`), each with the key's word (PlainTitle). A review of a spec has a word of its own
+// (kindWord, below; the card map's glossary words: a spec review, never a plan review).
 export const KIND_WORDS = { commit: 'Commit', merge: 'Merge', 'pull request': 'Pull request', check: 'Check', deploy: 'Deploy',
   'session start': 'Session starts', handover: 'Handover', question: 'Question', answer: 'Answer', gate: 'Gate',
-  stop: 'Stop card', decision: 'Decision', review: 'Spec review', research: 'Research', ruling: 'Your ruling', other: 'Record' };
+  stop: 'Stop card', decision: 'Decision', review: 'Review', research: 'Research', ruling: 'Your ruling', other: 'Record' };
 // The three kinds S-019 adds, in the desk's own words (src/lib/waiting.js:9-11; AC57, "The three kinds S-019 adds").
 export const KIND_LINES = { hold: 'A held loop', merge: 'A merge to do by hand', 'missing card': 'A card that went missing' };
 const THREE = Object.keys(KIND_LINES);
@@ -229,7 +229,8 @@ export const KIND_WHAT = {
   'session start': 'Each AI session is named after what it set out to do, with the day it began.',
   stop: 'What a stop card is: after three failed rounds of a check, work stops and asks you what to do.',
   check: 'What runs on the builder’s work and on a pull request: the form, the rules, the build and the tests.',
-  review: 'One check of the spec by the reviewer. Each try is a round.',
+  review: 'One check of a piece of work, as recorded.',
+  'Spec review': 'One check of the spec by the reviewer. Each try is a round.',
   research: 'Answers a research question, in a memo with its sources.',
   branch: 'A separate line of work; once merged, it joins the main line.',
   ruling: 'Your ruling on a question, as recorded.',
@@ -242,10 +243,24 @@ export const KIND_WHAT = {
  */
 export const kindWhat = (kind, name = null) => (name && KIND_WHAT[name]) || (kind === 'merge' && name ? KIND_LINES.merge : KIND_WHAT[kind]) || null;
 
-/** The key's word for an event's kind (its own `kind_name` first). */
+/**
+ * Whether a review event is a review of a spec (L-0223), by its own record: the spec's `plan.md`; or what J1 read as a
+ * spec's round, in a log's line, a round another record states, a file named for a plan or its confirmation, or a file in
+ * the spec's own folder. A pull request's verdict is titled by its own first heading, which is never taken for J1's words.
+ * Anything else, or a record that can't tell, is no spec review.
+ */
+export function isSpecReview(e) {
+  const at = String((e && e.id) || '').split('/review/').slice(1).join('/review/');
+  if (/^reviews\/S-\d{3}\/plan\.md(?:#|$)/.test(at)) return true;
+  if (!/^The spec (?:passes|fails) its review(?: a third time)?$/.test(String((e && e.title) || ''))) return false;
+  return /^dispatch-log\/|#summary-|^reviews\/(?:[^/]+\/_(?:draft\d+-)?(?:plan|confirmation)-|S-\d{3}[^/]*\/_)/.test(at);
+}
+
+/** The key's word for an event's kind (its own `kind_name` first); a review of a spec is a spec review. */
 export function kindWord(e) {
   if (e && str(e.kind_name) && e.kind_name !== NR) return e.kind_name;
   const k = e && e.kind;
+  if (k === 'review' && isSpecReview(e)) return 'Spec review';
   return KIND_WORDS[k] || (k ? k[0].toUpperCase() + k.slice(1) : 'Record');
 }
 const titleOf = (e) => (e.plain_title && e.plain_title !== NR ? e.plain_title : e.title);
@@ -284,7 +299,7 @@ export function fileWords(path) {
   const p = String(path);
   if (/^docs\/handoff\//.test(p)) return 'Handover';
   if (/^docs\/gates\//.test(p)) return 'Gate case';
-  if (/^reviews\/.*\/plan\.md$/.test(p)) return 'Spec review record';
+  if (/^reviews\/S-\d{3}\/plan\.md$/.test(p)) return 'Spec review record';
   if (/^reviews\//.test(p)) return 'Review record';
   if (/^queue\//.test(p)) return 'Card';
   if (/^decisions\/questions\//.test(p)) return 'Your ruling';
@@ -594,10 +609,11 @@ export function eventSheet(e, ctx) {
   const t = Date.parse(e.occurred_at !== NR ? e.occurred_at : e.recorded_at);
   const you = ownerMark(e);
   const quote = ownerWordsOf(e, ctx.files);
+  const what = kindWhat(e.kind, e.kind === 'review' ? kindWord(e) : null);
   const node = sheetFrame(`${kindWord(e)}: ${titleOf(e)}`, ctx.closeHref, [
     // KindSheet's top: the kind's icon and word, then the one line on what the kind is
     n('p', { class: 'kd' }, kindIcon(e.kind), kindWord(e)),
-    kindWhat(e.kind) ? n('p', { class: 'kl' }, kindWhat(e.kind)) : null,
+    what ? n('p', { class: 'kl' }, what) : null,
     n('h2', {}, titleOf(e), e.number ? [' ', code(e.number)] : null),
     n('p', { class: 'by' }, [e.state_word || NR, Number.isFinite(t) ? clockWords(t, ctx.now, tz) : null].filter(Boolean).join(' · '),
       // a gate the owner has still to rule on says so in its own words (YoursMark)
@@ -1123,6 +1139,7 @@ export const GLOSSARY = Object.freeze([
     ['Spec', 'The checkable statement of what done means for part of the plan.'],
     ['New since you looked', 'The dot on the bell: something happened since you last tapped Mark as seen. What waits on you is counted on Needs you instead.'],
     ['Spec review, round', 'One check of the spec by the reviewer. Each try is a round.'],
+    ['Review', 'One check of a piece of work, as recorded.'],
     ['Stop card', 'The question you get when work stops: after three failed rounds of a check (Triage first traces why), or when a stage uses up its session budget.'],
     ['Readiness card', 'The question you get when a brief fails its readiness check: resubmit it, or stop.'],
     ['Strike', 'A mark in the team’s track record that the spec writer’s work was at fault. Re-specify gives one; criteria-wrong and checks-wrong don’t. These records show no other consequence.'],

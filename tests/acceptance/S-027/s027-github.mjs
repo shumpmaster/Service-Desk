@@ -146,12 +146,13 @@ export function makeGitHub(samples, { now, rate = null }) {
     rewrite(name, sha) { const x = p[name]; git(x.s.dir, ['update-ref', 'refs/heads/main', sha]); git(x.s.dir, ['update-ref', 'refs/remotes/origin/main', sha]); return this.move(name); },
     hold(match) { let open; const g = { match, seen: 0, gate: new Promise((k) => { open = k; }) }; holds.add(g); const release = () => { holds.delete(g); open(); }; release.seen = () => g.seen; return release; },
     fail(match, o = {}) { const r = { match, left: 1, ...o }; rules.push(r); return () => { r.left = 0; }; },
-    // Two files on a project's release, as its job puts them up. `set` is { version, commit, list, reads } (gzipped bytes).
+    // A set's files on a project's release, as its job puts them up. `set` is { version, commit, list, reads, new } (gzipped
+    // bytes); `new`, S-037's new records, only where the maker cut them off.
     putSet(name, set, o = {}) {
       const x = p[name]; let r = x.releases.find((y) => y.tag === 'desk-ready-list');
       const at = new Date(o.at || now()).toISOString().replace(/\.\d+Z/, 'Z');
       if (!r) { r = { id: id += 1, tag: 'desk-ready-list', at, assets: [] }; x.releases.push(r); }
-      for (const part of ['reads', 'list']) if (set[part] && !(o.only && o.only !== part)) r.assets.push({ id: id += 1, name: `${set.version}-${set.commit}-${part}.json.gz`, bytes: set[part], at, label: set.label || '', ...(o[part] || {}) });
+      for (const part of ['reads', 'new', 'list']) if (set[part] && !(o.only && o.only !== part)) r.assets.push({ id: id += 1, name: `${set.version}-${set.commit}-${part}.json.gz`, bytes: set[part], at, label: set.label || '', ...(o[part] || {}) });
       return r;
     },
     dropSet(name, commit, part) { for (const r of p[name].releases) r.assets = r.assets.filter((a) => !(a.name.includes(commit) && (!part || a.name.includes(part)))); },

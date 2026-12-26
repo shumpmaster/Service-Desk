@@ -3171,3 +3171,17 @@ options_considered: none that keep the joined file true to the code
 decided_by: chief-of-staff (L-0070)
 proposed_by: builder
 reversibility: reversible
+
+## L-0225 — #632 is merged and on the preview, and M7's card waits for the owner
+date: 2026-12-26
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: Where does M7 stand after #632?
+decision: The owner: "632 merged and deployed"; main is eaed6a98 and the preview runs it, production unchanged. Two things stand before M7: the owner's look at whether ready pull requests show "waiting" with a time on the preview, and their answer to questions/P-005-m7-accept.md. That message answers neither.
+licenses_next: after a yes, M7 is marked reached and design C's plan starts (L-0219)
+options_considered: none
+decided_by: chief-of-staff (L-0070); the merge is the owner's
+proposed_by: chief-of-staff
+reversibility: reversible

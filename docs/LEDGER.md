@@ -3271,3 +3271,17 @@ options_considered: the table's wider count, which would put rows in cards whose
 decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
 proposed_by: check-author
 reversibility: reversible
+
+## L-0232 — The operating model has 384 rows in cards, not the 369 in L-0231
+date: 2026-12-26
+type: correction
+spec: S-035
+scope: P-005
+expires: never
+asked: The Builder counts 384 rows in cards in the operating model by the same words. Which figure is right?
+decision: 384. The Chief of Staff counted the kept lists again: 15 "drafted" and "frozen" steps link by their own record to a pull request's merge, so the plan's fourth point puts them in cards. L-0231's other two figures (1,653 and 353) and its rule stand. The figure 369 and its guess about reviews were taken from one helper's count without checking it.
+licenses_next: J1's checks counted by the same words
+options_considered: none
+decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
+proposed_by: builder
+reversibility: reversible

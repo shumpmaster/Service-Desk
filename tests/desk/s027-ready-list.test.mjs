@@ -65,6 +65,7 @@ test('S-027 J2: the same input gives the same bytes; another time and run change
 });
 
 test('S-027 J2: over the fixed records the output changes only with the version number', async () => {
+  // version 1's list line was replaced once without a new number: the owner set J2 aside for the own words of S-020 AC5 alone (ledger L-0209)
   const versions = JSON.parse(readFileSync(join(FIX, 'ready-list', 'versions.json'), 'utf8'));
   const now = {};
   for (const part of ['list', 'reads']) now[part] = await sha256Of(gunzipSync(files[part].bytes));

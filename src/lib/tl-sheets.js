@@ -493,10 +493,11 @@ export function readerNode({ project, path, text, rest = null, state = null, ver
     return n('article', { class: 'tl-sheet tl-reader', role: 'dialog', 'aria-label': kind, 'data-k': 'tl-reader', 'data-path': path }, head,
       n('p', { class: 'kd' }, icon('doc', 'dm'), kind),
       n('h2', {}, repoName(path)), n('p', { class: 'fl' }, code(path)),
+      // the words and the foot are named, here and below, so that a redraw keeps the link and the keyboard's place on it (reviews/628, N1)
       // still to come with the project's other records (S-032 AC4), being read since it was opened (S-020:553), or it can't be
       // read (AC16); else a file the desk does not read
-      rest && !state ? rest : n('p', { class: 'op' }, state === 'reading' ? `Checking ${repoName(project)}…` : state === 'failed' ? SHEET_WORDS.cantReadFile : SHEET_WORDS.notRead),
-      n('p', { class: 'ft' }, n('a', { class: 'tl-ink', href: ghUrl, target: '_blank', rel: 'noopener' }, icon('ext'), SHEET_WORDS.openGitHub)));
+      rest && !state ? rest : n('p', { class: 'op', 'data-k': 'tl-reader-why' }, state === 'reading' ? `Checking ${repoName(project)}…` : state === 'failed' ? SHEET_WORDS.cantReadFile : SHEET_WORDS.notRead),
+      n('p', { class: 'ft', 'data-k': 'tl-reader-foot' }, n('a', { class: 'tl-ink', href: ghUrl, target: '_blank', rel: 'noopener', 'data-k': 'tl-reader-github' }, icon('ext'), SHEET_WORDS.openGitHub)));
   }
   const r = readRecord(text);
   // the top line: the file, who wrote it and when (RecordReader), each as its records hold it
@@ -513,7 +514,7 @@ export function readerNode({ project, path, text, rest = null, state = null, ver
     r.preamble ? n('p', { class: 'nt pre' }, r.preamble.join(' ')) : null,
     handover ? handoverReaderParts(path, text, handover.session, handover.item) : null,
     r.sections.map((s) => n('section', { class: 'sc' }, s.heading ? n('h3', {}, s.heading) : null, s.lines.map((l) => n('p', {}, l)))), rest,
-    n('p', { class: 'ft' }, n('a', { class: 'tl-ink', href: ghUrl, target: '_blank', rel: 'noopener', 'data-k': 'tl-reader-github' }, icon('ext'), SHEET_WORDS.openGitHub)));
+    n('p', { class: 'ft', 'data-k': 'tl-reader-foot' }, n('a', { class: 'tl-ink', href: ghUrl, target: '_blank', rel: 'noopener', 'data-k': 'tl-reader-github' }, icon('ext'), SHEET_WORDS.openGitHub)));
 }
 
 // ---------- the sheet's frame (BottomSheet) ----------

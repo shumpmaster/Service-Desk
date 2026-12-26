@@ -2888,3 +2888,153 @@ options_considered: raising the pack's word limit
 decided_by: orchestrator (consolidation only, no decision changed; the rulings are those of the four entries)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0206 — Service-Desk's list job sends the newest steps first, and its first run did
+date: 2026-12-25
+type: ruling
+supersedes: []
+spec: S-032
+scope: P-005
+expires: never
+asked: #629: may Service-Desk's list job move to #628's merge commit (70bc863c), so that its list starts with the newest steps?
+decision: PASS, merged as 21375b97. The job's first run after it put up all three files, and the list holds the newest-steps part (850 KB, 8,484 steps, read back from the release). By L-0204 the three limits accepted as missed hold again from here. The other two projects' jobs stay on their code (L-0199).
+licenses_next: the owner's look on the iPhone, with one processor chart
+options_considered: none
+decided_by: owner (reviews/629/owner.md: "Verdict: PASS"; typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-25: "629 verdict applied and merged")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0207 — A frozen spec and a registered experiment show their own word, and an opener read from a later commit is within the rule
+date: 2026-12-25
+type: reading
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: V9's first sample, 20 events of the week of 21 December, left four rows unsettled (reviews/S-027/_weekly-2026-12-21.md). (1) A spec whose file says "status: frozen" and an experiment whose file says "status: registered" show the state "Unknown". (2) A pull request's opener is taken from its newest commit's author, which can be a commit made after it was opened.
+decision: (1) A fault, three rows of the 20. S-020 AC5 gives "unknown" only to a record that holds no state; one outside J2's list shows its own word. It is mended before M7 is put to the owner, so V9 is not reported as 0 on this sample. (2) Within the rule: S-020's table takes the head commit's author and marks it "reconstructed", which the row did. The better reading, the newest commit at the opening, joins the later list. No criterion changes.
+licenses_next: the mend of (1), then a new sample
+options_considered: calling the three rows a matter of taste, which AC5's words don't allow
+decided_by: chief-of-staff (L-0070)
+proposed_by: reviewer
+reversibility: reversible
+
+## L-0208 — The desk is to show the owner's release pull requests as waiting on them, before M7 is accepted
+date: 2026-12-25
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: The desk leaves pull requests from an item/ branch off "Waiting on you", because S-001's Terms say the Orchestrator merges those. The owner merges them: 22 this week, none listed (reviews/S-027/_weekly-2026-12-21.md). "Should I plan the "Waiting on you" fix now, before you accept M7 (1A)", or 1B, accept M7 with it as a known gap and fix it in the next item?
+decision: 1A. A small plan for it comes to the owner, then its build; M7 is offered after that.
+licenses_next: the plan, S-001's words in question named in it
+options_considered: a known gap in M7
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-25: "Yes to both, plan the waiting fix and correct the word")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0209 — S-027's rule on the list's version number is set aside for one change: the word on frozen specs and registered experiments
+date: 2026-12-25
+type: ruling
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: S-027 J2 (specs/S-027.md:117) says the ready-made list's version number rises with any change to what a list holds or means, and then all three projects' jobs move. The mend of L-0207 changes the state and word of 115 steps from "Unknown" to the record's own word. "May I set the list version rule aside for this one word correction (2A)?" 2B: keep "Unknown" until the next list version after M7.
+decision: 2A. The number stays 1 and version 1's recorded line in tests/desk/fixtures/ready-list/versions.json is replaced, for this change alone. Told with it: some steps may say "Unknown" on a phone until that project next changes or its job moves, and 21 steps stay so because their files give no word that can be used. The rule stands for every later change.
+licenses_next: the mend's reviews and its pull request to the owner
+options_considered: raise the number and move the three jobs, which L-0199 rules out for now; give the word where the screen draws it, which S-020 J3 rules out
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-25: "Yes to both, plan the waiting fix and correct the word")
+proposed_by: builder
+reversibility: reversible
+
+## L-0210 — S-032's three finished rulings in one, to make room in the digest
+date: 2026-12-25
+type: ruling
+supersedes: [L-0203, L-0204, L-0206]
+spec: S-032
+scope: P-005
+expires: never
+asked: digest/p-005.md is over its 1,600 words. Consolidate finished entries, changing no decision.
+decision: S-032 is on main and its list starts with the newest steps (#628, #629). Still in force: Model-Lab's 5.5 seconds stays the limit, set aside for S-032's build alone, and shrinking the page's code goes into the grey's plan after M7; Service-Desk's limits all hold again.
+licenses_next: none
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the rulings are those of the three entries)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0211 — The owner approves S-034 as option A: release pull requests show as waiting on them, with the right waiting time
+date: 2026-12-25
+type: ruling
+supersedes: [L-0208]
+spec: S-034
+scope: P-005
+expires: never
+asked: "Do you approve plan S-034 as option A, including the changes to earlier approved wording that it lists?" B: list them, but leave the time for later. C: leave it, and accept M7 with a known gap. Told with it: up to 22 more notices in a busy week; notices start at the merge and may open the old desk until the next production deploy; the timeline may say "Waiting on you" while a reviewer is still finishing; whether the desk's key can read when a pull request was marked ready isn't known, and if it can't, no time shows.
+decision: "Option A - approved". S-034 (draft 3) is frozen, with the changed words in its "What this changes". Built and merged before M7 is offered (L-0208).
+licenses_next: S-034's freeze, its locked checks and its build
+options_considered: B and C above
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-25: "Option A - approved")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0212 — Three small cases S-034 leaves open: a refused read waits its 15 minutes, a reopening keeps the ready time, half an answer is a refusal
+date: 2026-12-25
+type: reading
+supersedes: []
+spec: S-034
+scope: P-005
+expires: never
+asked: From the Check author of S-034. (1) A read of the ready time is refused, and the pull request changes within the next 15 minutes: ask at once, as AC4 says of a change, or wait, as it says of a refusal? (2) A pull request is closed and reopened with no draft in between: AC4's words count from when it was last marked ready, while the weekly sample starts a new wait at the reopening. (3) The first page answers and the last is refused.
+decision: (1) Wait: "no more than every 15 minutes" is the stricter of the two and keeps the desk inside GitHub's limits. (2) AC4's words stand on the timeline, and the sample goes on as it does today; the difference is a known limit, told in the build's pull request. No release pull request of the week sampled was reopened. (3) A refused read: no time shows. No criterion changes.
+licenses_next: S-034's build
+options_considered: count from the reopening, which AC4's frozen words don't say
+decided_by: chief-of-staff (L-0070)
+proposed_by: check-author
+reversibility: reversible
+
+## L-0213 — "Done" leaves out merged release pull requests only among the rows made from the records
+date: 2026-12-25
+type: reading
+supersedes: []
+spec: S-034
+scope: P-005
+expires: never
+asked: S-034 says "Done" still leaves out merged item/ pull requests (specs/S-034.md, "Areas touched"). S-001 also moves to Done a card seen to stop waiting while the page is open, and one marked on the device, and has no exception for item/ branches there. Which holds?
+decision: Both, each in its place. The rows made from the records stay without them, as src/lib/board.js:961 has it. A release pull request that was a waiting card is treated in Done like any other, by S-001's words: it shows there when it is seen to go or is marked, and one only seen to go is gone after a reload. No criterion changes.
+licenses_next: S-034's build, with a test of the records' rows
+options_considered: keep them out of Done altogether, which S-001's words don't allow
+decided_by: chief-of-staff (L-0070)
+proposed_by: critic
+reversibility: reversible
+
+## L-0214 — Of the 21 steps that stay "Unknown", 9 do have a word: L-0209 gave the owner the wrong reason
+date: 2026-12-25
+type: correction
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+extends_scope: src/joined.json
+asked: L-0209 says that 21 steps stay "Unknown" because their files give no word that can be used. Does that hold? And the mend touches src/joined.json, the record that joins the page's code with the server's, which S-020's areas don't name.
+decision: The reason holds for 12, experiments with no status line. The other 9 are drafted specs whose file said "status: draft" at that commit; the desk doesn't read that older version of the file. By S-020 AC5 those 9 are wrong, as are the four Model-Lab source checks that say "Unknown" over a PASS or FAIL. In V9 each counts as wrong if drawn, and the owner hears of them with M7's acceptance. Mending them changes a list again, which L-0209 doesn't cover. src/joined.json joins S-020's areas for this mend; it is made by the join tool and holds nothing else.
+licenses_next: the corrected words in the mend's pull request; the 9 and the 4 on the later list
+options_considered: count the 9 as "not known" in V9, which AC5's words don't allow
+decided_by: chief-of-staff (L-0070)
+proposed_by: reviewer
+reversibility: reversible
+
+## L-0215 — S-034's filing is done again in the right order, and #630's branch is overwritten with it
+date: 2026-12-25
+type: ruling
+supersedes: []
+spec: S-034
+scope: P-005
+expires: never
+asked: "May I overwrite the branch behind pull request #630 in Service-Desk with the plan's filing redone in the right order, keeping the old commits on my backup branch?" Told with it: the plan's review had passed before the freeze, but stood under a name the freeze check doesn't read, and L-0211 named S-034 one commit before the freeze; both checks read the first commits, so later ones can't mend them; without a yes the two checks stay red on #630.
+decision: Yes. The review is filed as reviews/S-034/plan.md, then S-034 is frozen again (7730fee0, first da8b3842) with one sentence added that says so, then L-0211 to L-0214 are entered word for word. All carry their real times. The code is the reviewed commits, unchanged. The first line ends at fe17b66d and is kept in claude/happy-hypatia-m52noj (f76f753a).
+licenses_next: #630's second look; the same new base for S-034's checks and build
+options_considered: leave the two checks red for the owner to weigh at the merge
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-25: "Go ahead and proceed")
+proposed_by: chief-of-staff
+reversibility: reversible

@@ -336,6 +336,9 @@ function frozenBy(idx, path, text) {
   return touching.length === 1 ? touching[0] : null;
 }
 
+/** The word a record's own status line starts with (`status: frozen   frozen_at: …`, line 3 of a spec), or null. */
+const statusWord = (text) => (/^status:[ \t]*([A-Za-z][\w-]*)/.exec(lines(text)[2] || '') || [])[1] || null;
+
 /** An experiment registration's id (J1 (iii)): the id its line 1 names, where the file is `<id>.md` or `<id>-<slug>.md`. */
 function registrationId(path, text) {
   const m = /^experiments\/([^/_][^/]*)\.md$/.exec(path);
@@ -349,8 +352,9 @@ function registrationId(path, text) {
  * Table rule (x) (:581): a row marked (x) is an event of `kind` `other`, its `kind_name` the card map's
  * name for the row, made from the main-line commit the row names: `who`, `writer` and time that commit's,
  * as J1's line for it gives them (the merge line where it is a merge); `source` the file at that commit; its Records the file and the commit;
- * the commit's own event rolls into it (eventreader.js); its state `unknown`, no line of these records
- * giving one (J2, AC5). Read here: "A spec is drafted" (:116), "A spec is frozen" (:120), "A fact is filed
+ * the commit's own event rolls into it (eventreader.js); its state `other` with the word the record's status line
+ * holds, outside J2's list, or `unknown` where the record holds none or the word at that commit isn't known (J2, AC5;
+ * ledger L-0207; `wordThen`). Read here: "A spec is drafted" (:116), "A spec is frozen" (:120), "A fact is filed
  * in the library" (:148, rolled up, `rolls_into` null where no record names the step it serves) and "An
  * experiment is registered" (:151).
  */
@@ -379,14 +383,25 @@ function tableRuleXEvents(p, idx, files, paths, make) {
     if (i.agent) return { ...base, who: i.agent, writer: writerOfRole(i.agent), reconstructed: true, supported_by: [`https://github.com/${p.project}/commit/${c.sha}`] };
     return { ...base, who: NR, writer: 'GitHub' };
   };
-  const push = (row, kindName, path, c, extra = {}) => {
+  /**
+   * The word a record held at an event's commit, or null. Only main's text of a file is read, so today's word is that
+   * moment's in two cases alone: it is what the event itself says (a draft drafted, a registration registered), or no
+   * main-line commit has changed the file since. Else the version that stood then isn't read, and no word is given.
+   */
+  const wordThen = (path, c, own) => {
+    const word = statusWord(files[path]);
+    if (!word || word === own) return word;
+    const changed = idx.placedChanges(path);
+    return changed && changed.length === 1 && changed[0].sha === c.sha ? word : null;
+  };
+  const push = (row, kindName, path, c, word, extra = {}) => {
     // `title` is the record's own heading, or `not recorded` (AC1, J1 :552), never the row's name, which is
     // `kind_name`. A read holds each file only as main has it (tests/acceptance/S-018/README.md:31), which is
     // the file at the event's commit where that commit is the file's last change; no other version is read.
     out.push(make({
       kind: 'other', sourceId: `${path}@${c.sha}#${row}`, kind_name: kindName,
       source: `${path}@${c.sha}`, title: firstHeading(files[path]) || NR,
-      state: 'unknown', word: stateWord('unknown'),
+      state: word ? 'other' : 'unknown', word: word ? stateWord('other', word) : stateWord('unknown'),
       ...actedBy(c),
       links: [fileSource(p, path), `https://github.com/${p.project}/commit/${c.sha}`],
       ...extra,
@@ -398,19 +413,20 @@ function tableRuleXEvents(p, idx, files, paths, make) {
     if ((m = /^specs\/(S-\d+)(?:-[^/]*)?\.md$/.exec(path))) {
       const extra = { piece: specPiece(p, m[1]) || NR, milestones: specMilestones(p, m[1]) || NR };
       const added = addedOnMain(path);
-      if (added) push(':116', 'A spec is drafted', path, added, extra);
+      // `frozen_at` dates the word: from its commit on the record says frozen, and so does a spec that came in with it
       const frozen = frozenBy(idx, path, text);
-      if (frozen) push(':120', 'A spec is frozen', path, frozen, extra);
+      if (added) push(':116', 'A spec is drafted', path, added, frozen && frozen.sha === added.sha ? statusWord(text) : wordThen(path, added, 'draft'), extra);
+      if (frozen) push(':120', 'A spec is frozen', path, frozen, statusWord(text), extra);
       continue;
     }
     if (/^library\//.test(path)) {
       const added = addedOnMain(path);
-      if (added) push(':148', 'A fact is filed in the library', path, added, { rolls_into: null });
+      if (added) push(':148', 'A fact is filed in the library', path, added, null, { rolls_into: null }); // an entry holds a grade, a date and its sources, and no state
       continue;
     }
     if (registrationId(path, text)) {
       const added = addedOnMain(path);
-      if (added) push(':151', 'An experiment is registered', path, added, { piece: itemOfPath(path) || NR, milestones: milestonesLine(text) });
+      if (added) push(':151', 'An experiment is registered', path, added, wordThen(path, added, 'registered'), { piece: itemOfPath(path) || NR, milestones: milestonesLine(text) });
     }
   }
   return out;

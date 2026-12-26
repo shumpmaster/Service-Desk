@@ -3126,3 +3126,17 @@ options_considered: the week of 21 December again, which ends on Sunday night
 decided_by: chief-of-staff (L-0070); the merge is the owner's
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0222 — V9's second sample gives 2 wrong of 20, and the owner is asked about both before M7's card
+date: 2026-12-26
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: The draw fixed in L-0221 is checked (reviews/S-027/_weekly-2026-12-14.md). The target is 0. What does it give?
+decision: 2 of 20 wrong, 18 right; no step that waited on the owner is missing or wrong, and the newest lists match. Wrong: a build's review named "Spec review", as up to 696 of 1,015 reviews are; and a session of 19 December still "Running" after its handover, one of 14, which follows S-020 J1's words and falls under L-0129's rule for ended sessions. The first sample's row 5 had the same wrong name and was called right. Both words were approved, so what happens before M7 is the owner's to say.
+licenses_next: the owner's answer; no mend before it
+options_considered: count the session as known by L-0129, which speaks only of home's calm line
+decided_by: chief-of-staff (L-0070)
+proposed_by: reviewer
+reversibility: reversible

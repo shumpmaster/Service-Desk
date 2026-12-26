@@ -171,7 +171,7 @@ function waitingAt({ project, portfolio, held, head, line, now, config, more }) 
   const filesAt = {};
   for (const [path, commits] of gone) for (const c of commits) if (c.parents.length) (filesAt[c.parents[0].sha] ||= {})[path] = held.fileAt(c.parents[0].sha, path);
   const missing = gone.size ? { filesAt, fileHistory: (path) => gone.get(path) || null, reachedMain: reachedMainOf({ main: head, commits: held.commitsOn(head) }) } : {};
-  const ctx = { records, history, tree, runs: more.runs, deployments: more.deployments, deploymentStatuses: more.statuses, ...missing };
+  const ctx = { records, history, tree, pullEvents: more.pullEvents, runs: more.runs, deployments: more.deployments, deploymentStatuses: more.statuses, ...missing };
   const { dated, needs } = splitWaiting([...entriesOfModel(project.repo, model, { ...ctx, deploys: true }), ...questionEntries(project.repo, paths, ctx)]);
   return { entries: dated, needs, tree };
 }
@@ -214,8 +214,9 @@ function fromGitHub({ project, read, from, to, holds }) {
     if (ms(p.created_at) >= to || (p.closed_at && ms(p.closed_at) < from)) continue;
     const asOpen = { ...p, state: 'open', draft: false };
     if (!classifyPull(parsePulls([JSON.stringify([asOpen])]).pulls[0], project).flagged) continue;
-    const spells = spellsOf(p, all(`${repo}/issues/${p.number}/events?per_page=100`, `pull request #${p.number}'s record`)).filter((s) => s.from < to && (s.to == null || s.to > from));
-    if (spells.length) pulls.push({ p: asOpen, spells });
+    const events = all(`${repo}/issues/${p.number}/events?per_page=100`, `pull request #${p.number}'s record`);
+    const spells = spellsOf(p, events).filter((s) => s.from < to && (s.to == null || s.to > from));
+    if (spells.length) pulls.push({ p: asOpen, events, spells });
   }
   const between = (a, b) => `${iso(a)}..${iso(b)}`;
   const runsOf = (path, a, b, more = '') => all(`${repo}/actions/workflows/${path.split('/').pop()}/runs?${more}created=${encodeURIComponent(between(a, b))}&per_page=100`, `the runs of ${path}`, (v) => v.workflow_runs);
@@ -276,7 +277,10 @@ function waitsIn({ project, portfolio, git, read, from, to, config, tz }) {
     const deploys = hub.deploys.filter(on);
     const governance = hub.governance.filter((g) => g.head_sha === head.sha && ms(g.created_at) <= t)
       .map((g) => (g.status === 'completed' && ms(g.updated_at) > t ? { ...g, status: 'in_progress', conclusion: null } : g));
-    const more = { pulls: hub.pulls.filter(on).map((x) => x.p), runs: [...governance, ...deploys.map((d) => d.run)], deployments: deploys.flatMap((d) => d.deployments), statuses: Object.assign({}, ...deploys.map((d) => d.statuses)) };
+    const up = hub.pulls.filter(on);
+    // each wait counts from its last move to ready by then (S-034 AC4)
+    const pullEvents = Object.fromEntries(up.map((x) => [x.p.number, x.events.filter((e) => ms(e.created_at) <= t)]));
+    const more = { pulls: up.map((x) => x.p), pullEvents, runs: [...governance, ...deploys.map((d) => d.run)], deployments: deploys.flatMap((d) => d.deployments), statuses: Object.assign({}, ...deploys.map((d) => d.statuses)) };
     const { entries, needs, tree } = waitingAt({ project, portfolio, held, head: head.sha, line: onMain, now, config, more });
     for (const n of needs) undated.set(n.id, { project: project.repo, id: n.id, kind: n.kind, needs: n.needs });
     for (const entry of entries) {

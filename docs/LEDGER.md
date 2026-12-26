@@ -3038,3 +3038,77 @@ options_considered: leave the two checks red for the owner to weigh at the merge
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-25: "Go ahead and proceed")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0216 — #630 is merged and on the preview, and Service-Desk's list job moves to its code with S-034's pull request
+date: 2026-12-26
+type: reading
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: "630 merged and deployed" (the owner, 2026-12-26; merge f4de2f75). The ready-made lists still carry "Unknown", because their jobs run older code. When do the jobs move?
+decision: Service-Desk's job moves to f4de2f75 in the same pull request as S-034's build, so that the owner has one merge fewer, and the pull request says so. The list's version stays 1 (L-0209). Moving the line is the owner's to approve, by that merge. Model-Lab's and the operating model's jobs stay where they are until the next list version (L-0199); a phone may show "Unknown" there until it has built its own list.
+licenses_next: the job's line, with its own check of the list it makes
+options_considered: a pull request of its own for the one line
+decided_by: chief-of-staff (L-0070)
+proposed_by: reviewer
+reversibility: reversible
+
+## L-0217 — A waiting list keeps its order while it is on the screen; a time that lands moves its card at the next opening
+date: 2026-12-26
+type: reading
+supersedes: []
+spec: S-034
+scope: P-005
+expires: never
+asked: From the Design reviewer of #631 (reviews/631/_design-round1.md, M1). On a new phone the ready times land about a minute after the cards show, the list then re-orders, and a tap can open another pull request. S-034 J2 lets a row move when its time lands; S-028 AC4 says a read moves no card under the owner's finger. Which holds?
+decision: Both. The time is written on its card when it lands, and the cards stay in the order they had, in Needs you and in its panel, until that list is next opened; then the order is S-020 AC18's, with the times. What stands first in sight stays still as the lines appear. A card that comes or goes still does so as today. No criterion changes.
+licenses_next: the mend, with a test that holds a finger on the first and the last card as the times land
+options_considered: wait only for the finger to lift, which a tap already aimed still misses
+decided_by: chief-of-staff (L-0070)
+proposed_by: design-reviewer
+reversibility: reversible
+
+## L-0218 — Waiting cards keep their places while the owner looks at them, and the seven locked tests that asked for the move are corrected
+date: 2026-12-26
+type: ruling
+supersedes: [L-0217]
+spec: S-034
+scope: P-005
+expires: never
+extends_scope: tests/acceptance/S-028/s028-cards.test.mjs
+asked: "May I change the approved wording and correct the seven locked tests to match, so that cards in Needs you, its panel and home keep their places while you're looking at them or go back from a card, even when a new waiting time would put one higher, and take their right order the next time you open the list or come back after 5 minutes?" Told with it: a no drops the fix, and #631 waits for another way to stop a tap opening the wrong pull request.
+decision: Yes. While such a list is on the screen, three approved sentences give way: S-034 AC4 (a pull request without a time stands after those of its rank that have one), S-020 AC18 (the order of what waits) and S-028 AC4 (the panel's same order). A time that lands is written on its card, and only the waiting time is held: a card that comes, goes or changes in importance moves as today. The order is right again at the next opening, or when the desk is shown after 5 minutes or more hidden; a return from a card's sheet is not an opening. The tests corrected: s034-since 14, 15, 16 and 18, s034-phone 1 and 2, s028-cards 6. L-0217 had said that no criterion changes, which was not so.
+licenses_next: joining the mend (1e9db6ef) and the corrected tests (35b8cc79) to #631
+options_considered: hold the order only once the owner has touched the list, which leaves the first tap at risk
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-26: "Yes to 631 and option c for the comparison list as well")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0219 — The timeline's list gets design C: a card for each piece of work, and every row in the same order
+date: 2026-12-26
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: The owner asked for a design that keeps the records and how they show, and separates sections, actions, workflow steps and details better. "Which one do you want, A, B or C, and is right after M7 okay?" A: a card for each pull request. B: an order inside each row, no cards. C: both, the one recommended. Told with it: the list grows a little longer; it stays in time order, so one piece of work can fall into several cards; two flaws are mended with it, the stray ** marks and reviews titled "not recorded".
+decision: Option C, planned right after M7. The mockup is "Timeline list: clearer sections", 26 December 2026.
+licenses_next: its plan, after M7 is accepted
+options_considered: A and B above
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-26: "Yes to 631 and option c for the comparison list as well")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0220 — Four finished rulings in one, to make room in the digest
+date: 2026-12-26
+type: ruling
+supersedes: [L-0205, L-0209, L-0210, L-0215]
+scope: P-005
+expires: never
+asked: digest/p-005.md is over its 1,600 words. Consolidate finished entries, changing no decision.
+decision: Their work is on main (#630 the last), and the owner's words stand in them. Still in force: S-027 J2's list version rule for every later change; Model-Lab's 5.5 seconds stays the limit, and shrinking the page's code goes into the grey's plan after M7; what L-0205 lists.
+licenses_next: none
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the rulings are those of the four entries)
+proposed_by: chief-of-staff
+reversibility: reversible

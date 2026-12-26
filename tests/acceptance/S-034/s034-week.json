@@ -1,0 +1,2290 @@
+{
+"about": "Every Service-Desk pull request open in the week of 21 December 2026 up to 25 December, 20:10Z, as GitHub gave it that evening (pulls/<n> and issues/<n>/events), cut to the fields named here. Real records; the bodies are left out.",
+"pulls": [
+{
+"pull": {
+"number": 588,
+"title": "Ask: after a merge, does a kept phone keep, drop or re-read a frozen date",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/588",
+"created_at": "2026-12-21T08:09:44Z",
+"updated_at": "2026-12-21T08:14:44Z",
+"closed_at": "2026-12-21T08:14:43Z",
+"merged_at": "2026-12-21T08:14:43Z",
+"merge_commit_sha": "a8f3e092835a4b69850d4c469e8fc879a9d0e422",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "claude/chief-of-staff-p005-szu0n7",
+"sha": "23650c597cf9467413c770f2ac08df37c016375a",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "f2c2d06cab0a97c5c9937e785f4b738a50d79d66",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "merged",
+"created_at": "2026-12-21T08:14:43Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-21T08:14:44Z"
+}
+]
+},
+{
+"pull": {
+"number": 589,
+"title": "Your answer on the kept frozen date, verbatim",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/589",
+"created_at": "2026-12-21T11:06:54Z",
+"updated_at": "2026-12-21T11:11:19Z",
+"closed_at": "2026-12-21T11:11:19Z",
+"merged_at": "2026-12-21T11:11:19Z",
+"merge_commit_sha": "0b6305a7cd222f421d7014a8c0fe9fafe36efab4",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "claude/chief-of-staff-p005-szu0n7",
+"sha": "73266c14d1f2b0f0e16d2c9ce8a7f9ad185ea478",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "a8f3e092835a4b69850d4c469e8fc879a9d0e422",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "merged",
+"created_at": "2026-12-21T11:11:19Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-21T11:11:19Z"
+}
+]
+},
+{
+"pull": {
+"number": 590,
+"title": "Ask: land the main-line fix with history gaps as a known limit, or revise S-025 first",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/590",
+"created_at": "2026-12-21T14:55:23Z",
+"updated_at": "2026-12-21T15:00:44Z",
+"closed_at": "2026-12-21T15:00:44Z",
+"merged_at": "2026-12-21T15:00:44Z",
+"merge_commit_sha": "dd7b901e516c16811e04c07e4958e8538b33763e",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "claude/chief-of-staff-p005-szu0n7",
+"sha": "77260d19875431c060f3f763f66bd010591a7d72",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "0b6305a7cd222f421d7014a8c0fe9fafe36efab4",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "merged",
+"created_at": "2026-12-21T15:00:44Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-21T15:00:44Z"
+}
+]
+},
+{
+"pull": {
+"number": 591,
+"title": "Your answer on history gaps, verbatim",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/591",
+"created_at": "2026-12-21T15:21:35Z",
+"updated_at": "2026-12-21T15:27:14Z",
+"closed_at": "2026-12-21T15:27:13Z",
+"merged_at": "2026-12-21T15:27:13Z",
+"merge_commit_sha": "fe08bdc98e9779e41eb8357efa5078512d13ea16",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "claude/chief-of-staff-p005-szu0n7",
+"sha": "4b3b3bba65eae9dd93f4afd2765cd8e499edf79c",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "dd7b901e516c16811e04c07e4958e8538b33763e",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "merged",
+"created_at": "2026-12-21T15:27:13Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-21T15:27:14Z"
+}
+]
+},
+{
+"pull": {
+"number": 592,
+"title": "Ask: history gaps also reach a fresh phone; does the answer stand",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/592",
+"created_at": "2026-12-21T15:28:14Z",
+"updated_at": "2026-12-21T15:33:42Z",
+"closed_at": "2026-12-21T15:33:42Z",
+"merged_at": "2026-12-21T15:33:42Z",
+"merge_commit_sha": "8f46a748fac86cd49076f27e52f0b14834b9975e",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "claude/chief-of-staff-p005-szu0n7",
+"sha": "b8d45f3f1fc6e59afe165c8971aca69324b7b083",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "fe08bdc98e9779e41eb8357efa5078512d13ea16",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "merged",
+"created_at": "2026-12-21T15:33:42Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-21T15:33:42Z"
+}
+]
+},
+{
+"pull": {
+"number": 593,
+"title": "Your answer on history gaps reaching a fresh phone, verbatim",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/593",
+"created_at": "2026-12-21T15:34:28Z",
+"updated_at": "2026-12-21T15:38:27Z",
+"closed_at": "2026-12-21T15:38:27Z",
+"merged_at": "2026-12-21T15:38:27Z",
+"merge_commit_sha": "bc1c97950e36ca8dc80825e47bc60d808d3612ad",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "claude/chief-of-staff-p005-szu0n7",
+"sha": "21bb14f1c9f2a05134c72f30bc6415b7dc63bf32",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "8f46a748fac86cd49076f27e52f0b14834b9975e",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "merged",
+"created_at": "2026-12-21T15:38:27Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-21T15:38:27Z"
+}
+]
+},
+{
+"pull": {
+"number": 594,
+"title": "Record this session's briefs, helper reports and reviews, and handoff part 51",
+"state": "open",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/594",
+"created_at": "2026-12-21T15:52:28Z",
+"updated_at": "2026-12-21T18:38:37Z",
+"closed_at": null,
+"merged_at": null,
+"merge_commit_sha": "60fb898e5218d6448547b233329ae94333db4edd",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "claude/chief-of-staff-p005-szu0n7",
+"sha": "a79eed950b191f0e1c8021b6f848c9c232441610",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "bc1c97950e36ca8dc80825e47bc60d808d3612ad",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": []
+},
+{
+"pull": {
+"number": 595,
+"title": "Ask: one more shared file, the store file, for the merge into main",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/595",
+"created_at": "2026-12-21T19:06:11Z",
+"updated_at": "2026-12-21T19:10:02Z",
+"closed_at": "2026-12-21T19:10:02Z",
+"merged_at": "2026-12-21T19:10:02Z",
+"merge_commit_sha": "59d6486543eb7ba92135fe4a3de35fc3c158f0b5",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "claude/happy-hypatia-m52noj",
+"sha": "236e9dde8ff820db6836a1e0a090b60a7b4b47ad",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "bc1c97950e36ca8dc80825e47bc60d808d3612ad",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "merged",
+"created_at": "2026-12-21T19:10:02Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-21T19:10:02Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-21T22:24:28Z"
+}
+]
+},
+{
+"pull": {
+"number": 596,
+"title": "Your answer on the store file's place in S-020's areas, verbatim",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/596",
+"created_at": "2026-12-21T22:19:55Z",
+"updated_at": "2026-12-21T22:24:27Z",
+"closed_at": "2026-12-21T22:24:27Z",
+"merged_at": "2026-12-21T22:24:27Z",
+"merge_commit_sha": "9578171a00f1eca647d29b8aed40a48842f9fa02",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "claude/happy-hypatia-m52noj",
+"sha": "4e2f6c73bfce3564499d4e1690cecf2575ffc923",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "59d6486543eb7ba92135fe4a3de35fc3c158f0b5",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "merged",
+"created_at": "2026-12-21T22:24:27Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-21T22:24:27Z"
+}
+]
+},
+{
+"pull": {
+"number": 597,
+"title": "Ask: Needs you is a blank screen; build it for M7, or hide the tab until M8",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/597",
+"created_at": "2026-12-21T22:25:07Z",
+"updated_at": "2026-12-21T22:29:40Z",
+"closed_at": "2026-12-21T22:29:40Z",
+"merged_at": "2026-12-21T22:29:40Z",
+"merge_commit_sha": "85959e825e4fa2e4110a1971248321b10957f571",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "claude/happy-hypatia-m52noj",
+"sha": "d50c4550fdc089a218588d95e060a4ef089a0066",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "9578171a00f1eca647d29b8aed40a48842f9fa02",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "merged",
+"created_at": "2026-12-21T22:29:40Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-21T22:29:40Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-21T22:56:10Z"
+}
+]
+},
+{
+"pull": {
+"number": 598,
+"title": "Your answer on building Needs you now, verbatim",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/598",
+"created_at": "2026-12-21T22:50:43Z",
+"updated_at": "2026-12-21T22:56:09Z",
+"closed_at": "2026-12-21T22:56:09Z",
+"merged_at": "2026-12-21T22:56:09Z",
+"merge_commit_sha": "4bd2f19c048a2a89585ccb15cf67cf0ca5367249",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "claude/happy-hypatia-m52noj",
+"sha": "fb9fe713f84b26beef1947e84f34dc2877739c99",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "85959e825e4fa2e4110a1971248321b10957f571",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "merged",
+"created_at": "2026-12-21T22:56:09Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-21T22:56:09Z"
+}
+]
+},
+{
+"pull": {
+"number": 599,
+"title": "Ask: four rulings before M7 can be accepted",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/599",
+"created_at": "2026-12-21T23:12:23Z",
+"updated_at": "2026-12-21T23:18:00Z",
+"closed_at": "2026-12-21T23:18:00Z",
+"merged_at": "2026-12-21T23:18:00Z",
+"merge_commit_sha": "788b1f7c24c5cdb823ba8ee5e94dd1bb1d07ca63",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "claude/happy-hypatia-m52noj",
+"sha": "4141752a5ebb7491cb338b801bd9fdad5225bbde",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "4bd2f19c048a2a89585ccb15cf67cf0ca5367249",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "merged",
+"created_at": "2026-12-21T23:18:00Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-21T23:18:00Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-21T23:23:52Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-22T05:44:17Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-22T05:44:17Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-22T05:44:17Z"
+}
+]
+},
+{
+"pull": {
+"number": 600,
+"title": "Your four answers before M7's acceptance, verbatim",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/600",
+"created_at": "2026-12-21T23:19:37Z",
+"updated_at": "2026-12-21T23:23:51Z",
+"closed_at": "2026-12-21T23:23:51Z",
+"merged_at": "2026-12-21T23:23:51Z",
+"merge_commit_sha": "aade89eb6f1163bf2719d6b73afddf20632ccb92",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "claude/happy-hypatia-m52noj",
+"sha": "449e53b0c0e0c43ceb2dcfa1423a40db83e268eb",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "788b1f7c24c5cdb823ba8ee5e94dd1bb1d07ca63",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "merged",
+"created_at": "2026-12-21T23:23:51Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-21T23:23:51Z"
+}
+]
+},
+{
+"pull": {
+"number": 601,
+"title": "Ask: the portfolio has no timeline of its own yet; add it before M7, or right after",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/601",
+"created_at": "2026-12-21T23:37:46Z",
+"updated_at": "2026-12-21T23:43:15Z",
+"closed_at": "2026-12-21T23:43:15Z",
+"merged_at": "2026-12-21T23:43:15Z",
+"merge_commit_sha": "8b417ea4cbdad0151677b9176224de0df9e6f7ef",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "claude/happy-hypatia-m52noj",
+"sha": "6cf2879a2a4365dd060163952ffac26ae4e70d81",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "aade89eb6f1163bf2719d6b73afddf20632ccb92",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "merged",
+"created_at": "2026-12-21T23:43:15Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-21T23:43:15Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-21T23:48:25Z"
+}
+]
+},
+{
+"pull": {
+"number": 602,
+"title": "Your answer on the portfolio's place in M7, verbatim",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/602",
+"created_at": "2026-12-21T23:43:34Z",
+"updated_at": "2026-12-21T23:48:24Z",
+"closed_at": "2026-12-21T23:48:24Z",
+"merged_at": "2026-12-21T23:48:24Z",
+"merge_commit_sha": "4bbe2c8cc532ea408a0d34134b783a13095e0dfb",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "claude/happy-hypatia-m52noj",
+"sha": "105694d13e4be0419960f472a0d3d0a1a33289b3",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "8b417ea4cbdad0151677b9176224de0df9e6f7ef",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "merged",
+"created_at": "2026-12-21T23:48:24Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-21T23:48:24Z"
+}
+]
+},
+{
+"pull": {
+"number": 603,
+"title": "Ask: the live timeline shows no checks or deploys; add them before M7, or right after",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/603",
+"created_at": "2026-12-22T02:55:58Z",
+"updated_at": "2026-12-22T03:00:13Z",
+"closed_at": "2026-12-22T03:00:13Z",
+"merged_at": "2026-12-22T03:00:13Z",
+"merge_commit_sha": "ace240e3e026e9bd39aa7e2aee8509b2b70a27c7",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "claude/happy-hypatia-m52noj",
+"sha": "adf96a2e9b1fdc787f44948673769ab4f410e4f9",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "4bbe2c8cc532ea408a0d34134b783a13095e0dfb",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "merged",
+"created_at": "2026-12-22T03:00:13Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-22T03:00:13Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-22T03:09:23Z"
+}
+]
+},
+{
+"pull": {
+"number": 604,
+"title": "Your answer on checks and deploys in M7, verbatim",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/604",
+"created_at": "2026-12-22T03:04:26Z",
+"updated_at": "2026-12-22T03:09:22Z",
+"closed_at": "2026-12-22T03:09:22Z",
+"merged_at": "2026-12-22T03:09:22Z",
+"merge_commit_sha": "626502af69e6c530f8cb57b4c5591583eb6ad76d",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "claude/happy-hypatia-m52noj",
+"sha": "f2656b21bb1ae0b8e0f8fe7c536ec2642e8d07cb",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "ace240e3e026e9bd39aa7e2aee8509b2b70a27c7",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "merged",
+"created_at": "2026-12-22T03:09:22Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-22T03:09:22Z"
+}
+]
+},
+{
+"pull": {
+"number": 605,
+"title": "The timeline comes to main as the page the desk opens on; its list is finished in a second merge (M7)",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/605",
+"created_at": "2026-12-22T05:44:12Z",
+"updated_at": "2026-12-22T12:30:13Z",
+"closed_at": "2026-12-22T12:30:10Z",
+"merged_at": "2026-12-22T12:30:10Z",
+"merge_commit_sha": "f32b36a3cefd63f8c767f1e104f26ea491d9de48",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "item/P-005",
+"sha": "c042b4b2ed5155b8b72097475f38a93abff09a74",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "626502af69e6c530f8cb57b4c5591583eb6ad76d",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "ready_for_review",
+"created_at": "2026-12-22T06:41:50Z"
+},
+{
+"event": "merged",
+"created_at": "2026-12-22T12:30:10Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-22T12:30:10Z"
+},
+{
+"event": "head_ref_deleted",
+"created_at": "2026-12-22T12:30:13Z"
+}
+]
+},
+{
+"pull": {
+"number": 606,
+"title": "Ask: correct one numbering test, and home's calm line, before M7's second merge",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/606",
+"created_at": "2026-12-22T12:31:43Z",
+"updated_at": "2026-12-22T12:41:08Z",
+"closed_at": "2026-12-22T12:41:08Z",
+"merged_at": "2026-12-22T12:41:08Z",
+"merge_commit_sha": "375a97ff4e0877f87c5cc7de6e00663bac92a293",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "claude/happy-hypatia-m52noj",
+"sha": "89743958296eac964cce00b03eaa6489439e8df4",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "f32b36a3cefd63f8c767f1e104f26ea491d9de48",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "head_ref_force_pushed",
+"created_at": "2026-12-22T12:36:13Z"
+},
+{
+"event": "merged",
+"created_at": "2026-12-22T12:41:08Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-22T12:41:08Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-22T12:47:45Z"
+}
+]
+},
+{
+"pull": {
+"number": 607,
+"title": "Your answers on the numbering test and the calm line, verbatim",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/607",
+"created_at": "2026-12-22T12:41:45Z",
+"updated_at": "2026-12-22T12:47:43Z",
+"closed_at": "2026-12-22T12:47:43Z",
+"merged_at": "2026-12-22T12:47:43Z",
+"merge_commit_sha": "933536843367db702681b6b1eeea83f8b9cfa559",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "claude/happy-hypatia-m52noj",
+"sha": "584c7fc39c6d4e20816637915e5a0db609c19af2",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "375a97ff4e0877f87c5cc7de6e00663bac92a293",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "merged",
+"created_at": "2026-12-22T12:47:43Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-22T12:47:43Z"
+}
+]
+},
+{
+"pull": {
+"number": 608,
+"title": "The timeline's list and map finished: whose decision, sessions, folded commits, and the plan at Ahead (M7)",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/608",
+"created_at": "2026-12-22T12:42:28Z",
+"updated_at": "2026-12-22T13:07:22Z",
+"closed_at": "2026-12-22T13:07:20Z",
+"merged_at": "2026-12-22T13:07:19Z",
+"merge_commit_sha": "156ea7c7a3ec4880403dcacfae44e376bb073cd9",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "item/P-005",
+"sha": "2d125dd7413f7767c5e8dfc8bdbd754919e178bd",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "375a97ff4e0877f87c5cc7de6e00663bac92a293",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "referenced",
+"created_at": "2026-12-22T12:53:03Z"
+},
+{
+"event": "ready_for_review",
+"created_at": "2026-12-22T12:53:03Z"
+},
+{
+"event": "merged",
+"created_at": "2026-12-22T13:07:19Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-22T13:07:20Z"
+},
+{
+"event": "head_ref_deleted",
+"created_at": "2026-12-22T13:07:22Z"
+}
+]
+},
+{
+"pull": {
+"number": 609,
+"title": "Ask: accept M7, the timeline, once you have tried it on your phone",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/609",
+"created_at": "2026-12-22T13:08:19Z",
+"updated_at": "2026-12-22T13:12:51Z",
+"closed_at": "2026-12-22T13:12:51Z",
+"merged_at": "2026-12-22T13:12:51Z",
+"merge_commit_sha": "a807c2b3df07596f662905eec9644f5618ad22af",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "claude/happy-hypatia-m52noj",
+"sha": "365b817e76ed6abe2b48fe677a7817b1c188b19c",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "156ea7c7a3ec4880403dcacfae44e376bb073cd9",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "merged",
+"created_at": "2026-12-22T13:12:51Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-22T13:12:51Z"
+}
+]
+},
+{
+"pull": {
+"number": 610,
+"title": "Make the two frozen-plan checks block again, now that the timeline is on main",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/610",
+"created_at": "2026-12-22T13:14:02Z",
+"updated_at": "2026-12-22T14:24:24Z",
+"closed_at": "2026-12-22T14:24:22Z",
+"merged_at": "2026-12-22T14:24:22Z",
+"merge_commit_sha": "6ccaf353c119dc4c8afedb35f57d0bc824e5c754",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "item/P-005",
+"sha": "7b62fcd2d796a1709e8035e3d36769f5c8c0b5fe",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "a807c2b3df07596f662905eec9644f5618ad22af",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "referenced",
+"created_at": "2026-12-22T13:14:05Z"
+},
+{
+"event": "ready_for_review",
+"created_at": "2026-12-22T13:14:05Z"
+},
+{
+"event": "merged",
+"created_at": "2026-12-22T14:24:22Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-22T14:24:22Z"
+},
+{
+"event": "head_ref_deleted",
+"created_at": "2026-12-22T14:24:24Z"
+}
+]
+},
+{
+"pull": {
+"number": 611,
+"title": "A trial on your phone: does the ready-made timeline list arrive in seconds?",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/611",
+"created_at": "2026-12-23T01:22:28Z",
+"updated_at": "2026-12-23T03:21:15Z",
+"closed_at": "2026-12-23T03:21:13Z",
+"merged_at": "2026-12-23T03:21:13Z",
+"merge_commit_sha": "9eb18f031a72396caf442b111a987bf933edb8b0",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "item/P-005",
+"sha": "a46a675dbd9935bade7e5d59112994b2784fc9a9",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "6ccaf353c119dc4c8afedb35f57d0bc824e5c754",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "ready_for_review",
+"created_at": "2026-12-23T02:57:25Z"
+},
+{
+"event": "merged",
+"created_at": "2026-12-23T03:21:13Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-23T03:21:13Z"
+},
+{
+"event": "head_ref_deleted",
+"created_at": "2026-12-23T03:21:15Z"
+}
+]
+},
+{
+"pull": {
+"number": 612,
+"title": "The job that makes Service-Desk's ready-made list",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/612",
+"created_at": "2026-12-23T03:22:44Z",
+"updated_at": "2026-12-23T03:45:36Z",
+"closed_at": "2026-12-23T03:45:35Z",
+"merged_at": "2026-12-23T03:45:35Z",
+"merge_commit_sha": "3b53cb35d6c64d4b09192277fcb0890e1208a8f4",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "item/P-005",
+"sha": "b28f45ab4687e1180ec8d36d39992b0bbbd0b1d5",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "9eb18f031a72396caf442b111a987bf933edb8b0",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "ready_for_review",
+"created_at": "2026-12-23T03:27:15Z"
+},
+{
+"event": "merged",
+"created_at": "2026-12-23T03:45:35Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-23T03:45:35Z"
+},
+{
+"event": "head_ref_deleted",
+"created_at": "2026-12-23T03:45:36Z"
+}
+]
+},
+{
+"pull": {
+"number": 613,
+"title": "S-027: a new phone's timeline in seconds, and jumps that land where they say",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/613",
+"created_at": "2026-12-23T07:49:28Z",
+"updated_at": "2026-12-23T13:18:20Z",
+"closed_at": "2026-12-23T13:18:17Z",
+"merged_at": "2026-12-23T13:18:17Z",
+"merge_commit_sha": "a03522cccca3b3afda231e14771b7c5bee7dbfcc",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "item/P-005",
+"sha": "b4404b1d9a8b31be7e1079e6b3a08d68a6ac30de",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "3b53cb35d6c64d4b09192277fcb0890e1208a8f4",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "referenced",
+"created_at": "2026-12-23T08:00:22Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-23T08:08:42Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-23T09:15:04Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-23T09:15:04Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-23T09:15:05Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-23T09:15:05Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-23T09:15:59Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-23T09:16:00Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-23T09:16:00Z"
+},
+{
+"event": "head_ref_force_pushed",
+"created_at": "2026-12-23T09:16:02Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-23T09:28:37Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-23T10:13:09Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-23T11:31:14Z"
+},
+{
+"event": "ready_for_review",
+"created_at": "2026-12-23T11:31:16Z"
+},
+{
+"event": "merged",
+"created_at": "2026-12-23T13:18:17Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-23T13:18:17Z"
+},
+{
+"event": "head_ref_deleted",
+"created_at": "2026-12-23T13:18:20Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-24T11:10:56Z"
+}
+]
+},
+{
+"pull": {
+"number": 614,
+"title": "Check the quick lists every week, and try the glass bar on your iPhone",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/614",
+"created_at": "2026-12-23T14:14:04Z",
+"updated_at": "2026-12-23T14:36:42Z",
+"closed_at": "2026-12-23T14:36:40Z",
+"merged_at": "2026-12-23T14:36:40Z",
+"merge_commit_sha": "69906540472b5258e1183c68265ab1feeba1e187",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "item/P-005",
+"sha": "9aa54f0bb5b80f3a306b6bad4af872ef3f1cb1b6",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "a03522cccca3b3afda231e14771b7c5bee7dbfcc",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "ready_for_review",
+"created_at": "2026-12-23T14:22:36Z"
+},
+{
+"event": "merged",
+"created_at": "2026-12-23T14:36:40Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-23T14:36:40Z"
+},
+{
+"event": "head_ref_deleted",
+"created_at": "2026-12-23T14:36:42Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-23T14:42:17Z"
+}
+]
+},
+{
+"pull": {
+"number": 615,
+"title": "Service-Desk opens on a phone that kept a half-finished list",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/615",
+"created_at": "2026-12-23T15:22:59Z",
+"updated_at": "2026-12-23T17:45:19Z",
+"closed_at": "2026-12-23T17:45:17Z",
+"merged_at": "2026-12-23T17:45:17Z",
+"merge_commit_sha": "1d9bd2bd2e888f48fb72d323d9e9e07c5550a3ea",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "item/P-005",
+"sha": "4333281490789857bfb79a3a27ceb7bfd2bc9b9f",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "69906540472b5258e1183c68265ab1feeba1e187",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "referenced",
+"created_at": "2026-12-23T17:03:54Z"
+},
+{
+"event": "ready_for_review",
+"created_at": "2026-12-23T17:03:54Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-23T17:03:58Z"
+},
+{
+"event": "merged",
+"created_at": "2026-12-23T17:45:17Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-23T17:45:17Z"
+},
+{
+"event": "head_ref_deleted",
+"created_at": "2026-12-23T17:45:19Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-23T17:45:32Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-24T01:59:06Z"
+}
+]
+},
+{
+"pull": {
+"number": 616,
+"title": "Waiting times start when a question reaches main, and a new phone keeps its rows",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/616",
+"created_at": "2026-12-23T19:03:38Z",
+"updated_at": "2026-12-23T19:45:41Z",
+"closed_at": "2026-12-23T19:45:39Z",
+"merged_at": "2026-12-23T19:45:39Z",
+"merge_commit_sha": "15c9e2315a54538e476bea9fd0ac58ff04972e1d",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "item/P-005",
+"sha": "e2242452d486326c5f705d11c055c5faef1d9e8c",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "1d9bd2bd2e888f48fb72d323d9e9e07c5550a3ea",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "referenced",
+"created_at": "2026-12-23T19:11:03Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-23T19:11:06Z"
+},
+{
+"event": "ready_for_review",
+"created_at": "2026-12-23T19:35:32Z"
+},
+{
+"event": "merged",
+"created_at": "2026-12-23T19:45:39Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-23T19:45:40Z"
+},
+{
+"event": "head_ref_deleted",
+"created_at": "2026-12-23T19:45:41Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-23T19:51:07Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-24T00:28:53Z"
+}
+]
+},
+{
+"pull": {
+"number": 617,
+"title": "Pages come up to date in seconds again, and the list stays still while you read",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/617",
+"created_at": "2026-12-23T21:45:56Z",
+"updated_at": "2026-12-24T00:28:54Z",
+"closed_at": "2026-12-24T00:28:52Z",
+"merged_at": "2026-12-24T00:28:52Z",
+"merge_commit_sha": "98ad509516d231f7e2e3b0b8e2c2d832750041c7",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "item/P-005",
+"sha": "403e0fed3ce0df65ffdb84ca759eafa79f5b9978",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "15c9e2315a54538e476bea9fd0ac58ff04972e1d",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "renamed",
+"created_at": "2026-12-23T22:09:33Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-23T22:16:25Z"
+},
+{
+"event": "ready_for_review",
+"created_at": "2026-12-23T22:16:36Z"
+},
+{
+"event": "merged",
+"created_at": "2026-12-24T00:28:52Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-24T00:28:52Z"
+},
+{
+"event": "head_ref_deleted",
+"created_at": "2026-12-24T00:28:54Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-24T00:29:39Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-24T00:29:39Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-24T00:36:49Z"
+}
+]
+},
+{
+"pull": {
+"number": 618,
+"title": "The plan below Now stays while you read it, and typing isn't interrupted",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/618",
+"created_at": "2026-12-24T00:29:41Z",
+"updated_at": "2026-12-24T00:36:50Z",
+"closed_at": "2026-12-24T00:36:48Z",
+"merged_at": "2026-12-24T00:36:48Z",
+"merge_commit_sha": "b3a84ac3127c7633d6b69777718bdb0b198e1e9a",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "item/P-005",
+"sha": "a9535ce7f6b734603b041a8aac63a0728e922dc4",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "98ad509516d231f7e2e3b0b8e2c2d832750041c7",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "ready_for_review",
+"created_at": "2026-12-24T00:29:44Z"
+},
+{
+"event": "merged",
+"created_at": "2026-12-24T00:36:48Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-24T00:36:48Z"
+},
+{
+"event": "head_ref_deleted",
+"created_at": "2026-12-24T00:36:50Z"
+}
+]
+},
+{
+"pull": {
+"number": 619,
+"title": "The desk's code comes as 3 files instead of 67, so it opens sooner on a weak signal",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/619",
+"created_at": "2026-12-24T00:37:27Z",
+"updated_at": "2026-12-24T00:59:30Z",
+"closed_at": "2026-12-24T00:59:27Z",
+"merged_at": "2026-12-24T00:59:27Z",
+"merge_commit_sha": "75d446e04fd75c7b970858ff31754f7ede2d9cfd",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "item/P-005",
+"sha": "bcd2401e75e1179a89da00f187acb3b1508bda06",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "b3a84ac3127c7633d6b69777718bdb0b198e1e9a",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "ready_for_review",
+"created_at": "2026-12-24T00:37:30Z"
+},
+{
+"event": "merged",
+"created_at": "2026-12-24T00:59:27Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-24T00:59:27Z"
+},
+{
+"event": "head_ref_deleted",
+"created_at": "2026-12-24T00:59:30Z"
+}
+]
+},
+{
+"pull": {
+"number": 620,
+"title": "A page no longer stays grey when the phone stops its background work",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/620",
+"created_at": "2026-12-24T01:34:35Z",
+"updated_at": "2026-12-24T01:59:06Z",
+"closed_at": "2026-12-24T01:59:05Z",
+"merged_at": "2026-12-24T01:59:05Z",
+"merge_commit_sha": "5fc253f324b6c544ff22bb91e846f28c01a8f1be",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "item/P-005",
+"sha": "b18b76e4a6666843ea1b27b29d3ba4cfb3809dcb",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "75d446e04fd75c7b970858ff31754f7ede2d9cfd",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "ready_for_review",
+"created_at": "2026-12-24T01:35:38Z"
+},
+{
+"event": "merged",
+"created_at": "2026-12-24T01:59:05Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-24T01:59:05Z"
+},
+{
+"event": "head_ref_deleted",
+"created_at": "2026-12-24T01:59:06Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-24T02:03:13Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-24T09:22:26Z"
+}
+]
+},
+{
+"pull": {
+"number": 621,
+"title": "What needs you is one tap away, in clearer cards and lighter glass",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/621",
+"created_at": "2026-12-24T02:34:25Z",
+"updated_at": "2026-12-24T04:12:30Z",
+"closed_at": "2026-12-24T04:12:29Z",
+"merged_at": "2026-12-24T04:12:29Z",
+"merge_commit_sha": "cab277a7a8c3ed1e219f319f7a72052cb3fe41e6",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "item/P-005",
+"sha": "8dae338e65682ba468a293b2800138ee49854291",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "5fc253f324b6c544ff22bb91e846f28c01a8f1be",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "ready_for_review",
+"created_at": "2026-12-24T03:15:31Z"
+},
+{
+"event": "merged",
+"created_at": "2026-12-24T04:12:29Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-24T04:12:29Z"
+},
+{
+"event": "head_ref_deleted",
+"created_at": "2026-12-24T04:12:30Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-24T04:19:44Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-24T09:22:26Z"
+}
+]
+},
+{
+"pull": {
+"number": 622,
+"title": "Service-Desk's page no longer stays grey for two minutes",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/622",
+"created_at": "2026-12-24T04:44:22Z",
+"updated_at": "2026-12-24T11:10:57Z",
+"closed_at": "2026-12-24T11:10:55Z",
+"merged_at": "2026-12-24T11:10:55Z",
+"merge_commit_sha": "970b85330a22356f1382cb1f5c01359ef7a110fd",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "item/P-005",
+"sha": "89f398c0abe8619154c7d02d0660143920d79089",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "cab277a7a8c3ed1e219f319f7a72052cb3fe41e6",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "ready_for_review",
+"created_at": "2026-12-24T07:34:39Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-24T09:22:26Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-24T09:22:26Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-24T09:22:26Z"
+},
+{
+"event": "merged",
+"created_at": "2026-12-24T11:10:55Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-24T11:10:55Z"
+},
+{
+"event": "head_ref_deleted",
+"created_at": "2026-12-24T11:10:57Z"
+}
+]
+},
+{
+"pull": {
+"number": 623,
+"title": "Your pull requests on the branch map",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/623",
+"created_at": "2026-12-24T11:14:21Z",
+"updated_at": "2026-12-24T12:04:17Z",
+"closed_at": "2026-12-24T12:04:16Z",
+"merged_at": "2026-12-24T12:04:16Z",
+"merge_commit_sha": "0640a1fe01b5335e6fd306b70760c952da2d6231",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "item/P-005",
+"sha": "b7017772cbb8357331f3b4ad7c33fe13d9cff383",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "970b85330a22356f1382cb1f5c01359ef7a110fd",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "referenced",
+"created_at": "2026-12-24T11:15:02Z"
+},
+{
+"event": "ready_for_review",
+"created_at": "2026-12-24T11:21:29Z"
+},
+{
+"event": "merged",
+"created_at": "2026-12-24T12:04:16Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-24T12:04:16Z"
+},
+{
+"event": "head_ref_deleted",
+"created_at": "2026-12-24T12:04:17Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-24T12:04:23Z"
+}
+]
+},
+{
+"pull": {
+"number": 624,
+"title": "Slow downloads on Service-Desk's page are no longer thrown away",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/624",
+"created_at": "2026-12-24T13:21:01Z",
+"updated_at": "2026-12-24T14:50:22Z",
+"closed_at": "2026-12-24T14:50:19Z",
+"merged_at": "2026-12-24T14:50:19Z",
+"merge_commit_sha": "1ed9477d644019e3e6c42eb3ccf89a0611430cf2",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "item/P-005",
+"sha": "801c9c0c14af1f2aa6bf77cb402d35cf85634bc3",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "0640a1fe01b5335e6fd306b70760c952da2d6231",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "referenced",
+"created_at": "2026-12-24T13:21:05Z"
+},
+{
+"event": "ready_for_review",
+"created_at": "2026-12-24T13:50:34Z"
+},
+{
+"event": "merged",
+"created_at": "2026-12-24T14:50:19Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-24T14:50:19Z"
+},
+{
+"event": "head_ref_deleted",
+"created_at": "2026-12-24T14:50:22Z"
+}
+]
+},
+{
+"pull": {
+"number": 625,
+"title": "Service-Desk's history comes packed smaller",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/625",
+"created_at": "2026-12-24T15:56:55Z",
+"updated_at": "2026-12-24T17:15:32Z",
+"closed_at": "2026-12-24T17:15:30Z",
+"merged_at": "2026-12-24T17:15:30Z",
+"merge_commit_sha": "3cfe4c7e1b38582adcb015dcf95263b29dd1cb14",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "item/P-005",
+"sha": "e7d66a3b6360d71fbadbc62e4b5f76e73185fdf6",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "1ed9477d644019e3e6c42eb3ccf89a0611430cf2",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "referenced",
+"created_at": "2026-12-24T16:54:37Z"
+},
+{
+"event": "ready_for_review",
+"created_at": "2026-12-24T17:05:11Z"
+},
+{
+"event": "merged",
+"created_at": "2026-12-24T17:15:30Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-24T17:15:30Z"
+},
+{
+"event": "head_ref_deleted",
+"created_at": "2026-12-24T17:15:32Z"
+}
+]
+},
+{
+"pull": {
+"number": 626,
+"title": "Service-Desk's job makes the smaller history file",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/626",
+"created_at": "2026-12-24T17:18:24Z",
+"updated_at": "2026-12-24T18:28:13Z",
+"closed_at": "2026-12-24T18:28:10Z",
+"merged_at": "2026-12-24T18:28:10Z",
+"merge_commit_sha": "ff8fdfc8cfaf0e7cf8f1bc22c9acc28a9ad3f947",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "item/P-005",
+"sha": "6585eb75a6340aeae95aa67ed125025e6652aaf2",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "3cfe4c7e1b38582adcb015dcf95263b29dd1cb14",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "referenced",
+"created_at": "2026-12-24T17:19:21Z"
+},
+{
+"event": "ready_for_review",
+"created_at": "2026-12-24T18:22:31Z"
+},
+{
+"event": "merged",
+"created_at": "2026-12-24T18:28:10Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-24T18:28:10Z"
+},
+{
+"event": "head_ref_deleted",
+"created_at": "2026-12-24T18:28:13Z"
+}
+]
+},
+{
+"pull": {
+"number": 627,
+"title": "The buttons fade as you scroll, and the branch map reaches the top (S-031)",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/627",
+"created_at": "2026-12-24T21:48:04Z",
+"updated_at": "2026-12-25T00:23:48Z",
+"closed_at": "2026-12-25T00:23:46Z",
+"merged_at": "2026-12-25T00:23:46Z",
+"merge_commit_sha": "bc72bc911e65a624eb69ec93f0fcc9ca53f4b47d",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "item/P-005",
+"sha": "cc2b10fd79dd9d51fffa297a6dfb931083da4a8e",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "ff8fdfc8cfaf0e7cf8f1bc22c9acc28a9ad3f947",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "referenced",
+"created_at": "2026-12-24T21:49:29Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-24T22:51:16Z"
+},
+{
+"event": "ready_for_review",
+"created_at": "2026-12-24T23:23:43Z"
+},
+{
+"event": "merged",
+"created_at": "2026-12-25T00:23:46Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-25T00:23:46Z"
+},
+{
+"event": "head_ref_deleted",
+"created_at": "2026-12-25T00:23:48Z"
+}
+]
+},
+{
+"pull": {
+"number": 628,
+"title": "Service-Desk's newest steps show first (S-032)",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/628",
+"created_at": "2026-12-25T05:02:55Z",
+"updated_at": "2026-12-25T14:29:44Z",
+"closed_at": "2026-12-25T14:29:42Z",
+"merged_at": "2026-12-25T14:29:42Z",
+"merge_commit_sha": "70bc863cf5c6772d84de87056e7107b55e4b84f6",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "item/P-005",
+"sha": "f23ff44acd97001f22a9799c942dabb0e5eb3431",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "bc72bc911e65a624eb69ec93f0fcc9ca53f4b47d",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "referenced",
+"created_at": "2026-12-25T14:04:40Z"
+},
+{
+"event": "ready_for_review",
+"created_at": "2026-12-25T14:05:26Z"
+},
+{
+"event": "merged",
+"created_at": "2026-12-25T14:29:42Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-25T14:29:42Z"
+},
+{
+"event": "head_ref_deleted",
+"created_at": "2026-12-25T14:29:44Z"
+}
+]
+},
+{
+"pull": {
+"number": 629,
+"title": "Service-Desk's list starts with its newest steps",
+"state": "closed",
+"draft": false,
+"author_association": "OWNER",
+"html_url": "https://github.com/shumpmaster/Service-Desk/pull/629",
+"created_at": "2026-12-25T17:04:37Z",
+"updated_at": "2026-12-25T17:12:36Z",
+"closed_at": "2026-12-25T17:12:34Z",
+"merged_at": "2026-12-25T17:12:34Z",
+"merge_commit_sha": "21375b97b6406d9541a4021ecaae31075b3f869d",
+"body": "",
+"user": {
+"login": "shumpmaster"
+},
+"head": {
+"ref": "item/P-005",
+"sha": "f4ccaaee383de20bb9cba77719bb818e6e666d2d",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+},
+"base": {
+"ref": "main",
+"sha": "70bc863cf5c6772d84de87056e7107b55e4b84f6",
+"repo": {
+"full_name": "shumpmaster/Service-Desk",
+"private": false
+}
+}
+},
+"events": [
+{
+"event": "referenced",
+"created_at": "2026-12-25T17:09:31Z"
+},
+{
+"event": "ready_for_review",
+"created_at": "2026-12-25T17:09:32Z"
+},
+{
+"event": "referenced",
+"created_at": "2026-12-25T17:10:15Z"
+},
+{
+"event": "merged",
+"created_at": "2026-12-25T17:12:34Z"
+},
+{
+"event": "closed",
+"created_at": "2026-12-25T17:12:34Z"
+},
+{
+"event": "head_ref_deleted",
+"created_at": "2026-12-25T17:12:36Z"
+}
+]
+}
+]
+}

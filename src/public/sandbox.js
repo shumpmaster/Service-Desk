@@ -5431,6 +5431,7 @@ export function startSandbox(opts = {}) {
   const desk = createDesk({ config: CONFIG, call, clock, store, pullsStore, waitsStore, pageStore, isVisible, onChange: () => render(), j11: true,
     // S-027 AC6: a step shows on the timeline's places as its own records land; the core's screens draw at each read's end
     onPart: () => { if (nav.route.kind === 'tl') render(); },
+    onTimeline: () => nav.route.kind === 'tl', // S-034 AC4: the only screens that show when a pull request was marked ready
     ready, builtForm: BUILT_FORM, logStore: store, isOnline: () => typeof navigator === 'undefined' || navigator.onLine !== false,
     startedAt: typeof performance === 'undefined' ? null : Date.now() - performance.now(),
     painted: oncePainted,

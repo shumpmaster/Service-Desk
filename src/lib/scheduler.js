@@ -22,6 +22,8 @@ import { endedInList } from './sessionevents.js';
 
 // J12 (2026-10-16): the pull-request read counts 5 of a blob call's budget of 25.
 export const PULLS_COST = 5;
+const MOVES_COST = 2; // S-034: a pull request's moves to ready (github.js MOVES_COST), and the most a call asks
+const MAX_MOVES_PRS = 8;
 
 export const POLL_MS = 60_000;
 export const STALE_MS = 180_000;
@@ -94,6 +96,7 @@ export const openedFile = (path) => GATE_CASE_RE.test(path) || /^questions\/[^/]
 export const ASKING_KEY = 'desk-asking-v1';
 // J20: an open pull request's files are read once per head sha; a failed read is tried again after this.
 export const FILES_RETRY_MS = 5 * 60_000;
+const MOVES_RETRY_MS = 15 * 60_000; // S-034 AC4: a pull request's moves to ready, where GitHub refused them
 export const FILES_PER_CALL = 10;
 // AC77: before an answer link opens, a project read more than this long ago is read again first.
 export const RECHECK_AFTER_MS = 30_000;
@@ -734,6 +737,57 @@ export function createDesk(opts) {
     }
     return { deployments: deployments.slice(0, cut), deploymentStatuses: deploymentStatuses.slice(0, cut) };
   }
+  /**
+   * S-034 AC4: the listed pull requests whose moves to ready are to be read now: one not read in this opening, or whose
+   * `updated_at` moved since; a read GitHub refused is asked again only MOVES_RETRY_MS later. `st.moves` holds them:
+   * number -> { at (the `updated_at` they were read at, undefined before any), list, refusedAt }.
+   */
+  function movesDue(st) {
+    if (!opts.j11) return [];
+    const held = (st.moves = st.moves || new Map());
+    return pullsOf(st).filter((pr) => {
+      if (!classifyPull(pr, st.project).flagged) return false;
+      const m = held.get(pr.number);
+      return !m || (m.at !== pr.updatedAt && (m.refusedAt == null || clock.now() - m.refusedAt >= MOVES_RETRY_MS));
+    });
+  }
+  /**
+   * Those moves, in a call of their own, never waited for, so that one GitHub is slow to give, or refuses, holds up
+   * nothing else. It counts in the cycle's cap and leaves `keep` of it, so that a time never costs a row: it is asked for
+   * once an opening's rows are in, else at the cycle's end, and where that had no room (`movesLate`) first in the next. The last moves read stay until the new are in; a call
+   * that stopped before GitHub was asked is no refusal.
+   */
+  async function movesPhase(st, keep = 0) {
+    if (st.movesOut) return;
+    st.movesOut = true;
+    try {
+      for (let ok = true; ok;) {
+        const pulls = movesDue(st).slice(0, MAX_MOVES_PRS);
+        // while the page fills from a set, the calls that read what is newer than the set are kept for it
+        if (!pulls.length || callsLeft(st) <= Math.max(keep, filling(st) && !(st.page.set && st.page.done()) ? NEWER_CALLS : 0)) return;
+        st.blobCalls++;
+        st.cycleBlobCalls = (st.cycleBlobCalls || 0) + 1;
+        const res = await call('/api/blobs', { project: st.project.name, blobs: [], history: [], moves: pulls.map((pr) => pr.number) });
+        const r = res.ok && res.json ? res.json : null;
+        ok = Boolean(r) && r.state === 'ok';
+        if (r && r.reason === 'rate-limit' && r.retryAfter) st.retryUntil = Math.max(st.retryUntil, clock.now() + r.retryAfter * 1000);
+        for (const pr of pulls) {
+          const a = r && r.moves ? r.moves[pr.number] : null;
+          if (a && a.ok) st.moves.set(pr.number, { at: pr.updatedAt, list: a.moves, refusedAt: null });
+          else if (a || ok) st.moves.set(pr.number, { ...st.moves.get(pr.number), refusedAt: clock.now() });
+        }
+        // a refused read changes nothing on the screen
+        if (pulls.some((pr) => (st.moves.get(pr.number) || {}).at === pr.updatedAt)) desk.redraw();
+      }
+    } finally {
+      st.movesOut = false;
+    }
+  }
+  /** A project's pull requests' moves as read in this opening, by number (tl-waiting.js `pullEvents`); one not read is left out. */
+  desk.movesOf = (name) => {
+    const st = states.get(name);
+    return Object.fromEntries([...((st && st.moves) || [])].filter(([, m]) => m.list).map(([n, m]) => [n, m.list]));
+  };
   /** The deployments reads not answered that no waiting run needs any more are forgotten: a later run's are its own (S-023 AC3). */
   function forgetDeploys(st) {
     const failed = st.deploys && st.deploys.failed;
@@ -1433,7 +1487,7 @@ export function createDesk(opts) {
   }
   /** One project's own reads still to make, priced by kind (S-026 AC1's Words); `need` its `missing` if already counted. */
   function ownPrice(st, need0) {
-    const p = { records: 0, pulls: 0, extras: 0, commits: 0, deploys: 0, verdicts: 0, waited: 0, jobs: 0, poll: 0, total: 0 };
+    const p = { records: 0, pulls: 0, extras: 0, commits: 0, deploys: 0, moves: 0, verdicts: 0, waited: 0, jobs: 0, poll: 0, total: 0 };
     p.poll = pollPrice(st);
     if (st.tree) {
       const need = need0 || missing(st);
@@ -1446,6 +1500,7 @@ export function createDesk(opts) {
       const cd = commitsDue(st);
       p.commits = (cd.first.length + cd.retry.length + cd.wait.length) * COMMITS_COST;
       p.deploys = deploysPrice(st);
+      p.moves = movesDue(st).length * MOVES_COST;
       p.verdicts = verdictsPrice(st);
       p.waited = waitedPrice(st);
       p.jobs = jobsPrice(st);
@@ -1455,7 +1510,7 @@ export function createDesk(opts) {
       // a missing card's further reads (S-023 AC3): a history with the two versions it can lead to
       p.records += cardReads(st).reduce((a, x) => a + (x.k === 'history' ? 3 : 1), 0);
     }
-    p.total = p.poll + p.records + p.pulls + p.extras + p.commits + p.deploys + p.verdicts + p.waited + p.jobs;
+    p.total = p.poll + p.records + p.pulls + p.extras + p.commits + p.deploys + p.moves + p.verdicts + p.waited + p.jobs;
     return p;
   }
   /**
@@ -2726,7 +2781,10 @@ export function createDesk(opts) {
     if (counting) {
       const bad = await countPhase(st);
       if (bad) return bad;
-    }
+      // the rows are in: then their times, with two calls kept for the stop record and the comparison below. A core screen
+      // shows none of these times, so there its own further reads go first
+      movesPhase(st, opts.onTimeline && !opts.onTimeline() ? 3 : 2).catch(() => {});
+    } else if (st.movesLate) movesPhase(st).catch(() => {});
     // S-027 AC9, AC4: then the stop record, and the page's comparison with main and its branches, in calls of their own
     if (st.project.repo === STOP_REPO) await readStop(counting && !st.pageWanted);
     const no = await comparePhase(st);
@@ -3055,6 +3113,10 @@ export function createDesk(opts) {
       st.pageAsOfVersion = st.page.version;
     }
     if (st.project.repo === STOP_REPO) readStop();
+    if (outcome.ok) {
+      st.movesLate = movesDue(st).length > 0 && !st.movesOut && callsLeft(st) <= 0;
+      movesPhase(st).catch(() => {});
+    }
     settled(st);
   }
   /** A cycle, or a page's further calls, at their end: what is read is kept and drawn, and the next is set. */

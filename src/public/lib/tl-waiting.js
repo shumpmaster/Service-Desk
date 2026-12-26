@@ -481,12 +481,11 @@ export function entriesOfModel(repo, model, ctx = {}) {
       out.push(withDue({ id: `deploy:${f.deploy.id}/${attempt == null ? NR : attempt}`, project: repo, kind: 'deploy', name: 'Deploy', title: f.title,
         open_key: waitKey(repo, 'deploy', f.deploy.id), holds_up: NR, event: null }, d, [], history));
     } else if (f.kind === 'pr') {
-      const due = iso(f.raisedAt);
-      const d = due ? dated(due) : needing(`pull request #${f.pr.number}'s opening`);
-      const e = withDue({ id: `pr:${f.pr.number}`, project: repo, kind: 'pull request', name: 'Pull request', title: f.title,
-        open_key: waitKey(repo, 'pr', f.pr.number), holds_up: holdsUpOf({ spec: specTrailer(f.pr, ctx.pullCommits) }, c2), event: eventId(repo, 'pull request', f.pr.number) }, d, [], history);
-      if (!e.needs) e.changed_at = prChangedAt(f.pr, e.due_at, ctx.pullEvents);
-      out.push(e);
+      const opened = iso(f.raisedAt);
+      // a pull request's moves to ready hold up nothing: until they are read it is listed with no time (S-034 AC4)
+      const d = opened ? dated(readySince(opened, ctx.pullEvents && ctx.pullEvents[String(f.pr.number)])) : needing(`pull request #${f.pr.number}'s opening`);
+      out.push(withDue({ id: `pr:${f.pr.number}`, project: repo, kind: 'pull request', name: 'Pull request', title: f.title,
+        open_key: waitKey(repo, 'pr', f.pr.number), holds_up: holdsUpOf({ spec: specTrailer(f.pr, ctx.pullCommits) }, c2), event: eventId(repo, 'pull request', f.pr.number) }, d, [], history));
     }
   }
   return out;
@@ -503,15 +502,14 @@ function specTrailer(pr, pullCommits) {
 }
 
 /**
- * A pull request's `changed_at` (J4): never before its current spell's start, its latest move to ready for review, or
- * `created_at` when its events show it never was a draft. Not recorded when the read holds none of its events.
+ * When a pull request's wait starts (S-034 AC4), its `due_at` and its `changed_at`: the last time it was marked ready, or
+ * its opening when its events show it never was a draft. Not recorded when the read holds none of its events.
  */
-function prChangedAt(pr, due, pullEvents) {
-  const ev = pullEvents && pullEvents[String(pr && pr.number)];
-  if (!Array.isArray(ev) || due === NR) return NR;
-  const ready = ev.filter((e) => e && e.event === 'ready_for_review' && Number.isFinite(ms(e.created_at))).map((e) => ms(e.created_at));
-  const start = ready.length ? Math.max(...ready) : ev.some((e) => e && e.event === 'convert_to_draft') ? NaN : ms(due);
-  return Number.isFinite(start) ? iso(new Date(Math.max(start, ms(due)))) : NR;
+function readySince(opened, events) {
+  if (!Array.isArray(events)) return NR;
+  const ready = events.filter((e) => e && e.event === 'ready_for_review' && Number.isFinite(ms(e.created_at))).map((e) => ms(e.created_at));
+  if (ready.length) return iso(new Date(Math.max(...ready)));
+  return events.some((e) => e && e.event === 'convert_to_draft') ? NR : opened;
 }
 
 /**
@@ -676,6 +674,33 @@ export function ranked(entries) {
   const byRank = [...withOrder].sort(rankCompare);
   byRank.forEach((e, i) => { e.rank = i + 1; });
   return byRank;
+}
+
+/**
+ * L-0217: the rows of a waiting list on the screen, in the order it was opened with: a time that lands is on its card,
+ * and moves it only once the list is opened again. `shown`: card -> the time it was first shown with, from this opening
+ * of the list (an empty Map at its start); a card that comes takes its place by J4's rank among them.
+ */
+export function heldOrder(rows, shown) {
+  const due = heldTimes(rows, shown);
+  const as = new Map(rows.map((e) => [e, { ...e, due_at: due(e) }]));
+  return [...rows].sort((a, b) => rankCompare(as.get(a), as.get(b)));
+}
+
+/** The same for home's project cards (`home`, tl-home.js homeModel's): by the longest wait in each, as first shown since home was opened. */
+export function heldProjects(home, shown) {
+  const due = heldTimes(home.rows, shown);
+  const since = new Map(home.waitingProjects.map((p) => [p, Math.min(...p.waiting.map((e) => ms(due(e))).filter(Number.isFinite))]));
+  return home.projects.filter((p) => since.has(p)).sort((a, b) => since.get(a) - since.get(b));
+}
+
+/** The time a row was first shown with, by `shown`, which forgets a row that went and learns one that came. */
+function heldTimes(rows, shown) {
+  const key = (e) => `${e.project}|${e.id}`;
+  const now = new Set(rows.map(key));
+  for (const k of [...shown.keys()]) if (!now.has(k)) shown.delete(k);
+  for (const e of rows) if (!shown.has(key(e))) shown.set(key(e), e.due_at);
+  return (e) => shown.get(key(e));
 }
 
 /**

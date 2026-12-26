@@ -232,6 +232,8 @@ export function fakeServer(repos, config, clock) {
         extra.files[n] = pages;
       }
     }
+    // S-034 J2: each asked pull request's moves to ready: none, so never a draft.
+    if (Array.isArray(body.moves)) extra.moves = Object.fromEntries(body.moves.map((n) => [n, { ok: true, moves: [] }]));
     // From 2026-10-20 (J24, AC82): `commits`, each pull request's commits from the repository's
     // `prCommits[n]` (a list in REST's form), 100 to a page, at most 3 pages; `commitsFail` names
     // numbers that fail (a null answer), `commitsCalls` records each call's numbers.

@@ -209,6 +209,22 @@ test('S-028 AC4, AC5: a tap opens the panel, a dialog whose heading takes the fo
   } finally { p.end(); }
 });
 
+test('L-0217: the open panel keeps its order as times land, and takes today\'s at once when the desk is shown again after a while away', () => {
+  const p = page();
+  try {
+    const at = (due) => homeModel({ now: NOW, projects: [{ project: SD, read: { ok: NOW, failed: null }, events: [] }], waiting: ranked(['a', 'b'].map((id) => ({ ...step(id), due_at: due[id] || NR }))) });
+    const cards = () => all(p.layer(), '[data-wait]').map((x) => x.getAttribute('data-wait')).join('');
+    p.draw(at({}));
+    p.float.again();
+    p.tap(p.bar());
+    assert.equal(cards(), 'ab');
+    p.draw(at({ a: '2026-12-23T10:00:00Z', b: '2026-12-23T09:00:00Z' }));
+    assert.equal(cards(), 'ab');
+    p.float.again();
+    assert.equal(cards(), 'ba');
+  } finally { p.end(); }
+});
+
 test('S-028 AC4: drawing in place keeps each element that stays, in order, and takes away what went', () => {
   const p = page();
   try {

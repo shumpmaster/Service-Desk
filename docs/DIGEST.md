@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-26: 117 active rulings and 0 kills, from 226 ledger entries.
+As of 2026-12-26: 114 active rulings and 0 kills, from 227 ledger entries.
 
 ## Active rulings
 
@@ -54,9 +54,6 @@ As of 2026-12-26: 117 active rulings and 0 kills, from 226 ledger entries.
 | L-0117 | The next session starts on the model the owner chooses and every helper runs on it: no agent file in .claude/agents names a model, none … | 2026-12-21 | never |
 | L-0120 | The Builder builds Needs you now: Waiting on you, from the waiting list home's priority list draws, and AC54's empty case. Its answered list and … | 2026-12-21 | never |
 | L-0121 | (1) A ledger entry lists by name every later-work test that may be red at M7; any red test not on it blocks the merge. … | 2026-12-21 | never |
-| L-0122 | The portfolio's events are a recorded gap in M7. Until they are read, its page says plainly that the desk keeps no list of its … | 2026-12-21 | never |
-| L-0123 | Recorded gaps in M7, joined as the next item after it: checks and deploys; library facts being filed; the separate commits on branches not yet … | 2026-12-22 | never |
-| L-0129 | M7 may be accepted without the sessions at work and the count of quiet projects. The gap joins the next item after M7, beside L-0121, … | 2026-12-22 | never |
 | L-0134 | Approved, yes to all four. S-027 is frozen at draft 5 with no criterion changed, and with it the changes to frozen criteria and to … | 2026-12-22 | never |
 | L-0135 | Still in force from the phone try: M7 is not accepted until the owner has tried the fix. S-027 covers the quick first open, by … | 2026-12-22 | never |
 | L-0142 | Made again as things stood when the set was made, by specs/_S-027-weekly-comparison.md. A difference that can't be shown right still withdraws, as AC9 says. No … | 2026-12-23 | never |
@@ -86,9 +83,9 @@ As of 2026-12-26: 117 active rulings and 0 kills, from 226 ledger entries.
 | L-0211 | "Option A - approved". S-034 (draft 3) is frozen, with the changed words in its "What this changes". Built and merged before M7 is offered … | 2026-12-25 | never |
 | L-0218 | Yes. While such a list is on the screen, three approved sentences give way: S-034 AC4 (a pull request without a time stands after those … | 2026-12-26 | never |
 | L-0219 | Option C, planned right after M7. The mockup is "Timeline list: clearer sections", 26 December 2026. | 2026-12-26 | never |
-| L-0220 | Their work is on main (#630 the last), and the owner's words stand in them. Still in force: S-027 J2's list version rule for every … | 2026-12-26 | never |
 | L-0223 | "A". "Spec review" stays for a review of a plan; every other review says "Review", with a line on its sheet that is true of … | 2026-12-26 | never |
 | L-0227 | "I accept M7 with the gaps listed". M7 is reached on 26 December 2026 (decisions/questions/P-005-m7-accept.md, #633). The next work is design C's plan (L-0219), then … | 2026-12-26 | never |
+| L-0228 | "A for all 3". 1A: the newest two weeks first, older steps grey until checked. 2A: after 24 hours with nothing recorded. 3A: each pull … | 2026-12-26 | never |
 
 ### project
 | ID | Decision | Since | Expires |

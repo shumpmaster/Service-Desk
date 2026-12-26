@@ -66,7 +66,7 @@ The owner's yes covers the ones the plan names (specs/S-036.md, "Locked tests th
 
 - **Named by S-037, not by this plan:** S-033/s033d-job.test.mjs:35 knows only today's outputs of the first job, so it can't read a workflow that hands on a small file. It changes with S-037's checks; both plans go live together.
 
-- **Older checks that these rules would turn and the plan doesn't name** wait for the owner's word: S-018/d2-t11.mjs:82 and :104, S-027/s027-count.test.mjs:99-101, S-027/s027-jumps.test.mjs:66-74, S-031/s031-screens.test.mjs:17-22, S-032/s032-wrong.test.mjs:34 and S-034/s034-ready.test.mjs:21-34.
+- **Older checks that these rules turn and the plan doesn't name,** changed on the owner's "Yes to all recommendations" of 26 December 2026 (L-0230): S-018/d2-t11.mjs:82 and :104, S-027/s027-count.test.mjs:99-101, S-027/s027-jumps.test.mjs:66-74, S-031/s031-screens.test.mjs:17-22, S-032/s032-wrong.test.mjs:34 and S-034/s034-ready.test.mjs:21-34.
 
 ## The proof
 - **s036-look:** a stand-in drew the plan's folds on today's page. The right one passes; red tags drawn grey, a failed step without its band, a coloured row, a pushed-down page, a mark added to the map and words drawn while the list is grey are each caught.

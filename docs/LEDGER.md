@@ -3285,3 +3285,17 @@ options_considered: none
 decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
 proposed_by: builder
 reversibility: reversible
+
+## L-0233 — The 15 rows L-0232 speaks of are reviews, not "drafted" and "frozen" steps
+date: 2026-12-26
+type: correction
+spec: S-035
+scope: P-005
+expires: never
+asked: Which 15 rows did the first count of the operating model leave out?
+decision: Reviews filed under a pull request's number whose source is GitHub's page of the file, not the bare path. They belong in cards by the plan's second point. The figure 384 stands, and so does the rule; L-0232 gave the wrong rows and the wrong point for them.
+licenses_next: J1's checks read both forms as filed under that number
+options_considered: none
+decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
+proposed_by: check-author
+reversibility: reversible

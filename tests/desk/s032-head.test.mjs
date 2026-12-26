@@ -315,6 +315,18 @@ test('AC4: a step an address names and the head does not hold is named, as still
   assert.equal(model({ built: HEAD.built }, HEAD.facts, { event: WAITS }).target, WAITS);
 });
 
+test('AC4 (L-0223): a review still loading is called a spec review where its address alone says so, else a review', () => {
+  const say = (at) => { const id = `${REPO}/review/${at}`; const m = model({ built: HEAD.built }, HEAD.facts, { event: id }); m.stepLoading = id; return text(all(pageNode(m), 'tl-step-loading')); };
+  for (const at of ['reviews/S-009/plan.md', 'reviews/S-009/plan.md#round-7', 'reviews/M3B/_plan-review-r2-verbatim.md', 'reviews/M3B/_plan-critic-r1-verbatim.md', 'reviews/S-009/_plan-rounds-1-3.md#round-4',
+    'reviews/7/_plan-review-s012r-round1-verbatim.md', 'reviews/7/_confirmation-review-s013-1.md', 'reviews/S-035/_draft5-plan-review-round1-verbatim.md', 'reviews/20/reviewer.md#summary-4-S-017-plan-1']) {
+    assert.equal(say(at), `Spec review ${at} is still loading, so this is Now.`);
+  }
+  for (const at of ['reviews/18/owner.md', 'reviews/18/reviewer.md', 'reviews/20/reviewer.md#summary-4-S-017-build-1', 'reviews/M3E/_stage-g4-review-r1-verbatim.md', 'reviews/S-001-desk-v2/_critic-round1-verbatim.md',
+    'reviews/S-029/_triage-plan-stop-rule-verbatim.md', 'triage/P-005-S-016-round3.md', 'dispatch-log/2026-12.jsonl:4']) {
+    assert.equal(say(at), `Review ${at} is still loading, so this is Now.`);
+  }
+});
+
 test('AC4: the filter comes with the whole list, and one the owner had on is not lost meanwhile', () => {
   const view = { map: { cut: 'merges', off: new Set() } };
   const some = pageNode(model({ built: HEAD.built }, HEAD.facts, { view }));

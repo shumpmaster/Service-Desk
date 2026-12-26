@@ -1180,14 +1180,13 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   const keyOf = (el) => (el.getAttribute('data-event') ? `event ${el.getAttribute('data-event')}` : `row ${el.getAttribute('data-row')}`);
   const rowAtPointer = () => {
     const y = centreY(window, document);
-    let best = null;
-    for (const el of document.querySelectorAll('.tl-list [data-row]')) {
-      const r = el.getBoundingClientRect();
-      if (r.top <= y && r.bottom >= y && r.height && (!best || r.height < best.height)) best = { row: keyOf(el), off: r.top - y, height: r.height };
-    }
-    if (!best) return {};
-    // its time finds its nearest neighbour once the list no longer holds it; a heading's is the first event's under it
     const evs = [...document.querySelectorAll('.tl-list [data-row]')];
+    const it = crossed(evs, y);
+    if (!it) return {};
+    // between two rows, the one below: a row above the line would be put back on it (putBack)
+    const el = boxOf(it.el).bottom >= y ? it.el : evs.slice(evs.indexOf(it.el) + 1).find((x) => boxOf(x).height) || it.el;
+    const best = { row: keyOf(el), off: el.getBoundingClientRect().top - y };
+    // its time finds its nearest neighbour once the list no longer holds it; a heading's is the first event's under it
     const at = evs.findIndex((x) => keyOf(x) === best.row);
     const near = evs.slice(Math.max(0, at)).find((x) => x.getAttribute('data-event')) || evs.slice(0, Math.max(0, at)).reverse().find((x) => x.getAttribute('data-event'));
     const e = near && shownPlace.page.events.find((x) => x.id === near.getAttribute('data-event'));
@@ -1492,6 +1491,14 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   /** Checklist 16: the long words that run past three lines show their fade and their button. */
   const markLong = () => {
     if (typeof document === 'undefined' || !document.querySelectorAll) return;
+    // S-035: a lone row's pull request number takes the line under the kind where it doesn't fit before the time; where the
+    // time doesn't fit on the first line either, the two stand together on the second, the time last
+    const firsts = [...document.querySelectorAll('.tl-ev .prn')].map((x) => x.parentNode);
+    const low = ({ children: c }) => c[c.length - 1].offsetTop > c[0].offsetTop + 12;
+    for (const x of firsts) x.classList.remove('two');
+    const lows = firsts.filter(low);
+    for (const x of lows) x.classList.add('two');
+    for (const x of lows.filter(low)) x.classList.remove('two');
     const words = [];
     for (const b of document.querySelectorAll('[data-long]')) {
       if (b.classList.contains('on')) continue;
@@ -1500,34 +1507,50 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     }
     // read all, then write all: a long list is laid out once. In a list row the words stay whole where the fade and its
     // button would take as much room as the words do; a sheet's heading always keeps to three lines
-    const over = words.map((b) => [b, b.scrollHeight, b.clientHeight]).filter(([b, all, shown]) => {
+    // a step's button stands at the end of its who line, where it takes no room, so those words are always cut (S-035 AC3)
+    const buttonOf = (b) => b.parentNode.querySelector(`[data-whole="${CSS.escape(b.getAttribute('data-long'))}"]`);
+    const over = words.map((b) => [b, b.scrollHeight, b.clientHeight, buttonOf(b)]).filter(([b, all, shown, button]) => {
       const cut = all > shown + 1;
       b.classList[cut ? 'add' : 'remove']('cut');
-      if (b.nextElementSibling) b.nextElementSibling.hidden = !cut;
-      return cut && b.nextElementSibling && b.closest('.tl-ev');
+      if (button) button.hidden = !cut;
+      return cut && button && b.closest('.tl-ev') && !button.closest('.who');
     });
     if (!over.length) return;
-    const button = over[0][0].nextElementSibling.offsetHeight;
-    for (const [b, all, shown] of over) {
-      if (all > shown + button) continue;
+    const room = over[0][3].offsetHeight;
+    for (const [b, all, shown, button] of over) {
+      if (all > shown + room) continue;
       b.classList.add('whole');
       b.classList.remove('cut');
-      b.nextElementSibling.hidden = true;
+      button.hidden = true;
     }
+  };
+  /**
+   * The smallest of `els` the line at `y` crosses, or null; where that is a level and the line is under its heading, on a
+   * card's heading or a gap between its rows, the nearest row (S-035).
+   */
+  const crossed = (els, y) => {
+    let best = null;
+    for (const el of els) {
+      const r = el.getBoundingClientRect();
+      if (r.height && r.top <= y && r.bottom >= y && (!best || r.height < best.h)) best = { el, h: r.height };
+    }
+    if (!best || !best.el.classList.contains('tl-lv') || boxOf(best.el).bottom >= y) return best;
+    let near = null;
+    for (const el of els) {
+      const r = boxOf(el);
+      const off = Math.max(r.top - y, y - r.bottom);
+      if (r.height && (!near || off < near.off)) near = { el, off, h: r.height };
+    }
+    return near;
   };
   /** FixedCentre: the smallest row the centre line crosses takes the light wash; in Ahead, its own rows do (v53), the nearest between two. */
   const markCentre = () => {
     const list = typeof document === 'undefined' ? null : document.querySelector('.tl-list');
     if (!list) return;
     const y = centreY(window, document); // between the floating band and the tab bar (FixedCentre; piece 11)
-    let best = null;
     const els = [...list.querySelectorAll('[data-row]')];
     const under = belowStill(els, y);
-    if (under >= 0) best = { el: els[under], h: 0 };
-    else for (const el of els) {
-      const r = el.getBoundingClientRect();
-      if (r.top <= y && r.bottom >= y && (!best || r.height < best.h)) best = { el, h: r.height };
-    }
+    let best = under >= 0 ? { el: els[under], h: 0 } : crossed(els, y);
     if (best && best.el.classList.contains('tl-ahead')) {
       let near = null;
       for (const el of best.el.querySelectorAll('[data-ahk]')) {

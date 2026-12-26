@@ -42,7 +42,7 @@ import { bellNode, newCountNode, newDotNode, isNew, holdsNew } from './tl-bell.j
 import { textOf } from './tl-shell.js';
 import { SESSION_ITEMS, sessionIdOf, placedSessions, listedEvents } from './sessionevents.js';
 import { summaryNode, summaryLine, aboutSheet, aheadNode, milestoneSheet, planOf, purposeOf, cantSinceOf, noListName } from './tl-ahead.js';
-import { eventSheet, handoverCard, waitSheet, readerNode, keyNode, sessionPlaces, sessionNameOf, sessionTagOf, itTookOf, kindWord, refOf, NR as SNR,
+import { eventSheet, handoverCard, waitSheet, readerNode, keyNode, sessionPlaces, sessionNameOf, sessionTagOf, itTookOf, kindWord, titleOf, plainMarks, refOf, NR as SNR,
   sheetFrame, recordRows, recordsOf, recordPathOf, readerAddress, kindIcon, kindWhat, writerWords, ownerMark, ownerMarkNode, ownerWordsOf, ownerWordsNode, recordedBy, STATE_CLASS, fileWords, rolledWords, SHEET_WORDS } from './tl-sheets.js';
 export { writerWords };
 import { GATE_NAMES, GATE_KINDS, projectConfigOf } from './tl-waiting.js';
@@ -158,9 +158,10 @@ export function milestoneTitle(code, plans) {
 
 // the key's one word for each kind (AC53: one name per thing, the same on the row and its sheet)
 const kindWords = kindWord;
-const titleOf = (e) => (e.plain_title && e.plain_title !== NR ? e.plain_title : e.title);
+// a sprint's own title, as its record has it: a ready-made list's head holds it (ready-head.js), so it never takes AC6's names
+const recordTitle = (e) => (e.plain_title && e.plain_title !== NR ? e.plain_title : e.title);
 /** What an event changed, as its record says it (T11's one plain sentence), or "not recorded". */
-const outcomeOf = (e) => (typeof e.outcome === 'string' && e.outcome.trim() ? e.outcome : NR);
+const outcomeOf = (e) => (typeof e.outcome === 'string' && e.outcome.trim() ? plainMarks(e.outcome) : NR);
 
 // ---------- the list's rows ----------
 /** The marks an event's row draws, from its record (J3). */
@@ -237,7 +238,7 @@ export function listTree({ events, levels = [], plans = new Map(), sessions = []
   const sprintTitle = (s) => {
     const pr = /^PR #(\d+)$/.exec(s.code || '');
     const e = pr ? evs.find((x) => x.kind === 'pull request' && new RegExp(`/pull/${pr[1]}$`).test(String(x.source))) : null;
-    return e ? titleOf(e) : s.code ? 'Sprint' : NR;
+    return e ? recordTitle(e) : s.code ? 'Sprint' : NR;
   };
   // milestones not begun of a phase drawn: rows after the begun ones, in their plan's section 3 order (AC47, AC11)
   for (const ph of phases.values()) {
@@ -1214,19 +1215,96 @@ export const countEvents = (r) => {
   return v;
 };
 
+// ---------- the list's cards (S-035, J1): which pull request a row belongs to, by its own record alone, and which rows share
+// a card. The one place that says so, for a list's first 300 steps and the whole list alike ----------
+const PULL = /\/pull\/(\d+)$/;
+const COMMIT = /\/commit\/([0-9a-f]{40})$/;
+const only = (xs) => { const v = new Set(xs.filter(Boolean)); return v.size === 1 ? [...v][0] : null; };
+const linked = (e) => only(list(e.links).map((l) => (PULL.exec(l) || [])[1]));
+
+// what is looked up in a list, worked out once for each list: { merges: commit -> its pull request, pulls: number -> its event }
+const known = new WeakMap();
+function lookup(events) {
+  let v = known.get(events);
+  if (!v) {
+    known.set(events, v = { merges: new Map(), pulls: new Map() });
+    for (const e of events) {
+      const m = e.kind === 'merge' ? COMMIT.exec(e.source) : e.kind === 'pull request' ? PULL.exec(e.source) : null;
+      if (m && e.kind === 'pull request') v.pulls.set(m[1], e);
+      else if (m && linked(e)) v.merges.set(m[1], linked(e));
+    }
+  }
+  return v;
+}
+
+/**
+ * The number of the pull request an event belongs to, or null: it is that pull request; it is a review filed under its
+ * number; its record links to that one alone; or its record links to the commit `events` hold as that one's merge. A
+ * session's start or handover belongs to none, and nothing is worked out from a title, a time or a neighbour.
+ */
+export function pullOf(e, events) {
+  if (e.kind === 'session start' || e.kind === 'handover') return null;
+  if (e.kind === 'pull request') return (PULL.exec(e.source) || [])[1] || null;
+  const filed = /\/review\/reviews\/(\d+)\//.exec(e.id);
+  if (filed) return filed[1];
+  const { merges } = lookup(events);
+  return linked(e) || only([e.source, ...list(e.links)].map((l) => merges.get((COMMIT.exec(l) || [])[1])));
+}
+/** A pull request's own event among `events`, by its number, or undefined. */
+export const pullEvent = (pull, events) => lookup(events).pulls.get(pull);
+
+/**
+ * What is drawn at one level of the list, in its order, each `{ event }` for a step's row and anything else for what ends
+ * a card (a level, a line): [{ pull, items }], the neighbours of one pull request together, any other item alone (`pull` null).
+ */
+export function cardsOf(items, events) {
+  const out = [];
+  for (const x of items) {
+    const pull = x.event ? pullOf(x.event, events) : null;
+    const last = out[out.length - 1];
+    if (pull && last && last.pull === pull) last.items.push(x);
+    else out.push({ pull, items: [x] });
+  }
+  return out;
+}
+
 /**
  * A level's rows as drawn, and in each place where steps are missing (a head's `gaps`, S-032 AC3) the line that says so. A
  * place earlier than the list draws yet has none, as "Earlier" stands for it: it is drawn with the nearest step below it,
  * toward Now, or the nearest above where none is below.
  */
 function rowsNodes(rows, gaps, m, where) {
-  const nodes = rows.map((r) => (r.children ? levelNode(r, m) : eventNode(r, m)));
-  if (!m.head || !list(gaps).length) return nodes;
+  const at = m.head && list(gaps).length ? gapsDrawn(rows, gaps, m) : new Set();
+  const items = [];
+  const line = (k) => { if (at.has(k)) items.push({ node: stillNode(m, `${where} ${k}`) }); };
+  rows.forEach((r, i) => {
+    line(i);
+    const node = r.children ? levelNode(r, m) : null;
+    if (node) items.push({ node });
+    else if (!r.children && drawnRow(r, m)) items.push({ row: r, event: r.event });
+  });
+  line(rows.length);
+  return cardsOf(items, m.events).map((c) => (c.pull ? cardNodes(c, m) : c.items.map((x) => x.node || eventNode(x.row, m))));
+}
+const drawnRow = (r, m) => m.inWindow(r) && keeps(m, r.event);
+function gapsDrawn(rows, gaps, m) {
   const steps = rows.map((r, i) => (r.children ? null : i)).filter((i) => i !== null);
   const drawn = (k) => { const i = steps.find((x) => x >= k) ?? steps[steps.length - 1]; return i === undefined || m.inWindow(rows[i]); };
-  const at = new Set(gaps.filter(drawn));
-  const line = (k) => (at.has(k) ? stillNode(m, `${where} ${k}`) : null);
-  return [...nodes.map((x, i) => [line(i), x]), line(rows.length)];
+  return new Set(gaps.filter(drawn));
+}
+/**
+ * A card (S-035): neighbouring rows of one pull request, under a heading where there are two or more; a lone row says the
+ * number itself. No box stands round them: each part draws its own piece of the card (`cd`, the first `cd1`, the last
+ * `cdn`; `cdw` where one waits on the owner), so the rows stay neighbours in the list and none is drawn anew as a card grows.
+ */
+function cardNodes({ pull, items }, m) {
+  const pr = pullEvent(pull, m.events);
+  const title = pr && titleOf(pr) !== NR ? titleOf(pr) : 'Pull request';
+  const parts = [items.length > 1 ? n('p', { class: 'tl-chd', 'data-k': `tl-chd ${items[0].event.id}`, role: 'heading', 'aria-level': '4', 'aria-label': `Pull request ${pull}, ${title}` }, n('b', {}, title), n('span', {}, `#${pull}`)) : null,
+    items.map((x) => eventNode(x.row, m, items.length > 1 ? null : pull))].flat(3).filter(Boolean);
+  const waits = parts.some((x) => [x, ...x.children].some((y) => y.attrs && / c-wait/.test(y.attrs.class)));
+  parts.forEach((x, i) => { x.attrs.class += ` cd${i ? '' : ' cd1'}${i < parts.length - 1 ? '' : ' cdn'}${waits ? ' cdw' : ''}`; });
+  return parts;
 }
 const stillNode = (m, key) => n('p', { class: 'tl-checking tl-still', 'data-k': `tl-still ${key}` },
   n('i', { class: m.net === 'offline' ? 'dot' : 'spin', 'aria-hidden': 'true' }), n('span', {}, m.net === 'offline' ? PAGE_WORDS.someHavent : PAGE_WORDS.someLoading));
@@ -1236,8 +1314,10 @@ function outcomeNode(e, m) {
   const v = outcomeOf(e);
   if (v === NR) return n('p', { class: 'oc nr' }, `${PAGE_WORDS.changed} ${NR}`);
   const long = longWords(v, `row ${e.id}`, m.long);
-  return [n('p', { ...long.attrs, class: `oc${long.attrs.class ? ` ${long.attrs.class}` : ''}` }, long.words), long.more];
+  return n('p', { ...long.attrs, class: `oc${long.attrs.class ? ` ${long.attrs.class}` : ''}` }, long.words);
 }
+/** The button that opens what a row's outcomeNode cut, or null. */
+const outcomeMore = (e, m) => (outcomeOf(e) === NR ? null : longWords(outcomeOf(e), `row ${e.id}`, m.long).more);
 
 // The design's checklist, item 16 (docs/design/audit-2026-10-22.md): long text shows its first three lines, faded, and
 // the whole of it opens with one tap. Words this short never run past three lines at 360 wide, so they carry no button.
@@ -1326,22 +1406,27 @@ function rollOf(r, m) {
   return { on: true, runs: [near, xs.slice(from)], hidden: from - near.length };
 }
 
-/** An event's small line, its tags above the title, and its weight, as its own row and its row under a rolled line both draw them. */
-function eventHead(e, t, m) {
-  const st = String(e.state || '').toLowerCase();
-  const tone = STATE_CLASS[st] || 'q';
+/**
+ * A step's first line (S-035 AC3), as its own row and its row under a rolled line both draw it: the kind, its state as a
+ * tag, whose decision it was, and the time last, at the right. `pull` is the number of a pull request whose card holds
+ * this row alone: it stands just before the time (timeline.js markLong gives it the second line where both don't fit).
+ */
+function eventHead(e, t, m, pull = null) {
+  const tone = STATE_CLASS[String(e.state || '').toLowerCase()] || 'q';
   const you = ownerMark(e);
-  // EventWeight v37: the kind, a plain state, the time and the number on one small line; only a state that needs a look
-  // (failed, stopped, waiting on the owner, stalled) is a tag, before the title. A decision's writer is named as its
-  // writer, never as if it had decided (AC3). A commit that filed what waits keeps its small line and gains the tag: a
-  // ready-made list, greyed, can't know that the step waits, and may say nothing the confirmed row doesn't (S-027 AC2)
-  const loud = tone === 'bad' || tone === 'wait' || st === 'stalled' || Boolean(you && you.waits && !e.filed);
+  // NewMark: a new row's dot before its kind; a step that waits says so in its owner's mark, never twice
+  return n('span', { class: 'num ln1' }, isNew(m.bell, m.project, e.id) ? newDotNode() : null, n('span', {}, kindWords(e)),
+    you && you.waits && !e.filed ? null : n('span', { class: `tl-state ${tone}` }, e.state_word || NR), you ? ownerMarkNode(you) : null,
+    pull ? n('span', { class: 'prn' }, `#${pull}`) : null, t == null ? null : n('span', { class: 'tm' }, clockWords(t, m.now, m.tz)));
+}
+/**
+ * The line after a step's details: who wrote it and its number, with its marks, and at the end the button that opens long
+ * details (`more`). A decision's writer is named as its writer, never as if it had decided (AC3).
+ */
+function whoNode(e, more) {
+  const you = ownerMark(e);
   const wrote = you && !e.filed ? (e.writer && e.writer !== NR ? `written by ${writerWords(e.writer)}` : `writer ${NR}`) : writerWords(e.writer);
-  const small = [kindWords(e), loud ? null : e.state_word || NR, t == null ? null : clockWords(t, m.now, m.tz), wrote].filter(Boolean).join(' · ');
-  const tags = [loud && !(you && you.waits) ? n('span', { class: `tl-state ${tone}` }, e.state_word || NR) : null, you ? ownerMarkNode(you) : null, markNodes(e)].flat().filter(Boolean);
-  // NewMark: a new row's dot before its small line
-  return [n('span', { class: 'num' }, isNew(m.bell, m.project, e.id) ? newDotNode() : null, small, e.number ? [' · ', n('span', { class: 'code' }, e.number)] : null),
-    tags.length ? n('span', { class: 'st' }, tags) : null];
+  return n('div', { class: 'who' }, n('span', { class: 'w' }, wrote, e.number ? [' · ', n('span', { class: 'code' }, e.number)] : null, markNodes(e).map((x) => [' ', x])), more);
 }
 const markNodes = (e) => marksOf(e).map((x) => n('span', { class: `tl-mark${x === 'no longer kept' || x === 'time not recorded' ? ' q' : ''}` }, x));
 
@@ -1392,7 +1477,7 @@ function rolledNode(event, m) {
     kindMark({ item: 'event', event }, m),
     n('div', { class: 'tx' }, eventHead(y, timeOf(y), m),
       n('a', { class: 't', href: pageHref(m.project, { sheet: { kind: 'event', id: y.id } }) }, titleOf(y)),
-      at ? outcomeNode(y, m) : null, filedNode(y.id, m)));
+      at ? outcomeNode(y, m) : null, filedNode(y.id, m), whoNode(y, at ? outcomeMore(y, m) : null)));
 }
 
 /** SessionItem's handover (AC51): the full card in the list, its title opening the card's own sheet. */
@@ -1406,9 +1491,8 @@ function handoverItemNode(e, m) {
     }));
 }
 
-/** An event's row (J3): its number on its small line; kind, time and writer; the title; what it changed; the state word; marks; the rolled-up line. */
-function eventNode(r, m) {
-  if (!m.inWindow(r) || !keeps(m, r.event)) return null;
+/** An event's row (J3, S-035 AC3): what and its state, the time last; the title; what it changed; who and number, with its marks; the rolled-up line. `pull`: eventHead's. */
+function eventNode(r, m, pull = null) {
   const e = asListed(r.event, m);
   const st = String(e.state || '').toLowerCase();
   const time = r.time == null ? null : clockWords(r.time, m.now, m.tz);
@@ -1418,18 +1502,18 @@ function eventNode(r, m) {
   const roll = rollOf(r, m);
   // the step an address opens is at the pointer itself where its row is drawn, else the row it is rolled into
   const centre = m.target === e.id && !(roll.on && r.rolled.some((y) => y.id === m.pointer));
-  const row = n('div', { class: `tl-ev${plain ? weightOf(e, m) : ' session'}${rowColour(e)}${centre ? ' is-centre' : ''}`, 'data-row': e.number || e.id, 'data-event': e.id, 'data-k': `tl-ev ${e.id}` },
+  const row = n('div', { class: `tl-ev${plain ? weightOf(e, m) : ' session'}${e.kind === 'merge' && !m.offMain.has(e.id) ? ' mg' : ''}${rowColour(e)}${centre ? ' is-centre' : ''}`, 'data-row': e.number || e.id, 'data-event': e.id, 'data-k': `tl-ev ${e.id}` },
     kindMark(r, m),
     n('div', { class: 'tx' },
-      plain ? eventHead(e, r.time, m)
+      plain ? eventHead(e, r.time, m, pull)
         : [isNew(m.bell, m.project, e.id) ? n('span', { class: 'num' }, newDotNode(), e.number ? n('span', { class: 'code' }, e.number) : null)
           : e.number ? n('span', { class: 'num code' }, e.number) : null,
         n('span', { class: 'meta' }, [kindWords(e), time, wrote ? sessionName(wrote, m) : writerWords(e.writer)].filter(Boolean).join(' · '))],
       r.item === 'session start' ? sessionItemNode(e, m) : r.item === 'handover' ? handoverItemNode(e, m)
         : n('a', { class: 't', href: pageHref(m.project, { sheet: { kind: 'event', id: e.id } }) }, titleOf(e)),
       words ? ownerWordsNode(words, longWords(words.words, `words ${e.id}`, m.long)) : null,
-      outcomeNode(e, m), filedNode(e.id, m),
-      plain ? null : n('span', { class: 'st' }, n('span', { class: `tl-state ${STATE_CLASS[st] || 'q'}` }, e.state_word || NR), markNodes(e)),
+      outcomeNode(e, m), plain ? null : outcomeMore(e, m), filedNode(e.id, m),
+      plain ? whoNode(e, outcomeMore(e, m)) : n('span', { class: 'st' }, n('span', { class: `tl-state ${STATE_CLASS[st] || 'q'}` }, e.state_word || NR), markNodes(e)),
       // RolledUp's line: what is rolled into this step, and Show or Hide at its end
       r.rolled.length ? n('button', { type: 'button', class: 'tl-roll', 'data-roll': e.id, 'data-k': `tl-roll ${e.id}`, 'aria-expanded': roll.on ? 'true' : 'false' },
         n('span', { class: 'w' }, rolledWords(r.rolled.map((y) => asListed(y, m)))), n('b', {}, roll.on ? PAGE_WORDS.hide : PAGE_WORDS.show)) : null));

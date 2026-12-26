@@ -267,7 +267,24 @@ export function kindWord(e) {
   if (k === 'review' && isSpecReview(e)) return 'Spec review';
   return KIND_WORDS[k] || (k ? k[0].toUpperCase() + k.slice(1) : 'Record');
 }
-const titleOf = (e) => (e.plain_title && e.plain_title !== NR ? e.plain_title : e.title);
+/** Words of a record without the `**` round some of them, its own mark for bold (S-035 AC6); one in a path (`src/lib/**`) stays. */
+export const plainMarks = (v) => (typeof v === 'string' ? v.replace(/(^|[\s(\[“"‘'])\*\*(?=[^\s*])([^*]*[^\s*])\*\*(?=$|[\s.,;:!?)\]”"’'—-])/g, '$1$2') : v);
+/** The title a step's own record gives it, "not recorded" where it gives none. */
+const ownTitle = (e) => plainMarks(str(e.plain_title) && e.plain_title !== NR ? e.plain_title : e.title);
+/**
+ * A step's title wherever the page draws the step (J3): its plain title, else its own. A review with neither is named from
+ * its own record: who gave it and the pull request or spec it is filed under, its round where the file's name says one
+ * (S-035 AC6); one filed under neither stays "not recorded".
+ */
+export function titleOf(e) {
+  const t = ownTitle(e);
+  const at = e.kind === 'review' && (!str(t) || t === NR) ? /\/review\/reviews\/(\d+|S-\d{3})\/([^#]*)/.exec(e.id) : null;
+  if (!at) return t;
+  const of = at[1][0] === 'S' ? at[1] : `#${at[1]}`;
+  const who = whoWords(e.who);
+  const round = /(?:^|[-_])r(?:ound)?-?(\d+)(?![a-z\d])/i.exec(at[2]);
+  return `${who === 'you' ? `Your verdict on ${of}` : `Review of ${of}${who === NR ? '' : ` by ${who}`}`}${round ? `, round ${round[1]}` : ''}`;
+}
 
 // ---------- records and links (AC13) ----------
 const GH = /^https:\/\/github\.com\/([^/]+\/[^/]+)\/(commit|pull|actions\/runs|issues|blob|tree|deployments)\/?([^?#]*)/;
@@ -334,7 +351,7 @@ export function recordsOf(e) {
     seen.add(r.opens);
     out.push(r);
   };
-  add(e.source, str(titleOf(e)) && titleOf(e) !== NR ? titleOf(e) : null);
+  add(e.source, str(ownTitle(e)) && ownTitle(e) !== NR ? ownTitle(e) : null);
   for (const s of list(e.supported_by)) add(s);
   if (e.kept === NR || e.kept === SHEET_WORDS.noLongerKept) for (const r of out) if (/^https?:/.test(r.opens)) r.note = SHEET_WORDS.noLongerKept;
   return out;
@@ -564,7 +581,8 @@ export function eventSheet(e, ctx) {
   const links = linksOf(e, records);
   const link = sessionLinkOf(e);
   const s = link.tag === 'Claude' ? list(ctx.sessions).find((x) => x && x.session === link.session) : null;
-  const places = { title: titleOf(e), outcome: e.outcome == null ? NR : e.outcome, session: link.session, milestone: Array.isArray(e.milestones) ? e.milestones.join(', ') : e.milestones ?? NR };
+  const outcome = e.outcome == null ? NR : plainMarks(e.outcome);
+  const places = { title: titleOf(e), outcome, session: link.session, milestone: Array.isArray(e.milestones) ? e.milestones.join(', ') : e.milestones ?? NR };
   const parts = [];
   // SessionLink: the tag and its bubble
   if (link.tag) {
@@ -623,7 +641,7 @@ export function eventSheet(e, ctx) {
       // a gate the owner has still to rule on says so in its own words (YoursMark)
       you ? [' ', ownerMarkNode(you, you.waits && e.kind === 'gate' ? OWNER_WORDS.rule : you.words)] : null),
     quote ? ownerWordsNode(quote) : null,
-    e.outcome && e.outcome !== NR ? n('p', { class: 'oc' }, e.outcome) : null,
+    outcome && outcome !== NR ? n('p', { class: 'oc' }, outcome) : null,
     parts,
     rolledPart(ctx.rolled, ctx),
     recordRows(links, SHEET_WORDS.links, kindWord(e)),
@@ -1155,7 +1173,8 @@ export const GLOSSARY = Object.freeze([
     ['Automatic checks', 'What runs on the builder’s work and on a pull request: the form, the rules, the build and the tests. Not the tests themselves.'],
     ['Branch', 'A separate line of work; once merged, it joins the main line.'],
     ['Pull request (PR)', 'A proposed change to the project; once merged, it is part of it.'],
-    ['Main', 'The project’s finished line, where merged work lands.']]],
+    ['Main', 'The project’s finished line, where merged work lands.'],
+    ['Small dots on the map', 'Steps whose rows are not on the screen just now. A dot turns into its icon when its row is on the screen.']]],
   ['Codes', [
     ['M6, M7, M8', 'A milestone’s own id. Its plain name comes first.'],
     ['S-011', 'A spec’s id.'],

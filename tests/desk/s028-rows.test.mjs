@@ -60,8 +60,8 @@ test('S-028 AC7: the row of the commit that filed a step is amber, with its word
   for (const kind of ['question', 'hold', 'merge', 'missing card']) assert.deepEqual(look(html([wait('a', kind, 1)]), 1), [true, 1], kind);
   const h = html([wait('a', 'question', 1), wait('b', 'question', 1), wait('c', 'hold', 5)]);
   assert.deepEqual([look(h, 1), look(h, 4), look(h, 5)], [[true, 1], [false, 0], [true, 1]]);
-  const small = (x) => /<span class="num">(.*?)<\/span>/.exec(x)[1];
-  for (const k of [1, 5]) assert.equal(small(of(h, k)), small(of(none, k)), `${k}: its small line is the one a greyed list drew before anyone knew that it waits (S-027 AC2)`);
+  const small = (x) => /<span class="num ln1">(.*?)<a class="t"/.exec(x)[1].replace(/<span class="tl-you.*?<\/span>/, '');
+  for (const k of [1, 5]) assert.equal(small(of(h, k)), small(of(none, k)), `${k}: its first line, but for the tag, is the one a greyed list drew before anyone knew that it waits (S-027 AC2)`);
   assert.match(of(h, 5), /class="mk wait"/, 'a merge\'s mark says so too, never a check');
   assert.deepEqual(look(html([wait('b', 'question', 1)]), 1), [true, 1], 'one of the two answered');
 

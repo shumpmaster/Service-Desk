@@ -377,7 +377,7 @@ html.tl-page .tl a.tl-keylink { display: flex; flex-direction: column; gap: 8px;
    text-2-on-field, 4.5:1 or better in both themes; the reading rule wins over the rows' own colours (Design B5). */
 html.tl-page .tl .tl-pp.reading .tl-list .tl-ki, html.tl-page .tl .tl-pp.reading .tl-list .i, html.tl-page .tl .tl-pp.reading .tl-work .d { opacity: .55; }
 html.tl-page .tl .tl-pp.reading .tl-list .tl-lv .hd .t, html.tl-page .tl .tl-pp.reading .tl-list .tl-ev a.t, html.tl-page .tl .tl-pp.reading .tl-list .tl-ev .sl b,
-html.tl-page .tl .tl-pp.reading .tl-list .tl-what b, html.tl-page .tl .tl-pp.reading .tl-list .tl-roll b { color: var(--text-2); }
+html.tl-page .tl .tl-pp.reading .tl-list .tl-what b, html.tl-page .tl .tl-pp.reading .tl-list .tl-roll b, .tl-pp.reading .tl-list :is(.tl-chd, .prn) { color: var(--text-2); }
 html.tl-page .tl .tl-pp.reading .tl-list a.tl-work, html.tl-page .tl .tl-pp.reading .tl-list .tl-work .t, html.tl-page .tl .tl-pp.reading .tl-list .tl-work .t > b,
 html.tl-page .tl .tl-pp.reading .tl-list .tl-work p b { color: var(--text-2-on-field); }
 /* Ahead, kept while a later commit is read (tl-ahead.js asLastWhole): the same, and the gate, the ring and the wash that say
@@ -415,18 +415,17 @@ html.tl-page .tl .tl-earlier { display: flex; align-items: center; gap: 8px; min
 .tl-phw { margin: 6px 0 10px; font: 400 13px/18px var(--font-sans); color: var(--text-2); text-wrap: pretty; }
 .tl-phw b { color: var(--text-1); font-weight: 600; }
 .tl-lv.phase > .hd { border-bottom: 1px solid var(--separator); }
-.tl-lv.phase > .hd .t { font: 700 22px/28px var(--font-sans); color: var(--text-1); }
-.tl-lv.milestone > .hd .t { font: 600 17px/22px var(--font-sans); color: var(--text-1); }
+/* a section's name stands above any step's title and any card's heading in it (S-035 AC3) */
+.tl-lv.phase > .hd .t { font: 700 28px/34px var(--font-sans); color: var(--text-1); }
+.tl-lv:is(.milestone, .sprint) > .hd .t { font: 600 20px/25px var(--font-sans); color: var(--text-1); }
 .tl-lv.sprint { border-left: 3px solid var(--status-ok-arc); padding-left: 10px; margin-left: 4px; }
-.tl-lv.sprint > .hd .t { font: 600 15px/20px var(--font-sans); color: var(--text-1); }
 .tl-lv .kids { display: flex; flex-direction: column; gap: 2px; padding-left: 10px; border-left: 2px solid var(--groove); margin-left: 4px; }
 .tl-lv .tl-ktag { align-self: center; }
-/* an event's row: icon; its small line (kind · state · time · writer · number); a state that needs a look, whose decision
-   it was and marks; title; the owner's words; the rolled-up line. Its weight (EventWeight, option A; v56 craft
-   :1501-1514): a turning point stands out in type and room, a commit is one quiet line, a check is between */
-.tl-ev { display: flex; gap: 8px; padding: 7px 6px; border-radius: var(--radius-10); }
-.tl-ev.turn { padding: 9px 6px 8px; }
-.tl-ev.routine { padding: 3px 6px; }
+/* an event's row: icon; its first line (kind, state, whose decision it was, the time last at the right); title; the owner's
+   words; what it changed; who and number, with its marks; the rolled-up line. Its weight (EventWeight, option A; v56 craft
+   :1501-1514): a turning point stands out in type, a merge into main in size too, a commit is quiet, a check is between */
+.tl-ev { position: relative; display: flex; gap: 8px; padding: 9px 6px; border-radius: var(--radius-10); }
+.tl-ev.routine { padding: 7px 6px; }
 .tl-ev.session { padding: 8px 6px; }
 /* its kind's icon, thin with no disc, 16, a turning point's 18 (v56 craft :1673-1678); its own class, never sandbox.css's
    `.ic`, which empties a filled icon. A 20 box and a gap of 8, so the words keep the column they had */
@@ -449,10 +448,34 @@ html.tl-page .tl .tl-earlier { display: flex; align-items: center; gap: 8px; min
 .tl-ev .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .tl-ev .num { font: 400 12px/16px var(--font-sans); color: var(--text-2); overflow-wrap: anywhere; }
 .tl-ev .num .code { font: inherit; }
+/* a step's own lines (S-035 AC3); a session's keep theirs */
+.tl-ev:not(.session) > .tx { gap: 1px; }
+.tl-ev .ln1 { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-size: 13px; line-height: 18px; }
+.tl-ev .num.ln1 .tl-newdot { margin: 0; }
+.tl-ev .ln1 .tm { margin-left: auto; font-size: 12px; white-space: nowrap; }
+/* a lone row's pull request number, just before the time; where both don't fit (`two`: timeline.js markLong), under the kind */
+.tl-ev .prn { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--text-1); }
+.tl-ev .prn + .tm, .tl-ev .two .prn { margin-left: 0; }
+.tl-ev .two .prn { order: 1; }
+.tl-ev .two .prn + .tm { margin-left: auto; }
+.tl-ev .who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin-top: 2px; font: 400 12px/16px var(--font-sans); color: var(--text-2); }
+.tl-ev .who .w { flex: 1 1 120px; min-width: 0; overflow-wrap: anywhere; }
+.tl-ev .who .code { font: inherit; }
+.tl-ev :is(.ln1, .who) :is(.tl-state, .tl-mark, .tl-you) { line-height: 16px; }
+/* its button is 44 tall and takes no more room than the line: it reaches over the lines above and below, and only over
+   those above where the rolled-up line's button comes next */
+html.tl-page .tl .tl-ev .who .tl-more { position: relative; z-index: 1; flex: none; align-self: center; margin: -14px 0 -14px auto; padding: 0 0 0 8px; }
+html.tl-page .tl .tl-ev .who:has(+ .tl-roll) .tl-more { align-self: flex-end; margin: -28px 0 0 auto; padding-top: 26px; }
 .tl-ev .meta { font: 400 13px/18px var(--font-sans); color: var(--text-2); }
 html.tl-page .tl .tl-ev a.t { font: 400 15px/20px var(--font-sans); color: var(--text-1); }
 html.tl-page .tl .tl-ev.turn a.t { font-weight: 600; }
 html.tl-page .tl .tl-ev.routine a.t { color: var(--text-2); }
+/* a merge into main: the largest of the steps, its icon in full ink's colours, turned round */
+html.tl-page .tl .tl-ev.mg a.t { font: 600 17px/22px var(--font-sans); }
+.tl-ev.mg > .tl-ki { width: 26px; height: 26px; margin: 0 -3px; border-radius: 50%; color: var(--ground); background: var(--text-1); }
+.tl-ev.mg > .tl-ki > svg { width: 15px; height: 15px; }
+/* a thin line between neighbours, from the words' column on; none at a card's edge or beside a coloured band */
+.tl-list :is(.tl-ev, .tl-rolls):not(.cdn, .c-wait, .c-bad) + .tl-ev:not(.cd1, .c-wait, .c-bad)::after { content: ""; position: absolute; top: 0; left: 34px; right: 6px; border-top: 1px solid var(--separator); }
 /* the owner's own words, quoted (KindRows; v56 craft :2152-2153), on a row and in a sheet */
 .tl-ev .say, .tl-sheet .say { margin: 0; font: 400 13px/17px var(--font-sans); color: var(--text-2-on-field); overflow-wrap: anywhere; }
 .tl-sheet .say { margin-top: 6px; font: 400 14px/19px var(--font-sans); }
@@ -461,6 +484,7 @@ html.tl-page .tl .tl-ev.routine a.t { color: var(--text-2); }
 .tl-ev .sl b { font-weight: 600; color: var(--text-1); }
 /* ShortCard's second line on the list (AC55): what the event changed */
 .tl-ev .oc { margin: 0; font: 400 13px/18px var(--font-sans); color: var(--text-2); overflow-wrap: anywhere; }
+.tl-ev:not(.session) .oc { margin-top: 3px; padding-left: 8px; border-left: 2px solid var(--separator); }
 .tl-ev .st { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .tl-state, .tl-mark, .tl-flag { display: inline-block; padding: 0 7px; border-radius: var(--radius-6); font: 600 12px/20px var(--font-sans); }
 .tl-state.ok { color: var(--status-ok-tag); background: var(--status-ok-tag-bg); }
@@ -478,7 +502,7 @@ html.tl-page .tl .tl-roll { display: flex; align-items: center; gap: 8px; align-
   border-radius: var(--radius-12); font: 400 13px/18px var(--font-sans); text-align: left; color: var(--text-2-on-field); background: var(--fill); }
 .tl-roll .w { min-width: 0; overflow-wrap: anywhere; }
 .tl-roll b { flex: none; font-weight: 600; color: var(--text-1); }
-.tl-rolls { margin: 0 0 4px 14px; border-left: 1px solid var(--separator); }
+.tl-rolls { position: relative; margin: 0 0 4px 14px; border-left: 1px solid var(--separator); }
 .tl-rollpart ul { list-style: none; margin: 4px 0 0; padding: 0; font: 400 15px/20px var(--font-sans); color: var(--text-1); }
 .tl-rollpart li { overflow-wrap: anywhere; }
 html.tl-page .tl .tl-rollpart li a { display: inline-block; min-height: var(--size-hit); padding: 12px 0; box-sizing: border-box; }
@@ -518,10 +542,9 @@ html.tl-page .tl a.tl-work { color: var(--text-1); }
 /* a row that waits on the owner, or a check or deploy that failed (S-028 AC7), coloured from edge to edge of the page's
    column (.tl cuts what goes over), behind the level lines; at the pointer it takes a ring in place of the wash */
 .tl-list { isolation: isolate; }
-.tl-ev.c-wait, .tl-ev.c-bad { position: relative; }
 .tl-ev.c-wait::before, .tl-ev.c-bad::before { content: ""; position: absolute; z-index: -1; inset: 0 -100vw; pointer-events: none; }
-.tl-ev.c-wait::before { background: var(--status-wait-tag-bg); border-block: 1px solid var(--status-wait-arc); }
-.tl-ev.c-bad::before { background: var(--status-bad-wash); }
+.tl-ev.c-wait::before { background: linear-gradient(var(--status-wait-tag-bg), var(--status-wait-tag-bg)), var(--ground); border-block: 1px solid var(--status-wait-arc); }
+.tl-ev.c-bad::before { background: linear-gradient(var(--status-bad-wash), var(--status-bad-wash)), var(--ground); }
 .tl-ev.c-wait .tl-state.wait, .tl-ev.c-wait .tl-you.wait, .tl-ev.c-bad .tl-state.bad { background: var(--surface); }
 .tl-ev.c-wait .tl-ki .mk { box-shadow: 0 0 0 1.5px var(--status-wait-tag-bg); }
 .tl-ev.c-bad .tl-ki .mk { box-shadow: 0 0 0 1.5px var(--status-bad-wash); }
@@ -529,6 +552,25 @@ html.tl-page .tl a.tl-work { color: var(--text-1); }
 .tl-list .is-centre.c-wait, .tl-list .is-centre.c-bad { background: none; outline: 2px solid var(--accent); outline-offset: -2px; }
 @media (prefers-contrast: more) { .tl-ev.c-wait::before { border-color: var(--status-wait-tag); } .tl-ev.c-bad::before { border-block: 1px solid var(--status-bad-tag); } }
 @media (forced-colors: active) { .tl-ev.c-wait::before, .tl-ev.c-bad::before { background: none; border-block: 1px solid; } }
+/* a card (S-035): a white panel round neighbouring rows of one pull request, drawn in pieces by the parts that stand in it
+   (tl-page.js cardNodes), each its own: `cd1` the first, `cdn` the last. A coloured row's band lies over the ground in place
+   of its piece; the line round a waiting card (`cdw`) lies over the band, behind the words and the pointer's ring */
+.tl-list .cd { --cd-first: 0; --cd-last: 0; --cd-line: 0px; --cd-left: -6px; --cd-gap: -2px; position: relative; }
+.tl-list .cd1 { --cd-first: 1; margin-top: 6px; }
+.tl-list .cdn { --cd-last: 1; margin-bottom: 6px; }
+.tl-rolls.cd { --cd-left: -21px; --cd-gap: -6px; }
+.tl-list .cdw { --cd-line: 1.5px; --cd-edge: var(--status-wait-arc); }
+.tl-list .cd:not(.c-wait, .c-bad)::before, .tl-list .cd:is(.c-wait, .c-bad)::after { content: ""; position: absolute; z-index: -1; box-sizing: border-box; pointer-events: none;
+  inset: 0 -6px calc(var(--cd-gap) * (1 - var(--cd-last))) var(--cd-left); border: 0 solid var(--cd-edge, var(--separator)); border-width: calc(var(--cd-line) * var(--cd-first)) var(--cd-line) calc(var(--cd-line) * var(--cd-last));
+  border-radius: calc(16px * var(--cd-first)) calc(16px * var(--cd-first)) calc(16px * var(--cd-last)) calc(16px * var(--cd-last)); }
+.tl-list .cd:not(.c-wait, .c-bad)::before { z-index: -2; background: var(--surface); box-shadow: var(--shadow-card); clip-path: inset(calc(-4px * var(--cd-first)) -4px calc(-4px * var(--cd-last))); }
+.tl-ev.cd:not(.c-wait, .c-bad) .tl-ki .mk, .tl-rolls.cd .tl-ev:not(.c-wait, .c-bad) .tl-ki .mk { box-shadow: 0 0 0 1.5px var(--surface); }
+/* its heading: the pull request's title on one line, and its number */
+.tl-chd { display: flex; gap: 8px; margin-bottom: 0; padding: 8px 6px 6px; font: 600 15px/20px var(--font-sans); color: var(--text-1); }
+.tl-chd b { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-chd span { flex: none; font-weight: 400; color: var(--text-2); }
+.tl-chd::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 0; border-top: 1px solid var(--separator); }
+@media (prefers-contrast: more), (forced-colors: active) { .tl-list .cd:not(.cdw) { --cd-line: 1px; --cd-edge: var(--text-2); } .tl-list .cdw { --cd-edge: var(--status-wait-tag); } }
 @media (prefers-reduced-motion: no-preference) { .tl-list [data-row] { transition: background-color 200ms ease-out; } .tl-list .is-centre { transition-duration: 120ms; } }
 /* SessionList: a sheet of BottomSheet's shape over a scrim; its close mark, 44 to tap */
 html.tl-page .tl a.tl-scrim { position: fixed; inset: 0; z-index: 45; background: var(--scrim); }
@@ -977,6 +1019,11 @@ html.tl-page .tl button.tl-ah-scrim { position: fixed; inset: 0; z-index: 45; bo
 .tl-ah-scrim[hidden], .tl-ah-sheet[hidden] { display: none; }
 html.tl-page .tl button.tl-sheet-x { position: absolute; top: 10px; right: 12px; width: var(--size-hit); height: var(--size-hit); display: grid; place-items: center; padding: 0; border: 0; background: none;
   color: var(--text-2-on-field); cursor: pointer; }
+/* the "Needs you" bar stands at the screen's right edge, 44 wide, over any sheet: while it is there a sheet's close cross
+   keeps clear of it, and the sheet's head of the cross (S-035 AC6) */
+.tl:has(> .tl-nbar:not([hidden])) a.tl-sheet-close:not(.tl-rd-back), html.tl-page .tl:has(> .tl-nbar:not([hidden])) button.tl-sheet-x { right: calc(46px + env(safe-area-inset-right, 0px)); }
+.tl:has(> .tl-nbar:not([hidden])) .tl-sheet .kd { padding-right: 82px; }
+.tl:has(> .tl-nbar:not([hidden])) .tl-sheet h2 { margin-right: 82px; }
 .tl-ah-ord { list-style: none; margin: 10px 0 0; padding: 0; counter-reset: ah; }
 .tl-ah-ord.after { counter-reset: ah 1; }
 .tl-ah-ord li { display: flex; align-items: center; gap: 8px; min-height: var(--size-hit); padding: 6px 0; border-bottom: 1px solid var(--separator); counter-increment: ah; }

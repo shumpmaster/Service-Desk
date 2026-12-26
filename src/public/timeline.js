@@ -1243,13 +1243,13 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     const t = e ? timeOf(e) : null;
     return { row: best.row, off: best.off, y: best.y, ...(t == null ? {} : { t }) };
   };
-  // Home or Needs you while it, or a sheet opened from it, is on the screen (L-0217): the times its cards were first shown with; and, through a drawing
-  // of Needs you, the card a finger is on, or on a page scrolled down the first in sight, which stays where it is
+  // Home or Needs you while it, or a sheet opened from it, is on the screen (L-0217): the times its cards were first shown with; and, through a drawing,
+  // the card a finger is on, or on a page scrolled down the first in sight, which stays where it is
   let held = null; // { on: 'home' or 'needs', order, card: { el, y } or null }
   const AWAY = 5 * 60 * 1000; // hidden this long, the desk shown again is opened anew: the cards take today's order
   let fingerOn = null;
   const cardRead = () => {
-    const cards = [...document.querySelectorAll('.tl-ny [data-wait]')];
+    const cards = [...document.querySelectorAll('.tl-ny [data-wait], .tl-home .tl-prow')];
     const el = cards.find((x) => x === fingerOn) || (window.scrollY > 0 && cards.find((x) => x.getBoundingClientRect().bottom > 0));
     return el ? { el, y: el.getBoundingClientRect().top } : null;
   };
@@ -1763,7 +1763,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       document.addEventListener('touchstart', (e) => {
         if (!e.touches || !e.touches.length || (e.target && e.target.closest && e.target.closest('.tl-float'))) return; // the panel's scroll is not the page's
         finger = true;
-        fingerOn = e.target && e.target.closest ? e.target.closest('[data-wait]') : null;
+        fingerOn = e.target && e.target.closest ? e.target.closest('[data-wait], .tl-prow') : null;
         // a drawing may take the touched element off the page, and its end is then told to that element alone
         if (e.target && e.target !== document) for (const k of ['touchend', 'touchcancel']) e.target.addEventListener(k, lifted, { once: true, passive: true });
         if (shownPlace && shownPlace.page) watchMoving();
@@ -1779,7 +1779,12 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         float.again();
         const list = held && !(shownPlace && shownPlace.page);
         fingerOn = held = null;
-        if (list) redrawHere();
+        if (!list) return;
+        // the card, or the button in it, that has the keyboard's focus keeps it at its new place
+        const el = document.activeElement;
+        const card = el && el.closest ? el.closest('[data-k]') : null;
+        const inside = card && card !== el ? ` [href=${JSON.stringify(el.getAttribute('href') || '')}]` : '';
+        redrawHere(null, card ? `section.tl [data-k=${JSON.stringify(card.getAttribute('data-k'))}]${inside}` : null);
       });
       window.addEventListener('scroll', () => {
         const y = window.scrollY || 0;
@@ -1993,7 +1998,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       const on = { home: 'home', bell: 'home', needs: 'needs' }[r.place.screen]; // the bell's sheet is over home, or over a page
       // a sheet opened from the list is no other place: the order holds for the way back; the page itself is one
       if (!on) held = r.place.sheet || r.place.reader || r.place.screen === 'words' ? held : null;
-      else held = held && held.on === on ? { ...held, card: restored.get(r.address) === true && typeof window !== 'undefined' ? cardRead() : null } : { on, order: new Map(), card: null };
+      else held = held && held.on === on ? { ...held, card: on === r.place.screen && restored.get(r.address) === true && typeof window !== 'undefined' ? cardRead() : null } : { on, order: new Map(), card: null };
       const homeHeld = held && on === 'home' ? { ...home, waitingProjects: heldProjects(home, held.order) } : home;
       if (r.place.screen === 'project') pageView(r.place.project).hold = reader ? reader.list : null;
       let page = r.place.screen === 'project' ? pageOf(r.place, world, home, pageView(r.place.project), opened) : null;

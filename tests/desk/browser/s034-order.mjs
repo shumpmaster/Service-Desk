@@ -9,7 +9,7 @@
 // S-027's sample projects, whose files it only reads. The pull requests are MADE UP: ten, so their times come in two calls.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { world, phone, SD, ML, PO, sleep } from '../../acceptance/S-028/s028-lib.mjs';
+import { world, phone, SD, ML, PO, PF, sleep } from '../../acceptance/S-028/s028-lib.mjs';
 import { show, ready, RELEASE, ORDINARY, HOUR, NOW } from '../../acceptance/S-034/s034-lib.mjs';
 
 // shown by number while no time is in; the later the number, the earlier it was ready, so the times turn the order round
@@ -18,7 +18,7 @@ const id = (n) => `pr:${n}`;
 const PULLS = NUMBERS.map((n) => show(n, { ref: n % 2 ? RELEASE : ORDINARY, opened: NOW - 60 * HOUR, updated: NOW - HOUR, events: [ready(NOW - (n - 838) * HOUR)] }));
 
 /** A desk whose GitHub holds the times back: `land(numbers)` lets those in. */
-async function held(t, pulls = PULLS.map((p) => [SD, p])) {
+async function held(t, pulls = PULLS.map((p) => [SD, p]), size = undefined) {
   const asked = [];
   const gates = new Map(pulls.map(([, { number: n }]) => { let open; const on = new Promise((k) => { open = k; }); return [n, { on, open }]; }));
   const w = await world(t, { before: ({ gh }) => {
@@ -34,7 +34,7 @@ async function held(t, pulls = PULLS.map((p) => [SD, p])) {
   } });
   w.all = 10 + pulls.length;
   t.after(() => { for (const g of gates.values()) g.open(); }, 0);
-  return { w, asked, ph: await phone(w, { kept: false }), land: (l = [...gates.keys()]) => { for (const n of l) gates.get(n).open(); } };
+  return { w, asked, ph: await phone(w, { kept: false, ...(size && { size }) }), land: (l = [...gates.keys()]) => { for (const n of l) gates.get(n).open(); } };
 }
 /** The cards in sight of the place: { id, n, timed, x, y } with the middle of each one's first button. */
 const cards = (s, panel) => s.x((p) => {
@@ -218,32 +218,80 @@ for (const panel of [false, true]) {
   });
 }
 
-// Two projects' pull requests, each its project's oldest wait once its time is in
-const HOME = [[ML, show(841, { repo: ML, opened: NOW - 420 * HOUR, updated: NOW - HOUR, events: [ready(NOW - 300 * HOUR)] })], [PO, show(842, { repo: PO, opened: NOW - 420 * HOUR, updated: NOW - HOUR, events: [ready(NOW - 400 * HOUR)] })]];
+for (const panel of [false, true]) {
+  test(`${panel ? 'the panel' : 'Needs you'}: the button that has the keyboard's focus keeps it as the order is let go`, async (t) => {
+    const h = await held(t);
+    const s = await open(h, panel);
+    h.land();
+    await s.pace(20);
+    await landed(s, panel);
+    await s.pace(1);
+    await s.x(([p, x]) => (p ? window.__x.panel() : document).querySelector(`[data-wait="${x}"] .tl-wbtn:not(.main)`).focus(), [panel, id(841)]);
+    const on = '() => { const e = document.activeElement; const c = e.closest("[data-wait]"); return [c && c.dataset.wait, e.className, e.innerText]; }';
+    assert.deepEqual(await away(s, 5.1, on), [id(841), 'tl-wbtn', 'Show on timeline']);
+    await sleep(500);
+    assert.equal((await s.x(`(${on})()`))[0], id(841), 'and after the drawings that follow');
+  });
+}
+
+// Pull requests that come to wait in other projects than Service-Desk, each its project's oldest wait once its time is in
+const later = (repo, n, hours) => [repo, show(n, { repo, opened: NOW - 420 * HOUR, updated: NOW - HOUR, events: [ready(NOW - hours * HOUR)] })];
+const HOME = [later(ML, 841, 300), later(PO, 842, 400)];
 const groups = '() => [...document.querySelectorAll(".tl-wgroup")].map((e) => { const r = e.getBoundingClientRect(); const w = e.querySelector("[aria-label*=\\"; waiting\\"]"); return { id: e.dataset.k.split("/").pop(), top: r.top, h: r.height, wait: w ? w.getAttribute("aria-label").replace(/^.*; /, "") : null }; })';
-test('home: its project cards keep their order as the times land, with a finger on one; the new order is there when home is next opened, or shown again after 5 minutes hidden', async (t) => {
-  const h = await held(t, HOME);
+/** Home on a phone that holds nothing, `n` things waiting, and a finger put on `[data-k]` of what `on` names. */
+async function openHome(h, n) {
   const s = await h.ph.open('#/t/', { wait: false, css: '* { overflow-anchor: none !important; }' });
-  await until('the bar with its count', async () => { const b = await s.bar(); return b.there && b.count === '12'; });
+  await until('the bar with its count', async () => { const b = await s.bar(); return b.there && b.count === String(n); });
   await s.pace(1);
   await sleep(300);
-  const look = () => s.x(`(${groups})()`);
+  const c = await h.ph.context.newCDPSession(s.page);
+  return { s, look: () => s.x(`(${groups})()`), touch: (type, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: y ? [{ x: 150, y }] : [] }) };
+}
+test('home: its project cards keep their order as the times land, with a finger on one; the new order is there when home is shown again after 5 minutes hidden, and the card that has the focus keeps it', async (t) => {
+  const h = await held(t, HOME);
+  const { s, look, touch } = await openHome(h, 12);
   const was = await look();
   t.diagnostic(`before: ${JSON.stringify(was)}`);
-  const c = await h.ph.context.newCDPSession(s.page);
   const last = was[was.length - 1];
-  await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 150, y: last.top + 20 }] });
+  await touch('touchStart', last.top + 20);
   h.land();
   await s.pace(20);
   const now = await until('the times', async () => { const l = await look(); return [ML, PO].every((p) => /waiting 1\d days/.test((l.find((x) => x.id === p) || {}).wait || '')) && l; });
   await s.pace(1);
   t.diagnostic(`after: ${JSON.stringify(now)}`);
-  await c.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+  await touch('touchCancel');
   assert.deepEqual(orderOf(now), orderOf(was));
   assert.ok(Math.abs(now[now.length - 1].top - last.top) <= 1.5, `the card under the finger moved ${now[now.length - 1].top - last.top} px`);
   const next = [PO, ML, SD];
   assert.notDeepEqual(orderOf(was), next);
   assert.deepEqual(orderOf(await away(s, 2, groups)), orderOf(was));
-  assert.deepEqual(orderOf(await away(s, 5.1, groups)), next);
+  await s.x((x) => document.querySelector(`.tl-wgroup[data-k$="${x}"] .tl-prow`).focus(), PO);
+  const [order, focus] = await away(s, 5.1, `() => [(${groups})(), document.activeElement.dataset.k]`);
+  assert.deepEqual(orderOf(order), next);
+  assert.match(focus, new RegExp(`tl-project-.*${PO}$`));
+  assert.deepEqual(h.ph.errors, []);
+});
+
+test('home: the time that lands makes a card above taller; the project under the finger stays under it, and is what opens', async (t) => {
+  const h = await held(t, [later(PO, 842, 400)], { width: 390, height: 640 }); // no higher, so that the page can scroll
+  const { s, look, touch } = await openHome(h, 11);
+  // the portfolio, where nothing waits, stands under the cards once its fold is open
+  await s.x(() => { document.querySelector('.tl-quiet').open = true; });
+  const row = () => s.x((x) => { const e = document.querySelector(`.tl-quiet .tl-prow[data-k$="${x}"]`); return e && e.getBoundingClientRect().top; }, PF);
+  await s.x((x) => document.querySelector(`.tl-quiet .tl-prow[data-k$="${x}"]`).scrollIntoView({ block: 'center', behavior: 'instant' }), PF);
+  await sleep(300);
+  const [was, top] = [await look(), await row()];
+  assert.equal(was[was.length - 1].wait, null);
+  await touch('touchStart', top + 6); // near its top edge, where what stands above would come
+  h.land();
+  await s.pace(20);
+  const now = await until('the time', async () => { const l = await look(); return /waiting 1\d days/.test(l[l.length - 1].wait || '') && l; });
+  await s.pace(1);
+  const by = await row() - top;
+  t.diagnostic(`the card above grew by ${now[now.length - 1].h - was[was.length - 1].h} px, the one under the finger moved ${by} px`);
+  assert.ok(now[now.length - 1].h > was[was.length - 1].h + 10, 'the card above is taller');
+  assert.ok(Math.abs(by) <= 1.5, `the project under the finger moved ${by} px`);
+  await touch('touchEnd');
+  assert.ok(await until('its page', () => s.x((x) => location.hash.endsWith(x), PF)));
   assert.deepEqual(h.ph.errors, []);
 });

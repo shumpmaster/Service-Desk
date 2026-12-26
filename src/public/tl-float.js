@@ -220,11 +220,14 @@ export function createFloat({ domOf, sheetOf, sheetOff, keep, wasOpen = false })
       for (const el of was.querySelectorAll('[data-wait]')) { const r = el.getBoundingClientRect(); if (r.bottom > top) cards.push({ el, y: r.top }); }
       cards.sort((a, b) => Number(b.el === finger) - Number(a.el === finger));
     }
-    const inside = ui.panel.contains(document.activeElement);
+    const focus = document.activeElement;
+    const inside = ui.panel.contains(focus);
     fill(ui.panel, nodes, domOf);
     const still = cards.find((x) => ui.panel.contains(x.el));
     if (still) list().scrollTop += still.el.getBoundingClientRect().top - still.y;
-    if (inside && !ui.panel.contains(document.activeElement)) heading();
+    if (!inside || ui.panel.contains(document.activeElement)) return;
+    if (ui.panel.contains(focus)) focus.focus({ preventScroll: true }); // its card took another place
+    else heading();
   };
 
   // the phone's Back closes the panel and nothing else (AC4): an entry of the history for the panel, and one for a sheet on it

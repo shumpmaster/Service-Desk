@@ -10,6 +10,7 @@
 
 import { barNode, panelNodes, countWords } from './lib/tl-home.js';
 import { shownPlace } from './lib/tl-map.js';
+import { heldOrder } from './lib/tl-waiting.js';
 
 const DOWN = 14; // px scrolled down before the bar draws back, and up before it comes again (AC3)
 const UP = 6;
@@ -81,6 +82,7 @@ export function createFloat({ domOf, sheetOf, sheetOff, keep, wasOpen = false })
   let at = null; // the place drawn: { address, place, sheet }
   let ui = null; // the layer: { root, panel, over, live }
   let shown = null; // the panel's rows as last drawn, to draw only what changed
+  let order = new Map(); // the times its cards were first shown with, since it was opened (L-0217)
   let sheet = null; // the step's sheet over the panel: { href, card, said }
   let reopen = able && wasOpen;
   let typing = false; // the phone's keyboard is up
@@ -207,22 +209,25 @@ export function createFloat({ domOf, sheetOf, sheetOff, keep, wasOpen = false })
   let finger = null; // the card a finger is on
   /** Draws the panel's rows where they changed; the card under the finger, or the first in sight, stays where it is. */
   const draw = () => {
-    const nodes = panelNodes(home);
+    const was = order.size ? list() : null; // as opened, no card is held where it was
+    const nodes = panelNodes({ ...home, rows: heldOrder(home.rows, order) });
     const said = JSON.stringify(nodes);
     if (said === shown) return;
     shown = said;
-    const was = list();
     const cards = [];
     if (was && (was.scrollTop > 0 || finger)) {
       const top = was.getBoundingClientRect().top;
       for (const el of was.querySelectorAll('[data-wait]')) { const r = el.getBoundingClientRect(); if (r.bottom > top) cards.push({ el, y: r.top }); }
       cards.sort((a, b) => Number(b.el === finger) - Number(a.el === finger));
     }
-    const inside = ui.panel.contains(document.activeElement);
+    const focus = document.activeElement;
+    const inside = ui.panel.contains(focus);
     fill(ui.panel, nodes, domOf);
     const still = cards.find((x) => ui.panel.contains(x.el));
     if (still) list().scrollTop += still.el.getBoundingClientRect().top - still.y;
-    if (inside && !ui.panel.contains(document.activeElement)) heading();
+    if (!inside || ui.panel.contains(document.activeElement)) return;
+    if (ui.panel.contains(focus)) focus.focus({ preventScroll: true }); // its card took another place
+    else heading();
   };
 
   // the phone's Back closes the panel and nothing else (AC4): an entry of the history for the panel, and one for a sheet on it
@@ -267,6 +272,7 @@ export function createFloat({ domOf, sheetOf, sheetOff, keep, wasOpen = false })
     clearTimeout(emptied);
     st.open = true;
     st.news = 0;
+    order = new Map();
     draw();
     const { panel, root } = ui;
     for (const [k, v] of Object.entries({ role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'tl-np-h' })) panel.setAttribute(k, v);
@@ -505,6 +511,8 @@ export function createFloat({ domOf, sheetOf, sheetOff, keep, wasOpen = false })
       setGone(false);
       document.documentElement.classList.remove('tl-under');
     },
+    /** The desk is shown again after a while away: an open panel's cards take the order of an opening, at once (L-0217). */
+    again() { order = new Map(); if (st.open && at) draw(); },
     get open() { return st.open || reopen; },
   };
 }

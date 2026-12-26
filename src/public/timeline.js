@@ -14,7 +14,7 @@ import { shellTree } from './lib/tl-shell.js';
 import { keepAt, keptAt, readKept, rowKeptAt } from './lib/tl-place.js';
 import { homeModel, homeNode, needsNode, showHref, bannerNodes, badgeOf, phaseOf, stripEvents } from './lib/tl-home.js';
 import { GATE_CASE_RE } from './lib/j11.js';
-import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting, knownSoFar, addedFileOf, needsMain, reachedMainOf } from './lib/tl-waiting.js';
+import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting, heldOrder, heldProjects, knownSoFar, addedFileOf, needsMain, reachedMainOf } from './lib/tl-waiting.js';
 import { pageModel, pageNode, mapCardNode, pageLabelPhase, hasStep, PAGE_SIZE, drawnRows, heldRow, heldEvent, timeOf, overlayOf } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
@@ -1243,6 +1243,16 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     const t = e ? timeOf(e) : null;
     return { row: best.row, off: best.off, y: best.y, ...(t == null ? {} : { t }) };
   };
+  // Home or Needs you while it, or a sheet opened from it, is on the screen (L-0217): the times its cards were first shown with; and, through a drawing,
+  // the card a finger is on, or on a page scrolled down the first in sight, which stays where it is
+  let held = null; // { on: 'home' or 'needs', order, card: { el, y } or null }
+  const AWAY = 5 * 60 * 1000; // hidden this long, the desk shown again is opened anew: the cards take today's order
+  let fingerOn = null;
+  const cardRead = () => {
+    const cards = [...document.querySelectorAll('.tl-ny [data-wait], .tl-home .tl-prow')];
+    const el = cards.find((x) => x === fingerOn) || (window.scrollY > 0 && cards.find((x) => x.getBoundingClientRect().bottom > 0));
+    return el ? { el, y: el.getBoundingClientRect().top } : null;
+  };
   let moving = false; // the owner's scroll is still running: a finger on the page, or the glide after it
   let finger = false;
   let read = null; // the row being read, as last seen on a page at rest: { address, row, off, t }
@@ -1749,16 +1759,33 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       }, true);
       // AC11: scrolling up past the earliest event shown loads the page before it; FixedCentre marks the row at the centre
       let lastY = window.scrollY || 0;
-      const lifted = (e) => { finger = Boolean(e.touches && e.touches.length); };
+      const lifted = (e) => { finger = Boolean(e.touches && e.touches.length); if (!finger) fingerOn = null; };
       document.addEventListener('touchstart', (e) => {
         if (!e.touches || !e.touches.length || (e.target && e.target.closest && e.target.closest('.tl-float'))) return; // the panel's scroll is not the page's
         finger = true;
+        fingerOn = e.target && e.target.closest ? e.target.closest('[data-wait], .tl-prow') : null;
         // a drawing may take the touched element off the page, and its end is then told to that element alone
         if (e.target && e.target !== document) for (const k of ['touchend', 'touchcancel']) e.target.addEventListener(k, lifted, { once: true, passive: true });
         if (shownPlace && shownPlace.page) watchMoving();
       }, { passive: true });
       for (const k of ['touchend', 'touchcancel']) document.addEventListener(k, lifted, { passive: true });
       for (const k of ['click', 'keydown', 'toggle']) document.addEventListener(k, () => { pressed = true; }, true);
+      let hiddenAt = document.visibilityState === 'hidden' ? Date.now() : null;
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+        const away = hiddenAt !== null && Date.now() - hiddenAt >= AWAY;
+        hiddenAt = null;
+        if (!away) return;
+        float.again();
+        const list = held && !(shownPlace && shownPlace.page);
+        fingerOn = held = null;
+        if (!list) return;
+        // the card, or the button in it, that has the keyboard's focus keeps it at its new place
+        const el = document.activeElement;
+        const card = el && el.closest ? el.closest('[data-k]') : null;
+        const inside = card && card !== el ? ` [href=${JSON.stringify(el.getAttribute('href') || '')}]` : '';
+        redrawHere(null, card ? `section.tl [data-k=${JSON.stringify(card.getAttribute('data-k'))}]${inside}` : null);
+      });
       window.addEventListener('scroll', () => {
         const y = window.scrollY || 0;
         const [up, down] = [y < lastY, y > lastY];
@@ -1968,6 +1995,11 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       if (r.place.screen === 'project' && world && typeof world.opened === 'function') world.opened(r.place.project, r.place.reader || cardOf(r, world));
       // S-027 AC2: the row being read, and the rows shown around it, stay through the drawing
       const reader = r.place.screen === 'project' && !r.notFoundParts ? beforeDrawing(r.address) : null;
+      const on = { home: 'home', bell: 'home', needs: 'needs' }[r.place.screen]; // the bell's sheet is over home, or over a page
+      // a sheet opened from the list is no other place: the order holds for the way back; the page itself is one
+      if (!on) held = r.place.sheet || r.place.reader || r.place.screen === 'words' ? held : null;
+      else held = held && held.on === on ? { ...held, card: on === r.place.screen && restored.get(r.address) === true && typeof window !== 'undefined' ? cardRead() : null } : { on, order: new Map(), card: null };
+      const homeHeld = held && on === 'home' ? { ...home, waitingProjects: heldProjects(home, held.order) } : home;
       if (r.place.screen === 'project') pageView(r.place.project).hold = reader ? reader.list : null;
       let page = r.place.screen === 'project' ? pageOf(r.place, world, home, pageView(r.place.project), opened) : null;
       if (reader && reader.list && page.parts.main && !drawsKept(page, reader)) {
@@ -2048,16 +2080,16 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       readyPush(cameFrom, page && page.jumped ? { ...r.place, sheet: page.sheet, reader: page.reader } : r.place);
       cameFrom = r.place;
       desk.bar = float.drawn(home, { address: r.address, place: page && page.jumped && page.reader ? { ...r.place, reader: page.reader } : r.place, sheet: (page && page.sheet) || r.place.sheet || null });
-      const tree = shellTree({ place: r.place, notFound, desk }, { home: (pl, banners) => homeNode(home, banners),
+      const tree = shellTree({ place: r.place, notFound, desk }, { home: (pl, banners) => homeNode(homeHeld, banners),
         // Needs you (AC18, AC20, AC54): the rows and count of home's own model, never a second list
-        needs: (pl, banners) => needsNode(home, banners),
+        needs: (pl, banners) => needsNode({ ...home, rows: heldOrder(home.rows, held.order) }, banners),
         project: page ? (pl, banners) => pageNode(page, banners) : undefined,
         // the Words sheet (Glossary, AC53), over the frame: it returns where it was opened from (home, where its ? is,
         // when opened by its address), with the dotted word it was opened on lit and scrolled to, once
         words: (pl, banners) => [banners, wordsNode({ closeHref: opened && opened.from !== r.address ? opened.from : '#/t/', entry: opened ? opened.entry : null })],
         // BellSheet over the place it was opened from (home or a project's page), never over an empty frame: opened by
         // its address alone it is drawn over home, where its close mark returns (piece 15)
-        bell: (pl, banners) => [behindBell(opened, r, world, home, bell, banners), bellSheetNode(bell, { closeHref: opened && opened.from !== r.address ? opened.from : '#/t/' })] });
+        bell: (pl, banners) => [behindBell(opened, r, world, homeHeld, bell, banners), bellSheetNode(bell, { closeHref: opened && opened.from !== r.address ? opened.from : '#/t/' })] });
       if (opened && opened.entry && !opened.lit && typeof requestAnimationFrame === 'function') {
         opened.lit = true;
         requestAnimationFrame(() => { const h = document.querySelector('[data-k="tl-words-hit"]'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'center' }); });
@@ -2105,7 +2137,12 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         return;
       }
       const tries = restored.get(address);
-      if (tries === true) return;
+      if (tries === true) {
+        const { el, y } = (held && held.card) || {};
+        const by = el && el.isConnected ? Math.round(el.getBoundingClientRect().top - y) : 0;
+        if (by) { moveBy(by); landedY = deskY = movedY = window.scrollY; noteDrawn(); }
+        return;
+      }
       try {
         // a project's page, or an event on it, with no sheet over it: opened afresh, or by an address this device keeps no
         // place for, it lands; Back, the tabs and a reload bring back the place kept
@@ -2145,6 +2182,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     leftTimeline(world = lastWorld) {
       endPush();
       float.left();
+      held = null;
       cameFrom = null;
       if (wanted && world && typeof world.left === 'function') world.left(wanted);
       wanted = null;

@@ -10,7 +10,7 @@ import { textOf } from '../../src/lib/tl-shell.js';
 const REPO = 'acme/Desk';
 const SHA = 'a'.repeat(40);
 const SPEC_LINE = 'One check of the spec by the reviewer. Each try is a round.';
-const LINE = 'One check of a piece of work, as recorded.';
+const LINE = 'One look at a piece of work, as recorded.';
 /** The reviews read from these files, by their record: { path: [event, …] }. */
 function reviews(files) {
   const commits = [{ sha: SHA, parents: [], commit: { author: { name: 'orchestrator', date: '2026-12-01T10:00:00Z' }, committer: { name: 'orchestrator', date: '2026-12-01T10:00:00Z' }, message: 'Records' },
@@ -38,12 +38,12 @@ test('Service-Desk\'s records: a plan\'s rounds are spec reviews; a stage\'s, a 
   });
 });
 
-test('Model-Lab\'s records: every round in a spec\'s plan.md is a spec review; a brief\'s rounds, a rule\'s check and Triage\'s return are not', () => {
+test('Model-Lab\'s records: every round in a spec\'s plan.md is a spec review, and so is a check the desk itself titles as one; a brief\'s rounds and Triage\'s return are not', () => {
   const plan = (title) => `Verdict: PASS\n\n${title}\n\n## Round 1\n\nVerdict: FAIL\n\n## Round 2\n\nVerdict: PASS\n`;
   const got = Object.entries(named({ 'reviews/S-001/plan.md': plan('The plan of S-001.'), 'reviews/P-001-brief/critic.md': plan('The Critic\'s check of the brief (docs/PROJECT.md section 2).'),
     'reviews/Q-018-rules/_critic-verbatim.md': rec('The Critic\'s re-check of S-002\'s corrected counting rules', 'FAIL'), 'triage/P-001-S-001-round-4.md': '# Triage — S-001\'s plan review, FAIL at round 4\n\nVerdict: none\n' }));
   assert.ok(got.filter(([k]) => k.startsWith('reviews/S-001/plan.md')).length >= 2, 'its rounds are read');
-  for (const [k, w] of got) assert.equal(w, k.startsWith('reviews/S-001/plan.md') ? 'Spec review' : 'Review', k);
+  for (const [k, w] of got) assert.equal(w, /^reviews\/(?:S-001\/plan\.md|Q-018-rules\/)/.test(k) ? 'Spec review' : 'Review', k);
   for (const k of ['reviews/P-001-brief/', 'reviews/Q-018-rules/', 'triage/']) assert.ok(got.some(([x]) => x.startsWith(k)), `${k} is read`);
 });
 
@@ -74,8 +74,8 @@ test('a pull request\'s verdict, the owner\'s too, is a review even where its ow
   for (const e of [{ kind: 'review' }, { kind: 'review', id: 7, title: null }, { kind: 'review', id: `${REPO}/review/triage/P-001.md`, title: 'The spec fails its review' },
     { kind: 'review', id: `${REPO}/review/reviews/S-009/planning.md`, title: 'x' }, { kind: 'review', id: `${REPO}/review/reviews/P-009/plan.md`, title: 'x' }]) assert.equal(kindWord(e), 'Review', JSON.stringify(e));
   assert.equal(isSpecReview(null), false);
-  // a step an address names while its record isn't read yet: its place alone tells a spec's plan.md, and nothing else
-  assert.deepEqual(['reviews/S-009/plan.md', 'reviews/18/owner.md'].map((k) => kindWord({ kind: 'review', id: `${REPO}/review/${k}` })), ['Spec review', 'Review']);
+  // a title the desk gave a build's review speaks against its file's name
+  assert.equal(kindWord({ kind: 'review', id: `${REPO}/review/reviews/M3E/_confirmation-review-verbatim.md`, title: 'The build passes independent review' }), 'Review');
   assert.equal(kindWord({ kind: 'review', kind_name: 'A name of its own', id: `${REPO}/review/reviews/S-009/plan.md` }), 'A name of its own');
 });
 

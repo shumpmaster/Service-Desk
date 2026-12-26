@@ -229,7 +229,7 @@ export const KIND_WHAT = {
   'session start': 'Each AI session is named after what it set out to do, with the day it began.',
   stop: 'What a stop card is: after three failed rounds of a check, work stops and asks you what to do.',
   check: 'What runs on the builder’s work and on a pull request: the form, the rules, the build and the tests.',
-  review: 'One check of a piece of work, as recorded.',
+  review: 'One look at a piece of work, as recorded.',
   'Spec review': 'One check of the spec by the reviewer. Each try is a round.',
   research: 'Answers a research question, in a memo with its sources.',
   branch: 'A separate line of work; once merged, it joins the main line.',
@@ -243,17 +243,21 @@ export const KIND_WHAT = {
  */
 export const kindWhat = (kind, name = null) => (name && KIND_WHAT[name]) || (kind === 'merge' && name ? KIND_LINES.merge : KIND_WHAT[kind]) || null;
 
+/** J1's own title for a review of a spec, never a file's heading (titledByItself). */
+const SPEC_TITLE = /^The spec (?:passes|fails) its review(?: a third time)?$/;
+/** Where a review's record says by its address alone that it is of a spec: its `plan.md`, a file named for a plan or its confirmation, or a plan's round another record states. */
+const SPEC_PLACE = /^reviews\/(?:S-\d{3}\/plan\.md(?:#|$)|[^/]+\/_(?:draft\d+-)?(?:plan|confirmation)-)|#summary-.*-plan-\d+$/;
+/** The records J1 titles by their own first heading: a pull request's verdict, a view of a gate's case, Triage's return. */
+const titledByItself = (at) => !at.includes('#') && /^(?:reviews\/(?:\d+\/[^_/]|[PQ]-\d{3}\/_(?:design|build|launch)-gate-)|triage\/)/.test(at);
 /**
- * Whether a review event is a review of a spec (L-0223), by its own record: the spec's `plan.md`; or what J1 read as a
- * spec's round, in a log's line, a round another record states, a file named for a plan or its confirmation, or a file in
- * the spec's own folder. A pull request's verdict is titled by its own first heading, which is never taken for J1's words.
- * Anything else, or a record that can't tell, is no spec review.
+ * Whether a review event is a review of a spec (L-0223), by its own record: its address, or the title J1 gave it. The
+ * address does for a step whose record isn't read yet too; a title J1 gave a build's or the tests' review speaks against
+ * it. A record that can't tell is no spec review.
  */
 export function isSpecReview(e) {
   const at = String((e && e.id) || '').split('/review/').slice(1).join('/review/');
-  if (/^reviews\/S-\d{3}\/plan\.md(?:#|$)/.test(at)) return true;
-  if (!/^The spec (?:passes|fails) its review(?: a third time)?$/.test(String((e && e.title) || ''))) return false;
-  return /^dispatch-log\/|#summary-|^reviews\/(?:[^/]+\/_(?:draft\d+-)?(?:plan|confirmation)-|S-\d{3}[^/]*\/_)/.test(at);
+  const title = titledByItself(at) ? '' : String((e && e.title) || '');
+  return SPEC_TITLE.test(title) || (SPEC_PLACE.test(at) && !/^The (?:build|tests) /.test(title));
 }
 
 /** The key's word for an event's kind (its own `kind_name` first); a review of a spec is a spec review. */
@@ -1139,7 +1143,7 @@ export const GLOSSARY = Object.freeze([
     ['Spec', 'The checkable statement of what done means for part of the plan.'],
     ['New since you looked', 'The dot on the bell: something happened since you last tapped Mark as seen. What waits on you is counted on Needs you instead.'],
     ['Spec review, round', 'One check of the spec by the reviewer. Each try is a round.'],
-    ['Review', 'One check of a piece of work, as recorded.'],
+    ['Review', 'One look at a piece of work, as recorded.'],
     ['Stop card', 'The question you get when work stops: after three failed rounds of a check (Triage first traces why), or when a stage uses up its session budget.'],
     ['Readiness card', 'The question you get when a brief fails its readiness check: resubmit it, or stop.'],
     ['Strike', 'A mark in the team’s track record that the spec writer’s work was at fault. Re-specify gives one; criteria-wrong and checks-wrong don’t. These records show no other consequence.'],

@@ -1,17 +1,18 @@
 // S-034, the Builder's own tests: a release pull request waits on the owner like any other, and the timeline counts any
 // pull request's wait from the last time it was marked ready. The moves of #628 are GitHub's own; the rest is MADE UP.
-import test from 'node:test';
+import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { handle } from '../../src/lib/api.js';
 import { _resetKeyCache } from '../../src/lib/access.js';
 import { readBlobs } from '../../src/lib/github.js';
-import { entriesOfModel, heldOrder, ranked, splitWaiting } from '../../src/lib/tl-waiting.js';
+import { entriesOfModel, heldOrder, heldProjects, ranked, splitWaiting } from '../../src/lib/tl-waiting.js';
 import { recordDone } from '../../src/lib/board.js';
 import { homeModel, waitRowNode } from '../../src/lib/tl-home.js';
 import { makeKey, signJwt, goodClaims, certsRoute, request, fakeFetch, ENV, NOW, SD } from './helpers.mjs';
 import { liveDesk } from './live-desk.mjs';
 import { loadSandbox } from './sandbox-helpers.mjs';
 import { twoProjects } from './sandbox-fixtures.mjs';
+import { installDom } from './fake-dom.mjs';
 
 const NR = 'not recorded';
 const MIN = 60_000;
@@ -165,6 +166,82 @@ test('L-0217: a pull request goes back to draft and is ready again between two r
   assert.match(held[0].card, /^1 .*waiting 1 min/);
   assert.deepEqual(rows(new Map()).map((r) => r.id), ['pr:629', 'pr:628'], 'opened again');
   d.desk.stop();
+});
+
+/** Home of three projects, each with a pull request that waits: `due` gives [the time, or NR] by project. */
+const THREE = ['acme/A', 'acme/B', 'acme/C'];
+const homeOf = (due, more = []) => ({ now: START, openedAt: START, feed: null, projects: THREE.map((project) => ({ project, url: 'u', read: { ok: START, failed: null }, events: [], newest: null, phase: null })),
+  waiting: ranked([...Object.entries(due).map(([p, due_at], i) => ({ id: `pr:${i + 1}`, project: `acme/${p}`, kind: 'pull request', name: 'Pull request', title: `One of ${p}`, open_key: `${i + 1}`, holds_up: NR, due_at, changed_at: due_at })), ...more]) });
+const LATER = { A: '2026-12-25T12:00:00Z', B: '2026-12-25T06:00:00Z', C: '2026-12-25T09:00:00Z' };
+
+test('L-0217: home keeps the order of its project cards as times land; the wait on each is today\'s, and what comes or goes ranks as it does today', () => {
+  const names = (l) => l.map((p) => p.name).join('');
+  const shown = new Map();
+  const draw = (due, more) => heldProjects(homeModel(homeOf(due, more)), shown);
+  assert.equal(names(draw({ A: NR, B: NR, C: '2026-12-25T10:00:00Z' })), 'CAB');
+  const l = draw({ ...LATER, C: '2026-12-25T10:00:00Z' });
+  assert.equal(names(l), 'CAB');
+  assert.equal(l[2].waitSince, Date.parse(LATER.B), 'its card says the time that landed');
+  const old = { id: 'pr:9', project: 'acme/B', kind: 'pull request', name: 'Pull request', title: 'Older', open_key: '9', holds_up: NR, due_at: '2026-12-24T00:00:00Z', changed_at: '2026-12-24T00:00:00Z' };
+  assert.equal(names(draw({ ...LATER, C: '2026-12-25T10:00:00Z' }, [old])), 'BCA', 'one that comes with an older wait takes its project up');
+  assert.equal(names(draw({ A: LATER.A, B: LATER.B })), 'AB', 'and gone, with C\'s, the others stand as they did');
+  assert.deepEqual(heldProjects(homeModel(homeOf(LATER)), new Map()), homeModel(homeOf(LATER)).waitingProjects, 'opened again: today\'s order');
+});
+
+test('L-0217: home and Needs you keep their order, through a sheet opened from them, until left for another screen, or until the desk is shown again after 5 minutes hidden, at once; a shorter absence keeps it', async () => {
+  const dom = installDom('#/t/');
+  mock.timers.enable({ apis: ['Date'], now: Date.parse(START) });
+  try {
+    const { createTimeline } = await import(`../../src/public/timeline.js?away=${process.pid}`);
+    const doc = dom.document;
+    doc.visibilityState = 'visible';
+    const tl = createTimeline(null, { fresh: true });
+    const go = (hash, due) => {
+      dom.location.hash = hash;
+      const { node } = tl.view(hash, { projects: THREE, hasSheet: () => true, hasEvent: () => true, pages: {}, home: homeOf(due) });
+      const old = doc.querySelector('section.tl');
+      if (old) old.replaceWith(node); else doc.body.append(node);
+    };
+    const away = (minutes) => { for (const v of ['hidden', 'visible']) { doc.visibilityState = v; doc.dispatch('visibilitychange', {}); if (v === 'hidden') mock.timers.tick(minutes * MIN); } };
+    const none = { A: NR, B: NR, C: NR };
+    const places = { '#/t/': () => doc.querySelectorAll('.tl-wgroup').map((x) => x.getAttribute('data-k').slice(-1)).join(''),
+      '#/t/needs': () => doc.querySelectorAll('.tl-ny [data-wait]').map((x) => 'ABC'[x.getAttribute('data-wait').slice(-1) - 1]).join('') };
+    for (const [hash, order] of Object.entries(places)) {
+      go('#/t/more', none);
+      go(hash, none);
+      assert.equal(order(), 'ABC', hash);
+      go(hash, LATER);
+      assert.equal(order(), 'ABC', `${hash}: the times land`);
+      for (const over of ['#/t/p/B/s/pull%20request/pr%3A2', '#/t/p/B/r/docs%2FLEDGER.md', '#/t/words']) {
+        go(over, LATER);
+        go(hash, LATER);
+        assert.equal(order(), 'ABC', `${hash}: back from ${over}`);
+      }
+      away(4.9);
+      assert.equal(order(), 'ABC', `${hash}: shown again within 5 minutes`);
+      away(5);
+      assert.equal(order(), 'BCA', `${hash}: shown again after 5, with no other drawing`);
+      const sheet = '#/t/p/B/s/pull%20request/pr%3A2';
+      for (const by of [['#/t/more'], ['#/t/p/B'], [sheet, '#/t/p/B'], ['#/'], [sheet, '#/'], [hash === '#/t/' ? '#/t/needs' : '#/t/'], [sheet, 5]]) {
+        go('#/t/more', none);
+        go(hash, none);
+        go(hash, LATER);
+        assert.equal(order(), 'ABC');
+        for (const x of by) if (x === '#/') tl.leftTimeline(); else if (x === 5) away(5); else go(x, LATER);
+        go(hash, LATER);
+        assert.equal(order(), 'BCA', `${hash}: left by ${by}, and opened again`);
+      }
+    }
+    go('#/t/more', none);
+    go('#/t/', none);
+    go('#/t/bell', LATER);
+    assert.equal(places['#/t/'](), 'ABC', 'under the bell\'s sheet home is still on the screen');
+    go('#/t/', LATER);
+    assert.equal(places['#/t/'](), 'ABC');
+  } finally {
+    mock.timers.reset();
+    dom.restore();
+  }
 });
 
 test('The records\' rows in "Done" still leave out a merged item/ pull request (S-034, Areas touched; L-0213)', () => {

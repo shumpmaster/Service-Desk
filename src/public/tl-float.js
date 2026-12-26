@@ -209,11 +209,11 @@ export function createFloat({ domOf, sheetOf, sheetOff, keep, wasOpen = false })
   let finger = null; // the card a finger is on
   /** Draws the panel's rows where they changed; the card under the finger, or the first in sight, stays where it is. */
   const draw = () => {
+    const was = order.size ? list() : null; // as opened, no card is held where it was
     const nodes = panelNodes({ ...home, rows: heldOrder(home.rows, order) });
     const said = JSON.stringify(nodes);
     if (said === shown) return;
     shown = said;
-    const was = list();
     const cards = [];
     if (was && (was.scrollTop > 0 || finger)) {
       const top = was.getBoundingClientRect().top;
@@ -508,6 +508,8 @@ export function createFloat({ domOf, sheetOf, sheetOff, keep, wasOpen = false })
       setGone(false);
       document.documentElement.classList.remove('tl-under');
     },
+    /** The desk is shown again after a while away: an open panel's cards take the order of an opening, at once (L-0217). */
+    again() { order = new Map(); if (st.open && at) draw(); },
     get open() { return st.open || reopen; },
   };
 }

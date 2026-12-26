@@ -682,12 +682,25 @@ export function ranked(entries) {
  * of the list (an empty Map at its start); a card that comes takes its place by J4's rank among them.
  */
 export function heldOrder(rows, shown) {
+  const due = heldTimes(rows, shown);
+  const as = new Map(rows.map((e) => [e, { ...e, due_at: due(e) }]));
+  return [...rows].sort((a, b) => rankCompare(as.get(a), as.get(b)));
+}
+
+/** The same for home's project cards (`home`, tl-home.js homeModel's): by the longest wait in each, as first shown since home was opened. */
+export function heldProjects(home, shown) {
+  const due = heldTimes(home.rows, shown);
+  const since = new Map(home.waitingProjects.map((p) => [p, Math.min(...p.waiting.map((e) => ms(due(e))).filter(Number.isFinite))]));
+  return home.projects.filter((p) => since.has(p)).sort((a, b) => since.get(a) - since.get(b));
+}
+
+/** The time a row was first shown with, by `shown`, which forgets a row that went and learns one that came. */
+function heldTimes(rows, shown) {
   const key = (e) => `${e.project}|${e.id}`;
   const now = new Set(rows.map(key));
   for (const k of [...shown.keys()]) if (!now.has(k)) shown.delete(k);
   for (const e of rows) if (!shown.has(key(e))) shown.set(key(e), e.due_at);
-  const as = new Map(rows.map((e) => [e, { ...e, due_at: shown.get(key(e)) }]));
-  return [...rows].sort((a, b) => rankCompare(as.get(a), as.get(b)));
+  return (e) => shown.get(key(e));
 }
 
 /**

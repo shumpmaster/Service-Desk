@@ -67,10 +67,10 @@ for (const [how, known, what] of [['still out', 1, 'every page of them after the
   });
 }
 // J2's table, whatever the pull request's age: "pull requests that are open or have changed since: read again from GitHub
-// before the grey goes". S-001 J12 has the desk read the newest 300 by opening date, so the two frozen texts disagree on an
-// older one closed without merging since. The question is with the owner: until the ruling this test is skipped, and
-// S027_OLDEST=1 runs it. README.md, "The oldest one waits for a ruling".
-const RULING = process.env.S027_OLDEST ? false : 'waits for the owner\'s ruling: S-027 J2 names no limit, S-001 J12 reads the newest 300; S027_OLDEST=1 runs it';
-test('AC2, J2: the oldest pull request of all, open when the list was made and closed since, is told as closed when the grey goes', { skip: RULING }, async (t) => {
+// before the grey goes". S-001 J12 had the desk read the newest 300 by opening date, so the two frozen texts disagreed on an
+// older one closed without merging since, and this test was skipped. The owner's yes to S-036 (L-0228) settles it: AC6
+// there says "a pull request of any age", the list carries every one, and the phone asks GitHub for those changed since.
+// So it runs, and S027_OLDEST is no longer read.
+test('AC2, J2: the oldest pull request of all, open when the list was made and closed since, is told as closed when the grey goes', async (t) => {
   const { w, missed } = await sinceThen(t, 100); const s = await (await w.phone()).open(P(SD)); await s.until('the grey gone', (o) => o.ids.length > 0 && o.grey === false, 60000); assert.deepEqual(await missed(s), []);
 });

@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-26: 116 active rulings and 0 kills, from 216 ledger entries.
+As of 2026-12-26: 115 active rulings and 0 kills, from 219 ledger entries.
 
 ## Active rulings
 
@@ -83,11 +83,10 @@ As of 2026-12-26: 116 active rulings and 0 kills, from 216 ledger entries.
 | L-0192 | The owner's PASS on #626, whose first words were that one limit is missed and that a PASS accepts it: an occasional call over 10 … | 2026-12-24 | never |
 | L-0193 | Their work is on main, and the owner's words stand in them. Still in force: S-019, S-022, S-023, S-024 and S-028 stay frozen as approved, … | 2026-12-24 | never |
 | L-0195 | The line says what S-020 AC16 and the approved drawings (ProjectStates, ProjectSummary) give it: "Can't read since 9:14 am · tap for what to do", … | 2026-12-24 | never |
-| L-0205 | Their work is on main, and the owner's words stand in them. Still in force: where the branch names stand on the map, the filter … | 2026-12-25 | never |
-| L-0209 | 2A. The number stays 1 and version 1's recorded line in tests/desk/fixtures/ready-list/versions.json is replaced, for this change alone. Told with it: some steps may say … | 2026-12-25 | never |
-| L-0210 | S-032 is on main and its list starts with the newest steps (#628, #629). Still in force: Model-Lab's 5.5 seconds stays the limit, set aside … | 2026-12-25 | never |
 | L-0211 | "Option A - approved". S-034 (draft 3) is frozen, with the changed words in its "What this changes". Built and merged before M7 is offered … | 2026-12-25 | never |
-| L-0215 | Yes. The review is filed as reviews/S-034/plan.md, then S-034 is frozen again (7730fee0, first da8b3842) with one sentence added that says so, then L-0211 to … | 2026-12-25 | never |
+| L-0218 | Yes. While such a list is on the screen, three approved sentences give way: S-034 AC4 (a pull request without a time stands after those … | 2026-12-26 | never |
+| L-0219 | Option C, planned right after M7. The mockup is "Timeline list: clearer sections", 26 December 2026. | 2026-12-26 | never |
+| L-0220 | Their work is on main (#630 the last), and the owner's words stand in them. Still in force: S-027 J2's list version rule for every … | 2026-12-26 | never |
 
 ### project
 | ID | Decision | Since | Expires |

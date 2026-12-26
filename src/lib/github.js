@@ -34,10 +34,10 @@ export const MAX_COMMITS_PRS = 8;
 export const CLOSED_COST = CLOSED_MAX_PAGES;
 export const PR_COST = 1;
 export const MAX_PRS = 10;
-// J21 (draft 4): the account's Actions use, 3 to 5 requests, counting 5.
 // S-034: a listed pull request's moves to ready, the first page of its events and the last, and the most a call asks.
 export const MOVES_COST = 2;
 export const MAX_MOVES_PRS = 8;
+// J21 (draft 4): the account's Actions use, 3 to 5 requests, counting 5.
 export const USAGE_COST = 5;
 // J1 3a and 3b: the workflow-run lists read for the head (AC29), push runs then dispatch runs.
 export const RUN_EVENTS = ['push', 'workflow_dispatch'];

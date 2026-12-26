@@ -3053,3 +3053,18 @@ options_considered: a pull request of its own for the one line
 decided_by: chief-of-staff (L-0070)
 proposed_by: reviewer
 reversibility: reversible
+
+## L-0217 — A waiting list keeps its order while it is on the screen; a time that lands moves its card at the next opening
+date: 2026-12-26
+type: reading
+supersedes: []
+spec: S-034
+scope: P-005
+expires: never
+asked: From the Design reviewer of #631 (reviews/631/_design-round1.md, M1). On a new phone the ready times land about a minute after the cards show, the list then re-orders, and a tap can open another pull request. S-034 J2 lets a row move when its time lands; S-028 AC4 says a read moves no card under the owner's finger. Which holds?
+decision: Both. The time is written on its card when it lands, and the cards stay in the order they had, in Needs you and in its panel, until that list is next opened; then the order is S-020 AC18's, with the times. What stands first in sight stays still as the lines appear. A card that comes or goes still does so as today. No criterion changes.
+licenses_next: the mend, with a test that holds a finger on the first and the last card as the times land
+options_considered: wait only for the finger to lift, which a tap already aimed still misses
+decided_by: chief-of-staff (L-0070)
+proposed_by: design-reviewer
+reversibility: reversible

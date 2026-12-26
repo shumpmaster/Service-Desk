@@ -3214,3 +3214,17 @@ options_considered: not yet
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-26: "I accept M7 with the gaps listed")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0228 — The owner approves the shorter grey (S-037) and the gaps left at M7 (S-036), with A for all three choices
+date: 2026-12-26
+type: ruling
+supersedes: [L-0122, L-0123, L-0129, L-0220]
+scope: P-005
+expires: never
+asked: "Do you approve those two plans, for the shorter grey and for the gaps, and is it A or B for each of the three questions?" 1: may the newest two weeks lose their grey first. 2: when a session that never said it ended stops saying "Running". 3: how much of the automatic checks to see. Told with it, as approved by the same answers: deploys join inside their merge's step; checks and deploys have no number or map mark and aren't counted; a failed one gets a red tag, not the promised red row; shortening the page's code is dropped (0.3 seconds, and faults harder to trace); lists under 200 KB, not 150, load whole; home downloads the lists once a day, up to 1.4 MB; the wording changes listed in the two plans.
+decision: "A for all 3". 1A: the newest two weeks first, older steps grey until checked. 2A: after 24 hours with nothing recorded. 3A: each pull request's last result and each failed check of main. S-036 (draft 6) and S-037 (draft 4) go live together. Until then the page goes on saying what it lacks, as L-0122 and L-0123 say. Still in force from the entries superseded here: S-027 J2's list version rule for every later change; Model-Lab's 5.5 seconds stays the limit; what L-0205 lists.
+licenses_next: the two freezes; one test page on the owner's iPhone, before the build; the locked checks
+options_considered: 1B all at once; 2B at the handover; 3B every run
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-26: "A for all 3")
+proposed_by: chief-of-staff
+reversibility: reversible

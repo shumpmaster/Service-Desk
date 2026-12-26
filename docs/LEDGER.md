@@ -3038,3 +3038,18 @@ options_considered: leave the two checks red for the owner to weigh at the merge
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-25: "Go ahead and proceed")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0216 — #630 is merged and on the preview, and Service-Desk's list job moves to its code with S-034's pull request
+date: 2026-12-26
+type: reading
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+asked: "630 merged and deployed" (the owner, 2026-12-26; merge f4de2f75). The ready-made lists still carry "Unknown", because their jobs run older code. When do the jobs move?
+decision: Service-Desk's job moves to f4de2f75 in the same pull request as S-034's build, so that the owner has one merge fewer, and the pull request says so. The list's version stays 1 (L-0209). Moving the line is the owner's to approve, by that merge. Model-Lab's and the operating model's jobs stay where they are until the next list version (L-0199); a phone may show "Unknown" there until it has built its own list.
+licenses_next: the job's line, with its own check of the list it makes
+options_considered: a pull request of its own for the one line
+decided_by: chief-of-staff (L-0070)
+proposed_by: reviewer
+reversibility: reversible

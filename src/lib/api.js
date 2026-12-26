@@ -4,7 +4,7 @@
 // are ever sent, so no other origin can read a response.
 
 import { checkAccess } from './access.js';
-import { pollProject, readBlobs, BLOB_BATCH, SHA_RE, HISTORY_PATH_RE, PULLS_COST, PULLS_CURSOR_RE, USAGE_COST, CLOSED_COST, MAX_FILES_PRS, PR_COST, MAX_PRS,
+import { pollProject, readBlobs, BLOB_BATCH, SHA_RE, HISTORY_PATH_RE, PULLS_COST, PULLS_CURSOR_RE, USAGE_COST, CLOSED_COST, MAX_FILES_PRS, PR_COST, MAX_PRS, MOVES_COST, MAX_MOVES_PRS,
   COMMITS_COST, MAX_COMMITS_PRS,
   JOBS_MAX_HEADS, JOB_LISTS, OWNER_CHECK_MAX, COMMIT_TIME_COST, JOB_LOG_COST, MAX_COMMIT_TIMES, MAX_JOB_LOGS,
   PORTFOLIO_TARGET, PORTFOLIO_HISTORY_RE, portfolioUrls, pollPortfolio, readPortfolioBlobs, BRANCHES_CURSOR_RE, ACTIVE_STATUSES } from './github.js';
@@ -243,6 +243,13 @@ function validateBlobs(body, config) {
     prs = [...new Set(body.prs)];
     if (prs.length > MAX_PRS) return { error: 'too many prs' };
   }
+  // S-034 J2: the optional `moves` field, listed pull requests' numbers, each its events' first page and last, counting 2.
+  let moves = null;
+  if (body.moves != null) {
+    if (!Array.isArray(body.moves) || body.moves.some((n) => !Number.isInteger(n) || n < 1 || n > 1e9)) return { error: 'bad moves' };
+    moves = [...new Set(body.moves)];
+    if (moves.length > MAX_MOVES_PRS) return { error: 'too many moves' };
+  }
   // AC79 (J6): the optional `commitTime` (head commits' times, each 1) and `jobLog` (the log form for a
   // run id, each 3), at most 5 of each; a sixth, a commitTime entry that is not a sha and a jobLog entry
   // that is not digits are answered null, never refused.
@@ -285,13 +292,13 @@ function validateBlobs(body, config) {
   if (body.usage != null && body.usage !== true) return { error: 'bad usage' };
   const usage = body.usage === true;
   const budget = new Set(blobs).size + 2 * new Set(history).size + pairs.length + (pulls ? PULLS_COST : 0)
-    + (files ? files.length : 0) + (commits ? commits.length * COMMITS_COST : 0) + (closed ? CLOSED_COST : 0) + (prs ? prs.length * PR_COST : 0) + (usage ? USAGE_COST : 0)
+    + (files ? files.length : 0) + (commits ? commits.length * COMMITS_COST : 0) + (closed ? CLOSED_COST : 0) + (prs ? prs.length * PR_COST : 0) + (moves ? moves.length * MOVES_COST : 0) + (usage ? USAGE_COST : 0)
     + (commitTime ? commitTime.length * COMMIT_TIME_COST : 0) + (jobLog ? jobLog.length * JOB_LOG_COST : 0)
     + (deployments ? deployments.length : 0) + (deploymentStatuses ? deploymentStatuses.length : 0)
     + (page ? page.length : 0);
   if (budget > BLOB_BATCH) return { error: `budget ${budget} is over ${BLOB_BATCH}` };
   return { req: { project, blobs: [...new Set(blobs)], history: [...new Set(history)], compare: pairs, ...(pulls ? { pulls } : {}),
-    ...(files ? { files } : {}), ...(commits ? { commits } : {}), ...(closed ? { closed } : {}), ...(prs ? { prs } : {}), ...(usage ? { usage: { config: usageEntry(config) ? usageEntry(config).cfg : null } } : {}),
+    ...(files ? { files } : {}), ...(commits ? { commits } : {}), ...(closed ? { closed } : {}), ...(prs ? { prs } : {}), ...(moves ? { moves } : {}), ...(usage ? { usage: { config: usageEntry(config) ? usageEntry(config).cfg : null } } : {}),
     ...(commitTime ? { commitTime, commitTimeNull } : {}), ...(jobLog ? { jobLog, jobLogNull } : {}),
     ...(deployments ? { deployments } : {}), ...(deploymentStatuses ? { deploymentStatuses } : {}),
     ...(page ? { page } : {}),

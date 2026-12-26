@@ -216,7 +216,11 @@ async function reader(setup, { lastLooked = T0 - 86400e3, start = T0 } = {}) {
   await clock.runUntil(start + 1000);
   return { desk, clock, calls, server };
 }
-const blobCalls = (calls) => calls.filter((c) => c.p === '/api/blobs');
+// S-034 AC4: a listed pull request's moves to ready are asked for in a call of their own when its `updated_at` moves. A
+// call that asks for those and nothing else is counted apart; one that carries anything beside them counts as any other.
+const movesOnly = (c) => c.p === '/api/blobs' && Boolean(c.b.moves) && Object.entries(c.b).every(([k, v]) => ['project', 'moves'].includes(k) || (Array.isArray(v) && !v.length));
+const blobCalls = (calls) => calls.filter((c) => c.p === '/api/blobs' && !movesOnly(c));
+const movesCalls = (calls) => calls.filter(movesOnly);
 
 test('J24 (A3): at an opening, 5 open pull requests of 3 pages each: every commits read rides the optional loop with J20\'s, at most one call more than with no read at all; each read 1 to 3 pages, counting 3 of the 25', async () => {
   const on = await reader(readerSetup());
@@ -245,6 +249,7 @@ test('J24 (A3): at a head change the commits read rides that head\'s J20 call, a
   const on = await reader(setup);
   try {
     const before = blobCalls(on.calls).length;
+    const m0 = movesCalls(on.calls).length;
     // A new head on #31 (made up): its files and its commits read again, together.
     setup.repos.Alpha.pulls = setup.repos.Alpha.pulls.map((p) => (p.number === 31 ? { ...p, head: { ...p.head, sha: '9'.repeat(40) }, updated_at: iso(T0 + 30e3) } : p));
     await on.clock.runUntil(T0 + POLL_MS + 1000);
@@ -254,6 +259,7 @@ test('J24 (A3): at a head change the commits read rides that head\'s J20 call, a
     assert.deepEqual(commitCalls[0].b.commits, [31]);
     assert.ok((commitCalls[0].b.files || []).includes(31), 'in the call that reads J20\'s files of the same head');
     assert.equal(after.length, 1, 'no call of its own: the head change\'s one blob call');
+    assert.deepEqual(movesCalls(on.calls).slice(m0).map((c) => c.b.moves), [[31]], 'and one for its moves to ready');
   } finally {
     on.desk.stop();
   }
@@ -308,10 +314,12 @@ test('J24 (A3): `updated_at` moving past "last looked" mid-opening with no head 
     await on.clock.runUntil(T0 + 3 * POLL_MS);
     assert.equal(blobCalls(on.calls).filter((c) => c.b.commits).length, 0, 'updated before "last looked": not read at the opening');
     const n0 = blobCalls(on.calls).length;
+    const m0 = movesCalls(on.calls).length;
     // A comment on #71 (made up): its `updated_at` moves past "last looked"; its head does not.
     r.pulls = r.pulls.map((p) => ({ ...p, updated_at: iso(T0 + 2 * POLL_MS) }));
     await on.clock.runUntil(T0 + 8 * POLL_MS);
     assert.equal(blobCalls(on.calls).length, n0, 'no blob call for it: nothing else to read');
+    assert.deepEqual(movesCalls(on.calls).slice(m0).map((c) => c.b.moves), [[71]], 'but one for its moves to ready');
     assert.equal(on.desk.commits('Alpha').get(71), undefined, 'not read yet');
     // Something else due (a new README, an optional read): the commits read rides that call.
     r.commit({ 'README.md': '# Alpha\n\nA new made-up summary.\n' });
@@ -378,10 +386,12 @@ test('J24 (A3): `updated_at` moving past "last looked" while J20\'s read of the 
     await on.clock.runUntil(T0 + POLL_MS / 4);
     assert.ok(blobCalls(on.calls).some((c) => (c.b.files || []).includes(91)), 'J20\'s read of #91 made, and failed');
     const n0 = blobCalls(on.calls).length;
+    const m0 = movesCalls(on.calls).length;
     // A comment on #91 (made up), inside J20's 5 minutes.
     r.pulls = r.pulls.map((p) => ({ ...p, updated_at: iso(T0 + POLL_MS / 2) }));
     await on.clock.runUntil(T0 + 4 * POLL_MS);
     assert.equal(blobCalls(on.calls).length, n0, 'no blob call');
+    assert.deepEqual(movesCalls(on.calls).slice(m0).map((c) => c.b.moves), [[91]], 'but one for its moves to ready');
     assert.equal(on.desk.j24('Alpha').alone, 0);
     assert.equal(on.desk.commits('Alpha').get(91), undefined);
   } finally {

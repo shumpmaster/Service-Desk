@@ -790,7 +790,8 @@ export function deskWorld(built, desk, nowMs) {
     // read that dated them all. S-027 AC6: on this opening's first read the entries known so far show meanwhile
     if (cantShow || !(snap.tree instanceof Map)) continue;
     const dp = desk && typeof desk.deploymentsOf === 'function' ? desk.deploymentsOf(b.project.name) : snap;
-    const ctx = { records, history, tree, runs: runsOf(snap.checkPages), deployments: dp.deployments, deploymentStatuses: dp.deploymentStatuses, deploymentsMore: dp.more, ...cardRecords(snap.cards, pr) };
+    const pullEvents = desk && typeof desk.movesOf === 'function' ? desk.movesOf(b.project.name) : {};
+    const ctx = { records, history, tree, pullEvents, runs: runsOf(snap.checkPages), deployments: dp.deployments, deploymentStatuses: dp.deploymentStatuses, deploymentsMore: dp.more, ...cardRecords(snap.cards, pr) };
     const { dated, needs } = splitWaiting([...entriesOfModel(repo, b.model, { ...ctx, deploys: true }), ...questionEntries(repo, paths, ctx)]);
     const countIn = desk && typeof desk.countIn === 'function' ? desk.countIn(b.project.name) : st.lastSuccessAt != null;
     soFar(repo, p_, countIn && !needs.length);

@@ -35,6 +35,9 @@ export const CLOSED_COST = CLOSED_MAX_PAGES;
 export const PR_COST = 1;
 export const MAX_PRS = 10;
 // J21 (draft 4): the account's Actions use, 3 to 5 requests, counting 5.
+// S-034: a listed pull request's moves to ready, the first page of its events and the last, and the most a call asks.
+export const MOVES_COST = 2;
+export const MAX_MOVES_PRS = 8;
 export const USAGE_COST = 5;
 // J1 3a and 3b: the workflow-run lists read for the head (AC29), push runs then dispatch runs.
 export const RUN_EVENTS = ['push', 'workflow_dispatch'];
@@ -145,6 +148,7 @@ export function urlsFor(project) {
     commits: (n) => `${base}/pulls/${n}/commits?per_page=100`,
     closed: `${base}/pulls?state=closed&sort=updated&direction=desc&per_page=100`,
     pull: (n) => `${base}/pulls/${n}`,
+    moves: (n) => `${base}/issues/${n}/events?per_page=100`,
     // AC79 (J1, J16's own reads): a candidate head's lists, the asks-merge runs, a commit, a run's jobs, a job's log.
     checkRuns: (sha) => `${base}/commits/${sha}/check-runs?per_page=100`,
     statuses: (sha) => `${base}/commits/${sha}/statuses?per_page=100`,
@@ -843,6 +847,13 @@ async function pool(tasks, limit) {
   await Promise.all(workers);
 }
 
+/** A page of a pull request's events cut to its moves to ready and back to draft (S-034 J2), or null when it is no list. */
+function movesOf(raw) {
+  let v;
+  try { v = JSON.parse(raw); } catch { return null; }
+  return Array.isArray(v) ? v.filter((e) => e && ['ready_for_review', 'convert_to_draft'].includes(e.event)).map((e) => ({ event: e.event, created_at: e.created_at })) : null;
+}
+
 const LEDGER_PATH = 'docs/LEDGER.md';
 // a spec file on a project's page (scheduler.js pageFileClass's class 1)
 const SPEC_PATH_RE = /^specs\/S-\d+(?:-[^/]*)?\.md$/;
@@ -1028,6 +1039,28 @@ export async function readBlobs(req, deps) {
         out[key][k] = await res.text();
       });
     }
+  }
+  // S-034 J2: a pull request's moves to ready and back to draft, cut to those: { ok, moves }. `moves` is null where pages
+  // between the first and the last were not read and the last shows no move to ready. A refused read is { ok: false };
+  // only a rate limit or a 401 stops the call.
+  for (const n of req.moves || []) {
+    out.moves = out.moves || {};
+    out.moves[n] = null;
+    tasks.push(async () => {
+      if (failure) return;
+      const refused = (res) => { out.moves[n] = { ok: false, status: res ? res.status : null }; optionalFail(res); };
+      const res = await get(u.moves(n));
+      const first = res && res.ok ? movesOf(await res.text()) : null;
+      if (!first) return refused(res);
+      const last = linkPage(res.headers.get('Link'), 'last') || 1;
+      const more = linkPage(res.headers.get('Link'), 'next') != null;
+      if (last < 2) { out.moves[n] = { ok: true, moves: more ? null : first }; return; }
+      if (failure) return;
+      const lres = await get(pageUrl(u.moves(n), last));
+      const end = lres && lres.ok ? movesOf(await lres.text()) : null;
+      if (!end) return refused(lres);
+      out.moves[n] = { ok: true, moves: last === 2 || end.some((e) => e.event === 'ready_for_review') ? [...first, ...end] : null };
+    });
   }
   // S-025 (AC1 to AC4, J2): the page's part, one request an item, each the page's own read. An item that fails is
   // answered { ok: false, status } and asked again by the page; only a rate limit or a 401 stops the call.

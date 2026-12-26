@@ -80,6 +80,7 @@ const expectedSd = [
   'Service-Desk|merge|queue/Q-007-merge-by-hand.md',
   'Service-Desk|missing-card|status/P-950.toml',
   'Service-Desk|pr|108',
+  'Service-Desk|pr|961',
   'Service-Desk|pr|962',
   'Service-Desk|pr|963',
   'Service-Desk|pr|964',
@@ -141,9 +142,9 @@ test('AC73, J16: the set from real records at ef8daf4 and made-up ones: each key
   assert.equal(c.set.find((x) => x.id === '108').what, realPull(108).title);
   assert.equal(c.set.find((x) => x.kind === 'card').what, "A made-up decision for the sender's tests: what happens next?");
   assert.equal(c.set.find((x) => x.kind === 'deploy' && x.id === '7001').what, 'deploy 1234567');
-  // Not counted: a draft, an item branch, the job's candidates it may still merge, a held question,
+  // Not counted: a draft, the job's candidates it may still merge, a held question,
   // one being recorded, and every real card (all answered at ef8daf4).
-  for (const k of ['Service-Desk|pr|960', 'Service-Desk|pr|961', 'Service-Desk|pr|107', 'Service-Desk|pr|965',
+  for (const k of ['Service-Desk|pr|960', 'Service-Desk|pr|107', 'Service-Desk|pr|965',
     'Service-Desk|question|questions/N-held.md', 'Service-Desk|question|questions/N-recorded.md', 'Service-Desk|card|queue/P-001-stop-6.md']) {
     assert.ok(!c.set.some((x) => x.key === k), k);
   }

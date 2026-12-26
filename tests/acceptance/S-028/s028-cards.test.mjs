@@ -28,12 +28,24 @@ async function at(ph, where, opts = {}) { const s = await ph.open(where === 'pan
 // Until every step is drawn and its cards have stood as they are for half a second, so none is measured half drawn.
 async function rest(s) { const look = () => s.x(() => JSON.stringify([...document.querySelectorAll('[data-wait],[data-wait] button,[data-wait] a')].filter((e) => window.__x.shown(e)).map((e) => { const b = e.getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height)]; }))); let k = ''; let n = 0; for (const end = Date.now() + 8000; Date.now() < end && n < 5;) { const v = await look(); n = v === k && v !== '[]' ? n + 1 : 0; k = v; await s.page.waitForTimeout(100); } }
 
+// The Needs you tab opened before pr:701's time is in (S-034 AC4), on a phone that holds nothing: the line lands on its
+// card and no card moves (L-0217). Then the tab left for home and opened again, for the order S-020 AC18 gives.
+async function opened(u) {
+  let free; const gate = new Promise((k) => { free = k; }); const w = await world(u, { before: ({ gh }) => { const real = gh.fetch; gh.fetch = async (i, ...a) => { if (/\/issues\/701\/events/.test(String(i.url || i))) await gate; return real(i, ...a); }; } });
+  const ph = await phone(w, { kept: false }); const s = await ph.open('#/t/needs', { wait: false }); const look = () => s.x(() => [...document.querySelectorAll('main [data-wait]')].filter(window.__x.shown).map((c) => ({ id: c.dataset.wait, timed: /waiting \d/.test(window.__x.words(c)) })));
+  const until = async (f) => { const end = Date.now() + 20000; for (;;) { const l = await look(); if (f(l) || Date.now() > end) return l; await s.page.waitForTimeout(50); } }; const pr = (l) => l.find((c) => c.id === 'pr:701') || {}; const ids = (l) => l.map((c) => c.id);
+  let was = []; for (const end = Date.now() + 20000; Date.now() < end;) { const busy = await s.x(() => !document.body || /Checking [\w-]+…/.test(document.body.innerText)); was = await look(); if (was.length === 10 && !busy) break; await s.page.waitForTimeout(50); } // every project read: until then a card may take its place as its facts come in
+  assert.equal(was.length, 10); assert.equal(pr(was).timed, false, 'its time was in already, so this shows nothing'); assert.notDeepEqual(ids(was), STEPS(w), 'the order was right already, so this shows nothing'); free();
+  const now = await until((l) => pr(l).timed); assert.equal(pr(now).timed, true, 'its line never came'); await s.settled(4000); assert.deepEqual(ids(await look()), ids(was), 'its time landed with the tab open: no card moves');
+  for (const h of ['#/t/', '#/t/needs']) { await s.x((x) => { location.hash = x; }, h); await s.settled(4000); } await s.pace(1); await rest(s); return { s, ph, w, was: process.env.S034_ORDER === 'never' ? ids(was) : null }; // S034_ORDER: S-034's proof, a desk that never re-orders
+}
+
 test('S-028 AC1: the waiting cards', { concurrency: 2 }, async (t) => {
   const w = await world(t); const ph = await phone(w); await (await ph.open('#/t/')).page.close(); const all = []; const sub = (...a) => all.push(t.test(...a));
 
   for (const where of ['panel', 'Needs you tab']) {
-    sub(`${where}: ten cards, each on a surface of its own and 14 px from the next; the top line, the title, the body and the code as sized`, async () => {
-      const s = await at(ph, where); const errs = []; const g = await gaps(s, where); const list = await cards(s, where); assert.deepEqual(list.map((c) => c.id), STEPS(w));
+    sub(`${where}: ten cards, each on a surface of its own and 14 px from the next; the top line, the title, the body and the code as sized${where === 'panel' ? '' : '; a time that lands moves no card until the tab is opened again'}`, async (u) => {
+      const o = where === 'panel' ? { s: await at(ph, where), ph, w } : await opened(u); const { s } = o; const errs = []; const g = await gaps(s, where); const list = await cards(s, where); assert.deepEqual(o.was || list.map((c) => c.id), STEPS(o.w));
       if (g.some((x) => Math.abs(x - 14) > 0.6)) errs.push(`the cards stand ${[...new Set(g)].join(', ')} px apart`);
       for (const c of list) {
         const say = (x) => errs.push(`${c.id}: ${x}`); if (rgb(c.own)[3] !== 1) say(`no surface of its own (${c.own})`);
@@ -50,7 +62,7 @@ test('S-028 AC1: the waiting cards', { concurrency: 2 }, async (t) => {
         const line = c.rules.find((y) => y >= title.box.b - 3 && y <= (rest[0] || title).box.y + 3); if (line === undefined) say('no thin line between its title and its body');
         else { const a = line - title.box.b; const b = rest[0].box.y - line; if (a < 4 || a > 13 || b < 4 || b > 13) say(`its thin line stands ${a.toFixed(1)} px under the title and ${b.toFixed(1)} over the body`); }
       }
-      await s.page.close(); assert.deepEqual(errs, []);
+      await s.page.close(); assert.deepEqual([...errs, ...(o.ph === ph ? [] : o.ph.errors)], []);
     });
 
     sub(`${where}: a line whose value is only "not recorded" is left off, and every part that has a value is drawn, "Can't be undone" included`, async () => {

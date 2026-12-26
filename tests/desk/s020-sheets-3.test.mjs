@@ -97,7 +97,8 @@ test('Round 3 (3): the "what it is" lines are the design\'s words only; commit, 
   assert.equal(KIND_WHAT.branch, gl.get('Branch'), 'a branch event: the Glossary\'s "Branch" (round 4)');
   assert.equal(KIND_WHAT.merge, undefined, 'a merge: the Glossary has no merge entry (round 4)');
   assert.equal(KIND_WHAT.research, gl.get('Researcher'));
-  assert.equal(KIND_WHAT.review, gl.get('Spec review, round'));
+  assert.equal(KIND_WHAT['Spec review'], gl.get('Spec review, round'));
+  assert.equal(KIND_WHAT.review, gl.get('Review'));
   // the three kinds S-019 adds: its words, and nothing after them
   for (const [k, w] of [['hold', KINDS.hold], ['missing card', KINDS['missing-card']]]) assert.equal(kindWhat(k).toLowerCase(), w);
   assert.equal(kindWhat('merge', 'Merge by hand').toLowerCase(), KINDS.merge);

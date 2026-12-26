@@ -3112,3 +3112,62 @@ options_considered: raising the pack's word limit
 decided_by: orchestrator (consolidation only, no decision changed; the rulings are those of the four entries)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0221 — #631 is merged and on the preview, and V9's second sample is fixed before it is drawn
+date: 2026-12-26
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: The first sample (reviews/S-027/_weekly-2026-12-21.md) covered a week not yet over and found three wrong states, since mended. Which week and which draw does V9 take for M7's acceptance?
+decision: The owner: "631 verdict applied, merged and deployed"; main is 3d4c7f4f and the preview runs it. The sample is the week of 14 December 2026, the newest one that is over, with main's code at 3d4c7f4f and the seed "V9 2026-12-14", fixed here before anyone draws it. One draw, all 20 reported, none left out or drawn again. A known fault that is drawn counts as wrong (L-0214).
+licenses_next: the sample, its check by the Reviewer, then M7's acceptance card
+options_considered: the week of 21 December again, which ends on Sunday night
+decided_by: chief-of-staff (L-0070); the merge is the owner's
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0222 — V9's second sample gives 2 wrong of 20, and the owner is asked about both before M7's card
+date: 2026-12-26
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: The draw fixed in L-0221 is checked (reviews/S-027/_weekly-2026-12-14.md). The target is 0. What does it give?
+decision: 2 of 20 wrong, 18 right; no step that waited on the owner is missing or wrong, and the newest lists match. Wrong: a build's review named "Spec review", as up to 696 of 1,015 reviews are; and a session of 19 December still "Running" after its handover, one of 14, which follows S-020 J1's words and falls under L-0129's rule for ended sessions. The first sample's row 5 had the same wrong name and was called right. Both words were approved, so what happens before M7 is the owner's to say.
+licenses_next: the owner's answer; no mend before it
+options_considered: count the session as known by L-0129, which speaks only of home's calm line
+decided_by: chief-of-staff (L-0070)
+proposed_by: reviewer
+reversibility: reversible
+
+## L-0223 — Reviews of anything but a plan are named "Review" on the timeline, before M7; old sessions wait for the item after it
+date: 2026-12-26
+type: ruling
+supersedes: [L-0222]
+spec: S-020
+scope: P-005
+expires: never
+asked: "May I go with A: change the approved name so that reviews of finished work say "Review" on the timeline, and leave the old "Running" sessions until right after M7?" B: both after M7. C: both before it. Told with it: V9's second sample gave 2 wrong of 20 (reviews/S-027/_weekly-2026-12-14.md), a target of 0; up to 696 of 1,015 reviews have the wrong name, and 14 sessions still say "Running".
+decision: "A". "Spec review" stays for a review of a plan; every other review says "Review", with a line on its sheet that is true of it. The rule for ended sessions joins L-0129's item, and M7's card names the fault. No list changes: the name is drawn by the page.
+licenses_next: the mend, its reviews and its pull request; then M7's card
+options_considered: B and C above
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-26: "A")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0224 — The joined desk's file goes with the mend of L-0223
+date: 2026-12-26
+type: reading
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+extends_scope: src/joined.json
+asked: The mend of the reviews' name changes src/joined.json, which S-020's "Areas touched" does not list. The scope check found it after the commit; the entry is made now, as L-0214 did for the last mend.
+decision: src/joined.json joins S-020's areas for this mend. It is made by the join tool and holds nothing else. No criterion changes. The filter keeps its name, "Reviews and checks", since it counts the automatic checks too; the owner had been told it would say "Review".
+licenses_next: #632's reviews
+options_considered: none that keep the joined file true to the code
+decided_by: chief-of-staff (L-0070)
+proposed_by: builder
+reversibility: reversible

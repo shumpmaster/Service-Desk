@@ -149,6 +149,24 @@ test('L-0217: a list on the screen keeps its order as times land, twice if they 
   assert.deepEqual(ids(heldOrder(ranked(both), new Map())), ['pr:3', 'pr:2', 'pr:1', 'pr:7'], 'opened again');
 });
 
+test('L-0217: a pull request goes back to draft and is ready again between two reads, with the list open: its card has the new time and keeps its place until the list is next opened', async () => {
+  const again = '2026-12-25T14:15:00Z';
+  const at = { 628: [ready('2026-12-25T10:00:00Z')], 629: [ready('2026-12-25T12:00:00Z')] };
+  const pulls = [pull(), pull({ number: 629 })];
+  const { d, later } = await open(pulls, (n) => ({ ok: true, moves: at[n] }));
+  const rows = (shown) => { const m = homeModel(d.world().home); return heldOrder(m.rows, shown).map((e, i) => ({ id: e.id, due: e.due_at, card: textIn(waitRowNode(e, i, m)) })); };
+  const shown = new Map();
+  assert.deepEqual(rows(shown).map((r) => [r.id, r.due]), [['pr:628', '2026-12-25T10:00:00Z'], ['pr:629', '2026-12-25T12:00:00Z']]);
+  at[628] = [...at[628], move('convert_to_draft', '2026-12-25T14:14:00Z'), ready(again)];
+  pulls[0] = pull({ updated_at: again });
+  await later(6);
+  const held = rows(shown);
+  assert.deepEqual(held.map((r) => [r.id, r.due]), [['pr:628', again], ['pr:629', '2026-12-25T12:00:00Z']]);
+  assert.match(held[0].card, /^1 .*waiting 1 min/);
+  assert.deepEqual(rows(new Map()).map((r) => r.id), ['pr:629', 'pr:628'], 'opened again');
+  d.desk.stop();
+});
+
 test('The records\' rows in "Done" still leave out a merged item/ pull request (S-034, Areas touched; L-0213)', () => {
   const merged = (number, head) => ({ number, title: `Pull request ${number}`, head, mergedAt: '2026-12-25T13:00:00Z', state: 'MERGED' });
   const rows = recordDone({ ...SD, model: 'v2.5' }, {}, { pulls: { list: [merged(627, 'item/P-005'), merged(626, 'build/x')] } }, null, Date.parse(START));

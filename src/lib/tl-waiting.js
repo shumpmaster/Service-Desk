@@ -677,6 +677,20 @@ export function ranked(entries) {
 }
 
 /**
+ * L-0217: the rows of a waiting list on the screen, in the order it was opened with: a time that lands is on its card,
+ * and moves it only once the list is opened again. `shown`: card -> the time it was first shown with, from this opening
+ * of the list (an empty Map at its start); a card that comes takes its place by J4's rank among them.
+ */
+export function heldOrder(rows, shown) {
+  const key = (e) => `${e.project}|${e.id}`;
+  const now = new Set(rows.map(key));
+  for (const k of [...shown.keys()]) if (!now.has(k)) shown.delete(k);
+  for (const e of rows) if (!shown.has(key(e))) shown.set(key(e), e.due_at);
+  const as = new Map(rows.map((e) => [e, { ...e, due_at: shown.get(key(e)) }]));
+  return [...rows].sort((a, b) => rankCompare(as.get(a), as.get(b)));
+}
+
+/**
  * J4's entries for one project of J1's read form, each dated or kept aside with what it needs (splitWaiting). A read
  * model that cannot be made from the read throws (never an empty list).
  */

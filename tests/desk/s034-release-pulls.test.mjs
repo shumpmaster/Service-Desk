@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { handle } from '../../src/lib/api.js';
 import { _resetKeyCache } from '../../src/lib/access.js';
 import { readBlobs } from '../../src/lib/github.js';
-import { entriesOfModel, ranked, splitWaiting } from '../../src/lib/tl-waiting.js';
+import { entriesOfModel, heldOrder, ranked, splitWaiting } from '../../src/lib/tl-waiting.js';
 import { recordDone } from '../../src/lib/board.js';
 import { homeModel, waitRowNode } from '../../src/lib/tl-home.js';
 import { makeKey, signJwt, goodClaims, certsRoute, request, fakeFetch, ENV, NOW, SD } from './helpers.mjs';
@@ -128,6 +128,25 @@ test('AC4: a time never costs a row or a line: on a core screen whose opening ne
   } finally {
     app.restore();
   }
+});
+
+test('L-0217: a list on the screen keeps its order as times land, twice if they do; one that comes takes its place by rank, and the next opening has the new order', () => {
+  const e = (n, due, over = {}) => ({ id: `pr:${n}`, project: SD.repo, kind: 'pull request', name: 'Pull request', holds_up: NR, due_at: due, ...over });
+  const old = e(7, '2026-12-20T00:00:00Z');
+  const ids = (l) => l.map((x) => x.id);
+  const shown = new Map();
+  const draw = (...l) => heldOrder(ranked(l), shown);
+  assert.deepEqual(ids(draw(e(1, NR), e(2, NR), e(3, NR), old)), ['pr:7', 'pr:1', 'pr:2', 'pr:3']);
+  const first = [e(1, NR), e(2, NR), e(3, '2026-12-10T00:00:00Z'), old];
+  assert.deepEqual(ids(draw(...first)), ['pr:7', 'pr:1', 'pr:2', 'pr:3']);
+  const both = [e(1, '2026-12-19T00:00:00Z'), e(2, '2026-12-12T00:00:00Z'), first[2], old];
+  const held = draw(...both);
+  assert.deepEqual(ids(held), ['pr:7', 'pr:1', 'pr:2', 'pr:3']);
+  assert.equal(held[3].due_at, '2026-12-10T00:00:00Z', 'the time is on its card');
+  const stop = e(9, '2026-12-24T00:00:00Z', { id: 'P-001-stop-1', kind: 'card', name: 'Stop card' });
+  assert.deepEqual(ids(draw(...both, stop, e(5, '2026-12-22T00:00:00Z'))), ['P-001-stop-1', 'pr:7', 'pr:5', 'pr:1', 'pr:2', 'pr:3']);
+  assert.deepEqual(ids(draw(both[0], both[2], old)), ['pr:7', 'pr:1', 'pr:3'], 'one that goes moves no other');
+  assert.deepEqual(ids(heldOrder(ranked(both), new Map())), ['pr:3', 'pr:2', 'pr:1', 'pr:7'], 'opened again');
 });
 
 test('The records\' rows in "Done" still leave out a merged item/ pull request (S-034, Areas touched; L-0213)', () => {

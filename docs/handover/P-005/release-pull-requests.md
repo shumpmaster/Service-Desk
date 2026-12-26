@@ -11,7 +11,7 @@ There is nothing to switch on and no new permission.
 | You see | It means |
 |---|---|
 | "waiting 9 min" on a pull request | It was marked ready 9 minutes ago. |
-| A pull request with no "waiting" line | The desk hasn't read that time yet, or GitHub refused it. It still waits on you. It stands below the others of the same importance, and moves to its place once, when the time is in. That is usually a moment later, and within a read or two once the desk can read the project; while it can't, no time comes. After a refusal the desk asks again in 15 minutes. |
+| A pull request with no "waiting" line | The desk hasn't read that time yet, or GitHub refused it. It still waits on you. It stands below the others of the same importance. On a phone that has opened the desk before, the time comes a moment later; on a new phone, about a minute. While the list is on the screen its cards keep their order, so none moves to another place as you tap; the order is put right when you next open the list. While the desk can't read the project, no time comes. After a refusal it asks again in 15 minutes. |
 | "Waiting on you" on the timeline, but "With the agents" on the board | It is ready, and a reviewer is still at work on it. The board and your phone wait for the reviewer; the timeline doesn't. |
 | A notice opens a desk that says "That no longer waits on you" | The notice came before the new desk did. Notices start when this is merged; the live desk changes only at your next production deploy. Until then, open the pull request on GitHub. |
 

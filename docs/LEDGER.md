@@ -3112,3 +3112,17 @@ options_considered: raising the pack's word limit
 decided_by: orchestrator (consolidation only, no decision changed; the rulings are those of the four entries)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0221 — #631 is merged and on the preview, and V9's second sample is fixed before it is drawn
+date: 2026-12-26
+type: reading
+supersedes: []
+scope: P-005
+expires: when M7 is accepted
+asked: The first sample (reviews/S-027/_weekly-2026-12-21.md) covered a week not yet over and found three wrong states, since mended. Which week and which draw does V9 take for M7's acceptance?
+decision: The owner: "631 verdict applied, merged and deployed"; main is 3d4c7f4f and the preview runs it. The sample is the week of 14 December 2026, the newest one that is over, with main's code at 3d4c7f4f and the seed "V9 2026-12-14", fixed here before anyone draws it. One draw, all 20 reported, none left out or drawn again. A known fault that is drawn counts as wrong (L-0214).
+licenses_next: the sample, its check by the Reviewer, then M7's acceptance card
+options_considered: the week of 21 December again, which ends on Sunday night
+decided_by: chief-of-staff (L-0070); the merge is the owner's
+proposed_by: chief-of-staff
+reversibility: reversible

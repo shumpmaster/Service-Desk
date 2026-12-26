@@ -3228,3 +3228,18 @@ options_considered: 1B all at once; 2B at the handover; 3B every run
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-26: "A for all 3")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0229 — The owner's iPhone opens a packed file piece by piece, so S-037 is built as planned
+date: 2026-12-26
+type: reading
+supersedes: []
+spec: S-037
+scope: P-005
+expires: never
+asked: S-037's one-minute try before the build: does the owner's iPhone hand over a packed file in pieces, or only when all of it has come?
+decision: Yes. The owner's screenshot (3:07, Wi-Fi) says "Yes": in three tries of three the start could be read after piece 7 of 11, where piece 4 was the earliest possible; the older kind of packing gave it at piece 4 of 13. So the phone holds back about three pieces of 8 KB, and the packed list's start comes a little later than the plan's sums, which counted none. The build's first timing counts it. The gap found in AC3 is a matter of its own and still comes to the owner.
+licenses_next: S-037's build, once AC3's words are settled
+options_considered: the list unpacked for this phone (AC6), not needed
+decided_by: chief-of-staff (L-0070), on the owner's screenshot
+proposed_by: chief-of-staff
+reversibility: reversible

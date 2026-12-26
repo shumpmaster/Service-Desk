@@ -3140,3 +3140,18 @@ options_considered: count the session as known by L-0129, which speaks only of h
 decided_by: chief-of-staff (L-0070)
 proposed_by: reviewer
 reversibility: reversible
+
+## L-0223 — Reviews of anything but a plan are named "Review" on the timeline, before M7; old sessions wait for the item after it
+date: 2026-12-26
+type: ruling
+supersedes: [L-0222]
+spec: S-020
+scope: P-005
+expires: never
+asked: "May I go with A: change the approved name so that reviews of finished work say "Review" on the timeline, and leave the old "Running" sessions until right after M7?" B: both after M7. C: both before it. Told with it: V9's second sample gave 2 wrong of 20 (reviews/S-027/_weekly-2026-12-14.md), a target of 0; up to 696 of 1,015 reviews have the wrong name, and 14 sessions still say "Running".
+decision: "A". "Spec review" stays for a review of a plan; every other review says "Review", with a line on its sheet that is true of it. The rule for ended sessions joins L-0129's item, and M7's card names the fault. No list changes: the name is drawn by the page.
+licenses_next: the mend, its reviews and its pull request; then M7's card
+options_considered: B and C above
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-26: "A")
+proposed_by: chief-of-staff
+reversibility: reversible

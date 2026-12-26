@@ -30,14 +30,14 @@ Not tests: s034-desk.mjs (the desk's real page and server functions with no brow
 | **All** | **39** | **12** |
 
 ## Changed once after locking
-By L-0217 (a waiting list keeps its order while it is on the screen) and the owner's leave, L-0218. Without that leave the change is not joined. Seven tests, and the helpers they use:
+By L-0217 (a waiting list keeps its order while it is on the screen) and the owner's leave, L-0218. Seven tests, and the helpers they use:
 - **s034-since.test.mjs, tests 14, 15, 16 and 18:** a read refused with 403, 404 or 502, and one refused and then answered.
 - **s034-phone.test.mjs, both tests:** Needs you and home's panel at 390 px, and Needs you at 360 px in the dark.
 - **tests/acceptance/S-028/s028-cards.test.mjs, its sixth:** the ten cards on the Needs you tab.
 
 Each expected a row to move as soon as its time landed. Now each holds two things: the line lands on its card and no card moves while the list is open, and the order is right once the list is opened again. The first look waits until every project is read, because until then a card may still take its place as its facts come in.
 
-**The proof:** `S034_ORDER=never` reads the reopened list back in its old order, as a desk that never re-orders would show it. A desk that re-orders at once is the code at 703535c5. All seven fail on both, and pass on e9756f4a.
+**The proof:** `S034_ORDER=never` reads the reopened list back in its old order, as a desk that never re-orders would show it. A desk that re-orders at once is the code at 703535c5. All seven fail on both, and pass on 1e9db6ef.
 
 ## The real records
 Read from GitHub on 25 December 2026, about 20:07 UTC, and cut to the fields used.

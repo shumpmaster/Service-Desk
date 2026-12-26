@@ -3200,3 +3200,17 @@ options_considered: none
 decided_by: chief-of-staff (L-0070)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0227 — The owner accepts M7 with the gaps its card listed
+date: 2026-12-26
+type: ruling
+supersedes: [L-0221, L-0225, L-0226]
+scope: P-005
+expires: never
+asked: "Do you accept M7, "everything the agent team does on one timeline", with the gaps listed in its card?" B: not yet, naming what is missing. Told with it: a hand check found 2 wrong steps of 20 against a target of 0, one of them mended since; the gaps by name in questions/P-005-m7-accept.md as merged in #632.
+decision: "I accept M7 with the gaps listed". M7 is reached on 26 December 2026 (decisions/questions/P-005-m7-accept.md, #633). The next work is design C's plan (L-0219), then the gaps, whose plan is drafted beside it. S-021 and M8's work are no longer held by M7. Production stays unchanged, and L-0157's proof still stands before it.
+licenses_next: S-035, the clearer list's plan; S-036, the gaps' plan
+options_considered: not yet
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-26: "I accept M7 with the gaps listed")
+proposed_by: chief-of-staff
+reversibility: reversible

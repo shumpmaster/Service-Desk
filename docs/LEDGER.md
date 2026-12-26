@@ -3155,3 +3155,19 @@ options_considered: B and C above
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-26: "A")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0224 — The joined desk's file goes with the mend of L-0223
+date: 2026-12-26
+type: reading
+supersedes: []
+spec: S-020
+scope: P-005
+expires: never
+extends_scope: src/joined.json
+asked: The mend of the reviews' name changes src/joined.json, which S-020's "Areas touched" does not list. The scope check found it after the commit; the entry is made now, as L-0214 did for the last mend.
+decision: src/joined.json joins S-020's areas for this mend. It is made by the join tool and holds nothing else. No criterion changes. The filter keeps its name, "Reviews and checks", since it counts the automatic checks too; the owner had been told it would say "Review".
+licenses_next: #632's reviews
+options_considered: none that keep the joined file true to the code
+decided_by: chief-of-staff (L-0070)
+proposed_by: builder
+reversibility: reversible

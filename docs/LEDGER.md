@@ -3185,3 +3185,18 @@ options_considered: none
 decided_by: chief-of-staff (L-0070); the merge is the owner's
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0226 — The desk's key can read when a pull request became ready: the preview shows it
+date: 2026-12-26
+type: reading
+supersedes: []
+spec: S-034
+scope: P-005
+expires: never
+asked: S-034 left open whether the desk's key can read a pull request's events (L-0211). Does the owner's phone settle it?
+decision: Yes, for Model-Lab. The owner's screenshot of Needs you on the preview, 26 December, 11:17 am, shows #127 "waiting 33 days"; GitHub has it opened on 23 November, never a draft. The page writes a time only when it has read those events, so the key could. Service-Desk's #594 and #473 lie below what the picture shows. The picture came without words and is no answer on M7.
+licenses_next: the owner's answer to questions/P-005-m7-accept.md
+options_considered: none
+decided_by: chief-of-staff (L-0070)
+proposed_by: chief-of-staff
+reversibility: reversible

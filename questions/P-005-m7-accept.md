@@ -26,7 +26,7 @@ DEFAULT: none   TIMEOUT: none
 - The review's name is mended before M7, the old sessions after it (source: docs/LEDGER.md L-0223, L-0129)
 - 9 drafted plans and 4 source checks say "Unknown" (source: docs/LEDGER.md L-0214)
 - Gaps you already put after M7: checks and deploys, the portfolio's events, recent review forms, home's calm line, library facts being filed, single commits on branches not yet merged, and home's two-week strip for a project you haven't opened on that device (source: docs/LEDGER.md L-0121, L-0122, L-0123, L-0129)
-- Smaller known faults, for after M7: a frozen plan's date can be wrong, some outcomes say "not recorded" though the record has one, and a session opened again after it ended still shows as ended (source: docs/LEDGER.md L-0159, L-0160, L-0162, L-0169)
+- Smaller known faults, for after M7: a frozen plan's date can be wrong, some outcomes show as missing though the record has one, and a session opened again after it ended still shows as ended (source: docs/LEDGER.md L-0159, L-0160, L-0162, L-0169)
 - A pull request older than the newest 300 keeps its old words if it is renamed or closed later (source: docs/LEDGER.md L-0181)
 - Release pull requests now show as waiting on you (source: docs/LEDGER.md L-0218, reviews/631/reviewer.md)
 - The clearer list, option C, is planned right after M7 (source: docs/LEDGER.md L-0219)

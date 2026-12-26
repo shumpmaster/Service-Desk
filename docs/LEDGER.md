@@ -3257,3 +3257,17 @@ options_considered: B; leaving the six tests, which would send parts of S-036 ba
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-26: "Yes to all recommendations")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0231 — S-035's cards follow the plan's four points as worded; its table counted a few rows too many
+date: 2026-12-26
+type: reading
+spec: S-035
+scope: P-005
+expires: never
+asked: The Check author's count of the rows in cards differs from the table in S-035. Which holds?
+decision: The four points as worded. Over the same lists they put 1,653 rows in cards in Service-Desk, 353 in Model-Lab and 369 in the operating model; the table says 1,681, 360 and 388. The extra ones look like merges that are only a pull request's last commit, and reviews that name a merge as evidence, not as a link. What the owner was told, that more than half of all steps have no card, stays true. The frozen text is not changed.
+licenses_next: J1's checks and the build by the same reading
+options_considered: the table's wider count, which would put rows in cards whose own record names no pull request
+decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
+proposed_by: check-author
+reversibility: reversible

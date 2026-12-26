@@ -56,18 +56,25 @@ test('AC4: back to draft and ready again, seen by the desk: it leaves, and comes
 // Not read yet, or refused: listed all the same.
 const TWO = (o) => [[841, show(841, { ref: ORDINARY, opened: NOW - HOUR })], [840, ...o.map((s) => show(840, { ref: ORDINARY, opened: NOW - 40 * 24 * HOUR, updated: NOW - 3 * HOUR, events: [ready(NOW - 3 * HOUR)], ...s }))]];
 const prs = async (d) => (await d.needs()).map((r) => r.id).filter((x) => /^pr:/.test(x));
+// Needs you left for home and come back to: only then may a time that landed move its row (L-0217). It gives the rows.
+// S034_ORDER=never is the proof's wrong desk: one that goes on in the order `was`.
+const reopened = async (d, was) => { await d.see('#/t/'); await d.see('#/t/needs'); const l = await d.needs(); return process.env.S034_ORDER === 'never' && was ? was.map((id) => l.find((r) => r.id === id)) : l; };
 for (const refuse of [403, 404, 502]) {
-  test(`AC4: GitHub refuses the read (${refuse}): listed with no "waiting …" line, after those of its rank that have a time, on every screen, and never by its opening time`, async () => {
-    const d = await deskWith({ pulls: TWO([{ refuse }]) }); const l = await d.needs(); const r = l.find((x) => x.id === 'pr:840'); assert.ok(r, 'it is listed'); assert.equal(r.wait, null, lineOf(r)); assert.equal(d.count(), 9); assert.equal(l.at(-1).id, 'pr:840', `the order: ${l.map((x) => x.id)}`);
-    assert.doesNotMatch(r.text, /not recorded|unknown|Invalid|NaN|undefined|null/i); assert.ok(l.slice(0, -1).every((x) => x.wait !== null)); for (const h of ['#/t/needs', '#/t/', PROJECT(SD), `${PROJECT(SD)}/s/pull%20request/pr%3A840`]) { await d.see(h); never(d, NOW - 40 * 24 * HOUR); }
+  test(`AC4: GitHub refuses the read (${refuse}): listed with no "waiting …" line, after those of its rank that have a time once the list is opened again, on every screen, and never by its opening time; a time that lands meanwhile moves no row`, async () => {
+    // The list is on the screen before either answer is in: neither has a time, and #840 stands first, by its number.
+    let free; const d = await deskWith({ pulls: TWO([{ refuse }]), first: 0, before: (x) => { free = x.gh.hold('events'); } }); await d.pass(20000, { held: true }); const first = await d.needs({ held: true }); const was = first.map((x) => x.id);
+    assert.deepEqual(was.slice(-2), ['pr:840', 'pr:841'], `with no time yet: ${was}`); assert.ok(first.slice(-2).every((x) => x.wait === null), 'an answer was in already, so this shows nothing'); free(); await d.settle(); await d.to(2);
+    const right = (l) => { const r = l.find((x) => x.id === 'pr:840'); assert.ok(r, 'it is listed'); assert.equal(r.wait, null, lineOf(r)); assert.equal(d.count(), 9); assert.doesNotMatch(r.text, /not recorded|unknown|Invalid|NaN|undefined|null/i); assert.ok(l.every((x) => x === r || x.wait !== null), 'every other row has its line'); };
+    let l = await d.needs(); right(l); assert.deepEqual(l.map((x) => x.id), was, '#841\'s time landed with the list open: no row moves');
+    l = await reopened(d, was); right(l); assert.deepEqual(l.map((x) => x.id), [...was.slice(0, -2), 'pr:841', 'pr:840'], 'opened again: #840, with no time, comes last'); for (const h of ['#/t/needs', '#/t/', PROJECT(SD), `${PROJECT(SD)}/s/pull%20request/pr%3A840`]) { await d.see(h); never(d, NOW - 40 * 24 * HOUR); }
   });
 }
 test('AC4: it is the only thing waiting and its moves are refused: home names it and gives no time for it', async () => {
   const d = await deskWith({ quiet: true, pulls: [[840, show(840, { ref: ORDINARY, opened: A, refuse: 403 })]], hash: '#/t/' }); const t = d.words(); assert.match(t, /1 thing needs you/); assert.equal(waited(t), null, t); assert.doesNotMatch(t, /Checking Service-Desk|Can't read|NaN|undefined|Invalid/); assert.match(await d.see(PROJECT(SD)), /1 thing waits on you/);
 });
-test('AC4: a refused read is asked again no more than every 15 minutes; when it answers, the line appears and the row moves to its place', async () => {
-  const d = await deskWith({ pulls: TWO([{ refuse: 403 }, { from: 34 }]) }); assert.deepEqual(await prs(d), ['pr:841', 'pr:840']); await d.to(33); const a = d.asks(840).map((x) => x.minute); assert.ok(a.length >= 2 && a.length <= 3, `asked at ${a}`); for (let i = 1; i < a.length; i += 1) assert.ok(a[i] - a[i - 1] >= 14.9, `asked at ${a}`);
-  assert.equal((await d.row(840)).wait, null); await d.to(52); assert.ok(since(await d.row(840), NOW - 3 * HOUR), lineOf(await d.row(840))); assert.deepEqual(await prs(d), ['pr:840', 'pr:841']);
+test('AC4: a refused read is asked again no more than every 15 minutes; when it answers, the line appears and no row moves until the list is opened again; then the row is in its place', async () => {
+  const d = await deskWith({ pulls: TWO([{ refuse: 403 }, { from: 34 }]) }); const ids = (l) => l.map((r) => r.id).filter((x) => /^pr:/.test(x)); const was = (await reopened(d)).map((r) => r.id); assert.deepEqual(was.slice(-2), ['pr:841', 'pr:840']); await d.to(33); const a = d.asks(840).map((x) => x.minute); assert.ok(a.length >= 2 && a.length <= 3, `asked at ${a}`); for (let i = 1; i < a.length; i += 1) assert.ok(a[i] - a[i - 1] >= 14.9, `asked at ${a}`);
+  assert.equal((await d.row(840)).wait, null); await d.to(52); assert.ok(since(await d.row(840), NOW - 3 * HOUR), lineOf(await d.row(840))); assert.deepEqual(await prs(d), ['pr:841', 'pr:840'], 'its time landed with the list open: no row moves'); assert.deepEqual(ids(await reopened(d, was)), ['pr:840', 'pr:841'], 'opened again: it is in its place');
 });
 test('AC4 (L-0212, 1): a refused read waits its 15 minutes even when updated_at moves, and the last time stays meanwhile', async () => {
   const e = [ready(NOW - 5 * HOUR)]; const moved = NOW + 10 * MIN - 20000; const more = [...e, drafted(moved - 20000), ready(moved)];

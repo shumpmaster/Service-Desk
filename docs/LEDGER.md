@@ -3243,3 +3243,17 @@ options_considered: the list unpacked for this phone (AC6), not needed
 decided_by: chief-of-staff (L-0070), on the owner's screenshot
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0230 — The owner approves the clearer list (S-035), names for reviews with no title, and six older tests for the gaps plan
+date: 2026-12-26
+type: ruling
+supersedes: [L-0219]
+scope: P-005
+expires: never
+asked: "Do you approve the clearer list with its six test file changes, is it A or B for untitled reviews, and may the six older test files change for the gaps plan?" Shown with pictures of the real list, today's beside the new one. Told with it: 14% longer at the owner's width, the limit 20%; milestones and sprints share one size; more than half of all steps have no card; one pull request can have several cards; long titles are cut; merges into main grow a little; three small mends. A: "Review of #632 by the reviewer" in place of "not recorded", the one exception to the rule for empty fields, so the weekly hand check stops counting it as an error and two more test files change. B: it goes on saying "not recorded".
+decision: "Yes to all recommendations". The clearer list is approved as design C, S-035 draft 7, with its six test files. A for reviews with no title, with its two. For S-036, these older files change too: S-018/d2-t11.mjs, S-027/s027-count and s027-jumps, S-031/s031-screens, S-032/s032-wrong, S-034/s034-ready.
+licenses_next: S-035's freeze, its locked checks and its build; S-036's locked checks whole
+options_considered: B; leaving the six tests, which would send parts of S-036 back
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-26: "Yes to all recommendations")
+proposed_by: chief-of-staff
+reversibility: reversible

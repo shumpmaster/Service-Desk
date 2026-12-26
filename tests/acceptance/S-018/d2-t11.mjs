@@ -79,7 +79,7 @@ export function verdictT11(path, e, data) {
   if (!proj) return null;
   const L = proj.files[path].replace(/^\uFEFF/, '').split('\n');
   const i = L.findIndex((l) => /^[\s\u200B-\u200F\uFEFF]*Verdict:/.test(l));
-  const o = i >= 0 && /^Outcome:[ \t]*(.+?)\s*$/.exec(L[i + 1] || '');
+  const o = i >= 0 && /^Outcome:[ \t]*(.+?)\s*$/.exec(L.slice(i + 1).find((l) => l.trim()) || ''); // S-036 AC3: after blank lines too
   if (!o) return null;
   const adds = (proj.commits || []).filter((k) => (k.files || []).some((f) => f.filename === path && f.status === 'added'))
     .map((k) => k.commit.committer.date).sort((x, y) => Date.parse(x) - Date.parse(y));
@@ -101,7 +101,7 @@ export function pullOf(e, data) {
 export function t11Of(e, data) {
   let t = null;
   if (!FORM_REPOS.includes(repoOf(e.project))) return { plain_title: NR, outcome: NR };
-  if (e.kind === 'commit') t = commitT11(commitOf(e, data));
+  if (e.kind === 'commit') t = commitT11(commitOf(e, data)); else if (e.kind === 'merge') t = mergeT11(e, data); // S-036 AC3: at the end
   else if (e.kind === 'pull request') { const x = pullOf(e, data); t = x && pullT11(x.pr, x.project); }
   else if (e.kind === 'review' && sourcePath(e.source)) t = verdictT11(sourcePath(e.source), e, data);
   return t || { plain_title: NR, outcome: NR };
@@ -114,4 +114,14 @@ export function outcomeMeets(got, want) {
   if (typeof want === 'string') return got === want;
   if (typeof got !== 'string' || !want.sentenceOf) return false;
   return sentences(want.sentenceOf).includes(got.replace(/\s+/g, ' ').trim());
+}
+
+// S-036 AC3: a merge's outcome is its own `Outcome:` line, wherever it stands in its message; else what its pull request's
+// own step takes; else none. `plain_title` stays "not recorded".
+function mergeT11(e, data) {
+  const c = commitOf(e, data); const msg = c && c.commit ? String(c.commit.message).replace(/\r\n?/g, '\n') : ''; const own = /^Outcome:[ \t]*(.+?)\s*$/m.exec(msg);
+  if (own && after(c.commit.committer && c.commit.committer.date)) return { plain_title: NR, outcome: own[1] };
+  const n = (/^Merge pull request #(\d+)\b/.exec(msg) || / \(#(\d+)\)$/.exec(msg.split('\n')[0]) || [])[1];
+  const x = n && pullOf({ project: e.project, source: `/pull/${n}`, id: '' }, data); const t = x && pullT11(x.pr, x.project);
+  return t && { plain_title: NR, outcome: t.outcome };
 }

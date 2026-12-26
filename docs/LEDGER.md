@@ -3118,7 +3118,7 @@ date: 2026-12-26
 type: reading
 supersedes: []
 scope: P-005
-expires: when M7 is accepted
+expires: never
 asked: The first sample (reviews/S-027/_weekly-2026-12-21.md) covered a week not yet over and found three wrong states, since mended. Which week and which draw does V9 take for M7's acceptance?
 decision: The owner: "631 verdict applied, merged and deployed"; main is 3d4c7f4f and the preview runs it. The sample is the week of 14 December 2026, the newest one that is over, with main's code at 3d4c7f4f and the seed "V9 2026-12-14", fixed here before anyone draws it. One draw, all 20 reported, none left out or drawn again. A known fault that is drawn counts as wrong (L-0214).
 licenses_next: the sample, its check by the Reviewer, then M7's acceptance card

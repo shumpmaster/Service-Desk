@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-27: 116 active rulings and 0 kills, from 259 ledger entries.
+As of 2026-12-27: 116 active rulings and 0 kills, from 260 ledger entries.
 
 ## Active rulings
 
@@ -78,7 +78,6 @@ As of 2026-12-27: 116 active rulings and 0 kills, from 259 ledger entries.
 | L-0230 | "Yes to all recommendations". The clearer list is approved as design C, S-035 draft 7, with its six test files. A for reviews with no … | 2026-12-26 | never |
 | L-0234 | "Go with your reccomendation", which was A. The job notes what each step was built from, and the page uses those notes, in S-038. L-0228's … | 2026-12-27 | never |
 | L-0237 | S-030 to S-034 stay frozen as approved; their work is on main, and the owner's words stand in the entries. Still in force: "No AI … | 2026-12-27 | never |
-| L-0240 | "Yes I do", which is A. S-039 (draft 2, its last wording 6a26cb3a) may be frozen and built after S-035, on its code. It changes … | 2026-12-27 | never |
 | L-0241 | "A to all of them", which is A here. The 24 commits are listed by their full names in governance/SURFACES.md; the `milestones:` line of S-036, … | 2026-12-27 | never |
 | L-0242 | "A to all of them", which is A here. S-038 (draft 6, its last wording fba64546) may be frozen and built after S-036 and S-037, … | 2026-12-27 | never |
 | L-0244 | "A to all of them", which is A here. For S-036: S-030/s030-lanes, S-032/s032-file, s032-samples and s032-ninety. For S-037: S-033/s033d-maker, s033d-weekly, s033d-page and s033d-zlib.mjs. The further … | 2026-12-27 | never |
@@ -88,6 +87,7 @@ As of 2026-12-27: 116 active rulings and 0 kills, from 259 ledger entries.
 | L-0255 | "Yes to all, start with Mechanics". S-041 may be frozen as version 2 once its plan review passes. The proposal is written, and nothing of … | 2026-12-27 | never |
 | L-0256 | Still in force: a greyed list tries a failed read of pull requests again after one minute, there only; desk_config_check.py refuses any link under src/; … | 2026-12-27 | never |
 | L-0257 | "Yes to all three, create the private Sandbox repo". No key that can write, no change to the desk's read key and no build is … | 2026-12-27 | never |
+| L-0261 | "Yes to all". The three texts stand. The full steps come back with the next ready-made list. The test changes as in 7e08583f. S-039 is … | 2026-12-27 | never |
 
 ### project
 | ID | Decision | Since | Expires |

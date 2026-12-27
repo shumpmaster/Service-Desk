@@ -3692,3 +3692,19 @@ options_considered: none
 decided_by: orchestrator (the plan's own words; the owner decides on the job's file with the verdict)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0261 — The words for checks that aren't read; a phone without a ready-made list; one more older test file for the gaps plan
+date: 2026-12-27
+type: ruling
+supersedes: [L-0240]
+spec: S-036
+scope: P-005
+expires: never
+extends_scope: tests/acceptance/S-035/s035-cards.test.mjs
+asked: "Do you approve (1) the three lines of text for checks that aren't read or recorded, (2) leaving some steps out on a phone without a ready-made list, and (3) changing the older card test so that one row may differ?" The texts: "Checks and deploys aren't read yet."; "The checks of 20 pull requests aren't read yet. Their rows don't say so."; "No checks are recorded for it, as read at 18 Dec, 11:56 am." Told with 2: such a phone sees only the newest commit of each branch, so it can miss "A spec is frozen" or date it late, and can miss pull requests closed without a merge in the operating model; showing all takes 58 more requests to GitHub for Service-Desk alone. Told with 3: the test still counts a session as at work after 24 quiet hours, and the plan says it isn't; only that one row may differ, and only when the records hold no session within 24 hours.
+decision: "Yes to all". The three texts stand. The full steps come back with the next ready-made list. The test changes as in 7e08583f. S-039 is done and on main (#636), so L-0240 is closed here; its words stand in it.
+licenses_next: the gaps plan's pull request
+options_considered: 2: reading every branch too, which makes that opening slower
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Yes to all")
+proposed_by: chief-of-staff
+reversibility: reversible

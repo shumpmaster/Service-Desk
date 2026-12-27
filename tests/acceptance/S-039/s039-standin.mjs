@@ -7,7 +7,7 @@ import path from 'node:path';
 import { ROOT } from '../S-027/s027-desk.mjs';
 
 const WHICH = process.env.S039_DESK || '';
-export const FAULTS = ['naive', 'onlymain', 'onlygrey', 'blink', 'asof', 'nomark', 'marklate', 'marktwo'];
+export const FAULTS = ['naive', 'onlymain', 'onlygrey', 'blink', 'asof', 'greylate', 'endlate', 'nomark', 'marklate', 'marktwo'];
 const UNREAD = 'Object.assign(unread, { plan: !whole && !sure, records: !whole && !sure, branches: !whole && !sure });';
 const DRAWN = 'node: domOf(tree) }';
 export function patched(text, which = WHICH) {
@@ -15,7 +15,9 @@ export function patched(text, which = WHICH) {
   const F = (...n) => n.includes(which); const parts = F('onlymain') ? '[k[0]]' : '[k[0], k[1], k[2], k[3], k.slice(6).join("|")]';
   const rest = F('naive') ? 'false' : `(() => { const h = (pageReadCache.get(desk) || new Map()).get(repo); const cut = (x) => { const k = String(x).split('|'); return JSON.stringify(${parts}); }; return Boolean(${F('onlymain') ? '' : 'pr && pr.done && r && r.building && !pullsUnread(snap) && '}h && h.key && (!h.pending || cut(h.key) === cut(h.pending))${F('onlymain') ? ' && pr.head === h.key.split("|")[0]' : ''}); })()`;
   const blink = F('blink') ? ' || Math.floor(nowMs / 60000) % 4 === 0' : '';
-  const grey = F('onlygrey') ? UNREAD : `const s039 = (!whole && !(sure && ${rest}))${blink}; Object.assign(unread, { plan: s039, records: s039, branches: s039 });${F('asof') ? ' if (s039 && sure && !pages[repo].asOf) pages[repo].asOf = { at: isoOf(nowMs), cant: false };' : ''}`;
+  // greyed only from the second drawing's time on; or kept greyed two seconds more
+  const late = F('greylate') ? ' const z039 = globalThis.__late039 ||= {}; if (!s039 || !sure) z039[repo] = 0; else { z039[repo] ||= nowMs; if (nowMs - z039[repo] < 900) s039 = false; }' : F('endlate') ? ' const z039 = globalThis.__late039 ||= {}; if (s039 && sure) z039[repo] = -1; else if (z039[repo] === -1) { z039[repo] = nowMs; setTimeout(() => desk.redraw(), 2050); } if (z039[repo] > 0 && nowMs - z039[repo] < 2000) s039 = true;' : '';
+  const grey = F('onlygrey') ? UNREAD : `let s039 = (!whole && !(sure && ${rest}))${blink};${late} Object.assign(unread, { plan: s039, records: s039, branches: s039 });${F('asof') ? ' if (s039 && sure && !pages[repo].asOf) pages[repo].asOf = { at: isoOf(nowMs), cant: false };' : ''}`;
   const mark = F('nomark') ? DRAWN : 'node: s039Mark(domOf(tree)) }';
   return `${text.replace(UNREAD, () => grey).replace(DRAWN, () => mark)}
 function s039Mark(node) {

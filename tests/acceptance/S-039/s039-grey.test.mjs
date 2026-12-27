@@ -11,9 +11,9 @@ test('S-039 AC1: five pushes on a normal signal, beside the page without a ready
   for (const s of [p.a, p.b]) { const c = await s.ph.context.newCDPSession(s.page); await c.send('Network.enable'); await c.send('Network.emulateNetworkConditions', { offline: false, latency: 170, downloadThroughput: 9e6 / 8, uploadThroughput: 9e6 / 8 }); }
   w.gh.slow = true;
   for (let i = 1; i <= 5; i += 1) {
-    const where = `push ${i}`; const [a, b] = await p.both((s) => s.begin()); const from = { a, b }; const sha = memo(w, `Later memo ${i}`); await p.both((s) => s.run(20, 1, sha)); const ok = await through(p, sha, from);
+    const where = `push ${i}`; const [a, b] = await p.both((s) => s.begin()); const from = { a, b }; const sha = memo(w, `Later memo ${i}`); await p.both((s) => s.run(20, 1, sha, true)); const ok = await through(p, sha, from);
     const [ra, rb] = await p.both((s) => s.all()); if (!ok.a) errs.push(`the setting, ${where}: the page without a ready-made list did not grey and end it`); times.push(...against(ra, rb, from, [sha], errs, where, { judge: false }));
-    if (greys(rb, b.real).length) { assert.deepEqual(new Set(lines(rb, b.real)), new Set(lines(ra, a.real)), `${where}: greyed, the two pages say different words`); } still(rb, b.real, errs, where);
+    if (greys(rb, b.real).length) { const [la, lb] = [lines(ra, a.real), lines(rb, b.real)].map((l) => [...new Set(l)].join('", "')); if (la !== lb) errs.push(`${where}: greyed, it says "${lb}", the other page "${la}"`); if (!la) errs.push(`the setting, ${where}: greyed, the page without a ready-made list says nothing`); } still(rb, b.real, errs, where); for (const r of [ra, rb]) if (!r.echoes[sha] || r.echoes[sha].real - r.told[sha].real > 600) errs.push(`the setting, ${where}: no other project's check ended just after the page was told`);
     if (!greys(rb, b.real).length && i === 2) break; // it never greys: two pushes say so as well as five
   }
   if (times.length === 5) {

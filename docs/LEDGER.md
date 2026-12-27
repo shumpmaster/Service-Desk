@@ -3546,3 +3546,19 @@ options_considered: raising the pack's word limit
 decided_by: orchestrator (consolidation only, no decision changed; the rulings are those of the two entries)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0251 — S-040 is approved; what is planned next is to follow Now directly; and proposals are wanted for a third button
+date: 2026-12-27
+type: ruling
+supersedes: [L-0249]
+spec: S-040
+scope: P-005
+expires: never
+extends_scope: tests/acceptance/S-028/s028-lib.mjs, tests/acceptance/S-028/s028-bar.test.mjs, tests/acceptance/S-028/s028-panel.test.mjs, tests/acceptance/S-028/s028-count.test.mjs, tests/acceptance/S-028/s028-glass.test.mjs, tests/acceptance/S-028/s028-home.test.mjs, tests/acceptance/S-028/s028-cards.test.mjs, tests/acceptance/S-034/s034-phone.test.mjs
+asked: "Do you approve (1) the plan to remove the side bar from home, with only the number changing when something new needs you, and with eight older test files changed to match, and (2) a short plan that moves the icons to the end of a project's page, so what's planned next follows "Now" directly?" Told with 1: the list is then not always one tap away on home, and a new step is easier to miss. Told with 2: a picture of Service-Desk as it opens, where the plan starts only behind the bottom buttons; an icon's name takes more scrolling to find; a picture comes before anything is built.
+decision: "Yes, I would also like proposals for a 3rd button to be added. In my head it would be some sort of visual workspace. I'm not quite sure. I'm imagining maybe a visual brainstorming sandbox?" So yes to both. S-040 (draft 2, 58db0ffc) may be frozen and built; L-0249's words stand in it: the side bar leaves home, and home only. A short plan, with a picture, moves the icons and their names. The third button is an idea to bring proposals for; nothing of it is approved.
+licenses_next: S-040's freeze, checks and build; the short plan for the icons; proposals with pictures for a third button
+options_considered: 1: the bar back on home for 3 seconds; 2: leaving the icons under Now
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Yes, I would also like proposals for a 3rd button to be added.")
+proposed_by: chief-of-staff; the third button by the owner
+reversibility: reversible

@@ -1,6 +1,6 @@
 // The opener lent to the test browser (S-037 AC6): S-033's gives a packed file's text only once all of it is in. A list's
 // head must come out while the rest is still arriving, so this one also opens the first 128 KB piece by piece, in Node,
-// and hands each piece's text over at once; or, as the owner's iPhone does (L-0229), three pieces of 8 KB late. The rest
+// and hands each piece's text over as the owner's iPhone does (L-0229): in pieces of 8 KB, three of them late. The rest
 // it leaves to S-033's, which opens the whole file. `whole: true`: a phone that gives nothing before the end. Check
 // author, from specs/S-037.md (frozen 2026-12-26). Not a test file.
 import zlib from 'node:zlib';
@@ -16,7 +16,7 @@ const inPage = ({ late }) => {
         const rest = (async () => { const r = all.readable.getReader(); const out = []; for (;;) { const { value, done } = await r.read(); if (done) return out; out.push(value); } })(); rest.catch(() => {});
         const { readable, writable } = new TransformStream({
           async transform(c, k) {
-            const b = ArrayBuffer.isView(c) ? new Uint8Array(c.buffer, c.byteOffset, c.byteLength).slice() : new Uint8Array(c).slice(); w.write(b).catch(() => {}); if (took >= EARLY || bad) return; wait.push(b); let n = wait.reduce((s, x) => s + x.length, 0);
+            const b = ArrayBuffer.isView(c) ? new Uint8Array(c.buffer, c.byteOffset, c.byteLength).slice() : new Uint8Array(c).slice(); w.write(b).catch(() => {}); if (took >= EARLY || bad) return; for (let i = 0; i < b.length; i += 8192) wait.push(b.slice(i, i + 8192)); let n = wait.reduce((s, x) => s + x.length, 0);
             while (wait.length && n - wait[0].length >= late) { const x = wait.shift(); n -= x.length; took += x.length; const out = await push(id, x); if (out === null) { bad = true; return; } if (out.length) { given += out.length; k.enqueue(out); } }
           },
           async flush(k) { let out; try { await w.close(); out = await rest; } catch { throw new TypeError('The compressed data was not valid.'); } let skip = given; for (const x of out) { if (skip >= x.length) { skip -= x.length; continue; } k.enqueue(skip ? x.subarray(skip) : x); skip = 0; } },

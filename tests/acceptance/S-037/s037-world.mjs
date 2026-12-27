@@ -21,7 +21,10 @@ export const headOf = (b) => { if (b[0] === 0x1f && b[1] === 0x8b) return bytesT
 // `before(w)`, once the samples stand.
 export async function world(t, o = {}) {
   const speed = o.speed || 4; const real0 = Date.now(); const now = () => NOW + (Date.now() - real0) * speed; const k = keep({ now, ...(o.sample || {}) }); const gh = paged(k.gh); const desk = await startDesk({ fetch: gh.fetch, now });
-  const line = await startLine(desk.url, { now, speed, headEnd: headOf }); if (o.how) line.how = o.how; const phones = []; t.after(async () => { for (const p of phones) await p.close().catch(() => {}); await line.close(); await desk.close(); });
+  // Where the line stops "right after the head": where this phone has the head in hand. Its opener holds back three pieces
+  // of 8 KB (L-0229) and gives a piece whole, so four must have come after the head's end; a plain list needs none.
+  const packed = (b) => !(b[0] === 0x1f && b[1] === 0x8b); const back = o.opens === false || o.whole ? 0 : (o.late ?? 3 * 8192) + 8192; const headEnd = (b) => headOf(b) + (packed(b) ? back : 0);
+  const line = await startLine(desk.url, { now, speed, headEnd }); if (o.how) line.how = o.how; const phones = []; t.after(async () => { for (const p of phones) await p.close().catch(() => {}); await line.close(); await desk.close(); });
   const w = { ...k, gh, desk, line, now, speed, phones,
     async phone(x = {}) { const p = await phone({ url: line.url, start: now(), speed }); phones.push(p); if (o.opens !== false) await lend(p.context, { late: x.late ?? o.late, whole: x.whole ?? o.whole }); return p; },
     // Makes a set at main's head and puts it on the release. `damage(s)`: what to put otherwise (s037-set.mjs, putUp).

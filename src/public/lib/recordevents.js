@@ -412,13 +412,13 @@ function tableRuleXEvents(p, idx, files, paths, make, memos) {
     const changed = idx.placedChanges(path);
     return changed && changed.length === 1 && changed[0].sha === c.sha ? word : null;
   };
-  const push = (row, kindName, path, c, word, extra = {}) => {
+  const push = (row, kindName, path, c, word, { titled = null, ...extra } = {}) => {
     // `title` is the record's own heading, or `not recorded` (AC1, J1 :552), never the row's name, which is
     // `kind_name`. A read holds each file only as main has it (tests/acceptance/S-018/README.md:31), which is
     // the file at the event's commit where that commit is the file's last change; no other version is read.
     out.push(make({
       kind: 'other', sourceId: `${path}@${c.sha}#${row}`, kind_name: kindName,
-      source: `${path}@${c.sha}`, title: firstHeading(files[path]) || NR,
+      source: `${path}@${c.sha}`, title: firstHeading(files[path]) || titled || NR,
       state: word ? 'other' : 'unknown', word: word ? stateWord('other', word) : stateWord('unknown'),
       ...actedBy(c),
       links: [fileSource(p, path), `https://github.com/${p.project}/commit/${c.sha}`],
@@ -443,7 +443,7 @@ function tableRuleXEvents(p, idx, files, paths, make, memos) {
       const added = addedOnMain(path);
       // S-036 AC5: it serves the research memo it names (`memo: research/Q-059-memo.md`), and is folded into that one's step
       const memo = (/^memo:[ \t]*["']?(research\/[^\s"'#]+\.md)/m.exec(text) || [])[1];
-      if (added) push(':148', 'A fact is filed in the library', path, added, null, { rolls_into: memo && memos.has(memo) ? `${p.project}/research/${memo}` : null }); // an entry holds a grade, a date and its sources, and no state
+      if (added) push(':148', 'A fact is filed in the library', path, added, null, { titled: (/^id:[ \t]*(\S+)[ \t]*$/m.exec(text) || [])[1], rolls_into: memo && memos.has(memo) ? `${p.project}/research/${memo}` : null }); // its form has no heading, but an `id:` line; it holds a grade, a date and its sources, and no state
       continue;
     }
     if (registrationId(path, text)) {

@@ -135,7 +135,7 @@ test('S-036 AC5: a library fact is folded into the memo it names, one that names
   const files = { [memo]: '# Research question Q-301 — a sample\n\nasked: 2026-12-01\n\n# Memo\nx\n', 'library/facts/F-a-01.md': fact(`${memo} (F-12)`, 'F-a-01'), 'library/P-b-01.md': fact(`"${memo}"`, 'P-b-01'), 'library/facts/F-c-01.md': fact(null, 'F-c-01'), 'library/facts/F-d-01.md': '---\nmemo: research/Q-999-memo.md\n---\n' };
   const r = read([{ at: 50, adds: Object.keys(files) }], files);
   const it = r.events.find((e) => e.kind === 'research').id;
-  assert.deepEqual(r.events.filter((e) => e.kind_name === 'A fact is filed in the library').map((e) => [e.source.replace(/^library\/(?:facts\/)?|\.md@.*/g, ''), e.rolls_into]).sort(), [['F-a-01', it], ['F-c-01', null], ['F-d-01', null], ['P-b-01', it]]);
+  assert.deepEqual(r.events.filter((e) => e.kind_name === 'A fact is filed in the library').map((e) => [e.title, e.rolls_into]).sort(), [['F-a-01', it], ['F-c-01', null], ['P-b-01', it], ['not recorded', null]]);
 });
 
 test('S-036 AC5: each commit of a branch not merged is folded into that branch\'s row; one two branches hold into the nearer one\'s; main\'s own into none', () => {

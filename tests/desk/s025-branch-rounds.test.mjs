@@ -104,3 +104,51 @@ test('S-025 AC4, AC7, AC2: a shown page whose list is whole reads its branches a
   assert.ok(shown.minute - PUSH <= BRANCH_ROUND_MS / 60_000 + 1, `drawn at minute ${shown.minute}, more than one round after the push`);
   for (const v of views.filter((x) => x.minute >= shown.minute)) assert.equal(v.pushed, true, `minute ${v.minute}: the open branch is dropped`);
 });
+
+test('S-036 AC7, AC8: the portfolio is polled as a project only while its page is shown, and every 5 minutes once that is read whole', async () => {
+  const clock = fakeClock(T0);
+  const { call } = makeCall(clock, Infinity);
+  const polls = [];
+  const pf = { ...SD, name: 'portfolio', repo: 'shumpmaster/portfolio', model: 'none' };
+  const desk = createDesk({ config: { ...CONFIG, projects: [SD, pf] }, clock, store: createStore(null), pageStore: memoryPageStore({}), isVisible: () => true, onChange: () => {}, j11: true, call: (path, body) => { if (path === '/api/poll') polls.push(body.project); return call(path, body); } });
+  const own = () => polls.filter((p) => p === 'portfolio').length;
+  const minutes = async (n) => { for (let i = 0; i < n * 2; i++) { await clock.runUntil(clock.now() + 30_000); await settle(); } };
+  desk.start();
+  await minutes(10);
+  assert.equal(own(), 0, 'its page was never opened');
+  desk.wantPage('portfolio');
+  await minutes(10);
+  const first = own();
+  assert.ok(first >= 1 && first <= 6 && desk.pageReads('portfolio').done, `${first} polls, and it is read whole`);
+  const others = polls.length - first;
+  await minutes(60);
+  assert.equal(own() - first, 12, 'an hour of it');
+  assert.equal(polls.length - own() - others, 60, 'the others each minute, as before');
+  desk.leavePage('portfolio');
+  await minutes(6);
+  const left = own();
+  await minutes(60);
+  assert.equal(own(), left, 'none once it is left');
+});
+
+test('S-036 AC8: a portfolio page whose reads fail is checked every 5 minutes too, not each minute', async () => {
+  const clock = fakeClock(T0);
+  const { call } = makeCall(clock, Infinity);
+  let polls = 0;
+  let down = true;
+  const pf = { ...SD, name: 'portfolio', repo: 'shumpmaster/portfolio', model: 'none' };
+  const desk = createDesk({ config: { ...CONFIG, projects: [pf] }, clock, store: createStore(null), pageStore: memoryPageStore({}), isVisible: () => true, onChange: () => {}, j11: true,
+    call: async (path, body) => { if (path === '/api/poll') polls += 1; return down ? { ok: false, status: 502, reason: 'cloudflare' } : call(path, body); } });
+  const minutes = async (n) => { for (let i = 0; i < n * 2; i++) { await clock.runUntil(clock.now() + 30_000); await settle(); } };
+  desk.start();
+  desk.wantPage('portfolio');
+  await minutes(60);
+  assert.ok(polls <= 13, `${polls} in an hour of a first opening that fails`);
+  down = false;
+  await minutes(12);
+  assert.ok(desk.pageReads('portfolio').done, 'it is read once GitHub answers');
+  down = true;
+  polls = 0;
+  await minutes(60);
+  assert.ok(polls <= 13, `${polls} in an hour of a page read whole that fails`);
+});

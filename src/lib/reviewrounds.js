@@ -24,9 +24,12 @@
 //    (ix)(b) the Critic's review of the locked tests (`_critic-checks.md`) where no outcome line names it;
 //    (ix)(c) the Reviewer's build review (`_reviewer-build.md`) and (ix)(d) a join-up review beside it;
 //    (ix)(e) Triage's return (triage/<name>.md); (ix)(g) the launch review (reviews/<spec>/reviewer.md);
-//    (ix)(h) a spec's or a build's round kept in any other directory, told by its heading.
+//    (ix)(h) a spec's or a build's round kept in any other directory, told by its heading;
+//  - S-036 AC4: any file under reviews/ that main got since 6 December 2026 with a line that is exactly `Verdict: PASS` or
+//    `Verdict: FAIL`, whatever its name (roundsSince).
 
-import { NR, list, map, makeEvent, commitIndex, writtenBy, fileSource, specPiece, rosterRole } from './eventbase.js';
+import { NR, OWNER, ms, list, map, makeEvent, commitIndex, commitInfo, writtenBy, fileSource, specPiece, itemOfPath, rosterRole } from './eventbase.js';
+import { verdictOutcome } from './recordevents.js';
 import { stateWord } from './states.js';
 import { summaryRoundEvents } from './summaryrounds.js';
 
@@ -175,11 +178,12 @@ function readProject(p, sofar) {
   const roundId = (path, r) => (r && !r.whole ? `${path}#round-${r.line}` : path);
   const pieceOf = (spec) => specPiece(p, spec) || NR;
 
+  const outcomeAt = (path, line) => verdictOutcome(p, files[path], line, idx.addedBy(path));
   const roundEvent = (path, r, o) => {
     const w = byWriter(path);
     const st = stateOfVerdict(r.verdict);
     return add({
-      kind: 'review', sourceId: roundId(path, r) + (o.idSuffix || ''), source: roundSource(path, r), title: o.title,
+      kind: 'review', sourceId: roundId(path, r) + (o.idSuffix || ''), source: roundSource(path, r), title: o.title, outcome: outcomeAt(path, r.verdictLine),
       state: st, word: wordOf(r.verdict), who: o.who, writer: w.writer, recorded_at: w.recorded_at,
       piece: o.piece, session: w.session, run: w.run, rolls_into: o.rolls_into === undefined ? null : o.rolls_into, links: o.links || [],
     });
@@ -335,12 +339,95 @@ function readProject(p, sofar) {
     if (dir.startsWith('_')) continue;
     if (/^_(design|build|launch)-gate-\d+-critic/.test(name)) continue;
     if (paths.some((k) => k === `reviews/${dir}/critic.md`) && /^_critic-r\d+/.test(name)) continue; // a check's kept rounds
-    otherDirRounds(p, path, name, text, add, byWriter, pieceOf);
+    otherDirRounds(p, path, name, text, add, byWriter, pieceOf, outcomeAt);
   }
   // (xvii), (xx)(e): the summary rounds recorders state in one line, where they match no kept round.
   const isCold = (t) => !/Reviewed:.*\bS-\d{3}\b/.test(t) && criticCheckKind(checkTitle(t)) === 'cold';
   out.push(...summaryRoundEvents(p, [...sofar, ...out], { rounds, isCold }));
+  roundsSince(p, files, paths, idx, [...sofar, ...out], add);
   return out;
+}
+
+// ---------- every review round since 6 December 2026 (S-036 AC4) ----------
+export const ROUNDS_SINCE = '2026-12-06T00:00:00-06:00'; // the day in the owner's time zone
+const EXACT = /^Verdict: (PASS|FAIL)$/;
+const pathOfSource = (s) => String(s).replace(/@[^@]*$/, '').replace(/#.*$/, '').replace(/:\d+$/, '');
+/**
+ * What tells a verdict from another, white space aside: its words from the verdict line on, whatever stands above them, and
+ * the whole file where none follow that line, since a bare verdict is every review's.
+ */
+const wordsOf = (L, at) => {
+  const said = (l) => l.join(' ').replace(/\s+/g, ' ').trim();
+  return said(L.slice(at + 1)) ? said(L.slice(at)) : said(L);
+};
+/** The role a review file's name, else its folder, gives: `null` where neither names one. */
+export function roleNamed(path, repo) {
+  const of = (s) => {
+    const w = String(s).toLowerCase();
+    if (/(?:^|[^a-z])design(?:er)?(?:[^a-z]|$)/.test(w) && !/design-gate/.test(w)) return rosterRole(repo, 'design-reviewer');
+    if (/(?:^|[^a-z])owner(?:[^a-z]|$)/.test(w)) return OWNER;
+    for (const [re, role] of [[/critic/, 'critic'], [/triage/, 'triage'], [/source-check/, 'source-checker'], [/check-author/, 'check-author'], [/user-rep/, 'user-rep'], [/plan-review/, 'plan'], [/(?:^|[^a-z])review(?:er)?(?:[^a-z]|$)/, 'reviewer']]) if (re.test(w)) return rosterRole(repo, role);
+    return NR;
+  };
+  const parts = path.replace(/^reviews\//, '').replace(/\.[^./]+$/, '').split('/');
+  for (const s of parts.reverse()) { const r = of(s); if (r !== NR) return r; }
+  return NR;
+}
+/** The final verdicts of a review folder, by name, the first there the one a round of no role of its own is folded into. */
+const FINALS = ['reviewer', 'plan', 'critic', 'design-reviewer', 'user-rep'];
+/**
+ * A step for each such file that makes none yet, and the ones that make one folded, as it is, into the final verdict of
+ * its folder: that of its own role where the folder has one, else the first of FINALS there. A file that is a word-for-word
+ * copy of a verdict told already makes none.
+ */
+function roundsSince(p, files, paths, idx, sofar, add) {
+  const since = ms(ROUNDS_SINCE);
+  const byPath = new Map();
+  for (const e of sofar) {
+    if (e.kind !== 'review') continue;
+    const path = pathOfSource(e.source);
+    if (!byPath.has(path)) byPath.set(path, []);
+    byPath.get(path).push(e);
+  }
+  const found = [];
+  const told = new Set();
+  for (const path of paths) {
+    if (!path.startsWith('reviews/')) continue;
+    const L = lines(files[path]);
+    const at = L.findIndex((l) => EXACT.test(l));
+    if (at < 0) continue;
+    const mine = byPath.get(path);
+    if (mine) told.add(wordsOf(L, at));
+    // when main got it: its placing commit on main's own line; who wrote it, and when, is its adding commit's
+    const c = idx.placedFile(path);
+    if (c && ms(commitInfo(c).committerDate) >= since) found.push({ path, L, at, c: idx.addedBy(path), mine });
+  }
+  for (const { path, L, at, c, mine } of found) {
+    const dir = path.slice(0, path.lastIndexOf('/'));
+    const name = path.slice(dir.length + 1).replace(/\.md$/, '');
+    const who = roleNamed(path, p.project);
+    const isFinal = FINALS.includes(name) || name === 'owner';
+    const finals = isFinal ? [] : FINALS.map((n) => ({ n, e: (byPath.get(`${dir}/${n}.md`) || [])[0] })).filter((x) => x.e);
+    const into = (finals.find((x) => x.n === who) || finals[0] || {}).e;
+    const roll = into ? into.id : null;
+    if (mine) {
+      for (const e of mine) if (e.rolls_into === null && roll && e.id !== roll) e.rolls_into = roll;
+      continue;
+    }
+    const words = wordsOf(L, at);
+    if (told.has(words)) continue;
+    told.add(words);
+    const w = writtenBy(c);
+    const st = stateOfVerdict(EXACT.exec(L[at])[1]);
+    const folder = dir.split('/')[1] || '';
+    const spec = (/^(S-\d+)(?:-|$)/.exec(folder) || [])[1];
+    add({
+      kind: 'review', sourceId: path, source: fileSource(p, path), title: firstHeading(files[path]) || NR,
+      outcome: verdictOutcome(p, files[path], at + 1, c), state: st, word: wordOf(EXACT.exec(L[at])[1]),
+      who, writer: w.writer, recorded_at: w.recorded_at,
+      piece: (into && into.piece) || (spec && specPiece(p, spec)) || itemOfPath(dir) || NR, session: w.session, run: w.run, rolls_into: roll,
+    });
+  }
 }
 
 /** (xiv)'s file names: 'plan' for a spec's review round, 'build' for a build's, 'triage' for a Triage return, else null. */
@@ -413,12 +500,12 @@ function roundClass(h) {
   return null;
 }
 
-function otherDirRounds(p, path, name, text, add, byWriter, pieceOf) {
+function otherDirRounds(p, path, name, text, add, byWriter, pieceOf, outcomeAt) {
   const L = lines(text);
   const top = firstHeading(text);
   const vls = L.map((l, i) => [verdictLine(l), i]).filter(([v]) => v && /^(PASS|FAIL)$/.test(v));
   const out = [];
-  const make = (cls, verdict, heading, line, suffix) => {
+  const make = (cls, verdict, heading, line, suffix, at) => {
     const ids = specIds(heading).length ? specIds(heading) : specIds(top);
     if (ids.length > 1) return; // open question 24's
     const w = byWriter(path);
@@ -426,7 +513,7 @@ function otherDirRounds(p, path, name, text, add, byWriter, pieceOf) {
     const title = cls === 'build' ? (verdict === 'PASS' ? 'The build passes independent review' : 'The build fails independent review')
       : (verdict === 'PASS' ? 'The spec passes its review' : 'The spec fails its review');
     add({
-      kind: 'review', sourceId: path + suffix, source: fileSource(p, path, suffix ? line : null), title,
+      kind: 'review', sourceId: path + suffix, source: fileSource(p, path, suffix ? line : null), title, outcome: outcomeAt(path, at),
       state: st, word: stateWord(st), who: NR, writer: w.writer, recorded_at: w.recorded_at,
       piece: ids.length ? pieceOf(ids[0]) : NR, session: w.session, run: w.run,
     });
@@ -437,13 +524,13 @@ function otherDirRounds(p, path, name, text, add, byWriter, pieceOf) {
     if (/^_plan-review-|^_plan-critic-/.test(name)) cls = 'spec';
     else if (/^_build-review-/.test(name) && !/security/.test(name)) cls = 'build';
     if (!cls || !vls.length) return out;
-    make(cls, vls[0][0], '', 1, '');
+    make(cls, vls[0][0], '', 1, '', vls[0][1] + 1);
     return out;
   }
   if (vls.length <= 1) {
     const cls = roundClass(top);
     const v = vls.length ? vls[0][0] : headingVerdict(top);
-    if (cls && v && /^(PASS|FAIL)$/.test(v)) make(cls, v, top, 1, '');
+    if (cls && v && /^(PASS|FAIL)$/.test(v)) make(cls, v, top, 1, '', vls.length ? vls[0][1] + 1 : null);
     return out;
   }
   // Several verdict lines: each its own part, under the nearest heading above it below the previous one.
@@ -454,13 +541,13 @@ function otherDirRounds(p, path, name, text, add, byWriter, pieceOf) {
     let h = -1;
     for (let j = i - 1; j > prev; j -= 1) if (/^#/.test(L[j])) { h = j; break; }
     if (h < 0) return out; // a verdict line with no heading of its own: open question 24's
-    parts.push({ v, h });
+    parts.push({ v, h, i });
     prev = i;
   }
   for (const part of parts) {
     const heading = L[part.h].replace(/^#+\s*/, '');
     const cls = roundClass(`${top} ${heading}`);
-    if (cls) make(cls, part.v, heading, part.h + 1, `#part-${part.h + 1}`);
+    if (cls) make(cls, part.v, heading, part.h + 1, `#part-${part.h + 1}`, part.i + 1);
   }
   return out;
 }

@@ -4,6 +4,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
+// S-036 AC6: a phone whose list came ready-made asks for those changed since, which here reach into the third page of 100
+const CHANGED = 250;
+
 /** GitHub (as `gh()` is now) with 850 pull requests, the given ones the newest; `refuse(page)`: that read is refused. */
 function long(gh, refuse = () => false) {
   return async (url, init = {}) => {
@@ -14,7 +17,7 @@ function long(gh, refuse = () => false) {
     const j = await (await gh().f(url, { ...init, body: JSON.stringify({ ...q, variables: { ...q.variables, after: null } }) })).json();
     const list = j.data.repository.pullRequests;
     const given = list.nodes;
-    const old = (i) => ({ ...given.at(-1), number: 10_000 - i, title: `Older ${i}`, body: '', state: 'CLOSED', mergedAt: null, mergeCommit: null, createdAt: new Date(Date.parse('2026-09-01T00:00:00Z') - i * 3.6e6).toISOString(), closedAt: '2026-09-02T00:00:00Z', headRefName: `build/older-${i}` });
+    const old = (i) => ({ ...given.at(-1), number: 10_000 - i, title: `Older ${i}`, body: '', state: 'CLOSED', mergedAt: null, mergeCommit: null, createdAt: new Date(Date.parse('2026-09-01T00:00:00Z') - i * 3.6e6).toISOString(), closedAt: '2026-09-02T00:00:00Z', updatedAt: i < CHANGED ? new Date(Date.parse('2026-10-06T12:30:00Z') - i * 1e3).toISOString() : '2026-09-02T00:00:00Z', headRefName: `build/older-${i}` });
     list.nodes = Array.from({ length: Math.min(100, 850 - n) }, (_, i) => given[n + i] || old(n + i));
     list.pageInfo = { hasNextPage: n + 100 < 850, endCursor: String(n + 100) };
     return new Response(JSON.stringify(j));
@@ -62,7 +65,7 @@ test('S-030 AC2: page 3 of the pull requests refused once: a merge inside a bran
   const gh = F.github(F.NEW, F.merged, { pulls: 'answers' });
   let refused = 0;
   const r = await readings(F, () => gh, (page) => page === 3 && (refused += 1) === 1);
-  assert.deepEqual(r.pages, [null, '100', '200', null, '100', '200'], 'the setting: page 3 is refused, and asked for again with the next check');
+  assert.deepEqual(r.pages, [null, '100', '200', '200'], 'the setting: page 3 is refused, and it alone asked for again with the next check');
   movesOnce(r, 50);
 });
 

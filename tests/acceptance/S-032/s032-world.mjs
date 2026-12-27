@@ -4,6 +4,7 @@
 import { execFileSync } from 'node:child_process';
 import { DESK, HERE, HEAD, ROOT } from './s032-env.mjs';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { world, part, sleep, SD, ML, OWNER, P, E, NOW, HOUR, stopRead, clock, listLines, stopRecord, STOP_FILE, not, release } from '../S-027/s027-world.mjs';
 import { read } from '../S-027/s027-set.mjs';
@@ -17,6 +18,15 @@ export const LOADING = 'Some steps here are still loading…'; export const HAVE
 export const COMMIT = (sha) => `${OWNER}/${SD}/commit/${sha}`; export const LONE_STEP = `${OWNER}/${SD}/stop/queue/${LONE}-stop-1.md`;
 // A page file of the desk as it was before any of S-032's work, at 85c101a4 (`old`). None for the server's own answers.
 const oldFile = (p) => { if (p.startsWith('/api/')) return null; try { return execFileSync('git', ['-C', ROOT, 'show', `85c101a4:src/public${p === '/' ? '/index.html' : p}`], { maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return Buffer.from(''); } };
+// A set as the desk before version 2 made it: by its own maker, taken from main as it stood then. Its files stay on the
+// release beside version 2's (S-036, "Going live"), and an older page asks for no other.
+const BEFORE = '4ac894ea'; let then = null;
+const makeOld = async (w) => {
+  if (!then) { then = fs.mkdtempSync(path.join(os.tmpdir(), 's032-then-')); execFileSync('tar', ['x', '-C', then], { input: execFileSync('git', ['-C', ROOT, 'archive', BEFORE], { maxBuffer: 1 << 29 }) }); process.on('exit', () => fs.rmSync(then, { recursive: true, force: true })); }
+  const dir = fs.mkdtempSync(path.join(then, 'set-')); const out = path.join(dir, 'out'); fs.mkdirSync(out); const f = (n, x) => { const p = path.join(dir, n); fs.writeFileSync(p, x); return p; }; const commit = w.gh.p[SD].at; const at = '2026-12-20T17:40:00Z'; const run = '800001';
+  execFileSync(process.execPath, [path.join(then, 'src/tools/ready-list.mjs'), '--project', `${OWNER}/${SD}`, '--clone', w.sd.dir, '--commit', commit, '--pulls', f('pulls.json', JSON.stringify(w.gh.p[SD].pulls)), '--stop', f('stop.json', '{"stopped":[],"withdrawn":[]}'), '--now', at, '--run', run, '--out', out], { cwd: then, stdio: ['ignore', 'ignore', 'pipe'] });
+  const get = (p) => fs.readFileSync(path.join(out, `1-${commit}-${p}.json.gz`)); return { version: 1, commit, run, at, label: `${run} ${at}`, list: get('list'), reads: get('reads') };
+};
 // desk(t, { how, speed, sd, before, init, set, old }): the world, the line, a phone, and Service-Desk's set with a head
 // on its release. `how` is the line's (s032-line.mjs); by default the file stops right after its head until `w.line.go()`.
 // Where the desk's maker makes no head yet, one of the Check author's is put in, so that what is red is the page's own.
@@ -26,10 +36,10 @@ export async function desk(t, o = {}) {
   w.line.how = o.how === undefined ? (a) => (a.project.endsWith(SD) ? { stop: 'head', then: 'wait' } : null) : o.how;
   // Puts a set on Service-Desk's release. `damage(set)` gives other bytes, or what GitHub records of the file.
   w.put = async ({ at, damage = null } = {}) => { const s = { ...await w.makeSet(SD, at ? { at } : {}) }; if (!open(s.list).line && !fs.existsSync(HEAD)) s.list = file(read(s.list)); s.o = open(s.list); if (!s.o.line || !s.o.head) throw new Error('the setting: the set\'s list has no head'); const d = damage ? damage(s) : {}; w.gh.putSet(SD, { ...s, ...(d.set || {}) }, { at: Date.parse(s.at), ...(d.list ? { list: d.list } : {}) }); return s; };
-  if (o.set !== false) w.set = await w.put(); w.hold = (s) => w.gh.hold(part(w, SD, (s || w.set).commit, 'reads')); w.phone0 = w.phone; w.phone = (x = {}) => w.phone0({ url: w.line.url, init: o.init, ...x }); w.device = await w.phone(); return w;
+  if (o.old) { const s = await makeOld(w); s.o = open(s.list); if (!s.o.line || !s.o.head) throw new Error('the setting: the older set\'s list has no head'); w.gh.putSet(SD, s, { at: Date.parse(s.at) }); w.set = s; await w.put(); } else if (o.set !== false) w.set = await w.put(); w.hold = (s) => w.gh.hold(part(w, SD, (s || w.set).commit, 'reads')); w.phone0 = w.phone; w.phone = (x = {}) => w.phone0({ url: w.line.url, init: o.init, ...x }); w.device = await w.phone(); return w;
 }
 // The rows a head brings, on the screen while the rest of its file has yet to come.
-export const early = async (w, s, ms = 9000) => { const o = await s.until('the newest rows, greyed, while the rest of the list\'s file is still coming', (x) => x.ids.length > 0, ms); const a = w.line.lists().at(-1); if (a && a.done !== null) throw new Error('the setting: the whole file had come'); if (o.grey !== true) throw new Error('the head\'s rows are not greyed'); return o; };
+export const early = async (w, s, ms = 9000) => { const o = await s.until('the newest rows, greyed, while the rest of the list\'s file is still coming', (x) => x.ids.length > 0, ms); const a = w.line.lists().filter((x) => x.project.endsWith(SD)).at(-1); if (a && a.done !== null) throw new Error('the setting: the whole file had come'); if (o.grey !== true) throw new Error('the head\'s rows are not greyed'); return o; };
 // The whole list, on the page: its file has come, and a moment later no line says that something is still loading. (A line
 // may stand out of sight, behind "Earlier", so its absence alone proves nothing.)
 export async function whole(w, s, ms = 12000) { const end = Date.now() + ms; while (!w.line.lists().some((a) => a.project.endsWith(SD) && a.done !== null)) { if (Date.now() > end) throw new Error('the setting: the list\'s file has not all come'); await sleep(30); } await s.page.waitForTimeout(700); return s.until('the whole list', (x) => x.ids.length > 0 && !/Some steps here/.test(x.text), ms); }

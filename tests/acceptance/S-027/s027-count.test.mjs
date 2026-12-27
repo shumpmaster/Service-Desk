@@ -96,9 +96,10 @@ describe('S-027 AC6', { concurrency: 5 }, () => {
     const checks = [SD, ML, PO].map((r) => w.api('poll').find((c) => c.body && c.body.project && c.body.project.endsWith(r))); assert.ok(checks.every((c) => c && c.done !== null && c.done <= pf.at), 'the portfolio started before every project\'s first check had answered');
     free(); await sleep(2500); assert.equal(nth(/\/deployments\/7001\/statuses/), 2, 'the call that carries the statuses');
   });
-  test('on home nothing asks for the ready-made file, and no count is drawn from it: with a set up and every read held, no number shows', async (t) => {
+  test('home asks for the list\'s first file at most once a project, and only once what waits is in (S-036 AC7); no count is drawn from it: with a set up and every read held, no number shows', async (t) => {
     const w = await world(t, { speed: 15 }); await w.putSet(SD); const ph = await w.phone(); const s = await ph.open('#/t/'); await s.until('the ten steps', (o) => o.badge && num(o.badge).n === 10, 15000); await s.wait(30000);
-    assert.equal(w.ready().length, 0, 'home asked for the file');
+    const asks = w.ready().filter((c) => c.query.part !== 'checks'); assert.deepEqual(asks.filter((c) => c.query.part !== 'list'), [], 'home asked for more than the first file'); for (const r of [SD, ML, PO]) assert.ok(asks.filter((c) => c.query.project.endsWith(r)).length <= 1, `home asked twice for ${r}'s`); assert.equal(num((await s.look()).badge).n, 10, 'the count changed');
+    const h = await world(t, { speed: 15 }); await h.putSet(SD); const letGo = h.gh.hold((e) => !/\/releases/.test(e.url) && e.asset === undefined); const q = await (await h.phone()).open('#/t/'); await q.wait(30000); assert.deepEqual(h.ready().map((c) => c.query.part), [], 'home asked for the file before what waits was in'); assert.equal((await q.look()).badge, null, 'a number with every read held'); letGo();
     const v = await world(t, { speed: 15 }); await v.putSet(SD); const free = v.gh.hold((e) => !/\/releases/.test(e.url) && e.asset === undefined); const u = await (await v.phone()).open(P(SD)); await sleep(1500);
     assert.deepEqual(first(await u.frames(), early), []); const o = await u.look(); assert.equal(o.badge, null); assert.equal(o.waits.length, 0, 'a waiting step was drawn from the file'); free();
   });

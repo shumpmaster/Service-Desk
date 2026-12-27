@@ -147,7 +147,7 @@ A remade application has a new audience tag, and the desk refuses you until it k
 
 ## Adding a project (about 9 minutes at most; in two parts, with the Builder's work between)
 
-The desk reads up to 5 projects. Adding one is one entry in the desk's settings file and one
+The desk reads up to 5 projects, the portfolio among them (S-036): 4 are connected. Adding one is one entry in the desk's settings file and one
 repository added to the read token; nothing else changes (spec AC26). A 6th entry fails the build
 with a message saying 5 is the limit. It is a settings job: the Builder's pull request, reviewed.
 

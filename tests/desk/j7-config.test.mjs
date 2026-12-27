@@ -9,7 +9,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { validateConfig, MAX_PROJECTS } from '../../src/lib/configcheck.js';
+import { validateConfig, withPortfolio, MAX_PROJECTS } from '../../src/lib/configcheck.js';
+import { copySteps } from '../../src/lib/notifyview.js';
+import { readyAsked } from '../../src/lib/readyserve.js';
+import { READY_VERSION } from '../../src/lib/ready.js';
 import GENERATED from '../../src/lib/config.js';
 import { CONFIG, J7_FILE, LIVE_FILE, SRC, withUsage } from './helpers.mjs';
 
@@ -17,7 +20,14 @@ test('J7: the committed config passes the build\'s check and the generated confi
   assert.deepEqual(validateConfig(LIVE_FILE), []);
   // Rewritten in stage 6b (J7's `portfolio`, specs/S-001.md:9515-9520): the generated config is the committed
   // file whole, its `portfolio` among it.
-  assert.deepEqual(GENERATED, LIVE_FILE, 'lib/config.js is generated from projects.json');
+  assert.deepEqual(GENERATED, withPortfolio(LIVE_FILE), 'lib/config.js is generated from projects.json');
+  // S-036 AC7 (S-020, "The configuration's shape"): the portfolio is one entry of the list, with no key of its own beside it;
+  // the page's first script, which reads no configuration, names it as the one with no ready-made list.
+  const [pf, ...more] = LIVE_FILE.projects.filter((p) => p.model === 'none');
+  assert.deepEqual([pf.name, pf.defaultBranch, more.length, 'portfolio' in LIVE_FILE], ['portfolio', 'main', 0, false]);
+  assert.ok(readFileSync(join(SRC, 'public', 'early.js'), 'utf8').includes(`var NO_LIST = '${pf.repo}';`));
+  assert.ok(validateConfig({ ...LIVE_FILE, portfolio: { repo: pf.repo, defaultBranch: 'main' } }).some((e) => e.includes('named once')));
+  assert.ok(validateConfig({ ...LIVE_FILE, projects: [...LIVE_FILE.projects, { ...pf, name: 'two', repo: 'shumpmaster/two' }] }).some((e) => e.includes('named once')));
   // The rules every project row follows, whatever the list holds (a new project's row must not break them).
   assert.equal(LIVE_FILE.projects.filter((p) => p.planning === true).length, 1, 'exactly one planning project');
   for (const p of LIVE_FILE.projects) {
@@ -25,6 +35,14 @@ test('J7: the committed config passes the build\'s check and the generated confi
     assert.equal(p.contentPrefill, true, p.name);
     assert.equal(p.contentParam, 'value', p.name);
   }
+});
+
+test('S-036 AC7: the portfolio is read by the timeline alone: no ready-made list of it, no notifications of its own, and it is never both an entry and a key', () => {
+  const ask = (repo) => readyAsked(`https://desk.invalid/api/ready?project=${encodeURIComponent(repo)}&version=${READY_VERSION}&part=list`, GENERATED);
+  assert.equal(ask('shumpmaster/portfolio').error, 'unknown project');
+  assert.equal(ask('shumpmaster/Service-Desk').error, undefined);
+  assert.ok(!copySteps(LIVE_FILE).join(' ').includes('portfolio'));
+  assert.deepEqual(GENERATED.portfolio, { repo: 'shumpmaster/portfolio', defaultBranch: 'main' }, 'where the reads of its ideas, cards and questions take it');
 });
 
 test('J7: the fixed test configuration holds the launch values and passes the build\'s check', () => {

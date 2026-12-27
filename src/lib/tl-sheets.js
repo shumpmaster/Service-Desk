@@ -166,15 +166,13 @@ export function ownerWordsNode({ said, words }, long = null) {
 
 // The key (S-020 AC4; the owner's ruling 2A, decisions/questions/P-005-s015-rulings.md): the seven GitHub kinds, then the four of the records
 export const KEY_ROWS = [['branch', 'commit', 'pull request', 'check', 'review', 'merge', 'deploy'], ['gate', 'decision', 'research', 'stop']];
-// until the item after M7 brings them (the owner's ruling, card questions/P-005-checks-deploys.md)
-export const KEY_NOTE = 'Checks and deploys are not shown yet.';
-/** The key: its two rows of v56's kind icons, each with its name, one link to the Words sheet; its note under them. */
-export function keyNode() {
+/** The key: its two rows of v56's kind icons, each with its name, one link to the Words sheet; under them `note`, what the list shows of checks and deploys (tl-checks.js keyWords). */
+export function keyNode(note = null) {
   const nameOf = (k) => k[0].toUpperCase() + k.slice(1);
   return n('div', { class: 'tl-key', 'data-k': 'tl-key' },
     n('a', { class: 'tl-keylink', href: '#/t/words', 'aria-label': `${KEY_ROWS.flat().map(nameOf).join(', ')}: what the words mean`, 'data-k': 'tl-key-open' },
       KEY_ROWS.map((row) => n('span', { class: 'kr', 'data-k': 'tl-key-row' }, row.map((k) => n('span', { class: 'kk', 'data-kind': k }, kindIcon(k), nameOf(k)))))),
-    n('p', { class: 'tl-pstate', 'data-k': 'tl-key-note' }, KEY_NOTE));
+    note ? n('p', { class: 'tl-pstate', 'data-k': 'tl-key-note' }, note) : null);
 }
 
 export const SHEET_WORDS = {
@@ -193,7 +191,6 @@ export const SHEET_WORDS = {
   stepNotRead: 'The desk has not read this step’s record yet, so its choices are not shown here. Open on GitHub shows them.',
   gateNotRead: 'The desk has not read this gate’s whole record yet, so what it says is not shown here. Open on GitHub shows it.',
   askInRecord: ['This question lists no lettered choices. What it asks is ', 'in its record', ', one tap away.'],
-  checksNotListed: 'The desk does not read its checks one by one, so they are not listed here. They are one tap away on GitHub.',
   cantReadFile: 'The desk can’t read this file right now, so it is not shown here. It is one tap away on GitHub.',
   notRead: 'The desk has not read this file, so it is not shown here. It is one tap away on GitHub.',
   noOpening: 'This record opens with no plain paragraph, so its summary is shown first.',
@@ -428,13 +425,17 @@ export function tookOf(s) {
   if (helpers.length) parts.push(`${helpers.length} helper${helpers.length === 1 ? '' : 's'}, ${helpers.reduce((a, h) => a + h.reported.tokens, 0).toLocaleString('en-US')} tokens`);
   return parts.join(' · ');
 }
-/** How long a session ran, from its start line's time to its end line's; null while it is at work or a time is missing. */
+/**
+ * How long a session ran: its sittings added up, each from its start line's time to its end line's, and how many there were
+ * where it was opened again (S-036 AC1); null while its last one has no end or a time is missing.
+ */
 export function spanOf(s) {
-  const a = s ? Date.parse(s.started_at) : NaN;
-  const b = s && s.ended_at ? Date.parse(s.ended_at) : NaN;
-  if (!Number.isFinite(a) || !Number.isFinite(b) || b < a) return null;
-  const min = Math.round((b - a) / 60000);
-  return min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')} min`;
+  if (!s || !s.ended_at) return null;
+  const sat = Array.isArray(s.sittings) && s.sittings.length ? s.sittings : [s];
+  const each = sat.map((x) => Date.parse(x.ended_at) - Date.parse(x.started_at));
+  if (!each.every((t) => t >= 0)) return null;
+  const min = Math.round(each.reduce((a, b) => a + b) / 60000);
+  return `${min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')} min`}${sat.length > 1 ? ` · ${sat.length} sittings` : ''}`;
 }
 /** SessionItem's "It took": the time it ran, then what tookOf gives where recorded; "not recorded" where neither is. */
 export function itTookOf(s) {
@@ -620,7 +621,14 @@ export function eventSheet(e, ctx) {
     if (e.kind === 'pull request') {
       const runs = pr && typeof ctx.pullChecks === 'function' ? ctx.pullChecks(Number(pr[1])) : null;
       parts.push(n('h3', {}, SHEET_WORDS.checks));
-      if (!Array.isArray(runs) || !runs.length) parts.push(n('p', { class: 'by', 'data-k': 'tl-checklist' }, runs === false ? SHEET_WORDS.checksNotListed : SHEET_WORDS.checksNotRead));
+      // S-036 AC5: its checks as the small file has them; with no file held they are not read yet
+      const line = pr && typeof ctx.checkOf === 'function' ? ctx.checkOf(Number(pr[1])) : null;
+      if (line) {
+        places.checklist = line.word;
+        parts.push(n('ul', { class: 'tl-checks', 'data-k': 'tl-checklist' }, n('li', { class: checkTone(line.state) }, n('i', { class: 'd', 'aria-hidden': 'true' }),
+          n('span', { class: 't' }, n('b', {}, line.word), ' ', n('span', { class: 'w' }, `as read at ${clockWords(line.at, ctx.now, tz)}`)),
+          n('a', { class: 'tl-ink', href: `https://github.com/${e.project}/pull/${pr[1]}/checks`, target: '_blank', rel: 'noopener' }, SHEET_WORDS.openGitHub))));
+      } else if (!Array.isArray(runs) || !runs.length) parts.push(n('p', { class: 'by', 'data-k': 'tl-checklist' }, SHEET_WORDS.checksNotRead));
       else {
         parts.push(n('ul', { class: 'tl-checks', 'data-k': 'tl-checklist' }, runs.map((r) => n('li', { class: r.tone }, n('i', { class: 'd', 'aria-hidden': 'true' }),
           n('span', { class: 't' }, n('b', {}, r.name), ' ', n('span', { class: 'w' }, r.word)), code(r.id != null ? `run ${r.id}` : null)))));
@@ -1221,6 +1229,8 @@ export function pageExtras(repo, snap, pr, pulls = snap && snap.pulls && snap.pu
   const open = snap && snap.pullPages ? parsePulls(snap.pullPages).pulls.filter(Boolean) : [];
   const shas = new Map(open.filter((x) => str(x.headSha)).map((x) => [x.number, x.headSha]));
   return { runName: (id) => names.get(String(id)) || null, pullHead: (k) => heads.get(k) || null,
+    // the newest commit of an open one, as the desk's last check read it
+    openHeads: (k) => shas.get(k) || null,
     // the open ones GitHub calls a draft, whose events say "open" as their state is (S-030 AC3)
     drafts: open.filter((x) => x.draft === true).map((x) => x.number),
     // the runs read are those on main's head commit and the newest, never one pull request's: none of them on its head is no "yet"

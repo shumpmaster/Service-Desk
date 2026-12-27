@@ -5,7 +5,6 @@
 //   S033D_ZLIB=slow      level 10 and 11 take 5 seconds, on a clock 40 times the wall's: over 2 minutes
 import { createRequire, registerHooks, syncBuiltinESMExports } from 'node:module';
 import fs from 'node:fs';
-import { Transform } from 'node:stream';
 
 const require = createRequire(import.meta.url); const zlib = { ...require('node:zlib') }; const how = process.env.S033D_ZLIB; const C = zlib.constants; const real = zlib.brotliCompressSync; const RATE = 40;
 const st = globalThis.setTimeout;
@@ -17,7 +16,12 @@ const heavy = (o) => how === 'slow' && ((((o || {}).params || {})[C.BROTLI_PARAM
 zlib.brotliCompressSync = (b, o) => { if (heavy(o)) nap(); return pack(b, o); };
 zlib.brotliCompress = (b, o, k) => { if (typeof o === 'function') { k = o; o = {}; } st(() => { let x; try { x = pack(b, o); } catch (e) { k(e); return; } k(null, x); }, heavy(o) ? 5000 : 0); };
 zlib.brotliCompress[Symbol.for('nodejs.util.promisify.custom')] = (b, o) => new Promise((y, n) => { zlib.brotliCompress(b, o || {}, (e, x) => (e ? n(e) : y(x))); });
-zlib.createBrotliCompress = (o) => { const parts = []; return new Transform({ transform(c, _, k) { parts.push(c); k(); }, flush(k) { zlib.brotliCompress(Buffer.concat(parts), o || {}, (e, x) => (e ? k(e) : k(null, x))); } }); };
+// A stream, as S-037's list needs one: its packer ends a block right after the head, so `flush` must work.
+const realStream = require('node:zlib').createBrotliCompress; zlib.createBrotliCompress = (o) => {
+  const p = (o && o.params) || {}; fs.appendFileSync(process.env.S033D_ZLIB_LOG, `${p[C.BROTLI_PARAM_QUALITY] ?? 11} ${p[C.BROTLI_PARAM_LGWIN] ?? 22}\n`); const z = realStream(o); const t = z._transform.bind(z); const push = z.push.bind(z); let done = false; let out = 0; let slept = false;
+  z._transform = (c, e, k) => { let b = Buffer.from(c, typeof c === 'string' ? e : undefined); const as = b; /* a flush is a chunk Node marks: it must go on as it is */ if (heavy(o) && !slept) { slept = true; nap(); } if (how === 'differs' && !done && b.length > 40) { done = true; b = Buffer.from(b); b[b.length >> 1] = b[b.length >> 1] === 0x61 ? 0x62 : 0x61; } return t(b === as ? c : b, e, k); };
+  z.push = (c, e) => { if (how === 'broken' && c !== null && c.length) { out += c.length; if (out > 1500) c = Buffer.alloc(c.length); } return push(c, e); }; return z;
+};
 // Whoever asks for node:zlib gets this one: some of the real one's names can't be replaced in it.
 globalThis.__s033dZlib = zlib; const URL_ = 's033d:zlib'; const names = Object.keys(zlib).filter((n) => n !== 'default');
 registerHooks({ resolve: (x, c, next) => (/^(node:)?zlib$/.test(x) ? { url: URL_, format: 'module', shortCircuit: true } : next(x, c)), load: (u, c, next) => (u === URL_ ? { format: 'module', shortCircuit: true, source: `const z = globalThis.__s033dZlib; export default z; export const { ${names.join(', ')} } = z;` } : next(u, c)) });

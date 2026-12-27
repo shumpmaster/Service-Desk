@@ -12,7 +12,7 @@ import { loadD2, readOf, view, j4Of, has, flat, projectAddress, instant, iso, sa
 const { file, data } = loadD2('S018-D2-at-work');
 const active = data.projects[0].runs_active;
 const SESSION = 'session_01QBwHGJtoNqbcm5CHZ4r84S';
-const at = () => projectAddress(readOf(data)[0].project);
+const at = () => projectAddress(readOf(data)[0].project); const recording = stillRecording(); // S-036 AC1: at the end of this file
 
 test('J15: each run GitHub reports as queued, in progress or waiting is handed to At work now by its workflow\'s name, status, since when and URL', () => {
   const r = view(data, { address: at() });
@@ -32,8 +32,8 @@ test('J15: each run GitHub reports as queued, in progress or waiting is handed t
   for (const run of active) assert.ok(has(r, run.name), `At work now does not name the workflow ${JSON.stringify(run.name)} (AC49)`);
 });
 
-test('J15, AC49: the session lines\' open session is beside the runs, with its "Set out to:" line', () => {
-  const r = view(data, { address: at() });
+test('J15, AC49, S-036 AC1: the session lines\' open session is beside the runs, with its "Set out to:" line, while it still records work', () => {
+  const r = view(recording, { address: at() });
   assert.ok(r.at_work.sessions.includes(SESSION), `the open session ${SESSION} is not at work: ${JSON.stringify(r.at_work.sessions)}`);
   const start = JSON.parse(data.projects[0].files[`sessions/chief-of-staff/${SESSION}.jsonl`].split('\n')[0]);
   assert.ok(has(r, 'Set out to:'), 'no "Set out to:" line (AC49)');
@@ -114,4 +114,22 @@ test('J15 awkward: a run waiting for the owner\'s deploy review is at work and i
     else if (r.waiting.filter((x) => x.id === e.id).length !== 1) errs.push(`run ${run.id}: its deploy entry ${e.id} is not drawn once among what waits on the page`);
   }
   assert.deepEqual(errs, [], errs.join('\n'));
+});
+
+// S-036 AC1 (in place of J16's "a start and no end is at work"): the session is at work while it recorded something in
+// the last 24 hours. The real sample's last record is of 3 November, 30 days before its read, so on its own it is not at
+// work; the same with a helper's line of two hours before the read, in the form other real session files have, is.
+function stillRecording() {
+  const recording = JSON.parse(JSON.stringify(data));
+  const path = `sessions/chief-of-staff/${SESSION}.jsonl`;
+  const [a, b] = [3, 2].map((h) => iso(instant(data.now) - h * 3600000));
+  recording.projects[0].files[path] = `${recording.projects[0].files[path].trimEnd()}\n${JSON.stringify({ event: 'helper', session: SESSION, role: 'critic', started: a, ended: b, reported: { tokens: 1000, tool_uses: 3, duration_ms: 3600000 } })}\n`;
+  recording.altered = [...(recording.altered || []), { file: path, field: 'a helper line added', note: 'S-036 AC1: its last recorded work two hours before the read' }];
+  return recording;
+}
+
+test('S-036 AC1: the same session as it really stood, with nothing recorded for 30 days, is not at work beside the runs', () => {
+  const r = view(data, { address: at() });
+  assert.deepEqual(r.at_work.sessions, [], 'a session silent for 30 days is at work');
+  assert.ok(r.at_work.runs.length > 0, 'the setting: the runs are at work');
 });

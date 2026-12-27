@@ -56,7 +56,7 @@ async function live() {
   return d;
 }
 
-test('AC51: on the live desk an ended session is placed by the commits that added its records, marked reconstructed; one still open is not (S-025 AC8); one whose own line records its project is placed by that', async () => {
+test('AC51: on the live desk an ended session is placed by the commits that added its records, marked reconstructed; so is one with no end recorded, silent for a day (S-036 AC1), and none is at work; one whose own line records its project is placed by that', async () => {
   const d = await live();
   try {
     const m = d.page(SD);
@@ -64,16 +64,17 @@ test('AC51: on the live desk an ended session is placed by the commits that adde
     assert.equal(start(S.ended).reconstructed, true);
     assert.deepEqual(start(S.ended).supported_by, [`https://github.com/${REPO}/commit/${shaOf('p3')}`]);
     assert.equal(start(S.ended).piece, 'P-005');
-    assert.equal(start(S.open).reconstructed, false);
+    assert.equal(start(S.open).reconstructed, true);
+    assert.equal(start(S.open).state_word, 'No end recorded');
     const drawn = drawnRows(m).filter((r) => r.item === 'session start').map((r) => r.event).sort();
-    assert.deepEqual(drawn, [id('session start', S.ended), id('session start', S.own)].sort());
+    assert.deepEqual(drawn, [S.ended, S.own, S.open, S.now].map((s) => id('session start', s)).sort());
     assert.equal(start(S.own).reconstructed, false, 'its own record says it: nothing is reconstructed');
     assert.equal(start(S.own).piece, 'P-005');
     assert.deepEqual(m.sessions.find((s) => s.session === S.own).handover_needed, { reason: 'One review is open' }, 'the later keys are read as written (J17)');
-    assert.deepEqual(m.atWork.sessions, [], 'no open session is named at work (S-025 AC8\'s locked check)');
+    assert.deepEqual(m.atWork.sessions, [], 'none is named at work');
     const sheet = d.html(SD, { kind: 'sessions', id: S.ended });
     assert.equal(sheet.includes('Handover needed: One review is open'), true, 'its flag with why');
-    assert.equal((sheet.match(/class="tl-ses( on)?"/g) || []).length, 2);
+    assert.equal((sheet.match(/class="tl-ses( on)?"/g) || []).length, 4);
   } finally { d.stop(); }
 });
 
@@ -212,7 +213,7 @@ test('S-001 J6, AC51: a device whose kept records hold the session files as the 
     d.stop();
     return drawn;
   };
-  const both = [id('session start', S.ended), id('session start', S.own)].sort();
+  const both = [S.ended, S.own, S.open, S.now].map((s) => id('session start', s)).sort(); // S-036 AC1: those with no end recorded too
   assert.deepEqual(await visit(), both);
   // the same device as the desk of the first merge left it
   const was = JSON.parse(local.get(BLOB_CACHE_KEY));
@@ -255,7 +256,7 @@ test('AC4, EventWeight: a merge on main is a turning point; one into another bra
 
 // ---------- the bell and the list hold the same (AC50) ----------
 const HOPEN = 'docs/handoff/2026-12-08-chief-of-staff-4.md';
-test('AC50, AC51, S-025 AC8: a session still open: its handover stands in the list and the bell, reconstructed from its commits; its start is in neither, nor counted; every entry of the bell has its row', async () => {
+test('AC50, AC51, S-025 AC8: a session still open: its handover stands in the list and the bell, reconstructed from its commits; its start too, once it has been silent for a day (S-036 AC1); every entry of the bell has its row', async () => {
   const d = liveDesk({ [SD]: { ...REPO_, files: { ...FILES, [HOPEN]: hoText(S.open) }, histories: { ...REPO_.histories, [HOPEN]: [byName('direct')] } } });
   await d.open(SD, 8);
   try {
@@ -269,7 +270,7 @@ test('AC50, AC51, S-025 AC8: a session still open: its handover stands in the li
     const b = bellModel({ now: NOW, looks: { [REPO]: '2026-12-01T00:00:00Z' }, projects: [{ project: REPO, events: pg.events, sessions: pg.sessions, listAt: pg.listAt }] });
     const steps = b.groups[0].entries.map((x) => x.id);
     assert.equal(steps.includes(ho.id) && drawn.has(ho.id), true, 'the handover is in both');
-    assert.equal(steps.includes(id('session start', S.open)) || drawn.has(id('session start', S.open)), false, 'the open start in neither');
+    assert.equal(steps.includes(id('session start', S.open)) && drawn.has(id('session start', S.open)), true, 'the open start in both');
     assert.equal(steps.includes(id('session start', S.ended)) && drawn.has(id('session start', S.ended)), true);
     assert.deepEqual(steps.filter((x) => !drawn.has(x)), []);
     assert.equal(b.counts[REPO], steps.length);

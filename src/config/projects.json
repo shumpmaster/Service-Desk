@@ -14,5 +14,7 @@
       "webCommitsToDefault": true, "contentPrefill": true, "contentParam": "value" },
     { "name": "Model-Lab", "repo": "shumpmaster/Model-Lab", "defaultBranch": "main",
       "model": "v3", "planning": false,
-      "webCommitsToDefault": true, "contentPrefill": true, "contentParam": "value" } ],
-  "portfolio": { "repo": "shumpmaster/portfolio", "defaultBranch": "main" } }
+      "webCommitsToDefault": true, "contentPrefill": true, "contentParam": "value" },
+    { "name": "portfolio", "repo": "shumpmaster/portfolio", "defaultBranch": "main",
+      "model": "none", "planning": false,
+      "webCommitsToDefault": true, "contentPrefill": true, "contentParam": "value" } ] }

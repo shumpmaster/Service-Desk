@@ -9,7 +9,7 @@ import { GATE_CASE_RE } from './j11.js';
 import { DECISION_GATES, missingCards, neededReads, newestHold, openCards, parseRecord, recordKind, buildModel, canRecord, recordingAnswers } from './model.js';
 import { parseTree, parseHistory, parseCardPath, compareStatus, parsePulls, questionName, questionAnswerName, classifyPull } from './records.js';
 import { parseFilePages, splitChanges, recordedAnswers, closedCanEnd, verdictFiles, parseCommitPages } from './prfiles.js';
-import { judgePulls, mergePulls, openList, pullsBackoffMs, PULLS_KEY, OLD_PULLS_KEYS, PULLS_MAX_PAGES, PULLS_RATE_MS } from './pulls.js';
+import { judgePulls, mergePulls, openList, pullsBackoffMs, PULLS_KEY, OLD_PULLS_KEYS, PULLS_MAX_PAGES, PULLS_RATE_MS, PULLS_FAR, timelinePull } from './pulls.js';
 import { dayKey } from './timefmt.js';
 import { usageEntry } from './usage.js';
 import { newJobsState, partDue, runPhase, pollPart, applyPollAnswer, jobsPossible, pathCandidates, MAX_CANDIDATES, TIMES_PER_CALL, LOGS_PER_CALL } from './jobwatch.js';
@@ -18,7 +18,10 @@ import { portfolioKind, parsePortfolioRecord, PORTFOLIO_BLOB_MAX } from './portf
 import { broughtBy, broughtNeed, entriesOfModel, openQuestionNames, portfolioWaitingPaths, questionEntries } from './tl-waiting.js';
 import { STOP_PATH, STOP_REPO, READY_VERSION, isWithdrawn, keptReadOf, stopRecordOf } from './ready.js';
 import { createReadySet, HOLD_MS } from './readyset.js';
+import { createHomeLists } from './homeask.js';
+import { createSmallFiles } from './smallask.js';
 import { endedInList } from './sessionevents.js';
+import { statusWord } from './recordevents.js';
 
 // J12 (2026-10-16): the pull-request read counts 5 of a blob call's budget of 25.
 export const PULLS_COST = 5;
@@ -71,15 +74,19 @@ const PAGE_SAVE_MS = 5 * 60_000;
 /**
  * Round 3 (Reviewer B3, Design B1): whether a path is a record file the event reader needs for a project's page, and in
  * which order it is read: 0 the plans, 1 the specs (their headers give the levels), 2 the cards, rulings, the dispatch
- * log and the ledger, 3 the verdict files, research, experiments, triage and the handoffs. null for any other path (the
- * session lines are the desk's own records; a library entry's event needs its adding commit's files, which no read holds).
+ * log and the ledger, 3 the verdict files, research, experiments, triage, the handoffs and the library. null for any
+ * other path (the session lines are the desk's own records).
  */
+const NO_ROUND = /\.(?:jsonl?|log|py|[cm]?js|ts|css|html?|svg|png|jpe?g|gif|webp|pdf|csv|tsv|toml|ya?ml|zip|gz)$/i;
 export function pageFileClass(path) {
   if (/^docs\/projects\/[^/]+\.md$/.test(path)) return /_TEMPLATE/.test(path) ? null : 0;
   if (/^specs\/S-\d+(?:-[^/]*)?\.md$/.test(path)) return 1;
   if (/^queue\/[PQ]-\d{3}-[a-z-]+-\d+\.md$/.test(path) || /^decisions\/.+\.md$/.test(path) || /^dispatch-log\/\d{4}-\d{2}\.jsonl$/.test(path)
     || path === 'docs/LEDGER.md' || path === 'governance/OPERATING_MODEL_VERSION' || undatedPageFile(path)) return 2;
-  if (/^reviews\/.+\.md$/.test(path) || /^research\/[^/]+\.md$/.test(path) || /^experiments\/[^/_][^/]*\.md$/.test(path)
+  // S-036 AC4: any file under reviews/ may hold a round, whatever its name; code, data and pictures hold none
+  if (/^reviews\/.+\/?[^/]+$/.test(path)) return NO_ROUND.test(path) ? null : 3;
+  if (/^library\/(?:.+\/)?(?!README|_)[^/]+\.md$/.test(path)) return 3; // S-036 AC5: the facts and patterns
+  if (/^research\/[^/]+\.md$/.test(path) || /^experiments\/[^/_][^/]*\.md$/.test(path)
     || /^triage\/[^/]+\.md$/.test(path) || path === 'docs/PROJECT.md' || /^docs\/handoff\/[^/]+\.md$/.test(path)) return 3;
   return null;
 }
@@ -123,6 +130,7 @@ const COMPARE_CACHE_KEY = 'desk-compare-v1';
 // kept on the device under their own key, by kind and sha (read once per device, again only when a sha
 // changes), apart from the projects' cache.
 export const PORTFOLIO_POLL_MS = 300_000;
+export const EVERY_PULL_MS = 24 * 3600_000; // S-036 AC6: the pull requests of a list that holds them all are read again after this long, main moved or not
 // v2 (review round 1, B2 and N3): a card's parse keeps its problems apart from the answer path it never has,
 // and its `Milestone:` line; v1's entries are dropped and read again.
 export const PORTFOLIO_CACHE_KEY = 'desk-portfolio-blobs-v2';
@@ -235,7 +243,8 @@ function newProjectState(project) {
  *   sandbox only, J24: AC40's "last looked" in ms, or null with no record, when no commits are read);
  *   S-027 (J2): ready (readyset.js createReadyReader, the reader of ready-made lists: with none there is no set and no
  *   wait), builtForm (the form of a built list this page draws), isOnline(), startedAt (when the page began),
- *   painted(f) (calls f once what is being drawn is on the screen), logStore }
+ *   painted(f) (calls f once what is being drawn is on the screen), logStore; S-036 (J4): small (smallask.js
+ *   createSmallReader, the reader of the small files of checks and deploys: with none none is asked for) }
  */
 export function createDesk(opts) {
   const { config, clock, store } = opts;
@@ -833,7 +842,7 @@ export function createDesk(opts) {
       if (k && reader.restore(k)) st.pageAsOfVersion = reader.version;
       // S-027 AC7: a first part kept when the page was closed before the second
       if (k && k.first && k.first.set && usable(k.first.value)) st.keptFirst = { ...k.first.set, value: k.first.value };
-    }, () => {});
+    }, () => {}).then(() => { st.pageLoaded = true; if (homeLists) homeLists.turn(); });
     return st.pageLoad;
   }
   /** Keeps the page's read on the device: when it is whole, and at most every PAGE_SAVE_MS while it is being read. */
@@ -1031,10 +1040,11 @@ export function createDesk(opts) {
    * connection, or none is to be had; drawn, it stays until the ready-made one takes its place (`st.shortDrawn`). One from a ready-made list counts whatever it gave up on since, so a file
    * GitHub can never give does not have that list read again at every opening.
    */
-  const keptShort = (st) => Boolean(opts.ready && st.page.short && !st.page.set && st.pageAsOf == null);
-  const mayDraw = (st) => keptWhole(st) && (!keptShort(st) || setAsk(st).fallback || st.shortDrawn || !isOnline());
+  // so does one from a set of another version, or one the desk before S-036 has since kept without what only a set gives (S-036)
+  const keptShort = (st) => Boolean(opts.ready && (st.page.set ? st.page.set.version !== READY_VERSION || st.page.lacking : st.page.short) && st.pageAsOf == null);
+  const mayDraw = (st) => keptWhole(st) && (!keptShort(st) || setAsk(st).fallback || setAsk(st).failed || st.shortDrawn || !isOnline());
   /** Whether the device holds a list of the project it may use (AC4: it asks for no first part). */
-  const holdsList = (st) => st.page.done() || (keptWhole(st) && !keptShort(st) && Boolean(st.page.built));
+  const holdsList = (st) => !keptShort(st) && (st.page.done() || (keptWhole(st) && Boolean(st.page.built)));
 
   // AC4: what waits for a first part that is coming
   let wakers = [];
@@ -1112,7 +1122,32 @@ export function createDesk(opts) {
   /** The connection came back or went (the browser's own word). */
   desk.onlineChanged = () => {
     for (const st of states.values()) if (st.ask) st.ask.turn();
+    if (small) small.turn();
+    if (homeLists) homeLists.turn();
     desk.redraw();
+  };
+
+  // S-036 AC5, J4: the small files of checks and deploys, of the projects that have a ready-made list
+  const small = opts.small ? createSmallFiles({ ask: opts.small, clock, store, pageStore, online: isOnline, changed: () => desk.redraw(),
+    projects: config.projects.filter((p) => p.model !== 'none').map((p) => ({ name: p.name, repo: p.repo })),
+    // only once what waits on the owner is in
+    ready: (name) => { const st = states.get(name); return desk.running === true && st.pageWanted === true && isVisible() && st.lastSuccessAt != null; },
+    stopped: (repo) => (stop.state === 'read' && stop.record ? stop.record.stopped.includes(repo) : null) }) : null;
+  /** { value, first, state } of a project's small file (smallask.js), or null where there is none to be had. */
+  desk.smallOf = (name) => (small ? small.of(name) : null);
+
+  // S-036 AC7: the first file of each project's ready-made list, for home
+  const homeLists = opts.ready ? createHomeLists({ ask: opts.ready, clock, store, pageStore, online: isOnline, visible: isVisible, usable, changed: () => { readStop(); desk.redraw(); },
+    projects: config.projects.filter((p) => p.model !== 'none').map((p) => ({ name: p.name, repo: p.repo })),
+    held: (name) => { const st = states.get(name); if (!st || !st.pageLoaded || (st.ask && st.ask.listOnWay)) return undefined; const first = setAsk(st).first; return first ? Date.parse(first.at) : holdsList(st) ? st.pageAsOf ?? st.page.keptAt ?? clock.now() : st.keptFirst ? Date.parse(st.keptFirst.at) : null; },
+    withdrawn: (name, id) => withdrawn(states.get(name), id) }) : null;
+  /** Home is drawn with what waits on the owner in, or it is left; asked after the drawing under way. */
+  desk.homeShown = (is) => { if (homeLists) clock.setTimeout(() => homeLists.show(is), 0); };
+  /** { list, checking } of a project for home's strip and calm line (homeask.js), or null where it has no ready-made list. */
+  desk.homeList = (name) => {
+    const h = homeLists ? homeLists.of(name) : null;
+    const first = h && !h.list ? states.get(name).keptFirst : null;
+    return h && { list: h.list || first || null, checking: h.checking && !first };
   };
 
   // AC9: the stop record, on Service-Desk's main, read as its poll's tree names it: once for each text in an opening
@@ -1136,7 +1171,7 @@ export function createDesk(opts) {
   /** Reads it in a call of its own, where no call of Service-Desk's has brought it: once a ready-made list is held, or in the call the first reads of an opening `kept` for it. */
   async function readStop(kept = false) {
     const home = stopHome();
-    const sha = kept || [...states.values()].some(setOf) ? stopDue() : null;
+    const sha = kept || [...states.values()].some(setOf) || (small && small.holds()) || (homeLists && homeLists.holds()) ? stopDue() : null;
     if (!sha || callsLeft(home) <= 0) return;
     Object.assign(stop, { asking: true, polls: home.polls });
     home.cycleBlobCalls = (home.cycleBlobCalls || 0) + 1;
@@ -1155,12 +1190,14 @@ export function createDesk(opts) {
     if (typeof text === 'string') Object.assign(stop, { state: 'read', record: stopRecordOf(text) });
     else stop.state = 'failed';
     obeyStop();
+    if (small) small.turn();
     for (const st of states.values()) asOfNow(st);
     desk.redraw();
   }
   const withdrawn = (st, id) => Boolean(stop.record && isWithdrawn(stop.record, { project: st.project.repo, version: id.version, commit: id.commit }));
   /** Every list whose set the record withdraws goes, with all that was read on top of it; a list's head too. */
   function obeyStop() {
+    if (homeLists) homeLists.obey();
     for (const st of states.values()) {
       if (setAsk(st).head && withdrawn(st, setAsk(st).head)) st.ask.refuseHead('withdrawn');
       const id = setOf(st);
@@ -1186,22 +1223,25 @@ export function createDesk(opts) {
         headAllowed: (id, h) => headAllowed(st, id, h),
         noSets: () => Boolean(stop.record && stop.record.withdrawn.some((w) => w.project === st.project.repo && w.version === READY_VERSION && w.commit === 'all')),
         ask: opts.ready && Object.assign(async (q) => {
+          const on = homeLists && homeLists.join(st.project.name, q); // S-036 J3: home asked for it already
+          if (on) return on;
           noteSent();
           let r = { lost: true };
           try { r = await opts.ready({ ...q, onBytes: () => { q.onBytes(); heard(); } }); } finally { noteAnswer(!r.lost || q.signal.aborted); } // one the page let go says nothing of the connection
           return r;
-        }, { begun: opts.ready.begun, plain: opts.ready.plain }),
+        }, { begun: opts.ready.begun, plain: opts.ready.plain, whole: opts.ready.whole }),
         change: (what) => setChanged(st, what) });
     }
     return st.ask;
   }
   /** A project's page is shown: a device holding a list of it asks for nothing; any other asks for a first part (AC4). */
   function openSet(st) {
-    if (!opts.ready) return;
+    if (!opts.ready || st.project.model === 'none') return; // its page is read straight from GitHub (S-036 AC7)
     const from = desk.running || opts.startedAt == null ? clock.now() : opts.startedAt;
-    st.setOpen = loadPage(st).then(() => {
+    st.setOpen = loadPage(st).then(async () => {
+      const own = homeLists && !st.keptFirst && !holdsList(st) ? await homeLists.kept(st.project.name) : null;
       if (!st.pageWanted) return;
-      const kept = st.keptFirst || null;
+      const kept = st.keptFirst || own || null;
       st.keptFirst = null;
       if (holdsList(st) && !kept) return;
       if (!st.log && !kept) st.log = { from, at: null, rows: null, sure: null, set: null };
@@ -1242,6 +1282,7 @@ export function createDesk(opts) {
       Object.assign(st, { page: reader, pageAsOf: null, pageAsOfVersion: reader.version, firstBuilt: null });
       st.ask.end();
       st.setAt = clock.now();
+      seedPulls(st);
       if (st.head && st.treeGot) reader.head(st.head);
       takeOpening(st);
       if (st.page !== reader) return; // main no longer holds its commit, or not those records
@@ -1494,7 +1535,7 @@ export function createDesk(opts) {
       p.records = need.shas.length + 2 * need.history.length + need.compare.length + need.optional.shas.length + 2 * need.optional.history.length;
       // the pulls read: each page still to come, at most PULLS_MAX_PAGES on a cold read (pulls.js:10), one on a head move
       const pl = pullsDue(st);
-      if (pl) p.pulls = PULLS_COST * (pl.cold ? PULLS_MAX_PAGES - (st.j12.cold ? st.j12.cold.page : 0) : 1);
+      if (pl) p.pulls = PULLS_COST * (pl.cold && !pl.all ? PULLS_MAX_PAGES - (st.j12.cold ? st.j12.cold.page : 0) : 1);
       const ex = extrasDue(st);
       p.extras = ex.files.length * FILES_PRICE + (ex.closed ? CLOSED_COST : 0) + ex.prs.length * PR_COST + (ex.usage ? USAGE_COST : 0);
       const cd = commitsDue(st);
@@ -1726,7 +1767,7 @@ export function createDesk(opts) {
       // the connection stands; and the drawing's word that the list is on the screen (AC9's line in the log)
       setSessions: (reader.set && reader.set.sessions) || null,
       gen: st.gen || 0, asOf: (first || (reader.set && !sure)) && drawable ? { at: reader.set && reader.set.sure ? reader.keptAt : Date.parse((first || reader.set).at), cant: stopState() === 'cant' } : null, sure,
-      readsAll: setAsk(st).fallback === true && !head, net: netState(), drew: (sure) => drew(st, sure),
+      readsAll: (setAsk(st).fallback === true && !head) || (st.project.model === 'none' && !holdsList(st)), net: netState(), drew: (sure) => drew(st, sure),
       more: false };
   };
   /**
@@ -1741,6 +1782,7 @@ export function createDesk(opts) {
     st.filled = false;
     pageOf_(st);
     openSet(st);
+    if (small) small.shown(name);
     wake();
     if (desk.running && isVisible() && !st.pending && clock.now() >= st.retryUntil) {
       if (st.timer != null) clock.clearTimeout(st.timer);
@@ -1965,13 +2007,19 @@ export function createDesk(opts) {
    * head change or not; when it ends, the read made is whatever is due then.
    */
   function pullsDue(st) {
-    if (!opts.j11 || st.project.model !== 'v3' || !st.head) return null;
+    if (!opts.j11 || !st.head) return null;
     const j = st.j12;
     const now = clock.now();
+    const all = readsEvery(st) ? everyPull(st) : null;
+    if (!all && st.project.model !== 'v3') return null;
     // S-027: a list from a set stays grey until they are read, so a failed read is tried again at the project's next check;
     // GitHub's own limit is waited out all the same
     const soon = !j.rate && j.wait && j.wait.polls !== st.polls && st.pageWanted && setOf(st) && st.sureOf !== setOf(st).commit;
     if (j.wait && now < j.wait.until && !soon) return null;
+    // S-036 AC6: a project's page whose list came with every pull request asks for those changed since, and for no others.
+    // While that list's records are still coming, the first page alone: they say how far back to go on (seedPulls)
+    if (all) return all.more ? { after: all.more.after, all: true, head: all.more.head } : all.head === st.head && everySeen(st) ? null : { after: null, all: true, head: st.head };
+    if (st.pageWanted && setAsk(st).first) return st.pullsEarly && st.pullsEarly.head === st.head ? null : { after: null, early: true, head: st.head };
     if (j.cold) return { after: j.cold.after, cold: true, head: st.head };
     if (j.pulls == null || j.day !== dayKey(new Date(now), config.ownerTimeZone)) return { after: null, cold: true, head: st.head };
     if (j.head !== st.head) return { after: null, cold: false, head: st.head };
@@ -1980,9 +2028,30 @@ export function createDesk(opts) {
 
   /** One J12 answer (raw, or null), for the read `asked` made at the project's head. */
   /** Whether the kept pull requests are read at the project's head, with no failure since and no cold read under way (AC72). */
-  const pullsCurrent = (st) => Boolean(st.j12.pulls) && !st.j12.failure && !st.j12.cold && st.j12.head === st.head;
+  const pullsCurrent = (st) => {
+    const all = everyPull(st);
+    if (all) return !st.j12.failure && !all.more && all.head === st.head && st.pullsSeen != null;
+    return Boolean(st.j12.pulls) && !st.j12.failure && !st.j12.cold && st.j12.head === st.head;
+  };
+  /** S-036 AC6: every pull request, as the project's list holds them, its page shown or left; or null, where it holds none such. */
+  const everyPull = (st) => (opts.j11 && st.page && st.page.pulls) || null;
+  /** Whether the pull requests are read for that list: not while the core's own screens are up, which draw J12's newest. */
+  const readsEvery = (st) => Boolean(everyPull(st)) && (st.pageWanted || st.project.model !== 'v3' || !opts.onTimeline || opts.onTimeline());
+  /** Whether that list's pull requests were read in this opening, and in the last day: one closed or renamed moves no head of main's. */
+  const everySeen = (st) => st.pullsSeen != null && clock.now() - st.pullsSeen < EVERY_PULL_MS;
+  /** One page of the pull requests, the last changed first, joins the project's list; from its first page on, as of when it was asked for. */
+  function takeEvery(st, v, head, after) {
+    if (!after) st.pullsSeen = clock.now();
+    st.page.takePulls(v, head, after);
+  }
+  /** A set's records are in: the page of pull requests read while they came joins them. */
+  function seedPulls(st) {
+    const e = st.pullsEarly;
+    st.pullsEarly = null;
+    if (e && everyPull(st)) takeEvery(st, e.v, e.head, null);
+  }
   /** S-027 AC2: whether the pull requests' part of what is newer than a ready-made list is read in, where this desk reads them. */
-  const pullsIn = (st) => !opts.j11 || st.project.model !== 'v3' || (pullsCurrent(st) && !pullsDue(st));
+  const pullsIn = (st) => !opts.j11 || (st.project.model !== 'v3' && !everyPull(st)) || (pullsCurrent(st) && !pullsDue(st));
 
   function applyPulls(st, asked, raw) {
     const j = st.j12;
@@ -2009,7 +2078,15 @@ export function createDesk(opts) {
     j.wait = null;
     j.step = 0;
     j.fieldError = v.fieldError;
+    if (asked.all || asked.early) {
+      if (asked.early && !everyPull(st)) st.pullsEarly = { v, head: asked.head };
+      else if (everyPull(st)) takeEvery(st, v, asked.head, asked.after);
+      // and J12's own, where this device has read them today: its newest page moves them on, as at any move of main
+      if (j.pulls && !asked.after) { j.pulls = mergePulls(j.pulls, v.pulls); if (!j.cold) j.head = asked.head; persistPulls(); }
+      return;
+    }
     j.pulls = mergePulls(j.pulls || [], v.pulls);
+    if (!asked.after && everyPull(st)) takeEvery(st, v, asked.head, null); // the project's list takes the newest page too
     if (asked.cold) {
       const page = (j.cold ? j.cold.page : 0) + 1;
       // main may move between two pages: the list then stands at the first page's head, and that page is read once more
@@ -3125,6 +3202,7 @@ export function createDesk(opts) {
     savePage(st);
     st.pending = false;
     st.polling = false;
+    if (small) { small.head(st.project.name, st.head); small.turn(); }
     // A throw while the page renders (or builds the model it renders) must never stop polling
     // (review N4): the next poll is scheduled whatever onChange does.
     try {
@@ -3142,8 +3220,11 @@ export function createDesk(opts) {
   function schedule(st) {
     if (st.timer != null) clock.clearTimeout(st.timer);
     st.timer = null;
-    if (!desk.running || !isVisible() || st.pending) return;
-    const at = Math.max(st.lastPollStart + POLL_MS, st.retryUntil, clock.now());
+    if (!desk.running || !isVisible() || st.pending || (st.project.model === 'none' && !st.pageWanted)) return; // S-036 AC7: the portfolio is read as a project only while its page is shown
+    // S-036 AC8: the portfolio's page, once read whole or where a read of it failed, is checked every 5 minutes as its other reads
+    // are (J23), so a page left open all day takes 288 of the day's requests at Cloudflare and not 1,440
+    const every = st.project.model === 'none' && (st.failure || (st.lastSuccessAt != null && desk.pageReads(st.project.name).done)) ? PORTFOLIO_POLL_MS : POLL_MS;
+    const at = Math.max(st.lastPollStart + every, st.retryUntil, clock.now());
     st.dueAt = at;
     st.timer = clock.setTimeout(() => {
       st.timer = null;
@@ -3178,7 +3259,9 @@ export function createDesk(opts) {
         closedAgain(st, { keepAsking: true });
         schedule(st);
         back(st);
+        if (small && st.pageWanted) small.shown(st.project.name);
       }
+      if (homeLists) homeLists.turn();
       // J23: on its own 5 minutes: at once if its last read started 5 minutes ago or more, else at that mark.
       pfSchedule();
     } else {
@@ -3356,10 +3439,13 @@ export function createDesk(opts) {
       // current: the kept list is today's read at this head, with no failure since and no cold read under way (AC72).
       pulls: { list: j.pulls, left: st.openSeen ? [...st.openSeen.left.values()].map((x) => (x.entry.state === 'OPEN' && x.head === st.head ? { ...x.entry, wait: true } : x.entry)) : [], failure: j.failure, failedAt: j.failure ? j.failedAt : null, rate: j.rate === true, tooMany: j.tooMany, fieldError: j.fieldError, reading: Boolean(j.cold),
         current: pullsCurrent(st),
+        // S-036 AC6: every one of them, as the timeline draws them (a ready-made list's), null where the page has none such
+        all: everyPull(st) ? everyPull(st).list : null,
         // S-020: the device's first read of them is due or under way and none has failed, so what they say is not read yet
-        unread: Boolean(opts.j11) && st.project.model === 'v3' && j.day == null && !j.failure,
+        // nor, where the page holds every one, while the first pages of a read are held for the next: more than those have changed
+        unread: Boolean(opts.j11) && !j.failure && (everyPull(st) ? everyPull(st).more != null : st.project.model === 'v3' && j.day == null),
         // how far J12 reads them: never this way (a project of model v2.5), not to its end yet on this device, or to its end
-        reach: !opts.j11 || st.project.model !== 'v3' ? 'never' : j.day == null ? 'part' : 'whole' } };
+        reach: everyPull(st) ? 'whole' : !opts.j11 || st.project.model !== 'v3' ? 'never' : j.day == null ? 'part' : 'whole' } };
   };
   return desk;
 }
@@ -3451,6 +3537,9 @@ export const PAGE_LEDGER = 'docs/LEDGER.md';
 // v3 keeps the same form, but a v2 store, written only by this item's earlier builds, may hold a history folded past
 // commits it never saw, so it is deleted and never restored. v4 keeps the same form again, but a v3 store, written only
 // by this item's earlier builds, may hold a removed record file's history, so it is deleted and never restored.
+// S-036: a set's read also holds what the project's job read of the records (`facts`), each open branch's commits
+// (`branchCommits`) and every pull request (`pulls`). One kept without them, by a desk before that, from before it was
+// deployed or after going back to it, is held on to, but a ready-made list is asked for first (`keptShort`).
 export const PAGE_STORE_VERSION = 4;
 /** The commits after the first that touched a waiting step's file, newest first ({ sha, parent }): one may have brought it back. */
 function touchedOf(path, pages) {
@@ -3545,6 +3634,17 @@ export function createPageReader({ classOf, now }) {
     set: null, refused: null, behind: false, before: new Map(),
     // whether the kept read, when last whole, had given up on a file
     short: false,
+    // S-036, from a set and brought up to date here; each null in a read of this device's own:
+    // AC2, what only a record's earlier versions on main say: { at (the commit the job read them to), frozen: { path: the
+    // first commit on main's line whose text says so }, words: { path: the word its file held as main got it, or null } }
+    facts: null,
+    // AC5: an open branch's name -> { head, commits: [oldest first, those main did not hold] }
+    branchCommits: null,
+    // AC6: every pull request into main: { list: [as the timeline takes them, by number], at (GitHub's time, ms, up to which each
+    // is as GitHub has it), head (main's head the last read of them was asked at), more (that read's next page) }
+    pulls: null,
+    // the reads those need: open branches' compares by head, and versions read of a record file (`<path>@<commit>` -> its text)
+    branchReads: new Map(), then: new Map(), lost: new Set(), later: null,
   };
   const bump = () => { s.version += 1; };
 
@@ -3598,8 +3698,13 @@ export function createPageReader({ classOf, now }) {
       if (Number.isInteger(k.version) && k.version >= 0) s.version = k.version;
       if (k.built && typeof k.built === 'object' && typeof k.built.key === 'string' && k.built.value && typeof k.built.value === 'object') s.built = k.built;
       if (k.set && isSha(k.set.commit)) s.set = { ...k.set };
+      if (k.facts && isSha(k.facts.at) && k.facts.frozen && k.facts.words) s.facts = { at: k.facts.at, frozen: { ...k.facts.frozen }, words: { ...k.facts.words } };
+      if (k.branchCommits && typeof k.branchCommits === 'object') {
+        s.branchCommits = new Map(Object.entries(k.branchCommits).filter(([, b]) => b && isSha(b.head) && Array.isArray(b.commits) && b.commits.every((c) => c && isSha(c.sha))));
+      }
+      if (k.pulls && Array.isArray(k.pulls.list) && Number.isFinite(k.pulls.at)) s.pulls = { list: k.pulls.list.filter((x) => x && Number.isInteger(x.number)), at: k.pulls.at, head: isSha(k.pulls.head) ? k.pulls.head : null, more: null };
       // an earlier build kept no word of it: its list holds records without a time
-      s.short = k.short === true || Boolean(s.built && (s.built.value.events || []).some((e) => e && e.occurred_at === 'not recorded' && e.recorded_at === 'not recorded'));
+      s.short = k.short === true || k.facts === undefined || Boolean(s.built && (s.built.value.events || []).some((e) => e && e.occurred_at === 'not recorded' && e.recorded_at === 'not recorded'));
       s.restored = true;
       return true;
     } catch {
@@ -3619,7 +3724,9 @@ export function createPageReader({ classOf, now }) {
       changes: Object.fromEntries(s.changes), histFirst: Object.fromEntries(s.histFirst), grown: Object.fromEntries(s.grown), dirty: Object.fromEntries(s.dirty), readAt: Object.fromEntries(s.readAt),
       pushed: Object.fromEntries(s.pushed),
       ledger: { at: l.at, shas: l.shas, histDone: l.histDone, last: l.last, blob: l.blob, oldest: l.oldest, versions: l.versions, texts: Object.fromEntries(l.texts) },
-      compares: s.compares.map((c) => ({ base: c.base, head: c.head })), ...(s.set ? { set: s.set } : {}), ...((done() ? gaveUp() : s.short) ? { short: true } : {}) };
+      compares: s.compares.map((c) => ({ base: c.base, head: c.head })), ...(s.set ? { set: s.set } : {}),
+      facts: s.facts, ...(s.branchCommits ? { branchCommits: Object.fromEntries(s.branchCommits) } : {}),
+      ...(s.pulls ? { pulls: { list: s.pulls.list, at: s.pulls.at, head: s.pulls.more ? null : s.pulls.head } } : {}), ...((done() ? gaveUp() : s.short) ? { short: true } : {}) };
   }
 
   // ---------- the head ----------
@@ -3640,6 +3747,7 @@ export function createPageReader({ classOf, now }) {
     s.compares = [];
     s.pinned = sha; s.cur = sha; s.queued = sha; s.list = freshList(sha);
     s.commits.clear(); s.extra.clear(); s.adding.clear(); s.histLast.clear(); s.changes.clear(); s.histFirst.clear(); s.grown.clear(); s.pushed.clear(); s.dirty.clear(); s.readAt.clear();
+    Object.assign(s, { facts: null, branchCommits: null, later: null }); s.branchReads.clear(); s.then.clear(); s.lost.clear();
     s.ledger = freshLedger(s.ledger.texts);
     s.filesAt = null;
     for (const k of [...s.tries.keys()]) if (!k.startsWith('blob:')) s.tries.delete(k);
@@ -3834,8 +3942,108 @@ export function createPageReader({ classOf, now }) {
       if (out.length < units && !s.texts.has(blob) && !s.givenUp.has(blob) && !asked.has(blob) && !tried(`blob:${blob}`, cy)
         && !(ctx.deskBlob && ctx.deskBlob(blob) === 'pending')) { asked.add(blob); add({ k: 'blob', sha: blob }); }
     }
+    for (const it of [...branchNeeds(), ...factNeeds()]) if (out.length < units && !tried(keyOf(it), cy) && !out.some((x) => keyOf(x) === keyOf(it))) add(it);
     return out;
   }
+
+  // ---------- what a set holds, brought up to date (S-036) ----------
+  /** The open branches as last read: their heads are not commits main holds. */
+  const openOnes = () => (s.branches.list || []).filter((b) => b && b.name && b.name !== 'main' && b.commit && isSha(b.commit.sha) && !s.commits.has(b.commit.sha));
+  /** AC5: a branch that is new, or whose head moved, since its commits were read: one comparison with main for each, its further pages after its first. */
+  function branchNeeds() {
+    if (!s.branchCommits) return [];
+    const out = [];
+    for (const b of openOnes()) {
+      const head = b.commit.sha;
+      const held = s.branchCommits.get(b.name);
+      if (held && held.head === head) continue;
+      const same = [...s.branchCommits.values()].find((x) => x.head === head);
+      if (same || s.lost.has(`bc:${head}`)) { s.branchCommits.set(b.name, same || { head, commits: [b.commit] }); bump(); continue; }
+      if (!s.branchReads.has(head)) s.branchReads.set(head, { base: s.cur, last: null, got: new Map() });
+      const r = s.branchReads.get(head);
+      for (let n = 1; n <= (r.last || 1); n += 1) if (!r.got.has(n)) out.push({ k: 'compare', base: r.base, head, page: n });
+    }
+    return out;
+  }
+  const ofBranch = (it) => it.k === 'compare' && s.branchReads.has(it.head) && s.branchReads.get(it.head).base === it.base;
+  /** The commits main got after the job read the records: `by`, each to the one on main's own line that brought it; `line`, those, oldest first. */
+  function since() {
+    if (s.later && s.later.cur === s.cur && s.later.n === s.commits.size) return s.later;
+    const get = (sha) => s.commits.get(sha) || s.extra.get(sha);
+    const held = new Set();
+    const under = (from, seen, on) => { // `on` marks it in `seen`
+      for (const stack = [from]; stack.length;) {
+        const x = stack.pop();
+        if (held.has(x) || seen.has(x)) continue;
+        on(x);
+        for (const p of (get(x) || {}).parents || []) if (p) stack.push(p.sha);
+      }
+    };
+    under(s.facts.at, held, (x) => held.add(x)); // what the job read
+    const line = [];
+    for (let c = get(s.cur); c && !held.has(c.sha); c = get(c.parents && c.parents[0] && c.parents[0].sha)) line.unshift(c.sha);
+    const by = new Map();
+    for (const m of line) under(m, by, (x) => by.set(x, m));
+    s.later = { cur: s.cur, n: s.commits.size, by, line };
+    return s.later;
+  }
+  const textOf = (p) => s.texts.get(s.files.get(p));
+  const FROZEN_WORD = 'frozen';
+  /**
+   * AC2, for a record changed or added since the job read them: the word its file held as main got it, and the first
+   * commit on main's line whose text says frozen. Read from the versions the record's history names, oldest first, each
+   * once; what is known without a read is taken so. Three failures leave it to the reader's own rule (recordevents.js).
+   */
+  function factNeeds() {
+    if (!s.facts || s.filesAt !== s.cur) return [];
+    if (s.factsSeen === s.version) return [];
+    const out = [];
+    const v0 = s.version;
+    const has = (o, p) => Object.prototype.hasOwnProperty.call(o, p);
+    // the text of a record at a commit of main's line: held, or asked for
+    const then = (p, m) => {
+      const key = `${p}@${m}`;
+      if (m === s.cur) return textOf(p);
+      if (!s.then.has(key) && !s.lost.has(key)) out.push({ k: 'fileAt', path: p, ref: m });
+      return s.then.get(key);
+    };
+    for (const p of s.files.keys()) {
+      const spec = classOf(p) === 1;
+      if (!spec && !/^experiments\//.test(p)) continue;
+      const text = textOf(p);
+      const a = s.adding.get(p);
+      if (typeof text !== 'string' || !a) continue;
+      if (!has(s.facts.words, p)) {
+        const m = a.sha && since().by.get(a.sha);
+        const t = m ? then(p, m) : undefined;
+        if (typeof t === 'string') { s.facts.words[p] = statusWord(t); bump(); } else if (!m || s.lost.has(`${p}@${m}`)) { s.facts.words[p] = null; bump(); }
+      }
+      if (!spec || statusWord(text) !== FROZEN_WORD || has(s.facts.frozen, p) || s.lost.has(`frozen ${p}`)) continue;
+      const x = s.pushed.get(p);
+      const pushedIt = x && x.at === s.filesAt ? pushedChanges(p) : null;
+      if (pushedIt) { s.facts.frozen[p] = pushedIt[0]; bump(); continue; }
+      if (!s.changes.has(p) || s.grown.has(p)) {
+        if (s.lost.has(`h:${p}`)) { s.lost.add(`frozen ${p}`); bump(); } else out.push({ k: 'history', path: p, sha: s.cur, page: s.histLast.get(p) || 1 });
+        continue;
+      }
+      const { by, line } = since();
+      const versions = [...new Set(s.changes.get(p).map((c) => by.get(c)).filter(Boolean))].sort((x1, x2) => line.indexOf(x1) - line.indexOf(x2));
+      let found = null;
+      for (const m of versions) {
+        // the last of them left the text main holds now
+        const t = m === versions[versions.length - 1] ? text : then(p, m);
+        if (typeof t !== 'string' && !s.lost.has(`${p}@${m}`)) { found = 'asked'; break; }
+        if (typeof t === 'string' && statusWord(t) === FROZEN_WORD) { found = m; break; }
+      }
+      if (found === 'asked') continue;
+      if (found) s.facts.frozen[p] = found; else s.lost.add(`frozen ${p}`);
+      bump();
+    }
+    if (!out.length) s.factsSeen = v0 === s.version ? s.version : null;
+    return out;
+  }
+  /** Whether all of it is read. */
+  const upToDate = () => !branchNeeds().length && !factNeeds().length;
 
   // ---------- the ledger's versions ----------
   /**
@@ -3891,7 +4099,8 @@ export function createPageReader({ classOf, now }) {
       case 'list': return `list:${it.page}`;
       case 'branches': return 'branches';
       case 'tree': return 'tree';
-      case 'compare': return `cmp:${it.base}:${it.head}:${it.page}`;
+      case 'compare': return `${ofBranch(it) ? 'branch' : 'cmp'}:${it.base}:${it.head}:${it.page}`;
+      case 'fileAt': return `${it.path}@${it.ref}`;
       case 'history': return it.path === PAGE_LEDGER ? `lh:${it.page}` : `h:${it.path}`;
       case 'ledgerAt': return `la:${it.ref}`;
       default: return `blob:${it.sha}`;
@@ -3899,11 +4108,21 @@ export function createPageReader({ classOf, now }) {
   }
   function failed(it, a, cycle) {
     const key = keyOf(it);
+    if (ofBranch(it)) {
+      // a branch GitHub can't compare (deleted since its name was read, or its history apart from main's) keeps its head alone
+      if (a.status === 404 || strike(key, cycle) >= STRIKES) { s.branchReads.delete(it.head); s.lost.add(`bc:${it.head}`); bump(); }
+      return;
+    }
     // a compare GitHub answers 404 names a commit it no longer has: main was rewritten (AC4)
     if (it.k === 'compare' && a.status === 404) { if (s.compares[0] && s.compares[0].head === it.head) moved(); return; }
     const n = strike(key, cycle);
     if (n < STRIKES) return;
-    if (it.k === 'history' && it.path !== PAGE_LEDGER && s.files.has(it.path)) { s.adding.set(it.path, { failed: n }); bump(); }
+    if (it.k === 'fileAt') { s.lost.add(key); bump(); }
+    if (it.k === 'history' && it.path !== PAGE_LEDGER && s.files.has(it.path)) {
+      // one read again for its later versions alone (factNeeds) loses nothing it had
+      if (s.adding.has(it.path) && s.adding.get(it.path).sha) s.lost.add(key); else s.adding.set(it.path, { failed: n });
+      bump();
+    }
     if (it.k === 'blob') { s.givenUp.add(it.sha); bump(); }
     if (it.k === 'ledgerAt') { s.givenUp.add(`l:${it.ref}`); bump(); }
   }
@@ -3926,6 +4145,18 @@ export function createPageReader({ classOf, now }) {
     return n === s.files.size && ledger === (s.ledger.blob || null);
   }
   function ok(it, a) {
+    if (it.k === 'fileAt') { s.then.set(keyOf(it), a.text); bump(); return; }
+    if (ofBranch(it)) {
+      const r = s.branchReads.get(it.head);
+      if (it.page === 1) r.last = Math.max(1, a.last || 1);
+      r.got.set(it.page, a.commits || []);
+      if (r.got.size < r.last) return;
+      const commits = [...r.got.keys()].sort((x, y) => x - y).flatMap((n) => r.got.get(n));
+      s.branchReads.delete(it.head);
+      for (const b of openOnes()) if (b.commit.sha === it.head) s.branchCommits.set(b.name, { head: it.head, commits: commits.some((c) => c.sha === it.head) ? commits : [...commits, b.commit] });
+      bump();
+      return;
+    }
     if (it.k === 'tree') {
       if (!s.set || s.set.commit !== it.sha) return;
       if (a.truncated === true || !treeMatches(a.blobs || [])) s.refused = 'its records are not the ones main holds';
@@ -4056,7 +4287,7 @@ export function createPageReader({ classOf, now }) {
       if (!s.adding.has(p) && !undatedPageFile(p)) return false;
       if (!s.texts.has(b) && !s.givenUp.has(b)) return false;
     }
-    return true;
+    return upToDate();
   }
   /** Whether a read that is done gave up on a file: its history, its text or a version of the ledger. */
   const gaveUp = () => s.givenUp.size > 0 || [...s.adding.values()].some((a) => !a.sha);
@@ -4182,7 +4413,13 @@ export function createPageReader({ classOf, now }) {
     for (const f of versions) if (l.texts.has(f)) filesAt[f] = { [PAGE_LEDGER]: l.texts.get(f) };
     const newest = [...versions].reverse().find((f) => l.texts.has(f));
     if (newest && s.ledger.blob) files[PAGE_LEDGER] = l.texts.get(newest);
-    return { project: repo, main: s.cur, commits, branches, branch_commits: Object.fromEntries(branches.map((b) => [b.name, [b.commit]])),
+    const own = (b) => {
+      const held = s.branchCommits && s.branchCommits.get(b.name);
+      const rest = held && held.head === b.commit.sha ? held.commits.filter((c) => !onMain(c.sha)) : [];
+      return rest.length ? rest : [b.commit];
+    };
+    return { project: repo, main: s.cur, commits, branches, branch_commits: Object.fromEntries(branches.map((b) => [b.name, own(b)])),
+      ...(s.facts ? { record_facts: { frozen: s.facts.frozen, words: s.facts.words } } : {}),
       pulls: [], pull_commits: {}, files, files_at: filesAt, runs: [] };
   }
 
@@ -4190,7 +4427,8 @@ export function createPageReader({ classOf, now }) {
     state: s, restore, keep, head, plan, apply, done, drawable, form, stuck, placed,
     /** S-027: this read is a ready-made set's; `from` (another reader's state) is what the page had read by itself, which is not read again. */
     fromSet(id, from) {
-      s.set = { ...id, tree: false, sure: false };
+      // a set of a project with more pull requests than its job reads holds none of them: that is no loss (`lacking`)
+      s.set = { ...id, tree: false, sure: false, ...(s.pulls ? {} : { noPulls: true }) };
       this.inherit(from);
     },
     /** What another reader of the project has read, its texts and each record's adding commit, taken where not held. */
@@ -4199,7 +4437,32 @@ export function createPageReader({ classOf, now }) {
       for (const [p, a] of from.adding) if (a.sha && !s.adding.has(p) && classOf(p) !== 1) s.before.set(p, a.sha);
     },
     get set() { return s.set; },
+    /** S-036: what the project's job read (the maker's own word: ready-list.mjs), in the forms `s` holds them. */
+    given({ facts, branchCommits, pulls }) { Object.assign(s, { facts, branchCommits: new Map(Object.entries(branchCommits)), pulls: { list: pulls, at: 0, head: null, more: null } }); },
+    /** AC6: every pull request into main, or null in a read of this device's own. */
+    get pulls() { return s.pulls; },
+    /**
+     * One page of the pull requests, the last changed first, asked at main's head `head`: those on it take their new form.
+     * The read goes on while a page's oldest changed after the time the list is known to; then all are as GitHub has them.
+     */
+    takePulls(v, head, after = null) {
+      const p = s.pulls;
+      const was = (after && p.more) || { newest: v.newest, head, n: 0, read: [] };
+      const read = [...was.read, ...v.pulls.map(timelinePull)];
+      // the pages of one read join the list together, once the last is in: each by itself would grey the page and build its list again (S-039 AC1)
+      if (v.hasNext && v.cursor && v.oldest != null && v.oldest >= p.at && was.n < PULLS_FAR) { p.more = { ...was, after: v.cursor, n: was.n + 1, read }; return; }
+      const by = new Map(p.list.map((x) => [x.number, x]));
+      let moved = false;
+      for (const x of read) {
+        if (JSON.stringify(by.get(x.number)) !== JSON.stringify(x)) moved = true;
+        by.set(x.number, x);
+      }
+      if (moved) { p.list = [...by.values()].sort((a, b) => b.number - a.number); bump(); }
+      Object.assign(p, { at: Math.max(p.at, was.newest || 0), head: was.head, more: null });
+    },
     get short() { return s.short; },
+    /** Whether a read from a set lacks any of what that set gave it (`given`). */
+    get lacking() { return !(s.facts && s.branchCommits && (s.pulls || (s.set && s.set.noPulls))); },
     get refused() { return s.refused; },
     /** Whether the reads that compare a set with main (its tree, main's newer commits, the branches) are still to come. */
     get opening() { return Boolean(s.compares.length || (s.set && !s.set.tree) || !s.branchesChecked); },

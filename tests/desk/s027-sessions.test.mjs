@@ -78,8 +78,9 @@ test('a phone that has read no session lines keeps every session and handover of
   // the lines come one by one: nothing goes in between, and what they say replaces what the set said
   const ended = lines(OPEN, line({ event: 'end', session: OPEN, time: '2026-10-06T11:00:00Z', usage: null }));
   const some = page([ended]);
-  // (one still at work is on no project's list, S-025 AC8; ended, it is placed by its own record)
-  const now_ = [...listed(first), `${SD.repo}/session start/${OPEN}`].sort();
+  // (one still at work whose lines carry its name or project is listed like any other, S-036 AC1)
+  const now_ = listed(first);
+  assert.ok(now_.includes(`${SD.repo}/session start/${OPEN}`));
   assert.deepEqual(listed(some), now_);
   assert.equal(byId(some.events)[`${SD.repo}/session start/${OPEN}`].state, 'done');
   assert.equal(byId(some.events)[`${SD.repo}/session start/${ENDED}`].title, 'Choosing the bell');

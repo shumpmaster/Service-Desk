@@ -37,11 +37,12 @@ async function week(packed, mb = 0) {
   const bin = f('bin'); fs.mkdirSync(bin); fs.writeFileSync(path.join(bin, 'gh'), GH, { mode: 0o755 }); fs.writeFileSync(f('world.json'), JSON.stringify({ repo: `repos/${REPO}/`, answers, files: kept }));
   const r = await run(WEEKLY, ['--project', REPO, '--clone', clone, '--desk', desk()], { PATH: `${bin}:${process.env.PATH}`, GH_WORLD: f('world.json') }); const no = f('world.json.unknown'); assert.ok(!fs.existsSync(no), `the setting: the script asks GitHub for what this check doesn't hold: ${fs.existsSync(no) && fs.readFileSync(no, 'utf8')}`); assert.notEqual(r.code, 2, `the check wasn't done: ${r.said}`); return { ...r, mb: br ? br.length / 1e6 : 0 };
 }
-const SIGN = /Time for the first piece/; const passes = (r, why) => { assert.equal(r.code, 0, `${why}: ${r.said}`); assert.match(r.said, /PASSED/, why); assert.doesNotMatch(r.said, /DIFFERENT/, why); };
+const SIGN = /Time to leave old steps out/; // S-037 AC6: past 6.5 MB
+ const passes = (r, why) => { assert.equal(r.code, 0, `${why}: ${r.said}`); assert.match(r.said, /PASSED/, why); assert.doesNotMatch(r.said, /DIFFERENT/, why); };
 describe('S-033, the weekly check', { concurrency: 3 }, () => {
   test('AC5: a packed file that opens to the text of today\'s: nothing is found, and no sign', async () => { const r = await week((t) => pack(t)); passes(r, 'a true packed file'); assert.doesNotMatch(r.said, SIGN); });
   test('AC4, AC5: a set with no packed file: nothing is found', async () => { passes(await week(null), 'no packed file'); });
   test('AC5: a packed file that opens to another text is found, and the check says a set is different', async () => { const r = await week((t) => { const x = t.toString(); const y = x.replace('Sample', 'Simple'); assert.notEqual(x, y, 'the setting'); return pack(y); }); assert.equal(r.code, 1, `it wasn't found: ${r.said}`); assert.match(r.said, /DIFFERENT/); assert.doesNotMatch(r.said, /PASSED/); });
   test('AC5: a packed file that won\'t open is found', async () => { const r = await week((t) => { const b = pack(t); return b.subarray(0, b.length >> 1); }); assert.equal(r.code, 1, `it wasn't found: ${r.said}`); assert.match(r.said, /DIFFERENT/); });
-  test('AC6: Service-Desk\'s packed file over 5 MB: the check says "Time for the first piece", and still finds nothing', async () => { const r = await week((t) => pack(t), 5.4); assert.ok(r.mb > 5.2 && r.mb < 6, `the setting: ${r.mb} MB`); passes(r, 'over 5 MB'); assert.match(r.said, SIGN, 'no sign'); });
+  test('AC6: Service-Desk\'s packed file over 6.5 MB: the check says "Time to leave old steps out", and still finds nothing', async () => { const r = await week((t) => pack(t), 6.9); assert.ok(r.mb > 6.7 && r.mb < 7.5, `the setting: ${r.mb} MB`); passes(r, 'over 6.5 MB'); assert.match(r.said, SIGN, 'no sign'); });
 });

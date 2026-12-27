@@ -53,7 +53,7 @@ There is no build yet, so `S034_TRIAL` puts a go-between into the checks (s034-t
 ## What these checks lean on
 - tests/desk/helpers.mjs, sandbox-helpers.mjs (`loadSandbox`) and notify-helpers.mjs, as they stand; S-025's, S-027's and S-028's helpers.
 - `main(args, { get, log, config, now })` of src/tools/weekly-sample.mjs, and the words that script writes.
-- AC6's "before" is the fingerprint of what c0482b96 made of the same records, not a second list made in the same run. Making one would need that commit's code in every checkout, and a short clone lacks it. Neither is weaker: one changed byte turns the check red. But the fingerprints hold for that base alone. If a later plan changes the lists on purpose, the Check author takes them again, under that plan, from the code just before its change. Nobody else does.
+- AC6 compares two lists made in the same run, with the start of the wait in what GitHub answers and without it. Until S-036 it was held to fingerprints of what c0482b96 made of the same records; S-036 and S-037 change what a list holds, and its version.
 
 ## Not held here
 - The price of 2 in S-026's reserve. Held: two requests at most for each ask, and none of them marked as the page's.

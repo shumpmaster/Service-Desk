@@ -20,10 +20,10 @@
 
 import {
   NR, ms, repoName, first, list, map, makeEvent, commitIndex, commitInfo, writtenBy, fileSource, itemOfPath,
-  specPiece, specMilestones, roleOf, OWNER, isOwnerName, rosterRole, writerOfRole, sessionOf, runOf, filesOf,
+  specPiece, specMilestones, roleOf, OWNER, isOwnerName, rosterRole, writerOfRole, sessionOf, runOf, filesOf, ROSTERS,
 } from './eventbase.js';
 import { stateWord } from './states.js';
-import { rounds } from './reviewrounds.js';
+import { rounds, roleNamed } from './reviewrounds.js';
 import { T11_TAKEN } from './events.js';
 
 /** AC8: an agent step with no ending record for more than this long shows `stalled` (decisions/P-005/stop-4.md, answer 2). */
@@ -170,12 +170,12 @@ function whoDecided(p, idx, path, { gate = false, uptake = null } = {}) {
   return { who: roleOf(added.author), on_behalf_of: OWNER, mark: 'By proxy' };
 }
 
-/** The T11 outcome of a verdict file: the `Outcome:` line after its `Verdict:` line, on a record made after the project took the form. */
-function verdictOutcome(p, text, line, added) {
+/** The T11 outcome of a verdict file: the `Outcome:` line after its `Verdict:` line, blank lines between them or none (S-036 AC3), on a record made after the project took the form. */
+export function verdictOutcome(p, text, line, added) {
   if (!line) return NR;
   const taken = T11_TAKEN[repoName(p.project)];
   if (!taken || !added || !(ms(commitInfo(added).committerDate) >= ms(taken))) return NR;
-  const m = /^Outcome:[ \t]*(.+?)\s*$/.exec(lines(text)[line] || '');
+  const m = /^Outcome:[ \t]*(\S.*?)\s*$/.exec(lines(text).slice(line).find((l) => l.trim()) || '');
   return m ? m[1] : NR;
 }
 
@@ -302,7 +302,7 @@ function readProjectRecords(p, input, options) {
   out.push(...researchEvents(p, idx, files, paths, log, make, src));
 
   // ---------- table rule (x): the main-line commits a card-map row names ----------
-  out.push(...tableRuleXEvents(p, idx, files, paths, make));
+  out.push(...tableRuleXEvents(p, idx, files, paths, make, new Set(out.filter((e) => e.kind === 'research').map((e) => e.id.slice(`${repo}/research/`.length)))));
 
   return out;
 }
@@ -318,26 +318,41 @@ function readProjectRecords(p, input, options) {
  * change the spec on or before that day (UTC); otherwise, where only one main-line commit ever changed the spec,
  * that one (it came in frozen). Else none, and none where the read cannot tell the spec's changes (a page's read
  * without its history): no event (AC1, never a guess).
+ * S-036 AC2: where the project's job read the spec's every version on main's line (`known`, record_facts.frozen), it is
+ * the commit the job names. Else a spec main got only after its `frozen_at:` was frozen when main got it, or by the next
+ * change of it there; and one whose `frozen_at:` names a commit that leaves the spec as it was, by the first after it.
  */
-function frozenBy(idx, path, text) {
+function frozenBy(idx, path, text, known = null) {
   const l3 = lines(text)[2] || '';
   if (!/^status:\s*frozen\b/.test(l3)) return null;
+  if (known) return idx.get(known) || null;
   const touching = idx.placedChanges(path);
   if (!touching || !touching.length) return null;
   const at = (/\bfrozen_at:\s*(\S+)/.exec(l3) || [])[1] || '';
   if (/^[0-9a-f]{7,40}$/.test(at)) {
     const named = idx.changes(path).find((c) => c.sha.startsWith(at));
-    return named ? idx.placedBy(named) : null;
+    if (named) return idx.placedBy(named);
+    const by = idx.placedBy(idx.get(at));
+    return (by && touching.find((c) => idx.lineOrder(c, by) >= 0)) || null;
   }
   if (/^\d{4}-\d{2}-\d{2}$/.test(at)) {
     const by = touching.filter((c) => (dayOf(commitInfo(c).committerDate) || '9999') <= at);
-    return by.length ? by[by.length - 1] : null;
+    return by.length ? by[by.length - 1] : touching[0];
   }
   return touching.length === 1 ? touching[0] : null;
 }
 
-/** The word a record's own status line starts with (`status: frozen   frozen_at: …`, line 3 of a spec), or null. */
-const statusWord = (text) => (/^status:[ \t]*([A-Za-z][\w-]*)/.exec(lines(text)[2] || '') || [])[1] || null;
+/**
+ * The word a record's own status line starts with (`status: frozen   frozen_at: …`, line 3 of a spec), or null. An
+ * experiment's registration has a `frozen:` line for it: filled in, the record is frozen (S-036 AC2); empty, or holding
+ * the form's own sample text (`<commit …>`), it says nothing.
+ */
+export function statusWord(text) {
+  const m = /^status:[ \t]*([A-Za-z][\w-]*)/.exec(lines(text)[2] || '');
+  if (m) return m[1];
+  const f = /^# Experiment\b/.test(lines(text)[0] || '') && lines(text).slice(0, 12).map((l) => /^frozen:[ \t]*(.*?)[ \t]*$/.exec(l)).find(Boolean);
+  return f && f[1] && !/^<.*>\.?$/.test(f[1]) && !/^[-\u2013\u2014]+$/.test(f[1]) ? 'frozen' : null;
+}
 
 /** An experiment registration's id (J1 (iii)): the id its line 1 names, where the file is `<id>.md` or `<id>-<slug>.md`. */
 function registrationId(path, text) {
@@ -358,8 +373,9 @@ function registrationId(path, text) {
  * in the library" (:148, rolled up, `rolls_into` null where no record names the step it serves) and "An
  * experiment is registered" (:151).
  */
-function tableRuleXEvents(p, idx, files, paths, make) {
+function tableRuleXEvents(p, idx, files, paths, make, memos) {
   const out = [];
+  const facts = { frozen: map(map(p.record_facts).frozen), words: map(map(p.record_facts).words) };
   // S-020:510: the first commit on main's first-parent line whose tree holds the file, by its placing commit
   const addedOnMain = (path) => idx.placedFile(path);
   const mergePulls = new Map(list(p.pulls).filter((x) => x && x.merged_at && x.merge_commit_sha).map((x) => [x.merge_commit_sha, x]));
@@ -389,18 +405,20 @@ function tableRuleXEvents(p, idx, files, paths, make) {
    * main-line commit has changed the file since. Else the version that stood then isn't read, and no word is given.
    */
   const wordThen = (path, c, own) => {
+    // S-036 AC2: the word its own file held as main got it, where the project's job read it there
+    if (Object.prototype.hasOwnProperty.call(facts.words, path)) return facts.words[path];
     const word = statusWord(files[path]);
     if (!word || word === own) return word;
     const changed = idx.placedChanges(path);
     return changed && changed.length === 1 && changed[0].sha === c.sha ? word : null;
   };
-  const push = (row, kindName, path, c, word, extra = {}) => {
+  const push = (row, kindName, path, c, word, { titled = null, ...extra } = {}) => {
     // `title` is the record's own heading, or `not recorded` (AC1, J1 :552), never the row's name, which is
     // `kind_name`. A read holds each file only as main has it (tests/acceptance/S-018/README.md:31), which is
     // the file at the event's commit where that commit is the file's last change; no other version is read.
     out.push(make({
       kind: 'other', sourceId: `${path}@${c.sha}#${row}`, kind_name: kindName,
-      source: `${path}@${c.sha}`, title: firstHeading(files[path]) || NR,
+      source: `${path}@${c.sha}`, title: firstHeading(files[path]) || titled || NR,
       state: word ? 'other' : 'unknown', word: word ? stateWord('other', word) : stateWord('unknown'),
       ...actedBy(c),
       links: [fileSource(p, path), `https://github.com/${p.project}/commit/${c.sha}`],
@@ -414,14 +432,18 @@ function tableRuleXEvents(p, idx, files, paths, make) {
       const extra = { piece: specPiece(p, m[1]) || NR, milestones: specMilestones(p, m[1]) || NR };
       const added = addedOnMain(path);
       // `frozen_at` dates the word: from its commit on the record says frozen, and so does a spec that came in with it
-      const frozen = frozenBy(idx, path, text);
-      if (added) push(':116', 'A spec is drafted', path, added, frozen && frozen.sha === added.sha ? statusWord(text) : wordThen(path, added, 'draft'), extra);
+      const frozen = frozenBy(idx, path, text, facts.frozen[path]);
+      // one main had before it was frozen came in as a draft: the form has no other word before that one
+      const word = !added ? null : wordThen(path, added, 'draft') || (frozen && idx.lineOrder(added, frozen) < 0 ? 'draft' : null);
+      if (added) push(':116', 'A spec is drafted', path, added, frozen && frozen.sha === added.sha ? statusWord(text) : word, extra);
       if (frozen) push(':120', 'A spec is frozen', path, frozen, statusWord(text), extra);
       continue;
     }
     if (/^library\//.test(path)) {
       const added = addedOnMain(path);
-      if (added) push(':148', 'A fact is filed in the library', path, added, null, { rolls_into: null }); // an entry holds a grade, a date and its sources, and no state
+      // S-036 AC5: it serves the research memo it names (`memo: research/Q-059-memo.md`), and is folded into that one's step
+      const memo = (/^memo:[ \t]*["']?(research\/[^\s"'#]+\.md)/m.exec(text) || [])[1];
+      if (added) push(':148', 'A fact is filed in the library', path, added, null, { titled: (/^id:[ \t]*(\S+)[ \t]*$/m.exec(text) || [])[1], rolls_into: memo && memos.has(memo) ? `${p.project}/research/${memo}` : null }); // its form has no heading, but an `id:` line; it holds a grade, a date and its sources, and no state
       continue;
     }
     if (registrationId(path, text)) {
@@ -647,6 +669,7 @@ function logEvents(p, idx, log, files, now, make, logSrc, src, turns = null) {
 
 // ---------- verdict files ----------
 function verdictFileEvents(p, idx, files, paths, make, src, caseRuledOn, sofar, known) {
+  const ROLES = new Set(Object.values(ROSTERS).flat());
   const out = [];
   for (const path of paths) {
     // (i) a pull request's verdict file: reviews/<number>/<name>.md, neither part starting `_`.
@@ -664,7 +687,7 @@ function verdictFileEvents(p, idx, files, paths, make, src, caseRuledOn, sofar, 
         kind: 'review', sourceId: path, source: src(path), title: firstHeading(text) || NR,
         outcome: verdictOutcome(p, text, v.line, added),
         state: st, word: stateWord(st),
-        who: owner ? OWNER : m[2], writer: w.writer, // S-025 AC1: the writer is the adding commit's, the owner's verdict file's too
+        who: owner ? OWNER : ROLES.has(m[2]) ? m[2] : roleNamed(path, p.project), writer: w.writer, // S-025 AC1: the writer is the adding commit's, the owner's verdict file's too
         occurred_at: owner ? first(w.occurred_at, added && commitInfo(added).authorDate) : NR, recorded_at: w.recorded_at,
         piece: piece || NR, reconstructed: Boolean(piece), supported_by: piece ? [`https://github.com/${p.project}/pull/${m[1]}`] : [],
         session: w.session, run: w.run,
@@ -767,7 +790,9 @@ function researchEvents(p, idx, files, paths, log, make, src) {
     }
     let st = 'done';
     if (part === 'source-check') {
-      const v = deciding(text);
+      // S-036 AC2: a first line that is a clean verdict is the check's own, whatever it quotes lower down
+      const own = /^Verdict: (PASS|FAIL)$/.exec(lines(text)[0]);
+      const v = own ? { verdict: own[1] } : deciding(text);
       st = v.verdict ? verdictState(v.verdict) : 'unknown';
     }
     out.push(make({ ...base, sourceId: path, source: src(path), title, state: st, word: stateWord(st) }));

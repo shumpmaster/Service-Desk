@@ -87,10 +87,19 @@ export function writerOfRole(role) {
   return Object.values(ROSTERS).some((r) => r.includes(id)) ? `agent ${id}` : NR;
 }
 
+/**
+ * The session an `Agent-Session:` trailer's value names, '' where none: `<session id>`, `<session id>/<role>-<brief>`
+ * (S-022 AC7), or the path of the session's own file, `sessions/<role>/<session id>.jsonl` (S-036 AC3).
+ */
+export function sessionIdOf(trailerValue) {
+  const v = String(trailerValue || '').trim();
+  const file = /^sessions\/[^/]+\/([^/\s]+)\.jsonl(?:\/.*)?$/.exec(v);
+  return file ? file[1] : v.split('/')[0];
+}
+
 /** The session a commit's `Agent-Session:` trailer names; a headless run's (`gha-<run>`) names none (J1). */
 export function sessionOf(trailerValue) {
-  if (!trailerValue) return NR;
-  const id = String(trailerValue).trim().split('/')[0];
+  const id = sessionIdOf(trailerValue);
   if (!id || /^gha-/.test(id)) return NR;
   return { id, from: 'trailer' };
 }
@@ -279,6 +288,8 @@ export function commitIndex(p) {
     mainLine,
     /** A commit's main-line commit (S-020:510): itself on the first-parent line, else the merge that placed it; null where none is held. */
     placedBy,
+    /** Which of two main-line commits came first: under 0, 0 or over 0, in the line's order where it is held, else by their times. */
+    lineOrder: (a, b) => (a.sha === b.sha ? 0 : placedOrder(a, b)),
     /**
      * The main-line commit holding a file (S-020:510): the first placing commit of a commit that adds or renames it to
      * the path, or null where none is held.

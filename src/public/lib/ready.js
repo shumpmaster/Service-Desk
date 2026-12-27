@@ -9,7 +9,9 @@
 //          so that the page can draw the newest rows while the rest is still coming
 //   reads  the second part: { ...names, store, keep }: everything else a kept read holds (scheduler.js createPageReader's
 //          keep()), each text under its Git fingerprint, each ledger line stored once. Where the job could make it, the same
-//          text packed with Brotli as well (S-033 J1), for a phone that can open that: some half the size
+//          text packed with Brotli as well (S-033 J1), for a phone that can open that: some half the size. The first part too
+//          (S-037 J1), its head in a block of its own, so that it can be opened before the rest has come
+// Version 2 (S-036): `keep` also holds `facts`, `branchCommits` and `pulls` (scheduler.js createPageReader).
 // Both carry the names: { kind: "desk-ready-list", part, project, version, commit, made_at, run }. Nothing else in either
 // depends on when or by which run it was made: the list stands as at its commit's own time, and `turns` carries it on.
 
@@ -18,7 +20,7 @@
  * tests/desk/fixtures/ready-list/versions.json: tests/desk/s027-ready-list.test.mjs fails if the output over its fixed
  * records changes and this number does not.
  */
-export const READY_VERSION = 1;
+export const READY_VERSION = 2;
 export const READY_TAG = 'desk-ready-list';
 export const READY_PARTS = Object.freeze(['list', 'reads']);
 /** The account GitHub records as the uploader of a workflow's file. */
@@ -46,8 +48,8 @@ export function readyFileOf(name) {
   return m ? { version: Number(m[1]), commit: m[2], part: m[3] } : null;
 }
 
-/** The second part's packed file (S-033 J1). readyFileOf knows it not, so whatever takes a set by its two files passes over it. */
-export const packedFile = (version, commit) => `${version}-${commit}-reads.json.br`;
+/** A part's packed file (S-033 J1, S-037 J1). readyFileOf knows it not, so whatever takes a set by its two files passes over it. */
+export const packedFile = (version, commit, part = 'reads') => `${version}-${commit}-${part}.json.br`;
 
 /** The file's label on the release, `<run id> <RFC 3339>`: the run that made it and when, so the server can say both without opening the file. */
 export const readyLabel = (run, at) => `${run} ${at}`;
@@ -101,7 +103,7 @@ export function keptReadOf(reads, built = null) {
   const { ledgerTexts, ...keep } = reads.keep;
   const texts = Object.fromEntries(Object.entries(unpackLedger(ledgerTexts)).map(([c, x]) => [c, x.text]));
   const at = Date.parse(reads.made_at);
-  return { ...keep, keptAt: at, branches: { ...keep.branches, at }, built, ledger: { ...keep.ledger, texts } };
+  return { ...keep, keptAt: at, branches: { ...keep.branches, at }, ...(keep.pulls ? { pulls: { ...keep.pulls, at } } : {}), built, ledger: { ...keep.ledger, texts } };
 }
 
 // ---------- states that change with time alone (AC2) ----------
@@ -129,6 +131,8 @@ export async function gitShaOf(text) {
   return hex(await crypto.subtle.digest('SHA-1', all));
 }
 
+/** Set in the device's storage once it gave nothing of a packed list before all of it was in: lists are asked for plain from then on (S-037 AC6). */
+export const WHOLE_ONLY_KEY = 'desk-packed-list-whole-only';
 /** Whether this browser can open the packed file: Safari from 18.4. One that can't throws here. */
 export function opensPacked() {
   try { return Boolean(new DecompressionStream('brotli')); } catch { return false; }
@@ -155,7 +159,7 @@ const must = (ok, why) => { if (!ok) throw new Refused(why); };
  * One file as it landed, checked in J2's order: its bytes against GitHub's SHA-256, then that it opens, then the names
  * inside against those asked for and the answer's headers, then its form, and every text of a second part against its own
  * fingerprint. `named` is { project, version, part, commit, run, made_at, sha256, packed } (the last five from the headers).
- * Returns { ok: true, value } or { ok: false, why, shut }: `shut` where the packed file came as GitHub holds it and won't open,
+ * Returns { ok: true, value, headed } (`headed`: a first part that has a head) or { ok: false, why, shut }: `shut` where the packed file came as GitHub holds it and won't open,
  * so today's file of the same set may be asked for in its place (S-033 AC4). The last check, the files against main's tree, needs GitHub and is the page's.
  */
 export async function checkReady(bytes, named) {
@@ -173,8 +177,9 @@ export async function checkReady(bytes, named) {
       must(plain(b) && Number.isInteger(b.form) && typeof b.key === 'string' && plain(b.value) && Array.isArray(b.value.events) && Array.isArray(b.value.levels)
         && Array.isArray(b.value.offMain) && plain(b.value.plans) && (b.value.sessions === null || Array.isArray(b.value.sessions))
         && Array.isArray(v.turns) && (v.later === null || typeof v.later === 'string'), 'its list is not in its form');
+      const headed = plain(v.head);
       delete v.head; // all it says is in the list itself, now whole
-      return { ok: true, value: v };
+      return { ok: true, value: v, headed };
     }
     const k = v.keep;
     must(plain(k) && k.cur === v.commit && plain(k.texts) && plain(k.files) && plain(k.ledger) && plain(k.ledgerTexts), 'its records are not in their form');
@@ -191,20 +196,23 @@ export async function checkReady(bytes, named) {
 // ---------- a long list's head (S-032) ----------
 const HEAD_ON = '"head":{';
 const HEAD_NAMES = 2000; // the names, and so the word `head`, stand within this many characters of the file's start
+const PIECE = 8192;
 const HEAD_LONG = 20_000_000; // a first line longer than this is none
 
 /**
  * The head of a first part, read from its pieces as they come: piece(bytes) for each, in order, and stop() once no more is
  * wanted. `onHead({ built, turns, later, facts })` is called once, as soon as the head is whole; never for a file with none,
  * nor for one whose names are not those asked for and the answer's headers (`named`, as checkReady's), nor for one not in its
- * form: the page then waits for the whole file, which is checked on its own.
+ * form: the page then waits for the whole file, which is checked on its own. `gave` says whether anything came out at all:
+ * a phone may hand a packed file over only when it is all in (S-037 AC6).
  */
 export function createHeadReader(named, onHead) {
   let over = false;
+  let gave = false;
   let writer;
   const stop = () => { if (!over) { over = true; if (writer) writer.abort().catch(() => {}); } };
   try {
-    const stream = new DecompressionStream('gzip');
+    const stream = new DecompressionStream(named.packed ? 'brotli' : 'gzip');
     writer = stream.writable.getWriter();
     writer.closed.catch(() => {});
     read(stream.readable.getReader()).catch(() => {}).then(stop);
@@ -216,6 +224,7 @@ export function createHeadReader(named, onHead) {
     let text = '';
     for (;;) {
       const { done, value } = await from.read();
+      if (value && value.length) gave = true;
       if (done || over) return;
       const more = words.decode(value, { stream: true });
       const end = more.indexOf('\n');
@@ -229,7 +238,9 @@ export function createHeadReader(named, onHead) {
       if (text.length > HEAD_LONG) return;
     }
   }
-  return { piece(bytes) { if (!over) writer.write(bytes).catch(() => {}); }, stop };
+  // in small pieces: a phone's opener may give what it opened of one only once a few more have come (S-037 AC6)
+  const piece = (bytes) => { for (let i = 0; i < bytes.length && !over; i += PIECE) writer.write(bytes.subarray(i, i + PIECE)).catch(() => {}); };
+  return { piece, stop, get gave() { return gave; } };
 }
 
 /** The head in a file's first line, or null. */

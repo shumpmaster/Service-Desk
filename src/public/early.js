@@ -8,19 +8,21 @@
 // holds both to it.
 (function () {
   'use strict';
-  var VERSION = 1;
+  var VERSION = 2;
   var DB = 'desk-page-reads';
   var STORE = 'reads';
   var FORM = 4;
   var QUIET_MS = 30000; // lib/readyset.js's own
   var OWNER = 'shumpmaster';
+  var NO_LIST = 'shumpmaster/portfolio'; // the entry of config/projects.json that runs no model: its page is read straight from GitHub (S-036 AC7)
+  var WHOLE_ONLY = 'desk-packed-list-whole-only'; // lib/ready.js's: this phone gives nothing of a packed list before it is all in
   try {
     var m = /^#\/t\/p\/([^/?]+)/.exec(location.hash);
     if (!m) return;
     var repo = decodeURIComponent(m[1]);
     // an address may name a project by its name alone (J13)
     if (repo.indexOf('/') < 0) repo = OWNER + '/' + repo;
-    if (!/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(repo)) return;
+    if (!/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(repo) || repo === NO_LIST) return;
     var early = { repo: repo, at: Date.now(), last: null, onBytes: null, headers: null, parts: null, onPart: null, kept: null, done: null, end: null };
     var name = repo.split('/')[1];
     // whether a list is kept: only that it is there is looked at, so it takes a few milliseconds
@@ -39,6 +41,10 @@
         };
       } catch (e) { ok(false); }
     });
+    // S-037: the packed list, where this phone opens one, and piece by piece
+    var packed = false;
+    try { packed = Boolean(new DecompressionStream('brotli')); } catch (e) { /* it can't */ }
+    try { if (localStorage.getItem(WHOLE_ONLY) === 'true') packed = false; } catch (e) { /* nothing is kept */ }
     var since = 0; // when the 30 seconds last began
     var ctl = null;
     var over = false;
@@ -65,7 +71,7 @@
       };
       if (page) page.addEventListener('visibilitychange', turn);
       turn();
-      return fetch('/api/ready?project=' + encodeURIComponent(repo) + '&version=' + VERSION + '&part=list',
+      return fetch('/api/ready?project=' + encodeURIComponent(repo) + '&version=' + VERSION + '&part=list' + (packed ? '&packed=1' : ''),
         { credentials: 'same-origin', redirect: 'manual', cache: 'no-store', priority: 'high', signal: ctl.signal }).then(function (res) {
         bytes();
         if (res.status !== 200) return { status: res.status, headers: res.headers, bytes: null };

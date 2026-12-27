@@ -1,5 +1,5 @@
-// What s037-measure.mjs puts in the place of S-027's own: sets of six files made by the desk's own maker, S-036's small
-// file where it is given, a phone lent the opener that gives a packed file's start three pieces late, and the four times of
+// What s037-measure.mjs puts in the place of S-027's own: sets of four files made by the desk's own maker, S-036's small
+// file where it is given, a phone lent the opener that gives a packed file's start three pieces late, and the three times of
 // S-037 AC1 read in the page. Check author, from specs/S-037.md (frozen 2026-12-26). Not a test file.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,41 +12,38 @@ export * from '../S-027/s027-github.mjs'; export * from '../S-027/s027-pulls.mjs
 export { closeBrowser, lookScript } from '../S-027/s027-phone.mjs'; export const MAKER = sets.MAKER; export const makerThere = () => fs.existsSync(MAKER);
 const SD = 'Service-Desk'; const got = []; const kb = (n) => Math.round(n / 1000); const SMALL = process.env.S037_SMALL;
 export async function makeSet(sample, o) {
-  const s = await sets.make(sample, o); if (s.code !== 0) throw new Error(`the maker made no set: ${s.said.slice(-600)}`); console.log(`${sample.name}: ${sets.kinds(s).map((k) => `${k} ${kb(s.files[k].length)}`).join(', ')} KB${s.cut ? '' : '; NOT CUT'}${SMALL ? '' : '; without S-036\'s small file (S037_SMALL)'}`); return s;
+  const s = await sets.make(sample, o); if (s.code !== 0) throw new Error(`the maker made no set: ${s.said.slice(-600)}`); console.log(`${sample.name}: ${sets.kinds(s).map((k) => `${k} ${kb(s.files[k].length)}`).join(', ')} KB${SMALL ? '' : '; without S-036\'s small file (S037_SMALL)'}`); return s;
 }
 export function makeGitHub(...a) {
   const gh = github.makeGitHub(...a); const put = gh.putSet; let inside = false; let id = 990000;
   gh.putSet = (repo, set, o) => {
-    if (inside || !set.files) return put.call(gh, repo, set, o); inside = true; try { sets.putCut(gh, repo, set, o); } finally { inside = false; }
+    if (inside || !set.files) return put.call(gh, repo, set, o); inside = true; try { sets.putUp(gh, repo, set, o); } finally { inside = false; }
     const dir = SMALL && path.join(SMALL, repo); const f = dir && fs.existsSync(dir) ? fs.readdirSync(dir).find((n) => /^\d+-checks-\d+\.json\.gz$/.test(n)) : null; if (SMALL && !f) throw new Error(`S037_SMALL holds no small file of ${repo}: ${path.join(SMALL, repo)}/<version>-checks-<run>.json.gz`);
     if (f) { const at = new Date(o.at).toISOString().replace(/\.\d+Z/, 'Z'); gh.p[repo].releases.find((r) => r.tag === 'desk-ready-list').assets.push({ id: id += 1, name: f, bytes: fs.readFileSync(path.join(dir, f)), at, label: `${f.match(/checks-(\d+)/)[1]} ${at}` }); }
     return set;
   }; return gh;
 }
-// In the page, at each draw: the rows of a head, the whole list, the words of AC4 and their end.
+// In the page, at each draw: when a head's rows show, and when the whole list does.
 const watch = () => {
-  window.__s037t = {}; let asked = false; const said = () => { const p = document.querySelector('[data-k="tl-page"]'); const x = p ? p.textContent : ''; return x.includes('Newest steps checked, back to') || x.includes('Older steps are still being checked'); }; window.__s037said = said;
-  const note = () => { asked = false; const t = window.__s037t; const p = document.querySelector('[data-k="tl-page"]'); if (!p || t.all || !p.querySelector('[data-k="tl-list"] [data-event]')) return; if (p.hasAttribute('data-head')) t.head ||= Date.now(); else t.whole ||= Date.now(); if (said()) t.newest ||= Date.now(); else if (t.newest) t.all = Date.now(); };
+  window.__s037t = {}; let asked = false;
+  const note = () => { asked = false; const t = window.__s037t; const p = document.querySelector('[data-k="tl-page"]'); if (!p || !p.querySelector('[data-k="tl-list"] [data-event]')) return; if (p.hasAttribute('data-head')) t.head ||= Date.now(); else t.whole ||= Date.now(); };
   new MutationObserver(() => { if (!asked) { asked = true; requestAnimationFrame(note); } }).observe(document, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['data-head', 'class'] });
 };
-// The list is all confirmed when AC4's words have come and gone; where they never come, when the row at the pointer has
-// lost its grey, as before. S-027's own measurement asks for frames, and is told of that moment by one.
-const read = (page) => page.evaluate(() => ({ f: window.__frames, t: window.__s037t, said: window.__s037said() })).catch(() => null);
+// The list is all confirmed when the row at the pointer has lost its grey, as S-027's own measurement has it.
 export function screen(page) {
-  const s = phone.screen(page); const plain = s.frames; page.__times = {}; return { ...s, frames: async () => {
-    const x = await read(page); if (!x) return plain(); const f = x.f; const own = f.find((y) => y.ids.length && y.grey === false); const all = x.t.all || (!x.t.newest && !x.said && own ? own.t : null); page.__times = { ...x.t, all, first: (f.find((y) => y.ids.length && y.now) || {}).t };
-    const l = f.map((y) => (y.grey === false ? { ...y, grey: null } : y)); if (all) l.push({ ...f.at(-1), t: all, grey: false }); return l;
+  const s = phone.screen(page); page.__times = {}; return { ...s, frames: async () => {
+    const f = await s.frames(); const t = await page.evaluate(() => window.__s037t).catch(() => null); if (t) page.__times = { ...t, all: (f.find((y) => y.ids.length && y.grey === false) || {}).t, first: (f.find((y) => y.ids.length && y.now) || {}).t }; return f;
   } };
 }
 export async function browser() {
   const b = await phone.browser(); return { newContext: async (o) => {
     const c = await b.newContext(o); await lend(c); await c.addInitScript(watch); const n = c.newPage.bind(c); let t0 = null; let repo = null; let weak = false; const asks = []; c.on('response', (r) => { const m = r.url().match(/\/api\/ready\?.*\bpart=(\w+)/); if (m) asks.push(`${m[1]} ${r.headers()['x-ready-packed'] === '1' ? 'packed' : r.status() === 200 ? 'not packed' : r.status()}`); });
     c.newPage = async () => { const p = await n(); const go = p.goto.bind(p); p.goto = (u, x) => { repo = u.split('/p/')[1]; t0 = Date.now(); return go(u, x); }; return p; }; const cdp = c.newCDPSession.bind(c); c.newCDPSession = async (p) => { const s = await cdp(p); const send = s.send.bind(s); s.send = (m, x) => { if (m === 'Network.emulateNetworkConditions') weak = x.latency >= 300; return send(m, x); }; return s; };
-    const close = c.close.bind(c); c.close = async () => { const t = c.pages()[0].__times || {}; const sec = (x) => (x ? (x - t0) / 1000 : Infinity); const r = { signal: weak ? 'weak' : 'normal', repo, rows: sec(t.first), whole: sec(t.whole), newest: Math.min(sec(t.newest), sec(t.all)), all: sec(t.all), head: !!t.head, parts: !!t.newest }; got.push(r); console.log(`  ${r.signal} ${repo}: rows ${r.rows.toFixed(1)} s${r.head ? ', from a head' : ''}; whole list ${r.whole.toFixed(1)}; ${r.parts ? `newest confirmed ${r.newest.toFixed(1)}` : 'the newest never confirmed on their own'}; all ${r.all.toFixed(1)}. Asked for: ${asks.join(', ')}`); return close(); }; return c;
+    const close = c.close.bind(c); c.close = async () => { const t = c.pages()[0].__times || {}; const sec = (x) => (x ? (x - t0) / 1000 : Infinity); const r = { signal: weak ? 'weak' : 'normal', repo, rows: sec(t.first), whole: sec(t.whole), all: sec(t.all), head: !!t.head }; got.push(r); console.log(`  ${r.signal} ${repo}: rows ${r.rows.toFixed(1)} s${r.head ? ', from a head' : ''}; whole list ${r.whole.toFixed(1)}; all confirmed ${r.all.toFixed(1)}. Asked for: ${asks.join(', ')}`); return close(); }; return c;
   } };
 }
-// AC1's table, and S-036 AC8's room in Service-Desk, which must be there before anything is put to the owner.
-const LIMITS = { [SD]: { normal: { rows: 3.5, whole: 4, newest: 15, all: 20 }, weak: { rows: 7, whole: 12, newest: 30, all: 60 } }, other: { normal: { rows: 3.5, all: 20 }, weak: { rows: 5.5, all: 40 } } };
+// AC1's table but for the newest two weeks, which wait for S-038 (L-0234), and S-036 AC8's room in Service-Desk, which must be there before anything is put to the owner.
+const LIMITS = { [SD]: { normal: { rows: 3.5, whole: 4, all: 20 }, weak: { rows: 7, whole: 12, all: 60 } }, other: { normal: { rows: 3.5, all: 20 }, weak: { rows: 5.5, all: 40 } } };
 const ROOM = { normal: { all: 18 }, weak: { whole: 11, all: 52 } };
 export function verdict() {
   let bad = got.length ? 0 : 1; const out = []; for (const k of new Set(got.map((g) => `${g.signal} ${g.repo}`))) {

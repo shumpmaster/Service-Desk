@@ -1,10 +1,10 @@
 // S-037 AC1's times, measured, for both plans' finished code: S-027's own measurement (s027-measure.mjs, locked and
-// unchanged) with sets of six files, the lent opener and four times for each opening, one push after the set was made. Run it alone on
+// unchanged) with sets of four files, the lent opener and three times for each opening, one push after the set was made. Run it alone on
 // the machine, at the Build gate. Check author, from specs/S-037.md (frozen 2026-12-26, AC1). README.md, "Measured, not tested".
 //   S018_CLONES=<folder> [S037_SMALL=<folder>] [S037_PIN=<commit>] node tests/acceptance/S-037/s037-measure.mjs [--project Service-Desk] [--signal weak] [--runs 5]
 //   S037_SMALL   S-036's small files, one a project: <folder>/<project>/<version>-checks-<run>.json.gz
 //   S037_PIN     Service-Desk's main to measure, for the same day's figures, in the place of the freeze's; the clone must hold it
-// It ends with 1 when a median misses a limit or S-036 AC8's room. The share of the newest steps is s037-share.mjs's.
+// It ends with 1 when a median misses a limit or S-036 AC8's room. The newest steps' own time waits for S-038 (L-0234).
 import { registerHooks } from 'node:module';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';

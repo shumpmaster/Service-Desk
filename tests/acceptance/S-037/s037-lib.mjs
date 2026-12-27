@@ -1,6 +1,6 @@
-// S-037's sample Service-Desk: two months of history, so that a set of it can be cut at 14 days, with one record of
-// each kind on either side of the cut and a text of its own in each. Check author, from specs/S-037.md (frozen
-// 2026-12-26, J1), before any work exists. Stdlib only. Not a test file.
+// S-037's sample Service-Desk: two months of history, with a record of each kind and a text of its own in each. It also
+// says what falls on either side of the last 14 days: S-037's checks don't use that since L-0234, and S-038's need it.
+// Check author, from specs/S-037.md (frozen 2026-12-26, J1), before any work exists. Stdlib only. Not a test file.
 import { append, card, git, head, makeRepo, planDoc, portfolio, smallProject, spec, status, stopRecord, answer, question, cardLine, STOP_FILE, DAY, HOUR, NOW, SD, ML, PO, PF, OWNER } from '../S-027/s027-projects.mjs';
 import { makeGitHub } from '../S-027/s027-github.mjs';
 import { forMaker, put } from '../S-027/s027-pulls.mjs';

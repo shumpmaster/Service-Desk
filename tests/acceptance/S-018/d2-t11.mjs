@@ -122,6 +122,8 @@ function mergeT11(e, data) {
   const c = commitOf(e, data); const msg = c && c.commit ? String(c.commit.message).replace(/\r\n?/g, '\n') : ''; const own = /^Outcome:[ \t]*(.+?)\s*$/m.exec(msg);
   if (own && after(c.commit.committer && c.commit.committer.date)) return { plain_title: NR, outcome: own[1] };
   const n = (/^Merge pull request #(\d+)\b/.exec(msg) || / \(#(\d+)\)$/.exec(msg.split('\n')[0]) || [])[1];
-  const x = n && pullOf({ project: e.project, source: `/pull/${n}`, id: '' }, data); const t = x && pullT11(x.pr, x.project);
+  // a merge whose commit isn't in the case is known by its pull request alone, which names it
+  const sha = String(e.id).split('/').pop(); const by = (data.projects || []).filter((p) => sameProject(p, e)).flatMap((p) => p.pulls || []).find((p) => p.merge_commit_sha === sha);
+  const x = (n || by) && pullOf({ project: e.project, source: `/pull/${n || by.number}`, id: '' }, data); const t = x && pullT11(x.pr, x.project);
   return t && { plain_title: NR, outcome: t.outcome };
 }

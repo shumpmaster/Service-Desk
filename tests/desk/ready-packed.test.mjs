@@ -117,13 +117,16 @@ function phone(answer, opens = true) {
 const reads = { repo: SD.repo, part: 'reads', commit: SHA };
 const native = opensPacked(); // Node opens Brotli so itself only from some versions on
 
-test('S-033 AC4: a phone that can open the packed file asks for it, one that can\'t asks as today; the list is never asked for so', async () => {
+test('S-033 AC4: a phone that can open the packed file asks for it, one that can\'t asks as today; the list too (S-037 AC6)', async () => {
   const p = phone((q) => ({ bytes: text, packed: Boolean(q.get('packed')) }));
   assert.equal((await p.ask(reads)).named.packed, true);
   await p.ask({ repo: SD.repo, part: 'list' });
+  p.ask.whole(); // nothing came of a packed list before its end: lists are asked for plain from then on, records as before
+  await p.ask({ repo: SD.repo, part: 'list' });
+  await p.ask(reads);
   const old = phone(() => ({ bytes: text }), false);
   assert.equal((await old.ask(reads)).named.packed, false);
-  assert.deepEqual([p.asked, old.asked], [['reads packed', 'list'], ['reads']]);
+  assert.deepEqual([p.asked, old.asked], [['reads packed', 'list packed', 'list', 'reads packed'], ['reads']]);
 });
 
 test('S-033 J1: a server from before S-033 refuses the question: it is asked once more without it, and not put again', async () => {

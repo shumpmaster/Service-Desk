@@ -22,6 +22,8 @@ import { listedEvents } from './sessionevents.js';
 export const NR = 'not recorded';
 /** Where the device keeps the last looks (J14): one value per project, the moment of Mark as seen. */
 export const LOOK_KEY = 'desk-tl-last-look-v2';
+/** S-036 AC5: and, per project, the time of the small file of checks and deploys held at that look. */
+export const LOOK_FILES_KEY = 'desk-tl-last-look-files-v1';
 
 export const BELL_WORDS = {
   kind: 'Since you last looked',
@@ -77,48 +79,51 @@ const RFC3339 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})
 // questions/P-005-bell-mark-seen.md): { "<project>": "<RFC 3339>" }, kept on the device only.
 const isMoment = (v) => typeof v === 'string' && RFC3339.test(v) && Number.isFinite(ms(v));
 /**
- * The last looks the device holds: { looks, writable }. `looks` is { project: RFC 3339 } (empty on a first open,
+ * The last looks the device holds: { looks, files, writable }. `files` is LOOK_FILES_KEY's, `looks` { project: RFC 3339 } (empty on a first open,
  * storage cleared, or storage that cannot be written: then the first-open state each time); anything else kept is
  * dropped. `writable` false where the store is known not to keep a write (no storage, or one that refused one).
  */
 export function readLook(store) {
   try {
-    if (!store || store.usable === false) return { looks: {}, writable: false };
-    const v = store.getJSON(LOOK_KEY, null);
-    const looks = {};
-    if (v && typeof v === 'object' && !Array.isArray(v)) for (const [k, t] of Object.entries(v)) if (isMoment(t)) looks[k] = t;
-    return { looks, writable: true };
+    if (!store || store.usable === false) return { looks: {}, files: {}, writable: false };
+    const timesOf = (key) => {
+      const v = store.getJSON(key, null);
+      return v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter(([, t]) => isMoment(t))) : {};
+    };
+    return { looks: timesOf(LOOK_KEY), files: timesOf(LOOK_FILES_KEY), writable: true };
   } catch {
-    return { looks: {}, writable: false };
+    return { looks: {}, files: {}, writable: false };
   }
 }
 
 const iso = (t) => new Date(t).toISOString().replace(/\.000Z$/, 'Z');
 /**
  * Mark as seen: written for each project the bell counted (`counted`: project names, or the model's `seen`, each
- * { project, upTo }); a project it did not count keeps its earlier time, or none, so none of its events is lost (L-0095).
+ * { project, upTo, file }, `file` the time of the small file held); a project it did not count keeps its earlier time, or none, so none of its events is lost (L-0095).
  * The time written is the earlier of the tap and the as-of time of the list the project was counted from (`upTo`),
  * whether that list was kept from an earlier visit or read in this one (it can be hours old: the tab hidden, the rate
  * limit, reads failing), since what happened after it is not in the list the owner saw; the tap's moment where no list's
- * time is known; and a project's time never moves back (R3-B1, L-0095). Returns { looks, kept }: `kept` false where the device's storage cannot be
+ * time is known; and a project's time never moves back (R3-B1, L-0095). Returns { looks, files, kept }: `kept` false where the device's storage cannot be
  * written, the looks then as before (the sheet says it cannot be kept).
  */
-export function markSeen(store, nowIso, counted = [], looks = {}) {
+export function markSeen(store, nowIso, counted = [], looks = {}, files = {}) {
   const at = isMoment(nowIso) ? ms(nowIso) : NaN;
-  if (!Number.isFinite(at) || !store || store.usable === false) return { looks, kept: false };
+  if (!Number.isFinite(at) || !store || store.usable === false) return { looks, files, kept: false };
   const next = { ...looks };
+  const held = { ...files };
   for (const c of list(counted)) {
     const p = typeof c === 'string' ? c : c && c.project;
     if (typeof p !== 'string') continue;
     const upTo = c && typeof c === 'object' && isMoment(c.upTo) ? Math.min(ms(c.upTo), at) : at;
     const was = isMoment(looks[p]) ? ms(looks[p]) : -Infinity;
     next[p] = upTo > was ? iso(upTo) : looks[p];
+    if (c && isMoment(c.file)) held[p] = c.file;
   }
   try {
-    if (store.setJSON(LOOK_KEY, next) === false || store.usable === false) return { looks, kept: false };
-    return { looks: next, kept: true };
+    if ((Object.keys(held).length && store.setJSON(LOOK_FILES_KEY, held) === false) || store.setJSON(LOOK_KEY, next) === false || store.usable === false) return { looks, files, kept: false };
+    return { looks: next, files: held, kept: true };
   } catch {
-    return { looks, kept: false };
+    return { looks, files, kept: false };
   }
 }
 
@@ -187,6 +192,17 @@ function newestOf(events) {
   return best;
 }
 
+/** The new steps, with each row a new failed check of main is folded into: `failed` counts them. */
+function withFailed(steps, fails) {
+  if (!fails.length) return steps;
+  const out = new Map(steps);
+  for (const f of fails) {
+    const s = out.get(f.id) || { id: f.id, step: f.step, rolled: [], own: false, newest: f.at, at: f.at, failed: 0 };
+    out.set(f.id, { ...s, failed: (s.failed || 0) + 1, at: s.failed ? Math.max(s.at, f.at) : s.at });
+  }
+  return out;
+}
+
 /** A project the bell counts once its page is opened: not one whose list is still loading, nor one that keeps none. */
 const toOpen = (p) => p.lists && !p.loading;
 /** "Still loading: Service-Desk", the projects with only the head of their list here (S-032 AC4), or null. */
@@ -198,11 +214,12 @@ const stillLoading = (uncounted) => { const xs = uncounted.filter((p) => p.loadi
  * home's order, each { project, name, events (null while the desk holds no list of it: not counted), loading (only its list's head is here), sessions (J16's, to know which
  * session items its list holds), newest, listAt (the
  * time the list was read), kept (a list kept from an earlier visit), lists (false where the project's page keeps no list
- * of events at all, the portfolio's: opening it counts nothing) }; `alerts` the run counts J5's log keeps in the clear
+ * of events at all, the portfolio's: opening it counts nothing), small ({ at, since(time of the file held at the last look, or null) -> [{ id, step, at }],
+ * the new red failed checks of main by the row each is folded into (S-036 AC5) }, or null) }; `alerts` the run counts J5's log keeps in the clear
  * ({ sent } or null: not read). The bell counts the projects the desk holds a list for and names the others as not
  * counted yet (L-0094); no read is made for them.
  */
-export function bellModel({ now, tz = TZ, looks = {}, cantKeep = false, projects = [], alerts = null }) {
+export function bellModel({ now, tz = TZ, looks = {}, files = {}, cantKeep = false, projects = [], alerts = null }) {
   const lk = looks && typeof looks === 'object' ? looks : {};
   const first = !list(projects).some((p) => isMoment(lk[p.project]));
   const counts = {};
@@ -223,12 +240,12 @@ export function bellModel({ now, tz = TZ, looks = {}, cantKeep = false, projects
     counts[p.project] = 0;
     if (!Array.isArray(p.events)) { uncounted.push({ project: p.project, name, lists: p.lists !== false, loading: p.loading === true }); continue; }
     counted_.push(p.project);
-    seen.push({ project: p.project, upTo: asOf });
+    seen.push({ project: p.project, upTo: asOf, ...(p.small ? { file: p.small.at } : {}) });
     if (first) continue;
     const look = lk[p.project];
     if (!isMoment(look)) { fresh0.push({ project: p.project, name }); continue; }
     // the events the project's list holds, by the list's own rule, so an entry's tap lands on its row (AC50)
-    const steps = freshOf(listedEvents(p.events, p.sessions), look, asOf).get(p.project) || new Map();
+    const steps = withFailed(freshOf(listedEvents(p.events, p.sessions), look, asOf).get(p.project) || new Map(), p.small ? p.small.since(files[p.project] || null) : []);
     counts[p.project] = steps.size;
     if (steps.size) fresh.set(p.project, idsOf(steps));
     if (!steps.size) {
@@ -267,7 +284,7 @@ export function bellModel({ now, tz = TZ, looks = {}, cantKeep = false, projects
   // the project's look; the tap is after `now`, so where the list is newer than `now`, or has no time, any look not after
   // `now` moves
   const at = ms(now);
-  const changes = seen.some((s) => {
+  const changes = groups.some((g) => g.entries.some((s) => s.failed)) || seen.some((s) => {
     const was = lk[s.project];
     if (!isMoment(was) || !Number.isFinite(at)) return true;
     const cap = s.upTo ? ms(s.upTo) : Infinity;
@@ -365,7 +382,7 @@ function entryCodes(s, b) {
   const e = s.step;
   const t = Number.isFinite(s.at) ? clockWords(s.at, b.now, b.tz) : 'time not recorded';
   const rolled = s.rolled.length ? `${plural(s.rolled.length, 'commit', 'commits')} rolled up` : null;
-  return [t, e ? kindWord(e) : null, e && e.number ? e.number : null, rolled].filter(Boolean).join(' · ');
+  return [s.failed ? `${plural(s.failed, 'check', 'checks')} of main failed` : null, t, e ? kindWord(e) : null, e && e.number ? e.number : null, rolled].filter(Boolean).join(' · ');
 }
 
 /** The places the sheet draws (d2-README's "AC55's places"): each entry's title and outcome. */

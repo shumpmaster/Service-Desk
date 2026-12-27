@@ -3,13 +3,14 @@
 // desk's (scheduler.js); the checks of a file itself are ready.js's. No storage, and of the DOM only whether the page is
 // hidden; the network only by `ask`.
 
-import { READY_VERSION, checkReady, createHeadReader, opensPacked, READY_HEADERS as H } from './ready.js';
+import { READY_VERSION, checkReady, createHeadReader, opensPacked, WHOLE_ONLY_KEY, READY_HEADERS as H } from './ready.js';
 
 export const QUIET_MS = 30_000; // S-033 AC1: a request ends only once this long has passed with nothing of it arriving
 export const ONCE_MORE_MS = 1_000; // and it is looked at once more this long after, as a timer may run before what came while the page was frozen or busy
 export const HOLD_MS = 3_000; // AC4: the other reads wait no longer than this with none of the first part arriving
 export const HEAD_MS = 90_000; // S-032 AC5: a head's rows stand no longer than this, of the time the page is shown, without the whole file
 const LOOK_MS = 60;
+const LATE_LOOK_MS = 100;
 export const FALLBACK_MS = 30_000; // AC5: none within this, today's reading starts
 export const AGAIN_MS = 15_000; // AC5: a failed request again, after the one made at once
 export const LATE_MS = 60_000; // AC5: once today's reading has started
@@ -45,16 +46,18 @@ function quietFor(end, { page, now, setTimeout, clearTimeout }) {
  * The page's own reader of GET /api/ready (never a poll or a blob call). `early` is what early.js began before this code
  * had loaded: { repo, at (when it began), last (when its newest bytes came), kept: promise of whether
  * the device keeps a read of it, whole or not, so that nothing was asked, headers and parts: its answer's and the pieces come so far, done: promise of { status, headers, bytes } or
- * null, end(): lets it go }, used once.
+ * null, end(): lets it go }, used once. `store` is the device's small storage.
  * ask({ repo, part, commit, refused, have, onBytes, onHead, signal }) answers { ok, named, bytes }, { same } (the set `have`, not read
  * again), { none }, { gone }, { bad } or { failed, retryAfter, lost } (`lost`: no answer came at all). `onHead({ named, head })`
  * is called as soon as the head of a first part is whole, where it has one (S-032). `signal`
  * lets the request go once nobody wants it. `ask.plain()`: a packed file would not open, so no other is asked for in this
- * opening, of any project (S-033 AC4). `page` is the document, for whether it is hidden.
+ * opening, of any project (S-033 AC4). `silent()`, of an answer that landed: nothing of the packed list came out of this
+ * phone's opener while it arrived; `ask.whole()` then has every later list asked for plain, in later openings too (S-037 AC6). `page` is the document, for whether it is hidden.
  */
-export function createReadyReader({ fetch, early = null, page = null, now = Date.now, setTimeout, clearTimeout }) {
+export function createReadyReader({ fetch, early = null, store = null, page = null, now = Date.now, setTimeout, clearTimeout }) {
   let first = early;
-  let packs = opensPacked(); // whether the second part is asked for in its packed file
+  let packs = opensPacked(); // whether a part is asked for in its packed file
+  let pieces = !(store && store.getJSON(WHOLE_ONLY_KEY, false)); // and a list, which must come out while it arrives
   const get = async (url, have, came, signal, reads = null) => {
     if (signal && signal.aborted) return null;
     const ctl = new AbortController();
@@ -85,6 +88,8 @@ export function createReadyReader({ fetch, early = null, page = null, now = Date
       reader = createHeadReader(named, (head) => onHead({ named, head }));
       return reader.piece;
     };
+    const packed = packs && (part === 'reads' || (part === 'list' && pieces));
+    const url = `/api/ready?${q}`;
     let r;
     if (began) {
       first = null;
@@ -95,19 +100,20 @@ export function createReadyReader({ fetch, early = null, page = null, now = Date
       }
       if (signal && began.end) signal.addEventListener('abort', began.end);
       // where it asked for nothing, as the device kept a read (one never finished, or this would not ask), it is asked now
-      r = (await began.kept) ? await get(`/api/ready?${q}`, have, onBytes, signal, reads) : await began.done;
+      const kept = await began.kept;
+      r = kept ? await get(`${url}${packed ? '&packed=1' : ''}`, have, onBytes, signal, reads) : await began.done;
       began.onPart = began.parts = null;
     } else {
-      const packed = part === 'reads' && packs;
-      r = await get(`/api/ready?${q}${packed ? '&packed=1' : ''}`, have, onBytes, signal, reads);
-      // a server from before S-033 refuses the question: it is asked once more without it
-      if (packed && r && r.status === 400) { packs = false; r = await get(`/api/ready?${q}`, have, onBytes, signal); }
+      r = await get(`${url}${packed ? '&packed=1' : ''}`, have, onBytes, signal, reads);
     }
+    // a server from before S-033 refuses the question: it is asked once more without it
+    if (packed && r && r.status === 400) { packs = false; r = await get(url, have, onBytes, signal, reads); }
     if (!r || r.status !== 200) { if (reader) reader.stop(); }
     if (!r) return { failed: true, lost: true };
     if (r.same) return { same: true };
     if (r.status === 200) {
-      return { ok: true, bytes: r.bytes, named: namedOf(r.headers) };
+      const named = namedOf(r.headers);
+      return { ok: true, bytes: r.bytes, named, silent: () => Boolean(named.packed && reader && !reader.gave) };
     }
     const why = r.headers.get(H.refused);
     // of a set already begun (its second part, or the list whose head is drawn): one the job did not put up is a fault of the
@@ -122,6 +128,7 @@ export function createReadyReader({ fetch, early = null, page = null, now = Date
   /** When a first part already asked for began, and when anything of it last came: { at, last } or null. */
   ask.early = early;
   ask.plain = () => { packs = false; };
+  ask.whole = () => { pieces = false; if (store) store.setJSON(WHOLE_ONLY_KEY, true); };
   ask.begun = (repo) => (first && first.repo === repo ? { at: first.at, last: first.last } : null);
   return ask;
 }
@@ -259,6 +266,9 @@ export function createReadySet(o) {
         have: part === 'list' && id ? id.commit : null, onBytes: () => { moved = clock.now(); }, onHead: (h) => { if (busy === token) takeHead(h); }, signal: token.signal });
       if (r.ok) {
         const c = await checkReady(r.bytes, r.named);
+        // the opener may still be at the last pieces: it is asked a moment later whether anything came out
+        const { silent } = r;
+        if (c.headed && silent) clock.setTimeout(() => { if (silent()) o.ask.whole(); }, LATE_LOOK_MS);
         if (c.shut) r = { shut: true };
         else r = c.ok && (part !== 'list' || o.usable(c.value)) ? { value: c.value, named: r.named } : { bad: c.why || 'it is not of a form this desk draws', named: r.named };
       }

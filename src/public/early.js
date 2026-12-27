@@ -14,6 +14,7 @@
   var FORM = 4;
   var QUIET_MS = 30000; // lib/readyset.js's own
   var OWNER = 'shumpmaster';
+  var WHOLE_ONLY = 'desk-packed-list-whole-only'; // lib/ready.js's: this phone gives nothing of a packed list before it is all in
   try {
     var m = /^#\/t\/p\/([^/?]+)/.exec(location.hash);
     if (!m) return;
@@ -39,6 +40,10 @@
         };
       } catch (e) { ok(false); }
     });
+    // S-037: the packed list, where this phone opens one, and piece by piece
+    var packed = false;
+    try { packed = Boolean(new DecompressionStream('brotli')); } catch (e) { /* it can't */ }
+    try { if (localStorage.getItem(WHOLE_ONLY) === 'true') packed = false; } catch (e) { /* nothing is kept */ }
     var since = 0; // when the 30 seconds last began
     var ctl = null;
     var over = false;
@@ -65,7 +70,7 @@
       };
       if (page) page.addEventListener('visibilitychange', turn);
       turn();
-      return fetch('/api/ready?project=' + encodeURIComponent(repo) + '&version=' + VERSION + '&part=list',
+      return fetch('/api/ready?project=' + encodeURIComponent(repo) + '&version=' + VERSION + '&part=list' + (packed ? '&packed=1' : ''),
         { credentials: 'same-origin', redirect: 'manual', cache: 'no-store', priority: 'high', signal: ctl.signal }).then(function (res) {
         bytes();
         if (res.status !== 200) return { status: res.status, headers: res.headers, bytes: null };

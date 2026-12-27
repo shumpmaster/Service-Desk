@@ -12,19 +12,20 @@
 import { resolvePlace, isTimelineAddress } from './lib/tl-address.js';
 import { shellTree } from './lib/tl-shell.js';
 import { keepAt, keptAt, readKept, rowKeptAt } from './lib/tl-place.js';
-import { homeModel, homeNode, needsNode, showHref, bannerNodes, badgeOf, phaseOf, stripEvents } from './lib/tl-home.js';
+import { homeModel, homeNode, needsNode, showHref, bannerNodes, badgeOf, phaseOf, stripEvents, NR, TZ } from './lib/tl-home.js';
 import { GATE_CASE_RE } from './lib/j11.js';
 import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting, heldOrder, heldProjects, knownSoFar, addedFileOf, needsMain, reachedMainOf } from './lib/tl-waiting.js';
-import { pageModel, pageNode, mapCardNode, pageLabelPhase, hasStep, PAGE_SIZE, drawnRows, heldRow, heldEvent, timeOf, overlayOf } from './lib/tl-page.js';
+import { pageModel, pageNode, mapCardNode, pageLabelPhase, hasStep, PAGE_SIZE, drawnRows, heldRow, heldEvent, timeOf, overlayOf, listParts, sessionName } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
 import { bodyOfWords, openList, PULLS_MAX } from './lib/pulls.js';
 import { parseWorkflowRuns } from './lib/records.js';
 import { carriersOf, lineMerges, mergesOf, pullsOfMerges } from './lib/pullcommits.js';
-import { endedInList, sessionFilesOf } from './lib/sessionevents.js';
+import { endedInList, sessionFilesOf, sessionState } from './lib/sessionevents.js';
 import { openedFile, pageFileClass } from './lib/scheduler.js';
 import { eventsAt } from './lib/ready.js';
 // piece 13: the bell, its sheet and the last look, kept on this device only (J14, AC50)
+import { isRunId, placeChecks } from './lib/tl-checks.js';
 import { readLook, markSeen, bellModel, homeBell, bellSheetNode } from './lib/tl-bell.js';
 import { createFloat, ownMove } from './tl-float.js'; // S-028: the bar and the panel
 import { centreY, installMap, keepCentre, toPointer } from './lib/tl-map.js';
@@ -45,6 +46,44 @@ export function runsAtWork(snap, pr) {
   const runs = fresh ? pr.active : parseWorkflowRuns(snap.checkPages || []).runs;
   const at = runs.filter((r) => r && AT_WORK.has(r.status));
   return [...new Map(at.map((r, i) => [r.id ?? `at ${i}`, r.name || 'a workflow with no name recorded'])).values()];
+}
+
+/**
+ * What home's calm line says of a project's work (S-036 AC7), by its list `v` (null where none is held) and the poll's own word on
+ * main's head and the open pull requests: { names, last, maybe }. A commit on a branch with no open pull request doesn't count.
+ */
+function workOf(v, repo, snap, nowMs) {
+  const main = Date.parse(snap.headAt);
+  const at = [main];
+  const held = new Set();
+  if (v) {
+    const known = workHeld(v, repo);
+    at.push(known.last);
+    for (const x of known.heads) held.add(x);
+  }
+  const last = at.reduce((a, t) => (Number.isFinite(t) && !(a >= t) ? t : a), null);
+  // an open pull request pushed to since the list was made: when is not on record here, only that it was no later than this
+  const pulls = pullsOf(snap).filter((p) => p && p.head && !held.has(p.head.sha) && nowMs - Date.parse(p.updated_at) <= 24 * 3600_000);
+  const sessions = v ? (v.sessions || v.sessionsSoFar || []).filter((s) => sessionState(s, nowMs).at_work) : [];
+  return { names: sessions.map((s) => (told(s.name) ? s.name : told(s.doing) ? s.doing : sessionName(s, { tz: TZ }))), last, maybe: pulls.length > 0 };
+}
+const told = (x) => typeof x === 'string' && x !== '' && x !== NR;
+const workKept = new WeakMap(); // a list's events -> { last, heads }
+function workHeld(v, repo) {
+  if (workKept.has(v.events)) return workKept.get(v.events);
+  const open = new Set(v.events.filter((e) => e.kind === 'branch' && e.links.some((l) => /\/pull\/\d+$/.test(l))).map((e) => e.id));
+  const heads = new Set();
+  let last = null;
+  for (const e of v.events) {
+    if (e.project !== repo || (e.kind !== 'commit' && e.kind !== 'merge')) continue;
+    heads.add(e.id.slice(e.id.lastIndexOf('/') + 1));
+    if (String(e.rolls_into).startsWith(`${repo}/branch/`) && !open.has(e.rolls_into)) continue;
+    const t = timeOf(e);
+    if (t != null && !(last >= t)) last = t;
+  }
+  const out = { last, heads };
+  workKept.set(v.events, out);
+  return out;
 }
 
 /** The timeline's stylesheet, added once, the first time a timeline place is drawn (index.html stays as it is). */
@@ -628,6 +667,26 @@ function heldTexts(records, paths = []) {
   return out;
 }
 
+/** S-036 AC5: what the bell tells of a project's small file (bellModel's `small`), wherever its list is counted: null on a list still grey. */
+function failuresOf(project, pg) {
+  const s = pg.small;
+  if (!s || !s.value || !Array.isArray(pg.events) || pg.facts || pg.asOf) return null;
+  return { at: s.value.made_at, since: (file) => {
+    const from = Date.parse(file || s.first || s.value.made_at);
+    const news = s.value.main.filter((x) => x.word === 'failed' && x.ended * 1000 > from);
+    if (!news.length) return [];
+    const { rows } = listParts(pg, project);
+    const { by } = placeChecks({ ...s.value, pulls: [], main: news, deploys: [] }, { project, rows: rows.map((x) => x.row) });
+    return rows.flatMap(({ row }) => (by.get(row.event.id) || []).map((l) => ({ id: row.event.id, step: row.event, at: l.at })));
+  } };
+}
+
+/** A project's small file of checks and deploys as the page draws it: { value, first, state, tipOf } (smallask.js), or null where it has none. */
+function smallOf(desk, name, tipOf) {
+  const s = desk && typeof desk.smallOf === 'function' ? desk.smallOf(name) : null;
+  return s ? { ...s, tipOf } : null;
+}
+
 // a plain node, as the lib's modules build them (tl-shell.js), for what this file draws itself
 const n_ = (tag, attrs, ...children) => ({ tag, attrs: attrs || {}, children: children.flat(Infinity).filter((c) => c != null && c !== false && c !== '') });
 
@@ -712,7 +771,7 @@ export function deskWorld(built, desk, nowMs) {
     projects.push({ project: repo, url: `https://github.com/${repo}`,
       read: { ok: isoOf(st.lastSuccessAt), failed: failedAt, failing, tried: st.lastSuccessAt != null || Boolean(st.failure) },
       cantShow: cantShow && (st.lastSuccessAt != null || failing),
-      events: [], strip: null, runs: runsAtWork(snap, pr), newest: Number.isFinite(Date.parse(snap.headAt)) ? Date.parse(snap.headAt) : null,
+      events: [], strip: null, work: workOf(null, repo, snap, nowMs), runs: runsAtWork(snap, pr), newest: Number.isFinite(Date.parse(snap.headAt)) ? Date.parse(snap.headAt) : null,
       phase: b.model && b.project.model === 'v3' && !cantShow ? phaseOf(paths, statusOf, decisionOf) : null });
     if (failing && st.lastSuccessAt == null && keptAt != null) projects[projects.length - 1].keptAt = isoOf(keptAt);
     else if (failing && !st.failure) projects[projects.length - 1].keptAt = failedAt; // the time that read began to fail, unless entries are kept from before it
@@ -722,7 +781,7 @@ export function deskWorld(built, desk, nowMs) {
     // `listHeld`: whether the list of what waits is known for the files read (`paths`): false while the newest read's list
     // is not whole, and while reads fail with a list kept that was made from other files (AC16, AC24: a poll brings the
     // new file list before the records it names are read, and moves no read time until all are)
-    pages[repo] = { events: null, levels: [], files: {}, paths, listHeld: false, sessions: null, unread, listAt: pr ? isoOf(pr.at) : null, lists: true,
+    pages[repo] = { events: null, levels: [], files: {}, paths, listHeld: false, sessions: null, unread, checks: null, listAt: pr ? isoOf(pr.at) : null, lists: true,
       // what the page can say of a record's file with no text here: 'coming' where its reads take it, 'failed' once they gave it
       // up or while the project's own reads fail, in a first opening too, null for a file it reads none of or main does not
       // hold; one read only when opened says so itself (`opened`)
@@ -751,7 +810,7 @@ export function deskWorld(built, desk, nowMs) {
       // AC16: the pull requests can't be read: the list is drawn all the same, and the page says so in one line
       if (v && snap.pulls && snap.pulls.failure) pages[repo].pullsFailed = isoOf(snap.pulls.failedAt) || true;
       // AC9: home's strip takes the dots of the list the device holds, as of its read; none from a head (S-032 AC4)
-      if (v && !v.facts) projects[projects.length - 1].strip = { events: stripEvents(v.events), at: pages[repo].listAt };
+      if (v && !v.facts) Object.assign(projects[projects.length - 1], { strip: { events: stripEvents(v.events), at: pages[repo].listAt, grey: Boolean(pages[repo].asOf) }, work: workOf(v, repo, snap, nowMs) });
       const whole = Boolean(pr && pr.done && v && !r.building && !pullsUnread(snap));
       // a ready-made list once confirmed is the desk's own from then on, whatever of the desk's other reads is still to come
       const sure = Boolean(pr && pr.asOf && whole) || Boolean(pr && pr.sure);
@@ -767,6 +826,9 @@ export function deskWorld(built, desk, nowMs) {
       const was = last.get(repo);
       pages[repo].lastWhole = v && was && was.gen === (pr.gen || 0) ? was : null;
       if (v && typeof pr.drew === 'function') pr.drew(whole);
+      // S-036 AC5: the checks and deploys, once the grey has gone here, and on through each later read; never on a grey list
+      const small = pages[repo].small = smallOf(desk, b.project.name, pages[repo].openHeads);
+      if (v && !v.facts && !pages[repo].asOf && (sure || pages[repo].lastWhole || failing)) pages[repo].checks = small;
       // L-0097: once the page's list is read whole, home's PhaseSeries takes the phase the page's own label names, so the
       // two never disagree; until then home keeps its reading of the project's status file
       const label = whole ? pageLabelPhase({ project: repo, events: v.events, levels: v.levels, files: pages[repo].files, sessions: pages[repo].sessions }) : null;
@@ -778,6 +840,13 @@ export function deskWorld(built, desk, nowMs) {
     // L-0093 (B3): the list's time names only a read the drawn list holds: with no list drawn, there is none
     if (!pages[repo].events) pages[repo].listAt = null;
     const p_ = projects[projects.length - 1];
+    // S-036 AC7: where its page's own list is older, or there is none, what home asked for; greyed, since nothing checked it
+    const hl = desk && typeof desk.homeList === 'function' ? desk.homeList(b.project.name) : null;
+    if (hl && hl.list && !(p_.strip && Date.parse(p_.strip.at) >= Date.parse(hl.list.at))) {
+      const v = hl.list.value.built.value;
+      Object.assign(p_, { strip: { events: stripEvents(v.events), at: hl.list.at, grey: true }, work: workOf(v, repo, snap, nowMs) });
+    }
+    p_.stripChecking = Boolean(hl && hl.checking && !p_.strip);
     soFar(repo, p_, false);
     if (failing || (cantShow && st.lastSuccessAt != null)) {
       const k = kept.get(repo);
@@ -823,7 +892,7 @@ export function deskWorld(built, desk, nowMs) {
     const pfFailing = Boolean(pf.failure);
     projects.push({ project: pf.repo, url: `https://github.com/${pf.repo}`,
       read: { ok: isoOf(pf.lastSuccessAt), failed: pfFailing ? isoOf(pf.failure.since) : null, failing: pfFailing },
-      events: [], strip: null, newest: Number.isFinite(Date.parse(pf.headAt)) ? Date.parse(pf.headAt) : null, phase: null });
+      events: [], strip: null, work: workOf(null, pf.repo, { headAt: pf.headAt }, nowMs), newest: Number.isFinite(Date.parse(pf.headAt)) ? Date.parse(pf.headAt) : null, phase: null });
     // the portfolio's page keeps no list of events: the bell says so plainly, by this flag (lists: false), never by a
     // missing list time
     const p_ = projects[projects.length - 1];
@@ -879,7 +948,7 @@ export function deskWorld(built, desk, nowMs) {
     return pg.more || !pg.unread || pg.unread.plan || pg.unread.records || pg.unread.branches ? null : false;
   };
   const hasSheet = (repo, kind, id) => {
-    if (kind === 'event') return hasEvent(repo, id);
+    if (kind === 'event') return isRunId(id) && !(pages[repo] && pages[repo].events && heldEvent(pages[repo].events, id)) ? true : hasEvent(repo, id);
     const p = projects.find((x) => x.project === repo);
     const pg = pages[repo];
     if (!p || !pg || waiting.some((e) => e.project === repo && e.id === id)) return p && pg ? true : null;
@@ -889,7 +958,7 @@ export function deskWorld(built, desk, nowMs) {
   };
   // S-027 AC10: the waiting step whose event an address names (J4's entry), or null
   const stepAt = (repo, id) => waiting.find((e) => e.project === repo && e.event === id) || null;
-  return { projects: projects.map((p) => p.project), hasEvent, stepAt, hasSheet, pages, earlier, shown, left, opened,
+  return { homeShown: (is) => { if (desk && typeof desk.homeShown === 'function') desk.homeShown(is); }, projects: projects.map((p) => p.project), hasEvent, stepAt, hasSheet, pages, earlier, shown, left, opened,
     home: { now: isoOf(nowMs), openedAt: isoOf(desk && desk.openedAt), projects, waiting: inOrder, feed: null } };
 }
 
@@ -910,7 +979,7 @@ export function pageOf(pl, world, home, view, opener = null) {
     // a page that keeps no list (the portfolio): what home's read holds of it, its last move (M7 audit B2)
     lists: pg.lists !== false, lastMoved: pg.lists === false && hp.newest != null ? hp.newest : null,
     held: pg.held, heldAt: pg.heldAt,
-    reader: pl.reader, fileState: pg.fileState, opened: pg.opened || null, runName: pg.runName, pullHead: pg.pullHead, drafts: pg.drafts, pullChecks: pg.pullChecks, holdPage: pg.holdPage, version: pg.version,
+    reader: pl.reader, fileState: pg.fileState, opened: pg.opened || null, runName: pg.runName, pullHead: pg.pullHead, drafts: pg.drafts, pullChecks: pg.pullChecks, checks: pg.checks || null, holdPage: pg.holdPage, version: pg.version,
     opener: opener && opener.from ? { href: opener.from, label: opener.label } : null,
     unfinished: hp.state === 'checking' && pg.sure !== true, cantShow: hp.state === 'error', keptAt: hp.keptAt || (pg.failing ? pg.listAt : undefined),
     waiting: home.rows.filter((e) => e.project === pl.project), status: home.status,
@@ -1691,8 +1760,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       document.addEventListener('click', (e) => {
         const seen = e.target && e.target.closest ? e.target.closest('[data-seen]') : null;
         if (seen) {
-          const r = markSeen(store, new Date().toISOString(), lastBell ? lastBell.seen : [], look.looks);
-          look = { looks: r.looks, writable: r.kept, cantKeep: !r.kept };
+          const r = markSeen(store, new Date().toISOString(), lastBell ? lastBell.seen : [], look.looks, look.files);
+          look = { looks: r.looks, files: r.files, writable: r.kept, cantKeep: !r.kept };
           redrawHere(null);
           const x = document.querySelector('.tl-blsheet .tl-sheet-close');
           if (x && x.focus) x.focus({ preventScroll: true });
@@ -2014,9 +2083,11 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       // lists: false where deskWorld builds it) is said to be so, since opening it counts nothing
       const pg = (p) => (world && world.pages && world.pages[p.project]) || {};
       const opens = Date.parse((world && world.home && world.home.openedAt) || '');
-      const bell = lastBell = bellModel({ now: home.now, looks: look.looks, cantKeep: look.cantKeep, projects: home.projects.map((p) => ({ project: p.project, newest: p.newest,
+      const bell = lastBell = bellModel({ now: home.now, looks: look.looks, files: look.files, cantKeep: look.cantKeep, projects: home.projects.map((p) => ({ project: p.project, newest: p.newest, small: failuresOf(p.project, pg(p)),
         events: Array.isArray(pg(p).events) && !pg(p).facts ? pg(p).events : null, loading: Boolean(pg(p).facts), sessions: pg(p).sessions, listAt: pg(p).listAt || null, lists: pg(p).lists !== false, kept: Boolean(pg(p).listAt) && Date.parse(pg(p).listAt) < opens })) });
       home.bell = homeBell(bell);
+      // S-036 AC7: home asks for the lists it draws from once what waits on the owner is in
+      if (world && world.homeShown) world.homeShown(r.place.screen === 'home' && !home.checking.length && !home.stillChecking.length);
       // BellSheet's entries cut at two lines with a fade, where they run longer (the library's BellSheet)
       if (r.place.screen === 'bell' && typeof requestAnimationFrame === 'function') {
         requestAnimationFrame(() => { for (const b of document.querySelectorAll('.tl-blrows .t b')) b.classList.toggle('cut', b.scrollHeight > b.clientHeight + 1); });

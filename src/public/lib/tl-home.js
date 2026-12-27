@@ -36,6 +36,7 @@ export const HOME_WORDS = {
   live: 'Live', late: 'Late', stopped: 'Stopped',
   noCheck: 'This view cannot tell a stopped feed from a quiet one',
   calm: 'Nothing needs you.',
+  stripChecking: 'Checking…',
   heading: 'Your actions, most important first',
   needsPage: 'Open the Needs you page',
   closePanel: 'Close',
@@ -264,7 +265,9 @@ export function homeModel(input) {
     const events = state === 'checking' ? [] : list(p.events).filter((e) => e && e.project === p.project);
     return { project: p.project, name: repoName(p.project), state, ok: p.read ? p.read.ok : null, failed: p.read ? p.read.failed : null,
       keptAt: typeof p.keptAt === 'string' ? p.keptAt : null,
-      events, strip: p.strip === undefined ? undefined : p.strip && { events: list(p.strip.events), at: ms(p.strip.at) }, newest: newestOf(events) ?? (state !== 'checking' && Number.isFinite(p.newest) ? p.newest : null),
+      events, strip: p.strip === undefined ? undefined : p.strip && { events: list(p.strip.events), at: ms(p.strip.at), grey: p.strip.grey === true }, stripChecking: p.stripChecking === true,
+      // S-036 AC7: { names (its sessions at work), last (when work was last recorded there), maybe (work since then may not be read) }
+      work: p.work || null, newest: newestOf(events) ?? (state !== 'checking' && Number.isFinite(p.newest) ? p.newest : null),
       soFar: p.soFar === true, partial: typeof p.soFar === 'boolean', runs: list(p.runs), phase: p.phase || null, url: p.url || `https://github.com/${p.project}` };
   });
   const byRepo = new Map(projects.map((p) => [p.project, p]));
@@ -438,6 +441,10 @@ export function stripEvents(events) {
  * the wait known of it, and with no wait no strip.
  */
 function stripNode(p, m) {
+  const waits = p.stripChecking ? n('span', { class: 'tl-strip-wait' }, HOME_WORDS.stripChecking) : null;
+  return [stripOf(p, m), waits];
+}
+function stripOf(p, m) {
   const nowMs = ms(m.now);
   if (!Number.isFinite(nowMs)) return null;
   const unheld = p.strip === null;
@@ -471,7 +478,7 @@ function stripNode(p, m) {
   const label = p.waitSince != null
     ? { role: 'img', 'aria-label': `From ${clockWords(from, m.now, m.tz).replace(/, .*$/, '')} to now; waiting ${spanWords(nowMs - p.waitSince)} since ${clockWords(p.waitSince, m.now, m.tz)}` }
     : { 'aria-hidden': 'true' };
-  return n('span', { class: 'tl-strip', ...label }, n('svg', { 'aria-hidden': 'true', viewBox: `0 0 ${W} 20`, width: String(W), height: '20' }, parts));
+  return n('span', { class: `tl-strip${p.strip && p.strip.grey ? ' grey' : ''}`, ...label }, n('svg', { 'aria-hidden': 'true', viewBox: `0 0 ${W} 20`, width: String(W), height: '20' }, parts));
 }
 
 /** A project's row (WaitGroup's head, or a quiet row): name, its waiting count, the age of its newest record, PhaseSeries, its strip. */
@@ -517,19 +524,32 @@ function cantNode(p, m) {
 /** When the desk last read, in the calm line's words, or nothing where no read is held. */
 const readWords = (m) => (m.status.asOf != null ? ` Read ${agoWords(m.status.asOf, m.now)}, as of ${clockWords(m.status.asOf, m.now, m.tz)}.` : '');
 
+const QUIET_MS = 24 * 3600_000;
+/** How long ago, in whole words: "40 minutes ago", "3 hours ago", "2 days ago". */
+function longAgo(t, now) {
+  const min = Math.max(0, Math.floor((ms(now) - t) / 60_000));
+  if (min < 1) return 'just now';
+  const [k, unit] = min < 60 ? [min, 'minute'] : min < 48 * 60 ? [Math.floor(min / 60), 'hour'] : [Math.floor(min / 1440), 'day'];
+  return `${plural(k, unit, `${unit}s`)} ago`;
+}
 /**
- * The calm line (AC54): nothing needs you, in how many projects, the runs at work that the desk has read, and
- * when it last read. Which project an open AI session works on is not on record (S-025 AC8), so none is called quiet,
- * and no page is said to tell it: a session placed in no project is on no page, and the portfolio's page reads none.
+ * The calm line (AC54, S-036 AC7): nothing needs you; what is at work, each session by its name or what it set out to do
+ * and the runs on GitHub that the desk has read; with no session at work, where work was last recorded; how many projects
+ * recorded none for 24 hours (one whose newest work may not be read is not counted); and when the desk last read.
  */
 function calmNode(m) {
-  const k = m.projects.length;
-  const waits = k === 1 ? 'Nothing waits on you in your one project.' : `Nothing waits on you in any of your ${k} projects.`;
+  const now = ms(m.now);
+  const known = m.projects.filter((p) => p.work);
+  const names = [...new Set(known.flatMap((p) => p.work.names))];
+  const last = known.filter((p) => Number.isFinite(p.work.last)).sort((a, b) => b.work.last - a.work.last)[0];
+  const at_ = names.length ? ` ${namesWords(names)} ${names.length === 1 ? 'is' : 'are'} at work.` : last ? ` Last work recorded in ${last.name}, ${longAgo(last.work.last, m.now)}.` : '';
+  const still = known.filter((p) => !p.work.names.length && !p.work.maybe && Number.isFinite(p.work.last) && now - p.work.last > QUIET_MS).length;
+  const quiet = still ? ` ${plural(still, 'project is', 'projects are')} quiet.` : '';
   const at = m.projects.filter((p) => p.runs.length).map((p) => `in ${p.name}: ${p.runs.length === 1 ? p.runs[0] : `${p.runs.length} runs`}`);
   const pipe = at.length ? ` The pipeline is at work ${at.join('; ')}.` : '';
   const read = readWords(m);
   return n('div', { class: 'tl-npcalm', role: 'status', 'data-k': 'tl-calm' }, n('i', { class: 'd', 'aria-hidden': 'true' }),
-    n('div', {}, n('p', { class: 'a' }, HOME_WORDS.calm), n('p', { class: 'b' }, `${waits}${pipe}${read}`)));
+    n('div', {}, n('p', { class: 'a' }, HOME_WORDS.calm), n('p', { class: 'b' }, `${at_}${pipe}${quiet}${read}`.trim())));
 }
 
 /** "Nothing waits on you in …", naming the projects read and quiet (AC54). */

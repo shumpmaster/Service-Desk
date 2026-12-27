@@ -42,6 +42,7 @@ import { bellNode, newCountNode, newDotNode, isNew, holdsNew } from './tl-bell.j
 import { textOf } from './tl-shell.js';
 import { SESSION_ITEMS, sessionIdOf, placedSessions, listedEvents, sessionState } from './sessionevents.js';
 import { summaryNode, summaryLine, aboutSheet, aheadNode, milestoneSheet, planOf, purposeOf, cantSinceOf, noListName } from './tl-ahead.js';
+import { placeChecks, isRunId, runSheet, foldLine, checkLine, keyWords } from './tl-checks.js';
 import { eventSheet, handoverCard, waitSheet, readerNode, keyNode, sessionPlaces, sessionNameOf, sessionTagOf, itTookOf, kindWord, titleOf, plainMarks, refOf, NR as SNR,
   sheetFrame, recordRows, recordsOf, recordPathOf, readerAddress, kindIcon, kindWhat, writerWords, ownerMark, ownerMarkNode, ownerWordsOf, ownerWordsNode, recordedBy, STATE_CLASS, fileWords, rolledWords, SHEET_WORDS } from './tl-sheets.js';
 export { writerWords };
@@ -488,6 +489,16 @@ function mapFault(err, view) {
   v.panel = v.listed = false;
 }
 
+const placed = new WeakMap(); // a small file -> { rows, tips, checks }, so a minute's redraw does not place it again
+function checksFor(lp, { value, tipOf }, project) {
+  const hit = placed.get(value);
+  const tips = tipOf ? value.pulls.map(([k]) => tipOf(k) || '').join() : '';
+  if (hit && hit.rows === lp.rows && hit.tips === tips) return hit.checks;
+  const checks = placeChecks(value, { project, rows: lp.rows.map((x) => x.row), tipOf });
+  placed.set(value, { rows: lp.rows, tips, checks });
+  return checks;
+}
+
 export function pageModel(input) {
   const now = input.now;
   const tz = input.tz || TZ;
@@ -616,6 +627,7 @@ export function pageModel(input) {
   // the map card (piece 11): its drawing worked out once for each list built, the owner's choices kept for the opening
   const offMain = new Set(list(input.offMain));
   // S-031 AC8: a fault in the map alone leaves the rest of the page standing (`mapCardNode` says so in its place)
+  const checks = !noList && !lp.facts && input.checks && input.checks.value ? checksFor(lp, input.checks, project) : null;
   let [mm, mapFailed] = [null, false];
   try {
     if (!noList) mm = mapModel(mapBase({ lp: { ...lp, rows: lp.stations }, phase, plan: plans.size > 0, from: win.from, to: win.to, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null,
@@ -638,6 +650,8 @@ export function pageModel(input) {
     runName: typeof input.runName === 'function' ? input.runName : null, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null,
     version: typeof input.version === 'string' ? input.version : null, pointer,
     pullChecks: typeof input.pullChecks === 'function' ? input.pullChecks : null,
+    // S-036 AC5: the checks and deploys of the small file, by the row each is folded into
+    checks, checksState: input.checks ? input.checks.state : null,
     // the waiting steps' own records as the desk's list read them, and the head it read them at (timeline.js heldTexts)
     held: input.held && typeof input.held === 'object' ? input.held : {}, heldAt: typeof input.heldAt === 'string' ? input.heldAt : null,
     holdPage: typeof input.holdPage === 'string' ? input.holdPage : null,
@@ -666,7 +680,7 @@ export function pageModel(input) {
 export function overlayOf(m) {
   const closeHref = m.closeTo || pageHref(m.project); // AC48: over an event's own page, back to it (timeline.js)
   const ctx = { now: m.now, tz: m.tz, closeHref, sessions: m.allSessions, files: { ...m.held, ...m.files, ...Object.fromEntries(Object.entries(m.held).filter(([, t]) => typeof t === 'string')) }, url: m.url,
-    runName: m.runName, pullHead: m.pullHead, pullChecks: m.pullChecks, holdPage: m.holdPage, jumped: m.jumped === true };
+    runName: m.runName, pullHead: m.pullHead, pullChecks: m.pullChecks, checkOf: (k) => (m.checks ? list(m.checks.by.get(`${m.project}/pull request/${k}`))[0] : null), holdPage: m.holdPage, jumped: m.jumped === true };
   if (m.reader) {
     // the event that recorded the file, where the desk read one: who wrote it and when, and the version it was read at
     const own = m.events.find((e) => { const r = refOf(e.project, e.source); return r && r.path === m.reader; }) || null;
@@ -707,6 +721,10 @@ export function overlayOf(m) {
   }
   if (sh.kind === 'event' || sh.kind === 'handover') {
     const e = m.events.find((x) => x.id === sh.id);
+    if (!e && isRunId(sh.id) && sh.id.startsWith(`${m.project}/`)) {
+      const r = runSheet(sh.id, { checks: m.checks, project: m.project, now: m.now, tz: m.tz, closeHref });
+      return { kind: 'event', node: r.node, places: r.places };
+    }
     if (!e) return null;
     if (sh.kind === 'handover' || e.kind === 'handover') {
       const r = handoverCard(e, ctx);
@@ -918,7 +936,7 @@ export function sessionName(s, m) {
 const plainName = (s) => (s.name && s.name !== NR ? s.name : s.role && s.role !== NR ? `the ${s.role.replace(/^the /i, '')}` : 'an AI session');
 /** The session last at work here: the one that ended last (one whose end has no time counts from when it began). */
 const lastSession = (m) => {
-  const at = (s) => { const t = ms(s.ended_at); return Number.isFinite(t) ? t : ms(s.started_at) || 0; };
+  const at = (s) => [s.ended_at, s.last_work_at, s.started_at].map(ms).find(Number.isFinite) || 0;
   return m.sessions.reduce((a, b) => (a && at(a) >= at(b) ? a : b), null);
 };
 const runWords = { queued: 'queued', in_progress: 'in progress', waiting: 'waiting' };
@@ -979,7 +997,7 @@ function atWorkWords(m) {
   if (!w.runs.length && !m.openSessions.length) {
     const last = lastSession(m);
     if (last) {
-      const when = [['ended', last.ended_at], ['began', last.started_at]].find((x) => Number.isFinite(ms(x[1])));
+      const when = [['ended', last.ended_at], ['last recorded work', last.last_work_at], ['began', last.started_at]].find((x) => Number.isFinite(ms(x[1])));
       return { title: PAGE_WORDS.noSession, sub: `Last one: ${plainName(last)}${when ? `, ${when[0]} ${clockWords(when[1], m.now, m.tz)}` : ''}`, idle: true };
     }
     // no session's own lines place one here, yet the list's commits may carry a session (their `Agent-Session:` trailer):
@@ -1344,6 +1362,12 @@ const TURNING = new Set(['stop', 'card', 'decision', 'question', 'answer', 'ruli
  * missing card is done, and keeps that state, while a step it filed waits.
  */
 function asListed(e, m) {
+  // S-036 AC1: a session's state is by the moment it is drawn, not by when its list was made
+  if (e.kind === 'session start' && (e.state === 'running' || e.state === 'other')) {
+    const s = m.allSessions.find((x) => x && x.session === sessionOf(e));
+    const st = s ? sessionState(s, m.now) : null;
+    return !st || (st.state === e.state && st.word === e.state_word) ? e : { ...e, state: st.state, state_word: st.word };
+  }
   if (e.waits_on_owner !== true && m.stepsAt.has(e.id)) return { ...e, waits_on_owner: true, filed: e.kind === 'commit' || e.kind === 'merge' };
   if (e.waits_on_owner === true || (e.kind !== 'pull request' && e.kind !== 'deploy')) return e;
   const on = m.waiting.some((w) => { const x = /^(pr|deploy):(\d+)/.exec(String(w.id)); return x && (x[1] === 'pr') === (e.kind === 'pull request') && new RegExp(`/(?:pull|actions/runs)/${x[2]}(?:/|$)`).test(String(e.source)); });
@@ -1387,6 +1411,8 @@ function kindMark(r, m) {
     !plain && STATE_MARK[tone] ? n('i', { class: `mk ${tone}` }, icon(STATE_MARK[tone])) : null);
 }
 
+/** The checks and deploys folded into a row (S-036 AC5; tl-checks.js). */
+const linesOf = (r, m) => (m.checks && m.checks.by.get(r.event.id)) || [];
 /**
  * RolledUp's Show and Hide: which of the steps rolled into a row are drawn back in place, as the owner left it
  * (`m.rolls`: the pages of them asked for, 0 where they hid them), and always the page around the one an address opens
@@ -1398,7 +1424,7 @@ function rollOf(r, m) {
   const i = m.pointer ? xs.findIndex((y) => y.id === m.pointer) : -1;
   const asked = m.rolls.get(r.event.id);
   const pages = asked === undefined ? (i >= 0 ? 1 : 0) : asked;
-  if (!pages || !xs.length) return { on: false, runs: [], hidden: 0 };
+  if (!pages || !(xs.length || linesOf(r, m).length)) return { on: false, runs: [], hidden: 0 };
   const from = Math.max(0, xs.length - pages * PAGE_SIZE);
   const a = i >= 0 ? Math.max(0, i - PAGE_SIZE / 2) : from;
   const b = i >= 0 ? Math.min(from, i + PAGE_SIZE / 2) : from;
@@ -1500,6 +1526,7 @@ function eventNode(r, m, pull = null) {
   const words = ownerWordsOf(e, m.files);
   const wrote = r.item === 'handover' ? m.allSessions.find((x) => x && x.session === sessionOf(e)) : null;
   const roll = rollOf(r, m);
+  const lines = linesOf(r, m);
   // the step an address opens is at the pointer itself where its row is drawn, else the row it is rolled into
   const centre = m.target === e.id && !(roll.on && r.rolled.some((y) => y.id === m.pointer));
   const row = n('div', { class: `tl-ev${plain ? weightOf(e, m) : ' session'}${e.kind === 'merge' && !m.offMain.has(e.id) ? ' mg' : ''}${rowColour(e)}${centre ? ' is-centre' : ''}`, 'data-row': e.number || e.id, 'data-event': e.id, 'data-k': `tl-ev ${e.id}` },
@@ -1515,11 +1542,11 @@ function eventNode(r, m, pull = null) {
       outcomeNode(e, m), plain ? null : outcomeMore(e, m), filedNode(e.id, m),
       plain ? whoNode(e, outcomeMore(e, m)) : n('span', { class: 'st' }, n('span', { class: `tl-state ${STATE_CLASS[st] || 'q'}` }, e.state_word || NR), markNodes(e)),
       // RolledUp's line: what is rolled into this step, and Show or Hide at its end
-      r.rolled.length ? n('button', { type: 'button', class: 'tl-roll', 'data-roll': e.id, 'data-k': `tl-roll ${e.id}`, 'aria-expanded': roll.on ? 'true' : 'false' },
-        n('span', { class: 'w' }, rolledWords(r.rolled.map((y) => asListed(y, m)))), n('b', {}, roll.on ? PAGE_WORDS.hide : PAGE_WORDS.show)) : null));
+      r.rolled.length || lines.length ? n('button', { type: 'button', class: 'tl-roll', 'data-roll': e.id, 'data-k': `tl-roll ${e.id}`, 'aria-expanded': roll.on ? 'true' : 'false' },
+        n('span', { class: 'w' }, foldLine(lines, r.rolled.length ? rolledWords(r.rolled.map((y) => asListed(y, m))) : null)), n('b', {}, roll.on ? PAGE_WORDS.hide : PAGE_WORDS.show)) : null));
   if (!roll.on) return row;
   const more = roll.hidden ? n('button', { type: 'button', class: 'tl-earlier', 'data-roll-more': e.id }, icon('up'), n('span', {}, `${PAGE_WORDS.show} ${plural(roll.hidden, 'more step', 'more steps')}`)) : null;
-  return [row, n('div', { class: 'tl-rolls', role: 'group', 'data-k': `tl-rolls ${e.id}`, 'aria-label': `Rolled into ${titleOf(e)}` }, roll.runs[0].map((y) => rolledNode(y, m)), more, roll.runs[1].map((y) => rolledNode(y, m)))];
+  return [row, n('div', { class: 'tl-rolls', role: 'group', 'data-k': `tl-rolls ${e.id}`, 'aria-label': `Rolled into ${titleOf(e)}` }, lines.map((l) => checkLine(l, m)), roll.runs[0].map((y) => rolledNode(y, m)), more, roll.runs[1].map((y) => rolledNode(y, m)))];
 }
 
 /**
@@ -1536,8 +1563,12 @@ function sessionItemNode(e, m) {
     s ? (sessionNameOf(s) !== NR ? s.name : sessionTagOf(s, m.tz)) : titleOf(e)),
   n('p', { ...long.attrs, class: `sl${long.attrs.class ? ` ${long.attrs.class}` : ''}` }, n('b', {}, PAGE_WORDS.setOut), ' ', doing), long.more,
   from ? n('p', { class: 'sl' }, `Started from ${from}`) : null,
+  silentWords(s, m) ? n('p', { class: 'sl' }, `Last recorded work: ${clockWords(s.last_work_at, m.now, m.tz)}`) : null,
   sid ? n('p', { class: 'sid' }, code(sid)) : null];
 }
+
+/** S-036 AC1: the word of a session with no end and no work recorded for a day, or null. */
+const silentWords = (s, m) => { const st = s ? sessionState(s, m.now) : null; return st && st.state === 'other' ? st.word : null; };
 
 /** The page's read state above the list (ProjectStates): being read, or can't read with what that means. */
 function stateNode(m) {
@@ -1652,7 +1683,8 @@ export function sessionsNode(m, on = null) {
     const at = m.openSessions.includes(s);
     return n('li', { class: `tl-ses${s.session === on ? ' on' : ''}`, 'data-session': s.session, 'aria-current': s.session === on ? 'true' : null },
       n('p', { class: 'st' }, n('i', { class: `d${at ? '' : ' idle'}`, 'aria-hidden': 'true' }),
-        at ? `At work since ${clockWords(s.started_at, m.now, m.tz)}` : s.ended_at && m.parts.sessions ? `Ended ${clockWords(s.ended_at, m.now, m.tz)}` : `Began ${clockWords(s.started_at, m.now, m.tz)}`),
+        at ? `At work since ${clockWords(s.started_at, m.now, m.tz)}` : s.ended_at && m.parts.sessions ? `Ended ${clockWords(s.ended_at, m.now, m.tz)}`
+          : silentWords(s, m) && m.parts.sessions ? `${silentWords(s, m)} · last recorded work ${clockWords(s.last_work_at, m.now, m.tz)}` : `Began ${clockWords(s.started_at, m.now, m.tz)}`),
       n('p', { class: 'nm' }, n('b', {}, sessionName(s, m)), ' · ', s.role && s.role !== NR ? s.role : NR,
         flagNode(s)),
       n('p', { class: 'sl' }, n('b', {}, PAGE_WORDS.setOut), ' ', s.doing && s.doing !== NR ? s.doing : NR),
@@ -1718,7 +1750,7 @@ export function pageNode(m, banners = []) {
   }
   items.push(atWorkNode(m));
   // the timeline's key (AC4) where the events it explains end, above what is ahead; a page that keeps no list has none
-  if (!m.noList) items.push(keyNode());
+  if (!m.noList) items.push(keyNode(keyWords(m.checks, m.checksState, m)));
   items.push(ah.node);
   const ov = overlayOf(m);
   const sheet = ov ? ov.node : null;

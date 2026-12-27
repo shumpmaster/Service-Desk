@@ -18,6 +18,8 @@ import { portfolioKind, parsePortfolioRecord, PORTFOLIO_BLOB_MAX } from './portf
 import { broughtBy, broughtNeed, entriesOfModel, openQuestionNames, portfolioWaitingPaths, questionEntries } from './tl-waiting.js';
 import { STOP_PATH, STOP_REPO, READY_VERSION, isWithdrawn, keptReadOf, stopRecordOf } from './ready.js';
 import { createReadySet, HOLD_MS } from './readyset.js';
+import { createHomeLists } from './homeask.js';
+import { createSmallFiles } from './smallask.js';
 import { endedInList } from './sessionevents.js';
 import { statusWord } from './recordevents.js';
 
@@ -240,7 +242,8 @@ function newProjectState(project) {
  *   sandbox only, J24: AC40's "last looked" in ms, or null with no record, when no commits are read);
  *   S-027 (J2): ready (readyset.js createReadyReader, the reader of ready-made lists: with none there is no set and no
  *   wait), builtForm (the form of a built list this page draws), isOnline(), startedAt (when the page began),
- *   painted(f) (calls f once what is being drawn is on the screen), logStore }
+ *   painted(f) (calls f once what is being drawn is on the screen), logStore; S-036 (J4): small (smallask.js
+ *   createSmallReader, the reader of the small files of checks and deploys: with none none is asked for) }
  */
 export function createDesk(opts) {
   const { config, clock, store } = opts;
@@ -838,7 +841,7 @@ export function createDesk(opts) {
       if (k && reader.restore(k)) st.pageAsOfVersion = reader.version;
       // S-027 AC7: a first part kept when the page was closed before the second
       if (k && k.first && k.first.set && usable(k.first.value)) st.keptFirst = { ...k.first.set, value: k.first.value };
-    }, () => {});
+    }, () => {}).then(() => { st.pageLoaded = true; if (homeLists) homeLists.turn(); });
     return st.pageLoad;
   }
   /** Keeps the page's read on the device: when it is whole, and at most every PAGE_SAVE_MS while it is being read. */
@@ -1118,7 +1121,32 @@ export function createDesk(opts) {
   /** The connection came back or went (the browser's own word). */
   desk.onlineChanged = () => {
     for (const st of states.values()) if (st.ask) st.ask.turn();
+    if (small) small.turn();
+    if (homeLists) homeLists.turn();
     desk.redraw();
+  };
+
+  // S-036 AC5, J4: the small files of checks and deploys, of the projects that have a ready-made list
+  const small = opts.small ? createSmallFiles({ ask: opts.small, clock, store, pageStore, online: isOnline, changed: () => desk.redraw(),
+    projects: config.projects.filter((p) => p.readyList !== false).map((p) => ({ name: p.name, repo: p.repo })),
+    // only once what waits on the owner is in
+    ready: (name) => { const st = states.get(name); return desk.running === true && st.pageWanted === true && isVisible() && st.lastSuccessAt != null; },
+    stopped: (repo) => (stop.state === 'read' && stop.record ? stop.record.stopped.includes(repo) : null) }) : null;
+  /** { value, first, state } of a project's small file (smallask.js), or null where there is none to be had. */
+  desk.smallOf = (name) => (small ? small.of(name) : null);
+
+  // S-036 AC7: the first file of each project's ready-made list, for home
+  const homeLists = opts.ready ? createHomeLists({ ask: opts.ready, clock, store, pageStore, online: isOnline, visible: isVisible, usable, changed: () => { readStop(); desk.redraw(); },
+    projects: config.projects.filter((p) => p.readyList !== false).map((p) => ({ name: p.name, repo: p.repo })),
+    held: (name) => { const st = states.get(name); if (!st || !st.pageLoaded) return undefined; return holdsList(st) ? st.pageAsOf ?? st.page.keptAt ?? clock.now() : st.keptFirst ? Date.parse(st.keptFirst.at) : null; },
+    withdrawn: (name, id) => withdrawn(states.get(name), id) }) : null;
+  /** Home is drawn with what waits on the owner in, or it is left; asked after the drawing under way. */
+  desk.homeShown = (is) => { if (homeLists) clock.setTimeout(() => homeLists.show(is), 0); };
+  /** { list, checking } of a project for home's strip and calm line (homeask.js), or null where it has no ready-made list. */
+  desk.homeList = (name) => {
+    const h = homeLists ? homeLists.of(name) : null;
+    const first = h && !h.list ? states.get(name).keptFirst : null;
+    return h && { list: h.list || first || null, checking: h.checking && !first };
   };
 
   // AC9: the stop record, on Service-Desk's main, read as its poll's tree names it: once for each text in an opening
@@ -1142,7 +1170,7 @@ export function createDesk(opts) {
   /** Reads it in a call of its own, where no call of Service-Desk's has brought it: once a ready-made list is held, or in the call the first reads of an opening `kept` for it. */
   async function readStop(kept = false) {
     const home = stopHome();
-    const sha = kept || [...states.values()].some(setOf) ? stopDue() : null;
+    const sha = kept || [...states.values()].some(setOf) || (small && small.holds()) || (homeLists && homeLists.holds()) ? stopDue() : null;
     if (!sha || callsLeft(home) <= 0) return;
     Object.assign(stop, { asking: true, polls: home.polls });
     home.cycleBlobCalls = (home.cycleBlobCalls || 0) + 1;
@@ -1161,12 +1189,14 @@ export function createDesk(opts) {
     if (typeof text === 'string') Object.assign(stop, { state: 'read', record: stopRecordOf(text) });
     else stop.state = 'failed';
     obeyStop();
+    if (small) small.turn();
     for (const st of states.values()) asOfNow(st);
     desk.redraw();
   }
   const withdrawn = (st, id) => Boolean(stop.record && isWithdrawn(stop.record, { project: st.project.repo, version: id.version, commit: id.commit }));
   /** Every list whose set the record withdraws goes, with all that was read on top of it; a list's head too. */
   function obeyStop() {
+    if (homeLists) homeLists.obey();
     for (const st of states.values()) {
       if (setAsk(st).head && withdrawn(st, setAsk(st).head)) st.ask.refuseHead('withdrawn');
       const id = setOf(st);
@@ -1192,11 +1222,13 @@ export function createDesk(opts) {
         headAllowed: (id, h) => headAllowed(st, id, h),
         noSets: () => Boolean(stop.record && stop.record.withdrawn.some((w) => w.project === st.project.repo && w.version === READY_VERSION && w.commit === 'all')),
         ask: opts.ready && Object.assign(async (q) => {
+          const on = homeLists && homeLists.join(st.project.name, q); // S-036 J3: home asked for it already
+          if (on) return on;
           noteSent();
           let r = { lost: true };
           try { r = await opts.ready({ ...q, onBytes: () => { q.onBytes(); heard(); } }); } finally { noteAnswer(!r.lost || q.signal.aborted); } // one the page let go says nothing of the connection
           return r;
-        }, { begun: opts.ready.begun, plain: opts.ready.plain }),
+        }, { begun: opts.ready.begun, plain: opts.ready.plain, whole: opts.ready.whole }),
         change: (what) => setChanged(st, what) });
     }
     return st.ask;
@@ -1205,9 +1237,10 @@ export function createDesk(opts) {
   function openSet(st) {
     if (!opts.ready) return;
     const from = desk.running || opts.startedAt == null ? clock.now() : opts.startedAt;
-    st.setOpen = loadPage(st).then(() => {
+    st.setOpen = loadPage(st).then(async () => {
+      const own = homeLists && !st.keptFirst && !holdsList(st) ? await homeLists.kept(st.project.name) : null;
       if (!st.pageWanted) return;
-      const kept = st.keptFirst || null;
+      const kept = st.keptFirst || own || null;
       st.keptFirst = null;
       if (holdsList(st) && !kept) return;
       if (!st.log && !kept) st.log = { from, at: null, rows: null, sure: null, set: null };
@@ -1748,6 +1781,7 @@ export function createDesk(opts) {
     st.filled = false;
     pageOf_(st);
     openSet(st);
+    if (small) small.shown(name);
     wake();
     if (desk.running && isVisible() && !st.pending && clock.now() >= st.retryUntil) {
       if (st.timer != null) clock.clearTimeout(st.timer);
@@ -3157,6 +3191,7 @@ export function createDesk(opts) {
     savePage(st);
     st.pending = false;
     st.polling = false;
+    if (small) { small.head(st.project.name, st.head); small.turn(); }
     // A throw while the page renders (or builds the model it renders) must never stop polling
     // (review N4): the next poll is scheduled whatever onChange does.
     try {
@@ -3210,7 +3245,9 @@ export function createDesk(opts) {
         closedAgain(st, { keepAsking: true });
         schedule(st);
         back(st);
+        if (small && st.pageWanted) small.shown(st.project.name);
       }
+      if (homeLists) homeLists.turn();
       // J23: on its own 5 minutes: at once if its last read started 5 minutes ago or more, else at that mark.
       pfSchedule();
     } else {

@@ -16,6 +16,7 @@
         "lib/exp001.js",
         "lib/feed.js",
         "lib/home.js",
+        "lib/homeask.js",
         "lib/j11.js",
         "lib/j22.js",
         "lib/jobcand.js",
@@ -42,6 +43,8 @@
         "lib/seen.js",
         "lib/sessionevents.js",
         "lib/sheets.js",
+        "lib/smallask.js",
+        "lib/smallfile.js",
         "lib/states.js",
         "lib/store.js",
         "lib/summaryrounds.js",
@@ -50,6 +53,7 @@
         "lib/tl-address.js",
         "lib/tl-ahead.js",
         "lib/tl-bell.js",
+        "lib/tl-checks.js",
         "lib/tl-home.js",
         "lib/tl-map.js",
         "lib/tl-page.js",
@@ -70,13 +74,13 @@
         "timeline.js",
         "tl-float.js"
       ],
-      "sha256": "c425d28639f065b7f0740e92b675d9a27be20a42d7b925967ee8155a33d39a46"
+      "sha256": "f80ecba189f5671ad12c13fc75e79ded8757ea876939a07ce421b9338d0354e0"
     },
     "early.js": {
       "from": [
         "early.js"
       ],
-      "sha256": "fac307a24bfed2b352d6151cdca8a00728d349726e35707ab3d2330f0f50c80c"
+      "sha256": "3d036e6c45201c757c0b11c804fbe6299dc1e20275ef7c5590e6beb678cce843"
     },
     "index.html": {
       "sha256": "d9148437af36d209fa927377f5f700eba89c09d87541cd192f245dd660e8bcf2"

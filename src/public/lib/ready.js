@@ -131,6 +131,8 @@ export async function gitShaOf(text) {
   return hex(await crypto.subtle.digest('SHA-1', all));
 }
 
+/** Set in the device's storage once it gave nothing of a packed list before all of it was in: lists are asked for plain from then on (S-037 AC6). */
+export const WHOLE_ONLY_KEY = 'desk-packed-list-whole-only';
 /** Whether this browser can open the packed file: Safari from 18.4. One that can't throws here. */
 export function opensPacked() {
   try { return Boolean(new DecompressionStream('brotli')); } catch { return false; }
@@ -157,7 +159,7 @@ const must = (ok, why) => { if (!ok) throw new Refused(why); };
  * One file as it landed, checked in J2's order: its bytes against GitHub's SHA-256, then that it opens, then the names
  * inside against those asked for and the answer's headers, then its form, and every text of a second part against its own
  * fingerprint. `named` is { project, version, part, commit, run, made_at, sha256, packed } (the last five from the headers).
- * Returns { ok: true, value } or { ok: false, why, shut }: `shut` where the packed file came as GitHub holds it and won't open,
+ * Returns { ok: true, value, headed } (`headed`: a first part that has a head) or { ok: false, why, shut }: `shut` where the packed file came as GitHub holds it and won't open,
  * so today's file of the same set may be asked for in its place (S-033 AC4). The last check, the files against main's tree, needs GitHub and is the page's.
  */
 export async function checkReady(bytes, named) {
@@ -175,8 +177,9 @@ export async function checkReady(bytes, named) {
       must(plain(b) && Number.isInteger(b.form) && typeof b.key === 'string' && plain(b.value) && Array.isArray(b.value.events) && Array.isArray(b.value.levels)
         && Array.isArray(b.value.offMain) && plain(b.value.plans) && (b.value.sessions === null || Array.isArray(b.value.sessions))
         && Array.isArray(v.turns) && (v.later === null || typeof v.later === 'string'), 'its list is not in its form');
+      const headed = plain(v.head);
       delete v.head; // all it says is in the list itself, now whole
-      return { ok: true, value: v };
+      return { ok: true, value: v, headed };
     }
     const k = v.keep;
     must(plain(k) && k.cur === v.commit && plain(k.texts) && plain(k.files) && plain(k.ledger) && plain(k.ledgerTexts), 'its records are not in their form');
@@ -193,20 +196,23 @@ export async function checkReady(bytes, named) {
 // ---------- a long list's head (S-032) ----------
 const HEAD_ON = '"head":{';
 const HEAD_NAMES = 2000; // the names, and so the word `head`, stand within this many characters of the file's start
+const PIECE = 8192;
 const HEAD_LONG = 20_000_000; // a first line longer than this is none
 
 /**
  * The head of a first part, read from its pieces as they come: piece(bytes) for each, in order, and stop() once no more is
  * wanted. `onHead({ built, turns, later, facts })` is called once, as soon as the head is whole; never for a file with none,
  * nor for one whose names are not those asked for and the answer's headers (`named`, as checkReady's), nor for one not in its
- * form: the page then waits for the whole file, which is checked on its own.
+ * form: the page then waits for the whole file, which is checked on its own. `gave` says whether anything came out at all:
+ * a phone may hand a packed file over only when it is all in (S-037 AC6).
  */
 export function createHeadReader(named, onHead) {
   let over = false;
+  let gave = false;
   let writer;
   const stop = () => { if (!over) { over = true; if (writer) writer.abort().catch(() => {}); } };
   try {
-    const stream = new DecompressionStream('gzip');
+    const stream = new DecompressionStream(named.packed ? 'brotli' : 'gzip');
     writer = stream.writable.getWriter();
     writer.closed.catch(() => {});
     read(stream.readable.getReader()).catch(() => {}).then(stop);
@@ -218,6 +224,7 @@ export function createHeadReader(named, onHead) {
     let text = '';
     for (;;) {
       const { done, value } = await from.read();
+      if (value && value.length) gave = true;
       if (done || over) return;
       const more = words.decode(value, { stream: true });
       const end = more.indexOf('\n');
@@ -231,7 +238,9 @@ export function createHeadReader(named, onHead) {
       if (text.length > HEAD_LONG) return;
     }
   }
-  return { piece(bytes) { if (!over) writer.write(bytes).catch(() => {}); }, stop };
+  // in small pieces: a phone's opener may give what it opened of one only once a few more have come (S-037 AC6)
+  const piece = (bytes) => { for (let i = 0; i < bytes.length && !over; i += PIECE) writer.write(bytes.subarray(i, i + PIECE)).catch(() => {}); };
+  return { piece, stop, get gave() { return gave; } };
 }
 
 /** The head in a file's first line, or null. */

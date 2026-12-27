@@ -279,6 +279,8 @@ html.tl-page .tl a.tl-prow { width: 100%; display: flex; align-items: center; ga
 }
 /* the strip, with the wait as a stretch on it */
 .tl-strip { display: block; margin-top: 4px; max-width: 100%; }
+.tl-strip.grey svg :not(text) { opacity: .45; }
+.tl-strip-wait { display: block; margin-top: 4px; font: 600 11px var(--font-sans); color: var(--text-2); }
 .tl-strip svg { display: block; max-width: 100%; height: auto; overflow: visible; }
 .tl-strip .ln { stroke: var(--groove); stroke-width: 3; stroke-linecap: round; }
 .tl-strip .w { stroke: var(--status-wait-dot); stroke-width: 5; stroke-linecap: round; }

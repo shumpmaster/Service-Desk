@@ -367,7 +367,7 @@ test('S-020 AC13, AC16: an old question file opens in the reader; one GitHub doe
   f.stop();
 });
 
-test('S-020 AC4: the timeline\'s key has its two rows, the seven GitHub kinds then the four of the records, each with its own mark and name, opens the Words sheet in one tap, and says that checks and deploys are not shown yet', async () => {
+test('S-020 AC4: the timeline\'s key has its two rows, the seven GitHub kinds then the four of the records, each with its own mark and name, and opens the Words sheet in one tap; with no word yet of the checks and deploys it says none (S-036 AC5)', async () => {
   const { commits } = line();
   const d = liveDesk({ [SD]: { commits, pulls: () => [] } });
   await d.open(SD);
@@ -379,7 +379,7 @@ test('S-020 AC4: the timeline\'s key has its two rows, the seven GitHub kinds th
   assert.deepEqual(rows, [['branch', 'commit', 'pull request', 'check', 'review', 'merge', 'deploy'], ['gate', 'decision', 'research', 'stop']]);
   const marks = key.split('data-kind="').slice(1).map((k) => k.slice(k.indexOf('<svg'), k.indexOf('</svg>')));
   assert.equal(new Set(marks).size, 11, 'eleven different marks');
-  assert.match(d.drawn(SD), /Checks and deploys are not shown yet\./);
+  assert.doesNotMatch(d.drawn(SD), /Checks and deploys/);
   // where the events it explains end: after At work now, above Ahead, in the list's own column
   const at = (k) => html.indexOf(`data-k="${k}"`);
   assert.ok(at('tl-list') < at('tl-at-work') && at('tl-at-work') < at('tl-key') && at('tl-key') < at('tl-ahead'), 'after At work now, above Ahead');
@@ -515,15 +515,15 @@ test('S-020 AC4, AC53 (DOM): the Words sheet opened from the key closes back to 
   }
 });
 
-test('S-020:553: a pull request\'s sheet says the desk does not read its checks one by one, open or merged, and "not read yet" only before the first read of the runs', async () => {
+test('S-036 AC5: with no small file held, a pull request\'s sheet says its checks are not read yet, open or merged', async () => {
   const { commits } = line();
   for (const name of [OM, SD]) {
     const d = liveDesk({ [name]: { commits, pulls: () => [pullNode(1, { title: 'One', merge: 'm1' })], open: () => [restOf(5, shaOf('z'))] } });
     await d.open(name);
     for (const n of [1, 5]) {
       const said = d.drawn(name, { kind: 'event', id: eventOf(d.events(name), 'pull request', n).id });
-      assert.match(said, /The desk does not read its checks one by one, so they are not listed here\. They are one tap away on GitHub\./, `${name} #${n}`);
-      assert.doesNotMatch(said, /not read yet/);
+      assert.match(said, /Its checks are not read yet\./, `${name} #${n}`);
+      assert.doesNotMatch(said, /one by one/);
     }
     d.stop();
   }

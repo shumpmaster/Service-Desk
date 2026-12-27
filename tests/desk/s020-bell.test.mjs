@@ -103,9 +103,9 @@ test('AC50: the sheet: a group per project with its count, two-line entries, rol
 test('J14: the last looks live in the device\'s own storage only: one key, one moment per project; a store that refuses writes keeps none and says so', () => {
   const backing = new Map();
   const ok = createStore({ getItem: (k) => (backing.has(k) ? backing.get(k) : null), setItem: (k, v) => backing.set(k, v), removeItem: (k) => backing.delete(k) });
-  assert.deepEqual(readLook(ok), { looks: {}, writable: true });
+  assert.deepEqual(readLook(ok), { looks: {}, files: {}, writable: true });
   const r = markSeen(ok, '2026-12-10T18:00:00.000Z', [A, B], {});
-  assert.deepEqual(r, { looks: { [A]: '2026-12-10T18:00:00Z', [B]: '2026-12-10T18:00:00Z' }, kept: true });
+  assert.deepEqual(r, { looks: { [A]: '2026-12-10T18:00:00Z', [B]: '2026-12-10T18:00:00Z' }, files: {}, kept: true });
   assert.deepEqual([...backing.keys()], [LOOK_KEY], 'one value per project under the desk\'s one key');
   assert.deepEqual(JSON.parse(backing.get(LOOK_KEY)), { [A]: '2026-12-10T18:00:00Z', [B]: '2026-12-10T18:00:00Z' });
   assert.deepEqual(readLook(ok).looks, { [A]: '2026-12-10T18:00:00Z', [B]: '2026-12-10T18:00:00Z' });
@@ -113,14 +113,14 @@ test('J14: the last looks live in the device\'s own storage only: one key, one m
   backing.set(LOOK_KEY, JSON.stringify({ [A]: 'yesterday', [B]: LOOK, x: 3 }));
   assert.deepEqual(readLook(ok).looks, { [B]: LOOK });
   const refusing = createStore({ getItem: () => null, setItem: () => { throw new Error('QuotaExceededError'); }, removeItem: () => {} });
-  assert.deepEqual(markSeen(refusing, NOW, [A], {}), { looks: {}, kept: false });
+  assert.deepEqual(markSeen(refusing, NOW, [A], {}), { looks: {}, files: {}, kept: false });
   assert.deepEqual(readLook(refusing).looks, {}, 'the first-open state each time, never the look held in memory');
   const b = bellModel({ now: NOW, looks: {}, cantKeep: true, projects: projects() });
   assert.match(sheetText(b), /can’t be kept on this device/);
   assert.ok(!toHtml({ tag: 'div', attrs: {}, children: bellSheetNode(b) }).includes('data-seen'), 'no Mark as seen to press where it cannot be kept');
   // a store known on load not to keep a write says so before the tap (Design 6's note)
-  assert.deepEqual(readLook({ usable: false, getJSON: (k, fb) => fb, setJSON: () => false }), { looks: {}, writable: false });
-  assert.deepEqual(readLook(null), { looks: {}, writable: false });
+  assert.deepEqual(readLook({ usable: false, getJSON: (k, fb) => fb, setJSON: () => false }), { looks: {}, files: {}, writable: false });
+  assert.deepEqual(readLook(null), { looks: {}, files: {}, writable: false });
   // the module sends nothing: no network, no device log
   const src = fs.readFileSync(path.join(ROOT, 'src/lib/tl-bell.js'), 'utf8');
   assert.ok(!/fetch\(|XMLHttpRequest|sendBeacon|desk-log|console\./.test(src));

@@ -90,7 +90,7 @@ test('the key\'s line: none held and none to be had; the first on its way; first
   assert.equal(keyWords(null, 'waiting', o), 'Checks and deploys aren’t read yet.');
   assert.equal(keyWords(null, null, o), null, 'a project that has none');
   const left = (k) => keyWords(placeChecks(file({ left: k }), { project: P, rows: [] }), 'held', o);
-  assert.match(left(20), /^The checks of 20 pull requests aren’t read yet\. Their rows don’t show it\. Shown: /);
-  assert.match(left(1), /^The checks of 1 pull request aren’t read yet\. Its row doesn’t show it\. Shown: /);
+  assert.match(left(20), /^The checks of 20 pull requests aren’t read yet\. Their rows don’t say so\. Shown: /);
+  assert.match(left(1), /^The checks of 1 pull request aren’t read yet\. Its row doesn’t say so\. Shown: /);
   assert.match(left(0), /^Shown: /);
 });

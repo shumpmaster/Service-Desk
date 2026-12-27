@@ -354,6 +354,29 @@ test('S-036 J4: the server is asked for a small file by project and version, wit
   assert.equal(pick([]), 'no-checks');
 });
 
+test('S-036 J4: a pull request that had no checks yet while it was open is read again once it is merged, on the same commit; nothing else is, nor in the hours after', async () => {
+  const ended = (at, conclusion) => ({ nodes: [node('governance', conclusion, at, conclusion === 'failure' ? { steps: steps('failure', 'skipped') } : {})] });
+  const settled = { 1: ended(400, 'success'), 2: ended(500, 'failure') };
+  const at = (state, on = {}) => github({ pulls: [{ number: 4, state }, { number: 3, state }, { number: 2 }, { number: 1 }], on: { ...settled, 3: { nodes: [] }, 4: { nodes: [] }, ...on } });
+  const word = (v) => v.pulls.map((l) => [l[0], l[2]]);
+  const oids = (gh) => [...new Set(gh.said.queries.flatMap((q) => [...q.matchAll(/oid: "(\w+)"/g)].map((m) => short(m[1]))))].sort();
+  const first = (await read(at('OPEN'))).v;
+  assert.deepEqual(word(first), [[4, 'none'], [3, 'none'], [2, 'failed'], [1, 'passed']], 'the setting: read before their checks began');
+  // the checks ran long enough ago for a settled line to stand: what counts is that it was open then
+  const merged = at('MERGED', { 4: ended(300, 'success'), 3: ended(300, 'failure') });
+  const next = await read(merged, { before: { ...first, made_at: t(1) } });
+  assert.deepEqual(word(next.v), [[4, 'passed'], [3, 'failed'], [2, 'failed'], [1, 'passed']]);
+  assert.deepEqual(oids(merged), ['3', '4'], 'only the two that were open');
+  const later = at('MERGED', { 4: ended(300, 'success'), 3: ended(300, 'failure') });
+  const hour = await read(later, { before: { ...next.v, made_at: t(0.5) } });
+  assert.deepEqual([word(hour.v), oids(later)], [word(next.v), []], 'read once more, then settled');
+  // one merged with none at all stands from then on too
+  const bare = await read(at('MERGED'), { before: { ...first, made_at: t(1) } });
+  const still = at('MERGED');
+  assert.deepEqual([word((await read(still, { before: { ...bare.v, made_at: t(0.5) } })).v), oids(still)], [word(first), []]);
+  assert.ok(next.asked - hour.asked <= 2, `${next.asked} requests, and ${hour.asked} in an hour with none such`);
+});
+
 // ---------- on the page: the desk's own read of a made-up GitHub, and a file from the job's own maker ----------
 const PAGE = { commits: [commit('m2', ['m1', 'c1'], { message: 'Merge pull request #2 from o/two', at: '2026-12-01T12:00:00Z' }), commit('c1', ['root'], { at: '2026-12-01T11:00:00Z' }),
   commit('m1', ['root', 'b1'], { message: 'Merge pull request #1 from o/one', at: '2026-12-01T10:30:00Z' }), commit('b1', ['root'], { at: '2026-12-01T10:00:00Z' }), commit('root', [], { at: '2026-12-01T09:00:00Z' })],
@@ -364,8 +387,8 @@ test('S-036 AC5: a pull request whose checks were read, with none to count, has 
   const world = { pulls: [{ number: 2, oid: shaOf('c1') }, { number: 1, oid: shaOf('b1') }], on: { [shaOf('c1')]: { nodes: [node('governance', 'success', 400)] }, [shaOf('b1')]: { nodes: [] } } };
   const { v } = await read(github(world));
   assert.deepEqual(v.pulls.map((l) => [l[0], l[2]]), [[2, 'passed'], [1, 'none']], 'the setting');
-  const say = async (value) => { const d = await pageWith(async () => ({ value })); const r = [2, 1].map((k) => (/Checks passed|No checks are recorded for it\.|Its checks are not read yet\./.exec(d.sheet(k).split('Automatic checks')[1]) || [])[0]); d.stop(); return r; };
-  assert.deepEqual(await say(v), ['Checks passed', 'No checks are recorded for it.']);
+  const say = async (value) => { const d = await pageWith(async () => ({ value })); const r = [2, 1].map((k) => (/Checks passed|No checks are recorded for it, as read at [^.]*\.|Its checks are not read yet\./.exec(d.sheet(k).split('Automatic checks')[1]) || [])[0]); d.stop(); return r; };
+  assert.deepEqual(await say(v), ['Checks passed', 'No checks are recorded for it, as read at 12:00 pm.']);
   assert.deepEqual(await say({ ...v, pulls: v.pulls.slice(0, 1), left: 1 }), ['Checks passed', 'Its checks are not read yet.']);
 });
 

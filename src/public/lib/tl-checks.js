@@ -22,8 +22,8 @@ export const CHECKS_WORDS = {
   // each of these is the owner's to change, here and nowhere else
   waiting: 'Checks and deploys aren’t read yet.',
   none: 'Checks and deploys couldn’t be read.',
-  unread: (k) => (k === 1 ? 'The checks of 1 pull request aren’t read yet. Its row doesn’t show it.' : `The checks of ${k} pull requests aren’t read yet. Their rows don’t show it.`),
-  sheetNoChecks: 'No checks are recorded for it.',
+  unread: (k) => (k === 1 ? 'The checks of 1 pull request aren’t read yet. Its row doesn’t say so.' : `The checks of ${k} pull requests aren’t read yet. Their rows don’t say so.`),
+  sheetNoChecks: (at) => `No checks are recorded for it, as read at ${at}.`,
   sheetNone: 'The desk hasn’t read this check or deploy.',
 };
 
@@ -36,7 +36,7 @@ function tipIn(e, commits) {
 
 /**
  * The file's lines by the row each is folded into: { value, by: Map(event id -> [line]), left (how many checks of main and deploys
- * have no such row), bare (the numbers of the pull requests whose checks were read, with none to count) }. `rows` are the list's own ({ event, rolled }), `tipOf(n)` the newest commit of an open pull request
+ * have no such row), bare: Map(the number of a pull request whose checks were read, with none to count -> when) }. `rows` are the list's own ({ event, rolled }), `tipOf(n)` the newest commit of an open pull request
  * as just read, or null. A line is { kind, id, state, word, name, at, main, x }: `main` for a check of main.
  */
 export function placeChecks(value, { project, rows, tipOf = () => null }) {
@@ -52,7 +52,7 @@ export function placeChecks(value, { project, rows, tipOf = () => null }) {
     }
   }
   const by = new Map();
-  const bare = new Set();
+  const bare = new Map();
   let left = 0;
   const put = (id, line) => { if (!by.has(id)) by.set(id, []); by.get(id).push(line); };
   const made = Date.parse(value.made_at);
@@ -64,9 +64,10 @@ export function placeChecks(value, { project, rows, tipOf = () => null }) {
     const now = tipOf(number);
     const own = now ? null : tipIn(e, commits);
     if (now ? now.slice(0, SHA_KEPT) !== sha : open ? !(e.state_word === 'Merged' && own && own.sha === sha) : own && own.sha !== sha && own.at > made) continue;
-    if (!CHECK_WORDS[word]) { bare.add(number); continue; }
+    const at = read ? read * 1000 : made;
+    if (!CHECK_WORDS[word]) { bare.set(number, at); continue; }
     const [state, words] = CHECK_WORDS[word];
-    put(e.id, { kind: 'check', id: `${project}/pull request/${number}`, number, state, word: words, at: read ? read * 1000 : made });
+    put(e.id, { kind: 'check', id: `${project}/pull request/${number}`, number, state, word: words, at });
   }
   for (const x of value.main) {
     const id = host.get(x.commit);

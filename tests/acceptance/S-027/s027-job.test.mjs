@@ -12,6 +12,7 @@ import { MAKER, NAME, makerThere, runMaker, makeSet, read, strings, gitBlob, cha
 import { serviceDesk, smallProject, scratch, head, git, commitTo, stopRecord, OWNER, SD, ML, NOW } from './s027-projects.mjs';
 import { fillServiceDesk, makeGitHub } from './s027-github.mjs';
 
+import { make as makeAll } from '../S-037/s037-set.mjs'; // every file a set has, changed as specs/S-037.md names it
 const W = '.github/workflows/desk-ready-list.yml';
 const py = 'import sys,yaml,json\nd=yaml.safe_load(sys.stdin)\nd["on"]=d.pop(True,d.get("on"))\nprint(json.dumps(d))';
 // The label on each file the second job puts up: `<run id> <RFC 3339>`, the run's own number and the time the first job
@@ -100,8 +101,8 @@ describe('S-027 J3 and the maker', { concurrency: 4 }, () => {
 
   const sd = serviceDesk({ rows: 6 }); commitTo(sd, { 'triage/P-001.md': '# Triage sample\n', 'experiments/E-001-sample.md': '# Experiment sample\n', 'docs/handoff/2026-12-10-sample.md': '# Handoff sample\n', 'docs/PROJECT.md': '# Project sample\n' }, sd.at(sd.D + 42), 'Add one record of each other kind'); const pulls = (() => { const gh = makeGitHub({ [SD]: sd }, { now: () => NOW }); fillServiceDesk(gh, sd); return gh.p[SD].pulls; })();
   const need = () => assert.ok(makerThere(), `${path.relative(ROOT, MAKER)} does not exist`);
-  test('the maker: two gzipped JSON files, both naming the project, the version, the commit, when and the run', async () => {
-    need(); const s = await makeSet(sd, { pulls, run: '777', at: '2026-12-20T17:42:00Z' }); for (const p of ['list', 'reads']) { const o = read(s[p]); assert.deepEqual({ project: o.project, version: o.version, commit: o.commit, run: String(o.run), at: Date.parse(o.made_at) }, { project: `${OWNER}/${SD}`, version: s.version, commit: head(sd), run: '777', at: Date.parse('2026-12-20T17:42:00Z') }, p); } assert.ok(Number.isInteger(s.version) && s.version > 0);
+  test('the maker: two gzipped JSON files and beside each its packed form (S-037 J1), both naming the project, the version, the commit, when and the run', async () => {
+    need(); const s = await makeSet(sd, { pulls, run: '777', at: '2026-12-20T17:42:00Z' }); for (const p of ['list', 'reads']) { const o = read(s[p]); assert.deepEqual({ project: o.project, version: o.version, commit: o.commit, run: String(o.run), at: Date.parse(o.made_at) }, { project: `${OWNER}/${SD}`, version: s.version, commit: head(sd), run: '777', at: Date.parse('2026-12-20T17:42:00Z') }, p); } assert.ok(Number.isInteger(s.version) && s.version > 0); const m = await makeAll(sd, { pulls }); assert.deepEqual(m.names.map((f) => f.replace(`${s.version}-${head(sd)}-`, '')).sort(), ['list.json.br', 'list.json.gz', 'reads.json.br', 'reads.json.gz'], 'the files\' names');
   });
   // What a kept read holds of a project (J2, "everything else a kept read holds"): these files' texts and the ledger's.
   // Not among them: what waits on the owner and is read again each time (questions, status files, hold and merge cards).

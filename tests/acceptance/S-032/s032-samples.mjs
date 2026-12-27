@@ -1,5 +1,5 @@
-// S-032's sample projects: S-027's sample Service-Desk with a long later history on it, so that its list passes 150 KB
-// and gets a head, and what waits on the owner lies far behind the newest 300 steps. Check author, from specs/S-032.md
+// S-032's sample projects: S-027's sample Service-Desk with a long later history on it, so that its list passes 200 KB
+// as sent, packed (S-037 AC1; 150 KB gzipped until then), and gets a head, and what waits on the owner lies far behind the newest 300 steps. Check author, from specs/S-032.md
 // (frozen 2026-12-24), before any work exists. The same words come out every time. Not a test file.
 import { append, card, commitTo, git, head, status, serviceDesk, smallProject, planDoc, spec, portfolio, HOUR, NOW, SD, ML, PO, PF } from '../S-027/s027-projects.mjs';
 import { makeGitHub } from '../S-027/s027-github.mjs';
@@ -16,7 +16,7 @@ const memo = (t, ms) => `# ${t}\n\nMilestone: ${ms}\n\nA sample memo.\n`;
 // A long history on a sample: `n` commits from `from` to `to`, every one its own step; every fifth files a memo, so a
 // record under a milestone (`ms` in turn) with its commit rolled into nothing; every fiftieth a spec, whose commit is
 // folded into its row. `wide`: characters of each title that don't pack.
-export function lengthen(s, { n = 900, wide = 170, from = NOW - 190 * HOUR, to = NOW - 6 * HOUR, ms = ['M1', 'M2', 'M3'], lone = 150, tag = 'long', id = LONE, specs = true } = {}) {
+export function lengthen(s, { n = 1400, wide = 170, from = NOW - 190 * HOUR, to = NOW - 6 * HOUR, ms = ['M1', 'M2', 'M3'], lone = 150, tag = 'long', id = LONE, specs = true } = {}) {
   const w = words(n + wide); const step = (to - from) / n; const c = [];
   for (let i = 0; i < n; i += 1) {
     const files = {}; const t = `${tag} step ${i + 1} ${w(wide)}`; const m = ms[i % ms.length];
@@ -31,10 +31,10 @@ export const longDesk = (o = {}) => { const s = lengthen(serviceDesk(o.sd), o); 
 // More that wait, each a stop card filed far from the others: the sample's history goes on after each.
 const spread = (s, i) => lengthen(s, { n: 24, wide: 1500, from: NOW - 5 * HOUR + i * 12 * 60000, to: NOW - 5 * HOUR + (i + 1) * 12 * 60000, lone: 12, id: `P-0${60 + i}`, tag: `more${i}` });
 // Many steps at one time, where the newest 300 end.
-export const sameTimes = () => { const s = lengthen(serviceDesk(), { n: 620, to: NOW - 60 * HOUR }); lengthen(s, { n: 60, from: NOW - 59 * HOUR, to: NOW - 59 * HOUR, lone: -1, tag: 'same' }); return lengthen(s, { n: 250, from: NOW - 50 * HOUR, lone: -1, tag: 'late' }); };
+export const sameTimes = () => { const s = lengthen(serviceDesk(), { n: 1100, to: NOW - 60 * HOUR }); lengthen(s, { n: 60, from: NOW - 59 * HOUR, to: NOW - 59 * HOUR, lone: -1, tag: 'same' }); return lengthen(s, { n: 250, from: NOW - 50 * HOUR, lone: -1, tag: 'late' }); };
 // A pull request of 2,000 commits, merged last of all.
 export async function bigMerge(n = 2000) {
-  const s = lengthen(serviceDesk(), { n: 700 }); const gh = makeGitHub({ [SD]: s, [ML]: smallProject(ML), [PO]: smallProject(PO), [PF]: portfolio() }, { now: () => NOW }); const w = words(5); const branch = 'work/large'; const [first] = s.shas.slice(-1); const c = Array.from({ length: n }, (_, i) => ({ branch, from: first, at: NOW - 5 * HOUR + i * 1000, message: `Part ${i + 1} ${w(8)}`, files: { [`src/part-${i % 50}.txt`]: `${i}
+  const s = lengthen(serviceDesk(), { n: 1000 }); const gh = makeGitHub({ [SD]: s, [ML]: smallProject(ML), [PO]: smallProject(PO), [PF]: portfolio() }, { now: () => NOW }); const w = words(5); const branch = 'work/large'; const [first] = s.shas.slice(-1); const c = Array.from({ length: n }, (_, i) => ({ branch, from: first, at: NOW - 5 * HOUR + i * 1000, message: `Part ${i + 1} ${w(8)}`, files: { [`src/part-${i % 50}.txt`]: `${i}
 ` } })); const shas = append(s.dir, c);
   const m = maker(s, gh); const h = (NOW - 4 * HOUR - m.at(0)) / HOUR; const p = m.pull({ number: 800, title: 'The large sample branch', branch, tip: shas.at(-1), from: h, to: h + 1, how: 'merged' }); m.done(); return { sample: { sample: s, pulls: pullsFor(gh, SD), gh }, merge: p.merge };
 }

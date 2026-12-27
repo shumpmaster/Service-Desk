@@ -9,9 +9,10 @@ import path from 'node:path';
 import { make, bytesToHead, stepsOf, rowsOf, newestOf, round, time } from './s032-file.mjs';
 import { longDesk, lengthen, bigMerge, sameTimes, waiting, LONE, commitTo, smallProject, SD } from './s032-samples.mjs';
 import { NOW, HOUR, ML } from '../S-027/s027-projects.mjs';
-import { gzipSync } from 'node:zlib';
+import { gzipSync, brotliCompressSync, constants } from 'node:zlib';
 
-const bare = (m) => gzipSync(JSON.stringify(m.rest)).length; // the list without its head, as sent
+const bare = (m) => gzipSync(JSON.stringify(m.rest)).length; // the list without its head, gzipped
+const packed = (m) => brotliCompressSync(JSON.stringify(m.rest), { params: { [constants.BROTLI_PARAM_LGWIN]: 24 } }).length; // as sent since S-037: packed
 const has = (m, why = 'the list has no head') => { assert.equal(m.code, 0, m.said.slice(-900)); assert.ok(m.head, `${why} (${(m.bytes.length / 1000).toFixed(0)} KB as sent)${m.said.trim() ? `; it said: ${m.said.slice(-400)}` : ''}`); return m; };
 const none = (m, why) => { assert.equal(m.code, 0, `${why}: the job ended with ${m.code}: ${m.said.slice(-900)}`); assert.equal(m.files.length >= 2, true, why); assert.equal(m.head, null, `${why}: it has a head`); assert.equal('head' in m.list, false, why); };
 const SAYS = /\bhead\b/i;
@@ -40,8 +41,8 @@ describe('S-032, the list\'s file', { concurrency: 3 }, () => {
   test('J1: steps of one time at the edge of a stretch: whichever it takes, each is the list\'s own, and the 300 are there', async () => { const m = has(await make(sameTimes())); const ids = own(m); const r = [...m.events].sort((a, b) => time(b) - time(a)); const edge = time(r[299]); assert.ok(r.filter((e) => time(e) === edge).length > 20, 'the setting: many at that time'); assert.deepEqual(missing(ids, r.filter((e) => time(e) > edge)), []); assert.ok(r.filter((e) => time(e) >= edge && ids.has(e.id)).length >= 300, 'fewer than 300 of them'); });
   test('J1: a project with no plan gets a head too', async () => { const s = lengthen(smallProject(ML), { ms: ['M1'], lone: -1 }); commitTo(s, { 'docs/projects/P-001.md': null }, NOW - 5 * HOUR, 'Take the plan away'); const m = has(await make(s)); assert.deepEqual(missing(own(m), newest(m, 300)), []); });
 
-  test('AC2: a list under 150 KB as sent gets no head; one over it does', async () => {
-    const s = await make(longDesk({ n: 760 })); assert.ok(s.bytes.length > 125e3 && s.bytes.length < 146e3, `the setting: ${s.bytes.length} bytes`); none(s, 'a small list'); assert.doesNotMatch(s.said, SAYS, 'a small list needs none, and that is nothing to tell'); const m = has(await make(longDesk({ n: 960 }))); assert.ok(bare(m) > 154e3 && bare(m) < 180e3, `the setting: ${bare(m)} bytes`);
+  test('AC2, as S-037 AC1 has it: a list under 200 KB as sent, packed, gets no head, though it is over that gzipped; one over it does', async () => {
+    const s = await make(longDesk({ n: 1200 })); assert.ok(bare(s) > 204e3 && packed(s) > 175e3 && packed(s) < 196e3, `the setting: ${bare(s)} bytes, ${packed(s)} packed`); none(s, 'a small list'); assert.doesNotMatch(s.said, SAYS, 'a small list needs none, and that is nothing to tell'); const m = has(await make(longDesk({ n: 1450 }))); assert.ok(packed(m) > 204e3 && packed(m) < 240e3, `the setting: ${packed(m)} bytes packed`);
   });
   test('AC2: where 300 steps would pass 200 KB, it takes fewer, never fewer than the opening\'s 20 rows, and stays under', async () => { const m = has(await make(longDesk({ wide: 1100, n: 420, lone: -1 }))); const ids = own(m); const n = bytesToHead(m.bytes); assert.ok(n <= 200e3, `${n} bytes`); assert.ok(newest(m, 300).some((e) => !ids.has(e.id)), 'the setting: 300 of them would have fitted'); assert.deepEqual(missing(ids, newest(m, 20)), []); assert.deepEqual(folded(m, ids), []); });
   test('AC2: where even that would pass 200 KB, the file is made with no head, and the job says so', async () => { const m = await make(longDesk({ wide: 1500, n: 420, lone: -1, more: 14 })); none(m, 'too much waits'); assert.match(m.summary, SAYS, `the job's summary says nothing of it: "${m.summary.slice(-400)}"; it printed: ${m.said.slice(-400)}`); });

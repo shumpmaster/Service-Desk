@@ -1,6 +1,6 @@
 # S-035's locked checks: the timeline's list, in cards
 
-Written by the Check author from specs/S-035.md (frozen 26 December 2026, with the question's A: L-0230), and from the owner's later answer on the room for the bar (L-0236). Written before any work was seen. Not edited once locked; a new spec supersedes them.
+Written by the Check author from specs/S-035.md (frozen 26 December 2026, with the question's A: L-0230), and from the owner's later answer on the room for the bar (L-0236, L-0239). Written before any work was seen. Not edited once locked; a new spec supersedes them.
 
 **Run:** `node --test tests/acceptance/S-035/` from the repository root, Node 22. One file after another, one browser at a time. It needs `S018_CLONES`, the folder that holds the clones of the three projects (s035-cards and s035-length), and Playwright as S-027's checks do. No network.
 
@@ -9,7 +9,7 @@ Written by the Check author from specs/S-035.md (frozen 26 December 2026, with t
 | --- | --- |
 | s035-cards.test.mjs | AC1 and J1 (`join-test: S-035/J1`): fifteen lists of awkward records and the cards wanted of each; the three projects' real lists, whole and their newest 300 steps alone; the same rows, order, numbers, words and links as before the build |
 | s035-length.test.mjs | AC2: the newest 100 rows at 440 px, at most 20% longer than before the build. At 390 and 320 px it gives the figure and holds only that nothing scrolls sideways |
-| s035-look.test.mjs | AC3, and AC5's sizes: the order of a step's parts, the time and a lone card's number, 24 px in from the row's right edge, the weights, the tags, the details' line, the buttons' touch, the cards' panels, more contrast and forced colours, every width in light and dark, large text, the keyboard's stops |
+| s035-look.test.mjs | AC3, and AC5's sizes: the order of a step's parts, the time and a lone card's number, 30 px in from the row's box, the weights, the tags, the details' line, the buttons' touch, the cards' panels, more contrast and forced colours, every width in light and dark, large text, the keyboard's stops |
 | s035-band.test.mjs | AC4: the band's colour from edge to edge, the amber line, no word moved by the band, the pointer's ring and wash |
 | s035-use.test.mjs | AC1, AC5 and J1 on the desk's own page: older steps above, filters, Show, a step that joins the card being read, grey and confirmed; "Show all of it"; nothing under the "Needs you" bar's touch area (L-0236); the sizes of the sections' names |
 | s035-mends.test.mjs | AC6: stray `**`, reviews' names, the Words sheet's entry, the close cross under the bar |
@@ -31,7 +31,7 @@ The four points under "What makes a card" are taken to the letter. A merge that 
 Today's words, colours, icons, lengths and list come from the code at 9b5bab13, taken out of git while the checks run and drawn beside this tree's.
 
 ## Rulings after the plan was frozen
-- **24 px (L-0236, the owner's A):** a step's time, its number, a card heading's number and "Show all of it" end 24 px in from the row's right edge at every width, bar or no bar, and none reaches under the bar's touch area (44 by 120 px) at 440, 390 or 320 px. A session's own id is not covered.
+- **The room for the bar (L-0236, the owner's A; its measure in L-0239):** a step's time, its number, a card heading's number and "Show all of it" end 24 px further in than where the words ended before, which is 30 px in from the row's box (`data-event`), at every width, bar or no bar. None reaches under the bar's touch area (44 by 120 px) at 440, 390 or 320 px. A session's own id is not covered.
 - **One step of colour (the chief-of-staff, 27 December):** AC4's "today's colour at any point" allows one step out of 255 in any one channel, because a browser rounds a colour differently when it is drawn another way and nobody can see one step. Two steps, or any other colour, is red. Up to 6 places in 100 may differ, for thin lines such as the card's own edge; a patch of 4 neighbouring places (3 px apart) may not.
 
 ## Older checks changed with this plan
@@ -56,5 +56,4 @@ Each file run alone, one browser at a time. Counts are node's own, which count a
 | s035-mends | 1 | 3 | reviews' names, stray `**`, the Words sheet's entry |
 | s035-bytes | 1 | 0 | the list's bytes must not change |
 
-**Can't be red before the build:** the length, the bytes, the band's colour, "no word moves", the ring, a session's look, the buttons' 44 px, nothing cut or sideways. They hold what the build must not lose. "The same with the bar and with none" is only told apart from its neighbours once the time stands at its place.
-
+**Can't be red before the build:** the length, the bytes, the band's colour, "no word moves", the ring, a session's look, the buttons' 44 px, nothing cut or sideways. They hold what the build must not lose.

@@ -107,21 +107,21 @@ test('checklist 16: long words carry a button that opens them, in a row and in a
   assert.match(css, /\.tl-more \{[^}]*min-height: var\(--size-hit\)/);
 });
 
-test('checklist 16: a list row fades long words only where that takes less room than the words; a sheet\'s heading always does', async () => {
+test('checklist 16, S-035 AC3: a step cuts long details at three lines, its button at the end of the who line, where it takes no room', async () => {
   await live(memoryStore(), async ({ dom, open, tl }) => {
     const words = 'What it changed, said at some length. '.repeat(8);
     open(PAGE, worldOf([ev(1, { outcome: words }), ev(2, { outcome: words }), ev(3, { outcome: words })]));
-    const sizes = [54 + 18, 54 + 44, 54 + 45];
+    const sizes = [54, 54 + 18, 54 + 45];
     const all = dom.document.querySelectorAll('.tl-ev [data-long]');
     assert.equal(all.length, 3);
     all.forEach((b, i) => {
       Object.defineProperty(b, 'scrollHeight', { value: sizes[i] });
       Object.defineProperty(b, 'clientHeight', { value: 54 });
-      Object.defineProperty(b.nextElementSibling, 'offsetHeight', { value: 44 });
     });
     tl.restorePlace(PAGE);
-    assert.deepEqual(all.map((b) => [b.classList.contains('cut'), b.classList.contains('whole'), Boolean(b.nextElementSibling.hidden)]),
-      [[false, true, true], [false, true, true], [true, false, false]]);
+    const button = (b) => b.parentNode.querySelector('.who [data-whole]');
+    assert.deepEqual(all.map((b) => [b.classList.contains('cut'), b.classList.contains('whole'), Boolean(button(b).hidden)]),
+      [[false, false, true], [true, false, false], [true, false, false]]);
   });
   const css = readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
   assert.match(css, /\.tl-long:not\(\.on\):not\(\.whole\) \{[^}]*max-height: 3lh/);

@@ -3328,3 +3328,76 @@ options_considered: none
 decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
 proposed_by: definer
 reversibility: reversible
+
+## L-0236 — The clearer list keeps its right edge clear of the "Needs you" bar
+date: 2026-12-27
+type: ruling
+supersedes: []
+spec: S-035
+scope: P-005
+expires: never
+extends_scope: docs/design/requests/2026-12-27-needs-you-bar-room.png
+asked: "Is it A (make room for the bar) or B (leave it as planned), and may the older test file tests/acceptance/S-020/s020-ledger.test.mjs gain its three lines?" Shown with a picture of both (docs/design/requests/2026-12-27-needs-you-bar-room.png). Told with it: the bar covers the end of the time and of "Show all of it" on the row being read, and the approved mockup didn't show the bar; Service-Desk's list is 11.2% longer than today's at the owner's width instead of 11.1%, 2.3% at 390 instead of 0.9%, 12.2% at 320 instead of 4.3%, and at most 15% in the other two projects; the room is always there, bar or no bar.
+decision: "A". The time, the pull request's number and "Show all of it" stand 24 px in from the row's right edge at every width, whether or not anything waits. This adds to S-035 AC1 and AC3, which put them at the right edge; the 20% limit stands. The answer names no choice for the test file, so that stays open and is asked again.
+licenses_next: the room is committed to S-035's build, with a check of its own
+options_considered: B, as planned, with the bar over the ends of those lines
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "A")
+proposed_by: design-reviewer
+reversibility: reversible
+
+## L-0237 — Five finished approvals in one, to make room in the digest
+date: 2026-12-27
+type: ruling
+supersedes: [L-0168, L-0172, L-0180, L-0183, L-0211]
+scope: P-005
+expires: never
+asked: digest/p-005.md is at 1,576 of its 1,600 words. Consolidate finished entries, changing no decision.
+decision: S-030 to S-034 stay frozen as approved; their work is on main, and the owner's words stand in the entries. Still in force: "No AI session at work" with the last one named under it, S-028 AC8's Lighter glass, and S-027's 60 seconds as the limit until the owner changes it.
+licenses_next: none
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the rulings are those of the five entries)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0238 — One more older test file changes with the clearer list (S-035): S-020's list of lines that may differ
+date: 2026-12-27
+type: ruling
+supersedes: []
+spec: S-035
+scope: P-005
+expires: never
+asked: "May the older test file tests/acceptance/S-020/s020-ledger.test.mjs gain its three lines?" It compares copies of older tests line by line and lists the lines allowed to differ. S-035 already changes s020-d2-j17-not-recorded, one of those copies, so lines 126, 138 and 157 join that list. Without them the check fails.
+decision: "Yes". Line 81's list gains those three lines for d2-j17's copy, and nothing else in the file changes. Any other locked test S-035 does not name still comes to the owner.
+licenses_next: that change with S-035's locked tests
+options_considered: no, which would leave the check red
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Yes")
+proposed_by: check-author
+reversibility: reversible
+
+## L-0239 — L-0236's 24 px are counted from where the words ended before, not from the row's box
+date: 2026-12-27
+type: reading
+spec: S-035
+scope: P-005
+expires: never
+asked: L-0236 says "24 px in from the row's right edge". Which edge, as 24 px from the row's own box would leave 4 px under the bar's touch area?
+decision: The edge where the row's words end. The picture the owner chose from moves the time from 418 to 394 px on a screen of 440: 24 px in from where it ended before, 30 px in from the row's box, 2 px clear of the bar's touch area. The words "row's right edge" were loose; the owner's answer and the picture stand.
+licenses_next: S-035's locked check for the room
+options_considered: 24 px from the row's box, which no build could meet without lying under the bar
+decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
+proposed_by: check-author
+reversibility: reversible
+
+## L-0240 — The owner approves the fix of two faults of today's page (S-039)
+date: 2026-12-27
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: "Do you approve the plan to fix these two faults on the timeline page, A or B?" A: a page opened from a ready-made list greys briefly each time the project changes, until the new steps are in, and on a slow or lost connection it stays grey longer and says why; the blue mark on the row being read no longer goes out by itself; $0, and one verdict, merge and preview deploy, shared with the gaps plan if the timing works out. B: both faults stay.
+decision: "Yes I do", which is A. S-039 (draft 2, its last wording 6a26cb3a) may be frozen and built after S-035, on its code. It changes no approved word: both faults go against lines already approved.
+licenses_next: S-039's freeze, its locked checks and its build
+options_considered: B, leaving both faults
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Yes I do")
+proposed_by: chief-of-staff
+reversibility: reversible

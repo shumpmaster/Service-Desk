@@ -13,4 +13,4 @@ For the Check author. It stood in S-038's draft 2 and is corrected here. The che
 
 - s033d-make needs no change.
 - **To run first (S-037:101):** s027-grey, s027-pulls and s032-year come here, as they rest on the cut.
-- **New in S-038:** tests/acceptance/S-018/d3-j9-device-log.test.mjs:40 lists the fields the log's "list" line may hold. The line gains one: that no step was confirmed early (S-038 AC5).
+- **New in S-038:** tests/acceptance/S-018/d3-j9-device-log.test.mjs:40 lists the fields the log's "list" line may hold. The line gains two: that no step was confirmed early (S-038 AC5), and the name of a step put right (S-037 AC4).

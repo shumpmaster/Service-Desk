@@ -16,7 +16,7 @@
 
 import { addressOf, place, repoName } from './tl-address.js';
 import { clockWords, TZ } from './tl-home.js';
-import { kindWord } from './tl-sheets.js';
+import { kindWord, plainMarks, titleOf } from './tl-sheets.js';
 import { listedEvents } from './sessionevents.js';
 
 export const NR = 'not recorded';
@@ -71,7 +71,6 @@ const list = (v) => (Array.isArray(v) ? v : []);
 const ms = (t) => (typeof t === 'string' && t !== NR ? Date.parse(t.replace(/-00:00$/, 'Z')) : typeof t === 'number' ? t : NaN);
 const plural = (k, one, many) => `${k} ${k === 1 ? one : many}`;
 const RFC3339 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
-const titleOf = (e) => (e.plain_title && e.plain_title !== NR ? e.plain_title : e.title);
 
 // ---------- the last look on the device (J14) ----------
 // J14's one value is one value per project (the owner's answer "One time per project (Recommended)",
@@ -376,7 +375,7 @@ export function bellPlaces(b) {
     for (const s of g.entries) {
       const e = s.step;
       out[`bell title ${s.id}`] = e ? titleOf(e) : NR;
-      out[`bell outcome ${s.id}`] = e && typeof e.outcome === 'string' ? e.outcome : NR;
+      out[`bell outcome ${s.id}`] = e && typeof e.outcome === 'string' ? plainMarks(e.outcome) : NR;
     }
   }
   return out;
@@ -449,7 +448,7 @@ export function bellSheetNode(b, { closeHref = '#/t/' } = {}) {
         g.age ? n('p', { class: 'tl-blage' }, `${ageWords(g.age, b)[0].toUpperCase()}${ageWords(g.age, b).slice(1)}.`) : null,
         n('ul', { class: 'tl-blrows', 'data-k': `tl-bell-group-${g.project}` }, g.entries.map((s) => {
           const e = s.step;
-          const oc = e && typeof e.outcome === 'string' && e.outcome !== NR ? e.outcome : null;
+          const oc = e && typeof e.outcome === 'string' && e.outcome !== NR ? plainMarks(e.outcome) : null;
           return n('li', {}, n('a', { href: addressOf(place('project', { project: g.project, event: s.id })), 'data-k': `tl-bell-entry-${s.id}` },
             markNode(e ? e.kind : null),
             n('span', { class: 't' }, n('b', {}, e ? titleOf(e) : NR, oc ? [' ', n('span', { class: 'oc' }, oc)] : null), n('small', {}, entryCodes(s, b))),

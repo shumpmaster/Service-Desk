@@ -1,0 +1,1722 @@
+project	point	case	confirmed	of	wrong	all grey	wrong, every guard off	wrong, notes ignored	wrong, one kind left out	wrong, one key left out
+sd	237	a revert of an old commit	0	895	0	yes	0	0		
+sd	237	a revert of a recent commit	893	895	0		0	0		
+sd	237	an old verdict changed	894	895	0		0	0		
+sd	237	an old verdict deleted	894	895	0		0	0		
+sd	237	a recent spec frozen, its day not given	894	895	0		0	0		
+sd	237	a verdict on an old pull request with no folder yet	894	896	0		0	0		
+sd	237	a verdict that tells earlier rounds of old and recent specs	903	904	0		0	0		
+sd	237	an old question answered today	896	897	0		0	0		
+sd	237	a ruling by proxy	894	896	0		0	0		
+sd	237	a deleted file added again	895	896	0		0	0		
+sd	237	an old file deleted long ago added again	894	895	0		0	0		
+sd	237	a recent file renamed	894	896	0		0	0		
+sd	237	a ledger entry put in the middle	861	895	0		0	0		
+sd	237	a ledger entry about last week, at the end	861	895	0		0	0		
+sd	237	a long branch of old commits merged today	900	901	0		0	0		
+sd	237	a long branch merged inside a build branch, by hand	897	898	0		0	0		
+sd	237	a pull request opened, merged, closed and renamed since	873	900	0		0	0		
+sd	237	an old merged pull request renamed	894	895	0		0	0		
+sd	237	a pull request opened at an old commit, its session old	897	901	0		3	3	session:2	s:2
+sd	237	a branch rewritten, one deleted, new ones at an old and a new commit	890	898	0		0	0		
+sd	237	a session ended, one opened again, one begun long ago	895	896	0		0	0		
+sd	237	new lines in the dispatch log	896	897	0		0	0		
+sd	237	a new month's dispatch log	895	896	0		0	0		
+sd	237	a review file that gains a round	895	897	0		0	0		
+sd	237	a recent spec moved to another milestone	883	895	0		0	0		
+sd	237	a second spec file with an old one's number	814	896	0		0	0		
+sd	237	opener: a pull request closed unmerged that names an old session	894	896	0		1	1	session:1	s:1
+sd	237	opener: a pull request merged by squash that names an old session	895	897	0		1	1	session:1	s:1
+sd	237	opener: an open pull request, its head unsigned, that names an old session	895	897	0		1	1	session:1	s:1
+sd	237	opener: words of recent pull requests changed to name an old session	855	895	0		0	0		
+sd	237	opener: a branch new since at an old commit no record here holds, made by the session a pull request names	865	896	0		1	1	session:1	s:1
+sd	237	head: an open pull request moved back to an old commit	894	896	0		1	1	commit:1	m:1
+sd	237	session: an old session commits again, starts again and writes a handover	895	898	0		0	0		
+sd	237	session: the lines of a recent session name an old one's work	894	895	0		0	0		
+sd	237	who decided: the operating model's version and the ledger change	861	896	0		0	0		
+sd	237	size: a new record over 800 KB	0	896	0	yes	0	0		
+sd	237	log: a line dated long ago	894	895	0		0	0		
+sd	237	words of the owner: the same as an older file's, and new	894	895	0		0	0		
+sd	237	size: S-001 changed	894	895	0		0	0		
+sd	237	size: S-001 changed, header too, with steps that name it	889	901	0		0	0		
+sd	237	size: one commit touches S-001 and other records	884	896	0		0	0		
+sd	237	size: a new record over 800 KB, with steps that name it	0	899	0	yes	0	0		
+sd	237	branch: known only through a new pull request, its head a little older than the list	894	898	0		2	2	branch:1 commit:1	b:1 m:1
+sd	237	branch: the same, its pull request closed since	894	897	0		1	1	branch:1	b:1
+sd	237	branch: the branch of a recent merged pull request put back at an older commit	891	895	0		3	3	branch:3	b:3
+sd	237	branch: a new pull request from a branch at an old commit of main	896	897	0		0	0		
+sd	237	size: S-001 says frozen, its day not given	894	895	0		0	0		
+sd	237	days: a new branch with commits far older than the days here, merged today	896	897	0		0	0		
+sd	237	merge: an old commit of main merged again by a pull request	895	897	0		1	1	commit:1	m:1
+sd	237	all of them in one push after another	0	989	0	yes	2	0		
+sd	237	all of them but those that grey everything	0	986	0	yes	2	0		
+sd	237	the edge: cut exactly at a commit	513	514	0		0	0		
+sd	237	the edge: cut just after it	513	514	0		0	0		
+sd	237	by hand: a round that an older file already told in one line	2	6	0		2	2	files:2	tl:2
+sd	237	third 1a: a spec frozen with no day given, changed and changed back	896	900	0		2	2	everything:2	*:2
+sd	237	third 1b: a spec frozen on this very day, changed and changed back	894	901	0		3	2	everything:2	*:2
+sd	237	third 1c: an old spec frozen on a day still to come, changed and changed back	2	5	0		1	0		
+sd	237	third 2: an old verdict file tells a round whose own file is here with no verdict yet	2	5	0		1	1	files:1	tl:1
+sd	237	third 3: two files of one spec number, the one here deleted	2	5	0		1	1	spec:1	sp:1
+sd	237	third 3b: the same, the one here renamed behind the old one	1	6	0		2	2	spec:1	sp:1
+sd	237	third 4: a branch not here, of the session a pull request's opener is told by	898	902	0		1	1	session:1	s:1
+sd	237	third 5: a merge whose pull request loses all its words, its spec too large to be here	895	900	0		1	1	spec:1 pull request:1	sp:1 pm:1
+sd	237	plans: a finished project's plan is not here, and new steps name its milestone and its sprint	3	5	0		2	2	files:1	ms:1
+sd	237	plans: another plan changed to name a finished project's milestone	3	4	0		1	1	files:1	ms:1
+sd	237	sessions: a session of these days whose handover is written since, and one whose lines grow	896	899	0		0	0		
+sd	237	new 1: a pull request with no Spec: line gains a commit that names a spec not here; its verdict is on record	3	8	0		2	2	spec:2 pull request:1	sp:2 p:1
+sd	237	new 2a: a handover on record, and its session's end line lands later, with its times and snapshot	895	898	0		0	0		
+sd	237	new 2b: a new handover whose session ends by naming an older handover, not here, as the one it wrote	3	5	0		1	1	files:1	f:1
+sd	237	new 3a: a pull request merged into another branch than main, and that branch merged to main later	900	903	0		0	0		
+sd	237	new 3b: an old commit, put on another branch by a squash and long on main through it, is given as a pull request merged now	3	7	0		1	0		
+sd	237	new 4: a merge takes a commit out of a branch's fold	896	899	0		0	0		
+sd	237	new 5a: a branch deleted and one rewritten, their commits held by nothing else	895	901	0		0	0		
+sd	237	new 5b: a branch two pull requests used, one of them old, put back at a commit older than the list	5	6	0		1	1	branch:1	b:1
+sd	237	new 6: a card stops naming its ruling, which an older card names too, and the ruling is reworded	3	5	0		1	1	files:1	card:1
+sd	237	new 7a: a round names a spec no file was here for, and the spec arrives	894	898	0		0	0		
+sd	237	new 7b: a pull request names a session with no commit, and its first is on a branch older than the list	896	900	0		1	1	session:1	s:1
+sd	237	new 8: a session at work passes 24 hours between the list and the opening	896	897	0		0	0		
+sd	237	key a: a step of the log goes on by a file that is here, its adding commit not here and dated later	2	4	0		1	1	files:1	a:1
+sd	237	key i: a step of the log goes on by a file of its piece that isn't here	2	4	0		1	1	files:1	i:1
+sd	237	key li: a step of the log goes on by a later line of its piece, in a month that isn't here	2	3	0		1	1	files:1	li:1
+sd	237	key ls: a step of the log has ended by a line in a month that isn't here	2	2	0		1	1	files:1	ls:1
+sd	237	key lc: a card whose line in the log came long before it, in a month that isn't here	2	3	0		1	1	files:1	lc:1
+sd	237	key lr: a piece of research whose record a line names, in a month that isn't here	2	3	0		1	1	files:1	lr:1
+sd	237	key d: a check filed in a folder whose earlier round isn't here	2	3	0		1	1	files:1	d:1
+sd	237	key case: a critic's view of a gate's case that a graduation ruling not here names	2	3	0		1	1	files:1	case:1
+sd	237	key spr: a verdict on a pull request that a finished plan, not here, names as a sprint	2	3	0		1	1	files:1	spr:1
+sd	237	key br: a verdict on a pull request marked merged now, whose merge was made by hand long ago	2	4	0		1	1	commit:1	br:1
+sd	237	key head: main's head becomes the merge of a pull request that a finished plan, not here, names as a sprint	0	5	0		1	1	files:1 rest:1	spr:1 head:1
+sd	237	key hs: a new handover that an old session's lines, not here, name as the one it wrote	2	3	0		1	1	session:1	hs:1
+sd	237	the newest pull requests: a verdict on one the page keeps, which only an old merge says was merged, and one more is opened, which puts it past the edge	6	7	0		1	1	pull request:1	p:1
+sd	237	the clock: an old file dated ahead by a wrong clock, a step then an hour old, and a push 2½ hours later	2	4	0		1	1	files:1 rest:1	i:1 now:1
+sd	237	the clock: a line of the log dated ahead, in the month of a step then an hour old	2	3	0		0	0		
+sd	237	key kc (new): an old folder's check stops being a cold reading, so its rounds, not here, become a spec's	4	5	0		1	1	files:1	kc:1
+sd	334	a revert of an old commit	0	1315	0	yes	0	0		
+sd	334	a revert of a recent commit	1244	1315	0		0	0		
+sd	334	an old verdict changed	1244	1315	0		0	0		
+sd	334	an old verdict deleted	1244	1315	0		0	0		
+sd	334	an old spec moved to another piece and milestone	0	1315	0	yes	0	0		
+sd	334	an old spec frozen today	0	1316	0	yes	0	0		
+sd	334	an old spec frozen, its day not given	0	1315	0	yes	0	0		
+sd	334	an old spec deleted	1244	1315	0		0	0		
+sd	334	an old ruling changed	1244	1315	0		0	0		
+sd	334	a commit that names an old spec	1243	1315	0		0	0		
+sd	334	a commit that names the spec left out for its size	1243	1315	0		0	0		
+sd	334	a new round for an old spec, in its folder	1244	1316	0		1	1	spec:1	sp:1
+sd	334	a round of an old spec, kept elsewhere	1244	1316	0		1	1	spec:1	sp:1
+sd	334	a verdict on an old pull request, in its folder	1244	1316	0		0	0		
+sd	334	a verdict on an old pull request with no folder yet	1244	1316	0		0	0		
+sd	334	a verdict that tells earlier rounds of old and recent specs	1247	1323	0		5	5	spec:5	sp:5
+sd	334	a cold reading filed today of an old question	1244	1316	0		1	1	files:1	f:1
+sd	334	an old card ruled today	1244	1315	0		1	0		
+sd	334	an old card ruled today, its ruling absent before	1244	1316	0		0	0		
+sd	334	a ruling by proxy	1244	1316	0		0	0		
+sd	334	a deleted file added again	1245	1316	0		0	0		
+sd	334	an old file deleted long ago added again	1244	1315	0		0	0		
+sd	334	an old file renamed	0	1318	0	yes	0	0		
+sd	334	a recent file renamed	1244	1316	0		1	1	spec:1	sp:1
+sd	334	a ledger entry put in the middle	1155	1315	0		0	0		
+sd	334	a ledger entry about last week, at the end	1155	1315	0		0	0		
+sd	334	a long branch of old commits merged today	1250	1321	0		0	0		
+sd	334	a long branch merged inside a build branch, by hand	1247	1318	0		0	0		
+sd	334	a pull request opened, merged, closed and renamed since	1243	1320	0		0	0		
+sd	334	an old merged pull request renamed	1244	1315	0		0	0		
+sd	334	a pull request opened at an old commit, its session old	1276	1321	0		0	0		
+sd	334	a branch rewritten, one deleted, new ones at an old and a new commit	1240	1318	0		0	0		
+sd	334	a session ended, one opened again, one begun long ago	1245	1316	0		0	0		
+sd	334	new lines in the dispatch log	1246	1317	0		0	0		
+sd	334	a new month's dispatch log	1245	1316	0		0	0		
+sd	334	a new piece of research on an old question	1246	1317	0		0	0		
+sd	334	a review file that gains a round	1244	1315	0		2	0		
+sd	334	a second spec file with an old one's number	1010	1316	0		0	0		
+sd	334	opener: a pull request closed unmerged that names an old session	1273	1316	0		0	0		
+sd	334	opener: a pull request merged by squash that names an old session	1274	1317	0		0	0		
+sd	334	opener: an open pull request, its head unsigned, that names an old session	1274	1317	0		0	0		
+sd	334	opener: words of recent pull requests changed to name an old session	1232	1315	0		0	0		
+sd	334	opener: a branch new since at an old commit no record here holds, made by the session a pull request names	1262	1316	0		1	1	session:1	s:1
+sd	334	head: an open pull request moved back to an old commit	1272	1316	0		1	1	commit:1	m:1
+sd	334	session: an old session commits again, starts again and writes a handover	1273	1316	0		0	0		
+sd	334	session: the lines of a recent session name an old one's work	1244	1315	0		0	0		
+sd	334	spec: a verdict on a new pull request whose commits name an old spec	1246	1319	0		1	1	spec:1	sp:1
+sd	334	spec: recent review files changed to name an old spec	1244	1316	0		1	1	spec:1	sp:1
+sd	334	spec: recent rounds filed under an old spec by the number in their name	1245	1316	0		0	0		
+sd	334	card: a card whose own first line names an older ruling's	1244	1315	0		1	0		
+sd	334	who decided: the operating model's version and the ledger change	1155	1316	0		0	0		
+sd	334	size: a new record over 800 KB	0	1316	0	yes	0	0		
+sd	334	size: a record over 800 KB changed	0	1315	0	yes	0	0		
+sd	334	log: a line dated long ago	1244	1315	0		0	0		
+sd	334	words of the owner: the same as an older file's, and new	1244	1315	0		0	0		
+sd	334	size: S-001 changed	0	1315	0	yes	0	0		
+sd	334	size: S-001 changed, header too, with steps that name it	0	1321	0	yes	0	0		
+sd	334	size: one commit touches S-001 and other records	0	1316	0	yes	0	0		
+sd	334	size: a new record over 800 KB, with steps that name it	0	1319	0	yes	0	0		
+sd	334	branch: known only through a new pull request, its head a little older than the list	1244	1318	0		2	2	branch:1 commit:1	b:1 m:1
+sd	334	branch: the same, its pull request closed since	1244	1317	0		1	1	branch:1	b:1
+sd	334	branch: the branch of a recent merged pull request put back at an older commit	1241	1315	0		3	3	branch:3	b:3
+sd	334	branch: a new pull request from a branch at an old commit of main	1246	1317	0		0	0		
+sd	334	size: S-001 says frozen, its day not given	0	1315	0	yes	0	0		
+sd	334	spec: a message with two Spec: lines, the last naming an old spec	1243	1315	0		0	0		
+sd	334	spec: a round behind a byte-order mark that names an old spec	1244	1316	0		1	1	spec:1	sp:1
+sd	334	card: a ruled card's own file changed to name another ruling	1243	1316	0		1	0		
+sd	334	days: a new branch with commits far older than the days here, merged today	1246	1317	0		0	0		
+sd	334	merge: an old commit of main merged again by a pull request	1273	1317	0		1	1	commit:1	m:1
+sd	334	all of them in one push after another	0	1438	0	yes	7	0		
+sd	334	all of them but those that grey everything	0	1435	0	yes	7	0		
+sd	334	the edge: cut exactly at a commit	668	708	0		1	1	spec:1	sp:1
+sd	334	the edge: cut just after it	668	708	0		1	1	spec:1	sp:1
+sd	334	by hand: a verdict on main while its pull request is open, merged since with commits naming an old spec	1245	1320	0		1	1	spec:1 pull request:1	sp:1 p:1
+sd	334	by hand: a round that an older file already told in one line	2	6	0		2	2	files:2	tl:2
+sd	334	third 1a: a spec frozen with no day given, changed and changed back	1274	1320	0		2	2	everything:2	*:2
+sd	334	third 1b: a spec frozen on this very day, changed and changed back	1272	1321	0		3	2	everything:2	*:2
+sd	334	third 1c: an old spec frozen on a day still to come, changed and changed back	2	5	0		1	0		
+sd	334	third 2: an old verdict file tells a round whose own file is here with no verdict yet	2	5	0		1	1	files:1	tl:1
+sd	334	third 3: two files of one spec number, the one here deleted	2	5	0		1	1	spec:1	sp:1
+sd	334	third 3b: the same, the one here renamed behind the old one	1	6	0		2	2	spec:1	sp:1
+sd	334	third 4: a branch not here, of the session a pull request's opener is told by	1276	1322	0		1	1	session:1	s:1
+sd	334	third 5: a merge whose pull request loses all its words, its spec too large to be here	1245	1320	0		1	1	spec:1 pull request:1	sp:1 pm:1
+sd	334	plans: a finished project's plan is not here, and new steps name its milestone and its sprint	3	5	0		2	2	files:1	ms:1
+sd	334	plans: another plan changed to name a finished project's milestone	3	4	0		1	1	files:1	ms:1
+sd	334	sessions: a session of these days whose handover is written since, and one whose lines grow	1274	1319	0		0	0		
+sd	334	new 1: a pull request with no Spec: line gains a commit that names a spec not here; its verdict is on record	3	8	0		2	2	spec:2 pull request:1	sp:2 p:1
+sd	334	new 2a: a handover on record, and its session's end line lands later, with its times and snapshot	1273	1318	0		0	0		
+sd	334	new 2b: a new handover whose session ends by naming an older handover, not here, as the one it wrote	3	5	0		1	1	files:1	f:1
+sd	334	new 3a: a pull request merged into another branch than main, and that branch merged to main later	1278	1323	0		0	0		
+sd	334	new 3b: an old commit, put on another branch by a squash and long on main through it, is given as a pull request merged now	3	7	0		1	0		
+sd	334	new 4: a merge takes a commit out of a branch's fold	1274	1319	0		0	0		
+sd	334	new 5a: a branch deleted and one rewritten, their commits held by nothing else	1273	1321	0		0	0		
+sd	334	new 5b: a branch two pull requests used, one of them old, put back at a commit older than the list	5	6	0		1	1	branch:1	b:1
+sd	334	new 6: a card stops naming its ruling, which an older card names too, and the ruling is reworded	3	5	0		1	1	files:1	card:1
+sd	334	new 7a: a round names a spec no file was here for, and the spec arrives	1272	1318	0		0	0		
+sd	334	new 7b: a pull request names a session with no commit, and its first is on a branch older than the list	1274	1320	0		1	1	session:1	s:1
+sd	334	new 8: a session at work passes 24 hours between the list and the opening	1274	1317	0		0	0		
+sd	334	key a: a step of the log goes on by a file that is here, its adding commit not here and dated later	2	4	0		1	1	files:1	a:1
+sd	334	key i: a step of the log goes on by a file of its piece that isn't here	2	4	0		1	1	files:1	i:1
+sd	334	key li: a step of the log goes on by a later line of its piece, in a month that isn't here	2	3	0		1	1	files:1	li:1
+sd	334	key ls: a step of the log has ended by a line in a month that isn't here	2	2	0		1	1	files:1	ls:1
+sd	334	key lc: a card whose line in the log came long before it, in a month that isn't here	2	3	0		1	1	files:1	lc:1
+sd	334	key lr: a piece of research whose record a line names, in a month that isn't here	2	3	0		1	1	files:1	lr:1
+sd	334	key d: a check filed in a folder whose earlier round isn't here	2	3	0		1	1	files:1	d:1
+sd	334	key case: a critic's view of a gate's case that a graduation ruling not here names	2	3	0		1	1	files:1	case:1
+sd	334	key spr: a verdict on a pull request that a finished plan, not here, names as a sprint	2	3	0		1	1	files:1	spr:1
+sd	334	key br: a verdict on a pull request marked merged now, whose merge was made by hand long ago	2	4	0		1	1	commit:1	br:1
+sd	334	key head: main's head becomes the merge of a pull request that a finished plan, not here, names as a sprint	0	5	0		1	1	files:1 rest:1	spr:1 head:1
+sd	334	key hs: a new handover that an old session's lines, not here, name as the one it wrote	2	3	0		1	1	session:1	hs:1
+sd	334	the newest pull requests: a verdict on one the page keeps, which only an old merge says was merged, and one more is opened, which puts it past the edge	6	7	0		1	1	pull request:1	p:1
+sd	334	the clock: an old file dated ahead by a wrong clock, a step then an hour old, and a push 2½ hours later	2	4	0		1	1	files:1 rest:1	i:1 now:1
+sd	334	the clock: a line of the log dated ahead, in the month of a step then an hour old	2	3	0		0	0		
+sd	334	key kc (new): an old folder's check stops being a cold reading, so its rounds, not here, become a spec's	4	5	0		1	1	files:1	kc:1
+sd	431	a revert of an old commit	0	2234	0	yes	0	0		
+sd	431	a revert of a recent commit	2019	2234	0		0	0		
+sd	431	an old verdict changed	2022	2234	0		0	0		
+sd	431	an old verdict deleted	2022	2234	0		0	0		
+sd	431	an old spec moved to another piece and milestone	0	2234	0	yes	0	0		
+sd	431	an old spec frozen today	0	2235	0	yes	0	0		
+sd	431	an old spec frozen, its day not given	0	2234	0	yes	0	0		
+sd	431	an old spec deleted	2019	2234	0		0	0		
+sd	431	an old ruling changed	2022	2234	0		0	0		
+sd	431	a commit that names an old spec	2021	2234	0		0	0		
+sd	431	a commit that names the spec left out for its size	2021	2234	0		0	0		
+sd	431	a new round for an old spec, in its folder	2022	2235	0		1	1	spec:1	sp:1
+sd	431	a round of an old spec, kept elsewhere	2022	2235	0		1	1	spec:1	sp:1
+sd	431	a verdict on an old pull request, in its folder	2022	2235	0		0	0		
+sd	431	a verdict on an old pull request with no folder yet	2022	2235	0		0	0		
+sd	431	a verdict that tells earlier rounds of old and recent specs	2025	2246	0		9	9	spec:9	sp:9
+sd	431	a cold reading filed today of an old question	2022	2235	0		1	1	files:1	f:1
+sd	431	an old card ruled today	2022	2234	0		1	0		
+sd	431	an old card ruled today, its ruling absent before	2022	2235	0		0	0		
+sd	431	a ruling by proxy	2022	2235	0		0	0		
+sd	431	a file with the same words as an old one	2022	2234	0		0	0		
+sd	431	a deleted file added again	2020	2235	0		0	0		
+sd	431	an old file deleted long ago added again	2022	2234	0		0	0		
+sd	431	an old file renamed	0	2237	0	yes	0	0		
+sd	431	a recent file renamed	2019	2235	0		0	0		
+sd	431	a ledger entry put in the middle	1927	2234	0		0	0		
+sd	431	a ledger entry about last week, at the end	1927	2234	0		0	0		
+sd	431	a long branch of old commits merged today	2028	2240	0		0	0		
+sd	431	a long branch merged inside a build branch, by hand	2025	2237	0		0	0		
+sd	431	a pull request opened, merged, closed and renamed since	2002	2239	0		0	0		
+sd	431	an old merged pull request renamed	2022	2234	0		0	0		
+sd	431	an old closed pull request opened again	2022	2234	0		0	0		
+sd	431	a pull request opened at an old commit, its session old	2055	2240	0		1	1	commit:1	m:1
+sd	431	a branch rewritten, one deleted, new ones at an old and a new commit	2020	2237	0		0	0		
+sd	431	a session ended, one opened again, one begun long ago	2023	2235	0		0	0		
+sd	431	a review in the folder of an old experiment	2023	2235	0		1	1	files:1	x:1
+sd	431	new lines in the dispatch log	2024	2236	0		0	0		
+sd	431	a new month's dispatch log	2023	2235	0		0	0		
+sd	431	a new piece of research on an old question	2024	2236	0		0	0		
+sd	431	a review file that gains a round	2021	2237	0		0	0		
+sd	431	a second spec file with an old one's number	1439	2235	0		0	0		
+sd	431	opener: a pull request closed unmerged that names an old session	2051	2235	0		0	0		
+sd	431	opener: a pull request merged by squash that names an old session	2052	2236	0		0	0		
+sd	431	opener: an open pull request, its head unsigned, that names an old session	2052	2236	0		0	0		
+sd	431	opener: words of recent pull requests changed to name an old session	1964	2234	0		0	0		
+sd	431	opener: a branch new since at an old commit no record here holds, made by the session a pull request names	2021	2235	0		1	1	session:1	s:1
+sd	431	head: an open pull request moved back to an old commit	2050	2235	0		1	1	commit:1	m:1
+sd	431	session: an old session commits again, starts again and writes a handover	2051	2235	0		0	0		
+sd	431	session: the lines of a recent session name an old one's work	2022	2234	0		0	0		
+sd	431	spec: a verdict on a new pull request whose commits name an old spec	2024	2238	0		1	1	spec:1	sp:1
+sd	431	spec: recent review files changed to name an old spec	2022	2237	0		3	3	spec:3	sp:3
+sd	431	spec: recent rounds filed under an old spec by the number in their name	2023	2235	0		0	0		
+sd	431	card: a card whose own first line names an older ruling's	2022	2234	0		1	0		
+sd	431	who decided: the operating model's version and the ledger change	1927	2235	0		0	0		
+sd	431	size: a new record over 800 KB	0	2235	0	yes	0	0		
+sd	431	size: a record over 800 KB changed	0	2234	0	yes	0	0		
+sd	431	log: a line dated long ago	2022	2234	0		0	0		
+sd	431	words of the owner: the same as an older file's, and new	2022	2234	0		0	0		
+sd	431	an experiment’s check in a folder of its id, the experiment changed	2023	2235	0		0	0		
+sd	431	size: S-001 changed	0	2234	0	yes	0	0		
+sd	431	size: S-001 changed, header too, with steps that name it	0	2240	0	yes	0	0		
+sd	431	size: one commit touches S-001 and other records	0	2235	0	yes	0	0		
+sd	431	size: a new record over 800 KB, with steps that name it	0	2238	0	yes	0	0		
+sd	431	branch: known only through a new pull request, its head a little older than the list	2022	2237	0		2	2	branch:1 commit:1	b:1 m:1
+sd	431	branch: the same, its pull request closed since	2022	2236	0		1	1	branch:1	b:1
+sd	431	branch: the branch of a recent merged pull request put back at an older commit	2021	2234	0		1	1	branch:1	b:1
+sd	431	branch: a new pull request from a branch at an old commit of main	2024	2236	0		0	0		
+sd	431	size: S-001 says frozen, its day not given	0	2234	0	yes	0	0		
+sd	431	spec: a message with two Spec: lines, the last naming an old spec	2021	2234	0		0	0		
+sd	431	spec: a round behind a byte-order mark that names an old spec	2022	2235	0		1	1	spec:1	sp:1
+sd	431	days: a new branch with commits far older than the days here, merged today	2024	2236	0		0	0		
+sd	431	merge: an old commit of main merged again by a pull request	2051	2236	0		1	1	commit:1	m:1
+sd	431	all of them in one push after another	0	2366	0	yes	5	0		
+sd	431	all of them but those that grey everything	0	2359	0	yes	5	0		
+sd	431	the edge: cut exactly at a commit	1209	1356	0		1	1	spec:1	sp:1
+sd	431	the edge: cut just after it	1209	1356	0		1	1	spec:1	sp:1
+sd	431	by hand: a verdict on main while its pull request is open, merged since with commits naming an old spec	2023	2239	0		1	1	spec:1 pull request:1	sp:1 p:1
+sd	431	by hand: a round that an older file already told in one line	2	6	0		2	2	files:2	tl:2
+sd	431	third 1a: a spec frozen with no day given, changed and changed back	2052	2239	0		2	2	everything:2	*:2
+sd	431	third 1b: a spec frozen on this very day, changed and changed back	2050	2240	0		3	2	everything:2	*:2
+sd	431	third 1c: an old spec frozen on a day still to come, changed and changed back	2	5	0		1	0		
+sd	431	third 2: an old verdict file tells a round whose own file is here with no verdict yet	2	5	0		1	1	files:1	tl:1
+sd	431	third 3: two files of one spec number, the one here deleted	2	5	0		1	1	spec:1	sp:1
+sd	431	third 3b: the same, the one here renamed behind the old one	1	6	0		2	2	spec:1	sp:1
+sd	431	third 4: a branch not here, of the session a pull request's opener is told by	2054	2241	0		1	1	session:1	s:1
+sd	431	third 5: a merge whose pull request loses all its words, its spec too large to be here	2023	2239	0		1	1	spec:1 pull request:1	sp:1 pm:1
+sd	431	plans: a finished project's plan is not here, and new steps name its milestone and its sprint	3	5	0		2	2	files:1	ms:1
+sd	431	plans: another plan changed to name a finished project's milestone	3	4	0		1	1	files:1	ms:1
+sd	431	sessions: a session of these days whose handover is written since, and one whose lines grow	2052	2238	0		0	0		
+sd	431	new 1: a pull request with no Spec: line gains a commit that names a spec not here; its verdict is on record	3	8	0		2	2	spec:2 pull request:1	sp:2 p:1
+sd	431	new 2a: a handover on record, and its session's end line lands later, with its times and snapshot	2051	2237	0		0	0		
+sd	431	new 2b: a new handover whose session ends by naming an older handover, not here, as the one it wrote	3	5	0		1	1	files:1	f:1
+sd	431	new 3a: a pull request merged into another branch than main, and that branch merged to main later	2056	2242	0		0	0		
+sd	431	new 3b: an old commit, put on another branch by a squash and long on main through it, is given as a pull request merged now	3	7	0		1	0		
+sd	431	new 4: a merge takes a commit out of a branch's fold	2052	2238	0		0	0		
+sd	431	new 5a: a branch deleted and one rewritten, their commits held by nothing else	2051	2240	0		0	0		
+sd	431	new 5b: a branch two pull requests used, one of them old, put back at a commit older than the list	5	6	0		1	1	branch:1	b:1
+sd	431	new 6: a card stops naming its ruling, which an older card names too, and the ruling is reworded	3	5	0		1	1	files:1	card:1
+sd	431	new 7a: a round names a spec no file was here for, and the spec arrives	2050	2237	0		0	0		
+sd	431	new 7b: a pull request names a session with no commit, and its first is on a branch older than the list	2052	2239	0		1	1	session:1	s:1
+sd	431	new 8: a session at work passes 24 hours between the list and the opening	2052	2236	0		0	0		
+sd	431	key a: a step of the log goes on by a file that is here, its adding commit not here and dated later	2	4	0		1	1	files:1	a:1
+sd	431	key i: a step of the log goes on by a file of its piece that isn't here	2	4	0		1	1	files:1	i:1
+sd	431	key li: a step of the log goes on by a later line of its piece, in a month that isn't here	2	3	0		1	1	files:1	li:1
+sd	431	key ls: a step of the log has ended by a line in a month that isn't here	2	2	0		1	1	files:1	ls:1
+sd	431	key lc: a card whose line in the log came long before it, in a month that isn't here	2	3	0		1	1	files:1	lc:1
+sd	431	key lr: a piece of research whose record a line names, in a month that isn't here	2	3	0		1	1	files:1	lr:1
+sd	431	key d: a check filed in a folder whose earlier round isn't here	2	3	0		1	1	files:1	d:1
+sd	431	key case: a critic's view of a gate's case that a graduation ruling not here names	2	3	0		1	1	files:1	case:1
+sd	431	key spr: a verdict on a pull request that a finished plan, not here, names as a sprint	2	3	0		1	1	files:1	spr:1
+sd	431	key br: a verdict on a pull request marked merged now, whose merge was made by hand long ago	2	4	0		1	1	commit:1	br:1
+sd	431	key head: main's head becomes the merge of a pull request that a finished plan, not here, names as a sprint	0	5	0		1	1	files:1 rest:1	spr:1 head:1
+sd	431	key hs: a new handover that an old session's lines, not here, name as the one it wrote	2	3	0		1	1	session:1	hs:1
+sd	431	the newest pull requests: a verdict on one the page keeps, which only an old merge says was merged, and one more is opened, which puts it past the edge	6	7	0		1	1	pull request:1	p:1
+sd	431	the clock: an old file dated ahead by a wrong clock, a step then an hour old, and a push 2½ hours later	2	4	0		1	1	files:1 rest:1	i:1 now:1
+sd	431	the clock: a line of the log dated ahead, in the month of a step then an hour old	2	3	0		0	0		
+sd	431	key kc (new): an old folder's check stops being a cold reading, so its rounds, not here, become a spec's	4	5	0		1	1	files:1	kc:1
+sd	528	a revert of an old commit	0	1831	0	yes	0	0		
+sd	528	a revert of a recent commit	1662	1831	0		0	0		
+sd	528	an old verdict changed	1666	1831	0		0	0		
+sd	528	an old verdict deleted	1666	1831	0		0	0		
+sd	528	an old spec moved to another piece and milestone	0	1831	0	yes	0	0		
+sd	528	an old spec frozen today	0	1832	0	yes	0	0		
+sd	528	an old spec frozen, its day not given	0	1831	0	yes	0	0		
+sd	528	an old spec deleted	1662	1831	0		0	0		
+sd	528	an old ruling changed	1666	1831	0		0	0		
+sd	528	a commit that names an old spec	1665	1831	0		0	0		
+sd	528	a commit that names the spec left out for its size	1665	1831	0		0	0		
+sd	528	a new round for an old spec, in its folder	1666	1832	0		1	1	spec:1	sp:1
+sd	528	a round of an old spec, kept elsewhere	1666	1832	0		1	1	spec:1	sp:1
+sd	528	a verdict on an old pull request, in its folder	1666	1832	0		1	1	pull request:1	p:1
+sd	528	a verdict on an old pull request with no folder yet	1666	1832	0		0	0		
+sd	528	a verdict that tells earlier rounds of old and recent specs	1669	1843	0		9	9	spec:9	sp:9
+sd	528	an old question answered today	1666	1832	0		0	0		
+sd	528	a cold reading filed today of an old question	1666	1832	0		1	1	files:1	f:1
+sd	528	an old card ruled today	1666	1831	0		1	0		
+sd	528	an old card ruled today, its ruling absent before	1666	1832	0		0	0		
+sd	528	a ruling by proxy	1666	1832	0		0	0		
+sd	528	a file with the same words as an old one	1666	1831	0		0	0		
+sd	528	a deleted file added again	1663	1832	0		0	0		
+sd	528	an old file deleted long ago added again	1666	1831	0		0	0		
+sd	528	an old file renamed	0	1834	0	yes	1	0		
+sd	528	a recent file renamed	1662	1832	0		0	0		
+sd	528	a ledger entry put in the middle	1639	1831	0		0	0		
+sd	528	a ledger entry about last week, at the end	1639	1831	0		0	0		
+sd	528	a long branch of old commits merged today	1672	1837	0		0	0		
+sd	528	a long branch merged inside a build branch, by hand	1669	1834	0		0	0		
+sd	528	a pull request opened, merged, closed and renamed since	1666	1836	0		0	0		
+sd	528	an old merged pull request renamed	1666	1831	0		0	0		
+sd	528	an old closed pull request opened again	1666	1831	0		0	0		
+sd	528	a pull request opened at an old commit, its session old	1681	1837	0		1	1	commit:1	m:1
+sd	528	a branch rewritten, one deleted, new ones at an old and a new commit	1665	1833	0		0	0		
+sd	528	a session ended, one opened again, one begun long ago	1667	1832	0		0	0		
+sd	528	a review in the folder of an old experiment	1667	1832	0		1	1	files:1	x:1
+sd	528	a critic's view of an old gate	1662	1832	0		0	0		
+sd	528	new lines in the dispatch log	1668	1833	0		0	0		
+sd	528	a new month's dispatch log	1667	1832	0		0	0		
+sd	528	a new piece of research on an old question	1668	1833	0		0	0		
+sd	528	a review file that gains a round	1664	1834	0		0	0		
+sd	528	a second spec file with an old one's number	1189	1832	0		0	0		
+sd	528	opener: a pull request closed unmerged that names an old session	1677	1832	0		0	0		
+sd	528	opener: a pull request merged by squash that names an old session	1678	1833	0		0	0		
+sd	528	opener: an open pull request, its head unsigned, that names an old session	1678	1833	0		0	0		
+sd	528	opener: words of recent pull requests changed to name an old session	1653	1831	0		0	0		
+sd	528	opener: a branch new since at an old commit no record here holds, made by the session a pull request names	1667	1832	0		1	1	session:1	s:1
+sd	528	head: an open pull request moved back to an old commit	1672	1830	0		0	0		
+sd	528	session: an old session commits again, starts again and writes a handover	1677	1832	0		0	0		
+sd	528	session: the lines of a recent session name an old one's work	1666	1831	0		0	0		
+sd	528	spec: a verdict on a new pull request whose commits name an old spec	1668	1835	0		1	1	spec:1	sp:1
+sd	528	spec: recent review files changed to name an old spec	1666	1834	0		3	3	spec:3	sp:3
+sd	528	spec: recent rounds filed under an old spec by the number in their name	1667	1832	0		0	0		
+sd	528	card: a card whose own first line names an older ruling's	1666	1831	0		1	0		
+sd	528	who decided: the operating model's version and the ledger change	1639	1832	0		0	0		
+sd	528	size: a new record over 800 KB	0	1832	0	yes	0	0		
+sd	528	size: a record over 800 KB changed	0	1831	0	yes	0	0		
+sd	528	log: a line dated long ago	1666	1831	0		0	0		
+sd	528	words of the owner: the same as an older file's, and new	1666	1831	0		0	0		
+sd	528	an experiment’s check in a folder of its id, the experiment changed	1667	1832	0		0	0		
+sd	528	size: S-001 changed	0	1831	0	yes	0	0		
+sd	528	size: S-001 changed, header too, with steps that name it	0	1837	0	yes	0	0		
+sd	528	size: one commit touches S-001 and other records	0	1832	0	yes	0	0		
+sd	528	size: a new record over 800 KB, with steps that name it	0	1835	0	yes	0	0		
+sd	528	branch: known only through a new pull request, its head a little older than the list	1666	1834	0		2	2	branch:1 commit:1	b:1 m:1
+sd	528	branch: the same, its pull request closed since	1666	1833	0		1	1	branch:1	b:1
+sd	528	branch: the branch of a recent merged pull request put back at an older commit	1664	1831	0		2	2	branch:2	b:2
+sd	528	branch: a new pull request from a branch at an old commit of main	1668	1833	0		0	0		
+sd	528	size: S-001 says frozen, its day not given	0	1831	0	yes	0	0		
+sd	528	spec: a message with two Spec: lines, the last naming an old spec	1665	1831	0		0	0		
+sd	528	spec: a round behind a byte-order mark that names an old spec	1666	1832	0		1	1	spec:1	sp:1
+sd	528	card: a ruled card's own file changed to name another ruling	1665	1832	0		1	0		
+sd	528	days: a new branch with commits far older than the days here, merged today	1668	1833	0		0	0		
+sd	528	merge: an old commit of main merged again by a pull request	1677	1833	0		1	1	commit:1	m:1
+sd	528	all of them in one push after another	0	1968	0	yes	7	0		
+sd	528	all of them but those that grey everything	0	1961	0	yes	7	0		
+sd	528	the edge: cut exactly at a commit	451	461	0		1	1	spec:1	sp:1
+sd	528	the edge: cut just after it	451	461	0		1	1	spec:1	sp:1
+sd	528	by hand: a verdict on main while its pull request is open, merged since with commits naming an old spec	1667	1836	0		1	1	spec:1 pull request:1	sp:1 p:1
+sd	528	by hand: a round that an older file already told in one line	2	6	0		2	2	files:2	tl:2
+sd	528	third 1a: a spec frozen with no day given, changed and changed back	1678	1836	0		2	2	everything:2	*:2
+sd	528	third 1b: a spec frozen on this very day, changed and changed back	1676	1837	0		3	2	everything:2	*:2
+sd	528	third 1c: an old spec frozen on a day still to come, changed and changed back	2	5	0		1	0		
+sd	528	third 2: an old verdict file tells a round whose own file is here with no verdict yet	2	5	0		1	1	files:1	tl:1
+sd	528	third 3: two files of one spec number, the one here deleted	2	5	0		1	1	spec:1	sp:1
+sd	528	third 3b: the same, the one here renamed behind the old one	1	6	0		2	2	spec:1	sp:1
+sd	528	third 4: a branch not here, of the session a pull request's opener is told by	1680	1838	0		1	1	session:1	s:1
+sd	528	third 5: a merge whose pull request loses all its words, its spec too large to be here	1667	1836	0		1	1	spec:1 pull request:1	sp:1 pm:1
+sd	528	plans: a finished project's plan is not here, and new steps name its milestone and its sprint	3	5	0		2	2	files:1	ms:1
+sd	528	plans: another plan changed to name a finished project's milestone	3	4	0		1	1	files:1	ms:1
+sd	528	sessions: a session of these days whose handover is written since, and one whose lines grow	1678	1835	0		0	0		
+sd	528	new 1: a pull request with no Spec: line gains a commit that names a spec not here; its verdict is on record	3	8	0		2	2	spec:2 pull request:1	sp:2 p:1
+sd	528	new 2a: a handover on record, and its session's end line lands later, with its times and snapshot	1677	1834	0		0	0		
+sd	528	new 2b: a new handover whose session ends by naming an older handover, not here, as the one it wrote	3	5	0		1	1	files:1	f:1
+sd	528	new 3a: a pull request merged into another branch than main, and that branch merged to main later	1682	1839	0		0	0		
+sd	528	new 3b: an old commit, put on another branch by a squash and long on main through it, is given as a pull request merged now	3	7	0		1	0		
+sd	528	new 4: a merge takes a commit out of a branch's fold	1678	1835	0		0	0		
+sd	528	new 5a: a branch deleted and one rewritten, their commits held by nothing else	1677	1837	0		0	0		
+sd	528	new 5b: a branch two pull requests used, one of them old, put back at a commit older than the list	5	6	0		1	1	branch:1	b:1
+sd	528	new 6: a card stops naming its ruling, which an older card names too, and the ruling is reworded	3	5	0		1	1	files:1	card:1
+sd	528	new 7a: a round names a spec no file was here for, and the spec arrives	1676	1834	0		0	0		
+sd	528	new 7b: a pull request names a session with no commit, and its first is on a branch older than the list	1678	1836	0		1	1	session:1	s:1
+sd	528	new 8: a session at work passes 24 hours between the list and the opening	1678	1833	0		0	0		
+sd	528	key a: a step of the log goes on by a file that is here, its adding commit not here and dated later	2	4	0		1	1	files:1	a:1
+sd	528	key i: a step of the log goes on by a file of its piece that isn't here	2	4	0		1	1	files:1	i:1
+sd	528	key li: a step of the log goes on by a later line of its piece, in a month that isn't here	2	3	0		1	1	files:1	li:1
+sd	528	key ls: a step of the log has ended by a line in a month that isn't here	2	2	0		1	1	files:1	ls:1
+sd	528	key lc: a card whose line in the log came long before it, in a month that isn't here	2	3	0		1	1	files:1	lc:1
+sd	528	key lr: a piece of research whose record a line names, in a month that isn't here	2	3	0		1	1	files:1	lr:1
+sd	528	key d: a check filed in a folder whose earlier round isn't here	2	3	0		1	1	files:1	d:1
+sd	528	key case: a critic's view of a gate's case that a graduation ruling not here names	2	3	0		1	1	files:1	case:1
+sd	528	key spr: a verdict on a pull request that a finished plan, not here, names as a sprint	2	3	0		1	1	files:1	spr:1
+sd	528	key br: a verdict on a pull request marked merged now, whose merge was made by hand long ago	2	4	0		1	1	commit:1	br:1
+sd	528	key head: main's head becomes the merge of a pull request that a finished plan, not here, names as a sprint	0	5	0		1	1	files:1 rest:1	spr:1 head:1
+sd	528	key hs: a new handover that an old session's lines, not here, name as the one it wrote	2	3	0		1	1	session:1	hs:1
+sd	528	the newest pull requests: a verdict on one the page keeps, which only an old merge says was merged, and one more is opened, which puts it past the edge	6	7	0		1	1	pull request:1	p:1
+sd	528	the clock: an old file dated ahead by a wrong clock, a step then an hour old, and a push 2½ hours later	2	4	0		1	1	files:1 rest:1	i:1 now:1
+sd	528	the clock: a line of the log dated ahead, in the month of a step then an hour old	2	3	0		0	0		
+sd	528	key kc (new): an old folder's check stops being a cold reading, so its rounds, not here, become a spec's	4	5	0		1	1	files:1	kc:1
+sd	625	a revert of an old commit	0	1747	0	yes	0	0		
+sd	625	a revert of a recent commit	1692	1747	0		0	0		
+sd	625	an old verdict changed	1696	1747	0		0	0		
+sd	625	an old verdict deleted	1696	1747	0		0	0		
+sd	625	an old spec moved to another piece and milestone	0	1747	0	yes	0	0		
+sd	625	an old spec frozen today	0	1748	0	yes	0	0		
+sd	625	an old spec frozen, its day not given	0	1747	0	yes	0	0		
+sd	625	an old spec deleted	1692	1747	0		0	0		
+sd	625	an old ruling changed	1696	1747	0		0	0		
+sd	625	a commit that names an old spec	1695	1747	0		0	0		
+sd	625	a commit that names the spec left out for its size	1695	1747	0		0	0		
+sd	625	a new round for an old spec, in its folder	1696	1748	0		1	1	spec:1	sp:1
+sd	625	a round of an old spec, kept elsewhere	1696	1748	0		1	1	spec:1	sp:1
+sd	625	a verdict on an old pull request, in its folder	1696	1748	0		1	1	pull request:1	p:1
+sd	625	a verdict on an old pull request with no folder yet	1696	1748	0		1	1	pull request:1	p:1
+sd	625	a verdict that tells earlier rounds of old and recent specs	1699	1759	0		9	9	spec:9	sp:9
+sd	625	a cold reading filed today of an old question	1696	1748	0		1	1	files:1	f:1
+sd	625	an old card ruled today	1696	1747	0		1	0		
+sd	625	an old card ruled today, its ruling absent before	1696	1748	0		0	0		
+sd	625	a ruling by proxy	1696	1748	0		0	0		
+sd	625	a file with the same words as an old one	1696	1747	0		0	0		
+sd	625	a deleted file added again	1693	1748	0		0	0		
+sd	625	an old file deleted long ago added again	1696	1747	0		0	0		
+sd	625	an old file renamed	0	1750	0	yes	1	0		
+sd	625	a recent file renamed	1692	1748	0		0	0		
+sd	625	a ledger entry put in the middle	1695	1747	0		0	0		
+sd	625	a ledger entry about last week, at the end	1695	1747	0		0	0		
+sd	625	a long branch of old commits merged today	1702	1753	0		0	0		
+sd	625	a long branch merged inside a build branch, by hand	1699	1750	0		0	0		
+sd	625	a pull request opened, merged, closed and renamed since	1696	1752	0		0	0		
+sd	625	an old merged pull request renamed	1696	1747	0		0	0		
+sd	625	an old closed pull request opened again	1696	1747	0		0	0		
+sd	625	a pull request opened at an old commit, its session old	1699	1753	0		3	3	session:2	s:2
+sd	625	a branch rewritten, one deleted, new ones at an old and a new commit	1694	1749	0		0	0		
+sd	625	a session ended, one opened again, one begun long ago	1693	1749	0		2	1	session:1	s:1
+sd	625	a review in the folder of an old experiment	1697	1748	0		1	1	files:1	x:1
+sd	625	a critic's view of an old gate	1692	1748	0		0	0		
+sd	625	new lines in the dispatch log	1698	1749	0		0	0		
+sd	625	a new month's dispatch log	1697	1748	0		0	0		
+sd	625	a new piece of research on an old question	1698	1749	0		0	0		
+sd	625	a review file that gains a round	1694	1750	0		3	0		
+sd	625	the plan's milestones changed	1625	1747	0		0	0		
+sd	625	a second spec file with an old one's number	1316	1748	0		0	0		
+sd	625	opener: a pull request closed unmerged that names an old session	1696	1748	0		1	1	session:1	s:1
+sd	625	opener: a pull request merged by squash that names an old session	1697	1749	0		1	1	session:1	s:1
+sd	625	opener: an open pull request, its head unsigned, that names an old session	1697	1749	0		1	1	session:1	s:1
+sd	625	opener: words of recent pull requests changed to name an old session	1671	1747	0		0	0		
+sd	625	opener: a branch new since at an old commit no record here holds, made by the session a pull request names	1683	1748	0		1	1	session:1	s:1
+sd	625	head: an open pull request moved back to an old commit	1696	1748	0		1	1	commit:1	m:1
+sd	625	session: an old session commits again, starts again and writes a handover	1697	1749	0		1	1	session:1	s:1
+sd	625	session: the lines of a recent session name an old one's work	1696	1747	0		0	0		
+sd	625	spec: a verdict on a new pull request whose commits name an old spec	1698	1751	0		1	1	spec:1	sp:1
+sd	625	spec: recent review files changed to name an old spec	1696	1747	0		0	0		
+sd	625	spec: recent rounds filed under an old spec by the number in their name	1697	1748	0		0	0		
+sd	625	card: a card whose own first line names an older ruling's	1696	1747	0		1	0		
+sd	625	who decided: the operating model's version and the ledger change	1695	1748	0		0	0		
+sd	625	size: a new record over 800 KB	0	1748	0	yes	0	0		
+sd	625	size: a record over 800 KB changed	0	1747	0	yes	0	0		
+sd	625	log: a line dated long ago	1696	1747	0		0	0		
+sd	625	sprint: a plan names an old pull request as a sprint	1690	1747	0		0	0		
+sd	625	words of the owner: the same as an older file's, and new	1696	1747	0		0	0		
+sd	625	an experiment’s check in a folder of its id, the experiment changed	1697	1748	0		0	0		
+sd	625	size: S-001 changed	0	1747	0	yes	0	0		
+sd	625	size: S-001 changed, header too, with steps that name it	0	1753	0	yes	0	0		
+sd	625	size: one commit touches S-001 and other records	0	1748	0	yes	0	0		
+sd	625	size: a new record over 800 KB, with steps that name it	0	1751	0	yes	0	0		
+sd	625	branch: known only through a new pull request, its head a little older than the list	1696	1750	0		2	2	branch:1 commit:1	b:1 m:1
+sd	625	branch: the same, its pull request closed since	1696	1749	0		1	1	branch:1	b:1
+sd	625	branch: the branch of a recent merged pull request put back at an older commit	1694	1747	0		2	2	branch:2	b:2
+sd	625	branch: a new pull request from a branch at an old commit of main	1698	1749	0		0	0		
+sd	625	size: S-001 says frozen, its day not given	0	1747	0	yes	0	0		
+sd	625	spec: a message with two Spec: lines, the last naming an old spec	1695	1747	0		0	0		
+sd	625	spec: a round behind a byte-order mark that names an old spec	1696	1748	0		1	1	spec:1	sp:1
+sd	625	card: a ruled card's own file changed to name another ruling	1695	1748	0		0	0		
+sd	625	days: a new branch with commits far older than the days here, merged today	1698	1749	0		0	0		
+sd	625	merge: an old commit of main merged again by a pull request	1697	1749	0		1	1	commit:1	m:1
+sd	625	all of them in one push after another	0	1884	0	yes	14	0		
+sd	625	all of them but those that grey everything	0	1877	0	yes	14	0		
+sd	625	the edge: cut exactly at a commit	612	614	0		1	1	spec:1	sp:1
+sd	625	the edge: cut just after it	612	614	0		1	1	spec:1	sp:1
+sd	625	by hand: a verdict on main while its pull request is open, merged since with commits naming an old spec	1697	1752	0		1	1	spec:1 pull request:1	sp:1 p:1
+sd	625	by hand: a round that an older file already told in one line	2	6	0		2	2	files:2	tl:2
+sd	625	third 1a: a spec frozen with no day given, changed and changed back	1698	1752	0		2	2	everything:2	*:2
+sd	625	third 1b: a spec frozen on this very day, changed and changed back	1696	1753	0		3	2	everything:2	*:2
+sd	625	third 1c: an old spec frozen on a day still to come, changed and changed back	2	5	0		1	0		
+sd	625	third 2: an old verdict file tells a round whose own file is here with no verdict yet	2	5	0		1	1	files:1	tl:1
+sd	625	third 3: two files of one spec number, the one here deleted	2	5	0		1	1	spec:1	sp:1
+sd	625	third 3b: the same, the one here renamed behind the old one	1	6	0		2	2	spec:1	sp:1
+sd	625	third 4: a branch not here, of the session a pull request's opener is told by	1700	1754	0		1	1	session:1	s:1
+sd	625	third 5: a merge whose pull request loses all its words, its spec too large to be here	1697	1752	0		1	1	spec:1 pull request:1	sp:1 pm:1
+sd	625	plans: a finished project's plan is not here, and new steps name its milestone and its sprint	3	5	0		2	2	files:1	ms:1
+sd	625	plans: another plan changed to name a finished project's milestone	3	4	0		1	1	files:1	ms:1
+sd	625	sessions: a session of these days whose handover is written since, and one whose lines grow	1698	1751	0		0	0		
+sd	625	new 1: a pull request with no Spec: line gains a commit that names a spec not here; its verdict is on record	3	8	0		2	2	spec:2 pull request:1	sp:2 p:1
+sd	625	new 2a: a handover on record, and its session's end line lands later, with its times and snapshot	1697	1750	0		0	0		
+sd	625	new 2b: a new handover whose session ends by naming an older handover, not here, as the one it wrote	3	5	0		1	1	files:1	f:1
+sd	625	new 3a: a pull request merged into another branch than main, and that branch merged to main later	1702	1755	0		0	0		
+sd	625	new 3b: an old commit, put on another branch by a squash and long on main through it, is given as a pull request merged now	3	7	0		1	0		
+sd	625	new 4: a merge takes a commit out of a branch's fold	1698	1751	0		0	0		
+sd	625	new 5a: a branch deleted and one rewritten, their commits held by nothing else	1697	1753	0		0	0		
+sd	625	new 5b: a branch two pull requests used, one of them old, put back at a commit older than the list	5	6	0		1	1	branch:1	b:1
+sd	625	new 6: a card stops naming its ruling, which an older card names too, and the ruling is reworded	3	5	0		1	1	files:1	card:1
+sd	625	new 7a: a round names a spec no file was here for, and the spec arrives	1696	1750	0		0	0		
+sd	625	new 7b: a pull request names a session with no commit, and its first is on a branch older than the list	1698	1752	0		1	1	session:1	s:1
+sd	625	new 8: a session at work passes 24 hours between the list and the opening	1698	1749	0		0	0		
+sd	625	key a: a step of the log goes on by a file that is here, its adding commit not here and dated later	2	4	0		1	1	files:1	a:1
+sd	625	key i: a step of the log goes on by a file of its piece that isn't here	2	4	0		1	1	files:1	i:1
+sd	625	key li: a step of the log goes on by a later line of its piece, in a month that isn't here	2	3	0		1	1	files:1	li:1
+sd	625	key ls: a step of the log has ended by a line in a month that isn't here	2	2	0		1	1	files:1	ls:1
+sd	625	key lc: a card whose line in the log came long before it, in a month that isn't here	2	3	0		1	1	files:1	lc:1
+sd	625	key lr: a piece of research whose record a line names, in a month that isn't here	2	3	0		1	1	files:1	lr:1
+sd	625	key d: a check filed in a folder whose earlier round isn't here	2	3	0		1	1	files:1	d:1
+sd	625	key case: a critic's view of a gate's case that a graduation ruling not here names	2	3	0		1	1	files:1	case:1
+sd	625	key spr: a verdict on a pull request that a finished plan, not here, names as a sprint	2	3	0		1	1	files:1	spr:1
+sd	625	key br: a verdict on a pull request marked merged now, whose merge was made by hand long ago	2	4	0		1	1	commit:1	br:1
+sd	625	key head: main's head becomes the merge of a pull request that a finished plan, not here, names as a sprint	0	5	0		1	1	files:1 rest:1	spr:1 head:1
+sd	625	key hs: a new handover that an old session's lines, not here, name as the one it wrote	2	3	0		1	1	session:1	hs:1
+sd	625	the newest pull requests: a verdict on one the page keeps, which only an old merge says was merged, and one more is opened, which puts it past the edge	6	7	0		1	1	pull request:1	p:1
+sd	625	the clock: an old file dated ahead by a wrong clock, a step then an hour old, and a push 2½ hours later	2	4	0		1	1	files:1 rest:1	i:1 now:1
+sd	625	the clock: a line of the log dated ahead, in the month of a step then an hour old	2	3	0		0	0		
+sd	625	key kc (new): an old folder's check stops being a cold reading, so its rounds, not here, become a spec's	4	5	0		1	1	files:1	kc:1
+sd	721	a revert of an old commit	0	1319	0	yes	0	0		
+sd	721	a revert of a recent commit	1303	1319	0		0	0		
+sd	721	an old verdict changed	1303	1319	0		0	0		
+sd	721	an old verdict deleted	1303	1319	0		0	0		
+sd	721	an old spec moved to another piece and milestone	0	1319	0	yes	0	0		
+sd	721	an old spec frozen today	0	1320	0	yes	0	0		
+sd	721	an old spec frozen, its day not given	0	1319	0	yes	0	0		
+sd	721	an old spec deleted	1303	1319	0		0	0		
+sd	721	an old ruling changed	1305	1319	0		0	0		
+sd	721	a commit that names an old spec	1304	1319	0		0	0		
+sd	721	a commit that names the spec left out for its size	1304	1319	0		0	0		
+sd	721	a new round for an old spec, in its folder	1305	1320	0		1	1	spec:1	sp:1
+sd	721	a round of an old spec, kept elsewhere	1305	1320	0		1	1	spec:1	sp:1
+sd	721	a verdict on an old pull request, in its folder	1305	1320	0		1	1	pull request:1	p:1
+sd	721	a verdict on an old pull request with no folder yet	1305	1320	0		1	1	pull request:1	p:1
+sd	721	a verdict that tells earlier rounds of old and recent specs	1308	1331	0		9	9	spec:9	sp:9
+sd	721	an old question answered today	1307	1321	0		0	0		
+sd	721	a cold reading filed today of an old question	1305	1320	0		1	1	files:1	f:1
+sd	721	an old card ruled today	1305	1319	0		1	0		
+sd	721	an old card ruled today, its ruling absent before	1305	1320	0		0	0		
+sd	721	a ruling by proxy	1305	1320	0		0	0		
+sd	721	a file with the same words as an old one	1305	1319	0		0	0		
+sd	721	a deleted file added again	1304	1320	0		0	0		
+sd	721	an old file deleted long ago added again	1305	1319	0		0	0		
+sd	721	an old file renamed	0	1322	0	yes	1	0		
+sd	721	a recent file renamed	1305	1320	0		0	0		
+sd	721	a ledger entry put in the middle	1301	1319	0		0	0		
+sd	721	a ledger entry about last week, at the end	1301	1319	0		0	0		
+sd	721	a long branch of old commits merged today	1311	1325	0		0	0		
+sd	721	a long branch merged inside a build branch, by hand	1308	1322	0		0	0		
+sd	721	a pull request opened, merged, closed and renamed since	1305	1324	0		0	0		
+sd	721	an old merged pull request renamed	1305	1319	0		0	0		
+sd	721	an old closed pull request opened again	1305	1319	0		0	0		
+sd	721	a pull request opened at an old commit, its session old	1308	1325	0		3	3	session:2	s:2
+sd	721	a branch rewritten, one deleted, new ones at an old and a new commit	1301	1321	0		0	0		
+sd	721	a session ended, one opened again, one begun long ago	1301	1321	0		2	1	session:1	s:1
+sd	721	a review in the folder of an old experiment	1306	1320	0		1	1	files:1	x:1
+sd	721	a critic's view of an old gate	1303	1320	0		0	0		
+sd	721	new lines in the dispatch log	1307	1321	0		0	0		
+sd	721	a new month's dispatch log	1306	1320	0		0	0		
+sd	721	a new piece of research on an old question	1307	1321	0		0	0		
+sd	721	a review file that gains a round	1302	1319	0		3	0		
+sd	721	the plan's milestones changed	1153	1319	0		0	0		
+sd	721	a second spec file with an old one's number	1222	1320	0		0	0		
+sd	721	opener: a pull request closed unmerged that names an old session	1305	1320	0		1	1	session:1	s:1
+sd	721	opener: a pull request merged by squash that names an old session	1306	1321	0		1	1	session:1	s:1
+sd	721	opener: an open pull request, its head unsigned, that names an old session	1306	1321	0		1	1	session:1	s:1
+sd	721	opener: words of recent pull requests changed to name an old session	1287	1319	0		0	0		
+sd	721	opener: a branch new since at an old commit no record here holds, made by the session a pull request names	1297	1320	0		1	1	session:1	s:1
+sd	721	head: an open pull request moved back to an old commit	1305	1320	0		1	1	commit:1	m:1
+sd	721	session: an old session commits again, starts again and writes a handover	1306	1321	0		1	1	session:1	s:1
+sd	721	session: the lines of a recent session name an old one's work	1305	1319	0		0	0		
+sd	721	spec: a verdict on a new pull request whose commits name an old spec	1307	1323	0		1	1	spec:1	sp:1
+sd	721	spec: recent review files changed to name an old spec	1305	1319	0		0	0		
+sd	721	spec: recent rounds filed under an old spec by the number in their name	1306	1320	0		0	0		
+sd	721	card: a card whose own first line names an older ruling's	1305	1319	0		1	0		
+sd	721	who decided: the operating model's version and the ledger change	1301	1320	0		0	0		
+sd	721	size: a new record over 800 KB	0	1320	0	yes	0	0		
+sd	721	size: a record over 800 KB changed	0	1319	0	yes	0	0		
+sd	721	log: a line dated long ago	1305	1319	0		0	0		
+sd	721	sprint: a plan names an old pull request as a sprint	1289	1319	0		0	0		
+sd	721	words of the owner: the same as an older file's, and new	1305	1319	0		0	0		
+sd	721	an experiment’s check in a folder of its id, the experiment changed	1306	1320	0		0	0		
+sd	721	size: S-001 changed	0	1319	0	yes	0	0		
+sd	721	size: S-001 changed, header too, with steps that name it	0	1325	0	yes	0	0		
+sd	721	size: one commit touches S-001 and other records	0	1320	0	yes	0	0		
+sd	721	size: a new record over 800 KB, with steps that name it	0	1323	0	yes	0	0		
+sd	721	branch: known only through a new pull request, its head a little older than the list	1305	1322	0		2	2	branch:1 commit:1	b:1 m:1
+sd	721	branch: the same, its pull request closed since	1305	1321	0		1	1	branch:1	b:1
+sd	721	branch: the branch of a recent merged pull request put back at an older commit	1303	1319	0		2	2	branch:2	b:2
+sd	721	branch: a new pull request from a branch at an old commit of main	1307	1321	0		0	0		
+sd	721	size: S-001 says frozen, its day not given	0	1319	0	yes	0	0		
+sd	721	spec: a message with two Spec: lines, the last naming an old spec	1304	1319	0		0	0		
+sd	721	spec: a round behind a byte-order mark that names an old spec	1305	1320	0		1	1	spec:1	sp:1
+sd	721	card: a ruled card's own file changed to name another ruling	1304	1320	0		0	0		
+sd	721	days: a new branch with commits far older than the days here, merged today	1307	1321	0		0	0		
+sd	721	merge: an old commit of main merged again by a pull request	1306	1321	0		1	1	commit:1	m:1
+sd	721	all of them in one push after another	0	1456	0	yes	14	0		
+sd	721	all of them but those that grey everything	0	1449	0	yes	14	0		
+sd	721	the edge: cut exactly at a commit	465	466	0		1	1	spec:1	sp:1
+sd	721	the edge: cut just after it	465	466	0		1	1	spec:1	sp:1
+sd	721	by hand: a verdict on main while its pull request is open, merged since with commits naming an old spec	1306	1324	0		1	1	spec:1 pull request:1	sp:1 p:1
+sd	721	by hand: a round that an older file already told in one line	2	6	0		2	2	files:2	tl:2
+sd	721	third 1a: a spec frozen with no day given, changed and changed back	1307	1324	0		2	2	everything:2	*:2
+sd	721	third 1b: a spec frozen on this very day, changed and changed back	1305	1325	0		3	2	everything:2	*:2
+sd	721	third 1c: an old spec frozen on a day still to come, changed and changed back	2	5	0		1	0		
+sd	721	third 2: an old verdict file tells a round whose own file is here with no verdict yet	2	5	0		1	1	files:1	tl:1
+sd	721	third 3: two files of one spec number, the one here deleted	2	5	0		1	1	spec:1	sp:1
+sd	721	third 3b: the same, the one here renamed behind the old one	1	6	0		2	2	spec:1	sp:1
+sd	721	third 4: a branch not here, of the session a pull request's opener is told by	1309	1326	0		1	1	session:1	s:1
+sd	721	third 5: a merge whose pull request loses all its words, its spec too large to be here	1306	1324	0		1	1	spec:1 pull request:1	sp:1 pm:1
+sd	721	plans: a finished project's plan is not here, and new steps name its milestone and its sprint	3	5	0		2	2	files:1	ms:1
+sd	721	plans: another plan changed to name a finished project's milestone	3	4	0		1	1	files:1	ms:1
+sd	721	sessions: a session of these days whose handover is written since, and one whose lines grow	1307	1323	0		0	0		
+sd	721	new 1: a pull request with no Spec: line gains a commit that names a spec not here; its verdict is on record	3	8	0		2	2	spec:2 pull request:1	sp:2 p:1
+sd	721	new 2a: a handover on record, and its session's end line lands later, with its times and snapshot	1306	1322	0		0	0		
+sd	721	new 2b: a new handover whose session ends by naming an older handover, not here, as the one it wrote	3	5	0		1	1	files:1	f:1
+sd	721	new 3a: a pull request merged into another branch than main, and that branch merged to main later	1311	1327	0		0	0		
+sd	721	new 3b: an old commit, put on another branch by a squash and long on main through it, is given as a pull request merged now	3	7	0		1	0		
+sd	721	new 4: a merge takes a commit out of a branch's fold	1307	1323	0		0	0		
+sd	721	new 5a: a branch deleted and one rewritten, their commits held by nothing else	1306	1325	0		0	0		
+sd	721	new 5b: a branch two pull requests used, one of them old, put back at a commit older than the list	5	6	0		1	1	branch:1	b:1
+sd	721	new 6: a card stops naming its ruling, which an older card names too, and the ruling is reworded	3	5	0		1	1	files:1	card:1
+sd	721	new 7a: a round names a spec no file was here for, and the spec arrives	1305	1322	0		0	0		
+sd	721	new 7b: a pull request names a session with no commit, and its first is on a branch older than the list	1307	1324	0		1	1	session:1	s:1
+sd	721	new 8: a session at work passes 24 hours between the list and the opening	1307	1321	0		0	0		
+sd	721	key a: a step of the log goes on by a file that is here, its adding commit not here and dated later	2	4	0		1	1	files:1	a:1
+sd	721	key i: a step of the log goes on by a file of its piece that isn't here	2	4	0		1	1	files:1	i:1
+sd	721	key li: a step of the log goes on by a later line of its piece, in a month that isn't here	2	3	0		1	1	files:1	li:1
+sd	721	key ls: a step of the log has ended by a line in a month that isn't here	2	2	0		1	1	files:1	ls:1
+sd	721	key lc: a card whose line in the log came long before it, in a month that isn't here	2	3	0		1	1	files:1	lc:1
+sd	721	key lr: a piece of research whose record a line names, in a month that isn't here	2	3	0		1	1	files:1	lr:1
+sd	721	key d: a check filed in a folder whose earlier round isn't here	2	3	0		1	1	files:1	d:1
+sd	721	key case: a critic's view of a gate's case that a graduation ruling not here names	2	3	0		1	1	files:1	case:1
+sd	721	key spr: a verdict on a pull request that a finished plan, not here, names as a sprint	2	3	0		1	1	files:1	spr:1
+sd	721	key br: a verdict on a pull request marked merged now, whose merge was made by hand long ago	2	4	0		1	1	commit:1	br:1
+sd	721	key head: main's head becomes the merge of a pull request that a finished plan, not here, names as a sprint	0	5	0		1	1	files:1 rest:1	spr:1 head:1
+sd	721	key hs: a new handover that an old session's lines, not here, name as the one it wrote	2	3	0		1	1	session:1	hs:1
+sd	721	the newest pull requests: a verdict on one the page keeps, which only an old merge says was merged, and one more is opened, which puts it past the edge	6	7	0		1	1	pull request:1	p:1
+sd	721	the clock: an old file dated ahead by a wrong clock, a step then an hour old, and a push 2½ hours later	2	4	0		1	1	files:1 rest:1	i:1 now:1
+sd	721	the clock: a line of the log dated ahead, in the month of a step then an hour old	2	3	0		0	0		
+sd	721	key kc (new): an old folder's check stops being a cold reading, so its rounds, not here, become a spec's	4	5	0		1	1	files:1	kc:1
+sd	818	a revert of an old commit	0	1634	0	yes	0	0		
+sd	818	a revert of a recent commit	1621	1634	0		0	0		
+sd	818	an old verdict changed	1620	1634	0		0	0		
+sd	818	an old verdict deleted	1620	1634	0		0	0		
+sd	818	an old spec moved to another piece and milestone	0	1634	0	yes	0	0		
+sd	818	an old spec frozen today	0	1635	0	yes	0	0		
+sd	818	an old spec frozen, its day not given	0	1634	0	yes	0	0		
+sd	818	an old spec deleted	1620	1634	0		0	0		
+sd	818	an old ruling changed	1622	1634	0		0	0		
+sd	818	a commit that names an old spec	1621	1634	0		0	0		
+sd	818	a commit that names the spec left out for its size	1621	1634	0		0	0		
+sd	818	a new round for an old spec, in its folder	1622	1635	0		1	1	spec:1	sp:1
+sd	818	a round of an old spec, kept elsewhere	1622	1635	0		1	1	spec:1	sp:1
+sd	818	a verdict on an old pull request, in its folder	1622	1635	0		0	0		
+sd	818	a verdict on an old pull request with no folder yet	1622	1635	0		0	0		
+sd	818	a verdict that tells earlier rounds of old and recent specs	1625	1646	0		9	9	spec:9	sp:9
+sd	818	an old question answered today	1624	1636	0		0	0		
+sd	818	a cold reading filed today of an old question	1621	1635	0		1	1	files:1	f:1
+sd	818	an old card ruled today	1622	1634	0		1	0		
+sd	818	an old card ruled today, its ruling absent before	1622	1635	0		0	0		
+sd	818	a ruling by proxy	1622	1635	0		0	0		
+sd	818	a file with the same words as an old one	1622	1634	0		0	0		
+sd	818	a deleted file added again	1622	1635	0		0	0		
+sd	818	an old file deleted long ago added again	1622	1634	0		0	0		
+sd	818	an old file renamed	0	1637	0	yes	0	0		
+sd	818	a recent file renamed	1622	1635	0		0	0		
+sd	818	a ledger entry put in the middle	1609	1634	0		0	0		
+sd	818	a ledger entry about last week, at the end	1609	1634	0		0	0		
+sd	818	a long branch of old commits merged today	1628	1640	0		0	0		
+sd	818	a long branch merged inside a build branch, by hand	1625	1637	0		0	0		
+sd	818	a pull request opened, merged, closed and renamed since	1619	1639	0		0	0		
+sd	818	an old merged pull request renamed	1622	1634	0		0	0		
+sd	818	an old closed pull request opened again	1622	1634	0		0	0		
+sd	818	a pull request opened at an old commit, its session old	1625	1640	0		3	3	session:2	s:2
+sd	818	a branch rewritten, one deleted, new ones at an old and a new commit	1618	1636	0		0	0		
+sd	818	a session ended, one opened again, one begun long ago	1621	1636	0		2	1	session:1	s:1
+sd	818	a review in the folder of an old experiment	1622	1635	0		1	1	files:1	x:1
+sd	818	a critic's view of an old gate	1620	1635	0		0	0		
+sd	818	new lines in the dispatch log	1624	1636	0		0	0		
+sd	818	a new month's dispatch log	1623	1635	0		0	0		
+sd	818	a new piece of research on an old question	1624	1636	0		0	0		
+sd	818	a review file that gains a round	1618	1634	0		3	0		
+sd	818	the plan's milestones changed	1622	1634	0		0	0		
+sd	818	a second spec file with an old one's number	1586	1635	0		0	0		
+sd	818	opener: a pull request closed unmerged that names an old session	1622	1635	0		1	1	session:1	s:1
+sd	818	opener: a pull request merged by squash that names an old session	1623	1636	0		1	1	session:1	s:1
+sd	818	opener: an open pull request, its head unsigned, that names an old session	1623	1636	0		1	1	session:1	s:1
+sd	818	opener: words of recent pull requests changed to name an old session	1610	1634	0		0	0		
+sd	818	opener: a branch new since at an old commit no record here holds, made by the session a pull request names	1615	1635	0		1	1	session:1	s:1
+sd	818	head: an open pull request moved back to an old commit	1620	1633	0		0	0		
+sd	818	session: an old session commits again, starts again and writes a handover	1623	1636	0		1	1	session:1	s:1
+sd	818	session: the lines of a recent session name an old one's work	1622	1634	0		0	0		
+sd	818	spec: a verdict on a new pull request whose commits name an old spec	1624	1638	0		1	1	spec:1	sp:1
+sd	818	spec: recent review files changed to name an old spec	1622	1634	0		0	0		
+sd	818	spec: recent rounds filed under an old spec by the number in their name	1623	1635	0		0	0		
+sd	818	card: a card whose own first line names an older ruling's	1622	1634	0		1	0		
+sd	818	who decided: the operating model's version and the ledger change	1609	1635	0		0	0		
+sd	818	size: a new record over 800 KB	0	1635	0	yes	0	0		
+sd	818	size: a record over 800 KB changed	0	1634	0	yes	0	0		
+sd	818	log: a line dated long ago	1622	1634	0		0	0		
+sd	818	sprint: a plan names an old pull request as a sprint	1621	1634	0		0	0		
+sd	818	words of the owner: the same as an older file's, and new	1622	1634	0		0	0		
+sd	818	an experiment’s check in a folder of its id, the experiment changed	1622	1635	0		0	0		
+sd	818	size: S-001 changed	0	1634	0	yes	0	0		
+sd	818	size: S-001 changed, header too, with steps that name it	0	1640	0	yes	0	0		
+sd	818	size: one commit touches S-001 and other records	0	1635	0	yes	0	0		
+sd	818	size: a new record over 800 KB, with steps that name it	0	1638	0	yes	0	0		
+sd	818	branch: known only through a new pull request, its head a little older than the list	1622	1637	0		2	2	branch:1 commit:1	b:1 m:1
+sd	818	branch: the same, its pull request closed since	1622	1636	0		1	1	branch:1	b:1
+sd	818	branch: the branch of a recent merged pull request put back at an older commit	1620	1634	0		2	2	branch:2	b:2
+sd	818	branch: a new pull request from a branch at an old commit of main	1624	1636	0		0	0		
+sd	818	size: S-001 says frozen, its day not given	0	1634	0	yes	0	0		
+sd	818	spec: a message with two Spec: lines, the last naming an old spec	1621	1634	0		0	0		
+sd	818	spec: a round behind a byte-order mark that names an old spec	1622	1635	0		1	1	spec:1	sp:1
+sd	818	card: a ruled card's own file changed to name another ruling	1621	1635	0		0	0		
+sd	818	days: a new branch with commits far older than the days here, merged today	1624	1636	0		0	0		
+sd	818	merge: an old commit of main merged again by a pull request	1623	1636	0		1	1	commit:1	m:1
+sd	818	all of them in one push after another	0	1770	0	yes	10	0		
+sd	818	all of them but those that grey everything	0	1763	0	yes	10	0		
+sd	818	the edge: cut exactly at a commit	679	682	0		1	1	spec:1	sp:1
+sd	818	the edge: cut just after it	679	682	0		1	1	spec:1	sp:1
+sd	818	by hand: a verdict on main while its pull request is open, merged since with commits naming an old spec	1623	1639	0		1	1	spec:1 pull request:1	sp:1 p:1
+sd	818	by hand: a round that an older file already told in one line	2	6	0		2	2	files:2	tl:2
+sd	818	third 1a: a spec frozen with no day given, changed and changed back	1624	1639	0		2	2	everything:2	*:2
+sd	818	third 1b: a spec frozen on this very day, changed and changed back	1622	1640	0		3	2	everything:2	*:2
+sd	818	third 1c: an old spec frozen on a day still to come, changed and changed back	2	5	0		1	0		
+sd	818	third 2: an old verdict file tells a round whose own file is here with no verdict yet	2	5	0		1	1	files:1	tl:1
+sd	818	third 3: two files of one spec number, the one here deleted	2	5	0		1	1	spec:1	sp:1
+sd	818	third 3b: the same, the one here renamed behind the old one	1	6	0		3	3	spec:1	sp:1
+sd	818	third 4: a branch not here, of the session a pull request's opener is told by	1626	1641	0		1	1	session:1	s:1
+sd	818	third 5: a merge whose pull request loses all its words, its spec too large to be here	1623	1639	0		2	2	spec:2 pull request:2	sp:2 pm:2
+sd	818	plans: a finished project's plan is not here, and new steps name its milestone and its sprint	3	5	0		2	2	files:1	ms:1
+sd	818	plans: another plan changed to name a finished project's milestone	3	4	0		1	1	files:1	ms:1
+sd	818	sessions: a session of these days whose handover is written since, and one whose lines grow	1624	1638	0		0	0		
+sd	818	new 1: a pull request with no Spec: line gains a commit that names a spec not here; its verdict is on record	3	8	0		2	2	spec:2 pull request:1	sp:2 p:1
+sd	818	new 2a: a handover on record, and its session's end line lands later, with its times and snapshot	1623	1637	0		0	0		
+sd	818	new 2b: a new handover whose session ends by naming an older handover, not here, as the one it wrote	3	5	0		1	1	files:1	f:1
+sd	818	new 3a: a pull request merged into another branch than main, and that branch merged to main later	1628	1642	0		0	0		
+sd	818	new 3b: an old commit, put on another branch by a squash and long on main through it, is given as a pull request merged now	3	7	0		1	0		
+sd	818	new 4: a merge takes a commit out of a branch's fold	1624	1638	0		0	0		
+sd	818	new 5a: a branch deleted and one rewritten, their commits held by nothing else	1623	1640	0		0	0		
+sd	818	new 5b: a branch two pull requests used, one of them old, put back at a commit older than the list	5	6	0		1	1	branch:1	b:1
+sd	818	new 6: a card stops naming its ruling, which an older card names too, and the ruling is reworded	3	5	0		1	1	files:1	card:1
+sd	818	new 7a: a round names a spec no file was here for, and the spec arrives	1622	1637	0		0	0		
+sd	818	new 7b: a pull request names a session with no commit, and its first is on a branch older than the list	1624	1639	0		1	1	session:1	s:1
+sd	818	new 8: a session at work passes 24 hours between the list and the opening	1624	1636	0		0	0		
+sd	818	key a: a step of the log goes on by a file that is here, its adding commit not here and dated later	2	4	0		1	1	files:1	a:1
+sd	818	key i: a step of the log goes on by a file of its piece that isn't here	2	4	0		1	1	files:1	i:1
+sd	818	key li: a step of the log goes on by a later line of its piece, in a month that isn't here	2	3	0		1	1	files:1	li:1
+sd	818	key ls: a step of the log has ended by a line in a month that isn't here	2	2	0		1	1	files:1	ls:1
+sd	818	key lc: a card whose line in the log came long before it, in a month that isn't here	2	3	0		1	1	files:1	lc:1
+sd	818	key lr: a piece of research whose record a line names, in a month that isn't here	2	3	0		1	1	files:1	lr:1
+sd	818	key d: a check filed in a folder whose earlier round isn't here	2	3	0		1	1	files:1	d:1
+sd	818	key case: a critic's view of a gate's case that a graduation ruling not here names	2	3	0		1	1	files:1	case:1
+sd	818	key spr: a verdict on a pull request that a finished plan, not here, names as a sprint	2	3	0		1	1	files:1	spr:1
+sd	818	key br: a verdict on a pull request marked merged now, whose merge was made by hand long ago	2	4	0		1	1	commit:1	br:1
+sd	818	key head: main's head becomes the merge of a pull request that a finished plan, not here, names as a sprint	0	5	0		1	1	files:1 rest:1	spr:1 head:1
+sd	818	key hs: a new handover that an old session's lines, not here, name as the one it wrote	2	3	0		1	1	session:1	hs:1
+sd	818	the newest pull requests: a verdict on one the page keeps, which only an old merge says was merged, and one more is opened, which puts it past the edge	6	7	0		1	1	pull request:1	p:1
+sd	818	the clock: an old file dated ahead by a wrong clock, a step then an hour old, and a push 2½ hours later	2	4	0		1	1	files:1 rest:1	i:1 now:1
+sd	818	the clock: a line of the log dated ahead, in the month of a step then an hour old	2	3	0		0	0		
+sd	818	key kc (new): an old folder's check stops being a cold reading, so its rounds, not here, become a spec's	4	5	0		1	1	files:1	kc:1
+sd	915	a revert of an old commit	0	2067	0	yes	0	0		
+sd	915	a revert of a recent commit	2061	2067	0		0	0		
+sd	915	an old verdict changed	2063	2067	0		0	0		
+sd	915	an old verdict deleted	2063	2067	0		0	0		
+sd	915	an old spec moved to another piece and milestone	0	2067	0	yes	0	0		
+sd	915	an old spec frozen today	0	2068	0	yes	0	0		
+sd	915	an old spec frozen, its day not given	0	2067	0	yes	2	0		
+sd	915	a recent spec frozen, its day not given	2063	2067	0		0	0		
+sd	915	an old spec deleted	2063	2067	0		0	0		
+sd	915	an old ruling changed	2063	2067	0		0	0		
+sd	915	a commit that names an old spec	2062	2067	0		0	0		
+sd	915	a commit that names the spec left out for its size	2062	2067	0		0	0		
+sd	915	a new round for an old spec, in its folder	2063	2068	0		1	1	spec:1	sp:1
+sd	915	a round of an old spec, kept elsewhere	2063	2068	0		1	1	spec:1	sp:1
+sd	915	a verdict on an old pull request, in its folder	2063	2068	0		1	1	pull request:1	p:1
+sd	915	a verdict on an old pull request with no folder yet	2063	2068	0		0	0		
+sd	915	a verdict that tells earlier rounds of old and recent specs	2066	2077	0		5	5	spec:5	sp:5
+sd	915	a cold reading filed today of an old question	2058	2068	0		1	1	files:1	f:1
+sd	915	an old card ruled today	2063	2067	0		1	0		
+sd	915	an old card ruled today, its ruling absent before	2063	2068	0		0	0		
+sd	915	a ruling by proxy	2063	2068	0		0	0		
+sd	915	a file with the same words as an old one	2063	2067	0		0	0		
+sd	915	a deleted file added again	2062	2068	0		0	0		
+sd	915	an old file deleted long ago added again	2063	2067	0		0	0		
+sd	915	an old file renamed	0	2070	0	yes	1	0		
+sd	915	a recent file renamed	2063	2068	0		0	0		
+sd	915	a ledger entry put in the middle	2028	2067	0		0	0		
+sd	915	a ledger entry about last week, at the end	2028	2067	0		0	0		
+sd	915	a long branch of old commits merged today	2067	2073	0		0	0		
+sd	915	a long branch merged inside a build branch, by hand	2066	2070	0		0	0		
+sd	915	a pull request opened, merged, closed and renamed since	2064	2072	0		0	0		
+sd	915	an old merged pull request renamed	2063	2067	0		0	0		
+sd	915	an old closed pull request opened again	2063	2067	0		0	0		
+sd	915	a pull request opened at an old commit, its session old	2066	2073	0		3	3	session:2	s:2
+sd	915	a branch rewritten, one deleted, new ones at an old and a new commit	2061	2070	0		0	0		
+sd	915	a session ended, one opened again, one begun long ago	2064	2069	0		2	1	session:1	s:1
+sd	915	a review in the folder of an old experiment	2059	2068	0		1	1	files:1	x:1
+sd	915	a critic's view of an old gate	2064	2068	0		0	0		
+sd	915	new lines in the dispatch log	2065	2069	0		0	0		
+sd	915	a new month's dispatch log	2064	2068	0		0	0		
+sd	915	a new piece of research on an old question	2065	2069	0		0	0		
+sd	915	a review file that gains a round	2057	2067	0		3	0		
+sd	915	the plan's milestones changed	2052	2067	0		0	0		
+sd	915	a recent spec moved to another milestone	2039	2067	0		0	0		
+sd	915	a second spec file with an old one's number	2036	2069	0		0	0		
+sd	915	opener: a pull request closed unmerged that names an old session	2063	2068	0		1	1	session:1	s:1
+sd	915	opener: a pull request merged by squash that names an old session	2064	2069	0		1	1	session:1	s:1
+sd	915	opener: an open pull request, its head unsigned, that names an old session	2064	2069	0		1	1	session:1	s:1
+sd	915	opener: words of recent pull requests changed to name an old session	2040	2067	0		0	0		
+sd	915	opener: a branch new since at an old commit no record here holds, made by the session a pull request names	2056	2068	0		1	1	session:1	s:1
+sd	915	head: an open pull request moved back to an old commit	2063	2068	0		1	1	commit:1	m:1
+sd	915	session: an old session commits again, starts again and writes a handover	2064	2069	0		1	1	session:1	s:1
+sd	915	session: the lines of a recent session name an old one's work	2063	2067	0		0	0		
+sd	915	spec: a verdict on a new pull request whose commits name an old spec	2065	2071	0		1	1	spec:1	sp:1
+sd	915	spec: recent review files changed to name an old spec	2063	2067	0		0	0		
+sd	915	spec: recent rounds filed under an old spec by the number in their name	2064	2068	0		0	0		
+sd	915	card: a card whose own first line names an older ruling's	2063	2067	0		1	1	files:1	
+sd	915	card and research told by an older log	2063	2073	0		0	0		
+sd	915	who decided: the operating model's version and the ledger change	2028	2068	0		0	0		
+sd	915	size: a new record over 800 KB	0	2068	0	yes	0	0		
+sd	915	size: a record over 800 KB changed	0	2067	0	yes	0	0		
+sd	915	log: a line dated long ago	2063	2067	0		0	0		
+sd	915	sprint: a plan names an old pull request as a sprint	2059	2067	0		0	0		
+sd	915	words of the owner: the same as an older file's, and new	2063	2067	0		0	0		
+sd	915	an experiment’s check in a folder of its id, the experiment changed	2059	2068	0		0	0		
+sd	915	size: S-001 changed	0	2067	0	yes	0	0		
+sd	915	size: S-001 changed, header too, with steps that name it	0	2073	0	yes	0	0		
+sd	915	size: one commit touches S-001 and other records	0	2068	0	yes	0	0		
+sd	915	size: a new record over 800 KB, with steps that name it	0	2071	0	yes	0	0		
+sd	915	branch: known only through a new pull request, its head a little older than the list	2063	2070	0		2	2	branch:1 commit:1	b:1 m:1
+sd	915	branch: the same, its pull request closed since	2063	2069	0		1	1	branch:1	b:1
+sd	915	branch: the branch of a recent merged pull request put back at an older commit	2062	2067	0		1	1	branch:1	b:1
+sd	915	branch: a new pull request from a branch at an old commit of main	2065	2069	0		0	0		
+sd	915	size: S-001 says frozen, its day not given	0	2067	0	yes	2	0		
+sd	915	spec: a message with two Spec: lines, the last naming an old spec	2062	2067	0		0	0		
+sd	915	spec: a round behind a byte-order mark that names an old spec	2063	2068	0		1	1	spec:1	sp:1
+sd	915	card: a ruled card's own file changed to name another ruling	2062	2068	0		0	0		
+sd	915	days: a new branch with commits far older than the days here, merged today	2065	2069	0		0	0		
+sd	915	merge: an old commit of main merged again by a pull request	2064	2069	0		1	1	commit:1	m:1
+sd	915	all of them in one push after another	0	2211	0	yes	13	0		
+sd	915	all of them but those that grey everything	0	2204	0	yes	13	0		
+sd	915	the edge: cut exactly at a commit	1091	1094	0		1	1	spec:1	sp:1
+sd	915	the edge: cut just after it	1091	1094	0		1	1	spec:1	sp:1
+sd	915	by hand: a verdict on main while its pull request is open, merged since with commits naming an old spec	2064	2072	0		1	1	spec:1 pull request:1	sp:1 p:1
+sd	915	by hand: a round that an older file already told in one line	2	6	0		2	2	files:2	tl:2
+sd	915	third 1a: a spec frozen with no day given, changed and changed back	2065	2072	0		2	2	everything:2	*:2
+sd	915	third 1b: a spec frozen on this very day, changed and changed back	2063	2073	0		3	2	everything:2	*:2
+sd	915	third 1c: an old spec frozen on a day still to come, changed and changed back	2	5	0		1	0		
+sd	915	third 2: an old verdict file tells a round whose own file is here with no verdict yet	2	5	0		1	1	files:1	tl:1
+sd	915	third 3: two files of one spec number, the one here deleted	2	5	0		1	1	spec:1	sp:1
+sd	915	third 3b: the same, the one here renamed behind the old one	1	6	0		3	3	spec:1	sp:1
+sd	915	third 4: a branch not here, of the session a pull request's opener is told by	2067	2074	0		1	1	session:1	s:1
+sd	915	third 5: a merge whose pull request loses all its words, its spec too large to be here	2064	2072	0		2	2	spec:2 pull request:2	sp:2 pm:2
+sd	915	plans: a finished project's plan is not here, and new steps name its milestone and its sprint	3	5	0		2	2	files:1	ms:1
+sd	915	plans: another plan changed to name a finished project's milestone	3	4	0		1	1	files:1	ms:1
+sd	915	sessions: a session of these days whose handover is written since, and one whose lines grow	2065	2071	0		0	0		
+sd	915	new 1: a pull request with no Spec: line gains a commit that names a spec not here; its verdict is on record	3	8	0		2	2	spec:2 pull request:1	sp:2 p:1
+sd	915	new 2a: a handover on record, and its session's end line lands later, with its times and snapshot	2064	2070	0		0	0		
+sd	915	new 2b: a new handover whose session ends by naming an older handover, not here, as the one it wrote	3	5	0		1	1	files:1	f:1
+sd	915	new 3a: a pull request merged into another branch than main, and that branch merged to main later	2069	2075	0		0	0		
+sd	915	new 3b: an old commit, put on another branch by a squash and long on main through it, is given as a pull request merged now	3	7	0		1	0		
+sd	915	new 4: a merge takes a commit out of a branch's fold	2065	2071	0		0	0		
+sd	915	new 5a: a branch deleted and one rewritten, their commits held by nothing else	2064	2073	0		0	0		
+sd	915	new 5b: a branch two pull requests used, one of them old, put back at a commit older than the list	5	6	0		1	1	branch:1	b:1
+sd	915	new 6: a card stops naming its ruling, which an older card names too, and the ruling is reworded	3	5	0		1	1	files:1	card:1
+sd	915	new 7a: a round names a spec no file was here for, and the spec arrives	2063	2070	0		0	0		
+sd	915	new 7b: a pull request names a session with no commit, and its first is on a branch older than the list	2065	2072	0		1	1	session:1	s:1
+sd	915	new 8: a session at work passes 24 hours between the list and the opening	2065	2069	0		0	0		
+sd	915	key a: a step of the log goes on by a file that is here, its adding commit not here and dated later	2	4	0		1	1	files:1	a:1
+sd	915	key i: a step of the log goes on by a file of its piece that isn't here	2	4	0		1	1	files:1	i:1
+sd	915	key li: a step of the log goes on by a later line of its piece, in a month that isn't here	2	3	0		1	1	files:1	li:1
+sd	915	key ls: a step of the log has ended by a line in a month that isn't here	2	2	0		1	1	files:1	ls:1
+sd	915	key lc: a card whose line in the log came long before it, in a month that isn't here	2	3	0		1	1	files:1	lc:1
+sd	915	key lr: a piece of research whose record a line names, in a month that isn't here	2	3	0		1	1	files:1	lr:1
+sd	915	key d: a check filed in a folder whose earlier round isn't here	2	3	0		1	1	files:1	d:1
+sd	915	key case: a critic's view of a gate's case that a graduation ruling not here names	2	3	0		1	1	files:1	case:1
+sd	915	key spr: a verdict on a pull request that a finished plan, not here, names as a sprint	2	3	0		1	1	files:1	spr:1
+sd	915	key br: a verdict on a pull request marked merged now, whose merge was made by hand long ago	2	4	0		1	1	commit:1	br:1
+sd	915	key head: main's head becomes the merge of a pull request that a finished plan, not here, names as a sprint	0	5	0		1	1	files:1 rest:1	spr:1 head:1
+sd	915	key hs: a new handover that an old session's lines, not here, name as the one it wrote	2	3	0		1	1	session:1	hs:1
+sd	915	the newest pull requests: a verdict on one the page keeps, which only an old merge says was merged, and one more is opened, which puts it past the edge	6	7	0		1	1	pull request:1	p:1
+sd	915	the clock: an old file dated ahead by a wrong clock, a step then an hour old, and a push 2½ hours later	2	4	0		1	1	files:1 rest:1	i:1 now:1
+sd	915	the clock: a line of the log dated ahead, in the month of a step then an hour old	2	3	0		0	0		
+sd	915	key kc (new): an old folder's check stops being a cold reading, so its rounds, not here, become a spec's	4	5	0		1	1	files:1	kc:1
+sd	1012	a revert of an old commit	0	1006	0	yes	0	0		
+sd	1012	a revert of a recent commit	1003	1006	0		0	0		
+sd	1012	an old verdict changed	1005	1006	0		0	0		
+sd	1012	an old verdict deleted	1005	1006	0		0	0		
+sd	1012	an old spec moved to another piece and milestone	1005	1006	0		0	0		
+sd	1012	an old spec frozen today	1004	1007	0		0	0		
+sd	1012	an old spec frozen, its day not given	1004	1006	0		2	0		
+sd	1012	a recent spec frozen, its day not given	1004	1006	0		2	2		
+sd	1012	an old spec deleted	1005	1006	0		0	0		
+sd	1012	an old ruling changed	1005	1006	0		0	0		
+sd	1012	a commit that names an old spec	1004	1006	0		1	1	spec:1	sp:1
+sd	1012	a commit that names the spec left out for its size	1004	1006	0		0	0		
+sd	1012	a new round for an old spec, in its folder	1005	1007	0		1	1	spec:1	sp:1
+sd	1012	a round of an old spec, kept elsewhere	1005	1007	0		1	1	spec:1	sp:1
+sd	1012	a verdict on an old pull request, in its folder	1005	1007	0		1	1	pull request:1	p:1
+sd	1012	a verdict on an old pull request with no folder yet	1005	1007	0		0	0		
+sd	1012	a verdict that tells earlier rounds of old and recent specs	1010	1014	0		5	5	spec:3	sp:3
+sd	1012	an old question answered today	1005	1006	0		1	0		
+sd	1012	a cold reading filed today of an old question	1005	1007	0		1	1	files:1	f:1
+sd	1012	an old card ruled today	1005	1006	0		1	1	files:1	card:1
+sd	1012	an old card ruled today, its ruling absent before	1005	1007	0		0	0		
+sd	1012	a ruling by proxy	1005	1007	0		0	0		
+sd	1012	a file with the same words as an old one	1005	1006	0		0	0		
+sd	1012	a deleted file added again	1006	1007	0		0	0		
+sd	1012	an old file deleted long ago added again	1005	1006	0		0	0		
+sd	1012	an old file renamed	1005	1009	0		1	1	pull request:1	p:1
+sd	1012	a recent file renamed	1005	1007	0		0	0		
+sd	1012	a ledger entry put in the middle	1002	1006	0		0	0		
+sd	1012	a ledger entry about last week, at the end	1002	1006	0		0	0		
+sd	1012	a long branch of old commits merged today	1011	1012	0		0	0		
+sd	1012	a long branch merged inside a build branch, by hand	1008	1009	0		0	0		
+sd	1012	a pull request opened, merged, closed and renamed since	1001	1011	0		0	0		
+sd	1012	an old merged pull request renamed	1005	1006	0		0	0		
+sd	1012	an old closed pull request opened again	1005	1006	0		0	0		
+sd	1012	a pull request opened at an old commit, its session old	1009	1012	0		0	0		
+sd	1012	a branch rewritten, one deleted, new ones at an old and a new commit	1001	1009	0		0	0		
+sd	1012	a session ended, one opened again, one begun long ago	1006	1008	0		2	1	session:1	s:1
+sd	1012	a review in the folder of an old experiment	1006	1007	0		1	1	files:1	x:1
+sd	1012	a critic's view of an old gate	1006	1008	0		1	1	files:1	gk:1
+sd	1012	new lines in the dispatch log	1006	1009	0		1	1	files:1	f:1
+sd	1012	a new month's dispatch log	1005	1007	0		0	0		
+sd	1012	a new piece of research on an old question	1007	1008	0		0	0		
+sd	1012	a review file that gains a round	1007	1009	0		0	0		
+sd	1012	the plan's milestones changed	815	1006	0		0	0		
+sd	1012	a recent spec moved to another milestone	994	1006	0		0	0		
+sd	1012	a second spec file with an old one's number	993	1008	0		0	0		
+sd	1012	opener: a pull request closed unmerged that names an old session	1005	1007	0		1	1	session:1	s:1
+sd	1012	opener: a pull request merged by squash that names an old session	1006	1008	0		1	1	session:1	s:1
+sd	1012	opener: an open pull request, its head unsigned, that names an old session	1006	1008	0		1	1	session:1	s:1
+sd	1012	opener: words of recent pull requests changed to name an old session	984	1006	0		0	0		
+sd	1012	opener: a branch new since at an old commit no record here holds, made by the session a pull request names	994	1007	0		1	1	session:1	s:1
+sd	1012	head: an open pull request moved back to an old commit	1001	1005	0		0	0		
+sd	1012	session: an old session commits again, starts again and writes a handover	1006	1009	0		1	1	session:1	s:1
+sd	1012	session: the lines of a recent session name an old one's work	1005	1006	0		0	0		
+sd	1012	spec: a verdict on a new pull request whose commits name an old spec	1007	1010	0		2	2	spec:2	sp:2
+sd	1012	spec: recent review files changed to name an old spec	1005	1008	0		2	2	spec:2	sp:2
+sd	1012	spec: recent rounds filed under an old spec by the number in their name	1006	1007	0		0	0		
+sd	1012	card: a card whose own first line names an older ruling's	1005	1006	0		1	1	files:1	
+sd	1012	card and research told by an older log	1005	1012	0		0	0		
+sd	1012	gate: a view of the case an older graduation ruling names	1005	1006	0		0	0		
+sd	1012	who decided: the operating model's version and the ledger change	1002	1007	0		0	0		
+sd	1012	size: a new record over 800 KB	0	1007	0	yes	0	0		
+sd	1012	size: a record over 800 KB changed	0	1006	0	yes	0	0		
+sd	1012	log: a line dated long ago	1005	1006	0		0	0		
+sd	1012	sprint: a plan names an old pull request as a sprint	1002	1006	0		0	0		
+sd	1012	words of the owner: the same as an older file's, and new	1005	1006	0		0	0		
+sd	1012	an experiment’s check in a folder of its id, the experiment changed	1006	1007	0		0	0		
+sd	1012	size: S-001 changed	0	1006	0	yes	0	0		
+sd	1012	size: S-001 changed, header too, with steps that name it	0	1012	0	yes	0	0		
+sd	1012	size: one commit touches S-001 and other records	0	1007	0	yes	0	0		
+sd	1012	size: a new record over 800 KB, with steps that name it	0	1010	0	yes	0	0		
+sd	1012	branch: known only through a new pull request, its head a little older than the list	1005	1009	0		2	2	branch:1 commit:1	b:1 m:1
+sd	1012	branch: the same, its pull request closed since	1005	1008	0		1	1	branch:1	b:1
+sd	1012	branch: the branch of a recent merged pull request put back at an older commit	1003	1006	0		2	2	branch:2	b:2
+sd	1012	branch: a new pull request from a branch at an old commit of main	1007	1008	0		0	0		
+sd	1012	size: S-001 says frozen, its day not given	0	1006	0	yes	2	0		
+sd	1012	spec: a message with two Spec: lines, the last naming an old spec	1004	1006	0		1	1	spec:1	sp:1
+sd	1012	spec: a round behind a byte-order mark that names an old spec	1005	1007	0		1	1	spec:1	sp:1
+sd	1012	card: a ruled card's own file changed to name another ruling	1004	1007	0		0	0		
+sd	1012	days: a new branch with commits far older than the days here, merged today	1007	1008	0		0	0		
+sd	1012	merge: an old commit of main merged again by a pull request	1006	1008	0		1	1	commit:1	m:1
+sd	1012	all of them in one push after another	0	1158	0	yes	10	0		
+sd	1012	all of them but those that grey everything	0	1151	0	yes	10	0		
+sd	1012	the edge: cut exactly at a commit	305	308	0		1	1	spec:1	sp:1
+sd	1012	the edge: cut just after it	305	308	0		1	1	spec:1	sp:1
+sd	1012	by hand: a verdict on main while its pull request is open, merged since with commits naming an old spec	1006	1011	0		1	1	spec:1 pull request:1	sp:1 p:1
+sd	1012	by hand: a round that an older file already told in one line	2	6	0		2	2	files:2	tl:2
+sd	1012	third 1a: a spec frozen with no day given, changed and changed back	1007	1011	0		2	2	everything:2	*:2
+sd	1012	third 1b: a spec frozen on this very day, changed and changed back	1005	1012	0		3	2	everything:2	*:2
+sd	1012	third 1c: an old spec frozen on a day still to come, changed and changed back	2	5	0		1	0		
+sd	1012	third 2: an old verdict file tells a round whose own file is here with no verdict yet	2	5	0		1	1	files:1	tl:1
+sd	1012	third 3: two files of one spec number, the one here deleted	2	5	0		1	1	spec:1	sp:1
+sd	1012	third 3b: the same, the one here renamed behind the old one	1	6	0		3	3	spec:1	sp:1
+sd	1012	third 4: a branch not here, of the session a pull request's opener is told by	1009	1013	0		1	1	session:1	s:1
+sd	1012	third 5: a merge whose pull request loses all its words, its spec too large to be here	1006	1011	0		2	2	spec:2 pull request:2	sp:2 pm:2
+sd	1012	plans: a finished project's plan is not here, and new steps name its milestone and its sprint	3	5	0		2	2	files:1	ms:1
+sd	1012	plans: another plan changed to name a finished project's milestone	3	4	0		1	1	files:1	ms:1
+sd	1012	sessions: a session of these days whose handover is written since, and one whose lines grow	1007	1010	0		0	0		
+sd	1012	new 1: a pull request with no Spec: line gains a commit that names a spec not here; its verdict is on record	3	8	0		2	2	spec:2 pull request:1	sp:2 p:1
+sd	1012	new 2a: a handover on record, and its session's end line lands later, with its times and snapshot	1006	1009	0		0	0		
+sd	1012	new 2b: a new handover whose session ends by naming an older handover, not here, as the one it wrote	3	5	0		1	1	files:1	f:1
+sd	1012	new 3a: a pull request merged into another branch than main, and that branch merged to main later	1011	1014	0		0	0		
+sd	1012	new 3b: an old commit, put on another branch by a squash and long on main through it, is given as a pull request merged now	3	7	0		1	0		
+sd	1012	new 4: a merge takes a commit out of a branch's fold	1007	1010	0		0	0		
+sd	1012	new 5a: a branch deleted and one rewritten, their commits held by nothing else	1006	1012	0		0	0		
+sd	1012	new 5b: a branch two pull requests used, one of them old, put back at a commit older than the list	5	6	0		1	1	branch:1	b:1
+sd	1012	new 6: a card stops naming its ruling, which an older card names too, and the ruling is reworded	3	5	0		1	1	files:1	card:1
+sd	1012	new 7a: a round names a spec no file was here for, and the spec arrives	1005	1009	0		0	0		
+sd	1012	new 7b: a pull request names a session with no commit, and its first is on a branch older than the list	1007	1011	0		1	1	session:1	s:1
+sd	1012	new 8: a session at work passes 24 hours between the list and the opening	1007	1008	0		0	0		
+sd	1012	key a: a step of the log goes on by a file that is here, its adding commit not here and dated later	2	4	0		1	1	files:1	a:1
+sd	1012	key i: a step of the log goes on by a file of its piece that isn't here	2	4	0		1	1	files:1	i:1
+sd	1012	key li: a step of the log goes on by a later line of its piece, in a month that isn't here	2	3	0		1	1	files:1	li:1
+sd	1012	key ls: a step of the log has ended by a line in a month that isn't here	2	2	0		1	1	files:1	ls:1
+sd	1012	key lc: a card whose line in the log came long before it, in a month that isn't here	2	3	0		1	1	files:1	lc:1
+sd	1012	key lr: a piece of research whose record a line names, in a month that isn't here	2	3	0		1	1	files:1	lr:1
+sd	1012	key d: a check filed in a folder whose earlier round isn't here	2	3	0		1	1	files:1	d:1
+sd	1012	key case: a critic's view of a gate's case that a graduation ruling not here names	2	3	0		1	1	files:1	case:1
+sd	1012	key spr: a verdict on a pull request that a finished plan, not here, names as a sprint	2	3	0		1	1	files:1	spr:1
+sd	1012	key br: a verdict on a pull request marked merged now, whose merge was made by hand long ago	2	4	0		1	1	commit:1	br:1
+sd	1012	key head: main's head becomes the merge of a pull request that a finished plan, not here, names as a sprint	0	5	0		1	1	files:1 rest:1	spr:1 head:1
+sd	1012	key hs: a new handover that an old session's lines, not here, name as the one it wrote	2	3	0		1	1	session:1	hs:1
+sd	1012	the newest pull requests: a verdict on one the page keeps, which only an old merge says was merged, and one more is opened, which puts it past the edge	6	7	0		1	1	pull request:1	p:1
+sd	1012	the clock: an old file dated ahead by a wrong clock, a step then an hour old, and a push 2½ hours later	2	4	0		1	1	files:1 rest:1	i:1 now:1
+sd	1012	the clock: a line of the log dated ahead, in the month of a step then an hour old	2	3	0		0	0		
+sd	1012	key kc (new): an old folder's check stops being a cold reading, so its rounds, not here, become a spec's	4	5	0		1	1	files:1	kc:1
+sd	1109	a revert of an old commit	0	386	0	yes	0	0		
+sd	1109	a revert of a recent commit	384	386	0		0	0		
+sd	1109	an old verdict changed	386	386	0		0	0		
+sd	1109	an old verdict deleted	386	386	0		0	0		
+sd	1109	an old spec moved to another piece and milestone	386	386	0		0	0		
+sd	1109	an old spec frozen today	385	387	0		2	0		
+sd	1109	an old spec frozen, its day not given	385	386	0		2	0		
+sd	1109	an old spec deleted	386	386	0		0	0		
+sd	1109	an old ruling changed	386	386	0		0	0		
+sd	1109	a commit that names an old spec	385	386	0		1	1	spec:1	sp:1
+sd	1109	a commit that names the spec left out for its size	385	386	0		0	0		
+sd	1109	a new round for an old spec, in its folder	386	387	0		1	1	spec:1	sp:1
+sd	1109	a round of an old spec, kept elsewhere	386	387	0		1	1	spec:1	sp:1
+sd	1109	a verdict on an old pull request, in its folder	386	387	0		1	1	pull request:1	p:1
+sd	1109	a verdict on an old pull request with no folder yet	386	387	0		0	0		
+sd	1109	a verdict that tells earlier rounds of old and recent specs	391	394	0		5	5	spec:3	sp:3
+sd	1109	an old question answered today	387	388	0		0	0		
+sd	1109	a cold reading filed today of an old question	386	387	0		1	1	files:1	f:1
+sd	1109	an old card ruled today	386	386	0		1	1	files:1	card:1
+sd	1109	an old card ruled today, its ruling absent before	386	387	0		0	0		
+sd	1109	a ruling by proxy	385	387	0		0	0		
+sd	1109	a file with the same words as an old one	386	386	0		0	0		
+sd	1109	a deleted file added again	386	387	0		0	0		
+sd	1109	an old file deleted long ago added again	386	386	0		0	0		
+sd	1109	an old file renamed	385	389	0		3	3	pull request:1	p:1
+sd	1109	a recent file renamed	386	387	0		0	0		
+sd	1109	a ledger entry put in the middle	386	386	0		0	0		
+sd	1109	a ledger entry about last week, at the end	386	386	0		0	0		
+sd	1109	a long branch of old commits merged today	391	392	0		0	0		
+sd	1109	a long branch merged inside a build branch, by hand	389	389	0		0	0		
+sd	1109	a pull request opened, merged, closed and renamed since	387	391	0		0	0		
+sd	1109	an old merged pull request renamed	386	386	0		0	0		
+sd	1109	an old closed pull request opened again	386	386	0		0	0		
+sd	1109	a pull request opened at an old commit, its session old	389	392	0		3	3	session:2	s:2
+sd	1109	a branch rewritten, one deleted, new ones at an old and a new commit	387	388	0		0	0		
+sd	1109	a session ended, one opened again, one begun long ago	387	387	0		0	0		
+sd	1109	a review in the folder of an old experiment	387	387	0		1	1	files:1	x:1
+sd	1109	a critic's view of an old gate	387	388	0		1	1	files:1	
+sd	1109	new lines in the dispatch log	386	389	0		1	1	files:1	
+sd	1109	a new month's dispatch log	385	387	0		0	0		
+sd	1109	a new piece of research on an old question	388	388	0		0	0		
+sd	1109	a review file that gains a round	387	388	0		0	0		
+sd	1109	the plan's milestones changed	125	386	0		0	0		
+sd	1109	a second spec file with an old one's number	385	387	0		0	0		
+sd	1109	opener: a pull request closed unmerged that names an old session	386	387	0		1	1	session:1	s:1
+sd	1109	opener: a pull request merged by squash that names an old session	387	388	0		1	1	session:1	s:1
+sd	1109	opener: an open pull request, its head unsigned, that names an old session	387	388	0		1	1	session:1	s:1
+sd	1109	opener: words of recent pull requests changed to name an old session	382	386	0		0	0		
+sd	1109	opener: a branch new since at an old commit no record here holds, made by the session a pull request names	384	387	0		1	1	session:1	s:1
+sd	1109	head: an open pull request moved back to an old commit	385	385	0		0	0		
+sd	1109	session: an old session commits again, starts again and writes a handover	387	388	0		1	1	session:1	s:1
+sd	1109	session: the lines of a recent session name an old one's work	386	386	0		0	0		
+sd	1109	spec: a verdict on a new pull request whose commits name an old spec	388	390	0		2	2	spec:2	sp:2
+sd	1109	spec: recent rounds filed under an old spec by the number in their name	387	387	0		0	0		
+sd	1109	card: a card whose own first line names an older ruling's	386	386	0		1	1	files:1	
+sd	1109	card and research told by an older log	386	392	0		0	0		
+sd	1109	gate: a view of the case an older graduation ruling names	386	386	0		0	0		
+sd	1109	who decided: the operating model's version and the ledger change	385	387	0		0	0		
+sd	1109	size: a new record over 800 KB	0	387	0	yes	0	0		
+sd	1109	size: a record over 800 KB changed	0	386	0	yes	0	0		
+sd	1109	log: a line dated long ago	385	386	0		0	0		
+sd	1109	sprint: a plan names an old pull request as a sprint	383	386	0		0	0		
+sd	1109	words of the owner: the same as an older file's, and new	386	386	0		0	0		
+sd	1109	an experiment’s check in a folder of its id, the experiment changed	387	387	0		0	0		
+sd	1109	size: S-001 changed	0	386	0	yes	0	0		
+sd	1109	size: S-001 changed, header too, with steps that name it	0	392	0	yes	0	0		
+sd	1109	size: one commit touches S-001 and other records	0	387	0	yes	0	0		
+sd	1109	size: a new record over 800 KB, with steps that name it	0	390	0	yes	0	0		
+sd	1109	branch: known only through a new pull request, its head a little older than the list	386	389	0		2	2	branch:1 commit:1	b:1 m:1
+sd	1109	branch: the same, its pull request closed since	386	388	0		1	1	branch:1	b:1
+sd	1109	branch: the branch of a recent merged pull request put back at an older commit	385	386	0		1	1	branch:1	b:1
+sd	1109	branch: a new pull request from a branch at an old commit of main	388	388	0		0	0		
+sd	1109	size: S-001 says frozen, its day not given	0	386	0	yes	2	0		
+sd	1109	spec: a message with two Spec: lines, the last naming an old spec	385	386	0		1	1	spec:1	sp:1
+sd	1109	spec: a round behind a byte-order mark that names an old spec	386	387	0		1	1	spec:1	sp:1
+sd	1109	days: a new branch with commits far older than the days here, merged today	388	388	0		0	0		
+sd	1109	merge: an old commit of main merged again by a pull request	387	388	0		1	1	commit:1	m:1
+sd	1109	all of them in one push after another	0	529	0	yes	10	0		
+sd	1109	all of them but those that grey everything	0	522	0	yes	10	0		
+sd	1109	the edge: cut exactly at a commit	160	161	0		1	1	spec:1	sp:1
+sd	1109	the edge: cut just after it	160	161	0		1	1	spec:1	sp:1
+sd	1109	by hand: a verdict on main while its pull request is open, merged since with commits naming an old spec	387	391	0		1	1	spec:1 pull request:1	sp:1 p:1
+sd	1109	by hand: a round that an older file already told in one line	2	6	0		2	2	files:2	tl:2
+sd	1109	third 1a: a spec frozen with no day given, changed and changed back	388	391	0		2	2	everything:2	*:2
+sd	1109	third 1b: a spec frozen on this very day, changed and changed back	386	392	0		3	2	everything:2	*:2
+sd	1109	third 1c: an old spec frozen on a day still to come, changed and changed back	2	5	0		1	0		
+sd	1109	third 2: an old verdict file tells a round whose own file is here with no verdict yet	2	5	0		1	1	files:1	tl:1
+sd	1109	third 3: two files of one spec number, the one here deleted	2	5	0		1	1	spec:1	sp:1
+sd	1109	third 3b: the same, the one here renamed behind the old one	1	6	0		3	3	spec:1	sp:1
+sd	1109	third 4: a branch not here, of the session a pull request's opener is told by	390	393	0		1	1	session:1	s:1
+sd	1109	third 5: a merge whose pull request loses all its words, its spec too large to be here	387	391	0		2	2	spec:2 pull request:2	sp:2 pm:2
+sd	1109	plans: a finished project's plan is not here, and new steps name its milestone and its sprint	3	5	0		2	2	files:1	ms:1
+sd	1109	plans: another plan changed to name a finished project's milestone	3	4	0		1	1	files:1	ms:1
+sd	1109	sessions: a session of these days whose handover is written since, and one whose lines grow	388	390	0		0	0		
+sd	1109	new 1: a pull request with no Spec: line gains a commit that names a spec not here; its verdict is on record	3	8	0		2	2	spec:2 pull request:1	sp:2 p:1
+sd	1109	new 2a: a handover on record, and its session's end line lands later, with its times and snapshot	387	389	0		0	0		
+sd	1109	new 2b: a new handover whose session ends by naming an older handover, not here, as the one it wrote	3	5	0		1	1	files:1	f:1
+sd	1109	new 3a: a pull request merged into another branch than main, and that branch merged to main later	392	394	0		0	0		
+sd	1109	new 3b: an old commit, put on another branch by a squash and long on main through it, is given as a pull request merged now	3	7	0		1	0		
+sd	1109	new 4: a merge takes a commit out of a branch's fold	388	390	0		0	0		
+sd	1109	new 5a: a branch deleted and one rewritten, their commits held by nothing else	387	392	0		0	0		
+sd	1109	new 5b: a branch two pull requests used, one of them old, put back at a commit older than the list	5	6	0		1	1	branch:1	b:1
+sd	1109	new 6: a card stops naming its ruling, which an older card names too, and the ruling is reworded	3	5	0		1	1	files:1	card:1
+sd	1109	new 7a: a round names a spec no file was here for, and the spec arrives	386	389	0		0	0		
+sd	1109	new 7b: a pull request names a session with no commit, and its first is on a branch older than the list	388	391	0		1	1	session:1	s:1
+sd	1109	new 8: a session at work passes 24 hours between the list and the opening	388	388	0		0	0		
+sd	1109	key a: a step of the log goes on by a file that is here, its adding commit not here and dated later	2	4	0		1	1	files:1	a:1
+sd	1109	key i: a step of the log goes on by a file of its piece that isn't here	2	4	0		1	1	files:1	i:1
+sd	1109	key li: a step of the log goes on by a later line of its piece, in a month that isn't here	2	3	0		1	1	files:1	li:1
+sd	1109	key ls: a step of the log has ended by a line in a month that isn't here	2	2	0		1	1	files:1	ls:1
+sd	1109	key lc: a card whose line in the log came long before it, in a month that isn't here	2	3	0		1	1	files:1	lc:1
+sd	1109	key lr: a piece of research whose record a line names, in a month that isn't here	2	3	0		1	1	files:1	lr:1
+sd	1109	key d: a check filed in a folder whose earlier round isn't here	2	3	0		1	1	files:1	d:1
+sd	1109	key case: a critic's view of a gate's case that a graduation ruling not here names	2	3	0		1	1	files:1	case:1
+sd	1109	key spr: a verdict on a pull request that a finished plan, not here, names as a sprint	2	3	0		1	1	files:1	spr:1
+sd	1109	key br: a verdict on a pull request marked merged now, whose merge was made by hand long ago	2	4	0		1	1	commit:1	br:1
+sd	1109	key head: main's head becomes the merge of a pull request that a finished plan, not here, names as a sprint	0	5	0		1	1	files:1 rest:1	spr:1 head:1
+sd	1109	key hs: a new handover that an old session's lines, not here, name as the one it wrote	2	3	0		1	1	session:1	hs:1
+sd	1109	the newest pull requests: a verdict on one the page keeps, which only an old merge says was merged, and one more is opened, which puts it past the edge	6	7	0		1	1	pull request:1	p:1
+sd	1109	the clock: an old file dated ahead by a wrong clock, a step then an hour old, and a push 2½ hours later	2	4	0		1	1	files:1 rest:1	i:1 now:1
+sd	1109	the clock: a line of the log dated ahead, in the month of a step then an hour old	2	3	0		0	0		
+sd	1109	key kc (new): an old folder's check stops being a cold reading, so its rounds, not here, become a spec's	4	5	0		1	1	files:1	kc:1
+ml	70	a revert of an old commit	0	629	0	yes	0	0		
+ml	70	a revert of a recent commit	626	629	0		0	0		
+ml	70	an old verdict changed	627	629	0		0	0		
+ml	70	an old verdict deleted	627	629	0		0	0		
+ml	70	a recent spec frozen, its day not given	627	629	0		0	0		
+ml	70	an old ruling changed	627	629	0		0	0		
+ml	70	a verdict on an old pull request with no folder yet	627	630	0		0	0		
+ml	70	a verdict that tells earlier rounds of old and recent specs	630	636	0		0	0		
+ml	70	an old question answered today	627	630	0		0	0		
+ml	70	a cold reading filed today of an old question	627	630	0		1	1	files:1	f:1
+ml	70	a ruling by proxy	627	630	0		0	0		
+ml	70	a file with the same words as an old one	627	629	0		0	0		
+ml	70	a deleted file added again	628	630	0		0	0		
+ml	70	an old file deleted long ago added again	627	629	0		0	0		
+ml	70	an old file renamed	628	630	0		0	0		
+ml	70	a recent file renamed	624	629	0		0	0		
+ml	70	a ledger entry put in the middle	627	629	0		0	0		
+ml	70	a ledger entry about last week, at the end	627	629	0		0	0		
+ml	70	a long branch of old commits merged today	629	631	0		0	0		
+ml	70	a long branch merged inside a build branch, by hand	630	632	0		0	0		
+ml	70	a pull request opened, merged, closed and renamed since	621	634	0		0	0		
+ml	70	an old merged pull request renamed	627	629	0		0	0		
+ml	70	a pull request opened at an old commit, its session old	633	635	0		0	0		
+ml	70	a branch rewritten, one deleted, new ones at an old and a new commit	625	631	0		0	0		
+ml	70	a session ended, one opened again, one begun long ago	629	631	0		0	0		
+ml	70	a critic's view of an old gate	624	630	0		0	0		
+ml	70	a new piece of research on an old question	629	631	0		0	0		
+ml	70	a review file that gains a round	626	629	0		0	0		
+ml	70	a recent spec moved to another milestone	577	629	0		0	0		
+ml	70	a second spec file with an old one's number	576	630	0		0	0		
+ml	70	opener: a pull request closed unmerged that names an old session	627	630	0		1	1	session:1	s:1
+ml	70	opener: a pull request merged by squash that names an old session	628	631	0		1	1	session:1	s:1
+ml	70	opener: an open pull request, its head unsigned, that names an old session	628	631	0		1	1	session:1	s:1
+ml	70	opener: words of recent pull requests changed to name an old session	572	629	0		0	0		
+ml	70	opener: a branch new since at an old commit no record here holds, made by the session a pull request names	600	630	0		1	1	session:1	s:1
+ml	70	head: an open pull request moved back to an old commit	627	630	0		1	1	commit:1	m:1
+ml	70	session: an old session commits again, starts again and writes a handover	628	631	0		1	1	session:1	s:1
+ml	70	session: the lines of a recent session name an old one's work	627	629	0		0	0		
+ml	70	who decided: the operating model's version and the ledger change	627	630	0		0	0		
+ml	70	size: a new record over 800 KB	0	630	0	yes	0	0		
+ml	70	words of the owner: the same as an older file's, and new	627	629	0		0	0		
+ml	70	an experiment’s check in a folder of its id, the experiment changed	628	630	0		0	0		
+ml	70	size: S-001 changed	627	629	0		0	0		
+ml	70	size: S-001 changed, header too, with steps that name it	583	635	0		0	0		
+ml	70	size: one commit touches S-001 and other records	578	630	0		0	0		
+ml	70	size: a new record over 800 KB, with steps that name it	0	633	0	yes	0	0		
+ml	70	branch: known only through a new pull request, its head a little older than the list	627	632	0		2	2	branch:1 commit:1	b:1 m:1
+ml	70	branch: the same, its pull request closed since	627	631	0		1	1	branch:1	b:1
+ml	70	branch: the branch of a recent merged pull request put back at an older commit	625	629	0		2	2	branch:2	b:2
+ml	70	branch: a new pull request from a branch at an old commit of main	629	631	0		0	0		
+ml	70	size: S-001 says frozen, its day not given	627	629	0		0	0		
+ml	70	days: a new branch with commits far older than the days here, merged today	629	631	0		0	0		
+ml	70	merge: an old commit of main merged again by a pull request	628	631	0		1	1	commit:1	m:1
+ml	70	all of them in one push after another	0	724	0	yes	4	0		
+ml	70	all of them but those that grey everything	0	719	0	yes	4	0		
+ml	70	the edge: cut exactly at a commit	209	211	0		0	0		
+ml	70	the edge: cut just after it	209	211	0		0	0		
+ml	70	by hand: a round that an older file already told in one line	2	6	0		2	2	files:2	tl:2
+ml	70	third 1a: a spec frozen with no day given, changed and changed back	629	634	0		2	2	everything:2	*:2
+ml	70	third 1b: a spec frozen on this very day, changed and changed back	627	635	0		3	2	everything:2	*:2
+ml	70	third 1c: an old spec frozen on a day still to come, changed and changed back	2	5	0		1	0		
+ml	70	third 2: an old verdict file tells a round whose own file is here with no verdict yet	2	5	0		1	1	files:1	tl:1
+ml	70	third 3: two files of one spec number, the one here deleted	2	5	0		1	1	spec:1	sp:1
+ml	70	third 3b: the same, the one here renamed behind the old one	1	6	0		2	2	spec:1	sp:1
+ml	70	third 4: a branch not here, of the session a pull request's opener is told by	631	636	0		1	1	session:1	s:1
+ml	70	third 5: a merge whose pull request loses all its words, its spec too large to be here	628	634	0		1	1	spec:1 pull request:1	sp:1 pm:1
+ml	70	plans: a finished project's plan is not here, and new steps name its milestone and its sprint	3	5	0		2	2	files:1	ms:1
+ml	70	plans: another plan changed to name a finished project's milestone	3	4	0		1	1	files:1	ms:1
+ml	70	sessions: a session of these days whose handover is written since, and one whose lines grow	629	633	0		0	0		
+ml	70	new 1: a pull request with no Spec: line gains a commit that names a spec not here; its verdict is on record	3	8	0		2	2	spec:2 pull request:1	sp:2 p:1
+ml	70	new 2a: a handover on record, and its session's end line lands later, with its times and snapshot	628	632	0		0	0		
+ml	70	new 2b: a new handover whose session ends by naming an older handover, not here, as the one it wrote	3	5	0		1	1	files:1	f:1
+ml	70	new 3a: a pull request merged into another branch than main, and that branch merged to main later	633	637	0		0	0		
+ml	70	new 3b: an old commit, put on another branch by a squash and long on main through it, is given as a pull request merged now	3	7	0		1	0		
+ml	70	new 4: a merge takes a commit out of a branch's fold	629	633	0		0	0		
+ml	70	new 5a: a branch deleted and one rewritten, their commits held by nothing else	628	635	0		0	0		
+ml	70	new 5b: a branch two pull requests used, one of them old, put back at a commit older than the list	5	6	0		1	1	branch:1	b:1
+ml	70	new 6: a card stops naming its ruling, which an older card names too, and the ruling is reworded	3	5	0		1	1	files:1	card:1
+ml	70	new 7a: a round names a spec no file was here for, and the spec arrives	627	632	0		0	0		
+ml	70	new 7b: a pull request names a session with no commit, and its first is on a branch older than the list	629	634	0		1	1	session:1	s:1
+ml	70	new 8: a session at work passes 24 hours between the list and the opening	629	631	0		0	0		
+ml	70	key a: a step of the log goes on by a file that is here, its adding commit not here and dated later	2	4	0		1	1	files:1	a:1
+ml	70	key i: a step of the log goes on by a file of its piece that isn't here	2	4	0		1	1	files:1	i:1
+ml	70	key li: a step of the log goes on by a later line of its piece, in a month that isn't here	2	3	0		1	1	files:1	li:1
+ml	70	key ls: a step of the log has ended by a line in a month that isn't here	2	2	0		1	1	files:1	ls:1
+ml	70	key lc: a card whose line in the log came long before it, in a month that isn't here	2	3	0		1	1	files:1	lc:1
+ml	70	key lr: a piece of research whose record a line names, in a month that isn't here	2	3	0		1	1	files:1	lr:1
+ml	70	key d: a check filed in a folder whose earlier round isn't here	2	3	0		1	1	files:1	d:1
+ml	70	key t: a copy of a round that isn't here, in a project that keeps no log	2	2	0		1	1	files:1	t:1
+ml	70	key case: a critic's view of a gate's case that a graduation ruling not here names	2	3	0		1	1	files:1	case:1
+ml	70	key spr: a verdict on a pull request that a finished plan, not here, names as a sprint	2	3	0		1	1	files:1	spr:1
+ml	70	key br: a verdict on a pull request marked merged now, whose merge was made by hand long ago	2	4	0		1	1	commit:1	br:1
+ml	70	key head: main's head becomes the merge of a pull request that a finished plan, not here, names as a sprint	0	5	0		1	1	files:1 rest:1	spr:1 head:1
+ml	70	key hs: a new handover that an old session's lines, not here, name as the one it wrote	2	3	0		1	1	session:1	hs:1
+ml	70	the newest pull requests: a verdict on one the page keeps, which only an old merge says was merged, and one more is opened, which puts it past the edge	6	7	0		1	1	pull request:1	p:1
+ml	70	the clock: an old file dated ahead by a wrong clock, a step then an hour old, and a push 2½ hours later	2	4	0		1	1	files:1 rest:1	i:1 now:1
+ml	70	the clock: a line of the log dated ahead, in the month of a step then an hour old	2	3	0		0	0		
+ml	70	key kc (new): an old folder's check stops being a cold reading, so its rounds, not here, become a spec's	4	5	0		1	1	files:1	kc:1
+ml	85	a revert of an old commit	0	358	0	yes	0	0		
+ml	85	a revert of a recent commit	356	358	0		0	0		
+ml	85	an old verdict changed	357	358	0		0	0		
+ml	85	an old verdict deleted	357	358	0		0	0		
+ml	85	a recent spec frozen, its day not given	356	358	0		2	2		
+ml	85	an old ruling changed	357	358	0		0	0		
+ml	85	a new round for an old spec, in its folder	358	359	0		0	0		
+ml	85	a verdict on an old pull request, in its folder	357	359	0		0	0		
+ml	85	a verdict on an old pull request with no folder yet	357	359	0		0	0		
+ml	85	a verdict that tells earlier rounds of old and recent specs	364	365	0		2	2	files:2	kr:2
+ml	85	an old question answered today	357	358	0		1	0		
+ml	85	a cold reading filed today of an old question	357	359	0		1	1	files:1	f:1
+ml	85	a ruling by proxy	357	359	0		0	0		
+ml	85	a file with the same words as an old one	357	358	0		0	0		
+ml	85	a deleted file added again	358	359	0		0	0		
+ml	85	an old file deleted long ago added again	357	358	0		0	0		
+ml	85	an old file renamed	358	360	0		0	0		
+ml	85	a recent file renamed	353	358	0		0	0		
+ml	85	a ledger entry put in the middle	345	358	0		0	0		
+ml	85	a ledger entry about last week, at the end	345	358	0		0	0		
+ml	85	a long branch of old commits merged today	359	360	0		0	0		
+ml	85	a long branch merged inside a build branch, by hand	360	361	0		0	0		
+ml	85	a pull request opened, merged, closed and renamed since	320	363	0		0	0		
+ml	85	an old merged pull request renamed	357	358	0		0	0		
+ml	85	a pull request opened at an old commit, its session old	360	364	0		3	3	session:2	s:2
+ml	85	a branch rewritten, one deleted, new ones at an old and a new commit	356	360	0		0	0		
+ml	85	a session ended, one opened again, one begun long ago	355	360	0		0	0		
+ml	85	a critic's view of an old gate	358	359	0		0	0		
+ml	85	a new piece of research on an old question	359	360	0		0	0		
+ml	85	a review file that gains a round	356	358	0		0	0		
+ml	85	the plan's milestones changed	357	358	0		0	0		
+ml	85	a recent spec moved to another milestone	352	358	0		0	0		
+ml	85	a second spec file with an old one's number	351	359	0		0	0		
+ml	85	opener: a pull request closed unmerged that names an old session	357	359	0		1	1	session:1	s:1
+ml	85	opener: a pull request merged by squash that names an old session	358	360	0		1	1	session:1	s:1
+ml	85	opener: an open pull request, its head unsigned, that names an old session	358	360	0		1	1	session:1	s:1
+ml	85	opener: words of recent pull requests changed to name an old session	300	358	0		0	0		
+ml	85	opener: a branch new since at an old commit no record here holds, made by the session a pull request names	304	359	0		1	1	session:1	s:1
+ml	85	head: an open pull request moved back to an old commit	355	357	0		0	0		
+ml	85	session: an old session commits again, starts again and writes a handover	358	360	0		1	1	session:1	s:1
+ml	85	session: the lines of a recent session name an old one's work	357	358	0		0	0		
+ml	85	who decided: the operating model's version and the ledger change	345	359	0		0	0		
+ml	85	size: a new record over 800 KB	0	359	0	yes	0	0		
+ml	85	words of the owner: the same as an older file's, and new	357	358	0		0	0		
+ml	85	an experiment’s check in a folder of its id, the experiment changed	358	359	0		0	0		
+ml	85	size: S-001 changed	357	358	0		0	0		
+ml	85	size: S-001 changed, header too, with steps that name it	358	364	0		0	0		
+ml	85	size: one commit touches S-001 and other records	353	359	0		0	0		
+ml	85	size: a new record over 800 KB, with steps that name it	0	362	0	yes	0	0		
+ml	85	branch: known only through a new pull request, its head a little older than the list	357	361	0		2	2	branch:1 commit:1	b:1 m:1
+ml	85	branch: the same, its pull request closed since	357	360	0		1	1	branch:1	b:1
+ml	85	branch: the branch of a recent merged pull request put back at an older commit	356	358	0		1	1	branch:1	b:1
+ml	85	branch: a new pull request from a branch at an old commit of main	359	360	0		0	0		
+ml	85	size: S-001 says frozen, its day not given	356	358	0		2	2		
+ml	85	days: a new branch with commits far older than the days here, merged today	359	360	0		0	0		
+ml	85	merge: an old commit of main merged again by a pull request	358	360	0		1	1	commit:1	m:1
+ml	85	all of them in one push after another	0	457	0	yes	8	0		
+ml	85	all of them but those that grey everything	0	452	0	yes	8	0		
+ml	85	the edge: cut exactly at a commit	210	213	0		0	0		
+ml	85	the edge: cut just after it	210	213	0		0	0		
+ml	85	by hand: a round that an older file already told in one line	2	6	0		2	2	files:2	tl:2
+ml	85	third 1a: a spec frozen with no day given, changed and changed back	359	363	0		2	2	everything:2	*:2
+ml	85	third 1b: a spec frozen on this very day, changed and changed back	357	364	0		3	2	everything:2	*:2
+ml	85	third 1c: an old spec frozen on a day still to come, changed and changed back	2	5	0		1	0		
+ml	85	third 2: an old verdict file tells a round whose own file is here with no verdict yet	2	5	0		1	1	files:1	tl:1
+ml	85	third 3: two files of one spec number, the one here deleted	2	5	0		1	1	spec:1	sp:1
+ml	85	third 3b: the same, the one here renamed behind the old one	1	6	0		2	2	spec:1	sp:1
+ml	85	third 4: a branch not here, of the session a pull request's opener is told by	361	365	0		1	1	session:1	s:1
+ml	85	third 5: a merge whose pull request loses all its words, its spec too large to be here	358	363	0		1	1	spec:1 pull request:1	sp:1 pm:1
+ml	85	plans: a finished project's plan is not here, and new steps name its milestone and its sprint	3	5	0		2	2	files:1	ms:1
+ml	85	plans: another plan changed to name a finished project's milestone	3	4	0		1	1	files:1	ms:1
+ml	85	sessions: a session of these days whose handover is written since, and one whose lines grow	359	362	0		0	0		
+ml	85	new 1: a pull request with no Spec: line gains a commit that names a spec not here; its verdict is on record	3	8	0		2	2	spec:2 pull request:1	sp:2 p:1
+ml	85	new 2a: a handover on record, and its session's end line lands later, with its times and snapshot	358	361	0		0	0		
+ml	85	new 2b: a new handover whose session ends by naming an older handover, not here, as the one it wrote	3	5	0		1	1	files:1	f:1
+ml	85	new 3a: a pull request merged into another branch than main, and that branch merged to main later	363	366	0		0	0		
+ml	85	new 3b: an old commit, put on another branch by a squash and long on main through it, is given as a pull request merged now	3	7	0		1	0		
+ml	85	new 4: a merge takes a commit out of a branch's fold	359	362	0		0	0		
+ml	85	new 5a: a branch deleted and one rewritten, their commits held by nothing else	358	364	0		0	0		
+ml	85	new 5b: a branch two pull requests used, one of them old, put back at a commit older than the list	5	6	0		1	1	branch:1	b:1
+ml	85	new 6: a card stops naming its ruling, which an older card names too, and the ruling is reworded	3	5	0		1	1	files:1	card:1
+ml	85	new 7a: a round names a spec no file was here for, and the spec arrives	357	361	0		0	0		
+ml	85	new 7b: a pull request names a session with no commit, and its first is on a branch older than the list	359	363	0		1	1	session:1	s:1
+ml	85	new 8: a session at work passes 24 hours between the list and the opening	359	360	0		0	0		
+ml	85	key a: a step of the log goes on by a file that is here, its adding commit not here and dated later	2	4	0		1	1	files:1	a:1
+ml	85	key i: a step of the log goes on by a file of its piece that isn't here	2	4	0		1	1	files:1	i:1
+ml	85	key li: a step of the log goes on by a later line of its piece, in a month that isn't here	2	3	0		1	1	files:1	li:1
+ml	85	key ls: a step of the log has ended by a line in a month that isn't here	2	2	0		1	1	files:1	ls:1
+ml	85	key lc: a card whose line in the log came long before it, in a month that isn't here	2	3	0		1	1	files:1	lc:1
+ml	85	key lr: a piece of research whose record a line names, in a month that isn't here	2	3	0		1	1	files:1	lr:1
+ml	85	key d: a check filed in a folder whose earlier round isn't here	2	3	0		1	1	files:1	d:1
+ml	85	key t: a copy of a round that isn't here, in a project that keeps no log	2	2	0		1	1	files:1	t:1
+ml	85	key case: a critic's view of a gate's case that a graduation ruling not here names	2	3	0		1	1	files:1	case:1
+ml	85	key spr: a verdict on a pull request that a finished plan, not here, names as a sprint	2	3	0		1	1	files:1	spr:1
+ml	85	key br: a verdict on a pull request marked merged now, whose merge was made by hand long ago	2	4	0		1	1	commit:1	br:1
+ml	85	key head: main's head becomes the merge of a pull request that a finished plan, not here, names as a sprint	0	5	0		1	1	files:1 rest:1	spr:1 head:1
+ml	85	key hs: a new handover that an old session's lines, not here, name as the one it wrote	2	3	0		1	1	session:1	hs:1
+ml	85	the newest pull requests: a verdict on one the page keeps, which only an old merge says was merged, and one more is opened, which puts it past the edge	6	7	0		1	1	pull request:1	p:1
+ml	85	the clock: an old file dated ahead by a wrong clock, a step then an hour old, and a push 2½ hours later	2	4	0		1	1	files:1 rest:1	i:1 now:1
+ml	85	the clock: a line of the log dated ahead, in the month of a step then an hour old	2	3	0		0	0		
+ml	85	key kc (new): an old folder's check stops being a cold reading, so its rounds, not here, become a spec's	4	5	0		1	1	files:1	kc:1
+ml	100	a revert of an old commit	0	477	0	yes	0	0		
+ml	100	a revert of a recent commit	470	477	0		0	0		
+ml	100	an old verdict changed	474	477	0		0	0		
+ml	100	an old verdict deleted	474	477	0		0	0		
+ml	100	an old spec moved to another piece and milestone	474	477	0		0	0		
+ml	100	an old spec frozen today	473	478	0		0	0		
+ml	100	an old spec frozen, its day not given	473	477	0		2	0		
+ml	100	a recent spec frozen, its day not given	474	477	0		0	0		
+ml	100	an old spec deleted	474	477	0		0	0		
+ml	100	an old ruling changed	474	477	0		0	0		
+ml	100	a commit that names an old spec	473	477	0		1	1	spec:1	sp:1
+ml	100	a new round for an old spec, in its folder	474	478	0		0	0		
+ml	100	a round of an old spec, kept elsewhere	474	478	0		0	0		
+ml	100	a verdict on an old pull request, in its folder	474	478	0		0	0		
+ml	100	a verdict on an old pull request with no folder yet	474	478	0		0	0		
+ml	100	a verdict that tells earlier rounds of old and recent specs	481	487	0		2	2		
+ml	100	an old question answered today	474	477	0		1	0		
+ml	100	a cold reading filed today of an old question	474	478	0		1	1	files:1	f:1
+ml	100	a ruling by proxy	474	478	0		0	0		
+ml	100	a file with the same words as an old one	474	477	0		0	0		
+ml	100	a deleted file added again	475	478	0		0	0		
+ml	100	an old file deleted long ago added again	474	477	0		0	0		
+ml	100	an old file renamed	474	480	0		0	0		
+ml	100	a recent file renamed	473	477	0		0	0		
+ml	100	a ledger entry put in the middle	449	477	0		0	0		
+ml	100	a ledger entry about last week, at the end	449	477	0		0	0		
+ml	100	a long branch of old commits merged today	476	479	0		0	0		
+ml	100	a long branch merged inside a build branch, by hand	477	480	0		0	0		
+ml	100	a pull request opened, merged, closed and renamed since	454	482	0		0	0		
+ml	100	an old merged pull request renamed	474	477	0		0	0		
+ml	100	a pull request opened at an old commit, its session old	478	483	0		3	3	session:2	s:2
+ml	100	a branch rewritten, one deleted, new ones at an old and a new commit	473	480	0		0	0		
+ml	100	a session ended, one opened again, one begun long ago	467	479	0		0	0		
+ml	100	a critic's view of an old gate	475	478	0		0	0		
+ml	100	a new piece of research on an old question	476	479	0		0	0		
+ml	100	a review file that gains a round	473	477	0		0	0		
+ml	100	the plan's milestones changed	473	477	0		0	0		
+ml	100	a recent spec moved to another milestone	472	477	0		0	0		
+ml	100	a second spec file with an old one's number	471	479	0		0	0		
+ml	100	opener: a pull request closed unmerged that names an old session	475	478	0		1	1	session:1	s:1
+ml	100	opener: a pull request merged by squash that names an old session	475	479	0		1	1	session:1	s:1
+ml	100	opener: an open pull request, its head unsigned, that names an old session	476	479	0		1	1	session:1	s:1
+ml	100	opener: words of recent pull requests changed to name an old session	415	477	0		0	0		
+ml	100	opener: a branch new since at an old commit no record here holds, made by the session a pull request names	441	478	0		1	1	session:1	s:1
+ml	100	head: an open pull request moved back to an old commit	471	476	0		0	0		
+ml	100	session: an old session commits again, starts again and writes a handover	475	479	0		1	1	session:1	s:1
+ml	100	session: the lines of a recent session name an old one's work	474	477	0		0	0		
+ml	100	spec: a verdict on a new pull request whose commits name an old spec	476	481	0		1	1	spec:1	sp:1
+ml	100	spec: recent review files changed to name an old spec	474	477	0		0	0		
+ml	100	spec: recent rounds filed under an old spec by the number in their name	474	479	0		0	0		
+ml	100	who decided: the operating model's version and the ledger change	449	478	0		0	0		
+ml	100	size: a new record over 800 KB	0	478	0	yes	0	0		
+ml	100	sprint: a plan names an old pull request as a sprint	474	477	0		0	0		
+ml	100	words of the owner: the same as an older file's, and new	474	477	0		0	0		
+ml	100	an experiment’s check in a folder of its id, the experiment changed	475	478	0		0	0		
+ml	100	size: S-001 changed	474	477	0		0	0		
+ml	100	size: S-001 changed, header too, with steps that name it	480	483	0		0	0		
+ml	100	size: one commit touches S-001 and other records	474	478	0		0	0		
+ml	100	size: a new record over 800 KB, with steps that name it	0	481	0	yes	0	0		
+ml	100	branch: known only through a new pull request, its head a little older than the list	474	480	0		2	2	branch:1 commit:1	b:1 m:1
+ml	100	branch: the same, its pull request closed since	475	479	0		1	1	branch:1	b:1
+ml	100	branch: the branch of a recent merged pull request put back at an older commit	472	477	0		2	2	branch:2	b:2
+ml	100	branch: a new pull request from a branch at an old commit of main	476	479	0		0	0		
+ml	100	size: S-001 says frozen, its day not given	473	477	0		2	0		
+ml	100	spec: a message with two Spec: lines, the last naming an old spec	473	477	0		1	1	spec:1	sp:1
+ml	100	spec: a round behind a byte-order mark that names an old spec	474	478	0		0	0		
+ml	100	days: a new branch with commits far older than the days here, merged today	476	479	0		0	0		
+ml	100	merge: an old commit of main merged again by a pull request	475	479	0		1	1	commit:1	m:1
+ml	100	all of them in one push after another	0	595	0	yes	8	0		
+ml	100	all of them but those that grey everything	0	590	0	yes	8	0		
+ml	100	the edge: cut exactly at a commit	242	246	0		0	0		
+ml	100	the edge: cut just after it	242	246	0		0	0		
+ml	100	by hand: a verdict on main while its pull request is open, merged since with commits naming an old spec	476	482	0		0	0		
+ml	100	by hand: a round that an older file already told in one line	2	6	0		2	2	files:2	tl:2
+ml	100	third 1a: a spec frozen with no day given, changed and changed back	477	482	0		2	2	everything:2	*:2
+ml	100	third 1b: a spec frozen on this very day, changed and changed back	475	483	0		3	2	everything:2	*:2
+ml	100	third 1c: an old spec frozen on a day still to come, changed and changed back	2	5	0		1	0		
+ml	100	third 2: an old verdict file tells a round whose own file is here with no verdict yet	2	5	0		1	1	files:1	tl:1
+ml	100	third 3: two files of one spec number, the one here deleted	2	5	0		1	1	spec:1	sp:1
+ml	100	third 3b: the same, the one here renamed behind the old one	1	6	0		3	3	spec:1	sp:1
+ml	100	third 4: a branch not here, of the session a pull request's opener is told by	479	484	0		1	1	session:1	s:1
+ml	100	third 5: a merge whose pull request loses all its words, its spec too large to be here	476	482	0		2	2	spec:2 pull request:2	sp:2 pm:2
+ml	100	plans: a finished project's plan is not here, and new steps name its milestone and its sprint	3	5	0		2	2	files:1	ms:1
+ml	100	plans: another plan changed to name a finished project's milestone	3	4	0		1	1	files:1	ms:1
+ml	100	sessions: a session of these days whose handover is written since, and one whose lines grow	477	481	0		0	0		
+ml	100	new 1: a pull request with no Spec: line gains a commit that names a spec not here; its verdict is on record	3	8	0		2	2	spec:2 pull request:1	sp:2 p:1
+ml	100	new 2a: a handover on record, and its session's end line lands later, with its times and snapshot	476	480	0		0	0		
+ml	100	new 2b: a new handover whose session ends by naming an older handover, not here, as the one it wrote	3	5	0		1	1	files:1	f:1
+ml	100	new 3a: a pull request merged into another branch than main, and that branch merged to main later	481	485	0		0	0		
+ml	100	new 3b: an old commit, put on another branch by a squash and long on main through it, is given as a pull request merged now	3	7	0		1	0		
+ml	100	new 4: a merge takes a commit out of a branch's fold	477	481	0		0	0		
+ml	100	new 5a: a branch deleted and one rewritten, their commits held by nothing else	476	483	0		0	0		
+ml	100	new 5b: a branch two pull requests used, one of them old, put back at a commit older than the list	5	6	0		1	1	branch:1	b:1
+ml	100	new 6: a card stops naming its ruling, which an older card names too, and the ruling is reworded	3	5	0		1	1	files:1	card:1
+ml	100	new 7a: a round names a spec no file was here for, and the spec arrives	475	480	0		0	0		
+ml	100	new 7b: a pull request names a session with no commit, and its first is on a branch older than the list	477	482	0		1	1	session:1	s:1
+ml	100	new 8: a session at work passes 24 hours between the list and the opening	477	479	0		0	0		
+ml	100	key a: a step of the log goes on by a file that is here, its adding commit not here and dated later	2	4	0		1	1	files:1	a:1
+ml	100	key i: a step of the log goes on by a file of its piece that isn't here	2	4	0		1	1	files:1	i:1
+ml	100	key li: a step of the log goes on by a later line of its piece, in a month that isn't here	2	3	0		1	1	files:1	li:1
+ml	100	key ls: a step of the log has ended by a line in a month that isn't here	2	2	0		1	1	files:1	ls:1
+ml	100	key lc: a card whose line in the log came long before it, in a month that isn't here	2	3	0		1	1	files:1	lc:1
+ml	100	key lr: a piece of research whose record a line names, in a month that isn't here	2	3	0		1	1	files:1	lr:1
+ml	100	key d: a check filed in a folder whose earlier round isn't here	2	3	0		1	1	files:1	d:1
+ml	100	key t: a copy of a round that isn't here, in a project that keeps no log	2	2	0		1	1	files:1	t:1
+ml	100	key case: a critic's view of a gate's case that a graduation ruling not here names	2	3	0		1	1	files:1	case:1
+ml	100	key spr: a verdict on a pull request that a finished plan, not here, names as a sprint	2	3	0		1	1	files:1	spr:1
+ml	100	key br: a verdict on a pull request marked merged now, whose merge was made by hand long ago	2	4	0		1	1	commit:1	br:1
+ml	100	key head: main's head becomes the merge of a pull request that a finished plan, not here, names as a sprint	0	5	0		1	1	files:1 rest:1	spr:1 head:1
+ml	100	key hs: a new handover that an old session's lines, not here, name as the one it wrote	2	3	0		1	1	session:1	hs:1
+ml	100	the newest pull requests: a verdict on one the page keeps, which only an old merge says was merged, and one more is opened, which puts it past the edge	6	7	0		1	1	pull request:1	p:1
+ml	100	the clock: an old file dated ahead by a wrong clock, a step then an hour old, and a push 2½ hours later	2	4	0		1	1	files:1 rest:1	i:1 now:1
+ml	100	the clock: a line of the log dated ahead, in the month of a step then an hour old	2	3	0		0	0		
+ml	100	key kc (new): an old folder's check stops being a cold reading, so its rounds, not here, become a spec's	4	5	0		1	1	files:1	kc:1
+ml	114	a revert of an old commit	0	516	0	yes	0	0		
+ml	114	a revert of a recent commit	511	516	0		0	0		
+ml	114	an old verdict changed	514	516	0		0	0		
+ml	114	an old verdict deleted	514	516	0		0	0		
+ml	114	an old spec moved to another piece and milestone	514	516	0		0	0		
+ml	114	an old spec frozen today	513	517	0		0	0		
+ml	114	an old spec frozen, its day not given	513	516	0		2	0		
+ml	114	a recent spec frozen, its day not given	514	516	0		0	0		
+ml	114	an old spec deleted	514	516	0		0	0		
+ml	114	an old ruling changed	514	516	0		0	0		
+ml	114	a commit that names an old spec	513	516	0		1	1	spec:1	sp:1
+ml	114	a new round for an old spec, in its folder	514	517	0		0	0		
+ml	114	a round of an old spec, kept elsewhere	514	517	0		0	0		
+ml	114	a verdict on an old pull request, in its folder	514	517	0		0	0		
+ml	114	a verdict on an old pull request with no folder yet	514	517	0		0	0		
+ml	114	a verdict that tells earlier rounds of old and recent specs	517	524	0		2	2		
+ml	114	an old question answered today	514	516	0		1	0		
+ml	114	a cold reading filed today of an old question	514	517	0		1	1	files:1	f:1
+ml	114	a ruling by proxy	514	517	0		0	0		
+ml	114	a file with the same words as an old one	514	516	0		0	0		
+ml	114	a deleted file added again	513	517	0		0	0		
+ml	114	an old file deleted long ago added again	514	516	0		0	0		
+ml	114	an old file renamed	514	519	0		0	0		
+ml	114	a recent file renamed	512	516	0		0	0		
+ml	114	a ledger entry put in the middle	494	516	0		0	0		
+ml	114	a ledger entry about last week, at the end	494	516	0		0	0		
+ml	114	a long branch of old commits merged today	516	518	0		0	0		
+ml	114	a long branch merged inside a build branch, by hand	517	519	0		0	0		
+ml	114	a pull request opened, merged, closed and renamed since	516	521	0		0	0		
+ml	114	an old merged pull request renamed	514	516	0		0	0		
+ml	114	a pull request opened at an old commit, its session old	517	522	0		3	3	session:2	s:2
+ml	114	a branch rewritten, one deleted, new ones at an old and a new commit	512	518	0		0	0		
+ml	114	a session ended, one opened again, one begun long ago	508	518	0		0	0		
+ml	114	a critic's view of an old gate	515	517	0		0	0		
+ml	114	a new piece of research on an old question	516	518	0		0	0		
+ml	114	a review file that gains a round	513	516	0		0	0		
+ml	114	the plan's milestones changed	498	516	0		0	0		
+ml	114	a recent spec moved to another milestone	484	516	0		0	0		
+ml	114	a second spec file with an old one's number	483	518	0		0	0		
+ml	114	opener: a pull request closed unmerged that names an old session	514	517	0		1	1	session:1	s:1
+ml	114	opener: a pull request merged by squash that names an old session	515	518	0		1	1	session:1	s:1
+ml	114	opener: an open pull request, its head unsigned, that names an old session	515	518	0		1	1	session:1	s:1
+ml	114	opener: words of recent pull requests changed to name an old session	487	516	0		0	0		
+ml	114	opener: a branch new since at an old commit no record here holds, made by the session a pull request names	500	517	0		1	1	session:1	s:1
+ml	114	head: an open pull request moved back to an old commit	513	515	0		0	0		
+ml	114	session: an old session commits again, starts again and writes a handover	515	518	0		1	1	session:1	s:1
+ml	114	session: the lines of a recent session name an old one's work	514	516	0		0	0		
+ml	114	spec: a verdict on a new pull request whose commits name an old spec	516	520	0		1	1	spec:1	sp:1
+ml	114	spec: recent review files changed to name an old spec	513	516	0		0	0		
+ml	114	spec: recent rounds filed under an old spec by the number in their name	514	518	0		0	0		
+ml	114	who decided: the operating model's version and the ledger change	494	517	0		0	0		
+ml	114	size: a new record over 800 KB	0	517	0	yes	0	0		
+ml	114	sprint: a plan names an old pull request as a sprint	499	516	0		0	0		
+ml	114	words of the owner: the same as an older file's, and new	514	516	0		0	0		
+ml	114	an experiment’s check in a folder of its id, the experiment changed	515	517	0		0	0		
+ml	114	size: S-001 changed	514	516	0		0	0		
+ml	114	size: S-001 changed, header too, with steps that name it	520	522	0		0	0		
+ml	114	size: one commit touches S-001 and other records	514	517	0		0	0		
+ml	114	size: a new record over 800 KB, with steps that name it	0	520	0	yes	0	0		
+ml	114	branch: known only through a new pull request, its head a little older than the list	514	519	0		2	2	branch:1 commit:1	b:1 m:1
+ml	114	branch: the same, its pull request closed since	514	518	0		1	1	branch:1	b:1
+ml	114	branch: the branch of a recent merged pull request put back at an older commit	513	516	0		1	1	branch:1	b:1
+ml	114	branch: a new pull request from a branch at an old commit of main	516	518	0		0	0		
+ml	114	size: S-001 says frozen, its day not given	513	516	0		2	0		
+ml	114	spec: a message with two Spec: lines, the last naming an old spec	513	516	0		1	1	spec:1	sp:1
+ml	114	spec: a round behind a byte-order mark that names an old spec	514	517	0		0	0		
+ml	114	days: a new branch with commits far older than the days here, merged today	516	518	0		0	0		
+ml	114	merge: an old commit of main merged again by a pull request	515	518	0		1	1	commit:1	m:1
+ml	114	all of them in one push after another	0	634	0	yes	8	0		
+ml	114	all of them but those that grey everything	0	629	0	yes	8	0		
+ml	114	the edge: cut exactly at a commit	309	312	0		0	0		
+ml	114	the edge: cut just after it	309	312	0		0	0		
+ml	114	by hand: a verdict on main while its pull request is open, merged since with commits naming an old spec	515	521	0		0	0		
+ml	114	by hand: a round that an older file already told in one line	2	6	0		2	2	files:2	tl:2
+ml	114	third 1a: a spec frozen with no day given, changed and changed back	516	521	0		2	2	everything:2	*:2
+ml	114	third 1b: a spec frozen on this very day, changed and changed back	514	522	0		3	2	everything:2	*:2
+ml	114	third 1c: an old spec frozen on a day still to come, changed and changed back	2	5	0		1	0		
+ml	114	third 2: an old verdict file tells a round whose own file is here with no verdict yet	2	5	0		1	1	files:1	tl:1
+ml	114	third 3: two files of one spec number, the one here deleted	2	5	0		1	1	spec:1	sp:1
+ml	114	third 3b: the same, the one here renamed behind the old one	1	6	0		3	3	spec:1	sp:1
+ml	114	third 4: a branch not here, of the session a pull request's opener is told by	518	523	0		1	1	session:1	s:1
+ml	114	third 5: a merge whose pull request loses all its words, its spec too large to be here	515	521	0		2	2	spec:2 pull request:2	sp:2 pm:2
+ml	114	plans: a finished project's plan is not here, and new steps name its milestone and its sprint	3	5	0		2	2	files:1	ms:1
+ml	114	plans: another plan changed to name a finished project's milestone	3	4	0		1	1	files:1	ms:1
+ml	114	sessions: a session of these days whose handover is written since, and one whose lines grow	516	520	0		0	0		
+ml	114	new 1: a pull request with no Spec: line gains a commit that names a spec not here; its verdict is on record	3	8	0		2	2	spec:2 pull request:1	sp:2 p:1
+ml	114	new 2a: a handover on record, and its session's end line lands later, with its times and snapshot	515	519	0		0	0		
+ml	114	new 2b: a new handover whose session ends by naming an older handover, not here, as the one it wrote	3	5	0		1	1	files:1	f:1
+ml	114	new 3a: a pull request merged into another branch than main, and that branch merged to main later	520	524	0		0	0		
+ml	114	new 3b: an old commit, put on another branch by a squash and long on main through it, is given as a pull request merged now	3	7	0		1	0		
+ml	114	new 4: a merge takes a commit out of a branch's fold	516	520	0		0	0		
+ml	114	new 5a: a branch deleted and one rewritten, their commits held by nothing else	515	522	0		0	0		
+ml	114	new 5b: a branch two pull requests used, one of them old, put back at a commit older than the list	5	6	0		1	1	branch:1	b:1
+ml	114	new 6: a card stops naming its ruling, which an older card names too, and the ruling is reworded	3	5	0		1	1	files:1	card:1
+ml	114	new 7a: a round names a spec no file was here for, and the spec arrives	514	519	0		0	0		
+ml	114	new 7b: a pull request names a session with no commit, and its first is on a branch older than the list	516	521	0		1	1	session:1	s:1
+ml	114	new 8: a session at work passes 24 hours between the list and the opening	516	518	0		0	0		
+ml	114	key a: a step of the log goes on by a file that is here, its adding commit not here and dated later	2	4	0		1	1	files:1	a:1
+ml	114	key i: a step of the log goes on by a file of its piece that isn't here	2	4	0		1	1	files:1	i:1
+ml	114	key li: a step of the log goes on by a later line of its piece, in a month that isn't here	2	3	0		1	1	files:1	li:1
+ml	114	key ls: a step of the log has ended by a line in a month that isn't here	2	2	0		1	1	files:1	ls:1
+ml	114	key lc: a card whose line in the log came long before it, in a month that isn't here	2	3	0		1	1	files:1	lc:1
+ml	114	key lr: a piece of research whose record a line names, in a month that isn't here	2	3	0		1	1	files:1	lr:1
+ml	114	key d: a check filed in a folder whose earlier round isn't here	2	3	0		1	1	files:1	d:1
+ml	114	key t: a copy of a round that isn't here, in a project that keeps no log	2	2	0		1	1	files:1	t:1
+ml	114	key case: a critic's view of a gate's case that a graduation ruling not here names	2	3	0		1	1	files:1	case:1
+ml	114	key spr: a verdict on a pull request that a finished plan, not here, names as a sprint	2	3	0		1	1	files:1	spr:1
+ml	114	key br: a verdict on a pull request marked merged now, whose merge was made by hand long ago	2	4	0		1	1	commit:1	br:1
+ml	114	key head: main's head becomes the merge of a pull request that a finished plan, not here, names as a sprint	0	5	0		1	1	files:1 rest:1	spr:1 head:1
+ml	114	key hs: a new handover that an old session's lines, not here, name as the one it wrote	2	3	0		1	1	session:1	hs:1
+ml	114	the newest pull requests: a verdict on one the page keeps, which only an old merge says was merged, and one more is opened, which puts it past the edge	6	7	0		1	1	pull request:1	p:1
+ml	114	the clock: an old file dated ahead by a wrong clock, a step then an hour old, and a push 2½ hours later	2	4	0		1	1	files:1 rest:1	i:1 now:1
+ml	114	the clock: a line of the log dated ahead, in the month of a step then an hour old	2	3	0		0	0		
+ml	114	key kc (new): an old folder's check stops being a cold reading, so its rounds, not here, become a spec's	4	5	0		1	1	files:1	kc:1
+ml	129	a revert of an old commit	0	9	0	yes	0	0		
+ml	129	a revert of a recent commit	8	9	0		0	0		
+ml	129	an old verdict changed	9	9	0		0	0		
+ml	129	an old verdict deleted	9	9	0		0	0		
+ml	129	an old spec moved to another piece and milestone	9	9	0		0	0		
+ml	129	an old spec frozen today	8	10	0		0	0		
+ml	129	an old spec frozen, its day not given	8	9	0		2	0		
+ml	129	an old spec deleted	9	9	0		0	0		
+ml	129	an old ruling changed	9	9	0		0	0		
+ml	129	a commit that names an old spec	8	9	0		1	1	spec:1	sp:1
+ml	129	a new round for an old spec, in its folder	9	10	0		0	0		
+ml	129	a round of an old spec, kept elsewhere	9	10	0		0	0		
+ml	129	a verdict on an old pull request, in its folder	9	10	0		0	0		
+ml	129	a verdict on an old pull request with no folder yet	9	10	0		0	0		
+ml	129	a verdict that tells earlier rounds of old and recent specs	12	15	0		2	2		
+ml	129	an old question answered today	10	10	0		1	1	files:1	kr:1
+ml	129	a cold reading filed today of an old question	9	10	0		1	1	files:1	f:1
+ml	129	a ruling by proxy	9	10	0		0	0		
+ml	129	a file with the same words as an old one	10	10	0		0	0		
+ml	129	a deleted file added again	10	10	0		0	0		
+ml	129	an old file deleted long ago added again	9	9	0		0	0		
+ml	129	an old file renamed	9	12	0		0	0		
+ml	129	a recent file renamed	9	10	0		0	0		
+ml	129	a ledger entry put in the middle	9	9	0		0	0		
+ml	129	a ledger entry about last week, at the end	9	9	0		0	0		
+ml	129	a long branch of old commits merged today	11	11	0		0	0		
+ml	129	a long branch merged inside a build branch, by hand	12	12	0		0	0		
+ml	129	a pull request opened, merged, closed and renamed since	9	14	0		0	0		
+ml	129	an old merged pull request renamed	9	9	0		0	0		
+ml	129	an old closed pull request opened again	9	9	0		0	0		
+ml	129	a pull request opened at an old commit, its session old	12	15	0		3	3	session:2	s:2
+ml	129	a branch rewritten, one deleted, new ones at an old and a new commit	10	11	0		0	0		
+ml	129	a session ended, one opened again, one begun long ago	10	11	0		2	1	session:1	s:1
+ml	129	a critic's view of an old gate	10	10	0		0	0		
+ml	129	a new piece of research on an old question	11	11	0		0	0		
+ml	129	a review file that gains a round	9	9	0		0	0		
+ml	129	the plan's milestones changed	9	9	0		0	0		
+ml	129	a second spec file with an old one's number	8	10	0		0	0		
+ml	129	opener: a pull request closed unmerged that names an old session	9	10	0		1	1	session:1	s:1
+ml	129	opener: a pull request merged by squash that names an old session	10	11	0		1	1	session:1	s:1
+ml	129	opener: an open pull request, its head unsigned, that names an old session	10	11	0		1	1	session:1	s:1
+ml	129	opener: words of recent pull requests changed to name an old session	4	9	0		0	0		
+ml	129	opener: a branch new since at an old commit no record here holds, made by the session a pull request names	4	10	0		1	1	session:1	s:1
+ml	129	head: an open pull request moved back to an old commit	8	8	0		0	0		
+ml	129	session: an old session commits again, starts again and writes a handover	10	11	0		1	1	session:1	s:1
+ml	129	session: the lines of a recent session name an old one's work	9	9	0		0	0		
+ml	129	spec: a verdict on a new pull request whose commits name an old spec	11	13	0		1	1	spec:1	sp:1
+ml	129	spec: recent rounds filed under an old spec by the number in their name	9	11	0		0	0		
+ml	129	who decided: the operating model's version and the ledger change	9	10	0		0	0		
+ml	129	size: a new record over 800 KB	0	10	0	yes	0	0		
+ml	129	sprint: a plan names an old pull request as a sprint	9	9	0		0	0		
+ml	129	words of the owner: the same as an older file's, and new	9	9	0		0	0		
+ml	129	an experiment’s check in a folder of its id, the experiment changed	10	10	0		0	0		
+ml	129	size: S-001 changed	9	9	0		0	0		
+ml	129	size: S-001 changed, header too, with steps that name it	15	15	0		0	0		
+ml	129	size: one commit touches S-001 and other records	10	10	0		0	0		
+ml	129	size: a new record over 800 KB, with steps that name it	0	13	0	yes	0	0		
+ml	129	branch: known only through a new pull request, its head a little older than the list	9	12	0		2	2	branch:1 commit:1	b:1 m:1
+ml	129	branch: the same, its pull request closed since	9	11	0		1	1	branch:1	b:1
+ml	129	branch: the branch of a recent merged pull request put back at an older commit	8	9	0		1	1	branch:1	b:1
+ml	129	branch: a new pull request from a branch at an old commit of main	11	11	0		0	0		
+ml	129	size: S-001 says frozen, its day not given	8	9	0		2	0		
+ml	129	spec: a message with two Spec: lines, the last naming an old spec	8	9	0		1	1	spec:1	sp:1
+ml	129	spec: a round behind a byte-order mark that names an old spec	9	10	0		0	0		
+ml	129	days: a new branch with commits far older than the days here, merged today	11	11	0		0	0		
+ml	129	merge: an old commit of main merged again by a pull request	10	11	0		1	1	commit:1	m:1
+ml	129	all of them in one push after another	0	127	0	yes	7	0		
+ml	129	all of them but those that grey everything	0	122	0	yes	7	0		
+ml	129	the edge: cut exactly at a commit	1	2	0		0	0		
+ml	129	the edge: cut just after it	1	2	0		0	0		
+ml	129	by hand: a verdict on main while its pull request is open, merged since with commits naming an old spec	10	14	0		0	0		
+ml	129	by hand: a round that an older file already told in one line	2	6	0		2	2	files:2	tl:2
+ml	129	third 1a: a spec frozen with no day given, changed and changed back	11	14	0		2	2	everything:2	*:2
+ml	129	third 1b: a spec frozen on this very day, changed and changed back	9	15	0		3	2	everything:2	*:2
+ml	129	third 1c: an old spec frozen on a day still to come, changed and changed back	2	5	0		1	0		
+ml	129	third 2: an old verdict file tells a round whose own file is here with no verdict yet	2	5	0		1	1	files:1	tl:1
+ml	129	third 3: two files of one spec number, the one here deleted	2	5	0		1	1	spec:1	sp:1
+ml	129	third 3b: the same, the one here renamed behind the old one	1	6	0		3	3	spec:1	sp:1
+ml	129	third 4: a branch not here, of the session a pull request's opener is told by	13	16	0		1	1	session:1	s:1
+ml	129	third 5: a merge whose pull request loses all its words, its spec too large to be here	10	14	0		2	2	spec:2 pull request:2	sp:2 pm:2
+ml	129	plans: a finished project's plan is not here, and new steps name its milestone and its sprint	3	5	0		2	2	files:1	ms:1
+ml	129	plans: another plan changed to name a finished project's milestone	3	4	0		1	1	files:1	ms:1
+ml	129	sessions: a session of these days whose handover is written since, and one whose lines grow	11	13	0		0	0		
+ml	129	new 1: a pull request with no Spec: line gains a commit that names a spec not here; its verdict is on record	3	8	0		2	2	spec:2 pull request:1	sp:2 p:1
+ml	129	new 2a: a handover on record, and its session's end line lands later, with its times and snapshot	10	12	0		0	0		
+ml	129	new 2b: a new handover whose session ends by naming an older handover, not here, as the one it wrote	3	5	0		1	1	files:1	f:1
+ml	129	new 3a: a pull request merged into another branch than main, and that branch merged to main later	15	17	0		0	0		
+ml	129	new 3b: an old commit, put on another branch by a squash and long on main through it, is given as a pull request merged now	3	7	0		1	0		
+ml	129	new 4: a merge takes a commit out of a branch's fold	11	13	0		0	0		
+ml	129	new 5a: a branch deleted and one rewritten, their commits held by nothing else	10	15	0		0	0		
+ml	129	new 5b: a branch two pull requests used, one of them old, put back at a commit older than the list	5	6	0		1	1	branch:1	b:1
+ml	129	new 6: a card stops naming its ruling, which an older card names too, and the ruling is reworded	3	5	0		1	1	files:1	card:1
+ml	129	new 7a: a round names a spec no file was here for, and the spec arrives	9	12	0		0	0		
+ml	129	new 7b: a pull request names a session with no commit, and its first is on a branch older than the list	11	14	0		1	1	session:1	s:1
+ml	129	new 8: a session at work passes 24 hours between the list and the opening	11	11	0		0	0		
+ml	129	key a: a step of the log goes on by a file that is here, its adding commit not here and dated later	2	4	0		1	1	files:1	a:1
+ml	129	key i: a step of the log goes on by a file of its piece that isn't here	2	4	0		1	1	files:1	i:1
+ml	129	key li: a step of the log goes on by a later line of its piece, in a month that isn't here	2	3	0		1	1	files:1	li:1
+ml	129	key ls: a step of the log has ended by a line in a month that isn't here	2	2	0		1	1	files:1	ls:1
+ml	129	key lc: a card whose line in the log came long before it, in a month that isn't here	2	3	0		1	1	files:1	lc:1
+ml	129	key lr: a piece of research whose record a line names, in a month that isn't here	2	3	0		1	1	files:1	lr:1
+ml	129	key d: a check filed in a folder whose earlier round isn't here	2	3	0		1	1	files:1	d:1
+ml	129	key t: a copy of a round that isn't here, in a project that keeps no log	2	2	0		1	1	files:1	t:1
+ml	129	key case: a critic's view of a gate's case that a graduation ruling not here names	2	3	0		1	1	files:1	case:1
+ml	129	key spr: a verdict on a pull request that a finished plan, not here, names as a sprint	2	3	0		1	1	files:1	spr:1
+ml	129	key br: a verdict on a pull request marked merged now, whose merge was made by hand long ago	2	4	0		1	1	commit:1	br:1
+ml	129	key head: main's head becomes the merge of a pull request that a finished plan, not here, names as a sprint	0	5	0		1	1	files:1 rest:1	spr:1 head:1
+ml	129	key hs: a new handover that an old session's lines, not here, name as the one it wrote	2	3	0		1	1	session:1	hs:1
+ml	129	the newest pull requests: a verdict on one the page keeps, which only an old merge says was merged, and one more is opened, which puts it past the edge	6	7	0		1	1	pull request:1	p:1
+ml	129	the clock: an old file dated ahead by a wrong clock, a step then an hour old, and a push 2½ hours later	2	4	0		1	1	files:1 rest:1	i:1 now:1
+ml	129	the clock: a line of the log dated ahead, in the month of a step then an hour old	2	3	0		0	0		
+ml	129	key kc (new): an old folder's check stops being a cold reading, so its rounds, not here, become a spec's	4	5	0		1	1	files:1	kc:1
+toy	48	key up: a ruling by proxy, after the ledger and the model's version put the mark in force	98	124	0		1	1	rest:1	up:1

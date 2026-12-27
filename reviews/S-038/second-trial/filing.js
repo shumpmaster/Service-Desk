@@ -1,0 +1,62 @@
+// S-038's second trial: the keys a record gives by itself. The door (door.js) files every record by this one code, for the
+// job's whole reading and for the phone's alike. What takes more than one record to say (what a merge brought, a kept round,
+// a step's own) is worked out by the reader through the door, and filed there with its notes.
+import { createHash } from 'node:crypto';
+import { commitInfo, itemOfPath } from './eventbase.js';
+import { planMilestones, planSprints } from './eventnumbers.js';
+import { toldIn } from './summaryrounds.js';
+import { handoverWriter } from './sessionevents.js';
+
+export const lines = (t) => String(t || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n');
+export const sidOf = (c) => String(commitInfo(c).tr['Agent-Session'] || '').trim().split('/')[0];
+/** A text's own fingerprint as Git gives it: main's tree names an old file's by itself. */
+export const wordsOf = (t) => createHash('sha1').update(`blob ${Buffer.byteLength(String(t))}\0`).update(String(t)).digest('hex');
+const LEDGER = 'docs/LEDGER.md'; const VERSION = 'governance/OPERATING_MODEL_VERSION';
+/** Whether main holds a record in a folder, asked of its tree. */
+export const HAS = ['decisions/', 'dispatch-log/', 'queue/'];
+export const hasIn = (folder, paths) => paths.some((p) => p.startsWith(folder) && !(folder === 'queue/' && /README\.md$/.test(p)));
+
+/** The keys a path alone gives: known for any file main's tree names, its text here or not. */
+export function pathKeys(path, record = true) {
+  const k = [`f ${path}`];
+  if (!record) return k;
+  let m = /^specs\/(S-\d+)(?:-[^/]*)?\.md$/.exec(path); if (m) k.push(`sp ${m[1]}`);
+  m = /^reviews\/([^/]+)\//.exec(path); if (m) k.push(`d ${m[1]}`);
+  if (!/^dispatch-log\//.test(path) && itemOfPath(path)) k.push(`i ${itemOfPath(path)}`);
+  m = /^queue\/([PQ]-\d{3})-(dor|criteria|launch)-\d+\.md$/.exec(path); if (m) k.push(`gk ${m[1]}-${m[2]}`);
+  if (path === LEDGER || path === VERSION) k.push('up');
+  if (/^reviews\/[^/]+\/critic\.md$/.test(path)) k.push('kc');
+  return k;
+}
+/** The keys a record's own words give. */
+export function textKeys(path, text) {
+  const k = []; const t = String(text ?? ''); const l1 = lines(t)[0] || '';
+  let m = /^queue\/([PQ]-\d{3})-([a-z-]+?)-(\d+)\.md$/.exec(path);
+  if (m) { const x = /^item:\s*(\S+)\s+kind:\s*\S+\s+gate:\s*(\S+)\s+card:\s*(\d+)/m.exec(t) || m; k.push(`card ${x[1]}-${x[2]}-${x[3]}`); if (['dor', 'criteria', 'launch'].includes(x[2])) k.push(`gk ${x[1]}-${x[2]}`); }
+  m = /^decisions\/questions\/([^/]+)\.md$/.exec(path);
+  if (m) {
+    const c = /-graduation$/.test(m[1]) && /^Case ruled on:\s*(\S+)/m.exec(t); if (c) k.push(`case ${c[1].replace(/[.,;]$/, '')}`);
+  }
+  if (/^experiments\/[^/_][^/]*\.md$/.test(path)) { m = /^# Experiment registration — (\S+)/.exec(l1) || /^# Experiment (\S+) —/.exec(l1); if (m) k.push(`x ${m[1]}`); }
+  if (/^docs\/projects\/[^/]+\.md$/.test(path)) { for (const c of planMilestones({ [path]: t }).keys()) k.push(`ms ${c}`); for (const s of planSprints({ [path]: t })) k.push(`spr ${s.pull}`); }
+  if (/^docs\/handoff\/[^/]+\.md$/.test(path)) { const w = handoverWriter(t); if (w) k.push(`s ${w}`); }
+  for (const r of toldIn(path, t)) k.push(`tl ${r.subject} ${r.kind} ${r.k}`);
+  if (/^reviews\//.test(path)) k.push(`t ${wordsOf(t)}`);
+  if (/^sessions\/chief-of-staff\/[^/]+\.jsonl$/.test(path)) {
+    for (const l of t.split('\n')) { let o; try { o = JSON.parse(l); } catch { continue; } if (!o || typeof o !== 'object') continue; if (o.session) k.push(`s ${o.session}`); for (const x of [o.handover, o.from_handover]) if (typeof x === 'string' && x.trim()) k.push(`hs ${x}`); }
+  }
+  return k;
+}
+/** The keys of one line of the dispatch log. */
+export function lineKeys(path, n, raw) {
+  let o; try { o = JSON.parse(raw); } catch { return null; }
+  if (!o || typeof o !== 'object') return null;
+  const k = [`l ${path}:${n}`];
+  if (o.item) k.push(`li ${o.item}`);
+  if (o.role && o.item && (o.action === 'dispatch' || o.action === 'run-checks')) k.push(`ls ${o.item} ${o.route} ${o.role}`);
+  if (o.trigger === 'outcome' && typeof o.session === 'string') { const [a, b] = o.session.split(':'); k.push(`ls ${a} ${b} ${o.role}`); }
+  if (o.action === 'card' && o.item && o.gate && o.card !== undefined) k.push(`lc ${o.item}-${o.gate}-${o.card}`);
+  if (typeof o.record === 'string') k.push(`lr ${o.record}`);
+  return k;
+}
+

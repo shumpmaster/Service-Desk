@@ -3328,3 +3328,19 @@ options_considered: none
 decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
 proposed_by: definer
 reversibility: reversible
+
+## L-0236 — The clearer list keeps its right edge clear of the "Needs you" bar
+date: 2026-12-27
+type: ruling
+supersedes: []
+spec: S-035
+scope: P-005
+expires: never
+extends_scope: docs/design/requests/2026-12-27-needs-you-bar-room.png
+asked: "Is it A (make room for the bar) or B (leave it as planned), and may the older test file tests/acceptance/S-020/s020-ledger.test.mjs gain its three lines?" Shown with a picture of both (docs/design/requests/2026-12-27-needs-you-bar-room.png). Told with it: the bar covers the end of the time and of "Show all of it" on the row being read, and the approved mockup didn't show the bar; Service-Desk's list is 11.2% longer than today's at the owner's width instead of 11.1%, 2.3% at 390 instead of 0.9%, 12.2% at 320 instead of 4.3%, and at most 15% in the other two projects; the room is always there, bar or no bar.
+decision: "A". The time, the pull request's number and "Show all of it" stand 24 px in from the row's right edge at every width, whether or not anything waits. This adds to S-035 AC1 and AC3, which put them at the right edge; the 20% limit stands. The answer names no choice for the test file, so that stays open and is asked again.
+licenses_next: the room is committed to S-035's build, with a check of its own
+options_considered: B, as planned, with the bar over the ends of those lines
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "A")
+proposed_by: design-reviewer
+reversibility: reversible

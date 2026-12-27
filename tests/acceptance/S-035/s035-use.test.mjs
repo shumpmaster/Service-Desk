@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { world, phone, SD, P, EV, EASY } from '../S-031/s031-lib.mjs';
 import { review } from '../S-030/s030-samples.mjs';
 import { read } from '../S-027/s027-set.mjs';
-import { reader, cardErrs, wanted, few, rec } from './s035-lib.mjs';
+import { reader, cardErrs, wanted, few, rec, placeErrs } from './s035-lib.mjs';
 
 const memo = (t) => ({ [`research/s035-${t}-memo.md`]: `# A sample memo, ${t}\n\nA short sample record.\n` });
 // Two reviews of one pull request with a memo between them, then a commit and a review with much to say, all of no milestone.
@@ -58,6 +58,13 @@ test('S-035 AC1, AC5, J1: the cards in use', { concurrency: 1 }, async (t) => {
       for (const x of o.l) { seen[x.what] += 1; if (x.box.r > b.x + 0.5) errs.push(`${width} px: ${NAMES[x.what]} "${x.t.slice(-24)}" of ${x.id.split('/').slice(2).join('/').slice(0, 34)} reaches ${(x.box.r - b.x).toFixed(1)} px under the bar`); }
       for (const [k, n] of Object.entries(seen)) if (!n) errs.push(`${width} px: ${NAMES[k]} is nowhere to be seen`); }
     assert.equal(errs.length, 0, few(errs, 20).join('\n'));
+  });
+  await t.test('AC1, AC3: every step\'s time, and a lone card\'s number, stand where the plan says at 440, 390 and 320: together beside the state, the number under the kind, or both on the next line; the same with no bar', async () => {
+    const errs = []; const ways = { beside: 0, under: 0, 'next line': 0 }; const mid = (r) => r.first.y + r.first.h / 2; const all = (s) => s.x(() => window.__c.boxes().map((b) => [b.id, window.__c.row(b.id)]).filter(([, g]) => g && !/^Session\b/.test((g.runs[0] || {}).t || '')));
+    for (const width of [440, 390, 320]) { const s = await p.at(P(SD), { size: { width, height: 844 } }); await s.unfold(); await s.rest(); const l = await all(s); const gone = await s.x(() => { const b = window.__x.bars(); b.forEach((x) => { x.style.display = 'none'; }); window.dispatchEvent(new Event('resize')); return b.length; }); await s.page.waitForTimeout(500); const bare = new Map(await all(s)); await s.page.close(); if (gone !== 1) errs.push(`${width} px: the setting: ${gone} bars`); if (l.length < 40) errs.push(`${width} px: the setting: ${l.length} rows`);
+      for (const [id, g] of l) { const name = `${width} px, ${id.split('/').slice(2).join('/').slice(0, 30)}`; errs.push(...placeErrs(g).map((e) => `${name}: ${e}`)); const f = (x) => x && x.runs.filter((r) => /^#\d+$|[ap]m$/.test(r.t)).map((r) => [r.t, Math.round(r.box.r - x.box.x), Math.round(r.box.y - x.box.y)].join()).join(' '); if (f(g) !== f(bare.get(id))) errs.push(`${name}: its time or number stands elsewhere with no bar: ${f(bare.get(id))}, not ${f(g)}`);
+        const num = g.runs.find((r) => /^#\d+$/.test(r.t)); const time = g.runs.find((r) => /[ap]m$/.test(r.t)); if (num && time) { if (Math.abs(mid(num) - mid(time)) > 6) ways.under += 1; else if (Math.abs(mid(time) - mid(g.runs[0])) > 6) ways['next line'] += 1; else ways.beside += 1; } } }
+    for (const [k, n] of Object.entries(ways)) if (!n) errs.push(`no lone card shows its number the way "${k}"`); assert.equal(errs.length, 0, `${errs.length} faults:\n${few(errs).join('\n')}`);
   });
   await t.test('steps opened by Show stand inside their row\'s card', async () => {
     const s = await p.at(P(SD)); await s.unfold(); const errs = []; const n = await s.x(() => { const l = [...document.querySelectorAll('main [data-k="tl-list"] [data-roll][aria-expanded="false"]')].filter(window.__x.shown).slice(-12); l.forEach((b) => b.click()); return l.length; }); await s.page.waitForTimeout(900); const { l, errs: e } = await judge(s, 'opened'); errs.push(...e); const inner = l.filter((x) => x.is === 'row' && x.inside); await s.page.close(); assert.ok(n > 0 && inner.length > 0, `the setting: ${n} opened, ${inner.length} steps in them`); assert.equal(errs.length, 0, few(errs).join('\n'));

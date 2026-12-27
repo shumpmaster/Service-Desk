@@ -36,10 +36,10 @@ export const bare = (t) => t.replace(/(^|[\s(“"'‘—–-])\*\*(?=\S)([^*]*[^
 // ---------- drawing ----------
 let pinned = null; // the code before the build, out of git, kept for one run
 export function before() { if (!pinned) { pinned = fs.mkdtempSync(path.join(scratch(), 's035-pin-')); const f = path.join(pinned, 'x.tar'); execFileSync('git', ['-C', ROOT, 'archive', '-o', f, PIN, 'src', 'tests/desk', 'docs/design/library/tokens.json']); execFileSync('tar', ['-xf', f, '-C', pinned]); fs.rmSync(f); } return pinned; }
-export function drawn(events, { repo = REPO, root = ROOT, loads = 8, now = '2026-12-23T12:00:00Z', address = null, acts = [], levels = [], sessions = [], plans = null } = {}) {
+export function drawn(events, { repo = REPO, root = ROOT, loads = 8, now = '2026-12-23T12:00:00Z', address = null, acts = [], levels = [], sessions = [], offMain = [], plans = null } = {}) {
   const dir = fs.mkdtempSync(path.join(scratch(), 's035-')); const f = path.join(dir, 'case.json'); const out = path.join(dir, 'out.json');
   try {
-    fs.writeFileSync(f, JSON.stringify({ case: 'S035', kind: 'view', now, projects: plans ? [{ project: repo, files: plans }] : [], events, levels, sessions, address: address || `#/t/p/${encodeURIComponent(repo)}`, do: ['open folds', ...Array(loads).fill('load earlier'), ...acts], device: { last_look: null } }));
+    fs.writeFileSync(f, JSON.stringify({ case: 'S035', kind: 'view', now, projects: plans ? [{ project: repo, files: plans }] : [], events, levels, sessions, offMain, address: address || `#/t/p/${encodeURIComponent(repo)}`, do: ['open folds', ...Array(loads).fill('load earlier'), ...acts], device: { last_look: null } }));
     const p = spawnSync(process.execPath, ['--import', new URL('./s035-levels.mjs', import.meta.url).href, path.join(root, 'tests/desk/S-018/adapter.mjs'), f, out], { encoding: 'utf8', cwd: root }); if (!fs.existsSync(out)) throw new Error(`the adapter wrote nothing: ${p.stderr.slice(-400)}`);
     const o = JSON.parse(fs.readFileSync(out, 'utf8')); if (!(o.result && o.result.html)) throw new Error(`the adapter drew nothing: ${o.error}`); return o.result;
   } finally { fs.rmSync(dir, { recursive: true }); }
@@ -66,7 +66,10 @@ export const reader = () => {
   const list = () => document.querySelector('main [data-k="tl-list"]'); const X = () => window.__x;
   const isHead = (e) => /^H[1-6]$/.test(e.tagName) || e.getAttribute('role') === 'heading'; const cardHead = (e) => isHead(e) && !e.closest('[data-event]') && /^Pull request\b/.test(X().name(e));
   // Each piece of text an element shows, with its box, size, weight and colour; a line's pieces apart where they are drawn apart.
-  const runs = (e) => { const out = []; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) { const p = n.parentElement; if (!n.textContent.trim() || p.closest('svg') || !X().shown(p)) continue; if (p.closest('[data-event]') !== e.closest('[data-event]')) continue; const g = document.createRange(); g.selectNodeContents(n); const l = [...g.getClientRects()].filter((r) => r.width > 1.5 && r.height > 1.5); if (!l.length) continue; const s = getComputedStyle(p); out.push({ t: flat(n.textContent), box: box(g.getBoundingClientRect()), first: box(l[0]), lines: new Set(l.map((r) => Math.round(r.y))).size, size: parseFloat(s.fontSize), weight: Number(s.fontWeight), color: s.color }); } return out; };
+  // What is seen of a text: a part hidden by a box that cuts what runs over it (a heading's "…", details of three lines) is no part of it. `cut`: how much of it is cut away at its right.
+  const meet = (r, c) => { const x = Math.max(r.left, c.x); const y = Math.max(r.top, c.y); const w = Math.max(0, Math.min(r.right, c.r) - x); const h = Math.max(0, Math.min(r.bottom, c.b) - y); return new DOMRect(x, y, w, h); };
+  const clip = (p, e) => { const c = { x: -1e6, y: -1e6, r: 1e6, b: 1e6 }; for (let q = p; q; q = q.parentElement) { const o = getComputedStyle(q); if (o.display !== 'inline') { const r = q.getBoundingClientRect(); if (o.overflowX !== 'visible') { c.x = Math.max(c.x, r.left); c.r = Math.min(c.r, r.right); } if (o.overflowY !== 'visible') { c.y = Math.max(c.y, r.top); c.b = Math.min(c.b, r.bottom); } } if (q === e) break; } return c; };
+  const runs = (e) => { const out = []; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) { const p = n.parentElement; if (!n.textContent.trim() || p.closest('svg') || !X().shown(p)) continue; if (p.closest('[data-event]') !== e.closest('[data-event]')) continue; const g = document.createRange(); g.selectNodeContents(n); const c = clip(p, e); const all = [...g.getClientRects()].filter((r) => r.width > 1.5 && r.height > 1.5); const l = all.map((r) => meet(r, c)).filter((r) => r.width > 1.5 && r.height > 1.5); if (!l.length) continue; const whole = meet(g.getBoundingClientRect(), c); const s = getComputedStyle(p); out.push({ t: flat(n.textContent), box: box(whole), cut: Math.max(0, Math.max(...all.map((r) => r.right)) - whole.right), first: box(l[0]), lines: new Set(l.map((r) => Math.round(r.y))).size, size: parseFloat(s.fontSize), weight: Number(s.fontWeight), color: s.color }); } return out; };
   const LINE = 'What it changed:';
   window.__c = {
     list, runs, cardHead, box, flat,
@@ -117,13 +120,29 @@ export function cardErrs(items, events) {
   for (const x of items) if (x.is === 'heading' && !used.has(x)) errs.push(`a heading "${x.text}" with none of its rows after it`);
   return errs;
 }
+// Where a step's time and a lone card's number stand (the plan's "What makes a card" and AC3): what and state, then the time,
+// last and at the right, its end 30 px in from the row's box (L-0239). It stands on the line where the states end if it fits
+// there, else on the next line, at the right all the same. A lone card's number stands just before the time; where the two
+// don't both fit, under the kind, the time staying up; where the time doesn't fit either, both on the next line, the time last.
+// `g` is a row as `row` reads it. With less than ROOM px to spare either is right: the plan names no gap.
+const TIME = /^\d{1,2} \w{3}(?: \d{4})?, \d{1,2}:\d\d [ap]m$/; const ROOM = 16;
+export function placeErrs(g) {
+  const errs = []; const mid = (r) => r.first.y + r.first.h / 2; const level = (a, b) => Math.abs(mid(a) - mid(b)) <= 6; const at = g.title ? g.runs.findIndex((r) => r.t === g.title.t) : -1; const head = at < 0 ? g.runs : g.runs.slice(0, at);
+  const time = head.find((r) => TIME.test(r.t)); if (!time) return [`no time of its own above its title: ${head.map((r) => r.t).join(' | ').slice(0, 80)}`]; const num = head.find((r) => /^#\d+$/.test(r.t)); const states = head.filter((r) => r !== time && r !== num && r.box.w > 2 && /\w/.test(r.t)); if (!states.length) return ['no kind or state above its title'];
+  const last = states.reduce((a, b) => (mid(b) > mid(a) + 6 ? b : a)); const row = states.filter((r) => level(r, last)); const end = Math.max(...row.map((r) => r.box.r)); const limit = g.box.r - 30; const between = 3; const room = (w) => limit - w - end; const px = (v) => v.toFixed(0);
+  if (Math.abs(time.box.r - limit) > 2) errs.push(`its time ends ${px(g.box.r - time.box.r)} px in from the row's box, not 30`); if (g.title && mid(time) > g.title.box.y) errs.push('its time stands under its title\'s top');
+  const up = level(time, last); if (!up && mid(time) < mid(last)) errs.push('its time stands above its state'); const t = room(time.box.w); const pair = num ? room(time.box.w + num.box.w + between) : null; const stray = head.find((r) => r !== time && level(r, time) && r.box.r > time.box.x + 0.5); if (stray) errs.push(`"${stray.t}" stands after the time, or under it`);
+  if (up && t < 0) errs.push('its time stands over its state'); if (!up && t >= ROOM) errs.push(`its time stands on a line of its own with ${px(t)} px to spare beside its state`); if (!num) return errs;
+  const together = level(num, time); if (together) { if (num.box.r > time.box.x + 0.5 || time.box.x - num.box.r > 24) errs.push(`its number stands ${px(time.box.x - num.box.r)} px before its time, not just before it`); if (up && num.box.x < end - 0.5) errs.push('its number stands over its state'); if (!up && t >= ROOM) errs.push('its number and its time stand together on the next line, where the time alone fits above'); return errs; }
+  if (pair >= ROOM) errs.push(`its number stands on another line than its time, with ${px(pair)} px to spare`); if (!up) errs.push('its number and its time stand on two lines, the time not beside its state'); if (mid(num) < mid(time)) errs.push('its number stands above its time'); if (Math.abs(num.box.x - states[0].box.x) > 4) errs.push(`its number stands ${px(num.box.x - states[0].box.x)} px from under the kind`); return errs;
+}
 export const few = (errs, n = 12) => (errs.length > n ? [...errs.slice(0, n), `and ${errs.length - n} more`] : errs);
 
 // ---------- real lists ----------
 // A project's list made by the desk's own maker from its real records, as at 22 December 2026, out of the frozen copies.
 // `under(v)`: what `drawn` needs to draw it under its own phases, milestones and sprints.
 export const AT = '2026-12-22T15:30:00Z';
-export const under = (v) => ({ levels: v.levels, sessions: v.sessions, plans: v.plans });
+export const under = (v) => ({ levels: v.levels, sessions: v.sessions, offMain: v.offMain, plans: v.plans });
 export async function realList(name) {
   if (!process.env.S018_CLONES) throw new Error('set S018_CLONES to the folder that holds the clones of the three projects: without them this goes unseen (README.md)');
   const s = frozen(process.env.S018_CLONES, name); const gh = paged(makeGitHub({ [name]: s }, { now: () => Date.parse(AT) })); put(gh, name, ofMain(s.dir)); const m = await makeSet(s, { pulls: forMaker(gh, name, s.dir, s.head), at: AT }); return read(m.list);

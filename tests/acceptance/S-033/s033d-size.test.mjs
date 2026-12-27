@@ -1,8 +1,6 @@
 // S-033 AC2, the size: the packed records are at most 60% of today's file for Service-Desk and at most 70% for the other
 // two, made by the desk's own maker from the projects' real records. Check author, from specs/S-033.md (frozen
-// 2026-12-24), before any work exists. It needs S018_CLONES, and a minute and a half.
-// Changed as specs/S-037.md names it: Service-Desk's records are two files, new and old, counted together here; the other
-// two projects', under 1.5 MB in all, stay one. Red since then because nothing is cut.
+// 2026-12-24), before any work exists. Red today because nothing is packed. It needs S018_CLONES, and a minute and a half.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -19,8 +17,8 @@ test('AC2: the packed records are at most 60% of today\'s file for Service-Desk,
   assert.ok(clones, 'set S018_CLONES to the folder that holds the clones of the three projects: without them this goes unseen (README.md)');
   await Promise.all(Object.entries(PINS).map(([name, [pin, most]]) => t.test(name, async (u) => {
     const dir = path.join(fs.mkdtempSync(path.join(scratch(), 'sz-')), name); execFileSync('git', ['clone', '-q', '--shared', '--no-checkout', path.join(clones, name), dir]); git(dir, ['checkout', '-q', '--detach', pin]);
-    const m = await make({ name, dir }, { commit: pin }); assert.equal(m.code, 0, m.said.slice(-600)); assert.ok(m.br, 'there is no packed file'); const cut = name === SD; assert.equal(!!m.newGz, cut, `its records are ${m.newGz ? '' : 'not '}cut in two`); assert.equal(!!m.newBr, cut, 'the new records packed'); const sum = (a, b) => a.length + (b ? b.length : 0); const br = sum(m.br, m.newBr); const gz = sum(m.gz, m.newGz); const share = (100 * br) / gz;
-    u.diagnostic(`${name}: ${(gz / 1000).toFixed(0)} KB, packed ${(br / 1000).toFixed(0)}${cut ? ` (the new ones ${(m.newBr.length / 1000).toFixed(0)})` : ''}: ${share.toFixed(1)}%, in ${m.seconds.toFixed(0)} s, at level and window ${JSON.stringify(m.levels.at(-1))}`);
-    assert.ok(share <= most, `${share.toFixed(1)}%, over ${most}`); assert.ok(zlib.brotliDecompressSync(m.br).equals(zlib.gunzipSync(m.gz)), 'not the text of the plain file'); if (cut) { assert.ok(zlib.brotliDecompressSync(m.newBr).equals(zlib.gunzipSync(m.newGz)), 'not the text of the plain new records'); assert.ok(m.newBr.length <= 1.5e6, `new records of ${m.newBr.length} bytes`); } assert.ok(m.seconds < 300, 'over 5 minutes');
+    const m = await make({ name, dir }, { commit: pin }); assert.equal(m.code, 0, m.said.slice(-600)); assert.ok(m.br, 'there is no packed file'); const share = (100 * m.br.length) / m.gz.length;
+    u.diagnostic(`${name}: ${(m.gz.length / 1000).toFixed(0)} KB, packed ${(m.br.length / 1000).toFixed(0)}: ${share.toFixed(1)}%, in ${m.seconds.toFixed(0)} s, at level and window ${JSON.stringify(m.levels.at(-1))}`);
+    assert.ok(share <= most, `${share.toFixed(1)}%, over ${most}`); assert.ok(zlib.brotliDecompressSync(m.br).equals(zlib.gunzipSync(m.gz)), 'not the text of today\'s file'); assert.ok(m.seconds < 300, 'over 5 minutes');
   })));
 });

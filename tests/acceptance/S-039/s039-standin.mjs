@@ -7,7 +7,16 @@ import path from 'node:path';
 import { ROOT } from '../S-027/s027-desk.mjs';
 
 const WHICH = process.env.S039_DESK || '';
-export const FAULTS = ['naive', 'onlymain', 'onlygrey', 'blink', 'asof', 'greylate', 'endlate', 'early', 'round', 'twice', 'mute', 'nomark', 'marklate', 'marktwo'];
+// The same two faults laid over the build itself, whose words are another's: `early` the grey gone while the list is built,
+// `soon` gone in a drawing of its own just before the new list is put in.
+const BUILT = { current: 'const current = whole || (', keep: '      keep({ events: d.events,' };
+export function broken(text, which) {
+  for (const x of Object.values(BUILT)) if (text.split(x).length !== 2) throw new Error(`S-039's planted fault no longer fits src/public/timeline.js: "${x}"`);
+  if (which === 'early') return text.replace(BUILT.current, () => 'const current = whole || (sure && r && r.building && !pullsUnread(snap)) || (');
+  const i = text.indexOf(BUILT.keep); const end = text.indexOf('\n    });', i); const body = text.slice(i, end);
+  return `${text.slice(0, i)}      const put039 = () => {\n${body}\n      };\n      globalThis.__soon039 = true; desk.redraw(); globalThis.__soon039 = false; queueMicrotask(() => queueMicrotask(put039));${text.slice(end)}`.replace(BUILT.current, () => 'const current = whole || globalThis.__soon039 || (');
+}
+export const FAULTS = ['naive', 'onlymain', 'onlygrey', 'blink', 'asof', 'greylate', 'endlate', 'early', 'soon', 'round', 'twice', 'mute', 'nomark', 'marklate', 'marktwo'];
 const UNREAD = 'Object.assign(unread, { plan: !whole && !sure, records: !whole && !sure, branches: !whole && !sure });';
 const ROUND = "const key = (x) => JSON.stringify(x.map((y) => [y.name, y.commit && y.commit.sha]));";
 const DRAWN = 'node: domOf(tree) }';
@@ -39,7 +48,9 @@ export function heard(text, which = WHICH) {
 }
 export async function install(context) {
   if (!WHICH) return; if (WHICH !== 'right' && !FAULTS.includes(WHICH)) throw new Error(`S039_DESK=${WHICH} is none of right, ${FAULTS.join(', ')}`);
-  const body = patched(fs.readFileSync(path.join(ROOT, 'src/public/timeline.js'), 'utf8'));
+  const page = fs.readFileSync(path.join(ROOT, 'src/public/timeline.js'), 'utf8'); if (page.includes(BUILT.current) && ['early', 'soon'].includes(WHICH)) { await context.route((u) => u.pathname === '/timeline.js', (r) => r.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8', body: broken(page, WHICH) })); return; }
+  if (WHICH === 'soon') throw new Error('S039_DESK=soon is laid over the build alone');
+  const body = patched(page);
   const js = heard(fs.readFileSync(path.join(ROOT, 'src/lib/scheduler.js'), 'utf8')); await context.route((u) => u.pathname === '/lib/scheduler.js', (r) => r.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8', body: js }));
   await context.route((u) => u.pathname === '/timeline.js', (r) => r.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8', body }));
 }
